@@ -49,8 +49,12 @@ export const REDUCED_MOTION_CLASS = 'thematiq-menu-walkthrough--reduced-motion'
 // takes its own id.
 let runs = 0
 
+/** The class prefix that names the running step on the tour's root, for a card width per step. */
+export const STEP_CLASS = 'thematiq-menu-walkthrough--step-'
+
 /**
- * The card as TqMenuRondleiding draws it: 320 px wide, the title at line
+ * The card as TqMenuRondleiding draws it: 340 px wide (320 px on the Apps
+ * step, as TqMenuRondleidingApps draws it), the title at line
  * height 1.25 with 8 px to the text, a round 36 px close button, and Back and
  * Next 36 px high in 14 px semibold, Back outlined in the border colour with
  * ink text and no icon, Next filled without a border. The tour's buttons are Nextcloud buttons, and a
@@ -66,7 +70,8 @@ export const ACTIONS_CSS = '.' + HOST_CLASS + ' .cn-walkthrough__actions .button
 	+ '.' + HOST_CLASS + ' .cn-walkthrough__actions .button-vue--secondary{border:1px solid var(--color-border-maxcontrast)!important;background:var(--color-main-background);color:var(--color-main-text)!important}'
 	+ '.' + HOST_CLASS + ' .cn-walkthrough__actions .button-vue--secondary .button-vue__icon{display:none}'
 	+ '.' + HOST_CLASS + ' .cn-walkthrough__actions .button-vue--primary{border:0;padding:0 14px}'
-	+ '.' + HOST_CLASS + ' .cn-walkthrough .cn-walkthrough__card{box-sizing:border-box;width:320px}'
+	+ '.' + HOST_CLASS + ' .cn-walkthrough .cn-walkthrough__card{box-sizing:border-box;width:340px}'
+	+ '.' + HOST_CLASS + ' .cn-walkthrough.' + STEP_CLASS + 'apps .cn-walkthrough__card{width:320px}'
 	+ '.' + HOST_CLASS + ' .cn-walkthrough .cn-walkthrough__counter{line-height:1.2}'
 	+ '.' + HOST_CLASS + ' .cn-walkthrough .cn-walkthrough__title{line-height:1.25;margin-bottom:8px}'
 	+ '.' + HOST_CLASS + ' .cn-walkthrough .cn-walkthrough__close{width:36px;min-width:36px;height:36px;min-height:36px;padding:0;border:0!important;border-radius:18px}'
@@ -349,7 +354,10 @@ export function createMenuWalkthrough(options = {}) {
 				look: 'board',
 				zIndex: 100000,
 				translate,
-				class: reducedMotion() ? REDUCED_MOTION_CLASS : '',
+				class: [
+					reducedMotion() ? REDUCED_MOTION_CLASS : '',
+					wt && wt.currentStep.value ? STEP_CLASS + wt.currentStep.value.id : '',
+				],
 				...labels(),
 				...handlers,
 			}),
