@@ -66,9 +66,15 @@ three apps before the next step.
 
 ## 6. Verification
 
-- [ ] 6.0 Board follow-ups in ConductionNL/design-system: MlNav, ClNav and TbNav (and the boards that
+- [x] 6.0 Board follow-ups in ConductionNL/design-system: MlNav, ClNav and TbNav (and the boards that
       show them) with the selected entry of the navigation entry style (decision 1); TbCard with a
       20 px title (decision 3). Compdiff in 6.3 runs against the redrawn boards.
+      (design-system#1218, merged 27 Nov: on MlNav, ClNav and TbNav the selected entry and its count
+      use #FCEDEC / #A30000 instead of #EAF0F7 / #234A78, and the 53 boards that import those navs are
+      rebuilt; the TbCard title goes from 16 to 20 px. design-system#1223, merged 28 Nov, follows
+      decision (2) of 28 Nov: TbCard is drawn as Deck's 900 px card modal over the dimmed board,
+      title still 20 px. Checked on design-system main 395c324: the soft accent is in all three nav
+      sources, and TbCard has 20 px bold titles and the 900 px modal.)
 
 - [x] 6.1 `tests/css/check-shell-canon.mjs`: `CANON.navigationItemHeight` from 42 to 34 (decision 2);
       the OpenProject plugin's canon file (`spike/OP-TWIN-canon.md` in
