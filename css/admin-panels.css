@@ -3424,9 +3424,14 @@ html[data-thematiq-open-panel]
 	flex-direction: column;
 	gap: 10px;
 	padding: 14px 16px;
-	border: 1px solid var(--color-border);
+	border: 1px dashed var(--color-border-dark);
 	border-radius: 8px;
 	background: var(--color-background-hover) !important;
+}
+
+/* The box's sentence sits on the box, not on a white strip of its own. */
+#nldesign-settings .thematiq-panel .thematiq-environment-panel__box > :not(code) {
+	background: transparent !important;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-environment-panel__box code,
@@ -3503,7 +3508,8 @@ html[data-thematiq-open-panel]
 }
 
 #nldesign-settings .thematiq-panel .thematiq-environment-panel__app {
-	flex: 1 1 auto;
+	/* The app name stays whole ("Dossiq"); the search field gives way. */
+	flex: none;
 	min-width: 0;
 	overflow: hidden;
 	color: var(--color-main-text);
@@ -3579,6 +3585,24 @@ html[data-thematiq-open-panel]
 	border-radius: 4px !important;
 	font-size: 12px;
 	font-weight: 700;
+}
+
+/* The marker colours of css/environment-marker.css (the service's fixed pairs), on the
+ * panel's samples, stripes and table labels: the NL Design layer clears panel
+ * backgrounds, which left the labels without their colour (two of them white on white). */
+#nldesign-settings .thematiq-panel.thematiq-environment-panel .thematiq-env-marker--development {
+	background-color: #5b2a86 !important;
+	color: #ffffff !important;
+}
+
+#nldesign-settings .thematiq-panel.thematiq-environment-panel .thematiq-env-marker--test {
+	background-color: #ffc83d !important;
+	color: #000000 !important;
+}
+
+#nldesign-settings .thematiq-panel.thematiq-environment-panel .thematiq-env-marker--acceptance {
+	background-color: #0b5cad !important;
+	color: #ffffff !important;
 }
 
 @media (max-width: 720px) {

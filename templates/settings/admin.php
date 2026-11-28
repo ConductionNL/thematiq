@@ -1846,21 +1846,21 @@ if ($_['mockUi'] === true) {
 									<div class="thematiq-environment-panel__stripe thematiq-env-marker--development"><span class="thematiq-env-marker--development"><?php p($l->t('Development environment')); ?></span></div>
 									<div class="thematiq-environment-panel__bar"><span class="thematiq-environment-panel__logo"></span><span class="thematiq-environment-panel__app">Dossiq</span><span class="thematiq-environment-panel__search"></span><span class="thematiq-environment-panel__avatar"></span></div><div class="thematiq-environment-panel__ground"></div>
 								</div>
-								<figcaption><strong><?php p($l->t('Development environment')); ?></strong><span><?php p($l->t('Tab: {prefix} Cases - Dossiq', ['prefix' => $l->t('[Development]')])); ?></span></figcaption>
+								<figcaption><strong><?php p($l->t('Development environment')); ?></strong><span><?php p(str_replace('{prefix}', $l->t('[Development]'), $l->t('Tab: {prefix} Cases - Dossiq'))); ?></span></figcaption>
 							</figure>
 							<figure class="thematiq-environment-panel__sample">
 								<div class="thematiq-environment-panel__screen" aria-hidden="true">
 									<div class="thematiq-environment-panel__stripe thematiq-env-marker--test"><span class="thematiq-env-marker--test"><?php p($l->t('Test environment')); ?></span></div>
 									<div class="thematiq-environment-panel__bar"><span class="thematiq-environment-panel__logo"></span><span class="thematiq-environment-panel__app">Dossiq</span><span class="thematiq-environment-panel__search"></span><span class="thematiq-environment-panel__avatar"></span></div><div class="thematiq-environment-panel__ground"></div>
 								</div>
-								<figcaption><strong><?php p($l->t('Test environment')); ?></strong><span><?php p($l->t('Tab: {prefix} Cases - Dossiq', ['prefix' => $l->t('[Test]')])); ?></span></figcaption>
+								<figcaption><strong><?php p($l->t('Test environment')); ?></strong><span><?php p(str_replace('{prefix}', $l->t('[Test]'), $l->t('Tab: {prefix} Cases - Dossiq'))); ?></span></figcaption>
 							</figure>
 							<figure class="thematiq-environment-panel__sample">
 								<div class="thematiq-environment-panel__screen" aria-hidden="true">
 									<div class="thematiq-environment-panel__stripe thematiq-env-marker--acceptance"><span class="thematiq-env-marker--acceptance"><?php p($l->t('Acceptance environment')); ?></span></div>
 									<div class="thematiq-environment-panel__bar"><span class="thematiq-environment-panel__logo"></span><span class="thematiq-environment-panel__app">Dossiq</span><span class="thematiq-environment-panel__search"></span><span class="thematiq-environment-panel__avatar"></span></div><div class="thematiq-environment-panel__ground"></div>
 								</div>
-								<figcaption><strong><?php p($l->t('Acceptance environment')); ?></strong><span><?php p($l->t('Tab: {prefix} Cases - Dossiq', ['prefix' => $l->t('[Acceptance]')])); ?></span></figcaption>
+								<figcaption><strong><?php p($l->t('Acceptance environment')); ?></strong><span><?php p(str_replace('{prefix}', $l->t('[Acceptance]'), $l->t('Tab: {prefix} Cases - Dossiq'))); ?></span></figcaption>
 							</figure>
 					</div>
 					<div class="nldesign-audit-scroll" tabindex="0" role="region" aria-label="<?php p($l->t('What the marker looks like')); ?>">
