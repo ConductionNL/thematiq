@@ -751,6 +751,20 @@
 	color: var(--color-primary-text, #fff);
 }
 
+/* The token editor's Save overrides: core paints every plain button in the light
+   primary while the NL Design layer gives primary-named buttons the primary's text
+   colour (white, important), which left white text on #EAF0F7. It is the primary
+   action of the Components panel: the primary fill with its own text. */
+#nldesign-settings .nldesign-btn--primary {
+	background-color: var(--color-primary-element) !important;
+	color: var(--color-primary-element-text) !important;
+}
+
+#nldesign-settings #nldesign-save-btn:hover,
+#nldesign-settings #nldesign-save-btn:focus-visible {
+	background-color: var(--color-primary-element-hover) !important;
+}
+
 /* Scoped under the panel's ID to beat core's rule for plain buttons
    (`button:not(.button-vue, [class^=vs__])`), which paints every one of them in
    the light primary — a delete button then looked like a download button.
