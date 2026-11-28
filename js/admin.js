@@ -9280,6 +9280,26 @@
 					restoreBtn.type = 'button'
 					restoreBtn.className = 'nldesign-audit-restore'
 					restoreBtn.title = t('thematiq', 'Restore')
+					// The icon inline, as the TqLogboek board draws its row button.
+					var restoreSvg = document.createElementNS(
+						'http://www.w3.org/2000/svg',
+						'svg',
+					)
+					restoreSvg.setAttribute('width', '18')
+					restoreSvg.setAttribute('height', '18')
+					restoreSvg.setAttribute('viewBox', '0 0 24 24')
+					restoreSvg.setAttribute('fill', 'currentColor')
+					restoreSvg.setAttribute('aria-hidden', 'true')
+					var restorePath = document.createElementNS(
+						'http://www.w3.org/2000/svg',
+						'path',
+					)
+					restorePath.setAttribute(
+						'd',
+						'M13,3A9,9 0 0,0 4,12H1L4.89,15.89L4.96,16.03L9,12H6A7,7 0 0,1 13,5A7,7 0 0,1 20,12A7,7 0 0,1 13,19C11.07,19 9.32,18.21 8.06,16.94L6.64,18.36C8.27,20 10.5,21 13,21A9,9 0 0,0 22,12A9,9 0 0,0 13,3Z',
+					)
+					restoreSvg.appendChild(restorePath)
+					restoreBtn.appendChild(restoreSvg)
 					restoreBtn.setAttribute(
 						'aria-label',
 						t('thematiq', 'Restore the configuration from {time}', {
