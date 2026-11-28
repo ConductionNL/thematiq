@@ -233,6 +233,20 @@ html[data-thematiq-open-panel]
 	color: var(--color-text-maxcontrast);
 }
 
+/* TqLayout: the Menu card's switches (Create button, Create row, Contacts) keep the same
+   16 px between them as every other option of the card; the closing note is a hint. */
+#nldesign-settings .thematiq-panel .thematiq-create-switches {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+#nldesign-settings .thematiq-panel .thematiq-create-switches .settings-hint.thematiq-create-switches__note {
+	margin: 0;
+	color: var(--color-text-maxcontrast) !important;
+	font-size: 13px;
+}
+
 #nldesign-settings .thematiq-panel .thematiq-layout-panel__summary {
 	font-size: 14px;
 	color: var(--nl-color-grey-text, var(--color-main-text));
