@@ -62,7 +62,15 @@ three apps before the next step.
 - [x] 5.1 New vitest `tests/vitest/layoutBudget.spec.js`: for Files, Mail, Calendar, Deck and a page
       without an app, under Zuiddrecht, the sum of the files `LayoutStylesheets` names, raw and
       gzipped at level 9, at most 94,592 and 24,669 bytes. REQ-TQSS-007.
-- [ ] 5.2 `tests/e2e/performance.spec.ts` stays green.
+- [x] 5.2 `tests/e2e/performance.spec.ts` stays green.
+      (Ruben 28 Nov ~20:15 CET: a restyled core page is judged against the same page with thematiq
+      off in the same run; a settings page's first content against the settings floor's first content
+      + 150 ms. nextcloud-vue#2447 adds `floorWithout` for that; Files names `"floorWithout":
+      "thematiq"` in budget.json. Sandbox reference stack (nginx, php-fpm, PostgreSQL 16, APCu, Redis),
+      NC 34.0.6, three runs, green each time: Theming settings floor (Sharing) 725-792 ms, total
+      824-858 ms (+59..+100, limit +150), first content 576-640 ms (limits 630-754); Files floor
+      (Files without thematiq) 2105-2762 ms, total 1842-2315 ms (-920..-27), first content
+      1504-1896 ms (limits 1934-2474). Files' time is Nextcloud's own DAV listing.)
 
 ## 6. Verification
 

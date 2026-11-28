@@ -9,7 +9,8 @@
 		},
 		{
 			"name": "Files with the house style",
-			"path": "/index.php/apps/files/"
+			"path": "/index.php/apps/files/",
+			"floorWithout": "thematiq"
 		}
 	]
 }
