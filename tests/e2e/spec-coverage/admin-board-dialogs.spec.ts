@@ -162,6 +162,8 @@ test.describe('the dialogs of the admin Theming page', () => {
 
 	test('TqTokenToevoegen and TqTokenUitfaseren add, deprecate, withdraw and remove an own token', async ({
 		page,
+		playwright,
+		baseURL,
 	}) => {
 		const slug = 'e2e-dialog-probe-' + Date.now()
 		const name = '--nldesign-org-' + slug
@@ -222,28 +224,28 @@ test.describe('the dialogs of the admin Theming page', () => {
 				page.locator('#nldesign-own-token-list tr', { hasText: name }),
 			).toHaveCount(0)
 		} finally {
-			await page.evaluate(async (token) => {
-				const oc = (
-					window as unknown as {
-						OC: {
-							generateUrl: (p: string) => string
-							requestToken: string
-						}
-					}
-				).OC
-				const headers = { requesttoken: oc.requestToken }
-				const base = '/apps/thematiq/settings/tokens'
-				await fetch(
-					oc.generateUrl(
-						base + '/deprecations/' + encodeURIComponent(token),
-					),
-					{ method: 'DELETE', headers },
-				)
-				await fetch(
-					oc.generateUrl(base + '/own/' + encodeURIComponent(token)),
-					{ method: 'DELETE', headers },
-				)
-			}, name)
+			// A fresh client, not the page: when the test times out its page is
+			// already closed, and a cleanup through it left the probe token in
+			// custom-overrides.css for every later spec.
+			const user = process.env.NC_ADMIN_USER ?? 'admin'
+			const password = process.env.NC_ADMIN_PASS ?? 'admin'
+			const api = await playwright.request.newContext({
+				baseURL,
+				extraHTTPHeaders: {
+					Authorization:
+						'Basic '
+						+ Buffer.from(user + ':' + password).toString('base64'),
+					'OCS-APIRequest': 'true',
+					Accept: 'application/json',
+				},
+			})
+			const base = '/index.php/apps/thematiq/settings/tokens'
+			try {
+				await api.delete(base + '/deprecations/' + encodeURIComponent(name))
+				await api.delete(base + '/own/' + encodeURIComponent(name))
+			} finally {
+				await api.dispose()
+			}
 		}
 	})
 
