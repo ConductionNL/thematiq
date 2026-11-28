@@ -233,6 +233,20 @@ html[data-thematiq-open-panel]
 	color: var(--color-text-maxcontrast);
 }
 
+/* TqLayout: the Menu card's switches (Create button, Create row, Contacts) keep the same
+   16 px between them as every other option of the card; the closing note is a hint. */
+#nldesign-settings .thematiq-panel .thematiq-create-switches {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+#nldesign-settings .thematiq-panel .thematiq-create-switches .settings-hint.thematiq-create-switches__note {
+	margin: 0;
+	color: var(--color-text-maxcontrast) !important;
+	font-size: 13px;
+}
+
 #nldesign-settings .thematiq-panel .thematiq-layout-panel__summary {
 	font-size: 14px;
 	color: var(--nl-color-grey-text, var(--color-main-text));
@@ -1649,7 +1663,8 @@ html[data-thematiq-open-panel]
 	.thematiq-assistant-panel
 	.thematiq-fonts-panel__field
 	input[type='text'] {
-	max-width: 390px;
+	/* TqAiAssistent draws both fields 520 px wide. */
+	max-width: 520px;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-assistant-panel__sample-row {
@@ -3409,9 +3424,14 @@ html[data-thematiq-open-panel]
 	flex-direction: column;
 	gap: 10px;
 	padding: 14px 16px;
-	border: 1px solid var(--color-border);
+	border: 1px dashed var(--color-border-dark);
 	border-radius: 8px;
 	background: var(--color-background-hover) !important;
+}
+
+/* The box's sentence sits on the box, not on a white strip of its own. */
+#nldesign-settings .thematiq-panel .thematiq-environment-panel__box > :not(code) {
+	background: transparent !important;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-environment-panel__box code,
@@ -3488,7 +3508,8 @@ html[data-thematiq-open-panel]
 }
 
 #nldesign-settings .thematiq-panel .thematiq-environment-panel__app {
-	flex: 1 1 auto;
+	/* The app name stays whole ("Dossiq"); the search field gives way. */
+	flex: none;
 	min-width: 0;
 	overflow: hidden;
 	color: var(--color-main-text);
@@ -3564,6 +3585,24 @@ html[data-thematiq-open-panel]
 	border-radius: 4px !important;
 	font-size: 12px;
 	font-weight: 700;
+}
+
+/* The marker colours of css/environment-marker.css (the service's fixed pairs), on the
+ * panel's samples, stripes and table labels: the NL Design layer clears panel
+ * backgrounds, which left the labels without their colour (two of them white on white). */
+#nldesign-settings .thematiq-panel.thematiq-environment-panel .thematiq-env-marker--development {
+	background-color: #5b2a86 !important;
+	color: #ffffff !important;
+}
+
+#nldesign-settings .thematiq-panel.thematiq-environment-panel .thematiq-env-marker--test {
+	background-color: #ffc83d !important;
+	color: #000000 !important;
+}
+
+#nldesign-settings .thematiq-panel.thematiq-environment-panel .thematiq-env-marker--acceptance {
+	background-color: #0b5cad !important;
+	color: #ffffff !important;
 }
 
 @media (max-width: 720px) {
@@ -3692,7 +3731,7 @@ html[data-thematiq-open-panel]
 #nldesign-settings .thematiq-panel h3.thematiq-set-panel__group-title {
 	margin: 0 0 6px !important;
 	padding: 0 !important;
-	color: var(--nl-color-grey-text, var(--color-text-maxcontrast));
+	color: var(--color-text-maxcontrast) !important;
 	font-size: 13px !important;
 	font-weight: 700 !important;
 	line-height: 1.2 !important;
@@ -3961,8 +4000,11 @@ html[data-thematiq-open-panel]
 }
 
 #nldesign-settings .thematiq-panel .thematiq-set-panel__frame-button {
-	background: var(--frame-button);
+	/* !important: the panel's surface rule paints every element white, which hid Save. */
+	border: 0;
+	background: var(--frame-button) !important;
 	color: var(--frame-button-ink);
+	font-weight: 600;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-set-panel__frame-secondary {
@@ -4007,7 +4049,17 @@ html[data-thematiq-open-panel]
 }
 
 #nldesign-settings .thematiq-panel .thematiq-set-panel__facts dt {
-	color: var(--nl-color-grey-text, var(--color-text-maxcontrast));
+	color: var(--color-text-maxcontrast) !important;
+}
+
+/* TqTokenSet: About this set's facts start right under its title (the board's 12 px is the
+   title's and the first row's own leading); the links below keep 12 px. */
+#nldesign-settings .thematiq-panel .thematiq-set-panel__about {
+	gap: 12px;
+}
+
+#nldesign-settings .thematiq-panel .thematiq-set-panel__about > h2 + .thematiq-set-panel__facts {
+	margin-top: -12px;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-set-panel__facts dd {
@@ -4234,28 +4286,59 @@ html[data-thematiq-open-panel]
 	flex: 0 1 220px;
 }
 
-/* The version card (first-time-setup REQ-TQFS-012, board TqSetupOpnieuw). */
-.thematiq-version-card__rows {
-	display: grid;
-	grid-template-columns: max-content 1fr;
-	gap: 8px 24px;
-	margin: 12px 0;
+/* The version card (first-time-setup REQ-TQFS-012, board TqSetupOpnieuw): a compact
+ * label column (Nextcloud's settings styles pad every dt/dd 12 px and align the label
+ * right, which left a tall empty block), 8 px between rows, outlined buttons. */
+#thematiq-version-card .thematiq-card__lead {
+	margin-bottom: 0;
 }
 
-.thematiq-version-card__rows dt {
+#thematiq-version-card .thematiq-version-card__rows {
+	display: grid;
+	grid-template-columns: 200px minmax(0, 1fr);
+	gap: 8px 16px;
+	margin: 0;
+	font-size: 14px;
+	line-height: 1.35;
+}
+
+#thematiq-version-card .thematiq-version-card__rows dt,
+#thematiq-version-card .thematiq-version-card__rows dd {
+	width: auto;
+	margin: 0;
+	padding: 0;
+	text-align: start;
+}
+
+#thematiq-version-card .thematiq-version-card__rows dt {
 	color: var(--color-text-maxcontrast);
 }
 
-.thematiq-version-card__rows dd {
+#thematiq-version-card .thematiq-version-card__rows dd {
 	display: flex;
 	flex-direction: column;
 	gap: 2px;
-	margin: 0;
 }
 
-.thematiq-version-card__actions {
+#thematiq-version-card .thematiq-version-card__actions {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 8px;
-	margin-block-end: 8px;
+	margin: 0;
+}
+
+#thematiq-version-card .thematiq-version-card__actions .button {
+	border: 1px solid var(--color-border-dark) !important;
+	background: var(--color-main-background) !important;
+	color: var(--color-main-text) !important;
+}
+
+#thematiq-version-card .thematiq-version-card__detail {
+	margin: 0 !important;
+	padding: 0 !important;
+}
+
+#thematiq-version-card .thematiq-version-card__note {
+	margin: 0;
+	font-size: 13px;
 }
