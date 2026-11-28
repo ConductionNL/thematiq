@@ -1324,7 +1324,8 @@ html[data-thematiq-open-panel]:not([data-thematiq-open-panel='layout'])
 	gap: 2px 12px;
 	align-items: center;
 	box-sizing: border-box;
-	max-width: 720px;
+	/* The board's box is 720 px of content plus its padding and border. */
+	max-width: 750px;
 	margin: 12px 0;
 	padding: 12px 14px;
 	border: 1px solid var(--color-border);
@@ -1401,4 +1402,24 @@ html[data-thematiq-open-panel]:not([data-thematiq-open-panel='layout'])
 	#nldesign-settings .thematiq-core-follows__switch::before {
 		transition: none;
 	}
+}
+
+/* TqTheming draws each set's name in the link colour. The design system's
+   every-page link rule (element-overrides.css, specificity 1-6-4, !important)
+   paints links in the surface ink, so this rule names two ids to outrank it. */
+#nldesign-settings #thematiq-token-sets .thematiq-token-sets__name a {
+	color: var(--color-primary-element) !important;
+}
+
+/* TqTheming Dark variant: a visible 18 px checkbox before its label, as the
+   board draws it, instead of Nextcloud's hidden input with a drawn box. */
+#nldesign-settings .thematiq-dark-card__checkbox {
+	flex: none;
+	width: 18px;
+	min-width: 18px;
+	height: 18px;
+	min-height: 18px;
+	margin: 2px 0 0;
+	accent-color: var(--color-primary-element);
+	cursor: pointer;
 }

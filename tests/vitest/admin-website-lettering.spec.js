@@ -65,4 +65,27 @@ describe('Website: lettering', () => {
 			false,
 		)
 	})
+
+	it('names the face and the button weight in the lead, as TqTheming writes it', async () => {
+		document.body.innerHTML =
+			'<section id="thematiq-website-lettering"><span class="thematiq-card__lead">old</span><div class="thematiq-lettering"></div></section>'
+		document.body.style.setProperty('--nldesign-website-heading-1-font-size', '44px')
+		document.body.style.setProperty('--nldesign-website-button-font-weight', '600')
+		document.body.style.fontFamily = "'Fira Sans', sans-serif"
+		await loadScript()
+		expect(document.querySelector('.thematiq-card__lead').textContent).toBe(
+			'The website reads these sizes from the token set. Fira Sans, buttons in 600. Drawn here at 60 percent.',
+		)
+	})
+
+	it('leaves the button weight out of the lead when the set gives none', async () => {
+		document.body.innerHTML =
+			'<section id="thematiq-website-lettering"><span class="thematiq-card__lead">old</span><div class="thematiq-lettering"></div></section>'
+		document.body.style.setProperty('--nldesign-website-heading-1-font-size', '44px')
+		document.body.style.fontFamily = '"Rijksoverheid Sans", Arial'
+		await loadScript()
+		expect(document.querySelector('.thematiq-card__lead').textContent).toBe(
+			'The website reads these sizes from the token set. Rijksoverheid Sans. Drawn here at 60 percent.',
+		)
+	})
 })

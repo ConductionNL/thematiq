@@ -553,7 +553,7 @@ if ($_['mockUi'] === true) {
 					<input type="checkbox"
 						   name="nldesign-dark-variants"
 						   id="nldesign-dark-variants"
-						   class="checkbox"
+						   class="thematiq-dark-card__checkbox"
 						   <?php if ($_['darkVariantsEnabled'] === true): ?>checked<?php endif; ?>>
 					<label for="nldesign-dark-variants">
 						<?php p($l->t('Enable dark mode variants for the active token set')); ?>

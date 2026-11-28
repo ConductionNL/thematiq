@@ -2218,7 +2218,9 @@ OC.L10N.register(
         "Actions for the deprecation of {name}": "Acties voor de uitfasering van {name}",
         "Actions for {set}: cancel switch": "Acties voor {set}: wissel annuleren",
         "Manage custom tokens": "Eigen tokens beheren",
-        "Actions for row {rank}": "Acties voor rij {rank}"
+        "Actions for row {rank}": "Acties voor rij {rank}",
+        "The website reads these sizes from the token set. {font}, buttons in {weight}. Drawn here at 60 percent.": "De website leest deze maten uit de tokenset. {font}, knoppen in {weight}. Hier op 60 procent getekend.",
+        "The website reads these sizes from the token set. {font}. Drawn here at 60 percent.": "De website leest deze maten uit de tokenset. {font}. Hier op 60 procent getekend."
     },
     "nplurals=2; plural=(n != 1);"
 )

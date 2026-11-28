@@ -2223,7 +2223,9 @@ OC.L10N.register(
         "Actions for the deprecation of {name}": "Actions for the deprecation of {name}",
         "Actions for {set}: cancel switch": "Actions for {set}: cancel switch",
         "Manage custom tokens": "Manage custom tokens",
-        "Actions for row {rank}": "Actions for row {rank}"
+        "Actions for row {rank}": "Actions for row {rank}",
+        "The website reads these sizes from the token set. {font}, buttons in {weight}. Drawn here at 60 percent.": "The website reads these sizes from the token set. {font}, buttons in {weight}. Drawn here at 60 percent.",
+        "The website reads these sizes from the token set. {font}. Drawn here at 60 percent.": "The website reads these sizes from the token set. {font}. Drawn here at 60 percent."
     },
     "nplurals=2; plural=(n != 1);"
 )
