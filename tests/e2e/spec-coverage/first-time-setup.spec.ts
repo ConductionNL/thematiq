@@ -225,6 +225,14 @@ test.describe('first-time setup: the Nextcloud theme follows the set', () => {
 		const previousSet = await getTokenSet(page, token)
 		const capture = await captureCoreTheming(page)
 		const viaOcc = occReachable()
+		// Without occ the switch can be put back to 0 but not deleted, and any stored value counts as
+		// configured (SetupStatusService::CONFIGURED_KEYS): on an instance nobody set up, the run
+		// would end the setup wizard for good.
+		test.skip(
+			viaOcc === false && (await setupStatus(page)).json.configured === false,
+			'this instance is not set up and occ does not reach it, so the switch could not be put back '
+				+ 'to unset; set THEMATIQ_E2E_OCC (for example "php /path/to/nextcloud/occ")',
+		)
 		const previousFollows = viaOcc
 			? occ(['config:app:get', 'thematiq', FOLLOWS_KEY])
 			: ((await page.locator('#thematiq-core-theming-follows').isChecked()) ? '1' : '0')
