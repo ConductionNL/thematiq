@@ -2221,7 +2221,8 @@ OC.L10N.register(
         "Actions for {set}": "Actions for {set}",
         "Cancel switch": "Cancel switch",
         "Actions for the deprecation of {name}": "Actions for the deprecation of {name}",
-        "Actions for {set}: cancel switch": "Actions for {set}: cancel switch"
+        "Actions for {set}: cancel switch": "Actions for {set}: cancel switch",
+        "Manage custom tokens": "Manage custom tokens"
     },
     "nplurals=2; plural=(n != 1);"
 )

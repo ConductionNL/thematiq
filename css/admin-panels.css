@@ -1029,6 +1029,12 @@ html[data-thematiq-open-panel]
 		400 13px/1.6 ui-monospace,
 		Menlo,
 		monospace;
+	/* The textbox component rule sets the set's font family and size with
+	   !important on every textarea; code stays monospace at the gutter's
+	   13px/1.6, so ten rows are 232 px as TqEigenCss draws them. */
+	font-family: ui-monospace, Menlo, monospace !important;
+	font-size: 13px !important;
+	line-height: 1.6 !important;
 	white-space: pre;
 	resize: vertical;
 	box-shadow: none !important;

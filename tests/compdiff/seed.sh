@@ -9,7 +9,9 @@
 #   seed.sh          the Zuiddrecht set active, an own token set
 #                    "Zuiddrecht koningsdag" (TqEigenSets), and two planned
 #                    switches to own sets (TqWissels), three own tokens and
-#                    two deprecations (TqEigenTokens). Run before runall.sh.
+#                    two deprecations (TqEigenTokens), and the gallery, daily
+#                    token check, custom CSS and assistant mark switched on
+#                    (TqGalerij, TqEigenCss, TqAiAssistent). Run before runall.sh.
 #   seed.sh font     an uploaded font "Zuiddrecht Text" (TqLettertypen). An
 #                    uploaded font becomes the body face of EVERY page, so it
 #                    skews every other board: measure TqLettertypen on its own.
@@ -78,5 +80,11 @@ unfont)
 	deprecate --data-urlencode 'token=--nldesign-color-legacy-link' --data-urlencode 'severity=info' \
 		--data-urlencode 'replacement=--color-primary-element' \
 		--data-urlencode 'message=Links follow the Nextcloud primary colour.'
+	# TqGalerij, TqEigenCss and TqAiAssistent draw their switches on.
+	json() { api -H 'Content-Type: application/json' -X POST "$BASE/index.php/apps/thematiq/settings/$1" -d "$2"; }
+	json gallery '{"enabled":true}'
+	json upstream-freshness '{"enabled":true}'
+	json custom-css '{"enabled":true,"css":"/* Campaign banner on the dashboard */\n.zd-banner {\n  border-top: 4px solid var(--nldesign-org-brand-accent);\n  background: var(--nldesign-org-campaign-surface);\n}\n"}'
+	json assistant-mark '{"enabled":true,"organisation":"Municipality of Zuiddrecht","logo":""}'
 	;;
 esac
