@@ -417,15 +417,30 @@
 		head.appendChild(el('span', 'thematiq-panel__fact-hint', note))
 		card.appendChild(head)
 		var frame = el('div', 'thematiq-dark-panel__frame')
+		// The light drawing takes its grounds from the page, which is right while
+		// the page is light; with Nextcloud in dark mode those are dark, and the
+		// set's light ink sat on them unreadable (1.05:1). A ground the light ink
+		// cannot be read on falls back to the light grounds the board draws.
+		var ink = hex(pick('--nldesign-color-text', ''))
+		var lightGround = function (value, fallback) {
+			var colour = hex(value)
+			if (colour !== null && ink !== null && ratio(colour, ink) < 3) {
+				return fallback
+			}
+			return value || fallback
+		}
 		frame.style.setProperty(
 			'--frame-ground',
 			dark === true
 				? pick('--nldesign-color-background', 'transparent')
-				: page
-						.getPropertyValue(
-							'--nldesign-component-content-surface-background-color',
-						)
-						.trim() || 'transparent',
+				: lightGround(
+						page
+							.getPropertyValue(
+								'--nldesign-component-content-surface-background-color',
+							)
+							.trim(),
+						'#f5f6f8',
+					),
 		)
 		frame.style.setProperty(
 			'--frame-ink',
@@ -447,8 +462,10 @@
 			'--frame-card',
 			dark === true
 				? pick('--nldesign-color-background-dark', 'transparent')
-				: page.getPropertyValue('--color-main-background').trim()
-						|| 'transparent',
+				: lightGround(
+						page.getPropertyValue('--color-main-background').trim(),
+						'#ffffff',
+					),
 		)
 		frame.style.setProperty(
 			'--frame-soft',
