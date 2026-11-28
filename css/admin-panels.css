@@ -2681,28 +2681,42 @@ html[data-thematiq-open-panel]
 	text-align: end;
 }
 
-#nldesign-settings .thematiq-panel .nldesign-group-theming-order button {
+/* TqGroepen: the arrows as plain icon buttons, absent where a row cannot
+   move (kept in place and disabled, so the focus logic still finds them),
+   and the row's menu as the outlined 34 px button. */
+#nldesign-settings .thematiq-panel .nldesign-group-theming-order > button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
 	width: 34px;
 	min-width: 34px;
 	height: 34px;
 	min-height: 34px;
-	margin: 0 0 0 4px;
+	margin: 0 0 0 6px;
 	padding: 0;
-	border: 1px solid var(--color-border-dark) !important;
+	border: 0 !important;
 	border-radius: 8px;
+	background: transparent !important;
+	color: var(--nl-color-grey-text, var(--color-main-text));
+	vertical-align: middle;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-group-theming-order > button:disabled {
+	visibility: hidden;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-group-theming-order > .nldesign-group-theming-menu-toggle {
+	margin-inline-start: 12px;
+	border: 1px solid var(--color-border-maxcontrast) !important;
 	background: var(--color-main-background) !important;
-	color: var(--color-main-text);
 }
 
-#nldesign-settings .thematiq-panel .nldesign-group-theming-order button:disabled {
-	opacity: 0.4;
+#nldesign-settings .thematiq-panel .nldesign-group-theming-order > .nldesign-group-theming-menu-toggle::before {
+	display: none;
 }
 
-#nldesign-settings
-	.thematiq-panel
-	.nldesign-group-theming-order
-	.nldesign-group-theming-remove {
-	color: var(--color-error-text, var(--color-error));
+#nldesign-settings .thematiq-panel .nldesign-group-theming-delegation label {
+	font-weight: 400 !important;
 }
 
 /* The secondary buttons inside a panel (Add token, Deprecate token, Add

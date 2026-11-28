@@ -6264,6 +6264,21 @@
 			saveBtn.addEventListener('click', saveGroupTheming)
 		}
 
+		// An inline 18 px icon, as the TqGroepen board draws its row buttons.
+		function groupIcon(d) {
+			var ns = 'http://www.w3.org/2000/svg'
+			var svg = document.createElementNS(ns, 'svg')
+			svg.setAttribute('width', '18')
+			svg.setAttribute('height', '18')
+			svg.setAttribute('viewBox', '0 0 24 24')
+			svg.setAttribute('fill', 'currentColor')
+			svg.setAttribute('aria-hidden', 'true')
+			var path = document.createElementNS(ns, 'path')
+			path.setAttribute('d', d)
+			svg.appendChild(path)
+			return svg
+		}
+
 		// Render one row per mapping entry: group select, token-set select,
 		// move-up / move-down (keyboard-operable, no drag-and-drop), remove.
 		function renderGroupThemingList(focusMoveButtonIndex) {
@@ -6344,7 +6359,7 @@
 					'aria-label',
 					t('thematiq', 'Move mapping up'),
 				)
-				moveUpBtn.textContent = '▲'
+				moveUpBtn.appendChild(groupIcon('M13,20H11V8L5.5,13.5L4.08,12.08L12,4.16L19.92,12.08L18.5,13.5L13,8V20Z'))
 				moveUpBtn.disabled = index === 0
 				moveUpBtn.addEventListener('click', function () {
 					moveGroupThemingRow(index, -1)
@@ -6357,20 +6372,65 @@
 					'aria-label',
 					t('thematiq', 'Move mapping down'),
 				)
-				moveDownBtn.textContent = '▼'
+				moveDownBtn.appendChild(groupIcon('M11,4H13V16L18.5,10.5L19.92,11.92L12,19.84L4.08,11.92L5.5,10.5L11,16V4Z'))
 				moveDownBtn.disabled = index === groupThemingRows.length - 1
 				moveDownBtn.addEventListener('click', function () {
 					moveGroupThemingRow(index, 1)
 				})
 
+				// The row's other actions behind one menu button, as the
+				// TqGroepen board draws it; Remove mapping is its item.
+				var menuToggle = document.createElement('button')
+				menuToggle.type = 'button'
+				menuToggle.className =
+					'thematiq-token-sets__toggle nldesign-group-theming-menu-toggle'
+				menuToggle.setAttribute(
+					'aria-label',
+					t('thematiq', 'Actions for row {rank}', { rank: index + 1 }),
+				)
+				menuToggle.setAttribute('aria-haspopup', 'menu')
+				menuToggle.setAttribute('aria-expanded', 'false')
+				menuToggle.appendChild(
+					groupIcon(
+						'M16,12A2,2 0 0,1 18,10A2,2 0 0,1 20,12A2,2 0 0,1 18,14A2,2 0 0,1 16,12M10,12A2,2 0 0,1 12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12M4,12A2,2 0 0,1 6,10A2,2 0 0,1 8,12A2,2 0 0,1 6,14A2,2 0 0,1 4,12Z',
+					),
+				)
+				var rowMenu = document.createElement('div')
+				rowMenu.className = 'thematiq-token-sets__menu'
+				rowMenu.setAttribute('role', 'menu')
+				rowMenu.hidden = true
+				var closeRowMenu = function () {
+					rowMenu.hidden = true
+					menuToggle.setAttribute('aria-expanded', 'false')
+				}
 				var removeBtn = document.createElement('button')
 				removeBtn.type = 'button'
-				removeBtn.className = 'nldesign-group-theming-remove'
-				removeBtn.setAttribute('aria-label', t('thematiq', 'Remove mapping'))
-				removeBtn.textContent = '×'
+				removeBtn.className =
+					'thematiq-token-sets__item nldesign-group-theming-remove'
+				removeBtn.setAttribute('role', 'menuitem')
+				removeBtn.textContent = t('thematiq', 'Remove mapping')
 				removeBtn.addEventListener('click', function () {
+					closeRowMenu()
 					groupThemingRows.splice(index, 1)
 					renderGroupThemingList()
+				})
+				rowMenu.appendChild(removeBtn)
+				menuToggle.addEventListener('click', function (event) {
+					event.stopPropagation()
+					var open = rowMenu.hidden
+					closeRowMenu()
+					rowMenu.hidden = !open
+					menuToggle.setAttribute('aria-expanded', open ? 'true' : 'false')
+					if (open) {
+						removeBtn.focus()
+						document.addEventListener('click', closeRowMenu, { once: true })
+					}
+				})
+				rowMenu.addEventListener('keydown', function (event) {
+					if (event.key === 'Escape') {
+						closeRowMenu()
+						menuToggle.focus()
+					}
 				})
 
 				var groupCell = document.createElement('td')
@@ -6385,7 +6445,8 @@
 				delegationCell.appendChild(renderGroupDelegation(index))
 				var orderCell = document.createElement('td')
 				orderCell.className = 'nldesign-group-theming-order'
-				orderCell.append(moveUpBtn, moveDownBtn, removeBtn)
+				orderCell.classList.add('thematiq-token-sets__actions')
+				orderCell.append(moveUpBtn, moveDownBtn, menuToggle, rowMenu)
 				rowEl.append(groupCell, setCell, delegationCell, orderCell)
 				listEl.appendChild(rowEl)
 			})
