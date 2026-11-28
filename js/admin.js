@@ -8332,7 +8332,26 @@
 						badge.textContent = t('thematiq', 'Contrast warning')
 					} else {
 						badge.classList.add('nldesign-badge--ok')
-						badge.textContent = t('thematiq', 'WCAG AA')
+						// The board's check before the words, inline.
+						var check = document.createElementNS(
+							'http://www.w3.org/2000/svg',
+							'svg',
+						)
+						check.setAttribute('width', '14')
+						check.setAttribute('height', '14')
+						check.setAttribute('viewBox', '0 0 24 24')
+						check.setAttribute('fill', 'currentColor')
+						check.setAttribute('aria-hidden', 'true')
+						var checkPath = document.createElementNS(
+							'http://www.w3.org/2000/svg',
+							'path',
+						)
+						checkPath.setAttribute(
+							'd',
+							'M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z',
+						)
+						check.appendChild(checkPath)
+						badge.append(check, t('thematiq', 'WCAG AA'))
 					}
 					var contrastCell = document.createElement('td')
 					contrastCell.appendChild(badge)
