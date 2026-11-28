@@ -10908,6 +10908,10 @@
 				.then(function (data) {
 					textarea.value = data.css || ''
 					toggle.checked = !!data.enabled
+					// A value set from script fires no event; the panel's line
+					// numbers and its header summary listen for these.
+					textarea.dispatchEvent(new Event('input'))
+					toggle.dispatchEvent(new Event('change'))
 				})
 				.catch(function (err) {
 					console.error('Error loading custom CSS:', err)

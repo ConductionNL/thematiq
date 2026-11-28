@@ -879,6 +879,7 @@ if ($_['mockUi'] === true) {
 				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-css-tokens-title">
 					<h2 id="thematiq-css-tokens-title" class="thematiq-panel__card-title"><?php p($l->t('Using custom tokens')); ?></h2>
 					<p class="thematiq-panel__fact-hint"><?php p($l->t('A custom token such as --nldesign-org-brand-accent can be read here directly with var(). So you change a colour in one place only.')); ?></p>
+					<a href="#own-tokens" class="thematiq-bundle-panel__link"><?php p($l->t('Manage custom tokens')); ?></a>
 				</section>
 				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-css-log-title">
 					<h2 id="thematiq-css-log-title" class="thematiq-panel__card-title"><?php p($l->t('In the log')); ?></h2>
