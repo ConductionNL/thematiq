@@ -11,7 +11,8 @@
 #                    switches to own sets (TqWissels), three own tokens and
 #                    two deprecations (TqEigenTokens), and the gallery, daily
 #                    token check, custom CSS and assistant mark switched on
-#                    (TqGalerij, TqEigenCss, TqAiAssistent). Run before runall.sh.
+#                    (TqGalerij, TqEigenCss, TqAiAssistent), and the email
+#                    template (TqEmailDocumenten). Run before runall.sh.
 #   seed.sh font     an uploaded font "Zuiddrecht Text" (TqLettertypen). An
 #                    uploaded font becomes the body face of EVERY page, so it
 #                    skews every other board: measure TqLettertypen on its own.
@@ -86,5 +87,7 @@ unfont)
 	json upstream-freshness '{"enabled":true}'
 	json custom-css '{"enabled":true,"css":"/* Campaign banner on the dashboard */\n.zd-banner {\n  border-top: 4px solid var(--nldesign-org-brand-accent);\n  background: var(--nldesign-org-campaign-surface);\n}\n"}'
 	json assistant-mark '{"enabled":true,"organisation":"Municipality of Zuiddrecht","logo":""}'
+	# TqEmailDocumenten draws the email template on (writes mail_template_class).
+	json email-theming '{"enabled":true,"orgName":"Municipality of Zuiddrecht","accessibilityUrl":"","privacyUrl":""}'
 	;;
 esac

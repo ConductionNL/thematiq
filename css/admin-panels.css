@@ -2965,8 +2965,9 @@ html[data-thematiq-open-panel]
 }
 
 /* TqEmailDocumenten draws the remove as a soft danger pill: no border, the
- * error tint, the set's error text colour, 13px. */
-#nldesign-settings .thematiq-panel .thematiq-email-panel__remove {
+ * error tint, the set's error text colour, 13px. Written to outrank the
+ * panel's `button.button:not(.primary)` outline rule. */
+#nldesign-settings .thematiq-panel button.button.thematiq-email-panel__remove:not(.primary) {
 	align-self: flex-start;
 	min-height: 34px;
 	height: 34px;
@@ -2978,7 +2979,7 @@ html[data-thematiq-open-panel]
 		color-mix(in srgb, var(--color-error) 10%, var(--color-main-background))
 	) !important;
 	color: var(--nldesign-color-error-text, var(--color-error-text)) !important;
-	font-size: 13px;
+	font-size: 13px !important;
 }
 
 #nldesign-settings .thematiq-panel .nldesign-documents-profile {
