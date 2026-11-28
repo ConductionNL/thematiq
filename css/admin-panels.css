@@ -3692,7 +3692,7 @@ html[data-thematiq-open-panel]
 #nldesign-settings .thematiq-panel h3.thematiq-set-panel__group-title {
 	margin: 0 0 6px !important;
 	padding: 0 !important;
-	color: var(--nl-color-grey-text, var(--color-text-maxcontrast));
+	color: var(--color-text-maxcontrast) !important;
 	font-size: 13px !important;
 	font-weight: 700 !important;
 	line-height: 1.2 !important;
@@ -3961,8 +3961,11 @@ html[data-thematiq-open-panel]
 }
 
 #nldesign-settings .thematiq-panel .thematiq-set-panel__frame-button {
-	background: var(--frame-button);
+	/* !important: the panel's surface rule paints every element white, which hid Save. */
+	border: 0;
+	background: var(--frame-button) !important;
 	color: var(--frame-button-ink);
+	font-weight: 600;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-set-panel__frame-secondary {
@@ -4007,7 +4010,17 @@ html[data-thematiq-open-panel]
 }
 
 #nldesign-settings .thematiq-panel .thematiq-set-panel__facts dt {
-	color: var(--nl-color-grey-text, var(--color-text-maxcontrast));
+	color: var(--color-text-maxcontrast) !important;
+}
+
+/* TqTokenSet: About this set's facts start right under its title (the board's 12 px is the
+   title's and the first row's own leading); the links below keep 12 px. */
+#nldesign-settings .thematiq-panel .thematiq-set-panel__about {
+	gap: 12px;
+}
+
+#nldesign-settings .thematiq-panel .thematiq-set-panel__about > h2 + .thematiq-set-panel__facts {
+	margin-top: -12px;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-set-panel__facts dd {
