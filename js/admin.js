@@ -9805,9 +9805,25 @@
 						row.classList.add('nldesign-scheduled-item--failed')
 					}
 					var name = document.createElement('td')
+					var set = document.createElement('span')
+					set.className = 'thematiq-switches-panel__set'
+					// The set's own primary colour before its name, as the
+					// TqWissels board draws it.
+					var swatch = document.createElement('span')
+					swatch.className = 'thematiq-switches-panel__swatch'
+					swatch.setAttribute('aria-hidden', 'true')
+					var setData = tokenSetsData[entry.tokenSet]
+					var primary =
+						setData && setData.theming
+							? setData.theming.primary_color
+							: ''
+					if (primary) {
+						swatch.style.backgroundColor = primary
+					}
 					var strong = document.createElement('strong')
 					strong.textContent = tokenSetName(entry.tokenSet)
-					name.appendChild(strong)
+					set.append(swatch, strong)
+					name.appendChild(set)
 					var state = document.createElement('td')
 					var pill = document.createElement('span')
 					pill.className =
@@ -9828,11 +9844,70 @@
 						reason.textContent = entry.failureReason
 						state.appendChild(reason)
 					}
+					// The row's actions behind one menu button, as the
+					// TqWissels board draws it; Cancel switch is its item.
 					var actions = document.createElement('td')
+					actions.className = 'thematiq-token-sets__actions'
+					var toggle = document.createElement('button')
+					toggle.type = 'button'
+					toggle.className =
+						'thematiq-token-sets__toggle thematiq-switches-panel__toggle'
+					toggle.setAttribute(
+						'aria-label',
+						t(
+							'thematiq',
+							'Actions for {set}',
+							{ set: tokenSetName(entry.tokenSet) },
+							undefined,
+							{ escape: false },
+						),
+					)
+					toggle.setAttribute('aria-haspopup', 'menu')
+					toggle.setAttribute('aria-expanded', 'false')
+					var menu = document.createElement('div')
+					menu.className = 'thematiq-token-sets__menu'
+					menu.setAttribute('role', 'menu')
+					menu.hidden = true
+					var closeMenu = function () {
+						menu.hidden = true
+						toggle.setAttribute('aria-expanded', 'false')
+					}
+					toggle.addEventListener('click', function (event) {
+						event.stopPropagation()
+						var open = menu.hidden
+						Array.prototype.forEach.call(
+							list.querySelectorAll('.thematiq-token-sets__menu'),
+							function (other) {
+								other.hidden = true
+								if (other.previousSibling) {
+									other.previousSibling.setAttribute(
+										'aria-expanded',
+										'false',
+									)
+								}
+							},
+						)
+						menu.hidden = !open
+						toggle.setAttribute('aria-expanded', open ? 'true' : 'false')
+						if (open) {
+							cancel.focus()
+							document.addEventListener('click', closeMenu, {
+								once: true,
+							})
+						}
+					})
+					menu.addEventListener('keydown', function (event) {
+						if (event.key === 'Escape') {
+							closeMenu()
+							toggle.focus()
+						}
+					})
 					var cancel = document.createElement('button')
 					cancel.type = 'button'
-					cancel.className = 'button nldesign-scheduled-cancel'
-					cancel.textContent = t('thematiq', 'Cancel')
+					cancel.className =
+						'thematiq-token-sets__item nldesign-scheduled-cancel'
+					cancel.setAttribute('role', 'menuitem')
+					cancel.textContent = t('thematiq', 'Cancel switch')
 					cancel.setAttribute(
 						'aria-label',
 						t(
@@ -9844,9 +9919,11 @@
 						),
 					)
 					cancel.addEventListener('click', function () {
+						closeMenu()
 						cancelSwitch(entry.id, cancel)
 					})
-					actions.appendChild(cancel)
+					menu.appendChild(cancel)
+					actions.append(toggle, menu)
 					row.append(
 						name,
 						timeCell(entry.startAt),

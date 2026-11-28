@@ -1825,14 +1825,43 @@ html[data-thematiq-open-panel]
 
 #nldesign-settings .thematiq-panel .thematiq-switches-panel__time,
 #nldesign-settings .thematiq-panel .thematiq-switches-panel__reason {
-	font-size: 12px;
+	font-size: 13px;
 	color: var(--color-text-maxcontrast);
+}
+
+/* TqWissels: the set's colour before its name, the name and the dates 600. */
+#nldesign-settings .thematiq-panel .thematiq-switches-panel__set {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+}
+
+#nldesign-settings .thematiq-panel .thematiq-switches-panel__set strong,
+#nldesign-settings .thematiq-panel .thematiq-switches-panel__day {
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+#nldesign-settings .thematiq-panel .thematiq-switches-panel__swatch {
+	flex: none;
+	width: 16px;
+	height: 16px;
+	border-radius: 4px;
+	background-color: var(--color-primary-element);
+}
+
+/* The row's menu button: 34 px, outlined, as the board draws it. */
+#nldesign-settings .thematiq-panel .thematiq-switches-panel__toggle {
+	border: 1px solid var(--color-border-maxcontrast);
+	border-radius: var(--border-radius-element, 8px);
+	background: var(--color-main-background);
 }
 
 #nldesign-settings .thematiq-panel .thematiq-switches-panel__reason {
 	margin-top: 4px;
 }
 
+#nldesign-settings .thematiq-panel .thematiq-switches-panel__status--planned,
 #nldesign-settings .thematiq-panel .thematiq-switches-panel__status--running {
 	background: var(
 		--nldesign-component-status-badge-info-background-color,
