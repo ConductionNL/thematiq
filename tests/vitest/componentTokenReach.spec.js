@@ -249,6 +249,11 @@ function statesOf(component) {
 }
 
 function stateOf(selector) {
+	// The invalid state also reads as :user-invalid and as a script's
+	// aria-invalid mark.
+	if (/:user-invalid|\[aria-invalid/.test(selector)) {
+		return 'invalid'
+	}
 	const m = selector.match(
 		/:(hover|active|focus-visible|focus|disabled|checked|visited|invalid)/,
 	)
