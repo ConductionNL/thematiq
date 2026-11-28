@@ -240,7 +240,8 @@ test.describe('the dialogs of the admin Theming page', () => {
 				baseURL,
 				extraHTTPHeaders: {
 					Authorization:
-						'Basic ' + Buffer.from(user + ':' + password).toString('base64'),
+						'Basic '
+						+ Buffer.from(user + ':' + password).toString('base64'),
 					'OCS-APIRequest': 'true',
 					Accept: 'application/json',
 				},
