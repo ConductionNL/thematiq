@@ -1857,6 +1857,18 @@ html[data-thematiq-open-panel]
 	background: var(--color-main-background);
 }
 
+/* These menu buttons carry the dots as an inline icon, as the boards draw
+   them, so the token-sets toggle's masked dots stay off. */
+#nldesign-settings .thematiq-panel .thematiq-switches-panel__toggle,
+#nldesign-settings .thematiq-panel .nldesign-own-token-toggle {
+	justify-content: center;
+}
+
+#nldesign-settings .thematiq-panel .thematiq-switches-panel__toggle::before,
+#nldesign-settings .thematiq-panel .nldesign-own-token-toggle::before {
+	display: none;
+}
+
 #nldesign-settings .thematiq-panel .thematiq-switches-panel__reason {
 	margin-top: 4px;
 }

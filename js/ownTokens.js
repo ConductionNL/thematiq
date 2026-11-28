@@ -115,6 +115,21 @@
 		toggle.type = 'button'
 		toggle.className = 'thematiq-token-sets__toggle nldesign-own-token-toggle'
 		toggle.setAttribute('aria-label', accessibleName)
+		// The board's three dots, inline as the boards draw them.
+		var ns = 'http://www.w3.org/2000/svg'
+		var svg = document.createElementNS(ns, 'svg')
+		svg.setAttribute('width', '18')
+		svg.setAttribute('height', '18')
+		svg.setAttribute('viewBox', '0 0 24 24')
+		svg.setAttribute('fill', 'currentColor')
+		svg.setAttribute('aria-hidden', 'true')
+		var path = document.createElementNS(ns, 'path')
+		path.setAttribute(
+			'd',
+			'M16,12A2,2 0 0,1 18,10A2,2 0 0,1 20,12A2,2 0 0,1 18,14A2,2 0 0,1 16,12M10,12A2,2 0 0,1 12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12M4,12A2,2 0 0,1 6,10A2,2 0 0,1 8,12A2,2 0 0,1 6,14A2,2 0 0,1 4,12Z',
+		)
+		svg.appendChild(path)
+		toggle.appendChild(svg)
 		toggle.setAttribute('aria-haspopup', 'menu')
 		toggle.setAttribute('aria-expanded', 'false')
 		var menu = document.createElement('div')
