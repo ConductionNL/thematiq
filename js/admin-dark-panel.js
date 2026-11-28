@@ -321,8 +321,11 @@
 				})
 				.map(function (entry) {
 					var item = el('li', '')
-					item.appendChild(el('strong', '', entry.label))
-					item.appendChild(
+					item.appendChild(warningIcon())
+					var text = el('span', '')
+					text.appendChild(el('strong', '', entry.label))
+					item.appendChild(text)
+					text.appendChild(
 						document.createTextNode(
 							' '
 								+ (entry.unchanged === true
@@ -341,6 +344,48 @@
 					return item
 				}),
 		)
+	}
+
+	/**
+	 * The current user's initials, for the avatar in the previews' top bar.
+	 *
+	 * @return {string} At most two capitals; empty without a user.
+	 */
+	function initials() {
+		var user =
+			typeof window.OC !== 'undefined'
+			&& typeof window.OC.getCurrentUser === 'function'
+				? window.OC.getCurrentUser()
+				: null
+		var name = user !== null && user && user.displayName ? user.displayName : ''
+		return name
+			.split(/\s+/)
+			.map(function (part) {
+				return part.charAt(0)
+			})
+			.join('')
+			.slice(0, 2)
+			.toUpperCase()
+	}
+
+	/**
+	 * The warning triangle the board draws before each contrast problem.
+	 *
+	 * @return {SVGElement} The icon, hidden from assistive technology.
+	 */
+	function warningIcon() {
+		var ns = 'http://www.w3.org/2000/svg'
+		var svg = document.createElementNS(ns, 'svg')
+		svg.setAttribute('viewBox', '0 0 24 24')
+		svg.setAttribute('width', '16')
+		svg.setAttribute('height', '16')
+		svg.setAttribute('aria-hidden', 'true')
+		svg.setAttribute('class', 'thematiq-dark-panel__problem-icon')
+		var path = document.createElementNS(ns, 'path')
+		path.setAttribute('d', 'M12 2 1 21h22L12 2Zm0 4.2L19.5 19h-15L12 6.2ZM11 10v4h2v-4h-2Zm0 6v2h2v-2h-2Z')
+		path.setAttribute('fill', 'currentColor')
+		svg.appendChild(path)
+		return svg
 	}
 
 	/**
@@ -433,6 +478,7 @@
 		bar.appendChild(el('span', 'thematiq-preview__logo'))
 		bar.appendChild(el('strong', '', tr('Files')))
 		bar.appendChild(el('span', 'thematiq-preview__spacer'))
+		bar.appendChild(el('span', 'thematiq-preview__avatar', initials()))
 		frame.appendChild(bar)
 		var body = el('div', 'thematiq-dark-panel__body')
 		var nav = el('div', 'thematiq-dark-panel__nav')
