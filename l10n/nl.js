@@ -2215,7 +2215,8 @@ OC.L10N.register(
         "Week %s": "Week %s",
         "Actions for {set}": "Acties voor {set}",
         "Cancel switch": "Wissel annuleren",
-        "Actions for the deprecation of {name}": "Acties voor de uitfasering van {name}"
+        "Actions for the deprecation of {name}": "Acties voor de uitfasering van {name}",
+        "Actions for {set}: cancel switch": "Acties voor {set}: wissel annuleren"
     },
     "nplurals=2; plural=(n != 1);"
 )

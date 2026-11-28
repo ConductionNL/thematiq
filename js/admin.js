@@ -9785,6 +9785,28 @@
 				return cell
 			}
 
+			/**
+			 * The board's three dots, drawn inline as the boards draw them.
+			 *
+			 * @return {SVGElement} The icon.
+			 */
+			function dotsIcon() {
+				var ns = 'http://www.w3.org/2000/svg'
+				var svg = document.createElementNS(ns, 'svg')
+				svg.setAttribute('width', '18')
+				svg.setAttribute('height', '18')
+				svg.setAttribute('viewBox', '0 0 24 24')
+				svg.setAttribute('fill', 'currentColor')
+				svg.setAttribute('aria-hidden', 'true')
+				var path = document.createElementNS(ns, 'path')
+				path.setAttribute(
+					'd',
+					'M16,12A2,2 0 0,1 18,10A2,2 0 0,1 20,12A2,2 0 0,1 18,14A2,2 0 0,1 16,12M10,12A2,2 0 0,1 12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12M4,12A2,2 0 0,1 6,10A2,2 0 0,1 8,12A2,2 0 0,1 6,14A2,2 0 0,1 4,12Z',
+				)
+				svg.appendChild(path)
+				return svg
+			}
+
 			function renderList(switches) {
 				list.replaceChildren()
 				if (!switches || switches.length === 0) {
@@ -9856,12 +9878,13 @@
 						'aria-label',
 						t(
 							'thematiq',
-							'Actions for {set}',
+							'Actions for {set}: cancel switch',
 							{ set: tokenSetName(entry.tokenSet) },
 							undefined,
 							{ escape: false },
 						),
 					)
+					toggle.appendChild(dotsIcon())
 					toggle.setAttribute('aria-haspopup', 'menu')
 					toggle.setAttribute('aria-expanded', 'false')
 					var menu = document.createElement('div')

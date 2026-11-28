@@ -242,7 +242,7 @@ describe('admin.js planned switches', () => {
 		).toBe("Koningsdag 's-Hertogenbosch")
 		expect(
 			item.querySelector('.thematiq-switches-panel__toggle').getAttribute('aria-label'),
-		).toBe("Actions for Koningsdag 's-Hertogenbosch")
+		).toBe("Actions for Koningsdag 's-Hertogenbosch: cancel switch")
 		expect(
 			item.querySelector('.nldesign-scheduled-cancel').getAttribute('aria-label'),
 		).toBe("Cancel the switch to Koningsdag 's-Hertogenbosch")
