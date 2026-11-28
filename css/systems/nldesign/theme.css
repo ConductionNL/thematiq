@@ -774,8 +774,14 @@ select:focus {
 	box-shadow: 0 0 0 2px var(--nldesign-color-focus) !important;
 }
 
-input:invalid,
-textarea:invalid {
+/* The invalid border once the user has met the field (`:user-invalid`), or
+   when a script marks it (`aria-invalid`). Plain `:invalid` painted every
+   empty required field red the moment a form opened, before anyone typed
+   (TqTokenToevoegen draws an opened form with plain borders). */
+input:user-invalid,
+textarea:user-invalid,
+input[aria-invalid='true'],
+textarea[aria-invalid='true'] {
 	border-color: var(--nldesign-component-textbox-invalid-border-color) !important;
 }
 
