@@ -1329,6 +1329,7 @@ html[data-thematiq-open-panel]:not([data-thematiq-open-panel='layout'])
 	/* A label: Nextcloud's settings rules give labels a negative bottom margin and 600. */
 	margin: 12px 0 !important;
 	font-weight: 400;
+	cursor: pointer;
 	padding: 12px 14px;
 	border: 1px solid var(--color-border);
 	border-radius: 8px;
@@ -1431,8 +1432,4 @@ html[data-thematiq-open-panel]:not([data-thematiq-open-panel='layout'])
 /* TqTheming Website: lettering sets its two-line lead at the normal line height. */
 #nldesign-settings .thematiq-lettering-card > .thematiq-card__lead {
 	line-height: normal;
-}
-
-#nldesign-settings .thematiq-core-follows {
-	cursor: pointer;
 }
