@@ -191,7 +191,9 @@ test.describe('the dialogs of the admin Theming page', () => {
 			})
 			await expect(row).toBeVisible()
 
-			await row.getByRole('button', { name: 'Deprecate ' + name }).click()
+			// Row actions sit behind the row's menu since TqEigenTokens (#2267).
+			await row.getByRole('button', { name: 'Actions for ' + name }).click()
+			await row.getByRole('menuitem', { name: 'Deprecate ' + name }).click()
 			const deprecationDialog = page.locator('#nldesign-deprecation-dialog')
 			await expect(
 				deprecationDialog.locator('input[name="token"]'),
@@ -207,13 +209,15 @@ test.describe('the dialogs of the admin Theming page', () => {
 			await expect(deprecated).toBeVisible()
 
 			await deprecated
-				.getByRole('button', { name: 'Withdraw the deprecation of ' + name })
+				.getByRole('button', { name: 'Actions for the deprecation of ' + name })
+				.click()
+			await deprecated
+				.getByRole('menuitem', { name: 'Withdraw the deprecation of ' + name })
 				.click()
 			await expect(deprecated).toHaveCount(0)
-			await page
-				.locator('#nldesign-own-token-list tr', { hasText: name })
-				.getByRole('button', { name: 'Remove ' + name })
-				.click()
+			const tokenRow = page.locator('#nldesign-own-token-list tr', { hasText: name })
+			await tokenRow.getByRole('button', { name: 'Actions for ' + name }).click()
+			await tokenRow.getByRole('menuitem', { name: 'Remove ' + name }).click()
 			await expect(
 				page.locator('#nldesign-own-token-list tr', { hasText: name }),
 			).toHaveCount(0)
