@@ -4286,28 +4286,59 @@ html[data-thematiq-open-panel]
 	flex: 0 1 220px;
 }
 
-/* The version card (first-time-setup REQ-TQFS-012, board TqSetupOpnieuw). */
-.thematiq-version-card__rows {
-	display: grid;
-	grid-template-columns: max-content 1fr;
-	gap: 8px 24px;
-	margin: 12px 0;
+/* The version card (first-time-setup REQ-TQFS-012, board TqSetupOpnieuw): a compact
+ * label column (Nextcloud's settings styles pad every dt/dd 12 px and align the label
+ * right, which left a tall empty block), 8 px between rows, outlined buttons. */
+#thematiq-version-card .thematiq-card__lead {
+	margin-bottom: 0;
 }
 
-.thematiq-version-card__rows dt {
+#thematiq-version-card .thematiq-version-card__rows {
+	display: grid;
+	grid-template-columns: 200px minmax(0, 1fr);
+	gap: 8px 16px;
+	margin: 0;
+	font-size: 14px;
+	line-height: 1.35;
+}
+
+#thematiq-version-card .thematiq-version-card__rows dt,
+#thematiq-version-card .thematiq-version-card__rows dd {
+	width: auto;
+	margin: 0;
+	padding: 0;
+	text-align: start;
+}
+
+#thematiq-version-card .thematiq-version-card__rows dt {
 	color: var(--color-text-maxcontrast);
 }
 
-.thematiq-version-card__rows dd {
+#thematiq-version-card .thematiq-version-card__rows dd {
 	display: flex;
 	flex-direction: column;
 	gap: 2px;
-	margin: 0;
 }
 
-.thematiq-version-card__actions {
+#thematiq-version-card .thematiq-version-card__actions {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 8px;
-	margin-block-end: 8px;
+	margin: 0;
+}
+
+#thematiq-version-card .thematiq-version-card__actions .button {
+	border: 1px solid var(--color-border-dark) !important;
+	background: var(--color-main-background) !important;
+	color: var(--color-main-text) !important;
+}
+
+#thematiq-version-card .thematiq-version-card__detail {
+	margin: 0 !important;
+	padding: 0 !important;
+}
+
+#thematiq-version-card .thematiq-version-card__note {
+	margin: 0;
+	font-size: 13px;
 }
