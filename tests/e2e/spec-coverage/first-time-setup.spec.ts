@@ -12,7 +12,9 @@
  * `core_theming_follows_set`. All three are captured first and put back in `finally`: the set
  * through the settings API, core theming with its image bytes (see _core-theming.ts), and the app
  * value through occ, deleted again when it was not stored before, so an instance that was not
- * configured stays that way for the setup wizard.
+ * configured stays that way for the setup wizard. When occ does not reach the instance (a checkout
+ * outside the Nextcloud tree without THEMATIQ_E2E_OCC), the tests skip instead of running without
+ * their put-back.
  */
 import { execFileSync } from 'child_process'
 import * as fs from 'fs'
@@ -62,11 +64,37 @@ function occ(args: string[]): string {
 		return execFileSync(prefix[0], [...prefix.slice(1), ...args], {
 			cwd: path.resolve(REPO_ROOT, '../..'),
 			encoding: 'utf8',
+			stdio: ['ignore', 'pipe', 'ignore'],
 		}).trim()
 	} catch {
 		return ''
 	}
 }
+
+let occChecked: boolean | null = null
+
+/**
+ * Whether occ reaches the instance under test. `occ()` answers '' both for a value that is not
+ * stored and for an occ it cannot run, so without this check a checkout outside the Nextcloud tree
+ * (and no THEMATIQ_E2E_OCC) read every value as "not stored" and skipped every put-back: the run
+ * left `core_theming_follows_set` on 1 and the setup values deleted for every later spec.
+ *
+ * @return True when `occ status` answers that the instance is installed.
+ */
+function occReachable(): boolean {
+	if (occChecked === null) {
+		try {
+			occChecked = JSON.parse(occ(['status', '--output=json']) || '{}').installed === true
+		} catch {
+			occChecked = false
+		}
+	}
+	return occChecked
+}
+
+/** Why the file skips when occ is out of reach. */
+const OCC_UNREACHABLE = 'occ does not reach the instance under test from this checkout, so the test '
+	+ 'could not put its app values back; set THEMATIQ_E2E_OCC (for example "php /path/to/nextcloud/occ")'
 
 /**
  * Flip the switch and wait for the save it sends.
@@ -123,6 +151,7 @@ test.describe('first-time setup: the Nextcloud theme follows the set', () => {
 		page,
 	}) => {
 		test.setTimeout(180_000)
+		test.skip(occReachable() === false, OCC_UNREACHABLE)
 		await page.goto(THEMING_URL)
 		const token = await requestToken(page)
 		const previousSet = await getTokenSet(page, token)
@@ -354,6 +383,7 @@ test.describe('first-time setup: the wizard', () => {
 	let capture: Awaited<ReturnType<typeof captureCoreTheming>> | null = null
 
 	test.beforeAll(async ({ browser }) => {
+		test.skip(occReachable() === false, OCC_UNREACHABLE)
 		const context = await browser.newContext()
 		const page = await context.newPage()
 		await page.goto(THEMING_URL, { waitUntil: 'domcontentloaded' })
@@ -369,6 +399,8 @@ test.describe('first-time setup: the wizard', () => {
 	})
 
 	test.afterAll(async ({ browser }) => {
+		// beforeAll skipped and captured nothing: there is nothing to put back.
+		if (occReachable() === false) return
 		putBack(before)
 		if (CONFIRMATIONS in before) {
 			occ(['config:app:set', 'thematiq', CONFIRMATIONS, `--value=${before[CONFIRMATIONS]}`])
