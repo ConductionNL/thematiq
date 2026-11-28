@@ -2217,7 +2217,8 @@ OC.L10N.register(
         "Cancel switch": "Wissel annuleren",
         "Actions for the deprecation of {name}": "Acties voor de uitfasering van {name}",
         "Actions for {set}: cancel switch": "Acties voor {set}: wissel annuleren",
-        "Manage custom tokens": "Eigen tokens beheren"
+        "Manage custom tokens": "Eigen tokens beheren",
+        "Actions for row {rank}": "Acties voor rij {rank}"
     },
     "nplurals=2; plural=(n != 1);"
 )
