@@ -6,8 +6,9 @@
 # their rows in admin-boards.tsv have a row to open Delete on. Run it against a
 # disposable instance; it writes, compdiff itself never does.
 #
-#   seed.sh          the Zuiddrecht set active and an own token set
-#                    "Zuiddrecht koningsdag" (TqEigenSets). Run before runall.sh.
+#   seed.sh          the Zuiddrecht set active, an own token set
+#                    "Zuiddrecht koningsdag" (TqEigenSets), and two planned
+#                    switches to own sets (TqWissels). Run before runall.sh.
 #   seed.sh font     an uploaded font "Zuiddrecht Text" (TqLettertypen). An
 #                    uploaded font becomes the body face of EVERY page, so it
 #                    skews every other board: measure TqLettertypen on its own.
@@ -39,5 +40,23 @@ unfont)
 		--data-urlencode 'primary=#E17000' \
 		--data-urlencode 'background=#FFFFFF' \
 		--data-urlencode 'action=#1E7A3C'
+	# TqWissels draws planned switches in its table; without them the empty
+	# row is measured. A second own set to switch to, then two switches, only
+	# when none is planned yet so a second run adds no duplicates.
+	api -X POST "$BASE/index.php/apps/thematiq/settings/tokensets/from-colours" \
+		--data-urlencode 'name=Zuiddrecht elections' \
+		--data-urlencode 'primary=#3669A5' \
+		--data-urlencode 'background=#FFFFFF' \
+		--data-urlencode 'action=#234A78'
+	if ! api "$BASE/index.php/apps/thematiq/settings/scheduled-switches" | grep -q '"status":"planned"'; then
+		api -X POST "$BASE/index.php/apps/thematiq/settings/scheduled-switches" \
+			--data-urlencode 'tokenSet=custom-zuiddrecht-elections' \
+			--data-urlencode 'startAt=2027-03-02T07:00' \
+			--data-urlencode 'endAt=2027-03-19T23:59'
+		api -X POST "$BASE/index.php/apps/thematiq/settings/scheduled-switches" \
+			--data-urlencode 'tokenSet=custom-zuiddrecht-koningsdag' \
+			--data-urlencode 'startAt=2027-04-26T18:00' \
+			--data-urlencode 'endAt=2027-04-28T08:00'
+	fi
 	;;
 esac

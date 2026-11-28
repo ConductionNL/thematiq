@@ -2216,7 +2216,9 @@ OC.L10N.register(
         "{columns} columns, {rows} rows above More apps": "{columns} columns, {rows} rows above More apps",
         "Not applied: {part}": "Not applied: {part}",
         "See how the new apps menu works?": "See how the new apps menu works?",
-        "A few short steps: opening, ordering, pinning, Create and the settings. It takes a minute. Everyone gets it the first time they open the menu.": "A few short steps: opening, ordering, pinning, Create and the settings. It takes a minute. Everyone gets it the first time they open the menu."
+        "A few short steps: opening, ordering, pinning, Create and the settings. It takes a minute. Everyone gets it the first time they open the menu.": "A few short steps: opening, ordering, pinning, Create and the settings. It takes a minute. Everyone gets it the first time they open the menu.",
+        "Actions for {set}": "Actions for {set}",
+        "Cancel switch": "Cancel switch"
     },
     "nplurals=2; plural=(n != 1);"
 )

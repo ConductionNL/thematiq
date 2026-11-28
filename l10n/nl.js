@@ -2211,7 +2211,9 @@ OC.L10N.register(
         "{columns} columns, {rows} rows above More apps": "{columns} kolommen, {rows} rijen boven Meer apps",
         "Not applied: {part}": "Niet toegepast: {part}",
         "See how the new apps menu works?": "Zien hoe het nieuwe appmenu werkt?",
-        "A few short steps: opening, ordering, pinning, Create and the settings. It takes a minute. Everyone gets it the first time they open the menu.": "Een paar korte stappen: openen, ordenen, vastzetten, Nieuw maken en de instellingen. Duurt een minuut. Iedereen krijgt hem bij het eerste bezoek aan het menu."
+        "A few short steps: opening, ordering, pinning, Create and the settings. It takes a minute. Everyone gets it the first time they open the menu.": "Een paar korte stappen: openen, ordenen, vastzetten, Nieuw maken en de instellingen. Duurt een minuut. Iedereen krijgt hem bij het eerste bezoek aan het menu.",
+        "Actions for {set}": "Acties voor {set}",
+        "Cancel switch": "Wissel annuleren"
     },
     "nplurals=2; plural=(n != 1);"
 )
