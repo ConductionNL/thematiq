@@ -101,23 +101,96 @@
 	}
 
 	/**
-	 * A small button.
+	 * A row's actions behind one 34 px menu button, as the TqEigenTokens board
+	 * draws them. Each item keeps its own accessible name; the dialog an item
+	 * opens returns the focus to the menu button, which survives a redraw by
+	 * its own accessible name.
 	 *
-	 * @param {string} label The visible text.
-	 * @param {string} accessibleName The full name for assistive technology.
-	 * @param {Function} onClick The handler.
-	 * @return {HTMLButtonElement} The button.
+	 * @param {string} accessibleName The menu button's name.
+	 * @param {Array<{label: string, name: string, run: Function}>} items The actions.
+	 * @return {HTMLTableCellElement} The cell.
 	 */
-	function button(label, accessibleName, onClick) {
-		var b = document.createElement('button')
-		b.type = 'button'
-		b.className = 'nldesign-btn nldesign-btn--small'
-		b.textContent = label
-		b.setAttribute('aria-label', accessibleName)
-		b.addEventListener('click', function () {
-			onClick(b)
+	function menuCell(accessibleName, items) {
+		var toggle = document.createElement('button')
+		toggle.type = 'button'
+		toggle.className = 'thematiq-token-sets__toggle nldesign-own-token-toggle'
+		toggle.setAttribute('aria-label', accessibleName)
+		toggle.setAttribute('aria-haspopup', 'menu')
+		toggle.setAttribute('aria-expanded', 'false')
+		var menu = document.createElement('div')
+		menu.className = 'thematiq-token-sets__menu'
+		menu.setAttribute('role', 'menu')
+		menu.hidden = true
+		function close() {
+			menu.hidden = true
+			toggle.setAttribute('aria-expanded', 'false')
+		}
+		items.forEach(function (item) {
+			var b = document.createElement('button')
+			b.type = 'button'
+			b.className = 'thematiq-token-sets__item'
+			b.setAttribute('role', 'menuitem')
+			b.textContent = item.label
+			b.setAttribute('aria-label', item.name)
+			b.addEventListener('click', function () {
+				close()
+				item.run(toggle)
+			})
+			menu.appendChild(b)
 		})
-		return b
+		toggle.addEventListener('click', function (event) {
+			event.stopPropagation()
+			var open = menu.hidden
+			Array.prototype.forEach.call(
+				document.querySelectorAll('.nldesign-own-token-actions [role="menu"]'),
+				function (other) {
+					other.hidden = true
+					other.previousSibling.setAttribute('aria-expanded', 'false')
+				},
+			)
+			menu.hidden = !open
+			toggle.setAttribute('aria-expanded', open ? 'true' : 'false')
+			if (open) {
+				menu.firstChild.focus()
+				document.addEventListener('click', close, { once: true })
+			}
+		})
+		menu.addEventListener('keydown', function (event) {
+			if (event.key === 'Escape') {
+				close()
+				toggle.focus()
+			}
+		})
+		var td = cell([toggle, menu], 'nldesign-own-token-actions')
+		td.classList.add('thematiq-token-sets__actions')
+		return td
+	}
+
+	/**
+	 * The board's severity pill in the deprecations list: an icon and the
+	 * severity in one word, in the status colour's tint.
+	 *
+	 * @param {object} record The deprecation.
+	 * @return {HTMLElement} The pill.
+	 */
+	function severityPill(record) {
+		var span = document.createElement('span')
+		span.className =
+			'nldesign-deprecation-badge nldesign-deprecation-severity nldesign-deprecation-badge--'
+			+ record.severity
+		var icon = document.createElement('span')
+		icon.className = 'nldesign-deprecation-severity__icon'
+		icon.setAttribute('aria-hidden', 'true')
+		var text =
+			{
+				critical: t('thematiq', 'Critical'),
+				info: t('thematiq', 'Info'),
+			}[record.severity] || t('thematiq', 'Warning')
+		if (record.due) {
+			text += ', ' + t('thematiq', 'Due for removal')
+		}
+		span.append(icon, text)
+		return span
 	}
 
 	/**
@@ -223,18 +296,35 @@
 		if (token.type !== 'color') {
 			return cell([code(token.value)], 'nldesign-own-token-value')
 		}
-		var light = document.createElement('span')
-		light.className = 'nldesign-own-token-shade'
-		light.append(t('thematiq', 'light') + ' ', code(token.value))
-		var dark = document.createElement('span')
-		dark.className = 'nldesign-own-token-shade'
-		if (token.darkValue) {
-			dark.append(t('thematiq', 'dark') + ' ', code(token.darkValue))
-		} else {
-			dark.textContent =
-				t('thematiq', 'dark') + ' ' + t('thematiq', 'derived from light')
+		// The board: "light" and "dark" in a narrow column, each value after a
+		// swatch of its colour.
+		function shade(word, value) {
+			var row = document.createElement('span')
+			row.className = 'nldesign-own-token-shade'
+			var mode = document.createElement('span')
+			mode.className = 'nldesign-own-token-shade__mode'
+			mode.textContent = word
+			var what = document.createElement('span')
+			what.className = 'nldesign-own-token-shade__value'
+			if (value) {
+				var swatch = document.createElement('span')
+				swatch.className = 'nldesign-own-token-swatch'
+				swatch.setAttribute('aria-hidden', 'true')
+				swatch.style.backgroundColor = value
+				what.append(swatch, code(value))
+			} else {
+				what.textContent = t('thematiq', 'derived from light')
+			}
+			row.append(mode, ' ', what)
+			return row
 		}
-		return cell([light, dark], 'nldesign-own-token-value')
+		return cell(
+			[
+				shade(t('thematiq', 'light'), token.value),
+				shade(t('thematiq', 'dark'), token.darkValue),
+			],
+			'nldesign-own-token-value',
+		)
 	}
 
 	/**
@@ -270,7 +360,8 @@
 			var nameCell = cell([label, code(token.name)], 'nldesign-own-token-text')
 
 			var kind = document.createElement('span')
-			kind.className = 'nldesign-own-token-kind'
+			kind.className =
+				'nldesign-own-token-kind nldesign-own-token-kind--' + token.type
 			kind.textContent = kindLabel(token.type)
 
 			var about = []
@@ -290,31 +381,31 @@
 				about.push(badge(token.deprecation))
 			}
 
-			var actions = cell(
+			var actions = menuCell(
+				t('thematiq', 'Actions for {name}', { name: token.name }),
 				[
-					button(
-						t('thematiq', 'Edit'),
-						t('thematiq', 'Edit {name}', { name: token.name }),
-						function (b) {
-							openTokenDialog(b, token)
+					{
+						label: t('thematiq', 'Edit'),
+						name: t('thematiq', 'Edit {name}', { name: token.name }),
+						run: function (from) {
+							openTokenDialog(from, token)
 						},
-					),
-					button(
-						t('thematiq', 'Deprecate'),
-						t('thematiq', 'Deprecate {name}', { name: token.name }),
-						function (b) {
-							openDeprecationDialog(b, token.name, token.deprecation)
+					},
+					{
+						label: t('thematiq', 'Deprecate'),
+						name: t('thematiq', 'Deprecate {name}', { name: token.name }),
+						run: function (from) {
+							openDeprecationDialog(from, token.name, token.deprecation)
 						},
-					),
-					button(
-						t('thematiq', 'Remove'),
-						t('thematiq', 'Remove {name}', { name: token.name }),
-						function () {
+					},
+					{
+						label: t('thematiq', 'Remove'),
+						name: t('thematiq', 'Remove {name}', { name: token.name }),
+						run: function () {
 							removeToken(token)
 						},
-					),
+					},
 				],
-				'nldesign-own-token-actions',
 			)
 
 			row.append(
@@ -383,33 +474,35 @@
 				message.push(notice)
 			}
 
-			var actions = cell(
+			var actions = menuCell(
+				t('thematiq', 'Actions for the deprecation of {name}', {
+					name: record.token,
+				}),
 				[
-					button(
-						t('thematiq', 'Edit'),
-						t('thematiq', 'Edit the deprecation of {name}', {
+					{
+						label: t('thematiq', 'Edit'),
+						name: t('thematiq', 'Edit the deprecation of {name}', {
 							name: record.token,
 						}),
-						function (b) {
-							openDeprecationDialog(b, record.token, record)
+						run: function (from) {
+							openDeprecationDialog(from, record.token, record)
 						},
-					),
-					button(
-						t('thematiq', 'Withdraw'),
-						t('thematiq', 'Withdraw the deprecation of {name}', {
+					},
+					{
+						label: t('thematiq', 'Withdraw'),
+						name: t('thematiq', 'Withdraw the deprecation of {name}', {
 							name: record.token,
 						}),
-						function () {
+						run: function () {
 							withdraw(record.token)
 						},
-					),
+					},
 				],
-				'nldesign-own-token-actions',
 			)
 
 			row.append(
 				cell([code(record.token)]),
-				cell([badge(record)]),
+				cell([severityPill(record)]),
 				cell(replacement, 'nldesign-deprecation-replacement'),
 				cell(message, 'nldesign-own-token-about'),
 				actions,
@@ -740,7 +833,10 @@
 					closeDialog(dialog)
 				})
 			})
-		dialog.addEventListener('cancel', function () {
+		// After the dialog has closed: on Escape the browser hands the focus back
+		// to what held it before the dialog opened (a menu item, hidden by then),
+		// so the opener takes it only once the close is done.
+		dialog.addEventListener('close', function () {
 			if (opener && typeof opener.focus === 'function') {
 				opener.focus()
 			}

@@ -8,7 +8,8 @@
 #
 #   seed.sh          the Zuiddrecht set active, an own token set
 #                    "Zuiddrecht koningsdag" (TqEigenSets), and two planned
-#                    switches to own sets (TqWissels). Run before runall.sh.
+#                    switches to own sets (TqWissels), three own tokens and
+#                    two deprecations (TqEigenTokens). Run before runall.sh.
 #   seed.sh font     an uploaded font "Zuiddrecht Text" (TqLettertypen). An
 #                    uploaded font becomes the body face of EVERY page, so it
 #                    skews every other board: measure TqLettertypen on its own.
@@ -58,5 +59,24 @@ unfont)
 			--data-urlencode 'startAt=2027-04-26T18:00' \
 			--data-urlencode 'endAt=2027-04-28T08:00'
 	fi
+	# TqEigenTokens draws three own tokens and two deprecations. A second run
+	# is refused per token as a duplicate and changes nothing.
+	own() { api -X POST "$BASE/index.php/apps/thematiq/settings/tokens/own" "$@"; }
+	own --data-urlencode 'slug=brand-accent' --data-urlencode 'label=Brand accent' \
+		--data-urlencode 'type=color' --data-urlencode 'value=#CC0000' --data-urlencode 'darkValue=#F43535' \
+		--data-urlencode 'description=Red stripe in the top bar and on folders'
+	own --data-urlencode 'slug=campaign-surface' --data-urlencode 'label=Campaign panel' \
+		--data-urlencode 'type=color' --data-urlencode 'value=#FFF4DE' \
+		--data-urlencode 'description=Campaign banner background'
+	own --data-urlencode 'slug=hero-transition' --data-urlencode 'label=Header image transition' \
+		--data-urlencode 'type=duration' --data-urlencode 'value=240ms' \
+		--data-urlencode 'description=How fast the header image on the website changes'
+	deprecate() { api -X POST "$BASE/index.php/apps/thematiq/settings/tokens/deprecations" "$@"; }
+	deprecate --data-urlencode 'token=--nldesign-org-header-stripe' --data-urlencode 'severity=warning' \
+		--data-urlencode 'replacement=--nldesign-org-brand-accent' --data-urlencode 'removalDate=2027-01-01' \
+		--data-urlencode 'message=Use the brand accent, the stripe no longer gets its own colour.'
+	deprecate --data-urlencode 'token=--nldesign-color-legacy-link' --data-urlencode 'severity=info' \
+		--data-urlencode 'replacement=--color-primary-element' \
+		--data-urlencode 'message=Links follow the Nextcloud primary colour.'
 	;;
 esac

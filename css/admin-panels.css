@@ -3070,6 +3070,7 @@ html[data-thematiq-open-panel]
 
 #nldesign-settings .thematiq-panel .thematiq-own-tokens-panel__table td {
 	vertical-align: middle;
+	white-space: normal;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-own-tokens-panel__table code {
@@ -3096,7 +3097,9 @@ html[data-thematiq-open-panel]
 	display: inline-flex;
 	padding: 3px 10px;
 	border-radius: 12px;
-	background: var(--color-background-hover) !important;
+	white-space: nowrap;
+	background: var(--nl-color-blue-light, var(--color-background-hover)) !important;
+	color: var(--nl-color-blue-text, var(--color-main-text));
 	font-size: 13px;
 	font-weight: 600;
 }
@@ -3135,6 +3138,128 @@ html[data-thematiq-open-panel]
 	margin: 0;
 	padding: 3px 10px;
 	font-weight: 600;
+}
+
+/* TqEigenTokens: names 600, text that wraps inside the card (the audit
+   table's nowrap pushed the actions out of view), colour swatches, the kind
+   and severity in tinted pills, and the row's actions behind one menu button. */
+#nldesign-settings .thematiq-panel .nldesign-own-token-text strong {
+	font-weight: 600;
+}
+
+/* The deprecated token's name and its replacement in the board's grey ink. */
+#nldesign-settings .thematiq-panel .nldesign-deprecation-row td:first-child code,
+#nldesign-settings .thematiq-panel .nldesign-deprecation-replacement code {
+	color: var(--nl-color-grey-text, var(--color-main-text));
+}
+
+#nldesign-settings .thematiq-panel .nldesign-own-token-value .nldesign-own-token-shade {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	color: var(--color-main-text);
+}
+
+#nldesign-settings .thematiq-panel .nldesign-own-token-value .nldesign-own-token-shade + .nldesign-own-token-shade {
+	margin-top: 4px;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-own-token-shade__mode {
+	flex: none;
+	width: 44px;
+	color: var(--color-text-maxcontrast);
+}
+
+#nldesign-settings .thematiq-panel .nldesign-own-token-shade__value {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	white-space: nowrap;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-own-token-shade__value code {
+	font-size: 13px;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-own-token-swatch {
+	flex: none;
+	width: 16px;
+	height: 16px;
+	border-radius: 4px;
+	box-shadow: inset 0 0 0 1px var(--color-border);
+}
+
+#nldesign-settings .thematiq-panel .nldesign-own-token-kind--color {
+	background: var(--nl-color-purple-light, var(--color-background-hover)) !important;
+	color: var(--nl-color-purple-text, var(--color-main-text));
+}
+
+#nldesign-settings .thematiq-panel .nldesign-own-token-kind--duration,
+#nldesign-settings .thematiq-panel .nldesign-own-token-kind--easing {
+	background: var(--nl-color-teal-light, var(--color-background-hover)) !important;
+	color: var(--nl-color-teal-text, var(--color-main-text));
+}
+
+#nldesign-settings .thematiq-panel .nldesign-deprecation-severity {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	border: 0;
+	border-radius: 12px;
+	font-size: 13px;
+	white-space: nowrap;
+	background: var(
+		--nldesign-component-status-badge-warning-background-color,
+		color-mix(in srgb, var(--color-warning-hover) 35%, var(--color-main-background))
+	) !important;
+	color: var(
+		--nldesign-component-status-badge-warning-color,
+		var(--color-warning-text, var(--color-warning))
+	);
+}
+
+#nldesign-settings .thematiq-panel .nldesign-deprecation-severity.nldesign-deprecation-badge--info {
+	background: var(
+		--nldesign-component-status-badge-info-background-color,
+		color-mix(in srgb, var(--color-primary-element) 12%, var(--color-main-background))
+	) !important;
+	color: var(
+		--nldesign-component-status-badge-info-color,
+		var(--color-primary-element)
+	);
+}
+
+#nldesign-settings .thematiq-panel .nldesign-deprecation-severity.nldesign-deprecation-badge--critical {
+	background: var(
+		--nldesign-component-status-badge-error-background-color,
+		color-mix(in srgb, var(--color-error) 7%, var(--color-main-background))
+	) !important;
+	color: var(
+		--nldesign-component-status-badge-error-color,
+		var(--color-error-text, var(--color-error))
+	);
+}
+
+#nldesign-settings .thematiq-panel .nldesign-deprecation-severity__icon {
+	flex: none;
+	width: 14px;
+	height: 14px;
+	background-color: currentColor;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12,2L1,21H23M12,6L19.53,19H4.47M11,10V14H13V10M11,16V18H13V16'/%3E%3C/svg%3E")
+		center / contain no-repeat;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-deprecation-badge--info .nldesign-deprecation-severity__icon {
+	mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M11,9H13V7H11M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,17H13V11H11V17Z'/%3E%3C/svg%3E");
+}
+
+#nldesign-settings .thematiq-panel .nldesign-own-token-actions .nldesign-own-token-toggle {
+	min-height: 34px;
+	margin: 0;
+	padding: 0;
+	border: 1px solid var(--color-border-maxcontrast) !important;
+	border-radius: var(--border-radius-element, 8px);
+	background: var(--color-main-background) !important;
 }
 
 /* Environment marker (TqOmgevingsmarkering). The samples take the marker's own fixed
