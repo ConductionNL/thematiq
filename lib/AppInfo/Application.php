@@ -29,7 +29,7 @@ use OCA\Thematiq\Listener\WorkspaceIconListener;
 use OCA\Thematiq\Middleware\ApiContractMiddleware;
 use OCA\Thematiq\Middleware\ConfigSourceLockMiddleware;
 use OCA\Thematiq\Service\ContractBindings;
-use OCA\Thematiq\Service\RuntimeFile\AppDataRuntimeFileStore;
+use OCA\Thematiq\Service\RuntimeFile\CachedRuntimeFileStore;
 use OCA\Thematiq\Service\RuntimeFile\RuntimeFileStore;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
@@ -139,7 +139,9 @@ class Application extends App implements IBootstrap {
 		// Runtime files (overrides, custom CSS, uploaded sets, captured images)
 		// live in app data, never in the signed app directory. See
 		// lib/Service/RuntimeFile/RuntimeFileStore.php.
-		$context->registerServiceAlias(RuntimeFileStore::class, AppDataRuntimeFileStore::class);
+		// CachedRuntimeFileStore answers exists() from the distributed cache (the
+		// theme listener asks on every page) in front of AppDataRuntimeFileStore.
+		$context->registerServiceAlias(RuntimeFileStore::class, CachedRuntimeFileStore::class);
 
 		// Other components depend on the contracts in lib/Kernel/Contracts;
 		// each one resolves to the service that implements it.
