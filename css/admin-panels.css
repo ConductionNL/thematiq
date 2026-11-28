@@ -1663,7 +1663,8 @@ html[data-thematiq-open-panel]
 	.thematiq-assistant-panel
 	.thematiq-fonts-panel__field
 	input[type='text'] {
-	max-width: 390px;
+	/* TqAiAssistent draws both fields 520 px wide. */
+	max-width: 520px;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-assistant-panel__sample-row {
