@@ -2219,7 +2219,8 @@ OC.L10N.register(
         "A few short steps: opening, ordering, pinning, Create and the settings. It takes a minute. Everyone gets it the first time they open the menu.": "A few short steps: opening, ordering, pinning, Create and the settings. It takes a minute. Everyone gets it the first time they open the menu.",
         "Week %s": "Week %s",
         "Actions for {set}": "Actions for {set}",
-        "Cancel switch": "Cancel switch"
+        "Cancel switch": "Cancel switch",
+        "Actions for the deprecation of {name}": "Actions for the deprecation of {name}"
     },
     "nplurals=2; plural=(n != 1);"
 )
