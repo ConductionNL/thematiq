@@ -13,13 +13,20 @@
  * through the settings API, core theming with its image bytes (see _core-theming.ts), and the app
  * value through occ, deleted again when it was not stored before, so an instance that was not
  * configured stays that way for the setup wizard.
+ *
+ * Without a reachable occ (a clone outside the Nextcloud tree and no THEMATIQ_E2E_OCC) the switch
+ * test reads and puts back `core_theming_follows_set` through the settings endpoint instead, and
+ * the wizard tests are skipped: they make the instance due through occ, and running them half way
+ * left the switch on and the menu values behind for every later spec. Applying a set in the dialog
+ * pins no token rows (Deselect all), and the overrides of every set the file touches are put back,
+ * so no pinned values stay in custom-overrides.css.
  */
 import { execFileSync } from 'child_process'
 import * as fs from 'fs'
 import * as path from 'path'
 import { test, expect, type Page } from '@playwright/test'
 import { ensureNonAdminUser, loginAs, NONADMIN_PASS, NONADMIN_USER } from './_fixtures'
-import { getTokenSet, requestToken, setTokenSet } from '../workflows/_helpers'
+import { getOverrides, getTokenSet, requestToken, setOverrides, setTokenSet } from '../workflows/_helpers'
 import { occPrefix } from '../shared-instance'
 import { captureCoreTheming, readTheming, restoreCoreTheming } from './_core-theming'
 
@@ -68,6 +75,94 @@ function occ(args: string[]): string {
 	}
 }
 
+let reachable: boolean | null = null
+
+/**
+ * Whether occ reaches the instance under test, probed once with `occ status`.
+ *
+ * @spec openspec/specs/first-time-setup/spec.md
+ * @return True when an occ call can read and write the app values.
+ */
+function occReachable(): boolean {
+	if (reachable === null) {
+		const prefix = occPrefix()
+		try {
+			execFileSync(prefix[0], [...prefix.slice(1), 'status'], {
+				cwd: path.resolve(REPO_ROOT, '../..'),
+				encoding: 'utf8',
+				stdio: 'pipe',
+			})
+			reachable = true
+		} catch {
+			reachable = false
+		}
+	}
+	return reachable
+}
+
+/**
+ * Store the switch through the settings endpoint, as the page does (on also applies the set).
+ *
+ * @spec openspec/specs/first-time-setup/spec.md
+ * @param page A signed-in admin page.
+ * @param token The request token.
+ * @param follows The value to store.
+ */
+async function postFollows(page: Page, token: string, follows: boolean): Promise<void> {
+	const status = await page.evaluate(async ({ t, f }) => {
+		const OC = (window as any).OC
+		const r = await fetch(OC.generateUrl('/apps/thematiq/settings/core-theming-follows'), {
+			method: 'POST',
+			headers: { requesttoken: t, 'Content-Type': 'application/json' },
+			body: JSON.stringify({ follows: f }),
+		})
+		return r.status
+	}, { t: token, f: follows })
+	expect(status, 'the switch should save').toBe(200)
+}
+
+/**
+ * The stored overrides of each set, by set id, so they can be put back.
+ *
+ * @spec openspec/specs/first-time-setup/spec.md
+ * @param page A signed-in admin page.
+ * @param token The request token.
+ * @param sets The sets whose overrides a test may change.
+ * @return The overrides by set.
+ */
+async function captureOverrides(
+	page: Page,
+	token: string,
+	sets: string[],
+): Promise<Map<string, Record<string, string>>> {
+	const out = new Map<string, Record<string, string>>()
+	for (const id of new Set(sets.filter((set) => set !== ''))) {
+		out.set(id, await getOverrides(page, token, id))
+	}
+	return out
+}
+
+/**
+ * Write back every captured overrides map that changed since it was captured.
+ *
+ * @spec openspec/specs/first-time-setup/spec.md
+ * @param page A signed-in admin page.
+ * @param token The request token.
+ * @param captured What captureOverrides returned.
+ */
+async function restoreOverrides(
+	page: Page,
+	token: string,
+	captured: Map<string, Record<string, string>>,
+): Promise<void> {
+	for (const [id, overrides] of captured) {
+		const now = await getOverrides(page, token, id)
+		if (JSON.stringify(now) !== JSON.stringify(overrides)) {
+			await setOverrides(page, token, overrides, id)
+		}
+	}
+}
+
 /**
  * Flip the switch and wait for the save it sends.
  *
@@ -112,6 +207,8 @@ async function chooseSet(page: Page, id: string): Promise<boolean> {
 	let offered = false
 	if (await dialog.isVisible()) {
 		offered = (await dialog.locator('#nldesign-apply-theming').count()) > 0
+		// Apply the set only: pinned token rows would stay in custom-overrides.css after the test.
+		await dialog.locator('#nldesign-apply-deselect-all').click()
 		await dialog.locator('.nldesign-dialog-confirm').click()
 	}
 	expect((await saved).status(), `choosing ${id} should save`).toBe(200)
@@ -127,11 +224,25 @@ test.describe('first-time setup: the Nextcloud theme follows the set', () => {
 		const token = await requestToken(page)
 		const previousSet = await getTokenSet(page, token)
 		const capture = await captureCoreTheming(page)
-		const previousFollows = occ(['config:app:get', 'thematiq', FOLLOWS_KEY])
+		const viaOcc = occReachable()
+		const previousFollows = viaOcc
+			? occ(['config:app:get', 'thematiq', FOLLOWS_KEY])
+			: ((await page.locator('#thematiq-core-theming-follows').isChecked()) ? '1' : '0')
+		const overrides = await captureOverrides(page, token, [previousSet, FIRST, SECOND])
+		/** The stored value, through occ when it reaches the instance, else as the page shows it. */
+		const storedFollows = async (): Promise<string> => {
+			if (viaOcc) return occ(['config:app:get', 'thematiq', FOLLOWS_KEY])
+			await page.goto(THEMING_URL)
+			return (await page.locator('#thematiq-core-theming-follows').isChecked()) ? '1' : '0'
+		}
 
 		try {
+			if (viaOcc) {
+				occ(['config:app:set', 'thematiq', FOLLOWS_KEY, '--value=0'])
+			} else {
+				await postFollows(page, token, false)
+			}
 			await setTokenSet(page, token, FIRST)
-			occ(['config:app:set', 'thematiq', FOLLOWS_KEY, '--value=0'])
 			await page.goto(THEMING_URL)
 			await expect(
 				page.locator('#thematiq-core-theming-follows'),
@@ -145,7 +256,7 @@ test.describe('first-time setup: the Nextcloud theme follows the set', () => {
 			expect((await readTheming(page)).primary_color.toLowerCase()).toBe(
 				primaryOf(FIRST),
 			)
-			expect(occ(['config:app:get', 'thematiq', FOLLOWS_KEY])).toBe('1')
+			if (viaOcc) expect(occ(['config:app:get', 'thematiq', FOLLOWS_KEY])).toBe('1')
 
 			// While it is on, a change of set follows without the sync section or dialog.
 			const offeredWhileOn = await chooseSet(page, SECOND)
@@ -170,7 +281,7 @@ test.describe('first-time setup: the Nextcloud theme follows the set', () => {
 
 			// Off leaves Nextcloud's theme alone and the next change of set asks again.
 			await setSwitch(page, false)
-			expect(occ(['config:app:get', 'thematiq', FOLLOWS_KEY])).toBe('0')
+			expect(await storedFollows()).toBe('0')
 			expect((await readTheming(page)).primary_color.toLowerCase()).toBe(
 				primaryOf(SECOND),
 			)
@@ -192,11 +303,24 @@ test.describe('first-time setup: the Nextcloud theme follows the set', () => {
 			}
 			await page.keyboard.press('Escape')
 		} finally {
+			await page.keyboard.press('Escape').catch(() => undefined)
+			// Off first, so putting the set back does not carry it into Nextcloud's theme.
+			if (viaOcc) {
+				occ(['config:app:set', 'thematiq', FOLLOWS_KEY, '--value=0'])
+			} else {
+				await postFollows(page, token, false)
+			}
 			await setTokenSet(page, token, previousSet)
-			await restoreCoreTheming(page, capture)
-			if (previousFollows === '') {
+			await restoreOverrides(page, token, overrides)
+			if (viaOcc === false) {
+				// On re-applies the restored set, so it goes back before the captured core theming.
+				if (previousFollows === '1') await postFollows(page, token, true)
+				await restoreCoreTheming(page, capture)
+			} else if (previousFollows === '') {
+				await restoreCoreTheming(page, capture)
 				occ(['config:app:delete', 'thematiq', FOLLOWS_KEY])
 			} else {
+				await restoreCoreTheming(page, capture)
 				occ([
 					'config:app:set',
 					'thematiq',
@@ -352,12 +476,21 @@ test.describe('first-time setup: the wizard', () => {
 	let before: Record<string, string> = {}
 	let previousSet = ''
 	let capture: Awaited<ReturnType<typeof captureCoreTheming>> | null = null
+	let overrides = new Map<string, Record<string, string>>()
+
+	// Every test here makes the instance due through occ; without it they cannot start clean.
+	test.skip(
+		() => occReachable() === false,
+		'occ does not reach the instance under test: set THEMATIQ_E2E_OCC (see shared-instance.ts)',
+	)
 
 	test.beforeAll(async ({ browser }) => {
 		const context = await browser.newContext()
 		const page = await context.newPage()
 		await page.goto(THEMING_URL, { waitUntil: 'domcontentloaded' })
-		previousSet = await getTokenSet(page, await requestToken(page))
+		const token = await requestToken(page)
+		previousSet = await getTokenSet(page, token)
+		overrides = await captureOverrides(page, token, [previousSet, 'amsterdam', 'zuiddrecht'])
 		capture = await captureCoreTheming(page)
 		await ensureNonAdminUser(page)
 		await context.close()
@@ -369,6 +502,8 @@ test.describe('first-time setup: the wizard', () => {
 	})
 
 	test.afterAll(async ({ browser }) => {
+		// afterAll runs even when every test was skipped; beforeAll then captured nothing.
+		if (occReachable() === false) return
 		putBack(before)
 		if (CONFIRMATIONS in before) {
 			occ(['config:app:set', 'thematiq', CONFIRMATIONS, `--value=${before[CONFIRMATIONS]}`])
@@ -378,7 +513,9 @@ test.describe('first-time setup: the wizard', () => {
 		const context = await browser.newContext()
 		const page = await context.newPage()
 		await page.goto(THEMING_URL, { waitUntil: 'domcontentloaded' })
-		await setTokenSet(page, await requestToken(page), previousSet)
+		const token = await requestToken(page)
+		await setTokenSet(page, token, previousSet)
+		await restoreOverrides(page, token, overrides)
 		if (capture !== null) {
 			await restoreCoreTheming(page, capture)
 		}

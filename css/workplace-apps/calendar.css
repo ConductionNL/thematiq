@@ -579,7 +579,9 @@
  * the filter, Today and the view menu on one row. Calendar puts the filter
  * first and squeezes the button beside Today and the view menu; the two
  * sections are unwrapped (`display: contents`) so their controls can be
- * ordered in one wrapping row. Nothing is hidden or moved out of the header.
+ * ordered in one wrapping row. This is the order without the script; with it,
+ * js/workplace-apps.js moves Today, the view menu and the arrows to the title
+ * row and draws the month in their place (below).
  */
 :is(#content, #content-vue).app-calendar #app-navigation-vue .app-navigation-header {
 	display: flex;
@@ -685,4 +687,236 @@
 	border-radius: var(--border-radius-small, 4px);
 	background-color: var(--color-primary-element);
 	color: var(--color-primary-element-text);
+}
+
+/*
+ * The head as ClWeek and ClMonth draw it (js/workplace-apps.js builds it):
+ * the content opens with a 56px title row, the month semibold with the year
+ * muted, the week number, then Calendar's own view menu, Today and arrows.
+ * The navigation holds "New event" and the month to pick a day from (ClNav).
+ */
+:is(#content, #content-vue).app-calendar .calendar-wrapper:has(> .thematiq-calendar-title) {
+	display: flex;
+	flex-direction: column;
+}
+
+:is(#content, #content-vue).app-calendar .calendar-wrapper > :not(.thematiq-calendar-title, .app-navigation-toggle-wrapper) {
+	flex: 1 1 auto;
+	min-height: 0;
+}
+
+:is(#content, #content-vue).app-calendar .thematiq-calendar-title {
+	flex: none;
+	display: flex;
+	align-items: baseline;
+	gap: 10px;
+	height: 56px;
+	padding: 0 16px 0 20px;
+	white-space: nowrap;
+}
+
+:is(#content, #content-vue).app-calendar .thematiq-calendar-title h2 {
+	margin: 0;
+	font-size: 22px;
+	font-weight: 600;
+	line-height: 56px;
+}
+
+:is(#content, #content-vue).app-calendar .thematiq-calendar-title h2 > span + span,
+:is(#content, #content-vue).app-calendar .thematiq-calendar-title > span {
+	font-weight: 400;
+	color: var(--color-text-maxcontrast);
+}
+
+:is(#content, #content-vue).app-calendar .thematiq-calendar-title > span {
+	font-size: 12px;
+}
+
+:is(#content, #content-vue).app-calendar .thematiq-calendar-title > div,
+:is(#content, #content-vue).app-calendar .thematiq-calendar-title .datepicker-button-section {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+
+:is(#content, #content-vue).app-calendar .thematiq-calendar-title > div {
+	align-self: center;
+	margin-inline-start: auto;
+}
+
+:is(#content, #content-vue).app-calendar .thematiq-calendar-title .datepicker-button-section__datepicker {
+	display: none !important;
+}
+
+:is(#content, #content-vue).app-calendar .thematiq-calendar-title .button-vue {
+	min-height: 34px !important;
+	height: 34px !important;
+	border: 1px solid var(--color-border-maxcontrast) !important;
+	border-radius: var(--border-radius-element, 8px) !important;
+	background: var(--color-main-background) !important;
+	color: var(--color-main-text) !important;
+}
+
+:is(#content, #content-vue).app-calendar .thematiq-calendar-title .action-item__menutoggle {
+	width: 34px !important;
+	min-width: 34px !important;
+	padding: 0 !important;
+}
+
+:is(#content, #content-vue).app-calendar .thematiq-calendar-title .today {
+	padding: 0 12px !important;
+	font-weight: 600;
+}
+
+:is(#content, #content-vue).app-calendar .thematiq-calendar-title .datepicker-button-section .button-vue {
+	border-color: transparent !important;
+	background: transparent !important;
+	color: var(--color-text-maxcontrast) !important;
+}
+
+:is(#content, #content-vue).app-calendar #app-navigation-vue .thematiq-calendar-month {
+	order: 2;
+	flex: 1 1 100%;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 0 2px 4px;
+	font-size: 13px;
+}
+
+:is(#content, #content-vue).app-calendar .thematiq-calendar-month > div:first-child {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	font-weight: 600;
+}
+
+:is(#content, #content-vue).app-calendar .thematiq-calendar-month button {
+	min-width: 0;
+	min-height: 0;
+	height: 26px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: var(--border-radius-small, 4px);
+	background: transparent;
+	font: inherit;
+	font-weight: 400;
+	color: var(--color-main-text);
+}
+
+:is(#content, #content-vue).app-calendar .thematiq-calendar-month > div:first-child button {
+	width: 26px;
+	font-size: 18px;
+	color: var(--color-text-maxcontrast);
+}
+
+:is(#content, #content-vue).app-calendar .thematiq-calendar-month > div:nth-child(2),
+:is(#content, #content-vue).app-calendar .thematiq-calendar-month > div:last-child > div {
+	display: grid;
+	grid-template-columns: repeat(7, 1fr);
+	gap: 2px;
+	text-align: center;
+}
+
+:is(#content, #content-vue).app-calendar .thematiq-calendar-month > div:nth-child(2) {
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 18px;
+	text-transform: uppercase;
+	color: var(--color-text-maxcontrast);
+}
+
+:is(#content, #content-vue).app-calendar .thematiq-calendar-month [data-thematiq-shown] {
+	border-radius: var(--border-radius-small, 4px);
+	background: var(--color-primary-element-light);
+}
+
+:is(#content, #content-vue).app-calendar .thematiq-calendar-month button[data-thematiq-other] {
+	color: var(--color-text-maxcontrast);
+}
+
+:is(#content, #content-vue).app-calendar .thematiq-calendar-month button:hover {
+	background: var(--color-background-hover);
+}
+
+:is(#content, #content-vue).app-calendar .thematiq-calendar-month button[aria-current] {
+	font-weight: 700;
+	color: var(--color-primary-element-light-text);
+}
+
+:is(#content, #content-vue).app-calendar .thematiq-calendar-month button[data-thematiq-today] {
+	background: var(--color-primary, var(--color-primary-element)) !important;
+	font-weight: 700;
+	color: var(--color-primary-element-text) !important;
+}
+
+/* No "Unscheduled tasks" sidebar on the week and the month (ClWeek, ClMonth draw none). */
+:root[data-thematiq-calendar-view='timeGridWeek']
+	:is(#content, #content-vue).app-calendar
+	:is(#app-sidebar-vue:has(.unscheduled-tasks-list), .calendar-wrapper > .app-navigation-toggle-wrapper),
+:root[data-thematiq-calendar-view='dayGridMonth']
+	:is(#content, #content-vue).app-calendar
+	:is(#app-sidebar-vue:has(.unscheduled-tasks-list), .calendar-wrapper > .app-navigation-toggle-wrapper) {
+	display: none !important;
+}
+
+/*
+ * The quick popover of a new event as ClEventPopover draws it: 340px, the
+ * title, start and end, All day, the calendar, then Save and "More details"
+ * (the full editor keeps everything else: repeat, place, notes, people).
+ */
+:root[data-thematiq-calendar-popover='new'] .event-popover {
+	width: 340px !important;
+	max-width: 340px !important;
+}
+
+:root[data-thematiq-calendar-popover='new'] .event-popover .event-popover__inner {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+:root[data-thematiq-calendar-popover='new']
+	.event-popover
+	:is(.event-popover__header, .event-popover__content, .event-popover__date-options) {
+	display: contents;
+}
+
+:root[data-thematiq-calendar-popover='new'] .event-popover .property-title {
+	order: 1;
+}
+
+:root[data-thematiq-calendar-popover='new'] .event-popover .property-title-time-picker {
+	order: 2;
+}
+
+:root[data-thematiq-calendar-popover='new'] .event-popover .checkbox-radio-switch {
+	order: 3;
+}
+
+:root[data-thematiq-calendar-popover='new'] .event-popover .calendar-picker-header {
+	order: 4;
+}
+
+:root[data-thematiq-calendar-popover='new'] .event-popover .event-popover__footer {
+	order: 5;
+}
+
+:root[data-thematiq-calendar-popover='new']
+	.event-popover
+	:is(
+		.property-repeat,
+		.event-popover__location-row,
+		.event-popover__content > .property-text,
+		.event-popover__invitees,
+		[class*='__timezone'],
+		.property-title-time-picker__time-pickers__inner > .button-vue
+	) {
+	display: none !important;
+}
+
+:root[data-thematiq-calendar-popover='new'] .event-popover .save-buttons {
+	flex-direction: row-reverse;
+	justify-content: flex-end;
 }

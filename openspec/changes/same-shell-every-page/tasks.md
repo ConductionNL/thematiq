@@ -66,9 +66,15 @@ three apps before the next step.
 
 ## 6. Verification
 
-- [ ] 6.0 Board follow-ups in ConductionNL/design-system: MlNav, ClNav and TbNav (and the boards that
+- [x] 6.0 Board follow-ups in ConductionNL/design-system: MlNav, ClNav and TbNav (and the boards that
       show them) with the selected entry of the navigation entry style (decision 1); TbCard with a
       20 px title (decision 3). Compdiff in 6.3 runs against the redrawn boards.
+      (design-system#1218, merged 27 Nov: on MlNav, ClNav and TbNav the selected entry and its count
+      use #FCEDEC / #A30000 instead of #EAF0F7 / #234A78, and the 53 boards that import those navs are
+      rebuilt; the TbCard title goes from 16 to 20 px. design-system#1223, merged 28 Nov, follows
+      decision (2) of 28 Nov: TbCard is drawn as Deck's 900 px card modal over the dimmed board,
+      title still 20 px. Checked on design-system main 395c324: the soft accent is in all three nav
+      sources, and TbCard has 20 px bold titles and the 900 px modal.)
 
 - [x] 6.1 `tests/css/check-shell-canon.mjs`: `CANON.navigationItemHeight` from 42 to 34 (decision 2);
       the OpenProject plugin's canon file (`spike/OP-TWIN-canon.md` in
@@ -103,6 +109,19 @@ three apps before the next step.
 - [x] 6.4 l10n: no new strings expected (the settings name is Nextcloud's own); `npm run test:l10n`
       green. (No new strings in this change; `npm run test:l10n` is red on development for strings in
       js/admin.js that are not this change's; green again since thematiq#2203.)
+- [x] 6.5 Calendar restyled to ClWeek, ClMonth and ClEventPopover (FINISH-ORDER DECISIONS 28 Nov,
+      local compdiff item 1): js/workplace-apps.js `drawCalendarHead()` opens the content with the
+      56 px title row (month semibold, year muted, "Week n" in the week view) and moves Calendar's own
+      view menu, Today and arrows into it, so they keep working; `drawMiniMonth()` draws the month in
+      the navigation under "New event" (today in the primary, the shown day current, the shown week
+      tinted, the arrows page months), a day opens in the open view through Calendar's router. The
+      root carries `data-thematiq-calendar-view` and `data-thematiq-calendar-popover`; calendar.css
+      hides the "Unscheduled tasks" sidebar on the week and month, and draws the new event's quick
+      popover at 340 px with the title, start and end, All day, the calendar, Save and More details
+      (repeat, place, notes, people and the time zone stay in the full editor). Without the script
+      the navigation keeps the earlier order. New string "Week %s" (l10n). vitest workplaceApps 36/36;
+      live e2e `calendar-head-boards.spec.ts` 4/4 on NC 34.0 + PostgreSQL 16 + Calendar 6.7.0 (git
+      stable6.7) under Zuiddrecht.
 
 ## Notes from the build
 
