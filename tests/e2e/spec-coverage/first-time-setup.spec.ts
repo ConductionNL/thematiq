@@ -502,6 +502,8 @@ test.describe('first-time setup: the wizard', () => {
 	})
 
 	test.afterAll(async ({ browser }) => {
+		// afterAll runs even when every test was skipped; beforeAll then captured nothing.
+		if (occReachable() === false) return
 		putBack(before)
 		if (CONFIRMATIONS in before) {
 			occ(['config:app:set', 'thematiq', CONFIRMATIONS, `--value=${before[CONFIRMATIONS]}`])
