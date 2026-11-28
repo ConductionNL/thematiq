@@ -103,6 +103,19 @@ three apps before the next step.
 - [x] 6.4 l10n: no new strings expected (the settings name is Nextcloud's own); `npm run test:l10n`
       green. (No new strings in this change; `npm run test:l10n` is red on development for strings in
       js/admin.js that are not this change's; green again since thematiq#2203.)
+- [x] 6.5 Calendar restyled to ClWeek, ClMonth and ClEventPopover (FINISH-ORDER DECISIONS 28 Nov,
+      local compdiff item 1): js/workplace-apps.js `drawCalendarHead()` opens the content with the
+      56 px title row (month semibold, year muted, "Week n" in the week view) and moves Calendar's own
+      view menu, Today and arrows into it, so they keep working; `drawMiniMonth()` draws the month in
+      the navigation under "New event" (today in the primary, the shown day current, the shown week
+      tinted, the arrows page months), a day opens in the open view through Calendar's router. The
+      root carries `data-thematiq-calendar-view` and `data-thematiq-calendar-popover`; calendar.css
+      hides the "Unscheduled tasks" sidebar on the week and month, and draws the new event's quick
+      popover at 340 px with the title, start and end, All day, the calendar, Save and More details
+      (repeat, place, notes, people and the time zone stay in the full editor). Without the script
+      the navigation keeps the earlier order. New string "Week %s" (l10n). vitest workplaceApps 36/36;
+      live e2e `calendar-head-boards.spec.ts` 4/4 on NC 34.0 + PostgreSQL 16 + Calendar 6.7.0 (git
+      stable6.7) under Zuiddrecht.
 
 ## Notes from the build
 

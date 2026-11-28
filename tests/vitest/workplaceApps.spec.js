@@ -189,6 +189,124 @@ describe('the workplace app layer script', () => {
 		).toBe('Mon 23/11/2026')
 	})
 
+	/**
+	 * @spec openspec/changes/same-shell-every-page/specs/workplace-app-sheets/spec.md
+	 */
+	describe("Calendar's head as ClWeek and ClMonth draw it", () => {
+		const HEAD =
+			'<div id="content" class="app-calendar">'
+			+ '<nav id="app-navigation-vue"><header class="app-navigation-header">'
+			+ '<div class="app-navigation-header__filter"></div>'
+			+ '<div class="datepicker-button-section"><button class="datepicker-button-section__left"></button>'
+			+ '<div class="datepicker-button-section__datepicker"><input class="dp__input" value="Week 48 of 2026"></div>'
+			+ '<button class="datepicker-button-section__right"></button></div>'
+			+ '<div class="new-event-today-view-section"><button class="new-event"></button>'
+			+ '<button class="today">Today</button><div class="views"><button class="action-item__menutoggle"></button></div></div>'
+			+ '</header></nav>'
+			+ '<div id="app-content-vue"><div class="calendar-wrapper"><div class="fc"></div></div></div></div>'
+
+		afterEach(() => {
+			window.history.replaceState({}, '', '/')
+			delete window.firstDay
+		})
+
+		it('opens the content with the month, the week and Calendar\'s own controls, moved out of the navigation', async () => {
+			window.history.replaceState({}, '', '/apps/calendar/timeGridWeek/2026-11-25')
+			document.body.innerHTML = HEAD
+			await loadScript()
+
+			const row = document.querySelector('.calendar-wrapper > .thematiq-calendar-title')
+			expect(row, 'the title row is the first thing in the content').toBe(
+				document.querySelector('.calendar-wrapper').firstElementChild,
+			)
+			expect(row.querySelector('h2').textContent).toBe('November 2026')
+			expect(row.children[1].textContent).toBe('Week 48')
+			const tools = Array.from(row.children[2].children).map((el) => el.className)
+			expect(tools).toEqual(['views', 'today', 'datepicker-button-section'])
+			expect(document.querySelector('#app-navigation-vue .today')).toBeNull()
+			expect(document.querySelector('#app-navigation-vue .new-event')).not.toBeNull()
+			expect(document.documentElement.getAttribute('data-thematiq-calendar-view')).toBe(
+				'timeGridWeek',
+			)
+
+			// A re-render does not move or duplicate anything.
+			document.querySelector('.fc').appendChild(document.createElement('span'))
+			await frame()
+			expect(document.querySelectorAll('.thematiq-calendar-title')).toHaveLength(1)
+			expect(Array.from(row.children[2].children).map((el) => el.className)).toEqual(tools)
+		})
+
+		it('writes no week number outside the week view', async () => {
+			window.history.replaceState({}, '', '/apps/calendar/dayGridMonth/2026-02-03')
+			document.body.innerHTML = HEAD
+			await loadScript()
+
+			const row = document.querySelector('.thematiq-calendar-title')
+			expect(row.querySelector('h2').textContent).toBe('February 2026')
+			expect(row.children[1].textContent).toBe('')
+		})
+
+		it('draws the month in the navigation, today and the shown day marked, and goes to a day through the router', async () => {
+			window.firstDay = 1
+			const today = new Date()
+			const pad = (n) => (n < 10 ? '0' : '') + n
+			const key = today.getFullYear() + '-' + pad(today.getMonth() + 1) + '-' + pad(today.getDate())
+			window.history.replaceState({}, '', '/apps/calendar/timeGridWeek/now')
+			document.body.innerHTML = HEAD
+			await loadScript()
+
+			const month = document.querySelector('#app-navigation-vue .thematiq-calendar-month')
+			expect(month.getAttribute('role')).toBe('group')
+			expect(month.querySelectorAll(':scope > div:nth-child(2) > span')).toHaveLength(7)
+			const todayButton = month.querySelector('button[data-thematiq-today]')
+			expect(todayButton.getAttribute('data-date')).toBe(key)
+			expect(todayButton.getAttribute('aria-current')).toBe('date')
+			expect(month.querySelectorAll('[data-thematiq-shown]'), 'the shown week has its tint').toHaveLength(1)
+			const rows = month.querySelectorAll(':scope > div:last-child > div')
+			rows.forEach((row) => expect(row.children).toHaveLength(7))
+			expect(new Date(rows[0].firstChild.getAttribute('data-date') + 'T12:00').getDay(), 'weeks start on the locale\'s day').toBe(1)
+
+			const pops = []
+			const listener = () => pops.push(window.location.pathname)
+			window.addEventListener('popstate', listener)
+			month.querySelector('button[data-date]:not([data-thematiq-other])').click()
+			window.removeEventListener('popstate', listener)
+			expect(pops).toHaveLength(1)
+			expect(pops[0]).toMatch(/^\/apps\/calendar\/timeGridWeek\/\d{4}-\d{2}-01$/)
+		})
+
+		it('pages the navigation month with its arrows', async () => {
+			window.history.replaceState({}, '', '/apps/calendar/dayGridMonth/2026-12-15')
+			document.body.innerHTML = HEAD
+			await loadScript()
+
+			const month = document.querySelector('.thematiq-calendar-month')
+			expect(month.getAttribute('aria-label')).toBe('December 2026')
+			month.querySelectorAll(':scope > div:first-child > button')[1].click()
+			expect(month.getAttribute('aria-label')).toBe('January 2027')
+			month.querySelectorAll(':scope > div:first-child > button')[0].click()
+			month.querySelectorAll(':scope > div:first-child > button')[0].click()
+			expect(month.getAttribute('aria-label')).toBe('November 2026')
+			expect(month.querySelector('[aria-current]'), 'the shown day is not in November').toBeNull()
+		})
+
+		it('marks the new event popover for the sheet, and nothing elsewhere', async () => {
+			window.history.replaceState(
+				{},
+				'',
+				'/apps/calendar/timeGridWeek/now/new/popover/0/1795892457/1795896057',
+			)
+			document.body.innerHTML = HEAD
+			await loadScript()
+			expect(document.documentElement.getAttribute('data-thematiq-calendar-popover')).toBe('new')
+
+			window.history.replaceState({}, '', '/apps/calendar/timeGridWeek/now')
+			document.querySelector('.fc').appendChild(document.createElement('span'))
+			await frame()
+			expect(document.documentElement.hasAttribute('data-thematiq-calendar-popover')).toBe(false)
+		})
+	})
+
 	it('marks pointer use and clears the mark on a key press', async () => {
 		document.body.innerHTML =
 			'<div id="content" class="app-deck"><button>x</button></div>'
