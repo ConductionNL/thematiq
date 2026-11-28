@@ -2220,7 +2220,8 @@ OC.L10N.register(
         "Manage custom tokens": "Eigen tokens beheren",
         "Actions for row {rank}": "Acties voor rij {rank}",
         "The website reads these sizes from the token set. {font}, buttons in {weight}. Drawn here at 60 percent.": "De website leest deze maten uit de tokenset. {font}, knoppen in {weight}. Hier op 60 procent getekend.",
-        "The website reads these sizes from the token set. {font}. Drawn here at 60 percent.": "De website leest deze maten uit de tokenset. {font}. Hier op 60 procent getekend."
+        "The website reads these sizes from the token set. {font}. Drawn here at 60 percent.": "De website leest deze maten uit de tokenset. {font}. Hier op 60 procent getekend.",
+        "Nextcloud's logo, colours and favicon follow the set, also on the next change. Off: thematiq leaves the Nextcloud theme alone.": "Logo, kleuren en favicon van Nextcloud volgen de set, ook bij een volgende wissel. Uit: thematiq laat het thema van Nextcloud met rust."
     },
     "nplurals=2; plural=(n != 1);"
 )

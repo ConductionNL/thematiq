@@ -2227,7 +2227,8 @@
         "Manage custom tokens": "Manage custom tokens",
         "Actions for row {rank}": "Actions for row {rank}",
         "The website reads these sizes from the token set. {font}, buttons in {weight}. Drawn here at 60 percent.": "The website reads these sizes from the token set. {font}, buttons in {weight}. Drawn here at 60 percent.",
-        "The website reads these sizes from the token set. {font}. Drawn here at 60 percent.": "The website reads these sizes from the token set. {font}. Drawn here at 60 percent."
+        "The website reads these sizes from the token set. {font}. Drawn here at 60 percent.": "The website reads these sizes from the token set. {font}. Drawn here at 60 percent.",
+        "Nextcloud's logo, colours and favicon follow the set, also on the next change. Off: thematiq leaves the Nextcloud theme alone.": "Nextcloud's logo, colours and favicon follow the set, also on the next change. Off: thematiq leaves the Nextcloud theme alone."
     },
     "plurals": {}
 }

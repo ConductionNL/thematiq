@@ -1326,20 +1326,24 @@ html[data-thematiq-open-panel]:not([data-thematiq-open-panel='layout'])
 	box-sizing: border-box;
 	/* The board's box is 720 px of content plus its padding and border. */
 	max-width: 750px;
-	margin: 12px 0;
+	/* A label: Nextcloud's settings rules give labels a negative bottom margin and 600. */
+	margin: 12px 0 !important;
+	font-weight: 400;
 	padding: 12px 14px;
 	border: 1px solid var(--color-border);
 	border-radius: 8px;
 }
 
-#nldesign-settings .thematiq-core-follows > label {
+#nldesign-settings .thematiq-core-follows > .thematiq-core-follows__title {
 	grid-column: 1;
 	grid-row: 1;
+	line-height: normal;
 	font-size: 14px;
 	font-weight: 700;
 }
 
 #nldesign-settings .thematiq-core-follows > .settings-hint {
+	display: block;
 	grid-column: 1;
 	margin: 0;
 	font-size: 13px !important;
@@ -1421,5 +1425,14 @@ html[data-thematiq-open-panel]:not([data-thematiq-open-panel='layout'])
 	min-height: 18px;
 	margin: 2px 0 0;
 	accent-color: var(--color-primary-element);
+	cursor: pointer;
+}
+
+/* TqTheming Website: lettering sets its two-line lead at the normal line height. */
+#nldesign-settings .thematiq-lettering-card > .thematiq-card__lead {
+	line-height: normal;
+}
+
+#nldesign-settings .thematiq-core-follows {
 	cursor: pointer;
 }
