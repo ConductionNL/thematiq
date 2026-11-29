@@ -226,7 +226,8 @@ class GalleryInstallServiceTest extends TestCase {
 
 		$l10n = $this->createMock(originalClassName: IL10N::class);
 		$l10n->method('t')->willReturnCallback(
-			fn (string $text, $params = []) => vsprintf(str_replace(['{set}', '{reason}'], '%s', $text), (array)$params)
+			// As Nextcloud's L10NString: vsprintf, so a {placeholder} is never filled here.
+			fn (string $text, $params = []) => vsprintf($text, (array)$params)
 		);
 
 		$time = $this->createMock(originalClassName: ITimeFactory::class);
