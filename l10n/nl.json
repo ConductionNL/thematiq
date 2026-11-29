@@ -2224,7 +2224,11 @@
         "The website reads these sizes from the token set. {font}, buttons in {weight}. Drawn here at 60 percent.": "De website leest deze maten uit de tokenset. {font}, knoppen in {weight}. Hier op 60 procent getekend.",
         "The website reads these sizes from the token set. {font}. Drawn here at 60 percent.": "De website leest deze maten uit de tokenset. {font}. Hier op 60 procent getekend.",
         "Nextcloud's logo, colours and favicon follow the set, also on the next change. Off: thematiq leaves the Nextcloud theme alone.": "Logo, kleuren en favicon van Nextcloud volgen de set, ook bij een volgende wissel. Uit: thematiq laat het thema van Nextcloud met rust.",
-        "Calendar": "Agenda"
+        "Calendar": "Agenda",
+        "No choices waiting to be saved.": "Geen keuzes die wachten op opslaan.",
+        "1 choice, only in the preview until you save.": "1 keuze, alleen in de voorvertoning tot u opslaat.",
+        "{count} choices, only in the preview until you save.": "{count} keuzes, alleen in de voorvertoning tot u opslaat.",
+        "Save in the header puts them live for everyone and writes a line in the log.": "Opslaan in de kop zet ze voor iedereen live en schrijft een regel in het logboek."
     },
     "plurals": {}
 }

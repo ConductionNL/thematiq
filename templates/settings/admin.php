@@ -681,7 +681,7 @@ if ($_['mockUi'] === true) {
 					</div>
 					<span class="thematiq-layout-panel__summary"></span>
 					<div class="thematiq-layout-panel__changes"></div>
-					<span class="thematiq-panel__fact-hint"><?php p($l->t('Each choice is live for everyone as you make it, and writes a line in the log.')); ?></span>
+					<span class="thematiq-panel__fact-hint"><?php p($l->t('Save in the header puts them live for everyone and writes a line in the log.')); ?></span>
 				</section>
 			</aside>
 		</div>
