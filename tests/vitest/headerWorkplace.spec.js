@@ -132,6 +132,17 @@ describe('the DqKop bar', () => {
 		)
 	})
 
+	it("keeps Nextcloud's fallback brand while only the app navigation carries a brand", () => {
+		// @spec openspec/specs/workplace-header-brand/spec.md#requirement-every-page-falls-back-to-nextclouds-logo-and-name-req-tqwh-005
+		const css = fs.readFileSync(path.join(ROOT, 'css/header-workplace.css'), 'utf8')
+		expect(css).not.toContain(':has(.cn-app-nav__brand)')
+		expect(
+			declsOf(
+				`${BAR}:not([data-thematiq-brand]):not(:has(> .cn-brand-bar-host)) .app-menu__current-app-name`,
+			)['font-weight'],
+		).toBe('700 !important')
+	})
+
 	it('keeps the bar inside a phone screen (LpMobiel)', () => {
 		expect(
 			declsOf(

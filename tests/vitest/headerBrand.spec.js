@@ -301,9 +301,20 @@ describe('header brand', () => {
 		expect(header.hasAttribute('data-thematiq-brand')).toBe(false)
 	})
 
-	it('does not draw the block when the app already draws its own brand', async () => {
+	it('draws the block when the app navigation carries its own brand', async () => {
 		document.body.innerHTML =
 			BAR + '<nav><div class="cn-app-nav__brand"></div></nav>'
+		await loadScript()
+		const header = document.getElementById('header')
+		expect(header.firstChild.className).toBe('thematiq-brand-host')
+		expect(header.hasAttribute('data-thematiq-brand')).toBe(true)
+	})
+
+	it('does not draw the block when an older nextcloud-vue mounts its brand in the bar', async () => {
+		document.body.innerHTML = BAR
+		const own = document.createElement('div')
+		own.className = 'cn-brand-bar-host'
+		document.getElementById('header').appendChild(own)
 		await loadScript()
 		expect(document.querySelector('.thematiq-brand-host')).toBeNull()
 		expect(
@@ -354,16 +365,12 @@ describe('header brand', () => {
 		expect(header.hasAttribute('data-thematiq-brand')).toBe(false)
 	})
 
-	it('takes the block out when the app navigation mounts its brand inside a wrapper, and back when it goes', async () => {
+	it('keeps the block when the app navigation mounts its brand later', async () => {
 		await loadScript()
 		const header = document.getElementById('header')
 		const wrapper = document.createElement('section')
 		wrapper.innerHTML = '<div class="cn-app-nav__brand"></div>'
 		document.querySelector('main').appendChild(wrapper)
-		await flush()
-		expect(header.querySelector('.thematiq-brand-host')).toBeNull()
-
-		wrapper.remove()
 		await flush()
 		expect(header.firstChild.className).toBe('thematiq-brand-host')
 		expect(header.hasAttribute('data-thematiq-brand')).toBe(true)

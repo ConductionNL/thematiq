@@ -14,10 +14,12 @@
  * "Personal settings", translated as Nextcloud translates it. With neither,
  * the block shows the emblem and the organisation alone, never an empty name.
  *
- * An app that draws its own brand wins: when CnBrandBar's host
- * (`.cn-brand-bar-host`) is in the bar, or the app's navigation carries the
- * brand (`.cn-app-nav__brand`), this block is not drawn, and it is taken out
- * again when either appears later. With nothing to show at all (no emblem,
+ * The block is the one top bar brand on every page. Only an older
+ * nextcloud-vue that still mounts CnBrandBar's host (`.cn-brand-bar-host`) in
+ * the bar keeps the block out, so the bar never shows two brands; a brand in
+ * the app's navigation (`.cn-app-nav__brand`) no longer takes the top bar's
+ * brand away, so an app with brand placement 'nav' starts its bar as every
+ * other page does. With nothing to show at all (no emblem,
  * no organisation, no name), nothing is drawn and the bar keeps the fallback
  * css/header-workplace.css gives it.
  *
@@ -30,11 +32,12 @@
  *
  * @spec openspec/specs/workplace-layout/spec.md
  * @spec openspec/specs/workplace-header-brand/spec.md#requirement-every-app-gets-the-brand-block-in-the-workplace-bar-req-tqwh-001
+ * @spec openspec/specs/workplace-header-brand/spec.md#requirement-one-top-bar-brand-on-every-page-req-tqwh-002
  */
 ;(function thematiqHeaderBrandInit() {
 	var HOST_CLASS = 'thematiq-brand-host'
 	var BRAND_ATTR = 'data-thematiq-brand'
-	var OWN_BRAND = '#header > .cn-brand-bar-host, .cn-app-nav__brand'
+	var OWN_BRAND = '#header > .cn-brand-bar-host'
 
 	if (document.readyState === 'loading') {
 		document.addEventListener('DOMContentLoaded', thematiqHeaderBrandMain)
@@ -238,10 +241,11 @@
 	}
 
 	/**
-	 * Draw the block when the open app has no brand of its own, and keep it
-	 * first in the bar.
+	 * Draw the block on every page, unless an older CnBrandBar host already
+	 * sits in the bar, and keep it first in the bar.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md
+	 * @spec openspec/specs/workplace-header-brand/spec.md#requirement-one-top-bar-brand-on-every-page-req-tqwh-002
 	 */
 	function thematiqHeaderBrandMain() {
 		if (typeof OCP === 'undefined' || !OCP.InitialState) {

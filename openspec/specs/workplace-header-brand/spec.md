@@ -41,15 +41,24 @@ bar `data-thematiq-brand` while the block is in it.
 - WHEN a page renders
 - THEN `js/header-brand.js` MUST NOT be loaded
 
-### Requirement: An app's own brand wins (REQ-TQWH-002)
-When the bar holds a Conduction app's own brand (`#header > .cn-brand-bar-host`) or the app's
-navigation carries it (`.cn-app-nav__brand`), the brand block MUST NOT be drawn, and a block already
-drawn MUST be taken out when either appears later. The script MUST sync the block again only when a
-change touches the bar or an app's brand, not on every change to the page.
+### Requirement: One top bar brand on every page (REQ-TQWH-002)
+The brand block MUST be the one top bar brand on every page (decision 28 Nov same-shell). A brand in the
+app's navigation (`.cn-app-nav__brand`, brand placement 'nav') MUST NOT keep the block out of the bar.
+Only while the bar holds an older nextcloud-vue's own brand (`#header > .cn-brand-bar-host`, which
+nextcloud-vue no longer mounts under thematiq's light layout) the block MUST NOT be drawn, and a block
+already drawn MUST be taken out when that host appears later, so the bar never shows two brands. The
+script MUST sync the block again only when a change touches the bar or an app's brand, not on every
+change to the page.
 
-#### Scenario: dossiq draws its own
+#### Scenario: An app with its brand in the navigation keeps the top bar brand
 @e2e exclude Unit: vitest tests/vitest/headerBrand.spec.js
-- GIVEN a dossiq page whose bar holds `.cn-brand-bar-host`
+- GIVEN a page whose navigation carries `.cn-app-nav__brand`
+- WHEN the script runs
+- THEN the `thematiq-brand-host` MUST be first in the bar
+
+#### Scenario: An older nextcloud-vue draws its own
+@e2e exclude Unit: vitest tests/vitest/headerBrand.spec.js
+- GIVEN a page whose bar holds `.cn-brand-bar-host`
 - WHEN the script runs
 - THEN no `thematiq-brand-host` MUST be in the bar
 
@@ -74,8 +83,8 @@ had instead of an unstyled emblem.
 With the workplace header, `css/header-workplace.css` MUST show Nextcloud's logo and the current app's
 name in bold, a hairline, then the apps grid, as MlHeader, ClWeek, TbBoard and DqKop draw the bar's
 start, on every page until the brand block is drawn. The rules MUST step back while the bar carries
-`data-thematiq-brand`, while it holds an app's own brand (`#header > .cn-brand-bar-host`), and while the
-page's navigation carries one (`.cn-app-nav__brand`); a browser without `:has()` MUST keep the bar's
+`data-thematiq-brand` and while it holds an older nextcloud-vue's own brand
+(`#header > .cn-brand-bar-host`); a brand in the page's navigation MUST NOT make them step back; a browser without `:has()` MUST keep the bar's
 start hidden, as before this change, and MUST NOT show two brands. The rules MUST write no colour
 literal.
 

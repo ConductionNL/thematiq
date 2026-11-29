@@ -51,11 +51,12 @@ body:not(#body-login) #header .header-start {
  * TbBoard and DqKop draw the bar's start. The name is Nextcloud's own, so it
  * is translated and read out as before. The rules step back once
  * js/header-brand.js put the block in the bar (`data-thematiq-brand`), and
- * while the bar or the page's navigation holds an app's own brand (a
- * Conduction app's `.cn-brand-bar-host` or `.cn-app-nav__brand`). A browser
+ * while the bar holds an older nextcloud-vue's own brand
+ * (`.cn-brand-bar-host`). A brand in the app's navigation does not count: the
+ * top bar keeps its brand on every page. A browser
  * without `:has()` drops these rules and keeps the start hidden, so it never
  * shows two brands. No colour is written. */
-body:not(#body-login):not(:has(.cn-app-nav__brand))
+body:not(#body-login)
 	#header:not([data-thematiq-brand]):not(:has(> .cn-brand-bar-host))
 	#nextcloud {
 	display: flex !important;
@@ -63,14 +64,14 @@ body:not(#body-login):not(:has(.cn-app-nav__brand))
 	margin-inline-end: 4px;
 }
 
-body:not(#body-login):not(:has(.cn-app-nav__brand))
+body:not(#body-login)
 	#header:not([data-thematiq-brand]):not(:has(> .cn-brand-bar-host))
 	nav.app-menu {
 	display: flex;
 	align-items: center;
 }
 
-body:not(#body-login):not(:has(.cn-app-nav__brand))
+body:not(#body-login)
 	#header:not([data-thematiq-brand]):not(:has(> .cn-brand-bar-host))
 	.app-menu__current-app {
 	display: inline-flex !important;
@@ -83,16 +84,16 @@ body:not(#body-login):not(:has(.cn-app-nav__brand))
 	background-color: transparent !important;
 }
 
-body:not(#body-login):not(:has(.cn-app-nav__brand))
+body:not(#body-login)
 	#header:not([data-thematiq-brand]):not(:has(> .cn-brand-bar-host))
 	.app-menu__current-app-icon,
-body:not(#body-login):not(:has(.cn-app-nav__brand))
+body:not(#body-login)
 	#header:not([data-thematiq-brand]):not(:has(> .cn-brand-bar-host))
 	.app-menu__current-app-cog {
 	display: none !important;
 }
 
-body:not(#body-login):not(:has(.cn-app-nav__brand))
+body:not(#body-login)
 	#header:not([data-thematiq-brand]):not(:has(> .cn-brand-bar-host))
 	.app-menu__current-app-name {
 	max-width: 200px;
