@@ -17,7 +17,7 @@
  * snapshotted in beforeAll and RESTORED in afterAll.
  */
 import { test, expect, type Page } from '@playwright/test'
-import { openTheming, requestToken, setSlogan, setMenuLabels } from './_helpers'
+import { openTheming, requestToken, saveLayout, setSlogan, setMenuLabels } from './_helpers'
 
 async function checkboxState(page: Page, id: string): Promise<boolean> {
 	// The native checkbox is visually hidden by Nextcloud styling; read the
@@ -44,15 +44,16 @@ async function setCheckbox(
 	if (current === target) {
 		return
 	}
-	// Click the visible label, which natively toggles the associated input and
-	// fires the 'change' event the admin.js handler is bound to. Await the
-	// resulting persistence POST so it completes before any reload.
+	// Click the visible label, which toggles the input; on the Layout panel the
+	// choice waits for Save (REQ-ASET-105). Await the persistence POST Save
+	// sends so it completes before any reload.
+	await page.locator(`label[for="${id}"]`).click()
 	const [resp] = await Promise.all([
 		page.waitForResponse(
 			(r) => r.url().includes(endpoint) && r.request().method() === 'POST',
 			{ timeout: 10_000 },
 		),
-		page.locator(`label[for="${id}"]`).click(),
+		saveLayout(page),
 	])
 	expect(resp.status(), `${endpoint} save should 200`).toBe(200)
 	if (endpoint.includes('app-menu')) {
@@ -80,7 +81,7 @@ test.describe('workflow: checkbox toggle persistence', () => {
 
 	test.beforeAll(async ({ browser }) => {
 		const page = await browser.newPage()
-		await openTheming(page, 'appearance')
+		await openTheming(page, 'layout')
 		baselineHideSlogan = await checkboxState(page, 'nldesign-hide-slogan')
 		baselineMenuLabels = await checkboxState(page, 'nldesign-show-menu-labels')
 		await page.close()
@@ -89,12 +90,12 @@ test.describe('workflow: checkbox toggle persistence', () => {
 	test.afterAll(async ({ browser }) => {
 		// CRITICAL: restore both booleans to their prior persisted state.
 		const page = await browser.newPage()
-		await openTheming(page, 'appearance')
+		await openTheming(page, 'layout')
 		const token = await requestToken(page)
 		await setSlogan(page, token, baselineHideSlogan)
 		await setMenuLabels(page, token, baselineMenuLabels)
 		// Verify the reload reflects the restored state.
-		await openTheming(page, 'appearance')
+		await openTheming(page, 'layout')
 		expect(await checkboxState(page, 'nldesign-hide-slogan')).toBe(
 			baselineHideSlogan,
 		)
@@ -105,7 +106,7 @@ test.describe('workflow: checkbox toggle persistence', () => {
 	})
 
 	test('toggling hide-slogan PERSISTS across a fresh reload', async ({ page }) => {
-		await openTheming(page, 'appearance')
+		await openTheming(page, 'layout')
 		const before = await checkboxState(page, 'nldesign-hide-slogan')
 		const target = !before
 
@@ -113,7 +114,7 @@ test.describe('workflow: checkbox toggle persistence', () => {
 		await setCheckbox(page, 'nldesign-hide-slogan', target, '/settings/slogan')
 
 		// Reload fresh: the server-rendered checkbox must reflect the new persisted value.
-		await openTheming(page, 'appearance')
+		await openTheming(page, 'layout')
 		expect(
 			await checkboxState(page, 'nldesign-hide-slogan'),
 			'hide-slogan should persist toggled state',
@@ -121,7 +122,7 @@ test.describe('workflow: checkbox toggle persistence', () => {
 
 		// Toggle back and confirm the reverse also persists.
 		await setCheckbox(page, 'nldesign-hide-slogan', before, '/settings/slogan')
-		await openTheming(page, 'appearance')
+		await openTheming(page, 'layout')
 		expect(
 			await checkboxState(page, 'nldesign-hide-slogan'),
 			'hide-slogan should persist reverted state',
@@ -131,7 +132,7 @@ test.describe('workflow: checkbox toggle persistence', () => {
 	test('toggling show-menu-labels PERSISTS across a fresh reload', async ({
 		page,
 	}) => {
-		await openTheming(page, 'appearance')
+		await openTheming(page, 'layout')
 		const before = await checkboxState(page, 'nldesign-show-menu-labels')
 		const target = !before
 
@@ -142,7 +143,7 @@ test.describe('workflow: checkbox toggle persistence', () => {
 			'/app-menu/defaults',
 		)
 
-		await openTheming(page, 'appearance')
+		await openTheming(page, 'layout')
 		expect(
 			await checkboxState(page, 'nldesign-show-menu-labels'),
 			'menu-labels should persist toggled state',
@@ -154,7 +155,7 @@ test.describe('workflow: checkbox toggle persistence', () => {
 			before,
 			'/app-menu/defaults',
 		)
-		await openTheming(page, 'appearance')
+		await openTheming(page, 'layout')
 		expect(
 			await checkboxState(page, 'nldesign-show-menu-labels'),
 			'menu-labels should persist reverted state',

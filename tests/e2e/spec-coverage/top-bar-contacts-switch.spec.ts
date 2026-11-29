@@ -168,7 +168,7 @@ test.describe('the contacts menu in the top bar switches off', () => {
 			if (was === false) {
 				await api(page, 'POST', DEFAULTS, { settings: { showContactsMenu: true } })
 			}
-			// On Layout and options the switch waits for Save in the header (REQ-ASET-105).
+			// On Layout and options the switch waits for Save in the row under the strip (REQ-ASET-105).
 			await page.goto(THEMING + '#layout', { waitUntil: 'domcontentloaded' })
 			const panel = page.locator('[data-thematiq-panel="layout"]')
 			await expect(panel).toBeVisible({ timeout: 30_000 })
@@ -177,7 +177,7 @@ test.describe('the contacts menu in the top bar switches off', () => {
 			const answer = page.waitForResponse(
 				(response) => response.request().method() === 'POST' && response.url().includes(DEFAULTS_ROUTE),
 			)
-			await page.locator('#thematiq-page-header .thematiq-layout-panel__save').click()
+			await page.locator('#thematiq-tab-actions .thematiq-layout-panel__save').click()
 			const saved = await answer
 			expect(saved.status()).toBe(200)
 			expect(JSON.parse(saved.request().postData() ?? '{}')).toEqual({ settings: { showContactsMenu: false } })

@@ -238,7 +238,7 @@ test.describe('admin-settings', () => {
 			const checkbox = page.locator('#nldesign-hide-slogan')
 			await expect(checkbox).toBeAttached()
 			const label = page.locator('label[for="nldesign-hide-slogan"]')
-			await onTab('appearance', async () => {
+			await onTab('layout', async () => {
 				await expect(label).toBeVisible()
 			})
 			await expect(label).toContainText('Hide Nextcloud slogan')
@@ -294,7 +294,7 @@ test.describe('admin-settings', () => {
 			const checkbox = page.locator('#nldesign-show-menu-labels')
 			await expect(checkbox).toBeAttached()
 			const label = page.locator('label[for="nldesign-show-menu-labels"]')
-			await onTab('appearance', async () => {
+			await onTab('layout', async () => {
 				await expect(label).toBeVisible()
 			})
 			// apps-menu-show-titles (#2187) replaced the old 'text labels' option
