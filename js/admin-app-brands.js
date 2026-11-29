@@ -148,6 +148,106 @@
 			return wrap
 		}
 
+		// A stored logo as the board's file pill ('large.svg'); without one a
+		// muted 'no small logo'. Nothing keeps the uploaded file's name, so the
+		// pill names the size and the type.
+		// @spec openspec/specs/per-app-theming/spec.md
+		function logoPill(meta, size) {
+			if (!meta) {
+				var none = document.createElement('span')
+				none.className = 'nldesign-app-brand-nologo'
+				none.textContent = size === 'large'
+					? t('thematiq', 'no large logo')
+					: t('thematiq', 'no small logo')
+				return none
+			}
+			var types = { 'image/svg+xml': 'svg', 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' }
+			var pill = document.createElement('span')
+			pill.className = 'nldesign-app-brand-logo'
+			pill.textContent = (size === 'large' ? t('thematiq', 'large') : t('thematiq', 'small'))
+				+ '.' + (types[meta.mime] || 'img')
+			return pill
+		}
+
+		// The row's actions behind one outlined '...' button, as TqMerkPerApp
+		// draws it: the two logo uploads and Remove brand.
+		// @spec openspec/specs/per-app-theming/spec.md
+		function rowMenu(appId, items) {
+			var wrap = document.createElement('span')
+			wrap.className = 'nldesign-app-brand-menu'
+			var toggle = document.createElement('button')
+			toggle.type = 'button'
+			toggle.className = 'nldesign-app-brand-menu__toggle'
+			toggle.setAttribute('aria-label', t('thematiq', 'Actions for {app}', { app: appName(appId) }))
+			toggle.setAttribute('aria-expanded', 'false')
+			var svgNs = 'http://www.w3.org/2000/svg'
+			var dots = document.createElementNS(svgNs, 'svg')
+			dots.setAttribute('viewBox', '0 0 24 24')
+			dots.setAttribute('width', '20')
+			dots.setAttribute('height', '20')
+			dots.setAttribute('aria-hidden', 'true')
+			var path = document.createElementNS(svgNs, 'path')
+			path.setAttribute('fill', 'currentColor')
+			path.setAttribute('d', 'M16,12A2,2 0 0,1 18,10A2,2 0 0,1 20,12A2,2 0 0,1 18,14A2,2 0 0,1 16,12M10,12A2,2 0 0,1 12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12M4,12A2,2 0 0,1 6,10A2,2 0 0,1 8,12A2,2 0 0,1 6,14A2,2 0 0,1 4,12Z')
+			dots.appendChild(path)
+			toggle.appendChild(dots)
+			var panel = document.createElement('div')
+			panel.className = 'nldesign-app-brand-menu__panel'
+			panel.hidden = true
+			items.forEach(function (item) {
+				panel.appendChild(item)
+			})
+			var close = function () {
+				panel.hidden = true
+				toggle.setAttribute('aria-expanded', 'false')
+			}
+			toggle.addEventListener('click', function (event) {
+				event.stopPropagation()
+				var open = panel.hidden
+				panel.hidden = !open
+				toggle.setAttribute('aria-expanded', open ? 'true' : 'false')
+				if (open && typeof toggle.getBoundingClientRect === 'function') {
+					// The table scrolls sideways, which would clip a panel inside it:
+					// the panel is placed on the viewport, under its button.
+					// A fixed box is placed against the nearest ancestor with a filter
+					// (Nextcloud's #content-vue blurs its backdrop), so measure where
+					// 0,0 lands first and offset from there.
+					var box = toggle.getBoundingClientRect()
+					panel.style.position = 'fixed'
+					panel.style.top = '0px'
+					panel.style.left = '0px'
+					panel.style.right = 'auto'
+					var origin = panel.getBoundingClientRect()
+					panel.style.top = Math.round(box.bottom + 4 - origin.top) + 'px'
+					panel.style.left = Math.round(box.right - panel.offsetWidth - origin.left) + 'px'
+				}
+				if (open) {
+					var first = panel.querySelector('button')
+					if (first) {
+						first.focus()
+					}
+				}
+			})
+			panel.addEventListener('click', function (event) {
+				event.stopPropagation()
+			})
+			panel.addEventListener('keydown', function (event) {
+				if (event.key === 'Escape') {
+					close()
+					toggle.focus()
+				}
+			})
+			document.addEventListener('click', close)
+			window.addEventListener('resize', close)
+			document.addEventListener('scroll', function (event) {
+				if (!panel.contains(event.target)) {
+					close()
+				}
+			}, true)
+			wrap.append(toggle, panel)
+			return wrap
+		}
+
 		function render() {
 			list.textContent = ''
 			var ids = Object.keys(state.brands)
@@ -179,12 +279,20 @@
 				appCell.append(title, idLine)
 
 				var setCell = document.createElement('td')
-				setCell.className = 'nldesign-app-brand-set'
-				setCell.textContent = set.name
+				var setName = document.createElement('span')
+				setName.className = 'nldesign-app-brand-set'
+				setName.textContent = set.name
+				var swatch = document.createElement('span')
+				swatch.className = 'nldesign-app-brand-swatch'
+				swatch.setAttribute('aria-hidden', 'true')
+				if (set.theming && typeof set.theming.primary_color === 'string') {
+					swatch.style.background = set.theming.primary_color
+				}
+				setCell.append(swatch, setName)
 
 				var logoCell = document.createElement('td')
 				logoCell.className = 'nldesign-app-brand-logos'
-				logoCell.append(logoInput(appId, 'large'), logoInput(appId, 'small'))
+				logoCell.append(logoPill(brand.logoLarge, 'large'), logoPill(brand.logoSmall, 'small'))
 
 				var contrastCell = document.createElement('td')
 				var contrast = document.createElement('span')
@@ -221,7 +329,10 @@
 						method: 'DELETE',
 					}).then(load)
 				})
-				actionCell.appendChild(remove)
+				actionCell.className = 'nldesign-app-brand-actions'
+				actionCell.appendChild(
+					rowMenu(appId, [logoInput(appId, 'large'), logoInput(appId, 'small'), remove]),
+				)
 
 				row.append(appCell, setCell, logoCell, contrastCell, actionCell)
 				list.appendChild(row)
@@ -245,6 +356,50 @@
 				})
 		}
 
+		// The optional logos of the Add brand form go up once the brand exists.
+		// @spec openspec/specs/per-app-theming/spec.md
+		function uploadNewLogos(appId) {
+			var uploads = ['large', 'small'].map(function (size) {
+				var input = document.getElementById('nldesign-app-brands-new-' + size)
+				if (!input || !input.files || input.files.length === 0) {
+					return Promise.resolve()
+				}
+				var form = new FormData()
+				form.append('file', input.files[0])
+				return request(base + '/' + encodeURIComponent(appId) + '/logo/' + size, {
+					method: 'POST',
+					body: form,
+				}).then(function (result) {
+					if (!result.ok) {
+						feedback.textContent = result.body.error
+					}
+					input.value = ''
+					var name = document.getElementById('nldesign-app-brands-new-' + size + '-name')
+					if (name) {
+						name.textContent = t('thematiq', 'No file chosen')
+					}
+				})
+			})
+			return Promise.all(uploads)
+		}
+
+		;['large', 'small'].forEach(function (size) {
+			var input = document.getElementById('nldesign-app-brands-new-' + size)
+			var pick = document.getElementById('nldesign-app-brands-new-' + size + '-btn')
+			var name = document.getElementById('nldesign-app-brands-new-' + size + '-name')
+			if (!input || !pick || !name) {
+				return
+			}
+			pick.addEventListener('click', function () {
+				input.click()
+			})
+			input.addEventListener('change', function () {
+				name.textContent = input.files && input.files[0]
+					? input.files[0].name
+					: t('thematiq', 'No file chosen')
+			})
+		})
+
 		addBtn.addEventListener('click', function () {
 			feedback.textContent = ''
 			request(base + '/' + encodeURIComponent(appSelect.value), {
@@ -257,7 +412,7 @@
 					return
 				}
 				feedback.textContent = t('thematiq', 'Brand saved.')
-				load()
+				uploadNewLogos(appSelect.value).then(load)
 			})
 		})
 
