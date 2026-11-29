@@ -32,7 +32,7 @@
  * sizes Ruben decided on 15 October 2026. The canon had a 40 px primary button, a 48 px table row and
  * 14 px body text; Nextcloud draws 48, 44 and 15, and OpenProject follows Nextcloud. So these are the
  * canon now, and the plugin's canon file follows. On 27 November 2026 Ruben moved the navigation row
- * from 42 to 34 px (openspec/changes/same-shell-every-page, decision 2): every app's navigation is
+ * from 42 to 34 px (openspec/changes/archive/2026-11-29-same-shell-every-page, decision 2): every app's navigation is
  * drawn with the boards' 34 px rows; the plugin's canon file follows in a PR there.
  */
 export const CANON = {

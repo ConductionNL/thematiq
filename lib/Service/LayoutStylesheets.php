@@ -47,7 +47,7 @@ final class LayoutStylesheets {
 	 * @return array<int, string> No stylesheet, or the app's own.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-layout-draws-mail-calendar-and-deck-as-the-boards
-	 * @spec openspec/changes/same-shell-every-page/specs/workplace-layout/spec.md#requirement-what-stays-app-specific-is-listed-req-tqss-006
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-what-stays-app-specific-is-listed-req-tqss-006
 	 */
 	public function forApp(array $resolved, ?string $appId): array {
 		if ($resolved['workplaceLayout'] !== LayoutOptionsService::LAYOUT_LIGHT || in_array($appId, self::APP_LAYERS, true) === false) {
@@ -75,7 +75,7 @@ final class LayoutStylesheets {
 	 *
 	 * @return array<int, string> The stylesheets.
 	 *
-	 * @spec openspec/changes/same-shell-every-page/specs/workplace-layout/spec.md#requirement-no-page-pays-more-layout-css-than-mail-paid-req-tqss-007
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-no-page-pays-more-layout-css-than-mail-paid-req-tqss-007
 	 */
 	public function withContext(array $files, array $resolved, string $context): array {
 		$at = array_search(LayoutOptionsService::LIGHT_LAYOUT_STYLESHEET, $files, true);

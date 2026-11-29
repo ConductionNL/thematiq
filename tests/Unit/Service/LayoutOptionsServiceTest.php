@@ -529,7 +529,7 @@ class LayoutOptionsServiceTest extends TestCase {
 	 * included, and a page without an app, gets none.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-layout-draws-mail-calendar-and-deck-as-the-boards
-	 * @spec openspec/changes/same-shell-every-page/specs/workplace-layout/spec.md#scenario-another-app-loads-none
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-another-app-loads-none
 	 *
 	 * @return void
 	 */
@@ -559,7 +559,7 @@ class LayoutOptionsServiceTest extends TestCase {
 	 * The light layout's login sheet follows its layout sheet on every render that is not a user's page,
 	 * and never on a user's page or without the light layout.
 	 *
-	 * @spec openspec/changes/same-shell-every-page/specs/workplace-layout/spec.md#requirement-no-page-pays-more-layout-css-than-mail-paid-req-tqss-007
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-no-page-pays-more-layout-css-than-mail-paid-req-tqss-007
 	 *
 	 * @return void
 	 */

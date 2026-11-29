@@ -1762,7 +1762,7 @@ class CssInjectionServiceTest extends TestCase {
 	 * workplace layout; a Files page links none of the app sheets.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-layout-draws-mail-calendar-and-deck-as-the-boards
-	 * @spec openspec/changes/same-shell-every-page/specs/workplace-layout/spec.md#scenario-deck-loads-its-sheets
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-deck-loads-its-sheets
 	 *
 	 * @return void
 	 */

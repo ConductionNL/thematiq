@@ -2,8 +2,8 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @e2e openspec/changes/same-shell-every-page/specs/workplace-layout/spec.md
- * @e2e openspec/changes/same-shell-every-page/specs/workplace-header-brand/spec.md
+ * @e2e openspec/specs/workplace-layout/spec.md
+ * @e2e openspec/specs/workplace-header-brand/spec.md
  *
  * No thematiq page differs from another (change same-shell-every-page): on a
  * real Nextcloud with the Zuiddrecht set, which carries the light layout and

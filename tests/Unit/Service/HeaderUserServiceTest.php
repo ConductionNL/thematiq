@@ -236,7 +236,7 @@ class HeaderUserServiceTest extends TestCase {
 	 * The light layout's script is no longer the workplace header's: it goes with the light layout's
 	 * sheet (CssInjectionService), so the header names only its own three scripts.
 	 *
-	 * @spec openspec/changes/same-shell-every-page/specs/workplace-layout/spec.md#requirement-the-light-layouts-script-acts-on-every-page-req-tqss-005
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-layouts-script-acts-on-every-page-req-tqss-005
 	 *
 	 * @return void
 	 */
@@ -252,7 +252,7 @@ class HeaderUserServiceTest extends TestCase {
 	 * The light layout's script loads with the light layout whatever the header style, even with nobody
 	 * signed in; the default layout loads it nowhere.
 	 *
-	 * @spec openspec/changes/same-shell-every-page/specs/workplace-layout/spec.md#requirement-the-light-layouts-script-acts-on-every-page-req-tqss-005
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-layouts-script-acts-on-every-page-req-tqss-005
 	 *
 	 * @return void
 	 */

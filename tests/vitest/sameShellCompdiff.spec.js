@@ -5,7 +5,7 @@
  * The differences the same-shell-every-page 6.3 compare found against the
  * boards (MlInbox, MlThread, TbBoard, TbCard, DqKop), each held to the board.
  *
- * @spec openspec/changes/same-shell-every-page/tasks.md#6-verification
+ * @spec openspec/changes/archive/2026-11-29-same-shell-every-page/tasks.md#6-verification
  */
 
 import fs from 'node:fs'
