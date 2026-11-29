@@ -1649,6 +1649,22 @@ if ($_['mockUi'] === true) {
 							<label for="nldesign-app-brands-set"><?php p($l->t('Token set')); ?></label>
 							<select id="nldesign-app-brands-set"></select>
 						</div>
+						<div class="thematiq-fonts-panel__field nldesign-app-brands-new-logo">
+							<span id="nldesign-app-brands-new-large-label" class="nldesign-app-brands-new-logo__label"><?php p($l->t('Large logo')); ?> <span class="nldesign-app-brands-new-logo__optional"><?php p($l->t('(optional)')); ?></span></span>
+							<span class="nldesign-file-pick">
+								<input type="file" id="nldesign-app-brands-new-large" hidden accept="image/png,image/jpeg,image/webp,image/svg+xml" aria-labelledby="nldesign-app-brands-new-large-label">
+								<button type="button" class="button" id="nldesign-app-brands-new-large-btn" data-thematiq-icon="image" aria-labelledby="nldesign-app-brands-new-large-label nldesign-app-brands-new-large-btn"><?php p($l->t('Choose logo')); ?></button>
+								<span class="nldesign-file-pick__name" id="nldesign-app-brands-new-large-name"><?php p($l->t('No file chosen')); ?></span>
+							</span>
+						</div>
+						<div class="thematiq-fonts-panel__field nldesign-app-brands-new-logo">
+							<span id="nldesign-app-brands-new-small-label" class="nldesign-app-brands-new-logo__label"><?php p($l->t('Small logo')); ?> <span class="nldesign-app-brands-new-logo__optional"><?php p($l->t('(optional)')); ?></span></span>
+							<span class="nldesign-file-pick">
+								<input type="file" id="nldesign-app-brands-new-small" hidden accept="image/png,image/jpeg,image/webp,image/svg+xml" aria-labelledby="nldesign-app-brands-new-small-label">
+								<button type="button" class="button" id="nldesign-app-brands-new-small-btn" data-thematiq-icon="image" aria-labelledby="nldesign-app-brands-new-small-label nldesign-app-brands-new-small-btn"><?php p($l->t('Choose logo')); ?></button>
+								<span class="nldesign-file-pick__name" id="nldesign-app-brands-new-small-name"><?php p($l->t('No file chosen')); ?></span>
+							</span>
+						</div>
 					</div>
 					<div class="thematiq-css-panel__actions">
 						<span id="nldesign-app-brands-feedback" class="thematiq-css-panel__feedback" role="status" aria-live="polite"></span>

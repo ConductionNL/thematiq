@@ -109,6 +109,54 @@ describe('Brand per app block', () => {
 		expect(JSON.parse(post[1].body)).toEqual({ tokenSet: 'amsterdam' })
 	})
 
+	it('draws a row as the board: swatch and set, logo pills, actions behind one button', async () => {
+		state.tokenSets[0].theming = { primary_color: '#2F6B4A' }
+		state.brands.collectives.logoLarge = { mime: 'image/svg+xml', uploadedAt: 1 }
+		await loadScript()
+		const row = document.querySelector('[data-app="collectives"]')
+		expect(row.querySelector('.nldesign-app-brand-swatch').style.background).toBe('rgb(47, 107, 74)')
+		expect(Array.from(row.querySelectorAll('.nldesign-app-brand-logos > span')).map((s) => s.textContent))
+			.toEqual(['large.svg', 'no small logo'])
+		const toggle = row.querySelector('.nldesign-app-brand-menu__toggle')
+		const panel = row.querySelector('.nldesign-app-brand-menu__panel')
+		expect(toggle.getAttribute('aria-label')).toBe('Actions for Collectives')
+		expect(panel.hidden).toBe(true)
+		toggle.click()
+		expect(panel.hidden).toBe(false)
+		expect(toggle.getAttribute('aria-expanded')).toBe('true')
+		expect(panel.querySelector('input[type="file"]')).not.toBeNull()
+		panel.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+		expect(panel.hidden).toBe(true)
+	})
+
+	it('uploads the optional logos of a new brand once it is saved', async () => {
+		document.body.insertAdjacentHTML('beforeend', `
+			<input type="file" id="nldesign-app-brands-new-large" hidden>
+			<button id="nldesign-app-brands-new-large-btn"></button>
+			<span id="nldesign-app-brands-new-large-name">No file chosen</span>
+			<input type="file" id="nldesign-app-brands-new-small" hidden>
+			<button id="nldesign-app-brands-new-small-btn"></button>
+			<span id="nldesign-app-brands-new-small-name">No file chosen</span>`)
+		await loadScript()
+		const large = document.getElementById('nldesign-app-brands-new-large')
+		const click = vi.spyOn(large, 'click').mockImplementation(() => {})
+		document.getElementById('nldesign-app-brands-new-large-btn').click()
+		expect(click).toHaveBeenCalled()
+		Object.defineProperty(large, 'files', { value: [new File(['x'], 'groot.svg')], configurable: true })
+		large.dispatchEvent(new Event('change'))
+		expect(document.getElementById('nldesign-app-brands-new-large-name').textContent).toBe('groot.svg')
+
+		document.getElementById('nldesign-app-brands-app').value = 'files'
+		document.getElementById('nldesign-app-brands-add').click()
+		await flush()
+		const posts = global.fetch.mock.calls.filter((c) => c[1] && c[1].method === 'POST').map((c) => c[0])
+		expect(posts).toEqual([
+			'/apps/thematiq/settings/app-brands/files',
+			'/apps/thematiq/settings/app-brands/files/logo/large',
+		])
+		expect(document.getElementById('nldesign-app-brands-new-large-name').textContent).toBe('No file chosen')
+	})
+
 	it('shows why a brand is refused', async () => {
 		saveAnswer = {
 			ok: false,
