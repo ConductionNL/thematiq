@@ -222,16 +222,23 @@ if ($_['mockUi'] === true) {
 		     while one runs (openspec/specs/scheduled-switch/spec.md). -->
 		<!-- Nextcloud's own theme follows every change of set (openspec/specs/first-time-setup,
 		     REQ-TQFS-013); js/admin.js saves it at once. Locked with the rest under a configuration source. -->
-		<div class="thematiq-core-follows">
+		<label class="thematiq-core-follows" for="thematiq-core-theming-follows">
+			<!-- TqTheming draws this as one bordered row: the title and its hint on the left, the switch on
+			     the right. The whole row is the switch's label; the title alone names it. -->
+			<strong class="thematiq-core-follows__title" id="thematiq-core-theming-follows-title">
+				<?php p($l->t('Keep the Nextcloud theme in line with the set')); ?>
+			</strong>
+			<span class="settings-hint" id="thematiq-core-theming-follows-hint">
+				<?php p($l->t(
+					'Nextcloud\'s logo, colours and favicon follow the set, also on the next change. Off: thematiq leaves the Nextcloud theme alone.'
+				)); ?>
+			</span>
+			<span class="settings-hint" id="thematiq-core-theming-follows-status" role="status" aria-live="polite"></span>
 			<!-- Checked by js/admin.js from the coreThemingFollows initial state. -->
 			<input type="checkbox" class="thematiq-core-follows__switch" role="switch" id="thematiq-core-theming-follows"
+				   aria-labelledby="thematiq-core-theming-follows-title"
 				   aria-describedby="thematiq-core-theming-follows-hint">
-			<label for="thematiq-core-theming-follows"><?php p($l->t('Keep the Nextcloud theme in line with the set')); ?></label>
-			<p class="settings-hint" id="thematiq-core-theming-follows-hint">
-				<?php p($l->t('Also on the next change of set. Off: thematiq leaves the Nextcloud theme alone.')); ?>
-			</p>
-			<p class="settings-hint" id="thematiq-core-theming-follows-status" role="status" aria-live="polite"></p>
-		</div>
+		</label>
 		<!-- The preview tabs, swatches and samples; js/admin-active-set-preview.js draws them. -->
 		<div class="thematiq-active-set-preview" id="thematiq-active-set-preview"></div>
 		<p class="settings-hint" id="nldesign-token-set-switch-note" role="status" hidden></p>
@@ -553,7 +560,7 @@ if ($_['mockUi'] === true) {
 					<input type="checkbox"
 						   name="nldesign-dark-variants"
 						   id="nldesign-dark-variants"
-						   class="checkbox"
+						   class="thematiq-dark-card__checkbox"
 						   <?php if ($_['darkVariantsEnabled'] === true): ?>checked<?php endif; ?>>
 					<label for="nldesign-dark-variants">
 						<?php p($l->t('Enable dark mode variants for the active token set')); ?>
