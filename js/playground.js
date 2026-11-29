@@ -1067,12 +1067,15 @@
 	 */
 	function updateHash(state) {
 		var panels = window.ThematiqPanels
-		var hash = hashIn(
-			panels !== undefined ? panels.current() : null,
-			state.tab,
-			state.component,
-		)
-		if (window.location.hash !== hash) {
+		var panel = panels !== undefined ? panels.current() : null
+		var hash = hashIn(panel, state.tab, state.component)
+		// The first tab's full view is where the preview starts: it leaves the page's tab in the URL.
+		var resting =
+			panel === null
+			&& state.tab === 'content'
+			&& state.component === FULL_VIEW
+			&& window.location.hash.indexOf('#preview=') !== 0
+		if (window.location.hash !== hash && resting === false) {
 			window.history.replaceState(null, '', hash)
 		}
 	}

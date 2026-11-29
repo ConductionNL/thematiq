@@ -69,28 +69,63 @@
 	outline-offset: 2px;
 }
 
-/* The buildiq square (ADR-041) as the boards draw it: 40px, white glyph on
- * Conduction orange. A design system restyles it through --cn-buildiq-color,
- * the variable nextcloud-vue's square reads. */
-#thematiq-page-header .thematiq-page-header__buildiq {
-	display: inline-flex;
-	box-sizing: border-box;
-	align-items: center;
-	justify-content: center;
-	width: 40px;
-	height: 40px;
-	margin: 0;
-	padding: 0;
-	border: 0;
-	border-radius: var(--border-radius-element, 8px);
-	background: var(--cn-buildiq-color, #c64e0b);
-	color: #ffffff !important;
-	text-decoration: none !important;
+/* The tab strip under the header, as launchpad's admin page draws it
+ * (nextcloud-vue CnTabs, variant underline): plain labels on a 1px rule, the
+ * open one on a 3px primary underline; the strip wraps instead of scrolling.
+ * A tab is a <button>: core gives buttons a margin and the theme sets their
+ * weight, corner and border through button tokens, so the tab sets its own. */
+.thematiq-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin: 0 27px;
+	border-bottom: 1px solid var(--color-border);
 }
 
-#thematiq-page-header .thematiq-page-header__buildiq:focus-visible {
+.thematiq-tabs .thematiq-tabs__tab {
+	--nldesign-component-button-font-weight: 500;
+	--nldesign-component-button-border-radius: 0;
+	--nldesign-component-button-border-width: 0 0 3px;
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	margin: 0 0 -1px;
+	padding: 0 9px;
+	border: 0;
+	border-bottom: 3px solid transparent;
+	border-radius: 0;
+	background-color: transparent;
+	color: var(--color-text-maxcontrast);
+	font-size: 14px;
+	font-weight: 500;
+	cursor: pointer;
+}
+
+.thematiq-tabs .thematiq-tabs__tab:hover,
+.thematiq-tabs .thematiq-tabs__tab:focus-visible {
+	background-color: transparent;
+	border-bottom-color: var(--color-border-dark);
+	color: var(--color-main-text);
+}
+
+.thematiq-tabs .thematiq-tabs__tab:focus-visible {
 	outline: 2px solid var(--nldesign-color-primary, var(--color-primary-element));
-	outline-offset: 2px;
+	outline-offset: -2px;
+}
+
+.thematiq-tabs .thematiq-tabs__tab--active,
+.thematiq-tabs .thematiq-tabs__tab--active:hover,
+.thematiq-tabs .thematiq-tabs__tab--active:focus-visible {
+	--nldesign-component-button-font-weight: 700;
+	border-bottom-color: var(--color-primary-element);
+	color: var(--color-main-text);
+	font-weight: 700;
+}
+
+/* A closed tab, Nextcloud's own theming form among them, takes no room. */
+.thematiq-tab[hidden],
+#settings-admin-theming[hidden] {
+	display: none !important;
 }
 
 .thematiq-page-header__crumbs {

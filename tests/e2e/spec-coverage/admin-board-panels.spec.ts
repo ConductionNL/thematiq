@@ -16,12 +16,13 @@ import { test, expect, type Page, type Locator } from '@playwright/test'
 const THEMING_URL = '/settings/admin/theming'
 
 /**
- * Open the overview of the Theming page.
+ * Open the overview of the Theming page on one of its tabs.
  *
  * @param {Page} page The page.
+ * @param {string} tab The tab, its fragment without the #.
  */
-async function openOverview(page: Page): Promise<void> {
-	await page.goto(THEMING_URL)
+async function openOverview(page: Page, tab = 'general'): Promise<void> {
+	await page.goto(THEMING_URL + '#' + tab)
 	await page.waitForLoadState('domcontentloaded')
 	await expect(page.locator('#thematiq-page-header')).toBeVisible({
 		timeout: 30_000,
@@ -267,7 +268,10 @@ test.describe('the panels of the admin Theming page', () => {
 				+ entry.hash
 				+ ' opens from the overview and goes back',
 			async ({ page }) => {
-				await openOverview(page)
+				await openOverview(
+					page,
+					entry.trigger.startsWith('.thematiq-tools') ? 'more' : 'appearance',
+				)
 				await page.locator(entry.trigger).first().click()
 				await expect(page).toHaveURL(new RegExp('#' + entry.hash + '$'))
 				const section = panel(page, entry.hash)
