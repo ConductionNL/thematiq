@@ -12,8 +12,8 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
  * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-layout-draws-mail-calendar-and-deck-as-the-boards
- * @spec openspec/changes/same-shell-every-page/specs/workplace-layout/spec.md#requirement-the-light-layouts-script-acts-on-every-page-req-tqss-005
- * @spec openspec/changes/same-shell-every-page/specs/workplace-app-sheets/spec.md
+ * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-layouts-script-acts-on-every-page-req-tqss-005
+ * @spec openspec/specs/workplace-app-sheets/spec.md
  */
 
 import fs from 'node:fs'
@@ -190,7 +190,7 @@ describe('the workplace app layer script', () => {
 	})
 
 	/**
-	 * @spec openspec/changes/same-shell-every-page/specs/workplace-app-sheets/spec.md
+	 * @spec openspec/specs/workplace-app-sheets/spec.md
 	 */
 	describe("Calendar's head as ClWeek and ClMonth draw it", () => {
 		const HEAD =
@@ -805,8 +805,8 @@ describe('the entry states of Calendar and the card mid-move of Deck', () => {
  * The app sheets hold only what exists in that app: the shared rows, panel
  * title, tabs and rail are in css/workplace-layout.css.
  *
- * @spec openspec/changes/same-shell-every-page/specs/workplace-layout/spec.md#requirement-what-stays-app-specific-is-listed-req-tqss-006
- * @spec openspec/changes/same-shell-every-page/specs/workplace-layout/spec.md#requirement-the-navigation-rail-is-one-mechanism-req-tqss-004
+ * @spec openspec/specs/workplace-layout/spec.md#requirement-what-stays-app-specific-is-listed-req-tqss-006
+ * @spec openspec/specs/workplace-layout/spec.md#requirement-the-navigation-rail-is-one-mechanism-req-tqss-004
  */
 describe('the app sheets hold no shared rule', () => {
 	const SHARED_SUBJECT =

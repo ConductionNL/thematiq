@@ -12,7 +12,7 @@
  * counted too. The login page's sheet (workplace-login) is not loaded on a
  * user's page and is not counted.
  *
- * @spec openspec/changes/same-shell-every-page/specs/workplace-layout/spec.md#requirement-no-page-pays-more-layout-css-than-mail-paid-req-tqss-007
+ * @spec openspec/specs/workplace-layout/spec.md#requirement-no-page-pays-more-layout-css-than-mail-paid-req-tqss-007
  */
 
 import fs from 'node:fs'

@@ -37,7 +37,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
  * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-layout-draws-mail-calendar-and-deck-as-the-boards
- * @spec openspec/changes/same-shell-every-page/specs/workplace-app-sheets/spec.md
+ * @spec openspec/specs/workplace-app-sheets/spec.md
  */
 ;(function thematiqWorkplaceAppsInit() {
 	var POINTER = 'data-thematiq-pointer'
@@ -427,7 +427,7 @@
 	 * @param {string} pathname The page's path.
 	 * @param {Date} today Today, for "now".
 	 * @return {{view: string, date: Date, prefix: string, popover: string}|null} The route.
-	 * @spec openspec/changes/same-shell-every-page/specs/workplace-app-sheets/spec.md
+	 * @spec openspec/specs/workplace-app-sheets/spec.md
 	 */
 	function calendarRoute(pathname, today) {
 		var match = /^(.*\/apps\/calendar)\/([a-zA-Z]+)\/(now|\d{4}-\d{2}-\d{2})(\/.*)?$/.exec(
@@ -455,7 +455,7 @@
 	 *
 	 * @param {Date} date The date.
 	 * @return {string} The date.
-	 * @spec openspec/changes/same-shell-every-page/specs/workplace-app-sheets/spec.md
+	 * @spec openspec/specs/workplace-app-sheets/spec.md
 	 */
 	function ymd(date) {
 		var pad = function (n) {
@@ -472,7 +472,7 @@
 	 * @param {number} month The month, 0 to 11.
 	 * @param {number} firstDay The first day of the week.
 	 * @return {Array<Array<Date>>} The weeks.
-	 * @spec openspec/changes/same-shell-every-page/specs/workplace-app-sheets/spec.md
+	 * @spec openspec/specs/workplace-app-sheets/spec.md
 	 */
 	function monthWeeks(year, month, firstDay) {
 		var first = new Date(year, month, 1)
@@ -496,7 +496,7 @@
 	 *
 	 * @param {{view: string, prefix: string}} route The open route.
 	 * @param {Date} date The date to show.
-	 * @spec openspec/changes/same-shell-every-page/specs/workplace-app-sheets/spec.md
+	 * @spec openspec/specs/workplace-app-sheets/spec.md
 	 */
 	function calendarGo(route, date) {
 		window.history.pushState(
@@ -515,7 +515,7 @@
 	 * The navigation holds "New event" and a month to pick a day from. The
 	 * root carries the open view and which popover is open, for the sheet.
 	 *
-	 * @spec openspec/changes/same-shell-every-page/specs/workplace-app-sheets/spec.md
+	 * @spec openspec/specs/workplace-app-sheets/spec.md
 	 */
 	function drawCalendarHead() {
 		var root = document.documentElement
@@ -575,7 +575,7 @@
 	 * @param {Element} header Calendar's navigation head.
 	 * @param {{view: string, date: Date, prefix: string}} route The open route.
 	 * @param {string} locale The page's locale.
-	 * @spec openspec/changes/same-shell-every-page/specs/workplace-app-sheets/spec.md
+	 * @spec openspec/specs/workplace-app-sheets/spec.md
 	 */
 	function drawMiniMonth(header, route, locale) {
 		var box = header.querySelector(':scope > .thematiq-calendar-month')
@@ -676,7 +676,7 @@
 	 * @param {string} app The app id: mail, calendar or deck.
 	 * @param {string} layer The app layer the page's sheets name.
 	 * @return {boolean} True on that app's page with its sheet.
-	 * @spec openspec/changes/same-shell-every-page/specs/workplace-app-sheets/spec.md
+	 * @spec openspec/specs/workplace-app-sheets/spec.md
 	 */
 	function onAppPage(app, layer) {
 		return (
@@ -693,7 +693,7 @@
 	 * on their own pages only.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-layout-draws-mail-calendar-and-deck-as-the-boards
-	 * @spec openspec/changes/same-shell-every-page/specs/workplace-app-sheets/spec.md
+	 * @spec openspec/specs/workplace-app-sheets/spec.md
 	 */
 	function thematiqWorkplaceAppsMain() {
 		var root = document.documentElement

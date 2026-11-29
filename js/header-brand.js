@@ -29,7 +29,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
  * @spec openspec/specs/workplace-layout/spec.md
- * @spec openspec/changes/same-shell-every-page/specs/workplace-header-brand/spec.md#requirement-every-app-gets-the-brand-block-in-the-workplace-bar-req-tqwh-001
+ * @spec openspec/specs/workplace-header-brand/spec.md#requirement-every-app-gets-the-brand-block-in-the-workplace-bar-req-tqwh-001
  */
 ;(function thematiqHeaderBrandInit() {
 	var HOST_CLASS = 'thematiq-brand-host'
@@ -65,7 +65,7 @@
 	 *
 	 * @param {*} entries The state.
 	 * @return {object|null} The active entry with a name.
-	 * @spec openspec/changes/same-shell-every-page/specs/workplace-header-brand/spec.md#requirement-every-app-gets-the-brand-block-in-the-workplace-bar-req-tqwh-001
+	 * @spec openspec/specs/workplace-header-brand/spec.md#requirement-every-app-gets-the-brand-block-in-the-workplace-bar-req-tqwh-001
 	 */
 	function activeEntry(entries) {
 		if (entries === null || typeof entries !== 'object') {
@@ -92,7 +92,7 @@
 	 *
 	 * @param {string} href The href or the page path.
 	 * @return {string} The path, such as `/settings/user/personal-info`.
-	 * @spec openspec/changes/same-shell-every-page/specs/workplace-header-brand/spec.md#requirement-every-app-gets-the-brand-block-in-the-workplace-bar-req-tqwh-001
+	 * @spec openspec/specs/workplace-header-brand/spec.md#requirement-every-app-gets-the-brand-block-in-the-workplace-bar-req-tqwh-001
 	 */
 	function routeOf(href) {
 		return String(href).split('?')[0].split('#')[0].replace(/^.*?\/index\.php(?=\/)/, '').replace(/\/+$/, '')
@@ -107,7 +107,7 @@
 	 * @param {*} entries The `core/settingsNavEntries` state (an object keyed by id, or a list).
 	 * @param {string} pathname The page path.
 	 * @return {object|null} The entry with a name, or null.
-	 * @spec openspec/changes/same-shell-every-page/specs/workplace-header-brand/spec.md#requirement-every-app-gets-the-brand-block-in-the-workplace-bar-req-tqwh-001
+	 * @spec openspec/specs/workplace-header-brand/spec.md#requirement-every-app-gets-the-brand-block-in-the-workplace-bar-req-tqwh-001
 	 */
 	function routeEntry(entries, pathname) {
 		if (entries === null || typeof entries !== 'object' || typeof pathname !== 'string') {
@@ -144,7 +144,7 @@
 	 *
 	 * @return {{emblem: string, caption: string, name: string, href: string}|null} The brand, or null with nothing to show.
 	 * @spec openspec/specs/workplace-layout/spec.md
-	 * @spec openspec/changes/same-shell-every-page/specs/workplace-header-brand/spec.md#requirement-every-app-gets-the-brand-block-in-the-workplace-bar-req-tqwh-001
+	 * @spec openspec/specs/workplace-header-brand/spec.md#requirement-every-app-gets-the-brand-block-in-the-workplace-bar-req-tqwh-001
 	 */
 	function resolveBrand() {
 		var settings = readState('core', 'settingsNavEntries', null)

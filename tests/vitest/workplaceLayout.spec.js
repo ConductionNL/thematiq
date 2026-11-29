@@ -695,10 +695,10 @@ describe('workplace layout: the standard apps as cards on the surface', () => {
  * The shared section of css/workplace-layout.css: what every app's standard
  * structures look like in the light layout, Files and Conduction's apps alike.
  *
- * @spec openspec/changes/same-shell-every-page/specs/workplace-layout/spec.md#requirement-every-apps-navigation-is-drawn-as-the-boards-draw-it-req-tqss-001
- * @spec openspec/changes/same-shell-every-page/specs/workplace-layout/spec.md#requirement-every-apps-list-rows-are-drawn-as-the-boards-draw-them-req-tqss-002
- * @spec openspec/changes/same-shell-every-page/specs/workplace-layout/spec.md#requirement-every-apps-panels-buttons-and-empty-states-are-drawn-as-the-boards-draw-them-req-tqss-003
- * @spec openspec/changes/same-shell-every-page/specs/workplace-layout/spec.md#requirement-the-navigation-rail-is-one-mechanism-req-tqss-004
+ * @spec openspec/specs/workplace-layout/spec.md#requirement-every-apps-navigation-is-drawn-as-the-boards-draw-it-req-tqss-001
+ * @spec openspec/specs/workplace-layout/spec.md#requirement-every-apps-list-rows-are-drawn-as-the-boards-draw-them-req-tqss-002
+ * @spec openspec/specs/workplace-layout/spec.md#requirement-every-apps-panels-buttons-and-empty-states-are-drawn-as-the-boards-draw-them-req-tqss-003
+ * @spec openspec/specs/workplace-layout/spec.md#requirement-the-navigation-rail-is-one-mechanism-req-tqss-004
  */
 describe("workplace layout: every app's standard structures", () => {
 	const SOURCE = read('css/workplace-layout.css')

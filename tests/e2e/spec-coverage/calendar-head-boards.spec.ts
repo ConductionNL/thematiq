@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @e2e openspec/changes/same-shell-every-page/specs/workplace-app-sheets/spec.md
+ * @e2e openspec/specs/workplace-app-sheets/spec.md
  *
  * Calendar restyled to its boards under the light layout (Ruben, 28 Nov 2026,
  * FINISH-ORDER DECISIONS, local compdiff same-shell 6.3, item 1):
