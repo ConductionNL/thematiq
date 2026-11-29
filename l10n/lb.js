@@ -2227,7 +2227,11 @@ OC.L10N.register(
         "The website reads these sizes from the token set. {font}, buttons in {weight}. Drawn here at 60 percent.": "The website reads these sizes from the token set. {font}, buttons in {weight}. Drawn here at 60 percent.",
         "The website reads these sizes from the token set. {font}. Drawn here at 60 percent.": "The website reads these sizes from the token set. {font}. Drawn here at 60 percent.",
         "Nextcloud's logo, colours and favicon follow the set, also on the next change. Off: thematiq leaves the Nextcloud theme alone.": "Nextcloud's logo, colours and favicon follow the set, also on the next change. Off: thematiq leaves the Nextcloud theme alone.",
-        "Calendar": "Calendar"
+        "Calendar": "Calendar",
+        "No choices waiting to be saved.": "No choices waiting to be saved.",
+        "1 choice, only in the preview until you save.": "1 choice, only in the preview until you save.",
+        "{count} choices, only in the preview until you save.": "{count} choices, only in the preview until you save.",
+        "Save in the header puts them live for everyone and writes a line in the log.": "Save in the header puts them live for everyone and writes a line in the log."
     },
     "nplurals=2; plural=(n != 1);"
 )

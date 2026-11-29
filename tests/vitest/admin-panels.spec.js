@@ -78,7 +78,7 @@ async function load(hash = '') {
 		const original = target.addEventListener.bind(target)
 		vi.spyOn(target, 'addEventListener').mockImplementation(
 			(type, listener, options) => {
-				added.push([target, type, listener])
+				added.push([target, type, listener, options])
 				original(type, listener, options)
 			},
 		)
@@ -125,8 +125,8 @@ describe('panels of the Theming page', () => {
 
 	afterEach(() => {
 		vi.restoreAllMocks()
-		added.forEach(([target, type, listener]) =>
-			target.removeEventListener(type, listener),
+		added.forEach(([target, type, listener, options]) =>
+			target.removeEventListener(type, listener, options),
 		)
 		added = []
 		window.history.replaceState(null, '', window.location.pathname)
@@ -166,7 +166,7 @@ describe('panels of the Theming page', () => {
 		).toContain('now Gemeente Zuiddrecht')
 		expect(
 			document.querySelector('.thematiq-page-header__actions').textContent,
-		).toBe('Everything follows the theme')
+		).toBe('Everything follows the themeSave')
 		expect(
 			panel.querySelector(
 				'[data-thematiq-slot="thematiq-workplace-layout"] #option-layout',
@@ -254,7 +254,7 @@ describe('panels of the Theming page', () => {
 		expect(document.getElementById('thematiq-buildiq-edit')).toBeNull()
 		expect(
 			document.querySelector('.thematiq-page-header__actions').textContent,
-		).toBe('Everything follows the theme')
+		).toBe('Everything follows the themeSave')
 	})
 
 	it('leads the header line with the status pills a panel writes, and empties the slot when they go', async () => {
@@ -348,7 +348,7 @@ describe('panels of the Theming page', () => {
 		)
 		expect(
 			document.querySelector('.thematiq-layout-panel__summary').textContent,
-		).toBe('1 choice in this session.')
+		).toBe('1 choice, only in the preview until you save.')
 		expect(
 			document.querySelector('.thematiq-layout-panel__changes').textContent,
 		).toBe('Hide Nextcloud slogan/payoff on login pageon')
@@ -374,16 +374,36 @@ describe('panels of the Theming page', () => {
 
 	it('lets every option follow the theme again from the header', async () => {
 		await load()
-		await hashTo('#layout')
 		const select = document.getElementById('thematiq-workplace-layout')
 		select.value = 'default'
+		await hashTo('#layout')
 		const changed = vi.fn()
 		select.addEventListener('change', changed)
 
 		document.querySelector('.thematiq-layout-panel__follow').click()
 
+		// The choice waits in the preview; Save hands it to the option's own save.
 		expect(select.value).toBe('')
+		expect(changed).not.toHaveBeenCalled()
+		const save = document.querySelector('.thematiq-layout-panel__save')
+		expect(save.disabled).toBe(false)
+		save.click()
 		expect(changed).toHaveBeenCalledTimes(1)
+		expect(save.disabled).toBe(true)
+	})
+
+	it('sets an unsaved choice back when the panel closes', async () => {
+		await load()
+		await hashTo('#layout')
+		const box = document.getElementById('nldesign-hide-slogan')
+		const changed = vi.fn()
+		box.addEventListener('change', changed)
+		box.checked = !box.checked
+		box.dispatchEvent(new Event('change', { bubbles: true }))
+		await hashTo('#')
+
+		expect(box.checked).toBe(false)
+		expect(changed).not.toHaveBeenCalled()
 	})
 
 	it('keeps the dialogs beside the panels out of the rule that hides the overview', () => {

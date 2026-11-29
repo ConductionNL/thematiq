@@ -42,11 +42,30 @@ function card(checked) {
 		</section>`
 }
 
+// The script's document listeners, removed after each test.
+let listeners = []
+
 async function load(checked = false) {
 	document.body.innerHTML = card(checked)
+	let panel = null
+	window.ThematiqPanels = {
+		register: (hash, config) => {
+			panel = config
+		},
+	}
+	const original = document.addEventListener.bind(document)
+	vi.spyOn(document, 'addEventListener').mockImplementation((type, listener, options) => {
+		listeners.push([type, listener, options])
+		original(type, listener, options)
+	})
 	vi.resetModules()
 	await import('../../js/admin-layout-panel.js?t=' + Math.random())
+	document.addEventListener.mockRestore()
+	saveButton = panel.actions()[1]
 }
+
+// The panel header's Save: in the panel a toggle waits for it (REQ-ASET-105).
+let saveButton = null
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
 
@@ -54,6 +73,7 @@ function toggle() {
 	const input = document.getElementById('nldesign-show-menu-labels')
 	input.checked = !input.checked
 	input.dispatchEvent(new Event('change', { bubbles: true }))
+	saveButton.click()
 	return input
 }
 
@@ -67,10 +87,13 @@ describe('Show titles in the top bar on the admin page', () => {
 		document.body.innerHTML = ''
 		delete window.OC
 		delete window.OCP
+		delete window.ThematiqPanels
+		listeners.forEach(([type, listener, options]) => document.removeEventListener(type, listener, options))
+		listeners = []
 		vi.unstubAllGlobals()
 	})
 
-	it('saves topBarTitles alone for everyone through the menu defaults and says Saved', async () => {
+	it('saves topBarTitles alone for everyone through the menu defaults on Save and says Saved', async () => {
 		const fetch = vi.fn(() => Promise.resolve({ ok: true }))
 		vi.stubGlobal('fetch', fetch)
 		await load(false)

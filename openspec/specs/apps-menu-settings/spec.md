@@ -263,9 +263,10 @@ setup MUST send the two new keys.
 ### Requirement: The administrator sets the defaults on thematiq's admin page (REQ-TQQT-003)
 The Menu card of the Layout and options panel on thematiq's admin page MUST show the two switches,
 "Create button in the top bar" and "Create row in the apps menu", each with its help text and
-`role="switch"`, checked from the administrator's values. Toggling one MUST save at once through
-`POST /apps/thematiq/app-menu/defaults` with only that key, say "Saved" in the page's polite live
-region, and on a failure say why in an alert and set the switch back. A note under the switches MUST
+`role="switch"`, checked from the administrator's values. A toggle MUST wait in the preview and the
+changes in this session until Save in the panel's header (REQ-ASET-105); Save MUST then send each
+toggled switch through `POST /apps/thematiq/app-menu/defaults` with only that key, say "Saved" in the
+page's polite live region, and on a failure say why in an alert and set the switch back. A note under the switches MUST
 say that people can change both for themselves in Menu settings. With the classic menu style both
 switches MUST be disabled with the note "Only with the workplace menu." The changes MUST be listed among
 the changes in this session, as the panel's other options are.
@@ -275,6 +276,8 @@ Boards: TqLayout.
 #### Scenario: The administrator switches the Create row off for everyone
 - GIVEN an administrator on Layout and options with both create switches on
 - WHEN they switch "Create row in the apps menu" off
+- THEN the app value `menu.showCreateRow` MUST still be true
+- WHEN they press Save in the header
 - THEN the app value `menu.showCreateRow` MUST be false
 - AND a person without their own value MUST get no Create row in the apps menu
 
@@ -388,9 +391,10 @@ Boards: AppMenuConfiguratie, AppMenu.
 ### Requirement: The administrator sets the contacts menu default on thematiq's admin page (REQ-TQCM-002)
 The Menu card of the Layout and options panel on thematiq's admin page MUST show "Contacts button in
 the top bar" after the create switches, with its help text and `role="switch"`, checked from the
-administrator's value. Toggling it MUST save at once through `POST /apps/thematiq/app-menu/defaults`
-with only that key, say "Saved" in the page's polite live region, and on a failure say why in an alert
-and set the switch back. The note under the switches MUST say that people can change these for
+administrator's value. A toggle MUST wait in the preview until Save in the panel's header
+(REQ-ASET-105); Save MUST then send it through `POST /apps/thematiq/app-menu/defaults` with only that
+key, say "Saved" in the page's polite live region, and on a failure say why in an alert and set the
+switch back. The note under the switches MUST say that people can change these for
 themselves in Menu settings. With the classic menu style the switch MUST stay enabled, because it
 works there too. The change MUST be listed among the changes in this session.
 
@@ -398,7 +402,7 @@ Boards: TqLayout.
 
 #### Scenario: The administrator switches the contacts menu off for everyone
 - GIVEN an administrator on Layout and options with the contacts menu switch on
-- WHEN they switch "Contacts button in the top bar" off
+- WHEN they switch "Contacts button in the top bar" off and press Save in the header
 - THEN the app value `menu.showContactsMenu` MUST be false
 - AND a person without their own value MUST get no contacts menu button in the top bar
 

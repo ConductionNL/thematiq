@@ -1,15 +1,19 @@
 /**
  * Layout and options (the TqLayout board), the panel of the Theming page at
  * #layout. js/admin-panels.js opens it and lends it the Layout card's options;
- * this script says under each what the active token set chooses, lists the
- * choices made in this session, fills the website and icon facts, and gives
- * the header its Everything follows the theme action.
+ * this script says under each what the active token set chooses, fills the
+ * website and icon facts, and gives the header its Everything follows the
+ * theme and Save actions. A choice made in the panel stays in the preview and
+ * in the session list until Save in the header puts every waiting choice live
+ * for everyone; leaving the panel unsaved sets the options back. The overview
+ * card still saves each choice at once.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
  * @spec openspec/changes/admin-pages-as-the-tq-boards/specs/admin-settings/spec.md
  * @spec openspec/specs/apps-menu-settings/spec.md#requirement-the-administrator-sets-the-defaults-on-thematiqs-admin-page-req-tqqt-003
+ * @spec openspec/specs/admin-settings/spec.md#requirement-layout-and-options-wait-for-save-req-aset-105
  */
 ;(function thematiqLayoutPanel() {
 	/**
@@ -50,7 +54,14 @@
 		'nldesign-primary-drives-components',
 		'nldesign-dark-variants',
 	]
+	// The choices waiting for Save, by control id: what the list shows.
 	var session = {}
+	// What each held control showed when it was last saved, by control id.
+	var savedState = {}
+	// True while Save hands the waiting choices to their own save handlers.
+	var releasing = false
+	// The header's Save button of the open panel, or null.
+	var saveButton = null
 
 	/**
 	 * A translated string of the app, with `{name}` placeholders filled.
@@ -168,9 +179,10 @@
 	}
 
 	/**
-	 * List the choices made in this session.
+	 * List the choices waiting for Save, and enable Save while there are any.
 	 *
 	 * @return {void}
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-layout-and-options-wait-for-save-req-aset-105
 	 */
 	function drawSession() {
 		var panel = document.querySelector('[data-thematiq-panel="layout"]')
@@ -182,9 +194,16 @@
 			ids.length,
 		)
 		panel.querySelector('.thematiq-layout-panel__summary').textContent =
-			ids.length === 1
-				? tr('1 choice in this session.')
-				: tr('{count} choices in this session.', { count: ids.length })
+			ids.length === 0
+				? tr('No choices waiting to be saved.')
+				: ids.length === 1
+					? tr('1 choice, only in the preview until you save.')
+					: tr('{count} choices, only in the preview until you save.', {
+							count: ids.length,
+						})
+		if (saveButton !== null) {
+			saveButton.disabled = ids.length === 0
+		}
 		var list = panel.querySelector('.thematiq-layout-panel__changes')
 		list.replaceChildren.apply(
 			list,
@@ -205,14 +224,26 @@
 	}
 
 	/**
-	 * Remember a choice for the session list.
+	 * Remember a choice for the session list, or forget it when the control
+	 * is back at its saved value.
 	 *
 	 * @param {Event} event The change.
 	 * @return {void}
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-layout-and-options-wait-for-save-req-aset-105
 	 */
 	function remember(event) {
 		var control = event.target
 		if (!(control instanceof HTMLElement) || control.id === '') {
+			return
+		}
+		if (
+			control.id in savedState
+			&& stateOf(control) === savedState[control.id]
+		) {
+			delete session[control.id]
+			drawSession()
+			sayWhatTheThemeSays()
+			drawPreviews()
 			return
 		}
 		var option = OPTIONS.find(function (entry) {
@@ -233,6 +264,133 @@
 		drawSession()
 		sayWhatTheThemeSays()
 		drawPreviews()
+	}
+
+	/**
+	 * The ids of every control the panel holds until Save.
+	 *
+	 * @return {Array<string>} The ids.
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-layout-and-options-wait-for-save-req-aset-105
+	 */
+	function heldIds() {
+		return OPTIONS.map(function (option) {
+			return option.id
+		}).concat(CHECKS)
+	}
+
+	/**
+	 * What a control shows: a switch's state, or a field's value.
+	 *
+	 * @param {HTMLElement} control The control.
+	 * @return {boolean|string} The state.
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-layout-and-options-wait-for-save-req-aset-105
+	 */
+	function stateOf(control) {
+		return control.type === 'checkbox'
+			? control.checked === true
+			: String(control.value)
+	}
+
+	/**
+	 * Note what every held control shows now as its saved state.
+	 *
+	 * @return {void}
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-layout-and-options-wait-for-save-req-aset-105
+	 */
+	function snapshot() {
+		heldIds().forEach(function (id) {
+			var control = document.getElementById(id)
+			if (control !== null) {
+				savedState[id] = stateOf(control)
+			}
+		})
+	}
+
+	/**
+	 * Keep a choice made in the panel in the preview: stop the change before
+	 * the control's own save handler hears it, and list it as waiting. Choices
+	 * on the overview card, and the ones Save hands on, pass untouched.
+	 *
+	 * @param {Event} event The change, heard on its way down.
+	 * @return {void}
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-layout-and-options-wait-for-save-req-aset-105
+	 */
+	function hold(event) {
+		var control = event.target
+		if (
+			releasing === true
+			|| !(control instanceof HTMLElement)
+			|| heldIds().indexOf(control.id) === -1
+			|| control.closest('[data-thematiq-panel="layout"]') === null
+		) {
+			return
+		}
+		event.stopPropagation()
+		if (!(control.id in savedState)) {
+			// A control the page added later: its saved state is the other one.
+			savedState[control.id] =
+				control.type === 'checkbox' ? control.checked !== true : ''
+		}
+		remember(event)
+	}
+
+	/**
+	 * Put every waiting choice live: hand each to its own save handler (the
+	 * layout options once, since one request carries them all), then empty
+	 * the list.
+	 *
+	 * @return {void}
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-layout-and-options-wait-for-save-req-aset-105
+	 */
+	function save() {
+		var optionIds = OPTIONS.map(function (option) {
+			return option.id
+		})
+		var optionsSent = false
+		releasing = true
+		try {
+			Object.keys(session).forEach(function (id) {
+				var control = document.getElementById(id)
+				if (control === null) {
+					return
+				}
+				if (optionIds.indexOf(id) !== -1) {
+					if (optionsSent === true) {
+						return
+					}
+					optionsSent = true
+				}
+				control.dispatchEvent(new Event('change', { bubbles: true }))
+			})
+		} finally {
+			releasing = false
+		}
+		session = {}
+		snapshot()
+		drawSession()
+	}
+
+	/**
+	 * Set every waiting choice back to its saved state, without saving, and
+	 * empty the list: what leaving the panel unsaved does.
+	 *
+	 * @return {void}
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-layout-and-options-wait-for-save-req-aset-105
+	 */
+	function discard() {
+		Object.keys(session).forEach(function (id) {
+			var control = document.getElementById(id)
+			if (control === null || !(id in savedState)) {
+				return
+			}
+			if (control.type === 'checkbox') {
+				control.checked = savedState[id] === true
+			} else {
+				control.value = savedState[id]
+			}
+		})
+		session = {}
+		drawSession()
 	}
 
 	/**
@@ -769,9 +927,11 @@
 	}
 
 	/**
-	 * The header's actions for this panel.
+	 * The header's actions for this panel: Everything follows the theme, and
+	 * Save, which is off while no choice waits.
 	 *
 	 * @return {Array<HTMLElement>} The buttons.
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-layout-and-options-wait-for-save-req-aset-105
 	 */
 	function actions() {
 		var button = document.createElement('button')
@@ -781,14 +941,23 @@
 		button.textContent = tr('Everything follows the theme')
 		button.dataset.thematiqIcon = 'restore'
 		button.addEventListener('click', followTheTheme)
-		return [button]
+		saveButton = document.createElement('button')
+		saveButton.type = 'button'
+		saveButton.className =
+			'thematiq-page-header__action thematiq-page-header__action--primary thematiq-layout-panel__save'
+		saveButton.textContent = tr('Save')
+		saveButton.dataset.thematiqIcon = 'check'
+		saveButton.disabled = Object.keys(session).length === 0
+		saveButton.addEventListener('click', save)
+		return [button, saveButton]
 	}
 
 	/**
 	 * The two create switches and the contacts menu switch of the Menu card,
-	 * the administrator's values for everyone: a toggle saves only its own
-	 * key at once through the menu defaults, says Saved in the polite live
-	 * region, and on a failure says why in an alert and sets the switch back.
+	 * the administrator's values for everyone: when Save hands a toggle on, it
+	 * saves only its own key through the menu defaults, says Saved in the
+	 * polite live region, and on a failure says why in an alert and sets the
+	 * switch back.
 	 * The template disables the create switches with the classic menu; the
 	 * contacts menu switch works with both styles and stays enabled.
 	 *
@@ -808,8 +977,9 @@
 	}
 
 	/**
-	 * Save each menu switch of one box at once through the menu defaults,
-	 * with the box's own live region and alert.
+	 * Save each menu switch of one box through the menu defaults when its
+	 * change reaches it (at once on the overview, on Save in the panel), with
+	 * the box's own live region and alert.
 	 *
 	 * @param {HTMLElement} box The box holding the switches.
 	 * @return {void}
@@ -857,6 +1027,7 @@
 						})
 						.catch(function (error) {
 							input.checked = !on
+							savedState[input.id] = !on
 							alertEl.textContent = tr(
 								'The setting could not be saved: {reason}',
 								{ reason: error && error.message ? error.message : '' },
@@ -869,7 +1040,8 @@
 	}
 
 	wireCreateSwitches()
-	document.addEventListener('change', remember)
+	snapshot()
+	document.addEventListener('change', hold, true)
 	document.addEventListener('thematiq:theme-applied', function () {
 		sayWhatTheThemeSays()
 		drawWebsite()
@@ -894,11 +1066,17 @@
 			},
 			actions: actions,
 			onOpen: function () {
+				session = {}
+				snapshot()
 				sayWhatTheThemeSays()
 				drawSession()
 				drawWebsite()
 				drawPreviews()
 				drawDarkVersion()
+			},
+			onClose: function () {
+				discard()
+				saveButton = null
 			},
 		})
 	}
