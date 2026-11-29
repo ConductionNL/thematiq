@@ -154,13 +154,8 @@ class ScheduledSwitchServiceTest extends TestCase {
 
 		$l10n = $this->createMock(originalClassName: IL10N::class);
 		$l10n->method('t')->willReturnCallback(
-			function (string $text, $params = []): string {
-				foreach ((array)$params as $key => $value) {
-					$text = str_replace('{' . $key . '}', (string)$value, $text);
-				}
-
-				return $text;
-			}
+			// As Nextcloud's L10NString: vsprintf, so a {placeholder} is never filled here.
+			static fn (string $text, $params = []): string => vsprintf($text, (array)$params)
 		);
 
 		$this->theming = $this->createMock(originalClassName: ThemingService::class);
