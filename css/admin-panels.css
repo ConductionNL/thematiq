@@ -2089,8 +2089,16 @@ html[data-thematiq-open-panel]
 
 #nldesign-settings .thematiq-panel .thematiq-switches-panel__jobs {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
 	gap: 10px;
+}
+
+/* TqWissels: the last run beside the mode pill is body text (14 px, the text colour),
+   not a hint; the hint is the paragraph under it. */
+#nldesign-settings .thematiq-panel .thematiq-switches-panel__last-run {
+	font-size: 14px;
+	color: var(--color-main-text);
 }
 
 #nldesign-settings .thematiq-panel .thematiq-switches-panel__mode[hidden] {
