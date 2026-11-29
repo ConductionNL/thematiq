@@ -85,7 +85,7 @@ test.describe('admin-settings: the Theming page in eight tabs', () => {
 
 	for (const tab of TABS) {
 		test(
-			// @e2e openspec/changes/admin-settings-tabs-boards/specs/admin-settings/spec.md#each-tab-opens-by-its-fragment
+			// @e2e openspec/specs/admin-settings/spec.md#each-tab-opens-by-its-fragment
 			`#${tab.id} opens the ${tab.label} tab`,
 			async ({ page }) => {
 				await page.goto(THEMING_URL + '#' + tab.id)
@@ -105,7 +105,7 @@ test.describe('admin-settings: the Theming page in eight tabs', () => {
 	}
 
 	test(
-		// @e2e openspec/changes/admin-settings-tabs-boards/specs/admin-settings/spec.md#general-opens-on-arrival
+		// @e2e openspec/specs/admin-settings/spec.md#general-opens-on-arrival
 		'General opens without a fragment, and a click puts the tab in the fragment',
 		async ({ page }) => {
 			await page.goto(THEMING_URL)
@@ -130,7 +130,7 @@ test.describe('admin-settings: the Theming page in eight tabs', () => {
 
 	for (const [panel, label] of PANELS) {
 		test(
-			// @e2e openspec/changes/admin-settings-tabs-boards/specs/admin-settings/spec.md#a-panels-hash-lands-on-its-tab
+			// @e2e openspec/specs/admin-settings/spec.md#a-panels-hash-lands-on-its-tab
 			`#${panel} opens the ${label} tab and the panel inside it`,
 			async ({ page }) => {
 				await page.goto(THEMING_URL + '#' + panel)
@@ -148,7 +148,7 @@ test.describe('admin-settings: the Theming page in eight tabs', () => {
 	}
 
 	test(
-		// @e2e openspec/changes/admin-settings-tabs-boards/specs/admin-settings/spec.md#each-tab-opens-by-its-fragment
+		// @e2e openspec/specs/admin-settings/spec.md#each-tab-opens-by-its-fragment
 		'the head carries Documentation only; the actions sit in the row under it',
 		async ({ page }) => {
 			const head = page.locator(

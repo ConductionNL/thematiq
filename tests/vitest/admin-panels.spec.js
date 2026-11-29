@@ -185,7 +185,7 @@ describe('panels of the Theming page', () => {
 		)
 	})
 
-	// @spec openspec/changes/admin-settings-tabs-boards/specs/admin-settings/spec.md
+	// @spec openspec/specs/admin-settings/spec.md
 	it.each([
 		['a deep link', true],
 		['a change of the fragment', false],

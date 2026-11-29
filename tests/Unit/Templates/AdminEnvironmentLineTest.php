@@ -54,7 +54,7 @@ class AdminEnvironmentLineTest extends TestCase {
 	 * No heading row of its own: the environment chip sits on the version card,
 	 * as TqBeheerKop draws it.
 	 *
-	 * @spec openspec/changes/admin-settings-tabs-boards/specs/admin-settings/spec.md
+	 * @spec openspec/specs/admin-settings/spec.md
 	 *
 	 * @return void
 	 */
@@ -107,7 +107,7 @@ class AdminEnvironmentLineTest extends TestCase {
 	 * The Layout card sits on the Layout tab; Website: lettering and Dark variant
 	 * on the Lettering and dark variant tab; the options inside keep their ids.
 	 *
-	 * @spec openspec/changes/admin-settings-tabs-boards/specs/admin-settings/spec.md
+	 * @spec openspec/specs/admin-settings/spec.md
 	 *
 	 * @return void
 	 */

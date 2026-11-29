@@ -88,7 +88,7 @@ class PageHeaderTest extends TestCase {
 	 * The head carries Documentation only: Preview in my session sits in General's row
 	 * under the head, and a panel's actions go to the row under the strip.
 	 *
-	 * @spec openspec/changes/admin-settings-tabs-boards/specs/admin-settings/spec.md
+	 * @spec openspec/specs/admin-settings/spec.md
 	 *
 	 * @return void
 	 */
@@ -136,7 +136,7 @@ class PageHeaderTest extends TestCase {
 	 * settings tab and no buildiq square.
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-admin-page-is-drawn-as-tqtheming-req-aset-101
-	 * @spec openspec/changes/admin-settings-tabs-boards/specs/admin-settings/spec.md
+	 * @spec openspec/specs/admin-settings/spec.md
 	 *
 	 * @return void
 	 */
@@ -163,7 +163,7 @@ class PageHeaderTest extends TestCase {
 	 * Every panel of the page belongs to one tab's row under the strip, and
 	 * each tab with a landing panel names one of its own.
 	 *
-	 * @spec openspec/changes/admin-settings-tabs-boards/specs/admin-settings/spec.md
+	 * @spec openspec/specs/admin-settings/spec.md
 	 *
 	 * @return void
 	 */
