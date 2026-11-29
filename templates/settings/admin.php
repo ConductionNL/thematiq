@@ -1071,7 +1071,7 @@ if ($_['mockUi'] === true) {
 	<!-- Components and tokens (TqComponenten), a panel of this page at #components (design.md);
 	     #components/own opens it on Your components (TqEigenComponent). js/admin-components-panel.js
 	     lends it the component selector, the preview and the token editor of the overview. -->
-	<section class="thematiq-panel thematiq-components-panel" data-thematiq-panel="components" aria-labelledby="thematiq-page-title" hidden>
+	<section class="thematiq-panel thematiq-components-panel" id="thematiq-panel-components" data-thematiq-panel="components" aria-labelledby="thematiq-page-title" hidden>
 		<div class="thematiq-components-panel__instrument"></div>
 	</section>
 
@@ -1175,7 +1175,7 @@ if ($_['mockUi'] === true) {
 	<!-- Log (TqLogboek), a panel of this page at #log (design.md): who changed which theming
 	     setting, from what, to what, and when; evidence for accessibility audits.
 	     js/admin.js fills the table; js/admin-log-panel.js the counts. -->
-	<section class="thematiq-panel thematiq-log-panel" data-thematiq-panel="log" aria-labelledby="thematiq-page-title" hidden>
+	<section class="thematiq-panel thematiq-log-panel" id="thematiq-panel-log" data-thematiq-panel="log" aria-labelledby="thematiq-page-title" hidden>
 		<section class="thematiq-card thematiq-panel__card nldesign-audit-log" id="nldesign-audit-log" aria-labelledby="thematiq-log-title">
 			<div class="thematiq-css-panel__head">
 				<h2 id="thematiq-log-title" class="thematiq-panel__card-title thematiq-css-panel__title"><?php p($l->t('Changes')); ?></h2>

@@ -72,7 +72,7 @@ test.describe('the token set panel', () => {
 		await search.fill('')
 
 		const more = page.locator(
-			'#thematiq-page-header .thematiq-page-header__more',
+			'#thematiq-tab-actions .thematiq-page-header__more',
 		)
 		await more.click()
 		const menu = page.locator('.thematiq-page-header__menu')

@@ -192,7 +192,7 @@ test.describe('the Create button and the Create row switch apart', () => {
 			})
 			await page.goto(THEMING + '#layout', { waitUntil: 'domcontentloaded' })
 			const panel = page.locator('[data-thematiq-panel="layout"]')
-			const save = page.locator('#thematiq-page-header .thematiq-layout-panel__save')
+			const save = page.locator('#thematiq-tab-actions .thematiq-layout-panel__save')
 			await expect(panel).toBeVisible({ timeout: 30_000 })
 			await expect(save).toBeDisabled()
 

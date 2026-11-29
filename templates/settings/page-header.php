@@ -110,10 +110,14 @@ $thematiqTabPanels = [
 			$thematiqTabClass .= ' thematiq-tabs__tab--active';
 		}
 
-		$thematiqTabPanel = 'thematiq-tab-' . $thematiqTabId;
-		if ($thematiqTabId === 'nextcloud') {
-			$thematiqTabPanel = 'settings-admin-theming';
-		}
+		// A tab without cards of its own controls its landing panel (templates/settings/admin.php).
+		$thematiqTabPanel = [
+			'nextcloud' => 'settings-admin-theming',
+			'sets' => 'nldesign-custom-token-sets',
+			'tokens' => 'thematiq-panel-components',
+			'groups' => 'nldesign-group-theming',
+			'log' => 'thematiq-panel-log',
+		][$thematiqTabId] ?? 'thematiq-tab-' . $thematiqTabId;
 		?>
 	<button type="button" role="tab" class="<?php p($thematiqTabClass); ?>"
 		id="thematiq-tab-button-<?php p($thematiqTabId); ?>" data-thematiq-tab-button="<?php p($thematiqTabId); ?>"

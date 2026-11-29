@@ -110,6 +110,35 @@ class PageHeaderTest extends TestCase {
 	}//end testHeadCarriesNoPageLocalActions()
 
 	/**
+	 * Every tab's aria-controls names an element of the page: its own cards, its landing
+	 * panel, or core's theming form.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md
+	 *
+	 * @return void
+	 */
+	public function testEveryTabControlsAnElementThatExists(): void {
+		$header = (string)file_get_contents(__DIR__ . '/../../../templates/settings/page-header.php');
+		$admin = (string)file_get_contents(__DIR__ . '/../../../templates/settings/admin.php');
+
+		preg_match(pattern: '/\$thematiqTabs = \[(.*?)\];/s', subject: $header, matches: $tabs);
+		preg_match_all(pattern: "/'([a-z]+)' => \\\$l->t/", subject: $tabs[1], matches: $ids);
+		preg_match(pattern: '/\$thematiqTabPanel = \[(.*?)\]\[/s', subject: $header, matches: $map);
+		preg_match_all(pattern: "/'([a-z]+)' => '([a-z-]+)'/", subject: $map[1], matches: $pairs);
+		$controls = array_combine(keys: $pairs[1], values: $pairs[2]);
+
+		$this->assertCount(expectedCount: 8, haystack: $ids[1]);
+		foreach ($ids[1] as $id) {
+			$target = ($controls[$id] ?? 'thematiq-tab-' . $id);
+			if ($target === 'settings-admin-theming') {
+				continue;
+			}
+
+			$this->assertStringContainsString(needle: 'id="' . $target . '"', haystack: $admin, message: $id);
+		}
+	}//end testEveryTabControlsAnElementThatExists()
+
+	/**
 	 * The breadcrumb and the status line share one row, with the middle dot
 	 * between them that every panel board draws.
 	 *

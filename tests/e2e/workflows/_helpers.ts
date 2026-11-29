@@ -104,7 +104,25 @@ export async function openTheming(
 }
 
 /** The tabs of the admin Theming page, by their URL fragment (js/admin-tabs.js). */
-export type ThemingTab = 'general' | 'nextcloud' | 'appearance' | 'more'
+export type ThemingTab =
+	| 'general'
+	| 'nextcloud'
+	| 'sets'
+	| 'layout'
+	| 'typography'
+	| 'tokens'
+	| 'groups'
+	| 'log'
+
+/**
+ * Press Save in the row under the strip, which puts the Layout panel's waiting
+ * choices live (REQ-ASET-105).
+ *
+ * @param page The Playwright page, on #layout.
+ */
+export async function saveLayout(page: Page): Promise<void> {
+	await page.locator('#thematiq-tab-actions .thematiq-layout-panel__save').click()
+}
 
 /**
  * Open one of the token editor's tabs and wait until its panel is the open one.

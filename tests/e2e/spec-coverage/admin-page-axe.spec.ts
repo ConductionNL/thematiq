@@ -39,10 +39,11 @@ const FRAME_EXCLUSIONS: Array<{ selector: string; reason: string }> = [
 ]
 
 /**
- * The tabs of the page besides General, which the overview scan opens
- * (REQ-ASET-101). axe leaves hidden content out, so each tab is its own scan.
+ * The tabs of the page that show cards of their own, besides General, which the
+ * overview scan opens (REQ-ASET-101); a tab with a landing panel is scanned
+ * with its panels. axe leaves hidden content out, so each tab is its own scan.
  */
-const TABS = ['nextcloud', 'appearance', 'more']
+const TABS = ['nextcloud', 'typography']
 
 /** The panels whose hash takes an argument, with the argument the scan opens. */
 const PANEL_ARGUMENTS: Record<string, string[]> = {
