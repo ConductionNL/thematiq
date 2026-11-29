@@ -544,6 +544,7 @@ html[data-thematiq-open-panel]
 
 #nldesign-settings .thematiq-panel .thematiq-preview-login {
 	position: relative;
+	isolation: isolate;
 	display: flex;
 	justify-content: center;
 	overflow: hidden;
@@ -555,19 +556,30 @@ html[data-thematiq-open-panel]
 	);
 }
 
+/*
+ * The login watermark as body#body-login::before in workplace-layout.css draws
+ * it: the set's own mark, past the bottom right corner by the same share of
+ * its height, under the login card and clipped by the frame. A set that names
+ * no mark draws none.
+ */
 #nldesign-settings .thematiq-panel .thematiq-preview-login__watermark {
+	--thematiq-preview-watermark-height: 130px;
+
 	position: absolute;
-	right: -30px;
-	bottom: -40px;
-	width: 130px;
-	height: 130px;
-	background: var(--image-logoheader, var(--image-logo, none)) center / contain
+	right: calc(var(--thematiq-preview-watermark-height) * -0.125);
+	bottom: calc(var(--thematiq-preview-watermark-height) * -0.1667);
+	z-index: 0;
+	width: calc(var(--thematiq-preview-watermark-height) * 0.795);
+	height: var(--thematiq-preview-watermark-height);
+	pointer-events: none;
+	background: var(--nldesign-login-watermark-image, none) right bottom / contain
 		no-repeat;
 	opacity: 0.25;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-preview-login__card {
 	position: relative;
+	z-index: 1;
 	overflow: hidden;
 	width: 210px;
 	border: 1px solid var(--color-border);
