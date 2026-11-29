@@ -138,7 +138,9 @@ if ($_['mockUi'] === true) {
 		<div class="nldesign-environment" id="nldesign-environment">
 			<?php // phpcs:disable Squiz.NamingConventions.ValidVariableName.NotCamelCaps -- a template reads its parameters from $_. ?>
 			<?php if ($_['environment'] !== ''): ?>
-				<span class="nldesign-environment__chip"><?php p($l->t('Environment: {environment}', ['environment' => $_['environment']])); ?></span>
+				<span class="nldesign-environment__chip"><?php
+					p(str_replace('{environment}', (string)($_['environment']), $l->t('Environment: {environment}')));
+				?></span>
 			<?php else: ?>
 				<p class="settings-hint"><?php p($l->t('No environment is set, so no page is marked. Declare it in config.php with:')); ?></p>
 				<code><?php p($_['environmentCommand']); ?></code>
@@ -1691,7 +1693,7 @@ if ($_['mockUi'] === true) {
 						<span class="thematiq-panel__fact-hint thematiq-css-panel__lead"><?php p($l->t('For the mails Nextcloud itself sends. The footer goes under every mail.')); ?></span>
 					</div>
 					<?php if ($_['emailThemingState']['state'] === 'foreign'): ?>
-						<p class="thematiq-fonts-panel__notice nldesign-email-foreign-note" role="alert"><?php p($l->t('A different mail template class is already configured ({class}); nldesign will not overwrite it.', ['class' => $_['emailThemingState']['foreignClass']])); ?></p>
+						<p class="thematiq-fonts-panel__notice nldesign-email-foreign-note" role="alert"><?php p(str_replace('{class}', (string)($_['emailThemingState']['foreignClass']), $l->t('A different mail template class is already configured ({class}); nldesign will not overwrite it.'))); ?></p>
 					<?php endif; ?>
 					<div class="thematiq-css-panel__check">
 						<input type="checkbox" name="nldesign-email-theming-enabled" id="nldesign-email-theming-enabled" aria-describedby="thematiq-email-enabled-hint"
@@ -1814,10 +1816,10 @@ if ($_['mockUi'] === true) {
 		$environmentLine = $l->t('No environment set');
 		$environmentNote = $l->t('No page of this server carries a marker.');
 		if ($_['environment'] !== '') {
-			$environmentLine = $l->t('Environment: {environment}, set in config.php', ['environment' => $_['environment']]);
+			$environmentLine = str_replace('{environment}', (string)($_['environment']), $l->t('Environment: {environment}, set in config.php'));
 		}
 		if ($_['environment'] !== '' && $_['environment'] !== 'production') {
-			$environmentNote = $l->t('Every page of this server carries the marker {marker}.', ['marker' => ($environmentMarkers[$_['environment']] ?? $l->t('Unknown environment'))]);
+			$environmentNote = str_replace('{marker}', (string)(($environmentMarkers[$_['environment']] ?? $l->t('Unknown environment'))), $l->t('Every page of this server carries the marker {marker}.'));
 		}
 		?>
 		<p class="thematiq-environment-panel__line" hidden><?php p($environmentLine); ?></p>
@@ -1830,7 +1832,7 @@ if ($_['mockUi'] === true) {
 					</div>
 					<?php if ($_['environment'] !== ''): ?>
 						<div class="thematiq-environment-panel__now">
-							<span class="nldesign-environment__chip"><?php p($l->t('Environment: {environment}', ['environment' => $_['environment']])); ?></span>
+							<span class="nldesign-environment__chip"><?php p(str_replace('{environment}', (string)($_['environment']), $l->t('Environment: {environment}'))); ?></span>
 							<span class="thematiq-environment-panel__marker"><?php p($environmentNote); ?></span>
 						</div>
 					<?php endif; ?>
@@ -1994,7 +1996,8 @@ if ($_['mockUi'] === true) {
 	<div class="nldesign-active-preview" id="nldesign-active-preview"
 		 style="<?php echo ($_['activePreview'] === null) ? 'display:none' : ''; ?>">
 		<p class="settings-hint" role="status">
-			<?php p($l->t('Previewing "{name}" in your session only.', ['name' => ($_['activePreview']['name'] ?? '')])); ?>
+			<?php // phpcs:ignore Squiz.NamingConventions.ValidVariableName.NotCamelCaps -- a template reads its parameters from $_.
+			p(str_replace('{name}', (string)(($_['activePreview']['name'] ?? '')), $l->t('Previewing "{name}" in your session only.'))); ?>
 		</p>
 		<button type="button" id="nldesign-preview-publish-btn" class="button">
 			<?php p($l->t('Publish')); ?>
