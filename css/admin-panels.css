@@ -4108,6 +4108,21 @@ html[data-thematiq-open-panel]
 	font-weight: 600;
 }
 
+/* The design system's [class*='panel'] catch-all (element-overrides.css, 1-2-0,
+   loaded later) matches every class of the sample and painted the work area,
+   the app name, the muted line, the pills' row and the link in the card colour:
+   white blocks in Dark, and no grey work area in Light as TqTokenSet draws. */
+#nldesign-settings .thematiq-panel .thematiq-set-panel__frame-body,
+#nldesign-settings .thematiq-panel .thematiq-set-panel__frame-main,
+#nldesign-settings .thematiq-panel .thematiq-set-panel__frame-app,
+#nldesign-settings .thematiq-panel .thematiq-set-panel__frame-muted,
+#nldesign-settings .thematiq-panel .thematiq-set-panel__frame-badges,
+#nldesign-settings .thematiq-panel .thematiq-set-panel__frame-link,
+#nldesign-settings .thematiq-panel .thematiq-set-panel__frame-actions,
+#nldesign-settings .thematiq-panel .thematiq-set-panel__frame-emblem {
+	background: transparent !important;
+}
+
 #nldesign-settings .thematiq-panel .thematiq-set-panel__frame-main {
 	display: flex;
 	flex: 1;
