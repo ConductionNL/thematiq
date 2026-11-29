@@ -52,10 +52,10 @@ const PAGE = `
 		${Object.entries(ROWS)
 			.map(
 				([tab, [landing, panels]]) =>
-					`<nav class="thematiq-subtabs" data-thematiq-subtabs="${tab}"${landing !== '' ? ` data-thematiq-landing="${landing}"` : ''} hidden>${panels
+					`<nav class="thematiq-subtabs" data-thematiq-subtabs="${tab}" hidden>${panels
 						.map((panel) =>
 							panels.length > 1
-								? `<a data-thematiq-subtab="${panel}" href="#${panel === landing ? tab : panel}">${panel}</a>`
+								? `<a id="thematiq-subtab-${panel}" data-thematiq-subtab="${panel}" href="#${panel === landing ? tab : panel}">${panel}</a>`
 								: `<span data-thematiq-subtab="${panel}" hidden></span>`,
 						)
 						.join('')}</nav>`,

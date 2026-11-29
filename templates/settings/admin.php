@@ -795,7 +795,8 @@ if ($_['mockUi'] === true) {
 
 	<!-- Lettering and dark variant (TqBeheerLetters): Website: lettering and Dark variant;
 	     Fonts, the dark panel and the Contrast report open from the row under the head. -->
-	<div class="thematiq-tab" id="thematiq-tab-typography" data-thematiq-tab="typography" role="tabpanel" aria-labelledby="thematiq-tab-button-typography" hidden>
+	<div class="thematiq-tab" id="thematiq-tab-typography" data-thematiq-tab="typography" role="tabpanel"
+		aria-labelledby="thematiq-tab-button-typography" hidden>
 	<?php // phpcs:disable Squiz.NamingConventions.ValidVariableName.NotCamelCaps,Generic.Files.LineLength -- a template reads its parameters from $_; the options keep their markup. ?>
 	<div class="thematiq-card-grid">
 		<div class="thematiq-card-column">

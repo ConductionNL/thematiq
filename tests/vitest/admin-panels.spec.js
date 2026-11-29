@@ -195,7 +195,7 @@ describe('panels of the Theming page', () => {
 				.querySelector('.settings-content')
 				.insertAdjacentHTML(
 					'afterbegin',
-					'<nav data-thematiq-subtabs="sets" data-thematiq-landing="layout" hidden></nav>',
+					'<nav data-thematiq-subtabs="sets" hidden><a id="thematiq-subtab-layout" href="#sets">Layout</a></nav>',
 				)
 			if (deep === true) {
 				await load('#sets')

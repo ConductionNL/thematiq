@@ -294,8 +294,9 @@
 	}
 
 	/**
-	 * The panel a tab's fragment lands on (`data-thematiq-landing` on the tab's row under
-	 * the strip, templates/settings/page-header.php): #sets opens Own token sets.
+	 * The panel a tab's fragment lands on: in the tab's row under the strip
+	 * (templates/settings/page-header.php) the landing panel's link carries the
+	 * tab's own fragment, so #sets opens Own token sets.
 	 *
 	 * @spec openspec/changes/admin-settings-tabs-boards/specs/admin-settings/spec.md
 	 * @param {string} hash The fragment's first part.
@@ -305,10 +306,13 @@
 		if (panels[hash] !== undefined || hash === '') {
 			return hash
 		}
-		var row = document.querySelector(
-			'[data-thematiq-subtabs="' + hash + '"][data-thematiq-landing]',
+		var link = document.querySelector(
+			'[data-thematiq-subtabs="' + hash + '"] a[href="#' + hash + '"]',
 		)
-		return row !== null ? row.getAttribute('data-thematiq-landing') : hash
+		var prefix = 'thematiq-subtab-'
+		return link !== null && link.id.indexOf(prefix) === 0
+			? link.id.slice(prefix.length)
+			: hash
 	}
 
 	/**
