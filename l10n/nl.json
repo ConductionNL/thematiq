@@ -1,6 +1,12 @@
 {
     "translations": {
         "Thematiq": "Thematiq",
+        "Show fewer": "Minder tonen",
+        "no large logo": "geen groot logo",
+        "no small logo": "geen klein logo",
+        "Actions for {app}": "Acties voor {app}",
+        "Allowed token sets": "Toegestane tokensets",
+        "{shown} of {total} apps shown, {themed} of {all} follow the house style": "{shown} van {total} apps getoond, {themed} van {all} volgen de huisstijl",
         "About this installation of Thematiq.": "Over deze installatie van Thematiq.",
         "First-time setup": "Eerste keer instellen",
         "Set up again": "Opnieuw instellen",

@@ -149,6 +149,8 @@ function buildDom(currentTokenSet) {
 		<div class="nldesign-preview" id="nldesign-preview"></div>
 		<div class="nldesign-app-theming" id="nldesign-app-theming">
 			<div id="nldesign-app-theming-list"></div>
+			<span id="nldesign-app-theming-count"></span>
+			<button type="button" id="nldesign-app-theming-more" hidden>Show more</button>
 			<button type="button" id="nldesign-app-theming-save">Save</button>
 			<span id="nldesign-app-theming-feedback"></span>
 		</div>
@@ -210,29 +212,58 @@ describe('admin.js app theming list', () => {
 		vi.restoreAllMocks()
 	})
 
-	it('labels the trigger with the themed count', async () => {
+	it('counts the shown and the themed apps under the open list', async () => {
 		await loadAdmin()
-		const trigger = document.querySelector('.nldesign-app-dropdown-trigger')
-		expect(trigger.textContent).toBe('2 of 3 apps themed')
+		const count = document.getElementById('nldesign-app-theming-count')
+		expect(count.textContent).toBe('3 of 3 apps shown, 2 of 3 follow the house style')
 
 		const deck = document.getElementById('nldesign-app-theming-deck')
 		deck.checked = true
 		deck.dispatchEvent(new window.Event('change', { bubbles: true }))
-		expect(trigger.textContent).toBe('3 of 3 apps themed')
+		expect(count.textContent).toBe('3 of 3 apps shown, 3 of 3 follow the house style')
 	})
 
 	it('hides the apps a search does not match', async () => {
 		await loadAdmin()
-		const search = document.querySelector(
-			'.nldesign-app-dropdown input[type="search"]',
-		)
+		const search = document.getElementById('nldesign-app-theming-search')
 		search.value = ' MA '
 		search.dispatchEvent(new window.Event('input', { bubbles: true }))
 
 		const hidden = Array.from(document.querySelectorAll('.nldesign-app-option'))
 			.filter((opt) => opt.hidden)
 			.map((opt) => opt.getAttribute('data-app-name'))
-		expect(hidden).toEqual(['files', 'deck'])
+			.sort()
+		expect(hidden).toEqual(['deck', 'files'])
+		expect(document.getElementById('nldesign-app-theming-count').textContent).toBe(
+			'1 of 3 apps shown, 2 of 3 follow the house style',
+		)
+	})
+
+	it('shows the first 16 apps by name and the rest behind Show more', async () => {
+		const many = Array.from({ length: 20 }, (_, i) => ({
+			id: 'app' + String(20 - i).padStart(2, '0'),
+			name: 'App ' + String(20 - i).padStart(2, '0'),
+			themed: i !== 0,
+		}))
+		installFetchRouter([
+			['/settings/app-theming', { apps: many, status: 'ok' }],
+			['/settings/tokenset-preview', { error: 'not applicable' }],
+		])
+		await loadAdmin()
+		const visible = () =>
+			Array.from(document.querySelectorAll('.nldesign-app-option'))
+				.filter((opt) => !opt.hidden)
+				.map((opt) => opt.getAttribute('data-app-name'))
+		expect(visible()).toHaveLength(16)
+		expect(visible()[0]).toBe('app 01')
+		const more = document.getElementById('nldesign-app-theming-more')
+		const count = document.getElementById('nldesign-app-theming-count')
+		expect(more.hidden).toBe(false)
+		expect(count.textContent).toBe('16 of 20 apps shown, 19 of 20 follow the house style')
+		more.click()
+		expect(visible()).toHaveLength(20)
+		expect(more.textContent).toBe('Show fewer')
+		expect(more.getAttribute('aria-expanded')).toBe('true')
 	})
 
 	it('posts the unchecked apps as the exclusion list', async () => {
