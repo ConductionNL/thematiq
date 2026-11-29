@@ -177,7 +177,7 @@ describe('Dark variant panel', () => {
 		expect(frames[0].style.getPropertyValue('--frame-bar-ink')).toBe('inherit')
 	})
 
-	it('shows the set\'s light logo in Light and its dark logo in Dark', () => {
+	it("shows the set's light logo in Light and its dark logo in Dark", () => {
 		const logos = [
 			...document.querySelectorAll(
 				'.thematiq-dark-panel__bar-row .thematiq-preview__logo',
