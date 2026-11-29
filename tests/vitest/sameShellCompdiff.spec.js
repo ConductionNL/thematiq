@@ -106,15 +106,25 @@ describe('same-shell-every-page 6.3: the app pages as the boards draw them', () 
 		})
 	})
 
-	it('the search field is 352px, still centred, while the pins carry their names (DqKop)', () => {
+	it('the search field is 352px at most and sits in the flow after the named pins, so no pin runs under it (DqKop, REVIEW-THEMATIQ 16)', () => {
 		expect(
 			declsOf(
 				'css/header-workplace.css',
 				'body:not(#body-login) #header:has(.thematiq-app-pins__pin[data-thematiq-titled]) .unified-search-menu',
 			),
 		).toEqual({
-			'inset-inline-start': 'calc(50% - 179px)',
-			width: '352px',
+			position: 'static',
+			flex: '0 1 352px',
+			'min-width': '160px',
+			width: 'auto',
+			'max-width': '352px',
+			'margin-inline': 'auto',
 		})
+		expect(
+			declsOf(
+				'css/header-workplace.css',
+				'body:not(#body-login) #header:has(.thematiq-app-pins__pin[data-thematiq-titled]) .header-end',
+			),
+		).toEqual({ 'padding-inline-start': '16px !important' })
 	})
 })

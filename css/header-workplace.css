@@ -133,13 +133,28 @@ body:not(#body-login) #header .unified-search-menu {
 }
 
 /* With the names next to the pinned apps (menu.topBarTitles), the field is
- * 352px, as DqKop draws it with titles in the bar, so the named pins keep
- * their room before it. */
+ * 352px, as DqKop draws it with titles in the bar. An absolute centre cannot
+ * count the brand block, the menu button and the named pins before it, so the
+ * last pin ran under the field (REVIEW-THEMATIQ 16). Here the field stays in
+ * the flow of the bar's end: its auto margins centre it in the room between
+ * the last pin and the bell, 16px away from the pins at least, and it shrinks
+ * before it would touch them.
+ * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-lays-the-bar-out-as-dqkop */
+body:not(#body-login)
+	#header:has(.thematiq-app-pins__pin[data-thematiq-titled])
+	.header-end {
+	padding-inline-start: 16px !important;
+}
+
 body:not(#body-login)
 	#header:has(.thematiq-app-pins__pin[data-thematiq-titled])
 	.unified-search-menu {
-	inset-inline-start: calc(50% - 179px);
-	width: 352px;
+	position: static;
+	flex: 0 1 352px;
+	min-width: 160px;
+	width: auto;
+	max-width: 352px;
+	margin-inline: auto;
 }
 
 /* Too narrow to centre it between the two ends: it follows the grid button

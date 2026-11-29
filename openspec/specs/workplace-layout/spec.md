@@ -550,6 +550,12 @@ token.
 - WHEN the bar renders
 - THEN the search field MUST follow the grid button instead of being centred
 
+#### Scenario: Named pins keep their room before the search field
+@e2e exclude Static file check: tests/vitest/sameShellCompdiff.spec.js; the live check is the top-bar box check of the shell audit
+- GIVEN the workplace header style, a 1440px window and the pinned apps shown with their names
+- WHEN any page renders
+- THEN the search field MUST be at most 352px wide, centred in the room between the last pin and the bell, and start at least 16px after the last pin
+
 ### Requirement: An app or the theme words the search field
 
 Thematiq SHALL show, in the unified search field of a page of an app, the theme's text for that app, else the app's own
