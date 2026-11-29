@@ -49,7 +49,7 @@ final class CachedRuntimeFileStoreTest extends TestCase {
 	 * @return ICache
 	 */
 	private function sharedCache(): ICache {
-		$cache = $this->createMock(ICache::class);
+		$cache = $this->createMock(originalClassName: ICache::class);
 		$cache->method('get')->willReturnCallback(fn (string $key) => $this->shared[$key] ?? null);
 		$cache->method('set')->willReturnCallback(function (string $key, $value): bool {
 			$this->shared[$key] = $value;
@@ -67,7 +67,7 @@ final class CachedRuntimeFileStoreTest extends TestCase {
 	 * @return ICacheFactory
 	 */
 	private function factory(bool $available = true): ICacheFactory {
-		$factory = $this->createMock(ICacheFactory::class);
+		$factory = $this->createMock(originalClassName: ICacheFactory::class);
 		$factory->method('isAvailable')->willReturn($available);
 		$factory->method('createDistributed')->willReturnCallback(fn (): ICache => $this->sharedCache());
 
@@ -78,12 +78,12 @@ final class CachedRuntimeFileStoreTest extends TestCase {
 	 * An inner store whose files are the given names.
 	 *
 	 * @param array<string, bool> $files Existence by name, changed by write and delete.
-	 * @param int                 $asked Counts the existence questions the store answered.
+	 * @param int $asked Counts the existence questions the store answered.
 	 *
 	 * @return AppDataRuntimeFileStore&MockObject
 	 */
 	private function inner(array &$files, int &$asked = 0): AppDataRuntimeFileStore {
-		$store = $this->createMock(AppDataRuntimeFileStore::class);
+		$store = $this->createMock(originalClassName: AppDataRuntimeFileStore::class);
 		$store->method('exists')->willReturnCallback(static function (string $name) use (&$files, &$asked): bool {
 			$asked++;
 			return ($files[$name] ?? false) === true;
@@ -109,13 +109,13 @@ final class CachedRuntimeFileStoreTest extends TestCase {
 		$inner = $this->inner(files: $files, asked: $asked);
 
 		$first = new CachedRuntimeFileStore(store: $inner, cacheFactory: $this->factory());
-		self::assertTrue($first->exists(name: 'css/custom.css'));
-		self::assertFalse($first->exists(name: 'css/tokens/override.css'));
+		self::assertTrue(condition: $first->exists(name: 'css/custom.css'));
+		self::assertFalse(condition: $first->exists(name: 'css/tokens/override.css'));
 
 		$second = new CachedRuntimeFileStore(store: $inner, cacheFactory: $this->factory());
-		self::assertTrue($second->exists(name: 'css/custom.css'));
-		self::assertFalse($second->exists(name: 'css/tokens/override.css'));
-		self::assertSame(2, $asked, 'the second request asks the store nothing');
+		self::assertTrue(condition: $second->exists(name: 'css/custom.css'));
+		self::assertFalse(condition: $second->exists(name: 'css/tokens/override.css'));
+		self::assertSame(expected: 2, actual: $asked, message: 'the second request asks the store nothing');
 	}//end testASecondRequestReadsTheAnswerFromTheCache()
 
 	/**
@@ -128,18 +128,18 @@ final class CachedRuntimeFileStoreTest extends TestCase {
 		$inner = $this->inner(files: $files);
 
 		$reader = new CachedRuntimeFileStore(store: $inner, cacheFactory: $this->factory());
-		self::assertFalse($reader->exists(name: 'css/custom.css'));
+		self::assertFalse(condition: $reader->exists(name: 'css/custom.css'));
 
 		$writer = new CachedRuntimeFileStore(store: $inner, cacheFactory: $this->factory());
 		$writer->write(name: 'css/custom.css', content: ':root{}');
-		self::assertTrue($writer->exists(name: 'css/custom.css'));
+		self::assertTrue(condition: $writer->exists(name: 'css/custom.css'));
 
 		$next = new CachedRuntimeFileStore(store: $inner, cacheFactory: $this->factory());
-		self::assertTrue($next->exists(name: 'css/custom.css'));
+		self::assertTrue(condition: $next->exists(name: 'css/custom.css'));
 
 		$writer->delete(name: 'css/custom.css');
 		$after = new CachedRuntimeFileStore(store: $inner, cacheFactory: $this->factory());
-		self::assertFalse($after->exists(name: 'css/custom.css'));
+		self::assertFalse(condition: $after->exists(name: 'css/custom.css'));
 	}//end testAWriteOrDeleteShowsOnTheNextRequest()
 
 	/**
@@ -151,20 +151,20 @@ final class CachedRuntimeFileStoreTest extends TestCase {
 		$files = [];
 		$inner = $this->inner(files: $files);
 		$store = new CachedRuntimeFileStore(store: $inner, cacheFactory: $this->factory());
-		self::assertFalse($store->exists(name: 'css/custom.css'));
+		self::assertFalse(condition: $store->exists(name: 'css/custom.css'));
 		$before = $this->shared['generation'];
 
-		$failing = $this->createMock(AppDataRuntimeFileStore::class);
+		$failing = $this->createMock(originalClassName: AppDataRuntimeFileStore::class);
 		$failing->method('write')->willThrowException(new RuntimeException('disk full'));
 		$writer = new CachedRuntimeFileStore(store: $failing, cacheFactory: $this->factory());
 		try {
 			$writer->write(name: 'css/custom.css', content: ':root{}');
-			self::fail('the write error must reach the caller');
+			self::fail(message: 'the write error must reach the caller');
 		} catch (RuntimeException $e) {
-			self::assertSame('disk full', $e->getMessage());
+			self::assertSame(expected: 'disk full', actual: $e->getMessage());
 		}
 
-		self::assertNotSame($before, $this->shared['generation']);
+		self::assertNotSame(expected: $before, actual: $this->shared['generation']);
 	}//end testAFailedWriteStillStartsANewGeneration()
 
 	/**
@@ -178,10 +178,10 @@ final class CachedRuntimeFileStoreTest extends TestCase {
 		$inner = $this->inner(files: $files, asked: $asked);
 
 		$store = new CachedRuntimeFileStore(store: $inner, cacheFactory: $this->factory(available: false));
-		self::assertTrue($store->exists(name: 'css/custom.css'));
-		self::assertTrue($store->exists(name: 'css/custom.css'));
-		self::assertSame(2, $asked);
-		self::assertSame([], $this->shared);
+		self::assertTrue(condition: $store->exists(name: 'css/custom.css'));
+		self::assertTrue(condition: $store->exists(name: 'css/custom.css'));
+		self::assertSame(expected: 2, actual: $asked);
+		self::assertSame(expected: [], actual: $this->shared);
 	}//end testWithoutACacheEveryQuestionGoesToTheStore()
 
 	/**
@@ -190,14 +190,14 @@ final class CachedRuntimeFileStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testReadsListingsAndRevisionsGoToTheStore(): void {
-		$inner = $this->createMock(AppDataRuntimeFileStore::class);
+		$inner = $this->createMock(originalClassName: AppDataRuntimeFileStore::class);
 		$inner->expects($this->once())->method('read')->with('css/custom.css')->willReturn(':root{}');
 		$inner->expects($this->once())->method('listDirectory')->with('css/tokens')->willReturn(['css/tokens/a.css']);
 		$inner->expects($this->once())->method('revision')->with('css/custom.css')->willReturn('12:7');
 
 		$store = new CachedRuntimeFileStore(store: $inner, cacheFactory: $this->factory());
-		self::assertSame(':root{}', $store->read(name: 'css/custom.css'));
-		self::assertSame(['css/tokens/a.css'], $store->listDirectory(directory: 'css/tokens'));
-		self::assertSame('12:7', $store->revision(name: 'css/custom.css'));
+		self::assertSame(expected: ':root{}', actual: $store->read(name: 'css/custom.css'));
+		self::assertSame(expected: ['css/tokens/a.css'], actual: $store->listDirectory(directory: 'css/tokens'));
+		self::assertSame(expected: '12:7', actual: $store->revision(name: 'css/custom.css'));
 	}//end testReadsListingsAndRevisionsGoToTheStore()
 }//end class
