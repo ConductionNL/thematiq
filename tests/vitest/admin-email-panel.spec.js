@@ -26,6 +26,7 @@ const PAGE = `
 			<input id="nldesign-email-footer-org-name" value="Gemeente Zuiddrecht">
 			<input id="nldesign-documents-footer-line" value="">
 			<div id="nldesign-documents-preview"></div>
+			<span class="thematiq-email-panel__logo"></span>
 			<span class="thematiq-email-panel__org"></span>
 			<div class="thematiq-email-panel__letter-logo"></div>
 			<span class="thematiq-email-panel__letter-foot"></span>
@@ -41,6 +42,14 @@ describe('Email and documents panel', () => {
 	beforeEach(async () => {
 		window.t = (app, text) => text
 		window.scrollTo = vi.fn()
+		window.OCP = {
+			InitialState: {
+				loadState: (app, key, fallback) =>
+					app === 'core' && key === 'capabilities'
+						? { nldesign: { logos: { default: '/apps/thematiq/img/logos/zuiddrecht.svg' } } }
+						: fallback,
+			},
+		}
 		document.body.innerHTML = PAGE
 		window.history.replaceState(null, '', window.location.pathname)
 		for (const target of [window, document]) {
@@ -67,6 +76,7 @@ describe('Email and documents panel', () => {
 		added = []
 		document.body.innerHTML = ''
 		delete window.ThematiqPanels
+		delete window.OCP
 		delete document.documentElement.dataset.thematiqOpenPanel
 	})
 
@@ -117,5 +127,13 @@ describe('Email and documents panel', () => {
 		document.dispatchEvent(new CustomEvent('thematiq:email-theming', { detail: {} }))
 		expect(text('.thematiq-page-header__intro')).toBe('Email template off, no document logo')
 		expect(text('.thematiq-email-panel__org')).toBe('Gemeente Noorddam')
+	})
+
+	it('puts the token set\'s own logo in the example mail\'s header, as the template does', () => {
+		expect(
+			document
+				.querySelector('.thematiq-email-panel__logo')
+				.style.getPropertyValue('--thematiq-email-logo'),
+		).toBe('url("/apps/thematiq/img/logos/zuiddrecht.svg")')
 	})
 })

@@ -3456,10 +3456,13 @@ html[data-thematiq-open-panel]
 }
 
 /* The organisation's logo heads the message, 30px high, as the board draws it. */
-#nldesign-settings .thematiq-panel .thematiq-email-panel__logo {
+/* span.: NL Design paints every [class*='panel'] element with the main
+ * background at the same specificity, later in the cascade, which hid the logo. */
+#nldesign-settings .thematiq-panel span.thematiq-email-panel__logo {
 	display: block;
 	height: 30px;
-	background: var(--image-logo) no-repeat left center / contain;
+	background: var(--thematiq-email-logo, var(--image-logo)) no-repeat left
+		center / contain;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-email-panel__subject {
@@ -4926,4 +4929,34 @@ html[data-thematiq-open-panel]
 	border: 1px solid var(--color-border-maxcontrast);
 	background: var(--color-main-background);
 	color: var(--color-main-text);
+}
+
+/* TqEmailDocumenten: colour values carry their colour; the note about another
+ * mail template is the warning notice; a Remove button only for an uploaded image.
+ * @spec openspec/specs/document-house-style/spec.md */
+#nldesign-settings .thematiq-panel .nldesign-documents-swatch {
+	display: inline-block;
+	width: 14px;
+	height: 14px;
+	margin-inline-end: 8px;
+	border: 1px solid var(--color-border);
+	border-radius: 3px;
+	vertical-align: -2px;
+}
+
+#nldesign-settings .thematiq-panel p.thematiq-email-panel__notice {
+	padding: 12px 14px;
+	border-radius: 8px;
+	background: var(
+		--nldesign-component-status-badge-warning-background-color,
+		color-mix(in srgb, var(--color-warning) 15%, var(--color-main-background))
+	) !important;
+	color: var(
+		--nldesign-component-status-badge-warning-color,
+		var(--color-warning-text)
+	) !important;
+}
+
+#nldesign-settings .thematiq-panel .thematiq-email-panel__remove[hidden] {
+	display: none;
 }

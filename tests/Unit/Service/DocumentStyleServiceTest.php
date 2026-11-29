@@ -309,6 +309,22 @@ class DocumentStyleServiceTest extends TestCase {
 	}//end testSetWithoutLogoAndSystemFonts()
 
 	/**
+	 * A set without a heading font sets its headings in the body font, and says so.
+	 *
+	 * @spec openspec/specs/document-house-style/spec.md
+	 *
+	 * @return void
+	 */
+	public function testASetWithoutAHeadingFontGivesTheBodyFont(): void {
+		$this->app['token_set'] = 'zuiddrecht';
+
+		$fonts = $this->service()->forUser(uid: null)['fonts'];
+
+		$this->assertNotNull(actual: $fonts['body']['family']);
+		$this->assertSame(expected: $fonts['body'], actual: $fonts['heading']);
+	}//end testASetWithoutAHeadingFontGivesTheBodyFont()
+
+	/**
 	 * An uploaded font names its family and its file URL.
 	 *
 	 * @return void
@@ -445,8 +461,9 @@ class DocumentStyleServiceTest extends TestCase {
 		$this->app['token_set'] = 'westervoort';
 		$out[] = $this->service()->forUser(uid: null);
 
+		// 07f692816f38642d since a set without a heading font reports its body font as the heading font.
 		$this->assertSame(
-			expected: '788ce4e5947a455f',
+			expected: '07f692816f38642d',
 			actual: substr(hash('sha256', (string)json_encode($out)), 0, 16),
 			message: (string)json_encode($out[0])
 		);

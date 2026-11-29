@@ -88,6 +88,23 @@ describe('Documents block', () => {
 		expect(preview.querySelector('.nldesign-documents-warning')).toBeNull()
 	})
 
+	it('offers Remove only for an uploaded image, says a plain cover, and shows the colours', async () => {
+		document.body.insertAdjacentHTML('beforeend', `
+			<span id="nldesign-documents-logo-name"></span>
+			<span id="nldesign-documents-cover-name"></span>`)
+		answers.get.assets = { logo: { mime: 'image/svg+xml' } }
+		await loadScript()
+		expect(document.getElementById('nldesign-documents-logo-remove').hidden).toBe(false)
+		expect(document.getElementById('nldesign-documents-cover-remove').hidden).toBe(true)
+		expect(document.getElementById('nldesign-documents-logo-name').textContent).toBe('logo.svg')
+		expect(document.getElementById('nldesign-documents-cover-name').textContent).toBe(
+			'No image, the cover is plain',
+		)
+		const swatches = document.querySelectorAll('.nldesign-documents-swatch')
+		expect(swatches.length).toBe(2)
+		expect(swatches[0].parentNode.textContent).toBe(swatches[0].parentNode.lastChild.textContent)
+	})
+
 	it('uploads a print logo and shows the new profile', async () => {
 		answers.POST = {
 			ok: true,
