@@ -63,20 +63,30 @@ class ThemingService {
 	private RuntimeFileLocator $files;
 
 	/**
+	 * Renders an SVG favicon to the PNG core serves as the touch icon.
+	 *
+	 * @var FaviconRasteriser
+	 */
+	private FaviconRasteriser $favicons;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ImageManager $imageManager The theming image manager.
 	 * @param ThemingDefaults $themingDefaults The theming defaults service.
 	 * @param RuntimeFileLocator $files Finds a set's images, shipped or stored at runtime.
+	 * @param FaviconRasteriser $favicons Renders an SVG favicon to a PNG.
 	 */
 	public function __construct(
 		ImageManager $imageManager,
 		ThemingDefaults $themingDefaults,
 		RuntimeFileLocator $files,
+		FaviconRasteriser $favicons,
 	) {
 		$this->imageManager = $imageManager;
 		$this->themingDefaults = $themingDefaults;
 		$this->files = $files;
+		$this->favicons = $favicons;
 	}//end __construct()
 
 	/**
@@ -334,6 +344,8 @@ class ThemingService {
 	 * @spec openspec/specs/platform-properties/spec.md#requirement-the-login-background-is-a-core-image-slot-req-tplat-002
 	 * An image core refuses (an SVG favicon on an instance whose Imagick cannot read SVG) is left
 	 * out: its slot keeps its image and it is not reported as updated, so the set still applies.
+	 * An SVG favicon reaches core as a 512 px PNG, because core serves the favicon as the touch icon
+	 * the web app manifest promises as a PNG; when it cannot be rendered the slot is left to core.
 	 *
 	 * @spec openspec/specs/platform-properties/spec.md#requirement-the-favicon-is-a-core-image-slot-the-theming-sync-may-fill-req-tplat-003
 	 */
@@ -346,6 +358,10 @@ class ThemingService {
 				// captured or uploaded one lives in app data and is handed over
 				// as a temporary copy.
 				$fullPath = $this->files->localPath(name: (string)$params[$imageKey]);
+				if ($fullPath !== null && $imageKey === 'favicon') {
+					$fullPath = $this->favicons->rasterPath(path: $fullPath);
+				}
+
 				if ($fullPath === null) {
 					continue;
 				}
