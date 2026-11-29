@@ -4181,8 +4181,7 @@ html[data-thematiq-open-panel]
 	text-decoration: underline;
 }
 
-#nldesign-settings .thematiq-panel .thematiq-set-panel__frame-actions,
-#nldesign-settings .thematiq-panel .thematiq-set-panel__frame-emblem {
+#nldesign-settings .thematiq-panel .thematiq-set-panel__frame-actions {
 	display: flex;
 	gap: 6px;
 }
