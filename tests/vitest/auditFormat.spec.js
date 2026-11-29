@@ -19,8 +19,8 @@ describe('a stored value, as the panel renders it', () => {
 	it('says so when there is no before-side', () => {
 		// A first write or an upload has no `old`. An empty cell reads as a
 		// rendering failure; the dash is a statement.
-		expect(format.formatAuditValue(null)).toBe('—')
-		expect(format.formatAuditValue(undefined)).toBe('—')
+		expect(format.formatAuditValue(null)).toBe('none')
+		expect(format.formatAuditValue(undefined)).toBe('none')
 	})
 
 	it('renders a toggle as a state, not as a literal', () => {
@@ -119,8 +119,8 @@ describe('which identities changed', () => {
 
 	it('distinguishes "nothing changed" from "not applicable"', () => {
 		expect(format.formatAuditChanged({ changed: [] })).toBe('Nothing')
-		expect(format.formatAuditChanged({})).toBe('—')
-		expect(format.formatAuditChanged({ changed: 'not-an-array' })).toBe('—')
+		expect(format.formatAuditChanged({})).toBe('none')
+		expect(format.formatAuditChanged({ changed: 'not-an-array' })).toBe('none')
 	})
 })
 

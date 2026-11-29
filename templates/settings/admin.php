@@ -918,7 +918,7 @@ if ($_['mockUi'] === true) {
 							<th scope="col"><?php p($l->t('Action')); ?></th>
 							<th scope="col"><?php p($l->t('From')); ?></th>
 							<th scope="col"><?php p($l->t('To')); ?></th>
-							<th scope="col"><?php p($l->t('Changed')); ?></th>
+							<th scope="col"><?php p($l->t('Modified')); ?></th>
 							<th scope="col"><?php p($l->t('Version')); ?></th>
 						</tr>
 					</thead>

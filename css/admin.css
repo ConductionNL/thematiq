@@ -2572,10 +2572,23 @@
 	overflow-wrap: anywhere;
 }
 
+/* TqLogboek: who did it, the name over the role.
+ * @spec openspec/specs/theming-audit/spec.md */
+.nldesign-audit-actor-name,
+.nldesign-audit-actor-role {
+	display: block;
+}
+
+.nldesign-audit-actor-role {
+	color: var(--color-text-maxcontrast);
+	font-size: 13px;
+}
+
 /* From and To line up at a common width and wrap inside it: a custom set's
    name or a digest has nowhere else to break. */
 .nldesign-audit-value {
 	min-width: 9em;
+	max-width: 14em;
 	overflow-wrap: anywhere;
 }
 

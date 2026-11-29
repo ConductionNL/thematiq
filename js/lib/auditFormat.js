@@ -81,7 +81,7 @@
 	 */
 	function formatAuditChanged(entry) {
 		if (Array.isArray(entry.changed) === false) {
-			return '—'
+			return t('thematiq', 'none')
 		}
 		if (entry.changed.length === 0) {
 			return t('thematiq', 'Nothing')
@@ -152,10 +152,10 @@
 	 */
 	function formatAuditValue(value) {
 		// An entry that has no before-side (a first write, an upload) is a
-		// real fact about the change, so the cell says so rather than
+		// real fact about the change, so the cell says 'none' (TqLogboek) rather than
 		// sitting empty and reading as a rendering failure.
 		if (value === null || value === undefined) {
-			return '—'
+			return t('thematiq', 'none')
 		}
 		if (typeof value === 'boolean') {
 			return value === true ? t('thematiq', 'On') : t('thematiq', 'Off')

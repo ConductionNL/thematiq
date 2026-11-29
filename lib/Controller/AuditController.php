@@ -22,6 +22,7 @@ namespace OCA\Thematiq\Controller;
 
 use OCA\Thematiq\Kernel\Contracts\ThemeVersionRestoreServiceInterface;
 use OCA\Thematiq\Kernel\Contracts\ThemingAuditServiceInterface;
+use OCA\Thematiq\Service\AuditActorResolver;
 use OCA\Thematiq\Service\ThemeVersionService;
 use OCA\Thematiq\Settings\Admin;
 use OCP\AppFramework\Controller;
@@ -65,6 +66,7 @@ class AuditController extends Controller {
 	 * @param ThemingAuditServiceInterface $auditService The theming audit trail service.
 	 * @param ThemeVersionService $versionService The kept configuration versions.
 	 * @param ThemeVersionRestoreServiceInterface $restoreService Previews and restores a version.
+	 * @param AuditActorResolver|null $actors Names each entry's actor and their role (TqLogboek).
 	 */
 	public function __construct(
 		string $appName,
@@ -72,6 +74,7 @@ class AuditController extends Controller {
 		ThemingAuditServiceInterface $auditService,
 		private readonly ThemeVersionService $versionService,
 		private readonly ThemeVersionRestoreServiceInterface $restoreService,
+		private readonly ?AuditActorResolver $actors = null,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 		$this->auditService = $auditService;
@@ -142,7 +145,12 @@ class AuditController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(Admin::class)]
 	public function list(int $limit = 20): JSONResponse {
-		return new JSONResponse(['entries' => $this->auditService->getRecent(limit: $this->capLimit(limit: $limit))]);
+		$entries = $this->auditService->getRecent(limit: $this->capLimit(limit: $limit));
+		if ($this->actors !== null) {
+			$entries = $this->actors->describe(entries: $entries);
+		}
+
+		return new JSONResponse(['entries' => $entries]);
 	}//end list()
 
 	/**

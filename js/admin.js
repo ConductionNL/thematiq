@@ -9358,8 +9358,39 @@
 				return String(ts || '')
 			},
 			formatAuditValue: function (value) {
-				return value === null || value === undefined ? '' : String(value)
+				return value === null || value === undefined ? t('thematiq', 'none') : String(value)
 			},
+		}
+
+		// Who did it, as two lines: the name and the role.
+		// openspec/specs/theming-audit/spec.md
+		function auditActor(entry) {
+			var roles = {
+				administrator: t('thematiq', 'administrator'),
+				subadmin: t('thematiq', 'sub-admin'),
+				user: '',
+			}
+			if (entry.actorRole === 'occ' || entry.actor === 'cli') {
+				return { name: t('thematiq', 'Administrator'), role: t('thematiq', 'through occ') }
+			}
+			if (entry.actorRole === 'system' || entry.actor === 'system') {
+				return { name: t('thematiq', 'System'), role: t('thematiq', 'background job') }
+			}
+			return {
+				name: entry.actorName || entry.actor || '',
+				role: roles[entry.actorRole] || '',
+			}
+		}
+
+		// A token set id in From or To reads as the set's name, as the board shows it.
+		function auditSetName(value) {
+			if (typeof value !== 'string') {
+				return value
+			}
+			var set = (tokenSets || []).filter(function (s) {
+				return s && s.id === value
+			})[0]
+			return set && set.name ? set.name : value
 		}
 
 		function renderAuditTable(tableBody, entries) {
@@ -9394,8 +9425,15 @@
 				)
 				row.appendChild(when)
 
+				// The actor over their role, as TqLogboek draws it: occ and the
+				// background job name themselves, a person by name (the server adds
+				// actorName and actorRole; an older answer shows the uid alone).
 				var who = auditCell('nldesign-audit-actor')
-				who.textContent = entry.actor || ''
+				var person = auditActor(entry)
+				who.appendChild(auditText('span', 'nldesign-audit-actor-name', person.name))
+				if (person.role !== '') {
+					who.appendChild(auditText('span', 'nldesign-audit-actor-role', person.role))
+				}
 				row.appendChild(who)
 
 				var what = auditCell('nldesign-audit-action')
@@ -9412,8 +9450,8 @@
 				row.appendChild(what)
 
 				;[
-					auditFormat.formatAuditValue(entry.old),
-					auditFormat.formatAuditValue(entry.new),
+					auditFormat.formatAuditValue(auditSetName(entry.old)),
+					auditFormat.formatAuditValue(auditSetName(entry.new)),
 				].forEach(function (value) {
 					var cell = auditCell('nldesign-audit-value')
 					cell.textContent = value

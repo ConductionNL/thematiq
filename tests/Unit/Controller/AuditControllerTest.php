@@ -91,6 +91,29 @@ class AuditControllerTest extends TestCase {
 	}//end testListUsesDefaultLimit()
 
 	/**
+	 * With the actor resolver the listed entries carry the actor's name and role.
+	 *
+	 * @return void
+	 */
+	public function testListNamesTheActors(): void {
+		$entries = [['actor' => 'cli', 'action' => 'token_set_changed']];
+		$this->auditService->method('getRecent')->willReturn($entries);
+		$resolver = $this->createMock(originalClassName: \OCA\Thematiq\Service\AuditActorResolver::class);
+		$resolver->expects($this->once())->method('describe')->with($entries)
+			->willReturn([['actor' => 'cli', 'action' => 'token_set_changed', 'actorName' => '', 'actorRole' => 'occ']]);
+		$controller = new AuditController(
+			appName: 'nldesign',
+			request: $this->createMock(originalClassName: IRequest::class),
+			auditService: $this->auditService,
+			versionService: $this->versions,
+			restoreService: $this->restorer,
+			actors: $resolver
+		);
+
+		$this->assertSame(expected: 'occ', actual: $controller->list()->getData()['entries'][0]['actorRole']);
+	}//end testListNamesTheActors()
+
+	/**
 	 * A limit above 200 is capped at 200 before reaching the service.
 	 *
 	 * @return void

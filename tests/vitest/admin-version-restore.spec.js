@@ -139,6 +139,35 @@ describe('admin.js version restore', () => {
 		expect(rendered.mock.calls[0][0].detail.count).toBe(ENTRIES.length)
 	})
 
+	it('names who did it over their role, and a token set by its name', async () => {
+		ENTRIES[0].actorName = 'Ruud van Dijk'
+		ENTRIES[0].actorRole = 'administrator'
+		ENTRIES[1].actor = 'cli'
+		ENTRIES[2].actor = 'system'
+		global.OCP = {
+			InitialState: {
+				loadState: (app, key, fallback) =>
+					key === 'tokenSets' ? [{ id: 'rijkshuisstijl', name: 'Rijkshuisstijl' }] : fallback,
+			},
+		}
+		try {
+			await load()
+			const rows = document.querySelectorAll('#nldesign-audit-table-body tr')
+			const who = (row) =>
+				Array.from(row.querySelectorAll('.nldesign-audit-actor span')).map((s) => s.textContent)
+			expect(who(rows[0])).toEqual(['Ruud van Dijk', 'administrator'])
+			expect(who(rows[1])).toEqual(['Administrator', 'through occ'])
+			expect(who(rows[2])).toEqual(['System', 'background job'])
+			const values = Array.from(rows[1].querySelectorAll('.nldesign-audit-value')).map((c) => c.textContent)
+			expect(values).toEqual(['none', 'Rijkshuisstijl'])
+		} finally {
+			delete ENTRIES[0].actorName
+			delete ENTRIES[0].actorRole
+			ENTRIES[1].actor = 'admin'
+			ENTRIES[2].actor = 'admin'
+		}
+	})
+
 	it('offers restore only on rows that have a version', async () => {
 		await load()
 
