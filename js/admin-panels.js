@@ -319,7 +319,9 @@
 	 */
 	function open(target) {
 		var cut = String(target).indexOf('/')
-		var hash = landing(cut === -1 ? String(target) : String(target).slice(0, cut))
+		var hash = landing(
+			cut === -1 ? String(target) : String(target).slice(0, cut),
+		)
 		var wanted =
 			cut === -1 ? '' : decodeURIComponent(String(target).slice(cut + 1))
 		var config = panels[hash]

@@ -230,26 +230,40 @@ describe('tabs of the Theming page', () => {
 
 		const rows = [...document.querySelectorAll('[data-thematiq-subtabs]')]
 		expect(
-			rows.filter((row) => row.hidden === false).map((row) => row.dataset.thematiqSubtabs),
+			rows
+				.filter((row) => row.hidden === false)
+				.map((row) => row.dataset.thematiqSubtabs),
 		).toEqual(['typography'])
 		expect(
-			document.querySelector('[data-thematiq-subtab="fonts"]').getAttribute('aria-current'),
+			document
+				.querySelector('[data-thematiq-subtab="fonts"]')
+				.getAttribute('aria-current'),
 		).toBe('page')
 
 		hashTo('#sets')
 		expect(
-			rows.filter((row) => row.hidden === false).map((row) => row.dataset.thematiqSubtabs),
+			rows
+				.filter((row) => row.hidden === false)
+				.map((row) => row.dataset.thematiqSubtabs),
 		).toEqual(['sets'])
 		expect(
-			document.querySelector('[data-thematiq-subtab="own-sets"]').getAttribute('aria-current'),
+			document
+				.querySelector('[data-thematiq-subtab="own-sets"]')
+				.getAttribute('aria-current'),
 		).toBe('page')
-		expect(document.querySelector('[data-thematiq-subtab="fonts"]').hasAttribute('aria-current')).toBe(false)
+		expect(
+			document
+				.querySelector('[data-thematiq-subtab="fonts"]')
+				.hasAttribute('aria-current'),
+		).toBe(false)
 	})
 
 	it('hides the row of a tab with one panel', async () => {
 		await load('#log')
 
-		expect(document.querySelector('[data-thematiq-subtabs="log"]').hidden).toBe(true)
+		expect(document.querySelector('[data-thematiq-subtabs="log"]').hidden).toBe(
+			true,
+		)
 	})
 
 	it('gives a token set panel (#set/<id>) to General', async () => {

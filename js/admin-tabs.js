@@ -81,7 +81,8 @@
 			holder = document.querySelector('a[href="#' + panel + '"]')
 			if (
 				holder === null
-				&& document.querySelector('[data-thematiq-panel="' + panel + '"]') !== null
+				&& document.querySelector('[data-thematiq-panel="' + panel + '"]')
+					!== null
 			) {
 				return ids[0]
 			}

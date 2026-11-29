@@ -145,7 +145,7 @@ class PageHeaderTest extends TestCase {
 	 */
 	public function testEveryPanelBelongsToOneTab(): void {
 		$header = (string)file_get_contents(__DIR__ . '/../../../templates/settings/page-header.php');
-		$admin  = (string)file_get_contents(__DIR__ . '/../../../templates/settings/admin.php');
+		$admin = (string)file_get_contents(__DIR__ . '/../../../templates/settings/admin.php');
 
 		$rows = substr($header, (int)strpos($header, '$thematiqTabPanels = ['));
 		preg_match_all('/data-thematiq-panel="([a-z-]+)"/', $admin, $panels);

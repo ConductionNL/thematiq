@@ -188,30 +188,40 @@ describe('panels of the Theming page', () => {
 	it.each([
 		['a deep link', true],
 		['a change of the fragment', false],
-	])("opens a tab's landing panel on the tab's fragment, by %s", async (how, deep) => {
-		document
-			.querySelector('.settings-content')
-			.insertAdjacentHTML(
-				'afterbegin',
-				'<nav data-thematiq-subtabs="sets" data-thematiq-landing="layout" hidden></nav>',
-			)
-		if (deep === true) {
-			await load('#sets')
-		} else {
-			await load()
-			await hashTo('#sets')
-		}
+	])(
+		"opens a tab's landing panel on the tab's fragment, by %s",
+		async (how, deep) => {
+			document
+				.querySelector('.settings-content')
+				.insertAdjacentHTML(
+					'afterbegin',
+					'<nav data-thematiq-subtabs="sets" data-thematiq-landing="layout" hidden></nav>',
+				)
+			if (deep === true) {
+				await load('#sets')
+			} else {
+				await load()
+				await hashTo('#sets')
+			}
 
-		expect(document.querySelector('[data-thematiq-panel="layout"]').hidden).toBe(false)
-		expect(window.ThematiqPanels.current()).toBe('layout')
+			expect(
+				document.querySelector('[data-thematiq-panel="layout"]').hidden,
+			).toBe(false)
+			expect(window.ThematiqPanels.current()).toBe('layout')
 
-		await hashTo('#nothing')
-		expect(window.ThematiqPanels.current()).toBeNull()
-	})
+			await hashTo('#nothing')
+			expect(window.ThematiqPanels.current()).toBeNull()
+		},
+	)
 
 	it('keeps the tab strip and the row of the open tab while a panel is open', () => {
-		const css = readFileSync(resolve(__dirname, '../../css/admin-panels.css'), 'utf8')
-		expect(css.replace(/\s+/g, ' ')).toContain(':not(.thematiq-tabs):not( .thematiq-subtabs )')
+		const css = readFileSync(
+			resolve(__dirname, '../../css/admin-panels.css'),
+			'utf8',
+		)
+		expect(css.replace(/\s+/g, ' ')).toContain(
+			':not(.thematiq-tabs):not( .thematiq-subtabs )',
+		)
 	})
 
 	it('closes when the hash goes: the overview, the header and the options come back', async () => {
@@ -233,7 +243,7 @@ describe('panels of the Theming page', () => {
 		expect(document.activeElement).toBe(document.getElementById('all-options'))
 	})
 
-	it('gives the header only the panel\'s own actions', async () => {
+	it("gives the header only the panel's own actions", async () => {
 		await load()
 		await hashTo('#layout')
 		expect(document.getElementById('thematiq-buildiq-edit')).toBeNull()
