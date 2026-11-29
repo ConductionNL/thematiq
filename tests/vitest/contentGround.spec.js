@@ -4,7 +4,7 @@
  *
  * One ground for every app's content panel (REVIEW-THEMATIQ 15): the shared
  * rule in workplace-layout.css, no app sheet of its own, dashboard canvases
- * on the page ground.
+ * and the settings pages on the page ground.
  *
  * @spec openspec/specs/workplace-layout/spec.md#requirement-every-app-s-content-panel-has-one-ground
  */
@@ -15,7 +15,7 @@ import postcss from 'postcss'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const SHARED = ':where(body:not(#body-login)) :is(#content, #content-vue):not(.app-dashboard) #app-content-vue:not(.cn-app-root--page-ground *)'
+const SHARED = ':where(body:not(#body-login)) :is(#content, #content-vue):not(.app-dashboard):not(.app-settings) #app-content-vue:not(.cn-app-root--page-ground *)'
 
 /**
  * The top-level rules of a sheet.
@@ -47,8 +47,9 @@ describe('every app\'s content panel has one ground', () => {
 		})
 	})
 
-	it('leaves core Dashboard and the nextcloud-vue page ground out', () => {
+	it('leaves core Dashboard, the settings pages and the nextcloud-vue page ground out', () => {
 		expect(SHARED).toContain(':not(.app-dashboard)')
+		expect(SHARED).toContain(':not(.app-settings)')
 		expect(SHARED).toContain(':not(.cn-app-root--page-ground *)')
 	})
 

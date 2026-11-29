@@ -755,8 +755,9 @@ word set as a quoted CSS variable on the root. It MUST write text only.
 ### Requirement: Every app's content panel has one ground
 While the layout is `light`, one rule in `css/workplace-layout.css` MUST give the content panel
 (`#app-content-vue`) of every app the scheme's main background, read from the body's
-`--thematiq-global-color-main-background`; core Dashboard and a page nextcloud-vue draws on the page
-ground (`.cn-app-root--page-ground`) MUST keep the page ground. No sheet under `css/workplace-apps/`
+`--thematiq-global-color-main-background`; core Dashboard, the admin and personal settings pages
+(`.app-settings`, whose boards draw their cards on the page ground) and a page nextcloud-vue draws on
+the page ground (`.cn-app-root--page-ground`) MUST keep the page ground. No sheet under `css/workplace-apps/`
 MUST set the content panel's ground.
 
 #### Scenario: Calendar, Deck and Files share the panel ground
@@ -765,10 +766,10 @@ MUST set the content panel's ground.
 - WHEN Calendar, Deck or Files renders
 - THEN its content panel MUST carry the main background from the shared rule, and neither app sheet MUST set it
 
-#### Scenario: Dashboard canvases keep the page ground
-@e2e exclude Static file check: tests/vitest/contentGround.spec.js
+#### Scenario: Dashboard canvases and settings pages keep the page ground
+@e2e exclude Static file check: tests/vitest/contentGround.spec.js; the live check is compdiff's page background on the Tq admin boards
 - GIVEN the light layout
-- WHEN core Dashboard or a Conduction dashboard page on the page ground renders
+- WHEN core Dashboard, a Conduction dashboard page on the page ground, or an admin or personal settings page renders
 - THEN the shared rule MUST NOT match its content panel
 
 ### Requirement: Every app's sidebar has one width
