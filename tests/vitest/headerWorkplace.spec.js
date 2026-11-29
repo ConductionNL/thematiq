@@ -171,6 +171,25 @@ describe('the DqKop bar', () => {
 	})
 })
 
+// @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-lays-the-bar-out-as-dqkop
+describe("an app's own search in the bar (REVIEW-THEMATIQ 18)", () => {
+	it('hides the global field while the local search bar is open', () => {
+		expect(
+			declsOf(
+				`${BAR} .unified-search-menu:has(.local-unified-search--open) .unified-search-input`,
+			).display,
+		).toBe('none !important')
+	})
+
+	it("lets the open local search bar take the field's width", () => {
+		expect(declsOf(`${BAR} .local-unified-search--open`)).toMatchObject({
+			'--local-search-width': '100%',
+			flex: '1 1 auto',
+			'min-width': '0',
+		})
+	})
+})
+
 // @spec openspec/specs/apps-menu-settings/spec.md#requirement-the-shape-applies-to-every-icon-of-the-apps-menu-and-the-top-bar-req-tqms-001
 describe('the menu shape on every icon of the bar and the menu', () => {
 	const MENU = 'css/app-menu.css'

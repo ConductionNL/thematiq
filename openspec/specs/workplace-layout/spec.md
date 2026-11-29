@@ -556,6 +556,11 @@ token.
 - WHEN any page renders
 - THEN the search field MUST be at most 352px wide, centred in the room between the last pin and the bell, and start at least 16px after the last pin
 
+#### Scenario: An app's own search takes the field's place
+- GIVEN the workplace header style and an app with its own search (Deck)
+- WHEN the user opens the search and Nextcloud shows the local search bar
+- THEN the global field MUST be hidden while the local bar is open, the local bar MUST take the field's width, and a normal click on 'Search everywhere' MUST reach that button and open the global search
+
 ### Requirement: An app or the theme words the search field
 
 Thematiq SHALL show, in the unified search field of a page of an app, the theme's text for that app, else the app's own
