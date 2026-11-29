@@ -2231,7 +2231,11 @@ OC.L10N.register(
         "No choices waiting to be saved.": "No choices waiting to be saved.",
         "1 choice, only in the preview until you save.": "1 choice, only in the preview until you save.",
         "{count} choices, only in the preview until you save.": "{count} choices, only in the preview until you save.",
-        "Save in the header puts them live for everyone and writes a line in the log.": "Save in the header puts them live for everyone and writes a line in the log."
+        "Save in the header puts them live for everyone and writes a line in the log.": "Save in the header puts them live for everyone and writes a line in the log.",
+        "General": "General",
+        "Name, colour and logo": "Name, colour and logo",
+        "Layout and dark variant": "Layout and dark variant",
+        "Parts of the theming settings": "Parts of the theming settings"
     },
     "nplurals=2; plural=(n != 1);"
 )

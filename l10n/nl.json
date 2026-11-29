@@ -2237,7 +2237,11 @@
         "No choices waiting to be saved.": "Geen keuzes die wachten op opslaan.",
         "1 choice, only in the preview until you save.": "1 keuze, alleen in de voorvertoning tot u opslaat.",
         "{count} choices, only in the preview until you save.": "{count} keuzes, alleen in de voorvertoning tot u opslaat.",
-        "Save in the header puts them live for everyone and writes a line in the log.": "Opslaan in de kop zet ze voor iedereen live en schrijft een regel in het logboek."
+        "Save in the header puts them live for everyone and writes a line in the log.": "Opslaan in de kop zet ze voor iedereen live en schrijft een regel in het logboek.",
+        "General": "Algemeen",
+        "Name, colour and logo": "Naam, kleur en logo",
+        "Layout and dark variant": "Indeling en donkere variant",
+        "Parts of the theming settings": "Onderdelen van de thema-instellingen"
     },
     "plurals": {}
 }

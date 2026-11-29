@@ -5,6 +5,12 @@ OC.L10N.register(
         "No image, the cover is plain": "Geen afbeelding, het voorblad blijft effen",
         "Example: {app}": "Voorbeeld: {app}",
         "This is how everyone sees the {app} pages. The app's name stays as Nextcloud shows it: the app menu and page titles come from Nextcloud.": "Zo ziet iedereen de pagina's van {app}. De naam van de app blijft zoals Nextcloud hem toont: het app-menu en de paginatitels komen uit Nextcloud.",
+        "Show fewer": "Minder tonen",
+        "no large logo": "geen groot logo",
+        "no small logo": "geen klein logo",
+        "Actions for {app}": "Acties voor {app}",
+        "Allowed token sets": "Toegestane tokensets",
+        "{shown} of {total} apps shown, {themed} of {all} follow the house style": "{shown} van {total} apps getoond, {themed} van {all} volgen de huisstijl",
         "About this installation of Thematiq.": "Over deze installatie van Thematiq.",
         "First-time setup": "Eerste keer instellen",
         "Set up again": "Opnieuw instellen",
@@ -2229,7 +2235,11 @@ OC.L10N.register(
         "No choices waiting to be saved.": "Geen keuzes die wachten op opslaan.",
         "1 choice, only in the preview until you save.": "1 keuze, alleen in de voorvertoning tot u opslaat.",
         "{count} choices, only in the preview until you save.": "{count} keuzes, alleen in de voorvertoning tot u opslaat.",
-        "Save in the header puts them live for everyone and writes a line in the log.": "Opslaan in de kop zet ze voor iedereen live en schrijft een regel in het logboek."
+        "Save in the header puts them live for everyone and writes a line in the log.": "Opslaan in de kop zet ze voor iedereen live en schrijft een regel in het logboek.",
+        "General": "Algemeen",
+        "Name, colour and logo": "Naam, kleur en logo",
+        "Layout and dark variant": "Indeling en donkere variant",
+        "Parts of the theming settings": "Onderdelen van de thema-instellingen"
     },
     "nplurals=2; plural=(n != 1);"
 )

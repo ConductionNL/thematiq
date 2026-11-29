@@ -7,12 +7,10 @@
  * The page header of the Theming page as TqTheming draws it
  * (openspec/changes/admin-pages-as-the-tq-boards). The actions keep their ids:
  * js/admin.js binds them and points Documentation at the docs of the chosen
- * set's design system. The buildiq square (ADR-041) shows only when Buildiq is
- * enabled for the reader; js/admin-panels.js keeps it in place when a panel
- * swaps the actions, between the secondary actions and the primary one.
+ * set's design system. Under the header the tab strip of the page; an admin
+ * page carries no buildiq square.
  *
  * @var \OCP\IL10N $l
- * @var array{buildiqHref: string|null} $_
  */
 
 style('thematiq', 'admin-page');
@@ -33,16 +31,6 @@ style('thematiq', 'admin-page');
 				<?php p($l->t('Documentation')); ?>
 				<span class="hidden-visually"><?php p($l->t('(opens in a new tab)')); ?></span>
 			</a>
-			<?php // phpcs:disable Squiz.NamingConventions.ValidVariableName.NotCamelCaps -- a template reads its parameters from $_. ?>
-			<?php if (($_['buildiqHref'] ?? null) !== null) { ?>
-			<a href="<?php p($_['buildiqHref']); ?>" id="thematiq-buildiq-edit" class="thematiq-page-header__buildiq"
-				aria-label="<?php p($l->t('Edit in Buildiq')); ?>" title="<?php p($l->t('Edit in Buildiq')); ?>">
-				<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-					<path d="M12,16L19.36,10.27L21,9L12,2L3,9L4.63,10.27M12,18.54L4.62,12.81L3,14.07L12,21.07L21,14.07L19.37,12.8L12,18.54Z" />
-				</svg>
-			</a>
-			<?php } ?>
-			<?php // phpcs:enable Squiz.NamingConventions.ValidVariableName.NotCamelCaps ?>
 		</div>
 	</div>
 	<div class="thematiq-page-header__meta">
@@ -62,3 +50,21 @@ style('thematiq', 'admin-page');
 	</p>
 	</div>
 </section>
+<?php
+// The tabs of the page (js/admin-tabs.js): id => label, the first opens on arrival.
+$thematiqTabs = [
+	'general' => $l->t('General'),
+	'nextcloud' => $l->t('Name, colour and logo'),
+	'appearance' => $l->t('Layout and dark variant'),
+	'more' => $l->t('More settings'),
+];
+?>
+<div class="thematiq-tabs" role="tablist" aria-label="<?php p($l->t('Parts of the theming settings')); ?>">
+	<?php foreach ($thematiqTabs as $thematiqTabId => $thematiqTabLabel) { ?>
+	<button type="button" role="tab" class="thematiq-tabs__tab<?php p($thematiqTabId === 'general' ? ' thematiq-tabs__tab--active' : ''); ?>"
+		id="thematiq-tab-button-<?php p($thematiqTabId); ?>" data-thematiq-tab-button="<?php p($thematiqTabId); ?>"
+		aria-controls="<?php p($thematiqTabId === 'nextcloud' ? 'settings-admin-theming' : 'thematiq-tab-' . $thematiqTabId); ?>"
+		aria-selected="<?php p($thematiqTabId === 'general' ? 'true' : 'false'); ?>"
+		tabindex="<?php p($thematiqTabId === 'general' ? '0' : '-1'); ?>"><?php p($thematiqTabLabel); ?></button>
+	<?php } ?>
+</div>
