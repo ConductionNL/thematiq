@@ -115,9 +115,11 @@ describe('same-shell-every-page 6.3: the app pages as the boards draw them', () 
 			width: 'auto',
 			'max-width': '560px',
 			'margin-inline': 'auto',
+			contain: 'inline-size',
 		})
 		expect(declsOf('css/header-workplace.css', `${PINNED} .header-end`)).toEqual({
-			'min-width': '0',
+			'flex-shrink': '1000',
+			'min-width': 'min-content',
 			'padding-inline-start': '16px !important',
 		})
 		expect(
@@ -142,6 +144,43 @@ describe('same-shell-every-page 6.3: the app pages as the boards draw them', () 
 			'text-overflow': 'ellipsis',
 			'white-space': 'nowrap',
 		})
+	})
+
+	it('a tablet bar folds the pins: the start joins the bar, the pin row shrinks and clips (REVIEW-THEMATIQ 16)', () => {
+		const PINNED = 'body:not(#body-login) #header:has(.thematiq-app-pins__pin)'
+		const css = fs.readFileSync(path.join(ROOT, 'css/header-workplace.css'), 'utf8')
+		const found = {}
+		postcss.parse(css).walkRules((rule) => {
+			const parent = rule.parent
+			if (parent?.type !== 'rule' || parent.selector !== '& .header-start') {
+				return
+			}
+			if (parent.parent?.selector.replace(/\s+/g, ' ').trim() !== PINNED) {
+				return
+			}
+			rule.walkDecls((d) => {
+				found[rule.selector + ' ' + d.prop] = d.value
+			})
+			parent.walkDecls((d) => {
+				if (d.parent === parent) {
+					found['start ' + d.prop] = d.value + (d.important ? ' !important' : '')
+				}
+			})
+		})
+		expect(found).toMatchObject({
+			'start display': 'contents !important',
+			'& > * flex-shrink': '0',
+			'& > .thematiq-app-pins flex': '0 1 auto',
+			'& > .thematiq-app-pins flex-wrap': 'wrap',
+			'& > .thematiq-app-pins min-width': '0',
+			'& > .thematiq-app-pins height': '40px',
+			'& > .thematiq-app-pins overflow': 'clip',
+		})
+		expect(css).toMatch(/& \[data-thematiq-folded\] \{\s*visibility: hidden;/)
+		const js = fs.readFileSync(path.join(ROOT, 'js/app-menu.js'), 'utf8')
+		expect(js).toMatch(/fold: function \(\)/)
+		expect(js).toMatch(/a\.inert = folded/)
+		expect(js).toMatch(/new ResizeObserver/)
 	})
 
 	it('a bar of 1240px or narrower draws named pins as their icon (REVIEW-THEMATIQ 16)', () => {

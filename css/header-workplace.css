@@ -138,14 +138,13 @@ body:not(#body-login) #header .unified-search-menu {
  * field (REVIEW-THEMATIQ 16), and so did the third and fourth icon pin at
  * 1440px. Here the field stays in the flow of the bar's end: its auto margins
  * centre it in the room between the last pin and the bell, 16px away from the
- * pins at least, and it shrinks before it would touch them. The bar's end may
- * shrink below its content's width, so the field gives way before the bell,
- * the contacts and the avatar would run off the window's edge.
+ * pins at least, and it shrinks to 160px before the pins fold (below).
  * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-lays-the-bar-out-as-dqkop */
 body:not(#body-login)
 	#header:has(.thematiq-app-pins__pin)
 	.header-end {
-	min-width: 0;
+	flex-shrink: 1000;
+	min-width: min-content;
 	padding-inline-start: 16px !important;
 }
 
@@ -158,6 +157,7 @@ body:not(#body-login)
 	width: auto;
 	max-width: 560px;
 	margin-inline: auto;
+	contain: inline-size;
 }
 
 /* Only the field gives way: the quick-add button, the bell, the contacts and
@@ -184,6 +184,38 @@ body:not(#body-login)
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
+}
+
+/* A tablet folds the pins: see bar.fold in js/app-menu.js. */
+body:not(#body-login) #header:has(.thematiq-app-pins__pin) {
+	& .header-start {
+		display: contents !important;
+
+		& > * {
+			flex-shrink: 0;
+			align-self: center;
+		}
+
+		& > .thematiq-app-pins {
+			flex: 0 1 auto;
+			flex-wrap: wrap;
+			row-gap: 8px;
+			min-width: 0;
+			height: 40px;
+			overflow: clip;
+			overflow-clip-margin: 4px;
+		}
+	}
+
+	& [data-thematiq-folded] {
+		visibility: hidden;
+	}
+
+	@media (max-width: 800px) {
+		& .unified-search-menu {
+			min-width: 120px;
+		}
+	}
 }
 
 /* With the names next to the pinned apps (menu.topBarTitles), the field is

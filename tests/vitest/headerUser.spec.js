@@ -147,7 +147,7 @@ describe('the workplace bar sheet', () => {
 		rule.walkDecls((decl) => {
 			decls[decl.prop] = decl.value
 		})
-		rules.push({ selector: rule.selector.replace(/\s+/g, ' '), decls })
+		rules.push({ selector: rule.selector.replace(/\s+/g, ' '), decls, node: rule })
 	})
 
 	it('hides the avatar and stretches the menu button only once the label is there', () => {
@@ -181,7 +181,19 @@ describe('the workplace bar sheet', () => {
 	})
 
 	it('never reaches the login page', () => {
+		// A nested rule is guarded by the rule it sits in.
+		const guarded = (rule) => {
+			for (let node = rule.node.parent; node; node = node.parent) {
+				if (node.type === 'rule') {
+					return true
+				}
+			}
+			return false
+		}
 		for (const rule of rules) {
+			if (guarded(rule)) {
+				continue
+			}
 			for (const selector of rule.selector.split(',')) {
 				expect(
 					/body:not\(#body-login\)|#header \.thematiq-user-chip/.test(

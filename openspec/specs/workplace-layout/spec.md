@@ -534,8 +534,10 @@ While the header style resolves to `workplace`, the bar MUST be padded 14px at t
 the end with no gap between its parts. The search field MUST be 560px wide and centred in the bar's
 content box; below 1240px it MUST follow the grid button and shrink. With apps pinned in the bar, the
 field MUST instead stay in the flow of the bar's end, centred in the room between the last pin and the
-bell, at least 16px after the last pin, and only the field MUST shrink (to 160px at most) so every part
-of the bar stays inside the window; below 1240px a named pin MUST draw its icon only. The bell and the contacts menu
+bell, at least 16px after the last pin, and only the field MUST shrink (to 160px at most, 120px at
+800px or narrower) so every part of the bar stays inside the window; below 1240px a named pin MUST draw
+its icon only. Once the field is at that minimum the pins MUST fold from the end: a pin that no longer
+fits MUST leave the bar's view, the tab order and the accessibility tree, and stays in the apps menu. The bell and the contacts menu
 MUST be 44px round buttons with 22px icons, 6px apart, and a 1px by 28px divider in the border
 colour MUST stand before the person. A brand block an app draws at the start of the bar MUST show its
 caption in the muted text colour and its divider in the border colour. Every colour MUST read a
@@ -572,6 +574,13 @@ token.
 - GIVEN the pinned apps shown with their names and a window of 1240px or narrower
 - WHEN the bar renders
 - THEN each pin MUST draw its icon only, keep its name as accessible name and show it in the tooltip
+- AND no part of the bar MUST overlap another or reach past the window's edge
+
+#### Scenario: A tablet bar folds the pins that do not fit
+@e2e tests/e2e/spec-coverage/top-bar-named-pins-room.spec.ts; static file check: tests/vitest/sameShellCompdiff.spec.js
+- GIVEN the workplace header style, four pinned apps and a window of 768px to 900px
+- WHEN any page renders
+- THEN the pins that do not fit MUST be hidden and inert, every shown pin MUST end at least 16px before the search field
 - AND no part of the bar MUST overlap another or reach past the window's edge
 
 #### Scenario: An app's own search takes the field's place
