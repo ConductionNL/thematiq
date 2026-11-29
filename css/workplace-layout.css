@@ -207,11 +207,13 @@ body:not(#body-login) {
  * read from the body so an app that redeclares `--color-main-background`
  * locally does not move it. Dashboard canvases stay on the page ground: core
  * Dashboard (the design system's transparent panel) and a Conduction app that
- * asks nextcloud-vue for the page ground (`.cn-app-root--page-ground`). No
- * app sheet sets the ground any more.
+ * asks nextcloud-vue for the page ground (`.cn-app-root--page-ground`). The
+ * settings pages are card canvases too: every admin and personal settings
+ * board (TqTheming and the other Tq boards) draws its cards on the page
+ * ground, so `.app-settings` keeps it. No app sheet sets the ground any more.
  * @spec openspec/specs/workplace-layout/spec.md#requirement-every-app-s-content-panel-has-one-ground */
 :where(body:not(#body-login))
-	:is(#content, #content-vue):not(.app-dashboard)
+	:is(#content, #content-vue):not(.app-dashboard):not(.app-settings)
 	#app-content-vue:not(.cn-app-root--page-ground *) {
 	background-color: var(
 		--thematiq-global-color-main-background,
