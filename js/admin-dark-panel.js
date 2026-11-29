@@ -397,6 +397,40 @@
 	 * @param {boolean} dark Whether it draws the dark variant.
 	 * @return {HTMLElement} The card.
 	 */
+	/**
+	 * The logo a preview's top bar shows, as a CSS image: the set's own logo
+	 * from the token file it draws (in dark, the dark logo the generated file
+	 * names), else the logo the page itself carries. TqDonker draws the light
+	 * logo in Light and the dark logo in Dark; without a dark logo the light
+	 * one stays, because the dark file then names none and the page's is used.
+	 * A token file names its logo relative to itself, so the url is resolved
+	 * against that file's address.
+	 *
+	 * @param {Object<string,string>} tokens The token file's declarations.
+	 * @param {string} folder The file's folder in the app, e.g. `css/tokens/`.
+	 * @return {string} A `url("...")` value, or '' when there is no logo.
+	 * @spec openspec/specs/admin-settings/spec.md
+	 */
+	function logoImage(tokens, folder) {
+		var named = /url\(\s*['"]?([^'")]+)['"]?\s*\)/.exec(
+			tokens['--nldesign-logo-url'] || '',
+		)
+		if (named !== null && /^(data:|https?:|\/)/.test(named[1])) {
+			return 'url("' + named[1] + '")'
+		}
+		if (named !== null && window.OC !== undefined) {
+			var base = new URL(
+				window.OC.linkTo('thematiq', folder + 'x.css'),
+				window.location.href,
+			)
+			return 'url("' + new URL(named[1], base).href + '")'
+		}
+		var page = getComputedStyle(document.documentElement)
+			.getPropertyValue('--nldesign-logo-url')
+			.trim()
+		return page !== '' && page !== 'none' ? page : ''
+	}
+
 	function preview(title, note, tokens, dark) {
 		var page = getComputedStyle(document.body)
 		var pick = function (name, fallback) {
@@ -492,7 +526,15 @@
 			pick('--nldesign-color-button-primary-text', 'inherit'),
 		)
 		var bar = el('div', 'thematiq-dark-panel__bar-row')
-		bar.appendChild(el('span', 'thematiq-preview__logo'))
+		var logo = el('span', 'thematiq-preview__logo')
+		var image = logoImage(
+			tokens,
+			dark === true ? 'css/tokens/dark/' : 'css/tokens/',
+		)
+		if (image !== '') {
+			logo.style.backgroundImage = image
+		}
+		bar.appendChild(logo)
 		bar.appendChild(el('strong', '', tr('Files')))
 		bar.appendChild(el('span', 'thematiq-preview__spacer'))
 		bar.appendChild(el('span', 'thematiq-preview__avatar', initials()))
