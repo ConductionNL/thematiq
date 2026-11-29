@@ -116,7 +116,7 @@ html[data-thematiq-open-panel]
 	border-radius: 12px;
 	background: var(
 			--nl-color-orange-light,
-			color-mix(in srgb, var(--color-warning-hover) 35%, var(--color-main-background))
+			color-mix(in srgb, var(--color-warning) 12%, var(--color-main-background))
 		) !important;
 	color: var(--nl-color-orange-text, var(--color-warning-text, var(--color-warning)));
 	font-size: 13px;
@@ -841,7 +841,7 @@ html[data-thematiq-open-panel]
 		--nldesign-component-status-badge-warning-background-color,
 		var(
 			--nl-color-orange-light,
-			color-mix(in srgb, var(--color-warning-hover) 35%, var(--color-main-background))
+			color-mix(in srgb, var(--color-warning) 12%, var(--color-main-background))
 		)
 	) !important;
 	color: var(
@@ -1239,7 +1239,7 @@ html[data-thematiq-open-panel]
 	border-radius: 8px;
 	background: var(
 			--nl-color-orange-light,
-			color-mix(in srgb, var(--color-warning-hover) 35%, var(--color-main-background))
+			color-mix(in srgb, var(--color-warning) 12%, var(--color-main-background))
 		) !important;
 	color: var(--nl-color-orange-text, var(--color-warning-text, var(--color-warning)));
 	font-size: 14px;
@@ -2267,7 +2267,7 @@ html[data-thematiq-open-panel]
 		--nldesign-component-status-badge-warning-background-color,
 		var(
 			--nl-color-orange-light,
-			color-mix(in srgb, var(--color-warning-hover) 35%, var(--color-main-background))
+			color-mix(in srgb, var(--color-warning) 12%, var(--color-main-background))
 		)
 	) !important;
 	color: var(
@@ -2307,7 +2307,7 @@ html[data-thematiq-open-panel]
 		--nldesign-component-status-badge-warning-background-color,
 		var(
 			--nl-color-orange-light,
-			color-mix(in srgb, var(--color-warning-hover) 35%, var(--color-main-background))
+			color-mix(in srgb, var(--color-warning) 12%, var(--color-main-background))
 		)
 	) !important;
 	color: var(
@@ -3383,7 +3383,7 @@ html[data-thematiq-open-panel]
 		--nldesign-component-status-badge-warning-background-color,
 		var(
 			--nl-color-orange-light,
-			color-mix(in srgb, var(--color-warning-hover) 35%, var(--color-main-background))
+			color-mix(in srgb, var(--color-warning) 12%, var(--color-main-background))
 		)
 	) !important;
 	color: var(
