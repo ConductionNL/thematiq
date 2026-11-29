@@ -2,8 +2,7 @@
  * Environment marker (the TqOmgevingsmarkering board), the panel of the
  * Theming page at #environment. The environment is read-only and the template
  * writes everything the panel says about it; this script puts the template's
- * line in the header, shows a copy of the overview's Documentation link and
- * gives the three marker previews the set's emblem, as the top bar has it.
+ * line in the header and gives the three marker previews the set's emblem, as the top bar has it.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -70,15 +69,6 @@
 					'.thematiq-environment-panel__line',
 				)
 				return line !== null ? line.textContent.trim() : ''
-			},
-			actions: function () {
-				var docs = document.getElementById('nldesign-doc-link')
-				if (docs === null) {
-					return []
-				}
-				var link = docs.cloneNode(true)
-				link.removeAttribute('id')
-				return [link]
 			},
 		})
 	}

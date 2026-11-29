@@ -7,8 +7,9 @@
  * The page header of the Theming page as TqTheming draws it
  * (openspec/changes/admin-pages-as-the-tq-boards). The actions keep their ids:
  * js/admin.js binds them and points Documentation at the docs of the chosen
- * set's design system. Under the header the tab strip of the page; an admin
- * page carries no buildiq square.
+ * set's design system; Documentation is the head's one action. Under the header
+ * the tab strip of the page and the row that holds the open tab's actions; an
+ * admin page carries no buildiq square.
  *
  * @var \OCP\IL10N $l
  */
@@ -21,10 +22,6 @@ style('thematiq', 'admin-page');
 			<?php p($l->t('Themes and appearance')); ?>
 		</h1>
 		<div class="thematiq-page-header__actions">
-			<button type="button" id="nldesign-preview-btn" class="thematiq-page-header__action">
-				<span class="thematiq-page-header__icon thematiq-page-header__icon--preview" aria-hidden="true"></span>
-				<?php p($l->t('Preview in my session')); ?>
-			</button>
 			<a href="<?php p(\OCA\Thematiq\Settings\Admin::DEFAULT_DOCUMENTATION_URL); ?>" id="nldesign-doc-link"
 				class="thematiq-page-header__action button" target="_blank" rel="noopener noreferrer">
 				<span class="thematiq-page-header__icon thematiq-page-header__icon--external" aria-hidden="true"></span>
@@ -146,3 +143,5 @@ $thematiqTabPanels = [
 	<?php } ?>
 </nav>
 <?php } ?>
+<!-- The row under the head: the open panel's actions (js/admin-panels.js). -->
+<div class="thematiq-tab-actions" id="thematiq-tab-actions"></div>

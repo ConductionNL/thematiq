@@ -134,6 +134,13 @@ if ($_['mockUi'] === true) {
 	     URL fragment (#general, #nextcloud, #sets, #layout, #typography, #tokens, #groups, #log).
 	     The panels below belong to the tab whose row lists them (page-header.php). -->
 	<div class="thematiq-tab" id="thematiq-tab-general" data-thematiq-tab="general" role="tabpanel" aria-labelledby="thematiq-tab-button-general">
+	<!-- General's row under the head, as TqTheming draws it. -->
+	<div class="thematiq-tab-actions" id="thematiq-general-actions">
+		<button type="button" id="nldesign-preview-btn" class="thematiq-page-header__action">
+			<span class="thematiq-page-header__icon thematiq-page-header__icon--preview" aria-hidden="true"></span>
+			<?php p($l->t('Preview in my session')); ?>
+		</button>
+	</div>
 	<!-- The version card (first-time-setup REQ-TQFS-012, board TqSetupOpnieuw): filled and wired by
 	     js/admin-version-card.js from GET /api/setup/status. -->
 	<section class="thematiq-card thematiq-version-card" id="thematiq-version-card" aria-labelledby="thematiq-version-card-title">

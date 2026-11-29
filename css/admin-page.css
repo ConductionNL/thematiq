@@ -37,9 +37,10 @@
 	gap: 10px;
 }
 
-/* Nextcloud's core rules style every button and link; the header's actions
- * take the board's outlined look with a selector that outranks them. */
-#thematiq-page-header .thematiq-page-header__action {
+/* Nextcloud's core rules style every button and link; the actions of the head
+ * and of the row under the strip take the board's outlined look with a selector
+ * that outranks them. */
+:is(#thematiq-page-header, .thematiq-tab-actions) .thematiq-page-header__action {
 	display: inline-flex;
 	box-sizing: border-box;
 	align-items: center;
@@ -60,13 +61,33 @@
 	cursor: pointer;
 }
 
-#thematiq-page-header .thematiq-page-header__action:hover {
+:is(#thematiq-page-header, .thematiq-tab-actions)
+	.thematiq-page-header__action:hover {
 	background: var(--color-background-hover);
 }
 
-#thematiq-page-header .thematiq-page-header__action:focus-visible {
+:is(#thematiq-page-header, .thematiq-tab-actions)
+	.thematiq-page-header__action:focus-visible {
 	outline: 2px solid var(--nldesign-color-primary, var(--color-primary-element));
 	outline-offset: 2px;
+}
+
+/* The row under the strip: a tab's or an open panel's actions, at the right,
+ * as TqTheming and TqLayout draw them. Empty, it takes no room. */
+.thematiq-tab-actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: 10px;
+	margin: 16px 27px 0;
+}
+
+#thematiq-tab-actions:empty {
+	display: none;
+}
+
+#thematiq-general-actions {
+	margin: 0 0 16px;
 }
 
 /* The tab strip under the header, as launchpad's admin page draws it

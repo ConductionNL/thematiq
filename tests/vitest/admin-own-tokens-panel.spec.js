@@ -16,7 +16,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const PAGE = `
 	<section id="thematiq-page-header">
 		<h1 class="thematiq-page-header__title">Themes and appearance</h1>
-		<div class="thematiq-page-header__actions"></div>
+		<div class="thematiq-tab-actions" id="thematiq-tab-actions"></div>
 		<nav class="thematiq-page-header__crumbs"></nav>
 		<p class="thematiq-page-header__intro"></p>
 	</section>
@@ -100,9 +100,7 @@ describe('Own tokens panel', () => {
 		document
 			.getElementById('nldesign-deprecation-add')
 			.addEventListener('click', deprecate)
-		const buttons = document.querySelectorAll(
-			'.thematiq-page-header__actions button',
-		)
+		const buttons = document.querySelectorAll('#thematiq-tab-actions button')
 		expect(Array.from(buttons).map((b) => b.textContent)).toEqual([
 			'Deprecate token',
 			'Add token',

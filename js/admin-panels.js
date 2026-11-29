@@ -4,7 +4,8 @@
  *
  * A panel is `<section class="thematiq-panel" data-thematiq-panel="<hash>" hidden>`
  * in templates/settings/admin.php. While it is open the overview is hidden,
- * the page header shows the panel's title, breadcrumb, line and actions, and
+ * the page header shows the panel's title, breadcrumb and line, the row under
+ * the strip (#thematiq-tab-actions) its actions, and
  * each `data-thematiq-slot="<id>"` in the panel borrows that control's option
  * from the overview; closing gives everything back. The hash makes the
  * browser's back button and deep links work.
@@ -12,7 +13,7 @@
  * `window.ThematiqPanels.register(hash, {title, crumbs, intro, actions, onOpen, onClose})`
  * describes a panel. `crumbs` are the steps between Thematiq and the page itself, which
  * the breadcrumb names `crumb` (the title when left out);
- * `intro` is the line under them, text or nodes; `actions` returns the header buttons.
+ * `intro` is the line under them, text or nodes; `actions` returns the buttons of the row under the strip.
  * A panel about one thing (one token set) is opened as `#<hash>/<argument>`; its
  * functions and `onOpen(section, argument)` receive the argument.
  *
@@ -39,7 +40,7 @@
 	}
 
 	/**
-	 * The page header's parts.
+	 * The page header's parts, and the row under the strip that holds a panel's actions.
 	 *
 	 * @return {object|null} The title, breadcrumb, line and actions, or null without a header.
 	 */
@@ -52,7 +53,7 @@
 			title: root.querySelector('.thematiq-page-header__title'),
 			crumbs: root.querySelector('.thematiq-page-header__crumbs'),
 			intro: root.querySelector('.thematiq-page-header__intro'),
-			actions: root.querySelector('.thematiq-page-header__actions'),
+			actions: document.getElementById('thematiq-tab-actions'),
 		}
 	}
 

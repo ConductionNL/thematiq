@@ -2,8 +2,8 @@
  * @vitest-environment jsdom
  *
  * The environment marker panel (js/admin-environment-panel.js, the
- * TqOmgevingsmarkering board): the template's line in the header and a copy
- * of the overview's Documentation link, which stays where it was.
+ * TqOmgevingsmarkering board): the template's line in the header; the head's
+ * Documentation link stays in the head and the panel adds no action of its own.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -20,6 +20,7 @@ const PAGE = `
 		<nav class="thematiq-page-header__crumbs"></nav>
 		<p class="thematiq-page-header__intro"></p>
 	</section>
+	<div class="thematiq-tab-actions" id="thematiq-tab-actions"></div>
 	<div id="nldesign-settings">
 		<section class="thematiq-panel" data-thematiq-panel="environment" hidden>
 			<p class="thematiq-environment-panel__line"> Environment: test, set in config.php </p>
@@ -81,12 +82,11 @@ describe('Environment marker panel', () => {
 		).toBe('Environment: test, set in config.php')
 	})
 
-	it('shows a copy of the Documentation link and gives the original back', () => {
-		const link = document.querySelector('.thematiq-page-header__actions a')
-		expect(link.getAttribute('href')).toBe('https://docs.example/thematiq')
-		expect(link.id).toBe('')
-		window.ThematiqPanels.close()
-		expect(document.getElementById('nldesign-doc-link').isConnected).toBe(true)
+	it('keeps Documentation in the head and puts no action in the row under it', () => {
+		expect(
+			document.querySelector('.thematiq-page-header__actions #nldesign-doc-link'),
+		).not.toBeNull()
+		expect(document.getElementById('thematiq-tab-actions').childNodes).toHaveLength(0)
 	})
 
 	it('gives the marker previews the set\'s emblem', () => {

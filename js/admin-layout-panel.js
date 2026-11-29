@@ -2,9 +2,9 @@
  * Layout and options (the TqLayout board), the panel of the Theming page at
  * #layout. js/admin-panels.js opens it and lends it the Layout card's options;
  * this script says under each what the active token set chooses, fills the
- * website and icon facts, and gives the header its Everything follows the
- * theme and Save actions. A choice made in the panel stays in the preview and
- * in the session list until Save in the header puts every waiting choice live
+ * website and icon facts, and gives the row under the strip its Everything
+ * follows the theme and Save actions. A choice made in the panel stays in the
+ * preview and in the session list until Save puts every waiting choice live
  * for everyone; leaving the panel unsaved sets the options back. The overview
  * card still saves each choice at once.
  *
@@ -60,7 +60,7 @@
 	var savedState = {}
 	// True while Save hands the waiting choices to their own save handlers.
 	var releasing = false
-	// The header's Save button of the open panel, or null.
+	// The Save button of the open panel, or null.
 	var saveButton = null
 
 	/**
@@ -927,7 +927,7 @@
 	}
 
 	/**
-	 * The header's actions for this panel: Everything follows the theme, and
+	 * The panel's actions in the row under the strip: Everything follows the theme, and
 	 * Save, which is off while no choice waits.
 	 *
 	 * @return {Array<HTMLElement>} The buttons.

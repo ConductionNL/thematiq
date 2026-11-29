@@ -19,9 +19,9 @@ test.describe('contrast evidence report and dark logo', () => {
 		const section = page.locator('#nldesign-compliance-report')
 		await section.waitFor({ state: 'visible', timeout: 20_000 })
 
-		// The contrast panel offers the downloads as page-header buttons; each
+		// The contrast panel offers the downloads in the row under the strip; each
 		// clicks a hidden link that still carries the export address.
-		const actions = page.locator('.thematiq-page-header__actions')
+		const actions = page.locator('#thematiq-tab-actions')
 		await expect(
 			actions.getByRole('button', { name: 'Download as JSON' }),
 		).toBeVisible()

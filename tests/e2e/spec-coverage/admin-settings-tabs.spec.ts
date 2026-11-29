@@ -147,6 +147,37 @@ test.describe('admin-settings: the Theming page in eight tabs', () => {
 		)
 	}
 
+	test(
+		// @e2e openspec/changes/admin-settings-tabs-boards/specs/admin-settings/spec.md#each-tab-opens-by-its-fragment
+		'the head carries Documentation only; the actions sit in the row under it',
+		async ({ page }) => {
+			const head = page.locator(
+				'#thematiq-page-header .thematiq-page-header__actions',
+			)
+			const row = page.locator('#thematiq-tab-actions')
+
+			await page.goto(THEMING_URL)
+			await expect(page.locator('#thematiq-version-card')).toBeVisible({
+				timeout: 30_000,
+			})
+			await expect(head.locator('a, button')).toHaveText([/Documentation/])
+			await expect(
+				page.locator('#thematiq-general-actions #nldesign-preview-btn'),
+			).toBeVisible()
+			await expect(row).toBeHidden()
+
+			await page.goto(THEMING_URL + '#layout')
+			await expect(row.getByRole('button', { name: 'Save' })).toBeVisible({
+				timeout: 30_000,
+			})
+			await expect(
+				row.getByRole('button', { name: 'Everything follows the theme' }),
+			).toBeVisible()
+			await expect(head.locator('a, button')).toHaveText([/Documentation/])
+			await expect(page.locator('#nldesign-preview-btn')).toBeHidden()
+		},
+	)
+
 	for (const [old, label] of [
 		['appearance', 'Layout'],
 		['more', 'Components and tokens'],

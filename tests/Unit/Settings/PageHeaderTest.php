@@ -78,12 +78,36 @@ class PageHeaderTest extends TestCase {
 	public function testTemplateKeepsTheActionIds(): void {
 		$template = (string)file_get_contents(__DIR__ . '/../../../templates/settings/page-header.php');
 
-		$this->assertStringContainsString(needle: 'id="nldesign-preview-btn"', haystack: $template);
 		$this->assertStringContainsString(needle: 'id="nldesign-doc-link"', haystack: $template);
 		$this->assertStringContainsString(needle: 'Admin::DEFAULT_DOCUMENTATION_URL', haystack: $template);
 		$this->assertStringContainsString(needle: "'Themes and appearance'", haystack: $template);
 		$this->assertStringContainsString(needle: 'aria-current="page"', haystack: $template);
 	}//end testTemplateKeepsTheActionIds()
+
+	/**
+	 * The head carries Documentation only: Preview in my session sits in General's row
+	 * under the head, and a panel's actions go to the row under the strip.
+	 *
+	 * @spec openspec/changes/admin-settings-tabs-boards/specs/admin-settings/spec.md
+	 *
+	 * @return void
+	 */
+	public function testHeadCarriesNoPageLocalActions(): void {
+		$header = (string)file_get_contents(__DIR__ . '/../../../templates/settings/page-header.php');
+		$admin  = (string)file_get_contents(__DIR__ . '/../../../templates/settings/admin.php');
+
+		preg_match(pattern: '/<div class="thematiq-page-header__actions">(.*?)<\/div>/s', subject: $header, matches: $head);
+		$this->assertStringContainsString(needle: 'id="nldesign-doc-link"', haystack: $head[1]);
+		$this->assertStringNotContainsString(needle: '<button', haystack: $head[1]);
+		$this->assertStringContainsString(needle: 'id="thematiq-tab-actions"', haystack: $header);
+
+		$general = strpos(haystack: $admin, needle: 'id="thematiq-tab-general"');
+		$row     = strpos(haystack: $admin, needle: 'id="thematiq-general-actions"');
+		$preview = strpos(haystack: $admin, needle: 'id="nldesign-preview-btn"');
+		$version = strpos(haystack: $admin, needle: 'id="thematiq-version-card"');
+		$this->assertNotFalse($row);
+		$this->assertTrue($general < $row && $row < $preview && $preview < $version);
+	}//end testHeadCarriesNoPageLocalActions()
 
 	/**
 	 * The breadcrumb and the status line share one row, with the middle dot
