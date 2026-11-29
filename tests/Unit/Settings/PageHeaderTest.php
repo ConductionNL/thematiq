@@ -105,8 +105,8 @@ class PageHeaderTest extends TestCase {
 		$row     = strpos(haystack: $admin, needle: 'id="thematiq-general-actions"');
 		$preview = strpos(haystack: $admin, needle: 'id="nldesign-preview-btn"');
 		$version = strpos(haystack: $admin, needle: 'id="thematiq-version-card"');
-		$this->assertNotFalse($row);
-		$this->assertTrue($general < $row && $row < $preview && $preview < $version);
+		$this->assertNotFalse(condition: $row);
+		$this->assertTrue(condition: $general < $row && $row < $preview && $preview < $version);
 	}//end testHeadCarriesNoPageLocalActions()
 
 	/**
