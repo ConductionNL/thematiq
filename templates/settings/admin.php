@@ -667,6 +667,7 @@ if ($_['mockUi'] === true) {
 							<span class="thematiq-panel__fact-hint"><?php p($l->t('Generated from the light tokens, adjustable per token.')); ?></span>
 						</div>
 						<div class="thematiq-panel__fact-value">
+							<span class="thematiq-layout-panel__dark-version" hidden></span>
 							<a href="#dark"><?php p($l->t('Open dark variant')); ?></a>
 						</div>
 					</div>

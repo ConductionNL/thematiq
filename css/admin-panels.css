@@ -192,6 +192,62 @@ html[data-thematiq-open-panel]
 	font-weight: 600 !important;
 }
 
+/* TqLayout: a box option as the board draws it: a native 18px box in the primary colour,
+   the label beside it and the hint under the label. Core's `.checkbox` hides the input
+   and paints a box on the label instead; the panel shows the input itself. */
+#nldesign-settings
+	[data-thematiq-panel='layout']
+	.nldesign-option:has(> input[type='checkbox']) {
+	display: grid;
+	grid-template-columns: 18px minmax(0, 1fr);
+	gap: 3px 10px;
+}
+
+#nldesign-settings
+	[data-thematiq-panel='layout']
+	.nldesign-option
+	> input[type='checkbox'] {
+	position: static;
+	grid-row: 1;
+	grid-column: 1;
+	width: 18px;
+	height: 18px;
+	min-height: 0;
+	margin: 2px 0 0;
+	overflow: visible;
+	clip: auto;
+	opacity: 1;
+	accent-color: var(--color-primary-element);
+	cursor: pointer;
+}
+
+#nldesign-settings
+	[data-thematiq-panel='layout']
+	.nldesign-option:has(> input[type='checkbox'])
+	> label {
+	grid-row: 1;
+	grid-column: 2;
+	padding: 0;
+	cursor: pointer;
+}
+
+#nldesign-settings
+	[data-thematiq-panel='layout']
+	.nldesign-option
+	> input[type='checkbox']
+	+ label::before {
+	display: none;
+}
+
+#nldesign-settings
+	[data-thematiq-panel='layout']
+	.nldesign-option:has(> input[type='checkbox'])
+	> .settings-hint {
+	grid-row: 2;
+	grid-column: 2;
+	padding: 0;
+}
+
 #nldesign-settings .thematiq-panel .thematiq-panel__fact {
 	display: flex;
 	flex-wrap: wrap;
@@ -244,6 +300,11 @@ html[data-thematiq-open-panel]
 	margin: 0;
 	color: var(--color-text-maxcontrast) !important;
 	font-size: 13px;
+}
+
+/* TqLayout: the session card keeps 12 px between its rows, as every aside card of the board. */
+#nldesign-settings .thematiq-panel .thematiq-layout-panel__session {
+	gap: 12px;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-layout-panel__summary {
@@ -328,18 +389,23 @@ html[data-thematiq-open-panel]
 
 #nldesign-settings .thematiq-panel .thematiq-preview__logo {
 	flex: none;
-	width: 48px;
+	width: auto;
+	max-width: 120px;
 	height: 22px;
-	background: var(--image-logoheader, var(--image-logo, none)) left center /
-		contain no-repeat;
+}
+
+#nldesign-settings .thematiq-panel span.thematiq-preview__logo {
+	width: 48px;
+}
+
+#nldesign-settings .thematiq-panel .thematiq-preview__logo--emblem {
+	height: 24px;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-preview__icon {
-	width: 16px;
-	height: 16px;
-	border-radius: 4px;
-	background: currentColor;
-	opacity: 0.85;
+	flex: none;
+	width: 18px;
+	height: 18px;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-preview__spacer {
@@ -387,8 +453,19 @@ html[data-thematiq-open-panel]
 	font-weight: 700;
 }
 
+#nldesign-settings .thematiq-panel .thematiq-preview__person {
+	display: flex;
+	flex-direction: column;
+	line-height: 1.1;
+}
+
 #nldesign-settings .thematiq-panel .thematiq-preview__user {
 	font-size: 11px;
+}
+
+#nldesign-settings .thematiq-panel .thematiq-preview__role {
+	font-size: 10px;
+	color: var(--color-text-maxcontrast);
 }
 
 #nldesign-settings .thematiq-panel .thematiq-preview__body {
