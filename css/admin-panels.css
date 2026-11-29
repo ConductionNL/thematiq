@@ -1659,6 +1659,38 @@ html[data-thematiq-open-panel]
 	) !important;
 }
 
+/* TqAiAssistent's preview: a small upper-case label over the mark, both on
+ * the preview's own ground (no white band behind the label). */
+#nldesign-settings .thematiq-panel .thematiq-assistant-panel__preview > * {
+	background: transparent !important;
+}
+
+#nldesign-settings .thematiq-panel .thematiq-assistant-panel__preview > .thematiq-panel__fact-hint {
+	color: var(--color-text-maxcontrast);
+	font-size: 11px !important;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+
+/* The mark as the boards draw it, in the preview and in the sample panel's
+ * footer: an 18px logo beside the name in 13px, on one line. */
+#nldesign-settings .thematiq-panel .nldesign-assistant-mark-sample {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+	font-size: 13px;
+	line-height: 1.3;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-assistant-mark-sample img {
+	flex: none;
+	width: auto;
+	height: 18px !important;
+	margin: 0 !important;
+}
+
 #nldesign-settings
 	.thematiq-assistant-panel
 	.thematiq-fonts-panel__field
@@ -1732,7 +1764,8 @@ html[data-thematiq-open-panel]
 	display: block;
 	align-self: flex-start;
 	box-sizing: border-box;
-	max-width: 80%;
+	/* 306px in the board's 380px panel: the panel's 14px padding and 32px aside. */
+	max-width: calc(100% - 46px);
 	padding: 10px 12px;
 	border-radius: 12px;
 	background: var(--color-background-hover) !important;
