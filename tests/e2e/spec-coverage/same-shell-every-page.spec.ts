@@ -304,4 +304,51 @@ test.describe('the same shell on every page', () => {
 			})),
 		)
 	})
+
+	/*
+	 * LaunchPad's Marketplace renders the standard app navigation since
+	 * launchpad standard-navigation-on-app-pages (REQ-SHELL-020, its task
+	 * 4.3): it is measured against Deck's, which no app of ours draws.
+	 */
+	test("@e2e LaunchPad's Marketplace has Deck's navigation", async ({ page, browser }) => {
+		await page.goto(PERSONAL, { waitUntil: 'domcontentloaded' })
+		const absent: string[] = []
+		for (const app of ['launchpad', 'deck']) {
+			if (!(await appEnabled(page, app))) {
+				absent.push(app)
+			}
+		}
+		test.skip(absent.length > 0, `not installed on this instance: ${absent.join(', ')}`)
+
+		/** The navigation's width, an entry's height and the active entry's look. */
+		const measure = async (url: string) => {
+			await page.goto(url, { waitUntil: 'domcontentloaded' })
+			await page.waitForLoadState('load')
+			const nav = page.locator('#app-navigation-vue')
+			await expect(nav).toBeVisible({ timeout: 30_000 })
+			await expect(nav.locator('.app-navigation-entry.active').first()).toBeVisible({ timeout: 30_000 })
+			await layoutHolds(page)
+			return nav.evaluate((el) => {
+				const entry = el.querySelector('.app-navigation-entry') as HTMLElement | null
+				const active = el.querySelector('.app-navigation-entry.active') as HTMLElement | null
+				const style = active ? getComputedStyle(active) : null
+				return {
+					width: Math.round(el.getBoundingClientRect().width),
+					rowHeight: entry ? Math.round(entry.getBoundingClientRect().height) : null,
+					activeBackground: style ? style.backgroundColor : null,
+					activeRadius: style ? style.borderRadius : null,
+				}
+			})
+		}
+
+		await withThemeState(browser, { tokenSet: 'zuiddrecht' }, async () => {
+			await page.setViewportSize({ width: 1440, height: 900 })
+			const store = await measure('/index.php/apps/launchpad/store')
+			const deck = await measure('/index.php/apps/deck/')
+			expect(store.width, 'navigation width').toBe(deck.width)
+			expect(store.rowHeight, 'entry height').toBe(deck.rowHeight)
+			expect(store.activeBackground, 'selected entry background').toBe(deck.activeBackground)
+			expect(store.activeRadius, 'selected entry radius').toBe(deck.activeRadius)
+		})
+	})
 })
