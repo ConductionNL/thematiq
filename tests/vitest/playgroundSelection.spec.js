@@ -176,11 +176,15 @@ describe('component instrument: the URL hash', () => {
 		expect(playground.hashIn(null, 'status', 'primary-button')).toBe(
 			'#preview=status/primary-button',
 		)
-		expect(playground.hashIn('layout', 'content', playground.FULL_VIEW)).toBeNull()
+		expect(
+			playground.hashIn('layout', 'content', playground.FULL_VIEW),
+		).toBeNull()
 	})
 
 	it('leaves the hash of a panel that does not hold the preview alone', () => {
-		expect(playground.hashIn('groups', 'content', playground.FULL_VIEW)).toBeNull()
+		expect(
+			playground.hashIn('groups', 'content', playground.FULL_VIEW),
+		).toBeNull()
 		expect(playground.hashIn('own-sets', 'status', 'primary-button')).toBeNull()
 	})
 
