@@ -375,15 +375,6 @@
 }
 
 /*
- * With a card open the navigation folds to the shared 64px rail
- * (css/workplace-layout.css), as TbCard draws it; the board keeps the room.
- * This sheet only says when.
- */
-:is(#content, #content-vue).app-deck:has(#app-sidebar-vue) {
-	--thematiq-rail: 1;
-}
-
-/*
  * Pass three, measured against TbBoard frame (a) at 1440px.
  *
  * A column heading is a status dot, the name, the number of cards in a
@@ -396,9 +387,13 @@
  */
 
 /* The status colours OpenProject gives its statuses, fill and ring; and the
- * mark js/workplace-apps.js waits for before it draws Deck's card faces. */
+ * mark js/workplace-apps.js waits for before it draws Deck's card faces.
+ * With a card open the navigation folds to the shared 64px rail
+ * (css/workplace-layout.css), as TbCard draws it: Deck declares the fold,
+ * the shared rule folds it while the sidebar is open. */
 :root {
 	--thematiq-app-layer: deck;
+	--thematiq-nav-fold: sidebar;
 	--thematiq-deck-status-new: #c3fae8;
 	--thematiq-deck-status-new-ring: #7bf4cc;
 	--thematiq-deck-status-progress: #66d9e8;
