@@ -754,7 +754,7 @@ if ($_['mockUi'] === true) {
 						</div>
 					</div>
 					<div class="thematiq-set-panel__frame" aria-hidden="true">
-						<div class="thematiq-set-panel__frame-bar"><span class="thematiq-set-panel__frame-app"><span class="thematiq-set-panel__frame-logo"></span><?php p($l->t('Cases')); ?></span><span class="thematiq-set-panel__frame-user">PJ</span></div>
+						<div class="thematiq-set-panel__frame-bar"><img class="thematiq-set-panel__frame-emblem" alt="" hidden><span class="thematiq-set-panel__frame-app"><?php p($l->t('Cases')); ?></span><span class="thematiq-set-panel__frame-user">PJ</span></div>
 						<div class="thematiq-set-panel__frame-body">
 							<div class="thematiq-set-panel__frame-nav">
 								<span class="thematiq-set-panel__frame-active"><?php p($l->t('All cases')); ?></span>

@@ -308,7 +308,7 @@
 
 	/**
 	 * The name a set gives a colour: the label of its own palette token with
-	 * that value (`--zuiddrecht-color-red` is Red), else the colour itself.
+	 * that value (`--zuiddrecht-color-red` is Red), else null.
 	 * TqTokenSet's brand stripe names its colours so: Red, blue, red.
 	 *
 	 * @param {string} colour The colour, as #rrggbb.
@@ -324,6 +324,29 @@
 			)
 		})
 		return found.length > 0 ? labelOf(found[0]).toLowerCase() : null
+	}
+
+	/**
+	 * The brand stripe's colours as words: by the set's palette names when
+	 * each has one (Red, blue, red), else as their hex values.
+	 *
+	 * @param {Array<string>} colours The colours, as #rrggbb.
+	 * @return {string} The list.
+	 * @spec openspec/specs/admin-settings/spec.md
+	 */
+	function stripeColours(colours) {
+		var names = colours.map(function (colour) {
+			return paletteName(colour, state.tokens)
+		})
+		if (names.indexOf(null) !== -1) {
+			return colours
+				.map(function (colour) {
+					return colour.toUpperCase()
+				})
+				.join(', ')
+		}
+		var text = names.join(', ')
+		return text.charAt(0).toUpperCase() + text.slice(1)
 	}
 
 	/**
@@ -730,33 +753,38 @@
 	}
 
 	/**
-	 * The set's logo as a CSS image, from the token file that names it
-	 * (relative to that file), else the page's own logo; '' for none.
-	 * TqTokenSet draws the logo before the app name in the sample's top bar.
+	 * The emblem at the start of the sample's top bar, as the workplace bar draws
+	 * it: the active set's emblem from the capabilities, shown only while the
+	 * panel shows the active set; hidden otherwise.
 	 *
-	 * @param {Object<string,string>} tokens The file's declarations.
-	 * @param {string} folder The file's folder in the app, e.g. `css/tokens/`.
-	 * @return {string} A `url("...")` value, or ''.
-	 * @spec openspec/specs/admin-settings/spec.md
+	 * @param {HTMLElement} frame The sample.
+	 * @return {void}
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-each-tool-is-the-page-or-panel-its-board-draws-req-aset-103
 	 */
-	function logoImage(tokens, folder) {
-		var named = /url\(\s*['"]?([^'")]+)['"]?\s*\)/.exec(
-			tokens['--nldesign-logo-url'] || '',
-		)
-		if (named !== null && /^(data:|https?:|\/)/.test(named[1])) {
-			return 'url("' + named[1] + '")'
+	function drawEmblem(frame) {
+		var img = frame.querySelector('.thematiq-set-panel__frame-emblem')
+		if (img === null) {
+			return
 		}
-		if (named !== null && window.OC !== undefined) {
-			var base = new URL(
-				window.OC.linkTo('thematiq', folder + 'x.css'),
-				window.location.href,
-			)
-			return 'url("' + new URL(named[1], base).href + '")'
+		var caps = {}
+		try {
+			caps =
+				window.OCP.InitialState.loadState('core', 'capabilities', {}) || {}
+		} catch (e) {
+			caps = {}
 		}
-		var page = getComputedStyle(document.documentElement)
-			.getPropertyValue('--nldesign-logo-url')
-			.trim()
-		return page !== '' && page !== 'none' ? page : ''
+		var logos = (caps.nldesign && caps.nldesign.logos) || {}
+		var src =
+			state.id === activeId() && typeof logos.emblem === 'string'
+				? logos.emblem
+				: ''
+		if (src === '') {
+			img.removeAttribute('src')
+			img.hidden = true
+			return
+		}
+		img.src = src
+		img.hidden = false
 	}
 
 	/**
@@ -813,6 +841,10 @@
 			),
 			'--frame-muted': pick(['--nldesign-color-text-muted'], '#5e6168'),
 			'--frame-line': pick(['--nldesign-color-border'], '#e4e6ea'),
+			'--frame-control-line': pick(
+				['--nldesign-color-border-dark'],
+				'#828a95',
+			),
 			'--frame-link': pick(
 				['--nldesign-color-link', '--nldesign-color-primary'],
 				'#3669a5',
@@ -872,14 +904,7 @@
 		Object.keys(vars).forEach(function (name) {
 			frame.style.setProperty(name, vars[name])
 		})
-		var logo = frame.querySelector('.thematiq-set-panel__frame-logo')
-		if (logo !== null) {
-			var darkLogo = dark && state.dark['--nldesign-logo-url'] !== undefined
-			logo.style.backgroundImage = logoImage(
-				darkLogo ? state.dark : state.tokens,
-				darkLogo ? 'css/tokens/dark/' : 'css/tokens/',
-			)
-		}
+		drawEmblem(frame)
 		root.querySelectorAll('.thematiq-set-panel__mode').forEach(
 			function (button) {
 				var pressed = button.dataset.mode === state.mode
@@ -889,29 +914,6 @@
 					&& Object.keys(state.dark).length === 0
 			},
 		)
-	}
-
-	/**
-	 * The brand stripe's colours as words: by the set's palette names when
-	 * each has one (Red, blue, red), else as their hex values.
-	 *
-	 * @param {Array<string>} colours The colours, as #rrggbb.
-	 * @return {string} The list.
-	 * @spec openspec/specs/admin-settings/spec.md
-	 */
-	function stripeColours(colours) {
-		var names = colours.map(function (colour) {
-			return paletteName(colour, state.tokens)
-		})
-		if (names.indexOf(null) !== -1) {
-			return colours
-				.map(function (colour) {
-					return colour.toUpperCase()
-				})
-				.join(', ')
-		}
-		var text = names.join(', ')
-		return text.charAt(0).toUpperCase() + text.slice(1)
 	}
 
 	/**
