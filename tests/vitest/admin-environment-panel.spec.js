@@ -23,6 +23,7 @@ const PAGE = `
 	<div id="nldesign-settings">
 		<section class="thematiq-panel" data-thematiq-panel="environment" hidden>
 			<p class="thematiq-environment-panel__line"> Environment: test, set in config.php </p>
+			<div class="thematiq-environment-panel__samples"><span class="thematiq-environment-panel__logo"></span></div>
 		</section>
 	</div>
 `
@@ -32,6 +33,14 @@ describe('Environment marker panel', () => {
 
 	beforeEach(async () => {
 		window.t = (app, text) => text
+		window.OCP = {
+			InitialState: {
+				loadState: (app, key, fallback) =>
+					app === 'core' && key === 'capabilities'
+						? { nldesign: { logos: { emblem: '/apps/thematiq/img/logos/zuiddrecht-emblem.svg' } } }
+						: fallback,
+			},
+		}
 		window.scrollTo = vi.fn()
 		document.body.innerHTML = PAGE
 		window.history.replaceState(null, '', window.location.pathname)
@@ -59,6 +68,7 @@ describe('Environment marker panel', () => {
 		added = []
 		document.body.innerHTML = ''
 		delete window.ThematiqPanels
+		delete window.OCP
 		delete document.documentElement.dataset.thematiqOpenPanel
 	})
 
@@ -77,5 +87,13 @@ describe('Environment marker panel', () => {
 		expect(link.id).toBe('')
 		window.ThematiqPanels.close()
 		expect(document.getElementById('nldesign-doc-link').isConnected).toBe(true)
+	})
+
+	it('gives the marker previews the set\'s emblem', () => {
+		expect(
+			document
+				.querySelector('.thematiq-environment-panel__samples')
+				.style.getPropertyValue('--thematiq-environment-emblem'),
+		).toBe('url("/apps/thematiq/img/logos/zuiddrecht-emblem.svg")')
 	})
 })

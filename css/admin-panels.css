@@ -3554,6 +3554,34 @@ html[data-thematiq-open-panel]
 	font-size: 14px;
 }
 
+/* The environment as the board's caution pill (TqOmgevingsmarkering): a set
+ * environment is never production, so the chip wears the warning badge with
+ * the server icon, 32 px high, 14 px semibold.
+ * @spec openspec/specs/environment-marker/spec.md */
+#nldesign-settings .thematiq-panel .thematiq-environment-panel__now .nldesign-environment__chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	box-sizing: border-box;
+	height: 32px;
+	padding: 0 12px;
+	border-radius: 16px;
+	background: var(
+		--nldesign-component-status-badge-warning-background-color,
+		color-mix(in srgb, var(--color-warning) 15%, var(--color-main-background))
+	);
+	color: var(
+		--nldesign-component-status-badge-warning-color,
+		var(--color-warning-text)
+	);
+	font-size: 14px;
+	font-weight: 600;
+}
+
+#nldesign-settings .thematiq-panel .thematiq-environment-panel__now .nldesign-environment__chip svg {
+	flex: none;
+}
+
 #nldesign-settings .thematiq-panel .thematiq-environment-panel__box {
 	display: flex;
 	flex-direction: column;
@@ -3561,7 +3589,10 @@ html[data-thematiq-open-panel]
 	padding: 14px 16px;
 	border: 1px dashed var(--color-border-dark);
 	border-radius: 8px;
-	background: var(--color-background-hover) !important;
+	background: var(
+		--nldesign-component-content-surface-background-color,
+		var(--color-background-hover)
+	) !important;
 }
 
 /* The box's sentence sits on the box, not on a white strip of its own. */
@@ -3638,8 +3669,11 @@ html[data-thematiq-open-panel]
 	flex: none;
 	width: 22px;
 	height: 22px;
-	background: var(--image-logo, var(--image-logoheader, none)) center / contain
-		no-repeat !important;
+	background: var(
+			--thematiq-environment-emblem,
+			var(--image-logo, var(--image-logoheader, none))
+		)
+		center / contain no-repeat !important;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-environment-panel__app {
