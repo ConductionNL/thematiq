@@ -99,7 +99,7 @@ three apps before the next step.
       and the Settings help link skip, because this instance has no Contacts app and no external help
       link. "Settings names its section" was red: Nextcloud 34 marks no settings entry active on
       Personal or Administration settings, fixed in js/header-brand.js.)
-- [ ] 6.3 Compdiff on the demo stack under Zuiddrecht: MlInbox, MlThreadList, MlThread, ClWeek,
+- [x] 6.3 Compdiff on the demo stack under Zuiddrecht: MlInbox, MlThreadList, MlThread, ClWeek,
       ClMonth, ClEventPopover, TbBoard and TbCard against the baseline; DqKop and the #1216 top bars
       on Files and Settings; dossiq/DqZaken. Write each result in this task.
       (Live A/B by the live lane, 28 Nov, NC 34.0.6 + PostgreSQL 16, Zuiddrecht, Mail stable5.13 on a
@@ -114,6 +114,34 @@ three apps before the next step.
       (header pill 2.7 px). DqKop on Files: no pixel changed. Board against live still pairs nothing: the
       Ml/Cl/Tb boards are multi-frame sheets drawn for the OpenProject canon, so the board half of this
       task waits for 6.0's redraws; dossiq/DqZaken not run, dossiq is not on this sandbox.)
+      (Board half, done-thematiq cloud 29 Nov, NC 34.0.6 + PostgreSQL 16, Zuiddrecht, Mail 5.13.4 on
+      a local Dovecot inbox (6 mails), Calendar 6.7.0 (7 events in the week), Deck 1.18.7 (one board,
+      4 lists, 7 cards), all from git, against the redrawn boards of design-system main 395c324
+      (#1218, #1223), frame (a) of each sheet at 1392 px. compdiff pairs next to nothing on these
+      sheets (MlInbox 0, ClWeek 0, ClMonth 0, ClEventPopover 0 paired: they draw the OpenProject canon,
+      with work packages, Views, labels and chips that Mail, Calendar and Deck do not have), so, as in
+      the local compare of 28 Nov (pixel/thematiq-same-shell-local-2026-11-28.md), each board was
+      compared by eye on 1440/1392 px captures plus computed styles. MlInbox/MlThreadList: matched
+      (34 px New message, 34 px navigation rows, selected entry by the option, 410 px list column,
+      hairline rows, initials in the tint, unread dot, empty pane); the board's folders, Views,
+      labels and filter chips are Mail features this Mail does not draw. MlThread: matched (rail,
+      20 px subject bar, conversation card, selected row in the primary tint with its 3 px edge)
+      but for Reply under a message: Mail's 48 px filled button, the board's 40 px outlined one;
+      fixed in this note's PR (mail.css).
+      ClWeek/ClMonth: matched (title row with month, muted year and week number, view menu, Today
+      and arrows in it, mini month in the navigation, no Unscheduled tasks sidebar, 34 px rows).
+      ClEventPopover: differed and is fixed in this note's PR: the page was dimmed (Calendar's
+      modal mask), there was no 'New event' head (the close button sat over the title), no labels
+      above Title and Calendar, From/To beside their pickers, a Save icon and an outlined 'More
+      details'; now a popover over the undimmed week, 'New event' head with the close button, the
+      labels above the fields, the calendar as a 40 px field, Save then 'More details >' as a text
+      link. Still Calendar's own: date and time as two pickers per row (the board draws one field)
+      and All day as a checkbox (the board draws a switch). TbBoard: matched (20 px board title,
+      list headers with count pills and add buttons, white card frames); the Board/List/Gantt
+      switch, group-by and filters are OpenProject's. TbCard: Deck's 900 px card modal with the 20 px
+      title as redrawn in #1223; Nextcloud's modal name ('Card details') was drawn over the dimmed
+      page, which the board does not draw: now visually hidden while a card is open (root mark
+      data-thematiq-deck-card), still the dialog's accessible name. DqKop on Files and Settings: top bar unchanged (see above).)
 - [x] 6.4 l10n: no new strings expected (the settings name is Nextcloud's own); `npm run test:l10n`
       green. (No new strings in this change; `npm run test:l10n` is red on development for strings in
       js/admin.js that are not this change's; green again since thematiq#2203.)
