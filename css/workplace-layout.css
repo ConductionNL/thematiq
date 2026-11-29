@@ -401,11 +401,22 @@ body:not(#body-login) {
 			padding: 0 !important;
 		}
 
+		/* A caption sits 18px under the list above it, in every app (Calendar
+		 * wraps each caption in its own list, so Nextcloud's
+		 * `:not(:first-child)` spacing never reaches it); only a caption that
+		 * opens the navigation starts at its top. */
 		& .app-navigation-caption {
 			display: flex !important;
 			flex-wrap: nowrap;
 			align-items: center;
 			gap: 4px;
+			margin-top: 18px;
+		}
+
+		&
+			:is(.app-navigation__body, .app-navigation-list)
+			> .app-navigation-caption:first-child {
+			margin-top: 0;
 		}
 
 		& .app-navigation-caption__name {

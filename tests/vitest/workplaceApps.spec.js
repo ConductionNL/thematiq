@@ -829,7 +829,7 @@ describe('the app sheets hold no shared rule', () => {
 		},
 	)
 
-	it.each(['mail.css', 'deck.css'])(
+	it.each(['mail.css', 'deck.css', 'calendar.css'])(
 		'%s styles no navigation row, caption, panel title or tab on its own',
 		(sheet) => {
 			const strays = []

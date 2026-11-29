@@ -293,15 +293,7 @@
 }
 
 /* The navigation's rows, captions and their buttons are the shared ones
- * (css/workplace-layout.css); a caption sits 18px under the list above it. */
-:is(#content, #content-vue).app-calendar
-	#app-navigation-vue
-	.app-navigation-caption {
-	height: 25px;
-	margin-top: 18px;
-	padding: 0 4px 4px 10px;
-}
-
+ * (css/workplace-layout.css); Calendar sets no caption box of its own. */
 :is(#content, #content-vue).app-calendar
 	#app-navigation-vue
 	.new-event-today-view-section
