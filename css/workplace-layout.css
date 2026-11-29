@@ -202,6 +202,23 @@ body:not(#body-login) {
 	color: var(--color-main-text) !important;
 }
 
+/* The content panel's ground, one rule for every app (REVIEW-THEMATIQ 15,
+ * same shell on every page): the panel is the scheme's main background,
+ * read from the body so an app that redeclares `--color-main-background`
+ * locally does not move it. Dashboard canvases stay on the page ground: core
+ * Dashboard (the design system's transparent panel) and a Conduction app that
+ * asks nextcloud-vue for the page ground (`.cn-app-root--page-ground`). No
+ * app sheet sets the ground any more.
+ * @spec openspec/specs/workplace-layout/spec.md#requirement-every-app-s-content-panel-has-one-ground */
+:where(body:not(#body-login))
+	:is(#content, #content-vue):not(.app-dashboard)
+	#app-content-vue:not(.cn-app-root--page-ground *) {
+	background-color: var(
+		--thematiq-global-color-main-background,
+		var(--color-main-background)
+	) !important;
+}
+
 :where(body:not(#body-login)) #app-content-vue .files-list {
 	margin: 0 24px 24px !important;
 	border: 1px solid var(--color-border) !important;

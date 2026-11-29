@@ -19,13 +19,6 @@
  * panel with its tabs as a strip of folder tabs.
  */
 
-:is(#content, #content-vue).app-deck #app-content-vue {
-	background-color: var(
-		--thematiq-global-color-main-background,
-		var(--color-main-background)
-	) !important;
-}
-
 /* The title row. */
 :is(#content, #content-vue).app-deck .board-wrapper > .controls {
 	min-height: 60px;

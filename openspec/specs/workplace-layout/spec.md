@@ -718,6 +718,25 @@ word set as a quoted CSS variable on the root. It MUST write text only.
 - WHEN a page renders
 - THEN `js/workplace-apps.js` MUST NOT be loaded, and run on its own it MUST change nothing
 
+### Requirement: Every app's content panel has one ground
+While the layout is `light`, one rule in `css/workplace-layout.css` MUST give the content panel
+(`#app-content-vue`) of every app the scheme's main background, read from the body's
+`--thematiq-global-color-main-background`; core Dashboard and a page nextcloud-vue draws on the page
+ground (`.cn-app-root--page-ground`) MUST keep the page ground. No sheet under `css/workplace-apps/`
+MUST set the content panel's ground.
+
+#### Scenario: Calendar, Deck and Files share the panel ground
+@e2e exclude Static file check: tests/vitest/contentGround.spec.js; the live check is the shell audit's panel colour per page
+- GIVEN the light layout
+- WHEN Calendar, Deck or Files renders
+- THEN its content panel MUST carry the main background from the shared rule, and neither app sheet MUST set it
+
+#### Scenario: Dashboard canvases keep the page ground
+@e2e exclude Static file check: tests/vitest/contentGround.spec.js
+- GIVEN the light layout
+- WHEN core Dashboard or a Conduction dashboard page on the page ground renders
+- THEN the shared rule MUST NOT match its content panel
+
 ### Requirement: What stays app-specific is listed (REQ-TQSS-006)
 An app's sheet under `css/workplace-apps/` MUST hold only content that exists in that app:
 - Mail: its New message button mapped to the shared new-item button with a pencil and no refresh

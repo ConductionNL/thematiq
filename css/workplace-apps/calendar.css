@@ -17,13 +17,6 @@
  * text.
  */
 
-:is(#content, #content-vue).app-calendar #app-content-vue {
-	background-color: var(
-		--thematiq-global-color-main-background,
-		var(--color-main-background)
-	) !important;
-}
-
 /* js/workplace-apps.js sets Calendar's words and day names only while this sheet is on the page. */
 :root {
 	--thematiq-app-layer: calendar;
