@@ -97,7 +97,7 @@ $thematiqTabPanels = [
 	'log' => ['landing' => 'log', 'panels' => ['log' => $l->t('Changes')]],
 ];
 ?>
-<div class="thematiq-tabs" id="thematiq-tabs" role="tablist" aria-label="<?php p($l->t('Parts of the theming settings')); ?>">
+<div class="thematiq-tabs" role="tablist" id="thematiq-tabs" aria-label="<?php p($l->t('Parts of the theming settings')); ?>">
 	<?php foreach ($thematiqTabs as $thematiqTabId => $thematiqTabLabel) { ?>
 		<?php
 		// General opens on arrival; Name, colour and logo controls Nextcloud's own form.
