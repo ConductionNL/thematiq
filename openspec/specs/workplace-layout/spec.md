@@ -532,7 +532,10 @@ MUST follow with the drag hint, the hint and, when Nextcloud shows a "more apps"
 
 While the header style resolves to `workplace`, the bar MUST be padded 14px at the start and 20px at
 the end with no gap between its parts. The search field MUST be 560px wide and centred in the bar's
-content box; below 1240px it MUST follow the grid button and shrink. The bell and the contacts menu
+content box; below 1240px it MUST follow the grid button and shrink. With apps pinned in the bar, the
+field MUST instead stay in the flow of the bar's end, centred in the room between the last pin and the
+bell, at least 16px after the last pin, and only the field MUST shrink (to 160px at most) so every part
+of the bar stays inside the window; below 1240px a named pin MUST draw its icon only. The bell and the contacts menu
 MUST be 44px round buttons with 22px icons, 6px apart, and a 1px by 28px divider in the border
 colour MUST stand before the person. A brand block an app draws at the start of the bar MUST show its
 caption in the muted text colour and its divider in the border colour. Every colour MUST read a
@@ -551,10 +554,25 @@ token.
 - THEN the search field MUST follow the grid button instead of being centred
 
 #### Scenario: Named pins keep their room before the search field
-@e2e exclude Static file check: tests/vitest/sameShellCompdiff.spec.js; the live check is the top-bar box check of the shell audit
-- GIVEN the workplace header style, a 1440px window and the pinned apps shown with their names
+@e2e tests/e2e/spec-coverage/top-bar-named-pins-room.spec.ts; static file check: tests/vitest/sameShellCompdiff.spec.js
+- GIVEN the workplace header style, a 1440px or 1280px window and the pinned apps shown with their names
 - WHEN any page renders
 - THEN the search field MUST be at most 352px wide, centred in the room between the last pin and the bell, and start at least 16px after the last pin
+- AND no part of the bar MUST overlap another or reach past the window's edge
+
+#### Scenario: Icon pins keep their room before the search field
+@e2e tests/e2e/spec-coverage/top-bar-named-pins-room.spec.ts; static file check: tests/vitest/sameShellCompdiff.spec.js
+- GIVEN the workplace header style, a window of 1024px to 1920px and four pinned apps shown as icons
+- WHEN any page renders
+- THEN the search field MUST be at most 560px wide and start at least 16px after the last pin
+- AND no part of the bar MUST overlap another or reach past the window's edge
+
+#### Scenario: A narrow bar draws named pins as icons
+@e2e tests/e2e/spec-coverage/top-bar-named-pins-room.spec.ts; static file check: tests/vitest/sameShellCompdiff.spec.js
+- GIVEN the pinned apps shown with their names and a window of 1240px or narrower
+- WHEN the bar renders
+- THEN each pin MUST draw its icon only, keep its name as accessible name and show it in the tooltip
+- AND no part of the bar MUST overlap another or reach past the window's edge
 
 #### Scenario: An app's own search takes the field's place
 - GIVEN the workplace header style and an app with its own search (Deck)

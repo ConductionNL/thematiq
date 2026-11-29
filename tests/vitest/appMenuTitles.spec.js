@@ -310,4 +310,16 @@ describe('titles in the top bar', () => {
 		expect(tip().hidden).toBe(false)
 		expect(tip().textContent).toBe('Calendar')
 	})
+
+	it('shows the tooltip for a named pin a narrow bar draws as its icon', async () => {
+		page()
+		installState(menu({ topBarTitles: true }, { pins: ['deck'] }))
+		await loadScript()
+
+		const pin = document.querySelector('a[data-thematiq-pin="deck"]')
+		pin.querySelector('.thematiq-app-pins__name').style.display = 'none'
+		pin.focus()
+		expect(tip().hidden).toBe(false)
+		expect(tip().textContent).toBe('Deck')
+	})
 })

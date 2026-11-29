@@ -1,8 +1,9 @@
 /**
  * @vitest-environment jsdom
  *
- * Unit tests for js/admin.js: the delegate toggle and the allowed sets picker
- * of each group mapping row (openspec/specs/per-group-theming/spec.md).
+ * Unit tests for js/admin.js: the delegate toggle of each group mapping row,
+ * its allowed sets as pills, and the Delegated to sub-admins card that edits
+ * them, as the TqGroepen board draws it (openspec/specs/per-group-theming/spec.md).
  * Harness copied from admin-group-theming.spec.js.
  *
  * SPDX-License-Identifier: EUPL-1.2
@@ -55,6 +56,10 @@ function buildDom() {
 			<button type="button" id="nldesign-group-theming-add">Add mapping</button>
 			<button type="button" id="nldesign-group-theming-save">Save</button>
 			<span id="nldesign-group-theming-feedback"></span>
+			<div id="nldesign-group-delegation" hidden>
+				<select id="nldesign-group-delegation-group"></select>
+				<div id="nldesign-group-delegation-sets"></div>
+			</div>
 		</div>
 	`
 }
@@ -132,7 +137,18 @@ describe('admin.js group delegation', () => {
 		vi.restoreAllMocks()
 	})
 
-	it('shows a delegated row with its allowed sets, and a locked row without', async () => {
+	/** The allowed sets a row shows as pills. */
+	const pills = (row) =>
+		Array.from(row.querySelectorAll('.nldesign-group-theming-allowed__pill')).map(
+			(pill) => pill.textContent,
+		)
+	/** The editor's checkbox for one token set. */
+	const box = (value) =>
+		document.querySelector(
+			'#nldesign-group-delegation-sets [data-field="allowedTokenSets"][value="' + value + '"]',
+		)
+
+	it('shows a delegated row with its allowed sets as pills, and a locked row without', async () => {
 		buildDom()
 		installFetchRouter([
 			[
@@ -161,18 +177,44 @@ describe('admin.js group delegation', () => {
 		const label = rows[0].querySelector('label[for="' + toggle.id + '"]')
 		expect(toggle.checked).toBe(true)
 		expect(label.textContent).toBe('Sub-admins choose')
-		const picker = rows[0].querySelector('[data-field="allowedTokenSets"]')
-		expect(picker.hidden).toBe(false)
-		expect(picker.getAttribute('aria-label')).toContain('subadmins')
-		expect(
-			Array.from(picker.options)
-				.filter((o) => o.selected)
-				.map((o) => o.value),
-		).toEqual(['amsterdam', 'utrecht'])
+		const list = rows[0].querySelector('.nldesign-group-theming-allowed')
+		expect(list.hidden).toBe(false)
+		expect(list.getAttribute('aria-label')).toContain('subadmins')
+		expect(pills(rows[0])).toEqual(['Amsterdam', 'Utrecht'])
 		expect(rows[1].querySelector('[data-field="delegated"]').checked).toBe(false)
-		expect(rows[1].querySelector('[data-field="allowedTokenSets"]').hidden).toBe(
-			true,
-		)
+		expect(rows[1].querySelector('.nldesign-group-theming-allowed').hidden).toBe(true)
+
+		// The card edits the one delegated group: its sets ticked, the current one locked.
+		expect(document.getElementById('nldesign-group-delegation').hidden).toBe(false)
+		const groups = document.getElementById('nldesign-group-delegation-group')
+		expect(Array.from(groups.options).map((o) => o.textContent)).toEqual(['Gemeente A'])
+		expect(box('amsterdam').checked).toBe(true)
+		expect(box('amsterdam').disabled).toBe(true)
+		expect(box('utrecht').checked).toBe(true)
+		expect(box('utrecht').disabled).toBe(false)
+	})
+
+	it('names a saved row\'s group as text over its id, and lets a new row pick one', async () => {
+		buildDom()
+		installFetchRouter([
+			[
+				'/settings/group-theming',
+				'GET',
+				{ mapping: [{ group: 'gemeente-b', tokenSet: 'utrecht' }], groups: GROUPS, tokenSets: TOKEN_SETS },
+			],
+		])
+
+		await loadAdminScript()
+
+		const saved = document.querySelector('.nldesign-group-theming-row')
+		expect(saved.querySelector('.nldesign-group-theming-name strong').textContent).toBe('Gemeente B')
+		expect(saved.querySelector('.nldesign-group-theming-id').textContent).toBe('gemeente-b')
+		expect(saved.querySelector('[data-field="group"]').type).toBe('hidden')
+		expect(saved.querySelector('select[data-field="group"]')).toBeNull()
+
+		document.getElementById('nldesign-group-theming-add').click()
+		const added = document.querySelectorAll('.nldesign-group-theming-row')[1]
+		expect(added.querySelector('select[data-field="group"]')).not.toBeNull()
 	})
 
 	it('delegates a row starting from its current set, and saves the fields', async () => {
@@ -192,17 +234,16 @@ describe('admin.js group delegation', () => {
 
 		await loadAdminScript()
 
+		expect(document.getElementById('nldesign-group-delegation').hidden).toBe(true)
 		const row = document.querySelector('.nldesign-group-theming-row')
 		const toggle = row.querySelector('[data-field="delegated"]')
 		toggle.checked = true
 		toggle.dispatchEvent(new Event('change'))
-		const picker = row.querySelector('[data-field="allowedTokenSets"]')
-		expect(picker.hidden).toBe(false)
-		expect(
-			Array.from(picker.options)
-				.filter((o) => o.selected)
-				.map((o) => o.value),
-		).toEqual(['utrecht'])
+		expect(row.querySelector('.nldesign-group-theming-allowed').hidden).toBe(false)
+		expect(pills(row)).toEqual(['Utrecht'])
+		expect(document.getElementById('nldesign-group-delegation').hidden).toBe(false)
+		expect(box('utrecht').checked).toBe(true)
+		expect(box('amsterdam').checked).toBe(false)
 
 		document.getElementById('nldesign-group-theming-save').click()
 		await flush()
@@ -245,21 +286,22 @@ describe('admin.js group delegation', () => {
 		await loadAdminScript()
 
 		const row = document.querySelector('.nldesign-group-theming-row')
-		const picker = row.querySelector('[data-field="allowedTokenSets"]')
-		const option = (value) =>
-			Array.from(picker.options).find((o) => o.value === value)
-		expect(option('amsterdam').disabled).toBe(true)
+		expect(box('amsterdam').disabled).toBe(true)
 
 		const tokenSet = row.querySelector('[data-field="tokenSet"]')
 		tokenSet.value = 'utrecht'
 		tokenSet.dispatchEvent(new Event('change'))
-		expect(option('utrecht').selected).toBe(true)
-		expect(option('utrecht').disabled).toBe(true)
-		expect(option('amsterdam').disabled).toBe(false)
+		expect(box('utrecht').checked).toBe(true)
+		expect(box('utrecht').disabled).toBe(true)
+		expect(box('amsterdam').disabled).toBe(false)
+		expect(pills(row)).toEqual(['Amsterdam', 'Utrecht'])
 
-		option('utrecht').selected = false
-		picker.dispatchEvent(new Event('change'))
-		expect(option('utrecht').selected).toBe(true)
+		// The locked current set cannot leave the list; another can.
+		box('amsterdam').checked = false
+		box('amsterdam').dispatchEvent(new Event('change'))
+		expect(pills(row)).toEqual(['Utrecht'])
+		box('amsterdam').checked = true
+		box('amsterdam').dispatchEvent(new Event('change'))
 
 		document.getElementById('nldesign-group-theming-save').click()
 		await flush()
@@ -272,7 +314,7 @@ describe('admin.js group delegation', () => {
 				group: 'gemeente-a',
 				tokenSet: 'utrecht',
 				delegated: true,
-				allowedTokenSets: ['amsterdam', 'utrecht'],
+				allowedTokenSets: ['utrecht', 'amsterdam'],
 			},
 		])
 	})

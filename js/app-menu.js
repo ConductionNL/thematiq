@@ -1018,7 +1018,8 @@
 
 	/**
 	 * The entry or pin a node belongs to, when it shows the name tooltip. A
-	 * pin with its name drawn shows it only when the name is cut off.
+	 * pin with its name drawn shows it only when the name is cut off, or when
+	 * a narrow bar hides the name and draws the pin as its icon.
 	 *
 	 * @param {EventTarget|null} node The node.
 	 * @return {Element|null} The entry or pin.
@@ -1033,7 +1034,11 @@
 			return null
 		}
 		var drawn = el.querySelector('.' + PINS + '__name')
-		if (drawn !== null && drawn.scrollWidth <= drawn.clientWidth) {
+		if (
+			drawn !== null &&
+			window.getComputedStyle(drawn).display !== 'none' &&
+			drawn.scrollWidth <= drawn.clientWidth
+		) {
 			return null
 		}
 		return el

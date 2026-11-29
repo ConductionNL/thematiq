@@ -868,3 +868,20 @@ body:not(#body-login) #header .thematiq-app-pins__name {
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
+
+/* Below 1240px the brand block, four named pins, the search field and the
+ * bar's end no longer fit in one row (REVIEW-THEMATIQ 16: the avatar ran off
+ * the window at 1280px and under): a named pin draws its icon only, named by
+ * its aria-label and the shared tooltip, as without titles.
+ * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-lays-the-bar-out-as-dqkop */
+@media (max-width: 1240px) {
+	body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-titled] {
+		justify-content: center;
+		width: 40px;
+		padding-inline-end: 0;
+	}
+
+	body:not(#body-login) #header .thematiq-app-pins__name {
+		display: none;
+	}
+}

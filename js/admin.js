@@ -6247,6 +6247,7 @@
 				groupThemingRows.push({
 					group: defaultGroup,
 					tokenSet: defaultTokenSet,
+					isNew: true,
 				})
 				renderGroupThemingList()
 
@@ -6303,6 +6304,7 @@
 				none.textContent = t('thematiq', 'No group mappings configured.')
 				empty.appendChild(none)
 				listEl.appendChild(empty)
+				renderDelegationEditor()
 				return
 			}
 
@@ -6310,24 +6312,36 @@
 				var rowEl = document.createElement('tr')
 				rowEl.className = 'nldesign-group-theming-row'
 
-				var groupSelect = document.createElement('select')
+				// A saved row names its group as text, as the TqGroepen board draws
+				// it (name over its id); only a row added in this session picks one.
+				var groupSelect = row.isNew === true
+					? document.createElement('select')
+					: document.createElement('input')
 				groupSelect.setAttribute('data-field', 'group')
 				groupSelect.setAttribute(
 					'aria-label',
 					t('thematiq', 'Group of row {rank}', { rank: index + 1 }),
 				)
-				groupThemingGroups.forEach(function (g) {
-					var opt = document.createElement('option')
-					opt.value = g.id
-					opt.textContent = g.displayName || g.id
-					if (g.id === row.group) {
-						opt.selected = true
-					}
-					groupSelect.appendChild(opt)
-				})
-				groupSelect.addEventListener('change', function () {
-					groupThemingRows[index].group = groupSelect.value
-				})
+				var groupName = null
+				if (row.isNew === true) {
+					groupThemingGroups.forEach(function (g) {
+						var opt = document.createElement('option')
+						opt.value = g.id
+						opt.textContent = g.displayName || g.id
+						if (g.id === row.group) {
+							opt.selected = true
+						}
+						groupSelect.appendChild(opt)
+					})
+					groupSelect.addEventListener('change', function () {
+						groupThemingRows[index].group = groupSelect.value
+						renderDelegationEditor()
+					})
+				} else {
+					groupSelect.type = 'hidden'
+					groupSelect.value = row.group
+					groupName = groupThemingNameBlock(row.group)
+				}
 
 				var tokenSetSelect = document.createElement('select')
 				tokenSetSelect.setAttribute('data-field', 'tokenSet')
@@ -6346,10 +6360,9 @@
 				})
 				tokenSetSelect.addEventListener('change', function () {
 					groupThemingRows[index].tokenSet = tokenSetSelect.value
-					keepCurrentSetAllowed(
-						index,
-						rowEl.querySelector('[data-field="allowedTokenSets"]'),
-					)
+					keepCurrentSetAllowed(index)
+					renderAllowedPills(index, rowEl)
+					renderDelegationEditor()
 				})
 
 				var moveUpBtn = document.createElement('button')
@@ -6438,7 +6451,10 @@
 				var rank = document.createElement('span')
 				rank.className = 'nldesign-group-theming-rank'
 				rank.textContent = String(index + 1)
-				groupCell.append(rank, groupSelect)
+				groupCell.append(rank, groupName !== null ? groupName : groupSelect)
+				if (groupName !== null) {
+					groupCell.appendChild(groupSelect)
+				}
 				var setCell = document.createElement('td')
 				setCell.appendChild(tokenSetSelect)
 				var delegationCell = document.createElement('td')
@@ -6450,6 +6466,8 @@
 				rowEl.append(groupCell, setCell, delegationCell, orderCell)
 				listEl.appendChild(rowEl)
 			})
+
+			renderDelegationEditor()
 
 			// Restore focus to the moved row's move-up button after a reorder
 			// (WCAG 2.1.1 Keyboard / 2.4.3 Focus Order — no keyboard trap, no
@@ -6497,7 +6515,7 @@
 		// current set, so the current set is always on the list and its option
 		// cannot be unticked: changing the row's set adds the new one, and the
 		// picker cannot drop it.
-		function keepCurrentSetAllowed(index, picker) {
+		function keepCurrentSetAllowed(index) {
 			var row = groupThemingRows[index]
 			if (
 				row.delegated === true
@@ -6505,14 +6523,133 @@
 			) {
 				row.allowedTokenSets.push(row.tokenSet)
 			}
-			if (picker === null) {
+		}
+
+		// A group's name over its id, the way a saved row shows its group.
+		// openspec/specs/per-group-theming/spec.md
+		function groupThemingNameBlock(groupId) {
+			var found = groupThemingGroups.filter(function (g) {
+				return g.id === groupId
+			})[0]
+			var block = document.createElement('span')
+			block.className = 'nldesign-group-theming-name'
+			var name = document.createElement('strong')
+			name.textContent = found && found.displayName ? found.displayName : groupId
+			var id = document.createElement('span')
+			id.className = 'nldesign-group-theming-id'
+			id.textContent = groupId
+			block.append(name, id)
+			return block
+		}
+
+		// The name of a token set, as the row's set picker lists it.
+		function groupThemingSetName(id) {
+			var found = groupThemingTokenSets.filter(function (ts) {
+				return ts.id === id
+			})[0]
+			return found && found.name ? found.name : id
+		}
+
+		// The allowed sets of a delegated row as pills under its toggle
+		// (TqGroepen); a locked row shows none.
+		// openspec/specs/per-group-theming/spec.md
+		function renderAllowedPills(index, rowEl) {
+			var list = rowEl.querySelector('.nldesign-group-theming-allowed')
+			if (list === null) {
 				return
 			}
-			Array.prototype.forEach.call(picker.options, function (opt) {
-				opt.disabled = opt.value === row.tokenSet
-				if (opt.value === row.tokenSet && row.delegated === true) {
-					opt.selected = true
+			var row = groupThemingRows[index]
+			list.replaceChildren()
+			list.hidden = row.delegated !== true
+			if (row.delegated !== true) {
+				return
+			}
+			row.allowedTokenSets.forEach(function (id) {
+				var pill = document.createElement('li')
+				pill.className = 'nldesign-group-theming-allowed__pill'
+				pill.textContent = groupThemingSetName(id)
+				list.appendChild(pill)
+			})
+		}
+
+		// The Delegated to sub-admins card edits the allowed sets of one
+		// delegated group at a time: a group picker and a checkbox per token
+		// set, the group's current set ticked and locked (the server requires
+		// it on the list). Without a delegated group the editor is hidden.
+		// openspec/specs/per-group-theming/spec.md
+		var delegationEditorGroup = null
+		function renderDelegationEditor() {
+			var editor = document.getElementById('nldesign-group-delegation')
+			if (editor === null) {
+				return
+			}
+			var select = document.getElementById('nldesign-group-delegation-group')
+			var sets = document.getElementById('nldesign-group-delegation-sets')
+			var delegatedRows = []
+			groupThemingRows.forEach(function (row, index) {
+				if (row.delegated === true) {
+					delegatedRows.push(index)
 				}
+			})
+			editor.hidden = delegatedRows.length === 0
+			select.replaceChildren()
+			sets.replaceChildren()
+			if (delegatedRows.length === 0) {
+				return
+			}
+			var chosen = delegatedRows.filter(function (index) {
+				return groupThemingRows[index].group === delegationEditorGroup
+			})[0]
+			if (chosen === undefined) {
+				chosen = delegatedRows[0]
+			}
+			delegationEditorGroup = groupThemingRows[chosen].group
+			delegatedRows.forEach(function (index) {
+				var opt = document.createElement('option')
+				opt.value = String(index)
+				opt.textContent = groupThemingNameBlock(groupThemingRows[index].group)
+					.querySelector('strong').textContent
+				opt.selected = index === chosen
+				select.appendChild(opt)
+			})
+			select.onchange = function () {
+				delegationEditorGroup = groupThemingRows[Number(select.value)].group
+				renderDelegationEditor()
+			}
+			var row = groupThemingRows[chosen]
+			// The allowed sets first, in the order they were allowed; the rest after.
+			var ordered = groupThemingTokenSets.filter(function (ts) {
+				return row.allowedTokenSets.indexOf(ts.id) !== -1
+			}).concat(groupThemingTokenSets.filter(function (ts) {
+				return row.allowedTokenSets.indexOf(ts.id) === -1
+			}))
+			ordered.forEach(function (ts) {
+				var label = document.createElement('label')
+				label.className = 'nldesign-group-delegation__set'
+				var box = document.createElement('input')
+				box.type = 'checkbox'
+				box.value = ts.id
+				box.setAttribute('data-field', 'allowedTokenSets')
+				box.checked = row.allowedTokenSets.indexOf(ts.id) !== -1
+				box.disabled = ts.id === row.tokenSet
+				box.addEventListener('change', function () {
+					var allowed = groupThemingRows[chosen].allowedTokenSets
+					var at = allowed.indexOf(ts.id)
+					if (box.checked && at === -1) {
+						allowed.push(ts.id)
+					} else if (!box.checked && at !== -1) {
+						allowed.splice(at, 1)
+					}
+					keepCurrentSetAllowed(chosen)
+					var rowEls = document.querySelectorAll('.nldesign-group-theming-row')
+					if (rowEls[chosen]) {
+						renderAllowedPills(chosen, rowEls[chosen])
+					}
+				})
+				var text = document.createElement('span')
+				text.textContent = ts.name || ts.id
+				label.append(box, text)
+				sets.appendChild(label)
 			})
 		}
 
@@ -6540,31 +6677,12 @@
 			wrap.appendChild(toggle)
 			wrap.appendChild(toggleLabel)
 
-			var picker = document.createElement('select')
-			picker.multiple = true
-			picker.setAttribute('data-field', 'allowedTokenSets')
-			picker.setAttribute(
+			var pills = document.createElement('ul')
+			pills.className = 'nldesign-group-theming-allowed'
+			pills.setAttribute(
 				'aria-label',
 				t('thematiq', 'Token sets the subadmins of this group can choose'),
 			)
-			picker.hidden = row.delegated !== true
-			groupThemingTokenSets.forEach(function (ts) {
-				var opt = document.createElement('option')
-				opt.value = ts.id
-				opt.textContent = ts.name || ts.id
-				opt.selected = row.allowedTokenSets.indexOf(ts.id) !== -1
-				picker.appendChild(opt)
-			})
-			picker.addEventListener('change', function () {
-				groupThemingRows[index].allowedTokenSets = Array.prototype.filter
-					.call(picker.options, function (opt) {
-						return opt.selected
-					})
-					.map(function (opt) {
-						return opt.value
-					})
-				keepCurrentSetAllowed(index, picker)
-			})
 			toggle.addEventListener('change', function () {
 				groupThemingRows[index].delegated = toggle.checked
 				if (
@@ -6574,15 +6692,17 @@
 					groupThemingRows[index].allowedTokenSets = [
 						groupThemingRows[index].tokenSet,
 					]
-					Array.prototype.forEach.call(picker.options, function (opt) {
-						opt.selected = opt.value === groupThemingRows[index].tokenSet
-					})
 				}
-				keepCurrentSetAllowed(index, picker)
-				picker.hidden = !toggle.checked
+				keepCurrentSetAllowed(index)
+				if (toggle.checked) {
+					delegationEditorGroup = groupThemingRows[index].group
+				}
+				renderAllowedPills(index, wrap)
+				renderDelegationEditor()
 			})
-			keepCurrentSetAllowed(index, picker)
-			wrap.appendChild(picker)
+			keepCurrentSetAllowed(index)
+			wrap.appendChild(pills)
+			renderAllowedPills(index, wrap)
 			return wrap
 		}
 

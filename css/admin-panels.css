@@ -1986,6 +1986,13 @@ html[data-thematiq-open-panel]
 	line-height: 1.5;
 }
 
+/* TqGroepen draws its note on the grey chip ground in body text, where
+ * TqWissels tints it. */
+#nldesign-settings .thematiq-groups-panel .thematiq-switches-panel__applies {
+	background: var(--color-background-hover) !important;
+	color: var(--nl-color-grey-text, var(--color-main-text));
+}
+
 #nldesign-settings .thematiq-panel .thematiq-switches-panel__applies svg {
 	flex: none;
 	margin-top: 3px;
@@ -2828,13 +2835,14 @@ html[data-thematiq-open-panel]
 	box-sizing: border-box;
 	border-radius: 14px;
 	background: var(--color-background-hover) !important;
-	font-size: 14px;
+	color: var(--nl-color-grey-text, var(--color-main-text));
+	font-size: 13px;
 	font-weight: 700;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-groups-panel__table select {
 	width: 100%;
-	min-width: 0;
+	min-width: 190px;
 	height: 38px;
 	margin: 0;
 }
@@ -2845,19 +2853,126 @@ html[data-thematiq-open-panel]
 	gap: 6px;
 }
 
-#nldesign-settings
-	.thematiq-panel
-	.nldesign-group-theming-delegation
-	select[multiple] {
-	height: auto;
-	min-height: 72px;
+/* TqGroepen: a saved row names its group (600) over its id (13 px muted);
+ * a delegated row lists its allowed sets as pills under its toggle.
+ * @spec openspec/specs/per-group-theming/spec.md */
+#nldesign-settings .thematiq-panel .nldesign-group-theming-name {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	max-width: 120px;
+	overflow-wrap: anywhere;
 }
 
-#nldesign-settings
-	.thematiq-panel
-	.nldesign-group-theming-delegation
-	select[hidden] {
+#nldesign-settings .thematiq-panel .nldesign-group-theming-name strong {
+	font-weight: 600;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-group-theming-id {
+	color: var(--color-text-maxcontrast);
+	font-size: 13px;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-group-theming-allowed {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-group-theming-allowed[hidden] {
 	display: none;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-group-theming-allowed__pill {
+	display: inline-flex;
+	align-items: center;
+	padding: 3px 10px;
+	border-radius: 12px;
+	background: var(--color-primary-element-light, var(--color-primary-light));
+	color: var(
+		--color-primary-element-light-text,
+		var(--color-primary-light-text)
+	);
+	font-size: 13px;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+/* The Delegated to sub-admins card's editor: the group, then the token sets
+ * its sub-admins may choose, side by side as the board draws them. */
+#nldesign-settings .thematiq-panel .nldesign-group-delegation {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+	gap: 16px;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-group-delegation[hidden] {
+	display: none;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-group-delegation__group,
+#nldesign-settings .thematiq-panel .nldesign-group-delegation__sets {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+}
+
+/* An instance carries a hundred token sets: the list scrolls after ten rows. */
+#nldesign-settings .thematiq-panel .nldesign-group-delegation__sets {
+	max-height: 260px;
+	overflow-y: auto;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-group-delegation__group label,
+#nldesign-settings .thematiq-panel .nldesign-group-delegation__allowed legend {
+	margin: 0 0 6px;
+	padding: 0;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-group-delegation__group label {
+	margin: 0;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-group-delegation__group select {
+	width: 100%;
+	height: 40px;
+	margin: 0;
+	font-size: 15px;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-group-delegation__allowed {
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-group-delegation__set {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	font-size: 14px;
+	font-weight: 400 !important;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-group-delegation__set span {
+	font-size: 15px;
+	font-weight: 600;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-group-delegation__set input {
+	flex: none;
+	width: 18px;
+	height: 18px;
+	min-height: 0;
+	margin: 2px 0 0;
+	accent-color: var(--color-primary-element);
 }
 
 #nldesign-settings .thematiq-panel .nldesign-group-theming-order {
@@ -3019,7 +3134,7 @@ html[data-thematiq-open-panel]
 
 #nldesign-settings .thematiq-panel .nldesign-app-brand-id,
 #nldesign-settings .thematiq-panel .nldesign-app-brand-stale {
-	font-size: 12px;
+	font-size: 13px;
 	color: var(--color-text-maxcontrast);
 }
 
@@ -3028,19 +3143,130 @@ html[data-thematiq-open-panel]
 	margin-top: 4px;
 }
 
-#nldesign-settings .thematiq-panel .nldesign-app-brand-logos .nldesign-file-pick {
+/* TqMerkPerApp: the row reads app, swatch and set, logo file pills, contrast
+ * and a '...' button; the logo uploads and Remove brand sit behind it.
+ * @spec openspec/specs/per-app-theming/spec.md */
+#nldesign-settings .thematiq-panel .nldesign-app-brand-row strong {
+	font-weight: 600;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-app-brand-swatch {
+	display: inline-block;
+	flex: none;
+	width: 16px;
+	height: 16px;
+	margin-inline-end: 8px;
+	border-radius: 4px;
+	background: var(--color-primary-element);
+	vertical-align: -3px;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-app-brand-logos {
+	white-space: nowrap;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-app-brand-logo,
+#nldesign-settings .thematiq-panel .nldesign-app-brand-nologo {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	height: 30px;
+	margin-inline-end: 6px;
+	font-size: 13px;
+	white-space: nowrap;
+	vertical-align: middle;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-app-brand-logo {
+	box-sizing: border-box;
+	padding: 0 10px;
+	border: 1px solid var(--color-border);
+	border-radius: 6px;
+	background: var(
+		--nldesign-component-content-surface-background-color,
+		var(--color-background-hover)
+	);
+	color: var(--nl-color-grey-text, var(--color-main-text));
+}
+
+#nldesign-settings .thematiq-panel .nldesign-app-brand-logo::before {
+	width: 14px;
+	height: 14px;
+	background: currentcolor;
+	content: '';
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19,19H5V5H19M19,3H5A2,2 0 0,0 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5A2,2 0 0,0 19,3M13.96,12.29L11.21,15.83L9.25,13.47L6.5,17H17.5L13.96,12.29Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-app-brand-nologo {
+	color: var(--color-text-maxcontrast);
+}
+
+#nldesign-settings .thematiq-panel .nldesign-app-brand-actions {
+	text-align: end;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-app-brand-menu {
+	position: relative;
+	display: inline-block;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-app-brand-menu__toggle {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 34px;
+	min-width: 34px;
+	height: 34px;
+	min-height: 34px;
+	margin: 0;
+	padding: 0;
+	border: 1px solid var(--color-border-maxcontrast) !important;
+	border-radius: 8px;
+	background: var(--color-main-background) !important;
+	color: var(--color-main-text);
+}
+
+#nldesign-settings .thematiq-panel .nldesign-app-brand-menu__panel {
+	position: absolute;
+	z-index: 20;
+	inset-inline-end: 0;
+	top: calc(100% + 4px);
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	width: max-content;
+	min-width: 240px;
+	padding: 12px;
+	border: 1px solid var(--color-border);
+	border-radius: 8px;
+	background: var(--color-main-background);
+	box-shadow: 0 4px 16px rgb(0 0 0 / 12%);
+	text-align: start;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-app-brand-menu__panel[hidden] {
+	display: none;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-app-brand-menu__panel .nldesign-file-pick {
 	flex-wrap: wrap;
 	gap: 4px 8px;
 }
 
-#nldesign-settings
-	.thematiq-panel
-	.nldesign-app-brand-logos
-	.nldesign-file-pick
-	label {
+#nldesign-settings .thematiq-panel .nldesign-app-brand-menu__panel .nldesign-file-pick label {
 	flex-basis: 100%;
-	font-size: 12px;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-app-brands-new-logo__optional {
 	color: var(--color-text-maxcontrast);
+	font-weight: 400;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-app-brands-new-logo__label {
+	font-size: 14px;
+	font-weight: 600;
 }
 
 #nldesign-settings .thematiq-panel .nldesign-app-brand-contrast {
