@@ -43,6 +43,32 @@ test.describe('admin-settings', () => {
 		await page?.context().close()
 	})
 
+	/**
+	 * Run checks with one tab of the page open, then return to General. The
+	 * page is in tabs (REQ-ASET-101), so a control on another tab is only
+	 * visible with that tab open; the shared page goes back to General so
+	 * the tests after this one see the page as it arrives.
+	 *
+	 * @param {string} id The tab's fragment.
+	 * @param {Function} checks The checks to run on that tab.
+	 */
+	async function onTab(id: string, checks: () => Promise<void>): Promise<void> {
+		const opened = async (tab: string): Promise<void> => {
+			await page.evaluate((hash) => {
+				window.location.hash = hash
+			}, tab)
+			await expect(
+				page.locator('[data-thematiq-tab-button="' + tab + '"]'),
+			).toHaveAttribute('aria-selected', 'true')
+		}
+		await opened(id)
+		try {
+			await checks()
+		} finally {
+			await opened('general')
+		}
+	}
+
 	// The shared page is not the test's own `page` fixture, so Playwright
 	// takes no screenshot of it on a failure; this one does.
 	test.afterEach(async ({}, testInfo) => {
@@ -212,7 +238,9 @@ test.describe('admin-settings', () => {
 			const checkbox = page.locator('#nldesign-hide-slogan')
 			await expect(checkbox).toBeAttached()
 			const label = page.locator('label[for="nldesign-hide-slogan"]')
-			await expect(label).toBeVisible()
+			await onTab('appearance', async () => {
+				await expect(label).toBeVisible()
+			})
 			await expect(label).toContainText('Hide Nextcloud slogan')
 		},
 	)
@@ -266,7 +294,9 @@ test.describe('admin-settings', () => {
 			const checkbox = page.locator('#nldesign-show-menu-labels')
 			await expect(checkbox).toBeAttached()
 			const label = page.locator('label[for="nldesign-show-menu-labels"]')
-			await expect(label).toBeVisible()
+			await onTab('appearance', async () => {
+				await expect(label).toBeVisible()
+			})
 			// apps-menu-show-titles (#2187) replaced the old 'text labels' option
 			// with 'Show titles in the top bar' on the same switch.
 			await expect(label).toContainText('Show titles in the top bar')

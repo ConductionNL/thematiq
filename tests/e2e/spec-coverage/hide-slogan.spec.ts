@@ -401,12 +401,12 @@ test.describe('hide-slogan', () => {
 		async ({ browser, page }) => {
 			const box = page.locator('#nldesign-hide-slogan')
 			await withThemeState(browser, { hideSlogan: true }, async () => {
-				await openTheming(page)
+				await openTheming(page, 'appearance')
 				await expect(box).toBeChecked()
 				await expect(box).toHaveClass(/\bcheckbox\b/)
 			})
 			await withThemeState(browser, { hideSlogan: false }, async () => {
-				await openTheming(page)
+				await openTheming(page, 'appearance')
 				await expect(box).not.toBeChecked()
 			})
 		},
@@ -417,7 +417,7 @@ test.describe('hide-slogan', () => {
 		'unchecking the box posts hideSlogan false and the stored value follows',
 		async ({ browser, page }) => {
 			await withThemeState(browser, { hideSlogan: true }, async () => {
-				await openTheming(page)
+				await openTheming(page, 'appearance')
 				await expect(page.locator('#nldesign-hide-slogan')).toBeChecked()
 				const [response] = await Promise.all([
 					page.waitForResponse(
@@ -440,7 +440,7 @@ test.describe('hide-slogan', () => {
 		// @e2e openspec/specs/hide-slogan/spec.md#checkbox-label-is-localized
 		'the checkbox label reads the translated string and points at the box',
 		async ({ page }) => {
-			await openTheming(page)
+			await openTheming(page, 'appearance')
 			const label = page.locator('label[for="nldesign-hide-slogan"]')
 			await expect(label).toHaveText(
 				'Hide Nextcloud slogan/payoff on login page',
@@ -561,7 +561,7 @@ test.describe('hide-slogan', () => {
 		'after enabling in the admin panel, a fresh private window shows no slogan',
 		async ({ browser, page }) => {
 			await withThemeState(browser, { hideSlogan: false }, async () => {
-				await openTheming(page)
+				await openTheming(page, 'appearance')
 				await Promise.all([
 					page.waitForResponse(
 						(r) =>

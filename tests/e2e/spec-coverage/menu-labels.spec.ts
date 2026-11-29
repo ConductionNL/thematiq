@@ -665,11 +665,11 @@ test.describe('menu-labels', () => {
 		async ({ browser, page }) => {
 			const box = page.locator('#nldesign-show-menu-labels')
 			await withThemeState(browser, { showMenuLabels: true }, async () => {
-				await openTheming(page)
+				await openTheming(page, 'appearance')
 				await expect(box).toBeChecked()
 			})
 			await withThemeState(browser, { showMenuLabels: false }, async () => {
-				await openTheming(page)
+				await openTheming(page, 'appearance')
 				await expect(box).not.toBeChecked()
 			})
 		},
@@ -680,7 +680,7 @@ test.describe('menu-labels', () => {
 		'toggling the box posts the new boolean and the stored value follows',
 		async ({ browser, page }) => {
 			await withThemeState(browser, { showMenuLabels: false }, async () => {
-				await openTheming(page)
+				await openTheming(page, 'appearance')
 				const [response] = await Promise.all([
 					page.waitForResponse(
 						(r) =>
@@ -702,7 +702,7 @@ test.describe('menu-labels', () => {
 		// @e2e openspec/specs/menu-labels/spec.md#checkbox-label-is-localized-and-accessible
 		'the checkbox label reads the translated string and names the box',
 		async ({ page }) => {
-			await openTheming(page)
+			await openTheming(page, 'appearance')
 			const label = page.locator('label[for="nldesign-show-menu-labels"]')
 			await expect(label).toHaveText('Show titles in the top bar')
 			await expect(

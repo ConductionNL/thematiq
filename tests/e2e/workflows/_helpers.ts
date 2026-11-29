@@ -66,16 +66,30 @@ export async function confirmAdminPassword(page: Page): Promise<void> {
  * can trigger a Nextcloud SCSS recompile on the next load, so the mount is given
  * a generous timeout and one retry to absorb that transient slowness.
  */
-export async function openTheming(page: Page): Promise<void> {
-	await page.goto(THEMING_URL)
+export async function openTheming(
+	page: Page,
+	tab: ThemingTab = 'general',
+): Promise<void> {
+	// The page is in tabs (REQ-ASET-101): a control on another tab than
+	// General is only visible and clickable with that tab in the fragment.
+	// Going to the same page with a fragment only moves the fragment; the
+	// page has to load again so its controls show the stored values.
+	const before = page.url().split('#')[0]
+	await page.goto(tab === 'general' ? THEMING_URL : THEMING_URL + '#' + tab)
+	if (tab !== 'general' && page.url().split('#')[0] === before) {
+		await page.reload()
+	}
 	await page.waitForLoadState('domcontentloaded')
 	await page.waitForFunction(
 		() => typeof (window as unknown as { OC?: unknown }).OC !== 'undefined',
 		null,
 		{ timeout: 30_000 },
 	)
+	// The editor sits on General; on another tab it mounts hidden.
+	const state = tab === 'general' ? 'visible' : 'attached'
 	try {
 		await page.waitForSelector('#nldesign-token-editor .nldesign-token-editor', {
+			state,
 			timeout: 30_000,
 		})
 	} catch {
@@ -83,10 +97,14 @@ export async function openTheming(page: Page): Promise<void> {
 		await page.reload()
 		await page.waitForLoadState('domcontentloaded')
 		await page.waitForSelector('#nldesign-token-editor .nldesign-token-editor', {
+			state,
 			timeout: 30_000,
 		})
 	}
 }
+
+/** The tabs of the admin Theming page, by their URL fragment (js/admin-tabs.js). */
+export type ThemingTab = 'general' | 'nextcloud' | 'appearance' | 'more'
 
 /**
  * Open one of the token editor's tabs and wait until its panel is the open one.
