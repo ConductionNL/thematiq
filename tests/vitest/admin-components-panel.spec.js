@@ -25,10 +25,11 @@ const SELECTOR = `
 const PAGE = (selector) => `
 	<section id="thematiq-page-header">
 		<h1 class="thematiq-page-header__title">Themes and appearance</h1>
-		<div class="thematiq-page-header__actions"><button id="preview-session">Preview in my session</button></div>
+		<div class="thematiq-page-header__actions"><a id="nldesign-doc-link">Documentation</a></div>
 		<nav class="thematiq-page-header__crumbs"></nav>
 		<p class="thematiq-page-header__intro"></p>
 	</section>
+	<div class="thematiq-tab-actions" id="thematiq-tab-actions"></div>
 	<div id="nldesign-settings">
 		<select id="nldesign-token-set-select"><option value="zuiddrecht" selected>Gemeente Zuiddrecht</option></select>
 		<a id="nldesign-token-reference-download" href="/reference?format=md&amp;download=1">Download token overview</a>
@@ -168,7 +169,7 @@ describe('components panel', () => {
 			.addEventListener('click', download)
 		document.getElementById('nldesign-save-btn').addEventListener('click', save)
 		const buttons = [
-			...document.querySelectorAll('.thematiq-page-header__actions > button'),
+			...document.querySelectorAll('#thematiq-tab-actions > button'),
 		]
 		expect(buttons.map((b) => b.textContent)).toEqual(['Download', 'Save'])
 		buttons[0].click()

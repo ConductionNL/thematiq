@@ -7,8 +7,9 @@
  * The page header of the Theming page as TqTheming draws it
  * (openspec/changes/admin-pages-as-the-tq-boards). The actions keep their ids:
  * js/admin.js binds them and points Documentation at the docs of the chosen
- * set's design system. Under the header the tab strip of the page; an admin
- * page carries no buildiq square.
+ * set's design system; Documentation is the head's one action. Under the header
+ * the tab strip of the page and the row that holds the open tab's actions; an
+ * admin page carries no buildiq square.
  *
  * @var \OCP\IL10N $l
  */
@@ -21,10 +22,6 @@ style('thematiq', 'admin-page');
 			<?php p($l->t('Themes and appearance')); ?>
 		</h1>
 		<div class="thematiq-page-header__actions">
-			<button type="button" id="nldesign-preview-btn" class="thematiq-page-header__action">
-				<span class="thematiq-page-header__icon thematiq-page-header__icon--preview" aria-hidden="true"></span>
-				<?php p($l->t('Preview in my session')); ?>
-			</button>
 			<a href="<?php p(\OCA\Thematiq\Settings\Admin::DEFAULT_DOCUMENTATION_URL); ?>" id="nldesign-doc-link"
 				class="thematiq-page-header__action button" target="_blank" rel="noopener noreferrer">
 				<span class="thematiq-page-header__icon thematiq-page-header__icon--external" aria-hidden="true"></span>
@@ -51,20 +48,100 @@ style('thematiq', 'admin-page');
 	</div>
 </section>
 <?php
-// The tabs of the page (js/admin-tabs.js): id => label, the first opens on arrival.
+// The tabs of the page (js/admin-tabs.js) as TqBeheerKop draws them: id => label, the first
+// opens on arrival. Each id is the tab's URL fragment.
 $thematiqTabs = [
 	'general' => $l->t('General'),
 	'nextcloud' => $l->t('Name, colour and logo'),
-	'appearance' => $l->t('Layout and dark variant'),
-	'more' => $l->t('More settings'),
+	'sets' => $l->t('Own sets and gallery'),
+	'layout' => $l->t('Layout'),
+	'typography' => $l->t('Lettering and dark variant'),
+	'tokens' => $l->t('Components and tokens'),
+	'groups' => $l->t('Groups and apps'),
+	'log' => $l->t('Changes'),
+];
+// The panels each tab holds (js/admin-panels.js), panel hash => label, in the order of the
+// row under the head. `landing` is the panel a tab opens on when its own fragment is asked:
+// its link in the row carries the tab's fragment. A tab without one shows its own cards
+// (templates/settings/admin.php).
+$thematiqTabPanels = [
+	'general' => ['landing' => '', 'panels' => ['set' => '']],
+	'sets' => ['landing' => 'own-sets', 'panels' => [
+		'own-sets' => $l->t('Own token sets'),
+		'gallery' => $l->t('Theme gallery and updates'),
+		'switches' => $l->t('Scheduled switches'),
+		'bundle' => $l->t('Configuration bundle'),
+	]],
+	'layout' => ['landing' => 'layout', 'panels' => [
+		'layout' => $l->t('Layout'),
+		'environment' => $l->t('Environment marker'),
+		'assistant' => $l->t('AI assistant'),
+	]],
+	'typography' => ['landing' => '', 'panels' => [
+		'typography' => $l->t('Website: lettering'),
+		'fonts' => $l->t('Fonts'),
+		'dark' => $l->t('Dark variant'),
+		'contrast' => $l->t('Contrast report'),
+	]],
+	'tokens' => ['landing' => 'components', 'panels' => [
+		'components' => $l->t('Components and tokens'),
+		'motion' => $l->t('Motion tokens'),
+		'own-tokens' => $l->t('Own tokens'),
+		'css' => $l->t('Custom CSS'),
+	]],
+	'groups' => ['landing' => 'groups', 'panels' => [
+		'groups' => $l->t('House style per group'),
+		'brands' => $l->t('Brand per app'),
+		'email' => $l->t('Email and documents'),
+	]],
+	'log' => ['landing' => 'log', 'panels' => ['log' => $l->t('Changes')]],
 ];
 ?>
-<div class="thematiq-tabs" role="tablist" aria-label="<?php p($l->t('Parts of the theming settings')); ?>">
+<div class="thematiq-tabs" role="tablist" id="thematiq-tabs" aria-label="<?php p($l->t('Parts of the theming settings')); ?>">
 	<?php foreach ($thematiqTabs as $thematiqTabId => $thematiqTabLabel) { ?>
-	<button type="button" role="tab" class="thematiq-tabs__tab<?php p($thematiqTabId === 'general' ? ' thematiq-tabs__tab--active' : ''); ?>"
+		<?php
+		// General opens on arrival; Name, colour and logo controls Nextcloud's own form.
+		$thematiqTabOpen = 'false';
+		$thematiqTabIndex = '-1';
+		$thematiqTabClass = 'thematiq-tabs__tab';
+		if ($thematiqTabId === 'general') {
+			$thematiqTabOpen = 'true';
+			$thematiqTabIndex = '0';
+			$thematiqTabClass .= ' thematiq-tabs__tab--active';
+		}
+
+		$thematiqTabPanel = 'thematiq-tab-' . $thematiqTabId;
+		if ($thematiqTabId === 'nextcloud') {
+			$thematiqTabPanel = 'settings-admin-theming';
+		}
+		?>
+	<button type="button" role="tab" class="<?php p($thematiqTabClass); ?>"
 		id="thematiq-tab-button-<?php p($thematiqTabId); ?>" data-thematiq-tab-button="<?php p($thematiqTabId); ?>"
-		aria-controls="<?php p($thematiqTabId === 'nextcloud' ? 'settings-admin-theming' : 'thematiq-tab-' . $thematiqTabId); ?>"
-		aria-selected="<?php p($thematiqTabId === 'general' ? 'true' : 'false'); ?>"
-		tabindex="<?php p($thematiqTabId === 'general' ? '0' : '-1'); ?>"><?php p($thematiqTabLabel); ?></button>
+		aria-controls="<?php p($thematiqTabPanel); ?>"
+		aria-selected="<?php p($thematiqTabOpen); ?>"
+		tabindex="<?php p($thematiqTabIndex); ?>"
+		aria-label="<?php p($thematiqTabLabel); ?>"><?php p($thematiqTabLabel); ?></button>
 	<?php } ?>
 </div>
+<?php foreach ($thematiqTabPanels as $thematiqTabId => $thematiqTab) { ?>
+<nav class="thematiq-subtabs" data-thematiq-subtabs="<?php p($thematiqTabId); ?>"
+	aria-label="<?php p($thematiqTabs[$thematiqTabId]); ?>" hidden>
+	<?php foreach ($thematiqTab['panels'] as $thematiqPanel => $thematiqPanelLabel) { ?>
+		<?php
+		// The landing panel is reached by its tab's own fragment.
+		$thematiqPanelHref = $thematiqPanel;
+		if ($thematiqPanel === $thematiqTab['landing']) {
+			$thematiqPanelHref = $thematiqTabId;
+		}
+		?>
+		<?php if (count($thematiqTab['panels']) > 1) { ?>
+	<a class="thematiq-subtabs__link" id="thematiq-subtab-<?php p($thematiqPanel); ?>" data-thematiq-subtab="<?php p($thematiqPanel); ?>"
+		href="#<?php p($thematiqPanelHref); ?>" aria-label="<?php p($thematiqPanelLabel); ?>"><?php p($thematiqPanelLabel); ?></a>
+		<?php } else { ?>
+	<span data-thematiq-subtab="<?php p($thematiqPanel); ?>" hidden></span>
+		<?php } ?>
+	<?php } ?>
+</nav>
+<?php } ?>
+<!-- The row under the head: the open panel's actions (js/admin-panels.js). -->
+<div class="thematiq-tab-actions" id="thematiq-tab-actions"></div>

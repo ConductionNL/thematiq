@@ -131,15 +131,26 @@ if ($_['mockUi'] === true) {
      via data-* attributes on this element. See ADR-004. -->
 <div id="nldesign-settings" class="section">
 	<!-- The tabs of the page (js/admin-tabs.js, strip in page-header.php): each tab is the
-	     URL fragment (#general, #appearance, #more). The panels below are pages of their own. -->
+	     URL fragment (#general, #nextcloud, #sets, #layout, #typography, #tokens, #groups, #log).
+	     The panels below belong to the tab whose row lists them (page-header.php). -->
 	<div class="thematiq-tab" id="thematiq-tab-general" data-thematiq-tab="general" role="tabpanel" aria-labelledby="thematiq-tab-button-general">
-	<!-- The heading row TqTheming draws: the title, the environment chip and
-	     one line. The OTAP environment is the one this server declares in
-	     config.php, read-only (openspec/specs/environment-marker/spec.md); no
-	     control writes it. Without one, the occ command goes on a line under
-	     the row. -->
-	<div class="nldesign-settings-header">
-		<h2>Thematiq</h2>
+	<!-- General's row under the head, as TqTheming draws it. -->
+	<div class="thematiq-tab-actions" id="thematiq-general-actions">
+		<button type="button" id="nldesign-preview-btn" class="thematiq-page-header__action">
+			<span class="thematiq-page-header__icon thematiq-page-header__icon--preview" aria-hidden="true"></span>
+			<?php p($l->t('Preview in my session')); ?>
+		</button>
+	</div>
+	<!-- The version card (first-time-setup REQ-TQFS-012, board TqSetupOpnieuw): filled and wired by
+	     js/admin-version-card.js from GET /api/setup/status. -->
+	<section class="thematiq-card thematiq-version-card" id="thematiq-version-card" aria-labelledby="thematiq-version-card-title">
+		<h2 id="thematiq-version-card-title" class="thematiq-card__title"><?php p($l->t('Thematiq')); ?></h2>
+		<p class="thematiq-card__lead"><?php p($l->t('About this installation of Thematiq.')); ?></p>
+		<p class="settings-hint thematiq-version-card__hint">
+			<?php p($l->t('Choose a token set from a Dutch government body as a base, or adjust single tokens.')); ?>
+		</p>
+		<!-- The OTAP environment this server declares in config.php, read-only
+		     (openspec/specs/environment-marker/spec.md); TqBeheerKop draws it on the version card. -->
 		<div class="nldesign-environment" id="nldesign-environment">
 			<?php // phpcs:disable Squiz.NamingConventions.ValidVariableName.NotCamelCaps -- a template reads its parameters from $_. ?>
 			<?php if ($_['environment'] !== ''): ?>
@@ -152,16 +163,6 @@ if ($_['mockUi'] === true) {
 			<?php endif; ?>
 			<?php // phpcs:enable Squiz.NamingConventions.ValidVariableName.NotCamelCaps ?>
 		</div>
-		<span class="nldesign-settings-header__line">
-			<?php p($l->t('Choose a token set from a Dutch government body as a base, or adjust single tokens.')); ?>
-		</span>
-	</div>
-
-	<!-- The version card (first-time-setup REQ-TQFS-012, board TqSetupOpnieuw): filled and wired by
-	     js/admin-version-card.js from GET /api/setup/status. -->
-	<section class="thematiq-card thematiq-version-card" id="thematiq-version-card" aria-labelledby="thematiq-version-card-title">
-		<h2 id="thematiq-version-card-title" class="thematiq-card__title"><?php p($l->t('Thematiq')); ?></h2>
-		<p class="thematiq-card__lead"><?php p($l->t('About this installation of Thematiq.')); ?></p>
 		<dl class="thematiq-version-card__rows">
 			<dt><?php p($l->t('Version')); ?></dt>
 			<dd class="thematiq-version-card__version">-</dd>
@@ -576,9 +577,8 @@ if ($_['mockUi'] === true) {
 	</p>
 	</div>
 
-	<!-- Layout and dark variant. -->
-	<div class="thematiq-tab" id="thematiq-tab-appearance" data-thematiq-tab="appearance" role="tabpanel" aria-labelledby="thematiq-tab-button-appearance" hidden>
-	<!-- Layout, Website: lettering and Dark variant, in two columns as TqTheming draws them. -->
+	<!-- Layout: the options TqLayout (#layout) borrows while it is open. -->
+	<div class="thematiq-tab" id="thematiq-tab-layout" data-thematiq-tab="layout" role="tabpanel" aria-labelledby="thematiq-tab-button-layout" hidden>
 	<?php // phpcs:disable Squiz.NamingConventions.ValidVariableName.NotCamelCaps,Generic.Files.LineLength -- a template reads its parameters from $_; the options keep their markup. ?>
 	<div class="thematiq-card-grid">
 		<section class="thematiq-card thematiq-layout-card" aria-labelledby="thematiq-layout-title">
@@ -790,6 +790,25 @@ if ($_['mockUi'] === true) {
 				<p class="thematiq-create-switches__alert" role="alert" hidden></p>
 			</div>
 		</section>
+	</div>
+	<?php // phpcs:enable Squiz.NamingConventions.ValidVariableName.NotCamelCaps,Generic.Files.LineLength ?>
+
+	<!-- The external apps of the apps menu live in the menu settings
+	     (apps-menu-create-pins-settings); this block only points there. -->
+	<div class="nldesign-external-apps" id="nldesign-external-apps" style="margin-top:2em">
+		<h3><?php p($l->t('External apps in the apps menu')); ?></h3>
+		<p class="settings-hint">
+			<?php p($l->t('Add, change or remove external apps in the apps menu: Menu settings, Menu items.')); ?>
+		</p>
+	</div>
+	</div>
+
+	<!-- Lettering and dark variant (TqBeheerLetters): Website: lettering and Dark variant;
+	     Fonts, the dark panel and the Contrast report open from the row under the head. -->
+	<div class="thematiq-tab" id="thematiq-tab-typography" data-thematiq-tab="typography" role="tabpanel"
+		aria-labelledby="thematiq-tab-button-typography" hidden>
+	<?php // phpcs:disable Squiz.NamingConventions.ValidVariableName.NotCamelCaps,Generic.Files.LineLength -- a template reads its parameters from $_; the options keep their markup. ?>
+	<div class="thematiq-card-grid">
 		<div class="thematiq-card-column">
 			<!-- js/admin-website-lettering.js draws the sizes the active set gives the website. -->
 			<section class="thematiq-card thematiq-lettering-card" id="thematiq-website-lettering" aria-labelledby="thematiq-lettering-title">
@@ -826,42 +845,6 @@ if ($_['mockUi'] === true) {
 		</div>
 	</div>
 	<?php // phpcs:enable Squiz.NamingConventions.ValidVariableName.NotCamelCaps,Generic.Files.LineLength ?>
-
-	<!-- The external apps of the apps menu live in the menu settings
-	     (apps-menu-create-pins-settings); this block only points there. -->
-	<div class="nldesign-external-apps" id="nldesign-external-apps" style="margin-top:2em">
-		<h3><?php p($l->t('External apps in the apps menu')); ?></h3>
-		<p class="settings-hint">
-			<?php p($l->t('Add, change or remove external apps in the apps menu: Menu settings, Menu items.')); ?>
-		</p>
-	</div>
-	</div>
-
-	<!-- More settings: the pages without a card of their own. -->
-	<div class="thematiq-tab" id="thematiq-tab-more" data-thematiq-tab="more" role="tabpanel" aria-labelledby="thematiq-tab-button-more" hidden>
-	<!-- The pages that have no card of their own on the overview, as links to their panels (design.md). -->
-	<nav class="thematiq-card thematiq-tools" aria-labelledby="thematiq-tools-title">
-		<h2 id="thematiq-tools-title" class="thematiq-card__title"><?php p($l->t('More settings')); ?></h2>
-		<ul class="thematiq-tools__list">
-			<li><a href="#css"><?php p($l->t('Custom CSS')); ?></a></li>
-			<li><a href="#fonts"><?php p($l->t('Typefaces')); ?></a></li>
-			<li><a href="#contrast"><?php p($l->t('Contrast report')); ?></a></li>
-			<li><a href="#assistant"><?php p($l->t('AI assistant')); ?></a></li>
-			<li><a href="#switches"><?php p($l->t('Scheduled switches')); ?></a></li>
-			<li><a href="#own-sets"><?php p($l->t('Own token sets')); ?></a></li>
-			<li><a href="#groups"><?php p($l->t('House style per group')); ?></a></li>
-			<li><a href="#brands"><?php p($l->t('Brand per app')); ?></a></li>
-			<li><a href="#email"><?php p($l->t('Email and documents')); ?></a></li>
-			<li><a href="#own-tokens"><?php p($l->t('Own tokens')); ?></a></li>
-			<li><a href="#motion"><?php p($l->t('Motion tokens')); ?></a></li>
-			<li><a href="#environment"><?php p($l->t('Environment marker')); ?></a></li>
-			<li><a href="#gallery"><?php p($l->t('Theme gallery')); ?></a></li>
-			<li><a href="#bundle"><?php p($l->t('Configuration bundle')); ?></a></li>
-			<li><a href="#log"><?php p($l->t('Log')); ?></a></li>
-		</ul>
-	</nav>
-
-
 	</div>
 
 

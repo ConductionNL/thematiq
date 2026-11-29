@@ -415,12 +415,13 @@
 	 * The hash for a selection while a panel of the page may be open. Inside the components
 	 * panel the hash stays the panel's own (`#components`, or `#components/own` on Your
 	 * components), and so does the motion panel's (`#motion`), so the panel survives a reload
-	 * and the back button leaves it.
+	 * and the back button leaves it. Any other open panel (#groups, #sets) does not hold the
+	 * preview and keeps its own hash.
 	 *
 	 * @param {?string} panel The open panel of the page, or null.
 	 * @param {string} tab An editor tab id.
 	 * @param {string} component A component id, or the full-view sentinel.
-	 * @return {string} The hash, including its `#`.
+	 * @return {?string} The hash, including its `#`, or null when the open panel keeps its own.
 	 */
 	function hashIn(panel, tab, component) {
 		if (panel === 'components') {
@@ -428,6 +429,9 @@
 		}
 		if (panel === 'motion') {
 			return '#motion'
+		}
+		if (panel !== null) {
+			return null
 		}
 		return hashFor(tab, component)
 	}
@@ -1069,6 +1073,9 @@
 		var panels = window.ThematiqPanels
 		var panel = panels !== undefined ? panels.current() : null
 		var hash = hashIn(panel, state.tab, state.component)
+		if (hash === null) {
+			return
+		}
 		// The first tab's full view is where the preview starts: it leaves the page's tab in the URL.
 		var resting =
 			panel === null

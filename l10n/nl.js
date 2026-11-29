@@ -1,6 +1,9 @@
 OC.L10N.register(
     "thematiq",
     {
+        "Own sets and gallery": "Eigen sets en galerij",
+        "Lettering and dark variant": "Letters en donkere variant",
+        "Groups and apps": "Groepen en apps",
         "Thematiq": "Thematiq",
         "No image, the cover is plain": "Geen afbeelding, het voorblad blijft effen",
         "Example: {app}": "Voorbeeld: {app}",

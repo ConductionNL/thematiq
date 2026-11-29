@@ -15,7 +15,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const PAGE = `
 	<section id="thematiq-page-header">
 		<h1 class="thematiq-page-header__title">Themes and appearance</h1>
-		<div class="thematiq-page-header__actions"></div>
+		<div class="thematiq-tab-actions" id="thematiq-tab-actions"></div>
 		<nav class="thematiq-page-header__crumbs"></nav>
 		<p class="thematiq-page-header__intro"></p>
 	</section>
@@ -91,7 +91,7 @@ describe('Fonts panel', () => {
 	})
 
 	it('takes the admin to the upload form', () => {
-		document.querySelector('.thematiq-page-header__actions button').click()
+		document.querySelector('#thematiq-tab-actions button').click()
 		expect(document.activeElement).toBe(
 			document.getElementById('nldesign-font-name'),
 		)

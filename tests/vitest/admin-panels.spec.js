@@ -21,11 +21,12 @@ const PAGE = `
 		<section id="thematiq-page-header">
 			<div class="thematiq-page-header__row">
 				<h1 class="thematiq-page-header__title">Themes and appearance</h1>
-				<div class="thematiq-page-header__actions"><button id="preview">Preview in my session</button></div>
+				<div class="thematiq-page-header__actions"><a id="nldesign-doc-link">Documentation</a></div>
 			</div>
 			<nav class="thematiq-page-header__crumbs"><span>Administration settings</span><span>/</span><span aria-current="page">Themes and appearance</span></nav>
 			<p class="thematiq-page-header__intro">Nextcloud sets the name.</p>
 		</section>
+		<div class="thematiq-tab-actions" id="thematiq-tab-actions"></div>
 		<div id="nldesign-settings">
 			<select id="nldesign-token-set-select"><option value="zuiddrecht" selected>Gemeente Zuiddrecht</option></select>
 			<section class="thematiq-layout-card">
@@ -164,9 +165,9 @@ describe('panels of the Theming page', () => {
 		expect(
 			document.querySelector('.thematiq-page-header__intro').textContent,
 		).toContain('now Gemeente Zuiddrecht')
-		expect(
-			document.querySelector('.thematiq-page-header__actions').textContent,
-		).toBe('Everything follows the themeSave')
+		expect(document.getElementById('thematiq-tab-actions').textContent).toBe(
+			'Everything follows the themeSave',
+		)
 		expect(
 			panel.querySelector(
 				'[data-thematiq-slot="thematiq-workplace-layout"] #option-layout',
@@ -184,6 +185,46 @@ describe('panels of the Theming page', () => {
 		)
 	})
 
+	// @spec openspec/changes/admin-settings-tabs-boards/specs/admin-settings/spec.md
+	it.each([
+		['a deep link', true],
+		['a change of the fragment', false],
+	])(
+		"opens a tab's landing panel on the tab's fragment, by %s",
+		async (how, deep) => {
+			document
+				.querySelector('.settings-content')
+				.insertAdjacentHTML(
+					'afterbegin',
+					'<nav data-thematiq-subtabs="sets" hidden><a id="thematiq-subtab-layout" href="#sets">Layout</a></nav>',
+				)
+			if (deep === true) {
+				await load('#sets')
+			} else {
+				await load()
+				await hashTo('#sets')
+			}
+
+			expect(
+				document.querySelector('[data-thematiq-panel="layout"]').hidden,
+			).toBe(false)
+			expect(window.ThematiqPanels.current()).toBe('layout')
+
+			await hashTo('#nothing')
+			expect(window.ThematiqPanels.current()).toBeNull()
+		},
+	)
+
+	it('keeps the tab strip and the row of the open tab while a panel is open', () => {
+		const css = readFileSync(
+			resolve(__dirname, '../../css/admin-panels.css'),
+			'utf8',
+		)
+		expect(css.replace(/\s+/g, ' ')).toContain(
+			':not(.thematiq-tabs):not( .thematiq-subtabs )',
+		)
+	})
+
 	it('closes when the hash goes: the overview, the header and the options come back', async () => {
 		await load()
 		await hashTo('#layout')
@@ -196,20 +237,26 @@ describe('panels of the Theming page', () => {
 		expect(
 			document.querySelector('.thematiq-page-header__title').textContent,
 		).toBe('Themes and appearance')
-		expect(document.getElementById('preview')).not.toBeNull()
+		expect(
+			document.getElementById('thematiq-tab-actions').childNodes,
+		).toHaveLength(0)
+		expect(document.getElementById('nldesign-doc-link').isConnected).toBe(true)
 		expect(
 			document.querySelector('.thematiq-layout-card #option-layout'),
 		).not.toBeNull()
 		expect(document.activeElement).toBe(document.getElementById('all-options'))
 	})
 
-	it('gives the header only the panel\'s own actions', async () => {
+	it("puts the panel's actions in the row under the strip and keeps the head's Documentation", async () => {
 		await load()
 		await hashTo('#layout')
 		expect(document.getElementById('thematiq-buildiq-edit')).toBeNull()
+		expect(document.getElementById('thematiq-tab-actions').textContent).toBe(
+			'Everything follows the themeSave',
+		)
 		expect(
 			document.querySelector('.thematiq-page-header__actions').textContent,
-		).toBe('Everything follows the themeSave')
+		).toBe('Documentation')
 	})
 
 	it('leads the header line with the status pills a panel writes, and empties the slot when they go', async () => {

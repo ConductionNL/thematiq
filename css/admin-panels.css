@@ -7,11 +7,14 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  */
 
-/* While a panel is open, the overview steps aside; the page header stays. A panel's
-   dialogs sit beside it and keep their own display, which hides them while closed. */
+/* While a panel is open, the overview steps aside; the page header, the tab strip and
+   the rows of the open tab stay (admin-settings-tabs-boards). A panel's dialogs sit
+   beside it and keep their own display, which hides them while closed. */
 html[data-thematiq-open-panel]
 	.settings-content
-	> :not(#thematiq-page-header):not(#nldesign-settings),
+	> :not(#thematiq-page-header):not(#nldesign-settings):not(.thematiq-tabs):not(
+		.thematiq-subtabs
+	):not(#thematiq-tab-actions):not(:has(> .thematiq-tabs)),
 html[data-thematiq-open-panel]
 	#nldesign-settings
 	> :not([data-thematiq-panel]):not(dialog) {
@@ -1273,25 +1276,6 @@ html[data-thematiq-open-panel]
 	flex-basis: 320px;
 }
 
-/* More settings: links to the panels without a card of their own. */
-#nldesign-settings .thematiq-tools {
-	margin-bottom: 24px;
-}
-
-#nldesign-settings .thematiq-tools__list {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 8px 24px;
-	margin: 0;
-	padding: 0;
-	list-style: none;
-}
-
-#nldesign-settings .thematiq-tools__list a {
-	font-size: 14px;
-	font-weight: 600;
-}
-
 /* Log (TqLogboek). */
 #nldesign-settings .thematiq-panel .nldesign-audit-log {
 	gap: 16px;
@@ -1697,7 +1681,7 @@ html[data-thematiq-open-panel]
 
 /* A panel's main header action: filled, no border line, 0 16px, as every
  * Tq board draws its primary button. */
-#thematiq-page-header .thematiq-page-header__action--primary {
+:is(#thematiq-page-header, .thematiq-tab-actions) .thematiq-page-header__action--primary {
 	padding: 0 16px;
 	border: 0 !important;
 	background: var(--color-primary-element) !important;
@@ -4611,11 +4595,11 @@ html[data-thematiq-open-panel]
 }
 
 /* A header button's menu (ThematiqPanels.menu). */
-#thematiq-page-header .thematiq-page-header__menu-wrap {
+:is(#thematiq-page-header, .thematiq-tab-actions) .thematiq-page-header__menu-wrap {
 	position: relative;
 }
 
-#thematiq-page-header .thematiq-page-header__menu {
+:is(#thematiq-page-header, .thematiq-tab-actions) .thematiq-page-header__menu {
 	position: absolute;
 	z-index: 20;
 	top: calc(100% + 4px);
@@ -4631,11 +4615,11 @@ html[data-thematiq-open-panel]
 	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
 }
 
-#thematiq-page-header .thematiq-page-header__menu[hidden] {
+:is(#thematiq-page-header, .thematiq-tab-actions) .thematiq-page-header__menu[hidden] {
 	display: none;
 }
 
-#thematiq-page-header .thematiq-page-header__menu-item {
+:is(#thematiq-page-header, .thematiq-tab-actions) .thematiq-page-header__menu-item {
 	display: flex;
 	flex-direction: column;
 	align-items: flex-start;
@@ -4656,13 +4640,13 @@ html[data-thematiq-open-panel]
 	cursor: pointer;
 }
 
-#thematiq-page-header .thematiq-page-header__menu-item span {
+:is(#thematiq-page-header, .thematiq-tab-actions) .thematiq-page-header__menu-item span {
 	color: var(--color-text-maxcontrast);
 	font-size: 12px;
 }
 
-#thematiq-page-header .thematiq-page-header__menu-item:hover,
-#thematiq-page-header .thematiq-page-header__menu-item:focus-visible {
+:is(#thematiq-page-header, .thematiq-tab-actions) .thematiq-page-header__menu-item:hover,
+:is(#thematiq-page-header, .thematiq-tab-actions) .thematiq-page-header__menu-item:focus-visible {
 	background: var(--color-background-hover);
 }
 

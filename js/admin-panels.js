@@ -4,7 +4,8 @@
  *
  * A panel is `<section class="thematiq-panel" data-thematiq-panel="<hash>" hidden>`
  * in templates/settings/admin.php. While it is open the overview is hidden,
- * the page header shows the panel's title, breadcrumb, line and actions, and
+ * the page header shows the panel's title, breadcrumb and line, the row under
+ * the strip (#thematiq-tab-actions) its actions, and
  * each `data-thematiq-slot="<id>"` in the panel borrows that control's option
  * from the overview; closing gives everything back. The hash makes the
  * browser's back button and deep links work.
@@ -12,7 +13,7 @@
  * `window.ThematiqPanels.register(hash, {title, crumbs, intro, actions, onOpen, onClose})`
  * describes a panel. `crumbs` are the steps between Thematiq and the page itself, which
  * the breadcrumb names `crumb` (the title when left out);
- * `intro` is the line under them, text or nodes; `actions` returns the header buttons.
+ * `intro` is the line under them, text or nodes; `actions` returns the buttons of the row under the strip.
  * A panel about one thing (one token set) is opened as `#<hash>/<argument>`; its
  * functions and `onOpen(section, argument)` receive the argument.
  *
@@ -39,7 +40,7 @@
 	}
 
 	/**
-	 * The page header's parts.
+	 * The page header's parts, and the row under the strip that holds a panel's actions.
 	 *
 	 * @return {object|null} The title, breadcrumb, line and actions, or null without a header.
 	 */
@@ -52,7 +53,7 @@
 			title: root.querySelector('.thematiq-page-header__title'),
 			crumbs: root.querySelector('.thematiq-page-header__crumbs'),
 			intro: root.querySelector('.thematiq-page-header__intro'),
-			actions: root.querySelector('.thematiq-page-header__actions'),
+			actions: document.getElementById('thematiq-tab-actions'),
 		}
 	}
 
@@ -294,6 +295,28 @@
 	}
 
 	/**
+	 * The panel a tab's fragment lands on: in the tab's row under the strip
+	 * (templates/settings/page-header.php) the landing panel's link carries the
+	 * tab's own fragment, so #sets opens Own token sets.
+	 *
+	 * @spec openspec/changes/admin-settings-tabs-boards/specs/admin-settings/spec.md
+	 * @param {string} hash The fragment's first part.
+	 * @return {string} The landing panel, or the hash itself.
+	 */
+	function landing(hash) {
+		if (panels[hash] !== undefined || hash === '') {
+			return hash
+		}
+		var link = document.querySelector(
+			'[data-thematiq-subtabs="' + hash + '"] a[href="#' + hash + '"]',
+		)
+		var prefix = 'thematiq-subtab-'
+		return link !== null && link.id.indexOf(prefix) === 0
+			? link.id.slice(prefix.length)
+			: hash
+	}
+
+	/**
 	 * Open a panel.
 	 *
 	 * @param {string} target The panel's hash without the #, perhaps followed by `/<argument>`.
@@ -301,7 +324,9 @@
 	 */
 	function open(target) {
 		var cut = String(target).indexOf('/')
-		var hash = cut === -1 ? String(target) : String(target).slice(0, cut)
+		var hash = landing(
+			cut === -1 ? String(target) : String(target).slice(0, cut),
+		)
 		var wanted =
 			cut === -1 ? '' : decodeURIComponent(String(target).slice(cut + 1))
 		var config = panels[hash]
@@ -357,7 +382,11 @@
 	function register(hash, config) {
 		panels[hash] = config
 		var wanted = window.location.hash.replace(/^#/, '')
-		if (wanted === hash || wanted.indexOf(hash + '/') === 0) {
+		if (
+			wanted === hash
+			|| wanted.indexOf(hash + '/') === 0
+			|| (wanted !== hash && landing(wanted) === hash)
+		) {
 			open(wanted)
 		}
 	}

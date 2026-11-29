@@ -49,3 +49,14 @@ demo data (names, counts, dates) MAY differ.
 - WHEN compdiff measures each tab against its board
 - THEN every board component MUST pair with a live component
 - AND no paired component MUST carry a flag
+
+### Requirement: Settings Hint Text
+The settings panel MUST include instructional text explaining the purpose of the controls.
+
+#### Scenario: Settings hint rendered
+- GIVEN the settings panel is loaded
+- WHEN the General tab renders
+- THEN the version card MUST hold the "Thematiq" title, the environment chip when the server declares an environment, and the line "Choose a token set from a Dutch government body as a base, or adjust single tokens." (localized), as TqBeheerKop draws it
+- AND without a declared environment the occ command that declares one MUST show on the version card
+- AND the version card MUST appear before the token set selector
+- AND there MUST NOT be a separate Thematiq heading row
