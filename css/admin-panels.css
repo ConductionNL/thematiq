@@ -4022,44 +4022,75 @@ html[data-thematiq-open-panel]
 #nldesign-settings .thematiq-panel .thematiq-set-panel__frame {
 	overflow: hidden;
 	border: 1px solid var(--frame-line);
-	border-radius: 8px;
-	background: var(--frame-ground);
+	border-radius: 10px;
+	/* !important here and below: the panel's surface rule paints every element white. */
+	background: var(--frame-ground) !important;
 	color: var(--frame-ink);
 	font-size: 11px;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-set-panel__frame-bar {
 	display: flex;
-	justify-content: space-between;
-	padding: 10px 16px;
+	align-items: center;
+	gap: 8px;
+	box-sizing: border-box;
+	height: 40px;
+	padding: 0 10px;
 	border-bottom: 1px solid var(--frame-line);
-	background: var(--frame-bar);
+	background: var(--frame-bar) !important;
 	color: var(--frame-bar-ink);
+}
+
+#nldesign-settings .thematiq-panel .thematiq-set-panel__frame-emblem {
+	flex: none;
+	width: auto;
+	height: 22px;
+}
+
+#nldesign-settings .thematiq-panel .thematiq-set-panel__frame-app {
+	flex: 1;
+	font-size: 13px;
+	font-weight: 700;
+}
+
+#nldesign-settings .thematiq-panel .thematiq-set-panel__frame-user {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 22px;
+	height: 22px;
+	border-radius: 11px;
+	background: var(--frame-info) !important;
+	color: var(--frame-info-ink);
+	font-size: 10px;
 	font-weight: 700;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-set-panel__frame-body {
 	display: flex;
-	gap: 8px;
-	padding: 8px;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-set-panel__frame-nav {
 	display: flex;
-	flex: 0 0 90px;
+	flex: 0 0 96px;
 	flex-direction: column;
-	gap: 6px;
+	gap: 4px;
+	box-sizing: border-box;
+	padding: 8px 6px;
+	border-right: 1px solid var(--frame-line);
+	background: var(--frame-card) !important;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-set-panel__frame-nav span {
-	padding: 4px 6px;
-	border-radius: 4px;
+	padding: 5px 6px;
+	border-radius: 6px;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-set-panel__frame-active {
-	background: var(--frame-active);
+	background: var(--frame-active) !important;
 	color: var(--frame-active-ink);
-	font-weight: 700;
+	font-weight: 600;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-set-panel__frame-main {
@@ -4067,6 +4098,8 @@ html[data-thematiq-open-panel]
 	flex: 1;
 	flex-direction: column;
 	gap: 8px;
+	min-width: 0;
+	padding: 10px;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-set-panel__frame-card {
@@ -4076,12 +4109,16 @@ html[data-thematiq-open-panel]
 	padding: 10px;
 	border: 1px solid var(--frame-line);
 	border-radius: 8px;
-	background: var(--frame-card);
+	background: var(--frame-card) !important;
+}
+
+#nldesign-settings .thematiq-panel .thematiq-set-panel__frame-card strong {
+	font-size: 13px;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-set-panel__frame-muted {
 	color: var(--frame-muted);
-	font-size: 10px;
+	font-size: 11px;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-set-panel__frame-badges {
@@ -4092,19 +4129,19 @@ html[data-thematiq-open-panel]
 
 #nldesign-settings .thematiq-panel .thematiq-set-panel__frame-info,
 #nldesign-settings .thematiq-panel .thematiq-set-panel__frame-alert {
-	padding: 1px 6px;
-	border-radius: 4px;
+	padding: 2px 6px;
+	border-radius: 8px;
 	font-size: 10px;
-	font-weight: 700;
+	font-weight: 600;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-set-panel__frame-info {
-	background: var(--frame-info);
+	background: var(--frame-info) !important;
 	color: var(--frame-info-ink);
 }
 
 #nldesign-settings .thematiq-panel .thematiq-set-panel__frame-alert {
-	background: var(--frame-alert);
+	background: var(--frame-alert) !important;
 	color: var(--frame-alert-ink);
 }
 
@@ -4121,14 +4158,15 @@ html[data-thematiq-open-panel]
 
 #nldesign-settings .thematiq-panel .thematiq-set-panel__frame-button,
 #nldesign-settings .thematiq-panel .thematiq-set-panel__frame-secondary {
-	padding: 4px 10px;
+	padding: 5px 10px;
 	border: 1px solid var(--frame-button);
-	border-radius: 4px;
-	font-weight: 700;
+	border-radius: 6px;
+	font-weight: 600;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-set-panel__frame-button {
 	/* !important: the panel's surface rule paints every element white, which hid Save. */
+	padding: 6px 10px;
 	border: 0;
 	background: var(--frame-button) !important;
 	color: var(--frame-button-ink);
@@ -4136,8 +4174,8 @@ html[data-thematiq-open-panel]
 }
 
 #nldesign-settings .thematiq-panel .thematiq-set-panel__frame-secondary {
-	border-color: var(--frame-line);
-	background: var(--frame-card);
+	border-color: var(--frame-control-line);
+	background: var(--frame-card) !important;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-set-panel__stripe {
@@ -4225,6 +4263,38 @@ html[data-thematiq-open-panel]
 	border: 1px solid var(--color-border);
 	border-radius: 12px;
 	background: var(--color-main-background);
+}
+
+/* TqTokenSet: the card's title, the hint and the list 14 px apart, the title as the board's 17 px card title. */
+#nldesign-settings
+	.thematiq-panel
+	.thematiq-set-panel__licences
+	.nldesign-set-licences:not([hidden]) {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+
+#nldesign-settings
+	.thematiq-panel
+	.thematiq-set-panel__licences
+	.nldesign-set-licences
+	> h3 {
+	margin: 0;
+	/* !important: Nextcloud's settings section rule sets every h3 in the content. */
+	font-size: 17px !important;
+	font-weight: 700;
+	line-height: 1.2 !important;
+}
+
+#nldesign-settings
+	.thematiq-panel
+	.thematiq-set-panel__licences
+	.nldesign-set-licences
+	> .settings-hint {
+	margin: 0;
+	font-size: 14px;
+	line-height: 1.5;
 }
 
 /* A header button's menu (ThematiqPanels.menu). */

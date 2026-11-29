@@ -684,6 +684,41 @@
 	}
 
 	/**
+	 * The emblem at the start of the sample's top bar, as the workplace bar draws
+	 * it: the active set's emblem from the capabilities, shown only while the
+	 * panel shows the active set; hidden otherwise.
+	 *
+	 * @param {HTMLElement} frame The sample.
+	 * @return {void}
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-each-tool-is-the-page-or-panel-its-board-draws-req-aset-103
+	 */
+	function drawEmblem(frame) {
+		var img = frame.querySelector('.thematiq-set-panel__frame-emblem')
+		if (img === null) {
+			return
+		}
+		var caps = {}
+		try {
+			caps =
+				window.OCP.InitialState.loadState('core', 'capabilities', {}) || {}
+		} catch (e) {
+			caps = {}
+		}
+		var logos = (caps.nldesign && caps.nldesign.logos) || {}
+		var src =
+			state.id === activeId() && typeof logos.emblem === 'string'
+				? logos.emblem
+				: ''
+		if (src === '') {
+			img.removeAttribute('src')
+			img.hidden = true
+			return
+		}
+		img.src = src
+		img.hidden = false
+	}
+
+	/**
 	 * Draw the sample in the set's light or dark tokens.
 	 *
 	 * @param {HTMLElement} root The panel.
@@ -737,6 +772,10 @@
 			),
 			'--frame-muted': pick(['--nldesign-color-text-muted'], '#5e6168'),
 			'--frame-line': pick(['--nldesign-color-border'], '#e4e6ea'),
+			'--frame-control-line': pick(
+				['--nldesign-color-border-dark'],
+				'#828a95',
+			),
 			'--frame-link': pick(
 				['--nldesign-color-link', '--nldesign-color-primary'],
 				'#3669a5',
@@ -796,6 +835,7 @@
 		Object.keys(vars).forEach(function (name) {
 			frame.style.setProperty(name, vars[name])
 		})
+		drawEmblem(frame)
 		root.querySelectorAll('.thematiq-set-panel__mode').forEach(
 			function (button) {
 				var pressed = button.dataset.mode === state.mode

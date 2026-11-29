@@ -380,6 +380,47 @@ describe('token set panel', () => {
 		).toBe('true')
 	})
 
+	it('gives the sample the control border and, for the active set, its emblem', async () => {
+		const loadState = window.OCP.InitialState.loadState
+		window.OCP.InitialState.loadState = (app, key, fallback) =>
+			app === 'core' && key === 'capabilities'
+				? {
+						nldesign: {
+							logos: {
+								emblem: '/apps/thematiq/img/logos/zuiddrecht-emblem.svg',
+							},
+						},
+					}
+				: loadState(app, key, fallback)
+		await openAt('#set/zuiddrecht')
+		const frame = document.querySelector('.thematiq-set-panel__frame')
+		expect(frame.style.getPropertyValue('--frame-control-line')).toBe('#c0c4cc')
+		const emblem = frame.querySelector('.thematiq-set-panel__frame-emblem')
+		expect(emblem.hidden).toBe(false)
+		expect(emblem.getAttribute('src')).toBe(
+			'/apps/thematiq/img/logos/zuiddrecht-emblem.svg',
+		)
+		expect(emblem.getAttribute('alt')).toBe('')
+	})
+
+	it('hides the emblem in the sample of a set that is not active', async () => {
+		const loadState = window.OCP.InitialState.loadState
+		window.OCP.InitialState.loadState = (app, key, fallback) =>
+			app === 'core' && key === 'capabilities'
+				? {
+						nldesign: {
+							logos: {
+								emblem: '/apps/thematiq/img/logos/zuiddrecht-emblem.svg',
+							},
+						},
+					}
+				: loadState(app, key, fallback)
+		await openAt('#set/utrecht')
+		const emblem = document.querySelector('.thematiq-set-panel__frame-emblem')
+		expect(emblem.hidden).toBe(true)
+		expect(emblem.hasAttribute('src')).toBe(false)
+	})
+
 	it('borrows the house styles of other organisations and gives them back on close', async () => {
 		await openAt('#set/zuiddrecht')
 		expect(
