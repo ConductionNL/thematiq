@@ -1347,6 +1347,9 @@ html[data-thematiq-open-panel]:not([data-thematiq-open-panel='layout'])
 	display: block;
 	grid-column: 1;
 	margin: 0;
+	/* The row is a direct label of the token set card, whose label rule sets 600. */
+	font-weight: 400 !important;
+	line-height: normal;
 	font-size: 13px !important;
 	color: var(--color-text-maxcontrast) !important;
 }

@@ -225,9 +225,13 @@ if ($_['mockUi'] === true) {
 		<label class="thematiq-core-follows" for="thematiq-core-theming-follows">
 			<!-- TqTheming draws this as one bordered row: the title and its hint on the left, the switch on
 			     the right. The whole row is the switch's label; the title alone names it. -->
-			<strong class="thematiq-core-follows__title" id="thematiq-core-theming-follows-title"><?php p($l->t('Keep the Nextcloud theme in line with the set')); ?></strong>
+			<strong class="thematiq-core-follows__title" id="thematiq-core-theming-follows-title">
+				<?php p($l->t('Keep the Nextcloud theme in line with the set')); ?>
+			</strong>
 			<span class="settings-hint" id="thematiq-core-theming-follows-hint">
-				<?php p($l->t('Nextcloud\'s logo, colours and favicon follow the set, also on the next change. Off: thematiq leaves the Nextcloud theme alone.')); ?>
+				<?php p($l->t(
+					'Nextcloud\'s logo, colours and favicon follow the set, also on the next change. Off: thematiq leaves the Nextcloud theme alone.'
+				)); ?>
 			</span>
 			<span class="settings-hint" id="thematiq-core-theming-follows-status" role="status" aria-live="polite"></span>
 			<!-- Checked by js/admin.js from the coreThemingFollows initial state. -->
