@@ -611,9 +611,13 @@ body:not(#body-login) {
 }
 
 /*
- * The navigation rail, one mechanism (REQ-TQSS-004). An app's sheet sets
- * `--thematiq-rail: 1` on its content element in the state its board folds
- * the navigation; nothing else sets it, so Files never folds. From 1024px the
+ * The navigation rail, one mechanism (REQ-TQSS-004). Whether an app's
+ * navigation folds is the app's own choice, declared, never a list of app
+ * names here: an app that declares `--thematiq-nav-fold: sidebar` (on :root
+ * from its sheet, or on the body) folds while its sidebar is open, by the
+ * rule below; an app sheet may instead set `--thematiq-rail: 1` on its
+ * content element in another state its board folds (Mail: a conversation is
+ * open). An app that declares nothing keeps its full navigation. From 1024px the
  * navigation keeps a 64px column and its list lies over the content, folded
  * to icons with a small label under each. Focus or an open menu unfolds it at
  * once, the pointer after 200ms (at once with reduced motion): a registered
@@ -624,6 +628,14 @@ body:not(#body-login) {
 	syntax: '<integer>';
 	inherits: true;
 	initial-value: 0;
+}
+
+/* The declared fold: the query reads the body, which inherits the app's
+ * declaration from :root. */
+@container style(--thematiq-nav-fold: sidebar) {
+	:where(body:not(#body-login)) :is(#content, #content-vue):has(#app-sidebar-vue) {
+		--thematiq-rail: 1;
+	}
 }
 
 @keyframes thematiq-rail-unfold {
