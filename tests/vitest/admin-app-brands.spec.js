@@ -157,6 +157,33 @@ describe('Brand per app block', () => {
 		expect(document.getElementById('nldesign-app-brands-new-large-name').textContent).toBe('No file chosen')
 	})
 
+	it('draws the first brand in the Example card, and hides the card without brands', async () => {
+		document.body.insertAdjacentHTML('beforeend', `
+			<section id="nldesign-app-brand-example" hidden>
+				<h2 id="nldesign-app-brand-example-title"></h2>
+				<span class="nldesign-app-brand-example__app"></span>
+				<span class="nldesign-app-brand-example__avatar"></span>
+				<p class="nldesign-app-brand-example__text"></p>
+			</section>`)
+		global.OC.getCurrentUser = () => ({ uid: 'pieter', displayName: 'Pieter Jansen' })
+		state.tokenSets[0].theming = { primary_color: '#2F6B4A' }
+		await loadScript()
+		const card = document.getElementById('nldesign-app-brand-example')
+		expect(card.hidden).toBe(false)
+		expect(card.querySelector('h2').textContent).toBe('Example: Collectives')
+		expect(card.querySelector('.nldesign-app-brand-example__app').textContent).toBe('Collectives')
+		expect(card.querySelector('.nldesign-app-brand-example__avatar').textContent).toBe('PJ')
+		expect(card.querySelector('.nldesign-app-brand-example__text').textContent).toContain('the Collectives pages')
+		expect(card.style.getPropertyValue('--nldesign-app-brand-example-colour')).toBe('#2F6B4A')
+
+		state.brands = {}
+		const remove = Array.from(document.querySelectorAll('[data-app="collectives"] button'))
+			.find((b) => b.textContent === 'Remove brand')
+		remove.click()
+		await flush()
+		expect(card.hidden).toBe(true)
+	})
+
 	it('shows why a brand is refused', async () => {
 		saveAnswer = {
 			ok: false,
