@@ -51,12 +51,52 @@ style('thematiq', 'admin-page');
 	</div>
 </section>
 <?php
-// The tabs of the page (js/admin-tabs.js): id => label, the first opens on arrival.
+// The tabs of the page (js/admin-tabs.js) as TqBeheerKop draws them: id => label, the first
+// opens on arrival. Each id is the tab's URL fragment.
 $thematiqTabs = [
 	'general' => $l->t('General'),
 	'nextcloud' => $l->t('Name, colour and logo'),
-	'appearance' => $l->t('Layout and dark variant'),
-	'more' => $l->t('More settings'),
+	'sets' => $l->t('Own sets and gallery'),
+	'layout' => $l->t('Layout'),
+	'typography' => $l->t('Lettering and dark variant'),
+	'tokens' => $l->t('Components and tokens'),
+	'groups' => $l->t('Groups and apps'),
+	'log' => $l->t('Changes'),
+];
+// The panels each tab holds (js/admin-panels.js), panel hash => label, in the order of the
+// row under the head. `landing` is the panel a tab opens on when its own fragment is asked;
+// a tab without one shows its own cards (templates/settings/admin.php).
+$thematiqTabPanels = [
+	'general' => ['landing' => '', 'panels' => ['set' => '']],
+	'sets' => ['landing' => 'own-sets', 'panels' => [
+		'own-sets' => $l->t('Own token sets'),
+		'gallery' => $l->t('Theme gallery and updates'),
+		'switches' => $l->t('Scheduled switches'),
+		'bundle' => $l->t('Configuration bundle'),
+	]],
+	'layout' => ['landing' => 'layout', 'panels' => [
+		'layout' => $l->t('Layout'),
+		'environment' => $l->t('Environment marker'),
+		'assistant' => $l->t('AI assistant'),
+	]],
+	'typography' => ['landing' => '', 'panels' => [
+		'typography' => $l->t('Website: lettering'),
+		'fonts' => $l->t('Fonts'),
+		'dark' => $l->t('Dark variant'),
+		'contrast' => $l->t('Contrast report'),
+	]],
+	'tokens' => ['landing' => 'components', 'panels' => [
+		'components' => $l->t('Components and tokens'),
+		'motion' => $l->t('Motion tokens'),
+		'own-tokens' => $l->t('Own tokens'),
+		'css' => $l->t('Custom CSS'),
+	]],
+	'groups' => ['landing' => 'groups', 'panels' => [
+		'groups' => $l->t('House style per group'),
+		'brands' => $l->t('Brand per app'),
+		'email' => $l->t('Email and documents'),
+	]],
+	'log' => ['landing' => 'log', 'panels' => ['log' => $l->t('Changes')]],
 ];
 ?>
 <div class="thematiq-tabs" role="tablist" aria-label="<?php p($l->t('Parts of the theming settings')); ?>">
@@ -68,3 +108,17 @@ $thematiqTabs = [
 		tabindex="<?php p($thematiqTabId === 'general' ? '0' : '-1'); ?>"><?php p($thematiqTabLabel); ?></button>
 	<?php } ?>
 </div>
+<?php foreach ($thematiqTabPanels as $thematiqTabId => $thematiqTab) { ?>
+<nav class="thematiq-subtabs" data-thematiq-subtabs="<?php p($thematiqTabId); ?>"
+	<?php if ($thematiqTab['landing'] !== '') { ?>data-thematiq-landing="<?php p($thematiqTab['landing']); ?>"<?php } ?>
+	aria-label="<?php p($thematiqTabs[$thematiqTabId]); ?>" hidden>
+	<?php foreach ($thematiqTab['panels'] as $thematiqPanel => $thematiqPanelLabel) { ?>
+		<?php if (count($thematiqTab['panels']) > 1) { ?>
+	<a class="thematiq-subtabs__link" data-thematiq-subtab="<?php p($thematiqPanel); ?>"
+		href="#<?php p($thematiqPanel === $thematiqTab['landing'] ? $thematiqTabId : $thematiqPanel); ?>"><?php p($thematiqPanelLabel); ?></a>
+		<?php } else { ?>
+	<span data-thematiq-subtab="<?php p($thematiqPanel); ?>" hidden></span>
+		<?php } ?>
+	<?php } ?>
+</nav>
+<?php } ?>

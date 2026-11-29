@@ -7,11 +7,14 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  */
 
-/* While a panel is open, the overview steps aside; the page header stays. A panel's
-   dialogs sit beside it and keep their own display, which hides them while closed. */
+/* While a panel is open, the overview steps aside; the page header, the tab strip and
+   the row of the open tab stay (admin-settings-tabs-boards). A panel's dialogs sit
+   beside it and keep their own display, which hides them while closed. */
 html[data-thematiq-open-panel]
 	.settings-content
-	> :not(#thematiq-page-header):not(#nldesign-settings),
+	> :not(#thematiq-page-header):not(#nldesign-settings):not(.thematiq-tabs):not(
+		.thematiq-subtabs
+	):not(:has(> .thematiq-tabs)),
 html[data-thematiq-open-panel]
 	#nldesign-settings
 	> :not([data-thematiq-panel]):not(dialog) {
@@ -1271,25 +1274,6 @@ html[data-thematiq-open-panel]
 
 #nldesign-settings .thematiq-css-panel .thematiq-panel__aside {
 	flex-basis: 320px;
-}
-
-/* More settings: links to the panels without a card of their own. */
-#nldesign-settings .thematiq-tools {
-	margin-bottom: 24px;
-}
-
-#nldesign-settings .thematiq-tools__list {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 8px 24px;
-	margin: 0;
-	padding: 0;
-	list-style: none;
-}
-
-#nldesign-settings .thematiq-tools__list a {
-	font-size: 14px;
-	font-weight: 600;
 }
 
 /* Log (TqLogboek). */

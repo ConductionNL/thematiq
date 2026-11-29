@@ -294,6 +294,24 @@
 	}
 
 	/**
+	 * The panel a tab's fragment lands on (`data-thematiq-landing` on the tab's row under
+	 * the strip, templates/settings/page-header.php): #sets opens Own token sets.
+	 *
+	 * @spec openspec/changes/admin-settings-tabs-boards/specs/admin-settings/spec.md
+	 * @param {string} hash The fragment's first part.
+	 * @return {string} The landing panel, or the hash itself.
+	 */
+	function landing(hash) {
+		if (panels[hash] !== undefined || hash === '') {
+			return hash
+		}
+		var row = document.querySelector(
+			'[data-thematiq-subtabs="' + hash + '"][data-thematiq-landing]',
+		)
+		return row !== null ? row.getAttribute('data-thematiq-landing') : hash
+	}
+
+	/**
 	 * Open a panel.
 	 *
 	 * @param {string} target The panel's hash without the #, perhaps followed by `/<argument>`.
@@ -301,7 +319,7 @@
 	 */
 	function open(target) {
 		var cut = String(target).indexOf('/')
-		var hash = cut === -1 ? String(target) : String(target).slice(0, cut)
+		var hash = landing(cut === -1 ? String(target) : String(target).slice(0, cut))
 		var wanted =
 			cut === -1 ? '' : decodeURIComponent(String(target).slice(cut + 1))
 		var config = panels[hash]
@@ -357,7 +375,11 @@
 	function register(hash, config) {
 		panels[hash] = config
 		var wanted = window.location.hash.replace(/^#/, '')
-		if (wanted === hash || wanted.indexOf(hash + '/') === 0) {
+		if (
+			wanted === hash
+			|| wanted.indexOf(hash + '/') === 0
+			|| (wanted !== hash && landing(wanted) === hash)
+		) {
 			open(wanted)
 		}
 	}

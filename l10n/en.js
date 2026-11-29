@@ -1,6 +1,9 @@
 OC.L10N.register(
     "thematiq",
     {
+        "Own sets and gallery": "Own sets and gallery",
+        "Lettering and dark variant": "Lettering and dark variant",
+        "Groups and apps": "Groups and apps",
         "NL design system theme": "NL Design System Theme",
         "Select a dutch government design token set as a base, or customize individual Nextcloud CSS tokens below.": "Select a Dutch government design token set as a base, or customize individual Nextcloud CSS tokens below.",
         "Learn more about NL design system": "Learn more about NL Design System",
