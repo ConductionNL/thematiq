@@ -140,7 +140,7 @@
 	border-bottom: 3px solid transparent;
 	border-radius: 0;
 	background-color: transparent;
-	color: var(--color-text-maxcontrast);
+	color: var(--nl-color-grey-text, var(--color-main-text));
 	font-size: 14px;
 	font-weight: 500;
 	cursor: pointer;
@@ -464,6 +464,11 @@ html[data-thematiq-open-panel]:not([data-thematiq-open-panel='layout'])
 	font-size: 20px !important;
 	font-weight: 700;
 	line-height: normal !important;
+}
+
+/* TqBeheerLetters draws the lettering tab's card titles at 17px. */
+#nldesign-settings :is(.thematiq-lettering-card, .thematiq-dark-card) h2.thematiq-card__title {
+	font-size: 17px !important;
 }
 
 #nldesign-settings .thematiq-card__note {
