@@ -216,6 +216,28 @@ body:not(#body-login) #header .unified-search-input {
 	margin: 0 !important;
 }
 
+/* An app with its own search (Deck, Files): Nextcloud opens a local search
+ * bar over the global field, with a 'Search everywhere' button inside it.
+ * The field above is in the flow of the bar, so the two stood side by side
+ * and the local bar was squeezed until its button lay over its own input and
+ * the global field's label (REVIEW-THEMATIQ 18). While the local bar is open
+ * it takes the field's place and width; the global field comes back when it
+ * closes, and 'Search everywhere' opens it.
+ * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-lays-the-bar-out-as-dqkop */
+body:not(#body-login)
+	#header
+	.unified-search-menu:has(.local-unified-search--open)
+	.unified-search-input {
+	display: none !important;
+}
+
+body:not(#body-login) #header .local-unified-search--open {
+	--local-search-width: 100%;
+
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
 body:not(#body-login) #header .unified-search-input__button {
 	width: 100% !important;
 	margin: 0 !important;

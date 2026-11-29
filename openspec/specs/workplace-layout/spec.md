@@ -574,6 +574,11 @@ token.
 - THEN each pin MUST draw its icon only, keep its name as accessible name and show it in the tooltip
 - AND no part of the bar MUST overlap another or reach past the window's edge
 
+#### Scenario: An app's own search takes the field's place
+- GIVEN the workplace header style and an app with its own search (Deck)
+- WHEN the user opens the search and Nextcloud shows the local search bar
+- THEN the global field MUST be hidden while the local bar is open, the local bar MUST take the field's width, and a normal click on 'Search everywhere' MUST reach that button and open the global search
+
 ### Requirement: An app or the theme words the search field
 
 Thematiq SHALL show, in the unified search field of a page of an app, the theme's text for that app, else the app's own
