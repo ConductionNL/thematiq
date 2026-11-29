@@ -1,0 +1,51 @@
+# admin-settings
+
+## MODIFIED Requirements
+
+### Requirement: The admin page is drawn as TqTheming (REQ-ASET-101)
+The Theming administration page MUST show the fleet admin head (title, Documentation, the breadcrumb
+Administration settings / Theming / tab, the scope line) and under it an underline tab strip, as the
+`TqBeheerKop` board draws it, with eight tabs in this order and with these fragments: General
+(`#general`), Name, colour and logo (`#nextcloud`), Own sets and gallery (`#sets`), Layout
+(`#layout`), Lettering and dark variant (`#typography`), Components and tokens (`#tokens`), Groups
+and apps (`#groups`) and Changes (`#log`). General MUST hold the version card first (with the
+environment chip), then the Active token set card and the Token sets table; Name, colour and logo
+MUST hold Nextcloud's own theming form and the switch Keep the Nextcloud theme in line with the set;
+Own sets and gallery MUST hold Own token sets, Theme gallery and updates, Scheduled switches and
+Configuration bundle; Layout MUST hold the Layout cards, Environment marker and AI assistant;
+Lettering and dark variant MUST hold Website: lettering, Fonts, Dark variant and Contrast report;
+Components and tokens MUST hold Components and tokens and Custom CSS; Groups and apps MUST hold
+House style per group, Brand per app and Email and documents; Changes MUST hold the log and Restore.
+There MUST NOT be a tab that only lists links. The open tab MUST be the URL fragment: a fragment
+naming a tab MUST open it, without one General MUST open, and a panel's hash MUST open the tab that
+holds the panel and the panel inside it. Only the open tab MUST be shown. The strip MUST be a
+`tablist` whose tabs move with the arrow keys, Home and End. The page MUST NOT show a buildiq square
+and the head MUST NOT carry page-local actions: a tab's actions sit in the row under the head, Save
+at the right of the card it saves. The cards keep the structure, labels, spacing, sizes, colours and
+radii of their boards (`TqTheming`, `TqBeheerNaamKleurLogo`, `TqEigenSets`, `TqLayout`,
+`TqBeheerLetters`, `TqComponenten`, `TqGroepen`, `TqLogboek` and the detail boards of each tab). Only
+demo data (names, counts, dates) MAY differ.
+
+#### Scenario: Each tab opens by its fragment
+- GIVEN an administrator
+- WHEN they open `/settings/admin/theming#layout`
+- THEN the Layout tab MUST be selected and the Layout card shown
+- AND the version card and Nextcloud's own form MUST be hidden
+- AND the same MUST hold for `#general`, `#nextcloud`, `#sets`, `#typography`, `#tokens`, `#groups` and `#log` with their own content
+
+#### Scenario: General opens on arrival
+- GIVEN an administrator
+- WHEN they open `/settings/admin/theming` without a fragment
+- THEN General MUST be selected and the version card shown first
+
+#### Scenario: A panel's hash lands on its tab
+- GIVEN an administrator
+- WHEN they open `/settings/admin/theming#fonts`
+- THEN the Lettering and dark variant tab MUST be selected and the Fonts panel open
+
+#### Scenario: The page against its boards
+@e2e exclude Measured with compdiff, the layout check of the screens repo
+- GIVEN an administrator on `/settings/admin/theming`
+- WHEN compdiff measures each tab against its board
+- THEN every board component MUST pair with a live component
+- AND no paired component MUST carry a flag
