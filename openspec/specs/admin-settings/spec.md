@@ -671,6 +671,42 @@ state) MUST never be sorted or hidden. TqGroepen draws no header controls and ge
 - THEN only the rows with that action MUST stay visible
 - AND the filter button's name MUST be "Filter by Action (active)"
 
+### Requirement: Layout and options wait for Save (REQ-ASET-105)
+A choice made in the Layout and options panel (TqLayout) MUST NOT be saved when it is made: every
+option and switch of the panel, the borrowed overview options and the Menu card's switches alike,
+MUST stay in the panel's Before and After preview and in the changes in this session until the
+administrator presses Save in the panel's header. The session card MUST count the waiting choices and
+say "{count} choices, only in the preview until you save." ("1 choice, ..." for one, "No choices
+waiting to be saved." for none), with the hint "Save in the header puts them live for everyone and
+writes a line in the log." A choice set back to its saved value MUST leave the list. Save MUST be
+the header's primary action, disabled while nothing waits; pressing it MUST save every waiting choice
+through that choice's own endpoint (the layout options in one request) and empty the list. Leaving the
+panel without Save MUST set every waiting choice back to its saved value, saving nothing. The same
+options on the overview card MUST keep saving at once.
+
+Boards: TqLayout.
+
+#### Scenario: A choice waits in the preview
+@e2e exclude no request is made; proven by tests/vitest/adminLayoutCreateSwitches.spec.js (holds a toggle until Save)
+- GIVEN an administrator on Layout and options
+- WHEN they switch "Create row in the apps menu" off
+- THEN no save request MUST be sent
+- AND the session card MUST say "1 choice, only in the preview until you save."
+- AND Save in the header MUST be enabled
+
+#### Scenario: Save puts the waiting choices live
+- GIVEN an administrator on Layout and options with one waiting choice
+- WHEN they press Save in the header
+- THEN the choice MUST be saved for everyone
+- AND the session card MUST say "No choices waiting to be saved."
+
+#### Scenario: Leaving unsaved sets the choices back
+@e2e exclude a restored control; proven by tests/vitest/adminLayoutCreateSwitches.spec.js (sets waiting choices back when the panel closes)
+- GIVEN an administrator on Layout and options with one waiting choice
+- WHEN they leave the panel without Save
+- THEN nothing MUST be saved
+- AND the control MUST show its saved value again
+
 ## Current Implementation Status
 
 **Fully implemented:**

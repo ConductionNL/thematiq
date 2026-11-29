@@ -20,11 +20,13 @@
  *   @e2e apps-menu-settings::only-the-create-row
  *   @e2e apps-menu-settings::neither
  *   @e2e apps-menu-settings::the-administrator-switches-the-create-row-off-for-everyone
+ *   @e2e admin-settings::save-puts-the-waiting-choices-live
  *   @e2e workplace-quick-add::files-has-the-button
  *   @e2e workplace-quick-add::settings-has-the-button
  *
  * @spec openspec/specs/apps-menu-settings/spec.md
  * @spec openspec/specs/workplace-quick-add/spec.md
+ * @spec openspec/specs/admin-settings/spec.md#requirement-layout-and-options-wait-for-save-req-aset-105
  */
 import { test, expect, type Locator, type Page } from '@playwright/test'
 
@@ -40,6 +42,7 @@ const DEFAULTS = '/index.php/apps/thematiq/app-menu/defaults'
 const FILES = '/index.php/apps/files/'
 const USER_SETTINGS = '/index.php/settings/user'
 const TEMPLATES = '/ocs/v2.php/apps/files/api/v1/templates'
+const THEMING = '/index.php/settings/admin/theming'
 
 type Switches = { showCreateButton: boolean | null; showCreateRow: boolean | null }
 
@@ -168,15 +171,47 @@ test.describe('the Create button and the Create row switch apart', () => {
 	})
 
 	// @e2e apps-menu-settings::the-administrator-switches-the-create-row-off-for-everyone
-	test('the administrator switches the Create row off for everyone; a person without their own value gets none', async ({ page }) => {
+	// @e2e admin-settings::save-puts-the-waiting-choices-live
+	test('the administrator switches the Create row off for everyone with Save; a person without their own value gets none', async ({ page }) => {
 		const before = (await api(page, 'GET', SETTINGS)).json
 		expect(before.admin, 'the spec runs as an administrator').toBe(true)
 		const was = before.defaults.showCreateRow
 		try {
-			const saved = await api(page, 'POST', DEFAULTS, { settings: { showCreateRow: false } })
-			expect(saved.status, JSON.stringify(saved.json)).toBe(200)
-			expect(saved.json.defaults.showCreateRow).toBe(false)
+			if (was !== true) {
+				await api(page, 'POST', DEFAULTS, { settings: { showCreateRow: true } })
+			}
 			await setOwn(page, { showCreateButton: null, showCreateRow: null })
+			const posted: string[] = []
+			page.on('request', (request) => {
+				if (request.method() === 'POST' && request.url().includes(DEFAULTS)) {
+					posted.push(request.postData() ?? '')
+				}
+			})
+			await page.goto(THEMING + '#layout', { waitUntil: 'domcontentloaded' })
+			const panel = page.locator('[data-thematiq-panel="layout"]')
+			const save = page.locator('#thematiq-page-header .thematiq-layout-panel__save')
+			await expect(panel).toBeVisible({ timeout: 30_000 })
+			await expect(save).toBeDisabled()
+
+			// The toggle waits in the preview (TqLayout, REQ-ASET-105): nothing is sent yet.
+			await panel.getByRole('switch', { name: 'Create row in the apps menu' }).uncheck()
+			await expect(panel.locator('.thematiq-layout-panel__summary')).toHaveText(
+				'1 choice, only in the preview until you save.',
+			)
+			expect(posted).toEqual([])
+			expect((await api(page, 'GET', SETTINGS)).json.defaults.showCreateRow).toBe(true)
+
+			// Save puts it live for everyone, with only its own key.
+			const answer = page.waitForResponse(
+				(response) => response.request().method() === 'POST' && response.url().includes(DEFAULTS),
+			)
+			await save.click()
+			expect((await answer).status()).toBe(200)
+			expect(posted.map((body) => JSON.parse(body))).toEqual([{ settings: { showCreateRow: false } }])
+			await expect(panel.locator('.thematiq-layout-panel__summary')).toHaveText('No choices waiting to be saved.')
+			await expect(save).toBeDisabled()
+			expect((await api(page, 'GET', SETTINGS)).json.defaults.showCreateRow).toBe(false)
+
 			await page.goto(FILES, { waitUntil: 'domcontentloaded' })
 			await expect(page.locator('.app-menu__waffle')).toBeVisible({ timeout: 30_000 })
 			await expectCreateRow(page, false)

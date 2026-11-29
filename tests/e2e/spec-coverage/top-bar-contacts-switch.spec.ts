@@ -32,6 +32,7 @@ const SETTINGS = '/index.php/apps/thematiq/app-menu/settings'
 const DEFAULTS = '/index.php/apps/thematiq/app-menu/defaults'
 const FILES = '/index.php/apps/files/'
 const USER_SETTINGS = '/index.php/settings/user'
+const THEMING = '/index.php/settings/admin/theming'
 
 /** Set the signed-in person's own contacts menu switch (null follows the administrator). */
 async function setOwn(page: Page, value: boolean | null): Promise<void> {
@@ -161,9 +162,23 @@ test.describe('the contacts menu in the top bar switches off', () => {
 		expect(before.admin, 'the spec runs as an administrator').toBe(true)
 		const was = before.defaults.showContactsMenu
 		try {
-			const saved = await api(page, 'POST', DEFAULTS, { settings: { showContactsMenu: false } })
-			expect(saved.status, JSON.stringify(saved.json)).toBe(200)
-			expect(saved.json.defaults.showContactsMenu).toBe(false)
+			if (was === false) {
+				await api(page, 'POST', DEFAULTS, { settings: { showContactsMenu: true } })
+			}
+			// On Layout and options the switch waits for Save in the header (REQ-ASET-105).
+			await page.goto(THEMING + '#layout', { waitUntil: 'domcontentloaded' })
+			const panel = page.locator('[data-thematiq-panel="layout"]')
+			await expect(panel).toBeVisible({ timeout: 30_000 })
+			await panel.getByRole('switch', { name: 'Contacts button in the top bar' }).uncheck()
+			expect((await api(page, 'GET', SETTINGS)).json.defaults.showContactsMenu).toBe(true)
+			const answer = page.waitForResponse(
+				(response) => response.request().method() === 'POST' && response.url().includes(DEFAULTS),
+			)
+			await page.locator('#thematiq-page-header .thematiq-layout-panel__save').click()
+			const saved = await answer
+			expect(saved.status()).toBe(200)
+			expect(JSON.parse(saved.request().postData() ?? '{}')).toEqual({ settings: { showContactsMenu: false } })
+			expect((await api(page, 'GET', SETTINGS)).json.defaults.showContactsMenu).toBe(false)
 			await setOwn(page, null)
 			await openFiles(page)
 			await expectNoContactsMenu(page)
