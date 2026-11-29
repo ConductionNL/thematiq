@@ -288,9 +288,10 @@ test.describe('the panels of the admin Theming page', () => {
 					await action(page, section)
 				}
 
+				// Back lands on the tab holding the link that opened the panel.
 				await page.goBack()
 				await expect(section).toBeHidden()
-				await expect(page.locator('#thematiq-token-sets')).toBeVisible()
+				await expect(page.locator(entry.trigger).first()).toBeVisible()
 			},
 		)
 	}
