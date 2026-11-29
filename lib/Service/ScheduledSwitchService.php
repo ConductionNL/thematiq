@@ -140,7 +140,7 @@ class ScheduledSwitchService {
 	 */
 	private function assertMayPlan(string $tokenSet): void {
 		if ($this->targets->tokenSets->isValidTokenSet(tokenSetId: $tokenSet) === false) {
-			throw new ScheduledSwitchException(message: str_replace('{set}', (string)$tokenSet, $this->l10n->t('The token set {set} does not exist.')));
+			throw new ScheduledSwitchException(message: str_replace('{set}', $tokenSet, $this->l10n->t('The token set {set} does not exist.')));
 		}
 
 		// A restricted set nobody confirmed is refused here too; the controller answers 403.

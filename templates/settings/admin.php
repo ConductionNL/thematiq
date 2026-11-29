@@ -138,7 +138,9 @@ if ($_['mockUi'] === true) {
 		<div class="nldesign-environment" id="nldesign-environment">
 			<?php // phpcs:disable Squiz.NamingConventions.ValidVariableName.NotCamelCaps -- a template reads its parameters from $_. ?>
 			<?php if ($_['environment'] !== ''): ?>
-				<span class="nldesign-environment__chip"><?php p(str_replace('{environment}', (string)($_['environment']), $l->t('Environment: {environment}'))); ?></span>
+				<span class="nldesign-environment__chip"><?php
+					p(str_replace('{environment}', (string)($_['environment']), $l->t('Environment: {environment}')));
+				?></span>
 			<?php else: ?>
 				<p class="settings-hint"><?php p($l->t('No environment is set, so no page is marked. Declare it in config.php with:')); ?></p>
 				<code><?php p($_['environmentCommand']); ?></code>
@@ -1994,7 +1996,8 @@ if ($_['mockUi'] === true) {
 	<div class="nldesign-active-preview" id="nldesign-active-preview"
 		 style="<?php echo ($_['activePreview'] === null) ? 'display:none' : ''; ?>">
 		<p class="settings-hint" role="status">
-			<?php p(str_replace('{name}', (string)(($_['activePreview']['name'] ?? '')), $l->t('Previewing "{name}" in your session only.'))); ?>
+			<?php // phpcs:ignore Squiz.NamingConventions.ValidVariableName.NotCamelCaps -- a template reads its parameters from $_.
+			p(str_replace('{name}', (string)(($_['activePreview']['name'] ?? '')), $l->t('Previewing "{name}" in your session only.'))); ?>
 		</p>
 		<button type="button" id="nldesign-preview-publish-btn" class="button">
 			<?php p($l->t('Publish')); ?>

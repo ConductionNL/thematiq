@@ -431,6 +431,6 @@ class GalleryInstallService implements GalleryInstallServiceInterface {
 	 * @return string The message.
 	 */
 	private function refused(string $reason): string {
-		return str_replace('{reason}', (string)$reason, $this->l10n->t('The file was refused, so nothing was installed: {reason}'));
+		return str_replace('{reason}', $reason, $this->l10n->t('The file was refused, so nothing was installed: {reason}'));
 	}//end refused()
 }//end class
