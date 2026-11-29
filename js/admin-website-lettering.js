@@ -107,7 +107,52 @@
 		var card = list.closest('section')
 		if (card !== null) {
 			card.hidden = list.childElementCount === 0
+			var lead = card.querySelector('.thematiq-card__lead')
+			if (lead !== null) {
+				lead.textContent = leadText(style)
+			}
 		}
+	}
+
+	/**
+	 * The first family of a font-family list, without its quotes.
+	 *
+	 * @param {string} value A CSS font-family value.
+	 * @return {string} The family, or an empty string.
+	 */
+	function firstFamily(value) {
+		var first = String(value || '').split(',')[0].trim()
+		return first.replace(/^['"]|['"]$/g, '').trim()
+	}
+
+	/**
+	 * The card's lead as TqTheming writes it: the face the website sets its
+	 * text in and the weight of its buttons, when the set gives them.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md
+	 * @param {CSSStyleDeclaration} style The body's computed style.
+	 * @return {string} The lead.
+	 */
+	function leadText(style) {
+		var family = firstFamily(style.getPropertyValue('font-family'))
+		var weight = String(
+			style.getPropertyValue('--nldesign-website-button-font-weight') || '',
+		).trim()
+		if (family !== '' && /^\d{3}$/.test(weight)) {
+			return tr(
+				'The website reads these sizes from the token set. {font}, buttons in {weight}. Drawn here at 60 percent.',
+				{ font: family, weight: weight },
+			)
+		}
+		if (family !== '') {
+			return tr(
+				'The website reads these sizes from the token set. {font}. Drawn here at 60 percent.',
+				{ font: family },
+			)
+		}
+		return tr(
+			'The website reads these sizes from the token set. Drawn here at 60 percent.',
+		)
 	}
 
 	/**
@@ -161,7 +206,7 @@
 	}
 
 	if (typeof module !== 'undefined' && module.exports) {
-		module.exports = { pixels: pixels }
+		module.exports = { pixels: pixels, firstFamily: firstFamily, leadText: leadText }
 	}
 
 	if (document.readyState === 'loading') {
