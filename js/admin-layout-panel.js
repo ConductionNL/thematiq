@@ -382,7 +382,11 @@
 	function headerRole() {
 		var person = null
 		try {
-			person = window.OCP.InitialState.loadState('thematiq', 'header-user', null)
+			person = window.OCP.InitialState.loadState(
+				'thematiq',
+				'header-user',
+				null,
+			)
 		} catch (e) {
 			person = null
 		}
@@ -487,13 +491,7 @@
 		bar.appendChild(logoImage(workplace === true))
 		if (workplace === true) {
 			var app = el('span', 'thematiq-preview__app')
-			app.appendChild(
-				el(
-					'span',
-					'thematiq-preview__org',
-					organisationName(),
-				),
-			)
+			app.appendChild(el('span', 'thematiq-preview__org', organisationName()))
 			app.appendChild(el('strong', 'thematiq-preview__app-name', tr('Files')))
 			bar.appendChild(app)
 			bar.appendChild(el('span', 'thematiq-preview__search'))

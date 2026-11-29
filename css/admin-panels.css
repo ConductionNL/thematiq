@@ -215,7 +215,7 @@ html[data-thematiq-open-panel]
 	min-height: 0;
 	margin: 2px 0 0;
 	overflow: visible;
-	clip: auto;
+	clip-path: none;
 	opacity: 1;
 	accent-color: var(--color-primary-element);
 	cursor: pointer;
