@@ -72,7 +72,7 @@ class SearchPlaceholderServiceTest extends TestCase {
 		$factory = $this->createMock(originalClassName: IFactory::class);
 		$factory->method('get')->willReturnCallback(function (string $app) {
 			$l10n = $this->createMock(originalClassName: IL10N::class);
-			$l10n->method('t')->willReturnCallback(fn (string $text) => $app.':'.$text);
+			$l10n->method('t')->willReturnCallback(fn (string $text) => $app . ':' . $text);
 			return $l10n;
 		});
 
@@ -87,7 +87,13 @@ class SearchPlaceholderServiceTest extends TestCase {
 			 * @param LoggerInterface $logger Logger.
 			 * @param SearchPlaceholderServiceTest $test The test counting scripts.
 			 */
-			public function __construct($appConfig, $factory, $initialState, $logger, private SearchPlaceholderServiceTest $test) {
+			public function __construct(
+				$appConfig,
+				$factory,
+				$initialState,
+				$logger,
+				private SearchPlaceholderServiceTest $test,
+			) {
 				parent::__construct($appConfig, $factory, $initialState, $logger);
 			}
 

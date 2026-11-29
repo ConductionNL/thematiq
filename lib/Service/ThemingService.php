@@ -168,7 +168,7 @@ class ThemingService {
 	 *
 	 * @return string|null The error, or null when it is absent, empty or fine.
 	 */
-	private function imagePathError(array $params, string $imageKey): string|null {
+	private function imagePathError(array $params, string $imageKey): ?string {
 		if ($this->hasValue(params: $params, key: $imageKey) === false) {
 			return null;
 		}
@@ -186,7 +186,7 @@ class ThemingService {
 	 *
 	 * @return string|null The error, or null.
 	 */
-	private function backgroundModeError(array $params): string|null {
+	private function backgroundModeError(array $params): ?string {
 		$mode = ($params['background_mode'] ?? '');
 		if ($mode !== '' && in_array($mode, ['image', 'color', 'default'], true) === false) {
 			return "Invalid background_mode: $mode";
@@ -225,7 +225,7 @@ class ThemingService {
 	 *
 	 * @return string|null The problem, or null.
 	 */
-	private function pathShapeProblem(string $imagePath): string|null {
+	private function pathShapeProblem(string $imagePath): ?string {
 		$hasDotDot = str_contains($imagePath, '..');
 		$startsSlash = str_starts_with($imagePath, '/');
 		if ($hasDotDot === true || $startsSlash === true) {

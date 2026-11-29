@@ -20,7 +20,6 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-
 use RuntimeException;
 
 /**

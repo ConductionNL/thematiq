@@ -122,7 +122,6 @@ class CustomCssController extends Controller {
 		}
 
 		return $this->save(css: $css, params: $params);
-
 	}//end setCustomCss()
 
 	/**

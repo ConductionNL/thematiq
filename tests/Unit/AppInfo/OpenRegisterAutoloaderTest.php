@@ -77,8 +77,8 @@ class OpenRegisterAutoloaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testSourceUsesNoPrivateOcAppApi(): void {
-		$source = (string) file_get_contents(__DIR__ . '/../../../lib/AppInfo/OpenRegisterAutoloader.php');
-		$code   = (string) preg_replace('#/\*.*?\*/|//[^\n]*#s', '', $source);
+		$source = (string)file_get_contents(__DIR__ . '/../../../lib/AppInfo/OpenRegisterAutoloader.php');
+		$code = (string)preg_replace('#/\*.*?\*/|//[^\n]*#s', '', $source);
 		$this->assertStringNotContainsString(needle: 'OC_App', haystack: $code);
 	}//end testSourceUsesNoPrivateOcAppApi()
 

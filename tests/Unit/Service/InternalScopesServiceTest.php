@@ -11,13 +11,13 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Tests\Unit\Service;
 
+use OC\Memcache\ArrayCache;
+use OCA\Thematiq\Service\CssParserService;
 use OCA\Thematiq\Service\InternalScopesService;
 use OCA\Thematiq\Service\RuntimeFile\DirectoryRuntimeFileStore;
 use OCA\Thematiq\Service\RuntimeFile\RuntimeFileLocator;
 use OCA\Thematiq\Service\TokenRegistry;
 use OCA\Thematiq\Service\TokenSetWear;
-use OCA\Thematiq\Service\CssParserService;
-use OC\Memcache\ArrayCache;
 use OCP\App\IAppManager;
 use OCP\ICacheFactory;
 use OCP\ITempManager;

@@ -281,7 +281,7 @@ class BrandingCaptureService {
 	 *
 	 * @return string|null The extension, or null when the slot is empty or of a type not kept.
 	 */
-	private function imageExtension(string $imageKey): string|null {
+	private function imageExtension(string $imageKey): ?string {
 		if ($this->imageManager->hasImage($imageKey) === false) {
 			return null;
 		}
@@ -300,7 +300,7 @@ class BrandingCaptureService {
 	 *
 	 * @return string|null The bytes, or null when the slot cannot be read.
 	 */
-	private function imageContents(string $imageKey): string|null {
+	private function imageContents(string $imageKey): ?string {
 		try {
 			return $this->imageManager->getImage($imageKey)->getContent();
 		} catch (\Throwable $e) {

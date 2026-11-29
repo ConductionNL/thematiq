@@ -408,7 +408,7 @@ class OwnTokenService {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) - the injection filter is a pure function shared with the CSS writer
 	 */
-	private function allowedValue(mixed $value, string $type): string|null {
+	private function allowedValue(mixed $value, string $type): ?string {
 		if (is_string($value) === false || OverridesCssBuilder::isUnsafeValue(value: $value) === true || str_contains($value, "\n") === true) {
 			return null;
 		}

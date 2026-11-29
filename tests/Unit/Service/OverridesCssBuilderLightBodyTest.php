@@ -108,10 +108,10 @@ class OverridesCssBuilderLightBodyTest extends TestCase {
 	public function testThematiqTokensSettableAndMotionTokensStayOffBody(): void {
 		$css = $this->builder->build(
 			tokens: [
-				'--color-primary'                                       => '#154273',
+				'--color-primary' => '#154273',
 				'--nldesign-component-button-primary-background-color' => '#123456',
-				'--color-main-background'                               => '#ffffff',
-				'--animation-quick'                                     => '400ms',
+				'--color-main-background' => '#ffffff',
+				'--animation-quick' => '400ms',
 			]
 		);
 

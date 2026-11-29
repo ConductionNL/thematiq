@@ -251,7 +251,7 @@ class LogoLayerService {
 	 *
 	 * @return string|null The url.
 	 */
-	private function coreLogoUrl(): string|null {
+	private function coreLogoUrl(): ?string {
 		try {
 			return $this->urlGenerator->imagePath(appName: 'core', file: 'logo/logo.svg');
 		} catch (Throwable $e) {
@@ -325,7 +325,7 @@ class LogoLayerService {
 	 *
 	 * @return string|null The url, or null when there is no pair or no url.
 	 */
-	private function darkLogoUrl(string $tokenSet): string|null {
+	private function darkLogoUrl(string $tokenSet): ?string {
 		if ($this->shippedLogo(name: $tokenSet) === null) {
 			return null;
 		}

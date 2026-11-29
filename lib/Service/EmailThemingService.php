@@ -352,7 +352,7 @@ class EmailThemingService {
 	 *
 	 * @return string|null The path, or null when the logo stays linked.
 	 */
-	private function inlineLogoPath(): string|null {
+	private function inlineLogoPath(): ?string {
 		$theming = $this->activeTheming(tokenSetId: $this->config->getAppValue(Application::APP_ID, 'token_set', 'nextcloud'));
 		$logo = ($theming['logo'] ?? null);
 		if ($this->files === null || is_string($logo) === false || preg_match(self::INLINE_LOGO_PATH, $logo) !== 1) {

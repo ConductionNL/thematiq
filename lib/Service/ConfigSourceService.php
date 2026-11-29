@@ -290,7 +290,7 @@ class ConfigSourceService {
 	 *
 	 * @spec openspec/specs/theme-as-code/spec.md
 	 */
-	private function lastError(): array|null {
+	private function lastError(): ?array {
 		$lastError = json_decode($this->getApp(key: self::KEY_ERROR), true);
 		if (is_array($lastError) === false) {
 			return null;
@@ -306,7 +306,7 @@ class ConfigSourceService {
 	 *
 	 * @spec openspec/specs/theme-as-code/spec.md
 	 */
-	private function appliedAt(): string|null {
+	private function appliedAt(): ?string {
 		$appliedTime = (int)$this->getApp(key: self::KEY_APPLIED_AT);
 		if ($appliedTime > 0) {
 			return gmdate('c', $appliedTime);
@@ -365,7 +365,7 @@ class ConfigSourceService {
 	 *
 	 * @spec openspec/specs/theme-as-code/spec.md
 	 */
-	private function reportApplied(ConfigSourcePackage $package, string|null $revision): void {
+	private function reportApplied(ConfigSourcePackage $package, ?string $revision): void {
 		$this->steps->audit->log(
 			action: 'config_imported',
 			context: [

@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Service;
 
 use OCA\Thematiq\Kernel\Contracts\ContrastServiceInterface;
+
 /**
  * Computes WCAG 2.1 relative-luminance contrast ratios for token pairs.
  *
@@ -99,7 +100,7 @@ class ContrastService implements ContrastServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The warning, or null.
 	 */
-	private function pairWarning(array $pair, array $declarations): array|null {
+	private function pairWarning(array $pair, array $declarations): ?array {
 		$fgValue = $declarations[$pair['fg']] ?? null;
 		$bgValue = $declarations[$pair['bg']] ?? null;
 
@@ -190,7 +191,7 @@ class ContrastService implements ContrastServiceInterface {
 	 *
 	 * @return array{action: string, text: string}|null The colours, or null when there is nothing of its own to check.
 	 */
-	private function actionColours(array $declarations): array|null {
+	private function actionColours(array $declarations): ?array {
 		$action = $this->firstOf(declarations: $declarations, names: ['--nldesign-color-action', '--nldesign-color-primary']);
 		$actionText = $this->firstOf(declarations: $declarations, names: ['--nldesign-color-action-text', '--nldesign-color-primary-text']);
 
@@ -211,7 +212,7 @@ class ContrastService implements ContrastServiceInterface {
 	 *
 	 * @return string|null The value, or null when it declares none of them.
 	 */
-	private function firstOf(array $declarations, array $names): string|null {
+	private function firstOf(array $declarations, array $names): ?string {
 		foreach ($names as $name) {
 			$value = ($declarations[$name] ?? null);
 			if ($value !== null) {

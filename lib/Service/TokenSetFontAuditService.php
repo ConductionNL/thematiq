@@ -389,7 +389,7 @@ class TokenSetFontAuditService {
 	 *
 	 * @return string|null `system` or `self-hosted`, or null when it is neither.
 	 */
-	private function servedKind(string|null $family, bool $selfHosted): string|null {
+	private function servedKind(?string $family, bool $selfHosted): ?string {
 		// A set that names no family of its own leaves the choice to its design
 		// system's own stylesheet; there is nothing here to serve or to declare.
 		if ($family === null || \in_array($family, self::SYSTEM_FAMILIES, true) === true) {

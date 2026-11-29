@@ -91,13 +91,7 @@ class SetupWizardListenerTest extends TestCase {
 			}
 		);
 
-		$listener = new class(
-			$status,
-			$this->audience(isAdmin: $isAdmin, loggedIn: $loggedIn),
-			$state,
-			$this->createMock(originalClassName: LoggerInterface::class),
-			$this
-		) extends SetupWizardListener {
+		$listener = new class($status, $this->audience(isAdmin: $isAdmin, loggedIn: $loggedIn), $state, $this->createMock(originalClassName: LoggerInterface::class), $this) extends SetupWizardListener {
 			/**
 			 * The test, which records the loaders.
 			 *
