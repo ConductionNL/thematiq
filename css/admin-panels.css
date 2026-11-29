@@ -114,12 +114,11 @@ html[data-thematiq-open-panel]
 	height: 24px;
 	padding: 0 8px;
 	border-radius: 12px;
-	background: color-mix(
-		in srgb,
-		var(--color-warning-hover) 35%,
-		var(--color-main-background)
-	) !important;
-	color: var(--color-warning-text, var(--color-warning));
+	background: var(
+			--nl-color-orange-light,
+			color-mix(in srgb, var(--color-warning-hover) 35%, var(--color-main-background))
+		) !important;
+	color: var(--nl-color-orange-text, var(--color-warning-text, var(--color-warning)));
 	font-size: 13px;
 	font-weight: 700;
 }
@@ -788,7 +787,7 @@ html[data-thematiq-open-panel]
 #nldesign-settings .thematiq-panel .thematiq-dark-panel__note {
 	font-size: 12px;
 	font-weight: 600;
-	color: var(--color-warning-text, var(--color-warning));
+	color: var(--nl-color-orange-text, var(--color-warning-text, var(--color-warning)));
 }
 
 #nldesign-settings .thematiq-panel .thematiq-dark-panel__colour {
@@ -840,15 +839,14 @@ html[data-thematiq-open-panel]
 #thematiq-page-header .thematiq-dark-panel__status--warn {
 	background: var(
 		--nldesign-component-status-badge-warning-background-color,
-		color-mix(
-			in srgb,
-			var(--color-warning-hover) 35%,
-			var(--color-main-background)
+		var(
+			--nl-color-orange-light,
+			color-mix(in srgb, var(--color-warning-hover) 35%, var(--color-main-background))
 		)
 	) !important;
 	color: var(
 		--nldesign-component-status-badge-warning-color,
-		var(--color-warning-text, var(--color-warning))
+		var(--nl-color-orange-text, var(--color-warning-text, var(--color-warning)))
 	);
 }
 
@@ -943,7 +941,7 @@ html[data-thematiq-open-panel]
 #nldesign-settings .thematiq-panel .thematiq-dark-panel__problem-icon {
 	flex: none;
 	margin-top: 2px;
-	color: var(--color-warning-text, var(--color-warning));
+	color: var(--nl-color-orange-text, var(--color-warning-text, var(--color-warning)));
 }
 
 /* TqDonker: the previews' top bar ends in the user's avatar, 20 px. */
@@ -1239,12 +1237,11 @@ html[data-thematiq-open-panel]
 	padding: 12px 14px;
 	border: 0;
 	border-radius: 8px;
-	background: color-mix(
-		in srgb,
-		var(--color-warning-hover) 35%,
-		var(--color-main-background)
-	) !important;
-	color: var(--color-warning-text, var(--color-warning));
+	background: var(
+			--nl-color-orange-light,
+			color-mix(in srgb, var(--color-warning-hover) 35%, var(--color-main-background))
+		) !important;
+	color: var(--nl-color-orange-text, var(--color-warning-text, var(--color-warning)));
 	font-size: 14px;
 	line-height: 1.5;
 }
@@ -2268,10 +2265,9 @@ html[data-thematiq-open-panel]
 #nldesign-settings .thematiq-own-sets-panel .thematiq-upload-result__pill--warn {
 	background: var(
 		--nldesign-component-status-badge-warning-background-color,
-		color-mix(
-			in srgb,
-			var(--color-warning-hover) 35%,
-			var(--color-main-background)
+		var(
+			--nl-color-orange-light,
+			color-mix(in srgb, var(--color-warning-hover) 35%, var(--color-main-background))
 		)
 	) !important;
 	color: var(
@@ -2309,11 +2305,14 @@ html[data-thematiq-open-panel]
 #nldesign-settings .thematiq-own-sets-panel td > .nldesign-badge--warning {
 	background: var(
 		--nldesign-component-status-badge-warning-background-color,
-		color-mix(in srgb, var(--color-warning-hover) 35%, var(--color-main-background))
+		var(
+			--nl-color-orange-light,
+			color-mix(in srgb, var(--color-warning-hover) 35%, var(--color-main-background))
+		)
 	) !important;
 	color: var(
 		--nldesign-component-status-badge-warning-color,
-		var(--color-warning-text, var(--color-warning))
+		var(--nl-color-orange-text, var(--color-warning-text, var(--color-warning)))
 	);
 }
 
@@ -3382,11 +3381,14 @@ html[data-thematiq-open-panel]
 	white-space: nowrap;
 	background: var(
 		--nldesign-component-status-badge-warning-background-color,
-		color-mix(in srgb, var(--color-warning-hover) 35%, var(--color-main-background))
+		var(
+			--nl-color-orange-light,
+			color-mix(in srgb, var(--color-warning-hover) 35%, var(--color-main-background))
+		)
 	) !important;
 	color: var(
 		--nldesign-component-status-badge-warning-color,
-		var(--color-warning-text, var(--color-warning))
+		var(--nl-color-orange-text, var(--color-warning-text, var(--color-warning)))
 	);
 }
 
