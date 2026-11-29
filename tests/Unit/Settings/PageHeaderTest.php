@@ -94,7 +94,7 @@ class PageHeaderTest extends TestCase {
 	 */
 	public function testHeadCarriesNoPageLocalActions(): void {
 		$header = (string)file_get_contents(__DIR__ . '/../../../templates/settings/page-header.php');
-		$admin  = (string)file_get_contents(__DIR__ . '/../../../templates/settings/admin.php');
+		$admin = (string)file_get_contents(__DIR__ . '/../../../templates/settings/admin.php');
 
 		preg_match(pattern: '/<div class="thematiq-page-header__actions">(.*?)<\/div>/s', subject: $header, matches: $head);
 		$this->assertStringContainsString(needle: 'id="nldesign-doc-link"', haystack: $head[1]);
@@ -102,7 +102,7 @@ class PageHeaderTest extends TestCase {
 		$this->assertStringContainsString(needle: 'id="thematiq-tab-actions"', haystack: $header);
 
 		$general = strpos(haystack: $admin, needle: 'id="thematiq-tab-general"');
-		$row     = strpos(haystack: $admin, needle: 'id="thematiq-general-actions"');
+		$row = strpos(haystack: $admin, needle: 'id="thematiq-general-actions"');
 		$preview = strpos(haystack: $admin, needle: 'id="nldesign-preview-btn"');
 		$version = strpos(haystack: $admin, needle: 'id="thematiq-version-card"');
 		$this->assertNotFalse(condition: $row);

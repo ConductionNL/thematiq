@@ -295,7 +295,7 @@ class BrandingPackageReader {
 	 *
 	 * @return string|null The revision.
 	 */
-	private function revisionOf(array $files): string|null {
+	private function revisionOf(array $files): ?string {
 		if (isset($files['REVISION']) === false || trim($files['REVISION']) === '') {
 			return null;
 		}

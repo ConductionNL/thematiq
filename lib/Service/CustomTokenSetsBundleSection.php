@@ -173,7 +173,7 @@ class CustomTokenSetsBundleSection {
 	 *
 	 * @return array{id?: string, message: string}|null The problem, or null when the shape is fine.
 	 */
-	private function shapeProblem(mixed $set): array|null {
+	private function shapeProblem(mixed $set): ?array {
 		if (is_array($set) === false) {
 			return ['message' => 'Entry must be an object.'];
 		}
@@ -198,7 +198,7 @@ class CustomTokenSetsBundleSection {
 	 *
 	 * @return string|null The problem, or null.
 	 */
-	private function nameProblem(array $set): string|null {
+	private function nameProblem(array $set): ?string {
 		if (trim((string)($set['name'] ?? '')) === '') {
 			return 'Missing "name".';
 		}
@@ -213,7 +213,7 @@ class CustomTokenSetsBundleSection {
 	 *
 	 * @return string|null The problem, or null.
 	 */
-	private function cssProblem(array $set): string|null {
+	private function cssProblem(array $set): ?string {
 		$css = ($set['css'] ?? null);
 		if (is_string($css) === false || $css === '') {
 			return 'Missing or invalid "css".';
@@ -345,7 +345,7 @@ class CustomTokenSetsBundleSection {
 	 *
 	 * @return string|null The design-system id, or null.
 	 */
-	private function shippedDesignSystem(array $set): string|null {
+	private function shippedDesignSystem(array $set): ?string {
 		$designSystem = ($set['design_system'] ?? null);
 		if (is_string($designSystem) === true && in_array($designSystem, $this->shippedDesignSystemIds(), true) === true) {
 			return $designSystem;

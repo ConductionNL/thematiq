@@ -522,8 +522,8 @@ class PlaygroundStateServiceTest extends TestCase {
 	public function testTheDarkBlockIsReadExactly(): void {
 		$cases = [
 			"body[data-theme-dark] {\n  --nldesign-a: #111 !important;\n  --other: #222;\n  --nldesign-b:  rgb(1, 2, 3) ;\n}\nbody[data-theme-dark] { --nldesign-c: #333; }" => ['--nldesign-a' => '#111', '--nldesign-b' => 'rgb(1, 2, 3)'],
-			"body[data-theme-dark], body[data-themes*=dark] { --nldesign-a: #444; }" => ['--nldesign-a' => '#444'],
-			":root { --nldesign-a: #555; }" => [],
+			'body[data-theme-dark], body[data-themes*=dark] { --nldesign-a: #444; }' => ['--nldesign-a' => '#444'],
+			':root { --nldesign-a: #555; }' => [],
 			'' => [],
 		];
 		foreach ($cases as $css => $expected) {

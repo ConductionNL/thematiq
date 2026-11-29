@@ -713,8 +713,8 @@ option and switch of the panel, the borrowed overview options and the Menu card'
 MUST stay in the panel's Before and After preview and in the changes in this session until the
 administrator presses Save in the panel's header. The session card MUST count the waiting choices and
 say "{count} choices, only in the preview until you save." ("1 choice, ..." for one, "No choices
-waiting to be saved." for none), with the hint "Save in the header puts them live for everyone and
-writes a line in the log." A choice set back to its saved value MUST leave the list. Save MUST be
+waiting to be saved." for none), with the hint "Save puts them live for everyone and writes a line in
+the log." A choice set back to its saved value MUST leave the list. Save MUST be
 the header's primary action, disabled while nothing waits; pressing it MUST save every waiting choice
 through that choice's own endpoint (the layout options in one request) and empty the list. Leaving the
 panel without Save MUST set every waiting choice back to its saved value, saving nothing. The same

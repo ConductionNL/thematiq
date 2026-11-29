@@ -296,7 +296,7 @@ class AuditWarningsStore {
 			return $this->stored;
 		}
 
-		$this->stored = $this->warningsFrom(raw: (string)$raw, fingerprint: $this->fingerprint(appPath: $appPath));
+		$this->stored = $this->warningsFrom(raw: $raw, fingerprint: $this->fingerprint(appPath: $appPath));
 
 		return $this->stored;
 	}//end stored()

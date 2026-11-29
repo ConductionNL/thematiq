@@ -32,12 +32,12 @@ namespace OCA\Thematiq;
 
 use OCA\Thematiq\AppInfo\Application;
 use OCA\Thematiq\Kernel\Contracts\ShippedTokenSetAuditServiceInterface;
+use OCA\Thematiq\Service\AppMenuTopBarTitles;
 use OCA\Thematiq\Service\DesignSystemService;
 use OCP\App\IAppManager;
 use OCP\Capabilities\IPublicCapability;
 use OCP\ICache;
 use OCP\ICacheFactory;
-use OCA\Thematiq\Service\AppMenuTopBarTitles;
 use OCP\IConfig;
 use OCP\IURLGenerator;
 use stdClass;
@@ -235,7 +235,7 @@ class Capabilities implements IPublicCapability {
 	 *
 	 * @return string|null The web path, or null.
 	 */
-	private function emblemUrl(string $tokenSetId): string|null {
+	private function emblemUrl(string $tokenSetId): ?string {
 		$emblem = 'logos/' . $tokenSetId . '-emblem.svg';
 		$appPath = $this->appManager->getAppPath(appId: Application::APP_ID);
 		if (is_file($appPath . '/img/' . $emblem) === false) {

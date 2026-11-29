@@ -133,7 +133,7 @@ class FontController extends Controller {
 	 *
 	 * @return JSONResponse|null The 400 or 413 response, or null when the file may be read.
 	 */
-	private function uploadRefusal(mixed $file): JSONResponse|null {
+	private function uploadRefusal(mixed $file): ?JSONResponse {
 		if (empty($file) === true || isset($file['tmp_name']) === false) {
 			return new JSONResponse(['error' => $this->l->t('No font file uploaded.')], 400);
 		}

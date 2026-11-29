@@ -356,12 +356,13 @@ class RuntimeFileLocator {
 	 *
 	 * @return string|null The path, or null when the app directory does not hold it.
 	 */
-	private function shippedPath(string $name): string|null {
-		if ($this->isShipped(name: $name) === false) {
+	private function shippedPath(string $name): ?string {
+		$path = (new AppFilePath())->join(root: $this->appPath(), name: $name);
+		if ($path === null || $this->isShipped(name: $name) === false) {
 			return null;
 		}
 
-		return $this->appPath() . '/' . ltrim($name, '/');
+		return $path;
 	}//end shippedPath()
 
 	/**

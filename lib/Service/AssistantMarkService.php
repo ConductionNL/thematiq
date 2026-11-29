@@ -245,13 +245,13 @@ class AssistantMarkService {
 	 * The logo the mark shows: the own logo, else the house style logo.
 	 *
 	 * @param string $organisation The organisation name, for the alternative text.
-	 * @param IL10N  $l10n         The requesting user's translations.
+	 * @param IL10N $l10n The requesting user's translations.
 	 *
 	 * @return array{url: string, alt: string}|null The logo, or null when neither is set.
 	 *
 	 * @spec openspec/specs/assistant-approved-mark/spec.md
 	 */
-	private function logoFor(string $organisation, IL10N $l10n): array|null {
+	private function logoFor(string $organisation, IL10N $l10n): ?array {
 		$url = $this->get(key: self::KEY_LOGO);
 		if ($url === '') {
 			$url = (string)$this->defaultLogo();

@@ -20,7 +20,6 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-
 /**
  * What a branding package directory holds: the bundle and the font files.
  *

@@ -85,7 +85,7 @@ class FontServiceLibraryTest extends TestCase {
 	/**
 	 * The `:root` rule that sets one CSS variable, from a generated stylesheet.
 	 *
-	 * @param string $css      The stylesheet.
+	 * @param string $css The stylesheet.
 	 * @param string $variable The variable.
 	 *
 	 * @return string The rule, or '' when the stylesheet sets no such variable.

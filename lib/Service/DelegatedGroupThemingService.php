@@ -198,7 +198,7 @@ class DelegatedGroupThemingService {
 	 *
 	 * @return array<string, mixed>|null The entry, or null when the group has none.
 	 */
-	private function mappedEntry(string $group): array|null {
+	private function mappedEntry(string $group): ?array {
 		foreach ($this->groupTheming->getMapping() as $entry) {
 			if ($entry['group'] === $group) {
 				return $entry;

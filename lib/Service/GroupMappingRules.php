@@ -54,7 +54,7 @@ final class GroupMappingRules {
 	 *
 	 * @spec openspec/specs/per-group-theming/spec.md
 	 */
-	public function read(mixed $entry): array|null {
+	public function read(mixed $entry): ?array {
 		if (is_array($entry) === false) {
 			return null;
 		}
@@ -121,7 +121,7 @@ final class GroupMappingRules {
 	 *
 	 * @return array{group: string, tokenSet: string}|null The pair.
 	 */
-	private function storedIdentity(array $entry): array|null {
+	private function storedIdentity(array $entry): ?array {
 		$group = ($entry['group'] ?? null);
 		$tokenSet = ($entry['tokenSet'] ?? null);
 		if (is_string($group) === false || is_string($tokenSet) === false) {

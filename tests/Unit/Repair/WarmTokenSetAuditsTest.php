@@ -69,7 +69,7 @@ class WarmTokenSetAuditsTest extends TestCase {
 	 * @return void
 	 */
 	public function testRegisteredLastAfterInstallAndUpgrade(): void {
-		$info = simplexml_load_file(__DIR__ . '/../../../appinfo/info.xml');
+		$info = simplexml_load_string((string)file_get_contents(__DIR__ . '/../../../appinfo/info.xml'));
 		foreach (['post-migration', 'install'] as $block) {
 			$steps = array_map('strval', iterator_to_array($info->{'repair-steps'}->{$block}->step, false));
 			$this->assertSame(expected: WarmTokenSetAudits::class, actual: end($steps), message: $block);

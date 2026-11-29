@@ -38,3 +38,5 @@ TqSetUploaden	/settings/admin/theming#own-sets	--lang	en	--ds	zuiddrecht
 TqTokensetToepassen	/settings/admin/theming	--lang	en	--ds	zuiddrecht	--steps	[{"press":"#nldesign-token-set-select","key":"ArrowDown"},{"waitFor":"#nldesign-apply-dialog-overlay"},{"wait":1000}]
 TqOverridesOpslaan	/settings/admin/theming	--lang	en	--ds	zuiddrecht	--steps	[{"fill":".nldesign-color-text:not([disabled]):visible >> nth=0","value":"#a1b2c3"},{"click":"#nldesign-save-btn"},{"waitFor":"dialog[open]"},{"wait":1000}]
 TqVersieHerstellen	/settings/admin/theming#log	--lang	en	--ds	zuiddrecht	--steps	[{"click":".nldesign-audit-restore >> nth=0"},{"waitFor":"dialog[open]"},{"wait":1000}]	--read-post	/apps/thematiq/settings/versions/*/preview
+TqBeheerNaamKleurLogo	/settings/admin/theming#nextcloud	--lang	en	--ds	zuiddrecht
+TqBeheerLetters	/settings/admin/theming#typography	--lang	en	--ds	zuiddrecht

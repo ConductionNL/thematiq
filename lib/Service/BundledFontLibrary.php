@@ -67,7 +67,7 @@ class BundledFontLibrary {
 	/**
 	 * Constructor.
 	 *
-	 * @param string        $appPath  The app root path; empty means this app's own root.
+	 * @param string $appPath The app root path; empty means this app's own root.
 	 * @param ReuseLicences $licences Reads `REUSE.toml`.
 	 */
 	public function __construct(
@@ -178,7 +178,7 @@ class BundledFontLibrary {
 	/**
 	 * The one licence `REUSE.toml` states for all of a family's files.
 	 *
-	 * @param list<array{file: string, weight: string, style: string}> $faces       The faces.
+	 * @param list<array{file: string, weight: string, style: string}> $faces The faces.
 	 * @param array<int, array{paths: string[], licence: string, override: bool}> $annotations The annotations.
 	 *
 	 * @return string|null Null when a file has no stated licence or the files disagree.

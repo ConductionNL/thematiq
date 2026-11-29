@@ -110,7 +110,7 @@ class TokenReferenceController extends Controller {
 	 *
 	 * @return array<string, mixed>|null The entry, or null for an unknown set.
 	 */
-	private function setById(string $id): array|null {
+	private function setById(string $id): ?array {
 		foreach ($this->tokenSets->getAvailableTokenSets() as $candidate) {
 			if (($candidate['id'] ?? null) === $id) {
 				return $candidate;
