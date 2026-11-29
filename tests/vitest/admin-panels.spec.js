@@ -184,6 +184,36 @@ describe('panels of the Theming page', () => {
 		)
 	})
 
+	// @spec openspec/changes/admin-settings-tabs-boards/specs/admin-settings/spec.md
+	it.each([
+		['a deep link', true],
+		['a change of the fragment', false],
+	])("opens a tab's landing panel on the tab's fragment, by %s", async (how, deep) => {
+		document
+			.querySelector('.settings-content')
+			.insertAdjacentHTML(
+				'afterbegin',
+				'<nav data-thematiq-subtabs="sets" data-thematiq-landing="layout" hidden></nav>',
+			)
+		if (deep === true) {
+			await load('#sets')
+		} else {
+			await load()
+			await hashTo('#sets')
+		}
+
+		expect(document.querySelector('[data-thematiq-panel="layout"]').hidden).toBe(false)
+		expect(window.ThematiqPanels.current()).toBe('layout')
+
+		await hashTo('#nothing')
+		expect(window.ThematiqPanels.current()).toBeNull()
+	})
+
+	it('keeps the tab strip and the row of the open tab while a panel is open', () => {
+		const css = readFileSync(resolve(__dirname, '../../css/admin-panels.css'), 'utf8')
+		expect(css.replace(/\s+/g, ' ')).toContain(':not(.thematiq-tabs):not( .thematiq-subtabs )')
+	})
+
 	it('closes when the hash goes: the overview, the header and the options come back', async () => {
 		await load()
 		await hashTo('#layout')
