@@ -1986,6 +1986,13 @@ html[data-thematiq-open-panel]
 	line-height: 1.5;
 }
 
+/* TqGroepen draws its note on the grey chip ground in body text, where
+ * TqWissels tints it. */
+#nldesign-settings .thematiq-groups-panel .thematiq-switches-panel__applies {
+	background: var(--color-background-hover) !important;
+	color: var(--nl-color-grey-text, var(--color-main-text));
+}
+
 #nldesign-settings .thematiq-panel .thematiq-switches-panel__applies svg {
 	flex: none;
 	margin-top: 3px;
@@ -2828,13 +2835,14 @@ html[data-thematiq-open-panel]
 	box-sizing: border-box;
 	border-radius: 14px;
 	background: var(--color-background-hover) !important;
-	font-size: 14px;
+	color: var(--nl-color-grey-text, var(--color-main-text));
+	font-size: 13px;
 	font-weight: 700;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-groups-panel__table select {
 	width: 100%;
-	min-width: 0;
+	min-width: 190px;
 	height: 38px;
 	margin: 0;
 }
@@ -2845,19 +2853,126 @@ html[data-thematiq-open-panel]
 	gap: 6px;
 }
 
-#nldesign-settings
-	.thematiq-panel
-	.nldesign-group-theming-delegation
-	select[multiple] {
-	height: auto;
-	min-height: 72px;
+/* TqGroepen: a saved row names its group (600) over its id (13 px muted);
+ * a delegated row lists its allowed sets as pills under its toggle.
+ * @spec openspec/specs/per-group-theming/spec.md */
+#nldesign-settings .thematiq-panel .nldesign-group-theming-name {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	max-width: 120px;
+	overflow-wrap: anywhere;
 }
 
-#nldesign-settings
-	.thematiq-panel
-	.nldesign-group-theming-delegation
-	select[hidden] {
+#nldesign-settings .thematiq-panel .nldesign-group-theming-name strong {
+	font-weight: 600;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-group-theming-id {
+	color: var(--color-text-maxcontrast);
+	font-size: 13px;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-group-theming-allowed {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-group-theming-allowed[hidden] {
 	display: none;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-group-theming-allowed__pill {
+	display: inline-flex;
+	align-items: center;
+	padding: 3px 10px;
+	border-radius: 12px;
+	background: var(--color-primary-element-light, var(--color-primary-light));
+	color: var(
+		--color-primary-element-light-text,
+		var(--color-primary-light-text)
+	);
+	font-size: 13px;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+/* The Delegated to sub-admins card's editor: the group, then the token sets
+ * its sub-admins may choose, side by side as the board draws them. */
+#nldesign-settings .thematiq-panel .nldesign-group-delegation {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+	gap: 16px;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-group-delegation[hidden] {
+	display: none;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-group-delegation__group,
+#nldesign-settings .thematiq-panel .nldesign-group-delegation__sets {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+}
+
+/* An instance carries a hundred token sets: the list scrolls after ten rows. */
+#nldesign-settings .thematiq-panel .nldesign-group-delegation__sets {
+	max-height: 260px;
+	overflow-y: auto;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-group-delegation__group label,
+#nldesign-settings .thematiq-panel .nldesign-group-delegation__allowed legend {
+	margin: 0 0 6px;
+	padding: 0;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-group-delegation__group label {
+	margin: 0;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-group-delegation__group select {
+	width: 100%;
+	height: 40px;
+	margin: 0;
+	font-size: 15px;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-group-delegation__allowed {
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-group-delegation__set {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	font-size: 14px;
+	font-weight: 400 !important;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-group-delegation__set span {
+	font-size: 15px;
+	font-weight: 600;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-group-delegation__set input {
+	flex: none;
+	width: 18px;
+	height: 18px;
+	min-height: 0;
+	margin: 2px 0 0;
+	accent-color: var(--color-primary-element);
 }
 
 #nldesign-settings .thematiq-panel .nldesign-group-theming-order {

@@ -1567,6 +1567,17 @@ if ($_['mockUi'] === true) {
 						<span class="thematiq-panel__fact-hint thematiq-css-panel__lead thematiq-groups-panel__delegated"></span>
 					</div>
 					<p class="thematiq-groups-panel__text"><?php p($l->t("Tick Sub-admins choose to let a group's sub-admins pick the house style themselves, from the token sets you allow. They choose under Personal settings, Appearance and accessibility.")); ?></p>
+					<?php // The allowed sets of one delegated group, as TqGroepen draws them; admin.js fills it. ?>
+					<div id="nldesign-group-delegation" class="nldesign-group-delegation" hidden>
+						<div class="nldesign-group-delegation__group">
+							<label for="nldesign-group-delegation-group"><?php p($l->t('Group')); ?></label>
+							<select id="nldesign-group-delegation-group"></select>
+						</div>
+						<fieldset class="nldesign-group-delegation__allowed">
+							<legend><?php p($l->t('Allowed token sets')); ?></legend>
+							<div id="nldesign-group-delegation-sets" class="nldesign-group-delegation__sets"></div>
+						</fieldset>
+					</div>
 					<p class="thematiq-switches-panel__applies">
 						<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
 						<span><?php p($l->t("A sub-admin chooses from this list only. Every choice goes in the log with the sub-admin's name.")); ?></span>
