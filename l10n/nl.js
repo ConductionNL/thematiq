@@ -2,6 +2,7 @@ OC.L10N.register(
     "thematiq",
     {
         "Thematiq": "Thematiq",
+        "No image, the cover is plain": "Geen afbeelding, het voorblad blijft effen",
         "Example: {app}": "Voorbeeld: {app}",
         "This is how everyone sees the {app} pages. The app's name stays as Nextcloud shows it: the app menu and page titles come from Nextcloud.": "Zo ziet iedereen de pagina's van {app}. De naam van de app blijft zoals Nextcloud hem toont: het app-menu en de paginatitels komen uit Nextcloud.",
         "About this installation of Thematiq.": "Over deze installatie van Thematiq.",

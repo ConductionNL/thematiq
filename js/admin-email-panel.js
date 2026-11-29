@@ -85,6 +85,36 @@
 		}
 	}
 
+	/**
+	 * The example mail's header logo: the token set's own logo, which the mail
+	 * template puts in the header (NLDesignEMailTemplate), else Nextcloud's.
+	 *
+	 * @spec openspec/specs/email-theming/spec.md
+	 * @return {void}
+	 */
+	function showMailLogo() {
+		var logo = document.querySelector('.thematiq-email-panel__logo')
+		if (logo === null) {
+			return
+		}
+		var url = ''
+		try {
+			var capabilities =
+				window.OCP && window.OCP.InitialState
+					? window.OCP.InitialState.loadState('core', 'capabilities', {})
+					: {}
+			var logos = (capabilities && capabilities.nldesign && capabilities.nldesign.logos) || {}
+			url = typeof logos.default === 'string' ? logos.default : ''
+		} catch (e) {
+			url = ''
+		}
+		if (url !== '') {
+			logo.style.setProperty('--thematiq-email-logo', 'url("' + url.replace(/["\\\n]/g, '') + '")')
+		}
+	}
+
+	showMailLogo()
+
 	;[toggle, org, footerLine].forEach(function (field) {
 		if (field !== null) {
 			field.addEventListener('input', render)

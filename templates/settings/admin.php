@@ -1775,7 +1775,7 @@ if ($_['mockUi'] === true) {
 								<button type="button" class="button" id="nldesign-documents-logo-btn" data-thematiq-icon="image" aria-labelledby="nldesign-documents-logo-label nldesign-documents-logo-btn"><?php p($l->t('Choose file')); ?></button>
 								<span class="nldesign-file-pick__name" id="nldesign-documents-logo-name"><?php p($l->t('No file chosen')); ?></span>
 							</div>
-							<button type="button" class="button thematiq-email-panel__remove" id="nldesign-documents-logo-remove"><?php p($l->t('Remove document logo')); ?></button>
+							<button type="button" class="button thematiq-email-panel__remove" id="nldesign-documents-logo-remove" hidden><?php p($l->t('Remove document logo')); ?></button>
 							<span class="thematiq-panel__fact-hint"><?php p($l->t('PNG, JPEG, WebP or SVG, at most 2 MB')); ?></span>
 						</div>
 						<div class="thematiq-fonts-panel__field nldesign-documents-upload">
@@ -1785,7 +1785,7 @@ if ($_['mockUi'] === true) {
 								<button type="button" class="button" id="nldesign-documents-cover-btn" data-thematiq-icon="image" aria-labelledby="nldesign-documents-cover-label nldesign-documents-cover-btn"><?php p($l->t('Choose file')); ?></button>
 								<span class="nldesign-file-pick__name" id="nldesign-documents-cover-name"><?php p($l->t('No file chosen')); ?></span>
 							</div>
-							<button type="button" class="button thematiq-email-panel__remove" id="nldesign-documents-cover-remove"><?php p($l->t('Remove cover image')); ?></button>
+							<button type="button" class="button thematiq-email-panel__remove" id="nldesign-documents-cover-remove" hidden><?php p($l->t('Remove cover image')); ?></button>
 							<span class="thematiq-panel__fact-hint"><?php p($l->t('PNG, JPEG, WebP or SVG, at most 2 MB')); ?></span>
 						</div>
 					</div>
@@ -1829,7 +1829,7 @@ if ($_['mockUi'] === true) {
 				</section>
 				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-email-other-title">
 					<h2 id="thematiq-email-other-title" class="thematiq-panel__card-title"><?php p($l->t('If there is already another template')); ?></h2>
-					<p class="thematiq-panel__fact-hint"><?php p($l->t('If another email template is already set, thematiq does not overwrite it: the checkbox is then off and cannot be used.')); ?></p>
+					<p class="thematiq-panel__fact-hint thematiq-email-panel__notice"><?php p($l->t('If another email template is already set, thematiq does not overwrite it: the checkbox is then off and cannot be used.')); ?></p>
 					<p class="thematiq-panel__fact-hint"><?php p($l->t('A link in the footer must start with http:// or https://. Otherwise thematiq saves nothing and you see which field is wrong.')); ?></p>
 				</section>
 				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-email-readonly-title">

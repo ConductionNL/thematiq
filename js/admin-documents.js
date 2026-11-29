@@ -22,11 +22,19 @@
 	 * @param {string} term The label.
 	 * @param {string} value The value.
 	 */
-	function row(list, term, value) {
+	function row(list, term, value, swatch) {
 		var dt = document.createElement('dt')
 		dt.textContent = term
 		var dd = document.createElement('dd')
-		dd.textContent = value
+		if (swatch && /^#[0-9a-f]{3,8}$/i.test(value)) {
+			// The colour next to its value, as TqEmailDocumenten draws it.
+			var chip = document.createElement('span')
+			chip.className = 'nldesign-documents-swatch'
+			chip.setAttribute('aria-hidden', 'true')
+			chip.style.background = value
+			dd.appendChild(chip)
+		}
+		dd.appendChild(document.createTextNode(value))
 		list.appendChild(dt)
 		list.appendChild(dd)
 	}
@@ -65,8 +73,8 @@
 		var list = document.createElement('dl')
 		list.className = 'nldesign-documents-profile'
 		row(list, t('thematiq', 'House style'), profile.tokenSet.name)
-		row(list, t('thematiq', 'Primary colour'), profile.colours.primary || '')
-		row(list, t('thematiq', 'Text colour'), profile.colours.text || '')
+		row(list, t('thematiq', 'Primary colour'), profile.colours.primary || '', true)
+		row(list, t('thematiq', 'Text colour'), profile.colours.text || '', true)
 		row(
 			list,
 			t('thematiq', 'Font headings'),
@@ -119,6 +127,32 @@
 		function show(settings) {
 			footerLine.value = settings.footerLine || ''
 			renderPreview(preview, settings.profile)
+			showAssets(settings.assets)
+		}
+
+		// What is uploaded: Remove only for an uploaded image; the name says what
+		// is there, and a plain cover says so (TqEmailDocumenten). Nothing keeps
+		// the uploaded file's name, so it names the kind and the type.
+		// @spec openspec/specs/document-house-style/spec.md
+		function showAssets(assets) {
+			var types = { 'image/svg+xml': 'svg', 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' }
+			;['logo', 'cover'].forEach(function (kind) {
+				var meta = assets && !Array.isArray(assets) ? assets[kind] : null
+				var remove = document.getElementById('nldesign-documents-' + kind + '-remove')
+				var name = document.getElementById('nldesign-documents-' + kind + '-name')
+				if (remove) {
+					remove.hidden = !meta
+				}
+				if (name) {
+					if (meta) {
+						name.textContent = kind + '.' + (types[meta.mime] || 'img')
+					} else {
+						name.textContent = kind === 'cover'
+							? t('thematiq', 'No image, the cover is plain')
+							: t('thematiq', 'No file chosen')
+					}
+				}
+			})
 		}
 
 		function send(url, options, done) {

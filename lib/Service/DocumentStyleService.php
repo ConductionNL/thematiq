@@ -108,7 +108,7 @@ class DocumentStyleService {
 			'logo' => ($this->asset(kind: 'logo') ?? $this->setLogo(setId: $set->id)),
 			'cover' => $this->asset(kind: 'cover'),
 			'colours' => $colours,
-			'fonts' => ['heading' => $this->font(role: 'heading', tokens: $set->tokens), 'body' => $this->font(role: 'body', tokens: $set->tokens)],
+			'fonts' => $this->fonts(tokens: $set->tokens),
 			'footer' => $footerBlock,
 			'warnings' => $this->warnings(colours: $colours),
 		];
@@ -188,6 +188,26 @@ class DocumentStyleService {
 
 		return null;
 	}//end resolveValue()
+
+	/**
+	 * The heading and body fonts. A set without a heading font sets its headings
+	 * in the body font, so that is the heading font apps receive.
+	 *
+	 * @param array<string, string> $tokens The set's resolved tokens.
+	 *
+	 * @return array{heading: array{family: string|null, url: string|null}, body: array{family: string|null, url: string|null}} The fonts.
+	 *
+	 * @spec openspec/specs/document-house-style/spec.md
+	 */
+	private function fonts(array $tokens): array {
+		$body = $this->font(role: 'body', tokens: $tokens);
+		$heading = $this->font(role: 'heading', tokens: $tokens);
+		if ($heading['family'] === null || $heading['family'] === '') {
+			$heading = $body;
+		}
+
+		return ['heading' => $heading, 'body' => $body];
+	}//end fonts()
 
 	/**
 	 * A font role: the uploaded font assigned to it, else the family the set declares.
