@@ -10,7 +10,9 @@
  * found two more: icon-only pins ran under the centred 560 px field at 1440
  * and 1280 px, and with named pins the avatar ran off the window at 1280 px;
  * so every part must also stay inside the window, with icon pins as well, and
- * a bar of 1240 px or narrower draws named pins as their icon. Run with the
+ * a bar of 1240 px or narrower draws named pins as their icon. A tablet bar
+ * (768 to 900 px with four pins) folds the pins that no longer fit: they leave the bar's
+ * view and its tab order, and nothing overlaps. Run with the
  * Zuiddrecht set, which carries the workplace header; the admin's
  * topBarTitles and pins are put back in afterAll.
  *
@@ -173,6 +175,38 @@ test.describe('named pins keep their room before the search field', () => {
 					await expectRoomyBar(page, width)
 				})
 			}
+		}
+
+		for (const width of [900, 800, 768]) {
+			// @e2e workplace-layout::a-tablet-bar-folds-the-pins-that-do-not-fit
+			test(`${width} px: the pins that do not fit fold out of view and the tab order, and nothing overlaps`, async ({ page }) => {
+				await page.setViewportSize({ width, height: 900 })
+				await page.goto(PAGES[0], { waitUntil: 'load' })
+				const pins = page.locator('#header nav.thematiq-app-pins a[data-thematiq-pin]')
+				await expect(pins).toHaveCount(NAMED_PINS.length)
+				await expect(page.locator('#header nav.thematiq-app-pins')).toHaveCSS('width', /px$/)
+				const { pins: shown, search, end } = await barBoxes(page)
+				expect(search, 'the search field is in the bar').not.toBeNull()
+				const parts = [...shown, search!, ...end]
+				for (const part of parts) {
+					expect(part.right, `${part.name} [${part.left},${part.right}] stays inside the ${width} px window`).toBeLessThanOrEqual(width)
+				}
+				for (let i = 0; i < parts.length; i++) {
+					for (let j = i + 1; j < parts.length; j++) {
+						expect(overlaps(parts[i], parts[j]), `${parts[i].name} [${parts[i].left},${parts[i].right}] overlaps ${parts[j].name} [${parts[j].left},${parts[j].right}]`).toBe(false)
+					}
+				}
+				if (shown.length > 0) {
+					const lastPin = shown.reduce((a, b) => (b.right > a.right ? b : a))
+					expect(search!.left - lastPin.right, `${lastPin.name} ends ${lastPin.right}, search starts ${search!.left}`).toBeGreaterThanOrEqual(16)
+				}
+				const folded = page.locator('#header nav.thematiq-app-pins a[data-thematiq-pin][data-thematiq-folded]')
+				expect(await folded.count(), 'a narrow bar folds at least one of four pins').toBeGreaterThan(0)
+				expect(shown.length + await folded.count()).toBe(NAMED_PINS.length)
+				for (const pin of await folded.all()) {
+					await expect(pin).toHaveJSProperty('inert', true)
+				}
+			})
 		}
 	})
 })

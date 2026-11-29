@@ -2019,7 +2019,58 @@
 				if (!bar.wired) {
 					bar.wired = true
 					wirePins(menu, bar, el)
+					if (typeof ResizeObserver === 'function') {
+						new ResizeObserver(function () {
+							bar.fold()
+						}).observe(el)
+					}
 				}
+				bar.fold()
+			},
+			/**
+			 * A narrow bar folds the pins that no longer fit (REVIEW-THEMATIQ
+			 * 16). In css/header-workplace.css the field counts as its
+			 * minimum (`contain: inline-size`) and the bar's end shrinks first
+			 * (factor 1000) but not under its content; with pins the bar's
+			 * start joins the bar's row (`display: contents`, over nldesign's
+			 * `display: flex !important`), so the pin row is the next part to
+			 * shrink, and it wraps a pin that no longer fits to a row it
+			 * clips. Here the row gets its pins' width, and a wrapped pin, or
+			 * one wider than the row, becomes inert, so focus and the accessibility
+			 * tree skip what cannot be seen. The app stays in the apps menu.
+			 * Hiding keeps its box, so the fold never changes the row's width.
+			 *
+			 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-lays-the-bar-out-as-dqkop
+			 */
+			fold: function () {
+				var el = nav()
+				if (el === null) {
+					return
+				}
+				var pins = el.querySelectorAll(':scope > a[data-thematiq-pin]')
+				var gap = parseFloat(getComputedStyle(el).columnGap) || 0
+				var natural = 0
+				Array.prototype.forEach.call(pins, function (a, i) {
+					natural += a.offsetWidth + (i > 0 ? gap : 0)
+				})
+				// The row is told its pins' width, the width it asks for and
+				// shrinks from when the bar is narrow.
+				var width = Math.ceil(natural) + 'px'
+				if (el.style.width !== width) {
+					el.style.width = width
+				}
+				var row = el.getBoundingClientRect()
+				Array.prototype.forEach.call(pins, function (a) {
+					var box = a.getBoundingClientRect()
+					var folded =
+						box.top >= row.bottom
+						|| box.right > row.right + 0.5
+						|| box.left < row.left - 0.5
+					if (folded !== a.hasAttribute('data-thematiq-folded')) {
+						a.toggleAttribute('data-thematiq-folded', folded)
+						a.inert = folded
+					}
+				})
 			},
 			toggle: function (key, name) {
 				if (bar.has(key)) {
