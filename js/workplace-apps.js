@@ -310,6 +310,13 @@
 			window.location.pathname + window.location.hash,
 		)
 		var board = route !== null ? route[1] : null
+		// An open card (TbCard) is Deck's modal; the sheet reads this to leave out the name
+		// Nextcloud sets over the dimmed page.
+		setData(
+			root,
+			'data-thematiq-deck-card',
+			/\/board\/\d+\/card\/\d+/.test(window.location.pathname + window.location.hash) ? 'open' : null,
+		)
 		if (board !== null && deckCards.board !== board) {
 			loadDeckCards(board, false)
 		}
@@ -725,6 +732,15 @@
 				root.style.setProperty(
 					'--thematiq-calendar-new-event',
 					cssString(t('thematiq', 'New event')),
+				)
+				// The quick popover's field labels, as ClEventPopover writes them.
+				root.style.setProperty(
+					'--thematiq-calendar-label-title',
+					cssString(t('thematiq', 'Title')),
+				)
+				root.style.setProperty(
+					'--thematiq-calendar-label-calendar',
+					cssString(t('thematiq', 'Calendar')),
 				)
 			}
 		}

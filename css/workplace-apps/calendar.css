@@ -897,10 +897,12 @@
 
 :root[data-thematiq-calendar-popover='new'] .event-popover .calendar-picker-header {
 	order: 4;
+	display: block;
 }
 
 :root[data-thematiq-calendar-popover='new'] .event-popover .event-popover__footer {
 	order: 5;
+	justify-content: flex-start;
 }
 
 :root[data-thematiq-calendar-popover='new']
@@ -916,7 +918,137 @@
 	display: none !important;
 }
 
+/* ClEventPopover (a) is a popover over the week, not a dialog: no dimmed page. */
+:root[data-thematiq-calendar-popover='new'] .modal-mask {
+	background: transparent !important;
+}
+
+/* Its head: "New event" in 16px bold, the close button on the same line. */
+:root[data-thematiq-calendar-popover='new'][style*='--thematiq-calendar-new-event']
+	.event-popover
+	.event-popover__inner::before {
+	content: var(--thematiq-calendar-new-event);
+	order: 0;
+	display: flex;
+	align-items: center;
+	min-height: 24px;
+	padding-inline-end: 48px;
+	font-size: 16px;
+	font-weight: 700;
+	line-height: 24px;
+}
+
+:root[data-thematiq-calendar-popover='new'] .event-popover .event-popover__top-actions {
+	position: absolute;
+	top: 8px;
+	inset-inline-end: 8px;
+	z-index: 1;
+}
+
+/* Each field gets its label above it, 14px semibold, as on the board. */
+:root[data-thematiq-calendar-popover='new'][style*='--thematiq-calendar-label-title']
+	.event-popover
+	.property-title::before,
+:root[data-thematiq-calendar-popover='new'][style*='--thematiq-calendar-label-calendar']
+	.event-popover
+	.calendar-picker-header::before {
+	display: block;
+	margin-bottom: 6px;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 17px;
+}
+
+:root[data-thematiq-calendar-popover='new'] .event-popover .property-title::before {
+	content: var(--thematiq-calendar-label-title);
+}
+
+:root[data-thematiq-calendar-popover='new'] .event-popover .calendar-picker-header::before {
+	content: var(--thematiq-calendar-label-calendar);
+}
+
+:root[data-thematiq-calendar-popover='new']
+	.event-popover
+	.calendar-picker-header
+	:is(.action-item, .v-popper, .button-vue) {
+	display: flex;
+	width: 100%;
+}
+
+:root[data-thematiq-calendar-popover='new'] .event-popover .calendar-picker-header .button-vue {
+	--button-vue-justify: flex-start;
+	box-sizing: border-box;
+	justify-content: flex-start;
+	height: 40px !important;
+	min-height: 40px !important;
+	margin: 0;
+	border: 1px solid var(--color-border-maxcontrast) !important;
+	border-radius: var(--border-radius-element, 8px) !important;
+	background: var(--color-main-background) !important;
+}
+
+/* Start and end: the label above its date and time, not beside them. */
+:root[data-thematiq-calendar-popover='new']
+	.event-popover
+	:is(
+		.property-title-time-picker__time-pickers-from,
+		.property-title-time-picker__time-pickers-to
+	) {
+	flex-direction: column;
+	align-items: stretch;
+	gap: 6px;
+}
+
+:root[data-thematiq-calendar-popover='new'] .event-popover .datepicker-label {
+	flex: none !important;
+	width: auto !important;
+	max-width: none !important;
+	height: auto !important;
+	min-height: 0 !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 17px;
+}
+
+/* Save first, then "More details" as a text link with a chevron. */
 :root[data-thematiq-calendar-popover='new'] .event-popover .save-buttons {
 	flex-direction: row-reverse;
 	justify-content: flex-end;
+	align-items: center;
+	gap: 8px;
+}
+
+:root[data-thematiq-calendar-popover='new']
+	.event-popover
+	.save-buttons
+	.button-vue--primary
+	.button-vue__icon {
+	display: none;
+}
+
+:root[data-thematiq-calendar-popover='new']
+	.event-popover
+	.save-buttons
+	.button-vue--secondary {
+	border: 0 !important;
+	background: none !important;
+	color: var(--color-main-text) !important;
+	font-weight: 600;
+}
+
+:root[data-thematiq-calendar-popover='new']
+	.event-popover
+	.save-buttons
+	.button-vue--secondary
+	.button-vue__text::after {
+	content: ' \203A';
+}
+
+:root[data-thematiq-calendar-popover='new']
+	.event-popover
+	.calendar-picker-header
+	.button-vue__wrapper {
+	justify-content: flex-start !important;
 }

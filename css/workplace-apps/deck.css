@@ -778,3 +778,15 @@
 	font-weight: 700;
 	line-height: 22px;
 }
+
+/* TbCard: the card modal carries its own title row; the modal's name that
+ * Nextcloud sets over the dimmed page is not drawn, but stays the dialog's
+ * accessible name. */
+:root[data-thematiq-deck-card='open'] .modal-mask .modal-header__name {
+	position: absolute !important;
+	width: 1px !important;
+	height: 1px !important;
+	overflow: hidden !important;
+	clip-path: inset(50%) !important;
+	white-space: nowrap !important;
+}

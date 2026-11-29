@@ -370,6 +370,19 @@ describe('the workplace app layer script', () => {
 		delete global.n
 	})
 
+	it('marks an open card for the sheet (TbCard), and only while one is open', async () => {
+		global.fetch = vi.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve({ ocs: { data: [] } }) }))
+		window.history.replaceState({}, '', '/apps/deck/board/2/card/6')
+		document.body.innerHTML = '<div id="content" class="app-deck"></div>'
+		await loadScript()
+		expect(document.documentElement.getAttribute('data-thematiq-deck-card')).toBe('open')
+
+		window.history.replaceState({}, '', '/apps/deck/board/2')
+		document.getElementById('content').appendChild(document.createElement('span'))
+		await frame()
+		expect(document.documentElement.hasAttribute('data-thematiq-deck-card')).toBe(false)
+	})
+
 	it("draws a card's mail and project lines from Deck's API and the priority label as a mark", async () => {
 		window.history.replaceState({}, '', '/apps/deck/board/2')
 		global.t = (app, text, vars) =>
@@ -510,6 +523,9 @@ describe('every rule of the app sheets starts at an allowed root', () => {
 		'body:not(#body-login) #header',
 		'#openregister-mail-sidebar',
 		'.event-popover',
+		// The mask Calendar mounts with the quick popover; calendar.css only clears its dimming
+		// while the root says that popover is open (ClEventPopover).
+		'.modal-mask',
 	]
 	const CONTENT = ':is(#content, #content-vue)'
 
