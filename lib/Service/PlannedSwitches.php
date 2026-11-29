@@ -121,10 +121,9 @@ final class PlannedSwitches {
 		$overlap = $this->store->findOverlap(candidate: $entry, entries: $entries);
 		if ($overlap !== null) {
 			throw new ScheduledSwitchException(
-				message: $this->l10n->t(
-					'This window overlaps the planned switch to {set}. Change the times or cancel that switch first.',
-					['set' => (string)$overlap['tokenSet']]
-				)
+				message: str_replace('{set}', (string)$overlap['tokenSet'], $this->l10n->t(
+					'This window overlaps the planned switch to {set}. Change the times or cancel that switch first.'
+				))
 			);
 		}
 
