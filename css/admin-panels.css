@@ -4034,11 +4034,15 @@ html[data-thematiq-open-panel]
 	opacity: 0.5;
 }
 
+/* Each frame part names its ground with !important: the design system's
+   [class*='panel'] catch-all (element-overrides.css, 1-2-0, loaded later)
+   matches every class here and painted the ground, the pills, the active
+   row and Cancel in the card colour, where TqTokenSet draws them tinted. */
 #nldesign-settings .thematiq-panel .thematiq-set-panel__frame {
 	overflow: hidden;
 	border: 1px solid var(--frame-line);
 	border-radius: 8px;
-	background: var(--frame-ground);
+	background: var(--frame-ground) !important;
 	color: var(--frame-ink);
 	font-size: 11px;
 }
@@ -4048,9 +4052,37 @@ html[data-thematiq-open-panel]
 	justify-content: space-between;
 	padding: 10px 16px;
 	border-bottom: 1px solid var(--frame-line);
-	background: var(--frame-bar);
+	background: var(--frame-bar) !important;
 	color: var(--frame-bar-ink);
 	font-weight: 700;
+}
+
+#nldesign-settings .thematiq-panel .thematiq-set-panel__frame-app {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+}
+
+#nldesign-settings .thematiq-panel .thematiq-set-panel__frame-logo {
+	flex: none;
+	width: 40px;
+	height: 18px;
+	background-position: left center !important;
+	background-size: contain !important;
+	background-repeat: no-repeat !important;
+	background-color: transparent !important;
+}
+
+#nldesign-settings .thematiq-panel .thematiq-set-panel__frame-user {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 20px;
+	height: 20px;
+	border-radius: 50%;
+	background: var(--frame-info) !important;
+	color: var(--frame-info-ink);
+	font-size: 9px;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-set-panel__frame-body {
@@ -4060,6 +4092,10 @@ html[data-thematiq-open-panel]
 }
 
 #nldesign-settings .thematiq-panel .thematiq-set-panel__frame-nav {
+	margin: -8px 0 -8px -8px;
+	padding: 8px;
+	border-right: 1px solid var(--frame-line);
+	background: var(--frame-card) !important;
 	display: flex;
 	flex: 0 0 90px;
 	flex-direction: column;
@@ -4072,9 +4108,20 @@ html[data-thematiq-open-panel]
 }
 
 #nldesign-settings .thematiq-panel .thematiq-set-panel__frame-active {
-	background: var(--frame-active);
+	background: var(--frame-active) !important;
 	color: var(--frame-active-ink);
 	font-weight: 700;
+}
+
+#nldesign-settings .thematiq-panel .thematiq-set-panel__frame-body,
+#nldesign-settings .thematiq-panel .thematiq-set-panel__frame-main,
+#nldesign-settings .thematiq-panel .thematiq-set-panel__frame-badges,
+#nldesign-settings .thematiq-panel .thematiq-set-panel__frame-actions,
+#nldesign-settings .thematiq-panel .thematiq-set-panel__frame-app,
+#nldesign-settings .thematiq-panel .thematiq-set-panel__frame-muted,
+#nldesign-settings .thematiq-panel .thematiq-set-panel__frame-link,
+#nldesign-settings .thematiq-panel .thematiq-set-panel__frame-nav span:not(.thematiq-set-panel__frame-active) {
+	background: transparent !important;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-set-panel__frame-main {
@@ -4091,7 +4138,7 @@ html[data-thematiq-open-panel]
 	padding: 10px;
 	border: 1px solid var(--frame-line);
 	border-radius: 8px;
-	background: var(--frame-card);
+	background: var(--frame-card) !important;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-set-panel__frame-muted {
@@ -4114,12 +4161,12 @@ html[data-thematiq-open-panel]
 }
 
 #nldesign-settings .thematiq-panel .thematiq-set-panel__frame-info {
-	background: var(--frame-info);
+	background: var(--frame-info) !important;
 	color: var(--frame-info-ink);
 }
 
 #nldesign-settings .thematiq-panel .thematiq-set-panel__frame-alert {
-	background: var(--frame-alert);
+	background: var(--frame-alert) !important;
 	color: var(--frame-alert-ink);
 }
 
@@ -4152,7 +4199,7 @@ html[data-thematiq-open-panel]
 
 #nldesign-settings .thematiq-panel .thematiq-set-panel__frame-secondary {
 	border-color: var(--frame-line);
-	background: var(--frame-card);
+	background: var(--frame-card) !important;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-set-panel__stripe {
