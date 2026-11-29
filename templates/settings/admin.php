@@ -139,6 +139,9 @@ if ($_['mockUi'] === true) {
 	<section class="thematiq-card thematiq-version-card" id="thematiq-version-card" aria-labelledby="thematiq-version-card-title">
 		<h2 id="thematiq-version-card-title" class="thematiq-card__title"><?php p($l->t('Thematiq')); ?></h2>
 		<p class="thematiq-card__lead"><?php p($l->t('About this installation of Thematiq.')); ?></p>
+		<p class="settings-hint thematiq-version-card__hint">
+			<?php p($l->t('Choose a token set from a Dutch government body as a base, or adjust single tokens.')); ?>
+		</p>
 		<!-- The OTAP environment this server declares in config.php, read-only
 		     (openspec/specs/environment-marker/spec.md); TqBeheerKop draws it on the version card. -->
 		<div class="nldesign-environment" id="nldesign-environment">

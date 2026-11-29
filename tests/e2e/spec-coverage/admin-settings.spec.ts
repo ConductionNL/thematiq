@@ -417,7 +417,7 @@ test.describe('admin-settings', () => {
 		// @e2e openspec/specs/admin-settings/spec.md#settings-hint-rendered
 		'Settings hint text rendered',
 		async () => {
-			const hint = page.locator('.nldesign-settings-header__line').filter({
+			const hint = page.locator('#thematiq-version-card .thematiq-version-card__hint').filter({
 				hasText: 'Choose a token set from a Dutch government body as a base',
 			})
 			await expect(hint).toBeVisible()
