@@ -1271,7 +1271,7 @@ if ($_['mockUi'] === true) {
 					<h2 id="thematiq-switches-jobs-title" class="thematiq-panel__card-title"><?php p($l->t('Background jobs')); ?></h2>
 					<div class="thematiq-switches-panel__jobs">
 						<span class="thematiq-contrast-panel__pill thematiq-switches-panel__mode"></span>
-						<span class="thematiq-panel__fact-hint" id="nldesign-scheduled-last-run"></span>
+						<span class="thematiq-switches-panel__last-run" id="nldesign-scheduled-last-run"></span>
 					</div>
 					<p class="thematiq-panel__fact-hint"><?php p($l->t('If background jobs run in AJAX mode, a switch may start later. Then choose Cron under Basic settings, Background jobs.')); ?></p>
 					<p class="thematiq-fonts-panel__notice" id="nldesign-scheduled-cron-warning" role="status" hidden><?php p($l->t('Background jobs run in AJAX mode, so a planned switch may start late. Choose Cron under Administration settings, Basic settings, Background jobs.')); ?></p>

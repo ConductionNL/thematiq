@@ -11,6 +11,9 @@
  * @spec openspec/changes/admin-pages-as-the-tq-boards/specs/admin-settings/spec.md
  */
 
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const PAGE = `
@@ -163,5 +166,14 @@ describe('Scheduled switches panel', () => {
 		expect(button.dataset.thematiqIcon).toBe('plus')
 		button.click()
 		expect(document.activeElement.id).toBe('nldesign-scheduled-set')
+	})
+
+	it('draws the last run beside the mode pill as body text, as TqWissels does', () => {
+		const css = readFileSync(resolve(__dirname, '../../css/admin-panels.css'), 'utf8').replace(/\s+/g, ' ')
+		expect(css).toContain(
+			'#nldesign-settings .thematiq-panel .thematiq-switches-panel__last-run { font-size: 14px; color: var(--color-main-text); }',
+		)
+		const template = readFileSync(resolve(__dirname, '../../templates/settings/admin.php'), 'utf8')
+		expect(template).toContain('<span class="thematiq-switches-panel__last-run" id="nldesign-scheduled-last-run"></span>')
 	})
 })
