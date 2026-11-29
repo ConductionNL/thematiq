@@ -127,7 +127,7 @@
 	font-weight: 700;
 }
 
-.thematiq-tabs .thematiq-tabs__tab {
+#thematiq-tabs .thematiq-tabs__tab {
 	--nldesign-component-button-font-weight: 500;
 	--nldesign-component-button-border-radius: 0;
 	--nldesign-component-button-border-width: 0 0 3px;
@@ -146,21 +146,21 @@
 	cursor: pointer;
 }
 
-.thematiq-tabs .thematiq-tabs__tab:hover,
-.thematiq-tabs .thematiq-tabs__tab:focus-visible {
+#thematiq-tabs .thematiq-tabs__tab:hover,
+#thematiq-tabs .thematiq-tabs__tab:focus-visible {
 	background-color: transparent;
 	border-bottom-color: var(--color-border-dark);
 	color: var(--color-main-text);
 }
 
-.thematiq-tabs .thematiq-tabs__tab:focus-visible {
+#thematiq-tabs .thematiq-tabs__tab:focus-visible {
 	outline: 2px solid var(--nldesign-color-primary, var(--color-primary-element));
 	outline-offset: -2px;
 }
 
-.thematiq-tabs .thematiq-tabs__tab--active,
-.thematiq-tabs .thematiq-tabs__tab--active:hover,
-.thematiq-tabs .thematiq-tabs__tab--active:focus-visible {
+#thematiq-tabs .thematiq-tabs__tab--active,
+#thematiq-tabs .thematiq-tabs__tab--active:hover,
+#thematiq-tabs .thematiq-tabs__tab--active:focus-visible {
 	--nldesign-component-button-font-weight: 700;
 	border-bottom-color: var(--color-primary-element);
 	color: var(--color-main-text);
