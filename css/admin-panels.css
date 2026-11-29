@@ -4838,3 +4838,8 @@ html[data-thematiq-open-panel]
 	margin: 0;
 	font-size: 13px;
 }
+
+/* TqMerkPerApp: the app names of Theme per app are body text, not field labels. */
+#nldesign-settings .thematiq-panel .nldesign-app-option label {
+	font-weight: 400 !important;
+}

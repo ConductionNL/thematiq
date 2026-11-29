@@ -1681,8 +1681,10 @@ if ($_['mockUi'] === true) {
 						<p class="settings-hint"><?php p($l->t('Loading apps…')); ?></p>
 					</div>
 					<div class="thematiq-css-panel__actions">
+						<span id="nldesign-app-theming-count" class="nldesign-app-theming-count" aria-live="polite"></span>
 						<span id="nldesign-app-theming-feedback" class="thematiq-css-panel__feedback nldesign-app-theming-feedback" role="status" aria-live="polite"></span>
 						<span class="thematiq-preview__spacer"></span>
+						<button type="button" id="nldesign-app-theming-more" class="button nldesign-app-theming-more" aria-controls="nldesign-app-theming-list" hidden><?php p($l->t('Show more')); ?></button>
 						<button type="button" id="nldesign-app-theming-save" class="thematiq-css-panel__save"><?php p($l->t('Save theme per app')); ?></button>
 					</div>
 				</section>

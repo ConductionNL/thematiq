@@ -5970,66 +5970,38 @@
 		}
 
 		// Build one labelled checkbox per app; checked means "themed".
-		// Compact collapsed dropdown with search. The checkbox data model (one
-		// input[data-app-id] per app, checked === themed) is preserved inside the
-		// panel so saveAppTheming() keeps working unchanged.
+		// TqMerkPerApp draws the list open: a search field, the apps in three
+		// columns (the first 16, by name), and under it how many are shown and
+		// how many follow the house style, with Show more. The checkbox data
+		// model (one input[data-app-id] per app, checked === themed) is what
+		// saveAppTheming() reads.
+		// openspec/specs/per-app-theming/spec.md
+		var APP_THEMING_LIMIT = 16
 		function renderAppThemingList(listEl, apps) {
 			listEl.replaceChildren()
+			var countEl = document.getElementById('nldesign-app-theming-count')
+			var moreBtn = document.getElementById('nldesign-app-theming-more')
 			if (apps.length === 0) {
 				listEl.textContent = t('thematiq', 'No apps available.')
 				return
 			}
 
-			var dropdown = document.createElement('div')
-			dropdown.className = 'nldesign-app-dropdown'
-
-			var trigger = document.createElement('button')
-			trigger.type = 'button'
-			trigger.className = 'nldesign-app-dropdown-trigger'
-			// The panel holds a search field and a list of checkboxes, so it is
-			// a non-modal dialog, not a menu or a listbox: `aria-haspopup` names
-			// that, and the trigger's own text ("3 of 12 apps themed") labels it.
-			trigger.id = 'nldesign-app-dropdown-trigger'
-			trigger.setAttribute('aria-haspopup', 'dialog')
-			trigger.setAttribute('aria-expanded', 'false')
-			trigger.setAttribute('aria-controls', 'nldesign-app-dropdown-panel')
-			var triggerLabel = document.createElement('span')
-			trigger.appendChild(triggerLabel)
-
-			var panel = document.createElement('div')
-			panel.className = 'nldesign-app-dropdown-panel'
-			panel.id = 'nldesign-app-dropdown-panel'
-			panel.setAttribute('role', 'dialog')
-			panel.setAttribute('aria-labelledby', trigger.id)
-
 			var searchWrap = document.createElement('div')
-			searchWrap.className = 'nldesign-app-dropdown-search'
+			searchWrap.className = 'nldesign-app-theming-search'
 			var search = document.createElement('input')
 			search.type = 'search'
-			search.placeholder = t('thematiq', 'Search apps…')
+			search.id = 'nldesign-app-theming-search'
+			search.placeholder = t('thematiq', 'Search apps')
 			search.setAttribute('aria-label', t('thematiq', 'Search apps'))
 			searchWrap.appendChild(search)
 
-			var optList = document.createElement('div')
-			optList.className = 'nldesign-app-dropdown-list'
+			var grid = document.createElement('div')
+			grid.className = 'nldesign-app-theming-grid'
 
-			function updateTriggerLabel() {
-				var boxes = optList.querySelectorAll(
-					'input[type="checkbox"][data-app-id]',
-				)
-				var themed = window.NldesignAppTheming.countThemed(
-					Array.prototype.map.call(boxes, function (b) {
-						return { checked: b.checked }
-					}),
-				).themed
-				triggerLabel.textContent = t(
-					'thematiq',
-					'{themed} of {total} apps themed',
-					{ themed: themed, total: boxes.length },
-				)
-			}
-
-			apps.forEach(function (app) {
+			var sorted = apps.slice().sort(function (a, b) {
+				return String(a.name || a.id).localeCompare(String(b.name || b.id))
+			})
+			sorted.forEach(function (app) {
 				var opt = document.createElement('div')
 				opt.className = 'nldesign-app-option'
 				opt.setAttribute(
@@ -6043,7 +6015,7 @@
 				cb.id = 'nldesign-app-theming-' + app.id
 				cb.setAttribute('data-app-id', app.id)
 				cb.checked = app.themed !== false
-				cb.addEventListener('change', updateTriggerLabel)
+				cb.addEventListener('change', update)
 
 				var label = document.createElement('label')
 				label.setAttribute('for', cb.id)
@@ -6051,80 +6023,58 @@
 
 				opt.appendChild(cb)
 				opt.appendChild(label)
-				optList.appendChild(opt)
+				grid.appendChild(opt)
 			})
 
-			search.addEventListener('input', function () {
+			var expanded = false
+			function update() {
 				var q = search.value.trim().toLowerCase()
-				optList
-					.querySelectorAll('.nldesign-app-option')
-					.forEach(function (opt) {
-						opt.hidden = !window.NldesignAppTheming.matchesAppSearch(
-							opt.getAttribute('data-app-name'),
-							q,
-						)
-					})
-			})
-
-			function openDropdown() {
-				dropdown.classList.add('open')
-				trigger.setAttribute('aria-expanded', 'true')
-				search.focus()
-			}
-
-			function closeDropdown(restoreFocus) {
-				dropdown.classList.remove('open')
-				trigger.setAttribute('aria-expanded', 'false')
-				if (restoreFocus === true) {
-					trigger.focus()
+				var options = grid.querySelectorAll('.nldesign-app-option')
+				var shown = 0
+				Array.prototype.forEach.call(options, function (opt) {
+					var match = window.NldesignAppTheming.matchesAppSearch(
+						opt.getAttribute('data-app-name'),
+						q,
+					)
+					var visible = match && (q !== '' || expanded || shown < APP_THEMING_LIMIT)
+					opt.hidden = !visible
+					if (visible) {
+						shown++
+					}
+				})
+				var boxes = grid.querySelectorAll('input[type="checkbox"][data-app-id]')
+				var themed = window.NldesignAppTheming.countThemed(
+					Array.prototype.map.call(boxes, function (b) {
+						return { checked: b.checked }
+					}),
+				).themed
+				if (countEl !== null) {
+					countEl.textContent = t(
+						'thematiq',
+						'{shown} of {total} apps shown, {themed} of {all} follow the house style',
+						{ shown: shown, total: boxes.length, themed: themed, all: boxes.length },
+					)
+				}
+				if (moreBtn !== null) {
+					moreBtn.hidden = q !== '' || boxes.length <= APP_THEMING_LIMIT
+					moreBtn.textContent = expanded
+						? t('thematiq', 'Show fewer')
+						: t('thematiq', 'Show more')
+					moreBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false')
 				}
 			}
 
-			trigger.addEventListener('click', function (e) {
-				e.stopPropagation()
-				if (dropdown.classList.contains('open')) {
-					closeDropdown(false)
-				} else {
-					openDropdown()
+			search.addEventListener('input', update)
+			if (moreBtn !== null) {
+				moreBtn.onclick = function () {
+					expanded = !expanded
+					update()
 				}
-			})
-			document.addEventListener('click', function (e) {
-				if (!dropdown.contains(e.target)) {
-					closeDropdown(false)
-				}
-			})
+			}
 
-			// Keyboard users need a way to dismiss the panel without a mouse click
-			// outside it; Escape closes it and returns focus to the trigger (WCAG
-			// 2.1.1 Keyboard).
-			dropdown.addEventListener('keydown', function (e) {
-				if (
-					(e.key === 'Escape' || e.keyCode === 27)
-					&& dropdown.classList.contains('open')
-				) {
-					e.preventDefault()
-					closeDropdown(true)
-				}
-			})
-
-			// The panel is not modal, so Tab may leave it. When focus moves
-			// outside the dropdown the panel closes, the keyboard twin of the
-			// click-outside handler above, and focus stays where the user sent it.
-			dropdown.addEventListener('focusout', function (e) {
-				if (
-					e.relatedTarget !== null
-					&& !dropdown.contains(e.relatedTarget)
-				) {
-					closeDropdown(false)
-				}
-			})
-
-			panel.appendChild(searchWrap)
-			panel.appendChild(optList)
-			dropdown.appendChild(trigger)
-			dropdown.appendChild(panel)
-			listEl.appendChild(dropdown)
-			updateTriggerLabel()
+			listEl.appendChild(searchWrap)
+			listEl.appendChild(grid)
+			update()
 		}
 
 		// Collect unchecked apps as the exclusion list and POST it.
