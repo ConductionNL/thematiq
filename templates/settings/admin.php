@@ -1690,6 +1690,15 @@ if ($_['mockUi'] === true) {
 				</section>
 			</div>
 			<aside class="thematiq-panel__aside" aria-label="<?php p($l->t('Explanation')); ?>">
+				<?php // The first brand as everyone sees it (TqMerkPerApp's Example card); js/admin-app-brands.js fills and shows it. ?>
+				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card nldesign-app-brand-example" id="nldesign-app-brand-example" aria-labelledby="nldesign-app-brand-example-title" hidden>
+					<h2 id="nldesign-app-brand-example-title" class="thematiq-panel__card-title"></h2>
+					<div class="nldesign-app-brand-example__frame" aria-hidden="true">
+						<div class="nldesign-app-brand-example__bar"><span class="nldesign-app-brand-example__icon"></span><span class="nldesign-app-brand-example__app"></span><span class="nldesign-app-brand-example__spacer"></span><span class="nldesign-app-brand-example__avatar"></span></div>
+						<div class="nldesign-app-brand-example__body"><span class="nldesign-app-brand-example__primary"><?php p($l->t('Primary button')); ?></span><span class="nldesign-app-brand-example__secondary"><?php p($l->t('Second button')); ?></span></div>
+					</div>
+					<p class="thematiq-panel__fact-hint nldesign-app-brand-example__text"></p>
+				</section>
 				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-brands-two-title">
 					<h2 id="thematiq-brands-two-title" class="thematiq-panel__card-title"><?php p($l->t('Two settings, two questions')); ?></h2>
 					<div class="thematiq-css-panel__rules">

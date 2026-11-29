@@ -248,9 +248,52 @@
 			return wrap
 		}
 
+		// The first brand as everyone sees it, in the aside (TqMerkPerApp's
+		// Example card): the app's bar and buttons in the set's colour.
+		// @spec openspec/specs/per-app-theming/spec.md
+		function renderExample(ids) {
+			var card = document.getElementById('nldesign-app-brand-example')
+			if (!card) {
+				return
+			}
+			card.hidden = ids.length === 0
+			if (ids.length === 0) {
+				return
+			}
+			var appId = ids[0]
+			var set = setInfo(state.brands[appId].tokenSet)
+			var colour = set.theming && typeof set.theming.primary_color === 'string'
+				? set.theming.primary_color
+				: ''
+			var name = appName(appId)
+			card.querySelector('#nldesign-app-brand-example-title').textContent = t(
+				'thematiq',
+				'Example: {app}',
+				{ app: name },
+			)
+			card.querySelector('.nldesign-app-brand-example__app').textContent = name
+			card.querySelector('.nldesign-app-brand-example__text').textContent = t(
+				'thematiq',
+				'This is how everyone sees the {app} pages. The app\'s name stays as Nextcloud shows it: the app menu and page titles come from Nextcloud.',
+				{ app: name },
+			)
+			var user = typeof OC.getCurrentUser === 'function' ? OC.getCurrentUser() : null
+			var display = user && (user.displayName || user.uid) ? String(user.displayName || user.uid) : ''
+			card.querySelector('.nldesign-app-brand-example__avatar').textContent = display
+				.split(/\s+/)
+				.filter(Boolean)
+				.slice(0, 2)
+				.map(function (part) {
+					return part.charAt(0).toUpperCase()
+				})
+				.join('')
+			card.style.setProperty('--nldesign-app-brand-example-colour', colour || 'var(--color-primary-element)')
+		}
+
 		function render() {
 			list.textContent = ''
 			var ids = Object.keys(state.brands)
+			renderExample(ids)
 			document.dispatchEvent(
 				new CustomEvent('thematiq:app-brands', { detail: state }),
 			)
