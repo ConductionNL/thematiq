@@ -89,7 +89,7 @@ test.describe('the motion tokens panel', () => {
 			page.locator('section[data-thematiq-panel="motion"]'),
 		).toBeHidden()
 		await expect(
-			page.locator('#nldesign-settings > #nldesign-token-editor'),
+			page.locator('#thematiq-tab-general > #nldesign-token-editor'),
 		).toBeAttached()
 	})
 })
