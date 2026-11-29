@@ -30,6 +30,9 @@ import {
 
 const SETTINGS = '/index.php/apps/thematiq/app-menu/settings'
 const DEFAULTS = '/index.php/apps/thematiq/app-menu/defaults'
+// What the page itself posts to: with pretty URLs on, Nextcloud's generateUrl
+// leaves /index.php out, so a request is matched on the route alone.
+const DEFAULTS_ROUTE = '/apps/thematiq/app-menu/defaults'
 const FILES = '/index.php/apps/files/'
 const USER_SETTINGS = '/index.php/settings/user'
 const THEMING = '/index.php/settings/admin/theming'
@@ -172,7 +175,7 @@ test.describe('the contacts menu in the top bar switches off', () => {
 			await panel.getByRole('switch', { name: 'Contacts button in the top bar' }).uncheck()
 			expect((await api(page, 'GET', SETTINGS)).json.defaults.showContactsMenu).toBe(true)
 			const answer = page.waitForResponse(
-				(response) => response.request().method() === 'POST' && response.url().includes(DEFAULTS),
+				(response) => response.request().method() === 'POST' && response.url().includes(DEFAULTS_ROUTE),
 			)
 			await page.locator('#thematiq-page-header .thematiq-layout-panel__save').click()
 			const saved = await answer

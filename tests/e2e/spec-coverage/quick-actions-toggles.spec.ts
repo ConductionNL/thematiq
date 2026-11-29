@@ -39,6 +39,9 @@ import {
 
 const SETTINGS = '/index.php/apps/thematiq/app-menu/settings'
 const DEFAULTS = '/index.php/apps/thematiq/app-menu/defaults'
+// What the page itself posts to: with pretty URLs on, Nextcloud's generateUrl
+// leaves /index.php out, so a request is matched on the route alone.
+const DEFAULTS_ROUTE = '/apps/thematiq/app-menu/defaults'
 const FILES = '/index.php/apps/files/'
 const USER_SETTINGS = '/index.php/settings/user'
 const TEMPLATES = '/ocs/v2.php/apps/files/api/v1/templates'
@@ -183,7 +186,7 @@ test.describe('the Create button and the Create row switch apart', () => {
 			await setOwn(page, { showCreateButton: null, showCreateRow: null })
 			const posted: string[] = []
 			page.on('request', (request) => {
-				if (request.method() === 'POST' && request.url().includes(DEFAULTS)) {
+				if (request.method() === 'POST' && request.url().includes(DEFAULTS_ROUTE)) {
 					posted.push(request.postData() ?? '')
 				}
 			})
@@ -203,7 +206,7 @@ test.describe('the Create button and the Create row switch apart', () => {
 
 			// Save puts it live for everyone, with only its own key.
 			const answer = page.waitForResponse(
-				(response) => response.request().method() === 'POST' && response.url().includes(DEFAULTS),
+				(response) => response.request().method() === 'POST' && response.url().includes(DEFAULTS_ROUTE),
 			)
 			await save.click()
 			expect((await answer).status()).toBe(200)
