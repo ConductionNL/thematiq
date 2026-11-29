@@ -18,7 +18,14 @@
       gallery, Layout, Lettering and dark variant, Components and tokens, Groups and apps, Changes.
 - [x] 2.1 Vitest `tests/vitest/admin-tabs.spec.js`: eight tabs, each fragment opens its tab, a panel
       hash lands on its tab; PHPUnit `PageHeaderTest`.
-- [ ] 2.2 E2e `tests/e2e/spec-coverage/admin-settings-tabs.spec.ts`: every tab opens by its
+- [x] 2.2 E2e `tests/e2e/spec-coverage/admin-settings-tabs.spec.ts`: every tab opens by its
       fragment; `admin-board-panels.spec.ts` opens the tab that holds each panel.
-      (Written, runs in the nightly; not run live.)
-- [ ] 2.3 compdiff against `TqTheming`, `TqBeheerNaamKleurLogo`, `TqBeheerLetters` and `TqLayout`.
+      (Run live 29 Nov on NC 34 + SQLite, Zuiddrecht seeded: admin-settings-tabs 25/25 with the new
+      head and row test, admin-board-panels 17/17 after the preview stopped rewriting a landing
+      panel's hash, motion-panel, components-panel and evidence-download 10/10.)
+- [x] 2.3 compdiff against `TqTheming`, `TqBeheerNaamKleurLogo`, `TqBeheerLetters` and `TqLayout`.
+      (29 Nov, boards rebuilt fresh from design-system main: the tab strip pairs without flags after
+      it got its own padding back. Left as flags: inactive tab colour maxcontrast against the
+      board's text colour, card title 20 px against 17 px on Website: lettering and Dark variant,
+      the version card buttons 15 px bold against 14 px semibold, the Layout row's gap measured
+      against the board's lead-and-actions row.)
