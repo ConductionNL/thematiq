@@ -332,6 +332,128 @@
 	}
 
 	/**
+	 * The four app icons of Nextcloud's own top bar in the Before drawing:
+	 * Files, Calendar, Mail and Talk (Material Design Icons paths).
+	 */
+	var APP_ICONS = [
+		'M20,18H4V8H20M20,6H12L10,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V8C22,6.89 21.1,6 20,6Z',
+		'M12 12H17V17H12V12M19 3H18V1H16V3H8V1H6V3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19V5C21 3.9 20.1 3 19 3M19 5V7H5V5H19M5 19V9H19V19H5Z',
+		'M22 6C22 4.9 21.1 4 20 4H4C2.9 4 2 4.9 2 6V18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V6M20 6L12 11L4 6H20M20 18H4V8L12 13L20 8V18Z',
+		'M15,4V11H5.17L4,12.17V4H15M16,2H3A1,1 0 0,0 2,3V17L6,13H16A1,1 0 0,0 17,12V3A1,1 0 0,0 16,2M21,6H19V15H6V17A1,1 0 0,0 7,18H18L22,22V7A1,1 0 0,0 21,6Z',
+	]
+
+	/**
+	 * Nextcloud's capabilities as the page received them.
+	 *
+	 * @return {object} The capabilities, or an empty object.
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-each-tool-is-the-page-or-panel-its-board-draws-req-aset-103
+	 */
+	function capabilities() {
+		try {
+			return (
+				window.OCP.InitialState.loadState('core', 'capabilities', {}) || {}
+			)
+		} catch (e) {
+			return {}
+		}
+	}
+
+	/**
+	 * The organisation's name as the top bar shows it: Nextcloud's theming name.
+	 *
+	 * @return {string} The name, or ''.
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-each-tool-is-the-page-or-panel-its-board-draws-req-aset-103
+	 */
+	function organisationName() {
+		var theming = capabilities().theming || {}
+		if (typeof theming.name === 'string' && theming.name.trim() !== '') {
+			return theming.name.trim()
+		}
+		return window.OC && window.OC.theme ? window.OC.theme.name || '' : ''
+	}
+
+	/**
+	 * The role the workplace top bar shows under the person's name, from the
+	 * profile; '' when the page has none.
+	 *
+	 * @return {string} The role.
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-each-tool-is-the-page-or-panel-its-board-draws-req-aset-103
+	 */
+	function headerRole() {
+		var person = null
+		try {
+			person = window.OCP.InitialState.loadState(
+				'thematiq',
+				'header-user',
+				null,
+			)
+		} catch (e) {
+			person = null
+		}
+		return person !== null && typeof person.role === 'string'
+			? person.role.trim()
+			: ''
+	}
+
+	/**
+	 * The logo at the start of a drawn top bar, as the real bar draws it: the
+	 * set's emblem beside the organisation in the workplace bar, Nextcloud's own
+	 * header logo otherwise. An empty, decorative placeholder without a logo.
+	 *
+	 * @param {boolean} emblem Whether to draw the workplace bar's emblem.
+	 * @return {HTMLElement} The logo.
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-each-tool-is-the-page-or-panel-its-board-draws-req-aset-103
+	 */
+	function logoImage(emblem) {
+		var caps = capabilities()
+		var logos = (caps.nldesign && caps.nldesign.logos) || {}
+		var theming = caps.theming || {}
+		var src = ''
+		if (emblem === true && typeof logos.emblem === 'string') {
+			src = logos.emblem
+		}
+		if (src === '' && typeof theming.logoheader === 'string') {
+			src = theming.logoheader
+		}
+		if (src === '' && typeof theming.logo === 'string') {
+			src = theming.logo
+		}
+		if (src === '') {
+			return el('span', 'thematiq-preview__logo')
+		}
+		var img = el(
+			'img',
+			'thematiq-preview__logo'
+				+ (emblem === true ? ' thematiq-preview__logo--emblem' : ''),
+		)
+		img.src = src
+		img.alt = ''
+		return img
+	}
+
+	/**
+	 * One app icon of the drawn top bar.
+	 *
+	 * @param {string} path The icon's path.
+	 * @return {SVGElement} The icon.
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-each-tool-is-the-page-or-panel-its-board-draws-req-aset-103
+	 */
+	function appIcon(path) {
+		var ns = 'http://www.w3.org/2000/svg'
+		var svg = document.createElementNS(ns, 'svg')
+		svg.setAttribute('class', 'thematiq-preview__icon')
+		svg.setAttribute('viewBox', '0 0 24 24')
+		svg.setAttribute('width', '18')
+		svg.setAttribute('height', '18')
+		svg.setAttribute('aria-hidden', 'true')
+		var shape = document.createElementNS(ns, 'path')
+		shape.setAttribute('d', path)
+		shape.setAttribute('fill', 'currentColor')
+		svg.appendChild(shape)
+		return svg
+	}
+
+	/**
 	 * A small drawing of the workspace: top bar, menu and content.
 	 *
 	 * @param {boolean} after Whether to draw the choices, or Nextcloud's default.
@@ -366,28 +488,28 @@
 			'thematiq-preview__bar'
 				+ (light === true ? ' thematiq-preview__bar--light' : ''),
 		)
-		bar.appendChild(el('span', 'thematiq-preview__logo'))
+		bar.appendChild(logoImage(workplace === true))
 		if (workplace === true) {
 			var app = el('span', 'thematiq-preview__app')
-			app.appendChild(
-				el(
-					'span',
-					'thematiq-preview__org',
-					window.OC && window.OC.theme ? window.OC.theme.name : '',
-				),
-			)
+			app.appendChild(el('span', 'thematiq-preview__org', organisationName()))
 			app.appendChild(el('strong', 'thematiq-preview__app-name', tr('Files')))
 			bar.appendChild(app)
 			bar.appendChild(el('span', 'thematiq-preview__search'))
 		} else {
-			for (var i = 0; i < 4; i++) {
-				bar.appendChild(el('span', 'thematiq-preview__icon'))
-			}
+			APP_ICONS.forEach(function (path) {
+				bar.appendChild(appIcon(path))
+			})
 			bar.appendChild(el('span', 'thematiq-preview__spacer'))
 		}
 		bar.appendChild(el('span', 'thematiq-preview__avatar', initials))
 		if (workplace === true) {
-			bar.appendChild(el('strong', 'thematiq-preview__user', name))
+			var person = el('span', 'thematiq-preview__person')
+			person.appendChild(el('strong', 'thematiq-preview__user', name))
+			var role = headerRole()
+			if (role !== '') {
+				person.appendChild(el('span', 'thematiq-preview__role', role))
+			}
+			bar.appendChild(person)
 		}
 		frame.appendChild(bar)
 
@@ -592,6 +714,45 @@
 	}
 
 	/**
+	 * Fill the dark variant fact with the version of the generator that wrote
+	 * the active set's dark file; hidden when the file names none.
+	 *
+	 * @return {Promise<void>} Done.
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-each-tool-is-the-page-or-panel-its-board-draws-req-aset-103
+	 */
+	function drawDarkVersion() {
+		var panel = document.querySelector('[data-thematiq-panel="layout"]')
+		var line =
+			panel !== null
+				? panel.querySelector('.thematiq-layout-panel__dark-version')
+				: null
+		var id = activeSet().id
+		if (
+			line === null
+			|| !id
+			|| !window.OC
+			|| typeof window.OC.linkTo !== 'function'
+		) {
+			return Promise.resolve()
+		}
+		return fetch(window.OC.linkTo('thematiq', 'css/tokens/dark/' + id + '.css'))
+			.then(function (response) {
+				return response.ok ? response.text() : ''
+			})
+			.catch(function () {
+				return ''
+			})
+			.then(function (text) {
+				var version = /DarkPaletteService v(\d+)/.exec(text)
+				line.textContent =
+					version !== null
+						? tr('Generator version {version}', { version: version[1] })
+						: ''
+				line.hidden = version === null
+			})
+	}
+
+	/**
 	 * Let every option follow the theme again.
 	 *
 	 * @return {void}
@@ -713,6 +874,7 @@
 		sayWhatTheThemeSays()
 		drawWebsite()
 		drawPreviews()
+		drawDarkVersion()
 	})
 	var form = document.querySelector('[data-thematiq-panel="layout"] form')
 	if (form !== null) {
@@ -736,6 +898,7 @@
 				drawSession()
 				drawWebsite()
 				drawPreviews()
+				drawDarkVersion()
 			},
 		})
 	}
