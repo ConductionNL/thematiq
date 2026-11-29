@@ -19,7 +19,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
  * @spec openspec/specs/admin-settings/spec.md#requirement-the-admin-page-is-drawn-as-tqtheming-req-aset-101
- * @spec openspec/changes/admin-settings-tabs-boards/specs/admin-settings/spec.md
+ * @spec openspec/specs/admin-settings/spec.md
  */
 ;(function thematiqTabs() {
 	var NEXTCLOUD = 'nextcloud'
@@ -54,7 +54,7 @@
 	 * it opens, the tab holding a link to that panel, or the tab holding the
 	 * preview for a preview fragment. A panel no tab names belongs to General.
 	 *
-	 * @spec openspec/changes/admin-settings-tabs-boards/specs/admin-settings/spec.md
+	 * @spec openspec/specs/admin-settings/spec.md
 	 * @param {string} hash The fragment without the #.
 	 * @return {string|null} The tab's id, or null when the fragment names none.
 	 */
@@ -94,7 +94,7 @@
 	/**
 	 * Mark the open panel in the row under the strip.
 	 *
-	 * @spec openspec/changes/admin-settings-tabs-boards/specs/admin-settings/spec.md
+	 * @spec openspec/specs/admin-settings/spec.md
 	 * @param {string} id The open tab.
 	 * @param {string} hash The fragment without the #.
 	 * @return {void}

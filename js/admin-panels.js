@@ -299,7 +299,7 @@
 	 * (templates/settings/page-header.php) the landing panel's link carries the
 	 * tab's own fragment, so #sets opens Own token sets.
 	 *
-	 * @spec openspec/changes/admin-settings-tabs-boards/specs/admin-settings/spec.md
+	 * @spec openspec/specs/admin-settings/spec.md
 	 * @param {string} hash The fragment's first part.
 	 * @return {string} The landing panel, or the hash itself.
 	 */

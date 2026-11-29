@@ -43,7 +43,7 @@ demo data (names, counts, dates) MAY differ.
 - WHEN they open `/settings/admin/theming#fonts`
 - THEN the Lettering and dark variant tab MUST be selected and the Fonts panel open
 
-#### Scenario: The page against its boards
+#### Scenario: The page against its board
 @e2e exclude Measured with compdiff, the layout check of the screens repo
 - GIVEN an administrator on `/settings/admin/theming`
 - WHEN compdiff measures each tab against its board
@@ -60,3 +60,15 @@ The settings panel MUST include instructional text explaining the purpose of the
 - AND without a declared environment the occ command that declares one MUST show on the version card
 - AND the version card MUST appear before the token set selector
 - AND there MUST NOT be a separate Thematiq heading row
+
+#### Scenario: Hint text is localized
+@e2e exclude Requires Dutch-language Nextcloud session — test environment uses English locale.
+- GIVEN the admin has their Nextcloud language set to Dutch
+- WHEN the settings panel loads
+- THEN the line MUST be displayed in Dutch via the `$l->t()` localization function
+
+#### Scenario: Hint text provides sufficient context
+@e2e exclude Subjective copy-quality assertion — not verifiable via automated DOM test; hint text presence is covered by admin-settings spec-coverage.
+- GIVEN a first-time admin user opens the settings panel
+- WHEN they read the line
+- THEN they MUST understand that they can either choose a token set as a base OR adjust single tokens
