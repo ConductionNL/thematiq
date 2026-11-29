@@ -106,25 +106,64 @@ describe('same-shell-every-page 6.3: the app pages as the boards draw them', () 
 		})
 	})
 
-	it('the search field is 352px at most and sits in the flow after the named pins, so no pin runs under it (DqKop, REVIEW-THEMATIQ 16)', () => {
+	it('the search field sits in the flow after pins of either kind, 560px at most, 352px with names (DqKop, REVIEW-THEMATIQ 16)', () => {
+		const PINNED = 'body:not(#body-login) #header:has(.thematiq-app-pins__pin)'
+		expect(declsOf('css/header-workplace.css', `${PINNED} .unified-search-menu`)).toEqual({
+			position: 'static',
+			flex: '0 1 560px',
+			'min-width': '160px',
+			width: 'auto',
+			'max-width': '560px',
+			'margin-inline': 'auto',
+		})
+		expect(declsOf('css/header-workplace.css', `${PINNED} .header-end`)).toEqual({
+			'min-width': '0',
+			'padding-inline-start': '16px !important',
+		})
 		expect(
 			declsOf(
 				'css/header-workplace.css',
 				'body:not(#body-login) #header:has(.thematiq-app-pins__pin[data-thematiq-titled]) .unified-search-menu',
 			),
-		).toEqual({
-			position: 'static',
-			flex: '0 1 352px',
-			'min-width': '160px',
-			width: 'auto',
-			'max-width': '352px',
-			'margin-inline': 'auto',
+		).toEqual({ 'flex-basis': '352px', 'max-width': '352px' })
+	})
+
+	it('only the search field gives way, so the bar stays inside the window (REVIEW-THEMATIQ 16)', () => {
+		const PINNED = 'body:not(#body-login) #header:has(.thematiq-app-pins__pin)'
+		expect(declsOf('css/header-workplace.css', `${PINNED} .header-end > :not(.unified-search-menu)`)).toEqual({
+			'flex-shrink': '0',
 		})
-		expect(
-			declsOf(
-				'css/header-workplace.css',
-				'body:not(#body-login) #header:has(.thematiq-app-pins__pin[data-thematiq-titled]) .header-end',
-			),
-		).toEqual({ 'padding-inline-start': '16px !important' })
+		expect(declsOf('css/header-workplace.css', `${PINNED} .unified-search-input__button`)).toEqual({
+			'min-width': '0 !important',
+			'max-width': '100%',
+		})
+		expect(declsOf('css/header-workplace.css', `${PINNED} .unified-search-input__label`)).toEqual({
+			overflow: 'hidden',
+			'text-overflow': 'ellipsis',
+			'white-space': 'nowrap',
+		})
+	})
+
+	it('a bar of 1240px or narrower draws named pins as their icon (REVIEW-THEMATIQ 16)', () => {
+		const css = fs.readFileSync(path.join(ROOT, 'css/app-menu.css'), 'utf8')
+		const found = {}
+		postcss.parse(css).walkAtRules('media', (at) => {
+			if (at.params !== '(max-width: 1240px)') {
+				return
+			}
+			at.walkRules((rule) => {
+				const decls = {}
+				rule.walkDecls((d) => {
+					decls[d.prop] = d.value
+				})
+				found[rule.selector.replace(/\s+/g, ' ').trim()] = decls
+			})
+		})
+		expect(found['body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-titled]']).toEqual({
+			'justify-content': 'center',
+			width: '40px',
+			'padding-inline-end': '0',
+		})
+		expect(found['body:not(#body-login) #header .thematiq-app-pins__name']).toEqual({ display: 'none' })
 	})
 })

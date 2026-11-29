@@ -133,29 +133,66 @@ body:not(#body-login) #header .unified-search-menu {
 	margin: 0;
 }
 
-/* With the names next to the pinned apps (menu.topBarTitles), the field is
- * 352px, as DqKop draws it with titles in the bar. An absolute centre cannot
- * count the brand block, the menu button and the named pins before it, so the
- * last pin ran under the field (REVIEW-THEMATIQ 16). Here the field stays in
- * the flow of the bar's end: its auto margins centre it in the room between
- * the last pin and the bell, 16px away from the pins at least, and it shrinks
- * before it would touch them.
+/* With apps pinned in the bar, an absolute centre cannot count the brand
+ * block, the menu button and the pins before it: named pins ran under the
+ * field (REVIEW-THEMATIQ 16), and so did the third and fourth icon pin at
+ * 1440px. Here the field stays in the flow of the bar's end: its auto margins
+ * centre it in the room between the last pin and the bell, 16px away from the
+ * pins at least, and it shrinks before it would touch them. The bar's end may
+ * shrink below its content's width, so the field gives way before the bell,
+ * the contacts and the avatar would run off the window's edge.
  * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-lays-the-bar-out-as-dqkop */
 body:not(#body-login)
-	#header:has(.thematiq-app-pins__pin[data-thematiq-titled])
+	#header:has(.thematiq-app-pins__pin)
 	.header-end {
+	min-width: 0;
 	padding-inline-start: 16px !important;
 }
 
 body:not(#body-login)
-	#header:has(.thematiq-app-pins__pin[data-thematiq-titled])
+	#header:has(.thematiq-app-pins__pin)
 	.unified-search-menu {
 	position: static;
-	flex: 0 1 352px;
+	flex: 0 1 560px;
 	min-width: 160px;
 	width: auto;
-	max-width: 352px;
+	max-width: 560px;
 	margin-inline: auto;
+}
+
+/* Only the field gives way: the quick-add button, the bell, the contacts and
+ * the avatar keep their size, and the field's own button and placeholder
+ * shrink with it (core draws the button `min-width: max-content`) instead of
+ * running under the quick-add button. */
+body:not(#body-login)
+	#header:has(.thematiq-app-pins__pin)
+	.header-end
+	> :not(.unified-search-menu) {
+	flex-shrink: 0;
+}
+
+body:not(#body-login)
+	#header:has(.thematiq-app-pins__pin)
+	.unified-search-input__button {
+	min-width: 0 !important;
+	max-width: 100%;
+}
+
+body:not(#body-login)
+	#header:has(.thematiq-app-pins__pin)
+	.unified-search-input__label {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* With the names next to the pinned apps (menu.topBarTitles), the field is
+ * 352px at most, as DqKop draws it with titles in the bar. */
+body:not(#body-login)
+	#header:has(.thematiq-app-pins__pin[data-thematiq-titled])
+	.unified-search-menu {
+	flex-basis: 352px;
+	max-width: 352px;
 }
 
 /* Too narrow to centre it between the two ends: it follows the grid button

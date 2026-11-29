@@ -6,9 +6,13 @@
  * board DqKop). With menu.topBarTitles on, the last named pin ran 36 px under
  * the absolutely centred search field at 1440 px on every page. The field now
  * stays in the flow of the bar's end: at least 16 px after the last pin, and
- * nothing in the top bar overlaps on any page. Run with the Zuiddrecht set,
- * which carries the workplace header; the admin's topBarTitles and pins are
- * put back in afterAll.
+ * nothing in the top bar overlaps on any page. The live re-check of 29 Nov
+ * found two more: icon-only pins ran under the centred 560 px field at 1440
+ * and 1280 px, and with named pins the avatar ran off the window at 1280 px;
+ * so every part must also stay inside the window, with icon pins as well, and
+ * a bar of 1240 px or narrower draws named pins as their icon. Run with the
+ * Zuiddrecht set, which carries the workplace header; the admin's
+ * topBarTitles and pins are put back in afterAll.
  *
  * @spec openspec/specs/workplace-layout/spec.md
  */
@@ -101,6 +105,29 @@ test.describe('named pins keep their room before the search field', () => {
 		}
 	})
 
+	/** Every part of the bar in its own box, inside the window, the field 16 px after the last pin. */
+	async function expectRoomyBar(page: Page, width: number): Promise<void> {
+		const { pins, search, end } = await barBoxes(page)
+		expect(pins.length, 'every pin that fits is shown').toBeGreaterThan(0)
+		expect(search, 'the search field is in the bar').not.toBeNull()
+		const lastPin = pins.reduce((a, b) => (b.right > a.right ? b : a))
+		expect(search!.left - lastPin.right, `${lastPin.name} ends ${lastPin.right}, search starts ${search!.left}`).toBeGreaterThanOrEqual(16)
+		const parts = [...pins, search!, ...end]
+		for (const part of parts) {
+			expect(part.right, `${part.name} [${part.left},${part.right}] stays inside the ${width} px window`).toBeLessThanOrEqual(width)
+		}
+		for (let i = 0; i < parts.length; i++) {
+			for (let j = i + 1; j < parts.length; j++) {
+				expect(overlaps(parts[i], parts[j]), `${parts[i].name} [${parts[i].left},${parts[i].right}] overlaps ${parts[j].name} [${parts[j].left},${parts[j].right}]`).toBe(false)
+			}
+		}
+	}
+
+	async function setTitles(page: Page, on: boolean): Promise<void> {
+		await page.goto(PAGES[0], { waitUntil: 'domcontentloaded' })
+		expect((await api(page, 'POST', DEFAULTS, { settings: { topBarTitles: on } })).status).toBe(200)
+	}
+
 	for (const width of [1440, 1280]) {
 		for (const path of PAGES) {
 			// @e2e workplace-layout::named-pins-keep-their-room
@@ -108,18 +135,44 @@ test.describe('named pins keep their room before the search field', () => {
 				await page.setViewportSize({ width, height: 900 })
 				await page.goto(path, { waitUntil: 'load' })
 				await expect(page.locator('#header nav.thematiq-app-pins a[data-thematiq-pin] .thematiq-app-pins__name').first()).toBeVisible()
-				const { pins, search, end } = await barBoxes(page)
-				expect(pins.length, 'every pin that fits is shown').toBeGreaterThan(0)
-				expect(search, 'the search field is in the bar').not.toBeNull()
-				const lastPin = pins.reduce((a, b) => (b.right > a.right ? b : a))
-				expect(search!.left - lastPin.right, `${lastPin.name} ends ${lastPin.right}, search starts ${search!.left}`).toBeGreaterThanOrEqual(16)
-				const parts = [...pins, search!, ...end]
-				for (let i = 0; i < parts.length; i++) {
-					for (let j = i + 1; j < parts.length; j++) {
-						expect(overlaps(parts[i], parts[j]), `${parts[i].name} [${parts[i].left},${parts[i].right}] overlaps ${parts[j].name} [${parts[j].left},${parts[j].right}]`).toBe(false)
-					}
-				}
+				await expectRoomyBar(page, width)
 			})
 		}
 	}
+
+	// @e2e workplace-layout::a-narrow-bar-draws-named-pins-as-icons
+	test('1200 px: named pins draw their icon only, keep their name, and nothing overlaps', async ({ page }) => {
+		await page.setViewportSize({ width: 1200, height: 900 })
+		await page.goto(PAGES[0], { waitUntil: 'load' })
+		const pin = page.locator('#header nav.thematiq-app-pins a[data-thematiq-pin][data-thematiq-titled]').first()
+		await expect(pin).toBeVisible()
+		await expect(pin.locator('.thematiq-app-pins__name')).toBeHidden()
+		await expect(pin).toHaveAttribute('aria-label', /\S/)
+		expect(Math.round((await pin.boundingBox())!.width)).toBe(40)
+		await expectRoomyBar(page, 1200)
+	})
+
+	test.describe('icon pins', () => {
+		test.beforeAll(async ({ browser }) => {
+			const ctx = await adminContext(browser)
+			try {
+				await setTitles(await ctx.newPage(), false)
+			} finally {
+				await ctx.close()
+			}
+		})
+
+		for (const width of [1440, 1280, 1024]) {
+			for (const path of PAGES) {
+				// @e2e workplace-layout::icon-pins-keep-their-room-before-the-search-field
+				test(`${width} px ${path}: the search field starts 16 px after the last icon pin and nothing overlaps`, async ({ page }) => {
+					await page.setViewportSize({ width, height: 900 })
+					await page.goto(path, { waitUntil: 'load' })
+					await expect(page.locator('#header nav.thematiq-app-pins a[data-thematiq-pin]').first()).toBeVisible()
+					await expect(page.locator('#header nav.thematiq-app-pins .thematiq-app-pins__name')).toHaveCount(0)
+					await expectRoomyBar(page, width)
+				})
+			}
+		}
+	})
 })
