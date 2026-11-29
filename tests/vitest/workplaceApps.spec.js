@@ -829,7 +829,7 @@ describe('the app sheets hold no shared rule', () => {
 		},
 	)
 
-	it.each(['mail.css', 'deck.css'])(
+	it.each(['mail.css', 'deck.css', 'calendar.css'])(
 		'%s styles no navigation row, caption, panel title or tab on its own',
 		(sheet) => {
 			const strays = []
@@ -857,10 +857,21 @@ describe('the app sheets hold no shared rule', () => {
 			})
 	})
 
-	it('Mail and Deck only switch the shared rail on, on their content element', () => {
+	it('Deck declares the fold while its sidebar is open and sets no rail itself', () => {
+		const declared = []
+		const sheet = postcss.parse(read('css/workplace-apps/deck.css'))
+		sheet.walkDecls('--thematiq-nav-fold', (decl) => {
+			declared.push([decl.parent.selector, decl.value])
+		})
+		expect(declared).toEqual([[':root', 'sidebar']])
+		sheet.walkDecls('--thematiq-rail', () => {
+			throw new Error('deck.css sets --thematiq-rail')
+		})
+	})
+
+	it('Mail only switches the shared rail on, on its content element', () => {
 		for (const [sheet, app] of [
 			['mail.css', 'mail'],
-			['deck.css', 'deck'],
 		]) {
 			const sets = []
 			postcss

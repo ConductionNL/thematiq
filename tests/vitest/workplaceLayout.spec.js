@@ -858,7 +858,7 @@ describe("workplace layout: every app's standard structures", () => {
 		expect(pointer.toString()).toMatch(/outline: none !important/)
 	})
 
-	it('carries the rail once: one registered property, folded rules under its style query, never switched on here', () => {
+	it('carries the rail once: one registered property, folded rules under its style query, switched on only for an app that declares the fold', () => {
 		const properties = []
 		section.walkAtRules('property', (at) => properties.push(at.params))
 		expect(properties).toEqual(['--thematiq-rail'])
@@ -867,8 +867,19 @@ describe("workplace layout: every app's standard structures", () => {
 			queries.push(at.params.replace(/\s+/g, ' ')),
 		)
 		expect(queries).toContain('style(--thematiq-rail: 1)')
+		const declared = []
 		section.walkDecls('--thematiq-rail', (decl) => {
+			const query = decl.parent.parent
+			if (query?.type === 'atrule' && query.params.replace(/\s+/g, ' ') === 'style(--thematiq-nav-fold: sidebar)') {
+				declared.push(decl.parent.selector.replace(/\s+/g, ' '))
+				expect(decl.value.trim()).toBe('1')
+				return
+			}
 			expect(decl.value.trim(), 'only the unfolding sets it, to 0').toBe('0')
 		})
+		expect(declared).toEqual([
+			':where(body:not(#body-login)) :is(#content, #content-vue):has(#app-sidebar-vue)',
+		])
+		expect(section.toString()).not.toMatch(/\.app-(mail|deck|calendar|files)\b/)
 	})
 })

@@ -371,7 +371,13 @@ body:not(#body-login) {
 	padding: 0 10px 4px;
 }
 
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-caption:first-child,
+/* Only a caption that opens the navigation or its list starts at the top:
+ * Calendar wraps each caption in a list of its own, where `:first-child`
+ * alone would glue it to the group above. */
+:is(#content, #content-vue)
+	#app-navigation-vue
+	:is(.app-navigation__body, .app-navigation-list)
+	> .app-navigation-caption:first-child,
 :is(#content, #content-vue)
 	#app-navigation-vue
 	.app-navigation-list__highlight

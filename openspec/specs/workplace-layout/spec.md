@@ -683,9 +683,14 @@ a hairline, over its title in 20 px bold. Every colour MUST read a token.
 `.app-navigation`: from 1024 px wide a 64 px column of icons with a small label under each; keyboard
 focus in the column or an open menu MUST unfold it at once, the pointer after 200 ms; an entry without
 an icon MUST NOT show in the rail; with reduced motion the pointer MUST unfold it at once; a browser
-without style queries MUST keep the column unfolded. An app's sheet MUST only set `--thematiq-rail: 1`
-on its content element, the navigation's ancestor the shared rules read, in the state its board folds it (Mail: a conversation is open; Deck: a card is open)
-and MUST NOT declare a rail property or the folded rules of its own.
+without style queries MUST keep the column unfolded. Whether an app's navigation folds is the app's
+own declaration, never a list of app names in the shared sheet: an app that declares
+`--thematiq-nav-fold: sidebar` (on `:root` from its sheet, or on the body) MUST fold while its sidebar
+(`#app-sidebar-vue`) is open, by one shared rule under `@container style(--thematiq-nav-fold: sidebar)`
+(Deck declares it: a card is open); an app's sheet MAY instead set `--thematiq-rail: 1` on its content
+element, the navigation's ancestor the shared rules read, in another state its board folds it (Mail: a
+conversation is open). An app sheet MUST NOT declare a rail property or the folded rules of its own. An
+app that declares nothing MUST keep its full navigation.
 
 #### Scenario: Mail folds through the shared rail
 @e2e exclude Static file check: tests/vitest/workplaceApps.spec.js finds no `@property` for a rail in the app sheets; compdiff MlThread
@@ -693,9 +698,15 @@ and MUST NOT declare a rail property or the folded rules of its own.
 - WHEN a conversation is opened
 - THEN the navigation MUST be 64 px wide with an icon and a label per folder
 
-#### Scenario: Files never folds
-@e2e exclude Static file check: tests/vitest/workplaceLayout.spec.js finds no rule setting `--thematiq-rail` in the shared section
-- GIVEN a Files page with the sidebar open
+#### Scenario: Deck declares the fold
+@e2e exclude Static file check: tests/vitest/workplaceApps.spec.js finds deck.css declaring `--thematiq-nav-fold: sidebar` and setting no rail; compdiff TbCard
+- GIVEN Deck in a 1440 px window
+- WHEN a card is opened in the sidebar
+- THEN the navigation MUST be 64 px wide through the shared declared-fold rule
+
+#### Scenario: An app that declares nothing never folds
+@e2e exclude Static file check: tests/vitest/workplaceLayout.spec.js finds the shared section switching the rail on only under the declared-fold query, with no app name
+- GIVEN a Files page with the sidebar open, Files declaring no fold
 - WHEN it renders
 - THEN the navigation MUST keep its full width
 
@@ -737,6 +748,20 @@ MUST set the content panel's ground.
 - WHEN core Dashboard or a Conduction dashboard page on the page ground renders
 - THEN the shared rule MUST NOT match its content panel
 
+### Requirement: Every app's sidebar has one width
+While the layout is `light`, one rule set in `css/workplace-layout.css` MUST give the sidebar
+(`#app-sidebar-vue`) of every app the same width, 400 px unless `--thematiq-sidebar-width` says
+otherwise, with a hairline at its start, the same header padding, a 13 px muted subtitle and a tab's
+content 16 px in. The rules MUST outrank nextcloud-vue's board look, so a Conduction index page's
+sidebar is the same panel. No sheet under `css/workplace-apps/` MUST set the sidebar's width or inner
+padding.
+
+#### Scenario: Files, Deck and a Conduction index page share the sidebar
+@e2e exclude Static file check: tests/vitest/sidebarWidth.spec.js; the live check is the shell audit's sidebar box per page
+- GIVEN the light layout
+- WHEN a sidebar opens in Files, in Deck (cards in the sidebar) or on a Conduction index page
+- THEN it MUST be 400 px wide with the shared padding, and no app sheet MUST set its width
+
 ### Requirement: What stays app-specific is listed (REQ-TQSS-006)
 An app's sheet under `css/workplace-apps/` MUST hold only content that exists in that app:
 - Mail: its New message button mapped to the shared new-item button with a pencil and no refresh
@@ -749,7 +774,7 @@ An app's sheet under `css/workplace-apps/` MUST hold only content that exists in
   "New event"; the event popover.
 - Deck: the board's canvas and title row; the columns and their headings; card faces with labels,
   number, initials, short due date, project and mail lines and the priority mark; the card mid-move;
-  the card panel's 480 px width; the rail's trigger. Deck's card panel title MUST NOT have a size
+  the rail's trigger. Deck's card panel title MUST NOT have a size
   of its own: it is the shared 20 px of REQ-TQSS-003.
 Each sheet MUST set `--thematiq-app-layer` to its app on the root. The script MUST set an app's words
 and run an app's redraw only on that app's page (`#content.app-<app>` or `#content-vue.app-<app>`) while
