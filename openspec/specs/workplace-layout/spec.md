@@ -737,6 +737,20 @@ MUST set the content panel's ground.
 - WHEN core Dashboard or a Conduction dashboard page on the page ground renders
 - THEN the shared rule MUST NOT match its content panel
 
+### Requirement: Every app's sidebar has one width
+While the layout is `light`, one rule set in `css/workplace-layout.css` MUST give the sidebar
+(`#app-sidebar-vue`) of every app the same width, 400 px unless `--thematiq-sidebar-width` says
+otherwise, with a hairline at its start, the same header padding, a 13 px muted subtitle and a tab's
+content 16 px in. The rules MUST outrank nextcloud-vue's board look, so a Conduction index page's
+sidebar is the same panel. No sheet under `css/workplace-apps/` MUST set the sidebar's width or inner
+padding.
+
+#### Scenario: Files, Deck and a Conduction index page share the sidebar
+@e2e exclude Static file check: tests/vitest/sidebarWidth.spec.js; the live check is the shell audit's sidebar box per page
+- GIVEN the light layout
+- WHEN a sidebar opens in Files, in Deck (cards in the sidebar) or on a Conduction index page
+- THEN it MUST be 400 px wide with the shared padding, and no app sheet MUST set its width
+
 ### Requirement: What stays app-specific is listed (REQ-TQSS-006)
 An app's sheet under `css/workplace-apps/` MUST hold only content that exists in that app:
 - Mail: its New message button mapped to the shared new-item button with a pencil and no refresh
@@ -749,7 +763,7 @@ An app's sheet under `css/workplace-apps/` MUST hold only content that exists in
   "New event"; the event popover.
 - Deck: the board's canvas and title row; the columns and their headings; card faces with labels,
   number, initials, short due date, project and mail lines and the priority mark; the card mid-move;
-  the card panel's 480 px width; the rail's trigger. Deck's card panel title MUST NOT have a size
+  the rail's trigger. Deck's card panel title MUST NOT have a size
   of its own: it is the shared 20 px of REQ-TQSS-003.
 Each sheet MUST set `--thematiq-app-layer` to its app on the root. The script MUST set an app's words
 and run an app's redraw only on that app's page (`#content.app-<app>` or `#content-vue.app-<app>`) while

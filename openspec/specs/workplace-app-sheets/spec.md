@@ -77,8 +77,8 @@ at 20 px) and a hairline under it, and one grey 224 px column per stack, 10 px a
 each with a 32 px small uppercase heading. A column MUST scroll as a whole. A card MUST be white with a
 hairline and the control radius, its labels above the title as coloured capitals without a chip, the
 title at 14 px, then the person first and the due date in 12 px. The card menu MUST show when the card
-is pointed at or has focus. The navigation MUST be 34 px rows in 14 px. An open card MUST sit in a
-480 px panel, the title at 18 px, its tabs as a strip of folder tabs in text.
+is pointed at or has focus. The navigation MUST be 34 px rows in 14 px. An open card in the sidebar MUST
+sit in the shared sidebar panel of workplace-layout, its tabs as a strip of folder tabs in text.
 
 #### Scenario: The columns of TbBoard
 @e2e exclude Static file check: tests/vitest/workplaceApps.spec.js; looked at live on :8076 against TbBoard
