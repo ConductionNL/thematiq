@@ -73,10 +73,10 @@ test.describe('the components and tokens panel', () => {
 			page.locator('section[data-thematiq-panel="components"]'),
 		).toBeHidden()
 		await expect(
-			page.locator('#nldesign-settings > #nldesign-token-editor'),
+			page.locator('#thematiq-tab-general > #nldesign-token-editor'),
 		).toBeAttached()
 		await expect(
-			page.locator('#nldesign-settings > #nldesign-preview'),
+			page.locator('#thematiq-tab-general > #nldesign-preview'),
 		).toBeAttached()
 	})
 
