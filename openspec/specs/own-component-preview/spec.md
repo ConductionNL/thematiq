@@ -11,7 +11,7 @@ The component playground MUST end its tab strip with a tab "Your components", wh
 a chip "New component" followed by one chip per saved component, and no shipped component. The
 tabs of the shipped components MUST NOT offer own components. Opening the tab, or choosing "New
 component", MUST open a stage with an HTML field, a CSS field, a light and dark switch and a
-preview frame. A saved component MUST open as TqEigenComponent draws it: its name, the HTML and CSS
+preview frame. A saved component MUST open as TqOwnComponent draws it: its name, the HTML and CSS
 fields, the frame, its name field with Save and Delete, and the rows of the tokens it reads. The HTML and CSS fields MUST be code editors, the shared CodeMirror editor of
 `@conduction/nextcloud-vue` (`CnJsonViewer`), highlighting each language the installed package
 supports; when the bundled editor is not loaded they MUST stay plain text fields. The playground

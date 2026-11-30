@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The attention banner's kicker is untracked: the boards draw "Vandaag eerst"
- * at 13px bold in sentence case (DqMijnWerk, DqDashboard). The set sets no
+ * at 13px bold in sentence case (DqMyWork, DqDashboard). The set sets no
  * letter spacing on it, so the board look's own kicker rule holds.
  *
  * @spec openspec/specs/zuiddrecht-token-set/spec.md

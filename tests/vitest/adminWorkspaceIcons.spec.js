@@ -144,8 +144,17 @@ describe('the workspace icons block', () => {
 		expect(
 			icon.querySelector('#nldesign-workspace-icons-touch-icon-remove')
 				.textContent,
-		).toBe('Remove image')
+		).toBe('Remove')
 		expect(row('mobile-logo').querySelector('img')).toBeNull()
+		expect(icon.querySelector('.nldesign-workspace-icons__file')).toBeNull()
+	})
+
+	it('names the uploaded file of a set image, as TqBrandPerApp draws it', async () => {
+		status = { 'mobile-logo': '/logo.svg', names: { 'mobile-logo': 'zuiddrecht-mobiel.svg' } }
+		await loadScript()
+		expect(
+			row('mobile-logo').querySelector('.nldesign-workspace-icons__file').textContent,
+		).toBe('zuiddrecht-mobiel.svg')
 	})
 
 	it('draws the rows as unset when the status cannot be read', async () => {

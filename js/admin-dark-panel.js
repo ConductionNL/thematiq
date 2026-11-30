@@ -1,5 +1,5 @@
 /**
- * Dark variant (the TqDonker board), the panel of the Theming page at #dark.
+ * Dark variant (the TqDark board), the panel of the Theming page at #dark.
  * It reads the active set's light token file and its generated dark file,
  * draws the set in light and in dark, lists the main colours light beside
  * dark with their contrast on the dark background, and sums that up in the
@@ -403,7 +403,7 @@
 	/**
 	 * The logo a preview's top bar shows, as a CSS image: the set's own logo
 	 * from the token file it draws (in dark, the dark logo the generated file
-	 * names), else the logo the page itself carries. TqDonker draws the light
+	 * names), else the logo the page itself carries. TqDark draws the light
 	 * logo in Light and the dark logo in Dark; without a dark logo the light
 	 * one stays, because the dark file then names none and the page's is used.
 	 * A token file names its logo relative to itself, so the url is resolved
@@ -436,7 +436,7 @@
 
 	/**
 	 * The top bar's logo as an image at its own width, 22 px high: in Light the
-	 * set's emblem, in Dark the dark logo, as TqDonker draws them. Without an
+	 * set's emblem, in Dark the dark logo, as TqDark draws them. Without an
 	 * emblem Light shows the set's logo.
 	 *
 	 * @param {Object<string,string>} tokens The token file's declarations.

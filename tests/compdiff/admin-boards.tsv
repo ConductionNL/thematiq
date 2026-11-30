@@ -1,42 +1,42 @@
 TqTheming	/settings/admin/theming	--lang	en	--ds	zuiddrecht
-TqTerugNaarNextcloud	/settings/admin/theming	--lang	en	--ds	zuiddrecht	--steps	[{"click":"#nldesign-reset-theme-btn"},{"wait":1500}]
-TqBasistokens	/settings/admin/theming	--lang	en	--ds	zuiddrecht	--steps	[{"click":"label[for=nldesign-base-unlock]"},{"wait":1500}]
-TqOverridesUploaden	/settings/admin/theming	--lang	en	--ds	zuiddrecht	--steps	[{"click":"#nldesign-import-btn"},{"wait":1500}]
-TqTokenToevoegen	/settings/admin/theming#own-tokens	--lang	en	--ds	zuiddrecht	--steps	[{"click":"#nldesign-own-token-add"},{"wait":1000}]
-TqTokenUitfaseren	/settings/admin/theming#own-tokens	--lang	en	--ds	zuiddrecht	--steps	[{"click":"#nldesign-deprecation-add"},{"wait":1000}]
+TqBackToNextcloud	/settings/admin/theming	--lang	en	--ds	zuiddrecht	--steps	[{"click":"#nldesign-reset-theme-btn"},{"wait":1500}]
+TqBaseTokens	/settings/admin/theming	--lang	en	--ds	zuiddrecht	--steps	[{"click":"label[for=nldesign-base-unlock]"},{"wait":1500}]
+TqUploadOverrides	/settings/admin/theming	--lang	en	--ds	zuiddrecht	--steps	[{"click":"#nldesign-import-btn"},{"wait":1500}]
+TqAddToken	/settings/admin/theming#own-tokens	--lang	en	--ds	zuiddrecht	--steps	[{"click":"#nldesign-own-token-add"},{"wait":1000}]
+TqDeprecateToken	/settings/admin/theming#own-tokens	--lang	en	--ds	zuiddrecht	--steps	[{"click":"#nldesign-deprecation-add"},{"wait":1000}]
 TqLayout	/settings/admin/theming#layout	--lang	en	--ds	zuiddrecht	--steps	[{"press":"#thematiq-header-style","key":"ArrowDown"},{"press":"#thematiq-header-style","key":"ArrowDown"},{"click":"label[for=nldesign-hide-slogan]"},{"wait":1000}]
-TqDonker	/settings/admin/theming#dark	--lang	en	--ds	zuiddrecht
-TqEigenCss	/settings/admin/theming#css	--lang	en	--ds	zuiddrecht
-TqLogboek	/settings/admin/theming#log	--lang	en	--ds	zuiddrecht
-TqLettertypen	/settings/admin/theming#fonts	--lang	en	--ds	zuiddrecht	--steps	[{"click":".thematiq-font-row__button:text-is(\"Delete\")"},{"waitFor":"#thematiq-delete-font-dialog"},{"wait":800}]
-TqContrastrapport	/settings/admin/theming#contrast	--lang	en	--ds	zuiddrecht
-TqBundel	/settings/admin/theming#bundle	--lang	en	--ds	zuiddrecht
-TqAiAssistent	/settings/admin/theming#assistant	--lang	en	--ds	zuiddrecht
-TqWissels	/settings/admin/theming#switches	--lang	en	--ds	zuiddrecht
-TqGalerij	/settings/admin/theming#gallery	--lang	en	--ds	zuiddrecht
-TqEigenSets	/settings/admin/theming#own-sets	--lang	en	--ds	zuiddrecht	--steps	[{"click":"#nldesign-custom-token-sets button[aria-label^=\"Actions for Zuiddrecht koningsdag\"]"},{"click":".nldesign-custom-set-menu:not([hidden]) button.nldesign-btn--danger"},{"waitFor":"#thematiq-delete-custom-set-dialog"},{"wait":800}]
-TqGroepen	/settings/admin/theming#groups	--lang	en	--ds	zuiddrecht
-TqMerkPerApp	/settings/admin/theming#brands	--lang	en	--ds	zuiddrecht
-TqEmailDocumenten	/settings/admin/theming#email	--lang	en	--ds	zuiddrecht
-TqEigenTokens	/settings/admin/theming#own-tokens	--lang	en	--ds	zuiddrecht
-TqOmgevingsmarkering	/settings/admin/theming#environment	--lang	en	--ds	zuiddrecht
+TqDark	/settings/admin/theming#dark	--lang	en	--ds	zuiddrecht
+TqOwnCss	/settings/admin/theming#css	--lang	en	--ds	zuiddrecht
+TqLog	/settings/admin/theming#log	--lang	en	--ds	zuiddrecht
+TqFonts	/settings/admin/theming#fonts	--lang	en	--ds	zuiddrecht	--steps	[{"click":".thematiq-font-row__button:text-is(\"Delete\")"},{"waitFor":"#thematiq-delete-font-dialog"},{"wait":800}]
+TqContrastReport	/settings/admin/theming#contrast	--lang	en	--ds	zuiddrecht
+TqBundle	/settings/admin/theming#bundle	--lang	en	--ds	zuiddrecht
+TqAiAssistant	/settings/admin/theming#assistant	--lang	en	--ds	zuiddrecht
+TqSwitches	/settings/admin/theming#switches	--lang	en	--ds	zuiddrecht
+TqGallery	/settings/admin/theming#gallery	--lang	en	--ds	zuiddrecht
+TqOwnSets	/settings/admin/theming#own-sets	--lang	en	--ds	zuiddrecht	--steps	[{"click":"#nldesign-custom-token-sets button[aria-label^=\"Actions for Zuiddrecht koningsdag\"]"},{"click":".nldesign-custom-set-menu:not([hidden]) button.nldesign-btn--danger"},{"waitFor":"#thematiq-delete-custom-set-dialog"},{"wait":800}]
+TqGroups	/settings/admin/theming#groups	--lang	en	--ds	zuiddrecht	--steps	[{"click":"#nldesign-group-theming-add"},{"type":"#nldesign-group-theming-list .nldesign-group-theming-row--new input[role=combobox]","value":"afdeli"},{"wait":800}]
+TqBrandPerApp	/settings/admin/theming#brands	--lang	en	--ds	zuiddrecht
+TqEmailDocuments	/settings/admin/theming#email	--lang	en	--ds	zuiddrecht
+TqOwnTokens	/settings/admin/theming#own-tokens	--lang	en	--ds	zuiddrecht
+TqEnvironmentMarker	/settings/admin/theming#environment	--lang	en	--ds	zuiddrecht
 TqTokenSet	/settings/admin/theming#set/zuiddrecht	--lang	en	--ds	zuiddrecht
-TqComponenten	/settings/admin/theming#components	--lang	en	--ds	zuiddrecht	--steps	[{"click":"#thematiq-tab-actions .thematiq-page-header__more"},{"wait":800}]
-TqEigenComponent	/settings/admin/theming#components/own	--lang	en	--ds	zuiddrecht	--steps	[{"waitFor":".thematiq-components-panel .nldesign-pg-chips .nldesign-pg-chip:nth-child(2)"},{"click":".thematiq-components-panel .nldesign-pg-chips .nldesign-pg-chip:nth-child(2)"},{"wait":1500}]
-TqBeweging	/settings/admin/theming#motion	--lang	en	--ds	zuiddrecht
-TqVoorbeeldSessie	/apps/dossiq/	--lang	en	--ds	zuiddrecht
-TqPersoonlijk	/settings/user/theming	--lang	en	--ds	zuiddrecht	--login	groupadmin
-TqMenuRondleiding	/apps/dashboard/	--lang	en	--ds	zuiddrecht	--steps	[{"click":".app-menu__waffle"},{"waitFor":".thematiq-menu-walkthrough .cn-walkthrough__card"},{"wait":1200}]
-TqMenuRondleidingApps	/apps/dashboard/	--lang	en	--ds	zuiddrecht	--steps	[{"click":".app-menu__waffle"},{"waitFor":".thematiq-menu-walkthrough .cn-walkthrough__card"},{"wait":1200},{"click":".thematiq-menu-walkthrough .cn-walkthrough__actions button:last-child"},{"wait":900}]
-TqMenuRondleidingMeer	/apps/dashboard/	--lang	en	--ds	zuiddrecht	--steps	[{"click":".app-menu__waffle"},{"waitFor":".thematiq-menu-walkthrough .cn-walkthrough__card"},{"wait":1200},{"click":".thematiq-menu-walkthrough .cn-walkthrough__actions button:last-child"},{"wait":900},{"click":".thematiq-menu-walkthrough .cn-walkthrough__actions button:last-child"},{"wait":900}]
-TqMenuRondleidingOrdenen	/apps/dashboard/	--lang	en	--ds	zuiddrecht	--steps	[{"click":".app-menu__waffle"},{"waitFor":".thematiq-menu-walkthrough .cn-walkthrough__card"},{"wait":1200},{"click":".thematiq-menu-walkthrough .cn-walkthrough__actions button:last-child"},{"wait":900},{"click":".thematiq-menu-walkthrough .cn-walkthrough__actions button:last-child"},{"wait":900},{"click":".thematiq-menu-walkthrough .cn-walkthrough__actions button:last-child"},{"wait":900}]
-TqMenuRondleidingVastzetten	/apps/dashboard/	--lang	en	--ds	zuiddrecht	--steps	[{"click":".app-menu__waffle"},{"waitFor":".thematiq-menu-walkthrough .cn-walkthrough__card"},{"wait":1200},{"click":".thematiq-menu-walkthrough .cn-walkthrough__actions button:last-child"},{"wait":900},{"click":".thematiq-menu-walkthrough .cn-walkthrough__actions button:last-child"},{"wait":900},{"click":".thematiq-menu-walkthrough .cn-walkthrough__actions button:last-child"},{"wait":900},{"click":".thematiq-menu-walkthrough .cn-walkthrough__actions button:last-child"},{"wait":900}]
-TqMenuRondleidingNieuw	/apps/dashboard/	--lang	en	--ds	zuiddrecht	--steps	[{"click":".app-menu__waffle"},{"waitFor":".thematiq-menu-walkthrough .cn-walkthrough__card"},{"wait":1200},{"click":".thematiq-menu-walkthrough .cn-walkthrough__actions button:last-child"},{"wait":900},{"click":".thematiq-menu-walkthrough .cn-walkthrough__actions button:last-child"},{"wait":900},{"click":".thematiq-menu-walkthrough .cn-walkthrough__actions button:last-child"},{"wait":900},{"click":".thematiq-menu-walkthrough .cn-walkthrough__actions button:last-child"},{"wait":900},{"click":".thematiq-menu-walkthrough .cn-walkthrough__actions button:last-child"},{"wait":900}]
-TqMenuRondleidingInstellingen	/apps/dashboard/	--lang	en	--ds	zuiddrecht	--steps	[{"click":".app-menu__waffle"},{"waitFor":".thematiq-menu-walkthrough .cn-walkthrough__card"},{"wait":1200},{"click":".thematiq-menu-walkthrough .cn-walkthrough__actions button:last-child"},{"wait":900},{"click":".thematiq-menu-walkthrough .cn-walkthrough__actions button:last-child"},{"wait":900},{"click":".thematiq-menu-walkthrough .cn-walkthrough__actions button:last-child"},{"wait":900},{"click":".thematiq-menu-walkthrough .cn-walkthrough__actions button:last-child"},{"wait":900},{"click":".thematiq-menu-walkthrough .cn-walkthrough__actions button:last-child"},{"wait":900},{"click":".thematiq-menu-walkthrough .cn-walkthrough__actions button:last-child"},{"wait":900}]
-TqMenuRondleidingOpnieuw	/apps/dashboard/	--lang	en	--ds	zuiddrecht	--steps	[{"click":".app-menu__waffle"},{"waitFor":".thematiq-menu-walkthrough .cn-walkthrough__card"},{"click":".thematiq-menu-walkthrough .cn-walkthrough__close"},{"wait":800},{"click":".thematiq-app-menu__settings"},{"waitFor":"dialog.thematiq-menu-settings"},{"wait":1000}]
-TqSetUploaden	/settings/admin/theming#own-sets	--lang	en	--ds	zuiddrecht
-TqTokensetToepassen	/settings/admin/theming	--lang	en	--ds	zuiddrecht	--steps	[{"fill":"#nldesign-token-set-search","value":"jongerenraad"},{"wait":800},{"press":"#nldesign-token-set-select","key":"End"},{"waitFor":"#nldesign-apply-dialog-overlay"},{"wait":1000}]
-TqOverridesOpslaan	/settings/admin/theming	--lang	en	--ds	zuiddrecht	--steps	[{"fill":".nldesign-color-text:not([disabled]):visible >> nth=0","value":"#a1b2c3"},{"click":"#nldesign-save-btn"},{"waitFor":"dialog[open]"},{"wait":1000}]
-TqVersieHerstellen	/settings/admin/theming#log	--lang	en	--ds	zuiddrecht	--steps	[{"click":".nldesign-audit-restore >> nth=1"},{"waitFor":"dialog[open]"},{"wait":1000}]	--read-post	/apps/thematiq/settings/versions/*/preview
-TqBeheerNaamKleurLogo	/settings/admin/theming#nextcloud	--lang	en	--ds	zuiddrecht
-TqBeheerLetters	/settings/admin/theming#typography	--lang	en	--ds	zuiddrecht
+TqComponents	/settings/admin/theming#components	--lang	en	--ds	zuiddrecht	--steps	[{"click":"#thematiq-tab-actions .thematiq-page-header__more"},{"wait":800}]
+TqOwnComponent	/settings/admin/theming#components/own	--lang	en	--ds	zuiddrecht	--steps	[{"waitFor":".thematiq-components-panel .nldesign-pg-chips .nldesign-pg-chip:nth-child(2)"},{"click":".thematiq-components-panel .nldesign-pg-chips .nldesign-pg-chip:nth-child(2)"},{"wait":1500}]
+TqMotion	/settings/admin/theming#motion	--lang	en	--ds	zuiddrecht
+TqPreviewSession	/apps/dossiq/	--lang	en	--ds	zuiddrecht
+TqPersonal	/settings/user/theming	--lang	en	--ds	zuiddrecht	--login	groupadmin
+TqMenuTour	/apps/dashboard/	--lang	en	--ds	zuiddrecht	--steps	[{"click":".app-menu__waffle"},{"waitFor":".thematiq-menu-walkthrough .cn-walkthrough__card"},{"wait":1200}]
+TqMenuTourApps	/apps/dashboard/	--lang	en	--ds	zuiddrecht	--steps	[{"click":".app-menu__waffle"},{"waitFor":".thematiq-menu-walkthrough .cn-walkthrough__card"},{"wait":1200},{"click":".thematiq-menu-walkthrough .cn-walkthrough__actions button:last-child"},{"wait":900}]
+TqMenuTourMore	/apps/dashboard/	--lang	en	--ds	zuiddrecht	--steps	[{"click":".app-menu__waffle"},{"waitFor":".thematiq-menu-walkthrough .cn-walkthrough__card"},{"wait":1200},{"click":".thematiq-menu-walkthrough .cn-walkthrough__actions button:last-child"},{"wait":900},{"click":".thematiq-menu-walkthrough .cn-walkthrough__actions button:last-child"},{"wait":900}]
+TqMenuTourReorder	/apps/dashboard/	--lang	en	--ds	zuiddrecht	--steps	[{"click":".app-menu__waffle"},{"waitFor":".thematiq-menu-walkthrough .cn-walkthrough__card"},{"wait":1200},{"click":".thematiq-menu-walkthrough .cn-walkthrough__actions button:last-child"},{"wait":900},{"click":".thematiq-menu-walkthrough .cn-walkthrough__actions button:last-child"},{"wait":900},{"click":".thematiq-menu-walkthrough .cn-walkthrough__actions button:last-child"},{"wait":900}]
+TqMenuTourPin	/apps/dashboard/	--lang	en	--ds	zuiddrecht	--steps	[{"click":".app-menu__waffle"},{"waitFor":".thematiq-menu-walkthrough .cn-walkthrough__card"},{"wait":1200},{"click":".thematiq-menu-walkthrough .cn-walkthrough__actions button:last-child"},{"wait":900},{"click":".thematiq-menu-walkthrough .cn-walkthrough__actions button:last-child"},{"wait":900},{"click":".thematiq-menu-walkthrough .cn-walkthrough__actions button:last-child"},{"wait":900},{"click":".thematiq-menu-walkthrough .cn-walkthrough__actions button:last-child"},{"wait":900}]
+TqMenuTourNew	/apps/dashboard/	--lang	en	--ds	zuiddrecht	--steps	[{"click":".app-menu__waffle"},{"waitFor":".thematiq-menu-walkthrough .cn-walkthrough__card"},{"wait":1200},{"click":".thematiq-menu-walkthrough .cn-walkthrough__actions button:last-child"},{"wait":900},{"click":".thematiq-menu-walkthrough .cn-walkthrough__actions button:last-child"},{"wait":900},{"click":".thematiq-menu-walkthrough .cn-walkthrough__actions button:last-child"},{"wait":900},{"click":".thematiq-menu-walkthrough .cn-walkthrough__actions button:last-child"},{"wait":900},{"click":".thematiq-menu-walkthrough .cn-walkthrough__actions button:last-child"},{"wait":900}]
+TqMenuTourSettings	/apps/dashboard/	--lang	en	--ds	zuiddrecht	--steps	[{"click":".app-menu__waffle"},{"waitFor":".thematiq-menu-walkthrough .cn-walkthrough__card"},{"wait":1200},{"click":".thematiq-menu-walkthrough .cn-walkthrough__actions button:last-child"},{"wait":900},{"click":".thematiq-menu-walkthrough .cn-walkthrough__actions button:last-child"},{"wait":900},{"click":".thematiq-menu-walkthrough .cn-walkthrough__actions button:last-child"},{"wait":900},{"click":".thematiq-menu-walkthrough .cn-walkthrough__actions button:last-child"},{"wait":900},{"click":".thematiq-menu-walkthrough .cn-walkthrough__actions button:last-child"},{"wait":900},{"click":".thematiq-menu-walkthrough .cn-walkthrough__actions button:last-child"},{"wait":900}]
+TqMenuTourReplay	/apps/dashboard/	--lang	en	--ds	zuiddrecht	--steps	[{"click":".app-menu__waffle"},{"waitFor":".thematiq-menu-walkthrough .cn-walkthrough__card"},{"click":".thematiq-menu-walkthrough .cn-walkthrough__close"},{"wait":800},{"click":".thematiq-app-menu__settings"},{"waitFor":"dialog.thematiq-menu-settings"},{"wait":1000}]
+TqUploadSet	/settings/admin/theming#own-sets	--lang	en	--ds	zuiddrecht
+TqApplyTokenSet	/settings/admin/theming	--lang	en	--ds	zuiddrecht	--steps	[{"fill":"#nldesign-token-set-search","value":"jongerenraad"},{"wait":800},{"press":"#nldesign-token-set-select","key":"End"},{"waitFor":"#nldesign-apply-dialog-overlay"},{"wait":1000}]
+TqSaveOverrides	/settings/admin/theming	--lang	en	--ds	zuiddrecht	--steps	[{"fill":".nldesign-color-text:not([disabled]):visible >> nth=0","value":"#a1b2c3"},{"click":"#nldesign-save-btn"},{"waitFor":"dialog[open]"},{"wait":1000}]
+TqRestoreVersion	/settings/admin/theming#log	--lang	en	--ds	zuiddrecht	--steps	[{"click":".nldesign-audit-restore >> nth=1"},{"waitFor":"dialog[open]"},{"wait":1000}]	--read-post	/apps/thematiq/settings/versions/*/preview
+TqAdminNameColourLogo	/settings/admin/theming#nextcloud	--lang	en	--ds	zuiddrecht
+TqAdminFonts	/settings/admin/theming#typography	--lang	en	--ds	zuiddrecht

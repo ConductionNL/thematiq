@@ -112,7 +112,7 @@ scroll. `shape` square MUST give the icons a rounded square, `tiles` MUST give e
 `iconSize` small MUST draw 32 px icons and large 40 px. With `iconColour` brand the organisation's work
 apps, the apps of the menu's first section, MUST take the brand's light wash and every other app,
 external apps included, the grey chip; `neutral` MUST draw every app grey. An entry MUST be 68 px high
-(12 px by 6 px padding round a 44 px content box), as the AppMenuAlles board measures. With `payoff` off no entry shows its second line; hidden entries MUST NOT show; with
+(12 px by 6 px padding round a 44 px content box), as the AppMenuAll board measures. With `payoff` off no entry shows its second line; hidden entries MUST NOT show; with
 `showExternalApps` off the external apps MUST NOT show; with `showCreateRow` off the Create row MUST
 NOT show; with `showCreateRow` and `showCreateButton` both off the templates API MUST NOT be asked. A value the menu cannot use MUST fall back to its
 shipped value or the nearest allowed number. The footer MUST show a gear button "Menu settings" with
@@ -183,7 +183,7 @@ saving, asking first when there are unsaved changes, then open the apps menu and
 tour at its first step, running every step. With the classic menu style the button MUST NOT be drawn,
 because there is no workplace menu to tour.
 
-Boards: TqMenuRondleidingOpnieuw, AppMenuInstellingen.
+Boards: TqMenuTourReplay, AppMenuSettings.
 
 #### Scenario: Replay from Menu settings
 - GIVEN a person who finished the tour opens Menu settings
@@ -205,7 +205,7 @@ switch for themselves, and their value MUST win. `POST /apps/thematiq/app-menu/s
 both as personal keys, true or false, and null MUST follow the administrator's value again. The Create
 button, when on, MUST be on every page with the workplace top bar, the same on every app.
 
-Boards: AppMenuSnelacties, AppMenuConfiguratie, MlInbox, ClWeek, TbBoard.
+Boards: AppMenuQuickActions, AppMenuConfiguration, MlInbox, ClWeek, TbBoard.
 
 #### Scenario: Both on
 - GIVEN `showCreateButton` and `showCreateRow` are on for Anna
@@ -349,7 +349,7 @@ reachable. It MUST work with the workplace and the classic menu style alike. In 
 Configuration, the switch "Contacts button in the top bar" (`role="switch"`, with its help text) MUST
 follow the create switches and stay editable in Only for me, saved as the person's own key.
 
-Boards: AppMenuConfiguratie, AppMenu.
+Boards: AppMenuConfiguration, AppMenu.
 
 #### Scenario: A person switches the contacts menu off
 - GIVEN `showContactsMenu` is off for Anna
@@ -421,7 +421,7 @@ switches, with null following the default again. It is a Theming key, like `shap
 MUST be in the `thematiq/app-menu` initial state under `settings`. `DELETE /apps/thematiq/app-menu/defaults`
 MUST remove it with the other `menu.<key>` values. With the classic menu style it MUST have no effect.
 
-Boards: AppMenuVormgeving.
+Boards: AppMenuTheming.
 
 #### Scenario: Titles are on unless the administrator switches them off
 @e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuSettingsTest.php (testTitlesShipOnAndFollowTheAdministrator)
@@ -451,7 +451,7 @@ accessible name (`aria-label`); an external app's MUST end with "(opens in a new
 keep its drag, Alt with an arrow key and Alt+P behaviour, and the live region MUST still name the app.
 With titles on the menu MUST be drawn as before this change.
 
-Boards: AppMenuZonderTitels, AppMenuAlles.
+Boards: AppMenuWithoutTitles, AppMenuAll.
 
 #### Scenario: The administrator switches titles off
 - GIVEN the administrator stored `{titles: false}` for everyone
@@ -483,7 +483,7 @@ closing the menu; Escape with no tooltip showing MUST act as before. The tooltip
 focused entry or its focus ring, and its text MUST have a contrast of at least 4.5:1 in light and dark
 mode. An icon-only entry or pin MUST keep its visible focus ring (WCAG 2.2 AA, 1.4.13, 2.4.7, 2.4.11).
 
-Boards: AppMenuZonderTitels, AppMenuVastzetten.
+Boards: AppMenuWithoutTitles, AppMenuPin.
 
 #### Scenario: Keyboard focus shows the name
 - GIVEN titles off and the open apps menu
@@ -520,7 +520,7 @@ titles and without tiles."). Reset to default for everyone MUST bring titles bac
 of the setup wizard offers Show payoff, so it MUST also offer "Show titles" before it, with Show payoff
 disabled while titles is off, and Apply MUST store `menu.titles` as the administrator's default.
 
-Boards: AppMenuVormgeving, TqSetupAppmenu.
+Boards: AppMenuTheming, TqSetupAppMenu.
 
 #### Scenario: The administrator switches titles off in Menu settings
 - GIVEN an administrator in Menu settings, For everyone, tab Theming
@@ -557,7 +557,7 @@ bar" (`role="switch"`, with its help text) directly under "Show titles"; and the
 options, Menu card, in place of the former option. It does not depend on `titles` and does not
 disable Show payoff. Save with For everyone MUST send it with the other settings.
 
-Boards: AppMenuVormgeving, TqLayout.
+Boards: AppMenuTheming, TqLayout.
 
 #### Scenario: Titles in the top bar are off unless the administrator switches them on
 @e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuSettingsTest.php (testTopBarTitlesShipOff)
@@ -593,7 +593,7 @@ off the pins stay icon-only with the tooltip. On a page that shows Nextcloud's o
 classic style or a house style without the workplace top bar, `topBarTitles` on MUST give Nextcloud's
 menu its names, as the former option did (menu-labels).
 
-Boards: AppMenuBalkTitels, AppMenuVastzetten, TqLayout.
+Boards: AppMenuBarTitles, AppMenuPin, TqLayout.
 
 #### Scenario: Pins show their names
 - GIVEN the administrator switched "Show titles in the top bar" on and Anna pinned Files and Deck

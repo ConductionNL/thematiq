@@ -2,7 +2,7 @@
  * @vitest-environment jsdom
  *
  * Save the overrides (js/dialogs/save-overrides-dialog.js, the
- * TqOverridesOpslaan board): the count in the title, each change with what
+ * TqSaveOverrides board): the count in the title, each change with what
  * it was and what it becomes, and the do not ask again box.
  *
  * SPDX-License-Identifier: EUPL-1.2
@@ -84,7 +84,7 @@ describe('Save the overrides dialog', () => {
 		)
 	})
 
-	it('draws the save icon on Save overrides, as TqOverridesOpslaan does', () => {
+	it('draws the save icon on Save overrides, as TqSaveOverrides does', () => {
 		window.ThematiqSaveOverridesDialog.open({
 			setName: 'X',
 			changes: CHANGES,

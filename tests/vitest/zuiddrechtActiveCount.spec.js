@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The count on the selected quick-filter chip is the library's: an opaque
- * soft-ink bubble on the dark chip (DqZaken, DqWerkbord). The set paints no
+ * soft-ink bubble on the dark chip (DqCases, DqWorkBoard). The set paints no
  * ground of its own there, which drew a 22% white wash over the board's
  * #3d4047.
  *

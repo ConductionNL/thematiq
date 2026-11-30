@@ -137,7 +137,7 @@ With the light top bar, a theme can draw its emblem large and faint on the login
 
 **Setting:** `thematiq:header_style` (`default`, `workplace`, or not set)
 
-**Default** is the top bar as Nextcloud draws it. **Workplace** draws the bar of the Zuiddrecht workplace boards (DqKop), and only with the light workplace layout. It drops the logo and the current app's name, since the app navigation carries the brand. The search field sits right beside the app grid button. At the end you see the bell, a thin divider and your own initials, name and role.
+**Default** is the top bar as Nextcloud draws it. **Workplace** draws the bar of the Zuiddrecht workplace boards (DqHeader), and only with the light workplace layout. It drops the logo and the current app's name, since the app navigation carries the brand. The search field sits right beside the app grid button. At the end you see the bell, a thin divider and your own initials, name and role.
 
 **Where the role comes from:** the Role field on your personal profile (Personal info, Role). Without a role you see your name only.
 

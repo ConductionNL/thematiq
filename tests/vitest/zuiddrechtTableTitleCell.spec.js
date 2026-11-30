@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The set's 14px table cell leaves the title cell alone: the boards draw a
- * row's title at 15px (DqZaken, DqZoekresultaten, DqPostvak) and the library's
+ * row's title at 15px (DqCases, DqSearchResults, DqInbox) and the library's
  * board look sets that, but `#app-content-vue .cn-data-table tbody td` beat it
  * with its id (r30: search titles at 14px).
  *

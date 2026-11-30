@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  *
- * The version card on the Theming settings page (js/admin-version-card.js, board TqSetupOpnieuw):
+ * The version card on the Theming settings page (js/admin-version-card.js, board TqSetupAgain):
  * the setup's state in the board's words, Set up again opens the wizard with the stored choices,
  * the walkthrough button replays the tour, and under a configuration source Set up again is disabled.
  *

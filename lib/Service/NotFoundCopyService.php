@@ -28,7 +28,7 @@ use Throwable;
  * The words and the ways on from Nextcloud's "page not found" page, per token set.
  *
  * Nextcloud's 404 page shows an icon, "Page not found", one sentence and a
- * button back to the start page. The NietGevonden board shows an error code
+ * button back to the start page. The NotFound board shows an error code
  * above the title, a longer explanation, "Of ga verder naar" with a short
  * list of links, and a closing line. A token set carries that copy in a
  * `not_found` block in token-sets.json; an administrator may override any

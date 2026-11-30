@@ -1,13 +1,13 @@
 # workplace-header-brand Specification
 
 ## Purpose
-The brand block at the start of the workplace top bar for apps that draw none of their own, as the DqKop board draws it, and the fallback Mail, Calendar and Deck show before it is drawn.
+The brand block at the start of the workplace top bar for apps that draw none of their own, as the DqHeader board draws it, and the fallback Mail, Calendar and Deck show before it is drawn.
 
 ## Requirements
 
 ### Requirement: Every app gets the brand block in the workplace bar (REQ-TQWH-001)
 While the header style resolves to `workplace`, every page that draws no brand of its own MUST show the
-brand block at the start of the top bar, as the DqKop board draws it: a 237 px link with the set's
+brand block at the start of the top bar, as the DqHeader board draws it: a 237 px link with the set's
 emblem (the capability `nldesign.logos.emblem`), the organisation (Nextcloud's theming name) over the
 page's name, then a thin divider in the border colour. The page's name MUST be the open app's
 (Nextcloud's own navigation entry), else the active settings section's (Nextcloud's settings navigation
@@ -81,7 +81,7 @@ had instead of an unstyled emblem.
 
 ### Requirement: Every page falls back to Nextcloud's logo and name (REQ-TQWH-005)
 With the workplace header, `css/header-workplace.css` MUST show Nextcloud's logo and the current app's
-name in bold, a hairline, then the apps grid, as MlHeader, ClWeek, TbBoard and DqKop draw the bar's
+name in bold, a hairline, then the apps grid, as MlHeader, ClWeek, TbBoard and DqHeader draw the bar's
 start, on every page until the brand block is drawn. The rules MUST step back while the bar carries
 `data-thematiq-brand` and while it holds an older nextcloud-vue's own brand
 (`#header > .cn-brand-bar-host`); a brand in the page's navigation MUST NOT make them step back; a browser without `:has()` MUST keep the bar's
@@ -95,7 +95,7 @@ literal.
 - THEN it MUST show the logo and "Files" in bold before the apps grid
 
 #### Scenario: dossiq keeps one brand
-@e2e exclude Static file check: tests/vitest/headerWorkplace.spec.js reads the step-back conditions; compdiff dossiq/DqZaken
+@e2e exclude Static file check: tests/vitest/headerWorkplace.spec.js reads the step-back conditions; compdiff dossiq/DqCases
 - GIVEN a dossiq page whose bar holds `.cn-brand-bar-host`
 - WHEN the bar renders
 - THEN Nextcloud's logo and current-app name MUST stay hidden

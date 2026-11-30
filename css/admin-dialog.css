@@ -180,7 +180,7 @@ dialog.thematiq-admin-dialog::backdrop {
 /* The class is doubled on purpose. The nldesign layer puts the set's button
  * weight, corner and border on every plain <button> with
  * `button:not(.button-vue, ...):not(.action-button, ...)` (0,2,1), which beat
- * this rule at (0,2,0): the dialog buttons TqTokenToevoegen, TqTerugNaarNextcloud
+ * this rule at (0,2,0): the dialog buttons TqAddToken, TqBackToNextcloud
  * and the other dialog boards draw at 600 rendered at the set's 700, and the
  * secondary border lost its field colour. (0,3,0) keeps the board's values; the
  * variants below carry the same prefix so they still outrank this base. */
@@ -213,7 +213,7 @@ dialog.thematiq-admin-dialog::backdrop {
 
 /* The dialog gives the safe choice (Cancel) focus when it opens. Nextcloud's
  * button focus style turns its border to the text colour, which every dialog
- * board (TqBasistokens, TqOverridesUploaden, TqTerugNaarNextcloud) draws in the
+ * board (TqBaseTokens, TqUploadOverrides, TqBackToNextcloud) draws in the
  * field colour. Focus from a pointer keeps the field border; keyboard focus
  * gets a clear outline instead of a border change. */
 .thematiq-admin-dialog.thematiq-admin-dialog
@@ -237,7 +237,7 @@ dialog.thematiq-admin-dialog::backdrop {
 
 .thematiq-admin-dialog.thematiq-admin-dialog .thematiq-admin-dialog__button--danger {
 	border: 0;
-	/* The set's own error text colour first: TqTerugNaarNextcloud draws the
+	/* The set's own error text colour first: TqBackToNextcloud draws the
 	 * reset in #a30000, Zuiddrecht's error text; Nextcloud's derived
 	 * --color-error-text is darker (#8a0000). */
 	background: var(
@@ -364,7 +364,7 @@ dialog.thematiq-admin-dialog::backdrop {
 	line-height: 1.45;
 }
 
-/* The switch as TqOverridesOpslaan and TqTokensetToepassen draw it: a native
+/* The switch as TqSaveOverrides and TqApplyTokenSet draw it: a native
    18px checkbox in the primary colour, like the panels' switches. */
 .thematiq-admin-dialog__check input {
 	flex: 0 0 18px;
@@ -481,16 +481,61 @@ dialog.thematiq-admin-dialog::backdrop {
 	gap: 16px;
 }
 
+.thematiq-apply-notice__lines {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.thematiq-apply-notice--incomplete code {
+	font-size: 13px;
+	color: inherit;
+}
+
+/* Fixed columns keep a long value (the font stack) inside the dialog; the
+   tick column is as wide as TqApplyTokenSet draws it. */
 .thematiq-apply-tokens {
 	table-layout: fixed;
 }
 
 .thematiq-apply-tokens th:first-child {
-	width: 48px;
+	width: 37px;
 }
 
 .thematiq-apply-tokens th:nth-child(2) {
-	width: 40%;
+	width: 42%;
+}
+
+/* Long names and the font stack wrap inside their own cell. */
+.thematiq-apply-tokens .thematiq-admin-dialog__value {
+	max-width: 100%;
+}
+
+.thematiq-apply-tokens code,
+.thematiq-apply-tokens .thematiq-admin-dialog__value span {
+	white-space: normal;
+	word-break: break-all;
+}
+
+.thematiq-admin-dialog .thematiq-apply-tokens input[type='checkbox'] {
+	width: 18px;
+	height: 18px;
+}
+
+.thematiq-admin-dialog .thematiq-apply-tokens__sort {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	height: 22px;
+	min-height: 0 !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	border: 0 !important;
+	background: transparent !important;
+	color: inherit !important;
+	font: inherit;
+	text-align: start;
+	cursor: pointer;
 }
 
 .thematiq-admin-dialog__file {
@@ -681,9 +726,9 @@ dialog.thematiq-admin-dialog::backdrop {
 	color: var(--color-text-maxcontrast);
 }
 
-/* The delete confirmations TqEigenSets and TqLettertypen draw: the red button
+/* The delete confirmations TqOwnSets and TqFonts draw: the red button
  * with the bin sits at 18 px inline padding with an 18 px icon, like the
- * primary button; the reset of TqTerugNaarNextcloud keeps 14 px and 16 px. */
+ * primary button; the reset of TqBackToNextcloud keeps 14 px and 16 px. */
 #thematiq-delete-custom-set-dialog .thematiq-admin-dialog__button--danger,
 #thematiq-delete-font-dialog .thematiq-admin-dialog__button--danger {
 	padding: 0 18px !important;

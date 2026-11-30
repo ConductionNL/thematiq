@@ -1,5 +1,5 @@
 /**
- * Scheduled switches (the TqWissels board), the panel of the Theming page at
+ * Scheduled switches (the TqSwitches board), the panel of the Theming page at
  * #switches. js/admin.js plans, lists and cancels the switches and sends what
  * it loaded as `thematiq:scheduled-switches`; this script writes the counts in
  * the header and above the table, and the background-job mode as a pill.

@@ -14,7 +14,9 @@ OC.L10N.register(
         "Import failed:": "Import failed: ",
         "These values would change. check which ones to apply to your custom overrides.": "These values would change. Check which ones to apply to your custom overrides.",
         "_%n open card_::_%n open cards_": ["%n open card","%n open cards"],
-        "_Your code reads %n token. A value from the token set is changed at the component or the token itself._::_Your code reads %n tokens. A value from the token set is changed at the component or the token itself._": ["Your code reads %n token. A value from the token set is changed at the component or the token itself.","Your code reads %n tokens. A value from the token set is changed at the component or the token itself."]
+        "_Your code reads %n token. A value from the token set is changed at the component or the token itself._::_Your code reads %n tokens. A value from the token set is changed at the component or the token itself._": ["Your code reads %n token. A value from the token set is changed at the component or the token itself.","Your code reads %n tokens. A value from the token set is changed at the component or the token itself."],
+        "_{shown} of %n group. Groups already linked are not listed._::_{shown} of %n groups. Groups already linked are not listed._": ["{shown} of %n group. Groups already linked are not listed.","{shown} of %n groups. Groups already linked are not listed."],
+        "_{name} does not set %n token the design system reads. It falls back to the Rijkshuisstijl:_::_{name} does not set %n tokens the design system reads. They fall back to the Rijkshuisstijl:_": ["{name} does not set %n token the design system reads. It falls back to the Rijkshuisstijl:","{name} does not set %n tokens the design system reads. They fall back to the Rijkshuisstijl:"]
     },
     "nplurals=2; plural=(n != 1);"
 )

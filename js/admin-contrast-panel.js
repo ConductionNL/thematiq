@@ -1,5 +1,5 @@
 /**
- * Contrast report (the TqContrastrapport board), the panel of the Theming page
+ * Contrast report (the TqContrastReport board), the panel of the Theming page
  * at #contrast. It reads the report the export endpoint gives as JSON and draws
  * the totals, the colour pairs with an example, their ratio, standard and
  * verdict, and what the report is about. The header's download buttons press

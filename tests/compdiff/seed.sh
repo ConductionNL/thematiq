@@ -2,29 +2,36 @@
 # SPDX-FileCopyrightText: 2026 Conduction B.V.
 # SPDX-License-Identifier: EUPL-1.2
 #
-# Seeds what the TqEigenSets and TqLettertypen boards draw a dialog over, so
+# Seeds what the TqOwnSets and TqFonts boards draw a dialog over, so
 # their rows in admin-boards.tsv have a row to open Delete on. Run it against a
 # disposable instance; it writes, compdiff itself never does.
 #
 #   seed.sh          the Zuiddrecht set active, an own token set
-#                    "Zuiddrecht koningsdag" (TqEigenSets), and two planned
-#                    switches to own sets (TqWissels), three own tokens and
-#                    two deprecations (TqEigenTokens), and the gallery, daily
+#                    "Zuiddrecht koningsdag" (TqOwnSets), and two planned
+#                    switches to own sets (TqSwitches), three own tokens and
+#                    two deprecations (TqOwnTokens), and the gallery, daily
 #                    token check, custom CSS and assistant mark switched on
-#                    (TqGalerij, TqEigenCss, TqAiAssistent), and the email
-#                    template (TqEmailDocumenten), and four groups mapped to a
-#                    set, two delegated to the subadmin Anouk Bakker (TqGroepen,
-#                    TqPersoonlijk), the own component "Campaign banner"
-#                    (TqEigenComponent), and the own set "Zuiddrecht
+#                    (TqGallery, TqOwnCss, TqAiAssistant), and the email
+#                    template (TqEmailDocuments), and four groups mapped to a
+#                    set, two delegated to the subadmin Anouk Bakker (TqGroups,
+#                    TqPersonal), the own component "Campaign banner"
+#                    (TqOwnComponent), and the own set "Zuiddrecht
 #                    jongerenraad" with an incomplete-set and a contrast
-#                    warning (TqTokensetToepassen). Run before runall.sh.
-#   seed.sh font     an uploaded font "Zuiddrecht Text" (TqLettertypen). An
+#                    warning (TqApplyTokenSet). Run before runall.sh.
+#   seed.sh font     an uploaded font "Zuiddrecht Text" (TqFonts). An
 #                    uploaded font becomes the body face of EVERY page, so it
-#                    skews every other board: measure TqLettertypen on its own.
+#                    skews every other board: measure TqFonts on its own.
 #   seed.sh unfont   removes that font again.
+#   seed.sh unfollow switches "Keep the Nextcloud theme in line with the set"
+#                    off; seed.sh follow switches it on again (the default
+#                    run's state, as TqTheming draws it). TqTokensetToepassen
+#                    draws the apply dialog with its Nextcloud theme section,
+#                    which the dialog only has while the theme does not follow
+#                    the set (REQ-TQFS-013): measure that row on its own
+#                    between unfollow and follow.
 #   seed.sh tour     resets the apps menu tour for the measuring user, so the
 #                    next waffle click starts it at step 1. Run it before EACH
-#                    TqMenuRondleiding* row (COMPDIFF_HEALTH can run it): a
+#                    TqMenuTour* row (COMPDIFF_HEALTH can run it): a
 #                    measured tour is marked seen, and a tour left halfway
 #                    leaves a progress key that a reset of the seen version
 #                    alone does not clear.
@@ -35,7 +42,7 @@
 #
 # Rows whose board draws a state the page reaches without a write play steps
 # in admin-boards.tsv: TqLayout picks two layout choices, so "Changes in this
-# session" lists them; TqVersieHerstellen opens the second newest version of
+# session" lists them; TqRestoreVersion opens the second newest version of
 # the log, because the newest is the current configuration and its dialog has
 # nothing to list.
 #
@@ -48,7 +55,7 @@
 # picks thematiq's server-side language from the browser, and compdiff's
 # browser asks for Dutch: the tour, the menu labels and aria-labels such as
 # "Actions for Zuiddrecht koningsdag" then come out in Dutch. The tour boards
-# no longer pair, and TqEigenSets' first click finds nothing.
+# no longer pair, and TqOwnSets' first click finds nothing.
 #
 # It also fills the apps menu with ten external apps, as the boards draw a full
 # menu. The tour leaves out the steps for parts that are not drawn: with nine
@@ -73,6 +80,10 @@ font)
 	;;
 unfont)
 	api -X DELETE "$BASE/index.php/apps/thematiq/settings/fonts/custom-zuiddrecht-text"
+	;;
+unfollow | follow)
+	api -H 'Content-Type: application/json' -X POST "$BASE/index.php/apps/thematiq/settings/core-theming-follows" \
+		-d "{\"follows\":$([ "$1" = follow ] && echo true || echo false)}"
 	;;
 tour)
 	for key in apps_menu_walkthrough_seen_version apps_menu_walkthrough_seen_version-progress; do
@@ -118,7 +129,7 @@ tour)
 		--data-urlencode 'primary=#E17000' \
 		--data-urlencode 'background=#FFFFFF' \
 		--data-urlencode 'action=#1E7A3C'
-	# TqWissels draws planned switches in its table; without them the empty
+	# TqSwitches draws planned switches in its table; without them the empty
 	# row is measured. A second own set to switch to, then two switches, only
 	# when none is planned yet so a second run adds no duplicates.
 	api -X POST "$BASE/index.php/apps/thematiq/settings/tokensets/from-colours" \
@@ -126,13 +137,13 @@ tour)
 		--data-urlencode 'primary=#3669A5' \
 		--data-urlencode 'background=#FFFFFF' \
 		--data-urlencode 'action=#234A78'
-	# TqSetUploaden draws three own sets; the third is made from colours.
+	# TqUploadSet draws three own sets; the third is made from colours.
 	api -X POST "$BASE/index.php/apps/thematiq/settings/tokensets/from-colours" \
 		--data-urlencode 'name=Zuiddrecht participation' \
 		--data-urlencode 'primary=#1F6F6B' \
 		--data-urlencode 'background=#FFFFFF' \
 		--data-urlencode 'action=#1F6F6B'
-	# TqTokensetToepassen draws the apply dialog of "Zuiddrecht jongerenraad"
+	# TqApplyTokenSet draws the apply dialog of "Zuiddrecht jongerenraad"
 	# with an incomplete-set notice and one contrast warning. No shipped set
 	# carries either, and an own set made here gets the audit of its own
 	# colours, so the fixture comes in through the configuration bundle, which
@@ -167,7 +178,7 @@ tour)
 			--data-urlencode 'startAt=2027-04-26T18:00' \
 			--data-urlencode 'endAt=2027-04-28T08:00'
 	fi
-	# TqEigenTokens draws three own tokens and two deprecations. A second run
+	# TqOwnTokens draws three own tokens and two deprecations. A second run
 	# is refused per token as a duplicate and changes nothing.
 	own() { api -X POST "$BASE/index.php/apps/thematiq/settings/tokens/own" "$@"; }
 	own --data-urlencode 'slug=brand-accent' --data-urlencode 'label=Brand accent' \
@@ -186,17 +197,17 @@ tour)
 	deprecate --data-urlencode 'token=--nldesign-color-legacy-link' --data-urlencode 'severity=info' \
 		--data-urlencode 'replacement=--color-primary-element' \
 		--data-urlencode 'message=Links follow the Nextcloud primary colour.'
-	# TqGalerij, TqEigenCss and TqAiAssistent draw their switches on.
+	# TqGallery, TqOwnCss and TqAiAssistant draw their switches on.
 	json() { api -H 'Content-Type: application/json' -X POST "$BASE/index.php/apps/thematiq/settings/$1" -d "$2"; }
 	json gallery '{"enabled":true}'
 	json upstream-freshness '{"enabled":true}'
 	json custom-css '{"enabled":true,"css":"/* Campaign banner on the dashboard */\n.zd-banner {\n  border-top: 4px solid var(--nldesign-org-brand-accent);\n  background: var(--nldesign-org-campaign-surface);\n}\n"}'
-	# TqAiAssistent draws the mark with the set's emblem, the address the
+	# TqAiAssistant draws the mark with the set's emblem, the address the
 	# capabilities name for it on this instance.
 	emblem=$(api "$BASE/ocs/v2.php/cloud/capabilities?format=json" |
 		python3 -c 'import json,sys; print(json.load(sys.stdin)["ocs"]["data"]["capabilities"].get("nldesign",{}).get("logos",{}).get("emblem",""))')
 	json assistant-mark '{"enabled":true,"organisation":"Municipality of Zuiddrecht","logo":"'"$emblem"'"}'
-	# TqMerkPerApp draws a mobile logo and a home screen icon (a square PNG of
+	# TqBrandPerApp draws a mobile logo and a home screen icon (a square PNG of
 	# at least 120 px, written here), and a brand for Learniq and Portaliq when
 	# those apps are installed (a brand needs an installed app).
 	icon=$(mktemp --suffix=.png)
@@ -225,17 +236,17 @@ PY
 			"$BASE/index.php/apps/thematiq/settings/app-brands/$app/logo/small"
 	done
 	rm -f "$icon"
-	# TqEmailDocumenten draws an uploaded document logo and an extra footer line.
+	# TqEmailDocuments draws an uploaded document logo and an extra footer line.
 	api -F "file=@$DIR/img/logos/zuiddrecht.svg;type=image/svg+xml;filename=zuiddrecht-brief.svg" \
 		"$BASE/index.php/apps/thematiq/settings/document-style/logo"
 	json document-style '{"footerLine":"Gemeente Zuiddrecht, Postbus 100, 2990 AA Zuiddrecht, telefoon 14 078"}'
-	# TqEmailDocumenten draws the email template on (writes mail_template_class).
+	# TqEmailDocuments draws the email template on (writes mail_template_class).
 	json email-theming '{"enabled":true,"orgName":"Municipality of Zuiddrecht","accessibilityUrl":"","privacyUrl":""}'
-	# TqEigenComponent draws a saved own component, the campaign banner, that
+	# TqOwnComponent draws a saved own component, the campaign banner, that
 	# reads three tokens. Saved under the same name, a second run overwrites it.
 	api -H 'Content-Type: application/json' -X POST "$BASE/index.php/apps/thematiq/settings/playground/components" \
 		-d '{"name":"Campaign banner","html":"<div class=\"zd-banner\">\n  <h3>Vote on 17 March</h3>\n  <p>Where and when you vote, and what to bring.</p>\n  <a class=\"zd-banner__button\" href=\"#\">To the voting guide</a>\n</div>","css":".zd-banner {\n  border-top: 4px solid var(--nldesign-org-brand-accent);\n  background: var(--nldesign-org-campaign-surface);\n  padding: 16px 18px;\n  border-radius: 8px;\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  max-width: 520px;\n}\n.zd-banner h3 { margin: 0; font-size: 18px; }\n.zd-banner p { margin: 0; font-size: 15px; }\n.zd-banner__button {\n  align-self: flex-start;\n  display: inline-flex;\n  align-items: center;\n  height: 36px;\n  padding: 0 14px;\n  border-radius: 8px;\n  background: var(--color-primary-element);\n  color: #ffffff;\n  font-weight: 600;\n  text-decoration: none;\n}"}'
-	# TqGroepen draws four mapped groups, the first two delegated. TqPersoonlijk is
+	# TqGroups draws four mapped groups, the first two delegated. TqPersonal is
 	# the subadmin of those two: Anouk Bakker, measured with --login groupadmin
 	# (COMPDIFF_GROUPADMIN_USER=anouk, COMPDIFF_GROUPADMIN_PASSWORD=$GROUPADMIN_PASS).
 	GROUPADMIN_PASS=${GROUPADMIN_PASS:-Zuiddrecht-groepen-2026}
@@ -244,13 +255,18 @@ PY
 		'participatie|Participation team' 'toegankelijkheid|Accessibility'; do
 		ocs groups --data-urlencode "groupid=${group%%|*}" --data-urlencode "displayname=${group#*|}"
 	done
+	# TqGroups draws a new row searching 'afdeli' with four unlinked matches.
+	for group in 'afdelingshoofd|afdelingshoofd' 'managers|Afdelingshoofd' \
+		'afdelingshoofd-ro|afdelingshoofd-ro' 'afdelingshoofd-vth|afdelingshoofd-vth'; do
+		ocs groups --data-urlencode "groupid=${group%%|*}" --data-urlencode "displayname=${group#*|}"
+	done
 	ocs users --data-urlencode 'userid=anouk' --data-urlencode "password=$GROUPADMIN_PASS" \
 		--data-urlencode 'displayName=Anouk Bakker' --data-urlencode 'groups[]=woo-informatie' \
 		--data-urlencode 'groups[]=jongerenraad'
 	for group in woo-informatie jongerenraad; do
 		ocs users/anouk/subadmins --data-urlencode "groupid=$group"
 	done
-	# TqPersoonlijk is measured as Anouk: English, dates day first, as for the admin.
+	# TqPersonal is measured as Anouk: English, dates day first, as for the admin.
 	for setting in 'language|en' 'locale|en_GB'; do
 		api -X PUT "$BASE/ocs/v2.php/cloud/users/anouk?format=json" -d "key=${setting%%|*}" -d "value=${setting#*|}"
 	done

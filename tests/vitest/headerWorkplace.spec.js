@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * css/header-workplace.css lays the bar out as the DqKop board: the search
+ * css/header-workplace.css lays the bar out as the DqHeader board: the search
  * field centred, the bell and the contacts menu as 44px round buttons, a
  * divider before the person.
  *
@@ -47,7 +47,7 @@ function declsOf(selector, media = '', sheet = 'css/header-workplace.css') {
 
 const BAR = 'body:not(#body-login) #header'
 
-describe('the DqKop bar', () => {
+describe('the DqHeader bar', () => {
 	it('pads the bar 14px at the start and 20px at the end, without gaps between its parts', () => {
 		expect(declsOf(BAR)).toMatchObject({
 			gap: '0',
@@ -143,7 +143,7 @@ describe('the DqKop bar', () => {
 		).toBe('700 !important')
 	})
 
-	it('keeps the bar inside a phone screen (LpMobiel)', () => {
+	it('keeps the bar inside a phone screen (LpMobile)', () => {
 		expect(
 			declsOf(
 				'body:not(#body-login) #header a.thematiq-brand',

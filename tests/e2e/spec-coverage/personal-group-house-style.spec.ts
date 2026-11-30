@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * House style of my groups in the personal Appearance section (TqPersoonlijk): a subadmin of
+ * House style of my groups in the personal Appearance section (TqPersonal): a subadmin of
  * a group whose house style the administrator released sees the block at
  * /settings/user/theming under Nextcloud's own theme settings, with the thematiq chip, a
  * card per group and a contrast pill per set; someone without such a group does not.
