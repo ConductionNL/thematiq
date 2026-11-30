@@ -359,7 +359,7 @@ OC.L10N.register(
         "Heading text": "Heading text",
         "Log in": "Log in",
         "Log in to Nextcloud": "Log in to Nextcloud",
-        "Log in with a device": "Log in with a device",
+        "Log in with a device": "Se connecter avec un appareil",
         "Modified": "Modified",
         "More options": "More options",
         "Move or copy": "Move or copy",
@@ -369,12 +369,12 @@ OC.L10N.register(
         "On": "On",
         "One set is incomplete.": "One set is incomplete.",
         "Open details": "Open details",
-        "Password": "Password",
+        "Password": "Mot de passe",
         "Pick a color that suits your organisation. It is used in the header, on the login page and in emails.": "Pick a color that suits your organisation. It is used in the header, on the login page and in emails.",
         "Pick a token set as your basis, or adjust individual Nextcloud tokens below. A token set decides the colors, the typography and the shape of every part you see here. What you save applies to everyone on this instance, on every page.": "Pick a token set as your basis, or adjust individual Nextcloud tokens below. A token set decides the colors, the typography and the shape of every part you see here. What you save applies to everyone on this instance, on every page.",
         "Public link": "Public link",
         "Read more about the NL Design System in the ": "Read more about the NL Design System in the ",
-        "Remember me": "Remember me",
+        "Remember me": "Se souvenir de moi",
         "Rename": "Rename",
         "Save": "Save",
         "Save changes": "Save changes",
@@ -2294,7 +2294,8 @@ OC.L10N.register(
         "New, not saved yet": "New, not saved yet",
         "{shown} of %n group. Groups already linked are not listed.": "{shown} of %n group. Groups already linked are not listed.",
         "{shown} of %n groups. Groups already linked are not listed.": "{shown} of %n groups. Groups already linked are not listed.",
-        "_{shown} of %n group. Groups already linked are not listed._::_{shown} of %n groups. Groups already linked are not listed._": ["{shown} of %n group. Groups already linked are not listed.","{shown} of %n groups. Groups already linked are not listed."]
+        "_{shown} of %n group. Groups already linked are not listed._::_{shown} of %n groups. Groups already linked are not listed._": ["{shown} of %n group. Groups already linked are not listed.","{shown} of %n groups. Groups already linked are not listed."],
+        "Hairline, with the logo and a search button": "Filet fin, avec le logo et un bouton de recherche"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -226,3 +226,119 @@ describe('the login page of the board', () => {
 		).toBe('login-box__wrapper')
 	})
 })
+
+describe('the La Frankendesk login card', () => {
+	afterEach(() => {
+		document.body.innerHTML = ''
+		delete global.OCP
+	})
+
+	const FRANKENDESK = {
+		title: 'Inloggen bij La Frankendesk',
+		ssoLabel: 'Inloggen met je account',
+		ssoHint: 'Via Keycloak, het inlogsysteem van je organisatie',
+		passwordLabel: 'Wachtwoord',
+		rememberLabel: 'Onthoud mij op dit apparaat',
+		deviceLabel: 'Inloggen met een apparaat',
+		divider: 'of',
+		partsLabel: 'Onderdelen van de werkplek',
+		parts: [
+			{ label: 'Launchpad', icon: 'M3,3H11V13H3Z' },
+			{ label: 'Bestanden', icon: 'M10,4H4V20H20V6H12L10,4Z' },
+			{ label: 'Kapot', icon: '<script>' },
+		],
+	}
+
+	function cardPage() {
+		page({ sso: 1 })
+		document
+			.querySelector('.login-form fieldset')
+			.insertAdjacentHTML(
+				'beforeend',
+				'<label for="password" class="input-field__label">Password</label><input id="password">'
+				+ '<span class="checkbox-radio-switch" data-login-form-input-rememberme><span class="checkbox-content__text">Remember me</span></span>',
+			)
+		document
+			.querySelector('.login-box__wrapper')
+			.insertAdjacentHTML(
+				'beforeend',
+				'<button class="button-vue"><span class="button-vue__wrapper"><span class="button-vue__text">Log in with a device</span></span></button>'
+				+ '<a id="lost-password" class="button-vue"><span class="button-vue__text">Forgot password?</span></a>',
+			)
+	}
+
+	it('puts the helper line between the SSO button and the divider', async () => {
+		cardPage()
+		installState(FRANKENDESK)
+		await loadScript()
+
+		const box = document.querySelector('.login-box')
+		const order = Array.from(box.children).map((el) => el.id || el.className)
+		expect(order).toEqual([
+			'thematiq-login-intro',
+			'alternative-logins',
+			'thematiq-login-sso-hint',
+			'thematiq-login-divider',
+			'login-box__wrapper',
+		])
+		expect(box.querySelector('.thematiq-login-sso-hint').textContent).toBe(
+			'Via Keycloak, het inlogsysteem van je organisatie',
+		)
+		expect(
+			box.querySelector('#alternative-logins .button-vue__text').textContent,
+		).toBe('Inloggen met je account')
+	})
+
+	it("writes Nextcloud's own card words in the page's language", async () => {
+		cardPage()
+		installState(FRANKENDESK)
+		await loadScript()
+
+		expect(document.querySelector('label[for="password"]').textContent).toBe(
+			'Wachtwoord',
+		)
+		expect(
+			document.querySelector('[data-login-form-input-rememberme] .checkbox-content__text')
+				.textContent,
+		).toBe('Onthoud mij op dit apparaat')
+		expect(
+			document.querySelector('.login-box__wrapper > .button-vue:not(#lost-password) .button-vue__text')
+				.textContent,
+		).toBe('Inloggen met een apparaat')
+		expect(document.querySelector('#lost-password').textContent).toBe(
+			'Forgot password?',
+		)
+	})
+
+	it('lists the parts under the card, drops a part whose icon is not a path, and draws it once', async () => {
+		cardPage()
+		installState(FRANKENDESK)
+		await loadScript()
+		// A re-render of the card runs the script again.
+		document.querySelector('.login-box').appendChild(document.createElement('span'))
+		await new Promise((resolve) => setTimeout(resolve, 0))
+
+		const navs = document.querySelectorAll('nav.thematiq-login-parts')
+		expect(navs).toHaveLength(1)
+		expect(navs[0].previousElementSibling.classList.contains('login-box')).toBe(true)
+		expect(navs[0].getAttribute('aria-label')).toBe('Onderdelen van de werkplek')
+		const labels = Array.from(
+			navs[0].querySelectorAll('.thematiq-login-parts__label'),
+		).map((el) => el.textContent)
+		expect(labels).toEqual(['Launchpad', 'Bestanden'])
+		expect(navs[0].querySelector('path').getAttribute('d')).toBe('M3,3H11V13H3Z')
+		expect(navs[0].innerHTML).not.toContain('script')
+	})
+
+	it('draws no hint and no parts when the copy has none', async () => {
+		cardPage()
+		installState({ divider: 'of' })
+		await loadScript()
+
+		expect(document.querySelector('.thematiq-login-sso-hint')).toBeNull()
+		expect(document.querySelector('.thematiq-login-parts')).toBeNull()
+		expect(document.querySelector('label[for="password"]').textContent).toBe(
+			'Password',
+		)
+	})
+})

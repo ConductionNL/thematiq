@@ -621,7 +621,9 @@
 		var light =
 			after === true && effective('thematiq-workplace-layout') === 'light'
 		var workplace =
-			light === true && effective('thematiq-header-style') === 'workplace'
+			light === true
+			&& ['workplace', 'hairline'].indexOf(effective('thematiq-header-style'))
+				!== -1
 		var soft =
 			after === true
 			&& effective('thematiq-navigation-active-style') === 'soft'
@@ -707,7 +709,9 @@
 		var light = effective('thematiq-workplace-layout') === 'light'
 		var bar =
 			light === true
-				? effective('thematiq-header-style') === 'workplace'
+				? ['workplace', 'hairline'].indexOf(
+					effective('thematiq-header-style'),
+				) !== -1
 					? tr('White top bar with your name and role')
 					: tr('White top bar')
 				: tr('Top bar in the primary colour')

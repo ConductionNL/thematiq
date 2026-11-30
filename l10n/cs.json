@@ -2302,7 +2302,8 @@
         "_{shown} of %n group. Groups already linked are not listed._::_{shown} of %n groups. Groups already linked are not listed._": [
             "{shown} of %n group. Groups already linked are not listed.",
             "{shown} of %n groups. Groups already linked are not listed."
-        ]
+        ],
+        "Hairline, with the logo and a search button": "Hairline, with the logo and a search button"
     },
     "plurals": {}
 }

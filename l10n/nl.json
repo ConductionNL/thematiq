@@ -2298,7 +2298,8 @@
         "_{shown} of %n group. Groups already linked are not listed._::_{shown} of %n groups. Groups already linked are not listed._": [
             "{shown} van %n groep. Al gekoppelde groepen staan er niet bij.",
             "{shown} van %n groepen. Al gekoppelde groepen staan er niet bij."
-        ]
+        ],
+        "Hairline, with the logo and a search button": "Haarlijn, met het logo en een zoekknop"
     },
     "plurals": {}
 }

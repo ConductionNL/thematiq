@@ -2290,7 +2290,8 @@ OC.L10N.register(
         "New, not saved yet": "Nieuw, nog niet opgeslagen",
         "{shown} of %n group. Groups already linked are not listed.": "{shown} van %n groep. Al gekoppelde groepen staan er niet bij.",
         "{shown} of %n groups. Groups already linked are not listed.": "{shown} van %n groepen. Al gekoppelde groepen staan er niet bij.",
-        "_{shown} of %n group. Groups already linked are not listed._::_{shown} of %n groups. Groups already linked are not listed._": ["{shown} van %n groep. Al gekoppelde groepen staan er niet bij.","{shown} van %n groepen. Al gekoppelde groepen staan er niet bij."]
+        "_{shown} of %n group. Groups already linked are not listed._::_{shown} of %n groups. Groups already linked are not listed._": ["{shown} van %n groep. Al gekoppelde groepen staan er niet bij.","{shown} van %n groepen. Al gekoppelde groepen staan er niet bij."],
+        "Hairline, with the logo and a search button": "Haarlijn, met het logo en een zoekknop"
     },
     "nplurals=2; plural=(n != 1);"
 )

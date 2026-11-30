@@ -14,9 +14,15 @@ Branch `cloud/lfd-frankendesk-theme` from `development`. Remove this file in the
 
 ## Done
 
-- (nothing yet)
+- Set entry: layout block (light, hairline, 264, soft, no stripe), login copy (nl/en, sso hint, parts), ground #F4F4F8; board logos (light/dark with wordmark), emblem, grey emblem.
+- `header_style` value `hairline` (LayoutOptionValues, LayoutStylesheets, admin template and scripts) + css/header-hairline.css.
+- Login copy: `sso_hint`, `password_label`, `remember_label`, `device_label`, `parts_label`, `parts` (lib/Service/LoginParts.php); thematiq l10n defaults for Password / Remember me / Log in with a device; js/login-copy.js draws them.
+- css/token-overrides/frankendesk.css: surfaces, login card, seam, outlined password button, navigation, widgets, dark scopes.
+- Vitest: frankendeskWorkplace.spec.js (contrast), loginCopy additions, layoutBudget, updated layout walks; PHPUnit LayoutOptionsServiceTest updated (not yet run).
 
 ## Findings
 
-- No Nextcloud server here and the proxy blocks download.nextcloud.com and GitHub archives of nextcloud/server: not rendered in Nextcloud.
+- nextcloud/server v34.0.6 cloned to /home/user/nextcloud/server (git proxy serves public GitHub reads); download.nextcloud.com is blocked. Earlier note: no Nextcloud server here and the proxy blocks download.nextcloud.com and GitHub archives of nextcloud/server: not rendered in Nextcloud.
+- The board's dark field edge #6c6c82 is 2.66:1 on #2d2d39; used #7c7c93 (3.34:1).
+- A token file may hold no at-rule (TokenCssShapeTest), so dark values live in css/token-overrides/frankendesk.css with `:root`-prefixed scopes, as zuiddrecht does.
 - A shipped set's dark block (`@media (prefers-color-scheme: dark) { :root {…} }`) is read by the dark generator only.

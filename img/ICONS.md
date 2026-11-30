@@ -296,6 +296,8 @@ organisation's own identity on that organisation's own instance. **Not build out
 - example-opleider
 - example-voortgezet
 - frankendesk-dark
+- frankendesk-emblem-grey
+- frankendesk-emblem
 - frankendesk
 - ggd-amsterdam
 - hoorn

@@ -443,11 +443,12 @@ describe('the layout stylesheets are off unless asked for', () => {
 		expect(listed).toEqual([])
 	})
 
-	it('only Zuiddrecht and its four demo schools carry layout defaults among the shipped sets', () => {
+	it('only La Frankendesk, Zuiddrecht and its four demo schools carry layout defaults among the shipped sets', () => {
 		const carriers = JSON.parse(read('token-sets.json'))
 			.filter((entry) => entry.layout !== undefined)
 			.map((entry) => entry.id)
 		expect(carriers).toEqual([
+			'frankendesk',
 			'zuiddrecht',
 			'wilgenboom',
 			'vaartveld',
