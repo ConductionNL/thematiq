@@ -5524,3 +5524,13 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 #nldesign-settings .thematiq-components-panel .thematiq-components-panel__aside h2 {
 	font-size: 17px !important;
 }
+
+/* Your components (TqEigenComponent) has no side cards: the instrument alone, 800px wide. */
+#nldesign-settings .thematiq-components-panel:has(.nldesign-pg-selector .nldesign-tab-btn.active[data-tab='own']) .thematiq-components-panel__columns {
+	grid-template-columns: minmax(0, 800px);
+}
+
+/* The count beside Active is plain text: no ground of its own. */
+#thematiq-lead-line .thematiq-set-panel__line {
+	background: transparent !important;
+}
