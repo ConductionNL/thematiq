@@ -2387,7 +2387,12 @@ OC.L10N.register(
         "NL Design CSS": "NL Design CSS",
         "uploaded as {format}": "geüpload als {format}",
         "uploaded as a file": "geüpload als bestand",
-        "v{version}, {origin}": "v{version}, {origin}"
+        "v{version}, {origin}": "v{version}, {origin}",
+        "Last change": "Laatste wijziging",
+        "No group theme has changed yet.": "Er is nog geen groepsthema gewijzigd.",
+        "{date}, {time}.": "{date}, {time} uur.",
+        "Group theme changed by sub-admin {actor}: {group} from {old} to {new}.": "Groepsthema gewijzigd door subbeheerder {actor}: {group} van {old} naar {new}.",
+        "Group themes changed by {actor}.": "Groepsthema's gewijzigd door {actor}."
     },
     "nplurals=2; plural=(n != 1);"
 )

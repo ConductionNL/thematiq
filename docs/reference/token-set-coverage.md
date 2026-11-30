@@ -33,6 +33,7 @@ that lowers the allow-list count with nothing fixed, so it has to be written dow
 | Token set | bridge | font | logo | contrast |
 |-----------|-------:|:-----|:----:|:--------:|
 | amsterdam | 58/87 | declared | yes | pass |
+| baarn | 0/87 | declared | no (known) | pass |
 | bodegraven-reeuwijk | 55/87 | self-hosted | no (known) | pass |
 | borne | 51/87 | declared | no (known) | pass |
 | buren | 58/87 | self-hosted | no (known) | pass |
@@ -99,9 +100,9 @@ that lowers the allow-list count with nothing fixed, so it has to be written dow
 | zuiddrecht | 0/87 | self-hosted | yes | pass |
 | zwolle | 65/87 | declared | no (known) | pass |
 
-- 66 sets measured; 27 pass every gated dimension (font, logo, contrast).
-- bridge (measured, NOT gated): 6 of 62 bridged sets declare none of the 87 --utrecht-* names; median 57.
-- font: 22 declared, 39 self-hosted, 5 system.
-- logo: 39 of 66 point Nextcloud at no logo.
-- contrast: 0 of 66 do not pass.
+- 67 sets measured; 27 pass every gated dimension (font, logo, contrast).
+- bridge (measured, NOT gated): 7 of 63 bridged sets declare none of the 87 --utrecht-* names; median 56.
+- font: 23 declared, 39 self-hosted, 5 system.
+- logo: 40 of 67 point Nextcloud at no logo.
+- contrast: 0 of 67 do not pass.
 

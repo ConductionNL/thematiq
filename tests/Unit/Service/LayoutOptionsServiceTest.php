@@ -45,7 +45,14 @@ class LayoutOptionsServiceTest extends TestCase {
 	 *
 	 * @var array<int, string>
 	 */
-	private const SETS_WITH_LAYOUT = ['zuiddrecht', 'wilgenboom', 'vaartveld', 'esdoornveen', 'warmtepompacademie', 'conduction-new'];
+	private const SETS_WITH_LAYOUT = ['zuiddrecht', 'wilgenboom', 'vaartveld', 'esdoornveen', 'warmtepompacademie', 'conduction-new', 'baarn'];
+
+	/**
+	 * The shipped sets that name one of the newer layout options.
+	 *
+	 * @var list<string>
+	 */
+	private const SETS_WITH_NEWER_DEFAULTS = ['zuiddrecht', 'conduction-new', 'baarn'];
 
 	/**
 	 * The stored app values, by key.
@@ -233,7 +240,35 @@ class LayoutOptionsServiceTest extends TestCase {
 	}//end testZuiddrechtWearsTheNewerDefaults()
 
 	/**
-	 * Every shipped set but zuiddrecht and conduction-new resolves the newer options to what
+	 * Baarn wears the light layout with the stripe on the header and the
+	 * login, and the soft selected entry; everything else is the default.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-the-newer-layout-defaults
+	 *
+	 * @return void
+	 */
+	public function testBaarnWearsTheLightLayoutAndTheSoftEntry(): void {
+		$this->assertSame(
+			expected: [
+				'workplaceLayout' => 'light',
+				'brandStripe' => true,
+				'navigationWidth' => null,
+				'navigationActiveStyle' => 'soft',
+				'brandStripePlacement' => 'header-and-login',
+				'loginWatermark' => true,
+				'headerStyle' => 'default',
+			],
+			actual: $this->service->resolved(tokenSet: 'baarn')
+		);
+		$this->assertSame(
+			expected: ['workplace-layout', 'brand-stripe', 'navigation-active-soft'],
+			actual: $this->service->stylesheets(tokenSet: 'baarn')
+		);
+		$this->assertSame(expected: [], actual: $this->service->inlineStyles(tokenSet: 'baarn'));
+	}//end testBaarnWearsTheLightLayoutAndTheSoftEntry()
+
+	/**
+	 * Every shipped set but zuiddrecht, conduction-new and baarn resolves the newer options to what
 	 * it had before they existed: Nextcloud's navigation width, the default
 	 * selected entry, the stripe in both places, the watermark drawn and
 	 * Nextcloud's own top bar.
@@ -246,7 +281,7 @@ class LayoutOptionsServiceTest extends TestCase {
 		$changed = [];
 		$walked = 0;
 		foreach (array_keys($this->shippedManifest()) as $id) {
-			if ($id === 'zuiddrecht' || $id === 'conduction-new') {
+			if (in_array($id, self::SETS_WITH_NEWER_DEFAULTS, true) === true) {
 				continue;
 			}
 
