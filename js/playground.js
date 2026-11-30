@@ -82,6 +82,24 @@
 		})
 	}
 
+	/**
+	 * The plural twin of t(): the page's n(), or the English form with %n
+	 * filled in when the catalogue is not there.
+	 *
+	 * @param {string} app The app the catalogue belongs to.
+	 * @param {string} singular The English singular.
+	 * @param {string} plural The English plural.
+	 * @param {number} count The count.
+	 * @return {string} The translation.
+	 */
+	function n(app, singular, plural, count) {
+		if (typeof window !== 'undefined' && typeof window.n === 'function') {
+			return window.n(app, singular, plural, count)
+		}
+
+		return (count === 1 ? singular : plural).replace('%n', String(count))
+	}
+
 	/** The chip that means "no component: show the whole tab". */
 	var FULL_VIEW = 'full-view'
 
@@ -839,6 +857,7 @@
 			ownTab.setAttribute('data-tab', OWN_TAB)
 			tabs.appendChild(ownTab)
 		}
+		makeTablist(tabs)
 		state.chips = el('div', 'nldesign-pg-chips')
 		// A plain group of toggle buttons, NOT a radiogroup. The semantics of a
 		// radiogroup are right — one of N, exactly one on — but announcing one
@@ -950,6 +969,71 @@
 	}
 
 	/**
+	 * Give the moved tab strip the semantics of a tablist: one tab stop, the
+	 * arrow keys, Home and End moving between the tabs and opening them.
+	 *
+	 * @param {Element} tabs The tab strip.
+	 * @return {void}
+	 * @spec openspec/specs/admin-settings/spec.md
+	 */
+	function makeTablist(tabs) {
+		tabs.setAttribute('role', 'tablist')
+		tabs.setAttribute('aria-label', t('thematiq', 'Groups of components'))
+		tabs.querySelectorAll('.nldesign-tab-btn').forEach(function (button) {
+			var on = button.classList.contains('active')
+			button.type = 'button'
+			button.setAttribute('role', 'tab')
+			button.setAttribute('aria-selected', on ? 'true' : 'false')
+			button.tabIndex = on ? 0 : -1
+		})
+		if (tabs.hasAttribute('data-pg-keys')) {
+			return
+		}
+		tabs.setAttribute('data-pg-keys', '')
+		tabs.addEventListener('keydown', function (event) {
+			var buttons = Array.prototype.slice.call(
+				tabs.querySelectorAll('.nldesign-tab-btn'),
+			)
+			var at = buttons.indexOf(document.activeElement)
+			if (at === -1) {
+				return
+			}
+			var next = nextTabIndex(event.key, at, buttons.length)
+			if (next === -1) {
+				return
+			}
+			event.preventDefault()
+			buttons[next].focus()
+			buttons[next].click()
+		})
+	}
+
+	/**
+	 * Where a key moves the focus in a horizontal tablist.
+	 *
+	 * @param {string} key The key pressed.
+	 * @param {number} at The index of the focused tab.
+	 * @param {number} count The number of tabs.
+	 * @return {number} The index to move to, or -1 for a key that moves nothing.
+	 * @spec openspec/specs/admin-settings/spec.md
+	 */
+	function nextTabIndex(key, at, count) {
+		if (key === 'ArrowRight') {
+			return (at + 1) % count
+		}
+		if (key === 'ArrowLeft') {
+			return (at - 1 + count) % count
+		}
+		if (key === 'Home') {
+			return 0
+		}
+		if (key === 'End') {
+			return count - 1
+		}
+		return -1
+	}
+
+	/**
 	 * The tab the editor currently has open.
 	 *
 	 * @param {Element} tabs The tab strip.
@@ -988,10 +1072,10 @@
 		state.component = FULL_VIEW
 
 		state.tabs.querySelectorAll('.nldesign-tab-btn').forEach(function (button) {
-			button.classList.toggle(
-				'active',
-				button.getAttribute('data-tab') === tab,
-			)
+			var on = button.getAttribute('data-tab') === tab
+			button.classList.toggle('active', on)
+			button.setAttribute('aria-selected', on ? 'true' : 'false')
+			button.tabIndex = on ? 0 : -1
 		})
 
 		// The instrument owns which panel is open, rather than leaving it to
@@ -1434,20 +1518,6 @@
 			el('span', 'nldesign-pg-dim', '· ' + t('thematiq', 'Your component')),
 		)
 		head.appendChild(title)
-		var edit = null
-		if (saved !== null) {
-			edit = el(
-				'button',
-				'nldesign-btn nldesign-btn--small nldesign-own-edit',
-				t('thematiq', 'Edit'),
-			)
-			edit.type = 'button'
-			edit.setAttribute(
-				'aria-controls',
-				'nldesign-own-fields nldesign-own-save',
-			)
-			head.appendChild(edit)
-		}
 		stage.appendChild(head)
 
 		var fields = el('div', 'nldesign-own-fields')
@@ -1543,21 +1613,6 @@
 		}
 		stage.appendChild(save)
 
-		var setEditing = function (on) {
-			fields.hidden = on !== true
-			note.hidden = on !== true
-			save.hidden = on !== true
-			if (edit !== null) {
-				edit.setAttribute('aria-expanded', on === true ? 'true' : 'false')
-			}
-		}
-		setEditing(saved === null)
-		if (edit !== null) {
-			edit.addEventListener('click', function () {
-				setEditing(edit.getAttribute('aria-expanded') !== 'true')
-			})
-		}
-
 		var names = []
 		var fonts = fontFaces()
 
@@ -1599,7 +1654,19 @@
 			paint()
 		}
 
-		frame.addEventListener('load', paint)
+		// The frame is as tall as the drawing it shows, as the board draws it
+		// (the stylesheet keeps a floor under an empty one).
+		var fit = function () {
+			var doc = frame.contentDocument
+			if (doc && doc.documentElement) {
+				frame.style.height = Math.ceil(doc.documentElement.scrollHeight) + 2 + 'px'
+			}
+		}
+
+		frame.addEventListener('load', function () {
+			paint()
+			fit()
+		})
 		html.addEventListener('input', render)
 		css.addEventListener('input', render)
 		dark.addEventListener('click', function () {
@@ -2122,11 +2189,11 @@
 		}
 		row.appendChild(controls)
 
-		var reset = el(
-			'button',
-			'nldesign-btn nldesign-btn--small nldesign-reset-btn',
-			'↺',
-		)
+		var reset = el('button', 'nldesign-btn nldesign-btn--small nldesign-reset-btn')
+		var resetIcon = el('span', 'nldesign-reset-icon')
+		resetIcon.setAttribute('aria-hidden', 'true')
+		reset.appendChild(resetIcon)
+		reset.appendChild(el('span', 'nldesign-reset-glyph', '↺'))
 		reset.type = 'button'
 		// Without a fallback in the code there is no value to go back to.
 		reset.disabled = fallbackValue === ''
@@ -2232,7 +2299,12 @@
 							'thematiq',
 							'Your code reads no tokens yet. Use var(--nldesign-…) in it.',
 						)
-					: t('thematiq', 'The tokens your code reads'),
+					: n(
+							'thematiq',
+							'Your code reads %n token. A value from the token set is changed at the component or the token itself.',
+							'Your code reads %n tokens. A value from the token set is changed at the component or the token itself.',
+							names.length,
+						),
 			),
 		)
 		names.forEach(function (name) {
@@ -5844,6 +5916,7 @@
 
 	return {
 		// Pure, unit-tested without a DOM.
+		nextTabIndex: nextTabIndex,
 		slug: slug,
 		componentsFor: componentsFor,
 		componentById: componentById,

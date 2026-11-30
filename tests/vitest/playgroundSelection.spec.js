@@ -110,6 +110,24 @@ describe('component instrument: the chips', () => {
 	})
 })
 
+describe('component instrument: the tab strip as a tablist', () => {
+	it('moves right and left, wrapping round at either end', () => {
+		expect(playground.nextTabIndex('ArrowRight', 0, 5)).toBe(1)
+		expect(playground.nextTabIndex('ArrowRight', 4, 5)).toBe(0)
+		expect(playground.nextTabIndex('ArrowLeft', 0, 5)).toBe(4)
+	})
+
+	it('jumps to the first and last tab with Home and End', () => {
+		expect(playground.nextTabIndex('Home', 3, 5)).toBe(0)
+		expect(playground.nextTabIndex('End', 1, 5)).toBe(4)
+	})
+
+	it('leaves every other key alone', () => {
+		expect(playground.nextTabIndex('Enter', 2, 5)).toBe(-1)
+		expect(playground.nextTabIndex('ArrowDown', 2, 5)).toBe(-1)
+	})
+})
+
 describe('component instrument: the rows under a component', () => {
 	const component = playground.componentById(inventory, 'primary-button')
 

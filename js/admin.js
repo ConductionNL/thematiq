@@ -32,6 +32,11 @@
 		var UR = window.ThematiqUploadResult
 		// The id of the set the last upload stored, for its Incomplete set pill.
 		var lastUploadId = null
+		// A reset button's content: the ↺ glyph, and the undo icon the Tq boards
+		// draw where the editor is lent to a panel (css/admin-panels.css).
+		var RESET_ICON_HTML =
+			'<span class="nldesign-reset-icon" aria-hidden="true"></span>'
+			+ '<span class="nldesign-reset-glyph">↺</span>'
 
 		/**
 		 * Show a transient toast, never breaking the flow that raised it.
@@ -2174,11 +2179,12 @@
 							input.setAttribute('title', reason)
 						}
 					})
-					// The reset button too: resetting a locked row changes it.
-					var reset = row.querySelector('.nldesign-reset-btn')
-					if (reset !== null) {
-						reset.disabled = locked
-					}
+					// The reset buttons too: resetting a locked row changes it.
+					row
+						.querySelectorAll('.nldesign-reset-btn, .nldesign-dark-reset-btn')
+						.forEach(function (reset) {
+							reset.disabled = locked
+						})
 				})
 		}
 
@@ -2568,13 +2574,13 @@
 					+ '">'
 					+ '</div>'
 					+ '</div>'
-					+ '<p class="settings-hint nldesign-token-count" id="nldesign-token-count">'
+					+ '<h2 class="nldesign-token-count" id="nldesign-token-count">'
 					+ escapeHtml(
 						t('thematiq', '{count} editable tokens', {
 							count: tokenEditableCount,
 						}),
 					)
-					+ '</p>'
+					+ '</h2>'
 					+ '<div class="nldesign-token-search">'
 					+ '<label for="nldesign-token-search">'
 					+ escapeHtml(t('thematiq', 'Search tokens'))
@@ -3104,6 +3110,22 @@
 				: ''
 
 			var inputHtml = ''
+			// A colour row closes its value line with the reset button, as the boards draw it.
+			var inLine = meta.type === 'color' || meta.type === 'rgb'
+			var resetHtml =
+				'<button class="nldesign-btn nldesign-btn--small nldesign-reset-btn" data-token="'
+				+ escapeHtml(name)
+				+ '" title="'
+				+ escapeHtml(t('thematiq', 'Reset to default'))
+				+ '" aria-label="'
+				+ escapeHtml(
+					t('thematiq', 'Reset {label} to default', {
+						label: meta.label || name,
+					}),
+				)
+				+ '"'
+				+ (locked ? ' disabled' : '')
+				+ '>' + RESET_ICON_HTML + '</button>'
 			// An `rgb` token holds a bare `r, g, b` triplet (Nextcloud 32 mixes
 			// its note-card fills from one), so it gets the same picker as a
 			// colour and the picker writes the triplet — see wireTokenRows().
@@ -3156,6 +3178,7 @@
 					+ (meta.type === 'color'
 						? buildAlphaInput(name, meta, displayVal, parts, lockedAttr)
 						: '')
+					+ resetHtml
 					+ '</div>'
 					+ (meta.type === 'color'
 					&& (meta.group === 'brand' || meta.group === 'internal')
@@ -3201,19 +3224,7 @@
 				+ '">'
 				+ escapeHtml(resolvedReferenceText(displayVal))
 				+ '</span>'
-				+ '<button class="nldesign-btn nldesign-btn--small nldesign-reset-btn" data-token="'
-				+ escapeHtml(name)
-				+ '" title="'
-				+ escapeHtml(t('thematiq', 'Reset to default'))
-				+ '" aria-label="'
-				+ escapeHtml(
-					t('thematiq', 'Reset {label} to default', {
-						label: meta.label || name,
-					}),
-				)
-				+ '"'
-				+ (locked ? ' disabled' : '')
-				+ '>↺</button>'
+				+ (inLine ? '' : resetHtml)
 				+ (meta.type === 'easing' ? buildMotionPreview() : '')
 				+ '</div>'
 			)
@@ -3349,6 +3360,19 @@
 				+ '"'
 				+ lockedAttr
 				+ '>'
+				+ '<button type="button" class="nldesign-btn nldesign-btn--small nldesign-dark-reset-btn" data-token="'
+				+ escapeHtml(name)
+				+ '" title="'
+				+ escapeHtml(t('thematiq', 'Reset to default'))
+				+ '" aria-label="'
+				+ escapeHtml(
+					t('thematiq', 'Reset the dark value of {label}', {
+						label: meta.label || name,
+					}),
+				)
+				+ '"'
+				+ lockedAttr
+				+ '>' + RESET_ICON_HTML + '</button>'
 				+ '</div>'
 			)
 		}
@@ -3670,6 +3694,29 @@
 						setTypedValue(container, name, value)
 					})
 				})
+
+			// A dark line's reset empties its field, so the dark value is derived
+			// again. Delegated, so the playground's copies of a row reset too.
+			if (container.dataset.darkResetWired !== 'true') {
+				container.dataset.darkResetWired = 'true'
+				container.addEventListener('click', function (event) {
+					var button =
+						typeof event.target.closest === 'function'
+							? event.target.closest('.nldesign-dark-reset-btn')
+							: null
+					if (button === null || button.disabled === true) {
+						return
+					}
+					var line = button.closest('.nldesign-token-dark')
+					var field =
+						line !== null ? line.querySelector('.nldesign-dark-text') : null
+					if (field === null) {
+						return
+					}
+					field.value = ''
+					field.dispatchEvent(new Event('input', { bubbles: true }))
+				})
+			}
 
 			container
 				.querySelectorAll('.nldesign-dark-text')

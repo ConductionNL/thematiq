@@ -25,7 +25,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * Issue #937: a saved "Animation quick" of 400ms reached light and
+ * Issue #937: a saved "Animation fast" of 400ms reached light and
  * system-dark users, but a user who chose the dark theme got Nextcloud's
  * 100ms. Nextcloud serves a chosen theme's variables as
  * `[data-theme-dark] { --animation-quick: 100ms; ... }`, on body, and a body

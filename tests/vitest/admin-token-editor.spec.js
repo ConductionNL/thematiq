@@ -396,7 +396,7 @@ describe('admin.js token editor', () => {
 			REGISTRY[QUICK] = {
 				tab: 'content',
 				type: 'duration',
-				label: 'Animation quick',
+				label: 'Animation fast',
 				group: 'brand',
 			}
 			REGISTRY[EASING] = {

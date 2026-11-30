@@ -140,6 +140,9 @@
 		]
 	}
 
+	/** Follows the editor's token count into the line under the breadcrumb. */
+	var countWatch = null
+
 	/**
 	 * The line under the breadcrumb: Active and the number of editable tokens.
 	 *
@@ -152,14 +155,45 @@
 			'thematiq-set-panel__status thematiq-set-panel__status--active'
 		active.textContent = tr('Active')
 		nodes.push(active)
-		var count = document.getElementById('nldesign-token-count')
-		if (count !== null && count.textContent.trim() !== '') {
-			var line = document.createElement('span')
-			line.className = 'thematiq-set-panel__line'
-			line.textContent = count.textContent.trim()
-			nodes.push(line)
-		}
+		var line = document.createElement('span')
+		line.className = 'thematiq-set-panel__line'
+		nodes.push(line)
+		followCount(line, 0)
 		return nodes
+	}
+
+	/**
+	 * Keep the line's count equal to the editor's, which the editor writes
+	 * after the panel opens (and may build after it, too).
+	 *
+	 * @param {HTMLElement} line The line.
+	 * @param {number} tries How often the count was looked for.
+	 * @return {void}
+	 */
+	function followCount(line, tries) {
+		var count = document.getElementById('nldesign-token-count')
+		if (count === null) {
+			if (tries < 40) {
+				window.setTimeout(function () {
+					followCount(line, tries + 1)
+				}, 250)
+			}
+			return
+		}
+		line.textContent = count.textContent.trim()
+		if (countWatch !== null) {
+			countWatch.disconnect()
+		}
+		if (typeof window.MutationObserver === 'function') {
+			countWatch = new window.MutationObserver(function () {
+				line.textContent = count.textContent.trim()
+			})
+			countWatch.observe(count, {
+				childList: true,
+				characterData: true,
+				subtree: true,
+			})
+		}
 	}
 
 	/**
