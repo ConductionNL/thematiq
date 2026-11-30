@@ -41,8 +41,8 @@
         },
         "conduction-new": {
             "verdict": "pass",
-            "textRatio": 5.91,
-            "uiRatio": 5.19,
+            "textRatio": 9.08,
+            "uiRatio": 9.08,
             "textThreshold": 4.5,
             "uiThreshold": 3.0
         },
