@@ -12,7 +12,9 @@
 #                    two deprecations (TqEigenTokens), and the gallery, daily
 #                    token check, custom CSS and assistant mark switched on
 #                    (TqGalerij, TqEigenCss, TqAiAssistent), and the email
-#                    template (TqEmailDocumenten). Run before runall.sh.
+#                    template (TqEmailDocumenten), and four groups mapped to a
+#                    set, two delegated to the subadmin Anouk Bakker (TqGroepen,
+#                    TqPersoonlijk). Run before runall.sh.
 #   seed.sh font     an uploaded font "Zuiddrecht Text" (TqLettertypen). An
 #                    uploaded font becomes the body face of EVERY page, so it
 #                    skews every other board: measure TqLettertypen on its own.
@@ -89,5 +91,28 @@ unfont)
 	json assistant-mark '{"enabled":true,"organisation":"Municipality of Zuiddrecht","logo":""}'
 	# TqEmailDocumenten draws the email template on (writes mail_template_class).
 	json email-theming '{"enabled":true,"orgName":"Municipality of Zuiddrecht","accessibilityUrl":"","privacyUrl":""}'
+	# TqGroepen draws four mapped groups, the first two delegated. TqPersoonlijk is
+	# the subadmin of those two: Anouk Bakker, measured with --login groupadmin
+	# (COMPDIFF_GROUPADMIN_USER=anouk, COMPDIFF_GROUPADMIN_PASSWORD=$GROUPADMIN_PASS).
+	GROUPADMIN_PASS=${GROUPADMIN_PASS:-Zuiddrecht-groepen-2026}
+	ocs() { api -X POST "$BASE/ocs/v2.php/cloud/$1?format=json" "${@:2}"; }
+	for group in 'woo-informatie|Woo and information' 'jongerenraad|Youth council' \
+		'participatie|Participation team' 'toegankelijkheid|Accessibility'; do
+		ocs groups --data-urlencode "groupid=${group%%|*}" --data-urlencode "displayname=${group#*|}"
+	done
+	ocs users --data-urlencode 'userid=anouk' --data-urlencode "password=$GROUPADMIN_PASS" \
+		--data-urlencode 'displayName=Anouk Bakker' --data-urlencode 'groups[]=woo-informatie' \
+		--data-urlencode 'groups[]=jongerenraad'
+	for group in woo-informatie jongerenraad; do
+		ocs users/anouk/subadmins --data-urlencode "groupid=$group"
+	done
+	# The block's endpoints need the delegated setting (Administration privileges).
+	api -H 'Content-Type: application/json' -X POST "$BASE/index.php/apps/settings/settings/authorizedgroups/saveSettings" \
+		-d '{"newGroups":[{"gid":"woo-informatie"},{"gid":"jongerenraad"}],"class":"OCA\\Thematiq\\Settings\\GroupHouseStyle"}'
+	json group-theming '{"mapping":[
+		{"group":"woo-informatie","tokenSet":"zuiddrecht","delegated":true,"allowedTokenSets":["zuiddrecht","hoog-contrast"]},
+		{"group":"jongerenraad","tokenSet":"custom-zuiddrecht-elections","delegated":true,"allowedTokenSets":["zuiddrecht","custom-zuiddrecht-elections"]},
+		{"group":"participatie","tokenSet":"custom-zuiddrecht-koningsdag"},
+		{"group":"toegankelijkheid","tokenSet":"hoog-contrast"}]}'
 	;;
 esac
