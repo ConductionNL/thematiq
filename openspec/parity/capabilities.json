@@ -840,7 +840,7 @@
 		"lasuite-parity": {
 			"board": [
 				"TqTheming",
-				"TqLettertypen"
+				"TqFonts"
 			]
 		},
 		"workplace-layout": {
@@ -894,7 +894,7 @@
 		"nl-design": {
 			"board": [
 				"TqTheming",
-				"TqComponenten"
+				"TqComponents"
 			]
 		}
 	},
@@ -960,7 +960,7 @@
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
 					"TqTheming",
-					"NcThema"
+					"NcTheme"
 				]
 			}
 		},
@@ -1001,7 +1001,7 @@
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
 					"TqTheming",
-					"NcThema"
+					"NcTheme"
 				]
 			}
 		},
@@ -1116,7 +1116,7 @@
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
 					"TqTheming",
-					"TqLettertypen"
+					"TqFonts"
 				]
 			}
 		},
@@ -1231,7 +1231,7 @@
 			"featureConfidence": "medium",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqTerugNaarNextcloud"
+				"board": "TqBackToNextcloud"
 			}
 		},
 		{
@@ -1268,7 +1268,7 @@
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
 					"TqTheming",
-					"TqSetUploaden"
+					"TqUploadSet"
 				]
 			}
 		},
@@ -1416,7 +1416,7 @@
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
 					"TqTheming",
-					"TqNieuwThema"
+					"TqNewTheme"
 				]
 			}
 		},
@@ -1456,7 +1456,7 @@
 			"note": "The only outbound network call this app makes at all is the opt-in upstream-freshness check against api.github.com (templates/settings/admin.php:527); there is no marketplace/gallery browse-and-download feature.",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqGalerij"
+				"board": "TqGallery"
 			}
 		},
 		{
@@ -1532,7 +1532,7 @@
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
 					"TqTheming",
-					"TqTokensetToepassen"
+					"TqApplyTokenSet"
 				]
 			}
 		},
@@ -1568,7 +1568,7 @@
 			"featureConfidence": "high",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqTokensetToepassen"
+				"board": "TqApplyTokenSet"
 			}
 		},
 		{
@@ -1604,7 +1604,7 @@
 			"note": "Nextcloud core theming (primary/background colour, logo) inside the same dialog is one bulk 'also update Nextcloud theming' checkbox (js/admin.js:3095-3097), not per-field.",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqTokensetToepassen"
+				"board": "TqApplyTokenSet"
 			}
 		},
 		{
@@ -1642,7 +1642,7 @@
 			"featureConfidence": "medium",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqTokensetToepassen"
+				"board": "TqApplyTokenSet"
 			}
 		},
 		{
@@ -1752,7 +1752,7 @@
 			"featureConfidence": "high",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqVoorbeeldSessie"
+				"board": "TqPreviewSession"
 			}
 		},
 		{
@@ -1787,7 +1787,7 @@
 			"featureConfidence": "high",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqVoorbeeldSessie"
+				"board": "TqPreviewSession"
 			}
 		},
 		{
@@ -1826,8 +1826,8 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"TqVoorbeeldSessie",
-					"TqTokensetToepassen"
+					"TqPreviewSession",
+					"TqApplyTokenSet"
 				]
 			}
 		},
@@ -1866,7 +1866,7 @@
 			"featureConfidence": "high",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqVoorbeeldSessie"
+				"board": "TqPreviewSession"
 			}
 		},
 		{
@@ -1904,7 +1904,7 @@
 			"featureConfidence": "high",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqComponenten"
+				"board": "TqComponents"
 			}
 		},
 		{
@@ -2013,7 +2013,7 @@
 			"featureConfidence": "medium",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqWissels"
+				"board": "TqSwitches"
 			}
 		},
 		{
@@ -2050,8 +2050,8 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"TqLogboek",
-					"TqVersieHerstellen"
+					"TqLog",
+					"TqRestoreVersion"
 				]
 			}
 		},
@@ -2087,7 +2087,7 @@
 			"featureConfidence": "high",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqTerugNaarNextcloud"
+				"board": "TqBackToNextcloud"
 			}
 		},
 		{
@@ -2127,7 +2127,7 @@
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
 					"TqTheming",
-					"NcThema"
+					"NcTheme"
 				]
 			}
 		},
@@ -2164,8 +2164,8 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"TqEigenSets",
-					"TqSetUploaden"
+					"TqOwnSets",
+					"TqUploadSet"
 				]
 			}
 		},
@@ -2203,8 +2203,8 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"TqEigenSets",
-					"TqSetUploaden"
+					"TqOwnSets",
+					"TqUploadSet"
 				]
 			}
 		},
@@ -2243,7 +2243,7 @@
 			"featureConfidence": "high",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqSetUploaden"
+				"board": "TqUploadSet"
 			}
 		},
 		{
@@ -2279,7 +2279,7 @@
 			"note": "Fail-closed reject, not silent stripping: the whole declaration is refused rather than laundered.",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqSetUploaden"
+				"board": "TqUploadSet"
 			}
 		},
 		{
@@ -2317,7 +2317,7 @@
 			"featureConfidence": "high",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqEigenSets"
+				"board": "TqOwnSets"
 			}
 		},
 		{
@@ -2352,7 +2352,7 @@
 			"featureConfidence": "high",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqEigenSets"
+				"board": "TqOwnSets"
 			}
 		},
 		{
@@ -2427,7 +2427,7 @@
 			"featureConfidence": "high",
 			"note": "Added 2026-10-14 for wave T of the OpenProject plugin parity map: add, never remove.",
 			"screen": {
-				"board": "TqSetUploaden"
+				"board": "TqUploadSet"
 			}
 		},
 		{
@@ -2540,8 +2540,8 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"TqEigenSets",
-					"TqSetUploaden"
+					"TqOwnSets",
+					"TqUploadSet"
 				]
 			}
 		},
@@ -2577,7 +2577,7 @@
 			"featureConfidence": "high",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqComponenten"
+				"board": "TqComponents"
 			}
 		},
 		{
@@ -2612,7 +2612,7 @@
 			"featureConfidence": "high",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqComponenten"
+				"board": "TqComponents"
 			}
 		},
 		{
@@ -2647,7 +2647,7 @@
 			"featureConfidence": "high",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqComponenten"
+				"board": "TqComponents"
 			}
 		},
 		{
@@ -2682,7 +2682,7 @@
 			"featureConfidence": "high",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqComponenten"
+				"board": "TqComponents"
 			}
 		},
 		{
@@ -2722,8 +2722,8 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"TqComponenten",
-					"TqOverridesOpslaan"
+					"TqComponents",
+					"TqSaveOverrides"
 				]
 			}
 		},
@@ -2754,15 +2754,15 @@
 			"source": "board-canon-2026-11-13",
 			"note": "Added for decision 406 (boards that draw a feature no spec has are canon). Competitor columns not read for this row.",
 			"evidence": {
-				"nextcloud-theming": "not checked: row added on 2026-11-13 from the TqNieuwThema board; this system was not read for it",
-				"m365-branding": "not checked: row added on 2026-11-13 from the TqNieuwThema board; this system was not read for it",
-				"opendesk": "not checked: row added on 2026-11-13 from the TqNieuwThema board; this system was not read for it",
-				"liferay-dxp": "not checked: row added on 2026-11-13 from the TqNieuwThema board; this system was not read for it",
-				"tokens-studio": "not checked: row added on 2026-11-13 from the TqNieuwThema board; this system was not read for it"
+				"nextcloud-theming": "not checked: row added on 2026-11-13 from the TqNewTheme board; this system was not read for it",
+				"m365-branding": "not checked: row added on 2026-11-13 from the TqNewTheme board; this system was not read for it",
+				"opendesk": "not checked: row added on 2026-11-13 from the TqNewTheme board; this system was not read for it",
+				"liferay-dxp": "not checked: row added on 2026-11-13 from the TqNewTheme board; this system was not read for it",
+				"tokens-studio": "not checked: row added on 2026-11-13 from the TqNewTheme board; this system was not read for it"
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "TqNieuwThema"
+				"board": "TqNewTheme"
 			}
 		},
 		{
@@ -2801,8 +2801,8 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"TqComponenten",
-					"TqOverridesUploaden"
+					"TqComponents",
+					"TqUploadOverrides"
 				]
 			}
 		},
@@ -2841,7 +2841,7 @@
 			"featureConfidence": "high",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqEigenCss"
+				"board": "TqOwnCss"
 			}
 		},
 		{
@@ -2877,7 +2877,7 @@
 			"note": "It is fail-closed reject-all-or-nothing, documented in the class docblock as deliberately not stripping the offending fragment (would silently mutate CSS the admin never reviewed); the row's 'cleaned' is satisfied by rejection with reasons, not by silent stripping.",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqEigenCss"
+				"board": "TqOwnCss"
 			}
 		},
 		{
@@ -2912,7 +2912,7 @@
 			"featureConfidence": "high",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqComponenten"
+				"board": "TqComponents"
 			}
 		},
 		{
@@ -2951,7 +2951,7 @@
 			"note": "Corrections round 8 (2026-09-28) found translucent colours derived as opaque and 8-digit hex skipped (thematiq#696); fixed since, the dark palette keeps the alpha.",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqDonker"
+				"board": "TqDark"
 			}
 		},
 		{
@@ -2991,8 +2991,8 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"TqComponenten",
-					"TqSetUploaden"
+					"TqComponents",
+					"TqUploadSet"
 				]
 			}
 		},
@@ -3063,8 +3063,8 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"TqMerkenKiezen",
-					"TqEigenSets"
+					"TqChooseBrands",
+					"TqOwnSets"
 				]
 			}
 		},
@@ -3133,7 +3133,7 @@
 			"featureConfidence": "medium",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqBundel"
+				"board": "TqBundle"
 			}
 		},
 		{
@@ -3201,7 +3201,7 @@
 			"featureConfidence": "high",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqEigenSets"
+				"board": "TqOwnSets"
 			},
 			"note": "Follow-up work in brand-form-action-colour (linked 12 Nov 2026, decision 395)."
 		},
@@ -3240,7 +3240,7 @@
 			"featureConfidence": "high",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqLettertypen"
+				"board": "TqFonts"
 			}
 		},
 		{
@@ -3313,7 +3313,7 @@
 			"featureConfidence": "high",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqLettertypen"
+				"board": "TqFonts"
 			}
 		},
 		{
@@ -3348,7 +3348,7 @@
 			"featureConfidence": "high",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqLettertypen"
+				"board": "TqFonts"
 			}
 		},
 		{
@@ -3383,7 +3383,7 @@
 			"featureConfidence": "high",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqLettertypen"
+				"board": "TqFonts"
 			},
 			"note": "The listing scenario of Font Management Lifecycle is in the main spec (closing-round-scenarios, archived 17 Nov 2026) (12 Nov 2026 coverage audit)."
 		},
@@ -3457,7 +3457,7 @@
 			"featureConfidence": "high",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqLettertypen"
+				"board": "TqFonts"
 			}
 		},
 		{
@@ -3493,7 +3493,7 @@
 			"note": "Family and the three weights are editable in the override editor; sizes come from the house style's own tokens and are not editor overrides, as the requirement in house-style-font-size-and-weight says.",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqComponenten"
+				"board": "TqComponents"
 			}
 		},
 		{
@@ -3560,7 +3560,7 @@
 			"note": "Functions as a de facto library of the instance's own uploads, not a curated organisation-wide catalogue independent of upload.",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqLettertypen"
+				"board": "TqFonts"
 			}
 		},
 		{
@@ -3596,7 +3596,7 @@
 			"note": "Sync is opt-in per switch: the admin sees a diff dialog and confirms before the logo actually changes, it is not silent.",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqThemingBijwerken"
+				"board": "TqUpdateTheming"
 			}
 		},
 		{
@@ -3634,7 +3634,7 @@
 			"featureConfidence": "high",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqThemingBijwerken"
+				"board": "TqUpdateTheming"
 			}
 		},
 		{
@@ -3742,7 +3742,7 @@
 			"note": "Entirely a core Nextcloud feature; thematiq neither syncs a favicon per token set nor blocks the core one.",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqThemingBijwerken"
+				"board": "TqUpdateTheming"
 			}
 		},
 		{
@@ -3959,7 +3959,7 @@
 			"note": "Decided no 2026-09-28: Single competitor rated yes (Microsoft 365 branding), no demand row, outside the core area (catalogue and apply). The half-built plumbing stays as it is; finishing it is a small change if Ruben overrules. Nextcloud core also has only a single logo slot (nextcloud/server#47357, cited in the code's own comment), which is why this needed its own CSS-based path in the first place; that path is real code with no data ever flowing through it.",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqDonker"
+				"board": "TqDark"
 			}
 		},
 		{
@@ -4402,7 +4402,7 @@
 			"note": "A documented past defect (now fixed) is preserved in the code's own comment: a stale namespace in the occ command silently disabled branded email until OC\\Mail\\Mailer's class_exists() guard was traced (lib/Service/EmailThemingService.php:53-64).",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqEmailDocumenten"
+				"board": "TqEmailDocuments"
 			}
 		},
 		{
@@ -4437,7 +4437,7 @@
 			"featureConfidence": "high",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqEmailDocumenten"
+				"board": "TqEmailDocuments"
 			}
 		},
 		{
@@ -4510,7 +4510,7 @@
 			"featureConfidence": "high",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqBasistokens"
+				"board": "TqBaseTokens"
 			}
 		},
 		{
@@ -4582,7 +4582,7 @@
 			"note": "The status token list lives once, in lib/Service/TokenRegistry.php getStatusTokens(). The orphaned duplicate lib/Service/StatusTokens.php, and its Login/Content/Typography siblings, were removed for #665.",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqComponenten"
+				"board": "TqComponents"
 			}
 		},
 		{
@@ -4789,7 +4789,7 @@
 			"featureConfidence": "high",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqMerkPerApp"
+				"board": "TqBrandPerApp"
 			}
 		},
 		{
@@ -4828,7 +4828,7 @@
 			"note": "Per-group theming covers only which token-set CSS stack is injected; core theming values (logo/primary/background) stay instance-global by design (GroupThemingService.php:51-55 docblock).",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqGroepen"
+				"board": "TqGroups"
 			}
 		},
 		{
@@ -4863,7 +4863,7 @@
 			"featureConfidence": "high",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqGroepen"
+				"board": "TqGroups"
 			}
 		},
 		{
@@ -4974,7 +4974,7 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"TqDonker",
+					"TqDark",
 					"TqTheming"
 				]
 			}
@@ -5138,7 +5138,7 @@
 			"note": "warning only, upload always succeeds regardless of contrast result (see acc-block-inaccessible).",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqSetUploaden"
+				"board": "TqUploadSet"
 			}
 		},
 		{
@@ -5210,7 +5210,7 @@
 			"note": "gate is real: it fails if a documented-AA set stops meeting AA or the generated report drifts from committed docs/reference/contrast-report.md.",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqTokensetToepassen"
+				"board": "TqApplyTokenSet"
 			}
 		},
 		{
@@ -5284,7 +5284,7 @@
 			"note": "Decided no 2026-09-28: No competitor rated yes, no demand row, outside the core area (catalogue and apply). The half-built plumbing stays as it is; finishing it is a small change if Ruben overrules. the capability exists end-to-end via occ (see acc-compliance-cli, same ComplianceReportService, byte-identical output per the command's own docblock) but the admin panel has no download button for it, so as a UI feature it is unreached.",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqContrastrapport"
+				"board": "TqContrastReport"
 			}
 		},
 		{
@@ -5430,7 +5430,7 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"TqDonker",
+					"TqDark",
 					"TqLayout"
 				]
 			}
@@ -5541,7 +5541,7 @@
 			"note": "origin:competitor row, answered yes: real, working, three separate stylesheets covering login/app chrome, the settings page and the preview widgets.",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqBeweging"
+				"board": "TqMotion"
 			}
 		},
 		{
@@ -5620,7 +5620,7 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"TqSetUploaden",
+					"TqUploadSet",
 					"TqTheming"
 				]
 			},
@@ -5824,7 +5824,7 @@
 			"featureConfidence": "high",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqLogboek"
+				"board": "TqLog"
 			}
 		},
 		{
@@ -5859,7 +5859,7 @@
 			"featureConfidence": "high",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqLogboek"
+				"board": "TqLog"
 			}
 		},
 		{
@@ -5933,7 +5933,7 @@
 			"featureConfidence": "high",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqBundel"
+				"board": "TqBundle"
 			}
 		},
 		{
@@ -6046,7 +6046,7 @@
 			"note": "origin:competitor row, answered no as a normal finding. The closest thing is occ config:export/import (see gov-otap-cli), which is a file, not deployment-config-as-code (e.g. Helm values).",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqBundel"
+				"board": "TqBundle"
 			}
 		},
 		{
@@ -6190,7 +6190,7 @@
 			"note": "the information is real and reasonably complete for the bundled fonts (Fira Sans, Inter, Marianne) and the two logo/icon families, but it is spread across three separate docs pages rather than a single consolidated 'licences' page in the product. Follow-up work in shipped-set-licences (linked 12 Nov 2026, decision 395).",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqLettertypen"
+				"board": "TqFonts"
 			}
 		},
 		{
@@ -6303,7 +6303,7 @@
 			"featureConfidence": "high",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqGalerij"
+				"board": "TqGallery"
 			}
 		},
 		{
@@ -6338,7 +6338,7 @@
 			"featureConfidence": "high",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqGalerij"
+				"board": "TqGallery"
 			}
 		},
 		{
@@ -6374,7 +6374,7 @@
 			"note": "Minor: one notify() call at js/admin.js:5282-5284 uses the l10n domain 'nldesign' instead of 'thematiq' for the enabled-confirmation toast, so that one string will not be translated (falls back to the raw English key); does not affect the feature's function.",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqGalerij"
+				"board": "TqGallery"
 			}
 		},
 		{
@@ -6413,7 +6413,7 @@
 			"note": "Owner is thematiq's ThemingService, but the values it writes are consumed by Nextcloud core's own theming (OCA\\Theming), so provider is recorded as nextcloud for the sink; thematiq is the driver.",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqThemingBijwerken"
+				"board": "TqUpdateTheming"
 			}
 		},
 		{
@@ -6452,7 +6452,7 @@
 			"note": "This is editing in the sense of accepting or rejecting the proposed sync as a whole (one bulk checkbox, js/admin.js:3097), driven by picking a token set; there is no free-text field to type an arbitrary custom primary colour independent of any token set.",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqThemingBijwerken"
+				"board": "TqUpdateTheming"
 			}
 		},
 		{
@@ -7125,7 +7125,7 @@
 			"note": "Small but visible: text selection in the house colour is one more place where the brand shows without breaking contrast.",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqComponenten"
+				"board": "TqComponents"
 			}
 		},
 		{
@@ -7231,7 +7231,7 @@
 			"originUrl": "https://gitlab.opencode.de/bmi/opendesk/deployment/opendesk/-/blob/v1.18.2/CHANGELOG.md",
 			"note": "Built 2026-10-14 (wave T of the OpenProject plugin parity map). Reopened 2026-10-12 (Ruben): add, never remove. An Android home screen keeps Nextcloud's manifest icon, which the theming app writes from the favicon. Before: decided no 2026-09-28.",
 			"screen": {
-				"board": "TqMerkPerApp"
+				"board": "TqBrandPerApp"
 			}
 		},
 		{
@@ -7272,7 +7272,7 @@
 			"note": "TenderNed 407031 (Gemeente Gulpen-Wittem, Zaaksysteem, 2026-01-06) requires one look-and-feel in the house style for all users with a clear difference between test and production; requirement 23655 in the intelligence database.",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqOmgevingsmarkering"
+				"board": "TqEnvironmentMarker"
 			}
 		},
 		{
@@ -7315,7 +7315,7 @@
 			"note": "Demand from tenders: TenderNed 404703 (Hilversum VTH, 2025-12-12), 415897 (FUMO, 2026-03-13) and 298070 (BUCH, several house styles per municipality) require generated documents in the house style. openDesk added OpenProject PDF export branding in 1.18.0.",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqEmailDocumenten"
+				"board": "TqEmailDocuments"
 			}
 		},
 		{
@@ -7357,8 +7357,8 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"TqTokenUitfaseren",
-					"TqEigenTokens"
+					"TqDeprecateToken",
+					"TqOwnTokens"
 				]
 			}
 		},
@@ -7461,7 +7461,7 @@
 			"note": "motion tokens are what a theme needs to honour reduced-motion preferences consistently across apps Corrections round 8 (2026-09-28): the two editor duration tokens do not reach the theme transitions, thematiq#697; rating kept because partial already reflects two untyped duration tokens and no easing token, and those tokens still reach Nextcloud components.",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqBeweging"
+				"board": "TqMotion"
 			}
 		},
 		{
@@ -7536,8 +7536,8 @@
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
 					"TqTheming",
-					"TqEigenSets",
-					"TqSetUploaden"
+					"TqOwnSets",
+					"TqUploadSet"
 				]
 			}
 		},
@@ -7579,7 +7579,7 @@
 			"note": "a broken alias falls back to an unreadable default in every app that consumes the style",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqSetUploaden"
+				"board": "TqUploadSet"
 			}
 		},
 		{
@@ -7728,8 +7728,8 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"TqGroepen",
-					"TqPersoonlijk"
+					"TqGroups",
+					"TqPersonal"
 				]
 			}
 		},
@@ -7773,7 +7773,7 @@
 			"note": "Public servants must be able to tell a sanctioned assistant from a look-alike; a brand mark in the assistant is a trust signal.",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqAiAssistent"
+				"board": "TqAiAssistant"
 			}
 		},
 		{
@@ -7921,7 +7921,7 @@
 			"note": "Shows branding spreading per app with its own brand center, the fragmentation a single instance-wide theme avoids.",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqMerkPerApp"
+				"board": "TqBrandPerApp"
 			}
 		},
 		{
@@ -7962,7 +7962,7 @@
 			"note": "a ministry or shared service can own one brand for many sites without giving each site admin edit rights",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqGroepen"
+				"board": "TqGroups"
 			}
 		},
 		{
@@ -8003,7 +8003,7 @@
 			"note": "moving a full house style between environments or tenants in one unit is what OTAP governance needs",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqBundel"
+				"board": "TqBundle"
 			}
 		},
 		{
@@ -8074,8 +8074,8 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"TqComponenten",
-					"TqDonker"
+					"TqComponents",
+					"TqDark"
 				]
 			}
 		},
@@ -8115,8 +8115,8 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"TqTokenToevoegen",
-					"TqEigenTokens"
+					"TqAddToken",
+					"TqOwnTokens"
 				]
 			}
 		},
@@ -8155,7 +8155,7 @@
 			"note": "brand overlays and translucent surfaces can stay inside the token set; origin is the style book documentation because no Liferay release-notes page naming this change was found",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqComponenten"
+				"board": "TqComponents"
 			}
 		},
 		{
@@ -8196,7 +8196,7 @@
 			"note": "component builders for a municipal design system need to see the real brand while building",
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "TqEigenComponent"
+				"board": "TqOwnComponent"
 			}
 		},
 		{
@@ -8236,8 +8236,8 @@
 			"note": "Added on 12 Nov 2026 in the closing round (decision 395); change action-colour-token archived 17 Nov 2026 after the live check on NC 34 (main button in the action colour, checkbox and progress bar in the primary).",
 			"screen": {
 				"board": [
-					"TqComponenten",
-					"TqEigenSets"
+					"TqComponents",
+					"TqOwnSets"
 				]
 			}
 		},

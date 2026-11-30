@@ -13,4 +13,4 @@ The nldesign defaults SHALL give `--nldesign-component-form-select-border-color`
 #### Scenario: the board view's selects
 
 - **GIVEN** the Zuiddrecht set, which sets no select border of its own
-- **THEN** the DqWerkbord "Zaaktype:" select has the border `rgb(130, 138, 149)`, the same as a text box
+- **THEN** the DqWorkBoard "Zaaktype:" select has the border `rgb(130, 138, 149)`, the same as a text box

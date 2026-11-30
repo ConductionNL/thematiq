@@ -3,7 +3,7 @@
  *
  * Unit tests for js/admin.js: the delegate toggle of each group mapping row,
  * its allowed sets as pills, and the Delegated to sub-admins card that edits
- * them, as the TqGroepen board draws it (openspec/specs/per-group-theming/spec.md).
+ * them, as the TqGroups board draws it (openspec/specs/per-group-theming/spec.md).
  * Harness copied from admin-group-theming.spec.js.
  *
  * SPDX-License-Identifier: EUPL-1.2
@@ -214,7 +214,62 @@ describe('admin.js group delegation', () => {
 
 		document.getElementById('nldesign-group-theming-add').click()
 		const added = document.querySelectorAll('.nldesign-group-theming-row')[1]
-		expect(added.querySelector('select[data-field="group"]')).not.toBeNull()
+		const search = added.querySelector('input[role="combobox"][data-field="group"]')
+		expect(search).not.toBeNull()
+		expect(added.querySelector('select[data-field="group"]')).toBeNull()
+	})
+
+	it('finds a new row\'s group by search, leaving out groups already linked', async () => {
+		buildDom()
+		installFetchRouter([
+			[
+				'/settings/group-theming',
+				'GET',
+				{ mapping: [{ group: 'gemeente-b', tokenSet: 'utrecht' }], groups: GROUPS, tokenSets: TOKEN_SETS },
+			],
+		])
+
+		await loadAdminScript()
+
+		document.getElementById('nldesign-group-theming-add').click()
+		const added = document.querySelectorAll('.nldesign-group-theming-row')[1]
+		const search = added.querySelector('input[role="combobox"]')
+		search.value = 'gemeente'
+		search.dispatchEvent(new Event('input'))
+
+		const list = document.getElementById(search.getAttribute('aria-controls'))
+		expect(list.hidden).toBe(false)
+		expect(search.getAttribute('aria-expanded')).toBe('true')
+		const options = Array.from(list.querySelectorAll('[role="option"]')).map((o) => o.textContent)
+		expect(options).not.toContain('Gemeente B')
+		expect(options.length).toBeGreaterThan(0)
+		expect(list.querySelector('[role="none"]').textContent).toContain('Groups already linked are not listed.')
+
+		search.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }))
+		expect(list.hidden).toBe(true)
+		expect(search.value).toBe(options[0])
+	})
+
+	it('refuses to save while a new row has no group', async () => {
+		buildDom()
+		installFetchRouter([
+			[
+				'/settings/group-theming',
+				'GET',
+				{ mapping: [], groups: GROUPS, tokenSets: TOKEN_SETS },
+			],
+			['/settings/group-theming', 'POST', { status: 'ok', mapping: [] }],
+		])
+
+		await loadAdminScript()
+
+		document.getElementById('nldesign-group-theming-add').click()
+		document.getElementById('nldesign-group-theming-save').click()
+		await Promise.resolve()
+
+		expect(document.getElementById('nldesign-group-theming-feedback').textContent).toBe('Choose a group for row 1.')
+		const posts = global.fetch.mock.calls.filter(([, options]) => options && options.method === 'POST')
+		expect(posts).toHaveLength(0)
 	})
 
 	it('delegates a row starting from its current set, and saves the fields', async () => {

@@ -1,7 +1,7 @@
 /**
  * Header style "workplace": the Quick add button in the top bar, before the
  * bell, on every page, as the apps menu button is (boards MlInbox, ClWeek,
- * TbBoard, AppMenuSnelacties). No app gets a button of its own. A 44px round
+ * TbBoard, AppMenuQuickActions). No app gets a button of its own. A 44px round
  * button with a plus opens a menu of what the person can create.
  *
  * The menu lists the apps menu's own Create actions

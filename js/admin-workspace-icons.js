@@ -45,7 +45,10 @@
 			{
 				kind: 'mobile-logo',
 				label: t('thematiq', 'Mobile logo'),
-				hint: t('thematiq', 'PNG, JPEG, WebP or SVG, up to 1 MB.'),
+				hint: t(
+					'thematiq',
+					'PNG, JPEG, WebP or SVG without script, at most 1 MB. In the header on a narrow screen.',
+				),
 				accept: 'image/png,image/jpeg,image/webp,image/svg+xml',
 			},
 			{
@@ -53,7 +56,7 @@
 				label: t('thematiq', 'Home screen icon'),
 				hint: t(
 					'thematiq',
-					'A square PNG of at least 120 by 120 pixels; 180 by 180 is best.',
+					'A square PNG of at least 120 by 120 pixels; 180 by 180 is best. At most 1 MB.',
 				),
 				accept: 'image/png',
 			},
@@ -72,7 +75,7 @@
 			})
 		}
 
-		function row(item, url) {
+		function row(item, url, fileName) {
 			var id = 'nldesign-workspace-icons-' + item.kind
 			var wrap = document.createElement('div')
 			wrap.className = 'nldesign-workspace-icons__row'
@@ -130,6 +133,13 @@
 				)
 			})
 			wrap.appendChild(label)
+			// The uploaded file's name as a pill under the hint, as TqBrandPerApp draws it.
+			if (url && fileName) {
+				var file = document.createElement('span')
+				file.className = 'nldesign-app-brand-logo nldesign-workspace-icons__file'
+				file.textContent = fileName
+				wrap.appendChild(file)
+			}
 			wrap.appendChild(preview)
 			wrap.appendChild(input)
 			wrap.appendChild(pick)
@@ -139,7 +149,7 @@
 				remove.className = 'button'
 				remove.id = id + '-remove'
 				remove.setAttribute('aria-labelledby', remove.id + ' ' + label.id)
-				remove.textContent = t('thematiq', 'Remove image')
+				remove.textContent = t('thematiq', 'Remove')
 				remove.addEventListener('click', function () {
 					request(base + '/' + item.kind, { method: 'DELETE' }).then(
 						function (result) {
@@ -159,9 +169,12 @@
 		function load() {
 			return request(base).then(function (result) {
 				var status = result.ok ? result.body : {}
+				var names = status.names || {}
 				list.textContent = ''
 				kinds.forEach(function (item) {
-					list.appendChild(row(item, status[item.kind] || null))
+					list.appendChild(
+						row(item, status[item.kind] || null, names[item.kind] || null),
+					)
 				})
 			})
 		}

@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  *
- * The Contrast report panel (js/admin-contrast-panel.js, the TqContrastrapport
+ * The Contrast report panel (js/admin-contrast-panel.js, the TqContrastReport
  * board): totals, pairs with example, ratio, standard and verdict, the about
  * card, the header line and its downloads.
  *

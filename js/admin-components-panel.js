@@ -1,7 +1,7 @@
 /**
- * Components and tokens (the TqComponenten board), the panel of the Theming
+ * Components and tokens (the TqComponents board), the panel of the Theming
  * page at #components; #components/own opens it on Your components (the
- * TqEigenComponent board). The instrument itself, the component selector, the
+ * TqOwnComponent board). The instrument itself, the component selector, the
  * preview and the token editor (js/playground.js over admin.js's editor), is
  * lent to the panel while it is open and given back when it closes, so it
  * saves exactly as on the overview. The header carries Download, a More menu

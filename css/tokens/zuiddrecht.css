@@ -271,7 +271,7 @@
 	--nldesign-website-badge-border-radius: 14px;
 	/* 28px high with its 2px padding and 1px edge: 15px text in 600, 12px
 	 * either side
-	 * (Machtigingen "Wacht op antwoord", MijnTaken "Nog 3 dagen"). */
+	 * (Authorisations "Wacht op antwoord", MyTasks "Nog 3 dagen"). */
 	--nldesign-website-badge-font-size: 15px;
 	--nldesign-website-badge-line-height: 22px;
 	--nldesign-website-badge-padding-inline: 12px;
@@ -296,16 +296,16 @@
 	--nldesign-website-card-border-color: #D3D8DF;
 
 	/* THE PUBLIC SITE (openspec/changes/zuiddrecht-site-page-title-notice-surface),
-	 * as the Kop, Home and Contentpagina boards draw it. Read by
+	 * as the Header, Home and ContentPage boards draw it. Read by
 	 * css/public-bridge.css and by the portal's own site stylesheet only.
 	 * A content page's title: 44px (2.75rem) on a 1.15 line, said for the h1
 	 * the site draws above the page's own heading scale. The lead paragraph
-	 * under it is 21px (Contentpagina), the running text 17px. */
+	 * under it is 21px (ContentPage), the running text 17px. */
 	--nldesign-website-page-title-size: 2.75rem;
 	--nldesign-website-page-title-line-height: 1.15;
 	--nldesign-website-lead-font-size: 21px;
 	--nldesign-website-content-font-size: 17px;
-	/* The site's columns (Kop, Home, Contentpagina): the page 1328px wide
+	/* The site's columns (Header, Home, ContentPage): the page 1328px wide
 	 * with a 24px gutter, so the content is 1280px; the header's row is the
 	 * same 1280px with no gutter of its own, and a band that opens a page is
 	 * 1280px too. */
@@ -315,10 +315,10 @@
 	--nldesign-website-header-max-width: 1280px;
 	--nldesign-website-header-gutter: 0px;
 	/* The menu item on screen: a blue bar in the red line under the menu
-	 * (Kop), not above it. */
+	 * (Header), not above it. */
 	--nldesign-website-nav-current-in-line: 1;
 	--nldesign-website-nav-current-color: #3669A5;
-	/* Buttons on the site are semibold (Kop "Mijn Zuiddrecht", Home). */
+	/* Buttons on the site are semibold (Header "Mijn Zuiddrecht", Home). */
 	--nldesign-website-button-font-weight: 600;
 	/* The site's grey text is darker than the workplace's #5E6168: #4A4A4A,
 	 * 8.86:1 on white, 8.19:1 on the site's surface #F4F6F9 and 6.83:1 on
@@ -335,7 +335,7 @@
 	 * the workplace's #F5F6F8. Ink on it 16.08:1, muted text 5.73:1, the
 	 * link blue 5.21:1 and the dark red 7.58:1. */
 	--nldesign-color-surface: #F4F6F9;
-	/* The attention strip ("Let op" on the Home and MijnOverzicht boards):
+	/* The attention strip ("Let op" on the Home and MyOverview boards):
 	 * a soft yellow with an amber border and ink on it, 15.95:1. The plain
 	 * notice above stays light blue; the boards draw both. */
 	--nldesign-website-attention-background-color: #FFF4DE;

@@ -437,7 +437,7 @@ assistive technology) and the hint. With at least one link, Nextcloud's "Back to
 give way to them; without links it MUST stay. A failure MUST be logged and MUST leave Nextcloud's page.
 
 #### Scenario: Zuiddrecht's not-found page
-@e2e exclude Live-checked on :8080 against the NietGevonden board with screens-diff.mjs --no-login; unit: vitest tests/vitest/notFound.spec.js
+@e2e exclude Live-checked on :8080 against the NotFound board with screens-diff.mjs --no-login; unit: vitest tests/vitest/notFound.spec.js
 - GIVEN the token set `zuiddrecht` and a Dutch browser
 - WHEN a page that does not exist is opened
 - THEN the card MUST show "Foutcode 404", "Pagina niet gevonden", the explanation, "Of ga verder naar" and "De homepage"
@@ -528,7 +528,7 @@ MUST follow with the drag hint, the hint and, when Nextcloud shows a "more apps"
 - WHEN it renders
 - THEN no apps menu state and no script MUST be emitted
 
-### Requirement: The workplace header lays the bar out as DqKop
+### Requirement: The workplace header lays the bar out as DqHeader
 
 While the header style resolves to `workplace`, the bar MUST be padded 14px at the start and 20px at
 the end with no gap between its parts. The search field MUST be 560px wide and centred in the bar's
@@ -543,8 +543,8 @@ colour MUST stand before the person. A brand block an app draws at the start of 
 caption in the muted text colour and its divider in the border colour. Every colour MUST read a
 token.
 
-#### Scenario: The bar of DqZaken
-@e2e exclude Static file check: tests/vitest/headerWorkplace.spec.js; the live check is the top-bar pixel diff against dossiq/DqZaken
+#### Scenario: The bar of DqCases
+@e2e exclude Static file check: tests/vitest/headerWorkplace.spec.js; the live check is the top-bar pixel diff against dossiq/DqCases
 - GIVEN the workplace header style and a 1440px window
 - WHEN a dossiq page renders
 - THEN the search field MUST start at 437px, and the bell, the contacts menu, the divider and the person MUST follow at the end of the bar
@@ -594,7 +594,7 @@ Thematiq SHALL show, in the unified search field of a page of an app, the theme'
 `search_placeholder`, else the theme's default, each translated through the owning catalogue; and SHALL leave
 Nextcloud's words when none is set or a failure occurs.
 
-#### Scenario: DqKop
+#### Scenario: DqHeader
 
 - **WHEN** dossiq declares `search_placeholder` "Search cases, documents or contacts" and a Dutch user opens a dossiq page
 - **THEN** the search field reads "Zoek zaken, documenten of contacten"
@@ -638,7 +638,7 @@ left alone.
 - THEN the selected folder MUST be the accent on its tint, as in Files and dossiq
 
 #### Scenario: dossiq takes the shared rows
-@e2e exclude compdiff dossiq/DqZaken; the shared rules carry no app class (tests/vitest/workplaceLayout.spec.js)
+@e2e exclude compdiff dossiq/DqCases; the shared rules carry no app class (tests/vitest/workplaceLayout.spec.js)
 - GIVEN the Zuiddrecht set and a dossiq page
 - WHEN its navigation renders
 - THEN its entries MUST be 34 px high in 14 px text

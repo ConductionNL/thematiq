@@ -1,6 +1,6 @@
 /**
  * Nextcloud's "page not found" page in the light workplace, as the
- * NietGevonden board draws it.
+ * NotFound board draws it.
  *
  * Loaded only on that page while the workplace layout resolves to `light`
  * (NotFoundCopyService), with the copy of the page's token set as initial

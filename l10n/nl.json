@@ -1240,8 +1240,8 @@
         "The header shows the mobile logo on screens narrower than 1024 pixels. A phone shows the home screen icon when someone adds the workspace to its home screen. Without them Nextcloud uses the logo and the favicon. The favicon in the browser tab does not change.": "De kopbalk toont het mobiele logo op schermen smaller dan 1024 pixels. Een telefoon toont het startschermpictogram als iemand de werkplek aan het beginscherm toevoegt. Zonder deze afbeeldingen gebruikt Nextcloud het logo en het favicon. Het favicon in het browsertabblad verandert niet.",
         "Mobile logo": "Mobiel logo",
         "Home screen icon": "Startschermpictogram",
-        "PNG, JPEG, WebP or SVG, up to 1 MB.": "PNG, JPEG, WebP of SVG, tot 1 MB.",
-        "A square PNG of at least 120 by 120 pixels; 180 by 180 is best.": "Een vierkante PNG van minstens 120 bij 120 pixels; 180 bij 180 is het best.",
+        "PNG, JPEG, WebP or SVG without script, at most 1 MB. In the header on a narrow screen.": "PNG, JPEG, WebP of SVG zonder script, hooguit 1 MB. In de kopbalk op een smal scherm.",
+        "A square PNG of at least 120 by 120 pixels; 180 by 180 is best. At most 1 MB.": "Een vierkante PNG van minstens 120 bij 120 pixels; 180 bij 180 is het best. Hooguit 1 MB.",
         "Upload a square PNG of at least 120 by 120 pixels; 180 by 180 is best.": "Upload een vierkante PNG van minstens 120 bij 120 pixels; 180 bij 180 is het best.",
         "The image is larger than 1 MB.": "De afbeelding is groter dan 1 MB.",
         "This kind of image is not kept.": "Dit soort afbeelding wordt niet bewaard.",
@@ -1679,7 +1679,7 @@
         "2.4 MB · today": "2,4 MB · vandaag",
         "View documents": "Documenten bekijken",
         "Deadline passed": "Termijn verlopen",
-        "Own dark values are set per token in the token editor. Contrast measured on the dark background {colour}.": "Eigen donkere waarden stelt u per token in de tokeneditor in. Contrast gemeten op de donkere achtergrond {colour}.",
+        "Every dark value is derived from the light one. Contrast measured on the dark background {colour}.": "Elke donkere waarde is afgeleid van de lichte. Contrast gemeten op de donkere achtergrond {colour}.",
         "Generated": "Gegenereerd",
         "Not generated": "Niet gegenereerd",
         "1 contrast warning": "1 contrastwaarschuwing",
@@ -2287,6 +2287,17 @@
         "_Your code reads %n token. A value from the token set is changed at the component or the token itself._::_Your code reads %n tokens. A value from the token set is changed at the component or the token itself._": [
             "Je code leest %n token. Een waarde uit de tokenset pas je aan bij het component of de token zelf.",
             "Je code leest %n tokens. Een waarde uit de tokenset pas je aan bij het component of de token zelf."
+        ],
+        "Custom token overrides: the ones of this version replace the current ones": "Eigen tokenwaarden: die van deze versie vervangen de huidige",
+        "Primary colour drives the components": "De primaire kleur stuurt de componenten",
+        "Choose a group for row {rank}.": "Kies een groep voor rij {rank}.",
+        "Matching groups": "Groepen die passen",
+        "New, not saved yet": "Nieuw, nog niet opgeslagen",
+        "{shown} of %n group. Groups already linked are not listed.": "{shown} van %n groep. Al gekoppelde groepen staan er niet bij.",
+        "{shown} of %n groups. Groups already linked are not listed.": "{shown} van %n groepen. Al gekoppelde groepen staan er niet bij.",
+        "_{shown} of %n group. Groups already linked are not listed._::_{shown} of %n groups. Groups already linked are not listed._": [
+            "{shown} van %n groep. Al gekoppelde groepen staan er niet bij.",
+            "{shown} van %n groepen. Al gekoppelde groepen staan er niet bij."
         ],
         "Edge of the top bar the brand stripe runs along": "Rand van de bovenbalk waarlangs de merkstreep loopt",
         "Bottom edge": "Onderrand",

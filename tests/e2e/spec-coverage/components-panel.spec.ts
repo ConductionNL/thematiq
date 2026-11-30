@@ -2,8 +2,8 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Components and tokens (TqComponenten), the panel of the Theming page at
- * #components, and #components/own on Your components (TqEigenComponent): it
+ * Components and tokens (TqComponents), the panel of the Theming page at
+ * #components, and #components/own on Your components (TqOwnComponent): it
  * shows the overview's component selector, preview and token editor, its
  * header carries Download, More and Save, and closing it gives the instrument
  * back to the overview. Read-only: nothing here saves.

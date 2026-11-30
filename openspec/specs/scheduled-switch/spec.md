@@ -23,7 +23,7 @@ Settings > Administration > Theming MUST let an administrator plan a switch to a
 
 - GIVEN `rijkshuisstijl` is active, no switch runs, and a switch to `koningsdag-oranje` is planned from 26 April to 28 April
 - WHEN the administrator opens the switches panel
-- THEN the Now active card MUST read "After the switch of 26 April: koningsdag-oranje until 28 April, then rijkshuisstijl again.", as TqWissels draws it
+- THEN the Now active card MUST read "After the switch of 26 April: koningsdag-oranje until 28 April, then rijkshuisstijl again.", as TqSwitches draws it
 - AND with no switch planned or running it MUST read "No switch is running now."
 
 #### Scenario: Overlapping plans are refused

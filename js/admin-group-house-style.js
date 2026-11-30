@@ -100,6 +100,19 @@
 	}
 
 	/**
+	 * Whether the block sits in the personal Appearance section.
+	 *
+	 * @return {boolean} True there.
+	 */
+	function personal() {
+		var block = document.getElementById('thematiq-my-groups')
+		return (
+			block !== null
+			&& block.classList.contains('thematiq-my-groups--personal')
+		)
+	}
+
+	/**
 	 * Render one group as a radio group.
 	 *
 	 * @param {object} group The group.
@@ -118,7 +131,9 @@
 			row.className = 'thematiq-my-group-option'
 			var input = document.createElement('input')
 			input.type = 'radio'
-			input.className = 'radio'
+			// The personal block draws a plain radio before the swatch (TqPersonal);
+			// the admin page keeps Nextcloud's styled radio.
+			input.className = personal() ? 'thematiq-my-group-radio' : 'radio'
 			input.name = 'thematiq-my-group-' + group.group
 			input.id = id
 			input.value = set.id

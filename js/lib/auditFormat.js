@@ -200,7 +200,7 @@
 
 	/**
 	 * What an entry's action did, in words, and the family its pill is drawn in.
-	 * TqLogboek draws six families: a switch in primary, a scheduled switch in
+	 * TqLog draws six families: a switch in primary, a scheduled switch in
 	 * teal, a group theme in amber, tokens in purple, added in green and
 	 * removed in red.
 	 *

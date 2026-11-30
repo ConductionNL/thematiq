@@ -230,7 +230,7 @@ describe('the wizard', () => {
 		vm.state.setsLoaded = true
 		vm.state.sets = ['amsterdam', 'basis', 'college', 'demodam', 'duo', 'esdoornveen', 'nextcloud', 'rijkshuisstijl', 'rotterdam', 'zuiddrecht'].map((id) => ({ id, name: id }))
 		const order = () => vm.setCards().children.map((card) => card.key)
-		// TqSetupHuisstijl: the featured sets, Nextcloud default, then the upload card.
+		// TqSetupHouseStyle: the featured sets, Nextcloud default, then the upload card.
 		expect(order()).toEqual(['zuiddrecht', 'rijkshuisstijl', 'amsterdam', 'rotterdam', 'nextcloud', 'tq-setup-upload'])
 
 		vm.state.choices.tokenSet = 'amsterdam'

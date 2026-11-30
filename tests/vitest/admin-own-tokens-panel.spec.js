@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  *
- * The own tokens panel (js/admin-own-tokens-panel.js, the TqEigenTokens
+ * The own tokens panel (js/admin-own-tokens-panel.js, the TqOwnTokens
  * board): the counts from what js/ownTokens.js drew and the header's two
  * buttons, which press the panel's own.
  *

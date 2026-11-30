@@ -146,7 +146,7 @@ describe('admin.js planned switches', () => {
 			items[1].querySelector('.thematiq-switches-panel__status').textContent,
 		).toBe('Failed')
 		expect(items[1].children[2].textContent).toBe('no end')
-		// TqWissels: the set's swatch before its name, the planned pill in
+		// TqSwitches: the set's swatch before its name, the planned pill in
 		// the primary tint, the actions behind one menu button.
 		expect(
 			items[0].querySelector('.thematiq-switches-panel__swatch'),

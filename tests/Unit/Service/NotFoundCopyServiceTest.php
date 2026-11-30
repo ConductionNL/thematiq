@@ -153,7 +153,7 @@ class NotFoundCopyServiceTest extends TestCase {
 	}//end service()
 
 	/**
-	 * The shipped Zuiddrecht copy, in Dutch, as the NietGevonden board writes it.
+	 * The shipped Zuiddrecht copy, in Dutch, as the NotFound board writes it.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-the-not-found-copy
 	 *

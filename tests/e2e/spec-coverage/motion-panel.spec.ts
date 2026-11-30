@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Motion tokens (TqBeweging), the panel of the Theming page at #motion: it shows the
+ * Motion tokens (TqMotion), the panel of the Theming page at #motion: it shows the
  * overview's token editor with only its three motion rows, plays the preview with their
  * values, carries Download and Save in the header, and gives the editor back on close.
  * Read-only: nothing here saves.
