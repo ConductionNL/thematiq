@@ -1,0 +1,414 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * Gemeente Baarn, read from the files a page loads.
+ *
+ * The set's header claims that every text pair reaches WCAG AA. These tests
+ * compute each pair from the files themselves: css/tokens/baarn.css for the
+ * light scheme, and for the dark scheme the generated css/tokens/dark/baarn.css
+ * with css/token-overrides/baarn.css on top, in both dark scopes.
+ *
+ * Two surfaces are not tokens of the set and are named here instead:
+ *
+ *   - Nextcloud's main background, which cards and the navigation sit on:
+ *     #ffffff in the light and #171717 in the dark;
+ *   - the selected navigation entry, which Nextcloud 34 and later draw as a
+ *     16% wash of the navigation's primary element colour over the main
+ *     background, 22% while it is hovered.
+ *
+ * Baarn is square like baarn.nl: every corner is 0, only a pill stays round.
+ *
+ * @spec openspec/changes/baarn-token-set/specs/baarn-token-set/spec.md
+ */
+
+import fs from 'node:fs'
+import path from 'node:path'
+import postcss from 'postcss'
+import { describe, expect, it } from 'vitest'
+
+const ROOT = path.resolve(__dirname, '../..')
+const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8')
+
+const SET_ID = 'baarn'
+const ENTRY = JSON.parse(read('token-sets.json')).find((e) => e.id === SET_ID)
+
+/** Nextcloud's own main background per scheme (core theming, not a set token). */
+const MAIN_BACKGROUND = { light: '#ffffff', dark: '#171717' }
+/**
+ * Custom properties declared on the token file's one `:root` rule.
+ *
+ * @param {string} css The stylesheet.
+ * @return {Record<string, string>} Property to raw value.
+ */
+function rootTokens(css) {
+	const tokens = {}
+	postcss.parse(css).walkRules((rule) => {
+		if (rule.parent.type === 'root' && rule.selector.trim() === ':root') {
+			rule.walkDecls(/^--/, (d) => {
+				tokens[d.prop] = d.value.trim()
+			})
+		}
+	})
+	return tokens
+}
+
+/**
+ * The declarations of a dark stylesheet, per scope: the system preference
+ * (`@media`) and the explicit dark theme.
+ *
+ * @param {string} css A stylesheet that uses the two dark scopes.
+ * @return {{media: Record<string, string>, explicit: Record<string, string>}} Each scope's declarations.
+ */
+function darkScopes(css) {
+	const media = {}
+	const explicit = {}
+	postcss.parse(css).walkRules((rule) => {
+		const inMedia =
+			rule.parent.type === 'atrule'
+			&& /prefers-color-scheme:\s*dark/.test(rule.parent.params)
+		const isExplicit =
+			rule.parent.type === 'root' && /data-themes\*=/.test(rule.selector)
+		if (!inMedia && !isExplicit) {
+			return
+		}
+		rule.walkDecls(/^--/, (d) => {
+			;(inMedia ? media : explicit)[d.prop] = d.value
+				.replace(/\s*!important$/, '')
+				.trim()
+		})
+	})
+	return { media, explicit }
+}
+
+/**
+ * A `#rrggbb` colour as three channels.
+ *
+ * @param {string} hex The colour.
+ * @return {Array<number>} Red, green and blue, 0 to 255.
+ */
+function channels(hex) {
+	const match = /^#([0-9a-f]{6})$/i.exec(hex.trim())
+	if (match === null) {
+		throw new Error('not a #rrggbb colour: ' + hex)
+	}
+	return [0, 2, 4].map((at) => parseInt(match[1].slice(at, at + 2), 16))
+}
+
+/**
+ * WCAG relative luminance.
+ *
+ * @param {string} hex The colour.
+ * @return {number} The luminance, 0 to 1.
+ */
+function luminance(hex) {
+	const [r, g, b] = channels(hex).map((value) => {
+		const c = value / 255
+		return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+	})
+	return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+/**
+ * WCAG contrast ratio of two opaque colours.
+ *
+ * @param {string} first One colour.
+ * @param {string} second The other.
+ * @return {number} The ratio, 1 to 21.
+ */
+function ratio(first, second) {
+	const [hi, lo] = [luminance(first), luminance(second)].sort((a, b) => b - a)
+	return (hi + 0.05) / (lo + 0.05)
+}
+
+/**
+ * `color-mix(in srgb, colour share, base)`: what Nextcloud draws for the
+ * selected navigation entry.
+ *
+ * @param {string} colour The colour mixed in.
+ * @param {string} base The surface under it.
+ * @param {number} share The share of `colour`, 0 to 1.
+ * @return {string} The resulting `#rrggbb`.
+ */
+function mix(colour, base, share) {
+	const top = channels(colour)
+	const under = channels(base)
+	return (
+		'#'
+		+ top
+			.map((value, index) =>
+				Math.round(value * share + under[index] * (1 - share))
+					.toString(16)
+					.padStart(2, '0'),
+			)
+			.join('')
+	)
+}
+
+
+const LIGHT = rootTokens(read('css/tokens/baarn.css'))
+const GENERATED = darkScopes(read('css/tokens/dark/baarn.css'))
+const OVERRIDES = darkScopes(read('css/token-overrides/baarn.css'))
+
+/** Each scheme's tokens as a page resolves them, by scheme name. */
+const SCHEMES = {
+	light: { tokens: LIGHT, main: MAIN_BACKGROUND.light },
+	'dark (system preference)': {
+		tokens: { ...LIGHT, ...GENERATED.media, ...OVERRIDES.media },
+		main: MAIN_BACKGROUND.dark,
+	},
+	'dark (explicit theme)': {
+		tokens: { ...LIGHT, ...GENERATED.explicit, ...OVERRIDES.explicit },
+		main: MAIN_BACKGROUND.dark,
+	},
+}
+
+const SURFACE = '--nldesign-component-content-surface-background-color'
+
+/**
+ * The text pairs the set names, for one scheme: `[what, foreground,
+ * background, minimum]`. Baarn writes ink on gold, never white, so the
+ * solid selected entry carries the entry's own label colour.
+ *
+ * @param {Record<string, string>} t The scheme's tokens.
+ * @param {string} main Nextcloud's main background in that scheme.
+ * @return {Array<[string, string, string, number]>} The pairs.
+ */
+function pairs(t, main) {
+	const active = t['--nldesign-component-navigation-active-background-color']
+	const text = [
+		['text', '--nldesign-color-text'],
+		['muted text', '--nldesign-color-text-muted'],
+		['link', '--nldesign-color-link'],
+		['link hover', '--nldesign-color-link-hover'],
+		['error text', '--nldesign-color-error'],
+		['success text', '--nldesign-color-success'],
+		['warning text', '--nldesign-color-warning'],
+	]
+
+	return [
+		...text.map(([what, token]) => [what + ' on a card', t[token], main, 4.5]),
+		...text.map(([what, token]) => [
+			what + ' on the workspace',
+			t[token],
+			t[SURFACE],
+			4.5,
+		]),
+		[
+			'primary button label',
+			t['--nldesign-color-button-primary-text'],
+			t['--nldesign-color-button-primary-background'],
+			4.5,
+		],
+		[
+			'primary text on the primary',
+			t['--nldesign-color-primary-text'],
+			t['--nldesign-color-primary'],
+			4.5,
+		],
+		[
+			'text on the primary-light wash',
+			t['--nldesign-color-primary-light-text'],
+			t['--nldesign-color-primary-light'],
+			4.5,
+		],
+		[
+			'header text',
+			t['--nldesign-color-header-text'],
+			t['--nldesign-color-header-background'],
+			4.5,
+		],
+		[
+			'selected navigation label on its wash (Nextcloud 34+)',
+			t['--nldesign-component-navigation-active-color'],
+			mix(active, main, 0.16),
+			4.5,
+		],
+		[
+			'selected navigation label on its hovered wash (Nextcloud 34+)',
+			t['--nldesign-component-navigation-active-color'],
+			mix(active, main, 0.22),
+			4.5,
+		],
+		[
+			'selected navigation label on the solid fill (Nextcloud 32 and 33)',
+			t['--nldesign-component-navigation-active-color'],
+			active,
+			4.5,
+		],
+		[
+			'navigation badge number',
+			t['--nldesign-component-navigation-badge-color'],
+			t['--nldesign-component-navigation-badge-background-color'],
+			4.5,
+		],
+		...['info', 'success', 'warning', 'error'].map((kind) => [
+			kind + ' pill label on its tint',
+			t['--nldesign-component-status-badge-' + kind + '-color'],
+			t['--nldesign-component-status-badge-' + kind + '-background-color'],
+			4.5,
+		]),
+		[
+			'control border against a card (3:1, WCAG 1.4.11)',
+			t['--nldesign-color-border-dark'],
+			main,
+			3,
+		],
+		[
+			'attention text on the attention ground',
+			t['--nldesign-website-attention-color'],
+			t['--nldesign-website-attention-background-color'],
+			4.5,
+		],
+		[
+			'notice text on the notice ground',
+			t['--nldesign-website-notice-color'],
+			t['--nldesign-website-notice-background-color'],
+			4.5,
+		],
+		...[
+			['text', '--nldesign-color-text'],
+			['muted text', '--nldesign-color-text-muted'],
+			['link', '--nldesign-color-link'],
+			['link hover', '--nldesign-color-link-hover'],
+		].map(([what, token]) => [
+			what + ' on the site surface',
+			t[token],
+			t['--nldesign-color-surface'],
+			4.5,
+		]),
+	]
+}
+
+describe('baarn: the manifest entry', () => {
+	it('is a restricted nldesign set with the primary and the workspace colour', () => {
+		expect(ENTRY.name).toBe('Gemeente Baarn')
+		expect(ENTRY.design_system).toBe('nldesign')
+		expect(ENTRY.licence.restricted).toBe(true)
+		expect(ENTRY.theming.primary_color.toLowerCase()).toBe(
+			LIGHT['--nldesign-color-primary'].toLowerCase(),
+		)
+		expect(ENTRY.theming.background_color.toLowerCase()).toBe(
+			LIGHT[SURFACE].toLowerCase(),
+		)
+	})
+
+	it('ships no logo: an administrator uploads it', () => {
+		expect(ENTRY.theming.logo).toBeUndefined()
+		expect(ENTRY.theming.logo_dark).toBeUndefined()
+	})
+
+	it('carries the light layout, the stripe and the soft entry as its layout defaults', () => {
+		expect(ENTRY.layout).toEqual({
+			workplace_layout: 'light',
+			brand_stripe: true,
+			navigation_active_style: 'soft',
+		})
+	})
+})
+
+describe('baarn: the palette', () => {
+	it('uses the site blue for actions, a deeper blue for text-size links, and gold as the accent', () => {
+		expect(LIGHT['--nldesign-color-primary']).toBe('#1A7ABF')
+		expect(LIGHT['--nldesign-color-primary-hover']).toBe('#156299')
+		expect(LIGHT['--nldesign-color-link']).toBe('#176BA8')
+		expect(LIGHT['--nldesign-color-button-primary-background']).toBe('#1A7ABF')
+		expect(
+			LIGHT['--nldesign-component-navigation-active-background-color'],
+		).toBe('#E0AD10')
+	})
+
+	it('writes ink on gold, never white', () => {
+		expect(LIGHT['--nldesign-component-navigation-active-color']).toBe('#333333')
+		expect(LIGHT['--nldesign-component-navigation-badge-color']).toBe('#333333')
+		expect(ratio('#ffffff', '#E0AD10')).toBeLessThan(3)
+	})
+
+	it('is square like baarn.nl: 0 for controls, cards and containers, the pill stays round', () => {
+		for (const token of [
+			'--nldesign-border-radius',
+			'--nldesign-border-radius-small',
+			'--nldesign-border-radius-large',
+			'--nldesign-border-radius-rounded',
+			'--nldesign-website-border-radius',
+			'--nldesign-website-border-radius-large',
+		]) {
+			expect(LIGHT[token], token).toBe('0px')
+		}
+		expect(LIGHT['--nldesign-border-radius-pill']).toBe('100px')
+	})
+
+	it('keeps the square corners in both dark scopes', () => {
+		for (const scope of [GENERATED.media, GENERATED.explicit, OVERRIDES.media, OVERRIDES.explicit]) {
+			const radii = Object.keys(scope).filter((prop) => /radius/.test(prop))
+			expect(radii).toEqual([])
+		}
+	})
+
+	it('declares the stripe as gold under the logo and blue for the rest, 4px high', () => {
+		expect(
+			[1, 2, 3].map((n) => LIGHT['--nldesign-brand-stripe-color-' + n]),
+		).toEqual(['#E0AD10', '#1A7ABF', '#1A7ABF'])
+		expect(
+			[1, 2, 3].map((n) => LIGHT['--nldesign-brand-stripe-ratio-' + n]),
+		).toEqual(['1', '4', '4'])
+		expect(LIGHT['--nldesign-brand-stripe-height']).toBe('4px')
+	})
+})
+
+describe('baarn: every text pair reaches AA', () => {
+	for (const [scheme, { tokens, main }] of Object.entries(SCHEMES)) {
+		it('in the ' + scheme + ' scheme', () => {
+			const failing = pairs(tokens, main)
+				.map(([what, fg, bg, minimum]) => ({
+					what,
+					fg,
+					bg,
+					minimum,
+					measured: Math.floor(ratio(fg, bg) * 100) / 100,
+				}))
+				.filter((pair) => pair.measured < pair.minimum)
+
+			expect(failing).toEqual([])
+		})
+	}
+
+	it('measures real pairs: a pair that fails is reported, not skipped', () => {
+		// The control for the loop above: the site's own blue on its own grey
+		// band misses AA, which is why text-size blue is the deeper #176BA8.
+		expect(ratio('#1A7ABF', '#F4F4F4')).toBeLessThan(4.5)
+		expect(ratio('#176BA8', '#F4F4F4')).toBeGreaterThan(5.1)
+	})
+})
+
+describe('baarn: the dark workspace', () => {
+	it('puts the workspace below the cards, in both dark scopes', () => {
+		for (const scope of [OVERRIDES.media, OVERRIDES.explicit]) {
+			expect(scope[SURFACE]).toBe('#121315')
+			expect(scope['--color-background-plain']).toBe(scope[SURFACE])
+			expect(luminance(scope[SURFACE])).toBeLessThan(luminance(MAIN_BACKGROUND.dark))
+		}
+	})
+})
+
+describe('baarn: the font', () => {
+	it('names Calibri first and Carlito, which thematiq serves, as its stand-in', () => {
+		const family = LIGHT['--nldesign-font-family']
+		expect(family.startsWith('Calibri, Carlito')).toBe(true)
+		expect(ENTRY.font.family).toBe('Calibri')
+		expect(ENTRY.font.selfHosted).toBe(false)
+		expect(fs.existsSync(path.join(ROOT, 'css/fonts/carlito-latin-400-normal.woff2'))).toBe(true)
+		expect(/font-family:\s*'Carlito'/.test(read('css/fonts.css'))).toBe(true)
+	})
+})
+
+describe('baarn: the selected entry in the dark', () => {
+	it('carries one label that reads on the solid fill and on the dark wash', () => {
+		for (const scope of [OVERRIDES.media, OVERRIDES.explicit]) {
+			const fill = scope['--nldesign-component-navigation-active-background-color']
+			const label = scope['--nldesign-component-navigation-active-color']
+			expect(ratio(label, fill)).toBeGreaterThan(4.5)
+			expect(ratio(label, mix(fill, MAIN_BACKGROUND.dark, 0.16))).toBeGreaterThan(4.5)
+		}
+	})
+})

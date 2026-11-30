@@ -206,7 +206,7 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 		expect(listed).toEqual([])
 	})
 
-	it('only La Frankendesk, Conduction 2026 and Zuiddrecht name a navigation width, the soft entry, a stripe placement and a workplace bar among the shipped sets', () => {
+	it('only La Frankendesk, Conduction 2026, Zuiddrecht and Baarn name a newer layout option among the shipped sets', () => {
 		const sets = JSON.parse(read('token-sets.json'))
 		const naming = sets
 			.filter(
@@ -248,6 +248,14 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 					navigation_active_style: 'soft',
 					brand_stripe_placement: 'login',
 					header_style: 'workplace',
+				},
+			],
+			[
+				'baarn',
+				{
+					workplace_layout: 'light',
+					brand_stripe: true,
+					navigation_active_style: 'soft',
 				},
 			],
 		])

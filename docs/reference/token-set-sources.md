@@ -6,7 +6,7 @@ sidebar_position: 31
 
 Read on 22 November 2026. Most shipped sets name their source in `token-sets.json`: an npm package with its version, or a commit of `nl-design-system/themes`. See [Licences of the shipped token sets](token-set-licences.md) for those.
 
-This page covers the 21 sets that carry no `upstreamVersion` and no `upstreamRef`. For each one it names the published source, with a link and the date it was read. A set with no published source anywhere says so, with the reason.
+This page covers the 22 sets that carry no `upstreamVersion` and no `upstreamRef`. For each one it names the published source, with a link and the date it was read. A set with no published source anywhere says so, with the reason.
 
 ## Sets with a published source
 
@@ -30,6 +30,7 @@ These are hand-authored. Each one is Conduction's own design, so nobody publishe
 |---|---|
 | `summer-breeze` | Thematiq's own theme, written for its own design system. It follows the look of docudesk, which publishes no tokens. |
 | `hoog-contrast` | Thematiq's own high contrast theme, written to reach WCAG AAA. No organisation owns it. |
+| `baarn` | Gemeente Baarn publishes no token package. Conduction read the set from the computed styles of [baarn.nl](https://www.baarn.nl/) on 30 November 2026, for Gemeente Baarn's own use; the deviations from the site are listed in `css/tokens/baarn.css`. |
 | `zuiddrecht` | Zuiddrecht is a demo municipality that does not exist. Conduction designed its palette. |
 | `wilgenboom` | A fictional school in Zuiddrecht (`openspec/changes/archive/2026-10-07-school-token-sets`). |
 | `vaartveld` | A fictional school in Zuiddrecht. |

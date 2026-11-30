@@ -306,6 +306,30 @@ const FAMILIES = [
 		],
 	},
 	{
+		family: 'Carlito',
+		spdx: 'OFL-1.1',
+		copyright:
+			'2013 The Carlito Project Authors (https://github.com/googlefonts/carlito)',
+		upstream: '@fontsource/carlito 5.3.0',
+		note: 'Metric-compatible with Calibri, so a set that names Calibri (baarn) sets the same measure where Calibri is not installed. Upstream ships 400 and 700 only.',
+		faces: [
+			{
+				weight: 400,
+				style: 'normal',
+				local: 'Carlito',
+				file: 'carlito-latin-400-normal',
+				formats: ['woff2'],
+			},
+			{
+				weight: 700,
+				style: 'normal',
+				local: 'Carlito Bold',
+				file: 'carlito-latin-700-normal',
+				formats: ['woff2'],
+			},
+		],
+	},
+	{
 		family: 'Roboto',
 		spdx: 'OFL-1.1',
 		copyright:

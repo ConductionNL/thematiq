@@ -6,13 +6,14 @@ sidebar_position: 30
 
 Audit of 14 October 2026. For each set: where it came from, which version, what the licence in that source says, and how Thematiq treats it. A restricted set can be applied only after an administrator confirms that the organisation may use it. See [House styles of other organisations](../features/token-set-licences.md).
 
-**45 of 64 shipped sets are restricted.** 4 declare an open licence. 15 declare none, because they are Thematiq's own, fictional, or stock Nextcloud.
+**50 of 69 shipped sets are restricted.** 4 declare an open licence. 15 declare none, because they are Thematiq's own, fictional, or stock Nextcloud.
 
 The source `nl-design-system/themes@9cfc4c5a` is commit 9cfc4c5a292b3750e44a674e6240fb8e4924dc09 of github.com/nl-design-system/themes, directory `proprietary/`. Every licence there reads, in Dutch, that the logo and house style may only be used by the organisation itself, and that you ask the organisation for permission otherwise.
 
 | Set | Source package | Version | Source | What the licence says | Thematiq |
 |---|---|---|---|---|---|
 | `amsterdam` | `@amsterdam/design-system-tokens` | 4.4.0 | @amsterdam/design-system-tokens@4.4.0 on the npm registry, read 19 November | Proprietary assets of the City of Amsterdam; the open source licence does not apply | restricted |
+| `baarn` | `baarn.nl (no published package)` | none | baarn.nl, read 30 November 2026 | No published licence; a Conduction-made set derived from baarn.nl for Gemeente Baarn's own use. The arms, wordmark and house style belong to Gemeente Baarn; Calibri is Microsoft's and is not shipped | restricted |
 | `bodegraven-reeuwijk` | `@nl-design-system-unstable/bodegraven-reeuwijk-design-tokens` | 1.0.0 | nl-design-system/themes@9cfc4c5a | Use of logo and house style only by Gemeente Bodegraven Reeuwijk; permission from Gemeente Bodegraven Reeuwijk | restricted |
 | `borne` | `@nl-design-system-unstable/borne-design-tokens` | 1.0.0 | nl-design-system/themes@9cfc4c5a | Use of logo and house style only by Gemeente Borne; permission from Gemeente Borne | restricted |
 | `buren` | `@nl-design-system-unstable/buren-design-tokens` | 1.0.0 | nl-design-system/themes@9cfc4c5a | Use of logo and house style only by Gemeente Buren; permission from Gemeente Buren | restricted |
