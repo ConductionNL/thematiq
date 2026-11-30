@@ -820,6 +820,26 @@ if ($_['mockUi'] === true) {
 			</div>
 
 			<div class="nldesign-option">
+				<label for="thematiq-brand-stripe-edge">
+					<?php p($l->t('Edge of the top bar the brand stripe runs along')); ?>
+				</label>
+				<select name="thematiq-brand-stripe-edge" id="thematiq-brand-stripe-edge">
+					<option value="" <?php if (in_array($_['brandStripeEdge'], ['bottom', 'top'], true) === false): ?>selected<?php endif; ?>>
+						<?php p($l->t('Follow the theme')); ?>
+					</option>
+					<option value="bottom" <?php if ($_['brandStripeEdge'] === 'bottom'): ?>selected<?php endif; ?>>
+						<?php p($l->t('Bottom edge')); ?>
+					</option>
+					<option value="top" <?php if ($_['brandStripeEdge'] === 'top'): ?>selected<?php endif; ?>>
+						<?php p($l->t('Top edge')); ?>
+					</option>
+				</select>
+				<p class="settings-hint">
+					<?php p($l->t('Only while the brand stripe is on the top bar. A theme that names nothing draws it along the bottom edge.')); ?>
+				</p>
+			</div>
+
+			<div class="nldesign-option">
 				<label for="thematiq-navigation-width-input">
 					<?php p($l->t('Navigation width in pixels')); ?>
 				</label>

@@ -63,6 +63,9 @@ function sheetsFor(layout, app) {
 		} else if (layout.brand_stripe_placement === 'login') {
 			files.push('brand-stripe-login-only')
 		}
+		if (layout.brand_stripe_edge === 'top') {
+			files.push('brand-stripe-top')
+		}
 	}
 	if (layout.navigation_width !== undefined && layout.navigation_width !== null) {
 		files.push('navigation-width')

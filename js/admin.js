@@ -528,6 +528,10 @@
 				'brand-stripe-login-only',
 				stripe && layout.brandStripePlacement === 'login',
 			)
+			setConditionalLayer(
+				'brand-stripe-top',
+				stripe && layout.brandStripeEdge === 'top',
+			)
 			var width =
 				typeof layout.navigationWidth === 'number'
 					? layout.navigationWidth
@@ -1970,6 +1974,7 @@
 			document.getElementById('thematiq-brand-stripe-placement'),
 			document.getElementById('thematiq-login-watermark'),
 			document.getElementById('thematiq-header-style'),
+			document.getElementById('thematiq-brand-stripe-edge'),
 		]
 		if (workplaceLayoutSelect && brandStripeSelect) {
 			var onLayoutOptionChange = function () {
@@ -1984,6 +1989,7 @@
 					brandStripePlacement: valueOf(layoutOptionFields[4]),
 					loginWatermark: valueOf(layoutOptionFields[5]),
 					headerStyle: valueOf(layoutOptionFields[6]),
+					brandStripeEdge: valueOf(layoutOptionFields[7]),
 				})
 			}
 			layoutOptionFields.forEach(function (field) {

@@ -176,6 +176,31 @@ describe('the brand stripe placement', () => {
 	})
 })
 
+describe('the brand stripe edge', () => {
+	const stripe = rules('css/brand-stripe.css')
+	const shared = stripe.find((rule) => 'background-image' in rule.decls)
+	const headerSelector = split(shared.selector).find((s) => s.includes('#header'))
+	const bottom = stripe.find(
+		(rule) => rule.selector === headerSelector && 'bottom' in rule.decls,
+	)
+
+	it('the shared sheet draws the top bar copy along the bottom edge', () => {
+		expect(bottom.decls.bottom).toEqual({ value: '0', important: false })
+	})
+
+	it('the top edge: moves the top bar copy up, on the selector that put it at the bottom', () => {
+		const sheet = rules('css/brand-stripe-top.css')
+		expect(sheet).toHaveLength(1)
+		expect(sheet[0].selector).toBe(headerSelector)
+		expect(sheet[0].decls.top).toEqual({ value: '0', important: false })
+		expect(sheet[0].decls.bottom).toEqual({ value: 'auto', important: false })
+	})
+
+	it('the top edge leaves the login card alone', () => {
+		expect(read('css/brand-stripe-top.css')).not.toMatch(/login-box/)
+	})
+})
+
 describe('the login watermark switch', () => {
 	it('off: takes the mark off the pseudo-element the layout sheet draws it on', () => {
 		const layout = rules('css/workplace-layout.css')
@@ -198,7 +223,7 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 		const systems = JSON.parse(read('design-systems.json'))
 		const listed = systems.flatMap((system) =>
 			(system.stylesheets || []).filter((sheet) =>
-				/navigation-width|navigation-active-soft|brand-stripe-(header|login)-only|login-watermark-off|header-workplace|header-hairline/.test(
+				/navigation-width|navigation-active-soft|brand-stripe-(header|login)-only|brand-stripe-top|login-watermark-off|header-workplace|header-hairline/.test(
 					sheet,
 				),
 			),

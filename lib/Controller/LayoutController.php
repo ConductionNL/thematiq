@@ -60,6 +60,7 @@ class LayoutController extends Controller {
 		'brandStripePlacement' => LayoutOptionValues::BRAND_STRIPE_PLACEMENT_KEY,
 		'loginWatermark' => LayoutOptionValues::LOGIN_WATERMARK_KEY,
 		'headerStyle' => LayoutOptionValues::HEADER_STYLE_KEY,
+		'brandStripeEdge' => LayoutOptionValues::BRAND_STRIPE_EDGE_KEY,
 	];
 
 	/**
@@ -91,7 +92,8 @@ class LayoutController extends Controller {
 	 * `navigationWidth` (a whole number of pixels, 200 to 480),
 	 * `navigationActiveStyle` (`default`, `soft`), `brandStripePlacement`
 	 * (`header-and-login`, `header`, `login`), `loginWatermark` (`1`, `0`) and
-	 * `headerStyle` (`default`, `workplace`); empty or absent follows the theme.
+	 * `headerStyle` (`default`, `workplace`) and `brandStripeEdge` (`bottom`,
+	 * `top`); empty or absent follows the theme.
 	 *
 	 * Every value is validated before any is written, so a request with one
 	 * bad value changes nothing. The answer carries the stored choices and

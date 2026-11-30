@@ -109,6 +109,14 @@ Only while the brand stripe is on. **Top bar and login card** is how the stripe 
 
 **How it works:** the stripe keeps its one stylesheet; a placement other than both loads `css/brand-stripe-header-only.css` or `css/brand-stripe-login-only.css` after it, which takes the other copy off again.
 
+## Which edge of the top bar the brand stripe runs along
+
+**Setting:** `thematiq:brand_stripe_edge` (`bottom`, `top`, or not set)
+
+Only while the brand stripe is on the top bar. **Bottom edge** is how the stripe has always been drawn and what a theme that names nothing gets. **Top edge** draws it as a band along the top of the bar, above the logo and the menu, the way a site header with a colour band over it looks (the KVK set names it). The login card's stripe runs along the card's top edge either way.
+
+**How it works:** the stripe stays inside the bar, so nothing below it moves; the top edge loads `css/brand-stripe-top.css` after the stripe's own stylesheet, which moves the bar's copy from the bottom edge to the top.
+
 ## Navigation width
 
 **Setting:** `thematiq:navigation_width` (a whole number of pixels from `200` to `480`, or not set)
@@ -152,6 +160,7 @@ php occ config:app:set thematiq navigation_width --value=264
 php occ config:app:set thematiq navigation_active_style --value=soft
 php occ config:app:set thematiq login_watermark --value=0
 php occ config:app:set thematiq header_style --value=workplace
+php occ config:app:set thematiq brand_stripe_edge --value=top
 
 # Follow the theme again
 php occ config:app:delete thematiq brand_stripe_placement
@@ -159,6 +168,7 @@ php occ config:app:delete thematiq navigation_width
 php occ config:app:delete thematiq navigation_active_style
 php occ config:app:delete thematiq login_watermark
 php occ config:app:delete thematiq header_style
+php occ config:app:delete thematiq brand_stripe_edge
 ```
 
 ### Layout defaults in a token set
@@ -173,7 +183,8 @@ A shipped token set can carry defaults for every layout setting in `token-sets.j
 	"navigation_width": 264,
 	"navigation_active_style": "soft",
 	"login_watermark": false,
-	"header_style": "workplace"
+	"header_style": "workplace",
+	"brand_stripe_edge": "top"
 }
 ```
 

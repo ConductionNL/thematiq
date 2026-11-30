@@ -1004,12 +1004,17 @@
 			},
 		)
 		var placement = layout.brand_stripe_placement || 'header-and-login'
+		var top = layout.brand_stripe_edge === 'top'
 		card.querySelector('.thematiq-set-panel__stripe-where').textContent =
 			placement === 'login'
 				? tr('Drawn on the sign-in card')
 				: placement === 'header'
-					? tr('Drawn under the top bar')
-					: tr('Drawn under the top bar and on the sign-in card')
+					? top
+						? tr('Drawn along the top of the top bar')
+						: tr('Drawn under the top bar')
+					: top
+						? tr('Drawn along the top of the top bar and on the sign-in card')
+						: tr('Drawn under the top bar and on the sign-in card')
 	}
 
 	/**

@@ -2411,6 +2411,12 @@ OC.L10N.register(
         "Choose one of the three logos.": "Wählen Sie eines der drei Logos.",
         "Choose a file first.": "Wählen Sie zuerst eine Datei.",
         "Upload an SVG or PNG; an SVG may not contain script.": "Laden Sie eine SVG- oder PNG-Datei hoch; eine SVG darf kein Skript enthalten.",
+        "Edge of the top bar the brand stripe runs along": "Edge of the top bar the brand stripe runs along",
+        "Bottom edge": "Bottom edge",
+        "Top edge": "Top edge",
+        "Only while the brand stripe is on the top bar. A theme that names nothing draws it along the bottom edge.": "Only while the brand stripe is on the top bar. A theme that names nothing draws it along the bottom edge.",
+        "Drawn along the top of the top bar": "Drawn along the top of the top bar",
+        "Drawn along the top of the top bar and on the sign-in card": "Drawn along the top of the top bar and on the sign-in card",
         "{ratio} on its background": "{ratio} auf dem eigenen Hintergrund"
     },
     "nplurals=2; plural=(n != 1);"

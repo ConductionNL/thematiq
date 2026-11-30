@@ -1,0 +1,21 @@
+/**
+ * Brand stripe edge: the top of the bar
+ * (openspec/changes/brand-stripe-edge/specs/brand-stripe/spec.md).
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * Loaded after css/brand-stripe.css, only while the stripe is on and its
+ * edge resolves to `top`. The stripe keeps its one shared rule for the
+ * colours, the stops and the height; this sheet moves the top bar's copy from
+ * the bar's bottom edge to its top edge, a band above everything in the bar,
+ * as a site header with a colour band over it draws it. It stays inside the
+ * bar for the reason the shared rule gives: nothing below the bar moves.
+ *
+ * The login card's copy already runs along the card's top edge and is left
+ * alone.
+ */
+:where(body:not(#body-login)) #header::after {
+	top: 0;
+	bottom: auto;
+}

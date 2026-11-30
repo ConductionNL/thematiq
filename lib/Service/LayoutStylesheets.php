@@ -141,7 +141,7 @@ final class LayoutStylesheets {
 	}//end workplaceStylesheets()
 
 	/**
-	 * The stylesheets of the brand stripe, and of where it is placed when not everywhere.
+	 * The stylesheets of the brand stripe, of where it is placed when not everywhere, and of its top edge.
 	 *
 	 * @param array<string, mixed> $resolved The resolved options.
 	 *
@@ -157,6 +157,10 @@ final class LayoutStylesheets {
 			$files[] = 'brand-stripe-header-only';
 		} elseif ($resolved['brandStripePlacement'] === LayoutOptionValues::PLACEMENT_LOGIN) {
 			$files[] = 'brand-stripe-login-only';
+		}
+
+		if ($resolved['brandStripeEdge'] === LayoutOptionValues::EDGE_TOP) {
+			$files[] = 'brand-stripe-top';
 		}
 
 		return $files;
