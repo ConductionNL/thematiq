@@ -3,7 +3,9 @@
  * at #groups. js/admin.js loads, edits and saves the mapping and sends the rows
  * as `thematiq:group-theming` whenever it draws them; this script writes the
  * counts in the header, above the delegated card and in the aside, names the
- * default token set and gives the header its Add connection button.
+ * default token set, writes the latest group theme change from the log
+ * (`thematiq:audit-rendered`) into the Last change card and gives the header
+ * its Add connection button.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -109,13 +111,119 @@
 		return [add]
 	}
 
+	/**
+	 * The user's Nextcloud locale as a BCP 47 tag (en_GB -> en-GB).
+	 *
+	 * @return {string|undefined} The tag; undefined lets the browser decide.
+	 */
+	function userLocale() {
+		var root = document.documentElement
+		var tag = (root.getAttribute('data-locale') || root.lang || '')
+			.replace(/@.*/, '')
+			.replace(/_/g, '-')
+		try {
+			return tag !== '' ? Intl.getCanonicalLocales(tag)[0] : undefined
+		} catch (e) {
+			return undefined
+		}
+	}
+
+	/**
+	 * A token set's name as the set picker shows it; the id when it is not listed.
+	 *
+	 * @param {string} id The set id.
+	 * @return {string} The name.
+	 */
+	function setName(id) {
+		var select = document.getElementById('nldesign-token-set-select')
+		if (select !== null) {
+			for (var i = 0; i < select.options.length; i++) {
+				if (select.options[i].value === id) {
+					return select.options[i].textContent.trim()
+				}
+			}
+		}
+		return String(id || '')
+	}
+
+	/**
+	 * Whether a log entry changed a group's theme: an administrator's save of
+	 * the mapping, or a sub-admin's choice for a delegated group.
+	 *
+	 * @param {object} entry The log entry.
+	 * @return {boolean} True for a group theme change.
+	 */
+	function isGroupChange(entry) {
+		return (
+			entry.action === 'group_theming_changed'
+			|| (entry.action === 'token_set_changed' && entry.delegated === true)
+		)
+	}
+
+	/**
+	 * The Last change card's sentence for an entry.
+	 *
+	 * @param {object} entry The latest group theme change.
+	 * @return {string} The sentence.
+	 */
+	function lastChange(entry) {
+		var moment = new Date(String(entry.ts || ''))
+		var when = ''
+		if (!isNaN(moment.getTime())) {
+			when =
+				tr('{date}, {time}.', {
+					date: moment.toLocaleDateString(userLocale(), {
+						day: 'numeric',
+						month: 'short',
+						year: 'numeric',
+					}),
+					time: moment.toLocaleTimeString(userLocale(), {
+						hour: '2-digit',
+						minute: '2-digit',
+					}),
+				}) + ' '
+		}
+		if (entry.delegated === true) {
+			return (
+				when
+				+ tr(
+					'Group theme changed by sub-admin {actor}: {group} from {old} to {new}.',
+					{
+						actor: String(entry.actor || ''),
+						group: String(entry.group || ''),
+						old: setName(entry.old),
+						new: setName(entry.new),
+					},
+				)
+			)
+		}
+		return (
+			when
+			+ tr('Group themes changed by {actor}.', {
+				actor: String(entry.actor || ''),
+			})
+		)
+	}
+
+	document.addEventListener('thematiq:audit-rendered', function (event) {
+		var entries =
+			event.detail && Array.isArray(event.detail.entries) === true
+				? event.detail.entries
+				: []
+		var latest = entries.filter(isGroupChange)[0]
+		var card = document.querySelector('.thematiq-groups-panel__last-change')
+		if (card !== null && latest !== undefined) {
+			card.textContent = lastChange(latest)
+		}
+	})
+
 	document.addEventListener('thematiq:group-theming', function (event) {
 		// A row being added counts once it is saved, as TqGroups draws.
 		rows =
 			event.detail && Array.isArray(event.detail.rows) === true
 				? event.detail.rows.filter(function (row) {
-					return row.isNew !== true
-				})
+						return row.isNew !== true
+					})
 				: []
 		render()
 	})

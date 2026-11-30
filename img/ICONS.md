@@ -273,7 +273,7 @@ PHP/template and other non-Vue consumers.
 These URLs only resolve while the nldesign app is enabled. Consumers must ship a fallback
 icon or declare a dependency on `nldesign`.
 
-## Logos (57 total)
+## Logos (61 total)
 
 Available in: `img/logos/`. Static, checked-in huisstijl assets tied to token sets
 (`token-sets.json` `theming.logo` entries) — organisation marks displayed as that
@@ -281,6 +281,10 @@ organisation's own identity on that organisation's own instance. **Not build out
 `scripts/build-icons.js` never creates, modifies, or deletes anything under `img/logos/`.
 
 - amsterdam
+- conduction-new-dark
+- conduction-new-emblem-grey
+- conduction-new-emblem
+- conduction-new
 - denhaag
 - dinkelland
 - drechterland

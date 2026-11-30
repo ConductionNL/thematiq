@@ -997,10 +997,54 @@
 	{
 		"id": "conduction-new",
 		"name": "Conduction 2026",
-		"description": "Conduction house style as published at identity.conduction.nl (theme-conduction-2026): cobalt #21468B, KNVB orange accent, Figtree. Independent of the older vendored conduction theme.",
+		"description": "Conduction's house style as published at identity.conduction.nl (theme-conduction-2026) and measured on conduction.nl: cobalt #21468B for actions, the KNVB orange as the accent, Figtree. A light workplace with a white top bar, cobalt-tinted neutrals, white panels on a cobalt-50 ground, and a designed dark mode on cobalt-900. Independent of the older vendored conduction theme.",
+		"design_system": "nldesign",
 		"theming": {
 			"primary_color": "#21468B",
-			"background_color": "#FFFFFF"
+			"background_color": "#EEF2F8",
+			"logo": "img/logos/conduction-new.svg",
+			"logo_dark": "img/logos/conduction-new-dark.svg",
+			"favicon": "img/logos/conduction-new-emblem.svg"
+		},
+		"layout": {
+			"workplace_layout": "light",
+			"navigation_width": 264,
+			"navigation_active_style": "soft",
+			"header_style": "workplace"
+		},
+		"login": {
+			"title": {
+				"nl": "Inloggen bij de werkplek",
+				"en": "Sign in to the workplace"
+			},
+			"subtitle": {
+				"nl": "Voor medewerkers van Conduction.",
+				"en": "For the people of Conduction."
+			},
+			"sso_label": {
+				"nl": "Inloggen met je Conduction-account",
+				"en": "Sign in with your Conduction account"
+			},
+			"username_label": {
+				"nl": "Gebruikersnaam of e-mail",
+				"en": "Username or email"
+			},
+			"submit_label": {
+				"nl": "Inloggen",
+				"en": "Sign in"
+			},
+			"reset_label": {
+				"nl": "Wachtwoord vergeten?",
+				"en": "Forgot your password?"
+			},
+			"divider": {
+				"nl": "of",
+				"en": "or"
+			},
+			"footer": {
+				"nl": "Conduction · werkplek op Nextcloud",
+				"en": "Conduction · workplace on Nextcloud"
+			}
 		}
 	},
 	{

@@ -229,6 +229,29 @@ class ThemeVersionService {
 	}//end sortedNames()
 
 	/**
+	 * How many bytes the kept versions take, against MAX_BYTES (the Space
+	 * row of the log's Restore card).
+	 *
+	 * @return int The bytes; 0 when nothing is kept yet.
+	 *
+	 * @spec openspec/specs/theme-versions/spec.md
+	 */
+	public function totalBytes(): int {
+		try {
+			$folder = $this->getFolder();
+		} catch (Throwable $e) {
+			return 0;
+		}
+
+		$total = 0;
+		foreach ($this->sortedNames(folder: $folder) as $name) {
+			$total += (int)$folder->getFile($name)->getSize();
+		}
+
+		return $total;
+	}//end totalBytes()
+
+	/**
 	 * Remove the oldest versions beyond the count and size caps.
 	 *
 	 * @param ISimpleFolder $folder The versions folder.
