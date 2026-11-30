@@ -2424,13 +2424,13 @@
         "Choose one of the three logos.": "Kies een van de drie logo's.",
         "Choose a file first.": "Kies eerst een bestand.",
         "Upload an SVG or PNG; an SVG may not contain script.": "Upload een SVG of PNG; een SVG mag geen script bevatten.",
-        "{ratio} on its background": "{ratio} op de eigen achtergrond",
         "Edge of the top bar the brand stripe runs along": "Rand van de bovenbalk waarlangs de merkstreep loopt",
         "Bottom edge": "Onderrand",
         "Top edge": "Bovenrand",
         "Only while the brand stripe is on the top bar. A theme that names nothing draws it along the bottom edge.": "Alleen als de merkstreep op de bovenbalk staat. Een thema dat niets noemt, tekent hem langs de onderrand.",
         "Drawn along the top of the top bar": "Getekend langs de bovenkant van de bovenbalk",
-        "Drawn along the top of the top bar and on the sign-in card": "Getekend langs de bovenkant van de bovenbalk en op de inlogkaart"
+        "Drawn along the top of the top bar and on the sign-in card": "Getekend langs de bovenkant van de bovenbalk en op de inlogkaart",
+        "{ratio} on its background": "{ratio} op de eigen achtergrond"
     },
     "plurals": {}
 }
