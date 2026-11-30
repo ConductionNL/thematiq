@@ -110,9 +110,12 @@
 	}
 
 	document.addEventListener('thematiq:group-theming', function (event) {
+		// A row being added counts once it is saved, as TqGroups draws.
 		rows =
 			event.detail && Array.isArray(event.detail.rows) === true
-				? event.detail.rows
+				? event.detail.rows.filter(function (row) {
+					return row.isNew !== true
+				})
 				: []
 		render()
 	})
