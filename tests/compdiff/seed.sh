@@ -250,6 +250,10 @@ PY
 	for group in woo-informatie jongerenraad; do
 		ocs users/anouk/subadmins --data-urlencode "groupid=$group"
 	done
+	# TqPersoonlijk is measured as Anouk: English, dates day first, as for the admin.
+	for setting in 'language|en' 'locale|en_GB'; do
+		api -X PUT "$BASE/ocs/v2.php/cloud/users/anouk?format=json" -d "key=${setting%%|*}" -d "value=${setting#*|}"
+	done
 	# The block's endpoints need the delegated setting (Administration privileges).
 	api -H 'Content-Type: application/json' -X POST "$BASE/index.php/apps/settings/settings/authorizedgroups/saveSettings" \
 		-d '{"newGroups":[{"gid":"woo-informatie"},{"gid":"jongerenraad"}],"class":"OCA\\Thematiq\\Settings\\GroupHouseStyle"}'
