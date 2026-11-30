@@ -2875,6 +2875,113 @@ html[data-thematiq-open-panel]
 	margin: 0;
 }
 
+/* TqGroups: the row being added sits on a tinted ground, its fields carry a
+   label above them, and the group is found with a search whose matches drop
+   over the row (280 px wide, 44 px under the field's top). */
+#nldesign-settings .thematiq-panel .thematiq-groups-panel__table .nldesign-group-theming-row--new > td {
+	vertical-align: top;
+	background: var(--color-background-hover);
+}
+
+#nldesign-settings .thematiq-panel .nldesign-group-theming-row--new .nldesign-group-theming-group {
+	align-items: flex-start;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-group-theming-row--new .nldesign-group-theming-delegation {
+	padding-top: 26px;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-group-theming-field {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-group-theming-field__label {
+	margin: 0;
+	font-size: 13px;
+	font-weight: 600 !important;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-group-theming-field__unsaved {
+	font-size: 12px;
+	color: var(--color-warning-text, #7a4f00);
+}
+
+#nldesign-settings .thematiq-panel .nldesign-group-theming-search {
+	position: relative;
+	display: block;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-group-theming-search--open {
+	min-height: 220px;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-group-theming-search__icon {
+	position: absolute;
+	top: 11px;
+	left: 10px;
+	color: var(--color-text-maxcontrast);
+	pointer-events: none;
+}
+
+#nldesign-settings .thematiq-panel input.nldesign-group-theming-search__input {
+	width: 100%;
+	height: 38px;
+	min-height: 38px;
+	margin: 0;
+	padding: 0 10px 0 32px;
+	box-sizing: border-box;
+	border: 2px solid var(--color-primary-element);
+	border-radius: 8px;
+	font-size: 14px;
+}
+
+#nldesign-settings .thematiq-panel input.nldesign-group-theming-search__input::-webkit-search-cancel-button {
+	appearance: none;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-group-theming-search__list {
+	position: absolute;
+	top: 44px;
+	left: 0;
+	z-index: 3;
+	width: 280px;
+	margin: 0;
+	padding: 4px 0;
+	list-style: none;
+	border: 1px solid var(--color-border);
+	border-radius: 8px;
+	background: var(--color-main-background);
+	box-shadow: 0 6px 18px rgba(27, 28, 29, 0.12);
+	font-size: 14px;
+	white-space: normal;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-group-theming-search__list[hidden] {
+	display: none;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-group-theming-search__option {
+	padding: 7px 12px;
+	cursor: pointer;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-group-theming-search__option[aria-selected='true'] {
+	background: var(--color-primary-element-light);
+	color: var(--color-primary-element-light-text);
+	font-weight: 600;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-group-theming-search__note {
+	padding: 6px 12px 4px;
+	border-top: 1px solid var(--color-border);
+	font-size: 12px;
+	color: var(--color-text-maxcontrast);
+}
+
 #nldesign-settings .thematiq-panel .nldesign-group-theming-delegation {
 	display: flex;
 	flex-direction: column;
@@ -3106,10 +3213,17 @@ html[data-thematiq-open-panel]
 	font-size: 12px;
 }
 
+#nldesign-settings .thematiq-panel .nldesign-workspace-icons__row > .nldesign-workspace-icons__file {
+	grid-column: 2;
+	grid-row: 3;
+	justify-self: start;
+	margin: 4px 0 0;
+}
+
 #nldesign-settings .thematiq-panel .nldesign-workspace-icons__preview {
 	display: flex;
 	grid-column: 1;
-	grid-row: 1 / span 2;
+	grid-row: 1 / span 3;
 	align-items: center;
 	justify-content: center;
 	width: 64px;
@@ -3129,7 +3243,7 @@ html[data-thematiq-open-panel]
 	   no image set the preview moves under the text, and an auto-placed button
 	   then took the empty first column and sat over the title. */
 	grid-column: 3;
-	grid-row: 1 / span 2;
+	grid-row: 1 / span 3;
 	min-height: 40px;
 	margin: 0;
 	border: 1px solid var(--color-border-dark) !important;
