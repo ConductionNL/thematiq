@@ -27,7 +27,7 @@
 		dt.textContent = term
 		var dd = document.createElement('dd')
 		if (swatch && /^#[0-9a-f]{3,8}$/i.test(value)) {
-			// The colour next to its value, as TqEmailDocumenten draws it.
+			// The colour next to its value, as TqEmailDocuments draws it.
 			var chip = document.createElement('span')
 			chip.className = 'nldesign-documents-swatch'
 			chip.setAttribute('aria-hidden', 'true')
@@ -131,7 +131,7 @@
 		}
 
 		// What is uploaded: Remove only for an uploaded image; the name says what
-		// is there, and a plain cover says so (TqEmailDocumenten). Nothing keeps
+		// is there, and a plain cover says so (TqEmailDocuments). Nothing keeps
 		// the uploaded file's name, so it names the kind and the type.
 		// @spec openspec/specs/document-house-style/spec.md
 		function showAssets(assets) {

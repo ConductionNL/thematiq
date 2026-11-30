@@ -1,5 +1,5 @@
 # Screens
 
-- TqEigenSets https://identity.conduction.nl/screens/board?id=thematiq/TqEigenSets
-- TqSetUploaden https://identity.conduction.nl/screens/board?id=thematiq/TqSetUploaden
-- TqNieuwThema https://identity.conduction.nl/screens/board?id=thematiq/TqNieuwThema
+- TqOwnSets https://identity.conduction.nl/screens/board?id=thematiq/TqOwnSets
+- TqUploadSet https://identity.conduction.nl/screens/board?id=thematiq/TqUploadSet
+- TqNewTheme https://identity.conduction.nl/screens/board?id=thematiq/TqNewTheme

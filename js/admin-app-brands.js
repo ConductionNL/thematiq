@@ -169,7 +169,7 @@
 			return pill
 		}
 
-		// The row's actions behind one outlined '...' button, as TqMerkPerApp
+		// The row's actions behind one outlined '...' button, as TqBrandPerApp
 		// draws it: the two logo uploads and Remove brand.
 		// @spec openspec/specs/per-app-theming/spec.md
 		function rowMenu(appId, items) {
@@ -248,7 +248,7 @@
 			return wrap
 		}
 
-		// The first brand as everyone sees it, in the aside (TqMerkPerApp's
+		// The first brand as everyone sees it, in the aside (TqBrandPerApp's
 		// Example card): the app's bar and buttons in the set's colour.
 		// @spec openspec/specs/per-app-theming/spec.md
 		function renderExample(ids) {

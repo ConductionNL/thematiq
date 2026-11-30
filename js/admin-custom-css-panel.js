@@ -1,5 +1,5 @@
 /**
- * Custom CSS (the TqEigenCss board), the panel of the Theming page at #css.
+ * Custom CSS (the TqOwnCss board), the panel of the Theming page at #css.
  * js/admin.js loads and saves the CSS; this script numbers the editor's
  * lines, says in the header whether the CSS is on and how long it is, and
  * marks the save's answer as passed or refused.

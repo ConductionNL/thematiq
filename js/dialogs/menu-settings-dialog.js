@@ -1,6 +1,6 @@
 /**
- * The Menu settings dialog of the workplace apps menu (the AppMenuInstellingen,
- * AppMenuConfiguratie, AppMenuVormgeving and AppMenuExterneApp boards).
+ * The Menu settings dialog of the workplace apps menu (the AppMenuSettings,
+ * AppMenuConfiguration, AppMenuTheming and AppMenuExternalApp boards).
  *
  * js/app-menu.js opens it from the gear in the menu's footer with
  * `window.ThematiqMenuSettingsDialog.open({menu, entries, opener})`. It asks

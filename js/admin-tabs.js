@@ -1,6 +1,6 @@
 /**
  * The tabs of the Theming admin page, as launchpad's admin page draws them:
- * an underline strip under the page header, the eight tabs TqBeheerKop draws,
+ * an underline strip under the page header, the eight tabs TqAdminHeader draws,
  * the open tab in the URL fragment (#general, #nextcloud, #sets, #layout,
  * #typography, #tokens, #groups, #log).
  *

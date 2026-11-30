@@ -1,6 +1,6 @@
 /**
  * Header style "workplace": the name and the role of the signed-in person
- * beside the avatar in the top bar (the DqKop board).
+ * beside the avatar in the top bar (the DqHeader board).
  *
  * Loaded only while the header style resolves to `workplace`, together with
  * css/header-workplace.css. Reads the initial state HeaderUserService

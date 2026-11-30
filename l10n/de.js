@@ -2287,6 +2287,8 @@ OC.L10N.register(
         "Your code reads %n token. A value from the token set is changed at the component or the token itself.": "Your code reads %n token. A value from the token set is changed at the component or the token itself.",
         "Your code reads %n tokens. A value from the token set is changed at the component or the token itself.": "Your code reads %n tokens. A value from the token set is changed at the component or the token itself.",
         "_Your code reads %n token. A value from the token set is changed at the component or the token itself._::_Your code reads %n tokens. A value from the token set is changed at the component or the token itself._": ["Your code reads %n token. A value from the token set is changed at the component or the token itself.","Your code reads %n tokens. A value from the token set is changed at the component or the token itself."],
+        "Custom token overrides: the ones of this version replace the current ones": "Custom token overrides: the ones of this version replace the current ones",
+        "Primary colour drives the components": "Primary colour drives the components",
         "Nextcloud's default": "Standard von Nextcloud",
         "{colour}, from the token set": "{colour}, aus dem Token-Set",
         "{colour}, plain, no image": "{colour}, einfarbig, kein Bild",

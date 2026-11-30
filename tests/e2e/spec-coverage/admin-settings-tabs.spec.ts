@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The tabs of the admin Theming page (REQ-ASET-101, the eight tabs of
- * TqBeheerKop): each tab opens by its URL fragment and shows only its own
+ * TqAdminHeader): each tab opens by its URL fragment and shows only its own
  * content; without a fragment General opens with the version card; a panel's
  * hash lands on the tab that holds it; the old #appearance and #more fragments
  * land on their new tab.
@@ -67,7 +67,7 @@ const PANELS: Array<[string, string]> = [
 ]
 
 test.describe('admin-settings: the Theming page in eight tabs', () => {
-	test('the strip draws the eight tabs of TqBeheerKop in order', async ({
+	test('the strip draws the eight tabs of TqAdminHeader in order', async ({
 		page,
 	}) => {
 		await page.goto(THEMING_URL)

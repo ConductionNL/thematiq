@@ -135,7 +135,7 @@ test.describe('theme-converter-paste', () => {
 			await expect(
 				result.locator('.nldesign-conversion-counts'),
 			).toContainText('skipped', { timeout: 10000 })
-			// One row per token left out, the token and what thematiq reports (TqSetUploaden).
+			// One row per token left out, the token and what thematiq reports (TqUploadSet).
 			const rows = result.locator('.thematiq-upload-result__row')
 			await expect(
 				rows.filter({ hasText: '--utrecht-page-max-inline-size' }),

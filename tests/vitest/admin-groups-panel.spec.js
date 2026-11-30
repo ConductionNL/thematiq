@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  *
- * The house style per group panel (js/admin-groups-panel.js, the TqGroepen
+ * The house style per group panel (js/admin-groups-panel.js, the TqGroups
  * board): the counts from the rows admin.js draws, the default token set and
  * the header's Add connection.
  *

@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  *
- * The AI assistant panel (js/admin-assistant-panel.js, the TqAiAssistent
+ * The AI assistant panel (js/admin-assistant-panel.js, the TqAiAssistant
  * board): the preview mirrored into the sample panel, the header line and
  * the save's answer as a pill.
  *

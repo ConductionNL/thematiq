@@ -1,5 +1,5 @@
 /**
- * Brand per app (the TqMerkPerApp board), the panel of the Theming page at
+ * Brand per app (the TqBrandPerApp board), the panel of the Theming page at
  * #brands. js/admin-app-brands.js lists and saves the brands and sends what it
  * loaded as `thematiq:app-brands`; admin.js draws the theme per app list. This
  * script says in the header how many apps have a brand of their own and how

@@ -3,7 +3,7 @@
  *
  * Unit tests for js/admin.js: the delegate toggle of each group mapping row,
  * its allowed sets as pills, and the Delegated to sub-admins card that edits
- * them, as the TqGroepen board draws it (openspec/specs/per-group-theming/spec.md).
+ * them, as the TqGroups board draws it (openspec/specs/per-group-theming/spec.md).
  * Harness copied from admin-group-theming.spec.js.
  *
  * SPDX-License-Identifier: EUPL-1.2

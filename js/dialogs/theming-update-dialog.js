@@ -1,5 +1,5 @@
 /**
- * Update the Nextcloud theme (the TqThemingBijwerken board): asked after a
+ * Update the Nextcloud theme (the TqUpdateTheming board): asked after a
  * token set is chosen whose house style differs from Nextcloud's own theming.
  * Lists each setting that differs with its current and its proposed value.
  * Choosing the stock set asks the same with Nextcloud's defaults proposed.

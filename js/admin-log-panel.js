@@ -1,5 +1,5 @@
 /**
- * Log (the TqLogboek board), the panel of the Theming page at #log.
+ * Log (the TqLog board), the panel of the Theming page at #log.
  * js/admin.js fills the table and announces it with `thematiq:audit-rendered`;
  * this script writes the counts, the header line and the header's download
  * button, which presses the table's own download.
