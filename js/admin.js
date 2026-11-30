@@ -510,7 +510,13 @@
 			)
 			setConditionalLayer(
 				'header-workplace',
-				light && layout.headerStyle === 'workplace',
+				light
+					&& (layout.headerStyle === 'workplace'
+						|| layout.headerStyle === 'hairline'),
+			)
+			setConditionalLayer(
+				'header-hairline',
+				light && layout.headerStyle === 'hairline',
 			)
 			setConditionalLayer('brand-stripe', stripe)
 			setConditionalLayer(
