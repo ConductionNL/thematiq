@@ -199,9 +199,9 @@ class AuditController extends Controller {
 		$role = '';
 		if ($this->groupManager->isAdmin($actor) === true) {
 			$role = $this->l10n->t('administrator');
-		} else if ($this->subAdmin->isSubAdmin($user) === true) {
+		} elseif ($this->subAdmin->isSubAdmin($user) === true) {
 			$groups = $this->subAdmin->getSubAdminsGroups($user);
-			$role   = $this->l10n->t('sub-admin');
+			$role = $this->l10n->t('sub-admin');
 			if ($groups !== []) {
 				$role = $this->l10n->t('sub-admin %s', [$groups[0]->getDisplayName()]);
 			}
