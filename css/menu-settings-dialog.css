@@ -66,6 +66,36 @@ dialog.thematiq-menu-settings--form > .thematiq-menu-settings__body {
 	line-height: 1.2 !important;
 }
 
+/* Scope switch and tabs: a fixed band between the title and the scrolling panel. */
+.thematiq-menu-settings__bar {
+	display: contents;
+}
+
+.thematiq-menu-settings__bar > * {
+	flex: none;
+}
+
+.thematiq-menu-settings__bar > :first-child {
+	margin-block-start: 4px;
+}
+
+.thematiq-menu-settings__bar > .thematiq-menu-settings__scope-row {
+	padding: 0 28px 12px;
+}
+
+.thematiq-menu-settings__bar > .thematiq-menu-settings__tabs-row {
+	padding: 0 28px;
+	border-bottom: 0;
+}
+
+.thematiq-menu-settings__bar .thematiq-menu-settings__tabs {
+	border-bottom: 1px solid var(--color-border);
+}
+
+.thematiq-menu-settings__bar + .thematiq-menu-settings__body {
+	padding-block-start: 16px;
+}
+
 .thematiq-menu-settings__body {
 	display: flex;
 	flex: 1 1 auto;

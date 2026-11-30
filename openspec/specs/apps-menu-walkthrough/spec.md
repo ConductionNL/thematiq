@@ -15,7 +15,11 @@ have these steps, in this order, each spotlighting the part it explains through 
 apps and More), `reorder` (dragging, Alt with an arrow key), `pin` (dragging onto and off the top bar,
 Alt+P, at most five), `create` (the Create row) and `settings` (the Menu settings gear). The steps
 `more` and `create` MUST be optional and skipped when their part is not drawn. Every step MUST carry
-the title, body and keyboard hints of its board, in English and Dutch. The card MUST be headed "Step
+the title, body and keyboard hints of its board, in English and Dutch. The keyboard hints of `open`,
+`more`, `reorder` and `pin` MUST be drawn as their boards draw them: key caps between plain words
+(the step's `keys`); the replay hint of `settings` as a tinted line. The cards of `apps`, `more`,
+`reorder` and `settings` MUST sit beside the whole menu (the step's `anchor`, the menu's panel), not
+over it, with the ring on the part they explain. The card MUST be headed "Step
 <n> of <total>" counting only the steps shown, and MUST have a close button "Close walkthrough", Back
 from the second step, Next, and Done on the last step.
 

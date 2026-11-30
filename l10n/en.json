@@ -2429,7 +2429,19 @@
         "Only while the brand stripe is on the top bar. A theme that names nothing draws it along the bottom edge.": "Only while the brand stripe is on the top bar. A theme that names nothing draws it along the bottom edge.",
         "Drawn along the top of the top bar": "Drawn along the top of the top bar",
         "Drawn along the top of the top bar and on the sign-in card": "Drawn along the top of the top bar and on the sign-in card",
-        "{ratio} on its background": "{ratio} on its background"
+        "{ratio} on its background": "{ratio} on its background",
+        "opens the menu with focus inside it,": "opens the menu with focus inside it,",
+        "closes it and puts focus back on the button": "closes it and puts focus back on the button",
+        "Arrow up": "Arrow up",
+        "Arrow down": "Arrow down",
+        "Arrow left": "Arrow left",
+        "Arrow right": "Arrow right",
+        "moves the focused app up across the line,": "moves the focused app up across the line,",
+        "puts it below": "puts it below",
+        "one place earlier,": "one place earlier,",
+        "one place later": "one place later",
+        "pins the focused app, or unpins it": "pins the focused app, or unpins it",
+        "Want to see the walkthrough again? Menu settings, Replay walkthrough. Or from Help in your account menu.": "Want to see the walkthrough again? Menu settings, Replay walkthrough. Or from Help in your account menu."
     },
     "plurals": {}
 }

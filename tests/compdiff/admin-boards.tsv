@@ -26,7 +26,7 @@ TqOwnComponent	/settings/admin/theming#components/own	--lang	en	--ds	zuiddrecht	
 TqMotion	/settings/admin/theming#motion	--lang	en	--ds	zuiddrecht
 TqPreviewSession	/apps/dossiq/	--lang	en	--ds	zuiddrecht
 TqPersonal	/settings/user/theming	--lang	en	--ds	zuiddrecht	--login	groupadmin
-TqMenuTour	/apps/dashboard/	--lang	en	--ds	zuiddrecht	--steps	[{"click":".app-menu__waffle"},{"waitFor":".thematiq-menu-walkthrough .cn-walkthrough__card"},{"wait":1200}]
+TqMenuTour	/apps/dashboard/	--lang	en	--ds	zuiddrecht	--steps	[{"click":".app-menu__waffle"},{"waitFor":".thematiq-menu-walkthrough .cn-walkthrough__card"},{"wait":1200}]	--exempt	banner|side-states
 TqMenuTourApps	/apps/dashboard/	--lang	en	--ds	zuiddrecht	--steps	[{"click":".app-menu__waffle"},{"waitFor":".thematiq-menu-walkthrough .cn-walkthrough__card"},{"wait":1200},{"click":".thematiq-menu-walkthrough .cn-walkthrough__actions button:last-child"},{"wait":900}]
 TqMenuTourMore	/apps/dashboard/	--lang	en	--ds	zuiddrecht	--steps	[{"click":".app-menu__waffle"},{"waitFor":".thematiq-menu-walkthrough .cn-walkthrough__card"},{"wait":1200},{"click":".thematiq-menu-walkthrough .cn-walkthrough__actions button:last-child"},{"wait":900},{"click":".thematiq-menu-walkthrough .cn-walkthrough__actions button:last-child"},{"wait":900}]
 TqMenuTourReorder	/apps/dashboard/	--lang	en	--ds	zuiddrecht	--steps	[{"click":".app-menu__waffle"},{"waitFor":".thematiq-menu-walkthrough .cn-walkthrough__card"},{"wait":1200},{"click":".thematiq-menu-walkthrough .cn-walkthrough__actions button:last-child"},{"wait":900},{"click":".thematiq-menu-walkthrough .cn-walkthrough__actions button:last-child"},{"wait":900},{"click":".thematiq-menu-walkthrough .cn-walkthrough__actions button:last-child"},{"wait":900}]

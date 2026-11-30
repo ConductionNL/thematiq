@@ -2367,9 +2367,10 @@
 
 	/**
 	 * Mark the parts the walkthrough spotlights with `data-walkthrough-id`:
-	 * the grid button, the list, the More toggle when it shows, the first
+	 * the grid button, the first apps, the More toggle when it shows, the first
 	 * entry, the pinned apps (the menu's corner of the bar when none is
-	 * pinned), the Create row when it shows and the Menu settings gear. A part
+	 * pinned), the Create row when it shows and the Menu settings gear, and
+	 * the menu's panel, which the side cards are set beside. A part
 	 * that is not drawn carries no id, so its optional step is skipped.
 	 *
 	 * @param {Element} grid The grid.
@@ -2396,7 +2397,9 @@
 			return el !== null && !el.hasAttribute('data-thematiq-folded') ? el : null
 		}
 		mark('apps-menu-button', document.querySelector('.app-menu__waffle'))
-		mark('apps-menu-list', grid)
+		mark('apps-menu-list', firstApps(grid))
+		// The side cards sit beside the whole menu, as the TqMenuTour boards draw them.
+		mark('apps-menu-panel', grid.closest('.v-popper__inner') || grid.closest('.app-menu__popover') || grid.parentElement)
 		var toggle = grid.querySelector(':scope > [data-thematiq-row="toggle"]')
 		mark('apps-menu-more', shown(toggle))
 		var first = null
@@ -2410,6 +2413,69 @@
 		var create = grid.querySelector(':scope > [data-thematiq-row="create"]')
 		mark('apps-menu-create', shown(create))
 		mark('apps-menu-settings', grid.querySelector('.' + BLOCK + '__settings'))
+	}
+
+	/**
+	 * An empty frame laid over the first apps, the entries above More (all
+	 * entries when there is no More), so the Apps step rings those rows as
+	 * TqMenuTourApps draws it, not the whole menu. It is placed again when the
+	 * grid changes size; with no entry shown it has no size, and the tour
+	 * waits for it.
+	 *
+	 * @param {Element} grid The grid.
+	 * @return {Element} The frame.
+	 * @spec openspec/specs/apps-menu-walkthrough/spec.md#requirement-the-apps-menu-has-a-walkthrough-with-one-step-per-feature-req-tqwt-001
+	 */
+	function firstApps(grid) {
+		var frame = grid.querySelector(':scope > [data-thematiq-row="first-apps"]')
+		if (frame === null) {
+			frame = document.createElement('div')
+			frame.className = BLOCK + '__first-apps'
+			frame.setAttribute('data-thematiq-row', 'first-apps')
+			frame.setAttribute('aria-hidden', 'true')
+			frame.style.position = 'absolute'
+			frame.style.pointerEvents = 'none'
+			grid.appendChild(frame)
+			if (typeof ResizeObserver === 'function') {
+				new ResizeObserver(function () {
+					placeFirstApps(grid, frame)
+				}).observe(grid)
+			}
+		}
+		placeFirstApps(grid, frame)
+		return frame
+	}
+
+	/**
+	 * Size the first-apps frame to the entries it covers.
+	 *
+	 * @param {Element} grid The grid.
+	 * @param {Element} frame The frame.
+	 */
+	function placeFirstApps(grid, frame) {
+		var toggle = grid.querySelector(':scope > [data-thematiq-row="toggle"]')
+		var limit = toggle !== null && !toggle.hasAttribute('data-thematiq-folded')
+			? Number(toggle.style.order) || 500
+			: 4999
+		var box = null
+		Array.prototype.forEach.call(grid.children, function (el) {
+			var order = Number(el.style && el.style.order)
+			if (!el.matches('a.app-item') || !(order >= 100 && order < limit)) {
+				return
+			}
+			var r = el.getBoundingClientRect()
+			if (r.width === 0 || r.height === 0) {
+				return
+			}
+			box = box === null
+				? { left: r.left, top: r.top, right: r.right, bottom: r.bottom }
+				: { left: Math.min(box.left, r.left), top: Math.min(box.top, r.top), right: Math.max(box.right, r.right), bottom: Math.max(box.bottom, r.bottom) }
+		})
+		var base = frame.offsetParent ? frame.offsetParent.getBoundingClientRect() : { left: 0, top: 0 }
+		frame.style.left = (box === null ? 0 : box.left - base.left) + 'px'
+		frame.style.top = (box === null ? 0 : box.top - base.top) + 'px'
+		frame.style.width = (box === null ? 0 : box.right - box.left) + 'px'
+		frame.style.height = (box === null ? 0 : box.bottom - box.top) + 'px'
 	}
 
 	/**
