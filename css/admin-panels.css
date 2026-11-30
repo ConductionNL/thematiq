@@ -351,6 +351,8 @@ html[data-thematiq-open-panel]
 #nldesign-settings .thematiq-panel .thematiq-layout-panel__preview--after {
 	padding-left: 26px;
 	box-shadow: inset 4px 0 0 var(--color-primary-element);
+	/* A card with a coloured edge has square corners, so the edge ends where the card ends (TqLayout). */
+	border-radius: 0;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-layout-panel__preview {
