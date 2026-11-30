@@ -4387,7 +4387,7 @@ html[data-thematiq-open-panel]
 	flex: 0 0 96px;
 	flex-direction: column;
 	gap: 4px;
-	box-sizing: border-box;
+	box-sizing: content-box;
 	padding: 8px 6px;
 	border-right: 1px solid var(--frame-line);
 	background: var(--frame-card) !important;
@@ -4584,7 +4584,6 @@ html[data-thematiq-open-panel]
 	.thematiq-set-panel__licences
 	.nldesign-set-licences {
 	box-sizing: border-box;
-	max-width: 550px;
 	padding: 20px 22px;
 	border: 1px solid var(--color-border);
 	border-radius: 12px;
