@@ -712,8 +712,8 @@ html[data-thematiq-open-panel]
 #nldesign-settings .thematiq-panel .thematiq-dark-panel__bar-row {
 	display: flex;
 	align-items: center;
-	gap: 10px;
-	height: 44px;
+	gap: 8px;
+	height: 43px;
 	padding: 0 12px;
 	border-bottom: 1px solid var(--frame-line);
 	background: var(--frame-bar) !important;
@@ -731,7 +731,7 @@ html[data-thematiq-open-panel]
 	flex-direction: column;
 	gap: 4px;
 	box-sizing: content-box;
-	width: 120px;
+	width: 110px;
 	padding: 10px 8px;
 	border-right: 1px solid var(--frame-line);
 	background: var(--frame-card) !important;
@@ -832,6 +832,16 @@ html[data-thematiq-open-panel]
 	align-items: center;
 	gap: 8px;
 	font-size: 14px;
+}
+
+/* TqDonker draws Warnings only with a plain 16 px checkbox. */
+#nldesign-settings .thematiq-panel .thematiq-dark-panel__filter input[type='checkbox'] {
+	flex: none;
+	width: 16px;
+	height: 16px;
+	min-height: 0;
+	margin: 0;
+	accent-color: var(--color-primary-element);
 }
 
 #nldesign-settings .thematiq-panel .thematiq-dark-panel__row {
@@ -1059,12 +1069,18 @@ html[data-thematiq-open-panel]
 	color: var(--nl-color-orange-text, var(--color-warning-text, var(--color-warning)));
 }
 
-/* TqDonker: the previews' top bar ends in the user's avatar, 20 px. */
+/* TqDonker: the line under "Tokens, light next to dark" is 14 px, as drawn. */
+#nldesign-settings .thematiq-panel .thematiq-dark-panel__measured {
+	font-size: 14px;
+	line-height: normal;
+}
+
+/* TqDonker: the previews' top bar ends in the user's avatar, 24 px. */
 #nldesign-settings .thematiq-panel .thematiq-dark-panel__bar-row .thematiq-preview__avatar {
-	width: 20px;
-	height: 20px;
-	border-radius: 10px;
-	font-size: 9px;
+	width: 24px;
+	height: 24px;
+	border-radius: 12px;
+	font-size: 10px;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-dark-panel__body,

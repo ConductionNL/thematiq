@@ -382,7 +382,10 @@
 		svg.setAttribute('aria-hidden', 'true')
 		svg.setAttribute('class', 'thematiq-dark-panel__problem-icon')
 		var path = document.createElementNS(ns, 'path')
-		path.setAttribute('d', 'M12 2 1 21h22L12 2Zm0 4.2L19.5 19h-15L12 6.2ZM11 10v4h2v-4h-2Zm0 6v2h2v-2h-2Z')
+		path.setAttribute(
+			'd',
+			'M12 2 1 21h22L12 2Zm0 4.2L19.5 19h-15L12 6.2ZM11 10v4h2v-4h-2Zm0 6v2h2v-2h-2Z',
+		)
 		path.setAttribute('fill', 'currentColor')
 		svg.appendChild(path)
 		return svg
@@ -429,6 +432,46 @@
 			.getPropertyValue('--nldesign-logo-url')
 			.trim()
 		return page !== '' && page !== 'none' ? page : ''
+	}
+
+	/**
+	 * The top bar's logo as an image at its own width, 22 px high: in Light the
+	 * set's emblem, in Dark the dark logo, as TqDonker draws them. Without an
+	 * emblem Light shows the set's logo.
+	 *
+	 * @param {Object<string,string>} tokens The token file's declarations.
+	 * @param {boolean} dark Whether this is the dark preview.
+	 * @return {HTMLElement} The logo.
+	 */
+	function barLogo(tokens, dark) {
+		var src = ''
+		if (dark !== true) {
+			try {
+				var caps =
+					window.OCP.InitialState.loadState('core', 'capabilities', {})
+					|| {}
+				var logos = (caps.nldesign && caps.nldesign.logos) || {}
+				src = typeof logos.emblem === 'string' ? logos.emblem : ''
+			} catch (e) {
+				src = ''
+			}
+		}
+		if (src === '') {
+			var named = /url\(\s*['"]?([^'")]+)['"]?\s*\)/.exec(
+				logoImage(
+					tokens,
+					dark === true ? 'css/tokens/dark/' : 'css/tokens/',
+				),
+			)
+			src = named !== null ? named[1] : ''
+		}
+		if (src === '') {
+			return el('span', 'thematiq-preview__logo')
+		}
+		var img = el('img', 'thematiq-preview__logo')
+		img.src = src
+		img.alt = ''
+		return img
 	}
 
 	function preview(title, note, tokens, dark) {
@@ -526,15 +569,7 @@
 			pick('--nldesign-color-button-primary-text', 'inherit'),
 		)
 		var bar = el('div', 'thematiq-dark-panel__bar-row')
-		var logo = el('span', 'thematiq-preview__logo')
-		var image = logoImage(
-			tokens,
-			dark === true ? 'css/tokens/dark/' : 'css/tokens/',
-		)
-		if (image !== '') {
-			logo.style.backgroundImage = image
-		}
-		bar.appendChild(logo)
+		bar.appendChild(barLogo(tokens, dark))
 		bar.appendChild(el('strong', '', tr('Files')))
 		bar.appendChild(el('span', 'thematiq-preview__spacer'))
 		bar.appendChild(el('span', 'thematiq-preview__avatar', initials()))
@@ -586,7 +621,7 @@
 		)
 		var ground = hex(state.dark['--nldesign-color-background'])
 		panel.querySelector('.thematiq-dark-panel__measured').textContent = tr(
-			'Own dark values are set per token in the token editor. Contrast measured on the dark background {colour}.',
+			'Every dark value is derived from the light one. Contrast measured on the dark background {colour}.',
 			{ colour: ground !== null ? ground.toUpperCase() : '–' },
 		)
 		drawRows(panel)
@@ -595,9 +630,7 @@
 			window.ThematiqPanels !== undefined
 			&& window.ThematiqPanels.current() === 'dark'
 		) {
-			var intro = document.querySelector(
-				'#thematiq-lead-line',
-			)
+			var intro = document.querySelector('#thematiq-lead-line')
 			if (intro !== null) {
 				intro.replaceChildren.apply(intro, introNodes())
 			}

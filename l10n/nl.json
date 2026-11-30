@@ -1679,7 +1679,7 @@
         "2.4 MB · today": "2,4 MB · vandaag",
         "View documents": "Documenten bekijken",
         "Deadline passed": "Termijn verlopen",
-        "Own dark values are set per token in the token editor. Contrast measured on the dark background {colour}.": "Eigen donkere waarden stelt u per token in de tokeneditor in. Contrast gemeten op de donkere achtergrond {colour}.",
+        "Every dark value is derived from the light one. Contrast measured on the dark background {colour}.": "Elke donkere waarde is afgeleid van de lichte. Contrast gemeten op de donkere achtergrond {colour}.",
         "Generated": "Gegenereerd",
         "Not generated": "Niet gegenereerd",
         "1 contrast warning": "1 contrastwaarschuwing",
