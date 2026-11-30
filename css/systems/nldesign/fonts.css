@@ -366,6 +366,33 @@
 }
 
 /*
+ * Carlito — OFL-1.1.
+ * Copyright 2013 The Carlito Project Authors (https://github.com/googlefonts/carlito).
+ * From @fontsource/carlito 5.3.0, latin subset.
+ * Metric-compatible with Calibri, so a set that names Calibri (baarn) sets the same measure where Calibri is not installed. Upstream ships 400 and 700 only.
+ */
+
+@font-face {
+	font-family: 'Carlito';
+	src:
+		local('Carlito'),
+		url('fonts/carlito-latin-400-normal.woff2') format('woff2');
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Carlito';
+	src:
+		local('Carlito Bold'),
+		url('fonts/carlito-latin-700-normal.woff2') format('woff2');
+	font-weight: 700;
+	font-style: normal;
+	font-display: swap;
+}
+
+/*
  * Roboto — OFL-1.1.
  * Copyright 2011 The Roboto Project Authors (https://github.com/googlefonts/roboto-classic).
  * From @fontsource/roboto 5.3.0, latin subset.
