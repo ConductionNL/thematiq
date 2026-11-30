@@ -821,6 +821,17 @@
 	--nldesign-component-status-badge-neutral-background-color: var(--c-cobalt-50);
 	--nldesign-component-status-badge-neutral-color: var(--c-cobalt-700);
 
+	/* The portal's data badges and the action card's date warning take the
+	   same ink-on-tint pairs; the bridge would otherwise mix its own ink from
+	   the base, which lands on 2.0:1 to 4.0:1 for this palette. */
+	--nl-data-badge-success-background-color: var(--conduction-color-status-success-tint);
+	--nl-data-badge-success-color: var(--conduction-color-status-success-ink);
+	--nl-data-badge-warning-background-color: var(--conduction-color-status-warning-tint);
+	--nl-data-badge-warning-color: var(--conduction-color-status-warning-ink);
+	--nl-data-badge-error-background-color: var(--conduction-color-status-error-tint);
+	--nl-data-badge-error-color: var(--conduction-color-status-error-ink);
+	--denhaag-action-date-warning-color: var(--conduction-color-status-warning-ink);
+
 	/* The apps' chip families. Blue, green, orange, red and grey are the
 	   kit's own tint/ink pairs; purple (lavender) and teal (mint) tints are
 	   derived at the same lightness, because tokens.css publishes those two
@@ -955,6 +966,13 @@
 		--nldesign-component-status-badge-error-color: #EF8A92;
 		--nldesign-component-status-badge-neutral-background-color: #152D5C;
 		--nldesign-component-status-badge-neutral-color: #B6C2DD;
+		--nl-data-badge-success-background-color: #0B280A;
+		--nl-data-badge-success-color: #7DAA7C;
+		--nl-data-badge-warning-background-color: #351B0D;
+		--nl-data-badge-warning-color: #FAB29C;
+		--nl-data-badge-error-background-color: #421115;
+		--nl-data-badge-error-color: #EF8A92;
+		--denhaag-action-date-warning-color: #FAB29C;
 		--nl-color-blue-light: #152D5C;
 		--nl-color-blue-text: #DCE3F0;
 		--nl-color-purple-light: #2A2350;

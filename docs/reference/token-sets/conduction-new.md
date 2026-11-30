@@ -2,7 +2,7 @@
 
 # Conduction 2026
 
-Token set `conduction-new`: 516 declared by this set, 116 from the defaults layer.
+Token set `conduction-new`: 523 declared by this set, 116 from the defaults layer.
 
 Contrast: primary text on primary 5.91:1, primary on background 5.19:1 (pass).
 
@@ -545,6 +545,7 @@ Contrast: primary text on primary 5.91:1, primary on background 5.19:1 (pass).
 | `--conduction-typography-font-family-body` | `'Figtree', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif` | | this set | |
 | `--conduction-typography-font-family-code` | `'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace` | | this set | |
 | `--conduction-typography-font-family-heading` | `'Figtree', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif` | | this set | |
+| `--denhaag-action-date-warning-color` | `var(--conduction-color-status-warning-ink)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23FAB29C%22%2F%3E%3C%2Fsvg%3E) `#FAB29C` | this set | |
 | `--fs-2xl` | `24px` | | this set | |
 | `--fs-3xl` | `32px` | | this set | |
 | `--fs-4xl` | `40px` | | this set | |
@@ -572,6 +573,12 @@ Contrast: primary text on primary 5.91:1, primary on background 5.19:1 (pass).
 | `--nl-color-red-text` | `var(--c-red-700)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23EF8A92%22%2F%3E%3C%2Fsvg%3E) `#EF8A92` | this set | |
 | `--nl-color-teal-light` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23E6F5EC%22%2F%3E%3C%2Fsvg%3E) `#E6F5EC` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%230E2E22%22%2F%3E%3C%2Fsvg%3E) `#0E2E22` | this set | |
 | `--nl-color-teal-text` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%231F6B47%22%2F%3E%3C%2Fsvg%3E) `#1F6B47` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%2387CFA8%22%2F%3E%3C%2Fsvg%3E) `#87CFA8` | this set | |
+| `--nl-data-badge-error-background-color` | `var(--conduction-color-status-error-tint)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23421115%22%2F%3E%3C%2Fsvg%3E) `#421115` | this set | |
+| `--nl-data-badge-error-color` | `var(--conduction-color-status-error-ink)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23EF8A92%22%2F%3E%3C%2Fsvg%3E) `#EF8A92` | this set | |
+| `--nl-data-badge-success-background-color` | `var(--conduction-color-status-success-tint)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%230B280A%22%2F%3E%3C%2Fsvg%3E) `#0B280A` | this set | |
+| `--nl-data-badge-success-color` | `var(--conduction-color-status-success-ink)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%237DAA7C%22%2F%3E%3C%2Fsvg%3E) `#7DAA7C` | this set | |
+| `--nl-data-badge-warning-background-color` | `var(--conduction-color-status-warning-tint)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23351B0D%22%2F%3E%3C%2Fsvg%3E) `#351B0D` | this set | |
+| `--nl-data-badge-warning-color` | `var(--conduction-color-status-warning-ink)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23FAB29C%22%2F%3E%3C%2Fsvg%3E) `#FAB29C` | this set | |
 | `--nldesign-body-font-family` | `var(--conduction-typography-font-family-body)` | | this set | |
 | `--nldesign-color-accent` | `var(--c-coral-600)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23F36C21%22%2F%3E%3C%2Fsvg%3E) `#F36C21` | this set | |
 | `--nldesign-color-background` | `var(--conduction-color-background-default)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23102246%22%2F%3E%3C%2Fsvg%3E) `#102246` | this set | |
