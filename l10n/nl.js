@@ -2262,7 +2262,12 @@ OC.L10N.register(
         "Proof of the colour contrast of the active token set, for the accessibility statement.": "Bewijs van het kleurcontrast van de actieve tokenset, voor de toegankelijkheidsverklaring.",
         "Open report": "Rapport openen",
         "Tokens of your own, for apps and the website": "Eigen tokens, voor apps en de website",
-        "Your own rules on top of the house style": "Eigen regels bovenop de huisstijl"
+        "Your own rules on top of the house style": "Eigen regels bovenop de huisstijl",
+        "Also on this tab": "Ook op dit tabblad",
+        "Tokens your organisation adds, such as a brand accent. Apps and custom CSS read them straight away.": "Tokens van de organisatie zelf, zoals een merkaccent. Apps en eigen CSS lezen ze direct.",
+        "Manage own tokens": "Eigen tokens beheren",
+        "Your own rules on top of the house style. The check refuses what breaks the house style.": "Eigen regels bovenop de huisstijl. De controle weigert wat de huisstijl breekt.",
+        "Edit custom CSS": "Eigen CSS bewerken"
     },
     "nplurals=2; plural=(n != 1);"
 )

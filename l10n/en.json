@@ -2263,7 +2263,12 @@
         "Proof of the colour contrast of the active token set, for the accessibility statement.": "Proof of the colour contrast of the active token set, for the accessibility statement.",
         "Open report": "Open report",
         "Tokens of your own, for apps and the website": "Tokens of your own, for apps and the website",
-        "Your own rules on top of the house style": "Your own rules on top of the house style"
+        "Your own rules on top of the house style": "Your own rules on top of the house style",
+        "Also on this tab": "Also on this tab",
+        "Tokens your organisation adds, such as a brand accent. Apps and custom CSS read them straight away.": "Tokens your organisation adds, such as a brand accent. Apps and custom CSS read them straight away.",
+        "Manage own tokens": "Manage own tokens",
+        "Your own rules on top of the house style. The check refuses what breaks the house style.": "Your own rules on top of the house style. The check refuses what breaks the house style.",
+        "Edit custom CSS": "Edit custom CSS"
     },
     "plurals": {}
 }

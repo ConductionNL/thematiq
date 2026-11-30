@@ -4654,11 +4654,30 @@ html[data-thematiq-open-panel]
 
 /* Components and tokens (TqComponenten), the panel at #components: the overview's
    component selector, preview and token editor, lent to it, drawn as the board's cards. */
+#nldesign-settings .thematiq-components-panel__columns {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 20px;
+}
+
 #nldesign-settings .thematiq-components-panel__instrument {
 	display: flex;
+	flex: 1 1 560px;
 	flex-direction: column;
 	gap: 20px;
+	min-width: 0;
 	max-width: 800px;
+}
+
+/* Own tokens and Custom CSS beside the instrument, as TqComponenten draws them. */
+#nldesign-settings .thematiq-components-panel__aside {
+	display: flex;
+	flex: 1 1 280px;
+	flex-direction: column;
+	gap: 20px;
+	min-width: 0;
+	max-width: 320px;
 }
 
 #nldesign-settings .thematiq-components-panel__instrument > .nldesign-pg-selector,

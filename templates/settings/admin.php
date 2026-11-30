@@ -1103,7 +1103,22 @@ if ($_['mockUi'] === true) {
 	     #components/own opens it on Your components (TqEigenComponent). js/admin-components-panel.js
 	     lends it the component selector, the preview and the token editor of the overview. -->
 	<section class="thematiq-panel thematiq-components-panel" id="thematiq-panel-components" data-thematiq-panel="components" aria-labelledby="thematiq-page-title" hidden>
-		<div class="thematiq-components-panel__instrument"></div>
+		<div class="thematiq-components-panel__columns">
+			<div class="thematiq-components-panel__instrument"></div>
+			<!-- The ways in to Own tokens and Custom CSS, as TqComponenten draws them. -->
+			<aside class="thematiq-components-panel__aside" aria-label="<?php p($l->t('Also on this tab')); ?>">
+				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card thematiq-panel__entry" aria-labelledby="thematiq-components-own-tokens-title">
+					<h2 id="thematiq-components-own-tokens-title" class="thematiq-panel__card-title"><?php p($l->t('Own tokens')); ?></h2>
+					<p class="thematiq-panel__fact-hint"><?php p($l->t("Tokens your organisation adds, such as a brand accent. Apps and custom CSS read them straight away.")); ?></p>
+					<a href="#own-tokens" class="thematiq-bundle-panel__link"><?php p($l->t('Manage own tokens')); ?></a>
+				</section>
+				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card thematiq-panel__entry" aria-labelledby="thematiq-components-css-title">
+					<h2 id="thematiq-components-css-title" class="thematiq-panel__card-title"><?php p($l->t('Custom CSS')); ?></h2>
+					<p class="thematiq-panel__fact-hint"><?php p($l->t('Your own rules on top of the house style. The check refuses what breaks the house style.')); ?></p>
+					<a href="#css" class="thematiq-bundle-panel__link"><?php p($l->t('Edit custom CSS')); ?></a>
+				</section>
+			</aside>
+		</div>
 	</section>
 
 	<!-- Motion tokens (TqBeweging), a panel of this page at #motion (design.md): js/admin-motion-panel.js
