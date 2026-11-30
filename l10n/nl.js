@@ -2378,7 +2378,16 @@ OC.L10N.register(
         "%n approved typeface": "%n goedgekeurde letter",
         "%n approved typefaces": "%n goedgekeurde letters",
         "%n warning": "%n waarschuwing",
-        "%n warnings": "%n waarschuwingen"
+        "%n warnings": "%n waarschuwingen",
+        "Made from": "Gemaakt uit",
+        "made from colours": "gemaakt uit kleuren",
+        "design tokens CSS": "design tokens-CSS",
+        "W3C Design Tokens JSON": "W3C Design Tokens JSON",
+        "Style Dictionary JSON": "Style Dictionary JSON",
+        "NL Design CSS": "NL Design CSS",
+        "uploaded as {format}": "geüpload als {format}",
+        "uploaded as a file": "geüpload als bestand",
+        "v{version}, {origin}": "v{version}, {origin}"
     },
     "nplurals=2; plural=(n != 1);"
 )

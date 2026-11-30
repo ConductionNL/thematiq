@@ -2382,7 +2382,16 @@ OC.L10N.register(
         "%n approved typeface": "%n approved typeface",
         "%n approved typefaces": "%n approved typefaces",
         "%n warning": "%n warning",
-        "%n warnings": "%n warnings"
+        "%n warnings": "%n warnings",
+        "Made from": "Made from",
+        "made from colours": "made from colours",
+        "design tokens CSS": "design tokens CSS",
+        "W3C Design Tokens JSON": "W3C Design Tokens JSON",
+        "Style Dictionary JSON": "Style Dictionary JSON",
+        "NL Design CSS": "NL Design CSS",
+        "uploaded as {format}": "uploaded as {format}",
+        "uploaded as a file": "uploaded as a file",
+        "v{version}, {origin}": "v{version}, {origin}"
     },
     "nplurals=2; plural=(n != 1);"
 )
