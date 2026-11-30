@@ -205,9 +205,8 @@ describe('admin.js group theming section', () => {
 
 		const rows = document.querySelectorAll('.nldesign-group-theming-row')
 		expect(rows.length).toBe(1)
-		expect(rows[0].querySelector('[data-field="group"]').value).toBe(
-			'gemeente-a',
-		)
+		// The group starts empty: the new row searches for it (TqGroups).
+		expect(rows[0].querySelector('[data-field="group"]').value).toBe('')
 		expect(rows[0].querySelector('[data-field="tokenSet"]').value).toBe(
 			'amsterdam',
 		)
