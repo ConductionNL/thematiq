@@ -5,6 +5,7 @@
 The tokens of every shipped token set: the value, the dark-mode value, whether it comes from the set or from the defaults layer, and what it paints. Signed-in users also find the reference of custom sets in Nextcloud, under Settings > Administration > Theming.
 
 - [Gemeente Amsterdam](./amsterdam.md) `amsterdam`
+- [Gemeente Baarn](./baarn.md) `baarn`
 - [Gemeente Bodegraven-Reeuwijk](./bodegraven-reeuwijk.md) `bodegraven-reeuwijk`
 - [Gemeente Borne](./borne.md) `borne`
 - [Gemeente Buren](./buren.md) `buren`

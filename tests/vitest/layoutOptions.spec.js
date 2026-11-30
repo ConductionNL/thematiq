@@ -231,7 +231,7 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 		expect(listed).toEqual([])
 	})
 
-	it('only Zuiddrecht and KVK name a navigation width, the soft entry, a stripe placement or edge and the workplace bar among the shipped sets', () => {
+	it('only Zuiddrecht, KVK and Baarn name a newer layout option among the shipped sets', () => {
 		const sets = JSON.parse(read('token-sets.json'))
 		const naming = sets
 			.filter(
@@ -264,6 +264,14 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 					header_style: 'workplace',
 					brand_stripe: true,
 					brand_stripe_edge: 'top',
+				},
+			],
+			[
+				'baarn',
+				{
+					workplace_layout: 'light',
+					brand_stripe: true,
+					navigation_active_style: 'soft',
 				},
 			],
 		])
