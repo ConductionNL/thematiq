@@ -127,6 +127,9 @@ tour)
 	# carries either, and an own set made here gets the audit of its own
 	# colours, so the fixture comes in through the configuration bundle, which
 	# keeps a set's warnings as written: export, add the set, import.
+	# The row finds the set by typing its name into the set search, then picks
+	# it with End: the dialog that opens takes the focus, so a second key press
+	# on the select would not reach it.
 	bundle=$(mktemp)
 	api "$BASE/index.php/apps/thematiq/settings/config/export" > "$bundle"
 	if ! jq -e '.customTokenSets[]? | select(.id == "custom-zuiddrecht-jongerenraad")' "$bundle" >/dev/null; then
