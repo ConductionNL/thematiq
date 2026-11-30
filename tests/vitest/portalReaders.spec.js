@@ -93,8 +93,11 @@ describe("the website tokens are Zuiddrecht's alone (the control)", () => {
 	]
 	// The four school sets follow their own portal boards and name the content
 	// size those boards draw (openspec change school-sets-type-scale, #1187),
-	// so the control holds for every OTHER shipped set.
+	// Conduction 2026 is redesigned from the conduction.nl website (#2394) and
+	// names five of the website tokens it draws. The control holds for every
+	// OTHER shipped set.
 	const PORTAL_SETS = [
+		'conduction-new.css',
 		'zuiddrecht.css',
 		'esdoornveen.css',
 		'vaartveld.css',
