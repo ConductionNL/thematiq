@@ -2416,7 +2416,8 @@ OC.L10N.register(
         "Top edge": "Top edge",
         "Only while the brand stripe is on the top bar. A theme that names nothing draws it along the bottom edge.": "Only while the brand stripe is on the top bar. A theme that names nothing draws it along the bottom edge.",
         "Drawn along the top of the top bar": "Drawn along the top of the top bar",
-        "Drawn along the top of the top bar and on the sign-in card": "Drawn along the top of the top bar and on the sign-in card"
+        "Drawn along the top of the top bar and on the sign-in card": "Drawn along the top of the top bar and on the sign-in card",
+        "{ratio} on its background": "{ratio} on its background"
     },
     "nplurals=2; plural=(n != 1);"
 )

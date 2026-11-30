@@ -3910,6 +3910,11 @@ html[data-thematiq-open-panel]
 	font-weight: 600;
 }
 
+/* TqOwnTokens: the replacement and its removal date 4px apart. */
+#nldesign-settings .thematiq-panel .nldesign-deprecation-replacement > * + * {
+	margin-top: 4px;
+}
+
 /* The deprecated token's name and its replacement in the board's grey ink. */
 #nldesign-settings .thematiq-panel .nldesign-deprecation-row td:first-child code,
 #nldesign-settings .thematiq-panel .nldesign-deprecation-replacement code {
@@ -4382,10 +4387,15 @@ html[data-thematiq-open-panel]
 	font-size: 14px;
 }
 
+/* The set's own success colour, as TqTokenSet draws it; Nextcloud's
+   --color-success-text is computed by core and ignores the set. */
 #nldesign-settings .thematiq-panel .thematiq-set-panel__summary {
 	font-size: 14px;
 	font-weight: 600;
-	color: var(--color-success-text, var(--color-main-text));
+	color: var(
+		--color-text-success,
+		var(--color-success-text, var(--color-main-text))
+	);
 }
 
 #nldesign-settings .thematiq-panel .thematiq-set-panel__summary--warn {
@@ -4868,9 +4878,17 @@ html[data-thematiq-open-panel]
 	flex-direction: column;
 	gap: 4px;
 	padding: 12px 14px;
-	border: 1px solid color-mix(in srgb, var(--color-warning) 45%, var(--color-main-background));
+	/* The set's attention colours (Zuiddrecht #E8C77D on #FFF4DE), a mix of the warning colour without them. */
+	border: 1px solid
+		var(
+			--nldesign-website-attention-border-color,
+			color-mix(in srgb, var(--color-warning) 45%, var(--color-main-background))
+		);
 	border-radius: 8px;
-	background: color-mix(in srgb, var(--color-warning) 12%, var(--color-main-background));
+	background: var(
+		--nldesign-website-attention-background-color,
+		color-mix(in srgb, var(--color-warning) 12%, var(--color-main-background))
+	);
 	font-size: 14px;
 	line-height: 1.5;
 }
@@ -4905,7 +4923,9 @@ html[data-thematiq-open-panel]
 	flex-direction: column;
 	box-sizing: border-box;
 	width: 300px;
+	margin: 0;
 	padding: 6px;
+	list-style: none;
 	border: 1px solid var(--color-border);
 	border-radius: 8px;
 	background: var(--color-main-background);
@@ -4946,6 +4966,11 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 /* More, while its menu is open, on the tint of a pressed secondary button. */
 html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-page-header__more[aria-expanded='true'] {
 	background: var(--color-primary-element-light, var(--color-background-hover));
+}
+
+:is(#thematiq-page-header, .thematiq-tab-actions) .thematiq-page-header__menu > li {
+	margin: 0;
+	padding: 0;
 }
 
 :is(#thematiq-page-header, .thematiq-tab-actions) .thematiq-page-header__menu[hidden] {
@@ -4990,6 +5015,14 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 	flex-wrap: wrap;
 	align-items: flex-start;
 	gap: 20px;
+}
+
+/* The layout boxes have no ground of their own: the nldesign [class*='panel']
+   catch-all (a later layer, hence !important) would paint them the card colour, one card
+   around all of TqComponents. */
+#nldesign-settings .thematiq-components-panel__columns,
+#nldesign-settings .thematiq-components-panel__aside {
+	background: transparent !important;
 }
 
 #nldesign-settings .thematiq-components-panel__instrument {
@@ -5235,6 +5268,9 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 	flex-direction: column;
 	gap: 8px;
 	margin: 0;
+	/* Under the save bar's own rule, without one of its own, as drawn. */
+	padding-top: 0;
+	border-top: 0;
 }
 
 #nldesign-settings .thematiq-components-panel .nldesign-confirm-controls label {
@@ -5887,9 +5923,92 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 	color: var(--color-text-error, var(--color-error));
 }
 
+/* TqOwnComponent: the HTML and CSS editors as drawn: a 1px field border, a tinted
+   36px gutter with the line numbers right-aligned, no fold markers or active-line
+   tint, and the code in 13px/1.6 monospace 12px from the gutter. */
+#nldesign-settings .thematiq-components-panel .nldesign-code-editor {
+	border-width: 1px;
+	border-radius: 8px;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-code-editor :is(.cm-scroller, .cm-content, .cm-line) {
+	font: 400 13px / 1.6 ui-monospace, Menlo, monospace !important;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-code-editor .cm-gutters {
+	border-right: 0;
+	background: var(--color-primary-element-light, var(--color-background-hover));
+	color: var(--color-text-maxcontrast);
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-code-editor .cm-lineNumbers .cm-gutterElement {
+	box-sizing: border-box;
+	min-width: 36px;
+	padding: 0 8px 0 0;
+	text-align: right;
+}
+
+/* CodeMirror's base theme shows every gutter with !important. */
+#nldesign-settings .thematiq-components-panel .nldesign-code-editor .cm-foldGutter {
+	display: none !important;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-code-editor :is(.cm-activeLine, .cm-activeLineGutter) {
+	background: transparent;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-code-editor .cm-content {
+	padding: 10px 0;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-code-editor .cm-line {
+	padding: 0 12px;
+}
+
 /* The rows of the tokens the own code reads: the value and its reset, without the source column or opacity. */
 #nldesign-settings .thematiq-components-panel .nldesign-own-panel :is(.nldesign-pg-paints, .nldesign-color-opacity) {
 	display: none;
+}
+
+/* TqOwnComponent: with the source column gone, the name, then the value line and
+   its reset, flush right; a base token's Dark line under its value line, the
+   name centred beside both. */
+#nldesign-settings .thematiq-components-panel .nldesign-own-panel .nldesign-token-row {
+	grid-template-columns: minmax(0, 1fr) auto auto;
+	column-gap: 16px;
+	padding: 10px 0;
+}
+
+/* The reset is part of the value line: 8px after the value, not a column gap away. */
+#nldesign-settings .thematiq-components-panel .nldesign-own-panel .nldesign-token-row > .nldesign-reset-btn {
+	margin-inline-start: -8px;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-own-panel .nldesign-token-row > .nldesign-token-label-wrap {
+	grid-row: 1 / span 2;
+	grid-column: 1;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-own-panel .nldesign-token-row > .nldesign-color-input-wrap {
+	grid-row: 1;
+	grid-column: 2;
+	justify-self: end;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-own-panel .nldesign-token-row--locked > .nldesign-color-input-wrap {
+	grid-column: 2 / -1;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-own-panel .nldesign-token-row > .nldesign-token-dark {
+	grid-row: 2;
+	grid-column: 2 / -1;
+	justify-self: end;
+}
+
+/* The Dark value as wide as the value above it, so the two lines align. */
+#nldesign-settings .thematiq-components-panel .nldesign-own-panel .nldesign-token-row > .nldesign-token-dark .nldesign-dark-text {
+	width: 96px;
+	min-width: 96px;
 }
 
 /* TqComponents: the side cards start level with Preview, under the
