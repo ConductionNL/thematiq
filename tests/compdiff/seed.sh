@@ -80,6 +80,12 @@ tour)
 	done
 	api -H 'Content-Type: application/json' -X POST "$BASE/index.php/apps/thematiq/app-menu/defaults" -d "$apps]}}" >/dev/null
 	api -X POST "$BASE/index.php/apps/thematiq/settings/tokenset" -d 'tokenSet=zuiddrecht'
+	# TqTheming draws "Keep the Nextcloud theme in line with the set" on, and the
+	# boards' head and drawings carry the organisation's name.
+	api -H 'Content-Type: application/json' -X POST "$BASE/index.php/apps/thematiq/settings/core-theming-follows" \
+		-d '{"follows":true}'
+	api -X POST "$BASE/index.php/apps/theming/ajax/updateStylesheet" \
+		--data-urlencode 'setting=name' --data-urlencode 'value=Municipality of Zuiddrecht'
 	api -X POST "$BASE/index.php/apps/thematiq/settings/tokensets/from-colours" \
 		--data-urlencode 'name=Zuiddrecht koningsdag' \
 		--data-urlencode 'primary=#E17000' \
