@@ -532,4 +532,31 @@ describe('token set panel helpers', () => {
 			'Border radius small',
 		)
 	})
+
+	it('measures light text on its own fill, not on white', () => {
+		const tokens = {
+			'--nldesign-color-primary': '#3669a5',
+			'--nldesign-color-text': '#1b1c1d',
+			'--nldesign-color-background': '#ffffff',
+			'--nldesign-color-text-light': '#ffffff',
+			'--nldesign-color-footer-background': '#234a78',
+			'--nldesign-color-footer-text': '#ffffff',
+			'--nldesign-color-badge-background': '#f5f6f8',
+			'--nldesign-color-badge-text': '#ffffff',
+		}
+		const rows = helpers
+			.classify(tokens)
+			.colours.flatMap((group) => group.rows)
+		const of = (name) => rows.find((entry) => entry.name === name)
+		expect(of('--nldesign-color-footer-text').pass).toBe(true)
+		expect(of('--nldesign-color-footer-text').verdict).toBe(
+			'9.0 : 1 on its background',
+		)
+		expect(of('--nldesign-color-text-light').pass).toBe(true)
+		expect(of('--nldesign-color-text').verdict).toBe('17.1 : 1')
+		expect(of('--nldesign-color-badge-text').pass).toBe(false)
+		expect(
+			helpers.shortfalls(helpers.classify(tokens).colours).map((e) => e.name),
+		).toEqual(['--nldesign-color-badge-text'])
+	})
 })

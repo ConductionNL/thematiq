@@ -2387,7 +2387,8 @@ OC.L10N.register(
         "NL Design CSS": "NL Design CSS",
         "uploaded as {format}": "geüpload als {format}",
         "uploaded as a file": "geüpload als bestand",
-        "v{version}, {origin}": "v{version}, {origin}"
+        "v{version}, {origin}": "v{version}, {origin}",
+        "{ratio} on its background": "{ratio} op de eigen achtergrond"
     },
     "nplurals=2; plural=(n != 1);"
 )

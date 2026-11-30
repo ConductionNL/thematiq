@@ -4375,10 +4375,15 @@ html[data-thematiq-open-panel]
 	font-size: 14px;
 }
 
+/* The set's own success colour, as TqTokenSet draws it; Nextcloud's
+   --color-success-text is computed by core and ignores the set. */
 #nldesign-settings .thematiq-panel .thematiq-set-panel__summary {
 	font-size: 14px;
 	font-weight: 600;
-	color: var(--color-success-text, var(--color-main-text));
+	color: var(
+		--color-text-success,
+		var(--color-success-text, var(--color-main-text))
+	);
 }
 
 #nldesign-settings .thematiq-panel .thematiq-set-panel__summary--warn {
