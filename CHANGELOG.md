@@ -31,6 +31,9 @@ list is in `docs/reference/token-set-licences.md`.
   with a 1px line, the logo with its wordmark, the search as a button and a quiet app grid button.
 - **The login card speaks one language.** "Password", "Remember me" and "Log in with a device" now
   follow the language of the rest of the card, for every set with the light workplace.
+- **Conduction 2026, redesigned.** The `conduction-new` set now follows conduction.nl and the
+  brand kit: cobalt primary, cobalt-tinted neutrals, a white header over a thin rule, Figtree,
+  the Conduction logo and a designed dark mode. All text and control pairs meet AA.
 - **Paste a theme instead of uploading a file.** The Custom token sets panel has a paste box
   beside the file picker. Paste a `design-tokens.css`, a W3C Design Tokens JSON or a Style
   Dictionary `tokens.json`, convert it, and the result lists the counts and every token that was

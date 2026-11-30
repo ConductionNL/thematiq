@@ -1995,9 +1995,17 @@
 		// Handle dark mode variants checkbox — instance-wide toggle only; never
 		// touches the Nextcloud theme choice itself (openspec/specs/dark-mode/spec.md).
 		var darkVariantsCheckbox = document.getElementById('nldesign-dark-variants')
+		var darkVariantsSave = document.getElementById('thematiq-dark-variants-save')
 		if (darkVariantsCheckbox) {
+			// Saved on change: the Layout panel borrows this switch and releases it with a change event.
 			darkVariantsCheckbox.addEventListener('change', function () {
 				saveDarkVariantsSetting(this.checked)
+			})
+		}
+		if (darkVariantsCheckbox && darkVariantsSave) {
+			// TqAdminFonts draws the Dark variant card with a Save button of its own.
+			darkVariantsSave.addEventListener('click', function () {
+				saveDarkVariantsSetting(darkVariantsCheckbox.checked)
 			})
 		}
 
@@ -5466,10 +5474,15 @@
 					? tokenSetsData[newTokenSetId].name || newTokenSetId
 					: newTokenSetId
 
-			var warnings = h('div', { class: 'thematiq-apply-warnings' })
+			var warnings = h(
+				'div',
+				{ class: 'thematiq-apply-warnings' },
+				buildApplyNotices(frame, newTokenSetId, setName),
+			)
+			var restHtml = document.createElement('div')
 			window.NldesignMarkupRender.render(
-				warnings,
-				buildTokenSetWarningsHtml(newTokenSetId)
+				restHtml,
+				buildFontWarningHtml(newTokenSetId)
 					// A set other than the running switch's would be put back within
 					// five minutes; say so before it is applied.
 					+ (runningSwitch !== null
@@ -5479,6 +5492,9 @@
 							+ '</p>'
 						: ''),
 			)
+			while (restHtml.firstChild !== null) {
+				warnings.appendChild(restHtml.firstChild)
+			}
 
 			var chosen = h('span', { class: 'thematiq-admin-dialog__count' })
 			var tokensTable = null
@@ -5543,7 +5559,7 @@
 				)),
 			]
 			tokensTable.classList.add('thematiq-apply-tokens')
-			tokensTable.querySelector('th').classList.add('hidden-visually')
+			makeApplyTableSortable(frame, tokensTable)
 			// Core theming as a section of this dialog, ticked by default, so
 			// there is one confirm and not a second dialog afterwards.
 			if (plan.mode !== 'none') {
@@ -7058,16 +7074,165 @@
 		 * CUSTOM TOKEN SETS — upload / list / download / delete (eigen huisstijl)
 		 * ========================================================================== */
 
-		// Build the non-blocking warning banners for a token set, from the
-		// warnings carried on the `tokenSets` initial-state payload: the WCAG
-		// contrast findings and (a separate block, distinguished by
-		// `kind === 'incomplete'`) the vocabulary-completeness finding.
-		function buildTokenSetWarningsHtml(tokenSetId) {
-			return (
-				buildContrastWarningHtml(tokenSetId)
-				+ buildIncompleteWarningHtml(tokenSetId)
-				+ buildFontWarningHtml(tokenSetId)
-			)
+		// The apply dialog's notices as TqApplyTokenSet draws them: an icon and
+		// one paragraph each, the contrast findings first, then the incomplete set.
+		function buildApplyNotices(frame, tokenSetId, setName) {
+			var notices = []
+			var ts = tokenSetsData[tokenSetId]
+			var contrast = ((ts && ts.warnings) || []).filter(function (w) {
+				return w && w.kind !== 'incomplete' && w.kind !== 'font'
+			})
+			if (contrast.length > 0) {
+				var lines = contrast.map(function (w) {
+					if (w.unevaluated === true) {
+						return t(
+							'thematiq',
+							'{pair}: contrast could not be evaluated (non-literal color).',
+						).replace('{pair}', w.pair)
+					}
+					return t(
+						'thematiq',
+						'{pair}: contrast {ratio}:1 is below the WCAG 2.1 AA threshold of {threshold}:1.',
+					)
+						.replace('{pair}', w.pair)
+						.replace('{ratio}', w.ratio)
+						.replace('{threshold}', w.threshold)
+				})
+				lines.push(t('thematiq', 'You can still apply the set.'))
+				var contrastNotice = frame.notice(lines.join(' '), 'caution')
+				contrastNotice.setAttribute('role', 'alert')
+				contrastNotice.classList.add('thematiq-apply-notice--contrast')
+				notices.push(contrastNotice)
+			}
+			var incomplete = incompleteWarningFor(tokenSetId)
+			if (incomplete !== null) {
+				var h = frame.h
+				var paragraphs = []
+				var missing = incomplete.missing || []
+				if (missing.length > 0) {
+					var shown = missing.slice(0, INCOMPLETE_SAMPLE_LIMIT)
+					var line = h('span', {}, [
+						h('strong', { text: t('thematiq', 'Incomplete set.') }),
+						' '
+							+ n(
+								'thematiq',
+								'{name} does not set %n token the design system reads. It falls back to the Rijkshuisstijl:',
+								'{name} does not set %n tokens the design system reads. They fall back to the Rijkshuisstijl:',
+								missing.length,
+								{ name: setName },
+							)
+							+ ' ',
+					])
+					shown.forEach(function (name, index) {
+						if (index > 0) {
+							line.appendChild(document.createTextNode(', '))
+						}
+						line.appendChild(h('code', { text: name }))
+					})
+					line.appendChild(
+						document.createTextNode(
+							missing.length > shown.length ? ', …' : '.',
+						),
+					)
+					paragraphs.push(line)
+				}
+				if (incomplete.foreign && incomplete.foreign.length > 0) {
+					paragraphs.push(
+						h('span', {
+							text: t(
+								'thematiq',
+								'Declares {count} --nldesign-* name(s) no stylesheet reads: {tokens}',
+							)
+								.replace('{count}', incomplete.foreign.length)
+								.replace(
+									'{tokens}',
+									sampleTokenNames(incomplete.foreign),
+								),
+						}),
+					)
+				}
+				if (paragraphs.length > 0) {
+					notices.push(
+						h(
+							'div',
+							{
+								class:
+									'thematiq-admin-dialog__notice thematiq-admin-dialog__notice--info thematiq-apply-notice--incomplete',
+								role: 'alert',
+							},
+							[
+								frame.icon('info', 18),
+								h(
+									'div',
+									{ class: 'thematiq-apply-notice__lines' },
+									paragraphs,
+								),
+							],
+						),
+					)
+				}
+			}
+			return notices
+		}
+
+		// Column heads of the apply dialog's token table as the board draws them:
+		// the tick column named for screen readers only, the others sort the rows.
+		function makeApplyTableSortable(frame, table) {
+			var heads = table.querySelectorAll('thead th')
+			var tbody = table.querySelector('tbody')
+			var first = heads[0]
+			var label = first.textContent
+			first.textContent = ''
+			first.appendChild(frame.h('span', { class: 'hidden-visually', text: label }))
+			var state = { column: -1, ascending: true }
+			Array.prototype.forEach.call(heads, function (th, column) {
+				if (column === 0) {
+					return
+				}
+				var text = th.textContent
+				th.textContent = ''
+				th.setAttribute('aria-sort', 'none')
+				var button = frame.h(
+					'button',
+					{
+						type: 'button',
+						class: 'thematiq-apply-tokens__sort',
+						on: {
+							click: function () {
+								state.ascending =
+									state.column === column ? !state.ascending : true
+								state.column = column
+								var rows = Array.prototype.slice.call(tbody.rows)
+								rows.sort(function (a, b) {
+									var x = a.cells[column].textContent.trim()
+									var y = b.cells[column].textContent.trim()
+									var order = x.localeCompare(y, undefined, {
+										numeric: true,
+									})
+									return state.ascending ? order : -order
+								})
+								rows.forEach(function (row) {
+									tbody.appendChild(row)
+								})
+								Array.prototype.forEach.call(heads, function (other, i) {
+									if (i > 0) {
+										other.setAttribute(
+											'aria-sort',
+											i === column
+												? state.ascending
+													? 'ascending'
+													: 'descending'
+												: 'none',
+										)
+									}
+								})
+							},
+						},
+					},
+					[text, frame.icon('M7,10L12,15L17,10H7Z', 14)],
+				)
+				th.appendChild(button)
+			})
 		}
 
 		// Build the "this theme's typeface is not installed" banner. Empty for a
@@ -7133,95 +7298,6 @@
 						return '<li>' + escapeHtml(line) + '</li>'
 					})
 					.join('')
-				+ '</ul>'
-				+ '</div>'
-			)
-		}
-
-		// Build the "set does not define the vocabulary the theme reads" banner.
-		// Empty string for a complete set.
-		function buildIncompleteWarningHtml(tokenSetId) {
-			var warning = incompleteWarningFor(tokenSetId)
-			if (warning === null) {
-				return ''
-			}
-			var items = incompleteWarningLines(warning)
-				.map(function (line) {
-					return '<li>' + escapeHtml(line) + '</li>'
-				})
-				.join('')
-			return (
-				'<div class="nldesign-contrast-warning nldesign-contrast-warning--incomplete" role="alert">'
-				+ '<strong>'
-				+ escapeHtml(t('thematiq', 'Incomplete set'))
-				+ '</strong>'
-				+ '<p>'
-				+ escapeHtml(
-					t(
-						'thematiq',
-						'This set does not define every token the design system reads, so the missing ones fall back to the Rijkshuisstijl defaults instead of this brand.',
-					),
-				)
-				+ '</p>'
-				+ '<ul>'
-				+ items
-				+ '</ul>'
-				+ '</div>'
-			)
-		}
-
-		// Build the non-blocking contrast-warning banner for a token set, from the
-		// warnings carried on the `tokenSets` initial-state payload.
-		function buildContrastWarningHtml(tokenSetId) {
-			var ts = tokenSetsData[tokenSetId]
-			if (!ts || !ts.warnings || ts.warnings.length === 0) {
-				return ''
-			}
-			var items = ts.warnings
-				.filter(function (w) {
-					// The vocabulary and typeface findings travel on the same
-					// channel but have no contrast pair; each gets its own
-					// banner above.
-					return w && w.kind !== 'incomplete' && w.kind !== 'font'
-				})
-				.map(function (w) {
-					if (w.unevaluated === true) {
-						return (
-							'<li>'
-							+ escapeHtml(
-								t(
-									'thematiq',
-									'{pair}: contrast could not be evaluated (non-literal color).',
-								).replace('{pair}', w.pair),
-							)
-							+ '</li>'
-						)
-					}
-					return (
-						'<li>'
-						+ escapeHtml(
-							t(
-								'thematiq',
-								'{pair}: contrast {ratio}:1 is below the WCAG 2.1 AA threshold of {threshold}:1.',
-							)
-								.replace('{pair}', w.pair)
-								.replace('{ratio}', w.ratio)
-								.replace('{threshold}', w.threshold),
-						)
-						+ '</li>'
-					)
-				})
-				.join('')
-			if (items === '') {
-				return ''
-			}
-			return (
-				'<div class="nldesign-contrast-warning" role="alert">'
-				+ '<strong>'
-				+ escapeHtml(t('thematiq', 'WCAG 2.1 AA contrast warning'))
-				+ '</strong>'
-				+ '<ul>'
-				+ items
 				+ '</ul>'
 				+ '</div>'
 			)
@@ -8570,7 +8646,7 @@
 			var header = document.createElement('tr')
 			header.className = 'nldesign-custom-source'
 			var cell = document.createElement('td')
-			cell.colSpan = 4
+			cell.colSpan = 5
 			var title = document.createElement('strong')
 			title.textContent = String(set.name || '').split(':')[0]
 			cell.appendChild(title)
@@ -8669,12 +8745,55 @@
 			return pageTokenSetId === id ? t('thematiq', 'Active') : ''
 		}
 
+		/**
+		 * How a custom set was made, for the own sets table (TqUploadSet): the
+		 * Made from cell and the line under the name. A set stored before the
+		 * origin was kept has neither.
+		 *
+		 * @param {object} set The listed set.
+		 * @return {{column: string, line: string}} The cell text and the line.
+		 * @spec openspec/specs/custom-token-sets/spec.md
+		 */
+		function customSetOrigin(set) {
+			var origin = set.origin || {}
+			if (origin.kind === 'colours') {
+				return {
+					column: t('thematiq', 'Colours'),
+					line: t('thematiq', 'made from colours'),
+				}
+			}
+			if (origin.kind === 'gallery') {
+				return { column: t('thematiq', 'Gallery'), line: '' }
+			}
+			if (origin.kind === 'file') {
+				var formats = {
+					A: t('thematiq', 'design tokens CSS'),
+					B: t('thematiq', 'W3C Design Tokens JSON'),
+					C: t('thematiq', 'Style Dictionary JSON'),
+					D: t('thematiq', 'NL Design CSS'),
+				}
+				return {
+					column: t('thematiq', 'File'),
+					line: Object.prototype.hasOwnProperty.call(formats, origin.input)
+						? t(
+								'thematiq',
+								'uploaded as {format}',
+								{ format: formats[origin.input] },
+								undefined,
+								{ escape: false },
+							)
+						: t('thematiq', 'uploaded as a file'),
+				}
+			}
+			return { column: '—', line: '' }
+		}
+
 		function renderCustomSetList(listEl, sets) {
 			listEl.replaceChildren()
 			if (sets.length === 0) {
 				var empty = document.createElement('tr')
 				var none = document.createElement('td')
-				none.colSpan = 4
+				none.colSpan = 5
 				none.className = 'settings-hint'
 				none.textContent = t(
 					'thematiq',
@@ -8725,17 +8844,31 @@
 					nameText.appendChild(nameSpan)
 					var metaLine = document.createElement('span')
 					metaLine.className = 'nldesign-custom-set-meta'
-					if (set.version) {
+					var made = customSetOrigin(set)
+					if (set.version || made.line) {
 						var versionSpan = document.createElement('span')
 						versionSpan.className = 'nldesign-custom-set-version'
-						versionSpan.textContent = t('thematiq', 'v{version}', {
-							version: set.version,
-						})
+						versionSpan.textContent = set.version
+							? (made.line
+									? t('thematiq', 'v{version}, {origin}', {
+											version: set.version,
+											origin: made.line,
+										}, undefined, { escape: false })
+									: t('thematiq', 'v{version}', {
+											version: set.version,
+										}))
+							: made.line.charAt(0).toUpperCase() + made.line.slice(1)
 						metaLine.appendChild(versionSpan)
 					}
 					nameText.appendChild(metaLine)
 					nameCell.append(swatch, nameText)
 					row.appendChild(nameCell)
+
+					// Made from: File, Colours or Gallery (TqUploadSet).
+					var madeCell = document.createElement('td')
+					madeCell.className = 'nldesign-custom-set-origin'
+					madeCell.textContent = made.column
+					row.appendChild(madeCell)
 
 					// Three states, in order of what the admin most needs to know:
 					// a set that never defines the vocabulary is broken in a way no
@@ -9609,7 +9742,11 @@
 					return r.json()
 				})
 				.then(function (data) {
-					renderAuditTable(tableBody, (data && data.entries) || [])
+					renderAuditTable(
+						tableBody,
+						(data && data.entries) || [],
+						(data && data.versionBytes) || 0,
+					)
 				})
 				.catch(function (err) {
 					console.error('Error loading audit log:', err)
@@ -9662,7 +9799,7 @@
 			},
 		}
 
-		function renderAuditTable(tableBody, entries) {
+		function renderAuditTable(tableBody, entries, versionBytes) {
 			tableBody.replaceChildren()
 
 			if (entries.length === 0) {
@@ -9694,8 +9831,20 @@
 				)
 				row.appendChild(when)
 
+				// Who on two lines, as the time: the name, then how they acted.
 				var who = auditCell('nldesign-audit-actor')
-				who.textContent = entry.actor || ''
+				who.appendChild(
+					auditText(
+						'strong',
+						'nldesign-audit-actor-name',
+						entry.actorName || entry.actor || '',
+					),
+				)
+				if (entry.actorRole) {
+					who.appendChild(
+						auditText('span', 'nldesign-audit-actor-role', entry.actorRole),
+					)
+				}
 				row.appendChild(who)
 
 				var what = auditCell('nldesign-audit-action')
@@ -9773,6 +9922,7 @@
 			document.dispatchEvent(
 				new CustomEvent('thematiq:audit-rendered', {
 					detail: {
+						entries: entries,
 						count: entries.length,
 						versions: entries.filter(function (entry) {
 							return (
@@ -9784,6 +9934,7 @@
 							entries.length > 0
 								? entries[entries.length - 1].ts
 								: null,
+						bytes: versionBytes || 0,
 					},
 				}),
 			)

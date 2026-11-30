@@ -280,6 +280,19 @@ Every delegated choice MUST write a `token_set_changed` audit entry with the sub
 - WHEN an administrator opens the theming audit log
 - THEN the entry MUST show the subadmin as user, the old and new set, and the group `gemeente-a`
 
+### Requirement: The groups page names the last group theme change
+
+The aside of the House style per group page MUST carry a Last change card naming the most recent group theme change among the log entries the page loads: the date and time in the reader's locale, and for a delegated choice the sub-admin, the group and the old and new set; for an administrator's save of the mapping, the administrator. Without such an entry it MUST say that no group theme has changed yet. Its Open log link MUST open the log panel. The card reuses the log the page already loads and MUST NOT make a request of its own.
+
+#### Scenario: An administrator sees the latest sub-admin choice
+
+@e2e exclude needs a sub-admin choice in the log; proven by tests/vitest/admin-groups-panel.spec.js
+
+- GIVEN sub-admin `joke` changed delegated group `Team Wilgenboom` from one set to another
+- WHEN an administrator opens House style per group
+- THEN the Last change card MUST name the moment, `joke`, `Team Wilgenboom` and both set names
+- AND Open log MUST link to the log panel
+
 ### Requirement: Locking a group back keeps its current set
 
 Turning delegation off MUST keep the entry's current token set and MUST remove the group from the subadmin's block.

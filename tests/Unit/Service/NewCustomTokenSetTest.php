@@ -42,6 +42,7 @@ final class NewCustomTokenSetTest extends TestCase {
 				'theming' => [],
 				'logoAsset' => null,
 				'designSystem' => null,
+				'origin' => null,
 			],
 			actual: get_object_vars($set)
 		);

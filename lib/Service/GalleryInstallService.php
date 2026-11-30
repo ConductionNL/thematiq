@@ -229,6 +229,7 @@ class GalleryInstallService implements GalleryInstallServiceInterface {
 			'css' => $converted['css'],
 			'theming' => ($converted['manifestEntry']['theming'] ?? []),
 			'logoAsset' => ($converted['logoAsset'] ?? null),
+			'origin' => ['kind' => 'gallery'],
 		];
 	}//end storeArguments()
 
