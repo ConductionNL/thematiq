@@ -2218,11 +2218,12 @@ html[data-thematiq-open-panel]
 	padding: 14px 16px 0;
 }
 
-#nldesign-settings .thematiq-panel .nldesign-gallery-name {
-	margin: 0;
-	font-size: 16px;
+/* The token set's h3 rule is !important, as for the set panel's group titles. */
+#nldesign-settings .thematiq-panel h3.nldesign-gallery-name {
+	margin: 0 !important;
+	font-size: 16px !important;
 	font-weight: 700;
-	line-height: 1.2;
+	line-height: 1.2 !important;
 }
 
 #nldesign-settings .thematiq-panel .nldesign-gallery-meta,

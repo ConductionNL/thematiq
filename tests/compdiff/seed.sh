@@ -11,7 +11,9 @@
 #                    switches to own sets (TqWissels), three own tokens and
 #                    two deprecations (TqEigenTokens), and the gallery, daily
 #                    token check, custom CSS and assistant mark switched on
-#                    (TqGalerij, TqEigenCss, TqAiAssistent), and the email
+#                    (TqGalerij, TqEigenCss, TqAiAssistent), the gallery
+#                    reading tests/compdiff/gallery/index.json (TqGalerij;
+#                    GALLERY_INDEX_URL overrides it), and the email
 #                    template (TqEmailDocumenten), and four groups mapped to a
 #                    set, two delegated to the subadmin Anouk Bakker (TqGroepen,
 #                    TqPersoonlijk), the own component "Campaign banner"
@@ -193,6 +195,11 @@ tour)
 	# TqGalerij, TqEigenCss and TqAiAssistent draw their switches on.
 	json() { api -H 'Content-Type: application/json' -X POST "$BASE/index.php/apps/thematiq/settings/$1" -d "$2"; }
 	json gallery '{"enabled":true}'
+	# TqGalerij draws four packages; the shipped gallery/index.json is empty.
+	# The gallery reads the fixture index next to this script as it reads the
+	# real one (fetched, validated, cached), from development on GitHub.
+	api -X POST "$BASE/ocs/v2.php/apps/provisioning_api/api/v1/config/apps/thematiq/gallery_index_url?format=json" \
+		--data-urlencode "value=${GALLERY_INDEX_URL:-https://raw.githubusercontent.com/ConductionNL/thematiq/development/tests/compdiff/gallery/index.json}"
 	json upstream-freshness '{"enabled":true}'
 	json custom-css '{"enabled":true,"css":"/* Campaign banner on the dashboard */\n.zd-banner {\n  border-top: 4px solid var(--nldesign-org-brand-accent);\n  background: var(--nldesign-org-campaign-surface);\n}\n"}'
 	# TqAiAssistent draws the mark with the set's emblem, the address the
