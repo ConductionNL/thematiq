@@ -3300,7 +3300,9 @@
 				+ '<span class="nldesign-color-opacity-label" aria-hidden="true">'
 				+ escapeHtml(t('thematiq', 'Opacity'))
 				+ '</span>'
-				+ '<input type="range" class="nldesign-color-alpha" min="0" max="100" step="1" data-token="'
+				// The slider repeats the percent field beside it: one control for
+				// keyboard and screen reader users, as TqComponenten draws it.
+				+ '<input type="range" class="nldesign-color-alpha" min="0" max="100" step="1" aria-hidden="true" tabindex="-1" data-token="'
 				+ escapeHtml(name)
 				+ '" value="'
 				+ alpha
