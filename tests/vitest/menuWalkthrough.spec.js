@@ -257,7 +257,7 @@ describe('the apps menu walkthrough', { timeout: 60000 }, () => {
 		tour.start({ mode: 'replay', state: { seen: '', progress: '', appVersion: STEPS[0].sinceVersion } })
 		await settle()
 		const ours = translated.filter(([app]) => app === 'thematiq').map(([, text]) => text)
-		expect(ours).toEqual(expect.arrayContaining(['Open the apps menu', STEPS[0].body, STEPS[0].task, 'Next', 'Close walkthrough']))
+		expect(ours).toEqual(expect.arrayContaining(['Open the apps menu', STEPS[0].body, ...STEPS[0].keys.map((part) => part.key || part.text), 'Next', 'Close walkthrough']))
 		tour.close()
 	})
 

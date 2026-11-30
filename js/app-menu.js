@@ -2369,7 +2369,8 @@
 	 * Mark the parts the walkthrough spotlights with `data-walkthrough-id`:
 	 * the grid button, the list, the More toggle when it shows, the first
 	 * entry, the pinned apps (the menu's corner of the bar when none is
-	 * pinned), the Create row when it shows and the Menu settings gear. A part
+	 * pinned), the Create row when it shows and the Menu settings gear, and
+	 * the menu's panel, which the side cards are set beside. A part
 	 * that is not drawn carries no id, so its optional step is skipped.
 	 *
 	 * @param {Element} grid The grid.
@@ -2397,6 +2398,8 @@
 		}
 		mark('apps-menu-button', document.querySelector('.app-menu__waffle'))
 		mark('apps-menu-list', grid)
+		// The side cards sit beside the whole menu, as the TqMenuTour boards draw them.
+		mark('apps-menu-panel', grid.closest('.v-popper__inner') || grid.closest('.app-menu__popover') || grid.parentElement)
 		var toggle = grid.querySelector(':scope > [data-thematiq-row="toggle"]')
 		mark('apps-menu-more', shown(toggle))
 		var first = null

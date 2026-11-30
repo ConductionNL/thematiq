@@ -11,7 +11,20 @@
 						"id": "open",
 						"title": "Open the apps menu",
 						"body": "This walkthrough starts the first time you open the menu. Click the button with the nine dots, or rest the pointer on it for a moment. A click keeps the menu open.",
-						"task": "Keys: Enter opens the menu with focus inside it, Escape closes it and puts focus back on the button.",
+						"keys": [
+							{
+								"key": "Enter"
+							},
+							{
+								"text": "opens the menu with focus inside it,"
+							},
+							{
+								"key": "Escape"
+							},
+							{
+								"text": "closes it and puts focus back on the button"
+							}
+						],
 						"target": {
 							"kind": "element",
 							"ref": "apps-menu-button"
@@ -30,6 +43,10 @@
 							"kind": "element",
 							"ref": "apps-menu-list"
 						},
+						"anchor": {
+							"kind": "element",
+							"ref": "apps-menu-panel"
+						},
 						"placement": "right",
 						"advanceOn": {
 							"type": "manual"
@@ -40,10 +57,39 @@
 						"id": "more",
 						"title": "More and fewer",
 						"body": "More apps unfolds the rest of your apps, Fewer apps folds them away. The line is the border: drag an app from below the line to above it and it stays with your first apps. Drag one down and it goes to More.",
-						"task": "Keys: Alt with Arrow up moves the focused app up across the line, Arrow down puts it below.",
+						"keys": [
+							{
+								"key": "Alt"
+							},
+							{
+								"text": "+"
+							},
+							{
+								"key": "Arrow up"
+							},
+							{
+								"text": "moves the focused app up across the line,"
+							},
+							{
+								"key": "Alt"
+							},
+							{
+								"text": "+"
+							},
+							{
+								"key": "Arrow down"
+							},
+							{
+								"text": "puts it below"
+							}
+						],
 						"target": {
 							"kind": "element",
 							"ref": "apps-menu-more"
+						},
+						"anchor": {
+							"kind": "element",
+							"ref": "apps-menu-panel"
 						},
 						"placement": "right",
 						"optional": true,
@@ -56,10 +102,51 @@
 						"id": "reorder",
 						"title": "Put them in your order",
 						"body": "Pick an app up and drop it where you want it. Your order is saved and follows you to every browser you sign in to. After a move you hear the new place, for example Portaliq moved to place 4 of 14.",
-						"task": "Keys: Alt with Arrow left or up, one place earlier; Arrow right or down, one place later.",
+						"keys": [
+							{
+								"key": "Alt"
+							},
+							{
+								"text": "+"
+							},
+							{
+								"key": "Arrow left"
+							},
+							{
+								"text": "or"
+							},
+							{
+								"key": "Arrow up"
+							},
+							{
+								"text": "one place earlier,"
+							},
+							{
+								"key": "Alt"
+							},
+							{
+								"text": "+"
+							},
+							{
+								"key": "Arrow right"
+							},
+							{
+								"text": "or"
+							},
+							{
+								"key": "Arrow down"
+							},
+							{
+								"text": "one place later"
+							}
+						],
 						"target": {
 							"kind": "element",
 							"ref": "apps-menu-first-entry"
+						},
+						"anchor": {
+							"kind": "element",
+							"ref": "apps-menu-panel"
 						},
 						"placement": "right",
 						"advanceOn": {
@@ -71,7 +158,20 @@
 						"id": "pin",
 						"title": "Pin an app to the top bar",
 						"body": "Drag an app from the menu to the top bar and drop it on the dashed slot. It is then always one click away. Drag a pinned app off the bar to unpin it. You can pin five.",
-						"task": "Keys: Alt+P pins the focused app, or unpins it.",
+						"keys": [
+							{
+								"key": "Alt"
+							},
+							{
+								"text": "+"
+							},
+							{
+								"key": "P"
+							},
+							{
+								"text": "pins the focused app, or unpins it"
+							}
+						],
 						"target": {
 							"kind": "element",
 							"ref": "apps-menu-pins"
@@ -101,10 +201,14 @@
 						"id": "settings",
 						"title": "Menu settings",
 						"body": "Here you choose which apps you see, in which order and which are pinned, and switch the buttons under Create on or off. Administrators set the default for everyone here.",
-						"task": "Hint: Want to see the walkthrough again? Menu settings, Replay walkthrough. Or from Help in your account menu.",
+						"task": "Want to see the walkthrough again? Menu settings, Replay walkthrough. Or from Help in your account menu.",
 						"target": {
 							"kind": "element",
 							"ref": "apps-menu-settings"
+						},
+						"anchor": {
+							"kind": "element",
+							"ref": "apps-menu-panel"
 						},
 						"placement": "right",
 						"advanceOn": {

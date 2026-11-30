@@ -2287,7 +2287,19 @@
         "_Your code reads %n token. A value from the token set is changed at the component or the token itself._::_Your code reads %n tokens. A value from the token set is changed at the component or the token itself._": [
             "Je code leest %n token. Een waarde uit de tokenset pas je aan bij het component of de token zelf.",
             "Je code leest %n tokens. Een waarde uit de tokenset pas je aan bij het component of de token zelf."
-        ]
+        ],
+        "opens the menu with focus inside it,": "opent het menu met de focus erin,",
+        "closes it and puts focus back on the button": "sluit het en zet de focus terug op de knop",
+        "Arrow up": "Pijl omhoog",
+        "Arrow down": "Pijl omlaag",
+        "Arrow left": "Pijl links",
+        "Arrow right": "Pijl rechts",
+        "moves the focused app up across the line,": "haalt de app met focus over de lijn naar boven,",
+        "puts it below": "zet hem eronder",
+        "one place earlier,": "een plek eerder,",
+        "one place later": "een plek later",
+        "pins the focused app, or unpins it": "zet de app met focus vast, of maakt hem los",
+        "Want to see the walkthrough again? Menu settings, Replay walkthrough. Or from Help in your account menu.": "Rondleiding nog eens zien? Menu-instellingen, Rondleiding opnieuw starten. Of via Hulp in je accountmenu."
     },
     "plurals": {}
 }

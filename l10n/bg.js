@@ -2286,7 +2286,19 @@ OC.L10N.register(
         "Reset the dark value of {label}": "Reset the dark value of {label}",
         "Your code reads %n token. A value from the token set is changed at the component or the token itself.": "Your code reads %n token. A value from the token set is changed at the component or the token itself.",
         "Your code reads %n tokens. A value from the token set is changed at the component or the token itself.": "Your code reads %n tokens. A value from the token set is changed at the component or the token itself.",
-        "_Your code reads %n token. A value from the token set is changed at the component or the token itself._::_Your code reads %n tokens. A value from the token set is changed at the component or the token itself._": ["Your code reads %n token. A value from the token set is changed at the component or the token itself.","Your code reads %n tokens. A value from the token set is changed at the component or the token itself."]
+        "_Your code reads %n token. A value from the token set is changed at the component or the token itself._::_Your code reads %n tokens. A value from the token set is changed at the component or the token itself._": ["Your code reads %n token. A value from the token set is changed at the component or the token itself.","Your code reads %n tokens. A value from the token set is changed at the component or the token itself."],
+        "opens the menu with focus inside it,": "opens the menu with focus inside it,",
+        "closes it and puts focus back on the button": "closes it and puts focus back on the button",
+        "Arrow up": "Arrow up",
+        "Arrow down": "Arrow down",
+        "Arrow left": "Arrow left",
+        "Arrow right": "Arrow right",
+        "moves the focused app up across the line,": "moves the focused app up across the line,",
+        "puts it below": "puts it below",
+        "one place earlier,": "one place earlier,",
+        "one place later": "one place later",
+        "pins the focused app, or unpins it": "pins the focused app, or unpins it",
+        "Want to see the walkthrough again? Menu settings, Replay walkthrough. Or from Help in your account menu.": "Want to see the walkthrough again? Menu settings, Replay walkthrough. Or from Help in your account menu."
     },
     "nplurals=2; plural=(n != 1);"
 )
