@@ -29,6 +29,7 @@ const PAGE = (selector) => `
 		<nav class="thematiq-page-header__crumbs"></nav>
 		<p class="thematiq-page-header__intro"></p>
 	</section>
+	<div id="thematiq-lead-line"></div>
 	<div class="thematiq-tab-actions" id="thematiq-tab-actions"></div>
 	<div id="nldesign-settings">
 		<select id="nldesign-token-set-select"><option value="zuiddrecht" selected>Gemeente Zuiddrecht</option></select>
@@ -154,7 +155,7 @@ describe('components panel', () => {
 			'#set/zuiddrecht',
 		)
 		const intro = document.querySelector(
-			'.thematiq-page-header__intro',
+			'#thematiq-lead-line',
 		).textContent
 		expect(intro).toContain('Active')
 		expect(intro).toContain('714 editable tokens')

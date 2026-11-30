@@ -31,7 +31,6 @@ style('thematiq', 'admin-page');
 		</div>
 	</div>
 	<div class="thematiq-page-header__meta">
-	<span class="thematiq-page-header__pills"></span>
 	<nav class="thematiq-page-header__crumbs" aria-label="<?php p($l->t('Breadcrumb')); ?>">
 		<span><?php p($l->t('Administration settings')); ?></span>
 		<span aria-hidden="true">/</span>
@@ -147,5 +146,8 @@ $thematiqTabPanels = [
 	<?php } ?>
 </nav>
 <?php } ?>
-<!-- The row under the head: the open panel's actions (js/admin-panels.js). -->
-<div class="thematiq-tab-actions" id="thematiq-tab-actions"></div>
+<!-- The row under the strip: the open panel's lead line, with its pills, and its actions (js/admin-panels.js). -->
+<div class="thematiq-action-row">
+	<div class="thematiq-lead-line" id="thematiq-lead-line"></div>
+	<div class="thematiq-tab-actions" id="thematiq-tab-actions"></div>
+</div>

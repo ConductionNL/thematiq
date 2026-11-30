@@ -72,14 +72,51 @@
 	outline-offset: 2px;
 }
 
-/* The row under the strip: a tab's or an open panel's actions, at the right,
- * as TqTheming and TqLayout draw them. Empty, it takes no room. */
+/* The row under the strip, as every panel board draws it: the open panel's lead
+ * line with its status pills at the left, its actions at the right. Empty, it
+ * takes no room. */
+.thematiq-action-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px 16px;
+	margin: 20px 27px 0;
+}
+
+.thematiq-action-row:not(:has(> :not(:empty))) {
+	display: none;
+}
+
+.thematiq-lead-line {
+	display: flex;
+	flex: 1 1 320px;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	min-height: 40px;
+	color: var(--color-text-maxcontrast);
+	font-size: 14px;
+	line-height: normal;
+}
+
+.thematiq-lead-line:empty {
+	display: none;
+}
+
+/* TqLayout's lead is a sentence in the text colour. */
+html[data-thematiq-open-panel='layout'] .thematiq-lead-line {
+	color: var(--color-main-text);
+	font-size: 15px;
+	line-height: 1.5;
+}
+
 .thematiq-tab-actions {
 	display: flex;
 	flex-wrap: wrap;
 	justify-content: flex-end;
 	gap: 10px;
-	margin: 16px 27px 0;
+	margin-left: auto;
 }
 
 #thematiq-tab-actions:empty {
@@ -182,11 +219,10 @@
 	line-height: normal;
 }
 
-/* Breadcrumb and status line. On TqTheming the intro is a paragraph under the
- * breadcrumb; on every panel board the status follows the breadcrumb on the
- * same line after a middle dot, at 14px. The header row is as tall as the 40px
- * actions even when a panel has none, as each board draws it. TqLayout keeps
- * the paragraph under the breadcrumb, as TqTheming does. */
+/* Breadcrumb and scope line. On the overview the intro is a paragraph under the
+ * breadcrumb; with a panel open the page's scope follows the breadcrumb on the
+ * same line after a middle dot, at 14px, as TqBeheerKop draws it. The header
+ * row is as tall as the 40px Documentation button. */
 .thematiq-page-header__meta {
 	display: flex;
 	flex-wrap: wrap;
@@ -204,55 +240,35 @@
 	font-size: 14px;
 }
 
-html[data-thematiq-open-panel]:not([data-thematiq-open-panel='layout'])
-	.thematiq-page-header {
-	gap: 8px;
+/* TqBeheerKop: the breadcrumb 13px under the title, the tab strip 30px under it. */
+html[data-thematiq-open-panel] .thematiq-page-header {
+	gap: 4px;
+	padding-bottom: 26px;
 }
 
-html[data-thematiq-open-panel]:not([data-thematiq-open-panel='layout'])
-	.thematiq-page-header__row {
+html[data-thematiq-open-panel] .thematiq-page-header__meta {
+	column-gap: 8px;
+}
+
+html[data-thematiq-open-panel] .thematiq-page-header__row {
 	min-height: 40px;
 }
 
-html[data-thematiq-open-panel]:not([data-thematiq-open-panel='layout'])
+html[data-thematiq-open-panel]
 	.thematiq-page-header__meta
 	.thematiq-page-header__intro {
 	flex: 0 1 auto;
 }
 
-html[data-thematiq-open-panel]:not([data-thematiq-open-panel='layout'])
-	#thematiq-page-header
-	p.thematiq-page-header__intro {
+html[data-thematiq-open-panel] #thematiq-page-header p.thematiq-page-header__intro {
 	color: var(--color-text-maxcontrast);
 	font-size: 14px !important;
 	line-height: normal !important;
 }
 
-html[data-thematiq-open-panel]:not([data-thematiq-open-panel='layout'])
+html[data-thematiq-open-panel]
 	.thematiq-page-header__dot:has(+ .thematiq-page-header__intro:not(:empty)) {
 	display: inline;
-}
-
-/* Status pills lead the line. TqDonker, TqTokenSet and the Components boards
- * (TqBasistokens, TqBeweging, TqEigenComponent, TqOverridesUploaden) draw the
- * panel's status pills first, then the breadcrumb, then the facts after the
- * middle dot, all on one line with an 8px gap. admin-panels.js moves the pills
- * a panel writes into the intro to this slot before the breadcrumb. */
-html[data-thematiq-open-panel]:not([data-thematiq-open-panel='layout'])
-	.thematiq-page-header__meta {
-	column-gap: 8px;
-}
-
-.thematiq-page-header__pills {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 8px;
-	line-height: normal;
-}
-
-.thematiq-page-header__pills:empty {
-	display: none;
 }
 
 #thematiq-page-header p.thematiq-page-header__intro {

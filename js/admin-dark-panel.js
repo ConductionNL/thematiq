@@ -596,7 +596,7 @@
 			&& window.ThematiqPanels.current() === 'dark'
 		) {
 			var intro = document.querySelector(
-				'#thematiq-page-header .thematiq-page-header__intro',
+				'#thematiq-lead-line',
 			)
 			if (intro !== null) {
 				intro.replaceChildren.apply(intro, introNodes())

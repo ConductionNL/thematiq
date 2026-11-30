@@ -2246,7 +2246,8 @@ OC.L10N.register(
         "no large logo": "no large logo",
         "no small logo": "no small logo",
         "Show fewer": "Show fewer",
-        "This is how everyone sees the {app} pages. The app's name stays as Nextcloud shows it: the app menu and page titles come from Nextcloud.": "This is how everyone sees the {app} pages. The app's name stays as Nextcloud shows it: the app menu and page titles come from Nextcloud."
+        "This is how everyone sees the {app} pages. The app's name stays as Nextcloud shows it: the app menu and page titles come from Nextcloud.": "This is how everyone sees the {app} pages. The app's name stays as Nextcloud shows it: the app menu and page titles come from Nextcloud.",
+        "applies to the whole organisation, every card saves on its own": "s'applique à toute l'organisation, chaque carte s'enregistre séparément"
     },
     "nplurals=2; plural=(n != 1);"
 )

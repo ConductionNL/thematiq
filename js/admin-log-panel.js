@@ -74,7 +74,7 @@
 			&& window.ThematiqPanels.current() === 'log'
 		) {
 			var intro = document.querySelector(
-				'#thematiq-page-header .thematiq-page-header__intro',
+				'#thematiq-lead-line',
 			)
 			if (intro !== null) {
 				intro.textContent = line()

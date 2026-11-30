@@ -16,6 +16,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const PAGE = `
 	<section id="thematiq-page-header">
 		<h1 class="thematiq-page-header__title">Themes and appearance</h1>
+		<div id="thematiq-lead-line"></div>
 		<div class="thematiq-tab-actions" id="thematiq-tab-actions"></div>
 		<nav class="thematiq-page-header__crumbs"></nav>
 		<p class="thematiq-page-header__intro"></p>
@@ -94,7 +95,7 @@ describe('House style per group panel', () => {
 			{},
 		]
 		send(rows)
-		expect(text('.thematiq-page-header__intro')).toBe(
+		expect(text('#thematiq-lead-line')).toBe(
 			'4 groups linked, 2 with delegated choice',
 		)
 		expect(text('.thematiq-groups-panel__delegated')).toBe(

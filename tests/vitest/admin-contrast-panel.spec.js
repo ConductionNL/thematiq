@@ -47,6 +47,7 @@ const REPORT = {
 const PAGE = `
 	<section id="thematiq-page-header">
 		<h1 class="thematiq-page-header__title">Themes and appearance</h1>
+		<div id="thematiq-lead-line"></div>
 		<div class="thematiq-tab-actions" id="thematiq-tab-actions"></div>
 		<nav class="thematiq-page-header__crumbs"></nav>
 		<p class="thematiq-page-header__intro"></p>
@@ -125,7 +126,7 @@ describe('Contrast report panel', () => {
 			document.querySelector('.thematiq-page-header__title').textContent,
 		).toBe('Contrast report')
 		expect(
-			document.querySelector('.thematiq-page-header__intro').textContent,
+			document.querySelector('#thematiq-lead-line').textContent,
 		).toBe('1 of 2 pairs pass, token set Gemeente Zuiddrecht')
 	})
 
