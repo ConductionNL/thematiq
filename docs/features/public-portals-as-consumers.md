@@ -52,7 +52,7 @@ Measured coverage of the listed sets (`token-sets.json`, 69 sets):
 | --- | --- |
 | the full `--utrecht-*` role layer | 55 |
 | only `--nldesign-*` | 12 |
-| Den Haag component properties | 25 |
+| Den Haag component properties | 26 |
 | a case card property | 2 |
 
 ### The Den Haag components
