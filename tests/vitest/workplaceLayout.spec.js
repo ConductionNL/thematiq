@@ -443,7 +443,7 @@ describe('the layout stylesheets are off unless asked for', () => {
 		expect(listed).toEqual([])
 	})
 
-	it('only Zuiddrecht and its four demo schools carry layout defaults among the shipped sets', () => {
+	it('only Zuiddrecht, its four demo schools and Baarn carry layout defaults among the shipped sets', () => {
 		const carriers = JSON.parse(read('token-sets.json'))
 			.filter((entry) => entry.layout !== undefined)
 			.map((entry) => entry.id)
@@ -453,6 +453,7 @@ describe('the layout stylesheets are off unless asked for', () => {
 			'vaartveld',
 			'esdoornveen',
 			'warmtepompacademie',
+			'baarn',
 		])
 	})
 })

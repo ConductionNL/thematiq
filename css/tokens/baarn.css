@@ -1,0 +1,335 @@
+/**
+ * Gemeente Baarn Design Tokens
+ *
+ * Baarn publishes no NL Design System token package (none in
+ * nl-design-system/themes on 30 November 2026), so this set is Conduction's
+ * reading of baarn.nl for Gemeente Baarn's own use: the values are the
+ * computed styles of the site's own custom properties (--primary, --secondary,
+ * --bodyColor, --contentColor, --buttonBackgroundColor, --searchBoxBorder and
+ * the heading variables), measured in a browser on that date. The site's
+ * house style and arms belong to Gemeente Baarn; see baarn.LICENSE.md.
+ *
+ * WHAT MAKES IT BAARN. One blue and one gold. Blue #1A7ABF is the top band,
+ * the footer, every heading and every link; the headings are light (300) and
+ * blue, not bold and black. Gold #E0AD10, the colour of the figure on the
+ * arms, is the accent: the "Meer nieuws" button carries ink on it, the menu
+ * item you are on has a gold line under it, a page title has a gold bar at
+ * its left, and the scroll-to-top button is a gold block. Every corner is
+ * square (buttons, cards, images), only the search box rounds 4px. Calibri,
+ * light headings, grey running text (#6F6F6F) and ink (#333) for content.
+ *
+ * THE WORKPLACE LOOK. The set wears the light workplace layout: a white top
+ * bar with dark text, as the site's logo bar, with the brand stripe on its
+ * bottom edge: a gold segment under the logo, blue for the rest, the way the
+ * site underlines the menu item you are on. A white navigation, the site's
+ * grey band (#F4F4F4) as the workspace and white cards on it. The selected
+ * navigation entry is the soft style: a pale gold wash with an ink label,
+ * which is how the site writes on gold (never white: 2.07:1).
+ *
+ * WHERE THE SITE FAILS AA AND THIS SET ADJUSTS, MINIMALLY. The site's blue
+ * is 4.59:1 on white and 4.17:1 on its own grey band. Here it stays the fill
+ * (white on it 4.59:1) and the colour of the large headings (3:1 suffices),
+ * and text-size blue (links, pill text, the active label) is #176BA8, the
+ * same hue 12% deeper: 5.67:1 on white, 5.15:1 on the workspace. The site's
+ * field border #8F8F8F is 2.94:1 on the grey band; controls take #878787
+ * (3.59 on white, 3.27 on the workspace, 3.16 on the blue tint).
+ *
+ * Every text pair below reaches WCAG AA (4.5:1), computed, not estimated:
+ * white on #1A7ABF 4.59, white on #156299 6.48, #176BA8 on white 5.67, on
+ * the workspace 5.15 and on #E8F2F9 4.99, #156299 on #E8F2F9 5.71, #333333
+ * on white 12.63, on the workspace 11.49, on #E0AD10 6.11, on #FAF3DB 11.38
+ * and on #E8F2F9 11.13, #6F6F6F on white 5.02 and on the workspace 4.57,
+ * #9A002A on white 8.72, on the workspace 7.93 and on #FBECEF 7.62, white on
+ * #9A002A 8.72, #1E6B2A on #E7F3EA 5.77, #7A4F00 on #FAF3DB 6.42.
+ */
+
+:root {
+	/* Primary interactive colour: the site's --primary */
+	--nldesign-color-primary: #1A7ABF;
+	--nldesign-color-primary-text: #ffffff;
+	/* The site hovers at 90% opacity, which is no colour; the deep step is
+	 * the blue with 20% ink, white on it 6.48:1. */
+	--nldesign-color-primary-hover: #156299;
+	/* The site's --cardBackgroundColorOnHover is #EFF6FA; this tint is one
+	 * step stronger so the text blue reaches AA on it (4.99:1). */
+	--nldesign-color-primary-light: #E8F2F9;
+	--nldesign-color-primary-light-hover: #DDEBF5;
+	/* Text on the light primary: the deep blue, 5.71:1 on #E8F2F9. */
+	--nldesign-color-primary-light-text: #156299;
+
+	/* Gemeente Baarn palette, from baarn.nl */
+	--baarn-color-blue: #1A7ABF;
+	--baarn-color-blue-text: #176BA8;
+	--baarn-color-blue-deep: #156299;
+	--baarn-color-blue-light: #E8F2F9;
+	--baarn-color-gold: #E0AD10;
+	--baarn-color-gold-light: #FAF3DB;
+	--baarn-color-gold-ink: #7A4F00;
+	--baarn-color-ink: #333333;
+	--baarn-color-muted: #6F6F6F;
+	--baarn-color-line: #E2E8F0;
+	--baarn-color-surface: #F4F4F4;
+	--baarn-color-slate: #2D3748;
+	--baarn-color-crimson: #9A002A;
+
+	/* Background colours, for hover states and the darker steps. The main
+	 * background is managed by Nextcloud's theming system. */
+	--nldesign-color-background-hover: #EDEDED;
+	--nldesign-color-background-dark: #E8E8E8;
+	--nldesign-color-background-darker: #D6D6D6;
+
+	/* Header: white with dark text, as the site's logo bar; the site draws
+	 * a 10% shadow under it (--headerBoxShadow), here a 10% hairline. */
+	--nldesign-color-header-background: #ffffff;
+	--nldesign-color-header-text: #333333;
+	--nldesign-header-border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+
+	/* Navigation */
+	--nldesign-color-nav-background: #ffffff;
+
+	/* Text colours: the site's --contentColor for text and its --bodyColor
+	 * for muted text (5.02:1 on white). */
+	--nldesign-color-text: #333333;
+	--nldesign-color-text-muted: #6F6F6F;
+	--nldesign-color-text-light: #ffffff;
+
+	/* Status colours. Error is the site's own crimson
+	 * (--errorMessageEmailColor), 8.72:1 on white and dark enough to carry
+	 * white; warning is the gold's ink, so a warning sits on the gold tint. */
+	--nldesign-color-error: #9A002A;
+	--nldesign-color-error-rgb: 154, 0, 42;
+	--nldesign-color-error-hover: #7E0022;
+	--nldesign-color-warning: #7A4F00;
+	--nldesign-color-warning-rgb: 122, 79, 0;
+	--nldesign-color-success: #1E6B2A;
+	--nldesign-color-success-rgb: 30, 107, 42;
+	--nldesign-color-info: #1A7ABF;
+	--nldesign-color-info-rgb: 26, 122, 191;
+
+	/* Border colours. The hairline is the site's default border (#E2E8F0,
+	 * on 422 elements of the home page); the dark step is for control
+	 * borders, see the header. */
+	--nldesign-color-border: #E2E8F0;
+	--nldesign-color-border-dark: #878787;
+
+	/* Focus colour: the site's keyboard focus is a 3px dotted black outline
+	 * (--focusOutlineColor). The workplace's ring is 2px solid in the ink,
+	 * 12.63:1 on white; the halo stays the blue at 50%. */
+	--nldesign-color-focus: rgba(26, 122, 191, 0.5);
+	--nldesign-color-focus-rgb: 26, 122, 191;
+	--nldesign-color-focus-ring: #333333;
+
+	/* Link colours: the text blue, see the header. The site underlines a
+	 * link in running text and not in a menu or a card; the layer keeps
+	 * its underline. */
+	--nldesign-color-link: #176BA8;
+	--nldesign-color-link-hover: #156299;
+
+	/* Button colours: the site's call to action is blue with white text and
+	 * no border (--callToActionBackgroundColor). */
+	--nldesign-color-button-primary-background: #1A7ABF;
+	--nldesign-color-button-primary-text: #ffffff;
+	--nldesign-color-button-primary-border: #1A7ABF;
+	--nldesign-color-button-primary-hover: #156299;
+	/* The site's buttons are regular weight (--buttonFontWeight: 400). */
+	--nldesign-component-button-font-weight: 400;
+
+	/* Typography: the site's --fontFamily is Calibri, Candara, Segoe UI.
+	 * Calibri is Microsoft's and renders where Windows or Office installed
+	 * it; Carlito is its metric-compatible open stand-in (SIL OFL), bundled
+	 * by thematiq, so every other machine sets the same measure. */
+	--nldesign-font-family: Calibri, Carlito, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+	/* Headings: the site sets every heading in the blue at weight 300
+	 * (--h1Color, --h1FontWeight). Here the two large levels do (3:1 is the
+	 * bar for large text; the blue is 4.59:1 on white and 4.17:1 on the
+	 * workspace); h3 and below stay ink at the default weight, because a
+	 * 17px light blue line on the grey workspace would miss AA. */
+	--nldesign-component-heading-1-color: #1A7ABF;
+	--nldesign-component-heading-1-font-weight: 300;
+	--nldesign-component-heading-2-color: #1A7ABF;
+	--nldesign-component-heading-2-font-weight: 300;
+
+	/* Tables: the site's table header is blue with white text
+	 * (--tableHeadingCellBackgroundColor, --tableHeadingCellColor). */
+	--nldesign-component-table-header-background-color: #1A7ABF;
+	--nldesign-component-table-header-color: #ffffff;
+
+	/* Border radius: the site's. Baarn is square: buttons, cards, images, tiles
+	 * and the title box all 0 (--buttonBorderRadius 0); only the search box
+	 * rounds 0.25rem. Avatars and pills stay round. Literals, not var():
+	 * overrides.css maps Nextcloud's scale FROM these tokens. */
+	--nldesign-border-radius: 0px;
+	--nldesign-border-radius-small: 0px;
+	--nldesign-border-radius-large: 0px;
+	--nldesign-border-radius-rounded: 0px;
+	--nldesign-border-radius-pill: 100px;
+
+	/* The selected navigation entry: the gold, where Nextcloud uses the
+	 * primary colour. The soft style paints the entry in the accent's light
+	 * tint with the accent text (below); where Nextcloud still fills the
+	 * entry solid (32 and 33), it is ink on gold, 6.11:1, never white. */
+	--nldesign-component-navigation-active-background-color: #E0AD10;
+	--nldesign-component-navigation-active-color: #333333;
+
+	/* The count badge in the navigation: gold with ink on it (6.11:1), as
+	 * the site's gold button carries its label. */
+	--nldesign-component-navigation-badge-background-color: #E0AD10;
+	--nldesign-component-navigation-badge-color: #333333;
+
+	/* The workspace: the site's grey band (--paragraphEvenColor) that white
+	 * cards sit on, with the site's card shadow at 10% ink
+	 * (--headerBoxShadow, --heroVerticalItemShadowMobile). */
+	--nldesign-component-content-surface-background-color: #F4F4F4;
+	--nldesign-component-content-card-shadow-color: rgba(51, 51, 51, 0.1);
+
+	/* Status pills: a light tint with dark text of the same hue. Warning is
+	 * the gold's tint. info 5.71:1, success 5.77:1, warning 6.42:1, error 7.62:1. */
+	--nldesign-component-status-badge-info-background-color: #E8F2F9;
+	--nldesign-component-status-badge-info-color: #156299;
+	--nldesign-component-status-badge-success-background-color: #E7F3EA;
+	--nldesign-component-status-badge-success-color: #1E6B2A;
+	--nldesign-component-status-badge-warning-background-color: #FAF3DB;
+	--nldesign-component-status-badge-warning-color: #7A4F00;
+	--nldesign-component-status-badge-error-background-color: #FBECEF;
+	--nldesign-component-status-badge-error-color: #9A002A;
+	/* A pill without a status colour: the grey tint and pill text (9.19:1). */
+	--nldesign-component-status-badge-neutral-background-color: #F0F1F3;
+	--nldesign-component-status-badge-neutral-color: #3D4047;
+
+	/* The NL Design System hue tints a status colour is painted on (dossiq's
+	 * status pills and board columns): blue is the set's own tint, orange
+	 * the gold's. A badge's text reaches AA on each tint: blue 5.71,
+	 * purple 7.12, green 5.77, orange 6.42, red 7.62, teal 6.38, grey 9.19. */
+	--nl-color-blue-light: #E8F2F9;
+	--nl-color-purple-light: #E8E6F6;
+	--nl-color-green-light: #E7F3EA;
+	--nl-color-orange-light: #FAF3DB;
+	--nl-color-red-light: #FBECEF;
+	--nl-color-teal-light: #E3F1F3;
+	--nl-color-grey-light: #F0F1F3;
+
+	/* The text a status pill sets on its tint, see the ratios above. */
+	--nl-color-blue-text: #156299;
+	--nl-color-purple-text: #4A3F8F;
+	--nl-color-green-text: #1E6B2A;
+	--nl-color-orange-text: #7A4F00;
+	--nl-color-red-text: #9A002A;
+	--nl-color-teal-text: #1D5E66;
+	--nl-color-grey-text: #3D4047;
+
+	/* The login card's shadow: the site's search box shadow at 12% ink. */
+	--nldesign-login-card-shadow-color: rgba(51, 51, 51, 0.12);
+
+	/* The brand stripe, "de gouden lijn": the site underlines the menu item
+	 * you are on in gold (--activeMainNavBorderColor) and opens a page title
+	 * with a straight gold bar. On the bottom edge of the white top bar the
+	 * stripe is a gold segment as wide as the logo slot (200px, the site's
+	 * --logoMaxWidth) and blue for the rest, 4px high, square ends. Over the
+	 * login card the segment sits at the other end. The three colours are
+	 * for the component library, which draws flat bands only: gold, blue,
+	 * blue in the ratio 1 : 4 : 4. */
+	--nldesign-brand-stripe-color-1: #E0AD10;
+	--nldesign-brand-stripe-color-2: #1A7ABF;
+	--nldesign-brand-stripe-color-3: #1A7ABF;
+	--nldesign-brand-stripe-ratio-1: 1;
+	--nldesign-brand-stripe-ratio-2: 4;
+	--nldesign-brand-stripe-ratio-3: 4;
+	--nldesign-brand-stripe-height: 4px;
+	--nldesign-brand-stripe-image: linear-gradient(90deg, #E0AD10 0 200px, #1A7ABF 200px);
+	--nldesign-brand-stripe-image-inverse: linear-gradient(270deg, #E0AD10 0 200px, #1A7ABF 200px);
+
+	/* THE WEBSITE (openspec/changes/brand-motif-on-portals). Read only by
+	 * css/public-bridge.css, which a portal links and an instance page never
+	 * does.
+	 * The accent (the gold): the menu item on screen, count badges and the
+	 * soft selected entry. Never a button fill with white on it, never a
+	 * link colour. Ink on the gold and on its tint. */
+	--nldesign-color-accent: #E0AD10;
+	--nldesign-color-accent-light: #FAF3DB;
+	--nldesign-color-accent-text: #333333;
+	/* The footer band: the site's footer is the blue with white on it
+	 * (--verticalDesignFooterColumnsBackgroundColor). */
+	--nldesign-color-footer-background: #1A7ABF;
+	--nldesign-color-footer-text: #ffffff;
+	/* The logo in the site header: 200px wide, 48px high on baarn.nl
+	 * (--logoMaxWidth). It carries the name, so the portal keeps its title
+	 * for screen readers only. */
+	--nldesign-website-logo-height: 48px;
+	--nldesign-website-logo-width: 200px;
+	--nldesign-website-logo-text-size: 0;
+	/* The hero on the website: the site's hero is a photo with white tiles
+	 * on it (--heroVerticalItemBackgroundColor); without a photo the ground
+	 * is the blue tint with dark type, the first button in the blue. */
+	--nldesign-hero-background-color: #E8F2F9;
+	--nldesign-hero-title-color: #333333;
+	--nldesign-hero-body-color: #333333;
+	--nldesign-hero-action-background-color: #1A7ABF;
+	--nldesign-hero-action-color: #ffffff;
+	/* The website's corners: 0 for buttons, cards and images
+	 * (--buttonBorderRadius, --imageBorderRadius, --heroVerticalItemBorderRadius). */
+	--nldesign-website-border-radius: 0px;
+	--nldesign-website-border-radius-large: 0px;
+	/* The type scale: 2.6rem page titles, 2rem sections, 1.6rem h3, all at
+	 * weight 300 (--h1FontSize, --h2FontSize, --h3FontSize); 1.12rem running
+	 * text (--bodyFontSize), the intro bold at the same size
+	 * (--contentTeaserFontWeight). */
+	--nldesign-website-heading-1-font-size: 2.6rem;
+	--nldesign-website-heading-2-font-size: 2rem;
+	--nldesign-website-heading-3-font-size: 1.6rem;
+	--nldesign-website-page-title-size: 2.6rem;
+	--nldesign-website-page-title-line-height: 1;
+	--nldesign-website-content-font-size: 1.12rem;
+	--nldesign-website-lead-font-size: 1.12rem;
+	/* Controls: the search box has a 1px border (--searchBoxBorder, #8F8F8F
+	 * on the site, #878787 here for 3:1 on the grey band), buttons are
+	 * regular weight with 0.5rem by 2rem padding ("Versturen"). */
+	--nldesign-website-control-border-width: 1px;
+	--nldesign-website-control-border-color: #878787;
+	--nldesign-website-control-font-size: 1.12rem;
+	--nldesign-website-button-font-weight: 400;
+	--nldesign-website-button-padding-block: 9px;
+	--nldesign-website-button-padding-inline: 36px;
+	/* The site's columns: 1200px content (--contentDesktopMaxWidth) with
+	 * 10vw at the sides (--contentPaddingX). */
+	--nldesign-website-page-max-width: 1200px;
+	--nldesign-website-band-max-width: 1200px;
+	--nldesign-website-header-max-width: 1200px;
+	/* The menu item on screen: a gold line under it (--activeMainNavBorderColor). */
+	--nldesign-website-nav-current-color: #E0AD10;
+	/* Tabs: a grey line, the tab on screen marked gold. */
+	--nldesign-website-tab-line-color: #E2E8F0;
+	--nldesign-website-tab-current-color: #E0AD10;
+	/* Cards: the site's tiles have no border, a 10% shadow. */
+	--nldesign-website-card-border-color: #E2E8F0;
+	/* Process steps: a done step is filled blue with a white tick (4.59:1),
+	 * the current step white with a ring and a number in the text blue
+	 * (5.67:1); the gold cannot carry a number on white (2.07:1). */
+	--nldesign-website-step-marker-size: 36px;
+	--nldesign-website-step-done-color: #1A7ABF;
+	--nldesign-website-step-done-mark-color: #ffffff;
+	--nldesign-website-step-current-color: #176BA8;
+	--nldesign-website-step-current-background-color: #ffffff;
+	/* A plain notice: the blue tint with a hairline; ink on it 11.13:1. */
+	--nldesign-website-notice-background-color: #E8F2F9;
+	--nldesign-website-notice-border-color: #B9D6EA;
+	--nldesign-website-notice-border-width: 1px;
+	--nldesign-website-notice-color: #333333;
+	/* The attention strip, as the site's calamity message: gold with ink
+	 * (--calamityMessageHeadingBackgroundColor, --calamityMessageHeadingColor),
+	 * here the gold's tint with a gold border and ink on it, 11.38:1. */
+	--nldesign-website-attention-background-color: #FAF3DB;
+	--nldesign-website-attention-border-color: #E0AD10;
+	--nldesign-website-attention-color: #333333;
+	/* The site's grey band (--paragraphEvenColor) and a picture that has not
+	 * loaded (--contentListPlaceholderBackgroundColor). Muted text on the
+	 * band 4.57:1, the text blue 5.15:1, the crimson 7.93:1. */
+	--nldesign-color-surface: #F4F4F4;
+	--nldesign-website-color-text-muted: #6F6F6F;
+	--nldesign-website-placeholder-background-color: #DAE1E7;
+
+	/* The set follows Cunningham's cards: a dashboard card carries its title and
+	 * body on one surface, with no rule between them (as the site's news
+	 * cards do: picture, date, title on one white tile). */
+	--nldesign-component-dashboard-card-header-border-style: none;
+}

@@ -21,6 +21,14 @@ list is in `docs/reference/token-set-licences.md`.
 - **Your name and the time go into the audit log** when you confirm.
 
 ### Added
+- **Gemeente Baarn.** The `baarn` token set is Conduction's reading of baarn.nl for Gemeente
+  Baarn's own use (the municipality publishes no NL Design System package): blue `#1A7ABF` for
+  actions, links and light headings, the gold of the arms `#E0AD10` as the accent with ink on it,
+  square corners like the site (0 everywhere, pills stay round), the site's crimson `#9A002A` for errors
+  and Calibri. A light workplace with a gold and blue stripe on the top bar's edge, the site's grey
+  band `#F4F4F4` as the workspace, the soft selected entry on a pale gold wash, blue table headers
+  and a generated dark variant. Restricted, no logo shipped. Carlito (SIL OFL), the
+  metric-compatible stand-in for Calibri, is now self-hosted; the set names it after Calibri.
 - **Conduction 2026, redesigned.** The `conduction-new` set now follows conduction.nl and the
   brand kit: cobalt primary, cobalt-tinted neutrals, a white header over a thin rule, Figtree,
   the Conduction logo and a designed dark mode. All text and control pairs meet AA.
