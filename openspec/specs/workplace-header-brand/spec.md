@@ -6,13 +6,15 @@ The brand block at the start of the workplace top bar for apps that draw none of
 ## Requirements
 
 ### Requirement: Every app gets the brand block in the workplace bar (REQ-TQWH-001)
-While the header style resolves to `workplace`, a page of an app that draws no brand of its own MUST
-show the brand block at the start of the top bar, as the DqKop board draws it: a 237 px link to the
-open app with the set's emblem (the capability `nldesign.logos.emblem`), the organisation (Nextcloud's
-theming name) over the app's name (Nextcloud's own navigation entry for the open app), then a thin
-divider in the border colour. The page MUST load `js/header-brand.js` only with the workplace header.
-The script MUST write text only and MUST mark the bar `data-thematiq-brand` while the block is in it.
-Without an open app or without a name to show, nothing MUST be drawn.
+While the header style resolves to `workplace`, every page that draws no brand of its own MUST show the
+brand block at the start of the top bar, as the DqKop board draws it: a 237 px link with the set's
+emblem (the capability `nldesign.logos.emblem`), the organisation (Nextcloud's theming name) over the
+page's name, then a thin divider in the border colour. The page's name MUST be the open app's
+(Nextcloud's own navigation entry), else the active settings section's (Nextcloud's settings navigation
+entry, such as "Personal settings"), as Nextcloud translates it. Without either, the block MUST show
+the emblem and the organisation alone and MUST NOT draw an empty name. The page MUST load
+`js/header-brand.js` only with the workplace header. The script MUST write text only and MUST mark the
+bar `data-thematiq-brand` while the block is in it.
 
 #### Scenario: Files gets the brand block
 @e2e exclude Unit: vitest tests/vitest/headerBrand.spec.js draws the block from the initial state and the capabilities
@@ -21,21 +23,42 @@ Without an open app or without a name to show, nothing MUST be drawn.
 - THEN the bar MUST start with the Zuiddrecht emblem, "Gemeente Zuiddrecht" over "Files" and a divider
 - AND the bar MUST carry `data-thematiq-brand`
 
+#### Scenario: Settings names its section
+- GIVEN the Zuiddrecht set with the workplace header
+- WHEN the personal settings page renders
+- THEN the bar MUST start with "Gemeente Zuiddrecht" over the name of the personal settings
+- AND the bar MUST carry `data-thematiq-brand`
+
+#### Scenario: No name to show
+@e2e exclude Unit: vitest tests/vitest/headerBrand.spec.js with neither an active app nor an active settings entry
+- GIVEN a page with neither an open app nor an active settings section
+- WHEN the script runs
+- THEN the block MUST show the emblem and the organisation and no name element
+
 #### Scenario: Another header style loads nothing
 @e2e exclude Pure service logic: PHPUnit tests/Unit/Service/HeaderUserServiceTest.php
 - GIVEN the default header style
 - WHEN a page renders
 - THEN `js/header-brand.js` MUST NOT be loaded
 
-### Requirement: An app's own brand wins (REQ-TQWH-002)
-When the bar holds a Conduction app's own brand (`#header > .cn-brand-bar-host`) or the app's
-navigation carries it (`.cn-app-nav__brand`), the brand block MUST NOT be drawn, and a block already
-drawn MUST be taken out when either appears later. The script MUST sync the block again only when a
-change touches the bar or an app's brand, not on every change to the page.
+### Requirement: One top bar brand on every page (REQ-TQWH-002)
+The brand block MUST be the one top bar brand on every page (decision 28 Nov same-shell). A brand in the
+app's navigation (`.cn-app-nav__brand`, brand placement 'nav') MUST NOT keep the block out of the bar.
+Only while the bar holds an older nextcloud-vue's own brand (`#header > .cn-brand-bar-host`, which
+nextcloud-vue no longer mounts under thematiq's light layout) the block MUST NOT be drawn, and a block
+already drawn MUST be taken out when that host appears later, so the bar never shows two brands. The
+script MUST sync the block again only when a change touches the bar or an app's brand, not on every
+change to the page.
 
-#### Scenario: dossiq draws its own
+#### Scenario: An app with its brand in the navigation keeps the top bar brand
 @e2e exclude Unit: vitest tests/vitest/headerBrand.spec.js
-- GIVEN a dossiq page whose bar holds `.cn-brand-bar-host`
+- GIVEN a page whose navigation carries `.cn-app-nav__brand`
+- WHEN the script runs
+- THEN the `thematiq-brand-host` MUST be first in the bar
+
+#### Scenario: An older nextcloud-vue draws its own
+@e2e exclude Unit: vitest tests/vitest/headerBrand.spec.js
+- GIVEN a page whose bar holds `.cn-brand-bar-host`
 - WHEN the script runs
 - THEN no `thematiq-brand-host` MUST be in the bar
 
@@ -56,14 +79,23 @@ had instead of an unstyled emblem.
 - WHEN the script runs
 - THEN no block MUST be drawn
 
-### Requirement: Mail, Calendar and Deck fall back to Nextcloud's logo and name (REQ-TQWH-004)
-With the workplace header and the light layout, a page of Mail, Calendar or Deck MUST load
-`css/workplace-apps/brand.css`, which shows Nextcloud's logo and the app's name in bold, a hairline,
-then the apps grid, as MlHeader, ClWeek and TbBoard draw the bar. While the bar carries
-`data-thematiq-brand` these rules MUST step back. The sheet MUST write no colour literal.
+### Requirement: Every page falls back to Nextcloud's logo and name (REQ-TQWH-005)
+With the workplace header, `css/header-workplace.css` MUST show Nextcloud's logo and the current app's
+name in bold, a hairline, then the apps grid, as MlHeader, ClWeek, TbBoard and DqKop draw the bar's
+start, on every page until the brand block is drawn. The rules MUST step back while the bar carries
+`data-thematiq-brand` and while it holds an older nextcloud-vue's own brand
+(`#header > .cn-brand-bar-host`); a brand in the page's navigation MUST NOT make them step back; a browser without `:has()` MUST keep the bar's
+start hidden, as before this change, and MUST NOT show two brands. The rules MUST write no colour
+literal.
 
-#### Scenario: Before the script runs
-@e2e exclude Static file check: tests/vitest/workplaceApps.spec.js reads the sheet; link order in tests/Unit/Service/CssInjectionServiceTest.php
-- GIVEN a Deck page with the workplace header before `js/header-brand.js` ran
+#### Scenario: Files before the script runs
+@e2e exclude Static file check: tests/vitest/headerWorkplace.spec.js reads the rules; the first paint is shorter than an e2e step can hold
+- GIVEN a Files page with the workplace header before `js/header-brand.js` ran
 - WHEN the bar renders
-- THEN it MUST show the logo and "Deck" in bold before the apps grid
+- THEN it MUST show the logo and "Files" in bold before the apps grid
+
+#### Scenario: dossiq keeps one brand
+@e2e exclude Static file check: tests/vitest/headerWorkplace.spec.js reads the step-back conditions; compdiff dossiq/DqZaken
+- GIVEN a dossiq page whose bar holds `.cn-brand-bar-host`
+- WHEN the bar renders
+- THEN Nextcloud's logo and current-app name MUST stay hidden

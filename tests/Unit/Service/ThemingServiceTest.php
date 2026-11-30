@@ -18,6 +18,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Tests\Unit\Service;
 
+use OCA\Thematiq\Service\FaviconRasteriser;
 use OCA\Thematiq\Service\RuntimeFile\DirectoryRuntimeFileStore;
 use OCA\Thematiq\Service\RuntimeFile\RuntimeFileLocator;
 use OCA\Thematiq\Service\ThemingService;
@@ -81,6 +82,13 @@ class ThemingServiceTest extends TestCase {
 	private $themingDefaults;
 
 	/**
+	 * The favicon rasteriser mock; it hands every path back unless a test says otherwise.
+	 *
+	 * @var FaviconRasteriser&\PHPUnit\Framework\MockObject\MockObject
+	 */
+	private $favicons;
+
+	/**
 	 * The service under test.
 	 *
 	 * @var ThemingService
@@ -100,25 +108,11 @@ class ThemingServiceTest extends TestCase {
 		mkdir($this->appDir . '/img/backgrounds', 0777, true);
 		file_put_contents($this->appDir . '/img/logos/present.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>');
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
-		$appManager->method('getAppPath')->willReturn($this->appDir);
-
 		$this->imageManager = $this->createMock(originalClassName: ImageManager::class);
 		$this->themingDefaults = $this->createMock(originalClassName: ThemingDefaults::class);
-
-		// A real locator over the temp app dir, with an empty store beside it:
-		// `present.svg` reads as a release file, as a shipped logo does.
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
-		$this->service = new ThemingService(
-			imageManager: $this->imageManager,
-			themingDefaults: $this->themingDefaults,
-			files: new RuntimeFileLocator(
-				appManager: $appManager,
-				store: new DirectoryRuntimeFileStore(root: $this->appDir . '/.store'),
-				urlGenerator: $urls,
-				tempManager: $this->createMock(originalClassName: ITempManager::class)
-			)
-		);
+		$this->favicons = $this->createMock(originalClassName: FaviconRasteriser::class);
+		$this->favicons->method('rasterPath')->willReturnArgument(0);
+		$this->service = $this->serviceWith(favicons: $this->favicons);
 	}//end setUp()
 
 	/**
@@ -509,6 +503,121 @@ class ThemingServiceTest extends TestCase {
 		$this->assertSame(expected: ['logo'], actual: $updated);
 		$this->assertSame(expected: ['logoMime' => 'image/svg+xml'], actual: $written);
 	}//end testApplyImagesPairsTheStoredFileWithItsMime()
+
+	/**
+	 * Core refuses an SVG favicon when Imagick cannot read SVG. That slot is left out and the other
+	 * slots are still written, so a change of set does not fail on an instance without Imagick.
+	 *
+	 * @spec openspec/specs/platform-properties/spec.md#requirement-the-favicon-is-a-core-image-slot-the-theming-sync-may-fill-req-tplat-003
+	 *
+	 * @return void
+	 */
+	public function testApplyImagesLeavesOutAnImageCoreRefuses(): void {
+		$this->imageManager->method('updateImage')->willReturnCallback(
+			function (string $key, string $tmpFile): string {
+				if ($key === 'favicon') {
+					throw new \Exception('Unsupported image type: image/svg+xml');
+				}
+
+				return 'image/svg+xml';
+			}
+		);
+
+		$written = [];
+		$this->themingDefaults->method('set')->willReturnCallback(
+			function (string $setting, string $value) use (&$written): void {
+				$written[$setting] = $value;
+			}
+		);
+
+		$updated = $this->service->applyImages(
+			params: ['logo' => 'img/logos/present.svg', 'favicon' => 'img/logos/present.svg']
+		);
+
+		$this->assertSame(expected: ['logo'], actual: $updated);
+		$this->assertSame(expected: ['logoMime' => 'image/svg+xml'], actual: $written);
+	}//end testApplyImagesLeavesOutAnImageCoreRefuses()
+
+	/**
+	 * The favicon goes to core as the file the rasteriser hands back (the PNG it rendered from an
+	 * SVG), and only the favicon goes through it: the logo keeps its SVG.
+	 *
+	 * @spec openspec/specs/platform-properties/spec.md#requirement-the-favicon-is-a-core-image-slot-the-theming-sync-may-fill-req-tplat-003
+	 *
+	 * @return void
+	 */
+	public function testTheFaviconReachesCoreAsTheRasterisedFile(): void {
+		$svg = $this->appDir . '/img/logos/present.svg';
+		$png = $this->appDir . '/favicon.png';
+		$favicons = $this->createMock(originalClassName: FaviconRasteriser::class);
+		$favicons->expects($this->once())->method('rasterPath')->with($svg)->willReturn($png);
+		$handed = [];
+		$this->imageManager->method('updateImage')->willReturnCallback(
+			function (string $key, string $tmpFile) use (&$handed): string {
+				$handed[$key] = $tmpFile;
+				return $key === 'favicon' ? 'image/png' : 'image/svg+xml';
+			}
+		);
+
+		$updated = $this->serviceWith(favicons: $favicons)->applyImages(
+			params: ['logo' => 'img/logos/present.svg', 'favicon' => 'img/logos/present.svg']
+		);
+
+		$this->assertSame(expected: ['logo', 'favicon'], actual: $updated);
+		$this->assertSame(expected: ['logo' => $svg, 'favicon' => $png], actual: $handed);
+	}//end testTheFaviconReachesCoreAsTheRasterisedFile()
+
+	/**
+	 * An SVG favicon that cannot be rendered here never reaches core as an SVG: the slot is left
+	 * to core and the other images still apply.
+	 *
+	 * @spec openspec/specs/platform-properties/spec.md#requirement-the-favicon-is-a-core-image-slot-the-theming-sync-may-fill-req-tplat-003
+	 *
+	 * @return void
+	 */
+	public function testAFaviconThatCannotBeRenderedIsLeftToCore(): void {
+		$favicons = $this->createMock(originalClassName: FaviconRasteriser::class);
+		$favicons->method('rasterPath')->willReturn(null);
+		$keys = [];
+		$this->imageManager->method('updateImage')->willReturnCallback(
+			function (string $key, string $tmpFile) use (&$keys): string {
+				$keys[] = $key;
+				return 'image/svg+xml';
+			}
+		);
+
+		$updated = $this->serviceWith(favicons: $favicons)->applyImages(
+			params: ['logo' => 'img/logos/present.svg', 'favicon' => 'img/logos/present.svg']
+		);
+
+		$this->assertSame(expected: ['logo'], actual: $updated);
+		$this->assertSame(expected: ['logo'], actual: $keys);
+	}//end testAFaviconThatCannotBeRenderedIsLeftToCore()
+
+	/**
+	 * The service over the temp app dir: a real locator with an empty store beside it, so
+	 * `present.svg` reads as a release file, as a shipped logo does.
+	 *
+	 * @param FaviconRasteriser $favicons The rasteriser.
+	 *
+	 * @return ThemingService The service.
+	 */
+	private function serviceWith(FaviconRasteriser $favicons): ThemingService {
+		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager->method('getAppPath')->willReturn($this->appDir);
+
+		return new ThemingService(
+			imageManager: $this->imageManager,
+			themingDefaults: $this->themingDefaults,
+			files: new RuntimeFileLocator(
+				appManager: $appManager,
+				store: new DirectoryRuntimeFileStore(root: $this->appDir . '/.store'),
+				urlGenerator: $this->createMock(originalClassName: IURLGenerator::class),
+				tempManager: $this->createMock(originalClassName: ITempManager::class)
+			),
+			favicons: $favicons
+		);
+	}//end serviceWith()
 
 	/**
 	 * `logo_dark` is validated like a logo but never applied: core has one

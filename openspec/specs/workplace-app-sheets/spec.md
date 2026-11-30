@@ -77,8 +77,8 @@ at 20 px) and a hairline under it, and one grey 224 px column per stack, 10 px a
 each with a 32 px small uppercase heading. A column MUST scroll as a whole. A card MUST be white with a
 hairline and the control radius, its labels above the title as coloured capitals without a chip, the
 title at 14 px, then the person first and the due date in 12 px. The card menu MUST show when the card
-is pointed at or has focus. The navigation MUST be 34 px rows in 14 px. An open card MUST sit in a
-480 px panel, the title at 18 px, its tabs as a strip of folder tabs in text.
+is pointed at or has focus. The navigation MUST be 34 px rows in 14 px. An open card in the sidebar MUST
+sit in the shared sidebar panel of workplace-layout, its tabs as a strip of folder tabs in text.
 
 #### Scenario: The columns of TbBoard
 @e2e exclude Static file check: tests/vitest/workplaceApps.spec.js; looked at live on :8076 against TbBoard
@@ -87,22 +87,29 @@ is pointed at or has focus. The navigation MUST be 34 px rows in 14 px. An open 
 - THEN each stack MUST be a grey 224 px column of white cards
 
 ### Requirement: The app layer script acts only with its sheet (REQ-TQAS-005)
-`js/workplace-apps.js` MUST act only while `css/workplace-apps/common.css` is on the page (it sets
-`--thematiq-workplace-apps: 1`). It MUST set the boards' words, translated, as quoted CSS variables
-the sheets show in place of the app's own text ("Select a conversation", "New event"), MUST name week
-day headings as REQ-TQAS-003 says and keep doing so after the app renders again, and MUST mark the
-root `data-thematiq-pointer` while the person uses a pointer and clear it on a key press, so the sheets
-leave out the focus ring an app puts on a heading it focuses itself (Deck's card title) only for
-pointer use. It MUST write text only.
+The app parts of `js/workplace-apps.js` MUST act only on their own app's page while that app's sheet is
+on it: the sheet sets `--thematiq-app-layer` to its app on the root (`mail`, `calendar` or `deck`),
+which replaces `--thematiq-workplace-apps`. On a Mail page the script MUST set "Select a conversation"
+and on a Calendar page "New event", translated, as quoted CSS variables the sheets show in place of the
+app's own text; on a Calendar page it MUST name week day headings as REQ-TQAS-003 says and keep doing so
+after the app renders again; on a Deck page it MUST draw the card faces of REQ-TQAS-004. The input-mode
+mark `data-thematiq-pointer` is no longer an app part: workplace-layout REQ-TQSS-005 sets it on every
+page with the light layout. The script MUST write text only.
 
 #### Scenario: Without the sheet
-@e2e exclude Unit: vitest tests/vitest/workplaceApps.spec.js (does nothing without the app layer sheet)
-- GIVEN a page without `css/workplace-apps/common.css`
+@e2e exclude Unit: vitest tests/vitest/workplaceApps.spec.js (a Calendar page without `--thematiq-app-layer: calendar` keeps its headings)
+- GIVEN a Calendar page whose root does not name `calendar` in `--thematiq-app-layer`
 - WHEN the script runs
-- THEN it MUST change nothing
+- THEN the week day headings MUST stay as the app wrote them
+
+#### Scenario: Another app's sheet does not wake Mail's words
+@e2e exclude Unit: vitest tests/vitest/workplaceApps.spec.js
+- GIVEN a Deck page with the Deck sheet
+- WHEN the script runs
+- THEN `--thematiq-mail-empty-title` MUST NOT be set
 
 #### Scenario: The keyboard brings the focus ring back
-@e2e exclude Unit: vitest tests/vitest/workplaceApps.spec.js (marks pointer use and clears the mark on a key press)
+@e2e exclude Unit: vitest tests/vitest/workplaceApps.spec.js (marks pointer use and clears the mark on a key press, on any page with the light layout)
 - GIVEN the root is marked `data-thematiq-pointer`
 - WHEN a key is pressed
 - THEN the mark MUST be cleared

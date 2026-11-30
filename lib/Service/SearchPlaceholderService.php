@@ -129,7 +129,7 @@ class SearchPlaceholderService {
 	 *
 	 * @return string|null The words, or null when neither names any.
 	 */
-	private function appWords(string $app, array $map): string|null {
+	private function appWords(string $app, array $map): ?string {
 		if ($app === '') {
 			return null;
 		}

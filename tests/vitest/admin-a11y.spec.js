@@ -70,6 +70,8 @@ function buildDom(tokenSets, currentTokenSet) {
 		<div class="nldesign-preview" id="nldesign-preview"></div>
 		<div class="nldesign-app-theming" id="nldesign-app-theming">
 			<div id="nldesign-app-theming-list"></div>
+			<span id="nldesign-app-theming-count"></span>
+			<button type="button" id="nldesign-app-theming-more" aria-controls="nldesign-app-theming-list" hidden>Show more</button>
 			<button type="button" id="nldesign-app-theming-save">Save</button>
 			<span id="nldesign-app-theming-feedback"></span>
 		</div>
@@ -241,120 +243,36 @@ describe('admin.js keyboard accessibility', () => {
 		})
 	})
 
-	describe('app-theming dropdown', () => {
-		async function openDropdown() {
+	describe('theme per app list', () => {
+		async function renderList(apps) {
 			buildDom(TOKEN_SETS, 'rijkshuisstijl')
-			installFetchRouter([
-				[
-					'/settings/app-theming',
-					{ apps: [{ id: 'files', name: 'Files', themed: true }] },
-				],
-			])
-
+			installFetchRouter([['/settings/app-theming', { apps }]])
 			await loadAdminScript()
-
-			const trigger = document.querySelector('.nldesign-app-dropdown-trigger')
-			expect(trigger).not.toBeNull()
-			trigger.click()
-
-			return {
-				trigger,
-				dropdown: document.querySelector('.nldesign-app-dropdown'),
-			}
 		}
 
-		it('opens with aria-expanded=true and moves focus to the search field', async () => {
-			const { trigger, dropdown } = await openDropdown()
-
-			expect(trigger.getAttribute('aria-expanded')).toBe('true')
-			expect(dropdown.classList.contains('open')).toBe(true)
-			expect(document.activeElement).toBe(
-				dropdown.querySelector('input[type="search"]'),
-			)
+		it('names its search field and labels every app checkbox', async () => {
+			await renderList([{ id: 'files', name: 'Files', themed: true }])
+			const search = document.getElementById('nldesign-app-theming-search')
+			expect(search.getAttribute('aria-label')).toBe('Search apps')
+			const box = document.querySelector('input[data-app-id="files"]')
+			expect(document.querySelector('label[for="' + box.id + '"]').textContent).toBe('Files')
 		})
 
-		it('closes on Escape, sets aria-expanded=false, and returns focus to the trigger', async () => {
-			const { trigger, dropdown } = await openDropdown()
-			expect(dropdown.classList.contains('open')).toBe(true)
-
-			dropdown.dispatchEvent(
-				new window.KeyboardEvent('keydown', {
-					key: 'Escape',
-					bubbles: true,
-				}),
-			)
-
-			expect(dropdown.classList.contains('open')).toBe(false)
-			expect(trigger.getAttribute('aria-expanded')).toBe('false')
-			expect(document.activeElement).toBe(trigger)
-		})
-	})
-
-	describe('app-theming dropdown semantics', () => {
-		async function renderDropdown() {
-			buildDom(TOKEN_SETS, 'rijkshuisstijl')
-			document.body.insertAdjacentHTML(
-				'beforeend',
-				'<button type="button" id="outside">Elsewhere</button>',
-			)
-			installFetchRouter([
-				[
-					'/settings/app-theming',
-					{ apps: [{ id: 'files', name: 'Files', themed: true }] },
-				],
-			])
-			await loadAdminScript()
-			return {
-				trigger: document.querySelector('.nldesign-app-dropdown-trigger'),
-				dropdown: document.querySelector('.nldesign-app-dropdown'),
-				panel: document.querySelector('.nldesign-app-dropdown-panel'),
-			}
-		}
-
-		it('names the panel a dialog that the trigger controls and labels', async () => {
-			const { trigger, panel } = await renderDropdown()
-
-			expect(trigger.getAttribute('aria-haspopup')).toBe('dialog')
-			expect(panel.getAttribute('role')).toBe('dialog')
-			expect(trigger.getAttribute('aria-controls')).toBe(panel.id)
-			expect(panel.getAttribute('aria-labelledby')).toBe(trigger.id)
-			expect(trigger.textContent).toBe('1 of 1 apps themed')
+		it('keeps Show more out of the tab order until there are more apps than shown', async () => {
+			await renderList([{ id: 'files', name: 'Files', themed: true }])
+			expect(document.getElementById('nldesign-app-theming-more').hidden).toBe(true)
 		})
 
-		it('closes when Tab moves focus out of the dropdown, without pulling focus back', async () => {
-			const { trigger, dropdown } = await renderDropdown()
-			trigger.click()
-			expect(dropdown.classList.contains('open')).toBe(true)
-
-			const outside = document.getElementById('outside')
-			const search = dropdown.querySelector('input[type="search"]')
-			search.dispatchEvent(
-				new window.FocusEvent('focusout', {
-					bubbles: true,
-					relatedTarget: outside,
-				}),
+		it('tells assistive technology whether Show more has expanded the list', async () => {
+			await renderList(
+				Array.from({ length: 18 }, (_, i) => ({ id: 'a' + i, name: 'App ' + String(i).padStart(2, '0'), themed: true })),
 			)
-			outside.focus()
-
-			expect(dropdown.classList.contains('open')).toBe(false)
-			expect(trigger.getAttribute('aria-expanded')).toBe('false')
-			expect(document.activeElement).toBe(outside)
-		})
-
-		it('stays open while focus moves between its own controls', async () => {
-			const { trigger, dropdown } = await renderDropdown()
-			trigger.click()
-
-			const search = dropdown.querySelector('input[type="search"]')
-			const checkbox = dropdown.querySelector('input[type="checkbox"]')
-			search.dispatchEvent(
-				new window.FocusEvent('focusout', {
-					bubbles: true,
-					relatedTarget: checkbox,
-				}),
-			)
-
-			expect(dropdown.classList.contains('open')).toBe(true)
+			const more = document.getElementById('nldesign-app-theming-more')
+			expect(more.hidden).toBe(false)
+			expect(more.getAttribute('aria-controls')).toBe('nldesign-app-theming-list')
+			expect(more.getAttribute('aria-expanded')).toBe('false')
+			more.click()
+			expect(more.getAttribute('aria-expanded')).toBe('true')
 		})
 	})
 

@@ -88,7 +88,7 @@
 			&& window.ThematiqPanels.current() === 'fonts'
 		) {
 			var intro = document.querySelector(
-				'#thematiq-page-header .thematiq-page-header__intro',
+				'#thematiq-lead-line',
 			)
 			if (intro !== null) {
 				intro.textContent = line()
@@ -106,6 +106,7 @@
 		button.type = 'button'
 		button.className = 'thematiq-page-header__action'
 		button.textContent = tr('Upload font')
+		button.dataset.thematiqIcon = 'upload'
 		button.addEventListener('click', function () {
 			var name = document.getElementById('nldesign-font-name')
 			if (name !== null) {

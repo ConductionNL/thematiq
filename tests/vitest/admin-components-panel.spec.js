@@ -25,10 +25,12 @@ const SELECTOR = `
 const PAGE = (selector) => `
 	<section id="thematiq-page-header">
 		<h1 class="thematiq-page-header__title">Themes and appearance</h1>
-		<div class="thematiq-page-header__actions"><button id="preview-session">Preview in my session</button></div>
+		<div class="thematiq-page-header__actions"><a id="nldesign-doc-link">Documentation</a></div>
 		<nav class="thematiq-page-header__crumbs"></nav>
 		<p class="thematiq-page-header__intro"></p>
 	</section>
+	<div id="thematiq-lead-line"></div>
+	<div class="thematiq-tab-actions" id="thematiq-tab-actions"></div>
 	<div id="nldesign-settings">
 		<select id="nldesign-token-set-select"><option value="zuiddrecht" selected>Gemeente Zuiddrecht</option></select>
 		<a id="nldesign-token-reference-download" href="/reference?format=md&amp;download=1">Download token overview</a>
@@ -153,7 +155,7 @@ describe('components panel', () => {
 			'#set/zuiddrecht',
 		)
 		const intro = document.querySelector(
-			'.thematiq-page-header__intro',
+			'#thematiq-lead-line',
 		).textContent
 		expect(intro).toContain('Active')
 		expect(intro).toContain('714 editable tokens')
@@ -168,7 +170,7 @@ describe('components panel', () => {
 			.addEventListener('click', download)
 		document.getElementById('nldesign-save-btn').addEventListener('click', save)
 		const buttons = [
-			...document.querySelectorAll('.thematiq-page-header__actions > button'),
+			...document.querySelectorAll('#thematiq-tab-actions > button'),
 		]
 		expect(buttons.map((b) => b.textContent)).toEqual(['Download', 'Save'])
 		buttons[0].click()
@@ -200,10 +202,14 @@ describe('components panel', () => {
 			'Own component',
 			'Motion tokens',
 			'Download token overview',
+			'Own tokens',
+			'Custom CSS',
 		])
 		expect(items[2].getAttribute('href')).toBe('#components/own')
 		expect(items[3].getAttribute('href')).toBe('#motion')
 		expect(items[4].getAttribute('href')).toBe('/reference?format=md&download=1')
+		expect(items[5].getAttribute('href')).toBe('#own-tokens')
+		expect(items[6].getAttribute('href')).toBe('#css')
 		menu.dispatchEvent(
 			new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }),
 		)

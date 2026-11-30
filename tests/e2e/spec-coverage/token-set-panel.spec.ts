@@ -29,7 +29,7 @@ test.describe('the token set panel', () => {
 			page.locator('#thematiq-page-header .thematiq-page-header__title'),
 		).toHaveText('Gemeente Zuiddrecht')
 		await expect(
-			page.locator('#thematiq-page-header .thematiq-page-header__intro'),
+			page.locator('#thematiq-lead-line'),
 		).toContainText('NL Design System')
 		await expect(page.locator('#thematiq-token-sets')).toBeHidden()
 
@@ -72,7 +72,7 @@ test.describe('the token set panel', () => {
 		await search.fill('')
 
 		const more = page.locator(
-			'#thematiq-page-header .thematiq-page-header__more',
+			'#thematiq-tab-actions .thematiq-page-header__more',
 		)
 		await more.click()
 		const menu = page.locator('.thematiq-page-header__menu')

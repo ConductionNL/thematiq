@@ -38,6 +38,13 @@ const FRAME_EXCLUSIONS: Array<{ selector: string; reason: string }> = [
 	},
 ]
 
+/**
+ * The tabs of the page that show cards of their own, besides General, which the
+ * overview scan opens (REQ-ASET-101); a tab with a landing panel is scanned
+ * with its panels. axe leaves hidden content out, so each tab is its own scan.
+ */
+const TABS = ['nextcloud', 'typography']
+
 /** The panels whose hash takes an argument, with the argument the scan opens. */
 const PANEL_ARGUMENTS: Record<string, string[]> = {
 	set: ['zuiddrecht'],
@@ -133,13 +140,17 @@ async function expectNoViolations(page: Page, what: string): Promise<void> {
  * Open the Theming page at a hash and wait until thematiq has drawn it.
  *
  * @param {Page} page The page.
- * @param {string} hash The panel hash, or '' for the overview.
+ * @param {string} hash The panel or tab hash, or '' for the overview.
  */
 async function openAt(page: Page, hash: string): Promise<void> {
 	await page.goto(THEMING_URL + (hash === '' ? '' : '#' + hash))
 	await page.waitForLoadState('domcontentloaded')
 	await expect(page.locator('#thematiq-page-header')).toBeVisible()
-	if (hash !== '') {
+	if (TABS.includes(hash)) {
+		await expect(
+			page.locator('[data-thematiq-tab-button="' + hash + '"]'),
+		).toHaveAttribute('aria-selected', 'true')
+	} else if (hash !== '') {
 		await expect(
 			page.locator(
 				'section[data-thematiq-panel="' + hash.split('/')[0] + '"]',
@@ -153,6 +164,13 @@ test.describe('the admin Theming page against WCAG 2.2 AA', () => {
 		await openAt(page, '')
 		await expectNoViolations(page, 'overview')
 	})
+
+	for (const tab of TABS) {
+		test('the tab at #' + tab, async ({ page }) => {
+			await openAt(page, tab)
+			await expectNoViolations(page, '#' + tab)
+		})
+	}
 
 	for (const hash of panelHashes()) {
 		test('the panel at #' + hash, async ({ page }) => {

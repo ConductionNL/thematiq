@@ -118,4 +118,46 @@ class SetFileReader {
 
 		return $names;
 	}//end fileNames()
+
+	/**
+	 * What a set's dark variant declares, or nothing when it ships none.
+	 *
+	 * Read from the committed `css/tokens/dark/<id>.css`, the file a dark
+	 * page gets: {@see DarkPaletteService} wrote it (or, for the high contrast
+	 * set, a person did), so these are thematiq's own dark values and no
+	 * second derivation. The file states its declarations twice, for the
+	 * system preference and for Nextcloud's explicit dark theme; the explicit
+	 * block is read. A token the dark variant leaves out keeps its light
+	 * value, as it does in the browser.
+	 *
+	 * @param string $appPath The app root path.
+	 * @param string $id The set id.
+	 * @param RuntimeFileStore|null $store Where uploaded sets live.
+	 *
+	 * @return array<string, string> Declaration name => dark value.
+	 *
+	 * @spec openspec/specs/runtime-file-storage/spec.md
+	 */
+	public function darkDeclarations(string $appPath, string $id, ?RuntimeFileStore $store): array {
+		$css = (string)$this->read(appPath: $appPath, name: 'css/tokens/dark/' . $id . '.css', store: $store);
+		$start = strpos($css, 'body[data-theme-dark]');
+		if ($start === false) {
+			return [];
+		}
+
+		$open = strpos($css, '{', $start);
+		$close = strpos($css, '}', (int)$open);
+		if ($open === false || $close === false) {
+			return [];
+		}
+
+		preg_match_all('/(--[\w-]+)\s*:\s*([^;]+);/', substr($css, ($open + 1), ($close - $open - 1)), $matches, PREG_SET_ORDER);
+
+		$declared = [];
+		foreach ($matches as $match) {
+			$declared[$match[1]] = trim($match[2]);
+		}
+
+		return $declared;
+	}//end darkDeclarations()
 }//end class

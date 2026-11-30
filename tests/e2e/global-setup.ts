@@ -11,6 +11,7 @@ import * as fs from 'fs'
 import { resolveBaseUrl } from './base-url'
 import { waitForCalmInstance } from './instance-load'
 import { confirmRestrictedSets } from './restricted-sets'
+import { markMenuTourSeen } from './menu-tour'
 
 const AUTH_DIR = path.resolve(__dirname, '.auth')
 const STORAGE_STATE = path.join(AUTH_DIR, 'admin.json')
@@ -138,6 +139,30 @@ export default async function globalSetup(config: FullConfig): Promise<void> {
 				method: 'DELETE',
 				headers: { requesttoken: OC.requestToken },
 			}).catch(() => undefined)
+		})
+		.catch(() => undefined)
+
+	// The apps menu walkthrough would cover the menu in every spec that opens it.
+	await markMenuTourSeen(page)
+
+	// The first-time setup wizard (change first-time-setup) opens over every admin page of an
+	// instance nobody set up yet, which a fresh CI instance is. Record a skip, which stores only
+	// `setup.skipped` and changes nothing else; first-time-setup.spec.ts clears it where it tests
+	// the wizard itself.
+	await page
+		.evaluate(async () => {
+			const OC = (window as unknown as { OC?: { requestToken: string; generateUrl: (path: string) => string } }).OC
+			if (OC === undefined) return
+			const headers = { requesttoken: OC.requestToken, 'OCS-APIRequest': 'true' }
+			const status = await fetch(OC.generateUrl('/apps/thematiq/api/setup/status'), { headers })
+			if (!status.ok) return
+			const body = await status.json()
+			if ([body.completed, body.skipped, body.configured].some(Boolean)) return
+			await fetch(OC.generateUrl('/apps/thematiq/api/setup/action/skip'), {
+				method: 'POST',
+				headers: { ...headers, 'Content-Type': 'application/json' },
+				body: '{}',
+			})
 		})
 		.catch(() => undefined)
 

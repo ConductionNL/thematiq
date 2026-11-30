@@ -23,12 +23,13 @@ declare(strict_types=1);
 namespace OCA\Thematiq\AppInfo;
 
 use OCA\Thematiq\Capabilities;
+use OCA\Thematiq\Listener\SetupWizardListener;
 use OCA\Thematiq\Listener\ThemeInjectionListener;
 use OCA\Thematiq\Listener\WorkspaceIconListener;
 use OCA\Thematiq\Middleware\ApiContractMiddleware;
 use OCA\Thematiq\Middleware\ConfigSourceLockMiddleware;
 use OCA\Thematiq\Service\ContractBindings;
-use OCA\Thematiq\Service\RuntimeFile\AppDataRuntimeFileStore;
+use OCA\Thematiq\Service\RuntimeFile\CachedRuntimeFileStore;
 use OCA\Thematiq\Service\RuntimeFile\RuntimeFileStore;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
@@ -138,7 +139,9 @@ class Application extends App implements IBootstrap {
 		// Runtime files (overrides, custom CSS, uploaded sets, captured images)
 		// live in app data, never in the signed app directory. See
 		// lib/Service/RuntimeFile/RuntimeFileStore.php.
-		$context->registerServiceAlias(RuntimeFileStore::class, AppDataRuntimeFileStore::class);
+		// CachedRuntimeFileStore answers exists() from the distributed cache (the
+		// theme listener asks on every page) in front of AppDataRuntimeFileStore.
+		$context->registerServiceAlias(RuntimeFileStore::class, CachedRuntimeFileStore::class);
 
 		// Other components depend on the contracts in lib/Kernel/Contracts;
 		// each one resolves to the service that implements it.
@@ -151,6 +154,9 @@ class Application extends App implements IBootstrap {
 		// Event-driven CSS injection — see lib/Listener/ThemeInjectionListener.php.
 		$context->registerEventListener(BeforeTemplateRenderedEvent::class, ThemeInjectionListener::class);
 		$context->registerEventListener(BeforeLoginTemplateRenderedEvent::class, ThemeInjectionListener::class);
+
+		// The first-time setup over an administrator's first page (openspec/specs/first-time-setup).
+		$context->registerEventListener(BeforeTemplateRenderedEvent::class, SetupWizardListener::class);
 
 		// The workspace's mobile logo and touch icon (openspec/changes/mobile-logo-and-touch-icon).
 		$context->registerEventListener(BeforeTemplateRenderedEvent::class, WorkspaceIconListener::class);

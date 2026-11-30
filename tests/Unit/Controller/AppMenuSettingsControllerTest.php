@@ -183,6 +183,68 @@ final class AppMenuSettingsControllerTest extends TestCase {
 	}//end testAPersonSavesOnlyTheirOwnKeys()
 
 	/**
+	 * A person saves the contacts menu switch as their own key.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-the-contacts-menu-in-the-top-bar-switches-off-for-a-person-req-tqcm-001
+	 */
+	public function testAPersonSavesTheContactsMenuSwitch(): void {
+		$response = $this->controller(uid: 'anna')->save(settings: ['showContactsMenu' => false]);
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+		$this->assertFalse(condition: $response->getData()['effective']['showContactsMenu']);
+		$this->assertSame(expected: 'false', actual: $this->user['anna']['menu.showContactsMenu']);
+	}//end testAPersonSavesTheContactsMenuSwitch()
+
+	/**
+	 * Show titles and Show titles in the top bar are the administrator's: a person's save of either
+	 * is refused with 400 naming it; the administrator's is stored.
+	 *
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-show-titles-is-a-theming-choice-of-the-administrator-req-tqmt-001
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-show-titles-in-the-top-bar-is-a-theming-choice-of-the-administrator-req-tqmt-005
+	 *
+	 * @return void
+	 */
+	public function testAPersonsTitlesAreRefused(): void {
+		foreach (['titles', 'topBarTitles'] as $key) {
+			$refused = $this->controller(uid: 'anna')->save(settings: [$key => false]);
+			$this->assertSame(expected: 400, actual: $refused->getStatus());
+			$this->assertSame(expected: $key, actual: $refused->getData()['field']);
+		}
+
+		$saved = $this->controller(uid: 'root', admin: true)->saveDefaults(settings: ['titles' => false, 'topBarTitles' => true]);
+		$this->assertSame(expected: 200, actual: $saved->getStatus());
+		$this->assertSame(expected: 'false', actual: $this->app['menu.titles']);
+		$this->assertSame(expected: 'true', actual: $this->app['menu.topBarTitles']);
+	}//end testAPersonsTitlesAreRefused()
+
+	/**
+	 * A person saves both create switches as their own keys; the former key is refused with 400.
+	 * Opening Menu settings moves an administrator's former create switch into both new ones.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-the-create-button-and-the-create-row-switch-on-and-off-independently-req-tqqt-001
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-the-former-create-switch-moves-into-the-two-new-switches-req-tqqt-002
+	 */
+	public function testAPersonSavesTheCreateSwitchesAndTheFormerOneMoves(): void {
+		$response = $this->controller(uid: 'anna')->save(settings: ['showCreateButton' => false, 'showCreateRow' => true]);
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+		$this->assertFalse(condition: $response->getData()['effective']['showCreateButton']);
+		$this->assertSame(expected: 'false', actual: $this->user['anna']['menu.showCreateButton']);
+		$this->assertSame(expected: 'true', actual: $this->user['anna']['menu.showCreateRow']);
+
+		$refused = $this->controller(uid: 'anna')->save(settings: ['showCreateActions' => false]);
+		$this->assertSame(expected: 400, actual: $refused->getStatus());
+		$this->assertSame(expected: 'showCreateActions', actual: $refused->getData()['field']);
+
+		$this->app['menu.showCreateActions'] = 'false';
+		$shown = $this->controller(uid: 'bob')->show()->getData();
+		$this->assertFalse(condition: $shown['effective']['showCreateRow']);
+		$this->assertSame(expected: ['menu.showCreateButton' => 'false', 'menu.showCreateRow' => 'false'], actual: $this->app);
+	}//end testAPersonSavesTheCreateSwitchesAndTheFormerOneMoves()
+
+	/**
 	 * An administrator sets and resets the defaults; a person resets only their own keys.
 	 *
 	 * @return void

@@ -202,6 +202,12 @@ values, and `POST` MUST accept them as `darkOverrides`.
 - THEN the dark field's placeholder MUST show the value the dark palette derives for `#f0f4f8`
 - AND saving MUST store that value as the dark override
 
+#### Scenario: A token nobody overrode shows the set's dark value
+- GIVEN the Zuiddrecht set is active and nobody overrode "Background hover"
+- WHEN the row renders
+- THEN its dark line MUST show a swatch and the value the set's dark variant gives the token it maps to (`--nldesign-color-background-hover`)
+- AND a token the set's dark variant leaves out MUST show "Derived from the light value" without a swatch
+
 ### Requirement: Motion tokens are typed and reach every transition
 
 The editor MUST list `--animation-quick` and `--animation-slow` as `duration` rows: a number

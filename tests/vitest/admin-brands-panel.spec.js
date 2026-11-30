@@ -16,7 +16,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const PAGE = `
 	<section id="thematiq-page-header">
 		<h1 class="thematiq-page-header__title">Themes and appearance</h1>
-		<div class="thematiq-page-header__actions"></div>
+		<div id="thematiq-lead-line"></div>
+		<div class="thematiq-tab-actions" id="thematiq-tab-actions"></div>
 		<nav class="thematiq-page-header__crumbs"></nav>
 		<p class="thematiq-page-header__intro"></p>
 	</section>
@@ -70,7 +71,7 @@ describe('Brand per app panel', () => {
 	})
 
 	const intro = () =>
-		document.querySelector('.thematiq-page-header__intro').textContent
+		document.querySelector('#thematiq-lead-line').textContent
 
 	it('counts the brands, then the apps that follow the house style once the list is drawn', async () => {
 		expect(
@@ -98,10 +99,9 @@ describe('Brand per app panel', () => {
 	})
 
 	it('moves focus to the add form from the header button', () => {
-		const button = document.querySelector(
-			'.thematiq-page-header__actions button',
-		)
+		const button = document.querySelector('#thematiq-tab-actions button')
 		expect(button.textContent).toBe('Add brand')
+		expect(button.dataset.thematiqIcon).toBe('plus')
 		button.click()
 		expect(document.activeElement.id).toBe('nldesign-app-brands-app')
 	})

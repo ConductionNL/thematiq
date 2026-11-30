@@ -21,6 +21,10 @@ return \OCA\Thematiq\Middleware\Support\ApiPathAliases::withVersionedAliases([
 		// posture (#[PublicPage] + #[NoCSRFRequired]) and the
 		// {status, app, version, checks} contract.
 		['name' => 'health#index', 'url' => '/api/health', 'verb' => 'GET'],
+		// First-time setup (ADR-042 contract, change first-time-setup). Admin only: no
+		// #[NoAdminRequired] on SetupController, CSRF on the POST, 423 under a configuration source.
+		['name' => 'setup#status', 'url' => '/api/setup/status', 'verb' => 'GET'],
+		['name' => 'setup#action', 'url' => '/api/setup/action/{actionId}', 'verb' => 'POST'],
 
 		// Non-admin, read-only token-set catalogue + shared contrast
 		// evaluation (app-token-set-selection) — #[NoAdminRequired] on both
@@ -50,12 +54,13 @@ return \OCA\Thematiq\Middleware\Support\ApiPathAliases::withVersionedAliases([
 
 		['name' => 'settings#getAvailableTokenSets', 'url' => '/settings/tokensets', 'verb' => 'GET'],
 		['name' => 'settings#setTokenSet', 'url' => '/settings/tokenset', 'verb' => 'POST'],
+		// Nextcloud's theme follows every change of set (first-time-setup, REQ-TQFS-013), admin only.
+		['name' => 'settings#setCoreThemingFollows', 'url' => '/settings/core-theming-follows', 'verb' => 'POST'],
 		// Planned token set switches (openspec/specs/scheduled-switch).
 		['name' => 'scheduledSwitch#index', 'url' => '/settings/scheduled-switches', 'verb' => 'GET'],
 		['name' => 'scheduledSwitch#create', 'url' => '/settings/scheduled-switches', 'verb' => 'POST'],
 		['name' => 'scheduledSwitch#cancel', 'url' => '/settings/scheduled-switches/{id}', 'verb' => 'DELETE'],
 		['name' => 'settings#setSloganSetting', 'url' => '/settings/slogan', 'verb' => 'POST'],
-		['name' => 'settings#setMenuLabelsSetting', 'url' => '/settings/menulabels', 'verb' => 'POST'],
 		['name' => 'layout#save', 'url' => '/settings/layout', 'verb' => 'POST'],
 		['name' => 'settings#setPrimaryDrivesComponentsSetting', 'url' => '/settings/primary-drives-components', 'verb' => 'POST'],
 		['name' => 'settings#setSaveConfirmSettings', 'url' => '/settings/save-confirmations', 'verb' => 'POST'],
@@ -88,6 +93,9 @@ return \OCA\Thematiq\Middleware\Support\ApiPathAliases::withVersionedAliases([
 		['name' => 'appMenuSettings#resetDefaults', 'url' => '/app-menu/defaults', 'verb' => 'DELETE'],
 		['name' => 'appMenuSettings#uploadIcon', 'url' => '/app-menu/icons', 'verb' => 'POST'],
 		['name' => 'appMenuSettings#icon', 'url' => '/app-menu/icons/{id}', 'verb' => 'GET'],
+		// The signed-in person's apps menu tour state (apps-menu-walkthrough), the nextcloud-vue preference contract.
+		['name' => 'preferences#show', 'url' => '/api/preferences/{key}', 'verb' => 'GET'],
+		['name' => 'preferences#update', 'url' => '/api/preferences/{key}', 'verb' => 'PUT'],
 		['name' => 'workspaceIcon#index', 'url' => '/settings/workspace-icons', 'verb' => 'GET'],
 		['name' => 'workspaceIcon#upload', 'url' => '/settings/workspace-icons/{kind}', 'verb' => 'POST'],
 		['name' => 'workspaceIcon#remove', 'url' => '/settings/workspace-icons/{kind}', 'verb' => 'DELETE'],

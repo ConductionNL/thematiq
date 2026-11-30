@@ -174,6 +174,12 @@
 						+ pair.verdict,
 					verdict,
 				)
+				if (pair.verdict === 'pass' || pair.verdict === 'fail') {
+					// The board's 14px check or alert before the verdict.
+					var mark = el('span', 'thematiq-contrast-panel__pill-icon')
+					mark.setAttribute('aria-hidden', 'true')
+					pill.insertBefore(mark, pill.firstChild)
+				}
 				if (pair.note) {
 					pill.title = pair.note
 				}
@@ -293,7 +299,7 @@
 			&& window.ThematiqPanels.current() === 'contrast'
 		) {
 			var intro = document.querySelector(
-				'#thematiq-page-header .thematiq-page-header__intro',
+				'#thematiq-lead-line',
 			)
 			if (intro !== null) {
 				intro.textContent = line()
@@ -348,6 +354,7 @@
 			['nldesign-compliance-report-json', tr('Download as JSON')],
 		].map(function (entry) {
 			var button = el('button', 'thematiq-page-header__action', entry[1])
+			button.dataset.thematiqIcon = 'download'
 			button.type = 'button'
 			button.addEventListener('click', function () {
 				var link = document.getElementById(entry[0])

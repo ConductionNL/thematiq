@@ -57,9 +57,7 @@ test.describe('the motion tokens panel', () => {
 		page,
 	}) => {
 		await page.goto(THEMING_URL + '#components')
-		const actions = page.locator(
-			'#thematiq-page-header .thematiq-page-header__actions',
-		)
+		const actions = page.locator('#thematiq-tab-actions')
 		await actions.locator('.thematiq-page-header__more').click()
 		await actions.getByRole('menuitem', { name: /Motion tokens/ }).click()
 		await expect(page).toHaveURL(/#motion$/)
@@ -89,7 +87,7 @@ test.describe('the motion tokens panel', () => {
 			page.locator('section[data-thematiq-panel="motion"]'),
 		).toBeHidden()
 		await expect(
-			page.locator('#nldesign-settings > #nldesign-token-editor'),
+			page.locator('#thematiq-tab-general > #nldesign-token-editor'),
 		).toBeAttached()
 	})
 })

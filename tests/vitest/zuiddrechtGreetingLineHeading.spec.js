@@ -2,8 +2,10 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The set holds the greeting heading at 32px (DqDashboard), but a heading with
- * the greeting on a line under it keeps its own 26px (LpVandaag).
+ * The set holds the greeting heading on the page ground at 32px (DqDashboard),
+ * but a heading with the greeting on a line under it keeps its own 26px
+ * (LpVandaag), and a header on its own band keeps the library's 22px
+ * (LpDemoKcc).
  *
  * @spec openspec/specs/zuiddrecht-token-set/spec.md
  */
@@ -19,7 +21,7 @@ const css = fs.readFileSync(
 )
 
 describe('zuiddrecht greeting heading', () => {
-	it('sizes the heading at 32px everywhere but in greeting-line mode', () => {
+	it('sizes the ground heading at 32px, not in greeting-line mode and not on a band', () => {
 		const selectors = []
 		postcss.parse(css).walkRules((rule) => {
 			if (rule.selector.includes('.cn-header-widget__title')) {
@@ -32,7 +34,7 @@ describe('zuiddrecht greeting heading', () => {
 			}
 		})
 		expect(selectors).toEqual([
-			'#app-content-vue .cn-header-widget:not(.cn-header-widget--greeting-line) .cn-header-widget__title 32px',
+			'#app-content-vue .cn-header-widget--ground:not(.cn-header-widget--greeting-line) .cn-header-widget__title 32px',
 		])
 	})
 })

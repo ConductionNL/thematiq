@@ -286,6 +286,70 @@
 	}
 
 	/**
+	 * The set's own colour that stands in for a group row the set leaves to
+	 * Nextcloud. A set without a background token (Nextcloud's theming owns
+	 * it) still names its work area, `--<set>-color-surface`: TqTokenSet lists
+	 * that as Work area at the head of Surface.
+	 *
+	 * @param {Array} item The group row: label, token, kind.
+	 * @param {Object<string,string>} tokens The set's tokens.
+	 * @return {Array|null} The row to list instead, or null.
+	 * @spec openspec/specs/admin-settings/spec.md
+	 */
+	function standIn(item, tokens) {
+		if (item[1] !== '--nldesign-color-background') {
+			return null
+		}
+		var own = Object.keys(tokens).filter(function (name) {
+			return /^--(?!nldesign-|nl-)[a-z0-9-]+-colou?r-surface$/.test(name)
+		})
+		return own.length > 0 ? ['Work area', own[0], 'surface'] : null
+	}
+
+	/**
+	 * The name a set gives a colour: the label of its own palette token with
+	 * that value (`--zuiddrecht-color-red` is Red), else null.
+	 * TqTokenSet's brand stripe names its colours so: Red, blue, red.
+	 *
+	 * @param {string} colour The colour, as #rrggbb.
+	 * @param {Object<string,string>} tokens The set's tokens.
+	 * @return {string|null} The name in lower case, or null for none.
+	 * @spec openspec/specs/admin-settings/spec.md
+	 */
+	function paletteName(colour, tokens) {
+		var found = Object.keys(tokens).filter(function (name) {
+			return (
+				/^--(?!nldesign-|nl-)[a-z0-9-]+-colou?r-[a-z]+$/.test(name)
+				&& hex(resolve(tokens[name], tokens)) === colour
+			)
+		})
+		return found.length > 0 ? labelOf(found[0]).toLowerCase() : null
+	}
+
+	/**
+	 * The brand stripe's colours as words: by the set's palette names when
+	 * each has one (Red, blue, red), else as their hex values.
+	 *
+	 * @param {Array<string>} colours The colours, as #rrggbb.
+	 * @return {string} The list.
+	 * @spec openspec/specs/admin-settings/spec.md
+	 */
+	function stripeColours(colours) {
+		var names = colours.map(function (colour) {
+			return paletteName(colour, state.tokens)
+		})
+		if (names.indexOf(null) !== -1) {
+			return colours
+				.map(function (colour) {
+					return colour.toUpperCase()
+				})
+				.join(', ')
+		}
+		var text = names.join(', ')
+		return text.charAt(0).toUpperCase() + text.slice(1)
+	}
+
+	/**
 	 * A readable label for a token the board does not name.
 	 *
 	 * @param {string} name The token.
@@ -385,8 +449,13 @@
 		}
 		GROUPS.forEach(function (group) {
 			var rows = group[1]
+				.map(function (item) {
+					return tokens[item[1]] === undefined
+						? standIn(item, tokens)
+						: item
+				})
 				.filter(function (item) {
-					return tokens[item[1]] !== undefined
+					return item !== null && tokens[item[1]] !== undefined
 				})
 				.map(function (item) {
 					named[item[1]] = true
@@ -684,6 +753,41 @@
 	}
 
 	/**
+	 * The emblem at the start of the sample's top bar, as the workplace bar draws
+	 * it: the active set's emblem from the capabilities, shown only while the
+	 * panel shows the active set; hidden otherwise.
+	 *
+	 * @param {HTMLElement} frame The sample.
+	 * @return {void}
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-each-tool-is-the-page-or-panel-its-board-draws-req-aset-103
+	 */
+	function drawEmblem(frame) {
+		var img = frame.querySelector('.thematiq-set-panel__frame-emblem')
+		if (img === null) {
+			return
+		}
+		var caps = {}
+		try {
+			caps =
+				window.OCP.InitialState.loadState('core', 'capabilities', {}) || {}
+		} catch (e) {
+			caps = {}
+		}
+		var logos = (caps.nldesign && caps.nldesign.logos) || {}
+		var src =
+			state.id === activeId() && typeof logos.emblem === 'string'
+				? logos.emblem
+				: ''
+		if (src === '') {
+			img.removeAttribute('src')
+			img.hidden = true
+			return
+		}
+		img.src = src
+		img.hidden = false
+	}
+
+	/**
 	 * Draw the sample in the set's light or dark tokens.
 	 *
 	 * @param {HTMLElement} root The panel.
@@ -737,6 +841,10 @@
 			),
 			'--frame-muted': pick(['--nldesign-color-text-muted'], '#5e6168'),
 			'--frame-line': pick(['--nldesign-color-border'], '#e4e6ea'),
+			'--frame-control-line': pick(
+				['--nldesign-color-border-dark'],
+				'#828a95',
+			),
 			'--frame-link': pick(
 				['--nldesign-color-link', '--nldesign-color-primary'],
 				'#3669a5',
@@ -796,6 +904,7 @@
 		Object.keys(vars).forEach(function (name) {
 			frame.style.setProperty(name, vars[name])
 		})
+		drawEmblem(frame)
 		root.querySelectorAll('.thematiq-set-panel__mode').forEach(
 			function (button) {
 				var pressed = button.dataset.mode === state.mode
@@ -856,13 +965,9 @@
 		card.querySelector('.thematiq-set-panel__stripe-line').textContent = tr(
 			'{colours} in {ratios}, {height} high',
 			{
-				colours: colours
-					.map(function (colour) {
-						return colour.toUpperCase()
-					})
-					.join(', '),
+				colours: stripeColours(colours),
 				ratios: ratios.join(' : '),
-				height: height || '–',
+				height: height.replace(/^([\d.]+)([a-z%]+)$/, '$1 $2') || '–',
 			},
 		)
 		var placement = layout.brand_stripe_placement || 'header-and-login'
@@ -954,7 +1059,7 @@
 		drawStripe(root, set)
 		drawAbout(root, set)
 		var intro = document.querySelector(
-			'#thematiq-page-header .thematiq-page-header__intro',
+			'#thematiq-lead-line',
 		)
 		if (
 			intro !== null

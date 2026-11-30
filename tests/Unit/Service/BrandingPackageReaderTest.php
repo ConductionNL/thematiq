@@ -116,7 +116,7 @@ final class BrandingPackageReaderTest extends TestCase {
 	private function packageFiles(): array {
 		return [
 			'bundle.json' => '{"format":"x","config":{"tokenSet":"a"}}',
-			'REVISION' => "  " . str_repeat('r', 90) . "\n",
+			'REVISION' => '  ' . str_repeat('r', 90) . "\n",
 			'fonts/inter.woff2' => 'FONT-I',
 			'fonts/serif.woff2' => 'FONT-S',
 			'tokens/brand.json' => '{"color":{}}',

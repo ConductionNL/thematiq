@@ -23,6 +23,8 @@ const LIGHT = `/* a comment: --not-a-token: red; */
 	--nldesign-color-border-dark: #c0c4cc;
 	--nldesign-color-link: var(--nldesign-color-primary);
 	--zuiddrecht-color-surface: #F5F6F8;
+	--zuiddrecht-color-red: #CC0000;
+	--zuiddrecht-color-blue: #3669A5;
 	--nldesign-font-family: 'Fira Sans', sans-serif;
 	--nldesign-border-radius: 8px;
 	--nldesign-component-navigation-active-color: #A30000;
@@ -70,7 +72,8 @@ const PANEL = readFileSync(
 const PAGE = `
 	<section id="thematiq-page-header">
 		<h1 class="thematiq-page-header__title">Themes and appearance</h1>
-		<div class="thematiq-page-header__actions"></div>
+		<div id="thematiq-lead-line"></div>
+		<div class="thematiq-tab-actions" id="thematiq-tab-actions"></div>
 		<nav class="thematiq-page-header__crumbs"></nav>
 		<p class="thematiq-page-header__intro"></p>
 	</section>
@@ -178,11 +181,11 @@ describe('token set panel', () => {
 		].map((el) => el.textContent)
 		expect(crumbs.slice(-2)).toEqual(['Token sets', 'zuiddrecht'])
 		const intro = document.querySelector(
-			'.thematiq-page-header__intro',
+			'#thematiq-lead-line',
 		).textContent
 		expect(intro).toContain('Active')
 		expect(intro).toContain('Light and dark')
-		expect(intro).toContain('NL Design System, 16 tokens, Fira Sans')
+		expect(intro).toContain('NL Design System, 18 tokens, Fira Sans')
 	})
 
 	it('offers Use this token set only for a set that is not active', async () => {
@@ -262,9 +265,14 @@ describe('token set panel', () => {
 		const surface = rows.find((row) =>
 			row.textContent.includes('--zuiddrecht-color-surface'),
 		)
+		// A set without a background token heads Surface with its own work
+		// area, as TqTokenSet draws it.
 		expect(surface.querySelector('.thematiq-set-panel__label').textContent).toBe(
-			'Surface',
+			'Work area',
 		)
+		expect(
+			surface.closest('.thematiq-set-panel__group, section, div').textContent,
+		).toContain('Surface')
 		expect(
 			surface.querySelector('.thematiq-set-panel__pill--surface').textContent,
 		).toBe('Surface, 1.1 : 1')
@@ -289,7 +297,7 @@ describe('token set panel', () => {
 		await openAt('#set/zuiddrecht')
 		const tabs = [...document.querySelectorAll('.thematiq-set-panel__tab')]
 		expect(tabs.map((tab) => tab.getAttribute('aria-label'))).toEqual([
-			'Colours 9 tokens',
+			'Colours 11 tokens',
 			'Typography 1 token',
 			'Shape 4 tokens',
 			'Components 1 token',
@@ -346,7 +354,8 @@ describe('token set panel', () => {
 		)
 		expect(
 			document.querySelector('.thematiq-set-panel__stripe-line').textContent,
-		).toBe('#CC0000, #3669A5 in 6 : 3, 5px high')
+			// Named by the set's own palette tokens, as TqTokenSet draws it.
+		).toBe('Red, blue in 6 : 3, 5 px high')
 		expect(
 			document.querySelector('.thematiq-set-panel__stripe-where').textContent,
 		).toBe('Drawn on the sign-in card')
@@ -378,6 +387,47 @@ describe('token set panel', () => {
 				.querySelector('.thematiq-set-panel__mode[data-mode="dark"]')
 				.getAttribute('aria-pressed'),
 		).toBe('true')
+	})
+
+	it('gives the sample the control border and, for the active set, its emblem', async () => {
+		const loadState = window.OCP.InitialState.loadState
+		window.OCP.InitialState.loadState = (app, key, fallback) =>
+			app === 'core' && key === 'capabilities'
+				? {
+						nldesign: {
+							logos: {
+								emblem: '/apps/thematiq/img/logos/zuiddrecht-emblem.svg',
+							},
+						},
+					}
+				: loadState(app, key, fallback)
+		await openAt('#set/zuiddrecht')
+		const frame = document.querySelector('.thematiq-set-panel__frame')
+		expect(frame.style.getPropertyValue('--frame-control-line')).toBe('#c0c4cc')
+		const emblem = frame.querySelector('.thematiq-set-panel__frame-emblem')
+		expect(emblem.hidden).toBe(false)
+		expect(emblem.getAttribute('src')).toBe(
+			'/apps/thematiq/img/logos/zuiddrecht-emblem.svg',
+		)
+		expect(emblem.getAttribute('alt')).toBe('')
+	})
+
+	it('hides the emblem in the sample of a set that is not active', async () => {
+		const loadState = window.OCP.InitialState.loadState
+		window.OCP.InitialState.loadState = (app, key, fallback) =>
+			app === 'core' && key === 'capabilities'
+				? {
+						nldesign: {
+							logos: {
+								emblem: '/apps/thematiq/img/logos/zuiddrecht-emblem.svg',
+							},
+						},
+					}
+				: loadState(app, key, fallback)
+		await openAt('#set/utrecht')
+		const emblem = document.querySelector('.thematiq-set-panel__frame-emblem')
+		expect(emblem.hidden).toBe(true)
+		expect(emblem.hasAttribute('src')).toBe(false)
 	})
 
 	it('borrows the house styles of other organisations and gives them back on close', async () => {

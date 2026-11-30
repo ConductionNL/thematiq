@@ -200,7 +200,7 @@ class LoginCopyService {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) - CopyValues holds the pure value rules shared with the not-found page.
 	 */
-	private function isShown(string $key, string|null $value): bool {
+	private function isShown(string $key, ?string $value): bool {
 		if ($value === null) {
 			return false;
 		}

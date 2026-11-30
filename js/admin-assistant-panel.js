@@ -67,7 +67,7 @@
 			return
 		}
 		var intro = document.querySelector(
-			'#thematiq-page-header .thematiq-page-header__intro',
+			'#thematiq-lead-line',
 		)
 		if (intro !== null) {
 			intro.textContent = line()
@@ -76,7 +76,13 @@
 
 	if (typeof MutationObserver === 'function') {
 		if (preview !== null) {
-			new MutationObserver(mirror).observe(preview, {
+			// js/admin-assistant-mark.js fills the preview once it has loaded the saved
+			// mark, which also sets the switch: the header line follows it then, not
+			// only on a change by hand (it said "Off" for a mark that was on).
+			new MutationObserver(function () {
+				mirror()
+				sayInHeader()
+			}).observe(preview, {
 				childList: true,
 				subtree: true,
 				characterData: true,

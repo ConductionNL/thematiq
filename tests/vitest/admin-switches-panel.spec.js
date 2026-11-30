@@ -11,12 +11,16 @@
  * @spec openspec/changes/admin-pages-as-the-tq-boards/specs/admin-settings/spec.md
  */
 
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const PAGE = `
 	<section id="thematiq-page-header">
 		<h1 class="thematiq-page-header__title">Themes and appearance</h1>
-		<div class="thematiq-page-header__actions"></div>
+		<div id="thematiq-lead-line"></div>
+		<div class="thematiq-tab-actions" id="thematiq-tab-actions"></div>
 		<nav class="thematiq-page-header__crumbs"></nav>
 		<p class="thematiq-page-header__intro"></p>
 	</section>
@@ -109,14 +113,14 @@ describe('Scheduled switches panel', () => {
 			document.querySelector('.thematiq-page-header__title').textContent,
 		).toBe('Scheduled switches')
 		expect(
-			document.querySelector('.thematiq-page-header__intro').textContent,
+			document.querySelector('#thematiq-lead-line').textContent,
 		).toBe('Nothing scheduled')
 	})
 
 	it('counts the scheduled switches and names the first start', () => {
 		send(LOADED)
 		const intro = document.querySelector(
-			'.thematiq-page-header__intro',
+			'#thematiq-lead-line',
 		).textContent
 		expect(intro.startsWith('2 scheduled, next on ')).toBe(true)
 		expect(intro).toContain(
@@ -140,8 +144,14 @@ describe('Scheduled switches panel', () => {
 		expect(mode.classList.contains('thematiq-contrast-panel__pill--pass')).toBe(
 			true,
 		)
+		expect(
+			mode.querySelectorAll('.thematiq-contrast-panel__pill-icon'),
+		).toHaveLength(1)
 		send({ switches: [], status: { cronMode: 'ajax' } })
 		expect(mode.textContent).toBe('AJAX')
+		expect(
+			mode.querySelectorAll('.thematiq-contrast-panel__pill-icon'),
+		).toHaveLength(1)
 		expect(mode.classList.contains('thematiq-contrast-panel__pill--fail')).toBe(
 			true,
 		)
@@ -151,10 +161,20 @@ describe('Scheduled switches panel', () => {
 
 	it('moves focus to the form from the header button', () => {
 		const button = document.querySelector(
-			'.thematiq-page-header__actions button',
+			'#thematiq-tab-actions button',
 		)
 		expect(button.textContent).toBe('Plan a switch')
+		expect(button.dataset.thematiqIcon).toBe('plus')
 		button.click()
 		expect(document.activeElement.id).toBe('nldesign-scheduled-set')
+	})
+
+	it('draws the last run beside the mode pill as body text, as TqWissels does', () => {
+		const css = readFileSync(resolve(__dirname, '../../css/admin-panels.css'), 'utf8').replace(/\s+/g, ' ')
+		expect(css).toContain(
+			'#nldesign-settings .thematiq-panel .thematiq-switches-panel__last-run { font-size: 14px; color: var(--color-main-text); }',
+		)
+		const template = readFileSync(resolve(__dirname, '../../templates/settings/admin.php'), 'utf8')
+		expect(template).toContain('<span class="thematiq-switches-panel__last-run" id="nldesign-scheduled-last-run"></span>')
 	})
 })

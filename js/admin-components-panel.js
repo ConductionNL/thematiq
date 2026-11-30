@@ -74,15 +74,19 @@
 	 * @param {string} label The text.
 	 * @param {string} id The control's id.
 	 * @param {boolean} primary Whether it is the main action.
+	 * @param {string} [icon] The board's button icon (data-thematiq-icon).
 	 * @return {HTMLElement} The button.
 	 */
-	function headerButton(label, id, primary) {
+	function headerButton(label, id, primary, icon) {
 		var button = document.createElement('button')
 		button.type = 'button'
 		button.className =
 			'thematiq-page-header__action'
 			+ (primary === true ? ' thematiq-page-header__action--primary' : '')
 		button.textContent = label
+		if (icon) {
+			button.dataset.thematiqIcon = icon
+		}
 		button.addEventListener('click', function () {
 			press(id)
 		})
@@ -129,8 +133,21 @@
 				href: reference.getAttribute('href'),
 			})
 		}
+		// The ways in to Own tokens and Custom CSS, the tab's other panels.
+		items.push(
+			{
+				text: tr('Own tokens'),
+				hint: tr('Tokens of your own, for apps and the website'),
+				href: '#own-tokens',
+			},
+			{
+				text: tr('Custom CSS'),
+				hint: tr('Your own rules on top of the house style'),
+				href: '#css',
+			},
+		)
 		return [
-			headerButton(tr('Download'), 'nldesign-export-btn', false),
+			headerButton(tr('Download'), 'nldesign-export-btn', false, 'download'),
 			window.ThematiqPanels.menu(tr('More'), items),
 			headerButton(tr('Save'), 'nldesign-save-btn', true),
 		]

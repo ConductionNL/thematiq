@@ -453,13 +453,39 @@ describe('ownTokens.js', () => {
 		expect(
 			document.getElementById('nldesign-own-tokens-status').textContent,
 		).toBe('Token saved.')
-		// WCAG 2.4.3: the redraw replaced the Edit button; the focus goes to the new one.
+		// WCAG 2.4.3: the redraw replaced the row; the focus goes to the new
+		// row's menu button, the one Edit was chosen from.
 		expect(edit.isConnected).toBe(false)
 		expect(document.activeElement).toBe(
 			document.querySelector(
-				'button[aria-label="Edit --nldesign-org-brand-accent"]',
+				'button[aria-label="Actions for --nldesign-org-brand-accent"]',
 			),
 		)
+	})
+
+	it('puts a row\'s actions behind one menu button, as the board draws it', async () => {
+		await mount()
+		const row = document.querySelector(
+			'[data-own-token="--nldesign-org-brand-accent"]',
+		)
+		const toggle = row.querySelector('.nldesign-own-token-toggle')
+		const menu = row.querySelector('[role="menu"]')
+		expect(toggle.getAttribute('aria-haspopup')).toBe('menu')
+		expect(menu.hidden).toBe(true)
+		expect(
+			[...menu.querySelectorAll('[role="menuitem"]')].map((b) => b.textContent),
+		).toEqual(['Edit', 'Deprecate', 'Remove'])
+		click(toggle)
+		expect(menu.hidden).toBe(false)
+		expect(toggle.getAttribute('aria-expanded')).toBe('true')
+		expect(document.activeElement.textContent).toBe('Edit')
+		menu.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape' }))
+		expect(menu.hidden).toBe(true)
+		expect(document.activeElement).toBe(toggle)
+		// A colour value shows a swatch before it.
+		expect(
+			row.querySelector('.nldesign-own-token-swatch').style.backgroundColor,
+		).not.toBe('')
 	})
 
 	it('sends no dark value for a type that is not a colour, and names a refusal without a server text', async () => {
@@ -529,7 +555,13 @@ describe('ownTokens.js', () => {
 		const row = document.querySelector(
 			'[data-deprecated-token="--nldesign-org-gone"]',
 		)
-		expect(row.textContent).toContain('Deprecated: critical')
+		// The board's severity pill: the severity in one word in its tint.
+		expect(
+			row.querySelector('.nldesign-deprecation-severity').textContent,
+		).toBe('Critical')
+		expect(
+			row.querySelector('.nldesign-deprecation-badge--critical'),
+		).not.toBeNull()
 		expect(row.querySelector('.nldesign-deprecation-when').textContent).toBe(
 			'removed',
 		)
@@ -612,7 +644,9 @@ describe('ownTokens.js', () => {
 
 		click(add)
 		document.body.focus()
+		// Escape: the browser fires cancel, closes the dialog, then fires close.
 		dialog.dispatchEvent(new window.Event('cancel'))
+		dialog.dispatchEvent(new window.Event('close'))
 		expect(document.activeElement).toBe(add)
 	})
 

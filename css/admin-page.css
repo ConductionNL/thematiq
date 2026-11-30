@@ -37,9 +37,10 @@
 	gap: 10px;
 }
 
-/* Nextcloud's core rules style every button and link; the header's actions
- * take the board's outlined look with a selector that outranks them. */
-#thematiq-page-header .thematiq-page-header__action {
+/* Nextcloud's core rules style every button and link; the actions of the head
+ * and of the row under the strip take the board's outlined look with a selector
+ * that outranks them. */
+:is(#thematiq-page-header, .thematiq-tab-actions) .thematiq-page-header__action {
 	display: inline-flex;
 	box-sizing: border-box;
 	align-items: center;
@@ -60,20 +61,190 @@
 	cursor: pointer;
 }
 
-#thematiq-page-header .thematiq-page-header__action:hover {
+:is(#thematiq-page-header, .thematiq-tab-actions)
+	.thematiq-page-header__action:hover {
 	background: var(--color-background-hover);
 }
 
-#thematiq-page-header .thematiq-page-header__action:focus-visible {
+:is(#thematiq-page-header, .thematiq-tab-actions)
+	.thematiq-page-header__action:focus-visible {
 	outline: 2px solid var(--nldesign-color-primary, var(--color-primary-element));
 	outline-offset: 2px;
 }
 
+/* The row under the strip, as every panel board draws it: the open panel's lead
+ * line with its status pills at the left, its actions at the right. Empty, it
+ * takes no room. */
+.thematiq-action-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px 16px;
+	margin: 20px 27px 0;
+}
+
+.thematiq-action-row:not(:has(> :not(:empty))) {
+	display: none;
+}
+
+.thematiq-lead-line {
+	display: flex;
+	flex: 1 1 320px;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	min-height: 40px;
+	color: var(--color-text-maxcontrast);
+	font-size: 14px;
+	line-height: normal;
+}
+
+.thematiq-lead-line:empty {
+	display: none;
+}
+
+/* TqLayout's lead is a sentence in the text colour. */
+html[data-thematiq-open-panel='layout'] .thematiq-lead-line {
+	color: var(--color-main-text);
+	font-size: 15px;
+	line-height: 1.5;
+}
+
+.thematiq-tab-actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: 10px;
+	margin-left: auto;
+}
+
+#thematiq-tab-actions:empty {
+	display: none;
+}
+
+#thematiq-general-actions {
+	margin: 0 0 16px;
+}
+
+/* The tab strip under the header, as launchpad's admin page draws it
+ * (nextcloud-vue CnTabs, variant underline): plain labels on a 1px rule, the
+ * open one on a 3px primary underline; the strip wraps instead of scrolling.
+ * A tab is a <button>: core gives buttons a margin and the theme sets their
+ * weight, corner and border through button tokens, so the tab sets its own. */
+.thematiq-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin: 0 27px;
+	border-bottom: 1px solid var(--color-border);
+}
+
+#thematiq-tabs .thematiq-tabs__tab {
+	--nldesign-component-button-font-weight: 500;
+	--nldesign-component-button-border-radius: 0;
+	--nldesign-component-button-border-width: 0 0 3px;
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	margin: 0 0 -1px;
+	padding: 0 9px;
+	border: 0;
+	border-bottom: 3px solid transparent;
+	border-radius: 0;
+	background-color: transparent;
+	color: var(--nl-color-grey-text, var(--color-main-text));
+	font-size: 14px;
+	font-weight: 500;
+	cursor: pointer;
+}
+
+#thematiq-tabs .thematiq-tabs__tab:hover,
+#thematiq-tabs .thematiq-tabs__tab:focus-visible {
+	background-color: transparent;
+	border-bottom-color: var(--color-border-dark);
+	color: var(--color-main-text);
+}
+
+#thematiq-tabs .thematiq-tabs__tab:focus-visible {
+	outline: 2px solid var(--nldesign-color-primary, var(--color-primary-element));
+	outline-offset: -2px;
+}
+
+#thematiq-tabs .thematiq-tabs__tab--active,
+#thematiq-tabs .thematiq-tabs__tab--active:hover,
+#thematiq-tabs .thematiq-tabs__tab--active:focus-visible {
+	--nldesign-component-button-font-weight: 700;
+	border-bottom-color: var(--color-primary-element);
+	color: var(--color-main-text);
+	font-weight: 700;
+}
+
+/* A closed tab, Nextcloud's own theming form among them, takes no room. */
+.thematiq-tab[hidden],
+#settings-admin-theming[hidden] {
+	display: none !important;
+}
+
 .thematiq-page-header__crumbs {
 	display: flex;
+	flex-wrap: wrap;
 	gap: 8px;
 	color: var(--color-text-maxcontrast);
 	font-size: 14px;
+	line-height: normal;
+}
+
+/* Breadcrumb and scope line. On the overview the intro is a paragraph under the
+ * breadcrumb; with a panel open the page's scope follows the breadcrumb on the
+ * same line after a middle dot, at 14px, as TqBeheerKop draws it. The header
+ * row is as tall as the 40px Documentation button. */
+.thematiq-page-header__meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 10px;
+}
+
+.thematiq-page-header__meta .thematiq-page-header__intro {
+	flex: 1 0 100%;
+}
+
+.thematiq-page-header__dot {
+	display: none;
+	color: var(--color-text-maxcontrast);
+	font-size: 14px;
+}
+
+/* TqBeheerKop: the breadcrumb 13px under the title, the tab strip 30px under it. */
+html[data-thematiq-open-panel] .thematiq-page-header {
+	gap: 4px;
+	padding-bottom: 26px;
+}
+
+html[data-thematiq-open-panel] .thematiq-page-header__meta {
+	column-gap: 8px;
+}
+
+html[data-thematiq-open-panel] .thematiq-page-header__row {
+	min-height: 40px;
+}
+
+html[data-thematiq-open-panel]
+	.thematiq-page-header__meta
+	.thematiq-page-header__intro {
+	flex: 0 1 auto;
+}
+
+html[data-thematiq-open-panel] #thematiq-page-header p.thematiq-page-header__intro {
+	color: var(--color-text-maxcontrast);
+	font-size: 14px !important;
+	line-height: normal !important;
+}
+
+html[data-thematiq-open-panel]
+	.thematiq-page-header__dot:has(+ .thematiq-page-header__intro:not(:empty)) {
+	display: inline;
 }
 
 #thematiq-page-header p.thematiq-page-header__intro {
@@ -245,24 +416,8 @@
 	box-shadow: none !important;
 }
 
-/* The heading row: the title, the environment chip and one line. */
-#nldesign-settings .nldesign-settings-header {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 12px;
-	margin: 0 0 16px;
-	padding: 8px 0 0;
-}
-
-#nldesign-settings .nldesign-settings-header h2 {
-	margin: 0 !important;
-	font-size: 22px !important;
-	font-weight: 700;
-	line-height: normal !important;
-}
-
-#nldesign-settings .nldesign-settings-header .nldesign-environment {
+/* The environment chip on the version card (TqBeheerKop): no heading row of its own. */
+#nldesign-settings .thematiq-version-card .nldesign-environment {
 	margin: 0;
 }
 
@@ -278,18 +433,6 @@
 	color: var(--color-success-text);
 	font-size: 13px;
 	font-weight: 600;
-}
-
-.nldesign-settings-header__line {
-	color: var(--color-text-maxcontrast);
-	font-size: 14px;
-}
-
-/* Without a declared environment the occ command takes a line of its own
- * under the row. */
-#nldesign-settings .nldesign-settings-header .nldesign-environment:has(code) {
-	flex-basis: 100%;
-	order: 1;
 }
 
 /* The cards of thematiq's part: TqTheming's white card with a 12px corner. */
@@ -313,6 +456,11 @@
 	font-size: 20px !important;
 	font-weight: 700;
 	line-height: normal !important;
+}
+
+/* TqBeheerLetters draws the lettering tab's card titles at 17px. */
+#nldesign-settings :is(.thematiq-lettering-card, .thematiq-fonts-card, .thematiq-dark-card, .thematiq-contrast-card) h2.thematiq-card__title {
+	font-size: 17px !important;
 }
 
 #nldesign-settings .thematiq-card__note {
@@ -598,11 +746,13 @@
 	background: var(--color-main-background);
 }
 
+/* TqTheming draws the sample's status pill in purple, the colour every Tq
+ * board gives a case in progress. */
 .thematiq-set-sample__pill {
 	padding: 3px 10px;
 	border-radius: 12px;
-	background: var(--color-primary-element-light);
-	color: var(--color-primary-element-light-text);
+	background: var(--nl-color-purple-light, var(--color-primary-element-light));
+	color: var(--nl-color-purple-text, var(--color-primary-element-light-text));
 	font-size: 13px;
 	font-weight: 600;
 }
@@ -831,31 +981,44 @@
 	box-shadow: inset 0 0 0 1px var(--color-border);
 }
 
+/* The status column's pills in the set's status-badge colours (Zuiddrecht:
+ * Available #3d4047 on #f0f1f3, Active #1e6b2a on #e7f3ea, licence #7a4f00 on
+ * #fff4de), with Nextcloud's own colours behind them, as TqTheming draws them. */
 .thematiq-token-sets__pill {
 	padding: 3px 10px;
 	border-radius: 12px;
-	background: var(--color-background-hover);
-	color: var(--color-main-text);
+	background: var(
+		--nldesign-component-status-badge-neutral-background-color,
+		var(--color-background-hover)
+	);
+	color: var(
+		--nldesign-component-status-badge-neutral-color,
+		var(--color-main-text)
+	);
 	font-size: 13px;
 	font-weight: 600;
 }
 
 .thematiq-token-sets__pill--active {
-	background: color-mix(
-		in srgb,
-		var(--color-success) 12%,
-		var(--color-main-background)
+	background: var(
+		--nldesign-component-status-badge-success-background-color,
+		color-mix(in srgb, var(--color-success) 12%, var(--color-main-background))
 	);
-	color: var(--color-success-text);
+	color: var(
+		--nldesign-component-status-badge-success-color,
+		var(--color-success-text)
+	);
 }
 
 .thematiq-token-sets__pill--licence {
-	background: color-mix(
-		in srgb,
-		var(--color-warning) 18%,
-		var(--color-main-background)
+	background: var(
+		--nldesign-component-status-badge-warning-background-color,
+		color-mix(in srgb, var(--color-warning) 18%, var(--color-main-background))
 	);
-	color: var(--color-warning-text);
+	color: var(
+		--nldesign-component-status-badge-warning-color,
+		var(--color-warning-text)
+	);
 }
 
 .thematiq-token-sets__actions {
@@ -962,7 +1125,6 @@
 }
 
 .thematiq-token-sets__icon,
-#nldesign-settings .thematiq-token-sets__own::before,
 #nldesign-settings .thematiq-token-sets__table th button::after {
 	display: inline-block;
 	flex: none;
@@ -980,10 +1142,6 @@
 	inset-inline-start: 12px;
 	top: 12px;
 	color: var(--color-text-maxcontrast);
-}
-
-#nldesign-settings .thematiq-token-sets__own::before {
-	--thematiq-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z'/%3E%3C/svg%3E");
 }
 
 #nldesign-settings .thematiq-token-sets__table th button::after {
@@ -1015,6 +1173,31 @@
 .thematiq-card__lead {
 	color: var(--color-text-maxcontrast);
 	font-size: 14px;
+}
+
+/* A card's buttons, such as the Fonts card's two ways in to the Fonts panel. */
+#nldesign-settings .thematiq-card__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+#nldesign-settings .thematiq-card__actions .button {
+	display: inline-flex;
+	align-items: center;
+	box-sizing: border-box;
+	height: 40px;
+	min-height: 40px;
+	margin: 0;
+	padding: 0 16px;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+#nldesign-settings .thematiq-card__actions .button:not(.primary) {
+	border: 1px solid var(--color-border-dark);
+	background: var(--color-main-background);
+	color: var(--color-main-text);
 }
 
 /* An option in a card: the 14px label over a 40px select, or a box beside its words. */
@@ -1122,4 +1305,208 @@
 #nldesign-settings .thematiq-lettering-card,
 #nldesign-settings .thematiq-dark-card {
 	gap: 12px;
+}
+
+/* Button icons the Tq boards draw (MDI, 16px, before the label; More's chevron
+ * 14px after it). A button names its icon with data-thematiq-icon and
+ * js/lib/buttonIcons.js gives it a child span, an element as the boards draw
+ * it; the icon is a mask in currentColor, so it follows the button's text
+ * colour in every set. */
+[data-thematiq-icon] {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+}
+
+[data-thematiq-icon] > .thematiq-button-icon {
+	display: inline-block;
+	flex: none;
+	width: 16px;
+	height: 16px;
+	background-color: currentColor;
+	mask: var(--thematiq-button-icon) center / contain no-repeat;
+}
+
+[data-thematiq-icon='chevron-down'] > .thematiq-button-icon {
+	order: 1;
+	width: 14px;
+	height: 14px;
+}
+
+[data-thematiq-icon='chevron-down'] {
+	--thematiq-button-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z'/%3E%3C/svg%3E");
+}
+
+[data-thematiq-icon='download'] {
+	--thematiq-button-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13,5V11H14.17L12,13.17L9.83,11H11V5H13M15,3H9V9H5L12,16L19,9H15V3M19,18H5V20H19V18Z'/%3E%3C/svg%3E");
+}
+
+[data-thematiq-icon='play'] {
+	--thematiq-button-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M10,16.5L16,12L10,7.5V16.5Z'/%3E%3C/svg%3E");
+}
+
+[data-thematiq-icon='upload'] {
+	--thematiq-button-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 12H4V17H20V12H22V17C22 18.11 21.11 19 20 19H4C2.9 19 2 18.11 2 17V12M12 2L6.46 7.46L7.88 8.88L11 5.75V15H13V5.75L16.13 8.88L17.55 7.45L12 2Z'/%3E%3C/svg%3E");
+}
+
+[data-thematiq-icon='plus'] {
+	--thematiq-button-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z'/%3E%3C/svg%3E");
+}
+
+[data-thematiq-icon='palette'] {
+	--thematiq-button-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2C17.5,2 22,6 22,11A6,6 0 0,1 16,17H14.2C13.9,17 13.7,17.2 13.7,17.5C13.7,17.6 13.8,17.7 13.8,17.8C14.2,18.3 14.4,18.9 14.4,19.5C14.5,20.9 13.4,22 12,22M12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C12.3,20 12.5,19.8 12.5,19.5C12.5,19.3 12.4,19.2 12.4,19.1C12,18.6 11.8,18.1 11.8,17.5C11.8,16.1 12.9,15 14.3,15H16A4,4 0 0,0 20,11C20,7.1 16.4,4 12,4M6.5,10C7.3,10 8,10.7 8,11.5C8,12.3 7.3,13 6.5,13C5.7,13 5,12.3 5,11.5C5,10.7 5.7,10 6.5,10M9.5,6C10.3,6 11,6.7 11,7.5C11,8.3 10.3,9 9.5,9C8.7,9 8,8.3 8,7.5C8,6.7 8.7,6 9.5,6M14.5,6C15.3,6 16,6.7 16,7.5C16,8.3 15.3,9 14.5,9C13.7,9 13,8.3 13,7.5C13,6.7 13.7,6 14.5,6M17.5,10C18.3,10 19,10.7 19,11.5C19,12.3 18.3,13 17.5,13C16.7,13 16,12.3 16,11.5C16,10.7 16.7,10 17.5,10Z'/%3E%3C/svg%3E");
+}
+
+[data-thematiq-icon='deprecate'] {
+	--thematiq-button-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.5 5A1.5 1.5 0 1 0 8 6.5A1.5 1.5 0 0 0 6.5 5M6.5 5A1.5 1.5 0 1 0 8 6.5A1.5 1.5 0 0 0 6.5 5M21.41 11.58L12.41 2.58A2 2 0 0 0 11 2H4A2 2 0 0 0 2 4V11A2 2 0 0 0 2.59 12.42L3 12.82A5.62 5.62 0 0 1 5.08 12.08L4 11V4H11L20 13L13 20L11.92 18.92A5.57 5.57 0 0 1 11.18 21L11.59 21.41A2 2 0 0 0 13 22A2 2 0 0 0 14.41 21.41L21.41 14.41A2 2 0 0 0 22 13A2 2 0 0 0 21.41 11.58M6.5 5A1.5 1.5 0 1 0 8 6.5A1.5 1.5 0 0 0 6.5 5M8.12 21.54L6 19.41L3.88 21.54L2.46 20.12L4.59 18L2.46 15.88L3.88 14.46L6 16.59L8.12 14.46L9.54 15.88L7.41 18L9.54 20.12Z'/%3E%3C/svg%3E");
+}
+
+[data-thematiq-icon='image'] {
+	--thematiq-button-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19,19H5V5H19M19,3H5A2,2 0 0,0 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5A2,2 0 0,0 19,3M13.96,12.29L11.21,15.83L9.25,13.47L6.5,17H17.5L13.96,12.29Z'/%3E%3C/svg%3E");
+}
+
+[data-thematiq-icon='restore'] {
+	--thematiq-button-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12.5,8C9.85,8 7.45,9 5.6,10.6L2,7V16H11L7.38,12.38C8.77,11.22 10.54,10.5 12.5,10.5C16.04,10.5 19.05,12.81 20.1,16L22.47,15.22C21.08,11.03 17.15,8 12.5,8Z'/%3E%3C/svg%3E");
+}
+
+[data-thematiq-icon='save'] {
+	--thematiq-button-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M17 3H5C3.89 3 3 3.9 3 5V19C3 20.1 3.89 21 5 21H19C20.1 21 21 20.1 21 19V7L17 3M19 19H5V5H16.17L19 7.83V19M12 12C10.34 12 9 13.34 9 15S10.34 18 12 18 15 16.66 15 15 13.66 12 12 12M6 6H15V10H6V6Z'/%3E%3C/svg%3E");
+}
+
+[data-thematiq-icon='file'] {
+	--thematiq-button-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M14,2L20,8V20A2,2 0 0,1 18,22H6A2,2 0 0,1 4,20V4A2,2 0 0,1 6,2H14M18,20V9H13V4H6V20H18M12,12L16,16H13.5V19H10.5V16H8L12,12Z'/%3E%3C/svg%3E");
+}
+
+[data-thematiq-icon='file-upload'] {
+	--thematiq-button-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9,10V16H15V10H19L12,3L5,10H9M12,5.8L14.2,8H13V14H11V8H9.8L12,5.8M19,18H5V20H19V18Z'/%3E%3C/svg%3E");
+}
+
+[data-thematiq-icon='check'] {
+	--thematiq-button-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z'/%3E%3C/svg%3E");
+}
+
+[data-thematiq-icon='calendar-clock'] {
+	--thematiq-button-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15,13H16.5V15.82L18.94,17.23L18.19,18.53L15,16.69V13M19,8H5V19H9.67C9.24,18.09 9,17.07 9,16A7,7 0 0,1 16,9C17.07,9 18.09,9.24 19,9.67V8M5,21C3.89,21 3,20.1 3,19V5C3,3.89 3.89,3 5,3H6V1H8V3H16V1H18V3H19A2,2 0 0,1 21,5V11.1C22.24,12.36 23,14.09 23,16A7,7 0 0,1 16,23C14.09,23 12.36,22.24 11.1,21H5M16,11.15A4.85,4.85 0 0,0 11.15,16C11.15,18.68 13.32,20.85 16,20.85A4.85,4.85 0 0,0 20.85,16C20.85,13.32 18.68,11.15 16,11.15Z'/%3E%3C/svg%3E");
+}
+
+/* TqTheming: "Keep the Nextcloud theme in line with the set" as the board's
+   switch row (decision 27 Nov: a switch): a bordered box, the label and its
+   hint on the left, a 44 by 24 switch on the right. */
+#nldesign-settings .thematiq-core-follows {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 2px 12px;
+	align-items: center;
+	box-sizing: border-box;
+	/* The board's box is 720 px of content plus its padding and border. */
+	max-width: 750px;
+	/* A label: Nextcloud's settings rules give labels a negative bottom margin and 600. */
+	margin: 12px 0 !important;
+	font-weight: 400;
+	cursor: pointer;
+	padding: 12px 14px;
+	border: 1px solid var(--color-border);
+	border-radius: 8px;
+}
+
+#nldesign-settings .thematiq-core-follows > .thematiq-core-follows__title {
+	grid-column: 1;
+	grid-row: 1;
+	line-height: normal;
+	font-size: 14px;
+	font-weight: 700;
+}
+
+#nldesign-settings .thematiq-core-follows > .settings-hint {
+	display: block;
+	grid-column: 1;
+	margin: 0;
+	/* The row is a direct label of the token set card, whose label rule sets 600. */
+	font-weight: 400 !important;
+	line-height: normal;
+	font-size: 13px !important;
+	color: var(--color-text-maxcontrast) !important;
+}
+
+#nldesign-settings .thematiq-core-follows > .settings-hint:empty {
+	display: none;
+}
+
+#nldesign-settings .thematiq-core-follows__switch {
+	position: relative;
+	grid-column: 2;
+	grid-row: 1 / span 2;
+	flex: none;
+	width: 44px;
+	min-width: 44px;
+	height: 24px;
+	min-height: 24px;
+	margin: 0;
+	padding: 0;
+	border: 0 !important;
+	border-radius: 12px;
+	background: var(--color-border-maxcontrast) !important;
+	cursor: pointer;
+	appearance: none;
+}
+
+#nldesign-settings .thematiq-core-follows__switch::before {
+	content: '';
+	position: absolute;
+	top: 2px;
+	left: 2px;
+	width: 20px;
+	height: 20px;
+	border-radius: 10px;
+	background: var(--color-main-background);
+	transition: left 0.15s ease;
+}
+
+#nldesign-settings .thematiq-core-follows__switch:checked {
+	background: var(--color-primary-element) !important;
+}
+
+#nldesign-settings .thematiq-core-follows__switch:checked::before {
+	left: 22px;
+}
+
+#nldesign-settings .thematiq-core-follows__switch:focus-visible {
+	outline: 2px solid var(--color-main-text);
+	outline-offset: 2px;
+}
+
+#nldesign-settings .thematiq-core-follows__switch:disabled {
+	cursor: not-allowed;
+	opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	#nldesign-settings .thematiq-core-follows__switch::before {
+		transition: none;
+	}
+}
+
+/* TqTheming draws each set's name in the link colour. The design system's
+   every-page link rule (element-overrides.css, specificity 1-6-4, !important)
+   paints links in the surface ink, so this rule names two ids to outrank it. */
+#nldesign-settings #thematiq-token-sets .thematiq-token-sets__name a {
+	color: var(--color-primary-element) !important;
+}
+
+/* TqTheming Dark variant: a visible 18 px checkbox before its label, as the
+   board draws it, instead of Nextcloud's hidden input with a drawn box. */
+#nldesign-settings .thematiq-dark-card__checkbox {
+	flex: none;
+	width: 18px;
+	min-width: 18px;
+	height: 18px;
+	min-height: 18px;
+	margin: 2px 0 0;
+	accent-color: var(--color-primary-element);
+	cursor: pointer;
+}
+
+/* TqTheming Website: lettering sets its two-line lead at the normal line height. */
+#nldesign-settings .thematiq-lettering-card > .thematiq-card__lead {
+	line-height: normal;
 }

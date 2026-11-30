@@ -381,7 +381,7 @@ body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__create-icon {
 	justify-content: center;
 	width: 40px;
 	height: 40px;
-	border-radius: 50%;
+	border-radius: var(--thematiq-icon-radius, 50%);
 	background: var(
 		--nldesign-color-primary-light,
 		var(--color-primary-element-light)
@@ -462,7 +462,7 @@ body:not(#body-login)
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	border-radius: 50%;
+	border-radius: var(--thematiq-icon-radius, 50%);
 }
 
 body:not(#body-login)
@@ -497,12 +497,34 @@ body:not(#body-login)
 }
 
 /* The menu settings (apps-menu-settings): square items, tiles and the icon
- * size. js/app-menu.js marks the grid with the person's effective settings. */
-body:not(#body-login)
+ * size. js/app-menu.js marks the grid with the person's effective settings,
+ * and the root with the shape. With the square shape every icon of the menu
+ * and every icon button of the top bar reads --thematiq-icon-radius; without
+ * it each keeps its round radius. */
+:root[data-thematiq-shape='square'] {
+	--thematiq-icon-radius: var(--border-radius-element, 8px);
+}
+
+:root[data-thematiq-shape='square']
+	body:not(#body-login)
 	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-shape='square']
 	.app-item__circle {
-	border-radius: var(--border-radius-element, 8px);
+	border-radius: var(--thematiq-icon-radius);
+}
+
+/* The other icon buttons at the end of the bar, the search field excepted.
+ * The bar's own buttons read the variable in css/header-workplace.css. */
+:root[data-thematiq-shape='square']
+	body:not(#body-login)
+	#header
+	.header-end
+	.header-menu__trigger:not(.unified-search-menu *),
+:root[data-thematiq-shape='square']
+	body:not(#body-login)
+	#header
+	.header-end
+	.button-vue--icon-only:not(.unified-search-menu *) {
+	border-radius: var(--thematiq-icon-radius) !important;
 }
 
 body:not(#body-login)
@@ -745,7 +767,7 @@ body:not(#body-login) .thematiq-app-pins__ghost {
 body:not(#body-login) .thematiq-app-pins__ghost > .thematiq-app-pins__icon {
 	width: 40px;
 	height: 40px;
-	border-radius: 50%;
+	border-radius: var(--thematiq-icon-radius, 50%);
 	background: var(
 		--nldesign-color-primary-light,
 		var(--color-primary-element-light)
@@ -769,4 +791,97 @@ body:not(#body-login) .thematiq-app-pins__ghost > .thematiq-app-pins__hint[hidde
 	:focus-visible:not([data-thematiq-dragging]) {
 	outline: none !important;
 	box-shadow: none !important;
+}
+
+/* apps-menu-show-titles, board AppMenuZonderTitels: with titles off every app
+ * entry is its icon alone, centred, 10px by 6px padding round a 44px minimum.
+ * The drawn name and payoff leave the layout and the accessibility tree; the
+ * entry's aria-label carries the name (js/app-menu.js iconOnly()). Headings,
+ * More, Fewer and the Create row's More keep their text. */
+body:not(#body-login)
+	.app-menu__popover-base
+	.app-menu__grid[data-thematiq-app-menu][data-titles='false']
+	> a.app-item[data-thematiq-tip] {
+	display: flex !important;
+	justify-content: center;
+	align-items: center;
+	min-height: 44px;
+	padding: 10px 6px !important;
+}
+
+body:not(#body-login)
+	.app-menu__popover-base
+	.app-menu__grid[data-thematiq-app-menu][data-titles='false']
+	> a.app-item[data-thematiq-tip]
+	> :is(.app-item__label, .thematiq-app-menu__description, .hidden-visually),
+body:not(#body-login)
+	.app-menu__popover-base
+	.app-menu__grid[data-thematiq-app-menu][data-titles='false']
+	button.thematiq-app-menu__create[data-thematiq-tip]
+	> .thematiq-app-menu__create-label {
+	display: none !important;
+}
+
+/* The shared name tooltip of icon-only entries and pins: under its entry (or
+ * above it on the last row), off the focus ring; Nextcloud's text colour as
+ * its ground, so light, dark and every house style keep their contrast. */
+.thematiq-app-menu__tooltip {
+	position: fixed;
+	z-index: 100000;
+	box-sizing: border-box;
+	max-width: min(320px, calc(100vw - 8px));
+	padding: 6px 10px;
+	border-radius: 6px;
+	background: var(--color-main-text, #1b1c1d);
+	color: var(--color-main-background, #ffffff);
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 1.2;
+	overflow-wrap: anywhere;
+	pointer-events: auto;
+}
+
+.thematiq-app-menu__tooltip[hidden] {
+	display: none;
+}
+
+/* Board AppMenuBalkTitels: with titles in the top bar a pin draws its name
+ * next to the icon, 14px semibold, cut off with an ellipsis. */
+body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-titled] {
+	justify-content: flex-start;
+	width: auto;
+	max-width: 200px;
+	padding-inline-end: 12px;
+}
+
+body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-titled] > .thematiq-app-pins__icon {
+	flex: none;
+	width: 40px;
+}
+
+body:not(#body-login) #header .thematiq-app-pins__name {
+	min-width: 0;
+	overflow: hidden;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.2;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* Below 1240px the brand block, four named pins, the search field and the
+ * bar's end no longer fit in one row (REVIEW-THEMATIQ 16: the avatar ran off
+ * the window at 1280px and under): a named pin draws its icon only, named by
+ * its aria-label and the shared tooltip, as without titles.
+ * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-lays-the-bar-out-as-dqkop */
+@media (max-width: 1240px) {
+	body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-titled] {
+		justify-content: center;
+		width: 40px;
+		padding-inline-end: 0;
+	}
+
+	body:not(#body-login) #header .thematiq-app-pins__name {
+		display: none;
+	}
 }

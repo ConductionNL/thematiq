@@ -32,6 +32,7 @@ namespace OCA\Thematiq;
 
 use OCA\Thematiq\AppInfo\Application;
 use OCA\Thematiq\Kernel\Contracts\ShippedTokenSetAuditServiceInterface;
+use OCA\Thematiq\Service\AppMenuTopBarTitles;
 use OCA\Thematiq\Service\DesignSystemService;
 use OCP\App\IAppManager;
 use OCP\Capabilities\IPublicCapability;
@@ -130,11 +131,14 @@ class Capabilities implements IPublicCapability {
 	 * The slogan and menu-label presentation toggles.
 	 *
 	 * @return array{hideSlogan: bool, showMenuLabels: bool} The toggles.
+	 *
+	 * @spec openspec/specs/theming-capability/spec.md
 	 */
 	private function toggles(): array {
 		return [
 			'hideSlogan' => $this->config->getAppValue(appName: Application::APP_ID, key: 'hide_slogan', default: '0') === '1',
-			'showMenuLabels' => $this->config->getAppValue(appName: Application::APP_ID, key: 'show_menu_labels', default: '0') === '1',
+			// The field keeps its name and carries "Show titles in the top bar" (apps-menu-show-titles).
+			'showMenuLabels' => (new AppMenuTopBarTitles(config: $this->config))->isOn(),
 		];
 	}//end toggles()
 
@@ -231,7 +235,7 @@ class Capabilities implements IPublicCapability {
 	 *
 	 * @return string|null The web path, or null.
 	 */
-	private function emblemUrl(string $tokenSetId): string|null {
+	private function emblemUrl(string $tokenSetId): ?string {
 		$emblem = 'logos/' . $tokenSetId . '-emblem.svg';
 		$appPath = $this->appManager->getAppPath(appId: Application::APP_ID);
 		if (is_file($appPath . '/img/' . $emblem) === false) {

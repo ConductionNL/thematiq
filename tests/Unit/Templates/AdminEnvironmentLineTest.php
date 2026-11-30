@@ -51,25 +51,28 @@ class AdminEnvironmentLineTest extends TestCase {
 	}//end testTheEnvironmentLineIsReadOnly()
 
 	/**
-	 * The heading row holds the title, the environment chip and the board's line.
+	 * No heading row of its own: the environment chip sits on the version card,
+	 * as TqBeheerKop draws it.
 	 *
-	 * @spec openspec/changes/admin-pages-as-the-tq-boards/specs/admin-settings/spec.md#requirement-settings-hint-text
+	 * @spec openspec/specs/admin-settings/spec.md
 	 *
 	 * @return void
 	 */
-	public function testTheHeadingRowIsTheBoards(): void {
+	public function testTheEnvironmentChipSitsOnTheVersionCard(): void {
 		$template = (string)file_get_contents(dirname(__DIR__, 3) . '/templates/settings/admin.php');
 
-		$start = strpos($template, '<div class="nldesign-settings-header">');
+		$this->assertStringNotContainsString(needle: 'nldesign-settings-header', haystack: $template);
+		$this->assertStringNotContainsString(needle: '<h2>Thematiq</h2>', haystack: $template);
+		$start = strpos($template, '<section class="thematiq-card thematiq-version-card"');
 		$this->assertNotFalse(condition: $start);
-		$row = substr($template, $start, (strpos($template, '</span>', strpos($template, 'nldesign-settings-header__line')) - $start));
-		$this->assertStringContainsString(needle: '<h2>Thematiq</h2>', haystack: $row);
-		$this->assertStringContainsString(needle: 'class="nldesign-environment__chip"', haystack: $row);
+		$card = substr($template, $start, (strpos($template, '</section>', $start) - $start));
+		$this->assertStringContainsString(needle: 'id="nldesign-environment"', haystack: $card);
+		$this->assertStringContainsString(needle: 'class="nldesign-environment__chip"', haystack: $card);
 		$this->assertStringContainsString(
 			needle: "'Choose a token set from a Dutch government body as a base, or adjust single tokens.'",
-			haystack: $row
+			haystack: $card
 		);
-	}//end testTheHeadingRowIsTheBoards()
+	}//end testTheEnvironmentChipSitsOnTheVersionCard()
 
 	/**
 	 * The picker and its actions sit in the Active token set card, with the board's words.
@@ -101,24 +104,32 @@ class AdminEnvironmentLineTest extends TestCase {
 	}//end testThePickerIsTheActiveTokenSetCard()
 
 	/**
-	 * Layout, Website: lettering and Dark variant are cards in one grid, the options inside keep their ids.
+	 * The Layout card sits on the Layout tab; Website: lettering and Dark variant
+	 * on the Lettering and dark variant tab; the options inside keep their ids.
 	 *
-	 * @spec openspec/changes/admin-pages-as-the-tq-boards/specs/admin-settings/spec.md#requirement-the-admin-page-is-drawn-as-tqtheming-req-aset-101
+	 * @spec openspec/specs/admin-settings/spec.md
 	 *
 	 * @return void
 	 */
-	public function testLayoutLetteringAndDarkAreCardsInOneGrid(): void {
+	public function testLayoutAndLetteringCardsSitOnTheirTabs(): void {
 		$template = (string)file_get_contents(dirname(__DIR__, 3) . '/templates/settings/admin.php');
 
-		$start = strpos($template, '<div class="thematiq-card-grid">');
-		$this->assertNotFalse(condition: $start);
-		$grid = substr($template, $start, (strpos($template, 'phpcs:enable', $start) - $start));
-		foreach (['thematiq-layout-title', 'thematiq-lettering-title', 'thematiq-dark-title'] as $title) {
-			$this->assertStringContainsString(needle: 'id="' . $title . '"', haystack: $grid);
+		$tabs = [
+			'layout' => [
+				'thematiq-layout-title',
+				'thematiq-workplace-layout',
+				'nldesign-hide-slogan',
+				'nldesign-show-menu-labels',
+			],
+			'typography' => ['thematiq-lettering-title', 'thematiq-dark-title', 'nldesign-dark-variants'],
+		];
+		foreach ($tabs as $tab => $ids) {
+			$start = strpos($template, 'data-thematiq-tab="' . $tab . '"');
+			$this->assertNotFalse(condition: $start, message: "tab $tab");
+			$block = substr($template, $start, (strpos($template, 'phpcs:enable', $start) - $start));
+			foreach ($ids as $id) {
+				$this->assertStringContainsString(needle: 'id="' . $id . '"', haystack: $block);
+			}
 		}
-
-		foreach (['thematiq-workplace-layout', 'nldesign-hide-slogan', 'nldesign-show-menu-labels', 'nldesign-dark-variants'] as $id) {
-			$this->assertStringContainsString(needle: 'id="' . $id . '"', haystack: $grid);
-		}
-	}//end testLayoutLetteringAndDarkAreCardsInOneGrid()
+	}//end testLayoutAndLetteringCardsSitOnTheirTabs()
 }//end class

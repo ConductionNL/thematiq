@@ -335,6 +335,19 @@ class RuntimeFileStorageTest extends TestCase {
 	}//end testAShippedLocalPathAndAnUnfilteredListing()
 
 	/**
+	 * A name that climbs out of the app directory has no local path, even when the file exists.
+	 *
+	 * @return void
+	 */
+	public function testALocalPathOutsideTheAppDirectoryIsRefused(): void {
+		$locator = $this->locator();
+		file_put_contents(dirname($this->appDir) . '/outside.png', 'png');
+
+		$this->assertNull(actual: $locator->localPath('../outside.png'));
+		$this->assertNull(actual: $locator->localPath('img/../../outside.png'));
+	}//end testALocalPathOutsideTheAppDirectoryIsRefused()
+
+	/**
 	 * Only a shipped set's stylesheet, dark variant or logo is protected, with or without a leading slash.
 	 *
 	 * @return void

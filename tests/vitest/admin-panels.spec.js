@@ -21,11 +21,15 @@ const PAGE = `
 		<section id="thematiq-page-header">
 			<div class="thematiq-page-header__row">
 				<h1 class="thematiq-page-header__title">Themes and appearance</h1>
-				<div class="thematiq-page-header__actions"><button id="preview">Preview in my session</button></div>
+				<div class="thematiq-page-header__actions"><a id="nldesign-doc-link">Documentation</a></div>
 			</div>
 			<nav class="thematiq-page-header__crumbs"><span>Administration settings</span><span>/</span><span aria-current="page">Themes and appearance</span></nav>
 			<p class="thematiq-page-header__intro">Nextcloud sets the name.</p>
 		</section>
+		<div class="thematiq-action-row">
+			<div id="thematiq-lead-line"></div>
+			<div class="thematiq-tab-actions" id="thematiq-tab-actions"></div>
+		</div>
 		<div id="nldesign-settings">
 			<select id="nldesign-token-set-select"><option value="zuiddrecht" selected>Gemeente Zuiddrecht</option></select>
 			<section class="thematiq-layout-card">
@@ -78,7 +82,7 @@ async function load(hash = '') {
 		const original = target.addEventListener.bind(target)
 		vi.spyOn(target, 'addEventListener').mockImplementation(
 			(type, listener, options) => {
-				added.push([target, type, listener])
+				added.push([target, type, listener, options])
 				original(type, listener, options)
 			},
 		)
@@ -125,8 +129,8 @@ describe('panels of the Theming page', () => {
 
 	afterEach(() => {
 		vi.restoreAllMocks()
-		added.forEach(([target, type, listener]) =>
-			target.removeEventListener(type, listener),
+		added.forEach(([target, type, listener, options]) =>
+			target.removeEventListener(type, listener, options),
 		)
 		added = []
 		window.history.replaceState(null, '', window.location.pathname)
@@ -163,10 +167,13 @@ describe('panels of the Theming page', () => {
 		).toBe('#')
 		expect(
 			document.querySelector('.thematiq-page-header__intro').textContent,
-		).toContain('now Gemeente Zuiddrecht')
-		expect(
-			document.querySelector('.thematiq-page-header__actions').textContent,
-		).toBe('Everything follows the theme')
+		).toBe('applies to the whole organisation, every card saves on its own')
+		expect(document.getElementById('thematiq-lead-line').textContent).toContain(
+			'now Gemeente Zuiddrecht',
+		)
+		expect(document.getElementById('thematiq-tab-actions').textContent).toBe(
+			'Everything follows the themeSave',
+		)
 		expect(
 			panel.querySelector(
 				'[data-thematiq-slot="thematiq-workplace-layout"] #option-layout',
@@ -184,6 +191,46 @@ describe('panels of the Theming page', () => {
 		)
 	})
 
+	// @spec openspec/specs/admin-settings/spec.md
+	it.each([
+		['a deep link', true],
+		['a change of the fragment', false],
+	])(
+		"opens a tab's landing panel on the tab's fragment, by %s",
+		async (how, deep) => {
+			document
+				.querySelector('.settings-content')
+				.insertAdjacentHTML(
+					'afterbegin',
+					'<div data-thematiq-subtabs="sets" hidden><span data-thematiq-subtab="layout" data-thematiq-landing hidden></span></div>',
+				)
+			if (deep === true) {
+				await load('#sets')
+			} else {
+				await load()
+				await hashTo('#sets')
+			}
+
+			expect(
+				document.querySelector('[data-thematiq-panel="layout"]').hidden,
+			).toBe(false)
+			expect(window.ThematiqPanels.current()).toBe('layout')
+
+			await hashTo('#nothing')
+			expect(window.ThematiqPanels.current()).toBeNull()
+		},
+	)
+
+	it('keeps the tab strip and the action row while a panel is open', () => {
+		const css = readFileSync(
+			resolve(__dirname, '../../css/admin-panels.css'),
+			'utf8',
+		)
+		expect(css.replace(/\s+/g, ' ')).toContain(
+			':not(.thematiq-tabs):not(.thematiq-action-row)',
+		)
+	})
+
 	it('closes when the hash goes: the overview, the header and the options come back', async () => {
 		await load()
 		await hashTo('#layout')
@@ -196,11 +243,74 @@ describe('panels of the Theming page', () => {
 		expect(
 			document.querySelector('.thematiq-page-header__title').textContent,
 		).toBe('Themes and appearance')
-		expect(document.getElementById('preview')).not.toBeNull()
+		expect(
+			document.getElementById('thematiq-tab-actions').childNodes,
+		).toHaveLength(0)
+		expect(
+			document.getElementById('thematiq-lead-line').childNodes,
+		).toHaveLength(0)
+		expect(
+			document.querySelector('.thematiq-page-header__intro').textContent,
+		).toBe('Nextcloud sets the name.')
+		expect(document.getElementById('nldesign-doc-link').isConnected).toBe(true)
 		expect(
 			document.querySelector('.thematiq-layout-card #option-layout'),
 		).not.toBeNull()
 		expect(document.activeElement).toBe(document.getElementById('all-options'))
+	})
+
+	it("puts the panel's actions in the row under the strip and keeps the head's Documentation", async () => {
+		await load()
+		await hashTo('#layout')
+		expect(document.getElementById('thematiq-buildiq-edit')).toBeNull()
+		expect(document.getElementById('thematiq-tab-actions').textContent).toBe(
+			'Everything follows the themeSave',
+		)
+		expect(
+			document.querySelector('.thematiq-page-header__actions').textContent,
+		).toBe('Documentation')
+	})
+
+	// @spec openspec/specs/admin-settings/spec.md#requirement-the-admin-page-is-drawn-as-tqtheming-req-aset-101
+	it("writes the panel's lead line, its pills first, in the row under the strip, not under the breadcrumb", async () => {
+		const pill = (cls, text) => {
+			const el = document.createElement('span')
+			el.className = cls
+			el.textContent = text
+			return el
+		}
+		await load()
+		window.ThematiqPanels.register('dark', {
+			title: 'Dark variant',
+			intro: () => [
+				pill('thematiq-dark-panel__status', 'Generated'),
+				pill('thematiq-dark-panel__line', 'Generator version 9'),
+			],
+		})
+		document
+			.getElementById('nldesign-settings')
+			.insertAdjacentHTML(
+				'beforeend',
+				'<section data-thematiq-panel="dark" hidden></section>',
+			)
+		await hashTo('#dark')
+
+		const lead = document.getElementById('thematiq-lead-line')
+		expect(Array.from(lead.children).map((el) => el.textContent)).toEqual([
+			'Generated',
+			'Generator version 9',
+		])
+		expect(lead.parentElement).toBe(
+			document.getElementById('thematiq-tab-actions').parentElement,
+		)
+		expect(
+			document.querySelector(
+				'#thematiq-page-header .thematiq-dark-panel__status',
+			),
+		).toBeNull()
+
+		await hashTo('#')
+		expect(lead.childNodes).toHaveLength(0)
 	})
 
 	it('ignores a hash no panel has', async () => {
@@ -241,7 +351,7 @@ describe('panels of the Theming page', () => {
 		)
 		expect(
 			document.querySelector('.thematiq-layout-panel__summary').textContent,
-		).toBe('1 choice in this session.')
+		).toBe('1 choice, only in the preview until you save.')
 		expect(
 			document.querySelector('.thematiq-layout-panel__changes').textContent,
 		).toBe('Hide Nextcloud slogan/payoff on login pageon')
@@ -267,16 +377,36 @@ describe('panels of the Theming page', () => {
 
 	it('lets every option follow the theme again from the header', async () => {
 		await load()
-		await hashTo('#layout')
 		const select = document.getElementById('thematiq-workplace-layout')
 		select.value = 'default'
+		await hashTo('#layout')
 		const changed = vi.fn()
 		select.addEventListener('change', changed)
 
 		document.querySelector('.thematiq-layout-panel__follow').click()
 
+		// The choice waits in the preview; Save hands it to the option's own save.
 		expect(select.value).toBe('')
+		expect(changed).not.toHaveBeenCalled()
+		const save = document.querySelector('.thematiq-layout-panel__save')
+		expect(save.disabled).toBe(false)
+		save.click()
 		expect(changed).toHaveBeenCalledTimes(1)
+		expect(save.disabled).toBe(true)
+	})
+
+	it('sets an unsaved choice back when the panel closes', async () => {
+		await load()
+		await hashTo('#layout')
+		const box = document.getElementById('nldesign-hide-slogan')
+		const changed = vi.fn()
+		box.addEventListener('change', changed)
+		box.checked = !box.checked
+		box.dispatchEvent(new Event('change', { bubbles: true }))
+		await hashTo('#')
+
+		expect(box.checked).toBe(false)
+		expect(changed).not.toHaveBeenCalled()
 	})
 
 	it('keeps the dialogs beside the panels out of the rule that hides the overview', () => {

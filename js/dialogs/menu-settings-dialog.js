@@ -20,7 +20,18 @@
 ;(function thematiqMenuSettingsDialog() {
 	var SVG_NS = 'http://www.w3.org/2000/svg'
 	var BLOCK = 'thematiq-menu-settings'
-	var PERSONAL = ['order', 'pinned', 'hidden', 'externalApps']
+	// The keys a person sets for themselves (AppMenuSettings::PERSONAL): the
+	// two create switches (quick-actions-toggles) and the contacts menu switch
+	// (top-bar-contacts-switch) stay editable in Only for me.
+	var PERSONAL = [
+		'order',
+		'pinned',
+		'hidden',
+		'externalApps',
+		'showCreateButton',
+		'showCreateRow',
+		'showContactsMenu',
+	]
 	var MAX_PINNED = 5
 	var RANGES = { columns: [2, 5], rows: [1, 12], rowsAboveFold: [1, 12] }
 	var ICONS = {
@@ -261,6 +272,7 @@
 			me: formFor(data, 'me'),
 		}
 		var form = forms[scope]
+		var initialForms = JSON.stringify(forms)
 		var touched = {}
 		var apps = (options.entries || []).filter(function (entry) {
 			return !entry.external
@@ -1202,8 +1214,13 @@
 					],
 				),
 			)
+			// The create switches and the contacts menu switch are a person's
+			// own (REQ-TQQT-001, REQ-TQCM-001); the external apps switch is the
+			// administrator's.
 			var toggles = [
-				['showCreateActions', 'showCreateActionsHelp'],
+				['showCreateButton', 'showCreateButtonHelp'],
+				['showCreateRow', 'showCreateRowHelp'],
+				['showContactsMenu', 'showContactsMenuHelp'],
 				['showExternalApps', 'showExternalAppsHelp'],
 			]
 			panel.appendChild(
@@ -1217,7 +1234,7 @@
 						h('h3', { id: BLOCK + '-sections', text: t('sections') }),
 					].concat(
 						toggles.map(function (item) {
-							return toggleRow(item[0], item[1], locked)
+							return toggleRow(item[0], item[1], !editable(item[0]))
 						}),
 					),
 				),
@@ -1255,7 +1272,9 @@
 			}
 		}
 
-		var toggleRow = function (key, helpKey, locked) {
+		// A switch row; `noteKey` adds a note under the help (Show payoff's
+		// "Only with Show titles." while titles are off, REQ-TQMT-004).
+		var toggleRow = function (key, helpKey, locked, noteKey) {
 			var labelId = BLOCK + '-label-' + key
 			return h('div', { class: BLOCK + '__toggle' }, [
 				h('span', { class: BLOCK + '__toggle-text' }, [
@@ -1265,6 +1284,12 @@
 						text: t(key),
 					}),
 					h('span', { class: BLOCK + '__help', text: t(helpKey) }),
+					noteKey
+						? h('span', {
+								class: BLOCK + '__help ' + BLOCK + '__note',
+								text: t(noteKey),
+							})
+						: null,
 				]),
 				swatch(
 					form[key] === true,
@@ -1272,6 +1297,8 @@
 					labelId,
 					function () {
 						form[key] = !form[key]
+						// A person's save sends only the keys they touched.
+						touched[key] = true
 						render('#' + BLOCK + '-switch-' + key)
 					},
 					locked,
@@ -1324,7 +1351,17 @@
 					{ class: BLOCK + '__section', 'aria-label': t('look') },
 					[
 						toggleRow('tiles', 'tilesHelp', false),
-						toggleRow('payoff', 'payoffHelp', false),
+						// Show titles, then Show titles in the top bar, then
+						// Show payoff, which needs titles: disabled while they
+						// are off, its value kept (apps-menu-show-titles).
+						toggleRow('titles', 'titlesHelp', false),
+						toggleRow('topBarTitles', 'topBarTitlesHelp', false),
+						toggleRow(
+							'payoff',
+							'payoffHelp',
+							form.titles === false,
+							form.titles === false ? 'payoffNeedsTitles' : null,
+						),
 					],
 				),
 			)
@@ -1430,6 +1467,7 @@
 				'data-icon-size': form.iconSize,
 				'data-icon-colour': form.iconColour,
 				'data-tiles': form.tiles ? 'true' : 'false',
+				'data-titles': form.titles === false ? 'false' : 'true',
 			})
 			apps.slice(0, 4).forEach(function (entry) {
 				sample.appendChild(
@@ -1447,15 +1485,18 @@
 									+ '")'
 								: null,
 						}),
-						h('span', { class: BLOCK + '__sample-text' }, [
-							h('span', { text: entry.name }),
-							form.payoff && entry.description
-								? h('span', {
-										class: BLOCK + '__sub',
-										text: entry.description,
-									})
-								: null,
-						]),
+						// Without titles the preview shows the icons alone.
+						form.titles === false
+							? null
+							: h('span', { class: BLOCK + '__sample-text' }, [
+									h('span', { text: entry.name }),
+									form.payoff && entry.description
+										? h('span', {
+												class: BLOCK + '__sub',
+												text: entry.description,
+											})
+										: null,
+								]),
 					]),
 				)
 			})
@@ -1466,7 +1507,12 @@
 					form.iconColour === 'neutral'
 						? t('colourNeutral')
 						: t('colourBrand'),
-				payoff: form.payoff ? t('withPayoff') : t('withoutPayoff'),
+				payoff:
+					form.titles === false
+						? t('withoutTitles')
+						: form.payoff
+							? t('withPayoff')
+							: t('withoutPayoff'),
 				tiles: form.tiles ? t('withTiles') : t('withoutTiles'),
 			})
 			panel.appendChild(
@@ -1847,6 +1893,35 @@
 				})
 		}
 
+		/**
+		 * Close without saving, asking first when something changed, and start
+		 * the apps menu walkthrough from its first step.
+		 *
+		 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-menu-settings-offers-to-replay-the-tour-req-tqwt-008
+		 */
+		var replay = function () {
+			var changed =
+				Object.keys(touched).length > 0 || JSON.stringify(forms) !== initialForms
+			if (changed && !window.confirm(tour.replayDiscard || '')) {
+				return
+			}
+			// After the dialog has closed and handed focus back, so the menu it
+			// opens is not closed again by that focus move.
+			dialog.addEventListener(
+				'close',
+				function () {
+					setTimeout(window.thematiqAppMenuReplay, 0)
+				},
+				{ once: true },
+			)
+			close()
+		}
+		var tour = (options.menu && options.menu.walkthrough) || {}
+		var canReplay =
+			typeof window.thematiqAppMenuReplay === 'function'
+			&& typeof tour.replayLabel === 'string'
+			&& tour.replayLabel !== ''
+
 		var reset = function () {
 			if (
 				!window.confirm(
@@ -1899,6 +1974,15 @@
 					[svg(ICONS.reset, 18), t('reset')],
 				),
 				h('div', { class: BLOCK + '__foot-end' }, [
+					canReplay
+						? h('button', {
+								type: 'button',
+								class: BLOCK + '__button',
+								'data-part': 'replay',
+								text: tour.replayLabel,
+								on: { click: replay },
+							})
+						: null,
 					h('button', {
 						type: 'button',
 						class: BLOCK + '__button',

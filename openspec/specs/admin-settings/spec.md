@@ -45,7 +45,7 @@ The settings form MUST return a `TemplateResponse` with all required parameters 
 - AND the template parameters MUST include `tokenSets` (array of all available token sets from `TokenSetService::getAvailableTokenSets()`)
 - AND the template parameters MUST include `currentTokenSet` (string, current active token set id, default `'nextcloud'`)
 - AND the template parameters MUST include `hideSlogan` (boolean, from IConfig `hide_slogan` compared with `=== '1'`)
-- AND the template parameters MUST include `showMenuLabels` (boolean, from IConfig `show_menu_labels` compared with `=== '1'`)
+- AND the template parameters MUST include `topBarTitles` (boolean, the administrator's effective `menu.topBarTitles`)
 
 #### Scenario: Token sets include design system metadata
 - GIVEN `Admin::getForm()` retrieves token sets
@@ -58,7 +58,7 @@ The settings form MUST return a `TemplateResponse` with all required parameters 
 - WHEN `Admin::getForm()` is called
 - THEN `currentTokenSet` MUST be `'nextcloud'`
 - AND `hideSlogan` MUST be `false`
-- AND `showMenuLabels` MUST be `false`
+- AND `topBarTitles` MUST be `false`
 
 ### Requirement: Token Set Selector Dropdown
 The settings panel MUST provide a searchable dropdown for selecting the active design token set from the SELECTABLE sets — the fully functional brands, plus the sets an instance is already using. See the token-sets spec, "Only Fully Functional Brands Are Selectable": the catalogue is unchanged and still holds every shipped set, but a brand that does not declare the vocabulary the design system reads is not offered for selection.
@@ -161,29 +161,38 @@ The settings panel MUST include a checkbox to toggle the hide slogan feature.
 - AND the response MUST be checked for success before confirming the change
 
 ### Requirement: Show Menu Labels Checkbox
-The settings panel MUST include a checkbox to toggle the show menu labels feature.
+The Menu card of Layout and options MUST have the switch "Show titles in the top bar"
+(`role="switch"`, with its help text) in place of the former checkbox "Show text labels in app menu
+(hide icons)". It MUST be checked from the administrator's effective `menu.topBarTitles`. Toggling it
+MUST save at once through `POST /apps/thematiq/app-menu/defaults` with `{topBarTitles}` only, say
+"Saved" in the page's polite live region, and on a failure say why in an alert and set the switch
+back. The change MUST be listed among the changes in this session.
 
 #### Scenario: Checkbox reflects enabled state
-- GIVEN the show menu labels setting is enabled (value `'1'` in IConfig)
+@e2e exclude the checked state of one switch from a stored value; proven by tests/vitest/adminLayoutTopBarTitles.spec.js (the switch is checked from the administrator's topBarTitles)
+- GIVEN the administrator's `menu.topBarTitles` is true
 - WHEN the settings panel loads
-- THEN the `#nldesign-show-menu-labels` checkbox MUST be checked
+- THEN "Show titles in the top bar" MUST be checked
 
 #### Scenario: Checkbox reflects disabled state
-@e2e exclude Requires IConfig to be set to disabled state — not guaranteed in shared env; covered by initial-state assertions in admin-settings spec-coverage.
-- GIVEN the show menu labels setting is disabled (value `'0'` in IConfig)
+@e2e exclude the unchecked state of one switch from a stored value; proven by tests/vitest/adminLayoutTopBarTitles.spec.js (the switch is unchecked by default)
+- GIVEN no `menu.topBarTitles` is stored
 - WHEN the settings panel loads
-- THEN the `#nldesign-show-menu-labels` checkbox MUST NOT be checked
+- THEN "Show titles in the top bar" MUST NOT be checked
 
 #### Scenario: Checkbox label text and accessibility
+@e2e exclude the label and role of one switch; proven by tests/vitest/adminLayoutTopBarTitles.spec.js (the switch is labelled and has its help text)
 - GIVEN the settings panel renders
-- THEN the checkbox label MUST read "Show text labels in app menu (hide icons)" (localized via `$l->t()`)
-- AND the label MUST have `for="nldesign-show-menu-labels"` to associate with the input
+- THEN the switch MUST read "Show titles in the top bar" (localized via `$l->t()`) with `role="switch"`
+- AND its help text MUST be its description
+- AND the former text "Show text labels in app menu (hide icons)" MUST NOT be on the page
 
 #### Scenario: Checkbox change triggers API call
-@e2e exclude API call assertion (POST /settings/menulabels) — not testable via DOM; would also toggle shared-env IConfig state.
-- GIVEN the admin toggles the show menu labels checkbox
-- WHEN the change event fires
-- THEN JavaScript MUST call `POST /apps/nldesign/settings/menulabels` with `showMenuLabels` as a boolean
+@e2e exclude the request a toggle sends; proven by tests/vitest/adminLayoutTopBarTitles.spec.js (a toggle saves topBarTitles through the menu defaults and says Saved)
+- GIVEN the administrator toggles "Show titles in the top bar" on
+- WHEN the change is saved
+- THEN `POST /apps/thematiq/app-menu/defaults` MUST be called with `{topBarTitles: true}`
+- AND the live region MUST say "Saved"
 
 ### Requirement: External Documentation Links
 The settings panel MUST include external links to relevant documentation with proper security attributes.
@@ -316,10 +325,11 @@ The settings panel MUST include instructional text explaining the purpose of the
 
 #### Scenario: Settings hint rendered
 - GIVEN the settings panel is loaded
-- WHEN the heading row renders
-- THEN the row MUST hold the "Thematiq" title, the environment chip when the server declares an environment, and the line "Choose a token set from a Dutch government body as a base, or adjust single tokens." (localized), as TqTheming draws it
-- AND without a declared environment the occ command that declares one MUST show on a line under the row
-- AND the row MUST appear before the token set selector
+- WHEN the General tab renders
+- THEN the version card MUST hold the "Thematiq" title, the environment chip when the server declares an environment, and the line "Choose a token set from a Dutch government body as a base, or adjust single tokens." (localized), as TqBeheerKop draws it
+- AND without a declared environment the occ command that declares one MUST show on the version card
+- AND the version card MUST appear before the token set selector
+- AND there MUST NOT be a separate Thematiq heading row
 
 #### Scenario: Hint text is localized
 @e2e exclude Requires Dutch-language Nextcloud session — test environment uses English locale.
@@ -593,15 +603,66 @@ a component to set it.
 - THEN every token of the open tab MUST be listed again, unchanged
 
 ### Requirement: The admin page is drawn as TqTheming (REQ-ASET-101)
-The Theming administration page MUST show, in this order, the page header, the Theme card, the
-thematiq heading with the environment chip, the Active token set card, the Token sets table and the
-Layout, Website: lettering and Dark variant cards, with the structure, labels, spacing, sizes,
-colours and radii of the TqTheming board. Only demo data (names, counts, dates) MAY differ.
+The Theming administration page MUST show the fleet admin head (title, Documentation, the breadcrumb
+Administration settings / Theming / tab, the scope line) and under it an underline tab strip, as the
+`TqBeheerKop` board draws it, with eight tabs in this order and with these fragments: General
+(`#general`), Name, colour and logo (`#nextcloud`), Own sets and gallery (`#sets`), Layout
+(`#layout`), Lettering and dark variant (`#typography`), Components and tokens (`#tokens`), Groups
+and apps (`#groups`) and Changes (`#log`). General MUST hold the version card first (with the
+environment chip), then the Active token set card and the Token sets table; Name, colour and logo
+MUST hold Nextcloud's own theming form and the switch Keep the Nextcloud theme in line with the set;
+Own sets and gallery MUST hold Own token sets, Theme gallery and updates, Scheduled switches and
+Configuration bundle; Layout MUST hold the Layout cards, Environment marker and AI assistant;
+Lettering and dark variant MUST hold Website: lettering, Fonts, Dark variant and Contrast report;
+Components and tokens MUST hold Components and tokens and Custom CSS; Groups and apps MUST hold
+House style per group, Brand per app and Email and documents; Changes MUST hold the log and Restore.
+There MUST NOT be a tab that only lists links, and no row of panel links under the strip: each panel MUST open from an entry the boards draw on its tab, a side card with a link (Theme gallery and updates and Scheduled switches on Own token sets; Environment marker and AI assistant on Layout; Brand per app and Email and documents on House style per group), a card with buttons (Fonts and Contrast report on Lettering and dark variant) or the More menu (Own tokens and Custom CSS on Components and tokens). The open tab MUST be the URL fragment: a fragment
+naming a tab MUST open it, without one General MUST open, and a panel's hash MUST open the tab that
+holds the panel and the panel inside it. Only the open tab MUST be shown. The strip MUST be a
+`tablist` whose tabs move with the arrow keys, Home and End. The page MUST NOT show a buildiq square
+and the head MUST NOT carry page-local actions: a tab's actions sit in the row under the head, Save
+at the right of the card it saves. With a panel open, the head MUST show the breadcrumb followed by
+the page's scope ("applies to the whole organisation, every card saves on its own") after a middle
+dot, and the panel's lead line, its status pills first, MUST sit at the left of the row under the
+tab strip with the panel's actions at the right, as every panel board draws it. The cards keep the structure, labels, spacing, sizes, colours and
+radii of their boards (`TqTheming`, `TqBeheerNaamKleurLogo`, `TqEigenSets`, `TqLayout`,
+`TqBeheerLetters`, `TqComponenten`, `TqGroepen`, `TqLogboek` and the detail boards of each tab). Only
+demo data (names, counts, dates) MAY differ.
+
+#### Scenario: Each tab opens by its fragment
+- GIVEN an administrator
+- WHEN they open `/settings/admin/theming#layout`
+- THEN the Layout tab MUST be selected and the Layout card shown
+- AND the version card and Nextcloud's own form MUST be hidden
+- AND the same MUST hold for `#general`, `#nextcloud`, `#sets`, `#typography`, `#tokens`, `#groups` and `#log` with their own content
+
+#### Scenario: General opens on arrival
+- GIVEN an administrator
+- WHEN they open `/settings/admin/theming` without a fragment
+- THEN General MUST be selected and the version card shown first
+
+#### Scenario: A panel's lead line sits in the row under the strip
+- GIVEN an administrator
+- WHEN they open `/settings/admin/theming#switches`
+- THEN the panel's line, how many switches are planned, MUST sit at the left of the row under the tab strip, beside Plan a switch
+- AND the head MUST show the breadcrumb, a middle dot and "applies to the whole organisation, every card saves on its own"
+- AND no status pill or panel line MUST sit in the head
+
+#### Scenario: A panel opens from the entry its tab draws
+- GIVEN an administrator on `/settings/admin/theming#groups`
+- WHEN they follow "Set up brand per app" in the side card Brand per app
+- THEN the Brand per app panel MUST open
+- AND no row of panel links MUST be shown under the tab strip
+
+#### Scenario: A panel's hash lands on its tab
+- GIVEN an administrator
+- WHEN they open `/settings/admin/theming#fonts`
+- THEN the Lettering and dark variant tab MUST be selected and the Fonts panel open
 
 #### Scenario: The page against its board
 @e2e exclude Measured with compdiff, the layout check of the screens repo
 - GIVEN an administrator on `/settings/admin/theming`
-- WHEN compdiff measures the page against the TqTheming board
+- WHEN compdiff measures each tab against its board
 - THEN every board component MUST pair with a live component
 - AND no paired component MUST carry a flag
 
@@ -635,6 +696,68 @@ MUST be left out and named in the task of its board.
 - WHEN they open the Zuiddrecht set
 - THEN the page MUST be drawn as TqTokenSet
 - AND compdiff MUST pair every component with no flag
+
+### Requirement: Table column headers sort and filter (REQ-ASET-104)
+Every data column header of the panel tables whose board draws header controls (TqLogboek,
+TqContrastrapport, TqWissels, TqEigenSets, TqMerkPerApp, TqOmgevingsmarkering and both tables of
+TqEigenTokens) MUST carry the label and a chevron as one sort button, followed by a 22px filter
+button with `aria-haspopup="dialog"` and the accessible name "Filter by <column>". An empty or
+visually hidden header (the Actions column) and a header that spans columns MUST get neither.
+Sorting MUST order the table's rows by that column's text, ascending first and descending on the
+next press, with `aria-sort` on the header. The filter button MUST open a dialog with a checkbox
+list of the column's values when there are at most twelve, else a "Contains" text box, with Clear
+and Apply; Escape MUST close it and return focus to the filter button. A set filter MUST show on
+its button (primary colour and a dot) and end its accessible name in "(active)". Sort and filter
+MUST hold when the panel reloads its rows, and a row with one cell spanning the table (an empty
+state) MUST never be sorted or hidden. TqGroepen draws no header controls and gets none.
+
+#### Scenario: Sorting the switches by token set
+- GIVEN an administrator on the Scheduled switches panel with two switches listed
+- WHEN they press the "Token set" header
+- THEN the rows MUST be ordered by token set, A to Z
+- AND the header MUST carry `aria-sort="ascending"`
+
+#### Scenario: Filtering the log by action
+- GIVEN an administrator on the Log panel
+- WHEN they press "Filter by Action", tick one action and press Apply
+- THEN only the rows with that action MUST stay visible
+- AND the filter button's name MUST be "Filter by Action (active)"
+
+### Requirement: Layout and options wait for Save (REQ-ASET-105)
+A choice made in the Layout and options panel (TqLayout) MUST NOT be saved when it is made: every
+option and switch of the panel, the borrowed overview options and the Menu card's switches alike,
+MUST stay in the panel's Before and After preview and in the changes in this session until the
+administrator presses Save in the panel's header. The session card MUST count the waiting choices and
+say "{count} choices, only in the preview until you save." ("1 choice, ..." for one, "No choices
+waiting to be saved." for none), with the hint "Save puts them live for everyone and writes a line in
+the log." A choice set back to its saved value MUST leave the list. Save MUST be
+the header's primary action, disabled while nothing waits; pressing it MUST save every waiting choice
+through that choice's own endpoint (the layout options in one request) and empty the list. Leaving the
+panel without Save MUST set every waiting choice back to its saved value, saving nothing. The same
+options on the overview card MUST keep saving at once.
+
+Boards: TqLayout.
+
+#### Scenario: A choice waits in the preview
+@e2e exclude no request is made; proven by tests/vitest/adminLayoutCreateSwitches.spec.js (holds a toggle until Save)
+- GIVEN an administrator on Layout and options
+- WHEN they switch "Create row in the apps menu" off
+- THEN no save request MUST be sent
+- AND the session card MUST say "1 choice, only in the preview until you save."
+- AND Save in the header MUST be enabled
+
+#### Scenario: Save puts the waiting choices live
+- GIVEN an administrator on Layout and options with one waiting choice
+- WHEN they press Save in the header
+- THEN the choice MUST be saved for everyone
+- AND the session card MUST say "No choices waiting to be saved."
+
+#### Scenario: Leaving unsaved sets the choices back
+@e2e exclude a restored control; proven by tests/vitest/adminLayoutCreateSwitches.spec.js (sets waiting choices back when the panel closes)
+- GIVEN an administrator on Layout and options with one waiting choice
+- WHEN they leave the panel without Save
+- THEN nothing MUST be saved
+- AND the control MUST show its saved value again
 
 ## Current Implementation Status
 

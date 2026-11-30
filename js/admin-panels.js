@@ -4,7 +4,9 @@
  *
  * A panel is `<section class="thematiq-panel" data-thematiq-panel="<hash>" hidden>`
  * in templates/settings/admin.php. While it is open the overview is hidden,
- * the page header shows the panel's title, breadcrumb, line and actions, and
+ * the page header shows the panel's title and breadcrumb with the page's scope
+ * after them, the row under the strip its lead line (#thematiq-lead-line, with
+ * the panel's status pills) and its actions (#thematiq-tab-actions), and
  * each `data-thematiq-slot="<id>"` in the panel borrows that control's option
  * from the overview; closing gives everything back. The hash makes the
  * browser's back button and deep links work.
@@ -12,7 +14,7 @@
  * `window.ThematiqPanels.register(hash, {title, crumbs, intro, actions, onOpen, onClose})`
  * describes a panel. `crumbs` are the steps between Thematiq and the page itself, which
  * the breadcrumb names `crumb` (the title when left out);
- * `intro` is the line under them, text or nodes; `actions` returns the header buttons.
+ * `intro` is the lead line of the row under the strip, text or nodes; `actions` returns that row's buttons.
  * A panel about one thing (one token set) is opened as `#<hash>/<argument>`; its
  * functions and `onOpen(section, argument)` receive the argument.
  *
@@ -39,9 +41,9 @@
 	}
 
 	/**
-	 * The page header's parts.
+	 * The page header's parts, and the row under the strip that holds a panel's lead line and actions.
 	 *
-	 * @return {object|null} The title, breadcrumb, line and actions, or null without a header.
+	 * @return {object|null} The title, breadcrumb, line, lead and actions, or null without a header.
 	 */
 	function header() {
 		var root = document.getElementById('thematiq-page-header')
@@ -52,7 +54,8 @@
 			title: root.querySelector('.thematiq-page-header__title'),
 			crumbs: root.querySelector('.thematiq-page-header__crumbs'),
 			intro: root.querySelector('.thematiq-page-header__intro'),
-			actions: root.querySelector('.thematiq-page-header__actions'),
+			lead: document.getElementById('thematiq-lead-line'),
+			actions: document.getElementById('thematiq-tab-actions'),
 		}
 	}
 
@@ -87,8 +90,9 @@
 	}
 
 	/**
-	 * Show the panel's words and actions in the page header.
+	 * Show the panel's words in the page header and its lead line and actions in the row under the strip.
 	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-admin-page-is-drawn-as-tqtheming-req-aset-101
 	 * @param {object} config The panel.
 	 * @return {void}
 	 */
@@ -101,6 +105,7 @@
 			title: parts.title.textContent,
 			crumbs: Array.prototype.slice.call(parts.crumbs.childNodes),
 			intro: Array.prototype.slice.call(parts.intro.childNodes),
+			lead: Array.prototype.slice.call(parts.lead.childNodes),
 			actions: Array.prototype.slice.call(parts.actions.childNodes),
 		}
 		parts.title.textContent = resolve(config.title)
@@ -127,11 +132,14 @@
 				crumb(step[0], step[1], index === steps.length - 1),
 			)
 		})
+		parts.intro.textContent = tr(
+			'applies to the whole organisation, every card saves on its own',
+		)
 		var intro = resolve(config.intro) || ''
 		if (Array.isArray(intro) === true) {
-			parts.intro.replaceChildren.apply(parts.intro, intro)
+			parts.lead.replaceChildren.apply(parts.lead, intro)
 		} else {
-			parts.intro.textContent = intro
+			parts.lead.textContent = intro
 		}
 		parts.actions.replaceChildren.apply(
 			parts.actions,
@@ -152,6 +160,7 @@
 		parts.title.textContent = saved.title
 		parts.crumbs.replaceChildren.apply(parts.crumbs, saved.crumbs)
 		parts.intro.replaceChildren.apply(parts.intro, saved.intro)
+		parts.lead.replaceChildren.apply(parts.lead, saved.lead)
 		parts.actions.replaceChildren.apply(parts.actions, saved.actions)
 		saved = null
 	}
@@ -226,6 +235,25 @@
 	}
 
 	/**
+	 * The panel a tab's fragment lands on: the tab's list of panels
+	 * (templates/settings/page-header.php) marks its landing panel, so #sets
+	 * opens Own token sets.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md
+	 * @param {string} hash The fragment's first part.
+	 * @return {string} The landing panel, or the hash itself.
+	 */
+	function landing(hash) {
+		if (panels[hash] !== undefined || hash === '') {
+			return hash
+		}
+		var entry = document.querySelector(
+			'[data-thematiq-subtabs="' + hash + '"] [data-thematiq-landing]',
+		)
+		return entry !== null ? entry.getAttribute('data-thematiq-subtab') : hash
+	}
+
+	/**
 	 * Open a panel.
 	 *
 	 * @param {string} target The panel's hash without the #, perhaps followed by `/<argument>`.
@@ -233,7 +261,9 @@
 	 */
 	function open(target) {
 		var cut = String(target).indexOf('/')
-		var hash = cut === -1 ? String(target) : String(target).slice(0, cut)
+		var hash = landing(
+			cut === -1 ? String(target) : String(target).slice(0, cut),
+		)
 		var wanted =
 			cut === -1 ? '' : decodeURIComponent(String(target).slice(cut + 1))
 		var config = panels[hash]
@@ -289,7 +319,11 @@
 	function register(hash, config) {
 		panels[hash] = config
 		var wanted = window.location.hash.replace(/^#/, '')
-		if (wanted === hash || wanted.indexOf(hash + '/') === 0) {
+		if (
+			wanted === hash
+			|| wanted.indexOf(hash + '/') === 0
+			|| (wanted !== hash && landing(wanted) === hash)
+		) {
 			open(wanted)
 		}
 	}
@@ -309,6 +343,7 @@
 		toggle.type = 'button'
 		toggle.className = 'thematiq-page-header__action thematiq-page-header__more'
 		toggle.textContent = label
+		toggle.dataset.thematiqIcon = 'chevron-down'
 		toggle.setAttribute('aria-haspopup', 'true')
 		toggle.setAttribute('aria-expanded', 'false')
 		var list = document.createElement('div')

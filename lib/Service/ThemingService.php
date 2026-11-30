@@ -63,20 +63,30 @@ class ThemingService {
 	private RuntimeFileLocator $files;
 
 	/**
+	 * Renders an SVG favicon to the PNG core serves as the touch icon.
+	 *
+	 * @var FaviconRasteriser
+	 */
+	private FaviconRasteriser $favicons;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ImageManager $imageManager The theming image manager.
 	 * @param ThemingDefaults $themingDefaults The theming defaults service.
 	 * @param RuntimeFileLocator $files Finds a set's images, shipped or stored at runtime.
+	 * @param FaviconRasteriser $favicons Renders an SVG favicon to a PNG.
 	 */
 	public function __construct(
 		ImageManager $imageManager,
 		ThemingDefaults $themingDefaults,
 		RuntimeFileLocator $files,
+		FaviconRasteriser $favicons,
 	) {
 		$this->imageManager = $imageManager;
 		$this->themingDefaults = $themingDefaults;
 		$this->files = $files;
+		$this->favicons = $favicons;
 	}//end __construct()
 
 	/**
@@ -158,7 +168,7 @@ class ThemingService {
 	 *
 	 * @return string|null The error, or null when it is absent, empty or fine.
 	 */
-	private function imagePathError(array $params, string $imageKey): string|null {
+	private function imagePathError(array $params, string $imageKey): ?string {
 		if ($this->hasValue(params: $params, key: $imageKey) === false) {
 			return null;
 		}
@@ -176,7 +186,7 @@ class ThemingService {
 	 *
 	 * @return string|null The error, or null.
 	 */
-	private function backgroundModeError(array $params): string|null {
+	private function backgroundModeError(array $params): ?string {
 		$mode = ($params['background_mode'] ?? '');
 		if ($mode !== '' && in_array($mode, ['image', 'color', 'default'], true) === false) {
 			return "Invalid background_mode: $mode";
@@ -215,7 +225,7 @@ class ThemingService {
 	 *
 	 * @return string|null The problem, or null.
 	 */
-	private function pathShapeProblem(string $imagePath): string|null {
+	private function pathShapeProblem(string $imagePath): ?string {
 		$hasDotDot = str_contains($imagePath, '..');
 		$startsSlash = str_starts_with($imagePath, '/');
 		if ($hasDotDot === true || $startsSlash === true) {
@@ -332,6 +342,11 @@ class ThemingService {
 	 * @spec openspec/specs/theming-sync/spec.md
 	 * @spec openspec/specs/theming-sync/spec.md
 	 * @spec openspec/specs/platform-properties/spec.md#requirement-the-login-background-is-a-core-image-slot-req-tplat-002
+	 * An image core refuses (an SVG favicon on an instance whose Imagick cannot read SVG) is left
+	 * out: its slot keeps its image and it is not reported as updated, so the set still applies.
+	 * An SVG favicon reaches core as a 512 px PNG, because core serves the favicon as the touch icon
+	 * the web app manifest promises as a PNG; when it cannot be rendered the slot is left to core.
+	 *
 	 * @spec openspec/specs/platform-properties/spec.md#requirement-the-favicon-is-a-core-image-slot-the-theming-sync-may-fill-req-tplat-003
 	 */
 	public function applyImages(array $params): array {
@@ -343,11 +358,22 @@ class ThemingService {
 				// captured or uploaded one lives in app data and is handed over
 				// as a temporary copy.
 				$fullPath = $this->files->localPath(name: (string)$params[$imageKey]);
+				if ($fullPath !== null && $imageKey === 'favicon') {
+					$fullPath = $this->favicons->rasterPath(path: $fullPath);
+				}
+
 				if ($fullPath === null) {
 					continue;
 				}
 
-				$mime = $this->imageManager->updateImage(key: $imageKey, tmpFile: $fullPath);
+				// Core refuses an image it cannot take, e.g. an SVG favicon when Imagick has no
+				// SVG support: that slot keeps what it has, the other slots and the set go on.
+				try {
+					$mime = $this->imageManager->updateImage(key: $imageKey, tmpFile: $fullPath);
+				} catch (\Exception $e) {
+					continue;
+				}
+
 				$this->themingDefaults->set(setting: $imageKey . 'Mime', value: $mime);
 				$updated[] = $imageKey;
 			}
@@ -365,6 +391,20 @@ class ThemingService {
 	 * @spec openspec/specs/platform-properties/spec.md#requirement-the-login-background-is-a-core-image-slot-req-tplat-002
 	 */
 	public const RESETTABLE = ['primary_color', 'background_color', 'logo', 'logoheader', 'favicon', 'background'];
+
+	/**
+	 * Give one image slot back to Nextcloud: core's undo deletes the stored image and its mime, so the
+	 * page falls back to core's own.
+	 *
+	 * @param string $key The image slot (logo, logoheader, favicon, background).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/platform-properties/spec.md#requirement-the-favicon-is-a-core-image-slot-the-theming-sync-may-fill-req-tplat-003
+	 */
+	public function undoImage(string $key): void {
+		$this->themingDefaults->undo(setting: $key);
+	}//end undoImage()
 
 	/**
 	 * Undo everything Thematiq may have synced into Nextcloud theming.

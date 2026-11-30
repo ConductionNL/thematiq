@@ -472,7 +472,7 @@ class DesignTokensMapper {
 	 *
 	 * @return array{value: mixed, type: string|null}|null The value and type, or null when the alias does not resolve.
 	 */
-	private function resolvedLeaf(string $path, LeafMappingRun $run): array|null {
+	private function resolvedLeaf(string $path, LeafMappingRun $run): ?array {
 		$leaf = $run->leaves[$path];
 		if (is_string($leaf['value']) === false || $this->aliasResolver->isAlias(value: $leaf['value']) === false) {
 			return ['value' => $leaf['value'], 'type' => $leaf['type']];
@@ -566,7 +566,7 @@ class DesignTokensMapper {
 	 *
 	 * @return string|null The target, or null when the path is unmapped or the target taken.
 	 */
-	private function freeTarget(MappedToken $token): string|null {
+	private function freeTarget(MappedToken $token): ?string {
 		$path = $token->ref->path;
 		// The thematiq extension names the target before the suffix table is tried.
 		$target = ($this->extensionTarget ?? $this->resolveTarget(path: $path));
@@ -701,7 +701,7 @@ class DesignTokensMapper {
 	 *
 	 * @spec openspec/specs/custom-token-sets/spec.md
 	 */
-	private function maybeWarnDeprecated(MappedToken $token, string|null $target): void {
+	private function maybeWarnDeprecated(MappedToken $token, ?string $target): void {
 		$deprecated = $token->ref->deprecated;
 		if ($deprecated === null || $deprecated === false) {
 			return;

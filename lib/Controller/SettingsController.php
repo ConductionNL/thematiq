@@ -126,8 +126,30 @@ class SettingsController extends Controller {
 			return new JSONResponse(['error' => 'Invalid token set'], 400);
 		}
 
-		return new JSONResponse(['status' => 'ok', 'tokenSet' => $tokenSet]);
+		return new JSONResponse(
+			['status' => 'ok', 'tokenSet' => $tokenSet, 'nextcloudFollowed' => $this->tokenSets->activeTokenSet->nextcloudFollows()]
+		);
 	}//end setTokenSet()
+
+	/**
+	 * Store whether Nextcloud's theme follows every change of set; on applies the active set to it now.
+	 *
+	 * @param mixed $follows Whether Nextcloud's theme follows.
+	 *
+	 * @return JSONResponse The stored value and the Nextcloud theming values applied now; 400 for a non-boolean.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-settings-page-switches-nextclouds-theme-in-line-with-the-set-req-tqfs-013
+	 */
+	#[AuthorizedAdminSetting(Admin::class)]
+	public function setCoreThemingFollows(mixed $follows = null): JSONResponse {
+		if (is_bool($follows) === false) {
+			return new JSONResponse(['error' => 'invalid_value', 'key' => 'follows'], 400);
+		}
+
+		$applied = $this->tokenSets->activeTokenSet->setNextcloudFollows(follows: $follows);
+
+		return new JSONResponse(['status' => 'ok', 'follows' => $follows, 'applied' => $applied]);
+	}//end setCoreThemingFollows()
 
 	/**
 	 * Get all available token sets.
@@ -316,26 +338,6 @@ class SettingsController extends Controller {
 		$this->saveBooleanSetting(key: $key, value: $value);
 		$this->auditToggle(key: $key, change: [$previous, $value]);
 	}//end saveConfirmation()
-
-	/**
-	 * Set the show menu labels setting.
-	 *
-	 * @param bool $showMenuLabels Whether to show text labels in app menu.
-	 *
-	 * @return JSONResponse The response with the status.
-	 *
-	 * @spec openspec/specs/menu-labels/spec.md
-	 * @spec openspec/specs/theming-audit/spec.md#requirement-complete-call-site-coverage
-	 */
-	#[AuthorizedAdminSetting(Admin::class)]
-	public function setMenuLabelsSetting(bool $showMenuLabels): JSONResponse {
-		$previous = ($this->settings->config->getAppValue(Application::APP_ID, 'show_menu_labels', '0') === '1');
-		$this->saveBooleanSetting(key: 'show_menu_labels', value: $showMenuLabels);
-
-		$this->auditToggle(key: 'show_menu_labels', change: [$previous, $showMenuLabels]);
-
-		return new JSONResponse(['status' => 'ok', 'showMenuLabels' => $showMenuLabels]);
-	}//end setMenuLabelsSetting()
 
 	/**
 	 * Update Nextcloud theming values from NL Design tokens.

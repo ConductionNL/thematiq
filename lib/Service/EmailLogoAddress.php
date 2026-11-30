@@ -39,7 +39,7 @@ final class EmailLogoAddress {
 	 */
 	public function __construct(
 		private readonly IURLGenerator $urlGenerator,
-		private readonly RuntimeFileLocator|null $files,
+		private readonly ?RuntimeFileLocator $files,
 	) {
 	}//end __construct()
 
@@ -52,7 +52,7 @@ final class EmailLogoAddress {
 	 *
 	 * @spec openspec/specs/email-theming/spec.md
 	 */
-	public function urlOf(string|null $logoPath): string|null {
+	public function urlOf(?string $logoPath): ?string {
 		if ($logoPath === null || $logoPath === '') {
 			return null;
 		}
@@ -74,7 +74,7 @@ final class EmailLogoAddress {
 	 *
 	 * @return string|null The absolute URL, or null when the file is not there.
 	 */
-	private function runtimeUrl(RuntimeFileLocator $files, string $logoPath): string|null {
+	private function runtimeUrl(RuntimeFileLocator $files, string $logoPath): ?string {
 		$url = $files->url(name: $logoPath);
 		if ($url === null) {
 			return null;
@@ -90,7 +90,7 @@ final class EmailLogoAddress {
 	 *
 	 * @return string|null The absolute URL, or null when it cannot be built.
 	 */
-	private function shippedUrl(string $logoPath): string|null {
+	private function shippedUrl(string $logoPath): ?string {
 		// IURLGenerator::imagePath() resolves relative to the app's img/
 		// directory itself, so a stored path already prefixed with 'img/'
 		// must have that prefix stripped before being passed in.

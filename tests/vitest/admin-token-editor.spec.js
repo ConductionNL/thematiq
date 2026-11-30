@@ -1137,6 +1137,22 @@ describe('admin.js token editor', () => {
 			expect(window.NldesignLayerSwap.refreshStylesheets).toHaveBeenCalled()
 		})
 
+		it("grounds the preview on the set's workspace surface, not Nextcloud's plain colour", async () => {
+			await mount()
+			const style = document.createElement('style')
+			style.textContent =
+				'#nldesign-preview { --color-background-plain: #00679e; --nldesign-component-content-surface-background-color: #f5f6f8; }'
+			document.head.appendChild(style)
+			const preview = document.getElementById('nldesign-preview')
+			preview.style.removeProperty('--prev-plain')
+
+			type(row(BASE).text, '#112233')
+			await new Promise((resolve) => requestAnimationFrame(resolve))
+			await flush()
+
+			expect(preview.style.getPropertyValue('--prev-plain')).toBe('#f5f6f8')
+		})
+
 		it('stops painting the edits an apply discarded, on the preview and the settings section', async () => {
 			// The editor is rebuilt from the server after an apply, so every
 			// unsaved edit is gone from its rows. The values those edits wrote

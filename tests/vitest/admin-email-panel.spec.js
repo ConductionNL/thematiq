@@ -16,7 +16,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const PAGE = `
 	<section id="thematiq-page-header">
 		<h1 class="thematiq-page-header__title">Themes and appearance</h1>
-		<div class="thematiq-page-header__actions"></div>
+		<div id="thematiq-lead-line"></div>
+		<div class="thematiq-tab-actions" id="thematiq-tab-actions"></div>
 		<nav class="thematiq-page-header__crumbs"></nav>
 		<p class="thematiq-page-header__intro"></p>
 	</section>
@@ -26,6 +27,7 @@ const PAGE = `
 			<input id="nldesign-email-footer-org-name" value="Gemeente Zuiddrecht">
 			<input id="nldesign-documents-footer-line" value="">
 			<div id="nldesign-documents-preview"></div>
+			<span class="thematiq-email-panel__logo"></span>
 			<span class="thematiq-email-panel__org"></span>
 			<div class="thematiq-email-panel__letter-logo"></div>
 			<span class="thematiq-email-panel__letter-foot"></span>
@@ -41,6 +43,21 @@ describe('Email and documents panel', () => {
 	beforeEach(async () => {
 		window.t = (app, text) => text
 		window.scrollTo = vi.fn()
+		window.OCP = {
+			InitialState: {
+				loadState: (app, key, fallback) =>
+					app === 'core' && key === 'capabilities'
+						? {
+								nldesign: {
+									logos: {
+										default:
+											'/apps/thematiq/img/logos/zuiddrecht.svg',
+									},
+								},
+							}
+						: fallback,
+			},
+		}
 		document.body.innerHTML = PAGE
 		window.history.replaceState(null, '', window.location.pathname)
 		for (const target of [window, document]) {
@@ -67,6 +84,7 @@ describe('Email and documents panel', () => {
 		added = []
 		document.body.innerHTML = ''
 		delete window.ThematiqPanels
+		delete window.OCP
 		delete document.documentElement.dataset.thematiqOpenPanel
 	})
 
@@ -74,13 +92,13 @@ describe('Email and documents panel', () => {
 
 	it('says whether the template is on and a logo is set', async () => {
 		expect(text('.thematiq-page-header__title')).toBe('Email and documents')
-		expect(text('.thematiq-page-header__intro')).toBe(
+		expect(text('#thematiq-lead-line')).toBe(
 			'Email template on, no document logo',
 		)
 		document.getElementById('nldesign-documents-preview').innerHTML =
 			'<img src="logo.svg" alt="Document logo">'
 		await flush()
-		expect(text('.thematiq-page-header__intro')).toBe(
+		expect(text('#thematiq-lead-line')).toBe(
 			'Email template on, document logo set',
 		)
 		expect(
@@ -91,7 +109,7 @@ describe('Email and documents panel', () => {
 		const toggle = document.getElementById('nldesign-email-theming-enabled')
 		toggle.checked = false
 		toggle.dispatchEvent(new Event('change'))
-		expect(text('.thematiq-page-header__intro')).toBe(
+		expect(text('#thematiq-lead-line')).toBe(
 			'Email template off, document logo set',
 		)
 	})
@@ -117,9 +135,17 @@ describe('Email and documents panel', () => {
 		document.dispatchEvent(
 			new CustomEvent('thematiq:email-theming', { detail: {} }),
 		)
-		expect(text('.thematiq-page-header__intro')).toBe(
+		expect(text('#thematiq-lead-line')).toBe(
 			'Email template off, no document logo',
 		)
 		expect(text('.thematiq-email-panel__org')).toBe('Gemeente Noorddam')
+	})
+
+	it("puts the token set's own logo in the example mail's header, as the template does", () => {
+		expect(
+			document
+				.querySelector('.thematiq-email-panel__logo')
+				.style.getPropertyValue('--thematiq-email-logo'),
+		).toBe('url("/apps/thematiq/img/logos/zuiddrecht.svg")')
 	})
 })

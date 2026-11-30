@@ -321,8 +321,11 @@
 				})
 				.map(function (entry) {
 					var item = el('li', '')
-					item.appendChild(el('strong', '', entry.label))
-					item.appendChild(
+					item.appendChild(warningIcon())
+					var text = el('span', '')
+					text.appendChild(el('strong', '', entry.label))
+					item.appendChild(text)
+					text.appendChild(
 						document.createTextNode(
 							' '
 								+ (entry.unchanged === true
@@ -344,6 +347,48 @@
 	}
 
 	/**
+	 * The current user's initials, for the avatar in the previews' top bar.
+	 *
+	 * @return {string} At most two capitals; empty without a user.
+	 */
+	function initials() {
+		var user =
+			typeof window.OC !== 'undefined'
+			&& typeof window.OC.getCurrentUser === 'function'
+				? window.OC.getCurrentUser()
+				: null
+		var name = user !== null && user && user.displayName ? user.displayName : ''
+		return name
+			.split(/\s+/)
+			.map(function (part) {
+				return part.charAt(0)
+			})
+			.join('')
+			.slice(0, 2)
+			.toUpperCase()
+	}
+
+	/**
+	 * The warning triangle the board draws before each contrast problem.
+	 *
+	 * @return {SVGElement} The icon, hidden from assistive technology.
+	 */
+	function warningIcon() {
+		var ns = 'http://www.w3.org/2000/svg'
+		var svg = document.createElementNS(ns, 'svg')
+		svg.setAttribute('viewBox', '0 0 24 24')
+		svg.setAttribute('width', '16')
+		svg.setAttribute('height', '16')
+		svg.setAttribute('aria-hidden', 'true')
+		svg.setAttribute('class', 'thematiq-dark-panel__problem-icon')
+		var path = document.createElementNS(ns, 'path')
+		path.setAttribute('d', 'M12 2 1 21h22L12 2Zm0 4.2L19.5 19h-15L12 6.2ZM11 10v4h2v-4h-2Zm0 6v2h2v-2h-2Z')
+		path.setAttribute('fill', 'currentColor')
+		svg.appendChild(path)
+		return svg
+	}
+
+	/**
 	 * A small drawing of the set in light or dark.
 	 *
 	 * @param {string} title The title.
@@ -352,6 +397,40 @@
 	 * @param {boolean} dark Whether it draws the dark variant.
 	 * @return {HTMLElement} The card.
 	 */
+	/**
+	 * The logo a preview's top bar shows, as a CSS image: the set's own logo
+	 * from the token file it draws (in dark, the dark logo the generated file
+	 * names), else the logo the page itself carries. TqDonker draws the light
+	 * logo in Light and the dark logo in Dark; without a dark logo the light
+	 * one stays, because the dark file then names none and the page's is used.
+	 * A token file names its logo relative to itself, so the url is resolved
+	 * against that file's address.
+	 *
+	 * @param {Object<string,string>} tokens The token file's declarations.
+	 * @param {string} folder The file's folder in the app, e.g. `css/tokens/`.
+	 * @return {string} A `url("...")` value, or '' when there is no logo.
+	 * @spec openspec/specs/admin-settings/spec.md
+	 */
+	function logoImage(tokens, folder) {
+		var named = /url\(\s*['"]?([^'")]+)['"]?\s*\)/.exec(
+			tokens['--nldesign-logo-url'] || '',
+		)
+		if (named !== null && /^(data:|https?:|\/)/.test(named[1])) {
+			return 'url("' + named[1] + '")'
+		}
+		if (named !== null && window.OC !== undefined) {
+			var base = new URL(
+				window.OC.linkTo('thematiq', folder + 'x.css'),
+				window.location.href,
+			)
+			return 'url("' + new URL(named[1], base).href + '")'
+		}
+		var page = getComputedStyle(document.documentElement)
+			.getPropertyValue('--nldesign-logo-url')
+			.trim()
+		return page !== '' && page !== 'none' ? page : ''
+	}
+
 	function preview(title, note, tokens, dark) {
 		var page = getComputedStyle(document.body)
 		var pick = function (name, fallback) {
@@ -372,15 +451,30 @@
 		head.appendChild(el('span', 'thematiq-panel__fact-hint', note))
 		card.appendChild(head)
 		var frame = el('div', 'thematiq-dark-panel__frame')
+		// The light drawing takes its grounds from the page, which is right while
+		// the page is light; with Nextcloud in dark mode those are dark, and the
+		// set's light ink sat on them unreadable (1.05:1). A ground the light ink
+		// cannot be read on falls back to the light grounds the board draws.
+		var ink = hex(pick('--nldesign-color-text', ''))
+		var lightGround = function (value, fallback) {
+			var colour = hex(value)
+			if (colour !== null && ink !== null && ratio(colour, ink) < 3) {
+				return fallback
+			}
+			return value || fallback
+		}
 		frame.style.setProperty(
 			'--frame-ground',
 			dark === true
 				? pick('--nldesign-color-background', 'transparent')
-				: page
-						.getPropertyValue(
-							'--nldesign-component-content-surface-background-color',
-						)
-						.trim() || 'transparent',
+				: lightGround(
+						page
+							.getPropertyValue(
+								'--nldesign-component-content-surface-background-color',
+							)
+							.trim(),
+						'#f5f6f8',
+					),
 		)
 		frame.style.setProperty(
 			'--frame-ink',
@@ -402,8 +496,10 @@
 			'--frame-card',
 			dark === true
 				? pick('--nldesign-color-background-dark', 'transparent')
-				: page.getPropertyValue('--color-main-background').trim()
-						|| 'transparent',
+				: lightGround(
+						page.getPropertyValue('--color-main-background').trim(),
+						'#ffffff',
+					),
 		)
 		frame.style.setProperty(
 			'--frame-soft',
@@ -430,9 +526,18 @@
 			pick('--nldesign-color-button-primary-text', 'inherit'),
 		)
 		var bar = el('div', 'thematiq-dark-panel__bar-row')
-		bar.appendChild(el('span', 'thematiq-preview__logo'))
+		var logo = el('span', 'thematiq-preview__logo')
+		var image = logoImage(
+			tokens,
+			dark === true ? 'css/tokens/dark/' : 'css/tokens/',
+		)
+		if (image !== '') {
+			logo.style.backgroundImage = image
+		}
+		bar.appendChild(logo)
 		bar.appendChild(el('strong', '', tr('Files')))
 		bar.appendChild(el('span', 'thematiq-preview__spacer'))
+		bar.appendChild(el('span', 'thematiq-preview__avatar', initials()))
 		frame.appendChild(bar)
 		var body = el('div', 'thematiq-dark-panel__body')
 		var nav = el('div', 'thematiq-dark-panel__nav')
@@ -491,7 +596,7 @@
 			&& window.ThematiqPanels.current() === 'dark'
 		) {
 			var intro = document.querySelector(
-				'#thematiq-page-header .thematiq-page-header__intro',
+				'#thematiq-lead-line',
 			)
 			if (intro !== null) {
 				intro.replaceChildren.apply(intro, introNodes())

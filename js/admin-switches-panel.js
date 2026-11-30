@@ -109,6 +109,13 @@
 							? ''
 							: 'Cron'
 			mode.hidden = cron === ''
+			if (cron !== '') {
+				// The board's check (cron, webcron) or alert (AJAX) before the mode.
+				var mark = document.createElement('span')
+				mark.className = 'thematiq-contrast-panel__pill-icon'
+				mark.setAttribute('aria-hidden', 'true')
+				mode.insertBefore(mark, mode.firstChild)
+			}
 			mode.classList.toggle(
 				'thematiq-contrast-panel__pill--pass',
 				cron !== '' && cron !== 'ajax',
@@ -123,7 +130,7 @@
 			&& window.ThematiqPanels.current() === 'switches'
 		) {
 			var intro = document.querySelector(
-				'#thematiq-page-header .thematiq-page-header__intro',
+				'#thematiq-lead-line',
 			)
 			if (intro !== null) {
 				intro.textContent = line()
@@ -142,6 +149,7 @@
 		plan.className =
 			'thematiq-page-header__action thematiq-page-header__action--primary'
 		plan.textContent = tr('Plan a switch')
+		plan.dataset.thematiqIcon = 'plus'
 		plan.addEventListener('click', function () {
 			var field = document.getElementById('nldesign-scheduled-set')
 			if (field !== null) {

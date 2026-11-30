@@ -66,16 +66,30 @@ export async function confirmAdminPassword(page: Page): Promise<void> {
  * can trigger a Nextcloud SCSS recompile on the next load, so the mount is given
  * a generous timeout and one retry to absorb that transient slowness.
  */
-export async function openTheming(page: Page): Promise<void> {
-	await page.goto(THEMING_URL)
+export async function openTheming(
+	page: Page,
+	tab: ThemingTab = 'general',
+): Promise<void> {
+	// The page is in tabs (REQ-ASET-101): a control on another tab than
+	// General is only visible and clickable with that tab in the fragment.
+	// Going to the same page with a fragment only moves the fragment; the
+	// page has to load again so its controls show the stored values.
+	const before = page.url().split('#')[0]
+	await page.goto(tab === 'general' ? THEMING_URL : THEMING_URL + '#' + tab)
+	if (tab !== 'general' && page.url().split('#')[0] === before) {
+		await page.reload()
+	}
 	await page.waitForLoadState('domcontentloaded')
 	await page.waitForFunction(
 		() => typeof (window as unknown as { OC?: unknown }).OC !== 'undefined',
 		null,
 		{ timeout: 30_000 },
 	)
+	// The editor sits on General; on another tab it mounts hidden.
+	const state = tab === 'general' ? 'visible' : 'attached'
 	try {
 		await page.waitForSelector('#nldesign-token-editor .nldesign-token-editor', {
+			state,
 			timeout: 30_000,
 		})
 	} catch {
@@ -83,9 +97,31 @@ export async function openTheming(page: Page): Promise<void> {
 		await page.reload()
 		await page.waitForLoadState('domcontentloaded')
 		await page.waitForSelector('#nldesign-token-editor .nldesign-token-editor', {
+			state,
 			timeout: 30_000,
 		})
 	}
+}
+
+/** The tabs of the admin Theming page, by their URL fragment (js/admin-tabs.js). */
+export type ThemingTab =
+	| 'general'
+	| 'nextcloud'
+	| 'sets'
+	| 'layout'
+	| 'typography'
+	| 'tokens'
+	| 'groups'
+	| 'log'
+
+/**
+ * Press Save in the row under the strip, which puts the Layout panel's waiting
+ * choices live (REQ-ASET-105).
+ *
+ * @param page The Playwright page, on #layout.
+ */
+export async function saveLayout(page: Page): Promise<void> {
+	await page.locator('#thematiq-tab-actions .thematiq-layout-panel__save').click()
 }
 
 /**
@@ -116,39 +152,69 @@ export async function openTokenTab(page: Page, tab: string): Promise<void> {
 	).toHaveClass(/\bactive\b/)
 }
 
-/** Fetch the persisted custom token overrides from the backend (GET /settings/overrides). */
+/**
+ * The `?tokenSet=` query that names whose overrides a call reads or writes.
+ *
+ * Overrides are stored per design system, not per set: every nldesign set
+ * (Amsterdam, Zuiddrecht, ...) shares one file, the stock set has its own.
+ * Without a name the call follows the ACTIVE set, so a spec that switches sets
+ * and restores overrides afterwards must name the set it captured them for, or
+ * it restores the wrong file and leaves its writes in the other one.
+ */
+function overridesQuery(tokenSet?: string): string {
+	return tokenSet === undefined ? '' : '?tokenSet=' + encodeURIComponent(tokenSet)
+}
+
+/**
+ * Fetch the persisted custom token overrides from the backend (GET /settings/overrides).
+ *
+ * @param page The Playwright page.
+ * @param token The request token.
+ * @param tokenSet The set whose overrides to read; the active set when left out.
+ */
 export async function getOverrides(
 	page: Page,
 	token: string,
+	tokenSet?: string,
 ): Promise<Record<string, string>> {
-	return await page.evaluate(async (t) => {
-		const r = await fetch(OC.generateUrl('/apps/thematiq/settings/overrides'), {
+	return await page.evaluate(async ({ t, q }) => {
+		const r = await fetch(OC.generateUrl('/apps/thematiq/settings/overrides') + q, {
 			headers: { requesttoken: t },
 		})
 		const j = await r.json()
 		return j.overrides || {}
-	}, token)
+	}, { t: token, q: overridesQuery(tokenSet) })
 }
 
-/** Persist a full override map (POST /settings/overrides). Fully replaces the file. */
+/**
+ * Persist a full override map (POST /settings/overrides). Fully replaces the file.
+ *
+ * @param page The Playwright page.
+ * @param token The request token.
+ * @param overrides The complete map to store.
+ * @param tokenSet The set whose overrides to write; the active set when left out.
+ */
 export async function setOverrides(
 	page: Page,
 	token: string,
 	overrides: Record<string, string>,
+	tokenSet?: string,
 ): Promise<void> {
 	const res = await page.evaluate(
-		async ({ t, ov }) => {
+		async ({ t, ov, ts }) => {
 			const r = await fetch(
 				OC.generateUrl('/apps/thematiq/settings/overrides'),
 				{
 					method: 'POST',
 					headers: { 'Content-Type': 'application/json', requesttoken: t },
-					body: JSON.stringify({ overrides: ov }),
+					body: JSON.stringify(
+						ts === null ? { overrides: ov } : { overrides: ov, tokenSet: ts },
+					),
 				},
 			)
 			return { status: r.status, body: await r.json() }
 		},
-		{ t: token, ov: overrides },
+		{ t: token, ov: overrides, ts: tokenSet ?? null },
 	)
 	expect(res.status, `setOverrides should 200, got ${res.status}`).toBe(200)
 	expect(res.body.status).toBe('ok')
@@ -272,7 +338,10 @@ export async function setSlogan(
 	expect(res.body.status).toBe('ok')
 }
 
-/** Set the show-menu-labels boolean app setting (POST /settings/menulabels). */
+/**
+ * Set "Show titles in the top bar", the menu setting that took over the older
+ * show-menu-labels option (apps-menu-show-titles), through the menu defaults.
+ */
 export async function setMenuLabels(
 	page: Page,
 	token: string,
@@ -281,11 +350,11 @@ export async function setMenuLabels(
 	const res = await page.evaluate(
 		async ({ t, v }) => {
 			const r = await fetch(
-				OC.generateUrl('/apps/thematiq/settings/menulabels'),
+				OC.generateUrl('/apps/thematiq/app-menu/defaults'),
 				{
 					method: 'POST',
 					headers: { 'Content-Type': 'application/json', requesttoken: t },
-					body: JSON.stringify({ showMenuLabels: v }),
+					body: JSON.stringify({ settings: { topBarTitles: v } }),
 				},
 			)
 			return { status: r.status, body: await r.json() }
@@ -293,7 +362,7 @@ export async function setMenuLabels(
 		{ t: token, v: show },
 	)
 	expect(res.status).toBe(200)
-	expect(res.body.status).toBe('ok')
+	expect(res.body.defaults.topBarTitles).toBe(show)
 }
 
 /** Read the live computed value of a CSS custom property on the document root. */

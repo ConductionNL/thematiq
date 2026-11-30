@@ -16,12 +16,13 @@ import { test, expect, type Page, type Locator } from '@playwright/test'
 const THEMING_URL = '/settings/admin/theming'
 
 /**
- * Open the overview of the Theming page.
+ * Open the overview of the Theming page on one of its tabs.
  *
  * @param {Page} page The page.
+ * @param {string} tab The tab, its fragment without the #.
  */
-async function openOverview(page: Page): Promise<void> {
-	await page.goto(THEMING_URL)
+async function openOverview(page: Page, tab = 'general'): Promise<void> {
+	await page.goto(THEMING_URL + '#' + tab)
 	await page.waitForLoadState('domcontentloaded')
 	await expect(page.locator('#thematiq-page-header')).toBeVisible({
 		timeout: 30_000,
@@ -39,106 +40,151 @@ function panel(page: Page, hash: string): Locator {
 	return page.locator('section[data-thematiq-panel="' + hash + '"]')
 }
 
-/** Each panel: its hash, the link on the overview that opens it, and its title. */
-const PANELS: Array<{ task: string; hash: string; trigger: string; title: string }> =
-	[
-		{
-			task: '3.5',
-			hash: 'layout',
-			trigger: '#nldesign-settings a.thematiq-card__link[href="#layout"]',
-			title: 'Layout and options',
-		},
-		{
-			task: '3.6',
-			hash: 'dark',
-			trigger: '#nldesign-settings a.thematiq-card__link[href="#dark"]',
-			title: 'Dark variant',
-		},
-		{
-			task: '3.7',
-			hash: 'own-sets',
-			trigger: '.thematiq-tools a[href="#own-sets"]',
-			title: 'Own token sets',
-		},
-		{
-			task: '3.8',
-			hash: 'own-tokens',
-			trigger: '.thematiq-tools a[href="#own-tokens"]',
-			title: 'Own tokens',
-		},
-		{
-			task: '3.9',
-			hash: 'brands',
-			trigger: '.thematiq-tools a[href="#brands"]',
-			title: 'Brand per app',
-		},
-		{
-			task: '3.10',
-			hash: 'groups',
-			trigger: '.thematiq-tools a[href="#groups"]',
-			title: 'House style per group',
-		},
-		{
-			task: '3.11',
-			hash: 'fonts',
-			trigger: '.thematiq-tools a[href="#fonts"]',
-			title: 'Typefaces',
-		},
-		{
-			task: '3.12',
-			hash: 'email',
-			trigger: '.thematiq-tools a[href="#email"]',
-			title: 'Email and documents',
-		},
-		{
-			task: '3.13',
-			hash: 'css',
-			trigger: '.thematiq-tools a[href="#css"]',
-			title: 'Custom CSS',
-		},
-		{
-			task: '3.14',
-			hash: 'switches',
-			trigger: '.thematiq-tools a[href="#switches"]',
-			title: 'Scheduled switches',
-		},
-		{
-			task: '3.15',
-			hash: 'gallery',
-			trigger: '.thematiq-tools a[href="#gallery"]',
-			title: 'Theme gallery and updates',
-		},
-		{
-			task: '3.16',
-			hash: 'bundle',
-			trigger: '.thematiq-tools a[href="#bundle"]',
-			title: 'Configuration bundle',
-		},
-		{
-			task: '3.17',
-			hash: 'contrast',
-			trigger: '.thematiq-tools a[href="#contrast"]',
-			title: 'Contrast report',
-		},
-		{
-			task: '3.18',
-			hash: 'log',
-			trigger: '.thematiq-tools a[href="#log"]',
-			title: 'Log',
-		},
-		{
-			task: '3.19',
-			hash: 'assistant',
-			trigger: '.thematiq-tools a[href="#assistant"]',
-			title: 'AI assistant',
-		},
-		{
-			task: '3.20',
-			hash: 'environment',
-			trigger: '.thematiq-tools a[href="#environment"]',
-			title: 'Environment marker',
-		},
-	]
+/**
+ * Each panel: its hash, what opens it (its tab, a card's link or button, or an item of
+ * the More menu that `opener` opens first), the tab it is opened from, the fragment it
+ * lands on, and its title.
+ */
+const PANELS: Array<{
+	task: string
+	hash: string
+	opener?: string
+	trigger: string
+	from: string
+	url: string
+	title: string
+}> = [
+	{
+		task: '3.5',
+		hash: 'layout',
+		trigger: '#thematiq-tab-button-layout',
+		from: 'general',
+		url: 'layout',
+		title: 'Layout and options',
+	},
+	{
+		task: '3.6',
+		hash: 'dark',
+		trigger: '#nldesign-settings a.thematiq-card__link[href="#dark"]',
+		from: 'typography',
+		url: 'dark',
+		title: 'Dark variant',
+	},
+	{
+		task: '3.7',
+		hash: 'own-sets',
+		trigger: '#thematiq-tab-button-sets',
+		from: 'general',
+		url: 'sets',
+		title: 'Own token sets',
+	},
+	{
+		task: '3.8',
+		hash: 'own-tokens',
+		opener: '#thematiq-tab-actions .thematiq-page-header__more',
+		trigger: '#thematiq-tab-actions a[href="#own-tokens"]',
+		from: 'tokens',
+		url: 'own-tokens',
+		title: 'Own tokens',
+	},
+	{
+		task: '3.9',
+		hash: 'brands',
+		trigger: '[data-thematiq-panel="groups"] a[href="#brands"]',
+		from: 'groups',
+		url: 'brands',
+		title: 'Brand per app',
+	},
+	{
+		task: '3.10',
+		hash: 'groups',
+		trigger: '#thematiq-tab-button-groups',
+		from: 'general',
+		url: 'groups',
+		title: 'House style per group',
+	},
+	{
+		task: '3.11',
+		hash: 'fonts',
+		trigger: '#thematiq-tab-typography a.button[href="#fonts"]:not(.primary)',
+		from: 'typography',
+		url: 'fonts',
+		title: 'Typefaces',
+	},
+	{
+		task: '3.12',
+		hash: 'email',
+		trigger: '[data-thematiq-panel="groups"] a[href="#email"]',
+		from: 'groups',
+		url: 'email',
+		title: 'Email and documents',
+	},
+	{
+		task: '3.13',
+		hash: 'css',
+		opener: '#thematiq-tab-actions .thematiq-page-header__more',
+		trigger: '#thematiq-tab-actions a[href="#css"]',
+		from: 'tokens',
+		url: 'css',
+		title: 'Custom CSS',
+	},
+	{
+		task: '3.14',
+		hash: 'switches',
+		trigger: '[data-thematiq-panel="own-sets"] a[href="#switches"]',
+		from: 'sets',
+		url: 'switches',
+		title: 'Scheduled switches',
+	},
+	{
+		task: '3.15',
+		hash: 'gallery',
+		trigger: '[data-thematiq-panel="own-sets"] a[href="#gallery"]',
+		from: 'sets',
+		url: 'gallery',
+		title: 'Theme gallery and updates',
+	},
+	{
+		task: '3.16',
+		hash: 'bundle',
+		trigger: '[data-thematiq-panel="own-sets"] a[href="#bundle"]',
+		from: 'sets',
+		url: 'bundle',
+		title: 'Configuration bundle',
+	},
+	{
+		task: '3.17',
+		hash: 'contrast',
+		trigger: '#thematiq-tab-typography a.button[href="#contrast"]',
+		from: 'typography',
+		url: 'contrast',
+		title: 'Contrast report',
+	},
+	{
+		task: '3.18',
+		hash: 'log',
+		trigger: '#thematiq-tab-button-log',
+		from: 'general',
+		url: 'log',
+		title: 'Log',
+	},
+	{
+		task: '3.19',
+		hash: 'assistant',
+		trigger: '[data-thematiq-panel="layout"] a[href="#assistant"]',
+		from: 'layout',
+		url: 'assistant',
+		title: 'AI assistant',
+	},
+	{
+		task: '3.20',
+		hash: 'environment',
+		trigger: '[data-thematiq-panel="layout"] a[href="#environment"]',
+		from: 'layout',
+		url: 'environment',
+		title: 'Environment marker',
+	},
+]
 
 /**
  * The main control of a panel, worked without saving. A panel without an
@@ -173,8 +219,11 @@ const ACTIONS: Record<string, (page: Page, section: Locator) => Promise<void>> =
 	},
 	groups: async (page, section) => {
 		const rows = section.locator('.nldesign-group-theming-row')
+		const add = section.locator('#nldesign-group-theming-add')
+		// Add is enabled once the stored mappings have rendered: count after.
+		await expect(add).toBeEnabled()
 		const before = await rows.count()
-		await section.locator('#nldesign-group-theming-add').click()
+		await add.click()
 		await expect(rows).toHaveCount(before + 1)
 		await expect(rows.last().locator('[data-field="group"]')).toBeFocused()
 	},
@@ -240,33 +289,42 @@ test.describe('the overview of the admin Theming page', () => {
 		await expect(menu).toBeHidden()
 		await expect(toggle).toBeFocused()
 
-		// Every More settings link leads to a panel this spec or its own spec
-		// covers: components (3.2) and motion (3.4) have specs of their own.
+		// Every panel a tab lists is one this spec or its own spec covers:
+		// components (3.2) and motion (3.4) have specs of their own, and
+		// typography is the Lettering and dark variant tab's own cards.
 		const covered = new Set(
-			PANELS.map((entry) => entry.hash).concat(['components', 'motion']),
+			PANELS.map((entry) => entry.hash).concat([
+				'components',
+				'motion',
+				'typography',
+			]),
 		)
 		const hashes = await page
-			.locator('.thematiq-tools a')
+			.locator('[data-thematiq-subtabs] [data-thematiq-subtab]')
 			.evaluateAll((links) =>
-				links.map((link) =>
-					(link.getAttribute('href') ?? '').replace(/^#/, ''),
-				),
+				links.map((link) => link.getAttribute('data-thematiq-subtab') ?? ''),
 			)
-		expect(hashes.filter((hash) => !covered.has(hash))).toEqual([])
+		expect(
+			hashes.filter((hash) => !covered.has(hash) && hash !== 'set'),
+		).toEqual([])
 	})
 })
 
 test.describe('the panels of the admin Theming page', () => {
 	for (const entry of PANELS) {
 		test(
+			// @e2e openspec/specs/admin-settings/spec.md#a-panel-opens-from-the-entry-its-tab-draws
 			entry.task
 				+ ' #'
 				+ entry.hash
 				+ ' opens from the overview and goes back',
 			async ({ page }) => {
-				await openOverview(page)
+				await openOverview(page, entry.from)
+				if (entry.opener !== undefined) {
+					await page.locator(entry.opener).first().click()
+				}
 				await page.locator(entry.trigger).first().click()
-				await expect(page).toHaveURL(new RegExp('#' + entry.hash + '$'))
+				await expect(page).toHaveURL(new RegExp('#' + entry.url + '$'))
 				const section = panel(page, entry.hash)
 				await expect(section).toBeVisible()
 				await expect(
@@ -281,9 +339,12 @@ test.describe('the panels of the admin Theming page', () => {
 					await action(page, section)
 				}
 
+				// Back lands on the tab the panel was opened from.
 				await page.goBack()
 				await expect(section).toBeHidden()
-				await expect(page.locator('#thematiq-token-sets')).toBeVisible()
+				await expect(
+					page.locator(entry.opener ?? entry.trigger).first(),
+				).toBeVisible()
 			},
 		)
 	}

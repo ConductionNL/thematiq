@@ -1,32 +1,43 @@
 /**
- * Workplace app layer: what the Mail, Calendar and Deck boards need that a
- * stylesheet cannot do alone. Acts only while css/workplace-apps/common.css
- * is on the page (it sets `--thematiq-workplace-apps: 1`), so the light
- * layout's other apps and the default layout are left alone.
+ * The light layout's script: what the boards need that a stylesheet cannot
+ * do alone. Acts only while css/workplace-layout.css is on the page (it sets
+ * `--thematiq-light-layout: 1`), so the default layout is left alone.
  *
- * - The words the boards use where the app's own differ, as translated CSS
- *   variables the app sheets show in place of the app's text: Mail's empty
- *   reading pane reads "Select a conversation" (MlInbox), Calendar's new
- *   event button "New event" (ClMonth, ClWeek).
- * - Calendar's week view names a day "Mon 12" (ClWeek), where the locale
- *   format writes "Mon 23/11/2026": the weekday the app wrote, then the day
- *   of the month from the column's own date, in a span the sheet styles.
+ * On every page with the light layout:
+ * - The input in use: `data-thematiq-pointer` on the root while the person
+ *   works with a pointer, so the sheets can leave out a focus ring that an
+ *   app puts on a heading it focuses itself (a sidebar title, TbCard). A
+ *   key press removes it again.
+ * - The words mechanism: a board's word where the app's own differs, as a
+ *   translated, quoted CSS variable (`cssString()`) a sheet shows in place of
+ *   the app's text.
+ *
+ * Only on an app's own page, and only while that app's sheet is on it (the
+ * sheet sets `--thematiq-app-layer: <app>`):
+ * - Mail's empty reading pane reads "Select a conversation" (MlInbox).
+ * - Calendar's new event button reads "New event" (ClMonth, ClWeek), and its
+ *   week view names a day "Mon 12" (ClWeek), where the locale format writes
+ *   "Mon 23/11/2026": the weekday the app wrote, then the day of the month
+ *   from the column's own date, in a span the sheet styles.
+ * - Calendar's head as ClWeek and ClMonth draw it: a title row opening the
+ *   content with Calendar's own view menu, Today and arrows moved into it, and
+ *   a month in the navigation to pick a day from; the open view and popover
+ *   as root attributes for the sheet (no Unscheduled tasks sidebar on the
+ *   week and month, the new event's popover as ClEventPopover).
  * - Deck's card faces as TbBoard draws them: the card's number next to its
  *   type label, the due date as a short date ("16 Oct") from the full date
  *   Deck keeps on the badge, and the number of open cards under the board
  *   title, each as a data attribute the Deck sheet shows. From the board's
- *   cards as Deck's API returns them: the lines "From mail: <sender>" and
- *   "Project: <name>" a description starts with, shown under the title, and
- *   a label named "Priority high" shown as the priority mark.
- * - The input in use: `data-thematiq-pointer` on the root while the person
- *   works with a pointer, so the sheets can leave out a focus ring that an
- *   app puts on a heading it focuses itself (Deck's card title, TbCard). A
- *   key press removes it again.
+ *   cards as Deck's API returns them (read on a Deck page only): the lines
+ *   "From mail: <sender>" and "Project: <name>" a description starts with,
+ *   shown under the title, and a label named "Priority high" shown as the
+ *   priority mark.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
  * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-layout-draws-mail-calendar-and-deck-as-the-boards
+ * @spec openspec/specs/workplace-app-sheets/spec.md
  */
 ;(function thematiqWorkplaceAppsInit() {
 	var POINTER = 'data-thematiq-pointer'
@@ -299,6 +310,13 @@
 			window.location.pathname + window.location.hash,
 		)
 		var board = route !== null ? route[1] : null
+		// An open card (TbCard) is Deck's modal; the sheet reads this to leave out the name
+		// Nextcloud sets over the dimmed page.
+		setData(
+			root,
+			'data-thematiq-deck-card',
+			/\/board\/\d+\/card\/\d+/.test(window.location.pathname + window.location.hash) ? 'open' : null,
+		)
 		if (board !== null && deckCards.board !== board) {
 			loadDeckCards(board, false)
 		}
@@ -403,30 +421,287 @@
 	}
 
 	/**
-	 * Set the words, mark the input in use, and keep Calendar's day names short.
+	 * The view and the date of the Calendar page, from its address
+	 * (`/apps/calendar/<view>/<now|YYYY-MM-DD>/...`); null elsewhere.
+	 *
+	 * @param {string} pathname The page's path.
+	 * @param {Date} today Today, for "now".
+	 * @return {{view: string, date: Date, prefix: string, popover: string}|null} The route.
+	 * @spec openspec/specs/workplace-app-sheets/spec.md
+	 */
+	function calendarRoute(pathname, today) {
+		var match = /^(.*\/apps\/calendar)\/([a-zA-Z]+)\/(now|\d{4}-\d{2}-\d{2})(\/.*)?$/.exec(
+			pathname,
+		)
+		if (match === null) {
+			return null
+		}
+		var date = new Date(today.getFullYear(), today.getMonth(), today.getDate())
+		if (match[3] !== 'now') {
+			var parts = match[3].split('-')
+			date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]))
+		}
+		var popover = /^\/(new|edit)\/popover\//.exec(match[4] || '')
+		return {
+			view: match[2],
+			date: date,
+			prefix: match[1],
+			popover: popover === null ? '' : popover[1],
+		}
+	}
+
+	/**
+	 * A date as Calendar writes it in its address: YYYY-MM-DD.
+	 *
+	 * @param {Date} date The date.
+	 * @return {string} The date.
+	 * @spec openspec/specs/workplace-app-sheets/spec.md
+	 */
+	function ymd(date) {
+		var pad = function (n) {
+			return (n < 10 ? '0' : '') + n
+		}
+		return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate())
+	}
+
+	/**
+	 * The weeks of a month as rows of seven dates, starting on the first day
+	 * of the week Nextcloud's locale names (0 Sunday, 1 Monday).
+	 *
+	 * @param {number} year The year.
+	 * @param {number} month The month, 0 to 11.
+	 * @param {number} firstDay The first day of the week.
+	 * @return {Array<Array<Date>>} The weeks.
+	 * @spec openspec/specs/workplace-app-sheets/spec.md
+	 */
+	function monthWeeks(year, month, firstDay) {
+		var first = new Date(year, month, 1)
+		var start = new Date(year, month, 1 - ((first.getDay() - firstDay + 7) % 7))
+		var weeks = []
+		var day = start
+		while (weeks.length === 0 || day.getMonth() === month) {
+			var week = []
+			for (var i = 0; i < 7; i++) {
+				week.push(day)
+				day = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1)
+			}
+			weeks.push(week)
+		}
+		return weeks
+	}
+
+	/**
+	 * Go to a date in Calendar's open view through Calendar's own router: the
+	 * address changes and the router follows the history event.
+	 *
+	 * @param {{view: string, prefix: string}} route The open route.
+	 * @param {Date} date The date to show.
+	 * @spec openspec/specs/workplace-app-sheets/spec.md
+	 */
+	function calendarGo(route, date) {
+		window.history.pushState(
+			window.history.state,
+			'',
+			route.prefix + '/' + route.view + '/' + ymd(date),
+		)
+		window.dispatchEvent(new PopStateEvent('popstate', { state: window.history.state }))
+	}
+
+	/**
+	 * Calendar's head as ClWeek and ClMonth draw it. The content opens with a
+	 * title row: the month in semibold with the year in muted text, the week
+	 * number in the week view, then Calendar's own view menu, Today and its
+	 * two arrows, moved out of the navigation (they keep working as they are).
+	 * The navigation holds "New event" and a month to pick a day from. The
+	 * root carries the open view and which popover is open, for the sheet.
+	 *
+	 * @spec openspec/specs/workplace-app-sheets/spec.md
+	 */
+	function drawCalendarHead() {
+		var root = document.documentElement
+		var route = calendarRoute(window.location.pathname, new Date())
+		setData(root, 'data-thematiq-calendar-view', route ? route.view : null)
+		setData(root, 'data-thematiq-calendar-popover', route && route.popover ? route.popover : null)
+		var wrapper = document.querySelector('.app-calendar .calendar-wrapper')
+		var header = document.querySelector('.app-calendar #app-navigation-vue .app-navigation-header')
+		if (route === null || wrapper === null || header === null) {
+			return
+		}
+		var locale = (document.documentElement.lang || 'en').replace('_', '-')
+
+		var row = wrapper.querySelector(':scope > .thematiq-calendar-title')
+		if (row === null) {
+			row = document.createElement('div')
+			row.className = 'thematiq-calendar-title'
+			row.innerHTML = '<h2><span></span> <span></span></h2><span></span><div></div>'
+			wrapper.insertBefore(row, wrapper.firstChild)
+		}
+		var heading = row.querySelectorAll('h2 > span')
+		var month = new Intl.DateTimeFormat(locale, { month: 'long' }).format(route.date)
+		month = month.charAt(0).toUpperCase() + month.slice(1)
+		if (heading[0].textContent !== month) {
+			heading[0].textContent = month
+		}
+		var year = String(route.date.getFullYear())
+		if (heading[1].textContent !== year) {
+			heading[1].textContent = year
+		}
+		var picker = document.querySelector('.app-calendar .datepicker-button-section .dp__input')
+		var week = route.view === 'timeGridWeek' && picker ? /\d+/.exec(picker.value || '') : null
+		var weekWords = week ? (typeof t === 'function' ? t('thematiq', 'Week %s') : 'Week %s').replace('%s', week[0]) : ''
+		if (row.children[1].textContent !== weekWords) {
+			row.children[1].textContent = weekWords
+		}
+		var tools = row.children[2]
+		var section = header.querySelector('.new-event-today-view-section')
+		var views = section ? section.querySelector(':scope > :not(.new-event):not(.today)') : null
+		var today = header.querySelector('.today')
+		var arrows = header.querySelector('.datepicker-button-section')
+		;[views, today, arrows].forEach(function (control, index) {
+			if (control && tools.children[index] !== control) {
+				tools.insertBefore(control, tools.children[index] || null)
+			}
+		})
+
+		drawMiniMonth(header, route, locale)
+	}
+
+	/**
+	 * The month in Calendar's navigation (ClNav): the month's name between two
+	 * arrows that page through the months, the week days, and the days, each a
+	 * button that shows that day in the open view. Today carries the primary,
+	 * the shown day is marked current, the shown week has its tint.
+	 *
+	 * @param {Element} header Calendar's navigation head.
+	 * @param {{view: string, date: Date, prefix: string}} route The open route.
+	 * @param {string} locale The page's locale.
+	 * @spec openspec/specs/workplace-app-sheets/spec.md
+	 */
+	function drawMiniMonth(header, route, locale) {
+		var box = header.querySelector(':scope > .thematiq-calendar-month')
+		if (box === null) {
+			box = document.createElement('div')
+			box.className = 'thematiq-calendar-month'
+			box.setAttribute('role', 'group')
+			box.innerHTML = '<div><button type="button"></button><span></span><button type="button"></button></div><div></div><div></div>'
+			header.appendChild(box)
+			var label = function (text) {
+				return typeof t === 'function' ? t('calendar', text) : text
+			}
+			var page = function (step) {
+				return function () {
+					var shown = box.thematiqMonth
+					box.thematiqMonth = new Date(shown.getFullYear(), shown.getMonth() + step, 1)
+					box.thematiqKey = ''
+					drawMiniMonth(header, box.thematiqRoute, locale)
+				}
+			}
+			var arrowButtons = box.firstChild.querySelectorAll('button')
+			arrowButtons[0].setAttribute('aria-label', label('Previous month'))
+			arrowButtons[0].textContent = '‹'
+			arrowButtons[0].addEventListener('click', page(-1))
+			arrowButtons[1].setAttribute('aria-label', label('Next month'))
+			arrowButtons[1].textContent = '›'
+			arrowButtons[1].addEventListener('click', page(1))
+			box.lastChild.addEventListener('click', function (event) {
+				var day = event.target.closest('button[data-date]')
+				if (day !== null) {
+					var parts = day.getAttribute('data-date').split('-')
+					calendarGo(
+						box.thematiqRoute,
+						new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])),
+					)
+				}
+			})
+		}
+		var routeKey = route.view + ymd(route.date)
+		if (box.thematiqRouteKey !== routeKey) {
+			box.thematiqRouteKey = routeKey
+			box.thematiqMonth = new Date(route.date.getFullYear(), route.date.getMonth(), 1)
+		}
+		box.thematiqRoute = route
+		var shown = box.thematiqMonth
+		var todayKey = ymd(new Date())
+		var key = routeKey + ymd(shown) + todayKey + locale
+		if (box.thematiqKey === key) {
+			return
+		}
+		box.thematiqKey = key
+
+		var name = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(shown)
+		box.setAttribute('aria-label', name)
+		box.firstChild.children[1].textContent = name
+		var firstDay = typeof window.firstDay === 'number' ? window.firstDay : 1
+		var weeks = monthWeeks(shown.getFullYear(), shown.getMonth(), firstDay)
+		var dayName = new Intl.DateTimeFormat(locale, { weekday: 'narrow' })
+		box.children[1].innerHTML = ''
+		weeks[0].forEach(function (date) {
+			var span = document.createElement('span')
+			span.textContent = dayName.format(date)
+			box.children[1].appendChild(span)
+		})
+		var long = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' })
+		var current = ymd(route.date)
+		box.lastChild.innerHTML = ''
+		weeks.forEach(function (days) {
+			var row = document.createElement('div')
+			var keys = days.map(ymd)
+			if (route.view === 'timeGridWeek' && keys.indexOf(current) !== -1) {
+				row.setAttribute('data-thematiq-shown', '')
+			}
+			days.forEach(function (date, index) {
+				var button = document.createElement('button')
+				button.type = 'button'
+				button.setAttribute('data-date', keys[index])
+				button.setAttribute('aria-label', long.format(date))
+				button.textContent = String(date.getDate())
+				if (date.getMonth() !== shown.getMonth()) {
+					button.setAttribute('data-thematiq-other', '')
+				}
+				if (keys[index] === todayKey) {
+					button.setAttribute('data-thematiq-today', '')
+				}
+				if (keys[index] === current) {
+					button.setAttribute('aria-current', 'date')
+				}
+				row.appendChild(button)
+			})
+			box.lastChild.appendChild(row)
+		})
+	}
+
+	/**
+	 * Whether this page is the app's own page with the app's sheet on it.
+	 *
+	 * @param {string} app The app id: mail, calendar or deck.
+	 * @param {string} layer The app layer the page's sheets name.
+	 * @return {boolean} True on that app's page with its sheet.
+	 * @spec openspec/specs/workplace-app-sheets/spec.md
+	 */
+	function onAppPage(app, layer) {
+		return (
+			layer === app
+			&& document.querySelector(
+				'#content.app-' + app + ', #content-vue.app-' + app,
+			) !== null
+		)
+	}
+
+	/**
+	 * Mark the input in use and set an app's words, on every page with the
+	 * light layout; keep Calendar's day names short and Deck's card faces drawn
+	 * on their own pages only.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-layout-draws-mail-calendar-and-deck-as-the-boards
+	 * @spec openspec/specs/workplace-app-sheets/spec.md
 	 */
 	function thematiqWorkplaceAppsMain() {
 		var root = document.documentElement
-		if (
-			getComputedStyle(root)
-				.getPropertyValue('--thematiq-workplace-apps')
-				.trim() !== '1'
-		) {
+		var style = getComputedStyle(root)
+		if (style.getPropertyValue('--thematiq-light-layout').trim() !== '1') {
 			return
 		}
-
-		if (typeof t === 'function') {
-			root.style.setProperty(
-				'--thematiq-mail-empty-title',
-				cssString(t('thematiq', 'Select a conversation')),
-			)
-			root.style.setProperty(
-				'--thematiq-calendar-new-event',
-				cssString(t('thematiq', 'New event')),
-			)
-		}
+		var layer = style.getPropertyValue('--thematiq-app-layer').trim()
 
 		document.addEventListener(
 			'pointerdown',
@@ -443,17 +718,42 @@
 			true,
 		)
 
-		var calendar =
-			document.querySelector(
-				'#content.app-calendar, #content-vue.app-calendar',
-			) !== null
-		var deck =
-			document.querySelector('#content.app-deck, #content-vue.app-deck')
-			!== null
+		var mail = onAppPage('mail', layer)
+		var calendar = onAppPage('calendar', layer)
+		var deck = onAppPage('deck', layer)
+		if (typeof t === 'function') {
+			if (mail) {
+				root.style.setProperty(
+					'--thematiq-mail-empty-title',
+					cssString(t('thematiq', 'Select a conversation')),
+				)
+			}
+			if (calendar) {
+				root.style.setProperty(
+					'--thematiq-calendar-new-event',
+					cssString(t('thematiq', 'New event')),
+				)
+				// The quick popover's field labels, as ClEventPopover writes them.
+				root.style.setProperty(
+					'--thematiq-calendar-label-title',
+					cssString(t('thematiq', 'Title')),
+				)
+				root.style.setProperty(
+					'--thematiq-calendar-label-calendar',
+					cssString(t('thematiq', 'Calendar')),
+				)
+			}
+		}
+
 		if (!calendar && !deck) {
 			return
 		}
-		var redraw = calendar ? shortenDays : drawDeckCards
+		var redraw = calendar
+			? function () {
+				shortenDays()
+				drawCalendarHead()
+			}
+			: drawDeckCards
 		redraw()
 		if (typeof MutationObserver === 'function') {
 			var queued = false

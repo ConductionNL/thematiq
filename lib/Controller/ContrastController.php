@@ -126,7 +126,7 @@ class ContrastController extends Controller {
 	 *
 	 * @return string|null The message, or null when both have the right shape.
 	 */
-	private function inputError(mixed $background, mixed $candidates): string|null {
+	private function inputError(mixed $background, mixed $candidates): ?string {
 		if (is_string($background) === false || $background === '') {
 			return 'background must be a non-empty string';
 		}
@@ -145,7 +145,7 @@ class ContrastController extends Controller {
 	 *
 	 * @return list<array{name: string, value: string, role: string}>|null The candidates, or null when one is malformed.
 	 */
-	private function normalisedCandidates(array $candidates): array|null {
+	private function normalisedCandidates(array $candidates): ?array {
 		$normalised = [];
 		foreach ($candidates as $candidate) {
 			if ($this->isCandidate(candidate: $candidate) === false) {

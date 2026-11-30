@@ -16,7 +16,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const PAGE = `
 	<section id="thematiq-page-header">
 		<h1 class="thematiq-page-header__title">Themes and appearance</h1>
-		<div class="thematiq-page-header__actions"></div>
+		<div id="thematiq-lead-line"></div>
+		<div class="thematiq-tab-actions" id="thematiq-tab-actions"></div>
 		<nav class="thematiq-page-header__crumbs"></nav>
 		<p class="thematiq-page-header__intro"></p>
 	</section>
@@ -94,7 +95,7 @@ describe('Own token sets panel', () => {
 		).toBe('Own token sets')
 		send('thematiq:custom-sets', { sets: SETS })
 		expect(
-			document.querySelector('.thematiq-page-header__intro').textContent,
+			document.querySelector('#thematiq-lead-line').textContent,
 		).toBe('3 own sets, 3 token sets in total')
 		expect(
 			document.querySelector('.thematiq-own-sets-panel__count').textContent,
@@ -150,10 +151,9 @@ describe('Own token sets panel', () => {
 		const tab = document.getElementById('nldesign-create-tab-colours')
 		const clicked = vi.fn()
 		tab.addEventListener('click', clicked)
-		const button = document.querySelector(
-			'.thematiq-page-header__actions button',
-		)
+		const button = document.querySelector('#thematiq-tab-actions button')
 		expect(button.textContent).toBe('Create house style')
+		expect(button.dataset.thematiqIcon).toBe('plus')
 		button.click()
 		expect(clicked).toHaveBeenCalled()
 		expect(document.activeElement.id).toBe('nldesign-brand-name')

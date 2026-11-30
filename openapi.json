@@ -2,7 +2,7 @@
     "openapi": "3.0.3",
     "info": {
         "title": "Thematiq",
-        "version": "1.2.44-unstable.20261125102054",
+        "version": "1.2.54-unstable.20261128123104",
         "description": "The JSON API of Thematiq, the theming app for Nextcloud: design token sets and their deprecations, app brands, document styles, workspace icons, contrast checks and the settings behind them.\n\nEvery path is served under `/api/v1/`, the version this document describes. The unversioned `/api/` paths keep working, are deprecated, and name their `/api/v1/` successor in a `Link` header next to a `Deprecation` header. Errors are RFC 9457 problem details (`application/problem+json`), and every response carries an `API-Version` header. Paths that implement an external standard keep the formats of that standard and are not described here.",
         "contact": {
             "name": "Conduction B.V.",
@@ -72,6 +72,10 @@
             "description": "The OpenAPI document that describes this API."
         },
         {
+            "name": "setup",
+            "description": "The first-time setup contract of ADR-042 (`/api/setup/status`, `/api/setup/action/{actionId}`), administrators only."
+        },
+        {
             "name": "shell-token",
             "description": "GET /api/shell-tokens: the active token set as eighteen shell roles and a logo, for a product that wears the same shell as this Nextcloud (the OpenProject plugin is the first)."
         },
@@ -82,6 +86,10 @@
         {
             "name": "workspace-icon",
             "description": "The two workspace images."
+        },
+        {
+            "name": "preferences",
+            "description": "Per-user preferences of the apps menu walkthrough."
         }
     ],
     "paths": {
@@ -459,6 +467,140 @@
                 }
             }
         },
+        "/preferences/{key}": {
+            "get": {
+                "operationId": "preferences-show",
+                "summary": "A walkthrough preference of the signed-in user",
+                "description": "The apps menu walkthrough's seen version or progress of the signed-in user (the nextcloud-vue preference contract). Any signed-in user; no user id.",
+                "tags": [
+                    "preferences"
+                ],
+                "parameters": [
+                    {
+                        "name": "key",
+                        "in": "path",
+                        "required": true,
+                        "description": "apps_menu_walkthrough_seen_version or apps_menu_walkthrough_seen_version-progress; any other key answers 404.",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "apps_menu_walkthrough_seen_version",
+                                "apps_menu_walkthrough_seen_version-progress"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "value": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "description": "The stored value, null when none."
+                                        }
+                                    },
+                                    "required": [
+                                        "value"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "preferences-update",
+                "summary": "Store a walkthrough preference of the signed-in user",
+                "description": "Store the apps menu walkthrough's seen version or progress of the signed-in user; an empty value removes it.",
+                "tags": [
+                    "preferences"
+                ],
+                "parameters": [
+                    {
+                        "name": "key",
+                        "in": "path",
+                        "required": true,
+                        "description": "apps_menu_walkthrough_seen_version or apps_menu_walkthrough_seen_version-progress; any other key answers 404.",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "apps_menu_walkthrough_seen_version",
+                                "apps_menu_walkthrough_seen_version-progress"
+                            ]
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "value": {
+                                        "type": "string",
+                                        "description": "The value, at most 1024 bytes; empty removes it."
+                                    }
+                                },
+                                "additionalProperties": false
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The value as stored.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "value": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "description": "The stored value, null when none."
+                                        }
+                                    },
+                                    "required": [
+                                        "value"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    }
+                }
+            }
+        },
         "/openapi.json": {
             "get": {
                 "operationId": "open-api-show",
@@ -496,6 +638,105 @@
                     },
                     "404": {
                         "$ref": "#/components/responses/Problem404"
+                    }
+                }
+            }
+        },
+        "/setup/action/{actionId}": {
+            "post": {
+                "operationId": "setup-action",
+                "summary": "Run a first-time setup action: apply or skip",
+                "description": "`apply` takes `{tokenSet, confirmRestricted, nextcloudThemeFollows, loginStyle, hideSlogan, menu}`, checks the whole request (400 naming the key, nothing stored; 403 `restricted_set_not_confirmed`), then writes each part and answers `{applied, failed, completed, status}`; 500 when a part failed. `skip` stores who skipped and when and changes nothing else. Any other action is 404. 423 under a configuration source. Administrators only: anyone else gets 403 from Nextcloud's middleware before the controller runs.",
+                "tags": [
+                    "setup"
+                ],
+                "parameters": [
+                    {
+                        "name": "actionId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "apply",
+                                "skip"
+                            ]
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": true
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "additionalProperties": true
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    }
+                }
+            }
+        },
+        "/setup/status": {
+            "get": {
+                "operationId": "setup-status",
+                "summary": "The first-time setup status (ADR-042)",
+                "description": "Answers `{version, completed, skipped, configured, steps, current}`: whether the setup was completed or skipped (the stored `{by, at}` record or false), whether the instance is configured, each step's `{done, detail}`, and the stored choices. Administrators only: anyone else gets 403 from Nextcloud's middleware before the controller runs.",
+                "tags": [
+                    "setup"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "additionalProperties": true
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
                     }
                 }
             }

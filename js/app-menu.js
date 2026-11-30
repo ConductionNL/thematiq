@@ -34,10 +34,13 @@
 		columns: 4,
 		rows: 6,
 		rowsAboveFold: 2,
-		showCreateActions: true,
+		showCreateButton: true,
+		showCreateRow: true,
 		showExternalApps: true,
 		shape: 'round',
 		tiles: false,
+		titles: true,
+		topBarTitles: false,
 		payoff: true,
 		iconSize: 'large',
 		iconColour: 'brand',
@@ -56,11 +59,26 @@
 	var TRIGGERS = '.app-menu__waffle, .app-menu__current-app'
 	var SVG_NS = 'http://www.w3.org/2000/svg'
 	var CREATE_ROW = 99900
+	// The shared name tooltip of icon-only entries and pins (apps-menu-show-titles):
+	// shown this long after the pointer rests, at once on keyboard focus.
+	var TIP_DELAY = 300
+	var TIP_HIDE = 120
+	var TIP = BLOCK + '__tooltip'
+	var TIP_TARGET = 'data-thematiq-tip'
 	var PINS_MAX = 5
 	var PINS = 'thematiq-app-pins'
 	var CREATE_MAX = 4
 	var CREATE_TRIES = 20
 	var TEMPLATES_URL = '/ocs/v2.php/apps/files/api/v1/templates'
+	// The apps menu walkthrough (apps-menu-walkthrough): its bundle under js/,
+	// the newest step's sinceVersion in src/walkthrough/apps-menu.json (a test
+	// keeps the two equal), the tour's id and the first-time setup wizard,
+	// while which no tour starts.
+	var TOUR_SCRIPT = 'vendor/menuWalkthrough.js'
+	var TOUR_LATEST = '1.2.49'
+	var TOUR_ID = 'apps-menu'
+	var TOUR_HOST = 'thematiq-menu-walkthrough'
+	var SETUP_WIZARD = '[data-thematiq-setup-wizard]'
 	var CHEVRON_DOWN = 'M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z'
 	var CHEVRON_UP = 'M7.41,15.41L12,10.83L16.59,15.41L18,14L12,8L6,14L7.41,15.41Z'
 	// The kinds of the Create row, in the row's order: the label key, the
@@ -484,7 +502,10 @@
 	 * bar's Quick add menu, js/header-create.js), so both list the same things
 	 * in the same order: `window.thematiqCreateActions.list()` resolves to
 	 * `{name, icon, run}` entries: the row's kinds, the other creators, then
-	 * Nextcloud's navigation actions. Empty while the setting is off.
+	 * Nextcloud's navigation actions. Shared while the Create button
+	 * (`showCreateButton`, read by Quick add as `button`) or the Create row
+	 * (`showCreateRow`) is on, so Quick add works without the row; with both
+	 * off nothing is shared and the templates API is never asked.
 	 * Announced with the `thematiq:create-actions` event.
 	 *
 	 * @param {object} menu The menu.
@@ -492,14 +513,17 @@
 	 */
 	function shareCreateActions(menu) {
 		var labels = menu.labels || {}
-		var on = text(labels, 'create') !== '' && settingsOf(menu).showCreateActions
+		var settings = settingsOf(menu)
+		var on = text(labels, 'create') !== ''
+		if (!on || (!settings.showCreateButton && !settings.showCreateRow)) {
+			window.thematiqCreateActions = undefined
+			return
+		}
 		window.thematiqCreateActions = {
+			button: settings.showCreateButton === true,
 			title: text(labels, 'create'),
 			failed: text(labels, 'createFailed'),
 			list: function () {
-				if (!on) {
-					return Promise.resolve([])
-				}
 				return creators().then(function (list) {
 					var row = rowCreators(list)
 					var entries = row.map(function (item) {
@@ -551,7 +575,8 @@
 	 * The Create row above the footer: New document, New spreadsheet, New
 	 * presentation and New whiteboard when an installed app offers them, and
 	 * More, which unfolds every creator and every Nextcloud navigation action.
-	 * Drawn once the creators are known; hidden when there are none.
+	 * Drawn once the creators are known; hidden when there are none, and
+	 * never drawn with `showCreateRow` off.
 	 *
 	 * @param {Element} grid The grid.
 	 * @param {object} menu The menu.
@@ -560,7 +585,7 @@
 	function createRow(grid, menu) {
 		var labels = menu.labels || {}
 		var off =
-			text(labels, 'create') === '' || !settingsOf(menu).showCreateActions
+			text(labels, 'create') === '' || !settingsOf(menu).showCreateRow
 		var heading = grid.querySelector(
 			':scope > [data-thematiq-row="create-title"]',
 		)
@@ -658,6 +683,25 @@
 			moreButton.setAttribute('aria-expanded', 'false')
 			moreButton.setAttribute('aria-controls', more.id)
 			bar.appendChild(moreButton)
+			createChipTitles(grid, !settingsOf(menu).titles)
+		})
+	}
+
+	/**
+	 * The Create row's chips icon only while titles are off; its More keeps
+	 * its text, it is not an app entry (apps-menu-show-titles).
+	 *
+	 * @param {Element} grid The grid.
+	 * @param {boolean} off Whether titles are off.
+	 * @return {void}
+	 * @spec openspec/specs/apps-menu-settings/spec.md
+	 */
+	function createChipTitles(grid, off) {
+		grid.querySelectorAll(
+			':scope > [data-thematiq-row="create"] > .' + BLOCK + '__create:not([aria-controls])',
+		).forEach(function (button) {
+			var label = button.querySelector('.' + BLOCK + '__create-label')
+			iconOnly(button, label ? label.textContent.trim() : '', '', off)
 		})
 	}
 
@@ -759,7 +803,8 @@
 	 */
 	function collect(grid, menu) {
 		var settings = settingsOf(menu)
-		var payoff = settings.payoff
+		// A payoff without a title reads as a stray line (REQ-TQMT-002).
+		var payoff = settings.payoff && settings.titles
 		var place = {}
 		var groups = Array.isArray(menu.groups) ? menu.groups : []
 		var n = 0
@@ -820,6 +865,8 @@
 			} else {
 				tile.removeAttribute('data-thematiq-work')
 			}
+			var label = tile.querySelector('.app-item__label')
+			iconOnly(tile, label ? label.textContent.trim() : '', '', !settings.titles)
 			entries.push({
 				key: key,
 				el: tile,
@@ -846,6 +893,11 @@
 				}
 			})
 		}
+		var note = text(menu.external || {}, 'note')
+		external.forEach(function (a) {
+			var label = a.querySelector('.app-item__label')
+			iconOnly(a, label ? label.textContent.trim() : '', note, !settings.titles)
+		})
 		external.forEach(function (a, i) {
 			entries.push({
 				key: a.getAttribute('data-thematiq-external'),
@@ -903,8 +955,260 @@
 	 * @spec openspec/specs/apps-menu-order/spec.md#requirement-a-person-orders-the-apps-menu
 	 */
 	function nameOf(el) {
+		var named = el.getAttribute('data-thematiq-name')
+		if (named) {
+			return named
+		}
 		var label = el.querySelector('.app-item__label')
 		return (label ? label.textContent : el.textContent).trim()
+	}
+
+	/**
+	 * Draw an entry as its icon alone, or as before (apps-menu-show-titles).
+	 * Icon only: the name is the entry's `aria-label` (an external app's ends
+	 * in its note, "(opens in a new tab)") and the shared tooltip's text; the
+	 * drawn name is taken out of the layout and the accessibility tree by the
+	 * menu's `data-titles="false"`, so a screen reader reads the name once.
+	 * Nextcloud's own tiles are Vue's nodes, so their label is never removed
+	 * from the DOM. `data-thematiq-name` keeps the name for nameOf().
+	 *
+	 * @param {Element} el The entry.
+	 * @param {string} name Its name.
+	 * @param {string} note A note the accessible name ends in, or ''.
+	 * @param {boolean} on Whether titles are off for this menu.
+	 * @return {void}
+	 * @spec openspec/specs/apps-menu-settings/spec.md
+	 */
+	function iconOnly(el, name, note, on) {
+		if (on && name !== '') {
+			el.setAttribute('aria-label', note !== '' ? name + ' (' + note + ')' : name)
+			el.setAttribute('data-thematiq-name', name)
+			el.setAttribute(TIP_TARGET, '')
+			return
+		}
+		if (el.hasAttribute(TIP_TARGET)) {
+			el.removeAttribute('aria-label')
+			el.removeAttribute('data-thematiq-name')
+			el.removeAttribute(TIP_TARGET)
+		}
+	}
+
+	/**
+	 * The one name tooltip of the page (apps-menu-show-titles): `role="tooltip"`,
+	 * never referenced with `aria-describedby` (it repeats the accessible
+	 * name, which a screen reader would then read twice). It lives on the
+	 * body, fixed, so it serves the open menu's entries and the top bar's
+	 * pins alike and stays inside the viewport.
+	 *
+	 * @return {HTMLElement} The tooltip.
+	 * @spec openspec/specs/apps-menu-settings/spec.md
+	 */
+	function tipEl() {
+		var el = document.getElementById(TIP)
+		if (el === null) {
+			el = document.createElement('div')
+			el.id = TIP
+			el.className = TIP
+			el.setAttribute('role', 'tooltip')
+			el.hidden = true
+			document.body.appendChild(el)
+		}
+		return el
+	}
+
+	/**
+	 * The entry or pin a node belongs to, when it shows the name tooltip. A
+	 * pin with its name drawn shows it only when the name is cut off, or when
+	 * a narrow bar hides the name and draws the pin as its icon.
+	 *
+	 * @param {EventTarget|null} node The node.
+	 * @return {Element|null} The entry or pin.
+	 * @spec openspec/specs/apps-menu-settings/spec.md
+	 */
+	function tipTarget(node) {
+		var el =
+			node && typeof node.closest === 'function'
+				? node.closest('[' + TIP_TARGET + ']')
+				: null
+		if (el === null) {
+			return null
+		}
+		var drawn = el.querySelector('.' + PINS + '__name')
+		if (
+			drawn !== null &&
+			window.getComputedStyle(drawn).display !== 'none' &&
+			drawn.scrollWidth <= drawn.clientWidth
+		) {
+			return null
+		}
+		return el
+	}
+
+	/**
+	 * Show the tooltip for an entry: below it, or above it when below would
+	 * leave the viewport, never over the entry and its focus ring.
+	 *
+	 * @param {Element} target The entry or pin.
+	 * @return {void}
+	 * @spec openspec/specs/apps-menu-settings/spec.md
+	 */
+	function showTip(target) {
+		var state = window.thematiqAppMenuTip
+		clearTimeout(state.timer)
+		var name = target.getAttribute('data-thematiq-name') || ''
+		if (name === '' || !target.isConnected) {
+			return
+		}
+		var el = tipEl()
+		el.textContent = name
+		el.hidden = false
+		state.target = target
+		var box = target.getBoundingClientRect()
+		var width = el.offsetWidth
+		var height = el.offsetHeight
+		var viewWidth = window.innerWidth || document.documentElement.clientWidth
+		var viewHeight = window.innerHeight || document.documentElement.clientHeight
+		var top = box.bottom + 4
+		if (top + height > viewHeight - 4) {
+			top = Math.max(4, box.top - height - 4)
+		}
+		var left = box.left + box.width / 2 - width / 2
+		left = Math.max(4, Math.min(left, viewWidth - width - 4))
+		el.style.top = Math.round(top) + 'px'
+		el.style.left = Math.round(left) + 'px'
+	}
+
+	/**
+	 * Hide the tooltip and forget its entry.
+	 *
+	 * @return {void}
+	 * @spec openspec/specs/apps-menu-settings/spec.md
+	 */
+	function hideTip() {
+		var state = window.thematiqAppMenuTip
+		if (!state) {
+			return
+		}
+		clearTimeout(state.timer)
+		state.target = null
+		var el = document.getElementById(TIP)
+		if (el !== null) {
+			el.hidden = true
+		}
+	}
+
+	/**
+	 * Whether a node has keyboard focus as the browser draws it.
+	 *
+	 * @param {Element} el The node.
+	 * @return {boolean} Whether it matches `:focus-visible`.
+	 * @spec openspec/specs/apps-menu-settings/spec.md
+	 */
+	function focusVisible(el) {
+		try {
+			return el.matches(':focus-visible')
+		} catch (e) {
+			return true
+		}
+	}
+
+	/**
+	 * Wire the tooltip once per page: it shows 300 ms after the pointer rests
+	 * on an icon-only entry or pin and at once on keyboard focus; it stays
+	 * while the pointer is on the entry or on the tooltip, or the entry has
+	 * focus (WCAG 1.4.13); it hides on leave, on a drag and when its entry is
+	 * gone; Escape hides it without moving focus, after a running walkthrough
+	 * (whose own Escape handler runs first and stops the key) and before the
+	 * menu would close.
+	 *
+	 * @return {void}
+	 * @spec openspec/specs/apps-menu-settings/spec.md
+	 */
+	function wireTips() {
+		var previous = window.thematiqAppMenuTip
+		if (previous && previous.off) {
+			previous.off()
+		}
+		var state = { timer: null, target: null, escape: false }
+		window.thematiqAppMenuTip = state
+		var later = function (fn, delay) {
+			clearTimeout(state.timer)
+			state.timer = setTimeout(fn, delay)
+		}
+		var onTip = function (node) {
+			var el = document.getElementById(TIP)
+			return el !== null && node instanceof Node && el.contains(node)
+		}
+		var keep = function (node) {
+			return (
+				onTip(node)
+				|| (state.target !== null && node instanceof Node && state.target.contains(node))
+			)
+		}
+		var handlers = {
+			mouseover: function (event) {
+				if (window.thematiqAppMenuDragging) {
+					return
+				}
+				var target = tipTarget(event.target)
+				if (target !== null && target !== state.target) {
+					later(function () {
+						showTip(target)
+					}, TIP_DELAY)
+				} else if (target !== null || onTip(event.target)) {
+					clearTimeout(state.timer)
+				}
+			},
+			mouseout: function (event) {
+				if (keep(event.relatedTarget) || (tipTarget(event.target) === null && !onTip(event.target))) {
+					return
+				}
+				later(function () {
+					if (state.target === null || document.activeElement !== state.target) {
+						hideTip()
+					}
+				}, TIP_HIDE)
+			},
+			focusin: function (event) {
+				var target = tipTarget(event.target)
+				if (target !== null && focusVisible(target)) {
+					showTip(target)
+				} else if (state.target !== null && target !== state.target) {
+					hideTip()
+				}
+			},
+			focusout: function (event) {
+				if (state.target !== null && event.target === state.target && !keep(event.relatedTarget)) {
+					hideTip()
+				}
+			},
+			keydown: function (event) {
+				var el = document.getElementById(TIP)
+				if (event.key !== 'Escape' || el === null || el.hidden) {
+					return
+				}
+				event.preventDefault()
+				event.stopImmediatePropagation()
+				state.escape = true
+				hideTip()
+			},
+			keyup: function (event) {
+				if (event.key === 'Escape' && state.escape) {
+					state.escape = false
+					event.preventDefault()
+					event.stopImmediatePropagation()
+				}
+			},
+			dragstart: hideTip,
+		}
+		Object.keys(handlers).forEach(function (type) {
+			window.addEventListener(type, handlers[type], true)
+		})
+		state.off = function () {
+			Object.keys(handlers).forEach(function (type) {
+				window.removeEventListener(type, handlers[type], true)
+			})
+		}
 	}
 
 	/**
@@ -927,6 +1231,7 @@
 		)
 		grid.style.setProperty('--thematiq-app-menu-rows', String(settings.rows))
 		grid.setAttribute('data-thematiq-shape', settings.shape)
+		grid.setAttribute('data-titles', settings.titles ? 'true' : 'false')
 		grid.setAttribute('data-thematiq-icon-size', settings.iconSize)
 		grid.setAttribute('data-thematiq-icon-colour', settings.iconColour)
 		if (settings.tiles) {
@@ -935,6 +1240,7 @@
 			grid.removeAttribute('data-thematiq-tiles')
 		}
 		var found = collect(grid, menu)
+		createChipTitles(grid, !settings.titles)
 		var list = sorted(found.entries, menu.order).filter(function (entry) {
 			var hidden = settings.hidden.indexOf(entry.key) !== -1
 			if (hidden) {
@@ -1035,6 +1341,7 @@
 		createRow(grid, menu)
 		footer(grid, menu, found.manage)
 		wire(grid, menu, save)
+		hooks(grid, menu)
 	}
 
 	/**
@@ -1384,6 +1691,7 @@
 				drag.moved = true
 				drag.el.setAttribute('data-thematiq-dragging', '')
 				window.thematiqAppMenuDragging = true
+				hideTip()
 			}
 			var bar = menu.pinBar
 			drag.overBar = !!bar && bar.over(event.clientX, event.clientY)
@@ -1680,7 +1988,11 @@
 					a.href = info.href
 					a.setAttribute('data-thematiq-pin', key)
 					a.setAttribute('aria-label', info.name)
-					a.title = info.name
+					// apps-menu-show-titles: the name next to the icon with
+					// topBarTitles on (the tooltip only when it is cut off),
+					// else the shared tooltip under the pin.
+					a.setAttribute('data-thematiq-name', info.name)
+					a.setAttribute(TIP_TARGET, '')
 					if (info.external) {
 						a.target = '_blank'
 						a.rel = 'noopener noreferrer'
@@ -1689,6 +2001,14 @@
 						a.setAttribute('aria-current', 'page')
 					}
 					a.appendChild(pinIcon(info))
+					if (settingsOf(menu).topBarTitles) {
+						var name = document.createElement('span')
+						name.className = PINS + '__name'
+						name.setAttribute('aria-hidden', 'true')
+						name.textContent = info.name
+						a.appendChild(name)
+						a.setAttribute('data-thematiq-titled', '')
+					}
 					el.insertBefore(a, drop && drop.parentNode === el ? drop : null)
 					if (key === focusKey) {
 						a.focus()
@@ -1699,7 +2019,58 @@
 				if (!bar.wired) {
 					bar.wired = true
 					wirePins(menu, bar, el)
+					if (typeof ResizeObserver === 'function') {
+						new ResizeObserver(function () {
+							bar.fold()
+						}).observe(el)
+					}
 				}
+				bar.fold()
+			},
+			/**
+			 * A narrow bar folds the pins that no longer fit (REVIEW-THEMATIQ
+			 * 16). In css/header-workplace.css the field counts as its
+			 * minimum (`contain: inline-size`) and the bar's end shrinks first
+			 * (factor 1000) but not under its content; with pins the bar's
+			 * start joins the bar's row (`display: contents`, over nldesign's
+			 * `display: flex !important`), so the pin row is the next part to
+			 * shrink, and it wraps a pin that no longer fits to a row it
+			 * clips. Here the row gets its pins' width, and a wrapped pin, or
+			 * one wider than the row, becomes inert, so focus and the accessibility
+			 * tree skip what cannot be seen. The app stays in the apps menu.
+			 * Hiding keeps its box, so the fold never changes the row's width.
+			 *
+			 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-lays-the-bar-out-as-dqkop
+			 */
+			fold: function () {
+				var el = nav()
+				if (el === null) {
+					return
+				}
+				var pins = el.querySelectorAll(':scope > a[data-thematiq-pin]')
+				var gap = parseFloat(getComputedStyle(el).columnGap) || 0
+				var natural = 0
+				Array.prototype.forEach.call(pins, function (a, i) {
+					natural += a.offsetWidth + (i > 0 ? gap : 0)
+				})
+				// The row is told its pins' width, the width it asks for and
+				// shrinks from when the bar is narrow.
+				var width = Math.ceil(natural) + 'px'
+				if (el.style.width !== width) {
+					el.style.width = width
+				}
+				var row = el.getBoundingClientRect()
+				Array.prototype.forEach.call(pins, function (a) {
+					var box = a.getBoundingClientRect()
+					var folded =
+						box.top >= row.bottom
+						|| box.right > row.right + 0.5
+						|| box.left < row.left - 0.5
+					if (folded !== a.hasAttribute('data-thematiq-folded')) {
+						a.toggleAttribute('data-thematiq-folded', folded)
+						a.inert = folded
+					}
+				})
 			},
 			toggle: function (key, name) {
 				if (bar.has(key)) {
@@ -1995,6 +2366,351 @@
 	}
 
 	/**
+	 * Mark the parts the walkthrough spotlights with `data-walkthrough-id`:
+	 * the grid button, the list, the More toggle when it shows, the first
+	 * entry, the pinned apps (the menu's corner of the bar when none is
+	 * pinned), the Create row when it shows and the Menu settings gear. A part
+	 * that is not drawn carries no id, so its optional step is skipped.
+	 *
+	 * @param {Element} grid The grid.
+	 * @param {object} menu The menu.
+	 * @spec openspec/specs/apps-menu-walkthrough/spec.md#requirement-the-apps-menu-has-a-walkthrough-with-one-step-per-feature-req-tqwt-001
+	 */
+	function hooks(grid, menu) {
+		if (!menu.walkthrough) {
+			return
+		}
+		var mark = function (id, el) {
+			document
+				.querySelectorAll('[data-walkthrough-id="' + id + '"]')
+				.forEach(function (other) {
+					if (other !== el) {
+						other.removeAttribute('data-walkthrough-id')
+					}
+				})
+			if (el && el.getAttribute('data-walkthrough-id') !== id) {
+				el.setAttribute('data-walkthrough-id', id)
+			}
+		}
+		var shown = function (el) {
+			return el !== null && !el.hasAttribute('data-thematiq-folded') ? el : null
+		}
+		mark('apps-menu-button', document.querySelector('.app-menu__waffle'))
+		mark('apps-menu-list', grid)
+		var toggle = grid.querySelector(':scope > [data-thematiq-row="toggle"]')
+		mark('apps-menu-more', shown(toggle))
+		var first = null
+		Array.prototype.forEach.call(grid.children, function (el) {
+			if (el.style && el.style.order === '100') {
+				first = el
+			}
+		})
+		mark('apps-menu-first-entry', first)
+		mark('apps-menu-pins', pinsOrCorner())
+		var create = grid.querySelector(':scope > [data-thematiq-row="create"]')
+		mark('apps-menu-create', shown(create))
+		mark('apps-menu-settings', grid.querySelector('.' + BLOCK + '__settings'))
+	}
+
+	/**
+	 * The pinned apps in the top bar, or the menu's corner of the bar when
+	 * none is pinned, where a pin lands.
+	 *
+	 * @return {Element|null}
+	 */
+	function pinsOrCorner() {
+		var pins = document.querySelector('nav.' + PINS)
+		return pins !== null && !pins.hidden
+			? pins
+			: document.querySelector('#header .app-menu, .header-start .app-menu')
+	}
+
+	/**
+	 * The version core of a version: `major.minor.patch`, '' for none.
+	 *
+	 * @param {string} version The version.
+	 * @return {string}
+	 */
+	function versionCore(version) {
+		var match = /^\s*v?(\d+)(?:\.(\d+))?(?:\.(\d+))?/.exec(String(version || ''))
+		return match ? [match[1], match[2] || '0', match[3] || '0'].join('.') : ''
+	}
+
+	/**
+	 * Whether version a is newer than version b.
+	 *
+	 * @param {string} a A version core.
+	 * @param {string} b A version core.
+	 * @return {boolean}
+	 */
+	function newer(a, b) {
+		var pa = a.split('.').map(Number)
+		var pb = b.split('.').map(Number)
+		for (var i = 0; i < 3; i++) {
+			if ((pa[i] || 0) !== (pb[i] || 0)) {
+				return (pa[i] || 0) > (pb[i] || 0)
+			}
+		}
+		return false
+	}
+
+	/**
+	 * The stored tour progress of this tour, or null.
+	 *
+	 * @param {object} state The menu's `walkthrough` state.
+	 * @return {object|null} `{tourId, stepId, index, immediate?}`.
+	 */
+	function tourProgress(state) {
+		var progress = null
+		try {
+			progress = JSON.parse(String(state.progress || 'null'))
+		} catch (e) {
+			return null
+		}
+		return progress && progress.tourId === TOUR_ID ? progress : null
+	}
+
+	/**
+	 * Whether a tour is due for this person, from the menu's initial state
+	 * alone: never seen, a step newer than the seen version and not newer
+	 * than the installed version, or progress left part-way.
+	 *
+	 * @param {object} state The menu's `walkthrough` state.
+	 * @return {boolean}
+	 * @spec openspec/specs/apps-menu-walkthrough/spec.md#requirement-the-tour-starts-on-the-first-open-of-the-apps-menu-req-tqwt-002
+	 */
+	function tourDue(state) {
+		if (tourProgress(state) !== null) {
+			return true
+		}
+		var seen = versionCore(state.seen)
+		var installed = versionCore(state.appVersion) || TOUR_LATEST
+		var latest = newer(TOUR_LATEST, installed) ? installed : TOUR_LATEST
+		return seen === '' || newer(latest, seen)
+	}
+
+	/**
+	 * The running walkthrough, or null.
+	 *
+	 * @return {object|null} window.thematiqMenuWalkthrough.
+	 */
+	function walkthrough() {
+		var w = window.thematiqMenuWalkthrough
+		return w && typeof w.start === 'function' ? w : null
+	}
+
+	/**
+	 * Whether the walkthrough runs on this page.
+	 *
+	 * @return {boolean}
+	 * @spec openspec/specs/apps-menu-walkthrough/spec.md#requirement-the-menu-keeps-working-while-the-tour-runs-req-tqwt-003
+	 */
+	function touring() {
+		var w = walkthrough()
+		return !!(w && typeof w.isRunning === 'function' && w.isRunning())
+	}
+
+	/**
+	 * Add the walkthrough's bundle to the page, once.
+	 *
+	 * @param {Function} done Called when it is there.
+	 */
+	function loadWalkthrough(done) {
+		if (walkthrough() !== null) {
+			done()
+			return
+		}
+		window.addEventListener('thematiq:menu-walkthrough-ready', function ready() {
+			window.removeEventListener('thematiq:menu-walkthrough-ready', ready)
+			done()
+		})
+		if (document.querySelector('script[data-thematiq-menu-walkthrough]') !== null) {
+			return
+		}
+		var script = document.createElement('script')
+		script.src = walkthroughSrc()
+		script.setAttribute('data-thematiq-menu-walkthrough', '')
+		var trusted = document.querySelector('script[nonce]')
+		script.nonce = trusted !== null ? trusted.nonce || '' : ''
+		document.head.appendChild(script)
+	}
+
+	/**
+	 * The address of the walkthrough's bundle.
+	 *
+	 * @return {string}
+	 */
+	function walkthroughSrc() {
+		return typeof OC !== 'undefined' && typeof OC.filePath === 'function'
+			? OC.filePath('thematiq', 'js', TOUR_SCRIPT)
+			: '/apps/thematiq/js/' + TOUR_SCRIPT
+	}
+
+	/**
+	 * Start the walkthrough over the open menu, inside the menu's popover, so
+	 * a press on the tour's card is a press inside the menu and never closes it.
+	 *
+	 * @param {object} menu The menu.
+	 * @param {string} mode `auto` or `replay`.
+	 * @spec openspec/specs/apps-menu-walkthrough/spec.md#requirement-the-tour-starts-on-the-first-open-of-the-apps-menu-req-tqwt-002
+	 */
+	function startWalkthrough(menu, mode) {
+		var state = menu.walkthrough
+		state.requested = true
+		loadWalkthrough(function () {
+			var w = walkthrough()
+			var grid = document.querySelector('.app-menu__grid')
+			if (w === null || grid === null) {
+				state.requested = false
+				return
+			}
+			if (typeof window.thematiqAppMenuHold === 'function') {
+				window.thematiqAppMenuHold()
+			}
+			var container =
+				grid.closest('.v-popper__popper')
+				|| grid.closest('.app-menu__popover')
+				|| document.body
+			var started = w.start({
+				mode: mode,
+				state: state,
+				container: container,
+				// The Create row draws once Nextcloud's templates have answered,
+				// often after the tour starts: it counts when the menu has it on.
+				parts: {
+					'apps-menu-create': settingsOf(menu).showCreateRow === true,
+				},
+				onEnd: function () {
+					state.seen = versionCore(state.appVersion) || TOUR_LATEST
+					state.progress = ''
+				},
+			})
+			if (!started) {
+				state.requested = false
+			}
+		})
+	}
+
+	/**
+	 * On the first open of the menu with a tour due, start it: never on page
+	 * load, never twice on one page, never while the first-time setup wizard
+	 * is open.
+	 *
+	 * @param {object} menu The menu.
+	 * @param {boolean} open Whether the menu is open.
+	 * @spec openspec/specs/apps-menu-walkthrough/spec.md#requirement-the-tour-starts-on-the-first-open-of-the-apps-menu-req-tqwt-002
+	 */
+	function maybeWalkthrough(menu, open) {
+		if (open && mayStart(menu.walkthrough)) {
+			startWalkthrough(menu, 'auto')
+		}
+	}
+
+	/**
+	 * Whether a tour may start on its own now.
+	 *
+	 * @param {object} state The menu's `walkthrough` state.
+	 * @return {boolean}
+	 */
+	function mayStart(state) {
+		return !state.requested && !touring() && tourDue(state) && !wizardOpen()
+	}
+
+	/**
+	 * Whether the first-time setup wizard is open on the page.
+	 *
+	 * @return {boolean}
+	 */
+	function wizardOpen() {
+		return document.querySelector(SETUP_WIZARD) !== null
+	}
+
+	/**
+	 * Replay the whole tour: open the menu, then start at the first step.
+	 * Called from Menu settings and from the account menu.
+	 *
+	 * @param {object} menu The menu.
+	 * @spec openspec/specs/apps-menu-walkthrough/spec.md#requirement-the-tour-can-be-replayed-req-tqwt-006
+	 */
+	function replayWalkthrough(menu) {
+		if (touring()) {
+			return
+		}
+		var tries = 0
+		var begin = function () {
+			var button = document.querySelector('.app-menu__waffle')
+			if (button === null || tries++ > 10) {
+				return
+			}
+			if (menuDrawn(button)) {
+				startWalkthrough(menu, 'replay')
+				return
+			}
+			if (button.getAttribute('aria-expanded') !== 'true') {
+				button.click()
+			}
+			// The menu draws a frame after the click.
+			setTimeout(begin, 100)
+		}
+		begin()
+	}
+
+	/**
+	 * Give the page the replay entry point, and note whether the first-time
+	 * setup asked for the tour at once ("Start the apps menu walkthrough"):
+	 * then the menu opens by itself once the page is drawn.
+	 *
+	 * @param {object} menu The menu.
+	 * @spec openspec/specs/apps-menu-walkthrough/spec.md#requirement-the-tour-starts-on-the-first-open-of-the-apps-menu-req-tqwt-002
+	 */
+	function prepareWalkthrough(menu) {
+		if (!menu.walkthrough || typeof menu.walkthrough !== 'object') {
+			return
+		}
+		window.thematiqAppMenuReplay = function () {
+			replayWalkthrough(menu)
+		}
+		var progress = tourProgress(menu.walkthrough)
+		menu.walkthrough.immediate = !!(progress && progress.immediate === true)
+	}
+
+	/**
+	 * Whether the menu is open and drawn.
+	 *
+	 * @param {Element} button The grid button.
+	 * @return {boolean}
+	 */
+	function menuDrawn(button) {
+		return (
+			button.getAttribute('aria-expanded') === 'true'
+			&& document.querySelector('.app-menu__grid') !== null
+		)
+	}
+
+	/**
+	 * After each scan of the page: open the menu for an immediate tour, and
+	 * start a due tour on an open menu.
+	 *
+	 * @param {object} menu The menu.
+	 * @spec openspec/specs/apps-menu-walkthrough/spec.md#requirement-the-tour-starts-on-the-first-open-of-the-apps-menu-req-tqwt-002
+	 */
+	function walkthroughOnScan(menu) {
+		var waffle = document.querySelector('.app-menu__waffle')
+		if (!menu.walkthrough || waffle === null) {
+			return
+		}
+		var open = waffle.getAttribute('aria-expanded') === 'true'
+		if (menu.walkthrough.immediate && !open && !wizardOpen()) {
+			// Outside this scan, so the watcher sees the menu draw.
+			setTimeout(function () {
+				waffle.click()
+			}, 0)
+		}
+		menu.walkthrough.immediate = false
+		maybeWalkthrough(menu, menuDrawn(waffle))
+	}
+
+	/**
 	 * Hover to open, click to pin. Nextcloud 33 and 34 open the menu on a
 	 * click only; the fork's Nextcloud 35 opens it on hover itself
 	 * (`.app-menu__trigger` exists there) but closes a click-opened menu when
@@ -2039,6 +2755,15 @@
 			TRIGGERS
 			+ ', .app-menu, .app-menu__popover, .app-menu__trigger, .'
 			+ PINS
+			+ ', .'
+			+ TOUR_HOST
+		// The walkthrough holds the menu open: as if the person clicked it.
+		window.thematiqAppMenuHold = function () {
+			clearTimeout(closeTimer)
+			peek = false
+			pinned = true
+			document.documentElement.removeAttribute(PEEK)
+		}
 
 		var waffle = function () {
 			return document.querySelector('.app-menu__waffle')
@@ -2116,12 +2841,53 @@
 			}
 			clearTimeout(closeTimer)
 			closeTimer = setTimeout(function () {
-				if (peek && !pinned && isOpen() && !window.thematiqAppMenuDragging) {
+				if (
+					peek
+					&& !pinned
+					&& isOpen()
+					&& !window.thematiqAppMenuDragging
+					&& !touring()
+				) {
 					toggle()
 				}
 				peek = false
 			}, HOVER_CLOSE)
 		})
+		// While the walkthrough runs, Escape closes the tour first and leaves
+		// the menu open; the popover would otherwise close on the same key.
+		var escapeTaken = false
+		window.addEventListener(
+			'keyup',
+			function (event) {
+				if (event.key === 'Escape' && escapeTaken) {
+					escapeTaken = false
+					event.preventDefault()
+					event.stopImmediatePropagation()
+				}
+			},
+			true,
+		)
+		window.addEventListener(
+			'keydown',
+			function (event) {
+				if (event.key !== 'Escape' || !touring()) {
+					return
+				}
+				event.preventDefault()
+				event.stopImmediatePropagation()
+				escapeTaken = true
+				walkthrough().close()
+				var grid = document.querySelector('.app-menu__grid')
+				var focusable =
+					grid !== null
+						? grid.querySelector('[data-walkthrough-id="apps-menu-first-entry"]')
+						: null
+				if (focusable !== null && typeof focusable.focus === 'function') {
+					focusable.focus()
+				}
+			},
+			true,
+		)
 		window.addEventListener(
 			'click',
 			function (event) {
@@ -2130,6 +2896,12 @@
 					|| !event.target.closest
 					|| event.target.closest(TRIGGERS) === null
 				) {
+					return
+				}
+				// The grid button does not close the menu under the tour.
+				if (touring() && isOpen()) {
+					event.preventDefault()
+					event.stopImmediatePropagation()
 					return
 				}
 				clearTimeout(openTimer)
@@ -2245,6 +3017,7 @@
 	 * Watch for the menu to open and arrange it.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-the-shape-applies-to-every-icon-of-the-apps-menu-and-the-top-bar-req-tqms-001
 	 */
 	function thematiqAppMenuMain() {
 		if (
@@ -2263,14 +3036,20 @@
 		if (!menu || typeof menu !== 'object') {
 			return
 		}
-		if (settingsOf(menu).style === 'classic') {
+		var settings = settingsOf(menu)
+		if (settings.style === 'classic') {
 			classic(menu)
 			return
 		}
+		// On the root, so the top bar's icon buttons follow the shape too.
+		document.documentElement.setAttribute('data-thematiq-shape', settings.shape)
 		var save = saver(menu)
 		opening()
+		// After opening(): the walkthrough's Escape runs before the tooltip's.
+		wireTips()
 		menu.pinBar = pinBar(menu)
 		shareCreateActions(menu)
+		prepareWalkthrough(menu)
 
 		var busy = false
 		var scan = function () {
@@ -2285,6 +3064,11 @@
 					.forEach(function (grid) {
 						arrange(grid, menu, save)
 					})
+				walkthroughOnScan(menu)
+				var tip = window.thematiqAppMenuTip
+				if (tip && tip.target !== null && (!tip.target.isConnected || tip.target.closest('[data-thematiq-folded]') !== null)) {
+					hideTip()
+				}
 			} finally {
 				// The script's own changes are mutations too: drop them, or the
 				// watcher would call scan again for ever.

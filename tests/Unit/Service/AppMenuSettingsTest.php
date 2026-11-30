@@ -217,6 +217,130 @@ final class AppMenuSettingsTest extends TestCase {
 	}//end testResetClearsTheScope()
 
 	/**
+	 * Both create switches ship on, are personal keys, and a person's value wins over the
+	 * administrator's: Anna turns the Create row back on, Bob keeps the administrator's off.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-the-create-button-and-the-create-row-switch-on-and-off-independently-req-tqqt-001
+	 */
+	public function testAPersonsCreateSwitchesWinOverTheAdministrators(): void {
+		$settings = $this->settings();
+		$shipped = $settings->effective(userId: 'bob');
+		$this->assertTrue(condition: $shipped['showCreateButton']);
+		$this->assertTrue(condition: $shipped['showCreateRow']);
+		$this->assertArrayNotHasKey(key: 'showCreateActions', array: $shipped);
+
+		$settings->saveDefaults(values: ['showCreateRow' => false, 'showCreateButton' => false], known: []);
+		$stored = $settings->saveOverrides(userId: 'anna', values: ['showCreateRow' => true, 'showCreateButton' => 'true'], known: []);
+		$this->assertSame(expected: ['showCreateRow' => true, 'showCreateButton' => true], actual: $stored);
+
+		$anna = $settings->effective(userId: 'anna');
+		$bob = $settings->effective(userId: 'bob');
+		$this->assertTrue(condition: $anna['showCreateRow']);
+		$this->assertTrue(condition: $anna['showCreateButton']);
+		$this->assertFalse(condition: $bob['showCreateRow']);
+		$this->assertFalse(condition: $bob['showCreateButton']);
+
+		// Null follows the administrator again; reset clears both with the other personal keys.
+		$settings->saveOverrides(userId: 'anna', values: ['showCreateButton' => null], known: []);
+		$this->assertFalse(condition: $settings->effective(userId: 'anna')['showCreateButton']);
+		$this->assertTrue(condition: $settings->effective(userId: 'anna')['showCreateRow']);
+		$settings->resetOverrides(userId: 'anna');
+		$this->assertFalse(condition: $settings->effective(userId: 'anna')['showCreateRow']);
+		$this->assertSame(expected: [], actual: $this->user['anna']);
+
+		// A person may not send the former key.
+		$this->expectException(exception: InvalidArgumentException::class);
+		$settings->saveOverrides(userId: 'anna', values: ['showCreateActions' => true], known: []);
+	}//end testAPersonsCreateSwitchesWinOverTheAdministrators()
+
+	/**
+	 * The contacts menu switch ships on, is a personal key, and a person's value wins over the
+	 * administrator's: the administrator switches it off, Anna switches it on for herself, Bob keeps
+	 * the administrator's off; null and reset follow the administrator again.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-the-contacts-menu-in-the-top-bar-switches-off-for-a-person-req-tqcm-001
+	 */
+	public function testAPersonsContactsMenuSwitchWinsOverTheAdministrators(): void {
+		$settings = $this->settings();
+		$this->assertTrue(condition: $settings->effective(userId: 'bob')['showContactsMenu']);
+
+		$settings->saveDefaults(values: ['showContactsMenu' => false], known: []);
+		$stored = $settings->saveOverrides(userId: 'anna', values: ['showContactsMenu' => 'true'], known: []);
+		$this->assertSame(expected: ['showContactsMenu' => true], actual: $stored);
+		$this->assertTrue(condition: $settings->effective(userId: 'anna')['showContactsMenu']);
+		$this->assertFalse(condition: $settings->effective(userId: 'bob')['showContactsMenu']);
+
+		$settings->saveOverrides(userId: 'anna', values: ['showContactsMenu' => null], known: []);
+		$this->assertFalse(condition: $settings->effective(userId: 'anna')['showContactsMenu']);
+		$settings->saveOverrides(userId: 'anna', values: ['showContactsMenu' => true], known: []);
+		$settings->resetOverrides(userId: 'anna');
+		$this->assertFalse(condition: $settings->effective(userId: 'anna')['showContactsMenu']);
+		$this->assertSame(expected: [], actual: $this->user['anna']);
+
+		// Only true or false.
+		$this->expectException(exception: InvalidArgumentException::class);
+		$settings->saveOverrides(userId: 'anna', values: ['showContactsMenu' => 'sometimes'], known: []);
+	}//end testAPersonsContactsMenuSwitchWinsOverTheAdministrators()
+
+	/**
+	 * Scenario: an administrator who switched create actions off keeps both off. The move runs
+	 * once, keeps a new key that is already stored, and removes the old one; reset removes it too.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-the-former-create-switch-moves-into-the-two-new-switches-req-tqqt-002
+	 */
+	public function testTheFormerCreateSwitchMovesIntoBothNewSwitches(): void {
+		$settings = $this->settings();
+		$this->assertFalse(condition: $settings->moveFormerCreateSwitch());
+
+		$this->app['menu.showCreateActions'] = 'false';
+		$this->assertTrue(condition: $settings->moveFormerCreateSwitch());
+		$this->assertSame(expected: ['menu.showCreateButton' => 'false', 'menu.showCreateRow' => 'false'], actual: $this->app);
+		$this->assertFalse(condition: $settings->effective(userId: 'bob')['showCreateRow']);
+		$this->assertFalse(condition: $settings->moveFormerCreateSwitch());
+
+		$this->app = ['menu.showCreateActions' => 'false', 'menu.showCreateRow' => 'true'];
+		$settings->moveFormerCreateSwitch();
+		$this->assertSame(expected: ['menu.showCreateRow' => 'true', 'menu.showCreateButton' => 'false'], actual: $this->app);
+
+		$this->app = ['menu.showCreateActions' => '"nonsense"'];
+		$settings->moveFormerCreateSwitch();
+		$this->assertSame(expected: [], actual: $this->app);
+
+		$this->app = ['menu.showCreateActions' => 'false', 'menu.columns' => '3'];
+		$settings->resetDefaults();
+		$this->assertSame(expected: [], actual: $this->app);
+	}//end testTheFormerCreateSwitchMovesIntoBothNewSwitches()
+
+	/**
+	 * Scenario: the old key on a save sets both, and is never stored; a new key sent beside it wins.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-the-former-create-switch-moves-into-the-two-new-switches-req-tqqt-002
+	 */
+	public function testTheFormerCreateSwitchOnASaveSetsBoth(): void {
+		$settings = $this->settings();
+		$stored = $settings->saveDefaults(values: ['showCreateActions' => false], known: []);
+		$this->assertSame(expected: ['showCreateButton' => false, 'showCreateRow' => false], actual: $stored);
+		$this->assertSame(expected: ['menu.showCreateButton' => 'false', 'menu.showCreateRow' => 'false'], actual: $this->app);
+
+		$settings->saveDefaults(values: ['showCreateActions' => false, 'showCreateRow' => true], known: []);
+		$this->assertSame(expected: 'true', actual: $this->app['menu.showCreateRow']);
+		$this->assertSame(expected: 'false', actual: $this->app['menu.showCreateButton']);
+		$this->assertArrayNotHasKey(key: 'menu.showCreateActions', array: $this->app);
+		$this->assertSame(
+			expected: ['showCreateRow' => true, 'columns' => 3],
+			actual: AppMenuSettings::withoutFormerCreateSwitch(values: ['showCreateRow' => true, 'columns' => 3])
+		);
+	}//end testTheFormerCreateSwitchOnASaveSetsBoth()
+
+	/**
 	 * Scenario: an external app needs a title, an https address with a host and a known icon.
 	 *
 	 * @return void
@@ -246,4 +370,73 @@ final class AppMenuSettingsTest extends TestCase {
 		$this->assertNull(actual: AppMenuExternalApp::cleanList(apps: [self::app(id: 'same'), self::app(id: 'same')]));
 		$this->assertSame(expected: 'external-ok', actual: AppMenuExternalApp::key(app: ['id' => 'ok']));
 	}//end testAnExternalAppIsChecked()
+
+	/**
+	 * Show titles ships on and Show titles in the top bar off; the administrator's value wins; both
+	 * are switches, and neither is a person's key.
+	 *
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-show-titles-is-a-theming-choice-of-the-administrator-req-tqmt-001
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-show-titles-in-the-top-bar-is-a-theming-choice-of-the-administrator-req-tqmt-005
+	 *
+	 * @return void
+	 */
+	public function testTitlesAndTopBarTitlesAreTheAdministratorsSwitches(): void {
+		$shipped = $this->settings()->effective(userId: 'anna');
+		$this->assertTrue(condition: $shipped['titles']);
+		$this->assertFalse(condition: $shipped['topBarTitles']);
+
+		$this->settings()->saveDefaults(values: ['titles' => false, 'topBarTitles' => true], known: []);
+		$this->assertSame(expected: 'false', actual: $this->app['menu.titles']);
+		$this->assertSame(expected: 'true', actual: $this->app['menu.topBarTitles']);
+		$effective = $this->settings()->effective(userId: 'anna');
+		$this->assertFalse(condition: $effective['titles']);
+		$this->assertTrue(condition: $effective['topBarTitles']);
+
+		foreach (['titles', 'topBarTitles'] as $key) {
+			try {
+				$this->settings()->saveOverrides(userId: 'anna', values: [$key => true], known: []);
+				$this->fail(message: $key . ' is not a person\'s key');
+			} catch (InvalidArgumentException $e) {
+				$this->assertSame(expected: $key, actual: $e->getMessage());
+			}
+
+			try {
+				$this->settings()->saveDefaults(values: [$key => 'yes'], known: []);
+				$this->fail(message: $key . ' takes true or false only');
+			} catch (InvalidArgumentException $e) {
+				$this->assertStringContainsString(needle: $key, haystack: $e->getMessage());
+			}
+		}
+
+		$this->settings()->saveDefaults(values: ['titles' => null], known: []);
+		$this->assertArrayNotHasKey(key: 'menu.titles', array: $this->app);
+		$this->assertTrue(condition: $this->settings()->effective(userId: null)['titles']);
+	}//end testTitlesAndTopBarTitlesAreTheAdministratorsSwitches()
+
+	/**
+	 * Until the repair step moved it, the older `show_menu_labels` stands in for Show titles in the
+	 * top bar; a stored `menu.topBarTitles` wins; a save of the key and a reset for everyone remove
+	 * the older value.
+	 *
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-show-titles-in-the-top-bar-is-a-theming-choice-of-the-administrator-req-tqmt-005
+	 *
+	 * @return void
+	 */
+	public function testTheOlderMenuLabelsOptionStandsInForTopBarTitles(): void {
+		$this->app['show_menu_labels'] = '1';
+		$this->assertTrue(condition: $this->settings()->effective(userId: null)['topBarTitles']);
+		$this->assertSame(expected: ['topBarTitles' => true], actual: $this->settings()->defaults());
+
+		$this->app['menu.topBarTitles'] = 'false';
+		$this->assertFalse(condition: $this->settings()->effective(userId: null)['topBarTitles']);
+
+		$this->settings()->saveDefaults(values: ['topBarTitles' => true], known: []);
+		$this->assertArrayNotHasKey(key: 'show_menu_labels', array: $this->app);
+
+		$this->app['show_menu_labels'] = '1';
+		$this->settings()->resetDefaults();
+		$this->assertArrayNotHasKey(key: 'show_menu_labels', array: $this->app);
+		$this->assertArrayNotHasKey(key: 'menu.topBarTitles', array: $this->app);
+		$this->assertFalse(condition: $this->settings()->effective(userId: null)['topBarTitles']);
+	}//end testTheOlderMenuLabelsOptionStandsInForTopBarTitles()
 }//end class

@@ -40,9 +40,10 @@ final class AppMenuDialogLabels {
 	 * @SuppressWarnings(PHPMD.ExcessiveMethodLength) - a list of texts, one per line.
 	 *
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-the-menu-settings-dialog
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-the-create-button-and-the-create-row-switch-on-and-off-independently-req-tqqt-001
 	 */
 	public static function labels(IL10N $l): array {
-		return [
+		return self::createLabels(l: $l) + self::titleLabels(l: $l) + [
 			'title' => $l->t('Menu settings'),
 			'close' => $l->t('Close'),
 			'scope' => $l->t('Set for'),
@@ -88,8 +89,6 @@ final class AppMenuDialogLabels {
 			'moreApps' => $l->t('More'),
 			'gridPreview' => $l->t('Preview: {columns} columns, {fold} rows above More, {rows} rows in total. More scrolls.'),
 			'sections' => $l->t('Sections'),
-			'showCreateActions' => $l->t('Show create actions'),
-			'showCreateActionsHelp' => $l->t('The Create row at the bottom of the menu.'),
 			'showExternalApps' => $l->t('Show external apps'),
 			'showExternalAppsHelp' => $l->t('The External apps section under the apps.'),
 			'manageApps' => $l->t('Manage apps'),
@@ -164,4 +163,47 @@ final class AppMenuDialogLabels {
 			'withoutTiles' => $l->t('without tiles'),
 		];
 	}//end labels()
+
+	/**
+	 * The labels and notes of the two create switches and the contacts menu switch in
+	 * Configuration, Sections.
+	 *
+	 * @param IL10N $l The language of this request.
+	 *
+	 * @return array<string, string> The labels, by key.
+	 *
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-the-create-button-and-the-create-row-switch-on-and-off-independently-req-tqqt-001
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-the-contacts-menu-in-the-top-bar-switches-off-for-a-person-req-tqcm-001
+	 */
+	private static function createLabels(IL10N $l): array {
+		return [
+			'showCreateButton' => $l->t('Create button in the top bar'),
+			'showCreateButtonHelp' => $l->t('The plus button before the notifications, on every page.'),
+			'showCreateRow' => $l->t('Create row in the apps menu'),
+			'showCreateRowHelp' => $l->t('The Create row at the bottom of the menu.'),
+			'showContactsMenu' => $l->t('Contacts button in the top bar'),
+			'showContactsMenuHelp' => $l->t('The address book next to the notifications. Off: the button disappears, the Contacts app stays in the menu.'),
+			'createSwitchesPersonal' => $l->t('People can change these for themselves in Menu settings.'),
+		];
+	}//end createLabels()
+
+	/**
+	 * The texts of Show titles and Show titles in the top bar (apps-menu-show-titles).
+	 *
+	 * @param IL10N $l The app's translations.
+	 *
+	 * @return array<string, string> Key to text.
+	 *
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-menu-settings-and-the-setup-wizard-offer-show-titles-req-tqmt-004
+	 */
+	private static function titleLabels(IL10N $l): array {
+		return [
+			'titles' => $l->t('Show titles'),
+			'titlesHelp' => $l->t('The name of the app under or next to the icon. Off: icons only, the name appears as a tooltip.'),
+			'topBarTitles' => $l->t('Show titles in the top bar'),
+			'topBarTitlesHelp' => $l->t('The name next to the icon of every pinned app in the top bar. Off: icons only, the name appears as a tooltip.'),
+			'payoffNeedsTitles' => $l->t('Only with Show titles.'),
+			'withoutTitles' => $l->t('without titles'),
+		];
+	}//end titleLabels()
 }//end class

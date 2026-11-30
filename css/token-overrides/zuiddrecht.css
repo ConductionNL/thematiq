@@ -137,10 +137,12 @@ div.guest-box.login-box::after {
 	color: var(--nldesign-color-link-hover) !important;
 }
 
-/* The greeting (DqDashboard: 32px, an h2 the heading token would hold at 30).
-   A heading with the greeting on a line under it keeps its own 26px (LpVandaag). */
+/* The greeting on the page ground (DqDashboard: 32px, an h2 the heading token
+   would hold at 30). A heading with the greeting on a line under it keeps its
+   own 26px (LpVandaag), and a header on its own band keeps the library's size
+   (LpDemoKcc "Klantcontactcentrum", 22px). */
 #app-content-vue
-	.cn-header-widget:not(.cn-header-widget--greeting-line)
+	.cn-header-widget--ground:not(.cn-header-widget--greeting-line)
 	.cn-header-widget__title {
 	font-size: 32px !important;
 	letter-spacing: -0.01em;
@@ -371,7 +373,13 @@ body:not(#body-login) {
 	padding: 0 10px 4px;
 }
 
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-caption:first-child,
+/* Only a caption that opens the navigation or its list starts at the top:
+ * Calendar wraps each caption in a list of its own, where `:first-child`
+ * alone would glue it to the group above. */
+:is(#content, #content-vue)
+	#app-navigation-vue
+	:is(.app-navigation__body, .app-navigation-list)
+	> .app-navigation-caption:first-child,
 :is(#content, #content-vue)
 	#app-navigation-vue
 	.app-navigation-list__highlight

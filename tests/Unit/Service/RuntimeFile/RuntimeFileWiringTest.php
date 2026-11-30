@@ -479,6 +479,7 @@ class RuntimeFileWiringTest extends TestCase {
 		$allowed = [
 			'Service/RuntimeFile/DirectoryRuntimeFileStore.php' => 'the store tests and the build script use; never wired in the container',
 			'Service/RuntimeFile/RuntimeFileLocator.php' => 'a temporary copy from ITempManager, for core APIs that only take a path',
+			'Service/FaviconRasteriser.php' => 'the PNG of an SVG favicon, in a temporary file from ITempManager, for core\'s image slot',
 			'Repair/MoveRuntimeFilesToAppData.php' => 'removes an older install\'s runtime files from the app directory',
 			'Command/ComplianceReport.php' => 'writes the report to the path the admin passes on the command line',
 			'Command/ConfigExport.php' => 'writes the export to the path the admin passes on the command line',

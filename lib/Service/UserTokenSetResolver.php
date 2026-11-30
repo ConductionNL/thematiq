@@ -103,7 +103,7 @@ class UserTokenSetResolver {
 	 *
 	 * @return string|null The token set id, or null when none matches.
 	 */
-	private function mappedSet(array $groups): string|null {
+	private function mappedSet(array $groups): ?string {
 		foreach ($this->groupTheming->getMapping() as $entry) {
 			if (in_array($entry['group'], $groups, true) === true
 				&& $this->tokenSets->isValidTokenSet(tokenSetId: $entry['tokenSet']) === true

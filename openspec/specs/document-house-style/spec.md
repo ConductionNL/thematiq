@@ -24,6 +24,14 @@ The app MUST provide a document house style profile with the organisation name, 
 - WHEN a signed-in user requests the profile
 - THEN the font entries MUST name the family and carry no font file URL
 
+#### Scenario: A set without a heading font reports its body font for headings
+
+@e2e exclude API, not a page; proven by tests/Unit/Service/DocumentStyleServiceTest.php::testASetWithoutAHeadingFontGivesTheBodyFont
+
+- GIVEN an active set that declares no heading font and no uploaded heading font
+- WHEN the profile is read
+- THEN the heading font entry MUST equal the body font entry, since headings are then set in the body font
+
 ### Requirement: Fleet apps read the profile in-process or over HTTP
 
 The profile MUST be available to other apps on the same server through `OCA\Thematiq\Service\DocumentStyleService`, and to signed-in users through `GET /apps/thematiq/api/document-style` (`#[NoAdminRequired]`). Both MUST return the same values. The endpoint MUST NOT answer without a session.

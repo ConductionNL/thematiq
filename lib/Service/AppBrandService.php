@@ -125,7 +125,7 @@ class AppBrandService {
 	 *
 	 * @throws AppBrandException 403 for a restricted set nobody confirmed.
 	 */
-	private function assertMayApply(string $tokenSet, string|null $current): void {
+	private function assertMayApply(string $tokenSet, ?string $current): void {
 		try {
 			$this->tokenSets->licenceGate()->assertMayApply(tokenSetId: $tokenSet, alreadyApplied: $current);
 		} catch (RestrictedSetNotConfirmedException $e) {
@@ -214,7 +214,7 @@ class AppBrandService {
 	 *
 	 * @spec openspec/specs/per-app-theming/spec.md
 	 */
-	public function brandFor(string|null $appId): array|null {
+	public function brandFor(?string $appId): ?array {
 		if ($appId === null || $appId === '') {
 			return null;
 		}
@@ -234,7 +234,7 @@ class AppBrandService {
 	 *
 	 * @return array<string, mixed>|null The brand, or null when there is none or it is stale.
 	 */
-	private function applicableBrand(string $appId): array|null {
+	private function applicableBrand(string $appId): ?array {
 		$brand = ($this->records()->all()[$appId] ?? null);
 		if ($brand === null || $this->problem(appId: $appId, tokenSet: $brand['tokenSet']) !== null) {
 			return null;
@@ -322,7 +322,7 @@ class AppBrandService {
 	 *
 	 * @return string|null One of the AppBrandException reasons, or null.
 	 */
-	private function installProblem(string $appId): string|null {
+	private function installProblem(string $appId): ?string {
 		if (in_array($appId, AppThemingService::PROTECTED_IDS, true) === true) {
 			return AppBrandException::PROTECTED;
 		}

@@ -976,11 +976,15 @@
 				),
 				'--prev-radius-pill': read('--border-radius-pill', '999px'),
 				// The page background BEHIND the content container — visible in
-				// the gap around it, which is where a themed instance shows its
-				// plain colour or background image.
+				// the gap around it: the set's workspace surface when it has
+				// one (Zuiddrecht's grey, as TqComponenten draws it), else the
+				// plain colour.
 				'--prev-plain': read(
-					'--color-background-plain',
-					read('--color-background-dark', '#f2f4f7'),
+					'--nldesign-component-content-surface-background-color',
+					read(
+						'--color-background-plain',
+						read('--color-background-dark', '#f2f4f7'),
+					),
 				),
 				// The header is its own role: a set may paint it differently
 				// from the primary (Cunningham and Amsterdam both paint it white
@@ -1441,6 +1445,81 @@
 			})
 		}
 
+		// Keep the Nextcloud theme in line with the set (openspec/specs/first-time-setup,
+		// REQ-TQFS-013): saved at once; on applies the active set to Nextcloud's theme now.
+		var coreFollowsSwitch = document.getElementById(
+			'thematiq-core-theming-follows',
+		)
+		var coreFollowsStatus = document.getElementById(
+			'thematiq-core-theming-follows-status',
+		)
+		if (coreFollowsSwitch !== null) {
+			coreFollowsSwitch.checked =
+				loadInitialState('coreThemingFollows', false) === true
+			coreFollowsSwitch.addEventListener('change', function () {
+				var follows = coreFollowsSwitch.checked === true
+				coreFollowsSwitch.disabled = true
+				fetch(
+					OC.generateUrl('/apps/thematiq/settings/core-theming-follows'),
+					{
+						method: 'POST',
+						headers: {
+							requesttoken: OC.requestToken,
+							'Content-Type': 'application/json',
+						},
+						body: JSON.stringify({ follows: follows }),
+					},
+				)
+					.then(function (response) {
+						return response.json().then(function (data) {
+							if (!response.ok || data.status !== 'ok') {
+								throw new Error(String(data.error || response.status))
+							}
+							return data
+						})
+					})
+					.then(function (data) {
+						setCoreFollowsStatus(
+							follows === true && data.applied && data.applied.length > 0
+								? t(
+										'thematiq',
+										'The Nextcloud theme now follows the set. The previous theme is kept as a version in the log.',
+									)
+								: follows === true
+									? t('thematiq', 'The Nextcloud theme follows the next change of set.')
+									: t('thematiq', 'Thematiq leaves the Nextcloud theme alone.'),
+						)
+					})
+					.catch(function () {
+						coreFollowsSwitch.checked = !follows
+						notify(t('thematiq', 'Could not save the setting.'))
+					})
+					.finally(function () {
+						coreFollowsSwitch.disabled = false
+					})
+			})
+		}
+
+		/**
+		 * Say in the card's status line what happened to the Nextcloud theme.
+		 *
+		 * @param {string} text The line.
+		 */
+		function setCoreFollowsStatus(text) {
+			if (coreFollowsStatus !== null) {
+				coreFollowsStatus.textContent = text
+			}
+		}
+
+		/**
+		 * Whether Nextcloud's theme follows every change of set.
+		 *
+		 * @return {boolean} True while the switch is on.
+		 */
+		function coreThemingFollows() {
+			return coreFollowsSwitch !== null && coreFollowsSwitch.checked === true
+		}
+
 		// Publish the active preview — runs the EXISTING apply dialog (and,
 		// when applicable, the theming-sync dialog) for the previewed set;
 		// only on confirmation does POST /settings/preview/publish fire
@@ -1537,6 +1616,14 @@
 						}
 
 						var tsData = tokenSetsData[tokenSet]
+						if (data.nextcloudFollowed === true || coreThemingFollows()) {
+							// The server already applied the set to Nextcloud's
+							// theme, so there is nothing to ask (REQ-TQFS-013).
+							setCoreFollowsStatus(
+								t('thematiq', 'The Nextcloud theme followed the set.'),
+							)
+							return
+						}
 						if (tsData && tsData.theming) {
 							checkAndShowThemingDialog(tsData)
 						}
@@ -1836,16 +1923,8 @@
 			})
 		}
 
-		// Handle show menu labels checkbox
-		var showMenuLabelsCheckbox = document.getElementById(
-			'nldesign-show-menu-labels',
-		)
-		if (showMenuLabelsCheckbox) {
-			showMenuLabelsCheckbox.addEventListener('change', function () {
-				var showMenuLabels = this.checked
-				saveMenuLabelsSetting(showMenuLabels)
-			})
-		}
+		// "Show titles in the top bar" (the old menu labels checkbox's place) saves
+		// through the menu defaults: js/admin-layout-panel.js wires it.
 
 		// Handle the two layout options. They are saved together: one request
 		// carries both choices, so the page never holds a half-saved pair.
@@ -2134,38 +2213,6 @@
 				})
 		}
 
-		// Save show menu labels setting to server.
-		function saveMenuLabelsSetting(showMenuLabels) {
-			var url = OC.generateUrl('/apps/thematiq/settings/menulabels')
-
-			fetch(url, {
-				method: 'POST',
-				headers: {
-					'Content-Type': 'application/json',
-					requesttoken: OC.requestToken,
-				},
-				body: JSON.stringify({ showMenuLabels: showMenuLabels }),
-			})
-				.then(function (response) {
-					return response.json()
-				})
-				.then(function (data) {
-					if (data.status === 'ok') {
-						setConditionalLayer(
-							'show-menu-labels',
-							showMenuLabels === true,
-						)
-						notify(t('thematiq', 'Applied.'))
-					} else {
-						notify(t('thematiq', 'Failed to save setting.'))
-					}
-				})
-				.catch(function (error) {
-					console.error('Error saving menu labels setting:', error)
-					notify(t('thematiq', 'Failed to save setting.'))
-				})
-		}
-
 		/* ==========================================================================
 		 * TOKEN EDITOR PANEL
 		 * ========================================================================== */
@@ -2373,6 +2420,7 @@
 			if (container === null) {
 				return
 			}
+			tokenEditorStarted = true
 
 			fetch(overridesUrl('', editedTokenSetId()), {
 				headers: { requesttoken: OC.requestToken },
@@ -2507,7 +2555,7 @@
 					+ escapeHtml(t('thematiq', 'Custom token overrides'))
 					+ '</h3>'
 					+ '<div class="nldesign-token-editor-actions">'
-					+ '<button type="button" class="nldesign-btn nldesign-btn--small" id="nldesign-export-btn">'
+					+ '<button type="button" class="nldesign-btn nldesign-btn--small" id="nldesign-export-btn" data-thematiq-icon="download">'
 					+ escapeHtml(t('thematiq', 'Download'))
 					+ '</button>'
 					// A real button, so it is drawn like the ones beside it; the file
@@ -2545,7 +2593,7 @@
 					+ buildTokenGroups()
 					+ '<div class="nldesign-save-bar">'
 					+ '<span class="nldesign-save-status" id="nldesign-save-status"></span>'
-					+ '<button class="nldesign-btn nldesign-btn--primary" id="nldesign-save-btn">'
+					+ '<button class="nldesign-btn nldesign-btn--primary" id="nldesign-save-btn" data-thematiq-icon="save">'
 					+ escapeHtml(t('thematiq', 'Save overrides'))
 					+ '</button>'
 					+ '</div>'
@@ -3271,11 +3319,21 @@
 				own
 				|| tokenEditorDarkDerived[name]
 				|| t('thematiq', 'Derived from the light value')
+			var shown = tokenEditorDark[name] || tokenEditorDarkDerived[name] || ''
 			return (
-				'<div class="nldesign-token-dark">'
+				'<div class="nldesign-token-dark'
+				+ (shown !== '' ? ' nldesign-token-dark--known' : '')
+				+ '">'
 				+ '<span class="nldesign-token-dark-label" aria-hidden="true">'
 				+ escapeHtml(t('thematiq', 'Dark'))
 				+ '</span>'
+				+ (shown !== ''
+					? '<span class="nldesign-color-swatch" data-dark-token="'
+						+ escapeHtml(name)
+						+ '" aria-hidden="true"><span class="nldesign-color-swatch-fill" style="background:'
+						+ escapeHtml(shown)
+						+ '"></span></span>'
+					: '')
 				+ '<input type="text" class="nldesign-dark-text" data-token="'
 				+ escapeHtml(name)
 				+ '" value="'
@@ -3619,6 +3677,13 @@
 					field.addEventListener('input', function () {
 						var name = field.dataset.token
 						tokenEditorDark[name] = field.value.trim()
+						var fill = container.querySelector(
+							'[data-dark-token="' + name + '"] .nldesign-color-swatch-fill',
+						)
+						if (fill !== null) {
+							fill.style.background =
+								tokenEditorDark[name] || tokenEditorDarkDerived[name] || ''
+						}
 						var state = tokenEditorState[name]
 						markDirty(name, state ? state.current : '', container)
 					})
@@ -4975,10 +5040,11 @@
 		 * @param {Array<Node>}   body         What the action does.
 		 * @param {string}        confirmLabel The label of the button that goes ahead.
 		 * @param {Function}      proceed      Called when the admin confirms.
+		 * @param {string}        [confirmIcon] The board's icon on that button (MDI path).
 		 *
 		 * @return {void}
 		 */
-		function confirmOverridesAction(id, title, body, confirmLabel, proceed) {
+		function confirmOverridesAction(id, title, body, confirmLabel, proceed, confirmIcon) {
 			var frame = window.ThematiqAdminDialog
 			if (frame === undefined) {
 				return
@@ -4998,6 +5064,7 @@
 					{
 						label: confirmLabel,
 						variant: 'primary',
+						icon: confirmIcon,
 						className: 'nldesign-dialog-confirm',
 						onClick: function (dialog) {
 							dialog.close()
@@ -5072,6 +5139,7 @@
 							h('button', {
 								type: 'button',
 								class: 'thematiq-admin-dialog__button thematiq-admin-dialog__button--secondary',
+								'data-thematiq-icon': 'file',
 								text: t('thematiq', 'Choose file'),
 								on: { click: chooseFile },
 							}),
@@ -5105,6 +5173,8 @@
 				],
 				t('thematiq', 'Choose and upload file'),
 				chooseFile,
+				// The board's upload icon (TqOverridesUploaden).
+				'M9,10V16H15V10H19L12,3L5,10H9M12,5.8L14.2,8H13V14H11V8H9.8L12,5.8M19,18H5V20H19V18Z',
 			)
 		}
 
@@ -5233,9 +5303,16 @@
 			Promise.all([preview, theming, saved])
 				.then(function (results) {
 					var data = results[0]
+					// While Nextcloud's theme follows the set the server applies it
+					// with the switch, so the dialog carries no sync section (REQ-TQFS-013).
+					var followsSwitch = document.getElementById(
+						'thematiq-core-theming-follows',
+					)
 					var themingPlan = window.NldesignThemingPlan.computeThemingPlan(
 						tokenSetsData[newTokenSetId],
-						results[1],
+						followsSwitch !== null && followsSwitch.checked === true
+							? null
+							: results[1],
 						t,
 					)
 					if (data.error !== undefined) {
@@ -5670,6 +5747,11 @@
 							if (tokenSetSelect !== null && publishMode !== true) {
 								tokenSetSelect.dataset.previousValue = newTokenSetId
 							}
+							if (tsData.nextcloudFollowed === true || coreThemingFollows()) {
+								setCoreFollowsStatus(
+									t('thematiq', 'The Nextcloud theme followed the set.'),
+								)
+							}
 
 							// The dialog stays open across this step: `swap()` only
 							// settles once every new <link> has fired `load`, so the
@@ -5837,8 +5919,47 @@
 			}
 		}
 
-		// Initialise token editor on page load.
-		initTokenEditor()
+		/**
+		 * Whether the token editor has been built (or is being fetched).
+		 *
+		 * @type {boolean}
+		 */
+		var tokenEditorStarted = false
+
+		/**
+		 * Build the token editor once the page has painted. It sits far below
+		 * the fold, and its ~250 rows (each translated and resolved against the
+		 * live styles) held up the first paint of the whole page. It is built
+		 * when the instrument nears the screen, once the page has settled after
+		 * its load event, or at once when the address names a section.
+		 *
+		 * @spec openspec/specs/token-editor-ui/spec.md
+		 * @return {void}
+		 */
+		function startTokenEditor() {
+			var run = function () {
+				if (tokenEditorStarted === false) {
+					initTokenEditor()
+				}
+			}
+			if (
+				typeof window.ThematiqWhenNear !== 'function'
+				|| window.location.hash !== ''
+			) {
+				run()
+				return
+			}
+			window.ThematiqWhenNear(
+				[
+					document.getElementById('nldesign-preview'),
+					document.getElementById('nldesign-token-editor'),
+				],
+				run,
+			)
+		}
+
+		// Initialise the token editor after the first paint (see startTokenEditor).
+		startTokenEditor()
 
 		/* ==========================================================================
 		 * THEMING PER APP — exclude individual apps from nldesign theming
@@ -5870,66 +5991,38 @@
 		}
 
 		// Build one labelled checkbox per app; checked means "themed".
-		// Compact collapsed dropdown with search. The checkbox data model (one
-		// input[data-app-id] per app, checked === themed) is preserved inside the
-		// panel so saveAppTheming() keeps working unchanged.
+		// TqMerkPerApp draws the list open: a search field, the apps in three
+		// columns (the first 16, by name), and under it how many are shown and
+		// how many follow the house style, with Show more. The checkbox data
+		// model (one input[data-app-id] per app, checked === themed) is what
+		// saveAppTheming() reads.
+		// openspec/specs/per-app-theming/spec.md
+		var APP_THEMING_LIMIT = 16
 		function renderAppThemingList(listEl, apps) {
 			listEl.replaceChildren()
+			var countEl = document.getElementById('nldesign-app-theming-count')
+			var moreBtn = document.getElementById('nldesign-app-theming-more')
 			if (apps.length === 0) {
 				listEl.textContent = t('thematiq', 'No apps available.')
 				return
 			}
 
-			var dropdown = document.createElement('div')
-			dropdown.className = 'nldesign-app-dropdown'
-
-			var trigger = document.createElement('button')
-			trigger.type = 'button'
-			trigger.className = 'nldesign-app-dropdown-trigger'
-			// The panel holds a search field and a list of checkboxes, so it is
-			// a non-modal dialog, not a menu or a listbox: `aria-haspopup` names
-			// that, and the trigger's own text ("3 of 12 apps themed") labels it.
-			trigger.id = 'nldesign-app-dropdown-trigger'
-			trigger.setAttribute('aria-haspopup', 'dialog')
-			trigger.setAttribute('aria-expanded', 'false')
-			trigger.setAttribute('aria-controls', 'nldesign-app-dropdown-panel')
-			var triggerLabel = document.createElement('span')
-			trigger.appendChild(triggerLabel)
-
-			var panel = document.createElement('div')
-			panel.className = 'nldesign-app-dropdown-panel'
-			panel.id = 'nldesign-app-dropdown-panel'
-			panel.setAttribute('role', 'dialog')
-			panel.setAttribute('aria-labelledby', trigger.id)
-
 			var searchWrap = document.createElement('div')
-			searchWrap.className = 'nldesign-app-dropdown-search'
+			searchWrap.className = 'nldesign-app-theming-search'
 			var search = document.createElement('input')
 			search.type = 'search'
-			search.placeholder = t('thematiq', 'Search apps…')
+			search.id = 'nldesign-app-theming-search'
+			search.placeholder = t('thematiq', 'Search apps')
 			search.setAttribute('aria-label', t('thematiq', 'Search apps'))
 			searchWrap.appendChild(search)
 
-			var optList = document.createElement('div')
-			optList.className = 'nldesign-app-dropdown-list'
+			var grid = document.createElement('div')
+			grid.className = 'nldesign-app-theming-grid'
 
-			function updateTriggerLabel() {
-				var boxes = optList.querySelectorAll(
-					'input[type="checkbox"][data-app-id]',
-				)
-				var themed = window.NldesignAppTheming.countThemed(
-					Array.prototype.map.call(boxes, function (b) {
-						return { checked: b.checked }
-					}),
-				).themed
-				triggerLabel.textContent = t(
-					'thematiq',
-					'{themed} of {total} apps themed',
-					{ themed: themed, total: boxes.length },
-				)
-			}
-
-			apps.forEach(function (app) {
+			var sorted = apps.slice().sort(function (a, b) {
+				return String(a.name || a.id).localeCompare(String(b.name || b.id))
+			})
+			sorted.forEach(function (app) {
 				var opt = document.createElement('div')
 				opt.className = 'nldesign-app-option'
 				opt.setAttribute(
@@ -5943,7 +6036,7 @@
 				cb.id = 'nldesign-app-theming-' + app.id
 				cb.setAttribute('data-app-id', app.id)
 				cb.checked = app.themed !== false
-				cb.addEventListener('change', updateTriggerLabel)
+				cb.addEventListener('change', update)
 
 				var label = document.createElement('label')
 				label.setAttribute('for', cb.id)
@@ -5951,80 +6044,58 @@
 
 				opt.appendChild(cb)
 				opt.appendChild(label)
-				optList.appendChild(opt)
+				grid.appendChild(opt)
 			})
 
-			search.addEventListener('input', function () {
+			var expanded = false
+			function update() {
 				var q = search.value.trim().toLowerCase()
-				optList
-					.querySelectorAll('.nldesign-app-option')
-					.forEach(function (opt) {
-						opt.hidden = !window.NldesignAppTheming.matchesAppSearch(
-							opt.getAttribute('data-app-name'),
-							q,
-						)
-					})
-			})
-
-			function openDropdown() {
-				dropdown.classList.add('open')
-				trigger.setAttribute('aria-expanded', 'true')
-				search.focus()
-			}
-
-			function closeDropdown(restoreFocus) {
-				dropdown.classList.remove('open')
-				trigger.setAttribute('aria-expanded', 'false')
-				if (restoreFocus === true) {
-					trigger.focus()
+				var options = grid.querySelectorAll('.nldesign-app-option')
+				var shown = 0
+				Array.prototype.forEach.call(options, function (opt) {
+					var match = window.NldesignAppTheming.matchesAppSearch(
+						opt.getAttribute('data-app-name'),
+						q,
+					)
+					var visible = match && (q !== '' || expanded || shown < APP_THEMING_LIMIT)
+					opt.hidden = !visible
+					if (visible) {
+						shown++
+					}
+				})
+				var boxes = grid.querySelectorAll('input[type="checkbox"][data-app-id]')
+				var themed = window.NldesignAppTheming.countThemed(
+					Array.prototype.map.call(boxes, function (b) {
+						return { checked: b.checked }
+					}),
+				).themed
+				if (countEl !== null) {
+					countEl.textContent = t(
+						'thematiq',
+						'{shown} of {total} apps shown, {themed} of {all} follow the house style',
+						{ shown: shown, total: boxes.length, themed: themed, all: boxes.length },
+					)
+				}
+				if (moreBtn !== null) {
+					moreBtn.hidden = q !== '' || boxes.length <= APP_THEMING_LIMIT
+					moreBtn.textContent = expanded
+						? t('thematiq', 'Show fewer')
+						: t('thematiq', 'Show more')
+					moreBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false')
 				}
 			}
 
-			trigger.addEventListener('click', function (e) {
-				e.stopPropagation()
-				if (dropdown.classList.contains('open')) {
-					closeDropdown(false)
-				} else {
-					openDropdown()
+			search.addEventListener('input', update)
+			if (moreBtn !== null) {
+				moreBtn.onclick = function () {
+					expanded = !expanded
+					update()
 				}
-			})
-			document.addEventListener('click', function (e) {
-				if (!dropdown.contains(e.target)) {
-					closeDropdown(false)
-				}
-			})
+			}
 
-			// Keyboard users need a way to dismiss the panel without a mouse click
-			// outside it; Escape closes it and returns focus to the trigger (WCAG
-			// 2.1.1 Keyboard).
-			dropdown.addEventListener('keydown', function (e) {
-				if (
-					(e.key === 'Escape' || e.keyCode === 27)
-					&& dropdown.classList.contains('open')
-				) {
-					e.preventDefault()
-					closeDropdown(true)
-				}
-			})
-
-			// The panel is not modal, so Tab may leave it. When focus moves
-			// outside the dropdown the panel closes, the keyboard twin of the
-			// click-outside handler above, and focus stays where the user sent it.
-			dropdown.addEventListener('focusout', function (e) {
-				if (
-					e.relatedTarget !== null
-					&& !dropdown.contains(e.relatedTarget)
-				) {
-					closeDropdown(false)
-				}
-			})
-
-			panel.appendChild(searchWrap)
-			panel.appendChild(optList)
-			dropdown.appendChild(trigger)
-			dropdown.appendChild(panel)
-			listEl.appendChild(dropdown)
-			updateTriggerLabel()
+			listEl.appendChild(searchWrap)
+			listEl.appendChild(grid)
+			update()
 		}
 
 		// Collect unchecked apps as the exclusion list and POST it.
@@ -6147,6 +6218,7 @@
 				groupThemingRows.push({
 					group: defaultGroup,
 					tokenSet: defaultTokenSet,
+					isNew: true,
 				})
 				renderGroupThemingList()
 
@@ -6162,6 +6234,21 @@
 			})
 
 			saveBtn.addEventListener('click', saveGroupTheming)
+		}
+
+		// An inline 18 px icon, as the TqGroepen board draws its row buttons.
+		function groupIcon(d) {
+			var ns = 'http://www.w3.org/2000/svg'
+			var svg = document.createElementNS(ns, 'svg')
+			svg.setAttribute('width', '18')
+			svg.setAttribute('height', '18')
+			svg.setAttribute('viewBox', '0 0 24 24')
+			svg.setAttribute('fill', 'currentColor')
+			svg.setAttribute('aria-hidden', 'true')
+			var path = document.createElementNS(ns, 'path')
+			path.setAttribute('d', d)
+			svg.appendChild(path)
+			return svg
 		}
 
 		// Render one row per mapping entry: group select, token-set select,
@@ -6188,6 +6275,7 @@
 				none.textContent = t('thematiq', 'No group mappings configured.')
 				empty.appendChild(none)
 				listEl.appendChild(empty)
+				renderDelegationEditor()
 				return
 			}
 
@@ -6195,24 +6283,36 @@
 				var rowEl = document.createElement('tr')
 				rowEl.className = 'nldesign-group-theming-row'
 
-				var groupSelect = document.createElement('select')
+				// A saved row names its group as text, as the TqGroepen board draws
+				// it (name over its id); only a row added in this session picks one.
+				var groupSelect = row.isNew === true
+					? document.createElement('select')
+					: document.createElement('input')
 				groupSelect.setAttribute('data-field', 'group')
 				groupSelect.setAttribute(
 					'aria-label',
 					t('thematiq', 'Group of row {rank}', { rank: index + 1 }),
 				)
-				groupThemingGroups.forEach(function (g) {
-					var opt = document.createElement('option')
-					opt.value = g.id
-					opt.textContent = g.displayName || g.id
-					if (g.id === row.group) {
-						opt.selected = true
-					}
-					groupSelect.appendChild(opt)
-				})
-				groupSelect.addEventListener('change', function () {
-					groupThemingRows[index].group = groupSelect.value
-				})
+				var groupName = null
+				if (row.isNew === true) {
+					groupThemingGroups.forEach(function (g) {
+						var opt = document.createElement('option')
+						opt.value = g.id
+						opt.textContent = g.displayName || g.id
+						if (g.id === row.group) {
+							opt.selected = true
+						}
+						groupSelect.appendChild(opt)
+					})
+					groupSelect.addEventListener('change', function () {
+						groupThemingRows[index].group = groupSelect.value
+						renderDelegationEditor()
+					})
+				} else {
+					groupSelect.type = 'hidden'
+					groupSelect.value = row.group
+					groupName = groupThemingNameBlock(row.group)
+				}
 
 				var tokenSetSelect = document.createElement('select')
 				tokenSetSelect.setAttribute('data-field', 'tokenSet')
@@ -6231,10 +6331,9 @@
 				})
 				tokenSetSelect.addEventListener('change', function () {
 					groupThemingRows[index].tokenSet = tokenSetSelect.value
-					keepCurrentSetAllowed(
-						index,
-						rowEl.querySelector('[data-field="allowedTokenSets"]'),
-					)
+					keepCurrentSetAllowed(index)
+					renderAllowedPills(index, rowEl)
+					renderDelegationEditor()
 				})
 
 				var moveUpBtn = document.createElement('button')
@@ -6244,7 +6343,7 @@
 					'aria-label',
 					t('thematiq', 'Move mapping up'),
 				)
-				moveUpBtn.textContent = '▲'
+				moveUpBtn.appendChild(groupIcon('M13,20H11V8L5.5,13.5L4.08,12.08L12,4.16L19.92,12.08L18.5,13.5L13,8V20Z'))
 				moveUpBtn.disabled = index === 0
 				moveUpBtn.addEventListener('click', function () {
 					moveGroupThemingRow(index, -1)
@@ -6257,20 +6356,65 @@
 					'aria-label',
 					t('thematiq', 'Move mapping down'),
 				)
-				moveDownBtn.textContent = '▼'
+				moveDownBtn.appendChild(groupIcon('M11,4H13V16L18.5,10.5L19.92,11.92L12,19.84L4.08,11.92L5.5,10.5L11,16V4Z'))
 				moveDownBtn.disabled = index === groupThemingRows.length - 1
 				moveDownBtn.addEventListener('click', function () {
 					moveGroupThemingRow(index, 1)
 				})
 
+				// The row's other actions behind one menu button, as the
+				// TqGroepen board draws it; Remove mapping is its item.
+				var menuToggle = document.createElement('button')
+				menuToggle.type = 'button'
+				menuToggle.className =
+					'thematiq-token-sets__toggle nldesign-group-theming-menu-toggle'
+				menuToggle.setAttribute(
+					'aria-label',
+					t('thematiq', 'Actions for row {rank}', { rank: index + 1 }),
+				)
+				menuToggle.setAttribute('aria-haspopup', 'menu')
+				menuToggle.setAttribute('aria-expanded', 'false')
+				menuToggle.appendChild(
+					groupIcon(
+						'M16,12A2,2 0 0,1 18,10A2,2 0 0,1 20,12A2,2 0 0,1 18,14A2,2 0 0,1 16,12M10,12A2,2 0 0,1 12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12M4,12A2,2 0 0,1 6,10A2,2 0 0,1 8,12A2,2 0 0,1 6,14A2,2 0 0,1 4,12Z',
+					),
+				)
+				var rowMenu = document.createElement('div')
+				rowMenu.className = 'thematiq-token-sets__menu'
+				rowMenu.setAttribute('role', 'menu')
+				rowMenu.hidden = true
+				var closeRowMenu = function () {
+					rowMenu.hidden = true
+					menuToggle.setAttribute('aria-expanded', 'false')
+				}
 				var removeBtn = document.createElement('button')
 				removeBtn.type = 'button'
-				removeBtn.className = 'nldesign-group-theming-remove'
-				removeBtn.setAttribute('aria-label', t('thematiq', 'Remove mapping'))
-				removeBtn.textContent = '×'
+				removeBtn.className =
+					'thematiq-token-sets__item nldesign-group-theming-remove'
+				removeBtn.setAttribute('role', 'menuitem')
+				removeBtn.textContent = t('thematiq', 'Remove mapping')
 				removeBtn.addEventListener('click', function () {
+					closeRowMenu()
 					groupThemingRows.splice(index, 1)
 					renderGroupThemingList()
+				})
+				rowMenu.appendChild(removeBtn)
+				menuToggle.addEventListener('click', function (event) {
+					event.stopPropagation()
+					var open = rowMenu.hidden
+					closeRowMenu()
+					rowMenu.hidden = !open
+					menuToggle.setAttribute('aria-expanded', open ? 'true' : 'false')
+					if (open) {
+						removeBtn.focus()
+						document.addEventListener('click', closeRowMenu, { once: true })
+					}
+				})
+				rowMenu.addEventListener('keydown', function (event) {
+					if (event.key === 'Escape') {
+						closeRowMenu()
+						menuToggle.focus()
+					}
 				})
 
 				var groupCell = document.createElement('td')
@@ -6278,17 +6422,23 @@
 				var rank = document.createElement('span')
 				rank.className = 'nldesign-group-theming-rank'
 				rank.textContent = String(index + 1)
-				groupCell.append(rank, groupSelect)
+				groupCell.append(rank, groupName !== null ? groupName : groupSelect)
+				if (groupName !== null) {
+					groupCell.appendChild(groupSelect)
+				}
 				var setCell = document.createElement('td')
 				setCell.appendChild(tokenSetSelect)
 				var delegationCell = document.createElement('td')
 				delegationCell.appendChild(renderGroupDelegation(index))
 				var orderCell = document.createElement('td')
 				orderCell.className = 'nldesign-group-theming-order'
-				orderCell.append(moveUpBtn, moveDownBtn, removeBtn)
+				orderCell.classList.add('thematiq-token-sets__actions')
+				orderCell.append(moveUpBtn, moveDownBtn, menuToggle, rowMenu)
 				rowEl.append(groupCell, setCell, delegationCell, orderCell)
 				listEl.appendChild(rowEl)
 			})
+
+			renderDelegationEditor()
 
 			// Restore focus to the moved row's move-up button after a reorder
 			// (WCAG 2.1.1 Keyboard / 2.4.3 Focus Order — no keyboard trap, no
@@ -6336,7 +6486,7 @@
 		// current set, so the current set is always on the list and its option
 		// cannot be unticked: changing the row's set adds the new one, and the
 		// picker cannot drop it.
-		function keepCurrentSetAllowed(index, picker) {
+		function keepCurrentSetAllowed(index) {
 			var row = groupThemingRows[index]
 			if (
 				row.delegated === true
@@ -6344,14 +6494,133 @@
 			) {
 				row.allowedTokenSets.push(row.tokenSet)
 			}
-			if (picker === null) {
+		}
+
+		// A group's name over its id, the way a saved row shows its group.
+		// openspec/specs/per-group-theming/spec.md
+		function groupThemingNameBlock(groupId) {
+			var found = groupThemingGroups.filter(function (g) {
+				return g.id === groupId
+			})[0]
+			var block = document.createElement('span')
+			block.className = 'nldesign-group-theming-name'
+			var name = document.createElement('strong')
+			name.textContent = found && found.displayName ? found.displayName : groupId
+			var id = document.createElement('span')
+			id.className = 'nldesign-group-theming-id'
+			id.textContent = groupId
+			block.append(name, id)
+			return block
+		}
+
+		// The name of a token set, as the row's set picker lists it.
+		function groupThemingSetName(id) {
+			var found = groupThemingTokenSets.filter(function (ts) {
+				return ts.id === id
+			})[0]
+			return found && found.name ? found.name : id
+		}
+
+		// The allowed sets of a delegated row as pills under its toggle
+		// (TqGroepen); a locked row shows none.
+		// openspec/specs/per-group-theming/spec.md
+		function renderAllowedPills(index, rowEl) {
+			var list = rowEl.querySelector('.nldesign-group-theming-allowed')
+			if (list === null) {
 				return
 			}
-			Array.prototype.forEach.call(picker.options, function (opt) {
-				opt.disabled = opt.value === row.tokenSet
-				if (opt.value === row.tokenSet && row.delegated === true) {
-					opt.selected = true
+			var row = groupThemingRows[index]
+			list.replaceChildren()
+			list.hidden = row.delegated !== true
+			if (row.delegated !== true) {
+				return
+			}
+			row.allowedTokenSets.forEach(function (id) {
+				var pill = document.createElement('li')
+				pill.className = 'nldesign-group-theming-allowed__pill'
+				pill.textContent = groupThemingSetName(id)
+				list.appendChild(pill)
+			})
+		}
+
+		// The Delegated to sub-admins card edits the allowed sets of one
+		// delegated group at a time: a group picker and a checkbox per token
+		// set, the group's current set ticked and locked (the server requires
+		// it on the list). Without a delegated group the editor is hidden.
+		// openspec/specs/per-group-theming/spec.md
+		var delegationEditorGroup = null
+		function renderDelegationEditor() {
+			var editor = document.getElementById('nldesign-group-delegation')
+			if (editor === null) {
+				return
+			}
+			var select = document.getElementById('nldesign-group-delegation-group')
+			var sets = document.getElementById('nldesign-group-delegation-sets')
+			var delegatedRows = []
+			groupThemingRows.forEach(function (row, index) {
+				if (row.delegated === true) {
+					delegatedRows.push(index)
 				}
+			})
+			editor.hidden = delegatedRows.length === 0
+			select.replaceChildren()
+			sets.replaceChildren()
+			if (delegatedRows.length === 0) {
+				return
+			}
+			var chosen = delegatedRows.filter(function (index) {
+				return groupThemingRows[index].group === delegationEditorGroup
+			})[0]
+			if (chosen === undefined) {
+				chosen = delegatedRows[0]
+			}
+			delegationEditorGroup = groupThemingRows[chosen].group
+			delegatedRows.forEach(function (index) {
+				var opt = document.createElement('option')
+				opt.value = String(index)
+				opt.textContent = groupThemingNameBlock(groupThemingRows[index].group)
+					.querySelector('strong').textContent
+				opt.selected = index === chosen
+				select.appendChild(opt)
+			})
+			select.onchange = function () {
+				delegationEditorGroup = groupThemingRows[Number(select.value)].group
+				renderDelegationEditor()
+			}
+			var row = groupThemingRows[chosen]
+			// The allowed sets first, in the order they were allowed; the rest after.
+			var ordered = groupThemingTokenSets.filter(function (ts) {
+				return row.allowedTokenSets.indexOf(ts.id) !== -1
+			}).concat(groupThemingTokenSets.filter(function (ts) {
+				return row.allowedTokenSets.indexOf(ts.id) === -1
+			}))
+			ordered.forEach(function (ts) {
+				var label = document.createElement('label')
+				label.className = 'nldesign-group-delegation__set'
+				var box = document.createElement('input')
+				box.type = 'checkbox'
+				box.value = ts.id
+				box.setAttribute('data-field', 'allowedTokenSets')
+				box.checked = row.allowedTokenSets.indexOf(ts.id) !== -1
+				box.disabled = ts.id === row.tokenSet
+				box.addEventListener('change', function () {
+					var allowed = groupThemingRows[chosen].allowedTokenSets
+					var at = allowed.indexOf(ts.id)
+					if (box.checked && at === -1) {
+						allowed.push(ts.id)
+					} else if (!box.checked && at !== -1) {
+						allowed.splice(at, 1)
+					}
+					keepCurrentSetAllowed(chosen)
+					var rowEls = document.querySelectorAll('.nldesign-group-theming-row')
+					if (rowEls[chosen]) {
+						renderAllowedPills(chosen, rowEls[chosen])
+					}
+				})
+				var text = document.createElement('span')
+				text.textContent = ts.name || ts.id
+				label.append(box, text)
+				sets.appendChild(label)
 			})
 		}
 
@@ -6379,31 +6648,12 @@
 			wrap.appendChild(toggle)
 			wrap.appendChild(toggleLabel)
 
-			var picker = document.createElement('select')
-			picker.multiple = true
-			picker.setAttribute('data-field', 'allowedTokenSets')
-			picker.setAttribute(
+			var pills = document.createElement('ul')
+			pills.className = 'nldesign-group-theming-allowed'
+			pills.setAttribute(
 				'aria-label',
 				t('thematiq', 'Token sets the subadmins of this group can choose'),
 			)
-			picker.hidden = row.delegated !== true
-			groupThemingTokenSets.forEach(function (ts) {
-				var opt = document.createElement('option')
-				opt.value = ts.id
-				opt.textContent = ts.name || ts.id
-				opt.selected = row.allowedTokenSets.indexOf(ts.id) !== -1
-				picker.appendChild(opt)
-			})
-			picker.addEventListener('change', function () {
-				groupThemingRows[index].allowedTokenSets = Array.prototype.filter
-					.call(picker.options, function (opt) {
-						return opt.selected
-					})
-					.map(function (opt) {
-						return opt.value
-					})
-				keepCurrentSetAllowed(index, picker)
-			})
 			toggle.addEventListener('change', function () {
 				groupThemingRows[index].delegated = toggle.checked
 				if (
@@ -6413,15 +6663,17 @@
 					groupThemingRows[index].allowedTokenSets = [
 						groupThemingRows[index].tokenSet,
 					]
-					Array.prototype.forEach.call(picker.options, function (opt) {
-						opt.selected = opt.value === groupThemingRows[index].tokenSet
-					})
 				}
-				keepCurrentSetAllowed(index, picker)
-				picker.hidden = !toggle.checked
+				keepCurrentSetAllowed(index)
+				if (toggle.checked) {
+					delegationEditorGroup = groupThemingRows[index].group
+				}
+				renderAllowedPills(index, wrap)
+				renderDelegationEditor()
 			})
-			keepCurrentSetAllowed(index, picker)
-			wrap.appendChild(picker)
+			keepCurrentSetAllowed(index)
+			wrap.appendChild(pills)
+			renderAllowedPills(index, wrap)
 			return wrap
 		}
 
@@ -8232,7 +8484,26 @@
 						badge.textContent = t('thematiq', 'Contrast warning')
 					} else {
 						badge.classList.add('nldesign-badge--ok')
-						badge.textContent = t('thematiq', 'WCAG AA')
+						// The board's check before the words, inline.
+						var check = document.createElementNS(
+							'http://www.w3.org/2000/svg',
+							'svg',
+						)
+						check.setAttribute('width', '14')
+						check.setAttribute('height', '14')
+						check.setAttribute('viewBox', '0 0 24 24')
+						check.setAttribute('fill', 'currentColor')
+						check.setAttribute('aria-hidden', 'true')
+						var checkPath = document.createElementNS(
+							'http://www.w3.org/2000/svg',
+							'path',
+						)
+						checkPath.setAttribute(
+							'd',
+							'M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z',
+						)
+						check.appendChild(checkPath)
+						badge.append(check, t('thematiq', 'WCAG AA'))
 					}
 					var contrastCell = document.createElement('td')
 					contrastCell.appendChild(badge)
@@ -8340,85 +8611,115 @@
 				})
 		}
 
+		// As TqEigenSets draws it: the admin dialog with the panel as eyebrow,
+		// the set in the title and a red Delete token set, like Delete font.
 		function deleteCustomSet(id, name) {
-			OC.dialogs.confirm(
-				t(
+			var frame = window.ThematiqAdminDialog
+			if (frame === undefined) {
+				return
+			}
+			frame.open({
+				id: 'thematiq-delete-custom-set-dialog',
+				width: 560,
+				eyebrow: t('thematiq', 'Own token sets'),
+				title: t(
 					'thematiq',
-					'Delete the custom token set "{name}"? If it is currently active, the theme will fall back to Nextcloud.',
-				).replace('{name}', name),
-				t('thematiq', 'Delete custom token set'),
-				function (confirmed) {
-					if (confirmed !== true) {
-						return
-					}
-					fetch(
-						OC.generateUrl(
-							'/apps/thematiq/settings/tokensets/custom/'
-								+ encodeURIComponent(id),
+					'Delete custom token set {name}?',
+					{ name: name },
+					undefined,
+					{ escape: false },
+				),
+				body: [
+					frame.h('p', {
+						class: 'thematiq-admin-dialog__lead',
+						text: t(
+							'thematiq',
+							'If it is active at that moment, the theme falls back to Nextcloud.',
 						),
-						{
-							method: 'DELETE',
-							headers: { requesttoken: OC.requestToken },
-						},
-					)
-						.then(function (r) {
-							return r.json()
-						})
-						.then(function (data) {
-							if (data && data.status === 'ok') {
-								loadCustomTokenSets()
-								var wasOnPage = pageTokenSetId === id
-								var wasSelected =
-									tokenSetSelect !== null
-									&& tokenSetSelect.value === id
-								removeTokenSetOption(id)
-								// The server reset the active set to `nextcloud` when the
-								// deleted one was active; mirror that on this page.
-								var restore =
-									wasOnPage === true
-										? applyLayersFor('nextcloud')
-										: Promise.resolve(true)
-								restore.then(function () {
-									if (wasSelected === true || wasOnPage === true) {
-										reflectSelection('nextcloud')
-									}
+					}),
+				],
+				actions: [
+					{
+						label: t('thematiq', 'Cancel'),
+						cancel: true,
+						className: 'nldesign-dialog-cancel',
+					},
+					{
+						label: t('thematiq', 'Delete token set'),
+						variant: 'danger',
+						icon: 'M19,4H15.5L14.5,3H9.5L8.5,4H5V6H19M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19Z',
+						className: 'nldesign-dialog-confirm',
+						onClick: function (dialog) {
+							dialog.close()
+							fetch(
+								OC.generateUrl(
+									'/apps/thematiq/settings/tokensets/custom/'
+										+ encodeURIComponent(id),
+								),
+								{
+									method: 'DELETE',
+									headers: { requesttoken: OC.requestToken },
+								},
+							)
+								.then(function (r) {
+									return r.json()
+								})
+								.then(function (data) {
+									if (data && data.status === 'ok') {
+										loadCustomTokenSets()
+										var wasOnPage = pageTokenSetId === id
+										var wasSelected =
+											tokenSetSelect !== null
+											&& tokenSetSelect.value === id
+										removeTokenSetOption(id)
+										// The server reset the active set to `nextcloud` when the
+										// deleted one was active; mirror that on this page.
+										var restore =
+											wasOnPage === true
+												? applyLayersFor('nextcloud')
+												: Promise.resolve(true)
+										restore.then(function () {
+											if (wasSelected === true || wasOnPage === true) {
+												reflectSelection('nextcloud')
+											}
 
-									// Deleting the ACTIVE set made the server undo
-									// what that set had pushed into core theming, so
-									// the panel further up this page is now stale:
-									// re-read it rather than leave the deleted set's
-									// colour and logo showing.
-									if (wasOnPage === true) {
-										refreshCoreTheming().catch(function (error) {
-											console.error(
-												'Error refreshing Nextcloud theming after a delete:',
-												error,
+											// Deleting the ACTIVE set made the server undo
+											// what that set had pushed into core theming, so
+											// the panel further up this page is now stale:
+											// re-read it rather than leave the deleted set's
+											// colour and logo showing.
+											if (wasOnPage === true) {
+												refreshCoreTheming().catch(function (error) {
+													console.error(
+														'Error refreshing Nextcloud theming after a delete:',
+														error,
+													)
+												})
+											}
+
+											notify(
+												t('thematiq', 'Custom token set deleted.'),
 											)
 										})
+									} else {
+										notify(
+											t(
+												'thematiq',
+												'Failed to delete custom token set.',
+											),
+										)
 									}
-
+								})
+								.catch(function (err) {
+									console.error('Error deleting custom token set:', err)
 									notify(
-										t('thematiq', 'Custom token set deleted.'),
+										t('thematiq', 'Failed to delete custom token set.'),
 									)
 								})
-							} else {
-								notify(
-									t(
-										'thematiq',
-										'Failed to delete custom token set.',
-									),
-								)
-							}
-						})
-						.catch(function (err) {
-							console.error('Error deleting custom token set:', err)
-							notify(
-								t('thematiq', 'Failed to delete custom token set.'),
-							)
-						})
-				},
-				true,
-			)
+						},
+					},
+				],
+			})
 		}
 
 		/**
@@ -9150,6 +9451,26 @@
 					restoreBtn.type = 'button'
 					restoreBtn.className = 'nldesign-audit-restore'
 					restoreBtn.title = t('thematiq', 'Restore')
+					// The icon inline, as the TqLogboek board draws its row button.
+					var restoreSvg = document.createElementNS(
+						'http://www.w3.org/2000/svg',
+						'svg',
+					)
+					restoreSvg.setAttribute('width', '18')
+					restoreSvg.setAttribute('height', '18')
+					restoreSvg.setAttribute('viewBox', '0 0 24 24')
+					restoreSvg.setAttribute('fill', 'currentColor')
+					restoreSvg.setAttribute('aria-hidden', 'true')
+					var restorePath = document.createElementNS(
+						'http://www.w3.org/2000/svg',
+						'path',
+					)
+					restorePath.setAttribute(
+						'd',
+						'M13,3A9,9 0 0,0 4,12H1L4.89,15.89L4.96,16.03L9,12H6A7,7 0 0,1 13,5A7,7 0 0,1 20,12A7,7 0 0,1 13,19C11.07,19 9.32,18.21 8.06,16.94L6.64,18.36C8.27,20 10.5,21 13,21A9,9 0 0,0 22,12A9,9 0 0,0 13,3Z',
+					)
+					restoreSvg.appendChild(restorePath)
+					restoreBtn.appendChild(restoreSvg)
 					restoreBtn.setAttribute(
 						'aria-label',
 						t('thematiq', 'Restore the configuration from {time}', {
@@ -9655,6 +9976,28 @@
 				return cell
 			}
 
+			/**
+			 * The board's three dots, drawn inline as the boards draw them.
+			 *
+			 * @return {SVGElement} The icon.
+			 */
+			function dotsIcon() {
+				var ns = 'http://www.w3.org/2000/svg'
+				var svg = document.createElementNS(ns, 'svg')
+				svg.setAttribute('width', '18')
+				svg.setAttribute('height', '18')
+				svg.setAttribute('viewBox', '0 0 24 24')
+				svg.setAttribute('fill', 'currentColor')
+				svg.setAttribute('aria-hidden', 'true')
+				var path = document.createElementNS(ns, 'path')
+				path.setAttribute(
+					'd',
+					'M16,12A2,2 0 0,1 18,10A2,2 0 0,1 20,12A2,2 0 0,1 18,14A2,2 0 0,1 16,12M10,12A2,2 0 0,1 12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12M4,12A2,2 0 0,1 6,10A2,2 0 0,1 8,12A2,2 0 0,1 6,14A2,2 0 0,1 4,12Z',
+				)
+				svg.appendChild(path)
+				return svg
+			}
+
 			function renderList(switches) {
 				list.replaceChildren()
 				if (!switches || switches.length === 0) {
@@ -9675,15 +10018,38 @@
 						row.classList.add('nldesign-scheduled-item--failed')
 					}
 					var name = document.createElement('td')
+					var set = document.createElement('span')
+					set.className = 'thematiq-switches-panel__set'
+					// The set's own primary colour before its name, as the
+					// TqWissels board draws it.
+					var swatch = document.createElement('span')
+					swatch.className = 'thematiq-switches-panel__swatch'
+					swatch.setAttribute('aria-hidden', 'true')
+					var setData = tokenSetsData[entry.tokenSet]
+					var primary =
+						setData && setData.theming
+							? setData.theming.primary_color
+							: ''
+					if (primary) {
+						swatch.style.backgroundColor = primary
+					}
 					var strong = document.createElement('strong')
 					strong.textContent = tokenSetName(entry.tokenSet)
-					name.appendChild(strong)
+					set.append(swatch, strong)
+					name.appendChild(set)
 					var state = document.createElement('td')
 					var pill = document.createElement('span')
 					pill.className =
 						'thematiq-contrast-panel__pill thematiq-switches-panel__status thematiq-switches-panel__status--'
 						+ status
 					pill.textContent = statusNames[status] || status
+					if (status === 'failed') {
+						// The board's alert before a failed switch.
+						var mark = document.createElement('span')
+						mark.className = 'thematiq-contrast-panel__pill-icon'
+						mark.setAttribute('aria-hidden', 'true')
+						pill.insertBefore(mark, pill.firstChild)
+					}
 					state.appendChild(pill)
 					if (status === 'failed' && entry.failureReason) {
 						var reason = document.createElement('span')
@@ -9691,11 +10057,71 @@
 						reason.textContent = entry.failureReason
 						state.appendChild(reason)
 					}
+					// The row's actions behind one menu button, as the
+					// TqWissels board draws it; Cancel switch is its item.
 					var actions = document.createElement('td')
+					actions.className = 'thematiq-token-sets__actions'
+					var toggle = document.createElement('button')
+					toggle.type = 'button'
+					toggle.className =
+						'thematiq-token-sets__toggle thematiq-switches-panel__toggle'
+					toggle.setAttribute(
+						'aria-label',
+						t(
+							'thematiq',
+							'Actions for {set}: cancel switch',
+							{ set: tokenSetName(entry.tokenSet) },
+							undefined,
+							{ escape: false },
+						),
+					)
+					toggle.appendChild(dotsIcon())
+					toggle.setAttribute('aria-haspopup', 'menu')
+					toggle.setAttribute('aria-expanded', 'false')
+					var menu = document.createElement('div')
+					menu.className = 'thematiq-token-sets__menu'
+					menu.setAttribute('role', 'menu')
+					menu.hidden = true
+					var closeMenu = function () {
+						menu.hidden = true
+						toggle.setAttribute('aria-expanded', 'false')
+					}
+					toggle.addEventListener('click', function (event) {
+						event.stopPropagation()
+						var open = menu.hidden
+						Array.prototype.forEach.call(
+							list.querySelectorAll('.thematiq-token-sets__menu'),
+							function (other) {
+								other.hidden = true
+								if (other.previousSibling) {
+									other.previousSibling.setAttribute(
+										'aria-expanded',
+										'false',
+									)
+								}
+							},
+						)
+						menu.hidden = !open
+						toggle.setAttribute('aria-expanded', open ? 'true' : 'false')
+						if (open) {
+							cancel.focus()
+							document.addEventListener('click', closeMenu, {
+								once: true,
+							})
+						}
+					})
+					menu.addEventListener('keydown', function (event) {
+						if (event.key === 'Escape') {
+							closeMenu()
+							toggle.focus()
+						}
+					})
 					var cancel = document.createElement('button')
 					cancel.type = 'button'
-					cancel.className = 'button nldesign-scheduled-cancel'
-					cancel.textContent = t('thematiq', 'Cancel')
+					cancel.className =
+						'thematiq-token-sets__item nldesign-scheduled-cancel'
+					cancel.setAttribute('role', 'menuitem')
+					cancel.textContent = t('thematiq', 'Cancel switch')
 					cancel.setAttribute(
 						'aria-label',
 						t(
@@ -9707,9 +10133,11 @@
 						),
 					)
 					cancel.addEventListener('click', function () {
+						closeMenu()
 						cancelSwitch(entry.id, cancel)
 					})
-					actions.appendChild(cancel)
+					menu.appendChild(cancel)
+					actions.append(toggle, menu)
 					row.append(
 						name,
 						timeCell(entry.startAt),
@@ -10675,6 +11103,10 @@
 				.then(function (data) {
 					textarea.value = data.css || ''
 					toggle.checked = !!data.enabled
+					// A value set from script fires no event; the panel's line
+					// numbers and its header summary listen for these.
+					textarea.dispatchEvent(new Event('input'))
+					toggle.dispatchEvent(new Event('change'))
 				})
 				.catch(function (err) {
 					console.error('Error loading custom CSS:', err)

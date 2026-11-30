@@ -36,9 +36,7 @@ test.describe('the components and tokens panel', () => {
 		page,
 	}) => {
 		await page.goto(THEMING_URL + '#components')
-		const actions = page.locator(
-			'#thematiq-page-header .thematiq-page-header__actions',
-		)
+		const actions = page.locator('#thematiq-tab-actions')
 		await expect(
 			actions.getByRole('button', { name: 'Download', exact: true }),
 		).toBeVisible()
@@ -73,10 +71,10 @@ test.describe('the components and tokens panel', () => {
 			page.locator('section[data-thematiq-panel="components"]'),
 		).toBeHidden()
 		await expect(
-			page.locator('#nldesign-settings > #nldesign-token-editor'),
+			page.locator('#thematiq-tab-general > #nldesign-token-editor'),
 		).toBeAttached()
 		await expect(
-			page.locator('#nldesign-settings > #nldesign-preview'),
+			page.locator('#thematiq-tab-general > #nldesign-preview'),
 		).toBeAttached()
 	})
 
@@ -92,9 +90,7 @@ test.describe('the components and tokens panel', () => {
 
 		await page.goto(THEMING_URL + '#components')
 		await expect(panel.locator('.nldesign-pg-selector')).toBeVisible()
-		const actions = page.locator(
-			'#thematiq-page-header .thematiq-page-header__actions',
-		)
+		const actions = page.locator('#thematiq-tab-actions')
 		await actions.locator('.thematiq-page-header__more').click()
 		await actions.getByRole('menuitem', { name: /Own component/ }).click()
 		await expect(page).toHaveURL(/#components\/own$/)

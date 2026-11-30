@@ -49,6 +49,28 @@ Nextcloud core SHALL own the favicon slot, its upload and the icons it serves fr
 - WHEN a user opens any page
 - THEN the browser tab shows the uploaded favicon
 
+#### Scenario: A set without a favicon gives the previous set's back
+@e2e exclude two syncs in a row on core theming; proven by tests/Unit/Service/ScheduledCoreThemingSyncTest.php (testASlotTheNewSetDoesNotFillIsGivenBack)
+- GIVEN the theming sync filled the favicon slot from the previous set
+- WHEN a set without a favicon is synced
+- THEN the favicon slot MUST go back to Nextcloud's own and no longer be marked as synced
+- AND a favicon an administrator uploaded in core, never synced by thematiq, MUST stay
+
+#### Scenario: A favicon core cannot take is left out
+@e2e exclude depends on the instance's Imagick build; proven by tests/Unit/Service/ThemingServiceTest.php (testApplyImagesLeavesOutAnImageCoreRefuses)
+- GIVEN the active token set ships an SVG favicon and core's image manager refuses SVG favicons (no Imagick with SVG support)
+- WHEN the theming sync runs
+- THEN the favicon slot keeps what it has and is not listed as updated
+- AND the other images, the colours and the change of set still apply
+
+#### Scenario: An SVG favicon reaches core as a PNG
+@e2e exclude core serves the favicon slot from a sync on core theming; proven by tests/Unit/Service/FaviconRasteriserTest.php and tests/Unit/Service/ThemingServiceTest.php (testTheFaviconReachesCoreAsTheRasterisedFile)
+- GIVEN the active token set ships an SVG favicon and Imagick can read SVG
+- WHEN the theming sync runs
+- THEN core's favicon slot MUST receive a square 512 px PNG rendered from it, not the SVG
+- AND `/apps/theming/icon/<app>`, which the web app manifest declares as a 512 px PNG, serves an image the browser accepts
+- AND when the SVG cannot be rendered the slot is left to core, as for a favicon core cannot take
+
 ### Requirement: The workspace domain is server configuration (REQ-TPLAT-004)
 
 The domain the workspace answers on SHALL be set in Nextcloud's `config.php` (`trusted_domains`, `overwrite.cli.url`) and in hosting, not in thematiq. Every URL thematiq writes into a page, a stylesheet or an email SHALL be built through Nextcloud's `IURLGenerator`, so it carries the configured domain.

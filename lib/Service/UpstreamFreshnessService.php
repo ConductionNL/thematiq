@@ -22,7 +22,6 @@ namespace OCA\Thematiq\Service;
 
 use OCA\Thematiq\AppInfo\Application;
 use OCA\Thematiq\Kernel\Contracts\UpstreamFreshnessServiceInterface;
-use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IConfig;
@@ -451,7 +450,7 @@ class UpstreamFreshnessService implements UpstreamFreshnessServiceInterface {
 	 *
 	 * @return array<int, string>|null The changed paths.
 	 */
-	private function changedPathsOrNull(FreshnessRun $run, string $baseRef): array|null {
+	private function changedPathsOrNull(FreshnessRun $run, string $baseRef): ?array {
 		try {
 			return $this->fetchChangedPaths(run: $run, baseRef: $baseRef);
 		} catch (\Throwable $e) {

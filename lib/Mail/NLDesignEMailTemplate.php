@@ -451,7 +451,7 @@ class NLDesignEMailTemplate extends EMailTemplate {
 	 *
 	 * @return void
 	 */
-	private function appendCompliance(array $footerConfig, string|null $lang): void {
+	private function appendCompliance(array $footerConfig, ?string $lang): void {
 		$complianceHtml = (new ComplianceMailFooter())->html(footerConfig: $footerConfig, l10n: $this->l10nFactory->get('thematiq', $lang));
 		$this->spliceBeforeTail(html: $complianceHtml);
 		$this->plainBody .= (new ComplianceMailFooter())->plain(footerConfig: $footerConfig, l10n: $this->l10nFactory->get('thematiq', $lang));
