@@ -2397,7 +2397,20 @@ OC.L10N.register(
         "{date}, {time}.": "{date}, {time}.",
         "Group theme changed by sub-admin {actor}: {group} from {old} to {new}.": "Group theme changed by sub-admin {actor}: {group} from {old} to {new}.",
         "Group themes changed by {actor}.": "Group themes changed by {actor}.",
-        "Hairline, with the logo and a search button": "Hairline, with the logo and a search button"
+        "Hairline, with the logo and a search button": "Hairline, with the logo and a search button",
+        "Dark version of the logo": "Versió fosca del logotip",
+        "Logo on a dark background": "Logotip sobre fons fosc",
+        "The logo from the token set ({file})": "El logotip del conjunt de tokens ({file})",
+        "The logo from the token set": "El logotip del conjunt de tokens",
+        "The set supplies a white version; it appears in the dark variant and on the primary colour.": "El conjunt inclou una versió blanca; apareix a la variant fosca i sobre el color principal.",
+        "This set has no dark version; the dark variant shows the light logo.": "Aquest conjunt no té versió fosca; la variant fosca mostra el logotip clar.",
+        "The same logo as in the light version": "El mateix logotip que a la versió clara",
+        "Only if the logo is legible on dark and light.": "Només si el logotip és llegible sobre fons fosc i clar.",
+        "Your own file": "Fitxer propi",
+        "SVG or PNG, at most 2 MB.": "SVG o PNG, com a màxim 2 MB.",
+        "Choose one of the three logos.": "Trieu un dels tres logotips.",
+        "Choose a file first.": "Trieu primer un fitxer.",
+        "Upload an SVG or PNG; an SVG may not contain script.": "Pugeu un SVG o PNG; un SVG no pot contenir scripts."
     },
     "nplurals=2; plural=(n != 1);"
 )

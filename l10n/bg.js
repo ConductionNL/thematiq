@@ -2397,7 +2397,20 @@ OC.L10N.register(
         "{date}, {time}.": "{date}, {time}.",
         "Group theme changed by sub-admin {actor}: {group} from {old} to {new}.": "Group theme changed by sub-admin {actor}: {group} from {old} to {new}.",
         "Group themes changed by {actor}.": "Group themes changed by {actor}.",
-        "Hairline, with the logo and a search button": "Hairline, with the logo and a search button"
+        "Hairline, with the logo and a search button": "Hairline, with the logo and a search button",
+        "Dark version of the logo": "Тъмна версия на логото",
+        "Logo on a dark background": "Лого на тъмен фон",
+        "The logo from the token set ({file})": "Логото от набора токени ({file})",
+        "The logo from the token set": "Логото от набора токени",
+        "The set supplies a white version; it appears in the dark variant and on the primary colour.": "Наборът съдържа бяла версия; тя се показва в тъмния вариант и върху основния цвят.",
+        "This set has no dark version; the dark variant shows the light logo.": "Този набор няма тъмна версия; тъмният вариант показва светлото лого.",
+        "The same logo as in the light version": "Същото лого като в светлата версия",
+        "Only if the logo is legible on dark and light.": "Само ако логото се чете на тъмен и светъл фон.",
+        "Your own file": "Собствен файл",
+        "SVG or PNG, at most 2 MB.": "SVG или PNG, най-много 2 MB.",
+        "Choose one of the three logos.": "Изберете едно от трите логота.",
+        "Choose a file first.": "Първо изберете файл.",
+        "Upload an SVG or PNG; an SVG may not contain script.": "Качете SVG или PNG; SVG не може да съдържа скрипт."
     },
     "nplurals=2; plural=(n != 1);"
 )

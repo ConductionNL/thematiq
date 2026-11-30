@@ -2414,7 +2414,20 @@
         "{date}, {time}.": "{date}, {time}.",
         "Group theme changed by sub-admin {actor}: {group} from {old} to {new}.": "Group theme changed by sub-admin {actor}: {group} from {old} to {new}.",
         "Group themes changed by {actor}.": "Group themes changed by {actor}.",
-        "Hairline, with the logo and a search button": "Hairline, with the logo and a search button"
+        "Hairline, with the logo and a search button": "Hairline, with the logo and a search button",
+        "Dark version of the logo": "Logon tumma versio",
+        "Logo on a dark background": "Logo tummalla taustalla",
+        "The logo from the token set ({file})": "Tunnussarjan logo ({file})",
+        "The logo from the token set": "Tunnussarjan logo",
+        "The set supplies a white version; it appears in the dark variant and on the primary colour.": "Sarja sisältää valkoisen version; se näkyy tummassa variantissa ja pääväriä vasten.",
+        "This set has no dark version; the dark variant shows the light logo.": "Tällä sarjalla ei ole tummaa versiota; tumma variantti näyttää vaalean logon.",
+        "The same logo as in the light version": "Sama logo kuin vaaleassa versiossa",
+        "Only if the logo is legible on dark and light.": "Vain jos logo on luettavissa tummalla ja vaalealla taustalla.",
+        "Your own file": "Oma tiedosto",
+        "SVG or PNG, at most 2 MB.": "SVG tai PNG, enintään 2 Mt.",
+        "Choose one of the three logos.": "Valitse yksi kolmesta logosta.",
+        "Choose a file first.": "Valitse ensin tiedosto.",
+        "Upload an SVG or PNG; an SVG may not contain script.": "Lähetä SVG- tai PNG-tiedosto; SVG ei saa sisältää skriptiä."
     },
     "plurals": {}
 }

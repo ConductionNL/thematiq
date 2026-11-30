@@ -2414,7 +2414,20 @@
         "{date}, {time}.": "{date}, {time}.",
         "Group theme changed by sub-admin {actor}: {group} from {old} to {new}.": "Group theme changed by sub-admin {actor}: {group} from {old} to {new}.",
         "Group themes changed by {actor}.": "Group themes changed by {actor}.",
-        "Hairline, with the logo and a search button": "Hairline, with the logo and a search button"
+        "Hairline, with the logo and a search button": "Hairline, with the logo and a search button",
+        "Dark version of the logo": "Logonun koyu sürümü",
+        "Logo on a dark background": "Koyu arka planda logo",
+        "The logo from the token set ({file})": "Belirteç setindeki logo ({file})",
+        "The logo from the token set": "Belirteç setindeki logo",
+        "The set supplies a white version; it appears in the dark variant and on the primary colour.": "Set beyaz bir sürüm sağlar; koyu varyantta ve birincil rengin üzerinde görünür.",
+        "This set has no dark version; the dark variant shows the light logo.": "Bu setin koyu sürümü yok; koyu varyant açık logoyu gösterir.",
+        "The same logo as in the light version": "Açık sürümdeki logonun aynısı",
+        "Only if the logo is legible on dark and light.": "Yalnızca logo koyu ve açık zeminde okunabiliyorsa.",
+        "Your own file": "Kendi dosyanız",
+        "SVG or PNG, at most 2 MB.": "SVG veya PNG, en fazla 2 MB.",
+        "Choose one of the three logos.": "Üç logodan birini seçin.",
+        "Choose a file first.": "Önce bir dosya seçin.",
+        "Upload an SVG or PNG; an SVG may not contain script.": "Bir SVG veya PNG yükleyin; SVG betik içeremez."
     },
     "plurals": {}
 }

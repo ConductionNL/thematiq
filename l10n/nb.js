@@ -2397,7 +2397,20 @@ OC.L10N.register(
         "{date}, {time}.": "{date}, {time}.",
         "Group theme changed by sub-admin {actor}: {group} from {old} to {new}.": "Group theme changed by sub-admin {actor}: {group} from {old} to {new}.",
         "Group themes changed by {actor}.": "Group themes changed by {actor}.",
-        "Hairline, with the logo and a search button": "Hairline, with the logo and a search button"
+        "Hairline, with the logo and a search button": "Hairline, with the logo and a search button",
+        "Dark version of the logo": "Mørk versjon av logoen",
+        "Logo on a dark background": "Logo på mørk bakgrunn",
+        "The logo from the token set ({file})": "Logoen fra tokensettet ({file})",
+        "The logo from the token set": "Logoen fra tokensettet",
+        "The set supplies a white version; it appears in the dark variant and on the primary colour.": "Settet leverer en hvit versjon; den vises i den mørke varianten og på primærfargen.",
+        "This set has no dark version; the dark variant shows the light logo.": "Dette settet har ingen mørk versjon; den mørke varianten viser den lyse logoen.",
+        "The same logo as in the light version": "Samme logo som i den lyse versjonen",
+        "Only if the logo is legible on dark and light.": "Bare hvis logoen er lesbar på mørk og lys bakgrunn.",
+        "Your own file": "Egen fil",
+        "SVG or PNG, at most 2 MB.": "SVG eller PNG, høyst 2 MB.",
+        "Choose one of the three logos.": "Velg én av de tre logoene.",
+        "Choose a file first.": "Velg en fil først.",
+        "Upload an SVG or PNG; an SVG may not contain script.": "Last opp en SVG eller PNG; en SVG kan ikke inneholde skript."
     },
     "nplurals=2; plural=(n != 1);"
 )

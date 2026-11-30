@@ -2414,7 +2414,20 @@
         "{date}, {time}.": "{date}, {time}.",
         "Group theme changed by sub-admin {actor}: {group} from {old} to {new}.": "Group theme changed by sub-admin {actor}: {group} from {old} to {new}.",
         "Group themes changed by {actor}.": "Group themes changed by {actor}.",
-        "Hairline, with the logo and a search button": "Hairline, with the logo and a search button"
+        "Hairline, with the logo and a search button": "Hairline, with the logo and a search button",
+        "Dark version of the logo": "Versão escura do logótipo",
+        "Logo on a dark background": "Logótipo sobre fundo escuro",
+        "The logo from the token set ({file})": "O logótipo do conjunto de tokens ({file})",
+        "The logo from the token set": "O logótipo do conjunto de tokens",
+        "The set supplies a white version; it appears in the dark variant and on the primary colour.": "O conjunto fornece uma versão branca; aparece na variante escura e sobre a cor principal.",
+        "This set has no dark version; the dark variant shows the light logo.": "Este conjunto não tem versão escura; a variante escura mostra o logótipo claro.",
+        "The same logo as in the light version": "O mesmo logótipo da versão clara",
+        "Only if the logo is legible on dark and light.": "Apenas se o logótipo for legível em fundo escuro e claro.",
+        "Your own file": "Ficheiro próprio",
+        "SVG or PNG, at most 2 MB.": "SVG ou PNG, no máximo 2 MB.",
+        "Choose one of the three logos.": "Escolha um dos três logótipos.",
+        "Choose a file first.": "Escolha primeiro um ficheiro.",
+        "Upload an SVG or PNG; an SVG may not contain script.": "Carregue um SVG ou PNG; um SVG não pode conter scripts."
     },
     "plurals": {}
 }

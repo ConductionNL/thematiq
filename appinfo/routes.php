@@ -36,6 +36,7 @@ return \OCA\Thematiq\Middleware\Support\ApiPathAliases::withVersionedAliases([
 		['name' => 'catalog#deprecations', 'url' => '/api/token-deprecations', 'verb' => 'GET'],
 		['name' => 'assistantMark#show', 'url' => '/api/assistant-mark', 'verb' => 'GET'],
 		['name' => 'documentStyle#show', 'url' => '/api/document-style', 'verb' => 'GET'],
+		['name' => 'darkLogo#asset', 'url' => '/api/dark-logo', 'verb' => 'GET'],
 		['name' => 'documentStyle#asset', 'url' => '/api/document-style/{kind}', 'verb' => 'GET'],
 		['name' => 'appBrand#logo', 'url' => '/api/app-brands/{appId}/logo/{size}', 'verb' => 'GET'],
 		// The workspace's mobile logo and touch icon, public: a phone fetches the touch icon without a session.
@@ -222,5 +223,7 @@ return \OCA\Thematiq\Middleware\Support\ApiPathAliases::withVersionedAliases([
 		['name' => 'documentStyle#saveFooter', 'url' => '/settings/document-style', 'verb' => 'POST'],
 		['name' => 'documentStyle#upload', 'url' => '/settings/document-style/{kind}', 'verb' => 'POST'],
 		['name' => 'documentStyle#remove', 'url' => '/settings/document-style/{kind}', 'verb' => 'DELETE'],
+		['name' => 'darkLogo#save', 'url' => '/settings/dark-logo', 'verb' => 'POST'],
+		['name' => 'darkLogo#upload', 'url' => '/settings/dark-logo/file', 'verb' => 'POST'],
 	],
 ]);

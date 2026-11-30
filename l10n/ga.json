@@ -2414,7 +2414,20 @@
         "{date}, {time}.": "{date}, {time}.",
         "Group theme changed by sub-admin {actor}: {group} from {old} to {new}.": "Group theme changed by sub-admin {actor}: {group} from {old} to {new}.",
         "Group themes changed by {actor}.": "Group themes changed by {actor}.",
-        "Hairline, with the logo and a search button": "Hairline, with the logo and a search button"
+        "Hairline, with the logo and a search button": "Hairline, with the logo and a search button",
+        "Dark version of the logo": "Leagan dorcha den lógó",
+        "Logo on a dark background": "Lógó ar chúlra dorcha",
+        "The logo from the token set ({file})": "An lógó ón tacar comharthaí ({file})",
+        "The logo from the token set": "An lógó ón tacar comharthaí",
+        "The set supplies a white version; it appears in the dark variant and on the primary colour.": "Tugann an tacar leagan bán; feictear é sa leagan dorcha agus ar an bpríomhdhath.",
+        "This set has no dark version; the dark variant shows the light logo.": "Níl leagan dorcha ag an tacar seo; taispeánann an leagan dorcha an lógó geal.",
+        "The same logo as in the light version": "An lógó céanna agus atá sa leagan geal",
+        "Only if the logo is legible on dark and light.": "Ach amháin má tá an lógó inléite ar dhorcha agus ar gheal.",
+        "Your own file": "Do chomhad féin",
+        "SVG or PNG, at most 2 MB.": "SVG nó PNG, 2 MB ar a mhéad.",
+        "Choose one of the three logos.": "Roghnaigh ceann de na trí lógó.",
+        "Choose a file first.": "Roghnaigh comhad ar dtús.",
+        "Upload an SVG or PNG; an SVG may not contain script.": "Uaslódáil SVG nó PNG; ní cheadaítear script in SVG."
     },
     "plurals": {}
 }

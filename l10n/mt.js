@@ -2397,7 +2397,20 @@ OC.L10N.register(
         "{date}, {time}.": "{date}, {time}.",
         "Group theme changed by sub-admin {actor}: {group} from {old} to {new}.": "Group theme changed by sub-admin {actor}: {group} from {old} to {new}.",
         "Group themes changed by {actor}.": "Group themes changed by {actor}.",
-        "Hairline, with the logo and a search button": "Hairline, with the logo and a search button"
+        "Hairline, with the logo and a search button": "Hairline, with the logo and a search button",
+        "Dark version of the logo": "Verżjoni skura tal-logo",
+        "Logo on a dark background": "Logo fuq sfond skur",
+        "The logo from the token set ({file})": "Il-logo mis-sett tat-tokens ({file})",
+        "The logo from the token set": "Il-logo mis-sett tat-tokens",
+        "The set supplies a white version; it appears in the dark variant and on the primary colour.": "Is-sett jipprovdi verżjoni bajda; tidher fil-varjant skur u fuq il-kulur primarju.",
+        "This set has no dark version; the dark variant shows the light logo.": "Dan is-sett m'għandux verżjoni skura; il-varjant skur juri l-logo ċar.",
+        "The same logo as in the light version": "L-istess logo bħal fil-verżjoni ċara",
+        "Only if the logo is legible on dark and light.": "Biss jekk il-logo jinqara fuq skur u ċar.",
+        "Your own file": "Fajl tiegħek",
+        "SVG or PNG, at most 2 MB.": "SVG jew PNG, mhux aktar minn 2 MB.",
+        "Choose one of the three logos.": "Agħżel wieħed mit-tliet logos.",
+        "Choose a file first.": "Agħżel fajl l-ewwel.",
+        "Upload an SVG or PNG; an SVG may not contain script.": "Tella' SVG jew PNG; SVG ma jistax ikun fih script."
     },
     "nplurals=2; plural=(n != 1);"
 )

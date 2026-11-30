@@ -2397,7 +2397,20 @@ OC.L10N.register(
         "{date}, {time}.": "{date}, {time} Uhr.",
         "Group theme changed by sub-admin {actor}: {group} from {old} to {new}.": "Gruppenthema geändert von Subadministrator {actor}: {group} von {old} zu {new}.",
         "Group themes changed by {actor}.": "Gruppenthemen geändert von {actor}.",
-        "Hairline, with the logo and a search button": "Haarlinie, mit dem Logo und einer Suchschaltfläche"
+        "Hairline, with the logo and a search button": "Haarlinie, mit dem Logo und einer Suchschaltfläche",
+        "Dark version of the logo": "Dunkle Version des Logos",
+        "Logo on a dark background": "Logo auf dunklem Hintergrund",
+        "The logo from the token set ({file})": "Das Logo aus dem Token-Set ({file})",
+        "The logo from the token set": "Das Logo aus dem Token-Set",
+        "The set supplies a white version; it appears in the dark variant and on the primary colour.": "Das Set liefert eine weiße Version; sie erscheint in der dunklen Variante und auf der Primärfarbe.",
+        "This set has no dark version; the dark variant shows the light logo.": "Dieses Set hat keine dunkle Version; die dunkle Variante zeigt das helle Logo.",
+        "The same logo as in the light version": "Dasselbe Logo wie in der hellen Version",
+        "Only if the logo is legible on dark and light.": "Nur wenn das Logo auf dunklem und hellem Grund lesbar ist.",
+        "Your own file": "Eigene Datei",
+        "SVG or PNG, at most 2 MB.": "SVG oder PNG, höchstens 2 MB.",
+        "Choose one of the three logos.": "Wählen Sie eines der drei Logos.",
+        "Choose a file first.": "Wählen Sie zuerst eine Datei.",
+        "Upload an SVG or PNG; an SVG may not contain script.": "Laden Sie eine SVG- oder PNG-Datei hoch; eine SVG darf kein Skript enthalten."
     },
     "nplurals=2; plural=(n != 1);"
 )
