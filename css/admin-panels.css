@@ -4866,9 +4866,17 @@ html[data-thematiq-open-panel]
 	flex-direction: column;
 	gap: 4px;
 	padding: 12px 14px;
-	border: 1px solid color-mix(in srgb, var(--color-warning) 45%, var(--color-main-background));
+	/* The set's attention colours (Zuiddrecht #E8C77D on #FFF4DE), a mix of the warning colour without them. */
+	border: 1px solid
+		var(
+			--nldesign-website-attention-border-color,
+			color-mix(in srgb, var(--color-warning) 45%, var(--color-main-background))
+		);
 	border-radius: 8px;
-	background: color-mix(in srgb, var(--color-warning) 12%, var(--color-main-background));
+	background: var(
+		--nldesign-website-attention-background-color,
+		color-mix(in srgb, var(--color-warning) 12%, var(--color-main-background))
+	);
 	font-size: 14px;
 	line-height: 1.5;
 }
