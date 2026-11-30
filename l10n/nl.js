@@ -2242,7 +2242,8 @@ OC.L10N.register(
         "General": "Algemeen",
         "Name, colour and logo": "Naam, kleur en logo",
         "Layout and dark variant": "Indeling en donkere variant",
-        "Parts of the theming settings": "Onderdelen van de thema-instellingen"
+        "Parts of the theming settings": "Onderdelen van de thema-instellingen",
+        "applies to the whole organisation, every card saves on its own": "geldt voor de hele organisatie, elke kaart slaat apart op"
     },
     "nplurals=2; plural=(n != 1);"
 )

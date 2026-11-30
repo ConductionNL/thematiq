@@ -14,7 +14,7 @@ html[data-thematiq-open-panel]
 	.settings-content
 	> :not(#thematiq-page-header):not(#nldesign-settings):not(.thematiq-tabs):not(
 		.thematiq-subtabs
-	):not(#thematiq-tab-actions):not(:has(> .thematiq-tabs)),
+	):not(.thematiq-action-row):not(:has(> .thematiq-tabs)),
 html[data-thematiq-open-panel]
 	#nldesign-settings
 	> :not([data-thematiq-panel]):not(dialog) {
@@ -902,7 +902,7 @@ html[data-thematiq-open-panel]
 }
 
 #nldesign-settings .thematiq-panel .thematiq-dark-panel__pill,
-#thematiq-page-header .thematiq-dark-panel__status {
+#thematiq-lead-line .thematiq-dark-panel__status {
 	padding: 3px 10px;
 	border-radius: 12px;
 	font-size: 13px;
@@ -911,7 +911,7 @@ html[data-thematiq-open-panel]
 }
 
 #nldesign-settings .thematiq-panel .thematiq-dark-panel__pill--surface,
-#thematiq-page-header .thematiq-dark-panel__status--none {
+#thematiq-lead-line .thematiq-dark-panel__status--none {
 	background: var(--color-background-hover) !important;
 	color: var(--nl-color-grey-text, var(--color-main-text));
 }
@@ -928,7 +928,7 @@ html[data-thematiq-open-panel]
 }
 
 #nldesign-settings .thematiq-panel .thematiq-dark-panel__pill--warn,
-#thematiq-page-header .thematiq-dark-panel__status--warn {
+#thematiq-lead-line .thematiq-dark-panel__status--warn {
 	background: var(
 		--nldesign-component-status-badge-warning-background-color,
 		var(
@@ -943,14 +943,13 @@ html[data-thematiq-open-panel]
 }
 
 /* TqDonker draws a generated dark variant in teal, as the set page's dark status. */
-#thematiq-page-header .thematiq-dark-panel__status--generated {
+#thematiq-lead-line .thematiq-dark-panel__status--generated {
 	background: var(--nl-color-teal-light, var(--color-background-hover)) !important;
 	color: var(--nl-color-teal-text, var(--color-main-text));
 }
 
-#thematiq-page-header .thematiq-page-header__intro .thematiq-dark-panel__status {
+#thematiq-lead-line .thematiq-dark-panel__status {
 	display: inline-block;
-	margin-inline-end: 8px;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-dark-panel__aside {
@@ -4206,7 +4205,7 @@ html[data-thematiq-open-panel]
 }
 
 #nldesign-settings .thematiq-panel .thematiq-set-panel__pill,
-#thematiq-page-header .thematiq-set-panel__status {
+#thematiq-lead-line .thematiq-set-panel__status {
 	padding: 3px 10px;
 	border-radius: 12px;
 	font-size: 13px;
@@ -4220,7 +4219,7 @@ html[data-thematiq-open-panel]
 }
 
 #nldesign-settings .thematiq-panel .thematiq-set-panel__pill--pass,
-#thematiq-page-header .thematiq-set-panel__status--active {
+#thematiq-lead-line .thematiq-set-panel__status--active {
 	background: var(
 		--nldesign-component-status-badge-success-background-color,
 		color-mix(in srgb, var(--color-success) 12%, var(--color-main-background))
@@ -4242,14 +4241,13 @@ html[data-thematiq-open-panel]
 	);
 }
 
-#thematiq-page-header .thematiq-set-panel__status--dark {
+#thematiq-lead-line .thematiq-set-panel__status--dark {
 	background: var(--nl-color-teal-light, var(--color-background-hover)) !important;
 	color: var(--nl-color-teal-text, var(--color-main-text));
 }
 
-#thematiq-page-header .thematiq-page-header__intro .thematiq-set-panel__status {
+#thematiq-lead-line .thematiq-set-panel__status {
 	display: inline-block;
-	margin-inline-end: 8px;
 }
 
 #nldesign-settings

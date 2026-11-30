@@ -84,7 +84,7 @@
 			window.ThematiqPanels !== undefined
 			&& window.ThematiqPanels.current() === 'groups'
 		) {
-			set('#thematiq-page-header .thematiq-page-header__intro', line())
+			set('#thematiq-lead-line', line())
 		}
 	}
 

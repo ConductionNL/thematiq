@@ -148,6 +148,33 @@ test.describe('admin-settings: the Theming page in eight tabs', () => {
 	}
 
 	test(
+		// @e2e openspec/specs/admin-settings/spec.md#a-panels-lead-line-sits-in-the-row-under-the-strip
+		"a panel's lead line sits in the row under the strip, the head keeps the scope",
+		async ({ page }) => {
+			await page.goto(THEMING_URL + '#switches')
+			const lead = page.locator('.thematiq-action-row #thematiq-lead-line')
+			await expect(lead).toHaveText(/scheduled|Nothing scheduled/, {
+				timeout: 30_000,
+			})
+			await expect(
+				page.locator('#thematiq-tab-actions').getByRole('button', {
+					name: 'Plan a switch',
+				}),
+			).toBeVisible()
+			await expect(
+				page.locator('#thematiq-page-header .thematiq-page-header__intro'),
+			).toHaveText(
+				'applies to the whole organisation, every card saves on its own',
+			)
+			await expect(
+				page.locator(
+					'#thematiq-page-header :is(.thematiq-dark-panel__status, .thematiq-set-panel__status)',
+				),
+			).toHaveCount(0)
+		},
+	)
+
+	test(
 		// @e2e openspec/specs/admin-settings/spec.md#each-tab-opens-by-its-fragment
 		'the head carries Documentation only; the actions sit in the row under it',
 		async ({ page }) => {

@@ -67,7 +67,7 @@
 			&& window.ThematiqPanels.current() === 'own-tokens'
 		) {
 			set(
-				'#thematiq-page-header .thematiq-page-header__intro',
+				'#thematiq-lead-line',
 				tokens() + ', ' + deprecated(),
 			)
 		}

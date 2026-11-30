@@ -16,6 +16,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const PAGE = `
 	<section id="thematiq-page-header">
 		<h1 class="thematiq-page-header__title">Themes and appearance</h1>
+		<div id="thematiq-lead-line"></div>
 		<div class="thematiq-tab-actions" id="thematiq-tab-actions"></div>
 		<nav class="thematiq-page-header__crumbs"></nav>
 		<p class="thematiq-page-header__intro"></p>
@@ -84,13 +85,13 @@ describe('Email and documents panel', () => {
 
 	it('says whether the template is on and a logo is set', async () => {
 		expect(text('.thematiq-page-header__title')).toBe('Email and documents')
-		expect(text('.thematiq-page-header__intro')).toBe(
+		expect(text('#thematiq-lead-line')).toBe(
 			'Email template on, no document logo',
 		)
 		document.getElementById('nldesign-documents-preview').innerHTML =
 			'<img src="logo.svg" alt="Document logo">'
 		await flush()
-		expect(text('.thematiq-page-header__intro')).toBe(
+		expect(text('#thematiq-lead-line')).toBe(
 			'Email template on, document logo set',
 		)
 		expect(
@@ -101,7 +102,7 @@ describe('Email and documents panel', () => {
 		const toggle = document.getElementById('nldesign-email-theming-enabled')
 		toggle.checked = false
 		toggle.dispatchEvent(new Event('change'))
-		expect(text('.thematiq-page-header__intro')).toBe(
+		expect(text('#thematiq-lead-line')).toBe(
 			'Email template off, document logo set',
 		)
 	})
@@ -125,7 +126,7 @@ describe('Email and documents panel', () => {
 		toggle.checked = false
 		org.value = 'Gemeente Noorddam'
 		document.dispatchEvent(new CustomEvent('thematiq:email-theming', { detail: {} }))
-		expect(text('.thematiq-page-header__intro')).toBe('Email template off, no document logo')
+		expect(text('#thematiq-lead-line')).toBe('Email template off, no document logo')
 		expect(text('.thematiq-email-panel__org')).toBe('Gemeente Noorddam')
 	})
 

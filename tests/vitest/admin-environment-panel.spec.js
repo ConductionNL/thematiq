@@ -20,6 +20,7 @@ const PAGE = `
 		<nav class="thematiq-page-header__crumbs"></nav>
 		<p class="thematiq-page-header__intro"></p>
 	</section>
+	<div id="thematiq-lead-line"></div>
 	<div class="thematiq-tab-actions" id="thematiq-tab-actions"></div>
 	<div id="nldesign-settings">
 		<section class="thematiq-panel" data-thematiq-panel="environment" hidden>
@@ -78,7 +79,7 @@ describe('Environment marker panel', () => {
 			document.querySelector('.thematiq-page-header__title').textContent,
 		).toBe('Environment marker')
 		expect(
-			document.querySelector('.thematiq-page-header__intro').textContent,
+			document.querySelector('#thematiq-lead-line').textContent,
 		).toBe('Environment: test, set in config.php')
 	})
 

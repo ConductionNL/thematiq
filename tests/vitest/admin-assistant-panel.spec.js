@@ -16,6 +16,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const PAGE = `
 	<section id="thematiq-page-header">
 		<h1 class="thematiq-page-header__title">Themes and appearance</h1>
+		<div id="thematiq-lead-line"></div>
 		<div class="thematiq-tab-actions" id="thematiq-tab-actions"></div>
 		<nav class="thematiq-page-header__crumbs"></nav>
 		<p class="thematiq-page-header__intro"></p>
@@ -72,13 +73,13 @@ describe('AI assistant panel', () => {
 			document.querySelector('.thematiq-page-header__title').textContent,
 		).toBe('AI assistant')
 		expect(
-			document.querySelector('.thematiq-page-header__intro').textContent,
+			document.querySelector('#thematiq-lead-line').textContent,
 		).toBe('On, users see the approved mark')
 		const toggle = document.getElementById('nldesign-assistant-mark-enabled')
 		toggle.checked = false
 		toggle.dispatchEvent(new Event('change'))
 		expect(
-			document.querySelector('.thematiq-page-header__intro').textContent,
+			document.querySelector('#thematiq-lead-line').textContent,
 		).toBe('Off, users see no mark')
 	})
 

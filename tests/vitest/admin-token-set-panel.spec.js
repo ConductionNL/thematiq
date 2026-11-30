@@ -72,6 +72,7 @@ const PANEL = readFileSync(
 const PAGE = `
 	<section id="thematiq-page-header">
 		<h1 class="thematiq-page-header__title">Themes and appearance</h1>
+		<div id="thematiq-lead-line"></div>
 		<div class="thematiq-tab-actions" id="thematiq-tab-actions"></div>
 		<nav class="thematiq-page-header__crumbs"></nav>
 		<p class="thematiq-page-header__intro"></p>
@@ -180,7 +181,7 @@ describe('token set panel', () => {
 		].map((el) => el.textContent)
 		expect(crumbs.slice(-2)).toEqual(['Token sets', 'zuiddrecht'])
 		const intro = document.querySelector(
-			'.thematiq-page-header__intro',
+			'#thematiq-lead-line',
 		).textContent
 		expect(intro).toContain('Active')
 		expect(intro).toContain('Light and dark')

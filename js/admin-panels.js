@@ -4,8 +4,9 @@
  *
  * A panel is `<section class="thematiq-panel" data-thematiq-panel="<hash>" hidden>`
  * in templates/settings/admin.php. While it is open the overview is hidden,
- * the page header shows the panel's title, breadcrumb and line, the row under
- * the strip (#thematiq-tab-actions) its actions, and
+ * the page header shows the panel's title and breadcrumb with the page's scope
+ * after them, the row under the strip its lead line (#thematiq-lead-line, with
+ * the panel's status pills) and its actions (#thematiq-tab-actions), and
  * each `data-thematiq-slot="<id>"` in the panel borrows that control's option
  * from the overview; closing gives everything back. The hash makes the
  * browser's back button and deep links work.
@@ -13,7 +14,7 @@
  * `window.ThematiqPanels.register(hash, {title, crumbs, intro, actions, onOpen, onClose})`
  * describes a panel. `crumbs` are the steps between Thematiq and the page itself, which
  * the breadcrumb names `crumb` (the title when left out);
- * `intro` is the line under them, text or nodes; `actions` returns the buttons of the row under the strip.
+ * `intro` is the lead line of the row under the strip, text or nodes; `actions` returns that row's buttons.
  * A panel about one thing (one token set) is opened as `#<hash>/<argument>`; its
  * functions and `onOpen(section, argument)` receive the argument.
  *
@@ -40,9 +41,9 @@
 	}
 
 	/**
-	 * The page header's parts, and the row under the strip that holds a panel's actions.
+	 * The page header's parts, and the row under the strip that holds a panel's lead line and actions.
 	 *
-	 * @return {object|null} The title, breadcrumb, line and actions, or null without a header.
+	 * @return {object|null} The title, breadcrumb, line, lead and actions, or null without a header.
 	 */
 	function header() {
 		var root = document.getElementById('thematiq-page-header')
@@ -53,6 +54,7 @@
 			title: root.querySelector('.thematiq-page-header__title'),
 			crumbs: root.querySelector('.thematiq-page-header__crumbs'),
 			intro: root.querySelector('.thematiq-page-header__intro'),
+			lead: document.getElementById('thematiq-lead-line'),
 			actions: document.getElementById('thematiq-tab-actions'),
 		}
 	}
@@ -88,8 +90,9 @@
 	}
 
 	/**
-	 * Show the panel's words and actions in the page header.
+	 * Show the panel's words in the page header and its lead line and actions in the row under the strip.
 	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-admin-page-is-drawn-as-tqtheming-req-aset-101
 	 * @param {object} config The panel.
 	 * @return {void}
 	 */
@@ -102,6 +105,7 @@
 			title: parts.title.textContent,
 			crumbs: Array.prototype.slice.call(parts.crumbs.childNodes),
 			intro: Array.prototype.slice.call(parts.intro.childNodes),
+			lead: Array.prototype.slice.call(parts.lead.childNodes),
 			actions: Array.prototype.slice.call(parts.actions.childNodes),
 		}
 		parts.title.textContent = resolve(config.title)
@@ -128,83 +132,19 @@
 				crumb(step[0], step[1], index === steps.length - 1),
 			)
 		})
+		parts.intro.textContent = tr(
+			'applies to the whole organisation, every card saves on its own',
+		)
 		var intro = resolve(config.intro) || ''
-		clearPills()
 		if (Array.isArray(intro) === true) {
-			parts.intro.replaceChildren.apply(parts.intro, intro)
+			parts.lead.replaceChildren.apply(parts.lead, intro)
 		} else {
-			parts.intro.textContent = intro
+			parts.lead.textContent = intro
 		}
 		parts.actions.replaceChildren.apply(
 			parts.actions,
 			typeof config.actions === 'function' ? config.actions(argument) : [],
 		)
-	}
-
-	/** The status pills a panel writes into its header line. */
-	var PILLS = '.thematiq-dark-panel__status, .thematiq-set-panel__status'
-
-	/**
-	 * Empty the pills slot: the next panel's intro brings its own.
-	 *
-	 * @spec openspec/specs/admin-settings/spec.md
-	 * @return {void}
-	 */
-	function clearPills() {
-		var slot = document.querySelector(
-			'#thematiq-page-header .thematiq-page-header__pills',
-		)
-		if (slot !== null) {
-			slot.replaceChildren()
-		}
-	}
-
-	/**
-	 * Lead the header line with the panel's status pills.
-	 *
-	 * TqDonker, TqTokenSet and the Components boards draw the pills first,
-	 * then the breadcrumb, then the facts after the middle dot. The panels
-	 * write pills and facts into the intro together, so every time the intro
-	 * gets new content its pills move into the slot before the breadcrumb;
-	 * an intro without pills empties the slot. The order in the document is
-	 * the order on screen, for a screen reader as much as for the eye.
-	 *
-	 * @spec openspec/specs/admin-settings/spec.md
-	 * @return {void}
-	 */
-	function leadWithPills() {
-		var root = document.getElementById('thematiq-page-header')
-		if (root === null || typeof MutationObserver !== 'function') {
-			return
-		}
-		var intro = root.querySelector('.thematiq-page-header__intro')
-		var slot = root.querySelector('.thematiq-page-header__pills')
-		if (intro === null || slot === null) {
-			return
-		}
-		var observer = null
-		var lead = function () {
-			slot.replaceChildren.apply(
-				slot,
-				Array.prototype.slice.call(intro.children).filter(function (node) {
-					return node.matches(PILLS)
-				}),
-			)
-			// Moving the pills out is a change of the intro too: not one to answer.
-			observer.takeRecords()
-		}
-		observer = new MutationObserver(function (records) {
-			var changed = records.some(function (record) {
-				return record.addedNodes.length > 0
-			})
-			if (changed === true || intro.childNodes.length === 0) {
-				lead()
-			}
-		})
-		observer.observe(intro, { childList: true })
-		if (intro.querySelector(PILLS) !== null) {
-			lead()
-		}
 	}
 
 	/**
@@ -219,8 +159,8 @@
 		}
 		parts.title.textContent = saved.title
 		parts.crumbs.replaceChildren.apply(parts.crumbs, saved.crumbs)
-		clearPills()
 		parts.intro.replaceChildren.apply(parts.intro, saved.intro)
+		parts.lead.replaceChildren.apply(parts.lead, saved.lead)
 		parts.actions.replaceChildren.apply(parts.actions, saved.actions)
 		saved = null
 	}
@@ -489,7 +429,6 @@
 		return wrap
 	}
 
-	leadWithPills()
 	window.addEventListener('hashchange', follow)
 
 	window.ThematiqPanels = {

@@ -26,7 +26,10 @@ const PAGE = `
 			<nav class="thematiq-page-header__crumbs"><span>Administration settings</span><span>/</span><span aria-current="page">Themes and appearance</span></nav>
 			<p class="thematiq-page-header__intro">Nextcloud sets the name.</p>
 		</section>
-		<div class="thematiq-tab-actions" id="thematiq-tab-actions"></div>
+		<div class="thematiq-action-row">
+			<div id="thematiq-lead-line"></div>
+			<div class="thematiq-tab-actions" id="thematiq-tab-actions"></div>
+		</div>
 		<div id="nldesign-settings">
 			<select id="nldesign-token-set-select"><option value="zuiddrecht" selected>Gemeente Zuiddrecht</option></select>
 			<section class="thematiq-layout-card">
@@ -164,7 +167,10 @@ describe('panels of the Theming page', () => {
 		).toBe('#')
 		expect(
 			document.querySelector('.thematiq-page-header__intro').textContent,
-		).toContain('now Gemeente Zuiddrecht')
+		).toBe('applies to the whole organisation, every card saves on its own')
+		expect(document.getElementById('thematiq-lead-line').textContent).toContain(
+			'now Gemeente Zuiddrecht',
+		)
 		expect(document.getElementById('thematiq-tab-actions').textContent).toBe(
 			'Everything follows the themeSave',
 		)
@@ -240,6 +246,12 @@ describe('panels of the Theming page', () => {
 		expect(
 			document.getElementById('thematiq-tab-actions').childNodes,
 		).toHaveLength(0)
+		expect(
+			document.getElementById('thematiq-lead-line').childNodes,
+		).toHaveLength(0)
+		expect(
+			document.querySelector('.thematiq-page-header__intro').textContent,
+		).toBe('Nextcloud sets the name.')
 		expect(document.getElementById('nldesign-doc-link').isConnected).toBe(true)
 		expect(
 			document.querySelector('.thematiq-layout-card #option-layout'),
@@ -259,57 +271,46 @@ describe('panels of the Theming page', () => {
 		).toBe('Documentation')
 	})
 
-	it('leads the header line with the status pills a panel writes, and empties the slot when they go', async () => {
-		const header = document.getElementById('thematiq-page-header')
-		const slot = document.createElement('span')
-		slot.className = 'thematiq-page-header__pills'
-		header.insertBefore(
-			slot,
-			header.querySelector('.thematiq-page-header__crumbs'),
-		)
-		await load()
-		const intro = header.querySelector('.thematiq-page-header__intro')
+	// @spec openspec/specs/admin-settings/spec.md#requirement-the-admin-page-is-drawn-as-tqtheming-req-aset-101
+	it("writes the panel's lead line, its pills first, in the row under the strip, not under the breadcrumb", async () => {
 		const pill = (cls, text) => {
 			const el = document.createElement('span')
 			el.className = cls
 			el.textContent = text
 			return el
 		}
-		const facts = pill(
-			'thematiq-set-panel__line',
-			'NL Design System, 122 tokens',
-		)
-		intro.replaceChildren(
-			pill(
-				'thematiq-set-panel__status thematiq-set-panel__status--active',
-				'Active',
-			),
-			pill(
-				'thematiq-dark-panel__status thematiq-dark-panel__status--warn',
-				'1 contrast warning',
-			),
-			facts,
-		)
-		await Promise.resolve()
-		expect(Array.from(slot.children).map((el) => el.textContent)).toEqual([
-			'Active',
-			'1 contrast warning',
+		await load()
+		window.ThematiqPanels.register('dark', {
+			title: 'Dark variant',
+			intro: () => [
+				pill('thematiq-dark-panel__status', 'Generated'),
+				pill('thematiq-dark-panel__line', 'Generator version 9'),
+			],
+		})
+		document
+			.getElementById('nldesign-settings')
+			.insertAdjacentHTML(
+				'beforeend',
+				'<section data-thematiq-panel="dark" hidden></section>',
+			)
+		await hashTo('#dark')
+
+		const lead = document.getElementById('thematiq-lead-line')
+		expect(Array.from(lead.children).map((el) => el.textContent)).toEqual([
+			'Generated',
+			'Generator version 9',
 		])
-		expect(Array.from(intro.childNodes)).toEqual([facts])
-		// The slot sits before the breadcrumb, so it is read first as well.
-		expect(slot.nextElementSibling).toBe(
-			header.querySelector('.thematiq-page-header__crumbs'),
+		expect(lead.parentElement).toBe(
+			document.getElementById('thematiq-tab-actions').parentElement,
 		)
+		expect(
+			document.querySelector(
+				'#thematiq-page-header .thematiq-dark-panel__status',
+			),
+		).toBeNull()
 
-		intro.textContent = 'Speed and curve of every transition'
-		await Promise.resolve()
-		expect(slot.children).toHaveLength(0)
-
-		intro.replaceChildren(pill('thematiq-dark-panel__status', 'Not generated'))
-		await Promise.resolve()
-		expect(slot.textContent).toBe('Not generated')
-		await hashTo('#layout')
-		expect(slot.children).toHaveLength(0)
+		await hashTo('#')
+		expect(lead.childNodes).toHaveLength(0)
 	})
 
 	it('ignores a hash no panel has', async () => {

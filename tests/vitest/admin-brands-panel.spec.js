@@ -16,6 +16,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const PAGE = `
 	<section id="thematiq-page-header">
 		<h1 class="thematiq-page-header__title">Themes and appearance</h1>
+		<div id="thematiq-lead-line"></div>
 		<div class="thematiq-tab-actions" id="thematiq-tab-actions"></div>
 		<nav class="thematiq-page-header__crumbs"></nav>
 		<p class="thematiq-page-header__intro"></p>
@@ -70,7 +71,7 @@ describe('Brand per app panel', () => {
 	})
 
 	const intro = () =>
-		document.querySelector('.thematiq-page-header__intro').textContent
+		document.querySelector('#thematiq-lead-line').textContent
 
 	it('counts the brands, then the apps that follow the house style once the list is drawn', async () => {
 		expect(
