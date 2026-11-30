@@ -5202,11 +5202,19 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 	margin: 0;
 }
 
+/* The board sets the lead at 14px on one plain line, not the card lead's 15/22.5. */
+#thematiq-version-card .thematiq-version-card__titles .thematiq-card__lead {
+	font-size: 14px;
+	line-height: normal;
+	color: var(--color-text-maxcontrast);
+}
+
 #thematiq-version-card .thematiq-version-card__rows {
 	display: grid;
 	grid-template-columns: 200px minmax(0, 1fr);
 	gap: 10px 16px;
 	margin: 0;
+	padding: 0;
 	font-size: 14px;
 	line-height: 1.35;
 }

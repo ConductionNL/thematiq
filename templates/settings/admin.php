@@ -147,7 +147,7 @@ if ($_['mockUi'] === true) {
 		<div class="thematiq-version-card__head">
 			<div class="thematiq-version-card__titles">
 				<h2 id="thematiq-version-card-title" class="thematiq-card__title"><?php p($l->t('Version information')); ?></h2>
-				<p class="thematiq-card__lead"><?php p($l->t('About this installation of Thematiq.')); ?></p>
+				<span class="thematiq-card__lead"><?php p($l->t('About this installation of Thematiq.')); ?></span>
 			</div>
 			<!-- The OTAP environment this server declares in config.php, read-only
 			     (openspec/specs/environment-marker/spec.md). -->
