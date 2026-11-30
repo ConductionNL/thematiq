@@ -326,8 +326,9 @@ The settings panel MUST include instructional text explaining the purpose of the
 #### Scenario: Settings hint rendered
 - GIVEN the settings panel is loaded
 - WHEN the General tab renders
-- THEN the version card MUST hold the "Thematiq" title, the environment chip when the server declares an environment, and the line "Choose a token set from a Dutch government body as a base, or adjust single tokens." (localized), as TqBeheerKop draws it
+- THEN the version card MUST hold the "Version information" title with the lead "About this installation of Thematiq.", the environment chip right of the title when the server declares an environment, and the rows Version (the code's version), Configured version (the version Nextcloud recorded as installed, "up to date" or "waiting for the upgrade"), Nextcloud, First-time setup and Support (localized), as TqTheming draws it
 - AND without a declared environment the occ command that declares one MUST show on the version card
+- AND the line that explains what thematiq does MUST be the General tab's lead line in the row under the tab strip, not a line on the version card
 - AND the version card MUST appear before the token set selector
 - AND there MUST NOT be a separate Thematiq heading row
 

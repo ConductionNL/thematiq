@@ -18,6 +18,7 @@ const REPORT = {
 		tokenSet: { name: 'Gemeente Zuiddrecht' },
 		designSystem: 'nldesign',
 		generatedAt: '2026-10-07T12:12:00Z',
+		overridesCount: 42,
 	},
 	pairs: [
 		{
@@ -163,6 +164,9 @@ describe('Contrast report panel', () => {
 		expect(
 			document.querySelector('.thematiq-contrast-panel__about').textContent,
 		).toContain('NL Design System')
+		const rows = [...document.querySelectorAll('.thematiq-contrast-panel__about > div')].map((row) => row.firstChild.textContent)
+		expect(rows).toEqual(['Token set', 'Design system', 'Own adjustments', 'Made'])
+		expect(document.querySelector('.thematiq-contrast-panel__about').textContent).toContain('42 tokens counted')
 		const json = document.getElementById('nldesign-compliance-report-json')
 		const pressed = vi.fn()
 		json.addEventListener('click', pressed)

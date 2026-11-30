@@ -9879,7 +9879,48 @@
 				)
 			}
 
-			function renderStatus(status) {
+			/**
+			 * The line under Now active while no switch runs: what the next
+			 * planned switch does, as TqWissels writes it, or that none runs.
+			 *
+			 * @param {object} status The switch status.
+			 * @param {Array<object>} switches The switches.
+			 * @return {string} The line.
+			 * @spec openspec/specs/scheduled-switch/spec.md
+			 */
+			function nextSwitchLine(status, switches) {
+				var next = (switches || [])
+					.filter(function (entry) {
+						return entry.status === 'planned'
+					})
+					.sort(function (a, b) {
+						return String(a.startAt).localeCompare(String(b.startAt))
+					})[0]
+				if (!next) {
+					return t('thematiq', 'No switch is running now.')
+				}
+				var day = function (iso) {
+					return new Date(iso).toLocaleDateString([], { day: 'numeric', month: 'long' })
+				}
+				var vars = {
+					start: day(next.startAt),
+					set: tokenSetName(next.tokenSet),
+					current: tokenSetName(status.activeTokenSet),
+				}
+				if (!next.endAt) {
+					return t('thematiq', 'From {start}: {set}, until you switch back.', vars, undefined, { escape: false })
+				}
+				vars.end = day(next.endAt)
+				return t(
+					'thematiq',
+					'After the switch of {start}: {set} until {end}, then {current} again.',
+					vars,
+					undefined,
+					{ escape: false },
+				)
+			}
+
+			function renderStatus(status, switches) {
 				if (!status) {
 					return
 				}
@@ -9911,7 +9952,7 @@
 					)
 				}
 				if (lines.length === 0) {
-					lines.push(t('thematiq', 'No switch is running now.'))
+					lines.push(nextSwitchLine(status, switches))
 				}
 				statusEl.textContent = lines.join(' ')
 				var lastRun = document.getElementById('nldesign-scheduled-last-run')
@@ -10155,7 +10196,7 @@
 						return r.json()
 					})
 					.then(function (data) {
-						renderStatus(data.status)
+						renderStatus(data.status, data.switches)
 						renderList(data.switches)
 						document.dispatchEvent(
 							new CustomEvent('thematiq:scheduled-switches', {

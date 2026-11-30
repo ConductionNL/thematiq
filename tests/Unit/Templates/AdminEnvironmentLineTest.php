@@ -52,7 +52,7 @@ class AdminEnvironmentLineTest extends TestCase {
 
 	/**
 	 * No heading row of its own: the environment chip sits on the version card,
-	 * as TqBeheerKop draws it.
+	 * with the rows TqTheming draws.
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
 	 *
@@ -68,10 +68,9 @@ class AdminEnvironmentLineTest extends TestCase {
 		$card = substr($template, $start, (strpos($template, '</section>', $start) - $start));
 		$this->assertStringContainsString(needle: 'id="nldesign-environment"', haystack: $card);
 		$this->assertStringContainsString(needle: 'class="nldesign-environment__chip"', haystack: $card);
-		$this->assertStringContainsString(
-			needle: "'Choose a token set from a Dutch government body as a base, or adjust single tokens.'",
-			haystack: $card
-		);
+		foreach (["'Version information'", "'Configured version'", "'Nextcloud'", "'First-time setup'", "'Support'"] as $row) {
+			$this->assertStringContainsString(needle: $row, haystack: $card, message: 'TqTheming draws the row ' . $row . '.');
+		}
 	}//end testTheEnvironmentChipSitsOnTheVersionCard()
 
 	/**
