@@ -2282,7 +2282,16 @@ OC.L10N.register(
         "Reset the dark value of {label}": "Herstel de donkere waarde van {label}",
         "Your code reads %n token. A value from the token set is changed at the component or the token itself.": "Je code leest %n token. Een waarde uit de tokenset pas je aan bij het component of de token zelf.",
         "Your code reads %n tokens. A value from the token set is changed at the component or the token itself.": "Je code leest %n tokens. Een waarde uit de tokenset pas je aan bij het component of de token zelf.",
-        "_Your code reads %n token. A value from the token set is changed at the component or the token itself._::_Your code reads %n tokens. A value from the token set is changed at the component or the token itself._": ["Je code leest %n token. Een waarde uit de tokenset pas je aan bij het component of de token zelf.","Je code leest %n tokens. Een waarde uit de tokenset pas je aan bij het component of de token zelf."]
+        "_Your code reads %n token. A value from the token set is changed at the component or the token itself._::_Your code reads %n tokens. A value from the token set is changed at the component or the token itself._": ["Je code leest %n token. Een waarde uit de tokenset pas je aan bij het component of de token zelf.","Je code leest %n tokens. Een waarde uit de tokenset pas je aan bij het component of de token zelf."],
+        "Administrator": "Beheerder",
+        "through occ": "via occ",
+        "System": "Systeem",
+        "background job": "achtergrondtaak",
+        "administrator": "beheerder",
+        "sub-admin": "subbeheerder",
+        "sub-admin %s": "subbeheerder %s",
+        "Space": "Ruimte",
+        "{used} of {max} MB": "{used} van {max} MB"
     },
     "nplurals=2; plural=(n != 1);"
 )

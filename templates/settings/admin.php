@@ -1261,6 +1261,7 @@ if ($_['mockUi'] === true) {
 				<p class="thematiq-panel__fact-hint"><?php p($l->t('Every change keeps the configuration that resulted from it, up to the last 50 changes or 20 MB. Restore first shows what changes before anything is written.')); ?></p>
 				<div class="thematiq-css-panel__rules">
 					<div><span><?php p($l->t('Saved versions')); ?></span><strong class="thematiq-log-panel__versions"></strong></div>
+					<div><span><?php p($l->t('Space')); ?></span><strong class="thematiq-log-panel__space"></strong></div>
 				</div>
 			</section>
 			<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-log-occ-title">

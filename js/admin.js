@@ -9397,7 +9397,11 @@
 					return r.json()
 				})
 				.then(function (data) {
-					renderAuditTable(tableBody, (data && data.entries) || [])
+					renderAuditTable(
+						tableBody,
+						(data && data.entries) || [],
+						(data && data.versionBytes) || 0,
+					)
 				})
 				.catch(function (err) {
 					console.error('Error loading audit log:', err)
@@ -9450,7 +9454,7 @@
 			},
 		}
 
-		function renderAuditTable(tableBody, entries) {
+		function renderAuditTable(tableBody, entries, versionBytes) {
 			tableBody.replaceChildren()
 
 			if (entries.length === 0) {
@@ -9482,8 +9486,20 @@
 				)
 				row.appendChild(when)
 
+				// Who on two lines, as the time: the name, then how they acted.
 				var who = auditCell('nldesign-audit-actor')
-				who.textContent = entry.actor || ''
+				who.appendChild(
+					auditText(
+						'strong',
+						'nldesign-audit-actor-name',
+						entry.actorName || entry.actor || '',
+					),
+				)
+				if (entry.actorRole) {
+					who.appendChild(
+						auditText('span', 'nldesign-audit-actor-role', entry.actorRole),
+					)
+				}
 				row.appendChild(who)
 
 				var what = auditCell('nldesign-audit-action')
@@ -9572,6 +9588,7 @@
 							entries.length > 0
 								? entries[entries.length - 1].ts
 								: null,
+						bytes: versionBytes || 0,
 					},
 				}),
 			)

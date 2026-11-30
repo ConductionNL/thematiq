@@ -2509,6 +2509,21 @@
 	color: var(--color-text-maxcontrast);
 }
 
+/* Who: the name, then how they acted, as TqLog draws it. */
+.nldesign-audit-actor-name,
+.nldesign-audit-actor-role {
+	display: block;
+}
+
+.nldesign-audit-actor-name {
+	font-weight: 400;
+}
+
+.nldesign-audit-actor-role {
+	font-size: 13px;
+	color: var(--color-text-maxcontrast);
+}
+
 .nldesign-audit-pill {
 	display: inline-flex;
 	padding: 3px 10px;

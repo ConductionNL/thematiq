@@ -2286,7 +2286,16 @@ OC.L10N.register(
         "Reset the dark value of {label}": "Reset the dark value of {label}",
         "Your code reads %n token. A value from the token set is changed at the component or the token itself.": "Your code reads %n token. A value from the token set is changed at the component or the token itself.",
         "Your code reads %n tokens. A value from the token set is changed at the component or the token itself.": "Your code reads %n tokens. A value from the token set is changed at the component or the token itself.",
-        "_Your code reads %n token. A value from the token set is changed at the component or the token itself._::_Your code reads %n tokens. A value from the token set is changed at the component or the token itself._": ["Your code reads %n token. A value from the token set is changed at the component or the token itself.","Your code reads %n tokens. A value from the token set is changed at the component or the token itself."]
+        "_Your code reads %n token. A value from the token set is changed at the component or the token itself._::_Your code reads %n tokens. A value from the token set is changed at the component or the token itself._": ["Your code reads %n token. A value from the token set is changed at the component or the token itself.","Your code reads %n tokens. A value from the token set is changed at the component or the token itself."],
+        "Administrator": "Administrator",
+        "through occ": "through occ",
+        "System": "System",
+        "background job": "background job",
+        "administrator": "administrator",
+        "sub-admin": "sub-admin",
+        "sub-admin %s": "sub-admin %s",
+        "Space": "Space",
+        "{used} of {max} MB": "{used} of {max} MB"
     },
     "nplurals=2; plural=(n != 1);"
 )
