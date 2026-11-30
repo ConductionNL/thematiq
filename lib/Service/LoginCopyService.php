@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Service;
 
 use OCA\Thematiq\AppInfo\Application;
+use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -77,10 +78,15 @@ class LoginCopyService {
 		'title',
 		'subtitle',
 		'sso_label',
+		'sso_hint',
 		'username_label',
+		'password_label',
+		'remember_label',
 		'submit_label',
 		'reset_label',
+		'device_label',
 		'divider',
+		'parts_label',
 		'footer',
 		'footer_hint',
 		'footer_link_label',
@@ -162,6 +168,10 @@ class LoginCopyService {
 		foreach ([$fromSet, $fromAdmin] as $source) {
 			if (is_array($source) === true) {
 				$copy = array_replace($copy, $this->sourceCopy(source: $source, language: $language));
+				$parts = LoginParts::fromSource(source: $source, language: $language);
+				if ($parts !== null) {
+					$copy['parts'] = $parts;
+				}
 			}
 		}
 
@@ -247,10 +257,44 @@ class LoginCopyService {
 		$l10n = $this->sources->l10nFactory->get(Application::APP_ID);
 		$copy = $this->resolveCopy(tokenSet: $tokenSet, language: $l10n->getLanguageCode());
 		$copy['divider'] = ($copy['divider'] ?? $l10n->t('or'));
+		$copy += $this->cardDefaults(l10n: $l10n);
 
 		$this->sources->initialState->provideInitialState(self::STATE_KEY, $copy);
 		$this->emitScript();
 	}//end provideCopy()
+
+	/**
+	 * The card's own words that Nextcloud draws, in this app's translation:
+	 * the password label, Remember me and the device login. Nextcloud's
+	 * login bundle may lack a translation the rest of the card has (measured
+	 * on the Zuiddrecht demo: "Password", "Remember me" and "Log in with a
+	 * device" stayed English on a Dutch page), so the script writes them in the
+	 * language this app resolved. A word this app has no translation for in
+	 * that language is left out, and Nextcloud's own stays.
+	 *
+	 * @param IL10N $l10n This app's translation for the request.
+	 *
+	 * @return array<string, string> The labels, keyed in camel case.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-every-word-on-the-login-card-follows-the-language
+	 */
+	private function cardDefaults(IL10N $l10n): array {
+		$english = str_starts_with(haystack: strtolower($l10n->getLanguageCode()), needle: 'en');
+		$sources = [
+			'passwordLabel' => 'Password',
+			'rememberLabel' => 'Remember me',
+			'deviceLabel' => 'Log in with a device',
+		];
+		$labels = [];
+		foreach ($sources as $key => $source) {
+			$translated = $l10n->t($source);
+			if ($english === true || $translated !== $source) {
+				$labels[$key] = $translated;
+			}
+		}
+
+		return $labels;
+	}//end cardDefaults()
 
 	/**
 	 * Load js/login-copy.js. A seam, so unit tests need no Nextcloud bootstrap.

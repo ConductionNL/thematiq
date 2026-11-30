@@ -53,6 +53,13 @@ final class LayoutOptionValues {
 	public const BRAND_STRIPE_PLACEMENT_KEY = 'brand_stripe_placement';
 
 	/**
+	 * The app config key holding which edge of the top bar the brand stripe runs along.
+	 *
+	 * @var string
+	 */
+	public const BRAND_STRIPE_EDGE_KEY = 'brand_stripe_edge';
+
+	/**
 	 * The app config key holding the login watermark choice.
 	 *
 	 * @var string
@@ -118,6 +125,20 @@ final class LayoutOptionValues {
 	public const PLACEMENT_LOGIN = 'login';
 
 	/**
+	 * The stripe along the bottom edge of the top bar: how it has always been drawn.
+	 *
+	 * @var string
+	 */
+	public const EDGE_BOTTOM = 'bottom';
+
+	/**
+	 * The stripe along the top edge of the top bar, a band above everything in it.
+	 *
+	 * @var string
+	 */
+	public const EDGE_TOP = 'top';
+
+	/**
 	 * The top bar as Nextcloud draws it: its logo, the current app's name,
 	 * its own avatar.
 	 *
@@ -134,6 +155,25 @@ final class LayoutOptionValues {
 	 * @var string
 	 */
 	public const HEADER_STYLE_WORKPLACE = 'workplace';
+
+	/**
+	 * The hairline top bar (the La Frankendesk Header board): the workplace bar
+	 * with a white ground and a 1px line under it, the logo with its wordmark
+	 * at the start, the search as a button and a light active app. It loads the
+	 * workplace bar and draws its differences over it. Only drawn with the light
+	 * workplace layout.
+	 *
+	 * @var string
+	 */
+	public const HEADER_STYLE_HAIRLINE = 'hairline';
+
+	/**
+	 * The header styles that draw the workplace bar: the hairline bar is the
+	 * workplace bar with its own differences on top.
+	 *
+	 * @var array<int, string>
+	 */
+	public const WORKPLACE_HEADER_STYLES = [self::HEADER_STYLE_WORKPLACE, self::HEADER_STYLE_HAIRLINE];
 
 	/**
 	 * The layout options, with their values, that together draw the workplace top bar: the light
@@ -160,8 +200,9 @@ final class LayoutOptionValues {
 		LayoutOptionsService::BRAND_STRIPE_KEY => ['1', '0'],
 		self::NAVIGATION_ACTIVE_STYLE_KEY => [self::ACTIVE_STYLE_DEFAULT, self::ACTIVE_STYLE_SOFT],
 		self::BRAND_STRIPE_PLACEMENT_KEY => [self::PLACEMENT_HEADER_AND_LOGIN, self::PLACEMENT_HEADER, self::PLACEMENT_LOGIN],
+		self::BRAND_STRIPE_EDGE_KEY => [self::EDGE_BOTTOM, self::EDGE_TOP],
 		self::LOGIN_WATERMARK_KEY => ['1', '0'],
-		self::HEADER_STYLE_KEY => [self::HEADER_STYLE_DEFAULT, self::HEADER_STYLE_WORKPLACE],
+		self::HEADER_STYLE_KEY => [self::HEADER_STYLE_DEFAULT, self::HEADER_STYLE_WORKPLACE, self::HEADER_STYLE_HAIRLINE],
 	];
 
 	/**
@@ -177,10 +218,11 @@ final class LayoutOptionValues {
 		self::BRAND_STRIPE_PLACEMENT_KEY => self::PLACEMENT_HEADER_AND_LOGIN,
 		self::LOGIN_WATERMARK_KEY => '1',
 		self::HEADER_STYLE_KEY => self::HEADER_STYLE_DEFAULT,
+		self::BRAND_STRIPE_EDGE_KEY => self::EDGE_BOTTOM,
 	];
 
 	/**
-	 * The seven layout options as the configuration bundle names them under
+	 * The eight layout options as the configuration bundle names them under
 	 * `config.layoutOptions`, with the app config key each is stored under.
 	 *
 	 * @var array<string, string>
@@ -193,6 +235,7 @@ final class LayoutOptionValues {
 		'brandStripePlacement' => self::BRAND_STRIPE_PLACEMENT_KEY,
 		'loginWatermark' => self::LOGIN_WATERMARK_KEY,
 		'headerStyle' => self::HEADER_STYLE_KEY,
+		'brandStripeEdge' => self::BRAND_STRIPE_EDGE_KEY,
 	];
 
 	/**

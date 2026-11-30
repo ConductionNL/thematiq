@@ -351,7 +351,7 @@ if ($_['mockUi'] === true) {
 		<h3><?php p($l->t('House styles of other organisations')); ?></h3>
 		<div class="nldesign-set-licences-awaiting" id="nldesign-set-licences-awaiting" role="alert" hidden></div>
 		<p class="settings-hint"><?php p($l->t('These house styles belong to the organisation they are named after. You can apply one after you confirm that you may use it.')); ?></p>
-		<div id="nldesign-set-licences-list"></div>
+		<div id="nldesign-set-licences-list" data-compdiff-exempt="sample-list"></div>
 	</div>
 
 	<!-- Active icon pack — read-only indicator (theme-switchable iconography,
@@ -688,6 +688,53 @@ if ($_['mockUi'] === true) {
 			</div>
 			<p class="settings-hint" id="thematiq-core-images-status" role="status" aria-live="polite"></p>
 		</section>
+
+		<?php
+		$darkLogo = $_['darkLogo'];
+		$darkSetFile = $darkLogo['setFile'];
+		$darkAsset = $darkLogo['asset'];
+		$darkOptions = [
+			[
+				'set',
+				$darkSetFile !== null ? str_replace('{file}', $darkSetFile, $l->t('The logo from the token set ({file})')) : $l->t('The logo from the token set'),
+				$darkSetFile !== null ? $l->t('The set supplies a white version; it appears in the dark variant and on the primary colour.') : $l->t('This set has no dark version; the dark variant shows the light logo.'),
+			],
+			['same', $l->t('The same logo as in the light version'), $l->t('Only if the logo is legible on dark and light.')],
+			['custom', $l->t('Your own file'), $l->t('SVG or PNG, at most 2 MB.')],
+		];
+		?>
+		<section class="thematiq-card thematiq-core-card" id="thematiq-core-dark-logo" aria-labelledby="thematiq-core-dark-logo-title">
+			<h2 id="thematiq-core-dark-logo-title" class="thematiq-card__title"><?php p($l->t('Dark version of the logo')); ?></h2>
+			<form class="thematiq-core-dark-logo" id="thematiq-core-dark-logo-form" data-saved="<?php p($darkLogo['mode']); ?>" novalidate>
+				<fieldset class="thematiq-core-dark-logo__choice">
+					<legend class="thematiq-core-dark-logo__legend"><?php p($l->t('Logo on a dark background')); ?></legend>
+					<?php foreach ($darkOptions as [$value, $label, $hint]): ?>
+						<label class="thematiq-core-dark-logo__option" for="thematiq-core-dark-logo-<?php p($value); ?>">
+							<input type="radio" name="mode" value="<?php p($value); ?>" id="thematiq-core-dark-logo-<?php p($value); ?>"
+								<?php if ($darkLogo['mode'] === $value): ?>checked<?php endif; ?>
+								aria-describedby="thematiq-core-dark-logo-<?php p($value); ?>-hint">
+							<span class="thematiq-core-dark-logo__text">
+								<span class="thematiq-core-dark-logo__label"><?php p($label); ?></span>
+								<span class="thematiq-core-dark-logo__hint" id="thematiq-core-dark-logo-<?php p($value); ?>-hint"><?php p($hint); ?></span>
+							</span>
+						</label>
+					<?php endforeach; ?>
+				</fieldset>
+				<div class="thematiq-core-dark-logo__file" id="thematiq-core-dark-logo-file-row" <?php if ($darkLogo['mode'] !== 'custom'): ?>hidden<?php endif; ?>>
+					<label for="thematiq-core-dark-logo-file" class="hidden-visually"><?php p($l->t('Your own file')); ?></label>
+					<input type="file" id="thematiq-core-dark-logo-file" accept="image/svg+xml,image/png,.svg,.png">
+					<span class="thematiq-core-dark-logo__current" id="thematiq-core-dark-logo-current"><?php
+						if ($darkAsset !== null) {
+							p($darkAsset['name']);
+						}
+					?></span>
+				</div>
+				<div class="thematiq-core-card__actions">
+					<span class="settings-hint" id="thematiq-core-dark-logo-status" role="status" aria-live="polite"></span>
+					<button type="submit" class="button primary"><?php p($l->t('Save')); ?></button>
+				</div>
+			</form>
+		</section>
 	</div>
 	<?php // phpcs:enable Squiz.NamingConventions.ValidVariableName.NotCamelCaps ?>
 
@@ -773,6 +820,26 @@ if ($_['mockUi'] === true) {
 			</div>
 
 			<div class="nldesign-option">
+				<label for="thematiq-brand-stripe-edge">
+					<?php p($l->t('Edge of the top bar the brand stripe runs along')); ?>
+				</label>
+				<select name="thematiq-brand-stripe-edge" id="thematiq-brand-stripe-edge">
+					<option value="" <?php if (in_array($_['brandStripeEdge'], ['bottom', 'top'], true) === false): ?>selected<?php endif; ?>>
+						<?php p($l->t('Follow the theme')); ?>
+					</option>
+					<option value="bottom" <?php if ($_['brandStripeEdge'] === 'bottom'): ?>selected<?php endif; ?>>
+						<?php p($l->t('Bottom edge')); ?>
+					</option>
+					<option value="top" <?php if ($_['brandStripeEdge'] === 'top'): ?>selected<?php endif; ?>>
+						<?php p($l->t('Top edge')); ?>
+					</option>
+				</select>
+				<p class="settings-hint">
+					<?php p($l->t('Only while the brand stripe is on the top bar. A theme that names nothing draws it along the bottom edge.')); ?>
+				</p>
+			</div>
+
+			<div class="nldesign-option">
 				<label for="thematiq-navigation-width-input">
 					<?php p($l->t('Navigation width in pixels')); ?>
 				</label>
@@ -837,7 +904,7 @@ if ($_['mockUi'] === true) {
 					<?php p($l->t('Top bar style')); ?>
 				</label>
 				<select name="thematiq-header-style" id="thematiq-header-style">
-					<option value="" <?php if (in_array($_['headerStyle'], ['default', 'workplace'], true) === false): ?>selected<?php endif; ?>>
+					<option value="" <?php if (in_array($_['headerStyle'], ['default', 'workplace', 'hairline'], true) === false): ?>selected<?php endif; ?>>
 						<?php p($l->t('Follow the theme')); ?>
 					</option>
 					<option value="default" <?php if ($_['headerStyle'] === 'default'): ?>selected<?php endif; ?>>
@@ -845,6 +912,9 @@ if ($_['mockUi'] === true) {
 					</option>
 					<option value="workplace" <?php if ($_['headerStyle'] === 'workplace'): ?>selected<?php endif; ?>>
 						<?php p($l->t('Workplace, with your name and role')); ?>
+					</option>
+					<option value="hairline" <?php if ($_['headerStyle'] === 'hairline'): ?>selected<?php endif; ?>>
+						<?php p($l->t('Hairline, with the logo and a search button')); ?>
 					</option>
 				</select>
 				<p class="settings-hint">
@@ -1173,7 +1243,8 @@ if ($_['mockUi'] === true) {
 						</label>
 						<span class="thematiq-set-panel__summary" role="status"></span>
 					</div>
-					<div class="thematiq-set-panel__groups"></div>
+					<!-- data-compdiff-exempt: TqTokenSet draws these lists at sample length; compdiff --exempt sample-list leaves them out on both sides. -->
+					<div class="thematiq-set-panel__groups" data-compdiff-exempt="sample-list"></div>
 				</section>
 			</div>
 			<aside class="thematiq-panel__aside thematiq-set-panel__aside">

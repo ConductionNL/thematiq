@@ -109,6 +109,14 @@ Only while the brand stripe is on. **Top bar and login card** is how the stripe 
 
 **How it works:** the stripe keeps its one stylesheet; a placement other than both loads `css/brand-stripe-header-only.css` or `css/brand-stripe-login-only.css` after it, which takes the other copy off again.
 
+## Which edge of the top bar the brand stripe runs along
+
+**Setting:** `thematiq:brand_stripe_edge` (`bottom`, `top`, or not set)
+
+Only while the brand stripe is on the top bar. **Bottom edge** is how the stripe has always been drawn and what a theme that names nothing gets. **Top edge** draws it as a band along the top of the bar, above the logo and the menu, the way a site header with a colour band over it looks (the KVK set names it). The login card's stripe runs along the card's top edge either way.
+
+**How it works:** the stripe stays inside the bar, so nothing below it moves; the top edge loads `css/brand-stripe-top.css` after the stripe's own stylesheet, which moves the bar's copy from the bottom edge to the top.
+
 ## Navigation width
 
 **Setting:** `thematiq:navigation_width` (a whole number of pixels from `200` to `480`, or not set)
@@ -135,13 +143,15 @@ With the light top bar, a theme can draw its emblem large and faint on the login
 
 ## Top bar style
 
-**Setting:** `thematiq:header_style` (`default`, `workplace`, or not set)
+**Setting:** `thematiq:header_style` (`default`, `workplace`, `hairline`, or not set)
 
 **Default** is the top bar as Nextcloud draws it. **Workplace** draws the bar of the Zuiddrecht workplace boards (DqHeader), and only with the light workplace layout. It drops the logo and the current app's name, since the app navigation carries the brand. The search field sits right beside the app grid button. At the end you see the bell, a thin divider and your own initials, name and role.
 
+**Hairline** is the workplace bar as the La Frankendesk boards draw it (Header), also only with the light workplace layout. The bar is white with a 1px line under it and 64px high. It starts with the theme's logo and wordmark, then the organisation and the app's name. The search is a button with a magnifier at the end of the bar. The app grid button has no fill and turns light violet while its menu is open. Pinned apps are quiet, and the app you are in gets the light primary tint.
+
 **Where the role comes from:** the Role field on your personal profile (Personal info, Role). Without a role you see your name only.
 
-**How it works:** while the layout is light and the style is `workplace`, Thematiq loads `css/header-workplace.css` and the small script `js/header-user.js`. The page hands the script your display name and role as initial state. The script puts them in Nextcloud's account menu, so a click on them opens that menu. Without the script, or before it runs, the bar shows Nextcloud's own avatar.
+**How it works:** while the layout is light and the style is `workplace` or `hairline`, Thematiq loads `css/header-workplace.css` and the small script `js/header-user.js`. The page hands the script your display name and role as initial state. The script puts them in Nextcloud's account menu, so a click on them opens that menu. Without the script, or before it runs, the bar shows Nextcloud's own avatar. With `hairline` it loads `css/header-hairline.css` right after, which draws the differences.
 
 ```bash
 # The stripe on the login card only, a 264px navigation, the soft entry, no watermark
@@ -150,6 +160,7 @@ php occ config:app:set thematiq navigation_width --value=264
 php occ config:app:set thematiq navigation_active_style --value=soft
 php occ config:app:set thematiq login_watermark --value=0
 php occ config:app:set thematiq header_style --value=workplace
+php occ config:app:set thematiq brand_stripe_edge --value=top
 
 # Follow the theme again
 php occ config:app:delete thematiq brand_stripe_placement
@@ -157,6 +168,7 @@ php occ config:app:delete thematiq navigation_width
 php occ config:app:delete thematiq navigation_active_style
 php occ config:app:delete thematiq login_watermark
 php occ config:app:delete thematiq header_style
+php occ config:app:delete thematiq brand_stripe_edge
 ```
 
 ### Layout defaults in a token set
@@ -171,7 +183,8 @@ A shipped token set can carry defaults for every layout setting in `token-sets.j
 	"navigation_width": 264,
 	"navigation_active_style": "soft",
 	"login_watermark": false,
-	"header_style": "workplace"
+	"header_style": "workplace",
+	"brand_stripe_edge": "top"
 }
 ```
 

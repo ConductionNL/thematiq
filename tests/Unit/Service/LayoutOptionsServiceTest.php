@@ -45,14 +45,14 @@ class LayoutOptionsServiceTest extends TestCase {
 	 *
 	 * @var array<int, string>
 	 */
-	private const SETS_WITH_LAYOUT = ['zuiddrecht', 'wilgenboom', 'vaartveld', 'esdoornveen', 'warmtepompacademie', 'conduction-new', 'baarn'];
+	private const SETS_WITH_LAYOUT = ['frankendesk', 'zuiddrecht', 'wilgenboom', 'vaartveld', 'esdoornveen', 'warmtepompacademie', 'conduction-new', 'baarn'];
 
 	/**
 	 * The shipped sets that name one of the newer layout options.
 	 *
 	 * @var list<string>
 	 */
-	private const SETS_WITH_NEWER_DEFAULTS = ['zuiddrecht', 'conduction-new', 'baarn'];
+	private const SETS_WITH_NEWER_DEFAULTS = ['frankendesk', 'zuiddrecht', 'conduction-new', 'baarn'];
 
 	/**
 	 * The stored app values, by key.
@@ -202,6 +202,7 @@ class LayoutOptionsServiceTest extends TestCase {
 				'brandStripePlacement' => 'header-and-login',
 				'loginWatermark' => '1',
 				'headerStyle' => 'default',
+				'brandStripeEdge' => 'bottom',
 			],
 			actual: $this->service->setDefaults(tokenSet: 'custom-does-not-exist')
 		);
@@ -226,6 +227,7 @@ class LayoutOptionsServiceTest extends TestCase {
 				'brandStripePlacement' => 'login',
 				'loginWatermark' => true,
 				'headerStyle' => 'workplace',
+				'brandStripeEdge' => 'bottom',
 			],
 			actual: $this->service->resolved(tokenSet: 'zuiddrecht')
 		);
@@ -257,6 +259,7 @@ class LayoutOptionsServiceTest extends TestCase {
 				'brandStripePlacement' => 'header-and-login',
 				'loginWatermark' => true,
 				'headerStyle' => 'default',
+				'brandStripeEdge' => 'bottom',
 			],
 			actual: $this->service->resolved(tokenSet: 'baarn')
 		);
@@ -268,7 +271,7 @@ class LayoutOptionsServiceTest extends TestCase {
 	}//end testBaarnWearsTheLightLayoutAndTheSoftEntry()
 
 	/**
-	 * Every shipped set but zuiddrecht, conduction-new and baarn resolves the newer options to what
+	 * Every shipped set but zuiddrecht, frankendesk, conduction-new and baarn resolves the newer options to what
 	 * it had before they existed: Nextcloud's navigation width, the default
 	 * selected entry, the stripe in both places, the watermark drawn and
 	 * Nextcloud's own top bar.
@@ -294,6 +297,7 @@ class LayoutOptionsServiceTest extends TestCase {
 				'brandStripePlacement' => 'header-and-login',
 				'loginWatermark' => true,
 				'headerStyle' => 'default',
+				'brandStripeEdge' => 'bottom',
 			];
 			if ($newer !== $expected) {
 				$changed[] = $id;
@@ -409,12 +413,12 @@ class LayoutOptionsServiceTest extends TestCase {
 
 		$designSystems = $this->createMock(originalClassName: DesignSystemService::class);
 		$designSystems->method('getTokenSetMeta')->willReturn(
-			['layout' => ['navigation_width' => 900, 'navigation_active_style' => 7, 'brand_stripe_placement' => 'roof', 'login_watermark' => 'no', 'header_style' => 'dark']]
+			['layout' => ['navigation_width' => 900, 'navigation_active_style' => 7, 'brand_stripe_placement' => 'roof', 'login_watermark' => 'no', 'header_style' => 'dark', 'brand_stripe_edge' => 'left']]
 		);
 		$service = new LayoutOptionsService(config: $this->config, designSystemService: $designSystems);
 		$this->stored = [];
 		$this->assertSame(
-			expected: ['navigationWidth' => '', 'navigationActiveStyle' => 'default', 'brandStripePlacement' => 'header-and-login', 'loginWatermark' => '1', 'headerStyle' => 'default'],
+			expected: ['navigationWidth' => '', 'navigationActiveStyle' => 'default', 'brandStripePlacement' => 'header-and-login', 'loginWatermark' => '1', 'headerStyle' => 'default', 'brandStripeEdge' => 'bottom'],
 			actual: array_diff_key($service->setDefaults(tokenSet: 'odd'), ['workplaceLayout' => 1, 'brandStripe' => 1])
 		);
 	}//end testAnUnreadableNewerValueFollowsTheBuiltInDefault()
@@ -439,6 +443,7 @@ class LayoutOptionsServiceTest extends TestCase {
 					'brand_stripe_placement' => 'login',
 					'login_watermark' => false,
 					'header_style' => 'workplace',
+					'brand_stripe_edge' => 'top',
 				],
 			]
 		);
@@ -453,11 +458,12 @@ class LayoutOptionsServiceTest extends TestCase {
 				'brandStripePlacement' => 'login',
 				'loginWatermark' => false,
 				'headerStyle' => 'workplace',
+				'brandStripeEdge' => 'top',
 			],
 			actual: $service->resolved(tokenSet: 'declares-all')
 		);
 		$this->assertSame(
-			expected: ['workplace-layout', 'login-watermark-off', 'header-workplace', 'brand-stripe', 'brand-stripe-login-only', 'navigation-width', 'navigation-active-soft'],
+			expected: ['workplace-layout', 'login-watermark-off', 'header-workplace', 'brand-stripe', 'brand-stripe-login-only', 'brand-stripe-top', 'navigation-width', 'navigation-active-soft'],
 			actual: $service->stylesheets(tokenSet: 'declares-all')
 		);
 	}//end testASetMayDeclareEveryNewerDefault()
@@ -557,6 +563,45 @@ class LayoutOptionsServiceTest extends TestCase {
 		$this->assertNotContains(needle: 'header-workplace', haystack: $this->service->stylesheets(tokenSet: 'zuiddrecht'));
 		$this->assertFalse(condition: $this->service->accepts(key: 'header_style', value: 'dark'));
 	}//end testTheWorkplaceHeaderNeedsTheLightLayout()
+
+	/**
+	 * La Frankendesk wears the light layout with the hairline bar, the 264px
+	 * navigation and the soft entry, and no stripe: the hairline bar loads the
+	 * workplace bar first and its own differences right after it.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-header-style-is-a-layout-option
+	 *
+	 * @return void
+	 */
+	public function testLaFrankendeskWearsTheHairlineBar(): void {
+		$resolved = $this->service->resolved(tokenSet: 'frankendesk');
+		$this->assertSame(expected: 'light', actual: $resolved['workplaceLayout']);
+		$this->assertFalse(condition: $resolved['brandStripe']);
+		$this->assertSame(expected: 264, actual: $resolved['navigationWidth']);
+		$this->assertSame(expected: 'soft', actual: $resolved['navigationActiveStyle']);
+		$this->assertSame(expected: 'hairline', actual: $resolved['headerStyle']);
+		$this->assertSame(
+			expected: ['workplace-layout', 'header-workplace', 'header-hairline', 'navigation-width', 'navigation-active-soft'],
+			actual: $this->service->stylesheets(tokenSet: 'frankendesk')
+		);
+	}//end testLaFrankendeskWearsTheHairlineBar()
+
+	/**
+	 * The hairline bar is an accepted header style that also loads the
+	 * workplace bar; with the default layout neither loads.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-header-style-is-a-layout-option
+	 *
+	 * @return void
+	 */
+	public function testTheHairlineBarNeedsTheLightLayout(): void {
+		$this->assertTrue(condition: $this->service->accepts(key: 'header_style', value: 'hairline'));
+		$this->assertSame(expected: '', actual: $this->service->setOption(key: 'header_style', value: 'hairline'));
+		$sheets = $this->service->stylesheets(tokenSet: 'zuiddrecht');
+		$this->assertContains(needle: 'header-workplace', haystack: $sheets);
+		$this->assertContains(needle: 'header-hairline', haystack: $sheets);
+		$this->assertNotContains(needle: 'header-hairline', haystack: $this->service->stylesheets(tokenSet: 'utrecht'));
+	}//end testTheHairlineBarNeedsTheLightLayout()
 
 	/**
 	 * Mail, Calendar and Deck get their own stylesheet on their own pages, only

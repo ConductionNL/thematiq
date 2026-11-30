@@ -5,8 +5,10 @@
  * The cards of the Name, colour and logo tab (#nextcloud), as TqAdminNameColourLogo draws them.
  * Name and links saves Nextcloud's own name, weblink, slogan and legal links through Nextcloud's
  * theming endpoint; Colours and images mirrors General's "Keep the Nextcloud theme in line with
- * the set" switch and applies the set now, or puts Nextcloud's own colours and images back.
+ * the set" switch and applies the set now, or puts Nextcloud's own colours and images back. Dark
+ * version of the logo saves which logo the dark mode shows, and uploads an own file.
  *
+ * @spec openspec/specs/admin-settings/spec.md#requirement-the-dark-version-of-the-logo-is-a-choice-req-aset-109
  * @spec openspec/specs/admin-settings/spec.md#requirement-the-name-colour-and-logo-tab-is-drawn-as-tqadminnamecolourlogo-req-aset-107
  */
 ;(function thematiqCoreThemingCards() {
@@ -227,11 +229,118 @@
 	}
 
 	/**
-	 * Wire both cards.
+	 * Read a JSON response, rejected with its error on a failure.
+	 *
+	 * @param {Response} response The response.
+	 * @return {Promise<object>} The body.
+	 */
+	function jsonOrError(response) {
+		return response.json().then(function (data) {
+			if (!response.ok) {
+				throw new Error(String((data && data.error) || response.status))
+			}
+			return data
+		})
+	}
+
+	/**
+	 * Wire Dark version of the logo: the own file's row shows with its choice; Save uploads a
+	 * picked file first, then saves the choice.
+	 */
+	function wireDarkLogo() {
+		var form = document.getElementById('thematiq-core-dark-logo-form')
+		if (form === null) {
+			return
+		}
+		var status = document.getElementById('thematiq-core-dark-logo-status')
+		var fileRow = document.getElementById('thematiq-core-dark-logo-file-row')
+		var fileInput = document.getElementById('thematiq-core-dark-logo-file')
+		var current = document.getElementById('thematiq-core-dark-logo-current')
+
+		/**
+		 * The checked choice.
+		 *
+		 * @return {string} `set`, `same`, `custom` or ''.
+		 */
+		function chosen() {
+			var checked = form.querySelector('input[name="mode"]:checked')
+			return checked === null ? '' : checked.value
+		}
+
+		form.addEventListener('change', function (event) {
+			if (event.target && event.target.name === 'mode') {
+				fileRow.hidden = chosen() !== 'custom'
+			}
+		})
+
+		form.addEventListener('submit', function (event) {
+			event.preventDefault()
+			var mode = chosen()
+			var file =
+				fileInput.files && fileInput.files.length > 0
+					? fileInput.files[0]
+					: null
+			if (mode === form.getAttribute('data-saved') && file === null) {
+				say(status, t('thematiq', 'Nothing changed.'))
+				return
+			}
+			var button = form.querySelector('button[type="submit"]')
+			button.disabled = true
+			say(status, '')
+			var upload = Promise.resolve()
+			if (mode === 'custom' && file !== null) {
+				var body = new FormData()
+				body.append('file', file)
+				upload = fetch(
+					OC.generateUrl('/apps/thematiq/settings/dark-logo/file'),
+					{
+						method: 'POST',
+						headers: { requesttoken: OC.requestToken },
+						body: body,
+					},
+				)
+					.then(jsonOrError)
+					.then(function (data) {
+						fileInput.value = ''
+						if (data.asset && current !== null) {
+							current.textContent = data.asset.name
+						}
+					})
+			}
+			upload
+				.then(function () {
+					return fetch(
+						OC.generateUrl('/apps/thematiq/settings/dark-logo'),
+						{
+							method: 'POST',
+							headers: {
+								requesttoken: OC.requestToken,
+								'Content-Type': 'application/json',
+							},
+							body: JSON.stringify({ mode: mode }),
+						},
+					).then(jsonOrError)
+				})
+				.then(function (data) {
+					form.setAttribute('data-saved', data.mode)
+					say(status, t('thematiq', 'Saved.'))
+				})
+				.catch(function (error) {
+					say(status, error.message)
+				})
+				.finally(function () {
+					button.disabled = false
+				})
+		})
+	}
+
+	/**
+	 * Wire the cards.
 	 */
 	function init() {
 		wireLinks()
 		wireImages()
+		wireDarkLogo()
 	}
 
 	if (document.readyState === 'loading') {

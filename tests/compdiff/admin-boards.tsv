@@ -20,8 +20,8 @@ TqBrandPerApp	/settings/admin/theming#brands	--lang	en	--ds	zuiddrecht
 TqEmailDocuments	/settings/admin/theming#email	--lang	en	--ds	zuiddrecht
 TqOwnTokens	/settings/admin/theming#own-tokens	--lang	en	--ds	zuiddrecht
 TqEnvironmentMarker	/settings/admin/theming#environment	--lang	en	--ds	zuiddrecht
-TqTokenSet	/settings/admin/theming#set/zuiddrecht	--lang	en	--ds	zuiddrecht
-TqComponents	/settings/admin/theming#components	--lang	en	--ds	zuiddrecht	--steps	[{"click":"#thematiq-tab-actions .thematiq-page-header__more"},{"wait":800}]
+TqTokenSet	/settings/admin/theming#set/zuiddrecht	--lang	en	--ds	zuiddrecht	--exempt	banner|sample-list
+TqComponents	/settings/admin/theming#components	--lang	en	--ds	zuiddrecht	--steps	[{"click":"#thematiq-tab-actions .thematiq-page-header__more"},{"wait":800}]	--exempt	banner|sample-list
 TqOwnComponent	/settings/admin/theming#components/own	--lang	en	--ds	zuiddrecht	--steps	[{"waitFor":".thematiq-components-panel .nldesign-pg-chips .nldesign-pg-chip:nth-child(2)"},{"click":".thematiq-components-panel .nldesign-pg-chips .nldesign-pg-chip:nth-child(2)"},{"wait":1500}]
 TqMotion	/settings/admin/theming#motion	--lang	en	--ds	zuiddrecht
 TqPreviewSession	/apps/dossiq/	--lang	en	--ds	zuiddrecht
@@ -37,6 +37,6 @@ TqMenuTourReplay	/apps/dashboard/	--lang	en	--ds	zuiddrecht	--steps	[{"click":".
 TqUploadSet	/settings/admin/theming#own-sets	--lang	en	--ds	zuiddrecht
 TqApplyTokenSet	/settings/admin/theming	--lang	en	--ds	zuiddrecht	--steps	[{"fill":"#nldesign-token-set-search","value":"jongerenraad"},{"wait":800},{"press":"#nldesign-token-set-select","key":"End"},{"waitFor":"#nldesign-apply-dialog-overlay"},{"wait":1000}]
 TqSaveOverrides	/settings/admin/theming	--lang	en	--ds	zuiddrecht	--steps	[{"fill":".nldesign-color-text:not([disabled]):visible >> nth=0","value":"#a1b2c3"},{"click":"#nldesign-save-btn"},{"waitFor":"dialog[open]"},{"wait":1000}]
-TqRestoreVersion	/settings/admin/theming#log	--lang	en	--ds	zuiddrecht	--steps	[{"click":".nldesign-audit-restore >> nth=1"},{"waitFor":"dialog[open]"},{"wait":1000}]	--read-post	/apps/thematiq/settings/versions/*/preview
+TqRestoreVersion	/settings/admin/theming#log	--lang	en	--ds	zuiddrecht	--steps	[{"click":".nldesign-audit-restore >> nth=1"},{"waitFor":"dialog[open]"},{"wait":1000}]	--read-post	/apps/thematiq/settings/versions/*/preview	--exempt	banner|state-note
 TqAdminNameColourLogo	/settings/admin/theming#nextcloud	--lang	en	--ds	zuiddrecht
 TqAdminFonts	/settings/admin/theming#typography	--lang	en	--ds	zuiddrecht

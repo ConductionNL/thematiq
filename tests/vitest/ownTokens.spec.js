@@ -323,6 +323,15 @@ describe('ownTokens.js', () => {
 		)
 	})
 
+	it('lists the deprecations soonest removal first, the undated ones last', async () => {
+		await mount({ deprecations: DEPRECATIONS.slice().reverse() })
+		expect(
+			[...document.querySelectorAll('.nldesign-deprecation-row')].map((row) =>
+				row.getAttribute('data-deprecated-token'),
+			),
+		).toEqual(['--nldesign-org-old-accent', '--nldesign-color-primary-light'])
+	})
+
 	it('labels a shipped token as notice only and offers no remove for it', async () => {
 		await mount()
 		const row = document.querySelector(

@@ -39,6 +39,15 @@
 #                    Gemeente Epe confirmed (TqTokenSet's house styles card);
 #                    seed.sh unlicence undoes both. Measure TqTokenSet between
 #                    them: the Activity app carries the Amsterdam brand meanwhile.
+#   seed.sh log      on a FRESH instance, before the default run: the seven
+#                    changes TqLog draws (tokens written, an own set added,
+#                    tokens written again, that set deleted, a group theme,
+#                    a token set switch, the tokens cleared). The log lists
+#                    its newest 20 entries and the default run writes more
+#                    than that board draws, which makes the Changes card
+#                    taller than compdiff's page-column limit, so it reads as
+#                    missing. Measure TqLog right after this mode, then run
+#                    the default seed for every other row.
 #   seed.sh tour     resets the apps menu tour for the measuring user, so the
 #                    next waffle click starts it at step 1. Run it before EACH
 #                    TqMenuTour* row (COMPDIFF_HEALTH can run it): a
@@ -74,7 +83,7 @@
 #
 # The font file is a bundled WOFF2 under another name.
 #
-# Usage: BASE=http://localhost:8095 NC_USER=admin NC_PASS=admin tests/compdiff/seed.sh [font|unfont|unfollow|follow|licence|unlicence|tour]
+# Usage: BASE=http://localhost:8095 NC_USER=admin NC_PASS=admin tests/compdiff/seed.sh [log|font|unfont|unfollow|follow|licence|unlicence|tour]
 set -euo pipefail
 BASE=${BASE:-http://localhost:8080}
 NC_USER=${NC_USER:-admin}
@@ -83,6 +92,23 @@ DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 api() { curl -sS -u "$NC_USER:$NC_PASS" -H 'OCS-APIRequest: true' "$@"; echo; }
 
 case "${1:-}" in
+log)
+	jsonapi() { api -H 'Content-Type: application/json' "$@"; }
+	overrides() { jsonapi -X POST "$BASE/index.php/apps/thematiq/settings/overrides" -d "{\"overrides\":{$1}}"; }
+	api -X PUT "$BASE/ocs/v2.php/cloud/users/$NC_USER?format=json" -d 'key=language' -d 'value=en'
+	api -X PUT "$BASE/ocs/v2.php/cloud/users/$NC_USER?format=json" -d 'key=locale' -d 'value=en_GB'
+	overrides '"--color-primary":"#154273","--color-primary-hover":"#0F3157","--color-primary-light":"#E8EEF5","--color-primary-element":"#154273","--color-primary-element-hover":"#0F3157","--color-primary-element-light":"#E8EEF5","--color-primary-text":"#FFFFFF","--color-primary-element-text":"#FFFFFF","--color-primary-light-text":"#154273","--color-background-hover":"#F2F4F7"'
+	api -X POST "$BASE/index.php/apps/thematiq/settings/tokensets/from-colours" \
+		--data-urlencode 'name=Integrity test' --data-urlencode 'primary=#154273' \
+		--data-urlencode 'background=#FFFFFF' --data-urlencode 'action=#154273'
+	overrides '"--color-primary":"#154273","--color-primary-hover":"#0F3157"'
+	api -X DELETE "$BASE/index.php/apps/thematiq/settings/tokensets/custom/custom-integrity-test"
+	api -X POST "$BASE/ocs/v2.php/cloud/groups?format=json" -d 'groupid=wilgenboom' -d 'displayname=Basisschool De Wilgenboom'
+	jsonapi -X POST "$BASE/index.php/apps/thematiq/settings/group-theming" \
+		-d '{"mapping":[{"group":"wilgenboom","tokenSet":"hoog-contrast"}]}'
+	api -X POST "$BASE/index.php/apps/thematiq/settings/tokenset" -d 'tokenSet=zuiddrecht'
+	overrides ''
+	;;
 font)
 	api -F 'name=Zuiddrecht Text' -F 'role=body' \
 		-F "font=@$DIR/css/systems/lasuite/fonts/marianne/Marianne-Bold.woff2;type=font/woff2;filename=ZuiddrechtText.woff2" \
@@ -276,9 +302,11 @@ PY
 	# TqEmailDocuments draws the email template on (writes mail_template_class).
 	json email-theming '{"enabled":true,"orgName":"Municipality of Zuiddrecht","accessibilityUrl":"","privacyUrl":""}'
 	# TqOwnComponent draws a saved own component, the campaign banner, that
-	# reads three tokens. Saved under the same name, a second run overwrites it.
+	# reads three tokens, with its CSS in five lines (the board's editor shows
+	# five; a longer CSS makes the editor taller and moves every card below).
+	# Saved under the same name, a second run overwrites it.
 	api -H 'Content-Type: application/json' -X POST "$BASE/index.php/apps/thematiq/settings/playground/components" \
-		-d '{"name":"Campaign banner","html":"<div class=\"zd-banner\">\n  <h3>Vote on 17 March</h3>\n  <p>Where and when you vote, and what to bring.</p>\n  <a class=\"zd-banner__button\" href=\"#\">To the voting guide</a>\n</div>","css":".zd-banner {\n  border-top: 4px solid var(--nldesign-org-brand-accent);\n  background: var(--nldesign-org-campaign-surface);\n  padding: 16px 18px;\n  border-radius: 8px;\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  max-width: 520px;\n}\n.zd-banner h3 { margin: 0; font-size: 18px; }\n.zd-banner p { margin: 0; font-size: 15px; }\n.zd-banner__button {\n  align-self: flex-start;\n  display: inline-flex;\n  align-items: center;\n  height: 36px;\n  padding: 0 14px;\n  border-radius: 8px;\n  background: var(--color-primary-element);\n  color: #ffffff;\n  font-weight: 600;\n  text-decoration: none;\n}"}'
+		-d '{"name":"Campaign banner","html":"<div class=\"zd-banner\">\n  <h3>Vote on 17 March</h3>\n  <p>Where and when you vote, and what to bring.</p>\n  <a class=\"zd-banner__button\" href=\"#\">To the voting guide</a>\n</div>","css":".zd-banner {\n  border-top: 4px solid var(--nldesign-org-brand-accent);\n  background: var(--nldesign-org-campaign-surface);\n  padding: 16px 18px; & a { color: #fff; background: var(--color-primary-element); }\n}"}'
 	# TqGroups draws four mapped groups, the first two delegated. TqPersonal is
 	# the subadmin of those two: Anouk Bakker, measured with --login groupadmin
 	# (COMPDIFF_GROUPADMIN_USER=anouk, COMPDIFF_GROUPADMIN_PASSWORD=$GROUPADMIN_PASS).

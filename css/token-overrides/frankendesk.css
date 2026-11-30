@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: EUPL-1.2
    SPDX-FileCopyrightText: 2026 Conduction B.V.
 
-   Frankendesk element overrides.
+   La Frankendesk element overrides.
 
    The shared lasuite/element-overrides.css masks #header .logo to Nextcloud's
    stock core/img/logo/logo.svg, flattened to a single brand colour — correct
@@ -30,4 +30,438 @@
 	background-size: contain !important;
 	-webkit-mask: none !important;
 	mask: none !important;
+}
+
+/* ================================================================
+   THE LA FRANKENDESK BOARDS (screens-src/frankendesk in the design
+   system: Header, Sidebar, SignIn, SignInDark, LpToday, DqCases).
+
+   The set's `layout` block (token-sets.json) turns on the light workplace,
+   the hairline bar, the 264px navigation and the soft entry. What only this
+   set draws lives here, because it is not a layout option:
+
+   - the workplace surfaces: a grey ground (#f4f4f8) with flat white cards
+     and hairlines (#e2e2ea), no shadow and no coloured bar on a card;
+   - the login card: white, a 1px line, 4px corners, a light shadow, 440px
+     wide, the logo 48px above it, the dashed violet seam at its top and as
+     the "or" divider, the SSO button first in violet and the password button
+     outlined, the parts of the workplace as tiles under it;
+   - the navigation: 4px rows, grey count blocks, the seam above its foot;
+   - the dark mode of the SignInDark board: page #1c1c24, card #24242e,
+     field #2d2d39, links, seam and focus #b4b1f7, the button still violet.
+
+   Every colour is a `--frankendesk-workplace-*` value set once per scheme
+   below. The light values sit on `:root`, under the dark scopes of the La
+   Suite element overrides; the dark values start with `:root` so they
+   outrank both those and the generated dark file, which loads after this
+   one with the same scopes (as css/token-overrides/zuiddrecht.css does).
+   Contrast, measured in tests/vitest/frankendeskWorkplace.spec.js:
+   light muted #6b6b80 4.74:1 on the ground and 5.20:1 on a card, link
+   #4844ad 7.76:1 on a card; dark muted #a9a9bd 7.33:1 on the page and
+   6.66:1 on the card, link #b4b1f7 7.74:1 on the card, white on the violet
+   button 7.76:1. The board's dark field edge (#6c6c82) measured 2.66:1 on
+   the field, under the 3:1 a control's edge needs; it is #7c7c93 here
+   (3.34:1).
+   ================================================================ */
+
+:root {
+	--frankendesk-workplace-ground: #f4f4f8;
+	--frankendesk-workplace-card: #ffffff;
+	--frankendesk-workplace-field: #ffffff;
+	--frankendesk-workplace-field-edge: #8c8ca1;
+	--frankendesk-workplace-line: #e2e2ea;
+	--frankendesk-workplace-ink: #1b1b23;
+	--frankendesk-workplace-text: #303040;
+	--frankendesk-workplace-muted: #6b6b80;
+	--frankendesk-workplace-link: #4844ad;
+	--frankendesk-workplace-link-hover: #36347d;
+	--frankendesk-workplace-hover: #f0f0f3;
+	--frankendesk-workplace-chip: #e6e6ee;
+	--frankendesk-workplace-chip-text: #303040;
+	--frankendesk-workplace-active: #eef1fa;
+	--frankendesk-workplace-seam: rgba(72, 68, 173, 0.45);
+	--frankendesk-workplace-button: #4844ad;
+	--frankendesk-workplace-button-hover: #36347d;
+	--frankendesk-workplace-button-text: #ffffff;
+	--frankendesk-workplace-shadow: rgba(27, 27, 35, 0.04);
+
+	/* The La Suite surfaces the bundle paints with: the page ground, the
+	 * card on it, the card's line. */
+	--lasuite--contextuals--background--surface--tertiary: var(
+		--frankendesk-workplace-ground
+	);
+	--lasuite--contextuals--background--surface--primary: var(
+		--frankendesk-workplace-card
+	);
+	--lasuite--contextuals--border--surface--primary: var(
+		--frankendesk-workplace-line
+	);
+
+	/* The workplace layout's own hooks. */
+	--nldesign-component-content-surface-background-color: var(
+		--frankendesk-workplace-ground
+	);
+	--nldesign-component-content-card-shadow-color: transparent;
+	--nldesign-component-login-box-border-color: var(--frankendesk-workplace-line);
+	--nldesign-component-login-box-border-radius: 4px;
+	--nldesign-login-card-shadow-color: var(--frankendesk-workplace-shadow);
+	--nldesign-login-watermark-opacity: 0.08;
+	--nldesign-focus-ring-color: var(--frankendesk-workplace-link);
+}
+
+@media (prefers-color-scheme: dark) {
+	:root
+		body:not([data-theme-light]):not([data-theme-dark]):not(
+			[data-theme-light-highcontrast]
+		):not([data-theme-dark-highcontrast]) {
+		--frankendesk-workplace-ground: #1c1c24;
+		--frankendesk-workplace-card: #24242e;
+		--frankendesk-workplace-field: #2d2d39;
+		--frankendesk-workplace-field-edge: #7c7c93;
+		--frankendesk-workplace-line: #3b3b4a;
+		--frankendesk-workplace-ink: #f7f7fb;
+		--frankendesk-workplace-text: #e4e4ec;
+		--frankendesk-workplace-muted: #a9a9bd;
+		--frankendesk-workplace-link: #b4b1f7;
+		--frankendesk-workplace-link-hover: #d0cefa;
+		--frankendesk-workplace-hover: #2d2d39;
+		--frankendesk-workplace-chip: #3b3b4a;
+		--frankendesk-workplace-chip-text: #e4e4ec;
+		--frankendesk-workplace-active: #33316b;
+		--frankendesk-workplace-seam: rgba(180, 177, 247, 0.5);
+		--frankendesk-workplace-shadow: rgba(0, 0, 0, 0.3);
+		--lasuite--contextuals--background--surface--tertiary: #1c1c24;
+		--lasuite--contextuals--background--surface--primary: #24242e;
+		--lasuite--contextuals--border--surface--primary: #3b3b4a;
+		--nldesign-component-content-surface-background-color: #1c1c24;
+		--nldesign-component-login-box-border-color: #3b3b4a;
+		--nldesign-color-link: #b4b1f7;
+		--nldesign-color-link-hover: #d0cefa;
+		--nldesign-focus-ring-color: #b4b1f7;
+		--nldesign-login-watermark-opacity: 0.06;
+		/* The La Suite bridge pins the light primary tint with !important and
+		 * keeps it in the dark: the quick-add circle and the avatar showed as
+		 * light squares on the dark bar. */
+		--color-primary-element-light: #33316b !important;
+		--color-primary-element-light-hover: #3d3b7d !important;
+		--color-primary-element-light-text: #d0cefa !important;
+		/* The workplace layout paints the top bar and the content panel with
+		 * Nextcloud's main background, #171717 in the dark. The board's card
+		 * is #24242e: this scope only, so the light scheme keeps Nextcloud's. */
+		--color-main-background: #24242e;
+		--color-main-background-rgb: 36, 36, 46;
+		--color-main-background-translucent: rgba(36, 36, 46, 0.97);
+		--color-main-background-blur: rgba(36, 36, 46, 0.8);
+	}
+}
+
+:root body[data-theme-dark],
+:root body[data-themes*='dark'] {
+	--frankendesk-workplace-ground: #1c1c24;
+	--frankendesk-workplace-card: #24242e;
+	--frankendesk-workplace-field: #2d2d39;
+	--frankendesk-workplace-field-edge: #7c7c93;
+	--frankendesk-workplace-line: #3b3b4a;
+	--frankendesk-workplace-ink: #f7f7fb;
+	--frankendesk-workplace-text: #e4e4ec;
+	--frankendesk-workplace-muted: #a9a9bd;
+	--frankendesk-workplace-link: #b4b1f7;
+	--frankendesk-workplace-link-hover: #d0cefa;
+	--frankendesk-workplace-hover: #2d2d39;
+	--frankendesk-workplace-chip: #3b3b4a;
+	--frankendesk-workplace-chip-text: #e4e4ec;
+	--frankendesk-workplace-active: #33316b;
+	--frankendesk-workplace-seam: rgba(180, 177, 247, 0.5);
+	--frankendesk-workplace-shadow: rgba(0, 0, 0, 0.3);
+	--lasuite--contextuals--background--surface--tertiary: #1c1c24;
+	--lasuite--contextuals--background--surface--primary: #24242e;
+	--lasuite--contextuals--border--surface--primary: #3b3b4a;
+	--nldesign-component-content-surface-background-color: #1c1c24;
+	--nldesign-component-login-box-border-color: #3b3b4a;
+	--nldesign-color-link: #b4b1f7;
+	--nldesign-color-link-hover: #d0cefa;
+	--nldesign-focus-ring-color: #b4b1f7;
+	--nldesign-login-watermark-opacity: 0.06;
+	--color-primary-element-light: #33316b !important;
+	--color-primary-element-light-hover: #3d3b7d !important;
+	--color-primary-element-light-text: #d0cefa !important;
+	--color-main-background: #24242e;
+	--color-main-background-rgb: 36, 36, 46;
+	--color-main-background-translucent: rgba(36, 36, 46, 0.97);
+	--color-main-background-blur: rgba(36, 36, 46, 0.8);
+}
+
+/* ---------------------------------------------------------------- */
+/* THE LOGIN PAGE (SignIn, SignInDark)                               */
+/* ---------------------------------------------------------------- */
+
+:root body#body-login {
+	background-color: var(--frankendesk-workplace-ground) !important;
+}
+
+/* The logo above the card: 48px, 28px over it. */
+:root body#body-login #header.header-guest .logo {
+	height: 48px !important;
+	margin-bottom: 28px !important;
+}
+
+/* The card: 440px inside its line, white, 4px corners, a light shadow, the
+ * seam 10px under its top edge and 24px in from its sides. */
+:root body#body-login .guest-box.login-box {
+	width: min(442px, 100%) !important;
+	background-color: var(--frankendesk-workplace-card) !important;
+	color: var(--frankendesk-workplace-ink) !important;
+	box-shadow: 0 1px 2px var(--frankendesk-workplace-shadow) !important;
+}
+
+:root body#body-login .guest-box.login-box[data-thematiq-login-intro]:not(#header) {
+	width: 442px !important;
+	padding: 38px 32px 32px !important;
+}
+
+:root
+	body#body-login
+	.guest-box.login-box[data-thematiq-login-intro]:not(#header)::before {
+	content: '';
+	position: absolute;
+	top: 10px;
+	inset-inline: 24px;
+	border-top: 2px dashed var(--frankendesk-workplace-seam);
+	pointer-events: none;
+}
+
+:root body#body-login .guest-box .thematiq-login-intro__title {
+	color: var(--frankendesk-workplace-ink) !important;
+	font-weight: 600 !important;
+	letter-spacing: -0.01em;
+}
+
+:root body#body-login .thematiq-login-intro__subtitle,
+:root body#body-login .thematiq-login-sso-hint,
+:root body#body-login .thematiq-login-divider,
+:root body#body-login .thematiq-login-divider span,
+:root body#body-login .thematiq-login-parts__label,
+:root body#body-login footer.guest-box p.info,
+:root body#body-login footer.guest-box p.info a.entity-name {
+	--nldesign-color-on-surface: var(--frankendesk-workplace-muted);
+
+	color: var(--frankendesk-workplace-muted) !important;
+}
+
+:root body#body-login .thematiq-login-intro__subtitle {
+	line-height: 1.5 !important;
+}
+
+/* The "or" divider: the seam either side of the word. */
+:root body#body-login .thematiq-login-divider {
+	font-size: 13px;
+}
+
+:root body#body-login .thematiq-login-divider::before,
+:root body#body-login .thematiq-login-divider::after {
+	height: 0;
+	background: none;
+	border-top: 2px dashed var(--frankendesk-workplace-seam);
+}
+
+/* The SSO button: violet with white words in both schemes, 46px, 15px
+ * medium. */
+:root
+	body#body-login
+	.guest-box.login-box[data-thematiq-sso]:not(#header)
+	> #alternative-logins
+	.button-vue {
+	--nldesign-color-on-surface: var(--frankendesk-workplace-button-text);
+
+	border-radius: 4px !important;
+	background-color: var(--frankendesk-workplace-button) !important;
+	color: var(--frankendesk-workplace-button-text) !important;
+	font-size: 15px !important;
+	font-weight: 500 !important;
+}
+
+:root
+	body#body-login
+	.guest-box.login-box[data-thematiq-sso]:not(#header)
+	> #alternative-logins
+	.button-vue:hover {
+	background-color: var(--frankendesk-workplace-button-hover) !important;
+}
+
+:root
+	body#body-login
+	.guest-box.login-box[data-thematiq-sso]:not(#header)
+	> #alternative-logins
+	.button-vue__text {
+	color: var(--frankendesk-workplace-button-text) !important;
+	font-weight: 500 !important;
+}
+
+/* The password route is the second one: an outlined button. */
+:root
+	body#body-login
+	.guest-box.login-box[data-thematiq-sso]:not(#header)
+	.login-form
+	button[type='submit'] {
+	--nldesign-color-on-surface: var(--frankendesk-workplace-link);
+
+	border: 1px solid var(--frankendesk-workplace-link) !important;
+	border-radius: 4px !important;
+	background-color: var(--frankendesk-workplace-card) !important;
+	color: var(--frankendesk-workplace-link) !important;
+	font-weight: 500 !important;
+}
+
+:root
+	body#body-login
+	.guest-box.login-box[data-thematiq-sso]:not(#header)
+	.login-form
+	button[type='submit']:hover {
+	background-color: var(--frankendesk-workplace-hover) !important;
+}
+
+:root
+	body#body-login
+	.guest-box.login-box[data-thematiq-sso]:not(#header)
+	.login-form
+	button[type='submit']
+	.button-vue__text {
+	color: var(--frankendesk-workplace-link) !important;
+	font-weight: 500 !important;
+}
+
+/* The fields: the field colour, its 3:1 edge, 4px corners, labels 14px
+ * medium. */
+:root body#body-login .login-form .input-field__input {
+	border-color: var(--frankendesk-workplace-field-edge) !important;
+	border-radius: 4px !important;
+	background-color: var(--frankendesk-workplace-field) !important;
+	color: var(--frankendesk-workplace-ink) !important;
+}
+
+:root body#body-login .login-form .input-field__label {
+	color: var(--frankendesk-workplace-ink) !important;
+	font-weight: 500 !important;
+}
+
+:root
+	body#body-login
+	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+	.login-form
+	.checkbox-radio-switch
+	.checkbox-content__wrapper,
+:root
+	body#body-login
+	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+	.login-form
+	.checkbox-radio-switch
+	.checkbox-content__wrapper
+	* {
+	color: var(--frankendesk-workplace-text) !important;
+}
+
+/* The links on the card and under it. */
+:root body#body-login .guest-box .login-box__wrapper > .button-vue--vue-tertiary,
+:root
+	body#body-login
+	.guest-box
+	.login-box__wrapper
+	> div
+	> .button-vue--vue-tertiary,
+:root
+	body#body-login
+	.guest-box
+	.login-box__wrapper
+	> .button-vue--vue-tertiary
+	.button-vue__text,
+:root body#body-login footer.guest-box p.thematiq-login-footer-hint a {
+	--nldesign-color-on-surface: var(--frankendesk-workplace-link);
+
+	color: var(--frankendesk-workplace-link) !important;
+}
+
+:root
+	body#body-login
+	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+	.login-box__wrapper
+	> .button-vue--vue-tertiary:not(#lost-password) {
+	border-top-color: var(--frankendesk-workplace-line) !important;
+}
+
+/* The parts under the card: white tiles with a hairline, violet icons. */
+:root body#body-login .thematiq-login-parts__icon {
+	border-color: var(--frankendesk-workplace-line);
+	border-radius: 4px;
+	background-color: var(--frankendesk-workplace-card);
+	color: var(--frankendesk-workplace-link);
+}
+
+:root body#body-login *:focus-visible {
+	outline-color: var(--frankendesk-workplace-link) !important;
+}
+
+/* ---------------------------------------------------------------- */
+/* THE WORKPLACE (Header, Sidebar, LpToday, DqCases)                 */
+/* ---------------------------------------------------------------- */
+
+/* The page ground behind the cards. */
+:root body:not(#body-login) {
+	background-color: var(--frankendesk-workplace-ground) !important;
+}
+
+/* The navigation: 4px rows, the soft entry in the light violet with violet
+ * words (no rail: navigation-active-soft.css), grey count blocks. */
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry,
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-link {
+	border-radius: 4px !important;
+}
+
+:is(#content, #content-vue)
+	#app-navigation-vue
+	.app-navigation-entry:not(.app-navigation-entry--legacy).active {
+	background-color: var(--frankendesk-workplace-active) !important;
+}
+
+:is(#content, #content-vue)
+	#app-navigation-vue
+	.app-navigation-entry.active
+	.app-navigation-entry-link,
+:is(#content, #content-vue)
+	#app-navigation-vue
+	.app-navigation-entry.active
+	.app-navigation-entry__name {
+	color: var(--frankendesk-workplace-link) !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .counter-bubble__counter {
+	border-radius: 4px !important;
+	background-color: var(--frankendesk-workplace-chip) !important;
+	color: var(--frankendesk-workplace-chip-text) !important;
+	font-weight: 500;
+}
+
+/* The seam above the navigation's foot (Help, Settings). */
+:is(#content, #content-vue)
+	#app-navigation-vue
+	.app-navigation__body
+	+ :not(:empty) {
+	margin-top: 8px;
+	padding-top: 8px;
+	border-top: 2px dashed var(--frankendesk-workplace-seam);
+}
+
+/* The widgets: flat white cards with a hairline, 4px corners, no shadow
+ * and no coloured bar over the title. */
+:is(#content, #content-vue).app-dashboard .panel,
+:is(#content, #content-vue) .cn-widget-wrapper:not(.cn-widget-wrapper--chromeless) {
+	border: 1px solid var(--frankendesk-workplace-line) !important;
+	border-radius: 4px !important;
+	background-color: var(--frankendesk-workplace-card) !important;
+	box-shadow: none !important;
+}
+
+:is(#content, #content-vue).app-dashboard .panel > .panel--header,
+:is(#content, #content-vue) .cn-widget-wrapper > .cn-widget-wrapper__header {
+	border-top: 0 !important;
+	background: transparent !important;
 }

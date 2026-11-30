@@ -372,6 +372,10 @@
 	 * @return {string} surface, border or text.
 	 */
 	function kindOf(name, colour) {
+		// Light text is set on a dark fill (the header's avatar initials), never on white.
+		if (/-text-(light|inverse)$/.test(name)) {
+			return 'on-primary'
+		}
 		if (
 			/text|ink|link|-color$|foreground/.test(name)
 			&& !/background/.test(name)
@@ -382,6 +386,26 @@
 			return /dark|strong/.test(name) ? 'border' : 'surface'
 		}
 		return ratio(colour, '#ffffff') < 3 ? 'surface' : 'text'
+	}
+
+	/**
+	 * The fill a text token is set on, when the set names it: `--x-text` sits on
+	 * `--x-background` (a button's or the footer's text on its own fill). A white
+	 * fill counts as none.
+	 *
+	 * @param {string} name The token.
+	 * @param {Object<string,string>} tokens The set's tokens.
+	 * @return {string|null} The fill as a hex colour, or null.
+	 */
+	function fillOf(name, tokens) {
+		if (/-text$/.test(name) === false) {
+			return null
+		}
+		var fill = name.replace(/-text$/, '-background')
+		var colour =
+			tokens[fill] === undefined ? null : hex(resolve(tokens[fill], tokens))
+		// Text on a white fill is measured on white, as every other text colour.
+		return colour === null || colour.toLowerCase() === '#ffffff' ? null : colour
 	}
 
 	/**
@@ -416,6 +440,15 @@
 			entry.ratio = ratio(colour, primary)
 			entry.pass = entry.ratio >= 4.5
 			entry.verdict = tr('{ratio} on action', {
+				ratio: formatRatio(entry.ratio),
+			})
+			return entry
+		}
+		var fill = entry.kind === 'text' ? fillOf(name, tokens) : null
+		if (fill !== null) {
+			entry.ratio = ratio(colour, fill)
+			entry.pass = entry.ratio >= 4.5
+			entry.verdict = tr('{ratio} on its background', {
 				ratio: formatRatio(entry.ratio),
 			})
 			return entry
@@ -971,12 +1004,17 @@
 			},
 		)
 		var placement = layout.brand_stripe_placement || 'header-and-login'
+		var top = layout.brand_stripe_edge === 'top'
 		card.querySelector('.thematiq-set-panel__stripe-where').textContent =
 			placement === 'login'
 				? tr('Drawn on the sign-in card')
 				: placement === 'header'
-					? tr('Drawn under the top bar')
-					: tr('Drawn under the top bar and on the sign-in card')
+					? top
+						? tr('Drawn along the top of the top bar')
+						: tr('Drawn under the top bar')
+					: top
+						? tr('Drawn along the top of the top bar and on the sign-in card')
+						: tr('Drawn under the top bar and on the sign-in card')
 	}
 
 	/**

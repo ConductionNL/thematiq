@@ -93,9 +93,11 @@ describe("the website tokens are Zuiddrecht's alone (the control)", () => {
 	]
 	// The four school sets follow their own portal boards and name the content
 	// size those boards draw (openspec change school-sets-type-scale, #1187),
-	// so the control holds for every OTHER shipped set. Baarn reads its portal
-	// tokens from baarn.nl itself (openspec change baarn-token-set).
+	// so the control holds for every OTHER shipped set. Conduction 2026 is
+	// redesigned from the conduction.nl website (#2394) and Baarn reads its
+	// portal tokens from baarn.nl itself (openspec change baarn-token-set).
 	const PORTAL_SETS = [
+		'conduction-new.css',
 		'zuiddrecht.css',
 		'baarn.css',
 		'esdoornveen.css',

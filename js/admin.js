@@ -54,7 +54,8 @@
 		// draw where the editor is lent to a panel (css/admin-panels.css).
 		var RESET_ICON_HTML =
 			'<span class="nldesign-reset-icon" aria-hidden="true"></span>'
-			+ '<span class="nldesign-reset-glyph">↺</span>'
+			// The button's aria-label names it; the glyph is decoration.
+			+ '<span class="nldesign-reset-glyph" aria-hidden="true">↺</span>'
 
 		/**
 		 * Show a transient toast, never breaking the flow that raised it.
@@ -510,7 +511,13 @@
 			)
 			setConditionalLayer(
 				'header-workplace',
-				light && layout.headerStyle === 'workplace',
+				light
+					&& (layout.headerStyle === 'workplace'
+						|| layout.headerStyle === 'hairline'),
+			)
+			setConditionalLayer(
+				'header-hairline',
+				light && layout.headerStyle === 'hairline',
 			)
 			setConditionalLayer('brand-stripe', stripe)
 			setConditionalLayer(
@@ -520,6 +527,10 @@
 			setConditionalLayer(
 				'brand-stripe-login-only',
 				stripe && layout.brandStripePlacement === 'login',
+			)
+			setConditionalLayer(
+				'brand-stripe-top',
+				stripe && layout.brandStripeEdge === 'top',
 			)
 			var width =
 				typeof layout.navigationWidth === 'number'
@@ -1963,6 +1974,7 @@
 			document.getElementById('thematiq-brand-stripe-placement'),
 			document.getElementById('thematiq-login-watermark'),
 			document.getElementById('thematiq-header-style'),
+			document.getElementById('thematiq-brand-stripe-edge'),
 		]
 		if (workplaceLayoutSelect && brandStripeSelect) {
 			var onLayoutOptionChange = function () {
@@ -1977,6 +1989,7 @@
 					brandStripePlacement: valueOf(layoutOptionFields[4]),
 					loginWatermark: valueOf(layoutOptionFields[5]),
 					headerStyle: valueOf(layoutOptionFields[6]),
+					brandStripeEdge: valueOf(layoutOptionFields[7]),
 				})
 			}
 			layoutOptionFields.forEach(function (field) {
@@ -2567,8 +2580,10 @@
 						overrides[name] !== undefined ? overrides[name] : null,
 					)
 				})
+				// data-compdiff-exempt: TqComponents draws this list at sample length, live lists every
+				// token; compdiff --exempt sample-list leaves it out on both sides.
 				panelsHtml +=
-					'<div class="nldesign-tab-panel'
+					'<div data-compdiff-exempt="sample-list" class="nldesign-tab-panel'
 					+ activeClass
 					+ '" data-panel="'
 					+ escapeHtml(tabId)
@@ -2830,7 +2845,7 @@
 				return ''
 			}
 			return (
-				'<div class="nldesign-token-groups">'
+				'<div class="nldesign-token-groups" data-compdiff-exempt="sample-list">'
 				+ '<h4>'
 				+ escapeHtml(t('thematiq', 'Component variables'))
 				+ '</h4>'

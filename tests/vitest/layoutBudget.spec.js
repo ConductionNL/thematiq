@@ -24,13 +24,15 @@ const ROOT = path.resolve(__dirname, '../..')
 const RAW_CAP = 94592
 const GZIP_CAP = 24669
 
-const zuiddrecht = (() => {
+const setOf = (id) => {
 	const sets = JSON.parse(
 		fs.readFileSync(path.join(ROOT, 'token-sets.json'), 'utf8'),
 	)
 	const list = Array.isArray(sets) ? sets : Object.values(sets)
-	return list.find((set) => set && set.id === 'zuiddrecht')
-})()
+	return list.find((set) => set && set.id === id)
+}
+const zuiddrecht = setOf('zuiddrecht')
+const frankendesk = setOf('frankendesk')
 
 /**
  * The stylesheets of a user's page, as LayoutStylesheets orders them.
@@ -47,8 +49,11 @@ function sheetsFor(layout, app) {
 		if (layout.login_watermark === false) {
 			files.push('login-watermark-off')
 		}
-		if (layout.header_style === 'workplace') {
+		if (['workplace', 'hairline'].includes(layout.header_style)) {
 			files.push('header-workplace')
+		}
+		if (layout.header_style === 'hairline') {
+			files.push('header-hairline')
 		}
 	}
 	if (layout.brand_stripe === true) {
@@ -57,6 +62,9 @@ function sheetsFor(layout, app) {
 			files.push('brand-stripe-header-only')
 		} else if (layout.brand_stripe_placement === 'login') {
 			files.push('brand-stripe-login-only')
+		}
+		if (layout.brand_stripe_edge === 'top') {
+			files.push('brand-stripe-top')
 		}
 	}
 	if (layout.navigation_width !== undefined && layout.navigation_width !== null) {
@@ -96,6 +104,34 @@ describe('the layout CSS a page pays under Zuiddrecht', () => {
 		let raw = 0
 		let gzipped = 0
 		for (const file of sheetsFor(zuiddrecht.layout, app)) {
+			const content = fs.readFileSync(path.join(ROOT, 'css', file + '.css'))
+			raw += content.length
+			gzipped += zlib.gzipSync(content, { level: 9 }).length
+		}
+		expect(raw, label + ' raw bytes').toBeLessThanOrEqual(RAW_CAP)
+		expect(gzipped, label + ' gzipped bytes').toBeLessThanOrEqual(GZIP_CAP)
+	})
+})
+
+describe('the layout CSS a page pays under La Frankendesk', () => {
+	it('reads the set with the light layout and the hairline bar', () => {
+		expect(sheetsFor(frankendesk.layout, 'files')).toEqual([
+			'workplace-layout',
+			'header-workplace',
+			'header-hairline',
+			'navigation-width',
+			'navigation-active-soft',
+		])
+	})
+
+	it.each([
+		['Files', 'files'],
+		['Mail', 'mail'],
+		['a page without an app', null],
+	])("%s stays under Mail's old weight, raw and gzipped", (label, app) => {
+		let raw = 0
+		let gzipped = 0
+		for (const file of sheetsFor(frankendesk.layout, app)) {
 			const content = fs.readFileSync(path.join(ROOT, 'css', file + '.css'))
 			raw += content.length
 			gzipped += zlib.gzipSync(content, { level: 9 }).length

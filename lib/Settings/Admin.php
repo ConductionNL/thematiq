@@ -283,6 +283,7 @@ class Admin implements IDelegatedSettings {
 	 *     navigationWidth: string,
 	 *     navigationActiveStyle: string,
 	 *     brandStripePlacement: string,
+	 *     brandStripeEdge: string,
 	 *     loginWatermark: string,
 	 *     headerStyle: string,
 	 *     menuStyle: string,
@@ -304,6 +305,7 @@ class Admin implements IDelegatedSettings {
 			'navigationWidth' => $this->config->getAppValue(Application::APP_ID, 'navigation_width', ''),
 			'navigationActiveStyle' => $this->config->getAppValue(Application::APP_ID, 'navigation_active_style', ''),
 			'brandStripePlacement' => $this->config->getAppValue(Application::APP_ID, 'brand_stripe_placement', ''),
+			'brandStripeEdge' => $this->config->getAppValue(Application::APP_ID, 'brand_stripe_edge', ''),
 			'loginWatermark' => $this->config->getAppValue(Application::APP_ID, 'login_watermark', ''),
 			'headerStyle' => $this->config->getAppValue(Application::APP_ID, 'header_style', ''),
 			'menuStyle' => $this->menuValue(key: 'style', fallback: 'workplace'),
@@ -381,7 +383,7 @@ class Admin implements IDelegatedSettings {
 	 *
 	 * @param array<string, mixed> $state The form state, for the active set's name.
 	 *
-	 * @return array{coreTheming: array<string, string>, activeSetName: string, coreFollows: bool} The template parameters.
+	 * @return array<string, mixed> The template parameters: coreTheming, activeSetName, coreFollows and darkLogo.
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-name-colour-and-logo-tab-is-drawn-as-tqadminnamecolourlogo-req-aset-107
 	 */
@@ -402,7 +404,12 @@ class Admin implements IDelegatedSettings {
 			}
 		}
 
-		return ['coreTheming' => $values, 'activeSetName' => $setName, 'coreFollows' => ($state['coreThemingFollows'] ?? false) === true];
+		return [
+			'coreTheming' => $values,
+			'activeSetName' => $setName,
+			'coreFollows' => ($state['coreThemingFollows'] ?? false) === true,
+			'darkLogo' => $this->services->darkLogoParams(tokenSet: (string)$state['currentTokenSet']),
+		];
 	}//end coreThemingParams()
 
 	/**
@@ -646,6 +653,7 @@ class Admin implements IDelegatedSettings {
 				'/navigation_width/',
 				'/navigation_active_style/',
 				'/brand_stripe_placement/',
+				'/brand_stripe_edge/',
 				'/login_watermark/',
 				'/header_style/',
 				'/dark_variants/',
