@@ -2287,7 +2287,13 @@
         "_Your code reads %n token. A value from the token set is changed at the component or the token itself._::_Your code reads %n tokens. A value from the token set is changed at the component or the token itself._": [
             "Je code leest %n token. Een waarde uit de tokenset pas je aan bij het component of de token zelf.",
             "Je code leest %n tokens. Een waarde uit de tokenset pas je aan bij het component of de token zelf."
-        ]
+        ],
+        "Edge of the top bar the brand stripe runs along": "Rand van de bovenbalk waarlangs de merkstreep loopt",
+        "Bottom edge": "Onderrand",
+        "Top edge": "Bovenrand",
+        "Only while the brand stripe is on the top bar. A theme that names nothing draws it along the bottom edge.": "Alleen als de merkstreep op de bovenbalk staat. Een thema dat niets noemt, tekent hem langs de onderrand.",
+        "Drawn along the top of the top bar": "Getekend langs de bovenkant van de bovenbalk",
+        "Drawn along the top of the top bar and on the sign-in card": "Getekend langs de bovenkant van de bovenbalk en op de inlogkaart"
     },
     "plurals": {}
 }

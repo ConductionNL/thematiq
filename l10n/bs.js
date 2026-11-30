@@ -2286,7 +2286,13 @@ OC.L10N.register(
         "Reset the dark value of {label}": "Reset the dark value of {label}",
         "Your code reads %n token. A value from the token set is changed at the component or the token itself.": "Your code reads %n token. A value from the token set is changed at the component or the token itself.",
         "Your code reads %n tokens. A value from the token set is changed at the component or the token itself.": "Your code reads %n tokens. A value from the token set is changed at the component or the token itself.",
-        "_Your code reads %n token. A value from the token set is changed at the component or the token itself._::_Your code reads %n tokens. A value from the token set is changed at the component or the token itself._": ["Your code reads %n token. A value from the token set is changed at the component or the token itself.","Your code reads %n tokens. A value from the token set is changed at the component or the token itself."]
+        "_Your code reads %n token. A value from the token set is changed at the component or the token itself._::_Your code reads %n tokens. A value from the token set is changed at the component or the token itself._": ["Your code reads %n token. A value from the token set is changed at the component or the token itself.","Your code reads %n tokens. A value from the token set is changed at the component or the token itself."],
+        "Edge of the top bar the brand stripe runs along": "Edge of the top bar the brand stripe runs along",
+        "Bottom edge": "Bottom edge",
+        "Top edge": "Top edge",
+        "Only while the brand stripe is on the top bar. A theme that names nothing draws it along the bottom edge.": "Only while the brand stripe is on the top bar. A theme that names nothing draws it along the bottom edge.",
+        "Drawn along the top of the top bar": "Drawn along the top of the top bar",
+        "Drawn along the top of the top bar and on the sign-in card": "Drawn along the top of the top bar and on the sign-in card"
     },
     "nplurals=2; plural=(n != 1);"
 )

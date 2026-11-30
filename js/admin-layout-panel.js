@@ -43,6 +43,11 @@
 			key: 'brand_stripe_placement',
 			fallback: 'header-and-login',
 		},
+		{
+			id: 'thematiq-brand-stripe-edge',
+			key: 'brand_stripe_edge',
+			fallback: 'bottom',
+		},
 		{ id: 'thematiq-login-watermark', key: 'login_watermark', fallback: '1' },
 	]
 	var CHECKS = [

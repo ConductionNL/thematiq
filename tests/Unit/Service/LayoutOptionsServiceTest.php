@@ -195,6 +195,7 @@ class LayoutOptionsServiceTest extends TestCase {
 				'brandStripePlacement' => 'header-and-login',
 				'loginWatermark' => '1',
 				'headerStyle' => 'default',
+				'brandStripeEdge' => 'bottom',
 			],
 			actual: $this->service->setDefaults(tokenSet: 'custom-does-not-exist')
 		);
@@ -219,6 +220,7 @@ class LayoutOptionsServiceTest extends TestCase {
 				'brandStripePlacement' => 'login',
 				'loginWatermark' => true,
 				'headerStyle' => 'workplace',
+				'brandStripeEdge' => 'bottom',
 			],
 			actual: $this->service->resolved(tokenSet: 'zuiddrecht')
 		);
@@ -259,6 +261,7 @@ class LayoutOptionsServiceTest extends TestCase {
 				'brandStripePlacement' => 'header-and-login',
 				'loginWatermark' => true,
 				'headerStyle' => 'default',
+				'brandStripeEdge' => 'bottom',
 			];
 			if ($newer !== $expected) {
 				$changed[] = $id;
@@ -374,12 +377,12 @@ class LayoutOptionsServiceTest extends TestCase {
 
 		$designSystems = $this->createMock(originalClassName: DesignSystemService::class);
 		$designSystems->method('getTokenSetMeta')->willReturn(
-			['layout' => ['navigation_width' => 900, 'navigation_active_style' => 7, 'brand_stripe_placement' => 'roof', 'login_watermark' => 'no', 'header_style' => 'dark']]
+			['layout' => ['navigation_width' => 900, 'navigation_active_style' => 7, 'brand_stripe_placement' => 'roof', 'login_watermark' => 'no', 'header_style' => 'dark', 'brand_stripe_edge' => 'left']]
 		);
 		$service = new LayoutOptionsService(config: $this->config, designSystemService: $designSystems);
 		$this->stored = [];
 		$this->assertSame(
-			expected: ['navigationWidth' => '', 'navigationActiveStyle' => 'default', 'brandStripePlacement' => 'header-and-login', 'loginWatermark' => '1', 'headerStyle' => 'default'],
+			expected: ['navigationWidth' => '', 'navigationActiveStyle' => 'default', 'brandStripePlacement' => 'header-and-login', 'loginWatermark' => '1', 'headerStyle' => 'default', 'brandStripeEdge' => 'bottom'],
 			actual: array_diff_key($service->setDefaults(tokenSet: 'odd'), ['workplaceLayout' => 1, 'brandStripe' => 1])
 		);
 	}//end testAnUnreadableNewerValueFollowsTheBuiltInDefault()
@@ -404,6 +407,7 @@ class LayoutOptionsServiceTest extends TestCase {
 					'brand_stripe_placement' => 'login',
 					'login_watermark' => false,
 					'header_style' => 'workplace',
+					'brand_stripe_edge' => 'top',
 				],
 			]
 		);
@@ -418,11 +422,12 @@ class LayoutOptionsServiceTest extends TestCase {
 				'brandStripePlacement' => 'login',
 				'loginWatermark' => false,
 				'headerStyle' => 'workplace',
+				'brandStripeEdge' => 'top',
 			],
 			actual: $service->resolved(tokenSet: 'declares-all')
 		);
 		$this->assertSame(
-			expected: ['workplace-layout', 'login-watermark-off', 'header-workplace', 'brand-stripe', 'brand-stripe-login-only', 'navigation-width', 'navigation-active-soft'],
+			expected: ['workplace-layout', 'login-watermark-off', 'header-workplace', 'brand-stripe', 'brand-stripe-login-only', 'brand-stripe-top', 'navigation-width', 'navigation-active-soft'],
 			actual: $service->stylesheets(tokenSet: 'declares-all')
 		);
 	}//end testASetMayDeclareEveryNewerDefault()
