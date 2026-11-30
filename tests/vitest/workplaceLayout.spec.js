@@ -199,7 +199,7 @@ describe('workplace layout: the login watermark', () => {
 		)
 	})
 
-	it('is named by Zuiddrecht and its four demo schools only among the shipped sets', () => {
+	it('is named by Conduction 2026, Zuiddrecht and its four demo schools only among the shipped sets', () => {
 		const dir = path.join(ROOT, 'css/tokens')
 		const namers = fs
 			.readdirSync(dir)
@@ -210,6 +210,7 @@ describe('workplace layout: the login watermark', () => {
 					.includes('--nldesign-login-watermark-image'),
 			)
 		expect(namers.sort()).toEqual([
+			'conduction-new.css',
 			'esdoornveen.css',
 			'vaartveld.css',
 			'warmtepompacademie.css',
@@ -443,11 +444,13 @@ describe('the layout stylesheets are off unless asked for', () => {
 		expect(listed).toEqual([])
 	})
 
-	it('only Zuiddrecht, its four demo schools, KVK and Baarn carry layout defaults among the shipped sets', () => {
+	it('only La Frankendesk, Conduction 2026, Zuiddrecht, its four demo schools, KVK and Baarn carry layout defaults among the shipped sets', () => {
 		const carriers = JSON.parse(read('token-sets.json'))
 			.filter((entry) => entry.layout !== undefined)
 			.map((entry) => entry.id)
 		expect(carriers).toEqual([
+			'frankendesk',
+			'conduction-new',
 			'zuiddrecht',
 			'wilgenboom',
 			'vaartveld',

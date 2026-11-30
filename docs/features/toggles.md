@@ -143,13 +143,15 @@ With the light top bar, a theme can draw its emblem large and faint on the login
 
 ## Top bar style
 
-**Setting:** `thematiq:header_style` (`default`, `workplace`, or not set)
+**Setting:** `thematiq:header_style` (`default`, `workplace`, `hairline`, or not set)
 
 **Default** is the top bar as Nextcloud draws it. **Workplace** draws the bar of the Zuiddrecht workplace boards (DqHeader), and only with the light workplace layout. It drops the logo and the current app's name, since the app navigation carries the brand. The search field sits right beside the app grid button. At the end you see the bell, a thin divider and your own initials, name and role.
 
+**Hairline** is the workplace bar as the La Frankendesk boards draw it (Header), also only with the light workplace layout. The bar is white with a 1px line under it and 64px high. It starts with the theme's logo and wordmark, then the organisation and the app's name. The search is a button with a magnifier at the end of the bar. The app grid button has no fill and turns light violet while its menu is open. Pinned apps are quiet, and the app you are in gets the light primary tint.
+
 **Where the role comes from:** the Role field on your personal profile (Personal info, Role). Without a role you see your name only.
 
-**How it works:** while the layout is light and the style is `workplace`, Thematiq loads `css/header-workplace.css` and the small script `js/header-user.js`. The page hands the script your display name and role as initial state. The script puts them in Nextcloud's account menu, so a click on them opens that menu. Without the script, or before it runs, the bar shows Nextcloud's own avatar.
+**How it works:** while the layout is light and the style is `workplace` or `hairline`, Thematiq loads `css/header-workplace.css` and the small script `js/header-user.js`. The page hands the script your display name and role as initial state. The script puts them in Nextcloud's account menu, so a click on them opens that menu. Without the script, or before it runs, the bar shows Nextcloud's own avatar. With `hairline` it loads `css/header-hairline.css` right after, which draws the differences.
 
 ```bash
 # The stripe on the login card only, a 264px navigation, the soft entry, no watermark

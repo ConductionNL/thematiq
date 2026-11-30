@@ -952,15 +952,120 @@
 	{
 		"id": "frankendesk",
 		"name": "La Frankendesk",
-		"description": "Conduction's own brand on the La Suite look. It keeps every lasuite colour and adds the La Frankendesk logo. A layer for public portals adds the footer, hero, cards and spacing. Violet #4844AD from the Cunningham tokens (MIT), set in self-hosted Inter.",
+		"description": "Conduction's own brand on the La Suite look, drawn as the La Frankendesk boards: every lasuite colour plus the La Frankendesk logo, a white top bar with a hairline, a 264px navigation without a rail, flat white cards on a grey ground and a login card with a dashed violet seam. A layer for public portals adds the footer, hero, cards and spacing. Violet #4844AD from the Cunningham tokens (MIT), set in self-hosted Inter.",
 		"design_system": "lasuite",
 		"theming": {
 			"primary_color": "#4844AD",
-			"background_color": "#FFFFFF",
+			"background_color": "#F4F4F8",
 			"logo": "img/logos/frankendesk.svg",
 			"logo_dark": "img/logos/frankendesk-dark.svg"
 		},
 		"extends": "lasuite",
+		"layout": {
+			"workplace_layout": "light",
+			"brand_stripe": false,
+			"navigation_width": 264,
+			"navigation_active_style": "soft",
+			"header_style": "hairline"
+		},
+		"login": {
+			"title": {
+				"nl": "Inloggen bij La Frankendesk",
+				"en": "Sign in to La Frankendesk"
+			},
+			"subtitle": {
+				"nl": "De werkplek van het Joint Office for Shared Workplaces. Eén account voor Launchpad, Bestanden, Docs, Element, OpenProject en XWiki.",
+				"en": "The workplace of the Joint Office for Shared Workplaces. One account for Launchpad, Files, Docs, Element, OpenProject and XWiki."
+			},
+			"sso_label": {
+				"nl": "Inloggen met je account",
+				"en": "Sign in with your account"
+			},
+			"sso_hint": {
+				"nl": "Via Keycloak, het inlogsysteem van je organisatie",
+				"en": "Via Keycloak, the sign-in system of your organisation"
+			},
+			"username_label": {
+				"nl": "Gebruikersnaam of e-mail",
+				"en": "Username or email"
+			},
+			"password_label": {
+				"nl": "Wachtwoord",
+				"en": "Password"
+			},
+			"remember_label": {
+				"nl": "Onthoud mij op dit apparaat",
+				"en": "Remember me on this device"
+			},
+			"submit_label": {
+				"nl": "Inloggen",
+				"en": "Sign in"
+			},
+			"reset_label": {
+				"nl": "Wachtwoord vergeten?",
+				"en": "Forgot your password?"
+			},
+			"device_label": {
+				"nl": "Inloggen met een apparaat",
+				"en": "Sign in with a device"
+			},
+			"divider": {
+				"nl": "of",
+				"en": "or"
+			},
+			"footer": {
+				"nl": "La Frankendesk · werkplek op Nextcloud",
+				"en": "La Frankendesk · workplace on Nextcloud"
+			},
+			"parts_label": {
+				"nl": "Onderdelen van de werkplek",
+				"en": "Parts of the workplace"
+			},
+			"parts": [
+				{
+					"label": {
+						"nl": "Launchpad",
+						"en": "Launchpad"
+					},
+					"icon": "M19,5V7H15V5H19M9,5V11H5V5H9M19,13V19H15V13H19M9,17V19H5V17H9M21,3H13V9H21V3M11,3H3V13H11V3M21,11H13V21H21V11M11,15H3V21H11V15Z"
+				},
+				{
+					"label": {
+						"nl": "Bestanden",
+						"en": "Files"
+					},
+					"icon": "M10,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V8C22,6.89 21.1,6 20,6H12L10,4Z"
+				},
+				{
+					"label": {
+						"nl": "Docs",
+						"en": "Docs"
+					},
+					"icon": "M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20M8,12V14H16V12H8M8,16V18H13V16H8Z"
+				},
+				{
+					"label": {
+						"nl": "Element",
+						"en": "Element"
+					},
+					"icon": "M12,3C6.5,3 2,6.58 2,11C2,13.13 3.05,15.07 4.75,16.5C4.5,17.75 3.77,18.93 3,19.5C4.86,19.5 6.6,18.83 7.92,17.73C9.17,18.21 10.56,18.5 12,18.5C17.5,18.5 22,14.92 22,11C22,6.58 17.5,3 12,3Z"
+				},
+				{
+					"label": {
+						"nl": "OpenProject",
+						"en": "OpenProject"
+					},
+					"icon": "M4,5H20V7H4V5M4,11H14V13H4V11M4,17H17V19H4V17Z"
+				},
+				{
+					"label": {
+						"nl": "XWiki",
+						"en": "XWiki"
+					},
+					"icon": "M18,22A2,2 0 0,0 20,20V4C20,2.89 19.1,2 18,2H12V9L9.5,7.5L7,9V2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18Z"
+				}
+			]
+		},
 		"licence": {
 			"id": "MIT",
 			"package": "@gouvfr-lasuite/cunningham-react",

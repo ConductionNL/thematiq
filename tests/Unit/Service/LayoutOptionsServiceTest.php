@@ -45,14 +45,14 @@ class LayoutOptionsServiceTest extends TestCase {
 	 *
 	 * @var array<int, string>
 	 */
-	private const SETS_WITH_LAYOUT = ['zuiddrecht', 'wilgenboom', 'vaartveld', 'esdoornveen', 'warmtepompacademie', 'conduction-new', 'baarn', 'kvk'];
+	private const SETS_WITH_LAYOUT = ['frankendesk', 'zuiddrecht', 'wilgenboom', 'vaartveld', 'esdoornveen', 'warmtepompacademie', 'conduction-new', 'baarn', 'kvk'];
 
 	/**
 	 * The shipped sets that name one of the newer layout options.
 	 *
 	 * @var list<string>
 	 */
-	private const SETS_WITH_NEWER_DEFAULTS = ['zuiddrecht', 'conduction-new', 'baarn', 'kvk'];
+	private const SETS_WITH_NEWER_DEFAULTS = ['frankendesk', 'zuiddrecht', 'conduction-new', 'baarn', 'kvk'];
 
 	/**
 	 * The stored app values, by key.
@@ -300,7 +300,7 @@ class LayoutOptionsServiceTest extends TestCase {
 	}//end testBaarnWearsTheLightLayoutAndTheSoftEntry()
 
 	/**
-	 * Every shipped set but zuiddrecht, conduction-new, baarn and kvk resolves the
+	 * Every shipped set but zuiddrecht, frankendesk, conduction-new, baarn and kvk resolves the
 	 * newer options to what it had before they existed: Nextcloud's navigation width, the default
 	 * selected entry, the stripe in both places, the watermark drawn and
 	 * Nextcloud's own top bar.
@@ -592,6 +592,45 @@ class LayoutOptionsServiceTest extends TestCase {
 		$this->assertNotContains(needle: 'header-workplace', haystack: $this->service->stylesheets(tokenSet: 'zuiddrecht'));
 		$this->assertFalse(condition: $this->service->accepts(key: 'header_style', value: 'dark'));
 	}//end testTheWorkplaceHeaderNeedsTheLightLayout()
+
+	/**
+	 * La Frankendesk wears the light layout with the hairline bar, the 264px
+	 * navigation and the soft entry, and no stripe: the hairline bar loads the
+	 * workplace bar first and its own differences right after it.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-header-style-is-a-layout-option
+	 *
+	 * @return void
+	 */
+	public function testLaFrankendeskWearsTheHairlineBar(): void {
+		$resolved = $this->service->resolved(tokenSet: 'frankendesk');
+		$this->assertSame(expected: 'light', actual: $resolved['workplaceLayout']);
+		$this->assertFalse(condition: $resolved['brandStripe']);
+		$this->assertSame(expected: 264, actual: $resolved['navigationWidth']);
+		$this->assertSame(expected: 'soft', actual: $resolved['navigationActiveStyle']);
+		$this->assertSame(expected: 'hairline', actual: $resolved['headerStyle']);
+		$this->assertSame(
+			expected: ['workplace-layout', 'header-workplace', 'header-hairline', 'navigation-width', 'navigation-active-soft'],
+			actual: $this->service->stylesheets(tokenSet: 'frankendesk')
+		);
+	}//end testLaFrankendeskWearsTheHairlineBar()
+
+	/**
+	 * The hairline bar is an accepted header style that also loads the
+	 * workplace bar; with the default layout neither loads.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-header-style-is-a-layout-option
+	 *
+	 * @return void
+	 */
+	public function testTheHairlineBarNeedsTheLightLayout(): void {
+		$this->assertTrue(condition: $this->service->accepts(key: 'header_style', value: 'hairline'));
+		$this->assertSame(expected: '', actual: $this->service->setOption(key: 'header_style', value: 'hairline'));
+		$sheets = $this->service->stylesheets(tokenSet: 'zuiddrecht');
+		$this->assertContains(needle: 'header-workplace', haystack: $sheets);
+		$this->assertContains(needle: 'header-hairline', haystack: $sheets);
+		$this->assertNotContains(needle: 'header-hairline', haystack: $this->service->stylesheets(tokenSet: 'utrecht'));
+	}//end testTheHairlineBarNeedsTheLightLayout()
 
 	/**
 	 * Mail, Calendar and Deck get their own stylesheet on their own pages, only
