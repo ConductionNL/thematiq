@@ -21,6 +21,7 @@ const EASING = '--nldesign-animation-easing'
 const BUTTON = '--nldesign-component-button-primary-background'
 const INFO_RGB = '--nldesign-color-info-rgb'
 const FONT = '--nldesign-font-family'
+const HOVER = '--color-background-hover'
 
 const REGISTRY = {
 	[BASE]: { tab: 'content', type: 'color', label: 'Primary', group: 'brand' },
@@ -33,6 +34,12 @@ const REGISTRY = {
 	},
 	[INFO_RGB]: { tab: 'status', type: 'rgb', label: 'Info' },
 	[FONT]: { tab: 'typography', type: 'text', label: 'Font' },
+	[HOVER]: {
+		tab: 'content',
+		type: 'color',
+		label: 'Background hover',
+		group: 'internal',
+	},
 	[QUICK]: {
 		tab: 'content',
 		type: 'duration',
@@ -357,6 +364,37 @@ describe('admin.js typed token values', () => {
 
 			expect(line.classList.contains('nldesign-token-dark--known')).toBe(false)
 			expect(line.querySelector('[data-dark-token]')).toBeNull()
+		})
+
+		it('resets the dark line on its own, back to the derived value', async () => {
+			await mount({
+				overrides: { [HOVER]: '#f0f1f3' },
+				darkOverrides: { [HOVER]: '#2b2e36' },
+				darkDerived: { [HOVER]: '#24272d' },
+			})
+			const line = row(HOVER).el.querySelector('.nldesign-token-dark')
+			const reset = line.querySelector('.nldesign-dark-reset-btn')
+			const fill = line.querySelector('[data-dark-token] .nldesign-color-swatch-fill')
+
+			expect(reset.getAttribute('aria-label')).toBe(
+				'Reset the dark value of Background hover',
+			)
+			expect(reset.disabled).toBe(false)
+			reset.click()
+
+			expect(line.querySelector('.nldesign-dark-text').value).toBe('')
+			expect(fill.style.background).toBe('rgb(36, 39, 45)')
+			expect(row(HOVER).el.querySelector('.nldesign-color-text').value).toBe(
+				'#f0f1f3',
+			)
+		})
+
+		it('locks the dark reset with its row', async () => {
+			await mount({ darkDerived: { [BASE]: '#6c95c4' } })
+
+			expect(
+				row(BASE).el.querySelector('.nldesign-dark-reset-btn').disabled,
+			).toBe(true)
 		})
 
 		it('loads an own dark value into the field', async () => {

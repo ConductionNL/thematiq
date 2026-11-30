@@ -432,25 +432,17 @@ describe('playground: your component', { timeout: 20000 }, () => {
 		expect(document.getElementById('nldesign-own-html')).toBeNull()
 	})
 
-	it('shows a saved component as a component, with its code one Edit away', async () => {
+	it('opens a saved component with its code, name and saving in view, as TqEigenComponent draws it', async () => {
 		await boot({ hash: '#preview=own/own-afvalkaart', saved: [SAVED] })
-		const fields = document.getElementById('nldesign-own-fields')
-		const save = document.getElementById('nldesign-own-save')
-		const edit = document.querySelector('.nldesign-own-edit')
 
 		expect(document.querySelector('.nldesign-pg-stage-title').textContent).toBe(
 			'Afvalkaart · Your component',
 		)
 		expect(document.querySelector('.nldesign-pg-stage iframe')).not.toBeNull()
 		expect(document.querySelector('.nldesign-own-panel')).not.toBeNull()
-		expect(fields.hidden).toBe(true)
-		expect(save.hidden).toBe(true)
-		expect(edit.getAttribute('aria-expanded')).toBe('false')
-
-		edit.click()
-		expect(fields.hidden).toBe(false)
-		expect(save.hidden).toBe(false)
-		expect(edit.getAttribute('aria-expanded')).toBe('true')
+		expect(document.getElementById('nldesign-own-fields').hidden).toBe(false)
+		expect(document.getElementById('nldesign-own-save').hidden).toBe(false)
+		expect(document.querySelector('.nldesign-own-edit')).toBeNull()
 	})
 
 	it('puts the code editor over both fields when it is loaded, and takes it away again', async () => {

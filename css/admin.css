@@ -844,6 +844,7 @@
  * controls' line, and the dark value lands under the controls on the next. */
 .nldesign-token-row > .nldesign-reset-btn {
 	grid-column: -2;
+	grid-row: 1;
 }
 /* A page text colour under 4.5:1: the note spans the row, under the controls. */
 .nldesign-token-row > .nldesign-token-contrast-warning {
@@ -865,6 +866,9 @@
 	}
 	.nldesign-token-row > .nldesign-token-label-wrap {
 		grid-column: 1 / -1;
+	}
+	.nldesign-token-row > .nldesign-reset-btn {
+		grid-row: auto;
 	}
 }
 /* A row the "primary drives every component" setting has taken ownership of.
@@ -2821,8 +2825,13 @@
 	display: none;
 }
 
+/* The token editor's title: the number of tokens it can edit. */
+#nldesign-settings .nldesign-token-count,
 .nldesign-token-count {
 	margin: 4px 0 8px;
+	color: var(--color-text-maxcontrast);
+	font-size: 14px;
+	font-weight: 600;
 }
 
 .nldesign-token-search {

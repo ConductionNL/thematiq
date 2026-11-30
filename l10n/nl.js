@@ -2262,7 +2262,9 @@ OC.L10N.register(
         "Proof of the colour contrast of the active token set, for the accessibility statement.": "Bewijs van het kleurcontrast van de actieve tokenset, voor de toegankelijkheidsverklaring.",
         "Open report": "Rapport openen",
         "Tokens of your own, for apps and the website": "Eigen tokens, voor apps en de website",
-        "Your own rules on top of the house style": "Eigen regels bovenop de huisstijl"
+        "Your own rules on top of the house style": "Eigen regels bovenop de huisstijl",
+        "Groups of components": "Groepen van componenten",
+        "Reset the dark value of {label}": "Herstel de donkere waarde van {label}"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -220,6 +220,12 @@ describe('components panel', () => {
 		more.click()
 		items[1].click()
 		expect(exportSet).toHaveBeenCalledTimes(1)
+		expect(items.map((item) => item.tagName)).toEqual(Array(7).fill('A'))
+		more.click()
+		items[0].dispatchEvent(
+			new KeyboardEvent('keydown', { key: ' ', bubbles: true }),
+		)
+		expect(upload).toHaveBeenCalledTimes(2)
 		more.click()
 		menu.dispatchEvent(
 			new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),

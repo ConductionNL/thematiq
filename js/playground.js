@@ -839,6 +839,7 @@
 			ownTab.setAttribute('data-tab', OWN_TAB)
 			tabs.appendChild(ownTab)
 		}
+		makeTablist(tabs)
 		state.chips = el('div', 'nldesign-pg-chips')
 		// A plain group of toggle buttons, NOT a radiogroup. The semantics of a
 		// radiogroup are right — one of N, exactly one on — but announcing one
@@ -950,6 +951,71 @@
 	}
 
 	/**
+	 * Give the moved tab strip the semantics of a tablist: one tab stop, the
+	 * arrow keys, Home and End moving between the tabs and opening them.
+	 *
+	 * @param {Element} tabs The tab strip.
+	 * @return {void}
+	 * @spec openspec/specs/admin-settings/spec.md
+	 */
+	function makeTablist(tabs) {
+		tabs.setAttribute('role', 'tablist')
+		tabs.setAttribute('aria-label', t('thematiq', 'Groups of components'))
+		tabs.querySelectorAll('.nldesign-tab-btn').forEach(function (button) {
+			var on = button.classList.contains('active')
+			button.type = 'button'
+			button.setAttribute('role', 'tab')
+			button.setAttribute('aria-selected', on ? 'true' : 'false')
+			button.tabIndex = on ? 0 : -1
+		})
+		if (tabs.hasAttribute('data-pg-keys')) {
+			return
+		}
+		tabs.setAttribute('data-pg-keys', '')
+		tabs.addEventListener('keydown', function (event) {
+			var buttons = Array.prototype.slice.call(
+				tabs.querySelectorAll('.nldesign-tab-btn'),
+			)
+			var at = buttons.indexOf(document.activeElement)
+			if (at === -1) {
+				return
+			}
+			var next = nextTabIndex(event.key, at, buttons.length)
+			if (next === -1) {
+				return
+			}
+			event.preventDefault()
+			buttons[next].focus()
+			buttons[next].click()
+		})
+	}
+
+	/**
+	 * Where a key moves the focus in a horizontal tablist.
+	 *
+	 * @param {string} key The key pressed.
+	 * @param {number} at The index of the focused tab.
+	 * @param {number} count The number of tabs.
+	 * @return {number} The index to move to, or -1 for a key that moves nothing.
+	 * @spec openspec/specs/admin-settings/spec.md
+	 */
+	function nextTabIndex(key, at, count) {
+		if (key === 'ArrowRight') {
+			return (at + 1) % count
+		}
+		if (key === 'ArrowLeft') {
+			return (at - 1 + count) % count
+		}
+		if (key === 'Home') {
+			return 0
+		}
+		if (key === 'End') {
+			return count - 1
+		}
+		return -1
+	}
+
+	/**
 	 * The tab the editor currently has open.
 	 *
 	 * @param {Element} tabs The tab strip.
@@ -988,10 +1054,10 @@
 		state.component = FULL_VIEW
 
 		state.tabs.querySelectorAll('.nldesign-tab-btn').forEach(function (button) {
-			button.classList.toggle(
-				'active',
-				button.getAttribute('data-tab') === tab,
-			)
+			var on = button.getAttribute('data-tab') === tab
+			button.classList.toggle('active', on)
+			button.setAttribute('aria-selected', on ? 'true' : 'false')
+			button.tabIndex = on ? 0 : -1
 		})
 
 		// The instrument owns which panel is open, rather than leaving it to
@@ -1434,20 +1500,6 @@
 			el('span', 'nldesign-pg-dim', '· ' + t('thematiq', 'Your component')),
 		)
 		head.appendChild(title)
-		var edit = null
-		if (saved !== null) {
-			edit = el(
-				'button',
-				'nldesign-btn nldesign-btn--small nldesign-own-edit',
-				t('thematiq', 'Edit'),
-			)
-			edit.type = 'button'
-			edit.setAttribute(
-				'aria-controls',
-				'nldesign-own-fields nldesign-own-save',
-			)
-			head.appendChild(edit)
-		}
 		stage.appendChild(head)
 
 		var fields = el('div', 'nldesign-own-fields')
@@ -1542,21 +1594,6 @@
 			save.appendChild(remove)
 		}
 		stage.appendChild(save)
-
-		var setEditing = function (on) {
-			fields.hidden = on !== true
-			note.hidden = on !== true
-			save.hidden = on !== true
-			if (edit !== null) {
-				edit.setAttribute('aria-expanded', on === true ? 'true' : 'false')
-			}
-		}
-		setEditing(saved === null)
-		if (edit !== null) {
-			edit.addEventListener('click', function () {
-				setEditing(edit.getAttribute('aria-expanded') !== 'true')
-			})
-		}
 
 		var names = []
 		var fonts = fontFaces()
@@ -5844,6 +5881,7 @@
 
 	return {
 		// Pure, unit-tested without a DOM.
+		nextTabIndex: nextTabIndex,
 		slug: slug,
 		componentsFor: componentsFor,
 		componentById: componentById,

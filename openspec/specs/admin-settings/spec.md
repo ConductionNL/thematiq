@@ -789,3 +789,37 @@ Boards: TqLayout.
 - WCAG 2.1 AA: form labels are associated with inputs via `for`/`id` attributes (SC 1.3.1, SC 3.3.2)
 - OWASP XSS prevention via PHP `p()` helper for HTML escaping
 - Nextcloud l10n: `IL10N::t()` for translatable strings
+
+### Requirement: The component instruments follow their boards (REQ-ASET-106)
+The Components and tokens panel (TqComponenten, TqEigenComponent) MUST stack three cards in one
+800px column. The first card MUST carry the title "Custom token overrides", the component groups
+as a tablist and the components of the open group as chips as wide as their own bold text. The
+second card MUST carry the preview, titled "Preview" with the open group and component after it,
+and draw the workspace as a flat frame with no shadow. The third card MUST carry the number of
+editable tokens as its title, the search field, the token rows, a row of Download, Upload, Export
+as token set and Save overrides under a rule, and the three switches. A token row MUST put its
+name on the left and its value line on the right, with the value line's reset button at its end.
+A colour row with a dark line MUST give that line its own reset button. That button MUST empty
+the dark field, so the dark value is derived from the light value again. The Motion tokens panel
+(TqBeweging) MUST put Full view and Motion in a main column next to a 300px Where motion lives
+card. Full view MUST draw its title and lead on one line and the dialog and notification on a
+grey stage, as the board places them.
+
+#### Scenario: The dark line resets on its own
+@e2e exclude proven by tests/vitest/admin-token-value-types.spec.js (resets the dark line on its own)
+- GIVEN an administrator on Components and tokens with an own dark value for a colour token
+- WHEN they press the reset button on that token's dark line
+- THEN the dark field MUST be empty and show the derived value
+- AND the token's light value MUST stay as it was
+
+#### Scenario: The component groups are a tablist
+@e2e exclude proven by tests/vitest/playgroundSelection.spec.js (the tab strip as a tablist)
+- GIVEN an administrator on Components and tokens with the focus on the Content group
+- WHEN they press the right arrow key
+- THEN the next group MUST open and take the focus
+
+#### Scenario: The panels pair with their boards
+@e2e exclude measured with compdiff against TqComponenten, TqEigenComponent and TqBeweging
+- GIVEN the seeded instance of tests/compdiff/seed.sh
+- WHEN compdiff measures the three rows of tests/compdiff/admin-boards.tsv
+- THEN every component of each board MUST pair with the panel
