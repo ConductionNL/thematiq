@@ -259,6 +259,7 @@ class LayoutOptionsServiceTest extends TestCase {
 				'brandStripePlacement' => 'header-and-login',
 				'loginWatermark' => true,
 				'headerStyle' => 'default',
+				'brandStripeEdge' => 'bottom',
 			],
 			actual: $this->service->resolved(tokenSet: 'baarn')
 		);
