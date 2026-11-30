@@ -1320,6 +1320,13 @@ html[data-thematiq-open-panel]
 	gap: 20px;
 }
 
+/* element-overrides.css paints every [class*='panel'] with the main background
+   at the same specificity as the rule above; the gaps between the cards show
+   the page, as TqLog draws (the element selector outranks it). */
+#nldesign-settings .thematiq-panel div.thematiq-log-panel__cards {
+	background: transparent;
+}
+
 #nldesign-settings .thematiq-panel .thematiq-log-panel__code {
 	font:
 		400 12px ui-monospace,

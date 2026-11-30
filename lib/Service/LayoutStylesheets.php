@@ -65,6 +65,14 @@ final class LayoutStylesheets {
 	public const string LOGIN_STYLESHEET = 'workplace-login';
 
 	/**
+	 * The hairline bar's differences, loaded right after the workplace bar
+	 * (`header_style` = `hairline`, the La Frankendesk Header board).
+	 *
+	 * @var string
+	 */
+	public const string HEADER_HAIRLINE_STYLESHEET = 'header-hairline';
+
+	/**
 	 * The page's stylesheets with the light layout's login sheet right after the layout's own, on every
 	 * render that is not a signed-in user's page (the login page, a guest, error or public page, or a
 	 * context Nextcloud adds later). A user's page never shows the login card, so it does not load it.
@@ -121,8 +129,12 @@ final class LayoutStylesheets {
 			$files[] = 'login-watermark-off';
 		}
 
-		if ($resolved['headerStyle'] === LayoutOptionValues::HEADER_STYLE_WORKPLACE) {
+		if (in_array($resolved['headerStyle'], LayoutOptionValues::WORKPLACE_HEADER_STYLES, true) === true) {
 			$files[] = LayoutOptionsService::HEADER_WORKPLACE_STYLESHEET;
+		}
+
+		if ($resolved['headerStyle'] === LayoutOptionValues::HEADER_STYLE_HAIRLINE) {
+			$files[] = self::HEADER_HAIRLINE_STYLESHEET;
 		}
 
 		return $files;

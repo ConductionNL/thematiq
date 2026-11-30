@@ -198,7 +198,7 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 		const systems = JSON.parse(read('design-systems.json'))
 		const listed = systems.flatMap((system) =>
 			(system.stylesheets || []).filter((sheet) =>
-				/navigation-width|navigation-active-soft|brand-stripe-(header|login)-only|login-watermark-off|header-workplace/.test(
+				/navigation-width|navigation-active-soft|brand-stripe-(header|login)-only|login-watermark-off|header-workplace|header-hairline/.test(
 					sheet,
 				),
 			),
@@ -206,7 +206,7 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 		expect(listed).toEqual([])
 	})
 
-	it('only Zuiddrecht names a navigation width, the soft entry, a stripe placement and the workplace bar among the shipped sets', () => {
+	it('only La Frankendesk, Conduction 2026, Zuiddrecht and Baarn name a newer layout option among the shipped sets', () => {
 		const sets = JSON.parse(read('token-sets.json'))
 		const naming = sets
 			.filter(
@@ -221,6 +221,25 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 			.map((entry) => [entry.id, entry.layout])
 		expect(naming).toEqual([
 			[
+				'frankendesk',
+				{
+					workplace_layout: 'light',
+					brand_stripe: false,
+					navigation_width: 264,
+					navigation_active_style: 'soft',
+					header_style: 'hairline',
+				},
+			],
+			[
+				'conduction-new',
+				{
+					workplace_layout: 'light',
+					navigation_width: 264,
+					navigation_active_style: 'soft',
+					header_style: 'workplace',
+				},
+			],
+			[
 				'zuiddrecht',
 				{
 					workplace_layout: 'light',
@@ -229,6 +248,14 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 					navigation_active_style: 'soft',
 					brand_stripe_placement: 'login',
 					header_style: 'workplace',
+				},
+			],
+			[
+				'baarn',
+				{
+					workplace_layout: 'light',
+					brand_stripe: true,
+					navigation_active_style: 'soft',
 				},
 			],
 		])

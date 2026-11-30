@@ -3,9 +3,10 @@
  *
  * Loaded only on the login page while the workplace layout resolves to
  * `light` (LoginCopyService), with the copy of the page's token set as
- * initial state (`thematiq/login-copy`): title, subtitle, ssoLabel,
- * usernameLabel, submitLabel, resetLabel, divider, footer, footerHint,
- * footerLinkLabel, footerLinkUrl.
+ * initial state (`thematiq/login-copy`): title, subtitle, ssoLabel, ssoHint,
+ * usernameLabel, passwordLabel, rememberLabel, submitLabel, resetLabel,
+ * deviceLabel, divider, footer, footerHint, footerLinkLabel, footerLinkUrl,
+ * partsLabel and parts (a list of `{label, icon}`).
  * Every key is optional.
  *
  * - An intro block (title and subtitle) becomes the first child of the
@@ -18,9 +19,13 @@
  *   follows them. With exactly one alternative login the SSO label replaces
  *   its name. The card is marked `data-thematiq-sso`, and the stylesheet then
  *   draws the password button as the secondary action.
- * - The username label, the words of the submit button and of the lost
- *   password link, the footer line and an optional footer hint with a link
- *   are written as text. Nextcloud's legal links in the footer stay.
+ *   A helper line (`ssoHint`, "via Keycloak") follows the button.
+ * - The username and password labels, Remember me, the words of the submit
+ *   button, of the lost password link and of the device login, the footer
+ *   line and an optional footer hint with a link are written as text.
+ *   Nextcloud's legal links in the footer stay.
+ * - The parts of the workplace (`parts`) are listed under the card, each an
+ *   icon (one SVG path) and a label, in a list named by `partsLabel`.
  *
  * Text only, never markup. Nextcloud re-renders parts of the card (the reset
  * password form and back); every step is idempotent and runs again then.
@@ -34,6 +39,10 @@
 	var INTRO = 'thematiq-login-intro'
 	var DIVIDER = 'thematiq-login-divider'
 	var HINT = 'thematiq-login-footer-hint'
+	var SSO_HINT = 'thematiq-login-sso-hint'
+	var PARTS = 'thematiq-login-parts'
+	var SVG = 'http://www.w3.org/2000/svg'
+	var PATH = /^\s*[Mm][MmLlHhVvCcSsQqTtAaZz0-9.,\s+-]*$/
 
 	if (document.readyState === 'loading') {
 		document.addEventListener('DOMContentLoaded', thematiqLoginCopyMain)
@@ -152,14 +161,15 @@
 			box.insertBefore(alt, anchor)
 		}
 
+		var after = placeSsoHint(box, alt, copy)
 		var divider = box.querySelector(':scope > .' + DIVIDER)
 		if (divider === null) {
 			divider = document.createElement('div')
 			divider.className = DIVIDER
 			divider.appendChild(document.createElement('span'))
 		}
-		if (alt.nextSibling !== divider) {
-			box.insertBefore(divider, alt.nextSibling)
+		if (after.nextSibling !== divider) {
+			box.insertBefore(divider, after.nextSibling)
 		}
 		setText(divider.firstChild, text(copy, 'divider'))
 
@@ -169,6 +179,35 @@
 			setText(target, label)
 		}
 		box.setAttribute('data-thematiq-sso', '')
+	}
+
+	/**
+	 * The helper line under the SSO button ("via Keycloak"), when the copy has one.
+	 *
+	 * @param {Element} box The login card.
+	 * @param {Element} alt The alternative logins.
+	 * @param {object} copy The copy.
+	 * @return {Element} The element the divider follows: the hint, or the alternative logins.
+	 * @spec openspec/specs/workplace-layout/spec.md
+	 */
+	function placeSsoHint(box, alt, copy) {
+		var hint = box.querySelector(':scope > .' + SSO_HINT)
+		var value = text(copy, 'ssoHint')
+		if (value === '') {
+			if (hint !== null) {
+				hint.parentNode.removeChild(hint)
+			}
+			return alt
+		}
+		if (hint === null) {
+			hint = document.createElement('p')
+			hint.className = SSO_HINT
+		}
+		if (alt.nextSibling !== hint) {
+			box.insertBefore(hint, alt.nextSibling)
+		}
+		setText(hint, value)
+		return hint
 	}
 
 	/**
@@ -183,6 +222,97 @@
 		var el = label ? box.querySelector('label[for="user"]') : null
 		if (el !== null) {
 			setText(el, label)
+		}
+	}
+
+	/**
+	 * The words Nextcloud draws on the card itself: the password label,
+	 * Remember me and the device login.
+	 *
+	 * @param {Element} box The login card.
+	 * @param {object} copy The copy.
+	 * @spec openspec/specs/workplace-layout/spec.md
+	 */
+	function labelCard(box, copy) {
+		var targets = [
+			['passwordLabel', '.login-form label[for="password"]'],
+			[
+				'rememberLabel',
+				'.login-form [data-login-form-input-rememberme] .checkbox-content__text',
+			],
+			[
+				'deviceLabel',
+				'.login-box__wrapper:not(.login-additional) > .button-vue:not(#lost-password)',
+			],
+		]
+		targets.forEach(function (target) {
+			var label = text(copy, target[0])
+			var el = label ? box.querySelector(target[1]) : null
+			if (el !== null) {
+				setText(el.querySelector('.button-vue__text') || el, label)
+			}
+		})
+	}
+
+	/**
+	 * The parts of the workplace under the card: an icon and a label each.
+	 *
+	 * @param {Element} box The login card.
+	 * @param {object} copy The copy.
+	 * @spec openspec/specs/workplace-layout/spec.md
+	 */
+	function placeParts(box, copy) {
+		var parts = Array.isArray(copy.parts)
+			? copy.parts.filter(function (part) {
+					return (
+						part
+						&& typeof part.label === 'string'
+						&& part.label.trim() !== ''
+						&& typeof part.icon === 'string'
+						&& PATH.test(part.icon)
+					)
+				})
+			: []
+		var parent = box.parentNode
+		if (parts.length === 0 || parent === null) {
+			return
+		}
+		var nav = parent.querySelector(':scope > .' + PARTS)
+		if (nav === null) {
+			nav = document.createElement('nav')
+			nav.className = PARTS
+			var list = document.createElement('ul')
+			list.className = PARTS + '__list'
+			parts.forEach(function (part) {
+				var item = document.createElement('li')
+				item.className = PARTS + '__part'
+				var tile = document.createElement('span')
+				tile.className = PARTS + '__icon'
+				var svg = document.createElementNS(SVG, 'svg')
+				svg.setAttribute('viewBox', '0 0 24 24')
+				svg.setAttribute('width', '20')
+				svg.setAttribute('height', '20')
+				svg.setAttribute('aria-hidden', 'true')
+				var path = document.createElementNS(SVG, 'path')
+				path.setAttribute('d', part.icon.trim())
+				path.setAttribute('fill', 'currentColor')
+				svg.appendChild(path)
+				tile.appendChild(svg)
+				var label = document.createElement('span')
+				label.className = PARTS + '__label'
+				label.textContent = part.label.trim()
+				item.appendChild(tile)
+				item.appendChild(label)
+				list.appendChild(item)
+			})
+			nav.appendChild(list)
+		}
+		var name = text(copy, 'partsLabel')
+		if (name !== '') {
+			nav.setAttribute('aria-label', name)
+		}
+		if (box.nextSibling !== nav) {
+			parent.insertBefore(nav, box.nextSibling)
 		}
 	}
 
@@ -281,7 +411,9 @@
 			var intro = placeIntro(box, copy)
 			placeAlternatives(box, intro, copy)
 			labelUsername(box, copy)
+			labelCard(box, copy)
 			labelActions(box, copy)
+			placeParts(box, copy)
 		}
 
 		apply()

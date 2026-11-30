@@ -434,11 +434,11 @@ describe('the La Frankendesk logo reaches the header', () => {
 })
 
 describe('the La Frankendesk dark logo (thematiq#1021)', () => {
-	// The light mark's stitches and neck bolts are #111111, which nearly
-	// vanishes on the dark header (#141414, 1.03:1). The dark mark recolours
-	// exactly those, and nothing else.
+	// The light logo's ink (the wordmark, the stitches and the neck bolts) is
+	// #1b1b23, which vanishes on the dark header (#141414). The dark logo is
+	// the board's white variant.
 	const DARK_HEADER = '#141414'
-	const LIGHT_INK = '#111111'
+	const LIGHT_INK_BOARD = '#1b1b23'
 	const svgColours = (svg) =>
 		[...svg.matchAll(/(fill|stroke)="(#[0-9a-f]{3,8})"/gi)].map((m) =>
 			m[2].toLowerCase(),
@@ -451,27 +451,31 @@ describe('the La Frankendesk dark logo (thematiq#1021)', () => {
 		expect(read('img/ICONS.md')).toMatch(new RegExp(`^- ${SET_ID}-dark$`, 'm'))
 	})
 
-	it('recolours only the dark ink, to a colour that reaches 3:1 on the dark header', () => {
-		const light = read(ENTRY.theming.logo)
-		const dark = read(ENTRY.theming.logo_dark)
-		const lightColours = svgColours(light)
-		const darkColours = svgColours(dark)
-		expect(darkColours).toHaveLength(lightColours.length)
-		const recoloured = new Set()
-		lightColours.forEach((colour, i) => {
-			if (colour === LIGHT_INK) {
-				recoloured.add(darkColours[i])
-			} else {
-				expect(darkColours[i], `colour ${i} must not change`).toBe(colour)
-			}
-		})
-		expect(recoloured.size).toBe(1)
-		const [ink] = [...recoloured]
-		expect(contrast(LIGHT_INK, DARK_HEADER)).toBeLessThan(3)
-		expect(contrast(ink, DARK_HEADER)).toBeGreaterThanOrEqual(3)
-		// The artwork is otherwise identical: same shapes, same geometry.
-		expect(stripComments(dark).split(ink).join(LIGHT_INK)).toBe(
-			stripComments(light),
+	it('draws every ink of the dark logo at 3:1 or more on the dark header and the dark login page', () => {
+		// The board's white variant (logo-wit, La Frankendesk SignInDark): the
+		// wordmark and the stitches turn light, the frames keep their violets.
+		// #24242e is the dark card colour, drawn as the gap between the frames;
+		// it is a cut-out, not an ink.
+		const DARK_PAGE = '#1c1c24'
+		const CUT = '#24242e'
+		const light = svgColours(read(ENTRY.theming.logo))
+		const dark = svgColours(read(ENTRY.theming.logo_dark))
+		expect(light).toContain(LIGHT_INK_BOARD)
+		expect(dark).not.toContain(LIGHT_INK_BOARD)
+		const inks = [...new Set(dark)].filter((colour) => colour !== CUT)
+		expect(inks.length).toBeGreaterThan(0)
+		for (const ink of inks) {
+			expect(
+				contrast(ink, DARK_HEADER),
+				ink + ' on the header',
+			).toBeGreaterThanOrEqual(3)
+			expect(
+				contrast(ink, DARK_PAGE),
+				ink + ' on the page',
+			).toBeGreaterThanOrEqual(3)
+		}
+		expect(stripComments(read(ENTRY.theming.logo_dark))).toMatch(
+			/aria-label="La Frankendesk"/,
 		)
 	})
 

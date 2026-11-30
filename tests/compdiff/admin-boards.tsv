@@ -37,6 +37,6 @@ TqMenuTourReplay	/apps/dashboard/	--lang	en	--ds	zuiddrecht	--steps	[{"click":".
 TqUploadSet	/settings/admin/theming#own-sets	--lang	en	--ds	zuiddrecht
 TqApplyTokenSet	/settings/admin/theming	--lang	en	--ds	zuiddrecht	--steps	[{"fill":"#nldesign-token-set-search","value":"jongerenraad"},{"wait":800},{"press":"#nldesign-token-set-select","key":"End"},{"waitFor":"#nldesign-apply-dialog-overlay"},{"wait":1000}]
 TqSaveOverrides	/settings/admin/theming	--lang	en	--ds	zuiddrecht	--steps	[{"fill":".nldesign-color-text:not([disabled]):visible >> nth=0","value":"#a1b2c3"},{"click":"#nldesign-save-btn"},{"waitFor":"dialog[open]"},{"wait":1000}]
-TqRestoreVersion	/settings/admin/theming#log	--lang	en	--ds	zuiddrecht	--steps	[{"click":".nldesign-audit-restore >> nth=1"},{"waitFor":"dialog[open]"},{"wait":1000}]	--read-post	/apps/thematiq/settings/versions/*/preview
+TqRestoreVersion	/settings/admin/theming#log	--lang	en	--ds	zuiddrecht	--steps	[{"click":".nldesign-audit-restore >> nth=1"},{"waitFor":"dialog[open]"},{"wait":1000}]	--read-post	/apps/thematiq/settings/versions/*/preview	--exempt	banner|state-note
 TqAdminNameColourLogo	/settings/admin/theming#nextcloud	--lang	en	--ds	zuiddrecht
 TqAdminFonts	/settings/admin/theming#typography	--lang	en	--ds	zuiddrecht

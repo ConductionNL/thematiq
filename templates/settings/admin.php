@@ -837,7 +837,7 @@ if ($_['mockUi'] === true) {
 					<?php p($l->t('Top bar style')); ?>
 				</label>
 				<select name="thematiq-header-style" id="thematiq-header-style">
-					<option value="" <?php if (in_array($_['headerStyle'], ['default', 'workplace'], true) === false): ?>selected<?php endif; ?>>
+					<option value="" <?php if (in_array($_['headerStyle'], ['default', 'workplace', 'hairline'], true) === false): ?>selected<?php endif; ?>>
 						<?php p($l->t('Follow the theme')); ?>
 					</option>
 					<option value="default" <?php if ($_['headerStyle'] === 'default'): ?>selected<?php endif; ?>>
@@ -845,6 +845,9 @@ if ($_['mockUi'] === true) {
 					</option>
 					<option value="workplace" <?php if ($_['headerStyle'] === 'workplace'): ?>selected<?php endif; ?>>
 						<?php p($l->t('Workplace, with your name and role')); ?>
+					</option>
+					<option value="hairline" <?php if ($_['headerStyle'] === 'hairline'): ?>selected<?php endif; ?>>
+						<?php p($l->t('Hairline, with the logo and a search button')); ?>
 					</option>
 				</select>
 				<p class="settings-hint">
@@ -2060,6 +2063,12 @@ if ($_['mockUi'] === true) {
 					<h2 id="thematiq-groups-subadmin-title" class="thematiq-panel__card-title"><?php p($l->t('What a sub-admin sees')); ?></h2>
 					<p class="thematiq-panel__fact-hint"><?php p($l->t('Under Appearance and accessibility, the card House style of my groups, with the allowed token sets per group.')); ?></p>
 					<a href="../user/theming" class="thematiq-bundle-panel__link"><?php p($l->t('View personal settings')); ?></a>
+				</section>
+				<!-- The latest group theme change from the log; js/admin-groups-panel.js fills it. -->
+				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-groups-last-change-title">
+					<h2 id="thematiq-groups-last-change-title" class="thematiq-panel__card-title"><?php p($l->t('Last change')); ?></h2>
+					<p class="thematiq-panel__fact-hint thematiq-groups-panel__last-change"><?php p($l->t('No group theme has changed yet.')); ?></p>
+					<a href="#log" class="thematiq-bundle-panel__link"><?php p($l->t('Open log')); ?></a>
 				</section>
 				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card thematiq-panel__entry" aria-labelledby="thematiq-groups-brands-title">
 					<h2 id="thematiq-groups-brands-title" class="thematiq-panel__card-title"><?php p($l->t('Brand per app')); ?></h2>
