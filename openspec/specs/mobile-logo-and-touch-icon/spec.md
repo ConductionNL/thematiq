@@ -10,7 +10,8 @@ A mobile logo and a home screen icon for the workspace. Created by change `mobil
 An administrator MUST be able to upload, replace and remove a mobile logo (PNG, JPEG, WebP or an SVG
 without script, at most 1 MB) and a home screen icon (a square PNG of at least 120 by 120 pixels, at
 most 1 MB). Any other file MUST be refused with the reason. Only an administrator MUST be able to
-change them.
+change them. The uploaded file's name MUST be kept with the image and shown beside it on the admin
+page, as TqBrandPerApp draws it, and MUST go when the image is removed.
 
 #### Scenario: A touch icon that is not square
 @e2e exclude a file upload refused on its pixel size, checked on the bytes; proven by tests/Unit/Service/WorkspaceIconServiceTest.php (testAnUnusableImageIsRefused, testTheControllerUploadsServesAndRemoves, testWhoMayDoWhat)

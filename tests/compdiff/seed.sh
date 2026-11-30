@@ -255,6 +255,11 @@ PY
 		'participatie|Participation team' 'toegankelijkheid|Accessibility'; do
 		ocs groups --data-urlencode "groupid=${group%%|*}" --data-urlencode "displayname=${group#*|}"
 	done
+	# TqGroups draws a new row searching 'afdeli' with four unlinked matches.
+	for group in 'afdelingshoofd|afdelingshoofd' 'managers|Afdelingshoofd' \
+		'afdelingshoofd-ro|afdelingshoofd-ro' 'afdelingshoofd-vth|afdelingshoofd-vth'; do
+		ocs groups --data-urlencode "groupid=${group%%|*}" --data-urlencode "displayname=${group#*|}"
+	done
 	ocs users --data-urlencode 'userid=anouk' --data-urlencode "password=$GROUPADMIN_PASS" \
 		--data-urlencode 'displayName=Anouk Bakker' --data-urlencode 'groups[]=woo-informatie' \
 		--data-urlencode 'groups[]=jongerenraad'
