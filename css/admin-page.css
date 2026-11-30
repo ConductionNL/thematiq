@@ -682,6 +682,11 @@ html[data-thematiq-open-panel]
 	background: var(--image-logoheader, var(--image-logo)) center / contain no-repeat;
 }
 
+img.thematiq-set-sample__logo--emblem {
+	width: auto;
+	background: none;
+}
+
 .thematiq-set-sample__name {
 	font-size: 14px;
 	font-weight: 700;
@@ -836,7 +841,7 @@ html[data-thematiq-open-panel]
 
 .thematiq-token-sets__intro {
 	display: flex;
-	flex: 1 1 400px;
+	flex: 1 1 100%;
 	flex-direction: column;
 	gap: 4px;
 }

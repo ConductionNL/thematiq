@@ -17,9 +17,11 @@ script('thematiq', 'admin-group-house-style');
 style('thematiq', 'group-house-style');
 // phpcs:ignore Squiz.NamingConventions.ValidVariableName.NotCamelCaps -- Nextcloud hands a template its parameters as $_.
 $personal = (($_['personal'] ?? false) === true);
+// In the personal Appearance section the block is one of the page's own sections, a rule over
+// its title, not a card (TqPersoonlijk); `section` would draw it as a settings card.
 $blockClass = 'section';
 if ($personal === true) {
-	$blockClass .= ' thematiq-my-groups--personal';
+	$blockClass = 'thematiq-my-groups--personal';
 }
 ?>
 <div id="thematiq-my-groups" class="<?php p($blockClass); ?>">

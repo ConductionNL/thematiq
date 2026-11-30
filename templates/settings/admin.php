@@ -147,7 +147,7 @@ if ($_['mockUi'] === true) {
 		<div class="thematiq-version-card__head">
 			<div class="thematiq-version-card__titles">
 				<h2 id="thematiq-version-card-title" class="thematiq-card__title"><?php p($l->t('Version information')); ?></h2>
-				<p class="thematiq-card__lead"><?php p($l->t('About this installation of Thematiq.')); ?></p>
+				<span class="thematiq-card__lead"><?php p($l->t('About this installation of Thematiq.')); ?></span>
 			</div>
 			<!-- The OTAP environment this server declares in config.php, read-only
 			     (openspec/specs/environment-marker/spec.md). -->
@@ -1994,6 +1994,8 @@ if ($_['mockUi'] === true) {
 							<label for="nldesign-app-brands-set"><?php p($l->t('Token set')); ?></label>
 							<select id="nldesign-app-brands-set"></select>
 						</div>
+					</div>
+					<div class="thematiq-brands-panel__fields">
 						<div class="thematiq-fonts-panel__field nldesign-app-brands-new-logo">
 							<span id="nldesign-app-brands-new-large-label" class="nldesign-app-brands-new-logo__label"><?php p($l->t('Large logo')); ?> <span class="nldesign-app-brands-new-logo__optional"><?php p($l->t('(optional)')); ?></span></span>
 							<span class="nldesign-file-pick">
@@ -2144,8 +2146,10 @@ if ($_['mockUi'] === true) {
 						<span class="thematiq-preview__spacer"></span>
 						<button type="button" class="thematiq-css-panel__save" id="nldesign-documents-footer-save"><?php p($l->t('Save footer line')); ?></button>
 					</div>
-					<h3 class="thematiq-brands-panel__subtitle"><?php p($l->t('What apps receive')); ?></h3>
-					<div class="nldesign-documents-preview" id="nldesign-documents-preview" aria-live="polite"></div>
+					<div class="thematiq-email-panel__receives">
+						<h3 class="thematiq-email-panel__receives-title"><?php p($l->t('What apps receive')); ?></h3>
+						<div class="nldesign-documents-preview" id="nldesign-documents-preview" aria-live="polite"></div>
+					</div>
 				</section>
 			</div>
 			<aside class="thematiq-panel__aside" aria-label="<?php p($l->t('Explanation')); ?>">
@@ -2166,8 +2170,12 @@ if ($_['mockUi'] === true) {
 					<h2 id="thematiq-email-letter-title" class="thematiq-panel__card-title"><?php p($l->t('Example: letter')); ?></h2>
 					<div class="thematiq-email-panel__letter" role="img" aria-label="<?php p($l->t('Example of a letter in the house style')); ?>">
 						<div class="thematiq-email-panel__letter-logo"></div>
+						<span class="thematiq-email-panel__letter-rule"></span>
 						<strong><?php p($l->t('Decision on your application')); ?></strong>
-						<span class="thematiq-email-panel__letter-lines"></span>
+						<span class="thematiq-email-panel__letter-line"></span>
+						<span class="thematiq-email-panel__letter-line"></span>
+						<span class="thematiq-email-panel__letter-line"></span>
+						<span class="thematiq-preview__spacer"></span>
 						<span class="thematiq-email-panel__letter-foot"></span>
 					</div>
 					<p class="thematiq-panel__fact-hint"><?php p($l->t('This is how an app reads the document values, for example for a decision letter.')); ?></p>

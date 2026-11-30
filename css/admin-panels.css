@@ -636,7 +636,12 @@ html[data-thematiq-open-panel]
 	padding: 14px;
 }
 
+#nldesign-settings .thematiq-panel .thematiq-preview-login__form .thematiq-preview__logo {
+	align-self: flex-start;
+}
+
 #nldesign-settings .thematiq-panel .thematiq-preview-login__field {
+	box-sizing: content-box;
 	height: 26px;
 	border: 1px solid var(--color-border-maxcontrast);
 	border-radius: 6px;
@@ -707,8 +712,8 @@ html[data-thematiq-open-panel]
 #nldesign-settings .thematiq-panel .thematiq-dark-panel__bar-row {
 	display: flex;
 	align-items: center;
-	gap: 10px;
-	height: 44px;
+	gap: 8px;
+	height: 43px;
 	padding: 0 12px;
 	border-bottom: 1px solid var(--frame-line);
 	background: var(--frame-bar) !important;
@@ -726,7 +731,7 @@ html[data-thematiq-open-panel]
 	flex-direction: column;
 	gap: 4px;
 	box-sizing: content-box;
-	width: 120px;
+	width: 110px;
 	padding: 10px 8px;
 	border-right: 1px solid var(--frame-line);
 	background: var(--frame-card) !important;
@@ -827,6 +832,16 @@ html[data-thematiq-open-panel]
 	align-items: center;
 	gap: 8px;
 	font-size: 14px;
+}
+
+/* TqDonker draws Warnings only with a plain 16 px checkbox. */
+#nldesign-settings .thematiq-panel .thematiq-dark-panel__filter input[type='checkbox'] {
+	flex: none;
+	width: 16px;
+	height: 16px;
+	min-height: 0;
+	margin: 0;
+	accent-color: var(--color-primary-element);
 }
 
 #nldesign-settings .thematiq-panel .thematiq-dark-panel__row {
@@ -1054,12 +1069,18 @@ html[data-thematiq-open-panel]
 	color: var(--nl-color-orange-text, var(--color-warning-text, var(--color-warning)));
 }
 
-/* TqDonker: the previews' top bar ends in the user's avatar, 20 px. */
+/* TqDonker: the line under "Tokens, light next to dark" is 14 px, as drawn. */
+#nldesign-settings .thematiq-panel .thematiq-dark-panel__measured {
+	font-size: 14px;
+	line-height: normal;
+}
+
+/* TqDonker: the previews' top bar ends in the user's avatar, 24 px. */
 #nldesign-settings .thematiq-panel .thematiq-dark-panel__bar-row .thematiq-preview__avatar {
-	width: 20px;
-	height: 20px;
-	border-radius: 10px;
-	font-size: 9px;
+	width: 24px;
+	height: 24px;
+	border-radius: 12px;
+	font-size: 10px;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-dark-panel__body,
@@ -1770,6 +1791,12 @@ html[data-thematiq-open-panel]
 	margin: 0;
 	font-size: 13px;
 	line-height: 1.3;
+}
+
+/* TqAiAssistent: the sample panel's footer mark is 13 px, as the panel draws it. */
+#nldesign-settings .thematiq-panel .thematiq-assistant-panel__sample-foot .nldesign-assistant-mark-sample {
+	font-size: 13px !important;
+	line-height: 1.3 !important;
 }
 
 #nldesign-settings .thematiq-panel .nldesign-assistant-mark-sample img {
@@ -3268,6 +3295,22 @@ html[data-thematiq-open-panel]
 	font-weight: 600;
 }
 
+/* TqMerkPerApp's Add brand logo picks: the button and the file name 10 px
+ * apart, the name 13 px. */
+#nldesign-settings .thematiq-panel .nldesign-app-brands-new-logo .nldesign-file-pick {
+	gap: 10px;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-app-brands-new-logo .nldesign-file-pick .button {
+	min-height: 40px;
+	margin: 0;
+	padding-block: 0;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-app-brands-new-logo .nldesign-file-pick__name {
+	font-size: 13px;
+}
+
 #nldesign-settings .thematiq-panel .nldesign-app-brand-contrast {
 	display: inline-flex;
 	padding: 3px 10px;
@@ -3405,10 +3448,45 @@ html[data-thematiq-open-panel]
 	font-size: 13px !important;
 }
 
+/* TqEmailDocumenten's Documents card: the upload fields 8 px apart with no
+ * outer margin, the file name and the hints 13 px, the pick row 10 px. */
+#nldesign-settings .thematiq-panel .nldesign-documents .nldesign-documents-upload {
+	gap: 8px;
+	margin: 0;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-documents .nldesign-file-pick {
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-documents .nldesign-file-pick__name,
+#nldesign-settings .thematiq-panel .nldesign-documents .nldesign-documents-upload > .thematiq-panel__fact-hint {
+	font-size: 13px;
+	line-height: normal;
+}
+
+/* What apps receive: a soft rule, 14 px, the 16 px title, 6 px, the list. */
+#nldesign-settings .thematiq-panel .thematiq-email-panel__receives {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding-top: 14px;
+	border-top: 1px solid var(--color-background-dark);
+}
+
+#nldesign-settings .thematiq-panel .thematiq-email-panel__receives-title {
+	margin: 0;
+	font-size: 16px !important;
+	font-weight: 700;
+	line-height: normal !important;
+}
+
 #nldesign-settings .thematiq-panel .nldesign-documents-profile {
 	display: grid;
 	grid-template-columns: auto minmax(0, 1fr);
 	margin: 0;
+	padding: 0;
 	font-size: 14px;
 }
 
@@ -3521,31 +3599,58 @@ html[data-thematiq-open-panel]
 	text-decoration: underline;
 }
 
+/* TqEmailDocumenten "Example: letter": a page at least 300 px high, the logo
+ * 30 px, a 4 px rule in the primary colour, the title, three text bars and the
+ * footer line at the foot. */
 #nldesign-settings .thematiq-panel .thematiq-email-panel__letter {
 	display: flex;
 	flex-direction: column;
-	gap: 12px;
+	gap: 10px;
+	box-sizing: border-box;
+	min-height: 300px;
 	padding: 18px;
+	border-radius: 10px;
+	background: var(--color-main-background);
 }
 
 #nldesign-settings .thematiq-panel .thematiq-email-panel__letter-logo img {
-	max-width: 120px;
-	max-height: 40px;
+	display: block;
+	width: auto;
+	max-width: 100%;
+	height: 30px;
 }
 
-#nldesign-settings .thematiq-panel .thematiq-email-panel__letter-lines {
-	height: 60px;
-	background: repeating-linear-gradient(
-		var(--color-background-dark) 0 6px,
-		transparent 6px 14px
-	) !important;
+#nldesign-settings .thematiq-panel .thematiq-email-panel__letter-rule {
+	height: 4px;
+	border-radius: 2px;
+	background: var(--color-primary-element) !important;
+}
+
+#nldesign-settings .thematiq-panel .thematiq-email-panel__letter > strong {
+	font-size: 15px;
+	font-weight: 700;
+}
+
+#nldesign-settings .thematiq-panel .thematiq-email-panel__letter-line {
+	height: 8px;
+	border-radius: 4px;
+	background: var(--color-background-dark) !important;
+}
+
+#nldesign-settings .thematiq-panel .thematiq-email-panel__letter-line:nth-of-type(3) {
+	width: 90%;
+}
+
+#nldesign-settings .thematiq-panel .thematiq-email-panel__letter-line:nth-of-type(4) {
+	width: 75%;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-email-panel__letter-foot {
-	padding-top: 10px;
-	border-top: 1px solid var(--color-border);
+	padding-top: 8px;
+	border-top: 1px solid var(--color-background-dark);
 	color: var(--color-text-maxcontrast);
 	font-size: 11px;
+	line-height: 1.4;
 }
 
 @media (max-width: 720px) {
@@ -4360,7 +4465,7 @@ html[data-thematiq-open-panel]
 	flex: 0 0 96px;
 	flex-direction: column;
 	gap: 4px;
-	box-sizing: border-box;
+	box-sizing: content-box;
 	padding: 8px 6px;
 	border-right: 1px solid var(--frame-line);
 	background: var(--frame-card) !important;
@@ -4557,7 +4662,6 @@ html[data-thematiq-open-panel]
 	.thematiq-set-panel__licences
 	.nldesign-set-licences {
 	box-sizing: border-box;
-	max-width: 550px;
 	padding: 20px 22px;
 	border: 1px solid var(--color-border);
 	border-radius: 12px;
@@ -4987,8 +5091,52 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 	width: 70px;
 }
 
+/* The percent field shows its number without spin buttons, as drawn. */
 #nldesign-settings .thematiq-components-panel .nldesign-color-alpha-number {
 	width: 60px;
+	padding: 0 10px;
+	appearance: textfield;
+}
+
+/* TqComponenten draws a locked row in muted colours at full opacity, so each
+ * swatch keeps its own colour; the values are 13 px monospace. */
+#nldesign-settings .thematiq-components-panel .nldesign-token-row--locked {
+	opacity: 1;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-token-row--locked .nldesign-token-label {
+	color: var(--color-border-maxcontrast);
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-token-row--locked :is(.nldesign-token-name, .nldesign-color-opacity-label, .nldesign-color-opacity-unit, .nldesign-token-dark-label) {
+	color: color-mix(in srgb, var(--color-border-maxcontrast) 70%, var(--color-main-background));
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-token-row :is(.nldesign-color-text, .nldesign-dark-text, .nldesign-color-alpha-number, .nldesign-text-input) {
+	font: 400 13px ui-monospace, Menlo, monospace !important;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-token-row--locked :is(input:not(.nldesign-color-picker), select) {
+	color: var(--color-border-maxcontrast) !important;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-token-row .nldesign-color-swatch {
+	border-color: var(--color-border-maxcontrast);
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-color-alpha-number::-webkit-inner-spin-button,
+#nldesign-settings .thematiq-components-panel .nldesign-color-alpha-number::-webkit-outer-spin-button {
+	margin: 0;
+	appearance: none;
+}
+
+/* The dark line sits under the value line, flush right, as drawn. */
+#nldesign-settings .thematiq-components-panel .nldesign-token-row > .nldesign-token-dark {
+	justify-self: end;
+}
+
+#nldesign-settings .thematiq-components-panel :is(.nldesign-color-text, .nldesign-dark-text) {
+	padding: 0 10px;
 }
 
 #nldesign-settings :is(.thematiq-components-panel, .thematiq-motion-panel) :is(.nldesign-color-opacity-label, .nldesign-color-opacity-unit, .nldesign-token-dark-label) {
@@ -5090,7 +5238,8 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 	align-items: flex-start;
 	margin: 0;
 	padding: 12px 14px;
-	border: 1px solid color-mix(in srgb, var(--color-warning) 15%, var(--nl-color-orange-light, var(--color-main-background)));
+	/* TqBeweging's notice border: one fifth of the warning ink on its tint. */
+	border: 1px solid color-mix(in lab, var(--nl-color-orange-text, var(--color-warning)) 20%, var(--nl-color-orange-light, var(--color-main-background)));
 	border-radius: 8px;
 	background: var(--color-warning-background, #fff4de);
 	color: var(--color-warning-text, var(--color-main-text));
@@ -5202,11 +5351,19 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 	margin: 0;
 }
 
+/* The board sets the lead at 14px on one plain line, not the card lead's 15/22.5. */
+#thematiq-version-card .thematiq-version-card__titles .thematiq-card__lead {
+	font-size: 14px;
+	line-height: normal;
+	color: var(--color-text-maxcontrast);
+}
+
 #thematiq-version-card .thematiq-version-card__rows {
 	display: grid;
 	grid-template-columns: 200px minmax(0, 1fr);
 	gap: 10px 16px;
 	margin: 0;
+	padding: 0;
 	font-size: 14px;
 	line-height: 1.35;
 }
@@ -5403,7 +5560,8 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 	border-width: 1px;
 }
 
-#nldesign-settings :is(.thematiq-components-panel, .thematiq-motion-panel) .nldesign-token-row :is(input, select):disabled {
+/* The colour picker is a transparent layer over its swatch; a disabled one stays transparent. */
+#nldesign-settings :is(.thematiq-components-panel, .thematiq-motion-panel) .nldesign-token-row :is(input:not(.nldesign-color-picker), select):disabled {
 	border-color: var(--color-border-maxcontrast) !important;
 	background-color: var(--color-background-plain, var(--color-background-hover)) !important;
 	color: var(--color-text-maxcontrast) !important;
