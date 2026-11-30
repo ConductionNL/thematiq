@@ -481,16 +481,61 @@ dialog.thematiq-admin-dialog::backdrop {
 	gap: 16px;
 }
 
+.thematiq-apply-notice__lines {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.thematiq-apply-notice--incomplete code {
+	font-size: 13px;
+	color: inherit;
+}
+
+/* Fixed columns keep a long value (the font stack) inside the dialog; the
+   tick column is as wide as TqApplyTokenSet draws it. */
 .thematiq-apply-tokens {
 	table-layout: fixed;
 }
 
 .thematiq-apply-tokens th:first-child {
-	width: 48px;
+	width: 37px;
 }
 
 .thematiq-apply-tokens th:nth-child(2) {
-	width: 40%;
+	width: 42%;
+}
+
+/* Long names and the font stack wrap inside their own cell. */
+.thematiq-apply-tokens .thematiq-admin-dialog__value {
+	max-width: 100%;
+}
+
+.thematiq-apply-tokens code,
+.thematiq-apply-tokens .thematiq-admin-dialog__value span {
+	white-space: normal;
+	word-break: break-all;
+}
+
+.thematiq-admin-dialog .thematiq-apply-tokens input[type='checkbox'] {
+	width: 18px;
+	height: 18px;
+}
+
+.thematiq-admin-dialog .thematiq-apply-tokens__sort {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	height: 22px;
+	min-height: 0 !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	border: 0 !important;
+	background: transparent !important;
+	color: inherit !important;
+	font: inherit;
+	text-align: start;
+	cursor: pointer;
 }
 
 .thematiq-admin-dialog__file {

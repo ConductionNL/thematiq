@@ -2286,7 +2286,12 @@ OC.L10N.register(
         "Reset the dark value of {label}": "Reset the dark value of {label}",
         "Your code reads %n token. A value from the token set is changed at the component or the token itself.": "Your code reads %n token. A value from the token set is changed at the component or the token itself.",
         "Your code reads %n tokens. A value from the token set is changed at the component or the token itself.": "Your code reads %n tokens. A value from the token set is changed at the component or the token itself.",
-        "_Your code reads %n token. A value from the token set is changed at the component or the token itself._::_Your code reads %n tokens. A value from the token set is changed at the component or the token itself._": ["Your code reads %n token. A value from the token set is changed at the component or the token itself.","Your code reads %n tokens. A value from the token set is changed at the component or the token itself."]
+        "_Your code reads %n token. A value from the token set is changed at the component or the token itself._::_Your code reads %n tokens. A value from the token set is changed at the component or the token itself._": ["Your code reads %n token. A value from the token set is changed at the component or the token itself.","Your code reads %n tokens. A value from the token set is changed at the component or the token itself."],
+        "Incomplete set.": "Unvollständiges Set.",
+        "You can still apply the set.": "Sie können das Set trotzdem anwenden.",
+        "_{name} does not set %n token the design system reads. It falls back to the Rijkshuisstijl:_::_{name} does not set %n tokens the design system reads. They fall back to the Rijkshuisstijl:_": ["{name} setzt %n Token nicht, das das Designsystem liest. Es fällt auf die Rijkshuisstijl zurück:","{name} setzt %n Tokens nicht, die das Designsystem liest. Sie fallen auf die Rijkshuisstijl zurück:"],
+        "{name} does not set %n token the design system reads. It falls back to the Rijkshuisstijl:": "{name} setzt %n Token nicht, das das Designsystem liest. Es fällt auf die Rijkshuisstijl zurück:",
+        "{name} does not set %n tokens the design system reads. They fall back to the Rijkshuisstijl:": "{name} setzt %n Tokens nicht, die das Designsystem liest. Sie fallen auf die Rijkshuisstijl zurück:"
     },
     "nplurals=2; plural=(n != 1);"
 )
