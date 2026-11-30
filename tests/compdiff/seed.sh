@@ -26,6 +26,20 @@
 #                    leaves a progress key that a reset of the seen version
 #                    alone does not clear.
 #
+# The default run also switches off Nextcloud's first-run wizard: on a fresh
+# instance it opens over the first page each user loads, no board draws it, and
+# it covers the waffle the tour rows click, so those rows time out on the click.
+#
+# Rows whose board draws a state the page reaches without a write play steps
+# in admin-boards.tsv: TqLayout picks two layout choices, so "Changes in this
+# session" lists them; TqVersieHerstellen opens the second newest version of
+# the log, because the newest is the current configuration and its dialog has
+# nothing to list.
+#
+# TqTheming draws the version card's environment chip. Declare it on the
+# instance before measuring (production marks no page):
+#   occ config:system:set thematiq.environment --value=production
+#
 # The default run also sets the measuring user's language to plain English
 # ("en"). thematiq ships no en_GB catalogue, so for an en_GB user Nextcloud
 # picks thematiq's server-side language from the browser, and compdiff's
@@ -64,6 +78,7 @@ tour)
 	;;
 *)
 	api -X PUT "$BASE/ocs/v2.php/cloud/users/$NC_USER?format=json" -d 'key=language' -d 'value=en'
+	api -X DELETE "$BASE/ocs/v2.php/cloud/apps/firstrunwizard?format=json"
 	# Ten external apps: with the installed apps the menu holds more than nine
 	# entries, so it draws the More toggle and the tour its More step.
 	apps='{"settings":{"externalApps":['
@@ -99,6 +114,12 @@ tour)
 		--data-urlencode 'primary=#3669A5' \
 		--data-urlencode 'background=#FFFFFF' \
 		--data-urlencode 'action=#234A78'
+	# TqSetUploaden draws three own sets; the third is made from colours.
+	api -X POST "$BASE/index.php/apps/thematiq/settings/tokensets/from-colours" \
+		--data-urlencode 'name=Zuiddrecht participation' \
+		--data-urlencode 'primary=#1F6F6B' \
+		--data-urlencode 'background=#FFFFFF' \
+		--data-urlencode 'action=#1F6F6B'
 	if ! api "$BASE/index.php/apps/thematiq/settings/scheduled-switches" | grep -q '"status":"planned"'; then
 		api -X POST "$BASE/index.php/apps/thematiq/settings/scheduled-switches" \
 			--data-urlencode 'tokenSet=custom-zuiddrecht-elections' \
