@@ -131,6 +131,12 @@
 		--nldesign-color-link-hover: #d0cefa;
 		--nldesign-focus-ring-color: #b4b1f7;
 		--nldesign-login-watermark-opacity: 0.06;
+		/* The La Suite bridge pins the light primary tint with !important and
+		 * keeps it in the dark: the quick-add circle and the avatar showed as
+		 * light squares on the dark bar. */
+		--color-primary-element-light: #33316b !important;
+		--color-primary-element-light-hover: #3d3b7d !important;
+		--color-primary-element-light-text: #d0cefa !important;
 	}
 }
 
@@ -161,6 +167,9 @@
 	--nldesign-color-link-hover: #d0cefa;
 	--nldesign-focus-ring-color: #b4b1f7;
 	--nldesign-login-watermark-opacity: 0.06;
+	--color-primary-element-light: #33316b !important;
+	--color-primary-element-light-hover: #3d3b7d !important;
+	--color-primary-element-light-text: #d0cefa !important;
 }
 
 /* ---------------------------------------------------------------- */

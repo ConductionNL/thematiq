@@ -92,8 +92,14 @@ body:not(#body-login) #header .unified-search-menu {
 	margin-inline: auto 0;
 }
 
+/* The La Suite bundle draws the search wrapper itself as a field (a fill,
+ * a 1px edge, 34px high); the hairline bar draws a button, so the wrapper
+ * gives that up. */
 body:not(#body-login) #header .unified-search-input {
 	width: auto !important;
+	height: auto !important;
+	border: 0 !important;
+	background-color: transparent !important;
 }
 
 body:not(#body-login) #header .unified-search-menu .header-menu__trigger,

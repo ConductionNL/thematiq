@@ -177,6 +177,30 @@ describe('the La Frankendesk surfaces reach WCAG AA', () => {
 		})
 	}
 
+	it('gives the light primary tint a dark value its text reads on', () => {
+		const tint = {}
+		CSS.walkRules((rule) => {
+			if (/data-theme-dark/.test(rule.selector)) {
+				rule.walkDecls(/^--color-primary-element-light/, (decl) => {
+					tint[decl.prop] = decl.value.replace(/\s*!important$/, '')
+					expect(decl.important).toBe(true)
+				})
+			}
+		})
+		expect(
+			contrast(
+				tint['--color-primary-element-light-text'],
+				tint['--color-primary-element-light'],
+			),
+		).toBeGreaterThanOrEqual(4.5)
+		expect(
+			contrast(
+				tint['--color-primary-element-light-text'],
+				tint['--color-primary-element-light-hover'],
+			),
+		).toBeGreaterThanOrEqual(4.5)
+	})
+
 	it('keeps the board values of the SignInDark board', () => {
 		expect(MEDIA_DARK['--frankendesk-workplace-ground']).toBe('#1c1c24')
 		expect(MEDIA_DARK['--frankendesk-workplace-card']).toBe('#24242e')
