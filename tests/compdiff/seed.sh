@@ -187,7 +187,11 @@ tour)
 	json gallery '{"enabled":true}'
 	json upstream-freshness '{"enabled":true}'
 	json custom-css '{"enabled":true,"css":"/* Campaign banner on the dashboard */\n.zd-banner {\n  border-top: 4px solid var(--nldesign-org-brand-accent);\n  background: var(--nldesign-org-campaign-surface);\n}\n"}'
-	json assistant-mark '{"enabled":true,"organisation":"Municipality of Zuiddrecht","logo":""}'
+	# TqAiAssistent draws the mark with the set's emblem, the address the
+	# capabilities name for it on this instance.
+	emblem=$(api "$BASE/ocs/v2.php/cloud/capabilities?format=json" |
+		python3 -c 'import json,sys; print(json.load(sys.stdin)["ocs"]["data"]["capabilities"].get("nldesign",{}).get("logos",{}).get("emblem",""))')
+	json assistant-mark '{"enabled":true,"organisation":"Municipality of Zuiddrecht","logo":"'"$emblem"'"}'
 	# TqEmailDocumenten draws the email template on (writes mail_template_class).
 	json email-theming '{"enabled":true,"orgName":"Municipality of Zuiddrecht","accessibilityUrl":"","privacyUrl":""}'
 	# TqEigenComponent draws a saved own component, the campaign banner, that

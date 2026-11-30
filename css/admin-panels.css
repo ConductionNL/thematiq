@@ -1793,6 +1793,12 @@ html[data-thematiq-open-panel]
 	line-height: 1.3;
 }
 
+/* TqAiAssistent: the sample panel's footer mark is 13 px, as the panel draws it. */
+#nldesign-settings .thematiq-panel .thematiq-assistant-panel__sample-foot .nldesign-assistant-mark-sample {
+	font-size: 13px !important;
+	line-height: 1.3 !important;
+}
+
 #nldesign-settings .thematiq-panel .nldesign-assistant-mark-sample img {
 	flex: none;
 	width: auto;
@@ -5111,7 +5117,8 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 	align-items: flex-start;
 	margin: 0;
 	padding: 12px 14px;
-	border: 1px solid color-mix(in srgb, var(--color-warning) 15%, var(--nl-color-orange-light, var(--color-main-background)));
+	/* TqBeweging's notice border: one fifth of the warning ink on its tint. */
+	border: 1px solid color-mix(in lab, var(--nl-color-orange-text, var(--color-warning)) 20%, var(--nl-color-orange-light, var(--color-main-background)));
 	border-radius: 8px;
 	background: var(--color-warning-background, #fff4de);
 	color: var(--color-warning-text, var(--color-main-text));
