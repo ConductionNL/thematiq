@@ -41,12 +41,14 @@ function panel(page: Page, hash: string): Locator {
 }
 
 /**
- * Each panel: its hash, what opens it (its tab, a link in the row under the strip or a
- * card's link), the tab it is opened from, the fragment it lands on, and its title.
+ * Each panel: its hash, what opens it (its tab, a card's link or button, or an item of
+ * the More menu that `opener` opens first), the tab it is opened from, the fragment it
+ * lands on, and its title.
  */
 const PANELS: Array<{
 	task: string
 	hash: string
+	opener?: string
 	trigger: string
 	from: string
 	url: string
@@ -79,7 +81,8 @@ const PANELS: Array<{
 	{
 		task: '3.8',
 		hash: 'own-tokens',
-		trigger: '.thematiq-subtabs a[data-thematiq-subtab="own-tokens"]',
+		opener: '#thematiq-tab-actions .thematiq-page-header__more',
+		trigger: '#thematiq-tab-actions a[href="#own-tokens"]',
 		from: 'tokens',
 		url: 'own-tokens',
 		title: 'Own tokens',
@@ -87,7 +90,7 @@ const PANELS: Array<{
 	{
 		task: '3.9',
 		hash: 'brands',
-		trigger: '.thematiq-subtabs a[data-thematiq-subtab="brands"]',
+		trigger: '[data-thematiq-panel="groups"] a[href="#brands"]',
 		from: 'groups',
 		url: 'brands',
 		title: 'Brand per app',
@@ -103,7 +106,7 @@ const PANELS: Array<{
 	{
 		task: '3.11',
 		hash: 'fonts',
-		trigger: '.thematiq-subtabs a[data-thematiq-subtab="fonts"]',
+		trigger: '#thematiq-tab-typography a.button[href="#fonts"]:not(.primary)',
 		from: 'typography',
 		url: 'fonts',
 		title: 'Typefaces',
@@ -111,7 +114,7 @@ const PANELS: Array<{
 	{
 		task: '3.12',
 		hash: 'email',
-		trigger: '.thematiq-subtabs a[data-thematiq-subtab="email"]',
+		trigger: '[data-thematiq-panel="groups"] a[href="#email"]',
 		from: 'groups',
 		url: 'email',
 		title: 'Email and documents',
@@ -119,7 +122,8 @@ const PANELS: Array<{
 	{
 		task: '3.13',
 		hash: 'css',
-		trigger: '.thematiq-subtabs a[data-thematiq-subtab="css"]',
+		opener: '#thematiq-tab-actions .thematiq-page-header__more',
+		trigger: '#thematiq-tab-actions a[href="#css"]',
 		from: 'tokens',
 		url: 'css',
 		title: 'Custom CSS',
@@ -127,7 +131,7 @@ const PANELS: Array<{
 	{
 		task: '3.14',
 		hash: 'switches',
-		trigger: '.thematiq-subtabs a[data-thematiq-subtab="switches"]',
+		trigger: '[data-thematiq-panel="own-sets"] a[href="#switches"]',
 		from: 'sets',
 		url: 'switches',
 		title: 'Scheduled switches',
@@ -135,7 +139,7 @@ const PANELS: Array<{
 	{
 		task: '3.15',
 		hash: 'gallery',
-		trigger: '.thematiq-subtabs a[data-thematiq-subtab="gallery"]',
+		trigger: '[data-thematiq-panel="own-sets"] a[href="#gallery"]',
 		from: 'sets',
 		url: 'gallery',
 		title: 'Theme gallery and updates',
@@ -143,7 +147,7 @@ const PANELS: Array<{
 	{
 		task: '3.16',
 		hash: 'bundle',
-		trigger: '.thematiq-subtabs a[data-thematiq-subtab="bundle"]',
+		trigger: '[data-thematiq-panel="own-sets"] a[href="#bundle"]',
 		from: 'sets',
 		url: 'bundle',
 		title: 'Configuration bundle',
@@ -151,7 +155,7 @@ const PANELS: Array<{
 	{
 		task: '3.17',
 		hash: 'contrast',
-		trigger: '.thematiq-subtabs a[data-thematiq-subtab="contrast"]',
+		trigger: '#thematiq-tab-typography a.button[href="#contrast"]',
 		from: 'typography',
 		url: 'contrast',
 		title: 'Contrast report',
@@ -167,7 +171,7 @@ const PANELS: Array<{
 	{
 		task: '3.19',
 		hash: 'assistant',
-		trigger: '.thematiq-subtabs a[data-thematiq-subtab="assistant"]',
+		trigger: '[data-thematiq-panel="layout"] a[href="#assistant"]',
 		from: 'layout',
 		url: 'assistant',
 		title: 'AI assistant',
@@ -175,7 +179,7 @@ const PANELS: Array<{
 	{
 		task: '3.20',
 		hash: 'environment',
-		trigger: '.thematiq-subtabs a[data-thematiq-subtab="environment"]',
+		trigger: '[data-thematiq-panel="layout"] a[href="#environment"]',
 		from: 'layout',
 		url: 'environment',
 		title: 'Environment marker',
@@ -285,7 +289,7 @@ test.describe('the overview of the admin Theming page', () => {
 		await expect(menu).toBeHidden()
 		await expect(toggle).toBeFocused()
 
-		// Every panel a tab's row lists is one this spec or its own spec covers:
+		// Every panel a tab lists is one this spec or its own spec covers:
 		// components (3.2) and motion (3.4) have specs of their own, and
 		// typography is the Lettering and dark variant tab's own cards.
 		const covered = new Set(
@@ -296,7 +300,7 @@ test.describe('the overview of the admin Theming page', () => {
 			]),
 		)
 		const hashes = await page
-			.locator('.thematiq-subtabs [data-thematiq-subtab]')
+			.locator('[data-thematiq-subtabs] [data-thematiq-subtab]')
 			.evaluateAll((links) =>
 				links.map((link) => link.getAttribute('data-thematiq-subtab') ?? ''),
 			)
@@ -309,12 +313,16 @@ test.describe('the overview of the admin Theming page', () => {
 test.describe('the panels of the admin Theming page', () => {
 	for (const entry of PANELS) {
 		test(
+			// @e2e openspec/specs/admin-settings/spec.md#a-panel-opens-from-the-entry-its-tab-draws
 			entry.task
 				+ ' #'
 				+ entry.hash
 				+ ' opens from the overview and goes back',
 			async ({ page }) => {
 				await openOverview(page, entry.from)
+				if (entry.opener !== undefined) {
+					await page.locator(entry.opener).first().click()
+				}
 				await page.locator(entry.trigger).first().click()
 				await expect(page).toHaveURL(new RegExp('#' + entry.url + '$'))
 				const section = panel(page, entry.hash)
@@ -334,7 +342,9 @@ test.describe('the panels of the admin Theming page', () => {
 				// Back lands on the tab the panel was opened from.
 				await page.goBack()
 				await expect(section).toBeHidden()
-				await expect(page.locator(entry.trigger).first()).toBeVisible()
+				await expect(
+					page.locator(entry.opener ?? entry.trigger).first(),
+				).toBeVisible()
 			},
 		)
 	}

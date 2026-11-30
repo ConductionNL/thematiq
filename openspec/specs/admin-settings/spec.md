@@ -616,7 +616,7 @@ Configuration bundle; Layout MUST hold the Layout cards, Environment marker and 
 Lettering and dark variant MUST hold Website: lettering, Fonts, Dark variant and Contrast report;
 Components and tokens MUST hold Components and tokens and Custom CSS; Groups and apps MUST hold
 House style per group, Brand per app and Email and documents; Changes MUST hold the log and Restore.
-There MUST NOT be a tab that only lists links. The open tab MUST be the URL fragment: a fragment
+There MUST NOT be a tab that only lists links, and no row of panel links under the strip: each panel MUST open from an entry the boards draw on its tab, a side card with a link (Theme gallery and updates and Scheduled switches on Own token sets; Environment marker and AI assistant on Layout; Brand per app and Email and documents on House style per group), a card with buttons (Fonts and Contrast report on Lettering and dark variant) or the More menu (Own tokens and Custom CSS on Components and tokens). The open tab MUST be the URL fragment: a fragment
 naming a tab MUST open it, without one General MUST open, and a panel's hash MUST open the tab that
 holds the panel and the panel inside it. Only the open tab MUST be shown. The strip MUST be a
 `tablist` whose tabs move with the arrow keys, Home and End. The page MUST NOT show a buildiq square
@@ -647,6 +647,12 @@ demo data (names, counts, dates) MAY differ.
 - THEN the panel's line, how many switches are planned, MUST sit at the left of the row under the tab strip, beside Plan a switch
 - AND the head MUST show the breadcrumb, a middle dot and "applies to the whole organisation, every card saves on its own"
 - AND no status pill or panel line MUST sit in the head
+
+#### Scenario: A panel opens from the entry its tab draws
+- GIVEN an administrator on `/settings/admin/theming#groups`
+- WHEN they follow "Set up brand per app" in the side card Brand per app
+- THEN the Brand per app panel MUST open
+- AND no row of panel links MUST be shown under the tab strip
 
 #### Scenario: A panel's hash lands on its tab
 - GIVEN an administrator

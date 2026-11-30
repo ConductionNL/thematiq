@@ -2243,7 +2243,26 @@ OC.L10N.register(
         "Name, colour and logo": "Naam, kleur en logo",
         "Layout and dark variant": "Indeling en donkere variant",
         "Parts of the theming settings": "Onderdelen van de thema-instellingen",
-        "applies to the whole organisation, every card saves on its own": "geldt voor de hele organisatie, elke kaart slaat apart op"
+        "applies to the whole organisation, every card saves on its own": "geldt voor de hele organisatie, elke kaart slaat apart op",
+        "Gallery and updates": "Galerij en updates",
+        "Install another government's house style from the gallery. Follow the source and you see here when a new version is out.": "Installeer de huisstijl van een andere overheid uit de galerij. Volg de bron, dan ziet u hier wanneer er een nieuwe versie is.",
+        "Open the gallery": "Galerij openen",
+        "Schedule a token set for a period, such as King's Day or the elections. After the end date the default set returns.": "Plan een tokenset voor een periode, zoals Koningsdag of de verkiezingen. Na de einddatum keert de standaardset terug.",
+        "Schedule switches": "Wissels plannen",
+        "Show which environment someone works in: test, acceptance or production. A band in the top bar, with the name in it.": "Laat zien in welke omgeving iemand werkt: test, acceptatie of productie. Een band in de bovenbalk, met de naam erin.",
+        "Set up the environment marker": "Omgevingsmarkering instellen",
+        "Show which AI assistant the organisation approved: name and logo at the foot of the assistant panel in the apps.": "Laat zien welke AI-assistent de organisatie heeft goedgekeurd: naam en logo onderaan het assistentpaneel in de apps.",
+        "Set up the AI assistant": "AI-assistent instellen",
+        "Give an app its own brand, or exempt it from the house style. Choose the mobile logo and the home screen icon here too.": "Geef een app een eigen merk, of zonder die van de huisstijl uit. Kies hier ook het mobiele logo en het startschermpictogram.",
+        "Set up brand per app": "Merk per app instellen",
+        "Put the house style on every email Nextcloud sends and on the documents apps make.": "Zet de huisstijl op elke e-mail die Nextcloud verstuurt en op de documenten die apps maken.",
+        "Set up email and documents": "E-mail en documenten instellen",
+        "Your own fonts for headings and body text, or a font from the library of approved government typefaces.": "Eigen lettertypen voor koppen en lopende tekst, of een lettertype uit de bibliotheek van goedgekeurde overheidsletters.",
+        "Manage fonts": "Lettertypen beheren",
+        "Proof of the colour contrast of the active token set, for the accessibility statement.": "Bewijs van het kleurcontrast van de actieve tokenset, voor de toegankelijkheidsverklaring.",
+        "Open report": "Rapport openen",
+        "Tokens of your own, for apps and the website": "Eigen tokens, voor apps en de website",
+        "Your own rules on top of the house style": "Eigen regels bovenop de huisstijl"
     },
     "nplurals=2; plural=(n != 1);"
 )

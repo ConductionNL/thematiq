@@ -6,13 +6,13 @@
  *
  * A tab's own cards are a `[data-thematiq-tab="<id>"]` block in
  * templates/settings/admin.php; the Name, colour and logo tab is Nextcloud's own
- * theming form (#settings-admin-theming). The panels a tab holds are listed in
- * its `[data-thematiq-subtabs="<id>"]` row under the strip (page-header.php): a
+ * theming form (#settings-admin-theming). The panels a tab holds are listed,
+ * hidden, in its `[data-thematiq-subtabs="<id>"]` list (page-header.php): a
  * panel's hash (#fonts, #own-sets) opens the tab that holds it and the panel
- * inside it (js/admin-panels.js), and that row shows only for the open tab. A
- * tab with a landing panel opens on it. Without a tab in the fragment the last
- * open tab stays (General on arrival). The old #appearance and #more fragments
- * open the tab that now holds their first card. The Preview's own fragment
+ * inside it (js/admin-panels.js). A tab with a landing panel opens on it.
+ * Without a tab in the fragment the last open tab stays (General on arrival).
+ * The old #appearance and #more fragments open the tab that now holds their
+ * first card. The Preview's own fragment
  * (#preview=<tab>/<component>) belongs to the tab holding the preview.
  *
  * SPDX-License-Identifier: EUPL-1.2
@@ -50,7 +50,7 @@
 	}
 
 	/**
-	 * The tab a fragment names: a tab itself, the tab whose row lists the panel
+	 * The tab a fragment names: a tab itself, the tab whose list holds the panel
 	 * it opens, the tab holding a link to that panel, or the tab holding the
 	 * preview for a preview fragment. A panel no tab names belongs to General.
 	 *
@@ -92,30 +92,6 @@
 	}
 
 	/**
-	 * Mark the open panel in the row under the strip.
-	 *
-	 * @spec openspec/specs/admin-settings/spec.md
-	 * @param {string} id The open tab.
-	 * @param {string} hash The fragment without the #.
-	 * @return {void}
-	 */
-	function markRow(id, hash) {
-		var panel = hash.split('/')[0]
-		document.querySelectorAll('[data-thematiq-subtabs]').forEach(function (row) {
-			var mine = row.getAttribute('data-thematiq-subtabs') === id
-			row.hidden = !mine || row.querySelector('a') === null
-			row.querySelectorAll('a[data-thematiq-subtab]').forEach(function (link) {
-				var target = link.getAttribute('href').replace(/^#/, '')
-				if (mine && (target === panel || target === hash)) {
-					link.setAttribute('aria-current', 'page')
-				} else {
-					link.removeAttribute('aria-current')
-				}
-			})
-		})
-	}
-
-	/**
 	 * Show one tab and hide the others.
 	 *
 	 * @param {string} id The tab's id.
@@ -153,7 +129,6 @@
 		}
 		var id = tabFor(hash)
 		show(id !== null ? id : open)
-		markRow(open, hash)
 	}
 
 	/**

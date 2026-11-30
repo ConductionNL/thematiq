@@ -2247,7 +2247,26 @@ OC.L10N.register(
         "no small logo": "no small logo",
         "Show fewer": "Show fewer",
         "This is how everyone sees the {app} pages. The app's name stays as Nextcloud shows it: the app menu and page titles come from Nextcloud.": "This is how everyone sees the {app} pages. The app's name stays as Nextcloud shows it: the app menu and page titles come from Nextcloud.",
-        "applies to the whole organisation, every card saves on its own": "gilt für die ganze Organisation, jede Karte speichert einzeln"
+        "applies to the whole organisation, every card saves on its own": "gilt für die ganze Organisation, jede Karte speichert einzeln",
+        "Gallery and updates": "Gallery and updates",
+        "Install another government's house style from the gallery. Follow the source and you see here when a new version is out.": "Install another government's house style from the gallery. Follow the source and you see here when a new version is out.",
+        "Open the gallery": "Open the gallery",
+        "Schedule a token set for a period, such as King's Day or the elections. After the end date the default set returns.": "Schedule a token set for a period, such as King's Day or the elections. After the end date the default set returns.",
+        "Schedule switches": "Schedule switches",
+        "Show which environment someone works in: test, acceptance or production. A band in the top bar, with the name in it.": "Show which environment someone works in: test, acceptance or production. A band in the top bar, with the name in it.",
+        "Set up the environment marker": "Set up the environment marker",
+        "Show which AI assistant the organisation approved: name and logo at the foot of the assistant panel in the apps.": "Show which AI assistant the organisation approved: name and logo at the foot of the assistant panel in the apps.",
+        "Set up the AI assistant": "Set up the AI assistant",
+        "Give an app its own brand, or exempt it from the house style. Choose the mobile logo and the home screen icon here too.": "Give an app its own brand, or exempt it from the house style. Choose the mobile logo and the home screen icon here too.",
+        "Set up brand per app": "Set up brand per app",
+        "Put the house style on every email Nextcloud sends and on the documents apps make.": "Put the house style on every email Nextcloud sends and on the documents apps make.",
+        "Set up email and documents": "Set up email and documents",
+        "Your own fonts for headings and body text, or a font from the library of approved government typefaces.": "Your own fonts for headings and body text, or a font from the library of approved government typefaces.",
+        "Manage fonts": "Manage fonts",
+        "Proof of the colour contrast of the active token set, for the accessibility statement.": "Proof of the colour contrast of the active token set, for the accessibility statement.",
+        "Open report": "Open report",
+        "Tokens of your own, for apps and the website": "Tokens of your own, for apps and the website",
+        "Your own rules on top of the house style": "Your own rules on top of the house style"
     },
     "nplurals=2; plural=(n != 1);"
 )
