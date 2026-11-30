@@ -183,7 +183,7 @@ final class LogoLayerServiceTest extends TestCase {
 	/**
 	 * The administrator's dark logo choice: the light logo, an own file, or the set's dark logo.
 	 *
-	 * @spec openspec/changes/dark-logo-choice/specs/admin-settings/spec.md
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-dark-version-of-the-logo-is-a-choice-req-aset-109
 	 *
 	 * @return void
 	 */

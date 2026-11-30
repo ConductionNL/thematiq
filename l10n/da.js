@@ -2397,6 +2397,7 @@ OC.L10N.register(
         "{date}, {time}.": "{date}, {time}.",
         "Group theme changed by sub-admin {actor}: {group} from {old} to {new}.": "Group theme changed by sub-admin {actor}: {group} from {old} to {new}.",
         "Group themes changed by {actor}.": "Group themes changed by {actor}.",
+        "Hairline, with the logo and a search button": "Hairline, with the logo and a search button",
         "Dark version of the logo": "Mørk version af logoet",
         "Logo on a dark background": "Logo på mørk baggrund",
         "The logo from the token set ({file})": "Logoet fra token-sættet ({file})",

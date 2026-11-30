@@ -13,7 +13,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://github.com/ConductionNL/thematiq
  *
- * @spec openspec/changes/dark-logo-choice/specs/admin-settings/spec.md
+ * @spec openspec/specs/admin-settings/spec.md#requirement-the-dark-version-of-the-logo-is-a-choice-req-aset-109
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use RuntimeException;
  * (`POST /settings/dark-logo/file`); everyone reads that file (`GET /api/dark-logo`), because the
  * login page shows it in dark mode.
  *
- * @spec openspec/changes/dark-logo-choice/specs/admin-settings/spec.md
+ * @spec openspec/specs/admin-settings/spec.md#requirement-the-dark-version-of-the-logo-is-a-choice-req-aset-109
  */
 class DarkLogoController extends Controller {
 
@@ -67,7 +67,7 @@ class DarkLogoController extends Controller {
 	 *
 	 * @no-admin-idor-exempt the one instance-wide dark logo, the same for every visitor; no object reference
 	 *
-	 * @spec openspec/changes/dark-logo-choice/specs/admin-settings/spec.md
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-dark-version-of-the-logo-is-a-choice-req-aset-109
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -92,7 +92,7 @@ class DarkLogoController extends Controller {
 	 *
 	 * @return JSONResponse The choice, or 409 or 422 with the reason.
 	 *
-	 * @spec openspec/changes/dark-logo-choice/specs/admin-settings/spec.md
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-dark-version-of-the-logo-is-a-choice-req-aset-109
 	 */
 	#[AuthorizedAdminSetting(Admin::class)]
 	public function save(string $mode = ''): JSONResponse {
@@ -117,7 +117,7 @@ class DarkLogoController extends Controller {
 	 *
 	 * @return JSONResponse The choice, or 400, 413 or 422 with the reason.
 	 *
-	 * @spec openspec/changes/dark-logo-choice/specs/admin-settings/spec.md
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-dark-version-of-the-logo-is-a-choice-req-aset-109
 	 */
 	#[AuthorizedAdminSetting(Admin::class)]
 	public function upload(): JSONResponse {

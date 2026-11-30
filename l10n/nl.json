@@ -2410,6 +2410,7 @@
         "{date}, {time}.": "{date}, {time} uur.",
         "Group theme changed by sub-admin {actor}: {group} from {old} to {new}.": "Groepsthema gewijzigd door subbeheerder {actor}: {group} van {old} naar {new}.",
         "Group themes changed by {actor}.": "Groepsthema's gewijzigd door {actor}.",
+        "Hairline, with the logo and a search button": "Haarlijn, met het logo en een zoekknop",
         "Dark version of the logo": "Donkere versie van het logo",
         "Logo on a dark background": "Logo op een donkere achtergrond",
         "The logo from the token set ({file})": "Het logo uit de tokenset ({file})",

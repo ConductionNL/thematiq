@@ -255,6 +255,8 @@
 	display: flex;
 	flex-direction: column;
 	gap: 16px;
+	/* The card has no description line; the board starts its body where that line would end. */
+	margin-top: 11px;
 }
 #thematiq-core-cards .thematiq-core-dark-logo__choice {
 	display: flex;
@@ -289,7 +291,9 @@
 	padding: 0;
 	border: 2px solid var(--color-text-maxcontrast);
 	border-radius: 10px;
-	background: var(--color-main-background);
+	/* Nextcloud paints a checked radio as a filled disc; the board draws a ring with a dot. */
+	background: var(--color-main-background) !important;
+	box-shadow: none !important;
 	cursor: pointer;
 }
 #thematiq-core-cards .thematiq-core-dark-logo__option input[type='radio']:checked {
@@ -325,6 +329,7 @@
 }
 #thematiq-core-cards .thematiq-core-dark-logo__hint {
 	color: var(--color-text-maxcontrast);
+	font-weight: 400;
 	font-size: 13px;
 	line-height: 1.45;
 }

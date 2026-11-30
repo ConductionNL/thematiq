@@ -326,7 +326,7 @@ class LogoLayerService {
 	 *
 	 * @return string|null The url, or null when the dark mode needs no logo of its own.
 	 *
-	 * @spec openspec/changes/dark-logo-choice/specs/admin-settings/spec.md
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-dark-version-of-the-logo-is-a-choice-req-aset-109
 	 */
 	private function chosenDarkLogoUrl(string $tokenSet): ?string {
 		$mode = (string)$this->config->getAppValue(Application::APP_ID, DarkLogoService::KEY_MODE, 'set');

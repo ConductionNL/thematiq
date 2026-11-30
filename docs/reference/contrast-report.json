@@ -18,6 +18,13 @@
             "textThreshold": 4.5,
             "uiThreshold": 3.0
         },
+        "baarn": {
+            "verdict": "pass",
+            "textRatio": 4.59,
+            "uiRatio": 4.17,
+            "textThreshold": 4.5,
+            "uiThreshold": 3.0
+        },
         "bodegraven-reeuwijk": {
             "verdict": "pass",
             "textRatio": 5.57,
@@ -161,7 +168,7 @@
         "frankendesk": {
             "verdict": "pass",
             "textRatio": 7.76,
-            "uiRatio": 7.76,
+            "uiRatio": 7.07,
             "textThreshold": 4.5,
             "uiThreshold": 3.0
         },

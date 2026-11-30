@@ -410,4 +410,73 @@ class LoginCopyServiceTest extends TestCase {
 		$this->configure(login: null, override: '"a string"');
 		$this->assertSame(expected: [], actual: $this->service()->resolveCopy(tokenSet: 'x', language: 'en'));
 	}//end testTheOrderAndAnOverrideThatMayNotBeShown()
+
+	/**
+	 * The words Nextcloud draws on the card follow this app's translation: a
+	 * translated language gets them, English gets the English words, and a
+	 * language this app has no translation for leaves Nextcloud's own.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-every-word-on-the-login-card-follows-the-language
+	 *
+	 * @return void
+	 */
+	public function testTheCardWordsFollowTheLanguage(): void {
+		$this->configure(login: null);
+		$dutch = ['or' => 'of', 'Password' => 'Wachtwoord', 'Remember me' => 'Onthoud mij', 'Log in with a device' => 'Inloggen met een apparaat'];
+		$cases = [
+			'nl' => ['divider' => 'of', 'passwordLabel' => 'Wachtwoord', 'rememberLabel' => 'Onthoud mij', 'deviceLabel' => 'Inloggen met een apparaat'],
+			'en_GB' => ['divider' => 'or', 'passwordLabel' => 'Password', 'rememberLabel' => 'Remember me', 'deviceLabel' => 'Log in with a device'],
+			'ga' => ['divider' => 'or'],
+		];
+		foreach ($cases as $language => $expected) {
+			$l10n = $this->createMock(originalClassName: IL10N::class);
+			$l10n->method('getLanguageCode')->willReturn($language);
+			$l10n->method('t')->willReturnCallback(fn (string $text) => (match ($language === 'nl') {
+				true => ($dutch[$text] ?? $text), default => $text
+			}));
+			$factory = $this->createMock(originalClassName: IFactory::class);
+			$factory->method('get')->willReturn($l10n);
+			$this->l10nFactory = $factory;
+
+			$provided = null;
+			$state = $this->createMock(originalClassName: IInitialState::class);
+			$state->method('provideInitialState')->willReturnCallback(
+				function (string $key, mixed $value) use (&$provided): void {
+					$provided = $value;
+				}
+			);
+			$this->initialState = $state;
+
+			$this->service()->inject(tokenSet: 'x', layoutOptions: $this->layout(layout: 'light'));
+			$this->assertSame(expected: $expected, actual: $provided, message: $language);
+		}//end foreach
+	}//end testTheCardWordsFollowTheLanguage()
+
+	/**
+	 * La Frankendesk's copy: the SSO route and its helper line, the card's
+	 * words and the six parts of the workplace, in Dutch and in English.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-login-card-may-list-the-parts-of-the-workplace
+	 *
+	 * @return void
+	 */
+	public function testLaFrankendeskShipsTheBoardsCopy(): void {
+		$manifest = json_decode((string)file_get_contents(__DIR__ . '/../../../token-sets.json'), true);
+		$entry = array_values(array_filter($manifest, fn (array $set) => $set['id'] === 'frankendesk'))[0];
+		$this->configure(login: $entry['login']);
+
+		$dutch = $this->service()->resolveCopy(tokenSet: 'frankendesk', language: 'nl');
+		$this->assertSame(expected: 'Inloggen met je account', actual: $dutch['ssoLabel']);
+		$this->assertSame(expected: 'Via Keycloak, het inlogsysteem van je organisatie', actual: $dutch['ssoHint']);
+		$this->assertSame(expected: 'Wachtwoord', actual: $dutch['passwordLabel']);
+		$this->assertSame(expected: 'Onthoud mij op dit apparaat', actual: $dutch['rememberLabel']);
+		$this->assertSame(expected: 'Inloggen met een apparaat', actual: $dutch['deviceLabel']);
+		$this->assertCount(expectedCount: 6, haystack: $dutch['parts']);
+		$this->assertSame(expected: 'Bestanden', actual: $dutch['parts'][1]['label']);
+
+		$english = $this->service()->resolveCopy(tokenSet: 'frankendesk', language: 'en');
+		$this->assertSame(expected: 'Sign in with your account', actual: $english['ssoLabel']);
+		$this->assertSame(expected: 'Files', actual: $english['parts'][1]['label']);
+		$this->assertSame(expected: 'Parts of the workplace', actual: $english['partsLabel']);
+	}//end testLaFrankendeskShipsTheBoardsCopy()
 }//end class

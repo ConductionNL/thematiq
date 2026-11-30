@@ -59,7 +59,7 @@ final class AdminFormServices {
 	 *
 	 * @return array{mode: string, setFile: string|null, asset: array{mime: string, size: int, uploadedAt: int, name: string}|null} The choice.
 	 *
-	 * @spec openspec/changes/dark-logo-choice/specs/admin-settings/spec.md
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-dark-version-of-the-logo-is-a-choice-req-aset-109
 	 */
 	public function darkLogoParams(string $tokenSet): array {
 		if ($this->darkLogo === null) {

@@ -13,7 +13,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://github.com/ConductionNL/thematiq
  *
- * @spec openspec/changes/dark-logo-choice/specs/admin-settings/spec.md
+ * @spec openspec/specs/admin-settings/spec.md#requirement-the-dark-version-of-the-logo-is-a-choice-req-aset-109
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use RuntimeException;
  * `dark_logo_mode` says which logo the dark mode shows: the set's dark logo (`set`, the default), the light
  * logo (`same`) or the administrator's own file (`custom`), which is kept in app data folder `dark-logo`.
  *
- * @spec openspec/changes/dark-logo-choice/specs/admin-settings/spec.md
+ * @spec openspec/specs/admin-settings/spec.md#requirement-the-dark-version-of-the-logo-is-a-choice-req-aset-109
  */
 class DarkLogoService {
 
@@ -99,7 +99,7 @@ class DarkLogoService {
 	 *
 	 * @return string One of {@see self::MODES}.
 	 *
-	 * @spec openspec/changes/dark-logo-choice/specs/admin-settings/spec.md
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-dark-version-of-the-logo-is-a-choice-req-aset-109
 	 */
 	public function getMode(): string {
 		return self::normaliseMode(mode: (string)$this->config->getAppValue(Application::APP_ID, self::KEY_MODE, 'set'));
@@ -112,7 +112,7 @@ class DarkLogoService {
 	 *
 	 * @return string|null The file name, or null when the set ships none.
 	 *
-	 * @spec openspec/changes/dark-logo-choice/specs/admin-settings/spec.md
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-dark-version-of-the-logo-is-a-choice-req-aset-109
 	 */
 	public function setFile(string $tokenSet): ?string {
 		$relative = $this->logos->shippedLogo(name: $tokenSet . '-dark');
@@ -132,7 +132,7 @@ class DarkLogoService {
 	 *
 	 * @throws RuntimeException Code 422 for an unknown choice, 409 for `custom` without a file.
 	 *
-	 * @spec openspec/changes/dark-logo-choice/specs/admin-settings/spec.md
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-dark-version-of-the-logo-is-a-choice-req-aset-109
 	 */
 	public function setMode(string $mode): void {
 		if (in_array($mode, self::MODES, true) === false) {
@@ -151,7 +151,7 @@ class DarkLogoService {
 	 *
 	 * @return array{mime: string, size: int, uploadedAt: int, name: string}|null The metadata, or null when there is none.
 	 *
-	 * @spec openspec/changes/dark-logo-choice/specs/admin-settings/spec.md
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-dark-version-of-the-logo-is-a-choice-req-aset-109
 	 */
 	public function getAsset(): ?array {
 		return self::readAssetMeta(raw: (string)$this->config->getAppValue(Application::APP_ID, self::KEY_ASSET, ''));
@@ -167,7 +167,7 @@ class DarkLogoService {
 	 *
 	 * @throws RuntimeException Code 413 when too large, 422 for a refused file.
 	 *
-	 * @spec openspec/changes/dark-logo-choice/specs/admin-settings/spec.md
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-dark-version-of-the-logo-is-a-choice-req-aset-109
 	 */
 	public function store(string $bytes, string $name): array {
 		if (strlen($bytes) > self::MAX_BYTES) {
@@ -204,7 +204,7 @@ class DarkLogoService {
 	 *
 	 * @return array{bytes: string, mime: string}|null The file, or null when there is none.
 	 *
-	 * @spec openspec/changes/dark-logo-choice/specs/admin-settings/spec.md
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-dark-version-of-the-logo-is-a-choice-req-aset-109
 	 */
 	public function read(): ?array {
 		$meta = $this->getAsset();
@@ -228,7 +228,7 @@ class DarkLogoService {
 	 *
 	 * @return string One of {@see self::MODES}.
 	 *
-	 * @spec openspec/changes/dark-logo-choice/specs/admin-settings/spec.md
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-dark-version-of-the-logo-is-a-choice-req-aset-109
 	 */
 	public static function normaliseMode(string $mode): string {
 		if (in_array($mode, self::MODES, true) === true) {
@@ -245,7 +245,7 @@ class DarkLogoService {
 	 *
 	 * @return array{mime: string, size: int, uploadedAt: int, name: string}|null The metadata, or null.
 	 *
-	 * @spec openspec/changes/dark-logo-choice/specs/admin-settings/spec.md
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-dark-version-of-the-logo-is-a-choice-req-aset-109
 	 */
 	public static function readAssetMeta(string $raw): ?array {
 		$meta = json_decode($raw, true);

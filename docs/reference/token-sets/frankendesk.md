@@ -4,7 +4,7 @@
 
 Token set `frankendesk`: 120 declared by this set, 139 from the defaults layer.
 
-Contrast: primary text on primary 7.76:1, primary on background 7.76:1 (pass).
+Contrast: primary text on primary 7.76:1, primary on background 7.07:1 (pass).
 
 ## Colours (Kleuren)
 

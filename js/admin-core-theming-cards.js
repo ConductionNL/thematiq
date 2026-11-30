@@ -8,7 +8,7 @@
  * the set" switch and applies the set now, or puts Nextcloud's own colours and images back. Dark
  * version of the logo saves which logo the dark mode shows, and uploads an own file.
  *
- * @spec openspec/changes/dark-logo-choice/specs/admin-settings/spec.md
+ * @spec openspec/specs/admin-settings/spec.md#requirement-the-dark-version-of-the-logo-is-a-choice-req-aset-109
  * @spec openspec/specs/admin-settings/spec.md#requirement-the-name-colour-and-logo-tab-is-drawn-as-tqadminnamecolourlogo-req-aset-107
  */
 ;(function thematiqCoreThemingCards() {

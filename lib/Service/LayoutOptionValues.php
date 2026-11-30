@@ -136,6 +136,25 @@ final class LayoutOptionValues {
 	public const HEADER_STYLE_WORKPLACE = 'workplace';
 
 	/**
+	 * The hairline top bar (the La Frankendesk Header board): the workplace bar
+	 * with a white ground and a 1px line under it, the logo with its wordmark
+	 * at the start, the search as a button and a light active app. It loads the
+	 * workplace bar and draws its differences over it. Only drawn with the light
+	 * workplace layout.
+	 *
+	 * @var string
+	 */
+	public const HEADER_STYLE_HAIRLINE = 'hairline';
+
+	/**
+	 * The header styles that draw the workplace bar: the hairline bar is the
+	 * workplace bar with its own differences on top.
+	 *
+	 * @var array<int, string>
+	 */
+	public const WORKPLACE_HEADER_STYLES = [self::HEADER_STYLE_WORKPLACE, self::HEADER_STYLE_HAIRLINE];
+
+	/**
 	 * The layout options, with their values, that together draw the workplace top bar: the light
 	 * workplace layout and the workplace header.
 	 *
@@ -161,7 +180,7 @@ final class LayoutOptionValues {
 		self::NAVIGATION_ACTIVE_STYLE_KEY => [self::ACTIVE_STYLE_DEFAULT, self::ACTIVE_STYLE_SOFT],
 		self::BRAND_STRIPE_PLACEMENT_KEY => [self::PLACEMENT_HEADER_AND_LOGIN, self::PLACEMENT_HEADER, self::PLACEMENT_LOGIN],
 		self::LOGIN_WATERMARK_KEY => ['1', '0'],
-		self::HEADER_STYLE_KEY => [self::HEADER_STYLE_DEFAULT, self::HEADER_STYLE_WORKPLACE],
+		self::HEADER_STYLE_KEY => [self::HEADER_STYLE_DEFAULT, self::HEADER_STYLE_WORKPLACE, self::HEADER_STYLE_HAIRLINE],
 	];
 
 	/**
