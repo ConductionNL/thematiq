@@ -18,6 +18,8 @@
  *     background, 22% while it is hovered.
  *
  * Baarn is square like baarn.nl: every corner is 0, only a pill stays round.
+ *
+ * @spec openspec/changes/baarn-token-set/specs/baarn-token-set/spec.md
  */
 
 import fs from 'node:fs'
