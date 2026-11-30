@@ -14,7 +14,9 @@
 #                    (TqGalerij, TqEigenCss, TqAiAssistent), and the email
 #                    template (TqEmailDocumenten), and four groups mapped to a
 #                    set, two delegated to the subadmin Anouk Bakker (TqGroepen,
-#                    TqPersoonlijk). Run before runall.sh.
+#                    TqPersoonlijk), and the own set "Zuiddrecht
+#                    jongerenraad" with an incomplete-set and a contrast
+#                    warning (TqTokensetToepassen). Run before runall.sh.
 #   seed.sh font     an uploaded font "Zuiddrecht Text" (TqLettertypen). An
 #                    uploaded font becomes the body face of EVERY page, so it
 #                    skews every other board: measure TqLettertypen on its own.
@@ -120,6 +122,28 @@ tour)
 		--data-urlencode 'primary=#1F6F6B' \
 		--data-urlencode 'background=#FFFFFF' \
 		--data-urlencode 'action=#1F6F6B'
+	# TqTokensetToepassen draws the apply dialog of "Zuiddrecht jongerenraad"
+	# with an incomplete-set notice and one contrast warning. No shipped set
+	# carries either, and an own set made here gets the audit of its own
+	# colours, so the fixture comes in through the configuration bundle, which
+	# keeps a set's warnings as written: export, add the set, import.
+	bundle=$(mktemp)
+	api "$BASE/index.php/apps/thematiq/settings/config/export" > "$bundle"
+	if ! jq -e '.customTokenSets[]? | select(.id == "custom-zuiddrecht-jongerenraad")' "$bundle" >/dev/null; then
+		jq '.customTokenSets += [{
+			"id": "custom-zuiddrecht-jongerenraad",
+			"name": "Zuiddrecht jongerenraad",
+			"description": "Youth council campaign",
+			"css": ":root {\n  --nldesign-color-primary: #4A3F8F;\n  --nldesign-color-primary-hover: #3A3172;\n  --nldesign-color-primary-light: #ECEAF6;\n  --nldesign-color-background: #FBFAFE;\n  --nldesign-color-border: #DCD9EE;\n}\n",
+			"warnings": [
+				{"pair": "--color-primary-element-text vs --color-primary-element-hover", "ratio": 3.9, "threshold": 4.5, "level": "AA"},
+				{"kind": "incomplete", "missing": ["--nldesign-color-focus", "--nldesign-space-block-md", "--nldesign-font-family-heading"], "foreign": [], "primaryMismatch": false, "declaredPrimary": null, "cssPrimary": null}
+			]
+		}]' "$bundle" > "$bundle.new"
+		api -F "file=@$bundle.new;type=application/json;filename=bundle.json" \
+			"$BASE/index.php/apps/thematiq/settings/config/import"
+	fi
+	rm -f "$bundle" "$bundle.new"
 	if ! api "$BASE/index.php/apps/thematiq/settings/scheduled-switches" | grep -q '"status":"planned"'; then
 		api -X POST "$BASE/index.php/apps/thematiq/settings/scheduled-switches" \
 			--data-urlencode 'tokenSet=custom-zuiddrecht-elections' \
