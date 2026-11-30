@@ -31,7 +31,7 @@ use Throwable;
  * The words in the top bar's search field, per app.
  *
  * Nextcloud's unified search reads "Search apps, files, tags, messages …"
- * on every page. A workplace app draws its own words there (the DqKop board:
+ * on every page. A workplace app draws its own words there (the DqHeader board:
  * "Zoek zaken, documenten of contacten"). The text for the app being
  * rendered is, in this order:
  *

@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  *
- * The Configuration bundle panel (js/admin-bundle-panel.js, the TqBundel
+ * The Configuration bundle panel (js/admin-bundle-panel.js, the TqBundle
  * board): what the bundle holds, and the header's download and upload.
  *
  * SPDX-License-Identifier: EUPL-1.2

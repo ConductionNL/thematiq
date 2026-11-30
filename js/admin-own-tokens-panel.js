@@ -1,5 +1,5 @@
 /**
- * Own tokens (the TqEigenTokens board), the panel of the Theming page at
+ * Own tokens (the TqOwnTokens board), the panel of the Theming page at
  * #own-tokens. js/ownTokens.js draws the tables and opens the dialogs, and
  * sends what it drew as `thematiq:own-tokens`; this script writes the counts
  * and gives the header its Deprecate token and Add token buttons.

@@ -126,7 +126,7 @@ final class LayoutOptionValues {
 	public const HEADER_STYLE_DEFAULT = 'default';
 
 	/**
-	 * The workplace top bar (the DqKop board): no logo and no app name, the
+	 * The workplace top bar (the DqHeader board): no logo and no app name, the
 	 * search beside the grid button, and the bell, a divider and the name
 	 * and role of the signed-in person at the end. Only drawn with the light
 	 * workplace layout.

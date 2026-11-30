@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  *
- * The tabs of the Theming page (js/admin-tabs.js): the eight tabs TqBeheerKop
+ * The tabs of the Theming page (js/admin-tabs.js): the eight tabs TqAdminHeader
  * draws under the page header, the open tab in the URL fragment, Nextcloud's
  * own form as a tab, a panel's hash landing on the tab whose row lists it, and
  * the old #appearance and #more fragments landing on their new tab.
@@ -144,7 +144,7 @@ describe('tabs of the Theming page', () => {
 		listeners = []
 	})
 
-	it('draws the eight tabs of TqBeheerKop and opens General, with the version card, on arrival', async () => {
+	it('draws the eight tabs of TqAdminHeader and opens General, with the version card, on arrival', async () => {
 		await load()
 
 		expect(

@@ -163,7 +163,7 @@ class ThemeInjectionListener implements IEventListener {
 	}//end injectTemplate()
 
 	/**
-	 * Nextcloud's own "page not found" page, drawn as the NietGevonden board
+	 * Nextcloud's own "page not found" page, drawn as the NotFound board
 	 * draws it, when its context is themed.
 	 *
 	 * @param TemplateResponse $response The response being rendered.

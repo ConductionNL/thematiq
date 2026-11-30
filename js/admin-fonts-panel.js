@@ -1,5 +1,5 @@
 /**
- * Fonts (the TqLettertypen board), the panel of the Theming page at #fonts.
+ * Fonts (the TqFonts board), the panel of the Theming page at #fonts.
  * js/admin.js uploads, lists and assigns the fonts; this script fills Now in
  * use from those lists, and gives the header its line (how many fonts were
  * uploaded) and its Upload font button, which takes the admin to the form.

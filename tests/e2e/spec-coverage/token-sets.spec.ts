@@ -1776,7 +1776,7 @@ test.describe('token-sets', () => {
 				'--nldesign-color-text',
 			)
 			await expect(row('E2E contrast')).toHaveText('Contrast warning')
-			// The TqEigenSets board labels a clean set "WCAG AA".
+			// The TqOwnSets board labels a clean set "WCAG AA".
 			await expect(row('E2E clean')).toHaveText('WCAG AA')
 		} finally {
 			await page.unrouteAll({ behavior: 'ignoreErrors' })

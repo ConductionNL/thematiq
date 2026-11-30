@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The contacts menu in the top bar switches off (change top-bar-contacts-switch,
- * boards AppMenuConfiguratie, AppMenu, TqLayout): `showContactsMenu`, a person's
+ * boards AppMenuConfiguration, AppMenu, TqLayout): `showContactsMenu`, a person's
  * own key with the administrator's default. Off, Nextcloud's `#contactsmenu` is
  * not displayed, not focusable and not in the accessibility tree, from the first
  * paint; the Contacts app stays in the apps menu.
