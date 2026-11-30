@@ -22,6 +22,13 @@
 #                    uploaded font becomes the body face of EVERY page, so it
 #                    skews every other board: measure TqFonts on its own.
 #   seed.sh unfont   removes that font again.
+#   seed.sh unfollow switches "Keep the Nextcloud theme in line with the set"
+#                    off; seed.sh follow switches it on again (the default
+#                    run's state, as TqTheming draws it). TqTokensetToepassen
+#                    draws the apply dialog with its Nextcloud theme section,
+#                    which the dialog only has while the theme does not follow
+#                    the set (REQ-TQFS-013): measure that row on its own
+#                    between unfollow and follow.
 #   seed.sh licence  Gemeente Amsterdam in use with nobody's confirmation and
 #                    Gemeente Epe confirmed (TqTokenSet's house styles card);
 #                    seed.sh unlicence undoes both. Measure TqTokenSet between
@@ -77,6 +84,10 @@ font)
 	;;
 unfont)
 	api -X DELETE "$BASE/index.php/apps/thematiq/settings/fonts/custom-zuiddrecht-text"
+	;;
+unfollow | follow)
+	api -H 'Content-Type: application/json' -X POST "$BASE/index.php/apps/thematiq/settings/core-theming-follows" \
+		-d "{\"follows\":$([ "$1" = follow ] && echo true || echo false)}"
 	;;
 licence)
 	# TqTokenSet draws Gemeente Amsterdam in use with nobody's confirmation (a set
@@ -264,6 +275,11 @@ PY
 	ocs() { api -X POST "$BASE/ocs/v2.php/cloud/$1?format=json" "${@:2}"; }
 	for group in 'woo-informatie|Woo and information' 'jongerenraad|Youth council' \
 		'participatie|Participation team' 'toegankelijkheid|Accessibility'; do
+		ocs groups --data-urlencode "groupid=${group%%|*}" --data-urlencode "displayname=${group#*|}"
+	done
+	# TqGroups draws a new row searching 'afdeli' with four unlinked matches.
+	for group in 'afdelingshoofd|afdelingshoofd' 'managers|Afdelingshoofd' \
+		'afdelingshoofd-ro|afdelingshoofd-ro' 'afdelingshoofd-vth|afdelingshoofd-vth'; do
 		ocs groups --data-urlencode "groupid=${group%%|*}" --data-urlencode "displayname=${group#*|}"
 	done
 	ocs users --data-urlencode 'userid=anouk' --data-urlencode "password=$GROUPADMIN_PASS" \

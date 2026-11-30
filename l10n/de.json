@@ -2293,7 +2293,24 @@
             "Your code reads %n tokens. A value from the token set is changed at the component or the token itself."
         ],
         "Custom token overrides: the ones of this version replace the current ones": "Custom token overrides: the ones of this version replace the current ones",
-        "Primary colour drives the components": "Primary colour drives the components"
+        "Primary colour drives the components": "Primary colour drives the components",
+        "Choose a group for row {rank}.": "Wähle eine Gruppe für Zeile {rank}.",
+        "Matching groups": "Passende Gruppen",
+        "New, not saved yet": "Neu, noch nicht gespeichert",
+        "{shown} of %n group. Groups already linked are not listed.": "{shown} von %n Gruppe. Bereits verknüpfte Gruppen sind nicht aufgeführt.",
+        "{shown} of %n groups. Groups already linked are not listed.": "{shown} von %n Gruppen. Bereits verknüpfte Gruppen sind nicht aufgeführt.",
+        "_{shown} of %n group. Groups already linked are not listed._::_{shown} of %n groups. Groups already linked are not listed._": [
+            "{shown} von %n Gruppe. Bereits verknüpfte Gruppen sind nicht aufgeführt.",
+            "{shown} von %n Gruppen. Bereits verknüpfte Gruppen sind nicht aufgeführt."
+        ],
+        "{name} does not set %n token the design system reads. It falls back to the Rijkshuisstijl:": "{name} setzt %n Token nicht, das das Designsystem liest. Es fällt auf die Rijkshuisstijl zurück:",
+        "{name} does not set %n tokens the design system reads. They fall back to the Rijkshuisstijl:": "{name} setzt %n Tokens nicht, die das Designsystem liest. Sie fallen auf die Rijkshuisstijl zurück:",
+        "Incomplete set.": "Unvollständiges Set.",
+        "You can still apply the set.": "Sie können das Set trotzdem anwenden.",
+        "_{name} does not set %n token the design system reads. It falls back to the Rijkshuisstijl:_::_{name} does not set %n tokens the design system reads. They fall back to the Rijkshuisstijl:_": [
+            "{name} setzt %n Token nicht, das das Designsystem liest. Es fällt auf die Rijkshuisstijl zurück:",
+            "{name} setzt %n Tokens nicht, die das Designsystem liest. Sie fallen auf die Rijkshuisstijl zurück:"
+        ]
     },
     "plurals": {}
 }

@@ -5460,10 +5460,15 @@
 					? tokenSetsData[newTokenSetId].name || newTokenSetId
 					: newTokenSetId
 
-			var warnings = h('div', { class: 'thematiq-apply-warnings' })
+			var warnings = h(
+				'div',
+				{ class: 'thematiq-apply-warnings' },
+				buildApplyNotices(frame, newTokenSetId, setName),
+			)
+			var restHtml = document.createElement('div')
 			window.NldesignMarkupRender.render(
-				warnings,
-				buildTokenSetWarningsHtml(newTokenSetId)
+				restHtml,
+				buildFontWarningHtml(newTokenSetId)
 					// A set other than the running switch's would be put back within
 					// five minutes; say so before it is applied.
 					+ (runningSwitch !== null
@@ -5473,6 +5478,9 @@
 							+ '</p>'
 						: ''),
 			)
+			while (restHtml.firstChild !== null) {
+				warnings.appendChild(restHtml.firstChild)
+			}
 
 			var chosen = h('span', { class: 'thematiq-admin-dialog__count' })
 			var tokensTable = null
@@ -5537,7 +5545,7 @@
 				)),
 			]
 			tokensTable.classList.add('thematiq-apply-tokens')
-			tokensTable.querySelector('th').classList.add('hidden-visually')
+			makeApplyTableSortable(frame, tokensTable)
 			// Core theming as a section of this dialog, ticked by default, so
 			// there is one confirm and not a second dialog afterwards.
 			if (plan.mode !== 'none') {
@@ -6276,10 +6284,17 @@
 				})
 
 			addBtn.addEventListener('click', function () {
-				var defaultGroup =
-					groupThemingGroups.length > 0 ? groupThemingGroups[0].id : ''
-				var defaultTokenSet =
-					groupThemingTokenSets.length > 0
+				// The group is searched for in the new row; it starts empty.
+				var defaultGroup = ''
+				// The new row starts on the default token set, as TqGroups draws.
+				var defaultSelect = document.getElementById('nldesign-token-set-select')
+				var defaultId = defaultSelect !== null ? defaultSelect.value : ''
+				var hasDefault = groupThemingTokenSets.some(function (ts) {
+					return ts.id === defaultId
+				})
+				var defaultTokenSet = hasDefault
+					? defaultId
+					: groupThemingTokenSets.length > 0
 						? groupThemingTokenSets[0].id
 						: ''
 				groupThemingRows.push({
@@ -6351,31 +6366,22 @@
 				rowEl.className = 'nldesign-group-theming-row'
 
 				// A saved row names its group as text, as the TqGroups board draws
-				// it (name over its id); only a row added in this session picks one.
-				var groupSelect = row.isNew === true
-					? document.createElement('select')
-					: document.createElement('input')
-				groupSelect.setAttribute('data-field', 'group')
-				groupSelect.setAttribute(
-					'aria-label',
-					t('thematiq', 'Group of row {rank}', { rank: index + 1 }),
-				)
+				// it (name over its id); only a row added in this session picks one,
+				// through a group search (a shared instance has hundreds of groups).
+				var groupSelect
 				var groupName = null
 				if (row.isNew === true) {
-					groupThemingGroups.forEach(function (g) {
-						var opt = document.createElement('option')
-						opt.value = g.id
-						opt.textContent = g.displayName || g.id
-						if (g.id === row.group) {
-							opt.selected = true
-						}
-						groupSelect.appendChild(opt)
-					})
-					groupSelect.addEventListener('change', function () {
-						groupThemingRows[index].group = groupSelect.value
-						renderDelegationEditor()
-					})
+					rowEl.classList.add('nldesign-group-theming-row--new')
+					var picker = groupThemingPicker(index)
+					groupSelect = picker.input
+					groupName = picker.block
 				} else {
+					groupSelect = document.createElement('input')
+					groupSelect.setAttribute('data-field', 'group')
+					groupSelect.setAttribute(
+						'aria-label',
+						t('thematiq', 'Group of row {rank}', { rank: index + 1 }),
+					)
 					groupSelect.type = 'hidden'
 					groupSelect.value = row.group
 					groupName = groupThemingNameBlock(row.group)
@@ -6411,7 +6417,11 @@
 					t('thematiq', 'Move mapping up'),
 				)
 				moveUpBtn.appendChild(groupIcon('M13,20H11V8L5.5,13.5L4.08,12.08L12,4.16L19.92,12.08L18.5,13.5L13,8V20Z'))
-				moveUpBtn.disabled = index === 0
+				// A row being added has no place in the order yet: it moves once saved.
+				var lastSaved = groupThemingRows.reduce(function (last, r, i) {
+					return r.isNew === true ? last : i
+				}, -1)
+				moveUpBtn.disabled = index === 0 || row.isNew === true
 				moveUpBtn.addEventListener('click', function () {
 					moveGroupThemingRow(index, -1)
 				})
@@ -6424,7 +6434,7 @@
 					t('thematiq', 'Move mapping down'),
 				)
 				moveDownBtn.appendChild(groupIcon('M11,4H13V16L18.5,10.5L19.92,11.92L12,19.84L4.08,11.92L5.5,10.5L11,16V4Z'))
-				moveDownBtn.disabled = index === groupThemingRows.length - 1
+				moveDownBtn.disabled = index >= lastSaved || row.isNew === true
 				moveDownBtn.addEventListener('click', function () {
 					moveGroupThemingRow(index, 1)
 				})
@@ -6489,12 +6499,30 @@
 				var rank = document.createElement('span')
 				rank.className = 'nldesign-group-theming-rank'
 				rank.textContent = String(index + 1)
-				groupCell.append(rank, groupName !== null ? groupName : groupSelect)
-				if (groupName !== null) {
+				groupCell.append(rank, groupName)
+				if (row.isNew !== true) {
 					groupCell.appendChild(groupSelect)
 				}
 				var setCell = document.createElement('td')
-				setCell.appendChild(tokenSetSelect)
+				if (row.isNew === true) {
+					// A new row labels its fields and says it is not saved yet,
+					// as TqGroups draws the row being added.
+					var setField = document.createElement('span')
+					setField.className = 'nldesign-group-theming-field'
+					var setLabel = document.createElement('label')
+					setLabel.className = 'nldesign-group-theming-field__label'
+					setLabel.htmlFor = 'nldesign-group-theming-set-' + index
+					setLabel.textContent = t('thematiq', 'Token set')
+					tokenSetSelect.id = 'nldesign-group-theming-set-' + index
+					tokenSetSelect.removeAttribute('aria-label')
+					var unsaved = document.createElement('span')
+					unsaved.className = 'nldesign-group-theming-field__unsaved'
+					unsaved.textContent = t('thematiq', 'New, not saved yet')
+					setField.append(setLabel, tokenSetSelect, unsaved)
+					setCell.appendChild(setField)
+				} else {
+					setCell.appendChild(tokenSetSelect)
+				}
 				var delegationCell = document.createElement('td')
 				delegationCell.appendChild(renderGroupDelegation(index))
 				var orderCell = document.createElement('td')
@@ -6537,6 +6565,173 @@
 		// A mapping entry as the list keeps it. Delegation (an administrator
 		// lets the group's subadmins choose from allowed sets) is optional:
 		// an entry without it reads as not delegated.
+		// The group search of a row being added (TqGroups): a combobox that
+		// lists the groups matching what was typed, leaving out groups another
+		// row already links, with a count line under the matches.
+		// openspec/specs/per-group-theming/spec.md
+		function groupThemingPicker(index) {
+			var maxShown = 8
+			var block = document.createElement('span')
+			block.className = 'nldesign-group-theming-field'
+			var label = document.createElement('label')
+			label.className = 'nldesign-group-theming-field__label'
+			label.htmlFor = 'nldesign-group-theming-search-' + index
+			label.textContent = t('thematiq', 'Group')
+			var box = document.createElement('span')
+			box.className = 'nldesign-group-theming-search'
+			var icon = groupIcon('M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z')
+			icon.setAttribute('width', '16')
+			icon.setAttribute('height', '16')
+			icon.classList.add('nldesign-group-theming-search__icon')
+			var input = document.createElement('input')
+			input.type = 'search'
+			input.id = 'nldesign-group-theming-search-' + index
+			input.className = 'nldesign-group-theming-search__input'
+			input.setAttribute('data-field', 'group')
+			input.setAttribute('role', 'combobox')
+			input.setAttribute('autocomplete', 'off')
+			input.setAttribute('aria-autocomplete', 'list')
+			input.setAttribute('aria-expanded', 'false')
+			var listId = 'nldesign-group-theming-matches-' + index
+			input.setAttribute('aria-controls', listId)
+			var list = document.createElement('ul')
+			list.id = listId
+			list.className = 'nldesign-group-theming-search__list'
+			list.setAttribute('role', 'listbox')
+			list.setAttribute('aria-label', t('thematiq', 'Matching groups'))
+			list.hidden = true
+			box.append(icon, input, list)
+			block.append(label, box)
+
+			var current = groupThemingRows[index]
+			var chosen = groupThemingGroups.filter(function (g) {
+				return g.id === current.group
+			})[0]
+			if (chosen) {
+				input.value = chosen.displayName || chosen.id
+			}
+
+			var matches = []
+			var active = -1
+
+			function linkedElsewhere() {
+				return groupThemingRows
+					.filter(function (r, i) {
+						return i !== index
+					})
+					.map(function (r) {
+						return r.group
+					})
+			}
+
+			function close() {
+				list.hidden = true
+				box.classList.remove('nldesign-group-theming-search--open')
+				input.setAttribute('aria-expanded', 'false')
+				input.removeAttribute('aria-activedescendant')
+			}
+
+			function choose(group) {
+				groupThemingRows[index].group = group.id
+				input.value = group.displayName || group.id
+				close()
+				renderDelegationEditor()
+			}
+
+			function markActive() {
+				Array.prototype.forEach.call(
+					list.querySelectorAll('[role="option"]'),
+					function (li, i) {
+						li.setAttribute('aria-selected', i === active ? 'true' : 'false')
+					},
+				)
+				if (active >= 0) {
+					input.setAttribute('aria-activedescendant', listId + '-' + active)
+				} else {
+					input.removeAttribute('aria-activedescendant')
+				}
+			}
+
+			function open() {
+				var query = input.value.trim().toLowerCase()
+				var linked = linkedElsewhere()
+				var available = groupThemingGroups.filter(function (g) {
+					return linked.indexOf(g.id) === -1
+				})
+				matches = available.filter(function (g) {
+					return query === ''
+						|| g.id.toLowerCase().indexOf(query) !== -1
+						|| (g.displayName || '').toLowerCase().indexOf(query) !== -1
+				}).slice(0, maxShown)
+				active = matches.length > 0 ? 0 : -1
+				list.replaceChildren()
+				matches.forEach(function (g, i) {
+					var li = document.createElement('li')
+					li.id = listId + '-' + i
+					li.setAttribute('role', 'option')
+					li.className = 'nldesign-group-theming-search__option'
+					li.textContent = g.displayName || g.id
+					if (g.displayName && g.displayName !== g.id) {
+						li.title = g.id
+					}
+					// mousedown, so the choice lands before the input blurs.
+					li.addEventListener('mousedown', function (event) {
+						event.preventDefault()
+						choose(g)
+					})
+					list.appendChild(li)
+				})
+				var note = document.createElement('li')
+				note.setAttribute('role', 'none')
+				note.className = 'nldesign-group-theming-search__note'
+				note.textContent = n(
+					'thematiq',
+					'{shown} of %n group. Groups already linked are not listed.',
+					'{shown} of %n groups. Groups already linked are not listed.',
+					groupThemingGroups.length,
+					{ shown: matches.length },
+				)
+				list.appendChild(note)
+				list.hidden = false
+				box.classList.add('nldesign-group-theming-search--open')
+				input.setAttribute('aria-expanded', 'true')
+				markActive()
+			}
+
+			input.addEventListener('input', function () {
+				groupThemingRows[index].group = ''
+				open()
+			})
+			input.addEventListener('focus', open)
+			input.addEventListener('blur', close)
+			input.addEventListener('keydown', function (event) {
+				if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+					event.preventDefault()
+					if (list.hidden) {
+						open()
+						return
+					}
+					if (matches.length > 0) {
+						var step = event.key === 'ArrowDown' ? 1 : -1
+						active = (active + step + matches.length) % matches.length
+						markActive()
+					}
+				} else if (event.key === 'Enter') {
+					if (!list.hidden && active >= 0) {
+						event.preventDefault()
+						choose(matches[active])
+					}
+				} else if (event.key === 'Escape') {
+					if (!list.hidden) {
+						event.preventDefault()
+						close()
+					}
+				}
+			})
+
+			return { block: block, input: input }
+		}
+
 		// openspec/specs/per-group-theming/spec.md
 		function toGroupThemingRow(entry) {
 			return {
@@ -6763,6 +6958,25 @@
 		// POST the full ordered mapping and surface success/validation feedback.
 		function saveGroupTheming() {
 			var feedback = document.getElementById('nldesign-group-theming-feedback')
+			var unchosen = groupThemingRows.findIndex(function (row) {
+				return row.group === ''
+			})
+			if (unchosen !== -1) {
+				if (feedback !== null) {
+					feedback.textContent = t(
+						'thematiq',
+						'Choose a group for row {rank}.',
+						{ rank: unchosen + 1 },
+					)
+				}
+				var search = document.getElementById(
+					'nldesign-group-theming-search-' + unchosen,
+				)
+				if (search !== null) {
+					search.focus()
+				}
+				return
+			}
 			var payload = groupThemingRows.map(function (row) {
 				var entry = { group: row.group, tokenSet: row.tokenSet }
 				if (row.delegated === true) {
@@ -6846,16 +7060,165 @@
 		 * CUSTOM TOKEN SETS — upload / list / download / delete (eigen huisstijl)
 		 * ========================================================================== */
 
-		// Build the non-blocking warning banners for a token set, from the
-		// warnings carried on the `tokenSets` initial-state payload: the WCAG
-		// contrast findings and (a separate block, distinguished by
-		// `kind === 'incomplete'`) the vocabulary-completeness finding.
-		function buildTokenSetWarningsHtml(tokenSetId) {
-			return (
-				buildContrastWarningHtml(tokenSetId)
-				+ buildIncompleteWarningHtml(tokenSetId)
-				+ buildFontWarningHtml(tokenSetId)
-			)
+		// The apply dialog's notices as TqApplyTokenSet draws them: an icon and
+		// one paragraph each, the contrast findings first, then the incomplete set.
+		function buildApplyNotices(frame, tokenSetId, setName) {
+			var notices = []
+			var ts = tokenSetsData[tokenSetId]
+			var contrast = ((ts && ts.warnings) || []).filter(function (w) {
+				return w && w.kind !== 'incomplete' && w.kind !== 'font'
+			})
+			if (contrast.length > 0) {
+				var lines = contrast.map(function (w) {
+					if (w.unevaluated === true) {
+						return t(
+							'thematiq',
+							'{pair}: contrast could not be evaluated (non-literal color).',
+						).replace('{pair}', w.pair)
+					}
+					return t(
+						'thematiq',
+						'{pair}: contrast {ratio}:1 is below the WCAG 2.1 AA threshold of {threshold}:1.',
+					)
+						.replace('{pair}', w.pair)
+						.replace('{ratio}', w.ratio)
+						.replace('{threshold}', w.threshold)
+				})
+				lines.push(t('thematiq', 'You can still apply the set.'))
+				var contrastNotice = frame.notice(lines.join(' '), 'caution')
+				contrastNotice.setAttribute('role', 'alert')
+				contrastNotice.classList.add('thematiq-apply-notice--contrast')
+				notices.push(contrastNotice)
+			}
+			var incomplete = incompleteWarningFor(tokenSetId)
+			if (incomplete !== null) {
+				var h = frame.h
+				var paragraphs = []
+				var missing = incomplete.missing || []
+				if (missing.length > 0) {
+					var shown = missing.slice(0, INCOMPLETE_SAMPLE_LIMIT)
+					var line = h('span', {}, [
+						h('strong', { text: t('thematiq', 'Incomplete set.') }),
+						' '
+							+ n(
+								'thematiq',
+								'{name} does not set %n token the design system reads. It falls back to the Rijkshuisstijl:',
+								'{name} does not set %n tokens the design system reads. They fall back to the Rijkshuisstijl:',
+								missing.length,
+								{ name: setName },
+							)
+							+ ' ',
+					])
+					shown.forEach(function (name, index) {
+						if (index > 0) {
+							line.appendChild(document.createTextNode(', '))
+						}
+						line.appendChild(h('code', { text: name }))
+					})
+					line.appendChild(
+						document.createTextNode(
+							missing.length > shown.length ? ', …' : '.',
+						),
+					)
+					paragraphs.push(line)
+				}
+				if (incomplete.foreign && incomplete.foreign.length > 0) {
+					paragraphs.push(
+						h('span', {
+							text: t(
+								'thematiq',
+								'Declares {count} --nldesign-* name(s) no stylesheet reads: {tokens}',
+							)
+								.replace('{count}', incomplete.foreign.length)
+								.replace(
+									'{tokens}',
+									sampleTokenNames(incomplete.foreign),
+								),
+						}),
+					)
+				}
+				if (paragraphs.length > 0) {
+					notices.push(
+						h(
+							'div',
+							{
+								class:
+									'thematiq-admin-dialog__notice thematiq-admin-dialog__notice--info thematiq-apply-notice--incomplete',
+								role: 'alert',
+							},
+							[
+								frame.icon('info', 18),
+								h(
+									'div',
+									{ class: 'thematiq-apply-notice__lines' },
+									paragraphs,
+								),
+							],
+						),
+					)
+				}
+			}
+			return notices
+		}
+
+		// Column heads of the apply dialog's token table as the board draws them:
+		// the tick column named for screen readers only, the others sort the rows.
+		function makeApplyTableSortable(frame, table) {
+			var heads = table.querySelectorAll('thead th')
+			var tbody = table.querySelector('tbody')
+			var first = heads[0]
+			var label = first.textContent
+			first.textContent = ''
+			first.appendChild(frame.h('span', { class: 'hidden-visually', text: label }))
+			var state = { column: -1, ascending: true }
+			Array.prototype.forEach.call(heads, function (th, column) {
+				if (column === 0) {
+					return
+				}
+				var text = th.textContent
+				th.textContent = ''
+				th.setAttribute('aria-sort', 'none')
+				var button = frame.h(
+					'button',
+					{
+						type: 'button',
+						class: 'thematiq-apply-tokens__sort',
+						on: {
+							click: function () {
+								state.ascending =
+									state.column === column ? !state.ascending : true
+								state.column = column
+								var rows = Array.prototype.slice.call(tbody.rows)
+								rows.sort(function (a, b) {
+									var x = a.cells[column].textContent.trim()
+									var y = b.cells[column].textContent.trim()
+									var order = x.localeCompare(y, undefined, {
+										numeric: true,
+									})
+									return state.ascending ? order : -order
+								})
+								rows.forEach(function (row) {
+									tbody.appendChild(row)
+								})
+								Array.prototype.forEach.call(heads, function (other, i) {
+									if (i > 0) {
+										other.setAttribute(
+											'aria-sort',
+											i === column
+												? state.ascending
+													? 'ascending'
+													: 'descending'
+												: 'none',
+										)
+									}
+								})
+							},
+						},
+					},
+					[text, frame.icon('M7,10L12,15L17,10H7Z', 14)],
+				)
+				th.appendChild(button)
+			})
 		}
 
 		// Build the "this theme's typeface is not installed" banner. Empty for a
@@ -6921,95 +7284,6 @@
 						return '<li>' + escapeHtml(line) + '</li>'
 					})
 					.join('')
-				+ '</ul>'
-				+ '</div>'
-			)
-		}
-
-		// Build the "set does not define the vocabulary the theme reads" banner.
-		// Empty string for a complete set.
-		function buildIncompleteWarningHtml(tokenSetId) {
-			var warning = incompleteWarningFor(tokenSetId)
-			if (warning === null) {
-				return ''
-			}
-			var items = incompleteWarningLines(warning)
-				.map(function (line) {
-					return '<li>' + escapeHtml(line) + '</li>'
-				})
-				.join('')
-			return (
-				'<div class="nldesign-contrast-warning nldesign-contrast-warning--incomplete" role="alert">'
-				+ '<strong>'
-				+ escapeHtml(t('thematiq', 'Incomplete set'))
-				+ '</strong>'
-				+ '<p>'
-				+ escapeHtml(
-					t(
-						'thematiq',
-						'This set does not define every token the design system reads, so the missing ones fall back to the Rijkshuisstijl defaults instead of this brand.',
-					),
-				)
-				+ '</p>'
-				+ '<ul>'
-				+ items
-				+ '</ul>'
-				+ '</div>'
-			)
-		}
-
-		// Build the non-blocking contrast-warning banner for a token set, from the
-		// warnings carried on the `tokenSets` initial-state payload.
-		function buildContrastWarningHtml(tokenSetId) {
-			var ts = tokenSetsData[tokenSetId]
-			if (!ts || !ts.warnings || ts.warnings.length === 0) {
-				return ''
-			}
-			var items = ts.warnings
-				.filter(function (w) {
-					// The vocabulary and typeface findings travel on the same
-					// channel but have no contrast pair; each gets its own
-					// banner above.
-					return w && w.kind !== 'incomplete' && w.kind !== 'font'
-				})
-				.map(function (w) {
-					if (w.unevaluated === true) {
-						return (
-							'<li>'
-							+ escapeHtml(
-								t(
-									'thematiq',
-									'{pair}: contrast could not be evaluated (non-literal color).',
-								).replace('{pair}', w.pair),
-							)
-							+ '</li>'
-						)
-					}
-					return (
-						'<li>'
-						+ escapeHtml(
-							t(
-								'thematiq',
-								'{pair}: contrast {ratio}:1 is below the WCAG 2.1 AA threshold of {threshold}:1.',
-							)
-								.replace('{pair}', w.pair)
-								.replace('{ratio}', w.ratio)
-								.replace('{threshold}', w.threshold),
-						)
-						+ '</li>'
-					)
-				})
-				.join('')
-			if (items === '') {
-				return ''
-			}
-			return (
-				'<div class="nldesign-contrast-warning" role="alert">'
-				+ '<strong>'
-				+ escapeHtml(t('thematiq', 'WCAG 2.1 AA contrast warning'))
-				+ '</strong>'
-				+ '<ul>'
-				+ items
 				+ '</ul>'
 				+ '</div>'
 			)
