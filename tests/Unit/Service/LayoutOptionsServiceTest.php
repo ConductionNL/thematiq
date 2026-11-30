@@ -45,7 +45,7 @@ class LayoutOptionsServiceTest extends TestCase {
 	 *
 	 * @var array<int, string>
 	 */
-	private const SETS_WITH_LAYOUT = ['zuiddrecht', 'wilgenboom', 'vaartveld', 'esdoornveen', 'warmtepompacademie'];
+	private const SETS_WITH_LAYOUT = ['zuiddrecht', 'wilgenboom', 'vaartveld', 'esdoornveen', 'warmtepompacademie', 'kvk'];
 
 	/**
 	 * The stored app values, by key.
