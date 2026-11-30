@@ -4,6 +4,7 @@ Source Sans: Copyright 2010-2020 Adobe (http://www.adobe.com/), with Reserved Fo
 Source Sans Pro: Copyright 2010-2020 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'
 Open Sans: Copyright 2020 The Open Sans Project Authors (https://github.com/googlefonts/opensans)
 Lato: Copyright 2010-2011 by tyPoland Lukasz Dziedzic (team@latofonts.com) with Reserved Font Name "Lato"
+Carlito: Copyright 2013 The Carlito Project Authors (https://github.com/googlefonts/carlito)
 Roboto: Copyright 2011 The Roboto Project Authors (https://github.com/googlefonts/roboto-classic)
 IBM Plex Sans: Copyright 2017 IBM Corp. with Reserved Font Name "Plex" (https://github.com/IBM/plex)
 IBM Plex Mono: Copyright 2017 IBM Corp. with Reserved Font Name "Plex" (https://github.com/IBM/plex)
