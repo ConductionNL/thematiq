@@ -758,7 +758,7 @@
 			card.appendChild(bands)
 		}
 		var form = el('div', 'thematiq-preview-login__form')
-		form.appendChild(el('span', 'thematiq-preview__logo'))
+		form.appendChild(logoImage(false))
 		form.appendChild(el('span', 'thematiq-preview-login__field'))
 		form.appendChild(el('span', 'thematiq-preview-login__field'))
 		form.appendChild(el('span', 'thematiq-preview-login__button', tr('Log in')))

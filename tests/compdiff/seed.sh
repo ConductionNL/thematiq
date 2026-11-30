@@ -81,6 +81,15 @@ tour)
 	;;
 *)
 	api -X PUT "$BASE/ocs/v2.php/cloud/users/$NC_USER?format=json" -d 'key=language' -d 'value=en'
+	# The boards write dates day first ("2 March", "7 Oct 2026, 14:12"): the
+	# admin pages format dates in the user's Nextcloud locale, so the measuring
+	# user gets British English as locale (the language stays "en").
+	api -X PUT "$BASE/ocs/v2.php/cloud/users/$NC_USER?format=json" -d 'key=locale' -d 'value=en_GB'
+	# The boards draw the measuring user as Pieter Jansen, Communications
+	# adviser: TqLayout's workplace bar shows the name and the profile role, and
+	# a shorter name leaves room the board's bar does not have.
+	api -X PUT "$BASE/ocs/v2.php/cloud/users/$NC_USER?format=json" -d 'key=displayname' --data-urlencode 'value=Pieter Jansen'
+	api -X PUT "$BASE/ocs/v2.php/cloud/users/$NC_USER?format=json" -d 'key=role' --data-urlencode 'value=Communications adviser'
 	api -X DELETE "$BASE/ocs/v2.php/cloud/apps/firstrunwizard?format=json"
 	# Ten external apps: with the installed apps the menu holds more than nine
 	# entries, so it draws the More toggle and the tour its More step.
@@ -182,7 +191,44 @@ tour)
 	json gallery '{"enabled":true}'
 	json upstream-freshness '{"enabled":true}'
 	json custom-css '{"enabled":true,"css":"/* Campaign banner on the dashboard */\n.zd-banner {\n  border-top: 4px solid var(--nldesign-org-brand-accent);\n  background: var(--nldesign-org-campaign-surface);\n}\n"}'
-	json assistant-mark '{"enabled":true,"organisation":"Municipality of Zuiddrecht","logo":""}'
+	# TqAiAssistent draws the mark with the set's emblem, the address the
+	# capabilities name for it on this instance.
+	emblem=$(api "$BASE/ocs/v2.php/cloud/capabilities?format=json" |
+		python3 -c 'import json,sys; print(json.load(sys.stdin)["ocs"]["data"]["capabilities"].get("nldesign",{}).get("logos",{}).get("emblem",""))')
+	json assistant-mark '{"enabled":true,"organisation":"Municipality of Zuiddrecht","logo":"'"$emblem"'"}'
+	# TqMerkPerApp draws a mobile logo and a home screen icon (a square PNG of
+	# at least 120 px, written here), and a brand for Learniq and Portaliq when
+	# those apps are installed (a brand needs an installed app).
+	icon=$(mktemp --suffix=.png)
+	python3 - "$icon" <<'PY'
+import struct, sys, zlib
+w = h = 180
+row = b'\x00' + bytes((0x36, 0x69, 0xA5)) * w
+def chunk(kind, data):
+    return struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data))
+png = b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0))
+png += chunk(b'IDAT', zlib.compress(row * h)) + chunk(b'IEND', b'')
+open(sys.argv[1], 'wb').write(png)
+PY
+	api -F "file=@$DIR/img/logos/zuiddrecht-emblem.svg;type=image/svg+xml;filename=zuiddrecht-mobiel.svg" \
+		"$BASE/index.php/apps/thematiq/settings/workspace-icons/mobile-logo"
+	api -F "file=@$icon;type=image/png;filename=startscherm-180.png" \
+		"$BASE/index.php/apps/thematiq/settings/workspace-icons/touch-icon"
+	brands=$(api "$BASE/index.php/apps/thematiq/settings/app-brands")
+	for brand in 'learniq|wilgenboom|1' 'portaliq|custom-zuiddrecht-participation|0'; do
+		IFS='|' read -r app set small <<<"$brand"
+		grep -q "\"id\":\"$app\"" <<<"$brands" || continue
+		api -X POST "$BASE/index.php/apps/thematiq/settings/app-brands/$app" --data-urlencode "tokenSet=$set"
+		api -F "file=@$DIR/img/logos/zuiddrecht.svg;type=image/svg+xml;filename=groot.svg" \
+			"$BASE/index.php/apps/thematiq/settings/app-brands/$app/logo/large"
+		[ "$small" = 1 ] && api -F "file=@$DIR/img/logos/zuiddrecht-emblem.svg;type=image/svg+xml;filename=klein.svg" \
+			"$BASE/index.php/apps/thematiq/settings/app-brands/$app/logo/small"
+	done
+	rm -f "$icon"
+	# TqEmailDocumenten draws an uploaded document logo and an extra footer line.
+	api -F "file=@$DIR/img/logos/zuiddrecht.svg;type=image/svg+xml;filename=zuiddrecht-brief.svg" \
+		"$BASE/index.php/apps/thematiq/settings/document-style/logo"
+	json document-style '{"footerLine":"Gemeente Zuiddrecht, Postbus 100, 2990 AA Zuiddrecht, telefoon 14 078"}'
 	# TqEmailDocumenten draws the email template on (writes mail_template_class).
 	json email-theming '{"enabled":true,"orgName":"Municipality of Zuiddrecht","accessibilityUrl":"","privacyUrl":""}'
 	# TqEigenComponent draws a saved own component, the campaign banner, that
@@ -203,6 +249,10 @@ tour)
 		--data-urlencode 'groups[]=jongerenraad'
 	for group in woo-informatie jongerenraad; do
 		ocs users/anouk/subadmins --data-urlencode "groupid=$group"
+	done
+	# TqPersoonlijk is measured as Anouk: English, dates day first, as for the admin.
+	for setting in 'language|en' 'locale|en_GB'; do
+		api -X PUT "$BASE/ocs/v2.php/cloud/users/anouk?format=json" -d "key=${setting%%|*}" -d "value=${setting#*|}"
 	done
 	# The block's endpoints need the delegated setting (Administration privileges).
 	api -H 'Content-Type: application/json' -X POST "$BASE/index.php/apps/settings/settings/authorizedgroups/saveSettings" \

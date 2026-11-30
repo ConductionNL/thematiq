@@ -11,6 +11,23 @@
  * @spec openspec/changes/admin-pages-as-the-tq-boards/specs/admin-settings/spec.md
  */
 ;(function thematiqOwnSetsPanel() {
+	/**
+	 * The user's Nextcloud locale as a BCP 47 tag (en_GB -> en-GB), so dates
+	 * and numbers follow the locale set in Personal settings, not the browser.
+	 *
+	 * @return {string|undefined} The tag; undefined lets the browser decide.
+	 */
+	function userLocale() {
+		var root = document.documentElement
+		var tag = (root.getAttribute('data-locale') || root.lang || '')
+			.replace(/@.*/, '')
+			.replace(/_/g, '-')
+		try {
+			return tag !== '' ? Intl.getCanonicalLocales(tag)[0] : undefined
+		} catch (e) {
+			return undefined
+		}
+	}
 	var sets = null
 	var switches = []
 
@@ -82,11 +99,14 @@
 						var item = document.createElement('span')
 						item.className = 'thematiq-own-sets-panel__scheduled'
 						item.textContent = tr('Scheduled for {date}', {
-							date: new Date(entry.startAt).toLocaleDateString([], {
-								day: 'numeric',
-								month: 'short',
-								year: 'numeric',
-							}),
+							date: new Date(entry.startAt).toLocaleDateString(
+								userLocale(),
+								{
+									day: 'numeric',
+									month: 'short',
+									year: 'numeric',
+								},
+							),
 						})
 						cell.appendChild(item)
 					})
@@ -132,9 +152,7 @@
 			window.ThematiqPanels !== undefined
 			&& window.ThematiqPanels.current() === 'own-sets'
 		) {
-			var intro = document.querySelector(
-				'#thematiq-lead-line',
-			)
+			var intro = document.querySelector('#thematiq-lead-line')
 			if (intro !== null) {
 				intro.textContent = line()
 			}

@@ -11,6 +11,23 @@
  * @spec openspec/changes/admin-pages-as-the-tq-boards/specs/admin-settings/spec.md
  */
 ;(function thematiqContrastPanel() {
+	/**
+	 * The user's Nextcloud locale as a BCP 47 tag (en_GB -> en-GB), so dates
+	 * and numbers follow the locale set in Personal settings, not the browser.
+	 *
+	 * @return {string|undefined} The tag; undefined lets the browser decide.
+	 */
+	function userLocale() {
+		var root = document.documentElement
+		var tag = (root.getAttribute('data-locale') || root.lang || '')
+			.replace(/@.*/, '')
+			.replace(/_/g, '-')
+		try {
+			return tag !== '' ? Intl.getCanonicalLocales(tag)[0] : undefined
+		} catch (e) {
+			return undefined
+		}
+	}
 	var report = null
 
 	/**
@@ -57,13 +74,10 @@
 	 */
 	function ratio(value, digits) {
 		return (
-			Number(value).toLocaleString(
-				document.documentElement.lang || undefined,
-				{
-					minimumFractionDigits: digits,
-					maximumFractionDigits: digits,
-				},
-			) + ':1'
+			Number(value).toLocaleString(userLocale(), {
+				minimumFractionDigits: digits,
+				maximumFractionDigits: digits,
+			}) + ':1'
 		)
 	}
 
@@ -234,7 +248,9 @@
 		if (!count) {
 			return tr('None')
 		}
-		return count === 1 ? tr('1 token counted') : tr('{count} tokens counted', { count: count })
+		return count === 1
+			? tr('1 token counted')
+			: tr('{count} tokens counted', { count: count })
 	}
 
 	/**
@@ -256,17 +272,14 @@
 					|| meta.designSystem
 					|| '',
 			],
-			[
-				tr('Own adjustments'),
-				overridesLine(meta.overridesCount),
-			],
+			[tr('Own adjustments'), overridesLine(meta.overridesCount)],
 			[
 				tr('Made'),
 				made !== null && !isNaN(made.getTime())
-					? made.toLocaleString(
-							document.documentElement.lang || undefined,
-							{ dateStyle: 'medium', timeStyle: 'short' },
-						)
+					? made.toLocaleString(userLocale(), {
+							dateStyle: 'medium',
+							timeStyle: 'short',
+						})
 					: '',
 			],
 		]
@@ -316,9 +329,7 @@
 			window.ThematiqPanels !== undefined
 			&& window.ThematiqPanels.current() === 'contrast'
 		) {
-			var intro = document.querySelector(
-				'#thematiq-lead-line',
-			)
+			var intro = document.querySelector('#thematiq-lead-line')
 			if (intro !== null) {
 				intro.textContent = line()
 			}
