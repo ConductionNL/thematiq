@@ -12,15 +12,35 @@
 #                    two deprecations (TqEigenTokens), and the gallery, daily
 #                    token check, custom CSS and assistant mark switched on
 #                    (TqGalerij, TqEigenCss, TqAiAssistent), and the email
-#                    template (TqEmailDocumenten). Run before runall.sh.
+#                    template (TqEmailDocumenten), and four groups mapped to a
+#                    set, two delegated to the subadmin Anouk Bakker (TqGroepen,
+#                    TqPersoonlijk). Run before runall.sh.
 #   seed.sh font     an uploaded font "Zuiddrecht Text" (TqLettertypen). An
 #                    uploaded font becomes the body face of EVERY page, so it
 #                    skews every other board: measure TqLettertypen on its own.
 #   seed.sh unfont   removes that font again.
+#   seed.sh tour     resets the apps menu tour for the measuring user, so the
+#                    next waffle click starts it at step 1. Run it before EACH
+#                    TqMenuRondleiding* row (COMPDIFF_HEALTH can run it): a
+#                    measured tour is marked seen, and a tour left halfway
+#                    leaves a progress key that a reset of the seen version
+#                    alone does not clear.
+#
+# The default run also sets the measuring user's language to plain English
+# ("en"). thematiq ships no en_GB catalogue, so for an en_GB user Nextcloud
+# picks thematiq's server-side language from the browser, and compdiff's
+# browser asks for Dutch: the tour, the menu labels and aria-labels such as
+# "Actions for Zuiddrecht koningsdag" then come out in Dutch. The tour boards
+# no longer pair, and TqEigenSets' first click finds nothing.
+#
+# It also fills the apps menu with ten external apps, as the boards draw a full
+# menu. The tour leaves out the steps for parts that are not drawn: with nine
+# apps or fewer there is no More toggle, the tour has six steps instead of
+# seven, and every later tour row lands one step ahead of its board.
 #
 # The font file is a bundled WOFF2 under another name.
 #
-# Usage: BASE=http://localhost:8095 NC_USER=admin NC_PASS=admin tests/compdiff/seed.sh [font|unfont]
+# Usage: BASE=http://localhost:8095 NC_USER=admin NC_PASS=admin tests/compdiff/seed.sh [font|unfont|tour]
 set -euo pipefail
 BASE=${BASE:-http://localhost:8080}
 NC_USER=${NC_USER:-admin}
@@ -37,8 +57,35 @@ font)
 unfont)
 	api -X DELETE "$BASE/index.php/apps/thematiq/settings/fonts/custom-zuiddrecht-text"
 	;;
+tour)
+	for key in apps_menu_walkthrough_seen_version apps_menu_walkthrough_seen_version-progress; do
+		api -X PUT "$BASE/index.php/apps/thematiq/api/preferences/$key" -d 'value='
+	done
+	;;
 *)
+	api -X PUT "$BASE/ocs/v2.php/cloud/users/$NC_USER?format=json" -d 'key=language' -d 'value=en'
+	# Ten external apps: with the installed apps the menu holds more than nine
+	# entries, so it draws the More toggle and the tour its More step.
+	apps='{"settings":{"externalApps":['
+	n=0
+	for app in 'dossiq|Dossiq|Cases and Woo|building' 'pipelinq|Pipelinq|Customer contact|link' \
+		'decidiq|Decidiq|Decision-making|book' 'learniq|Learniq|Education|book' \
+		'portaliq|Portaliq|Website and My environment|globe' 'opencatalogi|Opencatalogi|Publications|news' \
+		'planninq|Planninq|Planning|chart' 'filinq|Filinq|Documents|link' \
+		'integriq|Integriq|Integrations|globe' 'humaniq|Humaniq|People|building'; do
+		IFS='|' read -r id title payoff icon <<<"$app"
+		[ "$n" -gt 0 ] && apps+=','
+		apps+="{\"id\":\"zd-$id\",\"title\":\"$title\",\"payoff\":\"$payoff\",\"url\":\"https://example.org/$id\",\"icon\":{\"library\":\"$icon\"},\"visible\":true,\"order\":$n}"
+		n=$((n + 1))
+	done
+	api -H 'Content-Type: application/json' -X POST "$BASE/index.php/apps/thematiq/app-menu/defaults" -d "$apps]}}" >/dev/null
 	api -X POST "$BASE/index.php/apps/thematiq/settings/tokenset" -d 'tokenSet=zuiddrecht'
+	# TqTheming draws "Keep the Nextcloud theme in line with the set" on, and the
+	# boards' head and drawings carry the organisation's name.
+	api -H 'Content-Type: application/json' -X POST "$BASE/index.php/apps/thematiq/settings/core-theming-follows" \
+		-d '{"follows":true}'
+	api -X POST "$BASE/index.php/apps/theming/ajax/updateStylesheet" \
+		--data-urlencode 'setting=name' --data-urlencode 'value=Municipality of Zuiddrecht'
 	api -X POST "$BASE/index.php/apps/thematiq/settings/tokensets/from-colours" \
 		--data-urlencode 'name=Zuiddrecht koningsdag' \
 		--data-urlencode 'primary=#E17000' \
@@ -89,5 +136,28 @@ unfont)
 	json assistant-mark '{"enabled":true,"organisation":"Municipality of Zuiddrecht","logo":""}'
 	# TqEmailDocumenten draws the email template on (writes mail_template_class).
 	json email-theming '{"enabled":true,"orgName":"Municipality of Zuiddrecht","accessibilityUrl":"","privacyUrl":""}'
+	# TqGroepen draws four mapped groups, the first two delegated. TqPersoonlijk is
+	# the subadmin of those two: Anouk Bakker, measured with --login groupadmin
+	# (COMPDIFF_GROUPADMIN_USER=anouk, COMPDIFF_GROUPADMIN_PASSWORD=$GROUPADMIN_PASS).
+	GROUPADMIN_PASS=${GROUPADMIN_PASS:-Zuiddrecht-groepen-2026}
+	ocs() { api -X POST "$BASE/ocs/v2.php/cloud/$1?format=json" "${@:2}"; }
+	for group in 'woo-informatie|Woo and information' 'jongerenraad|Youth council' \
+		'participatie|Participation team' 'toegankelijkheid|Accessibility'; do
+		ocs groups --data-urlencode "groupid=${group%%|*}" --data-urlencode "displayname=${group#*|}"
+	done
+	ocs users --data-urlencode 'userid=anouk' --data-urlencode "password=$GROUPADMIN_PASS" \
+		--data-urlencode 'displayName=Anouk Bakker' --data-urlencode 'groups[]=woo-informatie' \
+		--data-urlencode 'groups[]=jongerenraad'
+	for group in woo-informatie jongerenraad; do
+		ocs users/anouk/subadmins --data-urlencode "groupid=$group"
+	done
+	# The block's endpoints need the delegated setting (Administration privileges).
+	api -H 'Content-Type: application/json' -X POST "$BASE/index.php/apps/settings/settings/authorizedgroups/saveSettings" \
+		-d '{"newGroups":[{"gid":"woo-informatie"},{"gid":"jongerenraad"}],"class":"OCA\\Thematiq\\Settings\\GroupHouseStyle"}'
+	json group-theming '{"mapping":[
+		{"group":"woo-informatie","tokenSet":"zuiddrecht","delegated":true,"allowedTokenSets":["zuiddrecht","hoog-contrast"]},
+		{"group":"jongerenraad","tokenSet":"custom-zuiddrecht-elections","delegated":true,"allowedTokenSets":["zuiddrecht","custom-zuiddrecht-elections"]},
+		{"group":"participatie","tokenSet":"custom-zuiddrecht-koningsdag"},
+		{"group":"toegankelijkheid","tokenSet":"hoog-contrast"}]}'
 	;;
 esac

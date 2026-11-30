@@ -869,6 +869,10 @@
 				'thematiq-layout-panel__preview--login',
 			),
 		)
+		// The entries to sibling panels close the aside, after the login card.
+		aside.querySelectorAll('.thematiq-panel__entry').forEach(function (card) {
+			aside.appendChild(card)
+		})
 	}
 
 	/**

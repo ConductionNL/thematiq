@@ -279,4 +279,48 @@ class CustomOverridesServicePerSetTest extends TestCase {
 			haystack: (string)file_get_contents($this->appDir . '/css/custom-overrides.css')
 		);
 	}//end testOverridesLiveInTheFileAndNeverInAppConfig()
+
+	/**
+	 * A colour token nobody overrode gets the dark value the active set's dark
+	 * variant gives the token it maps to; an override's derived value wins over it.
+	 *
+	 * @return void
+	 */
+	public function testTheDarkValueOfATokenNobodyOverrodeComesFromTheSetsDarkVariant(): void {
+		$this->values['token_set'] = 'zuiddrecht';
+		$dark = $this->service->derivedDark();
+
+		self::assertSame(expected: '#1d1f23', actual: ($dark['--color-background-hover'] ?? null));
+		self::assertSame(expected: '#24272d', actual: ($dark['--color-border'] ?? null));
+		self::assertArrayNotHasKey(key: '--border-radius', array: $dark);
+
+		$this->service->write(tokens: ['--color-background-hover' => '#e0e0e0']);
+		$derived = $this->service->derivedDark()['--color-background-hover'];
+		self::assertNotSame(expected: '#1d1f23', actual: $derived);
+	}//end testTheDarkValueOfATokenNobodyOverrodeComesFromTheSetsDarkVariant()
+
+	/**
+	 * A service built without the set lookup knows no set, so only overrides get one.
+	 *
+	 * @return void
+	 */
+	public function testWithoutTheSetLookupOnlyOverridesGetADarkValue(): void {
+		$parser = new CssParserService();
+		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager->method('getAppPath')->willReturn($this->appDir);
+		$service = new CustomOverridesService(
+			storage: new OverridesStorage(
+				store: new DirectoryRuntimeFileStore(root: $this->appDir),
+				cssParser: $parser,
+				darkPalette: new DarkPaletteService(
+					contrast: new ContrastService(),
+					parser: $parser,
+					appManager: $appManager,
+					logger: $this->createMock(originalClassName: LoggerInterface::class)
+				)
+			)
+		);
+
+		self::assertSame(expected: [], actual: $service->derivedDark());
+	}//end testWithoutTheSetLookupOnlyOverridesGetADarkValue()
 }//end class

@@ -1002,6 +1002,11 @@
 	min-width: 104px;
 	margin: 0;
 }
+/* A known dark value is a colour: swatch and field, as wide as the light one. */
+.nldesign-token-dark--known .nldesign-dark-text {
+	flex: none;
+	width: 104px;
+}
 .nldesign-duration-input,
 .nldesign-easing-input,
 .nldesign-easing-custom {

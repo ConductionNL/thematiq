@@ -140,30 +140,6 @@ html[data-thematiq-open-panel='layout'] .thematiq-lead-line {
 	border-bottom: 1px solid var(--color-border);
 }
 
-/* The panels of the open tab, in a row under the strip (page-header.php): the one
- * open is marked as the current page. */
-.thematiq-subtabs {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 8px 24px;
-	margin: 12px 27px 0;
-}
-
-.thematiq-subtabs[hidden] {
-	display: none;
-}
-
-.thematiq-subtabs .thematiq-subtabs__link {
-	color: var(--color-text-maxcontrast);
-	font-size: 14px;
-	font-weight: 500;
-}
-
-.thematiq-subtabs .thematiq-subtabs__link[aria-current='page'] {
-	color: var(--color-main-text);
-	font-weight: 700;
-}
-
 #thematiq-tabs .thematiq-tabs__tab {
 	--nldesign-component-button-font-weight: 500;
 	--nldesign-component-button-border-radius: 0;
@@ -483,7 +459,7 @@ html[data-thematiq-open-panel]
 }
 
 /* TqBeheerLetters draws the lettering tab's card titles at 17px. */
-#nldesign-settings :is(.thematiq-lettering-card, .thematiq-dark-card) h2.thematiq-card__title {
+#nldesign-settings :is(.thematiq-lettering-card, .thematiq-fonts-card, .thematiq-dark-card, .thematiq-contrast-card) h2.thematiq-card__title {
 	font-size: 17px !important;
 }
 
@@ -1197,6 +1173,31 @@ html[data-thematiq-open-panel]
 .thematiq-card__lead {
 	color: var(--color-text-maxcontrast);
 	font-size: 14px;
+}
+
+/* A card's buttons, such as the Fonts card's two ways in to the Fonts panel. */
+#nldesign-settings .thematiq-card__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+#nldesign-settings .thematiq-card__actions .button {
+	display: inline-flex;
+	align-items: center;
+	box-sizing: border-box;
+	height: 40px;
+	min-height: 40px;
+	margin: 0;
+	padding: 0 16px;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+#nldesign-settings .thematiq-card__actions .button:not(.primary) {
+	border: 1px solid var(--color-border-dark);
+	background: var(--color-main-background);
+	color: var(--color-main-text);
 }
 
 /* An option in a card: the 14px label over a 40px select, or a box beside its words. */

@@ -25,7 +25,7 @@ const TABS = [
 	['log', 'Changes'],
 ]
 
-// The rows under the strip, as page-header.php draws them: tab => [landing, panels].
+// The hidden panel lists of page-header.php: tab => [landing, panels].
 const ROWS = {
 	general: ['', ['set']],
 	sets: ['own-sets', ['own-sets', 'gallery', 'switches', 'bundle']],
@@ -52,13 +52,12 @@ const PAGE = `
 		${Object.entries(ROWS)
 			.map(
 				([tab, [landing, panels]]) =>
-					`<nav class="thematiq-subtabs" data-thematiq-subtabs="${tab}" hidden>${panels
-						.map((panel) =>
-							panels.length > 1
-								? `<a id="thematiq-subtab-${panel}" data-thematiq-subtab="${panel}" href="#${panel === landing ? tab : panel}">${panel}</a>`
-								: `<span data-thematiq-subtab="${panel}" hidden></span>`,
+					`<div data-thematiq-subtabs="${tab}" hidden>${panels
+						.map(
+							(panel) =>
+								`<span id="thematiq-subtab-${panel}" data-thematiq-subtab="${panel}"${panel === landing ? ' data-thematiq-landing' : ''} hidden></span>`,
 						)
-						.join('')}</nav>`,
+						.join('')}</div>`,
 			)
 			.join('')}
 		<div id="settings-admin-theming">Name, colour and logo of Nextcloud</div>
@@ -225,45 +224,13 @@ describe('tabs of the Theming page', () => {
 		expect(selected()).toEqual([tab])
 	})
 
-	it('shows only the row of the open tab and marks the open panel in it', async () => {
+	it('draws no row of panel links: every list stays hidden', async () => {
 		await load('#fonts')
+		hashTo('#sets')
 
 		const rows = [...document.querySelectorAll('[data-thematiq-subtabs]')]
-		expect(
-			rows
-				.filter((row) => row.hidden === false)
-				.map((row) => row.dataset.thematiqSubtabs),
-		).toEqual(['typography'])
-		expect(
-			document
-				.querySelector('[data-thematiq-subtab="fonts"]')
-				.getAttribute('aria-current'),
-		).toBe('page')
-
-		hashTo('#sets')
-		expect(
-			rows
-				.filter((row) => row.hidden === false)
-				.map((row) => row.dataset.thematiqSubtabs),
-		).toEqual(['sets'])
-		expect(
-			document
-				.querySelector('[data-thematiq-subtab="own-sets"]')
-				.getAttribute('aria-current'),
-		).toBe('page')
-		expect(
-			document
-				.querySelector('[data-thematiq-subtab="fonts"]')
-				.hasAttribute('aria-current'),
-		).toBe(false)
-	})
-
-	it('hides the row of a tab with one panel', async () => {
-		await load('#log')
-
-		expect(document.querySelector('[data-thematiq-subtabs="log"]').hidden).toBe(
-			true,
-		)
+		expect(rows.filter((row) => row.hidden === false)).toEqual([])
+		expect(document.querySelector('[data-thematiq-subtabs] a')).toBeNull()
 	})
 
 	it('gives a token set panel (#set/<id>) to General', async () => {
