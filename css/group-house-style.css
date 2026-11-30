@@ -1,7 +1,7 @@
 /**
  * House style of my groups (js/admin-group-house-style.js): the group's sets as rows with a
  * swatch, the name and a contrast pill. In the personal Appearance section the block is drawn
- * as the TqPersoonlijk board's: a title with the thematiq chip and each group as a card.
+ * as the TqPersonal board's: a title with the thematiq chip and each group as a card.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -145,7 +145,7 @@
 	min-height: 40px;
 	padding: 4px 10px;
 	border-radius: 8px;
-	/* TqPersoonlijk sets the rows on the page's own ground: no box of their own. */
+	/* TqPersonal sets the rows on the page's own ground: no box of their own. */
 	background: transparent;
 }
 

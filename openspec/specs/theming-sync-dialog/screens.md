@@ -1,3 +1,3 @@
 # Screens
 
-- TqThemingBijwerken https://identity.conduction.nl/screens/board?id=thematiq/TqThemingBijwerken
+- TqUpdateTheming https://identity.conduction.nl/screens/board?id=thematiq/TqUpdateTheming

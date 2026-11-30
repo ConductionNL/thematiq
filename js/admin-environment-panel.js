@@ -1,5 +1,5 @@
 /**
- * Environment marker (the TqOmgevingsmarkering board), the panel of the
+ * Environment marker (the TqEnvironmentMarker board), the panel of the
  * Theming page at #environment. The environment is read-only and the template
  * writes everything the panel says about it; this script puts the template's
  * line in the header and gives the three marker previews the set's emblem, as the top bar has it.
@@ -41,7 +41,7 @@
 	}
 
 	/**
-	 * Draw the emblem in the marker previews, as the TqOmgevingsmarkering board
+	 * Draw the emblem in the marker previews, as the TqEnvironmentMarker board
 	 * does; without one they keep Nextcloud's logo.
 	 *
 	 * @spec openspec/specs/environment-marker/spec.md

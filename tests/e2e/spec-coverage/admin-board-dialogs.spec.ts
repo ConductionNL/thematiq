@@ -58,7 +58,7 @@ async function escapeReturnsFocus(page: Page, opener: Locator): Promise<void> {
 }
 
 test.describe('the dialogs of the admin Theming page', () => {
-	test('TqTerugNaarNextcloud opens from Back to Nextcloud, Cancel and Escape close it', async ({
+	test('TqBackToNextcloud opens from Back to Nextcloud, Cancel and Escape close it', async ({
 		page,
 	}) => {
 		await openAt(page)
@@ -79,7 +79,7 @@ test.describe('the dialogs of the admin Theming page', () => {
 		await escapeReturnsFocus(page, opener)
 	})
 
-	test('TqBasistokens unlocks the base tokens on confirm, and Escape leaves them locked', async ({
+	test('TqBaseTokens unlocks the base tokens on confirm, and Escape leaves them locked', async ({
 		page,
 	}) => {
 		await openAt(page)
@@ -103,7 +103,7 @@ test.describe('the dialogs of the admin Theming page', () => {
 		await expect(box).not.toBeChecked()
 	})
 
-	test('TqOverridesUploaden opens from Import, offers the file, and Escape closes it', async ({
+	test('TqUploadOverrides opens from Import, offers the file, and Escape closes it', async ({
 		page,
 	}) => {
 		await openAt(page)
@@ -115,7 +115,7 @@ test.describe('the dialogs of the admin Theming page', () => {
 		await escapeReturnsFocus(page, opener)
 	})
 
-	test('TqOverridesOpslaan or TqNieuwThema opens when an edited token is saved, and Escape keeps the edit unsaved', async ({
+	test('TqSaveOverrides or TqNewTheme opens when an edited token is saved, and Escape keeps the edit unsaved', async ({
 		page,
 	}) => {
 		await openAt(page)
@@ -143,7 +143,7 @@ test.describe('the dialogs of the admin Theming page', () => {
 		await field.dispatchEvent('input')
 		const save = page.locator('#nldesign-save-btn')
 		await save.click()
-		// On the stock theme the question is TqNieuwThema, on any other set TqOverridesOpslaan.
+		// On the stock theme the question is TqNewTheme, on any other set TqSaveOverrides.
 		const dialog = openDialog(page)
 		await expect(dialog).toBeVisible()
 		const stock =
@@ -160,7 +160,7 @@ test.describe('the dialogs of the admin Theming page', () => {
 		await expect(page.locator('#nldesign-save-status')).toHaveText(/unsaved/i)
 	})
 
-	test('TqTokenToevoegen and TqTokenUitfaseren add, deprecate, withdraw and remove an own token', async ({
+	test('TqAddToken and TqDeprecateToken add, deprecate, withdraw and remove an own token', async ({
 		page,
 		playwright,
 		baseURL,
@@ -193,7 +193,7 @@ test.describe('the dialogs of the admin Theming page', () => {
 			})
 			await expect(row).toBeVisible()
 
-			// Row actions sit behind the row's menu since TqEigenTokens (#2267).
+			// Row actions sit behind the row's menu since TqOwnTokens (#2267).
 			await row.getByRole('button', { name: 'Actions for ' + name }).click()
 			await row.getByRole('menuitem', { name: 'Deprecate ' + name }).click()
 			const deprecationDialog = page.locator('#nldesign-deprecation-dialog')
@@ -249,7 +249,7 @@ test.describe('the dialogs of the admin Theming page', () => {
 		}
 	})
 
-	test('TqVersieHerstellen opens from a version in the log, Cancel and Escape close it', async ({
+	test('TqRestoreVersion opens from a version in the log, Cancel and Escape close it', async ({
 		page,
 	}) => {
 		// The log answers with one version and its preview; the restore itself
@@ -307,7 +307,7 @@ test.describe('the dialogs of the admin Theming page', () => {
 		await escapeReturnsFocus(page, restore)
 	})
 
-	test('TqMerkenKiezen opens after uploading a file with several brands, and Escape imports nothing', async ({
+	test('TqChooseBrands opens after uploading a file with several brands, and Escape imports nothing', async ({
 		page,
 	}) => {
 		// The upload is answered here with two brands; nothing reaches the server.
@@ -346,7 +346,7 @@ test.describe('the dialogs of the admin Theming page', () => {
 		expect(uploads).toBe(1)
 	})
 
-	test('the font delete dialog (TqLettertypen) opens from Delete, and Cancel and Escape keep the font', async ({
+	test('the font delete dialog (TqFonts) opens from Delete, and Cancel and Escape keep the font', async ({
 		page,
 	}) => {
 		// The page's first reads come with its render; this test stubs one, so the page fetches.
@@ -391,7 +391,7 @@ test.describe('the dialogs of the admin Theming page', () => {
 		await escapeReturnsFocus(page, remove)
 	})
 
-	test('TqThemingBijwerken and TqNieuwThema close on Escape and give focus back', async ({
+	test('TqUpdateTheming and TqNewTheme close on Escape and give focus back', async ({
 		page,
 	}) => {
 		// Their real triggers apply a token set or save over the stock theme,

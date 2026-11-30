@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  *
- * Nextcloud's "page not found" page in the light workplace (the NietGevonden
+ * Nextcloud's "page not found" page in the light workplace (the NotFound
  * board): js/not-found.js writes the set's copy and links into the card.
  *
  * SPDX-License-Identifier: EUPL-1.2

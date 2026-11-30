@@ -1004,7 +1004,7 @@
 				'--prev-radius-pill': read('--border-radius-pill', '999px'),
 				// The page background BEHIND the content container — visible in
 				// the gap around it: the set's workspace surface when it has
-				// one (Zuiddrecht's grey, as TqComponenten draws it), else the
+				// one (Zuiddrecht's grey, as TqComponents draws it), else the
 				// plain colour.
 				'--prev-plain': read(
 					'--nldesign-component-content-surface-background-color',
@@ -3307,7 +3307,7 @@
 				+ escapeHtml(t('thematiq', 'Opacity'))
 				+ '</span>'
 				// The slider repeats the percent field beside it: one control for
-				// keyboard and screen reader users, as TqComponenten draws it.
+				// keyboard and screen reader users, as TqComponents draws it.
 				+ '<input type="range" class="nldesign-color-alpha" min="0" max="100" step="1" aria-hidden="true" tabindex="-1" data-token="'
 				+ escapeHtml(name)
 				+ '" value="'
@@ -5246,7 +5246,7 @@
 				],
 				t('thematiq', 'Choose and upload file'),
 				chooseFile,
-				// The board's upload icon (TqOverridesUploaden).
+				// The board's upload icon (TqUploadOverrides).
 				'M9,10V16H15V10H19L12,3L5,10H9M12,5.8L14.2,8H13V14H11V8H9.8L12,5.8M19,18H5V20H19V18Z',
 			)
 		}
@@ -6064,7 +6064,7 @@
 		}
 
 		// Build one labelled checkbox per app; checked means "themed".
-		// TqMerkPerApp draws the list open: a search field, the apps in three
+		// TqBrandPerApp draws the list open: a search field, the apps in three
 		// columns (the first 16, by name), and under it how many are shown and
 		// how many follow the house style, with Show more. The checkbox data
 		// model (one input[data-app-id] per app, checked === themed) is what
@@ -6282,10 +6282,17 @@
 				})
 
 			addBtn.addEventListener('click', function () {
-				var defaultGroup =
-					groupThemingGroups.length > 0 ? groupThemingGroups[0].id : ''
-				var defaultTokenSet =
-					groupThemingTokenSets.length > 0
+				// The group is searched for in the new row; it starts empty.
+				var defaultGroup = ''
+				// The new row starts on the default token set, as TqGroups draws.
+				var defaultSelect = document.getElementById('nldesign-token-set-select')
+				var defaultId = defaultSelect !== null ? defaultSelect.value : ''
+				var hasDefault = groupThemingTokenSets.some(function (ts) {
+					return ts.id === defaultId
+				})
+				var defaultTokenSet = hasDefault
+					? defaultId
+					: groupThemingTokenSets.length > 0
 						? groupThemingTokenSets[0].id
 						: ''
 				groupThemingRows.push({
@@ -6309,7 +6316,7 @@
 			saveBtn.addEventListener('click', saveGroupTheming)
 		}
 
-		// An inline 18 px icon, as the TqGroepen board draws its row buttons.
+		// An inline 18 px icon, as the TqGroups board draws its row buttons.
 		function groupIcon(d) {
 			var ns = 'http://www.w3.org/2000/svg'
 			var svg = document.createElementNS(ns, 'svg')
@@ -6356,32 +6363,23 @@
 				var rowEl = document.createElement('tr')
 				rowEl.className = 'nldesign-group-theming-row'
 
-				// A saved row names its group as text, as the TqGroepen board draws
-				// it (name over its id); only a row added in this session picks one.
-				var groupSelect = row.isNew === true
-					? document.createElement('select')
-					: document.createElement('input')
-				groupSelect.setAttribute('data-field', 'group')
-				groupSelect.setAttribute(
-					'aria-label',
-					t('thematiq', 'Group of row {rank}', { rank: index + 1 }),
-				)
+				// A saved row names its group as text, as the TqGroups board draws
+				// it (name over its id); only a row added in this session picks one,
+				// through a group search (a shared instance has hundreds of groups).
+				var groupSelect
 				var groupName = null
 				if (row.isNew === true) {
-					groupThemingGroups.forEach(function (g) {
-						var opt = document.createElement('option')
-						opt.value = g.id
-						opt.textContent = g.displayName || g.id
-						if (g.id === row.group) {
-							opt.selected = true
-						}
-						groupSelect.appendChild(opt)
-					})
-					groupSelect.addEventListener('change', function () {
-						groupThemingRows[index].group = groupSelect.value
-						renderDelegationEditor()
-					})
+					rowEl.classList.add('nldesign-group-theming-row--new')
+					var picker = groupThemingPicker(index)
+					groupSelect = picker.input
+					groupName = picker.block
 				} else {
+					groupSelect = document.createElement('input')
+					groupSelect.setAttribute('data-field', 'group')
+					groupSelect.setAttribute(
+						'aria-label',
+						t('thematiq', 'Group of row {rank}', { rank: index + 1 }),
+					)
 					groupSelect.type = 'hidden'
 					groupSelect.value = row.group
 					groupName = groupThemingNameBlock(row.group)
@@ -6417,7 +6415,11 @@
 					t('thematiq', 'Move mapping up'),
 				)
 				moveUpBtn.appendChild(groupIcon('M13,20H11V8L5.5,13.5L4.08,12.08L12,4.16L19.92,12.08L18.5,13.5L13,8V20Z'))
-				moveUpBtn.disabled = index === 0
+				// A row being added has no place in the order yet: it moves once saved.
+				var lastSaved = groupThemingRows.reduce(function (last, r, i) {
+					return r.isNew === true ? last : i
+				}, -1)
+				moveUpBtn.disabled = index === 0 || row.isNew === true
 				moveUpBtn.addEventListener('click', function () {
 					moveGroupThemingRow(index, -1)
 				})
@@ -6430,13 +6432,13 @@
 					t('thematiq', 'Move mapping down'),
 				)
 				moveDownBtn.appendChild(groupIcon('M11,4H13V16L18.5,10.5L19.92,11.92L12,19.84L4.08,11.92L5.5,10.5L11,16V4Z'))
-				moveDownBtn.disabled = index === groupThemingRows.length - 1
+				moveDownBtn.disabled = index >= lastSaved || row.isNew === true
 				moveDownBtn.addEventListener('click', function () {
 					moveGroupThemingRow(index, 1)
 				})
 
 				// The row's other actions behind one menu button, as the
-				// TqGroepen board draws it; Remove mapping is its item.
+				// TqGroups board draws it; Remove mapping is its item.
 				var menuToggle = document.createElement('button')
 				menuToggle.type = 'button'
 				menuToggle.className =
@@ -6495,12 +6497,30 @@
 				var rank = document.createElement('span')
 				rank.className = 'nldesign-group-theming-rank'
 				rank.textContent = String(index + 1)
-				groupCell.append(rank, groupName !== null ? groupName : groupSelect)
-				if (groupName !== null) {
+				groupCell.append(rank, groupName)
+				if (row.isNew !== true) {
 					groupCell.appendChild(groupSelect)
 				}
 				var setCell = document.createElement('td')
-				setCell.appendChild(tokenSetSelect)
+				if (row.isNew === true) {
+					// A new row labels its fields and says it is not saved yet,
+					// as TqGroups draws the row being added.
+					var setField = document.createElement('span')
+					setField.className = 'nldesign-group-theming-field'
+					var setLabel = document.createElement('label')
+					setLabel.className = 'nldesign-group-theming-field__label'
+					setLabel.htmlFor = 'nldesign-group-theming-set-' + index
+					setLabel.textContent = t('thematiq', 'Token set')
+					tokenSetSelect.id = 'nldesign-group-theming-set-' + index
+					tokenSetSelect.removeAttribute('aria-label')
+					var unsaved = document.createElement('span')
+					unsaved.className = 'nldesign-group-theming-field__unsaved'
+					unsaved.textContent = t('thematiq', 'New, not saved yet')
+					setField.append(setLabel, tokenSetSelect, unsaved)
+					setCell.appendChild(setField)
+				} else {
+					setCell.appendChild(tokenSetSelect)
+				}
 				var delegationCell = document.createElement('td')
 				delegationCell.appendChild(renderGroupDelegation(index))
 				var orderCell = document.createElement('td')
@@ -6543,6 +6563,173 @@
 		// A mapping entry as the list keeps it. Delegation (an administrator
 		// lets the group's subadmins choose from allowed sets) is optional:
 		// an entry without it reads as not delegated.
+		// The group search of a row being added (TqGroups): a combobox that
+		// lists the groups matching what was typed, leaving out groups another
+		// row already links, with a count line under the matches.
+		// openspec/specs/per-group-theming/spec.md
+		function groupThemingPicker(index) {
+			var maxShown = 8
+			var block = document.createElement('span')
+			block.className = 'nldesign-group-theming-field'
+			var label = document.createElement('label')
+			label.className = 'nldesign-group-theming-field__label'
+			label.htmlFor = 'nldesign-group-theming-search-' + index
+			label.textContent = t('thematiq', 'Group')
+			var box = document.createElement('span')
+			box.className = 'nldesign-group-theming-search'
+			var icon = groupIcon('M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z')
+			icon.setAttribute('width', '16')
+			icon.setAttribute('height', '16')
+			icon.classList.add('nldesign-group-theming-search__icon')
+			var input = document.createElement('input')
+			input.type = 'search'
+			input.id = 'nldesign-group-theming-search-' + index
+			input.className = 'nldesign-group-theming-search__input'
+			input.setAttribute('data-field', 'group')
+			input.setAttribute('role', 'combobox')
+			input.setAttribute('autocomplete', 'off')
+			input.setAttribute('aria-autocomplete', 'list')
+			input.setAttribute('aria-expanded', 'false')
+			var listId = 'nldesign-group-theming-matches-' + index
+			input.setAttribute('aria-controls', listId)
+			var list = document.createElement('ul')
+			list.id = listId
+			list.className = 'nldesign-group-theming-search__list'
+			list.setAttribute('role', 'listbox')
+			list.setAttribute('aria-label', t('thematiq', 'Matching groups'))
+			list.hidden = true
+			box.append(icon, input, list)
+			block.append(label, box)
+
+			var current = groupThemingRows[index]
+			var chosen = groupThemingGroups.filter(function (g) {
+				return g.id === current.group
+			})[0]
+			if (chosen) {
+				input.value = chosen.displayName || chosen.id
+			}
+
+			var matches = []
+			var active = -1
+
+			function linkedElsewhere() {
+				return groupThemingRows
+					.filter(function (r, i) {
+						return i !== index
+					})
+					.map(function (r) {
+						return r.group
+					})
+			}
+
+			function close() {
+				list.hidden = true
+				box.classList.remove('nldesign-group-theming-search--open')
+				input.setAttribute('aria-expanded', 'false')
+				input.removeAttribute('aria-activedescendant')
+			}
+
+			function choose(group) {
+				groupThemingRows[index].group = group.id
+				input.value = group.displayName || group.id
+				close()
+				renderDelegationEditor()
+			}
+
+			function markActive() {
+				Array.prototype.forEach.call(
+					list.querySelectorAll('[role="option"]'),
+					function (li, i) {
+						li.setAttribute('aria-selected', i === active ? 'true' : 'false')
+					},
+				)
+				if (active >= 0) {
+					input.setAttribute('aria-activedescendant', listId + '-' + active)
+				} else {
+					input.removeAttribute('aria-activedescendant')
+				}
+			}
+
+			function open() {
+				var query = input.value.trim().toLowerCase()
+				var linked = linkedElsewhere()
+				var available = groupThemingGroups.filter(function (g) {
+					return linked.indexOf(g.id) === -1
+				})
+				matches = available.filter(function (g) {
+					return query === ''
+						|| g.id.toLowerCase().indexOf(query) !== -1
+						|| (g.displayName || '').toLowerCase().indexOf(query) !== -1
+				}).slice(0, maxShown)
+				active = matches.length > 0 ? 0 : -1
+				list.replaceChildren()
+				matches.forEach(function (g, i) {
+					var li = document.createElement('li')
+					li.id = listId + '-' + i
+					li.setAttribute('role', 'option')
+					li.className = 'nldesign-group-theming-search__option'
+					li.textContent = g.displayName || g.id
+					if (g.displayName && g.displayName !== g.id) {
+						li.title = g.id
+					}
+					// mousedown, so the choice lands before the input blurs.
+					li.addEventListener('mousedown', function (event) {
+						event.preventDefault()
+						choose(g)
+					})
+					list.appendChild(li)
+				})
+				var note = document.createElement('li')
+				note.setAttribute('role', 'none')
+				note.className = 'nldesign-group-theming-search__note'
+				note.textContent = n(
+					'thematiq',
+					'{shown} of %n group. Groups already linked are not listed.',
+					'{shown} of %n groups. Groups already linked are not listed.',
+					groupThemingGroups.length,
+					{ shown: matches.length },
+				)
+				list.appendChild(note)
+				list.hidden = false
+				box.classList.add('nldesign-group-theming-search--open')
+				input.setAttribute('aria-expanded', 'true')
+				markActive()
+			}
+
+			input.addEventListener('input', function () {
+				groupThemingRows[index].group = ''
+				open()
+			})
+			input.addEventListener('focus', open)
+			input.addEventListener('blur', close)
+			input.addEventListener('keydown', function (event) {
+				if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+					event.preventDefault()
+					if (list.hidden) {
+						open()
+						return
+					}
+					if (matches.length > 0) {
+						var step = event.key === 'ArrowDown' ? 1 : -1
+						active = (active + step + matches.length) % matches.length
+						markActive()
+					}
+				} else if (event.key === 'Enter') {
+					if (!list.hidden && active >= 0) {
+						event.preventDefault()
+						choose(matches[active])
+					}
+				} else if (event.key === 'Escape') {
+					if (!list.hidden) {
+						event.preventDefault()
+						close()
+					}
+				}
+			})
+
+			return { block: block, input: input }
+		}
+
 		// openspec/specs/per-group-theming/spec.md
 		function toGroupThemingRow(entry) {
 			return {
@@ -6595,7 +6782,7 @@
 		}
 
 		// The allowed sets of a delegated row as pills under its toggle
-		// (TqGroepen); a locked row shows none.
+		// (TqGroups); a locked row shows none.
 		// openspec/specs/per-group-theming/spec.md
 		function renderAllowedPills(index, rowEl) {
 			var list = rowEl.querySelector('.nldesign-group-theming-allowed')
@@ -6769,6 +6956,25 @@
 		// POST the full ordered mapping and surface success/validation feedback.
 		function saveGroupTheming() {
 			var feedback = document.getElementById('nldesign-group-theming-feedback')
+			var unchosen = groupThemingRows.findIndex(function (row) {
+				return row.group === ''
+			})
+			if (unchosen !== -1) {
+				if (feedback !== null) {
+					feedback.textContent = t(
+						'thematiq',
+						'Choose a group for row {rank}.',
+						{ rank: unchosen + 1 },
+					)
+				}
+				var search = document.getElementById(
+					'nldesign-group-theming-search-' + unchosen,
+				)
+				if (search !== null) {
+					search.focus()
+				}
+				return
+			}
 			var payload = groupThemingRows.map(function (row) {
 				var entry = { group: row.group, tokenSet: row.tokenSet }
 				if (row.delegated === true) {
@@ -7144,7 +7350,7 @@
 		}
 
 		/**
-		 * The table of the tokens an upload reports on (TqSetUploaden): the token as the file
+		 * The table of the tokens an upload reports on (TqUploadSet): the token as the file
 		 * names it and what thematiq reports.
 		 *
 		 * @param {Array<{token: string, reason: string}>} rows The rows.
@@ -7175,7 +7381,7 @@
 		}
 
 		/**
-		 * A stored upload as the TqSetUploaden board draws it: the Uploaded pill with the file and
+		 * A stored upload as the TqUploadSet board draws it: the Uploaded pill with the file and
 		 * its package version, what was saved, the notices while reading, the warning pills and
 		 * the deprecations the file names.
 		 *
@@ -7398,7 +7604,7 @@
 		}
 
 		/**
-		 * A refused upload as the TqSetUploaden board draws it: Refused file, the file and its
+		 * A refused upload as the TqUploadSet board draws it: Refused file, the file and its
 		 * status with Nothing was saved, the reason, and the tokens the response names.
 		 *
 		 * @param {object} model The model from ThematiqUploadResult.refused().
@@ -7905,7 +8111,7 @@
 		}
 
 		/**
-		 * The brand picker after a multi-brand upload, as the TqMerkenKiezen board
+		 * The brand picker after a multi-brand upload, as the TqChooseBrands board
 		 * draws it (openspec/specs/multi-brand-token-sources): a dialog with one
 		 * labelled checkbox per brand, all ticked, with its token count and group.
 		 * Import repeats the upload with the chosen brands; Cancel, Escape and
@@ -8684,7 +8890,7 @@
 				})
 		}
 
-		// As TqEigenSets draws it: the admin dialog with the panel as eyebrow,
+		// As TqOwnSets draws it: the admin dialog with the panel as eyebrow,
 		// the set in the title and a red Delete token set, like Delete font.
 		function deleteCustomSet(id, name) {
 			var frame = window.ThematiqAdminDialog
@@ -9083,7 +9289,7 @@
 		}
 
 		/**
-		 * A font as the TqLettertypen board draws it: its name and where it
+		 * A font as the TqFonts board draws it: its name and where it
 		 * comes from, a sample in the font, its licence, what it does now, and
 		 * what can be done with it. Text only, never markup.
 		 *
@@ -9524,7 +9730,7 @@
 					restoreBtn.type = 'button'
 					restoreBtn.className = 'nldesign-audit-restore'
 					restoreBtn.title = t('thematiq', 'Restore')
-					// The icon inline, as the TqLogboek board draws its row button.
+					// The icon inline, as the TqLog board draws its row button.
 					var restoreSvg = document.createElementNS(
 						'http://www.w3.org/2000/svg',
 						'svg',
@@ -9611,6 +9817,55 @@
 		}
 
 		/**
+		 * The name a setting has on the page, for a field of a version preview
+		 * (ThemeVersionRestoreService); an unknown field keeps its key.
+		 *
+		 * @param {string} field The field.
+		 * @return {string} The label.
+		 */
+		function versionFieldLabel(field) {
+			var labels = {
+				tokenSet: t('thematiq', 'Token set'),
+				hideSlogan: t('thematiq', 'Hide the Nextcloud slogan'),
+				showMenuLabels: t(
+					'thematiq',
+					'Show text labels in app menu (hide icons)',
+				),
+				primaryDrivesComponents: t(
+					'thematiq',
+					'Primary colour drives the components',
+				),
+				upstreamFreshnessEnabled: t(
+					'thematiq',
+					'Check daily for new tokens (via api.github.com)',
+				),
+				disabledApps: t('thematiq', 'Theme per app'),
+				scheduledSwitches: t('thematiq', 'Scheduled switches'),
+				emailFooter: t('thematiq', 'Email footer'),
+			}
+			return Object.prototype.hasOwnProperty.call(labels, field)
+				? labels[field]
+				: field
+		}
+
+		/**
+		 * A value of a version preview as people read it: the email footer by
+		 * its organisation name, anything else as the log shows it.
+		 *
+		 * @param {string} field The field.
+		 * @param {*} value The value.
+		 * @return {string} The value.
+		 */
+		function versionFieldValue(field, value) {
+			if (field === 'emailFooter' && value !== null && typeof value === 'object') {
+				return typeof value.orgName === 'string' && value.orgName !== ''
+					? value.orgName
+					: '—'
+			}
+			return auditFormat.formatAuditValue(value)
+		}
+
+		/**
 		 * Describe a version preview for the dialog: the changes as lines, and
 		 * the fonts that are no longer uploaded.
 		 *
@@ -9621,14 +9876,23 @@
 		function describeVersionPreview(preview) {
 			var lines = []
 			;(preview.changes || []).forEach(function (change) {
+				if (change.field === 'customOverridesCss') {
+					lines.push(
+						t(
+							'thematiq',
+							'Custom token overrides: the ones of this version replace the current ones',
+						),
+					)
+					return
+				}
 				lines.push(
 					t(
 						'thematiq',
 						'{field}: {from} becomes {to}',
 						{
-							field: change.field,
-							from: auditFormat.formatAuditValue(change.from),
-							to: auditFormat.formatAuditValue(change.to),
+							field: versionFieldLabel(change.field),
+							from: versionFieldValue(change.field, change.from),
+							to: versionFieldValue(change.field, change.to),
 						},
 						undefined,
 						{ escape: false },
@@ -9674,7 +9938,7 @@
 		}
 
 		/**
-		 * Restore this version? (the TqVersieHerstellen board): what changes, the
+		 * Restore this version? (the TqRestoreVersion board): what changes, the
 		 * fonts that stay on the default, and that restoring is itself a version.
 		 * Nothing is written until Restore version is pressed.
 		 *
@@ -9928,7 +10192,7 @@
 		}
 
 		/**
-		 * The scheduled switches panel (TqWissels): status, cron warning, plan form and
+		 * The scheduled switches panel (TqSwitches): status, cron warning, plan form and
 		 * the list with a cancel button per switch. Times are entered and
 		 * shown in the browser's time zone and sent as UTC.
 		 *
@@ -9954,7 +10218,7 @@
 
 			/**
 			 * The line under Now active while no switch runs: what the next
-			 * planned switch does, as TqWissels writes it, or that none runs.
+			 * planned switch does, as TqSwitches writes it, or that none runs.
 			 *
 			 * @param {object} status The switch status.
 			 * @param {Array<object>} switches The switches.
@@ -10135,7 +10399,7 @@
 					var set = document.createElement('span')
 					set.className = 'thematiq-switches-panel__set'
 					// The set's own primary colour before its name, as the
-					// TqWissels board draws it.
+					// TqSwitches board draws it.
 					var swatch = document.createElement('span')
 					swatch.className = 'thematiq-switches-panel__swatch'
 					swatch.setAttribute('aria-hidden', 'true')
@@ -10172,7 +10436,7 @@
 						state.appendChild(reason)
 					}
 					// The row's actions behind one menu button, as the
-					// TqWissels board draws it; Cancel switch is its item.
+					// TqSwitches board draws it; Cancel switch is its item.
 					var actions = document.createElement('td')
 					actions.className = 'thematiq-token-sets__actions'
 					var toggle = document.createElement('button')

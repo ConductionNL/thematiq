@@ -1,5 +1,5 @@
 /**
- * Theme gallery and updates (the TqGalerij board), the panel of the Theming
+ * Theme gallery and updates (the TqGallery board), the panel of the Theming
  * page at #gallery. js/admin.js loads the gallery and the upstream check and
  * sends what it loaded as `thematiq:gallery` and `thematiq:upstream-freshness`;
  * this script says in the header whether the gallery is on, how many house

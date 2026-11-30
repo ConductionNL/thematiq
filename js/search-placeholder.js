@@ -1,5 +1,5 @@
 /**
- * The words in the top bar's search field, per app (the DqKop board:
+ * The words in the top bar's search field, per app (the DqHeader board:
  * "Zoek zaken, documenten of contacten").
  *
  * Loaded only when SearchPlaceholderService found words for the app being

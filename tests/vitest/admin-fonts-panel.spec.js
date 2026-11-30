@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  *
- * The Fonts panel (js/admin-fonts-panel.js, the TqLettertypen board): the
+ * The Fonts panel (js/admin-fonts-panel.js, the TqFonts board): the
  * header line from the uploaded fonts, and the Upload font button.
  *
  * SPDX-License-Identifier: EUPL-1.2

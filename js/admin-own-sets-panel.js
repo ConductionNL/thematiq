@@ -1,5 +1,5 @@
 /**
- * Own token sets (the TqEigenSets board), the panel of the Theming page at
+ * Own token sets (the TqOwnSets board), the panel of the Theming page at
  * #own-sets. js/admin.js uploads, creates, lists and deletes the sets and
  * sends the list as `thematiq:custom-sets`; this script writes the counts,
  * the scheduled switches in the Used column and the contrast warnings in the
