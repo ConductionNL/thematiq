@@ -146,14 +146,10 @@
 	 * Stated in the SEMANTIC layer so the shared public bridge picks it up:
 	 * these are the tokens it reads to decide whether a header is light or
 	 * dark, and it takes the foreground from the matching `-text` token rather
-	 * than assuming one.
+	 * than assuming one. The header, navigation and footer values themselves
+	 * are set once, under THE WORKPLACE below.
 	 */
-	--nldesign-color-header-background: var(--c-white);
-	--nldesign-color-header-text: var(--c-blue-cobalt);
-	--nldesign-color-nav-background: var(--c-white);
 	--nldesign-color-nav-text: var(--c-blue-cobalt);
-	--nldesign-color-footer-background: var(--c-cobalt-900);
-	--nldesign-color-footer-text: var(--c-white);
 
 	/* Typography, spacing, radii, shadows — identity.conduction.nl */
 	--conduction-typography-font-family-body: 'Figtree', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -685,23 +681,23 @@
 	--conduction-new-card-shadow: none;
 	--conduction-new-card-shadow-hover: var(--shadow-2);
 
-	/* ================================================================ */
-	/* THE WORKPLACE — the Nextcloud-facing tokens.                       */
-	/*                                                                    */
-	/* The same decisions as conduction.nl, measured 2026-11-30 at 1440px: */
-	/* a 60px white bar over a 1px cobalt-100 rule, navigation in         */
-	/* cobalt-700 at 14px/500, headings in cobalt-900, body in cobalt-700, */
-	/* 11px mono eyebrows in cobalt-400 with an orange hexagon, cobalt     */
-	/* buttons on a 6px radius, white cards with a 1px cobalt-100 edge on  */
-	/* a 10px radius, cobalt-50 bands, a cobalt-900 footer. Orange is the  */
-	/* accent only: focus, counters, marks, never a surface (tokens.css:   */
-	/* at most 8% of the page).                                            */
-	/*                                                                    */
-	/* Neutrals are cobalt tints, not greys: that is what makes a          */
-	/* workplace on this set read as Conduction rather than as any blue    */
-	/* theme. Every text/ground pair below is listed in                    */
-	/* docs/reference/token-sets/conduction-new.md with its ratio.         */
-	/* ================================================================ */
+	/*
+	 * THE WORKPLACE: the Nextcloud-facing tokens.
+	 *
+	 * The same decisions as conduction.nl, measured 2026-11-30 at 1440px:
+	 * a 60px white bar over a 1px cobalt-100 rule, navigation in
+	 * cobalt-700 at 14px/500, headings in cobalt-900, body in cobalt-700,
+	 * 11px mono eyebrows in cobalt-400 with an orange hexagon, cobalt
+	 * buttons on a 6px radius, white cards with a 1px cobalt-100 edge on
+	 * a 10px radius, cobalt-50 bands, a cobalt-900 footer. Orange is the
+	 * accent only: focus, counters, marks, never a surface (tokens.css:
+	 * at most 8% of the page).
+	 *
+	 * Neutrals are cobalt tints, not greys: that is what makes a
+	 * workplace on this set read as Conduction rather than as any blue
+	 * theme. Every text/ground pair below is listed in
+	 * docs/reference/token-sets/conduction-new.md with its ratio.
+	 */
 
 	/* Primary: cobalt, and its two washes */
 	--nldesign-color-primary: var(--conduction-color-brand-primary);
