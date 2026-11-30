@@ -2286,7 +2286,9 @@ OC.L10N.register(
         "Reset the dark value of {label}": "Reset the dark value of {label}",
         "Your code reads %n token. A value from the token set is changed at the component or the token itself.": "Your code reads %n token. A value from the token set is changed at the component or the token itself.",
         "Your code reads %n tokens. A value from the token set is changed at the component or the token itself.": "Your code reads %n tokens. A value from the token set is changed at the component or the token itself.",
-        "_Your code reads %n token. A value from the token set is changed at the component or the token itself._::_Your code reads %n tokens. A value from the token set is changed at the component or the token itself._": ["Your code reads %n token. A value from the token set is changed at the component or the token itself.","Your code reads %n tokens. A value from the token set is changed at the component or the token itself."]
+        "_Your code reads %n token. A value from the token set is changed at the component or the token itself._::_Your code reads %n tokens. A value from the token set is changed at the component or the token itself._": ["Your code reads %n token. A value from the token set is changed at the component or the token itself.","Your code reads %n tokens. A value from the token set is changed at the component or the token itself."],
+        "Custom token overrides: the ones of this version replace the current ones": "Custom token overrides: the ones of this version replace the current ones",
+        "Primary colour drives the components": "Primary colour drives the components"
     },
     "nplurals=2; plural=(n != 1);"
 )
