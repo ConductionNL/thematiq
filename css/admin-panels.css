@@ -351,6 +351,8 @@ html[data-thematiq-open-panel]
 #nldesign-settings .thematiq-panel .thematiq-layout-panel__preview--after {
 	padding-left: 26px;
 	box-shadow: inset 4px 0 0 var(--color-primary-element);
+	/* A card with a coloured edge has square corners, so the edge ends where the card ends (TqLayout). */
+	border-radius: 0;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-layout-panel__preview {
@@ -4850,6 +4852,38 @@ html[data-thematiq-open-panel]
 	line-height: 1.5;
 }
 
+/* TqTokenSet: the "in use, nobody confirmed" notice as a bordered warning box. */
+#nldesign-settings
+	.thematiq-panel
+	.thematiq-set-panel__licences
+	.nldesign-set-licences-awaiting:not([hidden]) {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 12px 14px;
+	border: 1px solid color-mix(in srgb, var(--color-warning) 45%, var(--color-main-background));
+	border-radius: 8px;
+	background: color-mix(in srgb, var(--color-warning) 12%, var(--color-main-background));
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+#nldesign-settings
+	.thematiq-panel
+	.thematiq-set-panel__licences
+	.nldesign-set-licences-awaiting
+	p {
+	margin: 0;
+}
+
+#nldesign-settings
+	.thematiq-panel
+	.thematiq-set-panel__licences
+	.nldesign-set-licences-awaiting
+	a {
+	font-weight: 600;
+}
+
 /* A header button's menu (ThematiqPanels.menu). */
 :is(#thematiq-page-header, .thematiq-tab-actions) .thematiq-page-header__menu-wrap {
 	position: relative;
@@ -4894,6 +4928,11 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions a.thematiq-pa
 
 html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-page-header__menu-item strong {
 	font-weight: 600;
+	line-height: 1.2;
+}
+
+html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-page-header__menu-item span {
+	font-size: 13px;
 	line-height: 1.2;
 }
 
@@ -5080,9 +5119,11 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 	background: var(--prev-plain);
 }
 
+/* The menu and the details panel as TqComponenten draws them: 110px and
+   90px of content, their padding and line outside it (box-sizing below). */
 #nldesign-settings .thematiq-components-panel .nl-mini__menu {
 	flex: 0 0 110px;
-	box-sizing: border-box;
+	box-sizing: content-box;
 	padding: 12px 8px;
 	border-right: 1px solid var(--color-border);
 	background: var(--prev-plain);
@@ -5100,7 +5141,7 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 
 #nldesign-settings .thematiq-components-panel .nl-mini__sidebar {
 	flex: 0 0 90px;
-	box-sizing: border-box;
+	box-sizing: content-box;
 	padding: 10px 8px;
 	border-left: 1px solid var(--color-border);
 }
@@ -5777,6 +5818,12 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 	background: var(--color-main-background);
 }
 
+/* The editor fits its code, up to twelve lines; longer code scrolls inside it. */
+#nldesign-settings .thematiq-components-panel .nldesign-own-fields .nldesign-code-editor .cm-editor {
+	height: auto;
+	max-height: 270px;
+}
+
 #nldesign-settings .thematiq-components-panel .nldesign-pg-stage .nldesign-own-dark {
 	align-self: flex-start;
 }
@@ -5854,6 +5901,12 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 #nldesign-settings .thematiq-components-panel .thematiq-components-panel__columns:has(> .thematiq-components-panel__aside) > .thematiq-components-panel__instrument > * {
 	grid-column: 1;
 	min-width: 0;
+}
+
+/* The selector is not beside the side cards: it keeps the instrument's full 800px, as drawn. */
+#nldesign-settings .thematiq-components-panel .thematiq-components-panel__columns:has(> .thematiq-components-panel__aside) > .thematiq-components-panel__instrument > .nldesign-pg-selector {
+	grid-column: 1 / -1;
+	max-width: 800px;
 }
 
 #nldesign-settings .thematiq-components-panel .thematiq-components-panel__columns > .thematiq-components-panel__aside {
