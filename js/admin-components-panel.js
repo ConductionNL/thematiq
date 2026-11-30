@@ -168,15 +168,32 @@
 			'thematiq-set-panel__status thematiq-set-panel__status--active'
 		active.textContent = tr('Active')
 		nodes.push(active)
-		var count = document.getElementById('nldesign-token-count')
-		if (count === null) {
-			return nodes
-		}
 		var line = document.createElement('span')
 		line.className = 'thematiq-set-panel__line'
-		line.textContent = count.textContent.trim()
 		nodes.push(line)
-		// The editor counts its tokens after the panel opens: follow the count.
+		followCount(line, 0)
+		return nodes
+	}
+
+	/**
+	 * Keep the line's count equal to the editor's, which the editor writes
+	 * after the panel opens (and may build after it, too).
+	 *
+	 * @param {HTMLElement} line The line.
+	 * @param {number} tries How often the count was looked for.
+	 * @return {void}
+	 */
+	function followCount(line, tries) {
+		var count = document.getElementById('nldesign-token-count')
+		if (count === null) {
+			if (tries < 40) {
+				window.setTimeout(function () {
+					followCount(line, tries + 1)
+				}, 250)
+			}
+			return
+		}
+		line.textContent = count.textContent.trim()
 		if (countWatch !== null) {
 			countWatch.disconnect()
 		}
@@ -190,7 +207,6 @@
 				subtree: true,
 			})
 		}
-		return nodes
 	}
 
 	/**

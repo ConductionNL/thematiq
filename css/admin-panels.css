@@ -90,6 +90,7 @@ html[data-thematiq-open-panel]
 	font-weight: 700 !important;
 	line-height: 1.2 !important;
 	text-align: start !important;
+	display: block !important;
 }
 
 #nldesign-settings
@@ -4640,6 +4641,7 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions a.thematiq-pa
 
 html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-page-header__menu-item strong {
 	font-weight: 600;
+	line-height: 1.5;
 }
 
 /* More, while its menu is open, on the tint of a pressed secondary button. */
@@ -5491,4 +5493,32 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 /* The rows of the tokens the own code reads: the value and its reset, without the source column or opacity. */
 #nldesign-settings .thematiq-components-panel .nldesign-own-panel :is(.nldesign-pg-paints, .nldesign-color-opacity) {
 	display: none;
+}
+
+/* TqComponenten: the side cards start level with Preview, under the
+   component selector that spans the instrument's column. */
+#nldesign-settings .thematiq-components-panel .thematiq-components-panel__columns:has(> .thematiq-components-panel__aside) {
+	display: grid;
+	grid-template-columns: minmax(0, 800px) minmax(280px, 320px);
+	align-items: start;
+	gap: 20px;
+}
+
+#nldesign-settings .thematiq-components-panel .thematiq-components-panel__columns:has(> .thematiq-components-panel__aside) > .thematiq-components-panel__instrument {
+	display: contents;
+}
+
+#nldesign-settings .thematiq-components-panel .thematiq-components-panel__columns:has(> .thematiq-components-panel__aside) > .thematiq-components-panel__instrument > * {
+	grid-column: 1;
+	min-width: 0;
+}
+
+#nldesign-settings .thematiq-components-panel .thematiq-components-panel__columns > .thematiq-components-panel__aside {
+	grid-column: 2;
+	grid-row: 2 / span 2;
+	max-width: none;
+}
+
+#nldesign-settings .thematiq-components-panel .thematiq-components-panel__aside h2 {
+	font-size: 17px !important;
 }
