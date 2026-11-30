@@ -4797,11 +4797,8 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 	height: 252px;
 	border: 1px solid var(--color-border);
 	border-radius: 10px;
-	box-shadow: none;
-}
-
-#nldesign-settings .thematiq-components-panel .nl-mini {
 	background: var(--prev-surface);
+	box-shadow: none;
 }
 
 #nldesign-settings .thematiq-components-panel .nl-mini__body {
@@ -4987,6 +4984,14 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 	min-height: 34px;
 	margin: 0;
 	padding: 0;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border: 1px solid var(--color-border-maxcontrast);
+	border-radius: 8px;
+	background: var(--color-main-background);
+	color: var(--nl-color-grey-text, var(--color-main-text));
+	opacity: 1;
 }
 
 #nldesign-settings
@@ -5341,16 +5346,6 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 	display: none;
 }
 
-#nldesign-settings :is(.thematiq-components-panel, .thematiq-motion-panel) :is(.nldesign-reset-btn, .nldesign-dark-reset-btn) {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	border: 1px solid var(--color-border-maxcontrast);
-	border-radius: 8px;
-	background: var(--color-main-background);
-	color: var(--nl-color-grey-text, var(--color-main-text));
-	opacity: 1;
-}
 
 #nldesign-settings :is(.thematiq-components-panel, .thematiq-motion-panel) .nldesign-reset-glyph {
 	display: none;
