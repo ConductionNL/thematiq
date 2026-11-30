@@ -73,8 +73,10 @@ export const ACTIONS_CSS = '.' + HOST_CLASS + ' .cn-walkthrough__actions .button
 	+ '.' + HOST_CLASS + ' .cn-walkthrough .cn-walkthrough__card{box-sizing:border-box;width:340px}'
 	+ '.' + HOST_CLASS + ' .cn-walkthrough.' + STEP_CLASS + 'apps .cn-walkthrough__card{width:320px}'
 	+ '.' + HOST_CLASS + ' .cn-walkthrough .cn-walkthrough__counter{line-height:1.2}'
-	+ '.' + HOST_CLASS + ' .cn-walkthrough .cn-walkthrough__title{line-height:1.25;margin-bottom:8px}'
+	+ '.' + HOST_CLASS + ' .cn-walkthrough .cn-walkthrough__title{font-size:18px;line-height:1.25;margin-bottom:8px}'
 	+ '.' + HOST_CLASS + ' .cn-walkthrough .cn-walkthrough__close{width:36px;min-width:36px;height:36px;min-height:36px;padding:0;border:0!important;border-radius:18px}'
+	+ '.' + HOST_CLASS + ' .cn-walkthrough .cn-walkthrough__task{align-items:flex-start;font-weight:600;line-height:1.4;color:color-mix(in srgb,var(--color-primary-element) 70%,#000)}'
+	+ '.' + HOST_CLASS + ' .cn-walkthrough .cn-walkthrough__task-icon{flex:none;margin-top:2px}'
 
 /**
  * The host's own rules. Inside the menu's popover, which is moved with a
@@ -342,7 +344,7 @@ export function createMenuWalkthrough(options = {}) {
 		}
 		if (host === null) {
 			host = document.createElement('div')
-			host.className = HOST_CLASS
+			host.className = HOST_CLASS + ' cn-look-board'
 			document.body.appendChild(host)
 		}
 		app = createApp({
