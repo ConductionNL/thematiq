@@ -804,6 +804,15 @@ the dark field, so the dark value is derived from the light value again. The Mot
 (TqBeweging) MUST put Full view and Motion in a main column next to a 300px Where motion lives
 card. Full view MUST draw its title and lead on one line and the dialog and notification on a
 grey stage, as the board places them.
+The line under the breadcrumb MUST show the number of editable tokens beside Active, and follow
+it when the editor counts again. On Components and tokens the Own tokens and Custom CSS cards MUST
+start level with the Preview card; on Your components they MUST NOT show and the column MUST be
+800px wide. Where the token editor is lent to either panel, every reset button MUST be an outlined
+button with the undo icon, and a field the base token lock holds MUST show a light grey ground
+with grey text. A saved own component MUST sit in a dashed frame, with its drawing in a frame as
+tall as the drawing, the note on a rule under it, and Save and Remove in one row; the rows under
+it MUST open with "Your code reads N tokens", followed by where a value from the token set is
+changed, and show each token's value and reset button without the source column or opacity.
 
 #### Scenario: The dark line resets on its own
 @e2e exclude proven by tests/vitest/admin-token-value-types.spec.js (resets the dark line on its own)
@@ -822,4 +831,5 @@ grey stage, as the board places them.
 @e2e exclude measured with compdiff against TqComponenten, TqEigenComponent and TqBeweging
 - GIVEN the seeded instance of tests/compdiff/seed.sh
 - WHEN compdiff measures the three rows of tests/compdiff/admin-boards.tsv
-- THEN every component of each board MUST pair with the panel
+- THEN every component of each board MUST pair with the panel, except the drawing of an own
+  component, which the panel draws inside its own frame (an iframe) that compdiff does not read
