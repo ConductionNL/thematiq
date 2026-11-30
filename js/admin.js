@@ -2567,8 +2567,10 @@
 						overrides[name] !== undefined ? overrides[name] : null,
 					)
 				})
+				// data-compdiff-exempt: TqComponents draws this list at sample length, live lists every
+				// token; compdiff --exempt sample-list leaves it out on both sides.
 				panelsHtml +=
-					'<div class="nldesign-tab-panel'
+					'<div data-compdiff-exempt="sample-list" class="nldesign-tab-panel'
 					+ activeClass
 					+ '" data-panel="'
 					+ escapeHtml(tabId)
@@ -2830,7 +2832,7 @@
 				return ''
 			}
 			return (
-				'<div class="nldesign-token-groups">'
+				'<div class="nldesign-token-groups" data-compdiff-exempt="sample-list">'
 				+ '<h4>'
 				+ escapeHtml(t('thematiq', 'Component variables'))
 				+ '</h4>'
