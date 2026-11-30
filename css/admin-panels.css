@@ -4916,7 +4916,9 @@ html[data-thematiq-open-panel]
 	flex-direction: column;
 	box-sizing: border-box;
 	width: 300px;
+	margin: 0;
 	padding: 6px;
+	list-style: none;
 	border: 1px solid var(--color-border);
 	border-radius: 8px;
 	background: var(--color-main-background);
@@ -4957,6 +4959,11 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 /* More, while its menu is open, on the tint of a pressed secondary button. */
 html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-page-header__more[aria-expanded='true'] {
 	background: var(--color-primary-element-light, var(--color-background-hover));
+}
+
+:is(#thematiq-page-header, .thematiq-tab-actions) .thematiq-page-header__menu > li {
+	margin: 0;
+	padding: 0;
 }
 
 :is(#thematiq-page-header, .thematiq-tab-actions) .thematiq-page-header__menu[hidden] {
@@ -5001,6 +5008,14 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 	flex-wrap: wrap;
 	align-items: flex-start;
 	gap: 20px;
+}
+
+/* The layout boxes have no ground of their own: the nldesign [class*='panel']
+   catch-all (a later layer, hence !important) would paint them the card colour, one card
+   around all of TqComponents. */
+#nldesign-settings .thematiq-components-panel__columns,
+#nldesign-settings .thematiq-components-panel__aside {
+	background: transparent !important;
 }
 
 #nldesign-settings .thematiq-components-panel__instrument {

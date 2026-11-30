@@ -218,7 +218,7 @@ describe('token set panel', () => {
 			'/index.php/apps/thematiq/api/token-sets/zuiddrecht/reference?format=html',
 			'/index.php/apps/thematiq/api/token-sets/zuiddrecht/reference?format=md&download=1',
 		])
-		expect(document.activeElement).toBe(menu.firstChild)
+		expect(document.activeElement).toBe(menu.querySelector('[role="menuitem"]'))
 		menu.dispatchEvent(
 			new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
 		)
