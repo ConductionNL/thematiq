@@ -189,6 +189,27 @@ carry the `@AuthorizedAdminSetting(settings=OCA\Thematiq\Settings\Admin)` postur
 - WHEN they call either group-theming endpoint
 - THEN SecurityMiddleware MUST reject the request and nothing MUST be persisted
 
+### Requirement: A new group row finds its group by search
+
+A row added with Add connection MUST pick its group through a search field (a combobox), not a list of every group: a shared instance has hundreds of groups. The matches MUST leave out groups another row already links and MUST end with a line that counts them against all groups. The row MUST start on the default token set, label its fields, say it is not saved yet and take no place in the order until saved. Saving MUST refuse while a row has no group. The panel's counts MUST leave an unsaved row out (TqGroups).
+
+#### Scenario: An administrator searches for a group to link
+
+@e2e exclude the board state is measured by compdiff (tests/compdiff/admin-boards.tsv TqGroepen); proven by tests/vitest/admin-group-delegation.spec.js
+
+- GIVEN groups `afdelingshoofd` and `woo-informatie`, with `woo-informatie` already linked
+- WHEN an administrator adds a connection and types `afdeli`
+- THEN the matches MUST list `afdelingshoofd` and MUST NOT list `woo-informatie`
+- AND choosing a match MUST set the row's group
+
+#### Scenario: A row without a group is not saved
+
+@e2e exclude proven by tests/vitest/admin-group-delegation.spec.js
+
+- GIVEN a new row whose group search is empty
+- WHEN the administrator saves
+- THEN nothing MUST be sent and the feedback MUST ask for a group for that row
+
 ### Requirement: An administrator delegates a group mapping
 
 A group mapping entry MUST be able to carry `delegated` and `allowedTokenSets`. An administrator MUST be able to mark an entry as delegated on Settings > Administration > Theming and choose its allowed token sets. The allowed list MUST NOT be empty, MUST contain the entry's current set and MUST name only available sets. Entries stored before this change MUST read as not delegated. Delegation MUST NOT change the resolution order.
