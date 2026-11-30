@@ -2411,6 +2411,7 @@ OC.L10N.register(
         "Choose one of the three logos.": "Izvēlieties vienu no trim logotipiem.",
         "Choose a file first.": "Vispirms izvēlieties failu.",
         "Upload an SVG or PNG; an SVG may not contain script.": "Augšupielādējiet SVG vai PNG; SVG nedrīkst saturēt skriptu.",
+        "{ratio} on its background": "{ratio} on its background",
         "Edge of the top bar the brand stripe runs along": "Edge of the top bar the brand stripe runs along",
         "Bottom edge": "Bottom edge",
         "Top edge": "Top edge",

@@ -54,7 +54,8 @@
 		// draw where the editor is lent to a panel (css/admin-panels.css).
 		var RESET_ICON_HTML =
 			'<span class="nldesign-reset-icon" aria-hidden="true"></span>'
-			+ '<span class="nldesign-reset-glyph">↺</span>'
+			// The button's aria-label names it; the glyph is decoration.
+			+ '<span class="nldesign-reset-glyph" aria-hidden="true">↺</span>'
 
 		/**
 		 * Show a transient toast, never breaking the flow that raised it.
@@ -2579,8 +2580,10 @@
 						overrides[name] !== undefined ? overrides[name] : null,
 					)
 				})
+				// data-compdiff-exempt: TqComponents draws this list at sample length, live lists every
+				// token; compdiff --exempt sample-list leaves it out on both sides.
 				panelsHtml +=
-					'<div class="nldesign-tab-panel'
+					'<div data-compdiff-exempt="sample-list" class="nldesign-tab-panel'
 					+ activeClass
 					+ '" data-panel="'
 					+ escapeHtml(tabId)
@@ -2842,7 +2845,7 @@
 				return ''
 			}
 			return (
-				'<div class="nldesign-token-groups">'
+				'<div class="nldesign-token-groups" data-compdiff-exempt="sample-list">'
 				+ '<h4>'
 				+ escapeHtml(t('thematiq', 'Component variables'))
 				+ '</h4>'

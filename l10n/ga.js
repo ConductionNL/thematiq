@@ -2411,6 +2411,7 @@ OC.L10N.register(
         "Choose one of the three logos.": "Roghnaigh ceann de na trí lógó.",
         "Choose a file first.": "Roghnaigh comhad ar dtús.",
         "Upload an SVG or PNG; an SVG may not contain script.": "Uaslódáil SVG nó PNG; ní cheadaítear script in SVG.",
+        "{ratio} on its background": "{ratio} on its background",
         "Edge of the top bar the brand stripe runs along": "Edge of the top bar the brand stripe runs along",
         "Bottom edge": "Bottom edge",
         "Top edge": "Top edge",

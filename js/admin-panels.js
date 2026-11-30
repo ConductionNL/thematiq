@@ -346,7 +346,8 @@
 		toggle.dataset.thematiqIcon = 'chevron-down'
 		toggle.setAttribute('aria-haspopup', 'true')
 		toggle.setAttribute('aria-expanded', 'false')
-		var list = document.createElement('div')
+		// A list with one presentational item per entry: the ARIA menu pattern, as the boards draw it.
+		var list = document.createElement('ul')
 		list.className = 'thematiq-page-header__menu'
 		list.setAttribute('role', 'menu')
 		list.hidden = true
@@ -394,7 +395,10 @@
 			hint.textContent = item.hint
 			entry.appendChild(name)
 			entry.appendChild(hint)
-			list.appendChild(entry)
+			var holder = document.createElement('li')
+			holder.setAttribute('role', 'none')
+			holder.appendChild(entry)
+			list.appendChild(holder)
 		})
 		toggle.addEventListener('click', function (event) {
 			event.stopPropagation()
@@ -404,8 +408,9 @@
 			}
 			list.hidden = false
 			toggle.setAttribute('aria-expanded', 'true')
-			if (list.firstChild !== null) {
-				list.firstChild.focus()
+			var first = list.querySelector('[role="menuitem"]')
+			if (first !== null) {
+				first.focus()
 			}
 		})
 		list.addEventListener('keydown', function (event) {

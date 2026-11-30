@@ -2411,6 +2411,7 @@ OC.L10N.register(
         "Choose one of the three logos.": "Pasirinkite vieną iš trijų logotipų.",
         "Choose a file first.": "Pirmiausia pasirinkite failą.",
         "Upload an SVG or PNG; an SVG may not contain script.": "Įkelkite SVG arba PNG; SVG negali turėti scenarijaus.",
+        "{ratio} on its background": "{ratio} on its background",
         "Edge of the top bar the brand stripe runs along": "Edge of the top bar the brand stripe runs along",
         "Bottom edge": "Bottom edge",
         "Top edge": "Top edge",

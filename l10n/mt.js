@@ -2411,6 +2411,7 @@ OC.L10N.register(
         "Choose one of the three logos.": "Agħżel wieħed mit-tliet logos.",
         "Choose a file first.": "Agħżel fajl l-ewwel.",
         "Upload an SVG or PNG; an SVG may not contain script.": "Tella' SVG jew PNG; SVG ma jistax ikun fih script.",
+        "{ratio} on its background": "{ratio} on its background",
         "Edge of the top bar the brand stripe runs along": "Edge of the top bar the brand stripe runs along",
         "Bottom edge": "Bottom edge",
         "Top edge": "Top edge",

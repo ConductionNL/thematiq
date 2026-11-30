@@ -2411,6 +2411,7 @@ OC.L10N.register(
         "Choose one of the three logos.": "Veldu eitt af merkjunum þremur.",
         "Choose a file first.": "Veldu skrá fyrst.",
         "Upload an SVG or PNG; an SVG may not contain script.": "Hladdu upp SVG eða PNG; SVG má ekki innihalda skriftu.",
+        "{ratio} on its background": "{ratio} on its background",
         "Edge of the top bar the brand stripe runs along": "Edge of the top bar the brand stripe runs along",
         "Bottom edge": "Bottom edge",
         "Top edge": "Top edge",
