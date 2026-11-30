@@ -144,7 +144,8 @@ id + display name + version (the set's `version` field from `token-sets.json` or
 manifest when present, else `unversioned`), the active design system id, the generation
 timestamp (ISO 8601, UTC), and `overridesHash` — the SHA-256 hex digest of the canonicalized
 custom-overrides declaration list (sorted `name: value` lines, empty overrides hashing the empty
-canonical form). Given identical configuration and an identical clock, regeneration MUST be
+canonical form), and `overridesCount`, the number of custom overrides the report counted (the
+"Own adjustments" row TqContrastrapport draws). Given identical configuration and an identical clock, regeneration MUST be
 byte-identical (same determinism discipline as `token-set-contrast-audit`'s shipped report).
 
 #### Scenario: Metadata identifies the audited configuration
@@ -153,8 +154,8 @@ byte-identical (same determinism discipline as `token-set-contrast-audit`'s ship
 - GIVEN a generated report in either format
 - WHEN its metadata block is read
 - THEN it MUST contain instance id, instance URL, app version, Nextcloud version, token set id,
-  token set version (or `unversioned`), design system id, ISO 8601 UTC timestamp, and the
-  overrides SHA-256 hash
+  token set version (or `unversioned`), design system id, ISO 8601 UTC timestamp, the
+  overrides SHA-256 hash and the number of overrides counted
 - AND changing one custom override and regenerating MUST change `overridesHash`
 
 #### Scenario: Deterministic regeneration
