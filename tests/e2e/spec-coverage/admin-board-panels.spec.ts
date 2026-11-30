@@ -81,8 +81,7 @@ const PANELS: Array<{
 	{
 		task: '3.8',
 		hash: 'own-tokens',
-		opener: '#thematiq-tab-actions .thematiq-page-header__more',
-		trigger: '#thematiq-tab-actions a[href="#own-tokens"]',
+		trigger: '[data-thematiq-panel="components"] a[href="#own-tokens"]',
 		from: 'tokens',
 		url: 'own-tokens',
 		title: 'Own tokens',
@@ -122,8 +121,7 @@ const PANELS: Array<{
 	{
 		task: '3.13',
 		hash: 'css',
-		opener: '#thematiq-tab-actions .thematiq-page-header__more',
-		trigger: '#thematiq-tab-actions a[href="#css"]',
+		trigger: '[data-thematiq-panel="components"] a[href="#css"]',
 		from: 'tokens',
 		url: 'css',
 		title: 'Custom CSS',

@@ -424,6 +424,7 @@ class ComplianceReportServiceTest extends TestCase {
 			expected: $withoutOverrides['metadata']['overridesHash'],
 			actual: $withOverrides['metadata']['overridesHash']
 		);
+		$this->assertSame(expected: 1, actual: $withOverrides['metadata']['overridesCount']);
 	}//end testOverridesHashChangesWithOverrides()
 
 	/**
@@ -526,6 +527,7 @@ class ComplianceReportServiceTest extends TestCase {
 		$this->assertSame(expected: 'nldesign', actual: $meta['designSystem']);
 		$this->assertSame(expected: '2026-01-01T00:00:00Z', actual: $meta['generatedAt']);
 		$this->assertSame(expected: 64, actual: strlen((string)$meta['overridesHash']));
+		$this->assertSame(expected: 0, actual: $meta['overridesCount']);
 	}//end testMetadataIdentifiesTheAuditedConfiguration()
 
 	/**

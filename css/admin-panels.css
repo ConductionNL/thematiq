@@ -4654,11 +4654,30 @@ html[data-thematiq-open-panel]
 
 /* Components and tokens (TqComponenten), the panel at #components: the overview's
    component selector, preview and token editor, lent to it, drawn as the board's cards. */
+#nldesign-settings .thematiq-components-panel__columns {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 20px;
+}
+
 #nldesign-settings .thematiq-components-panel__instrument {
 	display: flex;
+	flex: 1 1 560px;
 	flex-direction: column;
 	gap: 20px;
+	min-width: 0;
 	max-width: 800px;
+}
+
+/* Own tokens and Custom CSS beside the instrument, as TqComponenten draws them. */
+#nldesign-settings .thematiq-components-panel__aside {
+	display: flex;
+	flex: 1 1 280px;
+	flex-direction: column;
+	gap: 20px;
+	min-width: 0;
+	max-width: 320px;
 }
 
 #nldesign-settings .thematiq-components-panel__instrument > .nldesign-pg-selector,
@@ -4783,17 +4802,36 @@ html[data-thematiq-open-panel]
 	flex: 0 1 220px;
 }
 
-/* The version card (first-time-setup REQ-TQFS-012, board TqSetupOpnieuw): a compact
- * label column (Nextcloud's settings styles pad every dt/dd 12 px and align the label
- * right, which left a tall empty block), 8 px between rows, outlined buttons. */
-#thematiq-version-card .thematiq-card__lead {
-	margin-bottom: 0;
+/* The version card TqTheming draws (first-time-setup REQ-TQFS-012): the title and its lead
+ * left, the environment chip right, then a compact label column (Nextcloud's settings styles
+ * pad every dt/dd 12 px and align the label right, which left a tall empty block), 10 px
+ * between rows, outlined buttons. */
+#nldesign-settings #thematiq-version-card {
+	gap: 14px;
+}
+
+#thematiq-version-card .thematiq-version-card__head {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: center;
+	gap: 10px;
+}
+
+#thematiq-version-card .thematiq-version-card__titles {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+#thematiq-version-card .thematiq-version-card__titles > * {
+	margin: 0;
 }
 
 #thematiq-version-card .thematiq-version-card__rows {
 	display: grid;
 	grid-template-columns: 200px minmax(0, 1fr);
-	gap: 8px 16px;
+	gap: 10px 16px;
 	margin: 0;
 	font-size: 14px;
 	line-height: 1.35;
@@ -4817,11 +4855,16 @@ html[data-thematiq-open-panel]
 	gap: 2px;
 }
 
+#thematiq-version-card .thematiq-version-card__rows dd.thematiq-version-card__support {
+	display: block;
+}
+
 #thematiq-version-card .thematiq-version-card__actions {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 8px;
+	gap: 10px;
 	margin: 0;
+	padding-top: 4px;
 }
 
 #thematiq-version-card .thematiq-version-card__actions .button {
@@ -4840,11 +4883,6 @@ html[data-thematiq-open-panel]
 #thematiq-version-card .thematiq-version-card__detail {
 	margin: 0 !important;
 	padding: 0 !important;
-}
-
-#thematiq-version-card .thematiq-version-card__note {
-	margin: 0;
-	font-size: 13px;
 }
 
 /* TqMerkPerApp: the app names of Theme per app are body text, not field labels. */

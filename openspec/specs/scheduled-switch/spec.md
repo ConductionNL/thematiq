@@ -17,6 +17,15 @@ Settings > Administration > Theming MUST let an administrator plan a switch to a
 - THEN the "Planned switches" list MUST show the switch with both times in their own time zone
 - AND the active token set MUST still be `rijkshuisstijl`
 
+#### Scenario: Now active says what the next planned switch does
+
+@e2e exclude needs a planned switch in the shared CI instance; proven by tests/vitest/admin-scheduled-switches.spec.js 'shows the last run and warns on AJAX cron' and 'says no switch runs when none is running or planned'
+
+- GIVEN `rijkshuisstijl` is active, no switch runs, and a switch to `koningsdag-oranje` is planned from 26 April to 28 April
+- WHEN the administrator opens the switches panel
+- THEN the Now active card MUST read "After the switch of 26 April: koningsdag-oranje until 28 April, then rijkshuisstijl again.", as TqWissels draws it
+- AND with no switch planned or running it MUST read "No switch is running now."
+
 #### Scenario: Overlapping plans are refused
 
 @e2e exclude proven by tests/Unit/Service/ScheduledSwitchServiceTest.php::testOverlappingPlanIsRefused, tests/Unit/Controller/ScheduledSwitchControllerTest.php::testARefusedPlanAnswers400WithTheReason and tests/vitest/admin-scheduled-switches.spec.js 'shows the reason when a plan is refused'
