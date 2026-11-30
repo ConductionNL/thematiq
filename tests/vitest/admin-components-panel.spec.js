@@ -216,7 +216,7 @@ describe('components panel', () => {
 		more.click()
 		items[1].click()
 		expect(exportSet).toHaveBeenCalledTimes(1)
-		expect(items.map((item) => item.tagName)).toEqual(Array(7).fill('A'))
+		expect(items.map((item) => item.tagName)).toEqual(Array(5).fill('A'))
 		more.click()
 		items[0].dispatchEvent(
 			new KeyboardEvent('keydown', { key: ' ', bubbles: true }),
