@@ -143,6 +143,13 @@ The app MUST expose the trail to admins only, via a dedicated controller with
 included, oldest first) as Content-Type `application/x-ndjson` with Content-Disposition
 `attachment; filename="nldesign-audit.jsonl"`.
 
+Each entry `GET /settings/audit` returns MUST also carry the two lines of the log's Who cell (the
+TqLog board): `actorName`, the user's display name (`Administrator` for `cli`, `System` for
+`system`, the id itself for a user that no longer exists), and `actorRole`, how they acted
+(`administrator`, `sub-admin <first group they manage>`, `through occ`, `background job`, or empty).
+The response MUST also carry `versionBytes`, the bytes the kept versions take, which the Restore
+card shows as its Space row against the 20 MB cap. The stored entries do not change.
+
 @e2e exclude audit endpoint responses — pagination shape and the export's Content-Disposition are network-layer facts; proven by tests/Unit/Controller/AuditControllerTest.php. The panel table and its download button are covered by the admin-settings spec.
 
 #### Scenario: Recent entries for the panel table
@@ -150,6 +157,13 @@ included, oldest first) as Content-Type `application/x-ndjson` with Content-Disp
 - GIVEN 30 entries exist
 - WHEN `GET /settings/audit?limit=20` is called by an admin
 - THEN the 20 newest entries MUST be returned, newest first
+
+#### Scenario: The panel names who acted and how
+
+- GIVEN entries by the administrator `ruud` (display name Ruud van Dijk), by occ and by the background job
+- WHEN `GET /settings/audit` is called by an admin
+- THEN their Who lines MUST read `Ruud van Dijk` / `administrator`, `Administrator` / `through occ` and
+  `System` / `background job`, and the response MUST carry `versionBytes`
 
 #### Scenario: Full export includes rotated entries
 

@@ -180,8 +180,10 @@ describe('the apps menu as one ordered list', () => {
 		}
 		document.body.innerHTML = ''
 		delete global.OCP
-		delete global.OC
-		delete global.fetch
+		// A drag schedules its save 400 ms later on real timers; one still pending when the case
+		// ends must find a harmless OC and fetch, not throw an unhandled error into the run.
+		global.OC = { generateUrl: (url) => url, requestToken: 'token' }
+		global.fetch = vi.fn(() => Promise.resolve({ ok: true }))
 	})
 
 	it('puts the group apps first, shows nine and folds the rest', async () => {

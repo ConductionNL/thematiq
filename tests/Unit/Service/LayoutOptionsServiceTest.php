@@ -45,7 +45,7 @@ class LayoutOptionsServiceTest extends TestCase {
 	 *
 	 * @var array<int, string>
 	 */
-	private const SETS_WITH_LAYOUT = ['zuiddrecht', 'wilgenboom', 'vaartveld', 'esdoornveen', 'warmtepompacademie'];
+	private const SETS_WITH_LAYOUT = ['zuiddrecht', 'wilgenboom', 'vaartveld', 'esdoornveen', 'warmtepompacademie', 'conduction-new'];
 
 	/**
 	 * The stored app values, by key.
@@ -235,7 +235,7 @@ class LayoutOptionsServiceTest extends TestCase {
 	}//end testZuiddrechtWearsTheNewerDefaults()
 
 	/**
-	 * Every shipped set but zuiddrecht resolves the newer options to what
+	 * Every shipped set but zuiddrecht and conduction-new resolves the newer options to what
 	 * it had before they existed: Nextcloud's navigation width, the default
 	 * selected entry, the stripe in both places, the watermark drawn and
 	 * Nextcloud's own top bar.
@@ -248,7 +248,7 @@ class LayoutOptionsServiceTest extends TestCase {
 		$changed = [];
 		$walked = 0;
 		foreach (array_keys($this->shippedManifest()) as $id) {
-			if ($id === 'zuiddrecht') {
+			if ($id === 'zuiddrecht' || $id === 'conduction-new') {
 				continue;
 			}
 

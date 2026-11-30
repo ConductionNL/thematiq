@@ -619,3 +619,19 @@ Rows: `aut-save-as-new-theme` (thematiq matrix).
 - **GIVEN** a custom token set named "Zuiddrecht tabellen" exists
 - **WHEN** the admin saves edits as a new theme with that name
 - **THEN** the system asks for another name and saves nothing
+
+### Requirement: A set keeps how it was made
+
+A stored custom set MUST keep its origin in its manifest entry: `{kind: "file", input}` for an upload or a multi-brand import, where `input` is the converter's input kind (`A` design tokens CSS, `B` W3C Design Tokens JSON, `C` Style Dictionary JSON, `D` NL Design CSS), `{kind: "colours"}` for the brand form and `{kind: "gallery"}` for a gallery install. A configuration bundle or a restored version MUST carry the origin over only in one of these shapes. The own sets table (the TqUploadSet board) MUST show it in a Made from column (File, Colours, Gallery) and on the line under the set's name: the declared version, when there is one, then "uploaded as <format>" or "made from colours". A set stored before the origin was kept shows no origin; nothing is invented, including no version for a set made from colours.
+
+@e2e exclude what the manifest stores is state behind the request; proven by tests/Unit/Service/CustomTokenSetsBundleSectionTest.php, tests/Unit/Service/NewCustomTokenSetTest.php and the store goldens; the table is measured by the TqUploadSet compdiff row.
+
+#### Scenario: An upload names its format
+- **GIVEN** an admin uploads a W3C Design Tokens JSON file that declares version 3
+- **WHEN** the own sets table lists it
+- **THEN** Made from reads File and the line under its name reads "v3, uploaded as W3C Design Tokens JSON"
+
+#### Scenario: A bundle cannot put text in the table
+- **GIVEN** a bundle whose set carries `origin: {kind: "<b>evil</b>"}`
+- **WHEN** the bundle is imported
+- **THEN** the set is stored without an origin
