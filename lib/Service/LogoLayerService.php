@@ -288,7 +288,7 @@ class LogoLayerService {
 	 * @spec openspec/specs/frankendesk-token-set/spec.md
 	 */
 	public function darkLayer(string $tokenSet): ?array {
-		$href = $this->darkLogoUrl(tokenSet: $tokenSet);
+		$href = $this->chosenDarkLogoUrl(tokenSet: $tokenSet);
 		if ($href === null) {
 			return null;
 		}
@@ -317,6 +317,69 @@ class LogoLayerService {
 			. $declarations . '}'
 			. 'body[data-theme-dark],body[data-themes*=dark]' . $declarations;
 	}//end darkLogoCss()
+
+	/**
+	 * The url the dark mode shows, by the administrator's choice (`dark_logo_mode`): the light logo
+	 * (`same`), their own file (`custom`, when one is stored), or else the set's dark logo.
+	 *
+	 * @param string $tokenSet The selected token set id.
+	 *
+	 * @return string|null The url, or null when the dark mode needs no logo of its own.
+	 *
+	 * @spec openspec/changes/dark-logo-choice/specs/admin-settings/spec.md
+	 */
+	private function chosenDarkLogoUrl(string $tokenSet): ?string {
+		$mode = (string)$this->config->getAppValue(Application::APP_ID, DarkLogoService::KEY_MODE, 'set');
+
+		if ($mode === 'custom') {
+			$stamp = $this->ownDarkLogoStamp();
+			if ($stamp !== null) {
+				return $this->urlGenerator->linkToRoute('thematiq.darkLogo.asset') . '?v=' . $stamp;
+			}
+		}
+
+		if ($mode === 'same') {
+			return $this->lightLogoForDark(tokenSet: $tokenSet);
+		}
+
+		return $this->darkLogoUrl(tokenSet: $tokenSet);
+	}//end chosenDarkLogoUrl()
+
+	/**
+	 * When the administrator's own dark logo was stored, as a cache-buster, or null when none is.
+	 *
+	 * @return int|null The upload time.
+	 */
+	private function ownDarkLogoStamp(): ?int {
+		$meta = json_decode((string)$this->config->getAppValue(Application::APP_ID, DarkLogoService::KEY_ASSET, ''), true);
+		if (is_array($meta) === false || in_array($meta['mime'] ?? '', ['image/png', 'image/svg+xml'], true) === false) {
+			return null;
+		}
+
+		return (int)($meta['uploadedAt'] ?? 0);
+	}//end ownDarkLogoStamp()
+
+	/**
+	 * The light logo's url for the dark mode, or null when the set has no dark logo to replace.
+	 *
+	 * @param string $tokenSet The selected token set id.
+	 *
+	 * @return string|null The url.
+	 */
+	private function lightLogoForDark(string $tokenSet): ?string {
+		$light = $this->shippedLogo(name: $tokenSet);
+		if ($light === null || $this->shippedLogo(name: $tokenSet . '-dark') === null) {
+			// Without a dark logo of its own the dark mode already shows the light one.
+			return null;
+		}
+
+		$href = $this->files->url(name: $light);
+		if ($href === null || $href === '') {
+			return null;
+		}
+
+		return $href;
+	}//end lightLogoForDark()
 
 	/**
 	 * The url of a set's dark logo, when it ships a light and a dark logo.

@@ -2396,7 +2396,20 @@ OC.L10N.register(
         "No group theme has changed yet.": "No group theme has changed yet.",
         "{date}, {time}.": "{date}, {time}.",
         "Group theme changed by sub-admin {actor}: {group} from {old} to {new}.": "Group theme changed by sub-admin {actor}: {group} from {old} to {new}.",
-        "Group themes changed by {actor}.": "Group themes changed by {actor}."
+        "Group themes changed by {actor}.": "Group themes changed by {actor}.",
+        "Dark version of the logo": "Темна верзија на логото",
+        "Logo on a dark background": "Лого на темна позадина",
+        "The logo from the token set ({file})": "Логото од множеството токени ({file})",
+        "The logo from the token set": "Логото од множеството токени",
+        "The set supplies a white version; it appears in the dark variant and on the primary colour.": "Множеството дава бела верзија; таа се прикажува во темната варијанта и на основната боја.",
+        "This set has no dark version; the dark variant shows the light logo.": "Ова множество нема темна верзија; темната варијанта го прикажува светлото лого.",
+        "The same logo as in the light version": "Истото лого како во светлата верзија",
+        "Only if the logo is legible on dark and light.": "Само ако логото е читливо на темна и светла позадина.",
+        "Your own file": "Сопствена датотека",
+        "SVG or PNG, at most 2 MB.": "SVG или PNG, најмногу 2 MB.",
+        "Choose one of the three logos.": "Изберете едно од трите логоа.",
+        "Choose a file first.": "Прво изберете датотека.",
+        "Upload an SVG or PNG; an SVG may not contain script.": "Подигнете SVG или PNG; SVG не смее да содржи скрипта."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -2396,7 +2396,20 @@ OC.L10N.register(
         "No group theme has changed yet.": "No group theme has changed yet.",
         "{date}, {time}.": "{date}, {time}.",
         "Group theme changed by sub-admin {actor}: {group} from {old} to {new}.": "Group theme changed by sub-admin {actor}: {group} from {old} to {new}.",
-        "Group themes changed by {actor}.": "Group themes changed by {actor}."
+        "Group themes changed by {actor}.": "Group themes changed by {actor}.",
+        "Dark version of the logo": "Logo tume versioon",
+        "Logo on a dark background": "Logo tumedal taustal",
+        "The logo from the token set ({file})": "Märgikomplekti logo ({file})",
+        "The logo from the token set": "Märgikomplekti logo",
+        "The set supplies a white version; it appears in the dark variant and on the primary colour.": "Komplekt sisaldab valget versiooni; see on tumedas variandis ja põhivärvil.",
+        "This set has no dark version; the dark variant shows the light logo.": "Sellel komplektil pole tumedat versiooni; tume variant näitab heledat logo.",
+        "The same logo as in the light version": "Sama logo mis heledas versioonis",
+        "Only if the logo is legible on dark and light.": "Ainult siis, kui logo on loetav nii tumedal kui heledal taustal.",
+        "Your own file": "Oma fail",
+        "SVG or PNG, at most 2 MB.": "SVG või PNG, kuni 2 MB.",
+        "Choose one of the three logos.": "Vali üks kolmest logost.",
+        "Choose a file first.": "Vali esmalt fail.",
+        "Upload an SVG or PNG; an SVG may not contain script.": "Laadi üles SVG või PNG; SVG ei tohi sisaldada skripti."
     },
     "nplurals=2; plural=(n != 1);"
 )

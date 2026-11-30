@@ -2413,7 +2413,20 @@
         "No group theme has changed yet.": "No group theme has changed yet.",
         "{date}, {time}.": "{date}, {time}.",
         "Group theme changed by sub-admin {actor}: {group} from {old} to {new}.": "Group theme changed by sub-admin {actor}: {group} from {old} to {new}.",
-        "Group themes changed by {actor}.": "Group themes changed by {actor}."
+        "Group themes changed by {actor}.": "Group themes changed by {actor}.",
+        "Dark version of the logo": "Тёмная версия логотипа",
+        "Logo on a dark background": "Логотип на тёмном фоне",
+        "The logo from the token set ({file})": "Логотип из набора токенов ({file})",
+        "The logo from the token set": "Логотип из набора токенов",
+        "The set supplies a white version; it appears in the dark variant and on the primary colour.": "Набор содержит белую версию; она показывается в тёмном варианте и на основном цвете.",
+        "This set has no dark version; the dark variant shows the light logo.": "В этом наборе нет тёмной версии; тёмный вариант показывает светлый логотип.",
+        "The same logo as in the light version": "Тот же логотип, что и в светлой версии",
+        "Only if the logo is legible on dark and light.": "Только если логотип читается на тёмном и светлом фоне.",
+        "Your own file": "Собственный файл",
+        "SVG or PNG, at most 2 MB.": "SVG или PNG, не более 2 МБ.",
+        "Choose one of the three logos.": "Выберите один из трёх логотипов.",
+        "Choose a file first.": "Сначала выберите файл.",
+        "Upload an SVG or PNG; an SVG may not contain script.": "Загрузите SVG или PNG; SVG не может содержать скрипт."
     },
     "plurals": {}
 }

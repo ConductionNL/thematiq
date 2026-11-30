@@ -688,6 +688,53 @@ if ($_['mockUi'] === true) {
 			</div>
 			<p class="settings-hint" id="thematiq-core-images-status" role="status" aria-live="polite"></p>
 		</section>
+
+		<?php
+		$darkLogo = $_['darkLogo'];
+		$darkSetFile = $darkLogo['setFile'];
+		$darkAsset = $darkLogo['asset'];
+		$darkOptions = [
+			[
+				'set',
+				$darkSetFile !== null ? str_replace('{file}', $darkSetFile, $l->t('The logo from the token set ({file})')) : $l->t('The logo from the token set'),
+				$darkSetFile !== null ? $l->t('The set supplies a white version; it appears in the dark variant and on the primary colour.') : $l->t('This set has no dark version; the dark variant shows the light logo.'),
+			],
+			['same', $l->t('The same logo as in the light version'), $l->t('Only if the logo is legible on dark and light.')],
+			['custom', $l->t('Your own file'), $l->t('SVG or PNG, at most 2 MB.')],
+		];
+		?>
+		<section class="thematiq-card thematiq-core-card" id="thematiq-core-dark-logo" aria-labelledby="thematiq-core-dark-logo-title">
+			<h2 id="thematiq-core-dark-logo-title" class="thematiq-card__title"><?php p($l->t('Dark version of the logo')); ?></h2>
+			<form class="thematiq-core-dark-logo" id="thematiq-core-dark-logo-form" data-saved="<?php p($darkLogo['mode']); ?>" novalidate>
+				<fieldset class="thematiq-core-dark-logo__choice">
+					<legend class="thematiq-core-dark-logo__legend"><?php p($l->t('Logo on a dark background')); ?></legend>
+					<?php foreach ($darkOptions as [$value, $label, $hint]): ?>
+						<label class="thematiq-core-dark-logo__option" for="thematiq-core-dark-logo-<?php p($value); ?>">
+							<input type="radio" name="mode" value="<?php p($value); ?>" id="thematiq-core-dark-logo-<?php p($value); ?>"
+								<?php if ($darkLogo['mode'] === $value): ?>checked<?php endif; ?>
+								aria-describedby="thematiq-core-dark-logo-<?php p($value); ?>-hint">
+							<span class="thematiq-core-dark-logo__text">
+								<span class="thematiq-core-dark-logo__label"><?php p($label); ?></span>
+								<span class="thematiq-core-dark-logo__hint" id="thematiq-core-dark-logo-<?php p($value); ?>-hint"><?php p($hint); ?></span>
+							</span>
+						</label>
+					<?php endforeach; ?>
+				</fieldset>
+				<div class="thematiq-core-dark-logo__file" id="thematiq-core-dark-logo-file-row" <?php if ($darkLogo['mode'] !== 'custom'): ?>hidden<?php endif; ?>>
+					<label for="thematiq-core-dark-logo-file" class="hidden-visually"><?php p($l->t('Your own file')); ?></label>
+					<input type="file" id="thematiq-core-dark-logo-file" accept="image/svg+xml,image/png,.svg,.png">
+					<span class="thematiq-core-dark-logo__current" id="thematiq-core-dark-logo-current"><?php
+						if ($darkAsset !== null) {
+							p($darkAsset['name']);
+						}
+					?></span>
+				</div>
+				<div class="thematiq-core-card__actions">
+					<span class="settings-hint" id="thematiq-core-dark-logo-status" role="status" aria-live="polite"></span>
+					<button type="submit" class="button primary"><?php p($l->t('Save')); ?></button>
+				</div>
+			</form>
+		</section>
 	</div>
 	<?php // phpcs:enable Squiz.NamingConventions.ValidVariableName.NotCamelCaps ?>
 

@@ -54,6 +54,7 @@ final class LogoLayerServiceTest extends TestCase {
 				return '/core/img/' . $file;
 			}
 		);
+		$generator->method('linkToRoute')->willReturnCallback(fn (string $route): string => '/r/' . $route);
 		$locator = $this->createMock(RuntimeFileLocator::class);
 		$locator->method('exists')->willReturnCallback(fn (string $name): bool => in_array($name, $files, true));
 		$locator->method('url')->willReturnCallback(fn (string $name): ?string => (array_key_exists($name, $urls) === true ? $urls[$name] : '/u/' . $name));
@@ -178,4 +179,39 @@ final class LogoLayerServiceTest extends TestCase {
 		$this->assertNull(actual: $this->service(files: $pair, urls: ['img/logos/a-dark.png' => null])->darkLayer(tokenSet: 'a'));
 		$this->assertSame(expected: [], actual: $this->service(files: [])->darkLayers(tokenSet: 'a', brandLogo: false));
 	}//end testTheDarkLogoLayer()
+
+	/**
+	 * The administrator's dark logo choice: the light logo, an own file, or the set's dark logo.
+	 *
+	 * @spec openspec/changes/dark-logo-choice/specs/admin-settings/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheDarkLogoFollowsTheChoice(): void {
+		$pair = ['img/logos/a.svg', 'img/logos/a-dark.png'];
+		$asset = '{"mime":"image/png","size":40,"uploadedAt":1764500000,"name":"wit.png"}';
+
+		$same = $this->service(files: $pair, theming: ['dark_logo_mode' => 'same'])->darkLayer(tokenSet: 'a');
+		$this->assertStringContainsString(needle: '--nldesign-logo-url:url(/u/img/logos/a.svg)', haystack: (string)($same['css'] ?? ''));
+		$this->assertStringNotContainsString(needle: 'a-dark.png', haystack: (string)($same['css'] ?? ''));
+
+		$own = $this->service(files: $pair, theming: ['dark_logo_mode' => 'custom', 'dark_logo_asset' => $asset])->darkLayer(tokenSet: 'a');
+		$this->assertStringContainsString(needle: 'url(/r/thematiq.darkLogo.asset?v=1764500000)', haystack: (string)($own['css'] ?? ''));
+
+		// An own file also replaces the dark logo of a set that ships none.
+		$ownOnly = $this->service(files: ['img/logos/a.svg'], theming: ['dark_logo_mode' => 'custom', 'dark_logo_asset' => $asset])->darkLayer(tokenSet: 'a');
+		$this->assertStringContainsString(needle: 'thematiq.darkLogo.asset', haystack: (string)($ownOnly['css'] ?? ''));
+
+		// `custom` without a stored file, and an unknown choice, keep the set's dark logo.
+		foreach ([['dark_logo_mode' => 'custom'], ['dark_logo_mode' => 'nonsense']] as $theming) {
+			$layer = $this->service(files: $pair, theming: $theming)->darkLayer(tokenSet: 'a');
+			$this->assertStringContainsString(needle: 'a-dark.png', haystack: (string)($layer['css'] ?? ''));
+		}
+
+		// `same` for a set without a dark logo needs no layer: the dark mode already shows the light one.
+		$this->assertNull(actual: $this->service(files: ['img/logos/a.svg'], theming: ['dark_logo_mode' => 'same'])->darkLayer(tokenSet: 'a'));
+
+		// A brand logo still wins.
+		$this->assertSame(expected: [], actual: $this->service(files: $pair, theming: ['dark_logo_mode' => 'custom', 'dark_logo_asset' => $asset])->darkLayers(tokenSet: 'a', brandLogo: true));
+	}//end testTheDarkLogoFollowsTheChoice()
 }//end class

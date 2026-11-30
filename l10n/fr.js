@@ -2396,7 +2396,20 @@ OC.L10N.register(
         "No group theme has changed yet.": "No group theme has changed yet.",
         "{date}, {time}.": "{date}, {time}.",
         "Group theme changed by sub-admin {actor}: {group} from {old} to {new}.": "Group theme changed by sub-admin {actor}: {group} from {old} to {new}.",
-        "Group themes changed by {actor}.": "Group themes changed by {actor}."
+        "Group themes changed by {actor}.": "Group themes changed by {actor}.",
+        "Dark version of the logo": "Version sombre du logo",
+        "Logo on a dark background": "Logo sur fond sombre",
+        "The logo from the token set ({file})": "Le logo du jeu de jetons ({file})",
+        "The logo from the token set": "Le logo du jeu de jetons",
+        "The set supplies a white version; it appears in the dark variant and on the primary colour.": "Le jeu fournit une version blanche ; elle apparaît dans la variante sombre et sur la couleur principale.",
+        "This set has no dark version; the dark variant shows the light logo.": "Ce jeu n’a pas de version sombre ; la variante sombre affiche le logo clair.",
+        "The same logo as in the light version": "Le même logo que dans la version claire",
+        "Only if the logo is legible on dark and light.": "Seulement si le logo est lisible sur fond sombre et clair.",
+        "Your own file": "Votre propre fichier",
+        "SVG or PNG, at most 2 MB.": "SVG ou PNG, 2 Mo au maximum.",
+        "Choose one of the three logos.": "Choisissez l’un des trois logos.",
+        "Choose a file first.": "Choisissez d’abord un fichier.",
+        "Upload an SVG or PNG; an SVG may not contain script.": "Téléversez un SVG ou un PNG ; un SVG ne doit pas contenir de script."
     },
     "nplurals=2; plural=(n != 1);"
 )

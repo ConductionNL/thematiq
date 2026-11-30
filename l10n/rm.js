@@ -2396,7 +2396,20 @@ OC.L10N.register(
         "No group theme has changed yet.": "No group theme has changed yet.",
         "{date}, {time}.": "{date}, {time}.",
         "Group theme changed by sub-admin {actor}: {group} from {old} to {new}.": "Group theme changed by sub-admin {actor}: {group} from {old} to {new}.",
-        "Group themes changed by {actor}.": "Group themes changed by {actor}."
+        "Group themes changed by {actor}.": "Group themes changed by {actor}.",
+        "Dark version of the logo": "Versiun stgira dal logo",
+        "Logo on a dark background": "Logo sin in fund stgir",
+        "The logo from the token set ({file})": "Il logo dal set da tokens ({file})",
+        "The logo from the token set": "Il logo dal set da tokens",
+        "The set supplies a white version; it appears in the dark variant and on the primary colour.": "Il set furnescha ina versiun alva; ella cumpara en la variant stgira e sin la colur primara.",
+        "This set has no dark version; the dark variant shows the light logo.": "Quest set n'ha nagina versiun stgira; la variant stgira mussa il logo cler.",
+        "The same logo as in the light version": "Il medem logo sco en la versiun clera",
+        "Only if the logo is legible on dark and light.": "Mo sch'il logo è legibel sin stgir e cler.",
+        "Your own file": "Agen datoteca",
+        "SVG or PNG, at most 2 MB.": "SVG u PNG, maximalmain 2 MB.",
+        "Choose one of the three logos.": "Tscherni in dals trais logos.",
+        "Choose a file first.": "Tscherni l'emprim ina datoteca.",
+        "Upload an SVG or PNG; an SVG may not contain script.": "Chargia si in SVG u PNG; in SVG na dastga cuntegnair nagin script."
     },
     "nplurals=2; plural=(n != 1);"
 )

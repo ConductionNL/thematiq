@@ -52,6 +52,10 @@
             "description": "Shared WCAG contrast-evaluation endpoint for a leaf app's own picker or free-hand color authoring feature."
         },
         {
+            "name": "dark-logo",
+            "description": "The dark version of the logo: everyone reads the administrator's own file (`GET /api/dark-logo`); administrators choose and upload under `/settings/dark-logo`."
+        },
+        {
             "name": "document-style",
             "description": "Signed-in users read the profile (`GET /api/document-style`) and its assets; administrators manage the Documents block under `/settings/document-style`."
         },
@@ -211,6 +215,44 @@
                     },
                     "400": {
                         "$ref": "#/components/responses/Problem400"
+                    }
+                }
+            }
+        },
+        "/dark-logo": {
+            "get": {
+                "operationId": "dark-logo-asset",
+                "summary": "The own dark logo, for everyone",
+                "description": "The administrator's own dark logo, shown in dark mode, also on the login page. Public; 404 when none is stored.",
+                "tags": [
+                    "dark-logo"
+                ],
+                "security": [],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "image/png": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            },
+                            "image/svg+xml": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
                     }
                 }
             }

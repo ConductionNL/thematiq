@@ -2396,7 +2396,20 @@ OC.L10N.register(
         "No group theme has changed yet.": "No group theme has changed yet.",
         "{date}, {time}.": "{date}, {time}.",
         "Group theme changed by sub-admin {actor}: {group} from {old} to {new}.": "Group theme changed by sub-admin {actor}: {group} from {old} to {new}.",
-        "Group themes changed by {actor}.": "Group themes changed by {actor}."
+        "Group themes changed by {actor}.": "Group themes changed by {actor}.",
+        "Dark version of the logo": "Tamna verzija logotipa",
+        "Logo on a dark background": "Logotip na tamnoj pozadini",
+        "The logo from the token set ({file})": "Logotip iz skupa tokena ({file})",
+        "The logo from the token set": "Logotip iz skupa tokena",
+        "The set supplies a white version; it appears in the dark variant and on the primary colour.": "Skup sadrži bijelu verziju; prikazuje se u tamnoj varijanti i na primarnoj boji.",
+        "This set has no dark version; the dark variant shows the light logo.": "Ovaj skup nema tamnu verziju; tamna varijanta prikazuje svijetli logotip.",
+        "The same logo as in the light version": "Isti logotip kao u svijetloj verziji",
+        "Only if the logo is legible on dark and light.": "Samo ako je logotip čitljiv na tamnoj i svijetloj pozadini.",
+        "Your own file": "Vlastita datoteka",
+        "SVG or PNG, at most 2 MB.": "SVG ili PNG, najviše 2 MB.",
+        "Choose one of the three logos.": "Odaberite jedan od tri logotipa.",
+        "Choose a file first.": "Prvo odaberite datoteku.",
+        "Upload an SVG or PNG; an SVG may not contain script.": "Učitajte SVG ili PNG; SVG ne smije sadržavati skriptu."
     },
     "nplurals=2; plural=(n != 1);"
 )

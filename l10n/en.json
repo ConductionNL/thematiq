@@ -2408,7 +2408,20 @@
         "No group theme has changed yet.": "No group theme has changed yet.",
         "{date}, {time}.": "{date}, {time}.",
         "Group theme changed by sub-admin {actor}: {group} from {old} to {new}.": "Group theme changed by sub-admin {actor}: {group} from {old} to {new}.",
-        "Group themes changed by {actor}.": "Group themes changed by {actor}."
+        "Group themes changed by {actor}.": "Group themes changed by {actor}.",
+        "Dark version of the logo": "Dark version of the logo",
+        "Logo on a dark background": "Logo on a dark background",
+        "The logo from the token set ({file})": "The logo from the token set ({file})",
+        "The logo from the token set": "The logo from the token set",
+        "The set supplies a white version; it appears in the dark variant and on the primary colour.": "The set supplies a white version; it appears in the dark variant and on the primary colour.",
+        "This set has no dark version; the dark variant shows the light logo.": "This set has no dark version; the dark variant shows the light logo.",
+        "The same logo as in the light version": "The same logo as in the light version",
+        "Only if the logo is legible on dark and light.": "Only if the logo is legible on dark and light.",
+        "Your own file": "Your own file",
+        "SVG or PNG, at most 2 MB.": "SVG or PNG, at most 2 MB.",
+        "Choose one of the three logos.": "Choose one of the three logos.",
+        "Choose a file first.": "Choose a file first.",
+        "Upload an SVG or PNG; an SVG may not contain script.": "Upload an SVG or PNG; an SVG may not contain script."
     },
     "plurals": {}
 }
