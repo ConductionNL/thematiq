@@ -47,7 +47,7 @@ style('thematiq', 'admin-page');
 	</div>
 </section>
 <?php
-// The tabs of the page (js/admin-tabs.js) as TqBeheerKop draws them: id => label, the first
+// The tabs of the page (js/admin-tabs.js) as TqAdminHeader draws them: id => label, the first
 // opens on arrival. Each id is the tab's URL fragment.
 $thematiqTabs = [
 	'general' => $l->t('General'),

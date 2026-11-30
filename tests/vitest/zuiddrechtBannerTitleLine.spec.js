@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The attention banner's case title is one 20px line at the font's normal
- * line height (24px), as DqMijnWerk draws "Parkeervergunningen binnenstad".
+ * line height (24px), as DqMyWork draws "Parkeervergunningen binnenstad".
  *
  * @spec openspec/specs/zuiddrecht-token-set/spec.md
  */

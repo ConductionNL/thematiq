@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  *
- * The Dark variant panel (js/admin-dark-panel.js, the TqDonker board): it
+ * The Dark variant panel (js/admin-dark-panel.js, the TqDark board): it
  * reads the active set's light and dark token files, lists the colours light
  * beside dark with their contrast, and sums up what falls short.
  *
@@ -183,9 +183,10 @@ describe('Dark variant panel', () => {
 			...document.querySelectorAll(
 				'.thematiq-dark-panel__bar-row .thematiq-preview__logo',
 			),
-		].map((el) => el.style.backgroundImage)
+		].map((el) => el.getAttribute('src'))
 		// Each file names its logo relative to itself; the preview resolves it
-		// against that file, so both land in the app's img/logos folder.
+		// against that file, so both land in the app's img/logos folder. Without
+		// an emblem in the capabilities, Light shows the set's logo.
 		expect(logos[0]).toContain('/apps/thematiq/img/logos/zuiddrecht.svg')
 		expect(logos[1]).toContain('/apps/thematiq/img/logos/zuiddrecht-dark.svg')
 	})

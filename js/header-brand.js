@@ -1,6 +1,6 @@
 /**
  * Header style "workplace": the brand block at the start of the top bar (the
- * DqKop board) for the apps that draw none of their own: Files, Mail,
+ * DqHeader board) for the apps that draw none of their own: Files, Mail,
  * Calendar, Deck and every other app.
  *
  * The block is the one @conduction/nextcloud-vue's CnBrandBar draws for a

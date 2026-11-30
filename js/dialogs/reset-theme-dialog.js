@@ -1,5 +1,5 @@
 /**
- * Reset theme to Nextcloud (the TqTerugNaarNextcloud board): what the reset
+ * Reset theme to Nextcloud (the TqBackToNextcloud board): what the reset
  * removes, what it keeps, and that it cannot be undone.
  *
  * js/admin.js opens it from "Back to the Nextcloud theme" with

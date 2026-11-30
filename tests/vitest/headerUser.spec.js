@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  *
- * The workplace top bar (the DqKop board): js/header-user.js puts the name and
+ * The workplace top bar (the DqHeader board): js/header-user.js puts the name and
  * the role of the signed-in person in Nextcloud's account menu, and
  * css/header-workplace.css only hides Nextcloud's own avatar once the label is
  * there.

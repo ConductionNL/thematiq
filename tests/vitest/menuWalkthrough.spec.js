@@ -261,7 +261,7 @@ describe('the apps menu walkthrough', { timeout: 60000 }, () => {
 		tour.close()
 	})
 
-	it('draws the card and its buttons as TqMenuRondleiding, whatever the set does to Nextcloud buttons', async () => {
+	it('draws the card and its buttons as TqMenuTour, whatever the set does to Nextcloud buttons', async () => {
 		page()
 		const tour = mod.createMenuWalkthrough({ http: http() })
 		tour.start({ mode: 'replay', state: { seen: '', progress: '', appVersion: STEPS[0].sinceVersion } })

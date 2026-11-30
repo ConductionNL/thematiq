@@ -159,6 +159,33 @@
 	}
 
 	/**
+	 * The workplace bar's logo: the set's emblem at its own width, as TqTheming
+	 * draws it; without an emblem the instance logo in a square.
+	 *
+	 * @return {HTMLElement} The logo.
+	 */
+	function sampleLogo() {
+		var caps = {}
+		try {
+			caps =
+				window.OCP.InitialState.loadState('core', 'capabilities', {}) || {}
+		} catch (e) {
+			caps = {}
+		}
+		var logos = (caps.nldesign && caps.nldesign.logos) || {}
+		if (typeof logos.emblem !== 'string' || logos.emblem === '') {
+			return el('span', 'thematiq-set-sample__logo')
+		}
+		var img = el(
+			'img',
+			'thematiq-set-sample__logo thematiq-set-sample__logo--emblem',
+		)
+		img.src = logos.emblem
+		img.alt = ''
+		return img
+	}
+
+	/**
 	 * The workplace sample: a bar with the name and the user, then the controls.
 	 *
 	 * @return {HTMLElement} The sample.
@@ -166,7 +193,7 @@
 	function workplaceSample() {
 		var sample = el('div', 'thematiq-set-sample')
 		var bar = el('div', 'thematiq-set-sample__bar')
-		bar.appendChild(el('span', 'thematiq-set-sample__logo'))
+		bar.appendChild(sampleLogo())
 		bar.appendChild(
 			el(
 				'span',

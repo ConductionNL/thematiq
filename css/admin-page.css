@@ -197,7 +197,7 @@ html[data-thematiq-open-panel='layout'] .thematiq-lead-line {
 
 /* Breadcrumb and scope line. On the overview the intro is a paragraph under the
  * breadcrumb; with a panel open the page's scope follows the breadcrumb on the
- * same line after a middle dot, at 14px, as TqBeheerKop draws it. The header
+ * same line after a middle dot, at 14px, as TqAdminHeader draws it. The header
  * row is as tall as the 40px Documentation button. */
 .thematiq-page-header__meta {
 	display: flex;
@@ -216,7 +216,7 @@ html[data-thematiq-open-panel='layout'] .thematiq-lead-line {
 	font-size: 14px;
 }
 
-/* TqBeheerKop: the breadcrumb 13px under the title, the tab strip 30px under it. */
+/* TqAdminHeader: the breadcrumb 13px under the title, the tab strip 30px under it. */
 html[data-thematiq-open-panel] .thematiq-page-header {
 	gap: 4px;
 	padding-bottom: 26px;
@@ -416,7 +416,7 @@ html[data-thematiq-open-panel]
 	box-shadow: none !important;
 }
 
-/* The environment chip on the version card (TqBeheerKop): no heading row of its own. */
+/* The environment chip on the version card (TqAdminHeader): no heading row of its own. */
 #nldesign-settings .thematiq-version-card .nldesign-environment {
 	margin: 0;
 }
@@ -458,7 +458,7 @@ html[data-thematiq-open-panel]
 	line-height: normal !important;
 }
 
-/* TqBeheerLetters draws the lettering tab's card titles at 17px. */
+/* TqAdminFonts draws the lettering tab's card titles at 17px. */
 #nldesign-settings :is(.thematiq-lettering-card, .thematiq-fonts-card, .thematiq-dark-card, .thematiq-contrast-card) h2.thematiq-card__title {
 	font-size: 17px !important;
 }
@@ -682,6 +682,11 @@ html[data-thematiq-open-panel]
 	background: var(--image-logoheader, var(--image-logo)) center / contain no-repeat;
 }
 
+img.thematiq-set-sample__logo--emblem {
+	width: auto;
+	background: none;
+}
+
 .thematiq-set-sample__name {
 	font-size: 14px;
 	font-weight: 700;
@@ -836,7 +841,7 @@ html[data-thematiq-open-panel]
 
 .thematiq-token-sets__intro {
 	display: flex;
-	flex: 1 1 400px;
+	flex: 1 1 100%;
 	flex-direction: column;
 	gap: 4px;
 }

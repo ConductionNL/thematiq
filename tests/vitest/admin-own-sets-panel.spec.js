@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  *
- * The own token sets panel (js/admin-own-sets-panel.js, the TqEigenSets
+ * The own token sets panel (js/admin-own-sets-panel.js, the TqOwnSets
  * board): the counts, the scheduled switches in the Used column, the
  * contrast warnings in the aside and the header's Create house style.
  *

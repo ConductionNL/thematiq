@@ -2,7 +2,7 @@
  * @vitest-environment jsdom
  *
  * The Quick add button in the workplace top bar (MlInbox, ClWeek, TbBoard,
- * AppMenuSnelacties): js/header-create.js draws it before the bell on every
+ * AppMenuQuickActions): js/header-create.js draws it before the bell on every
  * page while the Create button is on, and its menu lists the apps menu's own
  * Create actions.
  *

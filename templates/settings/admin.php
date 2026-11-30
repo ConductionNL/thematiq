@@ -723,7 +723,7 @@ if ($_['mockUi'] === true) {
 			</div>
 
 			<!-- The header style (openspec/changes/header-style-workplace): the
-			     workplace top bar of the DqKop board, with the light workplace layout
+			     workplace top bar of the DqHeader board, with the light workplace layout
 			     only. Same three states: an empty value follows the theme. -->
 			<div class="nldesign-option">
 				<label for="thematiq-header-style">
@@ -810,7 +810,7 @@ if ($_['mockUi'] === true) {
 	</div>
 	</div>
 
-	<!-- Lettering and dark variant (TqBeheerLetters): Website: lettering and Dark variant;
+	<!-- Lettering and dark variant (TqAdminFonts): Website: lettering and Dark variant;
 	     Fonts, the dark panel and the Contrast report open from the row under the head. -->
 	<div class="thematiq-tab" id="thematiq-tab-typography" data-thematiq-tab="typography" role="tabpanel"
 		aria-labelledby="thematiq-tab-button-typography" hidden>
@@ -826,7 +826,7 @@ if ($_['mockUi'] === true) {
 				<span class="thematiq-card__lead"><?php p($l->t('The website reads these sizes from the token set. Drawn here at 60 percent.')); ?></span>
 				<div class="thematiq-lettering"></div>
 			</section>
-			<!-- The ways in to the Fonts panel (#fonts), as TqBeheerLetters draws them. -->
+			<!-- The ways in to the Fonts panel (#fonts), as TqAdminFonts draws them. -->
 			<section class="thematiq-card thematiq-fonts-card" aria-labelledby="thematiq-fonts-card-title">
 				<div class="thematiq-card__head">
 					<h2 id="thematiq-fonts-card-title" class="thematiq-card__title"><?php p($l->t('Fonts')); ?></h2>
@@ -860,7 +860,7 @@ if ($_['mockUi'] === true) {
 					<?php p($l->t('When enabled, a generated dark-mode stylesheet follows whichever Nextcloud dark/light/system theme is already active — it never changes your Nextcloud theme choice itself.')); ?>
 				</p>
 			</section>
-			<!-- The way in to the Contrast report panel (#contrast), as TqBeheerLetters draws it. -->
+			<!-- The way in to the Contrast report panel (#contrast), as TqAdminFonts draws it. -->
 			<section class="thematiq-card thematiq-contrast-card" aria-labelledby="thematiq-contrast-card-title">
 				<div class="thematiq-card__head">
 					<h2 id="thematiq-contrast-card-title" class="thematiq-card__title"><?php p($l->t('Contrast report')); ?></h2>
@@ -999,7 +999,7 @@ if ($_['mockUi'] === true) {
 		</div>
 	</section>
 
-	<!-- Dark variant (TqDonker), a panel of this page at #dark (design.md).
+	<!-- Dark variant (TqDark), a panel of this page at #dark (design.md).
 	     js/admin-dark-panel.js draws the previews, the tokens and the contrast check
 	     from the active set's light and generated dark token files. -->
 	<section class="thematiq-panel thematiq-dark-panel" data-thematiq-panel="dark" aria-labelledby="thematiq-page-title" hidden>
@@ -1106,13 +1106,13 @@ if ($_['mockUi'] === true) {
 		<div class="thematiq-set-panel__licences" data-thematiq-slot="nldesign-set-licences"></div>
 	</section>
 
-	<!-- Components and tokens (TqComponenten), a panel of this page at #components (design.md);
-	     #components/own opens it on Your components (TqEigenComponent). js/admin-components-panel.js
+	<!-- Components and tokens (TqComponents), a panel of this page at #components (design.md);
+	     #components/own opens it on Your components (TqOwnComponent). js/admin-components-panel.js
 	     lends it the component selector, the preview and the token editor of the overview. -->
 	<section class="thematiq-panel thematiq-components-panel" id="thematiq-panel-components" data-thematiq-panel="components" aria-labelledby="thematiq-page-title" hidden>
 		<div class="thematiq-components-panel__columns">
 			<div class="thematiq-components-panel__instrument"></div>
-			<!-- The ways in to Own tokens and Custom CSS, as TqComponenten draws them. -->
+			<!-- The ways in to Own tokens and Custom CSS, as TqComponents draws them. -->
 			<aside class="thematiq-components-panel__aside" aria-label="<?php p($l->t('Also on this tab')); ?>">
 				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card thematiq-panel__entry" aria-labelledby="thematiq-components-own-tokens-title">
 					<h2 id="thematiq-components-own-tokens-title" class="thematiq-panel__card-title"><?php p($l->t('Own tokens')); ?></h2>
@@ -1128,7 +1128,7 @@ if ($_['mockUi'] === true) {
 		</div>
 	</section>
 
-	<!-- Motion tokens (TqBeweging), a panel of this page at #motion (design.md): js/admin-motion-panel.js
+	<!-- Motion tokens (TqMotion), a panel of this page at #motion (design.md): js/admin-motion-panel.js
 	     lends it the overview's token editor, which shows only its motion rows here, and plays
 	     the preview with their values. -->
 	<section class="thematiq-panel thematiq-motion-panel" data-thematiq-panel="motion" aria-labelledby="thematiq-page-title" hidden>
@@ -1168,7 +1168,7 @@ if ($_['mockUi'] === true) {
 		</div>
 	</section>
 
-	<!-- Custom CSS (TqEigenCss), a panel of this page at #css (design.md): admin-authored
+	<!-- Custom CSS (TqOwnCss), a panel of this page at #css (design.md): admin-authored
 	     rules, checked server-side and emitted after every other theming layer.
 	     js/admin.js saves them; js/admin-custom-css-panel.js numbers the lines. -->
 	<section class="thematiq-panel thematiq-css-panel" data-thematiq-panel="css" aria-labelledby="thematiq-page-title" hidden>
@@ -1225,7 +1225,7 @@ if ($_['mockUi'] === true) {
 		</div>
 	</section>
 
-	<!-- Log (TqLogboek), a panel of this page at #log (design.md): who changed which theming
+	<!-- Log (TqLog), a panel of this page at #log (design.md): who changed which theming
 	     setting, from what, to what, and when; evidence for accessibility audits.
 	     js/admin.js fills the table; js/admin-log-panel.js the counts. -->
 	<section class="thematiq-panel thematiq-log-panel" id="thematiq-panel-log" data-thematiq-panel="log" aria-labelledby="thematiq-page-title" hidden>
@@ -1275,7 +1275,7 @@ if ($_['mockUi'] === true) {
 		</div>
 	</section>
 
-	<!-- Fonts (TqLettertypen), a panel of this page at #fonts (design.md): self-hosted
+	<!-- Fonts (TqFonts), a panel of this page at #fonts (design.md): self-hosted
 	     WOFF2 uploads and the approved library. js/admin.js uploads, lists and assigns. -->
 	<section class="thematiq-panel thematiq-fonts-panel nldesign-custom-fonts" id="nldesign-custom-fonts" data-thematiq-panel="fonts" aria-labelledby="thematiq-page-title" hidden>
 		<div class="thematiq-panel__columns">
@@ -1353,7 +1353,7 @@ if ($_['mockUi'] === true) {
 		</div>
 	</section>
 
-	<!-- Contrast report (TqContrastrapport), a panel of this page at #contrast (design.md):
+	<!-- Contrast report (TqContrastReport), a panel of this page at #contrast (design.md):
 	     the colour contrast of the active theme's tokens, as evidence for an accessibility
 	     statement. js/admin-contrast-panel.js reads the report; js/admin.js downloads it. -->
 	<section class="thematiq-panel thematiq-contrast-panel nldesign-compliance-report" id="nldesign-compliance-report" data-thematiq-panel="contrast" aria-labelledby="thematiq-page-title" hidden>
@@ -1400,7 +1400,7 @@ if ($_['mockUi'] === true) {
 		</div>
 	</section>
 
-	<!-- Configuration bundle (TqBundel), a panel of this page at #bundle (design.md): the
+	<!-- Configuration bundle (TqBundle), a panel of this page at #bundle (design.md): the
 	     complete configuration as one JSON file, for DTAP promotion, and theme as code
 	     (openspec/specs/config-portability, openspec/specs/theme-as-code). js/admin.js
 	     downloads and uploads; js/admin-bundle-panel.js lists what is in it. -->
@@ -1449,7 +1449,7 @@ if ($_['mockUi'] === true) {
 		</div>
 	</section>
 
-	<!-- AI assistant (TqAiAssistent), a panel of this page at #assistant (design.md): the
+	<!-- AI assistant (TqAiAssistant), a panel of this page at #assistant (design.md): the
 	     approved mark (openspec/specs/assistant-approved-mark/spec.md). Filled and saved by
 	     js/admin-assistant-mark.js; js/admin-assistant-panel.js shows it in a sample panel. -->
 	<section class="thematiq-panel thematiq-assistant-panel nldesign-assistant-mark" id="nldesign-assistant-mark" data-thematiq-panel="assistant" aria-labelledby="thematiq-page-title" hidden>
@@ -1528,7 +1528,7 @@ if ($_['mockUi'] === true) {
 			</aside>
 		</div>
 	</section>
-	<!-- Scheduled switches (TqWissels), a panel of this page at #switches (design.md): a token set
+	<!-- Scheduled switches (TqSwitches), a panel of this page at #switches (design.md): a token set
 	     for a period (openspec/specs/scheduled-switch). admin.js plans, lists and cancels;
 	     js/admin-switches-panel.js writes the counts and the background-job mode. -->
 	<section class="thematiq-panel thematiq-switches-panel" id="nldesign-scheduled-switches" data-thematiq-panel="switches" aria-labelledby="thematiq-page-title" hidden>
@@ -1617,7 +1617,7 @@ if ($_['mockUi'] === true) {
 			</aside>
 		</div>
 	</section>
-	<!-- Theme gallery and updates (TqGalerij), a panel of this page at #gallery (design.md): an
+	<!-- Theme gallery and updates (TqGallery), a panel of this page at #gallery (design.md): an
 	     opt-in index of house styles others built (openspec/specs/theme-gallery/spec.md) and the
 	     opt-in daily check for upstream token updates (openspec/specs/upstream-freshness/spec.md).
 	     Both are off by default; admin.js fills them, js/admin-gallery-panel.js the header line. -->
@@ -1676,7 +1676,7 @@ if ($_['mockUi'] === true) {
 			</aside>
 		</div>
 	</section>
-	<!-- Own token sets (TqEigenSets), a panel of this page at #own-sets (design.md): a house style
+	<!-- Own token sets (TqOwnSets), a panel of this page at #own-sets (design.md): a house style
 	     of your own, uploaded as a file or made from colours (openspec/specs/custom-token-sets,
 	     openspec/specs/simple-brand-form). admin.js uploads, creates, lists and deletes;
 	     js/admin-own-sets-panel.js writes the counts, the use and the contrast warnings. -->
@@ -1862,7 +1862,7 @@ if ($_['mockUi'] === true) {
 			</aside>
 		</div>
 	</section>
-	<!-- House style per group (TqGroepen), a panel of this page at #groups (design.md): groups
+	<!-- House style per group (TqGroups), a panel of this page at #groups (design.md): groups
 	     mapped to token sets for a shared instance (openspec/specs/per-group-theming/spec.md).
 	     Row order is precedence, moved with buttons, not dragged. admin.js loads, edits and
 	     saves; js/admin-groups-panel.js writes the counts. -->
@@ -1902,7 +1902,7 @@ if ($_['mockUi'] === true) {
 						<span class="thematiq-panel__fact-hint thematiq-css-panel__lead thematiq-groups-panel__delegated"></span>
 					</div>
 					<p class="thematiq-groups-panel__text"><?php p($l->t("Tick Sub-admins choose to let a group's sub-admins pick the house style themselves, from the token sets you allow. They choose under Personal settings, Appearance and accessibility.")); ?></p>
-					<?php // The allowed sets of one delegated group, as TqGroepen draws them; admin.js fills it. ?>
+					<?php // The allowed sets of one delegated group, as TqGroups draws them; admin.js fills it. ?>
 					<div id="nldesign-group-delegation" class="nldesign-group-delegation" hidden>
 						<div class="nldesign-group-delegation__group">
 							<label for="nldesign-group-delegation-group"><?php p($l->t('Group')); ?></label>
@@ -1948,7 +1948,7 @@ if ($_['mockUi'] === true) {
 			</aside>
 		</div>
 	</section>
-	<!-- Brand per app (TqMerkPerApp), a panel of this page at #brands (design.md): the workspace's
+	<!-- Brand per app (TqBrandPerApp), a panel of this page at #brands (design.md): the workspace's
 	     mobile logo and home screen icon (openspec/changes/mobile-logo-and-touch-icon, filled by
 	     js/admin-workspace-icons.js), an app's own token set and logos
 	     (openspec/specs/per-app-theming/spec.md, js/admin-app-brands.js) and the apps the house
@@ -1994,6 +1994,8 @@ if ($_['mockUi'] === true) {
 							<label for="nldesign-app-brands-set"><?php p($l->t('Token set')); ?></label>
 							<select id="nldesign-app-brands-set"></select>
 						</div>
+					</div>
+					<div class="thematiq-brands-panel__fields">
 						<div class="thematiq-fonts-panel__field nldesign-app-brands-new-logo">
 							<span id="nldesign-app-brands-new-large-label" class="nldesign-app-brands-new-logo__label"><?php p($l->t('Large logo')); ?> <span class="nldesign-app-brands-new-logo__optional"><?php p($l->t('(optional)')); ?></span></span>
 							<span class="nldesign-file-pick">
@@ -2035,7 +2037,7 @@ if ($_['mockUi'] === true) {
 				</section>
 			</div>
 			<aside class="thematiq-panel__aside" aria-label="<?php p($l->t('Explanation')); ?>">
-				<?php // The first brand as everyone sees it (TqMerkPerApp's Example card); js/admin-app-brands.js fills and shows it. ?>
+				<?php // The first brand as everyone sees it (TqBrandPerApp's Example card); js/admin-app-brands.js fills and shows it. ?>
 				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card nldesign-app-brand-example" id="nldesign-app-brand-example" aria-labelledby="nldesign-app-brand-example-title" hidden>
 					<h2 id="nldesign-app-brand-example-title" class="thematiq-panel__card-title"></h2>
 					<div class="nldesign-app-brand-example__frame" aria-hidden="true">
@@ -2060,7 +2062,7 @@ if ($_['mockUi'] === true) {
 			</aside>
 		</div>
 	</section>
-	<!-- Email and documents (TqEmailDocumenten), a panel of this page at #email (design.md): the
+	<!-- Email and documents (TqEmailDocuments), a panel of this page at #email (design.md): the
 	     mail template with its compliance footer, and the document house style profile that fleet
 	     apps read for letters and PDF exports (openspec/specs/document-house-style/spec.md).
 	     admin.js and js/admin-documents.js fill and save; js/admin-email-panel.js draws the examples. -->
@@ -2144,8 +2146,10 @@ if ($_['mockUi'] === true) {
 						<span class="thematiq-preview__spacer"></span>
 						<button type="button" class="thematiq-css-panel__save" id="nldesign-documents-footer-save"><?php p($l->t('Save footer line')); ?></button>
 					</div>
-					<h3 class="thematiq-brands-panel__subtitle"><?php p($l->t('What apps receive')); ?></h3>
-					<div class="nldesign-documents-preview" id="nldesign-documents-preview" aria-live="polite"></div>
+					<div class="thematiq-email-panel__receives">
+						<h3 class="thematiq-email-panel__receives-title"><?php p($l->t('What apps receive')); ?></h3>
+						<div class="nldesign-documents-preview" id="nldesign-documents-preview" aria-live="polite"></div>
+					</div>
 				</section>
 			</div>
 			<aside class="thematiq-panel__aside" aria-label="<?php p($l->t('Explanation')); ?>">
@@ -2166,8 +2170,12 @@ if ($_['mockUi'] === true) {
 					<h2 id="thematiq-email-letter-title" class="thematiq-panel__card-title"><?php p($l->t('Example: letter')); ?></h2>
 					<div class="thematiq-email-panel__letter" role="img" aria-label="<?php p($l->t('Example of a letter in the house style')); ?>">
 						<div class="thematiq-email-panel__letter-logo"></div>
+						<span class="thematiq-email-panel__letter-rule"></span>
 						<strong><?php p($l->t('Decision on your application')); ?></strong>
-						<span class="thematiq-email-panel__letter-lines"></span>
+						<span class="thematiq-email-panel__letter-line"></span>
+						<span class="thematiq-email-panel__letter-line"></span>
+						<span class="thematiq-email-panel__letter-line"></span>
+						<span class="thematiq-preview__spacer"></span>
 						<span class="thematiq-email-panel__letter-foot"></span>
 					</div>
 					<p class="thematiq-panel__fact-hint"><?php p($l->t('This is how an app reads the document values, for example for a decision letter.')); ?></p>
@@ -2186,7 +2194,7 @@ if ($_['mockUi'] === true) {
 			</aside>
 		</div>
 	</section>
-	<!-- Environment marker (TqOmgevingsmarkering), a panel of this page at #environment (design.md):
+	<!-- Environment marker (TqEnvironmentMarker), a panel of this page at #environment (design.md):
 	     the OTAP environment this server declares in config.php, read-only
 	     (openspec/specs/environment-marker/spec.md), and what each marker looks like. -->
 	<section class="thematiq-panel thematiq-environment-panel" data-thematiq-panel="environment" aria-labelledby="thematiq-page-title" hidden>
@@ -2293,7 +2301,7 @@ if ($_['mockUi'] === true) {
 
 
 	<?php // phpcs:disable Generic.Files.LineLength -- the panel keeps the board's markup on one line per element. ?>
-	<!-- Own tokens (TqEigenTokens), a panel of this page at #own-tokens (design.md): your own
+	<!-- Own tokens (TqOwnTokens), a panel of this page at #own-tokens (design.md): your own
 	     tokens and the deprecations list (authoring-token-lifecycle). js/ownTokens.js draws the
 	     tables and opens the dialogs below; js/admin-own-tokens-panel.js writes the counts. -->
 	<section class="thematiq-panel thematiq-own-tokens-panel nldesign-own-tokens" id="nldesign-own-tokens" data-thematiq-panel="own-tokens" aria-labelledby="thematiq-page-title" hidden>
@@ -2361,8 +2369,8 @@ if ($_['mockUi'] === true) {
 	<?php // phpcs:enable Generic.Files.LineLength ?>
 
 	<?php // phpcs:disable Generic.Files.LineLength -- the dialogs keep the board's markup on one line per element. ?>
-	<!-- Add a token and Deprecate a token, drawn as the TqTokenToevoegen and
-	     TqTokenUitfaseren boards in the admin dialog frame (css/admin-dialog.css).
+	<!-- Add a token and Deprecate a token, drawn as the TqAddToken and
+	     TqDeprecateToken boards in the admin dialog frame (css/admin-dialog.css).
 	     js/ownTokens.js opens, fills and saves them. -->
 	<dialog id="nldesign-own-token-dialog" class="nldesign-own-dialog thematiq-admin-dialog" aria-labelledby="nldesign-own-token-dialog-title" style="max-width: min(640px, calc(100vw - 32px))">
 		<form method="dialog" class="thematiq-admin-dialog__form">

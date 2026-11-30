@@ -1,5 +1,5 @@
 /**
- * Log (the TqLogboek board), the panel of the Theming page at #log.
+ * Log (the TqLog board), the panel of the Theming page at #log.
  * js/admin.js fills the table and announces it with `thematiq:audit-rendered`;
  * this script writes the counts, the header line and the header's download
  * button, which presses the table's own download.
@@ -10,6 +10,23 @@
  * @spec openspec/changes/admin-pages-as-the-tq-boards/specs/admin-settings/spec.md
  */
 ;(function thematiqLogPanel() {
+	/**
+	 * The user's Nextcloud locale as a BCP 47 tag (en_GB -> en-GB), so dates
+	 * and numbers follow the locale set in Personal settings, not the browser.
+	 *
+	 * @return {string|undefined} The tag; undefined lets the browser decide.
+	 */
+	function userLocale() {
+		var root = document.documentElement
+		var tag = (root.getAttribute('data-locale') || root.lang || '')
+			.replace(/@.*/, '')
+			.replace(/_/g, '-')
+		try {
+			return tag !== '' ? Intl.getCanonicalLocales(tag)[0] : undefined
+		} catch (e) {
+			return undefined
+		}
+	}
 	var summary = { count: 0, versions: 0, since: null }
 
 	/**
@@ -40,10 +57,11 @@
 				? tr('1 change')
 				: tr('{count} changes', { count: summary.count })
 		}
-		var date = since.toLocaleDateString(
-			document.documentElement.lang || undefined,
-			{ day: 'numeric', month: 'short', year: 'numeric' },
-		)
+		var date = since.toLocaleDateString(userLocale(), {
+			day: 'numeric',
+			month: 'short',
+			year: 'numeric',
+		})
 		return summary.count === 1
 			? tr('1 change since {date}', { date: date })
 			: tr('{count} changes since {date}', {
@@ -73,9 +91,7 @@
 			window.ThematiqPanels !== undefined
 			&& window.ThematiqPanels.current() === 'log'
 		) {
-			var intro = document.querySelector(
-				'#thematiq-lead-line',
-			)
+			var intro = document.querySelector('#thematiq-lead-line')
 			if (intro !== null) {
 				intro.textContent = line()
 			}

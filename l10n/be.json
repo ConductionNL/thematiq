@@ -1226,8 +1226,8 @@
         "The header shows the mobile logo on screens narrower than 1024 pixels. A phone shows the home screen icon when someone adds the workspace to its home screen. Without them Nextcloud uses the logo and the favicon. The favicon in the browser tab does not change.": "The header shows the mobile logo on screens narrower than 1024 pixels. A phone shows the home screen icon when someone adds the workspace to its home screen. Without them Nextcloud uses the logo and the favicon. The favicon in the browser tab does not change.",
         "Mobile logo": "Mobile logo",
         "Home screen icon": "Home screen icon",
-        "PNG, JPEG, WebP or SVG, up to 1 MB.": "PNG, JPEG, WebP or SVG, up to 1 MB.",
-        "A square PNG of at least 120 by 120 pixels; 180 by 180 is best.": "A square PNG of at least 120 by 120 pixels; 180 by 180 is best.",
+        "PNG, JPEG, WebP or SVG without script, at most 1 MB. In the header on a narrow screen.": "PNG, JPEG, WebP or SVG without script, at most 1 MB. In the header on a narrow screen.",
+        "A square PNG of at least 120 by 120 pixels; 180 by 180 is best. At most 1 MB.": "A square PNG of at least 120 by 120 pixels; 180 by 180 is best. At most 1 MB.",
         "Upload a square PNG of at least 120 by 120 pixels; 180 by 180 is best.": "Upload a square PNG of at least 120 by 120 pixels; 180 by 180 is best.",
         "The image is larger than 1 MB.": "The image is larger than 1 MB.",
         "This kind of image is not kept.": "This kind of image is not kept.",
@@ -1661,7 +1661,7 @@
         "2.4 MB · today": "2.4 MB · today",
         "View documents": "View documents",
         "Deadline passed": "Deadline passed",
-        "Own dark values are set per token in the token editor. Contrast measured on the dark background {colour}.": "Own dark values are set per token in the token editor. Contrast measured on the dark background {colour}.",
+        "Every dark value is derived from the light one. Contrast measured on the dark background {colour}.": "Every dark value is derived from the light one. Contrast measured on the dark background {colour}.",
         "Generated": "Generated",
         "Not generated": "Not generated",
         "1 contrast warning": "1 contrast warning",
@@ -2291,7 +2291,9 @@
         "_Your code reads %n token. A value from the token set is changed at the component or the token itself._::_Your code reads %n tokens. A value from the token set is changed at the component or the token itself._": [
             "Your code reads %n token. A value from the token set is changed at the component or the token itself.",
             "Your code reads %n tokens. A value from the token set is changed at the component or the token itself."
-        ]
+        ],
+        "Custom token overrides: the ones of this version replace the current ones": "Custom token overrides: the ones of this version replace the current ones",
+        "Primary colour drives the components": "Primary colour drives the components"
     },
     "plurals": {}
 }

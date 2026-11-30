@@ -953,7 +953,7 @@ test.describe('menu-labels', () => {
 			const name = page.locator('#header .app-menu__current-app-name')
 
 			// On the stock header. A set that declares the workplace header
-			// (Zuiddrecht, the DqKop board) draws no current-app name at any
+			// (Zuiddrecht, the DqHeader board) draws no current-app name at any
 			// width (css/header-workplace.css), so the scenario is about the
 			// header every other set keeps; whatever set an earlier test left
 			// active must not decide it.
