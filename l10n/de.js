@@ -2288,7 +2288,13 @@ OC.L10N.register(
         "Your code reads %n tokens. A value from the token set is changed at the component or the token itself.": "Your code reads %n tokens. A value from the token set is changed at the component or the token itself.",
         "_Your code reads %n token. A value from the token set is changed at the component or the token itself._::_Your code reads %n tokens. A value from the token set is changed at the component or the token itself._": ["Your code reads %n token. A value from the token set is changed at the component or the token itself.","Your code reads %n tokens. A value from the token set is changed at the component or the token itself."],
         "Custom token overrides: the ones of this version replace the current ones": "Custom token overrides: the ones of this version replace the current ones",
-        "Primary colour drives the components": "Primary colour drives the components"
+        "Primary colour drives the components": "Primary colour drives the components",
+        "Choose a group for row {rank}.": "Wähle eine Gruppe für Zeile {rank}.",
+        "Matching groups": "Passende Gruppen",
+        "New, not saved yet": "Neu, noch nicht gespeichert",
+        "{shown} of %n group. Groups already linked are not listed.": "{shown} von %n Gruppe. Bereits verknüpfte Gruppen sind nicht aufgeführt.",
+        "{shown} of %n groups. Groups already linked are not listed.": "{shown} von %n Gruppen. Bereits verknüpfte Gruppen sind nicht aufgeführt.",
+        "_{shown} of %n group. Groups already linked are not listed._::_{shown} of %n groups. Groups already linked are not listed._": ["{shown} von %n Gruppe. Bereits verknüpfte Gruppen sind nicht aufgeführt.","{shown} von %n Gruppen. Bereits verknüpfte Gruppen sind nicht aufgeführt."]
     },
     "nplurals=2; plural=(n != 1);"
 )
