@@ -111,6 +111,8 @@ if (file_exists(__DIR__ . '/../../js/vendor/codeEditor.js') === true) {
 	script('thematiq', 'vendor/codeEditor');
 }
 script('thematiq', 'admin-core-theming-cards');
+script('thematiq', 'admin-typography-cards');
+style('thematiq', 'admin-typography-cards');
 style('thematiq', 'admin-core-theming-cards');
 script('thematiq', 'playground');
 style('thematiq', 'playground');
@@ -922,56 +924,69 @@ if ($_['mockUi'] === true) {
 	<?php // phpcs:disable Squiz.NamingConventions.ValidVariableName.NotCamelCaps,Generic.Files.LineLength -- a template reads its parameters from $_; the options keep their markup. ?>
 	<div class="thematiq-card-grid">
 		<div class="thematiq-card-column">
-			<!-- js/admin-website-lettering.js draws the sizes the active set gives the website. -->
+			<!-- The four cards of TqAdminFonts. js/admin-website-lettering.js fills the lettering table;
+			     js/admin-typography-cards.js fills Typefaces, the Dark variant facts and the Contrast report figures. -->
 			<section class="thematiq-card thematiq-lettering-card" id="thematiq-website-lettering" aria-labelledby="thematiq-lettering-title">
-				<div class="thematiq-card__head">
-					<h2 id="thematiq-lettering-title" class="thematiq-card__title"><?php p($l->t('Website: lettering')); ?></h2>
-					<a class="thematiq-card__link thematiq-lettering__link" target="_blank" rel="noopener noreferrer"><?php p($l->t('In the token set')); ?></a>
+				<h2 id="thematiq-lettering-title" class="thematiq-card__title"><?php p($l->t('Website: lettering')); ?></h2>
+				<span class="thematiq-card__lead"><?php p($l->t('The portaliq website reads these sizes from the token set.')); ?></span>
+				<table class="thematiq-lettering">
+					<thead>
+						<tr>
+							<th scope="col"><?php p($l->t('Role')); ?></th>
+							<th scope="col"><?php p($l->t('Size')); ?></th>
+							<th scope="col"><?php p($l->t('Weight')); ?></th>
+							<th scope="col"><?php p($l->t('Preview')); ?></th>
+						</tr>
+					</thead>
+					<tbody></tbody>
+				</table>
+				<div class="thematiq-typography__foot">
+					<a class="thematiq-lettering__link" target="_blank" rel="noopener noreferrer"><?php p($l->t('In the token set')); ?></a>
 				</div>
-				<span class="thematiq-card__lead"><?php p($l->t('The website reads these sizes from the token set. Drawn here at 60 percent.')); ?></span>
-				<div class="thematiq-lettering"></div>
 			</section>
-			<!-- The ways in to the Fonts panel (#fonts), as TqAdminFonts draws them. -->
-			<section class="thematiq-card thematiq-fonts-card" aria-labelledby="thematiq-fonts-card-title">
-				<div class="thematiq-card__head">
-					<h2 id="thematiq-fonts-card-title" class="thematiq-card__title"><?php p($l->t('Fonts')); ?></h2>
-				</div>
+			<!-- Typefaces: the faces in use, the uploaded fonts and the library, with the ways in to the Fonts panel (#fonts). -->
+			<section class="thematiq-card thematiq-fonts-card" id="thematiq-typefaces" aria-labelledby="thematiq-fonts-card-title">
+				<h2 id="thematiq-fonts-card-title" class="thematiq-card__title"><?php p($l->t('Typefaces')); ?></h2>
 				<span class="thematiq-card__lead"><?php p($l->t('Your own fonts for headings and body text, or a font from the library of approved government typefaces.')); ?></span>
-				<div class="thematiq-card__actions">
+				<dl class="thematiq-typography__facts thematiq-typefaces__facts"></dl>
+				<div class="thematiq-typefaces__uploads" role="list" hidden></div>
+				<div class="thematiq-typography__foot">
 					<a class="button primary" href="#fonts"><?php p($l->t('Upload font')); ?></a>
 					<a class="button" href="#fonts"><?php p($l->t('Manage fonts')); ?></a>
 				</div>
 			</section>
-			<section class="thematiq-card thematiq-dark-card" aria-labelledby="thematiq-dark-title">
-				<div class="thematiq-card__head">
-					<h2 id="thematiq-dark-title" class="thematiq-card__title"><?php p($l->t('Dark variant')); ?></h2>
-					<a class="thematiq-card__link" href="#dark"><?php p($l->t('View and adjust')); ?></a>
-				</div>
-				<!-- Dark mode variants — instance-wide toggle for the generated dark
-				     stylesheets (openspec/specs/dark-mode/spec.md). Never touches the
-				     user's/instance's Nextcloud dark/light/system theme choice; it only
-				     follows whatever Nextcloud itself already decided. -->
-				<div class="nldesign-option">
-					<input type="checkbox"
+			<section class="thematiq-card thematiq-dark-card" id="thematiq-dark-card" aria-labelledby="thematiq-dark-title">
+				<h2 id="thematiq-dark-title" class="thematiq-card__title"><?php p($l->t('Dark variant')); ?></h2>
+				<span class="thematiq-card__lead"><?php p($l->t('Generated from the light tokens of the active set, adjustable per token.')); ?></span>
+				<!-- Dark mode variants: instance-wide toggle for the generated dark stylesheets
+				     (openspec/specs/dark-mode/spec.md). It never touches the Nextcloud dark/light/system
+				     choice; js/admin.js saves it when it changes. -->
+				<label class="thematiq-typography__switch" for="nldesign-dark-variants">
+					<input type="checkbox" role="switch"
 						   name="nldesign-dark-variants"
 						   id="nldesign-dark-variants"
-						   class="thematiq-dark-card__checkbox"
+						   class="thematiq-typography__switch-input"
+						   aria-describedby="nldesign-dark-variants-hint"
 						   <?php if ($_['darkVariantsEnabled'] === true): ?>checked<?php endif; ?>>
-					<label for="nldesign-dark-variants">
-						<?php p($l->t('Enable dark mode variants for the active token set')); ?>
-					</label>
+					<span class="thematiq-typography__switch-text">
+						<strong><?php p($l->t('Turn on the dark variant of the active token set')); ?></strong>
+						<span class="thematiq-typography__hint" id="nldesign-dark-variants-hint"><?php p($l->t('Follows the choice Nextcloud already makes, system, light or dark, and never changes it.')); ?></span>
+					</span>
+				</label>
+				<dl class="thematiq-typography__facts thematiq-dark-card__facts"></dl>
+				<div class="thematiq-typography__foot">
+					<button type="button" class="button primary" id="thematiq-dark-variants-save"><?php p($l->t('Save')); ?></button>
+					<a class="button" href="#dark"><?php p($l->t('View and adjust the dark variant')); ?></a>
 				</div>
-				<p class="settings-hint">
-					<?php p($l->t('When enabled, a generated dark-mode stylesheet follows whichever Nextcloud dark/light/system theme is already active — it never changes your Nextcloud theme choice itself.')); ?>
-				</p>
 			</section>
-			<!-- The way in to the Contrast report panel (#contrast), as TqAdminFonts draws it. -->
-			<section class="thematiq-card thematiq-contrast-card" aria-labelledby="thematiq-contrast-card-title">
-				<div class="thematiq-card__head">
-					<h2 id="thematiq-contrast-card-title" class="thematiq-card__title"><?php p($l->t('Contrast report')); ?></h2>
-				</div>
+			<!-- Contrast report: the four figures of the report, its downloads and the way in to the panel (#contrast). -->
+			<section class="thematiq-card thematiq-contrast-card" id="thematiq-contrast-card" aria-labelledby="thematiq-contrast-card-title">
+				<h2 id="thematiq-contrast-card-title" class="thematiq-card__title"><?php p($l->t('Contrast report')); ?></h2>
 				<span class="thematiq-card__lead"><?php p($l->t('Proof of the colour contrast of the active token set, for the accessibility statement.')); ?></span>
-				<div class="thematiq-card__actions">
+				<dl class="thematiq-contrast-card__figures"></dl>
+				<div class="thematiq-contrast-card__buttons">
+					<button type="button" class="button" data-thematiq-download="markdown"><?php p($l->t('Download as Markdown')); ?></button>
+					<button type="button" class="button" data-thematiq-download="json"><?php p($l->t('Download as JSON')); ?></button>
 					<a class="button" href="#contrast"><?php p($l->t('Open report')); ?></a>
 				</div>
 			</section>

@@ -1273,24 +1273,6 @@ img.thematiq-set-sample__logo--emblem {
 	line-height: 1.45;
 }
 
-.thematiq-lettering__row {
-	display: flex;
-	align-items: baseline;
-	gap: 14px;
-	padding: 6px 0;
-	border-top: 1px solid var(--color-border);
-}
-
-.thematiq-lettering__name {
-	flex: 0 0 120px;
-	color: var(--color-text-maxcontrast);
-	font-size: 13px;
-}
-
-.thematiq-lettering__sample {
-	line-height: 1.2;
-}
-
 .thematiq-card__head {
 	display: flex;
 	align-items: center;
@@ -1496,19 +1478,6 @@ img.thematiq-set-sample__logo--emblem {
    paints links in the surface ink, so this rule names two ids to outrank it. */
 #nldesign-settings #thematiq-token-sets .thematiq-token-sets__name a {
 	color: var(--color-primary-element) !important;
-}
-
-/* TqTheming Dark variant: a visible 18 px checkbox before its label, as the
-   board draws it, instead of Nextcloud's hidden input with a drawn box. */
-#nldesign-settings .thematiq-dark-card__checkbox {
-	flex: none;
-	width: 18px;
-	min-width: 18px;
-	height: 18px;
-	min-height: 18px;
-	margin: 2px 0 0;
-	accent-color: var(--color-primary-element);
-	cursor: pointer;
 }
 
 /* TqTheming Website: lettering sets its two-line lead at the normal line height. */

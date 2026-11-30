@@ -14,7 +14,9 @@ OC.L10N.register(
         "Import failed:": "Import failed: ",
         "These values would change. check which ones to apply to your custom overrides.": "These values would change. Check which ones to apply to your custom overrides.",
         "_%n open card_::_%n open cards_": ["%n open card","%n open cards"],
-        "_Your code reads %n token. A value from the token set is changed at the component or the token itself._::_Your code reads %n tokens. A value from the token set is changed at the component or the token itself._": ["Your code reads %n token. A value from the token set is changed at the component or the token itself.","Your code reads %n tokens. A value from the token set is changed at the component or the token itself."]
+        "_Your code reads %n token. A value from the token set is changed at the component or the token itself._::_Your code reads %n tokens. A value from the token set is changed at the component or the token itself._": ["Your code reads %n token. A value from the token set is changed at the component or the token itself.","Your code reads %n tokens. A value from the token set is changed at the component or the token itself."],
+        "_%n approved typeface_::_%n approved typefaces_": ["%n approved typeface","%n approved typefaces"],
+        "_%n warning_::_%n warnings_": ["%n warning","%n warnings"]
     },
     "nplurals=2; plural=(n != 1);"
 )
