@@ -14,8 +14,10 @@
 #                    (TqGalerij, TqEigenCss, TqAiAssistent), and the email
 #                    template (TqEmailDocumenten), and four groups mapped to a
 #                    set, two delegated to the subadmin Anouk Bakker (TqGroepen,
-#                    TqPersoonlijk), and the own component "Campaign banner"
-#                    (TqEigenComponent). Run before runall.sh.
+#                    TqPersoonlijk), the own component "Campaign banner"
+#                    (TqEigenComponent), and the own set "Zuiddrecht
+#                    jongerenraad" with an incomplete-set and a contrast
+#                    warning (TqTokensetToepassen). Run before runall.sh.
 #   seed.sh font     an uploaded font "Zuiddrecht Text" (TqLettertypen). An
 #                    uploaded font becomes the body face of EVERY page, so it
 #                    skews every other board: measure TqLettertypen on its own.
@@ -26,6 +28,20 @@
 #                    measured tour is marked seen, and a tour left halfway
 #                    leaves a progress key that a reset of the seen version
 #                    alone does not clear.
+#
+# The default run also switches off Nextcloud's first-run wizard: on a fresh
+# instance it opens over the first page each user loads, no board draws it, and
+# it covers the waffle the tour rows click, so those rows time out on the click.
+#
+# Rows whose board draws a state the page reaches without a write play steps
+# in admin-boards.tsv: TqLayout picks two layout choices, so "Changes in this
+# session" lists them; TqVersieHerstellen opens the second newest version of
+# the log, because the newest is the current configuration and its dialog has
+# nothing to list.
+#
+# TqTheming draws the version card's environment chip. Declare it on the
+# instance before measuring (production marks no page):
+#   occ config:system:set thematiq.environment --value=production
 #
 # The default run also sets the measuring user's language to plain English
 # ("en"). thematiq ships no en_GB catalogue, so for an en_GB user Nextcloud
@@ -65,6 +81,7 @@ tour)
 	;;
 *)
 	api -X PUT "$BASE/ocs/v2.php/cloud/users/$NC_USER?format=json" -d 'key=language' -d 'value=en'
+	api -X DELETE "$BASE/ocs/v2.php/cloud/apps/firstrunwizard?format=json"
 	# Ten external apps: with the installed apps the menu holds more than nine
 	# entries, so it draws the More toggle and the tour its More step.
 	apps='{"settings":{"externalApps":['
@@ -100,6 +117,37 @@ tour)
 		--data-urlencode 'primary=#3669A5' \
 		--data-urlencode 'background=#FFFFFF' \
 		--data-urlencode 'action=#234A78'
+	# TqSetUploaden draws three own sets; the third is made from colours.
+	api -X POST "$BASE/index.php/apps/thematiq/settings/tokensets/from-colours" \
+		--data-urlencode 'name=Zuiddrecht participation' \
+		--data-urlencode 'primary=#1F6F6B' \
+		--data-urlencode 'background=#FFFFFF' \
+		--data-urlencode 'action=#1F6F6B'
+	# TqTokensetToepassen draws the apply dialog of "Zuiddrecht jongerenraad"
+	# with an incomplete-set notice and one contrast warning. No shipped set
+	# carries either, and an own set made here gets the audit of its own
+	# colours, so the fixture comes in through the configuration bundle, which
+	# keeps a set's warnings as written: export, add the set, import.
+	# The row finds the set by typing its name into the set search, then picks
+	# it with End: the dialog that opens takes the focus, so a second key press
+	# on the select would not reach it.
+	bundle=$(mktemp)
+	api "$BASE/index.php/apps/thematiq/settings/config/export" > "$bundle"
+	if ! jq -e '.customTokenSets[]? | select(.id == "custom-zuiddrecht-jongerenraad")' "$bundle" >/dev/null; then
+		jq '.customTokenSets += [{
+			"id": "custom-zuiddrecht-jongerenraad",
+			"name": "Zuiddrecht jongerenraad",
+			"description": "Youth council campaign",
+			"css": ":root {\n  --nldesign-color-primary: #4A3F8F;\n  --nldesign-color-primary-hover: #3A3172;\n  --nldesign-color-primary-light: #ECEAF6;\n  --nldesign-color-background: #FBFAFE;\n  --nldesign-color-border: #DCD9EE;\n}\n",
+			"warnings": [
+				{"pair": "--color-primary-element-text vs --color-primary-element-hover", "ratio": 3.9, "threshold": 4.5, "level": "AA"},
+				{"kind": "incomplete", "missing": ["--nldesign-color-focus", "--nldesign-space-block-md", "--nldesign-font-family-heading"], "foreign": [], "primaryMismatch": false, "declaredPrimary": null, "cssPrimary": null}
+			]
+		}]' "$bundle" > "$bundle.new"
+		api -F "file=@$bundle.new;type=application/json;filename=bundle.json" \
+			"$BASE/index.php/apps/thematiq/settings/config/import"
+	fi
+	rm -f "$bundle" "$bundle.new"
 	if ! api "$BASE/index.php/apps/thematiq/settings/scheduled-switches" | grep -q '"status":"planned"'; then
 		api -X POST "$BASE/index.php/apps/thematiq/settings/scheduled-switches" \
 			--data-urlencode 'tokenSet=custom-zuiddrecht-elections' \
