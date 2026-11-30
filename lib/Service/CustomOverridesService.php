@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Service;
 
 use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Service\RuntimeFile\SetFileReader;
 use RuntimeException;
 
 /**
@@ -158,14 +159,7 @@ class CustomOverridesService {
 			return 'css/' . self::FILE . '.css';
 		}
 
-		if ($tokenSet === null) {
-			$tokenSet = $this->setContext->config->getAppValue(
-				Application::APP_ID,
-				'token_set',
-				CssInjectionService::STOCK_TOKEN_SET
-			);
-		}
-
+		$tokenSet = (string)$this->setId(tokenSet: $tokenSet);
 		$meta = $this->setContext->designSystems->getTokenSetMeta(tokenSetId: $tokenSet);
 		$file = self::fileFor(tokenSet: $tokenSet, designSystemId: (string)($meta['design_system'] ?? 'nldesign'));
 
@@ -298,17 +292,72 @@ class CustomOverridesService {
 	}//end rewriteAll()
 
 	/**
-	 * The dark value each colour override gets when the administrator sets none.
+	 * The dark value each colour token gets when the administrator sets none: derived from
+	 * the override for an overridden token, else the value the set's dark variant gives it.
 	 *
 	 * @param string|null $tokenSet The set whose file to read, or null for the active one.
 	 *
-	 * @return array<string, string> Token => derived dark value.
+	 * @return array<string, string> Token => dark value.
 	 *
 	 * @spec openspec/specs/token-editor-ui/spec.md#requirement-each-colour-token-has-an-optional-dark-value
 	 */
 	public function derivedDark(?string $tokenSet = null): array {
-		return $this->css->darkValues(tokens: $this->read(tokenSet: $tokenSet));
+		return array_merge(
+			$this->setDark(tokenSet: $tokenSet),
+			$this->css->darkValues(tokens: $this->read(tokenSet: $tokenSet))
+		);
 	}//end derivedDark()
+
+	/**
+	 * The dark value the set's dark variant gives each mapped colour token of the editor.
+	 * A settable variable keeps Nextcloud's own dark value, so it gets none here.
+	 *
+	 * @param string|null $tokenSet The set, or null for the active one.
+	 *
+	 * @return array<string, string> Token => dark value.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - TokenRegistry uses static methods by design
+	 *
+	 * @spec openspec/specs/token-editor-ui/spec.md#requirement-each-colour-token-has-an-optional-dark-value
+	 */
+	private function setDark(?string $tokenSet): array {
+		$setId = $this->setId(tokenSet: $tokenSet);
+		if ($setId === null) {
+			return [];
+		}
+
+		$declared = (new SetFileReader())->darkDeclarations(appPath: dirname(__DIR__, 2), id: $setId, store: $this->storage->store);
+		$dark = [];
+		foreach (TokenRegistry::getTokens() as $name => $meta) {
+			$token = TokenRegistry::mappedToken(tokenName: $name);
+			if ($token !== null && isset($declared[$token]) === true
+				&& ($meta['settable'] ?? false) !== true && $this->values->hasDarkValue(meta: $meta) === true
+			) {
+				$dark[$name] = $declared[$token];
+			}
+		}
+
+		return $dark;
+	}//end setDark()
+
+	/**
+	 * The set a call is about: the one named, else the instance's active set.
+	 *
+	 * @param string|null $tokenSet The set named, or null.
+	 *
+	 * @return string|null The set id, or null for a service built without the set lookup.
+	 */
+	private function setId(?string $tokenSet): ?string {
+		if ($tokenSet !== null || $this->setContext->config === null) {
+			return $tokenSet;
+		}
+
+		return $this->setContext->config->getAppValue(
+			Application::APP_ID,
+			'token_set',
+			CssInjectionService::STOCK_TOKEN_SET
+		);
+	}//end setId()
 
 	/**
 	 * Write a new set of token overrides to the overrides file of a token set.

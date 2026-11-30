@@ -339,6 +339,26 @@ describe('admin.js typed token values', () => {
 			expect(body.overrides[BASE]).toBe('#154273')
 		})
 
+		it('draws a known dark value as a swatch beside the field and repaints it on input', async () => {
+			await mount({ darkDerived: { [BASE]: '#6c95c4' } })
+			const line = row(BASE).el.querySelector('.nldesign-token-dark')
+			const fill = line.querySelector('[data-dark-token] .nldesign-color-swatch-fill')
+
+			expect(line.classList.contains('nldesign-token-dark--known')).toBe(true)
+			expect(fill.style.background).toBe('rgb(108, 149, 196)')
+
+			type(line.querySelector('.nldesign-dark-text'), '#5b9bd5')
+			expect(fill.style.background).toBe('rgb(91, 155, 213)')
+		})
+
+		it('draws no swatch while no dark value is known', async () => {
+			await mount()
+			const line = row(BASE).el.querySelector('.nldesign-token-dark')
+
+			expect(line.classList.contains('nldesign-token-dark--known')).toBe(false)
+			expect(line.querySelector('[data-dark-token]')).toBeNull()
+		})
+
 		it('loads an own dark value into the field', async () => {
 			await mount({
 				overrides: { [BASE]: '#154273' },

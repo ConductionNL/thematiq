@@ -976,11 +976,15 @@
 				),
 				'--prev-radius-pill': read('--border-radius-pill', '999px'),
 				// The page background BEHIND the content container — visible in
-				// the gap around it, which is where a themed instance shows its
-				// plain colour or background image.
+				// the gap around it: the set's workspace surface when it has
+				// one (Zuiddrecht's grey, as TqComponenten draws it), else the
+				// plain colour.
 				'--prev-plain': read(
-					'--color-background-plain',
-					read('--color-background-dark', '#f2f4f7'),
+					'--nldesign-component-content-surface-background-color',
+					read(
+						'--color-background-plain',
+						read('--color-background-dark', '#f2f4f7'),
+					),
 				),
 				// The header is its own role: a set may paint it differently
 				// from the primary (Cunningham and Amsterdam both paint it white
@@ -3315,11 +3319,21 @@
 				own
 				|| tokenEditorDarkDerived[name]
 				|| t('thematiq', 'Derived from the light value')
+			var shown = tokenEditorDark[name] || tokenEditorDarkDerived[name] || ''
 			return (
-				'<div class="nldesign-token-dark">'
+				'<div class="nldesign-token-dark'
+				+ (shown !== '' ? ' nldesign-token-dark--known' : '')
+				+ '">'
 				+ '<span class="nldesign-token-dark-label" aria-hidden="true">'
 				+ escapeHtml(t('thematiq', 'Dark'))
 				+ '</span>'
+				+ (shown !== ''
+					? '<span class="nldesign-color-swatch" data-dark-token="'
+						+ escapeHtml(name)
+						+ '" aria-hidden="true"><span class="nldesign-color-swatch-fill" style="background:'
+						+ escapeHtml(shown)
+						+ '"></span></span>'
+					: '')
 				+ '<input type="text" class="nldesign-dark-text" data-token="'
 				+ escapeHtml(name)
 				+ '" value="'
@@ -3663,6 +3677,13 @@
 					field.addEventListener('input', function () {
 						var name = field.dataset.token
 						tokenEditorDark[name] = field.value.trim()
+						var fill = container.querySelector(
+							'[data-dark-token="' + name + '"] .nldesign-color-swatch-fill',
+						)
+						if (fill !== null) {
+							fill.style.background =
+								tokenEditorDark[name] || tokenEditorDarkDerived[name] || ''
+						}
 						var state = tokenEditorState[name]
 						markDirty(name, state ? state.current : '', container)
 					})
