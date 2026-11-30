@@ -17,7 +17,9 @@
 #                    TqPersoonlijk), the own component "Campaign banner"
 #                    (TqEigenComponent), and the own set "Zuiddrecht
 #                    jongerenraad" with an incomplete-set and a contrast
-#                    warning (TqTokensetToepassen). Run before runall.sh.
+#                    warning (TqTokensetToepassen), and a version naming a
+#                    heading font that is no longer uploaded
+#                    (TqVersieHerstellen). Run before runall.sh.
 #   seed.sh font     an uploaded font "Zuiddrecht Text" (TqLettertypen). An
 #                    uploaded font becomes the body face of EVERY page, so it
 #                    skews every other board: measure TqLettertypen on its own.
@@ -257,10 +259,22 @@ PY
 	# The block's endpoints need the delegated setting (Administration privileges).
 	api -H 'Content-Type: application/json' -X POST "$BASE/index.php/apps/settings/settings/authorizedgroups/saveSettings" \
 		-d '{"newGroups":[{"gid":"woo-informatie"},{"gid":"jongerenraad"}],"class":"OCA\\Thematiq\\Settings\\GroupHouseStyle"}'
-	json group-theming '{"mapping":[
+	mapping='{"mapping":[
 		{"group":"woo-informatie","tokenSet":"zuiddrecht","delegated":true,"allowedTokenSets":["zuiddrecht","hoog-contrast"]},
 		{"group":"jongerenraad","tokenSet":"custom-zuiddrecht-elections","delegated":true,"allowedTokenSets":["zuiddrecht","custom-zuiddrecht-elections"]},
 		{"group":"participatie","tokenSet":"custom-zuiddrecht-koningsdag"},
 		{"group":"toegankelijkheid","tokenSet":"hoog-contrast"}]}'
+	json group-theming "$mapping"
+	# TqVersieHerstellen opens the second newest version, and its board draws
+	# the notice for a heading font that is no longer uploaded. Uploading and
+	# deleting a font writes no version, so the font is uploaded, a version is
+	# written with it, the font is deleted and a newer version is written
+	# without it. The font is gone again afterwards, so no other board sees it.
+	api -F 'name=Zuiddrecht Sans' -F 'role=heading' \
+		-F "font=@$DIR/css/systems/lasuite/fonts/marianne/Marianne-Bold.woff2;type=font/woff2;filename=ZuiddrechtSans.woff2" \
+		"$BASE/index.php/apps/thematiq/settings/fonts/upload"
+	json group-theming "$mapping"
+	api -X DELETE "$BASE/index.php/apps/thematiq/settings/fonts/custom-zuiddrecht-sans"
+	json group-theming "$mapping"
 	;;
 esac
