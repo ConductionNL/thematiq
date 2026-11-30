@@ -12,7 +12,7 @@
    Magenta reaches the main button through `--nldesign-color-action`, which every design system
    bridge already reads.
 3. **The band is the brand stripe on the top edge.** The stripe's image token carries the
-   gradient; the new `brand_stripe_edge: top` (#2386's option) places it. kvk.nl draws it 8px; the
+   gradient; the new `brand_stripe_edge: top` (#2384) places it. kvk.nl draws it 8px; the
    board, which is the UI canon, draws 6px, so the set uses 6px.
 4. **Notes beside the generated page, not inside it.** The reference page is regenerated on every
    token sync, so prose written into it is lost. A notes file per set, included by the generator,
