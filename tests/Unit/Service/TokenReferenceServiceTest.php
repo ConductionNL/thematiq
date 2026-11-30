@@ -113,6 +113,26 @@ class TokenReferenceServiceTest extends TestCase {
 	}//end testMarkdownMarksDeclaredAndDefaultTokensAndWhatTheyPaint()
 
 	/**
+	 * A set's hand-written notes follow the summary lines, before the tables; a set without notes has none.
+	 *
+	 * @spec openspec/changes/kvk-role-mapping/specs/token-reference/spec.md#requirement-a-reference-page-carries-the-sets-notes
+	 *
+	 * @return void
+	 */
+	public function testTheSetsNotesFollowTheSummary(): void {
+		$withoutNotes = $this->service()->render(appPath: $this->appDir, set: $this->set(), format: 'md');
+		$this->assertStringNotContainsString(needle: '## How the roles map', haystack: $withoutNotes);
+
+		mkdir($this->appDir . '/docs/reference/token-set-notes', 0777, true);
+		file_put_contents($this->appDir . '/docs/reference/token-set-notes/voorbeeld.md', "\n## How the roles map\n\nThe top bar is white.\n\n");
+		$md = $this->service()->render(appPath: $this->appDir, set: $this->set(), format: 'md');
+
+		$notes = strpos($md, "\n\n## How the roles map\n\nThe top bar is white.\n\n## ");
+		$this->assertNotFalse(condition: $notes, message: 'The notes sit between the summary and the first table, trimmed.');
+		$this->assertLessThan(expected: strpos($md, '## Colours'), actual: $notes);
+	}//end testTheSetsNotesFollowTheSummary()
+
+	/**
 	 * A colour row carries a swatch and the value as text.
 	 *
 	 * @return void

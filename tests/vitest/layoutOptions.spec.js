@@ -231,7 +231,7 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 		expect(listed).toEqual([])
 	})
 
-	it('only La Frankendesk, Conduction 2026, Zuiddrecht and Baarn name a newer layout option among the shipped sets', () => {
+	it('only La Frankendesk, Conduction 2026, Zuiddrecht, KVK and Baarn name a newer layout option among the shipped sets', () => {
 		const sets = JSON.parse(read('token-sets.json'))
 		const naming = sets
 			.filter(
@@ -241,7 +241,8 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 						|| entry.layout.navigation_active_style !== undefined
 						|| entry.layout.brand_stripe_placement !== undefined
 						|| entry.layout.login_watermark !== undefined
-						|| entry.layout.header_style !== undefined),
+						|| entry.layout.header_style !== undefined
+						|| entry.layout.brand_stripe_edge !== undefined),
 			)
 			.map((entry) => [entry.id, entry.layout])
 		expect(naming).toEqual([
@@ -273,6 +274,15 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 					navigation_active_style: 'soft',
 					brand_stripe_placement: 'login',
 					header_style: 'workplace',
+				},
+			],
+			[
+				'kvk',
+				{
+					workplace_layout: 'light',
+					header_style: 'workplace',
+					brand_stripe: true,
+					brand_stripe_edge: 'top',
 				},
 			],
 			[
