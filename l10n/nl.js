@@ -2262,7 +2262,12 @@ OC.L10N.register(
         "Proof of the colour contrast of the active token set, for the accessibility statement.": "Bewijs van het kleurcontrast van de actieve tokenset, voor de toegankelijkheidsverklaring.",
         "Open report": "Rapport openen",
         "Tokens of your own, for apps and the website": "Eigen tokens, voor apps en de website",
-        "Your own rules on top of the house style": "Eigen regels bovenop de huisstijl"
+        "Your own rules on top of the house style": "Eigen regels bovenop de huisstijl",
+        "Version information": "Versie-informatie",
+        "Configured version": "Ingestelde versie",
+        ", for an SLA": ", voor een SLA",
+        "{version}, up to date": "{version}, bijgewerkt",
+        "{version}, waiting for the upgrade": "{version}, wacht op de upgrade"
     },
     "nplurals=2; plural=(n != 1);"
 )

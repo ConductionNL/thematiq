@@ -141,39 +141,49 @@ if ($_['mockUi'] === true) {
 			<?php p($l->t('Preview in my session')); ?>
 		</button>
 	</div>
-	<!-- The version card (first-time-setup REQ-TQFS-012, board TqSetupOpnieuw): filled and wired by
+	<!-- The version card TqTheming draws (first-time-setup REQ-TQFS-012): filled and wired by
 	     js/admin-version-card.js from GET /api/setup/status. -->
 	<section class="thematiq-card thematiq-version-card" id="thematiq-version-card" aria-labelledby="thematiq-version-card-title">
-		<h2 id="thematiq-version-card-title" class="thematiq-card__title"><?php p($l->t('Thematiq')); ?></h2>
-		<p class="thematiq-card__lead"><?php p($l->t('About this installation of Thematiq.')); ?></p>
-		<p class="settings-hint thematiq-version-card__hint">
-			<?php p($l->t('Choose a token set from a Dutch government body as a base, or adjust single tokens.')); ?>
-		</p>
-		<!-- The OTAP environment this server declares in config.php, read-only
-		     (openspec/specs/environment-marker/spec.md); TqBeheerKop draws it on the version card. -->
-		<div class="nldesign-environment" id="nldesign-environment">
-			<?php // phpcs:disable Squiz.NamingConventions.ValidVariableName.NotCamelCaps -- a template reads its parameters from $_. ?>
-			<?php if ($_['environment'] !== ''): ?>
-				<span class="nldesign-environment__chip"><?php
-					p(str_replace('{environment}', (string)($_['environment']), $l->t('Environment: {environment}')));
-				?></span>
-			<?php else: ?>
-				<p class="settings-hint"><?php p($l->t('No environment is set, so no page is marked. Declare it in config.php with:')); ?></p>
-				<code><?php p($_['environmentCommand']); ?></code>
-			<?php endif; ?>
-			<?php // phpcs:enable Squiz.NamingConventions.ValidVariableName.NotCamelCaps ?>
+		<div class="thematiq-version-card__head">
+			<div class="thematiq-version-card__titles">
+				<h2 id="thematiq-version-card-title" class="thematiq-card__title"><?php p($l->t('Version information')); ?></h2>
+				<p class="thematiq-card__lead"><?php p($l->t('About this installation of Thematiq.')); ?></p>
+			</div>
+			<!-- The OTAP environment this server declares in config.php, read-only
+			     (openspec/specs/environment-marker/spec.md). -->
+			<div class="nldesign-environment" id="nldesign-environment">
+				<?php // phpcs:disable Squiz.NamingConventions.ValidVariableName.NotCamelCaps -- a template reads its parameters from $_. ?>
+				<?php if ($_['environment'] !== ''): ?>
+					<span class="nldesign-environment__chip"><?php
+						p(str_replace('{environment}', (string)($_['environment']), $l->t('Environment: {environment}')));
+					?></span>
+				<?php else: ?>
+					<p class="settings-hint"><?php p($l->t('No environment is set, so no page is marked. Declare it in config.php with:')); ?></p>
+					<code><?php p($_['environmentCommand']); ?></code>
+				<?php endif; ?>
+				<?php // phpcs:enable Squiz.NamingConventions.ValidVariableName.NotCamelCaps ?>
+			</div>
 		</div>
 		<dl class="thematiq-version-card__rows">
 			<dt><?php p($l->t('Version')); ?></dt>
 			<dd class="thematiq-version-card__version">-</dd>
+			<dt><?php p($l->t('Configured version')); ?></dt>
+			<dd class="thematiq-version-card__configured">-</dd>
+			<dt><?php p($l->t('Nextcloud')); ?></dt>
+			<dd class="thematiq-version-card__nextcloud">-</dd>
 			<dt><?php p($l->t('First-time setup')); ?></dt>
 			<dd>
 				<span class="thematiq-version-card__state">-</span>
 				<span class="thematiq-version-card__detail settings-hint"></span>
 			</dd>
+			<dt><?php p($l->t('Support')); ?></dt>
+			<dd>
+				<a href="mailto:support@conduction.nl">support@conduction.nl</a><?php p($l->t(', for an SLA')); ?>
+				<a href="mailto:sales@conduction.nl">sales@conduction.nl</a>
+			</dd>
 		</dl>
 		<div class="thematiq-version-card__actions">
-			<button type="button" class="button primary thematiq-version-card__setup"><?php p($l->t('Set up again')); ?></button>
+			<button type="button" class="button thematiq-version-card__setup"><?php p($l->t('Set up again')); ?></button>
 			<button type="button" class="button thematiq-version-card__walkthrough">
 				<?php p($l->t('Apps menu walkthrough')); ?>
 			</button>
@@ -182,9 +192,6 @@ if ($_['mockUi'] === true) {
 				<?php p($l->t('Help us: suggest an idea')); ?>
 			</a>
 		</div>
-		<p class="settings-hint thematiq-version-card__note">
-			<?php p($l->t('Set up again opens the setup once more, with the current choices filled in. Nothing changes until you click Apply.')); ?>
-		</p>
 		<p class="settings-hint thematiq-version-card__locked" hidden>
 			<?php p($l->t('The house style of this environment comes from the deployment configuration, so it is set up there.')); ?>
 		</p>
