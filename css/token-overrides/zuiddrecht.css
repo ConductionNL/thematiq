@@ -72,7 +72,7 @@ div.guest-box.login-box::after {
 	height: 44px !important;
 }
 
-/* THE WORKPLACE BOARDS (DqTokens, DqZijbalk, DqDashboard, DqZaken, DqZaak:
+/* THE WORKPLACE BOARDS (DqTokens, DqSidebar, DqDashboard, DqCases, DqCase:
  * ~/memcap-work/zuiddrecht/project, canvas QaVhkmB26mfFGJs8VWUDRF). What the
  * tokens cannot say about the shapes the Conduction library draws, for this
  * set only: the measures of the boards on the library's own class names, and
@@ -92,7 +92,7 @@ div.guest-box.login-box::after {
  * the inline rule and the counter stayed 18.75px). */
 
 /* THE NAVIGATION'S WIDTH AND ITS SELECTED ENTRY ARE NOT IN THIS FILE. The
- * set's `layout` block in token-sets.json names a 264px navigation (DqZijbalk)
+ * set's `layout` block in token-sets.json names a 264px navigation (DqSidebar)
  * and the soft selected entry, so with nothing stored the page loads
  * css/navigation-width.css with an inline 264px and
  * css/navigation-active-soft.css (LayoutOptionsService::stylesheets(), after
@@ -121,7 +121,7 @@ div.guest-box.login-box::after {
 	color: var(--color-text-maxcontrast);
 }
 
-/* The card at the foot of the navigation (DqZijbalk "Dag afsluiten"): its
+/* The card at the foot of the navigation (DqSidebar "Dag afsluiten"): its
  * link reads as a link, 14px, 600, in the link colour and underlined. Two
  * ids: the NL Design link sheet paints every `a:not(#header a)` in the
  * surface text colour with an id-strength !important rule, and the
@@ -139,7 +139,7 @@ div.guest-box.login-box::after {
 
 /* The greeting on the page ground (DqDashboard: 32px, an h2 the heading token
    would hold at 30). A heading with the greeting on a line under it keeps its
-   own 26px (LpVandaag), and a header on its own band keeps the library's size
+   own 26px (LpToday), and a header on its own band keeps the library's size
    (LpDemoKcc "Klantcontactcentrum", 22px). */
 #app-content-vue
 	.cn-header-widget--ground:not(.cn-header-widget--greeting-line)
@@ -176,8 +176,8 @@ div.guest-box.login-box::after {
 }
 
 /* Counters (DqDashboard): a grey 14px label over the number. The number's
- * size is the library's: the boards draw it at 28px (DqDashboard, DqTermijnen,
- * DqTeamwachtrij), the board look sets that and a 34px override here made
+ * size is the library's: the boards draw it at 28px (DqDashboard, DqDeadlines,
+ * DqTeamQueue), the board look sets that and a 34px override here made
  * every tile 18px taller. The value rule names the stat widget's own class:
  * the countdown tile in a case's side column shares `.cn-kpi-card__value`. */
 #app-content-vue .cn-kpi-card__title {
@@ -185,7 +185,7 @@ div.guest-box.login-box::after {
 }
 
 /* The label at 400, except on the tile with its icon in a circle at the end,
- * which the boards set at 600 (DqDashboard, DqMijnTeam): the library sets that
+ * which the boards set at 600 (DqDashboard, DqMyTeam): the library sets that
  * weight on that tile, and this id rule would beat it. */
 #app-content-vue
 	.cn-kpi-card:not(:has(.cn-kpi-card__title--badge-end))
@@ -198,8 +198,8 @@ div.guest-box.login-box::after {
 	letter-spacing: -0.01em;
 }
 
-/* Views on a list (DqZaken): 38px pills, the chosen one ink on white. A
- * conversation thread's channel chips keep the library's size (DqZaakContact). */
+/* Views on a list (DqCases): 38px pills, the chosen one ink on white. A
+ * conversation thread's channel chips keep the library's size (DqCaseContact). */
 #app-content-vue .cn-quick-filter-bar__tab:not(.cn-conversation-thread *) {
 	min-height: 38px;
 	border-radius: 19px;
@@ -225,7 +225,7 @@ div.guest-box.login-box::after {
 	color: var(--color-main-background) !important;
 }
 
-/* The table (DqZaken): a quiet 14px header in grey on a near-white row, 14px
+/* The table (DqCases): a quiet 14px header in grey on a near-white row, 14px
    cells. The title cell keeps the library's 15px (the boards' row title). */
 #app-content-vue .cn-data-table thead th {
 	font-size: 14px;
@@ -268,7 +268,7 @@ div.guest-box.login-box::after {
 	color: var(--nldesign-color-accent-text) !important;
 }
 
-/* THE APP NAVIGATION (DqZijbalk, AppZijbalk): the measures of the boards on
+/* THE APP NAVIGATION (DqSidebar, AppSidebar): the measures of the boards on
  * Nextcloud's navigation and the library's brand block, card and button, for
  * this set only. Every colour through a token.
  *

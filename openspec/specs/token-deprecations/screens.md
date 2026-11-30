@@ -1,5 +1,5 @@
 # Screens
 
-- TqSetUploaden https://identity.conduction.nl/screens/board?id=thematiq/TqSetUploaden
-- TqEigenTokens https://identity.conduction.nl/screens/board?id=thematiq/TqEigenTokens
-- TqTokenUitfaseren https://identity.conduction.nl/screens/board?id=thematiq/TqTokenUitfaseren
+- TqUploadSet https://identity.conduction.nl/screens/board?id=thematiq/TqUploadSet
+- TqOwnTokens https://identity.conduction.nl/screens/board?id=thematiq/TqOwnTokens
+- TqDeprecateToken https://identity.conduction.nl/screens/board?id=thematiq/TqDeprecateToken

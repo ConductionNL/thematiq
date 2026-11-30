@@ -131,7 +131,7 @@
 			row.className = 'thematiq-my-group-option'
 			var input = document.createElement('input')
 			input.type = 'radio'
-			// The personal block draws a plain radio before the swatch (TqPersoonlijk);
+			// The personal block draws a plain radio before the swatch (TqPersonal);
 			// the admin page keeps Nextcloud's styled radio.
 			input.className = personal() ? 'thematiq-my-group-radio' : 'radio'
 			input.name = 'thematiq-my-group-' + group.group

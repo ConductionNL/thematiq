@@ -1,3 +1,3 @@
 # Screens
 
-- TqEigenCss https://identity.conduction.nl/screens/board?id=thematiq/TqEigenCss
+- TqOwnCss https://identity.conduction.nl/screens/board?id=thematiq/TqOwnCss

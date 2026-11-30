@@ -101,7 +101,7 @@
 	}
 
 	/**
-	 * A row's actions behind one 34 px menu button, as the TqEigenTokens board
+	 * A row's actions behind one 34 px menu button, as the TqOwnTokens board
 	 * draws them. Each item keeps its own accessible name; the dialog an item
 	 * opens returns the focus to the menu button, which survives a redraw by
 	 * its own accessible name.

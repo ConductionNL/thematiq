@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  *
- * The brand per app panel (js/admin-brands-panel.js, the TqMerkPerApp board):
+ * The brand per app panel (js/admin-brands-panel.js, the TqBrandPerApp board):
  * the header line from the brands and the theme per app list, and the
  * header's Add brand.
  *

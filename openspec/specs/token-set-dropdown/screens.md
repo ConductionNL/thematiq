@@ -1,9 +1,9 @@
 # Screens
 
-- NcThema https://identity.conduction.nl/screens/board?id=thematiq/NcThema
+- NcTheme https://identity.conduction.nl/screens/board?id=thematiq/NcTheme
 - TqTheming https://identity.conduction.nl/screens/board?id=thematiq/TqTheming
-- TqThemingBijwerken https://identity.conduction.nl/screens/board?id=thematiq/TqThemingBijwerken
-- NcThema https://identity.conduction.nl/screens/board?id=wilgenboom/NcThema
-- NcThema https://identity.conduction.nl/screens/board?id=vaartveld/NcThema
-- NcThema https://identity.conduction.nl/screens/board?id=esdoornveen/NcThema
-- NcThema https://identity.conduction.nl/screens/board?id=warmtepompacademie/NcThema
+- TqUpdateTheming https://identity.conduction.nl/screens/board?id=thematiq/TqUpdateTheming
+- NcTheme https://identity.conduction.nl/screens/board?id=wilgenboom/NcTheme
+- NcTheme https://identity.conduction.nl/screens/board?id=vaartveld/NcTheme
+- NcTheme https://identity.conduction.nl/screens/board?id=esdoornveen/NcTheme
+- NcTheme https://identity.conduction.nl/screens/board?id=warmtepompacademie/NcTheme

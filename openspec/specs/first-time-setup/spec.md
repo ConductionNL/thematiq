@@ -15,7 +15,7 @@ guest, public, error or login page, MUST carry neither the `setup_status` initia
 wizard's script. The wizard MUST NOT open while Nextcloud's own first-run wizard is open; it opens once
 that one is closed.
 
-Board: TqSetupWelkom.
+Board: TqSetupWelcome.
 
 #### Scenario: The administrator meets the wizard on the dashboard
 - GIVEN thematiq was just enabled on an instance with no thematiq configuration
@@ -55,7 +55,7 @@ in `config.php`. No repair step or migration is needed: an instance configured b
 MUST count as set up on its first page after the upgrade, and an instance upgraded with none of these
 stored MUST get the wizard.
 
-Board: TqSetupWelkom.
+Board: TqSetupWelcome.
 
 #### Scenario: An instance configured by an earlier version shows nothing
 - GIVEN an instance whose `token_set` is `zuiddrecht`, stored before this version, and no `setup.*` value
@@ -84,7 +84,7 @@ sets, and MUST NOT be applied before Apply. When a write fails during Apply, the
 parts were applied and which were not, stay open, and store `setup.completed` only once every part is
 applied.
 
-Boards: TqSetupAppmenu, TqSetupKlaar, TqSetupOpnieuw.
+Boards: TqSetupAppMenu, TqSetupDone, TqSetupAgain.
 
 #### Scenario: Walking the steps writes nothing
 - GIVEN the wizard on the welcome screen
@@ -106,7 +106,7 @@ load while setup is due. Skip MUST run the `skip` action: store `setup.skipped` 
 and the time and change nothing else. What was stored before Skip MUST stay: with nothing applied before
 Apply, that is at most a set uploaded in the house style step, which stays among the own sets.
 
-Boards: TqSetupWelkom, TqSetupHuisstijl.
+Boards: TqSetupWelcome, TqSetupHouseStyle.
 
 #### Scenario: Later brings it back on the next page
 - GIVEN the welcome screen is open
@@ -140,7 +140,7 @@ answer `{version, completed, skipped, configured, steps, current}`, each step `{
 wrong, storing nothing. Every write MUST be in the theming audit trail with its actor. Under a
 configuration source every write MUST be refused with 423, as the settings page is.
 
-Board: TqSetupKlaar.
+Board: TqSetupDone.
 
 #### Scenario: A user who is not an administrator is refused
 - GIVEN a user who is not an administrator
@@ -167,7 +167,7 @@ follows, An apps menu made to measure), say that only administrators see the scr
 brings it back, and offer "Skip, keep Nextcloud as it is", Later and Start, with the copy of its board in
 English and Dutch.
 
-Board: TqSetupWelkom.
+Board: TqSetupWelcome.
 
 #### Scenario: The welcome offers three ways on
 - GIVEN the welcome screen is open
@@ -186,7 +186,7 @@ set through the same service, licence gate, audit entry and saved version as the
 refusal (403 `restricted_set_not_confirmed`) MUST show on the apps menu step, with Back leading to the
 house style step.
 
-Boards: TqSetupHuisstijl, TqSetupHuisstijlLicentie.
+Boards: TqSetupHouseStyle, TqSetupHouseStyleLicence.
 
 #### Scenario: An open set is applied
 - GIVEN the house style step is open
@@ -244,7 +244,7 @@ The login page step MUST offer "Login page style" with Follow the house style (t
 `login` in `themed_contexts`) or Nextcloud default (Nextcloud's own background and layout, only the logo
 changes), the checkbox "Hide the Nextcloud slogan" (`hide_slogan`), and a preview of the login card.
 
-Board: TqSetupInlogpagina.
+Board: TqSetupLoginPage.
 
 #### Scenario: The slogan is hidden on the login page
 - GIVEN the login page step is open
@@ -266,7 +266,7 @@ store the administrator's `menu.style` default classic and no other `menu.<key>`
 switch is on the step MUST show the workplace menu's defaults, columns 3 to 5, rows above More apps 1 to
 3 as selects, under Display the switches Show titles, Show payoff, Create row in the apps menu and Show
 external apps, and under Top bar the switches Create button in the top bar and Contacts button in the
-top bar, each a card with its help text as TqSetupAppmenu draws it, ending in Apply, and Apply MUST store
+top bar, each a card with its help text as TqSetupAppMenu draws it, ending in Apply, and Apply MUST store
 them as the administrator's `menu.<key>` defaults (`titles`, `payoff`, `showCreateRow`,
 `showExternalApps`, `showCreateButton`, `showContactsMenu`), checked as `POST /app-menu/defaults` checks
 them. The
@@ -276,7 +276,7 @@ Apply MUST also store `workplace_layout` light and `header_style` workplace, eac
 does not resolve to it already. With the switch off, `workplace_layout` and `header_style` MUST be left
 as they are.
 
-Board: TqSetupAppmenu, without its Style row (Ruben, 27 November 2026).
+Board: TqSetupAppMenu, without its Style row (Ruben, 27 November 2026).
 
 #### Scenario: The step offers no style choice
 @e2e exclude the absence of a control on a step; proven by tests/vitest/setupWizard.spec.js (the apps menu step has one switch and no Style choice)
@@ -313,7 +313,7 @@ the wizard. "Start the apps menu walkthrough" MUST store the walkthrough's progr
 start for that administrator and reload the page, after which the apps menu MUST open and the tour MUST
 start at its first step.
 
-Board: TqSetupKlaar.
+Board: TqSetupDone.
 
 #### Scenario: Start the walkthrough
 - GIVEN the done step with the apps menu on
@@ -339,7 +339,7 @@ administrator and time. "Apps menu walkthrough" MUST open the apps menu and star
 first step. "Help us: suggest an idea" MUST open nextcloud-vue's suggest-a-feature modal. Under a
 configuration source Set up again MUST be disabled with the note who manages the house style.
 
-Board: TqSetupOpnieuw.
+Board: TqSetupAgain.
 
 #### Scenario: Set up again after finishing
 - GIVEN setup was completed with `zuiddrecht`

@@ -10,7 +10,7 @@
  * elements to the page and reads their computed style. The added elements
  * carry the class names the rule under test is written for (`cn-status-badge`,
  * `cn-look-board`, a core primary button); where a scenario names a screen in
- * another app (DqWerkbord, the Taken board, dossiq's queue), the element that
+ * another app (DqWorkBoard, the Taken board, dossiq's queue), the element that
  * screen draws is built here, so the test needs no other app installed.
  * Expected values come from css/tokens/zuiddrecht.css.
  *

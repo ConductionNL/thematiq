@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  *
- * The scheduled switches panel (js/admin-switches-panel.js, the TqWissels
+ * The scheduled switches panel (js/admin-switches-panel.js, the TqSwitches
  * board): the header line and the table's line from what admin.js loaded,
  * the background-job mode as a pill and the header's Plan a switch button.
  *
@@ -169,7 +169,7 @@ describe('Scheduled switches panel', () => {
 		expect(document.activeElement.id).toBe('nldesign-scheduled-set')
 	})
 
-	it('draws the last run beside the mode pill as body text, as TqWissels does', () => {
+	it('draws the last run beside the mode pill as body text, as TqSwitches does', () => {
 		const css = readFileSync(resolve(__dirname, '../../css/admin-panels.css'), 'utf8').replace(/\s+/g, ' ')
 		expect(css).toContain(
 			'#nldesign-settings .thematiq-panel .thematiq-switches-panel__last-run { font-size: 14px; color: var(--color-main-text); }',

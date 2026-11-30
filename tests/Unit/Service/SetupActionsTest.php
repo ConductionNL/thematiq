@@ -258,7 +258,7 @@ class SetupActionsTest extends TestCase {
 	}//end testTheMenuStepSendsTheCreateSwitches()
 
 	/**
-	 * The apps menu step's Contacts button switch (TqSetupAppmenu) is stored as the administrator's
+	 * The apps menu step's Contacts button switch (TqSetupAppMenu) is stored as the administrator's
 	 * `menu.showContactsMenu`.
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-apps-menu-step-is-one-switch-req-tqfs-010

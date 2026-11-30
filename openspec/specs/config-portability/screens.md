@@ -1,5 +1,5 @@
 # Screens
 
-- TqBundel https://identity.conduction.nl/screens/board?id=thematiq/TqBundel
-- TqOmgevingsmarkering https://identity.conduction.nl/screens/board?id=thematiq/TqOmgevingsmarkering
-- TqWissels https://identity.conduction.nl/screens/board?id=thematiq/TqWissels
+- TqBundle https://identity.conduction.nl/screens/board?id=thematiq/TqBundle
+- TqEnvironmentMarker https://identity.conduction.nl/screens/board?id=thematiq/TqEnvironmentMarker
+- TqSwitches https://identity.conduction.nl/screens/board?id=thematiq/TqSwitches

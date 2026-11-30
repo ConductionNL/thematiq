@@ -149,7 +149,7 @@ describe('the workspace icons block', () => {
 		expect(icon.querySelector('.nldesign-workspace-icons__file')).toBeNull()
 	})
 
-	it('names the uploaded file of a set image, as TqMerkPerApp draws it', async () => {
+	it('names the uploaded file of a set image, as TqBrandPerApp draws it', async () => {
 		status = { 'mobile-logo': '/logo.svg', names: { 'mobile-logo': 'zuiddrecht-mobiel.svg' } }
 		await loadScript()
 		expect(

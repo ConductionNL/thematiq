@@ -1,5 +1,5 @@
 /**
- * House style per group (the TqGroepen board), the panel of the Theming page
+ * House style per group (the TqGroups board), the panel of the Theming page
  * at #groups. js/admin.js loads, edits and saves the mapping and sends the rows
  * as `thematiq:group-theming` whenever it draws them; this script writes the
  * counts in the header, above the delegated card and in the aside, names the

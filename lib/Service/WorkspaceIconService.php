@@ -90,7 +90,7 @@ class WorkspaceIconService {
 	private const EXTENSIONS = ['image/png' => 'png', 'image/jpeg' => 'jpg', 'image/webp' => 'webp', 'image/svg+xml' => 'svg'];
 
 	/**
-	 * Suffix of the file that keeps an image's uploaded file name (TqMerkPerApp shows it).
+	 * Suffix of the file that keeps an image's uploaded file name (TqBrandPerApp shows it).
 	 *
 	 * @var string
 	 */

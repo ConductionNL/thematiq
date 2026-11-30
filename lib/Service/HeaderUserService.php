@@ -31,7 +31,7 @@ use Throwable;
  * The name and the role of the signed-in person, for the workplace top bar.
  *
  * Nextcloud's account menu shows an avatar and nothing else. The workplace
- * header style (the DqKop board) shows the name beside it and, under the
+ * header style (the DqHeader board) shows the name beside it and, under the
  * name, the role the person filled in on their profile (the account's `role`
  * property). This service hands those two to js/header-user.js as initial
  * state and loads that script, only on a page whose header style resolves to

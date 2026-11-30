@@ -133,7 +133,7 @@
 				)
 			})
 			wrap.appendChild(label)
-			// The uploaded file's name as a pill under the hint, as TqMerkPerApp draws it.
+			// The uploaded file's name as a pill under the hint, as TqBrandPerApp draws it.
 			if (url && fileName) {
 				var file = document.createElement('span')
 				file.className = 'nldesign-app-brand-logo nldesign-workspace-icons__file'
