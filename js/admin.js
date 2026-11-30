@@ -3,6 +3,24 @@
  */
 
 ;(function nldesignAdminInit() {
+
+	/**
+	 * The user's Nextcloud locale as a BCP 47 tag (en_GB -> en-GB), so dates
+	 * and numbers follow the locale set in Personal settings, not the browser.
+	 *
+	 * @return {string|undefined} The tag; undefined lets the browser decide.
+	 */
+	function userLocale() {
+		var root = document.documentElement
+		var tag = (root.getAttribute('data-locale') || root.lang || '')
+			.replace(/@.*/, '')
+			.replace(/_/g, '-')
+		try {
+			return tag !== '' ? Intl.getCanonicalLocales(tag)[0] : undefined
+		} catch (e) {
+			return undefined
+		}
+	}
 	/**
 	 * Replace an element's content with markup built here from escaped values,
 	 * through the inert renderer in js/lib/markupRender.js.
@@ -3288,7 +3306,9 @@
 				+ '<span class="nldesign-color-opacity-label" aria-hidden="true">'
 				+ escapeHtml(t('thematiq', 'Opacity'))
 				+ '</span>'
-				+ '<input type="range" class="nldesign-color-alpha" min="0" max="100" step="1" data-token="'
+				// The slider repeats the percent field beside it: one control for
+				// keyboard and screen reader users, as TqComponenten draws it.
+				+ '<input type="range" class="nldesign-color-alpha" min="0" max="100" step="1" aria-hidden="true" tabindex="-1" data-token="'
 				+ escapeHtml(name)
 				+ '" value="'
 				+ alpha
@@ -9447,7 +9467,7 @@
 				return
 			}
 
-			var locale = document.documentElement.lang || undefined
+			var locale = userLocale()
 			entries.forEach(function (entry) {
 				var row = document.createElement('tr')
 				var moment = auditFormat.formatAuditMoment
@@ -9855,7 +9875,7 @@
 		 * @spec openspec/specs/scheduled-switch/spec.md
 		 */
 		function formatLocalTime(iso) {
-			return new Date(iso).toLocaleString([], {
+			return new Date(iso).toLocaleString(userLocale(), {
 				dateStyle: 'medium',
 				timeStyle: 'short',
 			})
@@ -9953,7 +9973,7 @@
 					return t('thematiq', 'No switch is running now.')
 				}
 				var day = function (iso) {
-					return new Date(iso).toLocaleDateString([], { day: 'numeric', month: 'long' })
+					return new Date(iso).toLocaleDateString(userLocale(), { day: 'numeric', month: 'long' })
 				}
 				var vars = {
 					start: day(next.startAt),
@@ -10054,7 +10074,7 @@
 				var when = new Date(iso)
 				var day = document.createElement('span')
 				day.className = 'thematiq-switches-panel__day'
-				day.textContent = when.toLocaleDateString([], {
+				day.textContent = when.toLocaleDateString(userLocale(), {
 					weekday: 'short',
 					day: 'numeric',
 					month: 'short',
@@ -10062,7 +10082,7 @@
 				})
 				var time = document.createElement('span')
 				time.className = 'thematiq-switches-panel__time'
-				time.textContent = when.toLocaleTimeString([], {
+				time.textContent = when.toLocaleTimeString(userLocale(), {
 					hour: '2-digit',
 					minute: '2-digit',
 				})
@@ -10743,7 +10763,7 @@
 					found.textContent = t('thematiq', 'found on {date}', {
 						date: new Date(
 							Number(notice.detectedAt) * 1000,
-						).toLocaleDateString([], {
+						).toLocaleDateString(userLocale(), {
 							day: 'numeric',
 							month: 'short',
 							year: 'numeric',
