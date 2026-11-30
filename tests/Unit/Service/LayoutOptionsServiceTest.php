@@ -45,14 +45,14 @@ class LayoutOptionsServiceTest extends TestCase {
 	 *
 	 * @var array<int, string>
 	 */
-	private const SETS_WITH_LAYOUT = ['frankendesk', 'zuiddrecht', 'wilgenboom', 'vaartveld', 'esdoornveen', 'warmtepompacademie', 'conduction-new', 'baarn'];
+	private const SETS_WITH_LAYOUT = ['frankendesk', 'zuiddrecht', 'wilgenboom', 'vaartveld', 'esdoornveen', 'warmtepompacademie', 'conduction-new', 'baarn', 'kvk'];
 
 	/**
 	 * The shipped sets that name one of the newer layout options.
 	 *
 	 * @var list<string>
 	 */
-	private const SETS_WITH_NEWER_DEFAULTS = ['frankendesk', 'zuiddrecht', 'conduction-new', 'baarn'];
+	private const SETS_WITH_NEWER_DEFAULTS = ['frankendesk', 'zuiddrecht', 'conduction-new', 'baarn', 'kvk'];
 
 	/**
 	 * The stored app values, by key.
@@ -242,6 +242,35 @@ class LayoutOptionsServiceTest extends TestCase {
 	}//end testZuiddrechtWearsTheNewerDefaults()
 
 	/**
+	 * KVK names the workplace top bar and the brand stripe along the bar's top
+	 * edge, as kvk.nl and the kvk/Kop board draw it; it leaves the rest to the
+	 * built-in defaults.
+	 *
+	 * @spec openspec/changes/brand-stripe-edge/specs/brand-stripe/spec.md#requirement-which-edge-of-the-top-bar-the-stripe-runs-along-is-a-layout-option
+	 *
+	 * @return void
+	 */
+	public function testKvkWearsTheTopBand(): void {
+		$this->assertSame(
+			expected: [
+				'workplaceLayout' => 'light',
+				'brandStripe' => true,
+				'navigationWidth' => null,
+				'navigationActiveStyle' => 'default',
+				'brandStripePlacement' => 'header-and-login',
+				'loginWatermark' => true,
+				'headerStyle' => 'workplace',
+				'brandStripeEdge' => 'top',
+			],
+			actual: $this->service->resolved(tokenSet: 'kvk')
+		);
+		$this->assertSame(
+			expected: ['workplace-layout', 'header-workplace', 'brand-stripe', 'brand-stripe-top'],
+			actual: $this->service->stylesheets(tokenSet: 'kvk')
+		);
+	}//end testKvkWearsTheTopBand()
+
+	/**
 	 * Baarn wears the light layout with the stripe on the header and the
 	 * login, and the soft selected entry; everything else is the default.
 	 *
@@ -271,8 +300,8 @@ class LayoutOptionsServiceTest extends TestCase {
 	}//end testBaarnWearsTheLightLayoutAndTheSoftEntry()
 
 	/**
-	 * Every shipped set but zuiddrecht, frankendesk, conduction-new and baarn resolves the newer options to what
-	 * it had before they existed: Nextcloud's navigation width, the default
+	 * Every shipped set but zuiddrecht, frankendesk, conduction-new, baarn and kvk resolves the
+	 * newer options to what it had before they existed: Nextcloud's navigation width, the default
 	 * selected entry, the stripe in both places, the watermark drawn and
 	 * Nextcloud's own top bar.
 	 *

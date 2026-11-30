@@ -93,6 +93,7 @@ class TokenReferenceService implements TokenReferenceServiceInterface {
 	 * @param TokenReferenceCells $cells The cell formatter.
 	 * @param RuntimeFileStore|null $store Where uploaded sets are kept.
 	 * @param SetFileReader $files Reads a set's file from the release or the store.
+	 * @param TokenSetNotes $notes Reads a set's hand-written notes.
 	 */
 	public function __construct(
 		private ShippedTokenSetAuditService $audit,
@@ -100,6 +101,7 @@ class TokenReferenceService implements TokenReferenceServiceInterface {
 		private TokenReferenceCells $cells = new TokenReferenceCells(),
 		private ?RuntimeFileStore $store = null,
 		private SetFileReader $files = new SetFileReader(),
+		private TokenSetNotes $notes = new TokenSetNotes(),
 	) {
 	}//end __construct()
 
@@ -196,7 +198,10 @@ class TokenReferenceService implements TokenReferenceServiceInterface {
 	 * @param string $appPath The app root.
 	 * @param array<string, mixed> $set The set.
 	 *
-	 * @return array{id: string, name: string, declared: int, inherited: int, contrast: string, groups: array<string, array<int, array<string, mixed>>>}
+	 * @return array{
+	 *     id: string, name: string, declared: int, inherited: int, contrast: string, notes: string,
+	 *     groups: array<string, array<int, array<string, mixed>>>
+	 * }
 	 */
 	private function model(string $appPath, array $set): array {
 		$id = (string)$set['id'];
@@ -214,6 +219,7 @@ class TokenReferenceService implements TokenReferenceServiceInterface {
 			'declared' => count($layers->own),
 			'inherited' => count(array_diff_key($layers->defaults, $layers->own)),
 			'contrast' => $this->contrastLine(appPath: $appPath, id: $id, theming: (array)($set['theming'] ?? [])),
+			'notes' => $this->notes->read(appPath: $appPath, id: $id),
 			'groups' => array_filter($groups),
 		];
 	}//end model()
@@ -422,6 +428,10 @@ class TokenReferenceService implements TokenReferenceServiceInterface {
 			'',
 			$model['contrast'],
 		];
+		if ($model['notes'] !== '') {
+			array_push($lines, '', $model['notes']);
+		}
+
 		foreach ($model['groups'] as $heading => $rows) {
 			array_push($lines, '', '## ' . $heading, '', '| Token | Value | Dark mode | Source | Paints |', '|---|---|---|---|---|');
 			foreach ($rows as $row) {

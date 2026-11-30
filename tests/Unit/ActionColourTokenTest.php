@@ -63,7 +63,7 @@ class ActionColourTokenTest extends TestCase {
 	 *
 	 * @var array<string, string>
 	 */
-	private const SETS_WITH_AN_ACTION_COLOUR = ['cunningham' => '#1f883d'];
+	private const SETS_WITH_AN_ACTION_COLOUR = ['cunningham' => '#1f883d', 'kvk' => '#aa418c'];
 
 	/**
 	 * What each reading declaration must be: file => property => value, white space collapsed.

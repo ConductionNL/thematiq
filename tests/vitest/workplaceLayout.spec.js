@@ -444,7 +444,7 @@ describe('the layout stylesheets are off unless asked for', () => {
 		expect(listed).toEqual([])
 	})
 
-	it('only La Frankendesk, Conduction 2026, Zuiddrecht, its four demo schools and Baarn carry layout defaults among the shipped sets', () => {
+	it('only La Frankendesk, Conduction 2026, Zuiddrecht, its four demo schools, KVK and Baarn carry layout defaults among the shipped sets', () => {
 		const carriers = JSON.parse(read('token-sets.json'))
 			.filter((entry) => entry.layout !== undefined)
 			.map((entry) => entry.id)
@@ -456,6 +456,7 @@ describe('the layout stylesheets are off unless asked for', () => {
 			'vaartveld',
 			'esdoornveen',
 			'warmtepompacademie',
+			'kvk',
 			'baarn',
 		])
 	})

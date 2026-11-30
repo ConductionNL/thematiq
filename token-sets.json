@@ -1812,14 +1812,21 @@
 	{
 		"id": "kvk",
 		"name": "KVK",
-		"description": "The house style of the Kamer van Koophandel (KVK): magenta actions on white under a petrol header, converted from nl-design-system/themes.",
+		"description": "The house style of the Kamer van Koophandel (KVK): a white top bar under a magenta-to-orange band, petrol for selection and focus, magenta for the main button, converted from nl-design-system/themes.",
 		"design_system": "nldesign",
 		"theming": {
-			"primary_color": "#aa418c"
+			"primary_color": "#00526e",
+			"background_color": "#efefef"
+		},
+		"layout": {
+			"workplace_layout": "light",
+			"header_style": "workplace",
+			"brand_stripe": true,
+			"brand_stripe_edge": "top"
 		},
 		"upstreamRef": "c4ff471ac18354f40b07c5fb0922eac026b2bebb",
 		"upstreamVersion": "1.0.0",
-		"note": "Converted from @nl-design-system-community/kvk-design-tokens 1.0.0. Upstream ships only the NL Design System basis tokens, so three colours are pinned to KVK's own basis values in the set's local overrides: the primary is action-1 (#aa418c, the colour of KVK's primary buttons), the header background is accent-1 (#00526e) and info is info (#0070b9). The body font is Roboto, which Thematiq self-hosts; KVK's heading face Ciutadella is a retail typeface and is not shipped.",
+		"note": "Converted from @nl-design-system-community/kvk-design-tokens 1.0.0. Upstream ships only the NL Design System basis tokens and names no header, navigation or primary token, so the set maps KVK's own basis values onto Nextcloud's roles in its local overrides, as kvk.nl and the kvk boards draw them: a white top bar (default bg-document) with petrol text and icons (accent-1), petrol as the primary element (accent-1), magenta for the main button (action-1), blue links (action-2) and a magenta-to-orange band along the top of the bar (action-1 to highlight). The reasoning is on the set's reference page. The body font is Roboto, which Thematiq self-hosts; KVK's heading face Ciutadella is a retail typeface and is not shipped.",
 		"licence": {
 			"id": "LicenseRef-kvk-house-style",
 			"package": "@nl-design-system-community/kvk-design-tokens",
