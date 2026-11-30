@@ -99,6 +99,13 @@ class TokenRegistry implements TokenRegistryInterface {
 	private static ?array $settableTokens = null;
 
 	/**
+	 * Mapped variable => the design-system token it reads, or null before the first read.
+	 *
+	 * @var array<string, string>|null
+	 */
+	private static ?array $mappedTokens = null;
+
+	/**
 	 * The internal token map, generated from the inventory by
 	 * `scripts/inventory/generate-internal-tokens.mjs`.
 	 */
@@ -282,6 +289,29 @@ class TokenRegistry implements TokenRegistryInterface {
 	public static function settableToken(string $tokenName): ?string {
 		return (self::getSettableTokens()[$tokenName]['token'] ?? null);
 	}//end settableToken()
+
+	/**
+	 * The design-system token a mapped Nextcloud variable reads, such as
+	 * `--nldesign-color-background-hover` for `--color-background-hover`, or null when it is not mapped.
+	 *
+	 * @param string $tokenName A registry name.
+	 *
+	 * @return string|null The token.
+	 *
+	 * @spec openspec/specs/nextcloud-variable-mapping/spec.md
+	 */
+	public static function mappedToken(string $tokenName): ?string {
+		if (self::$mappedTokens === null) {
+			self::$mappedTokens = [];
+			foreach ((self::readJsonFile(path: self::STATUS_PATH)['variables'] ?? []) as $name => $entry) {
+				if (($entry['status'] ?? '') === 'mapped' && is_string($entry['token'] ?? null) === true) {
+					self::$mappedTokens[(string)$name] = $entry['token'];
+				}
+			}
+		}
+
+		return (self::$mappedTokens[$tokenName] ?? null);
+	}//end mappedToken()
 
 	/**
 	 * Returns the component layer, read from the shared mapping table.
