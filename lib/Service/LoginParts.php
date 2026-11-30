@@ -83,6 +83,8 @@ final class LoginParts {
 	 * @param string $language The page's language code.
 	 *
 	 * @return array{label: string, icon: string}|null The part.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - CopyValues holds the pure value rules every login value follows.
 	 */
 	private static function part(mixed $part, string $language): ?array {
 		if (is_array($part) === false) {
@@ -104,6 +106,8 @@ final class LoginParts {
 	 * @param mixed $value The value.
 	 *
 	 * @return bool Whether it is.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-login-card-may-list-the-parts-of-the-workplace
 	 */
 	public static function isPath(mixed $value): bool {
 		if (is_string($value) === false || strlen($value) > self::MAX_PATH_LENGTH) {

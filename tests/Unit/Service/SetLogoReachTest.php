@@ -457,8 +457,8 @@ class SetLogoReachTest extends TestCase {
 	}//end testAColouredEmblemBecomesTheEmblemUrl()
 
 	/**
-	 * Only Zuiddrecht and its four demo schools ship a grey emblem, so only
-	 * their layers change. Read off the real directory, not a mock.
+	 * Only Zuiddrecht, its four demo schools and La Frankendesk ship a grey
+	 * emblem, so only their layers change. Read off the real directory, not a mock.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-layout-may-draw-a-login-watermark
 	 * @spec openspec/specs/school-token-sets/spec.md#requirement-each-school-set-ships-its-logos-and-a-login-watermark
@@ -471,6 +471,7 @@ class SetLogoReachTest extends TestCase {
 		$this->assertSame(
 			expected: [
 				'esdoornveen-emblem-grey.svg',
+				'frankendesk-emblem-grey.svg',
 				'vaartveld-emblem-grey.svg',
 				'warmtepompacademie-emblem-grey.svg',
 				'wilgenboom-emblem-grey.svg',
