@@ -155,15 +155,14 @@
 	--nldesign-component-table-header-background-color: #1A7ABF;
 	--nldesign-component-table-header-color: #ffffff;
 
-	/* Border radius: THE SITE'S, NOT NEXTCLOUD'S. Baarn is square: buttons,
-	 * cards, images and the title box all 0, only the search box 0.25rem.
-	 * 4px for controls and containers keeps the chrome square to the eye
-	 * without a hard corner on a focus ring. Literals, not var():
+	/* Border radius: the site's. Baarn is square: buttons, cards, images, tiles
+	 * and the title box all 0 (--buttonBorderRadius 0); only the search box
+	 * rounds 0.25rem. Avatars and pills stay round. Literals, not var():
 	 * overrides.css maps Nextcloud's scale FROM these tokens. */
-	--nldesign-border-radius: 4px;
-	--nldesign-border-radius-small: 2px;
-	--nldesign-border-radius-large: 4px;
-	--nldesign-border-radius-rounded: 4px;
+	--nldesign-border-radius: 0px;
+	--nldesign-border-radius-small: 0px;
+	--nldesign-border-radius-large: 0px;
+	--nldesign-border-radius-rounded: 0px;
 	--nldesign-border-radius-pill: 100px;
 
 	/* The selected navigation entry: the gold, where Nextcloud uses the
