@@ -1678,5 +1678,70 @@
 			"holder": "KVK",
 			"restricted": true
 		}
+	},
+	{
+		"id": "baarn",
+		"name": "Gemeente Baarn",
+		"description": "The house style of Gemeente Baarn as baarn.nl wears it: blue #1A7ABF for actions, links and light headings, the gold of the arms #E0AD10 as the accent, square corners, Calibri. A light workplace: a white top bar with a gold and blue stripe on its edge, the site's grey band as the workspace and white cards on it.",
+		"design_system": "nldesign",
+		"theming": {
+			"primary_color": "#1A7ABF",
+			"background_color": "#F4F4F4"
+		},
+		"layout": {
+			"workplace_layout": "light",
+			"brand_stripe": true,
+			"navigation_active_style": "soft"
+		},
+		"login": {
+			"title": {
+				"nl": "Inloggen bij de werkplek",
+				"en": "Sign in to the workplace"
+			},
+			"subtitle": {
+				"nl": "Voor medewerkers van gemeente Baarn.",
+				"en": "For employees of the Municipality of Baarn."
+			},
+			"sso_label": {
+				"nl": "Inloggen met uw gemeenteaccount",
+				"en": "Sign in with your municipal account"
+			},
+			"username_label": {
+				"nl": "Gebruikersnaam of e-mail",
+				"en": "Username or email"
+			},
+			"submit_label": {
+				"nl": "Inloggen",
+				"en": "Sign in"
+			},
+			"reset_label": {
+				"nl": "Wachtwoord vergeten?",
+				"en": "Forgot your password?"
+			},
+			"divider": {
+				"nl": "of",
+				"en": "or"
+			},
+			"footer": {
+				"nl": "Gemeente Baarn · werkplek op Nextcloud",
+				"en": "Municipality of Baarn · workspace on Nextcloud"
+			}
+		},
+		"note": "Conduction's own reading of baarn.nl for Gemeente Baarn (30 November 2026): Baarn publishes no NL Design System token package, so the values are the computed styles of the site's own custom properties. The text blue #176BA8 and the control border #878787 are the site's #1A7ABF and #8F8F8F one step deeper, where the site's own values miss WCAG AA on its grey band; everything else is the site's. The logo is not shipped: an administrator uploads it.",
+		"font": {
+			"family": "Calibri",
+			"selfHosted": false,
+			"licence": "proprietary",
+			"licenceHolder": "Microsoft",
+			"action": "upload",
+			"note": "Not redistributable. It is installed with Windows and with Microsoft Office, so it renders on those machines; an administrator uploads it for the rest. Until then the page renders Carlito, the metric-compatible open stand-in (SIL OFL 1.1) that thematiq bundles, so the measure is the same on every machine."
+		},
+		"licence": {
+			"id": "LicenseRef-baarn-house-style",
+			"package": "baarn.nl (no published package)",
+			"version": "",
+			"holder": "Gemeente Baarn",
+			"restricted": true
+		}
 	}
 ]

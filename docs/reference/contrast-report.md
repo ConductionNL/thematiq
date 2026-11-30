@@ -20,6 +20,7 @@ system reads `--nldesign-*` tokens, computed by `ContrastService` over
 | Token set | primary/text | text ≥ | primary/bg | bg ≥ | Verdict |
 |-----------|-------------:|:------:|-----------:|:----:|:-------:|
 | amsterdam | 8.99:1 | 4.5:1 | 8.99:1 | 3.0:1 | pass |
+| baarn | 4.59:1 | 4.5:1 | 4.17:1 | 3.0:1 | pass |
 | bodegraven-reeuwijk | 5.57:1 | 4.5:1 | 5.57:1 | 3.0:1 | pass |
 | borne | 13.16:1 | 4.5:1 | 13.16:1 | 3.0:1 | pass |
 | buren | 5.35:1 | 4.5:1 | 5.35:1 | 3.0:1 | pass |
@@ -100,6 +101,7 @@ Pairs: step-current, step-checked, step-not-checked, case-title, case-subtitle, 
 | Token set | pass | fail | unevaluated | Below 4.5:1 or unevaluated |
 |-----------|-----:|-----:|------------:|----------------------------|
 | amsterdam | 15 | 0 | 0 |  |
+| baarn | 15 | 0 | 0 |  |
 | bodegraven-reeuwijk | 15 | 0 | 0 |  |
 | borne | 15 | 0 | 0 |  |
 | buren | 15 | 0 | 0 |  |
