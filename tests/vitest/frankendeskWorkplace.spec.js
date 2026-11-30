@@ -1,0 +1,213 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * La Frankendesk as its boards draw it (screens-src/frankendesk in the design
+ * system): the set's layout block, and the surfaces, login card and dark mode
+ * in css/token-overrides/frankendesk.css.
+ *
+ * - The set wears the light workplace with the hairline bar, a 264px
+ *   navigation with the soft entry, and no stripe.
+ * - Its login copy relabels the SSO button, adds the "via Keycloak" line and
+ *   lists the six parts of the workplace, in Dutch and in English.
+ * - Every text and background pair the override file introduces reaches
+ *   WCAG AA (4.5:1 for text, 3:1 for a field edge and a button outline), in
+ *   the light scheme and in both dark scopes, and both dark scopes declare
+ *   the same values.
+ * - The dark values start at `:root`, so they outrank the generated dark file
+ *   that loads after them.
+ *
+ * @spec openspec/specs/workplace-layout/spec.md
+ */
+
+import fs from 'node:fs'
+import path from 'node:path'
+import postcss from 'postcss'
+import { describe, expect, it } from 'vitest'
+
+const ROOT = path.resolve(__dirname, '../..')
+const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8')
+
+const ENTRY = JSON.parse(read('token-sets.json')).find(
+	(set) => set.id === 'frankendesk',
+)
+const CSS = postcss.parse(read('css/token-overrides/frankendesk.css'))
+
+/**
+ * The `--frankendesk-workplace-*` values of one scope.
+ *
+ * @param {(rule: object) => boolean} match Which rule.
+ * @return {Record<string, string>} Name to value.
+ */
+function scope(match) {
+	const values = {}
+	CSS.walkRules((rule) => {
+		if (!match(rule)) {
+			return
+		}
+		rule.walkDecls(/^--frankendesk-workplace-/, (decl) => {
+			values[decl.prop] = decl.value
+		})
+	})
+	return values
+}
+
+const LIGHT = scope((rule) => rule.selector === ':root')
+const MEDIA_DARK = scope(
+	(rule) =>
+		rule.parent.type === 'atrule'
+		&& rule.parent.params.includes('prefers-color-scheme: dark'),
+)
+const CHOSEN_DARK = scope((rule) => rule.selector.includes('[data-theme-dark]'))
+
+/**
+ * Relative luminance of a #rrggbb colour.
+ *
+ * @param {string} hex The colour.
+ * @return {number} The luminance.
+ */
+function luminance(hex) {
+	const [r, g, b] = [1, 3, 5].map((i) => {
+		const c = parseInt(hex.slice(i, i + 2), 16) / 255
+		return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+	})
+	return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+/**
+ * WCAG contrast of two #rrggbb colours.
+ *
+ * @param {string} a One colour.
+ * @param {string} b The other.
+ * @return {number} The ratio.
+ */
+function contrast(a, b) {
+	const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+	return (hi + 0.05) / (lo + 0.05)
+}
+
+const TEXT = [
+	['muted', 'ground'],
+	['muted', 'card'],
+	['link', 'card'],
+	['link', 'ground'],
+	['link', 'active'],
+	['link', 'hover'],
+	['ink', 'card'],
+	['ink', 'field'],
+	['text', 'card'],
+	['chip-text', 'chip'],
+	['button-text', 'button'],
+	['button-text', 'button-hover'],
+]
+const EDGES = [
+	['field-edge', 'field'],
+	['link', 'card'],
+]
+
+describe('La Frankendesk wears its boards', () => {
+	it('names the light workplace, the hairline bar, a 264px navigation and the soft entry', () => {
+		expect(ENTRY.layout).toEqual({
+			workplace_layout: 'light',
+			brand_stripe: false,
+			navigation_width: 264,
+			navigation_active_style: 'soft',
+			header_style: 'hairline',
+		})
+	})
+
+	it('relabels the SSO route and lists the parts in Dutch and English', () => {
+		expect(ENTRY.login.sso_label).toEqual({
+			nl: 'Inloggen met je account',
+			en: 'Sign in with your account',
+		})
+		expect(ENTRY.login.sso_hint.nl).toMatch(/^Via Keycloak/)
+		expect(ENTRY.login.parts).toHaveLength(6)
+		for (const part of ENTRY.login.parts) {
+			expect(Object.keys(part.label)).toEqual(['nl', 'en'])
+			expect(part.icon).toMatch(/^\s*[Mm][MmLlHhVvCcSsQqTtAaZz0-9.,\s+-]*$/)
+		}
+		for (const value of Object.values(ENTRY.login)) {
+			if (!Array.isArray(value)) {
+				expect(Object.keys(value)).toEqual(['nl', 'en'])
+			}
+		}
+	})
+
+	it('says La Frankendesk, never Frankendesk alone, in its visible words', () => {
+		const words = JSON.stringify([ENTRY.name, ENTRY.description, ENTRY.login])
+		expect(words.match(/(?<!La )Frankendesk/g)).toBeNull()
+	})
+
+	it('ships the grey mark the login watermark looks for', () => {
+		expect(read('img/logos/frankendesk-emblem-grey.svg')).toMatch(/^<svg[\s>]/)
+	})
+})
+
+describe('the La Frankendesk surfaces reach WCAG AA', () => {
+	it('declares the same dark values in both dark scopes', () => {
+		expect(Object.keys(MEDIA_DARK).length).toBeGreaterThan(10)
+		expect(MEDIA_DARK).toEqual(CHOSEN_DARK)
+	})
+
+	it('starts every dark scope at :root, above the generated dark file', () => {
+		CSS.walkRules((rule) => {
+			if (/data-theme-dark|data-themes\*/.test(rule.selector)) {
+				for (const selector of rule.selectors) {
+					expect(selector.replace(/\s+/g, ' ').startsWith(':root ')).toBe(
+						true,
+					)
+				}
+			}
+		})
+	})
+
+	for (const [name, values] of [
+		['light', LIGHT],
+		['dark', { ...LIGHT, ...MEDIA_DARK }],
+	]) {
+		it.each(TEXT)(`${name}: %s on %s clears 4.5:1`, (fg, bg) => {
+			const f = values['--frankendesk-workplace-' + fg]
+			const b = values['--frankendesk-workplace-' + bg]
+			expect(contrast(f, b), `${f} on ${b}`).toBeGreaterThanOrEqual(4.5)
+		})
+
+		it.each(EDGES)(`${name}: the %s edge on %s clears 3:1`, (fg, bg) => {
+			const f = values['--frankendesk-workplace-' + fg]
+			const b = values['--frankendesk-workplace-' + bg]
+			expect(contrast(f, b), `${f} on ${b}`).toBeGreaterThanOrEqual(3)
+		})
+	}
+
+	it('gives the light primary tint a dark value its text reads on', () => {
+		const tint = {}
+		CSS.walkRules((rule) => {
+			if (/data-theme-dark/.test(rule.selector)) {
+				rule.walkDecls(/^--color-primary-element-light/, (decl) => {
+					tint[decl.prop] = decl.value.replace(/\s*!important$/, '')
+					expect(decl.important).toBe(true)
+				})
+			}
+		})
+		expect(
+			contrast(
+				tint['--color-primary-element-light-text'],
+				tint['--color-primary-element-light'],
+			),
+		).toBeGreaterThanOrEqual(4.5)
+		expect(
+			contrast(
+				tint['--color-primary-element-light-text'],
+				tint['--color-primary-element-light-hover'],
+			),
+		).toBeGreaterThanOrEqual(4.5)
+	})
+
+	it('keeps the board values of the SignInDark board', () => {
+		expect(MEDIA_DARK['--frankendesk-workplace-ground']).toBe('#1c1c24')
+		expect(MEDIA_DARK['--frankendesk-workplace-card']).toBe('#24242e')
+		expect(MEDIA_DARK['--frankendesk-workplace-field']).toBe('#2d2d39')
+		expect(MEDIA_DARK['--frankendesk-workplace-link']).toBe('#b4b1f7')
+		expect(LIGHT['--frankendesk-workplace-ground']).toBe('#f4f4f8')
+	})
+})

@@ -21,6 +21,16 @@ list is in `docs/reference/token-set-licences.md`.
 - **Your name and the time go into the audit log** when you confirm.
 
 ### Added
+- **La Frankendesk wears its boards.** The `frankendesk` set now draws Nextcloud as the La
+  Frankendesk boards: the light workplace on a grey ground with flat white cards, a 264px
+  navigation without a rail, and a login card of 440px with a dashed violet seam. Single sign-on
+  comes first ("Sign in with your account", "Via Keycloak"), then the password form with an
+  outlined button, and the parts of the workplace sit under the card. Dark mode follows the
+  SignInDark board.
+- **The hairline top bar.** **Top bar style** has a third choice, **Hairline**: a white 64px bar
+  with a 1px line, the logo with its wordmark, the search as a button and a quiet app grid button.
+- **The login card speaks one language.** "Password", "Remember me" and "Log in with a device" now
+  follow the language of the rest of the card, for every set with the light workplace.
 - **Gemeente Baarn.** The `baarn` token set is Conduction's reading of baarn.nl for Gemeente
   Baarn's own use (the municipality publishes no NL Design System package): blue `#1A7ABF` for
   actions, links and light headings, the gold of the arms `#E0AD10` as the accent with ink on it,

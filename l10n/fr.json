@@ -358,7 +358,7 @@
         "Heading text": "Heading text",
         "Log in": "Log in",
         "Log in to Nextcloud": "Log in to Nextcloud",
-        "Log in with a device": "Log in with a device",
+        "Log in with a device": "Se connecter avec un appareil",
         "Modified": "Modified",
         "More options": "More options",
         "Move or copy": "Move or copy",
@@ -368,12 +368,12 @@
         "On": "On",
         "One set is incomplete.": "One set is incomplete.",
         "Open details": "Open details",
-        "Password": "Password",
+        "Password": "Mot de passe",
         "Pick a color that suits your organisation. It is used in the header, on the login page and in emails.": "Pick a color that suits your organisation. It is used in the header, on the login page and in emails.",
         "Pick a token set as your basis, or adjust individual Nextcloud tokens below. A token set decides the colors, the typography and the shape of every part you see here. What you save applies to everyone on this instance, on every page.": "Pick a token set as your basis, or adjust individual Nextcloud tokens below. A token set decides the colors, the typography and the shape of every part you see here. What you save applies to everyone on this instance, on every page.",
         "Public link": "Public link",
         "Read more about the NL Design System in the ": "Read more about the NL Design System in the ",
-        "Remember me": "Remember me",
+        "Remember me": "Se souvenir de moi",
         "Rename": "Rename",
         "Save": "Save",
         "Save changes": "Save changes",
@@ -1184,7 +1184,7 @@
         "{applied} applied, {adapted} adapted, {kept} kept, {skipped} skipped.": "{applied} applied, {adapted} adapted, {kept} kept, {skipped} skipped.",
         "The navigation column's own surface": "The navigation column's own surface",
         "The initials of an avatar without a picture": "The initials of an avatar without a picture",
-        "or": "or",
+        "or": "ou",
         "Text on the main button": "Text on the main button",
         "Give the main button its own color": "Give the main button its own color",
         "Main button color": "Main button color",
@@ -2413,7 +2413,8 @@
         "No group theme has changed yet.": "No group theme has changed yet.",
         "{date}, {time}.": "{date}, {time}.",
         "Group theme changed by sub-admin {actor}: {group} from {old} to {new}.": "Group theme changed by sub-admin {actor}: {group} from {old} to {new}.",
-        "Group themes changed by {actor}.": "Group themes changed by {actor}."
+        "Group themes changed by {actor}.": "Group themes changed by {actor}.",
+        "Hairline, with the logo and a search button": "Filet fin, avec le logo et un bouton de recherche"
     },
     "plurals": {}
 }

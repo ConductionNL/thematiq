@@ -2392,7 +2392,8 @@ OC.L10N.register(
         "No group theme has changed yet.": "Er is nog geen groepsthema gewijzigd.",
         "{date}, {time}.": "{date}, {time} uur.",
         "Group theme changed by sub-admin {actor}: {group} from {old} to {new}.": "Groepsthema gewijzigd door subbeheerder {actor}: {group} van {old} naar {new}.",
-        "Group themes changed by {actor}.": "Groepsthema's gewijzigd door {actor}."
+        "Group themes changed by {actor}.": "Groepsthema's gewijzigd door {actor}.",
+        "Hairline, with the logo and a search button": "Haarlijn, met het logo en een zoekknop"
     },
     "nplurals=2; plural=(n != 1);"
 )
