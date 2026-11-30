@@ -82,6 +82,24 @@
 		})
 	}
 
+	/**
+	 * The plural twin of t(): the page's n(), or the English form with %n
+	 * filled in when the catalogue is not there.
+	 *
+	 * @param {string} app The app the catalogue belongs to.
+	 * @param {string} singular The English singular.
+	 * @param {string} plural The English plural.
+	 * @param {number} count The count.
+	 * @return {string} The translation.
+	 */
+	function n(app, singular, plural, count) {
+		if (typeof window !== 'undefined' && typeof window.n === 'function') {
+			return window.n(app, singular, plural, count)
+		}
+
+		return (count === 1 ? singular : plural).replace('%n', String(count))
+	}
+
 	/** The chip that means "no component: show the whole tab". */
 	var FULL_VIEW = 'full-view'
 
@@ -2159,11 +2177,11 @@
 		}
 		row.appendChild(controls)
 
-		var reset = el(
-			'button',
-			'nldesign-btn nldesign-btn--small nldesign-reset-btn',
-			'↺',
-		)
+		var reset = el('button', 'nldesign-btn nldesign-btn--small nldesign-reset-btn')
+		var resetIcon = el('span', 'nldesign-reset-icon')
+		resetIcon.setAttribute('aria-hidden', 'true')
+		reset.appendChild(resetIcon)
+		reset.appendChild(el('span', 'nldesign-reset-glyph', '↺'))
 		reset.type = 'button'
 		// Without a fallback in the code there is no value to go back to.
 		reset.disabled = fallbackValue === ''
@@ -2269,7 +2287,12 @@
 							'thematiq',
 							'Your code reads no tokens yet. Use var(--nldesign-…) in it.',
 						)
-					: t('thematiq', 'The tokens your code reads'),
+					: n(
+							'thematiq',
+							'Your code reads %n token. A value from the token set is changed at the component or the token itself.',
+							'Your code reads %n tokens. A value from the token set is changed at the component or the token itself.',
+							names.length,
+						),
 			),
 		)
 		names.forEach(function (name) {

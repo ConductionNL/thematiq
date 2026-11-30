@@ -13,7 +13,8 @@ OC.L10N.register(
         "Failed to save overrides:": "Failed to save overrides: ",
         "Import failed:": "Import failed: ",
         "These values would change. check which ones to apply to your custom overrides.": "These values would change. Check which ones to apply to your custom overrides.",
-        "_%n open card_::_%n open cards_": ["%n open card","%n open cards"]
+        "_%n open card_::_%n open cards_": ["%n open card","%n open cards"],
+        "_Your code reads %n token. A value from the token set is changed at the component or the token itself._::_Your code reads %n tokens. A value from the token set is changed at the component or the token itself._": ["Your code reads %n token. A value from the token set is changed at the component or the token itself.","Your code reads %n tokens. A value from the token set is changed at the component or the token itself."]
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -2268,7 +2268,10 @@ OC.L10N.register(
         "Tokens of your own, for apps and the website": "Tokens of your own, for apps and the website",
         "Your own rules on top of the house style": "Your own rules on top of the house style",
         "Groups of components": "Groups of components",
-        "Reset the dark value of {label}": "Reset the dark value of {label}"
+        "Reset the dark value of {label}": "Reset the dark value of {label}",
+        "Your code reads %n token. A value from the token set is changed at the component or the token itself.": "Your code reads %n token. A value from the token set is changed at the component or the token itself.",
+        "Your code reads %n tokens. A value from the token set is changed at the component or the token itself.": "Your code reads %n tokens. A value from the token set is changed at the component or the token itself.",
+        "_Your code reads %n token. A value from the token set is changed at the component or the token itself._::_Your code reads %n tokens. A value from the token set is changed at the component or the token itself._": ["Your code reads %n token. A value from the token set is changed at the component or the token itself.","Your code reads %n tokens. A value from the token set is changed at the component or the token itself."]
     },
     "nplurals=2; plural=(n != 1);"
 )

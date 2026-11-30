@@ -32,6 +32,11 @@
 		var UR = window.ThematiqUploadResult
 		// The id of the set the last upload stored, for its Incomplete set pill.
 		var lastUploadId = null
+		// A reset button's content: the ↺ glyph, and the undo icon the Tq boards
+		// draw where the editor is lent to a panel (css/admin-panels.css).
+		var RESET_ICON_HTML =
+			'<span class="nldesign-reset-icon" aria-hidden="true"></span>'
+			+ '<span class="nldesign-reset-glyph">↺</span>'
 
 		/**
 		 * Show a transient toast, never breaking the flow that raised it.
@@ -3120,7 +3125,7 @@
 				)
 				+ '"'
 				+ (locked ? ' disabled' : '')
-				+ '>↺</button>'
+				+ '>' + RESET_ICON_HTML + '</button>'
 			// An `rgb` token holds a bare `r, g, b` triplet (Nextcloud 32 mixes
 			// its note-card fills from one), so it gets the same picker as a
 			// colour and the picker writes the triplet — see wireTokenRows().
@@ -3367,7 +3372,7 @@
 				)
 				+ '"'
 				+ lockedAttr
-				+ '>↺</button>'
+				+ '>' + RESET_ICON_HTML + '</button>'
 				+ '</div>'
 			)
 		}

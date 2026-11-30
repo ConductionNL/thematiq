@@ -221,7 +221,7 @@ and easing, and MUST stay still under `prefers-reduced-motion: reduce`.
 
 #### Scenario: An administrator slows down quick animations
 - GIVEN an administrator in the token editor, content area tab
-- WHEN the administrator sets "Animation quick" to 150 ms and saves
+- WHEN the administrator sets "Animation fast" to 150 ms and saves
 - THEN `custom-overrides.css` MUST declare `--nldesign-animation-quick: 150ms !important`
 - AND it MUST declare `--animation-quick: 150ms !important`
 - AND the hover transition of a primary button MUST take 150 ms
@@ -239,7 +239,7 @@ and easing, and MUST stay still under `prefers-reduced-motion: reduce`.
 - THEN the file MUST declare `--nldesign-animation-quick: 200ms !important` and `--animation-quick: 200ms !important`
 
 #### Scenario: Reduced motion still wins
-- GIVEN "Animation quick" is set to 400 ms
+- GIVEN "Animation fast" is set to 400 ms
 - AND a user whose system asks for reduced motion
 - WHEN the user hovers a primary button
 - THEN no transition MUST run, as the reduced motion rules in `css/systems/nldesign/theme.css` require

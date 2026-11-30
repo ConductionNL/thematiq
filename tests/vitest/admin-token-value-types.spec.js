@@ -43,7 +43,7 @@ const REGISTRY = {
 	[QUICK]: {
 		tab: 'content',
 		type: 'duration',
-		label: 'Animation quick',
+		label: 'Animation fast',
 		group: 'brand',
 	},
 	[EASING]: {
@@ -426,7 +426,7 @@ describe('admin.js typed token values', () => {
 			const message = toasts().pop()
 			expect(message).toContain('Nothing was saved.')
 			expect(message).toContain(
-				'Animation quick (--animation-quick): use a number with ms or s, up to 5 seconds',
+				'Animation fast (--animation-quick): use a number with ms or s, up to 5 seconds',
 			)
 			expect(message).toContain(
 				'Primary (--color-primary-element), dark value: this is not a colour',
@@ -503,7 +503,7 @@ describe('admin.js typed token values', () => {
 				row(QUICK)
 					.el.querySelector('.nldesign-duration-unit')
 					.getAttribute('aria-label'),
-			).toBe('Unit of Animation quick')
+			).toBe('Unit of Animation fast')
 		})
 
 		it('keeps the preview still and says the values under reduced motion', async () => {

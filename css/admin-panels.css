@@ -5050,11 +5050,11 @@ html[data-thematiq-open-panel^='components'] .thematiq-tab-actions .thematiq-pag
 	align-items: flex-start;
 	margin: 0;
 	padding: 12px 14px;
-	border: 1px solid color-mix(in srgb, var(--color-warning) 25%, var(--color-main-background));
+	border: 1px solid color-mix(in srgb, var(--color-warning) 15%, var(--nl-color-orange-light, var(--color-main-background)));
 	border-radius: 8px;
 	background: var(--color-warning-background, #fff4de);
 	color: var(--color-warning-text, var(--color-main-text));
-	font-size: 14px;
+	font-size: 14px !important;
 	line-height: 1.5;
 }
 
@@ -5316,5 +5316,164 @@ html[data-thematiq-open-panel^='components'] .thematiq-tab-actions .thematiq-pag
 }
 
 #nldesign-settings .thematiq-panel .thematiq-email-panel__remove[hidden] {
+	display: none;
+}
+
+/* Reset buttons: the ↺ glyph on the overview, the boards' outlined undo icon
+   where the editor is lent to Components and tokens or Motion tokens. */
+.nldesign-reset-icon {
+	display: none;
+}
+
+#nldesign-settings :is(.thematiq-components-panel, .thematiq-motion-panel) :is(.nldesign-reset-btn, .nldesign-dark-reset-btn) {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border: 1px solid var(--color-border-maxcontrast);
+	border-radius: 8px;
+	background: var(--color-main-background);
+	color: var(--nl-color-grey-text, var(--color-main-text));
+	opacity: 1;
+}
+
+#nldesign-settings :is(.thematiq-components-panel, .thematiq-motion-panel) .nldesign-reset-glyph {
+	display: none;
+}
+
+#nldesign-settings :is(.thematiq-components-panel, .thematiq-motion-panel) .nldesign-reset-icon {
+	display: inline-block;
+	flex: none;
+	width: 16px;
+	height: 16px;
+	background-color: currentColor;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12.5,8C9.85,8 7.45,9 5.6,10.6L2,7V16H11L7.38,12.38C8.77,11.22 10.54,10.5 12.5,10.5C16.04,10.5 19.05,12.81 20.1,16L22.47,15.22C21.08,11.03 17.15,8 12.5,8Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* A field the base token lock holds: the boards' light grey ground and grey text, a 1px line. */
+#nldesign-settings :is(.thematiq-components-panel, .thematiq-motion-panel) .nldesign-token-row :is(input, select) {
+	border-width: 1px;
+}
+
+#nldesign-settings :is(.thematiq-components-panel, .thematiq-motion-panel) .nldesign-token-row :is(input, select):disabled {
+	border-color: var(--color-border-maxcontrast);
+	background-color: var(--color-background-plain, var(--color-background-hover));
+	color: var(--color-text-maxcontrast);
+	opacity: 1;
+}
+
+/* The editor card's buttons beside Save are outlined, as TqComponenten draws them. */
+#nldesign-settings .thematiq-components-panel .nldesign-save-bar .nldesign-btn:not(.nldesign-btn--primary) {
+	border: 1px solid var(--color-border-maxcontrast);
+	background: var(--color-main-background);
+	color: var(--color-main-text);
+}
+
+/* The count is the editor card's small grey heading, not a page heading. */
+#nldesign-settings .thematiq-components-panel h2.nldesign-token-count {
+	margin: 0 !important;
+	color: var(--nl-color-grey-text, var(--color-main-text)) !important;
+	font-size: 14px !important;
+	font-weight: 600 !important;
+	line-height: 1.2 !important;
+	text-align: start !important;
+}
+
+/* Your components (TqEigenComponent): one column, without the side cards. */
+#nldesign-settings .thematiq-components-panel:has(.nldesign-pg-selector .nldesign-tab-btn.active[data-tab='own']) .thematiq-components-panel__aside {
+	display: none;
+}
+
+/* The own component's stage: a dashed frame on a near-white ground, its
+   parts 12px apart, as TqEigenComponent draws it. */
+#nldesign-settings .thematiq-components-panel .nldesign-pg-stage:has(> .nldesign-own-head) {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	padding: 16px 18px;
+	border: 1px dashed var(--color-border-maxcontrast);
+	border-radius: 10px;
+	background: color-mix(in srgb, var(--color-background-plain, var(--color-background-hover)) 30%, var(--color-main-background));
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-own-head .nldesign-pg-stage-title {
+	margin: 0;
+	font-size: 14px;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-own-head .nldesign-pg-dim {
+	font-size: 14px;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-own-fields {
+	gap: 12px;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-own-label {
+	font-size: 14px;
+	font-weight: 700;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-own-fields .nldesign-code-editor {
+	border-width: 1px;
+	border-radius: 8px;
+	background: var(--color-main-background);
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-pg-stage .nldesign-own-dark {
+	align-self: flex-start;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-pg-stage :is(.nldesign-own-dark, .nldesign-own-save-btn, .nldesign-own-remove) {
+	box-sizing: border-box;
+	min-height: 34px;
+	height: 34px;
+	margin: 0;
+	padding: 0 12px;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-own-frame {
+	border-radius: 8px;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-own-note {
+	margin: 0;
+	padding-top: 10px;
+	border-top: 1px solid var(--color-border);
+	color: var(--color-text-maxcontrast);
+	font-size: 13px;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-own-report:empty,
+#nldesign-settings .thematiq-components-panel .nldesign-own-contrast:empty {
+	display: none;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-own-save {
+	flex-wrap: wrap;
+	gap: 10px;
+	padding: 0;
+	border-top: 0;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-own-save .nldesign-own-name {
+	box-sizing: border-box;
+	width: 180px;
+	height: 34px;
+	min-height: 34px;
+	margin: 0;
+	font-size: 14px;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-pg-stage .nldesign-own-remove {
+	margin-left: 0;
+	border: 1px solid color-mix(in srgb, var(--color-text-error, var(--color-error)) 35%, var(--color-main-background));
+	background: var(--color-main-background);
+	color: var(--color-text-error, var(--color-error));
+}
+
+/* The rows of the tokens the own code reads: the value and its reset, without the source column or opacity. */
+#nldesign-settings .thematiq-components-panel .nldesign-own-panel :is(.nldesign-pg-paints, .nldesign-color-opacity) {
 	display: none;
 }
