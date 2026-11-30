@@ -2290,7 +2290,12 @@ OC.L10N.register(
         "New, not saved yet": "Nieuw, nog niet opgeslagen",
         "{shown} of %n group. Groups already linked are not listed.": "{shown} van %n groep. Al gekoppelde groepen staan er niet bij.",
         "{shown} of %n groups. Groups already linked are not listed.": "{shown} van %n groepen. Al gekoppelde groepen staan er niet bij.",
-        "_{shown} of %n group. Groups already linked are not listed._::_{shown} of %n groups. Groups already linked are not listed._": ["{shown} van %n groep. Al gekoppelde groepen staan er niet bij.","{shown} van %n groepen. Al gekoppelde groepen staan er niet bij."]
+        "_{shown} of %n group. Groups already linked are not listed._::_{shown} of %n groups. Groups already linked are not listed._": ["{shown} van %n groep. Al gekoppelde groepen staan er niet bij.","{shown} van %n groepen. Al gekoppelde groepen staan er niet bij."],
+        "{name} does not set %n token the design system reads. It falls back to the Rijkshuisstijl:": "{name} zet %n token niet die het ontwerpsysteem leest. Die valt terug op de Rijkshuisstijl:",
+        "{name} does not set %n tokens the design system reads. They fall back to the Rijkshuisstijl:": "{name} zet %n tokens niet die het ontwerpsysteem leest. Die vallen terug op de Rijkshuisstijl:",
+        "Incomplete set.": "Onvolledige set.",
+        "You can still apply the set.": "Je kunt de set toch toepassen.",
+        "_{name} does not set %n token the design system reads. It falls back to the Rijkshuisstijl:_::_{name} does not set %n tokens the design system reads. They fall back to the Rijkshuisstijl:_": ["{name} zet %n token niet die het ontwerpsysteem leest. Die valt terug op de Rijkshuisstijl:","{name} zet %n tokens niet die het ontwerpsysteem leest. Die vallen terug op de Rijkshuisstijl:"]
     },
     "nplurals=2; plural=(n != 1);"
 )

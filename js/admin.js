@@ -5460,10 +5460,15 @@
 					? tokenSetsData[newTokenSetId].name || newTokenSetId
 					: newTokenSetId
 
-			var warnings = h('div', { class: 'thematiq-apply-warnings' })
+			var warnings = h(
+				'div',
+				{ class: 'thematiq-apply-warnings' },
+				buildApplyNotices(frame, newTokenSetId, setName),
+			)
+			var restHtml = document.createElement('div')
 			window.NldesignMarkupRender.render(
-				warnings,
-				buildTokenSetWarningsHtml(newTokenSetId)
+				restHtml,
+				buildFontWarningHtml(newTokenSetId)
 					// A set other than the running switch's would be put back within
 					// five minutes; say so before it is applied.
 					+ (runningSwitch !== null
@@ -5473,6 +5478,9 @@
 							+ '</p>'
 						: ''),
 			)
+			while (restHtml.firstChild !== null) {
+				warnings.appendChild(restHtml.firstChild)
+			}
 
 			var chosen = h('span', { class: 'thematiq-admin-dialog__count' })
 			var tokensTable = null
@@ -5537,7 +5545,7 @@
 				)),
 			]
 			tokensTable.classList.add('thematiq-apply-tokens')
-			tokensTable.querySelector('th').classList.add('hidden-visually')
+			makeApplyTableSortable(frame, tokensTable)
 			// Core theming as a section of this dialog, ticked by default, so
 			// there is one confirm and not a second dialog afterwards.
 			if (plan.mode !== 'none') {
@@ -7052,16 +7060,165 @@
 		 * CUSTOM TOKEN SETS — upload / list / download / delete (eigen huisstijl)
 		 * ========================================================================== */
 
-		// Build the non-blocking warning banners for a token set, from the
-		// warnings carried on the `tokenSets` initial-state payload: the WCAG
-		// contrast findings and (a separate block, distinguished by
-		// `kind === 'incomplete'`) the vocabulary-completeness finding.
-		function buildTokenSetWarningsHtml(tokenSetId) {
-			return (
-				buildContrastWarningHtml(tokenSetId)
-				+ buildIncompleteWarningHtml(tokenSetId)
-				+ buildFontWarningHtml(tokenSetId)
-			)
+		// The apply dialog's notices as TqApplyTokenSet draws them: an icon and
+		// one paragraph each, the contrast findings first, then the incomplete set.
+		function buildApplyNotices(frame, tokenSetId, setName) {
+			var notices = []
+			var ts = tokenSetsData[tokenSetId]
+			var contrast = ((ts && ts.warnings) || []).filter(function (w) {
+				return w && w.kind !== 'incomplete' && w.kind !== 'font'
+			})
+			if (contrast.length > 0) {
+				var lines = contrast.map(function (w) {
+					if (w.unevaluated === true) {
+						return t(
+							'thematiq',
+							'{pair}: contrast could not be evaluated (non-literal color).',
+						).replace('{pair}', w.pair)
+					}
+					return t(
+						'thematiq',
+						'{pair}: contrast {ratio}:1 is below the WCAG 2.1 AA threshold of {threshold}:1.',
+					)
+						.replace('{pair}', w.pair)
+						.replace('{ratio}', w.ratio)
+						.replace('{threshold}', w.threshold)
+				})
+				lines.push(t('thematiq', 'You can still apply the set.'))
+				var contrastNotice = frame.notice(lines.join(' '), 'caution')
+				contrastNotice.setAttribute('role', 'alert')
+				contrastNotice.classList.add('thematiq-apply-notice--contrast')
+				notices.push(contrastNotice)
+			}
+			var incomplete = incompleteWarningFor(tokenSetId)
+			if (incomplete !== null) {
+				var h = frame.h
+				var paragraphs = []
+				var missing = incomplete.missing || []
+				if (missing.length > 0) {
+					var shown = missing.slice(0, INCOMPLETE_SAMPLE_LIMIT)
+					var line = h('span', {}, [
+						h('strong', { text: t('thematiq', 'Incomplete set.') }),
+						' '
+							+ n(
+								'thematiq',
+								'{name} does not set %n token the design system reads. It falls back to the Rijkshuisstijl:',
+								'{name} does not set %n tokens the design system reads. They fall back to the Rijkshuisstijl:',
+								missing.length,
+								{ name: setName },
+							)
+							+ ' ',
+					])
+					shown.forEach(function (name, index) {
+						if (index > 0) {
+							line.appendChild(document.createTextNode(', '))
+						}
+						line.appendChild(h('code', { text: name }))
+					})
+					line.appendChild(
+						document.createTextNode(
+							missing.length > shown.length ? ', …' : '.',
+						),
+					)
+					paragraphs.push(line)
+				}
+				if (incomplete.foreign && incomplete.foreign.length > 0) {
+					paragraphs.push(
+						h('span', {
+							text: t(
+								'thematiq',
+								'Declares {count} --nldesign-* name(s) no stylesheet reads: {tokens}',
+							)
+								.replace('{count}', incomplete.foreign.length)
+								.replace(
+									'{tokens}',
+									sampleTokenNames(incomplete.foreign),
+								),
+						}),
+					)
+				}
+				if (paragraphs.length > 0) {
+					notices.push(
+						h(
+							'div',
+							{
+								class:
+									'thematiq-admin-dialog__notice thematiq-admin-dialog__notice--info thematiq-apply-notice--incomplete',
+								role: 'alert',
+							},
+							[
+								frame.icon('info', 18),
+								h(
+									'div',
+									{ class: 'thematiq-apply-notice__lines' },
+									paragraphs,
+								),
+							],
+						),
+					)
+				}
+			}
+			return notices
+		}
+
+		// Column heads of the apply dialog's token table as the board draws them:
+		// the tick column named for screen readers only, the others sort the rows.
+		function makeApplyTableSortable(frame, table) {
+			var heads = table.querySelectorAll('thead th')
+			var tbody = table.querySelector('tbody')
+			var first = heads[0]
+			var label = first.textContent
+			first.textContent = ''
+			first.appendChild(frame.h('span', { class: 'hidden-visually', text: label }))
+			var state = { column: -1, ascending: true }
+			Array.prototype.forEach.call(heads, function (th, column) {
+				if (column === 0) {
+					return
+				}
+				var text = th.textContent
+				th.textContent = ''
+				th.setAttribute('aria-sort', 'none')
+				var button = frame.h(
+					'button',
+					{
+						type: 'button',
+						class: 'thematiq-apply-tokens__sort',
+						on: {
+							click: function () {
+								state.ascending =
+									state.column === column ? !state.ascending : true
+								state.column = column
+								var rows = Array.prototype.slice.call(tbody.rows)
+								rows.sort(function (a, b) {
+									var x = a.cells[column].textContent.trim()
+									var y = b.cells[column].textContent.trim()
+									var order = x.localeCompare(y, undefined, {
+										numeric: true,
+									})
+									return state.ascending ? order : -order
+								})
+								rows.forEach(function (row) {
+									tbody.appendChild(row)
+								})
+								Array.prototype.forEach.call(heads, function (other, i) {
+									if (i > 0) {
+										other.setAttribute(
+											'aria-sort',
+											i === column
+												? state.ascending
+													? 'ascending'
+													: 'descending'
+												: 'none',
+										)
+									}
+								})
+							},
+						},
+					},
+					[text, frame.icon('M7,10L12,15L17,10H7Z', 14)],
+				)
+				th.appendChild(button)
+			})
 		}
 
 		// Build the "this theme's typeface is not installed" banner. Empty for a
@@ -7127,95 +7284,6 @@
 						return '<li>' + escapeHtml(line) + '</li>'
 					})
 					.join('')
-				+ '</ul>'
-				+ '</div>'
-			)
-		}
-
-		// Build the "set does not define the vocabulary the theme reads" banner.
-		// Empty string for a complete set.
-		function buildIncompleteWarningHtml(tokenSetId) {
-			var warning = incompleteWarningFor(tokenSetId)
-			if (warning === null) {
-				return ''
-			}
-			var items = incompleteWarningLines(warning)
-				.map(function (line) {
-					return '<li>' + escapeHtml(line) + '</li>'
-				})
-				.join('')
-			return (
-				'<div class="nldesign-contrast-warning nldesign-contrast-warning--incomplete" role="alert">'
-				+ '<strong>'
-				+ escapeHtml(t('thematiq', 'Incomplete set'))
-				+ '</strong>'
-				+ '<p>'
-				+ escapeHtml(
-					t(
-						'thematiq',
-						'This set does not define every token the design system reads, so the missing ones fall back to the Rijkshuisstijl defaults instead of this brand.',
-					),
-				)
-				+ '</p>'
-				+ '<ul>'
-				+ items
-				+ '</ul>'
-				+ '</div>'
-			)
-		}
-
-		// Build the non-blocking contrast-warning banner for a token set, from the
-		// warnings carried on the `tokenSets` initial-state payload.
-		function buildContrastWarningHtml(tokenSetId) {
-			var ts = tokenSetsData[tokenSetId]
-			if (!ts || !ts.warnings || ts.warnings.length === 0) {
-				return ''
-			}
-			var items = ts.warnings
-				.filter(function (w) {
-					// The vocabulary and typeface findings travel on the same
-					// channel but have no contrast pair; each gets its own
-					// banner above.
-					return w && w.kind !== 'incomplete' && w.kind !== 'font'
-				})
-				.map(function (w) {
-					if (w.unevaluated === true) {
-						return (
-							'<li>'
-							+ escapeHtml(
-								t(
-									'thematiq',
-									'{pair}: contrast could not be evaluated (non-literal color).',
-								).replace('{pair}', w.pair),
-							)
-							+ '</li>'
-						)
-					}
-					return (
-						'<li>'
-						+ escapeHtml(
-							t(
-								'thematiq',
-								'{pair}: contrast {ratio}:1 is below the WCAG 2.1 AA threshold of {threshold}:1.',
-							)
-								.replace('{pair}', w.pair)
-								.replace('{ratio}', w.ratio)
-								.replace('{threshold}', w.threshold),
-						)
-						+ '</li>'
-					)
-				})
-				.join('')
-			if (items === '') {
-				return ''
-			}
-			return (
-				'<div class="nldesign-contrast-warning" role="alert">'
-				+ '<strong>'
-				+ escapeHtml(t('thematiq', 'WCAG 2.1 AA contrast warning'))
-				+ '</strong>'
-				+ '<ul>'
-				+ items
 				+ '</ul>'
 				+ '</div>'
 			)
