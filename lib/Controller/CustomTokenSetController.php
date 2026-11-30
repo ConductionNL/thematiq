@@ -688,8 +688,24 @@ class CustomTokenSetController extends Controller {
 			'theming' => ($parsed['theming'] ?? []),
 			'logoAsset' => ($parsed['logoAsset'] ?? null),
 			'designSystem' => ($parsed['designSystem'] ?? null),
+			'origin' => ['kind' => 'file', 'input' => $this->originInput(kind: (string)($parsed['inputKind'] ?? ''))],
 		];
 	}//end storeArguments()
+
+	/**
+	 * The converter's input kind as the set's origin keeps it: A, B, C or D, anything else as ''.
+	 *
+	 * @param string $kind The converter's input kind.
+	 *
+	 * @return string The kept kind.
+	 */
+	private function originInput(string $kind): string {
+		if (in_array($kind, ['A', 'B', 'C', 'D'], true) === true) {
+			return $kind;
+		}
+
+		return '';
+	}//end originInput()
 
 	/**
 	 * What the audit log records about an upload.

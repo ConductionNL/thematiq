@@ -1381,6 +1381,7 @@ if ($_['mockUi'] === true) {
 				<p class="thematiq-panel__fact-hint"><?php p($l->t('Every change keeps the configuration that resulted from it, up to the last 50 changes or 20 MB. Restore first shows what changes before anything is written.')); ?></p>
 				<div class="thematiq-css-panel__rules">
 					<div><span><?php p($l->t('Saved versions')); ?></span><strong class="thematiq-log-panel__versions"></strong></div>
+					<div><span><?php p($l->t('Space')); ?></span><strong class="thematiq-log-panel__space"></strong></div>
 				</div>
 			</section>
 			<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-log-occ-title">
@@ -1820,12 +1821,23 @@ if ($_['mockUi'] === true) {
 							<p class="settings-hint">
 								<?php p($l->t('An NL Design CSS file with --nldesign-* variables, a JSON file in the W3C Design Tokens format, a file from Figma, or the OpenProject plugin set file.')); ?>
 							</p>
-							<div class="nldesign-fields">
+							<!-- TqUploadSet: the Figma note as an info note, then the name and
+							     the upload button on one row. -->
+							<p class="thematiq-switches-panel__applies nldesign-upload-figma-hint" id="nldesign-upload-figma-hint">
+								<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+								<span><?php p($l->t('From Figma: a Tokens Studio file with $themes or $metadata becomes a custom token set. Thematiq merges the sets in the theme order and reads both value and $value. What it leaves out is named in the message after the upload: a disabled set, a reference cycle or a sum. A file with a light and a dark theme is one house style, not two brands.')); ?></span>
+							</p>
+							<div class="nldesign-upload-row">
 								<div class="nldesign-field">
 									<label for="nldesign-upload-name"><?php p($l->t('Token set name')); ?></label>
 									<input type="text" id="nldesign-upload-name" class="nldesign-upload-name"
 										   placeholder="<?php p($l->t('e.g. Gemeente Voorbeeld')); ?>"
 										   maxlength="64">
+								</div>
+								<div class="nldesign-form-actions">
+									<button type="button" id="nldesign-upload-btn" data-thematiq-icon="file-upload" class="button primary">
+										<?php p($l->t('Choose and upload file')); ?>
+									</button>
 								</div>
 							</div>
 							<!-- Named, even though it is hidden. The visible <button> below is
@@ -1841,14 +1853,6 @@ if ($_['mockUi'] === true) {
 							<input type="file" id="nldesign-upload-input" accept=".css,.json,.tokens.json"
 								   aria-label="<?php p($l->t('Token set file to upload (NL Design CSS or W3C Design Tokens JSON)')); ?>"
 								   style="display:none">
-							<p class="nldesign-hint" id="nldesign-upload-figma-hint">
-								<?php p($l->t('From Figma: a Tokens Studio file with $themes or $metadata becomes a custom token set. Thematiq merges the sets in the theme order and reads both value and $value. What it leaves out is named in the message after the upload: a disabled set, a reference cycle or a sum. A file with a light and a dark theme is one house style, not two brands.')); ?>
-							</p>
-							<div class="nldesign-form-actions">
-								<button type="button" id="nldesign-upload-btn" data-thematiq-icon="file-upload" class="button primary">
-									<?php p($l->t('Choose file and upload')); ?>
-								</button>
-							</div>
 							<!-- A theme mostly arrives as text in a clipboard, not as a file
 							     (nlds-theme-converter, openspec/changes/nlds-theme-converter).
 							     The server converts it exactly as it converts an uploaded
@@ -1942,13 +1946,14 @@ if ($_['mockUi'] === true) {
 							<thead>
 								<tr>
 									<th scope="col"><?php p($l->t('Token set')); ?></th>
+									<th scope="col"><?php p($l->t('Made from')); ?></th>
 									<th scope="col"><?php p($l->t('Contrast')); ?></th>
 									<th scope="col"><?php p($l->t('Used')); ?></th>
 									<th scope="col"><span class="hidden-visually"><?php p($l->t('Actions')); ?></span></th>
 								</tr>
 							</thead>
 							<tbody id="nldesign-custom-set-list" class="nldesign-custom-set-list">
-								<tr><td colspan="4" class="settings-hint"><?php p($l->t('Loading custom token sets…')); ?></td></tr>
+								<tr><td colspan="5" class="settings-hint"><?php p($l->t('Loading custom token sets…')); ?></td></tr>
 							</tbody>
 						</table>
 					</div>

@@ -11,13 +11,19 @@
 #                    switches to own sets (TqSwitches), three own tokens and
 #                    two deprecations (TqOwnTokens), and the gallery, daily
 #                    token check, custom CSS and assistant mark switched on
-#                    (TqGallery, TqOwnCss, TqAiAssistant), and the email
+#                    (TqGallery, TqOwnCss, TqAiAssistant), the gallery
+#                    reading tests/compdiff/gallery/index.json (TqGallery;
+#                    GALLERY_INDEX_URL overrides it), and the email
 #                    template (TqEmailDocuments), and four groups mapped to a
 #                    set, two delegated to the subadmin Anouk Bakker (TqGroups,
 #                    TqPersonal), the own component "Campaign banner"
 #                    (TqOwnComponent), and the own set "Zuiddrecht
 #                    jongerenraad" with an incomplete-set and a contrast
-#                    warning (TqApplyTokenSet). Run before runall.sh.
+#                    warning (TqApplyTokenSet), and a version naming a
+#                    heading font that is no longer uploaded
+#                    (TqRestoreVersion), and background jobs on Cron after
+#                    one real run of the switch job (TqSwitches). Run before
+#                    runall.sh.
 #   seed.sh font     an uploaded font "Zuiddrecht Text" (TqFonts). An
 #                    uploaded font becomes the body face of EVERY page, so it
 #                    skews every other board: measure TqFonts on its own.
@@ -29,6 +35,10 @@
 #                    which the dialog only has while the theme does not follow
 #                    the set (REQ-TQFS-013): measure that row on its own
 #                    between unfollow and follow.
+#   seed.sh licence  Gemeente Amsterdam in use with nobody's confirmation and
+#                    Gemeente Epe confirmed (TqTokenSet's house styles card);
+#                    seed.sh unlicence undoes both. Measure TqTokenSet between
+#                    them: the Activity app carries the Amsterdam brand meanwhile.
 #   seed.sh tour     resets the apps menu tour for the measuring user, so the
 #                    next waffle click starts it at step 1. Run it before EACH
 #                    TqMenuTour* row (COMPDIFF_HEALTH can run it): a
@@ -64,7 +74,7 @@
 #
 # The font file is a bundled WOFF2 under another name.
 #
-# Usage: BASE=http://localhost:8095 NC_USER=admin NC_PASS=admin tests/compdiff/seed.sh [font|unfont|tour]
+# Usage: BASE=http://localhost:8095 NC_USER=admin NC_PASS=admin tests/compdiff/seed.sh [font|unfont|unfollow|follow|licence|unlicence|tour]
 set -euo pipefail
 BASE=${BASE:-http://localhost:8080}
 NC_USER=${NC_USER:-admin}
@@ -84,6 +94,24 @@ unfont)
 unfollow | follow)
 	api -H 'Content-Type: application/json' -X POST "$BASE/index.php/apps/thematiq/settings/core-theming-follows" \
 		-d "{\"follows\":$([ "$1" = follow ] && echo true || echo false)}"
+	;;
+licence)
+	# TqTokenSet draws Gemeente Amsterdam in use with nobody's confirmation (a set
+	# applied before it was restricted) and Gemeente Epe confirmed. The seed
+	# confirms Amsterdam, brands Activity with it, then removes that confirmation
+	# from the stored ones. Measure TqTokenSet between licence and unlicence.
+	jsonapi() { api -H 'Content-Type: application/json' "$@"; }
+	for set in amsterdam epe; do
+		jsonapi -X POST "$BASE/index.php/apps/thematiq/settings/tokensets/$set/licence/confirmation" -d '{"confirmed":true}'
+	done
+	api -X POST "$BASE/index.php/apps/thematiq/settings/app-brands/activity" --data-urlencode 'tokenSet=amsterdam'
+	config="$BASE/ocs/v2.php/apps/provisioning_api/api/v1/config/apps/thematiq/restricted_set_confirmations?format=json"
+	kept=$(api "$config" | python3 -c 'import json,sys; v=json.loads(json.load(sys.stdin)["ocs"]["data"]["data"] or "{}"); v.pop("amsterdam", None); print(json.dumps(v, separators=(",", ":")))')
+	api -X POST "$config" --data-urlencode "value=$kept"
+	;;
+unlicence)
+	api -X DELETE "$BASE/index.php/apps/thematiq/settings/app-brands/activity"
+	api -X DELETE "$BASE/index.php/apps/thematiq/settings/tokensets/epe/licence/confirmation"
 	;;
 tour)
 	for key in apps_menu_walkthrough_seen_version apps_menu_walkthrough_seen_version-progress; do
@@ -200,6 +228,11 @@ tour)
 	# TqGallery, TqOwnCss and TqAiAssistant draw their switches on.
 	json() { api -H 'Content-Type: application/json' -X POST "$BASE/index.php/apps/thematiq/settings/$1" -d "$2"; }
 	json gallery '{"enabled":true}'
+	# TqGallery draws four packages; the shipped gallery/index.json is empty.
+	# The gallery reads the fixture index next to this script as it reads the
+	# real one (fetched, validated, cached), from development on GitHub.
+	api -X POST "$BASE/ocs/v2.php/apps/provisioning_api/api/v1/config/apps/thematiq/gallery_index_url?format=json" \
+		--data-urlencode "value=${GALLERY_INDEX_URL:-https://raw.githubusercontent.com/ConductionNL/thematiq/development/tests/compdiff/gallery/index.json}"
 	json upstream-freshness '{"enabled":true}'
 	json custom-css '{"enabled":true,"css":"/* Campaign banner on the dashboard */\n.zd-banner {\n  border-top: 4px solid var(--nldesign-org-brand-accent);\n  background: var(--nldesign-org-campaign-surface);\n}\n"}'
 	# TqAiAssistant draws the mark with the set's emblem, the address the
@@ -273,10 +306,35 @@ PY
 	# The block's endpoints need the delegated setting (Administration privileges).
 	api -H 'Content-Type: application/json' -X POST "$BASE/index.php/apps/settings/settings/authorizedgroups/saveSettings" \
 		-d '{"newGroups":[{"gid":"woo-informatie"},{"gid":"jongerenraad"}],"class":"OCA\\Thematiq\\Settings\\GroupHouseStyle"}'
-	json group-theming '{"mapping":[
+	mapping='{"mapping":[
 		{"group":"woo-informatie","tokenSet":"zuiddrecht","delegated":true,"allowedTokenSets":["zuiddrecht","hoog-contrast"]},
 		{"group":"jongerenraad","tokenSet":"custom-zuiddrecht-elections","delegated":true,"allowedTokenSets":["zuiddrecht","custom-zuiddrecht-elections"]},
 		{"group":"participatie","tokenSet":"custom-zuiddrecht-koningsdag"},
 		{"group":"toegankelijkheid","tokenSet":"hoog-contrast"}]}'
+	json group-theming "$mapping"
+	# TqRestoreVersion opens the second newest version, and its board draws
+	# the notice for a heading font that is no longer uploaded. Uploading and
+	# deleting a font writes no version, so the font is uploaded, a version is
+	# written with it, the font is deleted and a newer version is written
+	# without it. The font is gone again afterwards, so no other board sees it.
+	api -F 'name=Zuiddrecht Sans' -F 'role=heading' \
+		-F "font=@$DIR/css/systems/lasuite/fonts/marianne/Marianne-Bold.woff2;type=font/woff2;filename=ZuiddrechtSans.woff2" \
+		"$BASE/index.php/apps/thematiq/settings/fonts/upload"
+	json group-theming "$mapping"
+	api -X DELETE "$BASE/index.php/apps/thematiq/settings/fonts/custom-zuiddrecht-sans"
+	json group-theming "$mapping"
+	# TqSwitches draws Background jobs on Cron with the time of the last run.
+	# The switch job really runs once: in AJAX mode every cron.php request
+	# runs one job, so the seed asks until the job reports its run, then sets
+	# the mode to cron as Basic settings does.
+	lastrun() {
+		api "$BASE/index.php/apps/thematiq/settings/scheduled-switches" |
+			python3 -c 'import json,sys; print((json.load(sys.stdin).get("status") or {}).get("lastRun") or "")'
+	}
+	for _ in $(seq 1 80); do
+		[ -n "$(lastrun)" ] && break
+		curl -sS -o /dev/null "$BASE/cron.php"
+	done
+	api -X POST "$BASE/ocs/v2.php/apps/provisioning_api/api/v1/config/apps/core/backgroundjobs_mode?format=json" -d 'value=cron'
 	;;
 esac

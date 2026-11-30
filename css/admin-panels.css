@@ -2220,11 +2220,12 @@ html[data-thematiq-open-panel]
 	padding: 14px 16px 0;
 }
 
-#nldesign-settings .thematiq-panel .nldesign-gallery-name {
-	margin: 0;
-	font-size: 16px;
+/* The token set's h3 rule is !important, as for the set panel's group titles. */
+#nldesign-settings .thematiq-panel h3.nldesign-gallery-name {
+	margin: 0 !important;
+	font-size: 16px !important;
 	font-weight: 700;
-	line-height: 1.2;
+	line-height: 1.2 !important;
 }
 
 #nldesign-settings .thematiq-panel .nldesign-gallery-meta,
@@ -2695,6 +2696,41 @@ html[data-thematiq-open-panel]
 
 #nldesign-settings .thematiq-own-sets-panel .nldesign-paste-field textarea {
 	max-width: none;
+}
+
+/* TqUploadSet: the token set name and the upload button on one row, the
+ * field filling its column, the button on the field's baseline. */
+#nldesign-settings .thematiq-own-sets-panel .nldesign-upload-row {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+	gap: 16px;
+	align-items: end;
+}
+
+#nldesign-settings .thematiq-own-sets-panel .nldesign-upload-row .nldesign-field {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+	margin: 0;
+}
+
+#nldesign-settings .thematiq-own-sets-panel .nldesign-upload-row input {
+	width: 100%;
+	max-width: none;
+	height: 40px;
+	margin: 0;
+	box-sizing: border-box;
+}
+
+#nldesign-settings .thematiq-own-sets-panel .nldesign-upload-row .nldesign-form-actions {
+	margin: 0;
+}
+
+#nldesign-settings .thematiq-own-sets-panel .nldesign-upload-row .button {
+	height: 40px;
+	min-height: 40px;
+	margin: 0;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-own-sets-panel__table {
@@ -4814,6 +4850,38 @@ html[data-thematiq-open-panel]
 	margin: 0;
 	font-size: 14px;
 	line-height: 1.5;
+}
+
+/* TqTokenSet: the "in use, nobody confirmed" notice as a bordered warning box. */
+#nldesign-settings
+	.thematiq-panel
+	.thematiq-set-panel__licences
+	.nldesign-set-licences-awaiting:not([hidden]) {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 12px 14px;
+	border: 1px solid color-mix(in srgb, var(--color-warning) 45%, var(--color-main-background));
+	border-radius: 8px;
+	background: color-mix(in srgb, var(--color-warning) 12%, var(--color-main-background));
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+#nldesign-settings
+	.thematiq-panel
+	.thematiq-set-panel__licences
+	.nldesign-set-licences-awaiting
+	p {
+	margin: 0;
+}
+
+#nldesign-settings
+	.thematiq-panel
+	.thematiq-set-panel__licences
+	.nldesign-set-licences-awaiting
+	a {
+	font-weight: 600;
 }
 
 /* A header button's menu (ThematiqPanels.menu). */

@@ -27,7 +27,7 @@
 			return undefined
 		}
 	}
-	var summary = { count: 0, versions: 0, since: null }
+	var summary = { count: 0, versions: 0, since: null, bytes: 0 }
 
 	/**
 	 * A translated string of the app, with `{name}` placeholders filled.
@@ -87,6 +87,15 @@
 		if (versions !== null) {
 			versions.textContent = tr('{count} of 50', { count: summary.versions })
 		}
+		// Space: what the kept versions take, in MB to one decimal, of the 20 MB cap.
+		var space = document.querySelector('.thematiq-log-panel__space')
+		if (space !== null) {
+			var used = (summary.bytes / 1048576).toLocaleString(userLocale(), {
+				minimumFractionDigits: 1,
+				maximumFractionDigits: 1,
+			})
+			space.textContent = tr('{used} of {max} MB', { used: used, max: 20 })
+		}
 		if (
 			window.ThematiqPanels !== undefined
 			&& window.ThematiqPanels.current() === 'log'
@@ -120,7 +129,7 @@
 
 	document.addEventListener('thematiq:audit-rendered', function (event) {
 		summary = Object.assign(
-			{ count: 0, versions: 0, since: null },
+			{ count: 0, versions: 0, since: null, bytes: 0 },
 			event.detail || {},
 		)
 		draw()

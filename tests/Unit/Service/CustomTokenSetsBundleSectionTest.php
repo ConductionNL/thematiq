@@ -80,8 +80,9 @@ final class CustomTokenSetsBundleSectionTest extends TestCase {
 					'version' => '1.2.0',
 					'importWarnings' => ['i'],
 					'design_system' => 'nldesign',
+					'origin' => ['kind' => 'file', 'input' => 'B', 'note' => 'dropped'],
 				],
-				['id' => 'custom-f', 'name' => 'F', 'css' => $css, 'theming' => 'not a map', 'warnings' => 'no list', 'importWarnings' => 'no', 'design_system' => 'evil'],
+				['id' => 'custom-f', 'name' => 'F', 'css' => $css, 'theming' => 'not a map', 'warnings' => 'no list', 'importWarnings' => 'no', 'design_system' => 'evil', 'origin' => ['kind' => '<b>evil</b>']],
 			],
 		];
 		$errors = [];
@@ -113,6 +114,7 @@ final class CustomTokenSetsBundleSectionTest extends TestCase {
 						'version' => '1.2.0',
 						'importWarnings' => ['i'],
 						'design_system' => 'nldesign',
+						'origin' => ['kind' => 'file', 'input' => 'B'],
 					],
 					'css' => (new CustomTokenSetValidator())->serialize(declarations: ['--nldesign-color-primary' => '#154273']),
 				],
