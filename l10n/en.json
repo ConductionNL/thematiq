@@ -2422,7 +2422,8 @@
         "SVG or PNG, at most 2 MB.": "SVG or PNG, at most 2 MB.",
         "Choose one of the three logos.": "Choose one of the three logos.",
         "Choose a file first.": "Choose a file first.",
-        "Upload an SVG or PNG; an SVG may not contain script.": "Upload an SVG or PNG; an SVG may not contain script."
+        "Upload an SVG or PNG; an SVG may not contain script.": "Upload an SVG or PNG; an SVG may not contain script.",
+        "{ratio} on its background": "{ratio} on its background"
     },
     "plurals": {}
 }

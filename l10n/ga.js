@@ -2410,7 +2410,8 @@ OC.L10N.register(
         "SVG or PNG, at most 2 MB.": "SVG nó PNG, 2 MB ar a mhéad.",
         "Choose one of the three logos.": "Roghnaigh ceann de na trí lógó.",
         "Choose a file first.": "Roghnaigh comhad ar dtús.",
-        "Upload an SVG or PNG; an SVG may not contain script.": "Uaslódáil SVG nó PNG; ní cheadaítear script in SVG."
+        "Upload an SVG or PNG; an SVG may not contain script.": "Uaslódáil SVG nó PNG; ní cheadaítear script in SVG.",
+        "{ratio} on its background": "{ratio} on its background"
     },
     "nplurals=2; plural=(n != 1);"
 )

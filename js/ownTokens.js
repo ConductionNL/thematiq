@@ -435,6 +435,24 @@
 	}
 
 	/**
+	 * The deprecations soonest removal first, those without a date last, then by
+	 * token (TqOwnTokens draws the dated warning above the undated notice).
+	 *
+	 * @param {Array<object>} records The deprecations.
+	 * @return {Array<object>} A sorted copy.
+	 */
+	function byRemovalDate(records) {
+		return records.slice().sort(function (a, b) {
+			var left = a.removalDate || '9999-99-99'
+			var right = b.removalDate || '9999-99-99'
+			if (left !== right) {
+				return left < right ? -1 : 1
+			}
+			return String(a.token).localeCompare(String(b.token))
+		})
+	}
+
+	/**
 	 * Draw the deprecations table.
 	 *
 	 * @return {void}
@@ -452,7 +470,7 @@
 			)
 			return
 		}
-		state.deprecations.forEach(function (record) {
+		byRemovalDate(state.deprecations).forEach(function (record) {
 			var row = document.createElement('tr')
 			row.className = 'nldesign-deprecation-row'
 			row.setAttribute('data-deprecated-token', record.token)

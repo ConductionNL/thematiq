@@ -351,7 +351,7 @@ if ($_['mockUi'] === true) {
 		<h3><?php p($l->t('House styles of other organisations')); ?></h3>
 		<div class="nldesign-set-licences-awaiting" id="nldesign-set-licences-awaiting" role="alert" hidden></div>
 		<p class="settings-hint"><?php p($l->t('These house styles belong to the organisation they are named after. You can apply one after you confirm that you may use it.')); ?></p>
-		<div id="nldesign-set-licences-list"></div>
+		<div id="nldesign-set-licences-list" data-compdiff-exempt="sample-list"></div>
 	</div>
 
 	<!-- Active icon pack — read-only indicator (theme-switchable iconography,
@@ -1223,7 +1223,8 @@ if ($_['mockUi'] === true) {
 						</label>
 						<span class="thematiq-set-panel__summary" role="status"></span>
 					</div>
-					<div class="thematiq-set-panel__groups"></div>
+					<!-- data-compdiff-exempt: TqTokenSet draws these lists at sample length; compdiff --exempt sample-list leaves them out on both sides. -->
+					<div class="thematiq-set-panel__groups" data-compdiff-exempt="sample-list"></div>
 				</section>
 			</div>
 			<aside class="thematiq-panel__aside thematiq-set-panel__aside">

@@ -2427,7 +2427,8 @@
         "SVG or PNG, at most 2 MB.": "SVG oder PNG, höchstens 2 MB.",
         "Choose one of the three logos.": "Wählen Sie eines der drei Logos.",
         "Choose a file first.": "Wählen Sie zuerst eine Datei.",
-        "Upload an SVG or PNG; an SVG may not contain script.": "Laden Sie eine SVG- oder PNG-Datei hoch; eine SVG darf kein Skript enthalten."
+        "Upload an SVG or PNG; an SVG may not contain script.": "Laden Sie eine SVG- oder PNG-Datei hoch; eine SVG darf kein Skript enthalten.",
+        "{ratio} on its background": "{ratio} auf dem eigenen Hintergrund"
     },
     "plurals": {}
 }

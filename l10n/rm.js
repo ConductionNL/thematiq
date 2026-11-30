@@ -2410,7 +2410,8 @@ OC.L10N.register(
         "SVG or PNG, at most 2 MB.": "SVG u PNG, maximalmain 2 MB.",
         "Choose one of the three logos.": "Tscherni in dals trais logos.",
         "Choose a file first.": "Tscherni l'emprim ina datoteca.",
-        "Upload an SVG or PNG; an SVG may not contain script.": "Chargia si in SVG u PNG; in SVG na dastga cuntegnair nagin script."
+        "Upload an SVG or PNG; an SVG may not contain script.": "Chargia si in SVG u PNG; in SVG na dastga cuntegnair nagin script.",
+        "{ratio} on its background": "{ratio} on its background"
     },
     "nplurals=2; plural=(n != 1);"
 )

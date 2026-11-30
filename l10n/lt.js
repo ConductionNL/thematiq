@@ -2410,7 +2410,8 @@ OC.L10N.register(
         "SVG or PNG, at most 2 MB.": "SVG arba PNG, ne daugiau kaip 2 MB.",
         "Choose one of the three logos.": "Pasirinkite vieną iš trijų logotipų.",
         "Choose a file first.": "Pirmiausia pasirinkite failą.",
-        "Upload an SVG or PNG; an SVG may not contain script.": "Įkelkite SVG arba PNG; SVG negali turėti scenarijaus."
+        "Upload an SVG or PNG; an SVG may not contain script.": "Įkelkite SVG arba PNG; SVG negali turėti scenarijaus.",
+        "{ratio} on its background": "{ratio} on its background"
     },
     "nplurals=2; plural=(n != 1);"
 )

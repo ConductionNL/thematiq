@@ -2427,7 +2427,8 @@
         "SVG or PNG, at most 2 MB.": "SVG eller PNG, högst 2 MB.",
         "Choose one of the three logos.": "Välj en av de tre logotyperna.",
         "Choose a file first.": "Välj en fil först.",
-        "Upload an SVG or PNG; an SVG may not contain script.": "Ladda upp en SVG eller PNG; en SVG får inte innehålla skript."
+        "Upload an SVG or PNG; an SVG may not contain script.": "Ladda upp en SVG eller PNG; en SVG får inte innehålla skript.",
+        "{ratio} on its background": "{ratio} on its background"
     },
     "plurals": {}
 }

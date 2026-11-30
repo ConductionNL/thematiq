@@ -2410,7 +2410,8 @@ OC.L10N.register(
         "SVG or PNG, at most 2 MB.": "SVG ili PNG, najviše 2 MB.",
         "Choose one of the three logos.": "Odaberite jedan od tri logotipa.",
         "Choose a file first.": "Prvo odaberite datoteku.",
-        "Upload an SVG or PNG; an SVG may not contain script.": "Učitajte SVG ili PNG; SVG ne smije sadržavati skriptu."
+        "Upload an SVG or PNG; an SVG may not contain script.": "Učitajte SVG ili PNG; SVG ne smije sadržavati skriptu.",
+        "{ratio} on its background": "{ratio} on its background"
     },
     "nplurals=2; plural=(n != 1);"
 )

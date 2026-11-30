@@ -2410,7 +2410,8 @@ OC.L10N.register(
         "SVG or PNG, at most 2 MB.": "SVG jew PNG, mhux aktar minn 2 MB.",
         "Choose one of the three logos.": "Agħżel wieħed mit-tliet logos.",
         "Choose a file first.": "Agħżel fajl l-ewwel.",
-        "Upload an SVG or PNG; an SVG may not contain script.": "Tella' SVG jew PNG; SVG ma jistax ikun fih script."
+        "Upload an SVG or PNG; an SVG may not contain script.": "Tella' SVG jew PNG; SVG ma jistax ikun fih script.",
+        "{ratio} on its background": "{ratio} on its background"
     },
     "nplurals=2; plural=(n != 1);"
 )

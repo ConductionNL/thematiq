@@ -2197,7 +2197,9 @@
 		var resetIcon = el('span', 'nldesign-reset-icon')
 		resetIcon.setAttribute('aria-hidden', 'true')
 		reset.appendChild(resetIcon)
-		reset.appendChild(el('span', 'nldesign-reset-glyph', '↺'))
+		var resetGlyph = el('span', 'nldesign-reset-glyph', '↺')
+		resetGlyph.setAttribute('aria-hidden', 'true')
+		reset.appendChild(resetGlyph)
 		reset.type = 'button'
 		// Without a fallback in the code there is no value to go back to.
 		reset.disabled = fallbackValue === ''

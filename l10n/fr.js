@@ -2410,7 +2410,8 @@ OC.L10N.register(
         "SVG or PNG, at most 2 MB.": "SVG ou PNG, 2 Mo au maximum.",
         "Choose one of the three logos.": "Choisissez l’un des trois logos.",
         "Choose a file first.": "Choisissez d’abord un fichier.",
-        "Upload an SVG or PNG; an SVG may not contain script.": "Téléversez un SVG ou un PNG ; un SVG ne doit pas contenir de script."
+        "Upload an SVG or PNG; an SVG may not contain script.": "Téléversez un SVG ou un PNG ; un SVG ne doit pas contenir de script.",
+        "{ratio} on its background": "{ratio} on its background"
     },
     "nplurals=2; plural=(n != 1);"
 )
