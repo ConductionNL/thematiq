@@ -63,14 +63,6 @@ class TokenReferenceService implements TokenReferenceServiceInterface {
 	private const UNREAD = 'Tokens nothing reads (Tokens die niets leest)';
 
 	/**
-	 * Where a set's hand-written notes live, as `<id>.md`: the reasoning a page of
-	 * generated rows cannot carry, such as how upstream tokens map onto Nextcloud's roles.
-	 *
-	 * @var string
-	 */
-	private const NOTES_DIR = '/docs/reference/token-set-notes/';
-
-	/**
 	 * The notice every generated page starts with.
 	 *
 	 * @var string
@@ -101,6 +93,7 @@ class TokenReferenceService implements TokenReferenceServiceInterface {
 	 * @param TokenReferenceCells $cells The cell formatter.
 	 * @param RuntimeFileStore|null $store Where uploaded sets are kept.
 	 * @param SetFileReader $files Reads a set's file from the release or the store.
+	 * @param TokenSetNotes $notes Reads a set's hand-written notes.
 	 */
 	public function __construct(
 		private ShippedTokenSetAuditService $audit,
@@ -108,6 +101,7 @@ class TokenReferenceService implements TokenReferenceServiceInterface {
 		private TokenReferenceCells $cells = new TokenReferenceCells(),
 		private ?RuntimeFileStore $store = null,
 		private SetFileReader $files = new SetFileReader(),
+		private TokenSetNotes $notes = new TokenSetNotes(),
 	) {
 	}//end __construct()
 
@@ -204,7 +198,10 @@ class TokenReferenceService implements TokenReferenceServiceInterface {
 	 * @param string $appPath The app root.
 	 * @param array<string, mixed> $set The set.
 	 *
-	 * @return array{id: string, name: string, declared: int, inherited: int, contrast: string, notes: string, groups: array<string, array<int, array<string, mixed>>>}
+	 * @return array{
+	 *     id: string, name: string, declared: int, inherited: int, contrast: string, notes: string,
+	 *     groups: array<string, array<int, array<string, mixed>>>
+	 * }
 	 */
 	private function model(string $appPath, array $set): array {
 		$id = (string)$set['id'];
@@ -222,29 +219,10 @@ class TokenReferenceService implements TokenReferenceServiceInterface {
 			'declared' => count($layers->own),
 			'inherited' => count(array_diff_key($layers->defaults, $layers->own)),
 			'contrast' => $this->contrastLine(appPath: $appPath, id: $id, theming: (array)($set['theming'] ?? [])),
-			'notes' => $this->notesOf(appPath: $appPath, id: $id),
+			'notes' => $this->notes->read(appPath: $appPath, id: $id),
 			'groups' => array_filter($groups),
 		];
 	}//end model()
-
-	/**
-	 * A set's hand-written notes, trimmed, or the empty string when it has none.
-	 *
-	 * @param string $appPath The app root.
-	 * @param string $id The set id.
-	 *
-	 * @return string Markdown.
-	 *
-	 * @spec openspec/changes/kvk-role-mapping/specs/token-reference/spec.md#requirement-a-reference-page-carries-the-sets-notes
-	 */
-	private function notesOf(string $appPath, string $id): string {
-		$path = $appPath . self::NOTES_DIR . $id . '.md';
-		if (preg_match('/^[a-z0-9-]+$/', $id) !== 1 || is_file($path) === false) {
-			return '';
-		}
-
-		return trim((string)file_get_contents($path));
-	}//end notesOf()
 
 	/**
 	 * The layers of one set: the defaults, its own and dark declarations, and what paints each token.
