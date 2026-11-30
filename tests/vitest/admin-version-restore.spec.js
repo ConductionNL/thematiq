@@ -166,7 +166,7 @@ describe('admin.js version restore', () => {
 		expect(preview.method).toBe('POST')
 		const dialog = calls.find((c) => c.dialog).dialog
 		expect(dialog).toContain('Restore this version?')
-		expect(dialog).toContain('tokenSet: custom-bad becomes rijkshuisstijl')
+		expect(dialog).toContain('Token set: custom-bad becomes rijkshuisstijl')
 		expect(dialog).toContain('custom-bad')
 		expect(dialog).toContain('Gone Sans')
 		const restore = calls.find(

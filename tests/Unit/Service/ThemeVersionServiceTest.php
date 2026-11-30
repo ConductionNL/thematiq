@@ -451,6 +451,29 @@ class ThemeVersionServiceTest extends TestCase {
 	}//end testTheSizeCapRemovesTheOldest()
 
 	/**
+	 * totalBytes() adds up what the kept versions take, and reads 0 with no
+	 * folder.
+	 *
+	 * @return void
+	 */
+	public function testTotalBytesAddsUpTheKeptVersions(): void {
+		$service = $this->service();
+		$this->assertSame(expected: 0, actual: $service->totalBytes());
+
+		$service->capture(auditAction: 'toggle_changed', actor: 'admin');
+		$one = $service->totalBytes();
+		$this->time++;
+		$service->capture(auditAction: 'toggle_changed', actor: 'admin');
+
+		$this->assertGreaterThan(expected: 0, actual: $one);
+		$this->assertSame(expected: (2 * $one), actual: $service->totalBytes());
+
+		$factory = $this->createMock(originalClassName: IAppDataFactory::class);
+		$factory->method('get')->willThrowException(new RuntimeException('read-only'));
+		$this->assertSame(expected: 0, actual: $this->service(appFactory: $factory)->totalBytes());
+	}//end testTotalBytesAddsUpTheKeptVersions()
+
+	/**
 	 * A failing app data folder is logged and never thrown.
 	 *
 	 * @return void

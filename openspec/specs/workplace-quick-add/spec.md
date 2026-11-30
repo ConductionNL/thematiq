@@ -37,7 +37,7 @@ opens pays nothing. Whether the apps menu draws its Create row (`showCreateRow`)
 the button is drawn. The button MUST stay in the bar when Nextcloud renders the bar's end again. Every
 colour MUST read a token.
 
-Boards: AppMenuSnelacties, MlInbox, ClWeek, TbBoard.
+Boards: AppMenuQuickActions, MlInbox, ClWeek, TbBoard.
 
 #### Scenario: Files has the button
 - GIVEN the workplace header, `showCreateButton` on and a Files page

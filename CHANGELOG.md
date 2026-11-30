@@ -21,6 +21,9 @@ list is in `docs/reference/token-set-licences.md`.
 - **Your name and the time go into the audit log** when you confirm.
 
 ### Added
+- **Conduction 2026, redesigned.** The `conduction-new` set now follows conduction.nl and the
+  brand kit: cobalt primary, cobalt-tinted neutrals, a white header over a thin rule, Figtree,
+  the Conduction logo and a designed dark mode. All text and control pairs meet AA.
 - **Paste a theme instead of uploading a file.** The Custom token sets panel has a paste box
   beside the file picker. Paste a `design-tokens.css`, a W3C Design Tokens JSON or a Style
   Dictionary `tokens.json`, convert it, and the result lists the counts and every token that was

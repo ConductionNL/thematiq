@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  *
- * The Custom CSS panel (js/admin-custom-css-panel.js, the TqEigenCss board):
+ * The Custom CSS panel (js/admin-custom-css-panel.js, the TqOwnCss board):
  * line numbers that follow the CSS, the header line, and the save's answer
  * as a passed or refused pill.
  *

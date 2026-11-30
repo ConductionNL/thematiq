@@ -433,7 +433,8 @@ class ActionColourTokenTest extends TestCase {
 			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		);
 
-		foreach (['zuiddrecht', 'utrecht', 'rijkshuisstijl', 'conduction-new', 'wilgenboom'] as $id) {
+		// conduction-new is left out: its dark variant is designed, not generated.
+		foreach (['zuiddrecht', 'utrecht', 'rijkshuisstijl', 'wilgenboom'] as $id) {
 			$result = $generator->generateForSet(setId: $id);
 			$this->assertNotNull(actual: $result, message: $id);
 

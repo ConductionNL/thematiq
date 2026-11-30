@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  *
- * Motion tokens (js/admin-motion-panel.js, the TqBeweging board), the panel at #motion: it
+ * Motion tokens (js/admin-motion-panel.js, the TqMotion board), the panel at #motion: it
  * borrows the overview's token editor, reads the motion rows for its preview and readout,
  * and presses the editor's own Download and Save from the header.
  *

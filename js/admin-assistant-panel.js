@@ -1,5 +1,5 @@
 /**
- * AI assistant (the TqAiAssistent board), the panel of the Theming page at
+ * AI assistant (the TqAiAssistant board), the panel of the Theming page at
  * #assistant. js/admin-assistant-mark.js loads, previews and saves the mark;
  * this script puts the same preview in the footer of the sample assistant
  * panel, marks the save's answer as passed or refused, and says in the

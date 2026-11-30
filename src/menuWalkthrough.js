@@ -53,8 +53,8 @@ let runs = 0
 export const STEP_CLASS = 'thematiq-menu-walkthrough--step-'
 
 /**
- * The card as TqMenuRondleiding draws it: 340 px wide (320 px on the Apps
- * step, as TqMenuRondleidingApps draws it), the title at line
+ * The card as TqMenuTour draws it: 340 px wide (320 px on the Apps
+ * step, as TqMenuTourApps draws it), the title at line
  * height 1.25 with 8 px to the text, a round 36 px close button, and Back and
  * Next 36 px high in 14 px semibold, Back outlined in the border colour with
  * ink text and no icon, Next filled without a border. The tour's buttons are Nextcloud buttons, and a

@@ -1,4 +1,4 @@
 # Screens
 
-- TqComponenten https://identity.conduction.nl/screens/board?id=thematiq/TqComponenten
-- TqOverridesUploaden https://identity.conduction.nl/screens/board?id=thematiq/TqOverridesUploaden
+- TqComponents https://identity.conduction.nl/screens/board?id=thematiq/TqComponents
+- TqUploadOverrides https://identity.conduction.nl/screens/board?id=thematiq/TqUploadOverrides

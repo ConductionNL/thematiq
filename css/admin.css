@@ -1070,7 +1070,7 @@
 }
 
 /* ==========================================================================
- * Theming per app — the open list TqMerkPerApp draws: a search field, the
+ * Theming per app — the open list TqBrandPerApp draws: a search field, the
  * apps in columns, the count and Show more under it.
  * @spec openspec/specs/per-app-theming/spec.md
  * ========================================================================== */
@@ -2265,7 +2265,7 @@
 
    Colours come from Nextcloud's own variables, so the panel follows the active
    theme and this app's overrides of it rather than pinning greys of its own. */
-/* The log (TqLogboek): a scroller for the table, which is wider than a narrow
+/* The log (TqLog): a scroller for the table, which is wider than a narrow
    window. Focusable, with a role and a name, because an overflow that cannot take
    focus cannot be scrolled without a pointer (SC 2.1.1). */
 .nldesign-audit-scroll {
@@ -2509,6 +2509,21 @@
 	color: var(--color-text-maxcontrast);
 }
 
+/* Who: the name, then how they acted, as TqLog draws it. */
+.nldesign-audit-actor-name,
+.nldesign-audit-actor-role {
+	display: block;
+}
+
+.nldesign-audit-actor-name {
+	font-weight: 400;
+}
+
+.nldesign-audit-actor-role {
+	font-size: 13px;
+	color: var(--color-text-maxcontrast);
+}
+
 .nldesign-audit-pill {
 	display: inline-flex;
 	padding: 3px 10px;
@@ -2541,7 +2556,7 @@
 	);
 }
 
-/* TqLogboek draws token changes in purple, not in the set's accent (which is
+/* TqLog draws token changes in purple, not in the set's accent (which is
  * Zuiddrecht's red, the colour of a removal). */
 .nldesign-audit-pill--tokens {
 	background: var(--nl-color-purple-light, var(--color-primary-element-light));
@@ -2598,7 +2613,7 @@
 	text-align: end !important;
 }
 
-/* TqLogboek: an outlined 34 px button on white with the icon inline. The
+/* TqLog: an outlined 34 px button on white with the icon inline. The
    panel's board-look button rule tints every button in the settings page, so
    these hold with the id and !important. */
 #nldesign-settings .nldesign-audit-restore {

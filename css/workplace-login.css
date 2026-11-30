@@ -567,7 +567,7 @@ body#body-login footer.guest-box p.thematiq-login-footer-hint a {
  * Nextcloud's "page not found" page (openspec/changes/not-found-page-board).
  *
  * Its search icon draws nothing in the light workplace and left an empty
- * white block above the title; the NietGevonden board has no icon, so it
+ * white block above the title; the NotFound board has no icon, so it
  * goes. js/not-found.js writes the set's copy and marks the card
  * `data-thematiq-not-found`: the card then reads as the board's content
  * column, left-aligned, 24px between the parts: the error code, a 44px

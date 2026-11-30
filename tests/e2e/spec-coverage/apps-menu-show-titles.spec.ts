@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * Show titles and Show titles in the top bar (change apps-menu-show-titles,
- * boards AppMenuZonderTitels, AppMenuBalkTitels, AppMenuVastzetten) on a real
+ * boards AppMenuWithoutTitles, AppMenuBarTitles, AppMenuPin) on a real
  * Nextcloud with the Zuiddrecht set, which carries the workplace header. The
  * administrator's titles, topBarTitles and the admin's pins are put back in
  * afterAll.

@@ -606,7 +606,7 @@ a component to set it.
 ### Requirement: The admin page is drawn as TqTheming (REQ-ASET-101)
 The Theming administration page MUST show the fleet admin head (title, Documentation, the breadcrumb
 Administration settings / Theming / tab, the scope line) and under it an underline tab strip, as the
-`TqBeheerKop` board draws it, with eight tabs in this order and with these fragments: General
+`TqAdminHeader` board draws it, with eight tabs in this order and with these fragments: General
 (`#general`), Name, colour and logo (`#nextcloud`), Own sets and gallery (`#sets`), Layout
 (`#layout`), Lettering and dark variant (`#typography`), Components and tokens (`#tokens`), Groups
 and apps (`#groups`) and Changes (`#log`). General MUST hold the version card first (with the
@@ -626,8 +626,8 @@ at the right of the card it saves. With a panel open, the head MUST show the bre
 the page's scope ("applies to the whole organisation, every card saves on its own") after a middle
 dot, and the panel's lead line, its status pills first, MUST sit at the left of the row under the
 tab strip with the panel's actions at the right, as every panel board draws it. The cards keep the structure, labels, spacing, sizes, colours and
-radii of their boards (`TqTheming`, `TqBeheerNaamKleurLogo`, `TqEigenSets`, `TqLayout`,
-`TqBeheerLetters`, `TqComponenten`, `TqGroepen`, `TqLogboek` and the detail boards of each tab). Only
+radii of their boards (`TqTheming`, `TqAdminNameColourLogo`, `TqOwnSets`, `TqLayout`,
+`TqAdminFonts`, `TqComponents`, `TqGroups`, `TqLog` and the detail boards of each tab). Only
 demo data (names, counts, dates) MAY differ.
 
 #### Scenario: Each tab opens by its fragment
@@ -671,24 +671,24 @@ demo data (names, counts, dates) MAY differ.
 Applying a set, updating the Nextcloud theme, going back to Nextcloud, saving as a new theme, saving
 or uploading overrides, editing base tokens, choosing brands on import, the result of a set upload,
 adding or deprecating a token and restoring a version MUST each open a modal dialog drawn as its
-board (TqTokensetToepassen, TqThemingBijwerken, TqTerugNaarNextcloud, TqNieuwThema,
-TqOverridesOpslaan, TqOverridesUploaden, TqBasistokens, TqMerkenKiezen, TqSetUploaden,
-TqTokenToevoegen, TqTokenUitfaseren, TqVersieHerstellen). Each dialog MUST be a file of its own,
+board (TqApplyTokenSet, TqUpdateTheming, TqBackToNextcloud, TqNewTheme,
+TqSaveOverrides, TqUploadOverrides, TqBaseTokens, TqChooseBrands, TqUploadSet,
+TqAddToken, TqDeprecateToken, TqRestoreVersion). Each dialog MUST be a file of its own,
 close on Escape and give focus back to the control that opened it.
 
 #### Scenario: Applying another set
-@e2e exclude Measured with compdiff against TqTokensetToepassen; the e2e test is task 4.2
+@e2e exclude Measured with compdiff against TqApplyTokenSet; the e2e test is task 4.2
 - GIVEN an administrator on the Theming page
 - WHEN they choose another set and apply it
-- THEN the dialog of TqTokensetToepassen MUST open
+- THEN the dialog of TqApplyTokenSet MUST open
 - AND compdiff MUST pair every component of that board with no flag
 
 ### Requirement: Each tool is the page or panel its board draws (REQ-ASET-103)
 The tools that the page now lists one under the other MUST each be reachable from the Theming page
-and drawn as their board: TqTokenSet, TqComponenten, TqEigenComponent, TqBeweging, TqLayout,
-TqDonker, TqEigenSets, TqEigenTokens, TqMerkPerApp, TqGroepen, TqLettertypen, TqEmailDocumenten,
-TqEigenCss, TqWissels, TqGalerij, TqBundel, TqContrastrapport, TqLogboek, TqAiAssistent,
-TqOmgevingsmarkering and TqVoorbeeldSessie. A board element whose feature thematiq does not have
+and drawn as their board: TqTokenSet, TqComponents, TqOwnComponent, TqMotion, TqLayout,
+TqDark, TqOwnSets, TqOwnTokens, TqBrandPerApp, TqGroups, TqFonts, TqEmailDocuments,
+TqOwnCss, TqSwitches, TqGallery, TqBundle, TqContrastReport, TqLog, TqAiAssistant,
+TqEnvironmentMarker and TqPreviewSession. A board element whose feature thematiq does not have
 MUST be left out and named in the task of its board.
 
 #### Scenario: The token set page
@@ -699,9 +699,9 @@ MUST be left out and named in the task of its board.
 - AND compdiff MUST pair every component with no flag
 
 ### Requirement: Table column headers sort and filter (REQ-ASET-104)
-Every data column header of the panel tables whose board draws header controls (TqLogboek,
-TqContrastrapport, TqWissels, TqEigenSets, TqMerkPerApp, TqOmgevingsmarkering and both tables of
-TqEigenTokens) MUST carry the label and a chevron as one sort button, followed by a 22px filter
+Every data column header of the panel tables whose board draws header controls (TqLog,
+TqContrastReport, TqSwitches, TqOwnSets, TqBrandPerApp, TqEnvironmentMarker and both tables of
+TqOwnTokens) MUST carry the label and a chevron as one sort button, followed by a 22px filter
 button with `aria-haspopup="dialog"` and the accessible name "Filter by <column>". An empty or
 visually hidden header (the Actions column) and a header that spans columns MUST get neither.
 Sorting MUST order the table's rows by that column's text, ascending first and descending on the
@@ -710,7 +710,7 @@ list of the column's values when there are at most twelve, else a "Contains" tex
 and Apply; Escape MUST close it and return focus to the filter button. A set filter MUST show on
 its button (primary colour and a dot) and end its accessible name in "(active)". Sort and filter
 MUST hold when the panel reloads its rows, and a row with one cell spanning the table (an empty
-state) MUST never be sorted or hidden. TqGroepen draws no header controls and gets none.
+state) MUST never be sorted or hidden. TqGroups draws no header controls and gets none.
 
 #### Scenario: Sorting the switches by token set
 - GIVEN an administrator on the Scheduled switches panel with two switches listed
@@ -792,7 +792,7 @@ Boards: TqLayout.
 - Nextcloud l10n: `IL10N::t()` for translatable strings
 
 ### Requirement: The component instruments follow their boards (REQ-ASET-106)
-The Components and tokens panel (TqComponenten, TqEigenComponent) MUST stack three cards in one
+The Components and tokens panel (TqComponents, TqOwnComponent) MUST stack three cards in one
 800px column. The first card MUST carry the title "Custom token overrides", the component groups
 as a tablist and the components of the open group as chips as wide as their own bold text. The
 second card MUST carry the preview, titled "Preview" with the open group and component after it,
@@ -802,7 +802,7 @@ as token set and Save overrides under a rule, and the three switches. A token ro
 name on the left and its value line on the right, with the value line's reset button at its end.
 A colour row with a dark line MUST give that line its own reset button. That button MUST empty
 the dark field, so the dark value is derived from the light value again. The Motion tokens panel
-(TqBeweging) MUST put Full view and Motion in a main column next to a 300px Where motion lives
+(TqMotion) MUST put Full view and Motion in a main column next to a 300px Where motion lives
 card. Full view MUST draw its title and lead on one line and the dialog and notification on a
 grey stage, as the board places them.
 The line under the breadcrumb MUST show the number of editable tokens beside Active, and follow
@@ -829,8 +829,58 @@ changed, and show each token's value and reset button without the source column 
 - THEN the next group MUST open and take the focus
 
 #### Scenario: The panels pair with their boards
-@e2e exclude measured with compdiff against TqComponenten, TqEigenComponent and TqBeweging
+@e2e exclude measured with compdiff against TqComponents, TqOwnComponent and TqMotion
 - GIVEN the seeded instance of tests/compdiff/seed.sh
 - WHEN compdiff measures the three rows of tests/compdiff/admin-boards.tsv
 - THEN every component of each board MUST pair with the panel, except the drawing of an own
   component, which the panel draws inside its own frame (an iframe) that compdiff does not read
+
+### Requirement: The Name, colour and logo tab is drawn as TqAdminNameColourLogo (REQ-ASET-107)
+The Name, colour and logo tab (`#nextcloud`) MUST open with thematiq's cards of
+TqAdminNameColourLogo above Nextcloud's own theming form. **Name and links** MUST show Nextcloud's
+name, weblink, slogan, privacy statement link and imprint link, each with the hint its board draws,
+and its Save MUST write the changed values through Nextcloud's own theming endpoint, so Nextcloud's
+validation and messages apply. **Colours and images** MUST carry the same "Keep the Nextcloud theme
+in line with the set" switch as General (one setting, both switches show it), the facts its board
+lists (primary colour, background colour, logo, background and login image, favicon) as Nextcloud
+holds them now, "Update the Nextcloud theme now", which applies the active set to Nextcloud's theme
+at once, and "Back to standard Nextcloud", which turns the switch off and puts Nextcloud's own
+colours and images back; name and links stay.
+
+#### Scenario: The tab opens on the cards
+@e2e exclude measured with compdiff against TqAdminNameColourLogo
+- GIVEN the seeded instance of tests/compdiff/seed.sh
+- WHEN compdiff measures the TqAdminNameColourLogo row of tests/compdiff/admin-boards.tsv
+- THEN Name and links and Colours and images MUST pair with their board with no flag
+
+#### Scenario: Saving a link
+- GIVEN an administrator on `/settings/admin/theming#nextcloud`
+- WHEN they fill in Link to the imprint and press Save
+- THEN Nextcloud's `imprintUrl` MUST hold the address
+- AND a value Nextcloud refuses, such as a weblink that is not a URL, MUST show Nextcloud's own message
+
+### Requirement: Lettering and dark variant is drawn as TqAdminFonts (REQ-ASET-108)
+The Lettering and dark variant tab (`#typography`) MUST show the four cards of TqAdminFonts.
+**Website: lettering** MUST list each size the active set gives the portaliq website in a table of
+role, size, weight and a preview in that weight, with "In the token set" at the card's foot.
+**Typefaces** MUST state the face of the headings and of the body text (uploaded, from the library
+or from the token set), the uploaded fonts and the library, list each uploaded font with its file
+facts, its role and Delete (which asks as the Fonts panel does), and lead to the Fonts panel with
+Upload font and Manage fonts. **Dark variant** MUST carry the dark-variants switch with its hint,
+the generator version, how many of the listed colours the dark file adjusts and its contrast
+warnings, Save and "View and adjust the dark variant". **Contrast report** MUST show the colour
+pairs measured, how many meet AA and AAA, when it was measured, the Markdown and JSON downloads and
+Open report.
+
+#### Scenario: The tab opens on the four cards
+@e2e exclude measured with compdiff against TqAdminFonts
+- GIVEN the seeded instance of tests/compdiff/seed.sh
+- WHEN compdiff measures the TqAdminFonts row of tests/compdiff/admin-boards.tsv
+- THEN every card MUST pair with its board with no flag
+- AND the board's uploaded fonts list MUST pair only after `seed.sh font`, which the seed leaves out
+  because an uploaded font becomes the face of every page
+
+#### Scenario: AAA is counted against the stricter threshold
+- GIVEN a contrast report whose pair needs 4.5:1 and reaches 5.6:1
+- WHEN the Contrast report card draws its figures
+- THEN the pair MUST count for AA and not for AAA, which asks 7:1

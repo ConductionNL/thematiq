@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * Named pins keep their room before the search field (REVIEW-THEMATIQ 16,
- * board DqKop). With menu.topBarTitles on, the last named pin ran 36 px under
+ * board DqHeader). With menu.topBarTitles on, the last named pin ran 36 px under
  * the absolutely centred search field at 1440 px on every page. The field now
  * stays in the flow of the bar's end: at least 16 px after the last pin, and
  * nothing in the top bar overlaps on any page. The live re-check of 29 Nov

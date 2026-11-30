@@ -75,7 +75,7 @@
 			})
 		}
 
-		function row(item, url) {
+		function row(item, url, fileName) {
 			var id = 'nldesign-workspace-icons-' + item.kind
 			var wrap = document.createElement('div')
 			wrap.className = 'nldesign-workspace-icons__row'
@@ -133,6 +133,13 @@
 				)
 			})
 			wrap.appendChild(label)
+			// The uploaded file's name as a pill under the hint, as TqBrandPerApp draws it.
+			if (url && fileName) {
+				var file = document.createElement('span')
+				file.className = 'nldesign-app-brand-logo nldesign-workspace-icons__file'
+				file.textContent = fileName
+				wrap.appendChild(file)
+			}
 			wrap.appendChild(preview)
 			wrap.appendChild(input)
 			wrap.appendChild(pick)
@@ -142,7 +149,7 @@
 				remove.className = 'button'
 				remove.id = id + '-remove'
 				remove.setAttribute('aria-labelledby', remove.id + ' ' + label.id)
-				remove.textContent = t('thematiq', 'Remove image')
+				remove.textContent = t('thematiq', 'Remove')
 				remove.addEventListener('click', function () {
 					request(base + '/' + item.kind, { method: 'DELETE' }).then(
 						function (result) {
@@ -162,9 +169,12 @@
 		function load() {
 			return request(base).then(function (result) {
 				var status = result.ok ? result.body : {}
+				var names = status.names || {}
 				list.textContent = ''
 				kinds.forEach(function (item) {
-					list.appendChild(row(item, status[item.kind] || null))
+					list.appendChild(
+						row(item, status[item.kind] || null, names[item.kind] || null),
+					)
 				})
 			})
 		}

@@ -1,5 +1,5 @@
 /**
- * Save these changes as a new theme (the TqNieuwThema board): asked when the
+ * Save these changes as a new theme (the TqNewTheme board): asked when the
  * admin saves edits made on the stock Nextcloud theme. Keep them as a token
  * set of their own, or write them over the Nextcloud theme.
  *

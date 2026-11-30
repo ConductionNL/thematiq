@@ -23,8 +23,8 @@ over it, with the ring on the part they explain. The card MUST be headed "Step
 <n> of <total>" counting only the steps shown, and MUST have a close button "Close walkthrough", Back
 from the second step, Next, and Done on the last step.
 
-Boards: TqMenuRondleiding, TqMenuRondleidingApps, TqMenuRondleidingMeer, TqMenuRondleidingOrdenen,
-TqMenuRondleidingVastzetten, TqMenuRondleidingNieuw, TqMenuRondleidingInstellingen.
+Boards: TqMenuTour, TqMenuTourApps, TqMenuTourMore, TqMenuTourReorder,
+TqMenuTourPin, TqMenuTourNew, TqMenuTourSettings.
 
 #### Scenario: The tour walks every feature of the menu
 - GIVEN a person who never saw the tour, on a page with the workplace apps menu and more apps than fit above the fold
@@ -59,7 +59,7 @@ initial state as `walkthrough`, so the menu script knows whether a tour is due w
 tour's script bundle MUST be loaded only when a tour is due or asked for. The tour MUST NOT start while
 the first-time setup wizard is open on the page.
 
-Board: TqMenuRondleiding.
+Board: TqMenuTour.
 
 #### Scenario: Opening the menu for the first time starts the tour
 - GIVEN a person who never saw the tour
@@ -86,7 +86,7 @@ Alt with an arrow key MUST move the focused entry, Alt+P MUST pin or unpin it, a
 MUST fold and unfold, exactly as without the tour, and each MUST be stored as without the tour. Escape
 MUST close the tour first and leave the menu open; a second Escape closes the menu.
 
-Boards: TqMenuRondleidingMeer, TqMenuRondleidingOrdenen, TqMenuRondleidingVastzetten.
+Boards: TqMenuTourMore, TqMenuTourReorder, TqMenuTourPin.
 
 #### Scenario: Reordering works on the reorder step
 - GIVEN the tour on the reorder step and focus on the app at place 2
@@ -128,7 +128,7 @@ to a step MUST store the progress (`apps_menu_walkthrough_seen_version-progress`
 user id, refuse a request without a session, and accept exactly these two keys; any other key MUST
 answer 404 and store nothing.
 
-Board: TqMenuRondleidingInstellingen.
+Board: TqMenuTourSettings.
 
 #### Scenario: Closing is remembered on the server
 - GIVEN a person who closes the tour on its first step
@@ -156,7 +156,7 @@ version MUST get the whole tour. A step newer than the installed version MUST NO
 MUST use version cores on both sides, so a nightly build (`1.3.0-unstable.20261201`) and its release
 (`1.3.0`) compare equal.
 
-Boards: TqMenuRondleiding, TqMenuRondleidingOpnieuw.
+Boards: TqMenuTour, TqMenuTourReplay.
 
 #### Scenario: Only the new step after an upgrade
 @e2e exclude an upgrade cannot be staged on the test instance; proven by tests/vitest/menuWalkthrough.spec.js (a person who saw 1.3.0 gets only a step since 1.4.0)
@@ -181,7 +181,7 @@ the apps menu and start the tour. An administrator also replays it from the vers
 setup (change first-time-setup, REQ-TQFS-011). A replay MUST show every step whose part is drawn,
 whatever the seen version. With the classic menu style, the account menu entry MUST NOT be drawn.
 
-Boards: TqMenuRondleidingOpnieuw, TqMenuRondleidingInstellingen, TqSetupOpnieuw.
+Boards: TqMenuTourReplay, TqMenuTourSettings, TqSetupAgain.
 
 #### Scenario: Replay from the account menu
 - GIVEN a person who finished the tour
@@ -202,7 +202,7 @@ polite live region with the step's place and title. Back, Next, Done and the clo
 with the keyboard. With `prefers-reduced-motion: reduce` the tour MUST draw without transitions. The
 card's text MUST meet WCAG AA contrast in every token set.
 
-Board: TqMenuRondleiding.
+Board: TqMenuTour.
 
 #### Scenario: A step change is announced
 - GIVEN the tour on the open step

@@ -1,5 +1,5 @@
 /**
- * Dark variant (the TqDonker board), the panel of the Theming page at #dark.
+ * Dark variant (the TqDark board), the panel of the Theming page at #dark.
  * It reads the active set's light token file and its generated dark file,
  * draws the set in light and in dark, lists the main colours light beside
  * dark with their contrast on the dark background, and sums that up in the
@@ -403,7 +403,7 @@
 	/**
 	 * The logo a preview's top bar shows, as a CSS image: the set's own logo
 	 * from the token file it draws (in dark, the dark logo the generated file
-	 * names), else the logo the page itself carries. TqDonker draws the light
+	 * names), else the logo the page itself carries. TqDark draws the light
 	 * logo in Light and the dark logo in Dark; without a dark logo the light
 	 * one stays, because the dark file then names none and the page's is used.
 	 * A token file names its logo relative to itself, so the url is resolved
@@ -436,7 +436,7 @@
 
 	/**
 	 * The top bar's logo as an image at its own width, 22 px high: in Light the
-	 * set's emblem, in Dark the dark logo, as TqDonker draws them. Without an
+	 * set's emblem, in Dark the dark logo, as TqDark draws them. Without an
 	 * emblem Light shows the set's logo.
 	 *
 	 * @param {Object<string,string>} tokens The token file's declarations.
@@ -685,6 +685,40 @@
 	 * @return {Promise<void>} Done.
 	 */
 	function load() {
+		return read().then(draw)
+	}
+
+	/**
+	 * What the Dark variant card on Lettering and dark variant lists: the generator, how many of the
+	 * listed colours the dark file changes, and how many fall short of their contrast.
+	 *
+	 * @return {Promise<{version: string, adjusted: number, total: number, warnings: number}>} The summary.
+	 */
+	function summary() {
+		return read().then(function () {
+			measure()
+			var dark = state.rows.filter(function (entry) {
+				return entry.dark !== null
+			})
+			return {
+				version: state.version,
+				adjusted: dark.filter(function (entry) {
+					return entry.light !== entry.dark
+				}).length,
+				total: ROWS.length,
+				warnings: measured().filter(function (entry) {
+					return entry.pass === false
+				}).length,
+			}
+		})
+	}
+
+	/**
+	 * Read the active set's light and dark token files into the state.
+	 *
+	 * @return {Promise<void>} Done.
+	 */
+	function read() {
 		var set = activeSet()
 		var file = function (path) {
 			return fetch(window.OC.linkTo('thematiq', path))
@@ -703,9 +737,10 @@
 			state.dark = declarations(files[1])
 			var version = /DarkPaletteService v(\d+)/.exec(files[1])
 			state.version = version !== null ? version[1] : ''
-			draw()
 		})
 	}
+
+	window.ThematiqDarkVariant = { summary: summary }
 
 	var only = document.querySelector(
 		'section[data-thematiq-panel="dark"] .thematiq-dark-panel__only-warnings',

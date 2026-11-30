@@ -2,7 +2,7 @@
  * @vitest-environment jsdom
  *
  * The email and documents panel (js/admin-email-panel.js, the
- * TqEmailDocumenten board): the header line and the examples filled from the
+ * TqEmailDocuments board): the header line and the examples filled from the
  * fields and the document profile.
  *
  * SPDX-License-Identifier: EUPL-1.2

@@ -263,7 +263,8 @@ class Admin implements IDelegatedSettings {
 
 		$params['mockUi'] = ($this->page->request->getParam('mock') === '1');
 
-		return $params + $this->environmentParams() + $this->layoutParams() + $this->documentationParams(designSystem: $state['currentDesignSystem']);
+		return $params + $this->environmentParams() + $this->layoutParams() + $this->coreThemingParams(state: $state)
+			+ $this->documentationParams(designSystem: $state['currentDesignSystem']);
 	}//end templateParams()
 
 	/**
@@ -371,6 +372,38 @@ class Admin implements IDelegatedSettings {
 
 		return true;
 	}//end menuSwitch()
+
+	/**
+	 * Nextcloud's own theming values, for the cards of the Name, colour and logo tab.
+	 *
+	 * Read raw from the theming app's config, as Nextcloud stores them; the cards write them back
+	 * through Nextcloud's own theming endpoints. An empty value means Nextcloud's default.
+	 *
+	 * @param array<string, mixed> $state The form state, for the active set's name.
+	 *
+	 * @return array{coreTheming: array<string, string>, activeSetName: string, coreFollows: bool} The template parameters.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-name-colour-and-logo-tab-is-drawn-as-tqadminnamecolourlogo-req-aset-107
+	 */
+	private function coreThemingParams(array $state): array {
+		$values = [];
+		$keys = [
+			'name', 'url', 'slogan', 'imprintUrl', 'privacyUrl',
+			'primary_color', 'background_color', 'logoMime', 'backgroundMime', 'faviconMime',
+		];
+		foreach ($keys as $key) {
+			$values[$key] = $this->config->getAppValue('theming', $key, '');
+		}
+
+		$setName = (string)$state['currentTokenSet'];
+		foreach ((array)$state['tokenSets'] as $tokenSet) {
+			if (is_array($tokenSet) === true && ($tokenSet['id'] ?? null) === $state['currentTokenSet']) {
+				$setName = (string)($tokenSet['name'] ?? $setName);
+			}
+		}
+
+		return ['coreTheming' => $values, 'activeSetName' => $setName, 'coreFollows' => ($state['coreThemingFollows'] ?? false) === true];
+	}//end coreThemingParams()
 
 	/**
 	 * The environment config.php declares, shown read-only, and the command

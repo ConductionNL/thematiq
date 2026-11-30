@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  *
- * The theme gallery panel (js/admin-gallery-panel.js, the TqGalerij board):
+ * The theme gallery panel (js/admin-gallery-panel.js, the TqGallery board):
  * the header line from what admin.js loaded of the gallery and the upstream
  * check, and the breadcrumb's short name.
  *

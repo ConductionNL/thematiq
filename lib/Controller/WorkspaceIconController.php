@@ -58,15 +58,18 @@ class WorkspaceIconController extends Controller {
 	}//end __construct()
 
 	/**
-	 * Which images are set.
+	 * Which images are set, and under `names` the uploaded file name of each.
 	 *
-	 * @return JSONResponse Kind to address, or null.
+	 * @return JSONResponse Kind to address, or null; `names` kind to file name, or null.
 	 *
 	 * @spec openspec/specs/mobile-logo-and-touch-icon/spec.md#requirement-an-administrator-sets-a-mobile-logo-and-a-touch-icon
 	 */
 	#[AuthorizedAdminSetting(settings: Admin::class)]
 	public function index(): JSONResponse {
-		return new JSONResponse($this->icons->status());
+		$status          = $this->icons->status();
+		$status['names'] = $this->icons->fileNames();
+
+		return new JSONResponse($status);
 	}//end index()
 
 	/**
@@ -86,7 +89,13 @@ class WorkspaceIconController extends Controller {
 		}
 
 		try {
-			return new JSONResponse($this->icons->store(kind: $kind, bytes: (string)file_get_contents($file['tmp_name'])));
+			return new JSONResponse(
+				$this->icons->store(
+					kind: $kind,
+					bytes: (string)file_get_contents($file['tmp_name']),
+					name: (string)($file['name'] ?? ''),
+				)
+			);
 		} catch (AppBrandException $e) {
 			return $this->refused(exception: $e, kind: $kind);
 		}

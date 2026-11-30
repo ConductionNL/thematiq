@@ -1,6 +1,6 @@
 /**
  * The tabs of the Theming admin page, as launchpad's admin page draws them:
- * an underline strip under the page header, the eight tabs TqBeheerKop draws,
+ * an underline strip under the page header, the eight tabs TqAdminHeader draws,
  * the open tab in the URL fragment (#general, #nextcloud, #sets, #layout,
  * #typography, #tokens, #groups, #log).
  *
@@ -35,6 +35,7 @@
 		return button.getAttribute('data-thematiq-tab-button')
 	})
 	var open = ids[0]
+	var coreCards = document.getElementById('thematiq-core-cards')
 
 	/**
 	 * The panel of a tab.
@@ -111,6 +112,9 @@
 				panel.hidden = !selected
 			}
 		})
+		if (coreCards !== null) {
+			coreCards.hidden = id !== NEXTCLOUD
+		}
 	}
 
 	/**
@@ -149,6 +153,10 @@
 	if (core !== null) {
 		core.setAttribute('role', 'tabpanel')
 		core.setAttribute('aria-labelledby', 'thematiq-tab-button-' + NEXTCLOUD)
+	}
+	// Name, colour and logo draws thematiq's cards (TqAdminNameColourLogo) above Nextcloud's own form.
+	if (coreCards !== null && core !== null && core.parentNode !== null) {
+		core.parentNode.insertBefore(coreCards, core)
 	}
 
 	buttons.forEach(function (button, index) {
