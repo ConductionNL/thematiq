@@ -2303,7 +2303,12 @@ OC.L10N.register(
         "sub-admin": "sub-admin",
         "sub-admin %s": "sub-admin %s",
         "Space": "Space",
-        "{used} of {max} MB": "{used} of {max} MB"
+        "{used} of {max} MB": "{used} of {max} MB",
+        "{name} does not set %n token the design system reads. It falls back to the Rijkshuisstijl:": "{name} does not set %n token the design system reads. It falls back to the Rijkshuisstijl:",
+        "{name} does not set %n tokens the design system reads. They fall back to the Rijkshuisstijl:": "{name} does not set %n tokens the design system reads. They fall back to the Rijkshuisstijl:",
+        "Incomplete set.": "Incomplete set.",
+        "You can still apply the set.": "You can still apply the set.",
+        "_{name} does not set %n token the design system reads. It falls back to the Rijkshuisstijl:_::_{name} does not set %n tokens the design system reads. They fall back to the Rijkshuisstijl:_": ["{name} does not set %n token the design system reads. It falls back to the Rijkshuisstijl:","{name} does not set %n tokens the design system reads. They fall back to the Rijkshuisstijl:"]
     },
     "nplurals=2; plural=(n != 1);"
 )

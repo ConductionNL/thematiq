@@ -2299,7 +2299,12 @@ OC.L10N.register(
         "sub-admin": "subbeheerder",
         "sub-admin %s": "subbeheerder %s",
         "Space": "Ruimte",
-        "{used} of {max} MB": "{used} van {max} MB"
+        "{used} of {max} MB": "{used} van {max} MB",
+        "{name} does not set %n token the design system reads. It falls back to the Rijkshuisstijl:": "{name} zet %n token niet die het ontwerpsysteem leest. Die valt terug op de Rijkshuisstijl:",
+        "{name} does not set %n tokens the design system reads. They fall back to the Rijkshuisstijl:": "{name} zet %n tokens niet die het ontwerpsysteem leest. Die vallen terug op de Rijkshuisstijl:",
+        "Incomplete set.": "Onvolledige set.",
+        "You can still apply the set.": "Je kunt de set toch toepassen.",
+        "_{name} does not set %n token the design system reads. It falls back to the Rijkshuisstijl:_::_{name} does not set %n tokens the design system reads. They fall back to the Rijkshuisstijl:_": ["{name} zet %n token niet die het ontwerpsysteem leest. Die valt terug op de Rijkshuisstijl:","{name} zet %n tokens niet die het ontwerpsysteem leest. Die vallen terug op de Rijkshuisstijl:"]
     },
     "nplurals=2; plural=(n != 1);"
 )
