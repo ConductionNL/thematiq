@@ -741,6 +741,59 @@ body .button.primary.skip-navigation:focus-visible {
 	}
 }
 
+/* Text fields take one ring, not two. NcInputField and NcTextArea draw their
+ * own focus ring, `0 0 0 2px var(--input-border-color), 0 0 0 4px
+ * var(--color-main-background)` at 0,4,0 `!important`, which beat the halo
+ * above, so a focused field showed that ring, a white gap and then the 2px
+ * outline at offset 2px. The floating label's background cut both at the top,
+ * which left rounded stubs where the lines met it. A plain input added a third
+ * line from its own `:focus` shadow below.
+ *
+ * Here the field drops every shadow and draws only the outline, laid over its
+ * own edge (offset minus the border width), so the ring follows the field's
+ * radius and meets the label with straight ends. `body`, the doubled class,
+ * `:not([disabled])` and `:is()` reach 0,4,1. The ring colour is derived as in
+ * the rule above. tests/vitest/textFieldFocusRing.spec.js holds it. */
+body .input-field__input.input-field__input:not([disabled]):is(:focus, :active),
+body .textarea__input.textarea__input:not([disabled]):is(:focus, :active),
+body
+	input:is(
+		[type='text'],
+		[type='password'],
+		[type='email'],
+		[type='search'],
+		[type='url'],
+		[type='tel'],
+		[type='number']
+	):focus,
+body textarea:focus {
+	--nldesign-focus-ring-color: rgb(var(--nldesign-color-focus-rgb));
+
+	outline: 2px solid var(--nldesign-focus-ring-color) !important;
+	outline-offset: calc(
+		-1 * var(--nldesign-component-textbox-border-width, 1px)
+	) !important;
+	box-shadow: none !important;
+}
+
+@supports (color: rgb(from red r g b)) {
+	body .input-field__input.input-field__input:not([disabled]):is(:focus, :active),
+	body .textarea__input.textarea__input:not([disabled]):is(:focus, :active),
+	body
+		input:is(
+			[type='text'],
+			[type='password'],
+			[type='email'],
+			[type='search'],
+			[type='url'],
+			[type='tel'],
+			[type='number']
+		):focus,
+	body textarea:focus {
+		--nldesign-focus-ring-color: rgb(from var(--nldesign-color-focus) r g b / 1);
+	}
+}
+
 /* ============================================
    FORM ELEMENTS — Component Token Mapping
    ============================================ */
