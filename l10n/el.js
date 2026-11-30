@@ -2411,6 +2411,7 @@ OC.L10N.register(
         "Choose one of the three logos.": "Επιλέξτε ένα από τα τρία λογότυπα.",
         "Choose a file first.": "Επιλέξτε πρώτα ένα αρχείο.",
         "Upload an SVG or PNG; an SVG may not contain script.": "Ανεβάστε SVG ή PNG· ένα SVG δεν επιτρέπεται να περιέχει script.",
+        "{ratio} on its background": "{ratio} on its background",
         "Edge of the top bar the brand stripe runs along": "Edge of the top bar the brand stripe runs along",
         "Bottom edge": "Bottom edge",
         "Top edge": "Top edge",

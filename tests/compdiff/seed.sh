@@ -302,9 +302,11 @@ PY
 	# TqEmailDocuments draws the email template on (writes mail_template_class).
 	json email-theming '{"enabled":true,"orgName":"Municipality of Zuiddrecht","accessibilityUrl":"","privacyUrl":""}'
 	# TqOwnComponent draws a saved own component, the campaign banner, that
-	# reads three tokens. Saved under the same name, a second run overwrites it.
+	# reads three tokens, with its CSS in five lines (the board's editor shows
+	# five; a longer CSS makes the editor taller and moves every card below).
+	# Saved under the same name, a second run overwrites it.
 	api -H 'Content-Type: application/json' -X POST "$BASE/index.php/apps/thematiq/settings/playground/components" \
-		-d '{"name":"Campaign banner","html":"<div class=\"zd-banner\">\n  <h3>Vote on 17 March</h3>\n  <p>Where and when you vote, and what to bring.</p>\n  <a class=\"zd-banner__button\" href=\"#\">To the voting guide</a>\n</div>","css":".zd-banner {\n  border-top: 4px solid var(--nldesign-org-brand-accent);\n  background: var(--nldesign-org-campaign-surface);\n  padding: 16px 18px;\n  border-radius: 8px;\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  max-width: 520px;\n}\n.zd-banner h3 { margin: 0; font-size: 18px; }\n.zd-banner p { margin: 0; font-size: 15px; }\n.zd-banner__button {\n  align-self: flex-start;\n  display: inline-flex;\n  align-items: center;\n  height: 36px;\n  padding: 0 14px;\n  border-radius: 8px;\n  background: var(--color-primary-element);\n  color: #ffffff;\n  font-weight: 600;\n  text-decoration: none;\n}"}'
+		-d '{"name":"Campaign banner","html":"<div class=\"zd-banner\">\n  <h3>Vote on 17 March</h3>\n  <p>Where and when you vote, and what to bring.</p>\n  <a class=\"zd-banner__button\" href=\"#\">To the voting guide</a>\n</div>","css":".zd-banner {\n  border-top: 4px solid var(--nldesign-org-brand-accent);\n  background: var(--nldesign-org-campaign-surface);\n  padding: 16px 18px; & a { color: #fff; background: var(--color-primary-element); }\n}"}'
 	# TqGroups draws four mapped groups, the first two delegated. TqPersonal is
 	# the subadmin of those two: Anouk Bakker, measured with --login groupadmin
 	# (COMPDIFF_GROUPADMIN_USER=anouk, COMPDIFF_GROUPADMIN_PASSWORD=$GROUPADMIN_PASS).
