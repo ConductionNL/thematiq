@@ -232,6 +232,17 @@ describe('the Menu settings dialog', () => {
 		expect(document.activeElement.id).toBe('thematiq-menu-settings-tab-theming')
 	})
 
+	it('keeps the scope switch and the tabs above the panel, out of the scrolling body', async () => {
+		const dialog = await openDialog(answer(true))
+		const body = dialog.querySelector('.thematiq-menu-settings__body')
+		const bar = dialog.querySelector('.thematiq-menu-settings__bar')
+		expect(bar.nextElementSibling).toBe(body)
+		expect(bar.querySelector('[role="radiogroup"][aria-label="scope"]')).not.toBeNull()
+		expect(bar.querySelector('[role="tablist"]')).not.toBeNull()
+		expect(body.querySelector('[role="tablist"]')).toBeNull()
+		expect(body.querySelector('[role="tabpanel"]')).not.toBeNull()
+	})
+
 	it('lets an administrator switch to Only for me, which has no Theming tab', async () => {
 		const dialog = await openDialog(answer(true))
 		const scope = dialog.querySelector('[role="radiogroup"][aria-label="scope"]')
