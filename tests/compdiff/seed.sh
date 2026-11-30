@@ -35,6 +35,10 @@
 #                    which the dialog only has while the theme does not follow
 #                    the set (REQ-TQFS-013): measure that row on its own
 #                    between unfollow and follow.
+#   seed.sh licence  Gemeente Amsterdam in use with nobody's confirmation and
+#                    Gemeente Epe confirmed (TqTokenSet's house styles card);
+#                    seed.sh unlicence undoes both. Measure TqTokenSet between
+#                    them: the Activity app carries the Amsterdam brand meanwhile.
 #   seed.sh tour     resets the apps menu tour for the measuring user, so the
 #                    next waffle click starts it at step 1. Run it before EACH
 #                    TqMenuTour* row (COMPDIFF_HEALTH can run it): a
@@ -70,7 +74,7 @@
 #
 # The font file is a bundled WOFF2 under another name.
 #
-# Usage: BASE=http://localhost:8095 NC_USER=admin NC_PASS=admin tests/compdiff/seed.sh [font|unfont|tour]
+# Usage: BASE=http://localhost:8095 NC_USER=admin NC_PASS=admin tests/compdiff/seed.sh [font|unfont|unfollow|follow|licence|unlicence|tour]
 set -euo pipefail
 BASE=${BASE:-http://localhost:8080}
 NC_USER=${NC_USER:-admin}
@@ -90,6 +94,24 @@ unfont)
 unfollow | follow)
 	api -H 'Content-Type: application/json' -X POST "$BASE/index.php/apps/thematiq/settings/core-theming-follows" \
 		-d "{\"follows\":$([ "$1" = follow ] && echo true || echo false)}"
+	;;
+licence)
+	# TqTokenSet draws Gemeente Amsterdam in use with nobody's confirmation (a set
+	# applied before it was restricted) and Gemeente Epe confirmed. The seed
+	# confirms Amsterdam, brands Activity with it, then removes that confirmation
+	# from the stored ones. Measure TqTokenSet between licence and unlicence.
+	jsonapi() { api -H 'Content-Type: application/json' "$@"; }
+	for set in amsterdam epe; do
+		jsonapi -X POST "$BASE/index.php/apps/thematiq/settings/tokensets/$set/licence/confirmation" -d '{"confirmed":true}'
+	done
+	api -X POST "$BASE/index.php/apps/thematiq/settings/app-brands/activity" --data-urlencode 'tokenSet=amsterdam'
+	config="$BASE/ocs/v2.php/apps/provisioning_api/api/v1/config/apps/thematiq/restricted_set_confirmations?format=json"
+	kept=$(api "$config" | python3 -c 'import json,sys; v=json.loads(json.load(sys.stdin)["ocs"]["data"]["data"] or "{}"); v.pop("amsterdam", None); print(json.dumps(v, separators=(",", ":")))')
+	api -X POST "$config" --data-urlencode "value=$kept"
+	;;
+unlicence)
+	api -X DELETE "$BASE/index.php/apps/thematiq/settings/app-brands/activity"
+	api -X DELETE "$BASE/index.php/apps/thematiq/settings/tokensets/epe/licence/confirmation"
 	;;
 tour)
 	for key in apps_menu_walkthrough_seen_version apps_menu_walkthrough_seen_version-progress; do

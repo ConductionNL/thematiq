@@ -1,0 +1,298 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * The four cards of Lettering and dark variant (#typography) as TqAdminFonts draws them: a title,
+ * a description under it, then rows 16 px apart.
+ */
+
+#nldesign-settings #thematiq-tab-typography .thematiq-card {
+	gap: 16px;
+	padding: 20px 22px;
+}
+
+/* The board sets the card titles at a 1.3 line height. */
+#nldesign-settings #thematiq-tab-typography h2.thematiq-card__title {
+	line-height: 1.3 !important;
+}
+
+#nldesign-settings #thematiq-tab-typography .thematiq-card__lead {
+	margin-top: -10px;
+	color: var(--color-text-maxcontrast);
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+/* Website: lettering. */
+#nldesign-settings .thematiq-lettering {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 14px;
+}
+
+#nldesign-settings .thematiq-lettering :is(th, td) {
+	line-height: 1.2;
+}
+
+/* Nextcloud's settings tables set th in the text colour at 700; the board's head is muted, at 600. */
+#nldesign-settings .thematiq-lettering th {
+	padding: 10px 12px;
+	border-bottom: 1px solid var(--color-border);
+	background: color-mix(
+		in srgb,
+		var(--color-background-hover) 30%,
+		var(--color-main-background)
+	) !important;
+	color: var(--color-text-maxcontrast) !important;
+	font-weight: 600 !important;
+	text-align: start;
+	white-space: nowrap;
+}
+
+#nldesign-settings .thematiq-lettering td {
+	padding: 10px 12px;
+	border-bottom: 1px solid var(--color-border);
+	vertical-align: middle;
+}
+
+#nldesign-settings .thematiq-typography__foot {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: 10px;
+}
+
+#nldesign-settings .thematiq-typography__foot .thematiq-lettering__link {
+	padding: 4px 0;
+	color: var(--color-primary-element);
+	font-size: 14px;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+/* Facts: a label column and a value column. */
+#nldesign-settings .thematiq-typography__facts {
+	display: grid;
+	grid-template-columns: max-content 1fr;
+	gap: 6px 24px;
+	margin: 0;
+	padding: 0;
+	font-size: 15px;
+}
+
+#nldesign-settings .thematiq-typography__facts:empty {
+	display: none;
+}
+
+#nldesign-settings
+	:is(.thematiq-typography__facts, .thematiq-contrast-card__figures)
+	:is(dt, dd) {
+	width: auto;
+	margin: 0;
+	padding: 0;
+	text-align: start;
+	white-space: normal;
+}
+
+#nldesign-settings .thematiq-typography__facts dt {
+	color: var(--color-text-maxcontrast);
+}
+
+#nldesign-settings .thematiq-typography__facts dd {
+	font-weight: 500;
+}
+
+/* Typefaces: the uploaded fonts. */
+#nldesign-settings .thematiq-typefaces__uploads {
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius-element, 8px);
+}
+
+#nldesign-settings .thematiq-typefaces__uploads[hidden] {
+	display: none;
+}
+
+#nldesign-settings .thematiq-typefaces__upload {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 10px 12px;
+}
+
+#nldesign-settings .thematiq-typefaces__upload:not(:last-child) {
+	border-bottom: 1px solid var(--color-border);
+}
+
+#nldesign-settings .thematiq-typefaces__upload-text {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+#nldesign-settings .thematiq-typefaces__upload-text strong {
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1.2;
+}
+
+#nldesign-settings .thematiq-typefaces__upload-meta {
+	color: var(--color-text-maxcontrast);
+	font-size: 13px;
+	line-height: 1.45;
+}
+
+#nldesign-settings .thematiq-typefaces__role {
+	flex: none;
+	padding: 2px 8px;
+	border-radius: 10px;
+	background: var(--color-background-dark);
+	font-size: 13px;
+	font-weight: 600;
+}
+
+#nldesign-settings .thematiq-typefaces__upload .button {
+	flex: none;
+	height: 34px;
+	min-height: 34px;
+	margin: 0;
+	padding: 0 12px;
+}
+
+/* Dark variant: the switch with its hint. */
+#nldesign-settings .thematiq-typography__switch {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	min-height: 36px;
+	cursor: pointer;
+}
+
+#nldesign-settings .thematiq-typography__switch-input {
+	appearance: none;
+	flex: none;
+	position: relative;
+	width: 38px;
+	min-width: 38px;
+	height: 22px;
+	min-height: 0;
+	margin: 1px 0 0;
+	padding: 0;
+	border: 0;
+	border-radius: 11px;
+	background: var(--color-border-maxcontrast);
+	cursor: pointer;
+}
+
+#nldesign-settings .thematiq-typography__switch-input::after {
+	content: '';
+	position: absolute;
+	top: 2px;
+	left: 2px;
+	width: 18px;
+	height: 18px;
+	border-radius: 9px;
+	background: var(--color-main-background);
+	transition: left 0.15s ease;
+}
+
+#nldesign-settings .thematiq-typography__switch-input:checked {
+	background: var(--color-primary-element);
+}
+
+#nldesign-settings .thematiq-typography__switch-input:checked::after {
+	left: 18px;
+}
+
+#nldesign-settings .thematiq-typography__switch-input:focus-visible {
+	outline: 2px solid var(--color-main-text);
+	outline-offset: 2px;
+}
+
+#nldesign-settings .thematiq-typography__switch-text {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+#nldesign-settings .thematiq-typography__switch-text strong {
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 1.2;
+}
+
+#nldesign-settings .thematiq-typography__hint {
+	color: var(--color-text-maxcontrast);
+	font-size: 13px;
+	font-weight: 400;
+	line-height: 1.45;
+}
+
+/* Contrast report: four figures in a row. */
+#nldesign-settings .thematiq-contrast-card__figures {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 6px 24px;
+	margin: 0;
+	padding: 0;
+	font-size: 14px;
+}
+
+#nldesign-settings .thematiq-contrast-card__figures > div {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+#nldesign-settings .thematiq-contrast-card__figures dt {
+	color: var(--color-text-maxcontrast);
+}
+
+#nldesign-settings .thematiq-contrast-card__figures dd {
+	font-size: 15px;
+	font-weight: 600;
+}
+
+#nldesign-settings .thematiq-contrast-card__buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+#nldesign-settings
+	#thematiq-tab-typography
+	:is(.thematiq-typography__foot, .thematiq-contrast-card__buttons)
+	.button {
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	height: 40px;
+	margin: 0;
+	padding: 0 16px;
+	border-radius: var(--border-radius-element, 8px);
+	font-size: 14px;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+#nldesign-settings
+	#thematiq-tab-typography
+	:is(.thematiq-typography__foot, .thematiq-contrast-card__buttons)
+	.button:not(.primary) {
+	border: 1px solid var(--color-border-maxcontrast);
+	background: var(--color-main-background);
+	color: var(--color-main-text);
+}
+
+@media (max-width: 720px) {
+	#nldesign-settings .thematiq-contrast-card__figures {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	#nldesign-settings .thematiq-typography__switch-input::after {
+		transition: none;
+	}
+}

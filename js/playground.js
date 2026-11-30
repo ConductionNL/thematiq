@@ -1476,12 +1476,16 @@
 				editors.mount(html, {
 					language: 'html',
 					labelledBy: html.id + '-label',
+					// As tall as the code, as TqEigenComponent draws it; the stylesheet caps it.
+					height: 'auto',
 				}),
 			)
 			mounted.push(
 				editors.mount(css, {
 					language: 'css',
 					labelledBy: css.id + '-label',
+					// As tall as the code, as TqEigenComponent draws it; the stylesheet caps it.
+					height: 'auto',
 				}),
 			)
 		} catch (error) {
