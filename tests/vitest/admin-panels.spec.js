@@ -202,7 +202,7 @@ describe('panels of the Theming page', () => {
 				.querySelector('.settings-content')
 				.insertAdjacentHTML(
 					'afterbegin',
-					'<nav data-thematiq-subtabs="sets" hidden><a id="thematiq-subtab-layout" href="#sets">Layout</a></nav>',
+					'<div data-thematiq-subtabs="sets" hidden><span data-thematiq-subtab="layout" data-thematiq-landing hidden></span></div>',
 				)
 			if (deep === true) {
 				await load('#sets')
@@ -221,13 +221,13 @@ describe('panels of the Theming page', () => {
 		},
 	)
 
-	it('keeps the tab strip and the row of the open tab while a panel is open', () => {
+	it('keeps the tab strip and the action row while a panel is open', () => {
 		const css = readFileSync(
 			resolve(__dirname, '../../css/admin-panels.css'),
 			'utf8',
 		)
 		expect(css.replace(/\s+/g, ' ')).toContain(
-			':not(.thematiq-tabs):not( .thematiq-subtabs )',
+			':not(.thematiq-tabs):not(.thematiq-action-row)',
 		)
 	})
 

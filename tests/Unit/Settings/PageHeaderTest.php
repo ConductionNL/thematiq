@@ -206,7 +206,7 @@ class PageHeaderTest extends TestCase {
 		foreach (array_unique($panels[1]) as $panel) {
 			$this->assertSame(
 				expected: 1,
-				actual: preg_match_all("/'$panel' => (\\\$l->t\\(|'')/", $rows),
+				actual: preg_match_all("/(?<!=> )'$panel'[,\\]]/", $rows),
 				message: "panel $panel in exactly one tab row"
 			);
 		}

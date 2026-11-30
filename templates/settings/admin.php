@@ -819,6 +819,17 @@ if ($_['mockUi'] === true) {
 				<span class="thematiq-card__lead"><?php p($l->t('The website reads these sizes from the token set. Drawn here at 60 percent.')); ?></span>
 				<div class="thematiq-lettering"></div>
 			</section>
+			<!-- The ways in to the Fonts panel (#fonts), as TqBeheerLetters draws them. -->
+			<section class="thematiq-card thematiq-fonts-card" aria-labelledby="thematiq-fonts-card-title">
+				<div class="thematiq-card__head">
+					<h2 id="thematiq-fonts-card-title" class="thematiq-card__title"><?php p($l->t('Fonts')); ?></h2>
+				</div>
+				<span class="thematiq-card__lead"><?php p($l->t('Your own fonts for headings and body text, or a font from the library of approved government typefaces.')); ?></span>
+				<div class="thematiq-card__actions">
+					<a class="button primary" href="#fonts"><?php p($l->t('Upload font')); ?></a>
+					<a class="button" href="#fonts"><?php p($l->t('Manage fonts')); ?></a>
+				</div>
+			</section>
 			<section class="thematiq-card thematiq-dark-card" aria-labelledby="thematiq-dark-title">
 				<div class="thematiq-card__head">
 					<h2 id="thematiq-dark-title" class="thematiq-card__title"><?php p($l->t('Dark variant')); ?></h2>
@@ -841,6 +852,16 @@ if ($_['mockUi'] === true) {
 				<p class="settings-hint">
 					<?php p($l->t('When enabled, a generated dark-mode stylesheet follows whichever Nextcloud dark/light/system theme is already active — it never changes your Nextcloud theme choice itself.')); ?>
 				</p>
+			</section>
+			<!-- The way in to the Contrast report panel (#contrast), as TqBeheerLetters draws it. -->
+			<section class="thematiq-card thematiq-contrast-card" aria-labelledby="thematiq-contrast-card-title">
+				<div class="thematiq-card__head">
+					<h2 id="thematiq-contrast-card-title" class="thematiq-card__title"><?php p($l->t('Contrast report')); ?></h2>
+				</div>
+				<span class="thematiq-card__lead"><?php p($l->t('Proof of the colour contrast of the active token set, for the accessibility statement.')); ?></span>
+				<div class="thematiq-card__actions">
+					<a class="button" href="#contrast"><?php p($l->t('Open report')); ?></a>
+				</div>
 			</section>
 		</div>
 	</div>
@@ -956,6 +977,16 @@ if ($_['mockUi'] === true) {
 					<span class="thematiq-layout-panel__summary"></span>
 					<div class="thematiq-layout-panel__changes"></div>
 					<span class="thematiq-panel__fact-hint"><?php p($l->t('Save puts them live for everyone and writes a line in the log.')); ?></span>
+				</section>
+				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card thematiq-panel__entry" aria-labelledby="thematiq-layout-environment-title">
+					<h2 id="thematiq-layout-environment-title" class="thematiq-panel__card-title"><?php p($l->t('Environment marker')); ?></h2>
+					<p class="thematiq-panel__fact-hint"><?php p($l->t('Show which environment someone works in: test, acceptance or production. A band in the top bar, with the name in it.')); ?></p>
+					<a href="#environment" class="thematiq-bundle-panel__link"><?php p($l->t('Set up the environment marker')); ?></a>
+				</section>
+				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card thematiq-panel__entry" aria-labelledby="thematiq-layout-assistant-title">
+					<h2 id="thematiq-layout-assistant-title" class="thematiq-panel__card-title"><?php p($l->t('AI assistant')); ?></h2>
+					<p class="thematiq-panel__fact-hint"><?php p($l->t('Show which AI assistant the organisation approved: name and logo at the foot of the assistant panel in the apps.')); ?></p>
+					<a href="#assistant" class="thematiq-bundle-panel__link"><?php p($l->t('Set up the AI assistant')); ?></a>
 				</section>
 			</aside>
 		</div>
@@ -1796,6 +1827,16 @@ if ($_['mockUi'] === true) {
 					<p class="thematiq-panel__fact-hint"><?php p($l->t('Own token sets are included in the configuration bundle.')); ?></p>
 					<a href="#bundle" class="thematiq-bundle-panel__link"><?php p($l->t('Configuration bundle')); ?></a>
 				</section>
+				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card thematiq-panel__entry" aria-labelledby="thematiq-own-sets-gallery-title">
+					<h2 id="thematiq-own-sets-gallery-title" class="thematiq-panel__card-title"><?php p($l->t('Gallery and updates')); ?></h2>
+					<p class="thematiq-panel__fact-hint"><?php p($l->t("Install another government's house style from the gallery. Follow the source and you see here when a new version is out.")); ?></p>
+					<a href="#gallery" class="thematiq-bundle-panel__link"><?php p($l->t('Open the gallery')); ?></a>
+				</section>
+				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card thematiq-panel__entry" aria-labelledby="thematiq-own-sets-switches-title">
+					<h2 id="thematiq-own-sets-switches-title" class="thematiq-panel__card-title"><?php p($l->t('Scheduled switches')); ?></h2>
+					<p class="thematiq-panel__fact-hint"><?php p($l->t("Schedule a token set for a period, such as King's Day or the elections. After the end date the default set returns.")); ?></p>
+					<a href="#switches" class="thematiq-bundle-panel__link"><?php p($l->t('Schedule switches')); ?></a>
+				</section>
 			</aside>
 		</div>
 	</section>
@@ -1871,6 +1912,16 @@ if ($_['mockUi'] === true) {
 					<h2 id="thematiq-groups-subadmin-title" class="thematiq-panel__card-title"><?php p($l->t('What a sub-admin sees')); ?></h2>
 					<p class="thematiq-panel__fact-hint"><?php p($l->t('Under Appearance and accessibility, the card House style of my groups, with the allowed token sets per group.')); ?></p>
 					<a href="../user/theming" class="thematiq-bundle-panel__link"><?php p($l->t('View personal settings')); ?></a>
+				</section>
+				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card thematiq-panel__entry" aria-labelledby="thematiq-groups-brands-title">
+					<h2 id="thematiq-groups-brands-title" class="thematiq-panel__card-title"><?php p($l->t('Brand per app')); ?></h2>
+					<p class="thematiq-panel__fact-hint"><?php p($l->t('Give an app its own brand, or exempt it from the house style. Choose the mobile logo and the home screen icon here too.')); ?></p>
+					<a href="#brands" class="thematiq-bundle-panel__link"><?php p($l->t('Set up brand per app')); ?></a>
+				</section>
+				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card thematiq-panel__entry" aria-labelledby="thematiq-groups-email-title">
+					<h2 id="thematiq-groups-email-title" class="thematiq-panel__card-title"><?php p($l->t('Email and documents')); ?></h2>
+					<p class="thematiq-panel__fact-hint"><?php p($l->t('Put the house style on every email Nextcloud sends and on the documents apps make.')); ?></p>
+					<a href="#email" class="thematiq-bundle-panel__link"><?php p($l->t('Set up email and documents')); ?></a>
 				</section>
 			</aside>
 		</div>

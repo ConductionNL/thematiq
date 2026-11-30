@@ -8,13 +8,11 @@
  */
 
 /* While a panel is open, the overview steps aside; the page header, the tab strip and
-   the rows of the open tab stay (admin-settings-tabs-boards). A panel's dialogs sit
+   the action row stay (admin-settings-tabs-boards). A panel's dialogs sit
    beside it and keep their own display, which hides them while closed. */
 html[data-thematiq-open-panel]
 	.settings-content
-	> :not(#thematiq-page-header):not(#nldesign-settings):not(.thematiq-tabs):not(
-		.thematiq-subtabs
-	):not(.thematiq-action-row):not(:has(> .thematiq-tabs)),
+	> :not(#thematiq-page-header):not(#nldesign-settings):not(.thematiq-tabs):not(.thematiq-action-row):not(:has(> .thematiq-tabs)),
 html[data-thematiq-open-panel]
 	#nldesign-settings
 	> :not([data-thematiq-panel]):not(dialog) {
@@ -361,6 +359,12 @@ html[data-thematiq-open-panel]
 
 #nldesign-settings .thematiq-panel .thematiq-layout-panel__preview--login {
 	gap: 10px;
+}
+
+/* Layout's ways in to Environment marker and AI assistant, as TqLayout draws them. */
+#nldesign-settings .thematiq-layout-panel .thematiq-panel__aside .thematiq-panel__entry {
+	gap: 10px;
+	padding: 20px 22px;
 }
 
 /* The small drawings of the workspace and the login card. */
