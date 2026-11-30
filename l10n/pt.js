@@ -2391,7 +2391,12 @@ OC.L10N.register(
         "NL Design CSS": "NL Design CSS",
         "uploaded as {format}": "uploaded as {format}",
         "uploaded as a file": "uploaded as a file",
-        "v{version}, {origin}": "v{version}, {origin}"
+        "v{version}, {origin}": "v{version}, {origin}",
+        "Last change": "Last change",
+        "No group theme has changed yet.": "No group theme has changed yet.",
+        "{date}, {time}.": "{date}, {time}.",
+        "Group theme changed by sub-admin {actor}: {group} from {old} to {new}.": "Group theme changed by sub-admin {actor}: {group} from {old} to {new}.",
+        "Group themes changed by {actor}.": "Group themes changed by {actor}."
     },
     "nplurals=2; plural=(n != 1);"
 )
