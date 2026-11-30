@@ -298,6 +298,13 @@ class CustomTokenSetsBundleSection {
 			$entry['design_system'] = $designSystem;
 		}
 
+		// How the set was made (the own sets table's Made from), allow-listed
+		// so a bundle cannot put arbitrary text in the table.
+		$origin = $this->originOf(set: $set);
+		if ($origin !== null) {
+			$entry['origin'] = $origin;
+		}
+
 		return [
 			'id' => $shape['id'],
 			'entry' => $entry,
@@ -337,6 +344,39 @@ class CustomTokenSetsBundleSection {
 
 		return $fields;
 	}//end optionalFields()
+
+	/**
+	 * The set's origin when it is one the app writes: `{kind: colours}`, `{kind: gallery}` or
+	 * `{kind: file, input: A|B|C|D}`.
+	 *
+	 * @param array<string, mixed> $set The raw entry.
+	 *
+	 * @return array{kind: string, input?: string}|null The origin, or null.
+	 *
+	 * @spec openspec/specs/custom-token-sets/spec.md
+	 */
+	private function originOf(array $set): ?array {
+		$origin = ($set['origin'] ?? null);
+		$kind = null;
+		if (is_array($origin) === true) {
+			$kind = ($origin['kind'] ?? null);
+		}
+
+		if ($kind === 'colours' || $kind === 'gallery') {
+			return ['kind' => $kind];
+		}
+
+		if ($kind === 'file') {
+			$input = ($origin['input'] ?? '');
+			if (in_array($input, ['A', 'B', 'C', 'D'], true) === false) {
+				$input = '';
+			}
+
+			return ['kind' => 'file', 'input' => $input];
+		}
+
+		return null;
+	}//end originOf()
 
 	/**
 	 * The design system the set names, when the app ships it.

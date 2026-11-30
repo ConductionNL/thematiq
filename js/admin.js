@@ -8358,7 +8358,7 @@
 			var header = document.createElement('tr')
 			header.className = 'nldesign-custom-source'
 			var cell = document.createElement('td')
-			cell.colSpan = 4
+			cell.colSpan = 5
 			var title = document.createElement('strong')
 			title.textContent = String(set.name || '').split(':')[0]
 			cell.appendChild(title)
@@ -8457,12 +8457,55 @@
 			return pageTokenSetId === id ? t('thematiq', 'Active') : ''
 		}
 
+		/**
+		 * How a custom set was made, for the own sets table (TqUploadSet): the
+		 * Made from cell and the line under the name. A set stored before the
+		 * origin was kept has neither.
+		 *
+		 * @param {object} set The listed set.
+		 * @return {{column: string, line: string}} The cell text and the line.
+		 * @spec openspec/specs/custom-token-sets/spec.md
+		 */
+		function customSetOrigin(set) {
+			var origin = set.origin || {}
+			if (origin.kind === 'colours') {
+				return {
+					column: t('thematiq', 'Colours'),
+					line: t('thematiq', 'made from colours'),
+				}
+			}
+			if (origin.kind === 'gallery') {
+				return { column: t('thematiq', 'Gallery'), line: '' }
+			}
+			if (origin.kind === 'file') {
+				var formats = {
+					A: t('thematiq', 'design tokens CSS'),
+					B: t('thematiq', 'W3C Design Tokens JSON'),
+					C: t('thematiq', 'Style Dictionary JSON'),
+					D: t('thematiq', 'NL Design CSS'),
+				}
+				return {
+					column: t('thematiq', 'File'),
+					line: Object.prototype.hasOwnProperty.call(formats, origin.input)
+						? t(
+								'thematiq',
+								'uploaded as {format}',
+								{ format: formats[origin.input] },
+								undefined,
+								{ escape: false },
+							)
+						: t('thematiq', 'uploaded as a file'),
+				}
+			}
+			return { column: '—', line: '' }
+		}
+
 		function renderCustomSetList(listEl, sets) {
 			listEl.replaceChildren()
 			if (sets.length === 0) {
 				var empty = document.createElement('tr')
 				var none = document.createElement('td')
-				none.colSpan = 4
+				none.colSpan = 5
 				none.className = 'settings-hint'
 				none.textContent = t(
 					'thematiq',
@@ -8513,17 +8556,31 @@
 					nameText.appendChild(nameSpan)
 					var metaLine = document.createElement('span')
 					metaLine.className = 'nldesign-custom-set-meta'
-					if (set.version) {
+					var made = customSetOrigin(set)
+					if (set.version || made.line) {
 						var versionSpan = document.createElement('span')
 						versionSpan.className = 'nldesign-custom-set-version'
-						versionSpan.textContent = t('thematiq', 'v{version}', {
-							version: set.version,
-						})
+						versionSpan.textContent = set.version
+							? (made.line
+									? t('thematiq', 'v{version}, {origin}', {
+											version: set.version,
+											origin: made.line,
+										}, undefined, { escape: false })
+									: t('thematiq', 'v{version}', {
+											version: set.version,
+										}))
+							: made.line.charAt(0).toUpperCase() + made.line.slice(1)
 						metaLine.appendChild(versionSpan)
 					}
 					nameText.appendChild(metaLine)
 					nameCell.append(swatch, nameText)
 					row.appendChild(nameCell)
+
+					// Made from: File, Colours or Gallery (TqUploadSet).
+					var madeCell = document.createElement('td')
+					madeCell.className = 'nldesign-custom-set-origin'
+					madeCell.textContent = made.column
+					row.appendChild(madeCell)
 
 					// Three states, in order of what the admin most needs to know:
 					// a set that never defines the vocabulary is broken in a way no

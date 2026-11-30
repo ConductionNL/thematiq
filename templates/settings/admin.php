@@ -1826,13 +1826,14 @@ if ($_['mockUi'] === true) {
 							<thead>
 								<tr>
 									<th scope="col"><?php p($l->t('Token set')); ?></th>
+									<th scope="col"><?php p($l->t('Made from')); ?></th>
 									<th scope="col"><?php p($l->t('Contrast')); ?></th>
 									<th scope="col"><?php p($l->t('Used')); ?></th>
 									<th scope="col"><span class="hidden-visually"><?php p($l->t('Actions')); ?></span></th>
 								</tr>
 							</thead>
 							<tbody id="nldesign-custom-set-list" class="nldesign-custom-set-list">
-								<tr><td colspan="4" class="settings-hint"><?php p($l->t('Loading custom token sets…')); ?></td></tr>
+								<tr><td colspan="5" class="settings-hint"><?php p($l->t('Loading custom token sets…')); ?></td></tr>
 							</tbody>
 						</table>
 					</div>
