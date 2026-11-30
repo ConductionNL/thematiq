@@ -81,6 +81,10 @@ tour)
 	;;
 *)
 	api -X PUT "$BASE/ocs/v2.php/cloud/users/$NC_USER?format=json" -d 'key=language' -d 'value=en'
+	# The boards write dates day first ("2 March", "7 Oct 2026, 14:12"): the
+	# admin pages format dates in the user's Nextcloud locale, so the measuring
+	# user gets British English as locale (the language stays "en").
+	api -X PUT "$BASE/ocs/v2.php/cloud/users/$NC_USER?format=json" -d 'key=locale' -d 'value=en_GB'
 	# The boards draw the measuring user as Pieter Jansen, Communications
 	# adviser: TqLayout's workplace bar shows the name and the profile role, and
 	# a shorter name leaves room the board's bar does not have.
