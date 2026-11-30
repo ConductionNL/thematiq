@@ -737,13 +737,13 @@
 	   cobalt (solved for #21468B, lands on #2C4A80). */
 	--nldesign-color-header-background: var(--c-white);
 	--nldesign-color-header-text: var(--c-cobalt-700);
-	--nldesign-header-border-bottom: 1px solid var(--c-cobalt-100);
+	/* cobalt-100 as a literal: a composite value keeps no var() through the token converters. */
+	--nldesign-header-border-bottom: 1px solid #DCE3F0;
 	--nldesign-header-icon-filter: brightness(0) saturate(100%) invert(23%) sepia(89%) saturate(530%) hue-rotate(181deg) brightness(90%) contrast(88%);
 	--nldesign-color-nav-background: var(--c-white);
 	--nldesign-logo-url: url('../../img/logos/conduction-new.svg');
 	--nldesign-logo-width: 142px;
 	--nldesign-emblem-url: url('../../img/logos/conduction-new-emblem.svg');
-	--nldesign-emblem-grey-url: url('../../img/logos/conduction-new-emblem-grey.svg');
 
 	/* Rules and control edges. cobalt-100 is the site's rule; a control edge
 	   takes cobalt-400 because fields also sit on the cobalt-50 workspace,
@@ -855,7 +855,7 @@
 	--nl-color-grey-text: var(--c-cobalt-700);
 
 	/* Login: the emblem as a quiet watermark, the card on the brand shadow. */
-	--nldesign-login-watermark-image: var(--nldesign-emblem-grey-url);
+	--nldesign-login-watermark-image: url('../../img/logos/conduction-new-emblem-grey.svg');
 	--nldesign-login-card-shadow-color: rgba(33, 70, 139, 0.1);
 	--nldesign-component-login-box-border-color: var(--c-cobalt-100);
 	--nldesign-component-login-box-border-radius: var(--radius-lg);

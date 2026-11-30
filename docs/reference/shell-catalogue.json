@@ -1,6 +1,6 @@
 {
     "version": 1,
-    "generated_from": "sets:1d83ad9d88cd80f3",
+    "generated_from": "sets:76bc8885b51d0717",
     "sets": [
         {
             "id": "amsterdam",
@@ -944,6 +944,7 @@
                 "font-weight-default": "400",
                 "font-weight-element": "500",
                 "font-weight-heading": "700",
+                "header-border-bottom": "1px solid #DCE3F0",
                 "header-icon-filter": "brightness(0) saturate(100%) invert(23%) sepia(89%) saturate(530%) hue-rotate(181deg) brightness(90%) contrast(88%)",
                 "header-link-color": "#152D5C",
                 "hero-background-color": "#21468B",
@@ -1022,7 +1023,7 @@
                     "color-nav-text": "#DCE3F0",
                     "color-placeholder-dark": "#1B3A75",
                     "color-placeholder-light": "#152D5C",
-                    "color-primary-light-hover": "#152D5C",
+                    "color-primary-light-hover": "#13294F",
                     "color-primary-light-text": "#DCE3F0",
                     "color-primary-text": "#0A172F",
                     "color-success": "#7DAA7C",
