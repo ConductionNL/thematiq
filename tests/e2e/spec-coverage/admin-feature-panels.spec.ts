@@ -127,7 +127,7 @@ test.describe('admin panels for the market-gap wave features', () => {
 		await openPanel(page, 'log')
 		const table = page.locator('#nldesign-audit-table')
 		await expect(table).toBeVisible()
-		// The columns of the TqLogboek board.
+		// The columns of the TqLog board.
 		for (const header of ['Time', 'Who', 'Action', 'From', 'To', 'Changed']) {
 			await expect(table.locator('thead')).toContainText(header)
 		}

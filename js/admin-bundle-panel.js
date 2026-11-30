@@ -1,5 +1,5 @@
 /**
- * Configuration bundle (the TqBundel board), the panel of the Theming page at
+ * Configuration bundle (the TqBundle board), the panel of the Theming page at
  * #bundle. It reads the bundle the export endpoint would download and lists
  * what is in it; the header's Download configuration and Upload configuration
  * press the buttons js/admin.js wires.

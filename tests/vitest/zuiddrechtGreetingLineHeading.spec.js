@@ -4,7 +4,7 @@
  *
  * The set holds the greeting heading on the page ground at 32px (DqDashboard),
  * but a heading with the greeting on a line under it keeps its own 26px
- * (LpVandaag), and a header on its own band keeps the library's 22px
+ * (LpToday), and a header on its own band keeps the library's 22px
  * (LpDemoKcc).
  *
  * @spec openspec/specs/zuiddrecht-token-set/spec.md

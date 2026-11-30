@@ -145,7 +145,7 @@ manifest when present, else `unversioned`), the active design system id, the gen
 timestamp (ISO 8601, UTC), and `overridesHash` — the SHA-256 hex digest of the canonicalized
 custom-overrides declaration list (sorted `name: value` lines, empty overrides hashing the empty
 canonical form), and `overridesCount`, the number of custom overrides the report counted (the
-"Own adjustments" row TqContrastrapport draws). Given identical configuration and an identical clock, regeneration MUST be
+"Own adjustments" row TqContrastReport draws). Given identical configuration and an identical clock, regeneration MUST be
 byte-identical (same determinism discipline as `token-set-contrast-audit`'s shipped report).
 
 #### Scenario: Metadata identifies the audited configuration

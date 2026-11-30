@@ -1000,7 +1000,7 @@
 				'--prev-radius-pill': read('--border-radius-pill', '999px'),
 				// The page background BEHIND the content container — visible in
 				// the gap around it: the set's workspace surface when it has
-				// one (Zuiddrecht's grey, as TqComponenten draws it), else the
+				// one (Zuiddrecht's grey, as TqComponents draws it), else the
 				// plain colour.
 				'--prev-plain': read(
 					'--nldesign-component-content-surface-background-color',
@@ -3301,7 +3301,7 @@
 				+ escapeHtml(t('thematiq', 'Opacity'))
 				+ '</span>'
 				// The slider repeats the percent field beside it: one control for
-				// keyboard and screen reader users, as TqComponenten draws it.
+				// keyboard and screen reader users, as TqComponents draws it.
 				+ '<input type="range" class="nldesign-color-alpha" min="0" max="100" step="1" aria-hidden="true" tabindex="-1" data-token="'
 				+ escapeHtml(name)
 				+ '" value="'
@@ -5240,7 +5240,7 @@
 				],
 				t('thematiq', 'Choose and upload file'),
 				chooseFile,
-				// The board's upload icon (TqOverridesUploaden).
+				// The board's upload icon (TqUploadOverrides).
 				'M9,10V16H15V10H19L12,3L5,10H9M12,5.8L14.2,8H13V14H11V8H9.8L12,5.8M19,18H5V20H19V18Z',
 			)
 		}
@@ -6058,7 +6058,7 @@
 		}
 
 		// Build one labelled checkbox per app; checked means "themed".
-		// TqMerkPerApp draws the list open: a search field, the apps in three
+		// TqBrandPerApp draws the list open: a search field, the apps in three
 		// columns (the first 16, by name), and under it how many are shown and
 		// how many follow the house style, with Show more. The checkbox data
 		// model (one input[data-app-id] per app, checked === themed) is what
@@ -6303,7 +6303,7 @@
 			saveBtn.addEventListener('click', saveGroupTheming)
 		}
 
-		// An inline 18 px icon, as the TqGroepen board draws its row buttons.
+		// An inline 18 px icon, as the TqGroups board draws its row buttons.
 		function groupIcon(d) {
 			var ns = 'http://www.w3.org/2000/svg'
 			var svg = document.createElementNS(ns, 'svg')
@@ -6350,7 +6350,7 @@
 				var rowEl = document.createElement('tr')
 				rowEl.className = 'nldesign-group-theming-row'
 
-				// A saved row names its group as text, as the TqGroepen board draws
+				// A saved row names its group as text, as the TqGroups board draws
 				// it (name over its id); only a row added in this session picks one.
 				var groupSelect = row.isNew === true
 					? document.createElement('select')
@@ -6430,7 +6430,7 @@
 				})
 
 				// The row's other actions behind one menu button, as the
-				// TqGroepen board draws it; Remove mapping is its item.
+				// TqGroups board draws it; Remove mapping is its item.
 				var menuToggle = document.createElement('button')
 				menuToggle.type = 'button'
 				menuToggle.className =
@@ -6589,7 +6589,7 @@
 		}
 
 		// The allowed sets of a delegated row as pills under its toggle
-		// (TqGroepen); a locked row shows none.
+		// (TqGroups); a locked row shows none.
 		// openspec/specs/per-group-theming/spec.md
 		function renderAllowedPills(index, rowEl) {
 			var list = rowEl.querySelector('.nldesign-group-theming-allowed')
@@ -7138,7 +7138,7 @@
 		}
 
 		/**
-		 * The table of the tokens an upload reports on (TqSetUploaden): the token as the file
+		 * The table of the tokens an upload reports on (TqUploadSet): the token as the file
 		 * names it and what thematiq reports.
 		 *
 		 * @param {Array<{token: string, reason: string}>} rows The rows.
@@ -7169,7 +7169,7 @@
 		}
 
 		/**
-		 * A stored upload as the TqSetUploaden board draws it: the Uploaded pill with the file and
+		 * A stored upload as the TqUploadSet board draws it: the Uploaded pill with the file and
 		 * its package version, what was saved, the notices while reading, the warning pills and
 		 * the deprecations the file names.
 		 *
@@ -7392,7 +7392,7 @@
 		}
 
 		/**
-		 * A refused upload as the TqSetUploaden board draws it: Refused file, the file and its
+		 * A refused upload as the TqUploadSet board draws it: Refused file, the file and its
 		 * status with Nothing was saved, the reason, and the tokens the response names.
 		 *
 		 * @param {object} model The model from ThematiqUploadResult.refused().
@@ -7899,7 +7899,7 @@
 		}
 
 		/**
-		 * The brand picker after a multi-brand upload, as the TqMerkenKiezen board
+		 * The brand picker after a multi-brand upload, as the TqChooseBrands board
 		 * draws it (openspec/specs/multi-brand-token-sources): a dialog with one
 		 * labelled checkbox per brand, all ticked, with its token count and group.
 		 * Import repeats the upload with the chosen brands; Cancel, Escape and
@@ -8678,7 +8678,7 @@
 				})
 		}
 
-		// As TqEigenSets draws it: the admin dialog with the panel as eyebrow,
+		// As TqOwnSets draws it: the admin dialog with the panel as eyebrow,
 		// the set in the title and a red Delete token set, like Delete font.
 		function deleteCustomSet(id, name) {
 			var frame = window.ThematiqAdminDialog
@@ -9077,7 +9077,7 @@
 		}
 
 		/**
-		 * A font as the TqLettertypen board draws it: its name and where it
+		 * A font as the TqFonts board draws it: its name and where it
 		 * comes from, a sample in the font, its licence, what it does now, and
 		 * what can be done with it. Text only, never markup.
 		 *
@@ -9534,7 +9534,7 @@
 					restoreBtn.type = 'button'
 					restoreBtn.className = 'nldesign-audit-restore'
 					restoreBtn.title = t('thematiq', 'Restore')
-					// The icon inline, as the TqLogboek board draws its row button.
+					// The icon inline, as the TqLog board draws its row button.
 					var restoreSvg = document.createElementNS(
 						'http://www.w3.org/2000/svg',
 						'svg',
@@ -9622,6 +9622,55 @@
 		}
 
 		/**
+		 * The name a setting has on the page, for a field of a version preview
+		 * (ThemeVersionRestoreService); an unknown field keeps its key.
+		 *
+		 * @param {string} field The field.
+		 * @return {string} The label.
+		 */
+		function versionFieldLabel(field) {
+			var labels = {
+				tokenSet: t('thematiq', 'Token set'),
+				hideSlogan: t('thematiq', 'Hide the Nextcloud slogan'),
+				showMenuLabels: t(
+					'thematiq',
+					'Show text labels in app menu (hide icons)',
+				),
+				primaryDrivesComponents: t(
+					'thematiq',
+					'Primary colour drives the components',
+				),
+				upstreamFreshnessEnabled: t(
+					'thematiq',
+					'Check daily for new tokens (via api.github.com)',
+				),
+				disabledApps: t('thematiq', 'Theme per app'),
+				scheduledSwitches: t('thematiq', 'Scheduled switches'),
+				emailFooter: t('thematiq', 'Email footer'),
+			}
+			return Object.prototype.hasOwnProperty.call(labels, field)
+				? labels[field]
+				: field
+		}
+
+		/**
+		 * A value of a version preview as people read it: the email footer by
+		 * its organisation name, anything else as the log shows it.
+		 *
+		 * @param {string} field The field.
+		 * @param {*} value The value.
+		 * @return {string} The value.
+		 */
+		function versionFieldValue(field, value) {
+			if (field === 'emailFooter' && value !== null && typeof value === 'object') {
+				return typeof value.orgName === 'string' && value.orgName !== ''
+					? value.orgName
+					: '—'
+			}
+			return auditFormat.formatAuditValue(value)
+		}
+
+		/**
 		 * Describe a version preview for the dialog: the changes as lines, and
 		 * the fonts that are no longer uploaded.
 		 *
@@ -9632,14 +9681,23 @@
 		function describeVersionPreview(preview) {
 			var lines = []
 			;(preview.changes || []).forEach(function (change) {
+				if (change.field === 'customOverridesCss') {
+					lines.push(
+						t(
+							'thematiq',
+							'Custom token overrides: the ones of this version replace the current ones',
+						),
+					)
+					return
+				}
 				lines.push(
 					t(
 						'thematiq',
 						'{field}: {from} becomes {to}',
 						{
-							field: change.field,
-							from: auditFormat.formatAuditValue(change.from),
-							to: auditFormat.formatAuditValue(change.to),
+							field: versionFieldLabel(change.field),
+							from: versionFieldValue(change.field, change.from),
+							to: versionFieldValue(change.field, change.to),
 						},
 						undefined,
 						{ escape: false },
@@ -9685,7 +9743,7 @@
 		}
 
 		/**
-		 * Restore this version? (the TqVersieHerstellen board): what changes, the
+		 * Restore this version? (the TqRestoreVersion board): what changes, the
 		 * fonts that stay on the default, and that restoring is itself a version.
 		 * Nothing is written until Restore version is pressed.
 		 *
@@ -9939,7 +9997,7 @@
 		}
 
 		/**
-		 * The scheduled switches panel (TqWissels): status, cron warning, plan form and
+		 * The scheduled switches panel (TqSwitches): status, cron warning, plan form and
 		 * the list with a cancel button per switch. Times are entered and
 		 * shown in the browser's time zone and sent as UTC.
 		 *
@@ -9965,7 +10023,7 @@
 
 			/**
 			 * The line under Now active while no switch runs: what the next
-			 * planned switch does, as TqWissels writes it, or that none runs.
+			 * planned switch does, as TqSwitches writes it, or that none runs.
 			 *
 			 * @param {object} status The switch status.
 			 * @param {Array<object>} switches The switches.
@@ -10146,7 +10204,7 @@
 					var set = document.createElement('span')
 					set.className = 'thematiq-switches-panel__set'
 					// The set's own primary colour before its name, as the
-					// TqWissels board draws it.
+					// TqSwitches board draws it.
 					var swatch = document.createElement('span')
 					swatch.className = 'thematiq-switches-panel__swatch'
 					swatch.setAttribute('aria-hidden', 'true')
@@ -10183,7 +10241,7 @@
 						state.appendChild(reason)
 					}
 					// The row's actions behind one menu button, as the
-					// TqWissels board draws it; Cancel switch is its item.
+					// TqSwitches board draws it; Cancel switch is its item.
 					var actions = document.createElement('td')
 					actions.className = 'thematiq-token-sets__actions'
 					var toggle = document.createElement('button')

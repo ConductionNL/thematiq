@@ -2,7 +2,7 @@
  * @vitest-environment jsdom
  *
  * The environment marker panel (js/admin-environment-panel.js, the
- * TqOmgevingsmarkering board): the template's line in the header; the head's
+ * TqEnvironmentMarker board): the template's line in the header; the head's
  * Documentation link stays in the head and the panel adds no action of its own.
  *
  * SPDX-License-Identifier: EUPL-1.2

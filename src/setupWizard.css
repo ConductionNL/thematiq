@@ -91,6 +91,6 @@
 .cn-dialog-board .dialog__actions button.tq-setup__close { height: 40px; padding: 0 16px; border: 1px solid var(--color-border-maxcontrast); border-radius: var(--cn-board-control-radius, 8px); background: transparent; color: var(--color-main-text); font-size: 14px; font-weight: 600; }
 .cn-dialog-board .dialog__actions button.tq-setup__close:hover { background: var(--color-background-hover); }
 
-/* TqSetupKlaar: Close beside the walkthrough, no Back after Apply, the chevron after the label. */
+/* TqSetupDone: Close beside the walkthrough, no Back after Apply, the chevron after the label. */
 .cn-dialog-board:has([data-step-id="done"] .tq-setup__step) [data-testid="cn-wizard-back"] { display: none; }
 .cn-dialog-board:has([data-step-id="done"] .tq-setup__step) [data-testid="cn-wizard-next"] .button-vue__wrapper { flex-direction: row-reverse; }

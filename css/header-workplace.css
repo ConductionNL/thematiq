@@ -10,7 +10,7 @@
  * block and the administrator left the choice to the theme. A set that names
  * nothing never loads it, so its top bar is Nextcloud's own.
  *
- * WHAT IT DRAWS (the DqKop board). No wordmark and no current-app name in
+ * WHAT IT DRAWS (the DqHeader board). No wordmark and no current-app name in
  * the bar: the app's brand block (drawn by the app at the start of the bar)
  * or its navigation carries the brand. Then the app grid button, the search
  * field centred in the bar, and at the end the bell, the contacts menu, a
@@ -48,7 +48,7 @@ body:not(#body-login) #header .header-start {
 
 /* Until the brand block is drawn, on every page: Nextcloud's logo and the
  * app's name in bold, a hairline, then the apps grid, as MlHeader, ClWeek,
- * TbBoard and DqKop draw the bar's start. The name is Nextcloud's own, so it
+ * TbBoard and DqHeader draw the bar's start. The name is Nextcloud's own, so it
  * is translated and read out as before. The rules step back once
  * js/header-brand.js put the block in the bar (`data-thematiq-brand`), and
  * while the bar holds an older nextcloud-vue's own brand
@@ -219,7 +219,7 @@ body:not(#body-login) #header:has(.thematiq-app-pins__pin) {
 }
 
 /* With the names next to the pinned apps (menu.topBarTitles), the field is
- * 352px at most, as DqKop draws it with titles in the bar. */
+ * 352px at most, as DqHeader draws it with titles in the bar. */
 body:not(#body-login)
 	#header:has(.thematiq-app-pins__pin[data-thematiq-titled])
 	.unified-search-menu {
@@ -559,7 +559,7 @@ body:not(#body-login) #header .thematiq-quick-add__button {
 	padding: 0;
 	border: 0;
 	border-radius: var(--thematiq-icon-radius, 22px);
-	/* DqKop, MlInbox, ClWeek, TbBoard: the one filled circle of the bar, in
+	/* DqHeader, MlInbox, ClWeek, TbBoard: the one filled circle of the bar, in
 	   the primary's light tint, the plus in its text colour. */
 	background: var(--color-primary-element-light);
 	color: var(--color-primary-element-light-text) !important;
@@ -746,7 +746,7 @@ body:not(#body-login)
 	}
 }
 
-/* A phone (board LpMobiel, 390px): the bar keeps one row inside the screen.
+/* A phone (board LpMobile, 390px): the bar keeps one row inside the screen.
  * The brand block loses its caption, and below 420px its words, so the bell,
  * the contacts menu and the avatar no longer push the page sideways. */
 @media (max-width: 512px) {
