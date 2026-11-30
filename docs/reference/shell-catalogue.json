@@ -1,6 +1,6 @@
 {
     "version": 1,
-    "generated_from": "sets:70a7da46d8aa8351",
+    "generated_from": "sets:a4f656aea95ecb37",
     "sets": [
         {
             "id": "amsterdam",
@@ -5122,6 +5122,7 @@
                 "component-button-border-radius": "4px",
                 "component-form-select-border-radius": "4px",
                 "component-header-color": "#00526e",
+                "component-login-box-border-radius": "8px",
                 "component-table-header-background-color": "transparent",
                 "component-table-header-color": "#757575",
                 "component-table-header-font-weight": "400",

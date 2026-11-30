@@ -2,7 +2,7 @@
 
 # KVK
 
-Token set `kvk`: 1283 declared by this set, 122 from the defaults layer.
+Token set `kvk`: 1284 declared by this set, 122 from the defaults layer.
 
 Contrast: primary text on primary 8.63:1, primary on background 7.51:1 (pass).
 
@@ -21,6 +21,7 @@ Every value in this set is KVK's own, verbatim from `@nl-design-system-community
 | Badges and counters | `basis.color.highlight.bg-default` on `basis.color.default.color-default` | `#ff9300`, `#343434` | kvk/Kop: the notification count is `#ff9300` with dark text. |
 | Page background and hover wash | `basis.color.default.bg-subtle` | `#efefef` | kvk/Dashboard and kvk/DqWerkvoorraad: the page is `#efefef` under white cards. Upstream's own subtle wash for these, `action-1.bg-subtle`, is magenta-tinted (`#f4edf4`); with petrol as the primary it is replaced by the neutral step. In the dark the page takes the workspace colour (`css/token-overrides/kvk.css`). |
 | Control radius | `basis.border-radius.sm` | `4px` | kvk.nl: buttons and the cookie dialog have a 4px radius. kvk/Kop: buttons and the search field are 4px; cards keep `basis.border-radius.default`, 8px. The role layer's `--tilburg-border-radius-md` (8px) would otherwise reach buttons, text fields and selects, so their component radii are pinned too. |
+| Login card radius | `basis.border-radius.md` | `8px` | kvk/SignIn and kvk/Dashboard draw cards at 8px and fields at 4px. With the control radius at 4px the classic login card would follow it to 4px, and the workplace login card falls back to Nextcloud's large container radius (16px), which looked rounder than the board on `/login` (Ruben, 30 Nov). The card is pinned to the upstream 8px. |
 
 **Where this departs from upstream's names.** Upstream's `basis.color.selected` is magenta (`#aa418c`). Nextcloud has one primary element colour for selection, focus and checked controls, and both kvk.nl and the boards draw those petrol. The set follows them and keeps magenta for the main button and the start of the band.
 
@@ -1063,6 +1064,7 @@ Every value in this set is KVK's own, verbatim from `@nl-design-system-community
 | `--nldesign-brand-stripe-height` | `6px` | | this set | |
 | `--nldesign-brand-stripe-image` | `linear-gradient(90deg, #aa418c, #ff9300)` | | this set | |
 | `--nldesign-component-header-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%2300526e%22%2F%3E%3C%2Fsvg%3E) `#00526e` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%2391e3ff%22%2F%3E%3C%2Fsvg%3E) `#91e3ff` | this set | |
+| `--nldesign-component-login-box-border-radius` | `8px` | | this set | |
 | `--tilburg-border-radius-lg` | `16px` | | this set | |
 | `--tilburg-border-radius-md` | `8px` | | this set | |
 | `--tilburg-border-radius-round` | `999px` | | this set | |

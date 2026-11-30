@@ -1292,6 +1292,7 @@
 	--nldesign-component-badge-color: #343434;
 	--nldesign-component-header-color: #00526e;
 	--nldesign-border-radius: 4px;
+	--nldesign-component-login-box-border-radius: 8px;
 	--nldesign-brand-stripe-image: linear-gradient(90deg, #aa418c, #ff9300);
 	--nldesign-brand-stripe-height: 6px;
 	--nldesign-brand-stripe-color-1: #aa418c;
