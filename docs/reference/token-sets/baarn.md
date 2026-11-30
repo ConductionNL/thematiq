@@ -214,11 +214,11 @@ Contrast: primary text on primary 4.59:1, primary on background 4.17:1 (pass).
 
 | Token | Value | Dark mode | Source | Paints |
 |---|---|---|---|---|
-| `--nldesign-border-radius` | `4px` | | this set | Border radius element, Button corner, Input border width, Select corner, Text input corner |
-| `--nldesign-border-radius-large` | `4px` | | this set | Container radius |
+| `--nldesign-border-radius` | `0px` | | this set | Border radius element, Button corner, Input border width, Select corner, Text input corner |
+| `--nldesign-border-radius-large` | `0px` | | this set | Container radius |
 | `--nldesign-border-radius-pill` | `100px` | | this set | Badge shape, Border radius pill |
-| `--nldesign-border-radius-rounded` | `4px` | | this set | Border radius rounded |
-| `--nldesign-border-radius-small` | `2px` | | this set | Border radius small |
+| `--nldesign-border-radius-rounded` | `0px` | | this set | Border radius rounded |
+| `--nldesign-border-radius-small` | `0px` | | this set | Border radius small |
 | `--nldesign-component-badge-border-radius` | `var(
 		--nldesign-border-radius-pill
 	)` | | defaults | |
