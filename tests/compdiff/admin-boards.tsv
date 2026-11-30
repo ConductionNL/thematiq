@@ -15,7 +15,7 @@ TqAiAssistant	/settings/admin/theming#assistant	--lang	en	--ds	zuiddrecht
 TqSwitches	/settings/admin/theming#switches	--lang	en	--ds	zuiddrecht
 TqGallery	/settings/admin/theming#gallery	--lang	en	--ds	zuiddrecht
 TqOwnSets	/settings/admin/theming#own-sets	--lang	en	--ds	zuiddrecht	--steps	[{"click":"#nldesign-custom-token-sets button[aria-label^=\"Actions for Zuiddrecht koningsdag\"]"},{"click":".nldesign-custom-set-menu:not([hidden]) button.nldesign-btn--danger"},{"waitFor":"#thematiq-delete-custom-set-dialog"},{"wait":800}]
-TqGroups	/settings/admin/theming#groups	--lang	en	--ds	zuiddrecht
+TqGroups	/settings/admin/theming#groups	--lang	en	--ds	zuiddrecht	--steps	[{"click":"#nldesign-group-theming-add"},{"type":"#nldesign-group-theming-list .nldesign-group-theming-row--new input[role=combobox]","value":"afdeli"},{"wait":800}]
 TqBrandPerApp	/settings/admin/theming#brands	--lang	en	--ds	zuiddrecht
 TqEmailDocuments	/settings/admin/theming#email	--lang	en	--ds	zuiddrecht
 TqOwnTokens	/settings/admin/theming#own-tokens	--lang	en	--ds	zuiddrecht
