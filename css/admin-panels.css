@@ -4816,6 +4816,38 @@ html[data-thematiq-open-panel]
 	line-height: 1.5;
 }
 
+/* TqTokenSet: the "in use, nobody confirmed" notice as a bordered warning box. */
+#nldesign-settings
+	.thematiq-panel
+	.thematiq-set-panel__licences
+	.nldesign-set-licences-awaiting:not([hidden]) {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 12px 14px;
+	border: 1px solid color-mix(in srgb, var(--color-warning) 45%, var(--color-main-background));
+	border-radius: 8px;
+	background: color-mix(in srgb, var(--color-warning) 12%, var(--color-main-background));
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+#nldesign-settings
+	.thematiq-panel
+	.thematiq-set-panel__licences
+	.nldesign-set-licences-awaiting
+	p {
+	margin: 0;
+}
+
+#nldesign-settings
+	.thematiq-panel
+	.thematiq-set-panel__licences
+	.nldesign-set-licences-awaiting
+	a {
+	font-weight: 600;
+}
+
 /* A header button's menu (ThematiqPanels.menu). */
 :is(#thematiq-page-header, .thematiq-tab-actions) .thematiq-page-header__menu-wrap {
 	position: relative;
