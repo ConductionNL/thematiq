@@ -19,7 +19,9 @@
 #                    jongerenraad" with an incomplete-set and a contrast
 #                    warning (TqTokensetToepassen), and a version naming a
 #                    heading font that is no longer uploaded
-#                    (TqVersieHerstellen). Run before runall.sh.
+#                    (TqVersieHerstellen), and background jobs on Cron after
+#                    one real run of the switch job (TqWissels). Run before
+#                    runall.sh.
 #   seed.sh font     an uploaded font "Zuiddrecht Text" (TqLettertypen). An
 #                    uploaded font becomes the body face of EVERY page, so it
 #                    skews every other board: measure TqLettertypen on its own.
@@ -276,5 +278,18 @@ PY
 	json group-theming "$mapping"
 	api -X DELETE "$BASE/index.php/apps/thematiq/settings/fonts/custom-zuiddrecht-sans"
 	json group-theming "$mapping"
+	# TqWissels draws Background jobs on Cron with the time of the last run.
+	# The switch job really runs once: in AJAX mode every cron.php request
+	# runs one job, so the seed asks until the job reports its run, then sets
+	# the mode to cron as Basic settings does.
+	lastrun() {
+		api "$BASE/index.php/apps/thematiq/settings/scheduled-switches" |
+			python3 -c 'import json,sys; print((json.load(sys.stdin).get("status") or {}).get("lastRun") or "")'
+	}
+	for _ in $(seq 1 80); do
+		[ -n "$(lastrun)" ] && break
+		curl -sS -o /dev/null "$BASE/cron.php"
+	done
+	api -X POST "$BASE/ocs/v2.php/apps/provisioning_api/api/v1/config/apps/core/backgroundjobs_mode?format=json" -d 'value=cron'
 	;;
 esac
