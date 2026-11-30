@@ -116,20 +116,18 @@ class Application extends App implements IBootstrap {
 		// problem details). Registered first: Nextcloud runs afterController in
 		// reverse order, so it sees the final response of every other middleware.
 		$context->registerMiddleware(class: ApiContractMiddleware::class);
-		// Load the app's composer autoloader so this app's classes are resolvable
-		// process-wide, not only inside this app's own container — required so a
-		// cross-app event listener (e.g. the OpenRegister federated-config type)
-		// can be constructed by another app's dispatcher. Mirrors hermiq.
+		// Make this app's own classes resolvable process-wide, not only inside
+		// this app's container, so a cross-app event listener (e.g. the
+		// OpenRegister federated-config type) can be constructed by another
+		// app's dispatcher.
 		//
-		// Guarded, because an install without `vendor/` (a git checkout nobody
-		// ran composer in) is legitimate: the app has no runtime composer
-		// dependency and Nextcloud autoloads `lib/` itself. Unguarded, the
-		// include_once logged two warnings on every request that booted the
-		// app (thematiq#266).
-		$autoloader = $this->composerAutoloader();
-		if (is_file($autoloader) === true) {
-			include_once $autoloader;
-		}
+		// NEVER vendor/autoload.php. The app has no runtime composer dependency,
+		// so vendor/ holds development tools whose `files` autoloads declare
+		// global functions on include: on a dev install that put amphp's
+		// Amp\delay() in the process and Mail fatalled on enable. The loader
+		// below maps only OCA\Thematiq\ onto lib/. See OwnClassAutoloader and
+		// openspec/changes/no-vendor-autoload-at-runtime.
+		(new OwnClassAutoloader(libDir: $this->libDirectory()))->register();
 
 		// Health endpoint served by Controller\HealthController, which drives
 		// the AppHost engine by composition — no explicit registration needed.
@@ -204,17 +202,17 @@ class Application extends App implements IBootstrap {
 	}//end register()
 
 	/**
-	 * The path of this app's composer autoloader, which may not exist.
+	 * The directory holding this app's `OCA\Thematiq\` classes.
 	 *
-	 * Its own method so a test can point register() at a missing file.
+	 * Its own method so a test can point register() at a fixture app root.
 	 *
-	 * @return string The absolute path to `vendor/autoload.php`.
+	 * @return string The absolute path to `lib/`.
 	 *
-	 * @spec openspec/specs/prometheus-metrics/spec.md
+	 * @spec openspec/changes/no-vendor-autoload-at-runtime/specs/vendor-isolation/spec.md
 	 */
-	protected function composerAutoloader(): string {
-		return dirname(__DIR__, 2) . '/vendor/autoload.php';
-	}//end composerAutoloader()
+	protected function libDirectory(): string {
+		return dirname(__DIR__);
+	}//end libDirectory()
 
 	/**
 	 * Boot the application.
