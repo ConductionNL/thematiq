@@ -54,7 +54,8 @@
 		// draw where the editor is lent to a panel (css/admin-panels.css).
 		var RESET_ICON_HTML =
 			'<span class="nldesign-reset-icon" aria-hidden="true"></span>'
-			+ '<span class="nldesign-reset-glyph">↺</span>'
+			// The button's aria-label names it; the glyph is decoration.
+			+ '<span class="nldesign-reset-glyph" aria-hidden="true">↺</span>'
 
 		/**
 		 * Show a transient toast, never breaking the flow that raised it.
