@@ -110,6 +110,10 @@ script('thematiq', 'lib/ownComponentFrame');
 if (file_exists(__DIR__ . '/../../js/vendor/codeEditor.js') === true) {
 	script('thematiq', 'vendor/codeEditor');
 }
+script('thematiq', 'admin-core-theming-cards');
+script('thematiq', 'admin-typography-cards');
+style('thematiq', 'admin-typography-cards');
+style('thematiq', 'admin-core-theming-cards');
 script('thematiq', 'playground');
 style('thematiq', 'playground');
 // Nextcloud's own login-page stylesheet, scoped to the playground's login card.
@@ -584,6 +588,109 @@ if ($_['mockUi'] === true) {
 	</p>
 	</div>
 
+	<!-- Name, colour and logo (#nextcloud), as TqAdminNameColourLogo draws it: thematiq's cards over
+	     Nextcloud's own theming values, above Nextcloud's own form. js/admin-tabs.js moves this block in
+	     front of that form and shows both with the tab; js/admin-core-theming-cards.js saves the cards
+	     through Nextcloud's own theming endpoints. -->
+	<?php
+	// phpcs:disable Squiz.NamingConventions.ValidVariableName.NotCamelCaps -- a template reads its parameters from $_.
+	$core = $_['coreTheming'];
+	$follows = $_['coreFollows'] === true;
+	$primaryFact = $core['primary_color'] !== '' ? strtoupper($core['primary_color']) : $l->t('Nextcloud\'s default');
+	if ($follows === true && $core['primary_color'] !== '') {
+		$primaryFact = str_replace('{colour}', strtoupper($core['primary_color']), $l->t('{colour}, from the token set'));
+	}
+	$plainBackground = ($core['backgroundMime'] === 'backgroundColor');
+	$backgroundColour = $core['background_color'] !== '' ? strtoupper($core['background_color']) : $l->t('Nextcloud\'s default');
+	$backgroundFact = $plainBackground === true
+		? str_replace('{colour}', $backgroundColour, $l->t('{colour}, plain, no image'))
+		: str_replace('{colour}', $backgroundColour, $l->t('{colour}, under the background image'));
+	if ($core['logoMime'] === '') {
+		$logoFact = $l->t('Nextcloud\'s own logo');
+	} elseif ($follows === true) {
+		$logoFact = $l->t('The logo of the token set');
+	} else {
+		$logoFact = $l->t('An uploaded logo');
+	}
+	if ($plainBackground === true) {
+		$imageFact = $follows === true ? $l->t('No image, the theme draws the emblem') : $l->t('No image');
+	} elseif ($core['backgroundMime'] === '') {
+		$imageFact = $l->t('Nextcloud\'s own image');
+	} else {
+		$imageFact = $l->t('An uploaded image');
+	}
+	$faviconFact = $core['faviconMime'] !== '' ? $l->t('An uploaded favicon') : $l->t('From the logo, 32 and 180 px');
+	$linkFields = [
+		['name', 'text', $l->t('Name'), $l->t('In the title of every page and in email'), ''],
+		['url', 'url', $l->t('Weblink'), $l->t('Where the logo goes on the login page'), 'https://nextcloud.com'],
+		['slogan', 'text', $l->t('Slogan'), $l->t('Thematiq hides it on the login page'), ''],
+		['privacyUrl', 'url', $l->t('Link to privacy statement'), $l->t('At the bottom of the login page'), ''],
+		['imprintUrl', 'url', $l->t('Link to the imprint'), $l->t('At the bottom of the sign-in page, next to the privacy statement'), ''],
+	];
+	?>
+	<div class="thematiq-core-cards" id="thematiq-core-cards" data-thematiq-core-cards hidden>
+		<section class="thematiq-card thematiq-core-card" id="thematiq-core-links" aria-labelledby="thematiq-core-links-title">
+			<h2 id="thematiq-core-links-title" class="thematiq-card__title"><?php p($l->t('Name and links')); ?></h2>
+			<p class="thematiq-core-card__desc"><?php p($l->t('From Nextcloud itself. Visible to everyone and in the apps on phone and computer.')); ?></p>
+			<form class="thematiq-core-links" id="thematiq-core-links-form" novalidate>
+				<?php foreach ($linkFields as [$key, $type, $label, $hint, $placeholder]): ?>
+					<div class="thematiq-core-links__field thematiq-core-links__field--<?php p($key); ?>">
+						<label for="thematiq-core-<?php p($key); ?>"><?php p($label); ?></label>
+						<input type="<?php p($type); ?>" id="thematiq-core-<?php p($key); ?>" name="<?php p($key); ?>"
+							value="<?php p($core[$key]); ?>" data-saved="<?php p($core[$key]); ?>"
+							placeholder="<?php p($placeholder); ?>" maxlength="<?php p($key === 'name' ? '250' : '500'); ?>"
+							aria-describedby="thematiq-core-<?php p($key); ?>-hint">
+						<span class="thematiq-core-links__hint" id="thematiq-core-<?php p($key); ?>-hint"><?php p($hint); ?></span>
+					</div>
+				<?php endforeach; ?>
+				<div class="thematiq-core-card__actions">
+					<span class="settings-hint" id="thematiq-core-links-status" role="status" aria-live="polite"></span>
+					<button type="submit" class="button primary"><?php p($l->t('Save')); ?></button>
+				</div>
+			</form>
+		</section>
+
+		<section class="thematiq-card thematiq-core-card" id="thematiq-core-images" aria-labelledby="thematiq-core-images-title">
+			<h2 id="thematiq-core-images-title" class="thematiq-card__title"><?php p($l->t('Colours and images')); ?></h2>
+			<p class="thematiq-core-card__desc"><?php
+				p(str_replace('{set}', $_['activeSetName'], $l->t('Thematiq sets these four from the active token set, now {set}. Turn the switch off to choose them yourself.')));
+			?></p>
+			<!-- The same setting as the switch on General; js/admin-core-theming-cards.js keeps the two in step. -->
+			<label class="thematiq-core-switch" for="thematiq-core-follows-mirror">
+				<input type="checkbox" class="thematiq-core-switch__input" role="switch" id="thematiq-core-follows-mirror"
+					<?php if ($follows === true): ?>checked<?php endif; ?>
+					aria-describedby="thematiq-core-follows-mirror-hint">
+				<span class="thematiq-core-switch__text">
+					<strong><?php p($l->t('Keep the Nextcloud theme in line with the set')); ?></strong>
+					<span class="thematiq-core-switch__hint" id="thematiq-core-follows-mirror-hint"><?php
+						p($l->t('Nextcloud\'s logo, colours and favicon follow the set, also on the next change. The old theme stays as a version.'));
+					?></span>
+				</span>
+			</label>
+			<dl class="thematiq-core-facts">
+				<dt><?php p($l->t('Primary colour')); ?></dt>
+				<dd><?php p($primaryFact); ?></dd>
+				<dt><?php p($l->t('Background colour')); ?></dt>
+				<dd><?php p($backgroundFact); ?></dd>
+				<dt><?php p($l->t('Logo')); ?></dt>
+				<dd><?php p($logoFact); ?></dd>
+				<dt><?php p($l->t('Background and login image')); ?></dt>
+				<dd><?php p($imageFact); ?></dd>
+				<dt><?php p($l->t('Favicon')); ?></dt>
+				<dd><?php p($faviconFact); ?></dd>
+			</dl>
+			<p class="thematiq-core-card__note"><?php
+				p($l->t('While the switch is on, Nextcloud\'s fields are locked. A colour you choose here loses to the set on the next change.'));
+			?></p>
+			<div class="thematiq-core-card__buttons">
+				<button type="button" class="button" id="thematiq-core-update-now"><?php p($l->t('Update the Nextcloud theme now')); ?></button>
+				<button type="button" class="button" id="thematiq-core-back-to-standard"><?php p($l->t('Back to standard Nextcloud')); ?></button>
+			</div>
+			<p class="settings-hint" id="thematiq-core-images-status" role="status" aria-live="polite"></p>
+		</section>
+	</div>
+	<?php // phpcs:enable Squiz.NamingConventions.ValidVariableName.NotCamelCaps ?>
+
 	<!-- Layout: the options TqLayout (#layout) borrows while it is open. -->
 	<div class="thematiq-tab" id="thematiq-tab-layout" data-thematiq-tab="layout" role="tabpanel" aria-labelledby="thematiq-tab-button-layout" hidden>
 	<?php // phpcs:disable Squiz.NamingConventions.ValidVariableName.NotCamelCaps,Generic.Files.LineLength -- a template reads its parameters from $_; the options keep their markup. ?>
@@ -817,56 +924,69 @@ if ($_['mockUi'] === true) {
 	<?php // phpcs:disable Squiz.NamingConventions.ValidVariableName.NotCamelCaps,Generic.Files.LineLength -- a template reads its parameters from $_; the options keep their markup. ?>
 	<div class="thematiq-card-grid">
 		<div class="thematiq-card-column">
-			<!-- js/admin-website-lettering.js draws the sizes the active set gives the website. -->
+			<!-- The four cards of TqAdminFonts. js/admin-website-lettering.js fills the lettering table;
+			     js/admin-typography-cards.js fills Typefaces, the Dark variant facts and the Contrast report figures. -->
 			<section class="thematiq-card thematiq-lettering-card" id="thematiq-website-lettering" aria-labelledby="thematiq-lettering-title">
-				<div class="thematiq-card__head">
-					<h2 id="thematiq-lettering-title" class="thematiq-card__title"><?php p($l->t('Website: lettering')); ?></h2>
-					<a class="thematiq-card__link thematiq-lettering__link" target="_blank" rel="noopener noreferrer"><?php p($l->t('In the token set')); ?></a>
+				<h2 id="thematiq-lettering-title" class="thematiq-card__title"><?php p($l->t('Website: lettering')); ?></h2>
+				<span class="thematiq-card__lead"><?php p($l->t('The portaliq website reads these sizes from the token set.')); ?></span>
+				<table class="thematiq-lettering">
+					<thead>
+						<tr>
+							<th scope="col"><?php p($l->t('Role')); ?></th>
+							<th scope="col"><?php p($l->t('Size')); ?></th>
+							<th scope="col"><?php p($l->t('Weight')); ?></th>
+							<th scope="col"><?php p($l->t('Preview')); ?></th>
+						</tr>
+					</thead>
+					<tbody></tbody>
+				</table>
+				<div class="thematiq-typography__foot">
+					<a class="thematiq-lettering__link" target="_blank" rel="noopener noreferrer"><?php p($l->t('In the token set')); ?></a>
 				</div>
-				<span class="thematiq-card__lead"><?php p($l->t('The website reads these sizes from the token set. Drawn here at 60 percent.')); ?></span>
-				<div class="thematiq-lettering"></div>
 			</section>
-			<!-- The ways in to the Fonts panel (#fonts), as TqAdminFonts draws them. -->
-			<section class="thematiq-card thematiq-fonts-card" aria-labelledby="thematiq-fonts-card-title">
-				<div class="thematiq-card__head">
-					<h2 id="thematiq-fonts-card-title" class="thematiq-card__title"><?php p($l->t('Fonts')); ?></h2>
-				</div>
+			<!-- Typefaces: the faces in use, the uploaded fonts and the library, with the ways in to the Fonts panel (#fonts). -->
+			<section class="thematiq-card thematiq-fonts-card" id="thematiq-typefaces" aria-labelledby="thematiq-fonts-card-title">
+				<h2 id="thematiq-fonts-card-title" class="thematiq-card__title"><?php p($l->t('Typefaces')); ?></h2>
 				<span class="thematiq-card__lead"><?php p($l->t('Your own fonts for headings and body text, or a font from the library of approved government typefaces.')); ?></span>
-				<div class="thematiq-card__actions">
+				<dl class="thematiq-typography__facts thematiq-typefaces__facts"></dl>
+				<div class="thematiq-typefaces__uploads" role="list" hidden></div>
+				<div class="thematiq-typography__foot">
 					<a class="button primary" href="#fonts"><?php p($l->t('Upload font')); ?></a>
 					<a class="button" href="#fonts"><?php p($l->t('Manage fonts')); ?></a>
 				</div>
 			</section>
-			<section class="thematiq-card thematiq-dark-card" aria-labelledby="thematiq-dark-title">
-				<div class="thematiq-card__head">
-					<h2 id="thematiq-dark-title" class="thematiq-card__title"><?php p($l->t('Dark variant')); ?></h2>
-					<a class="thematiq-card__link" href="#dark"><?php p($l->t('View and adjust')); ?></a>
-				</div>
-				<!-- Dark mode variants — instance-wide toggle for the generated dark
-				     stylesheets (openspec/specs/dark-mode/spec.md). Never touches the
-				     user's/instance's Nextcloud dark/light/system theme choice; it only
-				     follows whatever Nextcloud itself already decided. -->
-				<div class="nldesign-option">
-					<input type="checkbox"
+			<section class="thematiq-card thematiq-dark-card" id="thematiq-dark-card" aria-labelledby="thematiq-dark-title">
+				<h2 id="thematiq-dark-title" class="thematiq-card__title"><?php p($l->t('Dark variant')); ?></h2>
+				<span class="thematiq-card__lead"><?php p($l->t('Generated from the light tokens of the active set, adjustable per token.')); ?></span>
+				<!-- Dark mode variants: instance-wide toggle for the generated dark stylesheets
+				     (openspec/specs/dark-mode/spec.md). It never touches the Nextcloud dark/light/system
+				     choice; js/admin.js saves it when it changes. -->
+				<label class="thematiq-typography__switch" for="nldesign-dark-variants">
+					<input type="checkbox" role="switch"
 						   name="nldesign-dark-variants"
 						   id="nldesign-dark-variants"
-						   class="thematiq-dark-card__checkbox"
+						   class="thematiq-typography__switch-input"
+						   aria-describedby="nldesign-dark-variants-hint"
 						   <?php if ($_['darkVariantsEnabled'] === true): ?>checked<?php endif; ?>>
-					<label for="nldesign-dark-variants">
-						<?php p($l->t('Enable dark mode variants for the active token set')); ?>
-					</label>
+					<span class="thematiq-typography__switch-text">
+						<strong><?php p($l->t('Turn on the dark variant of the active token set')); ?></strong>
+						<span class="thematiq-typography__hint" id="nldesign-dark-variants-hint"><?php p($l->t('Follows the choice Nextcloud already makes, system, light or dark, and never changes it.')); ?></span>
+					</span>
+				</label>
+				<dl class="thematiq-typography__facts thematiq-dark-card__facts"></dl>
+				<div class="thematiq-typography__foot">
+					<button type="button" class="button primary" id="thematiq-dark-variants-save"><?php p($l->t('Save')); ?></button>
+					<a class="button" href="#dark"><?php p($l->t('View and adjust the dark variant')); ?></a>
 				</div>
-				<p class="settings-hint">
-					<?php p($l->t('When enabled, a generated dark-mode stylesheet follows whichever Nextcloud dark/light/system theme is already active — it never changes your Nextcloud theme choice itself.')); ?>
-				</p>
 			</section>
-			<!-- The way in to the Contrast report panel (#contrast), as TqAdminFonts draws it. -->
-			<section class="thematiq-card thematiq-contrast-card" aria-labelledby="thematiq-contrast-card-title">
-				<div class="thematiq-card__head">
-					<h2 id="thematiq-contrast-card-title" class="thematiq-card__title"><?php p($l->t('Contrast report')); ?></h2>
-				</div>
+			<!-- Contrast report: the four figures of the report, its downloads and the way in to the panel (#contrast). -->
+			<section class="thematiq-card thematiq-contrast-card" id="thematiq-contrast-card" aria-labelledby="thematiq-contrast-card-title">
+				<h2 id="thematiq-contrast-card-title" class="thematiq-card__title"><?php p($l->t('Contrast report')); ?></h2>
 				<span class="thematiq-card__lead"><?php p($l->t('Proof of the colour contrast of the active token set, for the accessibility statement.')); ?></span>
-				<div class="thematiq-card__actions">
+				<dl class="thematiq-contrast-card__figures"></dl>
+				<div class="thematiq-contrast-card__buttons">
+					<button type="button" class="button" data-thematiq-download="markdown"><?php p($l->t('Download as Markdown')); ?></button>
+					<button type="button" class="button" data-thematiq-download="json"><?php p($l->t('Download as JSON')); ?></button>
 					<a class="button" href="#contrast"><?php p($l->t('Open report')); ?></a>
 				</div>
 			</section>

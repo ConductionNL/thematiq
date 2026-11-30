@@ -45,14 +45,14 @@ class LayoutOptionsServiceTest extends TestCase {
 	 *
 	 * @var array<int, string>
 	 */
-	private const SETS_WITH_LAYOUT = ['zuiddrecht', 'wilgenboom', 'vaartveld', 'esdoornveen', 'warmtepompacademie', 'baarn'];
+	private const SETS_WITH_LAYOUT = ['zuiddrecht', 'wilgenboom', 'vaartveld', 'esdoornveen', 'warmtepompacademie', 'conduction-new', 'baarn'];
 
 	/**
 	 * The shipped sets that name one of the newer layout options.
 	 *
 	 * @var list<string>
 	 */
-	private const SETS_WITH_NEWER_DEFAULTS = ['zuiddrecht', 'baarn'];
+	private const SETS_WITH_NEWER_DEFAULTS = ['zuiddrecht', 'conduction-new', 'baarn'];
 
 	/**
 	 * The stored app values, by key.
@@ -268,7 +268,7 @@ class LayoutOptionsServiceTest extends TestCase {
 	}//end testBaarnWearsTheLightLayoutAndTheSoftEntry()
 
 	/**
-	 * Every shipped set but zuiddrecht and baarn resolves the newer options to what
+	 * Every shipped set but zuiddrecht, conduction-new and baarn resolves the newer options to what
 	 * it had before they existed: Nextcloud's navigation width, the default
 	 * selected entry, the stripe in both places, the watermark drawn and
 	 * Nextcloud's own top bar.

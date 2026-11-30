@@ -834,3 +834,53 @@ changed, and show each token's value and reset button without the source column 
 - WHEN compdiff measures the three rows of tests/compdiff/admin-boards.tsv
 - THEN every component of each board MUST pair with the panel, except the drawing of an own
   component, which the panel draws inside its own frame (an iframe) that compdiff does not read
+
+### Requirement: The Name, colour and logo tab is drawn as TqAdminNameColourLogo (REQ-ASET-107)
+The Name, colour and logo tab (`#nextcloud`) MUST open with thematiq's cards of
+TqAdminNameColourLogo above Nextcloud's own theming form. **Name and links** MUST show Nextcloud's
+name, weblink, slogan, privacy statement link and imprint link, each with the hint its board draws,
+and its Save MUST write the changed values through Nextcloud's own theming endpoint, so Nextcloud's
+validation and messages apply. **Colours and images** MUST carry the same "Keep the Nextcloud theme
+in line with the set" switch as General (one setting, both switches show it), the facts its board
+lists (primary colour, background colour, logo, background and login image, favicon) as Nextcloud
+holds them now, "Update the Nextcloud theme now", which applies the active set to Nextcloud's theme
+at once, and "Back to standard Nextcloud", which turns the switch off and puts Nextcloud's own
+colours and images back; name and links stay.
+
+#### Scenario: The tab opens on the cards
+@e2e exclude measured with compdiff against TqAdminNameColourLogo
+- GIVEN the seeded instance of tests/compdiff/seed.sh
+- WHEN compdiff measures the TqAdminNameColourLogo row of tests/compdiff/admin-boards.tsv
+- THEN Name and links and Colours and images MUST pair with their board with no flag
+
+#### Scenario: Saving a link
+- GIVEN an administrator on `/settings/admin/theming#nextcloud`
+- WHEN they fill in Link to the imprint and press Save
+- THEN Nextcloud's `imprintUrl` MUST hold the address
+- AND a value Nextcloud refuses, such as a weblink that is not a URL, MUST show Nextcloud's own message
+
+### Requirement: Lettering and dark variant is drawn as TqAdminFonts (REQ-ASET-108)
+The Lettering and dark variant tab (`#typography`) MUST show the four cards of TqAdminFonts.
+**Website: lettering** MUST list each size the active set gives the portaliq website in a table of
+role, size, weight and a preview in that weight, with "In the token set" at the card's foot.
+**Typefaces** MUST state the face of the headings and of the body text (uploaded, from the library
+or from the token set), the uploaded fonts and the library, list each uploaded font with its file
+facts, its role and Delete (which asks as the Fonts panel does), and lead to the Fonts panel with
+Upload font and Manage fonts. **Dark variant** MUST carry the dark-variants switch with its hint,
+the generator version, how many of the listed colours the dark file adjusts and its contrast
+warnings, Save and "View and adjust the dark variant". **Contrast report** MUST show the colour
+pairs measured, how many meet AA and AAA, when it was measured, the Markdown and JSON downloads and
+Open report.
+
+#### Scenario: The tab opens on the four cards
+@e2e exclude measured with compdiff against TqAdminFonts
+- GIVEN the seeded instance of tests/compdiff/seed.sh
+- WHEN compdiff measures the TqAdminFonts row of tests/compdiff/admin-boards.tsv
+- THEN every card MUST pair with its board with no flag
+- AND the board's uploaded fonts list MUST pair only after `seed.sh font`, which the seed leaves out
+  because an uploaded font becomes the face of every page
+
+#### Scenario: AAA is counted against the stricter threshold
+- GIVEN a contrast report whose pair needs 4.5:1 and reaches 5.6:1
+- WHEN the Contrast report card draws its figures
+- THEN the pair MUST count for AA and not for AAA, which asks 7:1
