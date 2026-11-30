@@ -636,7 +636,12 @@ html[data-thematiq-open-panel]
 	padding: 14px;
 }
 
+#nldesign-settings .thematiq-panel .thematiq-preview-login__form .thematiq-preview__logo {
+	align-self: flex-start;
+}
+
 #nldesign-settings .thematiq-panel .thematiq-preview-login__field {
+	box-sizing: content-box;
 	height: 26px;
 	border: 1px solid var(--color-border-maxcontrast);
 	border-radius: 6px;

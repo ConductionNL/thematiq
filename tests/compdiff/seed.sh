@@ -81,6 +81,11 @@ tour)
 	;;
 *)
 	api -X PUT "$BASE/ocs/v2.php/cloud/users/$NC_USER?format=json" -d 'key=language' -d 'value=en'
+	# The boards draw the measuring user as Pieter Jansen, Communications
+	# adviser: TqLayout's workplace bar shows the name and the profile role, and
+	# a shorter name leaves room the board's bar does not have.
+	api -X PUT "$BASE/ocs/v2.php/cloud/users/$NC_USER?format=json" -d 'key=displayname' --data-urlencode 'value=Pieter Jansen'
+	api -X PUT "$BASE/ocs/v2.php/cloud/users/$NC_USER?format=json" -d 'key=role' --data-urlencode 'value=Communications adviser'
 	api -X DELETE "$BASE/ocs/v2.php/cloud/apps/firstrunwizard?format=json"
 	# Ten external apps: with the installed apps the menu holds more than nine
 	# entries, so it draws the More toggle and the tour its More step.
