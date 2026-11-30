@@ -19,10 +19,28 @@
 #                    uploaded font becomes the body face of EVERY page, so it
 #                    skews every other board: measure TqLettertypen on its own.
 #   seed.sh unfont   removes that font again.
+#   seed.sh tour     resets the apps menu tour for the measuring user, so the
+#                    next waffle click starts it at step 1. Run it before EACH
+#                    TqMenuRondleiding* row (COMPDIFF_HEALTH can run it): a
+#                    measured tour is marked seen, and a tour left halfway
+#                    leaves a progress key that a reset of the seen version
+#                    alone does not clear.
+#
+# The default run also sets the measuring user's language to plain English
+# ("en"). thematiq ships no en_GB catalogue, so for an en_GB user Nextcloud
+# picks thematiq's server-side language from the browser, and compdiff's
+# browser asks for Dutch: the tour, the menu labels and aria-labels such as
+# "Actions for Zuiddrecht koningsdag" then come out in Dutch. The tour boards
+# no longer pair, and TqEigenSets' first click finds nothing.
+#
+# It also fills the apps menu with ten external apps, as the boards draw a full
+# menu. The tour leaves out the steps for parts that are not drawn: with nine
+# apps or fewer there is no More toggle, the tour has six steps instead of
+# seven, and every later tour row lands one step ahead of its board.
 #
 # The font file is a bundled WOFF2 under another name.
 #
-# Usage: BASE=http://localhost:8095 NC_USER=admin NC_PASS=admin tests/compdiff/seed.sh [font|unfont]
+# Usage: BASE=http://localhost:8095 NC_USER=admin NC_PASS=admin tests/compdiff/seed.sh [font|unfont|tour]
 set -euo pipefail
 BASE=${BASE:-http://localhost:8080}
 NC_USER=${NC_USER:-admin}
@@ -39,7 +57,28 @@ font)
 unfont)
 	api -X DELETE "$BASE/index.php/apps/thematiq/settings/fonts/custom-zuiddrecht-text"
 	;;
+tour)
+	for key in apps_menu_walkthrough_seen_version apps_menu_walkthrough_seen_version-progress; do
+		api -X PUT "$BASE/index.php/apps/thematiq/api/preferences/$key" -d 'value='
+	done
+	;;
 *)
+	api -X PUT "$BASE/ocs/v2.php/cloud/users/$NC_USER?format=json" -d 'key=language' -d 'value=en'
+	# Ten external apps: with the installed apps the menu holds more than nine
+	# entries, so it draws the More toggle and the tour its More step.
+	apps='{"settings":{"externalApps":['
+	n=0
+	for app in 'dossiq|Dossiq|Cases and Woo|building' 'pipelinq|Pipelinq|Customer contact|link' \
+		'decidiq|Decidiq|Decision-making|book' 'learniq|Learniq|Education|book' \
+		'portaliq|Portaliq|Website and My environment|globe' 'opencatalogi|Opencatalogi|Publications|news' \
+		'planninq|Planninq|Planning|chart' 'filinq|Filinq|Documents|link' \
+		'integriq|Integriq|Integrations|globe' 'humaniq|Humaniq|People|building'; do
+		IFS='|' read -r id title payoff icon <<<"$app"
+		[ "$n" -gt 0 ] && apps+=','
+		apps+="{\"id\":\"zd-$id\",\"title\":\"$title\",\"payoff\":\"$payoff\",\"url\":\"https://example.org/$id\",\"icon\":{\"library\":\"$icon\"},\"visible\":true,\"order\":$n}"
+		n=$((n + 1))
+	done
+	api -H 'Content-Type: application/json' -X POST "$BASE/index.php/apps/thematiq/app-menu/defaults" -d "$apps]}}" >/dev/null
 	api -X POST "$BASE/index.php/apps/thematiq/settings/tokenset" -d 'tokenSet=zuiddrecht'
 	api -X POST "$BASE/index.php/apps/thematiq/settings/tokensets/from-colours" \
 		--data-urlencode 'name=Zuiddrecht koningsdag' \
