@@ -1,6 +1,6 @@
 /**
  * The version card on thematiq's Theming settings page (first-time-setup REQ-TQFS-012, board
- * TqSetupOpnieuw): the installed version, the first-time setup's state and detail, and Set up again,
+ * TqTheming): the version rows, the first-time setup's state and detail, and Set up again,
  * Apps menu walkthrough and Help us. Set up again loads the wizard bundle and opens it with the stored
  * choices filled in; nothing changes until Apply there. Under a configuration source Set up again is
  * disabled with the note who manages the house style.
@@ -113,6 +113,26 @@
 	}
 
 	/**
+	 * The version rows from the status document: the code's version, the version Nextcloud
+	 * recorded as installed (up to date, or waiting for the upgrade) and Nextcloud's own.
+	 *
+	 * @param {object} status The answer of GET /api/setup/status.
+	 * @return {{version: string, configured: string, nextcloud: string}} The three rows.
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-settings-hint-text
+	 */
+	function versions(status) {
+		var code = status.appVersion || status.version || ''
+		var installed = status.version || ''
+		var configured = '-'
+		if (installed !== '') {
+			configured = installed === code
+				? tr('{version}, up to date', { version: installed })
+				: tr('{version}, waiting for the upgrade', { version: installed })
+		}
+		return { version: code || '-', configured: configured, nextcloud: status.nextcloudVersion || '-' }
+	}
+
+	/**
 	 * Load the wizard bundle once and open it with the stored choices.
 	 *
 	 * @param {object} status The setup status.
@@ -171,7 +191,10 @@
 				return
 			}
 			var lines = describe(status)
-			card.querySelector('.thematiq-version-card__version').textContent = status.version || '-'
+			var rows = versions(status)
+			card.querySelector('.thematiq-version-card__version').textContent = rows.version
+			card.querySelector('.thematiq-version-card__configured').textContent = rows.configured
+			card.querySelector('.thematiq-version-card__nextcloud').textContent = rows.nextcloud
 			card.querySelector('.thematiq-version-card__state').textContent = lines.state
 			card.querySelector('.thematiq-version-card__detail').textContent = lines.detail
 			var managed = source.managed === true
@@ -180,7 +203,7 @@
 		})
 	}
 
-	win.thematiqVersionCard = { describe: describe, init: init }
+	win.thematiqVersionCard = { describe: describe, versions: versions, init: init }
 	if (doc.readyState === 'loading') {
 		doc.addEventListener('DOMContentLoaded', init)
 	} else {

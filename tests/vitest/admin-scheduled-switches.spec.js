@@ -175,6 +175,15 @@ describe('admin.js planned switches', () => {
 		).toContain('last run')
 		expect(
 			document.getElementById('nldesign-scheduled-status').textContent,
+		).toMatch(/^After the switch of .+: koningsdag-oranje until .+, then rijkshuisstijl again\.$/)
+	})
+
+	it('says no switch runs when none is running or planned', async () => {
+		state.switches = state.switches.filter((entry) => entry.status !== 'planned')
+		await load()
+
+		expect(
+			document.getElementById('nldesign-scheduled-status').textContent,
 		).toBe('No switch is running now.')
 	})
 

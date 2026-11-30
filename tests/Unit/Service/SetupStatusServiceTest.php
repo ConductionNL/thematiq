@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Tests\Unit\Service;
 
 use OCA\Thematiq\Service\SetupStatusService;
+use OCP\App\IAppManager;
 use OCP\IConfig;
 use PHPUnit\Framework\TestCase;
 
@@ -62,6 +63,30 @@ class SetupStatusServiceTest extends TestCase {
 			actual: array_keys($status['steps'])
 		);
 	}//end testAFreshInstanceIsDue()
+
+	/**
+	 * The version card's rows: the code's version, the installed version and Nextcloud's major.minor.patch.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-settings-hint-text
+	 *
+	 * @return void
+	 */
+	public function testTheStatusNamesTheCodeAndNextcloudVersions(): void {
+		$config = $this->createMock(originalClassName: IConfig::class);
+		$config->method('getAppKeys')->willReturn(['installed_version']);
+		$config->method('getAppValue')->willReturnCallback(
+			fn (string $app, string $key, $default = '') => (['installed_version' => '1.8.0'][$key] ?? $default)
+		);
+		$config->method('getSystemValueString')->willReturnMap([['version', '', '34.0.6.1']]);
+		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps->method('getAppVersion')->with('thematiq')->willReturn('1.9.0');
+
+		$status = (new SetupStatusService(config: $config, appManager: $apps))->status();
+
+		$this->assertSame(expected: '1.8.0', actual: $status['version']);
+		$this->assertSame(expected: '1.9.0', actual: $status['appVersion']);
+		$this->assertSame(expected: '34.0.6', actual: $status['nextcloudVersion']);
+	}//end testTheStatusNamesTheCodeAndNextcloudVersions()
 
 	/**
 	 * An upgrade from a version that was never configured stores nothing setup reads: due.

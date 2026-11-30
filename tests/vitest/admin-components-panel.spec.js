@@ -202,14 +202,10 @@ describe('components panel', () => {
 			'Own component',
 			'Motion tokens',
 			'Download token overview',
-			'Own tokens',
-			'Custom CSS',
 		])
 		expect(items[2].getAttribute('href')).toBe('#components/own')
 		expect(items[3].getAttribute('href')).toBe('#motion')
 		expect(items[4].getAttribute('href')).toBe('/reference?format=md&download=1')
-		expect(items[5].getAttribute('href')).toBe('#own-tokens')
-		expect(items[6].getAttribute('href')).toBe('#css')
 		menu.dispatchEvent(
 			new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }),
 		)

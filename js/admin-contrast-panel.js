@@ -224,6 +224,20 @@
 	}
 
 	/**
+	 * How many own adjustments the report counted, as the board writes it.
+	 *
+	 * @param {number} [count] The report's overridesCount.
+	 * @return {string} The line.
+	 * @spec openspec/specs/compliance-evidence/spec.md
+	 */
+	function overridesLine(count) {
+		if (!count) {
+			return tr('None')
+		}
+		return count === 1 ? tr('1 token counted') : tr('{count} tokens counted', { count: count })
+	}
+
+	/**
 	 * Draw what the report is about.
 	 *
 	 * @param {HTMLElement} panel The panel.
@@ -241,6 +255,10 @@
 				]
 					|| meta.designSystem
 					|| '',
+			],
+			[
+				tr('Own adjustments'),
+				overridesLine(meta.overridesCount),
 			],
 			[
 				tr('Made'),
