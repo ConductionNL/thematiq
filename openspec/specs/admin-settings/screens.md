@@ -1,7 +1,7 @@
 # Screens
 
-- TqGroepen https://identity.conduction.nl/screens/board?id=thematiq/TqGroepen
-- TqNieuwThema https://identity.conduction.nl/screens/board?id=thematiq/TqNieuwThema
+- TqGroups https://identity.conduction.nl/screens/board?id=thematiq/TqGroups
+- TqNewTheme https://identity.conduction.nl/screens/board?id=thematiq/TqNewTheme
 - TqTheming https://identity.conduction.nl/screens/board?id=thematiq/TqTheming
-- TqTerugNaarNextcloud https://identity.conduction.nl/screens/board?id=thematiq/TqTerugNaarNextcloud
+- TqBackToNextcloud https://identity.conduction.nl/screens/board?id=thematiq/TqBackToNextcloud
 - TqLayout https://identity.conduction.nl/screens/board?id=thematiq/TqLayout

@@ -629,7 +629,7 @@ body:not(#body-login)
 }
 
 /*
- * PINNED APPS (the AppMenuVastzetten and AppMenuLosmaken boards). js/app-menu.js
+ * PINNED APPS (the AppMenuPin and AppMenuUnpin boards). js/app-menu.js
  * puts a `nav.thematiq-app-pins` after the grid button: a 40px square per pinned
  * app, the dashed drop slot with "Drop to pin" while an app is dragged onto the
  * bar, and a chip under the pointer with "Release to remove" while a pin is
@@ -793,7 +793,7 @@ body:not(#body-login) .thematiq-app-pins__ghost > .thematiq-app-pins__hint[hidde
 	box-shadow: none !important;
 }
 
-/* apps-menu-show-titles, board AppMenuZonderTitels: with titles off every app
+/* apps-menu-show-titles, board AppMenuWithoutTitles: with titles off every app
  * entry is its icon alone, centred, 10px by 6px padding round a 44px minimum.
  * The drawn name and payoff leave the layout and the accessibility tree; the
  * entry's aria-label carries the name (js/app-menu.js iconOnly()). Headings,
@@ -845,7 +845,7 @@ body:not(#body-login)
 	display: none;
 }
 
-/* Board AppMenuBalkTitels: with titles in the top bar a pin draws its name
+/* Board AppMenuBarTitles: with titles in the top bar a pin draws its name
  * next to the icon, 14px semibold, cut off with an ellipsis. */
 body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-titled] {
 	justify-content: flex-start;

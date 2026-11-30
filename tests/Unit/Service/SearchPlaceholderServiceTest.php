@@ -131,7 +131,7 @@ class SearchPlaceholderServiceTest extends TestCase {
 	}
 
 	/**
-	 * An app's own text, translated through the app's catalogue (DqKop).
+	 * An app's own text, translated through the app's catalogue (DqHeader).
 	 *
 	 * @return void
 	 */

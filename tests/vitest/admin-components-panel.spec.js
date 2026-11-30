@@ -1,8 +1,8 @@
 /**
  * @vitest-environment jsdom
  *
- * Components and tokens (js/admin-components-panel.js, the TqComponenten and
- * TqEigenComponent boards), the panel at #components: it borrows the
+ * Components and tokens (js/admin-components-panel.js, the TqComponents and
+ * TqOwnComponent boards), the panel at #components: it borrows the
  * overview's selector, preview and token editor, presses the editor's own
  * controls from the header, and opens Your components at #components/own.
  *

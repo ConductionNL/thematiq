@@ -1,5 +1,5 @@
 /**
- * Motion tokens (the TqBeweging board), the panel of the Theming page at #motion.
+ * Motion tokens (the TqMotion board), the panel of the Theming page at #motion.
  * The token editor of the overview is lent to the panel while it is open and shows only
  * its three motion rows (Animation fast, Animation slow, Animation easing) and the switch
  * that unlocks Nextcloud's base tokens, so the rows save exactly as on the overview. The

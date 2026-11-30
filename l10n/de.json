@@ -2292,14 +2292,16 @@
             "Your code reads %n token. A value from the token set is changed at the component or the token itself.",
             "Your code reads %n tokens. A value from the token set is changed at the component or the token itself."
         ],
+        "Custom token overrides: the ones of this version replace the current ones": "Custom token overrides: the ones of this version replace the current ones",
+        "Primary colour drives the components": "Primary colour drives the components",
+        "{name} does not set %n token the design system reads. It falls back to the Rijkshuisstijl:": "{name} setzt %n Token nicht, das das Designsystem liest. Es fällt auf die Rijkshuisstijl zurück:",
+        "{name} does not set %n tokens the design system reads. They fall back to the Rijkshuisstijl:": "{name} setzt %n Tokens nicht, die das Designsystem liest. Sie fallen auf die Rijkshuisstijl zurück:",
         "Incomplete set.": "Unvollständiges Set.",
         "You can still apply the set.": "Sie können das Set trotzdem anwenden.",
         "_{name} does not set %n token the design system reads. It falls back to the Rijkshuisstijl:_::_{name} does not set %n tokens the design system reads. They fall back to the Rijkshuisstijl:_": [
             "{name} setzt %n Token nicht, das das Designsystem liest. Es fällt auf die Rijkshuisstijl zurück:",
             "{name} setzt %n Tokens nicht, die das Designsystem liest. Sie fallen auf die Rijkshuisstijl zurück:"
-        ],
-        "{name} does not set %n token the design system reads. It falls back to the Rijkshuisstijl:": "{name} setzt %n Token nicht, das das Designsystem liest. Es fällt auf die Rijkshuisstijl zurück:",
-        "{name} does not set %n tokens the design system reads. They fall back to the Rijkshuisstijl:": "{name} setzt %n Tokens nicht, die das Designsystem liest. Sie fallen auf die Rijkshuisstijl zurück:"
+        ]
     },
     "plurals": {}
 }

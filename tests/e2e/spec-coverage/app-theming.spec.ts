@@ -10,7 +10,7 @@
 import { test, expect, Page } from '@playwright/test'
 
 const THEMING_URL = '/settings/admin/theming'
-/** The admin page panel that holds the per-app theming list (TqMerkPerApp). */
+/** The admin page panel that holds the per-app theming list (TqBrandPerApp). */
 const APP_THEMING_PANEL_URL = `${THEMING_URL}#brands`
 // An app that is present in the test instance and safe to toggle.
 //
@@ -41,7 +41,7 @@ async function nldesignStyleCount(page: Page): Promise<number> {
 }
 
 /**
- * Filter the open Theme per app list (board TqMerkPerApp) to the target app,
+ * Filter the open Theme per app list (board TqBrandPerApp) to the target app,
  * so its checkbox shows even when it is not among the first 16 apps.
  */
 async function openAppThemingDropdown(page: Page, appName = TARGET_APP) {

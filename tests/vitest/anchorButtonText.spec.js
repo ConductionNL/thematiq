@@ -6,8 +6,8 @@
  *
  * A link drawn as a button (NcButton with href or to, a core `a.button`,
  * `a[role="button"]`, a CnBannerWidget action, a CnLinkButtonWidget button,
- * a CnWeekStripWidget item card: DqMijnWerk "Termijnen deze week", a CnAppTile:
- * LpVandaag's app tiles, a CnCalendarWidget Join: LpDemoDeLinden "Deelnemen")
+ * a CnWeekStripWidget item card: DqMyWork "Termijnen deze week", a CnAppTile:
+ * LpToday's app tiles, a CnCalendarWidget Join: LpDemoDeLinden "Deelnemen")
  * reads as a button: the link colour rules leave it to its button's own text
  * colour, and its text is never underlined, in any state.
  *

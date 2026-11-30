@@ -160,7 +160,7 @@ class PageHeaderTest extends TestCase {
 	}//end testBreadcrumbAndStatusShareOneRow()
 
 	/**
-	 * Under the header the tab strip: the eight tabs of TqBeheerKop in order,
+	 * Under the header the tab strip: the eight tabs of TqAdminHeader in order,
 	 * General open on arrival, each naming the panel it controls; no More
 	 * settings tab and no buildiq square.
 	 *

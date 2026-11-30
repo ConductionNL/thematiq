@@ -659,7 +659,7 @@ html[data-thematiq-open-panel]
 	font-weight: 600;
 }
 
-/* Dark variant (TqDonker). */
+/* Dark variant (TqDark). */
 #nldesign-settings .thematiq-panel .thematiq-dark-panel__previews {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
@@ -669,7 +669,7 @@ html[data-thematiq-open-panel]
 	background: transparent !important;
 }
 
-/* TqDonker: the aside cards keep 12 px (Contrast check) and 10 px (How it works) under their title. */
+/* TqDark: the aside cards keep 12 px (Contrast check) and 10 px (How it works) under their title. */
 #nldesign-settings .thematiq-panel .thematiq-dark-panel__check {
 	gap: 12px;
 }
@@ -834,7 +834,7 @@ html[data-thematiq-open-panel]
 	font-size: 14px;
 }
 
-/* TqDonker draws Warnings only with a plain 16 px checkbox. */
+/* TqDark draws Warnings only with a plain 16 px checkbox. */
 #nldesign-settings .thematiq-panel .thematiq-dark-panel__filter input[type='checkbox'] {
 	flex: none;
 	width: 16px;
@@ -961,7 +961,7 @@ html[data-thematiq-open-panel]
 	);
 }
 
-/* TqDonker draws a generated dark variant in teal, as the set page's dark status. */
+/* TqDark draws a generated dark variant in teal, as the set page's dark status. */
 #thematiq-lead-line .thematiq-dark-panel__status--generated {
 	background: var(--nl-color-teal-light, var(--color-background-hover)) !important;
 	color: var(--nl-color-teal-text, var(--color-main-text));
@@ -1036,7 +1036,7 @@ html[data-thematiq-open-panel]
 	border-top: 1px solid var(--color-background-dark);
 }
 
-/* TqDonker: the switch is an 18 px box before 14 px body text, not the
+/* TqDark: the switch is an 18 px box before 14 px body text, not the
    overview card's 15 px option label (which outranks a plain label rule). */
 #nldesign-settings .thematiq-panel .thematiq-dark-panel__toggle .nldesign-option {
 	display: flex;
@@ -1056,7 +1056,7 @@ html[data-thematiq-open-panel]
 	line-height: normal;
 }
 
-/* TqDonker: each contrast problem opens with the warning triangle. */
+/* TqDark: each contrast problem opens with the warning triangle. */
 #nldesign-settings .thematiq-panel .thematiq-dark-panel__problems li {
 	display: flex;
 	gap: 8px;
@@ -1069,13 +1069,13 @@ html[data-thematiq-open-panel]
 	color: var(--nl-color-orange-text, var(--color-warning-text, var(--color-warning)));
 }
 
-/* TqDonker: the line under "Tokens, light next to dark" is 14 px, as drawn. */
+/* TqDark: the line under "Tokens, light next to dark" is 14 px, as drawn. */
 #nldesign-settings .thematiq-panel .thematiq-dark-panel__measured {
 	font-size: 14px;
 	line-height: normal;
 }
 
-/* TqDonker: the previews' top bar ends in the user's avatar, 24 px. */
+/* TqDark: the previews' top bar ends in the user's avatar, 24 px. */
 #nldesign-settings .thematiq-panel .thematiq-dark-panel__bar-row .thematiq-preview__avatar {
 	width: 24px;
 	height: 24px;
@@ -1099,7 +1099,7 @@ html[data-thematiq-open-panel]
 	background: transparent !important;
 }
 
-/* Custom CSS (TqEigenCss). */
+/* Custom CSS (TqOwnCss). */
 #nldesign-settings .thematiq-panel .nldesign-custom-css {
 	gap: 16px;
 	margin: 0 !important;
@@ -1212,7 +1212,7 @@ html[data-thematiq-open-panel]
 		monospace;
 	/* The textbox component rule sets the set's font family and size with
 	   !important on every textarea; code stays monospace at the gutter's
-	   13px/1.6, so ten rows are 232 px as TqEigenCss draws them. */
+	   13px/1.6, so ten rows are 232 px as TqOwnCss draws them. */
 	font-family: ui-monospace, Menlo, monospace !important;
 	font-size: 13px !important;
 	line-height: 1.6 !important;
@@ -1300,7 +1300,7 @@ html[data-thematiq-open-panel]
 	flex-basis: 320px;
 }
 
-/* Log (TqLogboek). */
+/* Log (TqLog). */
 #nldesign-settings .thematiq-panel .nldesign-audit-log {
 	gap: 16px;
 	margin: 0 0 20px !important;
@@ -1334,7 +1334,7 @@ html[data-thematiq-open-panel]
 	font-size: 17px !important;
 }
 
-/* Fonts (TqLettertypen). */
+/* Fonts (TqFonts). */
 #nldesign-settings .thematiq-panel .thematiq-fonts-panel__card {
 	gap: 16px;
 	margin: 0 !important;
@@ -1501,7 +1501,7 @@ html[data-thematiq-open-panel]
 	flex-basis: 280px;
 }
 
-/* Contrast report (TqContrastrapport). */
+/* Contrast report (TqContrastReport). */
 #nldesign-settings .thematiq-panel .thematiq-contrast-panel__tiles {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -1712,7 +1712,7 @@ html[data-thematiq-open-panel]
 	color: var(--color-primary-element-text) !important;
 }
 
-/* Configuration bundle (TqBundel). */
+/* Configuration bundle (TqBundle). */
 #nldesign-settings .thematiq-panel .thematiq-bundle-panel__text {
 	margin: 0;
 	font-size: 14px !important;
@@ -1746,7 +1746,7 @@ html[data-thematiq-open-panel]
 	flex-basis: 320px;
 }
 
-/* AI assistant (TqAiAssistent). */
+/* AI assistant (TqAiAssistant). */
 #nldesign-settings .thematiq-assistant-panel .thematiq-panel__main {
 	flex-basis: 560px;
 }
@@ -1768,7 +1768,7 @@ html[data-thematiq-open-panel]
 	) !important;
 }
 
-/* TqAiAssistent's preview: a small upper-case label over the mark, both on
+/* TqAiAssistant's preview: a small upper-case label over the mark, both on
  * the preview's own ground (no white band behind the label). */
 #nldesign-settings .thematiq-panel .thematiq-assistant-panel__preview > * {
 	background: transparent !important;
@@ -1793,7 +1793,7 @@ html[data-thematiq-open-panel]
 	line-height: 1.3;
 }
 
-/* TqAiAssistent: the sample panel's footer mark is 13 px, as the panel draws it. */
+/* TqAiAssistant: the sample panel's footer mark is 13 px, as the panel draws it. */
 #nldesign-settings .thematiq-panel .thematiq-assistant-panel__sample-foot .nldesign-assistant-mark-sample {
 	font-size: 13px !important;
 	line-height: 1.3 !important;
@@ -1810,7 +1810,7 @@ html[data-thematiq-open-panel]
 	.thematiq-assistant-panel
 	.thematiq-fonts-panel__field
 	input[type='text'] {
-	/* TqAiAssistent draws both fields 520 px wide. */
+	/* TqAiAssistant draws both fields 520 px wide. */
 	max-width: 520px;
 }
 
@@ -1821,7 +1821,7 @@ html[data-thematiq-open-panel]
 	align-items: flex-start;
 }
 
-/* TqAiAssistent "How an employee sees it": the assistant panel as the board
+/* TqAiAssistant "How an employee sees it": the assistant panel as the board
  * draws it, 380px wide, a 15px head with the assistant mark and a close
  * mark, 14px bubbles with 12px corners, a 40px ask field and the approval
  * mark centred on the ground. */
@@ -1944,7 +1944,7 @@ html[data-thematiq-open-panel]
 	color: var(--nl-color-grey-text, var(--color-main-text));
 }
 
-/* Scheduled switches (TqWissels). */
+/* Scheduled switches (TqSwitches). */
 #nldesign-settings .thematiq-switches-panel .thematiq-panel__main {
 	flex-basis: 640px;
 }
@@ -2012,8 +2012,8 @@ html[data-thematiq-open-panel]
 	line-height: 1.5;
 }
 
-/* TqGroepen draws its note on the grey chip ground in body text, where
- * TqWissels tints it. */
+/* TqGroups draws its note on the grey chip ground in body text, where
+ * TqSwitches tints it. */
 #nldesign-settings .thematiq-groups-panel .thematiq-switches-panel__applies {
 	background: var(--color-background-hover) !important;
 	color: var(--nl-color-grey-text, var(--color-main-text));
@@ -2044,7 +2044,7 @@ html[data-thematiq-open-panel]
 	color: var(--color-text-maxcontrast);
 }
 
-/* TqWissels: the set's colour before its name, the name and the dates 600. */
+/* TqSwitches: the set's colour before its name, the name and the dates 600. */
 #nldesign-settings .thematiq-panel .thematiq-switches-panel__set {
 	display: inline-flex;
 	align-items: center;
@@ -2127,7 +2127,7 @@ html[data-thematiq-open-panel]
 	gap: 10px;
 }
 
-/* TqWissels: the last run beside the mode pill is body text (14 px, the text colour),
+/* TqSwitches: the last run beside the mode pill is body text (14 px, the text colour),
    not a hint; the hint is the paragraph under it. */
 #nldesign-settings .thematiq-panel .thematiq-switches-panel__last-run {
 	font-size: 14px;
@@ -2164,7 +2164,7 @@ html[data-thematiq-open-panel]
 	}
 }
 
-/* Theme gallery and updates (TqGalerij). */
+/* Theme gallery and updates (TqGallery). */
 #nldesign-settings .thematiq-gallery-panel .thematiq-panel__main {
 	flex-basis: 640px;
 }
@@ -2346,7 +2346,7 @@ html[data-thematiq-open-panel]
 	color: var(--color-text-maxcontrast) !important;
 }
 
-/* The upload result (TqSetUploaden). */
+/* The upload result (TqUploadSet). */
 #nldesign-settings .thematiq-own-sets-panel .nldesign-import-result {
 	margin: 0;
 	padding: 0;
@@ -2409,7 +2409,7 @@ html[data-thematiq-open-panel]
 	);
 }
 
-/* TqSetUploaden: a set's contrast in the table as the board's pill: 13 px,
+/* TqUploadSet: a set's contrast in the table as the board's pill: 13 px,
    3 px by 10 px, the status tint, a check before WCAG AA. */
 #nldesign-settings .thematiq-own-sets-panel td > .nldesign-badge {
 	display: inline-flex;
@@ -2531,7 +2531,7 @@ html[data-thematiq-open-panel]
 	gap: 4px;
 }
 
-/* Own token sets (TqEigenSets). */
+/* Own token sets (TqOwnSets). */
 #nldesign-settings .thematiq-own-sets-panel .thematiq-panel__main {
 	flex-basis: 640px;
 }
@@ -2725,7 +2725,7 @@ html[data-thematiq-open-panel]
 	min-width: 0;
 }
 
-/* TqSetUploaden: the set's name 600, the line under it 13 px. */
+/* TqUploadSet: the set's name 600, the line under it 13 px. */
 #nldesign-settings .thematiq-panel .nldesign-custom-set-name {
 	font-weight: 600;
 }
@@ -2827,7 +2827,7 @@ html[data-thematiq-open-panel]
 	}
 }
 
-/* House style per group (TqGroepen). */
+/* House style per group (TqGroups). */
 #nldesign-settings .thematiq-groups-panel .thematiq-panel__main {
 	flex-basis: 640px;
 }
@@ -2879,7 +2879,7 @@ html[data-thematiq-open-panel]
 	gap: 6px;
 }
 
-/* TqGroepen: a saved row names its group (600) over its id (13 px muted);
+/* TqGroups: a saved row names its group (600) over its id (13 px muted);
  * a delegated row lists its allowed sets as pills under its toggle.
  * @spec openspec/specs/per-group-theming/spec.md */
 #nldesign-settings .thematiq-panel .nldesign-group-theming-name {
@@ -3006,7 +3006,7 @@ html[data-thematiq-open-panel]
 	text-align: end;
 }
 
-/* TqGroepen: the arrows as plain icon buttons, absent where a row cannot
+/* TqGroups: the arrows as plain icon buttons, absent where a row cannot
    move (kept in place and disabled, so the focus logic still finds them),
    and the row's menu as the outlined 34 px button. */
 #nldesign-settings .thematiq-panel .nldesign-group-theming-order > button {
@@ -3071,7 +3071,7 @@ html[data-thematiq-open-panel]
 	color: var(--color-main-text);
 }
 
-/* Brand per app (TqMerkPerApp). */
+/* Brand per app (TqBrandPerApp). */
 #nldesign-settings .thematiq-brands-panel .thematiq-panel__main {
 	flex-basis: 640px;
 }
@@ -3169,7 +3169,7 @@ html[data-thematiq-open-panel]
 	margin-top: 4px;
 }
 
-/* TqMerkPerApp: the row reads app, swatch and set, logo file pills, contrast
+/* TqBrandPerApp: the row reads app, swatch and set, logo file pills, contrast
  * and a '...' button; the logo uploads and Remove brand sit behind it.
  * @spec openspec/specs/per-app-theming/spec.md */
 #nldesign-settings .thematiq-panel .nldesign-app-brand-row strong {
@@ -3295,7 +3295,7 @@ html[data-thematiq-open-panel]
 	font-weight: 600;
 }
 
-/* TqMerkPerApp's Add brand logo picks: the button and the file name 10 px
+/* TqBrandPerApp's Add brand logo picks: the button and the file name 10 px
  * apart, the name 13 px. */
 #nldesign-settings .thematiq-panel .nldesign-app-brands-new-logo .nldesign-file-pick {
 	gap: 10px;
@@ -3393,7 +3393,7 @@ html[data-thematiq-open-panel]
 	color: var(--color-text-maxcontrast);
 }
 
-/* Email and documents (TqEmailDocumenten). */
+/* Email and documents (TqEmailDocuments). */
 #nldesign-settings .thematiq-email-panel .thematiq-panel__main {
 	flex-basis: 640px;
 }
@@ -3430,7 +3430,7 @@ html[data-thematiq-open-panel]
 	font-weight: 600;
 }
 
-/* TqEmailDocumenten draws the remove as a soft danger pill: no border, the
+/* TqEmailDocuments draws the remove as a soft danger pill: no border, the
  * error tint, the set's error text colour, 13px. Written to outrank the
  * panel's `button.button:not(.primary)` outline rule. */
 #nldesign-settings .thematiq-panel button.button.thematiq-email-panel__remove:not(.primary) {
@@ -3448,7 +3448,7 @@ html[data-thematiq-open-panel]
 	font-size: 13px !important;
 }
 
-/* TqEmailDocumenten's Documents card: the upload fields 8 px apart with no
+/* TqEmailDocuments's Documents card: the upload fields 8 px apart with no
  * outer margin, the file name and the hints 13 px, the pick row 10 px. */
 #nldesign-settings .thematiq-panel .nldesign-documents .nldesign-documents-upload {
 	gap: 8px;
@@ -3521,7 +3521,7 @@ html[data-thematiq-open-panel]
 	font-size: 13px;
 }
 
-/* TqEmailDocumenten "Example: email": the mail on the page's ground, a white
+/* TqEmailDocuments "Example: email": the mail on the page's ground, a white
  * subject line, the message as a white card inset 14px, and the footer under
  * it in two muted lines. */
 #nldesign-settings .thematiq-panel .thematiq-email-panel__mail {
@@ -3599,7 +3599,7 @@ html[data-thematiq-open-panel]
 	text-decoration: underline;
 }
 
-/* TqEmailDocumenten "Example: letter": a page at least 300 px high, the logo
+/* TqEmailDocuments "Example: letter": a page at least 300 px high, the logo
  * 30 px, a 4 px rule in the primary colour, the title, three text bars and the
  * footer line at the foot. */
 #nldesign-settings .thematiq-panel .thematiq-email-panel__letter {
@@ -3659,7 +3659,7 @@ html[data-thematiq-open-panel]
 	}
 }
 
-/* Own tokens (TqEigenTokens). */
+/* Own tokens (TqOwnTokens). */
 #nldesign-settings .thematiq-own-tokens-panel .thematiq-panel__main {
 	flex-basis: 640px;
 }
@@ -3744,7 +3744,7 @@ html[data-thematiq-open-panel]
 	font-weight: 600;
 }
 
-/* TqEigenTokens: names 600, text that wraps inside the card (the audit
+/* TqOwnTokens: names 600, text that wraps inside the card (the audit
    table's nowrap pushed the actions out of view), colour swatches, the kind
    and severity in tinted pills, and the row's actions behind one menu button. */
 #nldesign-settings .thematiq-panel .nldesign-own-token-text strong {
@@ -3869,7 +3869,7 @@ html[data-thematiq-open-panel]
 	background: var(--color-main-background) !important;
 }
 
-/* Environment marker (TqOmgevingsmarkering). The samples take the marker's own fixed
+/* Environment marker (TqEnvironmentMarker). The samples take the marker's own fixed
    colours from css/environment-marker.css. */
 #nldesign-settings .thematiq-environment-panel .thematiq-panel__main {
 	flex-basis: 640px;
@@ -3887,7 +3887,7 @@ html[data-thematiq-open-panel]
 	font-size: 14px;
 }
 
-/* The environment as the board's caution pill (TqOmgevingsmarkering): a set
+/* The environment as the board's caution pill (TqEnvironmentMarker): a set
  * environment is never production, so the chip wears the warning badge with
  * the server icon, 32 px high, 14 px semibold.
  * @spec openspec/specs/environment-marker/spec.md */
@@ -3954,7 +3954,7 @@ html[data-thematiq-open-panel]
 	margin: 0;
 }
 
-/* A small Nextcloud window as TqOmgevingsmarkering draws it: the stripe over
+/* A small Nextcloud window as TqEnvironmentMarker draws it: the stripe over
  * the top edge, a 60px header row (logo, app name, search, avatar) and the grey
  * ground under it. The NL Design layer clears panel backgrounds, hence the
  * !important on the drawn surfaces. */
@@ -4076,7 +4076,7 @@ html[data-thematiq-open-panel]
 		monospace;
 }
 
-/* The marker as a 22px label with a 4px corner, as TqOmgevingsmarkering draws
+/* The marker as a 22px label with a 4px corner, as TqEnvironmentMarker draws
  * it in the table; the NL Design layer squares every span, hence !important. */
 #nldesign-settings .thematiq-panel .thematiq-environment-panel__pill {
 	display: inline-flex;
@@ -4721,7 +4721,7 @@ html[data-thematiq-open-panel]
 	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
 }
 
-/* The More menu of Components and tokens, as TqComponenten draws it. */
+/* The More menu of Components and tokens, as TqComponents draws it. */
 html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-page-header__menu {
 	width: 322px;
 	padding: 6px 0;
@@ -4787,7 +4787,7 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 	background: var(--color-background-hover);
 }
 
-/* Components and tokens (TqComponenten), the panel at #components: the overview's
+/* Components and tokens (TqComponents), the panel at #components: the overview's
    component selector, preview and token editor, lent to it, drawn as the board's cards. */
 #nldesign-settings .thematiq-components-panel__columns {
 	display: flex;
@@ -4805,7 +4805,7 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 	max-width: 800px;
 }
 
-/* Own tokens and Custom CSS beside the instrument, as TqComponenten draws them. */
+/* Own tokens and Custom CSS beside the instrument, as TqComponents draws them. */
 #nldesign-settings .thematiq-components-panel__aside {
 	display: flex;
 	flex: 1 1 280px;
@@ -5098,7 +5098,7 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 	appearance: textfield;
 }
 
-/* TqComponenten draws a locked row in muted colours at full opacity, so each
+/* TqComponents draws a locked row in muted colours at full opacity, so each
  * swatch keeps its own colour; the values are 13 px monospace. */
 #nldesign-settings .thematiq-components-panel .nldesign-token-row--locked {
 	opacity: 1;
@@ -5170,7 +5170,7 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 	font-weight: 600;
 }
 
-/* Motion tokens (TqBeweging): the lent token editor shows only its motion rows and the base token switch. */
+/* Motion tokens (TqMotion): the lent token editor shows only its motion rows and the base token switch. */
 #nldesign-settings
 	.thematiq-motion-panel
 	.nldesign-token-editor
@@ -5238,7 +5238,7 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 	align-items: flex-start;
 	margin: 0;
 	padding: 12px 14px;
-	/* TqBeweging's notice border: one fifth of the warning ink on its tint. */
+	/* TqMotion's notice border: one fifth of the warning ink on its tint. */
 	border: 1px solid color-mix(in lab, var(--nl-color-orange-text, var(--color-warning)) 20%, var(--nl-color-orange-light, var(--color-main-background)));
 	border-radius: 8px;
 	background: var(--color-warning-background, #fff4de);
@@ -5416,12 +5416,12 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 	padding: 0 !important;
 }
 
-/* TqMerkPerApp: the app names of Theme per app are body text, not field labels. */
+/* TqBrandPerApp: the app names of Theme per app are body text, not field labels. */
 #nldesign-settings .thematiq-panel .nldesign-app-option label {
 	font-weight: 400 !important;
 }
 
-/* TqMerkPerApp's Example card: the first brand's bar and buttons in its
+/* TqBrandPerApp's Example card: the first brand's bar and buttons in its
  * set's colour, on the work ground.
  * @spec openspec/specs/per-app-theming/spec.md */
 #nldesign-settings .thematiq-panel .nldesign-app-brand-example[hidden] {
@@ -5505,7 +5505,7 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 	color: var(--color-main-text);
 }
 
-/* TqEmailDocumenten: colour values carry their colour; the note about another
+/* TqEmailDocuments: colour values carry their colour; the note about another
  * mail template is the warning notice; a Remove button only for an uploaded image.
  * @spec openspec/specs/document-house-style/spec.md */
 #nldesign-settings .thematiq-panel .nldesign-documents-swatch {
@@ -5568,7 +5568,7 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 	opacity: 1;
 }
 
-/* The editor card's buttons beside Save are outlined, as TqComponenten draws them. */
+/* The editor card's buttons beside Save are outlined, as TqComponents draws them. */
 #nldesign-settings .thematiq-components-panel .nldesign-save-bar .nldesign-btn:not(.nldesign-btn--primary) {
 	border: 1px solid var(--color-border-maxcontrast);
 	background: var(--color-main-background);
@@ -5586,13 +5586,13 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 	display: block !important;
 }
 
-/* Your components (TqEigenComponent): one column, without the side cards. */
+/* Your components (TqOwnComponent): one column, without the side cards. */
 #nldesign-settings .thematiq-components-panel:has(.nldesign-pg-selector .nldesign-tab-btn.active[data-tab='own']) .thematiq-components-panel__aside {
 	display: none;
 }
 
 /* The own component's stage: a dashed frame on a near-white ground, its
-   parts 12px apart, as TqEigenComponent draws it. */
+   parts 12px apart, as TqOwnComponent draws it. */
 #nldesign-settings .thematiq-components-panel .nldesign-pg-stage:has(> .nldesign-own-head) {
 	display: flex;
 	flex-direction: column;
@@ -5688,7 +5688,7 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 	display: none;
 }
 
-/* TqComponenten: the side cards start level with Preview, under the
+/* TqComponents: the side cards start level with Preview, under the
    component selector that spans the instrument's column. */
 #nldesign-settings .thematiq-components-panel .thematiq-components-panel__columns:has(> .thematiq-components-panel__aside) {
 	display: grid;
@@ -5716,7 +5716,7 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 	font-size: 17px !important;
 }
 
-/* Your components (TqEigenComponent) has no side cards: the instrument alone, 800px wide. */
+/* Your components (TqOwnComponent) has no side cards: the instrument alone, 800px wide. */
 #nldesign-settings .thematiq-components-panel:has(.nldesign-pg-selector .nldesign-tab-btn.active[data-tab='own']) .thematiq-components-panel__columns {
 	grid-template-columns: minmax(0, 800px);
 }

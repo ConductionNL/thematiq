@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The differences the same-shell-every-page 6.3 compare found against the
- * boards (MlInbox, MlThread, TbBoard, TbCard, DqKop), each held to the board.
+ * boards (MlInbox, MlThread, TbBoard, TbCard, DqHeader), each held to the board.
  *
  * @spec openspec/changes/archive/2026-11-29-same-shell-every-page/tasks.md#6-verification
  */
@@ -94,7 +94,7 @@ describe('same-shell-every-page 6.3: the app pages as the boards draw them', () 
 		})
 	})
 
-	it('Quick add rests in the primary light tint, the plus in its text colour (DqKop)', () => {
+	it('Quick add rests in the primary light tint, the plus in its text colour (DqHeader)', () => {
 		expect(
 			declsOf(
 				'css/header-workplace.css',
@@ -106,7 +106,7 @@ describe('same-shell-every-page 6.3: the app pages as the boards draw them', () 
 		})
 	})
 
-	it('the search field sits in the flow after pins of either kind, 560px at most, 352px with names (DqKop, REVIEW-THEMATIQ 16)', () => {
+	it('the search field sits in the flow after pins of either kind, 560px at most, 352px with names (DqHeader, REVIEW-THEMATIQ 16)', () => {
 		const PINNED = 'body:not(#body-login) #header:has(.thematiq-app-pins__pin)'
 		expect(declsOf('css/header-workplace.css', `${PINNED} .unified-search-menu`)).toEqual({
 			position: 'static',

@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  *
- * The Log panel (js/admin-log-panel.js, the TqLogboek board): the counts
+ * The Log panel (js/admin-log-panel.js, the TqLog board): the counts
  * from the rendered table, the header line, and the header's download button.
  *
  * SPDX-License-Identifier: EUPL-1.2

@@ -1,6 +1,6 @@
 /**
- * Thematiq's first-time setup wizard (change first-time-setup, boards TqSetupWelkom, TqSetupHuisstijl,
- * TqSetupHuisstijlLicentie, TqSetupTheming, TqSetupInlogpagina, TqSetupAppmenu, TqSetupKlaar).
+ * Thematiq's first-time setup wizard (change first-time-setup, boards TqSetupWelcome, TqSetupHouseStyle,
+ * TqSetupHouseStyleLicence, TqSetupTheming, TqSetupLoginPage, TqSetupAppMenu, TqSetupDone).
  *
  * js/setup-wizard-loader.js adds this bundle to an administrator's page while setup is due (the server
  * adds the loader only then, with the `setup_status` initial state). It mounts nextcloud-vue's wizard
@@ -140,7 +140,7 @@ function svgIcon(d) {
 }
 
 /**
- * The chevron on the done step's walkthrough button (TqSetupKlaar), as an icon component the wizard
+ * The chevron on the done step's walkthrough button (TqSetupDone), as an icon component the wizard
  * draws with its `size`.
  *
  * @spec openspec/changes/archive/2026-11-28-first-time-setup/tasks.md#6-live-check
@@ -157,7 +157,7 @@ export const ChevronRight = {
 
 /**
  * A switch drawn as the boards draw it: a bordered card, the label and help on the start, the switch
- * on the end (TqSetupAppmenu).
+ * on the end (TqSetupAppMenu).
  *
  * @param {object} row The switch: id, label, checked, onChange, hint, disabled.
  * @return {object} The vnode.
@@ -450,7 +450,7 @@ export const SetupWizard = {
 		 */
 		setCards() {
 			const choices = this.state.choices
-			// TqSetupHuisstijl: the stored set, the featured sets and Nextcloud default, five cards
+			// TqSetupHouseStyle: the stored set, the featured sets and Nextcloud default, five cards
 			// and then the upload card. The order follows the stored set, not the pick, so it stays
 			// put while the administrator picks; a set picked from the full list stays in view.
 			const byId = (id) => this.state.sets.find((set) => set.id === id)
@@ -624,7 +624,7 @@ export const SetupWizard = {
 		},
 
 		/**
-		 * A small login page in the chosen style (TqSetupInlogpagina).
+		 * A small login page in the chosen style (TqSetupLoginPage).
 		 *
 		 * @return {object} The vnode.
 		 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-login-page-step-sets-the-login-page-style-req-tqfs-009
@@ -755,7 +755,7 @@ export const SetupWizard = {
 
 		/**
 		 * The footer's start: Skip as a link on every step but done; on done, Close
-		 * beside the walkthrough as the primary button (TqSetupKlaar).
+		 * beside the walkthrough as the primary button (TqSetupDone).
 		 *
 		 * @param {object} scope The wizard's actions-start scope.
 		 * @return {Array} The buttons.

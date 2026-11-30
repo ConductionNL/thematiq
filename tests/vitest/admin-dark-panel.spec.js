@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  *
- * The Dark variant panel (js/admin-dark-panel.js, the TqDonker board): it
+ * The Dark variant panel (js/admin-dark-panel.js, the TqDark board): it
  * reads the active set's light and dark token files, lists the colours light
  * beside dark with their contrast, and sums up what falls short.
  *

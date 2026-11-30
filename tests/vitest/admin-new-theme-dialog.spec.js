@@ -2,7 +2,7 @@
  * @vitest-environment jsdom
  *
  * Save these changes as a new theme (js/dialogs/new-theme-dialog.js, the
- * TqNieuwThema board): what it shows, the three routes out of it, and the
+ * TqNewTheme board): what it shows, the three routes out of it, and the
  * refusal under the name field.
  *
  * SPDX-License-Identifier: EUPL-1.2
