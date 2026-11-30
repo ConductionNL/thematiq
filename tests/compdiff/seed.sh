@@ -196,6 +196,10 @@ tour)
 	emblem=$(api "$BASE/ocs/v2.php/cloud/capabilities?format=json" |
 		python3 -c 'import json,sys; print(json.load(sys.stdin)["ocs"]["data"]["capabilities"].get("nldesign",{}).get("logos",{}).get("emblem",""))')
 	json assistant-mark '{"enabled":true,"organisation":"Municipality of Zuiddrecht","logo":"'"$emblem"'"}'
+	# TqEmailDocumenten draws an uploaded document logo and an extra footer line.
+	api -F "file=@$DIR/img/logos/zuiddrecht.svg;type=image/svg+xml;filename=zuiddrecht-brief.svg" \
+		"$BASE/index.php/apps/thematiq/settings/document-style/logo"
+	json document-style '{"footerLine":"Gemeente Zuiddrecht, Postbus 100, 2990 AA Zuiddrecht, telefoon 14 078"}'
 	# TqEmailDocumenten draws the email template on (writes mail_template_class).
 	json email-theming '{"enabled":true,"orgName":"Municipality of Zuiddrecht","accessibilityUrl":"","privacyUrl":""}'
 	# TqEigenComponent draws a saved own component, the campaign banner, that

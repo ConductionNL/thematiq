@@ -3432,10 +3432,45 @@ html[data-thematiq-open-panel]
 	font-size: 13px !important;
 }
 
+/* TqEmailDocumenten's Documents card: the upload fields 8 px apart with no
+ * outer margin, the file name and the hints 13 px, the pick row 10 px. */
+#nldesign-settings .thematiq-panel .nldesign-documents .nldesign-documents-upload {
+	gap: 8px;
+	margin: 0;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-documents .nldesign-file-pick {
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-documents .nldesign-file-pick__name,
+#nldesign-settings .thematiq-panel .nldesign-documents .nldesign-documents-upload > .thematiq-panel__fact-hint {
+	font-size: 13px;
+	line-height: normal;
+}
+
+/* What apps receive: a soft rule, 14 px, the 16 px title, 6 px, the list. */
+#nldesign-settings .thematiq-panel .thematiq-email-panel__receives {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding-top: 14px;
+	border-top: 1px solid var(--color-background-dark);
+}
+
+#nldesign-settings .thematiq-panel .thematiq-email-panel__receives-title {
+	margin: 0;
+	font-size: 16px !important;
+	font-weight: 700;
+	line-height: normal !important;
+}
+
 #nldesign-settings .thematiq-panel .nldesign-documents-profile {
 	display: grid;
 	grid-template-columns: auto minmax(0, 1fr);
 	margin: 0;
+	padding: 0;
 	font-size: 14px;
 }
 
@@ -3548,31 +3583,58 @@ html[data-thematiq-open-panel]
 	text-decoration: underline;
 }
 
+/* TqEmailDocumenten "Example: letter": a page at least 300 px high, the logo
+ * 30 px, a 4 px rule in the primary colour, the title, three text bars and the
+ * footer line at the foot. */
 #nldesign-settings .thematiq-panel .thematiq-email-panel__letter {
 	display: flex;
 	flex-direction: column;
-	gap: 12px;
+	gap: 10px;
+	box-sizing: border-box;
+	min-height: 300px;
 	padding: 18px;
+	border-radius: 10px;
+	background: var(--color-main-background);
 }
 
 #nldesign-settings .thematiq-panel .thematiq-email-panel__letter-logo img {
-	max-width: 120px;
-	max-height: 40px;
+	display: block;
+	width: auto;
+	max-width: 100%;
+	height: 30px;
 }
 
-#nldesign-settings .thematiq-panel .thematiq-email-panel__letter-lines {
-	height: 60px;
-	background: repeating-linear-gradient(
-		var(--color-background-dark) 0 6px,
-		transparent 6px 14px
-	) !important;
+#nldesign-settings .thematiq-panel .thematiq-email-panel__letter-rule {
+	height: 4px;
+	border-radius: 2px;
+	background: var(--color-primary-element) !important;
+}
+
+#nldesign-settings .thematiq-panel .thematiq-email-panel__letter > strong {
+	font-size: 15px;
+	font-weight: 700;
+}
+
+#nldesign-settings .thematiq-panel .thematiq-email-panel__letter-line {
+	height: 8px;
+	border-radius: 4px;
+	background: var(--color-background-dark) !important;
+}
+
+#nldesign-settings .thematiq-panel .thematiq-email-panel__letter-line:nth-of-type(3) {
+	width: 90%;
+}
+
+#nldesign-settings .thematiq-panel .thematiq-email-panel__letter-line:nth-of-type(4) {
+	width: 75%;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-email-panel__letter-foot {
-	padding-top: 10px;
-	border-top: 1px solid var(--color-border);
+	padding-top: 8px;
+	border-top: 1px solid var(--color-background-dark);
 	color: var(--color-text-maxcontrast);
 	font-size: 11px;
+	line-height: 1.4;
 }
 
 @media (max-width: 720px) {
