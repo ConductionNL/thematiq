@@ -223,7 +223,7 @@ final class WorkspaceIconServiceTest extends TestCase {
 
 		$this->assertSame(expected: ['mobile-logo' => null, 'touch-icon' => null], actual: $service->status());
 		$this->assertSame(
-			expected: ['kind' => 'mobile-logo', 'mime' => 'image/svg+xml', 'size' => strlen($svg)],
+			expected: ['kind' => 'mobile-logo', 'mime' => 'image/svg+xml', 'size' => strlen($svg), 'name' => ''],
 			actual: $service->store(kind: 'mobile-logo', bytes: $svg)
 		);
 		$this->assertSame(expected: 'image/png', actual: $service->store(kind: 'touch-icon', bytes: self::png(width: 180, height: 180))['mime']);
@@ -247,6 +247,28 @@ final class WorkspaceIconServiceTest extends TestCase {
 		$this->assertNull(actual: $service->read(kind: 'mobile-logo'));
 		$this->assertNull(actual: $service->read(kind: 'favicon'), message: 'a kind it does not keep reads as nothing');
 	}//end testBothImagesAreStoredAndRemoved()
+
+	/**
+	 * Scenario: the uploaded file name is kept beside the image and goes with it.
+	 *
+	 * @return void
+	 */
+	public function testTheUploadedFileNameIsKept(): void {
+		$service = $this->service();
+		$svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>';
+
+		$stored = $service->store(kind: 'mobile-logo', bytes: $svg, name: "C:\\uploads\\zuiddrecht-mobiel\x07.svg");
+		$this->assertSame(expected: 'zuiddrecht-mobiel.svg', actual: $stored['name']);
+		$service->store(kind: 'touch-icon', bytes: self::png(width: 180, height: 180));
+		$this->assertSame(
+			expected: ['mobile-logo' => 'zuiddrecht-mobiel.svg', 'touch-icon' => null],
+			actual: $service->fileNames()
+		);
+
+		$service->remove(kind: 'mobile-logo');
+		$this->assertSame(expected: ['mobile-logo' => null, 'touch-icon' => null], actual: $service->fileNames());
+		$this->assertEqualsCanonicalizing(expected: ['touch-icon.png'], actual: array_keys($this->files));
+	}//end testTheUploadedFileNameIsKept()
 
 	/**
 	 * Scenario: an image the workspace cannot use is refused with its reason.

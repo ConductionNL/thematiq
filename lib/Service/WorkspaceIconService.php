@@ -90,6 +90,13 @@ class WorkspaceIconService {
 	private const EXTENSIONS = ['image/png' => 'png', 'image/jpeg' => 'jpg', 'image/webp' => 'webp', 'image/svg+xml' => 'svg'];
 
 	/**
+	 * Suffix of the file that keeps an image's uploaded file name (TqMerkPerApp shows it).
+	 *
+	 * @var string
+	 */
+	private const NAME_SUFFIX = '.name';
+
+	/**
 	 * Cache key of the stored images' version stamps.
 	 *
 	 * @var string
@@ -132,14 +139,15 @@ class WorkspaceIconService {
 	 *
 	 * @param string $kind `mobile-logo` or `touch-icon`.
 	 * @param string $bytes The image.
+	 * @param string $name The uploaded file's name, kept to show beside the image ('' keeps none).
 	 *
-	 * @return array{kind: string, mime: string, size: int} What was stored.
+	 * @return array{kind: string, mime: string, size: int, name: string} What was stored.
 	 *
 	 * @throws AppBrandException 404 for an unknown kind, 413 when too large, 422 when not an accepted image.
 	 *
 	 * @spec openspec/specs/mobile-logo-and-touch-icon/spec.md#requirement-an-administrator-sets-a-mobile-logo-and-a-touch-icon
 	 */
-	public function store(string $kind, string $bytes): array {
+	public function store(string $kind, string $bytes, string $name=''): array {
 		$this->known(kind: $kind);
 		if (strlen($bytes) > self::MAX_BYTES) {
 			throw new AppBrandException(reason: AppBrandException::TOO_LARGE, status: 413);
@@ -155,9 +163,14 @@ class WorkspaceIconService {
 
 		$this->remove(kind: $kind);
 		$this->folder()->newFile($kind . '.' . self::EXTENSIONS[$mime], $bytes);
+		$name = $this->cleanName(name: $name);
+		if ($name !== '') {
+			$this->folder()->newFile($kind . self::NAME_SUFFIX, $name);
+		}
+
 		$this->stamps()?->remove(self::STAMPS_KEY);
 
-		return ['kind' => $kind, 'mime' => $mime, 'size' => strlen($bytes)];
+		return ['kind' => $kind, 'mime' => $mime, 'size' => strlen($bytes), 'name' => $name];
 	}//end store()
 
 	/**
@@ -206,6 +219,10 @@ class WorkspaceIconService {
 			}
 		}
 
+		if ($folder->fileExists($kind . self::NAME_SUFFIX) === true) {
+			$folder->getFile($kind . self::NAME_SUFFIX)->delete();
+		}
+
 		$this->stamps()?->remove(self::STAMPS_KEY);
 	}//end remove()
 
@@ -227,6 +244,47 @@ class WorkspaceIconService {
 
 		return $out;
 	}//end status()
+
+	/**
+	 * The uploaded file name of each kind's stored image, null when no image or no name is kept.
+	 *
+	 * Read only by the admin page, so it opens the files instead of caching.
+	 *
+	 * @return array<string, string|null> Kind to file name.
+	 *
+	 * @spec openspec/specs/mobile-logo-and-touch-icon/spec.md#requirement-an-administrator-sets-a-mobile-logo-and-a-touch-icon
+	 */
+	public function fileNames(): array {
+		$folder = $this->folder();
+		$out    = [];
+		foreach ($this->versionStamps() as $kind => $stamp) {
+			$out[$kind] = null;
+			if ($stamp === '' || $folder->fileExists($kind . self::NAME_SUFFIX) === false) {
+				continue;
+			}
+
+			$name = $this->cleanName(name: (string)$folder->getFile($kind . self::NAME_SUFFIX)->getContent());
+			if ($name !== '') {
+				$out[$kind] = $name;
+			}
+		}
+
+		return $out;
+	}//end fileNames()
+
+	/**
+	 * An uploaded file name reduced to a safe base name of at most 120 characters.
+	 *
+	 * @param string $name The name as the browser sent it.
+	 *
+	 * @return string The name, or '' when nothing printable is left.
+	 */
+	private function cleanName(string $name): string {
+		$name = basename(str_replace('\\', '/', $name));
+		$name = (string)preg_replace('/[\x00-\x1F\x7F]/u', '', $name);
+
+		return trim(mb_substr($name, 0, 120));
+	}//end cleanName()
 
 	/**
 	 * The version stamp of each kind's stored image, '' when none is stored.
