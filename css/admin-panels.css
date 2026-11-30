@@ -3295,6 +3295,22 @@ html[data-thematiq-open-panel]
 	font-weight: 600;
 }
 
+/* TqMerkPerApp's Add brand logo picks: the button and the file name 10 px
+ * apart, the name 13 px. */
+#nldesign-settings .thematiq-panel .nldesign-app-brands-new-logo .nldesign-file-pick {
+	gap: 10px;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-app-brands-new-logo .nldesign-file-pick .button {
+	min-height: 40px;
+	margin: 0;
+	padding-block: 0;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-app-brands-new-logo .nldesign-file-pick__name {
+	font-size: 13px;
+}
+
 #nldesign-settings .thematiq-panel .nldesign-app-brand-contrast {
 	display: inline-flex;
 	padding: 3px 10px;

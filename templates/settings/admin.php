@@ -1994,6 +1994,8 @@ if ($_['mockUi'] === true) {
 							<label for="nldesign-app-brands-set"><?php p($l->t('Token set')); ?></label>
 							<select id="nldesign-app-brands-set"></select>
 						</div>
+					</div>
+					<div class="thematiq-brands-panel__fields">
 						<div class="thematiq-fonts-panel__field nldesign-app-brands-new-logo">
 							<span id="nldesign-app-brands-new-large-label" class="nldesign-app-brands-new-logo__label"><?php p($l->t('Large logo')); ?> <span class="nldesign-app-brands-new-logo__optional"><?php p($l->t('(optional)')); ?></span></span>
 							<span class="nldesign-file-pick">

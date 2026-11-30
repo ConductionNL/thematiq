@@ -196,6 +196,35 @@ tour)
 	emblem=$(api "$BASE/ocs/v2.php/cloud/capabilities?format=json" |
 		python3 -c 'import json,sys; print(json.load(sys.stdin)["ocs"]["data"]["capabilities"].get("nldesign",{}).get("logos",{}).get("emblem",""))')
 	json assistant-mark '{"enabled":true,"organisation":"Municipality of Zuiddrecht","logo":"'"$emblem"'"}'
+	# TqMerkPerApp draws a mobile logo and a home screen icon (a square PNG of
+	# at least 120 px, written here), and a brand for Learniq and Portaliq when
+	# those apps are installed (a brand needs an installed app).
+	icon=$(mktemp --suffix=.png)
+	python3 - "$icon" <<'PY'
+import struct, sys, zlib
+w = h = 180
+row = b'\x00' + bytes((0x36, 0x69, 0xA5)) * w
+def chunk(kind, data):
+    return struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data))
+png = b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0))
+png += chunk(b'IDAT', zlib.compress(row * h)) + chunk(b'IEND', b'')
+open(sys.argv[1], 'wb').write(png)
+PY
+	api -F "file=@$DIR/img/logos/zuiddrecht-emblem.svg;type=image/svg+xml;filename=zuiddrecht-mobiel.svg" \
+		"$BASE/index.php/apps/thematiq/settings/workspace-icons/mobile-logo"
+	api -F "file=@$icon;type=image/png;filename=startscherm-180.png" \
+		"$BASE/index.php/apps/thematiq/settings/workspace-icons/touch-icon"
+	brands=$(api "$BASE/index.php/apps/thematiq/settings/app-brands")
+	for brand in 'learniq|wilgenboom|1' 'portaliq|custom-zuiddrecht-participation|0'; do
+		IFS='|' read -r app set small <<<"$brand"
+		grep -q "\"id\":\"$app\"" <<<"$brands" || continue
+		api -X POST "$BASE/index.php/apps/thematiq/settings/app-brands/$app" --data-urlencode "tokenSet=$set"
+		api -F "file=@$DIR/img/logos/zuiddrecht.svg;type=image/svg+xml;filename=groot.svg" \
+			"$BASE/index.php/apps/thematiq/settings/app-brands/$app/logo/large"
+		[ "$small" = 1 ] && api -F "file=@$DIR/img/logos/zuiddrecht-emblem.svg;type=image/svg+xml;filename=klein.svg" \
+			"$BASE/index.php/apps/thematiq/settings/app-brands/$app/logo/small"
+	done
+	rm -f "$icon"
 	# TqEmailDocumenten draws an uploaded document logo and an extra footer line.
 	api -F "file=@$DIR/img/logos/zuiddrecht.svg;type=image/svg+xml;filename=zuiddrecht-brief.svg" \
 		"$BASE/index.php/apps/thematiq/settings/document-style/logo"

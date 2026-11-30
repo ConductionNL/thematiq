@@ -45,7 +45,10 @@
 			{
 				kind: 'mobile-logo',
 				label: t('thematiq', 'Mobile logo'),
-				hint: t('thematiq', 'PNG, JPEG, WebP or SVG, up to 1 MB.'),
+				hint: t(
+					'thematiq',
+					'PNG, JPEG, WebP or SVG without script, at most 1 MB. In the header on a narrow screen.',
+				),
 				accept: 'image/png,image/jpeg,image/webp,image/svg+xml',
 			},
 			{
@@ -53,7 +56,7 @@
 				label: t('thematiq', 'Home screen icon'),
 				hint: t(
 					'thematiq',
-					'A square PNG of at least 120 by 120 pixels; 180 by 180 is best.',
+					'A square PNG of at least 120 by 120 pixels; 180 by 180 is best. At most 1 MB.',
 				),
 				accept: 'image/png',
 			},
