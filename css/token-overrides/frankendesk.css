@@ -145,6 +145,13 @@
 		--color-primary-element-light: #33316b !important;
 		--color-primary-element-light-hover: #3d3b7d !important;
 		--color-primary-element-light-text: #d0cefa !important;
+		/* The workplace layout paints the top bar and the content panel with
+		 * Nextcloud's main background, #171717 in the dark. The board's card
+		 * is #24242e: this scope only, so the light scheme keeps Nextcloud's. */
+		--color-main-background: #24242e;
+		--color-main-background-rgb: 36, 36, 46;
+		--color-main-background-translucent: rgba(36, 36, 46, 0.97);
+		--color-main-background-blur: rgba(36, 36, 46, 0.8);
 	}
 }
 
@@ -178,6 +185,10 @@
 	--color-primary-element-light: #33316b !important;
 	--color-primary-element-light-hover: #3d3b7d !important;
 	--color-primary-element-light-text: #d0cefa !important;
+	--color-main-background: #24242e;
+	--color-main-background-rgb: 36, 36, 46;
+	--color-main-background-translucent: rgba(36, 36, 46, 0.97);
+	--color-main-background-blur: rgba(36, 36, 46, 0.8);
 }
 
 /* ---------------------------------------------------------------- */
