@@ -9843,6 +9843,7 @@
 			document.dispatchEvent(
 				new CustomEvent('thematiq:audit-rendered', {
 					detail: {
+						entries: entries,
 						count: entries.length,
 						versions: entries.filter(function (entry) {
 							return (

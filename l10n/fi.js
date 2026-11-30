@@ -2373,7 +2373,12 @@ OC.L10N.register(
         "%n approved typeface": "%n approved typeface",
         "%n approved typefaces": "%n approved typefaces",
         "%n warning": "%n warning",
-        "%n warnings": "%n warnings"
+        "%n warnings": "%n warnings",
+        "Last change": "Last change",
+        "No group theme has changed yet.": "No group theme has changed yet.",
+        "{date}, {time}.": "{date}, {time}.",
+        "Group theme changed by sub-admin {actor}: {group} from {old} to {new}.": "Group theme changed by sub-admin {actor}: {group} from {old} to {new}.",
+        "Group themes changed by {actor}.": "Group themes changed by {actor}."
     },
     "nplurals=2; plural=(n != 1);"
 )

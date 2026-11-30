@@ -2373,7 +2373,12 @@ OC.L10N.register(
         "%n approved typeface": "%n zugelassene Schrift",
         "%n approved typefaces": "%n zugelassene Schriften",
         "%n warning": "%n Warnung",
-        "%n warnings": "%n Warnungen"
+        "%n warnings": "%n Warnungen",
+        "Last change": "Letzte Änderung",
+        "No group theme has changed yet.": "Es wurde noch kein Gruppenthema geändert.",
+        "{date}, {time}.": "{date}, {time} Uhr.",
+        "Group theme changed by sub-admin {actor}: {group} from {old} to {new}.": "Gruppenthema geändert von Subadministrator {actor}: {group} von {old} zu {new}.",
+        "Group themes changed by {actor}.": "Gruppenthemen geändert von {actor}."
     },
     "nplurals=2; plural=(n != 1);"
 )

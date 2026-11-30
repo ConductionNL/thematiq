@@ -2055,6 +2055,12 @@ if ($_['mockUi'] === true) {
 					<p class="thematiq-panel__fact-hint"><?php p($l->t('Under Appearance and accessibility, the card House style of my groups, with the allowed token sets per group.')); ?></p>
 					<a href="../user/theming" class="thematiq-bundle-panel__link"><?php p($l->t('View personal settings')); ?></a>
 				</section>
+				<!-- The latest group theme change from the log; js/admin-groups-panel.js fills it. -->
+				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-groups-last-change-title">
+					<h2 id="thematiq-groups-last-change-title" class="thematiq-panel__card-title"><?php p($l->t('Last change')); ?></h2>
+					<p class="thematiq-panel__fact-hint thematiq-groups-panel__last-change"><?php p($l->t('No group theme has changed yet.')); ?></p>
+					<a href="#log" class="thematiq-bundle-panel__link"><?php p($l->t('Open log')); ?></a>
+				</section>
 				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card thematiq-panel__entry" aria-labelledby="thematiq-groups-brands-title">
 					<h2 id="thematiq-groups-brands-title" class="thematiq-panel__card-title"><?php p($l->t('Brand per app')); ?></h2>
 					<p class="thematiq-panel__fact-hint"><?php p($l->t('Give an app its own brand, or exempt it from the house style. Choose the mobile logo and the home screen icon here too.')); ?></p>
