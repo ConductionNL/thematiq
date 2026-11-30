@@ -4617,6 +4617,37 @@ html[data-thematiq-open-panel]
 	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
 }
 
+/* The More menu of Components and tokens, as TqComponenten draws it. */
+html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-page-header__menu {
+	width: 322px;
+	padding: 6px 0;
+	border-radius: 10px;
+	box-shadow: 0 8px 24px rgba(27, 28, 29, 0.16);
+}
+
+html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-page-header__menu-item {
+	gap: 1px;
+	min-height: 40px;
+	padding: 8px 14px;
+	border-radius: 0;
+}
+
+/* The entry's name in the board's ink, 600, not the link colour. */
+html[data-thematiq-open-panel^='components'] #thematiq-tab-actions a.thematiq-page-header__menu-item,
+html[data-thematiq-open-panel^='components'] #thematiq-tab-actions a.thematiq-page-header__menu-item strong {
+	color: var(--color-main-text) !important;
+}
+
+html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-page-header__menu-item strong {
+	font-weight: 600;
+	line-height: 1.2;
+}
+
+/* More, while its menu is open, on the tint of a pressed secondary button. */
+html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-page-header__more[aria-expanded='true'] {
+	background: var(--color-primary-element-light, var(--color-background-hover));
+}
+
 :is(#thematiq-page-header, .thematiq-tab-actions) .thematiq-page-header__menu[hidden] {
 	display: none;
 }
@@ -4697,6 +4728,10 @@ html[data-thematiq-open-panel]
 	gap: 14px;
 }
 
+#nldesign-settings .thematiq-components-panel .nldesign-pg-selector .nldesign-token-editor-header {
+	margin: 0;
+}
+
 #nldesign-settings .thematiq-components-panel .nldesign-pg-selector h3 {
 	margin: 0 !important;
 	font-size: 17px !important;
@@ -4708,26 +4743,274 @@ html[data-thematiq-open-panel]
 	padding: 0;
 }
 
+/* Every chip is bold, selected or not, so the bold twin that reserves the
+   selected width elsewhere is left out: as a flex item it doubled each chip. */
 #nldesign-settings .thematiq-components-panel .nldesign-pg-chip {
 	display: inline-flex;
 	align-items: center;
-	gap: 8px;
 	min-height: 34px;
 	height: 34px;
-	padding: 0 14px;
-	border-color: var(--color-border-maxcontrast);
+	padding: 0 16px;
+	border: 1px solid var(--color-main-text);
 	border-radius: 17px;
-	font-weight: 600;
+	font-size: 14px;
+	font-weight: 700;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-pg-chip::after {
+	content: none;
+	display: none;
 }
 
 #nldesign-settings .thematiq-components-panel .nldesign-pg-chip.on {
+	border-color: var(--color-main-text);
 	background: var(--color-main-text);
 	color: var(--color-main-background);
 }
 
+/* The tab strip of the component groups, as the board draws it. */
+#nldesign-settings .thematiq-components-panel .nldesign-pg-selector .nldesign-tabs {
+	gap: 4px;
+	border-bottom: 1px solid var(--color-border);
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-pg-selector .nldesign-tab-btn {
+	box-sizing: border-box;
+	min-height: 38px;
+	padding: 8px 12px;
+	color: var(--nl-color-grey-text, var(--color-main-text));
+	font-size: 14px;
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-pg-selector .nldesign-tab-btn.active {
+	color: var(--color-main-text);
+}
+
+#nldesign-settings .thematiq-components-panel #nldesign-preview {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-preview-head {
+	margin: 0;
+}
+
 #nldesign-settings .thematiq-components-panel .nldesign-preview-head h3 {
-	font-size: 18px !important;
+	margin: 0 !important;
+	font-size: 17px !important;
 	font-weight: 700 !important;
+	line-height: 1.2 !important;
+}
+
+/* The preview frame: a flat drawing on the card, its body on the workspace
+   ground from edge to edge, as the board draws it. */
+#nldesign-settings .thematiq-components-panel .nldesign-preview-stage {
+	margin: 0;
+	padding: 0;
+}
+
+#nldesign-settings .thematiq-components-panel .nl-mini {
+	height: 252px;
+	border: 1px solid var(--color-border);
+	border-radius: 10px;
+	background: var(--prev-surface);
+	box-shadow: none;
+}
+
+#nldesign-settings .thematiq-components-panel .nl-mini__body {
+	margin: 0;
+	border-radius: 0;
+	background: var(--prev-plain);
+}
+
+#nldesign-settings .thematiq-components-panel .nl-mini__menu {
+	flex: 0 0 110px;
+	box-sizing: border-box;
+	padding: 12px 8px;
+	border-right: 1px solid var(--color-border);
+	background: var(--prev-plain);
+}
+
+#nldesign-settings .thematiq-components-panel .nl-mini__content {
+	padding: 10px 12px;
+	background: var(--prev-plain);
+}
+
+#nldesign-settings .thematiq-components-panel .nl-mini__widget {
+	height: auto;
+	border-radius: 6px;
+}
+
+#nldesign-settings .thematiq-components-panel .nl-mini__sidebar {
+	flex: 0 0 90px;
+	box-sizing: border-box;
+	padding: 10px 8px;
+	border-left: 1px solid var(--color-border);
+}
+
+/* The token editor card: the count is its title, the buttons sit under the
+   rows on a rule, then the three switches. */
+#nldesign-settings .thematiq-components-panel #nldesign-token-editor {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-token-editor {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-token-count {
+	margin: 0;
+	color: var(--nl-color-grey-text, var(--color-main-text));
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.2;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-token-search {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin: 0;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-token-search label {
+	font-weight: 700;
+}
+
+#nldesign-settings .thematiq-components-panel #nldesign-token-search {
+	box-sizing: border-box;
+	width: 220px;
+	height: 34px;
+	margin: 0;
+	font-size: 14px;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-tab-panel.active {
+	display: flex;
+	flex-direction: column;
+}
+
+#nldesign-settings .thematiq-components-panel #nldesign-token-editor .nldesign-save-bar {
+	flex-wrap: wrap;
+	justify-content: flex-start;
+	gap: 10px;
+	padding: 12px 0 0;
+	border-top: 1px solid var(--color-background-dark);
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-save-bar .nldesign-token-editor-actions {
+	display: contents;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-save-status {
+	flex: 1 0 100%;
+	order: 1;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-save-status:empty {
+	display: none;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-save-bar .nldesign-btn {
+	box-sizing: border-box;
+	min-height: 34px;
+	height: 34px;
+	margin: 0;
+	padding: 0 12px;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-confirm-controls {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin: 0;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-confirm-controls label {
+	font-size: 14px;
+	font-weight: 600;
+}
+
+/* A token row as the Tq boards draw it: the name on the left, the value line
+   with its reset on the right, the dark line with its own reset under it. */
+#nldesign-settings :is(.thematiq-components-panel, .thematiq-motion-panel) .nldesign-token-row {
+	gap: 6px 16px;
+	padding: 12px 0;
+	border-top: 1px solid var(--color-background-dark);
+	border-bottom: 0;
+}
+
+#nldesign-settings :is(.thematiq-components-panel, .thematiq-motion-panel) .nldesign-token-label {
+	font-size: 15px;
+}
+
+#nldesign-settings :is(.thematiq-components-panel, .thematiq-motion-panel) .nldesign-token-name {
+	font-size: 12px;
+}
+
+#nldesign-settings :is(.thematiq-components-panel, .thematiq-motion-panel) .nldesign-color-input-wrap,
+#nldesign-settings :is(.thematiq-components-panel, .thematiq-motion-panel) .nldesign-color-opacity,
+#nldesign-settings :is(.thematiq-components-panel, .thematiq-motion-panel) .nldesign-token-dark,
+#nldesign-settings :is(.thematiq-components-panel, .thematiq-motion-panel) .nldesign-duration-input {
+	gap: 8px;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-color-swatch {
+	box-sizing: border-box;
+	width: 28px;
+	height: 28px;
+	border-radius: 6px;
+}
+
+#nldesign-settings :is(.thematiq-components-panel, .thematiq-motion-panel) :is(.nldesign-color-text, .nldesign-dark-text, .nldesign-color-alpha-number, .nldesign-duration-number, .nldesign-text-input, select) {
+	box-sizing: border-box;
+	height: 34px;
+	min-height: 34px;
+	margin: 0;
+	font-size: 13px;
+}
+
+#nldesign-settings .thematiq-components-panel :is(.nldesign-color-text, .nldesign-token-dark--known .nldesign-dark-text) {
+	width: 96px;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-color-alpha {
+	width: 70px;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-color-alpha-number {
+	width: 60px;
+}
+
+#nldesign-settings :is(.thematiq-components-panel, .thematiq-motion-panel) :is(.nldesign-color-opacity-label, .nldesign-color-opacity-unit, .nldesign-token-dark-label) {
+	font-size: 12px;
+}
+
+#nldesign-settings :is(.thematiq-components-panel, .thematiq-motion-panel) :is(.nldesign-reset-btn, .nldesign-dark-reset-btn) {
+	box-sizing: border-box;
+	width: 34px;
+	min-width: 34px;
+	height: 34px;
+	min-height: 34px;
+	margin: 0;
+	padding: 0;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border: 1px solid var(--color-border-maxcontrast);
+	border-radius: 8px;
+	background: var(--color-main-background);
+	color: var(--nl-color-grey-text, var(--color-main-text));
+	opacity: 1;
 }
 
 #nldesign-settings
@@ -4761,9 +5044,62 @@ html[data-thematiq-open-panel]
 	display: none !important;
 }
 
+#nldesign-settings .thematiq-motion-panel .thematiq-panel__main {
+	flex-basis: 560px;
+}
+
+#nldesign-settings .thematiq-motion-panel .thematiq-panel__aside {
+	flex-basis: 300px;
+}
+
+#nldesign-settings .thematiq-motion-panel .thematiq-panel__main > .thematiq-panel__card {
+	gap: 14px;
+}
+
+#nldesign-settings .thematiq-motion-panel .thematiq-panel__aside > .thematiq-panel__card {
+	gap: 10px;
+	padding: 20px 22px;
+}
+
+#nldesign-settings .thematiq-motion-panel #nldesign-token-editor {
+	margin: 0 !important;
+}
+
+#nldesign-settings .thematiq-motion-panel .thematiq-panel__aside .thematiq-panel__card-title {
+	font-size: 17px !important;
+}
+
+/* Full view: the title and its lead on one baseline, wrapping under it when
+   the line is full. */
+#nldesign-settings .thematiq-motion-panel .thematiq-css-panel__head {
+	flex-direction: row;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 4px 12px;
+}
+
+#nldesign-settings .thematiq-motion-panel .thematiq-panel__card > p {
+	margin: 0;
+	font-size: 13px;
+	line-height: 1.5;
+}
+
 #nldesign-settings .thematiq-motion-panel .thematiq-motion-panel__notice {
-	color: var(--color-main-text);
-	font-size: 14px;
+	display: flex;
+	gap: 10px;
+	align-items: flex-start;
+	margin: 0;
+	padding: 12px 14px;
+	border: 1px solid color-mix(in srgb, var(--color-warning) 15%, var(--nl-color-orange-light, var(--color-main-background)));
+	border-radius: 8px;
+	background: var(--color-warning-background, #fff4de);
+	color: var(--color-warning-text, var(--color-main-text));
+	font-size: 14px !important;
+	line-height: 1.5;
+}
+
+#nldesign-settings .thematiq-motion-panel .thematiq-motion-panel__notice:empty {
+	display: none;
 }
 
 #nldesign-settings
@@ -4773,33 +5109,71 @@ html[data-thematiq-open-panel]
 	display: none;
 }
 
+/* The stage: a grey frame with the dialog and the notification laid on it, as
+   the board draws them. */
 #nldesign-settings .thematiq-motion-panel .thematiq-motion-panel__stage {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 16px;
-	align-items: flex-end;
-	padding: 24px;
+	position: relative;
+	box-sizing: border-box;
+	height: 150px;
+	border: 1px solid var(--color-border);
 	border-radius: 10px;
-	background: var(--color-background-dark);
+	background: var(
+		--nldesign-component-content-surface-background-color,
+		var(--color-background-hover)
+	) !important;
+	overflow: hidden;
 }
 
 #nldesign-settings .thematiq-motion-panel .thematiq-motion-panel__sample {
-	padding: 16px 20px;
+	position: absolute;
+	box-sizing: border-box;
 	border: 1px solid var(--color-border);
-	border-radius: var(--border-radius-large, 10px);
 	background: var(--color-main-background);
-	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+	color: var(--color-main-text);
 	font-size: 14px;
 }
 
 #nldesign-settings .thematiq-motion-panel .thematiq-motion-panel__dialog {
-	flex: 1 1 240px;
-	min-height: 96px;
-	font-weight: 600;
+	top: 24px;
+	left: 24px;
+	width: min(420px, calc(100% - 48px));
+	min-height: 100px;
+	padding: 16px 18px;
+	border-radius: 12px;
+	box-shadow: 0 8px 24px rgba(27, 28, 29, 0.14);
+	font-weight: 700;
 }
 
 #nldesign-settings .thematiq-motion-panel .thematiq-motion-panel__toast {
-	flex: 0 1 220px;
+	top: 54px;
+	left: 470px;
+	width: 230px;
+	padding: 14px 18px;
+	border-radius: 10px;
+	box-shadow: 0 4px 14px rgba(27, 28, 29, 0.12);
+	font-weight: 600;
+}
+
+/* A narrow stage stacks the notification under the dialog. */
+@media (max-width: 1024px) {
+	#nldesign-settings .thematiq-motion-panel .thematiq-motion-panel__stage {
+		height: auto;
+		min-height: 150px;
+		padding: 24px;
+	}
+
+	#nldesign-settings .thematiq-motion-panel .thematiq-motion-panel__sample {
+		position: static;
+		width: auto;
+		margin-bottom: 12px;
+	}
+}
+
+#nldesign-settings .thematiq-motion-panel .thematiq-css-panel__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	align-items: center;
 }
 
 /* The version card TqTheming draws (first-time-setup REQ-TQFS-012): the title and its lead
@@ -5002,4 +5376,194 @@ html[data-thematiq-open-panel]
 
 #nldesign-settings .thematiq-panel .thematiq-email-panel__remove[hidden] {
 	display: none;
+}
+
+/* Reset buttons: the ↺ glyph on the overview, the boards' outlined undo icon
+   where the editor is lent to Components and tokens or Motion tokens. */
+.nldesign-reset-icon {
+	display: none;
+}
+
+
+#nldesign-settings :is(.thematiq-components-panel, .thematiq-motion-panel) .nldesign-reset-glyph {
+	display: none;
+}
+
+#nldesign-settings :is(.thematiq-components-panel, .thematiq-motion-panel) .nldesign-reset-icon {
+	display: inline-block;
+	flex: none;
+	width: 16px;
+	height: 16px;
+	background-color: currentColor;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12.5,8C9.85,8 7.45,9 5.6,10.6L2,7V16H11L7.38,12.38C8.77,11.22 10.54,10.5 12.5,10.5C16.04,10.5 19.05,12.81 20.1,16L22.47,15.22C21.08,11.03 17.15,8 12.5,8Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* A field the base token lock holds: the boards' light grey ground and grey text, a 1px line. */
+#nldesign-settings :is(.thematiq-components-panel, .thematiq-motion-panel) .nldesign-token-row :is(input, select) {
+	border-width: 1px;
+}
+
+#nldesign-settings :is(.thematiq-components-panel, .thematiq-motion-panel) .nldesign-token-row :is(input, select):disabled {
+	border-color: var(--color-border-maxcontrast) !important;
+	background-color: var(--color-background-plain, var(--color-background-hover)) !important;
+	color: var(--color-text-maxcontrast) !important;
+	opacity: 1;
+}
+
+/* The editor card's buttons beside Save are outlined, as TqComponenten draws them. */
+#nldesign-settings .thematiq-components-panel .nldesign-save-bar .nldesign-btn:not(.nldesign-btn--primary) {
+	border: 1px solid var(--color-border-maxcontrast);
+	background: var(--color-main-background);
+	color: var(--color-main-text);
+}
+
+/* The count is the editor card's small grey heading, not a page heading. */
+#nldesign-settings .thematiq-components-panel #nldesign-token-editor h2#nldesign-token-count {
+	margin: 0 !important;
+	color: var(--nl-color-grey-text, var(--color-main-text)) !important;
+	font-size: 14px !important;
+	font-weight: 600 !important;
+	line-height: 1.2 !important;
+	text-align: start !important;
+	display: block !important;
+}
+
+/* Your components (TqEigenComponent): one column, without the side cards. */
+#nldesign-settings .thematiq-components-panel:has(.nldesign-pg-selector .nldesign-tab-btn.active[data-tab='own']) .thematiq-components-panel__aside {
+	display: none;
+}
+
+/* The own component's stage: a dashed frame on a near-white ground, its
+   parts 12px apart, as TqEigenComponent draws it. */
+#nldesign-settings .thematiq-components-panel .nldesign-pg-stage:has(> .nldesign-own-head) {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	padding: 16px 18px;
+	border: 1px dashed var(--color-border-maxcontrast);
+	border-radius: 10px;
+	background: color-mix(in srgb, var(--color-background-plain, var(--color-background-hover)) 30%, var(--color-main-background));
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-own-head .nldesign-pg-stage-title {
+	margin: 0;
+	font-size: 14px;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-own-head .nldesign-pg-dim {
+	font-size: 14px;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-own-fields {
+	gap: 12px;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-own-label {
+	font-size: 14px;
+	font-weight: 700;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-own-fields .nldesign-code-editor {
+	border-width: 1px;
+	border-radius: 8px;
+	background: var(--color-main-background);
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-pg-stage .nldesign-own-dark {
+	align-self: flex-start;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-pg-stage :is(.nldesign-own-dark, .nldesign-own-save-btn, .nldesign-own-remove) {
+	box-sizing: border-box;
+	min-height: 34px;
+	height: 34px;
+	margin: 0;
+	padding: 0 12px;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-own-frame {
+	min-height: 120px;
+	margin: 0;
+	border-radius: 8px;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-own-note {
+	margin: 0;
+	padding-top: 10px;
+	border-top: 1px solid var(--color-border);
+	color: var(--color-text-maxcontrast);
+	font-size: 13px !important;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-own-report:empty,
+#nldesign-settings .thematiq-components-panel .nldesign-own-contrast:empty {
+	display: none;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-own-save {
+	flex-wrap: wrap;
+	gap: 10px;
+	padding: 0;
+	border-top: 0;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-own-save .nldesign-own-name {
+	box-sizing: border-box;
+	width: 180px;
+	height: 34px;
+	min-height: 34px;
+	margin: 0;
+	font-size: 14px;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-pg-stage .nldesign-own-remove {
+	margin-left: 0;
+	border: 1px solid color-mix(in srgb, var(--color-text-error, var(--color-error)) 35%, var(--color-main-background));
+	background: var(--color-main-background);
+	color: var(--color-text-error, var(--color-error));
+}
+
+/* The rows of the tokens the own code reads: the value and its reset, without the source column or opacity. */
+#nldesign-settings .thematiq-components-panel .nldesign-own-panel :is(.nldesign-pg-paints, .nldesign-color-opacity) {
+	display: none;
+}
+
+/* TqComponenten: the side cards start level with Preview, under the
+   component selector that spans the instrument's column. */
+#nldesign-settings .thematiq-components-panel .thematiq-components-panel__columns:has(> .thematiq-components-panel__aside) {
+	display: grid;
+	grid-template-columns: minmax(0, 800px) minmax(280px, 320px);
+	align-items: start;
+	gap: 20px;
+}
+
+#nldesign-settings .thematiq-components-panel .thematiq-components-panel__columns:has(> .thematiq-components-panel__aside) > .thematiq-components-panel__instrument {
+	display: contents;
+}
+
+#nldesign-settings .thematiq-components-panel .thematiq-components-panel__columns:has(> .thematiq-components-panel__aside) > .thematiq-components-panel__instrument > * {
+	grid-column: 1;
+	min-width: 0;
+}
+
+#nldesign-settings .thematiq-components-panel .thematiq-components-panel__columns > .thematiq-components-panel__aside {
+	grid-column: 2;
+	grid-row: 2 / span 2;
+	max-width: none;
+}
+
+#nldesign-settings .thematiq-components-panel .thematiq-components-panel__aside h2 {
+	font-size: 17px !important;
+}
+
+/* Your components (TqEigenComponent) has no side cards: the instrument alone, 800px wide. */
+#nldesign-settings .thematiq-components-panel:has(.nldesign-pg-selector .nldesign-tab-btn.active[data-tab='own']) .thematiq-components-panel__columns {
+	grid-template-columns: minmax(0, 800px);
+}
+
+/* The count beside Active is plain text: no ground of its own. */
+#thematiq-lead-line .thematiq-set-panel__line {
+	background: transparent !important;
 }

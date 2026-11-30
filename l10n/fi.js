@@ -2281,7 +2281,12 @@ OC.L10N.register(
         "Configured version": "Configured version",
         ", for an SLA": ", for an SLA",
         "{version}, up to date": "{version}, up to date",
-        "{version}, waiting for the upgrade": "{version}, waiting for the upgrade"
+        "{version}, waiting for the upgrade": "{version}, waiting for the upgrade",
+        "Groups of components": "Groups of components",
+        "Reset the dark value of {label}": "Reset the dark value of {label}",
+        "Your code reads %n token. A value from the token set is changed at the component or the token itself.": "Your code reads %n token. A value from the token set is changed at the component or the token itself.",
+        "Your code reads %n tokens. A value from the token set is changed at the component or the token itself.": "Your code reads %n tokens. A value from the token set is changed at the component or the token itself.",
+        "_Your code reads %n token. A value from the token set is changed at the component or the token itself._::_Your code reads %n tokens. A value from the token set is changed at the component or the token itself._": ["Your code reads %n token. A value from the token set is changed at the component or the token itself.","Your code reads %n tokens. A value from the token set is changed at the component or the token itself."]
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -361,9 +361,8 @@
 			}
 		}
 		items.forEach(function (item) {
-			var entry = document.createElement(
-				item.href !== undefined ? 'a' : 'button',
-			)
+			// Every entry is a link, as the boards draw them; a press is a link that runs its action.
+			var entry = document.createElement('a')
 			entry.className = 'thematiq-page-header__menu-item'
 			entry.setAttribute('role', 'menuitem')
 			if (item.href !== undefined) {
@@ -376,10 +375,17 @@
 					entry.rel = 'noopener noreferrer'
 				}
 			} else {
-				entry.type = 'button'
-				entry.addEventListener('click', function () {
+				entry.href = '#'
+				entry.addEventListener('click', function (event) {
+					event.preventDefault()
 					shut(false)
 					item.run()
+				})
+				entry.addEventListener('keydown', function (event) {
+					if (event.key === ' ') {
+						event.preventDefault()
+						entry.click()
+					}
 				})
 			}
 			var name = document.createElement('strong')

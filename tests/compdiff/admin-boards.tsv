@@ -21,8 +21,8 @@ TqEmailDocumenten	/settings/admin/theming#email	--lang	en	--ds	zuiddrecht
 TqEigenTokens	/settings/admin/theming#own-tokens	--lang	en	--ds	zuiddrecht
 TqOmgevingsmarkering	/settings/admin/theming#environment	--lang	en	--ds	zuiddrecht
 TqTokenSet	/settings/admin/theming#set/zuiddrecht	--lang	en	--ds	zuiddrecht
-TqComponenten	/settings/admin/theming#components	--lang	en	--ds	zuiddrecht
-TqEigenComponent	/settings/admin/theming#components/own	--lang	en	--ds	zuiddrecht
+TqComponenten	/settings/admin/theming#components	--lang	en	--ds	zuiddrecht	--steps	[{"click":"#thematiq-tab-actions .thematiq-page-header__more"},{"wait":800}]
+TqEigenComponent	/settings/admin/theming#components/own	--lang	en	--ds	zuiddrecht	--steps	[{"waitFor":".thematiq-components-panel .nldesign-pg-chips .nldesign-pg-chip:nth-child(2)"},{"click":".thematiq-components-panel .nldesign-pg-chips .nldesign-pg-chip:nth-child(2)"},{"wait":1500}]
 TqBeweging	/settings/admin/theming#motion	--lang	en	--ds	zuiddrecht
 TqVoorbeeldSessie	/apps/dossiq/	--lang	en	--ds	zuiddrecht
 TqPersoonlijk	/settings/user/theming	--lang	en	--ds	zuiddrecht	--login	groupadmin
