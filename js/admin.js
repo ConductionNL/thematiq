@@ -1989,9 +1989,17 @@
 		// Handle dark mode variants checkbox — instance-wide toggle only; never
 		// touches the Nextcloud theme choice itself (openspec/specs/dark-mode/spec.md).
 		var darkVariantsCheckbox = document.getElementById('nldesign-dark-variants')
+		var darkVariantsSave = document.getElementById('thematiq-dark-variants-save')
 		if (darkVariantsCheckbox) {
+			// Saved on change: the Layout panel borrows this switch and releases it with a change event.
 			darkVariantsCheckbox.addEventListener('change', function () {
 				saveDarkVariantsSetting(this.checked)
+			})
+		}
+		if (darkVariantsCheckbox && darkVariantsSave) {
+			// TqAdminFonts draws the Dark variant card with a Save button of its own.
+			darkVariantsSave.addEventListener('click', function () {
+				saveDarkVariantsSetting(darkVariantsCheckbox.checked)
 			})
 		}
 

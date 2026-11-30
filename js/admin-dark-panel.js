@@ -685,6 +685,40 @@
 	 * @return {Promise<void>} Done.
 	 */
 	function load() {
+		return read().then(draw)
+	}
+
+	/**
+	 * What the Dark variant card on Lettering and dark variant lists: the generator, how many of the
+	 * listed colours the dark file changes, and how many fall short of their contrast.
+	 *
+	 * @return {Promise<{version: string, adjusted: number, total: number, warnings: number}>} The summary.
+	 */
+	function summary() {
+		return read().then(function () {
+			measure()
+			var dark = state.rows.filter(function (entry) {
+				return entry.dark !== null
+			})
+			return {
+				version: state.version,
+				adjusted: dark.filter(function (entry) {
+					return entry.light !== entry.dark
+				}).length,
+				total: ROWS.length,
+				warnings: measured().filter(function (entry) {
+					return entry.pass === false
+				}).length,
+			}
+		})
+	}
+
+	/**
+	 * Read the active set's light and dark token files into the state.
+	 *
+	 * @return {Promise<void>} Done.
+	 */
+	function read() {
 		var set = activeSet()
 		var file = function (path) {
 			return fetch(window.OC.linkTo('thematiq', path))
@@ -703,9 +737,10 @@
 			state.dark = declarations(files[1])
 			var version = /DarkPaletteService v(\d+)/.exec(files[1])
 			state.version = version !== null ? version[1] : ''
-			draw()
 		})
 	}
+
+	window.ThematiqDarkVariant = { summary: summary }
 
 	var only = document.querySelector(
 		'section[data-thematiq-panel="dark"] .thematiq-dark-panel__only-warnings',
