@@ -249,6 +249,7 @@ class ComplianceReportService implements ComplianceReportServiceInterface {
 			'- Design system: ' . $meta['designSystem'],
 			'- Generated at: ' . $meta['generatedAt'],
 			'- Custom overrides SHA-256: ' . $meta['overridesHash'],
+			'- Custom overrides counted: ' . $meta['overridesCount'],
 			'',
 		];
 	}//end metadataLines()
@@ -686,6 +687,7 @@ class ComplianceReportService implements ComplianceReportServiceInterface {
 			'designSystem' => $set->designSystem(),
 			'generatedAt' => gmdate('Y-m-d\TH:i:s\Z', $this->instance->timeFactory->getTime()),
 			'overridesHash' => $this->computeOverridesHash(overrides: $customOverrides),
+			'overridesCount' => count($customOverrides),
 		];
 	}//end buildMetadata()
 
