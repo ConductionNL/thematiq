@@ -1654,7 +1654,19 @@
 			paint()
 		}
 
-		frame.addEventListener('load', paint)
+		// The frame is as tall as the drawing it shows, as the board draws it
+		// (the stylesheet keeps a floor under an empty one).
+		var fit = function () {
+			var doc = frame.contentDocument
+			if (doc && doc.documentElement) {
+				frame.style.height = Math.ceil(doc.documentElement.scrollHeight) + 2 + 'px'
+			}
+		}
+
+		frame.addEventListener('load', function () {
+			paint()
+			fit()
+		})
 		html.addEventListener('input', render)
 		css.addEventListener('input', render)
 		dark.addEventListener('click', function () {
