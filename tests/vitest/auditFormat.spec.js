@@ -136,7 +136,7 @@ describe('an action and a moment, as the log draws them', () => {
 		})
 	})
 
-	it('draws a scheduled switch in its own family and a group theme in another, as TqLogboek does', () => {
+	it('draws a scheduled switch in its own family and a group theme in another, as TqLog does', () => {
 		expect(format.formatAuditAction('scheduled_switch_applied').kind).toBe(
 			'scheduled',
 		)

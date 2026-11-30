@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The quick actions switch on and off in two places (change
- * quick-actions-toggles, boards AppMenuSnelacties, AppMenuConfiguratie,
+ * quick-actions-toggles, boards AppMenuQuickActions, AppMenuConfiguration,
  * TqLayout, MlInbox): the Create button with the plus before the bell
  * (`showCreateButton`) and the Create row at the bottom of the apps menu
  * (`showCreateRow`), each a person's own key with the administrator's default.

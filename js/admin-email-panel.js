@@ -1,5 +1,5 @@
 /**
- * Email and documents (the TqEmailDocumenten board), the panel of the Theming
+ * Email and documents (the TqEmailDocuments board), the panel of the Theming
  * page at #email. admin.js saves the mail template and its footer and
  * js/admin-documents.js the document profile; this script fills the example
  * mail and letter from the fields and says in the header whether the template

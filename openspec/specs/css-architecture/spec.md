@@ -651,7 +651,7 @@ link decoration.
 
 A CnWeekStripWidget item (`a.cn-week-strip__item`) MUST NOT be painted by a forced link colour rule and MUST NOT be underlined, in any state; its frame marks it as a control.
 
-#### Scenario: DqMijnWerk Termijnen deze week
+#### Scenario: DqMyWork Termijnen deze week
 - GIVEN the case "Parkeervergunningen binnenstad" in Wednesday's column
 - THEN its title reads in the body ink, not underlined
 
@@ -723,7 +723,7 @@ An app tile (`a.cn-app-tile`) is a link drawn as a button. The link rules of the
 of the high-contrast system MUST leave it out wherever they leave out the other button-like links: no
 link colour in any state and no underline.
 
-#### Scenario: A blue tile on LpVandaag
+#### Scenario: A blue tile on LpToday
 @e2e exclude Static file check: vitest tests/vitest/anchorButtonText.spec.js (app tile) and highContrastDark.spec.js
 - GIVEN a filled app tile on launchpad's today page under the Zuiddrecht set
 - WHEN it renders, at rest and on hover

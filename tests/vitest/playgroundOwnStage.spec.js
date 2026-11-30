@@ -432,7 +432,7 @@ describe('playground: your component', { timeout: 20000 }, () => {
 		expect(document.getElementById('nldesign-own-html')).toBeNull()
 	})
 
-	it('opens a saved component with its code, name and saving in view, as TqEigenComponent draws it', async () => {
+	it('opens a saved component with its code, name and saving in view, as TqOwnComponent draws it', async () => {
 		await boot({ hash: '#preview=own/own-afvalkaart', saved: [SAVED] })
 
 		expect(document.querySelector('.nldesign-pg-stage-title').textContent).toBe(

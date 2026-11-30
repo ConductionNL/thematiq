@@ -7,7 +7,7 @@
  * link colour; under the Zuiddrecht set, in a real browser.
  *
  * The dossiq screens the scenarios name (Mijn werk's "Vandaag eerst" card,
- * DqMijnWerk's "Termijnen deze week", the case page's "Acties" menu) are
+ * DqMyWork's "Termijnen deze week", the case page's "Acties" menu) are
  * built here from the class names nextcloud-vue and Nextcloud draw them
  * with, plus the library's own colour rules at its own specificity, so the
  * test needs no other app installed and the theme's rules are what decide.

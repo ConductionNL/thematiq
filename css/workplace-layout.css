@@ -93,7 +93,7 @@ body#body-login::before {
  * loaded with this sheet on every render that is not a user's page. */
 
 /*
- * THE TOP BAR (the DqKop board).
+ * THE TOP BAR (the DqHeader board).
  *
  * 68px high: Nextcloud sizes the bar AND the offset of everything under it
  * from `--header-height`, so the one variable moves both. The app grid

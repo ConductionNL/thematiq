@@ -29,7 +29,7 @@ async function openRowMenu(row: Locator): Promise<void> {
 
 /**
  * Delete a custom set from its row menu and confirm. Delete opens thematiq's
- * admin dialog as TqEigenSets draws it: eyebrow "Own token sets", the set in
+ * admin dialog as TqOwnSets draws it: eyebrow "Own token sets", the set in
  * the title and a red "Delete token set".
  */
 async function deleteRow(page: Page, row: Locator): Promise<void> {
@@ -100,7 +100,7 @@ test.describe('custom-token-set-upload', () => {
 				),
 			})
 
-			// The result draws the TqSetUploaden board: Uploaded, the file, what was saved.
+			// The result draws the TqUploadSet board: Uploaded, the file, what was saved.
 			const result = page.locator(
 				'#nldesign-upload-result .thematiq-upload-result',
 			)
@@ -281,7 +281,7 @@ test.describe('custom-token-set-upload', () => {
 				hasText: setName,
 			})
 			await expect(row).toBeVisible({ timeout: 10000 })
-			// The row's actions sit behind its "…" menu (TqEigenSets board). By
+			// The row's actions sit behind its "…" menu (TqOwnSets board). By
 			// exact accessible name: the menu also carries "Download as design
 			// tokens" (#870), which a text match on "Download" finds as well.
 			await openRowMenu(row)

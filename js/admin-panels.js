@@ -1,5 +1,5 @@
 /**
- * The pages of the Theming admin page (TqLayout, TqDonker and the others),
+ * The pages of the Theming admin page (TqLayout, TqDark and the others),
  * as panels of the one page, addressed by a URL hash (#layout, #dark).
  *
  * A panel is `<section class="thematiq-panel" data-thematiq-panel="<hash>" hidden>`

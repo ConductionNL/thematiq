@@ -1,7 +1,7 @@
 # Screens
 
-- TqEigenSets https://identity.conduction.nl/screens/board?id=thematiq/TqEigenSets
-- TqSetUploaden https://identity.conduction.nl/screens/board?id=thematiq/TqSetUploaden
-- TqTerugNaarNextcloud https://identity.conduction.nl/screens/board?id=thematiq/TqTerugNaarNextcloud
-- TqThemingBijwerken https://identity.conduction.nl/screens/board?id=thematiq/TqThemingBijwerken
-- TqTokensetToepassen https://identity.conduction.nl/screens/board?id=thematiq/TqTokensetToepassen
+- TqOwnSets https://identity.conduction.nl/screens/board?id=thematiq/TqOwnSets
+- TqUploadSet https://identity.conduction.nl/screens/board?id=thematiq/TqUploadSet
+- TqBackToNextcloud https://identity.conduction.nl/screens/board?id=thematiq/TqBackToNextcloud
+- TqUpdateTheming https://identity.conduction.nl/screens/board?id=thematiq/TqUpdateTheming
+- TqApplyTokenSet https://identity.conduction.nl/screens/board?id=thematiq/TqApplyTokenSet
