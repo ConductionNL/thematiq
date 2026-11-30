@@ -93,9 +93,11 @@ describe("the website tokens are Zuiddrecht's alone (the control)", () => {
 	]
 	// The four school sets follow their own portal boards and name the content
 	// size those boards draw (openspec change school-sets-type-scale, #1187),
-	// so the control holds for every OTHER shipped set.
+	// so the control holds for every OTHER shipped set. Baarn reads its portal
+	// tokens from baarn.nl itself (openspec change baarn-token-set).
 	const PORTAL_SETS = [
 		'zuiddrecht.css',
+		'baarn.css',
 		'esdoornveen.css',
 		'vaartveld.css',
 		'warmtepompacademie.css',
