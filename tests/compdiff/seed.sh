@@ -28,6 +28,13 @@
 #                    uploaded font becomes the body face of EVERY page, so it
 #                    skews every other board: measure TqFonts on its own.
 #   seed.sh unfont   removes that font again.
+#   seed.sh unfollow switches "Keep the Nextcloud theme in line with the set"
+#                    off; seed.sh follow switches it on again (the default
+#                    run's state, as TqTheming draws it). TqTokensetToepassen
+#                    draws the apply dialog with its Nextcloud theme section,
+#                    which the dialog only has while the theme does not follow
+#                    the set (REQ-TQFS-013): measure that row on its own
+#                    between unfollow and follow.
 #   seed.sh tour     resets the apps menu tour for the measuring user, so the
 #                    next waffle click starts it at step 1. Run it before EACH
 #                    TqMenuTour* row (COMPDIFF_HEALTH can run it): a
@@ -79,6 +86,10 @@ font)
 	;;
 unfont)
 	api -X DELETE "$BASE/index.php/apps/thematiq/settings/fonts/custom-zuiddrecht-text"
+	;;
+unfollow | follow)
+	api -H 'Content-Type: application/json' -X POST "$BASE/index.php/apps/thematiq/settings/core-theming-follows" \
+		-d "{\"follows\":$([ "$1" = follow ] && echo true || echo false)}"
 	;;
 tour)
 	for key in apps_menu_walkthrough_seen_version apps_menu_walkthrough_seen_version-progress; do

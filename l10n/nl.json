@@ -2316,7 +2316,15 @@
         "NL Design CSS": "NL Design CSS",
         "uploaded as {format}": "geüpload als {format}",
         "uploaded as a file": "geüpload als bestand",
-        "v{version}, {origin}": "v{version}, {origin}"
+        "v{version}, {origin}": "v{version}, {origin}",
+        "{name} does not set %n token the design system reads. It falls back to the Rijkshuisstijl:": "{name} zet %n token niet die het ontwerpsysteem leest. Die valt terug op de Rijkshuisstijl:",
+        "{name} does not set %n tokens the design system reads. They fall back to the Rijkshuisstijl:": "{name} zet %n tokens niet die het ontwerpsysteem leest. Die vallen terug op de Rijkshuisstijl:",
+        "Incomplete set.": "Onvolledige set.",
+        "You can still apply the set.": "Je kunt de set toch toepassen.",
+        "_{name} does not set %n token the design system reads. It falls back to the Rijkshuisstijl:_::_{name} does not set %n tokens the design system reads. They fall back to the Rijkshuisstijl:_": [
+            "{name} zet %n token niet die het ontwerpsysteem leest. Die valt terug op de Rijkshuisstijl:",
+            "{name} zet %n tokens niet die het ontwerpsysteem leest. Die vallen terug op de Rijkshuisstijl:"
+        ]
     },
     "plurals": {}
 }

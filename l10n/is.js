@@ -2312,7 +2312,12 @@ OC.L10N.register(
         "NL Design CSS": "NL Design CSS",
         "uploaded as {format}": "uploaded as {format}",
         "uploaded as a file": "uploaded as a file",
-        "v{version}, {origin}": "v{version}, {origin}"
+        "v{version}, {origin}": "v{version}, {origin}",
+        "{name} does not set %n token the design system reads. It falls back to the Rijkshuisstijl:": "{name} does not set %n token the design system reads. It falls back to the Rijkshuisstijl:",
+        "{name} does not set %n tokens the design system reads. They fall back to the Rijkshuisstijl:": "{name} does not set %n tokens the design system reads. They fall back to the Rijkshuisstijl:",
+        "Incomplete set.": "Incomplete set.",
+        "You can still apply the set.": "You can still apply the set.",
+        "_{name} does not set %n token the design system reads. It falls back to the Rijkshuisstijl:_::_{name} does not set %n tokens the design system reads. They fall back to the Rijkshuisstijl:_": ["{name} does not set %n token the design system reads. It falls back to the Rijkshuisstijl:","{name} does not set %n tokens the design system reads. They fall back to the Rijkshuisstijl:"]
     },
     "nplurals=2; plural=(n != 1);"
 )
