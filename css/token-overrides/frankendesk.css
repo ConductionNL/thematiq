@@ -87,12 +87,20 @@
 
 	/* The La Suite surfaces the bundle paints with: the page ground, the
 	 * card on it, the card's line. */
-	--lasuite--contextuals--background--surface--tertiary: var(--frankendesk-workplace-ground);
-	--lasuite--contextuals--background--surface--primary: var(--frankendesk-workplace-card);
-	--lasuite--contextuals--border--surface--primary: var(--frankendesk-workplace-line);
+	--lasuite--contextuals--background--surface--tertiary: var(
+		--frankendesk-workplace-ground
+	);
+	--lasuite--contextuals--background--surface--primary: var(
+		--frankendesk-workplace-card
+	);
+	--lasuite--contextuals--border--surface--primary: var(
+		--frankendesk-workplace-line
+	);
 
 	/* The workplace layout's own hooks. */
-	--nldesign-component-content-surface-background-color: var(--frankendesk-workplace-ground);
+	--nldesign-component-content-surface-background-color: var(
+		--frankendesk-workplace-ground
+	);
 	--nldesign-component-content-card-shadow-color: transparent;
 	--nldesign-component-login-box-border-color: var(--frankendesk-workplace-line);
 	--nldesign-component-login-box-border-radius: 4px;
@@ -200,7 +208,9 @@
 	padding: 38px 32px 32px !important;
 }
 
-:root body#body-login .guest-box.login-box[data-thematiq-login-intro]:not(#header)::before {
+:root
+	body#body-login
+	.guest-box.login-box[data-thematiq-login-intro]:not(#header)::before {
 	content: '';
 	position: absolute;
 	top: 10px;
@@ -245,7 +255,11 @@
 
 /* The SSO button: violet with white words in both schemes, 46px, 15px
  * medium. */
-:root body#body-login .guest-box.login-box[data-thematiq-sso]:not(#header) > #alternative-logins .button-vue {
+:root
+	body#body-login
+	.guest-box.login-box[data-thematiq-sso]:not(#header)
+	> #alternative-logins
+	.button-vue {
 	--nldesign-color-on-surface: var(--frankendesk-workplace-button-text);
 
 	border-radius: 4px !important;
@@ -255,17 +269,29 @@
 	font-weight: 500 !important;
 }
 
-:root body#body-login .guest-box.login-box[data-thematiq-sso]:not(#header) > #alternative-logins .button-vue:hover {
+:root
+	body#body-login
+	.guest-box.login-box[data-thematiq-sso]:not(#header)
+	> #alternative-logins
+	.button-vue:hover {
 	background-color: var(--frankendesk-workplace-button-hover) !important;
 }
 
-:root body#body-login .guest-box.login-box[data-thematiq-sso]:not(#header) > #alternative-logins .button-vue__text {
+:root
+	body#body-login
+	.guest-box.login-box[data-thematiq-sso]:not(#header)
+	> #alternative-logins
+	.button-vue__text {
 	color: var(--frankendesk-workplace-button-text) !important;
 	font-weight: 500 !important;
 }
 
 /* The password route is the second one: an outlined button. */
-:root body#body-login .guest-box.login-box[data-thematiq-sso]:not(#header) .login-form button[type='submit'] {
+:root
+	body#body-login
+	.guest-box.login-box[data-thematiq-sso]:not(#header)
+	.login-form
+	button[type='submit'] {
 	--nldesign-color-on-surface: var(--frankendesk-workplace-link);
 
 	border: 1px solid var(--frankendesk-workplace-link) !important;
@@ -275,11 +301,20 @@
 	font-weight: 500 !important;
 }
 
-:root body#body-login .guest-box.login-box[data-thematiq-sso]:not(#header) .login-form button[type='submit']:hover {
+:root
+	body#body-login
+	.guest-box.login-box[data-thematiq-sso]:not(#header)
+	.login-form
+	button[type='submit']:hover {
 	background-color: var(--frankendesk-workplace-hover) !important;
 }
 
-:root body#body-login .guest-box.login-box[data-thematiq-sso]:not(#header) .login-form button[type='submit'] .button-vue__text {
+:root
+	body#body-login
+	.guest-box.login-box[data-thematiq-sso]:not(#header)
+	.login-form
+	button[type='submit']
+	.button-vue__text {
 	color: var(--frankendesk-workplace-link) !important;
 	font-weight: 500 !important;
 }
@@ -298,22 +333,47 @@
 	font-weight: 500 !important;
 }
 
-:root body#body-login .guest-box.login-box[data-thematiq-login-intro]:not(#header) .login-form .checkbox-radio-switch .checkbox-content__wrapper,
-:root body#body-login .guest-box.login-box[data-thematiq-login-intro]:not(#header) .login-form .checkbox-radio-switch .checkbox-content__wrapper * {
+:root
+	body#body-login
+	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+	.login-form
+	.checkbox-radio-switch
+	.checkbox-content__wrapper,
+:root
+	body#body-login
+	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+	.login-form
+	.checkbox-radio-switch
+	.checkbox-content__wrapper
+	* {
 	color: var(--frankendesk-workplace-text) !important;
 }
 
 /* The links on the card and under it. */
 :root body#body-login .guest-box .login-box__wrapper > .button-vue--vue-tertiary,
-:root body#body-login .guest-box .login-box__wrapper > div > .button-vue--vue-tertiary,
-:root body#body-login .guest-box .login-box__wrapper > .button-vue--vue-tertiary .button-vue__text,
+:root
+	body#body-login
+	.guest-box
+	.login-box__wrapper
+	> div
+	> .button-vue--vue-tertiary,
+:root
+	body#body-login
+	.guest-box
+	.login-box__wrapper
+	> .button-vue--vue-tertiary
+	.button-vue__text,
 :root body#body-login footer.guest-box p.thematiq-login-footer-hint a {
 	--nldesign-color-on-surface: var(--frankendesk-workplace-link);
 
 	color: var(--frankendesk-workplace-link) !important;
 }
 
-:root body#body-login .guest-box.login-box[data-thematiq-login-intro]:not(#header) .login-box__wrapper > .button-vue--vue-tertiary:not(#lost-password) {
+:root
+	body#body-login
+	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+	.login-box__wrapper
+	> .button-vue--vue-tertiary:not(#lost-password) {
 	border-top-color: var(--frankendesk-workplace-line) !important;
 }
 
@@ -345,12 +405,20 @@
 	border-radius: 4px !important;
 }
 
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry:not(.app-navigation-entry--legacy).active {
+:is(#content, #content-vue)
+	#app-navigation-vue
+	.app-navigation-entry:not(.app-navigation-entry--legacy).active {
 	background-color: var(--frankendesk-workplace-active) !important;
 }
 
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry.active .app-navigation-entry-link,
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry.active .app-navigation-entry__name {
+:is(#content, #content-vue)
+	#app-navigation-vue
+	.app-navigation-entry.active
+	.app-navigation-entry-link,
+:is(#content, #content-vue)
+	#app-navigation-vue
+	.app-navigation-entry.active
+	.app-navigation-entry__name {
 	color: var(--frankendesk-workplace-link) !important;
 }
 
@@ -362,7 +430,10 @@
 }
 
 /* The seam above the navigation's foot (Help, Settings). */
-:is(#content, #content-vue) #app-navigation-vue .app-navigation__body + :not(:empty) {
+:is(#content, #content-vue)
+	#app-navigation-vue
+	.app-navigation__body
+	+ :not(:empty) {
 	margin-top: 8px;
 	padding-top: 8px;
 	border-top: 2px dashed var(--frankendesk-workplace-seam);

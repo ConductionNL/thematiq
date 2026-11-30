@@ -264,14 +264,14 @@
 	function placeParts(box, copy) {
 		var parts = Array.isArray(copy.parts)
 			? copy.parts.filter(function (part) {
-				return (
-					part
-					&& typeof part.label === 'string'
-					&& part.label.trim() !== ''
-					&& typeof part.icon === 'string'
-					&& PATH.test(part.icon)
-				)
-			})
+					return (
+						part
+						&& typeof part.label === 'string'
+						&& part.label.trim() !== ''
+						&& typeof part.icon === 'string'
+						&& PATH.test(part.icon)
+					)
+				})
 			: []
 		var parent = box.parentNode
 		if (parts.length === 0 || parent === null) {

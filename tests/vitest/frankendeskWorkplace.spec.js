@@ -154,7 +154,9 @@ describe('the La Frankendesk surfaces reach WCAG AA', () => {
 		CSS.walkRules((rule) => {
 			if (/data-theme-dark|data-themes\*/.test(rule.selector)) {
 				for (const selector of rule.selectors) {
-					expect(selector.replace(/\s+/g, ' ').startsWith(':root ')).toBe(true)
+					expect(selector.replace(/\s+/g, ' ').startsWith(':root ')).toBe(
+						true,
+					)
 				}
 			}
 		})

@@ -465,10 +465,18 @@ describe('the La Frankendesk dark logo (thematiq#1021)', () => {
 		const inks = [...new Set(dark)].filter((colour) => colour !== CUT)
 		expect(inks.length).toBeGreaterThan(0)
 		for (const ink of inks) {
-			expect(contrast(ink, DARK_HEADER), ink + ' on the header').toBeGreaterThanOrEqual(3)
-			expect(contrast(ink, DARK_PAGE), ink + ' on the page').toBeGreaterThanOrEqual(3)
+			expect(
+				contrast(ink, DARK_HEADER),
+				ink + ' on the header',
+			).toBeGreaterThanOrEqual(3)
+			expect(
+				contrast(ink, DARK_PAGE),
+				ink + ' on the page',
+			).toBeGreaterThanOrEqual(3)
 		}
-		expect(stripComments(read(ENTRY.theming.logo_dark))).toMatch(/aria-label="La Frankendesk"/)
+		expect(stripComments(read(ENTRY.theming.logo_dark))).toMatch(
+			/aria-label="La Frankendesk"/,
+		)
 	})
 
 	it('is declared by both scopes of the generated dark variant', () => {

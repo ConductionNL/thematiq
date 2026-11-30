@@ -13,7 +13,7 @@ Three token sets use this stack:
 | Token set | Id | What it is |
 |---|---|---|
 | La Suite numérique | `lasuite` | The violet brand that La Suite apps deploy |
-| La Frankendesk | `frankendesk` | A variant that builds on `lasuite` |
+| La Frankendesk | `frankendesk` | A workplace on `lasuite`, drawn as the La Frankendesk boards |
 | Cunningham (blue base) | `cunningham` | The published blue base of the Cunningham design system |
 
 Pick one in **Design token set** in the Thematiq admin settings, or from the command line:
@@ -21,6 +21,16 @@ Pick one in **Design token set** in the Thematiq admin settings, or from the com
 ```bash
 occ thematiq:theme:set lasuite
 ```
+
+## La Frankendesk: the workplace of the boards
+
+La Frankendesk keeps every `lasuite` colour and draws Nextcloud as the La Frankendesk boards on Conduction's screens site do. Its `layout` block in `token-sets.json` turns on the light workplace with the `hairline` top bar, a 264px navigation and the soft selected row. You can still change each of these in **Layout** (see [Toggles](./toggles.md)).
+
+- **Login page.** A white card of 440px with a 1px line, 4px corners and a light shadow, the logo above it and the mark as a faint watermark. A dashed violet seam runs along the top of the card and forms the "or" divider. Single sign-on comes first: the button says "Sign in with your account" with "Via Keycloak" under it, and the password form follows with an outlined button. The six parts of the workplace sit under the card as small tiles.
+- **Workplace.** A grey ground (#f4f4f8) with flat white cards and hairlines, no shadow and no coloured bar on a widget. Navigation rows have 4px corners and grey count blocks, with the seam above the foot.
+- **Dark mode.** The page turns #1c1c24, the card #24242e and the fields #2d2d39. Links, the seam and the focus ring turn light violet (#b4b1f7), and the sign-in button stays violet with white words. The login page shows the white logo.
+
+Every word on the login card follows the language of the browser or of your account, in Dutch and English. The colours sit in `css/token-overrides/frankendesk.css`; `tests/vitest/frankendeskWorkplace.spec.js` measures every text pair against WCAG AA.
 
 ## Where the tokens come from
 

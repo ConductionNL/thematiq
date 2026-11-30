@@ -20,6 +20,10 @@ Branch `cloud/lfd-frankendesk-theme` from `development`. Remove this file in the
 - css/token-overrides/frankendesk.css: surfaces, login card, seam, outlined password button, navigation, widgets, dark scopes.
 - Vitest: frankendeskWorkplace.spec.js (contrast), loginCopy additions, layoutBudget, updated layout walks; PHPUnit LayoutOptionsServiceTest updated (not yet run).
 
+- Rendered on local NC 34.0.6 (sqlite, php -S, router at /tmp): login nl/en/de, light/dark, with a throwaway alternative-login app; Files and dashboard light/dark; Zuiddrecht login nl/en/de. Fixed: La Suite search wrapper field look, dark light-tint (bridge pins --color-primary-element-light).
+- Specs merged into openspec/specs (workplace-layout, frankendesk-token-set), change archived at openspec/changes/archive/2026-11-30-frankendesk-workplace-theme; docs toggles.md and la-suite.md.
+- Next: PHPUnit (composer install from source running; NC tree linked at /home/lib and /home/config), css-injection golden re-record, composer check:strict, PR.
+
 ## Findings
 
 - nextcloud/server v34.0.6 cloned to /home/user/nextcloud/server (git proxy serves public GitHub reads); download.nextcloud.com is blocked. Earlier note: no Nextcloud server here and the proxy blocks download.nextcloud.com and GitHub archives of nextcloud/server: not rendered in Nextcloud.

@@ -256,14 +256,14 @@ describe('the La Frankendesk login card', () => {
 			.insertAdjacentHTML(
 				'beforeend',
 				'<label for="password" class="input-field__label">Password</label><input id="password">'
-				+ '<span class="checkbox-radio-switch" data-login-form-input-rememberme><span class="checkbox-content__text">Remember me</span></span>',
+					+ '<span class="checkbox-radio-switch" data-login-form-input-rememberme><span class="checkbox-content__text">Remember me</span></span>',
 			)
 		document
 			.querySelector('.login-box__wrapper')
 			.insertAdjacentHTML(
 				'beforeend',
 				'<button class="button-vue"><span class="button-vue__wrapper"><span class="button-vue__text">Log in with a device</span></span></button>'
-				+ '<a id="lost-password" class="button-vue"><span class="button-vue__text">Forgot password?</span></a>',
+					+ '<a id="lost-password" class="button-vue"><span class="button-vue__text">Forgot password?</span></a>',
 			)
 	}
 
@@ -298,12 +298,14 @@ describe('the La Frankendesk login card', () => {
 			'Wachtwoord',
 		)
 		expect(
-			document.querySelector('[data-login-form-input-rememberme] .checkbox-content__text')
-				.textContent,
+			document.querySelector(
+				'[data-login-form-input-rememberme] .checkbox-content__text',
+			).textContent,
 		).toBe('Onthoud mij op dit apparaat')
 		expect(
-			document.querySelector('.login-box__wrapper > .button-vue:not(#lost-password) .button-vue__text')
-				.textContent,
+			document.querySelector(
+				'.login-box__wrapper > .button-vue:not(#lost-password) .button-vue__text',
+			).textContent,
 		).toBe('Inloggen met een apparaat')
 		expect(document.querySelector('#lost-password').textContent).toBe(
 			'Forgot password?',
@@ -315,12 +317,16 @@ describe('the La Frankendesk login card', () => {
 		installState(FRANKENDESK)
 		await loadScript()
 		// A re-render of the card runs the script again.
-		document.querySelector('.login-box').appendChild(document.createElement('span'))
+		document
+			.querySelector('.login-box')
+			.appendChild(document.createElement('span'))
 		await new Promise((resolve) => setTimeout(resolve, 0))
 
 		const navs = document.querySelectorAll('nav.thematiq-login-parts')
 		expect(navs).toHaveLength(1)
-		expect(navs[0].previousElementSibling.classList.contains('login-box')).toBe(true)
+		expect(navs[0].previousElementSibling.classList.contains('login-box')).toBe(
+			true,
+		)
 		expect(navs[0].getAttribute('aria-label')).toBe('Onderdelen van de werkplek')
 		const labels = Array.from(
 			navs[0].querySelectorAll('.thematiq-login-parts__label'),
