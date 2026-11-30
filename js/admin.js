@@ -9605,6 +9605,55 @@
 		}
 
 		/**
+		 * The name a setting has on the page, for a field of a version preview
+		 * (ThemeVersionRestoreService); an unknown field keeps its key.
+		 *
+		 * @param {string} field The field.
+		 * @return {string} The label.
+		 */
+		function versionFieldLabel(field) {
+			var labels = {
+				tokenSet: t('thematiq', 'Token set'),
+				hideSlogan: t('thematiq', 'Hide the Nextcloud slogan'),
+				showMenuLabels: t(
+					'thematiq',
+					'Show text labels in app menu (hide icons)',
+				),
+				primaryDrivesComponents: t(
+					'thematiq',
+					'Primary colour drives the components',
+				),
+				upstreamFreshnessEnabled: t(
+					'thematiq',
+					'Check daily for new tokens (via api.github.com)',
+				),
+				disabledApps: t('thematiq', 'Theme per app'),
+				scheduledSwitches: t('thematiq', 'Scheduled switches'),
+				emailFooter: t('thematiq', 'Email footer'),
+			}
+			return Object.prototype.hasOwnProperty.call(labels, field)
+				? labels[field]
+				: field
+		}
+
+		/**
+		 * A value of a version preview as people read it: the email footer by
+		 * its organisation name, anything else as the log shows it.
+		 *
+		 * @param {string} field The field.
+		 * @param {*} value The value.
+		 * @return {string} The value.
+		 */
+		function versionFieldValue(field, value) {
+			if (field === 'emailFooter' && value !== null && typeof value === 'object') {
+				return typeof value.orgName === 'string' && value.orgName !== ''
+					? value.orgName
+					: '—'
+			}
+			return auditFormat.formatAuditValue(value)
+		}
+
+		/**
 		 * Describe a version preview for the dialog: the changes as lines, and
 		 * the fonts that are no longer uploaded.
 		 *
@@ -9615,14 +9664,23 @@
 		function describeVersionPreview(preview) {
 			var lines = []
 			;(preview.changes || []).forEach(function (change) {
+				if (change.field === 'customOverridesCss') {
+					lines.push(
+						t(
+							'thematiq',
+							'Custom token overrides: the ones of this version replace the current ones',
+						),
+					)
+					return
+				}
 				lines.push(
 					t(
 						'thematiq',
 						'{field}: {from} becomes {to}',
 						{
-							field: change.field,
-							from: auditFormat.formatAuditValue(change.from),
-							to: auditFormat.formatAuditValue(change.to),
+							field: versionFieldLabel(change.field),
+							from: versionFieldValue(change.field, change.from),
+							to: versionFieldValue(change.field, change.to),
 						},
 						undefined,
 						{ escape: false },
