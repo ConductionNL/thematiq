@@ -63,6 +63,14 @@ class TokenReferenceService implements TokenReferenceServiceInterface {
 	private const UNREAD = 'Tokens nothing reads (Tokens die niets leest)';
 
 	/**
+	 * Where a set's hand-written notes live, as `<id>.md`: the reasoning a page of
+	 * generated rows cannot carry, such as how upstream tokens map onto Nextcloud's roles.
+	 *
+	 * @var string
+	 */
+	private const NOTES_DIR = '/docs/reference/token-set-notes/';
+
+	/**
 	 * The notice every generated page starts with.
 	 *
 	 * @var string
@@ -196,7 +204,7 @@ class TokenReferenceService implements TokenReferenceServiceInterface {
 	 * @param string $appPath The app root.
 	 * @param array<string, mixed> $set The set.
 	 *
-	 * @return array{id: string, name: string, declared: int, inherited: int, contrast: string, groups: array<string, array<int, array<string, mixed>>>}
+	 * @return array{id: string, name: string, declared: int, inherited: int, contrast: string, notes: string, groups: array<string, array<int, array<string, mixed>>>}
 	 */
 	private function model(string $appPath, array $set): array {
 		$id = (string)$set['id'];
@@ -214,9 +222,29 @@ class TokenReferenceService implements TokenReferenceServiceInterface {
 			'declared' => count($layers->own),
 			'inherited' => count(array_diff_key($layers->defaults, $layers->own)),
 			'contrast' => $this->contrastLine(appPath: $appPath, id: $id, theming: (array)($set['theming'] ?? [])),
+			'notes' => $this->notesOf(appPath: $appPath, id: $id),
 			'groups' => array_filter($groups),
 		];
 	}//end model()
+
+	/**
+	 * A set's hand-written notes, trimmed, or the empty string when it has none.
+	 *
+	 * @param string $appPath The app root.
+	 * @param string $id The set id.
+	 *
+	 * @return string Markdown.
+	 *
+	 * @spec openspec/changes/kvk-role-mapping/specs/token-reference/spec.md#requirement-a-reference-page-carries-the-sets-notes
+	 */
+	private function notesOf(string $appPath, string $id): string {
+		$path = $appPath . self::NOTES_DIR . $id . '.md';
+		if (preg_match('/^[a-z0-9-]+$/', $id) !== 1 || is_file($path) === false) {
+			return '';
+		}
+
+		return trim((string)file_get_contents($path));
+	}//end notesOf()
 
 	/**
 	 * The layers of one set: the defaults, its own and dark declarations, and what paints each token.
@@ -422,6 +450,10 @@ class TokenReferenceService implements TokenReferenceServiceInterface {
 			'',
 			$model['contrast'],
 		];
+		if ($model['notes'] !== '') {
+			array_push($lines, '', $model['notes']);
+		}
+
 		foreach ($model['groups'] as $heading => $rows) {
 			array_push($lines, '', '## ' . $heading, '', '| Token | Value | Dark mode | Source | Paints |', '|---|---|---|---|---|');
 			foreach ($rows as $row) {

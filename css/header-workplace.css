@@ -100,7 +100,8 @@ body:not(#body-login)
 	font-size: 18px !important;
 	font-weight: 700 !important;
 	letter-spacing: 0 !important;
-	color: var(--color-main-text) !important;
+	/* The set's header colour when it names one, as the bar's other glyphs. */
+	color: var(--nldesign-component-header-color, var(--color-main-text)) !important;
 }
 
 body:not(#body-login) #header .app-menu,

@@ -1,0 +1,30 @@
+/* SPDX-License-Identifier: EUPL-1.2
+   SPDX-FileCopyrightText: 2026 Conduction B.V.
+
+   KVK overrides: the page in the dark.
+
+   Nextcloud paints the page with the background colour from its theming
+   settings, #efefef for this set (KVK's default bg-subtle), and keeps that
+   colour in the dark, so a dark workplace would sit in a light grey frame.
+   In the dark the page takes the colour of the workspace, and the text
+   Nextcloud pairs with the page takes the main text colour.
+
+   This lives outside `css/tokens/` because a shipped token file is one flat
+   `:root { }` block with no at-rule (TokenCssShapeTest). The selectors start
+   with `:root` so they outrank the generated dark file, which uses the same
+   two scopes without it. */
+@media (prefers-color-scheme: dark) {
+	:root
+		body:not([data-theme-light]):not([data-theme-dark]):not(
+			[data-theme-light-highcontrast]
+		):not([data-theme-dark-highcontrast]) {
+		--color-background-plain: var(--color-main-background);
+		--color-background-plain-text: var(--color-main-text);
+	}
+}
+
+:root body[data-theme-dark],
+:root body[data-themes*='dark'] {
+	--color-background-plain: var(--color-main-background);
+	--color-background-plain-text: var(--color-main-text);
+}

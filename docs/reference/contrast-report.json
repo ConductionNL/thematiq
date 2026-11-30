@@ -216,8 +216,8 @@
         },
         "kvk": {
             "verdict": "pass",
-            "textRatio": 5.46,
-            "uiRatio": 5.46,
+            "textRatio": 8.63,
+            "uiRatio": 7.51,
             "textThreshold": 4.5,
             "uiThreshold": 3.0
         },

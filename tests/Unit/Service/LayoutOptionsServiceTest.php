@@ -235,8 +235,37 @@ class LayoutOptionsServiceTest extends TestCase {
 	}//end testZuiddrechtWearsTheNewerDefaults()
 
 	/**
-	 * Every shipped set but zuiddrecht resolves the newer options to what
-	 * it had before they existed: Nextcloud's navigation width, the default
+	 * KVK names the workplace top bar and the brand stripe along the bar's top
+	 * edge, as kvk.nl and the kvk/Kop board draw it; it leaves the rest to the
+	 * built-in defaults.
+	 *
+	 * @spec openspec/changes/brand-stripe-edge/specs/brand-stripe/spec.md#requirement-which-edge-of-the-top-bar-the-stripe-runs-along-is-a-layout-option
+	 *
+	 * @return void
+	 */
+	public function testKvkWearsTheTopBand(): void {
+		$this->assertSame(
+			expected: [
+				'workplaceLayout' => 'light',
+				'brandStripe' => true,
+				'navigationWidth' => null,
+				'navigationActiveStyle' => 'default',
+				'brandStripePlacement' => 'header-and-login',
+				'loginWatermark' => true,
+				'headerStyle' => 'workplace',
+				'brandStripeEdge' => 'top',
+			],
+			actual: $this->service->resolved(tokenSet: 'kvk')
+		);
+		$this->assertSame(
+			expected: ['workplace-layout', 'header-workplace', 'brand-stripe', 'brand-stripe-top'],
+			actual: $this->service->stylesheets(tokenSet: 'kvk')
+		);
+	}//end testKvkWearsTheTopBand()
+
+	/**
+	 * Every shipped set but zuiddrecht and kvk resolves the newer options to
+	 * what it had before they existed: Nextcloud's navigation width, the default
 	 * selected entry, the stripe in both places, the watermark drawn and
 	 * Nextcloud's own top bar.
 	 *
@@ -248,7 +277,7 @@ class LayoutOptionsServiceTest extends TestCase {
 		$changed = [];
 		$walked = 0;
 		foreach (array_keys($this->shippedManifest()) as $id) {
-			if ($id === 'zuiddrecht') {
+			if ($id === 'zuiddrecht' || $id === 'kvk') {
 				continue;
 			}
 

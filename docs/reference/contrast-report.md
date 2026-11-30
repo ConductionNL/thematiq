@@ -48,7 +48,7 @@ system reads `--nldesign-*` tokens, computed by `ContrastService` over
 | hoog-contrast | 21.00:1 | 7.0:1 | 21.00:1 | 4.5:1 | pass |
 | hoorn | 11.96:1 | 4.5:1 | 11.96:1 | 3.0:1 | pass |
 | horstaandemaas | 6.64:1 | 4.5:1 | 6.64:1 | 3.0:1 | pass |
-| kvk | 5.46:1 | 4.5:1 | 5.46:1 | 3.0:1 | pass |
+| kvk | 8.63:1 | 4.5:1 | 7.51:1 | 3.0:1 | pass |
 | lasuite | 7.76:1 | 4.5:1 | 7.76:1 | 3.0:1 | pass |
 | leiden | 5.10:1 | 4.5:1 | 5.10:1 | 3.0:1 | pass |
 | leidschendam-voorburg | 15.67:1 | 4.5:1 | 15.67:1 | 3.0:1 | pass |
