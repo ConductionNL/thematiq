@@ -251,7 +251,7 @@ jobs:
       # hit the 45-minute cap (PR #1960). Until the shared workflow can shard
       # PHPUnit, these jobs do what it did, split over shards.
       enable-phpunit: true
-      phpunit-shards: 6
+      phpunit-shards: 8
       # thematiq ships ZERO .vue files — nc-vue is a build-only devDependency
       # used for icon generation. That is precisely why this app NEEDS e2e
       # rather than being exempt from it: thematiq's entire product surface is
