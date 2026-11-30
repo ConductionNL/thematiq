@@ -4618,18 +4618,33 @@ html[data-thematiq-open-panel]
 }
 
 /* The More menu of Components and tokens, as TqComponenten draws it. */
-html[data-thematiq-open-panel^='components'] .thematiq-tab-actions .thematiq-page-header__menu {
+html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-page-header__menu {
 	width: 322px;
 	padding: 6px 0;
 	border-radius: 10px;
 	box-shadow: 0 8px 24px rgba(27, 28, 29, 0.16);
 }
 
-html[data-thematiq-open-panel^='components'] .thematiq-tab-actions .thematiq-page-header__menu-item {
+html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-page-header__menu-item {
 	gap: 1px;
 	min-height: 40px;
 	padding: 8px 14px;
 	border-radius: 0;
+}
+
+/* The entry's name in the board's ink, 600, not the link colour. */
+html[data-thematiq-open-panel^='components'] #thematiq-tab-actions a.thematiq-page-header__menu-item,
+html[data-thematiq-open-panel^='components'] #thematiq-tab-actions a.thematiq-page-header__menu-item strong {
+	color: var(--color-main-text) !important;
+}
+
+html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-page-header__menu-item strong {
+	font-weight: 600;
+}
+
+/* More, while its menu is open, on the tint of a pressed secondary button. */
+html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-page-header__more[aria-expanded='true'] {
+	background: var(--color-primary-element-light, var(--color-background-hover));
 }
 
 :is(#thematiq-page-header, .thematiq-tab-actions) .thematiq-page-header__menu[hidden] {
@@ -5355,9 +5370,9 @@ html[data-thematiq-open-panel^='components'] .thematiq-tab-actions .thematiq-pag
 }
 
 #nldesign-settings :is(.thematiq-components-panel, .thematiq-motion-panel) .nldesign-token-row :is(input, select):disabled {
-	border-color: var(--color-border-maxcontrast);
-	background-color: var(--color-background-plain, var(--color-background-hover));
-	color: var(--color-text-maxcontrast);
+	border-color: var(--color-border-maxcontrast) !important;
+	background-color: var(--color-background-plain, var(--color-background-hover)) !important;
+	color: var(--color-text-maxcontrast) !important;
 	opacity: 1;
 }
 
@@ -5369,7 +5384,7 @@ html[data-thematiq-open-panel^='components'] .thematiq-tab-actions .thematiq-pag
 }
 
 /* The count is the editor card's small grey heading, not a page heading. */
-#nldesign-settings .thematiq-components-panel h2.nldesign-token-count {
+#nldesign-settings .thematiq-components-panel #nldesign-token-editor h2#nldesign-token-count {
 	margin: 0 !important;
 	color: var(--nl-color-grey-text, var(--color-main-text)) !important;
 	font-size: 14px !important;
@@ -5442,7 +5457,7 @@ html[data-thematiq-open-panel^='components'] .thematiq-tab-actions .thematiq-pag
 	padding-top: 10px;
 	border-top: 1px solid var(--color-border);
 	color: var(--color-text-maxcontrast);
-	font-size: 13px;
+	font-size: 13px !important;
 }
 
 #nldesign-settings .thematiq-components-panel .nldesign-own-report:empty,

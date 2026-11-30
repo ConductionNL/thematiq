@@ -153,6 +153,9 @@
 		]
 	}
 
+	/** Follows the editor's token count into the line under the breadcrumb. */
+	var countWatch = null
+
 	/**
 	 * The line under the breadcrumb: Active and the number of editable tokens.
 	 *
@@ -166,11 +169,26 @@
 		active.textContent = tr('Active')
 		nodes.push(active)
 		var count = document.getElementById('nldesign-token-count')
-		if (count !== null && count.textContent.trim() !== '') {
-			var line = document.createElement('span')
-			line.className = 'thematiq-set-panel__line'
-			line.textContent = count.textContent.trim()
-			nodes.push(line)
+		if (count === null) {
+			return nodes
+		}
+		var line = document.createElement('span')
+		line.className = 'thematiq-set-panel__line'
+		line.textContent = count.textContent.trim()
+		nodes.push(line)
+		// The editor counts its tokens after the panel opens: follow the count.
+		if (countWatch !== null) {
+			countWatch.disconnect()
+		}
+		if (typeof window.MutationObserver === 'function') {
+			countWatch = new window.MutationObserver(function () {
+				line.textContent = count.textContent.trim()
+			})
+			countWatch.observe(count, {
+				childList: true,
+				characterData: true,
+				subtree: true,
+			})
 		}
 		return nodes
 	}
