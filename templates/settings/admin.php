@@ -177,7 +177,7 @@ if ($_['mockUi'] === true) {
 				<span class="thematiq-version-card__detail settings-hint"></span>
 			</dd>
 			<dt><?php p($l->t('Support')); ?></dt>
-			<dd>
+			<dd class="thematiq-version-card__support">
 				<a href="mailto:support@conduction.nl">support@conduction.nl</a><?php p($l->t(', for an SLA')); ?>
 				<a href="mailto:sales@conduction.nl">sales@conduction.nl</a>
 			</dd>

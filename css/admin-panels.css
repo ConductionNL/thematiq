@@ -4836,6 +4836,10 @@ html[data-thematiq-open-panel]
 	gap: 2px;
 }
 
+#thematiq-version-card .thematiq-version-card__rows dd.thematiq-version-card__support {
+	display: block;
+}
+
 #thematiq-version-card .thematiq-version-card__actions {
 	display: flex;
 	flex-wrap: wrap;
