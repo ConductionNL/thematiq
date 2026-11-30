@@ -2266,7 +2266,17 @@ OC.L10N.register(
         "Proof of the colour contrast of the active token set, for the accessibility statement.": "Proof of the colour contrast of the active token set, for the accessibility statement.",
         "Open report": "Open report",
         "Tokens of your own, for apps and the website": "Tokens of your own, for apps and the website",
-        "Your own rules on top of the house style": "Your own rules on top of the house style"
+        "Your own rules on top of the house style": "Your own rules on top of the house style",
+        "Own adjustments": "Own adjustments",
+        "1 token counted": "1 token counted",
+        "{count} tokens counted": "{count} tokens counted",
+        "After the switch of {start}: {set} until {end}, then {current} again.": "After the switch of {start}: {set} until {end}, then {current} again.",
+        "From {start}: {set}, until you switch back.": "From {start}: {set}, until you switch back.",
+        "Version information": "Version information",
+        "Configured version": "Configured version",
+        ", for an SLA": ", for an SLA",
+        "{version}, up to date": "{version}, up to date",
+        "{version}, waiting for the upgrade": "{version}, waiting for the upgrade"
     },
     "nplurals=2; plural=(n != 1);"
 )

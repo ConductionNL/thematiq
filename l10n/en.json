@@ -2268,7 +2268,12 @@
         "1 token counted": "1 token counted",
         "{count} tokens counted": "{count} tokens counted",
         "After the switch of {start}: {set} until {end}, then {current} again.": "After the switch of {start}: {set} until {end}, then {current} again.",
-        "From {start}: {set}, until you switch back.": "From {start}: {set}, until you switch back."
+        "From {start}: {set}, until you switch back.": "From {start}: {set}, until you switch back.",
+        "Version information": "Version information",
+        "Configured version": "Configured version",
+        ", for an SLA": ", for an SLA",
+        "{version}, up to date": "{version}, up to date",
+        "{version}, waiting for the upgrade": "{version}, waiting for the upgrade"
     },
     "plurals": {}
 }

@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Service;
 
 use OCA\Thematiq\AppInfo\Application;
+use OCP\App\IAppManager;
 use OCP\IConfig;
 
 /**
@@ -94,9 +95,11 @@ class SetupStatusService {
 	 * Constructor.
 	 *
 	 * @param IConfig $config The app and system values, the installed version among them.
+	 * @param IAppManager|null $appManager The version of thematiq's code, for the version card.
 	 */
 	public function __construct(
 		private readonly IConfig $config,
+		private readonly ?IAppManager $appManager = null,
 	) {
 	}//end __construct()
 
@@ -125,9 +128,11 @@ class SetupStatusService {
 	}//end forget()
 
 	/**
-	 * The status document: `{version, completed, skipped, configured, steps, current}`.
+	 * The status document: `{version, appVersion, nextcloudVersion, completed, skipped, configured, steps, current}`.
 	 *
-	 * `completed` and `skipped` are the stored `{by, at}` records or false.
+	 * `version` is the version Nextcloud recorded as installed, `appVersion` the version of the code on disk
+	 * (the version card's Version and Configured version rows), `nextcloudVersion` the server's
+	 * major.minor.patch. `completed` and `skipped` are the stored `{by, at}` records or false.
 	 *
 	 * @return array<string, mixed> The document.
 	 *
@@ -142,6 +147,8 @@ class SetupStatusService {
 		$completed = $this->record(key: self::COMPLETED_KEY);
 		$this->cached = [
 			'version' => $this->value(key: 'installed_version', default: ''),
+			'appVersion' => (string)$this->appManager?->getAppVersion(Application::APP_ID),
+			'nextcloudVersion' => implode('.', array_slice(explode('.', $this->config->getSystemValueString('version', '')), 0, 3)),
 			'completed' => $completed ?? false,
 			'skipped' => ($this->record(key: self::SKIPPED_KEY) ?? false),
 			'configured' => $this->isConfigured(),
