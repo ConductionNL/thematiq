@@ -582,3 +582,86 @@
 	padding-inline: 0;
 	border-top: 1px solid var(--frankendesk-workplace-hover);
 }
+
+/* ---------------------------------------------------------------- */
+/* THE HEADER (Header)                                               */
+/* ---------------------------------------------------------------- */
+
+/* The organisation 12px and the app's name 17px semibold, as the hairline
+ * bar declares them; the La Suite element sheet set them larger and bold,
+ * so the set restates them with the board's subtle grey. */
+:root body:not(#body-login) #header .thematiq-brand__caption {
+	--nldesign-color-on-surface: var(--frankendesk-workplace-subtle);
+
+	color: var(--frankendesk-workplace-subtle) !important;
+	font-size: 12px !important;
+}
+
+:root body:not(#body-login) #header .thematiq-brand__name {
+	font-size: 17px !important;
+	font-weight: 600 !important;
+}
+
+/* The bell: a 44px button with the controls' 4px corners, its icon in the
+ * text colour. The app grid's icon is the link violet. */
+:root body:not(#body-login) #header #notifications .header-menu__trigger {
+	border-radius: 4px !important;
+	color: var(--frankendesk-workplace-text) !important;
+}
+
+:root body:not(#body-login) #header .app-menu__waffle.button-vue {
+	color: var(--frankendesk-workplace-link) !important;
+}
+
+/* The user: the name 15px medium, the role in the subtle grey, the avatar
+ * 36px in the light violet with violet 14px semibold initials. */
+:root #header .thematiq-user-chip__name {
+	font-weight: 500 !important;
+}
+
+:root #header .thematiq-user-chip__role {
+	color: var(--frankendesk-workplace-subtle) !important;
+}
+
+:root #header .thematiq-user-chip__avatar {
+	width: 36px;
+	height: 36px;
+	border-radius: 18px;
+	background-color: var(--frankendesk-workplace-active);
+	color: var(--frankendesk-workplace-link) !important;
+	font-weight: 600;
+}
+
+/* ---------------------------------------------------------------- */
+/* THE LIST PAGE (DqCases)                                          */
+/* ---------------------------------------------------------------- */
+
+/* The page title semibold with the headings' slight negative tracking
+ * (the board's .f-h), where the library sets it bold. */
+:is(#content, #content-vue) .cn-page-header .cn-page-header__title {
+	font-weight: 600 !important;
+	letter-spacing: -0.01em;
+}
+
+/* The table as the board draws it (.f-th, .f-td): a quiet 13px medium head
+ * in the subtle grey on the card's white, under a 1px line; cells 12px 14px,
+ * each row under a 1px rule in the hover grey; the row title medium. */
+#content #app-content-vue .cn-data-table thead th {
+	padding: 10px 14px !important;
+	border-bottom: 1px solid var(--frankendesk-workplace-line) !important;
+	background-color: var(--frankendesk-workplace-card) !important;
+	color: var(--frankendesk-workplace-subtle) !important;
+	font-size: 13px !important;
+	font-weight: 500 !important;
+}
+
+#content #app-content-vue .cn-data-table tbody td {
+	padding: 12px 14px !important;
+	border-bottom: 1px solid var(--frankendesk-workplace-hover) !important;
+	color: var(--frankendesk-workplace-text);
+}
+
+#content #app-content-vue .cn-data-table tbody td.cn-table-col--title,
+#content #app-content-vue .cn-data-table tbody td.cn-table-col--title :is(a, strong, b) {
+	font-weight: 500 !important;
+}

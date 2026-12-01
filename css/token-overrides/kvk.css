@@ -214,6 +214,15 @@
 	vertical-align: top;
 }
 
+/* THE NAME CELL OF A HEADED WIDGET TABLE (board kvk/LpTeamLead "Termijnen
+   in gevaar"): the first cell names the row at 500, its muted second line at
+   400; the library and its link styles set it at 600 (compdiff cell weight
+   600 vs 500). Only a table with a head of its own; list cards keep theirs. */
+#app-content-vue .cn-widget-wrapper .cn-data-table:has(thead:not(.cn-data-table__hidden-head) th) tbody td:first-child,
+#app-content-vue .cn-widget-wrapper .cn-data-table:has(thead:not(.cn-data-table__hidden-head) th) tbody td:first-child :not(.cn-table-cell__secondary) {
+	font-weight: 500 !important;
+}
+
 /* A ROW MARK (nextcloud-vue CnDataTable `rowMark`, board kvk/Dashboard list
    cards): the marked first cell keeps the library's start padding (the 4px
    bar plus a 12px gap) over the 14px of the widget table above, and the bar
@@ -532,8 +541,23 @@ html {
 /* The band lies over the bar's first 6px, so the row is centred in the 68px
    under it, as the board draws it. */
 :root body:not(#body-login) #header {
+	/* The bell and contacts are 4px squares, as the board's icon buttons. */
+	--thematiq-icon-radius: 4px;
+
 	box-sizing: border-box;
 	padding-block-start: 6px;
+	/* The wordmark 24px in (the brand block adds 6px to the bar's inset). */
+	padding-inline-start: 18px !important;
+}
+
+/* The apps button sits on the bar's own ground while the menu is closed. */
+:root body:not(#body-login) #header .app-menu__waffle.button-vue:not([aria-expanded='true']) {
+	background-color: transparent !important;
+}
+
+/* Open, it sits on the primary's light tint (kvk/AppMenu). */
+:root body:not(#body-login) #header .app-menu__waffle.button-vue[aria-expanded='true'] {
+	background-color: var(--kvk-basis-color-accent-1-bg-subtle) !important;
 }
 
 :root body:not(#body-login) #header .thematiq-quick-add--labelled {
@@ -541,6 +565,10 @@ html {
 }
 
 :root body:not(#body-login) #header .thematiq-quick-add--labelled .thematiq-quick-add__button {
+	/* The NL Design text rule paints every span the surface text; it reads
+	   this variable first, so the label stays white. */
+	--nldesign-color-on-surface: var(--nldesign-color-action-text);
+
 	gap: 8px;
 	width: auto;
 	height: 40px;
@@ -566,19 +594,51 @@ html {
 	height: 18px;
 }
 
-:root body:not(#body-login) #header .unified-search__button {
+/* Nextcloud draws the collapsed search as `.unified-search-input__button`
+   (a grey pill); the board draws a white field with a grey edge. */
+:root body:not(#body-login) #header .unified-search-input__button {
+	box-sizing: border-box;
 	height: 40px !important;
 	min-height: 40px !important;
-	max-width: 420px !important;
 	border: 1px solid var(--kvk-basis-color-disabled-border-active) !important;
 	border-radius: 4px !important;
 	background-color: var(--color-main-background) !important;
 }
 
-:root body:not(#body-login) #header:has(.thematiq-app-pins__pin) .unified-search-menu {
-	flex-basis: 420px;
-	max-width: 420px;
+/* The field as the board's: in the flow of the bar's end (not centred
+   over it, where the written create button ran under it), up to 420px,
+   right beside the create button. */
+:root body:not(#body-login) #header:has(.thematiq-quick-add--labelled) .header-end {
+	flex-shrink: 1000;
+	min-width: min-content;
+	padding-inline-start: 16px !important;
 }
+
+:root body:not(#body-login) #header:has(.thematiq-quick-add--labelled) .unified-search-menu {
+	position: static;
+	flex: 1 1 200px;
+	min-width: 160px;
+	width: auto;
+	max-width: 420px;
+	margin-inline: 0;
+	contain: inline-size;
+}
+
+:root body:not(#body-login) #header:has(.thematiq-quick-add--labelled) .header-end > :not(.unified-search-menu) {
+	flex-shrink: 0;
+}
+
+/* The brand block's two lines (board kvk/Header): the organisation 12px,
+   the app's name 18px in the heading face and colour. */
+:root body:not(#body-login) #header .thematiq-brand__caption {
+	font-size: 12px;
+}
+
+:root body:not(#body-login) #header .thematiq-brand__name {
+	font-family: var(--kvk-basis-heading-font-family);
+	color: var(--kvk-basis-heading-color) !important;
+}
+
 
 :root body:not(#body-login) #header #notifications .header-menu__trigger:has(.notification__dot)::after {
 	top: 6px;
@@ -662,8 +722,12 @@ html {
 	flex: none;
 	align-items: center;
 	justify-content: center;
-	width: 44px;
-	height: 44px;
+	/* The icon itself is the 28px box, 8px inside the board's 44px square
+	   (compdiff measures the box: board 28 at 23px, live was 44 at 15px). */
+	box-sizing: content-box;
+	width: 28px;
+	height: 28px;
+	margin: 8px;
 	background: transparent;
 	color: var(--kvk-basis-color-highlight-bg-default);
 }
