@@ -367,7 +367,8 @@ class AppMenuServiceTest extends TestCase {
 	 */
 	public function testOnlyABooleanOpensTheExternalSection(): void {
 		$this->configure(block: ['external_open' => 'yes'], override: '');
-		$this->assertArrayNotHasKey(key: 'externalOpen', array: $this->service()->resolveMenu(tokenSet: 'x', language: 'nl'));
+		$menu = $this->service()->resolveMenu(tokenSet: 'x', language: 'nl');
+		$this->assertArrayNotHasKey(key: 'externalOpen', array: $menu);
 	}//end testOnlyABooleanOpensTheExternalSection()
 
 	/**
@@ -379,7 +380,8 @@ class AppMenuServiceTest extends TestCase {
 	 */
 	public function testTheOverrideClosesTheExternalSection(): void {
 		$this->configure(block: ['external_open' => true], override: (string)json_encode(['external_open' => false]));
-		$this->assertFalse(condition: $this->service()->resolveMenu(tokenSet: 'x', language: 'nl')['externalOpen']);
+		$menu = $this->service()->resolveMenu(tokenSet: 'x', language: 'nl');
+		$this->assertFalse(condition: $menu['externalOpen']);
 	}//end testTheOverrideClosesTheExternalSection()
 
 	/**
