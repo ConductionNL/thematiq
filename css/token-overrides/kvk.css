@@ -71,6 +71,61 @@
 	font-weight: 500;
 }
 
+/* THE CORNERS, as the kvk boards draw them (Ruben, 1 Dec 2026: "rounded
+   corners versus straight corners" stood out on every page). Measured on the
+   fourteen kvk boards with ds=kvk:
+
+     buttons, fields, selects       4px   (the set's control radius, above)
+     chips and count badges         round (12px on a 24px chip)
+     cards, tiles, the app menu     8px with a 1px hairline
+     dashboard widgets, KPI tiles,
+     the case and company header    0     (square; a 4px top line)
+     the app navigation and its
+     entries, the content area      0     (flush, no floating page)
+     avatars                        round
+
+   Every value is a radius; nothing here sets a colour. Zuiddrecht and the
+   other sets load their own override file, so their corners do not move. */
+:root {
+	/* Nextcloud's cards and panels (the Files list, settings sections, the
+	   dashboard panels) read the container radii: 8px like the boards'
+	   cards instead of Nextcloud's 12 and 16. */
+	--nldesign-nc-border-radius-container: 8px;
+	--nldesign-nc-border-radius-container-large: 8px;
+
+	/* The app menu and every dialog: the boards' 8px card, not half again
+	   the 4px control radius (6px). */
+	--nldesign-component-dialog-border-radius: 8px;
+
+	/* The navigation entries are straight bars with a straight left accent. */
+	--nldesign-component-navigation-border-radius: 0px;
+
+	/* The case, company and contact header card on a detail page: square. */
+	--cn-detail-header-card-radius: 0px;
+}
+
+/* KPI tiles are square like the widgets they sit beside. The library
+   declares this one on `:root` itself, so the set says it one step lower. */
+body {
+	--cn-kpi-radius: 0px;
+}
+
+/* The workplace has no floating page: Nextcloud draws the content area as a
+   card 8px in from the window with 16px corners; the boards run the
+   navigation and the workspace flush to the window under the top bar. */
+body:not(#body-login) {
+	--body-container-margin: 0px;
+	--body-container-radius: 0px;
+}
+
+/* The board look of the Conduction apps declares its own control and card
+   radius on `.cn-look-board` (8 and 12), so the set redeclares them there,
+   one step more specific. */
+body .cn-look-board {
+	--cn-board-control-radius: 4px;
+	--cn-board-card-radius: 8px;
+}
+
 /* THE DETAIL HEADER (boards kvk/DqCaseSoleProprietorship, kvk/DqCaseAnnualAccounts,
  * kvk/DqCompany, kvk/PqCompany, kvk/PqContactMoment): the header of a record
  * page is a white card on the grey page, square, a 1px hairline and a 4px
