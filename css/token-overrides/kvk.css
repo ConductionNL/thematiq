@@ -510,19 +510,36 @@ html {
 	height: 18px;
 }
 
-:root body:not(#body-login) #header .unified-search__button {
+/* Nextcloud draws the collapsed search as `.unified-search-input__button`
+   (a grey pill); the board draws a white field with a grey edge. */
+:root body:not(#body-login) #header .unified-search-input__button {
+	box-sizing: border-box;
 	height: 40px !important;
 	min-height: 40px !important;
-	max-width: 420px !important;
 	border: 1px solid var(--kvk-basis-color-disabled-border-active) !important;
 	border-radius: 4px !important;
 	background-color: var(--color-main-background) !important;
 }
 
-:root body:not(#body-login) #header:has(.thematiq-app-pins__pin) .unified-search-menu {
-	flex-basis: 420px;
+/* The field as the board's: up to 420px, right beside the create button. */
+:root body:not(#body-login) #header:has(.thematiq-quick-add--labelled) .unified-search-menu {
+	flex: 1 1 200px;
+	min-width: 160px;
 	max-width: 420px;
+	margin-inline: 0;
 }
+
+/* The brand block's two lines (board kvk/Header): the organisation 12px,
+   the app's name 18px in the heading face and colour. */
+:root body:not(#body-login) #header .thematiq-brand__caption {
+	font-size: 12px;
+}
+
+:root body:not(#body-login) #header .thematiq-brand__name {
+	font-family: var(--kvk-basis-heading-font-family);
+	color: var(--kvk-basis-heading-color) !important;
+}
+
 
 :root body:not(#body-login) #header #notifications .header-menu__trigger:has(.notification__dot)::after {
 	top: 6px;
