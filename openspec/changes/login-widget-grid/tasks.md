@@ -2,9 +2,9 @@
 
 ## 9a Layout
 - [x] 1.1 Proposal, design, login-widget-grid spec.
-- [ ] 1.2 `LoginGrid` (resolve `grid`, derive from `aside`), `LoginCopyService` passes it as initial state and loads the bundle only with a grid.
-- [ ] 1.3 `src/loginGrid.js` + webpack config: mount `CnWidgetGrid` `host="public"` in the panel; `login-figures` and `login-feature` widgets; login-copy.js no longer draws the aside when a grid is there.
-- [ ] 1.4 kvk: `login.grid` in token-sets.json reproducing kvk/SignIn; unit + vitest; harness against the board.
+- [x] 1.2 `LoginGrid` (resolve `grid`, derive from `aside`), `LoginCopyService` passes it as initial state and loads the bundle only with a grid.
+- [x] 1.3 `src/loginGrid.js` + webpack config: mount `CnWidgetGrid` `host="public"` in the panel; `login-figures` and `login-feature` widgets; login-copy.js no longer draws the aside when a grid is there.
+- [x] 1.4 kvk: its `login.aside` resolves to the grid of kvk/SignIn (figures across the panel, feature under them, same markup and pixels); PHPUnit `LoginGridTest`, `LoginCopyServiceTest`, vitest `loginGrid.spec.js`. An explicit kvk `login.grid` comes with 9d.
 
 ## 9b Widgets
 - [ ] 2.1 `login-text` (markdown to DOM, expiry), `login-notice` (window), `login-links`, `login-image`, `login-contact`.

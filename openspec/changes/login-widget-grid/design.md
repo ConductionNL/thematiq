@@ -4,13 +4,11 @@
 The board kvk/SignIn draws the form in a 560px column and a panel filling the rest. A 12-column
 grid over the whole window cannot draw a 560px column at every width, so the form is not a grid
 item: it is the fixed column of #2428 (`formSide` `start` or `end`, width
-`--thematiq-login-form-width`, default 560px), always present, never removable, never configured
+`--thematiq-login-column`, default 560px), always present, never removable, never configured
 away. The widgets are placed on a 12-column `CnWidgetGrid` inside the panel (the
-`aside.thematiq-login-aside` of #2428, now `data-thematiq-login-grid`). Below 1024px the panel
-follows the form in one column (the #2428 rule hid the aside there; a grid with a notice must not
-hide it, so widgets stack under the form, the figures and feature keep the #2428 behaviour of not
-being drawn on narrow screens through their own `hideNarrow` prop, default true for the two
-derived from an aside).
+`aside.thematiq-login-aside` of #2428, its inner box now `.thematiq-login-grid`; the body carries
+`data-thematiq-login-grid` with the form's side). Below 1024px the panel is hidden, as #2428 hid
+the aside; 9b revisits that for a notice, which must stay visible on a phone.
 
 ### D2 CnWidgetGrid with `host="public"`
 nextcloud-vue's `CnWidgetGrid` renders a read-only CSS grid by default and a GridStack grid with
