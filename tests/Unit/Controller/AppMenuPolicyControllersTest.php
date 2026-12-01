@@ -194,7 +194,10 @@ final class AppMenuPolicyControllersTest extends TestCase {
 		$this->assertCount(expectedCount: 1, haystack: $this->audited);
 
 		$this->settingsController(uid: 'admin', admin: true)->resetDefaults();
-		$this->assertSame(expected: ['toggle_changed', ['key' => 'menu.personalPolicy', 'old' => '{"pinned":"additive"}', 'new' => '{}']], actual: $this->audited[1]);
+		$this->assertSame(
+			expected: ['toggle_changed', ['key' => 'menu.personalPolicy', 'old' => '{"pinned":"additive"}', 'new' => '{}']],
+			actual: $this->audited[1]
+		);
 		$this->assertArrayNotHasKey(key: AppMenuPolicy::KEY, array: $this->app);
 	}//end testAChangedPolicyIsAudited()
 
@@ -207,7 +210,9 @@ final class AppMenuPolicyControllersTest extends TestCase {
 	 * @spec openspec/changes/apps-menu-personal-policy/specs/apps-menu-settings/spec.md#requirement-menu-settings-show-what-a-person-may-not-change-req-tqpp-004
 	 */
 	public function testAPersonCannotChangeAFixedSwitch(): void {
-		$this->settingsController(uid: 'admin', admin: true)->saveDefaults(settings: ['pinned' => ['mail'], 'personalPolicy' => ['showCreateRow' => 'fixed']]);
+		$this->settingsController(uid: 'admin', admin: true)->saveDefaults(
+			settings: ['pinned' => ['mail'], 'personalPolicy' => ['showCreateRow' => 'fixed']]
+		);
 
 		$shown = $this->settingsController(uid: 'anna')->show()->getData();
 		$this->assertSame(expected: 'fixed', actual: $shown['policy']['showCreateRow']);

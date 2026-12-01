@@ -34,6 +34,8 @@ use OCP\IConfig;
  * one value that is not allowed refuses the whole save.
  *
  * @SuppressWarnings(PHPMD.StaticAccess) - AppMenuOrder::clean() and AppMenuExternalApp hold the shared value rules.
+ * @SuppressWarnings(PHPMD.TooManyPublicMethods) - the menu settings' one entry point; policy() hands out the personal policy.
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) - the read and write paths of every kind of key; the policy rules live in AppMenuPolicy.
  *
  * @spec openspec/specs/apps-menu-settings/spec.md#requirement-menu-settings-are-admin-defaults-with-per-user-overrides
  * @spec openspec/specs/apps-menu-settings/spec.md#requirement-the-contacts-menu-in-the-top-bar-switches-off-for-a-person-req-tqcm-001
@@ -163,16 +165,13 @@ class AppMenuSettings {
 		$settings = array_merge(self::DEFAULTS, $admin);
 		$external = array_map(static fn (array $app): array => $app + ['own' => false], ($admin['externalApps'] ?? []));
 		if ($userId !== null) {
-			$policy = $this->policy()->all();
-			$own = $this->overrides(userId: $userId);
-			if ($policy['externalApps'] !== AppMenuPolicy::FIXED) {
-				foreach ($own['externalApps'] ?? [] as $app) {
-					$external[] = $app + ['own' => true];
-				}
+			$own = AppMenuPolicy::apply(admin: $settings, own: $this->overrides(userId: $userId), policy: $this->policy()->all());
+			foreach ($own['externalApps'] ?? [] as $app) {
+				$external[] = $app + ['own' => true];
 			}
 
 			unset($own['externalApps']);
-			$settings = array_merge($settings, self::applyPolicy(admin: $settings, own: $own, policy: $policy));
+			$settings = array_merge($settings, $own);
 		}
 
 		$settings['externalApps'] = $external;
@@ -250,7 +249,8 @@ class AppMenuSettings {
 			}
 		}
 
-		$clean = $this->ownEntries(values: self::strict(values: $values, known: $known), policy: $policy);
+		$clean = self::strict(values: $values, known: $known);
+		$clean = AppMenuPolicy::ownEntries(clean: $clean, admin: array_merge(self::DEFAULTS, $this->defaults()), policy: $policy);
 		foreach (array_keys($values) as $key) {
 			if (array_key_exists($key, $clean) === true) {
 				$this->config->setUserValue($userId, Application::APP_ID, self::PREFIX . $key, (string)json_encode($clean[$key]));
@@ -265,7 +265,8 @@ class AppMenuSettings {
 
 	/**
 	 * Store the administrator's values for everyone. A key sent as null goes back to the shipped
-	 * value. `personalPolicy` is checked with the rest and stored in `menu.personalPolicy`. The former `showCreateActions`, as an older setup wizard sends it, is read as both
+	 * value. `personalPolicy` is checked with the rest and stored in `menu.personalPolicy`.
+	 * The former `showCreateActions`, as an older setup wizard sends it, is read as both
 	 * create switches and never stored.
 	 *
 	 * @param array<mixed> $values The values as sent.
@@ -412,90 +413,6 @@ class AppMenuSettings {
 	public function policy(): AppMenuPolicy {
 		return new AppMenuPolicy(config: $this->config);
 	}//end policy()
-
-	/**
-	 * The administrator's values of the personal keys, the shipped ones where none is set.
-	 *
-	 * @return array<string, mixed> By personal key.
-	 *
-	 * @spec openspec/changes/apps-menu-personal-policy/specs/apps-menu-settings/spec.md#requirement-menu-settings-show-what-a-person-may-not-change-req-tqpp-004
-	 */
-	public function adminValues(): array {
-		$all = array_merge(self::DEFAULTS, $this->defaults());
-		$values = [];
-		foreach (self::PERSONAL as $key) {
-			$values[$key] = $all[$key];
-		}
-
-		return $values;
-	}//end adminValues()
-
-	/**
-	 * A person's keys as the policy lets them over the administrator's: a fixed key is dropped, an
-	 * additive `pinned` or `hidden` is the administrator's entries with the person's added.
-	 *
-	 * @param array<string, mixed> $admin The administrator's settings, with the shipped values.
-	 * @param array<string, mixed> $own The person's keys.
-	 * @param array<string, string> $policy The policy, by personal key.
-	 *
-	 * @return array<string, mixed> The person's keys to lay over the administrator's.
-	 *
-	 * @spec openspec/changes/apps-menu-personal-policy/specs/apps-menu-settings/spec.md#requirement-an-additive-list-keeps-the-administrators-entries-req-tqpp-003
-	 */
-	public static function applyPolicy(array $admin, array $own, array $policy): array {
-		foreach (array_keys($own) as $key) {
-			$rule = ($policy[$key] ?? AppMenuPolicy::FREE);
-			if ($rule === AppMenuPolicy::FIXED) {
-				unset($own[$key]);
-				continue;
-			}
-
-			if ($rule === AppMenuPolicy::ADDITIVE && is_array($own[$key]) === true && is_array($admin[$key] ?? null) === true) {
-				$merged = array_values(array_unique(array_merge($admin[$key], $own[$key])));
-				$own[$key] = $key === 'pinned' ? array_slice($merged, 0, self::MAX_PINNED) : $merged;
-			}
-		}
-
-		return $own;
-	}//end applyPolicy()
-
-	/**
-	 * Of each additive list in a save, the person's own entries only.
-	 *
-	 * @param array<string, mixed> $clean The checked values.
-	 * @param array<string, string> $policy The policy, by personal key.
-	 *
-	 * @return array<string, mixed> The values to store; an additive list left empty is not stored.
-	 *
-	 * @spec openspec/changes/apps-menu-personal-policy/specs/apps-menu-settings/spec.md#requirement-an-additive-list-keeps-the-administrators-entries-req-tqpp-003
-	 */
-	private function ownEntries(array $clean, array $policy): array {
-		$admin = null;
-		foreach (['pinned', 'hidden', 'externalApps'] as $key) {
-			if (isset($clean[$key]) === false || $policy[$key] !== AppMenuPolicy::ADDITIVE) {
-				continue;
-			}
-
-			$admin ??= array_merge(self::DEFAULTS, $this->defaults());
-			if ($key === 'externalApps') {
-				$ids = array_column($admin['externalApps'], 'id');
-				$own = array_values(array_filter($clean[$key], static fn (array $app): bool => in_array(($app['id'] ?? null), $ids, true) === false));
-			} else {
-				$own = array_values(array_diff($clean[$key], $admin[$key]));
-			}
-
-			if ($key === 'pinned') {
-				$own = array_slice($own, 0, max(0, self::MAX_PINNED - count($admin['pinned'])));
-			}
-
-			unset($clean[$key]);
-			if ($own !== []) {
-				$clean[$key] = $own;
-			}
-		}
-
-		return $clean;
-	}//end ownEntries()
 
 	/**
 	 * Add a stored JSON value to a list when it still passes its rule.

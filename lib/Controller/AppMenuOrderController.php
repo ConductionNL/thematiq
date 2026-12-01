@@ -71,7 +71,7 @@ class AppMenuOrderController extends Controller {
 			return new JSONResponse(['order' => []], Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($this->policy?->of(key: 'order') === AppMenuPolicy::FIXED) {
+		if ($this->policy?->policyOf(key: 'order') === AppMenuPolicy::FIXED) {
 			return new JSONResponse(['order' => [], 'error' => 'fixed'], Http::STATUS_FORBIDDEN);
 		}
 

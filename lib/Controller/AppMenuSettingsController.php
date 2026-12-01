@@ -49,6 +49,7 @@ use OCP\IUserSession;
  *
  * @SuppressWarnings(PHPMD.StaticAccess) - AppMenuExternalApp holds the external app rule.
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) - one controller for the dialog's endpoints.
+ * @SuppressWarnings(PHPMD.ExcessiveParameterList) - the dialog's collaborators, the audit trail of the personal policy among them.
  *
  * @spec openspec/specs/apps-menu-settings/spec.md#requirement-menu-settings-are-checked-before-they-are-stored
  */
@@ -116,7 +117,7 @@ class AppMenuSettingsController extends Controller {
 			'effective' => $this->settings->effective(userId: $user->getUID()),
 			'overrides' => $this->settings->overrides(userId: $user->getUID()),
 			'policy' => $this->settings->policy()->all(),
-			'adminValues' => $this->settings->adminValues(),
+			'adminValues' => AppMenuPolicy::adminValues(admin: array_merge(AppMenuSettings::DEFAULTS, $this->settings->defaults())),
 		];
 		if ($admin === true) {
 			$data['defaults'] = array_merge(AppMenuSettings::DEFAULTS, $this->settings->defaults());
@@ -186,7 +187,9 @@ class AppMenuSettingsController extends Controller {
 			);
 		}
 
-		return new JSONResponse(['defaults' => array_merge(AppMenuSettings::DEFAULTS, $this->settings->defaults()), 'policy' => $this->settings->policy()->all()]);
+		return new JSONResponse(
+			['defaults' => array_merge(AppMenuSettings::DEFAULTS, $this->settings->defaults()), 'policy' => $this->settings->policy()->all()]
+		);
 	}//end saveDefaults()
 
 	/**

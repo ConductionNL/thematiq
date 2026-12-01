@@ -112,9 +112,9 @@ final class AppMenuPolicy {
 	 *
 	 * @spec openspec/changes/apps-menu-personal-policy/specs/apps-menu-settings/spec.md#requirement-the-administrator-sets-a-personal-policy-per-personal-key-req-tqpp-001
 	 */
-	public function of(string $key): string {
+	public function policyOf(string $key): string {
 		return ($this->all()[$key] ?? self::FREE);
-	}//end of()
+	}//end policyOf()
 
 	/**
 	 * The stored keys that are not free, each still passing its rule.
@@ -218,7 +218,7 @@ final class AppMenuPolicy {
 	 *
 	 * @spec openspec/changes/apps-menu-personal-policy/specs/apps-menu-settings/spec.md#requirement-the-administrator-sets-a-personal-policy-per-personal-key-req-tqpp-001
 	 */
-	public static function choices(string $key): array {
+	private static function choices(string $key): array {
 		if (in_array($key, AppMenuSettings::PERSONAL, true) === false) {
 			return [];
 		}
@@ -229,6 +229,111 @@ final class AppMenuPolicy {
 
 		return [self::FREE, self::FIXED];
 	}//end choices()
+
+	/**
+	 * A person's keys as the policy lets them over the administrator's: a fixed key is dropped, an
+	 * additive `pinned` or `hidden` is the administrator's entries with the person's added.
+	 *
+	 * @param array<string, mixed> $admin The administrator's settings, with the shipped values.
+	 * @param array<string, mixed> $own The person's keys.
+	 * @param array<string, string> $policy The policy, by personal key.
+	 *
+	 * @return array<string, mixed> The person's keys to lay over the administrator's.
+	 *
+	 * @spec openspec/changes/apps-menu-personal-policy/specs/apps-menu-settings/spec.md#requirement-an-additive-list-keeps-the-administrators-entries-req-tqpp-003
+	 */
+	public static function apply(array $admin, array $own, array $policy): array {
+		foreach (array_keys($own) as $key) {
+			$rule = ($policy[$key] ?? self::FREE);
+			if ($rule === self::FIXED) {
+				unset($own[$key]);
+				continue;
+			}
+
+			if ($rule === self::ADDITIVE && in_array($key, ['pinned', 'hidden'], true) === true) {
+				$merged = array_values(array_unique(array_merge($admin[$key], $own[$key])));
+				if ($key === 'pinned') {
+					$merged = array_slice($merged, 0, AppMenuSettings::MAX_PINNED);
+				}
+
+				$own[$key] = $merged;
+			}
+		}
+
+		return $own;
+	}//end apply()
+
+	/**
+	 * Of each additive list in a save, the person's own entries only: the administrator's are
+	 * dropped, and own pins are cut so the administrator's and the person's stay at most MAX_PINNED.
+	 *
+	 * @param array<string, mixed> $clean The checked values.
+	 * @param array<string, mixed> $admin The administrator's settings, with the shipped values.
+	 * @param array<string, string> $policy The policy, by personal key.
+	 *
+	 * @return array<string, mixed> The values to store; an additive list left empty is not stored.
+	 *
+	 * @spec openspec/changes/apps-menu-personal-policy/specs/apps-menu-settings/spec.md#requirement-an-additive-list-keeps-the-administrators-entries-req-tqpp-003
+	 */
+	public static function ownEntries(array $clean, array $admin, array $policy): array {
+		foreach (self::LISTS as $key) {
+			if (isset($clean[$key]) === false || ($policy[$key] ?? self::FREE) !== self::ADDITIVE) {
+				continue;
+			}
+
+			$own = self::withoutAdmins(own: $clean[$key], admin: $admin[$key], key: $key);
+
+			if ($key === 'pinned') {
+				$own = array_slice($own, 0, max(0, AppMenuSettings::MAX_PINNED - count($admin['pinned'])));
+			}
+
+			unset($clean[$key]);
+			if ($own !== []) {
+				$clean[$key] = $own;
+			}
+		}
+
+		return $clean;
+	}//end ownEntries()
+
+	/**
+	 * The administrator's values of the personal keys.
+	 *
+	 * @param array<string, mixed> $admin The administrator's settings, with the shipped values.
+	 *
+	 * @return array<string, mixed> By personal key, in the order of AppMenuSettings::PERSONAL.
+	 *
+	 * @spec openspec/changes/apps-menu-personal-policy/specs/apps-menu-settings/spec.md#requirement-menu-settings-show-what-a-person-may-not-change-req-tqpp-004
+	 */
+	public static function adminValues(array $admin): array {
+		$values = [];
+		foreach (AppMenuSettings::PERSONAL as $key) {
+			$values[$key] = ($admin[$key] ?? AppMenuSettings::DEFAULTS[$key]);
+		}
+
+		return $values;
+	}//end adminValues()
+
+	/**
+	 * A list without the administrator's entries: external apps by id, the other lists by key.
+	 *
+	 * @param array<int, mixed> $own The list as sent.
+	 * @param array<int, mixed> $admin The administrator's list.
+	 * @param string $key The list.
+	 *
+	 * @return array<int, mixed> The person's own entries.
+	 *
+	 * @spec openspec/changes/apps-menu-personal-policy/specs/apps-menu-settings/spec.md#requirement-an-additive-list-keeps-the-administrators-entries-req-tqpp-003
+	 */
+	private static function withoutAdmins(array $own, array $admin, string $key): array {
+		if ($key !== 'externalApps') {
+			return array_values(array_diff($own, $admin));
+		}
+
+		$ids = array_column($admin, 'id');
+
+		return array_values(array_filter($own, static fn (array $app): bool => in_array(($app['id'] ?? null), $ids, true) === false));
+	}//end withoutAdmins()
 
 	/**
 	 * Whether a key may have a policy.

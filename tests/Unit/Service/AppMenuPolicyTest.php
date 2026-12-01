@@ -99,7 +99,15 @@ final class AppMenuPolicyTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private static function app(string $id): array {
-		return ['id' => $id, 'title' => 'App ' . $id, 'payoff' => '', 'url' => 'https://' . $id . '.example.org', 'icon' => ['library' => 'news'], 'visible' => true, 'order' => 0];
+		return [
+			'id' => $id,
+			'title' => 'App ' . $id,
+			'payoff' => '',
+			'url' => 'https://' . $id . '.example.org',
+			'icon' => ['library' => 'news'],
+			'visible' => true,
+			'order' => 0,
+		];
 	}//end app()
 
 	/**
@@ -152,7 +160,7 @@ final class AppMenuPolicyTest extends TestCase {
 		try {
 			$settings->saveDefaults(values: ['columns' => 3, 'personalPolicy' => [$key => $policy]], known: self::KNOWN);
 			$this->assertTrue(condition: $ok, message: 'accepted ' . $key . ' ' . $policy);
-			$this->assertSame(expected: $policy, actual: $settings->policy()->of(key: $key));
+			$this->assertSame(expected: $policy, actual: $settings->policy()->policyOf(key: $key));
 			$this->assertSame(expected: '3', actual: $this->app['menu.columns']);
 		} catch (InvalidArgumentException $e) {
 			$this->assertFalse(condition: $ok, message: 'refused ' . $key . ' ' . $policy);
@@ -179,7 +187,10 @@ final class AppMenuPolicyTest extends TestCase {
 		}
 
 		$this->assertSame(expected: [], actual: AppMenuPolicy::strict(value: null));
-		$this->assertSame(expected: ['hidden' => 'additive', 'pinned' => 'additive'], actual: AppMenuPolicy::strict(value: ['pinned' => 'additive', 'order' => 'free', 'hidden' => 'additive']));
+		$this->assertSame(
+			expected: ['hidden' => 'additive', 'pinned' => 'additive'],
+			actual: AppMenuPolicy::strict(value: ['pinned' => 'additive', 'order' => 'free', 'hidden' => 'additive'])
+		);
 	}//end testUnknownKeysAndValuesAreRefused()
 
 	/**
@@ -193,7 +204,7 @@ final class AppMenuPolicyTest extends TestCase {
 		$this->app[AppMenuPolicy::KEY] = '{"pinned":"additive","order":"additive","columns":"fixed","hidden":"nope"}';
 		$policy = (new AppMenuSettings(config: $this->config()))->policy();
 		$this->assertSame(expected: ['pinned' => 'additive'], actual: $policy->stored());
-		$this->assertSame(expected: 'free', actual: $policy->of(key: 'order'));
+		$this->assertSame(expected: 'free', actual: $policy->policyOf(key: 'order'));
 		$this->app[AppMenuPolicy::KEY] = 'not json';
 		$this->assertSame(expected: [], actual: $policy->stored());
 
@@ -330,7 +341,10 @@ final class AppMenuPolicyTest extends TestCase {
 	 */
 	public function testFivePinsInTotal(): void {
 		$settings = $this->settings();
-		$settings->saveDefaults(values: ['pinned' => ['intranet', 'mail', 'calendar', 'files'], 'personalPolicy' => ['pinned' => 'additive']], known: self::KNOWN);
+		$settings->saveDefaults(
+			values: ['pinned' => ['intranet', 'mail', 'calendar', 'files'], 'personalPolicy' => ['pinned' => 'additive']],
+			known: self::KNOWN
+		);
 		$stored = $settings->saveOverrides(userId: 'anna', values: ['pinned' => ['deck', 'talk']], known: self::KNOWN);
 		$this->assertSame(expected: ['deck'], actual: $stored['pinned']);
 		$this->assertSame(expected: ['intranet', 'mail', 'calendar', 'files', 'deck'], actual: $settings->effective(userId: 'anna')['pinned']);
@@ -366,7 +380,7 @@ final class AppMenuPolicyTest extends TestCase {
 	public function testAdminValuesHoldThePersonalKeys(): void {
 		$settings = $this->settings();
 		$settings->saveDefaults(values: ['pinned' => ['mail'], 'columns' => 3], known: self::KNOWN);
-		$values = $settings->adminValues();
+		$values = AppMenuPolicy::adminValues(admin: array_merge(AppMenuSettings::DEFAULTS, $settings->defaults()));
 		$this->assertSame(expected: AppMenuSettings::PERSONAL, actual: array_keys($values));
 		$this->assertSame(expected: ['mail'], actual: $values['pinned']);
 		$this->assertTrue(condition: $values['showCreateRow']);

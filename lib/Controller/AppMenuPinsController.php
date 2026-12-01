@@ -78,7 +78,7 @@ class AppMenuPinsController extends Controller {
 		}
 
 		$uid = $user->getUID();
-		$policy = ($this->settings?->policy()->of(key: 'pinned') ?? AppMenuPolicy::FREE);
+		$policy = ($this->settings?->policy()->policyOf(key: 'pinned') ?? AppMenuPolicy::FREE);
 		if ($policy === AppMenuPolicy::FIXED) {
 			return new JSONResponse(['pins' => $this->settings?->effective(userId: $uid)['pinned'], 'error' => 'fixed'], Http::STATUS_FORBIDDEN);
 		}
