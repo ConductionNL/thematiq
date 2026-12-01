@@ -13,8 +13,8 @@
 - [x] 2.3 Below 1024px the panel follows the form when it holds a 9b widget; figures and the feature block stay desktop only.
 
 ## 9c Admin editor
-- [ ] 3.1 `LoginGridController` (`#[AuthorizedAdminSetting]`), GET/PUT/DELETE per set, validation errors.
-- [ ] 3.2 Admin card: `CnWidgetGrid` editable, add/configure/remove widgets, save and reset.
+- [x] 3.1 `LoginGridController` (`#[AuthorizedAdminSetting]`), GET/PUT/DELETE `/settings/login-grid/{id}`, `LoginGridValidator` names refused fields; override `login_grid_<set>` replaces the set's grid, an empty one removes the panel.
+- [x] 3.2 Admin card (layout panel): `CnWidgetGrid` editable, add/configure/remove widgets, texts in nl and en, save and reset; strings in en and nl, other locales backfilled.
 
 ## 9d Defaults per set
 - [ ] 4.1 kvk default grid; zuiddrecht and baarn none (login unchanged).

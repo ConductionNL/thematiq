@@ -47,7 +47,7 @@ export function fieldsByType() {
 		],
 		'login-links': [
 			{ key: 'title', label: t(APP_ID, 'Title'), i18n: true },
-			{ key: 'links', label: t(APP_ID, 'Links'), list: [{ key: 'label', label: t(APP_ID, 'Label'), i18n: true }, { key: 'url', label: t(APP_ID, 'Address') }] },
+			{ key: 'links', label: t(APP_ID, 'Links'), list: [{ key: 'label', label: t(APP_ID, 'Label'), i18n: true }, { key: 'url', label: t(APP_ID, 'Web address') }] },
 		],
 		'login-image': [
 			{ key: 'src', label: t(APP_ID, 'Image address') },
@@ -332,8 +332,8 @@ export function editorComponent(state) {
 					h('label', [h('span', t(APP_ID, 'Theme')), h('select', { value: state.tokenSet, onChange: (e) => state.load(e.target.value) },
 						state.sets.map((set) => h('option', { value: set.id }, set.name)))]),
 					h('label', [h('span', t(APP_ID, 'Login form')), h('select', { value: state.formSide, onChange: (e) => { state.formSide = e.target.value } }, [
-						h('option', { value: 'start' }, t(APP_ID, 'On the left')),
-						h('option', { value: 'end' }, t(APP_ID, 'On the right')),
+						h('option', { value: 'start' }, t(APP_ID, 'Left side')),
+						h('option', { value: 'end' }, t(APP_ID, 'Right side')),
 					])]),
 					h('label', [h('span', t(APP_ID, 'Preview language')), h('select', { value: state.language, onChange: (e) => { state.language = e.target.value } },
 						LANGUAGES.map((code) => h('option', { value: code }, code.toUpperCase())))]),

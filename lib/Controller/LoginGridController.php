@@ -93,6 +93,8 @@ class LoginGridController extends Controller {
 	 *
 	 * @return JSONResponse 200, 400 with the refused fields, or 404 for an unknown set.
 	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - LoginGridValidator holds the grid's pure checks.
+	 *
 	 * @spec openspec/changes/login-widget-grid/specs/login-widget-grid/spec.md
 	 */
 	#[AuthorizedAdminSetting(Admin::class)]
@@ -152,7 +154,11 @@ class LoginGridController extends Controller {
 		}
 
 		$login = ($meta['login'] ?? []);
-		return is_array($login) === true ? $login : [];
+		if (is_array($login) === false) {
+			return [];
+		}
+
+		return $login;
 	}//end login()
 
 	/**
@@ -174,15 +180,37 @@ class LoginGridController extends Controller {
 
 		$widgets = [];
 		if (is_array($aside['figures'] ?? null) === true) {
-			$widgets[] = ['id' => 'figures', 'widgetKey' => LoginGrid::FIGURES, 'gridX' => 0, 'gridY' => 0, 'gridWidth' => LoginGrid::COLUMNS, 'gridHeight' => 1, 'props' => ['figures' => $aside['figures']]];
+			$widgets[] = $this->fullWidth(id: 'figures', key: LoginGrid::FIGURES, row: 0, props: ['figures' => $aside['figures']]);
 		}
 
 		if (is_array($aside['feature'] ?? null) === true) {
-			$widgets[] = ['id' => 'feature', 'widgetKey' => LoginGrid::FEATURE, 'gridX' => 0, 'gridY' => count($widgets), 'gridWidth' => LoginGrid::COLUMNS, 'gridHeight' => 1, 'props' => $aside['feature']];
+			$widgets[] = $this->fullWidth(id: 'feature', key: LoginGrid::FEATURE, row: count($widgets), props: $aside['feature']);
 		}
 
 		return ['formSide' => 'start', 'widgets' => $widgets];
 	}//end defaultGrid()
+
+	/**
+	 * A widget across the panel on one row, its props as written.
+	 *
+	 * @param string                  $id    The widget's id.
+	 * @param string                  $key   Its type.
+	 * @param int                     $row   Its row.
+	 * @param array<array-key, mixed> $props Its props.
+	 *
+	 * @return array<string, mixed> The widget.
+	 */
+	private function fullWidth(string $id, string $key, int $row, array $props): array {
+		return [
+			'id'         => $id,
+			'widgetKey'  => $key,
+			'gridX'      => 0,
+			'gridY'      => $row,
+			'gridWidth'  => LoginGrid::COLUMNS,
+			'gridHeight' => 1,
+			'props'      => $props,
+		];
+	}//end fullWidth()
 
 	/**
 	 * The administrator's grid for a set, or null.
@@ -193,6 +221,10 @@ class LoginGridController extends Controller {
 	 */
 	private function override(string $id): ?array {
 		$stored = json_decode($this->config->getAppValue(Application::APP_ID, LoginGrid::OVERRIDE_PREFIX.$id, ''), true);
-		return is_array($stored) === true ? $stored : null;
+		if (is_array($stored) === false) {
+			return null;
+		}
+
+		return $stored;
 	}//end override()
 }//end class

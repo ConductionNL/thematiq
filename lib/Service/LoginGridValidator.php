@@ -190,8 +190,16 @@ final class LoginGridValidator {
 	private static function valueErrors(array $values, string $path, string $key): array {
 		$errors = [];
 		foreach ($values as $name => $value) {
-			$here = is_int($name) === true ? $path.'['.$name.']' : $path.'.'.$name;
-			$rule = is_int($name) === true || self::isLanguage(name: (string)$name) === true ? $key : (string)$name;
+			$here = $path.'.'.$name;
+			$rule = (string)$name;
+			if (is_int($name) === true) {
+				$here = $path.'['.$name.']';
+			}
+
+			if (is_int($name) === true || self::isLanguage(name: (string)$name) === true) {
+				$rule = $key;
+			}
+
 			if (is_array($value) === true) {
 				$errors = array_merge($errors, self::valueErrors(values: $value, path: $here, key: $rule));
 				continue;
@@ -222,7 +230,11 @@ final class LoginGridValidator {
 		}
 
 		$value = trim($value);
-		$limit = $rule === 'markdown' ? LoginWidgetProps::MAX_MARKDOWN : CopyValues::MAX_LENGTH;
+		$limit = CopyValues::MAX_LENGTH;
+		if ($rule === 'markdown') {
+			$limit = LoginWidgetProps::MAX_MARKDOWN;
+		}
+
 		if (mb_strlen($value) > $limit) {
 			return 'too_long';
 		}
