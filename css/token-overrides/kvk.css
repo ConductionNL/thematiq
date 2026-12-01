@@ -124,10 +124,20 @@
 	/* The case, company and contact header card on a detail page: square. */
 	--cn-detail-header-card-radius: 0px;
 
-	/* The headings: the set's heading face, weight and colour (below). */
+	/* The headings: the set's heading face, weight and colour (below). The
+	   bridge to the NL Design heading sheet (utrecht-bridge.css) derives each
+	   level's colour from `--utrecht-heading-N-color`, falling back to the
+	   text colour, not from the shared heading colour, so the six levels are
+	   named here too; without them every light-mode heading stayed #343434. */
 	--nldesign-component-heading-font-family: var(--kvk-basis-heading-font-family);
 	--nldesign-component-heading-font-weight: var(--kvk-basis-heading-font-weight);
 	--nldesign-component-heading-color: var(--kvk-basis-heading-color);
+	--nldesign-component-heading-1-color: var(--kvk-basis-heading-color);
+	--nldesign-component-heading-2-color: var(--kvk-basis-heading-color);
+	--nldesign-component-heading-3-color: var(--kvk-basis-heading-color);
+	--nldesign-component-heading-4-color: var(--kvk-basis-heading-color);
+	--nldesign-component-heading-5-color: var(--kvk-basis-heading-color);
+	--nldesign-component-heading-6-color: var(--kvk-basis-heading-color);
 }
 
 /* KPI tiles are square like the widgets they sit beside. The library
