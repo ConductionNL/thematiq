@@ -428,3 +428,22 @@ describe('the sign-in board details (login-aside-board-details)', () => {
 		expect(document.querySelectorAll('footer.guest-box > p').length).toBe(1)
 	})
 })
+
+describe('the intro heading level', () => {
+	afterEach(() => {
+		document.body.innerHTML = ''
+		delete global.OCP
+	})
+
+	it('is the h1 on a page with a panel and an h2 on the card alone', async () => {
+		page()
+		installState({ title: 'Inloggen op de werkplek', grid: { formSide: 'start', widgets: [] } })
+		await loadScript()
+		expect(document.querySelector('.thematiq-login-intro__title').tagName).toBe('H1')
+
+		page()
+		installState({ title: 'Inloggen bij de werkplek' })
+		await loadScript()
+		expect(document.querySelector('.thematiq-login-intro__title').tagName).toBe('H2')
+	})
+})

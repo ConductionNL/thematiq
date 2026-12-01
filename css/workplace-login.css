@@ -870,6 +870,13 @@ body#body-login footer.guest-box > .thematiq-login-device {
 		padding: 0 !important;
 	}
 
+	/* The heading block as the board's: 8px between title and intro line,
+	 * 36px to the form (the card's 18px gap and 18px more). */
+	body#body-login[data-thematiq-login-aside] .thematiq-login-intro {
+		gap: 8px !important;
+		margin-bottom: 18px !important;
+	}
+
 	body#body-login[data-thematiq-login-aside] .thematiq-login-intro__title {
 		font-size: 40px !important;
 		line-height: 1.2 !important;

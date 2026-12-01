@@ -114,6 +114,19 @@
 	}
 
 	/**
+	 * Whether the copy draws a panel beside the form (an aside or a grid).
+	 *
+	 * @param {object} copy The copy.
+	 * @return {boolean} True with a panel.
+	 */
+	function hasAside(copy) {
+		return Boolean(
+			(copy.aside && typeof copy.aside === 'object')
+			|| (copy.grid && typeof copy.grid === 'object'),
+		)
+	}
+
+	/**
 	 * The intro: title and subtitle as the first child of the card.
 	 *
 	 * @param {Element} box The login card.
@@ -132,7 +145,8 @@
 		if (intro === null) {
 			intro = document.createElement('div')
 			intro.className = INTRO
-			var heading = document.createElement('h2')
+			// The two-column page has no other visible heading: its title is the page's h1.
+			var heading = document.createElement(hasAside(copy) ? 'h1' : 'h2')
 			heading.className = INTRO + '__title'
 			intro.appendChild(heading)
 			box.insertBefore(intro, box.firstChild)
