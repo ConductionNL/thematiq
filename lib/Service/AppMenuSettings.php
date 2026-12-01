@@ -34,6 +34,8 @@ use OCP\IConfig;
  * one value that is not allowed refuses the whole save.
  *
  * @SuppressWarnings(PHPMD.StaticAccess) - AppMenuOrder::clean() and AppMenuExternalApp hold the shared value rules.
+ * @SuppressWarnings(PHPMD.TooManyPublicMethods) - the menu settings' one entry point; policy() hands out the personal policy.
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) - the read and write paths of every kind of key; the policy rules live in AppMenuPolicy.
  *
  * @spec openspec/specs/apps-menu-settings/spec.md#requirement-menu-settings-are-admin-defaults-with-per-user-overrides
  * @spec openspec/specs/apps-menu-settings/spec.md#requirement-the-contacts-menu-in-the-top-bar-switches-off-for-a-person-req-tqcm-001
@@ -146,21 +148,24 @@ class AppMenuSettings {
 
 	/**
 	 * The settings a person's menu uses: the shipped values, the administrator's, then the person's
-	 * personal keys. `externalApps` holds the administrator's apps, then the person's own, each
-	 * marked with `own`.
+	 * personal keys as the personal policy lets them: a fixed key keeps the administrator's value, an
+	 * additive list adds the person's entries after the administrator's. `externalApps` holds the
+	 * administrator's apps, then the person's own (none when fixed), each marked with `own`.
 	 *
 	 * @param string|null $userId The person, or null for the defaults alone.
 	 *
 	 * @return array<string, mixed> Every key of DEFAULTS.
 	 *
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-menu-settings-are-admin-defaults-with-per-user-overrides
+	 * @spec openspec/changes/apps-menu-personal-policy/specs/apps-menu-settings/spec.md#requirement-a-fixed-key-applies-the-administrators-value-to-everyone-req-tqpp-002
+	 * @spec openspec/changes/apps-menu-personal-policy/specs/apps-menu-settings/spec.md#requirement-an-additive-list-keeps-the-administrators-entries-req-tqpp-003
 	 */
 	public function effective(?string $userId): array {
 		$admin = $this->defaults();
 		$settings = array_merge(self::DEFAULTS, $admin);
 		$external = array_map(static fn (array $app): array => $app + ['own' => false], ($admin['externalApps'] ?? []));
 		if ($userId !== null) {
-			$own = $this->overrides(userId: $userId);
+			$own = AppMenuPolicy::apply(admin: $settings, own: $this->overrides(userId: $userId), policy: $this->policy()->all());
 			foreach ($own['externalApps'] ?? [] as $app) {
 				$external[] = $app + ['own' => true];
 			}
@@ -219,8 +224,10 @@ class AppMenuSettings {
 	}//end overrides()
 
 	/**
-	 * Store a person's personal keys. A key that is not personal is refused; a key sent as null
-	 * goes back to the administrator's value.
+	 * Store a person's personal keys. A key that is not personal, or that the personal policy fixed,
+	 * is refused; a key sent as null goes back to the administrator's value. Of an additive list only
+	 * the person's own entries are stored: the administrator's are dropped, and own pins are cut so
+	 * the administrator's and the person's stay at most MAX_PINNED.
 	 *
 	 * @param string $userId The person.
 	 * @param array<mixed> $values The values as sent.
@@ -231,15 +238,19 @@ class AppMenuSettings {
 	 * @throws InvalidArgumentException Naming the first key or value that is not allowed; nothing is stored then.
 	 *
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-menu-settings-are-checked-before-they-are-stored
+	 * @spec openspec/changes/apps-menu-personal-policy/specs/apps-menu-settings/spec.md#requirement-a-fixed-key-applies-the-administrators-value-to-everyone-req-tqpp-002
+	 * @spec openspec/changes/apps-menu-personal-policy/specs/apps-menu-settings/spec.md#requirement-an-additive-list-keeps-the-administrators-entries-req-tqpp-003
 	 */
 	public function saveOverrides(string $userId, array $values, array $known): array {
+		$policy = $this->policy()->all();
 		foreach (array_keys($values) as $key) {
-			if (in_array($key, self::PERSONAL, true) === false) {
+			if (in_array($key, self::PERSONAL, true) === false || $policy[$key] === AppMenuPolicy::FIXED) {
 				throw new InvalidArgumentException((string)$key);
 			}
 		}
 
 		$clean = self::strict(values: $values, known: $known);
+		$clean = AppMenuPolicy::ownEntries(clean: $clean, admin: array_merge(self::DEFAULTS, $this->defaults()), policy: $policy);
 		foreach (array_keys($values) as $key) {
 			if (array_key_exists($key, $clean) === true) {
 				$this->config->setUserValue($userId, Application::APP_ID, self::PREFIX . $key, (string)json_encode($clean[$key]));
@@ -254,7 +265,8 @@ class AppMenuSettings {
 
 	/**
 	 * Store the administrator's values for everyone. A key sent as null goes back to the shipped
-	 * value. The former `showCreateActions`, as an older setup wizard sends it, is read as both
+	 * value. `personalPolicy` is checked with the rest and stored in `menu.personalPolicy`.
+	 * The former `showCreateActions`, as an older setup wizard sends it, is read as both
 	 * create switches and never stored.
 	 *
 	 * @param array<mixed> $values The values as sent.
@@ -266,10 +278,21 @@ class AppMenuSettings {
 	 *
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-menu-settings-are-checked-before-they-are-stored
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-the-former-create-switch-moves-into-the-two-new-switches-req-tqqt-002
+	 * @spec openspec/changes/apps-menu-personal-policy/specs/apps-menu-settings/spec.md#requirement-the-administrator-sets-a-personal-policy-per-personal-key-req-tqpp-001
 	 */
 	public function saveDefaults(array $values, array $known): array {
 		$values = self::withoutFormerCreateSwitch(values: $values);
+		$policy = null;
+		if (array_key_exists(AppMenuPolicy::FIELD, $values) === true) {
+			$policy = AppMenuPolicy::strict(value: $values[AppMenuPolicy::FIELD]);
+			unset($values[AppMenuPolicy::FIELD]);
+		}
+
 		$clean = self::strict(values: $values, known: $known);
+		if ($policy !== null) {
+			$clean[AppMenuPolicy::FIELD] = $this->policy()->save(value: $policy);
+		}
+
 		foreach (array_keys($values) as $key) {
 			if (array_key_exists($key, $clean) === true) {
 				$this->config->setAppValue(Application::APP_ID, self::PREFIX . $key, (string)json_encode($clean[$key]));
@@ -329,7 +352,7 @@ class AppMenuSettings {
 	}//end resetOverrides()
 
 	/**
-	 * Remove the administrator's values, so the shipped values apply again.
+	 * Remove the administrator's values and the personal policy, so the shipped values apply again.
 	 *
 	 * @return void
 	 *
@@ -342,6 +365,7 @@ class AppMenuSettings {
 
 		$this->config->deleteAppValue(Application::APP_ID, self::PREFIX . self::FORMER_CREATE_SWITCH);
 		$this->config->deleteAppValue(Application::APP_ID, AppMenuTopBarTitles::LEGACY_KEY);
+		$this->policy()->reset();
 	}//end resetDefaults()
 
 	/**
@@ -378,6 +402,17 @@ class AppMenuSettings {
 
 		return $clean;
 	}//end strict()
+
+	/**
+	 * The personal policy the administrator set.
+	 *
+	 * @return AppMenuPolicy
+	 *
+	 * @spec openspec/changes/apps-menu-personal-policy/specs/apps-menu-settings/spec.md#requirement-the-administrator-sets-a-personal-policy-per-personal-key-req-tqpp-001
+	 */
+	public function policy(): AppMenuPolicy {
+		return new AppMenuPolicy(config: $this->config);
+	}//end policy()
 
 	/**
 	 * Add a stored JSON value to a list when it still passes its rule.
