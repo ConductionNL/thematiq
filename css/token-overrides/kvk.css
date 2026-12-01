@@ -28,3 +28,277 @@
 	--color-background-plain: var(--color-main-background);
 	--color-background-plain-text: var(--color-main-text);
 }
+
+/* THE WIDGETS (boards kvk/LpStart, kvk/LpTeamLead, kvk/Dashboard): flat white
+ * cards with a 1px hairline, square, a 4px orange line along the top and no
+ * shadow. The title is the heading face in the heading colour (petrol, 20px,
+ * 700) on a header without a rule under it, the header link on the right.
+ * Corners of every other card are lane TQ's (radius tokens); this block only
+ * draws what the widget card adds. Every colour is a token of the set, so the
+ * generated dark variant keeps up. A chromeless widget draws no card here
+ * either: the surface around it already did. */
+:is(#content, #content-vue)
+	.cn-widget-wrapper:not(.cn-widget-wrapper--chromeless):not(
+		.cn-widget-wrapper--borderless
+	) {
+	border: 1px solid var(--color-border) !important;
+	border-top: 4px solid var(--kvk-basis-color-highlight-border-default) !important;
+	border-radius: 0 !important;
+	background-color: var(--color-main-background) !important;
+	box-shadow: none !important;
+}
+
+:is(#content, #content-vue) .cn-widget-wrapper > .cn-widget-wrapper__header {
+	padding: 20px 22px 8px !important;
+	border-bottom: 0 !important;
+	background: transparent !important;
+}
+
+#app-content-vue .cn-widget-wrapper .cn-widget-wrapper__title {
+	font-family: var(--kvk-basis-heading-font-family) !important;
+	font-size: 20px !important;
+	font-weight: 700 !important;
+	line-height: 1.2;
+	color: var(--kvk-basis-heading-color) !important;
+}
+
+#app-content-vue .cn-widget-wrapper .cn-widget-wrapper__icon {
+	color: var(--kvk-basis-heading-color);
+}
+
+#content #app-content-vue .cn-widget-wrapper .cn-widget-wrapper__header-link {
+	font-size: 14px;
+	font-weight: 500;
+}
+
+/* THE CORNERS, as the kvk boards draw them (Ruben, 1 Dec 2026: "rounded
+   corners versus straight corners" stood out on every page). Measured on the
+   fourteen kvk boards with ds=kvk:
+
+     buttons, fields, selects       4px   (the set's control radius, above)
+     chips and count badges         round (12px on a 24px chip)
+     cards, tiles, the app menu     8px with a 1px hairline
+     dashboard widgets, KPI tiles,
+     the case and company header    0     (square; a 4px top line)
+     the app navigation and its
+     entries, the content area      0     (flush, no floating page)
+     avatars                        round
+
+   Every value is a radius; nothing here sets a colour. Zuiddrecht and the
+   other sets load their own override file, so their corners do not move. */
+:root {
+	/* Nextcloud's cards and panels (the Files list, settings sections, the
+	   dashboard panels) read the container radii: 8px like the boards'
+	   cards instead of Nextcloud's 12 and 16. */
+	--nldesign-nc-border-radius-container: 8px;
+	--nldesign-nc-border-radius-container-large: 8px;
+
+	/* The app menu and every dialog: the boards' 8px card, not half again
+	   the 4px control radius (6px). */
+	--nldesign-component-dialog-border-radius: 8px;
+
+	/* The navigation entries are straight bars with a straight left accent. */
+	--nldesign-component-navigation-border-radius: 0px;
+
+	/* The case, company and contact header card on a detail page: square. */
+	--cn-detail-header-card-radius: 0px;
+}
+
+/* KPI tiles are square like the widgets they sit beside. The library
+   declares this one on `:root` itself, so the set says it one step lower. */
+body {
+	--cn-kpi-radius: 0px;
+}
+
+/* The workplace has no floating page: Nextcloud draws the content area as a
+   card 8px in from the window with 16px corners; the boards run the
+   navigation and the workspace flush to the window under the top bar. */
+body:not(#body-login) {
+	--body-container-margin: 0px;
+	--body-container-radius: 0px;
+}
+
+/* The board look of the Conduction apps declares its own control and card
+   radius on `.cn-look-board` (8 and 12), so the set redeclares them there,
+   one step more specific. */
+body .cn-look-board {
+	--cn-board-control-radius: 4px;
+	--cn-board-card-radius: 8px;
+}
+
+/* THE DETAIL HEADER (boards kvk/DqCaseSoleProprietorship, kvk/DqCaseAnnualAccounts,
+ * kvk/DqCompany, kvk/PqCompany, kvk/PqContactMoment): the header of a record
+ * page is a white card on the grey page, square, a 1px hairline and a 4px
+ * orange line on top, padded 22px 24px, as the widget cards above. The pills,
+ * the breadcrumb and the step line stand above the name, which is the heading
+ * face in the heading colour at 30px; the stages stay at the card's foot.
+ * The library's board look draws this header on the page ground, so only the
+ * kvk set turns it into a card. Every colour is a token of the set. */
+:is(#content, #content-vue) .cn-look-board .cn-detail-page__header--board {
+	box-sizing: border-box;
+	margin-bottom: 20px;
+	padding: 22px 24px;
+	border: 1px solid var(--color-border);
+	border-top: 4px solid var(--kvk-basis-color-highlight-border-default);
+	border-radius: 0;
+	background-color: var(--color-main-background);
+	box-shadow: none;
+	row-gap: 16px;
+}
+
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board
+	> .cn-detail-page__header-row2 {
+	order: -1;
+	margin-top: 0;
+}
+
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board
+	.cn-detail-page__title {
+	font-family: var(--kvk-basis-heading-font-family);
+	font-size: 30px;
+	color: var(--kvk-basis-heading-color);
+}
+
+/* THE PINNED APPS as text tabs (board kvk/Header): the app's name, no icon
+   tile, 40px high and 12px in; the open app on the light petrol with petrol
+   text and a 3px magenta line along its foot. js/app-menu.js always names a
+   pin in `data-thematiq-name`; without top bar titles there is no name span,
+   so the tab writes the name itself. The selectors start with `:root` to
+   outrank the shared pin sheets (css/app-menu.css, css/header-hairline.css),
+   whichever loads last. Every colour is a token of the set. */
+:root body:not(#body-login) #header .thematiq-app-pins {
+	gap: 6px;
+}
+
+:root body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-pin] {
+	justify-content: center;
+	width: auto;
+	max-width: none;
+	height: 40px;
+	padding: 0 12px;
+	border-radius: 0;
+	background: transparent;
+	color: var(--color-main-text);
+	font-size: 15px;
+	font-weight: 400;
+	white-space: nowrap;
+}
+
+:root body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-pin] > .thematiq-app-pins__icon {
+	display: none;
+}
+
+:root body:not(#body-login) #header .thematiq-app-pins__pin:not([data-thematiq-titled])::after {
+	content: attr(data-thematiq-name);
+}
+
+:root body:not(#body-login) #header .thematiq-app-pins__name {
+	display: inline;
+	overflow: visible;
+	font-size: inherit;
+	font-weight: inherit;
+}
+
+:root body:not(#body-login) #header .thematiq-app-pins__pin:hover {
+	background: var(--color-background-hover);
+}
+
+:root body:not(#body-login) #header .thematiq-app-pins__pin[aria-current='page'] {
+	background: var(--kvk-basis-color-accent-1-bg-subtle);
+	color: var(--kvk-basis-color-accent-1-color-default);
+	font-weight: 500;
+	box-shadow: inset 0 -3px 0 var(--kvk-basis-color-action-1-bg-default);
+}
+
+/* THE SIDEBAR (board kvk/Sidebar): the app navigation of Dossiq, Pipelinq
+   and every other app as the board draws it, measured with ds=kvk:
+
+     the create button   magenta (the set's action colour), 42px, 15px 500
+     the entry you are on the primary's light tint, the primary as a 500
+                         label and a straight 3px primary line on its
+                         leading edge
+     count badges        the set's badge, orange with dark figures, a 22px
+                         circle in 12px bold
+     section labels      12px 500 capitals, 0.06em apart, in the subtle grey
+     entries             40px rows in 15px
+
+   Every colour is a token of the set, so the generated dark variant keeps
+   up, and the selectors carry the navigation id so they outrank the light
+   layout's navigation rules (workplace-layout.css) and the component's own
+   scoped styles. Other sets load their own override file; nothing here
+   reaches them. */
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-new .button-vue {
+	min-height: 42px !important;
+	height: 42px !important;
+	border-color: var(--nldesign-color-action) !important;
+	background-color: var(--nldesign-color-action) !important;
+	color: var(--nldesign-color-action-text) !important;
+	font-size: 15px;
+	font-weight: 500;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-new .button-vue:hover {
+	border-color: var(--nldesign-color-action-hover) !important;
+	background-color: var(--nldesign-color-action-hover) !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue :is(.app-navigation-entry, .app-navigation-entry-link) {
+	min-height: 40px !important;
+	height: 40px !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue :is(.app-navigation-entry-link, .app-navigation-entry__name) {
+	font-size: 15px !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
+	line-height: 40px !important;
+}
+
+:is(#content, #content-vue)
+	#app-navigation-vue
+	.app-navigation-entry:not(.app-navigation-entry--legacy).active {
+	background-color: var(--nldesign-color-primary-light) !important;
+	box-shadow: inset 3px 0 0 var(--nldesign-color-primary) !important;
+}
+
+:is(#content, #content-vue)
+	#app-navigation-vue
+	.app-navigation-entry.active
+	:is(.app-navigation-entry-link, .app-navigation-entry__name) {
+	color: var(--nldesign-color-primary) !important;
+	font-weight: 500 !important;
+}
+
+/* The line is the box shadow above, straight and the full height of the
+   row; Nextcloud's own leading bar would draw a second, shorter one. */
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry.active::before {
+	display: none !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .counter-bubble__counter:not(#header *) {
+	box-sizing: border-box;
+	min-width: 22px;
+	height: 22px;
+	padding: 0 6px;
+	border-radius: 11px;
+	background-color: var(--nldesign-component-badge-background-color) !important;
+	color: var(--nldesign-component-badge-color) !important;
+	font-size: 12px;
+	font-weight: 700;
+	line-height: 22px;
+}
+
+:is(#content, #content-vue)
+	#app-navigation-vue
+	.app-navigation-caption
+	.app-navigation-caption__name {
+	font-weight: 500 !important;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--kvk-basis-color-default-color-subtle) !important;
+}

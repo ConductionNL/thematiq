@@ -29,6 +29,8 @@ Every value in this set is KVK's own, verbatim from `@nl-design-system-community
 
 **What the layout block adds.** `workplace_layout: light` and `header_style: workplace` draw the workplace top bar of the kvk/Kop board (grid button, search, bell, the person's name and role). `brand_stripe: true` with `brand_stripe_edge: top` draws the band. An administrator can change each of these on the Layout panel; the colours above stay the set's.
 
+**The corners.** Measured on the fourteen kvk boards: controls 4px, cards, tiles and the app menu 8px with a 1px hairline, dashboard widgets, KPI tiles and the detail header card square under a 4px top line, the navigation and the content area square and flush to the window, chips, badges and avatars round. Tokens cannot say all of that (Nextcloud's container radii and the board look's radii are declared by Nextcloud and the library themselves), so `css/token-overrides/kvk.css` says it: the container radii and dialogs 8px, navigation entries square, the content area flush (`--body-container-margin` and `--body-container-radius` 0), the board look's controls 4px and cards 8px, the detail header card, KPI tiles and dashboard widgets square. Radii only; the top line is the widget style's.
+
 ## Colours (Kleuren)
 
 | Token | Value | Dark mode | Source | Paints |

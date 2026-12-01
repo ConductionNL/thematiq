@@ -1,0 +1,4 @@
+- [x] detail header block in `css/token-overrides/kvk.css`
+- [x] vitest `tests/vitest/kvkDetailHeaderCard.spec.js` (kvk rules, tokens only, zuiddrecht untouched)
+- [ ] measured by the kvk-demo compdiff job (lane PX): no high header flag on DqCaseSoleProprietorship, DqCaseAnnualAccounts, DqCompany
+- [ ] follow-up: red top line on a late case (needs a status hook on the library header)
