@@ -76,6 +76,14 @@ class HeaderUserService {
 	public const CREATE_SCRIPT = 'header-create';
 
 	/**
+	 * The script that writes the number of unread notifications on the bell, for a set that asks for it
+	 * with `--thematiq-bell-count: 1` (js/header-bell.js). It does nothing for any other set.
+	 *
+	 * @var string
+	 */
+	public const BELL_SCRIPT = 'header-bell';
+
+	/**
 	 * The light layout's script (js/workplace-apps.js): the input mode and the words on every page,
 	 * an app's words and redraw on that app's page. It goes with css/workplace-layout.css, whatever
 	 * the header style.
@@ -165,7 +173,7 @@ class HeaderUserService {
 	}//end inject()
 
 	/**
-	 * Load js/header-user.js, js/header-brand.js and js/header-create.js. A seam, so unit tests need no
+	 * Load js/header-user.js, js/header-brand.js, js/header-create.js and js/header-bell.js. A seam, so unit tests need no
 	 * Nextcloud bootstrap. js/workplace-apps.js is not one of them: {@see self::emitLightLayoutScript()}.
 	 *
 	 * @return void
@@ -179,6 +187,7 @@ class HeaderUserService {
 		\OCP\Util::addScript(application: Application::APP_ID, file: self::SCRIPT);
 		\OCP\Util::addScript(application: Application::APP_ID, file: self::BRAND_SCRIPT);
 		\OCP\Util::addScript(application: Application::APP_ID, file: self::CREATE_SCRIPT);
+		\OCP\Util::addScript(application: Application::APP_ID, file: self::BELL_SCRIPT);
 	}//end emitScript()
 
 	/**
