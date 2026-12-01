@@ -73,6 +73,7 @@
 	--frankendesk-workplace-ink: #1b1b23;
 	--frankendesk-workplace-text: #303040;
 	--frankendesk-workplace-muted: #6b6b80;
+	--frankendesk-workplace-subtle: #75758a;
 	--frankendesk-workplace-link: #4844ad;
 	--frankendesk-workplace-link-hover: #36347d;
 	--frankendesk-workplace-hover: #f0f0f3;
@@ -130,6 +131,7 @@
 		--frankendesk-workplace-ink: #f7f7fb;
 		--frankendesk-workplace-text: #e4e4ec;
 		--frankendesk-workplace-muted: #a9a9bd;
+		--frankendesk-workplace-subtle: #a9a9bd;
 		--frankendesk-workplace-link: #b4b1f7;
 		--frankendesk-workplace-link-hover: #d0cefa;
 		--frankendesk-workplace-hover: #2d2d39;
@@ -173,6 +175,7 @@
 	--frankendesk-workplace-ink: #f7f7fb;
 	--frankendesk-workplace-text: #e4e4ec;
 	--frankendesk-workplace-muted: #a9a9bd;
+	--frankendesk-workplace-subtle: #a9a9bd;
 	--frankendesk-workplace-link: #b4b1f7;
 	--frankendesk-workplace-link-hover: #d0cefa;
 	--frankendesk-workplace-hover: #2d2d39;
@@ -448,6 +451,71 @@
 	font-weight: 500;
 }
 
+/* An entry as board Sidebar draws it: 40px, 10px in from its edge, a 20px
+ * icon 12px from the label, 15px regular in the text colour; the current one
+ * semibold (its colours above). */
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry {
+	min-height: 40px;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-link {
+	gap: 12px;
+	min-height: 40px;
+	padding-inline: 10px 0 !important;
+	font-size: 15px;
+	font-weight: 400;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-icon {
+	flex: 0 0 20px;
+	width: 20px !important;
+	min-width: 20px !important;
+	height: auto;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-icon svg {
+	width: 20px;
+	height: 20px;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
+	padding: 0;
+	font-size: 15px;
+	font-weight: inherit;
+	line-height: 40px;
+}
+
+:is(#content, #content-vue)
+	#app-navigation-vue
+	.app-navigation-entry:not(.active)
+	:is(
+		.app-navigation-entry-link,
+		.app-navigation-entry__name,
+		.app-navigation-entry-icon
+	) {
+	color: var(--frankendesk-workplace-text) !important;
+}
+
+:is(#content, #content-vue)
+	#app-navigation-vue
+	.app-navigation-entry.active
+	.app-navigation-entry-link {
+	font-weight: 600;
+}
+
+/* A group caption: 12px medium capitals in the subtle grey, tracked 0.04em.
+ * The NL Design text sheet paints every span with an id-strength rule that
+ * reads --nldesign-color-on-surface first. */
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-caption__name {
+	--nldesign-color-on-surface: var(--frankendesk-workplace-subtle);
+
+	color: var(--frankendesk-workplace-subtle) !important;
+	font-size: 12px !important;
+	font-weight: 500 !important;
+	letter-spacing: 0.04em !important;
+	text-transform: uppercase;
+}
+
 /* The seam above the navigation's foot (Help, Settings). */
 :is(#content, #content-vue)
 	#app-navigation-vue
@@ -478,6 +546,122 @@
  * tracking of the board's headings, where the shared wrapper sets bold. The
  * weight is the set's own card heading token. */
 :is(#content, #content-vue) .cn-widget-wrapper .cn-widget-wrapper__title {
+	font-size: var(--frankendesk-card-title-size, 17px) !important;
 	font-weight: var(--frankendesk-card-heading-weight, 600) !important;
 	letter-spacing: -0.01em;
+}
+
+/* The widget card as board LpToday draws it (.f-widget, .f-widget-head,
+ * .f-sect, .f-item): the title 17px, 18px under the card's top line and 20px
+ * in from its side, 8px above the body. The 17px is the set's card title
+ * size, on the title rule above. */
+:is(#content, #content-vue) .cn-widget-wrapper > .cn-widget-wrapper__header {
+	padding: 18px 20px 8px !important;
+}
+
+/* A list card's body: 20px in from the card's sides, each row under a 1px
+ * rule in the hover grey, the first one too (the board's .f-item border-top),
+ * so a rule runs under the title. The body is inset by margin, so the rule
+ * ends where the rows do. A chart, a table with a head of its own, and a card
+ * that draws no chrome keep their body as it is. */
+:is(#content, #content-vue)
+	.cn-widget-wrapper:not(
+		.cn-widget-wrapper--chromeless,
+		.cn-widget-wrapper--borderless,
+		.cn-widget-wrapper--flush
+	)
+	> .cn-widget-wrapper__content:not(
+		:has(
+			> .cn-table-container,
+			> .cn-widget-object-table,
+			.cn-chart-widget,
+			thead:not(.cn-data-table__hidden-head) th
+		)
+	) {
+	margin-inline: 20px;
+	padding-inline: 0;
+	border-top: 1px solid var(--frankendesk-workplace-hover);
+}
+
+/* ---------------------------------------------------------------- */
+/* THE HEADER (Header)                                               */
+/* ---------------------------------------------------------------- */
+
+/* The organisation 12px and the app's name 17px semibold, as the hairline
+ * bar declares them; the La Suite element sheet set them larger and bold,
+ * so the set restates them with the board's subtle grey. */
+:root body:not(#body-login) #header .thematiq-brand__caption {
+	--nldesign-color-on-surface: var(--frankendesk-workplace-subtle);
+
+	color: var(--frankendesk-workplace-subtle) !important;
+	font-size: 12px !important;
+}
+
+:root body:not(#body-login) #header .thematiq-brand__name {
+	font-size: 17px !important;
+	font-weight: 600 !important;
+}
+
+/* The bell: a 44px button with the controls' 4px corners, its icon in the
+ * text colour. The app grid's icon is the link violet. */
+:root body:not(#body-login) #header #notifications .header-menu__trigger {
+	border-radius: 4px !important;
+	color: var(--frankendesk-workplace-text) !important;
+}
+
+:root body:not(#body-login) #header .app-menu__waffle.button-vue {
+	color: var(--frankendesk-workplace-link) !important;
+}
+
+/* The user: the name 15px medium, the role in the subtle grey, the avatar
+ * 36px in the light violet with violet 14px semibold initials. */
+:root #header .thematiq-user-chip__name {
+	font-weight: 500 !important;
+}
+
+:root #header .thematiq-user-chip__role {
+	color: var(--frankendesk-workplace-subtle) !important;
+}
+
+:root #header .thematiq-user-chip__avatar {
+	width: 36px;
+	height: 36px;
+	border-radius: 18px;
+	background-color: var(--frankendesk-workplace-active);
+	color: var(--frankendesk-workplace-link) !important;
+	font-weight: 600;
+}
+
+/* ---------------------------------------------------------------- */
+/* THE LIST PAGE (DqCases)                                          */
+/* ---------------------------------------------------------------- */
+
+/* The page title semibold with the headings' slight negative tracking
+ * (the board's .f-h), where the library sets it bold. */
+:is(#content, #content-vue) .cn-page-header .cn-page-header__title {
+	font-weight: 600 !important;
+	letter-spacing: -0.01em;
+}
+
+/* The table as the board draws it (.f-th, .f-td): a quiet 13px medium head
+ * in the subtle grey on the card's white, under a 1px line; cells 12px 14px,
+ * each row under a 1px rule in the hover grey; the row title medium. */
+#content #app-content-vue .cn-data-table thead th {
+	padding: 10px 14px !important;
+	border-bottom: 1px solid var(--frankendesk-workplace-line) !important;
+	background-color: var(--frankendesk-workplace-card) !important;
+	color: var(--frankendesk-workplace-subtle) !important;
+	font-size: 13px !important;
+	font-weight: 500 !important;
+}
+
+#content #app-content-vue .cn-data-table tbody td {
+	padding: 12px 14px !important;
+	border-bottom: 1px solid var(--frankendesk-workplace-hover) !important;
+	color: var(--frankendesk-workplace-text);
+}
+
+#content #app-content-vue .cn-data-table tbody td.cn-table-col--title,
+#content #app-content-vue .cn-data-table tbody td.cn-table-col--title :is(a, strong, b) {
+	font-weight: 500 !important;
 }

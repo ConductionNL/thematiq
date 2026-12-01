@@ -99,11 +99,16 @@ describe('the KVK top bar, its end', () => {
 	})
 
 	it('draws the search field white and square-cornered, at most 420px', () => {
-		const field = block(kvk, ':root body:not(#body-login) #header .unified-search__button')
+		const field = block(kvk, ':root body:not(#body-login) #header .unified-search-input__button')
 		expect(field).toMatch(/height: 40px !important;/)
 		expect(field).toMatch(/border-radius: 4px !important;/)
-		expect(field).toMatch(/max-width: 420px !important;/)
 		expect(field).toMatch(/background-color: var\(--color-main-background\) !important;/)
+		const menu = block(
+			kvk,
+			':root body:not(#body-login) #header:has(.thematiq-quick-add--labelled) .unified-search-menu',
+		)
+		expect(menu).toMatch(/position: static;/)
+		expect(menu).toMatch(/max-width: 420px;/)
 	})
 
 	it('marks new notifications with the set badge colour and draws a petrol avatar', () => {
