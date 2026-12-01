@@ -517,7 +517,7 @@ class AppMenuServiceTest extends TestCase {
 	 * the administrator's win app by app, and anything that is not path data,
 	 * not an app id or a stroke out of range is dropped.
 	 *
-	 * @spec openspec/changes/app-menu-app-icons/specs/workplace-layout/spec.md#requirement-a-token-set-may-give-an-app-its-own-icon-in-the-apps-menu
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-give-an-app-its-own-icon-in-the-apps-menu
 	 *
 	 * @return void
 	 */
@@ -554,7 +554,7 @@ class AppMenuServiceTest extends TestCase {
 	/**
 	 * Without `app_icons` the page state carries no `appIcons`.
 	 *
-	 * @spec openspec/changes/app-menu-app-icons/specs/workplace-layout/spec.md#requirement-a-token-set-may-give-an-app-its-own-icon-in-the-apps-menu
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-give-an-app-its-own-icon-in-the-apps-menu
 	 *
 	 * @return void
 	 */

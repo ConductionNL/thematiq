@@ -1928,7 +1928,7 @@
 	 * @param {object} menu The menu.
 	 * @param {string} key The app's id.
 	 * @return {string} A CSS url() value, or ''.
-	 * @spec openspec/changes/app-menu-app-icons/specs/workplace-layout/spec.md#requirement-a-token-set-may-give-an-app-its-own-icon-in-the-apps-menu
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-give-an-app-its-own-icon-in-the-apps-menu
 	 */
 	function configuredIcon(menu, key) {
 		var icons = menu && menu.appIcons && typeof menu.appIcons === 'object' ? menu.appIcons : {}
