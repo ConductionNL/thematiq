@@ -162,7 +162,8 @@ class LoginCopyService {
 	 * @param string $tokenSet The token set the page renders with.
 	 * @param string $language The request's language code, e.g. `nl` or `en_GB`.
 	 *
-	 * @return array<string, string> The resolved copy, keyed in camel case (`ssoLabel`).
+	 * @return array<string, mixed> The resolved copy, keyed in camel case (`ssoLabel`): text values,
+	 *                              plus the structured `parts`, `aside` and `grid` blocks when present.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) - CopyValues holds the pure value rules shared with the not-found page.
 	 *
@@ -195,7 +196,7 @@ class LoginCopyService {
 		}
 
 		// The administrator's grid for this set replaces the set's as a whole; an empty one removes it.
-		$ownGrid = json_decode($this->sources->config->getAppValue(Application::APP_ID, LoginGrid::OVERRIDE_PREFIX.$tokenSet, ''), true);
+		$ownGrid = json_decode($this->sources->config->getAppValue(Application::APP_ID, LoginGrid::OVERRIDE_PREFIX . $tokenSet, ''), true);
 		if (is_array($ownGrid) === true) {
 			unset($copy['grid'], $copy['aside']);
 			$grid = LoginGrid::fromSource(source: ['grid' => $ownGrid], language: $language);
@@ -369,7 +370,7 @@ class LoginCopyService {
 	 * @spec openspec/changes/login-widget-grid/specs/login-widget-grid/spec.md
 	 */
 	protected function hasGridBundle(): bool {
-		return is_file(dirname(__DIR__, 2).'/js/'.self::GRID_SCRIPT.'.js');
+		return is_file(dirname(__DIR__, 2) . '/js/' . self::GRID_SCRIPT . '.js');
 	}//end hasGridBundle()
 
 	/**

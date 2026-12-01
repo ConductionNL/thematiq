@@ -50,7 +50,7 @@ class LoginWidgetPropsTest extends TestCase {
 	/**
 	 * Resolve one widget's props.
 	 *
-	 * @param string               $key   The type.
+	 * @param string $key The type.
 	 * @param array<string, mixed> $props The props.
 	 *
 	 * @return array<string, mixed>|null The props.

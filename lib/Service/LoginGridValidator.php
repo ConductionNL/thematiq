@@ -77,7 +77,7 @@ final class LoginGridValidator {
 		}
 
 		foreach ($widgets as $index => $widget) {
-			$errors = array_merge($errors, self::widgetErrors(widget: $widget, path: 'widgets['.$index.']'));
+			$errors = array_merge($errors, self::widgetErrors(widget: $widget, path: 'widgets[' . $index . ']'));
 		}
 
 		return $errors;
@@ -86,8 +86,8 @@ final class LoginGridValidator {
 	/**
 	 * The refused fields of one widget.
 	 *
-	 * @param mixed  $widget The widget.
-	 * @param string $path   Its path.
+	 * @param mixed $widget The widget.
+	 * @param string $path Its path.
 	 *
 	 * @return list<array{path: string, reason: string}> The refusals.
 	 *
@@ -100,12 +100,12 @@ final class LoginGridValidator {
 
 		$key = ($widget['widgetKey'] ?? null);
 		if (in_array($key, LoginGrid::TYPES, true) === false) {
-			return [['path' => $path.'.widgetKey', 'reason' => 'unknown']];
+			return [['path' => $path . '.widgetKey', 'reason' => 'unknown']];
 		}
 
 		$props = ($widget['props'] ?? []);
 		if (is_array($props) === false) {
-			return [['path' => $path.'.props', 'reason' => 'shape']];
+			return [['path' => $path . '.props', 'reason' => 'shape']];
 		}
 
 		$errors = [];
@@ -113,9 +113,9 @@ final class LoginGridValidator {
 			$errors[] = ['path' => $path, 'reason' => 'place'];
 		}
 
-		$errors = array_merge($errors, self::valueErrors(values: $props, path: $path.'.props', key: ''));
+		$errors = array_merge($errors, self::valueErrors(values: $props, path: $path . '.props', key: ''));
 		if ($errors === [] && self::shows(key: $key, props: $props) === false) {
-			$errors[] = ['path' => $path.'.props', 'reason' => 'empty'];
+			$errors[] = ['path' => $path . '.props', 'reason' => 'empty'];
 		}
 
 		return $errors;
@@ -124,7 +124,7 @@ final class LoginGridValidator {
 	/**
 	 * Whether a widget shows something in at least one of its languages.
 	 *
-	 * @param string                  $key   The widget type.
+	 * @param string $key The widget type.
 	 * @param array<array-key, mixed> $props The props.
 	 *
 	 * @return bool True when it does.
@@ -166,34 +166,53 @@ final class LoginGridValidator {
 	 */
 	private static function languages(array $values): array {
 		$languages = ['en' => true];
-		array_walk_recursive(
-			$values,
-			function (mixed $value, int|string $key) use (&$languages): void {
-				if (is_string($key) === true && preg_match('/^[a-z]{2}([_-][A-Za-z]{2,4})?$/', $key) === 1) {
-					$languages[$key] = true;
-				}
-			}
-		);
+		self::collectLanguages(values: $values, languages: $languages);
 
 		return array_map('strval', array_keys($languages));
 	}//end languages()
 
 	/**
+	 * Add every language-code key of a leaf value in the tree to $languages.
+	 *
+	 * Keys whose value is itself an array are walked into, not counted, as
+	 * array_walk_recursive did before.
+	 *
+	 * @param array<array-key, mixed> $values The values.
+	 * @param array<string, true> $languages The languages found so far.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/login-widget-grid/specs/login-widget-grid/spec.md
+	 */
+	private static function collectLanguages(array $values, array &$languages): void {
+		foreach ($values as $key => $value) {
+			if (is_array($value) === true) {
+				self::collectLanguages(values: $value, languages: $languages);
+				continue;
+			}
+
+			if (is_string($key) === true && preg_match('/^[a-z]{2}([_-][A-Za-z]{2,4})?$/', $key) === 1) {
+				$languages[$key] = true;
+			}
+		}
+	}//end collectLanguages()
+
+	/**
 	 * The refused values of a tree of props: every leaf a string or a language map.
 	 *
 	 * @param array<array-key, mixed> $values The values.
-	 * @param string                  $path   Their path.
-	 * @param string                  $key    The key they hang under (for an address rule).
+	 * @param string $path Their path.
+	 * @param string $key The key they hang under (for an address rule).
 	 *
 	 * @return list<array{path: string, reason: string}> The refusals.
 	 */
 	private static function valueErrors(array $values, string $path, string $key): array {
 		$errors = [];
 		foreach ($values as $name => $value) {
-			$here = $path.'.'.$name;
+			$here = $path . '.' . $name;
 			$rule = (string)$name;
 			if (is_int($name) === true) {
-				$here = $path.'['.$name.']';
+				$here = $path . '[' . $name . ']';
 			}
 
 			if (is_int($name) === true || self::isLanguage(name: (string)$name) === true) {
@@ -217,8 +236,8 @@ final class LoginGridValidator {
 	/**
 	 * Why one value is refused, or null.
 	 *
-	 * @param mixed  $value The value.
-	 * @param string $rule  The prop it belongs to.
+	 * @param mixed $value The value.
+	 * @param string $rule The prop it belongs to.
 	 *
 	 * @return string|null The reason.
 	 *

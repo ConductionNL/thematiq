@@ -56,6 +56,8 @@ use RuntimeException;
  *   are the order the validation has to run in, and splitting them across classes would spread that order out rather than simplify it.
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) - importing a theme genuinely needs all of them: convert, validate, parse, store, audit,
  *   and — when the deleted set was the active one — undo what it pushed into core theming. Each is called here; none is passed through.
+ * @SuppressWarnings(PHPMD.TooManyMethods) - one method per route of the same endpoint family plus its validation steps, in the order
+ *   above; splitting the routes over two controllers would split that one lifecycle.
  */
 class CustomTokenSetController extends Controller {
 	use ErrorStatusTrait;
