@@ -47,11 +47,25 @@ body#body-login #header.header-guest {
 	box-shadow: none !important;
 }
 
+body#body-login #header.header-guest {
+	/* The header spans the column, so a centred, shrink-to-fit guest layout
+	   cannot size it (and the logo in it) to nothing. */
+	align-self: stretch !important;
+	width: 100% !important;
+}
+
+/* The logo box has its own width: a wordmark is wide, and a width taken from
+   the header (`100%`) collapsed to nothing or to a square-ish box in a
+   flex-centred guest layout, showing a wordmark as a crop or a dot. 320 by 56
+   with `contain` fits a wordmark and a square emblem alike, never cropped. */
 body#body-login #header.header-guest .logo {
 	display: block !important;
 	position: static !important;
-	width: 100% !important;
-	max-width: 320px !important;
+	width: min(
+		var(--thematiq-login-logo-width, 320px),
+		calc(100vw - 32px)
+	) !important;
+	max-width: none !important;
 	height: 56px !important;
 	margin: 0 auto 28px !important;
 	background-image: var(--nldesign-logo-url, var(--image-logo)) !important;
@@ -756,7 +770,11 @@ body#body-login .guest-box .login-box__wrapper a.button-vue--vue-primary {
 
 body#body-login .guest-content .body-login-container {
 	border: 1px solid var(--color-border) !important;
-	border-radius: var(--border-radius-container-large) !important;
+	/* A guest page's card is the login card's sibling: the set's login radius. */
+	border-radius: var(
+		--nldesign-component-login-box-border-radius,
+		var(--border-radius-container-large)
+	) !important;
 	box-shadow: 0 2px 12px
 		var(--nldesign-component-content-card-shadow-color, transparent) !important;
 }

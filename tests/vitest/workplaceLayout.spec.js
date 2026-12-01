@@ -493,6 +493,32 @@ describe('workplace layout: the login page and the guest pages', () => {
 		expect(header.decls.display).toBe('block !important')
 	})
 
+	it('gives the login logo its own wordmark-wide box, never a width taken from the header', () => {
+		const [logo] = withSelector(rules, '#header.header-guest .logo')
+		expect(logo.decls.width).toBe(
+			'min( var(--thematiq-login-logo-width, 320px), calc(100vw - 32px) ) !important',
+		)
+		expect(logo.decls['max-width']).toBe('none !important')
+		expect(logo.decls['background-size']).toBe('contain !important')
+		const header = rules.find(
+			(rule) =>
+				rule.selectors.join() === 'body#body-login #header.header-guest'
+				&& rule.decls['align-self'] !== undefined,
+		)
+		expect(header.decls['align-self']).toBe('stretch !important')
+		expect(header.decls.width).toBe('100% !important')
+	})
+
+	it("draws a guest page's card with the set's login radius", () => {
+		const container = withSelector(
+			rules,
+			'.guest-content .body-login-container',
+		).find((rule) => rule.decls['border-radius'] !== undefined)
+		expect(container.decls['border-radius']).toBe(
+			'var( --nldesign-component-login-box-border-radius, var(--border-radius-container-large) ) !important',
+		)
+	})
+
 	it('retires the in-card stamp and the room the NL Design sheet keeps for it', () => {
 		const [stamp] = withSelector(rules, '.guest-box.login-box::after')
 		expect(stamp.decls.display).toBe('none !important')
@@ -875,7 +901,11 @@ describe("workplace layout: every app's standard structures", () => {
 		const declared = []
 		section.walkDecls('--thematiq-rail', (decl) => {
 			const query = decl.parent.parent
-			if (query?.type === 'atrule' && query.params.replace(/\s+/g, ' ') === 'style(--thematiq-nav-fold: sidebar)') {
+			if (
+				query?.type === 'atrule'
+				&& query.params.replace(/\s+/g, ' ')
+					=== 'style(--thematiq-nav-fold: sidebar)'
+			) {
 				declared.push(decl.parent.selector.replace(/\s+/g, ' '))
 				expect(decl.value.trim()).toBe('1')
 				return
