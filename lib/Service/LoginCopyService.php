@@ -192,6 +192,16 @@ class LoginCopyService {
 			}
 		}
 
+		// The administrator's grid for this set replaces the set's as a whole; an empty one removes it.
+		$ownGrid = json_decode($this->sources->config->getAppValue(Application::APP_ID, LoginGrid::OVERRIDE_PREFIX.$tokenSet, ''), true);
+		if (is_array($ownGrid) === true) {
+			unset($copy['grid'], $copy['aside']);
+			$grid = LoginGrid::fromSource(source: ['grid' => $ownGrid], language: $language);
+			if ($grid !== null) {
+				$copy['grid'] = $grid;
+			}
+		}
+
 		return $copy;
 	}//end resolveCopy()
 

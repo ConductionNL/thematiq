@@ -78,6 +78,28 @@ final class LoginGrid {
 	public const FEATURE = 'login-feature';
 
 	/**
+	 * Every public login widget type.
+	 *
+	 * @var list<string>
+	 */
+	public const TYPES = [
+		self::FIGURES,
+		self::FEATURE,
+		'login-text',
+		'login-notice',
+		'login-links',
+		'login-image',
+		'login-contact',
+	];
+
+	/**
+	 * The app config key of the administrator's grid for one set: this, then the set's id.
+	 *
+	 * @var string
+	 */
+	public const OVERRIDE_PREFIX = 'login_grid_';
+
+	/**
 	 * The sides the form cell may take.
 	 *
 	 * @var list<string>
@@ -209,6 +231,19 @@ final class LoginGrid {
 
 		return ['id' => $id, 'widgetKey' => $key] + $place + ['props' => $props];
 	}//end widget()
+
+	/**
+	 * Whether a widget lies on the grid.
+	 *
+	 * @param array<array-key, mixed> $widget The widget.
+	 *
+	 * @return bool True when it does.
+	 *
+	 * @spec openspec/changes/login-widget-grid/specs/login-widget-grid/spec.md
+	 */
+	public static function isPlaced(array $widget): bool {
+		return self::place(widget: $widget) !== null;
+	}//end isPlaced()
 
 	/**
 	 * A widget's place on the grid, or null when it lies off the grid.
