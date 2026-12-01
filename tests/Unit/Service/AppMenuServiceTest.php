@@ -393,6 +393,30 @@ class AppMenuServiceTest extends TestCase {
 	}//end testKvkShipsTheBoardsMenuOptions()
 
 	/**
+	 * The shipped La Frankendesk menu, in Dutch: board AppMenu's section, names, purposes and footer.
+	 *
+	 * @spec openspec/changes/frankendesk-app-menu/specs/frankendesk-token-set/spec.md#requirement-la-frankendesks-apps-menu-follows-board-appmenu
+	 *
+	 * @return void
+	 */
+	public function testFrankendeskShipsTheBoardsMenu(): void {
+		$manifest = json_decode((string)file_get_contents(__DIR__ . '/../../../token-sets.json'), true);
+		$entry = array_values(array_filter($manifest, fn (array $set) => $set['id'] === 'frankendesk'))[0];
+		$this->configure(block: $entry['app_menu']);
+
+		$menu = $this->service()->resolveMenu(tokenSet: 'frankendesk', language: 'nl');
+
+		$this->assertSame(expected: 'Apps', actual: $menu['groups'][0]['title']);
+		$first = ['id' => 'launchpad', 'title' => 'Vandaag', 'description' => 'launchpad, de start van de dag'];
+		$this->assertSame(expected: $first, actual: $menu['groups'][0]['apps'][0]);
+		$this->assertSame(expected: 'Systemen van het bureau', actual: $menu['externalTitle']);
+		$this->assertTrue(condition: $menu['externalOpen']);
+		$this->assertSame(expected: 'title', actual: $menu['hintPlace']);
+		$this->assertSame(expected: 'Appmenu instellen', actual: $menu['settingsLabel']);
+		$this->assertCount(expectedCount: 8, haystack: $menu['groups'][0]['apps']);
+	}//end testFrankendeskShipsTheBoardsMenu()
+
+	/**
 	 * A switch that is not a JSON boolean is left out; the override's boolean wins over the set's.
 	 *
 	 * @spec openspec/changes/apps-menu-board-options/specs/workplace-layout/spec.md#requirement-a-token-set-may-shape-the-apps-menus-sections-and-footer
