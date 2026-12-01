@@ -901,6 +901,13 @@ html {
 	text-align: center;
 }
 
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item > :is(.app-item__label, .thematiq-app-menu__description) {
+	/* The shared rules place the name at the end and the purpose line at the
+	   start of a two-row grid (align-self end/start). In this flex column
+	   those read across the tile: the name ran right, the line left. */
+	align-self: center;
+}
+
 :root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item.app-item--active {
 	border-color: var(--kvk-basis-color-accent-1-bg-default);
 	background: var(--kvk-basis-color-accent-1-bg-subtle);
