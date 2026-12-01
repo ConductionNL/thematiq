@@ -99,7 +99,7 @@
 	> .cn-widget-wrapper__content:not(:has(> .cn-table-container, > .cn-widget-object-table, .cn-chart-widget, thead:not(.cn-data-table__hidden-head) th)) {
 	margin-inline: 20px;
 	padding-inline: 0;
-	border-top: 1px solid var(--kvk-basis-color-default-bg-subtle);
+	border-top: var(--cn-widget-body-rule-width, 1px) solid var(--kvk-basis-color-default-bg-subtle);
 }
 
 /* A TABLE CARD (board kvk/LpTeamLead "Termijnen in gevaar"): a table with a
@@ -115,9 +115,13 @@
 /* The header closes 8px above the body; one placement can open its body
    further down through `--cn-widget-header-gap` (CnWidgetWrapper
    `styleConfig.cssVars`), as board kvk/LpTeamLead sets its bar and list cards
-   under a title row with its own margin. Unset, 8px holds. */
+   under a title row with its own margin. Unset, 8px holds. A strip card set
+   on one row (board kvk/LpStart "Team registratie Utrecht", padding 18px
+   around a 34px avatar row) opens its title higher through
+   `--cn-widget-header-pad-top` and draws no rule over its body through
+   `--cn-widget-body-rule-width: 0` (rule above). Unset, 20px and 1px hold. */
 :is(#content, #content-vue) .cn-widget-wrapper > .cn-widget-wrapper__header {
-	padding: 20px 22px var(--cn-widget-header-gap, 8px) !important;
+	padding: var(--cn-widget-header-pad-top, 20px) 22px var(--cn-widget-header-gap, 8px) !important;
 	border-bottom: 0 !important;
 	background: transparent !important;
 }
@@ -445,11 +449,12 @@ body .cn-look-board {
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-new .button-vue {
 	min-height: 42px !important;
 	height: 42px !important;
+	border-radius: 4px !important;
 	border-color: var(--nldesign-color-action) !important;
 	background-color: var(--nldesign-color-action) !important;
 	color: var(--nldesign-color-action-text) !important;
 	font-size: 15px;
-	font-weight: 500;
+	font-weight: 500 !important;
 }
 
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-new .button-vue:hover {
@@ -457,9 +462,73 @@ body .cn-look-board {
 	background-color: var(--nldesign-color-action-hover) !important;
 }
 
+/* The column (kvk/Sidebar): 20px from the top, 14px from the sides, 22px
+   between the button and the groups, entries 2px apart, a 1px rule on its
+   end. The lists inside lose their own inset, so the column says it once. */
+:is(#content, #content-vue) #app-navigation-vue {
+	--app-navigation-padding: 0px;
+
+	box-sizing: border-box;
+	border-inline-end: 1px solid var(--color-border);
+	gap: 22px;
+	padding: 20px 14px;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation__search,
+:is(#content, #content-vue) #app-navigation-vue .app-navigation__body,
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-list {
+	padding: 0 !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-list {
+	gap: 2px;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation__search:empty,
+:is(#content, #content-vue) #app-navigation-vue .app-navigation__body:empty {
+	display: none;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .cn-app-nav__primary-action {
+	padding: 0;
+}
+
+/* A group caption: 6px above its first entry and 22px under the group
+   before it (the list's 2px gap counts in both). */
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-caption {
+	display: block !important;
+	flex-shrink: 0;
+	height: auto !important;
+	margin-top: 20px;
+	padding: 0 10px 4px;
+}
+
+:is(#content, #content-vue)
+	#app-navigation-vue
+	:is(.app-navigation__body, .app-navigation-list)
+	> .app-navigation-caption:first-child {
+	margin-top: 0;
+}
+
+/* An entry: 42px and square, 10px in, a 20px icon 12px from a 15px
+   regular label. */
 :is(#content, #content-vue) #app-navigation-vue :is(.app-navigation-entry, .app-navigation-entry-link) {
-	min-height: 40px !important;
-	height: 40px !important;
+	min-height: 42px !important;
+	height: 42px !important;
+	border-radius: 0 !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-link {
+	gap: 12px;
+	padding-inline: 10px 0 !important;
+	font-weight: 400;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-icon {
+	flex: 0 0 20px;
+	width: 20px !important;
+	min-width: 20px !important;
+	height: auto;
 }
 
 :is(#content, #content-vue) #app-navigation-vue :is(.app-navigation-entry-link, .app-navigation-entry__name) {
@@ -467,7 +536,45 @@ body .cn-look-board {
 }
 
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
-	line-height: 40px !important;
+	padding: 0;
+	line-height: 42px !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__utils {
+	margin: 0 !important;
+	padding: 0 10px 0 0 !important;
+}
+
+/* The footer rows (help, Advanced) keep a 4px corner, and Advanced is drawn
+   as an entry: its 20px icon 10px in, the label 12px after it. */
+:is(#content, #content-vue) #app-navigation-vue .cn-app-nav__footer-list .app-navigation-entry {
+	border-radius: 4px !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] > :first-child .button-vue {
+	padding: 0 10px !important;
+	border-radius: 4px !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] > :first-child .button-vue__wrapper {
+	justify-content: flex-start;
+	gap: 12px;
+}
+
+:is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] > :first-child .button-vue__icon {
+	width: 20px !important;
+	min-width: 20px !important;
+	height: 20px !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] > :first-child .button-vue__icon svg {
+	width: 20px !important;
+	height: 20px !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__counter-wrapper {
+	margin: 0 !important;
+	padding: 0 !important;
 }
 
 :is(#content, #content-vue)
@@ -491,7 +598,10 @@ body .cn-look-board {
 	display: none !important;
 }
 
-:is(#content, #content-vue) #app-navigation-vue .counter-bubble__counter:not(#header *) {
+/* The board look draws its counts as `.cn-app-nav__count` (grey, red when
+   it asks for attention); the board draws every count orange. */
+:is(#content, #content-vue) #app-navigation-vue .counter-bubble__counter:not(#header *),
+:is(#content, #content-vue) #app-navigation-vue .cn-app-nav__count:not(#header *) {
 	box-sizing: border-box;
 	min-width: 22px;
 	height: 22px;
@@ -883,13 +993,17 @@ body#body-login {
 	--thematiq-login-logo-width: 147px;
 	/* The panel's cards are square (compdiff with ds=kvk: radius 0). */
 	--thematiq-login-aside-radius: 0;
+	/* ...but the Werkplek block keeps its 8px corner (compdiff: board 8). */
+	--thematiq-login-feature-radius: 8px;
+	/* The fields' edge in the dark grey the board draws (#757575). */
+	--nldesign-color-border-dark: var(--kvk-basis-color-default-border-hover);
 }
 
 /* THE SIGN-IN BUTTONS (board kvk/SignIn): "Inloggen met je KVK-account"
    filled in the action colour, "Inloggen" outlined in it, both 50px with an
-   18px 500 label and a 4px corner. Two ids in the selector outrank the
-   shared rules in css/workplace-login.css. */
-body#body-login:not(#x) .guest-box.login-box[data-thematiq-sso]:not(#header) > #alternative-logins .button-vue {
+   18px 500 label and a 4px corner. Four ids in the selector outrank the
+   shared rules in css/workplace-login.css and the NL Design button rules. */
+body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-sso]:not(#header) > #alternative-logins .button-vue {
 	--nldesign-color-on-surface: var(--kvk-basis-color-action-1-inverse-bg-default);
 
 	height: 50px !important;
@@ -902,17 +1016,17 @@ body#body-login:not(#x) .guest-box.login-box[data-thematiq-sso]:not(#header) > #
 	font-weight: 500 !important;
 }
 
-body#body-login:not(#x) .guest-box.login-box[data-thematiq-sso]:not(#header) > #alternative-logins .button-vue:hover {
+body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-sso]:not(#header) > #alternative-logins .button-vue:hover {
 	border-color: var(--kvk-basis-color-action-1-border-hover) !important;
 	background-color: var(--kvk-basis-color-action-1-bg-hover) !important;
 }
 
-body#body-login:not(#x) .guest-box.login-box[data-thematiq-sso]:not(#header) > #alternative-logins .button-vue__text {
+body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-sso]:not(#header) > #alternative-logins .button-vue__text {
 	color: var(--kvk-basis-color-action-1-inverse-bg-default) !important;
 	font-weight: 500 !important;
 }
 
-body#body-login:not(#x) .guest-box.login-box:not(#header) .login-form button[type='submit'] {
+body#body-login:not(#x):not(#y):not(#z) .login-form :is(button[type='submit'], [data-login-form-submit]) {
 	--nldesign-color-on-surface: var(--kvk-basis-color-action-1-color-default);
 
 	height: 50px !important;
@@ -925,13 +1039,13 @@ body#body-login:not(#x) .guest-box.login-box:not(#header) .login-form button[typ
 	font-weight: 500 !important;
 }
 
-body#body-login:not(#x) .guest-box.login-box:not(#header) .login-form button[type='submit']:hover {
+body#body-login:not(#x):not(#y):not(#z) .login-form :is(button[type='submit'], [data-login-form-submit]):hover {
 	border-color: var(--kvk-basis-color-action-1-border-hover) !important;
 	background-color: var(--kvk-basis-color-action-1-bg-subtle) !important;
 	color: var(--kvk-basis-color-action-1-color-hover) !important;
 }
 
-body#body-login:not(#x) .guest-box.login-box:not(#header) .login-form button[type='submit'] .button-vue__text {
+body#body-login:not(#x):not(#y):not(#z) .login-form :is(button[type='submit'], [data-login-form-submit]) .button-vue__text {
 	color: inherit !important;
 	font-weight: 500 !important;
 }

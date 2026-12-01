@@ -81,7 +81,7 @@ describe('kvk widget cards', () => {
 
 	it('rules the first row of a list card in the ground colour, not a chart or a headed table', () => {
 		const rule = declsFor(kvk, /__content:not\(:has\(.*\.cn-chart-widget, thead:not\(\.cn-data-table__hidden-head\) th\)\)$/)
-		expect(rule['border-top']).toBe('1px solid var(--kvk-basis-color-default-bg-subtle)')
+		expect(rule['border-top']).toBe('var(--cn-widget-body-rule-width, 1px) solid var(--kvk-basis-color-default-bg-subtle)')
 		expect(rule['margin-inline']).toBe('20px')
 		expect(rule['padding-inline']).toBe('0')
 	})
@@ -92,7 +92,7 @@ describe('kvk widget cards', () => {
 
 	it('closes the header 8px above the body unless a placement sets --cn-widget-header-gap', () => {
 		const head = declsFor(kvk, /^:is\(#content, #content-vue\) \.cn-widget-wrapper > \.cn-widget-wrapper__header$/)
-		expect(head.padding).toBe('20px 22px var(--cn-widget-header-gap, 8px) !important')
+		expect(head.padding).toBe('var(--cn-widget-header-pad-top, 20px) 22px var(--cn-widget-header-gap, 8px) !important')
 	})
 
 	it('sets the name cell of a headed widget table at 500, not a list card\'s', () => {

@@ -24,6 +24,7 @@
  * @spec openspec/changes/frankendesk-nav-rows/specs/frankendesk-token-set/spec.md
  * @spec openspec/changes/frankendesk-header-parts/specs/frankendesk-token-set/spec.md
  * @spec openspec/changes/frankendesk-cases-table/specs/frankendesk-token-set/spec.md
+ * @spec openspec/changes/frankendesk-today-band/specs/frankendesk-token-set/spec.md
  */
 
 import fs from 'node:fs'
@@ -309,8 +310,13 @@ describe('the La Frankendesk navigation rows', () => {
 	}
 
 	it('draws an entry 40px, 10px in, 15px regular, icon 12px from the label', () => {
+		// The values carry !important to beat the workplace layout's 34px/14px.
 		const link = decls('#app-navigation-vue .app-navigation-entry-link')
-		expect(link['min-height']).toBe('40px')
+		const row = decls(
+			'#app-navigation-vue :is(.app-navigation-entry, .app-navigation-entry-link)',
+		)
+		expect(row.height).toBe('40px')
+		expect(row['min-height']).toBe('40px')
 		expect(link['padding-inline']).toBe('10px 0')
 		expect(link.gap).toBe('12px')
 		expect(link['font-size']).toBe('15px')
@@ -434,6 +440,44 @@ describe('the La Frankendesk list page', () => {
 	it('sets the page title semibold', () => {
 		expect(decls('.cn-page-header .cn-page-header__title')['font-weight']).toBe(
 			'600',
+		)
+	})
+})
+
+describe('the La Frankendesk greeting band', () => {
+	/**
+	 * The declarations of the rules whose selector ends in a part.
+	 *
+	 * @param {string} part Selector end.
+	 * @return {Record<string, string>} Property to value.
+	 */
+	function decls(part) {
+		const out = {}
+		CSS.walkRules((rule) => {
+			if (rule.selector.replace(/\s+/g, ' ').trim().endsWith(part)) {
+				rule.walkDecls((decl) => {
+					out[decl.prop] = decl.value.replace(/\s*!important$/, '')
+				})
+			}
+		})
+		return out
+	}
+
+	it('draws the band white under a 1px line', () => {
+		const band = decls('.grid-stack-item:has(.lp-title-widget__figures) > .grid-stack-item-content')
+		expect(band.background).toBe('var(--frankendesk-workplace-card)')
+		expect(band['border-bottom']).toBe(
+			'1px solid var(--frankendesk-workplace-line)',
+		)
+	})
+
+	it('sets the greeting 32px and the figure tiles as the board', () => {
+		expect(decls('.lp-title-widget:has(.lp-title-widget__figures)')['--lp-title-greeting-size']).toBe('32px')
+		const figures = decls('#app-content-vue .lp-title-widget__figures')
+		expect(figures['--cn-header-figure-radius']).toBe('4px')
+		expect(figures['--cn-header-figure-value-size']).toBe('26px')
+		expect(figures['--cn-header-figure-value-color']).toBe(
+			'var(--frankendesk-workplace-link)',
 		)
 	})
 })

@@ -1076,8 +1076,11 @@ body#body-login footer.guest-box > .thematiq-login-device {
 		gap: 12px;
 		padding: 28px 30px;
 		border-radius: var(
-			--thematiq-login-aside-radius,
-			var(--border-radius-container, 8px)
+			--thematiq-login-feature-radius,
+			var(
+				--thematiq-login-aside-radius,
+				var(--border-radius-container, 8px)
+			)
 		);
 		background: var(--color-primary-element);
 		color: var(--color-primary-element-text);

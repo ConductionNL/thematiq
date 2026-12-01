@@ -7,3 +7,7 @@
   reaches 4.6:1 on the white navigation. In the dark the muted value (#a9a9bd) stands in.
 - **Out of scope.** The current entry (board "Mijn zaken", live "Alle zaken") is a route and data
   difference; the create button stays for a next change.
+- **Winning over the light workplace layout.** `workplace-layout.css` pins every row at 34px
+  (`min-height: 34px !important`) and 14px. The first measure after #2479 (frankendesk Image run
+  46641428443) showed the colours and the inset applied but the rows still 34px and 14px, so the
+  height, the size and the line height carry `!important` under `:root`.
