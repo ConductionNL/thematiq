@@ -18,8 +18,8 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Controller;
 
-use OCA\Thematiq\Service\AppMenuKeys;
 use InvalidArgumentException;
+use OCA\Thematiq\Service\AppMenuKeys;
 use OCA\Thematiq\Service\AppMenuPins;
 use OCA\Thematiq\Service\AppMenuPolicy;
 use OCA\Thematiq\Service\AppMenuSettings;

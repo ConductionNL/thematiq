@@ -19,12 +19,12 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Controller;
 
 use InvalidArgumentException;
+use OCA\Thematiq\Kernel\Contracts\ThemingAuditServiceInterface;
 use OCA\Thematiq\Service\AppMenuDialogLabels;
 use OCA\Thematiq\Service\AppMenuExternalApp;
 use OCA\Thematiq\Service\AppMenuIcons;
 use OCA\Thematiq\Service\AppMenuKeys;
 use OCA\Thematiq\Service\AppMenuLegacyExternalApps;
-use OCA\Thematiq\Kernel\Contracts\ThemingAuditServiceInterface;
 use OCA\Thematiq\Service\AppMenuPolicy;
 use OCA\Thematiq\Service\AppMenuSettings;
 use OCA\Thematiq\Settings\Admin;
