@@ -213,3 +213,92 @@ body .cn-look-board {
 	font-weight: 500;
 	box-shadow: inset 0 -3px 0 var(--kvk-basis-color-action-1-bg-default);
 }
+
+/* THE SIDEBAR (board kvk/Sidebar): the app navigation of Dossiq, Pipelinq
+   and every other app as the board draws it, measured with ds=kvk:
+
+     the create button   magenta (the set's action colour), 42px, 15px 500
+     the entry you are on the primary's light tint, the primary as a 500
+                         label and a straight 3px primary line on its
+                         leading edge
+     count badges        the set's badge, orange with dark figures, a 22px
+                         circle in 12px bold
+     section labels      12px 500 capitals, 0.06em apart, in the subtle grey
+     entries             40px rows in 15px
+
+   Every colour is a token of the set, so the generated dark variant keeps
+   up, and the selectors carry the navigation id so they outrank the light
+   layout's navigation rules (workplace-layout.css) and the component's own
+   scoped styles. Other sets load their own override file; nothing here
+   reaches them. */
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-new .button-vue {
+	min-height: 42px !important;
+	height: 42px !important;
+	border-color: var(--nldesign-color-action) !important;
+	background-color: var(--nldesign-color-action) !important;
+	color: var(--nldesign-color-action-text) !important;
+	font-size: 15px;
+	font-weight: 500;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-new .button-vue:hover {
+	border-color: var(--nldesign-color-action-hover) !important;
+	background-color: var(--nldesign-color-action-hover) !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue :is(.app-navigation-entry, .app-navigation-entry-link) {
+	min-height: 40px !important;
+	height: 40px !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue :is(.app-navigation-entry-link, .app-navigation-entry__name) {
+	font-size: 15px !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
+	line-height: 40px !important;
+}
+
+:is(#content, #content-vue)
+	#app-navigation-vue
+	.app-navigation-entry:not(.app-navigation-entry--legacy).active {
+	background-color: var(--nldesign-color-primary-light) !important;
+	box-shadow: inset 3px 0 0 var(--nldesign-color-primary) !important;
+}
+
+:is(#content, #content-vue)
+	#app-navigation-vue
+	.app-navigation-entry.active
+	:is(.app-navigation-entry-link, .app-navigation-entry__name) {
+	color: var(--nldesign-color-primary) !important;
+	font-weight: 500 !important;
+}
+
+/* The line is the box shadow above, straight and the full height of the
+   row; Nextcloud's own leading bar would draw a second, shorter one. */
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry.active::before {
+	display: none !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .counter-bubble__counter:not(#header *) {
+	box-sizing: border-box;
+	min-width: 22px;
+	height: 22px;
+	padding: 0 6px;
+	border-radius: 11px;
+	background-color: var(--nldesign-component-badge-background-color) !important;
+	color: var(--nldesign-component-badge-color) !important;
+	font-size: 12px;
+	font-weight: 700;
+	line-height: 22px;
+}
+
+:is(#content, #content-vue)
+	#app-navigation-vue
+	.app-navigation-caption
+	.app-navigation-caption__name {
+	font-weight: 500 !important;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--kvk-basis-color-default-color-subtle) !important;
+}
