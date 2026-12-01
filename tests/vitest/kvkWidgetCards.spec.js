@@ -90,6 +90,11 @@ describe('kvk widget cards', () => {
 		expect(declsFor(kvk, /^#launchpad-app:has\([^)]*\) \.cn-widget-wrapper$/)['--cn-widget-title-size']).toBeUndefined()
 	})
 
+	it('closes the header 8px above the body unless a placement sets --cn-widget-header-gap', () => {
+		const head = declsFor(kvk, /^:is\(#content, #content-vue\) \.cn-widget-wrapper > \.cn-widget-wrapper__header$/)
+		expect(head.padding).toBe('20px 22px var(--cn-widget-header-gap, 8px) !important')
+	})
+
 	it('names no colour literal in the widget rules', () => {
 		postcss.parse(kvk).walkRules((rule) => {
 			if (rule.selector.includes('.cn-widget-wrapper')) {
