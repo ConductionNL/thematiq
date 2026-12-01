@@ -627,8 +627,9 @@ class LayoutOptionsServiceTest extends TestCase {
 		$this->assertSame(expected: 264, actual: $resolved['navigationWidth']);
 		$this->assertSame(expected: 'soft', actual: $resolved['navigationActiveStyle']);
 		$this->assertSame(expected: 'hairline', actual: $resolved['headerStyle']);
+		$this->assertTrue(condition: $resolved['pageWatermark']);
 		$this->assertSame(
-			expected: ['workplace-layout', 'header-workplace', 'header-hairline', 'navigation-width', 'navigation-active-soft'],
+			expected: ['workplace-layout', 'header-workplace', 'header-hairline', 'navigation-width', 'navigation-active-soft', 'page-watermark'],
 			actual: $this->service->stylesheets(tokenSet: 'frankendesk')
 		);
 	}//end testLaFrankendeskWearsTheHairlineBar()
