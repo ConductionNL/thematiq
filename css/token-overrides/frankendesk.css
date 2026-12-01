@@ -64,11 +64,37 @@
    (3.34:1).
    ================================================================ */
 
+/* THE ILLUSTRATION ON THE PAGE GROUND (lane FX, Ruben 1 Dec 2026): the
+   Europe open source picture (a baguette, a cheese and a pretzel over a laptop
+   with an EU flag sticker; MijnBureau, Ministerie van BZK, EUPL-1.2, see
+   img/illustrations/SOURCE.md) tone on tone, bottom right, behind every card.
+   The set's `page_watermark` layout option (token-sets.json) loads
+   css/page-watermark.css, which reads these tokens; every other set leaves the
+   option off and loads nothing. The light scheme draws the light variant
+   (gray-100/150/200 on the #f4f4f8 ground) at 40%: its darkest step blends to
+   #e1e2ea, the set's own hairline grey, under which the ink (#1b1b23) keeps
+   13:1. The dark scheme draws the dark variant (gray-850/800/750 on #1c1c24)
+   at 50%: its lightest step blends to #2b2b38, on which the muted text
+   (#a9a9bd) keeps 6:1. 440px square, 24px in from the window's end and bottom
+   edges so the whole picture shows; print leaves it out (the sheet's rule).
+   The image variables sit in the same three scheme scopes as the colours.
+   The url() is RELATIVE TO THE SHEET THAT USES IT, css/page-watermark.css at
+   css/ depth, not to this file (LogoLayerService explains the rule), so it
+   is ../img/, not ../../img/. */
 :root {
 	--frankendesk-workplace-ground: #f4f4f8;
+	--thematiq-page-watermark-image: url('../img/illustrations/europe_opensource-tone.svg');
+	--thematiq-page-watermark-width: 440px;
+	--thematiq-page-watermark-height: 440px;
+	--thematiq-page-watermark-inset-x: 24px;
+	--thematiq-page-watermark-inset-y: 24px;
+	--thematiq-page-watermark-position: right bottom;
+	--thematiq-page-watermark-opacity: 0.4;
+	--thematiq-page-watermark-opacity-dark: 0.5;
 	--frankendesk-workplace-card: #ffffff;
 	--frankendesk-workplace-field: #ffffff;
 	--frankendesk-workplace-field-edge: #8c8ca1;
+	--frankendesk-workplace-control-edge: #c5c6d5;
 	--frankendesk-workplace-line: #e2e2ea;
 	--frankendesk-workplace-ink: #1b1b23;
 	--frankendesk-workplace-text: #303040;
@@ -124,9 +150,11 @@
 			[data-theme-light-highcontrast]
 		):not([data-theme-dark-highcontrast]) {
 		--frankendesk-workplace-ground: #1c1c24;
+		--thematiq-page-watermark-image: url('../img/illustrations/europe_opensource-tone-dark.svg');
 		--frankendesk-workplace-card: #24242e;
 		--frankendesk-workplace-field: #2d2d39;
 		--frankendesk-workplace-field-edge: #7c7c93;
+		--frankendesk-workplace-control-edge: #7c7c93;
 		--frankendesk-workplace-line: #3b3b4a;
 		--frankendesk-workplace-ink: #f7f7fb;
 		--frankendesk-workplace-text: #e4e4ec;
@@ -168,9 +196,11 @@
 :root body[data-theme-dark],
 :root body[data-themes*='dark'] {
 	--frankendesk-workplace-ground: #1c1c24;
+	--thematiq-page-watermark-image: url('../img/illustrations/europe_opensource-tone-dark.svg');
 	--frankendesk-workplace-card: #24242e;
 	--frankendesk-workplace-field: #2d2d39;
 	--frankendesk-workplace-field-edge: #7c7c93;
+	--frankendesk-workplace-control-edge: #7c7c93;
 	--frankendesk-workplace-line: #3b3b4a;
 	--frankendesk-workplace-ink: #f7f7fb;
 	--frankendesk-workplace-text: #e4e4ec;
@@ -317,7 +347,12 @@
 }
 
 /* Remember me: an 18px box, as the board's checkbox (Nextcloud draws 24px). */
-:root body#body-login .login-form [data-login-form-input-rememberme] .checkbox-content__icon svg {
+:root
+	body#body-login
+	.login-form
+	[data-login-form-input-rememberme]
+	.checkbox-content__icon
+	svg {
 	width: 18px !important;
 	height: 18px !important;
 }
@@ -821,4 +856,322 @@
 #app-content-vue .lp-title-widget__figures .cn-header-widget__figure {
 	border-color: var(--frankendesk-workplace-line) !important;
 	background: var(--frankendesk-workplace-ground) !important;
+}
+
+/* ---------------------------------------------------------------- */
+/* THE TODAY COLUMN AND TILES (LpToday)                              */
+/* ---------------------------------------------------------------- */
+
+/* The board centres the page in a 1280px column, 32px in from its sides,
+ * 16px between two cards. Launchpad's grid ran the full width. GridStack
+ * writes its item margins inline on the grid, so the set redeclares them with
+ * !important; the column is 24px padding plus the 8px item margin. */
+#launchpad-app .launchpad-container {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 1280px;
+	margin-inline: auto;
+	padding-inline: 24px;
+}
+
+#launchpad-app .launchpad-container .grid-stack {
+	--gs-item-margin-top: 8px !important;
+	--gs-item-margin-right: 8px !important;
+	--gs-item-margin-bottom: 8px !important;
+	--gs-item-margin-left: 8px !important;
+}
+
+/* The greeting band is the item's box (above), not a card: the widget
+ * wrapper inside it draws no line, corners or fill of its own. */
+#launchpad-app
+	.launchpad-container
+	.grid-stack-item:has(.lp-title-widget__figures)
+	.cn-widget-wrapper {
+	border: 0 !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+	box-shadow: none !important;
+}
+
+/* The app tiles as board LpToday draws them (.f-tile): white under a 1px
+ * line with 4px corners, the icon 28px violet, the name 14px medium in the
+ * text colour, 10px apart, 18px 12px 16px inside. The tile writes its app
+ * colours inline, so the set redeclares them with !important. */
+#launchpad-app .tile-widget:not(.tile-widget--icon-only) {
+	--tile-bg-color: var(--frankendesk-workplace-card) !important;
+	--tile-text-color: var(--frankendesk-workplace-link) !important;
+	box-sizing: border-box;
+	border: 1px solid var(--frankendesk-workplace-line) !important;
+	border-radius: 4px !important;
+}
+
+#launchpad-app .tile-widget:not(.tile-widget--icon-only):hover {
+	border-color: var(--frankendesk-workplace-link) !important;
+}
+
+#launchpad-app .tile-widget:not(.tile-widget--icon-only) .tile-widget__link {
+	gap: 10px;
+	padding: 18px 12px 16px;
+}
+
+#launchpad-app .tile-widget:not(.tile-widget--icon-only) .tile-widget__link:hover {
+	transform: none;
+	opacity: 1;
+}
+
+#launchpad-app .tile-widget:not(.tile-widget--icon-only) .tile-widget__icon {
+	min-width: 28px;
+	height: 28px;
+	font-size: 28px;
+}
+
+#launchpad-app
+	.tile-widget:not(.tile-widget--icon-only)
+	.tile-widget__icon
+	:is(span.icon, svg) {
+	width: 28px;
+	height: 28px;
+	background-size: 28px;
+	filter: none;
+}
+
+#launchpad-app
+	.tile-widget:not(.tile-widget--icon-only)
+	.tile-widget__link
+	.tile-widget__title {
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 1.3;
+	color: var(--frankendesk-workplace-text) !important;
+}
+
+/* ---------------------------------------------------------------- */
+/* THE LIST PAGE CONTROLS (DqCases)                                  */
+/* ---------------------------------------------------------------- */
+
+/* The views (quick filters and saved-view chips) as board DqCases draws its
+ * "Van wie" group (.f-seg): one row of joined 36px buttons, white under a 1px
+ * control edge, 14px medium in the text colour, the outer corners 4px; the
+ * chosen one in the light violet with violet words and edge. The board draws
+ * no count on them. The board look draws 38px pills (ink when chosen) and the
+ * theme sets a button's radius and weight with !important, hence the weight. */
+#app-content-vue
+	.cn-look-board
+	:is(.cn-quick-filter-bar .cn-quick-filter-bar__tabs, .cn-saved-views__chips) {
+	gap: 0;
+}
+
+#app-content-vue
+	.cn-look-board
+	:is(
+		.cn-quick-filter-bar .cn-quick-filter-bar__tab,
+		.cn-saved-views__chips .cn-saved-views__chip
+	):not(.cn-conversation-thread *) {
+	--nldesign-component-button-border-radius: 0;
+	--nldesign-component-button-font-weight: 500;
+	height: 36px;
+	min-height: 36px;
+	margin: 0 0 0 -1px;
+	padding: 0 14px;
+	border: 1px solid var(--frankendesk-workplace-control-edge) !important;
+	border-radius: 0 !important;
+	background: var(--frankendesk-workplace-card) !important;
+	color: var(--frankendesk-workplace-text) !important;
+	font-size: 14px;
+	font-weight: 500 !important;
+}
+
+#app-content-vue
+	.cn-look-board
+	:is(
+		.cn-quick-filter-bar .cn-quick-filter-bar__tab,
+		.cn-saved-views__chips .cn-saved-views__chip
+	):not(.cn-conversation-thread *):first-child {
+	margin-inline-start: 0;
+	border-start-start-radius: 4px !important;
+	border-end-start-radius: 4px !important;
+}
+
+#app-content-vue
+	.cn-look-board
+	:is(
+		.cn-quick-filter-bar .cn-quick-filter-bar__tab,
+		.cn-saved-views__chips .cn-saved-views__chip
+	):not(.cn-conversation-thread *):last-child {
+	border-start-end-radius: 4px !important;
+	border-end-end-radius: 4px !important;
+}
+
+#app-content-vue
+	.cn-look-board
+	:is(
+		.cn-quick-filter-bar .cn-quick-filter-bar__tab,
+		.cn-saved-views__chips .cn-saved-views__chip
+	):not(.cn-conversation-thread *):hover {
+	background: var(--frankendesk-workplace-hover) !important;
+}
+
+#content
+	#app-content-vue
+	.cn-look-board
+	:is(
+		.cn-quick-filter-bar .cn-quick-filter-bar__tab--active,
+		.cn-saved-views__chips .cn-saved-views__chip--selected
+	):not(.cn-conversation-thread *),
+#content
+	#app-content-vue
+	.cn-look-board
+	:is(
+		.cn-quick-filter-bar .cn-quick-filter-bar__tab--active,
+		.cn-saved-views__chips .cn-saved-views__chip--selected
+	):not(.cn-conversation-thread *)
+	span {
+	position: relative;
+	z-index: 1;
+	border-color: var(--frankendesk-workplace-link) !important;
+	background: var(--frankendesk-workplace-active) !important;
+	color: var(--frankendesk-workplace-link) !important;
+}
+
+#app-content-vue
+	.cn-look-board
+	:is(
+		.cn-quick-filter-bar .cn-quick-filter-bar__tab,
+		.cn-saved-views__chips .cn-saved-views__chip
+	):not(.cn-conversation-thread *)
+	:is(.cn-quick-filter-bar__count, .cn-saved-views__chip-count) {
+	display: none;
+}
+
+/* The page's create button as board DqCases draws it (.f-btn): 40px, 16px
+ * in, 4px corners, violet under a 1px violet edge, white 15px medium words. */
+#app-content-vue .cn-look-board .cn-index-page__header-buttons .button-vue--primary {
+	--nldesign-component-button-border-radius: 4px;
+	--nldesign-component-button-font-weight: 500;
+	height: 40px;
+	min-height: 40px;
+	padding: 0 16px;
+	border: 1px solid var(--frankendesk-workplace-button) !important;
+	border-radius: 4px !important;
+	background: var(--frankendesk-workplace-button) !important;
+	color: var(--frankendesk-workplace-button-text) !important;
+	font-size: 15px;
+	font-weight: 500 !important;
+}
+
+#content
+	#app-content-vue
+	.cn-look-board
+	.cn-index-page__header-buttons
+	.button-vue--primary
+	span {
+	color: var(--frankendesk-workplace-button-text) !important;
+	font-size: 15px;
+	font-weight: 500 !important;
+}
+
+/* The person chip in a list (board DqCases' Behandelaar): the initials 11px
+ * semibold in violet on the light violet, 8px before the name. The board look
+ * sets 12px bold; the grey neutral chip keeps the library's. */
+#app-content-vue
+	.cn-look-board
+	.cn-data-table
+	.cn-cell-renderer__avatar-initials:not(
+		.cn-cell-renderer__avatar-initials--neutral
+	) {
+	background: var(--frankendesk-workplace-active) !important;
+	color: var(--frankendesk-workplace-link) !important;
+	font-size: 11px !important;
+	font-weight: 600 !important;
+}
+
+#app-content-vue
+	.cn-look-board
+	.cn-data-table
+	.cn-cell-renderer__avatar:not(
+		:has(.cn-cell-renderer__avatar-initials--neutral)
+	) {
+	gap: 8px;
+}
+
+/* ---------------------------------------------------------------- */
+/* THE HEADER ON A BOARD-LOOK APP (Header, on Dossiq's pages)        */
+/* ---------------------------------------------------------------- */
+
+/* An app on nextcloud-vue's board look (Dossiq, Pipelinq) puts its own brand
+ * block in the bar (CnBrandBar), which the hairline bar's and this set's
+ * thematiq-brand rules do not reach: compdiff measured the square emblem
+ * (37px), the name 18px bold and the organisation 13px on Dossiq's cases list.
+ * Board Header (design-system #1295): the logo with its wordmark 151 by 30px,
+ * 14px to the organisation (12px, subtle) over the app's name (17px
+ * semibold), then the block's own divider. */
+:root body:not(#body-login) #header .cn-brand-bar__emblem {
+	display: none !important;
+}
+
+:root body:not(#body-login) #header .cn-brand-bar__brand {
+	gap: 14px;
+	width: auto !important;
+}
+
+:root body:not(#body-login) #header .cn-brand-bar__brand::before {
+	content: '';
+	flex: none;
+	width: 151px;
+	height: 30px;
+	background-image: var(--nldesign-logo-url, var(--image-logo, none));
+	background-repeat: no-repeat;
+	background-position: left center;
+	background-size: contain;
+}
+
+:root body:not(#body-login) #header .cn-brand-bar__caption {
+	--nldesign-color-on-surface: var(--frankendesk-workplace-subtle);
+
+	color: var(--frankendesk-workplace-subtle) !important;
+	font-size: 12px !important;
+}
+
+:root body:not(#body-login) #header .cn-brand-bar__name {
+	font-size: 17px !important;
+	font-weight: 600 !important;
+}
+
+/* The apps button 40px with its grid in violet, the bell's icon in the text
+ * colour: the icon is an SVG that took the primary element colour. */
+:root body:not(#body-login) #header button.app-menu__waffle.button-vue {
+	--button-size: 40px;
+	width: 40px;
+	min-width: 40px;
+	height: 40px;
+	min-height: 40px;
+}
+
+:root
+	body:not(#body-login)
+	#header
+	.app-menu__waffle.button-vue
+	:is(svg, .material-design-icon) {
+	color: var(--frankendesk-workplace-link) !important;
+	fill: currentColor;
+}
+
+:root
+	body:not(#body-login)
+	#header
+	#notifications
+	.header-menu__trigger
+	:is(svg, .material-design-icon) {
+	color: var(--frankendesk-workplace-text) !important;
+	fill: currentColor;
+}
+
+/* The search as the board's field: white, 40px, a 1px field edge, 4px corners. */
+:root body:not(#body-login) #header .unified-search-input__button {
+	box-sizing: border-box;
+	height: 40px !important;
+	min-height: 40px !important;
+	border: 1px solid var(--frankendesk-workplace-field-edge) !important;
+	border-radius: 4px !important;
+	background-color: var(--frankendesk-workplace-field) !important;
 }

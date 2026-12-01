@@ -13,6 +13,23 @@
    `:root { }` block with no at-rule (TokenCssShapeTest). The selectors start
    with `:root` so they outrank the generated dark file, which uses the same
    two scopes without it. */
+
+/* Roboto 500 (board kvk/*: button labels, "Nieuwe zaak", the user name, the
+   active menu entry, tile names). css/fonts.css ships 400, 600 and 700 only,
+   so every 500 in this set rendered at 400. Declared here, not in the
+   design system's fonts.css,
+   so other sets on Roboto keep today's rendering. OFL-1.1, from
+   @fontsource/roboto 5.3.0 like the other Roboto faces. */
+@font-face {
+	font-family: 'Roboto';
+	src:
+		local('Roboto Medium'),
+		url('../systems/nldesign/fonts/roboto-latin-500-normal.woff2') format('woff2');
+	font-weight: 500;
+	font-style: normal;
+	font-display: swap;
+}
+
 @media (prefers-color-scheme: dark) {
 	:root
 		body:not([data-theme-light]):not([data-theme-dark]):not(
@@ -558,7 +575,10 @@ body .cn-look-board {
 
 /* The footer rows (help, Advanced) keep a 4px corner, and Advanced is drawn
    as an entry: its 20px icon 10px in, the label 12px after it. */
-:is(#content, #content-vue) #app-navigation-vue .cn-app-nav__footer-list :is(.app-navigation-entry, .app-navigation-entry-link) {
+/* The row compdiff and the eye read is the entry's wrapper (li) or, with a
+   single footer entry, the list itself: all of them carry the corner. */
+:is(#content, #content-vue) #app-navigation-vue .cn-app-nav__footer-list,
+:is(#content, #content-vue) #app-navigation-vue .cn-app-nav__footer-list :is(li, .app-navigation-entry, .app-navigation-entry-link) {
 	border-radius: 4px !important;
 }
 
@@ -881,6 +901,13 @@ html {
 	text-align: center;
 }
 
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item > :is(.app-item__label, .thematiq-app-menu__description) {
+	/* The shared rules place the name at the end and the purpose line at the
+	   start of a two-row grid (align-self end/start). In this flex column
+	   those read across the tile: the name ran right, the line left. */
+	align-self: center;
+}
+
 :root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item.app-item--active {
 	border-color: var(--kvk-basis-color-accent-1-bg-default);
 	background: var(--kvk-basis-color-accent-1-bg-subtle);
@@ -1045,6 +1072,9 @@ body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-sso]:not(#hea
 }
 
 body#body-login:not(#x):not(#y):not(#z) .login-form :is(button[type='submit'], [data-login-form-submit]) {
+	/* NL Design paints every descendant of a primary button (the wrapper the
+	   label inherits from included) with this token, white by default. */
+	--nldesign-component-button-primary-action-color: var(--kvk-basis-color-action-1-color-default) !important;
 	--nldesign-color-on-surface: var(--kvk-basis-color-action-1-color-default);
 
 	height: 50px !important;
@@ -1058,6 +1088,7 @@ body#body-login:not(#x):not(#y):not(#z) .login-form :is(button[type='submit'], [
 }
 
 body#body-login:not(#x):not(#y):not(#z) .login-form :is(button[type='submit'], [data-login-form-submit]):hover {
+	--nldesign-component-button-primary-action-color: var(--kvk-basis-color-action-1-color-hover) !important;
 	border-color: var(--kvk-basis-color-action-1-border-hover) !important;
 	background-color: var(--kvk-basis-color-action-1-bg-subtle) !important;
 	color: var(--kvk-basis-color-action-1-color-hover) !important;
@@ -1181,4 +1212,41 @@ body#body-login:not(#x):not(#y):not(#z) .login-form :is(button[type='submit'], [
 	--thematiq-page-watermark-inset-x: -140px;
 	--thematiq-page-watermark-inset-y: -120px;
 	--thematiq-page-watermark-opacity: 0.06;
+}
+
+/* THE SIGN-IN PAGE'S ALIGNMENT (board kvk/SignIn). Nextcloud centres the
+   guest page's text; the board sets the panel's figure cards and the
+   Werkplek block flush left. */
+body#body-login .thematiq-login-aside :is(.thematiq-login-aside__figure, .thematiq-login-aside__feature) {
+	text-align: start;
+}
+
+/* "Wachtwoord vergeten?" is a wide tertiary button in Nextcloud, its label
+   centred. The board draws a 15px link at the start of the column with a
+   16px chevron in the action colour after it. */
+body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-login-intro]:not(#header) #lost-password {
+	align-self: flex-start !important;
+	width: auto !important;
+	min-width: 0 !important;
+	margin-inline: 0 auto !important;
+	padding-inline: 0 !important;
+}
+
+body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-login-intro]:not(#header) #lost-password .button-vue__wrapper {
+	justify-content: flex-start !important;
+	gap: 6px !important;
+}
+
+body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-login-intro]:not(#header) #lost-password .button-vue__text {
+	font-size: 15px !important;
+}
+
+body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-login-intro]:not(#header) #lost-password .button-vue__wrapper::after {
+	content: '';
+	flex: 0 0 16px;
+	width: 16px;
+	height: 16px;
+	background-color: var(--kvk-basis-color-action-1-color-default);
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z'/%3E%3C/svg%3E")
+		center / contain no-repeat;
 }

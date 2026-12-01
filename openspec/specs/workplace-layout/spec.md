@@ -465,14 +465,15 @@ give way to them; without links it MUST stay. A failure MUST be logged and MUST 
 ### Requirement: A token set may group the apps menu
 A token set's manifest entry MAY carry an `app_menu` block with `groups`, `others_title`, `hint`,
 `manage_label` and `external_title`. Each group MUST have a `title` and at least one app; an app is an id of lower
-case letters, digits and underscores, with an optional `description`; a group MAY carry a `link`
+case letters, digits and underscores, with an optional `title` and an optional `description`; a group MAY carry a `link`
 `{label, url}`, kept only with an http(s) address or a path on this server. Texts MUST follow the
 login copy's rules (one string or a map per language). At most four groups of 24 apps MUST be
 kept. An administrator MAY store the same shape in the app config key `app_menu_config`; its keys
 MUST win over the set's, key by key. The groups MUST give the apps menu its default order (the
 groups' apps first, in group order) and each app its second line (the `description`). A resolved
 `external_title` MUST replace the title of the external apps section and MUST NOT appear in the page
-state as a key of its own; without it the section keeps its own title.
+state as a key of its own; without it the section keeps its own title. A resolved app `title` MUST replace the
+app's own name on its tile in the apps menu and on its pin in the top bar; without it both keep the app's own name.
 
 #### Scenario: Zuiddrecht ships the board's section
 @e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuServiceTest.php reads the shipped manifest
@@ -493,6 +494,14 @@ state as a key of its own; without it the section keeps its own title.
 - WHEN the menu is injected
 - THEN the external section's title MUST be "KVK systems" and its note "opens in a new tab"
 - AND the page state MUST NOT carry `externalTitle`
+
+#### Scenario: An app carries the organisation's name for it
+@e2e exclude Pure service and script logic: PHPUnit tests/Unit/Service/AppMenuServiceTest.php and Vitest tests/vitest/appMenuAppTitle.spec.js
+- GIVEN `app_menu_config` with launchpad titled "Intranet" and launchpad pinned to the top bar
+- WHEN the apps menu opens
+- THEN launchpad's tile MUST read "Intranet"
+- AND its pin in the top bar MUST be named "Intranet"
+- AND an app without a title MUST keep its own name
 
 ### Requirement: The workplace header draws the apps menu of the board
 While the header style resolves to `workplace`, the open apps menu MUST be 640px wide (never wider
@@ -951,3 +960,20 @@ falling back to `--border-radius-container-large`.
 - GIVEN a set whose tokens name `--nldesign-component-login-box-border-radius: 8px`
 - WHEN a guest page draws its card
 - THEN the card's radius MUST read that token
+
+### Requirement: The SSO button may carry an icon from the login copy
+A token set's `login` block (or the administrator's login copy) MAY carry `sso_icon`, one SVG path in a 24px box.
+A value that is not one SVG path MUST be dropped. With exactly one alternative login, the login page MUST draw the
+icon once, 18px, `aria-hidden`, before the button's words. Without the key the button MUST be drawn as before.
+
+#### Scenario: The La Frankendesk set's shield
+@e2e exclude Unit check: tests/vitest/loginCopy.spec.js and LoginCopyServiceTest
+- GIVEN the `frankendesk` set with `sso_icon` set to the shield path
+- WHEN the login page loads with one alternative login
+- THEN the SSO button MUST show one icon before "Inloggen met je account"
+
+#### Scenario: A value that is not a path is dropped
+@e2e exclude Unit check: LoginCopyServiceTest::testSsoIconTakesOneSvgPathOnly
+- GIVEN `sso_icon` set to `<svg onload="x">`
+- WHEN the copy resolves
+- THEN it MUST NOT carry `ssoIcon`

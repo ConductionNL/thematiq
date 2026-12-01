@@ -113,13 +113,14 @@ const EDGES = [
 ]
 
 describe('La Frankendesk wears its boards', () => {
-	it('names the light workplace, the hairline bar, a 264px navigation and the soft entry', () => {
+	it('names the light workplace, the hairline bar, a 264px navigation, the soft entry and the page watermark', () => {
 		expect(ENTRY.layout).toEqual({
 			workplace_layout: 'light',
 			brand_stripe: false,
 			navigation_width: 264,
 			navigation_active_style: 'soft',
 			header_style: 'hairline',
+			page_watermark: '1',
 		})
 	})
 
@@ -135,7 +136,9 @@ describe('La Frankendesk wears its boards', () => {
 			expect(part.icon).toMatch(/^\s*[Mm][MmLlHhVvCcSsQqTtAaZz0-9.,\s+-]*$/)
 		}
 		// The SSO button's shield (board SignIn): one SVG path, the same in every language.
-		expect(ENTRY.login.sso_icon).toMatch(/^\s*[Mm][MmLlHhVvCcSsQqTtAaZz0-9.,\s+-]*$/)
+		expect(ENTRY.login.sso_icon).toMatch(
+			/^\s*[Mm][MmLlHhVvCcSsQqTtAaZz0-9.,\s+-]*$/,
+		)
 		for (const [key, value] of Object.entries(ENTRY.login)) {
 			if (!Array.isArray(value) && key !== 'sso_icon') {
 				expect(Object.keys(value)).toEqual(['nl', 'en'])
@@ -509,5 +512,127 @@ describe('the La Frankendesk navigation create button', () => {
 		expect(out['font-size']).toBe('15px')
 		expect(out['background-color']).toBe('var(--frankendesk-workplace-button)')
 		expect(out.color).toBe('var(--frankendesk-workplace-button-text)')
+	})
+})
+
+describe('the La Frankendesk today column and tiles', () => {
+	const decls = (suffix) => {
+		const out = {}
+		CSS.walkRules((rule) => {
+			if (rule.selector.replace(/\s+/g, ' ').trim().endsWith(suffix)) {
+				rule.walkDecls((decl) => {
+					out[decl.prop] = decl.value
+				})
+			}
+		})
+		return out
+	}
+
+	it('centres launchpad in a 1280px column, 24px plus the 8px item margin from its sides', () => {
+		const column = decls('#launchpad-app .launchpad-container')
+		expect(column['max-width']).toBe('1280px')
+		expect(column['padding-inline']).toBe('24px')
+		expect(
+			decls('.launchpad-container .grid-stack')['--gs-item-margin-left'],
+		).toBe('8px')
+	})
+
+	it('draws the greeting band without a card inside it', () => {
+		const wrapper = decls(
+			'.grid-stack-item:has(.lp-title-widget__figures) .cn-widget-wrapper',
+		)
+		expect(wrapper.border).toBe('0')
+		expect(wrapper['border-radius']).toBe('0')
+	})
+
+	it('draws the app tiles white under a 1px line with 4px corners', () => {
+		const tile = decls(
+			'#launchpad-app .tile-widget:not(.tile-widget--icon-only)',
+		)
+		expect(tile['--tile-bg-color']).toBe('var(--frankendesk-workplace-card)')
+		expect(tile.border).toBe('1px solid var(--frankendesk-workplace-line)')
+		expect(tile['border-radius']).toBe('4px')
+	})
+})
+
+describe('the La Frankendesk list page controls', () => {
+	const declsOf = (needle) => {
+		const out = {}
+		CSS.walkRules((rule) => {
+			if (rule.selector.replace(/\s+/g, ' ').includes(needle)) {
+				rule.walkDecls((decl) => {
+					out[decl.prop] = decl.value
+				})
+			}
+		})
+		return out
+	}
+
+	it('joins the views into 36px buttons under the control edge, the chosen one violet', () => {
+		let height = null
+		CSS.walkRules((rule) => {
+			if (
+				rule.selector.includes('.cn-saved-views__chip')
+				&& !rule.selector.includes(':first-child')
+			) {
+				rule.walkDecls('height', (decl) => {
+					height = decl.value
+				})
+			}
+		})
+		expect(height).toBe('36px')
+		const active = declsOf(
+			'.cn-quick-filter-bar .cn-quick-filter-bar__tab--active',
+		)
+		expect(active.background).toBe('var(--frankendesk-workplace-active)')
+		expect(active.color).toBe('var(--frankendesk-workplace-link)')
+	})
+
+	it('draws the create button 40px with 4px corners and 15px words', () => {
+		const button = declsOf('.cn-index-page__header-buttons .button-vue--primary')
+		expect(button.height).toBe('40px')
+		expect(button['border-radius']).toBe('4px')
+		expect(button['font-size']).toBe('15px')
+	})
+})
+
+describe('the La Frankendesk person chip', () => {
+	it('sets the initials 11px semibold in violet', () => {
+		const out = {}
+		CSS.walkRules((rule) => {
+			if (
+				rule.selector
+					.replace(/\s+/g, ' ')
+					.includes('.cn-cell-renderer__avatar-initials:not(')
+			) {
+				rule.walkDecls((decl) => {
+					out[decl.prop] = decl.value
+				})
+			}
+		})
+		expect(out['font-size']).toBe('11px')
+		expect(out['font-weight']).toBe('600')
+		expect(out.color).toBe('var(--frankendesk-workplace-link)')
+	})
+})
+
+describe('the La Frankendesk brand bar on a board-look app', () => {
+	it('draws the wordmark 151 by 30 in place of the emblem, the name 17px semibold', () => {
+		const out = {}
+		CSS.walkRules((rule) => {
+			if (rule.selector.includes('.cn-brand-bar__')) {
+				out[rule.selector.replace(/.*\.cn-brand-bar__/, '')] =
+					Object.fromEntries(
+						rule.nodes
+							.filter((n) => n.type === 'decl')
+							.map((d) => [d.prop, d.value]),
+					)
+			}
+		})
+		expect(out['emblem'].display).toBe('none')
+		expect(out['brand::before'].width).toBe('151px')
+		expect(out['brand::before'].height).toBe('30px')
+		expect(out['name']['font-size']).toBe('17px')
+		expect(out['caption']['font-size']).toBe('12px')
 	})
 })

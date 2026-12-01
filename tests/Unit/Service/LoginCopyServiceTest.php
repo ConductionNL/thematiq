@@ -289,7 +289,7 @@ class LoginCopyServiceTest extends TestCase {
 	/**
 	 * The SSO icon is one SVG path or nothing.
 	 *
-	 * @spec openspec/changes/login-sso-icon/specs/workplace-layout/spec.md
+	 * @spec openspec/specs/workplace-layout/spec.md
 	 *
 	 * @return void
 	 */
@@ -301,7 +301,7 @@ class LoginCopyServiceTest extends TestCase {
 	/**
 	 * A valid SSO icon path is passed on as `ssoIcon`.
 	 *
-	 * @spec openspec/changes/login-sso-icon/specs/workplace-layout/spec.md
+	 * @spec openspec/specs/workplace-layout/spec.md
 	 *
 	 * @return void
 	 */

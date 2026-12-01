@@ -221,7 +221,7 @@
 	 *
 	 * @param {Element} button The one alternative login.
 	 * @param {string} icon The SVG path, or ''.
-	 * @spec openspec/changes/login-sso-icon/specs/workplace-layout/spec.md
+	 * @spec openspec/specs/workplace-layout/spec.md
 	 */
 	function placeSsoIcon(button, icon) {
 		var existing = button.querySelector('.' + SSO_ICON)
