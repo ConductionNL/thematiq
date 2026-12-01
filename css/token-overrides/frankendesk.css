@@ -676,3 +676,74 @@
 	:is(a, strong, b) {
 	font-weight: 500 !important;
 }
+
+/* ---------------------------------------------------------------- */
+/* THE GREETING BAND (LpToday)                                       */
+/* ---------------------------------------------------------------- */
+
+/* Launchpad's title widget with figures draws the board's band: a white box
+ * across the window from under the header bar, closed by a 1px line. The
+ * item's content box is the band: it reaches the window's sides and up under
+ * the bar, and its padding brings the text back into the column. The window
+ * clips the overhang, so no sideways scroll appears. */
+#launchpad-app .launchpad-container .grid-stack-item:has(.lp-title-widget__figures) {
+	--frankendesk-band-rise: 28px;
+	--frankendesk-band-bleed: calc(50vw - 50%);
+}
+
+#launchpad-app .launchpad-container .grid-stack-item:has(.lp-title-widget__figures) > .grid-stack-item-content {
+	inset: calc(-1 * var(--frankendesk-band-rise)) calc(-1 * var(--frankendesk-band-bleed)) 0 !important;
+	padding: var(--frankendesk-band-rise) calc(var(--frankendesk-band-bleed) + 4px) 0 !important;
+	border: 0 !important;
+	border-bottom: 1px solid var(--frankendesk-workplace-line) !important;
+	border-radius: 0 !important;
+	background: var(--frankendesk-workplace-card) !important;
+	box-shadow: none !important;
+	overflow: visible !important;
+}
+
+#app-content-vue:has(.lp-title-widget__figures) {
+	overflow-x: clip;
+}
+
+/* The band's text (the board's date line, .f-h greeting and sentence): the
+ * date 14px subtle, the greeting 32px semibold ink, the sentence 16px in the
+ * text colour, 6px apart. */
+#app-content-vue .lp-title-widget:has(.lp-title-widget__figures) {
+	--lp-title-greeting-size: 32px;
+	--lp-title-summary-size: 16px;
+}
+
+#app-content-vue .lp-title-widget:has(.lp-title-widget__figures) .lp-title-widget__date {
+	font-size: 14px;
+	color: var(--frankendesk-workplace-subtle) !important;
+}
+
+#app-content-vue .lp-title-widget:has(.lp-title-widget__figures) .lp-title-widget__title {
+	font-weight: 600 !important;
+	letter-spacing: -0.01em;
+	color: var(--frankendesk-workplace-ink) !important;
+}
+
+#app-content-vue .lp-title-widget:has(.lp-title-widget__figures) .lp-title-widget__summary {
+	font-weight: 400;
+	color: var(--frankendesk-workplace-text) !important;
+}
+
+/* The figure tiles: 124px wide at least, 12px 16px, on the ground grey under
+ * a 1px line with 4px corners, the value 26px violet, the caption 13px muted,
+ * 10px apart. */
+#app-content-vue .lp-title-widget__figures {
+	--cn-header-figures-gap: 10px;
+	--cn-header-figure-min-width: 124px;
+	--cn-header-figure-padding: 12px 16px;
+	--cn-header-figure-radius: 4px;
+	--cn-header-figure-value-size: 26px;
+	--cn-header-figure-value-color: var(--frankendesk-workplace-link);
+	--cn-header-figure-caption-size: 13px;
+}
+
+#app-content-vue .lp-title-widget__figures .cn-header-widget__figure {
+	border-color: var(--frankendesk-workplace-line) !important;
+	background: var(--frankendesk-workplace-ground) !important;
+}
