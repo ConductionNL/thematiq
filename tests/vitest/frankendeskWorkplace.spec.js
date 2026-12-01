@@ -21,6 +21,7 @@
  * @spec openspec/changes/frankendesk-text-face/specs/frankendesk-token-set/spec.md
  * @spec openspec/changes/frankendesk-card-title-weight/specs/frankendesk-token-set/spec.md
  * @spec openspec/changes/frankendesk-widget-geometry/specs/frankendesk-token-set/spec.md
+ * @spec openspec/changes/frankendesk-nav-rows/specs/frankendesk-token-set/spec.md
  */
 
 import fs from 'node:fs'
@@ -283,5 +284,65 @@ describe('the La Frankendesk widget card geometry', () => {
 		expect(body['border-top']).toBe(
 			'1px solid var(--frankendesk-workplace-hover)',
 		)
+	})
+})
+
+describe('the La Frankendesk navigation rows', () => {
+	/**
+	 * The declarations of the rules whose selector ends in a part.
+	 *
+	 * @param {string} part Selector end.
+	 * @return {Record<string, string>} Property to value.
+	 */
+	function decls(part) {
+		const out = {}
+		CSS.walkRules((rule) => {
+			if (rule.selector.replace(/\s+/g, ' ').trim().endsWith(part)) {
+				rule.walkDecls((decl) => {
+					out[decl.prop] = decl.value
+				})
+			}
+		})
+		return out
+	}
+
+	it('draws an entry 40px, 10px in, 15px regular, icon 12px from the label', () => {
+		const link = decls('#app-navigation-vue .app-navigation-entry-link')
+		expect(link['min-height']).toBe('40px')
+		expect(link['padding-inline']).toBe('10px 0')
+		expect(link.gap).toBe('12px')
+		expect(link['font-size']).toBe('15px')
+		expect(link['font-weight']).toBe('400')
+		expect(decls('#app-navigation-vue .app-navigation-entry-icon').width).toBe(
+			'20px',
+		)
+	})
+
+	it('paints an entry that is not current in the text colour', () => {
+		let colour = null
+		CSS.walkRules((rule) => {
+			if (rule.selector.includes('.app-navigation-entry:not(.active)')) {
+				rule.walkDecls('color', (decl) => {
+					colour = decl.value
+				})
+			}
+		})
+		expect(colour).toBe('var(--frankendesk-workplace-text)')
+	})
+
+	it('sets a caption 12px medium in the subtle grey', () => {
+		const caption = decls('.app-navigation-caption__name')
+		expect(caption.color).toBe('var(--frankendesk-workplace-subtle)')
+		expect(caption['font-weight']).toBe('500')
+		expect(caption['font-size']).toBe('12px')
+	})
+
+	it('declares the subtle grey in the light and both dark scopes', () => {
+		const count = (
+			read('css/token-overrides/frankendesk.css').match(
+				/--frankendesk-workplace-subtle:/g,
+			) || []
+		).length
+		expect(count).toBe(3)
 	})
 })
