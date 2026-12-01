@@ -615,3 +615,24 @@ describe('the La Frankendesk person chip', () => {
 		expect(out.color).toBe('var(--frankendesk-workplace-link)')
 	})
 })
+
+describe('the La Frankendesk brand bar on a board-look app', () => {
+	it('draws the wordmark 151 by 30 in place of the emblem, the name 17px semibold', () => {
+		const out = {}
+		CSS.walkRules((rule) => {
+			if (rule.selector.includes('.cn-brand-bar__')) {
+				out[rule.selector.replace(/.*\.cn-brand-bar__/, '')] =
+					Object.fromEntries(
+						rule.nodes
+							.filter((n) => n.type === 'decl')
+							.map((d) => [d.prop, d.value]),
+					)
+			}
+		})
+		expect(out['emblem'].display).toBe('none')
+		expect(out['brand::before'].width).toBe('151px')
+		expect(out['brand::before'].height).toBe('30px')
+		expect(out['name']['font-size']).toBe('17px')
+		expect(out['caption']['font-size']).toBe('12px')
+	})
+})
