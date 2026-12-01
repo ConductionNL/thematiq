@@ -60,10 +60,34 @@ describe('kvk widget cards', () => {
 	})
 
 	it('draws 18px card titles on a page that greets as its heading, also via launchpad\'s title widget', () => {
-		const scoped = declsFor(kvk, /:has\([^)]*\.lp-title-widget--greeting-heading[^)]*\) \.cn-widget-wrapper$/)
+		const scoped = declsFor(kvk, /:has\([^)]*\.lp-title-widget--greeting-heading[^)]*\):not\(:has\(\.lp-title-widget__figures\)\) \.cn-widget-wrapper$/)
 		expect(scoped['--cn-widget-title-size']).toBe('18px')
-		const ground = declsFor(kvk, /:has\([^)]*\.cn-header-widget--ground[^)]*\) \.cn-widget-wrapper$/)
+		const ground = declsFor(kvk, /:has\([^)]*\.cn-header-widget--ground[^)]*\):not\(:has\(\.lp-title-widget__figures\)\) \.cn-widget-wrapper$/)
 		expect(ground['--cn-widget-title-size']).toBe('18px')
+	})
+
+	it('sets a left title icon tile 10px before the title, whatever the chrome\'s header gap', () => {
+		const row = declsFor(kvk, /__header-left:has\(> \.cn-widget-wrapper__title-icon:first-child\)$/)
+		expect(row.gap).toBe('10px')
+		const tile = declsFor(kvk, /\.cn-widget-wrapper__title-icon:first-child$/)
+		expect(tile.width).toBe('32px')
+		expect(tile['margin-inline']).toBe('0')
+	})
+
+	it('opens the greeting heading 10px lower in its cell, not a band with figures', () => {
+		const head = declsFor(kvk, /\.lp-title-widget--greeting-heading:not\(:has\(\.lp-title-widget__figures\)\)$/)
+		expect(head['padding-block-start']).toBe('20px')
+	})
+
+	it('rules the first row of a list card in the ground colour, not a chart or a headed table', () => {
+		const rule = declsFor(kvk, /__content:not\(:has\(.*\.cn-chart-widget, thead:not\(\.cn-data-table__hidden-head\) th\)\)$/)
+		expect(rule['border-top']).toBe('1px solid var(--kvk-basis-color-default-bg-subtle)')
+		expect(rule['margin-inline']).toBe('20px')
+		expect(rule['padding-inline']).toBe('0')
+	})
+
+	it('leaves a title with figures (the kvk/LpStart band) at 20px card titles', () => {
+		expect(declsFor(kvk, /^#launchpad-app:has\([^)]*\) \.cn-widget-wrapper$/)['--cn-widget-title-size']).toBeUndefined()
 	})
 
 	it('names no colour literal in the widget rules', () => {

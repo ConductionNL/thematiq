@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Controller;
 
 use OCA\Thematiq\Service\AppMenuOrder;
+use OCA\Thematiq\Service\AppMenuPolicy;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -41,12 +42,14 @@ class AppMenuOrderController extends Controller {
 	 * @param IRequest $request The request.
 	 * @param AppMenuOrder $order Reads and saves the order.
 	 * @param IUserSession $userSession The signed-in user.
+	 * @param AppMenuPolicy|null $policy Whether the administrator fixed the order.
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
 		private readonly AppMenuOrder $order,
 		private readonly IUserSession $userSession,
+		private readonly ?AppMenuPolicy $policy = null,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -56,15 +59,20 @@ class AppMenuOrderController extends Controller {
 	 *
 	 * @param array<mixed> $order The entry keys, first to last.
 	 *
-	 * @return JSONResponse `{order}` as stored, or 401 without a signed-in user.
+	 * @return JSONResponse `{order}` as stored, 403 when the administrator fixed the order, or 401 without a signed-in user.
 	 *
 	 * @spec openspec/specs/apps-menu-order/spec.md#requirement-the-order-is-stored-for-the-person-on-the-server
+	 * @spec openspec/changes/apps-menu-personal-policy/specs/apps-menu-settings/spec.md#requirement-a-fixed-key-applies-the-administrators-value-to-everyone-req-tqpp-002
 	 */
 	#[NoAdminRequired]
 	public function save(array $order = []): JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
 			return new JSONResponse(['order' => []], Http::STATUS_UNAUTHORIZED);
+		}
+
+		if ($this->policy?->policyOf(key: 'order') === AppMenuPolicy::FIXED) {
+			return new JSONResponse(['order' => [], 'error' => 'fixed'], Http::STATUS_FORBIDDEN);
 		}
 
 		return new JSONResponse(['order' => $this->order->save(userId: $user->getUID(), keys: $order)]);

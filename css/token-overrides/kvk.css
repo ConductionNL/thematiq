@@ -86,6 +86,32 @@
 	padding-block-end: 12px;
 }
 
+/* A LIST CARD'S FIRST ROW (boards kvk/Dashboard, kvk/LpStart, kvk/LpTeamLead):
+   every list row of a board card sits under a 1px rule in the page ground
+   colour, the first one too, so a rule runs under the title across the body.
+   The body is then inset 20px by margin instead of padding, so the rule ends
+   where the rows do and the text stays where #2443 put it. A chart, or a
+   table with a head of its own (its rule lies under the head), draws none.
+   A head hidden for a screen reader (`hideHeader`, cn-data-table__hidden-head)
+   is no head of its own: the card rules its first row. */
+:is(#content, #content-vue)
+	.cn-widget-wrapper:not(.cn-widget-wrapper--chromeless, .cn-widget-wrapper--borderless, .cn-widget-wrapper--flush)
+	> .cn-widget-wrapper__content:not(:has(> .cn-table-container, > .cn-widget-object-table, .cn-chart-widget, thead:not(.cn-data-table__hidden-head) th)) {
+	margin-inline: 20px;
+	padding-inline: 0;
+	border-top: 1px solid var(--kvk-basis-color-default-bg-subtle);
+}
+
+/* A TABLE CARD (board kvk/LpTeamLead "Termijnen in gevaar"): a table with a
+   head of its own runs to the card's sides, its cells' 14px padding being the
+   inset, so the body adds none. A table whose head is hidden for a screen
+   reader reads as a list and keeps the list inset above. */
+:is(#content, #content-vue)
+	.cn-widget-wrapper:not(.cn-widget-wrapper--chromeless, .cn-widget-wrapper--borderless, .cn-widget-wrapper--flush)
+	> .cn-widget-wrapper__content:has(thead:not(.cn-data-table__hidden-head) th) {
+	padding-inline: 0;
+}
+
 :is(#content, #content-vue) .cn-widget-wrapper > .cn-widget-wrapper__header {
 	padding: 20px 22px 8px !important;
 	border-bottom: 0 !important;
@@ -106,13 +132,20 @@
 
 /* A card's own title icon (launchpad `content.titleIcon`, board kvk/Dashboard):
    an 18px glyph in the heading colour on a 32px tile in the subtle accent
-   fill, 4px corners, 10px before the title (the header gap is 8px). */
+   fill, 4px corners, 10px before the title. The 10px is the header row's
+   gap, set here: launchpad draws its cards with the Nextcloud dashboard
+   chrome, whose 16px gap put the title 8px right of the board's (compdiff
+   kvk/Dashboard titleInsetLeft 73 vs 65). */
+#app-content-vue .cn-widget-wrapper .cn-widget-wrapper__header-left:has(> .cn-widget-wrapper__title-icon:first-child) {
+	gap: 10px;
+}
+
 #app-content-vue .cn-widget-wrapper .cn-widget-wrapper__title-icon:first-child {
 	box-sizing: border-box;
 	justify-content: center;
 	width: 32px;
 	height: 32px;
-	margin-inline: 0 2px;
+	margin-inline: 0;
 	border-radius: 4px;
 	background-color: var(--kvk-basis-color-accent-1-bg-subtle);
 	color: var(--kvk-basis-heading-color);
@@ -129,12 +162,13 @@
    header link on a 14px chevron in the action colour. Scoped to a launchpad
    page that greets as its heading: a ground header, or launchpad's title
    widget in greeting mode (which a ground header is converted into), so
-   kvk/LpStart and kvk/LpTeamLead keep 20px titles and plain links. */
-#launchpad-app:has(.cn-header-widget--ground, .lp-title-widget--greeting-heading) .cn-widget-wrapper {
+   kvk/LpStart and kvk/LpTeamLead keep 20px titles and plain links. A title
+   with figures beside it is such a band (kvk/LpStart), not this page. */
+#launchpad-app:has(.cn-header-widget--ground, .lp-title-widget--greeting-heading):not(:has(.lp-title-widget__figures)) .cn-widget-wrapper {
 	--cn-widget-title-size: 18px;
 }
 
-#launchpad-app:has(.cn-header-widget--ground, .lp-title-widget--greeting-heading)
+#launchpad-app:has(.cn-header-widget--ground, .lp-title-widget--greeting-heading):not(:has(.lp-title-widget__figures))
 	.cn-widget-wrapper
 	.cn-widget-wrapper__header-link:not(.cn-widget-wrapper__header-link--footer) {
 	display: inline-flex;
@@ -143,7 +177,7 @@
 	padding: 0;
 }
 
-#launchpad-app:has(.cn-header-widget--ground, .lp-title-widget--greeting-heading)
+#launchpad-app:has(.cn-header-widget--ground, .lp-title-widget--greeting-heading):not(:has(.lp-title-widget__figures))
 	.cn-widget-wrapper
 	.cn-widget-wrapper__header-link:not(.cn-widget-wrapper__header-link--footer)::after {
 	content: '';
@@ -158,8 +192,9 @@
 /* THE TABLE IN A WIDGET (board kvk/LpTeamLead "Termijnen in gevaar"): a white
    head in 13px 500 muted text over a 1px hairline, body cells at 15px with a
    1px rule in the page ground colour, 10/12px by 14px padding. Only a table
-   inside a widget card; list pages keep their own table look. */
-#app-content-vue .cn-widget-wrapper .cn-data-table th {
+   inside a widget card; list pages keep their own table look. A head hidden
+   for a screen reader (`hideHeader`) keeps the library's zero size. */
+#app-content-vue .cn-widget-wrapper .cn-data-table thead:not(.cn-data-table__hidden-head) th {
 	padding: 10px 14px !important;
 	border-bottom: 1px solid var(--kvk-basis-color-default-border-subtle) !important;
 	background: var(--color-main-background) !important;
@@ -175,6 +210,15 @@
 	vertical-align: top;
 }
 
+/* A ROW MARK (nextcloud-vue CnDataTable `rowMark`, board kvk/Dashboard list
+   cards): the marked first cell keeps the library's start padding (the 4px
+   bar plus a 12px gap) over the 14px of the widget table above, and the bar
+   spans the row between the cells' 12px block padding, as the board's row. */
+#app-content-vue .cn-widget-wrapper .cn-data-table td.cn-table-col--marked {
+	--cn-row-mark-inset: 12px;
+	padding-inline-start: calc(var(--cn-row-mark-width, 4px) + var(--cn-row-mark-gap, 12px)) !important;
+}
+
 /* THE GREETING AS THE HEADING (board kvk/Dashboard): the date line at 15px
    in the muted text colour, then the greeting as a 40px heading in the
    heading face and colour. Launchpad draws it with its title widget in
@@ -184,6 +228,14 @@
 #app-content-vue .lp-title-widget--greeting-heading .lp-title-widget__title {
 	font-family: var(--kvk-basis-heading-font-family) !important;
 	color: var(--kvk-basis-heading-color) !important;
+}
+
+/* The board opens that header 40px under the bar; launchpad centres the
+   title widget's text in its two-row cell, 30px under it (compdiff
+   kvk/Dashboard pageHeader titleY 128.8 vs 139). 20px on top of the centred
+   block moves it down by 10px, whatever the cell's height. */
+#app-content-vue .lp-title-widget--greeting-heading:not(:has(.lp-title-widget__figures)) {
+	padding-block-start: 20px;
 }
 
 #app-content-vue
@@ -752,6 +804,58 @@ html {
 	height: 28px;
 }
 
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu][data-thematiq-icon-colour] > a.app-item[data-thematiq-work] .app-item__circle {
+	background: transparent;
+	color: var(--kvk-basis-color-highlight-bg-default);
+}
+
+/* The title row with the drag hint beside it, and the footer: "Appmenu
+   instellen" as a link closed by a chevron in the action colour, the count
+   on the other end, over a 1px grey rule (the set's app_menu block turns
+   both on). */
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__title-hint,
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__count {
+	color: var(--kvk-basis-color-default-color-subtle);
+}
+
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__title-row[data-thematiq-hint-place='title'] h2.thematiq-app-menu__apps-title {
+	margin: 0 !important;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__footer {
+	margin-block-start: 6px;
+	padding-block-start: 12px;
+	border-top: 1px solid var(--kvk-basis-color-default-border-subtle);
+	font-size: 14px;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__settings {
+	min-height: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: var(--nldesign-color-link, var(--color-primary-element));
+	font-weight: 500;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__settings:hover {
+	text-decoration: underline;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__settings > svg {
+	display: none;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__settings::after {
+	content: '';
+	flex: none;
+	width: 16px;
+	height: 16px;
+	background-color: var(--kvk-basis-color-action-1-bg-default);
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z'/%3E%3C/svg%3E")
+		center / contain no-repeat;
+}
+
 /* THE HEADINGS (every kvk board): the heading face, Ciutadella, in petrol.
  * Ciutadella is a licensed face that thematiq does not ship: the set's stack
  * names it first and falls back to Roboto, so a workplace whose admin uploads
@@ -824,8 +928,9 @@ body#body-login {
    the subtle border colour; the date line above the greeting is 15px in the
    heading colour. The band is drawn as a spread shadow of the grid item
    (the item content clips its overflow), clipped to the window's sides and
-   to 1px under the item; the item's own card chrome goes. */
-#launchpad-app .launchpad-container .grid-stack-item:has(.cn-header-widget--with-figures) {
+   to 1px under the item; the item's own card chrome goes. Launchpad's title
+   widget with figures draws the same band. */
+#launchpad-app .launchpad-container .grid-stack-item:has(.cn-header-widget--with-figures, .lp-title-widget__figures) {
 	box-shadow:
 		0 0 0 100vmax var(--kvk-basis-color-accent-1-bg-subtle),
 		0 1px 0 100vmax var(--kvk-basis-color-default-border-subtle);
@@ -833,7 +938,7 @@ body#body-login {
 	background: var(--kvk-basis-color-accent-1-bg-subtle);
 }
 
-#launchpad-app .launchpad-container .grid-stack-item:has(.cn-header-widget--with-figures) > .grid-stack-item-content {
+#launchpad-app .launchpad-container .grid-stack-item:has(.cn-header-widget--with-figures, .lp-title-widget__figures) > .grid-stack-item-content {
 	background: transparent !important;
 	border: 0 !important;
 	box-shadow: none !important;
@@ -854,4 +959,18 @@ body#body-login {
 
 #launchpad-app {
 	--launchpad-announcement-card-accent: var(--kvk-basis-color-highlight-border-default);
+}
+
+/* THE GREETING BAND AS A TITLE (board kvk/LpStart): launchpad's title widget
+   with figures beside it draws the band; its date line is 15px in the heading
+   colour and its sentence 17px 300 in the text colour. */
+#app-content-vue .lp-title-widget:has(.lp-title-widget__figures) .lp-title-widget__date {
+	font-size: 15px;
+	color: var(--kvk-basis-heading-color);
+}
+
+#app-content-vue .lp-title-widget:has(.lp-title-widget__figures) .lp-title-widget__summary {
+	font-size: 17px;
+	font-weight: 300;
+	color: var(--color-main-text);
 }

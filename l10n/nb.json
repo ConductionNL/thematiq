@@ -2492,7 +2492,16 @@
         "Add widget": "Add widget",
         "Reset to the theme's own": "Reset to the theme's own",
         "Login page widgets": "Login page widgets",
-        "News, a notice, links, an image, figures or opening hours beside the login form, per theme. Visitors who are not logged in see them, so put nothing confidential here.": "News, a notice, links, an image, figures or opening hours beside the login form, per theme. Visitors who are not logged in see them, so put nothing confidential here."
+        "News, a notice, links, an image, figures or opening hours beside the login form, per theme. Visitors who are not logged in see them, so put nothing confidential here.": "News, a notice, links, an image, figures or opening hours beside the login form, per theme. Visitors who are not logged in see them, so put nothing confidential here.",
+        "What people may change": "What people may change",
+        "For each part of the menu: people may change it, only add to it, or it is fixed for everyone.": "For each part of the menu: people may change it, only add to it, or it is fixed for everyone.",
+        "People may change this": "People may change this",
+        "Only add": "Only add",
+        "Fixed": "Fixed",
+        "Order of the apps": "Order of the apps",
+        "Hidden apps": "Hidden apps",
+        "Set by the administrator": "Set by the administrator",
+        "Some of these are set by the administrator.": "Some of these are set by the administrator."
     },
     "plurals": {}
 }

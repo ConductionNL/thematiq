@@ -2488,7 +2488,16 @@
         "Add widget": "Widget toevoegen",
         "Reset to the theme's own": "Terug naar die van het thema",
         "Login page widgets": "Widgets op de inlogpagina",
-        "News, a notice, links, an image, figures or opening hours beside the login form, per theme. Visitors who are not logged in see them, so put nothing confidential here.": "Nieuws, een melding, links, een afbeelding, cijfers of openingstijden naast het inlogformulier, per thema. Bezoekers die niet zijn ingelogd zien ze, dus zet hier niets vertrouwelijks."
+        "News, a notice, links, an image, figures or opening hours beside the login form, per theme. Visitors who are not logged in see them, so put nothing confidential here.": "Nieuws, een melding, links, een afbeelding, cijfers of openingstijden naast het inlogformulier, per thema. Bezoekers die niet zijn ingelogd zien ze, dus zet hier niets vertrouwelijks.",
+        "What people may change": "Wat gebruikers mogen aanpassen",
+        "For each part of the menu: people may change it, only add to it, or it is fixed for everyone.": "Per onderdeel van het menu: gebruikers mogen het aanpassen, alleen iets toevoegen, of het ligt vast voor iedereen.",
+        "People may change this": "Gebruikers mogen dit aanpassen",
+        "Only add": "Alleen toevoegen",
+        "Fixed": "Vast",
+        "Order of the apps": "Volgorde van de apps",
+        "Hidden apps": "Verborgen apps",
+        "Set by the administrator": "Ingesteld door de beheerder",
+        "Some of these are set by the administrator.": "Een deel hiervan is ingesteld door de beheerder."
     },
     "plurals": {}
 }

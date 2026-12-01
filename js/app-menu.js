@@ -5,7 +5,9 @@
  * initial state (`thematiq/app-menu`): groups ([{title, apps: [{id,
  * description?}]}]) for the default order and each app's second line, order
  * (the signed-in user's keys), external ({title, note, apps: [{key, label,
- * line, url, icon}]}), labels, hint and manageLabel. Every key is optional.
+ * line, url, icon}]}), labels, hint and manageLabel, and the set's
+ * externalTitle, externalOpen, settingsLabel, count and hintPlace (the
+ * apps-menu-board-options change). Every key is optional.
  *
  * Nextcloud's menu is one grid of app tiles rendered by Vue. When it opens,
  * this script marks the grid `data-thematiq-app-menu` and lays the entries
@@ -257,11 +259,17 @@
 	/**
 	 * The "Apps" title at the top of the panel, added once per grid.
 	 *
+	 * With the set's `hintPlace` "title", the drag hint sits beside it
+	 * instead of in the footer, and the keyboard hint stays for assistive
+	 * technology only.
+	 *
 	 * @param {Element} grid The grid.
 	 * @param {object} labels The texts.
+	 * @param {object} menu The menu.
 	 * @spec openspec/specs/apps-menu-create/spec.md#requirement-the-apps-menu-has-a-title-and-a-chevron-on-its-toggle
+	 * @spec openspec/changes/apps-menu-board-options/specs/workplace-layout/spec.md#requirement-a-token-set-may-shape-the-apps-menus-sections-and-footer
 	 */
-	function title(grid, labels) {
+	function title(grid, labels, menu) {
 		if (
 			text(labels, 'title') === ''
 			|| grid.querySelector(':scope > [data-thematiq-row="title"]') !== null
@@ -275,9 +283,35 @@
 		h.id = 'thematiq-app-menu-title'
 		h.textContent = text(labels, 'title')
 		el.appendChild(h)
+		var beside = text(menu || {}, 'hint') || text(labels, 'dragHint')
+		if (hintAtTitle(menu) && beside !== '') {
+			el.setAttribute('data-thematiq-hint-place', 'title')
+			var hint = document.createElement('span')
+			hint.className = BLOCK + '__title-hint'
+			hint.textContent = beside
+			el.appendChild(hint)
+			if (text(labels, 'moveHint') !== '') {
+				var keys = document.createElement('span')
+				keys.className = 'hidden-visually'
+				keys.textContent = text(labels, 'moveHint')
+				el.appendChild(keys)
+			}
+		}
 		if (grid.getAttribute('role') === 'menu') {
 			grid.setAttribute('aria-labelledby', h.id)
 		}
+	}
+
+	/**
+	 * Whether the set puts the drag hint beside the title (`hintPlace`).
+	 *
+	 * @param {object} menu The menu.
+	 * @return {boolean} True for "title".
+	 * @spec openspec/changes/apps-menu-board-options/specs/workplace-layout/spec.md#requirement-a-token-set-may-shape-the-apps-menus-sections-and-footer
+	 */
+	function hintAtTitle(menu) {
+		return text(menu || {}, 'hintPlace') === 'title'
+			&& text((menu || {}).labels || {}, 'title') !== ''
 	}
 
 	/**
@@ -1248,6 +1282,29 @@
 			}
 			return !hidden
 		})
+		// externalOpen: the external apps leave the fold and always sit in
+		// their own section, under its heading, after the apps.
+		var open = menu.externalOpen === true
+		var apart = open
+			? list.filter(function (entry) {
+					return entry.external
+				})
+			: []
+		if (open) {
+			list = list.filter(function (entry) {
+				return !entry.external
+			})
+		}
+		var counts = {
+			apps: list.filter(function (entry) {
+				return !entry.external
+			}).length,
+			systems: open
+				? apart.length
+				: list.filter(function (entry) {
+						return entry.external
+					}).length,
+		}
 		var expanded = grid.hasAttribute('data-thematiq-expanded')
 		var many = list.length > shown
 		var rest = list.slice(shown)
@@ -1269,6 +1326,10 @@
 		restExternal.forEach(function (entry, i) {
 			entry.el.style.order = String(5000 + i)
 			fold(entry.el, !expanded)
+		})
+		apart.forEach(function (entry, i) {
+			entry.el.style.order = String(5000 + i)
+			fold(entry.el, false)
 		})
 
 		var toggle = grid.querySelector(':scope > [data-thematiq-row="toggle"]')
@@ -1313,13 +1374,17 @@
 		fold(line, !(many && expanded))
 
 		var section = menu.external || {}
-		if (restExternal.length > 0 && text(section, 'title') !== '') {
+		var sectionTitle = text(menu, 'externalTitle') || text(section, 'title')
+		if (
+			(restExternal.length > 0 || apart.length > 0)
+			&& sectionTitle !== ''
+		) {
 			var heading = row(grid, 'external', 4999)
 			heading.className = BLOCK + '__heading'
 			if (heading.childElementCount === 0) {
 				var h = document.createElement('h2')
 				h.className = BLOCK + '__title'
-				h.textContent = text(section, 'title')
+				h.textContent = sectionTitle
 				heading.appendChild(h)
 				if (text(section, 'note') !== '') {
 					var note = document.createElement('span')
@@ -1329,7 +1394,7 @@
 					heading.appendChild(note)
 				}
 			}
-			fold(heading, !expanded)
+			fold(heading, !expanded && apart.length === 0)
 		} else {
 			var old = grid.querySelector(':scope > [data-thematiq-row="external"]')
 			if (old !== null) {
@@ -1337,9 +1402,9 @@
 			}
 		}
 
-		title(grid, labels)
+		title(grid, labels, menu)
 		createRow(grid, menu)
-		footer(grid, menu, found.manage)
+		footer(grid, menu, found.manage, counts)
 		wire(grid, menu, save)
 		hooks(grid, menu)
 	}
@@ -1350,9 +1415,11 @@
 	 * @param {Element} grid The grid.
 	 * @param {object} menu The menu.
 	 * @param {string|null} manage The address of Nextcloud's outlined tile.
+	 * @param {{apps: number, systems: number}} counts The entries shown.
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-draws-the-apps-menu-of-the-board
+	 * @spec openspec/changes/apps-menu-board-options/specs/workplace-layout/spec.md#requirement-a-token-set-may-shape-the-apps-menus-sections-and-footer
 	 */
-	function footer(grid, menu, manage) {
+	function footer(grid, menu, manage, counts) {
 		var labels = menu.labels || {}
 		var live = row(grid, 'live', FOOTER + 1)
 		if (!live.hasAttribute('aria-live')) {
@@ -1360,32 +1427,45 @@
 			live.setAttribute('role', 'status')
 			live.setAttribute('aria-live', 'polite')
 		}
-		if (grid.querySelector(':scope > [data-thematiq-row="footer"]') !== null) {
+		var count = text(menu, 'count')
+		var drawn = grid.querySelector(':scope > [data-thematiq-row="footer"]')
+		if (drawn !== null) {
+			countOf(drawn, count, counts)
 			return
 		}
-		var lines = [text(labels, 'dragHint'), text(labels, 'moveHint')].filter(
-			Boolean,
-		)
-		if (lines.length === 0 && text(menu, 'hint') !== '') {
+		var lines = hintAtTitle(menu)
+			? []
+			: [text(labels, 'dragHint'), text(labels, 'moveHint')].filter(Boolean)
+		if (
+			lines.length === 0
+			&& !hintAtTitle(menu)
+			&& text(menu, 'hint') !== ''
+		) {
 			lines = [text(menu, 'hint')]
 		}
 		var label = text(menu, 'manageLabel')
-		if (lines.length === 0 && !(label !== '' && linkable(manage))) {
+		if (
+			lines.length === 0
+			&& count === ''
+			&& !(label !== '' && linkable(manage))
+		) {
 			return
 		}
 		var el = row(grid, 'footer', FOOTER)
 		el.className = BLOCK + '__footer'
-		var hints = document.createElement('span')
-		hints.className = BLOCK + '__hint'
-		lines.forEach(function (value) {
-			if (value !== '') {
+		if (lines.length > 0) {
+			var hints = document.createElement('span')
+			hints.className = BLOCK + '__hint'
+			lines.forEach(function (value) {
 				var span = document.createElement('span')
 				span.textContent = value
 				hints.appendChild(span)
-			}
-		})
-		el.appendChild(hints)
+			})
+			el.appendChild(hints)
+		}
 		var dialog = window.ThematiqMenuSettingsDialog
+		var settingsLabel =
+			text(menu, 'settingsLabel') || text(labels, 'menuSettings')
 		if (
 			dialog
 			&& typeof dialog.open === 'function'
@@ -1396,7 +1476,7 @@
 			gear.className = BLOCK + '__settings'
 			gear.setAttribute('aria-haspopup', 'dialog')
 			gear.appendChild(icon(COG))
-			gear.appendChild(document.createTextNode(text(labels, 'menuSettings')))
+			gear.appendChild(document.createTextNode(settingsLabel))
 			gear.addEventListener('click', function () {
 				dialog.open({
 					menu: menu,
@@ -1413,6 +1493,35 @@
 			a.textContent = label
 			el.appendChild(a)
 			grid.setAttribute('data-thematiq-app-menu-manage', '')
+		}
+		countOf(el, count, counts)
+	}
+
+	/**
+	 * The footer's count (the set's `count`, `{apps}` and `{systems}` filled
+	 * in with the entries shown), kept current on every arrangement.
+	 *
+	 * @param {Element} el The footer.
+	 * @param {string} template The set's count text, or empty for none.
+	 * @param {{apps: number, systems: number}} counts The entries shown.
+	 * @spec openspec/changes/apps-menu-board-options/specs/workplace-layout/spec.md#requirement-a-token-set-may-shape-the-apps-menus-sections-and-footer
+	 */
+	function countOf(el, template, counts) {
+		var span = el.querySelector(':scope > .' + BLOCK + '__count')
+		if (template === '' || !counts) {
+			if (span !== null) {
+				span.remove()
+			}
+			return
+		}
+		if (span === null) {
+			span = document.createElement('span')
+			span.className = BLOCK + '__count'
+			el.appendChild(span)
+		}
+		var value = fill(template, counts)
+		if (span.textContent !== value) {
+			span.textContent = value
 		}
 	}
 

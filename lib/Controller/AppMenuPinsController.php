@@ -18,8 +18,11 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Controller;
 
+use InvalidArgumentException;
 use OCA\Thematiq\Service\AppMenuKeys;
 use OCA\Thematiq\Service\AppMenuPins;
+use OCA\Thematiq\Service\AppMenuPolicy;
+use OCA\Thematiq\Service\AppMenuSettings;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -43,6 +46,7 @@ class AppMenuPinsController extends Controller {
 	 * @param AppMenuPins $pins Reads and saves the pins.
 	 * @param AppMenuKeys $keys The entries the user can see.
 	 * @param IUserSession $userSession The signed-in user.
+	 * @param AppMenuSettings|null $settings Applies the personal policy of the pins.
 	 */
 	public function __construct(
 		string $appName,
@@ -50,6 +54,7 @@ class AppMenuPinsController extends Controller {
 		private readonly AppMenuPins $pins,
 		private readonly AppMenuKeys $keys,
 		private readonly IUserSession $userSession,
+		private readonly ?AppMenuSettings $settings = null,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -59,9 +64,11 @@ class AppMenuPinsController extends Controller {
 	 *
 	 * @param array<mixed> $pins The entry keys, first to last.
 	 *
-	 * @return JSONResponse `{pins}` as stored, or 401 without a signed-in user.
+	 * @return JSONResponse `{pins}` as the menu shows them, 403 when the administrator fixed the pins, or 401 without a signed-in user.
 	 *
 	 * @spec openspec/specs/apps-menu-pins/spec.md#requirement-pins-are-stored-for-the-person-on-the-server
+	 * @spec openspec/changes/apps-menu-personal-policy/specs/apps-menu-settings/spec.md#requirement-a-fixed-key-applies-the-administrators-value-to-everyone-req-tqpp-002
+	 * @spec openspec/changes/apps-menu-personal-policy/specs/apps-menu-settings/spec.md#requirement-an-additive-list-keeps-the-administrators-entries-req-tqpp-003
 	 */
 	#[NoAdminRequired]
 	public function save(array $pins = []): JSONResponse {
@@ -70,8 +77,22 @@ class AppMenuPinsController extends Controller {
 			return new JSONResponse(['pins' => []], Http::STATUS_UNAUTHORIZED);
 		}
 
-		return new JSONResponse(
-			['pins' => $this->pins->save(userId: $user->getUID(), keys: $pins, known: $this->keys->known(userId: $user->getUID()))]
-		);
+		$uid = $user->getUID();
+		$policy = ($this->settings?->policy()->policyOf(key: 'pinned') ?? AppMenuPolicy::FREE);
+		if ($policy === AppMenuPolicy::FIXED) {
+			return new JSONResponse(['pins' => $this->settings?->effective(userId: $uid)['pinned'], 'error' => 'fixed'], Http::STATUS_FORBIDDEN);
+		}
+
+		if ($this->settings !== null && $policy === AppMenuPolicy::ADDITIVE) {
+			try {
+				$this->settings->saveOverrides(userId: $uid, values: ['pinned' => $pins], known: $this->keys->known(userId: $uid));
+			} catch (InvalidArgumentException) {
+				return new JSONResponse(['pins' => [], 'error' => 'invalid'], Http::STATUS_BAD_REQUEST);
+			}
+
+			return new JSONResponse(['pins' => $this->settings->effective(userId: $uid)['pinned']]);
+		}
+
+		return new JSONResponse(['pins' => $this->pins->save(userId: $uid, keys: $pins, known: $this->keys->known(userId: $uid))]);
 	}//end save()
 }//end class

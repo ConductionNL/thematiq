@@ -43,7 +43,7 @@ final class AppMenuDialogLabels {
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-the-create-button-and-the-create-row-switch-on-and-off-independently-req-tqqt-001
 	 */
 	public static function labels(IL10N $l): array {
-		return self::createLabels(l: $l) + self::titleLabels(l: $l) + [
+		return self::createLabels(l: $l) + self::titleLabels(l: $l) + self::policyLabels(l: $l) + [
 			'title' => $l->t('Menu settings'),
 			'close' => $l->t('Close'),
 			'scope' => $l->t('Set for'),
@@ -186,6 +186,30 @@ final class AppMenuDialogLabels {
 			'createSwitchesPersonal' => $l->t('People can change these for themselves in Menu settings.'),
 		];
 	}//end createLabels()
+
+	/**
+	 * The texts of the personal policy (apps-menu-personal-policy).
+	 *
+	 * @param IL10N $l The app's translations.
+	 *
+	 * @return array<string, string> Key to text.
+	 *
+	 * @spec openspec/changes/apps-menu-personal-policy/specs/apps-menu-settings/spec.md#requirement-menu-settings-show-what-a-person-may-not-change-req-tqpp-004
+	 */
+	private static function policyLabels(IL10N $l): array {
+		return [
+			'policyTitle' => $l->t('What people may change'),
+			'policyHelp' => $l->t('For each part of the menu: people may change it, only add to it, or it is fixed for everyone.'),
+			'policyFree' => $l->t('People may change this'),
+			'policyAdditive' => $l->t('Only add'),
+			'policyFixed' => $l->t('Fixed'),
+			'policyOrder' => $l->t('Order of the apps'),
+			'policyPinned' => $l->t('Pinned apps'),
+			'policyHidden' => $l->t('Hidden apps'),
+			'policySetByAdmin' => $l->t('Set by the administrator'),
+			'policySetByAdminItems' => $l->t('Some of these are set by the administrator.'),
+		];
+	}//end policyLabels()
 
 	/**
 	 * The texts of Show titles and Show titles in the top bar (apps-menu-show-titles).

@@ -107,6 +107,14 @@
 	--nldesign-login-card-shadow-color: var(--frankendesk-workplace-shadow);
 	--nldesign-login-watermark-opacity: 0.08;
 	--nldesign-focus-ring-color: var(--frankendesk-workplace-link);
+
+	/* The La Suite text face. The body, the headings and the form controls
+	 * read --lasuite-font-family directly (lasuite/bridge.css and
+	 * element-overrides.css), which fonts.css declares as `Marianne, Inter`.
+	 * The set's own Inter stack in tokens/frankendesk.css only reached
+	 * --nldesign-font-family, so pages still named Marianne first. Same stack
+	 * as the token file: Inter first, Marianne not named. */
+	--lasuite-font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -464,4 +472,12 @@
 :is(#content, #content-vue) .cn-widget-wrapper > .cn-widget-wrapper__header {
 	border-top: 0 !important;
 	background: transparent !important;
+}
+
+/* The widget title as the boards draw it: semibold with the slight negative
+ * tracking of the board's headings, where the shared wrapper sets bold. The
+ * weight is the set's own card heading token. */
+:is(#content, #content-vue) .cn-widget-wrapper .cn-widget-wrapper__title {
+	font-weight: var(--frankendesk-card-heading-weight, 600) !important;
+	letter-spacing: -0.01em;
 }
