@@ -32,6 +32,12 @@ La Frankendesk keeps every `lasuite` colour and draws Nextcloud as the La Franke
 
 Every word on the login card follows the language of the browser or of your account, in Dutch and English. The colours sit in `css/token-overrides/frankendesk.css`; `tests/vitest/frankendeskWorkplace.spec.js` measures every text pair against WCAG AA.
 
+### The illustration on the page ground
+
+Every signed-in page draws the Europe open source illustration (a baguette, a cheese and a pretzel peeking over a laptop with an EU flag sticker) bottom right on the grey ground, tone on tone, behind every card. It is the `page_watermark` layout option switched on in the set's `layout` block; the image, size, place and opacity are the `--thematiq-page-watermark-*` tokens in `css/token-overrides/frankendesk.css`. The light scheme draws `img/illustrations/europe_opensource-tone.svg` at 40%, the dark scheme `europe_opensource-tone-dark.svg` at 50%, and print leaves it out. Switch **Layout > Page watermark** off to hide it.
+
+Illustration: MijnBureau (Ministerie van BZK), EUPL-1.2. The picture is MijnBureau's own; Conduction vectorised it from the published PNG. `img/illustrations/SOURCE.md` has the source, the commit and the method, and `img/illustrations/europe_opensource.svg` is the full-colour version.
+
 ## Where the tokens come from
 
 The defaults layer is generated from the Cunningham token package, `@openfun/cunningham-tokens`, under the MIT licence. It holds every Cunningham token as a `--lasuite--*` custom property. A bridge maps them onto the `--nldesign-*` names the rest of Thematiq reads, so the token editor, contrast checks and dark mode work as for any other set.
