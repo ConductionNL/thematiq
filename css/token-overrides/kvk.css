@@ -86,6 +86,20 @@
 	padding-block-end: 12px;
 }
 
+/* A LIST CARD'S FIRST ROW (boards kvk/Dashboard, kvk/LpStart, kvk/LpTeamLead):
+   every list row of a board card sits under a 1px rule in the page ground
+   colour, the first one too, so a rule runs under the title across the body.
+   The body is then inset 20px by margin instead of padding, so the rule ends
+   where the rows do and the text stays where #2443 put it. A chart, or a
+   table with a head of its own (its rule lies under the head), draws none. */
+:is(#content, #content-vue)
+	.cn-widget-wrapper:not(.cn-widget-wrapper--chromeless, .cn-widget-wrapper--borderless, .cn-widget-wrapper--flush)
+	> .cn-widget-wrapper__content:not(:has(> .cn-table-container, > .cn-widget-object-table, .cn-chart-widget, thead th)) {
+	margin-inline: 20px;
+	padding-inline: 0;
+	border-top: 1px solid var(--kvk-basis-color-default-bg-subtle);
+}
+
 :is(#content, #content-vue) .cn-widget-wrapper > .cn-widget-wrapper__header {
 	padding: 20px 22px 8px !important;
 	border-bottom: 0 !important;
@@ -106,13 +120,20 @@
 
 /* A card's own title icon (launchpad `content.titleIcon`, board kvk/Dashboard):
    an 18px glyph in the heading colour on a 32px tile in the subtle accent
-   fill, 4px corners, 10px before the title (the header gap is 8px). */
+   fill, 4px corners, 10px before the title. The 10px is the header row's
+   gap, set here: launchpad draws its cards with the Nextcloud dashboard
+   chrome, whose 16px gap put the title 8px right of the board's (compdiff
+   kvk/Dashboard titleInsetLeft 73 vs 65). */
+#app-content-vue .cn-widget-wrapper .cn-widget-wrapper__header-left:has(> .cn-widget-wrapper__title-icon:first-child) {
+	gap: 10px;
+}
+
 #app-content-vue .cn-widget-wrapper .cn-widget-wrapper__title-icon:first-child {
 	box-sizing: border-box;
 	justify-content: center;
 	width: 32px;
 	height: 32px;
-	margin-inline: 0 2px;
+	margin-inline: 0;
 	border-radius: 4px;
 	background-color: var(--kvk-basis-color-accent-1-bg-subtle);
 	color: var(--kvk-basis-heading-color);
@@ -129,12 +150,13 @@
    header link on a 14px chevron in the action colour. Scoped to a launchpad
    page that greets as its heading: a ground header, or launchpad's title
    widget in greeting mode (which a ground header is converted into), so
-   kvk/LpStart and kvk/LpTeamLead keep 20px titles and plain links. */
-#launchpad-app:has(.cn-header-widget--ground, .lp-title-widget--greeting-heading) .cn-widget-wrapper {
+   kvk/LpStart and kvk/LpTeamLead keep 20px titles and plain links. A title
+   with figures beside it is such a band (kvk/LpStart), not this page. */
+#launchpad-app:has(.cn-header-widget--ground, .lp-title-widget--greeting-heading):not(:has(.lp-title-widget__figures)) .cn-widget-wrapper {
 	--cn-widget-title-size: 18px;
 }
 
-#launchpad-app:has(.cn-header-widget--ground, .lp-title-widget--greeting-heading)
+#launchpad-app:has(.cn-header-widget--ground, .lp-title-widget--greeting-heading):not(:has(.lp-title-widget__figures))
 	.cn-widget-wrapper
 	.cn-widget-wrapper__header-link:not(.cn-widget-wrapper__header-link--footer) {
 	display: inline-flex;
@@ -143,7 +165,7 @@
 	padding: 0;
 }
 
-#launchpad-app:has(.cn-header-widget--ground, .lp-title-widget--greeting-heading)
+#launchpad-app:has(.cn-header-widget--ground, .lp-title-widget--greeting-heading):not(:has(.lp-title-widget__figures))
 	.cn-widget-wrapper
 	.cn-widget-wrapper__header-link:not(.cn-widget-wrapper__header-link--footer)::after {
 	content: '';
@@ -746,8 +768,9 @@ body#body-login {
    the subtle border colour; the date line above the greeting is 15px in the
    heading colour. The band is drawn as a spread shadow of the grid item
    (the item content clips its overflow), clipped to the window's sides and
-   to 1px under the item; the item's own card chrome goes. */
-#launchpad-app .launchpad-container .grid-stack-item:has(.cn-header-widget--with-figures) {
+   to 1px under the item; the item's own card chrome goes. Launchpad's title
+   widget with figures draws the same band. */
+#launchpad-app .launchpad-container .grid-stack-item:has(.cn-header-widget--with-figures, .lp-title-widget__figures) {
 	box-shadow:
 		0 0 0 100vmax var(--kvk-basis-color-accent-1-bg-subtle),
 		0 1px 0 100vmax var(--kvk-basis-color-default-border-subtle);
@@ -755,7 +778,7 @@ body#body-login {
 	background: var(--kvk-basis-color-accent-1-bg-subtle);
 }
 
-#launchpad-app .launchpad-container .grid-stack-item:has(.cn-header-widget--with-figures) > .grid-stack-item-content {
+#launchpad-app .launchpad-container .grid-stack-item:has(.cn-header-widget--with-figures, .lp-title-widget__figures) > .grid-stack-item-content {
 	background: transparent !important;
 	border: 0 !important;
 	box-shadow: none !important;
@@ -776,4 +799,18 @@ body#body-login {
 
 #launchpad-app {
 	--launchpad-announcement-card-accent: var(--kvk-basis-color-highlight-border-default);
+}
+
+/* THE GREETING BAND AS A TITLE (board kvk/LpStart): launchpad's title widget
+   with figures beside it draws the band; its date line is 15px in the heading
+   colour and its sentence 17px 300 in the text colour. */
+#app-content-vue .lp-title-widget:has(.lp-title-widget__figures) .lp-title-widget__date {
+	font-size: 15px;
+	color: var(--kvk-basis-heading-color);
+}
+
+#app-content-vue .lp-title-widget:has(.lp-title-widget__figures) .lp-title-widget__summary {
+	font-size: 17px;
+	font-weight: 300;
+	color: var(--color-main-text);
 }
