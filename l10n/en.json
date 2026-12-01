@@ -2441,7 +2441,12 @@
         "one place earlier,": "one place earlier,",
         "one place later": "one place later",
         "pins the focused app, or unpins it": "pins the focused app, or unpins it",
-        "Want to see the walkthrough again? Menu settings, Replay walkthrough. Or from Help in your account menu.": "Want to see the walkthrough again? Menu settings, Replay walkthrough. Or from Help in your account menu."
+        "Want to see the walkthrough again? Menu settings, Replay walkthrough. Or from Help in your account menu.": "Want to see the walkthrough again? Menu settings, Replay walkthrough. Or from Help in your account menu.",
+        "Logo in the workplace top bar": "Logo in the workplace top bar",
+        "Emblem": "Emblem",
+        "Full logo": "Full logo",
+        "No logo": "No logo",
+        "Only with a workplace top bar. The full logo is the header logo you uploaded in Theming. A theme that names nothing shows the emblem.": "Only with a workplace top bar. The full logo is the header logo you uploaded in Theming. A theme that names nothing shows the emblem."
     },
     "plurals": {}
 }

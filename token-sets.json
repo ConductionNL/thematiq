@@ -1822,7 +1822,8 @@
 			"workplace_layout": "light",
 			"header_style": "workplace",
 			"brand_stripe": true,
-			"brand_stripe_edge": "top"
+			"brand_stripe_edge": "top",
+			"workplace_bar_logo": "wordmark"
 		},
 		"upstreamRef": "c4ff471ac18354f40b07c5fb0922eac026b2bebb",
 		"upstreamVersion": "1.0.0",

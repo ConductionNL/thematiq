@@ -922,6 +922,31 @@ if ($_['mockUi'] === true) {
 				</p>
 			</div>
 
+			<!-- Which logo the brand block at the start of the workplace bar draws
+			     (openspec/changes/workplace-bar-logo). An empty value follows the theme. -->
+			<div class="nldesign-option">
+				<label for="thematiq-workplace-bar-logo">
+					<?php p($l->t('Logo in the workplace top bar')); ?>
+				</label>
+				<select name="thematiq-workplace-bar-logo" id="thematiq-workplace-bar-logo">
+					<option value="" <?php if (in_array($_['workplaceBarLogo'], ['emblem', 'wordmark', 'none'], true) === false): ?>selected<?php endif; ?>>
+						<?php p($l->t('Follow the theme')); ?>
+					</option>
+					<option value="emblem" <?php if ($_['workplaceBarLogo'] === 'emblem'): ?>selected<?php endif; ?>>
+						<?php p($l->t('Emblem')); ?>
+					</option>
+					<option value="wordmark" <?php if ($_['workplaceBarLogo'] === 'wordmark'): ?>selected<?php endif; ?>>
+						<?php p($l->t('Full logo')); ?>
+					</option>
+					<option value="none" <?php if ($_['workplaceBarLogo'] === 'none'): ?>selected<?php endif; ?>>
+						<?php p($l->t('No logo')); ?>
+					</option>
+				</select>
+				<p class="settings-hint">
+					<?php p($l->t('Only with a workplace top bar. The full logo is the header logo you uploaded in Theming. A theme that names nothing shows the emblem.')); ?>
+				</p>
+			</div>
+
 			<!-- Primary drives every component — the deliberate opt-out of per-component
 			     theming (openspec/specs/component-tokens/spec.md). Off by default, and
 			     that is not a behaviour change: with no per-component value stored the
@@ -1077,6 +1102,7 @@ if ($_['mockUi'] === true) {
 					<h2 class="thematiq-panel__card-title"><?php p($l->t('Workspace')); ?></h2>
 					<div data-thematiq-slot="thematiq-workplace-layout"></div>
 					<div data-thematiq-slot="thematiq-header-style"></div>
+					<div data-thematiq-slot="thematiq-workplace-bar-logo"></div>
 				</section>
 				<section class="thematiq-card thematiq-panel__card">
 					<h2 class="thematiq-panel__card-title"><?php p($l->t('Menu')); ?></h2>

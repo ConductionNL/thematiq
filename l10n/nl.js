@@ -2425,7 +2425,12 @@ OC.L10N.register(
         "one place earlier,": "een plek eerder,",
         "one place later": "een plek later",
         "pins the focused app, or unpins it": "zet de app met focus vast, of maakt hem los",
-        "Want to see the walkthrough again? Menu settings, Replay walkthrough. Or from Help in your account menu.": "Rondleiding nog eens zien? Menu-instellingen, Rondleiding opnieuw starten. Of via Hulp in je accountmenu."
+        "Want to see the walkthrough again? Menu settings, Replay walkthrough. Or from Help in your account menu.": "Rondleiding nog eens zien? Menu-instellingen, Rondleiding opnieuw starten. Of via Hulp in je accountmenu.",
+        "Logo in the workplace top bar": "Logo in de werkplekbalk",
+        "Emblem": "Embleem",
+        "Full logo": "Volledig logo",
+        "No logo": "Geen logo",
+        "Only with a workplace top bar. The full logo is the header logo you uploaded in Theming. A theme that names nothing shows the emblem.": "Alleen bij een werkplekbalk. Het volledige logo is het headerlogo dat je bij Thema's hebt geüpload. Een thema dat niets noemt, toont het embleem."
     },
     "nplurals=2; plural=(n != 1);"
 )
