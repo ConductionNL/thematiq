@@ -213,7 +213,7 @@
 /* A ROW MARK (CnDataTable `rowMark`, board kvk/Dashboard): a 4px bar the
    row's height inside its 12px padding, red when overdue, orange when due
    soon, petrol otherwise; the first cell's text starts 12px after it. */
-:root {
+#app-content-vue .cn-widget-wrapper .cn-data-table {
 	--cn-row-mark-overdue: var(--kvk-basis-color-negative-border-default);
 	--cn-row-mark-soon: var(--kvk-basis-color-warning-border-default);
 	--cn-row-mark-ok: var(--kvk-basis-color-accent-1-border-default);

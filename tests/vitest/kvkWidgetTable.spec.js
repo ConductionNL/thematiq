@@ -54,7 +54,7 @@ describe('kvk widget table', () => {
 	})
 
 	it('colours a row mark with kvk tokens and starts the marked cell after it', () => {
-		const vars = declsFor(kvk, ':root')
+		const vars = declsFor(kvk, '#app-content-vue .cn-widget-wrapper .cn-data-table')
 		expect(vars['--cn-row-mark-overdue']).toBe('var(--kvk-basis-color-negative-border-default)')
 		expect(vars['--cn-row-mark-soon']).toBe('var(--kvk-basis-color-warning-border-default)')
 		expect(vars['--cn-row-mark-ok']).toBe('var(--kvk-basis-color-accent-1-border-default)')
