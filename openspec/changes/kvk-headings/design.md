@@ -13,7 +13,8 @@ Dark: `css/tokens/dark/kvk.css` (generated) declares `--nldesign-component-headi
 #cbcbcb` on `body` in the two dark scopes, and `--kvk-basis-heading-color: #91e3ff` in the same
 scopes. A `:root` mapping would resolve against the light value, so the override redeclares the
 seven colour tokens as `var(--kvk-basis-heading-color)` in those scopes with `:root` in front
-(the pattern this file already uses for the page background).
+inside the two dark blocks this file already has for the page background (with `:root` in
+front to outrank the dark file). The light mapping sits in the file's existing `:root` block.
 
 The board-look list title (`.cn-page-header__title` in `.cn-index-page`) is set by the library at
 28px (0,4,0 specificity) and has no colour of its own; the kvk rule is (1,3,0) and sets 32px plus
