@@ -44,12 +44,18 @@ body:not(#body-login) #header .cn-brand-bar__brand::before {
 	background-repeat: no-repeat;
 	background-origin: content-box, padding-box;
 	background-clip: content-box, padding-box;
-	background-position: left center, right center;
-	background-size: contain, 1px 100%;
+	background-position:
+		left center,
+		right center;
+	background-size:
+		contain,
+		1px 100%;
 }
 
 /* Right to left the divider sits at the other end. */
 body:not(#body-login) #header:dir(rtl) a.thematiq-brand::before,
 body:not(#body-login) #header:dir(rtl) .cn-brand-bar__brand::before {
-	background-position: right center, left center;
+	background-position:
+		right center,
+		left center;
 }

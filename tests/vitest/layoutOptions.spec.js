@@ -212,20 +212,30 @@ describe('the workplace bar logo', () => {
 		const hide = sheet.find((rule) => rule.selector.includes('__emblem'))
 		brandEmblems.forEach((selector) => expect(hide.selector).toContain(selector))
 		expect(hide.decls.display).toEqual({ value: 'none', important: true })
-		const logo = sheet.find((rule) => rule.selector.includes('a.thematiq-brand::before') && !rule.selector.includes('rtl'))
+		const logo = sheet.find(
+			(rule) =>
+				rule.selector.includes('a.thematiq-brand::before')
+				&& !rule.selector.includes('rtl'),
+		)
 		expect(logo.selector).toContain('.cn-brand-bar__brand::before')
-		expect(logo.decls['background-image'].value).toMatch(/^var\(--image-logoheader, var\(--image-logo/)
+		expect(logo.decls['background-image'].value).toMatch(
+			/^var\(--image-logoheader, var\(--image-logo/,
+		)
 		expect(logo.decls['background-size'].value).toMatch(/^contain,/)
 	})
 
 	it('the wordmark sheet holds no colour literal', () => {
-		expect(read('css/header-bar-logo-wordmark.css')).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(/i)
+		expect(read('css/header-bar-logo-wordmark.css')).not.toMatch(
+			/#[0-9a-f]{3,8}\b|rgba?\(/i,
+		)
 	})
 
 	it('none: hides both emblems and draws nothing in their place', () => {
 		const sheet = rules('css/header-bar-logo-none.css')
 		expect(sheet).toHaveLength(1)
-		brandEmblems.forEach((selector) => expect(sheet[0].selector).toContain(selector))
+		brandEmblems.forEach((selector) =>
+			expect(sheet[0].selector).toContain(selector),
+		)
 		expect(read('css/header-bar-logo-none.css')).not.toMatch(/::before/)
 	})
 })
