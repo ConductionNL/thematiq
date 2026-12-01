@@ -44,13 +44,8 @@ and new JSON, as the setup's menu defaults are.
 ## Seeding
 - Configuration bundle: `appMenu.personalPolicy` (export and import, checked by the same rule; a bad value is a bundle
   error).
-<<<<<<< HEAD
 - Token set layout block: not carried. Who may change the menu is governance, not theming; a set switch must not
   silently change what people may do. An install seeds the policy with occ or a bundle instead.
-=======
-- Token set layout block: `layout.menuPersonalPolicy` is applied once by the setup wizard when the set is chosen,
-  like the other layout defaults; an explicit administrator choice wins.
->>>>>>> origin/development
 - occ: `occ config:app:set thematiq menu.personalPolicy --value='{"pinned":"additive"}'` works as is; the read path
   ignores anything that does not pass.
 
