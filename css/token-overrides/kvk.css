@@ -154,6 +154,26 @@
 		center / contain no-repeat;
 }
 
+/* THE TABLE IN A WIDGET (board kvk/LpTeamLead "Termijnen in gevaar"): a white
+   head in 13px 500 muted text over a 1px hairline, body cells at 15px with a
+   1px rule in the page ground colour, 10/12px by 14px padding. Only a table
+   inside a widget card; list pages keep their own table look. */
+#app-content-vue .cn-widget-wrapper .cn-data-table th {
+	padding: 10px 14px !important;
+	border-bottom: 1px solid var(--kvk-basis-color-default-border-subtle) !important;
+	background: var(--color-main-background) !important;
+	color: var(--kvk-basis-color-default-color-subtle) !important;
+	font-size: 13px !important;
+	font-weight: 500 !important;
+}
+
+#app-content-vue .cn-widget-wrapper .cn-data-table td {
+	padding: 12px 14px !important;
+	border-bottom: 1px solid var(--kvk-basis-color-default-bg-subtle) !important;
+	font-size: 15px;
+	vertical-align: top;
+}
+
 /* THE GREETING ON THE PAGE GROUND (board kvk/Dashboard): the date line at
    15px in the muted text colour, then the greeting as a 40px heading in the
    heading face and colour. Only a ground header (`content.ground`) takes it;
