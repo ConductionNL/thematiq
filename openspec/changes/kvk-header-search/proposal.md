@@ -13,14 +13,13 @@ create button (wider than the round plus) runs under it. The brand block's organ
 
 ## What changes
 
-- Generic (css/header-workplace.css): with a written create button
-  (`.thematiq-quick-add--labelled`) the search field stays in the flow of the bar's end, as it
-  already does with pinned apps, so the button and the field never overlap. Only sets that ask for
-  the written button (`--thematiq-quick-add-labelled`, today kvk) are affected.
-- KVK (css/token-overrides/kvk.css): the field is white with a 1px grey edge, 40px, 4px corners,
+- KVK (css/token-overrides/kvk.css): with the written create button the search field stays in the
+  flow of the bar's end, as the shared sheet already lays it out with pinned apps, so the button and
+  the field never overlap (kept in the set's sheet: the shared sheet is on the layout CSS budget
+  every Zuiddrecht page pays). The field is white with a 1px grey edge, 40px, 4px corners,
   up to 420px and right beside the create button; the organisation line 12px, the app name in the
   heading face and colour.
 
-Zuiddrecht has no written create button and keeps its centred field.
+No shared file changes; Zuiddrecht keeps its centred field.
 
 The logo, "Kamer van Koophandel", the pinned apps and the role line are seed configuration (lane KH).
