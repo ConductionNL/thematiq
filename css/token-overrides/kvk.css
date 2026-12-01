@@ -125,3 +125,40 @@ body .cn-look-board {
 	--cn-board-control-radius: 4px;
 	--cn-board-card-radius: 8px;
 }
+
+/* THE DETAIL HEADER (boards kvk/DqCaseSoleProprietorship, kvk/DqCaseAnnualAccounts,
+ * kvk/DqCompany, kvk/PqCompany, kvk/PqContactMoment): the header of a record
+ * page is a white card on the grey page, square, a 1px hairline and a 4px
+ * orange line on top, padded 22px 24px, as the widget cards above. The pills,
+ * the breadcrumb and the step line stand above the name, which is the heading
+ * face in the heading colour at 30px; the stages stay at the card's foot.
+ * The library's board look draws this header on the page ground, so only the
+ * kvk set turns it into a card. Every colour is a token of the set. */
+:is(#content, #content-vue) .cn-look-board .cn-detail-page__header--board {
+	box-sizing: border-box;
+	margin-bottom: 20px;
+	padding: 22px 24px;
+	border: 1px solid var(--color-border);
+	border-top: 4px solid var(--kvk-basis-color-highlight-border-default);
+	border-radius: 0;
+	background-color: var(--color-main-background);
+	box-shadow: none;
+	row-gap: 16px;
+}
+
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board
+	> .cn-detail-page__header-row2 {
+	order: -1;
+	margin-top: 0;
+}
+
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board
+	.cn-detail-page__title {
+	font-family: var(--kvk-basis-heading-font-family);
+	font-size: 30px;
+	color: var(--kvk-basis-heading-color);
+}
