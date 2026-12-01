@@ -303,4 +303,41 @@ describe('the Quick add button', () => {
 		expect(document.querySelector('.thematiq-quick-add')).not.toBeNull()
 		readyState.mockRestore()
 	})
+	it('stays round and unlabelled unless the set asks for a written button', async () => {
+		installState('mail')
+		await loadScript()
+		const button = document.querySelector('.thematiq-quick-add__button')
+		expect(button.getAttribute('aria-label')).toBe('Quick add')
+		expect(document.querySelector('.thematiq-quick-add__label')).toBeNull()
+		expect(document.querySelector('.thematiq-quick-add--labelled')).toBeNull()
+	})
+
+	it('writes the open app create label when the set asks for it', async () => {
+		document.documentElement.style.setProperty('--thematiq-quick-add-labelled', '1')
+		document.body.insertAdjacentHTML(
+			'beforeend',
+			'<div id="content"><div id="app-navigation-vue"><div class="app-navigation-new"><button> Nieuwe  zaak </button></div></div></div>',
+		)
+		try {
+			installState('dossiq')
+			await loadScript()
+			const button = document.querySelector('.thematiq-quick-add__button')
+			expect(button.hasAttribute('aria-label')).toBe(false)
+			expect(button.querySelector('.thematiq-quick-add__label').textContent).toBe('Nieuwe zaak')
+			expect(document.querySelector('.thematiq-quick-add--labelled')).not.toBeNull()
+		} finally {
+			document.documentElement.style.removeProperty('--thematiq-quick-add-labelled')
+		}
+	})
+
+	it('falls back to the menu title when the open app has no create button', async () => {
+		document.documentElement.style.setProperty('--thematiq-quick-add-labelled', '1')
+		try {
+			installState('mail')
+			await loadScript()
+			expect(document.querySelector('.thematiq-quick-add__label').textContent).toBe('Create')
+		} finally {
+			document.documentElement.style.removeProperty('--thematiq-quick-add-labelled')
+		}
+	})
 })
