@@ -73,6 +73,19 @@
 	box-shadow: none !important;
 }
 
+/* The card body runs 22px in from the card's sides and closes 8px above its
+   foot, as the boards pad a widget card (padding 20px 22px 8px; compdiff on
+   kvk/Dashboard measured the text 4px further out and the foot 4px taller).
+   The library pads the body 16px and its list rows indent another 2px, so the
+   set pads 20px inline and 12px at the end. Cards that draw no body padding
+   (chromeless, borderless, flush, a table) keep none. */
+:is(#content, #content-vue)
+	.cn-widget-wrapper:not(.cn-widget-wrapper--chromeless, .cn-widget-wrapper--borderless, .cn-widget-wrapper--flush)
+	> .cn-widget-wrapper__content:not(:has(> .cn-table-container, > .cn-widget-object-table)) {
+	padding-inline: 20px;
+	padding-block-end: 12px;
+}
+
 :is(#content, #content-vue) .cn-widget-wrapper > .cn-widget-wrapper__header {
 	padding: 20px 22px 8px !important;
 	border-bottom: 0 !important;

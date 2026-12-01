@@ -1,0 +1,3 @@
+- [x] kvk.css: body padding-inline 20px, padding-block-end 12px on padded cards
+- [x] stylelint, vitest, eslint
+- [ ] checked live by the kvk-demo compdiff job (Dashboard, LpStart, LpTeamLead)
