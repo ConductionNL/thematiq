@@ -348,3 +348,102 @@ describe('the La Frankendesk login card', () => {
 		)
 	})
 })
+
+describe('the sign-in board details (login-aside-board-details)', () => {
+	afterEach(() => {
+		document.body.innerHTML = ''
+		document.body.removeAttribute('data-thematiq-login-aside')
+		delete global.OCP
+	})
+
+	function boardPage({ checked = true, device = true } = {}) {
+		document.body.innerHTML =
+			'<div class="guest-content"><div id="login"><div class="guest-box login-box">'
+			+ '<div class="login-box__wrapper"><form class="login-form"><fieldset>'
+			+ '<label for="user">Gebruikersnaam</label><input id="user">'
+			+ '<span data-login-form-input-rememberme><input type="checkbox"'
+			+ (checked ? ' checked' : '')
+			+ '><span class="checkbox-content__text">Remember me</span></span>'
+			+ '<button type="submit">Inloggen</button>'
+			+ '</fieldset></form>'
+			+ (device
+				? '<button class="button-vue button-vue--vue-tertiary" id="device"><span class="button-vue__text">Log in with a device</span></button>'
+				: '')
+			+ '</div></div></div></div>'
+			+ '<footer class="guest-box"><p class="info">'
+			+ '<a class="entity-name" href="https://x">KVK</a> – a safe home'
+			+ '</p></footer>'
+	}
+
+	it('unticks Remember me once when the set says off', async () => {
+		boardPage()
+		installState({ rememberDefault: 'off' })
+		await loadScript()
+		const box = document.querySelector('[data-login-form-input-rememberme] input')
+		expect(box.checked).toBe(false)
+		box.click()
+		await new Promise((resolve) => setTimeout(resolve, 0))
+		expect(box.checked).toBe(true)
+	})
+
+	it('leaves Remember me alone without the option', async () => {
+		boardPage()
+		installState({ title: 'Inloggen' })
+		await loadScript()
+		expect(document.querySelector('[data-login-form-input-rememberme] input').checked).toBe(true)
+	})
+
+	it('draws a twin of the device login at the top of the footer that presses it', async () => {
+		boardPage()
+		installState({ deviceLabel: 'Inloggen met een apparaat' })
+		await loadScript()
+		const twin = document.querySelector('footer.guest-box > .thematiq-login-device')
+		expect(twin).not.toBeNull()
+		expect(twin.textContent).toBe('Inloggen met een apparaat')
+		expect(twin.parentNode.firstChild).toBe(twin)
+		const pressed = vi.fn()
+		document.getElementById('device').addEventListener('click', pressed)
+		twin.click()
+		expect(pressed).toHaveBeenCalledTimes(1)
+	})
+
+	it('draws no twin without a device login', async () => {
+		boardPage({ device: false })
+		installState({ title: 'Inloggen' })
+		await loadScript()
+		expect(document.querySelector('.thematiq-login-device')).toBeNull()
+	})
+
+	it('closes the footer line with a link that has no hint', async () => {
+		boardPage()
+		installState({
+			footer: 'KVK · werkplek op Nextcloud',
+			footerLinkLabel: 'Storing en onderhoud',
+			footerLinkUrl: '/status.php',
+		})
+		await loadScript()
+		const info = document.querySelector('footer.guest-box p.info')
+		expect(info.textContent).toBe('KVK · werkplek op Nextcloud · Storing en onderhoud')
+		expect(info.querySelector('a.thematiq-login-footer-hint').getAttribute('href')).toBe('/status.php')
+		expect(document.querySelectorAll('footer.guest-box > p').length).toBe(1)
+	})
+})
+
+describe('the intro heading level', () => {
+	afterEach(() => {
+		document.body.innerHTML = ''
+		delete global.OCP
+	})
+
+	it('is the h1 on a page with a panel and an h2 on the card alone', async () => {
+		page()
+		installState({ title: 'Inloggen op de werkplek', grid: { formSide: 'start', widgets: [] } })
+		await loadScript()
+		expect(document.querySelector('.thematiq-login-intro__title').tagName).toBe('H1')
+
+		page()
+		installState({ title: 'Inloggen bij de werkplek' })
+		await loadScript()
+		expect(document.querySelector('.thematiq-login-intro__title').tagName).toBe('H2')
+	})
+})
