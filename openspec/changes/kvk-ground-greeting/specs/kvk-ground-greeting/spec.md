@@ -17,3 +17,14 @@ set SHALL change.
 - **GIVEN** the zuiddrecht token set is active
 - **WHEN** a ground header renders
 - **THEN** its title stays 32px
+
+### Requirement: The kvk set colours launchpad's greeting heading
+
+While the kvk token set is active, launchpad's title widget in greeting-heading mode SHALL draw its heading in the set's
+heading face and heading colour.
+
+#### Scenario: The KCC page in launchpad
+
+- **GIVEN** the kvk token set is active and the KCC page's title widget has `heading: 'greeting'`
+- **WHEN** a KCC colleague opens launchpad
+- **THEN** the greeting heading is in the heading colour (petrol) and the heading face
