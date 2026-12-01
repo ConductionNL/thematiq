@@ -1213,3 +1213,40 @@ body#body-login:not(#x):not(#y):not(#z) .login-form :is(button[type='submit'], [
 	--thematiq-page-watermark-inset-y: -120px;
 	--thematiq-page-watermark-opacity: 0.06;
 }
+
+/* THE SIGN-IN PAGE'S ALIGNMENT (board kvk/SignIn). Nextcloud centres the
+   guest page's text; the board sets the panel's figure cards and the
+   Werkplek block flush left. */
+body#body-login .thematiq-login-aside :is(.thematiq-login-aside__figure, .thematiq-login-aside__feature) {
+	text-align: start;
+}
+
+/* "Wachtwoord vergeten?" is a wide tertiary button in Nextcloud, its label
+   centred. The board draws a 15px link at the start of the column with a
+   16px chevron in the action colour after it. */
+body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-login-intro]:not(#header) #lost-password {
+	align-self: flex-start !important;
+	width: auto !important;
+	min-width: 0 !important;
+	margin-inline: 0 auto !important;
+	padding-inline: 0 !important;
+}
+
+body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-login-intro]:not(#header) #lost-password .button-vue__wrapper {
+	justify-content: flex-start !important;
+	gap: 6px !important;
+}
+
+body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-login-intro]:not(#header) #lost-password .button-vue__text {
+	font-size: 15px !important;
+}
+
+body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-login-intro]:not(#header) #lost-password .button-vue__wrapper::after {
+	content: '';
+	flex: 0 0 16px;
+	width: 16px;
+	height: 16px;
+	background-color: var(--kvk-basis-color-action-1-color-default);
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z'/%3E%3C/svg%3E")
+		center / contain no-repeat;
+}
