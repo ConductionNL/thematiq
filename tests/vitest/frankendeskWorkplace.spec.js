@@ -396,6 +396,18 @@ describe('the La Frankendesk navigation rows', () => {
 		)
 	})
 
+	it('pads the bar 6px further in, so the logo stands 24px in as board Header', () => {
+		let pad = null
+		CSS.walkRules((rule) => {
+			if (rule.selector.replace(/\s+/g, ' ').trim() === ':root body:not(#body-login) #header') {
+				rule.walkDecls('padding-inline-start', (decl) => {
+					pad = decl.value
+				})
+			}
+		})
+		expect(pad).toBe('20px')
+	})
+
 	it('hangs the seam on the foot after the main list, not under the create button', () => {
 		const selectors = []
 		CSS.walkRules((rule) => {
