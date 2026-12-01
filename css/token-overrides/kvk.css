@@ -446,6 +446,14 @@ body .cn-look-board {
 	box-shadow: inset 0 -3px 0 var(--kvk-basis-color-action-1-bg-default);
 }
 
+/* The other pins in the body ink (#343434), as the board draws them. The
+   set gives the top bar petrol text, and `--color-main-text` resolves to
+   that inside the bar (compdiff kvk-Header: Intranet, Pipelinq and Agenda
+   petrol), so the ink is named by its own token. */
+:root body:not(#x):not(#y) #header .thematiq-app-pins__pin[data-thematiq-pin]:not([aria-current='page']) {
+	color: var(--kvk-basis-color-default-color-default) !important;
+}
+
 /* THE SIDEBAR (board kvk/Sidebar): the app navigation of Dossiq, Pipelinq
    and every other app as the board draws it, measured with ds=kvk:
 
@@ -767,6 +775,10 @@ html {
    right beside the create button. */
 :root body:not(#body-login) #header:has(.thematiq-quick-add--labelled) .header-end {
 	flex-shrink: 1000;
+	/* The board's end: 4px between the create button, the bell, contacts
+	   and the person (compdiff: 6px, the workplace default), and 16px
+	   between the field and the create button (the board's row gap). */
+	gap: 4px;
 	min-width: min-content;
 	padding-inline-start: 16px !important;
 }
@@ -777,7 +789,7 @@ html {
 	min-width: 160px;
 	width: auto;
 	max-width: 420px;
-	margin-inline: 0;
+	margin-inline: 0 12px;
 	contain: inline-size;
 }
 
