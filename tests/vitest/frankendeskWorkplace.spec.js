@@ -135,8 +135,12 @@ describe('La Frankendesk wears its boards', () => {
 			expect(Object.keys(part.label)).toEqual(['nl', 'en'])
 			expect(part.icon).toMatch(/^\s*[Mm][MmLlHhVvCcSsQqTtAaZz0-9.,\s+-]*$/)
 		}
-		for (const value of Object.values(ENTRY.login)) {
-			if (!Array.isArray(value)) {
+		// The SSO button's shield (board SignIn): one SVG path, the same in every language.
+		expect(ENTRY.login.sso_icon).toMatch(
+			/^\s*[Mm][MmLlHhVvCcSsQqTtAaZz0-9.,\s+-]*$/,
+		)
+		for (const [key, value] of Object.entries(ENTRY.login)) {
+			if (!Array.isArray(value) && key !== 'sso_icon') {
 				expect(Object.keys(value)).toEqual(['nl', 'en'])
 			}
 		}
@@ -508,5 +512,45 @@ describe('the La Frankendesk navigation create button', () => {
 		expect(out['font-size']).toBe('15px')
 		expect(out['background-color']).toBe('var(--frankendesk-workplace-button)')
 		expect(out.color).toBe('var(--frankendesk-workplace-button-text)')
+	})
+})
+
+describe('the La Frankendesk today column and tiles', () => {
+	const decls = (suffix) => {
+		const out = {}
+		CSS.walkRules((rule) => {
+			if (rule.selector.replace(/\s+/g, ' ').trim().endsWith(suffix)) {
+				rule.walkDecls((decl) => {
+					out[decl.prop] = decl.value
+				})
+			}
+		})
+		return out
+	}
+
+	it('centres launchpad in a 1280px column, 24px plus the 8px item margin from its sides', () => {
+		const column = decls('#launchpad-app .launchpad-container')
+		expect(column['max-width']).toBe('1280px')
+		expect(column['padding-inline']).toBe('24px')
+		expect(
+			decls('.launchpad-container .grid-stack')['--gs-item-margin-left'],
+		).toBe('8px')
+	})
+
+	it('draws the greeting band without a card inside it', () => {
+		const wrapper = decls(
+			'.grid-stack-item:has(.lp-title-widget__figures) .cn-widget-wrapper',
+		)
+		expect(wrapper.border).toBe('0')
+		expect(wrapper['border-radius']).toBe('0')
+	})
+
+	it('draws the app tiles white under a 1px line with 4px corners', () => {
+		const tile = decls(
+			'#launchpad-app .tile-widget:not(.tile-widget--icon-only)',
+		)
+		expect(tile['--tile-bg-color']).toBe('var(--frankendesk-workplace-card)')
+		expect(tile.border).toBe('1px solid var(--frankendesk-workplace-line)')
+		expect(tile['border-radius']).toBe('4px')
 	})
 })

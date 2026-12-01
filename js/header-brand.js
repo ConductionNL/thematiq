@@ -243,7 +243,7 @@
 	 *
 	 * @param {CSSStyleDeclaration} style The host's computed style.
 	 * @return {string} `slogan` or `name`.
-	 * @spec openspec/changes/brand-caption-slogan/specs/workplace-header-brand/spec.md
+	 * @spec openspec/specs/workplace-header-brand/spec.md
 	 */
 	function captionSource(style) {
 		return style.getPropertyValue('--thematiq-brand-caption').trim() === 'slogan' ? 'slogan' : 'name'
@@ -255,7 +255,7 @@
 	 * @param {HTMLElement} host The host, in the bar.
 	 * @param {CSSStyleDeclaration} style The host's computed style.
 	 * @param {{caption: string, slogan: string}} brand The brand.
-	 * @spec openspec/changes/brand-caption-slogan/specs/workplace-header-brand/spec.md
+	 * @spec openspec/specs/workplace-header-brand/spec.md
 	 */
 	function applyCaptionSource(host, style, brand) {
 		if (brand.slogan === '' || captionSource(style) !== 'slogan') {

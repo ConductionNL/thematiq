@@ -452,6 +452,43 @@ class AppMenuServiceTest extends TestCase {
 	}//end testWhatMayNotBeShownIsDropped()
 
 	/**
+	 * An app may carry a title, picked per language as its description; an
+	 * empty or overlong title is left out and the app keeps its own name.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-group-the-apps-menu
+	 *
+	 * @return void
+	 */
+	public function testAnAppMayCarryATitle(): void {
+		$this->configure(
+			block: [],
+			override: (string)json_encode(
+				[
+					'groups' => [
+						[
+							'title' => 'Apps',
+							'apps'  => [
+								['id' => 'launchpad', 'title' => ['nl' => 'Intranet', 'en' => 'Intranet'], 'description' => 'nieuws'],
+								['id' => 'dossiq', 'title' => ''],
+								['id' => 'files', 'title' => str_repeat('x', 500)],
+							],
+						],
+					],
+				]
+			)
+		);
+
+		$this->assertSame(
+			expected: [
+				['id' => 'launchpad', 'title' => 'Intranet', 'description' => 'nieuws'],
+				['id' => 'dossiq'],
+				['id' => 'files'],
+			],
+			actual: $this->service()->resolveMenu(tokenSet: 'x', language: 'nl')['groups'][0]['apps']
+		);
+	}//end testAnAppMayCarryATitle()
+
+	/**
 	 * With the workplace header the menu is provided and the script loaded;
 	 * without it nothing; a failure is logged.
 	 *

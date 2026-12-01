@@ -900,6 +900,14 @@
 				tile.removeAttribute('data-thematiq-work')
 			}
 			var label = tile.querySelector('.app-item__label')
+			// app-menu-app-title: the configured name replaces the app's own.
+			var title = spot ? text(spot.app, 'title') : ''
+			if (title !== '' && label !== null && label.textContent.trim() !== title) {
+				label.textContent = title
+			}
+			if (title !== '' && tile.hasAttribute('title')) {
+				tile.setAttribute('title', title)
+			}
 			iconOnly(tile, label ? label.textContent.trim() : '', '', !settings.titles)
 			entries.push({
 				key: key,
@@ -1886,8 +1894,31 @@
 	}
 
 	/**
+	 * The name a set or an administrator gave an app in `app_menu` groups
+	 * (`title`), shown instead of the app's own in the menu and the top bar.
+	 *
+	 * @param {object} menu The menu.
+	 * @param {string} key The app id.
+	 * @return {string} The configured name, or the empty string.
+	 * @spec openspec/specs/workplace-layout/spec.md
+	 */
+	function configuredTitle(menu, key) {
+		var groups = Array.isArray(menu.groups) ? menu.groups : []
+		for (var g = 0; g < groups.length; g++) {
+			var apps = Array.isArray(groups[g].apps) ? groups[g].apps : []
+			for (var a = 0; a < apps.length; a++) {
+				if (apps[a] && apps[a].id === key) {
+					return text(apps[a], 'title')
+				}
+			}
+		}
+		return ''
+	}
+
+	/**
 	 * What the top bar needs to draw a pinned entry: Nextcloud's own app
-	 * (`core/apps`) or an external app of the menu.
+	 * (`core/apps`, under its configured name when it has one) or an external
+	 * app of the menu.
 	 *
 	 * @param {object} menu The menu.
 	 * @param {string} key The entry's key.
@@ -1908,7 +1939,7 @@
 		if (app && linkable(app.href) && text(app, 'name') !== '') {
 			return {
 				key: key,
-				name: text(app, 'name'),
+				name: configuredTitle(menu, key) || text(app, 'name'),
 				href: app.href,
 				iconUrl: typeof app.icon === 'string' ? app.icon : '',
 				external: false,
