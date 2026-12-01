@@ -147,7 +147,7 @@ final class LayoutStylesheets {
 	 *
 	 * @return array<int, string> `header-bar-logo-wordmark` or `header-bar-logo-none`; empty for the emblem.
 	 *
-	 * @spec openspec/changes/workplace-bar-logo/specs/workplace-header-brand/spec.md
+	 * @spec openspec/specs/workplace-header-brand/spec.md
 	 */
 	private function barLogoStylesheets(array $resolved): array {
 		if (in_array($resolved['headerStyle'], LayoutOptionValues::WORKPLACE_HEADER_STYLES, true) === false) {

@@ -286,13 +286,15 @@ class LoginCopyService {
 		$copy['divider'] = ($copy['divider'] ?? $l10n->t('or'));
 		$copy += $this->cardDefaults(l10n: $l10n);
 
+		// With the grid's bundle the grid draws the panel and the aside is one of its widgets;
+		// without it js/login-copy.js keeps drawing the aside.
 		$gridShown = (isset($copy['grid']) === true && $this->hasGridBundle() === true);
+		$dropped = 'grid';
 		if ($gridShown === true) {
-			// The grid draws the panel; the aside is one of its widgets now.
-			unset($copy['aside']);
-		} else {
-			unset($copy['grid']);
+			$dropped = 'aside';
 		}
+
+		unset($copy[$dropped]);
 
 		$this->sources->initialState->provideInitialState(self::STATE_KEY, $copy);
 		$this->emitScript();

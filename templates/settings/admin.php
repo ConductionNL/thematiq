@@ -923,7 +923,7 @@ if ($_['mockUi'] === true) {
 			</div>
 
 			<!-- Which logo the brand block at the start of the workplace bar draws
-			     (openspec/changes/workplace-bar-logo). An empty value follows the theme. -->
+			     (openspec/specs/workplace-header-brand). An empty value follows the theme. -->
 			<div class="nldesign-option">
 				<label for="thematiq-workplace-bar-logo">
 					<?php p($l->t('Logo in the workplace top bar')); ?>

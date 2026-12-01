@@ -8,7 +8,8 @@ item: it is the fixed column of #2428 (`formSide` `start` or `end`, width
 away. The widgets are placed on a 12-column `CnWidgetGrid` inside the panel (the
 `aside.thematiq-login-aside` of #2428, its inner box now `.thematiq-login-grid`; the body carries
 `data-thematiq-login-grid` with the form's side). Below 1024px the panel is hidden, as #2428 hid
-the aside; 9b revisits that for a notice, which must stay visible on a phone.
+the aside, unless it holds a widget of 9b (text, notice, links, image, contact): then it follows the
+form in one column, without the figures and the feature block, so a notice reaches a phone too.
 
 ### D2 CnWidgetGrid with `host="public"`
 nextcloud-vue's `CnWidgetGrid` renders a read-only CSS grid by default and a GridStack grid with
