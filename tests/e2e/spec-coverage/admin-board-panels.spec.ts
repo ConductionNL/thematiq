@@ -65,7 +65,8 @@ const PANELS: Array<{
 	{
 		task: '3.6',
 		hash: 'dark',
-		trigger: '#nldesign-settings a.thematiq-card__link[href="#dark"]',
+		// The Dark variant card's button since TqAdminFonts (#2392).
+		trigger: '#nldesign-settings a.button[href="#dark"]',
 		from: 'typography',
 		url: 'dark',
 		title: 'Dark variant',
