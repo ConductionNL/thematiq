@@ -321,4 +321,36 @@ describe('pinned apps in the top bar', () => {
 		expect(pinned()).toEqual(['deck', 'mail'])
 		expect(document.activeElement.getAttribute('data-thematiq-pin')).toBe('mail')
 	})
+
+	it('re-folds when a pin changes size, not only when the row does', async () => {
+		const observed = []
+		let callback = null
+		global.ResizeObserver = class {
+			constructor(cb) {
+				callback = cb
+			}
+
+			observe(el) {
+				observed.push(el)
+			}
+
+			disconnect() {
+				observed.length = 0
+			}
+		}
+		page()
+		installState({ labels: LABELS, order: [], pins: ['deck', 'mail'] })
+		await loadScript()
+
+		const pins = Array.from(bar().querySelectorAll('a[data-thematiq-pin]'))
+		expect(observed).toContain(bar())
+		pins.forEach((a) => expect(observed).toContain(a))
+
+		// A web font narrows the pins: their own sizes change, the clamped
+		// row's does not; the fold runs again and writes the new row width.
+		pins.forEach((a) => Object.defineProperty(a, 'offsetWidth', { value: 60, configurable: true }))
+		callback([{ target: pins[1] }])
+		expect(bar().style.width).toBe('120px')
+		delete global.ResizeObserver
+	})
 })

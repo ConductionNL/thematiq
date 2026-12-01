@@ -2160,10 +2160,24 @@
 					bar.wired = true
 					wirePins(menu, bar, el)
 					if (typeof ResizeObserver === 'function') {
-						new ResizeObserver(function () {
+						bar.sizes = new ResizeObserver(function () {
 							bar.fold()
-						}).observe(el)
+						})
 					}
+				}
+				// The row and every pin: a pin that narrows once the web font
+				// has loaded leaves the row's size alone when the bar was too
+				// narrow already, so only the pin's own size tells the fold
+				// that the width the row asked for is stale.
+				if (bar.sizes) {
+					bar.sizes.disconnect()
+					bar.sizes.observe(el)
+					Array.prototype.forEach.call(
+						el.querySelectorAll(':scope > a[data-thematiq-pin]'),
+						function (a) {
+							bar.sizes.observe(a)
+						},
+					)
 				}
 				bar.fold()
 			},
