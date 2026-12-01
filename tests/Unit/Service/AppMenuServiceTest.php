@@ -513,6 +513,58 @@ class AppMenuServiceTest extends TestCase {
 	}//end testAnAppMayCarryATitle()
 
 	/**
+	 * app-menu-app-icons: the set's icons survive an administrator's groups,
+	 * the administrator's win app by app, and anything that is not path data,
+	 * not an app id or a stroke out of range is dropped.
+	 *
+	 * @spec openspec/changes/app-menu-app-icons/specs/workplace-layout/spec.md#requirement-a-token-set-may-give-an-app-its-own-icon-in-the-apps-menu
+	 *
+	 * @return void
+	 */
+	public function testAnAppMayCarryItsOwnIcon(): void {
+		$this->configure(
+			block: [
+				'app_icons' => [
+					'files'     => ['path' => 'M3 6h18v12H3z', 'stroke' => 1.6],
+					'calendar'  => ['path' => 'M4 5h16v15H4z'],
+					'Bad-Id'    => ['path' => 'M0 0h1'],
+					'mail'      => ['path' => '<script>'],
+					'spreed'    => ['path' => 'M1 1h2', 'stroke' => 9],
+					'contacts'  => 'M1 1h2',
+				],
+			],
+			override: (string)json_encode(
+				[
+					'groups'    => [['title' => 'Apps', 'apps' => [['id' => 'files']]]],
+					'app_icons' => ['calendar' => ['path' => 'M1 1h22', 'stroke' => 2]],
+				]
+			)
+		);
+
+		$this->assertSame(
+			expected: [
+				'calendar' => ['path' => 'M1 1h22', 'stroke' => 2.0],
+				'files'    => ['path' => 'M3 6h18v12H3z', 'stroke' => 1.6],
+				'spreed'   => ['path' => 'M1 1h2'],
+			],
+			actual: $this->service()->resolveMenu(tokenSet: 'x', language: 'nl')['appIcons']
+		);
+	}//end testAnAppMayCarryItsOwnIcon()
+
+	/**
+	 * Without `app_icons` the page state carries no `appIcons`.
+	 *
+	 * @spec openspec/changes/app-menu-app-icons/specs/workplace-layout/spec.md#requirement-a-token-set-may-give-an-app-its-own-icon-in-the-apps-menu
+	 *
+	 * @return void
+	 */
+	public function testWithoutIconsTheStateCarriesNone(): void {
+		$this->configure(block: ['hint' => 'Hint']);
+
+		$this->assertArrayNotHasKey(key: 'appIcons', array: $this->service()->resolveMenu(tokenSet: 'x', language: 'nl'));
+	}//end testWithoutIconsTheStateCarriesNone()
+
+	/**
 	 * With the workplace header the menu is provided and the script loaded;
 	 * without it nothing; a failure is logged.
 	 *
