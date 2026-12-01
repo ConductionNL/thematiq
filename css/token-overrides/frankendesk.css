@@ -110,6 +110,7 @@
 	--frankendesk-workplace-chip-text: #303040;
 	--frankendesk-workplace-active: #eef1fa;
 	--frankendesk-workplace-seam: rgba(72, 68, 173, 0.45);
+	--frankendesk-workplace-nav-seam: rgba(72, 68, 173, 0.35);
 	--frankendesk-workplace-button: #4844ad;
 	--frankendesk-workplace-button-hover: #36347d;
 	--frankendesk-workplace-button-text: #ffffff;
@@ -170,6 +171,7 @@
 		--frankendesk-workplace-chip-text: #e4e4ec;
 		--frankendesk-workplace-active: #33316b;
 		--frankendesk-workplace-seam: rgba(190, 197, 240, 0.5);
+		--frankendesk-workplace-nav-seam: rgba(190, 197, 240, 0.5);
 		--frankendesk-workplace-shadow: rgba(0, 0, 0, 0.3);
 		--lasuite--contextuals--background--surface--tertiary: #1b1b23;
 		--lasuite--contextuals--background--surface--primary: #25252f;
@@ -216,6 +218,7 @@
 	--frankendesk-workplace-chip-text: #e4e4ec;
 	--frankendesk-workplace-active: #33316b;
 	--frankendesk-workplace-seam: rgba(190, 197, 240, 0.5);
+	--frankendesk-workplace-nav-seam: rgba(190, 197, 240, 0.5);
 	--frankendesk-workplace-shadow: rgba(0, 0, 0, 0.3);
 	--lasuite--contextuals--background--surface--tertiary: #1b1b23;
 	--lasuite--contextuals--background--surface--primary: #25252f;
@@ -630,14 +633,40 @@
 	background-color: var(--frankendesk-workplace-button-hover) !important;
 }
 
-/* The seam above the navigation's foot (Help, Settings). */
+/* The seam above the navigation's foot (Help, Settings), as board Sidebar
+ * draws it: 2px dashed in the violet at 35%, 12px clear above and under it,
+ * 10px in from the sides of the rows. */
 :is(#content, #content-vue)
 	#app-navigation-vue
 	.app-navigation__body
-	+ :not(:empty) {
-	margin-top: 8px;
-	padding-top: 8px;
-	border-top: 2px dashed var(--frankendesk-workplace-seam);
+	+ :not(:empty)::before {
+	content: '';
+	display: block;
+	margin: 12px 10px;
+	border-top: 2px dashed var(--frankendesk-workplace-nav-seam);
+}
+
+/* The navigation's rhythm as board Sidebar draws it: rows 2px apart (the
+ * light workplace layout sets 1px) and a caption 22px under the group above
+ * it (the layout sets 18px); a caption that opens the list keeps no gap. */
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	.app-navigation-entry-wrapper
+	+ .app-navigation-entry-wrapper {
+	margin-top: 2px;
+}
+
+:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-caption {
+	margin-top: 22px;
+}
+
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	:is(.app-navigation__body, .app-navigation-list)
+	> .app-navigation-caption:first-child {
+	margin-top: 0;
 }
 
 /* The widgets: flat white cards with a hairline, 4px corners, no shadow
