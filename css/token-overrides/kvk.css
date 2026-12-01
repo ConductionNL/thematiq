@@ -94,6 +94,37 @@
 #content #app-content-vue .cn-widget-wrapper .cn-widget-wrapper__header-link {
 	font-size: 14px;
 	font-weight: 500;
+	color: var(--kvk-basis-color-action-2-color-default);
+}
+
+/* THE NEXTCLOUD DASHBOARD CARDS (board kvk/Dashboard): the page that greets on
+   the page ground draws its card titles at 18px, not 20px, and closes each
+   header link on a 14px chevron in the action colour. Scoped to a launchpad
+   page holding a ground header, so kvk/LpStart and kvk/LpTeamLead keep 20px
+   titles and plain links. */
+#launchpad-app:has(.cn-header-widget--ground) .cn-widget-wrapper .cn-widget-wrapper__title.cn-widget-wrapper__title {
+	font-size: 18px !important;
+}
+
+#launchpad-app:has(.cn-header-widget--ground)
+	.cn-widget-wrapper
+	.cn-widget-wrapper__header-link:not(.cn-widget-wrapper__header-link--footer) {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 0;
+}
+
+#launchpad-app:has(.cn-header-widget--ground)
+	.cn-widget-wrapper
+	.cn-widget-wrapper__header-link:not(.cn-widget-wrapper__header-link--footer)::after {
+	content: '';
+	flex: none;
+	width: 14px;
+	height: 14px;
+	background-color: var(--kvk-basis-color-action-1-color-default);
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z'/%3E%3C/svg%3E")
+		center / contain no-repeat;
 }
 
 /* THE GREETING ON THE PAGE GROUND (board kvk/Dashboard): the date line at
