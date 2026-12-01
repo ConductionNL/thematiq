@@ -558,7 +558,10 @@ body .cn-look-board {
 
 /* The footer rows (help, Advanced) keep a 4px corner, and Advanced is drawn
    as an entry: its 20px icon 10px in, the label 12px after it. */
-:is(#content, #content-vue) #app-navigation-vue .cn-app-nav__footer-list :is(.app-navigation-entry, .app-navigation-entry-link) {
+/* The row compdiff and the eye read is the entry's wrapper (li) or, with a
+   single footer entry, the list itself: all of them carry the corner. */
+:is(#content, #content-vue) #app-navigation-vue .cn-app-nav__footer-list,
+:is(#content, #content-vue) #app-navigation-vue .cn-app-nav__footer-list :is(li, .app-navigation-entry, .app-navigation-entry-link) {
 	border-radius: 4px !important;
 }
 
@@ -1045,6 +1048,9 @@ body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-sso]:not(#hea
 }
 
 body#body-login:not(#x):not(#y):not(#z) .login-form :is(button[type='submit'], [data-login-form-submit]) {
+	/* NL Design paints every descendant of a primary button (the wrapper the
+	   label inherits from included) with this token, white by default. */
+	--nldesign-component-button-primary-action-color: var(--kvk-basis-color-action-1-color-default) !important;
 	--nldesign-color-on-surface: var(--kvk-basis-color-action-1-color-default);
 
 	height: 50px !important;
@@ -1058,6 +1064,7 @@ body#body-login:not(#x):not(#y):not(#z) .login-form :is(button[type='submit'], [
 }
 
 body#body-login:not(#x):not(#y):not(#z) .login-form :is(button[type='submit'], [data-login-form-submit]):hover {
+	--nldesign-component-button-primary-action-color: var(--kvk-basis-color-action-1-color-hover) !important;
 	border-color: var(--kvk-basis-color-action-1-border-hover) !important;
 	background-color: var(--kvk-basis-color-action-1-bg-subtle) !important;
 	color: var(--kvk-basis-color-action-1-color-hover) !important;
