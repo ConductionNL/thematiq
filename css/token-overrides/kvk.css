@@ -729,6 +729,58 @@ html {
 	height: 28px;
 }
 
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu][data-thematiq-icon-colour] > a.app-item[data-thematiq-work] .app-item__circle {
+	background: transparent;
+	color: var(--kvk-basis-color-highlight-bg-default);
+}
+
+/* The title row with the drag hint beside it, and the footer: "Appmenu
+   instellen" as a link closed by a chevron in the action colour, the count
+   on the other end, over a 1px grey rule (the set's app_menu block turns
+   both on). */
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__title-hint,
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__count {
+	color: var(--kvk-basis-color-default-color-subtle);
+}
+
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__title-row[data-thematiq-hint-place='title'] h2.thematiq-app-menu__apps-title {
+	margin: 0 !important;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__footer {
+	margin-block-start: 6px;
+	padding-block-start: 12px;
+	border-top: 1px solid var(--kvk-basis-color-default-border-subtle);
+	font-size: 14px;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__settings {
+	min-height: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: var(--nldesign-color-link, var(--color-primary-element));
+	font-weight: 500;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__settings:hover {
+	text-decoration: underline;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__settings > svg {
+	display: none;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__settings::after {
+	content: '';
+	flex: none;
+	width: 16px;
+	height: 16px;
+	background-color: var(--kvk-basis-color-action-1-bg-default);
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z'/%3E%3C/svg%3E")
+		center / contain no-repeat;
+}
+
 /* THE HEADINGS (every kvk board): the heading face, Ciutadella, in petrol.
  * Ciutadella is a licensed face that thematiq does not ship: the set's stack
  * names it first and falls back to Roboto, so a workplace whose admin uploads
