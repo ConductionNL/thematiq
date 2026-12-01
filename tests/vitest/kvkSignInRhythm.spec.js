@@ -4,7 +4,7 @@
  *
  * The KVK sign-in form keeps board kvk/SignIn's vertical rhythm and type.
  *
- * @spec openspec/changes/kvk-signin-rhythm/specs/kvk-token-set/spec.md
+ * @spec openspec/specs/kvk-token-set/spec.md
  */
 import fs from 'node:fs'
 import path from 'node:path'

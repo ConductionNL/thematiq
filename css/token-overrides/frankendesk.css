@@ -110,6 +110,7 @@
 	--frankendesk-workplace-chip-text: #303040;
 	--frankendesk-workplace-active: #eef1fa;
 	--frankendesk-workplace-seam: rgba(72, 68, 173, 0.45);
+	--frankendesk-workplace-nav-seam: rgba(72, 68, 173, 0.35);
 	--frankendesk-workplace-button: #4844ad;
 	--frankendesk-workplace-button-hover: #36347d;
 	--frankendesk-workplace-button-text: #ffffff;
@@ -170,6 +171,7 @@
 		--frankendesk-workplace-chip-text: #e4e4ec;
 		--frankendesk-workplace-active: #33316b;
 		--frankendesk-workplace-seam: rgba(190, 197, 240, 0.5);
+		--frankendesk-workplace-nav-seam: rgba(190, 197, 240, 0.5);
 		--frankendesk-workplace-shadow: rgba(0, 0, 0, 0.3);
 		--lasuite--contextuals--background--surface--tertiary: #1b1b23;
 		--lasuite--contextuals--background--surface--primary: #25252f;
@@ -216,6 +218,7 @@
 	--frankendesk-workplace-chip-text: #e4e4ec;
 	--frankendesk-workplace-active: #33316b;
 	--frankendesk-workplace-seam: rgba(190, 197, 240, 0.5);
+	--frankendesk-workplace-nav-seam: rgba(190, 197, 240, 0.5);
 	--frankendesk-workplace-shadow: rgba(0, 0, 0, 0.3);
 	--lasuite--contextuals--background--surface--tertiary: #1b1b23;
 	--lasuite--contextuals--background--surface--primary: #25252f;
@@ -630,14 +633,40 @@
 	background-color: var(--frankendesk-workplace-button-hover) !important;
 }
 
-/* The seam above the navigation's foot (Help, Settings). */
+/* The seam above the navigation's foot (Help, Settings), as board Sidebar
+ * draws it: 2px dashed in the violet at 35%, 12px clear above and under it,
+ * 10px in from the sides of the rows. */
 :is(#content, #content-vue)
 	#app-navigation-vue
 	.app-navigation__body
-	+ :not(:empty) {
-	margin-top: 8px;
-	padding-top: 8px;
-	border-top: 2px dashed var(--frankendesk-workplace-seam);
+	+ :not(:empty)::before {
+	content: '';
+	display: block;
+	margin: 12px 10px;
+	border-top: 2px dashed var(--frankendesk-workplace-nav-seam);
+}
+
+/* The navigation's rhythm as board Sidebar draws it: rows 2px apart (the
+ * light workplace layout sets 1px) and a caption 22px under the group above
+ * it (the layout sets 18px); a caption that opens the list keeps no gap. */
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	.app-navigation-entry-wrapper
+	+ .app-navigation-entry-wrapper {
+	margin-top: 2px;
+}
+
+:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-caption {
+	margin-top: 22px;
+}
+
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	:is(.app-navigation__body, .app-navigation-list)
+	> .app-navigation-caption:first-child {
+	margin-top: 0;
 }
 
 /* The widgets: flat white cards with a hairline, 4px corners, no shadow
@@ -751,6 +780,54 @@
 	background-color: var(--frankendesk-workplace-active);
 	color: var(--frankendesk-workplace-link) !important;
 	font-weight: 600;
+}
+
+/* Board Header (design-system #1295): the pinned apps' names in the body
+ * text, the open one violet on the light violet; the search field's
+ * magnifier and placeholder in the muted grey. */
+:root body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-pin]:not([aria-current='page']) {
+	color: var(--frankendesk-workplace-text);
+}
+
+:root body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-pin][aria-current='page'] {
+	background: var(--frankendesk-workplace-active);
+	color: var(--frankendesk-workplace-link);
+}
+
+:root body:not(#body-login) #header .unified-search-menu :is(.unified-search-input__icon, .unified-search-input__label) {
+	color: var(--frankendesk-workplace-muted) !important;
+}
+
+/* The bell carries the number of unread notifications (js/header-bell.js
+ * reads `--thematiq-bell-count`) in an 18px violet badge with white 11px
+ * figures, 6px from the button's top right corner. */
+html {
+	--thematiq-bell-count: 1;
+}
+
+:root body:not(#body-login) #header #notifications .header-menu__trigger:has(.notification__dot)::after {
+	top: 6px;
+	right: 6px;
+	width: 18px;
+	height: 18px;
+	box-sizing: border-box;
+	border: 0;
+	border-radius: 9px;
+	background-color: var(--frankendesk-workplace-button);
+}
+
+:root body:not(#body-login) #header #notifications .header-menu__trigger[data-thematiq-bell-count]:has(.notification__dot)::after {
+	content: attr(data-thematiq-bell-count);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: auto;
+	min-width: 18px;
+	padding: 0 5px;
+	color: var(--frankendesk-workplace-button-text);
+	font-size: 11px;
+	font-weight: 500;
+	line-height: 18px;
 }
 
 /* ---------------------------------------------------------------- */
