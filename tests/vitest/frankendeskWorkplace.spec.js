@@ -22,6 +22,7 @@
  * @spec openspec/changes/frankendesk-card-title-weight/specs/frankendesk-token-set/spec.md
  * @spec openspec/changes/frankendesk-widget-geometry/specs/frankendesk-token-set/spec.md
  * @spec openspec/changes/frankendesk-nav-rows/specs/frankendesk-token-set/spec.md
+ * @spec openspec/changes/frankendesk-sidebar-rhythm/specs/frankendesk-token-set/spec.md
  * @spec openspec/changes/frankendesk-header-parts/specs/frankendesk-token-set/spec.md
  * @spec openspec/changes/frankendesk-cases-table/specs/frankendesk-token-set/spec.md
  * @spec openspec/changes/frankendesk-today-band/specs/frankendesk-token-set/spec.md
@@ -365,6 +366,34 @@ describe('the La Frankendesk navigation rows', () => {
 			) || []
 		).length
 		expect(count).toBe(3)
+	})
+
+	it('spaces rows 2px and a caption 22px, as board Sidebar', () => {
+		expect(
+			decls('.app-navigation-entry-wrapper + .app-navigation-entry-wrapper')[
+				'margin-top'
+			],
+		).toBe('2px')
+		expect(
+			decls('#app-navigation-vue .app-navigation-caption')['margin-top'],
+		).toBe('22px')
+		expect(decls('> .app-navigation-caption:first-child')['margin-top']).toBe(
+			'0',
+		)
+	})
+
+	it('draws the foot seam 10px in, 12px clear, in the violet at 35%', () => {
+		const seam = decls('+ :not(:empty)::before')
+		expect(seam.margin).toBe('12px 10px')
+		expect(seam['border-top']).toBe(
+			'2px dashed var(--frankendesk-workplace-nav-seam)',
+		)
+		expect(LIGHT['--frankendesk-workplace-nav-seam']).toBe(
+			'rgba(72, 68, 173, 0.35)',
+		)
+		expect(MEDIA_DARK['--frankendesk-workplace-nav-seam']).toBe(
+			CHOSEN_DARK['--frankendesk-workplace-nav-seam'],
+		)
 	})
 })
 
