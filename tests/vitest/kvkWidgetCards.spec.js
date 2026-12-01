@@ -60,9 +60,9 @@ describe('kvk widget cards', () => {
 	})
 
 	it('draws 18px card titles on a page that greets as its heading, also via launchpad\'s title widget', () => {
-		const scoped = declsFor(kvk, /:has\([^)]*\.lp-title-widget--greeting-heading[^)]*\) \.cn-widget-wrapper$/)
+		const scoped = declsFor(kvk, /:has\([^)]*\.lp-title-widget--greeting-heading[^)]*\):not\(:has\(\.lp-title-widget__figures\)\) \.cn-widget-wrapper$/)
 		expect(scoped['--cn-widget-title-size']).toBe('18px')
-		const ground = declsFor(kvk, /:has\([^)]*\.cn-header-widget--ground[^)]*\) \.cn-widget-wrapper$/)
+		const ground = declsFor(kvk, /:has\([^)]*\.cn-header-widget--ground[^)]*\):not\(:has\(\.lp-title-widget__figures\)\) \.cn-widget-wrapper$/)
 		expect(ground['--cn-widget-title-size']).toBe('18px')
 	})
 
@@ -71,6 +71,10 @@ describe('kvk widget cards', () => {
 		expect(rule['border-top']).toBe('1px solid var(--kvk-basis-color-default-bg-subtle)')
 		expect(rule['margin-inline']).toBe('20px')
 		expect(rule['padding-inline']).toBe('0')
+	})
+
+	it('leaves a title with figures (the kvk/LpStart band) at 20px card titles', () => {
+		expect(declsFor(kvk, /^#launchpad-app:has\([^)]*\) \.cn-widget-wrapper$/)['--cn-widget-title-size']).toBeUndefined()
 	})
 
 	it('names no colour literal in the widget rules', () => {
