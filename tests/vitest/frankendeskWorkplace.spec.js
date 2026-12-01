@@ -395,6 +395,33 @@ describe('the La Frankendesk navigation rows', () => {
 			CHOSEN_DARK['--frankendesk-workplace-nav-seam'],
 		)
 	})
+
+	it('hangs the seam on the foot after the main list, not under the create button', () => {
+		const selectors = []
+		CSS.walkRules((rule) => {
+			if (rule.selector.includes('+ :not(:empty)::before')) {
+				selectors.push(rule.selector.replace(/\s+/g, ' '))
+			}
+		})
+		expect(selectors).toHaveLength(1)
+		expect(selectors[0]).toContain('.app-navigation__list + :not(:empty)::before')
+		expect(selectors[0]).not.toContain('.app-navigation__body')
+	})
+
+	it('insets the create button and the rows 14px, as board Sidebar', () => {
+		expect(decls('.cn-app-nav__primary-action').padding).toBe(
+			'20px 14px 14px',
+		)
+		const lists = decls(':is(.app-navigation__list, .cn-app-nav__footer-list)')
+		expect(lists.padding).toBe('8px 14px')
+		expect(lists.gap).toBe('0')
+		expect(decls('#app-navigation-vue .cn-app-nav__footer-list')['padding-top']).toBe(
+			'0',
+		)
+		expect(decls('.app-navigation-caption__name')['padding-inline']).toBe(
+			'10px 0',
+		)
+	})
 })
 
 describe('the La Frankendesk header parts', () => {
