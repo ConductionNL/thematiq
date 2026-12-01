@@ -6,6 +6,7 @@
  * a white head in 13px 500 muted text, 15px body cells, set tokens only.
  *
  * @spec openspec/changes/kvk-widget-table/specs/kvk-widget-table/spec.md
+ * @spec openspec/changes/kvk-row-mark/specs/kvk-row-mark/spec.md
  */
 
 import fs from 'node:fs'
@@ -51,6 +52,15 @@ describe('kvk widget table', () => {
 			}
 		})
 		expect(kvk).not.toMatch(/\.cn-widget-wrapper \.cn-data-table th\s*\{/)
+	})
+
+	it('opens a row mark at the card edge and the text 12px after it', () => {
+		const mark = declsFor(kvk, '#app-content-vue .cn-widget-wrapper .cn-data-table td:has(.cn-cell-renderer__mark)')
+		const next = declsFor(kvk, '#app-content-vue .cn-widget-wrapper .cn-data-table td:has(.cn-cell-renderer__mark) + td')
+		expect(mark['padding-inline']).toBe('0')
+		expect(mark.width).toBe('4px')
+		expect(next['padding-inline-start']).toBe('12px')
+		expect(cell.padding).toBe('12px 14px')
 	})
 
 	it('leaves the zuiddrecht overrides alone', () => {

@@ -210,6 +210,18 @@
 	vertical-align: top;
 }
 
+/* A ROW MARK (nextcloud-vue `widget: "mark"`, board kvk/Dashboard list cards):
+   the 4px bar opens the row at the card body's edge, and the row's text
+   follows 12px after it, as the board's row gap. */
+#app-content-vue .cn-widget-wrapper .cn-data-table td:has(.cn-cell-renderer__mark) {
+	width: 4px;
+	padding-inline: 0 !important;
+}
+
+#app-content-vue .cn-widget-wrapper .cn-data-table td:has(.cn-cell-renderer__mark) + td {
+	padding-inline-start: 12px !important;
+}
+
 /* THE GREETING AS THE HEADING (board kvk/Dashboard): the date line at 15px
    in the muted text colour, then the greeting as a 40px heading in the
    heading face and colour. Launchpad draws it with its title widget in
