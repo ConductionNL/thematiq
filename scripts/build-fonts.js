@@ -634,13 +634,33 @@ const FAMILIES = [
  * Bundled typefaces whose `@font-face` lives in another stylesheet, listed here
  * so the licence notice beside the binaries still names them.
  *
- * Empty since IBM Plex Mono moved into FAMILIES for the esdoornveen set. It
- * used to sit here because only `css/fonts-conduction.css`, a layer no design
+ * Holds Roboto Medium, which only the kvk override declares. IBM Plex Mono
+ * sat here until it moved into FAMILIES for the esdoornveen set, because only
+ * `css/fonts-conduction.css`, a layer no design
  * system linked (retired on 12 Oct 2026), declared it: generating the notice from the emitting table
  * alone had dropped it from `css/fonts/OFL.txt`. Keep the table for the next
  * family in that position.
  */
-const NOTICE_ONLY = []
+const NOTICE_ONLY = [
+	{
+		// Roboto Medium: the kvk set's own override (css/token-overrides/kvk.css)
+		// declares this face, so it reaches no other set that names Roboto.
+		family: 'Roboto',
+		spdx: 'OFL-1.1',
+		copyright:
+			'2011 The Roboto Project Authors (https://github.com/googlefonts/roboto-classic)',
+		upstream: '@fontsource/roboto 5.3.0',
+		faces: [
+			{
+				weight: 500,
+				style: 'normal',
+				local: 'Roboto Medium',
+				file: 'roboto-latin-500-normal',
+				formats: ['woff2'],
+			},
+		],
+	},
+]
 
 /**
  * The notice file each licence's bundled families are named in, beside the
@@ -804,7 +824,10 @@ function renderNotice(dir, spdx, notice) {
 		if (ships === false) {
 			continue
 		}
-		lines.push(`${family.family}: Copyright ${family.copyright}`)
+		const line = `${family.family}: Copyright ${family.copyright}`
+		if (lines.includes(line) === false) {
+			lines.push(line)
+		}
 	}
 
 	return lines.join('\n') + '\n\n' + current.slice(index)
