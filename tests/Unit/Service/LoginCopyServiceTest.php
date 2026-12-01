@@ -219,6 +219,36 @@ class LoginCopyServiceTest extends TestCase {
 	}//end testZuiddrechtWordsTheLoginActionsInEnglish()
 
 	/**
+	 * The shipped KVK copy, in Dutch and English, as board kvk/SignIn writes it.
+	 *
+	 * @spec openspec/changes/kvk-login-copy/specs/workplace-layout/spec.md
+	 *
+	 * @return void
+	 */
+	public function testKvkShipsTheSignInBoardsCopy(): void {
+		$manifest = json_decode((string)file_get_contents(__DIR__ . '/../../../token-sets.json'), true);
+		$entry = array_values(array_filter($manifest, fn (array $set) => $set['id'] === 'kvk'))[0];
+		$this->configure(login: $entry['login']);
+
+		$copy = $this->service()->resolveCopy(tokenSet: 'kvk', language: 'nl');
+
+		$this->assertSame(expected: 'Inloggen op de werkplek', actual: $copy['title']);
+		$this->assertSame(
+			expected: 'Voor medewerkers van KVK. Log in met je KVK-account, dan sta je direct in je werkvoorraad.',
+			actual: $copy['subtitle']
+		);
+		$this->assertSame(expected: 'Inloggen met je KVK-account', actual: $copy['ssoLabel']);
+		$this->assertSame(expected: 'of', actual: $copy['divider']);
+		$this->assertSame(expected: 'Onthoud mij op dit apparaat', actual: $copy['rememberLabel']);
+		$this->assertSame(expected: 'Inloggen met een apparaat', actual: $copy['deviceLabel']);
+		$this->assertSame(expected: 'KVK · werkplek op Nextcloud', actual: $copy['footer']);
+
+		$english = $this->service()->resolveCopy(tokenSet: 'kvk', language: 'en');
+		$this->assertSame(expected: 'Sign in to the workplace', actual: $english['title']);
+		$this->assertSame(expected: 'Sign in with your KVK account', actual: $english['ssoLabel']);
+	}//end testKvkShipsTheSignInBoardsCopy()
+
+	/**
 	 * A language map picks the request's language, then its primary subtag;
 	 * a language it does not name gets nothing, so Nextcloud's words stay.
 	 *
