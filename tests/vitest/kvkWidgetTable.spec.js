@@ -54,12 +54,11 @@ describe('kvk widget table', () => {
 		expect(kvk).not.toMatch(/\.cn-widget-wrapper \.cn-data-table th\s*\{/)
 	})
 
-	it('opens a row mark at the card edge and the text 12px after it', () => {
-		const mark = declsFor(kvk, '#app-content-vue .cn-widget-wrapper .cn-data-table td:has(.cn-cell-renderer__mark)')
-		const next = declsFor(kvk, '#app-content-vue .cn-widget-wrapper .cn-data-table td:has(.cn-cell-renderer__mark) + td')
-		expect(mark['padding-inline']).toBe('0')
-		expect(mark.width).toBe('4px')
-		expect(next['padding-inline-start']).toBe('12px')
+	it('keeps a marked first cell clear of its row mark', () => {
+		const marked = declsFor(kvk, '#app-content-vue .cn-widget-wrapper .cn-data-table td.cn-table-col--marked')
+		expect(marked['padding-inline-start']).toBe('calc(var(--cn-row-mark-width, 4px) + var(--cn-row-mark-gap, 12px))')
+		expect(marked['--cn-row-mark-inset']).toBe('12px')
+		expect(kvk).not.toContain('cn-cell-renderer__mark')
 		expect(cell.padding).toBe('12px 14px')
 	})
 

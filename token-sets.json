@@ -1979,6 +1979,12 @@
 				"nl": "KVK · werkplek op Nextcloud",
 				"en": "KVK · workplace on Nextcloud"
 			},
+			"footer_link_label": {
+				"nl": "Storing en onderhoud",
+				"en": "Outages and maintenance"
+			},
+			"footer_link_url": "/status.php",
+			"remember_default": "off",
 			"aside": {
 				"figures": [
 					{

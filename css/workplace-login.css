@@ -628,6 +628,12 @@ body#body-login
 	display: none !important;
 }
 
+/* A footer link without a hint closes the footer line, in the link colour. */
+body#body-login footer.guest-box p.info a.thematiq-login-footer-hint {
+	color: var(--nldesign-color-link, var(--color-primary-element)) !important;
+	text-decoration: underline !important;
+}
+
 /* The footer hint, a second line under the footer. */
 body#body-login footer.guest-box p.thematiq-login-footer-hint {
 	margin-top: 4px;
@@ -779,6 +785,12 @@ body#body-login .guest-content .body-login-container {
 		var(--nldesign-component-content-card-shadow-color, transparent) !important;
 }
 
+/* The device login's twin in the footer shows only on the two-column page
+ * (below); everywhere else the card's own button stays. */
+body#body-login footer.guest-box > .thematiq-login-device {
+	display: none;
+}
+
 /* THE LOGIN PAGE WITH AN ASIDE (openspec/changes/login-aside, kvk/SignIn).
  * js/login-copy.js marks the body `data-thematiq-login-aside` and draws the
  * aside; from 1024px the body is the form column and the aside fills the
@@ -796,7 +808,8 @@ body#body-login .guest-content .body-login-container {
 		width: var(--thematiq-login-column) !important;
 		min-height: 100vh;
 		margin: 0 !important;
-		padding: 48px 72px !important;
+		/* The column starts under the band, as the panel does. */
+		padding: calc(48px + var(--thematiq-login-band-height, 0px)) 72px 48px !important;
 		background: var(--color-main-background) !important;
 	}
 
@@ -858,6 +871,13 @@ body#body-login .guest-content .body-login-container {
 		padding: 0 !important;
 	}
 
+	/* The heading block as the board's: 8px between title and intro line,
+	 * 36px to the form (the card's 18px gap and 18px more). */
+	body#body-login[data-thematiq-login-aside] .thematiq-login-intro {
+		gap: 8px !important;
+		margin-bottom: 18px !important;
+	}
+
 	body#body-login[data-thematiq-login-aside] .thematiq-login-intro__title {
 		font-size: 40px !important;
 		line-height: 1.2 !important;
@@ -870,6 +890,10 @@ body#body-login .guest-content .body-login-container {
 	}
 
 	body#body-login[data-thematiq-login-aside] footer.guest-box {
+		display: flex !important;
+		flex-direction: column !important;
+		align-items: flex-start !important;
+		gap: 10px !important;
 		margin-top: auto !important;
 		padding-top: 24px !important;
 		border: 0 !important;
@@ -878,18 +902,56 @@ body#body-login .guest-content .body-login-container {
 		text-align: start !important;
 	}
 
+	body#body-login[data-thematiq-login-aside] footer.guest-box p.info {
+		margin: 0 !important;
+		font-size: 14px !important;
+	}
+
+	/* The device login moves to the top of the footer (js/login-copy.js
+	 * draws its twin there): a 15px link with an 18px phone before it. */
+	body#body-login[data-thematiq-login-aside]
+		.guest-box
+		.login-box__wrapper
+		> .button-vue--vue-tertiary:not(#lost-password) {
+		display: none !important;
+	}
+
+	body#body-login[data-thematiq-login-aside] footer.guest-box > .thematiq-login-device {
+		display: inline-flex !important;
+		align-items: center;
+		gap: 8px;
+		color: var(--nldesign-color-link, var(--color-primary-element)) !important;
+		font-size: 15px;
+		line-height: normal;
+		text-decoration: none;
+	}
+
+	body#body-login[data-thematiq-login-aside] footer.guest-box > .thematiq-login-device::before {
+		content: '';
+		flex: 0 0 18px;
+		width: 18px;
+		height: 18px;
+		background-color: currentColor;
+		mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M17,19H7V5H17M17,1H7C5.89,1 5,1.89 5,3V21A2,2 0 0,0 7,23H17A2,2 0 0,0 19,21V3C19,1.89 18.1,1 17,1Z'/%3E%3C/svg%3E")
+			center / contain no-repeat;
+	}
+
+	/* The panel starts under the band along the window top (none: 0) and
+	 * carries the gradient's first colour as its own, as the board's panel. */
 	.thematiq-login-aside {
 		position: fixed;
-		inset-block: 0;
+		top: var(--thematiq-login-band-height, 0px);
+		bottom: 0;
 		inset-inline-start: var(--thematiq-login-column);
 		inset-inline-end: 0;
 		z-index: 0;
 		overflow: hidden;
 		background: linear-gradient(
-			160deg,
-			var(--color-primary-element-light) 0%,
-			var(--color-main-background) 100%
-		);
+				160deg,
+				var(--thematiq-login-aside-ground, var(--color-primary-element-light)) 0%,
+				var(--color-main-background) 100%
+			)
+			var(--thematiq-login-aside-ground, var(--color-primary-element-light));
 	}
 
 	.thematiq-login-aside::after {
@@ -900,9 +962,15 @@ body#body-login .guest-content .body-login-container {
 		width: 520px;
 		height: 520px;
 		pointer-events: none;
-		background-image: var(--nldesign-login-watermark-image, none);
+		/* A set's shipped watermark, else the mark the set names for the
+		 * panel (e.g. the theming logo), centred in its square as an image
+		 * element draws it. */
+		background-image: var(
+			--nldesign-login-watermark-image,
+			var(--thematiq-login-aside-watermark, none)
+		);
 		background-repeat: no-repeat;
-		background-position: right bottom;
+		background-position: center;
 		background-size: contain;
 		opacity: var(--nldesign-login-watermark-opacity, 0.06);
 	}
@@ -971,12 +1039,16 @@ body#body-login .guest-content .body-login-container {
 		border: 1px solid var(--color-border);
 		border-bottom: 4px solid
 			var(--thematiq-login-aside-accent, var(--color-primary-element));
-		border-radius: var(--border-radius-container, 8px);
+		border-radius: var(
+			--thematiq-login-aside-radius,
+			var(--border-radius-container, 8px)
+		);
 		background: var(--color-main-background);
 		color: var(--color-main-text);
 	}
 
 	.thematiq-login-aside__label {
+		line-height: normal;
 		font-size: 13px;
 		color: var(--color-text-maxcontrast);
 	}
@@ -993,6 +1065,7 @@ body#body-login .guest-content .body-login-container {
 	}
 
 	.thematiq-login-aside__caption {
+		line-height: normal;
 		font-size: 15px;
 	}
 
@@ -1002,12 +1075,16 @@ body#body-login .guest-content .body-login-container {
 		grid-column: 1 / -1;
 		gap: 12px;
 		padding: 28px 30px;
-		border-radius: var(--border-radius-container, 8px);
+		border-radius: var(
+			--thematiq-login-aside-radius,
+			var(--border-radius-container, 8px)
+		);
 		background: var(--color-primary-element);
 		color: var(--color-primary-element-text);
 	}
 
 	.thematiq-login-aside__eyebrow {
+		line-height: normal;
 		font-size: 13px;
 		letter-spacing: 0.06em;
 		text-transform: uppercase;

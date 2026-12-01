@@ -19,6 +19,8 @@
  *
  * @spec openspec/specs/workplace-layout/spec.md
  * @spec openspec/changes/frankendesk-text-face/specs/frankendesk-token-set/spec.md
+ * @spec openspec/changes/frankendesk-card-title-weight/specs/frankendesk-token-set/spec.md
+ * @spec openspec/changes/frankendesk-widget-geometry/specs/frankendesk-token-set/spec.md
  */
 
 import fs from 'node:fs'
@@ -227,5 +229,59 @@ describe('the La Frankendesk text face', () => {
 		expect(stack).not.toBeNull()
 		expect(stack.split(',')[0].trim()).toBe('Inter')
 		expect(stack).not.toMatch(/marianne/i)
+	})
+})
+
+describe('the La Frankendesk widget title', () => {
+	it('takes its weight from the card heading token', () => {
+		let weight = null
+		CSS.walkRules((rule) => {
+			if (!rule.selector.includes('.cn-widget-wrapper__title')) {
+				return
+			}
+			rule.walkDecls('font-weight', (decl) => {
+				weight = decl.value
+			})
+		})
+		expect(weight).toMatch(/^var\(--frankendesk-card-heading-weight\b/)
+	})
+})
+
+describe('the La Frankendesk widget card geometry', () => {
+	/**
+	 * The declarations of the rules whose selector holds a part.
+	 *
+	 * @param {string} part Selector part.
+	 * @return {Record<string, string>} Property to value.
+	 */
+	function decls(part) {
+		const out = {}
+		CSS.walkRules((rule) => {
+			if (rule.selector.includes(part)) {
+				rule.walkDecls((decl) => {
+					out[decl.prop] = decl.value
+				})
+			}
+		})
+		return out
+	}
+
+	it('pads the header 18px on top, 20px inline, 8px under', () => {
+		expect(decls('> .cn-widget-wrapper__header').padding).toBe('18px 20px 8px')
+	})
+
+	it('sets the title at the card title size', () => {
+		expect(decls('.cn-widget-wrapper__title')['font-size']).toMatch(
+			/^var\(--frankendesk-card-title-size, 17px\)/,
+		)
+	})
+
+	it('insets a list body 20px by margin under a hover-grey rule', () => {
+		const body = decls('> .cn-widget-wrapper__content')
+		expect(body['margin-inline']).toBe('20px')
+		expect(body['padding-inline']).toBe('0')
+		expect(body['border-top']).toBe(
+			'1px solid var(--frankendesk-workplace-hover)',
+		)
 	})
 })
