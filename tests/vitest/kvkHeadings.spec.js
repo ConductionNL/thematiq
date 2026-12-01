@@ -40,6 +40,15 @@ describe('the KVK headings', () => {
 		expect(root).toMatch(/--nldesign-component-heading-color: var\(--kvk-basis-heading-color\);/)
 	})
 
+	it('names every level in light mode too: the bridge derives them from text, not from the shared colour', () => {
+		const root = ruleWith('--nldesign-component-heading-font-family', ':root')
+		for (let level = 1; level <= 6; level++) {
+			expect(root).toMatch(
+				new RegExp(`--nldesign-component-heading-${level}-color: var\\(--kvk-basis-heading-color\\);`),
+			)
+		}
+	})
+
 	it('keeps the set dark heading colour on every level in both dark scopes', () => {
 		for (const scope of ['body:not([data-theme-light])', 'body[data-theme-dark]']) {
 			const dark = ruleWith('--nldesign-component-heading-color', scope)
