@@ -21,7 +21,7 @@ const read = (file) =>
 const declsFor = (css, needle) => {
 	const out = {}
 	postcss.parse(css).walkRules((rule) => {
-		if (rule.selector.includes(needle)) {
+		if (needle instanceof RegExp ? needle.test(rule.selector) : rule.selector.includes(needle)) {
 			rule.walkDecls((d) => {
 				out[d.prop] = d.important ? `${d.value} !important` : d.value
 			})
@@ -48,7 +48,8 @@ describe('kvk widget cards', () => {
 	})
 
 	it('sets the title in the heading face and colour', () => {
-		const title = declsFor(kvk, '.cn-widget-wrapper__title')
+		// The title itself, not the title icon beside it.
+		const title = declsFor(kvk, /\.cn-widget-wrapper__title(?![\w-])/)
 		expect(title['font-size']).toBe(
 			'var(--cn-widget-title-size, 20px) !important',
 		)

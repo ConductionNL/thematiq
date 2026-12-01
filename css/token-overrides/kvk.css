@@ -116,8 +116,8 @@
    header link on a 14px chevron in the action colour. Scoped to a launchpad
    page holding a ground header, so kvk/LpStart and kvk/LpTeamLead keep 20px
    titles and plain links. */
-#launchpad-app:has(.cn-header-widget--ground) .cn-widget-wrapper .cn-widget-wrapper__title.cn-widget-wrapper__title {
-	font-size: 18px !important;
+#launchpad-app:has(.cn-header-widget--ground) .cn-widget-wrapper {
+	--cn-widget-title-size: 18px;
 }
 
 #launchpad-app:has(.cn-header-widget--ground)
