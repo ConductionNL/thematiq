@@ -666,13 +666,18 @@ body .cn-look-board {
                         create label ("Nieuwe zaak"), 8px before the bell
      the search field   white, 40px, a 1px grey edge, 4px corners, at most
                         420px wide
-     the bell           the set's badge colour (orange) as an 18px dot
+     the bell           the set's badge colour (orange) as an 18px badge
+                        with the number of unread notifications (11px 700,
+                        dark figures, at least 18px wide, 5px side padding)
      the person         a petrol avatar of 36px with white initials
 
    The written button is asked for through `--thematiq-quick-add-labelled`,
-   which js/header-create.js reads; every other set keeps the round plus. */
+   which js/header-create.js reads; every other set keeps the round plus.
+   The number on the bell through `--thematiq-bell-count`, which
+   js/header-bell.js reads; every other set keeps the plain dot. */
 html {
 	--thematiq-quick-add-labelled: 1;
+	--thematiq-bell-count: 1;
 }
 
 :root body:not(#body-login) {
@@ -797,6 +802,20 @@ html {
 	border: 0;
 	border-radius: 9px;
 	background-color: var(--nldesign-component-badge-background-color);
+}
+
+:root body:not(#body-login) #header #notifications .header-menu__trigger[data-thematiq-bell-count]:has(.notification__dot)::after {
+	content: attr(data-thematiq-bell-count);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: auto;
+	min-width: 18px;
+	padding: 0 5px;
+	color: var(--nldesign-component-badge-color);
+	font-size: 11px;
+	font-weight: 700;
+	line-height: 18px;
 }
 
 #header .thematiq-user-chip .thematiq-user-chip__avatar {
