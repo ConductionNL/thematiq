@@ -7,6 +7,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @spec openspec/specs/prometheus-metrics/spec.md
+ * @spec openspec/changes/no-vendor-autoload-at-runtime/specs/vendor-isolation/spec.md
  */
 
 declare(strict_types=1);
@@ -24,43 +25,61 @@ use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
 use PHPUnit\Framework\TestCase;
 
 /**
- * register() on an install without `vendor/` (thematiq#266).
+ * register(): no vendor/ code at runtime, and no warning without lib/ fixtures (thematiq#266).
  */
 class ApplicationTest extends TestCase {
 
 	/**
-	 * An Application whose composer autoloader is the given path.
+	 * An Application whose library directory is the given path.
 	 *
 	 * The constructor is skipped: App::__construct() asks the running server
 	 * for its config, and register() needs nothing it sets up.
 	 *
-	 * @param string $autoloader The path register() should try.
+	 * @param string $libDir The `lib/` register() should serve.
 	 *
 	 * @return Application The application under test.
 	 */
-	private function application(string $autoloader): Application {
-		return new class($autoloader) extends Application {
+	private function application(string $libDir): Application {
+		return new class($libDir) extends Application {
 			/**
 			 * Store the path instead of booting an app container.
 			 *
-			 * @param string $autoloader The autoloader path.
+			 * @param string $libDir The library directory.
 			 */
 			public function __construct(
-				private string $autoloader,
+				private string $libDir,
 			) {
 			}
 
 			/**
 			 * @return string The stand-in path.
 			 */
-			protected function composerAutoloader(): string {
-				return $this->autoloader;
+			protected function libDirectory(): string {
+				return $this->libDir;
 			}
 		};
 	}//end application()
 
 	/**
-	 * A missing autoloader raises no warning and registration still happens.
+	 * A registration context that records the event listeners.
+	 *
+	 * @param array<int, array{0: string, 1: string}> $listeners Filled by reference.
+	 *
+	 * @return IRegistrationContext The mock.
+	 */
+	private function context(array &$listeners): IRegistrationContext {
+		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context->expects($this->once())->method('registerCapability')->with(Capabilities::class);
+		$context->method('registerEventListener')->willReturnCallback(
+			static function (string $event, string $listener) use (&$listeners): void {
+				$listeners[] = [$event, $listener];
+			}
+		);
+		return $context;
+	}//end context()
+
+	/**
+	 * A missing library directory raises no warning and registration still happens.
 	 *
 	 * Every PHP warning is turned into an exception for the call, which is how
 	 * the two include_once warnings per request in the issue fail this test.
@@ -69,13 +88,7 @@ class ApplicationTest extends TestCase {
 	 */
 	public function testRegisterWithoutVendorRaisesNoWarning(): void {
 		$listeners = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
-		$context->expects($this->once())->method('registerCapability')->with(Capabilities::class);
-		$context->method('registerEventListener')->willReturnCallback(
-			static function (string $event, string $listener) use (&$listeners): void {
-				$listeners[] = [$event, $listener];
-			}
-		);
+		$context = $this->context(listeners: $listeners);
 
 		set_error_handler(
 			static function (int $severity, string $message, string $file, int $line): bool {
@@ -83,7 +96,7 @@ class ApplicationTest extends TestCase {
 			}
 		);
 		try {
-			$this->application(autoloader: sys_get_temp_dir() . '/thematiq-no-vendor-' . uniqid() . '/autoload.php')
+			$this->application(libDir: sys_get_temp_dir() . '/thematiq-no-lib-' . uniqid() . '/lib')
 				->register($context);
 		} finally {
 			restore_error_handler();
@@ -97,11 +110,46 @@ class ApplicationTest extends TestCase {
 	}//end testRegisterWithoutVendorRaisesNoWarning()
 
 	/**
-	 * The real path points at this app's own `vendor/autoload.php`.
+	 * register() never loads the app's vendor/ (Mail fatalled on Amp\delay()).
+	 *
+	 * The fixture app root carries a vendor/autoload.php that declares a global
+	 * namespaced function and a class, the shape of amphp/amp's `files`
+	 * autoload. After register() neither may exist, while a class from the
+	 * fixture's own lib/ resolves through the app's loader.
 	 *
 	 * @return void
 	 */
-	public function testTheAutoloaderIsTheAppsOwn(): void {
+	public function testRegisterNeverLoadsVendorCode(): void {
+		$suffix = bin2hex(random_bytes(6));
+		$root = sys_get_temp_dir() . '/thematiq-vendor-probe-' . $suffix;
+		mkdir($root . '/vendor', 0777, true);
+		mkdir($root . '/lib/Probe', 0777, true);
+		$function = 'VendorProbe' . $suffix . '\\delay';
+		$vendorClass = 'VendorProbe' . $suffix . '\\Clash';
+		file_put_contents(
+			$root . '/vendor/autoload.php',
+			"<?php\nnamespace VendorProbe$suffix;\nfunction delay(): void {}\nclass Clash {}\n"
+		);
+		$ownClass = 'OCA\\Thematiq\\Probe\\Own' . $suffix;
+		file_put_contents(
+			$root . '/lib/Probe/Own' . $suffix . '.php',
+			"<?php\nnamespace OCA\\Thematiq\\Probe;\nfinal class Own$suffix {}\n"
+		);
+
+		$listeners = [];
+		$this->application(libDir: $root . '/lib')->register($this->context(listeners: $listeners));
+
+		$this->assertFalse(condition: function_exists($function), message: 'register() loaded a function from vendor/');
+		$this->assertFalse(condition: class_exists($vendorClass, false), message: 'register() loaded a class from vendor/');
+		$this->assertTrue(condition: class_exists($ownClass), message: 'an OCA\\Thematiq\\ class from lib/ must resolve');
+	}//end testRegisterNeverLoadsVendorCode()
+
+	/**
+	 * The real path is this app's own lib/.
+	 *
+	 * @return void
+	 */
+	public function testTheLibraryDirectoryIsTheAppsOwn(): void {
 		$application = new class extends Application {
 			/**
 			 * Skip the app container, as above.
@@ -113,10 +161,10 @@ class ApplicationTest extends TestCase {
 			 * @return string The parent's path, made public for the assertion.
 			 */
 			public function path(): string {
-				return $this->composerAutoloader();
+				return $this->libDirectory();
 			}
 		};
 
-		$this->assertSame(expected: dirname(__DIR__, 3) . '/vendor/autoload.php', actual: $application->path());
-	}//end testTheAutoloaderIsTheAppsOwn()
+		$this->assertSame(expected: dirname(__DIR__, 3) . '/lib', actual: $application->path());
+	}//end testTheLibraryDirectoryIsTheAppsOwn()
 }//end class
