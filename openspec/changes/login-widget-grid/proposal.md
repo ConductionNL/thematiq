@@ -31,8 +31,8 @@ existing `aside` working.
   `login-contact` (opening hours and contact). Each reads only its own configured props: no user,
   case or register data, no request that needs a session, no new public endpoint that reads data.
   Every value an administrator enters is text; markdown is rendered into DOM nodes from a fixed set
-  of elements, never through `innerHTML`; link and image addresses must be `https:`, `mailto:`,
-  `tel:` or a path on the instance. No inline scripts (the page's CSP stays as it is).
+  of elements, never through `innerHTML`; link addresses must be a web address (`http(s):`), a path on
+  the instance, `mailto:` or `tel:`; an image source a web address or a path on the instance. No inline scripts (the page's CSP stays as it is).
 - **Admin editor (9c).** In thematiq's admin settings, per token set: place, size and configure the
   widgets on the grid with the same `CnWidgetGrid` in its editable mode (GridStack), as launchpad
   edits its dashboards. Saved through an admin-only endpoint (`#[AuthorizedAdminSetting]`, checked

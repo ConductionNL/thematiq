@@ -28,8 +28,8 @@ Only the widget types `login-text`, `login-notice`, `login-links`, `login-image`
 `login-feature` and `login-contact` MAY mount on the login page. A widget MUST NOT read user, case or
 register data or call an endpoint that needs a session; its content MUST come from thematiq's
 configuration only. Every administrator-entered value MUST reach the page as text; markdown MUST be
-rendered to DOM nodes without `innerHTML`; addresses MUST be `https:`, `mailto:`, `tel:` or a path
-on the instance. An expired `login-text` and a `login-notice` outside its window MUST NOT be drawn.
+rendered to DOM nodes without `innerHTML`; link addresses MUST be a web address, a path on the
+instance, `mailto:` or `tel:`, and an image source a web address or a path on the instance. An expired `login-text` and a `login-notice` outside its window MUST NOT be drawn.
 
 #### Scenario: Markup is text
 - GIVEN a `login-text` widget whose markdown holds `<script>alert(1)</script>` and `[x](javascript:alert(1))`

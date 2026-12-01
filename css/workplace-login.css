@@ -1032,8 +1032,137 @@ body#body-login .guest-content .body-login-container {
 	}
 }
 
+/* The public login widgets (openspec/changes/login-widget-grid, 9b), on
+ * every width. Cards in the scheme's colours; a notice is told apart by its
+ * border colour and its role, never by a rounded coloured edge. */
+.thematiq-login-widget {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	box-sizing: border-box;
+	height: 100%;
+	margin: 0;
+	padding: 22px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius-container, 8px);
+	background: var(--color-main-background);
+	color: var(--color-main-text);
+	font-size: 15px;
+	line-height: 1.5;
+}
+
+.thematiq-login-widget__title {
+	margin: 0;
+	font-family: var(--nldesign-component-heading-font-family, var(--font-face));
+	font-size: 20px;
+	font-weight: 700;
+	line-height: 1.3;
+	color: var(--nldesign-component-heading-1-color, var(--color-main-text));
+}
+
+.thematiq-login-widget__prose > *,
+.thematiq-login-widget__text,
+.thematiq-login-widget__phone,
+.thematiq-login-widget__email,
+.thematiq-login-widget__address {
+	margin: 0;
+}
+
+.thematiq-login-widget__prose {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.thematiq-login-widget__prose ul,
+.thematiq-login-widget__prose ol {
+	padding-inline-start: 20px;
+}
+
+.thematiq-login-widget__prose ul {
+	list-style: disc;
+}
+
+.thematiq-login-widget__prose ol {
+	list-style: decimal;
+}
+
+.thematiq-login-widget a {
+	color: var(--color-primary-element);
+	text-decoration: underline;
+}
+
+.thematiq-login-widget__links {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.thematiq-login-widget__hours {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 4px 16px;
+	margin: 0;
+}
+
+.thematiq-login-widget__hours dd {
+	margin: 0;
+}
+
+.thematiq-login-widget--notice {
+	gap: 4px;
+	border-color: var(--color-info, var(--color-primary-element));
+}
+
+.thematiq-login-widget--warning {
+	border-color: var(--color-warning);
+}
+
+.thematiq-login-widget--error {
+	border-color: var(--color-error);
+}
+
+.thematiq-login-widget--image {
+	padding: 0;
+	border: 0;
+	background: transparent;
+}
+
+.thematiq-login-widget__image {
+	display: block;
+	width: 100%;
+	height: auto;
+	border-radius: var(--border-radius-container, 8px);
+}
+
+/* Below 1024px the panel is hidden, as the aside was, unless it holds a
+ * widget of this change: then it follows the form in one column, without
+ * the figures and the feature block, so a notice reaches a phone too. */
 @media (max-width: 1023.98px) {
 	.thematiq-login-aside {
+		display: none;
+	}
+
+	.thematiq-login-aside:has(.thematiq-login-widget) {
+		display: block;
+		box-sizing: border-box;
+		width: 100%;
+		max-width: 480px;
+		margin: 24px auto;
+		padding: 0 16px;
+	}
+
+	.thematiq-login-grid .cn-grid {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+	}
+
+	.thematiq-login-grid .cn-grid__item:has(.thematiq-login-aside__figures),
+	.thematiq-login-grid .cn-grid__item:has(.thematiq-login-aside__feature) {
 		display: none;
 	}
 }
