@@ -23,6 +23,8 @@ const stripComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '')
 const PUBLIC_SITE_LAYER = 'css/fonts.css'
 /** Linked by TokenSetLayers only when the admin turns Marianne on. */
 const OPT_IN_LAYER = 'css/systems/lasuite/marianne.css'
+/** A set's own overrides, linked by TokenSetLayers when that set is active. */
+const SET_OVERRIDES = /^css\/token-overrides\/[a-z0-9-]+\.css$/
 
 /**
  * Every stylesheet under css/ that declares an `@font-face`, token sets aside.
@@ -71,9 +73,16 @@ describe('a stylesheet that declares a typeface is linked', () => {
 			(sheet) =>
 				linked.has(sheet) === false
 				&& sheet !== PUBLIC_SITE_LAYER
-				&& sheet !== OPT_IN_LAYER,
+				&& sheet !== OPT_IN_LAYER
+				&& SET_OVERRIDES.test(sheet) === false,
 		)
 		expect(orphans).toEqual([])
+	})
+
+	it('links a set\'s overrides from the set layers (the control)', () => {
+		expect(read('lib/Service/TokenSetLayers.php')).toContain(
+			"'file' => 'token-overrides/' . $tokenSet",
+		)
 	})
 
 	it('links the opt-in Marianne layer from the set layers (the control)', () => {
