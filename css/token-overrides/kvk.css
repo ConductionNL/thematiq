@@ -208,6 +208,14 @@
 	color: var(--kvk-basis-heading-color) !important;
 }
 
+/* The board opens that header 40px under the bar; launchpad centres the
+   title widget's text in its two-row cell, 30px under it (compdiff
+   kvk/Dashboard pageHeader titleY 128.8 vs 139). 20px on top of the centred
+   block moves it down by 10px, whatever the cell's height. */
+#app-content-vue .lp-title-widget--greeting-heading:not(:has(.lp-title-widget__figures)) {
+	padding-block-start: 20px;
+}
+
 #app-content-vue
 	.cn-header-widget--ground:not(.cn-header-widget--greeting-line)
 	.cn-header-widget__title {
