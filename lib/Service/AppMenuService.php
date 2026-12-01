@@ -222,13 +222,14 @@ class AppMenuService {
 	}//end groups()
 
 	/**
-	 * The apps of a section: an app id (lower case, digits, underscores) and
-	 * an optional description.
+	 * The apps of a section: an app id (lower case, digits, underscores), an
+	 * optional title (the name the menu and the top bar show instead of the
+	 * app's own) and an optional description.
 	 *
 	 * @param array<mixed> $rows The `apps` list as written.
 	 * @param string $language The request's language code.
 	 *
-	 * @return array<int, array{id: string, description?: string}> The apps.
+	 * @return array<int, array{id: string, title?: string, description?: string}> The apps.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-group-the-apps-menu
 	 */
@@ -245,6 +246,11 @@ class AppMenuService {
 			}
 
 			$app = ['id' => $id];
+			$title = CopyValues::pick(value: ($row['title'] ?? null), language: $language);
+			if ($title !== null) {
+				$app['title'] = $title;
+			}
+
 			$description = CopyValues::pick(value: ($row['description'] ?? null), language: $language);
 			if ($description !== null) {
 				$app['description'] = $description;
