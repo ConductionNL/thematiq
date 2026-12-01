@@ -210,16 +210,13 @@
 	vertical-align: top;
 }
 
-/* A ROW MARK (nextcloud-vue `widget: "mark"`, board kvk/Dashboard list cards):
-   the 4px bar opens the row at the card body's edge, and the row's text
-   follows 12px after it, as the board's row gap. */
-#app-content-vue .cn-widget-wrapper .cn-data-table td:has(.cn-cell-renderer__mark) {
-	width: 4px;
-	padding-inline: 0 !important;
-}
-
-#app-content-vue .cn-widget-wrapper .cn-data-table td:has(.cn-cell-renderer__mark) + td {
-	padding-inline-start: 12px !important;
+/* A ROW MARK (nextcloud-vue CnDataTable `rowMark`, board kvk/Dashboard list
+   cards): the marked first cell keeps the library's start padding (the 4px
+   bar plus a 12px gap) over the 14px of the widget table above, and the bar
+   spans the row between the cells' 12px block padding, as the board's row. */
+#app-content-vue .cn-widget-wrapper .cn-data-table td.cn-table-col--marked {
+	--cn-row-mark-inset: 12px;
+	padding-inline-start: calc(var(--cn-row-mark-width, 4px) + var(--cn-row-mark-gap, 12px)) !important;
 }
 
 /* THE GREETING AS THE HEADING (board kvk/Dashboard): the date line at 15px
