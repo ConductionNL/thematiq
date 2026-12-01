@@ -95,6 +95,11 @@ describe('kvk widget cards', () => {
 		expect(head.padding).toBe('20px 22px var(--cn-widget-header-gap, 8px) !important')
 	})
 
+	it('sets the name cell of a headed widget table at 500, not a list card\'s', () => {
+		const cell = declsFor(kvk, /thead:not\(\.cn-data-table__hidden-head\) th\) tbody td:first-child,/)
+		expect(cell['font-weight']).toBe('500 !important')
+	})
+
 	it('names no colour literal in the widget rules', () => {
 		postcss.parse(kvk).walkRules((rule) => {
 			if (rule.selector.includes('.cn-widget-wrapper')) {
