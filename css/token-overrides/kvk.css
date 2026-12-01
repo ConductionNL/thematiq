@@ -593,3 +593,39 @@ html {
 body#body-login {
 	--thematiq-login-aside-accent: var(--kvk-basis-color-highlight-border-default);
 }
+
+/* THE START PAGE COLUMN (board kvk/LpStart, measured with ds=kvk at 1440):
+   the board centres the page in a 1280px column, 32px in from its sides,
+   20px between two cards. Launchpad's grid ran the full width with 8px item
+   margins. GridStack writes its item margins inline on the grid, so the set
+   redeclares them with !important; the cell height stays launchpad's. The
+   column is 22px padding plus the 10px item margin. */
+#launchpad-app .launchpad-container {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 1280px;
+	margin-inline: auto;
+	padding-inline: 22px;
+}
+
+#launchpad-app .launchpad-container .grid-stack {
+	--gs-item-margin-top: 10px !important;
+	--gs-item-margin-right: 10px !important;
+	--gs-item-margin-bottom: 10px !important;
+	--gs-item-margin-left: 10px !important;
+}
+
+/* The greeting: the heading face in petrol at 40px, its line 17px 300. The
+   widget writes its text colour inline, hence !important. */
+#launchpad-app .cn-header-widget .cn-header-widget__title {
+	font-family: var(--kvk-basis-heading-font-family) !important;
+	font-size: 40px !important;
+	line-height: 48px !important;
+	font-weight: 700 !important;
+	color: var(--kvk-basis-heading-color) !important;
+}
+
+#launchpad-app .cn-header-widget .cn-header-widget__subtitle {
+	font-size: 17px !important;
+	font-weight: 300 !important;
+}
