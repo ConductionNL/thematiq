@@ -436,11 +436,12 @@ body .cn-look-board {
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-new .button-vue {
 	min-height: 42px !important;
 	height: 42px !important;
+	border-radius: 4px !important;
 	border-color: var(--nldesign-color-action) !important;
 	background-color: var(--nldesign-color-action) !important;
 	color: var(--nldesign-color-action-text) !important;
 	font-size: 15px;
-	font-weight: 500;
+	font-weight: 500 !important;
 }
 
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-new .button-vue:hover {
@@ -448,9 +449,73 @@ body .cn-look-board {
 	background-color: var(--nldesign-color-action-hover) !important;
 }
 
+/* The column (kvk/Sidebar): 20px from the top, 14px from the sides, 22px
+   between the button and the groups, entries 2px apart, a 1px rule on its
+   end. The lists inside lose their own inset, so the column says it once. */
+:is(#content, #content-vue) #app-navigation-vue {
+	--app-navigation-padding: 0px;
+
+	box-sizing: border-box;
+	border-inline-end: 1px solid var(--color-border);
+	gap: 22px;
+	padding: 20px 14px;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation__search,
+:is(#content, #content-vue) #app-navigation-vue .app-navigation__body,
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-list {
+	padding: 0 !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-list {
+	gap: 2px;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation__search:empty,
+:is(#content, #content-vue) #app-navigation-vue .app-navigation__body:empty {
+	display: none;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .cn-app-nav__primary-action {
+	padding: 0;
+}
+
+/* A group caption: 6px above its first entry and 22px under the group
+   before it (the list's 2px gap counts in both). */
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-caption {
+	display: block !important;
+	flex-shrink: 0;
+	height: auto !important;
+	margin-top: 20px;
+	padding: 0 10px 4px;
+}
+
+:is(#content, #content-vue)
+	#app-navigation-vue
+	:is(.app-navigation__body, .app-navigation-list)
+	> .app-navigation-caption:first-child {
+	margin-top: 0;
+}
+
+/* An entry: 42px and square, 10px in, a 20px icon 12px from a 15px
+   regular label. */
 :is(#content, #content-vue) #app-navigation-vue :is(.app-navigation-entry, .app-navigation-entry-link) {
-	min-height: 40px !important;
-	height: 40px !important;
+	min-height: 42px !important;
+	height: 42px !important;
+	border-radius: 0 !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-link {
+	gap: 12px;
+	padding-inline: 10px 0 !important;
+	font-weight: 400;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-icon {
+	flex: 0 0 20px;
+	width: 20px !important;
+	min-width: 20px !important;
+	height: auto;
 }
 
 :is(#content, #content-vue) #app-navigation-vue :is(.app-navigation-entry-link, .app-navigation-entry__name) {
@@ -458,7 +523,45 @@ body .cn-look-board {
 }
 
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
-	line-height: 40px !important;
+	padding: 0;
+	line-height: 42px !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__utils {
+	margin: 0 !important;
+	padding: 0 10px 0 0 !important;
+}
+
+/* The footer rows (help, Advanced) keep a 4px corner, and Advanced is drawn
+   as an entry: its 20px icon 10px in, the label 12px after it. */
+:is(#content, #content-vue) #app-navigation-vue .cn-app-nav__footer-list .app-navigation-entry {
+	border-radius: 4px !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] > :first-child .button-vue {
+	padding: 0 10px !important;
+	border-radius: 4px !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] > :first-child .button-vue__wrapper {
+	justify-content: flex-start;
+	gap: 12px;
+}
+
+:is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] > :first-child .button-vue__icon {
+	width: 20px !important;
+	min-width: 20px !important;
+	height: 20px !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] > :first-child .button-vue__icon svg {
+	width: 20px !important;
+	height: 20px !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__counter-wrapper {
+	margin: 0 !important;
+	padding: 0 !important;
 }
 
 :is(#content, #content-vue)
@@ -482,7 +585,10 @@ body .cn-look-board {
 	display: none !important;
 }
 
-:is(#content, #content-vue) #app-navigation-vue .counter-bubble__counter:not(#header *) {
+/* The board look draws its counts as `.cn-app-nav__count` (grey, red when
+   it asks for attention); the board draws every count orange. */
+:is(#content, #content-vue) #app-navigation-vue .counter-bubble__counter:not(#header *),
+:is(#content, #content-vue) #app-navigation-vue .cn-app-nav__count:not(#header *) {
 	box-sizing: border-box;
 	min-width: 22px;
 	height: 22px;
