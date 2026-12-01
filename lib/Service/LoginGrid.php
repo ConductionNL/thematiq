@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
+use DateTimeImmutable;
+
 /**
  * The login page as a fixed form cell and a grid of public widgets.
  *
@@ -87,12 +89,13 @@ final class LoginGrid {
 	 *
 	 * @param array<array-key, mixed> $source   The set's `login` block or the administrator's override.
 	 * @param string                  $language The request's language.
+	 * @param DateTimeImmutable|null  $now      The moment the page is drawn (expiry and notice windows); null is now.
 	 *
 	 * @return array{formSide: string, widgets: list<array<string, mixed>>}|null The grid, or null when there is none.
 	 *
 	 * @spec openspec/changes/login-widget-grid/specs/login-widget-grid/spec.md
 	 */
-	public static function fromSource(array $source, string $language): ?array {
+	public static function fromSource(array $source, string $language, ?DateTimeImmutable $now=null): ?array {
 		$grid = ($source['grid'] ?? null);
 		if (is_array($grid) === false) {
 			return self::fromAside(source: $source, language: $language);
@@ -102,7 +105,7 @@ final class LoginGrid {
 		$listed = ($grid['widgets'] ?? null);
 		if (is_array($listed) === true && array_is_list($listed) === true) {
 			foreach ($listed as $index => $widget) {
-				$one = self::widget(widget: $widget, index: $index, language: $language);
+				$one = self::widget(widget: $widget, index: $index, language: $language, now: ($now ?? new DateTimeImmutable()));
 				if ($one !== null && count($widgets) < self::MAX_WIDGETS) {
 					$widgets[] = $one;
 				}
@@ -177,11 +180,12 @@ final class LoginGrid {
 	 *
 	 * @param mixed      $widget   One entry of `widgets`.
 	 * @param int|string $index    Its position, for a default id.
-	 * @param string     $language The request's language.
+	 * @param string            $language The request's language.
+	 * @param DateTimeImmutable $now      The moment the page is drawn.
 	 *
 	 * @return array<string, mixed>|null The widget.
 	 */
-	private static function widget(mixed $widget, int|string $index, string $language): ?array {
+	private static function widget(mixed $widget, int|string $index, string $language, DateTimeImmutable $now): ?array {
 		if (is_array($widget) === false) {
 			return null;
 		}
@@ -192,7 +196,7 @@ final class LoginGrid {
 			return null;
 		}
 
-		$props = self::props(key: $key, props: $given, language: $language);
+		$props = self::props(key: $key, props: $given, language: $language, now: $now);
 		$place = self::place(widget: $widget);
 		if ($props === null || $place === null) {
 			return null;
@@ -237,12 +241,13 @@ final class LoginGrid {
 	 * @param string                  $key      The widget type.
 	 * @param array<array-key, mixed> $props    The configured props.
 	 * @param string                  $language The request's language.
+	 * @param DateTimeImmutable       $now      The moment the page is drawn.
 	 *
 	 * @return array<string, mixed>|null The props, or null for an unknown type or nothing to show.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) - LoginAside holds the figures' and feature's pure value rules.
+	 * @SuppressWarnings(PHPMD.StaticAccess) - LoginAside and LoginWidgetProps hold the widgets' pure value rules.
 	 */
-	private static function props(string $key, array $props, string $language): ?array {
+	private static function props(string $key, array $props, string $language, DateTimeImmutable $now): ?array {
 		if ($key === self::FIGURES) {
 			$figures = LoginAside::figures(listed: ($props['figures'] ?? null), language: $language);
 			return $figures === [] ? null : ['figures' => $figures];
@@ -252,7 +257,7 @@ final class LoginGrid {
 			return LoginAside::feature(feature: $props, language: $language);
 		}
 
-		return null;
+		return LoginWidgetProps::resolve(key: $key, props: $props, language: $language, now: $now);
 	}//end props()
 
 	/**
