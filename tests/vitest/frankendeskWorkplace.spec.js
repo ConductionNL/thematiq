@@ -23,6 +23,7 @@
  * @spec openspec/changes/frankendesk-widget-geometry/specs/frankendesk-token-set/spec.md
  * @spec openspec/changes/frankendesk-nav-rows/specs/frankendesk-token-set/spec.md
  * @spec openspec/changes/frankendesk-header-parts/specs/frankendesk-token-set/spec.md
+ * @spec openspec/changes/frankendesk-cases-table/specs/frankendesk-token-set/spec.md
  */
 
 import fs from 'node:fs'
@@ -390,5 +391,49 @@ describe('the La Frankendesk header parts', () => {
 			'var(--frankendesk-workplace-active)',
 		)
 		expect(avatar['font-weight']).toBe('600')
+	})
+})
+
+describe('the La Frankendesk list page', () => {
+	/**
+	 * The declarations of the rules whose selector ends in a part.
+	 *
+	 * @param {string} part Selector end.
+	 * @return {Record<string, string>} Property to value.
+	 */
+	function decls(part) {
+		const out = {}
+		CSS.walkRules((rule) => {
+			if (rule.selector.replace(/\s+/g, ' ').trim().endsWith(part)) {
+				rule.walkDecls((decl) => {
+					out[decl.prop] = decl.value.replace(/\s*!important$/, '')
+				})
+			}
+		})
+		return out
+	}
+
+	it('draws the table head 13px medium in the subtle grey under a line', () => {
+		const head = decls('.cn-data-table thead th')
+		expect(head['font-size']).toBe('13px')
+		expect(head['font-weight']).toBe('500')
+		expect(head.color).toBe('var(--frankendesk-workplace-subtle)')
+		expect(head['border-bottom']).toBe(
+			'1px solid var(--frankendesk-workplace-line)',
+		)
+	})
+
+	it('pads the cells 12px 14px under a hover grey rule', () => {
+		const cell = decls('.cn-data-table tbody td')
+		expect(cell.padding).toBe('12px 14px')
+		expect(cell['border-bottom']).toBe(
+			'1px solid var(--frankendesk-workplace-hover)',
+		)
+	})
+
+	it('sets the page title semibold', () => {
+		expect(decls('.cn-page-header .cn-page-header__title')['font-weight']).toBe(
+			'600',
+		)
 	})
 })
