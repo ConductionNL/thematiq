@@ -421,7 +421,13 @@ class AppMenuSettings {
 	 * @spec openspec/changes/apps-menu-personal-policy/specs/apps-menu-settings/spec.md#requirement-menu-settings-show-what-a-person-may-not-change-req-tqpp-004
 	 */
 	public function adminValues(): array {
-		return array_intersect_key(array_merge(self::DEFAULTS, $this->defaults()), array_flip(self::PERSONAL));
+		$all = array_merge(self::DEFAULTS, $this->defaults());
+		$values = [];
+		foreach (self::PERSONAL as $key) {
+			$values[$key] = $all[$key];
+		}
+
+		return $values;
 	}//end adminValues()
 
 	/**

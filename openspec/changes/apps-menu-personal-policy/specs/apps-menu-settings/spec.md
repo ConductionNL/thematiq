@@ -19,7 +19,7 @@ read as `free` for the key it names.
 - AND a person's pins MUST still win over the administrator's
 
 #### Scenario: Additive on a switch is refused
-@e2e exclude Pure controller logic: PHPUnit tests/Unit/Controller/AppMenuSettingsControllerTest.php
+@e2e exclude Pure controller logic: PHPUnit tests/Unit/Controller/AppMenuPolicyControllersTest.php
 - GIVEN an administrator
 - WHEN they send `{personalPolicy: {showCreateRow: "additive"}}`
 - THEN the answer MUST be 400 naming `personalPolicy` and nothing MUST change
@@ -38,7 +38,7 @@ naming a fixed key, with a value or with null, MUST refuse the whole save with 4
 MUST answer 403 when `order` is fixed; nothing MUST be stored.
 
 #### Scenario: A fixed order wins over the person's
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuSettingsTest.php
+@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuPolicyTest.php
 - GIVEN an administrator set the order Files, Mail and made `order` fixed
 - AND Anna had saved the order Mail, Files
 - THEN Anna's menu MUST have the order Files, Mail
@@ -46,13 +46,13 @@ MUST answer 403 when `order` is fixed; nothing MUST be stored.
 - THEN Anna's menu MUST have the order Mail, Files
 
 #### Scenario: A person cannot change a fixed switch
-@e2e exclude Pure controller logic: PHPUnit tests/Unit/Controller/AppMenuSettingsControllerTest.php
+@e2e exclude Pure controller logic: PHPUnit tests/Unit/Controller/AppMenuPolicyControllersTest.php
 - GIVEN `showCreateRow` is fixed
 - WHEN Anna sends `{showCreateRow: false}`
 - THEN the answer MUST be 400 naming `showCreateRow` and nothing MUST change
 
 #### Scenario: Drag to pin is refused when pins are fixed
-@e2e exclude Pure controller logic: PHPUnit tests/Unit/Controller/AppMenuPinsControllerTest.php
+@e2e exclude Pure controller logic: PHPUnit tests/Unit/Controller/AppMenuPolicyControllersTest.php
 - GIVEN `pinned` is fixed
 - WHEN Anna drags Deck to the pins
 - THEN the answer MUST be 403 and her stored pins MUST NOT change
@@ -67,20 +67,20 @@ for `pinned` the person's own MUST be cut so the total stays at most 5. The pins
 and answer with the effective pins.
 
 #### Scenario: The administrator's pins stay
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuSettingsTest.php
+@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuPolicyTest.php
 - GIVEN an administrator pinned Intranet, Mail and Calendar and made `pinned` additive
 - AND Anna sends the pins Deck, Mail
 - THEN Anna's stored pins MUST be Deck
 - AND her menu MUST pin Intranet, Mail, Calendar, Deck
 
 #### Scenario: Five pins in total
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuSettingsTest.php
+@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuPolicyTest.php
 - GIVEN an administrator pinned four apps and made `pinned` additive
 - WHEN Anna pins Deck and Talk
 - THEN her menu MUST pin the four and Deck only
 
 #### Scenario: An app the administrator hid stays hidden
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuSettingsTest.php
+@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuPolicyTest.php
 - GIVEN an administrator hid Photos and made `hidden` additive
 - WHEN Anna sends hidden apps Activity only
 - THEN her menu MUST hide Photos and Activity
@@ -112,7 +112,7 @@ policy as `appMenu.personalPolicy` and import it with the same check (a value th
 nothing is imported). An install MAY seed it with `occ config:app:set thematiq menu.personalPolicy`.
 
 #### Scenario: A changed policy is audited
-@e2e exclude Pure controller logic: PHPUnit tests/Unit/Controller/AppMenuSettingsControllerTest.php
+@e2e exclude Pure controller logic: PHPUnit tests/Unit/Controller/AppMenuPolicyControllersTest.php
 - GIVEN `pinned` is free
 - WHEN an administrator makes it additive
 - THEN the audit trail MUST hold `toggle_changed` for `menu.personalPolicy` with old `{}` and new `{"pinned":"additive"}`
