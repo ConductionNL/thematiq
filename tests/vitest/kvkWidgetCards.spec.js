@@ -38,11 +38,21 @@ describe('kvk widget cards', () => {
 	)
 
 	it('draws a square flat card with a 4px highlight line on top', () => {
-		expect(card['border-radius']).toBe('0 !important')
+		expect(card['border-radius']).toBe('var(--cn-widget-radius, 0) !important')
 		expect(card['border-top']).toBe(
-			'4px solid var(--kvk-basis-color-highlight-border-default) !important',
+			'var(--cn-widget-accent-width, 4px) solid var(--cn-widget-accent-color, var(--kvk-basis-color-highlight-border-default)) !important',
 		)
 		expect(card['box-shadow']).toBe('none !important')
+	})
+
+	// One placement differs through nextcloud-vue styleConfig.cssVars; unset,
+	// each fallback is the set's own value, so every other widget is unchanged.
+	it('lets one widget set its line, hairline, corners and title size', () => {
+		expect(card.border).toBe(
+			'1px solid var(--cn-widget-border-color, var(--color-border)) !important',
+		)
+		const title = declsFor(kvk, '.cn-widget-wrapper__title')
+		expect(title['font-size']).toBe('var(--cn-widget-title-size, 20px) !important')
 	})
 
 	it('sets the title in the heading face and colour', () => {
