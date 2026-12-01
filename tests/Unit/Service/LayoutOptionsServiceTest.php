@@ -245,8 +245,8 @@ class LayoutOptionsServiceTest extends TestCase {
 
 	/**
 	 * KVK names the workplace top bar and the brand stripe along the bar's top
-	 * edge, as kvk.nl and the kvk/Kop board draw it; it leaves the rest to the
-	 * built-in defaults.
+	 * edge, as kvk.nl and the kvk/Kop board draw it, and the 264px navigation
+	 * of kvk/Sidebar; it leaves the rest to the built-in defaults.
 	 *
 	 * @spec openspec/specs/brand-stripe/spec.md#requirement-which-edge-of-the-top-bar-the-stripe-runs-along-is-a-layout-option
 	 *
@@ -257,7 +257,7 @@ class LayoutOptionsServiceTest extends TestCase {
 			expected: [
 				'workplaceLayout' => 'light',
 				'brandStripe' => true,
-				'navigationWidth' => null,
+				'navigationWidth' => 264,
 				'navigationActiveStyle' => 'default',
 				'brandStripePlacement' => 'header-and-login',
 				'loginWatermark' => true,
@@ -268,8 +268,12 @@ class LayoutOptionsServiceTest extends TestCase {
 			actual: $this->service->resolved(tokenSet: 'kvk')
 		);
 		$this->assertSame(
-			expected: ['workplace-layout', 'header-workplace', 'header-bar-logo-wordmark', 'brand-stripe', 'brand-stripe-top'],
+			expected: ['workplace-layout', 'header-workplace', 'header-bar-logo-wordmark', 'brand-stripe', 'brand-stripe-top', 'navigation-width'],
 			actual: $this->service->stylesheets(tokenSet: 'kvk')
+		);
+		$this->assertSame(
+			expected: [['id' => 'thematiq-navigation-width', 'css' => ':root { --thematiq-navigation-width: 264px; }']],
+			actual: $this->service->inlineStyles(tokenSet: 'kvk')
 		);
 	}//end testKvkWearsTheTopBand()
 
