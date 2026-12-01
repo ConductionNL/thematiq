@@ -899,3 +899,21 @@ body#body-login {
 	font-weight: 300;
 	color: var(--color-main-text);
 }
+
+/* THE PAGE WATERMARK (item 10, the SignIn board's panel mark on every page):
+   the wordmark (the theming logo, the same image the login panel draws) as a
+   520px square at 6%, 140px past the window's end edge and 120px past its
+   bottom, behind the content of every signed-in page. The `page_watermark`
+   layout option in token-sets.json loads css/page-watermark.css, which reads
+   these; every other set leaves the option off and loads nothing. Hidden in
+   the dark (the sheet's default) and on paper. At 6% the darkest pixel of
+   the petrol wordmark blends to about #f0f5f7 on white, so body text keeps
+   well over 7:1. */
+:root body {
+	--thematiq-page-watermark-image: var(--image-logo, none);
+	--thematiq-page-watermark-width: 520px;
+	--thematiq-page-watermark-height: 520px;
+	--thematiq-page-watermark-inset-x: -140px;
+	--thematiq-page-watermark-inset-y: -120px;
+	--thematiq-page-watermark-opacity: 0.06;
+}
