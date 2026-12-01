@@ -73,6 +73,7 @@
 	--frankendesk-workplace-ink: #1b1b23;
 	--frankendesk-workplace-text: #303040;
 	--frankendesk-workplace-muted: #6b6b80;
+	--frankendesk-workplace-subtle: #75758a;
 	--frankendesk-workplace-link: #4844ad;
 	--frankendesk-workplace-link-hover: #36347d;
 	--frankendesk-workplace-hover: #f0f0f3;
@@ -130,6 +131,7 @@
 		--frankendesk-workplace-ink: #f7f7fb;
 		--frankendesk-workplace-text: #e4e4ec;
 		--frankendesk-workplace-muted: #a9a9bd;
+		--frankendesk-workplace-subtle: #a9a9bd;
 		--frankendesk-workplace-link: #b4b1f7;
 		--frankendesk-workplace-link-hover: #d0cefa;
 		--frankendesk-workplace-hover: #2d2d39;
@@ -173,6 +175,7 @@
 	--frankendesk-workplace-ink: #f7f7fb;
 	--frankendesk-workplace-text: #e4e4ec;
 	--frankendesk-workplace-muted: #a9a9bd;
+	--frankendesk-workplace-subtle: #a9a9bd;
 	--frankendesk-workplace-link: #b4b1f7;
 	--frankendesk-workplace-link-hover: #d0cefa;
 	--frankendesk-workplace-hover: #2d2d39;
@@ -446,6 +449,71 @@
 	background-color: var(--frankendesk-workplace-chip) !important;
 	color: var(--frankendesk-workplace-chip-text) !important;
 	font-weight: 500;
+}
+
+/* An entry as board Sidebar draws it: 40px, 10px in from its edge, a 20px
+ * icon 12px from the label, 15px regular in the text colour; the current one
+ * semibold (its colours above). */
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry {
+	min-height: 40px;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-link {
+	gap: 12px;
+	min-height: 40px;
+	padding-inline: 10px 0 !important;
+	font-size: 15px;
+	font-weight: 400;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-icon {
+	flex: 0 0 20px;
+	width: 20px !important;
+	min-width: 20px !important;
+	height: auto;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-icon svg {
+	width: 20px;
+	height: 20px;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
+	padding: 0;
+	font-size: 15px;
+	font-weight: inherit;
+	line-height: 40px;
+}
+
+:is(#content, #content-vue)
+	#app-navigation-vue
+	.app-navigation-entry:not(.active)
+	:is(
+		.app-navigation-entry-link,
+		.app-navigation-entry__name,
+		.app-navigation-entry-icon
+	) {
+	color: var(--frankendesk-workplace-text) !important;
+}
+
+:is(#content, #content-vue)
+	#app-navigation-vue
+	.app-navigation-entry.active
+	.app-navigation-entry-link {
+	font-weight: 600;
+}
+
+/* A group caption: 12px medium capitals in the subtle grey, tracked 0.04em.
+ * The NL Design text sheet paints every span with an id-strength rule that
+ * reads --nldesign-color-on-surface first. */
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-caption__name {
+	--nldesign-color-on-surface: var(--frankendesk-workplace-subtle);
+
+	color: var(--frankendesk-workplace-subtle) !important;
+	font-size: 12px !important;
+	font-weight: 500 !important;
+	letter-spacing: 0.04em !important;
+	text-transform: uppercase;
 }
 
 /* The seam above the navigation's foot (Help, Settings). */
