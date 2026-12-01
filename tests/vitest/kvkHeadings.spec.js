@@ -56,6 +56,15 @@ describe('the KVK headings', () => {
 		expect(title).toMatch(/font-size: 32px;/)
 		expect(title).toMatch(/color: var\(--nldesign-component-heading-color\);/)
 		expect(title).toMatch(/font-family: var\(--nldesign-component-heading-font-family\);/)
+		// element-overrides paints headings in the surface ink, !important
+		expect(title).toMatch(
+			/--nldesign-color-on-surface: var\(--nldesign-component-heading-color\);/,
+		)
+	})
+
+	it('keeps the navigation section labels in the body face', () => {
+		const caption = ruleWith('font-family', '.app-navigation-caption__name')
+		expect(caption).toMatch(/font-family: var\(--nldesign-font-family\) !important;/)
 	})
 
 	it('names Ciutadella first with a shipped face behind it', () => {

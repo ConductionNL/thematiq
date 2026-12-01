@@ -323,6 +323,9 @@ body .cn-look-board {
 	#app-navigation-vue
 	.app-navigation-caption
 	.app-navigation-caption__name {
+	/* A caption is an h2, so the heading face would reach it; the board
+	   draws section labels in the body face. */
+	font-family: var(--nldesign-font-family) !important;
 	font-weight: 500 !important;
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
@@ -341,8 +344,13 @@ body .cn-look-board {
 
 /* The page title of a list in the board look (kvk/DqWorkQueue: "Werkvoorraad
    Handelsregister"): 32px in the heading face and colour. The library draws
-   it 28px and leaves its colour to the text around it. */
+   it 28px. Its colour comes from the design system's heading-visibility rule
+   (element-overrides, !important), which paints a heading in the ink of the
+   surface it sits on; the title sits on the page, so the set names that ink
+   on the title itself, as the heading colour. */
 :is(#content, #content-vue) .cn-look-board .cn-page-header .cn-page-header__title {
+	--nldesign-color-on-surface: var(--nldesign-component-heading-color);
+
 	font-family: var(--nldesign-component-heading-font-family);
 	font-size: 32px;
 	color: var(--nldesign-component-heading-color);

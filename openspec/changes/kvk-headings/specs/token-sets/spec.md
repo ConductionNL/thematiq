@@ -25,6 +25,14 @@ colours MUST follow the set's dark heading colour. A list page title in the boar
 - GIVEN `css/token-overrides/kvk.css`
 - WHEN the rule for `.cn-page-header__title` is read
 - THEN its size MUST be `32px` and its colour `var(--nldesign-component-heading-color)`
+- AND it MUST name `--nldesign-color-on-surface` as the heading colour, which the design system's
+  heading-visibility rule paints with `!important`
+
+#### Scenario: Navigation section labels keep the body face
+@e2e exclude Static file check: tests/vitest/kvkHeadings.spec.js reads the sheet
+- GIVEN `css/token-overrides/kvk.css`
+- WHEN the rule for `.app-navigation-caption__name` (an h2) is read
+- THEN its font family MUST be `var(--nldesign-font-family)` with `!important`
 
 #### Scenario: Ciutadella has a fallback
 @e2e exclude Static file check: tests/vitest/kvkHeadings.spec.js reads the token file

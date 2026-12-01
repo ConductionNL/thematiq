@@ -19,3 +19,12 @@ front to outrank the dark file). The light mapping sits in the file's existing `
 The board-look list title (`.cn-page-header__title` in `.cn-index-page`) is set by the library at
 28px (0,4,0 specificity) and has no colour of its own; the kvk rule is (1,3,0) and sets 32px plus
 the heading face and colour.
+
+Inside the board look the per-level colour rule in theme.css does not apply (`:not(.cn-look-board *)`);
+the heading colour there comes from element-overrides' heading-visibility rule,
+`color: var(--nldesign-color-on-surface, var(--nldesign-color-text)) !important`. The kvk title
+rule therefore sets `--nldesign-color-on-surface` on the title element to the heading colour.
+
+Navigation captions are `h2` elements, so the theme's typeface rule would draw them in Ciutadella;
+the sidebar board draws them in the body face, so the caption rule restores
+`var(--nldesign-font-family)`.
