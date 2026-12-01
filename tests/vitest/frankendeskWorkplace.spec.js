@@ -216,11 +216,19 @@ describe('the La Frankendesk surfaces reach WCAG AA', () => {
 	})
 
 	it('keeps the board values of the SignInDark board', () => {
-		expect(MEDIA_DARK['--frankendesk-workplace-ground']).toBe('#1c1c24')
-		expect(MEDIA_DARK['--frankendesk-workplace-card']).toBe('#24242e')
-		expect(MEDIA_DARK['--frankendesk-workplace-field']).toBe('#2d2d39')
-		expect(MEDIA_DARK['--frankendesk-workplace-link']).toBe('#b4b1f7')
+		// La Suite's contextual roles (design-system #1297).
+		expect(MEDIA_DARK['--frankendesk-workplace-ground']).toBe('#1b1b23')
+		expect(MEDIA_DARK['--frankendesk-workplace-card']).toBe('#25252f')
+		expect(MEDIA_DARK['--frankendesk-workplace-field']).toBe('#2f303d')
+		expect(MEDIA_DARK['--frankendesk-workplace-line']).toBe('#3a3a4c')
+		expect(MEDIA_DARK['--frankendesk-workplace-link']).toBe('#bec5f0')
+		expect(MEDIA_DARK['--frankendesk-workplace-muted']).toBe('#a9a9bf')
 		expect(LIGHT['--frankendesk-workplace-ground']).toBe('#f4f4f8')
+	})
+
+	it('draws muted and subtle text in the La Suite muted role, #69697d', () => {
+		expect(LIGHT['--frankendesk-workplace-muted']).toBe('#69697d')
+		expect(LIGHT['--frankendesk-workplace-subtle']).toBe('#69697d')
 	})
 })
 
@@ -424,14 +432,20 @@ describe('the La Frankendesk list page', () => {
 		return out
 	}
 
-	it('draws the table head 13px medium in the subtle grey under a line', () => {
+	it('draws the table head 12px medium in the text colour, no fill, under a line', () => {
 		const head = decls('.cn-data-table thead th')
-		expect(head['font-size']).toBe('13px')
+		expect(head['font-size']).toBe('12px')
 		expect(head['font-weight']).toBe('500')
-		expect(head.color).toBe('var(--frankendesk-workplace-subtle)')
+		expect(head.color).toBe('var(--frankendesk-workplace-text)')
+		expect(head['background-color']).toBe('transparent')
 		expect(head['border-bottom']).toBe(
 			'1px solid var(--frankendesk-workplace-line)',
 		)
+	})
+
+	it('puts the hover grey behind the row under the pointer', () => {
+		const row = decls('.cn-data-table tbody tr:hover > td')
+		expect(row['background-color']).toBe('var(--frankendesk-workplace-hover)')
 	})
 
 	it('pads the cells 12px 14px under a hover grey rule', () => {
@@ -634,5 +648,37 @@ describe('the La Frankendesk brand bar on a board-look app', () => {
 		expect(out['brand::before'].height).toBe('30px')
 		expect(out['name']['font-size']).toBe('17px')
 		expect(out['caption']['font-size']).toBe('12px')
+	})
+})
+
+describe('the La Frankendesk contextual roles (design-system #1297)', () => {
+	const declsOf = (needle) => {
+		const out = {}
+		CSS.walkRules((rule) => {
+			if (rule.selector.includes(needle)) {
+				rule.walkDecls((decl) => {
+					out[decl.prop] = decl.value.replace(/\s*!important$/, '')
+				})
+			}
+		})
+		return out
+	}
+
+	it('draws a navigation counter as a 22px pill, 12px medium on the chip grey', () => {
+		const pill = declsOf('.counter-bubble__counter')
+		expect(pill.height).toBe('22px')
+		expect(pill['min-width']).toBe('22px')
+		expect(pill['border-radius']).toBe('11px')
+		expect(pill['font-size']).toBe('12px')
+		expect(pill['font-weight']).toBe('500')
+		expect(pill['background-color']).toBe('var(--frankendesk-workplace-chip)')
+	})
+
+	it('rings every focused link, button and field without an outline', () => {
+		const ring = declsOf(':focus-visible')
+		expect(ring.outline).toBe('none')
+		expect(ring['box-shadow'].replace(/\s+/g, ' ').trim()).toBe(
+			'0 0 0 1px var(--frankendesk-workplace-card), 0 0 0 4px var(--frankendesk-workplace-link)',
+		)
 	})
 })
