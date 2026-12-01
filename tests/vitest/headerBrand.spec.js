@@ -29,6 +29,7 @@ const CAPABILITIES = {
 
 let styleReads
 let blockValue
+let captionValue
 
 /**
  * Give the page Nextcloud's initial state for the open apps and the capabilities.
@@ -83,11 +84,16 @@ beforeEach(() => {
 	installState(MAIL_APPS, CAPABILITIES)
 	styleReads = 0
 	blockValue = ' 1 '
+	captionValue = ''
 	vi.spyOn(window, 'getComputedStyle').mockImplementation(() => {
 		styleReads++
 		return {
-			getPropertyValue: (name) =>
-				name === '--thematiq-brand-block' ? blockValue : '',
+			getPropertyValue: (name) => {
+				if (name === '--thematiq-brand-block') {
+					return blockValue
+				}
+				return name === '--thematiq-brand-caption' ? captionValue : ''
+			},
 		}
 	})
 	vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
@@ -102,6 +108,42 @@ afterEach(() => {
 })
 
 describe('header brand', () => {
+	describe('caption source (--thematiq-brand-caption)', () => {
+		const SLOGAN_CAPABILITIES = {
+			theming: { name: 'La Frankendesk', slogan: ' Joint Office for Shared Workplaces ' },
+		}
+		const caption = () => document.querySelector('.thematiq-brand__caption').textContent
+
+		it('shows the slogan when the sheets ask for it', async () => {
+			installState(MAIL_APPS, SLOGAN_CAPABILITIES)
+			captionValue = ' slogan '
+			await loadScript()
+			expect(caption()).toBe('Joint Office for Shared Workplaces')
+			expect(styleReads).toBe(1)
+		})
+
+		it('keeps the theming name without the property', async () => {
+			installState(MAIL_APPS, SLOGAN_CAPABILITIES)
+			await loadScript()
+			expect(caption()).toBe('La Frankendesk')
+		})
+
+		it('keeps the theming name when theming has no slogan', async () => {
+			captionValue = 'slogan'
+			await loadScript()
+			expect(caption()).toBe('Zuiddrecht')
+		})
+
+		it('adds the caption for a slogan when theming has no name', async () => {
+			installState(MAIL_APPS, { theming: { slogan: 'Joint Office' } })
+			captionValue = 'slogan'
+			await loadScript()
+			const text = document.querySelector('.thematiq-brand__text')
+			expect(text.firstChild.className).toBe('thematiq-brand__caption')
+			expect(caption()).toBe('Joint Office')
+		})
+	})
+
 	it('draws the block first in the bar and marks the bar', async () => {
 		await loadScript()
 		const header = document.getElementById('header')

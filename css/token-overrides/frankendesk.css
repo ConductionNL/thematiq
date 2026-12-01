@@ -637,6 +637,13 @@
 /* THE HEADER (Header)                                               */
 /* ---------------------------------------------------------------- */
 
+/* The caption names the organisation the workplace belongs to (theming's
+ * slogan, "Joint Office for Shared Workplaces" in the demo), not the brand
+ * name the logo already shows. Without a slogan it keeps the theming name. */
+:root body:not(#body-login) #header .thematiq-brand-host {
+	--thematiq-brand-caption: slogan;
+}
+
 /* The organisation 12px and the app's name 17px semibold, as the hairline
  * bar declares them; the La Suite element sheet set them larger and bold,
  * so the set restates them with the board's subtle grey. */
