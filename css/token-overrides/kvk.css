@@ -29,6 +29,48 @@
 	--color-background-plain-text: var(--color-main-text);
 }
 
+/* THE WIDGETS (boards kvk/LpStart, kvk/LpTeamLead, kvk/Dashboard): flat white
+ * cards with a 1px hairline, square, a 4px orange line along the top and no
+ * shadow. The title is the heading face in the heading colour (petrol, 20px,
+ * 700) on a header without a rule under it, the header link on the right.
+ * Corners of every other card are lane TQ's (radius tokens); this block only
+ * draws what the widget card adds. Every colour is a token of the set, so the
+ * generated dark variant keeps up. A chromeless widget draws no card here
+ * either: the surface around it already did. */
+:is(#content, #content-vue)
+	.cn-widget-wrapper:not(.cn-widget-wrapper--chromeless):not(
+		.cn-widget-wrapper--borderless
+	) {
+	border: 1px solid var(--color-border) !important;
+	border-top: 4px solid var(--kvk-basis-color-highlight-border-default) !important;
+	border-radius: 0 !important;
+	background-color: var(--color-main-background) !important;
+	box-shadow: none !important;
+}
+
+:is(#content, #content-vue) .cn-widget-wrapper > .cn-widget-wrapper__header {
+	padding: 20px 22px 8px !important;
+	border-bottom: 0 !important;
+	background: transparent !important;
+}
+
+#app-content-vue .cn-widget-wrapper .cn-widget-wrapper__title {
+	font-family: var(--kvk-basis-heading-font-family) !important;
+	font-size: 20px !important;
+	font-weight: 700 !important;
+	line-height: 1.2;
+	color: var(--kvk-basis-heading-color) !important;
+}
+
+#app-content-vue .cn-widget-wrapper .cn-widget-wrapper__icon {
+	color: var(--kvk-basis-heading-color);
+}
+
+#content #app-content-vue .cn-widget-wrapper .cn-widget-wrapper__header-link {
+	font-size: 14px;
+	font-weight: 500;
+}
+
 /* THE CORNERS, as the kvk boards draw them (Ruben, 1 Dec 2026: "rounded
    corners versus straight corners" stood out on every page). Measured on the
    fourteen kvk boards with ds=kvk:
@@ -82,13 +124,4 @@ body:not(#body-login) {
 body .cn-look-board {
 	--cn-board-control-radius: 4px;
 	--cn-board-card-radius: 8px;
-}
-
-/* Dashboard widgets (Launchpad's start pages, an app's dashboard) are
-   square; the 4px top line is the widget style's, not the corner's. A
-   chromeless widget draws no card and keeps none. */
-body
-	:is(.launchpad-widget, .cn-dashboard-page)
-	.cn-widget-wrapper:not(.cn-widget-wrapper--borderless) {
-	border-radius: 0 !important;
 }

@@ -22,7 +22,7 @@ buttons at 8px and dialogs at 6px.
   - the board look's control and card radius 4 and 8 (`--cn-board-control-radius`,
     `--cn-board-card-radius`), the detail header card and KPI tiles square
     (`--cn-detail-header-card-radius`, `--cn-kpi-radius`);
-  - dashboard widgets (Launchpad's start pages, an app's dashboard page) square.
+  - dashboard widgets square: drawn by the widget style (#2413), which landed first.
 - A vitest that pins those values to the board measurements, and asserts that no other set's
   override file changes.
 

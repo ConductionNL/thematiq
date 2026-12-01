@@ -25,9 +25,9 @@ Computed `border-radius` of every visible box on the fourteen built kvk boards
    `body`; the board look's radii are declared on `.cn-look-board` by the library, so the set
    re-declares them one step more specific (`body .cn-look-board`). The library declares
    `--cn-kpi-radius` on `:root`, so the set says it on `body`.
-3. **One component rule: dashboard widgets.** `CnWidgetWrapper` draws its corner from
+3. **Widgets: the widget style's rule.** `CnWidgetWrapper` draws its corner from
    `--border-radius-large`, the same radius the 8px detail cards need, so a variable cannot tell a
-   dashboard widget from a card. The rule is scoped to `.launchpad-widget` and `.cn-dashboard-page`
-   and skips chromeless widgets.
+   dashboard widget from a card. The widget style (#2413, lane KD) already squares every widget card
+   in the content area with its 4px top line, so this change adds no rule of its own.
 4. **The top line is not a corner.** The boards' 4px orange line on widgets and header cards is the
    widget style; lanes KD and DQ own it.

@@ -48,10 +48,10 @@ describe('the KVK corners', () => {
 		expect(look).toMatch(/--cn-board-card-radius: 8px;/)
 	})
 
-	it('squares KPI tiles and dashboard widgets', () => {
+	it('squares KPI tiles; the widget cards are squared by the widget style', () => {
 		expect(block('body')).toMatch(/--cn-kpi-radius: 0px;/)
 		expect(sheet).toMatch(
-			/:is\(\.launchpad-widget, \.cn-dashboard-page\)\s+\.cn-widget-wrapper:not\(\.cn-widget-wrapper--borderless\) \{\s*border-radius: 0 !important;/,
+			/\.cn-widget-wrapper[\s\S]*?border-radius: 0 !important;/,
 		)
 	})
 

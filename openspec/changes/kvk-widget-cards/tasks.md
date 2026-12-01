@@ -1,0 +1,3 @@
+- [x] widget block in `css/token-overrides/kvk.css`
+- [x] vitest `tests/vitest/kvkWidgetCards.spec.js` (kvk rules, tokens only, zuiddrecht untouched)
+- [ ] measured by the kvk-demo compdiff job (lane PX): no high widget-style flag on LpStart, LpTeamLead, Dashboard
