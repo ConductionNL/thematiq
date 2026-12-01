@@ -1,0 +1,3 @@
+- [x] kvk.css mark cell padding 0 / width 4px, next cell 12px
+- [x] vitest kvkWidgetTable.spec.js
+- [ ] launchpad kcc seed mark column after the nextcloud-vue release with #2630; compdiff kvk/Dashboard firstRowInsetLeft
