@@ -117,6 +117,14 @@ Only while the brand stripe is on the top bar. **Bottom edge** is how the stripe
 
 **How it works:** the stripe stays inside the bar, so nothing below it moves; the top edge loads `css/brand-stripe-top.css` after the stripe's own stylesheet, which moves the bar's copy from the bottom edge to the top.
 
+## Logo in the workplace top bar
+
+**Setting:** `thematiq:workplace_bar_logo` (`emblem`, `wordmark`, `none`, or not set)
+
+Only with a workplace top bar (`header_style` `workplace` or `hairline`). **Emblem** is how the brand block has always been drawn and what a theme that names nothing gets: the set's square emblem, then the organisation over the app's name. **Wordmark** draws the organisation's full logo first (the header logo uploaded in Nextcloud Theming, at most 88 by 24 pixels and never cropped), a thin divider, then the organisation over the app's name; the KVK set names it. **None** shows the text only.
+
+**How it works:** CSS only. `wordmark` loads `css/header-bar-logo-wordmark.css` and `none` loads `css/header-bar-logo-none.css`, after the workplace header's own sheet. Both hide the emblem of thematiq's brand block and of the apps that draw their own (CnBrandBar); the wordmark sheet draws `--image-logoheader` (falling back to `--image-logo`) on the brand link's `::before`. The organisation line is Nextcloud's theming name: set it with `php occ theming:config name "Kamer van Koophandel"`.
+
 ## Navigation width
 
 **Setting:** `thematiq:navigation_width` (a whole number of pixels from `200` to `480`, or not set)
@@ -161,6 +169,7 @@ php occ config:app:set thematiq navigation_active_style --value=soft
 php occ config:app:set thematiq login_watermark --value=0
 php occ config:app:set thematiq header_style --value=workplace
 php occ config:app:set thematiq brand_stripe_edge --value=top
+php occ config:app:set thematiq workplace_bar_logo --value=wordmark
 
 # Follow the theme again
 php occ config:app:delete thematiq brand_stripe_placement
@@ -169,6 +178,7 @@ php occ config:app:delete thematiq navigation_active_style
 php occ config:app:delete thematiq login_watermark
 php occ config:app:delete thematiq header_style
 php occ config:app:delete thematiq brand_stripe_edge
+php occ config:app:delete thematiq workplace_bar_logo
 ```
 
 ### Layout defaults in a token set

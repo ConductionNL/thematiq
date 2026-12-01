@@ -74,6 +74,13 @@ final class LayoutOptionValues {
 	public const HEADER_STYLE_KEY = 'header_style';
 
 	/**
+	 * The app config key holding which logo the workplace brand block draws.
+	 *
+	 * @var string
+	 */
+	public const WORKPLACE_BAR_LOGO_KEY = 'workplace_bar_logo';
+
+	/**
 	 * The narrowest navigation an administrator may ask for, in pixels.
 	 *
 	 * @var int
@@ -137,6 +144,28 @@ final class LayoutOptionValues {
 	 * @var string
 	 */
 	public const EDGE_TOP = 'top';
+
+	/**
+	 * The brand block draws the set's square emblem: how it has always been drawn.
+	 *
+	 * @var string
+	 */
+	public const BAR_LOGO_EMBLEM = 'emblem';
+
+	/**
+	 * The brand block draws the organisation's full logo from Nextcloud theming
+	 * (its header logo) first, then a divider, then the organisation and the app's name.
+	 *
+	 * @var string
+	 */
+	public const BAR_LOGO_WORDMARK = 'wordmark';
+
+	/**
+	 * The brand block draws no logo, only the organisation and the app's name.
+	 *
+	 * @var string
+	 */
+	public const BAR_LOGO_NONE = 'none';
 
 	/**
 	 * The top bar as Nextcloud draws it: its logo, the current app's name,
@@ -203,6 +232,7 @@ final class LayoutOptionValues {
 		self::BRAND_STRIPE_EDGE_KEY => [self::EDGE_BOTTOM, self::EDGE_TOP],
 		self::LOGIN_WATERMARK_KEY => ['1', '0'],
 		self::HEADER_STYLE_KEY => [self::HEADER_STYLE_DEFAULT, self::HEADER_STYLE_WORKPLACE, self::HEADER_STYLE_HAIRLINE],
+		self::WORKPLACE_BAR_LOGO_KEY => [self::BAR_LOGO_EMBLEM, self::BAR_LOGO_WORDMARK, self::BAR_LOGO_NONE],
 	];
 
 	/**
@@ -219,10 +249,11 @@ final class LayoutOptionValues {
 		self::LOGIN_WATERMARK_KEY => '1',
 		self::HEADER_STYLE_KEY => self::HEADER_STYLE_DEFAULT,
 		self::BRAND_STRIPE_EDGE_KEY => self::EDGE_BOTTOM,
+		self::WORKPLACE_BAR_LOGO_KEY => self::BAR_LOGO_EMBLEM,
 	];
 
 	/**
-	 * The eight layout options as the configuration bundle names them under
+	 * The nine layout options as the configuration bundle names them under
 	 * `config.layoutOptions`, with the app config key each is stored under.
 	 *
 	 * @var array<string, string>
@@ -236,6 +267,7 @@ final class LayoutOptionValues {
 		'loginWatermark' => self::LOGIN_WATERMARK_KEY,
 		'headerStyle' => self::HEADER_STYLE_KEY,
 		'brandStripeEdge' => self::BRAND_STRIPE_EDGE_KEY,
+		'workplaceBarLogo' => self::WORKPLACE_BAR_LOGO_KEY,
 	];
 
 	/**

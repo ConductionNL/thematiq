@@ -203,6 +203,7 @@ class LayoutOptionsServiceTest extends TestCase {
 				'loginWatermark' => '1',
 				'headerStyle' => 'default',
 				'brandStripeEdge' => 'bottom',
+				'workplaceBarLogo' => 'emblem',
 			],
 			actual: $this->service->setDefaults(tokenSet: 'custom-does-not-exist')
 		);
@@ -228,6 +229,7 @@ class LayoutOptionsServiceTest extends TestCase {
 				'loginWatermark' => true,
 				'headerStyle' => 'workplace',
 				'brandStripeEdge' => 'bottom',
+				'workplaceBarLogo' => 'emblem',
 			],
 			actual: $this->service->resolved(tokenSet: 'zuiddrecht')
 		);
@@ -261,11 +263,12 @@ class LayoutOptionsServiceTest extends TestCase {
 				'loginWatermark' => true,
 				'headerStyle' => 'workplace',
 				'brandStripeEdge' => 'top',
+				'workplaceBarLogo' => 'wordmark',
 			],
 			actual: $this->service->resolved(tokenSet: 'kvk')
 		);
 		$this->assertSame(
-			expected: ['workplace-layout', 'header-workplace', 'brand-stripe', 'brand-stripe-top'],
+			expected: ['workplace-layout', 'header-workplace', 'header-bar-logo-wordmark', 'brand-stripe', 'brand-stripe-top'],
 			actual: $this->service->stylesheets(tokenSet: 'kvk')
 		);
 	}//end testKvkWearsTheTopBand()
@@ -289,6 +292,7 @@ class LayoutOptionsServiceTest extends TestCase {
 				'loginWatermark' => true,
 				'headerStyle' => 'default',
 				'brandStripeEdge' => 'bottom',
+				'workplaceBarLogo' => 'emblem',
 			],
 			actual: $this->service->resolved(tokenSet: 'baarn')
 		);
@@ -327,6 +331,7 @@ class LayoutOptionsServiceTest extends TestCase {
 				'loginWatermark' => true,
 				'headerStyle' => 'default',
 				'brandStripeEdge' => 'bottom',
+				'workplaceBarLogo' => 'emblem',
 			];
 			if ($newer !== $expected) {
 				$changed[] = $id;
@@ -442,12 +447,12 @@ class LayoutOptionsServiceTest extends TestCase {
 
 		$designSystems = $this->createMock(originalClassName: DesignSystemService::class);
 		$designSystems->method('getTokenSetMeta')->willReturn(
-			['layout' => ['navigation_width' => 900, 'navigation_active_style' => 7, 'brand_stripe_placement' => 'roof', 'login_watermark' => 'no', 'header_style' => 'dark', 'brand_stripe_edge' => 'left']]
+			['layout' => ['navigation_width' => 900, 'navigation_active_style' => 7, 'brand_stripe_placement' => 'roof', 'login_watermark' => 'no', 'header_style' => 'dark', 'brand_stripe_edge' => 'left', 'workplace_bar_logo' => 'banner']]
 		);
 		$service = new LayoutOptionsService(config: $this->config, designSystemService: $designSystems);
 		$this->stored = [];
 		$this->assertSame(
-			expected: ['navigationWidth' => '', 'navigationActiveStyle' => 'default', 'brandStripePlacement' => 'header-and-login', 'loginWatermark' => '1', 'headerStyle' => 'default', 'brandStripeEdge' => 'bottom'],
+			expected: ['navigationWidth' => '', 'navigationActiveStyle' => 'default', 'brandStripePlacement' => 'header-and-login', 'loginWatermark' => '1', 'headerStyle' => 'default', 'brandStripeEdge' => 'bottom', 'workplaceBarLogo' => 'emblem'],
 			actual: array_diff_key($service->setDefaults(tokenSet: 'odd'), ['workplaceLayout' => 1, 'brandStripe' => 1])
 		);
 	}//end testAnUnreadableNewerValueFollowsTheBuiltInDefault()
@@ -473,6 +478,7 @@ class LayoutOptionsServiceTest extends TestCase {
 					'login_watermark' => false,
 					'header_style' => 'workplace',
 					'brand_stripe_edge' => 'top',
+					'workplace_bar_logo' => 'none',
 				],
 			]
 		);
@@ -488,11 +494,12 @@ class LayoutOptionsServiceTest extends TestCase {
 				'loginWatermark' => false,
 				'headerStyle' => 'workplace',
 				'brandStripeEdge' => 'top',
+				'workplaceBarLogo' => 'none',
 			],
 			actual: $service->resolved(tokenSet: 'declares-all')
 		);
 		$this->assertSame(
-			expected: ['workplace-layout', 'login-watermark-off', 'header-workplace', 'brand-stripe', 'brand-stripe-login-only', 'brand-stripe-top', 'navigation-width', 'navigation-active-soft'],
+			expected: ['workplace-layout', 'login-watermark-off', 'header-workplace', 'header-bar-logo-none', 'brand-stripe', 'brand-stripe-login-only', 'brand-stripe-top', 'navigation-width', 'navigation-active-soft'],
 			actual: $service->stylesheets(tokenSet: 'declares-all')
 		);
 	}//end testASetMayDeclareEveryNewerDefault()

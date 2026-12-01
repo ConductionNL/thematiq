@@ -130,6 +130,7 @@ describe('admin.js layout layers', () => {
 			loginWatermark: 'on',
 			headerStyle: '',
 			brandStripeEdge: '',
+			workplaceBarLogo: '',
 		})
 	})
 
@@ -143,6 +144,7 @@ describe('admin.js layout layers', () => {
 				brandStripe: true,
 				brandStripePlacement: 'header',
 				brandStripeEdge: 'top',
+				workplaceBarLogo: 'wordmark',
 				navigationWidth: 300,
 				navigationActiveStyle: 'soft',
 			},
@@ -153,6 +155,7 @@ describe('admin.js layout layers', () => {
 			'brand-stripe',
 			'brand-stripe-header-only',
 			'brand-stripe-top',
+			'header-bar-logo-wordmark',
 			'header-workplace',
 			'login-watermark-off',
 			'navigation-active-soft',

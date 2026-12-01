@@ -670,6 +670,7 @@ class ConfigBundleServiceTest extends TestCase {
 		$this->appConfig['login_watermark'] = '';
 		$this->appConfig['header_style'] = 'workplace';
 		$this->appConfig['brand_stripe_edge'] = 'top';
+		$this->appConfig['workplace_bar_logo'] = 'wordmark';
 
 		$bundle = $this->service->export();
 		$this->assertSame(
@@ -682,11 +683,12 @@ class ConfigBundleServiceTest extends TestCase {
 				'loginWatermark' => '',
 				'headerStyle' => 'workplace',
 				'brandStripeEdge' => 'top',
+				'workplaceBarLogo' => 'wordmark',
 			],
 			actual: $bundle['config']['layoutOptions']
 		);
 
-		foreach (['workplace_layout', 'brand_stripe', 'navigation_width', 'navigation_active_style', 'brand_stripe_placement', 'header_style', 'brand_stripe_edge'] as $key) {
+		foreach (['workplace_layout', 'brand_stripe', 'navigation_width', 'navigation_active_style', 'brand_stripe_placement', 'header_style', 'brand_stripe_edge', 'workplace_bar_logo'] as $key) {
 			$this->appConfig[$key] = '';
 		}
 

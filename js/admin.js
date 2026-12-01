@@ -519,6 +519,17 @@
 				'header-hairline',
 				light && layout.headerStyle === 'hairline',
 			)
+			var workplaceHeader = light
+				&& (layout.headerStyle === 'workplace'
+					|| layout.headerStyle === 'hairline')
+			setConditionalLayer(
+				'header-bar-logo-wordmark',
+				workplaceHeader && layout.workplaceBarLogo === 'wordmark',
+			)
+			setConditionalLayer(
+				'header-bar-logo-none',
+				workplaceHeader && layout.workplaceBarLogo === 'none',
+			)
 			setConditionalLayer('brand-stripe', stripe)
 			setConditionalLayer(
 				'brand-stripe-header-only',
@@ -1975,6 +1986,7 @@
 			document.getElementById('thematiq-login-watermark'),
 			document.getElementById('thematiq-header-style'),
 			document.getElementById('thematiq-brand-stripe-edge'),
+			document.getElementById('thematiq-workplace-bar-logo'),
 		]
 		if (workplaceLayoutSelect && brandStripeSelect) {
 			var onLayoutOptionChange = function () {
@@ -1990,6 +2002,7 @@
 					loginWatermark: valueOf(layoutOptionFields[5]),
 					headerStyle: valueOf(layoutOptionFields[6]),
 					brandStripeEdge: valueOf(layoutOptionFields[7]),
+					workplaceBarLogo: valueOf(layoutOptionFields[8]),
 				})
 			}
 			layoutOptionFields.forEach(function (field) {

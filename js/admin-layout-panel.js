@@ -48,6 +48,11 @@
 			key: 'brand_stripe_edge',
 			fallback: 'bottom',
 		},
+		{
+			id: 'thematiq-workplace-bar-logo',
+			key: 'workplace_bar_logo',
+			fallback: 'emblem',
+		},
 		{ id: 'thematiq-login-watermark', key: 'login_watermark', fallback: '1' },
 	]
 	var CHECKS = [
