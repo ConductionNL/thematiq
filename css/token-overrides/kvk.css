@@ -127,13 +127,14 @@
 /* THE NEXTCLOUD DASHBOARD CARDS (board kvk/Dashboard): the page that greets on
    the page ground draws its card titles at 18px, not 20px, and closes each
    header link on a 14px chevron in the action colour. Scoped to a launchpad
-   page holding a ground header, so kvk/LpStart and kvk/LpTeamLead keep 20px
-   titles and plain links. */
-#launchpad-app:has(.cn-header-widget--ground) .cn-widget-wrapper {
+   page that greets as its heading: a ground header, or launchpad's title
+   widget in greeting mode (which a ground header is converted into), so
+   kvk/LpStart and kvk/LpTeamLead keep 20px titles and plain links. */
+#launchpad-app:has(.cn-header-widget--ground, .lp-title-widget--greeting-heading) .cn-widget-wrapper {
 	--cn-widget-title-size: 18px;
 }
 
-#launchpad-app:has(.cn-header-widget--ground)
+#launchpad-app:has(.cn-header-widget--ground, .lp-title-widget--greeting-heading)
 	.cn-widget-wrapper
 	.cn-widget-wrapper__header-link:not(.cn-widget-wrapper__header-link--footer) {
 	display: inline-flex;
@@ -142,7 +143,7 @@
 	padding: 0;
 }
 
-#launchpad-app:has(.cn-header-widget--ground)
+#launchpad-app:has(.cn-header-widget--ground, .lp-title-widget--greeting-heading)
 	.cn-widget-wrapper
 	.cn-widget-wrapper__header-link:not(.cn-widget-wrapper__header-link--footer)::after {
 	content: '';
