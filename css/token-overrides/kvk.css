@@ -332,6 +332,228 @@ body .cn-look-board {
 	color: var(--kvk-basis-color-default-color-subtle) !important;
 }
 
+/* THE TOP BAR'S END (board kvk/Header, second part), measured with ds=kvk:
+
+     the bar            75px: the 6px band, a 68px row and the 1px rule
+     the create button  written and magenta (the set's action colour), 40px
+                        high, 4px corners, a plus and the open app's own
+                        create label ("Nieuwe zaak"), 8px before the bell
+     the search field   white, 40px, a 1px grey edge, 4px corners, at most
+                        420px wide
+     the bell           the set's badge colour (orange) as an 18px dot
+     the person         a petrol avatar of 36px with white initials
+
+   The written button is asked for through `--thematiq-quick-add-labelled`,
+   which js/header-create.js reads; every other set keeps the round plus. */
+html {
+	--thematiq-quick-add-labelled: 1;
+}
+
+:root body:not(#body-login) {
+	--header-height: 75px;
+}
+
+/* The band lies over the bar's first 6px, so the row is centred in the 68px
+   under it, as the board draws it. */
+:root body:not(#body-login) #header {
+	box-sizing: border-box;
+	padding-block-start: 6px;
+}
+
+:root body:not(#body-login) #header .thematiq-quick-add--labelled {
+	margin-inline-end: 8px;
+}
+
+:root body:not(#body-login) #header .thematiq-quick-add--labelled .thematiq-quick-add__button {
+	gap: 8px;
+	width: auto;
+	height: 40px;
+	min-height: 40px;
+	padding: 0 14px 0 12px;
+	border: 1px solid var(--nldesign-color-action);
+	border-radius: 4px;
+	background: var(--nldesign-color-action);
+	color: var(--nldesign-color-action-text) !important;
+	font-size: 15px;
+	font-weight: 500;
+	white-space: nowrap;
+}
+
+:root body:not(#body-login) #header .thematiq-quick-add--labelled .thematiq-quick-add__button:hover,
+:root body:not(#body-login) #header .thematiq-quick-add--labelled .thematiq-quick-add__button[aria-expanded='true'] {
+	border-color: var(--nldesign-color-action-hover);
+	background: var(--nldesign-color-action-hover);
+}
+
+:root body:not(#body-login) #header .thematiq-quick-add--labelled .thematiq-quick-add__button svg {
+	width: 18px;
+	height: 18px;
+}
+
+:root body:not(#body-login) #header .unified-search__button {
+	height: 40px !important;
+	min-height: 40px !important;
+	max-width: 420px !important;
+	border: 1px solid var(--kvk-basis-color-disabled-border-active) !important;
+	border-radius: 4px !important;
+	background-color: var(--color-main-background) !important;
+}
+
+:root body:not(#body-login) #header:has(.thematiq-app-pins__pin) .unified-search-menu {
+	flex-basis: 420px;
+	max-width: 420px;
+}
+
+:root body:not(#body-login) #header #notifications .header-menu__trigger:has(.notification__dot)::after {
+	top: 6px;
+	right: 6px;
+	width: 18px;
+	height: 18px;
+	box-sizing: border-box;
+	border: 0;
+	border-radius: 9px;
+	background-color: var(--nldesign-component-badge-background-color);
+}
+
+#header .thematiq-user-chip .thematiq-user-chip__avatar {
+	width: 36px;
+	height: 36px;
+	border-radius: 18px;
+	background-color: var(--kvk-basis-color-accent-1-bg-default);
+	color: var(--kvk-basis-color-accent-1-inverse-bg-default) !important;
+}
+
+#header .thematiq-user-chip .thematiq-user-chip__name {
+	font-weight: 500;
+}
+
+/* THE APPS MENU (board kvk/AppMenu), measured with ds=kvk:
+
+     the panel          760px, 20px padding, a 1px grey edge, 8px corners and
+                        the board's two soft shadows
+     the title          "Apps" in 20px bold petrol
+     an app             a bordered card (1px grey, 8px corners): the icon
+                        (28px, orange) over the name (15px 500) over its
+                        purpose line (12px grey), centred, 10px apart
+     the open app       the primary's light tint with a 1px petrol edge
+     an external system the same card, the icon in petrol
+     section headings   12px 500 capitals, 0.06em apart, in the subtle grey
+
+   Every colour is a set token. The menu's own settings (columns, which
+   apps, the purpose lines, the external systems) stay configuration. */
+:root body:not(#body-login) .app-menu__popover-base .app-menu__popover {
+	width: 760px;
+	padding: 20px;
+	border: 1px solid var(--kvk-basis-color-default-border-subtle);
+	border-radius: 8px;
+	box-shadow:
+		0 7px 14px color-mix(in srgb, var(--kvk-basis-color-disabled-border-active) 33%, transparent),
+		0 3px 6px color-mix(in srgb, var(--kvk-basis-color-disabled-border-active) 33%, transparent);
+}
+
+:root body:not(#body-login) .app-menu__popover-base .v-popper__inner {
+	border-radius: 8px !important;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] {
+	gap: 10px;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item {
+	display: flex !important;
+	flex-direction: column;
+	align-items: center;
+	justify-content: flex-start;
+	gap: 4px;
+	min-height: 112px;
+	padding: 14px 10px 12px !important;
+	border: 1px solid var(--kvk-basis-color-default-border-subtle);
+	border-radius: 8px;
+	background: var(--color-main-background);
+	text-align: center;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item[data-thematiq-folded] {
+	display: none !important;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item:hover {
+	background: var(--color-background-hover);
+}
+
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item .app-item__circle {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	background: transparent;
+	color: var(--kvk-basis-color-highlight-bg-default);
+}
+
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] .app-item__circle::before {
+	width: 28px;
+	height: 28px;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item .app-item__label {
+	color: var(--color-main-text);
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 1.25;
+	text-align: center;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item .thematiq-app-menu__description {
+	max-width: 100%;
+	color: var(--kvk-basis-color-default-color-subtle);
+	font-size: 12px;
+	line-height: 1.25;
+	text-align: center;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item.app-item--active {
+	border-color: var(--kvk-basis-color-accent-1-bg-default);
+	background: var(--kvk-basis-color-accent-1-bg-subtle);
+}
+
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item--active .app-item__circle {
+	background: transparent;
+	color: var(--kvk-basis-color-highlight-bg-default);
+}
+
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item--active .app-item__label {
+	font-weight: 500;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.thematiq-app-menu__external .app-item__circle {
+	color: var(--kvk-basis-color-accent-1-bg-default);
+}
+
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__title-row h2.thematiq-app-menu__apps-title {
+	color: var(--kvk-basis-color-accent-1-color-default) !important;
+	font-size: 20px !important;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__heading :is(h2, h3).thematiq-app-menu__title {
+	color: var(--kvk-basis-color-default-color-subtle) !important;
+	font-family: var(--nldesign-font-family) !important;
+	font-size: 12px !important;
+	font-weight: 500 !important;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__heading {
+	margin-block-start: 6px;
+	padding-block-start: 14px;
+	border-top: 1px solid var(--kvk-basis-color-default-border-subtle);
+}
+
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.thematiq-app-menu__external .app-item__circle svg {
+	width: 28px;
+	height: 28px;
+}
+
 /* THE HEADINGS (every kvk board): the heading face, Ciutadella, in petrol.
  * Ciutadella is a licensed face that thematiq does not ship: the set's stack
  * names it first and falls back to Roboto, so a workplace whose admin uploads

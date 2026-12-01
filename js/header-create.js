@@ -11,6 +11,15 @@
  * button switched off (`showCreateButton`, shared as `button`), no button is
  * drawn. Whether the apps menu draws its Create row does not matter here.
  *
+ * A LABELLED BUTTON. A set that wants a written button (board kvk/Header: a
+ * "Nieuwe zaak" button instead of the round plus) says so with the custom
+ * property `--thematiq-quick-add-labelled: 1` in its override sheet. Then the
+ * button carries a visible label, named after what the open app creates: the
+ * text of the app navigation's own create button when the app has one, else
+ * the menu's title. The label is the button's accessible name, so no
+ * `aria-label` contradicts what is written. Every other set keeps the round,
+ * unlabelled button exactly as before.
+ *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
@@ -21,6 +30,8 @@
 	var BLOCK = 'thematiq-quick-add'
 	var SVG_NS = 'http://www.w3.org/2000/svg'
 	var PLUS = 'M12 5v14M5 12h14'
+	var LABELLED = '--thematiq-quick-add-labelled'
+	var APP_CREATE = '#app-navigation-vue .app-navigation-new'
 
 	if (document.readyState === 'loading') {
 		document.addEventListener('DOMContentLoaded', thematiqHeaderCreateMain)
@@ -58,6 +69,36 @@
 	}
 
 	/**
+	 * Whether the active set asks for a written button.
+	 *
+	 * @return {boolean} True when the set's sheet sets the custom property to 1.
+	 * @spec openspec/changes/kvk-header-end/specs/token-sets/spec.md
+	 */
+	function labelled() {
+		if (typeof window.getComputedStyle !== 'function') {
+			return false
+		}
+		var value = window
+			.getComputedStyle(document.documentElement)
+			.getPropertyValue(LABELLED)
+		return String(value).trim() === '1'
+	}
+
+	/**
+	 * The label of a written button: the open app's own create button, else
+	 * the menu's title.
+	 *
+	 * @param {object} source The shared Create actions.
+	 * @return {string} The label.
+	 * @spec openspec/changes/kvk-header-end/specs/token-sets/spec.md
+	 */
+	function labelOf(source) {
+		var own = document.querySelector(APP_CREATE)
+		var text = own ? String(own.textContent || '').replace(/\s+/g, ' ').trim() : ''
+		return text || source.title || t('thematiq', 'Quick add')
+	}
+
+	/**
 	 * Build the button and its menu, and wire them.
 	 *
 	 * @param {object} source The shared Create actions.
@@ -75,6 +116,14 @@
 		button.setAttribute('aria-haspopup', 'menu')
 		button.setAttribute('aria-expanded', 'false')
 		button.appendChild(icon(PLUS, true, 22))
+		if (labelled()) {
+			var label = document.createElement('span')
+			label.className = BLOCK + '__label'
+			label.textContent = labelOf(source)
+			button.appendChild(label)
+			button.removeAttribute('aria-label')
+			wrap.classList.add(BLOCK + '--labelled')
+		}
 		wrap.appendChild(button)
 
 		var panel = document.createElement('div')
@@ -209,6 +258,10 @@
 			if (wrap === null) {
 				wrap = build(source)
 			}
+			var label = wrap.querySelector('.' + BLOCK + '__label')
+			if (label !== null && label.textContent !== labelOf(source)) {
+				label.textContent = labelOf(source)
+			}
 			var end = document.querySelector('#header .header-end')
 			if (end === null || end.contains(wrap)) {
 				return
@@ -228,6 +281,16 @@
 						place()
 					}
 				}).observe(header, { childList: true, subtree: true })
+			}
+			// A written button follows the open app's create button, which the
+			// app draws after this script.
+			var content = document.getElementById('content') || document.getElementById('content-vue')
+			if (content !== null) {
+				new MutationObserver(function () {
+					if (wrap !== null && wrap.querySelector('.' + BLOCK + '__label') !== null) {
+						place()
+					}
+				}).observe(content, { childList: true, subtree: true })
 			}
 		}
 	}

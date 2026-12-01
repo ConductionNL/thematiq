@@ -327,11 +327,35 @@ async function checkOwnActionColour(page, { set, scheme }, files, sheet, finding
 		}
 		findings.unmoved++
 	}
-	if (own['b1 background'] === without['b1 background']) {
+	// A generated dark variant restates the main button's action colours as
+	// literals derived from the set's own action colour, so unwrapping the
+	// readers cannot move it. There the button must wear the colour that
+	// variant states, and that colour must not be the page's primary.
+	const generatedDark = scheme === 'dark' && (set.design_system ?? 'nldesign') === 'nldesign'
+	const reached = generatedDark
+		? own['b1 background'] === toRgb(own['body --nldesign-component-button-primary-action-background-color'])
+			&& own['b1 background'] !== toRgb(own['body --color-primary-element'])
+		: own['b1 background'] !== without['b1 background']
+	if (!reached) {
 		findings.notReached.push(
 			`${set.id} ${scheme}: the main button does not wear the set's own action colour`,
 		)
 	}
+}
+
+/**
+ * A hex colour as the rgb() text getComputedStyle reports; anything else as given.
+ *
+ * @param {string|undefined} value A colour.
+ * @return {string|undefined} The rgb() form.
+ */
+export function toRgb(value) {
+	const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec((value ?? '').trim())
+	if (hex === null) {
+		return value
+	}
+	const digits = hex[1].length === 3 ? [...hex[1]].map((d) => d + d) : hex[1].match(/../g)
+	return `rgb(${digits.map((d) => parseInt(d, 16)).join(', ')})`
 }
 
 /**
