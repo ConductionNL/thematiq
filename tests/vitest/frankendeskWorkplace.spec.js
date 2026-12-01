@@ -113,13 +113,14 @@ const EDGES = [
 ]
 
 describe('La Frankendesk wears its boards', () => {
-	it('names the light workplace, the hairline bar, a 264px navigation and the soft entry', () => {
+	it('names the light workplace, the hairline bar, a 264px navigation, the soft entry and the page watermark', () => {
 		expect(ENTRY.layout).toEqual({
 			workplace_layout: 'light',
 			brand_stripe: false,
 			navigation_width: 264,
 			navigation_active_style: 'soft',
 			header_style: 'hairline',
+			page_watermark: '1',
 		})
 	})
 

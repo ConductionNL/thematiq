@@ -64,8 +64,33 @@
    (3.34:1).
    ================================================================ */
 
+/* THE ILLUSTRATION ON THE PAGE GROUND (lane FX, Ruben 1 Dec 2026): the
+   Europe open source picture (a baguette, a cheese and a pretzel over a laptop
+   with an EU flag sticker; MijnBureau, Ministerie van BZK, EUPL-1.2, see
+   img/illustrations/SOURCE.md) tone on tone, bottom right, behind every card.
+   The set's `page_watermark` layout option (token-sets.json) loads
+   css/page-watermark.css, which reads these tokens; every other set leaves the
+   option off and loads nothing. The light scheme draws the light variant
+   (gray-100/150/200 on the #f4f4f8 ground) at 40%: its darkest step blends to
+   #e1e2ea, the set's own hairline grey, under which the ink (#1b1b23) keeps
+   13:1. The dark scheme draws the dark variant (gray-850/800/750 on #1c1c24)
+   at 50%: its lightest step blends to #2b2b38, on which the muted text
+   (#a9a9bd) keeps 6:1. 440px square, 24px in from the window's end and bottom
+   edges so the whole picture shows; print leaves it out (the sheet's rule).
+   The image variables sit in the same three scheme scopes as the colours.
+   The url() is RELATIVE TO THE SHEET THAT USES IT, css/page-watermark.css at
+   css/ depth, not to this file (LogoLayerService explains the rule), so it
+   is ../img/, not ../../img/. */
 :root {
 	--frankendesk-workplace-ground: #f4f4f8;
+	--thematiq-page-watermark-image: url('../img/illustrations/europe_opensource-tone.svg');
+	--thematiq-page-watermark-width: 440px;
+	--thematiq-page-watermark-height: 440px;
+	--thematiq-page-watermark-inset-x: 24px;
+	--thematiq-page-watermark-inset-y: 24px;
+	--thematiq-page-watermark-position: right bottom;
+	--thematiq-page-watermark-opacity: 0.4;
+	--thematiq-page-watermark-opacity-dark: 0.5;
 	--frankendesk-workplace-card: #ffffff;
 	--frankendesk-workplace-field: #ffffff;
 	--frankendesk-workplace-field-edge: #8c8ca1;
@@ -125,6 +150,7 @@
 			[data-theme-light-highcontrast]
 		):not([data-theme-dark-highcontrast]) {
 		--frankendesk-workplace-ground: #1c1c24;
+		--thematiq-page-watermark-image: url('../img/illustrations/europe_opensource-tone-dark.svg');
 		--frankendesk-workplace-card: #24242e;
 		--frankendesk-workplace-field: #2d2d39;
 		--frankendesk-workplace-field-edge: #7c7c93;
@@ -170,6 +196,7 @@
 :root body[data-theme-dark],
 :root body[data-themes*='dark'] {
 	--frankendesk-workplace-ground: #1c1c24;
+	--thematiq-page-watermark-image: url('../img/illustrations/europe_opensource-tone-dark.svg');
 	--frankendesk-workplace-card: #24242e;
 	--frankendesk-workplace-field: #2d2d39;
 	--frankendesk-workplace-field-edge: #7c7c93;

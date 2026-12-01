@@ -299,3 +299,26 @@ SPDX-FileCopyrightText = [
     "Gemeente Den Haag",
 ]
 SPDX-License-Identifier = "EUPL-1.2"
+
+# The Europe open source illustration (the baguette, the cheese and the pretzel
+# over a laptop with an EU flag sticker) that the La Frankendesk set draws on
+# its page ground. It is NOT ours: MijnBureau (Ministerie van Binnenlandse
+# Zaken en Koninkrijksrelaties) published the 600px PNG in
+# MinBZK/mijn-bureau-infra (docs/static/img/logos/europe_opensource.png,
+# commit cf83b3b, 11 June 2026) under the repository licence EUPL-1.2, and
+# Conduction vectorised it from that PNG; img/illustrations/SOURCE.md carries
+# the full credit and the method. `precedence = "override"` so the PNG, which
+# carries no header, does not inherit the blanket's copyright line.
+[[annotations]]
+path = [
+    "img/illustrations/europe_opensource.png",
+    "img/illustrations/europe_opensource.svg",
+    "img/illustrations/europe_opensource-tone.svg",
+    "img/illustrations/europe_opensource-tone-dark.svg",
+]
+precedence = "override"
+SPDX-FileCopyrightText = [
+    "Ministerie van Binnenlandse Zaken en Koninkrijksrelaties (MijnBureau)",
+    "2026 Conduction B.V. <info@conduction.nl>",
+]
+SPDX-License-Identifier = "EUPL-1.2"

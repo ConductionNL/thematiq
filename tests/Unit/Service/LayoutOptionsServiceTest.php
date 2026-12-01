@@ -614,7 +614,8 @@ class LayoutOptionsServiceTest extends TestCase {
 	/**
 	 * La Frankendesk wears the light layout with the hairline bar, the 264px
 	 * navigation and the soft entry, and no stripe: the hairline bar loads the
-	 * workplace bar first and its own differences right after it.
+	 * workplace bar first and its own differences right after it. The page
+	 * watermark (the Europe open source illustration on the ground) loads last.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-header-style-is-a-layout-option
 	 *
@@ -628,7 +629,7 @@ class LayoutOptionsServiceTest extends TestCase {
 		$this->assertSame(expected: 'soft', actual: $resolved['navigationActiveStyle']);
 		$this->assertSame(expected: 'hairline', actual: $resolved['headerStyle']);
 		$this->assertSame(
-			expected: ['workplace-layout', 'header-workplace', 'header-hairline', 'navigation-width', 'navigation-active-soft'],
+			expected: ['workplace-layout', 'header-workplace', 'header-hairline', 'navigation-width', 'navigation-active-soft', 'page-watermark'],
 			actual: $this->service->stylesheets(tokenSet: 'frankendesk')
 		);
 	}//end testLaFrankendeskWearsTheHairlineBar()

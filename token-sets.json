@@ -952,7 +952,7 @@
 	{
 		"id": "frankendesk",
 		"name": "La Frankendesk",
-		"description": "Conduction's own brand on the La Suite look, drawn as the La Frankendesk boards: every lasuite colour plus the La Frankendesk logo, a white top bar with a hairline, a 264px navigation without a rail, flat white cards on a grey ground and a login card with a dashed violet seam. A layer for public portals adds the footer, hero, cards and spacing. Violet #4844AD from the Cunningham tokens (MIT), set in self-hosted Inter.",
+		"description": "Conduction's own brand on the La Suite look, drawn as the La Frankendesk boards: every lasuite colour plus the La Frankendesk logo, a white top bar with a hairline, a 264px navigation without a rail, flat white cards on a grey ground and a login card with a dashed violet seam. A layer for public portals adds the footer, hero, cards and spacing. Violet #4844AD from the Cunningham tokens (MIT), set in self-hosted Inter. On the grey ground of every signed-in page, bottom right and behind the cards, the Europe open source illustration tone on tone (Illustration: MijnBureau (Ministerie van BZK), EUPL-1.2).",
 		"design_system": "lasuite",
 		"theming": {
 			"primary_color": "#4844AD",
@@ -966,7 +966,8 @@
 			"brand_stripe": false,
 			"navigation_width": 264,
 			"navigation_active_style": "soft",
-			"header_style": "hairline"
+			"header_style": "hairline",
+			"page_watermark": "1"
 		},
 		"login": {
 			"title": {
