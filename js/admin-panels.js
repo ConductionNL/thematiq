@@ -179,7 +179,9 @@
 			if (control === null) {
 				return
 			}
-			var option = control.closest('.nldesign-option') || control
+			// A switch drawn inside its own label travels with it, so it keeps its name and text.
+			var option =
+				control.closest('.nldesign-option') || control.closest('label') || control
 			borrowed.push({
 				option: option,
 				parent: option.parentNode,

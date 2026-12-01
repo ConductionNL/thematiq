@@ -46,6 +46,10 @@ const PAGE = `
 					<label for="thematiq-navigation-width-input">Navigation width in pixels</label>
 					<input type="number" id="thematiq-navigation-width-input" value="">
 				</div>
+				<label class="thematiq-typography__switch" for="nldesign-dark-variants">
+					<input type="checkbox" role="switch" id="nldesign-dark-variants">
+					<span>Turn on the dark variant of the active token set</span>
+				</label>
 				<div class="nldesign-option">
 					<input type="checkbox" id="nldesign-hide-slogan">
 					<label for="nldesign-hide-slogan">Hide Nextcloud slogan/payoff on login page</label>
@@ -56,6 +60,7 @@ const PAGE = `
 					<div data-thematiq-slot="thematiq-workplace-layout"></div>
 					<div data-thematiq-slot="thematiq-navigation-width-input"></div>
 					<div data-thematiq-slot="nldesign-hide-slogan"></div>
+					<div data-thematiq-slot="nldesign-dark-variants"></div>
 					<span class="thematiq-layout-panel__website"></span>
 					<a class="thematiq-layout-panel__website-link"></a>
 				</form>
@@ -182,6 +187,19 @@ describe('panels of the Theming page', () => {
 		expect(document.activeElement).toBe(
 			document.querySelector('.thematiq-page-header__title'),
 		)
+	})
+
+	it('lends a switch together with the label it sits in, and gives both back', async () => {
+		await load()
+		const label = document.querySelector('label[for="nldesign-dark-variants"]')
+		const home = label.parentNode
+		await hashTo('#layout')
+		const slot = document.querySelector('[data-thematiq-slot="nldesign-dark-variants"]')
+		expect(slot.firstElementChild).toBe(label)
+		expect(label.querySelector('#nldesign-dark-variants')).not.toBeNull()
+		expect(label.textContent).toContain('Turn on the dark variant')
+		await hashTo('#')
+		expect(label.parentNode).toBe(home)
 	})
 
 	it('opens at once on a deep link', async () => {
