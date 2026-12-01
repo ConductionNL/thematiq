@@ -908,22 +908,30 @@ body#body-login:not(#x) .guest-box.login-box:not(#header) .login-form button[typ
    a greeting with figures lies on a band in the subtle accent background
    that spans the window from under the header bar, closed by a 1px line in
    the subtle border colour; the date line above the greeting is 15px in the
-   heading colour. The band is drawn as a spread shadow of the grid item
-   (the item content clips its overflow), clipped to the window's sides and
-   to 1px under the item; the item's own card chrome goes. Launchpad's title
-   widget with figures draws the same band. */
+   heading colour. The item's content box itself is the band: it reaches the
+   window's sides (left/right from the centred column to the viewport edge)
+   and up under the header bar, and its padding brings the text back to the
+   board's 1216px column (12px inside launchpad's 1240px one). The window
+   clips the overhang so no sideways scroll appears. Launchpad's title widget
+   with figures draws the same band. */
 #launchpad-app .launchpad-container .grid-stack-item:has(.cn-header-widget--with-figures, .lp-title-widget__figures) {
-	box-shadow:
-		0 0 0 100vmax var(--kvk-basis-color-accent-1-bg-subtle),
-		0 1px 0 100vmax var(--kvk-basis-color-default-border-subtle);
-	clip-path: inset(-100vmax -100vmax -1px -100vmax);
-	background: var(--kvk-basis-color-accent-1-bg-subtle);
+	--kvk-band-rise: 28px;
+	--kvk-band-bleed: calc(50vw - 50%);
 }
 
 #launchpad-app .launchpad-container .grid-stack-item:has(.cn-header-widget--with-figures, .lp-title-widget__figures) > .grid-stack-item-content {
-	background: transparent !important;
+	inset: calc(-1 * var(--kvk-band-rise)) calc(-1 * var(--kvk-band-bleed)) 0 !important;
+	padding: var(--kvk-band-rise) calc(var(--kvk-band-bleed) + 4px) 0 !important;
+	background: var(--kvk-basis-color-accent-1-bg-subtle) !important;
 	border: 0 !important;
+	border-bottom: 1px solid var(--kvk-basis-color-default-border-subtle) !important;
+	border-radius: 0 !important;
 	box-shadow: none !important;
+	overflow: visible !important;
+}
+
+#app-content-vue:has(.lp-title-widget__figures, .cn-header-widget--with-figures) {
+	overflow-x: clip;
 }
 
 #launchpad-app .cn-header-widget--with-figures .cn-header-widget__date {
