@@ -142,7 +142,8 @@ The gear MUST open a modal dialog titled "Menu settings", in its own file, with 
 `tablist` of Menu items, Configuration and, for an administrator choosing For everyone, Theming; the
 tabs MUST use roving tabindex with the arrow keys, Home and End, and every tab MUST control its
 `tabpanel`. An administrator MUST get a `radiogroup` For everyone / Only for me with its help text; a
-person gets Only for me alone. Menu items MUST list the apps in the scope's order, each with a drag
+person gets Only for me alone. The scope `radiogroup` and the tabs MUST stay in a band under the title;
+only the tab panel below them scrolls. Menu items MUST list the apps in the scope's order, each with a drag
 handle, Move up and Move down buttons named after the app, Alt with Arrow up or down, a pin toggle
 (`aria-pressed`, disabled at 5 pins for an unpinned app) and a show switch (`role="switch"`), and the
 external apps with up, down, show, edit and delete, and Add external app. The Add or Edit external app

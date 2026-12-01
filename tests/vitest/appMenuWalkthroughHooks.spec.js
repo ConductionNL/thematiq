@@ -146,7 +146,12 @@ describe('the apps menu walkthrough in the menu script', () => {
 		const grid = document.querySelector('.app-menu__grid')
 		const id = (ref) => document.querySelector(`[data-walkthrough-id="${ref}"]`)
 		expect(id('apps-menu-button')).toBe(document.querySelector('.app-menu__waffle'))
-		expect(id('apps-menu-list')).toBe(grid)
+		// The Apps step rings the first apps: an empty frame over them, in the grid, hidden from assistive tech.
+		expect(id('apps-menu-list')).toBe(grid.querySelector(':scope > [data-thematiq-row="first-apps"]'))
+		expect(id('apps-menu-list').getAttribute('aria-hidden')).toBe('true')
+		// The side cards are set beside the menu's panel.
+		expect(id('apps-menu-panel')).not.toBeNull()
+		expect(id('apps-menu-panel').contains(grid)).toBe(true)
 		expect(id('apps-menu-more')).toBe(grid.querySelector('[data-thematiq-row="toggle"]'))
 		expect(id('apps-menu-first-entry').style.order).toBe('100')
 		// No app is pinned: the menu's corner of the bar.

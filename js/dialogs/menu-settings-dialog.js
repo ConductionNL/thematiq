@@ -294,6 +294,8 @@
 			role: 'alert',
 			hidden: true,
 		})
+		// The scope switch and the tabs stay put above the scrolling panel.
+		var bar = h('div', { class: BLOCK + '__bar' })
 		var body = h('div', { class: BLOCK + '__body' })
 		var dialog = h('dialog', {
 			class: BLOCK,
@@ -335,11 +337,12 @@
 			) {
 				tab = 'items'
 			}
+			bar.textContent = ''
 			body.textContent = ''
 			if (admin) {
-				body.appendChild(scopeSwitch())
+				bar.appendChild(scopeSwitch())
 			}
-			body.appendChild(tabList(tabs))
+			bar.appendChild(tabList(tabs))
 			var panel = h('div', {
 				class: BLOCK + '__panel ' + BLOCK + '__panel--' + tab,
 				role: 'tabpanel',
@@ -1959,6 +1962,7 @@
 				),
 			]),
 		)
+		dialog.appendChild(bar)
 		dialog.appendChild(body)
 		dialog.appendChild(alertEl)
 		dialog.appendChild(
