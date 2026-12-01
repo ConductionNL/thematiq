@@ -747,8 +747,9 @@ body#body-login {
    the subtle border colour; the date line above the greeting is 15px in the
    heading colour. The band is drawn as a spread shadow of the grid item
    (the item content clips its overflow), clipped to the window's sides and
-   to 1px under the item; the item's own card chrome goes. */
-#launchpad-app .launchpad-container .grid-stack-item:has(.cn-header-widget--with-figures) {
+   to 1px under the item; the item's own card chrome goes. Launchpad's title
+   widget with figures draws the same band. */
+#launchpad-app .launchpad-container .grid-stack-item:has(.cn-header-widget--with-figures, .lp-title-widget__figures) {
 	box-shadow:
 		0 0 0 100vmax var(--kvk-basis-color-accent-1-bg-subtle),
 		0 1px 0 100vmax var(--kvk-basis-color-default-border-subtle);
@@ -756,7 +757,7 @@ body#body-login {
 	background: var(--kvk-basis-color-accent-1-bg-subtle);
 }
 
-#launchpad-app .launchpad-container .grid-stack-item:has(.cn-header-widget--with-figures) > .grid-stack-item-content {
+#launchpad-app .launchpad-container .grid-stack-item:has(.cn-header-widget--with-figures, .lp-title-widget__figures) > .grid-stack-item-content {
 	background: transparent !important;
 	border: 0 !important;
 	box-shadow: none !important;
