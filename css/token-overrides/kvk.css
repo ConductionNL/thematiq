@@ -648,3 +648,29 @@ body#body-login {
 	font-size: 17px !important;
 	font-weight: 300 !important;
 }
+
+/* THE GREETING BAND (boards kvk/LpStart and kvk/LpTeamLead, ds=kvk at 1440):
+   a greeting with figures lies on a band in the subtle accent background
+   that spans the window from under the header bar, closed by a 1px line in
+   the subtle border colour; the date line above the greeting is 15px in the
+   heading colour. The band is drawn as a spread shadow of the grid item
+   (the item content clips its overflow), clipped to the window's sides and
+   to 1px under the item; the item's own card chrome goes. */
+#launchpad-app .launchpad-container .grid-stack-item:has(.cn-header-widget--with-figures) {
+	box-shadow:
+		0 0 0 100vmax var(--kvk-basis-color-accent-1-bg-subtle),
+		0 1px 0 100vmax var(--kvk-basis-color-default-border-subtle);
+	clip-path: inset(-100vmax -100vmax -1px -100vmax);
+	background: var(--kvk-basis-color-accent-1-bg-subtle);
+}
+
+#launchpad-app .launchpad-container .grid-stack-item:has(.cn-header-widget--with-figures) > .grid-stack-item-content {
+	background: transparent !important;
+	border: 0 !important;
+	box-shadow: none !important;
+}
+
+#launchpad-app .cn-header-widget--with-figures .cn-header-widget__date {
+	font-size: 15px !important;
+	color: var(--kvk-basis-heading-color) !important;
+}
