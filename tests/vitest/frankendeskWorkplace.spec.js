@@ -553,3 +553,44 @@ describe('the La Frankendesk today column and tiles', () => {
 		expect(tile['border-radius']).toBe('4px')
 	})
 })
+
+describe('the La Frankendesk list page controls', () => {
+	const declsOf = (needle) => {
+		const out = {}
+		CSS.walkRules((rule) => {
+			if (rule.selector.replace(/\s+/g, ' ').includes(needle)) {
+				rule.walkDecls((decl) => {
+					out[decl.prop] = decl.value
+				})
+			}
+		})
+		return out
+	}
+
+	it('joins the views into 36px buttons under the control edge, the chosen one violet', () => {
+		let height = null
+		CSS.walkRules((rule) => {
+			if (
+				rule.selector.includes('.cn-saved-views__chip')
+				&& !rule.selector.includes(':first-child')
+			) {
+				rule.walkDecls('height', (decl) => {
+					height = decl.value
+				})
+			}
+		})
+		expect(height).toBe('36px')
+		const active = declsOf(
+			'.cn-quick-filter-bar .cn-quick-filter-bar__tab--active',
+		)
+		expect(active.background).toBe('var(--frankendesk-workplace-active)')
+		expect(active.color).toBe('var(--frankendesk-workplace-link)')
+	})
+
+	it('draws the create button 40px with 4px corners and 15px words', () => {
+		const button = declsOf('.cn-index-page__header-buttons .button-vue--primary')
+		expect(button.height).toBe('40px')
+		expect(button['border-radius']).toBe('4px')
+		expect(button['font-size']).toBe('15px')
+	})
+})
