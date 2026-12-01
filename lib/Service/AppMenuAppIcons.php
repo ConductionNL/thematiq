@@ -13,7 +13,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://github.com/ConductionNL/thematiq
  *
- * @spec openspec/changes/app-menu-app-icons/specs/workplace-layout/spec.md#requirement-a-token-set-may-give-an-app-its-own-icon-in-the-apps-menu
+ * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-give-an-app-its-own-icon-in-the-apps-menu
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ namespace OCA\Thematiq\Service;
  * and its pin, in place of the app's own icon. Only path data is kept: the
  * letters and numbers of SVG path syntax, nothing that could be markup.
  *
- * @spec openspec/changes/app-menu-app-icons/specs/workplace-layout/spec.md#requirement-a-token-set-may-give-an-app-its-own-icon-in-the-apps-menu
+ * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-give-an-app-its-own-icon-in-the-apps-menu
  */
 class AppMenuAppIcons {
 
@@ -66,7 +66,7 @@ class AppMenuAppIcons {
 	 *
 	 * @return array<string, array{path: string, stroke?: float}> The kept icons.
 	 *
-	 * @spec openspec/changes/app-menu-app-icons/specs/workplace-layout/spec.md#requirement-a-token-set-may-give-an-app-its-own-icon-in-the-apps-menu
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-give-an-app-its-own-icon-in-the-apps-menu
 	 */
 	public static function clean(mixed $value): array {
 		if (is_array($value) === false) {
