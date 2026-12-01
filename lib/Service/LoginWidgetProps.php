@@ -21,7 +21,6 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Service;
 
 use DateTimeImmutable;
-use Exception;
 
 /**
  * The props of the public login widgets, read from configuration in the
@@ -116,9 +115,11 @@ final class LoginWidgetProps {
 	 * @param DateTimeImmutable       $now      Now.
 	 *
 	 * @return array<string, string>|null The props.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - LoginWidgetWindow holds the pure date rules.
 	 */
 	private static function text(array $props, string $language, DateTimeImmutable $now): ?array {
-		if (self::isPast(value: ($props['expires'] ?? null), now: $now) === true) {
+		if (LoginWidgetWindow::isPast(value: ($props['expires'] ?? null), now: $now) === true) {
 			return null;
 		}
 
@@ -138,10 +139,12 @@ final class LoginWidgetProps {
 	 * @param DateTimeImmutable       $now      Now.
 	 *
 	 * @return array<string, string>|null The props.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - LoginWidgetWindow holds the pure date rules.
 	 */
 	private static function notice(array $props, string $language, DateTimeImmutable $now): ?array {
-		if (self::isPast(value: ($props['until'] ?? null), now: $now) === true
-			|| self::isFuture(value: ($props['from'] ?? null), now: $now) === true
+		if (LoginWidgetWindow::isPast(value: ($props['until'] ?? null), now: $now) === true
+			|| LoginWidgetWindow::isFuture(value: ($props['from'] ?? null), now: $now) === true
 		) {
 			return null;
 		}
@@ -151,8 +154,11 @@ final class LoginWidgetProps {
 			return null;
 		}
 
-		$level = ($props['level'] ?? 'info');
-		$picked['level'] = in_array($level, self::LEVELS, true) === true ? $level : 'info';
+		$picked['level'] = 'info';
+		if (in_array(($props['level'] ?? null), self::LEVELS, true) === true) {
+			$picked['level'] = $props['level'];
+		}
+
 		return $picked;
 	}//end notice()
 
@@ -318,56 +324,4 @@ final class LoginWidgetProps {
 		$picked[$key] = $value;
 		return $picked;
 	}//end with()
-
-	/**
-	 * Whether a date or moment lies before now; false when it is not one.
-	 *
-	 * @param mixed             $value The configured moment.
-	 * @param DateTimeImmutable $now   Now.
-	 *
-	 * @return bool True when it has passed.
-	 */
-	private static function isPast(mixed $value, DateTimeImmutable $now): bool {
-		$moment = self::moment(value: $value, endOfDay: true);
-		return $moment !== null && $moment < $now;
-	}//end isPast()
-
-	/**
-	 * Whether a date or moment lies after now; false when it is not one.
-	 *
-	 * @param mixed             $value The configured moment.
-	 * @param DateTimeImmutable $now   Now.
-	 *
-	 * @return bool True when it is still to come.
-	 */
-	private static function isFuture(mixed $value, DateTimeImmutable $now): bool {
-		$moment = self::moment(value: $value, endOfDay: false);
-		return $moment !== null && $moment > $now;
-	}//end isFuture()
-
-	/**
-	 * An ISO date (`2026-12-24`, read as the end or start of that day) or moment, or null.
-	 *
-	 * @param mixed $value    The configured value.
-	 * @param bool  $endOfDay Whether a bare date means its last second.
-	 *
-	 * @return DateTimeImmutable|null The moment.
-	 */
-	private static function moment(mixed $value, bool $endOfDay): ?DateTimeImmutable {
-		if (is_string($value) === false || preg_match('/^\d{4}-\d{2}-\d{2}([T ][0-9:.]+(Z|[+-]\d{2}:?\d{2})?)?$/', $value) !== 1) {
-			return null;
-		}
-
-		try {
-			$moment = new DateTimeImmutable($value);
-		} catch (Exception) {
-			return null;
-		}
-
-		if (strlen($value) === 10) {
-			$moment = $endOfDay === true ? $moment->setTime(23, 59, 59) : $moment->setTime(0, 0);
-		}
-
-		return $moment;
-	}//end moment()
 }//end class

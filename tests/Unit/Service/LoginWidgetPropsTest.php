@@ -67,7 +67,10 @@ class LoginWidgetPropsTest extends TestCase {
 	public function testTextFollowsTheLanguageAndExpires(): void {
 		$this->assertSame(
 			expected: ['title' => 'Nieuws', 'markdown' => "**Nieuw**\n- een"],
-			actual: $this->resolve(key: 'login-text', props: ['title' => ['nl' => 'Nieuws', 'en' => 'News'], 'markdown' => ['nl' => "**Nieuw**\r\n- een "], 'expires' => '2026-12-01'])
+			actual: $this->resolve(
+				key: 'login-text',
+				props: ['title' => ['nl' => 'Nieuws', 'en' => 'News'], 'markdown' => ['nl' => "**Nieuw**\r\n- een "], 'expires' => '2026-12-01']
+			)
 		);
 		$this->assertNull(actual: $this->resolve(key: 'login-text', props: ['markdown' => 'Oud', 'expires' => '2026-11-30']));
 		$this->assertNull(actual: $this->resolve(key: 'login-text', props: ['markdown' => str_repeat('x', LoginWidgetProps::MAX_MARKDOWN + 1)]));
@@ -85,7 +88,10 @@ class LoginWidgetPropsTest extends TestCase {
 	public function testANoticeShowsInsideItsWindowOnly(): void {
 		$this->assertSame(
 			expected: ['text' => 'Onderhoud vanavond', 'level' => 'info'],
-			actual: $this->resolve(key: 'login-notice', props: ['text' => 'Onderhoud vanavond', 'level' => 'red', 'from' => '2026-12-01', 'until' => '2026-12-01T18:00:00Z'])
+			actual: $this->resolve(
+				key: 'login-notice',
+				props: ['text' => 'Onderhoud vanavond', 'level' => 'red', 'from' => '2026-12-01', 'until' => '2026-12-01T18:00:00Z']
+			)
 		);
 		$this->assertNull(actual: $this->resolve(key: 'login-notice', props: ['text' => 'Voorbij', 'until' => '2026-12-01T11:00:00Z']));
 		$this->assertNull(actual: $this->resolve(key: 'login-notice', props: ['text' => 'Nog niet', 'from' => '2026-12-02']));

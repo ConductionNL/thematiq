@@ -7,8 +7,10 @@
 - [x] 1.4 kvk: its `login.aside` resolves to the grid of kvk/SignIn (figures across the panel, feature under them, same markup and pixels); PHPUnit `LoginGridTest`, `LoginCopyServiceTest`, vitest `loginGrid.spec.js`. An explicit kvk `login.grid` comes with 9d.
 
 ## 9b Widgets
-- [ ] 2.1 `login-text` (markdown to DOM, expiry), `login-notice` (window), `login-links`, `login-image`, `login-contact`.
-- [ ] 2.2 Server validation per type (schemes, lengths, language maps); tests for script, `javascript:` and HTML in every field.
+- [x] 2.1 `login-text` (markdown to DOM, expiry), `login-notice` (window), `login-links`, `login-image`, `login-contact`.
+- [x] 2.2 Server validation per type (schemes, lengths, language maps); tests for script, `javascript:` and HTML in every field.
+
+- [x] 2.3 Below 1024px the panel follows the form when it holds a 9b widget; figures and the feature block stay desktop only.
 
 ## 9c Admin editor
 - [ ] 3.1 `LoginGridController` (`#[AuthorizedAdminSetting]`), GET/PUT/DELETE per set, validation errors.
