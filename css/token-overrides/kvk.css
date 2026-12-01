@@ -545,9 +545,20 @@ body .cn-look-board {
 	padding: 0 10px 0 0 !important;
 }
 
+/* The rule on the column's end sits on the navigation box itself. */
+:is(#content, #content-vue) .app-navigation:has(#app-navigation-vue),
+:is(#content, #content-vue) #app-navigation-vue.app-navigation {
+	border-inline-end: 1px solid var(--color-border) !important;
+}
+
+/* The create label 500 also on its text, which the NL Design text rule sets. */
+:is(#content, #content-vue) #app-navigation-vue :is(.app-navigation-new, .cn-app-nav__primary-action) .button-vue :is(.button-vue__text, span) {
+	font-weight: 500 !important;
+}
+
 /* The footer rows (help, Advanced) keep a 4px corner, and Advanced is drawn
    as an entry: its 20px icon 10px in, the label 12px after it. */
-:is(#content, #content-vue) #app-navigation-vue .cn-app-nav__footer-list .app-navigation-entry {
+:is(#content, #content-vue) #app-navigation-vue .cn-app-nav__footer-list :is(.app-navigation-entry, .app-navigation-entry-link) {
 	border-radius: 4px !important;
 }
 
@@ -672,6 +683,13 @@ html {
 
 :root body:not(#body-login) #header .thematiq-quick-add--labelled {
 	margin-inline-end: 8px;
+}
+
+/* The create button's label white: the NL Design header and text rules
+   outrank the shared rule below (compdiff: petrol). */
+:root body:not(#x):not(#y) #header .thematiq-quick-add--labelled .thematiq-quick-add__button,
+:root body:not(#x):not(#y) #header .thematiq-quick-add--labelled .thematiq-quick-add__button :is(.button-vue__text, span) {
+	color: var(--kvk-basis-color-action-1-inverse-bg-default) !important;
 }
 
 :root body:not(#body-login) #header .thematiq-quick-add--labelled .thematiq-quick-add__button {
