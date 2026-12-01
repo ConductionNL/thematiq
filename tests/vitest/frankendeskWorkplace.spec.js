@@ -18,6 +18,7 @@
  *   that loads after them.
  *
  * @spec openspec/specs/workplace-layout/spec.md
+ * @spec openspec/changes/frankendesk-text-face/specs/frankendesk-token-set/spec.md
  */
 
 import fs from 'node:fs'
@@ -209,5 +210,22 @@ describe('the La Frankendesk surfaces reach WCAG AA', () => {
 		expect(MEDIA_DARK['--frankendesk-workplace-field']).toBe('#2d2d39')
 		expect(MEDIA_DARK['--frankendesk-workplace-link']).toBe('#b4b1f7')
 		expect(LIGHT['--frankendesk-workplace-ground']).toBe('#f4f4f8')
+	})
+})
+
+describe('the La Frankendesk text face', () => {
+	it('sets the La Suite font variable in Inter and never names Marianne', () => {
+		let stack = null
+		CSS.walkRules((rule) => {
+			if (rule.selector !== ':root' || rule.parent.type !== 'root') {
+				return
+			}
+			rule.walkDecls('--lasuite-font-family', (decl) => {
+				stack = decl.value
+			})
+		})
+		expect(stack).not.toBeNull()
+		expect(stack.split(',')[0].trim()).toBe('Inter')
+		expect(stack).not.toMatch(/marianne/i)
 	})
 })
