@@ -218,21 +218,29 @@ final class LoginGrid {
 	 * @return array{gridX: int, gridY: int, gridWidth: int, gridHeight: int}|null The place.
 	 */
 	private static function place(array $widget): ?array {
-		$x = ($widget['gridX'] ?? 0);
-		$y = ($widget['gridY'] ?? 0);
-		$w = ($widget['gridWidth'] ?? self::COLUMNS);
-		$h = ($widget['gridHeight'] ?? 1);
-		foreach ([$x, $y, $w, $h] as $value) {
+		$place = [
+			'gridX'      => ($widget['gridX'] ?? 0),
+			'gridY'      => ($widget['gridY'] ?? 0),
+			'gridWidth'  => ($widget['gridWidth'] ?? self::COLUMNS),
+			'gridHeight' => ($widget['gridHeight'] ?? 1),
+		];
+		foreach ($place as $value) {
 			if (is_int($value) === false) {
 				return null;
 			}
 		}
 
-		if ($x < 0 || $w < 1 || $x + $w > self::COLUMNS || $y < 0 || $y > self::MAX_ROW || $h < 1 || $h > self::MAX_ROW) {
+		$column = $place['gridX'];
+		$width = $place['gridWidth'];
+		if ($column < 0 || $width < 1 || $column + $width > self::COLUMNS) {
 			return null;
 		}
 
-		return ['gridX' => $x, 'gridY' => $y, 'gridWidth' => $w, 'gridHeight' => $h];
+		if ($place['gridY'] < 0 || $place['gridY'] > self::MAX_ROW || $place['gridHeight'] < 1 || $place['gridHeight'] > self::MAX_ROW) {
+			return null;
+		}
+
+		return $place;
 	}//end place()
 
 	/**
@@ -250,7 +258,11 @@ final class LoginGrid {
 	private static function props(string $key, array $props, string $language, DateTimeImmutable $now): ?array {
 		if ($key === self::FIGURES) {
 			$figures = LoginAside::figures(listed: ($props['figures'] ?? null), language: $language);
-			return $figures === [] ? null : ['figures' => $figures];
+			if ($figures === []) {
+				return null;
+			}
+
+			return ['figures' => $figures];
 		}
 
 		if ($key === self::FEATURE) {
@@ -268,6 +280,10 @@ final class LoginGrid {
 	 * @return string The side.
 	 */
 	private static function formSide(mixed $side): string {
-		return in_array($side, self::FORM_SIDES, true) === true ? $side : 'start';
+		if (in_array($side, self::FORM_SIDES, true) === true) {
+			return $side;
+		}
+
+		return 'start';
 	}//end formSide()
 }//end class
