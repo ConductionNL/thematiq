@@ -237,6 +237,7 @@ describe('the La Frankendesk login card', () => {
 		title: 'Inloggen bij La Frankendesk',
 		ssoLabel: 'Inloggen met je account',
 		ssoHint: 'Via Keycloak, het inlogsysteem van je organisatie',
+		ssoIcon: 'M12,1L3,5V11C3,16.55 6.84,21.74 12,23Z',
 		passwordLabel: 'Wachtwoord',
 		rememberLabel: 'Onthoud mij op dit apparaat',
 		deviceLabel: 'Inloggen met een apparaat',
@@ -266,6 +267,26 @@ describe('the La Frankendesk login card', () => {
 					+ '<a id="lost-password" class="button-vue"><span class="button-vue__text">Forgot password?</span></a>',
 			)
 	}
+
+	it('draws the SSO icon once before the button\'s words', async () => {
+		cardPage()
+		installState(FRANKENDESK)
+		await loadScript()
+
+		const button = document.querySelector('#alternative-logins .button-vue')
+		const icons = button.querySelectorAll('.thematiq-login-sso-icon')
+		expect(icons).toHaveLength(1)
+		expect(icons[0].getAttribute('aria-hidden')).toBe('true')
+		expect(icons[0].nextElementSibling.className).toBe('button-vue__text')
+		expect(icons[0].querySelector('path').getAttribute('d')).toBe(FRANKENDESK.ssoIcon)
+	})
+
+	it('draws no SSO icon for a value that is not one SVG path', async () => {
+		cardPage()
+		installState({ ...FRANKENDESK, ssoIcon: '<script>' })
+		await loadScript()
+		expect(document.querySelector('.thematiq-login-sso-icon')).toBeNull()
+	})
 
 	it('puts the helper line between the SSO button and the divider', async () => {
 		cardPage()

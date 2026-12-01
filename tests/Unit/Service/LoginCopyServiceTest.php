@@ -287,6 +287,31 @@ class LoginCopyServiceTest extends TestCase {
 	}//end testRememberDefaultTakesOnOrOffOnly()
 
 	/**
+	 * The SSO icon is one SVG path or nothing.
+	 *
+	 * @spec openspec/changes/login-sso-icon/specs/workplace-layout/spec.md
+	 *
+	 * @return void
+	 */
+	public function testSsoIconTakesOneSvgPathOnly(): void {
+		$this->configure(login: ['sso_icon' => '<svg onload="x">', 'title' => 'Inloggen']);
+		$this->assertArrayNotHasKey(key: 'ssoIcon', array: $this->service()->resolveCopy(tokenSet: 'kvk', language: 'nl'));
+	}//end testSsoIconTakesOneSvgPathOnly()
+
+	/**
+	 * A valid SSO icon path is passed on as `ssoIcon`.
+	 *
+	 * @spec openspec/changes/login-sso-icon/specs/workplace-layout/spec.md
+	 *
+	 * @return void
+	 */
+	public function testSsoIconPassesOnASvgPath(): void {
+		$this->configure(login: ['sso_icon' => 'M3,3H11V13H3Z']);
+		$copy = $this->service()->resolveCopy(tokenSet: 'kvk', language: 'nl');
+		$this->assertSame(expected: 'M3,3H11V13H3Z', actual: $copy['ssoIcon']);
+	}//end testSsoIconPassesOnASvgPath()
+
+	/**
 	 * The KVK set's aside resolves with the copy: two figures and the feature.
 	 *
 	 * @spec openspec/changes/login-aside/specs/workplace-layout/spec.md
@@ -639,6 +664,7 @@ class LoginCopyServiceTest extends TestCase {
 		$dutch = $this->service()->resolveCopy(tokenSet: 'frankendesk', language: 'nl');
 		$this->assertSame(expected: 'Inloggen met je account', actual: $dutch['ssoLabel']);
 		$this->assertSame(expected: 'Via Keycloak, het inlogsysteem van je organisatie', actual: $dutch['ssoHint']);
+		$this->assertStringStartsWith(prefix: 'M12,1L3,5V11', string: $dutch['ssoIcon']);
 		$this->assertSame(expected: 'Wachtwoord', actual: $dutch['passwordLabel']);
 		$this->assertSame(expected: 'Onthoud mij op dit apparaat', actual: $dutch['rememberLabel']);
 		$this->assertSame(expected: 'Inloggen met een apparaat', actual: $dutch['deviceLabel']);
