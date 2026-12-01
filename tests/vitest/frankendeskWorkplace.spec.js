@@ -309,8 +309,13 @@ describe('the La Frankendesk navigation rows', () => {
 	}
 
 	it('draws an entry 40px, 10px in, 15px regular, icon 12px from the label', () => {
+		// The values carry !important to beat the workplace layout's 34px/14px.
 		const link = decls('#app-navigation-vue .app-navigation-entry-link')
-		expect(link['min-height']).toBe('40px')
+		const row = decls(
+			'#app-navigation-vue :is(.app-navigation-entry, .app-navigation-entry-link)',
+		)
+		expect(row.height).toBe('40px')
+		expect(row['min-height']).toBe('40px')
 		expect(link['padding-inline']).toBe('10px 0')
 		expect(link.gap).toBe('12px')
 		expect(link['font-size']).toBe('15px')

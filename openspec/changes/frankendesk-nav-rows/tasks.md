@@ -9,4 +9,5 @@
 
 ## 3. Verification
 - [x] 3.1 vitest, stylelint.
-- [ ] 3.2 compdiff on the La Frankendesk demo once it builds thematiq at the merge commit.
+- [x] 3.2 compdiff run 46641428443: colours and inset match; height and size needed !important (follow-up).
+- [ ] 3.3 compdiff after the follow-up.
