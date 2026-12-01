@@ -1,0 +1,2 @@
+- [x] kvk.css scope extended; kvkWidgetCards spec asserts both scopes
+- [ ] checked by kvk-demo compdiff (kvk/Dashboard card header.fontSize 18)

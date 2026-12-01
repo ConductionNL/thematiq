@@ -59,6 +59,13 @@ describe('kvk widget cards', () => {
 		expect(title.color).toBe('var(--kvk-basis-heading-color) !important')
 	})
 
+	it('draws 18px card titles on a page that greets as its heading, also via launchpad\'s title widget', () => {
+		const scoped = declsFor(kvk, /:has\([^)]*\.lp-title-widget--greeting-heading[^)]*\) \.cn-widget-wrapper$/)
+		expect(scoped['--cn-widget-title-size']).toBe('18px')
+		const ground = declsFor(kvk, /:has\([^)]*\.cn-header-widget--ground[^)]*\) \.cn-widget-wrapper$/)
+		expect(ground['--cn-widget-title-size']).toBe('18px')
+	})
+
 	it('names no colour literal in the widget rules', () => {
 		postcss.parse(kvk).walkRules((rule) => {
 			if (rule.selector.includes('.cn-widget-wrapper')) {
