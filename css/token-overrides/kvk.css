@@ -884,6 +884,66 @@ html {
    in the set's highlight, orange, as the widget cards open on one. */
 body#body-login {
 	--thematiq-login-aside-accent: var(--kvk-basis-color-highlight-border-default);
+	/* The panel: under the 6px band, on the subtle accent ground, the
+	   wordmark (the theming logo) as a 520px watermark off its corner. */
+	--thematiq-login-band-height: var(--nldesign-brand-stripe-height, 6px);
+	--thematiq-login-aside-ground: var(--kvk-basis-color-accent-1-bg-subtle);
+	--thematiq-login-aside-watermark: var(--image-logo, none);
+	/* The wordmark above the heading: 147 by 40. */
+	--thematiq-login-logo-width: 147px;
+	/* The panel's cards are square (compdiff with ds=kvk: radius 0). */
+	--thematiq-login-aside-radius: 0;
+}
+
+/* THE SIGN-IN BUTTONS (board kvk/SignIn): "Inloggen met je KVK-account"
+   filled in the action colour, "Inloggen" outlined in it, both 50px with an
+   18px 500 label and a 4px corner. Two ids in the selector outrank the
+   shared rules in css/workplace-login.css. */
+body#body-login:not(#x) .guest-box.login-box[data-thematiq-sso]:not(#header) > #alternative-logins .button-vue {
+	--nldesign-color-on-surface: var(--kvk-basis-color-action-1-inverse-bg-default);
+
+	height: 50px !important;
+	min-height: 50px !important;
+	border: 1px solid var(--kvk-basis-color-action-1-border-default) !important;
+	border-radius: 4px !important;
+	background-color: var(--kvk-basis-color-action-1-bg-default) !important;
+	color: var(--kvk-basis-color-action-1-inverse-bg-default) !important;
+	font-size: 18px !important;
+	font-weight: 500 !important;
+}
+
+body#body-login:not(#x) .guest-box.login-box[data-thematiq-sso]:not(#header) > #alternative-logins .button-vue:hover {
+	border-color: var(--kvk-basis-color-action-1-border-hover) !important;
+	background-color: var(--kvk-basis-color-action-1-bg-hover) !important;
+}
+
+body#body-login:not(#x) .guest-box.login-box[data-thematiq-sso]:not(#header) > #alternative-logins .button-vue__text {
+	color: var(--kvk-basis-color-action-1-inverse-bg-default) !important;
+	font-weight: 500 !important;
+}
+
+body#body-login:not(#x) .guest-box.login-box:not(#header) .login-form button[type='submit'] {
+	--nldesign-color-on-surface: var(--kvk-basis-color-action-1-color-default);
+
+	height: 50px !important;
+	min-height: 50px !important;
+	border: 1px solid var(--kvk-basis-color-action-1-border-default) !important;
+	border-radius: 4px !important;
+	background-color: var(--kvk-basis-color-action-1-inverse-bg-default) !important;
+	color: var(--kvk-basis-color-action-1-color-default) !important;
+	font-size: 18px !important;
+	font-weight: 500 !important;
+}
+
+body#body-login:not(#x) .guest-box.login-box:not(#header) .login-form button[type='submit']:hover {
+	border-color: var(--kvk-basis-color-action-1-border-hover) !important;
+	background-color: var(--kvk-basis-color-action-1-bg-subtle) !important;
+	color: var(--kvk-basis-color-action-1-color-hover) !important;
+}
+
+body#body-login:not(#x) .guest-box.login-box:not(#header) .login-form button[type='submit'] .button-vue__text {
+	color: inherit !important;
+	font-weight: 500 !important;
 }
 
 /* THE START PAGE COLUMN (board kvk/LpStart, measured with ds=kvk at 1440):
