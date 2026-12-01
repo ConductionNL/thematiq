@@ -955,10 +955,14 @@ html {
 	text-align: center;
 }
 
-:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item > :is(.app-item__label, .thematiq-app-menu__description) {
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item > :is(.app-item__label, .thematiq-app-menu__description),
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item:has(.thematiq-app-menu__description) > .app-item__label {
 	/* The shared rules place the name at the end and the purpose line at the
 	   start of a two-row grid (align-self end/start). In this flex column
-	   those read across the tile: the name ran right, the line left. */
+	   those read across the tile: the name ran right, the line left. The
+	   second selector repeats the shared name rule's :has(), so this one is
+	   more specific than it: at equal weight app-menu.css, which loads after
+	   this file, won and the name still ran right (compdiff 1 Dec 18:07). */
 	align-self: center;
 }
 
