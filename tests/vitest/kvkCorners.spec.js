@@ -1,0 +1,91 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * The KVK set draws the corners of its boards, from its own override file,
+ * and no shared sheet moves another set's corners.
+ *
+ * @spec openspec/changes/kvk-corners/specs/token-sets/spec.md
+ */
+import fs from 'node:fs'
+import path from 'node:path'
+import { describe, expect, it } from 'vitest'
+
+const ROOT = path.resolve(__dirname, '../..')
+const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8')
+const sheet = read('css/token-overrides/kvk.css')
+
+/** The declarations of the first rule whose selector is exactly `selector`. */
+const block = (selector) => {
+	const at = sheet.indexOf(`\n${selector} {`)
+	expect(at, `rule ${selector}`).toBeGreaterThan(-1)
+	return sheet.slice(at, sheet.indexOf('}', at))
+}
+
+describe('the KVK corners', () => {
+	it('draws Nextcloud cards and dialogs at the boards 8px', () => {
+		const root = block(':root')
+		expect(root).toMatch(/--nldesign-nc-border-radius-container: 8px;/)
+		expect(root).toMatch(/--nldesign-nc-border-radius-container-large: 8px;/)
+		expect(root).toMatch(/--nldesign-component-dialog-border-radius: 8px;/)
+	})
+
+	it('squares the navigation entries and the detail header card', () => {
+		const root = block(':root')
+		expect(root).toMatch(/--nldesign-component-navigation-border-radius: 0px;/)
+		expect(root).toMatch(/--cn-detail-header-card-radius: 0px;/)
+	})
+
+	it('runs the content area flush and square', () => {
+		const page = block('body:not(#body-login)')
+		expect(page).toMatch(/--body-container-margin: 0px;/)
+		expect(page).toMatch(/--body-container-radius: 0px;/)
+	})
+
+	it('gives the board look 4px controls and 8px cards', () => {
+		const look = block('body .cn-look-board')
+		expect(look).toMatch(/--cn-board-control-radius: 4px;/)
+		expect(look).toMatch(/--cn-board-card-radius: 8px;/)
+	})
+
+	it('squares KPI tiles; the widget cards are squared by the widget style', () => {
+		expect(block('body')).toMatch(/--cn-kpi-radius: 0px;/)
+		expect(sheet).toMatch(
+			/\.cn-widget-wrapper[\s\S]*?border-radius: 0 !important;/,
+		)
+	})
+
+	it('keeps the controls at the set token, 4px', () => {
+		expect(read('css/tokens/kvk.css')).toMatch(/--nldesign-border-radius: 4px;/)
+	})
+
+	it('sets radii only, no colour', () => {
+		expect(sheet.replace(/\/\*[\s\S]*?\*\//g, '')).not.toMatch(
+			/#[0-9a-f]{3,8}\b|rgba?\(/i,
+		)
+	})
+})
+
+describe('the other sets', () => {
+	const shared = (dir) =>
+		fs
+			.readdirSync(path.join(ROOT, dir), { recursive: true })
+			.filter((file) => String(file).endsWith('.css'))
+			.map((file) => path.join(dir, String(file)))
+
+	it('keep their corners: no shared sheet names the corners KVK sets', () => {
+		const sheets = [
+			...shared('css/systems'),
+			...fs
+				.readdirSync(path.join(ROOT, 'css'))
+				.filter((file) => file.endsWith('.css'))
+				.map((file) => `css/${file}`),
+		]
+		const offenders = sheets.filter((file) =>
+			/--cn-board-control-radius\s*:|--cn-kpi-radius\s*:|--cn-detail-header-card-radius\s*:/.test(
+				read(file),
+			),
+		)
+		expect(offenders).toEqual([])
+	})
+})
