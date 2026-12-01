@@ -46,8 +46,8 @@ final class LoginAside {
 	/**
 	 * Read the aside of one source, in the page's language.
 	 *
-	 * @param array<array-key, mixed> $source   The set's `login` block or the administrator's override.
-	 * @param string                  $language The request's language.
+	 * @param array<array-key, mixed> $source The set's `login` block or the administrator's override.
+	 * @param string $language The request's language.
 	 *
 	 * @return array{figures: list<array<string, string>>, feature: array<string, string>|null}|null The aside, or null.
 	 *
@@ -71,7 +71,7 @@ final class LoginAside {
 	/**
 	 * The figures of a list that have a value in the page's language, at most {@see self::MAX_FIGURES}.
 	 *
-	 * @param mixed  $listed   The `figures` entry.
+	 * @param mixed $listed The `figures` entry.
 	 * @param string $language The request's language.
 	 *
 	 * @return list<array<string, string>> The figures.
@@ -97,7 +97,7 @@ final class LoginAside {
 	/**
 	 * One figure, or null when it has no value in the page's language.
 	 *
-	 * @param mixed  $figure   One entry of `figures`.
+	 * @param mixed $figure One entry of `figures`.
 	 * @param string $language The request's language.
 	 *
 	 * @return array<string, string>|null The figure's value, and its label and caption when given.
@@ -118,7 +118,7 @@ final class LoginAside {
 	/**
 	 * The feature block, or null when it has no title in the page's language.
 	 *
-	 * @param mixed  $feature  The `feature` entry.
+	 * @param mixed $feature The `feature` entry.
 	 * @param string $language The request's language.
 	 *
 	 * @return array<string, string>|null The feature's title, and its eyebrow and text when given.
@@ -141,9 +141,9 @@ final class LoginAside {
 	/**
 	 * The given keys that have a value in the page's language.
 	 *
-	 * @param array<array-key, mixed> $values   The entry.
-	 * @param list<string>            $keys     The keys to read, in order.
-	 * @param string                  $language The request's language.
+	 * @param array<array-key, mixed> $values The entry.
+	 * @param list<string> $keys The keys to read, in order.
+	 * @param string $language The request's language.
 	 *
 	 * @return array<string, string> The picked values.
 	 *

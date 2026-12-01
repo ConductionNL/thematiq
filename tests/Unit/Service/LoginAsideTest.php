@@ -60,7 +60,7 @@ class LoginAsideTest extends TestCase {
 				],
 				'feature' => [
 					'eyebrow' => 'Werkplek',
-					'title'   => ['nl' => 'Eén werkplek', 'en' => 'One workplace'],
+					'title' => ['nl' => 'Eén werkplek', 'en' => 'One workplace'],
 				],
 			],
 		];

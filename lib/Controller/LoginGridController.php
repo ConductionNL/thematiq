@@ -44,9 +44,9 @@ class LoginGridController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param string              $appName       The app id.
-	 * @param IRequest            $request       The request.
-	 * @param IConfig             $config        Holds the administrator's grids.
+	 * @param string $appName The app id.
+	 * @param IRequest $request The request.
+	 * @param IConfig $config Holds the administrator's grids.
 	 * @param DesignSystemService $designSystems Reads a set's manifest entry.
 	 */
 	public function __construct(
@@ -78,8 +78,8 @@ class LoginGridController extends Controller {
 		return new JSONResponse(
 			[
 				'tokenSet' => $id,
-				'types'    => LoginGrid::TYPES,
-				'default'  => $this->defaultGrid(login: $login),
+				'types' => LoginGrid::TYPES,
+				'default' => $this->defaultGrid(login: $login),
 				'override' => $this->override(id: $id),
 			]
 		);
@@ -88,8 +88,8 @@ class LoginGridController extends Controller {
 	/**
 	 * Store the administrator's grid for a set, after the page's checks.
 	 *
-	 * @param string $id   The token set.
-	 * @param mixed  $grid The grid: `{formSide, widgets}`.
+	 * @param string $id The token set.
+	 * @param mixed $grid The grid: `{formSide, widgets}`.
 	 *
 	 * @return JSONResponse 200, 400 with the refused fields, or 404 for an unknown set.
 	 *
@@ -98,7 +98,7 @@ class LoginGridController extends Controller {
 	 * @spec openspec/changes/login-widget-grid/specs/login-widget-grid/spec.md
 	 */
 	#[AuthorizedAdminSetting(Admin::class)]
-	public function update(string $id, mixed $grid=null): JSONResponse {
+	public function update(string $id, mixed $grid = null): JSONResponse {
 		if ($this->login(id: $id) === null) {
 			return new JSONResponse(['error' => 'unknown_set'], 404);
 		}
@@ -110,9 +110,9 @@ class LoginGridController extends Controller {
 
 		$stored = [
 			'formSide' => ($grid['formSide'] ?? 'start'),
-			'widgets'  => array_values($grid['widgets']),
+			'widgets' => array_values($grid['widgets']),
 		];
-		$this->config->setAppValue(Application::APP_ID, LoginGrid::OVERRIDE_PREFIX.$id, (string)json_encode($stored));
+		$this->config->setAppValue(Application::APP_ID, LoginGrid::OVERRIDE_PREFIX . $id, (string)json_encode($stored));
 
 		return new JSONResponse(['status' => 'ok', 'tokenSet' => $id, 'override' => $stored]);
 	}//end update()
@@ -132,7 +132,7 @@ class LoginGridController extends Controller {
 			return new JSONResponse(['error' => 'unknown_set'], 404);
 		}
 
-		$this->config->deleteAppValue(Application::APP_ID, LoginGrid::OVERRIDE_PREFIX.$id);
+		$this->config->deleteAppValue(Application::APP_ID, LoginGrid::OVERRIDE_PREFIX . $id);
 		return new JSONResponse(['status' => 'ok', 'tokenSet' => $id]);
 	}//end destroy()
 
@@ -193,22 +193,22 @@ class LoginGridController extends Controller {
 	/**
 	 * A widget across the panel on one row, its props as written.
 	 *
-	 * @param string                  $id    The widget's id.
-	 * @param string                  $key   Its type.
-	 * @param int                     $row   Its row.
+	 * @param string $id The widget's id.
+	 * @param string $key Its type.
+	 * @param int $row Its row.
 	 * @param array<array-key, mixed> $props Its props.
 	 *
 	 * @return array<string, mixed> The widget.
 	 */
 	private function fullWidth(string $id, string $key, int $row, array $props): array {
 		return [
-			'id'         => $id,
-			'widgetKey'  => $key,
-			'gridX'      => 0,
-			'gridY'      => $row,
-			'gridWidth'  => LoginGrid::COLUMNS,
+			'id' => $id,
+			'widgetKey' => $key,
+			'gridX' => 0,
+			'gridY' => $row,
+			'gridWidth' => LoginGrid::COLUMNS,
 			'gridHeight' => 1,
-			'props'      => $props,
+			'props' => $props,
 		];
 	}//end fullWidth()
 
@@ -220,7 +220,7 @@ class LoginGridController extends Controller {
 	 * @return array<array-key, mixed>|null The grid.
 	 */
 	private function override(string $id): ?array {
-		$stored = json_decode($this->config->getAppValue(Application::APP_ID, LoginGrid::OVERRIDE_PREFIX.$id, ''), true);
+		$stored = json_decode($this->config->getAppValue(Application::APP_ID, LoginGrid::OVERRIDE_PREFIX . $id, ''), true);
 		if (is_array($stored) === false) {
 			return null;
 		}

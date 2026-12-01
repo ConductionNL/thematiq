@@ -37,7 +37,7 @@ class LoginGridValidatorTest extends TestCase {
 	public function testAGoodGridPasses(): void {
 		$grid = [
 			'formSide' => 'end',
-			'widgets'  => [
+			'widgets' => [
 				['widgetKey' => 'login-text', 'gridWidth' => 6, 'props' => ['title' => ['nl' => 'Nieuws', 'en' => ''], 'markdown' => ['nl' => '**Welkom**']]],
 				['widgetKey' => 'login-notice', 'gridY' => 1, 'props' => ['text' => 'Onderhoud', 'from' => '2099-01-01']],
 				['widgetKey' => 'login-links', 'gridY' => 2, 'props' => ['links' => [['label' => ['nl' => 'Hulp', 'en' => 'Help'], 'url' => '/apps/help']]]],
@@ -48,6 +48,27 @@ class LoginGridValidatorTest extends TestCase {
 	}//end testAGoodGridPasses()
 
 	/**
+	 * A widget whose only text sits in another language, deep in a list, is not empty.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/login-widget-grid/specs/login-widget-grid/spec.md
+	 */
+	public function testTextInOnlyOneNestedLanguageIsNotEmpty(): void {
+		$grid = [
+			'widgets' => [
+				['widgetKey' => 'login-links', 'props' => ['links' => [['label' => ['fy' => 'Help'], 'url' => '/apps/help']]]],
+				['widgetKey' => 'login-text', 'gridY' => 1, 'props' => ['title' => ['de' => '']]],
+			],
+		];
+
+		$this->assertSame(
+			expected: [['path' => 'widgets[1].props', 'reason' => 'empty']],
+			actual: LoginGridValidator::errors(grid: $grid)
+		);
+	}//end testTextInOnlyOneNestedLanguageIsNotEmpty()
+
+	/**
 	 * Every refused field is named with a reason.
 	 *
 	 * @return void
@@ -55,7 +76,7 @@ class LoginGridValidatorTest extends TestCase {
 	public function testRefusedFieldsAreNamed(): void {
 		$grid = [
 			'formSide' => 'left',
-			'widgets'  => [
+			'widgets' => [
 				['widgetKey' => 'login-links', 'props' => ['links' => [['label' => 'x', 'url' => 'javascript:alert(1)']]]],
 				['widgetKey' => 'my-tasks', 'props' => []],
 				['widgetKey' => 'login-image', 'gridX' => 10, 'gridWidth' => 6, 'props' => ['src' => 'data:image/png;base64,AAAA', 'alt' => ['nl' => 5]]],

@@ -109,15 +109,15 @@ final class LoginGrid {
 	/**
 	 * Read the grid of one source, in the page's language.
 	 *
-	 * @param array<array-key, mixed> $source   The set's `login` block or the administrator's override.
-	 * @param string                  $language The request's language.
-	 * @param DateTimeImmutable|null  $now      The moment the page is drawn (expiry and notice windows); null is now.
+	 * @param array<array-key, mixed> $source The set's `login` block or the administrator's override.
+	 * @param string $language The request's language.
+	 * @param DateTimeImmutable|null $now The moment the page is drawn (expiry and notice windows); null is now.
 	 *
 	 * @return array{formSide: string, widgets: list<array<string, mixed>>}|null The grid, or null when there is none.
 	 *
 	 * @spec openspec/changes/login-widget-grid/specs/login-widget-grid/spec.md
 	 */
-	public static function fromSource(array $source, string $language, ?DateTimeImmutable $now=null): ?array {
+	public static function fromSource(array $source, string $language, ?DateTimeImmutable $now = null): ?array {
 		$grid = ($source['grid'] ?? null);
 		if (is_array($grid) === false) {
 			return self::fromAside(source: $source, language: $language);
@@ -144,8 +144,8 @@ final class LoginGrid {
 	/**
 	 * The grid of an aside: the figures across the panel, the feature under them.
 	 *
-	 * @param array<array-key, mixed> $source   The source.
-	 * @param string                  $language The request's language.
+	 * @param array<array-key, mixed> $source The source.
+	 * @param string $language The request's language.
 	 *
 	 * @return array{formSide: string, widgets: list<array<string, mixed>>}|null The grid, or null without an aside.
 	 *
@@ -177,22 +177,22 @@ final class LoginGrid {
 	/**
 	 * A full-width widget on one row.
 	 *
-	 * @param string               $id    The widget's id.
-	 * @param string               $key   The widget type.
-	 * @param int                  $row   The row it starts on.
+	 * @param string $id The widget's id.
+	 * @param string $key The widget type.
+	 * @param int $row The row it starts on.
 	 * @param array<string, mixed> $props Its props.
 	 *
 	 * @return array<string, mixed> The widget.
 	 */
 	private static function placed(string $id, string $key, int $row, array $props): array {
 		return [
-			'id'         => $id,
-			'widgetKey'  => $key,
-			'gridX'      => 0,
-			'gridY'      => $row,
-			'gridWidth'  => self::COLUMNS,
+			'id' => $id,
+			'widgetKey' => $key,
+			'gridX' => 0,
+			'gridY' => $row,
+			'gridWidth' => self::COLUMNS,
 			'gridHeight' => 1,
-			'props'      => $props,
+			'props' => $props,
 		];
 	}//end placed()
 
@@ -200,10 +200,10 @@ final class LoginGrid {
 	 * One widget, or null when its type is not a public login widget, it
 	 * lies off the grid, or it has nothing to show in the page's language.
 	 *
-	 * @param mixed      $widget   One entry of `widgets`.
-	 * @param int|string $index    Its position, for a default id.
-	 * @param string            $language The request's language.
-	 * @param DateTimeImmutable $now      The moment the page is drawn.
+	 * @param mixed $widget One entry of `widgets`.
+	 * @param int|string $index Its position, for a default id.
+	 * @param string $language The request's language.
+	 * @param DateTimeImmutable $now The moment the page is drawn.
 	 *
 	 * @return array<string, mixed>|null The widget.
 	 */
@@ -226,7 +226,7 @@ final class LoginGrid {
 
 		$id = ($widget['id'] ?? null);
 		if (is_string($id) === false || preg_match('/^[a-z0-9][a-z0-9-]{0,39}$/', $id) !== 1) {
-			$id = $key.'-'.$index;
+			$id = $key . '-' . $index;
 		}
 
 		return ['id' => $id, 'widgetKey' => $key] + $place + ['props' => $props];
@@ -254,9 +254,9 @@ final class LoginGrid {
 	 */
 	private static function place(array $widget): ?array {
 		$place = [
-			'gridX'      => ($widget['gridX'] ?? 0),
-			'gridY'      => ($widget['gridY'] ?? 0),
-			'gridWidth'  => ($widget['gridWidth'] ?? self::COLUMNS),
+			'gridX' => ($widget['gridX'] ?? 0),
+			'gridY' => ($widget['gridY'] ?? 0),
+			'gridWidth' => ($widget['gridWidth'] ?? self::COLUMNS),
 			'gridHeight' => ($widget['gridHeight'] ?? 1),
 		];
 		foreach ($place as $value) {
@@ -281,10 +281,10 @@ final class LoginGrid {
 	/**
 	 * A widget's props in the page's language, by type.
 	 *
-	 * @param string                  $key      The widget type.
-	 * @param array<array-key, mixed> $props    The configured props.
-	 * @param string                  $language The request's language.
-	 * @param DateTimeImmutable       $now      The moment the page is drawn.
+	 * @param string $key The widget type.
+	 * @param array<array-key, mixed> $props The configured props.
+	 * @param string $language The request's language.
+	 * @param DateTimeImmutable $now The moment the page is drawn.
 	 *
 	 * @return array<string, mixed>|null The props, or null for an unknown type or nothing to show.
 	 *

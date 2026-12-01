@@ -69,10 +69,10 @@ final class LoginWidgetProps {
 	/**
 	 * A widget's props, or null for another type or nothing to show.
 	 *
-	 * @param string                  $key      The widget type.
-	 * @param array<array-key, mixed> $props    The configured props.
-	 * @param string                  $language The request's language.
-	 * @param DateTimeImmutable       $now      The moment the page is drawn.
+	 * @param string $key The widget type.
+	 * @param array<array-key, mixed> $props The configured props.
+	 * @param string $language The request's language.
+	 * @param DateTimeImmutable $now The moment the page is drawn.
 	 *
 	 * @return array<string, mixed>|null The props.
 	 *
@@ -80,12 +80,12 @@ final class LoginWidgetProps {
 	 */
 	public static function resolve(string $key, array $props, string $language, DateTimeImmutable $now): ?array {
 		return match ($key) {
-			'login-text'    => self::text(props: $props, language: $language, now: $now),
-			'login-notice'  => self::notice(props: $props, language: $language, now: $now),
-			'login-links'   => self::links(props: $props, language: $language),
-			'login-image'   => self::image(props: $props, language: $language),
+			'login-text' => self::text(props: $props, language: $language, now: $now),
+			'login-notice' => self::notice(props: $props, language: $language, now: $now),
+			'login-links' => self::links(props: $props, language: $language),
+			'login-image' => self::image(props: $props, language: $language),
 			'login-contact' => self::contact(props: $props, language: $language),
-			default         => null,
+			default => null,
 		};
 	}//end resolve()
 
@@ -110,9 +110,9 @@ final class LoginWidgetProps {
 	/**
 	 * A text widget: markdown, an optional title, gone after `expires`.
 	 *
-	 * @param array<array-key, mixed> $props    The props.
-	 * @param string                  $language The request's language.
-	 * @param DateTimeImmutable       $now      Now.
+	 * @param array<array-key, mixed> $props The props.
+	 * @param string $language The request's language.
+	 * @param DateTimeImmutable $now Now.
 	 *
 	 * @return array<string, string>|null The props.
 	 *
@@ -134,9 +134,9 @@ final class LoginWidgetProps {
 	/**
 	 * A notice: a level, a text and an optional title, shown between `from` and `until`.
 	 *
-	 * @param array<array-key, mixed> $props    The props.
-	 * @param string                  $language The request's language.
-	 * @param DateTimeImmutable       $now      Now.
+	 * @param array<array-key, mixed> $props The props.
+	 * @param string $language The request's language.
+	 * @param DateTimeImmutable $now Now.
 	 *
 	 * @return array<string, string>|null The props.
 	 *
@@ -165,8 +165,8 @@ final class LoginWidgetProps {
 	/**
 	 * A links list: an optional title and the links that may be linked.
 	 *
-	 * @param array<array-key, mixed> $props    The props.
-	 * @param string                  $language The request's language.
+	 * @param array<array-key, mixed> $props The props.
+	 * @param string $language The request's language.
 	 *
 	 * @return array<string, mixed>|null The props.
 	 */
@@ -189,8 +189,8 @@ final class LoginWidgetProps {
 	/**
 	 * An image: a source on the web or this server, its alternative text, an optional link.
 	 *
-	 * @param array<array-key, mixed> $props    The props.
-	 * @param string                  $language The request's language.
+	 * @param array<array-key, mixed> $props The props.
+	 * @param string $language The request's language.
 	 *
 	 * @return array<string, string>|null The props.
 	 *
@@ -213,8 +213,8 @@ final class LoginWidgetProps {
 	/**
 	 * Opening hours and contact: an optional title, hours, phone, email and address.
 	 *
-	 * @param array<array-key, mixed> $props    The props.
-	 * @param string                  $language The request's language.
+	 * @param array<array-key, mixed> $props The props.
+	 * @param string $language The request's language.
 	 *
 	 * @return array<string, mixed>|null The props.
 	 */
@@ -265,7 +265,7 @@ final class LoginWidgetProps {
 	/**
 	 * Markdown in the page's language, or null when there is none or it is too long.
 	 *
-	 * @param mixed  $value    A string or a language map.
+	 * @param mixed $value A string or a language map.
 	 * @param string $language The request's language.
 	 *
 	 * @return string|null The markdown.
@@ -291,9 +291,9 @@ final class LoginWidgetProps {
 	/**
 	 * The given keys that have a value in the page's language.
 	 *
-	 * @param array<array-key, mixed> $values   The entry.
-	 * @param list<string>            $keys     The keys.
-	 * @param string                  $language The request's language.
+	 * @param array<array-key, mixed> $values The entry.
+	 * @param list<string> $keys The keys.
+	 * @param string $language The request's language.
 	 *
 	 * @return array<string, string> The picked values.
 	 *
@@ -315,8 +315,8 @@ final class LoginWidgetProps {
 	 * The picked values with one more.
 	 *
 	 * @param array<string, mixed> $picked The values.
-	 * @param string               $key    The key.
-	 * @param mixed                $value  The value.
+	 * @param string $key The key.
+	 * @param mixed $value The value.
 	 *
 	 * @return array<string, mixed> The values.
 	 */

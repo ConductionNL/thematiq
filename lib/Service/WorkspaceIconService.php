@@ -147,7 +147,7 @@ class WorkspaceIconService {
 	 *
 	 * @spec openspec/specs/mobile-logo-and-touch-icon/spec.md#requirement-an-administrator-sets-a-mobile-logo-and-a-touch-icon
 	 */
-	public function store(string $kind, string $bytes, string $name=''): array {
+	public function store(string $kind, string $bytes, string $name = ''): array {
 		$this->known(kind: $kind);
 		if (strlen($bytes) > self::MAX_BYTES) {
 			throw new AppBrandException(reason: AppBrandException::TOO_LARGE, status: 413);
@@ -256,14 +256,14 @@ class WorkspaceIconService {
 	 */
 	public function fileNames(): array {
 		$folder = $this->folder();
-		$out    = [];
+		$out = [];
 		foreach ($this->versionStamps() as $kind => $stamp) {
 			$out[$kind] = null;
 			if ($stamp === '' || $folder->fileExists($kind . self::NAME_SUFFIX) === false) {
 				continue;
 			}
 
-			$name = $this->cleanName(name: (string)$folder->getFile($kind . self::NAME_SUFFIX)->getContent());
+			$name = $this->cleanName(name: $folder->getFile($kind . self::NAME_SUFFIX)->getContent());
 			if ($name !== '') {
 				$out[$kind] = $name;
 			}

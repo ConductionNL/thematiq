@@ -78,7 +78,7 @@ class LoginGridTest extends TestCase {
 	 * @return array<string, array<array-key, mixed>> The blocks.
 	 */
 	private static function shippedLogin(): array {
-		$manifest = json_decode((string) file_get_contents(__DIR__.'/../../../token-sets.json'), true);
+		$manifest = json_decode((string)file_get_contents(__DIR__ . '/../../../token-sets.json'), true);
 		$blocks = [];
 		foreach ($manifest as $set) {
 			$blocks[$set['id']] = ($set['login'] ?? []);
@@ -109,22 +109,22 @@ class LoginGridTest extends TestCase {
 		$this->assertSame(
 			expected: [
 				[
-					'id'         => 'figures',
-					'widgetKey'  => 'login-figures',
-					'gridX'      => 0,
-					'gridY'      => 0,
-					'gridWidth'  => 12,
+					'id' => 'figures',
+					'widgetKey' => 'login-figures',
+					'gridX' => 0,
+					'gridY' => 0,
+					'gridWidth' => 12,
 					'gridHeight' => 1,
-					'props'      => ['figures' => [['label' => 'Today', 'value' => '1.248'], ['value' => '1,6 dag']]],
+					'props' => ['figures' => [['label' => 'Today', 'value' => '1.248'], ['value' => '1,6 dag']]],
 				],
 				[
-					'id'         => 'feature',
-					'widgetKey'  => 'login-feature',
-					'gridX'      => 0,
-					'gridY'      => 1,
-					'gridWidth'  => 12,
+					'id' => 'feature',
+					'widgetKey' => 'login-feature',
+					'gridX' => 0,
+					'gridY' => 1,
+					'gridWidth' => 12,
 					'gridHeight' => 1,
-					'props'      => ['eyebrow' => 'Werkplek', 'title' => 'One place'],
+					'props' => ['eyebrow' => 'Werkplek', 'title' => 'One place'],
 				],
 			],
 			actual: $grid['widgets']
@@ -140,9 +140,9 @@ class LoginGridTest extends TestCase {
 	public function testAGridKeepsOnlyPublicWidgetsOnTheGrid(): void {
 		$source = [
 			'aside' => ['feature' => ['title' => 'Niet getekend']],
-			'grid'  => [
+			'grid' => [
 				'formSide' => 'end',
-				'widgets'  => [
+				'widgets' => [
 					['id' => 'werkplek', 'widgetKey' => 'login-feature', 'gridX' => 6, 'gridWidth' => 6, 'props' => ['title' => 'Werkplek']],
 					['widgetKey' => 'login-form', 'props' => []],
 					['widgetKey' => 'my-tasks', 'props' => ['title' => 'Mijn taken']],
