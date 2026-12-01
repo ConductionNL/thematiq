@@ -1077,6 +1077,40 @@
 			"count": {
 				"nl": "{apps} apps, {systems} systemen",
 				"en": "{apps} apps, {systems} systems"
+			},
+			"app_icons": {
+				"launchpad": {
+					"path": "M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",
+					"stroke": 1.6
+				},
+				"dossiq": {
+					"path": "M3 7h18v13H3zM8 7V4h8v3M3 12h18",
+					"stroke": 1.6
+				},
+				"pipelinq": {
+					"path": "M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4z",
+					"stroke": 1.6
+				},
+				"files": {
+					"path": "M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",
+					"stroke": 1.6
+				},
+				"eurooffice": {
+					"path": "M4 4h16v16H4zM4 9h16M9 9v11",
+					"stroke": 1.6
+				},
+				"calendar": {
+					"path": "M4 5h16v15H4zM8 3v4M16 3v4M4 10h16",
+					"stroke": 1.6
+				},
+				"spreed": {
+					"path": "M3 7h12v10H3zM15 10l6-3v10l-6-3",
+					"stroke": 1.6
+				},
+				"contacts": {
+					"path": "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20c0-3.3 3.6-5 8-5s8 1.7 8 5",
+					"stroke": 1.6
+				}
 			}
 		},
 		"login": {

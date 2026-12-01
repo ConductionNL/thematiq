@@ -26,6 +26,7 @@
  * @spec openspec/changes/frankendesk-header-parts/specs/frankendesk-token-set/spec.md
  * @spec openspec/changes/frankendesk-cases-table/specs/frankendesk-token-set/spec.md
  * @spec openspec/changes/frankendesk-today-band/specs/frankendesk-token-set/spec.md
+ * @spec openspec/changes/frankendesk-app-menu-cards/specs/frankendesk-token-set/spec.md
  */
 
 import fs from 'node:fs'
@@ -748,5 +749,91 @@ describe('the La Frankendesk contextual roles (design-system #1297)', () => {
 		expect(ring['box-shadow'].replace(/\s+/g, ' ').trim()).toBe(
 			'0 0 0 1px var(--frankendesk-workplace-card), 0 0 0 4px var(--frankendesk-workplace-link)',
 		)
+	})
+})
+
+describe('the La Frankendesk apps menu (board AppMenu)', () => {
+	const decls = (suffix) => {
+		const out = {}
+		CSS.walkRules((rule) => {
+			if (rule.selector.replace(/\s+/g, ' ').trim().endsWith(suffix)) {
+				rule.walkDecls((decl) => {
+					out[decl.prop] = decl.value
+				})
+			}
+		})
+		return out
+	}
+	const GRID = '.app-menu__grid[data-thematiq-app-menu]'
+
+	it('draws the panel 760px with 4px corners and the board padding', () => {
+		const panel = decls('.app-menu__popover-base .app-menu__popover')
+		expect(panel.width).toBe('760px')
+		expect(panel.padding).toBe('20px 24px 18px')
+		expect(panel['border-radius']).toBe('4px')
+		expect(panel.border).toBe('1px solid var(--frankendesk-workplace-line)')
+	})
+
+	it('draws every app as a white card under a hairline, 8px apart', () => {
+		expect(decls(`.app-menu__popover-base ${GRID}`).gap).toBe('8px')
+		const tile = decls(`${GRID} > a.app-item`)
+		expect(tile['flex-direction']).toBe('column')
+		expect(tile.padding).toBe('14px 10px 12px')
+		expect(tile.gap).toBe('6px')
+		expect(tile.border).toBe('1px solid var(--frankendesk-workplace-line)')
+		expect(tile['border-radius']).toBe('4px')
+		expect(tile.background).toBe('var(--frankendesk-workplace-card)')
+	})
+
+	it('puts a 26px violet glyph on a 44px light violet ground, white on the open app', () => {
+		const circle = decls(`${GRID} > a.app-item .app-item__circle`)
+		expect(circle.width).toBe('44px')
+		expect(circle.height).toBe('44px')
+		expect(circle.background).toBe('var(--frankendesk-workplace-active)')
+		expect(circle.color).toBe('var(--frankendesk-workplace-link)')
+		expect(decls(`${GRID} .app-item__circle::before`).width).toBe('26px')
+		const open = decls(`${GRID}[data-thematiq-icon-colour] > a.app-item--active[data-thematiq-work] .app-item__circle`)
+		expect(open.background).toBe('var(--frankendesk-workplace-card)')
+		const card = decls(`${GRID} > a.app-item.app-item--active`)
+		expect(card['border-color']).toBe('var(--frankendesk-workplace-link)')
+		expect(card.background).toBe('var(--frankendesk-workplace-active)')
+	})
+
+	it('writes the name 15px medium over a 12px muted purpose line', () => {
+		const name = decls(`${GRID} > a.app-item .app-item__label`)
+		expect(name['font-size']).toBe('15px')
+		expect(name['font-weight']).toBe('500')
+		const line = decls(`${GRID} > a.app-item .thematiq-app-menu__description`)
+		expect(line['font-size']).toBe('12px')
+		expect(line.color).toBe('var(--frankendesk-workplace-muted)')
+	})
+
+	it('opens the systems under a dashed violet seam with a 12px capital heading', () => {
+		const heading = decls('.app-menu__popover-base .thematiq-app-menu__heading')
+		expect(heading['border-top']).toBe('2px dashed var(--frankendesk-workplace-nav-seam)')
+		const title = decls('.thematiq-app-menu__heading :is(h2, h3).thematiq-app-menu__title')
+		expect(title['font-size']).toBe('12px')
+		expect(title['font-weight']).toBe('500')
+		expect(title['text-transform']).toBe('uppercase')
+	})
+
+	it('titles the menu "Apps" 18px semibold', () => {
+		const title = decls('.thematiq-app-menu__title-row h2.thematiq-app-menu__apps-title')
+		expect(title['font-size']).toBe('18px')
+		expect(title['font-weight']).toBe('600')
+	})
+
+	it('gives every app of the set its board glyph as a 1.6 outline', () => {
+		const icons = ENTRY.app_menu.app_icons
+		for (const app of ENTRY.app_menu.groups[0].apps) {
+			expect(icons[app.id], app.id).toBeDefined()
+			expect(icons[app.id].stroke).toBe(1.6)
+		}
+	})
+
+	it('paints the bell glyph in the text colour', () => {
+		expect(
+			decls('#header #notifications .notifications-button__icon').color,
+		).toBe('var(--frankendesk-workplace-text)')
 	})
 })

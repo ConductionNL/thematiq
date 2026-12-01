@@ -1318,3 +1318,219 @@ html {
 	border-radius: 4px !important;
 	background-color: var(--frankendesk-workplace-field) !important;
 }
+
+/* ================================================================
+   BOARD APPMENU (design-system main, screens-src/frankendesk/AppMenu):
+   the apps menu as La Suite's cards, four to a row.
+
+     the panel          760px, 20px 24px 18px, a 1px hairline, 4px corners,
+                        two soft ink shadows
+     the title          "Apps" 18px semibold in the ink, the drag hint 13px
+                        muted beside it
+     an app             a card: 1px hairline, 4px corners, white, 14px 10px
+                        12px inside, 6px between a 44px icon ground (4px
+                        corners, light violet, a 26px violet outline glyph),
+                        the name (15px medium) and the purpose line (12px
+                        muted), all centred; the cards 8px apart
+     the open app       light violet under a violet edge, its icon ground white
+     an external system the same card, its ground the hover grey, the glyph in
+                        the text colour
+     the sections       a 2px dashed violet seam (35%) over the systems'
+                        heading, 12px medium capitals 0.04em apart, muted
+     the footer         a 1px hairline over "Appmenu instellen" (violet, 500,
+                        closed by a chevron) and the count, 14px
+
+   The glyphs are the set's `app_menu.app_icons` (token-sets.json); the
+   sections, hint, count and settings link its `app_menu` block. Every colour
+   is a set token, so the dark scheme follows. Only this set loads the file:
+   kvk, zuiddrecht and every other set keep their menu.
+   ================================================================ */
+:root body:not(#body-login) .app-menu__popover-base .app-menu__popover {
+	width: 760px;
+	padding: 20px 24px 18px;
+	border: 1px solid var(--frankendesk-workplace-line);
+	border-radius: 4px;
+	box-shadow:
+		0 8px 24px color-mix(in srgb, var(--frankendesk-workplace-ink) 10%, transparent),
+		0 2px 6px color-mix(in srgb, var(--frankendesk-workplace-ink) 6%, transparent);
+}
+
+:root body:not(#body-login) .app-menu__popover-base .v-popper__inner {
+	border-radius: 4px !important;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] {
+	gap: 8px;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item {
+	display: flex !important;
+	flex-direction: column;
+	align-items: center;
+	justify-content: flex-start;
+	gap: 6px;
+	min-height: 0;
+	padding: 14px 10px 12px !important;
+	border: 1px solid var(--frankendesk-workplace-line);
+	border-radius: 4px;
+	background: var(--frankendesk-workplace-card);
+	text-align: center;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item[data-thematiq-folded] {
+	display: none !important;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item:hover {
+	border-color: var(--frankendesk-workplace-link);
+}
+
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item .app-item__circle {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: 44px;
+	height: 44px;
+	margin: 0;
+	border-radius: 4px;
+	background: var(--frankendesk-workplace-active);
+	color: var(--frankendesk-workplace-link);
+}
+
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] .app-item__circle::before {
+	width: 26px;
+	height: 26px;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item .app-item__circle svg {
+	width: 26px;
+	height: 26px;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item .app-item__label {
+	color: var(--frankendesk-workplace-ink);
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 1.25;
+	text-align: center;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item .thematiq-app-menu__description {
+	max-width: 100%;
+	color: var(--frankendesk-workplace-muted);
+	font-size: 12px;
+	line-height: 1.25;
+	text-align: center;
+	white-space: normal;
+}
+
+/* The shared rules place the name at the end and the purpose line at the
+   start of a two-row grid; in this column both are centred. The second
+   selector repeats the shared name rule's :has(), so it outranks it. */
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item > :is(.app-item__label, .thematiq-app-menu__description),
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item:has(.thematiq-app-menu__description) > .app-item__label {
+	align-self: center;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item.app-item--active {
+	border-color: var(--frankendesk-workplace-link);
+	background: var(--frankendesk-workplace-active);
+}
+
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item--active .app-item__circle,
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu][data-thematiq-icon-colour] > a.app-item--active[data-thematiq-work] .app-item__circle {
+	background: var(--frankendesk-workplace-card);
+	color: var(--frankendesk-workplace-link);
+}
+
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item--active .app-item__label {
+	font-weight: 500;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu][data-thematiq-icon-colour] > a.app-item[data-thematiq-work]:not(.app-item--active) .app-item__circle {
+	background: var(--frankendesk-workplace-active);
+	color: var(--frankendesk-workplace-link);
+}
+
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.thematiq-app-menu__external .app-item__circle {
+	background: var(--frankendesk-workplace-hover);
+	color: var(--frankendesk-workplace-text);
+}
+
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__title-row h2.thematiq-app-menu__apps-title {
+	margin: 0 !important;
+	color: var(--frankendesk-workplace-ink) !important;
+	font-size: 18px !important;
+	font-weight: 600 !important;
+	letter-spacing: -0.01em;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__title-row {
+	margin-block-end: 6px;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__heading :is(h2, h3).thematiq-app-menu__title {
+	color: var(--frankendesk-workplace-muted) !important;
+	font-size: 12px !important;
+	font-weight: 500 !important;
+	letter-spacing: 0.04em !important;
+	text-transform: uppercase;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__heading {
+	margin-block-start: 6px;
+	padding-block-start: 14px;
+	border-top: 2px dashed var(--frankendesk-workplace-nav-seam);
+}
+
+:root body:not(#body-login) .app-menu__popover-base :is(.thematiq-app-menu__title-hint, .thematiq-app-menu__note, .thematiq-app-menu__count) {
+	color: var(--frankendesk-workplace-muted);
+	font-size: 13px;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__count {
+	font-size: 14px;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__footer {
+	margin-block-start: 6px;
+	padding-block-start: 12px;
+	border-top: 1px solid var(--frankendesk-workplace-line);
+	font-size: 14px;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__settings {
+	min-height: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: var(--frankendesk-workplace-link);
+	font-weight: 500;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__settings:hover {
+	color: var(--frankendesk-workplace-link-hover);
+}
+
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__settings > svg {
+	display: none;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__settings::after {
+	content: '';
+	flex: none;
+	width: 16px;
+	height: 16px;
+	background-color: currentcolor;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z'/%3E%3C/svg%3E")
+		center / contain no-repeat;
+}
+
+/* The bell's glyph is a mask painted in its own `color`; the notifications
+   app colours that element violet while something is unread. Board Header
+   draws it in the text colour (the count badge carries the violet). */
+:root body:not(#body-login) #header #notifications .notifications-button__icon {
+	color: var(--frankendesk-workplace-text) !important;
+}
