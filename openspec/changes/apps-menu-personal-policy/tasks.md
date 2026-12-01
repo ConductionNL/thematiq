@@ -5,5 +5,5 @@
 - [x] 2.3 Pins and order endpoints follow the policy (403 on fixed, additive strips).
 - [x] 2.4 Settings API: `policy` and `adminValues` in show; `personalPolicy` in saveDefaults; audit (PR b).
 - [x] 3.1 Admin choice per key; person scope read-only and locked entries; Dutch and English strings; vitest (PR c).
-- [ ] 4.1 Configuration bundle `appMenu.personalPolicy`; token set layout default (PR d).
+- [x] 4.1 Configuration bundle `appMenu.personalPolicy` (PR d); no token set default (governance, not theming: see design).
 - [ ] 4.2 kvk-demo seed line through lane KH: `{"pinned":"additive","hidden":"additive"}`.
