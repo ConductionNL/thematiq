@@ -13,6 +13,23 @@
    `:root { }` block with no at-rule (TokenCssShapeTest). The selectors start
    with `:root` so they outrank the generated dark file, which uses the same
    two scopes without it. */
+
+/* Roboto 500 (board kvk/*: button labels, "Nieuwe zaak", the user name, the
+   active menu entry, tile names). css/fonts.css ships 400, 600 and 700 only,
+   so every 500 in this set rendered at 400. Declared here, not in the
+   design system's fonts.css,
+   so other sets on Roboto keep today's rendering. OFL-1.1, from
+   @fontsource/roboto 5.3.0 like the other Roboto faces. */
+@font-face {
+	font-family: 'Roboto';
+	src:
+		local('Roboto Medium'),
+		url('../systems/nldesign/fonts/roboto-latin-500-normal.woff2') format('woff2');
+	font-weight: 500;
+	font-style: normal;
+	font-display: swap;
+}
+
 @media (prefers-color-scheme: dark) {
 	:root
 		body:not([data-theme-light]):not([data-theme-dark]):not(
