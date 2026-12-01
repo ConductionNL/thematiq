@@ -967,6 +967,8 @@
 			"navigation_width": 264,
 			"navigation_active_style": "soft",
 			"header_style": "hairline"
+	,
+			"page_watermark": "1"
 		},
 		"login": {
 			"title": {

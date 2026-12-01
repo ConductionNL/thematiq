@@ -341,6 +341,8 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 					navigation_width: 264,
 					navigation_active_style: 'soft',
 					header_style: 'hairline',
+			
+					page_watermark: '1',
 				},
 			],
 			[

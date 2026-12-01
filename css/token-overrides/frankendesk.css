@@ -808,3 +808,26 @@
 	border-color: var(--frankendesk-workplace-line) !important;
 	background: var(--frankendesk-workplace-ground) !important;
 }
+
+/* THE PAGE WATERMARK (lane FX, the La Frankendesk LpToday and DqCases boards):
+   the tone-on-tone trio (img/illustrations/frankendesk-trio-tone.svg: a
+   baguette, a wedge of cheese and a pretzel in brand-050..200 only) bottom
+   right behind the content of every signed-in page, 480x320 at 55%, 32px past
+   the window's end edge and 20px past its bottom, so it is clipped the way the
+   boards clip it. The `page_watermark` layout option in token-sets.json loads
+   css/page-watermark.css, which reads these; every other set leaves the option
+   off and loads nothing. Hidden in the dark (the sheet's default) and on paper.
+   The darkest tint of the drawing is brand-200 #bec5f0; at 55% on the #f4f4f8
+   ground it blends to about #d6d9f4, and the muted text #69697d still measures
+   4.6:1 on it, so nothing on the ground drops under AA. Cards, widgets and list
+   rows keep their white over it. The path is relative to this file's served
+   URL (css/token-overrides/frankendesk.css, two levels up is the app root). */
+:root body {
+	--thematiq-page-watermark-image: url('../../img/illustrations/frankendesk-trio-tone.svg');
+	--thematiq-page-watermark-width: 480px;
+	--thematiq-page-watermark-height: 320px;
+	--thematiq-page-watermark-inset-x: -32px;
+	--thematiq-page-watermark-inset-y: -20px;
+	--thematiq-page-watermark-position: right bottom;
+	--thematiq-page-watermark-opacity: 0.55;
+}

@@ -113,14 +113,43 @@ const EDGES = [
 ]
 
 describe('La Frankendesk wears its boards', () => {
-	it('names the light workplace, the hairline bar, a 264px navigation and the soft entry', () => {
+	it('names the light workplace, the hairline bar, a 264px navigation, the soft entry and the page watermark', () => {
 		expect(ENTRY.layout).toEqual({
 			workplace_layout: 'light',
 			brand_stripe: false,
 			navigation_width: 264,
 			navigation_active_style: 'soft',
 			header_style: 'hairline',
+			page_watermark: '1',
 		})
+	})
+
+	it('draws the tone-on-tone trio bottom right at 55%, the way LpToday and DqCases draw it', () => {
+		const tokens = {}
+		CSS.walkDecls(/^--thematiq-page-watermark-/, (decl) => {
+			tokens[decl.prop] = decl.value
+		})
+		expect(tokens).toEqual({
+			'--thematiq-page-watermark-image': "url('../../img/illustrations/frankendesk-trio-tone.svg')",
+			'--thematiq-page-watermark-width': '480px',
+			'--thematiq-page-watermark-height': '320px',
+			'--thematiq-page-watermark-inset-x': '-32px',
+			'--thematiq-page-watermark-inset-y': '-20px',
+			'--thematiq-page-watermark-position': 'right bottom',
+			'--thematiq-page-watermark-opacity': '0.55',
+		})
+		for (const file of ['frankendesk-trio', 'frankendesk-trio-tone']) {
+			const svg = read(`img/illustrations/${file}.svg`)
+			expect(svg).toMatch(/SPDX-License-Identifier: EUPL-1.2/)
+			expect(svg).toMatch(/<title id="t">/)
+			expect(svg).toMatch(/<desc id="d">/)
+			expect(svg.length).toBeLessThan(15 * 1024)
+			expect(read('img/ICONS.md')).toContain(`- ${file}:`)
+		}
+		// The tone variant carries brand tints only (plus the white salt), so the ground stays quiet.
+		const tone = read('img/illustrations/frankendesk-trio-tone.svg')
+		const tints = new Set(tone.match(/#[0-9a-f]{6}/g))
+		expect([...tints].sort()).toEqual(['#bec5f0', '#ced3f1', '#dde2f5', '#eef1fa', '#f4f4f8', '#ffffff'])
 	})
 
 	it('relabels the SSO route and lists the parts in Dutch and English', () => {
