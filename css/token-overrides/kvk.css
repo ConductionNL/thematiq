@@ -811,6 +811,16 @@ html {
 	font-weight: 500;
 }
 
+/* The contacts button (board kvk/Header): the board's card with a solid
+   person (card-account-details), not the workplace header's hollow contacts
+   glyph with its two bars. */
+:root body:not(#body-login) #header .contactsmenu__trigger-icon {
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 4H4C2.9 4 2 4.9 2 6V18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V6C22 4.9 21.1 4 20 4M20 18H4V6H20V18M12 12C13.38 12 14.5 10.88 14.5 9.5S13.38 7 12 7 9.5 8.12 9.5 9.5 10.62 12 12 12M17 16C17 13.9 13.69 13 12 13S7 13.9 7 16V17H17V16Z'/%3E%3C/svg%3E")
+		center / contain no-repeat !important;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 4H4C2.9 4 2 4.9 2 6V18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V6C22 4.9 21.1 4 20 4M20 18H4V6H20V18M12 12C13.38 12 14.5 10.88 14.5 9.5S13.38 7 12 7 9.5 8.12 9.5 9.5 10.62 12 12 12M17 16C17 13.9 13.69 13 12 13S7 13.9 7 16V17H17V16Z'/%3E%3C/svg%3E")
+		center / contain no-repeat !important;
+}
+
 /* THE APPS MENU (board kvk/AppMenu), measured with ds=kvk:
 
      the panel          760px, 20px padding, a 1px grey edge, 8px corners and

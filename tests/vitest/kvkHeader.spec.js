@@ -123,6 +123,13 @@ describe('the KVK top bar, its end', () => {
 		expect(avatar).toMatch(/background-color: var\(--kvk-basis-color-accent-1-bg-default\);/)
 	})
 
+	it('draws the contacts button as the board card with a solid person', () => {
+		const icon = block(kvk, ':root body:not(#body-login) #header .contactsmenu__trigger-icon')
+		expect(icon).toMatch(/mask: url\("data:image\/svg\+xml,[^"]*M17 16C17 13\.9 13\.69 13 12 13S7 13\.9 7 16V17H17V16Z'/)
+		expect(icon).not.toMatch(/M4 0H20V2H4/)
+		expect(read('css/header-workplace.css')).toMatch(/M4 0H20V2H4/)
+	})
+
 	it('leaves the shared bar alone: other sets keep 68px and the round plus', () => {
 		expect(read('css/workplace-layout.css')).toMatch(/--header-height: 68px;/)
 		expect(read('css/header-workplace.css')).not.toMatch(/--thematiq-quick-add-labelled/)
