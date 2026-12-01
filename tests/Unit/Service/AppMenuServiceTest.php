@@ -313,6 +313,40 @@ class AppMenuServiceTest extends TestCase {
 	}//end testTheOrderAndTheExternalAppsJoinTheMenu()
 
 	/**
+	 * A configured `external_title` heads the external apps section; the key itself stays off the page.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-group-the-apps-menu
+	 */
+	public function testTheExternalAppsSectionTakesTheConfiguredTitle(): void {
+		$this->configure(block: ['external_title' => ['nl' => 'KVK-systemen', 'en' => 'KVK systems']]);
+		$config = $this->memory(app: [ExternalApps::CONFIG_KEY => '{"code":"https://code.example.org"}'], user: []);
+		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n->method('getLanguageCode')->willReturn('en');
+		$l10n->method('t')->willReturnArgument(0);
+		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory->method('get')->willReturn($l10n);
+		$state = null;
+		$this->initialState->method('provideInitialState')->willReturnCallback(
+			function (string $key, $value) use (&$state): void {
+				$state = $value;
+			}
+		);
+		$service = $this->getMockBuilder(className: AppMenuService::class)
+			->setConstructorArgs(
+				[$this->config, $this->designSystemService, $this->initialState, $factory, $this->logger, $this->listState(config: $config, uid: 'anna')]
+			)
+			->onlyMethods(['emitScript', 'emitMenuStyle'])
+			->getMock();
+		$service->inject(tokenSet: 'zuiddrecht', layoutOptions: $this->layout(workplace: true));
+
+		$this->assertSame(expected: 'KVK systems', actual: $state['external']['title']);
+		$this->assertSame(expected: 'opens in a new tab', actual: $state['external']['note']);
+		$this->assertArrayNotHasKey(key: 'externalTitle', array: $state);
+	}//end testTheExternalAppsSectionTakesTheConfiguredTitle()
+
+	/**
 	 * The shipped Zuiddrecht menu, in Dutch, as the AppMenu board draws it.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-group-the-apps-menu

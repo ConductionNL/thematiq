@@ -1,0 +1,3 @@
+- [x] kvk.css: 20px top padding on the greeting-heading title widget without figures
+- [x] vitest kvkWidgetCards.spec.js
+- [ ] compdiff kvk/Dashboard pageHeader titleY 139

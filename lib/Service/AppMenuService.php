@@ -167,6 +167,26 @@ class AppMenuService {
 	}//end resolveMenu()
 
 	/**
+	 * The heading of the external apps section: the configured `external_title` when there is one,
+	 * else the list's own words. The key itself never reaches the page.
+	 *
+	 * @param array<string, mixed> $menu The resolved menu with the list's state.
+	 *
+	 * @return array<string, mixed> The menu, its external section retitled.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-group-the-apps-menu
+	 */
+	private static function withExternalTitle(array $menu): array {
+		$title = ($menu['externalTitle'] ?? null);
+		unset($menu['externalTitle']);
+		if (is_string($title) === true && is_array($menu['external'] ?? null) === true) {
+			$menu['external']['title'] = $title;
+		}
+
+		return $menu;
+	}//end withExternalTitle()
+
+	/**
 	 * The sections that may be shown: a title and at least one valid app.
 	 *
 	 * @param array<mixed> $rows The `groups` list as written.
@@ -286,6 +306,8 @@ class AppMenuService {
 			if ($this->listState !== null) {
 				$menu = array_merge($menu, $this->listState->state(l: $l10n));
 			}
+
+			$menu = self::withExternalTitle(menu: $menu);
 
 			// Before the classic style's return, so both menu styles lose the button.
 			if (($menu['settings']['showContactsMenu'] ?? AppMenuSettings::DEFAULTS['showContactsMenu']) === false) {

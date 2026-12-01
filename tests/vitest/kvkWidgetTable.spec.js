@@ -6,6 +6,7 @@
  * a white head in 13px 500 muted text, 15px body cells, set tokens only.
  *
  * @spec openspec/changes/kvk-widget-table/specs/kvk-widget-table/spec.md
+ * @spec openspec/changes/kvk-row-mark/specs/kvk-row-mark/spec.md
  */
 
 import fs from 'node:fs'
@@ -29,7 +30,7 @@ const declsFor = (css, selector) => {
 
 describe('kvk widget table', () => {
 	const kvk = read('css/token-overrides/kvk.css')
-	const head = declsFor(kvk, '#app-content-vue .cn-widget-wrapper .cn-data-table th')
+	const head = declsFor(kvk, '#app-content-vue .cn-widget-wrapper .cn-data-table thead:not(.cn-data-table__hidden-head) th')
 	const cell = declsFor(kvk, '#app-content-vue .cn-widget-wrapper .cn-data-table td')
 
 	it('draws a white head in 13px 500 muted text', () => {
@@ -44,8 +45,40 @@ describe('kvk widget table', () => {
 		expect(cell['border-bottom']).toBe('1px solid var(--kvk-basis-color-default-bg-subtle)')
 	})
 
+	it('leaves a head hidden for a screen reader (hideHeader) unstyled', () => {
+		postcss.parse(kvk).walkRules((rule) => {
+			if (/\.cn-data-table\b.*\bth\b/.test(rule.selector) && rule.selector.includes('thead')) {
+				expect(rule.selector).toContain('thead:not(.cn-data-table__hidden-head)')
+			}
+		})
+		expect(kvk).not.toMatch(/\.cn-widget-wrapper \.cn-data-table th\s*\{/)
+	})
+
+	it('opens a row mark at the card edge and the text 12px after it', () => {
+		const mark = declsFor(kvk, '#app-content-vue .cn-widget-wrapper .cn-data-table td:has(.cn-cell-renderer__mark)')
+		const next = declsFor(kvk, '#app-content-vue .cn-widget-wrapper .cn-data-table td:has(.cn-cell-renderer__mark) + td')
+		expect(mark['padding-inline']).toBe('0')
+		expect(mark.width).toBe('4px')
+		expect(next['padding-inline-start']).toBe('12px')
+		expect(cell.padding).toBe('12px 14px')
+	})
+
 	it('leaves the zuiddrecht overrides alone', () => {
 		const zd = read('css/token-overrides/zuiddrecht.css')
 		expect(zd).not.toContain('.cn-widget-wrapper .cn-data-table th')
+	})
+})
+
+describe('kvk table card', () => {
+	const kvk = read('css/token-overrides/kvk.css')
+
+	it('runs a table with a visible head to the card sides', () => {
+		let found = null
+		postcss.parse(kvk).walkRules((rule) => {
+			if (rule.selector.includes(':has(thead:not(.cn-data-table__hidden-head) th)') && !rule.selector.includes(':not(:has(')) {
+				rule.walkDecls('padding-inline', (d) => { found = d.value })
+			}
+		})
+		expect(found).toBe('0')
 	})
 })
