@@ -91,6 +91,25 @@
 	font-weight: 500;
 }
 
+/* THE GREETING ON THE PAGE GROUND (board kvk/Dashboard): the date line at
+   15px in the muted text colour, then the greeting as a 40px heading in the
+   heading face and colour. Only a ground header (`content.ground`) takes it;
+   the plain greeting bands of kvk/LpStart and kvk/LpTeamLead keep theirs. */
+#app-content-vue
+	.cn-header-widget--ground:not(.cn-header-widget--greeting-line)
+	.cn-header-widget__title {
+	font-family: var(--kvk-basis-heading-font-family) !important;
+	font-size: 40px !important;
+	color: var(--kvk-basis-heading-color) !important;
+}
+
+#app-content-vue
+	.cn-header-widget--ground:not(.cn-header-widget--greeting-line)
+	.cn-header-widget__date {
+	font-size: 15px;
+	color: var(--color-text-maxcontrast) !important;
+}
+
 /* THE CORNERS, as the kvk boards draw them (Ruben, 1 Dec 2026: "rounded
    corners versus straight corners" stood out on every page). Measured on the
    fourteen kvk boards with ds=kvk:

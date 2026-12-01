@@ -149,6 +149,10 @@ return \OCA\Thematiq\Middleware\Support\ApiPathAliases::withVersionedAliases([
 		['name' => 'dtcgExport#export', 'url' => '/settings/tokensets/{id}/dtcg', 'verb' => 'GET'],
 		// A set's licence, and the confirmation an administrator gives before a
 		// restricted set can be applied (token-set-licences), admin-only.
+		// The login page's widget grid per set (openspec/changes/login-widget-grid), administrators only.
+		['name' => 'loginGrid#show', 'url' => '/settings/login-grid/{id}', 'verb' => 'GET'],
+		['name' => 'loginGrid#update', 'url' => '/settings/login-grid/{id}', 'verb' => 'PUT'],
+		['name' => 'loginGrid#destroy', 'url' => '/settings/login-grid/{id}', 'verb' => 'DELETE'],
 		['name' => 'tokenSetLicence#index', 'url' => '/settings/tokensets/licences', 'verb' => 'GET'],
 		['name' => 'tokenSetLicence#show', 'url' => '/settings/tokensets/{id}/licence', 'verb' => 'GET'],
 		['name' => 'tokenSetLicence#confirm', 'url' => '/settings/tokensets/{id}/licence/confirmation', 'verb' => 'POST'],

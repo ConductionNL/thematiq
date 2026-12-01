@@ -13,8 +13,8 @@
 - [x] 2.3 Below 1024px the panel follows the form when it holds a 9b widget; figures and the feature block stay desktop only.
 
 ## 9c Admin editor
-- [ ] 3.1 `LoginGridController` (`#[AuthorizedAdminSetting]`), GET/PUT/DELETE per set, validation errors.
-- [ ] 3.2 Admin card: `CnWidgetGrid` editable, add/configure/remove widgets, save and reset.
+- [x] 3.1 `LoginGridController` (`#[AuthorizedAdminSetting]`), GET/PUT/DELETE `/settings/login-grid/{id}`, `LoginGridValidator` names refused fields; override `login_grid_<set>` replaces the set's grid, an empty one removes the panel.
+- [x] 3.2 Admin card (layout panel): `CnWidgetGrid` editable, add/configure/remove widgets, texts in nl and en, save and reset; strings in en and nl, other locales backfilled.
 
 ## 9d Defaults per set
 - [x] 4.1 kvk default grid (`login.grid` in token-sets.json: figures row 0, feature row 1, both full width, form at the start); its `aside` stays as the fallback when the grid bundle is not built. No other set ships a grid or an aside (login unchanged). PHPUnit `LoginGridTest`: the shipped kvk grid equals the aside's grid in nl and en; every other set resolves no grid.

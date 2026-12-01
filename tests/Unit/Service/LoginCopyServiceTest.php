@@ -154,7 +154,7 @@ class LoginCopyServiceTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	private function configure(?array $login, string $override = ''): void {
+	private function configure(?array $login, string $override = '', string $gridOverride = ''): void {
 		$meta = ['design_system' => 'nldesign'];
 		if ($login !== null) {
 			$meta['login'] = $login;
@@ -162,8 +162,8 @@ class LoginCopyServiceTest extends TestCase {
 
 		$this->designSystemService->method('getTokenSetMeta')->willReturn($meta);
 		$this->config->method('getAppValue')->willReturnCallback(
-			fn (string $app, string $key, string $default) => (match ($key === LoginCopyService::CONFIG_KEY) {
-				true => $override, default => $default
+			fn (string $app, string $key, string $default) => (match ($key) {
+				LoginCopyService::CONFIG_KEY => $override, 'login_grid_x' => $gridOverride, default => $default
 			})
 		);
 	}//end configure()
@@ -427,6 +427,37 @@ class LoginCopyServiceTest extends TestCase {
 		$this->assertSame(expected: 1, actual: $this->gridScripts);
 		$this->assertSame(expected: 2, actual: $this->scripts);
 	}//end testAnAsideLoadsTheGridWhenItsBundleIsBuilt()
+
+	/**
+	 * The administrator's grid for the set replaces the set's grid and aside; an empty one removes both.
+	 *
+	 * @spec openspec/changes/login-widget-grid/specs/login-widget-grid/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheAdministratorsGridReplacesTheSets(): void {
+		$login = ['aside' => ['feature' => ['title' => 'Werkplek']]];
+		$this->configure(login: $login, gridOverride: (string)json_encode(['widgets' => [['widgetKey' => 'login-notice', 'props' => ['text' => 'Onderhoud']]]]));
+
+		$copy = $this->service()->resolveCopy(tokenSet: 'x', language: 'nl');
+
+		$this->assertSame(expected: ['login-notice'], actual: array_column($copy['grid']['widgets'], 'widgetKey'));
+		$this->assertArrayNotHasKey(key: 'aside', array: $copy);
+	}//end testTheAdministratorsGridReplacesTheSets()
+
+	/**
+	 * An empty grid from the administrator removes the set's panel.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyAdministratorsGridRemovesThePanel(): void {
+		$this->configure(login: ['aside' => ['feature' => ['title' => 'Werkplek']]], gridOverride: '{"widgets":[]}');
+
+		$copy = $this->service()->resolveCopy(tokenSet: 'x', language: 'nl');
+
+		$this->assertArrayNotHasKey(key: 'grid', array: $copy);
+		$this->assertArrayNotHasKey(key: 'aside', array: $copy);
+	}//end testAnEmptyAdministratorsGridRemovesThePanel()
 
 	/**
 	 * A set with neither a grid nor an aside never loads the grid's bundle.
