@@ -1,6 +1,7 @@
 /**
  * Header style: hairline
- * (openspec/specs/workplace-layout/spec.md, the La Frankendesk Header board).
+ * (openspec/specs/workplace-layout/spec.md, the La Frankendesk Header board,
+ * design-system #1295).
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -11,13 +12,15 @@
  *
  * - the bar is 64px high on the main background with a 1px line under it
  *   (css/workplace-layout.css draws the line);
- * - the brand block shows the set's logo with its wordmark, 30px high, then a
- *   1px divider, the organisation and the app's name;
- * - the pinned apps are quiet: no fill, the body text colour, and the app
- *   that is open takes the light primary fill and the primary text;
- * - the search is a button with a magnifier and its label, at the end of the
- *   bar, not a field in its middle;
- * - the app grid button is a 44px square without a fill, its icon in the
+ * - the brand block shows the set's logo with its wordmark, 30px high, 14px to
+ *   the organisation and the app's name; the 1px divider stands right of that
+ *   label, then the app grid button, then the pinned apps;
+ * - the pinned apps are their names, quiet: no fill, the body text colour,
+ *   36px high, and the app that is open takes the light primary fill and the
+ *   primary text;
+ * - the search is a field right after the pins, 16px on, at most 420px wide,
+ *   with the bell and the person right after it;
+ * - the app grid button is a 40px square without a fill, its icon in the
  *   primary colour, and the light primary fill while its menu is open.
  *
  * No colour is written: every value reads a token, with Nextcloud's own
@@ -33,7 +36,7 @@ body:not(#body-login) {
 body:not(#body-login) #header a.thematiq-brand {
 	width: auto;
 	gap: 14px;
-	padding-inline: 0 6px;
+	padding-inline: 0;
 }
 
 body:not(#body-login) #header a.thematiq-brand::before {
@@ -51,9 +54,11 @@ body:not(#body-login) #header .thematiq-brand__emblem {
 	display: none !important;
 }
 
+/* No line between the logo and the label: the block's own divider
+ * (`.thematiq-brand__divider`) stands right of the label. */
 body:not(#body-login) #header .thematiq-brand__text {
-	padding-inline-start: 14px;
-	border-inline-start: 1px solid var(--color-border);
+	padding-inline-start: 0;
+	border-inline-start: 0;
 }
 
 body:not(#body-login) #header .thematiq-brand__caption {
@@ -65,17 +70,48 @@ body:not(#body-login) #header .thematiq-brand__name {
 	font-weight: 600;
 }
 
-/* The pinned apps: quiet, and the open one light. */
-body:not(#body-login) #header .thematiq-app-pins__pin {
-	background: transparent;
-	color: var(--color-main-text);
+/* The pinned apps: their names, quiet, 36px high and 4px apart; the open
+ * one light. js/app-menu.js names every pin in `data-thematiq-name`; a pin
+ * without top bar titles has no name span, so it writes the name itself.
+ * The selectors start with `:root` to outrank css/app-menu.css. */
+:root body:not(#body-login) #header .thematiq-app-pins {
+	gap: 4px;
 }
 
-body:not(#body-login) #header .thematiq-app-pins__pin:hover {
+:root body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-pin] {
+	justify-content: center;
+	width: auto;
+	max-width: none;
+	height: 36px;
+	padding: 0 12px;
+	border-radius: var(--border-radius-element, 4px);
+	background: transparent;
+	color: var(--color-main-text);
+	font-size: 15px;
+	font-weight: 400;
+	white-space: nowrap;
+}
+
+:root body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-pin] > .thematiq-app-pins__icon {
+	display: none;
+}
+
+:root body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-pin]:not([data-thematiq-titled])::after {
+	content: attr(data-thematiq-name);
+}
+
+:root body:not(#body-login) #header .thematiq-app-pins__name {
+	display: inline;
+	overflow: visible;
+	font-size: inherit;
+	font-weight: inherit;
+}
+
+:root body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-pin]:hover {
 	background: var(--color-background-hover);
 }
 
-body:not(#body-login) #header .thematiq-app-pins__pin[aria-current='page'] {
+:root body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-pin][aria-current='page'] {
 	background: var(
 		--nldesign-color-primary-light,
 		var(--color-primary-element-light)
@@ -84,19 +120,29 @@ body:not(#body-login) #header .thematiq-app-pins__pin[aria-current='page'] {
 	font-weight: 600;
 }
 
-/* The search as a button at the end of the bar, before the bell. */
-body:not(#body-login) #header .unified-search-menu {
-	position: static;
-	flex: none;
-	width: auto;
-	margin-inline: auto 0;
+/* The bar's end: the search field 16px after the pins, then the bell and
+ * the person 4px apart. Only the field gives way when room runs out. */
+:root body:not(#body-login) #header:not(#x) .header-end {
+	flex-shrink: 1000;
+	gap: 4px;
+	min-width: min-content;
+	padding-inline-start: 16px !important;
 }
 
-/* The La Suite bundle draws the search wrapper itself as a field (a fill,
- * a 1px edge, 34px high); the hairline bar draws a button, so the wrapper
- * gives that up. */
+:root body:not(#body-login) #header:not(#x) .unified-search-menu {
+	position: static;
+	flex: 1 1 200px;
+	min-width: 160px;
+	width: auto;
+	max-width: 420px;
+	margin-inline: 0 12px;
+	contain: inline-size;
+}
+
+/* The search as a field: 40px, a 1px edge, the controls' corners, the
+ * magnifier 14px in and the placeholder 10px after it in the muted grey. */
 body:not(#body-login) #header .unified-search-input {
-	width: auto !important;
+	width: 100% !important;
 	height: auto !important;
 	border: 0 !important;
 	background-color: transparent !important;
@@ -105,25 +151,23 @@ body:not(#body-login) #header .unified-search-input {
 body:not(#body-login) #header .unified-search-menu .header-menu__trigger,
 body:not(#body-login) #header .unified-search-menu button,
 body:not(#body-login) #header .unified-search__button {
-	width: auto !important;
+	justify-content: flex-start !important;
+	gap: 10px;
+	width: 100% !important;
+	max-width: none !important;
 	height: 40px !important;
 	min-height: 40px !important;
-	padding: 0 14px 0 10px !important;
-	border: 0 !important;
+	padding: 0 14px !important;
+	border: 1px solid var(--color-border-maxcontrast) !important;
 	border-radius: var(--border-radius-element, 4px) !important;
-	background-color: transparent !important;
-	color: var(--color-main-text) !important;
-}
-
-body:not(#body-login) #header .unified-search-menu .header-menu__trigger:hover,
-body:not(#body-login) #header .unified-search-menu button:hover,
-body:not(#body-login) #header .unified-search__button:hover {
-	background-color: var(--color-background-hover) !important;
+	background-color: var(--color-main-background) !important;
+	color: var(--color-text-maxcontrast) !important;
 }
 
 body:not(#body-login) #header .unified-search-input__icon {
-	width: 20px !important;
-	height: 20px !important;
+	flex: none;
+	width: 18px !important;
+	height: 18px !important;
 	background-color: currentColor !important;
 }
 
@@ -134,21 +178,27 @@ body:not(#body-login)
 	.header-menu__trigger
 	.button-vue__text,
 body:not(#body-login) #header .unified-search-menu button .button-vue__text {
-	color: var(--color-main-text) !important;
+	color: var(--color-text-maxcontrast) !important;
 	font-size: 15px !important;
 	font-weight: 400 !important;
 }
 
-/* The app grid button: a 44px square, no fill, the icon in the primary
+/* The thin divider before the person: 6px either side of it. */
+:root body:not(#body-login) #header .header-end > :has(+ #user-menu)::after {
+	margin-inline: 6px;
+}
+
+/* The app grid button: a 40px square, no fill, the icon in the primary
  * colour; light while its menu is open. */
 body:not(#body-login) #header .app-menu__waffle.button-vue {
-	--button-size: 44px;
-	--default-clickable-area: 44px;
+	--button-size: 40px;
+	--default-clickable-area: 40px;
 
-	width: 44px !important;
-	min-width: 44px !important;
-	height: 44px !important;
-	min-height: 44px !important;
+	width: 40px !important;
+	min-width: 40px !important;
+	height: 40px !important;
+	min-height: 40px !important;
+	border-radius: var(--border-radius-element, 4px) !important;
 	background-color: transparent !important;
 	color: var(--nldesign-color-primary, var(--color-primary-element)) !important;
 }

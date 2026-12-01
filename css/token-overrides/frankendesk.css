@@ -753,6 +753,54 @@
 	font-weight: 600;
 }
 
+/* Board Header (design-system #1295): the pinned apps' names in the body
+ * text, the open one violet on the light violet; the search field's
+ * magnifier and placeholder in the muted grey. */
+:root body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-pin]:not([aria-current='page']) {
+	color: var(--frankendesk-workplace-text);
+}
+
+:root body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-pin][aria-current='page'] {
+	background: var(--frankendesk-workplace-active);
+	color: var(--frankendesk-workplace-link);
+}
+
+:root body:not(#body-login) #header .unified-search-menu :is(.unified-search-input__icon, .unified-search-input__label) {
+	color: var(--frankendesk-workplace-muted) !important;
+}
+
+/* The bell carries the number of unread notifications (js/header-bell.js
+ * reads `--thematiq-bell-count`) in an 18px violet badge with white 11px
+ * figures, 6px from the button's top right corner. */
+html {
+	--thematiq-bell-count: 1;
+}
+
+:root body:not(#body-login) #header #notifications .header-menu__trigger:has(.notification__dot)::after {
+	top: 6px;
+	right: 6px;
+	width: 18px;
+	height: 18px;
+	box-sizing: border-box;
+	border: 0;
+	border-radius: 9px;
+	background-color: var(--frankendesk-workplace-button);
+}
+
+:root body:not(#body-login) #header #notifications .header-menu__trigger[data-thematiq-bell-count]:has(.notification__dot)::after {
+	content: attr(data-thematiq-bell-count);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: auto;
+	min-width: 18px;
+	padding: 0 5px;
+	color: var(--frankendesk-workplace-button-text);
+	font-size: 11px;
+	font-weight: 500;
+	line-height: 18px;
+}
+
 /* ---------------------------------------------------------------- */
 /* THE LIST PAGE (DqCases)                                          */
 /* ---------------------------------------------------------------- */
