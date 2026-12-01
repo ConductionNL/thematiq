@@ -528,8 +528,18 @@ html {
 /* The band lies over the bar's first 6px, so the row is centred in the 68px
    under it, as the board draws it. */
 :root body:not(#body-login) #header {
+	/* The bell and contacts are 4px squares, as the board's icon buttons. */
+	--thematiq-icon-radius: 4px;
+
 	box-sizing: border-box;
 	padding-block-start: 6px;
+	/* The wordmark 24px in (the brand block adds 6px to the bar's inset). */
+	padding-inline-start: 18px !important;
+}
+
+/* The apps button sits on the bar's own ground while the menu is closed. */
+:root body:not(#body-login) #header .app-menu__waffle.button-vue:not([aria-expanded='true']) {
+	background-color: transparent !important;
 }
 
 :root body:not(#body-login) #header .thematiq-quick-add--labelled {
@@ -537,6 +547,10 @@ html {
 }
 
 :root body:not(#body-login) #header .thematiq-quick-add--labelled .thematiq-quick-add__button {
+	/* The NL Design text rule paints every span the surface text; it reads
+	   this variable first, so the label stays white. */
+	--nldesign-color-on-surface: var(--nldesign-color-action-text);
+
 	gap: 8px;
 	width: auto;
 	height: 40px;
