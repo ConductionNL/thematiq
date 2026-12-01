@@ -129,12 +129,13 @@
    header link on a 14px chevron in the action colour. Scoped to a launchpad
    page that greets as its heading: a ground header, or launchpad's title
    widget in greeting mode (which a ground header is converted into), so
-   kvk/LpStart and kvk/LpTeamLead keep 20px titles and plain links. */
-#launchpad-app:has(.cn-header-widget--ground, .lp-title-widget--greeting-heading) .cn-widget-wrapper {
+   kvk/LpStart and kvk/LpTeamLead keep 20px titles and plain links. A title
+   with figures beside it is such a band (kvk/LpStart), not this page. */
+#launchpad-app:has(.cn-header-widget--ground, .lp-title-widget--greeting-heading):not(:has(.lp-title-widget__figures)) .cn-widget-wrapper {
 	--cn-widget-title-size: 18px;
 }
 
-#launchpad-app:has(.cn-header-widget--ground, .lp-title-widget--greeting-heading)
+#launchpad-app:has(.cn-header-widget--ground, .lp-title-widget--greeting-heading):not(:has(.lp-title-widget__figures))
 	.cn-widget-wrapper
 	.cn-widget-wrapper__header-link:not(.cn-widget-wrapper__header-link--footer) {
 	display: inline-flex;
@@ -143,7 +144,7 @@
 	padding: 0;
 }
 
-#launchpad-app:has(.cn-header-widget--ground, .lp-title-widget--greeting-heading)
+#launchpad-app:has(.cn-header-widget--ground, .lp-title-widget--greeting-heading):not(:has(.lp-title-widget__figures))
 	.cn-widget-wrapper
 	.cn-widget-wrapper__header-link:not(.cn-widget-wrapper__header-link--footer)::after {
 	content: '';
@@ -776,4 +777,18 @@ body#body-login {
 
 #launchpad-app {
 	--launchpad-announcement-card-accent: var(--kvk-basis-color-highlight-border-default);
+}
+
+/* THE GREETING BAND AS A TITLE (board kvk/LpStart): launchpad's title widget
+   with figures beside it draws the band; its date line is 15px in the heading
+   colour and its sentence 17px 300 in the text colour. */
+#app-content-vue .lp-title-widget:has(.lp-title-widget__figures) .lp-title-widget__date {
+	font-size: 15px;
+	color: var(--kvk-basis-heading-color);
+}
+
+#app-content-vue .lp-title-widget:has(.lp-title-widget__figures) .lp-title-widget__summary {
+	font-size: 17px;
+	font-weight: 300;
+	color: var(--color-main-text);
 }
