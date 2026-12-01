@@ -20,6 +20,9 @@
  * @spec openspec/specs/workplace-layout/spec.md
  * @spec openspec/changes/frankendesk-text-face/specs/frankendesk-token-set/spec.md
  * @spec openspec/changes/frankendesk-card-title-weight/specs/frankendesk-token-set/spec.md
+ * @spec openspec/changes/frankendesk-widget-geometry/specs/frankendesk-token-set/spec.md
+ * @spec openspec/changes/frankendesk-nav-rows/specs/frankendesk-token-set/spec.md
+ * @spec openspec/changes/frankendesk-header-parts/specs/frankendesk-token-set/spec.md
  */
 
 import fs from 'node:fs'
@@ -243,5 +246,149 @@ describe('the La Frankendesk widget title', () => {
 			})
 		})
 		expect(weight).toMatch(/^var\(--frankendesk-card-heading-weight\b/)
+	})
+})
+
+describe('the La Frankendesk widget card geometry', () => {
+	/**
+	 * The declarations of the rules whose selector holds a part.
+	 *
+	 * @param {string} part Selector part.
+	 * @return {Record<string, string>} Property to value.
+	 */
+	function decls(part) {
+		const out = {}
+		CSS.walkRules((rule) => {
+			if (rule.selector.includes(part)) {
+				rule.walkDecls((decl) => {
+					out[decl.prop] = decl.value
+				})
+			}
+		})
+		return out
+	}
+
+	it('pads the header 18px on top, 20px inline, 8px under', () => {
+		expect(decls('> .cn-widget-wrapper__header').padding).toBe('18px 20px 8px')
+	})
+
+	it('sets the title at the card title size', () => {
+		expect(decls('.cn-widget-wrapper__title')['font-size']).toMatch(
+			/^var\(--frankendesk-card-title-size, 17px\)/,
+		)
+	})
+
+	it('insets a list body 20px by margin under a hover-grey rule', () => {
+		const body = decls('> .cn-widget-wrapper__content')
+		expect(body['margin-inline']).toBe('20px')
+		expect(body['padding-inline']).toBe('0')
+		expect(body['border-top']).toBe(
+			'1px solid var(--frankendesk-workplace-hover)',
+		)
+	})
+})
+
+describe('the La Frankendesk navigation rows', () => {
+	/**
+	 * The declarations of the rules whose selector ends in a part.
+	 *
+	 * @param {string} part Selector end.
+	 * @return {Record<string, string>} Property to value.
+	 */
+	function decls(part) {
+		const out = {}
+		CSS.walkRules((rule) => {
+			if (rule.selector.replace(/\s+/g, ' ').trim().endsWith(part)) {
+				rule.walkDecls((decl) => {
+					out[decl.prop] = decl.value
+				})
+			}
+		})
+		return out
+	}
+
+	it('draws an entry 40px, 10px in, 15px regular, icon 12px from the label', () => {
+		const link = decls('#app-navigation-vue .app-navigation-entry-link')
+		expect(link['min-height']).toBe('40px')
+		expect(link['padding-inline']).toBe('10px 0')
+		expect(link.gap).toBe('12px')
+		expect(link['font-size']).toBe('15px')
+		expect(link['font-weight']).toBe('400')
+		expect(decls('#app-navigation-vue .app-navigation-entry-icon').width).toBe(
+			'20px',
+		)
+	})
+
+	it('paints an entry that is not current in the text colour', () => {
+		let colour = null
+		CSS.walkRules((rule) => {
+			if (rule.selector.includes('.app-navigation-entry:not(.active)')) {
+				rule.walkDecls('color', (decl) => {
+					colour = decl.value
+				})
+			}
+		})
+		expect(colour).toBe('var(--frankendesk-workplace-text)')
+	})
+
+	it('sets a caption 12px medium in the subtle grey', () => {
+		const caption = decls('.app-navigation-caption__name')
+		expect(caption.color).toBe('var(--frankendesk-workplace-subtle)')
+		expect(caption['font-weight']).toBe('500')
+		expect(caption['font-size']).toBe('12px')
+	})
+
+	it('declares the subtle grey in the light and both dark scopes', () => {
+		const count = (
+			read('css/token-overrides/frankendesk.css').match(
+				/--frankendesk-workplace-subtle:/g,
+			) || []
+		).length
+		expect(count).toBe(3)
+	})
+})
+
+describe('the La Frankendesk header parts', () => {
+	/**
+	 * The declarations of the rules whose selector ends in a part.
+	 *
+	 * @param {string} part Selector end.
+	 * @return {Record<string, string>} Property to value.
+	 */
+	function decls(part) {
+		const out = {}
+		CSS.walkRules((rule) => {
+			if (rule.selector.replace(/\s+/g, ' ').trim().endsWith(part)) {
+				rule.walkDecls((decl) => {
+					out[decl.prop] = decl.value
+				})
+			}
+		})
+		return out
+	}
+
+	it('sets the app name 17px semibold and the organisation 12px subtle', () => {
+		const name = decls('#header .thematiq-brand__name')
+		expect(name['font-size']).toBe('17px')
+		expect(name['font-weight']).toBe('600')
+		expect(decls('#header .thematiq-brand__caption').color).toBe(
+			'var(--frankendesk-workplace-subtle)',
+		)
+	})
+
+	it('gives the bell 4px corners and the text colour', () => {
+		const bell = decls('#notifications .header-menu__trigger')
+		expect(bell['border-radius']).toBe('4px')
+		expect(bell.color).toBe('var(--frankendesk-workplace-text)')
+	})
+
+	it('draws the user medium and the avatar violet on light violet', () => {
+		expect(decls('.thematiq-user-chip__name')['font-weight']).toBe('500')
+		const avatar = decls('.thematiq-user-chip__avatar')
+		expect(avatar.color).toBe('var(--frankendesk-workplace-link)')
+		expect(avatar['background-color']).toBe(
+			'var(--frankendesk-workplace-active)',
+		)
+		expect(avatar['font-weight']).toBe('600')
 	})
 })

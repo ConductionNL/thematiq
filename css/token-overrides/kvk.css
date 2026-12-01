@@ -112,8 +112,12 @@
 	padding-inline: 0;
 }
 
+/* The header closes 8px above the body; one placement can open its body
+   further down through `--cn-widget-header-gap` (CnWidgetWrapper
+   `styleConfig.cssVars`), as board kvk/LpTeamLead sets its bar and list cards
+   under a title row with its own margin. Unset, 8px holds. */
 :is(#content, #content-vue) .cn-widget-wrapper > .cn-widget-wrapper__header {
-	padding: 20px 22px 8px !important;
+	padding: 20px 22px var(--cn-widget-header-gap, 8px) !important;
 	border-bottom: 0 !important;
 	background: transparent !important;
 }
