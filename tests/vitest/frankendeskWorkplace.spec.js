@@ -22,6 +22,7 @@
  * @spec openspec/changes/frankendesk-card-title-weight/specs/frankendesk-token-set/spec.md
  * @spec openspec/changes/frankendesk-widget-geometry/specs/frankendesk-token-set/spec.md
  * @spec openspec/changes/frankendesk-nav-rows/specs/frankendesk-token-set/spec.md
+ * @spec openspec/changes/frankendesk-header-parts/specs/frankendesk-token-set/spec.md
  */
 
 import fs from 'node:fs'
@@ -344,5 +345,50 @@ describe('the La Frankendesk navigation rows', () => {
 			) || []
 		).length
 		expect(count).toBe(3)
+	})
+})
+
+describe('the La Frankendesk header parts', () => {
+	/**
+	 * The declarations of the rules whose selector ends in a part.
+	 *
+	 * @param {string} part Selector end.
+	 * @return {Record<string, string>} Property to value.
+	 */
+	function decls(part) {
+		const out = {}
+		CSS.walkRules((rule) => {
+			if (rule.selector.replace(/\s+/g, ' ').trim().endsWith(part)) {
+				rule.walkDecls((decl) => {
+					out[decl.prop] = decl.value
+				})
+			}
+		})
+		return out
+	}
+
+	it('sets the app name 17px semibold and the organisation 12px subtle', () => {
+		const name = decls('#header .thematiq-brand__name')
+		expect(name['font-size']).toBe('17px')
+		expect(name['font-weight']).toBe('600')
+		expect(decls('#header .thematiq-brand__caption').color).toBe(
+			'var(--frankendesk-workplace-subtle)',
+		)
+	})
+
+	it('gives the bell 4px corners and the text colour', () => {
+		const bell = decls('#notifications .header-menu__trigger')
+		expect(bell['border-radius']).toBe('4px')
+		expect(bell.color).toBe('var(--frankendesk-workplace-text)')
+	})
+
+	it('draws the user medium and the avatar violet on light violet', () => {
+		expect(decls('.thematiq-user-chip__name')['font-weight']).toBe('500')
+		const avatar = decls('.thematiq-user-chip__avatar')
+		expect(avatar.color).toBe('var(--frankendesk-workplace-link)')
+		expect(avatar['background-color']).toBe(
+			'var(--frankendesk-workplace-active)',
+		)
+		expect(avatar['font-weight']).toBe('600')
 	})
 })
