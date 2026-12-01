@@ -10,4 +10,5 @@
 ## 3. Verification
 - [x] 3.1 vitest, stylelint.
 - [x] 3.2 compdiff run 46641428443: colours and inset match; height and size needed !important (follow-up).
-- [ ] 3.3 compdiff after the follow-up.
+- [x] 3.3 compdiff run 46644641176: rows 40px/15px hold.
+- [ ] 3.4 compdiff after captions, create button and wrapper corners.

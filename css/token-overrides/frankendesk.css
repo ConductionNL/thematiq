@@ -512,7 +512,7 @@
 /* A group caption: 12px medium capitals in the subtle grey, tracked 0.04em.
  * The NL Design text sheet paints every span with an id-strength rule that
  * reads --nldesign-color-on-surface first. */
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-caption__name {
+:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-caption__name {
 	--nldesign-color-on-surface: var(--frankendesk-workplace-subtle);
 
 	color: var(--frankendesk-workplace-subtle) !important;
@@ -520,6 +520,50 @@
 	font-weight: 500 !important;
 	letter-spacing: 0.04em !important;
 	text-transform: uppercase;
+}
+
+/* The row's wrapper carries the 4px corners too, so the soft fill of the
+ * current row and the hover grey end square. */
+:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-wrapper {
+	border-radius: 4px !important;
+}
+
+/* The create button at the top: 40px, violet with white 15px medium words,
+ * 4px corners (board Sidebar). The light workplace layout draws it 34px and
+ * 14px. */
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	.cn-app-nav__primary-action
+	.button-vue {
+	--nldesign-color-on-surface: var(--frankendesk-workplace-button-text);
+
+	height: 40px !important;
+	min-height: 40px !important;
+	border-radius: 4px !important;
+	background-color: var(--frankendesk-workplace-button) !important;
+	color: var(--frankendesk-workplace-button-text) !important;
+	font-size: 15px !important;
+	font-weight: 500 !important;
+}
+
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	.cn-app-nav__primary-action
+	.button-vue
+	:is(.button-vue__text, .button-vue__icon) {
+	color: var(--frankendesk-workplace-button-text) !important;
+	font-size: 15px !important;
+	font-weight: 500 !important;
+}
+
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	.cn-app-nav__primary-action
+	.button-vue:hover {
+	background-color: var(--frankendesk-workplace-button-hover) !important;
 }
 
 /* The seam above the navigation's foot (Help, Settings). */
@@ -691,8 +735,12 @@
 	--frankendesk-band-bleed: calc(50vw - 50%);
 }
 
-#launchpad-app .launchpad-container .grid-stack-item:has(.lp-title-widget__figures) > .grid-stack-item-content {
-	inset: calc(-1 * var(--frankendesk-band-rise)) calc(-1 * var(--frankendesk-band-bleed)) 0 !important;
+#launchpad-app
+	.launchpad-container
+	.grid-stack-item:has(.lp-title-widget__figures)
+	> .grid-stack-item-content {
+	inset: calc(-1 * var(--frankendesk-band-rise))
+		calc(-1 * var(--frankendesk-band-bleed)) 0 !important;
 	padding: var(--frankendesk-band-rise) calc(var(--frankendesk-band-bleed) + 4px) 0 !important;
 	border: 0 !important;
 	border-bottom: 1px solid var(--frankendesk-workplace-line) !important;
@@ -714,18 +762,24 @@
 	--lp-title-summary-size: 16px;
 }
 
-#app-content-vue .lp-title-widget:has(.lp-title-widget__figures) .lp-title-widget__date {
+#app-content-vue
+	.lp-title-widget:has(.lp-title-widget__figures)
+	.lp-title-widget__date {
 	font-size: 14px;
 	color: var(--frankendesk-workplace-subtle) !important;
 }
 
-#app-content-vue .lp-title-widget:has(.lp-title-widget__figures) .lp-title-widget__title {
+#app-content-vue
+	.lp-title-widget:has(.lp-title-widget__figures)
+	.lp-title-widget__title {
 	font-weight: 600 !important;
 	letter-spacing: -0.01em;
 	color: var(--frankendesk-workplace-ink) !important;
 }
 
-#app-content-vue .lp-title-widget:has(.lp-title-widget__figures) .lp-title-widget__summary {
+#app-content-vue
+	.lp-title-widget:has(.lp-title-widget__figures)
+	.lp-title-widget__summary {
 	font-weight: 400;
 	color: var(--frankendesk-workplace-text) !important;
 }
