@@ -125,3 +125,54 @@ body .cn-look-board {
 	--cn-board-control-radius: 4px;
 	--cn-board-card-radius: 8px;
 }
+
+/* THE PINNED APPS as text tabs (board kvk/Header): the app's name, no icon
+   tile, 40px high and 12px in; the open app on the light petrol with petrol
+   text and a 3px magenta line along its foot. js/app-menu.js always names a
+   pin in `data-thematiq-name`; without top bar titles there is no name span,
+   so the tab writes the name itself. The selectors start with `:root` to
+   outrank the shared pin sheets (css/app-menu.css, css/header-hairline.css),
+   whichever loads last. Every colour is a token of the set. */
+:root body:not(#body-login) #header .thematiq-app-pins {
+	gap: 6px;
+}
+
+:root body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-pin] {
+	justify-content: center;
+	width: auto;
+	max-width: none;
+	height: 40px;
+	padding: 0 12px;
+	border-radius: 0;
+	background: transparent;
+	color: var(--color-main-text);
+	font-size: 15px;
+	font-weight: 400;
+	white-space: nowrap;
+}
+
+:root body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-pin] > .thematiq-app-pins__icon {
+	display: none;
+}
+
+:root body:not(#body-login) #header .thematiq-app-pins__pin:not([data-thematiq-titled])::after {
+	content: attr(data-thematiq-name);
+}
+
+:root body:not(#body-login) #header .thematiq-app-pins__name {
+	display: inline;
+	overflow: visible;
+	font-size: inherit;
+	font-weight: inherit;
+}
+
+:root body:not(#body-login) #header .thematiq-app-pins__pin:hover {
+	background: var(--color-background-hover);
+}
+
+:root body:not(#body-login) #header .thematiq-app-pins__pin[aria-current='page'] {
+	background: var(--kvk-basis-color-accent-1-bg-subtle);
+	color: var(--kvk-basis-color-accent-1-color-default);
+	font-weight: 500;
+	box-shadow: inset 0 -3px 0 var(--kvk-basis-color-action-1-bg-default);
+}

@@ -221,7 +221,9 @@ describe('the workplace bar logo', () => {
 		expect(logo.decls['background-image'].value).toMatch(
 			/^var\(--image-logoheader, var\(--image-logo/,
 		)
-		expect(logo.decls['background-size'].value).toMatch(/^contain,/)
+		expect(logo.decls['background-size'].value).toBe('contain')
+		// The divider is the brand block's own, after the label (kvk/Header).
+		expect(logo.decls['background-image'].value).not.toMatch(/linear-gradient/)
 	})
 
 	it('the wordmark sheet holds no colour literal', () => {
