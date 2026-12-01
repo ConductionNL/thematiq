@@ -34,7 +34,7 @@ namespace OCA\Thematiq\AppInfo;
  * constructed by another app's dispatcher) and can never load third-party code:
  * it only maps the `OCA\Thematiq\` prefix onto files under `lib/`.
  *
- * @spec openspec/changes/no-vendor-autoload-at-runtime/specs/vendor-isolation/spec.md
+ * @spec openspec/specs/vendor-isolation/spec.md
  */
 final class OwnClassAutoloader {
 
@@ -70,7 +70,7 @@ final class OwnClassAutoloader {
 	 * @return bool True when the loader is registered, false when the
 	 *              directory does not exist.
 	 *
-	 * @spec openspec/changes/no-vendor-autoload-at-runtime/specs/vendor-isolation/spec.md
+	 * @spec openspec/specs/vendor-isolation/spec.md
 	 */
 	public function register(): bool {
 		$libDir = rtrim($this->libDir, '/');
@@ -103,7 +103,7 @@ final class OwnClassAutoloader {
 	 *
 	 * @return string|null The path, or null outside the `OCA\Thematiq\` prefix.
 	 *
-	 * @spec openspec/changes/no-vendor-autoload-at-runtime/specs/vendor-isolation/spec.md
+	 * @spec openspec/specs/vendor-isolation/spec.md
 	 */
 	public static function classFile(string $libDir, string $class): ?string {
 		if (str_starts_with($class, self::PREFIX) === false) {

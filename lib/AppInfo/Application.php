@@ -126,7 +126,7 @@ class Application extends App implements IBootstrap {
 		// global functions on include: on a dev install that put amphp's
 		// Amp\delay() in the process and Mail fatalled on enable. The loader
 		// below maps only OCA\Thematiq\ onto lib/. See OwnClassAutoloader and
-		// openspec/changes/no-vendor-autoload-at-runtime.
+		// openspec/changes/archive/2026-12-01-no-vendor-autoload-at-runtime.
 		(new OwnClassAutoloader(libDir: $this->libDirectory()))->register();
 
 		// Health endpoint served by Controller\HealthController, which drives
@@ -208,7 +208,7 @@ class Application extends App implements IBootstrap {
 	 *
 	 * @return string The absolute path to `lib/`.
 	 *
-	 * @spec openspec/changes/no-vendor-autoload-at-runtime/specs/vendor-isolation/spec.md
+	 * @spec openspec/specs/vendor-isolation/spec.md
 	 */
 	protected function libDirectory(): string {
 		return dirname(__DIR__);

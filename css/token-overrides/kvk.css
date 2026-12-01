@@ -20,6 +20,16 @@
 		):not([data-theme-dark-highcontrast]) {
 		--color-background-plain: var(--color-main-background);
 		--color-background-plain-text: var(--color-main-text);
+
+		/* The generated dark file sets the heading colours to its body grey;
+		   the set's dark heading colour (light petrol) is declared there too. */
+		--nldesign-component-heading-color: var(--kvk-basis-heading-color);
+		--nldesign-component-heading-1-color: var(--kvk-basis-heading-color);
+		--nldesign-component-heading-2-color: var(--kvk-basis-heading-color);
+		--nldesign-component-heading-3-color: var(--kvk-basis-heading-color);
+		--nldesign-component-heading-4-color: var(--kvk-basis-heading-color);
+		--nldesign-component-heading-5-color: var(--kvk-basis-heading-color);
+		--nldesign-component-heading-6-color: var(--kvk-basis-heading-color);
 	}
 }
 
@@ -27,6 +37,16 @@
 :root body[data-themes*='dark'] {
 	--color-background-plain: var(--color-main-background);
 	--color-background-plain-text: var(--color-main-text);
+
+	/* The generated dark file sets the heading colours to its body grey;
+	   the set's dark heading colour (light petrol) is declared there too. */
+	--nldesign-component-heading-color: var(--kvk-basis-heading-color);
+	--nldesign-component-heading-1-color: var(--kvk-basis-heading-color);
+	--nldesign-component-heading-2-color: var(--kvk-basis-heading-color);
+	--nldesign-component-heading-3-color: var(--kvk-basis-heading-color);
+	--nldesign-component-heading-4-color: var(--kvk-basis-heading-color);
+	--nldesign-component-heading-5-color: var(--kvk-basis-heading-color);
+	--nldesign-component-heading-6-color: var(--kvk-basis-heading-color);
 }
 
 /* THE WIDGETS (boards kvk/LpStart, kvk/LpTeamLead, kvk/Dashboard): flat white
@@ -84,8 +104,9 @@
      entries, the content area      0     (flush, no floating page)
      avatars                        round
 
-   Every value is a radius; nothing here sets a colour. Zuiddrecht and the
-   other sets load their own override file, so their corners do not move. */
+   Every value in the radius block is a radius; the heading mapping at its
+   end is the only other entry. Zuiddrecht and the other sets load their own
+   override file, so their corners do not move. */
 :root {
 	/* Nextcloud's cards and panels (the Files list, settings sections, the
 	   dashboard panels) read the container radii: 8px like the boards'
@@ -102,6 +123,11 @@
 
 	/* The case, company and contact header card on a detail page: square. */
 	--cn-detail-header-card-radius: 0px;
+
+	/* The headings: the set's heading face, weight and colour (below). */
+	--nldesign-component-heading-font-family: var(--kvk-basis-heading-font-family);
+	--nldesign-component-heading-font-weight: var(--kvk-basis-heading-font-weight);
+	--nldesign-component-heading-color: var(--kvk-basis-heading-color);
 }
 
 /* KPI tiles are square like the widgets they sit beside. The library
@@ -297,6 +323,9 @@ body .cn-look-board {
 	#app-navigation-vue
 	.app-navigation-caption
 	.app-navigation-caption__name {
+	/* A caption is an h2, so the heading face would reach it; the board
+	   draws section labels in the body face. */
+	font-family: var(--nldesign-font-family) !important;
 	font-weight: 500 !important;
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
@@ -509,6 +538,7 @@ html {
 
 :root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__heading :is(h2, h3).thematiq-app-menu__title {
 	color: var(--kvk-basis-color-default-color-subtle) !important;
+	font-family: var(--nldesign-font-family) !important;
 	font-size: 12px !important;
 	font-weight: 500 !important;
 }
@@ -522,6 +552,30 @@ html {
 :root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.thematiq-app-menu__external .app-item__circle svg {
 	width: 28px;
 	height: 28px;
+}
+
+/* THE HEADINGS (every kvk board): the heading face, Ciutadella, in petrol.
+ * Ciutadella is a licensed face that thematiq does not ship: the set's stack
+ * names it first and falls back to Roboto, so a workplace whose admin uploads
+ * the licensed files under the family name "Ciutadella" (custom fonts) shows
+ * it, and every other workplace shows Roboto. The set maps its own heading
+ * tokens onto the generic heading tokens every heading reads (the typeface
+ * rule in the design system's theme, the heading scope), so the per-level
+ * colours derive from them too; see the `:root` block of the corners above
+ * and, for the dark, the two dark blocks at the top of this file. */
+
+/* The page title of a list in the board look (kvk/DqWorkQueue: "Werkvoorraad
+   Handelsregister"): 32px in the heading face and colour. The library draws
+   it 28px. Its colour comes from the design system's heading-visibility rule
+   (element-overrides, !important), which paints a heading in the ink of the
+   surface it sits on; the title sits on the page, so the set names that ink
+   on the title itself, as the heading colour. */
+:is(#content, #content-vue) .cn-look-board .cn-page-header .cn-page-header__title {
+	--nldesign-color-on-surface: var(--nldesign-component-heading-color);
+
+	font-family: var(--nldesign-component-heading-font-family);
+	font-size: 32px;
+	color: var(--nldesign-component-heading-color);
 }
 
 /* THE LOGIN ASIDE (board kvk/SignIn): the figure cards close on a 4px line

@@ -248,7 +248,7 @@ class LayoutOptionsServiceTest extends TestCase {
 	 * edge, as kvk.nl and the kvk/Kop board draw it; it leaves the rest to the
 	 * built-in defaults.
 	 *
-	 * @spec openspec/changes/brand-stripe-edge/specs/brand-stripe/spec.md#requirement-which-edge-of-the-top-bar-the-stripe-runs-along-is-a-layout-option
+	 * @spec openspec/specs/brand-stripe/spec.md#requirement-which-edge-of-the-top-bar-the-stripe-runs-along-is-a-layout-option
 	 *
 	 * @return void
 	 */
