@@ -99,7 +99,7 @@ final class OwnClassAutoloader {
 	 * The file a class lives in, or null when it is not one of this app's.
 	 *
 	 * @param string $libDir The library directory.
-	 * @param string $class  The fully qualified class name.
+	 * @param string $class The fully qualified class name.
 	 *
 	 * @return string|null The path, or null outside the `OCA\Thematiq\` prefix.
 	 *

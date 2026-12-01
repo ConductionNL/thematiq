@@ -43,7 +43,7 @@ class VendorIsolationTest extends TestCase {
 					continue;
 				}
 
-				$code = $this->codeWithoutComments(source: (string) file_get_contents($file->getPathname()));
+				$code = $this->codeWithoutComments(source: (string)file_get_contents($file->getPathname()));
 				if (preg_match('/\b(?:include|require)(?:_once)?\b[^;]*vendor\//i', $code) === 1) {
 					$offenders[] = substr($file->getPathname(), strlen($root) + 1);
 				}
@@ -67,7 +67,7 @@ class VendorIsolationTest extends TestCase {
 	 */
 	public function testComposerHasNoUnscopedRuntimeDependency(): void {
 		$composer = json_decode(
-			(string) file_get_contents(dirname(__DIR__, 3) . '/composer.json'),
+			(string)file_get_contents(dirname(__DIR__, 3) . '/composer.json'),
 			true,
 			512,
 			JSON_THROW_ON_ERROR
