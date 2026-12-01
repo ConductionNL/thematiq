@@ -1093,3 +1093,85 @@
 	) {
 	gap: 8px;
 }
+
+/* ---------------------------------------------------------------- */
+/* THE HEADER ON A BOARD-LOOK APP (Header, on Dossiq's pages)        */
+/* ---------------------------------------------------------------- */
+
+/* An app on nextcloud-vue's board look (Dossiq, Pipelinq) puts its own brand
+ * block in the bar (CnBrandBar), which the hairline bar's and this set's
+ * thematiq-brand rules do not reach: compdiff measured the square emblem
+ * (37px), the name 18px bold and the organisation 13px on Dossiq's cases list.
+ * Board Header (design-system #1295): the logo with its wordmark 151 by 30px,
+ * 14px to the organisation (12px, subtle) over the app's name (17px
+ * semibold), then the block's own divider. */
+:root body:not(#body-login) #header .cn-brand-bar__emblem {
+	display: none !important;
+}
+
+:root body:not(#body-login) #header .cn-brand-bar__brand {
+	gap: 14px;
+	width: auto !important;
+}
+
+:root body:not(#body-login) #header .cn-brand-bar__brand::before {
+	content: '';
+	flex: none;
+	width: 151px;
+	height: 30px;
+	background-image: var(--nldesign-logo-url, var(--image-logo, none));
+	background-repeat: no-repeat;
+	background-position: left center;
+	background-size: contain;
+}
+
+:root body:not(#body-login) #header .cn-brand-bar__caption {
+	--nldesign-color-on-surface: var(--frankendesk-workplace-subtle);
+
+	color: var(--frankendesk-workplace-subtle) !important;
+	font-size: 12px !important;
+}
+
+:root body:not(#body-login) #header .cn-brand-bar__name {
+	font-size: 17px !important;
+	font-weight: 600 !important;
+}
+
+/* The apps button 40px with its grid in violet, the bell's icon in the text
+ * colour: the icon is an SVG that took the primary element colour. */
+:root body:not(#body-login) #header button.app-menu__waffle.button-vue {
+	--button-size: 40px;
+	width: 40px;
+	min-width: 40px;
+	height: 40px;
+	min-height: 40px;
+}
+
+:root
+	body:not(#body-login)
+	#header
+	.app-menu__waffle.button-vue
+	:is(svg, .material-design-icon) {
+	color: var(--frankendesk-workplace-link) !important;
+	fill: currentColor;
+}
+
+:root
+	body:not(#body-login)
+	#header
+	#notifications
+	.header-menu__trigger
+	:is(svg, .material-design-icon) {
+	color: var(--frankendesk-workplace-text) !important;
+	fill: currentColor;
+}
+
+/* The search as the board's field: white, 40px, a 1px field edge, 4px corners. */
+:root body:not(#body-login) #header .unified-search-input__button {
+	box-sizing: border-box;
+	height: 40px !important;
+	min-height: 40px !important;
+	border: 1px solid var(--frankendesk-workplace-field-edge) !important;
+	border-radius: 4px !important;
+	background-color: var(--frankendesk-workplace-field) !important;
+}
