@@ -45,6 +45,8 @@ use Throwable;
  * Nextcloud's menu, which css/header-workplace.css still draws as the board.
  *
  * @SuppressWarnings(PHPMD.StaticAccess) - CopyValues holds the pure value rules shared with the login and not-found copy.
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) - the menu's state gathers every source of the menu (set, override,
+ *                                                   list state, icons); each rule lives in its own small class.
  *
  * @spec openspec/specs/workplace-layout/spec.md
  */
