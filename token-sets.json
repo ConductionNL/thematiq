@@ -985,6 +985,7 @@
 				"nl": "Via Keycloak, het inlogsysteem van je organisatie",
 				"en": "Via Keycloak, the sign-in system of your organisation"
 			},
+			"sso_icon": "M12,1L3,5V11C3,16.55 6.84,21.74 12,23C17.16,21.74 21,16.55 21,11V5L12,1M12,7A2,2 0 0,1 14,9A2,2 0 0,1 12,11A2,2 0 0,1 10,9A2,2 0 0,1 12,7M12,12.5C13.33,12.5 16,13.17 16,14.5V16H8V14.5C8,13.17 10.67,12.5 12,12.5Z",
 			"username_label": {
 				"nl": "Gebruikersnaam of e-mail",
 				"en": "Username or email"
@@ -1824,7 +1825,8 @@
 			"brand_stripe": true,
 			"brand_stripe_edge": "top",
 			"workplace_bar_logo": "wordmark",
-			"navigation_width": 264
+			"navigation_width": 264,
+			"page_watermark": "1"
 		},
 		"app_menu": {
 			"groups": [

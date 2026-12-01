@@ -204,6 +204,7 @@ class LayoutOptionsServiceTest extends TestCase {
 				'headerStyle' => 'default',
 				'brandStripeEdge' => 'bottom',
 				'workplaceBarLogo' => 'emblem',
+				'pageWatermark' => '0',
 			],
 			actual: $this->service->setDefaults(tokenSet: 'custom-does-not-exist')
 		);
@@ -230,6 +231,7 @@ class LayoutOptionsServiceTest extends TestCase {
 				'headerStyle' => 'workplace',
 				'brandStripeEdge' => 'bottom',
 				'workplaceBarLogo' => 'emblem',
+				'pageWatermark' => false,
 			],
 			actual: $this->service->resolved(tokenSet: 'zuiddrecht')
 		);
@@ -264,11 +266,12 @@ class LayoutOptionsServiceTest extends TestCase {
 				'headerStyle' => 'workplace',
 				'brandStripeEdge' => 'top',
 				'workplaceBarLogo' => 'wordmark',
+				'pageWatermark' => true,
 			],
 			actual: $this->service->resolved(tokenSet: 'kvk')
 		);
 		$this->assertSame(
-			expected: ['workplace-layout', 'header-workplace', 'header-bar-logo-wordmark', 'brand-stripe', 'brand-stripe-top', 'navigation-width'],
+			expected: ['workplace-layout', 'header-workplace', 'header-bar-logo-wordmark', 'brand-stripe', 'brand-stripe-top', 'navigation-width', 'page-watermark'],
 			actual: $this->service->stylesheets(tokenSet: 'kvk')
 		);
 		$this->assertSame(
@@ -297,6 +300,7 @@ class LayoutOptionsServiceTest extends TestCase {
 				'headerStyle' => 'default',
 				'brandStripeEdge' => 'bottom',
 				'workplaceBarLogo' => 'emblem',
+				'pageWatermark' => false,
 			],
 			actual: $this->service->resolved(tokenSet: 'baarn')
 		);
@@ -336,6 +340,7 @@ class LayoutOptionsServiceTest extends TestCase {
 				'headerStyle' => 'default',
 				'brandStripeEdge' => 'bottom',
 				'workplaceBarLogo' => 'emblem',
+				'pageWatermark' => false,
 			];
 			if ($newer !== $expected) {
 				$changed[] = $id;
@@ -451,12 +456,12 @@ class LayoutOptionsServiceTest extends TestCase {
 
 		$designSystems = $this->createMock(originalClassName: DesignSystemService::class);
 		$designSystems->method('getTokenSetMeta')->willReturn(
-			['layout' => ['navigation_width' => 900, 'navigation_active_style' => 7, 'brand_stripe_placement' => 'roof', 'login_watermark' => 'no', 'header_style' => 'dark', 'brand_stripe_edge' => 'left', 'workplace_bar_logo' => 'banner']]
+			['layout' => ['navigation_width' => 900, 'navigation_active_style' => 7, 'brand_stripe_placement' => 'roof', 'login_watermark' => 'no', 'header_style' => 'dark', 'brand_stripe_edge' => 'left', 'workplace_bar_logo' => 'banner', 'page_watermark' => 'always']]
 		);
 		$service = new LayoutOptionsService(config: $this->config, designSystemService: $designSystems);
 		$this->stored = [];
 		$this->assertSame(
-			expected: ['navigationWidth' => '', 'navigationActiveStyle' => 'default', 'brandStripePlacement' => 'header-and-login', 'loginWatermark' => '1', 'headerStyle' => 'default', 'brandStripeEdge' => 'bottom', 'workplaceBarLogo' => 'emblem'],
+			expected: ['navigationWidth' => '', 'navigationActiveStyle' => 'default', 'brandStripePlacement' => 'header-and-login', 'loginWatermark' => '1', 'headerStyle' => 'default', 'brandStripeEdge' => 'bottom', 'workplaceBarLogo' => 'emblem', 'pageWatermark' => '0'],
 			actual: array_diff_key($service->setDefaults(tokenSet: 'odd'), ['workplaceLayout' => 1, 'brandStripe' => 1])
 		);
 	}//end testAnUnreadableNewerValueFollowsTheBuiltInDefault()
@@ -483,6 +488,7 @@ class LayoutOptionsServiceTest extends TestCase {
 					'header_style' => 'workplace',
 					'brand_stripe_edge' => 'top',
 					'workplace_bar_logo' => 'none',
+					'page_watermark' => true,
 				],
 			]
 		);
@@ -499,11 +505,12 @@ class LayoutOptionsServiceTest extends TestCase {
 				'headerStyle' => 'workplace',
 				'brandStripeEdge' => 'top',
 				'workplaceBarLogo' => 'none',
+				'pageWatermark' => true,
 			],
 			actual: $service->resolved(tokenSet: 'declares-all')
 		);
 		$this->assertSame(
-			expected: ['workplace-layout', 'login-watermark-off', 'header-workplace', 'header-bar-logo-none', 'brand-stripe', 'brand-stripe-login-only', 'brand-stripe-top', 'navigation-width', 'navigation-active-soft'],
+			expected: ['workplace-layout', 'login-watermark-off', 'header-workplace', 'header-bar-logo-none', 'brand-stripe', 'brand-stripe-login-only', 'brand-stripe-top', 'navigation-width', 'navigation-active-soft', 'page-watermark'],
 			actual: $service->stylesheets(tokenSet: 'declares-all')
 		);
 	}//end testASetMayDeclareEveryNewerDefault()

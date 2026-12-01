@@ -21,6 +21,10 @@
  * @spec openspec/changes/frankendesk-text-face/specs/frankendesk-token-set/spec.md
  * @spec openspec/changes/frankendesk-card-title-weight/specs/frankendesk-token-set/spec.md
  * @spec openspec/changes/frankendesk-widget-geometry/specs/frankendesk-token-set/spec.md
+ * @spec openspec/changes/frankendesk-nav-rows/specs/frankendesk-token-set/spec.md
+ * @spec openspec/changes/frankendesk-header-parts/specs/frankendesk-token-set/spec.md
+ * @spec openspec/changes/frankendesk-cases-table/specs/frankendesk-token-set/spec.md
+ * @spec openspec/changes/frankendesk-today-band/specs/frankendesk-token-set/spec.md
  */
 
 import fs from 'node:fs'
@@ -130,8 +134,10 @@ describe('La Frankendesk wears its boards', () => {
 			expect(Object.keys(part.label)).toEqual(['nl', 'en'])
 			expect(part.icon).toMatch(/^\s*[Mm][MmLlHhVvCcSsQqTtAaZz0-9.,\s+-]*$/)
 		}
-		for (const value of Object.values(ENTRY.login)) {
-			if (!Array.isArray(value)) {
+		// The SSO button's shield (board SignIn): one SVG path, the same in every language.
+		expect(ENTRY.login.sso_icon).toMatch(/^\s*[Mm][MmLlHhVvCcSsQqTtAaZz0-9.,\s+-]*$/)
+		for (const [key, value] of Object.entries(ENTRY.login)) {
+			if (!Array.isArray(value) && key !== 'sso_icon') {
 				expect(Object.keys(value)).toEqual(['nl', 'en'])
 			}
 		}
@@ -283,5 +289,225 @@ describe('the La Frankendesk widget card geometry', () => {
 		expect(body['border-top']).toBe(
 			'1px solid var(--frankendesk-workplace-hover)',
 		)
+	})
+})
+
+describe('the La Frankendesk navigation rows', () => {
+	/**
+	 * The declarations of the rules whose selector ends in a part.
+	 *
+	 * @param {string} part Selector end.
+	 * @return {Record<string, string>} Property to value.
+	 */
+	function decls(part) {
+		const out = {}
+		CSS.walkRules((rule) => {
+			if (rule.selector.replace(/\s+/g, ' ').trim().endsWith(part)) {
+				rule.walkDecls((decl) => {
+					out[decl.prop] = decl.value
+				})
+			}
+		})
+		return out
+	}
+
+	it('draws an entry 40px, 10px in, 15px regular, icon 12px from the label', () => {
+		// The values carry !important to beat the workplace layout's 34px/14px.
+		const link = decls('#app-navigation-vue .app-navigation-entry-link')
+		const row = decls(
+			'#app-navigation-vue :is(.app-navigation-entry, .app-navigation-entry-link)',
+		)
+		expect(row.height).toBe('40px')
+		expect(row['min-height']).toBe('40px')
+		expect(link['padding-inline']).toBe('10px 0')
+		expect(link.gap).toBe('12px')
+		expect(link['font-size']).toBe('15px')
+		expect(link['font-weight']).toBe('400')
+		expect(decls('#app-navigation-vue .app-navigation-entry-icon').width).toBe(
+			'20px',
+		)
+	})
+
+	it('paints an entry that is not current in the text colour', () => {
+		let colour = null
+		CSS.walkRules((rule) => {
+			if (rule.selector.includes('.app-navigation-entry:not(.active)')) {
+				rule.walkDecls('color', (decl) => {
+					colour = decl.value
+				})
+			}
+		})
+		expect(colour).toBe('var(--frankendesk-workplace-text)')
+	})
+
+	it('sets a caption 12px medium in the subtle grey', () => {
+		const caption = decls('.app-navigation-caption__name')
+		expect(caption.color).toBe('var(--frankendesk-workplace-subtle)')
+		expect(caption['font-weight']).toBe('500')
+		expect(caption['font-size']).toBe('12px')
+	})
+
+	it('declares the subtle grey in the light and both dark scopes', () => {
+		const count = (
+			read('css/token-overrides/frankendesk.css').match(
+				/--frankendesk-workplace-subtle:/g,
+			) || []
+		).length
+		expect(count).toBe(3)
+	})
+})
+
+describe('the La Frankendesk header parts', () => {
+	/**
+	 * The declarations of the rules whose selector ends in a part.
+	 *
+	 * @param {string} part Selector end.
+	 * @return {Record<string, string>} Property to value.
+	 */
+	function decls(part) {
+		const out = {}
+		CSS.walkRules((rule) => {
+			if (rule.selector.replace(/\s+/g, ' ').trim().endsWith(part)) {
+				rule.walkDecls((decl) => {
+					out[decl.prop] = decl.value
+				})
+			}
+		})
+		return out
+	}
+
+	it('sets the app name 17px semibold and the organisation 12px subtle', () => {
+		const name = decls('#header .thematiq-brand__name')
+		expect(name['font-size']).toBe('17px')
+		expect(name['font-weight']).toBe('600')
+		expect(decls('#header .thematiq-brand__caption').color).toBe(
+			'var(--frankendesk-workplace-subtle)',
+		)
+	})
+
+	it('gives the bell 4px corners and the text colour', () => {
+		const bell = decls('#notifications .header-menu__trigger')
+		expect(bell['border-radius']).toBe('4px')
+		expect(bell.color).toBe('var(--frankendesk-workplace-text)')
+	})
+
+	it('draws the user medium and the avatar violet on light violet', () => {
+		expect(decls('.thematiq-user-chip__name')['font-weight']).toBe('500')
+		const avatar = decls('.thematiq-user-chip__avatar')
+		expect(avatar.color).toBe('var(--frankendesk-workplace-link)')
+		expect(avatar['background-color']).toBe(
+			'var(--frankendesk-workplace-active)',
+		)
+		expect(avatar['font-weight']).toBe('600')
+	})
+})
+
+describe('the La Frankendesk list page', () => {
+	/**
+	 * The declarations of the rules whose selector ends in a part.
+	 *
+	 * @param {string} part Selector end.
+	 * @return {Record<string, string>} Property to value.
+	 */
+	function decls(part) {
+		const out = {}
+		CSS.walkRules((rule) => {
+			if (rule.selector.replace(/\s+/g, ' ').trim().endsWith(part)) {
+				rule.walkDecls((decl) => {
+					out[decl.prop] = decl.value.replace(/\s*!important$/, '')
+				})
+			}
+		})
+		return out
+	}
+
+	it('draws the table head 13px medium in the subtle grey under a line', () => {
+		const head = decls('.cn-data-table thead th')
+		expect(head['font-size']).toBe('13px')
+		expect(head['font-weight']).toBe('500')
+		expect(head.color).toBe('var(--frankendesk-workplace-subtle)')
+		expect(head['border-bottom']).toBe(
+			'1px solid var(--frankendesk-workplace-line)',
+		)
+	})
+
+	it('pads the cells 12px 14px under a hover grey rule', () => {
+		const cell = decls('.cn-data-table tbody td')
+		expect(cell.padding).toBe('12px 14px')
+		expect(cell['border-bottom']).toBe(
+			'1px solid var(--frankendesk-workplace-hover)',
+		)
+	})
+
+	it('sets the page title semibold', () => {
+		expect(decls('.cn-page-header .cn-page-header__title')['font-weight']).toBe(
+			'600',
+		)
+	})
+})
+
+describe('the La Frankendesk greeting band', () => {
+	/**
+	 * The declarations of the rules whose selector ends in a part.
+	 *
+	 * @param {string} part Selector end.
+	 * @return {Record<string, string>} Property to value.
+	 */
+	function decls(part) {
+		const out = {}
+		CSS.walkRules((rule) => {
+			if (rule.selector.replace(/\s+/g, ' ').trim().endsWith(part)) {
+				rule.walkDecls((decl) => {
+					out[decl.prop] = decl.value.replace(/\s*!important$/, '')
+				})
+			}
+		})
+		return out
+	}
+
+	it('draws the band white under a 1px line', () => {
+		const band = decls(
+			'.grid-stack-item:has(.lp-title-widget__figures) > .grid-stack-item-content',
+		)
+		expect(band.background).toBe('var(--frankendesk-workplace-card)')
+		expect(band['border-bottom']).toBe(
+			'1px solid var(--frankendesk-workplace-line)',
+		)
+	})
+
+	it('sets the greeting 32px and the figure tiles as the board', () => {
+		expect(
+			decls('.lp-title-widget:has(.lp-title-widget__figures)')[
+				'--lp-title-greeting-size'
+			],
+		).toBe('32px')
+		const figures = decls('#app-content-vue .lp-title-widget__figures')
+		expect(figures['--cn-header-figure-radius']).toBe('4px')
+		expect(figures['--cn-header-figure-value-size']).toBe('26px')
+		expect(figures['--cn-header-figure-value-color']).toBe(
+			'var(--frankendesk-workplace-link)',
+		)
+	})
+})
+
+describe('the La Frankendesk navigation create button', () => {
+	it('is 40px, violet, with white 15px words', () => {
+		const out = {}
+		CSS.walkRules((rule) => {
+			if (
+				rule.selector
+					.replace(/\s+/g, ' ')
+					.trim()
+					.endsWith('.cn-app-nav__primary-action .button-vue')
+			) {
+				rule.walkDecls((decl) => {
+					out[decl.prop] = decl.value
+				})
+			}
+		})
+		expect(out.height).toBe('40px')
+		expect(out['font-size']).toBe('15px')
+		expect(out['background-color']).toBe('var(--frankendesk-workplace-button)')
+		expect(out.color).toBe('var(--frankendesk-workplace-button-text)')
 	})
 })

@@ -145,7 +145,7 @@
 	 * What the block shows: the emblem, the organisation and the page's name:
 	 * the open app's, else the active settings section's, else none.
 	 *
-	 * @return {{emblem: string, caption: string, name: string, href: string}|null} The brand, or null with nothing to show.
+	 * @return {{emblem: string, caption: string, slogan: string, name: string, href: string}|null} The brand, or null with nothing to show.
 	 * @spec openspec/specs/workplace-layout/spec.md
 	 * @spec openspec/specs/workplace-header-brand/spec.md#requirement-every-app-gets-the-brand-block-in-the-workplace-bar-req-tqwh-001
 	 */
@@ -162,6 +162,7 @@
 		var brand = {
 			emblem: typeof logos.emblem === 'string' ? logos.emblem : '',
 			caption: typeof theming.name === 'string' ? theming.name.trim() : '',
+			slogan: typeof theming.slogan === 'string' ? theming.slogan.trim() : '',
 			name: open !== null ? open.name.trim() : '',
 			href: open !== null && typeof open.href === 'string' ? open.href : '',
 		}
@@ -227,17 +228,47 @@
 	 * Whether css/header-workplace.css styles the block: its rule for the
 	 * host sets `--thematiq-brand-block: 1`.
 	 *
-	 * @param {HTMLElement} host The host, in the bar.
+	 * @param {CSSStyleDeclaration} style The host's computed style.
 	 * @return {boolean} True when the sheet's rules reach it.
 	 * @spec openspec/specs/workplace-layout/spec.md
 	 */
-	function styled(host) {
-		return (
-			window
-				.getComputedStyle(host)
-				.getPropertyValue('--thematiq-brand-block')
-				.trim() === '1'
-		)
+	function styled(style) {
+		return style.getPropertyValue('--thematiq-brand-block').trim() === '1'
+	}
+
+	/**
+	 * Which theming text the caption shows: `slogan` when the active sheets set
+	 * `--thematiq-brand-caption: slogan` on the host (a set whose organisation
+	 * differs from its brand name), else the theming name, as always.
+	 *
+	 * @param {CSSStyleDeclaration} style The host's computed style.
+	 * @return {string} `slogan` or `name`.
+	 * @spec openspec/changes/brand-caption-slogan/specs/workplace-header-brand/spec.md
+	 */
+	function captionSource(style) {
+		return style.getPropertyValue('--thematiq-brand-caption').trim() === 'slogan' ? 'slogan' : 'name'
+	}
+
+	/**
+	 * Show the slogan in the caption when the sheets ask for it and theming has one.
+	 *
+	 * @param {HTMLElement} host The host, in the bar.
+	 * @param {CSSStyleDeclaration} style The host's computed style.
+	 * @param {{caption: string, slogan: string}} brand The brand.
+	 * @spec openspec/changes/brand-caption-slogan/specs/workplace-header-brand/spec.md
+	 */
+	function applyCaptionSource(host, style, brand) {
+		if (brand.slogan === '' || captionSource(style) !== 'slogan') {
+			return
+		}
+		var caption = host.querySelector('.thematiq-brand__caption')
+		if (caption === null) {
+			caption = document.createElement('span')
+			caption.className = 'thematiq-brand__caption'
+			var text = host.querySelector('.thematiq-brand__text')
+			text.insertBefore(caption, text.firstChild)
+		}
+		caption.textContent = brand.slogan
 	}
 
 	/**
@@ -277,7 +308,11 @@
 			// A browser that still holds an older css/header-workplace.css has
 			// no rules for the block and would draw the emblem at full size.
 			if (sheetStylesBlock === null) {
-				sheetStylesBlock = styled(host)
+				var style = window.getComputedStyle(host)
+				sheetStylesBlock = styled(style)
+				if (sheetStylesBlock) {
+					applyCaptionSource(host, style, brand)
+				}
 			}
 			if (!sheetStylesBlock) {
 				header.removeChild(host)

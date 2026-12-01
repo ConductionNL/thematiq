@@ -73,6 +73,7 @@
 	--frankendesk-workplace-ink: #1b1b23;
 	--frankendesk-workplace-text: #303040;
 	--frankendesk-workplace-muted: #6b6b80;
+	--frankendesk-workplace-subtle: #75758a;
 	--frankendesk-workplace-link: #4844ad;
 	--frankendesk-workplace-link-hover: #36347d;
 	--frankendesk-workplace-hover: #f0f0f3;
@@ -130,6 +131,7 @@
 		--frankendesk-workplace-ink: #f7f7fb;
 		--frankendesk-workplace-text: #e4e4ec;
 		--frankendesk-workplace-muted: #a9a9bd;
+		--frankendesk-workplace-subtle: #a9a9bd;
 		--frankendesk-workplace-link: #b4b1f7;
 		--frankendesk-workplace-link-hover: #d0cefa;
 		--frankendesk-workplace-hover: #2d2d39;
@@ -173,6 +175,7 @@
 	--frankendesk-workplace-ink: #f7f7fb;
 	--frankendesk-workplace-text: #e4e4ec;
 	--frankendesk-workplace-muted: #a9a9bd;
+	--frankendesk-workplace-subtle: #a9a9bd;
 	--frankendesk-workplace-link: #b4b1f7;
 	--frankendesk-workplace-link-hover: #d0cefa;
 	--frankendesk-workplace-hover: #2d2d39;
@@ -273,7 +276,7 @@
 }
 
 /* The SSO button: violet with white words in both schemes, 46px, 15px
- * medium. */
+ * medium, no inner padding of its own. */
 :root
 	body#body-login
 	.guest-box.login-box[data-thematiq-sso]:not(#header)
@@ -281,6 +284,7 @@
 	.button-vue {
 	--nldesign-color-on-surface: var(--frankendesk-workplace-button-text);
 
+	padding-inline: 0 !important;
 	border-radius: 4px !important;
 	background-color: var(--frankendesk-workplace-button) !important;
 	color: var(--frankendesk-workplace-button-text) !important;
@@ -303,6 +307,19 @@
 	.button-vue__text {
 	color: var(--frankendesk-workplace-button-text) !important;
 	font-weight: 500 !important;
+}
+
+/* The SSO icon 10px before the button's words (board SignIn). */
+:root body#body-login #alternative-logins .thematiq-login-sso-icon {
+	display: inline-flex;
+	margin-inline-end: 10px;
+	color: var(--frankendesk-workplace-button-text);
+}
+
+/* Remember me: an 18px box, as the board's checkbox (Nextcloud draws 24px). */
+:root body#body-login .login-form [data-login-form-input-rememberme] .checkbox-content__icon svg {
+	width: 18px !important;
+	height: 18px !important;
 }
 
 /* The password route is the second one: an outlined button. */
@@ -448,6 +465,121 @@
 	font-weight: 500;
 }
 
+/* An entry as board Sidebar draws it: 40px, 10px in from its edge, a 20px
+ * icon 12px from the label, 15px regular in the text colour; the current one
+ * semibold (its colours above). */
+/* The light workplace layout pins rows at 34px and 14px with !important
+ * (workplace-layout.css); `:root` and !important make the board's 40px and
+ * 15px win for this set. */
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	:is(.app-navigation-entry, .app-navigation-entry-link) {
+	height: 40px !important;
+	min-height: 40px !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-link {
+	gap: 12px;
+	padding-inline: 10px 0 !important;
+	font-size: 15px !important;
+	font-weight: 400;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-icon {
+	flex: 0 0 20px;
+	width: 20px !important;
+	min-width: 20px !important;
+	height: auto;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-icon svg {
+	width: 20px;
+	height: 20px;
+}
+
+:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
+	padding: 0;
+	font-size: 15px !important;
+	font-weight: inherit;
+	line-height: 40px !important;
+}
+
+:is(#content, #content-vue)
+	#app-navigation-vue
+	.app-navigation-entry:not(.active)
+	:is(
+		.app-navigation-entry-link,
+		.app-navigation-entry__name,
+		.app-navigation-entry-icon
+	) {
+	color: var(--frankendesk-workplace-text) !important;
+}
+
+:is(#content, #content-vue)
+	#app-navigation-vue
+	.app-navigation-entry.active
+	.app-navigation-entry-link {
+	font-weight: 600;
+}
+
+/* A group caption: 12px medium capitals in the subtle grey, tracked 0.04em.
+ * The NL Design text sheet paints every span with an id-strength rule that
+ * reads --nldesign-color-on-surface first. */
+:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-caption__name {
+	--nldesign-color-on-surface: var(--frankendesk-workplace-subtle);
+
+	color: var(--frankendesk-workplace-subtle) !important;
+	font-size: 12px !important;
+	font-weight: 500 !important;
+	letter-spacing: 0.04em !important;
+	text-transform: uppercase;
+}
+
+/* The row's wrapper carries the 4px corners too, so the soft fill of the
+ * current row and the hover grey end square. */
+:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-wrapper {
+	border-radius: 4px !important;
+}
+
+/* The create button at the top: 40px, violet with white 15px medium words,
+ * 4px corners (board Sidebar). The light workplace layout draws it 34px and
+ * 14px. */
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	.cn-app-nav__primary-action
+	.button-vue {
+	--nldesign-color-on-surface: var(--frankendesk-workplace-button-text);
+
+	height: 40px !important;
+	min-height: 40px !important;
+	border-radius: 4px !important;
+	background-color: var(--frankendesk-workplace-button) !important;
+	color: var(--frankendesk-workplace-button-text) !important;
+	font-size: 15px !important;
+	font-weight: 500 !important;
+}
+
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	.cn-app-nav__primary-action
+	.button-vue
+	:is(.button-vue__text, .button-vue__icon) {
+	color: var(--frankendesk-workplace-button-text) !important;
+	font-size: 15px !important;
+	font-weight: 500 !important;
+}
+
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	.cn-app-nav__primary-action
+	.button-vue:hover {
+	background-color: var(--frankendesk-workplace-button-hover) !important;
+}
+
 /* The seam above the navigation's foot (Help, Settings). */
 :is(#content, #content-vue)
 	#app-navigation-vue
@@ -513,4 +645,180 @@
 	margin-inline: 20px;
 	padding-inline: 0;
 	border-top: 1px solid var(--frankendesk-workplace-hover);
+}
+
+/* ---------------------------------------------------------------- */
+/* THE HEADER (Header)                                               */
+/* ---------------------------------------------------------------- */
+
+/* The caption names the organisation the workplace belongs to (theming's
+ * slogan, "Joint Office for Shared Workplaces" in the demo), not the brand
+ * name the logo already shows. Without a slogan it keeps the theming name. */
+:root body:not(#body-login) #header .thematiq-brand-host {
+	--thematiq-brand-caption: slogan;
+}
+
+/* The organisation 12px and the app's name 17px semibold, as the hairline
+ * bar declares them; the La Suite element sheet set them larger and bold,
+ * so the set restates them with the board's subtle grey. */
+:root body:not(#body-login) #header .thematiq-brand__caption {
+	--nldesign-color-on-surface: var(--frankendesk-workplace-subtle);
+
+	color: var(--frankendesk-workplace-subtle) !important;
+	font-size: 12px !important;
+}
+
+:root body:not(#body-login) #header .thematiq-brand__name {
+	font-size: 17px !important;
+	font-weight: 600 !important;
+}
+
+/* The bell: a 44px button with the controls' 4px corners, its icon in the
+ * text colour. The app grid's icon is the link violet. */
+:root body:not(#body-login) #header #notifications .header-menu__trigger {
+	border-radius: 4px !important;
+	color: var(--frankendesk-workplace-text) !important;
+}
+
+:root body:not(#body-login) #header .app-menu__waffle.button-vue {
+	color: var(--frankendesk-workplace-link) !important;
+}
+
+/* The user: the name 15px medium, the role in the subtle grey, the avatar
+ * 36px in the light violet with violet 14px semibold initials. */
+:root #header .thematiq-user-chip__name {
+	font-weight: 500 !important;
+}
+
+:root #header .thematiq-user-chip__role {
+	color: var(--frankendesk-workplace-subtle) !important;
+}
+
+:root #header .thematiq-user-chip__avatar {
+	width: 36px;
+	height: 36px;
+	border-radius: 18px;
+	background-color: var(--frankendesk-workplace-active);
+	color: var(--frankendesk-workplace-link) !important;
+	font-weight: 600;
+}
+
+/* ---------------------------------------------------------------- */
+/* THE LIST PAGE (DqCases)                                          */
+/* ---------------------------------------------------------------- */
+
+/* The page title semibold with the headings' slight negative tracking
+ * (the board's .f-h), where the library sets it bold. */
+:is(#content, #content-vue) .cn-page-header .cn-page-header__title {
+	font-weight: 600 !important;
+	letter-spacing: -0.01em;
+}
+
+/* The table as the board draws it (.f-th, .f-td): a quiet 13px medium head
+ * in the subtle grey on the card's white, under a 1px line; cells 12px 14px,
+ * each row under a 1px rule in the hover grey; the row title medium. */
+#content #app-content-vue .cn-data-table thead th {
+	padding: 10px 14px !important;
+	border-bottom: 1px solid var(--frankendesk-workplace-line) !important;
+	background-color: var(--frankendesk-workplace-card) !important;
+	color: var(--frankendesk-workplace-subtle) !important;
+	font-size: 13px !important;
+	font-weight: 500 !important;
+}
+
+#content #app-content-vue .cn-data-table tbody td {
+	padding: 12px 14px !important;
+	border-bottom: 1px solid var(--frankendesk-workplace-hover) !important;
+	color: var(--frankendesk-workplace-text);
+}
+
+#content #app-content-vue .cn-data-table tbody td.cn-table-col--title,
+#content
+	#app-content-vue
+	.cn-data-table
+	tbody
+	td.cn-table-col--title
+	:is(a, strong, b) {
+	font-weight: 500 !important;
+}
+
+/* ---------------------------------------------------------------- */
+/* THE GREETING BAND (LpToday)                                       */
+/* ---------------------------------------------------------------- */
+
+/* Launchpad's title widget with figures draws the board's band: a white box
+ * across the window from under the header bar, closed by a 1px line. The
+ * item's content box is the band: it reaches the window's sides and up under
+ * the bar, and its padding brings the text back into the column. The window
+ * clips the overhang, so no sideways scroll appears. */
+#launchpad-app .launchpad-container .grid-stack-item:has(.lp-title-widget__figures) {
+	--frankendesk-band-rise: 28px;
+	--frankendesk-band-bleed: calc(50vw - 50%);
+}
+
+#launchpad-app
+	.launchpad-container
+	.grid-stack-item:has(.lp-title-widget__figures)
+	> .grid-stack-item-content {
+	inset: calc(-1 * var(--frankendesk-band-rise))
+		calc(-1 * var(--frankendesk-band-bleed)) 0 !important;
+	padding: var(--frankendesk-band-rise) calc(var(--frankendesk-band-bleed) + 4px) 0 !important;
+	border: 0 !important;
+	border-bottom: 1px solid var(--frankendesk-workplace-line) !important;
+	border-radius: 0 !important;
+	background: var(--frankendesk-workplace-card) !important;
+	box-shadow: none !important;
+	overflow: visible !important;
+}
+
+#app-content-vue:has(.lp-title-widget__figures) {
+	overflow-x: clip;
+}
+
+/* The band's text (the board's date line, .f-h greeting and sentence): the
+ * date 14px subtle, the greeting 32px semibold ink, the sentence 16px in the
+ * text colour, 6px apart. */
+#app-content-vue .lp-title-widget:has(.lp-title-widget__figures) {
+	--lp-title-greeting-size: 32px;
+	--lp-title-summary-size: 16px;
+}
+
+#app-content-vue
+	.lp-title-widget:has(.lp-title-widget__figures)
+	.lp-title-widget__date {
+	font-size: 14px;
+	color: var(--frankendesk-workplace-subtle) !important;
+}
+
+#app-content-vue
+	.lp-title-widget:has(.lp-title-widget__figures)
+	.lp-title-widget__title {
+	font-weight: 600 !important;
+	letter-spacing: -0.01em;
+	color: var(--frankendesk-workplace-ink) !important;
+}
+
+#app-content-vue
+	.lp-title-widget:has(.lp-title-widget__figures)
+	.lp-title-widget__summary {
+	font-weight: 400;
+	color: var(--frankendesk-workplace-text) !important;
+}
+
+/* The figure tiles: 124px wide at least, 12px 16px, on the ground grey under
+ * a 1px line with 4px corners, the value 26px violet, the caption 13px muted,
+ * 10px apart. */
+#app-content-vue .lp-title-widget__figures {
+	--cn-header-figures-gap: 10px;
+	--cn-header-figure-min-width: 124px;
+	--cn-header-figure-padding: 12px 16px;
+	--cn-header-figure-radius: 4px;
+	--cn-header-figure-value-size: 26px;
+	--cn-header-figure-value-color: var(--frankendesk-workplace-link);
+	--cn-header-figure-caption-size: 13px;
+}
+
+#app-content-vue .lp-title-widget__figures .cn-header-widget__figure {
+	border-color: var(--frankendesk-workplace-line) !important;
+	background: var(--frankendesk-workplace-ground) !important;
 }

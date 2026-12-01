@@ -3,7 +3,7 @@
  *
  * Loaded only on the login page while the workplace layout resolves to
  * `light` (LoginCopyService), with the copy of the page's token set as
- * initial state (`thematiq/login-copy`): title, subtitle, ssoLabel, ssoHint,
+ * initial state (`thematiq/login-copy`): title, subtitle, ssoLabel, ssoHint, ssoIcon (one SVG path),
  * usernameLabel, passwordLabel, rememberLabel, submitLabel, resetLabel,
  * deviceLabel, divider, footer, footerHint, footerLinkLabel, footerLinkUrl,
  * rememberDefault (`on` or `off`), partsLabel and parts (a list of
@@ -51,6 +51,7 @@
 	var DIVIDER = 'thematiq-login-divider'
 	var HINT = 'thematiq-login-footer-hint'
 	var SSO_HINT = 'thematiq-login-sso-hint'
+	var SSO_ICON = 'thematiq-login-sso-icon'
 	var PARTS = 'thematiq-login-parts'
 	var ASIDE = 'thematiq-login-aside'
 	var DEVICE = 'thematiq-login-device'
@@ -207,7 +208,51 @@
 			var target = buttons[0].querySelector('.button-vue__text') || buttons[0]
 			setText(target, label)
 		}
+		if (buttons.length === 1) {
+			placeSsoIcon(buttons[0], text(copy, 'ssoIcon'))
+		}
 		box.setAttribute('data-thematiq-sso', '')
+	}
+
+	/**
+	 * The icon before the SSO button's words (`ssoIcon`, one SVG path in a
+	 * 24px box), when the copy has one. Drawn once; gone again when the copy
+	 * has none.
+	 *
+	 * @param {Element} button The one alternative login.
+	 * @param {string} icon The SVG path, or ''.
+	 * @spec openspec/changes/login-sso-icon/specs/workplace-layout/spec.md
+	 */
+	function placeSsoIcon(button, icon) {
+		var existing = button.querySelector('.' + SSO_ICON)
+		if (icon === '' || !PATH.test(icon)) {
+			if (existing !== null) {
+				existing.parentNode.removeChild(existing)
+			}
+			return
+		}
+		if (existing !== null) {
+			return
+		}
+		var holder = document.createElement('span')
+		holder.className = SSO_ICON
+		holder.setAttribute('aria-hidden', 'true')
+		var svg = document.createElementNS(SVG, 'svg')
+		svg.setAttribute('viewBox', '0 0 24 24')
+		svg.setAttribute('width', '18')
+		svg.setAttribute('height', '18')
+		svg.setAttribute('aria-hidden', 'true')
+		var path = document.createElementNS(SVG, 'path')
+		path.setAttribute('d', icon.trim())
+		path.setAttribute('fill', 'currentColor')
+		svg.appendChild(path)
+		holder.appendChild(svg)
+		var words = button.querySelector('.button-vue__text')
+		if (words !== null) {
+			words.parentNode.insertBefore(holder, words)
+		} else {
+			button.insertBefore(holder, button.firstChild)
+		}
 	}
 
 	/**

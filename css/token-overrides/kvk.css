@@ -99,7 +99,7 @@
 	> .cn-widget-wrapper__content:not(:has(> .cn-table-container, > .cn-widget-object-table, .cn-chart-widget, thead:not(.cn-data-table__hidden-head) th)) {
 	margin-inline: 20px;
 	padding-inline: 0;
-	border-top: 1px solid var(--kvk-basis-color-default-bg-subtle);
+	border-top: var(--cn-widget-body-rule-width, 1px) solid var(--kvk-basis-color-default-bg-subtle);
 }
 
 /* A TABLE CARD (board kvk/LpTeamLead "Termijnen in gevaar"): a table with a
@@ -115,9 +115,13 @@
 /* The header closes 8px above the body; one placement can open its body
    further down through `--cn-widget-header-gap` (CnWidgetWrapper
    `styleConfig.cssVars`), as board kvk/LpTeamLead sets its bar and list cards
-   under a title row with its own margin. Unset, 8px holds. */
+   under a title row with its own margin. Unset, 8px holds. A strip card set
+   on one row (board kvk/LpStart "Team registratie Utrecht", padding 18px
+   around a 34px avatar row) opens its title higher through
+   `--cn-widget-header-pad-top` and draws no rule over its body through
+   `--cn-widget-body-rule-width: 0` (rule above). Unset, 20px and 1px hold. */
 :is(#content, #content-vue) .cn-widget-wrapper > .cn-widget-wrapper__header {
-	padding: 20px 22px var(--cn-widget-header-gap, 8px) !important;
+	padding: var(--cn-widget-header-pad-top, 20px) 22px var(--cn-widget-header-gap, 8px) !important;
 	border-bottom: 0 !important;
 	background: transparent !important;
 }
@@ -212,6 +216,15 @@
 	border-bottom: 1px solid var(--kvk-basis-color-default-bg-subtle) !important;
 	font-size: 15px;
 	vertical-align: top;
+}
+
+/* THE NAME CELL OF A HEADED WIDGET TABLE (board kvk/LpTeamLead "Termijnen
+   in gevaar"): the first cell names the row at 500, its muted second line at
+   400; the library and its link styles set it at 600 (compdiff cell weight
+   600 vs 500). Only a table with a head of its own; list cards keep theirs. */
+#app-content-vue .cn-widget-wrapper .cn-data-table:has(thead:not(.cn-data-table__hidden-head) th) tbody td:first-child,
+#app-content-vue .cn-widget-wrapper .cn-data-table:has(thead:not(.cn-data-table__hidden-head) th) tbody td:first-child :not(.cn-table-cell__secondary) {
+	font-weight: 500 !important;
 }
 
 /* A ROW MARK (nextcloud-vue CnDataTable `rowMark`, board kvk/Dashboard list
@@ -436,11 +449,12 @@ body .cn-look-board {
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-new .button-vue {
 	min-height: 42px !important;
 	height: 42px !important;
+	border-radius: 4px !important;
 	border-color: var(--nldesign-color-action) !important;
 	background-color: var(--nldesign-color-action) !important;
 	color: var(--nldesign-color-action-text) !important;
 	font-size: 15px;
-	font-weight: 500;
+	font-weight: 500 !important;
 }
 
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-new .button-vue:hover {
@@ -448,9 +462,73 @@ body .cn-look-board {
 	background-color: var(--nldesign-color-action-hover) !important;
 }
 
+/* The column (kvk/Sidebar): 20px from the top, 14px from the sides, 22px
+   between the button and the groups, entries 2px apart, a 1px rule on its
+   end. The lists inside lose their own inset, so the column says it once. */
+:is(#content, #content-vue) #app-navigation-vue {
+	--app-navigation-padding: 0px;
+
+	box-sizing: border-box;
+	border-inline-end: 1px solid var(--color-border);
+	gap: 22px;
+	padding: 20px 14px;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation__search,
+:is(#content, #content-vue) #app-navigation-vue .app-navigation__body,
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-list {
+	padding: 0 !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-list {
+	gap: 2px;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation__search:empty,
+:is(#content, #content-vue) #app-navigation-vue .app-navigation__body:empty {
+	display: none;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .cn-app-nav__primary-action {
+	padding: 0;
+}
+
+/* A group caption: 6px above its first entry and 22px under the group
+   before it (the list's 2px gap counts in both). */
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-caption {
+	display: block !important;
+	flex-shrink: 0;
+	height: auto !important;
+	margin-top: 20px;
+	padding: 0 10px 4px;
+}
+
+:is(#content, #content-vue)
+	#app-navigation-vue
+	:is(.app-navigation__body, .app-navigation-list)
+	> .app-navigation-caption:first-child {
+	margin-top: 0;
+}
+
+/* An entry: 42px and square, 10px in, a 20px icon 12px from a 15px
+   regular label. */
 :is(#content, #content-vue) #app-navigation-vue :is(.app-navigation-entry, .app-navigation-entry-link) {
-	min-height: 40px !important;
-	height: 40px !important;
+	min-height: 42px !important;
+	height: 42px !important;
+	border-radius: 0 !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-link {
+	gap: 12px;
+	padding-inline: 10px 0 !important;
+	font-weight: 400;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-icon {
+	flex: 0 0 20px;
+	width: 20px !important;
+	min-width: 20px !important;
+	height: auto;
 }
 
 :is(#content, #content-vue) #app-navigation-vue :is(.app-navigation-entry-link, .app-navigation-entry__name) {
@@ -458,7 +536,56 @@ body .cn-look-board {
 }
 
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
-	line-height: 40px !important;
+	padding: 0;
+	line-height: 42px !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__utils {
+	margin: 0 !important;
+	padding: 0 10px 0 0 !important;
+}
+
+/* The rule on the column's end sits on the navigation box itself. */
+:is(#content, #content-vue) .app-navigation:has(#app-navigation-vue),
+:is(#content, #content-vue) #app-navigation-vue.app-navigation {
+	border-inline-end: 1px solid var(--color-border) !important;
+}
+
+/* The create label 500 also on its text, which the NL Design text rule sets. */
+:is(#content, #content-vue) #app-navigation-vue :is(.app-navigation-new, .cn-app-nav__primary-action) .button-vue :is(.button-vue__text, span) {
+	font-weight: 500 !important;
+}
+
+/* The footer rows (help, Advanced) keep a 4px corner, and Advanced is drawn
+   as an entry: its 20px icon 10px in, the label 12px after it. */
+:is(#content, #content-vue) #app-navigation-vue .cn-app-nav__footer-list :is(.app-navigation-entry, .app-navigation-entry-link) {
+	border-radius: 4px !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] > :first-child .button-vue {
+	padding: 0 10px !important;
+	border-radius: 4px !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] > :first-child .button-vue__wrapper {
+	justify-content: flex-start;
+	gap: 12px;
+}
+
+:is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] > :first-child .button-vue__icon {
+	width: 20px !important;
+	min-width: 20px !important;
+	height: 20px !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] > :first-child .button-vue__icon svg {
+	width: 20px !important;
+	height: 20px !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__counter-wrapper {
+	margin: 0 !important;
+	padding: 0 !important;
 }
 
 :is(#content, #content-vue)
@@ -482,7 +609,10 @@ body .cn-look-board {
 	display: none !important;
 }
 
-:is(#content, #content-vue) #app-navigation-vue .counter-bubble__counter:not(#header *) {
+/* The board look draws its counts as `.cn-app-nav__count` (grey, red when
+   it asks for attention); the board draws every count orange. */
+:is(#content, #content-vue) #app-navigation-vue .counter-bubble__counter:not(#header *),
+:is(#content, #content-vue) #app-navigation-vue .cn-app-nav__count:not(#header *) {
 	box-sizing: border-box;
 	min-width: 22px;
 	height: 22px;
@@ -532,15 +662,41 @@ html {
 /* The band lies over the bar's first 6px, so the row is centred in the 68px
    under it, as the board draws it. */
 :root body:not(#body-login) #header {
+	/* The bell and contacts are 4px squares, as the board's icon buttons. */
+	--thematiq-icon-radius: 4px;
+
 	box-sizing: border-box;
 	padding-block-start: 6px;
+	/* The wordmark 24px in (the brand block adds 6px to the bar's inset). */
+	padding-inline-start: 18px !important;
+}
+
+/* The apps button sits on the bar's own ground while the menu is closed. */
+:root body:not(#body-login) #header .app-menu__waffle.button-vue:not([aria-expanded='true']) {
+	background-color: transparent !important;
+}
+
+/* Open, it sits on the primary's light tint (kvk/AppMenu). */
+:root body:not(#body-login) #header .app-menu__waffle.button-vue[aria-expanded='true'] {
+	background-color: var(--kvk-basis-color-accent-1-bg-subtle) !important;
 }
 
 :root body:not(#body-login) #header .thematiq-quick-add--labelled {
 	margin-inline-end: 8px;
 }
 
+/* The create button's label white: the NL Design header and text rules
+   outrank the shared rule below (compdiff: petrol). */
+:root body:not(#x):not(#y) #header .thematiq-quick-add--labelled .thematiq-quick-add__button,
+:root body:not(#x):not(#y) #header .thematiq-quick-add--labelled .thematiq-quick-add__button :is(.button-vue__text, span) {
+	color: var(--kvk-basis-color-action-1-inverse-bg-default) !important;
+}
+
 :root body:not(#body-login) #header .thematiq-quick-add--labelled .thematiq-quick-add__button {
+	/* The NL Design text rule paints every span the surface text; it reads
+	   this variable first, so the label stays white. */
+	--nldesign-color-on-surface: var(--nldesign-color-action-text);
+
 	gap: 8px;
 	width: auto;
 	height: 40px;
@@ -566,19 +722,51 @@ html {
 	height: 18px;
 }
 
-:root body:not(#body-login) #header .unified-search__button {
+/* Nextcloud draws the collapsed search as `.unified-search-input__button`
+   (a grey pill); the board draws a white field with a grey edge. */
+:root body:not(#body-login) #header .unified-search-input__button {
+	box-sizing: border-box;
 	height: 40px !important;
 	min-height: 40px !important;
-	max-width: 420px !important;
 	border: 1px solid var(--kvk-basis-color-disabled-border-active) !important;
 	border-radius: 4px !important;
 	background-color: var(--color-main-background) !important;
 }
 
-:root body:not(#body-login) #header:has(.thematiq-app-pins__pin) .unified-search-menu {
-	flex-basis: 420px;
-	max-width: 420px;
+/* The field as the board's: in the flow of the bar's end (not centred
+   over it, where the written create button ran under it), up to 420px,
+   right beside the create button. */
+:root body:not(#body-login) #header:has(.thematiq-quick-add--labelled) .header-end {
+	flex-shrink: 1000;
+	min-width: min-content;
+	padding-inline-start: 16px !important;
 }
+
+:root body:not(#body-login) #header:has(.thematiq-quick-add--labelled) .unified-search-menu {
+	position: static;
+	flex: 1 1 200px;
+	min-width: 160px;
+	width: auto;
+	max-width: 420px;
+	margin-inline: 0;
+	contain: inline-size;
+}
+
+:root body:not(#body-login) #header:has(.thematiq-quick-add--labelled) .header-end > :not(.unified-search-menu) {
+	flex-shrink: 0;
+}
+
+/* The brand block's two lines (board kvk/Header): the organisation 12px,
+   the app's name 18px in the heading face and colour. */
+:root body:not(#body-login) #header .thematiq-brand__caption {
+	font-size: 12px;
+}
+
+:root body:not(#body-login) #header .thematiq-brand__name {
+	font-family: var(--kvk-basis-heading-font-family);
+	color: var(--kvk-basis-heading-color) !important;
+}
+
 
 :root body:not(#body-login) #header #notifications .header-menu__trigger:has(.notification__dot)::after {
 	top: 6px;
@@ -662,8 +850,12 @@ html {
 	flex: none;
 	align-items: center;
 	justify-content: center;
-	width: 44px;
-	height: 44px;
+	/* The icon itself is the 28px box, 8px inside the board's 44px square
+	   (compdiff measures the box: board 28 at 23px, live was 44 at 15px). */
+	box-sizing: content-box;
+	width: 28px;
+	height: 28px;
+	margin: 8px;
 	background: transparent;
 	color: var(--kvk-basis-color-highlight-bg-default);
 }
@@ -819,13 +1011,17 @@ body#body-login {
 	--thematiq-login-logo-width: 147px;
 	/* The panel's cards are square (compdiff with ds=kvk: radius 0). */
 	--thematiq-login-aside-radius: 0;
+	/* ...but the Werkplek block keeps its 8px corner (compdiff: board 8). */
+	--thematiq-login-feature-radius: 8px;
+	/* The fields' edge in the dark grey the board draws (#757575). */
+	--nldesign-color-border-dark: var(--kvk-basis-color-default-border-hover);
 }
 
 /* THE SIGN-IN BUTTONS (board kvk/SignIn): "Inloggen met je KVK-account"
    filled in the action colour, "Inloggen" outlined in it, both 50px with an
-   18px 500 label and a 4px corner. Two ids in the selector outrank the
-   shared rules in css/workplace-login.css. */
-body#body-login:not(#x) .guest-box.login-box[data-thematiq-sso]:not(#header) > #alternative-logins .button-vue {
+   18px 500 label and a 4px corner. Four ids in the selector outrank the
+   shared rules in css/workplace-login.css and the NL Design button rules. */
+body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-sso]:not(#header) > #alternative-logins .button-vue {
 	--nldesign-color-on-surface: var(--kvk-basis-color-action-1-inverse-bg-default);
 
 	height: 50px !important;
@@ -838,17 +1034,17 @@ body#body-login:not(#x) .guest-box.login-box[data-thematiq-sso]:not(#header) > #
 	font-weight: 500 !important;
 }
 
-body#body-login:not(#x) .guest-box.login-box[data-thematiq-sso]:not(#header) > #alternative-logins .button-vue:hover {
+body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-sso]:not(#header) > #alternative-logins .button-vue:hover {
 	border-color: var(--kvk-basis-color-action-1-border-hover) !important;
 	background-color: var(--kvk-basis-color-action-1-bg-hover) !important;
 }
 
-body#body-login:not(#x) .guest-box.login-box[data-thematiq-sso]:not(#header) > #alternative-logins .button-vue__text {
+body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-sso]:not(#header) > #alternative-logins .button-vue__text {
 	color: var(--kvk-basis-color-action-1-inverse-bg-default) !important;
 	font-weight: 500 !important;
 }
 
-body#body-login:not(#x) .guest-box.login-box:not(#header) .login-form button[type='submit'] {
+body#body-login:not(#x):not(#y):not(#z) .login-form :is(button[type='submit'], [data-login-form-submit]) {
 	--nldesign-color-on-surface: var(--kvk-basis-color-action-1-color-default);
 
 	height: 50px !important;
@@ -861,13 +1057,13 @@ body#body-login:not(#x) .guest-box.login-box:not(#header) .login-form button[typ
 	font-weight: 500 !important;
 }
 
-body#body-login:not(#x) .guest-box.login-box:not(#header) .login-form button[type='submit']:hover {
+body#body-login:not(#x):not(#y):not(#z) .login-form :is(button[type='submit'], [data-login-form-submit]):hover {
 	border-color: var(--kvk-basis-color-action-1-border-hover) !important;
 	background-color: var(--kvk-basis-color-action-1-bg-subtle) !important;
 	color: var(--kvk-basis-color-action-1-color-hover) !important;
 }
 
-body#body-login:not(#x) .guest-box.login-box:not(#header) .login-form button[type='submit'] .button-vue__text {
+body#body-login:not(#x):not(#y):not(#z) .login-form :is(button[type='submit'], [data-login-form-submit]) .button-vue__text {
 	color: inherit !important;
 	font-weight: 500 !important;
 }
@@ -967,4 +1163,22 @@ body#body-login:not(#x) .guest-box.login-box:not(#header) .login-form button[typ
 	font-size: 17px;
 	font-weight: 300;
 	color: var(--color-main-text);
+}
+
+/* THE PAGE WATERMARK (item 10, the SignIn board's panel mark on every page):
+   the wordmark (the theming logo, the same image the login panel draws) as a
+   520px square at 6%, 140px past the window's end edge and 120px past its
+   bottom, behind the content of every signed-in page. The `page_watermark`
+   layout option in token-sets.json loads css/page-watermark.css, which reads
+   these; every other set leaves the option off and loads nothing. Hidden in
+   the dark (the sheet's default) and on paper. At 6% the darkest pixel of
+   the petrol wordmark blends to about #f0f5f7 on white, so body text keeps
+   well over 7:1. */
+:root body {
+	--thematiq-page-watermark-image: var(--image-logo, none);
+	--thematiq-page-watermark-width: 520px;
+	--thematiq-page-watermark-height: 520px;
+	--thematiq-page-watermark-inset-x: -140px;
+	--thematiq-page-watermark-inset-y: -120px;
+	--thematiq-page-watermark-opacity: 0.06;
 }
