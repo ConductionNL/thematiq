@@ -12,6 +12,8 @@
  * @spec openspec/changes/admin-pages-as-the-tq-boards/specs/admin-settings/spec.md
  */
 ;(function thematiqTokenSetPanel() {
+	// The stock set's id, as CssInjectionService::STOCK_TOKEN_SET spells it.
+	var STOCK_TOKEN_SET = 'nextcloud'
 	var DESIGN_SYSTEMS = {
 		nldesign: 'NL Design System',
 		lasuite: 'La Suite',
@@ -1207,6 +1209,7 @@
 	 *
 	 * @param {string} id The set.
 	 * @return {Promise<void>} Done.
+	 * @spec openspec/specs/dark-mode/spec.md
 	 */
 	function load(id) {
 		state.id = id
@@ -1231,7 +1234,11 @@
 		}
 		return Promise.all([
 			file('css/tokens/' + id + '.css'),
-			file('css/tokens/dark/' + id + '.css'),
+			// The stock set has no generated dark file (Nextcloud's own dark
+			// theme is its dark variant): do not ask for one.
+			id === STOCK_TOKEN_SET
+				? Promise.resolve('')
+				: file('css/tokens/dark/' + id + '.css'),
 		]).then(function (files) {
 			if (state.id !== id) {
 				return

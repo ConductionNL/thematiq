@@ -16,6 +16,8 @@
  * @spec openspec/specs/admin-settings/spec.md#requirement-layout-and-options-wait-for-save-req-aset-105
  */
 ;(function thematiqLayoutPanel() {
+	// The stock set's id, as CssInjectionService::STOCK_TOKEN_SET spells it.
+	var STOCK_TOKEN_SET = 'nextcloud'
 	/**
 	 * What each option is called, and what a set that names nothing gives it.
 	 * `key` is the option's name in a set's layout block.
@@ -895,6 +897,7 @@
 	 *
 	 * @return {Promise<void>} Done.
 	 * @spec openspec/specs/admin-settings/spec.md#requirement-each-tool-is-the-page-or-panel-its-board-draws-req-aset-103
+	 * @spec openspec/specs/dark-mode/spec.md
 	 */
 	function drawDarkVersion() {
 		var panel = document.querySelector('[data-thematiq-panel="layout"]')
@@ -903,6 +906,13 @@
 				? panel.querySelector('.thematiq-layout-panel__dark-version')
 				: null
 		var id = activeSet().id
+		// The stock set has no generated dark file (Nextcloud's own dark theme
+		// is its dark variant): no request, no 404, the line stays hidden.
+		if (id === STOCK_TOKEN_SET && line !== null) {
+			line.textContent = ''
+			line.hidden = true
+			return Promise.resolve()
+		}
 		if (
 			line === null
 			|| !id
