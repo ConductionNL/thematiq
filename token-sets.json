@@ -1823,7 +1823,8 @@
 			"header_style": "workplace",
 			"brand_stripe": true,
 			"brand_stripe_edge": "top",
-			"workplace_bar_logo": "wordmark"
+			"workplace_bar_logo": "wordmark",
+			"navigation_width": 264
 		},
 		"login": {
 			"title": {

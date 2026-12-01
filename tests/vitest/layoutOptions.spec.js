@@ -326,6 +326,7 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 					brand_stripe: true,
 					brand_stripe_edge: 'top',
 					workplace_bar_logo: 'wordmark',
+					navigation_width: 264,
 				},
 			],
 			[
