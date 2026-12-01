@@ -69,6 +69,7 @@
 	--frankendesk-workplace-card: #ffffff;
 	--frankendesk-workplace-field: #ffffff;
 	--frankendesk-workplace-field-edge: #8c8ca1;
+	--frankendesk-workplace-control-edge: #c5c6d5;
 	--frankendesk-workplace-line: #e2e2ea;
 	--frankendesk-workplace-ink: #1b1b23;
 	--frankendesk-workplace-text: #303040;
@@ -127,6 +128,7 @@
 		--frankendesk-workplace-card: #24242e;
 		--frankendesk-workplace-field: #2d2d39;
 		--frankendesk-workplace-field-edge: #7c7c93;
+		--frankendesk-workplace-control-edge: #7c7c93;
 		--frankendesk-workplace-line: #3b3b4a;
 		--frankendesk-workplace-ink: #f7f7fb;
 		--frankendesk-workplace-text: #e4e4ec;
@@ -171,6 +173,7 @@
 	--frankendesk-workplace-card: #24242e;
 	--frankendesk-workplace-field: #2d2d39;
 	--frankendesk-workplace-field-edge: #7c7c93;
+	--frankendesk-workplace-control-edge: #7c7c93;
 	--frankendesk-workplace-line: #3b3b4a;
 	--frankendesk-workplace-ink: #f7f7fb;
 	--frankendesk-workplace-text: #e4e4ec;
@@ -913,4 +916,129 @@
 	font-weight: 500;
 	line-height: 1.3;
 	color: var(--frankendesk-workplace-text) !important;
+}
+
+/* ---------------------------------------------------------------- */
+/* THE LIST PAGE CONTROLS (DqCases)                                  */
+/* ---------------------------------------------------------------- */
+
+/* The views (quick filters and saved-view chips) as board DqCases draws its
+ * "Van wie" group (.f-seg): one row of joined 36px buttons, white under a 1px
+ * control edge, 14px medium in the text colour, the outer corners 4px; the
+ * chosen one in the light violet with violet words and edge. The board draws
+ * no count on them. The board look draws 38px pills (ink when chosen) and the
+ * theme sets a button's radius and weight with !important, hence the weight. */
+#app-content-vue
+	.cn-look-board
+	:is(.cn-quick-filter-bar .cn-quick-filter-bar__tabs, .cn-saved-views__chips) {
+	gap: 0;
+}
+
+#app-content-vue
+	.cn-look-board
+	:is(
+		.cn-quick-filter-bar .cn-quick-filter-bar__tab,
+		.cn-saved-views__chips .cn-saved-views__chip
+	):not(.cn-conversation-thread *) {
+	--nldesign-component-button-border-radius: 0;
+	--nldesign-component-button-font-weight: 500;
+	height: 36px;
+	min-height: 36px;
+	margin: 0 0 0 -1px;
+	padding: 0 14px;
+	border: 1px solid var(--frankendesk-workplace-control-edge) !important;
+	border-radius: 0 !important;
+	background: var(--frankendesk-workplace-card) !important;
+	color: var(--frankendesk-workplace-text) !important;
+	font-size: 14px;
+	font-weight: 500 !important;
+}
+
+#app-content-vue
+	.cn-look-board
+	:is(
+		.cn-quick-filter-bar .cn-quick-filter-bar__tab,
+		.cn-saved-views__chips .cn-saved-views__chip
+	):not(.cn-conversation-thread *):first-child {
+	margin-inline-start: 0;
+	border-start-start-radius: 4px !important;
+	border-end-start-radius: 4px !important;
+}
+
+#app-content-vue
+	.cn-look-board
+	:is(
+		.cn-quick-filter-bar .cn-quick-filter-bar__tab,
+		.cn-saved-views__chips .cn-saved-views__chip
+	):not(.cn-conversation-thread *):last-child {
+	border-start-end-radius: 4px !important;
+	border-end-end-radius: 4px !important;
+}
+
+#app-content-vue
+	.cn-look-board
+	:is(
+		.cn-quick-filter-bar .cn-quick-filter-bar__tab,
+		.cn-saved-views__chips .cn-saved-views__chip
+	):not(.cn-conversation-thread *):hover {
+	background: var(--frankendesk-workplace-hover) !important;
+}
+
+#content
+	#app-content-vue
+	.cn-look-board
+	:is(
+		.cn-quick-filter-bar .cn-quick-filter-bar__tab--active,
+		.cn-saved-views__chips .cn-saved-views__chip--selected
+	):not(.cn-conversation-thread *),
+#content
+	#app-content-vue
+	.cn-look-board
+	:is(
+		.cn-quick-filter-bar .cn-quick-filter-bar__tab--active,
+		.cn-saved-views__chips .cn-saved-views__chip--selected
+	):not(.cn-conversation-thread *)
+	span {
+	position: relative;
+	z-index: 1;
+	border-color: var(--frankendesk-workplace-link) !important;
+	background: var(--frankendesk-workplace-active) !important;
+	color: var(--frankendesk-workplace-link) !important;
+}
+
+#app-content-vue
+	.cn-look-board
+	:is(
+		.cn-quick-filter-bar .cn-quick-filter-bar__tab,
+		.cn-saved-views__chips .cn-saved-views__chip
+	):not(.cn-conversation-thread *)
+	:is(.cn-quick-filter-bar__count, .cn-saved-views__chip-count) {
+	display: none;
+}
+
+/* The page's create button as board DqCases draws it (.f-btn): 40px, 16px
+ * in, 4px corners, violet under a 1px violet edge, white 15px medium words. */
+#app-content-vue .cn-look-board .cn-index-page__header-buttons .button-vue--primary {
+	--nldesign-component-button-border-radius: 4px;
+	--nldesign-component-button-font-weight: 500;
+	height: 40px;
+	min-height: 40px;
+	padding: 0 16px;
+	border: 1px solid var(--frankendesk-workplace-button) !important;
+	border-radius: 4px !important;
+	background: var(--frankendesk-workplace-button) !important;
+	color: var(--frankendesk-workplace-button-text) !important;
+	font-size: 15px;
+	font-weight: 500 !important;
+}
+
+#content
+	#app-content-vue
+	.cn-look-board
+	.cn-index-page__header-buttons
+	.button-vue--primary
+	span {
+	color: var(--frankendesk-workplace-button-text) !important;
+	font-size: 15px;
+	font-weight: 500 !important;
 }
