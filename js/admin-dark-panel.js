@@ -11,6 +11,8 @@
  * @spec openspec/changes/admin-pages-as-the-tq-boards/specs/admin-settings/spec.md
  */
 ;(function thematiqDarkPanel() {
+	// The stock set's id, as CssInjectionService::STOCK_TOKEN_SET spells it.
+	var STOCK_TOKEN_SET = 'nextcloud'
 	/** The colours the table lists: label, token, and what the colour is measured as. */
 	var ROWS = [
 		['Background', '--nldesign-color-background', 'surface'],
@@ -717,6 +719,7 @@
 	 * Read the active set's light and dark token files into the state.
 	 *
 	 * @return {Promise<void>} Done.
+	 * @spec openspec/specs/dark-mode/spec.md
 	 */
 	function read() {
 		var set = activeSet()
@@ -729,9 +732,14 @@
 					return ''
 				})
 		}
+		// The stock set has no generated dark file: Nextcloud's own dark theme
+		// is its dark variant (dark-mode spec, 'Missing dark file degrades
+		// silently'), so asking for one only puts a 404 on every page load.
 		return Promise.all([
 			file('css/tokens/' + set.id + '.css'),
-			file('css/tokens/dark/' + set.id + '.css'),
+			set.id === STOCK_TOKEN_SET
+				? Promise.resolve('')
+				: file('css/tokens/dark/' + set.id + '.css'),
 		]).then(function (files) {
 			state.light = declarations(files[0])
 			state.dark = declarations(files[1])

@@ -450,6 +450,24 @@ describe('token set panel', () => {
 		expect(document.activeElement).toBe(document.getElementById('row-link'))
 	})
 
+	it('asks no dark file for the stock set, which has none', async () => {
+		window.OCP.InitialState.loadState = (app, key) =>
+			({
+				tokenSets: [
+					...SETS,
+					{ id: 'nextcloud', name: 'Nextcloud', design_system: 'none' },
+				],
+				currentTokenSet: 'zuiddrecht',
+			})[key]
+		await openAt('#set/nextcloud')
+		const urls = global.fetch.mock.calls.map((call) => call[0])
+		expect(urls).toContain('/apps/thematiq/css/tokens/nextcloud.css')
+		expect(urls.filter((url) => url.indexOf('/dark/') !== -1)).toEqual([])
+		expect(document.querySelector('.thematiq-set-panel__dark-link').hidden).toBe(
+			true,
+		)
+	})
+
 	it('hides the dark link and the dark toggle for a set without a dark file', async () => {
 		global.fetch = vi.fn((url) =>
 			Promise.resolve({
