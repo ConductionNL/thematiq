@@ -971,13 +971,17 @@ body#body-login {
 	--thematiq-login-logo-width: 147px;
 	/* The panel's cards are square (compdiff with ds=kvk: radius 0). */
 	--thematiq-login-aside-radius: 0;
+	/* ...but the Werkplek block keeps its 8px corner (compdiff: board 8). */
+	--thematiq-login-feature-radius: 8px;
+	/* The fields' edge in the dark grey the board draws (#757575). */
+	--nldesign-color-border-dark: var(--kvk-basis-color-default-border-hover);
 }
 
 /* THE SIGN-IN BUTTONS (board kvk/SignIn): "Inloggen met je KVK-account"
    filled in the action colour, "Inloggen" outlined in it, both 50px with an
-   18px 500 label and a 4px corner. Two ids in the selector outrank the
-   shared rules in css/workplace-login.css. */
-body#body-login:not(#x) .guest-box.login-box[data-thematiq-sso]:not(#header) > #alternative-logins .button-vue {
+   18px 500 label and a 4px corner. Four ids in the selector outrank the
+   shared rules in css/workplace-login.css and the NL Design button rules. */
+body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-sso]:not(#header) > #alternative-logins .button-vue {
 	--nldesign-color-on-surface: var(--kvk-basis-color-action-1-inverse-bg-default);
 
 	height: 50px !important;
@@ -990,17 +994,17 @@ body#body-login:not(#x) .guest-box.login-box[data-thematiq-sso]:not(#header) > #
 	font-weight: 500 !important;
 }
 
-body#body-login:not(#x) .guest-box.login-box[data-thematiq-sso]:not(#header) > #alternative-logins .button-vue:hover {
+body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-sso]:not(#header) > #alternative-logins .button-vue:hover {
 	border-color: var(--kvk-basis-color-action-1-border-hover) !important;
 	background-color: var(--kvk-basis-color-action-1-bg-hover) !important;
 }
 
-body#body-login:not(#x) .guest-box.login-box[data-thematiq-sso]:not(#header) > #alternative-logins .button-vue__text {
+body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-sso]:not(#header) > #alternative-logins .button-vue__text {
 	color: var(--kvk-basis-color-action-1-inverse-bg-default) !important;
 	font-weight: 500 !important;
 }
 
-body#body-login:not(#x) .guest-box.login-box:not(#header) .login-form button[type='submit'] {
+body#body-login:not(#x):not(#y) .guest-box.login-box:not(#header) .login-form button[type='submit'] {
 	--nldesign-color-on-surface: var(--kvk-basis-color-action-1-color-default);
 
 	height: 50px !important;
@@ -1013,13 +1017,13 @@ body#body-login:not(#x) .guest-box.login-box:not(#header) .login-form button[typ
 	font-weight: 500 !important;
 }
 
-body#body-login:not(#x) .guest-box.login-box:not(#header) .login-form button[type='submit']:hover {
+body#body-login:not(#x):not(#y) .guest-box.login-box:not(#header) .login-form button[type='submit']:hover {
 	border-color: var(--kvk-basis-color-action-1-border-hover) !important;
 	background-color: var(--kvk-basis-color-action-1-bg-subtle) !important;
 	color: var(--kvk-basis-color-action-1-color-hover) !important;
 }
 
-body#body-login:not(#x) .guest-box.login-box:not(#header) .login-form button[type='submit'] .button-vue__text {
+body#body-login:not(#x):not(#y) .guest-box.login-box:not(#header) .login-form button[type='submit'] .button-vue__text {
 	color: inherit !important;
 	font-weight: 500 !important;
 }
