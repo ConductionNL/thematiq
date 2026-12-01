@@ -5,7 +5,7 @@
  * A set moves the apps menu sideways with one variable; without it the menu
  * opens where Nextcloud places it.
  *
- * @spec openspec/changes/app-menu-shift/specs/apps-menu-opening/spec.md
+ * @spec openspec/specs/apps-menu-opening/spec.md
  */
 import fs from 'node:fs'
 import path from 'node:path'
