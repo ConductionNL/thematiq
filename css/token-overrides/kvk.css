@@ -652,6 +652,11 @@ html {
 	background-color: transparent !important;
 }
 
+/* Open, it sits on the primary's light tint (kvk/AppMenu). */
+:root body:not(#body-login) #header .app-menu__waffle.button-vue[aria-expanded='true'] {
+	background-color: var(--kvk-basis-color-accent-1-bg-subtle) !important;
+}
+
 :root body:not(#body-login) #header .thematiq-quick-add--labelled {
 	margin-inline-end: 8px;
 }
@@ -814,8 +819,12 @@ html {
 	flex: none;
 	align-items: center;
 	justify-content: center;
-	width: 44px;
-	height: 44px;
+	/* The icon itself is the 28px box, 8px inside the board's 44px square
+	   (compdiff measures the box: board 28 at 23px, live was 44 at 15px). */
+	box-sizing: content-box;
+	width: 28px;
+	height: 28px;
+	margin: 8px;
 	background: transparent;
 	color: var(--kvk-basis-color-highlight-bg-default);
 }
