@@ -102,6 +102,16 @@
 	border-top: 1px solid var(--kvk-basis-color-default-bg-subtle);
 }
 
+/* A TABLE CARD (board kvk/LpTeamLead "Termijnen in gevaar"): a table with a
+   head of its own runs to the card's sides, its cells' 14px padding being the
+   inset, so the body adds none. A table whose head is hidden for a screen
+   reader reads as a list and keeps the list inset above. */
+:is(#content, #content-vue)
+	.cn-widget-wrapper:not(.cn-widget-wrapper--chromeless, .cn-widget-wrapper--borderless, .cn-widget-wrapper--flush)
+	> .cn-widget-wrapper__content:has(thead:not(.cn-data-table__hidden-head) th) {
+	padding-inline: 0;
+}
+
 :is(#content, #content-vue) .cn-widget-wrapper > .cn-widget-wrapper__header {
 	padding: 20px 22px 8px !important;
 	border-bottom: 0 !important;

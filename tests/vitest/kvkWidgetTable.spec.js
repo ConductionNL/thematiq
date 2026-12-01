@@ -58,3 +58,17 @@ describe('kvk widget table', () => {
 		expect(zd).not.toContain('.cn-widget-wrapper .cn-data-table th')
 	})
 })
+
+describe('kvk table card', () => {
+	const kvk = read('css/token-overrides/kvk.css')
+
+	it('runs a table with a visible head to the card sides', () => {
+		let found = null
+		postcss.parse(kvk).walkRules((rule) => {
+			if (rule.selector.includes(':has(thead:not(.cn-data-table__hidden-head) th)') && !rule.selector.includes(':not(:has(')) {
+				rule.walkDecls('padding-inline', (d) => { found = d.value })
+			}
+		})
+		expect(found).toBe('0')
+	})
+})
