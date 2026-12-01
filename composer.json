@@ -1,6 +1,6 @@
 {
     "name": "conductionnl/thematiq",
-    "description": "Thematiq \u2014 NL Design System theming for Nextcloud",
+    "description": "Thematiq — NL Design System theming for Nextcloud",
     "license": "EUPL-1.2",
     "authors": [
         {
@@ -27,6 +27,7 @@
         "phpcsstandards/phpcsextra": "^1.4",
         "phpmd/phpmd": "^3.0",
         "phpmetrics/phpmetrics": "^2.8",
+        "phpstan/phpstan": "^2.0",
         "phpunit/phpunit": "^10.5",
         "roave/security-advisories": "dev-latest",
         "squizlabs/php_codesniffer": "^4.0",
