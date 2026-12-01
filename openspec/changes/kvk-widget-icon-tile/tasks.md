@@ -1,0 +1,3 @@
+- [x] kvk.css: left title icon on a 32px subtle tile
+- [x] stylelint, vitest, eslint
+- [ ] checked live by the kvk-demo compdiff job (kvk/Dashboard)
