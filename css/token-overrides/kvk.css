@@ -757,3 +757,15 @@ body#body-login {
 	font-size: 15px !important;
 	color: var(--kvk-basis-heading-color) !important;
 }
+
+/* WIDGETS ON THE PAGE GROUND (board kvk/LpStart, "Nieuws van KVK" and
+   "Werkinstructies"): a borderless widget's title starts at the card edge and
+   stands 14px above its items, as the boards head a section; the news cards
+   close on the set's 4px highlight line. */
+:is(#content, #content-vue) .cn-widget-wrapper.cn-widget-wrapper--borderless > .cn-widget-wrapper__header {
+	padding: 0 0 14px !important;
+}
+
+#launchpad-app {
+	--launchpad-announcement-card-accent: var(--kvk-basis-color-highlight-border-default);
+}
