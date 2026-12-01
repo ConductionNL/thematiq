@@ -1410,3 +1410,17 @@ dialog.thematiq-menu-settings label.thematiq-menu-settings__inline-radio {
 	gap: 10px;
 	cursor: pointer;
 }
+
+/* What people may change (REQ-TQPP-004): one row per personal key, its name and the choice. */
+.thematiq-menu-settings__policy .thematiq-menu-settings__field {
+	flex-direction: row;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.thematiq-menu-settings__policy select {
+	min-width: 220px;
+	min-height: 44px;
+	margin: 0;
+}
