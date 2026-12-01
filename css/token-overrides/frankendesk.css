@@ -47,8 +47,11 @@
      the "or" divider, the SSO button first in violet and the password button
      outlined, the parts of the workplace as tiles under it;
    - the navigation: 4px rows, grey count blocks, the seam above its foot;
-   - the dark mode of the SignInDark board: page #1c1c24, card #24242e,
-     field #2d2d39, links, seam and focus #b4b1f7, the button still violet.
+   - the dark mode of the SignInDark board: page #1b1b23, card #25252f,
+     field #2f303d, hairline #3a3a4c, links, seam and focus #bec5f0, the
+     button still violet (La Suite's contextual roles, design-system #1297);
+   - La Suite's roles on every board: muted text #69697d, counters as 22px
+     pills, the data grid head 12px medium without a fill, the focus ring.
 
    Every colour is a `--frankendesk-workplace-*` value set once per scheme
    below. The light values sit on `:root`, under the dark scopes of the La
@@ -56,12 +59,12 @@
    outrank both those and the generated dark file, which loads after this
    one with the same scopes (as css/token-overrides/zuiddrecht.css does).
    Contrast, measured in tests/vitest/frankendeskWorkplace.spec.js:
-   light muted #6b6b80 4.74:1 on the ground and 5.20:1 on a card, link
-   #4844ad 7.76:1 on a card; dark muted #a9a9bd 7.33:1 on the page and
-   6.66:1 on the card, link #b4b1f7 7.74:1 on the card, white on the violet
-   button 7.76:1. The board's dark field edge (#6c6c82) measured 2.66:1 on
+   light muted #69697d 4.89:1 on the ground and 5.36:1 on a card, link
+   #4844ad 7.76:1 on a card; dark muted #a9a9bf 7.42:1 on the page and
+   6.58:1 on the card, link #bec5f0 8.98:1 on the card, white on the violet
+   button 7.76:1. The board's dark field edge (#69697d) measures 2.43:1 on
    the field, under the 3:1 a control's edge needs; it is #7c7c93 here
-   (3.34:1).
+   (3.20:1).
    ================================================================ */
 
 /* THE ILLUSTRATION ON THE PAGE GROUND (lane FX, Ruben 1 Dec 2026): the
@@ -98,8 +101,8 @@
 	--frankendesk-workplace-line: #e2e2ea;
 	--frankendesk-workplace-ink: #1b1b23;
 	--frankendesk-workplace-text: #303040;
-	--frankendesk-workplace-muted: #6b6b80;
-	--frankendesk-workplace-subtle: #75758a;
+	--frankendesk-workplace-muted: #69697d;
+	--frankendesk-workplace-subtle: #69697d;
 	--frankendesk-workplace-link: #4844ad;
 	--frankendesk-workplace-link-hover: #36347d;
 	--frankendesk-workplace-hover: #f0f0f3;
@@ -149,33 +152,33 @@
 		body:not([data-theme-light]):not([data-theme-dark]):not(
 			[data-theme-light-highcontrast]
 		):not([data-theme-dark-highcontrast]) {
-		--frankendesk-workplace-ground: #1c1c24;
+		--frankendesk-workplace-ground: #1b1b23;
 		--thematiq-page-watermark-image: url('../img/illustrations/europe_opensource-tone-dark.svg');
-		--frankendesk-workplace-card: #24242e;
-		--frankendesk-workplace-field: #2d2d39;
+		--frankendesk-workplace-card: #25252f;
+		--frankendesk-workplace-field: #2f303d;
 		--frankendesk-workplace-field-edge: #7c7c93;
 		--frankendesk-workplace-control-edge: #7c7c93;
-		--frankendesk-workplace-line: #3b3b4a;
+		--frankendesk-workplace-line: #3a3a4c;
 		--frankendesk-workplace-ink: #f7f7fb;
 		--frankendesk-workplace-text: #e4e4ec;
-		--frankendesk-workplace-muted: #a9a9bd;
-		--frankendesk-workplace-subtle: #a9a9bd;
-		--frankendesk-workplace-link: #b4b1f7;
-		--frankendesk-workplace-link-hover: #d0cefa;
-		--frankendesk-workplace-hover: #2d2d39;
-		--frankendesk-workplace-chip: #3b3b4a;
+		--frankendesk-workplace-muted: #a9a9bf;
+		--frankendesk-workplace-subtle: #a9a9bf;
+		--frankendesk-workplace-link: #bec5f0;
+		--frankendesk-workplace-link-hover: #ced3f1;
+		--frankendesk-workplace-hover: #2f303d;
+		--frankendesk-workplace-chip: #3a3a4c;
 		--frankendesk-workplace-chip-text: #e4e4ec;
 		--frankendesk-workplace-active: #33316b;
-		--frankendesk-workplace-seam: rgba(180, 177, 247, 0.5);
+		--frankendesk-workplace-seam: rgba(190, 197, 240, 0.5);
 		--frankendesk-workplace-shadow: rgba(0, 0, 0, 0.3);
-		--lasuite--contextuals--background--surface--tertiary: #1c1c24;
-		--lasuite--contextuals--background--surface--primary: #24242e;
-		--lasuite--contextuals--border--surface--primary: #3b3b4a;
-		--nldesign-component-content-surface-background-color: #1c1c24;
-		--nldesign-component-login-box-border-color: #3b3b4a;
-		--nldesign-color-link: #b4b1f7;
-		--nldesign-color-link-hover: #d0cefa;
-		--nldesign-focus-ring-color: #b4b1f7;
+		--lasuite--contextuals--background--surface--tertiary: #1b1b23;
+		--lasuite--contextuals--background--surface--primary: #25252f;
+		--lasuite--contextuals--border--surface--primary: #3a3a4c;
+		--nldesign-component-content-surface-background-color: #1b1b23;
+		--nldesign-component-login-box-border-color: #3a3a4c;
+		--nldesign-color-link: #bec5f0;
+		--nldesign-color-link-hover: #ced3f1;
+		--nldesign-focus-ring-color: #bec5f0;
 		--nldesign-login-watermark-opacity: 0.06;
 		/* The La Suite bridge pins the light primary tint with !important and
 		 * keeps it in the dark: the quick-add circle and the avatar showed as
@@ -185,51 +188,51 @@
 		--color-primary-element-light-text: #d0cefa !important;
 		/* The workplace layout paints the top bar and the content panel with
 		 * Nextcloud's main background, #171717 in the dark. The board's card
-		 * is #24242e: this scope only, so the light scheme keeps Nextcloud's. */
-		--color-main-background: #24242e;
-		--color-main-background-rgb: 36, 36, 46;
-		--color-main-background-translucent: rgba(36, 36, 46, 0.97);
-		--color-main-background-blur: rgba(36, 36, 46, 0.8);
+		 * is #25252f: this scope only, so the light scheme keeps Nextcloud's. */
+		--color-main-background: #25252f;
+		--color-main-background-rgb: 37, 37, 47;
+		--color-main-background-translucent: rgba(37, 37, 47, 0.97);
+		--color-main-background-blur: rgba(37, 37, 47, 0.8);
 	}
 }
 
 :root body[data-theme-dark],
 :root body[data-themes*='dark'] {
-	--frankendesk-workplace-ground: #1c1c24;
+	--frankendesk-workplace-ground: #1b1b23;
 	--thematiq-page-watermark-image: url('../img/illustrations/europe_opensource-tone-dark.svg');
-	--frankendesk-workplace-card: #24242e;
-	--frankendesk-workplace-field: #2d2d39;
+	--frankendesk-workplace-card: #25252f;
+	--frankendesk-workplace-field: #2f303d;
 	--frankendesk-workplace-field-edge: #7c7c93;
 	--frankendesk-workplace-control-edge: #7c7c93;
-	--frankendesk-workplace-line: #3b3b4a;
+	--frankendesk-workplace-line: #3a3a4c;
 	--frankendesk-workplace-ink: #f7f7fb;
 	--frankendesk-workplace-text: #e4e4ec;
-	--frankendesk-workplace-muted: #a9a9bd;
-	--frankendesk-workplace-subtle: #a9a9bd;
-	--frankendesk-workplace-link: #b4b1f7;
-	--frankendesk-workplace-link-hover: #d0cefa;
-	--frankendesk-workplace-hover: #2d2d39;
-	--frankendesk-workplace-chip: #3b3b4a;
+	--frankendesk-workplace-muted: #a9a9bf;
+	--frankendesk-workplace-subtle: #a9a9bf;
+	--frankendesk-workplace-link: #bec5f0;
+	--frankendesk-workplace-link-hover: #ced3f1;
+	--frankendesk-workplace-hover: #2f303d;
+	--frankendesk-workplace-chip: #3a3a4c;
 	--frankendesk-workplace-chip-text: #e4e4ec;
 	--frankendesk-workplace-active: #33316b;
-	--frankendesk-workplace-seam: rgba(180, 177, 247, 0.5);
+	--frankendesk-workplace-seam: rgba(190, 197, 240, 0.5);
 	--frankendesk-workplace-shadow: rgba(0, 0, 0, 0.3);
-	--lasuite--contextuals--background--surface--tertiary: #1c1c24;
-	--lasuite--contextuals--background--surface--primary: #24242e;
-	--lasuite--contextuals--border--surface--primary: #3b3b4a;
-	--nldesign-component-content-surface-background-color: #1c1c24;
-	--nldesign-component-login-box-border-color: #3b3b4a;
-	--nldesign-color-link: #b4b1f7;
-	--nldesign-color-link-hover: #d0cefa;
-	--nldesign-focus-ring-color: #b4b1f7;
+	--lasuite--contextuals--background--surface--tertiary: #1b1b23;
+	--lasuite--contextuals--background--surface--primary: #25252f;
+	--lasuite--contextuals--border--surface--primary: #3a3a4c;
+	--nldesign-component-content-surface-background-color: #1b1b23;
+	--nldesign-component-login-box-border-color: #3a3a4c;
+	--nldesign-color-link: #bec5f0;
+	--nldesign-color-link-hover: #ced3f1;
+	--nldesign-focus-ring-color: #bec5f0;
 	--nldesign-login-watermark-opacity: 0.06;
 	--color-primary-element-light: #33316b !important;
 	--color-primary-element-light-hover: #3d3b7d !important;
 	--color-primary-element-light-text: #d0cefa !important;
-	--color-main-background: #24242e;
-	--color-main-background-rgb: 36, 36, 46;
-	--color-main-background-translucent: rgba(36, 36, 46, 0.97);
-	--color-main-background-blur: rgba(36, 36, 46, 0.8);
+	--color-main-background: #25252f;
+	--color-main-background-rgb: 37, 37, 47;
+	--color-main-background-translucent: rgba(37, 37, 47, 0.97);
+	--color-main-background-blur: rgba(37, 37, 47, 0.8);
 }
 
 /* ---------------------------------------------------------------- */
@@ -456,8 +459,14 @@
 	color: var(--frankendesk-workplace-link);
 }
 
-:root body#body-login *:focus-visible {
-	outline-color: var(--frankendesk-workplace-link) !important;
+/* Focus, La Suite's ring on every link, button and field of every page (the
+ * boards' :focus-visible): no outline, a 1px gap in the card colour and a
+ * 3px ring in the link colour around it. */
+:root body :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+	outline: none !important;
+	box-shadow:
+		0 0 0 1px var(--frankendesk-workplace-card),
+		0 0 0 4px var(--frankendesk-workplace-link) !important;
 }
 
 /* ---------------------------------------------------------------- */
@@ -494,10 +503,16 @@
 }
 
 :is(#content, #content-vue) #app-navigation-vue .counter-bubble__counter {
-	border-radius: 4px !important;
+	box-sizing: border-box;
+	min-width: 22px;
+	height: 22px;
+	padding: 0 8px !important;
+	border-radius: 11px !important;
 	background-color: var(--frankendesk-workplace-chip) !important;
 	color: var(--frankendesk-workplace-chip-text) !important;
+	font-size: 12px !important;
 	font-weight: 500;
+	line-height: 22px;
 }
 
 /* An entry as board Sidebar draws it: 40px, 10px in from its edge, a 20px
@@ -749,16 +764,21 @@
 	letter-spacing: -0.01em;
 }
 
-/* The table as the board draws it (.f-th, .f-td): a quiet 13px medium head
- * in the subtle grey on the card's white, under a 1px line; cells 12px 14px,
- * each row under a 1px rule in the hover grey; the row title medium. */
+/* The table as the board draws it (.f-th, .f-td): La Suite's data grid head,
+ * 12px medium in the text colour with no fill of its own, under a 1px line;
+ * cells 12px 14px, each row under a 1px rule in the hover grey, the hover grey
+ * behind the row under the pointer; the row title medium. */
 #content #app-content-vue .cn-data-table thead th {
 	padding: 10px 14px !important;
 	border-bottom: 1px solid var(--frankendesk-workplace-line) !important;
-	background-color: var(--frankendesk-workplace-card) !important;
-	color: var(--frankendesk-workplace-subtle) !important;
-	font-size: 13px !important;
+	background-color: transparent !important;
+	color: var(--frankendesk-workplace-text) !important;
+	font-size: 12px !important;
 	font-weight: 500 !important;
+}
+
+#content #app-content-vue .cn-data-table tbody tr:hover > td {
+	background-color: var(--frankendesk-workplace-hover) !important;
 }
 
 #content #app-content-vue .cn-data-table tbody td {
