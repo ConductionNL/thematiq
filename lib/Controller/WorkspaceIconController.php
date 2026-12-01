@@ -66,7 +66,7 @@ class WorkspaceIconController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(settings: Admin::class)]
 	public function index(): JSONResponse {
-		$status          = $this->icons->status();
+		$status = $this->icons->status();
 		$status['names'] = $this->icons->fileNames();
 
 		return new JSONResponse($status);

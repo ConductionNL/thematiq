@@ -35,8 +35,8 @@ final class LoginWidgetWindow {
 	/**
 	 * Whether a date or moment lies before now; false when it is not one.
 	 *
-	 * @param mixed             $value The configured moment.
-	 * @param DateTimeImmutable $now   Now.
+	 * @param mixed $value The configured moment.
+	 * @param DateTimeImmutable $now Now.
 	 *
 	 * @return bool True when it has passed.
 	 *
@@ -50,8 +50,8 @@ final class LoginWidgetWindow {
 	/**
 	 * Whether a date or moment lies after now; false when it is not one.
 	 *
-	 * @param mixed             $value The configured moment.
-	 * @param DateTimeImmutable $now   Now.
+	 * @param mixed $value The configured moment.
+	 * @param DateTimeImmutable $now Now.
 	 *
 	 * @return bool True when it is still to come.
 	 *
@@ -65,8 +65,8 @@ final class LoginWidgetWindow {
 	/**
 	 * An ISO date (`2026-12-24`, read as the end or start of that day) or moment, or null.
 	 *
-	 * @param mixed $value    The configured value.
-	 * @param bool  $endOfDay Whether a bare date means its last second.
+	 * @param mixed $value The configured value.
+	 * @param bool $endOfDay Whether a bare date means its last second.
 	 *
 	 * @return DateTimeImmutable|null The moment.
 	 */

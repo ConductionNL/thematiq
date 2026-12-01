@@ -491,7 +491,7 @@ class AppMenuServiceTest extends TestCase {
 					'groups' => [
 						[
 							'title' => 'Apps',
-							'apps'  => [
+							'apps' => [
 								['id' => 'launchpad', 'title' => ['nl' => 'Intranet', 'en' => 'Intranet'], 'description' => 'nieuws'],
 								['id' => 'dossiq', 'title' => ''],
 								['id' => 'files', 'title' => str_repeat('x', 500)],
