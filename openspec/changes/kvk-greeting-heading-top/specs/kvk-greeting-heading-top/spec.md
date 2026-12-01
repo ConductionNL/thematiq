@@ -1,0 +1,14 @@
+## ADDED Requirements
+
+### Requirement: The kvk greeting heading sits at the board's height
+In the kvk set, launchpad's title widget in greeting-heading mode without figures MUST draw its text 10px lower than
+the centred default, so the greeting starts where board kvk/Dashboard draws it.
+
+#### Scenario: the KCC start page
+- GIVEN the kvk set and the kvk-boards seed's kcc page
+- WHEN esmee.vos opens her start page at 1440px
+- THEN the greeting heading's text top is 139px from the top of the page
+
+#### Scenario: a band with figures
+- GIVEN a title widget with figures (kvk/LpStart)
+- THEN its position is unchanged

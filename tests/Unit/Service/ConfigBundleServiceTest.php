@@ -16,6 +16,7 @@ namespace OCA\Thematiq\Tests\Unit\Service;
 use OCA\Thematiq\Capabilities;
 use OCA\Thematiq\Service\AppBrandLogoStore;
 use OCA\Thematiq\Service\AppBrandService;
+use OCA\Thematiq\Service\AppMenuPolicyBundle;
 use OCA\Thematiq\Service\AppThemingService;
 use OCA\Thematiq\Service\AssistantMarkService;
 use OCA\Thematiq\Service\BundleExtraSections;
@@ -281,7 +282,8 @@ class ConfigBundleServiceTest extends TestCase {
 						tokenSets: $this->tokenSetService,
 						logos: new AppBrandLogoStore(appData: $this->createMock(originalClassName: IAppData::class), sniffer: new ImageSniffer()),
 						urls: $this->createMock(originalClassName: IURLGenerator::class)
-					)
+					),
+					appMenu: new AppMenuPolicyBundle(config: $config)
 				),
 				lifecycle: new TokenLifecycleBundleSection(
 					ownTokens: $this->ownTokens,
@@ -1288,4 +1290,39 @@ class ConfigBundleServiceTest extends TestCase {
 		$this->assertSame(expected: 'ownTokens', actual: $result['errors'][0]['section']);
 		$this->assertSame(expected: [], actual: $this->ownTokens->list());
 	}//end testBadOwnTokenRefusesTheBundle()
+
+	/**
+	 * Scenario: a bundle carries the personal policy of the apps menu; a bad one refuses the bundle;
+	 * a bundle without the section leaves it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/apps-menu-personal-policy/specs/apps-menu-settings/spec.md#requirement-the-personal-policy-is-audited-and-can-be-seeded-req-tqpp-005
+	 */
+	public function testABundleCarriesTheAppMenuPolicy(): void {
+		$this->seedConfig();
+		$this->appConfig['menu.personalPolicy'] = '{"pinned":"additive","hidden":"additive"}';
+		$bundle = json_decode((string)json_encode($this->service->export()), true);
+		$this->assertSame(expected: ['pinned' => 'additive', 'hidden' => 'additive'], actual: $bundle['appMenu']['personalPolicy']);
+
+		unset($this->appConfig['menu.personalPolicy']);
+		$result = $this->service->import(bundle: $bundle, dryRun: false);
+		$this->assertTrue(condition: $result['valid'], message: json_encode($result['errors'] ?? []));
+		$this->assertSame(expected: '{"hidden":"additive","pinned":"additive"}', actual: $this->appConfig['menu.personalPolicy']);
+
+		$bad = $bundle;
+		$bad['appMenu']['personalPolicy'] = ['showCreateRow' => 'additive'];
+		$this->appConfig['menu.personalPolicy'] = '{"order":"fixed"}';
+		$result = $this->service->import(bundle: $bad, dryRun: false);
+		$this->assertFalse(condition: $result['valid']);
+		$this->assertSame(expected: 'appMenu', actual: $result['errors'][0]['section']);
+		$this->assertSame(expected: '{"order":"fixed"}', actual: $this->appConfig['menu.personalPolicy']);
+
+		unset($bundle['appMenu']);
+		$this->assertTrue(condition: $this->service->import(bundle: $bundle, dryRun: false)['valid']);
+		$this->assertSame(expected: '{"order":"fixed"}', actual: $this->appConfig['menu.personalPolicy']);
+
+		$this->appConfig['menu.personalPolicy'] = '{}';
+		$this->assertEquals(expected: (object)[], actual: $this->service->export()['appMenu']['personalPolicy']);
+	}//end testABundleCarriesTheAppMenuPolicy()
 }//end class

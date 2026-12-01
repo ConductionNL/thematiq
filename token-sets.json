@@ -1826,6 +1826,113 @@
 			"workplace_bar_logo": "wordmark",
 			"navigation_width": 264
 		},
+		"app_menu": {
+			"groups": [
+				{
+					"title": {
+						"nl": "Werk",
+						"en": "Work"
+					},
+					"apps": [
+						{
+							"id": "launchpad",
+							"description": {
+								"nl": "nieuws en mijn werk",
+								"en": "news and my work"
+							}
+						},
+						{
+							"id": "dossiq",
+							"description": {
+								"nl": "zaken Handelsregister",
+								"en": "Business Register cases"
+							}
+						},
+						{
+							"id": "pipelinq",
+							"description": {
+								"nl": "klantcontact KCC",
+								"en": "customer contact centre"
+							}
+						},
+						{
+							"id": "files",
+							"description": {
+								"nl": "documenten en dossiers",
+								"en": "documents and files"
+							}
+						},
+						{
+							"id": "calendar",
+							"description": {
+								"nl": "afspraken en spreekuren",
+								"en": "appointments and consultations"
+							}
+						},
+						{
+							"id": "mail",
+							"description": {
+								"nl": "postbus Handelsregister",
+								"en": "Business Register mailbox"
+							}
+						},
+						{
+							"id": "spreed",
+							"description": {
+								"nl": "overleg met je team",
+								"en": "talk with your team"
+							}
+						},
+						{
+							"id": "learniq",
+							"description": {
+								"nl": "learniq, procedures",
+								"en": "learniq, procedures"
+							}
+						},
+						{
+							"id": "decidiq",
+							"description": {
+								"nl": "decidiq, weigeringen",
+								"en": "decidiq, refusals"
+							}
+						},
+						{
+							"id": "thematiq",
+							"description": {
+								"nl": "thematiq, huisstijl",
+								"en": "thematiq, house style"
+							}
+						},
+						{
+							"id": "contacts",
+							"description": {
+								"nl": "collega's en kantoren",
+								"en": "colleagues and offices"
+							}
+						}
+					]
+				}
+			],
+			"hint": {
+				"nl": "Sleep een app naar de bovenbalk om hem vast te zetten",
+				"en": "Drag an app to the top bar to pin it"
+			},
+			"hint_place": "title",
+			"external_title": {
+				"nl": "KVK-systemen",
+				"en": "KVK systems"
+			},
+			"external_open": true,
+			"settings_label": {
+				"nl": "Appmenu instellen",
+				"en": "Set up the apps menu"
+			},
+			"count": {
+				"nl": "{apps} apps, {systems} systemen",
+				"en": "{apps} apps, {systems} systems"
+			}
+		},
 		"login": {
 			"title": {
 				"nl": "Inloggen op de werkplek",
