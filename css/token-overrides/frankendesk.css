@@ -635,10 +635,13 @@
 
 /* The seam above the navigation's foot (Help, Settings), as board Sidebar
  * draws it: 2px dashed in the violet at 35%, 12px clear above and under it,
- * 10px in from the sides of the rows. */
+ * 10px in from the sides of the rows. NcAppNavigation renders the top region
+ * (`.app-navigation__body`, the create button), then the main list
+ * (`.app-navigation__list`), then the footer slot: the seam belongs to the
+ * first footer block after the list, not under the create button. */
 :is(#content, #content-vue)
 	#app-navigation-vue
-	.app-navigation__body
+	.app-navigation__list
 	+ :not(:empty)::before {
 	content: '';
 	display: block;
@@ -667,6 +670,40 @@
 	:is(.app-navigation__body, .app-navigation-list)
 	> .app-navigation-caption:first-child {
 	margin-top: 0;
+}
+
+/* The navigation's insets as board Sidebar draws them: the panel pads 20px
+ * 14px, so the create button and every row stand 14px in from the panel's
+ * sides, the button 20px from its top and 22px above the first row; rows
+ * follow each other with only their own 2px (no list gap); a caption's words
+ * start 10px into the row column, level with the rows' icons. */
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	.cn-app-nav__primary-action {
+	box-sizing: border-box;
+	width: 100%;
+	padding: 20px 14px 14px !important;
+}
+
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	:is(.app-navigation__list, .cn-app-nav__footer-list) {
+	gap: 0 !important;
+	padding: 8px 14px !important;
+}
+
+/* The foot opens with the seam's own 12px, not the list's 8px. */
+:root :is(#content, #content-vue) #app-navigation-vue .cn-app-nav__footer-list {
+	padding-top: 0 !important;
+}
+
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	.app-navigation-caption__name {
+	padding-inline: 10px 0 !important;
 }
 
 /* The widgets: flat white cards with a hairline, 4px corners, no shadow
