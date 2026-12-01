@@ -1022,7 +1022,7 @@ body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-sso]:not(#hea
 	font-weight: 500 !important;
 }
 
-body#body-login:not(#x):not(#y) .guest-box.login-box:not(#header) .login-form button[type='submit'] {
+body#body-login:not(#x):not(#y):not(#z) .login-form :is(button[type='submit'], [data-login-form-submit]) {
 	--nldesign-color-on-surface: var(--kvk-basis-color-action-1-color-default);
 
 	height: 50px !important;
@@ -1035,13 +1035,13 @@ body#body-login:not(#x):not(#y) .guest-box.login-box:not(#header) .login-form bu
 	font-weight: 500 !important;
 }
 
-body#body-login:not(#x):not(#y) .guest-box.login-box:not(#header) .login-form button[type='submit']:hover {
+body#body-login:not(#x):not(#y):not(#z) .login-form :is(button[type='submit'], [data-login-form-submit]):hover {
 	border-color: var(--kvk-basis-color-action-1-border-hover) !important;
 	background-color: var(--kvk-basis-color-action-1-bg-subtle) !important;
 	color: var(--kvk-basis-color-action-1-color-hover) !important;
 }
 
-body#body-login:not(#x):not(#y) .guest-box.login-box:not(#header) .login-form button[type='submit'] .button-vue__text {
+body#body-login:not(#x):not(#y):not(#z) .login-form :is(button[type='submit'], [data-login-form-submit]) .button-vue__text {
 	color: inherit !important;
 	font-weight: 500 !important;
 }
