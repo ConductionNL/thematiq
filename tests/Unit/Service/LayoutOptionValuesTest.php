@@ -43,9 +43,9 @@ class LayoutOptionValuesTest extends TestCase {
 			}
 		}
 
-		// Recorded on the code before the split, re-recorded when brand_stripe_edge joined the keys;
+		// Recorded on the code before the split, re-recorded when brand_stripe_edge and then workplace_bar_logo joined the keys;
 		// the message shows a slice when it fails.
-		$this->assertSame(expected: '3486adfc8c3e255a', actual: substr(hash('sha256', implode("\n", $out)), 0, 16), message: implode("\n", array_slice($out, 40, 20)));
+		$this->assertSame(expected: '2d258171020a8821', actual: substr(hash('sha256', implode("\n", $out)), 0, 16), message: implode("\n", array_slice($out, 40, 20)));
 	}//end testWhatEachOptionAccepts()
 
 	/**
@@ -77,6 +77,7 @@ class LayoutOptionValuesTest extends TestCase {
 				LayoutOptionValues::LOGIN_WATERMARK_KEY => '0',
 				LayoutOptionValues::HEADER_STYLE_KEY => 'workplace',
 				LayoutOptionValues::BRAND_STRIPE_EDGE_KEY => '',
+				LayoutOptionValues::WORKPLACE_BAR_LOGO_KEY => '',
 			],
 			actual: $resolved
 		);

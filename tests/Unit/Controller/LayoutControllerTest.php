@@ -149,6 +149,7 @@ class LayoutControllerTest extends TestCase {
 				'loginWatermark' => '',
 				'headerStyle' => '',
 				'brandStripeEdge' => '',
+				'workplaceBarLogo' => '',
 				'resolved' => [
 					'workplaceLayout' => 'default',
 					'brandStripe' => false,
@@ -158,6 +159,7 @@ class LayoutControllerTest extends TestCase {
 					'loginWatermark' => true,
 					'headerStyle' => 'default',
 					'brandStripeEdge' => 'bottom',
+					'workplaceBarLogo' => 'emblem',
 				],
 			],
 			actual: $response->getData()
@@ -191,6 +193,7 @@ class LayoutControllerTest extends TestCase {
 				'loginWatermark' => true,
 				'headerStyle' => 'default',
 				'brandStripeEdge' => 'bottom',
+				'workplaceBarLogo' => 'emblem',
 			],
 			actual: $response->getData()['resolved']
 		);
@@ -216,6 +219,7 @@ class LayoutControllerTest extends TestCase {
 				'loginWatermark' => '0',
 				'headerStyle' => 'workplace',
 				'brandStripeEdge' => 'top',
+				'workplaceBarLogo' => 'wordmark',
 			]
 		);
 
@@ -226,6 +230,7 @@ class LayoutControllerTest extends TestCase {
 		$this->assertSame(expected: '0', actual: $this->stored['login_watermark']);
 		$this->assertSame(expected: 'workplace', actual: $this->stored['header_style']);
 		$this->assertSame(expected: 'top', actual: $this->stored['brand_stripe_edge']);
+		$this->assertSame(expected: 'wordmark', actual: $this->stored['workplace_bar_logo']);
 		$this->assertSame(
 			expected: [
 				'workplaceLayout' => 'light',
@@ -236,6 +241,7 @@ class LayoutControllerTest extends TestCase {
 				'loginWatermark' => false,
 				'headerStyle' => 'workplace',
 				'brandStripeEdge' => 'top',
+				'workplaceBarLogo' => 'wordmark',
 			],
 			actual: $response->getData()['resolved']
 		);
@@ -247,6 +253,7 @@ class LayoutControllerTest extends TestCase {
 				['action' => 'toggle_changed', 'context' => ['key' => 'login_watermark', 'old' => '', 'new' => '0']],
 				['action' => 'toggle_changed', 'context' => ['key' => 'header_style', 'old' => '', 'new' => 'workplace']],
 				['action' => 'toggle_changed', 'context' => ['key' => 'brand_stripe_edge', 'old' => '', 'new' => 'top']],
+				['action' => 'toggle_changed', 'context' => ['key' => 'workplace_bar_logo', 'old' => '', 'new' => 'wordmark']],
 			],
 			actual: $this->audit
 		);
@@ -345,6 +352,7 @@ class LayoutControllerTest extends TestCase {
 			'a watermark that is not a flag' => ['', '', ['loginWatermark' => 'yes']],
 			'an unknown header style' => ['', '', ['headerStyle' => 'dark']],
 			'an unknown stripe edge' => ['', '', ['brandStripeEdge' => 'left']],
+			'an unknown bar logo' => ['', '', ['workplaceBarLogo' => 'banner']],
 		];
 	}//end unknownValueProvider()
 

@@ -201,6 +201,35 @@ describe('the brand stripe edge', () => {
 	})
 })
 
+describe('the workplace bar logo', () => {
+	const brandEmblems = [
+		'body:not(#body-login) #header .thematiq-brand__emblem',
+		'body:not(#body-login) #header .cn-brand-bar__emblem',
+	]
+
+	it('the wordmark: hides both emblems and draws the theming header logo, never cropped', () => {
+		const sheet = rules('css/header-bar-logo-wordmark.css')
+		const hide = sheet.find((rule) => rule.selector.includes('__emblem'))
+		brandEmblems.forEach((selector) => expect(hide.selector).toContain(selector))
+		expect(hide.decls.display).toEqual({ value: 'none', important: true })
+		const logo = sheet.find((rule) => rule.selector.includes('a.thematiq-brand::before') && !rule.selector.includes('rtl'))
+		expect(logo.selector).toContain('.cn-brand-bar__brand::before')
+		expect(logo.decls['background-image'].value).toMatch(/^var\(--image-logoheader, var\(--image-logo/)
+		expect(logo.decls['background-size'].value).toMatch(/^contain,/)
+	})
+
+	it('the wordmark sheet holds no colour literal', () => {
+		expect(read('css/header-bar-logo-wordmark.css')).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(/i)
+	})
+
+	it('none: hides both emblems and draws nothing in their place', () => {
+		const sheet = rules('css/header-bar-logo-none.css')
+		expect(sheet).toHaveLength(1)
+		brandEmblems.forEach((selector) => expect(sheet[0].selector).toContain(selector))
+		expect(read('css/header-bar-logo-none.css')).not.toMatch(/::before/)
+	})
+})
+
 describe('the login watermark switch', () => {
 	it('off: takes the mark off the pseudo-element the layout sheet draws it on', () => {
 		const layout = rules('css/workplace-layout.css')
@@ -223,7 +252,7 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 		const systems = JSON.parse(read('design-systems.json'))
 		const listed = systems.flatMap((system) =>
 			(system.stylesheets || []).filter((sheet) =>
-				/navigation-width|navigation-active-soft|brand-stripe-(header|login)-only|brand-stripe-top|login-watermark-off|header-workplace|header-hairline/.test(
+				/navigation-width|navigation-active-soft|brand-stripe-(header|login)-only|brand-stripe-top|login-watermark-off|header-workplace|header-hairline|header-bar-logo/.test(
 					sheet,
 				),
 			),
@@ -242,7 +271,8 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 						|| entry.layout.brand_stripe_placement !== undefined
 						|| entry.layout.login_watermark !== undefined
 						|| entry.layout.header_style !== undefined
-						|| entry.layout.brand_stripe_edge !== undefined),
+						|| entry.layout.brand_stripe_edge !== undefined
+						|| entry.layout.workplace_bar_logo !== undefined),
 			)
 			.map((entry) => [entry.id, entry.layout])
 		expect(naming).toEqual([
@@ -283,6 +313,7 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 					header_style: 'workplace',
 					brand_stripe: true,
 					brand_stripe_edge: 'top',
+					workplace_bar_logo: 'wordmark',
 				},
 			],
 			[

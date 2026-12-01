@@ -55,6 +55,10 @@ function sheetsFor(layout, app) {
 		if (layout.header_style === 'hairline') {
 			files.push('header-hairline')
 		}
+		if (['workplace', 'hairline'].includes(layout.header_style)
+			&& ['wordmark', 'none'].includes(layout.workplace_bar_logo)) {
+			files.push('header-bar-logo-' + layout.workplace_bar_logo)
+		}
 	}
 	if (layout.brand_stripe === true) {
 		files.push('brand-stripe')

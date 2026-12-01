@@ -1859,6 +1859,7 @@ class CssInjectionServiceTest extends TestCase {
 				'loginWatermark' => true,
 				'headerStyle' => 'default',
 				'brandStripeEdge' => 'bottom',
+				'workplaceBarLogo' => 'emblem',
 			],
 			actual: $manifest['layout']
 		);
