@@ -174,10 +174,17 @@
 	vertical-align: top;
 }
 
-/* THE GREETING ON THE PAGE GROUND (board kvk/Dashboard): the date line at
-   15px in the muted text colour, then the greeting as a 40px heading in the
-   heading face and colour. Only a ground header (`content.ground`) takes it;
-   the plain greeting bands of kvk/LpStart and kvk/LpTeamLead keep theirs. */
+/* THE GREETING AS THE HEADING (board kvk/Dashboard): the date line at 15px
+   in the muted text colour, then the greeting as a 40px heading in the
+   heading face and colour. Launchpad draws it with its title widget in
+   greeting mode (`heading: 'greeting'`, which sets the 40px itself), the
+   library with a ground header. The plain greeting bands of kvk/LpStart and
+   kvk/LpTeamLead are neither and keep theirs. */
+#app-content-vue .lp-title-widget--greeting-heading .lp-title-widget__title {
+	font-family: var(--kvk-basis-heading-font-family) !important;
+	color: var(--kvk-basis-heading-color) !important;
+}
+
 #app-content-vue
 	.cn-header-widget--ground:not(.cn-header-widget--greeting-line)
 	.cn-header-widget__title {

@@ -10,3 +10,8 @@ colour, on the page ground. The header widget's ground look draws a 32px heading
   `--color-text-maxcontrast`.
 - The kvk set only. The plain greeting bands (LpStart, LpTeamLead) are not ground headers and keep theirs; Zuiddrecht's
   own ground rule (32px) is untouched.
+
+## Follow-up (launchpad title widget)
+Launchpad converts a ground header into its title widget, so the KCC page draws the greeting with
+`.lp-title-widget--greeting-heading` (launchpad `heading: 'greeting'`, which sets 40px itself). kvk.css gives that heading
+the set's heading face and colour as well.
