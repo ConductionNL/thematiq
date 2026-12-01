@@ -1,0 +1,3 @@
+- [x] kvk.css: header link colour action-2; on ground-header pages 18px titles and a chevron after header links
+- [x] stylelint, vitest, eslint
+- [ ] checked live by the kvk-demo compdiff job (kvk/Dashboard)
