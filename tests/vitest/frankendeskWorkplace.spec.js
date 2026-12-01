@@ -19,6 +19,7 @@
  *
  * @spec openspec/specs/workplace-layout/spec.md
  * @spec openspec/changes/frankendesk-text-face/specs/frankendesk-token-set/spec.md
+ * @spec openspec/changes/frankendesk-card-title-weight/specs/frankendesk-token-set/spec.md
  */
 
 import fs from 'node:fs'
@@ -227,5 +228,20 @@ describe('the La Frankendesk text face', () => {
 		expect(stack).not.toBeNull()
 		expect(stack.split(',')[0].trim()).toBe('Inter')
 		expect(stack).not.toMatch(/marianne/i)
+	})
+})
+
+describe('the La Frankendesk widget title', () => {
+	it('takes its weight from the card heading token', () => {
+		let weight = null
+		CSS.walkRules((rule) => {
+			if (!rule.selector.includes('.cn-widget-wrapper__title')) {
+				return
+			}
+			rule.walkDecls('font-weight', (decl) => {
+				weight = decl.value
+			})
+		})
+		expect(weight).toMatch(/^var\(--frankendesk-card-heading-weight\b/)
 	})
 })

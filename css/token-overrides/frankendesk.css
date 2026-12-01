@@ -473,3 +473,11 @@
 	border-top: 0 !important;
 	background: transparent !important;
 }
+
+/* The widget title as the boards draw it: semibold with the slight negative
+ * tracking of the board's headings, where the shared wrapper sets bold. The
+ * weight is the set's own card heading token. */
+:is(#content, #content-vue) .cn-widget-wrapper .cn-widget-wrapper__title {
+	font-weight: var(--frankendesk-card-heading-weight, 600) !important;
+	letter-spacing: -0.01em;
+}
