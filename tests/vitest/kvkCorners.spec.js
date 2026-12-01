@@ -51,7 +51,7 @@ describe('the KVK corners', () => {
 	it('squares KPI tiles; the widget cards are squared by the widget style', () => {
 		expect(block('body')).toMatch(/--cn-kpi-radius: 0px;/)
 		expect(sheet).toMatch(
-			/\.cn-widget-wrapper[\s\S]*?border-radius: 0 !important;/,
+			/\.cn-widget-wrapper[\s\S]*?border-radius: var\(--cn-widget-radius, 0\) !important;/,
 		)
 	})
 

@@ -56,16 +56,34 @@
  * Corners of every other card are lane TQ's (radius tokens); this block only
  * draws what the widget card adds. Every colour is a token of the set, so the
  * generated dark variant keeps up. A chromeless widget draws no card here
- * either: the surface around it already did. */
+ * either: the surface around it already did. One placement can change its own
+ * line, corners and title size through the widget's `--cn-widget-*` properties
+ * (CnWidgetWrapper `styleConfig.cssVars`), e.g. a red line on "Termijnen in
+ * gevaar" or a hairline, 8px card on "Team vandaag" (board kvk/LpTeamLead);
+ * unset, the defaults below hold. */
 :is(#content, #content-vue)
 	.cn-widget-wrapper:not(.cn-widget-wrapper--chromeless):not(
 		.cn-widget-wrapper--borderless
 	) {
 	border: 1px solid var(--color-border) !important;
-	border-top: 4px solid var(--kvk-basis-color-highlight-border-default) !important;
-	border-radius: 0 !important;
+	border-top: var(--cn-widget-accent-width, 4px) solid
+		var(--cn-widget-accent-color, var(--kvk-basis-color-highlight-border-default)) !important;
+	border-radius: var(--cn-widget-radius, 0) !important;
 	background-color: var(--color-main-background) !important;
 	box-shadow: none !important;
+}
+
+/* The card body runs 22px in from the card's sides and closes 8px above its
+   foot, as the boards pad a widget card (padding 20px 22px 8px; compdiff on
+   kvk/Dashboard measured the text 4px further out and the foot 4px taller).
+   The library pads the body 16px and its list rows indent another 2px, so the
+   set pads 20px inline and 12px at the end. Cards that draw no body padding
+   (chromeless, borderless, flush, a table) keep none. */
+:is(#content, #content-vue)
+	.cn-widget-wrapper:not(.cn-widget-wrapper--chromeless, .cn-widget-wrapper--borderless, .cn-widget-wrapper--flush)
+	> .cn-widget-wrapper__content:not(:has(> .cn-table-container, > .cn-widget-object-table)) {
+	padding-inline: 20px;
+	padding-block-end: 12px;
 }
 
 :is(#content, #content-vue) .cn-widget-wrapper > .cn-widget-wrapper__header {
@@ -76,7 +94,7 @@
 
 #app-content-vue .cn-widget-wrapper .cn-widget-wrapper__title {
 	font-family: var(--kvk-basis-heading-font-family) !important;
-	font-size: 20px !important;
+	font-size: var(--cn-widget-title-size, 20px) !important;
 	font-weight: 700 !important;
 	line-height: 1.2;
 	color: var(--kvk-basis-heading-color) !important;
@@ -86,9 +104,54 @@
 	color: var(--kvk-basis-heading-color);
 }
 
+/* A card's own title icon (launchpad `content.titleIcon`, board kvk/Dashboard):
+   an 18px glyph in the heading colour on a 32px tile in the subtle accent
+   fill, 4px corners, 10px before the title (the header gap is 8px). */
+#app-content-vue .cn-widget-wrapper .cn-widget-wrapper__title-icon:first-child {
+	box-sizing: border-box;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	margin-inline: 0 2px;
+	border-radius: 4px;
+	background-color: var(--kvk-basis-color-accent-1-bg-subtle);
+	color: var(--kvk-basis-heading-color);
+}
+
 #content #app-content-vue .cn-widget-wrapper .cn-widget-wrapper__header-link {
 	font-size: 14px;
 	font-weight: 500;
+	color: var(--kvk-basis-color-action-2-color-default);
+}
+
+/* THE NEXTCLOUD DASHBOARD CARDS (board kvk/Dashboard): the page that greets on
+   the page ground draws its card titles at 18px, not 20px, and closes each
+   header link on a 14px chevron in the action colour. Scoped to a launchpad
+   page holding a ground header, so kvk/LpStart and kvk/LpTeamLead keep 20px
+   titles and plain links. */
+#launchpad-app:has(.cn-header-widget--ground) .cn-widget-wrapper {
+	--cn-widget-title-size: 18px;
+}
+
+#launchpad-app:has(.cn-header-widget--ground)
+	.cn-widget-wrapper
+	.cn-widget-wrapper__header-link:not(.cn-widget-wrapper__header-link--footer) {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 0;
+}
+
+#launchpad-app:has(.cn-header-widget--ground)
+	.cn-widget-wrapper
+	.cn-widget-wrapper__header-link:not(.cn-widget-wrapper__header-link--footer)::after {
+	content: '';
+	flex: none;
+	width: 14px;
+	height: 14px;
+	background-color: var(--kvk-basis-color-action-1-color-default);
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z'/%3E%3C/svg%3E")
+		center / contain no-repeat;
 }
 
 /* THE GREETING ON THE PAGE GROUND (board kvk/Dashboard): the date line at
