@@ -464,7 +464,9 @@ describe('the La Frankendesk greeting band', () => {
 	}
 
 	it('draws the band white under a 1px line', () => {
-		const band = decls('.grid-stack-item:has(.lp-title-widget__figures) > .grid-stack-item-content')
+		const band = decls(
+			'.grid-stack-item:has(.lp-title-widget__figures) > .grid-stack-item-content',
+		)
 		expect(band.background).toBe('var(--frankendesk-workplace-card)')
 		expect(band['border-bottom']).toBe(
 			'1px solid var(--frankendesk-workplace-line)',
@@ -472,12 +474,38 @@ describe('the La Frankendesk greeting band', () => {
 	})
 
 	it('sets the greeting 32px and the figure tiles as the board', () => {
-		expect(decls('.lp-title-widget:has(.lp-title-widget__figures)')['--lp-title-greeting-size']).toBe('32px')
+		expect(
+			decls('.lp-title-widget:has(.lp-title-widget__figures)')[
+				'--lp-title-greeting-size'
+			],
+		).toBe('32px')
 		const figures = decls('#app-content-vue .lp-title-widget__figures')
 		expect(figures['--cn-header-figure-radius']).toBe('4px')
 		expect(figures['--cn-header-figure-value-size']).toBe('26px')
 		expect(figures['--cn-header-figure-value-color']).toBe(
 			'var(--frankendesk-workplace-link)',
 		)
+	})
+})
+
+describe('the La Frankendesk navigation create button', () => {
+	it('is 40px, violet, with white 15px words', () => {
+		const out = {}
+		CSS.walkRules((rule) => {
+			if (
+				rule.selector
+					.replace(/\s+/g, ' ')
+					.trim()
+					.endsWith('.cn-app-nav__primary-action .button-vue')
+			) {
+				rule.walkDecls((decl) => {
+					out[decl.prop] = decl.value
+				})
+			}
+		})
+		expect(out.height).toBe('40px')
+		expect(out['font-size']).toBe('15px')
+		expect(out['background-color']).toBe('var(--frankendesk-workplace-button)')
+		expect(out.color).toBe('var(--frankendesk-workplace-button-text)')
 	})
 })
