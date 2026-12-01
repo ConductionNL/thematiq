@@ -121,7 +121,7 @@ Only while the brand stripe is on the top bar. **Bottom edge** is how the stripe
 
 **Setting:** `thematiq:workplace_bar_logo` (`emblem`, `wordmark`, `none`, or not set)
 
-Only with a workplace top bar (`header_style` `workplace` or `hairline`). **Emblem** is how the brand block has always been drawn and what a theme that names nothing gets: the set's square emblem, then the organisation over the app's name. **Wordmark** draws the organisation's full logo first (the header logo uploaded in Nextcloud Theming, at most 88 by 24 pixels and never cropped), a thin divider, then the organisation over the app's name; the KVK set names it. **None** shows the text only.
+Only with a workplace top bar (`header_style` `workplace` or `hairline`). **Emblem** is how the brand block has always been drawn and what a theme that names nothing gets: the set's square emblem, then the organisation over the app's name. **Wordmark** draws the organisation's full logo first (the header logo uploaded in Nextcloud Theming, at most 88 by 24 pixels and never cropped), then the organisation over the app's name, then the block's thin divider; the KVK set names it. **None** shows the text only.
 
 **How it works:** CSS only. `wordmark` loads `css/header-bar-logo-wordmark.css` and `none` loads `css/header-bar-logo-none.css`, after the workplace header's own sheet. Both hide the emblem of thematiq's brand block and of the apps that draw their own (CnBrandBar); the wordmark sheet draws `--image-logoheader` (falling back to `--image-logo`) on the brand link's `::before`. The organisation line is Nextcloud's theming name: set it with `php occ theming:config name "Kamer van Koophandel"`.
 
