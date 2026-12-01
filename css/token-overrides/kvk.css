@@ -437,7 +437,7 @@ body .cn-look-board {
 	background-color: var(--nldesign-color-action) !important;
 	color: var(--nldesign-color-action-text) !important;
 	font-size: 15px;
-	font-weight: 500;
+	font-weight: 500 !important;
 }
 
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-new .button-vue:hover {
@@ -446,12 +446,13 @@ body .cn-look-board {
 }
 
 /* The column (kvk/Sidebar): 20px from the top, 14px from the sides, 22px
-   between the button and the groups, entries 2px apart. The lists inside
-   lose their own inset, so the column says it once. */
+   between the button and the groups, entries 2px apart, a 1px rule on its
+   end. The lists inside lose their own inset, so the column says it once. */
 :is(#content, #content-vue) #app-navigation-vue {
 	--app-navigation-padding: 0px;
 
 	box-sizing: border-box;
+	border-inline-end: 1px solid var(--color-border);
 	gap: 22px;
 	padding: 20px 14px;
 }
@@ -525,6 +526,33 @@ body .cn-look-board {
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__utils {
 	margin: 0 !important;
 	padding: 0 10px 0 0 !important;
+}
+
+/* The footer rows (help, Advanced) keep a 4px corner, and Advanced is drawn
+   as an entry: its 20px icon 10px in, the label 12px after it. */
+:is(#content, #content-vue) #app-navigation-vue .cn-app-nav__footer-list .app-navigation-entry {
+	border-radius: 4px !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] > :first-child .button-vue {
+	padding: 0 10px !important;
+	border-radius: 4px !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] > :first-child .button-vue__wrapper {
+	justify-content: flex-start;
+	gap: 12px;
+}
+
+:is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] > :first-child .button-vue__icon {
+	width: 20px !important;
+	min-width: 20px !important;
+	height: 20px !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] > :first-child .button-vue__icon svg {
+	width: 20px !important;
+	height: 20px !important;
 }
 
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__counter-wrapper {
