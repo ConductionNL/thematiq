@@ -789,6 +789,15 @@
 	font-weight: 600 !important;
 }
 
+/* The bar's start as board Header pads it: the logo 24px from the window's
+ * edge. The workplace header pads 14px; compdiff measured the logo, the label
+ * and the app name 6px short of the board. */
+@media (min-width: 513px) {
+	:root body:not(#body-login) #header {
+		padding-inline-start: 20px;
+	}
+}
+
 /* The bell: a 44px button with the controls' 4px corners, its icon in the
  * text colour. The app grid's icon is the link violet. */
 :root body:not(#body-login) #header #notifications .header-menu__trigger {
