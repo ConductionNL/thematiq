@@ -38,15 +38,20 @@ describe('kvk widget cards', () => {
 	)
 
 	it('draws a square flat card with a 4px highlight line on top', () => {
-		expect(card['border-radius']).toBe('0 !important')
-		expect(card['border-top']).toBe(
-			'4px solid var(--kvk-basis-color-highlight-border-default) !important',
+		expect(card['border-radius']).toBe(
+			'var(--cn-widget-radius, 0) !important',
+		)
+		expect(card['border-top'].replace(/\s+/g, ' ')).toBe(
+			'var(--cn-widget-accent-width, 4px) solid var(--cn-widget-accent-color, var(--kvk-basis-color-highlight-border-default)) !important',
 		)
 		expect(card['box-shadow']).toBe('none !important')
 	})
 
 	it('sets the title in the heading face and colour', () => {
 		const title = declsFor(kvk, '.cn-widget-wrapper__title')
+		expect(title['font-size']).toBe(
+			'var(--cn-widget-title-size, 20px) !important',
+		)
 		expect(title['font-family']).toBe(
 			'var(--kvk-basis-heading-font-family) !important',
 		)
