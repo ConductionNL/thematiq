@@ -521,12 +521,27 @@ html {
 	background-color: var(--color-main-background) !important;
 }
 
-/* The field as the board's: up to 420px, right beside the create button. */
+/* The field as the board's: in the flow of the bar's end (not centred
+   over it, where the written create button ran under it), up to 420px,
+   right beside the create button. */
+:root body:not(#body-login) #header:has(.thematiq-quick-add--labelled) .header-end {
+	flex-shrink: 1000;
+	min-width: min-content;
+	padding-inline-start: 16px !important;
+}
+
 :root body:not(#body-login) #header:has(.thematiq-quick-add--labelled) .unified-search-menu {
+	position: static;
 	flex: 1 1 200px;
 	min-width: 160px;
+	width: auto;
 	max-width: 420px;
 	margin-inline: 0;
+	contain: inline-size;
+}
+
+:root body:not(#body-login) #header:has(.thematiq-quick-add--labelled) .header-end > :not(.unified-search-menu) {
+	flex-shrink: 0;
 }
 
 /* The brand block's two lines (board kvk/Header): the organisation 12px,
