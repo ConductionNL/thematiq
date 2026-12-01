@@ -969,6 +969,116 @@
 			"header_style": "hairline",
 			"page_watermark": "1"
 		},
+		"app_menu": {
+			"groups": [
+				{
+					"title": {
+						"nl": "Apps",
+						"en": "Apps"
+					},
+					"apps": [
+						{
+							"id": "launchpad",
+							"title": {
+								"nl": "Vandaag",
+								"en": "Today"
+							},
+							"description": {
+								"nl": "launchpad, de start van de dag",
+								"en": "launchpad, the start of the day"
+							}
+						},
+						{
+							"id": "dossiq",
+							"description": {
+								"nl": "zaken gedeelde werkplekken",
+								"en": "shared workplace cases"
+							}
+						},
+						{
+							"id": "pipelinq",
+							"description": {
+								"nl": "organisaties en contact",
+								"en": "organisations and contact"
+							}
+						},
+						{
+							"id": "files",
+							"title": {
+								"nl": "Bestanden",
+								"en": "Files"
+							},
+							"description": {
+								"nl": "documenten en mappen",
+								"en": "documents and folders"
+							}
+						},
+						{
+							"id": "eurooffice",
+							"title": {
+								"nl": "Euro-Office",
+								"en": "Euro-Office"
+							},
+							"description": {
+								"nl": "tekst, rekenblad, presentatie",
+								"en": "text, spreadsheet, presentation"
+							}
+						},
+						{
+							"id": "calendar",
+							"title": {
+								"nl": "Agenda",
+								"en": "Calendar"
+							},
+							"description": {
+								"nl": "afspraken en zalen",
+								"en": "appointments and rooms"
+							}
+						},
+						{
+							"id": "spreed",
+							"title": {
+								"nl": "Meet",
+								"en": "Meet"
+							},
+							"description": {
+								"nl": "videogesprekken",
+								"en": "video calls"
+							}
+						},
+						{
+							"id": "contacts",
+							"title": {
+								"nl": "Contacten",
+								"en": "Contacts"
+							},
+							"description": {
+								"nl": "collega's van het bureau",
+								"en": "colleagues at the office"
+							}
+						}
+					]
+				}
+			],
+			"hint": {
+				"nl": "Sleep een app naar de bovenbalk om hem vast te zetten",
+				"en": "Drag an app to the top bar to pin it"
+			},
+			"hint_place": "title",
+			"external_title": {
+				"nl": "Systemen van het bureau",
+				"en": "Systems of the office"
+			},
+			"external_open": true,
+			"settings_label": {
+				"nl": "Appmenu instellen",
+				"en": "Set up the apps menu"
+			},
+			"count": {
+				"nl": "{apps} apps, {systems} systemen",
+				"en": "{apps} apps, {systems} systems"
+			}
+		},
 		"login": {
 			"title": {
 				"nl": "Inloggen bij La Frankendesk",
