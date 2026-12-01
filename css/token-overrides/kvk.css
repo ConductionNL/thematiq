@@ -682,6 +682,10 @@ html {
 
 :root body:not(#body-login) {
 	--header-height: 75px;
+	/* Board kvk/AppMenu opens the menu with its left edge 123px left of the
+	   apps button (panel at 151 under a button at 274.5); Nextcloud places
+	   it 82px left of it. */
+	--thematiq-app-menu-shift-x: -41px;
 }
 
 /* The band lies over the bar's first 6px, so the row is centred in the 68px
@@ -854,6 +858,15 @@ html {
 
    Every colour is a set token. The menu's own settings (columns, which
    apps, the purpose lines, the external systems) stay configuration. */
+/* The brand block ends at its caption: the board puts the apps button at
+   274.5, 25px after "Kamer van Koophandel" (divider and gaps); the block's
+   6px end padding and its 237px floor pushed it 6px further right. */
+:root body:not(#body-login) #header a.thematiq-brand {
+	--cn-board-brand-width: 0px;
+
+	padding-inline-end: 0 !important;
+}
+
 :root body:not(#body-login) .app-menu__popover-base .app-menu__popover {
 	width: 760px;
 	padding: 20px;
@@ -1255,6 +1268,11 @@ body#body-login .thematiq-login-aside :is(.thematiq-login-aside__figure, .themat
    16px chevron in the action colour after it. */
 body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-login-intro]:not(#header) #lost-password {
 	align-self: flex-start !important;
+	height: 18px !important;
+	min-height: 18px !important;
+	margin-block: 0 !important;
+	padding-block: 0 !important;
+	border: 0 !important;
 	width: auto !important;
 	min-width: 0 !important;
 	margin-inline: 0 auto !important;
@@ -1267,7 +1285,11 @@ body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-login-intro]:
 }
 
 body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-login-intro]:not(#header) #lost-password .button-vue__text {
+	padding: 0 !important;
+	margin: 0 !important;
 	font-size: 15px !important;
+	line-height: 18px !important;
+	font-weight: 400 !important;
 }
 
 body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-login-intro]:not(#header) #lost-password .button-vue__wrapper::after {
@@ -1278,4 +1300,52 @@ body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-login-intro]:
 	background-color: var(--kvk-basis-color-action-1-color-default);
 	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z'/%3E%3C/svg%3E")
 		center / contain no-repeat;
+}
+
+/* THE SIGN-IN FORM'S RHYTHM (board kvk/SignIn, measured on a local stack
+   with user_oidc): the board leaves 36px between the intro and "Inloggen
+   met je KVK-account", twice the column's 18px gap; Nextcloud's form sat
+   18px higher. Field labels are 15px 500 on an 18px line with 6px to the
+   field, the remember-me row 20px with a 15px label, "Wachtwoord vergeten?"
+   a bare 18px link 18px under the submit button. */
+body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-sso]:not(#header) > #alternative-logins {
+	margin-top: 18px !important;
+}
+
+body#body-login:not(#x):not(#y) .guest-box.login-box:not(#header) .login-form .input-field__main-wrapper {
+	padding-top: 24px !important;
+}
+
+body#body-login:not(#x):not(#y) .guest-box.login-box:not(#header) .login-form .input-field__label {
+	font-size: 15px !important;
+	font-weight: 500 !important;
+	line-height: 18px !important;
+}
+
+body#body-login:not(#x):not(#y) .guest-box.login-box:not(#header) .login-form .checkbox-radio-switch {
+	min-height: 20px !important;
+}
+
+body#body-login:not(#x):not(#y) .guest-box.login-box:not(#header) .login-form :is(.checkbox-content__wrapper, .checkbox-content__text) {
+	font-size: 15px !important;
+	line-height: 20px !important;
+}
+
+/* The intro reads in the body ink, the divider and the footer line in the
+   board's muted grey (#757575); the footer links are regular, not bold, and
+   the footer ends 48px above the window edge as the board's column does. */
+body#body-login:not(#x):not(#y) .thematiq-login-intro__subtitle {
+	color: var(--kvk-basis-color-default-color-default) !important;
+}
+
+body#body-login:not(#x):not(#y) :is(.thematiq-login-divider, .thematiq-login-divider > span, footer.guest-box p.info) {
+	color: var(--kvk-basis-color-default-color-subtle) !important;
+}
+
+body#body-login:not(#x):not(#y) footer.guest-box :is(a.thematiq-login-device, a.thematiq-login-footer-hint) {
+	font-weight: 400 !important;
+}
+
+body#body-login:not(#x):not(#y) footer.guest-box {
+	margin-bottom: 4px !important;
 }

@@ -1,0 +1,43 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * A set moves the apps menu sideways with one variable; without it the menu
+ * opens where Nextcloud places it.
+ *
+ * @spec openspec/changes/app-menu-shift/specs/apps-menu-opening/spec.md
+ */
+import fs from 'node:fs'
+import path from 'node:path'
+import { describe, expect, it } from 'vitest'
+
+const ROOT = path.resolve(__dirname, '../..')
+const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+
+const rule = (sheet, selector) => {
+	const found = [...sheet.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find(([, raw]) => raw.trim() === selector)
+	expect(found, selector).toBeDefined()
+	return found[2]
+}
+
+describe('the apps menu shift', () => {
+	it('moves the wrapper by the variable, default 0', () => {
+		const wrapper = rule(read('css/app-menu.css'), 'body:not(#body-login) .app-menu__popover-base .v-popper__wrapper')
+		expect(wrapper).toMatch(/translate: var\(--thematiq-app-menu-shift-x, 0\) 0;/)
+	})
+
+	it('is set by the kvk set only', () => {
+		const kvk = read('css/token-overrides/kvk.css')
+		expect(kvk).toMatch(/--thematiq-app-menu-shift-x: -41px;/)
+		for (const set of fs.readdirSync(path.join(ROOT, 'css/token-overrides'))) {
+			if (set === 'kvk.css') continue
+			expect(read(`css/token-overrides/${set}`), set).not.toMatch(/--thematiq-app-menu-shift-x/)
+		}
+	})
+
+	it('lets the kvk brand block end at its caption', () => {
+		const brand = rule(read('css/token-overrides/kvk.css'), ':root body:not(#body-login) #header a.thematiq-brand')
+		expect(brand).toMatch(/--cn-board-brand-width: 0px;/)
+		expect(brand).toMatch(/padding-inline-end: 0 !important;/)
+	})
+})

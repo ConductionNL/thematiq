@@ -98,6 +98,16 @@ describe('Dark variant panel', () => {
 		])
 	})
 
+	it('asks no dark file for the stock set, which has none', async () => {
+		const select = document.getElementById('nldesign-token-set-select')
+		select.innerHTML = '<option value="nextcloud" selected>Nextcloud</option>'
+		global.fetch.mockClear()
+		const summary = await window.ThematiqDarkVariant.summary()
+		const urls = global.fetch.mock.calls.map((call) => call[0])
+		expect(urls).toEqual(['/apps/thematiq/css/tokens/nextcloud.css'])
+		expect(summary.version).toBe('')
+	})
+
 	it('titles the header and names the set and the generator', () => {
 		expect(
 			document.querySelector('.thematiq-page-header__title').textContent,

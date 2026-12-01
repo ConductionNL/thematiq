@@ -38,9 +38,13 @@ body:not(#body-login) .app-menu__popover-base .app-menu__popover {
 }
 
 /* 2px under the bar, where Nextcloud places it 4px higher. The menu keeps
- * Nextcloud's horizontal place: moved further left, it ran off the window. */
+ * Nextcloud's horizontal place: moved further left, it ran off the window.
+ * A set that draws its menu elsewhere moves it with
+ * --thematiq-app-menu-shift-x (default 0: Nextcloud's place, 82px left of
+ * the apps button); the arrow stays under the button. */
 body:not(#body-login) .app-menu__popover-base .v-popper__wrapper {
 	margin-block-start: 6px !important;
+	translate: var(--thematiq-app-menu-shift-x, 0) 0;
 }
 
 body:not(#body-login) .app-menu__popover-base .v-popper__inner {
