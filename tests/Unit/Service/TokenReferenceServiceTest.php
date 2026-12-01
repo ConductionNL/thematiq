@@ -115,7 +115,7 @@ class TokenReferenceServiceTest extends TestCase {
 	/**
 	 * A set's hand-written notes follow the summary lines, before the tables; a set without notes has none.
 	 *
-	 * @spec openspec/changes/kvk-role-mapping/specs/token-reference/spec.md#requirement-a-reference-page-carries-the-sets-notes
+	 * @spec openspec/specs/token-reference/spec.md#requirement-a-reference-page-carries-the-sets-notes
 	 *
 	 * @return void
 	 */

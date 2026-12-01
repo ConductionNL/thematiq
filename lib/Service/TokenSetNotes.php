@@ -13,7 +13,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://github.com/ConductionNL/thematiq
  *
- * @spec openspec/changes/kvk-role-mapping/specs/token-reference/spec.md
+ * @spec openspec/specs/token-reference/spec.md
  */
 
 declare(strict_types=1);
@@ -24,7 +24,7 @@ namespace OCA\Thematiq\Service;
  * A set's hand-written notes, `docs/reference/token-set-notes/<id>.md`: the reasoning a page
  * of generated rows cannot carry, such as how upstream tokens map onto Nextcloud's roles.
  *
- * @spec openspec/changes/kvk-role-mapping/specs/token-reference/spec.md#requirement-a-reference-page-carries-the-sets-notes
+ * @spec openspec/specs/token-reference/spec.md#requirement-a-reference-page-carries-the-sets-notes
  */
 class TokenSetNotes {
 
@@ -44,7 +44,7 @@ class TokenSetNotes {
 	 *
 	 * @return string Markdown.
 	 *
-	 * @spec openspec/changes/kvk-role-mapping/specs/token-reference/spec.md#requirement-a-reference-page-carries-the-sets-notes
+	 * @spec openspec/specs/token-reference/spec.md#requirement-a-reference-page-carries-the-sets-notes
 	 */
 	public function read(string $appPath, string $id): string {
 		$files = glob($appPath . self::DIR . '*.md');

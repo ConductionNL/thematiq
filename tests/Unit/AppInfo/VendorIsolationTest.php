@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/no-vendor-autoload-at-runtime/specs/vendor-isolation/spec.md
+ * @spec openspec/specs/vendor-isolation/spec.md
  */
 
 declare(strict_types=1);
