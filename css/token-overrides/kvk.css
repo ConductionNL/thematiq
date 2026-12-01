@@ -91,6 +91,20 @@
 	color: var(--kvk-basis-heading-color);
 }
 
+/* A card's own title icon (launchpad `content.titleIcon`, board kvk/Dashboard):
+   an 18px glyph in the heading colour on a 32px tile in the subtle accent
+   fill, 4px corners, 10px before the title (the header gap is 8px). */
+#app-content-vue .cn-widget-wrapper .cn-widget-wrapper__title-icon:first-child {
+	box-sizing: border-box;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	margin-inline: 0 2px;
+	border-radius: 4px;
+	background-color: var(--kvk-basis-color-accent-1-bg-subtle);
+	color: var(--kvk-basis-heading-color);
+}
+
 #content #app-content-vue .cn-widget-wrapper .cn-widget-wrapper__header-link {
 	font-size: 14px;
 	font-weight: 500;
