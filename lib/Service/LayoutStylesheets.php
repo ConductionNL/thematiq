@@ -137,8 +137,30 @@ final class LayoutStylesheets {
 			$files[] = self::HEADER_HAIRLINE_STYLESHEET;
 		}
 
-		return $files;
+		return array_merge($files, $this->barLogoStylesheets(resolved: $resolved));
 	}//end workplaceStylesheets()
+
+	/**
+	 * The stylesheet of the logo the workplace brand block draws, only while a workplace header is on.
+	 *
+	 * @param array<string, mixed> $resolved The resolved options.
+	 *
+	 * @return array<int, string> `header-bar-logo-wordmark` or `header-bar-logo-none`; empty for the emblem.
+	 *
+	 * @spec openspec/changes/workplace-bar-logo/specs/workplace-header-brand/spec.md
+	 */
+	private function barLogoStylesheets(array $resolved): array {
+		if (in_array($resolved['headerStyle'], LayoutOptionValues::WORKPLACE_HEADER_STYLES, true) === false) {
+			return [];
+		}
+
+		$logo = ($resolved['workplaceBarLogo'] ?? LayoutOptionValues::BAR_LOGO_EMBLEM);
+		if ($logo === LayoutOptionValues::BAR_LOGO_WORDMARK || $logo === LayoutOptionValues::BAR_LOGO_NONE) {
+			return ['header-bar-logo-' . $logo];
+		}
+
+		return [];
+	}//end barLogoStylesheets()
 
 	/**
 	 * The stylesheets of the brand stripe, of where it is placed when not everywhere, and of its top edge.

@@ -175,7 +175,8 @@ class LayoutOptionsService {
 	 *     brandStripePlacement: string,
 	 *     loginWatermark: string,
 	 *     headerStyle: string,
-	 *     brandStripeEdge: string
+	 *     brandStripeEdge: string,
+	 *     workplaceBarLogo: string
 	 * } The set's defaults; the behaviour every set had when it names none.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-layout-defaults
@@ -392,7 +393,8 @@ class LayoutOptionsService {
 	 *     brandStripePlacement: string,
 	 *     loginWatermark: bool,
 	 *     headerStyle: string,
-	 *     brandStripeEdge: string
+	 *     brandStripeEdge: string,
+	 *     workplaceBarLogo: string
 	 * } The resolved options.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-layout-defaults
@@ -414,6 +416,7 @@ class LayoutOptionsService {
 			'loginWatermark' => ($this->resolve(key: LayoutOptionValues::LOGIN_WATERMARK_KEY, tokenSet: $tokenSet) === '1'),
 			'headerStyle' => $this->resolve(key: LayoutOptionValues::HEADER_STYLE_KEY, tokenSet: $tokenSet),
 			'brandStripeEdge' => $this->resolve(key: LayoutOptionValues::BRAND_STRIPE_EDGE_KEY, tokenSet: $tokenSet),
+			'workplaceBarLogo' => $this->resolve(key: LayoutOptionValues::WORKPLACE_BAR_LOGO_KEY, tokenSet: $tokenSet),
 		];
 	}//end resolved()
 
@@ -427,7 +430,8 @@ class LayoutOptionsService {
 	 *                            when the watermark is off and `header-workplace` for the workplace header
 	 *                            style; `brand-stripe` and, for a placement other
 	 *                            than both, `brand-stripe-header-only` or `brand-stripe-login-only`,
-	 *                            and `brand-stripe-top` for the top edge;
+	 *                            and `brand-stripe-top` for the top edge; with a workplace header,
+	 *                            `header-bar-logo-wordmark` or `header-bar-logo-none` for the brand block's logo;
 	 *                            `navigation-width` while a width is resolved; `navigation-active-soft`
 	 *                            for the soft style. Empty for a set that names none of it.
 	 *

@@ -1,0 +1,55 @@
+/**
+ * Workplace bar logo: the wordmark
+ * (openspec/changes/workplace-bar-logo/specs/workplace-header-brand/spec.md).
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * Loaded after css/header-workplace.css, only while a workplace header is on
+ * and `workplace_bar_logo` resolves to `wordmark`. The brand block at the
+ * start of the bar (thematiq's own, js/header-brand.js, and the library's
+ * CnBrandBar) drops its square emblem and draws the organisation's full logo
+ * first: Nextcloud theming's header logo, scaled to fit 88 by 24 pixels and
+ * never cropped, then a 1px divider 28px high, then the organisation over the
+ * app's name (the kvk/Header board). The logo is whatever the administrator
+ * uploaded, so a house style that may not be shipped still shows its logo.
+ */
+body:not(#body-login) #header .thematiq-brand__emblem,
+body:not(#body-login) #header .cn-brand-bar__emblem {
+	display: none !important;
+}
+
+body:not(#body-login) #header a.thematiq-brand,
+body:not(#body-login) #header .cn-brand-bar__brand {
+	/* The wordmark and its divider take room the emblem did not: the block
+	   grows past 237px rather than cut the organisation's name. */
+	width: auto !important;
+	min-width: var(--cn-board-brand-width, 237px);
+}
+
+body:not(#body-login) #header a.thematiq-brand::before,
+body:not(#body-login) #header .cn-brand-bar__brand::before {
+	content: '';
+	flex: none;
+	box-sizing: content-box;
+	width: var(--thematiq-bar-logo-width, 88px);
+	height: var(--thematiq-bar-logo-height, 24px);
+	padding-block: 2px;
+	padding-inline: 0 14px;
+	/* Two layers: the logo inside the content box, the divider at the end of
+	   the padding box, so the logo never runs under the divider. */
+	background-image:
+		var(--image-logoheader, var(--image-logo, none)),
+		linear-gradient(var(--color-border), var(--color-border));
+	background-repeat: no-repeat;
+	background-origin: content-box, padding-box;
+	background-clip: content-box, padding-box;
+	background-position: left center, right center;
+	background-size: contain, 1px 100%;
+}
+
+/* Right to left the divider sits at the other end. */
+body:not(#body-login) #header:dir(rtl) a.thematiq-brand::before,
+body:not(#body-login) #header:dir(rtl) .cn-brand-bar__brand::before {
+	background-position: right center, left center;
+}
