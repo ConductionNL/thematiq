@@ -79,11 +79,12 @@ describe('the KVK top bar', () => {
 })
 
 describe('the KVK top bar, its end', () => {
-	it('is 75px high with the row centred under the 6px band', () => {
+	it('is 75px high: the 6px band above a 69px bar (the 68px row and its rule)', () => {
 		expect(block(kvk, ':root body:not(#body-login)')).toMatch(/--header-height: 75px;/)
-		expect(block(kvk, ':root body:not(#body-login) #header')).toMatch(
-			/padding-block-start: 6px;/,
-		)
+		const bar = block(kvk, ':root body:not(#body-login) #header')
+		expect(bar).toMatch(/--header-height: 69px;/)
+		expect(bar).toMatch(/margin-block-start: 6px;/)
+		expect(block(kvk, ':root body:not(#body-login) #header::after')).toMatch(/top: -6px !important;/)
 	})
 
 	it('asks for the written create button and draws it magenta with 4px corners', () => {

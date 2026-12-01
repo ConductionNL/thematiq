@@ -551,11 +551,19 @@ html {
 	--header-height: 75px;
 }
 
-/* The band lies over the bar's first 6px, so the row is centred in the 68px
-   under it, as the board draws it. */
+/* The band lies above the bar, as the board draws it: the bar is the 68px
+   row and its 1px rule (its own --header-height, which every control in it
+   reads), 6px down, and the band is drawn in those 6px above it. The page
+   keeps the 75px total. */
 :root body:not(#body-login) #header {
+	--header-height: 69px;
+
 	box-sizing: border-box;
-	padding-block-start: 6px;
+	margin-block-start: 6px;
+}
+
+:root body:not(#body-login) #header::after {
+	top: -6px !important;
 }
 
 :root body:not(#body-login) #header .thematiq-quick-add--labelled {
