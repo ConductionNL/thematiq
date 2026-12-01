@@ -682,6 +682,10 @@ html {
 
 :root body:not(#body-login) {
 	--header-height: 75px;
+	/* Board kvk/AppMenu opens the menu with its left edge 123px left of the
+	   apps button (panel at 151 under a button at 274.5); Nextcloud places
+	   it 82px left of it. */
+	--thematiq-app-menu-shift-x: -41px;
 }
 
 /* The band lies over the bar's first 6px, so the row is centred in the 68px
@@ -854,6 +858,15 @@ html {
 
    Every colour is a set token. The menu's own settings (columns, which
    apps, the purpose lines, the external systems) stay configuration. */
+/* The brand block ends at its caption: the board puts the apps button at
+   274.5, 25px after "Kamer van Koophandel" (divider and gaps); the block's
+   6px end padding and its 237px floor pushed it 6px further right. */
+:root body:not(#body-login) #header a.thematiq-brand {
+	--cn-board-brand-width: 0px;
+
+	padding-inline-end: 0 !important;
+}
+
 :root body:not(#body-login) .app-menu__popover-base .app-menu__popover {
 	width: 760px;
 	padding: 20px;
