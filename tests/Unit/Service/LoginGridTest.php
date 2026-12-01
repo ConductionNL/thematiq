@@ -40,6 +40,54 @@ class LoginGridTest extends TestCase {
 	}//end testNoGridAndNoAsideGivesNoGrid()
 
 	/**
+	 * KVK ships its login grid explicitly, and it draws exactly what its
+	 * aside drew (the aside stays as the fallback without the grid bundle).
+	 *
+	 * @return void
+	 */
+	public function testKvkShipsTheSignInBoardsGrid(): void {
+		$login = self::shippedLogin()['kvk'];
+		$this->assertArrayHasKey(key: 'grid', array: $login);
+
+		foreach (['nl', 'en'] as $language) {
+			$shipped = LoginGrid::fromSource(source: $login, language: $language);
+			$fromAside = LoginGrid::fromSource(source: ['aside' => $login['aside']], language: $language);
+			$this->assertNotNull(actual: $shipped);
+			$this->assertSame(expected: $fromAside, actual: $shipped);
+		}
+	}//end testKvkShipsTheSignInBoardsGrid()
+
+	/**
+	 * Only KVK ships a login grid or aside; every other set keeps its login page unchanged.
+	 *
+	 * @return void
+	 */
+	public function testOtherSetsShipNoLoginGrid(): void {
+		foreach (self::shippedLogin() as $id => $login) {
+			if ($id === 'kvk') {
+				continue;
+			}
+
+			$this->assertNull(actual: LoginGrid::fromSource(source: $login, language: 'nl'), message: $id);
+		}
+	}//end testOtherSetsShipNoLoginGrid()
+
+	/**
+	 * The `login` block of every shipped token set, by set id.
+	 *
+	 * @return array<string, array<array-key, mixed>> The blocks.
+	 */
+	private static function shippedLogin(): array {
+		$manifest = json_decode((string) file_get_contents(__DIR__.'/../../../token-sets.json'), true);
+		$blocks = [];
+		foreach ($manifest as $set) {
+			$blocks[$set['id']] = ($set['login'] ?? []);
+		}
+
+		return $blocks;
+	}//end shippedLogin()
+
+	/**
 	 * An aside without a grid resolves to the figures across the panel and the feature under them.
 	 *
 	 * @return void

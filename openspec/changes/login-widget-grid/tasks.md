@@ -17,5 +17,5 @@
 - [ ] 3.2 Admin card: `CnWidgetGrid` editable, add/configure/remove widgets, save and reset.
 
 ## 9d Defaults per set
-- [ ] 4.1 kvk default grid; zuiddrecht and baarn none (login unchanged).
+- [x] 4.1 kvk default grid (`login.grid` in token-sets.json: figures row 0, feature row 1, both full width, form at the start); its `aside` stays as the fallback when the grid bundle is not built. No other set ships a grid or an aside (login unchanged). PHPUnit `LoginGridTest`: the shipped kvk grid equals the aside's grid in nl and en; every other set resolves no grid.
 - [ ] 4.2 kvk-demo `THEMATIQ_REF` on the merged commit; compdiff kvk/SignIn (lane PX job) and zuiddrecht baseline.
