@@ -335,6 +335,54 @@ class AppMenuServiceTest extends TestCase {
 	}//end testZuiddrechtShipsTheBoardsSections()
 
 	/**
+	 * The shipped KVK menu, in Dutch: the board's apps with their purpose lines and the section and footer options.
+	 *
+	 * @spec openspec/changes/apps-menu-board-options/specs/workplace-layout/spec.md#requirement-a-token-set-may-shape-the-apps-menus-sections-and-footer
+	 *
+	 * @return void
+	 */
+	public function testKvkShipsTheBoardsMenuOptions(): void {
+		$manifest = json_decode((string)file_get_contents(__DIR__ . '/../../../token-sets.json'), true);
+		$entry = array_values(array_filter($manifest, fn (array $set) => $set['id'] === 'kvk'))[0];
+		$this->configure(block: $entry['app_menu']);
+
+		$menu = $this->service()->resolveMenu(tokenSet: 'kvk', language: 'nl');
+
+		$this->assertSame(expected: 'KVK-systemen', actual: $menu['externalTitle']);
+		$this->assertTrue(condition: $menu['externalOpen']);
+		$this->assertSame(expected: 'title', actual: $menu['hintPlace']);
+		$this->assertSame(expected: 'Appmenu instellen', actual: $menu['settingsLabel']);
+		$this->assertSame(expected: '{apps} apps, {systems} systemen', actual: $menu['count']);
+		$this->assertSame(expected: 'launchpad', actual: $menu['groups'][0]['apps'][0]['id']);
+		$this->assertSame(expected: ['id' => 'dossiq', 'description' => 'zaken Handelsregister'], actual: $menu['groups'][0]['apps'][1]);
+		$this->assertCount(expectedCount: 11, haystack: $menu['groups'][0]['apps']);
+	}//end testKvkShipsTheBoardsMenuOptions()
+
+	/**
+	 * A switch that is not a JSON boolean is left out; the override's boolean wins over the set's.
+	 *
+	 * @spec openspec/changes/apps-menu-board-options/specs/workplace-layout/spec.md#requirement-a-token-set-may-shape-the-apps-menus-sections-and-footer
+	 *
+	 * @return void
+	 */
+	public function testOnlyABooleanOpensTheExternalSection(): void {
+		$this->configure(block: ['external_open' => 'yes'], override: '');
+		$this->assertArrayNotHasKey(key: 'externalOpen', array: $this->service()->resolveMenu(tokenSet: 'x', language: 'nl'));
+	}//end testOnlyABooleanOpensTheExternalSection()
+
+	/**
+	 * The administrator's switch wins over the set's.
+	 *
+	 * @spec openspec/changes/apps-menu-board-options/specs/workplace-layout/spec.md#requirement-a-token-set-may-shape-the-apps-menus-sections-and-footer
+	 *
+	 * @return void
+	 */
+	public function testTheOverrideClosesTheExternalSection(): void {
+		$this->configure(block: ['external_open' => true], override: (string)json_encode(['external_open' => false]));
+		$this->assertFalse(condition: $this->service()->resolveMenu(tokenSet: 'x', language: 'nl')['externalOpen']);
+	}//end testTheOverrideClosesTheExternalSection()
+
+	/**
 	 * Invalid app ids, untitled or empty sections and unsafe links are
 	 * dropped; the override's sections replace the set's.
 	 *

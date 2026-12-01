@@ -83,7 +83,14 @@ class AppMenuService {
 	 *
 	 * @var array<int, string>
 	 */
-	public const KEYS = ['others_title', 'hint', 'manage_label'];
+	public const KEYS = ['others_title', 'hint', 'manage_label', 'external_title', 'settings_label', 'count', 'hint_place'];
+
+	/**
+	 * The switches of the block: true or false as written, anything else left out.
+	 *
+	 * @var array<int, string>
+	 */
+	public const FLAGS = ['external_open'];
 
 	/**
 	 * The most sections, and the most apps in one.
@@ -126,10 +133,12 @@ class AppMenuService {
 	 * @param string $tokenSet The token set the page renders with.
 	 * @param string $language The request's language code.
 	 *
-	 * @return array<string, mixed> `othersTitle`, `hint`, `manageLabel` and `groups`
+	 * @return array<string, mixed> `othersTitle`, `hint`, `manageLabel`, `externalTitle`, `settingsLabel`,
+	 *                              `count`, `hintPlace`, `externalOpen` and `groups`
 	 *                              (each `{title, link?: {label, url}, apps: [{id, description?}]}`).
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-group-the-apps-menu
+	 * @spec openspec/changes/apps-menu-board-options/specs/workplace-layout/spec.md#requirement-a-token-set-may-shape-the-apps-menus-sections-and-footer
 	 */
 	public function resolveMenu(string $tokenSet, string $language): array {
 		$meta = $this->designSystemService->getTokenSetMeta(tokenSetId: $tokenSet);
@@ -143,6 +152,11 @@ class AppMenuService {
 			}
 
 			$menu = array_merge($menu, CopyValues::picked(values: CopyValues::only(source: $source, keys: self::KEYS), language: $language));
+			foreach (self::FLAGS as $flag) {
+				if (is_bool($source[$flag] ?? null) === true) {
+					$menu[CopyValues::camel(key: $flag)] = $source[$flag];
+				}
+			}
 
 			if (is_array($source['groups'] ?? null) === true) {
 				$menu['groups'] = self::groups(rows: $source['groups'], language: $language);
