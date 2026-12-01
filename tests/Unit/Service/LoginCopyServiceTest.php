@@ -265,10 +265,26 @@ class LoginCopyServiceTest extends TestCase {
 		$this->assertSame(expected: 'Inloggen met een apparaat', actual: $copy['deviceLabel']);
 		$this->assertSame(expected: 'KVK · werkplek op Nextcloud', actual: $copy['footer']);
 
+		$this->assertSame(expected: 'Storing en onderhoud', actual: $copy['footerLinkLabel']);
+		$this->assertSame(expected: '/status.php', actual: $copy['footerLinkUrl']);
+		$this->assertSame(expected: 'off', actual: $copy['rememberDefault']);
+
 		$english = $this->service()->resolveCopy(tokenSet: 'kvk', language: 'en');
 		$this->assertSame(expected: 'Sign in to the workplace', actual: $english['title']);
 		$this->assertSame(expected: 'Sign in with your KVK account', actual: $english['ssoLabel']);
 	}//end testKvkShipsTheSignInBoardsCopy()
+
+	/**
+	 * Remember me's default takes `on` or `off` only (the kvk set's `off` is pinned above); anything else is left out.
+	 *
+	 * @spec openspec/changes/login-aside-board-details/specs/workplace-layout/spec.md
+	 *
+	 * @return void
+	 */
+	public function testRememberDefaultTakesOnOrOffOnly(): void {
+		$this->configure(login: ['remember_default' => 'sometimes', 'title' => 'Inloggen']);
+		$this->assertArrayNotHasKey(key: 'rememberDefault', array: $this->service()->resolveCopy(tokenSet: 'kvk', language: 'nl'));
+	}//end testRememberDefaultTakesOnOrOffOnly()
 
 	/**
 	 * The KVK set's aside resolves with the copy: two figures and the feature.

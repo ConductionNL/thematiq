@@ -89,6 +89,7 @@ class LoginCopyService {
 		'username_label',
 		'password_label',
 		'remember_label',
+		'remember_default',
 		'submit_label',
 		'reset_label',
 		'device_label',
@@ -228,7 +229,8 @@ class LoginCopyService {
 	}//end sourceCopy()
 
 	/**
-	 * Whether a picked value may be shown: any value, and for the footer link only a web address or a path here.
+	 * Whether a picked value may be shown: any value, for the footer link only a web address or a path here,
+	 * and for Remember me's default only `on` or `off`.
 	 *
 	 * @param string $key The copy key.
 	 * @param string|null $value The picked value, null when there is none.
@@ -240,6 +242,10 @@ class LoginCopyService {
 	private function isShown(string $key, ?string $value): bool {
 		if ($value === null) {
 			return false;
+		}
+
+		if ($key === 'remember_default') {
+			return in_array($value, ['on', 'off'], true);
 		}
 
 		return ($key !== 'footer_link_url' || CopyValues::isAddress(value: $value) === true);

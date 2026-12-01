@@ -6,7 +6,8 @@
  * initial state (`thematiq/login-copy`): title, subtitle, ssoLabel, ssoHint,
  * usernameLabel, passwordLabel, rememberLabel, submitLabel, resetLabel,
  * deviceLabel, divider, footer, footerHint, footerLinkLabel, footerLinkUrl,
- * partsLabel and parts (a list of `{label, icon}`).
+ * rememberDefault (`on` or `off`), partsLabel and parts (a list of
+ * `{label, icon}`).
  * Every key is optional.
  *
  * - An intro block (title and subtitle) becomes the first child of the
@@ -23,7 +24,13 @@
  * - The username and password labels, Remember me, the words of the submit
  *   button, of the lost password link and of the device login, the footer
  *   line and an optional footer hint with a link are written as text.
- *   Nextcloud's legal links in the footer stay.
+ *   Nextcloud's legal links in the footer stay. A footer link without a
+ *   hint closes the footer line, after a middle dot.
+ * - `rememberDefault: off` unticks Remember me once, when the form first
+ *   shows it ticked; the reader's own tick after that stays.
+ * - The device login gets a twin link at the top of the footer
+ *   (`.thematiq-login-device`) that presses it. The stylesheet shows the
+ *   twin, and hides the card's button, only on the two-column page.
  * - The parts of the workplace (`parts`) are listed under the card, each an
  *   icon (one SVG path) and a label, in a list named by `partsLabel`.
  * - An aside (`aside`: `figures`, a list of `{label, value, caption}`, and
@@ -46,6 +53,9 @@
 	var SSO_HINT = 'thematiq-login-sso-hint'
 	var PARTS = 'thematiq-login-parts'
 	var ASIDE = 'thematiq-login-aside'
+	var DEVICE = 'thematiq-login-device'
+	var DEVICE_BUTTON =
+		'.login-box__wrapper:not(.login-additional) > .button-vue:not(#lost-password)'
 	var SVG = 'http://www.w3.org/2000/svg'
 	var PATH = /^\s*[Mm][MmLlHhVvCcSsQqTtAaZz0-9.,\s+-]*$/
 
@@ -245,10 +255,7 @@
 				'rememberLabel',
 				'.login-form [data-login-form-input-rememberme] .checkbox-content__text',
 			],
-			[
-				'deviceLabel',
-				'.login-box__wrapper:not(.login-additional) > .button-vue:not(#lost-password)',
-			],
+			['deviceLabel', DEVICE_BUTTON],
 		]
 		targets.forEach(function (target) {
 			var label = text(copy, target[0])
@@ -460,6 +467,21 @@
 		if ((hint === '' && !hasLink) || footer.querySelector('.' + HINT) !== null) {
 			return
 		}
+		if (hint === '' && line !== '') {
+			// A link without a hint closes the footer line: "… · Storing en onderhoud".
+			var closing = document.createElement('a')
+			closing.className = HINT
+			closing.href = linkUrl
+			closing.textContent = linkLabel
+			var after = info.querySelector('.footer__legal-links')
+			var before = after && after.previousSibling && after.previousSibling.nodeName === 'BR'
+				? after.previousSibling
+				: after
+			info.insertBefore(document.createTextNode(' · '), before)
+			info.insertBefore(closing, before)
+			footer.classList.remove('hidden')
+			return
+		}
 		var p = document.createElement('p')
 		p.className = 'info ' + HINT
 		if (hint !== '') {
@@ -473,6 +495,74 @@
 		}
 		footer.appendChild(p)
 		footer.classList.remove('hidden')
+	}
+
+	/**
+	 * Untick Remember me once, when the set says its default is off and the
+	 * form first shows it ticked. Pressing the box keeps Nextcloud's form
+	 * state in step with what is drawn.
+	 *
+	 * @param {Element} box The login card.
+	 * @param {object} copy The copy.
+	 * @spec openspec/changes/login-aside-board-details/specs/workplace-layout/spec.md
+	 */
+	function rememberDefault(box, copy) {
+		if (text(copy, 'rememberDefault') !== 'off' || box.hasAttribute('data-thematiq-remember-default')) {
+			return
+		}
+		var input = box.querySelector(
+			'.login-form [data-login-form-input-rememberme] input[type="checkbox"]',
+		)
+		if (input === null) {
+			return
+		}
+		box.setAttribute('data-thematiq-remember-default', '')
+		if (input.checked) {
+			input.click()
+		}
+	}
+
+	/**
+	 * The device login's twin at the top of the footer: a link with a phone
+	 * icon that presses the card's button. Drawn once; gone again when the
+	 * card has no device login.
+	 *
+	 * @param {Element} box The login card.
+	 * @spec openspec/changes/login-aside-board-details/specs/workplace-layout/spec.md
+	 */
+	function placeDeviceLink(box) {
+		var footer = document.querySelector('body > footer.guest-box')
+		if (footer === null) {
+			return
+		}
+		var button = box.querySelector(DEVICE_BUTTON)
+		var link = footer.querySelector(':scope > .' + DEVICE)
+		if (button === null) {
+			if (link !== null) {
+				link.parentNode.removeChild(link)
+			}
+			return
+		}
+		if (link === null) {
+			link = document.createElement('a')
+			link.className = DEVICE
+			link.href = '#'
+			link.addEventListener('click', function (event) {
+				event.preventDefault()
+				var current = document.querySelector(
+					'.guest-content .guest-box.login-box ' + DEVICE_BUTTON,
+				)
+				if (current !== null) {
+					current.click()
+				}
+			})
+			footer.insertBefore(link, footer.firstChild)
+		}
+		var words = button.querySelector('.button-vue__text') || button
+		var value = (words.textContent || '').trim()
+		if (link.textContent !== value) {
+			link.textContent = value
+		}
 	}
 
 	/**
@@ -499,6 +589,8 @@
 			labelCard(box, copy)
 			labelActions(box, copy)
 			placeParts(box, copy)
+			rememberDefault(box, copy)
+			placeDeviceLink(box)
 		}
 
 		apply()
