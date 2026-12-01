@@ -454,15 +454,21 @@
 /* An entry as board Sidebar draws it: 40px, 10px in from its edge, a 20px
  * icon 12px from the label, 15px regular in the text colour; the current one
  * semibold (its colours above). */
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry {
-	min-height: 40px;
+/* The light workplace layout pins rows at 34px and 14px with !important
+ * (workplace-layout.css); `:root` and !important make the board's 40px and
+ * 15px win for this set. */
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	:is(.app-navigation-entry, .app-navigation-entry-link) {
+	height: 40px !important;
+	min-height: 40px !important;
 }
 
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-link {
 	gap: 12px;
-	min-height: 40px;
 	padding-inline: 10px 0 !important;
-	font-size: 15px;
+	font-size: 15px !important;
 	font-weight: 400;
 }
 
@@ -478,11 +484,11 @@
 	height: 20px;
 }
 
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
+:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
 	padding: 0;
-	font-size: 15px;
+	font-size: 15px !important;
 	font-weight: inherit;
-	line-height: 40px;
+	line-height: 40px !important;
 }
 
 :is(#content, #content-vue)
@@ -662,6 +668,11 @@
 }
 
 #content #app-content-vue .cn-data-table tbody td.cn-table-col--title,
-#content #app-content-vue .cn-data-table tbody td.cn-table-col--title :is(a, strong, b) {
+#content
+	#app-content-vue
+	.cn-data-table
+	tbody
+	td.cn-table-col--title
+	:is(a, strong, b) {
 	font-weight: 500 !important;
 }
