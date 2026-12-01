@@ -1825,6 +1825,52 @@
 			"brand_stripe_edge": "top",
 			"workplace_bar_logo": "wordmark"
 		},
+		"login": {
+			"title": {
+				"nl": "Inloggen op de werkplek",
+				"en": "Sign in to the workplace"
+			},
+			"subtitle": {
+				"nl": "Voor medewerkers van KVK. Log in met je KVK-account, dan sta je direct in je werkvoorraad.",
+				"en": "For KVK employees. Sign in with your KVK account and you land straight in your work queue."
+			},
+			"sso_label": {
+				"nl": "Inloggen met je KVK-account",
+				"en": "Sign in with your KVK account"
+			},
+			"username_label": {
+				"nl": "Gebruikersnaam of e-mail",
+				"en": "Username or email"
+			},
+			"password_label": {
+				"nl": "Wachtwoord",
+				"en": "Password"
+			},
+			"remember_label": {
+				"nl": "Onthoud mij op dit apparaat",
+				"en": "Remember me on this device"
+			},
+			"submit_label": {
+				"nl": "Inloggen",
+				"en": "Sign in"
+			},
+			"reset_label": {
+				"nl": "Wachtwoord vergeten?",
+				"en": "Forgot your password?"
+			},
+			"device_label": {
+				"nl": "Inloggen met een apparaat",
+				"en": "Sign in with a device"
+			},
+			"divider": {
+				"nl": "of",
+				"en": "or"
+			},
+			"footer": {
+				"nl": "KVK · werkplek op Nextcloud",
+				"en": "KVK · workplace on Nextcloud"
+			}
+		},
 		"upstreamRef": "c4ff471ac18354f40b07c5fb0922eac026b2bebb",
 		"upstreamVersion": "1.0.0",
 		"note": "Converted from @nl-design-system-community/kvk-design-tokens 1.0.0. Upstream ships only the NL Design System basis tokens and names no header, navigation or primary token, so the set maps KVK's own basis values onto Nextcloud's roles in its local overrides, as kvk.nl and the kvk boards draw them: a white top bar (default bg-document) with petrol text and icons (accent-1), petrol as the primary element (accent-1), magenta for the main button (action-1), blue links (action-2) and a magenta-to-orange band along the top of the bar (action-1 to highlight). The reasoning is on the set's reference page. The body font is Roboto, which Thematiq self-hosts; KVK's heading face Ciutadella is a retail typeface and is not shipped.",
