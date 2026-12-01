@@ -1900,7 +1900,7 @@
 	 * @param {object} menu The menu.
 	 * @param {string} key The app id.
 	 * @return {string} The configured name, or the empty string.
-	 * @spec openspec/changes/app-menu-app-title/specs/workplace-layout/spec.md
+	 * @spec openspec/specs/workplace-layout/spec.md
 	 */
 	function configuredTitle(menu, key) {
 		var groups = Array.isArray(menu.groups) ? menu.groups : []

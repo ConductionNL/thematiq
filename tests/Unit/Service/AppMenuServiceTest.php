@@ -455,7 +455,7 @@ class AppMenuServiceTest extends TestCase {
 	 * An app may carry a title, picked per language as its description; an
 	 * empty or overlong title is left out and the app keeps its own name.
 	 *
-	 * @spec openspec/changes/app-menu-app-title/specs/workplace-layout/spec.md#requirement-a-token-set-may-group-the-apps-menu
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-group-the-apps-menu
 	 *
 	 * @return void
 	 */
