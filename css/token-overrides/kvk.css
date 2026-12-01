@@ -210,6 +210,20 @@
 	vertical-align: top;
 }
 
+/* A ROW MARK (CnDataTable `rowMark`, board kvk/Dashboard): a 4px bar the
+   row's height inside its 12px padding, red when overdue, orange when due
+   soon, petrol otherwise; the first cell's text starts 12px after it. */
+:root {
+	--cn-row-mark-overdue: var(--kvk-basis-color-negative-border-default);
+	--cn-row-mark-soon: var(--kvk-basis-color-warning-border-default);
+	--cn-row-mark-ok: var(--kvk-basis-color-accent-1-border-default);
+	--cn-row-mark-inset: 12px;
+}
+
+#app-content-vue .cn-widget-wrapper .cn-data-table td.cn-table-col--marked {
+	padding-inline-start: calc(var(--cn-row-mark-width, 4px) + var(--cn-row-mark-gap, 12px)) !important;
+}
+
 /* THE GREETING AS THE HEADING (board kvk/Dashboard): the date line at 15px
    in the muted text colour, then the greeting as a 40px heading in the
    heading face and colour. Launchpad draws it with its title widget in

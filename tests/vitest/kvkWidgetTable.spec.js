@@ -53,6 +53,15 @@ describe('kvk widget table', () => {
 		expect(kvk).not.toMatch(/\.cn-widget-wrapper \.cn-data-table th\s*\{/)
 	})
 
+	it('colours a row mark with kvk tokens and starts the marked cell after it', () => {
+		const vars = declsFor(kvk, ':root')
+		expect(vars['--cn-row-mark-overdue']).toBe('var(--kvk-basis-color-negative-border-default)')
+		expect(vars['--cn-row-mark-soon']).toBe('var(--kvk-basis-color-warning-border-default)')
+		expect(vars['--cn-row-mark-ok']).toBe('var(--kvk-basis-color-accent-1-border-default)')
+		const marked = declsFor(kvk, '#app-content-vue .cn-widget-wrapper .cn-data-table td.cn-table-col--marked')
+		expect(marked['padding-inline-start']).toBe('calc(var(--cn-row-mark-width, 4px) + var(--cn-row-mark-gap, 12px))')
+	})
+
 	it('leaves the zuiddrecht overrides alone', () => {
 		const zd = read('css/token-overrides/zuiddrecht.css')
 		expect(zd).not.toContain('.cn-widget-wrapper .cn-data-table th')

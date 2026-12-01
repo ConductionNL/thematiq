@@ -1,0 +1,3 @@
+- [x] kvk.css row mark variables and marked-cell padding
+- [x] vitest kvkWidgetTable.spec.js
+- [ ] compdiff kvk/Dashboard firstRowInsetLeft after the launchpad lock bump
