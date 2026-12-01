@@ -94,9 +94,9 @@ class VendorIsolationTest extends TestCase {
 			expected: '/app/lib/Service/Foo.php',
 			actual: OwnClassAutoloader::classFile(libDir: '/app/lib', class: 'OCA\\Thematiq\\Service\\Foo')
 		);
-		$this->assertNull(OwnClassAutoloader::classFile(libDir: '/app/lib', class: 'Amp\\Future'));
-		$this->assertNull(OwnClassAutoloader::classFile(libDir: '/app/lib', class: 'OCA\\ThematiqOther\\Foo'));
-		$this->assertNull(OwnClassAutoloader::classFile(libDir: '/app/lib', class: 'OCA\\Thematiq\\..\\x'));
+		$this->assertNull(actual: OwnClassAutoloader::classFile(libDir: '/app/lib', class: 'Amp\\Future'));
+		$this->assertNull(actual: OwnClassAutoloader::classFile(libDir: '/app/lib', class: 'OCA\\ThematiqOther\\Foo'));
+		$this->assertNull(actual: OwnClassAutoloader::classFile(libDir: '/app/lib', class: 'OCA\\Thematiq\\..\\x'));
 	}//end testLoaderMapsOnlyTheAppPrefix()
 
 	/**
