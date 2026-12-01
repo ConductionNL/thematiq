@@ -1,0 +1,81 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * The kvk set draws a record's header as the boards do (kvk/DqCaseSoleProprietorship,
+ * kvk/DqCaseAnnualAccounts, kvk/DqCompany): a square white card with a 4px orange
+ * line on top and the name in the heading face. Only the kvk overrides carry it,
+ * every colour a token, and the Zuiddrecht overrides are untouched by it.
+ *
+ * @spec openspec/changes/kvk-detail-header-card/specs/kvk-detail-header-card/spec.md
+ */
+
+import fs from 'node:fs'
+import path from 'node:path'
+import postcss from 'postcss'
+import { describe, expect, it } from 'vitest'
+
+const read = (file) =>
+	fs.readFileSync(path.resolve(__dirname, '../../', file), 'utf8')
+
+const HEADER = '.cn-detail-page__header--board'
+
+const declsFor = (css, test) => {
+	const out = {}
+	postcss.parse(css).walkRules((rule) => {
+		const selector = rule.selector.replace(/\s+/g, ' ')
+		if (test(selector)) {
+			rule.walkDecls((d) => {
+				out[d.prop] = d.value
+			})
+		}
+	})
+	return out
+}
+
+describe('kvk detail header card', () => {
+	const kvk = read('css/token-overrides/kvk.css')
+	const card = declsFor(kvk, (s) => s.trim().endsWith(HEADER))
+
+	it('draws a square card with a 4px highlight line on top', () => {
+		expect(card['border-radius']).toBe('0')
+		expect(card['border-top']).toBe(
+			'4px solid var(--kvk-basis-color-highlight-border-default)',
+		)
+		expect(card['background-color']).toBe('var(--color-main-background)')
+		expect(card.padding).toBe('22px 24px')
+	})
+
+	it('puts the pills and the step line above the name', () => {
+		const row2 = declsFor(kvk, (s) =>
+			s.endsWith(`${HEADER} > .cn-detail-page__header-row2`),
+		)
+		expect(row2.order).toBe('-1')
+	})
+
+	it('sets the name in the heading face and colour at 30px', () => {
+		const title = declsFor(kvk, (s) =>
+			s.endsWith(`${HEADER} .cn-detail-page__title`),
+		)
+		expect(title['font-family']).toBe('var(--kvk-basis-heading-font-family)')
+		expect(title.color).toBe('var(--kvk-basis-heading-color)')
+		expect(title['font-size']).toBe('30px')
+	})
+
+	it('names no colour literal in the header rules', () => {
+		postcss.parse(kvk).walkRules((rule) => {
+			if (rule.selector.includes('.cn-detail-page__')) {
+				rule.walkDecls((d) =>
+					expect(d.value).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(/i),
+				)
+			}
+		})
+	})
+
+	it('leaves the zuiddrecht overrides without a header card', () => {
+		const zd = declsFor(read('css/token-overrides/zuiddrecht.css'), (s) =>
+			s.includes(HEADER),
+		)
+		expect(zd['border-top']).toBeUndefined()
+	})
+})
