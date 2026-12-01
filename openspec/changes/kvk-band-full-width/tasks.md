@@ -1,0 +1,3 @@
+- [x] kvk.css: band on the grid item content (inset to the window, rise, padding, bottom border), overflow-x clip
+- [x] golden declarations hash re-recorded
+- [ ] checked live by the kvk-demo compdiff job (kvk-LpStart band: rect.w 1440, border bottom 1, no shadow)
