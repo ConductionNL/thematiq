@@ -577,3 +577,9 @@ html {
 	font-size: 32px;
 	color: var(--nldesign-component-heading-color);
 }
+
+/* THE LOGIN ASIDE (board kvk/SignIn): the figure cards close on a 4px line
+   in the set's highlight, orange, as the widget cards open on one. */
+body#body-login {
+	--thematiq-login-aside-accent: var(--kvk-basis-color-highlight-border-default);
+}

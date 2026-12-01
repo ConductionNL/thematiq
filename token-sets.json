@@ -1869,6 +1869,49 @@
 			"footer": {
 				"nl": "KVK · werkplek op Nextcloud",
 				"en": "KVK · workplace on Nextcloud"
+			},
+			"aside": {
+				"figures": [
+					{
+						"label": {
+							"nl": "Vandaag in het Handelsregister",
+							"en": "Today in the Business Register"
+						},
+						"value": "1.248",
+						"caption": {
+							"nl": "nieuwe inschrijvingen",
+							"en": "new registrations"
+						}
+					},
+					{
+						"label": {
+							"nl": "Gemiddelde doorlooptijd",
+							"en": "Average lead time"
+						},
+						"value": {
+							"nl": "1,6 dag",
+							"en": "1.6 days"
+						},
+						"caption": {
+							"nl": "van aanvraag tot KVK-nummer",
+							"en": "from application to KVK number"
+						}
+					}
+				],
+				"feature": {
+					"eyebrow": {
+						"nl": "Werkplek",
+						"en": "Workplace"
+					},
+					"title": {
+						"nl": "Eén werkplek voor het Handelsregister, het KCC en je team.",
+						"en": "One workplace for the Business Register, the contact centre and your team."
+					},
+					"text": {
+						"nl": "Zaken, contactmomenten, documenten en nieuws op één plek. Gebouwd op Nextcloud, in de huisstijl van KVK.",
+						"en": "Cases, contact moments, documents and news in one place. Built on Nextcloud, in the KVK house style."
+					}
+				}
 			}
 		},
 		"upstreamRef": "c4ff471ac18354f40b07c5fb0922eac026b2bebb",

@@ -778,3 +778,220 @@ body#body-login .guest-content .body-login-container {
 	box-shadow: 0 2px 12px
 		var(--nldesign-component-content-card-shadow-color, transparent) !important;
 }
+
+/* THE LOGIN PAGE WITH AN ASIDE (openspec/changes/login-aside, kvk/SignIn).
+ * js/login-copy.js marks the body `data-thematiq-login-aside` and draws the
+ * aside; from 1024px the body is the form column and the aside fills the
+ * rest of the window. Tokens only; a set names the figure line in
+ * `--thematiq-login-aside-accent`. The card's stripe runs along the window
+ * top (it is drawn only where brand-stripe.css draws it). */
+@media (min-width: 1024px) {
+	body#body-login[data-thematiq-login-aside] {
+		--thematiq-login-column: 560px;
+
+		display: flex !important;
+		flex-direction: column !important;
+		align-items: stretch !important;
+		box-sizing: border-box;
+		width: var(--thematiq-login-column) !important;
+		min-height: 100vh;
+		margin: 0 !important;
+		padding: 48px 72px !important;
+		background: var(--color-main-background) !important;
+	}
+
+	body#body-login[data-thematiq-login-aside]::before {
+		display: none !important;
+	}
+
+	body#body-login[data-thematiq-login-aside] .wrapper,
+	body#body-login[data-thematiq-login-aside] .v-align,
+	body#body-login[data-thematiq-login-aside] .guest-content {
+		flex: 0 0 auto !important;
+		align-items: stretch !important;
+		justify-content: flex-start !important;
+		width: 100% !important;
+		max-width: none !important;
+		min-height: 0 !important;
+		margin: 0 !important;
+		padding: 0 !important;
+	}
+
+	body#body-login[data-thematiq-login-aside] #header.header-guest .logo {
+		width: var(--thematiq-login-logo-width, 320px) !important;
+		max-width: 100% !important;
+		height: 40px !important;
+		margin: 0 0 36px !important;
+		background-position: left center !important;
+	}
+
+	body#body-login[data-thematiq-login-aside] .guest-box.login-box,
+	body#body-login[data-thematiq-login-aside]
+		.guest-box.login-box[data-thematiq-login-intro]:not(#header) {
+		width: 100% !important;
+		max-width: 416px !important;
+		margin: 0 !important;
+		padding: 0 !important;
+		border: 0 !important;
+		border-radius: 0 !important;
+		background: transparent !important;
+		box-shadow: none !important;
+		backdrop-filter: none !important;
+		-webkit-backdrop-filter: none !important;
+	}
+
+	body#body-login[data-thematiq-login-aside] .guest-box div[class*='login-box__wrapper'] {
+		padding-top: 0 !important;
+	}
+
+	body#body-login[data-thematiq-login-aside] div[class*='login-box__wrapper']::before {
+		position: fixed !important;
+		top: 0 !important;
+		inset-inline: 0 !important;
+		z-index: 2 !important;
+	}
+
+	body#body-login[data-thematiq-login-aside] .login-box form,
+	body#body-login[data-thematiq-login-aside]
+		.guest-box
+		> div:not(#header):not([class*='login-box__wrapper']) {
+		padding: 0 !important;
+	}
+
+	body#body-login[data-thematiq-login-aside] .thematiq-login-intro__title {
+		font-size: 40px !important;
+		line-height: 1.2 !important;
+	}
+
+	body#body-login[data-thematiq-login-aside] .thematiq-login-intro__subtitle {
+		font-size: 18px !important;
+		font-weight: 300 !important;
+		line-height: 1.5 !important;
+	}
+
+	body#body-login[data-thematiq-login-aside] footer.guest-box {
+		margin-top: auto !important;
+		padding-top: 24px !important;
+		border: 0 !important;
+		border-top: 1px solid var(--color-border) !important;
+		border-radius: 0 !important;
+		text-align: start !important;
+	}
+
+	.thematiq-login-aside {
+		position: fixed;
+		inset-block: 0;
+		inset-inline-start: var(--thematiq-login-column);
+		inset-inline-end: 0;
+		z-index: 0;
+		overflow: hidden;
+		background: linear-gradient(
+			160deg,
+			var(--color-primary-element-light) 0%,
+			var(--color-main-background) 100%
+		);
+	}
+
+	.thematiq-login-aside::after {
+		content: '';
+		position: absolute;
+		inset-inline-end: -140px;
+		bottom: -120px;
+		width: 520px;
+		height: 520px;
+		pointer-events: none;
+		background-image: var(--nldesign-login-watermark-image, none);
+		background-repeat: no-repeat;
+		background-position: right bottom;
+		background-size: contain;
+		opacity: var(--nldesign-login-watermark-opacity, 0.06);
+	}
+
+	.thematiq-login-aside__inner {
+		position: absolute;
+		inset-inline: 72px;
+		top: 120px;
+		z-index: 1;
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
+		gap: 20px;
+	}
+
+	.thematiq-login-aside__figures {
+		display: contents;
+	}
+
+	.thematiq-login-aside__figure {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		padding: 22px;
+		border: 1px solid var(--color-border);
+		border-bottom: 4px solid
+			var(--thematiq-login-aside-accent, var(--color-primary-element));
+		border-radius: var(--border-radius-container, 8px);
+		background: var(--color-main-background);
+		color: var(--color-main-text);
+	}
+
+	.thematiq-login-aside__label {
+		font-size: 13px;
+		color: var(--color-text-maxcontrast);
+	}
+
+	.thematiq-login-aside__value {
+		font-family: var(
+			--nldesign-component-heading-font-family,
+			var(--font-face)
+		);
+		font-size: 36px;
+		font-weight: 700;
+		line-height: 1.2;
+		color: var(--nldesign-component-heading-1-color, var(--color-main-text));
+	}
+
+	.thematiq-login-aside__caption {
+		font-size: 15px;
+	}
+
+	.thematiq-login-aside__feature {
+		display: flex;
+		flex-direction: column;
+		grid-column: 1 / -1;
+		gap: 12px;
+		padding: 28px 30px;
+		border-radius: var(--border-radius-container, 8px);
+		background: var(--color-primary-element);
+		color: var(--color-primary-element-text);
+	}
+
+	.thematiq-login-aside__eyebrow {
+		font-size: 13px;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		opacity: 0.85;
+	}
+
+	.thematiq-login-aside__title {
+		font-family: var(
+			--nldesign-component-heading-font-family,
+			var(--font-face)
+		);
+		font-size: 32px;
+		font-weight: 700;
+		line-height: 1.2;
+	}
+
+	.thematiq-login-aside__text {
+		font-size: 16px;
+		font-weight: 300;
+		line-height: 1.5;
+		opacity: 0.95;
+	}
+}
+
+@media (max-width: 1023.98px) {
+	.thematiq-login-aside {
+		display: none;
+	}
+}

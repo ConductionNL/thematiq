@@ -249,6 +249,25 @@ class LoginCopyServiceTest extends TestCase {
 	}//end testKvkShipsTheSignInBoardsCopy()
 
 	/**
+	 * The KVK set's aside resolves with the copy: two figures and the feature.
+	 *
+	 * @spec openspec/changes/login-aside/specs/workplace-layout/spec.md
+	 *
+	 * @return void
+	 */
+	public function testKvkShipsTheSignInBoardsAside(): void {
+		$manifest = json_decode((string)file_get_contents(__DIR__ . '/../../../token-sets.json'), true);
+		$entry = array_values(array_filter($manifest, fn (array $set) => $set['id'] === 'kvk'))[0];
+		$this->configure(login: $entry['login']);
+
+		$copy = $this->service()->resolveCopy(tokenSet: 'kvk', language: 'nl');
+
+		$this->assertSame(expected: '1.248', actual: $copy['aside']['figures'][0]['value']);
+		$this->assertSame(expected: '1,6 dag', actual: $copy['aside']['figures'][1]['value']);
+		$this->assertSame(expected: 'Werkplek', actual: $copy['aside']['feature']['eyebrow']);
+	}//end testKvkShipsTheSignInBoardsAside()
+
+	/**
 	 * A language map picks the request's language, then its primary subtag;
 	 * a language it does not name gets nothing, so Nextcloud's words stay.
 	 *
