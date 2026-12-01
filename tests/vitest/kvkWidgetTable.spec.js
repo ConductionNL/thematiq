@@ -29,7 +29,7 @@ const declsFor = (css, selector) => {
 
 describe('kvk widget table', () => {
 	const kvk = read('css/token-overrides/kvk.css')
-	const head = declsFor(kvk, '#app-content-vue .cn-widget-wrapper .cn-data-table th')
+	const head = declsFor(kvk, '#app-content-vue .cn-widget-wrapper .cn-data-table thead:not(.cn-data-table__hidden-head) th')
 	const cell = declsFor(kvk, '#app-content-vue .cn-widget-wrapper .cn-data-table td')
 
 	it('draws a white head in 13px 500 muted text', () => {
@@ -42,6 +42,15 @@ describe('kvk widget table', () => {
 	it('draws body cells at 15px with a ground-coloured rule', () => {
 		expect(cell['font-size']).toBe('15px')
 		expect(cell['border-bottom']).toBe('1px solid var(--kvk-basis-color-default-bg-subtle)')
+	})
+
+	it('leaves a head hidden for a screen reader (hideHeader) unstyled', () => {
+		postcss.parse(kvk).walkRules((rule) => {
+			if (/\.cn-data-table\b.*\bth\b/.test(rule.selector) && rule.selector.includes('thead')) {
+				expect(rule.selector).toContain('thead:not(.cn-data-table__hidden-head)')
+			}
+		})
+		expect(kvk).not.toMatch(/\.cn-widget-wrapper \.cn-data-table th\s*\{/)
 	})
 
 	it('leaves the zuiddrecht overrides alone', () => {

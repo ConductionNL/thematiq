@@ -1,0 +1,3 @@
+- [x] kvk.css widget th rule and first-row exclusion skip `.cn-data-table__hidden-head`
+- [x] vitest kvkWidgetTable.spec.js, kvkWidgetCards.spec.js
+- [ ] launchpad kcc seed hideHeader on Mijn werk / Vragen van het KCC; compdiff kvk/Dashboard separator 1
