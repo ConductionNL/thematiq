@@ -1,0 +1,3 @@
+- [x] kvk.css: ground greeting 40px heading face and colour, 15px muted date line
+- [x] stylelint, vitest
+- [ ] checked live by the kvk-demo compdiff job (kvk/Dashboard hero)
