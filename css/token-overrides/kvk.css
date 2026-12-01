@@ -709,6 +709,8 @@ body#body-login {
 	--thematiq-login-aside-watermark: var(--image-logo, none);
 	/* The wordmark above the heading: 147 by 40. */
 	--thematiq-login-logo-width: 147px;
+	/* The panel's cards are square (compdiff with ds=kvk: radius 0). */
+	--thematiq-login-aside-radius: 0;
 }
 
 /* THE SIGN-IN BUTTONS (board kvk/SignIn): "Inloggen met je KVK-account"

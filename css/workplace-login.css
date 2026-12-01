@@ -808,7 +808,8 @@ body#body-login footer.guest-box > .thematiq-login-device {
 		width: var(--thematiq-login-column) !important;
 		min-height: 100vh;
 		margin: 0 !important;
-		padding: 48px 72px !important;
+		/* The column starts under the band, as the panel does. */
+		padding: calc(48px + var(--thematiq-login-band-height, 0px)) 72px 48px !important;
 		background: var(--color-main-background) !important;
 	}
 
@@ -1038,7 +1039,10 @@ body#body-login footer.guest-box > .thematiq-login-device {
 		border: 1px solid var(--color-border);
 		border-bottom: 4px solid
 			var(--thematiq-login-aside-accent, var(--color-primary-element));
-		border-radius: var(--border-radius-container, 8px);
+		border-radius: var(
+			--thematiq-login-aside-radius,
+			var(--border-radius-container, 8px)
+		);
 		background: var(--color-main-background);
 		color: var(--color-main-text);
 	}
@@ -1071,7 +1075,10 @@ body#body-login footer.guest-box > .thematiq-login-device {
 		grid-column: 1 / -1;
 		gap: 12px;
 		padding: 28px 30px;
-		border-radius: var(--border-radius-container, 8px);
+		border-radius: var(
+			--thematiq-login-aside-radius,
+			var(--border-radius-container, 8px)
+		);
 		background: var(--color-primary-element);
 		color: var(--color-primary-element-text);
 	}
