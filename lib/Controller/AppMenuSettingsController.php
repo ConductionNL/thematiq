@@ -24,6 +24,8 @@ use OCA\Thematiq\Service\AppMenuExternalApp;
 use OCA\Thematiq\Service\AppMenuIcons;
 use OCA\Thematiq\Service\AppMenuKeys;
 use OCA\Thematiq\Service\AppMenuLegacyExternalApps;
+use OCA\Thematiq\Kernel\Contracts\ThemingAuditServiceInterface;
+use OCA\Thematiq\Service\AppMenuPolicy;
 use OCA\Thematiq\Service\AppMenuSettings;
 use OCA\Thematiq\Settings\Admin;
 use OCP\AppFramework\Controller;
@@ -65,6 +67,7 @@ class AppMenuSettingsController extends Controller {
 	 * @param IURLGenerator $urls Builds the Manage apps address.
 	 * @param IL10N $l The language of this request.
 	 * @param AppMenuLegacyExternalApps|null $legacy Moves the admin page's external apps into the settings, once.
+	 * @param ThemingAuditServiceInterface|null $audit Logs a changed personal policy.
 	 */
 	public function __construct(
 		string $appName,
@@ -77,6 +80,7 @@ class AppMenuSettingsController extends Controller {
 		private readonly IURLGenerator $urls,
 		private readonly IL10N $l,
 		private readonly ?AppMenuLegacyExternalApps $legacy = null,
+		private readonly ?ThemingAuditServiceInterface $audit = null,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -85,11 +89,12 @@ class AppMenuSettingsController extends Controller {
 	 * What the dialog opens with: the effective settings and the person's own keys; for an
 	 * administrator also the defaults for everyone and the Manage apps address.
 	 *
-	 * @return JSONResponse `{labels, library, iconUrl, admin, effective, overrides, defaults?, manageUrl?}`,
+	 * @return JSONResponse `{labels, library, iconUrl, admin, effective, overrides, policy, adminValues, defaults?, manageUrl?}`,
 	 *                      or 401 without a session.
 	 *
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-menu-settings-are-admin-defaults-with-per-user-overrides
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-the-former-create-switch-moves-into-the-two-new-switches-req-tqqt-002
+	 * @spec openspec/changes/apps-menu-personal-policy/specs/apps-menu-settings/spec.md#requirement-menu-settings-show-what-a-person-may-not-change-req-tqpp-004
 	 */
 	#[NoAdminRequired]
 	public function show(): JSONResponse {
@@ -110,6 +115,8 @@ class AppMenuSettingsController extends Controller {
 			'admin' => $admin,
 			'effective' => $this->settings->effective(userId: $user->getUID()),
 			'overrides' => $this->settings->overrides(userId: $user->getUID()),
+			'policy' => $this->settings->policy()->all(),
+			'adminValues' => $this->settings->adminValues(),
 		];
 		if ($admin === true) {
 			$data['defaults'] = array_merge(AppMenuSettings::DEFAULTS, $this->settings->defaults());
@@ -121,8 +128,8 @@ class AppMenuSettingsController extends Controller {
 
 	/**
 	 * Store the signed-in person's own keys: `order`, `pinned`, `hidden`, `externalApps`,
-	 * `showCreateButton` and `showCreateRow`. Any
-	 * other key is refused; a key sent as null follows the defaults again.
+	 * `showCreateButton`, `showCreateRow` and `showContactsMenu`, as the personal policy lets them.
+	 * Any other key, or a fixed one, is refused; a key sent as null follows the defaults again.
 	 *
 	 * @param array<mixed> $settings The values, by setting.
 	 *
@@ -158,10 +165,12 @@ class AppMenuSettingsController extends Controller {
 	 * @return JSONResponse `{defaults}`, or 400 naming the refused setting.
 	 *
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-menu-settings-are-checked-before-they-are-stored
+	 * @spec openspec/changes/apps-menu-personal-policy/specs/apps-menu-settings/spec.md#requirement-the-personal-policy-is-audited-and-can-be-seeded-req-tqpp-005
 	 */
 	#[AuthorizedAdminSetting(settings: Admin::class)]
 	public function saveDefaults(array $settings = []): JSONResponse {
 		$uid = $this->userSession->getUser()?->getUID();
+		$before = $this->settings->policy()->stored();
 		try {
 			$settings = self::withIds(values: $settings);
 			$this->settings->saveDefaults(values: $settings, known: $this->known(userId: $uid, values: $settings));
@@ -169,8 +178,33 @@ class AppMenuSettingsController extends Controller {
 			return new JSONResponse(['error' => 'invalid', 'field' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
 
-		return new JSONResponse(['defaults' => array_merge(AppMenuSettings::DEFAULTS, $this->settings->defaults())]);
+		$after = $this->settings->policy()->stored();
+		if ($after !== $before) {
+			$this->audit?->log(
+				action: 'toggle_changed',
+				context: ['key' => AppMenuPolicy::KEY, 'old' => self::policyJson(policy: $before), 'new' => self::policyJson(policy: $after)]
+			);
+		}
+
+		return new JSONResponse(['defaults' => array_merge(AppMenuSettings::DEFAULTS, $this->settings->defaults()), 'policy' => $this->settings->policy()->all()]);
 	}//end saveDefaults()
+
+	/**
+	 * A stored policy as the audit trail shows it, `{}` when every key is free.
+	 *
+	 * @param array<string, string> $policy The keys that are not free.
+	 *
+	 * @return string The JSON.
+	 *
+	 * @spec openspec/changes/apps-menu-personal-policy/specs/apps-menu-settings/spec.md#requirement-the-personal-policy-is-audited-and-can-be-seeded-req-tqpp-005
+	 */
+	private static function policyJson(array $policy): string {
+		if ($policy === []) {
+			return '{}';
+		}
+
+		return (string)json_encode($policy);
+	}//end policyJson()
 
 	/**
 	 * Remove the signed-in person's own keys.
@@ -200,9 +234,13 @@ class AppMenuSettingsController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(settings: Admin::class)]
 	public function resetDefaults(): JSONResponse {
+		$before = $this->settings->policy()->stored();
 		$this->settings->resetDefaults();
+		if ($before !== []) {
+			$this->audit?->log(action: 'toggle_changed', context: ['key' => AppMenuPolicy::KEY, 'old' => self::policyJson(policy: $before), 'new' => '{}']);
+		}
 
-		return new JSONResponse(['defaults' => AppMenuSettings::DEFAULTS]);
+		return new JSONResponse(['defaults' => AppMenuSettings::DEFAULTS, 'policy' => $this->settings->policy()->all()]);
 	}//end resetDefaults()
 
 	/**
