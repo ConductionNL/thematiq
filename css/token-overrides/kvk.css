@@ -214,6 +214,15 @@
 	vertical-align: top;
 }
 
+/* THE NAME CELL OF A HEADED WIDGET TABLE (board kvk/LpTeamLead "Termijnen
+   in gevaar"): the first cell names the row at 500, its muted second line at
+   400; the library and its link styles set it at 600 (compdiff cell weight
+   600 vs 500). Only a table with a head of its own; list cards keep theirs. */
+#app-content-vue .cn-widget-wrapper .cn-data-table:has(thead:not(.cn-data-table__hidden-head) th) tbody td:first-child,
+#app-content-vue .cn-widget-wrapper .cn-data-table:has(thead:not(.cn-data-table__hidden-head) th) tbody td:first-child :not(.cn-table-cell__secondary) {
+	font-weight: 500 !important;
+}
+
 /* A ROW MARK (nextcloud-vue CnDataTable `rowMark`, board kvk/Dashboard list
    cards): the marked first cell keeps the library's start padding (the 4px
    bar plus a 12px gap) over the 14px of the widget table above, and the bar
