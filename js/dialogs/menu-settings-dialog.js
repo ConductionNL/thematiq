@@ -251,6 +251,9 @@
 			delete copy.own
 			return copy
 		})
+		if (scope === 'everyone') {
+			form.personalPolicy = Object.assign({}, data.policy || {})
+		}
 		return form
 	}
 
@@ -302,8 +305,30 @@
 			'aria-labelledby': BLOCK + '-title',
 		})
 
+		// The personal policy (REQ-TQPP-004): what the administrator lets a
+		// person change. `fixed` is read-only for them; an `additive` list
+		// keeps the administrator's entries locked.
+		var policy = data.policy || {}
+		var adminValues = data.adminValues || {}
+		var policyOf = function (key) {
+			return policy[key] || 'free'
+		}
 		var editable = function (key) {
-			return scope === 'everyone' || PERSONAL.indexOf(key) !== -1
+			return (
+				scope === 'everyone'
+				|| (PERSONAL.indexOf(key) !== -1 && policyOf(key) !== 'fixed')
+			)
+		}
+		// An entry of an additive list the administrator set: locked for a person.
+		var adminsEntry = function (key, entryKey) {
+			return (
+				scope === 'me'
+				&& policyOf(key) === 'additive'
+				&& (adminValues[key] || []).indexOf(entryKey) !== -1
+			)
+		}
+		var adminSets = function (key) {
+			return scope === 'me' && policyOf(key) !== 'free'
 		}
 
 		var close = function () {
@@ -604,7 +629,7 @@
 							function () {
 								move(-1, '[data-part="up"]')
 							},
-							{ 'data-part': 'up' },
+							{ 'data-part': 'up', disabled: !editable('order') },
 						),
 						iconButton(
 							t('moveDown', { app: entry.name }),
@@ -612,7 +637,7 @@
 							function () {
 								move(1, '[data-part="down"]')
 							},
-							{ 'data-part': 'down' },
+							{ 'data-part': 'down', disabled: !editable('order') },
 						),
 						iconButton(
 							t('pin', { app: entry.name }),
@@ -636,7 +661,13 @@
 								'data-part': 'pin',
 								'aria-pressed': pinned ? 'true' : 'false',
 								class: BLOCK + '__icon-button ' + BLOCK + '__pin',
-								disabled: !pinned && pinnedCount >= MAX_PINNED,
+								disabled:
+									!editable('pinned')
+									|| adminsEntry('pinned', entry.key)
+									|| (!pinned && pinnedCount >= MAX_PINNED),
+								title: adminsEntry('pinned', entry.key)
+									? t('policySetByAdmin')
+									: null,
 							},
 						),
 						h('span', { class: BLOCK + '__switch-wrap' }, [
@@ -657,7 +688,7 @@
 											+ '"] [data-part="show"]',
 									)
 								},
-								false,
+								!editable('hidden') || adminsEntry('hidden', entry.key),
 							),
 						]),
 					],
@@ -668,7 +699,7 @@
 				sw.setAttribute('data-part', 'show')
 				list.appendChild(row)
 			})
-			dragSort(list, function (key, beforeKey) {
+			var onSort = function (key, beforeKey) {
 				touched.order = true
 				form.order = keys.filter(function (other) {
 					return other !== key
@@ -679,7 +710,10 @@
 						: form.order.indexOf(beforeKey)
 				form.order.splice(at, 0, key)
 				render()
-			})
+			}
+			if (editable('order')) {
+				dragSort(list, onSort)
+			}
 			panel.appendChild(
 				h(
 					'section',
@@ -697,6 +731,13 @@
 									max: MAX_PINNED,
 								}),
 							}),
+							['order', 'pinned', 'hidden'].some(adminSets)
+								? h('span', {
+										class: BLOCK + '__help ' + BLOCK + '__note',
+										'data-part': 'set-by-admin',
+										text: t('policySetByAdminItems'),
+									})
+								: null,
 						]),
 						list,
 					],
@@ -929,6 +970,12 @@
 								class: BLOCK + '__help',
 								text: t('externalHelp'),
 							}),
+							adminSets('externalApps')
+								? h('span', {
+										class: BLOCK + '__help ' + BLOCK + '__note',
+										text: t('policySetByAdmin'),
+									})
+								: null,
 						]),
 						h(
 							'button',
@@ -937,6 +984,7 @@
 								class: BLOCK + '__button',
 								'aria-haspopup': 'dialog',
 								'data-part': 'add-external',
+								disabled: !editable('externalApps'),
 								on: {
 									click: function (event) {
 										externalForm(null, event.currentTarget)
@@ -1237,11 +1285,19 @@
 						h('h3', { id: BLOCK + '-sections', text: t('sections') }),
 					].concat(
 						toggles.map(function (item) {
-							return toggleRow(item[0], item[1], !editable(item[0]))
+							return toggleRow(
+								item[0],
+								item[1],
+								!editable(item[0]),
+								adminSets(item[0]) ? 'policySetByAdmin' : undefined,
+							)
 						}),
 					),
 				),
 			)
+			if (scope === 'everyone') {
+				panel.appendChild(policySection())
+			}
 			if (admin && typeof data.manageUrl === 'string') {
 				panel.appendChild(
 					h('div', { class: BLOCK + '__admin' }, [
@@ -1273,6 +1329,62 @@
 					]),
 				)
 			}
+		}
+
+		// What people may change, per personal key (REQ-TQPP-004): free, only
+		// add (the three lists) or fixed. Stored with the defaults as
+		// `personalPolicy`.
+		var POLICY_NAMES = {
+			order: 'policyOrder',
+			pinned: 'policyPinned',
+			hidden: 'policyHidden',
+			externalApps: 'external',
+		}
+		var policySection = function () {
+			var rows = PERSONAL.map(function (key) {
+				var id = BLOCK + '-policy-' + key
+				var choices = ['free']
+				if (['pinned', 'hidden', 'externalApps'].indexOf(key) !== -1) {
+					choices.push('additive')
+				}
+				choices.push('fixed')
+				var current = form.personalPolicy[key] || 'free'
+				return h('div', { class: BLOCK + '__field' }, [
+					h('label', { for: id, text: t(POLICY_NAMES[key] || key) }),
+					h(
+						'select',
+						{
+							id: id,
+							'data-policy': key,
+							on: {
+								change: function (event) {
+									form.personalPolicy[key] = event.target.value
+								},
+							},
+						},
+						choices.map(function (choice) {
+							return h('option', {
+								value: choice,
+								selected: choice === current,
+								text: t(
+									'policy' + choice.charAt(0).toUpperCase() + choice.slice(1),
+								),
+							})
+						}),
+					),
+				])
+			})
+			return h(
+				'section',
+				{
+					class: BLOCK + '__section ' + BLOCK + '__policy',
+					'aria-labelledby': BLOCK + '-policy',
+				},
+				[
+					h('h3', { id: BLOCK + '-policy', text: t('policyTitle') }),
+					h('p', { class: BLOCK + '__help', text: t('policyHelp') }),
+				].concat(rows),
+			)
 		}
 
 		// A switch row; `noteKey` adds a note under the help (Show payoff's
