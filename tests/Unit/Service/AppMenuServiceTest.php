@@ -407,7 +407,8 @@ class AppMenuServiceTest extends TestCase {
 		$menu = $this->service()->resolveMenu(tokenSet: 'frankendesk', language: 'nl');
 
 		$this->assertSame(expected: 'Apps', actual: $menu['groups'][0]['title']);
-		$this->assertSame(expected: ['id' => 'launchpad', 'title' => 'Vandaag', 'description' => 'launchpad, de start van de dag'], actual: $menu['groups'][0]['apps'][0]);
+		$first = ['id' => 'launchpad', 'title' => 'Vandaag', 'description' => 'launchpad, de start van de dag'];
+		$this->assertSame(expected: $first, actual: $menu['groups'][0]['apps'][0]);
 		$this->assertSame(expected: 'Systemen van het bureau', actual: $menu['externalTitle']);
 		$this->assertTrue(condition: $menu['externalOpen']);
 		$this->assertSame(expected: 'title', actual: $menu['hintPlace']);
