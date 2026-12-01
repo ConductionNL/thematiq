@@ -594,3 +594,23 @@ describe('the La Frankendesk list page controls', () => {
 		expect(button['font-size']).toBe('15px')
 	})
 })
+
+describe('the La Frankendesk person chip', () => {
+	it('sets the initials 11px semibold in violet', () => {
+		const out = {}
+		CSS.walkRules((rule) => {
+			if (
+				rule.selector
+					.replace(/\s+/g, ' ')
+					.includes('.cn-cell-renderer__avatar-initials:not(')
+			) {
+				rule.walkDecls((decl) => {
+					out[decl.prop] = decl.value
+				})
+			}
+		})
+		expect(out['font-size']).toBe('11px')
+		expect(out['font-weight']).toBe('600')
+		expect(out.color).toBe('var(--frankendesk-workplace-link)')
+	})
+})

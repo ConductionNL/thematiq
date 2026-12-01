@@ -1042,3 +1042,27 @@
 	font-size: 15px;
 	font-weight: 500 !important;
 }
+
+/* The person chip in a list (board DqCases' Behandelaar): the initials 11px
+ * semibold in violet on the light violet, 8px before the name. The board look
+ * sets 12px bold; the grey neutral chip keeps the library's. */
+#app-content-vue
+	.cn-look-board
+	.cn-data-table
+	.cn-cell-renderer__avatar-initials:not(
+		.cn-cell-renderer__avatar-initials--neutral
+	) {
+	background: var(--frankendesk-workplace-active) !important;
+	color: var(--frankendesk-workplace-link) !important;
+	font-size: 11px !important;
+	font-weight: 600 !important;
+}
+
+#app-content-vue
+	.cn-look-board
+	.cn-data-table
+	.cn-cell-renderer__avatar:not(
+		:has(.cn-cell-renderer__avatar-initials--neutral)
+	) {
+	gap: 8px;
+}
