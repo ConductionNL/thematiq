@@ -54,7 +54,7 @@ the resolver. Resetting MUST restore the set's default grid.
 
 #### Scenario: A non-administrator cannot save
 - GIVEN a logged-in user who is not an administrator
-- WHEN they call `PUT /apps/thematiq/api/login-grid/kvk`
+- WHEN they call `PUT /apps/thematiq/settings/login-grid/kvk`
 - THEN the server MUST refuse with 403 and store nothing
 
 #### Scenario: Refused fields are named

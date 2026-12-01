@@ -51,5 +51,5 @@ bold, italic, links, bullet and numbered lists, line breaks. It builds DOM nodes
 ### D6 Editor
 The admin panel gets a "Login page" card per set that mounts `CnWidgetGrid` `editable` (GridStack)
 with the set's resolved grid plus an "Add widget" menu of the seven types and a form per type. Save
-posts the whole grid to `PUT /apps/thematiq/api/login-grid/{set}` (admin only); Reset deletes the
+posts the whole grid to `PUT /apps/thematiq/settings/login-grid/{set}` (admin only); Reset deletes the
 override. The same server validation (D4) runs on save and returns the refused fields.

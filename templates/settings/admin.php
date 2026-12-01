@@ -1152,6 +1152,14 @@ if ($_['mockUi'] === true) {
 					<div data-thematiq-slot="thematiq-login-watermark"></div>
 					<div data-thematiq-slot="nldesign-hide-slogan"></div>
 				</section>
+				<?php if (is_file(__DIR__.'/../../js/vendor/loginGridEditor.js') === true) : ?>
+				<?php script('thematiq', 'vendor/loginGridEditor'); ?>
+				<section class="thematiq-card thematiq-panel__card thematiq-login-grid-card" aria-labelledby="thematiq-login-grid-title">
+					<h2 class="thematiq-panel__card-title" id="thematiq-login-grid-title"><?php p($l->t('Login page widgets')); ?></h2>
+					<p class="settings-hint"><?php p($l->t('News, a notice, links, an image, figures or opening hours beside the login form, per theme. Visitors who are not logged in see them, so put nothing confidential here.')); ?></p>
+					<div id="thematiq-login-grid-editor" data-active-set="<?php p($_['currentTokenSet']); ?>"></div>
+				</section>
+				<?php endif; ?>
 				<section class="thematiq-card thematiq-panel__card">
 					<h2 class="thematiq-panel__card-title"><?php p($l->t('Icons, colour and website')); ?></h2>
 					<div data-thematiq-slot="nldesign-primary-drives-components"></div>
