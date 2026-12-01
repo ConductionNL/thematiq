@@ -172,6 +172,11 @@ class LoginCopyService {
 				if ($parts !== null) {
 					$copy['parts'] = $parts;
 				}
+
+				$aside = LoginAside::fromSource(source: $source, language: $language);
+				if ($aside !== null) {
+					$copy['aside'] = $aside;
+				}
 			}
 		}
 

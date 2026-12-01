@@ -26,6 +26,10 @@
  *   Nextcloud's legal links in the footer stay.
  * - The parts of the workplace (`parts`) are listed under the card, each an
  *   icon (one SVG path) and a label, in a list named by `partsLabel`.
+ * - An aside (`aside`: `figures`, a list of `{label, value, caption}`, and
+ *   `feature`, one `{eyebrow, title, text}`) is drawn as a panel beside the
+ *   form, and the page is marked `data-thematiq-login-aside`: the stylesheet
+ *   then draws the login page in two columns (openspec/changes/login-aside).
  *
  * Text only, never markup. Nextcloud re-renders parts of the card (the reset
  * password form and back); every step is idempotent and runs again then.
@@ -41,6 +45,7 @@
 	var HINT = 'thematiq-login-footer-hint'
 	var SSO_HINT = 'thematiq-login-sso-hint'
 	var PARTS = 'thematiq-login-parts'
+	var ASIDE = 'thematiq-login-aside'
 	var SVG = 'http://www.w3.org/2000/svg'
 	var PATH = /^\s*[Mm][MmLlHhVvCcSsQqTtAaZz0-9.,\s+-]*$/
 
@@ -255,6 +260,85 @@
 	}
 
 	/**
+	 * The panel beside the form: figures and one feature block, written as
+	 * text. Drawn once, as the last child of the page; the page is marked so
+	 * the stylesheet can draw two columns.
+	 *
+	 * @param {object} copy The copy.
+	 * @spec openspec/changes/login-aside/specs/workplace-layout/spec.md
+	 */
+	function placeAside(copy) {
+		var aside = copy.aside && typeof copy.aside === 'object' ? copy.aside : null
+		var figures =
+			aside && Array.isArray(aside.figures)
+				? aside.figures.filter(function (figure) {
+						return figure && text(figure, 'value') !== ''
+					})
+				: []
+		var feature =
+			aside && aside.feature && text(aside.feature, 'title') !== ''
+				? aside.feature
+				: null
+		if (
+			(figures.length === 0 && feature === null)
+			|| document.body === null
+			|| document.querySelector('.' + ASIDE) !== null
+		) {
+			return
+		}
+
+		var panel = document.createElement('aside')
+		panel.className = ASIDE
+		var inner = document.createElement('div')
+		inner.className = ASIDE + '__inner'
+		panel.appendChild(inner)
+
+		if (figures.length > 0) {
+			var list = document.createElement('div')
+			list.className = ASIDE + '__figures'
+			figures.forEach(function (figure) {
+				var card = document.createElement('div')
+				card.className = ASIDE + '__figure'
+				appendText(card, 'span', ASIDE + '__label', text(figure, 'label'))
+				appendText(card, 'strong', ASIDE + '__value', text(figure, 'value'))
+				appendText(card, 'span', ASIDE + '__caption', text(figure, 'caption'))
+				list.appendChild(card)
+			})
+			inner.appendChild(list)
+		}
+
+		if (feature !== null) {
+			var block = document.createElement('div')
+			block.className = ASIDE + '__feature'
+			appendText(block, 'span', ASIDE + '__eyebrow', text(feature, 'eyebrow'))
+			appendText(block, 'strong', ASIDE + '__title', text(feature, 'title'))
+			appendText(block, 'span', ASIDE + '__text', text(feature, 'text'))
+			inner.appendChild(block)
+		}
+
+		document.body.appendChild(panel)
+		document.body.setAttribute('data-thematiq-login-aside', '')
+	}
+
+	/**
+	 * Append a child with this class and text, when there is text.
+	 *
+	 * @param {Element} parent The parent.
+	 * @param {string} tag The child's tag.
+	 * @param {string} className The child's class.
+	 * @param {string} value The text.
+	 */
+	function appendText(parent, tag, className, value) {
+		if (value === '') {
+			return
+		}
+		var el = document.createElement(tag)
+		el.className = className
+		el.textContent = value
+		parent.appendChild(el)
+	}
+
+	/**
 	 * The parts of the workplace under the card: an icon and a label each.
 	 *
 	 * @param {Element} box The login card.
@@ -402,6 +486,7 @@
 			return
 		}
 		writeFooter(copy)
+		placeAside(copy)
 
 		var apply = function () {
 			var box = document.querySelector('.guest-content .guest-box.login-box')
