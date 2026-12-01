@@ -88,10 +88,10 @@ test.describe('admin-settings', () => {
 		// @e2e openspec/specs/admin-settings/spec.md#settings-panel-appears-in-admin-area
 		'Settings panel appears in admin area',
 		async () => {
-			// The version card (first-time-setup) carries a second "Thematiq"
-			// heading; the settings panel's own is the first one on the page.
-			const heading = page.locator('h2:has-text("Thematiq")').first()
-			await expect(heading).toBeVisible()
+			// The section opens with the version card ("Version information"
+			// since the TqTheming board), no longer with a "Thematiq" heading.
+			await expect(page.locator('#nldesign-settings')).toBeVisible()
+			await expect(page.locator('#thematiq-version-card-title')).toBeVisible()
 		},
 	)
 
@@ -99,14 +99,17 @@ test.describe('admin-settings', () => {
 		// @e2e openspec/specs/admin-settings/spec.md#settings-panel-position-relative-to-nextcloud-theming
 		'Settings panel position relative to Nextcloud theming',
 		async () => {
-			// Both sections are present — the native "Theming" heading and the
-			// NL Design heading, which must come after.
-			const sections = page.locator('main h2')
-			const texts = await sections.allTextContents()
-			const themeIdx = texts.findIndex((t) => /^Theming/.test(t.trim()))
-			const nlIdx = texts.findIndex((t) => /Thematiq/.test(t))
-			expect(themeIdx).toBeGreaterThanOrEqual(0)
-			expect(nlIdx).toBeGreaterThan(themeIdx)
+			// Both sections are present: the native "Theming" heading, and the
+			// Thematiq section, which must come after it.
+			const after = await page.evaluate(() => {
+				const native = [...document.querySelectorAll('main h2')].find((h) =>
+					/^Theming/.test(h.textContent.trim()),
+				)
+				const own = document.getElementById('nldesign-settings')
+				if (!native || !own) return null
+				return Boolean(native.compareDocumentPosition(own) & Node.DOCUMENT_POSITION_FOLLOWING)
+			})
+			expect(after).toBe(true)
 		},
 	)
 
@@ -384,7 +387,7 @@ test.describe('admin-settings', () => {
 		'Admin with valid session can access settings page',
 		async () => {
 			await expect(page).not.toHaveURL(/login/)
-			await expect(page.locator('h2:has-text("Thematiq")').first()).toBeVisible()
+			await expect(page.locator('#nldesign-settings')).toBeVisible()
 		},
 	)
 
