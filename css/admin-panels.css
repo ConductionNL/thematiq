@@ -5834,7 +5834,9 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 	padding: 16px 18px;
 	border: 1px dashed var(--color-border-maxcontrast);
 	border-radius: 10px;
-	background: color-mix(in srgb, var(--color-background-plain, var(--color-background-hover)) 30%, var(--color-main-background));
+	/* A grey ground as TqOwnComponent draws it (#fbfbfc). Not --color-background-plain:
+	   that is the admin's background colour, blue by default, and greyed text failed AA on it. */
+	background: color-mix(in srgb, var(--color-background-hover) 30%, var(--color-main-background));
 }
 
 #nldesign-settings .thematiq-components-panel .nldesign-own-head .nldesign-pg-stage-title {
