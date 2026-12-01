@@ -67,6 +67,14 @@ final class LayoutOptionValues {
 	public const LOGIN_WATERMARK_KEY = 'login_watermark';
 
 	/**
+	 * The app config key holding whether the page watermark is drawn behind the content of every
+	 * signed-in page (`1`) or not (`0`, the default).
+	 *
+	 * @var string
+	 */
+	public const PAGE_WATERMARK_KEY = 'page_watermark';
+
+	/**
 	 * The app config key holding the top bar's style.
 	 *
 	 * @var string
@@ -231,6 +239,7 @@ final class LayoutOptionValues {
 		self::BRAND_STRIPE_PLACEMENT_KEY => [self::PLACEMENT_HEADER_AND_LOGIN, self::PLACEMENT_HEADER, self::PLACEMENT_LOGIN],
 		self::BRAND_STRIPE_EDGE_KEY => [self::EDGE_BOTTOM, self::EDGE_TOP],
 		self::LOGIN_WATERMARK_KEY => ['1', '0'],
+		self::PAGE_WATERMARK_KEY => ['1', '0'],
 		self::HEADER_STYLE_KEY => [self::HEADER_STYLE_DEFAULT, self::HEADER_STYLE_WORKPLACE, self::HEADER_STYLE_HAIRLINE],
 		self::WORKPLACE_BAR_LOGO_KEY => [self::BAR_LOGO_EMBLEM, self::BAR_LOGO_WORDMARK, self::BAR_LOGO_NONE],
 	];
@@ -250,6 +259,7 @@ final class LayoutOptionValues {
 		self::HEADER_STYLE_KEY => self::HEADER_STYLE_DEFAULT,
 		self::BRAND_STRIPE_EDGE_KEY => self::EDGE_BOTTOM,
 		self::WORKPLACE_BAR_LOGO_KEY => self::BAR_LOGO_EMBLEM,
+		self::PAGE_WATERMARK_KEY => '0',
 	];
 
 	/**

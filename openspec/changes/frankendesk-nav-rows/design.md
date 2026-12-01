@@ -11,3 +11,6 @@
   (`min-height: 34px !important`) and 14px. The first measure after #2479 (frankendesk Image run
   46641428443) showed the colours and the inset applied but the rows still 34px and 14px, so the
   height, the size and the line height carry `!important` under `:root`.
+- **Second measure (frankendesk #16, run 46644641176).** Rows 40px/15px hold. Captions still 600 in
+  #595959: the layout's caption rule ties on specificity and loads later, so the caption rule gains
+  `:root`. The create button (34px, 14px) and the row wrapper's 4px corners are set here too.
