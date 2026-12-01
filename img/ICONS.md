@@ -348,8 +348,10 @@ organisation's own identity on that organisation's own instance. **Not build out
 
 Static, checked-in artwork a token set names in its override file (never an icon pack; `scripts/build-icons.js` leaves this folder alone). Original Conduction drawings, EUPL-1.2, hand-written SVG with a title and desc.
 
-- frankendesk-trio: a baguette, a wedge of cheese and a pretzel in the Cunningham white-label yellow, brown and brand steps; the La Frankendesk picture.
-- frankendesk-trio-tone: the same drawing in brand-050..200 only, the page watermark of the frankendesk set (`--thematiq-page-watermark-image` in css/token-overrides/frankendesk.css).
+| File | What it is |
+| --- | --- |
+| `frankendesk-trio.svg` | a baguette, a wedge of cheese and a pretzel in the Cunningham white-label yellow, brown and brand steps; the La Frankendesk picture |
+| `frankendesk-trio-tone.svg` | the same drawing in brand-050..200 only, the page watermark of the frankendesk set (`--thematiq-page-watermark-image` in css/token-overrides/frankendesk.css) |
 
 ## Naming stability (public API)
 

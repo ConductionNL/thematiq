@@ -144,7 +144,7 @@ describe('La Frankendesk wears its boards', () => {
 			expect(svg).toMatch(/<title id="t">/)
 			expect(svg).toMatch(/<desc id="d">/)
 			expect(svg.length).toBeLessThan(15 * 1024)
-			expect(read('img/ICONS.md')).toContain(`- ${file}:`)
+			expect(read('img/ICONS.md')).toContain(`| \`${file}.svg\` |`)
 		}
 		// The tone variant carries brand tints only (plus the white salt), so the ground stays quiet.
 		const tone = read('img/illustrations/frankendesk-trio-tone.svg')
