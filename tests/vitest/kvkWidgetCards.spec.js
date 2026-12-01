@@ -66,6 +66,14 @@ describe('kvk widget cards', () => {
 		expect(ground['--cn-widget-title-size']).toBe('18px')
 	})
 
+	it('sets a left title icon tile 10px before the title, whatever the chrome\'s header gap', () => {
+		const row = declsFor(kvk, /__header-left:has\(> \.cn-widget-wrapper__title-icon:first-child\)$/)
+		expect(row.gap).toBe('10px')
+		const tile = declsFor(kvk, /\.cn-widget-wrapper__title-icon:first-child$/)
+		expect(tile.width).toBe('32px')
+		expect(tile['margin-inline']).toBe('0')
+	})
+
 	it('rules the first row of a list card in the ground colour, not a chart or a headed table', () => {
 		const rule = declsFor(kvk, /__content:not\(:has\([^)]*\.cn-chart-widget, thead th\)\)$/)
 		expect(rule['border-top']).toBe('1px solid var(--kvk-basis-color-default-bg-subtle)')
