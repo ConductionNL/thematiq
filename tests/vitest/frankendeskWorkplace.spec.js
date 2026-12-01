@@ -134,8 +134,10 @@ describe('La Frankendesk wears its boards', () => {
 			expect(Object.keys(part.label)).toEqual(['nl', 'en'])
 			expect(part.icon).toMatch(/^\s*[Mm][MmLlHhVvCcSsQqTtAaZz0-9.,\s+-]*$/)
 		}
-		for (const value of Object.values(ENTRY.login)) {
-			if (!Array.isArray(value)) {
+		// The SSO button's shield (board SignIn): one SVG path, the same in every language.
+		expect(ENTRY.login.sso_icon).toMatch(/^\s*[Mm][MmLlHhVvCcSsQqTtAaZz0-9.,\s+-]*$/)
+		for (const [key, value] of Object.entries(ENTRY.login)) {
+			if (!Array.isArray(value) && key !== 'sso_icon') {
 				expect(Object.keys(value)).toEqual(['nl', 'en'])
 			}
 		}

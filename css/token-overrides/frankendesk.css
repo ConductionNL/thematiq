@@ -276,7 +276,7 @@
 }
 
 /* The SSO button: violet with white words in both schemes, 46px, 15px
- * medium. */
+ * medium, no inner padding of its own. */
 :root
 	body#body-login
 	.guest-box.login-box[data-thematiq-sso]:not(#header)
@@ -284,6 +284,7 @@
 	.button-vue {
 	--nldesign-color-on-surface: var(--frankendesk-workplace-button-text);
 
+	padding-inline: 0 !important;
 	border-radius: 4px !important;
 	background-color: var(--frankendesk-workplace-button) !important;
 	color: var(--frankendesk-workplace-button-text) !important;
@@ -306,6 +307,19 @@
 	.button-vue__text {
 	color: var(--frankendesk-workplace-button-text) !important;
 	font-weight: 500 !important;
+}
+
+/* The SSO icon 10px before the button's words (board SignIn). */
+:root body#body-login #alternative-logins .thematiq-login-sso-icon {
+	display: inline-flex;
+	margin-inline-end: 10px;
+	color: var(--frankendesk-workplace-button-text);
+}
+
+/* Remember me: an 18px box, as the board's checkbox (Nextcloud draws 24px). */
+:root body#body-login .login-form [data-login-form-input-rememberme] .checkbox-content__icon svg {
+	width: 18px !important;
+	height: 18px !important;
 }
 
 /* The password route is the second one: an outlined button. */
