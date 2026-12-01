@@ -87,7 +87,7 @@ describe('the KVK top bar, its end', () => {
 	})
 
 	it('asks for the written create button and draws it magenta with 4px corners', () => {
-		expect(kvk).toMatch(/\nhtml \{\n\t--thematiq-quick-add-labelled: 1;\n\}/)
+		expect(kvk).toMatch(/\nhtml \{\n\t--thematiq-quick-add-labelled: 1;\n[^}]*\}/)
 		const button = block(
 			kvk,
 			':root body:not(#body-login) #header .thematiq-quick-add--labelled .thematiq-quick-add__button',
