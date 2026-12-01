@@ -882,6 +882,11 @@
 			}
 			seen[key] = true
 			var spot = place[id]
+			// app-menu-app-icons: the configured glyph replaces the app's own icon.
+			var configured = configuredIcon(menu, id)
+			if (circle !== null && configured !== '') {
+				circle.style.setProperty('--thematiq-app-icon', configured)
+			}
 			var description = spot && payoff ? text(spot.app, 'description') : ''
 			var drawn = tile.querySelector('.' + BLOCK + '__description')
 			if (!payoff && drawn !== null) {
@@ -1916,13 +1921,41 @@
 	}
 
 	/**
+	 * The configured glyph of an app (`appIcons`, app-menu-app-icons) as a
+	 * mask image: a 24px path, outlined at its stroke width or filled without
+	 * one; '' when the app has none.
+	 *
+	 * @param {object} menu The menu.
+	 * @param {string} key The app's id.
+	 * @return {string} A CSS url() value, or ''.
+	 * @spec openspec/changes/app-menu-app-icons/specs/workplace-layout/spec.md#requirement-a-token-set-may-give-an-app-its-own-icon-in-the-apps-menu
+	 */
+	function configuredIcon(menu, key) {
+		var icons = menu && menu.appIcons && typeof menu.appIcons === 'object' ? menu.appIcons : {}
+		var entry = Object.prototype.hasOwnProperty.call(icons, key) ? icons[key] : null
+		if (
+			!entry
+			|| typeof entry.path !== 'string'
+			|| !/^[MmLlHhVvCcSsQqTtAaZz0-9 .,-]+$/.test(entry.path)
+		) {
+			return ''
+		}
+		var stroke = typeof entry.stroke === 'number' && entry.stroke > 0 && entry.stroke <= 4 ? entry.stroke : 0
+		var paint = stroke
+			? "fill='none' stroke='black' stroke-width='" + stroke + "' stroke-linecap='round' stroke-linejoin='round'"
+			: "fill='black'"
+		var svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' " + paint + "><path d='" + entry.path + "'/></svg>"
+		return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")'
+	}
+
+	/**
 	 * What the top bar needs to draw a pinned entry: Nextcloud's own app
 	 * (`core/apps`, under its configured name when it has one) or an external
 	 * app of the menu.
 	 *
 	 * @param {object} menu The menu.
 	 * @param {string} key The entry's key.
-	 * @return {object|null} {key, name, href, iconUrl?, path?, external, active}.
+	 * @return {object|null} {key, name, href, iconUrl?, mask?, path?, external, active}.
 	 * @spec openspec/specs/apps-menu-pins/spec.md#requirement-a-person-pins-apps-to-the-top-bar
 	 */
 	function resolvePin(menu, key) {
@@ -1942,6 +1975,7 @@
 				name: configuredTitle(menu, key) || text(app, 'name'),
 				href: app.href,
 				iconUrl: typeof app.icon === 'string' ? app.icon : '',
+				mask: configuredIcon(menu, key),
 				external: false,
 				active: app.active === true,
 			}
@@ -1983,7 +2017,9 @@
 		var circle = document.createElement('span')
 		circle.className = PINS + '__icon'
 		circle.setAttribute('aria-hidden', 'true')
-		if (info.iconUrl) {
+		if (info.mask) {
+			circle.style.setProperty('--thematiq-app-icon', info.mask)
+		} else if (info.iconUrl) {
 			circle.style.setProperty(
 				'--thematiq-app-icon',
 				'url("' + info.iconUrl.replace(/["\\]/g, '') + '")',
@@ -2160,10 +2196,24 @@
 					bar.wired = true
 					wirePins(menu, bar, el)
 					if (typeof ResizeObserver === 'function') {
-						new ResizeObserver(function () {
+						bar.sizes = new ResizeObserver(function () {
 							bar.fold()
-						}).observe(el)
+						})
 					}
+				}
+				// The row and every pin: a pin that narrows once the web font
+				// has loaded leaves the row's size alone when the bar was too
+				// narrow already, so only the pin's own size tells the fold
+				// that the width the row asked for is stale.
+				if (bar.sizes) {
+					bar.sizes.disconnect()
+					bar.sizes.observe(el)
+					Array.prototype.forEach.call(
+						el.querySelectorAll(':scope > a[data-thematiq-pin]'),
+						function (a) {
+							bar.sizes.observe(a)
+						},
+					)
 				}
 				bar.fold()
 			},

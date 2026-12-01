@@ -45,6 +45,8 @@ use Throwable;
  * Nextcloud's menu, which css/header-workplace.css still draws as the board.
  *
  * @SuppressWarnings(PHPMD.StaticAccess) - CopyValues holds the pure value rules shared with the login and not-found copy.
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) - the menu's state gathers every source of the menu (set, override,
+ *                                                   list state, icons); each rule lives in its own small class.
  *
  * @spec openspec/specs/workplace-layout/spec.md
  */
@@ -134,11 +136,13 @@ class AppMenuService {
 	 * @param string $language The request's language code.
 	 *
 	 * @return array<string, mixed> `othersTitle`, `hint`, `manageLabel`, `externalTitle`, `settingsLabel`,
-	 *                              `count`, `hintPlace`, `externalOpen` and `groups`
-	 *                              (each `{title, link?: {label, url}, apps: [{id, description?}]}`).
+	 *                              `count`, `hintPlace`, `externalOpen`, `groups`
+	 *                              (each `{title, link?: {label, url}, apps: [{id, description?}]}`)
+	 *                              and `appIcons` (`{appId: {path, stroke?}}`).
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-group-the-apps-menu
 	 * @spec openspec/changes/apps-menu-board-options/specs/workplace-layout/spec.md#requirement-a-token-set-may-shape-the-apps-menus-sections-and-footer
+	 * @spec openspec/changes/app-menu-app-icons/specs/workplace-layout/spec.md#requirement-a-token-set-may-give-an-app-its-own-icon-in-the-apps-menu
 	 */
 	public function resolveMenu(string $tokenSet, string $language): array {
 		$meta = $this->designSystemService->getTokenSetMeta(tokenSetId: $tokenSet);
@@ -160,6 +164,12 @@ class AppMenuService {
 
 			if (is_array($source['groups'] ?? null) === true) {
 				$menu['groups'] = self::groups(rows: $source['groups'], language: $language);
+			}
+
+			// App by app: an administrator's groups never drop the set's icons.
+			$icons = (AppMenuAppIcons::clean(value: ($source[AppMenuAppIcons::KEY] ?? null)) + ($menu['appIcons'] ?? []));
+			if ($icons !== []) {
+				$menu['appIcons'] = $icons;
 			}
 		}
 
