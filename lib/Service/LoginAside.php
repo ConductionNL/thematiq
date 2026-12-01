@@ -59,17 +59,7 @@ final class LoginAside {
 			return null;
 		}
 
-		$figures = [];
-		$listed = ($aside['figures'] ?? null);
-		if (is_array($listed) === true && array_is_list($listed) === true) {
-			foreach ($listed as $figure) {
-				$one = self::figure(figure: $figure, language: $language);
-				if ($one !== null && count($figures) < self::MAX_FIGURES) {
-					$figures[] = $one;
-				}
-			}
-		}
-
+		$figures = self::figures(listed: ($aside['figures'] ?? null), language: $language);
 		$feature = self::feature(feature: ($aside['feature'] ?? null), language: $language);
 		if ($figures === [] && $feature === null) {
 			return null;
@@ -77,6 +67,32 @@ final class LoginAside {
 
 		return ['figures' => $figures, 'feature' => $feature];
 	}//end fromSource()
+
+	/**
+	 * The figures of a list that have a value in the page's language, at most {@see self::MAX_FIGURES}.
+	 *
+	 * @param mixed  $listed   The `figures` entry.
+	 * @param string $language The request's language.
+	 *
+	 * @return list<array<string, string>> The figures.
+	 *
+	 * @spec openspec/changes/login-widget-grid/specs/login-widget-grid/spec.md
+	 */
+	public static function figures(mixed $listed, string $language): array {
+		$figures = [];
+		if (is_array($listed) === false || array_is_list($listed) === false) {
+			return $figures;
+		}
+
+		foreach ($listed as $figure) {
+			$one = self::figure(figure: $figure, language: $language);
+			if ($one !== null && count($figures) < self::MAX_FIGURES) {
+				$figures[] = $one;
+			}
+		}
+
+		return $figures;
+	}//end figures()
 
 	/**
 	 * One figure, or null when it has no value in the page's language.
@@ -106,8 +122,10 @@ final class LoginAside {
 	 * @param string $language The request's language.
 	 *
 	 * @return array<string, string>|null The feature's title, and its eyebrow and text when given.
+	 *
+	 * @spec openspec/changes/login-widget-grid/specs/login-widget-grid/spec.md
 	 */
-	private static function feature(mixed $feature, string $language): ?array {
+	public static function feature(mixed $feature, string $language): ?array {
 		if (is_array($feature) === false) {
 			return null;
 		}

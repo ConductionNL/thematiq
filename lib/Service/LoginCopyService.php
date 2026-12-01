@@ -63,6 +63,13 @@ class LoginCopyService {
 	public const SCRIPT = 'login-copy';
 
 	/**
+	 * The login grid's bundle under js/ (src/loginGrid.js, built by webpack).
+	 *
+	 * @var string
+	 */
+	public const GRID_SCRIPT = 'vendor/loginGrid';
+
+	/**
 	 * The app config key an administrator overrides the set's copy in.
 	 *
 	 * @var string
@@ -177,6 +184,11 @@ class LoginCopyService {
 				if ($aside !== null) {
 					$copy['aside'] = $aside;
 				}
+
+				$grid = LoginGrid::fromSource(source: $source, language: $language);
+				if ($grid !== null) {
+					$copy['grid'] = $grid;
+				}
 			}
 		}
 
@@ -264,8 +276,19 @@ class LoginCopyService {
 		$copy['divider'] = ($copy['divider'] ?? $l10n->t('or'));
 		$copy += $this->cardDefaults(l10n: $l10n);
 
+		$gridShown = (isset($copy['grid']) === true && $this->hasGridBundle() === true);
+		if ($gridShown === true) {
+			// The grid draws the panel; the aside is one of its widgets now.
+			unset($copy['aside']);
+		} else {
+			unset($copy['grid']);
+		}
+
 		$this->sources->initialState->provideInitialState(self::STATE_KEY, $copy);
 		$this->emitScript();
+		if ($gridShown === true) {
+			$this->emitGridScript();
+		}
 	}//end provideCopy()
 
 	/**
@@ -313,4 +336,29 @@ class LoginCopyService {
 	protected function emitScript(): void {
 		\OCP\Util::addScript(application: Application::APP_ID, file: self::SCRIPT);
 	}//end emitScript()
+
+	/**
+	 * Whether the login grid's bundle is built (`npm run build`). Without it
+	 * the page keeps the aside that js/login-copy.js draws.
+	 *
+	 * @return bool True when js/vendor/loginGrid.js exists.
+	 *
+	 * @spec openspec/changes/login-widget-grid/specs/login-widget-grid/spec.md
+	 */
+	protected function hasGridBundle(): bool {
+		return is_file(dirname(__DIR__, 2).'/js/'.self::GRID_SCRIPT.'.js');
+	}//end hasGridBundle()
+
+	/**
+	 * Load the login grid's bundle. A seam, so unit tests need no Nextcloud bootstrap.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - \OCP\Util is the Nextcloud API for asset injection.
+	 *
+	 * @spec openspec/changes/login-widget-grid/specs/login-widget-grid/spec.md
+	 */
+	protected function emitGridScript(): void {
+		\OCP\Util::addScript(application: Application::APP_ID, file: self::GRID_SCRIPT);
+	}//end emitGridScript()
 }//end class

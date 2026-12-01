@@ -921,6 +921,48 @@ body#body-login .guest-content .body-login-container {
 		display: contents;
 	}
 
+	/* The panel as a widget grid (openspec/changes/login-widget-grid):
+	 * src/loginGrid.js mounts nextcloud-vue's CnWidgetGrid in the panel and
+	 * marks the body `data-thematiq-login-grid` with the form's side. The
+	 * grid's rules are the package's `.cn-grid` ones, here, so the login
+	 * page loads no other rule of the package. Figures keep their row of
+	 * two, as the aside drew them. */
+	.thematiq-login-grid {
+		display: block;
+	}
+
+	.thematiq-login-grid .cn-grid {
+		display: grid;
+		grid-template-columns: repeat(var(--cn-grid-cols, 12), minmax(0, 1fr));
+		gap: 20px;
+		width: 100%;
+	}
+
+	.thematiq-login-grid .cn-grid__item {
+		min-width: 0;
+		grid-column: var(--cn-grid-cs, auto) / span
+			var(--cn-grid-cspan, var(--cn-grid-cols, 12));
+	}
+
+	.thematiq-login-grid .cn-grid__item--row {
+		grid-row: var(--cn-grid-rs) / span var(--cn-grid-rspan);
+	}
+
+	.thematiq-login-grid .thematiq-login-aside__figures {
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
+		gap: 20px;
+	}
+
+	body#body-login[data-thematiq-login-grid='end'] {
+		margin-inline-start: auto !important;
+	}
+
+	body#body-login[data-thematiq-login-grid='end'] .thematiq-login-aside {
+		inset-inline-start: 0;
+		inset-inline-end: var(--thematiq-login-column);
+	}
+
 	.thematiq-login-aside__figure {
 		display: flex;
 		flex-direction: column;
