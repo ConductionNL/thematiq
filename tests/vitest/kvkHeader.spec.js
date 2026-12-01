@@ -77,3 +77,49 @@ describe('the KVK top bar', () => {
 		expect(read('css/app-menu.css')).not.toMatch(/content: attr\(data-thematiq-name\)/)
 	})
 })
+
+describe('the KVK top bar, its end', () => {
+	it('is 75px high with the row centred under the 6px band', () => {
+		expect(block(kvk, ':root body:not(#body-login)')).toMatch(/--header-height: 75px;/)
+		expect(block(kvk, ':root body:not(#body-login) #header')).toMatch(
+			/padding-block-start: 6px;/,
+		)
+	})
+
+	it('asks for the written create button and draws it magenta with 4px corners', () => {
+		expect(kvk).toMatch(/\nhtml \{\n\t--thematiq-quick-add-labelled: 1;\n\}/)
+		const button = block(
+			kvk,
+			':root body:not(#body-login) #header .thematiq-quick-add--labelled .thematiq-quick-add__button',
+		)
+		expect(button).toMatch(/height: 40px;/)
+		expect(button).toMatch(/border-radius: 4px;/)
+		expect(button).toMatch(/background: var\(--nldesign-color-action\);/)
+		expect(button).toMatch(/color: var\(--nldesign-color-action-text\) !important;/)
+	})
+
+	it('draws the search field white and square-cornered, at most 420px', () => {
+		const field = block(kvk, ':root body:not(#body-login) #header .unified-search__button')
+		expect(field).toMatch(/height: 40px !important;/)
+		expect(field).toMatch(/border-radius: 4px !important;/)
+		expect(field).toMatch(/max-width: 420px !important;/)
+		expect(field).toMatch(/background-color: var\(--color-main-background\) !important;/)
+	})
+
+	it('marks new notifications with the set badge colour and draws a petrol avatar', () => {
+		expect(
+			block(
+				kvk,
+				':root body:not(#body-login) #header #notifications .header-menu__trigger:has(.notification__dot)::after',
+			),
+		).toMatch(/background-color: var\(--nldesign-component-badge-background-color\);/)
+		const avatar = block(kvk, '#header .thematiq-user-chip .thematiq-user-chip__avatar')
+		expect(avatar).toMatch(/width: 36px;/)
+		expect(avatar).toMatch(/background-color: var\(--kvk-basis-color-accent-1-bg-default\);/)
+	})
+
+	it('leaves the shared bar alone: other sets keep 68px and the round plus', () => {
+		expect(read('css/workplace-layout.css')).toMatch(/--header-height: 68px;/)
+		expect(read('css/header-workplace.css')).not.toMatch(/--thematiq-quick-add-labelled/)
+	})
+})
