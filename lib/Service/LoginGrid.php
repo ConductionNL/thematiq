@@ -1,0 +1,284 @@
+<?php
+
+/**
+ * Thematiq Login Grid.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category  Service
+ * @package   OCA\Thematiq
+ * @author    Conduction <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * @link      https://github.com/ConductionNL/thematiq
+ *
+ * @spec openspec/changes/login-widget-grid/specs/login-widget-grid/spec.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Thematiq\Service;
+
+/**
+ * The login page as a fixed form cell and a grid of public widgets.
+ *
+ * A `login` block may carry `grid`: `{formSide, widgets}`. `formSide` is
+ * `start` (default) or `end`; the form is never a widget and is always drawn.
+ * `widgets` is a list of `{id, widgetKey, gridX, gridY, gridWidth, gridHeight,
+ * props}` on a 12-column grid. Only the public login widget types resolve; an
+ * unknown type, a widget without content in the page's language and a widget
+ * off the grid are dropped. A block with an `aside` and no `grid` resolves to
+ * the grid of that aside: its figures across the panel and its feature under
+ * them (change login-aside keeps working).
+ *
+ * What this returns is text only, already in the page's language:
+ * src/loginGrid.js mounts it on nextcloud-vue's CnWidgetGrid in its public
+ * host mode.
+ *
+ * @spec openspec/changes/login-widget-grid/specs/login-widget-grid/spec.md
+ */
+final class LoginGrid {
+
+	/**
+	 * The grid's columns.
+	 *
+	 * @var int
+	 */
+	public const COLUMNS = 12;
+
+	/**
+	 * The most widgets one grid holds.
+	 *
+	 * @var int
+	 */
+	public const MAX_WIDGETS = 24;
+
+	/**
+	 * The lowest row a widget may start on, and the most rows it may span.
+	 *
+	 * @var int
+	 */
+	public const MAX_ROW = 48;
+
+	/**
+	 * The figures widget.
+	 *
+	 * @var string
+	 */
+	public const FIGURES = 'login-figures';
+
+	/**
+	 * The feature widget.
+	 *
+	 * @var string
+	 */
+	public const FEATURE = 'login-feature';
+
+	/**
+	 * The sides the form cell may take.
+	 *
+	 * @var list<string>
+	 */
+	public const FORM_SIDES = ['start', 'end'];
+
+	/**
+	 * Read the grid of one source, in the page's language.
+	 *
+	 * @param array<array-key, mixed> $source   The set's `login` block or the administrator's override.
+	 * @param string                  $language The request's language.
+	 *
+	 * @return array{formSide: string, widgets: list<array<string, mixed>>}|null The grid, or null when there is none.
+	 *
+	 * @spec openspec/changes/login-widget-grid/specs/login-widget-grid/spec.md
+	 */
+	public static function fromSource(array $source, string $language): ?array {
+		$grid = ($source['grid'] ?? null);
+		if (is_array($grid) === false) {
+			return self::fromAside(source: $source, language: $language);
+		}
+
+		$widgets = [];
+		$listed = ($grid['widgets'] ?? null);
+		if (is_array($listed) === true && array_is_list($listed) === true) {
+			foreach ($listed as $index => $widget) {
+				$one = self::widget(widget: $widget, index: $index, language: $language);
+				if ($one !== null && count($widgets) < self::MAX_WIDGETS) {
+					$widgets[] = $one;
+				}
+			}
+		}
+
+		if ($widgets === []) {
+			return null;
+		}
+
+		return ['formSide' => self::formSide(side: ($grid['formSide'] ?? null)), 'widgets' => $widgets];
+	}//end fromSource()
+
+	/**
+	 * The grid of an aside: the figures across the panel, the feature under them.
+	 *
+	 * @param array<array-key, mixed> $source   The source.
+	 * @param string                  $language The request's language.
+	 *
+	 * @return array{formSide: string, widgets: list<array<string, mixed>>}|null The grid, or null without an aside.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - LoginAside holds the aside's pure value rules.
+	 */
+	private static function fromAside(array $source, string $language): ?array {
+		$aside = LoginAside::fromSource(source: $source, language: $language);
+		if ($aside === null) {
+			return null;
+		}
+
+		$widgets = [];
+		if ($aside['figures'] !== []) {
+			$widgets[] = self::placed(
+				id: 'figures',
+				key: self::FIGURES,
+				row: 0,
+				props: ['figures' => $aside['figures']]
+			);
+		}
+
+		if ($aside['feature'] !== null) {
+			$widgets[] = self::placed(id: 'feature', key: self::FEATURE, row: count($widgets), props: $aside['feature']);
+		}
+
+		return ['formSide' => 'start', 'widgets' => $widgets];
+	}//end fromAside()
+
+	/**
+	 * A full-width widget on one row.
+	 *
+	 * @param string               $id    The widget's id.
+	 * @param string               $key   The widget type.
+	 * @param int                  $row   The row it starts on.
+	 * @param array<string, mixed> $props Its props.
+	 *
+	 * @return array<string, mixed> The widget.
+	 */
+	private static function placed(string $id, string $key, int $row, array $props): array {
+		return [
+			'id'         => $id,
+			'widgetKey'  => $key,
+			'gridX'      => 0,
+			'gridY'      => $row,
+			'gridWidth'  => self::COLUMNS,
+			'gridHeight' => 1,
+			'props'      => $props,
+		];
+	}//end placed()
+
+	/**
+	 * One widget, or null when its type is not a public login widget, it
+	 * lies off the grid, or it has nothing to show in the page's language.
+	 *
+	 * @param mixed      $widget   One entry of `widgets`.
+	 * @param int|string $index    Its position, for a default id.
+	 * @param string     $language The request's language.
+	 *
+	 * @return array<string, mixed>|null The widget.
+	 */
+	private static function widget(mixed $widget, int|string $index, string $language): ?array {
+		if (is_array($widget) === false) {
+			return null;
+		}
+
+		$key = ($widget['widgetKey'] ?? null);
+		$given = ($widget['props'] ?? []);
+		if (is_string($key) === false || is_array($given) === false) {
+			return null;
+		}
+
+		$props = self::props(key: $key, props: $given, language: $language);
+		$place = self::place(widget: $widget);
+		if ($props === null || $place === null) {
+			return null;
+		}
+
+		$id = ($widget['id'] ?? null);
+		if (is_string($id) === false || preg_match('/^[a-z0-9][a-z0-9-]{0,39}$/', $id) !== 1) {
+			$id = $key.'-'.$index;
+		}
+
+		return ['id' => $id, 'widgetKey' => $key] + $place + ['props' => $props];
+	}//end widget()
+
+	/**
+	 * A widget's place on the grid, or null when it lies off the grid.
+	 *
+	 * @param array<array-key, mixed> $widget The widget.
+	 *
+	 * @return array{gridX: int, gridY: int, gridWidth: int, gridHeight: int}|null The place.
+	 */
+	private static function place(array $widget): ?array {
+		$place = [
+			'gridX'      => ($widget['gridX'] ?? 0),
+			'gridY'      => ($widget['gridY'] ?? 0),
+			'gridWidth'  => ($widget['gridWidth'] ?? self::COLUMNS),
+			'gridHeight' => ($widget['gridHeight'] ?? 1),
+		];
+		foreach ($place as $value) {
+			if (is_int($value) === false) {
+				return null;
+			}
+		}
+
+		$column = $place['gridX'];
+		$width = $place['gridWidth'];
+		if ($column < 0 || $width < 1 || $column + $width > self::COLUMNS) {
+			return null;
+		}
+
+		if ($place['gridY'] < 0 || $place['gridY'] > self::MAX_ROW || $place['gridHeight'] < 1 || $place['gridHeight'] > self::MAX_ROW) {
+			return null;
+		}
+
+		return $place;
+	}//end place()
+
+	/**
+	 * A widget's props in the page's language, by type.
+	 *
+	 * @param string                  $key      The widget type.
+	 * @param array<array-key, mixed> $props    The configured props.
+	 * @param string                  $language The request's language.
+	 *
+	 * @return array<string, mixed>|null The props, or null for an unknown type or nothing to show.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - LoginAside holds the figures' and feature's pure value rules.
+	 */
+	private static function props(string $key, array $props, string $language): ?array {
+		if ($key === self::FIGURES) {
+			$figures = LoginAside::figures(listed: ($props['figures'] ?? null), language: $language);
+			if ($figures === []) {
+				return null;
+			}
+
+			return ['figures' => $figures];
+		}
+
+		if ($key === self::FEATURE) {
+			return LoginAside::feature(feature: $props, language: $language);
+		}
+
+		return null;
+	}//end props()
+
+	/**
+	 * The form's side: `start` unless `end` is given.
+	 *
+	 * @param mixed $side The configured side.
+	 *
+	 * @return string The side.
+	 */
+	private static function formSide(mixed $side): string {
+		if (in_array($side, self::FORM_SIDES, true) === true) {
+			return $side;
+		}
+
+		return 'start';
+	}//end formSide()
+}//end class

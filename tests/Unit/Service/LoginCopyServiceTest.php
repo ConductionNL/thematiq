@@ -77,6 +77,20 @@ class LoginCopyServiceTest extends TestCase {
 	private int $scripts = 0;
 
 	/**
+	 * How many times the login grid's bundle was loaded.
+	 *
+	 * @var int
+	 */
+	private int $gridScripts = 0;
+
+	/**
+	 * Whether the login grid's bundle counts as built.
+	 *
+	 * @var bool
+	 */
+	private bool $gridBuilt = false;
+
+	/**
 	 * Set up the mocks.
 	 *
 	 * @return void
@@ -89,6 +103,8 @@ class LoginCopyServiceTest extends TestCase {
 		$this->l10nFactory = $this->createMock(originalClassName: IFactory::class);
 		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$this->scripts = 0;
+		$this->gridScripts = 0;
+		$this->gridBuilt = false;
 	}//end setUp()
 
 	/**
@@ -99,13 +115,19 @@ class LoginCopyServiceTest extends TestCase {
 	private function service(): LoginCopyService {
 		$service = $this->getMockBuilder(className: LoginCopyService::class)
 			->setConstructorArgs([$this->sources(), $this->logger])
-			->onlyMethods(['emitScript'])
+			->onlyMethods(['emitScript', 'emitGridScript', 'hasGridBundle'])
 			->getMock();
 		$service->method('emitScript')->willReturnCallback(
 			function (): void {
 				$this->scripts++;
 			}
 		);
+		$service->method('emitGridScript')->willReturnCallback(
+			function (): void {
+				$this->gridScripts++;
+			}
+		);
+		$service->method('hasGridBundle')->willReturnCallback(fn (): bool => $this->gridBuilt);
 
 		return $service;
 	}//end service()
@@ -265,6 +287,10 @@ class LoginCopyServiceTest extends TestCase {
 		$this->assertSame(expected: '1.248', actual: $copy['aside']['figures'][0]['value']);
 		$this->assertSame(expected: '1,6 dag', actual: $copy['aside']['figures'][1]['value']);
 		$this->assertSame(expected: 'Werkplek', actual: $copy['aside']['feature']['eyebrow']);
+		$this->assertSame(
+			expected: ['login-figures', 'login-feature'],
+			actual: array_column($copy['grid']['widgets'], 'widgetKey')
+		);
 	}//end testKvkShipsTheSignInBoardsAside()
 
 	/**
@@ -371,6 +397,55 @@ class LoginCopyServiceTest extends TestCase {
 	}//end testTheLightWorkplaceLoadsTheScript()
 
 	/**
+	 * With an aside and the grid's bundle built, the page gets the grid
+	 * instead of the aside, and the bundle loads; without the bundle the
+	 * aside stays and the bundle does not load.
+	 *
+	 * @spec openspec/changes/login-widget-grid/specs/login-widget-grid/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAnAsideLoadsTheGridWhenItsBundleIsBuilt(): void {
+		$this->configure(login: ['aside' => ['feature' => ['title' => 'Werkplek']]]);
+		$this->language(language: 'nl');
+		$states = [];
+		$this->initialState->method('provideInitialState')->willReturnCallback(
+			function (string $key, array $state) use (&$states): void {
+				$states[] = $state;
+			}
+		);
+
+		$this->gridBuilt = true;
+		$this->service()->inject(tokenSet: 'x', layoutOptions: $this->layout(layout: 'light'));
+		$this->gridBuilt = false;
+		$this->service()->inject(tokenSet: 'x', layoutOptions: $this->layout(layout: 'light'));
+
+		$this->assertSame(expected: 'login-feature', actual: $states[0]['grid']['widgets'][0]['widgetKey']);
+		$this->assertArrayNotHasKey(key: 'aside', array: $states[0]);
+		$this->assertSame(expected: 'Werkplek', actual: $states[1]['aside']['feature']['title']);
+		$this->assertArrayNotHasKey(key: 'grid', array: $states[1]);
+		$this->assertSame(expected: 1, actual: $this->gridScripts);
+		$this->assertSame(expected: 2, actual: $this->scripts);
+	}//end testAnAsideLoadsTheGridWhenItsBundleIsBuilt()
+
+	/**
+	 * A set with neither a grid nor an aside never loads the grid's bundle.
+	 *
+	 * @spec openspec/changes/login-widget-grid/specs/login-widget-grid/spec.md
+	 *
+	 * @return void
+	 */
+	public function testNoGridLoadsNoGridBundle(): void {
+		$this->configure(login: ['title' => 'Inloggen']);
+		$this->language(language: 'nl');
+		$this->gridBuilt = true;
+
+		$this->service()->inject(tokenSet: 'zuiddrecht', layoutOptions: $this->layout(layout: 'light'));
+
+		$this->assertSame(expected: 0, actual: $this->gridScripts);
+	}//end testNoGridLoadsNoGridBundle()
+
+	/**
 	 * Every other layout keeps Nextcloud's login page: no state, no script.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-workplace-draws-the-login-card-of-the-board
@@ -425,7 +500,7 @@ class LoginCopyServiceTest extends TestCase {
 
 		$service = $this->getMockBuilder(className: LoginCopyService::class)
 			->setConstructorArgs([$this->sources(), $this->logger, $groups, $this->layout(layout: 'light')])
-			->onlyMethods(['emitScript'])
+			->onlyMethods(['emitScript', 'hasGridBundle'])
 			->getMock();
 		$service->injectForLogin();
 
