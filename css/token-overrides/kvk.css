@@ -86,6 +86,20 @@
 	padding-block-end: 12px;
 }
 
+/* A LIST CARD'S FIRST ROW (boards kvk/Dashboard, kvk/LpStart, kvk/LpTeamLead):
+   every list row of a board card sits under a 1px rule in the page ground
+   colour, the first one too, so a rule runs under the title across the body.
+   The body is then inset 20px by margin instead of padding, so the rule ends
+   where the rows do and the text stays where #2443 put it. A chart, or a
+   table with a head of its own (its rule lies under the head), draws none. */
+:is(#content, #content-vue)
+	.cn-widget-wrapper:not(.cn-widget-wrapper--chromeless, .cn-widget-wrapper--borderless, .cn-widget-wrapper--flush)
+	> .cn-widget-wrapper__content:not(:has(> .cn-table-container, > .cn-widget-object-table, .cn-chart-widget, thead th)) {
+	margin-inline: 20px;
+	padding-inline: 0;
+	border-top: 1px solid var(--kvk-basis-color-default-bg-subtle);
+}
+
 :is(#content, #content-vue) .cn-widget-wrapper > .cn-widget-wrapper__header {
 	padding: 20px 22px 8px !important;
 	border-bottom: 0 !important;

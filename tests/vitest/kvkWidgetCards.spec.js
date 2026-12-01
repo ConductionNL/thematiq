@@ -66,6 +66,13 @@ describe('kvk widget cards', () => {
 		expect(ground['--cn-widget-title-size']).toBe('18px')
 	})
 
+	it('rules the first row of a list card in the ground colour, not a chart or a headed table', () => {
+		const rule = declsFor(kvk, /__content:not\(:has\([^)]*\.cn-chart-widget, thead th\)\)$/)
+		expect(rule['border-top']).toBe('1px solid var(--kvk-basis-color-default-bg-subtle)')
+		expect(rule['margin-inline']).toBe('20px')
+		expect(rule['padding-inline']).toBe('0')
+	})
+
 	it('names no colour literal in the widget rules', () => {
 		postcss.parse(kvk).walkRules((rule) => {
 			if (rule.selector.includes('.cn-widget-wrapper')) {
