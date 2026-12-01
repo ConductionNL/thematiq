@@ -259,6 +259,50 @@ describe('the login watermark switch', () => {
 	})
 })
 
+describe('the page watermark', () => {
+	const sheet = rules('css/page-watermark.css')
+	const marks = sheet.filter((rule) => rule.decls.position?.value === 'fixed')
+
+	it('draws one fixed mark behind the content panel, never on the login page', () => {
+		expect(marks).toHaveLength(1)
+		expect(marks[0].selector).toContain('#app-content-vue::before')
+		expect(marks[0].selector).toContain(':not(:has(#app-content-vue))::before')
+		expect(marks[0].decls['z-index'].value).toBe('-1')
+		expect(marks[0].decls['pointer-events'].value).toBe('none')
+		for (const rule of sheet) {
+			expect(rule.selector).toContain(':not(#body-login)')
+		}
+	})
+
+	it('draws nothing unless the set names an image or a text', () => {
+		expect(marks[0].decls['background-image'].value).toBe(
+			'var(--thematiq-page-watermark-image, none)',
+		)
+		expect(marks[0].decls.content.value).toBe(
+			"var(--thematiq-page-watermark-text, '') / ''",
+		)
+	})
+
+	it('isolates the host, so the mark paints under every card in it', () => {
+		const host = sheet.find((rule) => rule.decls.isolation !== undefined)
+		expect(host.decls.isolation.value).toBe('isolate')
+	})
+
+	it('is hidden in the dark unless the set names an opacity, and on paper', () => {
+		const css = read('css/page-watermark.css')
+		expect(css).toMatch(/opacity: var\(--thematiq-page-watermark-opacity-dark, 0\)/)
+		expect(css).toMatch(/@media print/)
+	})
+
+	it('no design system lists the sheet, so only the option loads it', () => {
+		const systems = JSON.parse(read('design-systems.json'))
+		const listed = systems.flatMap((system) =>
+			(system.stylesheets || []).filter((name) => /page-watermark/.test(name)),
+		)
+		expect(listed).toEqual([])
+	})
+})
+
 describe('the newer layout stylesheets are off unless asked for', () => {
 	it('no design system lists them, so only the option loads them', () => {
 		const systems = JSON.parse(read('design-systems.json'))
@@ -284,7 +328,8 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 						|| entry.layout.login_watermark !== undefined
 						|| entry.layout.header_style !== undefined
 						|| entry.layout.brand_stripe_edge !== undefined
-						|| entry.layout.workplace_bar_logo !== undefined),
+						|| entry.layout.workplace_bar_logo !== undefined
+						|| entry.layout.page_watermark !== undefined),
 			)
 			.map((entry) => [entry.id, entry.layout])
 		expect(naming).toEqual([
@@ -327,6 +372,7 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 					brand_stripe_edge: 'top',
 					workplace_bar_logo: 'wordmark',
 					navigation_width: 264,
+					page_watermark: '1',
 				},
 			],
 			[

@@ -108,7 +108,8 @@ final class LayoutStylesheets {
 		return array_merge(
 			$this->workplaceStylesheets(resolved: $resolved),
 			$this->brandStripeStylesheets(resolved: $resolved),
-			$this->navigationStylesheets(resolved: $resolved)
+			$this->navigationStylesheets(resolved: $resolved),
+			$this->pageWatermarkStylesheets(resolved: $resolved)
 		);
 	}//end forOptions()
 
@@ -187,6 +188,24 @@ final class LayoutStylesheets {
 
 		return $files;
 	}//end brandStripeStylesheets()
+
+	/**
+	 * The stylesheet of the page watermark, while it resolves to on. In either layout: the sheet
+	 * draws on Nextcloud's own content panel, and a set without the option loads nothing.
+	 *
+	 * @param array<string, mixed> $resolved The resolved options.
+	 *
+	 * @return array<int, string> `page-watermark`, or none.
+	 *
+	 * @spec openspec/changes/page-watermark/specs/workplace-layout/spec.md
+	 */
+	private function pageWatermarkStylesheets(array $resolved): array {
+		if (($resolved['pageWatermark'] ?? false) !== true) {
+			return [];
+		}
+
+		return ['page-watermark'];
+	}//end pageWatermarkStylesheets()
 
 	/**
 	 * The stylesheets of the navigation width and the soft active style.
