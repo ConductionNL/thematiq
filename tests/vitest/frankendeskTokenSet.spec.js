@@ -475,14 +475,14 @@ describe('the La Frankendesk logo reaches the header', () => {
 })
 
 describe('the La Frankendesk dark logo (thematiq#1021)', () => {
-	// The light logo's ink (the wordmark, the stitches and the neck bolts) is
-	// #1b1b23, which vanishes on the dark header (#141414). The dark logo is
-	// the board's white variant.
-	const DARK_HEADER = '#141414'
-	const LIGHT_INK_BOARD = '#1b1b23'
-	const svgColours = (svg) =>
-		[...svg.matchAll(/(fill|stroke)="(#[0-9a-f]{3,8})"/gi)].map((m) =>
-			m[2].toLowerCase(),
+	// v2 "tricolore": the light logo's wordmark is bleu France #000091, which
+	// vanishes on the dark bar (#1e1e1e). The dark logo is the board's white
+	// variant (logo-wit): a white wordmark, the frames in their dark tones.
+	const DARK_HEADER = '#1e1e1e'
+	const LIGHT_INK_BOARD = '#000091'
+	const svgColours = (svg, attr = '(?:fill|stroke)') =>
+		[...svg.matchAll(new RegExp(`${attr}="(#[0-9a-f]{3,8})"`, 'gi'))].map(
+			(m) => m[1].toLowerCase(),
 		)
 	const stripComments = (svg) => svg.replace(/<!--[\s\S]*?-->/g, '')
 
@@ -493,17 +493,24 @@ describe('the La Frankendesk dark logo (thematiq#1021)', () => {
 	})
 
 	it('draws every ink of the dark logo at 3:1 or more on the dark header and the dark login page', () => {
-		// The board's white variant (logo-wit, La Frankendesk SignInDark): the
-		// wordmark and the stitches turn light, the frames keep their violets.
-		// #24242e is the dark card colour, drawn as the gap between the frames;
-		// it is a cut-out, not an ink.
-		const DARK_PAGE = '#1c1c24'
-		const CUT = '#24242e'
-		const light = svgColours(read(ENTRY.theming.logo))
+		// #1e1e1e is the dark card colour, drawn as the inner frame's ground;
+		// it is a cut-out, not an ink. #161616 is the stitch and the bolts'
+		// edge, drawn ON the rouge frame and the gold bolts, never on the page.
+		const DARK_PAGE = '#161616'
+		const CUT = '#1e1e1e'
+		const STITCH = '#161616'
+		const light = svgColours(read(ENTRY.theming.logo), 'fill')
 		const dark = svgColours(read(ENTRY.theming.logo_dark))
 		expect(light).toContain(LIGHT_INK_BOARD)
-		expect(dark).not.toContain(LIGHT_INK_BOARD)
-		const inks = [...new Set(dark)].filter((colour) => colour !== CUT)
+		expect(svgColours(read(ENTRY.theming.logo_dark), 'fill')).not.toContain(
+			LIGHT_INK_BOARD,
+		)
+		expect(svgColours(read(ENTRY.theming.logo_dark), 'fill')).not.toContain(
+			STITCH,
+		)
+		const inks = [...new Set(dark)].filter(
+			(colour) => colour !== CUT && colour !== STITCH,
+		)
 		expect(inks.length).toBeGreaterThan(0)
 		for (const ink of inks) {
 			expect(
