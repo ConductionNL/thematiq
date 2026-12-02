@@ -475,11 +475,11 @@ describe('the La Frankendesk logo reaches the header', () => {
 })
 
 describe('the La Frankendesk dark logo (thematiq#1021)', () => {
-	// The light logo's ink (the wordmark, the stitches and the neck bolts) is
-	// #1b1b23, which vanishes on the dark header (#141414). The dark logo is
-	// the board's white variant.
+	// v2 tricolore (design-system #1307): the light logo's wordmark and outer
+	// frame are bleu France #000091, which vanishes on the dark header
+	// (#141414). The dark logo is the board's white variant (logo-wit).
 	const DARK_HEADER = '#141414'
-	const LIGHT_INK_BOARD = '#1b1b23'
+	const LIGHT_INK_BOARD = '#000091'
 	const svgColours = (svg) =>
 		[...svg.matchAll(/(fill|stroke)="(#[0-9a-f]{3,8})"/gi)].map((m) =>
 			m[2].toLowerCase(),
@@ -494,16 +494,20 @@ describe('the La Frankendesk dark logo (thematiq#1021)', () => {
 
 	it('draws every ink of the dark logo at 3:1 or more on the dark header and the dark login page', () => {
 		// The board's white variant (logo-wit, La Frankendesk SignInDark): the
-		// wordmark and the stitches turn light, the frames keep their violets.
-		// #24242e is the dark card colour, drawn as the gap between the frames;
-		// it is a cut-out, not an ink.
-		const DARK_PAGE = '#1c1c24'
-		const CUT = '#24242e'
+		// wordmark turns white, the frames take the dark bleu and rouge
+		// (#8585f6, #f95c5e), the bolts stay gold. #1e1e1e is the dark card
+		// drawn as the gap between the frames, a cut-out, not an ink; the
+		// stitches (#161616) run on the frames' white faces, not on the page.
+		const DARK_PAGE = '#161616'
+		const CUT = '#1e1e1e'
+		const STITCH = '#161616'
 		const light = svgColours(read(ENTRY.theming.logo))
 		const dark = svgColours(read(ENTRY.theming.logo_dark))
 		expect(light).toContain(LIGHT_INK_BOARD)
 		expect(dark).not.toContain(LIGHT_INK_BOARD)
-		const inks = [...new Set(dark)].filter((colour) => colour !== CUT)
+		const inks = [...new Set(dark)].filter(
+			(colour) => colour !== CUT && colour !== STITCH,
+		)
 		expect(inks.length).toBeGreaterThan(0)
 		for (const ink of inks) {
 			expect(

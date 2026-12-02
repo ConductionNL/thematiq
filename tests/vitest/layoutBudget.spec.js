@@ -128,9 +128,6 @@ describe('the layout CSS a page pays under La Frankendesk', () => {
 			'workplace-layout',
 			'header-workplace',
 			'header-hairline',
-			'brand-stripe',
-			'brand-stripe-header-only',
-			'brand-stripe-top',
 			'navigation-width',
 			'navigation-active-rail',
 		])

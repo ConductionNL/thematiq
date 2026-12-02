@@ -1,0 +1,7 @@
+- [x] `rail` value for navigation_active_style: constant, accepted values, stylesheet, admin select + live layer, l10n
+- [x] frankendesk layout names `rail`
+- [x] Workplace palette v2 light + dark, tint/count/focus/seam tokens
+- [x] Tricolore band on the bar (68px), login card, sidebar foot, apps menu systems group
+- [x] Square corners, filled underlined fields, single focus ring, rouge bell count, bold weights
+- [x] v2 logos
+- [x] Specs updated (frankendeskWorkplace, frankendeskTokenSet, layoutOptions, layoutBudget)

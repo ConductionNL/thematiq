@@ -1151,6 +1151,7 @@
         "The width of the app navigation, from 200 to 480. Leave it empty to follow the theme; a theme that names none keeps the width Nextcloud gives it.": "The width of the app navigation, from 200 to 480. Leave it empty to follow the theme; a theme that names none keeps the width Nextcloud gives it.",
         "Selected navigation entry": "Selected navigation entry",
         "Soft tint with a bold label": "Soft tint with a bold label",
+        "Light tint with a rail": "Light tint with a rail",
         "The soft style draws the entry you are on as a light tint of the accent color, with the accent as its label. A theme without an accent uses its primary color.": "The soft style draws the entry you are on as a light tint of the accent color, with the accent as its label. A theme without an accent uses its primary color.",
         "Login watermark": "Login watermark",
         "The emblem a theme draws large and faint on the login page, with the light top bar. Off hides it; a theme that names no image shows none either way.": "The emblem a theme draws large and faint on the login page, with the light top bar. Off hides it; a theme that names no image shows none either way.",

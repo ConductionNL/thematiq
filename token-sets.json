@@ -963,9 +963,7 @@
 		"extends": "lasuite",
 		"layout": {
 			"workplace_layout": "light",
-			"brand_stripe": true,
-			"brand_stripe_edge": "top",
-			"brand_stripe_placement": "header",
+			"brand_stripe": false,
 			"navigation_width": 264,
 			"navigation_active_style": "rail",
 			"header_style": "hairline",

@@ -101,6 +101,40 @@ describe('navigation width', () => {
 	})
 })
 
+describe('the selected navigation entry: light tint with a rail', () => {
+	const sheet = rules('css/navigation-active-rail.css')
+
+	it('tints the entry with the primary tint and draws a 2px rail in the primary, square', () => {
+		const entry = sheet.find((rule) => 'background-color' in rule.decls)
+		expect(entry.decls['background-color'].value).toBe(
+			'var( --nldesign-color-primary-light, var(--color-primary-element-light) )',
+		)
+		expect(entry.decls['box-shadow'].value).toBe(
+			'inset 2px 0 0 var(--nldesign-color-primary, var(--color-primary-element))',
+		)
+		expect(entry.decls['border-radius'].value).toBe('0')
+		for (const selector of split(entry.selector)) {
+			expect(selector).toMatch(
+				/\.app-navigation-entry:not\(\.app-navigation-entry--legacy\)\.active$/,
+			)
+		}
+	})
+
+	it('labels it bold in the primary', () => {
+		const link = sheet.find((rule) => 'font-weight' in rule.decls)
+		expect(link.decls['font-weight'].value).toBe('700')
+		expect(link.decls.color.value).toMatch(/--nldesign-color-primary/)
+	})
+
+	it('writes no colour literal: the dark variant derives every colour from the tokens', () => {
+		const withoutComments = read('css/navigation-active-rail.css').replace(
+			/\/\*[\s\S]*?\*\//g,
+			'',
+		)
+		expect(withoutComments).not.toMatch(/:\s*#[0-9a-f]{3,8}\b/i)
+	})
+})
+
 describe('the selected navigation entry: soft tint with a bold label', () => {
 	const sheet = rules('css/navigation-active-soft.css')
 
@@ -339,7 +373,7 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 					workplace_layout: 'light',
 					brand_stripe: false,
 					navigation_width: 264,
-					navigation_active_style: 'soft',
+					navigation_active_style: 'rail',
 					header_style: 'hairline',
 					page_watermark: '1',
 				},
