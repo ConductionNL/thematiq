@@ -59,7 +59,6 @@
 		--nldesign-color-placeholder-dark: #3f3f3f;
 		--nldesign-color-placeholder-light: #2a2a2a;
 		--nldesign-color-primary: #d1d1ff;
-		--nldesign-color-primary-active: #0b0bd6;
 		--nldesign-color-primary-hover: #1212ff;
 		--nldesign-color-primary-light: #07072b;
 		--nldesign-color-primary-light-hover: #050534;
@@ -188,7 +187,6 @@ body[data-themes*=dark] {
 	--nldesign-color-placeholder-dark: #3f3f3f;
 	--nldesign-color-placeholder-light: #2a2a2a;
 	--nldesign-color-primary: #d1d1ff;
-	--nldesign-color-primary-active: #0b0bd6;
 	--nldesign-color-primary-hover: #1212ff;
 	--nldesign-color-primary-light: #07072b;
 	--nldesign-color-primary-light-hover: #050534;
