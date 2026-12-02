@@ -711,10 +711,13 @@ body .cn-look-board {
 
    The written button is asked for through `--thematiq-quick-add-labelled`,
    which js/header-create.js reads; every other set keeps the round plus.
-   The number on the bell through `--thematiq-bell-count`, which
+   `--thematiq-quick-add-own-only` keeps it to apps with a create button of
+   their own (board kvk/LpStart: none on the start page, the search field
+   takes the room). The number on the bell through `--thematiq-bell-count`, which
    js/header-bell.js reads; every other set keeps the plain dot. */
 html {
 	--thematiq-quick-add-labelled: 1;
+	--thematiq-quick-add-own-only: 1;
 	--thematiq-bell-count: 1;
 }
 
