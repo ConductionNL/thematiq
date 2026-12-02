@@ -92,7 +92,7 @@ beforeEach(() => {
 	captionValue = ''
 	nameValue = ''
 	menuState = null
-	document.documentElement.removeAttribute('data-brand-name')
+	document.documentElement.removeAttribute('data-page-name')
 	vi.spyOn(window, 'getComputedStyle').mockImplementation(() => {
 		styleReads++
 		return {
@@ -155,7 +155,7 @@ describe('header brand', () => {
 		})
 	})
 
-	describe('name sources (--thematiq-brand-name, data-brand-name)', () => {
+	describe('name sources (--thematiq-brand-name, data-page-name)', () => {
 		const LAUNCHPAD_APPS = {
 			files: { id: 'files', active: false, name: 'Files' },
 			launchpad: { id: 'launchpad', active: true, name: 'Launchpad', href: '/apps/launchpad/' },
@@ -206,7 +206,7 @@ describe('header brand', () => {
 			installState(LAUNCHPAD_APPS, CAPABILITIES)
 			menuState = MENU
 			nameValue = 'menu'
-			document.documentElement.setAttribute('data-brand-name', ' Dashboard ')
+			document.documentElement.setAttribute('data-page-name', ' Dashboard ')
 			await loadScript()
 			expect(name()).toBe('Dashboard')
 		})
@@ -217,19 +217,30 @@ describe('header brand', () => {
 			nameValue = 'menu'
 			await loadScript()
 			expect(name()).toBe('Intranet')
-			document.documentElement.setAttribute('data-brand-name', 'Dashboard')
+			document.documentElement.setAttribute('data-page-name', 'Dashboard')
 			await flush()
 			expect(name()).toBe('Dashboard')
-			document.documentElement.removeAttribute('data-brand-name')
+			document.documentElement.removeAttribute('data-page-name')
 			await flush()
 			expect(name()).toBe('Intranet')
 		})
 
+		it('ignores the page name without the property', async () => {
+			installState(LAUNCHPAD_APPS, CAPABILITIES)
+			document.documentElement.setAttribute('data-page-name', 'Dashboard')
+			await loadScript()
+			expect(name()).toBe('Launchpad')
+			document.documentElement.setAttribute('data-page-name', 'Team')
+			await flush()
+			expect(name()).toBe('Launchpad')
+		})
+
 		it('adds the name for a page name on a page without an open app', async () => {
 			installState(null, CAPABILITIES)
+			nameValue = 'menu'
 			await loadScript()
 			expect(name()).toBe(null)
-			document.documentElement.setAttribute('data-brand-name', 'Dashboard')
+			document.documentElement.setAttribute('data-page-name', 'Dashboard')
 			await flush()
 			expect(name()).toBe('Dashboard')
 		})

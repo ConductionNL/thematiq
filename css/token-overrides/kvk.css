@@ -723,7 +723,7 @@ html {
 
 /* The brand names the open app as the apps menu does (boards kvk/LpStart and
    kvk/LpTeamLead: "Intranet", the menu's title for the start page app, not its
-   install name). A page that names itself (`data-brand-name` on the root, a
+   install name). A page that names itself (`data-page-name` on the root, a
    dashboard's "Dashboard") still wins. Every other set keeps the navigation's name. */
 :root body:not(#body-login) #header .thematiq-brand-host {
 	--thematiq-brand-name: menu;

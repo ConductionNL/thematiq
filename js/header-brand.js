@@ -38,7 +38,7 @@
 	var HOST_CLASS = 'thematiq-brand-host'
 	var BRAND_ATTR = 'data-thematiq-brand'
 	var OWN_BRAND = '#header > .cn-brand-bar-host'
-	var PAGE_NAME_ATTR = 'data-brand-name'
+	var PAGE_NAME_ATTR = 'data-page-name'
 
 	if (document.readyState === 'loading') {
 		document.addEventListener('DOMContentLoaded', thematiqHeaderBrandMain)
@@ -172,7 +172,7 @@
 			href: open !== null && typeof open.href === 'string' ? open.href : '',
 			appId: openApp !== null ? openApp.id : '',
 		}
-		if (brand.emblem === '' && brand.caption === '' && brand.name === '' && pageName() === '') {
+		if (brand.emblem === '' && brand.caption === '' && brand.name === '') {
 			return null
 		}
 		if (brand.href === '') {
@@ -182,10 +182,10 @@
 	}
 
 	/**
-	 * The name the page itself gives the brand: `data-brand-name` on the root
-	 * element, which an app sets for the page it shows (a dashboard named
-	 * "Dashboard" in an app the menu calls "Intranet") and removes again when
-	 * it leaves that page. Empty without one.
+	 * The name the page gives itself: `data-page-name` on the root element,
+	 * which an app sets for the page it shows (LaunchPad: a dashboard opened
+	 * by its address) and removes when it leaves that page. Shown only by a
+	 * set that asks for it (`--thematiq-brand-name: menu`). Empty without one.
 	 *
 	 * @return {string} The page's name, trimmed, or ''.
 	 * @spec openspec/changes/header-brand-name-sources/specs/workplace-header-brand/spec.md
@@ -236,8 +236,9 @@
 	}
 
 	/**
-	 * Write the name the block shows: the page's own name, else the menu's
-	 * title when the sheets ask for it, else the navigation entry's name.
+	 * Write the name the block shows. When the sheets ask for it: the page's
+	 * own name, else the menu's title; else, and for every other set, the
+	 * navigation entry's name.
 	 * Without any, the name element goes, never an empty name.
 	 *
 	 * @param {HTMLElement} host The host.
@@ -250,7 +251,7 @@
 		if (text === null) {
 			return
 		}
-		var wanted = pageName() || (fromMenu ? menuTitle(brand.appId) : '') || brand.name
+		var wanted = (fromMenu ? pageName() || menuTitle(brand.appId) : '') || brand.name
 		var name = text.querySelector('.thematiq-brand__name')
 		if (wanted === '') {
 			if (name !== null) {
