@@ -1019,17 +1019,17 @@ html {
 	letter-spacing: -0.01em;
 }
 
-/* The table as the board draws it (.f-th, .f-td): La Suite's data grid head,
- * 12px medium in the text colour with no fill of its own, under a 1px line;
+/* The table as the board draws it (.f-th, .f-td): the v2 data grid head,
+ * 12px bold in the text colour with no fill of its own, on a 1px dark line;
  * cells 12px 14px, each row under a 1px rule in the hover grey, the hover grey
  * behind the row under the pointer; the row title medium. */
 #content #app-content-vue .cn-data-table thead th {
 	padding: 10px 14px !important;
-	border-bottom: 1px solid var(--frankendesk-workplace-line) !important;
+	border-bottom: 1px solid var(--frankendesk-workplace-field-edge) !important;
 	background-color: transparent !important;
 	color: var(--frankendesk-workplace-text) !important;
 	font-size: 12px !important;
-	font-weight: 500 !important;
+	font-weight: 700 !important;
 }
 
 #content #app-content-vue .cn-data-table tbody tr:hover > td {

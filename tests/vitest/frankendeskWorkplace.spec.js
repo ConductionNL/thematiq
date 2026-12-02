@@ -548,14 +548,14 @@ describe('the La Frankendesk list page', () => {
 		return out
 	}
 
-	it('draws the table head 12px medium in the text colour, no fill, under a line', () => {
+	it('draws the table head 12px bold in the text colour, no fill, on the dark line', () => {
 		const head = decls('.cn-data-table thead th')
 		expect(head['font-size']).toBe('12px')
-		expect(head['font-weight']).toBe('500')
+		expect(head['font-weight']).toBe('700')
 		expect(head.color).toBe('var(--frankendesk-workplace-text)')
 		expect(head['background-color']).toBe('transparent')
 		expect(head['border-bottom']).toBe(
-			'1px solid var(--frankendesk-workplace-line)',
+			'1px solid var(--frankendesk-workplace-field-edge)',
 		)
 	})
 
