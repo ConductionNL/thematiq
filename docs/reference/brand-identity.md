@@ -73,7 +73,7 @@ Logos in `img/logos/` are sourced from the following locations:
 
 | Logo | Source |
 |---|---|
-| `rijkshuisstijl.svg` | [Rijkshuisstijl Community](https://github.com/nl-design-system/rijkshuisstijl-community) (national government logo) |
+| `rijkshuisstijl.svg` | [Rijkshuisstijl Community](https://github.com/nl-design-system/rijkshuisstijl-community): the `nederland-map` icon of `packages/components-react/icon-react` (EUPL-1.2), the stand-in its Storybook uses for the Rijkslogo, filled lintblauw 500 |
 | `amsterdam.svg` | [Amsterdam Design System](https://github.com/Amsterdam/design-system) |
 | `denhaag.svg` | [NL Design System themes](https://github.com/nl-design-system/themes) (optimized, 22KB) |
 | `drechterland.svg` | [drechterland.nl](https://www.drechterland.nl) |
@@ -95,4 +95,4 @@ Logos in `img/logos/` are sourced from the following locations:
 - **Background color** is always `#FFFFFF` (white) as the base page background.
 - Logos marked `--` are not yet available. The organization's website either does not provide an SVG version, or requires authentication to access it.
 - The Leiden logo uses white (`#fff`) fills and is designed for dark backgrounds. It requires `--nldesign-color-logo-background` to be visible in the header.
-- The Rijkshuisstijl logo (`rijkshuisstijl.svg`) is a copy of `img/nederland-logo.svg` placed in `img/logos/` for consistency with the theming sync system.
+- The Rijkshuisstijl logo (`rijkshuisstijl.svg`) is the map of the Netherlands, not the Rijkslogo: the `nederland-map` icon the Rijkshuisstijl Community's own Storybook shows in place of the official crown, which may not be used outside official Rijksoverheid media (brand decision 2 December 2026). In the header it stands at the left on white; on the login page the set hangs it in white at the foot of the lintblauw lint (`css/token-overrides/rijkshuisstijl.css`).

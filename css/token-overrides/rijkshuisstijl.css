@@ -12,15 +12,18 @@
    components-css 19.0.0, read 2 December 2026); the reasoning and the token
    each value comes from are in docs/reference/token-set-notes/rijkshuisstijl.md.
 
-   1. NO LINT. The set hangs no coloured ribbon behind the logo: the three lint
-      tokens stay at the nldesign defaults (0px, 0px, transparent), so the logo
-      stands at the left of the header row like every other set's, with the
-      organisation beside it. The source's Logo component draws its image area
-      on a white ground (rhc.logo.image.background-color = wit) with the
-      `nederland-map` icon in lintblauw as the stand-in for the Rijkslogo, which
-      may not be used outside official Rijksoverheid media; the lintblauw ribbon
-      is an option its documentation leaves to the Rijksoverheid itself. Brand
-      decision 2 December 2026: no blue lint or ribbon anywhere in this set.
+   1. NO LINT IN THE HEADER, THE LINT ON THE LOGIN PAGE. In the header the three
+      lint tokens stay at the nldesign defaults (0px, 0px, transparent), so the
+      logo stands at the left of the header row like every other set's, with the
+      organisation beside it (brand decision 2 December 2026 16:20). The logo is
+      the `nederland-map` icon (img/logos/rijkshuisstijl.svg, EUPL-1.2), the
+      stand-in the source's own Storybook uses for the Rijkslogo, which may not
+      be used outside official Rijksoverheid media. On the login page and the
+      guest pages only (body#body-login, body.guest; 17:35, "the blue bar was
+      fine on the login screen") the tokens take the source's Logo sizes, the
+      ribbon the official mark hangs from: rhc.size.lint x rhc.size.2-lint, 3rem
+      x 6rem = 48 x 96 px at a 16px root, in lintblauw 500, with the map in wit
+      at its foot. Written in px so Nextcloud's 15px root does not shrink it.
 
    2. THE GREYS AND THE BLUES. The converter derives every line from the
       primary. The source names them: cards and hairlines cool-grey-300
@@ -52,8 +55,9 @@
    ⚠️ THIS LIVES OUTSIDE `css/tokens/` ON PURPOSE. A shipped token file is one
    flat `:root { }` block with no at-rule (TokenCssShapeTest). */
 :root {
-	/* 1. No lint: --nldesign-color-logo-background, --nldesign-size-lint and
-	   --nldesign-size-lint-height keep the nldesign defaults (transparent, 0px). */
+	/* 1. No lint in the header: --nldesign-color-logo-background,
+	   --nldesign-size-lint and --nldesign-size-lint-height keep the nldesign
+	   defaults (transparent, 0px) here; the login scope below sets them. */
 
 	/* 2. The greys and the blues */
 	--nldesign-color-border: var(--rijkshuisstijl-color-cool-grey-300);
@@ -73,6 +77,56 @@
 	--nldesign-border-radius: var(--rijkshuisstijl-border-radius-none);
 	--nldesign-border-radius-small: var(--rijkshuisstijl-border-radius-none);
 	--nldesign-border-radius-large: var(--rijkshuisstijl-border-radius-none);
+}
+
+/* 1b. The lint on the login page and the guest pages only. Inside
+   body#body-login (Nextcloud's login page and the guest pages that share it)
+   and body.guest the three lint tokens take the source's Logo sizes in
+   lintblauw 500. The NL Design sheet (css/systems/nldesign/theme.css) draws
+   the login box's strip from them and its stamp from --nldesign-logo-url,
+   turned wit by the filter token so the map stands white at the foot of the
+   lint. Every other page keeps the defaults above: no ribbon in the header. */
+:root body#body-login,
+:root body.guest {
+	--nldesign-color-logo-background: var(--rijkshuisstijl-color-lintblauw-500);
+	--nldesign-size-lint: 48px;
+	--nldesign-size-lint-height: 96px;
+	--nldesign-logo-filter: brightness(0) invert(1); /* the map in wit on the lint */
+}
+
+/* The light workplace layout (css/workplace-login.css) retires the sheet's
+   in-card stamp and shows Nextcloud's own guest logo above the card instead
+   (#header.header-guest .logo: 320 by 56 centred, 320 by 40 at the left with an
+   aside). In this set that logo box IS the lint, as the source's Logo component
+   draws its image area: the ribbon with the mark at its foot. The box takes the
+   lint tokens and loses its background image; a pseudo-element masks the set's
+   logo, the nederland-map icon, in the primary's text colour: wit in the light,
+   the dark wit (#000000) in the dark, as the SignIn boards draw it. One
+   pseudo-class more than the layout's own rules, so the order the sheets load
+   in does not matter. Tokens only, no colour of its own. */
+:root body#body-login #header.header-guest .logo:not([hidden]),
+:root body.guest #header.header-guest .logo:not([hidden]) {
+	position: relative !important;
+	width: var(--nldesign-size-lint) !important;
+	max-width: none !important;
+	height: var(--nldesign-size-lint-height) !important;
+	margin: 0 auto 24px !important;
+	background-color: var(--nldesign-color-logo-background) !important;
+	background-image: none !important;
+	filter: none !important;
+}
+
+:root body#body-login #header.header-guest .logo:not([hidden])::after,
+:root body.guest #header.header-guest .logo:not([hidden])::after {
+	content: '';
+	position: absolute;
+	inset-inline-start: 50%;
+	bottom: 16px;
+	width: 28px;
+	height: 33px;
+	transform: translateX(-50%);
+	background-color: var(--nldesign-color-primary-text);
+	mask: var(--nldesign-logo-url) center / contain no-repeat;
 }
 
 /* 5. In the dark: the source's dark ramps */
@@ -103,6 +157,19 @@
 		--nldesign-color-error-hover: #f34c3b; /* dark rood-500, the ramp's last step */
 		--nldesign-color-error-rgb: 243, 76, 59;
 	}
+
+	/* The lint on the login page in the dark: dark lintblauw 500, the map in the dark wit */
+	:root
+		body#body-login:not([data-theme-light]):not([data-theme-dark]):not(
+			[data-theme-light-highcontrast]
+		):not([data-theme-dark-highcontrast]),
+	:root
+		body.guest:not([data-theme-light]):not([data-theme-dark]):not(
+			[data-theme-light-highcontrast]
+		):not([data-theme-dark-highcontrast]) {
+		--nldesign-color-logo-background: #6492c9; /* dark lintblauw-500 */
+		--nldesign-logo-filter: brightness(0); /* the map in the dark wit, #000000 */
+	}
 }
 
 :root body[data-theme-dark],
@@ -128,4 +195,13 @@
 	--nldesign-color-error: #f34c3b; /* dark rood-500 */
 	--nldesign-color-error-hover: #f34c3b; /* dark rood-500, the ramp's last step */
 	--nldesign-color-error-rgb: 243, 76, 59;
+}
+
+/* The lint on the login page in the dark: dark lintblauw 500, the map in the dark wit */
+:root body#body-login[data-theme-dark],
+:root body#body-login[data-themes*='dark'],
+:root body.guest[data-theme-dark],
+:root body.guest[data-themes*='dark'] {
+	--nldesign-color-logo-background: #6492c9; /* dark lintblauw-500 */
+	--nldesign-logo-filter: brightness(0); /* the map in the dark wit, #000000 */
 }

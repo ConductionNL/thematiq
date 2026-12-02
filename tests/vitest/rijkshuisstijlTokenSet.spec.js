@@ -28,9 +28,6 @@ const ramp = new Map(
 )
 const upstream = new Set([...ramp.values()].filter((value) => /^#[0-9a-f]{6}$/.test(value)))
 
-const lightBlock = overrides.slice(0, overrides.indexOf('@media'))
-const darkBlocks = overrides.slice(overrides.indexOf('@media'))
-
 /** The declarations of one block, `var()` references resolved against the set's ramp. */
 function declarations(css) {
 	const out = {}
@@ -42,23 +39,24 @@ function declarations(css) {
 	return out
 }
 
-const srgb = (hex) =>
-	[1, 3, 5].map((i) => {
-		const c = parseInt(hex.slice(i, i + 2), 16) / 255
-		return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
-	})
-const luminance = (hex) => {
-	const [r, g, b] = srgb(hex)
-	return 0.2126 * r + 0.7152 * g + 0.0722 * b
-}
-const contrast = (a, b) => {
-	const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
-	return (hi + 0.05) / (lo + 0.05)
-}
+/**
+ * Every rule of the layer as `{ selector, body }`, comments stripped, the
+ * `@media` wrapper ignored (its inner rules are read like the others).
+ */
+const rules = [...overrides.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+?)\s*\{([^{}]*)\}/g)]
+	.map((m) => ({ selector: m[1].replace(/\s+/g, ' ').trim(), body: m[2] }))
+	.filter((rule) => !rule.selector.startsWith('@media') || rule.body.trim() !== '')
+const isLogin = (rule) => /body#body-login|body\.guest/.test(rule.selector)
+const isDark = (rule) => /data-theme-dark|data-themes\*='dark'|:not\(\[data-theme-light\]\)/.test(rule.selector)
+const isLogoBox = (rule) => rule.selector.includes('#header.header-guest .logo')
 
 describe('the Rijkshuisstijl override layer', () => {
-	const light = declarations(lightBlock)
-	const dark = declarations(darkBlocks)
+	const root = rules.find((rule) => rule.selector === ':root')
+	const light = declarations(root.body)
+	const darkScopes = rules.filter((rule) => isDark(rule) && !isLogin(rule))
+	const dark = declarations(darkScopes.map((rule) => rule.body).join('\n'))
+	const loginLight = rules.filter((rule) => isLogin(rule) && !isDark(rule) && !isLogoBox(rule))
+	const loginDark = rules.filter((rule) => isLogin(rule) && isDark(rule))
 
 	it('draws every colour from a step of the set\'s own ramps', () => {
 		const colours = [...overrides.matchAll(/#[0-9a-f]{6}\b/gi)].map((m) => m[0].toLowerCase())
@@ -78,12 +76,53 @@ describe('the Rijkshuisstijl override layer', () => {
 		expect(light['--nldesign-color-error']).toBe(ramp.get('--rijkshuisstijl-color-rood-500'))
 	})
 
-	it('hangs no lint: the ribbon tokens stay at the nldesign defaults, so the logo stands at the left like every other set', () => {
+	it('hangs no lint in the header: the ribbon tokens stay at the nldesign defaults on :root and in both dark scopes', () => {
+		expect(darkScopes).toHaveLength(2)
 		for (const block of [light, dark]) {
 			expect(block).not.toHaveProperty('--nldesign-color-logo-background')
 			expect(block).not.toHaveProperty('--nldesign-size-lint')
 			expect(block).not.toHaveProperty('--nldesign-size-lint-height')
+			expect(block).not.toHaveProperty('--nldesign-logo-filter')
 		}
+	})
+
+	it('hangs the lint on the login page and the guest pages only: the source\'s 48 by 96 in lintblauw 500, the map in wit at its foot', () => {
+		expect(loginLight).toHaveLength(1)
+		const [scope] = loginLight
+		expect(scope.selector).toContain(':root body#body-login')
+		expect(scope.selector).toContain(':root body.guest')
+		const login = declarations(scope.body)
+		expect(login['--nldesign-color-logo-background']).toBe(ramp.get('--rijkshuisstijl-color-lintblauw-500'))
+		expect(login['--nldesign-size-lint']).toBe('48px')
+		expect(login['--nldesign-size-lint-height']).toBe('96px')
+		expect(login['--nldesign-logo-filter']).toBe('brightness(0) invert(1)')
+		// Nothing else moves on the login page: the lint is the only difference.
+		expect(Object.keys(login).sort()).toEqual([
+			'--nldesign-color-logo-background',
+			'--nldesign-logo-filter',
+			'--nldesign-size-lint',
+			'--nldesign-size-lint-height',
+		])
+	})
+
+	it('makes the light layout\'s guest logo the lint, the map masked in the primary\'s text colour', () => {
+		const boxes = rules.filter(isLogoBox)
+		expect(boxes).toHaveLength(2)
+		const [box, mark] = boxes
+		expect(box.selector).toContain(':root body#body-login #header.header-guest .logo:not([hidden])')
+		expect(box.body).toMatch(/width:\s*var\(--nldesign-size-lint\)\s*!important/)
+		expect(box.body).toMatch(/height:\s*var\(--nldesign-size-lint-height\)\s*!important/)
+		expect(box.body).toMatch(/background-color:\s*var\(--nldesign-color-logo-background\)\s*!important/)
+		expect(box.body).toMatch(/background-image:\s*none\s*!important/)
+		expect(mark.selector).toContain('.logo:not([hidden])::after')
+		expect(mark.body).toMatch(/mask:\s*var\(--nldesign-logo-url\)/)
+		expect(mark.body).toMatch(/background-color:\s*var\(--nldesign-color-primary-text\)/)
+		// The stamp of the NL Design sheet and the mask both read the set's logo file: the map, not the crown.
+		const logo = read('img/logos/rijkshuisstijl.svg')
+		expect(logo).toContain('nederland-map')
+		expect(logo).toContain('EUPL-1.2')
+		expect(logo).not.toMatch(/beeldmerk — source: rijksoverheid\.nl/)
+		expect(logo).toContain('fill="#154273"')
 	})
 
 	it('keeps every corner square, the source\'s border-radius none', () => {
@@ -131,9 +170,22 @@ describe('the Rijkshuisstijl override layer', () => {
 		expect(contrast(dark['--nldesign-color-primary-text'], dark['--nldesign-color-primary'])).toBeGreaterThanOrEqual(4.5)
 		expect(contrast(dark['--nldesign-color-border-dark'], background)).toBeGreaterThanOrEqual(3)
 		// Both dark scopes carry the same values.
-		const scopes = darkBlocks.split(':root body[data-theme-dark]')
-		expect(scopes).toHaveLength(2)
-		expect(declarations(scopes[0])).toEqual(declarations(scopes[1]))
+		expect(declarations(darkScopes[0].body)).toEqual(declarations(darkScopes[1].body))
+	})
+
+	it('hangs the login lint in the dark in dark lintblauw 500 with the map in the dark wit, in both dark scopes', () => {
+		expect(loginDark).toHaveLength(2)
+		for (const scope of loginDark) {
+			expect(scope.selector).toContain('body#body-login')
+			expect(scope.selector).toContain('body.guest')
+			const login = declarations(scope.body)
+			expect(login['--nldesign-color-logo-background']).toBe(ramp.get('--rijkshuisstijl-color-dark-lintblauw-500'))
+			expect(login['--nldesign-logo-filter']).toBe('brightness(0)')
+			expect(Object.keys(login).sort()).toEqual(['--nldesign-color-logo-background', '--nldesign-logo-filter'])
+		}
+		expect(declarations(loginDark[0].body)).toEqual(declarations(loginDark[1].body))
+		// The dark wit on the dark lint: the map stays legible.
+		expect(contrast(dark['--nldesign-color-primary-text'], ramp.get('--rijkshuisstijl-color-dark-lintblauw-500'))).toBeGreaterThanOrEqual(4.5)
 	})
 
 	it('has notes on its reference page', () => {
@@ -142,3 +194,17 @@ describe('the Rijkshuisstijl override layer', () => {
 		)
 	})
 })
+
+const srgb = (hex) =>
+	[1, 3, 5].map((i) => {
+		const c = parseInt(hex.slice(i, i + 2), 16) / 255
+		return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+	})
+const luminance = (hex) => {
+	const [r, g, b] = srgb(hex)
+	return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+function contrast(a, b) {
+	const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+	return (hi + 0.05) / (lo + 0.05)
+}
