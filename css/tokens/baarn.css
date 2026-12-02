@@ -258,6 +258,9 @@
 	--nldesign-website-logo-height: 48px;
 	--nldesign-website-logo-width: 200px;
 	--nldesign-website-logo-text-size: 0;
+	/* The logo an administrator uploads takes the same 200px slot in the
+	 * workplace header, over the gold segment of the brand stripe. */
+	--nldesign-logo-width: 200px;
 	/* The hero on the website: the site's hero is a photo with white tiles
 	 * on it (--heroVerticalItemBackgroundColor); without a photo the ground
 	 * is the blue tint with dark type, the first button in the blue. */
