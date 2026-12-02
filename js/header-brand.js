@@ -38,6 +38,7 @@
 	var HOST_CLASS = 'thematiq-brand-host'
 	var BRAND_ATTR = 'data-thematiq-brand'
 	var OWN_BRAND = '#header > .cn-brand-bar-host'
+	var PAGE_NAME_ATTR = 'data-brand-name'
 
 	if (document.readyState === 'loading') {
 		document.addEventListener('DOMContentLoaded', thematiqHeaderBrandMain)
@@ -85,6 +86,9 @@
 				&& entry.name.trim() !== ''
 			) {
 				found = entry
+				if (typeof entry.id !== 'string' || entry.id === '') {
+					found = Object.assign({}, entry, { id: String(key) })
+				}
 			}
 		})
 		return found
@@ -151,8 +155,9 @@
 	 */
 	function resolveBrand() {
 		var settings = readState('core', 'settingsNavEntries', null)
+		var openApp = activeEntry(readState('core', 'apps', null))
 		var open =
-			activeEntry(readState('core', 'apps', null))
+			openApp
 			|| activeEntry(settings)
 			|| routeEntry(settings, window.location ? window.location.pathname : '')
 
@@ -165,14 +170,102 @@
 			slogan: typeof theming.slogan === 'string' ? theming.slogan.trim() : '',
 			name: open !== null ? open.name.trim() : '',
 			href: open !== null && typeof open.href === 'string' ? open.href : '',
+			appId: openApp !== null ? openApp.id : '',
 		}
-		if (brand.emblem === '' && brand.caption === '' && brand.name === '') {
+		if (brand.emblem === '' && brand.caption === '' && brand.name === '' && pageName() === '') {
 			return null
 		}
 		if (brand.href === '') {
 			brand.href = (window.OC && typeof OC.webroot === 'string' ? OC.webroot : '') + '/'
 		}
 		return brand
+	}
+
+	/**
+	 * The name the page itself gives the brand: `data-brand-name` on the root
+	 * element, which an app sets for the page it shows (a dashboard named
+	 * "Dashboard" in an app the menu calls "Intranet") and removes again when
+	 * it leaves that page. Empty without one.
+	 *
+	 * @return {string} The page's name, trimmed, or ''.
+	 * @spec openspec/changes/header-brand-name-sources/specs/workplace-header-brand/spec.md
+	 */
+	function pageName() {
+		var value = document.documentElement.getAttribute(PAGE_NAME_ATTR)
+		return typeof value === 'string' ? value.trim() : ''
+	}
+
+	/**
+	 * The title the apps menu gives the open app (thematiq's `app-menu` state:
+	 * `groups[].apps[]`, `{id, title}`), or '' when it gives none.
+	 *
+	 * @param {string} appId The open app's id.
+	 * @return {string} The menu's title, trimmed, or ''.
+	 * @spec openspec/changes/header-brand-name-sources/specs/workplace-header-brand/spec.md
+	 */
+	function menuTitle(appId) {
+		if (typeof appId !== 'string' || appId === '') {
+			return ''
+		}
+		var menu = readState('thematiq', 'app-menu', null)
+		var groups = menu && Array.isArray(menu.groups) ? menu.groups : []
+		for (var i = 0; i < groups.length; i++) {
+			var apps = groups[i] && Array.isArray(groups[i].apps) ? groups[i].apps : []
+			for (var j = 0; j < apps.length; j++) {
+				var app = apps[j]
+				if (app && app.id === appId && typeof app.title === 'string' && app.title.trim() !== '') {
+					return app.title.trim()
+				}
+			}
+		}
+		return ''
+	}
+
+	/**
+	 * Which name the block shows for the open app: `menu` when the active
+	 * sheets set `--thematiq-brand-name: menu` on the host (a set whose apps
+	 * menu renames apps, so the bar says what the menu says), else the
+	 * navigation entry's name, as always.
+	 *
+	 * @param {CSSStyleDeclaration} style The host's computed style.
+	 * @return {string} `menu` or `navigation`.
+	 * @spec openspec/changes/header-brand-name-sources/specs/workplace-header-brand/spec.md
+	 */
+	function nameSource(style) {
+		return style.getPropertyValue('--thematiq-brand-name').trim() === 'menu' ? 'menu' : 'navigation'
+	}
+
+	/**
+	 * Write the name the block shows: the page's own name, else the menu's
+	 * title when the sheets ask for it, else the navigation entry's name.
+	 * Without any, the name element goes, never an empty name.
+	 *
+	 * @param {HTMLElement} host The host.
+	 * @param {{name: string, appId: string}} brand The brand.
+	 * @param {boolean} fromMenu Whether the sheets ask for the menu's title.
+	 * @spec openspec/changes/header-brand-name-sources/specs/workplace-header-brand/spec.md
+	 */
+	function applyName(host, brand, fromMenu) {
+		var text = host.querySelector('.thematiq-brand__text')
+		if (text === null) {
+			return
+		}
+		var wanted = pageName() || (fromMenu ? menuTitle(brand.appId) : '') || brand.name
+		var name = text.querySelector('.thematiq-brand__name')
+		if (wanted === '') {
+			if (name !== null) {
+				text.removeChild(name)
+			}
+			return
+		}
+		if (name === null) {
+			name = document.createElement('strong')
+			name.className = 'thematiq-brand__name'
+			text.appendChild(name)
+		}
+		if (name.textContent !== wanted) {
+			name.textContent = wanted
+		}
 	}
 
 	/**
@@ -294,6 +387,7 @@
 		var host = buildBrand(brand)
 		// Whether the sheet styles the block cannot change while the page lives, so it is read once.
 		var sheetStylesBlock = null
+		var fromMenu = false
 		var sync = function () {
 			if (document.querySelector(OWN_BRAND) !== null) {
 				if (host.parentNode !== null) {
@@ -312,6 +406,7 @@
 				sheetStylesBlock = styled(style)
 				if (sheetStylesBlock) {
 					applyCaptionSource(host, style, brand)
+					fromMenu = nameSource(style) === 'menu'
 				}
 			}
 			if (!sheetStylesBlock) {
@@ -319,6 +414,7 @@
 				header.removeAttribute(BRAND_ATTR)
 				return
 			}
+			applyName(host, brand, fromMenu)
 			if (!header.hasAttribute(BRAND_ATTR)) {
 				header.setAttribute(BRAND_ATTR, '')
 			}
@@ -368,6 +464,12 @@
 					sync()
 				})
 			}).observe(document.body, { childList: true, subtree: true })
+			// An app that moves between its pages without a reload renames the brand on the root.
+			new MutationObserver(function () {
+				if (host.parentNode !== null) {
+					applyName(host, brand, fromMenu)
+				}
+			}).observe(document.documentElement, { attributes: true, attributeFilter: [PAGE_NAME_ATTR] })
 		}
 	}
 })()
