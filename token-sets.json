@@ -2381,5 +2381,364 @@
 			"holder": "Gemeente Baarn",
 			"restricted": true
 		}
+	},
+	{
+		"id": "warmtewerk",
+		"name": "Warmtewerk Zuiddrecht",
+		"description": "An installation company (heat pumps, solar panels, maintenance) in the demo town of Zuiddrecht, which does not exist: the business setup of the workspace-demo. Navy #243B6B for actions, sun orange #F28C28 as the accent, Source Sans 3. A light workplace with the sun line, a quarter orange and three quarters navy, along the top of the bar and the login card. Unrestricted.",
+		"design_system": "nldesign",
+		"theming": {
+			"primary_color": "#243B6B",
+			"background_color": "#F5F6F8",
+			"logo": "img/logos/warmtewerk.svg",
+			"logo_dark": "img/logos/warmtewerk-dark.svg",
+			"favicon": "img/logos/warmtewerk-emblem.svg"
+		},
+		"layout": {
+			"workplace_layout": "light",
+			"brand_stripe": true,
+			"brand_stripe_edge": "top",
+			"navigation_width": 264,
+			"navigation_active_style": "soft",
+			"header_style": "workplace"
+		},
+		"login": {
+			"title": {
+				"nl": "Inloggen op de werkplek",
+				"en": "Sign in to the workplace"
+			},
+			"subtitle": {
+				"nl": "Voor medewerkers van Warmtewerk Zuiddrecht. Log in met je bedrijfsaccount, dan sta je direct op je startpagina.",
+				"en": "For employees of Warmtewerk Zuiddrecht. Sign in with your company account and you land straight on your start page."
+			},
+			"sso_label": {
+				"nl": "Inloggen met je bedrijfsaccount",
+				"en": "Sign in with your company account"
+			},
+			"username_label": {
+				"nl": "Gebruikersnaam of e-mail",
+				"en": "Username or email"
+			},
+			"password_label": {
+				"nl": "Wachtwoord",
+				"en": "Password"
+			},
+			"remember_label": {
+				"nl": "Onthoud mij op dit apparaat",
+				"en": "Remember me on this device"
+			},
+			"submit_label": {
+				"nl": "Inloggen",
+				"en": "Sign in"
+			},
+			"reset_label": {
+				"nl": "Wachtwoord vergeten?",
+				"en": "Forgot your password?"
+			},
+			"device_label": {
+				"nl": "Inloggen met de monteursapp op je telefoon",
+				"en": "Sign in with the technician app on your phone"
+			},
+			"divider": {
+				"nl": "of",
+				"en": "or"
+			},
+			"footer": {
+				"nl": "Warmtewerk Zuiddrecht · werkplek op Nextcloud",
+				"en": "Warmtewerk Zuiddrecht · workplace on Nextcloud"
+			},
+			"footer_link_label": {
+				"nl": "Storing melden als klant",
+				"en": "Report a fault as a customer"
+			},
+			"footer_link_url": "/apps/portaliq/",
+			"remember_default": "off",
+			"aside": {
+				"figures": [
+					{
+						"label": {
+							"nl": "Vandaag op pad",
+							"en": "On the road today"
+						},
+						"value": {
+							"nl": "9 monteurs",
+							"en": "9 technicians"
+						},
+						"caption": {
+							"nl": "14 klussen, 3 storingen",
+							"en": "14 jobs, 3 faults"
+						}
+					},
+					{
+						"label": {
+							"nl": "Geplaatst in november",
+							"en": "Installed in November"
+						},
+						"value": "31",
+						"caption": {
+							"nl": "warmtepompen, 48 zonnedaken",
+							"en": "heat pumps, 48 solar roofs"
+						}
+					}
+				],
+				"feature": {
+					"eyebrow": {
+						"nl": "Werkplek",
+						"en": "Workplace"
+					},
+					"title": {
+						"nl": "Van eerste gesprek tot onderhoudsbeurt, in één werkplek.",
+						"en": "From the first visit to the service call, in one workplace."
+					},
+					"text": {
+						"nl": "Leads en offertes in Pipelinq, de planning van de ploegen in Planninq, facturen in Shillinq en je team in Humaniq. Gebouwd op Nextcloud.",
+						"en": "Leads and quotes in Pipelinq, the crews' schedule in Planninq, invoices in Shillinq and your team in Humaniq. Built on Nextcloud."
+					}
+				}
+			},
+			"grid": {
+				"formSide": "start",
+				"widgets": [
+					{
+						"id": "figures",
+						"widgetKey": "login-figures",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 1,
+						"props": {
+							"figures": [
+								{
+									"label": {
+										"nl": "Vandaag op pad",
+										"en": "On the road today"
+									},
+									"value": {
+										"nl": "9 monteurs",
+										"en": "9 technicians"
+									},
+									"caption": {
+										"nl": "14 klussen, 3 storingen",
+										"en": "14 jobs, 3 faults"
+									}
+								},
+								{
+									"label": {
+										"nl": "Geplaatst in november",
+										"en": "Installed in November"
+									},
+									"value": "31",
+									"caption": {
+										"nl": "warmtepompen, 48 zonnedaken",
+										"en": "heat pumps, 48 solar roofs"
+									}
+								}
+							]
+						}
+					},
+					{
+						"id": "feature",
+						"widgetKey": "login-feature",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 12,
+						"gridHeight": 1,
+						"props": {
+							"eyebrow": {
+								"nl": "Werkplek",
+								"en": "Workplace"
+							},
+							"title": {
+								"nl": "Van eerste gesprek tot onderhoudsbeurt, in één werkplek.",
+								"en": "From the first visit to the service call, in one workplace."
+							},
+							"text": {
+								"nl": "Leads en offertes in Pipelinq, de planning van de ploegen in Planninq, facturen in Shillinq en je team in Humaniq. Gebouwd op Nextcloud.",
+								"en": "Leads and quotes in Pipelinq, the crews' schedule in Planninq, invoices in Shillinq and your team in Humaniq. Built on Nextcloud."
+							}
+						}
+					}
+				]
+			}
+		},
+		"not_found": {
+			"eyebrow": {
+				"nl": "Foutcode 404",
+				"en": "Error code 404"
+			},
+			"title": {
+				"nl": "Pagina niet gevonden",
+				"en": "Page not found"
+			},
+			"text": {
+				"nl": "Deze pagina bestaat niet (meer). Misschien is het adres verkeerd getypt, of hebben we de pagina verplaatst.",
+				"en": "This page does not exist (any more). Perhaps the address was mistyped, or we moved the page."
+			},
+			"links_heading": {
+				"nl": "Of ga verder naar",
+				"en": "Or continue to"
+			},
+			"links": [
+				{
+					"label": {
+						"nl": "Je startpagina",
+						"en": "Your start page"
+					},
+					"url": "/apps/launchpad/"
+				}
+			]
+		},
+		"app_menu": {
+			"groups": [
+				{
+					"title": {
+						"nl": "Werk",
+						"en": "Work"
+					},
+					"link": {
+						"label": {
+							"nl": "Mijn werkdag in launchpad",
+							"en": "My workday in launchpad"
+						},
+						"url": "/apps/launchpad/"
+					},
+					"apps": [
+						{
+							"id": "launchpad",
+							"description": {
+								"nl": "Mijn werkdag",
+								"en": "My workday"
+							}
+						},
+						{
+							"id": "pipelinq",
+							"description": {
+								"nl": "Leads, offertes en klanten",
+								"en": "Leads, quotes and customers"
+							}
+						},
+						{
+							"id": "planninq",
+							"description": {
+								"nl": "Planning en klussen",
+								"en": "Schedule and jobs"
+							}
+						},
+						{
+							"id": "shillinq",
+							"description": {
+								"nl": "Facturen, inkoop en betalingen",
+								"en": "Invoices, purchasing and payments"
+							}
+						},
+						{
+							"id": "humaniq",
+							"description": {
+								"nl": "Team, verlof en certificaten",
+								"en": "Team, leave and certificates"
+							}
+						},
+						{
+							"id": "portaliq",
+							"description": {
+								"nl": "Mijn Warmtewerk, het klantportaal",
+								"en": "Mijn Warmtewerk, the client portal"
+							}
+						},
+						{
+							"id": "thematiq",
+							"description": {
+								"nl": "Huisstijl",
+								"en": "House style"
+							}
+						},
+						{
+							"id": "openregister",
+							"description": {
+								"nl": "Registers en gegevens",
+								"en": "Registers and data"
+							}
+						}
+					]
+				},
+				{
+					"title": {
+						"nl": "Nextcloud",
+						"en": "Nextcloud"
+					},
+					"apps": [
+						{
+							"id": "files",
+							"description": {
+								"nl": "Documenten en tekeningen",
+								"en": "Documents and drawings"
+							}
+						},
+						{
+							"id": "calendar",
+							"description": {
+								"nl": "Afspraken",
+								"en": "Appointments"
+							}
+						},
+						{
+							"id": "contacts",
+							"description": {
+								"nl": "Klanten en leveranciers",
+								"en": "Customers and suppliers"
+							}
+						},
+						{
+							"id": "mail",
+							"description": {
+								"nl": "Postvak",
+								"en": "Inbox"
+							}
+						},
+						{
+							"id": "spreed",
+							"description": {
+								"nl": "Chat met je ploeg",
+								"en": "Chat with your crew"
+							}
+						},
+						{
+							"id": "deck",
+							"description": {
+								"nl": "Borden",
+								"en": "Boards"
+							}
+						},
+						{
+							"id": "dashboard",
+							"description": {
+								"nl": "Overzicht",
+								"en": "Overview"
+							}
+						},
+						{
+							"id": "photos",
+							"description": {
+								"nl": "Foto's van klussen",
+								"en": "Job photos"
+							}
+						}
+					]
+				}
+			],
+			"others_title": {
+				"nl": "Nextcloud",
+				"en": "Nextcloud"
+			},
+			"hint": {
+				"nl": "Pijltjestoetsen bladeren, Enter opent, Escape sluit.",
+				"en": "Arrow keys browse, Enter opens, Escape closes."
+			},
+			"manage_label": {
+				"nl": "Apps beheren",
+				"en": "Manage apps"
+			}
+		},
+		"note": "Conduction's own design for the fictitious installation company of the workspace-demo business setup (2 December 2026), drawn first on identity.conduction.nl/screens (set warmtewerk). Nothing is borrowed from a real company: the name, the mark (the sun under a roof), the palette and the sun line are invented for the demo. Source Sans 3 is bundled under the OFL."
 	}
 ]

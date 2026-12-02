@@ -80,6 +80,7 @@ system reads `--nldesign-*` tokens, computed by `ContrastService` over
 | voorne-aan-zee | 6.97:1 | 4.5:1 | 6.97:1 | 3.0:1 | pass |
 | vught | 4.62:1 | 4.5:1 | 4.55:1 | 3.0:1 | pass |
 | warmtepompacademie | 5.96:1 | 4.5:1 | 5.51:1 | 3.0:1 | pass |
+| warmtewerk | 10.98:1 | 4.5:1 | 10.15:1 | 3.0:1 | pass |
 | westervoort | 11.30:1 | 4.5:1 | 11.30:1 | 3.0:1 | pass |
 | wilgenboom | 6.32:1 | 4.5:1 | 5.84:1 | 3.0:1 | pass |
 | xxllnc | 11.24:1 | 4.5:1 | 14.16:1 | 3.0:1 | pass |
@@ -161,6 +162,7 @@ Pairs: step-current, step-checked, step-not-checked, case-title, case-subtitle, 
 | voorne-aan-zee | 15 | 0 | 0 |  |
 | vught | 15 | 0 | 0 |  |
 | warmtepompacademie | 15 | 0 | 0 |  |
+| warmtewerk | 15 | 0 | 0 |  |
 | westervoort | 15 | 0 | 0 |  |
 | wilgenboom | 15 | 0 | 0 |  |
 | xxllnc | 15 | 0 | 0 |  |

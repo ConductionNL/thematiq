@@ -66,6 +66,7 @@ The tokens of every shipped token set: the value, the dark-mode value, whether i
 - [Gemeente Voorne aan Zee](./voorne-aan-zee.md) `voorne-aan-zee`
 - [Gemeente Vught](./vught.md) `vught`
 - [Warmtepompacademie](./warmtepompacademie.md) `warmtepompacademie`
+- [Warmtewerk Zuiddrecht](./warmtewerk.md) `warmtewerk`
 - [Gemeente Westervoort](./westervoort.md) `westervoort`
 - [Basisschool De Wilgenboom](./wilgenboom.md) `wilgenboom`
 - [xxllnc](./xxllnc.md) `xxllnc`

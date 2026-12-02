@@ -103,6 +103,7 @@ describe("the website tokens are Zuiddrecht's alone (the control)", () => {
 		'esdoornveen.css',
 		'vaartveld.css',
 		'warmtepompacademie.css',
+		'warmtewerk.css',
 		'wilgenboom.css',
 	]
 	const sets = fs
