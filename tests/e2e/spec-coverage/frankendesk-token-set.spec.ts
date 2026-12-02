@@ -213,35 +213,66 @@ test.describe('La Frankendesk token set', () => {
 	})
 
 	// @e2e frankendesk-token-set::the-set-carries-every-lasuite-token
+	// The v2 "tricolore" record (openspec/changes/frankendesk-tricolore-tokens)
+	// replaces the colours, the font family and every radius; every other
+	// token the parent declares keeps the parent's value. The same split as
+	// REPLACED in tests/vitest/frankendeskTokenSet.spec.js, asked of the page.
 	test('the set carries every lasuite token', async ({ page }) => {
 		const parent = rootDeclarations(repoFile('css/tokens/lasuite.css'))
 		expect(
 			parent.size,
 			'precondition: lasuite.css declares tokens',
 		).toBeGreaterThan(10)
+		const replaced = /^--nldesign-(color-|font-family|border-radius)/
+		const missing: string[] = []
 		const drift: string[] = []
 		for (const [name, value] of parent) {
-			if (name === '--nldesign-font-family') continue
 			const live = await rootVar(page, name)
+			if (live === '') {
+				missing.push(name)
+				continue
+			}
+			if (replaced.test(name)) continue
 			const same = value.startsWith('#')
 				? (await resolveColor(page, live))
 					=== (await resolveColor(page, value))
 				: live.replace(/\s+/g, ' ') === value
 			if (!same) drift.push(`${name}: lasuite ${value}, page ${live}`)
 		}
+		expect(missing, 'every lasuite token is declared on the page').toEqual([])
 		expect(drift).toEqual([])
 	})
 
 	// @e2e frankendesk-token-set::the-font-stack-is-the-one-departure
-	test('the font stack is the one departure', async ({ page }) => {
+	// Public Sans, square corners (frankendesk-tricolore-tokens).
+	test('the set wears the tricolore: bleu France, Public Sans, square corners', async ({ page }) => {
+		expect(
+			await resolveColor(page, await rootVar(page, '--nldesign-color-primary')),
+		).toBe(await resolveColor(page, '#000091'))
+		expect(
+			await resolveColor(page, await rootVar(page, '--nldesign-color-link')),
+		).toBe(await resolveColor(page, '#000091'))
 		for (const name of [
 			'--nldesign-font-family',
 			'--nldesign-body-font-family',
+			'--lasuite-font-family',
 		]) {
 			const stack = await rootVar(page, name)
-			expect(stack.split(',')[0].trim().replace(/['"]/g, '')).toBe('Inter')
+			expect(stack.split(',')[0].trim().replace(/['"]/g, ''), name).toBe('Public Sans')
 			expect(stack).not.toMatch(/marianne/i)
 		}
+		const parent = rootDeclarations(repoFile('css/tokens/lasuite.css'))
+		const radii = [...parent.keys()].filter((n) => n.startsWith('--nldesign-border-radius'))
+		expect(radii.length, 'precondition: lasuite declares radii').toBeGreaterThan(0)
+		for (const name of radii) {
+			expect(await rootVar(page, name), name).toBe('0')
+		}
+		// The set's override file declares the self-hosted faces on the page.
+		const faces = await page.evaluate(() => [...document.fonts]
+			.filter((f) => f.family.replace(/['"]/g, '') === 'Public Sans')
+			.map((f) => String(f.weight))
+			.sort())
+		expect(faces).toEqual(expect.arrayContaining(['400', '500', '700']))
 	})
 
 	// @e2e frankendesk-token-set::the-delta-declares-the-portal-surfaces
@@ -251,13 +282,15 @@ test.describe('La Frankendesk token set', () => {
 			await rootVar(page, '--nldesign-color-footer-background'),
 		)
 		expect(luminance(footer)).toBeLessThan(0.05)
-		expect(await rootVar(page, '--frankendesk-card-radius')).toBe('8px')
+		// Square cards and muted #666666 body copy since the tricolore record
+		// (every radius 0, muted #666666; thematiq#2643).
+		expect(await rootVar(page, '--frankendesk-card-radius')).toBe('0')
 		expect(
 			await resolveColor(
 				page,
 				await rootVar(page, '--frankendesk-card-body-color'),
 			),
-		).toBe(await resolveColor(page, '#6b6b80'))
+		).toBe(await resolveColor(page, '#666666'))
 	})
 
 	// @e2e frankendesk-token-set::the-header-shows-the-la-frankendesk-mark-unmasked
