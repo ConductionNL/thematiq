@@ -58,13 +58,14 @@ class LoginGridTest extends TestCase {
 	}//end testKvkShipsTheSignInBoardsGrid()
 
 	/**
-	 * Only KVK ships a login grid or aside; every other set keeps its login page unchanged.
+	 * Only KVK and Warmtewerk ship a login grid or aside (their sign-in boards draw the figures and the
+	 * feature card); every other set keeps its login page unchanged.
 	 *
 	 * @return void
 	 */
 	public function testOtherSetsShipNoLoginGrid(): void {
 		foreach (self::shippedLogin() as $id => $login) {
-			if ($id === 'kvk') {
+			if (in_array($id, ['kvk', 'warmtewerk'], true) === true) {
 				continue;
 			}
 

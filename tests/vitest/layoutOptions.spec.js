@@ -328,7 +328,9 @@ describe('the page watermark', () => {
 
 	it('is hidden in the dark unless the set names an opacity, and on paper', () => {
 		const css = read('css/page-watermark.css')
-		expect(css).toMatch(/opacity: var\(--thematiq-page-watermark-opacity-dark, 0\)/)
+		expect(css).toMatch(
+			/opacity: var\(--thematiq-page-watermark-opacity-dark, 0\)/,
+		)
 		expect(css).toMatch(/@media print/)
 	})
 
@@ -354,7 +356,7 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 		expect(listed).toEqual([])
 	})
 
-	it('only La Frankendesk, Conduction 2026, Zuiddrecht, KVK and Baarn name a newer layout option among the shipped sets', () => {
+	it('only La Frankendesk, Conduction 2026, Zuiddrecht, KVK, Baarn and Warmtewerk name a newer layout option among the shipped sets', () => {
 		const sets = JSON.parse(read('token-sets.json'))
 		const naming = sets
 			.filter(
@@ -420,6 +422,17 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 					workplace_layout: 'light',
 					brand_stripe: true,
 					navigation_active_style: 'soft',
+				},
+			],
+			[
+				'warmtewerk',
+				{
+					workplace_layout: 'light',
+					brand_stripe: true,
+					brand_stripe_edge: 'top',
+					navigation_width: 264,
+					navigation_active_style: 'soft',
+					header_style: 'workplace',
 				},
 			],
 		])

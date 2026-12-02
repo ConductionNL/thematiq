@@ -92,6 +92,7 @@ that lowers the allow-list count with nothing fixed, so it has to be written dow
 | voorne-aan-zee | 71/87 | self-hosted | no (known) | pass |
 | vught | 60/87 | declared | no (known) | pass |
 | warmtepompacademie | 0/87 | self-hosted | yes | pass |
+| warmtewerk | 0/87 | self-hosted | yes | pass |
 | westervoort | 53/87 | self-hosted | no (known) | pass |
 | wilgenboom | 0/87 | self-hosted | yes | pass |
 | xxllnc | 79/87 | declared | yes | pass |
@@ -100,9 +101,9 @@ that lowers the allow-list count with nothing fixed, so it has to be written dow
 | zuiddrecht | 0/87 | self-hosted | yes | pass |
 | zwolle | 65/87 | declared | no (known) | pass |
 
-- 67 sets measured; 28 pass every gated dimension (font, logo, contrast).
-- bridge (measured, NOT gated): 7 of 63 bridged sets declare none of the 87 --utrecht-* names; median 56.
-- font: 23 declared, 39 self-hosted, 5 system.
-- logo: 39 of 67 point Nextcloud at no logo.
-- contrast: 0 of 67 do not pass.
+- 68 sets measured; 29 pass every gated dimension (font, logo, contrast).
+- bridge (measured, NOT gated): 8 of 64 bridged sets declare none of the 87 --utrecht-* names; median 56.
+- font: 23 declared, 40 self-hosted, 5 system.
+- logo: 39 of 68 point Nextcloud at no logo.
+- contrast: 0 of 68 do not pass.
 

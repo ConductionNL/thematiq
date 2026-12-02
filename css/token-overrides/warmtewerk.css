@@ -1,0 +1,59 @@
+/* SPDX-License-Identifier: EUPL-1.2
+   SPDX-FileCopyrightText: 2026 Conduction B.V.
+
+   Warmtewerk Zuiddrecht overrides: the dark page, the dark workspace and
+   the login logo, as css/token-overrides/vaartveld.css sets them for
+   vaartveld and for the same reasons.
+
+   1. THE PAGE BACKGROUND. Nextcloud keeps the theming background (#F5F6F8)
+      in the dark, so a dark workplace would sit in a light grey frame. In the
+      dark the page takes the colour of the workspace.
+
+   2. THE WORKSPACE. The generator turns the light #F5F6F8 into a grey that is
+      lighter than Nextcloud's dark cards (#171717), so the cards would sink
+      into it. In the dark the workspace is #121315, below the cards.
+
+   3. WHAT THE GENERATOR DERIVES BELOW AA, set by hand here: the info colour
+      and the navy status text follow the dark link colour, as info equals
+      the link in the light; the sun stays the sun, with ink on it.
+
+   This lives outside `css/tokens/` because a shipped token file is one flat
+   `:root { }` block with no at-rule (TokenCssShapeTest). The selectors start
+   with `:root` so they outrank the generated dark file, which loads after
+   this one. */
+@media (prefers-color-scheme: dark) {
+	:root
+		body:not([data-theme-light]):not([data-theme-dark]):not(
+			[data-theme-light-highcontrast]
+		):not([data-theme-dark-highcontrast]) {
+		--color-background-plain: #121315;
+		--color-background-plain-text: var(--color-main-text);
+		--nldesign-component-content-surface-background-color: #121315;
+		--nldesign-component-navigation-badge-background-color: #f28c28;
+		--nldesign-component-navigation-badge-color: #1b1c1d;
+	}
+}
+
+:root body[data-theme-dark],
+:root body[data-themes*='dark'] {
+	--color-background-plain: #121315;
+	--color-background-plain-text: var(--color-main-text);
+	--nldesign-component-content-surface-background-color: #121315;
+	--nldesign-component-navigation-badge-background-color: #f28c28;
+	--nldesign-component-navigation-badge-color: #1b1c1d;
+}
+
+/* The logo on the login card. The NL Design sheet draws it in a 40 by 32
+ * pixel box, which suits an emblem; this logo is the mark with the wordmark,
+ * 4.05 times as wide as it is high. It gets 200 by 50 pixels, centred in the
+ * 100px the card keeps free above the form (the box is `contain`, so the
+ * logo keeps its proportions inside it). Same selectors as the rule it
+ * follows (css/systems/nldesign/theme.css). */
+#body-login .guest-box.login-box::after,
+#body-login div.guest-box::after,
+.guest-box.login-box::after,
+div.guest-box.login-box::after {
+	top: 25px !important;
+	width: 200px !important;
+	height: 50px !important;
+}
