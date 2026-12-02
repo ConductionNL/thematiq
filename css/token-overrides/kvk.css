@@ -492,12 +492,12 @@ body .cn-look-board {
 
 /* The column (kvk/Sidebar): 20px from the top, 14px from the sides, 22px
    between the button and the groups, entries 2px apart, a 1px rule on its
-   end. The lists inside lose their own inset, so the column says it once. */
+   end (drawn by the box around it). The lists inside lose their own inset,
+   so the column says it once. */
 :is(#content, #content-vue) #app-navigation-vue {
 	--app-navigation-padding: 0px;
 
 	box-sizing: border-box;
-	border-inline-end: 1px solid var(--color-border);
 	gap: 22px;
 	padding: 20px 14px;
 }
@@ -565,8 +565,8 @@ body .cn-look-board {
 	margin-top: 0;
 }
 
-/* An entry: 42px and square, 10px in, a 20px icon 12px from a 15px
-   regular label. */
+/* An entry: 42px and square, 10px in, a 20px icon and a 15px regular
+   label 42px into the row (kvk/Sidebar: icon glyph at 27, label at 57). */
 :is(#content, #content-vue) #app-navigation-vue :is(.app-navigation-entry, .app-navigation-entry-link) {
 	min-height: 42px !important;
 	height: 42px !important;
@@ -574,7 +574,7 @@ body .cn-look-board {
 }
 
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-link {
-	gap: 12px;
+	gap: 14px;
 	padding-inline: 10px 0 !important;
 	font-weight: 400;
 }
@@ -600,7 +600,8 @@ body .cn-look-board {
 	padding: 0 10px 0 0 !important;
 }
 
-/* The rule on the column's end sits on the navigation box itself. */
+/* The rule on the column's end sits on the navigation box itself, once:
+   a second rule on the inner column made the entries 234px, not 235. */
 :is(#content, #content-vue) .app-navigation:has(#app-navigation-vue),
 :is(#content, #content-vue) #app-navigation-vue.app-navigation {
 	border-inline-end: 1px solid var(--color-border) !important;
@@ -612,7 +613,8 @@ body .cn-look-board {
 }
 
 /* The footer rows (help, Advanced) keep a 4px corner, and Advanced is drawn
-   as an entry: its 20px icon 10px in, the label 12px after it. */
+   as an entry: its 20px icon 10px in, the label 42px into the row (the
+   button's wrapper adds 1px, so its gap is 11px). */
 /* The row compdiff and the eye read is the entry's wrapper (li) or, with a
    single footer entry, the list itself: all of them carry the corner. */
 :is(#content, #content-vue) #app-navigation-vue .cn-app-nav__footer-list,
@@ -627,7 +629,7 @@ body .cn-look-board {
 
 :is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] > :first-child .button-vue__wrapper {
 	justify-content: flex-start;
-	gap: 12px;
+	gap: 11px;
 }
 
 :is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] > :first-child .button-vue__icon {
@@ -741,10 +743,10 @@ html {
 
 :root body:not(#body-login) {
 	--header-height: 75px;
-	/* Board kvk/AppMenu opens the menu with its left edge 123px left of the
-	   apps button (panel at 151 under a button at 274.5); Nextcloud places
+	/* Board kvk/AppMenu opens the menu with its left edge 124px left of the
+	   apps button (panel at 150 under a button at 274.5); Nextcloud places
 	   it 82px left of it. */
-	--thematiq-app-menu-shift-x: -41px;
+	--thematiq-app-menu-shift-x: -42px;
 }
 
 /* The band lies over the bar's first 6px, so the row is centred in the 68px
