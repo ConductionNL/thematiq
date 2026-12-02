@@ -1,6 +1,6 @@
 {
     "version": 1,
-    "generated_from": "sets:ea03aa13dd81acf0",
+    "generated_from": "sets:ff4929a391383d6a",
     "sets": [
         {
             "id": "amsterdam",
@@ -12861,9 +12861,11 @@
             ],
             "shipped": true,
             "files": [
+                "css/fonts/roboto-latin-300-normal.woff2",
                 "css/fonts/roboto-latin-400-normal.woff2",
                 "css/fonts/roboto-latin-600-normal.woff2",
                 "css/fonts/roboto-latin-700-normal.woff2",
+                "css/systems/nldesign/fonts/roboto-latin-300-normal.woff2",
                 "css/systems/nldesign/fonts/roboto-latin-400-normal.woff2",
                 "css/systems/nldesign/fonts/roboto-latin-600-normal.woff2",
                 "css/systems/nldesign/fonts/roboto-latin-700-normal.woff2"
