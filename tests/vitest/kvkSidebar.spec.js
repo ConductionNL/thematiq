@@ -77,4 +77,13 @@ describe('the KVK sidebar', () => {
 			expect(set, token).toMatch(new RegExp(`${token}:`))
 		}
 	})
+
+	it('draws the column rule once and the labels 42px into the row', () => {
+		const column = [...sheet.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find(([, sel]) => sel.trim() === ':is(#content, #content-vue) #app-navigation-vue')
+		expect(column[2]).toMatch(/padding: 20px 14px;/)
+		expect(column[2]).not.toMatch(/border-inline-end/)
+		expect(block('.app-navigation:has(#app-navigation-vue)')).toMatch(/border-inline-end: 1px solid/)
+		expect(block('#app-navigation-vue .app-navigation-entry-link')).toMatch(/gap: 14px;/)
+		expect(block("[data-testid='cn-nav-settings'] > :first-child .button-vue__wrapper")).toMatch(/gap: 11px;/)
+	})
 })

@@ -335,7 +335,15 @@ const FAMILIES = [
 		copyright:
 			'2011 The Roboto Project Authors (https://github.com/googlefonts/roboto-classic)',
 		upstream: '@fontsource/roboto 5.3.0',
+		note: 'Light (300) is there for kvk, whose login intro and aside copy are set in it.',
 		faces: [
+			{
+				weight: 300,
+				style: 'normal',
+				local: 'Roboto Light',
+				file: 'roboto-latin-300-normal',
+				formats: ['woff2'],
+			},
 			{
 				weight: 400,
 				style: 'normal',
