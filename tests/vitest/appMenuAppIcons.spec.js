@@ -139,6 +139,29 @@ describe('an app’s configured icon', () => {
 		expect(tileIcon(grid, 'launchpad')).toBe('url("/apps/launchpad/img/app.svg")')
 	})
 
+	it('draws a configured path on an external app’s tile in place of its own icon', async () => {
+		const grid = page()
+		installState({
+			...state({ 'external-ubo-register': { path: 'M8 10a3 3 0 1 0 0-6', stroke: 1.6 } }),
+			external: {
+				title: 'Systemen',
+				apps: [
+					{ key: 'external-ubo-register', label: 'UBO-register', url: 'https://example.org/ubo', icon: 'M1 1h2v2H1z' },
+					{ key: 'external-other', label: 'Other', url: 'https://example.org/other', icon: 'M1 1h2v2H1z' },
+				],
+			},
+		})
+		await loadScript()
+
+		const own = grid.querySelector('a[data-thematiq-external="external-ubo-register"] svg')
+		expect(own.getAttribute('fill')).toBe('none')
+		expect(own.getAttribute('stroke-width')).toBe('1.6')
+		expect(own.querySelector('path').getAttribute('d')).toBe('M8 10a3 3 0 1 0 0-6')
+		const other = grid.querySelector('a[data-thematiq-external="external-other"] svg')
+		expect(other.getAttribute('fill')).toBe('currentColor')
+		expect(other.querySelector('path').getAttribute('d')).toBe('M1 1h2v2H1z')
+	})
+
 	it('keeps every app’s own icon without configured ones', async () => {
 		const grid = page()
 		installState(state(null))

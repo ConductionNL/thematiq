@@ -515,7 +515,7 @@ class AppMenuServiceTest extends TestCase {
 	/**
 	 * app-menu-app-icons: the set's icons survive an administrator's groups,
 	 * the administrator's win app by app, and anything that is not path data,
-	 * not an app id or a stroke out of range is dropped.
+	 * not an app id or external app key or a stroke out of range is dropped.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-give-an-app-its-own-icon-in-the-apps-menu
 	 *
@@ -531,6 +531,7 @@ class AppMenuServiceTest extends TestCase {
 					'mail'      => ['path' => '<script>'],
 					'spreed'    => ['path' => 'M1 1h2', 'stroke' => 9],
 					'contacts'  => 'M1 1h2',
+					'external-ubo-register' => ['path' => 'M8 10h8', 'stroke' => 1.6],
 				],
 			],
 			override: (string)json_encode(
@@ -543,9 +544,10 @@ class AppMenuServiceTest extends TestCase {
 
 		$this->assertSame(
 			expected: [
-				'calendar' => ['path' => 'M1 1h22', 'stroke' => 2.0],
-				'files'    => ['path' => 'M3 6h18v12H3z', 'stroke' => 1.6],
-				'spreed'   => ['path' => 'M1 1h2'],
+				'calendar'              => ['path' => 'M1 1h22', 'stroke' => 2.0],
+				'files'                 => ['path' => 'M3 6h18v12H3z', 'stroke' => 1.6],
+				'spreed'                => ['path' => 'M1 1h2'],
+				'external-ubo-register' => ['path' => 'M8 10h8', 'stroke' => 1.6],
 			],
 			actual: $this->service()->resolveMenu(tokenSet: 'x', language: 'nl')['appIcons']
 		);
