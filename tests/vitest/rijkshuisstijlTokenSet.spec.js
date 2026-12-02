@@ -78,10 +78,12 @@ describe('the Rijkshuisstijl override layer', () => {
 		expect(light['--nldesign-color-error']).toBe(ramp.get('--rijkshuisstijl-color-rood-500'))
 	})
 
-	it('hangs the source\'s 1:2 logo ribbon, 3rem by 6rem, in lintblauw', () => {
-		expect(light['--nldesign-color-logo-background']).toBe('#154273')
-		expect(light['--nldesign-size-lint']).toBe('48px')
-		expect(light['--nldesign-size-lint-height']).toBe('96px')
+	it('hangs no lint: the ribbon tokens stay at the nldesign defaults, so the logo stands at the left like every other set', () => {
+		for (const block of [light, dark]) {
+			expect(block).not.toHaveProperty('--nldesign-color-logo-background')
+			expect(block).not.toHaveProperty('--nldesign-size-lint')
+			expect(block).not.toHaveProperty('--nldesign-size-lint-height')
+		}
 	})
 
 	it('keeps every corner square, the source\'s border-radius none', () => {
@@ -109,7 +111,6 @@ describe('the Rijkshuisstijl override layer', () => {
 			'--nldesign-color-text',
 			'--nldesign-color-primary',
 			'--nldesign-color-primary-text',
-			'--nldesign-color-logo-background',
 			'--nldesign-color-link',
 			'--nldesign-color-border',
 			'--nldesign-color-border-dark',
@@ -122,7 +123,6 @@ describe('the Rijkshuisstijl override layer', () => {
 			expect(dark[name], `${name} has a dark value`).toMatch(/^#[0-9a-f]{6}$/)
 		}
 		expect(dark['--nldesign-color-primary']).toBe(ramp.get('--rijkshuisstijl-color-dark-lintblauw-500'))
-		expect(dark['--nldesign-color-logo-background']).toBe(ramp.get('--rijkshuisstijl-color-dark-lintblauw-500'))
 		expect(dark['--nldesign-color-link']).toBe(ramp.get('--rijkshuisstijl-color-dark-donkerblauw-500'))
 		expect(dark['--nldesign-color-text']).toBe(ramp.get('--rijkshuisstijl-color-dark-cool-grey-900'))
 		for (const name of ['--nldesign-color-text', '--nldesign-color-text-muted', '--nldesign-color-link', '--nldesign-color-primary', '--nldesign-color-error']) {
