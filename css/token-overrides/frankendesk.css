@@ -767,11 +767,14 @@
 /* THE HEADER (Header)                                               */
 /* ---------------------------------------------------------------- */
 
-/* The caption names the organisation the workplace belongs to (theming's
- * slogan, "Joint Office for Shared Workplaces" in the demo), not the brand
- * name the logo already shows. Without a slogan it keeps the theming name. */
-:root body:not(#body-login) #header .thematiq-brand-host {
-	--thematiq-brand-caption: slogan;
+/* The logo is the emblem alone (Ruben, 2 Dec 2026): the hairline bar draws
+ * the set's logo with its wordmark, La Frankendesk shows only its mark, 30px
+ * high, and names itself in the caption. The caption keeps the theming name
+ * ("La Frankendesk"), not the slogan: the small line over the app's name is
+ * the workplace's name now the logo no longer spells it. */
+:root body:not(#body-login) #header a.thematiq-brand::before {
+	width: 33px;
+	background-image: var(--nldesign-emblem-url, var(--nldesign-logo-url, none));
 }
 
 /* The organisation 12px and the app's name 17px semibold, as the hairline
@@ -1245,9 +1248,10 @@ html {
  * block in the bar (CnBrandBar), which the hairline bar's and this set's
  * thematiq-brand rules do not reach: compdiff measured the square emblem
  * (37px), the name 18px bold and the organisation 13px on Dossiq's cases list.
- * Board Header (design-system #1295): the logo with its wordmark 151 by 30px,
- * 14px to the organisation (12px, subtle) over the app's name (17px
- * semibold), then the block's own divider. */
+ * Board Header (design-system #1295) after Ruben's 2 Dec 2026 change: the
+ * emblem alone, 30px high (33px wide at the mark's 114:104), 14px to the
+ * workplace's name (12px, subtle) over the app's name (17px semibold), then
+ * the block's own divider. */
 :root body:not(#body-login) #header .cn-brand-bar__emblem {
 	display: none !important;
 }
@@ -1260,9 +1264,9 @@ html {
 :root body:not(#body-login) #header .cn-brand-bar__brand::before {
 	content: '';
 	flex: none;
-	width: 151px;
+	width: 33px;
 	height: 30px;
-	background-image: var(--nldesign-logo-url, var(--image-logo, none));
+	background-image: var(--nldesign-emblem-url, var(--nldesign-logo-url, var(--image-logo, none)));
 	background-repeat: no-repeat;
 	background-position: left center;
 	background-size: contain;
