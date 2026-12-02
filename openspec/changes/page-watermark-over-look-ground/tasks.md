@@ -1,0 +1,4 @@
+- [x] page-watermark.css: expose --thematiq-page-watermark-display while loaded
+- [x] kvk.css: the look container draws the mark over its ground, under its cards; dark and print hidden
+- [x] stylelint, vitest, css golden
+- [ ] measure kvk/Dashboard and kvk/LpStart locally (coordinator): watermark bottom right over the grey ground

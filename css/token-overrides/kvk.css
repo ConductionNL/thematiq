@@ -1227,6 +1227,53 @@ body#body-login:not(#x):not(#y):not(#z) .login-form :is(button[type='submit'], [
 	overflow-x: clip;
 }
 
+/* THE PAGE WATERMARK OVER THE LOOK GROUND (Ruben, 2 Dec 2026: the watermark
+   had disappeared). The ground above, and launchpad's own background on the
+   region, are opaque children of the content panel, so they cover the
+   panel's mark (css/page-watermark.css). The region draws the same mark as
+   its own ::after: later in tree order than the ground, so over it, and at
+   z-index -1, so under the cards. Fixed to the window with the panel mark's
+   size, place and opacity, so the two coincide where the ground ends.
+   --thematiq-page-watermark-display is set only while the page watermark
+   sheet is loaded, so the mark follows the `page_watermark` option. */
+#launchpad-app .launchpad-container[style*='--launchpad-look-background']::after {
+	content: '';
+	position: fixed;
+	inset-inline-end: var(--thematiq-page-watermark-inset-x, -140px);
+	bottom: var(--thematiq-page-watermark-inset-y, -120px);
+	z-index: -1;
+	display: var(--thematiq-page-watermark-display, none);
+	box-sizing: border-box;
+	width: var(--thematiq-page-watermark-width, 520px);
+	height: var(--thematiq-page-watermark-height, 520px);
+	pointer-events: none;
+	user-select: none;
+	background-image: var(--thematiq-page-watermark-image, none);
+	background-repeat: no-repeat;
+	background-position: var(--thematiq-page-watermark-position, center);
+	background-size: contain;
+	opacity: var(--thematiq-page-watermark-opacity, 0.06);
+}
+
+body[data-theme-dark] #launchpad-app .launchpad-container[style*='--launchpad-look-background']::after,
+body[data-themes*='dark'] #launchpad-app .launchpad-container[style*='--launchpad-look-background']::after {
+	opacity: var(--thematiq-page-watermark-opacity-dark, 0);
+}
+
+@media (prefers-color-scheme: dark) {
+	body:not([data-theme-light]):not([data-theme-dark])
+		#launchpad-app
+		.launchpad-container[style*='--launchpad-look-background']::after {
+		opacity: var(--thematiq-page-watermark-opacity-dark, 0);
+	}
+}
+
+@media print {
+	#launchpad-app .launchpad-container[style*='--launchpad-look-background']::after {
+		display: none;
+	}
+}
+
 #launchpad-app .launchpad-container .grid-stack {
 	--gs-item-margin-top: 10px !important;
 	--gs-item-margin-right: 10px !important;
