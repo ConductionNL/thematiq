@@ -1491,7 +1491,9 @@ body#body-login:not(#x):not(#y) .guest-box.login-box:not(#header) .login-form :i
 
 /* The intro reads in the body ink, the divider and the footer line in the
    board's muted grey (#757575); the footer links are regular, not bold, and
-   the footer ends 48px above the window edge as the board's column does. */
+   the footer's last line ends 48px above the window edge as the board's
+   column does (compdiff 2 Dec 12:15: with a 4px bottom margin the divider
+   sat at 899 where the board has 903, the last line 52px up). */
 body#body-login:not(#x):not(#y) .thematiq-login-intro__subtitle {
 	color: var(--kvk-basis-color-default-color-default) !important;
 }
@@ -1505,5 +1507,5 @@ body#body-login:not(#x):not(#y) footer.guest-box :is(a.thematiq-login-device, a.
 }
 
 body#body-login:not(#x):not(#y) footer.guest-box {
-	margin-bottom: 4px !important;
+	margin-bottom: 0 !important;
 }
