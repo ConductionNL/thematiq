@@ -252,6 +252,9 @@
 		--frankendesk-workplace-seam: var(--frankendesk-workplace-line);
 		--frankendesk-workplace-nav-seam: var(--frankendesk-workplace-line);
 		--frankendesk-workplace-soft: #272747;
+		/* The emblem for a dark surface (v2 emblem-wit): the light emblem's
+		 * bleu frame vanishes on the dark bar. Relative to this sheet. */
+		--frankendesk-workplace-emblem: url('../../img/logos/frankendesk-emblem-white.svg');
 		--frankendesk-workplace-band-blue: #8585f6;
 		--frankendesk-workplace-band-red: #f95c5e;
 		--frankendesk-workplace-button: #8585f6;
@@ -317,6 +320,7 @@
 	--frankendesk-workplace-seam: var(--frankendesk-workplace-line);
 	--frankendesk-workplace-nav-seam: var(--frankendesk-workplace-line);
 	--frankendesk-workplace-soft: #272747;
+	--frankendesk-workplace-emblem: url('../../img/logos/frankendesk-emblem-white.svg');
 	--frankendesk-workplace-band-blue: #8585f6;
 	--frankendesk-workplace-band-red: #f95c5e;
 	--frankendesk-workplace-button: #8585f6;
@@ -895,8 +899,11 @@
  * ("La Frankendesk"), not the slogan: the small line over the app's name is
  * the workplace's name now the logo no longer spells it. */
 :root body:not(#body-login) #header a.thematiq-brand::before {
-	width: 33px;
-	background-image: var(--nldesign-emblem-url, var(--nldesign-logo-url, none));
+	width: 34px;
+	background-image: var(
+		--frankendesk-workplace-emblem,
+		var(--nldesign-emblem-url, var(--nldesign-logo-url, none))
+	);
 }
 
 /* The organisation 12px and the app's name 17px semibold, as the hairline
@@ -1371,7 +1378,7 @@ html {
  * thematiq-brand rules do not reach: compdiff measured the square emblem
  * (37px), the name 18px bold and the organisation 13px on Dossiq's cases list.
  * Board Header (design-system #1295) after Ruben's 2 Dec 2026 change: the
- * emblem alone, 30px high (33px wide at the mark's 114:104), 14px to the
+ * emblem alone, 30px high (34px wide at the mark's 136:120), 14px to the
  * workplace's name (12px, subtle) over the app's name (17px semibold), then
  * the block's own divider. */
 :root body:not(#body-login) #header .cn-brand-bar__emblem {
@@ -1386,9 +1393,12 @@ html {
 :root body:not(#body-login) #header .cn-brand-bar__brand::before {
 	content: '';
 	flex: none;
-	width: 33px;
+	width: 34px;
 	height: 30px;
-	background-image: var(--nldesign-emblem-url, var(--nldesign-logo-url, var(--image-logo, none)));
+	background-image: var(
+		--frankendesk-workplace-emblem,
+		var(--nldesign-emblem-url, var(--nldesign-logo-url, var(--image-logo, none)))
+	);
 	background-repeat: no-repeat;
 	background-position: left center;
 	background-size: contain;
