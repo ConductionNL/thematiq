@@ -43,8 +43,8 @@ header painted transparent. The theme loaded and did nothing.
 **before** the set. Anything a portal needs that has no `--utrecht-*` role has
 to travel through that bridge, or it reaches nothing.
 
-**Portaliq does not link it yet.** Its open change `site-links-the-theme-bridge`
-adds the link. Until then a portal paints from whatever the set itself declares.
+Portaliq links it before the resolved set (portaliq `PortalThemeResolver`,
+requirement REQ-STB-001 of its `portaliq-cms` spec).
 
 Measured coverage of the listed sets (`token-sets.json`, 69 sets):
 
@@ -97,6 +97,22 @@ redefine the ALIASES** — or scope its block to `:root` inside the media query.
 That is defect 1 of #353, recorded as fixed in the generator but not present in
 the artefacts currently shipped.
 
+**Measured again on 30 November 2026**, after portaliq gave its site a
+token-driven surface layer (NC 34, the Zuiddrecht example site, six pages at
+1440px, portaliq `tests/site-dark-surfaces.spec.mjs`). With the dark layer
+applied where the bridge resolves (`:root`), the page, the header bands, the
+navigation, the hero, the cards, the inputs and the table heads all follow the
+set. As shipped, scoped to `body`, 25 text nodes fall below AA. Two things are
+left for this app before a portal links the variant:
+
+- the scope: the generated block on `body`, the bridge's roles on `:root`;
+- 13 text nodes below AA from pairs inside the generated palette: hero type
+  `#111` on the darkened hero ground, `#111` on the primary hover `#234a78`, and
+  footer text `#2e2e2e` on the legal band the bridge darkens toward `#000`.
+
+Until both are fixed portaliq leaves the variant unlinked, pinned by its own
+test (`PortalThemeResolverTest::testTheDarkVariantIsDeliberatelyNotResolved`).
+
 ## 4. Fonts, and what is NOT a font problem
 
 `FontController::css()` is `#[PublicPage]`, so a portal links it directly for
@@ -111,13 +127,19 @@ portal drawn in Arial. That is a base-URL problem, not a font-management one.
 ## 5. Shared theme configuration
 
 `NlDesignThemeShareableConfigType` and `CustomTokenSetValidator` are consumed
-together: a portal **copies** an adopted set into its own tokens rather than
-linking it.
+together, through this app rather than beside it. A theme shared through
+OpenRegister is imported here as a custom set; portaliq reads the custom sets
+(`CustomTokenSetService::list()`, uploads and imports alike) and offers them in
+its house style widget next to the shipped sets. This app stays the one place a
+set is made, edited and shared.
 
-A link would mean another instance can change, or remove, what a live
-government portal looks like at a moment nobody there chose. Copying makes
-adoption a decision with a result, and a withdrawal upstream something an
-operator is told about rather than something that happens to their visitors.
+A portal links a custom set only when its file passes the validator
+(`hasDisallowedSelector` and `validateDeclarations` over every declaration);
+without the validator nothing custom is linked. When a set the portal uses is
+withdrawn, the portal shows without a house style and its widget says this app
+no longer offers the set, so the operator is told rather than the visitors
+finding out. The adoption check also asks `ContrastService` for the set's
+verdict and refuses a failing set until the administrator confirms it.
 
 Every declaration goes through `CustomTokenSetValidator` before it can be
 stored, and a `null` return is treated as a **hard refusal** rather than as
@@ -133,4 +155,4 @@ Two things, and they belong on the consumer's side:
   are painted by vendored component CSS with literal colours; until the
   consumer routes each one through `--utrecht-document-*`, a theme can be
   perfect and change nothing. Eight surfaces on that renderer were in exactly
-  that state.
+  that state; portaliq routed them through the tokens in November 2026.
