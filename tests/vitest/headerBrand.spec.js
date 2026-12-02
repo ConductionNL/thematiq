@@ -30,6 +30,8 @@ const CAPABILITIES = {
 let styleReads
 let blockValue
 let captionValue
+let nameValue
+let menuState
 
 /**
  * Give the page Nextcloud's initial state for the open apps and the capabilities.
@@ -50,6 +52,9 @@ function installState(apps, capabilities, settings = null) {
 				}
 				if (app === 'core' && key === 'settingsNavEntries') {
 					return settings
+				}
+				if (app === 'thematiq' && key === 'app-menu') {
+					return menuState
 				}
 				return fallback
 			},
@@ -85,12 +90,18 @@ beforeEach(() => {
 	styleReads = 0
 	blockValue = ' 1 '
 	captionValue = ''
+	nameValue = ''
+	menuState = null
+	document.documentElement.removeAttribute('data-brand-name')
 	vi.spyOn(window, 'getComputedStyle').mockImplementation(() => {
 		styleReads++
 		return {
 			getPropertyValue: (name) => {
 				if (name === '--thematiq-brand-block') {
 					return blockValue
+				}
+				if (name === '--thematiq-brand-name') {
+					return nameValue
 				}
 				return name === '--thematiq-brand-caption' ? captionValue : ''
 			},
@@ -141,6 +152,86 @@ describe('header brand', () => {
 			const text = document.querySelector('.thematiq-brand__text')
 			expect(text.firstChild.className).toBe('thematiq-brand__caption')
 			expect(caption()).toBe('Joint Office')
+		})
+	})
+
+	describe('name sources (--thematiq-brand-name, data-brand-name)', () => {
+		const LAUNCHPAD_APPS = {
+			files: { id: 'files', active: false, name: 'Files' },
+			launchpad: { id: 'launchpad', active: true, name: 'Launchpad', href: '/apps/launchpad/' },
+		}
+		const MENU = { groups: [{ title: 'Apps', apps: [{ id: 'files' }, { id: 'launchpad', title: ' Intranet ' }] }] }
+		const name = () => {
+			const el = document.querySelector('.thematiq-brand__name')
+			return el === null ? null : el.textContent
+		}
+
+		it('keeps the navigation name without the property, even when the menu renames the app', async () => {
+			installState(LAUNCHPAD_APPS, CAPABILITIES)
+			menuState = MENU
+			await loadScript()
+			expect(name()).toBe('Launchpad')
+		})
+
+		it('shows the apps menu title when the sheets ask for it', async () => {
+			installState(LAUNCHPAD_APPS, CAPABILITIES)
+			menuState = MENU
+			nameValue = ' menu '
+			await loadScript()
+			expect(name()).toBe('Intranet')
+		})
+
+		it('finds the app by its key when the entry carries no id', async () => {
+			installState({ launchpad: { active: true, name: 'Launchpad' } }, CAPABILITIES)
+			menuState = MENU
+			nameValue = 'menu'
+			await loadScript()
+			expect(name()).toBe('Intranet')
+		})
+
+		it('keeps the navigation name when the menu gives the app no title', async () => {
+			menuState = MENU
+			nameValue = 'menu'
+			await loadScript()
+			expect(name()).toBe('Mail')
+		})
+
+		it('keeps the navigation name without a menu state', async () => {
+			nameValue = 'menu'
+			await loadScript()
+			expect(name()).toBe('Mail')
+		})
+
+		it('prefers the name the page gives itself', async () => {
+			installState(LAUNCHPAD_APPS, CAPABILITIES)
+			menuState = MENU
+			nameValue = 'menu'
+			document.documentElement.setAttribute('data-brand-name', ' Dashboard ')
+			await loadScript()
+			expect(name()).toBe('Dashboard')
+		})
+
+		it('follows the page name when the app moves between its pages', async () => {
+			installState(LAUNCHPAD_APPS, CAPABILITIES)
+			menuState = MENU
+			nameValue = 'menu'
+			await loadScript()
+			expect(name()).toBe('Intranet')
+			document.documentElement.setAttribute('data-brand-name', 'Dashboard')
+			await flush()
+			expect(name()).toBe('Dashboard')
+			document.documentElement.removeAttribute('data-brand-name')
+			await flush()
+			expect(name()).toBe('Intranet')
+		})
+
+		it('adds the name for a page name on a page without an open app', async () => {
+			installState(null, CAPABILITIES)
+			await loadScript()
+			expect(name()).toBe(null)
+			document.documentElement.setAttribute('data-brand-name', 'Dashboard')
+			await flush()
+			expect(name()).toBe('Dashboard')
 		})
 	})
 
