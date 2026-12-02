@@ -267,6 +267,11 @@
 		--nldesign-color-primary: #8585f6;
 		--nldesign-color-primary-hover: #b1b1f9;
 		--nldesign-color-primary-text: #000091;
+		/* The hero sits on the primary fill, which lightens to #8585f6 here; the
+		 * dark variant's repaired foregrounds were measured on #d1d1ff (3.40:1 and
+		 * 3.95:1 on #8585f6). The fill's own text colour, 4.74:1. */
+		--nldesign-hero-title-color: #000091;
+		--nldesign-hero-body-color: #000091;
 		--nldesign-color-primary-light: #1b1b35;
 		--nldesign-color-primary-light-hover: #21213f;
 		--frankendesk-workplace-shadow: rgba(0, 0, 0, 0.6);
@@ -332,6 +337,11 @@
 	--nldesign-color-primary: #8585f6;
 	--nldesign-color-primary-hover: #b1b1f9;
 	--nldesign-color-primary-text: #000091;
+	/* The hero sits on the primary fill, which lightens to #8585f6 here; the
+	 * dark variant's repaired foregrounds were measured on #d1d1ff (3.40:1 and
+	 * 3.95:1 on #8585f6). The fill's own text colour, 4.74:1. */
+	--nldesign-hero-title-color: #000091;
+	--nldesign-hero-body-color: #000091;
 	--nldesign-color-primary-light: #1b1b35;
 	--nldesign-color-primary-light-hover: #21213f;
 	--frankendesk-workplace-shadow: rgba(0, 0, 0, 0.6);
