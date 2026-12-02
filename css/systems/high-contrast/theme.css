@@ -97,7 +97,7 @@ a:not(:where(.button-vue)):not(:where(.button)):not(:where([role='button'])):not
 		:where(.cn-banner-widget__action)
 	):not(:where(.cn-link-button-widget__button)):not(
 		:where(.cn-week-strip__item)
-	):not(:where(.cn-app-tile)):not(:where(.cn-calendar-widget__list-join)) {
+	):not(:where(.cn-app-tile)):not(:where(.cn-calendar-widget__list-join)):not(:where(.cn-people-widget__initials)) {
 	color: var(--nldesign-color-text) !important;
 	text-decoration: underline !important;
 }
@@ -106,7 +106,7 @@ a:not(:where(.button-vue)):not(:where(.button)):not(:where([role='button'])):not
 		:where(.cn-banner-widget__action)
 	):not(:where(.cn-link-button-widget__button)):not(
 		:where(.cn-week-strip__item)
-	):not(:where(.cn-app-tile)):not(:where(.cn-calendar-widget__list-join)):hover {
+	):not(:where(.cn-app-tile)):not(:where(.cn-calendar-widget__list-join)):not(:where(.cn-people-widget__initials)):hover {
 	color: var(--nldesign-color-text) !important;
 	text-decoration: underline !important;
 }
@@ -119,6 +119,7 @@ a.cn-link-button-widget__button,
 a.cn-week-strip__item,
 a.cn-app-tile,
 a.cn-calendar-widget__list-join,
+a.cn-people-widget__initials,
 a.button-vue:hover,
 a.button:hover,
 a[role='button']:hover,
@@ -127,6 +128,7 @@ a.cn-link-button-widget__button:hover,
 a.cn-week-strip__item:hover,
 a.cn-app-tile:hover,
 a.cn-calendar-widget__list-join:hover,
+a.cn-people-widget__initials:hover,
 a.button-vue:visited,
 a.button:visited,
 a[role='button']:visited,
@@ -135,6 +137,7 @@ a.cn-link-button-widget__button:visited,
 a.cn-week-strip__item:visited,
 a.cn-app-tile:visited,
 a.cn-calendar-widget__list-join:visited,
+a.cn-people-widget__initials:visited,
 a.button-vue:focus,
 a.button:focus,
 a[role='button']:focus,
@@ -142,7 +145,8 @@ a.cn-banner-widget__action:focus,
 a.cn-link-button-widget__button:focus,
 a.cn-week-strip__item:focus,
 a.cn-app-tile:focus,
-a.cn-calendar-widget__list-join:focus {
+a.cn-calendar-widget__list-join:focus,
+a.cn-people-widget__initials:focus {
 	text-decoration: none !important;
 }
 
@@ -197,21 +201,21 @@ body .button.primary.skip-navigation:focus-visible {
 			:where(.cn-banner-widget__action)
 		):not(:where(.cn-link-button-widget__button)):not(
 			:where(.cn-week-strip__item)
-		):not(:where(.cn-app-tile)):not(:where(.cn-calendar-widget__list-join)),
+		):not(:where(.cn-app-tile)):not(:where(.cn-calendar-widget__list-join)):not(:where(.cn-people-widget__initials)),
 	a:not(:where(.button-vue)):not(:where(.button)):not(:where([role='button'])):not(
 			:where(.cn-banner-widget__action)
 		):not(:where(.cn-link-button-widget__button)):not(
 			:where(.cn-week-strip__item)
 		):not(:where(.cn-app-tile)):not(
 			:where(.cn-calendar-widget__list-join)
-		):hover,
+		):not(:where(.cn-people-widget__initials)):hover,
 	a:not(:where(.button-vue)):not(:where(.button)):not(:where([role='button'])):not(
 			:where(.cn-banner-widget__action)
 		):not(:where(.cn-link-button-widget__button)):not(
 			:where(.cn-week-strip__item)
 		):not(:where(.cn-app-tile)):not(
 			:where(.cn-calendar-widget__list-join)
-		):visited {
+		):not(:where(.cn-people-widget__initials)):visited {
 		color: LinkText !important;
 		text-decoration: underline !important;
 	}
@@ -224,6 +228,7 @@ body .button.primary.skip-navigation:focus-visible {
 	a.cn-week-strip__item,
 	a.cn-app-tile,
 	a.cn-calendar-widget__list-join,
+	a.cn-people-widget__initials,
 	a.button-vue:hover,
 	a.button:hover,
 	a[role='button']:hover,
@@ -232,6 +237,7 @@ body .button.primary.skip-navigation:focus-visible {
 	a.cn-week-strip__item:hover,
 	a.cn-app-tile:hover,
 	a.cn-calendar-widget__list-join:hover,
+	a.cn-people-widget__initials:hover,
 	a.button-vue:visited,
 	a.button:visited,
 	a[role='button']:visited,
@@ -239,7 +245,8 @@ body .button.primary.skip-navigation:focus-visible {
 	a.cn-link-button-widget__button:visited,
 	a.cn-week-strip__item:visited,
 	a.cn-app-tile:visited,
-	a.cn-calendar-widget__list-join:visited {
+	a.cn-calendar-widget__list-join:visited,
+	a.cn-people-widget__initials:visited {
 		color: ButtonText !important;
 		text-decoration: none !important;
 	}

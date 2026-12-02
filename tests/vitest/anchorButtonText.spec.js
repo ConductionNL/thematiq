@@ -93,6 +93,8 @@ const BUTTONS = {
 		'<a class="cn-app-tile" href="#" aria-label="Dossiq"><span class="cn-app-tile__icon" aria-hidden="true"></span><span class="cn-app-tile__label">Dossiq</span></a>',
 	'calendar join':
 		'<a class="cn-calendar-widget__list-join" href="#" aria-label="Deelnemen aan Overleg Havenpark">Deelnemen</a>',
+	'people initials':
+		'<a class="cn-people-widget__initials" href="#" title="Ruud Hofstede" aria-label="Ruud Hofstede" role="listitem">RH</a>',
 }
 
 beforeAll(() => {
