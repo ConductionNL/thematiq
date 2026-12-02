@@ -89,6 +89,8 @@ The Rijkshuisstijl Community uses the `nederland-map` icon as a logo placeholder
 <rhc-icon icon="nederland-map"></rhc-icon>
 ```
 
+**In thematiq:** the rijkshuisstijl set's logo file `img/logos/rijkshuisstijl.svg` carries this icon (the path of `packages/components-react/icon-react/src/icon-sets/default-icons/DutchMapIcon.tsx`, EUPL-1.2, the package's own licence; not a file from `proprietary/`), filled lintblauw 500. The header shows it at the left on white; the login page hangs it in white at the foot of the lintblauw lint (`css/token-overrides/rijkshuisstijl.css`, brand decisions of 2 December 2026).
+
 ### Official Rijkslogo (Requires Permission)
 
 **What it is:** The official crown logo with organization name
