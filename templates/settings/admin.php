@@ -861,7 +861,7 @@ if ($_['mockUi'] === true) {
 					<?php p($l->t('Selected navigation entry')); ?>
 				</label>
 				<select name="thematiq-navigation-active-style" id="thematiq-navigation-active-style">
-					<option value="" <?php if (in_array($_['navigationActiveStyle'], ['default', 'soft'], true) === false): ?>selected<?php endif; ?>>
+					<option value="" <?php if (in_array($_['navigationActiveStyle'], ['default', 'soft', 'rail'], true) === false): ?>selected<?php endif; ?>>
 						<?php p($l->t('Follow the theme')); ?>
 					</option>
 					<option value="default" <?php if ($_['navigationActiveStyle'] === 'default'): ?>selected<?php endif; ?>>
@@ -869,6 +869,9 @@ if ($_['mockUi'] === true) {
 					</option>
 					<option value="soft" <?php if ($_['navigationActiveStyle'] === 'soft'): ?>selected<?php endif; ?>>
 						<?php p($l->t('Soft tint with a bold label')); ?>
+					</option>
+					<option value="rail" <?php if ($_['navigationActiveStyle'] === 'rail'): ?>selected<?php endif; ?>>
+						<?php p($l->t('Light tint with a rail')); ?>
 					</option>
 				</select>
 				<p class="settings-hint">

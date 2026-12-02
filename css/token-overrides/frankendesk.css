@@ -81,8 +81,8 @@
      the "or" divider, the SSO button first in violet and the password button
      outlined, the parts of the workplace as tiles under it;
    - the navigation: 4px rows, grey count blocks, the seam above its foot;
-   - the dark mode of the SignInDark board: page #1b1b23, card #25252f,
-     field #2f303d, hairline #3a3a4c, links, seam and focus #bec5f0, the
+   - the dark mode of the SignInDark board: page #161616, card #1e1e1e,
+     field #2f303d, hairline #3a3a3a, links, seam and focus #8585f6, the
      button still violet (La Suite's contextual roles, design-system #1297);
    - La Suite's roles on every board: muted text #69697d, counters as 22px
      pills, the data grid head 12px medium without a fill, the focus ring.
@@ -95,7 +95,7 @@
    Contrast, measured in tests/vitest/frankendeskWorkplace.spec.js:
    light muted #69697d 4.89:1 on the ground and 5.36:1 on a card, link
    #4844ad 7.76:1 on a card; dark muted #a9a9bf 7.42:1 on the page and
-   6.58:1 on the card, link #bec5f0 8.98:1 on the card, white on the violet
+   6.58:1 on the card, link #8585f6 8.98:1 on the card, white on the violet
    button 7.76:1. The board's dark field edge (#69697d) measures 2.43:1 on
    the field, under the 3:1 a control's edge needs; it is #7c7c93 here
    (3.20:1).
@@ -109,7 +109,7 @@
    css/page-watermark.css, which reads these tokens; every other set leaves the
    option off and loads nothing. The light scheme draws the light variant
    (gray-100/150/200 on the #f4f4f8 ground) at 40%: its darkest step blends to
-   #e1e2ea, the set's own hairline grey, under which the ink (#1b1b23) keeps
+   #e1e2ea, the set's own hairline grey, under which the ink (#161616) keeps
    13:1. The dark scheme draws the dark variant (gray-850/800/750 on #1c1c24)
    at 50%: its lightest step blends to #2b2b38, on which the muted text
    (#a9a9bd) keeps 6:1. 440px square, 24px in from the window's end and bottom
@@ -119,7 +119,7 @@
    css/ depth, not to this file (LogoLayerService explains the rule), so it
    is ../img/, not ../../img/. */
 :root {
-	--frankendesk-workplace-ground: #f4f4f8;
+	--frankendesk-workplace-ground: #f6f6f6;
 	--thematiq-page-watermark-image: url('../img/illustrations/europe_opensource-tone.svg');
 	--thematiq-page-watermark-width: 440px;
 	--thematiq-page-watermark-height: 440px;
@@ -129,26 +129,33 @@
 	--thematiq-page-watermark-opacity: 0.4;
 	--thematiq-page-watermark-opacity-dark: 0.5;
 	--frankendesk-workplace-card: #ffffff;
-	--frankendesk-workplace-field: #ffffff;
-	--frankendesk-workplace-field-edge: #8c8ca1;
-	--frankendesk-workplace-control-edge: #c5c6d5;
-	--frankendesk-workplace-line: #e2e2ea;
-	--frankendesk-workplace-ink: #1b1b23;
-	--frankendesk-workplace-text: #303040;
-	--frankendesk-workplace-muted: #69697d;
-	--frankendesk-workplace-subtle: #69697d;
-	--frankendesk-workplace-link: #4844ad;
-	--frankendesk-workplace-link-hover: #36347d;
-	--frankendesk-workplace-hover: #f0f0f3;
-	--frankendesk-workplace-chip: #e6e6ee;
-	--frankendesk-workplace-chip-text: #303040;
-	--frankendesk-workplace-active: #eef1fa;
-	--frankendesk-workplace-seam: rgba(72, 68, 173, 0.45);
-	--frankendesk-workplace-nav-seam: rgba(72, 68, 173, 0.35);
-	--frankendesk-workplace-button: #4844ad;
-	--frankendesk-workplace-button-hover: #36347d;
+	--frankendesk-workplace-field: #eeeeee;
+	--frankendesk-workplace-field-edge: #3a3a3a;
+	--frankendesk-workplace-control-edge: #dddddd;
+	--frankendesk-workplace-line: #dddddd;
+	--frankendesk-workplace-ink: #161616;
+	--frankendesk-workplace-text: #3a3a3a;
+	--frankendesk-workplace-muted: #666666;
+	--frankendesk-workplace-subtle: #666666;
+	--frankendesk-workplace-link: #000091;
+	--frankendesk-workplace-link-hover: #1212ff;
+	--frankendesk-workplace-hover: #eeeeee;
+	--frankendesk-workplace-chip: #e5e5e5;
+	--frankendesk-workplace-chip-text: #3a3a3a;
+	--frankendesk-workplace-active: #f5f5fe;
+	--frankendesk-workplace-seam: #000091;
+	--frankendesk-workplace-nav-seam: #000091;
+	--frankendesk-workplace-button: #000091;
+	--frankendesk-workplace-button-hover: #1212ff;
 	--frankendesk-workplace-button-text: #ffffff;
-	--frankendesk-workplace-shadow: rgba(27, 27, 35, 0.04);
+	--frankendesk-workplace-shadow: rgba(22, 22, 22, 0.04);
+	--frankendesk-workplace-focus: #0a76f6;
+	--frankendesk-workplace-seam-image: linear-gradient(90deg, #000091 0 33.333%, #dddddd 33.333% 66.667%, #e1000f 66.667% 100%);
+	--nldesign-brand-stripe-image: var(--frankendesk-workplace-seam-image);
+	--nldesign-brand-stripe-height: 4px;
+	--nldesign-brand-stripe-color-1: #000091;
+	--nldesign-brand-stripe-color-2: #dddddd;
+	--nldesign-brand-stripe-color-3: #e1000f;
 
 	/* The La Suite surfaces the bundle paints with: the page ground, the
 	 * card on it, the card's line. */
@@ -168,7 +175,7 @@
 	);
 	--nldesign-component-content-card-shadow-color: transparent;
 	--nldesign-component-login-box-border-color: var(--frankendesk-workplace-line);
-	--nldesign-component-login-box-border-radius: 4px;
+	--nldesign-component-login-box-border-radius: 0;
 	--nldesign-login-card-shadow-color: var(--frankendesk-workplace-shadow);
 	--nldesign-login-watermark-opacity: 0.08;
 	--nldesign-focus-ring-color: var(--frankendesk-workplace-link);
@@ -179,7 +186,7 @@
 	 * The set's own Inter stack in tokens/frankendesk.css only reached
 	 * --nldesign-font-family, so pages still named Marianne first. Same stack
 	 * as the token file: Inter first, Marianne not named. */
-	--lasuite-font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+	--lasuite-font-family: 'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -187,89 +194,105 @@
 		body:not([data-theme-light]):not([data-theme-dark]):not(
 			[data-theme-light-highcontrast]
 		):not([data-theme-dark-highcontrast]) {
-		--frankendesk-workplace-ground: #1b1b23;
+		--frankendesk-workplace-ground: #161616;
 		--thematiq-page-watermark-image: url('../img/illustrations/europe_opensource-tone-dark.svg');
-		--frankendesk-workplace-card: #25252f;
-		--frankendesk-workplace-field: #2f303d;
-		--frankendesk-workplace-field-edge: #7c7c93;
-		--frankendesk-workplace-control-edge: #7c7c93;
-		--frankendesk-workplace-line: #3a3a4c;
-		--frankendesk-workplace-ink: #f7f7fb;
-		--frankendesk-workplace-text: #e4e4ec;
-		--frankendesk-workplace-muted: #a9a9bf;
-		--frankendesk-workplace-subtle: #a9a9bf;
-		--frankendesk-workplace-link: #bec5f0;
-		--frankendesk-workplace-link-hover: #ced3f1;
-		--frankendesk-workplace-hover: #2f303d;
-		--frankendesk-workplace-chip: #3a3a4c;
-		--frankendesk-workplace-chip-text: #e4e4ec;
-		--frankendesk-workplace-active: #33316b;
-		--frankendesk-workplace-seam: rgba(190, 197, 240, 0.5);
-		--frankendesk-workplace-nav-seam: rgba(190, 197, 240, 0.5);
+		--frankendesk-workplace-card: #1e1e1e;
+		--frankendesk-workplace-field: #242424;
+		--frankendesk-workplace-field-edge: #cecece;
+		--frankendesk-workplace-control-edge: #3a3a3a;
+		--frankendesk-workplace-line: #3a3a3a;
+		--frankendesk-workplace-ink: #ffffff;
+		--frankendesk-workplace-text: #cecece;
+		--frankendesk-workplace-muted: #929292;
+		--frankendesk-workplace-subtle: #929292;
+		--frankendesk-workplace-link: #8585f6;
+		--frankendesk-workplace-link-hover: #b1b1f9;
+		--frankendesk-workplace-hover: #242424;
+		--frankendesk-workplace-chip: #3a3a3a;
+		--frankendesk-workplace-chip-text: #cecece;
+		--frankendesk-workplace-active: #1b1b35;
+		--frankendesk-workplace-seam: #8585f6;
+		--frankendesk-workplace-nav-seam: #8585f6;
 		--frankendesk-workplace-shadow: rgba(0, 0, 0, 0.3);
-		--lasuite--contextuals--background--surface--tertiary: #1b1b23;
-		--lasuite--contextuals--background--surface--primary: #25252f;
-		--lasuite--contextuals--border--surface--primary: #3a3a4c;
-		--nldesign-component-content-surface-background-color: #1b1b23;
-		--nldesign-component-login-box-border-color: #3a3a4c;
-		--nldesign-color-link: #bec5f0;
-		--nldesign-color-link-hover: #ced3f1;
-		--nldesign-focus-ring-color: #bec5f0;
+		--frankendesk-workplace-button: #8585f6;
+		--frankendesk-workplace-button-hover: #b1b1f9;
+		--frankendesk-workplace-button-text: #000091;
+		--nldesign-brand-stripe-image: var(--frankendesk-workplace-seam-image);
+		--frankendesk-workplace-seam-image: linear-gradient(90deg, #8585f6 0 33.333%, #3a3a3a 33.333% 66.667%, #f95c5e 66.667% 100%);
+		--nldesign-brand-stripe-color-1: #8585f6;
+		--nldesign-brand-stripe-color-2: #3a3a3a;
+		--nldesign-brand-stripe-color-3: #f95c5e;
+		--lasuite--contextuals--background--surface--tertiary: #161616;
+		--lasuite--contextuals--background--surface--primary: #1e1e1e;
+		--lasuite--contextuals--border--surface--primary: #3a3a3a;
+		--nldesign-component-content-surface-background-color: #161616;
+		--nldesign-component-login-box-border-color: #3a3a3a;
+		--nldesign-color-link: #8585f6;
+		--nldesign-color-link-hover: #b1b1f9;
+		--nldesign-focus-ring-color: #8585f6;
 		--nldesign-login-watermark-opacity: 0.06;
 		/* The La Suite bridge pins the light primary tint with !important and
 		 * keeps it in the dark: the quick-add circle and the avatar showed as
 		 * light squares on the dark bar. */
-		--color-primary-element-light: #33316b !important;
-		--color-primary-element-light-hover: #3d3b7d !important;
-		--color-primary-element-light-text: #d0cefa !important;
+		--color-primary-element-light: #1b1b35 !important;
+		--color-primary-element-light-hover: #23234a !important;
+		--color-primary-element-light-text: #b1b1f9 !important;
 		/* The workplace layout paints the top bar and the content panel with
 		 * Nextcloud's main background, #171717 in the dark. The board's card
-		 * is #25252f: this scope only, so the light scheme keeps Nextcloud's. */
-		--color-main-background: #25252f;
-		--color-main-background-rgb: 37, 37, 47;
-		--color-main-background-translucent: rgba(37, 37, 47, 0.97);
-		--color-main-background-blur: rgba(37, 37, 47, 0.8);
+		 * is #1e1e1e: this scope only, so the light scheme keeps Nextcloud's. */
+		--color-main-background: #1e1e1e;
+		--color-main-background-rgb: 30, 30, 30;
+		--color-main-background-translucent: rgba(30, 30, 30, 0.97);
+		--color-main-background-blur: rgba(30, 30, 30, 0.8);
 	}
 }
 
 :root body[data-theme-dark],
 :root body[data-themes*='dark'] {
-	--frankendesk-workplace-ground: #1b1b23;
+	--frankendesk-workplace-ground: #161616;
 	--thematiq-page-watermark-image: url('../img/illustrations/europe_opensource-tone-dark.svg');
-	--frankendesk-workplace-card: #25252f;
-	--frankendesk-workplace-field: #2f303d;
-	--frankendesk-workplace-field-edge: #7c7c93;
-	--frankendesk-workplace-control-edge: #7c7c93;
-	--frankendesk-workplace-line: #3a3a4c;
-	--frankendesk-workplace-ink: #f7f7fb;
-	--frankendesk-workplace-text: #e4e4ec;
-	--frankendesk-workplace-muted: #a9a9bf;
-	--frankendesk-workplace-subtle: #a9a9bf;
-	--frankendesk-workplace-link: #bec5f0;
-	--frankendesk-workplace-link-hover: #ced3f1;
-	--frankendesk-workplace-hover: #2f303d;
-	--frankendesk-workplace-chip: #3a3a4c;
-	--frankendesk-workplace-chip-text: #e4e4ec;
-	--frankendesk-workplace-active: #33316b;
-	--frankendesk-workplace-seam: rgba(190, 197, 240, 0.5);
-	--frankendesk-workplace-nav-seam: rgba(190, 197, 240, 0.5);
+	--frankendesk-workplace-card: #1e1e1e;
+	--frankendesk-workplace-field: #242424;
+	--frankendesk-workplace-field-edge: #cecece;
+	--frankendesk-workplace-control-edge: #3a3a3a;
+	--frankendesk-workplace-line: #3a3a3a;
+	--frankendesk-workplace-ink: #ffffff;
+	--frankendesk-workplace-text: #cecece;
+	--frankendesk-workplace-muted: #929292;
+	--frankendesk-workplace-subtle: #929292;
+	--frankendesk-workplace-link: #8585f6;
+	--frankendesk-workplace-link-hover: #b1b1f9;
+	--frankendesk-workplace-hover: #242424;
+	--frankendesk-workplace-chip: #3a3a3a;
+	--frankendesk-workplace-chip-text: #cecece;
+	--frankendesk-workplace-active: #1b1b35;
+	--frankendesk-workplace-seam: #8585f6;
+	--frankendesk-workplace-nav-seam: #8585f6;
 	--frankendesk-workplace-shadow: rgba(0, 0, 0, 0.3);
-	--lasuite--contextuals--background--surface--tertiary: #1b1b23;
-	--lasuite--contextuals--background--surface--primary: #25252f;
-	--lasuite--contextuals--border--surface--primary: #3a3a4c;
-	--nldesign-component-content-surface-background-color: #1b1b23;
-	--nldesign-component-login-box-border-color: #3a3a4c;
-	--nldesign-color-link: #bec5f0;
-	--nldesign-color-link-hover: #ced3f1;
-	--nldesign-focus-ring-color: #bec5f0;
+	--frankendesk-workplace-button: #8585f6;
+	--frankendesk-workplace-button-hover: #b1b1f9;
+	--frankendesk-workplace-button-text: #000091;
+	--nldesign-brand-stripe-image: var(--frankendesk-workplace-seam-image);
+	--frankendesk-workplace-seam-image: linear-gradient(90deg, #8585f6 0 33.333%, #3a3a3a 33.333% 66.667%, #f95c5e 66.667% 100%);
+	--nldesign-brand-stripe-color-1: #8585f6;
+	--nldesign-brand-stripe-color-2: #3a3a3a;
+	--nldesign-brand-stripe-color-3: #f95c5e;
+	--lasuite--contextuals--background--surface--tertiary: #161616;
+	--lasuite--contextuals--background--surface--primary: #1e1e1e;
+	--lasuite--contextuals--border--surface--primary: #3a3a3a;
+	--nldesign-component-content-surface-background-color: #161616;
+	--nldesign-component-login-box-border-color: #3a3a3a;
+	--nldesign-color-link: #8585f6;
+	--nldesign-color-link-hover: #b1b1f9;
+	--nldesign-focus-ring-color: #8585f6;
 	--nldesign-login-watermark-opacity: 0.06;
-	--color-primary-element-light: #33316b !important;
-	--color-primary-element-light-hover: #3d3b7d !important;
-	--color-primary-element-light-text: #d0cefa !important;
-	--color-main-background: #25252f;
-	--color-main-background-rgb: 37, 37, 47;
-	--color-main-background-translucent: rgba(37, 37, 47, 0.97);
-	--color-main-background-blur: rgba(37, 37, 47, 0.8);
+	--color-primary-element-light: #1b1b35 !important;
+	--color-primary-element-light-hover: #23234a !important;
+	--color-primary-element-light-text: #b1b1f9 !important;
+	--color-main-background: #1e1e1e;
+	--color-main-background-rgb: 30, 30, 30;
+	--color-main-background-translucent: rgba(30, 30, 30, 0.97);
+	--color-main-background-blur: rgba(30, 30, 30, 0.8);
 }
 
 /* ---------------------------------------------------------------- */
@@ -297,7 +320,7 @@
 
 :root body#body-login .guest-box.login-box[data-thematiq-login-intro]:not(#header) {
 	width: 442px !important;
-	padding: 38px 32px 32px !important;
+	padding: 32px 32px 32px !important;
 }
 
 :root
@@ -305,15 +328,16 @@
 	.guest-box.login-box[data-thematiq-login-intro]:not(#header)::before {
 	content: '';
 	position: absolute;
-	top: 10px;
-	inset-inline: 24px;
-	border-top: 2px dashed var(--frankendesk-workplace-seam);
+	top: 0;
+	inset-inline: 0;
+	height: 4px;
+	background: var(--frankendesk-workplace-seam-image);
 	pointer-events: none;
 }
 
 :root body#body-login .guest-box .thematiq-login-intro__title {
 	color: var(--frankendesk-workplace-ink) !important;
-	font-weight: 600 !important;
+	font-weight: 700 !important;
 	letter-spacing: -0.01em;
 }
 
@@ -342,7 +366,7 @@
 :root body#body-login .thematiq-login-divider::after {
 	height: 0;
 	background: none;
-	border-top: 2px dashed var(--frankendesk-workplace-seam);
+	border-top: 1px solid var(--frankendesk-workplace-line);
 }
 
 /* The SSO button: violet with white words in both schemes, 46px, 15px
@@ -355,7 +379,7 @@
 	--nldesign-color-on-surface: var(--frankendesk-workplace-button-text);
 
 	padding-inline: 0 !important;
-	border-radius: 4px !important;
+	border-radius: 0 !important;
 	background-color: var(--frankendesk-workplace-button) !important;
 	color: var(--frankendesk-workplace-button-text) !important;
 	font-size: 15px !important;
@@ -406,7 +430,7 @@
 	--nldesign-color-on-surface: var(--frankendesk-workplace-link);
 
 	border: 1px solid var(--frankendesk-workplace-link) !important;
-	border-radius: 4px !important;
+	border-radius: 0 !important;
 	background-color: var(--frankendesk-workplace-card) !important;
 	color: var(--frankendesk-workplace-link) !important;
 	font-weight: 500 !important;
@@ -434,7 +458,7 @@
  * medium. */
 :root body#body-login .login-form .input-field__input {
 	border-color: var(--frankendesk-workplace-field-edge) !important;
-	border-radius: 4px !important;
+	border-radius: 0 !important;
 	background-color: var(--frankendesk-workplace-field) !important;
 	color: var(--frankendesk-workplace-ink) !important;
 }
@@ -491,7 +515,7 @@
 /* The parts under the card: white tiles with a hairline, violet icons. */
 :root body#body-login .thematiq-login-parts__icon {
 	border-color: var(--frankendesk-workplace-line);
-	border-radius: 4px;
+	border-radius: 0;
 	background-color: var(--frankendesk-workplace-card);
 	color: var(--frankendesk-workplace-link);
 }
@@ -500,26 +524,28 @@
  * boards' :focus-visible): no outline, a 1px gap in the card colour and a
  * 3px ring in the link colour around it. */
 :root body :is(a, button, input, select, textarea, [tabindex]):focus-visible {
-	outline: none !important;
-	box-shadow:
-		0 0 0 1px var(--frankendesk-workplace-card),
-		0 0 0 4px var(--frankendesk-workplace-link) !important;
+	outline: 2px solid var(--frankendesk-workplace-focus) !important;
+	outline-offset: 2px !important;
+	box-shadow: none !important;
 }
 
 /* ---------------------------------------------------------------- */
 /* THE WORKPLACE (Header, Sidebar, LpToday, DqCases)                 */
 /* ---------------------------------------------------------------- */
 
-/* The page ground behind the cards. */
+/* The page ground behind the cards; the bar 68px with the tricolore band
+ * (THE HEADER below). */
 :root body:not(#body-login) {
+	--header-height: 68px;
+
 	background-color: var(--frankendesk-workplace-ground) !important;
 }
 
-/* The navigation: 4px rows, the soft entry in the light violet with violet
- * words (no rail: navigation-active-soft.css), grey count blocks. */
+/* The navigation: square rows, the current entry on the light bleu tint with
+ * bleu words and the 2px rail (navigation-active-rail.css), grey count pills. */
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry,
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-link {
-	border-radius: 4px !important;
+	border-radius: 0 !important;
 }
 
 :is(#content, #content-vue)
@@ -554,7 +580,7 @@
 
 /* An entry as board Sidebar draws it: 40px, 10px in from its edge, a 20px
  * icon 12px from the label, 15px regular in the text colour; the current one
- * semibold (its colours above). */
+ * bold (its colours above). */
 /* The light workplace layout pins rows at 34px and 14px with !important
  * (workplace-layout.css); `:root` and !important make the board's 40px and
  * 15px win for this set. */
@@ -568,7 +594,7 @@
 
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-link {
 	gap: 12px;
-	padding-inline: 10px 0 !important;
+	padding-inline: 12px 0 !important;
 	font-size: 15px !important;
 	font-weight: 400;
 }
@@ -607,7 +633,7 @@
 	#app-navigation-vue
 	.app-navigation-entry.active
 	.app-navigation-entry-link {
-	font-weight: 600;
+	font-weight: 700;
 }
 
 /* A group caption: 12px medium capitals in the subtle grey, tracked 0.04em.
@@ -626,7 +652,7 @@
 /* The row's wrapper carries the 4px corners too, so the soft fill of the
  * current row and the hover grey end square. */
 :root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-wrapper {
-	border-radius: 4px !important;
+	border-radius: 0 !important;
 }
 
 /* The create button at the top: 40px, violet with white 15px medium words,
@@ -641,7 +667,7 @@
 
 	height: 40px !important;
 	min-height: 40px !important;
-	border-radius: 4px !important;
+	border-radius: 0 !important;
 	background-color: var(--frankendesk-workplace-button) !important;
 	color: var(--frankendesk-workplace-button-text) !important;
 	font-size: 15px !important;
@@ -679,8 +705,9 @@
 	+ :not(:empty)::before {
 	content: '';
 	display: block;
-	margin: 12px 10px;
-	border-top: 2px dashed var(--frankendesk-workplace-nav-seam);
+	height: 4px;
+	margin: 14px 12px;
+	background: var(--frankendesk-workplace-seam-image);
 }
 
 /* The navigation's rhythm as board Sidebar draws it: rows 2px apart (the
@@ -745,7 +772,7 @@
 :is(#content, #content-vue).app-dashboard .panel,
 :is(#content, #content-vue) .cn-widget-wrapper:not(.cn-widget-wrapper--chromeless) {
 	border: 1px solid var(--frankendesk-workplace-line) !important;
-	border-radius: 4px !important;
+	border-radius: 0 !important;
 	background-color: var(--frankendesk-workplace-card) !important;
 	box-shadow: none !important;
 }
@@ -756,7 +783,7 @@
 	background: transparent !important;
 }
 
-/* The widget title as the boards draw it: semibold with the slight negative
+/* The widget title as the boards draw it: bold with the slight negative
  * tracking of the board's headings, where the shared wrapper sets bold. The
  * weight is the set's own card heading token. */
 :is(#content, #content-vue) .cn-widget-wrapper .cn-widget-wrapper__title {
@@ -802,16 +829,17 @@
 /* ---------------------------------------------------------------- */
 
 /* The logo is the emblem alone (Ruben, 2 Dec 2026): the hairline bar draws
- * the set's logo with its wordmark, La Frankendesk shows only its mark, 30px
- * high, and names itself in the caption. The caption keeps the theming name
+ * the set's logo with its wordmark, La Frankendesk shows only its mark, 36px
+ * high (41px wide, v2 board Header), and names itself in the caption. The caption keeps the theming name
  * ("La Frankendesk"), not the slogan: the small line over the app's name is
  * the workplace's name now the logo no longer spells it. */
 :root body:not(#body-login) #header a.thematiq-brand::before {
-	width: 33px;
+	width: 41px;
+	height: 36px;
 	background-image: var(--nldesign-emblem-url, var(--nldesign-logo-url, none));
 }
 
-/* The organisation 12px and the app's name 17px semibold, as the hairline
+/* The organisation 12px and the app's name 17px bold, as the hairline
  * bar declares them; the La Suite element sheet set them larger and bold,
  * so the set restates them with the board's subtle grey. */
 :root body:not(#body-login) #header .thematiq-brand__caption {
@@ -823,7 +851,7 @@
 
 :root body:not(#body-login) #header .thematiq-brand__name {
 	font-size: 17px !important;
-	font-weight: 600 !important;
+	font-weight: 700 !important;
 }
 
 /* The bar's start as board Header pads it: the logo 24px from the window's
@@ -835,10 +863,22 @@
 	}
 }
 
+/* The tricolore band (v2 board Header, 68px): the set turns the brand stripe
+ * on along the bar's top edge (token-sets.json brand_stripe, edge top,
+ * placement header), 4px in bleu France, the hairline grey and rouge Marianne
+ * (--nldesign-brand-stripe-image above). The stripe lies inside the bar, so
+ * the bar grows by the band and its row is centred in the 64px under it, as
+ * the kvk set does for its 6px band (--header-height: 68px on the page
+ * ground's rule above). */
+:root body:not(#body-login) #header {
+	box-sizing: border-box;
+	padding-block-start: 4px;
+}
+
 /* The bell: a 44px button with the controls' 4px corners, its icon in the
  * text colour. The app grid's icon is the link violet. */
 :root body:not(#body-login) #header #notifications .header-menu__trigger {
-	border-radius: 4px !important;
+	border-radius: 0 !important;
 	color: var(--frankendesk-workplace-text) !important;
 }
 
@@ -847,7 +887,7 @@
 }
 
 /* The user: the name 15px medium, the role in the subtle grey, the avatar
- * 36px in the light violet with violet 14px semibold initials. */
+ * 36px in the light violet with violet 14px bold initials. */
 :root #header .thematiq-user-chip__name {
 	font-weight: 500 !important;
 }
@@ -862,7 +902,7 @@
 	border-radius: 18px;
 	background-color: var(--frankendesk-workplace-active);
 	color: var(--frankendesk-workplace-link) !important;
-	font-weight: 600;
+	font-weight: 700;
 }
 
 /* Board Header (design-system #1295): the pinned apps' names in the body
@@ -917,10 +957,10 @@ html {
 /* THE LIST PAGE (DqCases)                                          */
 /* ---------------------------------------------------------------- */
 
-/* The page title semibold with the headings' slight negative tracking
+/* The page title bold with the headings' slight negative tracking
  * (the board's .f-h), where the library sets it bold. */
 :is(#content, #content-vue) .cn-page-header .cn-page-header__title {
-	font-weight: 600 !important;
+	font-weight: 700 !important;
 	letter-spacing: -0.01em;
 }
 
@@ -991,7 +1031,7 @@ html {
 }
 
 /* The band's text (the board's date line, .f-h greeting and sentence): the
- * date 14px subtle, the greeting 32px semibold ink, the sentence 16px in the
+ * date 14px subtle, the greeting 32px bold ink, the sentence 16px in the
  * text colour, 6px apart. */
 #app-content-vue .lp-title-widget:has(.lp-title-widget__figures) {
 	--lp-title-greeting-size: 32px;
@@ -1008,7 +1048,7 @@ html {
 #app-content-vue
 	.lp-title-widget:has(.lp-title-widget__figures)
 	.lp-title-widget__title {
-	font-weight: 600 !important;
+	font-weight: 700 !important;
 	letter-spacing: -0.01em;
 	color: var(--frankendesk-workplace-ink) !important;
 }
@@ -1082,7 +1122,7 @@ html {
 	--tile-text-color: var(--frankendesk-workplace-link) !important;
 	box-sizing: border-box;
 	border: 1px solid var(--frankendesk-workplace-line) !important;
-	border-radius: 4px !important;
+	border-radius: 0 !important;
 }
 
 #launchpad-app .tile-widget:not(.tile-widget--icon-only):hover {
@@ -1226,13 +1266,13 @@ html {
 /* The page's create button as board DqCases draws it (.f-btn): 40px, 16px
  * in, 4px corners, violet under a 1px violet edge, white 15px medium words. */
 #app-content-vue .cn-look-board .cn-index-page__header-buttons .button-vue--primary {
-	--nldesign-component-button-border-radius: 4px;
+	--nldesign-component-button-border-radius: 0;
 	--nldesign-component-button-font-weight: 500;
 	height: 40px;
 	min-height: 40px;
 	padding: 0 16px;
 	border: 1px solid var(--frankendesk-workplace-button) !important;
-	border-radius: 4px !important;
+	border-radius: 0 !important;
 	background: var(--frankendesk-workplace-button) !important;
 	color: var(--frankendesk-workplace-button-text) !important;
 	font-size: 15px;
@@ -1251,7 +1291,7 @@ html {
 }
 
 /* The person chip in a list (board DqCases' Behandelaar): the initials 11px
- * semibold in violet on the light violet, 8px before the name. The board look
+ * bold in violet on the light violet, 8px before the name. The board look
  * sets 12px bold; the grey neutral chip keeps the library's. */
 #app-content-vue
 	.cn-look-board
@@ -1262,7 +1302,7 @@ html {
 	background: var(--frankendesk-workplace-active) !important;
 	color: var(--frankendesk-workplace-link) !important;
 	font-size: 11px !important;
-	font-weight: 600 !important;
+	font-weight: 700 !important;
 }
 
 #app-content-vue
@@ -1283,8 +1323,8 @@ html {
  * thematiq-brand rules do not reach: compdiff measured the square emblem
  * (37px), the name 18px bold and the organisation 13px on Dossiq's cases list.
  * Board Header (design-system #1295) after Ruben's 2 Dec 2026 change: the
- * emblem alone, 30px high (33px wide at the mark's 114:104), 14px to the
- * workplace's name (12px, subtle) over the app's name (17px semibold), then
+ * emblem alone, 36px high (41px wide at the v2 mark's 136:120), 14px to the
+ * workplace's name (12px, subtle) over the app's name (17px bold), then
  * the block's own divider. */
 :root body:not(#body-login) #header .cn-brand-bar__emblem {
 	display: none !important;
@@ -1298,8 +1338,8 @@ html {
 :root body:not(#body-login) #header .cn-brand-bar__brand::before {
 	content: '';
 	flex: none;
-	width: 33px;
-	height: 30px;
+	width: 41px;
+	height: 36px;
 	background-image: var(--nldesign-emblem-url, var(--nldesign-logo-url, var(--image-logo, none)));
 	background-repeat: no-repeat;
 	background-position: left center;
@@ -1315,7 +1355,7 @@ html {
 
 :root body:not(#body-login) #header .cn-brand-bar__name {
 	font-size: 17px !important;
-	font-weight: 600 !important;
+	font-weight: 700 !important;
 }
 
 /* The apps button 40px with its grid in violet, the bell's icon in the text
@@ -1353,7 +1393,7 @@ html {
 	height: 40px !important;
 	min-height: 40px !important;
 	border: 1px solid var(--frankendesk-workplace-field-edge) !important;
-	border-radius: 4px !important;
+	border-radius: 0 !important;
 	background-color: var(--frankendesk-workplace-field) !important;
 }
 
@@ -1363,7 +1403,7 @@ html {
 
      the panel          760px, 20px 24px 18px, a 1px hairline, 4px corners,
                         two soft ink shadows
-     the title          "Apps" 18px semibold in the ink, the drag hint 13px
+     the title          "Apps" 18px bold in the ink, the drag hint 13px
                         muted beside it
      an app             a card: 1px hairline, 4px corners, white, 14px 10px
                         12px inside, 6px between a 44px icon ground (4px
@@ -1387,14 +1427,14 @@ html {
 	width: 760px;
 	padding: 20px 24px 18px;
 	border: 1px solid var(--frankendesk-workplace-line);
-	border-radius: 4px;
+	border-radius: 0;
 	box-shadow:
 		0 8px 24px color-mix(in srgb, var(--frankendesk-workplace-ink) 10%, transparent),
 		0 2px 6px color-mix(in srgb, var(--frankendesk-workplace-ink) 6%, transparent);
 }
 
 :root body:not(#body-login) .app-menu__popover-base .v-popper__inner {
-	border-radius: 4px !important;
+	border-radius: 0 !important;
 }
 
 :root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] {
@@ -1410,7 +1450,7 @@ html {
 	min-height: 0;
 	padding: 14px 10px 12px !important;
 	border: 1px solid var(--frankendesk-workplace-line);
-	border-radius: 4px;
+	border-radius: 0;
 	background: var(--frankendesk-workplace-card);
 	text-align: center;
 }
@@ -1432,7 +1472,7 @@ html {
 	width: 44px;
 	height: 44px;
 	margin: 0;
-	border-radius: 4px;
+	border-radius: 0;
 	background: var(--frankendesk-workplace-active);
 	color: var(--frankendesk-workplace-link);
 }
@@ -1501,7 +1541,7 @@ html {
 	margin: 0 !important;
 	color: var(--frankendesk-workplace-ink) !important;
 	font-size: 18px !important;
-	font-weight: 600 !important;
+	font-weight: 700 !important;
 	letter-spacing: -0.01em;
 }
 
@@ -1518,9 +1558,19 @@ html {
 }
 
 :root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__heading {
-	margin-block-start: 6px;
-	padding-block-start: 14px;
-	border-top: 2px dashed var(--frankendesk-workplace-nav-seam);
+	position: relative;
+	margin-block-start: 2px;
+	padding-block-start: 18px;
+}
+
+/* The tricolore seam over the systems' group, 4px, the panel's full width. */
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__heading::before {
+	content: '';
+	position: absolute;
+	top: 0;
+	inset-inline: 0;
+	height: 4px;
+	background: var(--frankendesk-workplace-seam-image);
 }
 
 :root body:not(#body-login) .app-menu__popover-base :is(.thematiq-app-menu__title-hint, .thematiq-app-menu__note, .thematiq-app-menu__count) {

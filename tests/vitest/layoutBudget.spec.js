@@ -79,6 +79,9 @@ function sheetsFor(layout, app) {
 	if (layout.navigation_active_style === 'soft') {
 		files.push('navigation-active-soft')
 	}
+	if (layout.navigation_active_style === 'rail') {
+		files.push('navigation-active-rail')
+	}
 	if (light && ['mail', 'calendar', 'deck'].includes(app)) {
 		files.push('workplace-apps/' + app)
 	}
@@ -125,8 +128,11 @@ describe('the layout CSS a page pays under La Frankendesk', () => {
 			'workplace-layout',
 			'header-workplace',
 			'header-hairline',
+			'brand-stripe',
+			'brand-stripe-header-only',
+			'brand-stripe-top',
 			'navigation-width',
-			'navigation-active-soft',
+			'navigation-active-rail',
 		])
 	})
 

@@ -1,0 +1,53 @@
+/**
+ * Selected navigation entry: light tint with a rail
+ * (openspec/changes/frankendesk-tricolore-chrome/specs/workplace-layout/spec.md).
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * Loaded only while the selected entry's style resolves to `rail`: an
+ * administrator chose it, or the active token set names it in its `layout`
+ * block and the administrator left the choice to the theme. Off for every
+ * other set, which keeps the entry as Nextcloud draws it (or as the soft
+ * style draws it).
+ *
+ * The entry you are on becomes the primary's light tint with a straight 2px
+ * rail in the primary along its leading edge and the primary as a bold label,
+ * the way the La Frankendesk v2 Sidebar board draws it (#f5f5fe, an inset
+ * 2px #000091 edge, 700). Square: the rail is a straight edge, so the entry
+ * takes no corners. Every colour is a token, so the generated dark variant
+ * keeps up on its own.
+ *
+ * The selectors carry the navigation id, as navigation-active-soft.css does:
+ * the component's own rules are scoped and injected after this sheet, so a
+ * bare class would lose on specificity and on order.
+ */
+#app-navigation .app-navigation-entry:not(.app-navigation-entry--legacy).active,
+#app-navigation-vue .app-navigation-entry:not(.app-navigation-entry--legacy).active,
+.app-navigation .app-navigation-entry:not(.app-navigation-entry--legacy).active {
+	border-radius: 0 !important;
+	background-color: var(
+		--nldesign-color-primary-light,
+		var(--color-primary-element-light)
+	) !important;
+	box-shadow: inset 2px 0 0
+		var(--nldesign-color-primary, var(--color-primary-element)) !important;
+}
+
+#app-navigation .app-navigation-entry.active .app-navigation-entry-link,
+#app-navigation-vue .app-navigation-entry.active .app-navigation-entry-link,
+.app-navigation .app-navigation-entry.active .app-navigation-entry-link {
+	font-weight: 700;
+	color: var(
+		--nldesign-component-navigation-active-color,
+		var(--nldesign-color-primary, var(--color-primary-element))
+	) !important;
+}
+
+/* The rail is the entry's own inset edge: Nextcloud 34's 3px bar on the
+ * selected entry's leading edge (`::before`) would draw a second one. */
+#app-navigation .app-navigation-entry.active::before,
+#app-navigation-vue .app-navigation-entry.active::before,
+.app-navigation .app-navigation-entry.active::before {
+	display: none !important;
+}
