@@ -129,7 +129,7 @@ describe('the KVK bell', () => {
 		expect(rule).toMatch(/font-weight: 700;/)
 	})
 
-	it('lets frankendesk draw the number in its violet badge (board frankendesk/Header)', () => {
+	it('lets frankendesk draw the number white on its rouge badge (board frankendesk/Header)', () => {
 		const sheet = read('css/token-overrides/frankendesk.css')
 		expect(sheet).toMatch(/--thematiq-bell-count: 1;/)
 		const selector =
@@ -138,7 +138,8 @@ describe('the KVK bell', () => {
 		expect(at).toBeGreaterThan(-1)
 		const rule = sheet.slice(at, sheet.indexOf('}', at))
 		expect(rule).toMatch(/content: attr\(data-thematiq-bell-count\);/)
-		expect(rule).toMatch(/color: var\(--frankendesk-workplace-button-text\);/)
+		expect(rule).toMatch(/color: var\(--frankendesk-workplace-count-text\);/)
+		expect(rule).toMatch(/font-weight: 700;/)
 	})
 
 	it('leaves every other set on the plain dot', () => {
