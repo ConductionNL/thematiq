@@ -167,8 +167,8 @@
         },
         "frankendesk": {
             "verdict": "pass",
-            "textRatio": 7.76,
-            "uiRatio": 7.07,
+            "textRatio": 14.91,
+            "uiRatio": 14.91,
             "textThreshold": 4.5,
             "uiThreshold": 3.0
         },

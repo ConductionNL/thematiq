@@ -11,3 +11,8 @@
 ## 3. Verification
 - [x] 3.1 vitest, stylelint.
 - [ ] 3.2 compdiff on the KvK demo (lane PX's job) once a kvk-demo pin can carry this branch.
+
+## 4. Board alignment (report kvk 20261202-1215)
+- [x] 4.1 The column rule once (on the navigation box): entries 235px wide, not 234.
+- [x] 4.2 Entry labels 42px into the row (gap 14px; the settings button 11px), as the board's label at x 57.
+- [x] 4.3 App menu panel at x 150 (`--thematiq-app-menu-shift-x: -42px`).

@@ -14,6 +14,7 @@ Red Hat Text: Copyright 2024 The Red Hat Project Authors (https://github.com/Red
 Barlow: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
 Barlow Semi Condensed: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
 Figtree: Copyright 2022 The Figtree Project Authors (https://github.com/erikdkennedy/figtree)
+Public Sans: Copyright 2015 The Public Sans Project Authors (https://github.com/uswds/public-sans)
 
 licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

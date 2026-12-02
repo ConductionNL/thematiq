@@ -28,7 +28,7 @@ describe('the apps menu shift', () => {
 
 	it('is set by the kvk set only', () => {
 		const kvk = read('css/token-overrides/kvk.css')
-		expect(kvk).toMatch(/--thematiq-app-menu-shift-x: -41px;/)
+		expect(kvk).toMatch(/--thematiq-app-menu-shift-x: -42px;/)
 		for (const set of fs.readdirSync(path.join(ROOT, 'css/token-overrides'))) {
 			if (set === 'kvk.css') continue
 			expect(read(`css/token-overrides/${set}`), set).not.toMatch(/--thematiq-app-menu-shift-x/)

@@ -396,7 +396,18 @@
  * Roboto — OFL-1.1.
  * Copyright 2011 The Roboto Project Authors (https://github.com/googlefonts/roboto-classic).
  * From @fontsource/roboto 5.3.0, latin subset.
+ * Light (300) is there for kvk, whose login intro and aside copy are set in it.
  */
+
+@font-face {
+	font-family: 'Roboto';
+	src:
+		local('Roboto Light'),
+		url('fonts/roboto-latin-300-normal.woff2') format('woff2');
+	font-weight: 300;
+	font-style: normal;
+	font-display: swap;
+}
 
 @font-face {
 	font-family: 'Roboto';
