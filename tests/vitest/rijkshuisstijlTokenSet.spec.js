@@ -5,11 +5,10 @@
  * Rijkshuisstijl, read from the files a page loads.
  *
  * The generated set derives every line from the primary. The set's own
- * override layer (css/token-overrides/rijkshuisstijl.css) maps the greys,
- * the error colour, the corners and the lint onto steps of the Rijksoverheid
- * palette the way rijksoverheid.nl draws them
- * (docs/reference/token-set-notes/rijkshuisstijl.md). The layer may choose
- * which step paints a role; it may not invent a colour.
+ * override layer (css/token-overrides/rijkshuisstijl.css) gives each role the
+ * value the NL Design System source gives it, from steps of the Rijksoverheid
+ * palette (docs/reference/token-set-notes/rijkshuisstijl.md). The layer may
+ * choose which step paints a role; it may not invent a colour.
  */
 import fs from 'node:fs'
 import path from 'node:path'
@@ -70,24 +69,24 @@ describe('the Rijkshuisstijl override layer', () => {
 		}
 	})
 
-	it('draws the lines, the field edge and the secondary text in cool grey, not lintblauw', () => {
+	it('draws the lines in cool grey, the field edge in the accent and the secondary text in the subtle step', () => {
 		expect(light['--nldesign-color-border']).toBe(ramp.get('--rijkshuisstijl-color-cool-grey-300'))
-		expect(light['--nldesign-color-border-dark']).toBe(ramp.get('--rijkshuisstijl-color-cool-grey-500'))
-		expect(light['--nldesign-color-text-muted']).toBe(ramp.get('--rijkshuisstijl-color-cool-grey-600'))
+		expect(light['--nldesign-color-border-dark']).toBe(ramp.get('--rijkshuisstijl-color-lintblauw-500'))
+		expect(light['--nldesign-color-text-muted']).toBe(ramp.get('--rijkshuisstijl-color-cool-grey-700'))
 		expect(light['--nldesign-color-background-darker']).toBe(ramp.get('--rijkshuisstijl-color-cool-grey-200'))
 		expect(light['--nldesign-color-primary-light']).toBe(ramp.get('--rijkshuisstijl-color-lintblauw-50'))
 		expect(light['--nldesign-color-error']).toBe(ramp.get('--rijkshuisstijl-color-rood-500'))
 	})
 
-	it('hangs the 1:2 ribbon of rijksoverheid.nl in lintblauw', () => {
+	it('hangs the source\'s 1:2 logo ribbon, 3rem by 6rem, in lintblauw', () => {
 		expect(light['--nldesign-color-logo-background']).toBe('#154273')
-		expect(light['--nldesign-size-lint']).toBe('40px')
-		expect(light['--nldesign-size-lint-height']).toBe('80px')
+		expect(light['--nldesign-size-lint']).toBe('48px')
+		expect(light['--nldesign-size-lint-height']).toBe('96px')
 	})
 
-	it('keeps controls at 2px and cards at 4px', () => {
+	it('rounds controls and cards at the source\'s 4px and badges at 2px', () => {
 		expect(light['--nldesign-border-radius-small']).toBe('2px')
-		expect(light['--nldesign-border-radius']).toBe('2px')
+		expect(light['--nldesign-border-radius']).toBe('4px')
 		expect(light['--nldesign-border-radius-large']).toBe('4px')
 	})
 
@@ -101,9 +100,15 @@ describe('the Rijkshuisstijl override layer', () => {
 		expect(contrast(light['--nldesign-color-border-dark'], white)).toBeGreaterThanOrEqual(3)
 	})
 
-	it('gives every overridden colour a dark counterpart that reaches AA on the dark background', () => {
-		const background = '#191c1f'
+	it('gives every overridden colour the source\'s dark twin, AA on the source\'s dark ground', () => {
+		const background = dark['--nldesign-color-background']
+		expect(background, 'the dark ground is the source\'s dark wit').toBe(ramp.get('--rijkshuisstijl-color-dark-wit'))
 		for (const name of [
+			'--nldesign-color-text',
+			'--nldesign-color-primary',
+			'--nldesign-color-primary-text',
+			'--nldesign-color-logo-background',
+			'--nldesign-color-link',
 			'--nldesign-color-border',
 			'--nldesign-color-border-dark',
 			'--nldesign-color-text-muted',
@@ -114,8 +119,14 @@ describe('the Rijkshuisstijl override layer', () => {
 		]) {
 			expect(dark[name], `${name} has a dark value`).toMatch(/^#[0-9a-f]{6}$/)
 		}
-		expect(contrast(dark['--nldesign-color-text-muted'], background)).toBeGreaterThanOrEqual(4.5)
-		expect(contrast(dark['--nldesign-color-error'], background)).toBeGreaterThanOrEqual(4.5)
+		expect(dark['--nldesign-color-primary']).toBe(ramp.get('--rijkshuisstijl-color-dark-lintblauw-500'))
+		expect(dark['--nldesign-color-logo-background']).toBe(ramp.get('--rijkshuisstijl-color-dark-lintblauw-500'))
+		expect(dark['--nldesign-color-link']).toBe(ramp.get('--rijkshuisstijl-color-dark-donkerblauw-500'))
+		expect(dark['--nldesign-color-text']).toBe(ramp.get('--rijkshuisstijl-color-dark-cool-grey-900'))
+		for (const name of ['--nldesign-color-text', '--nldesign-color-text-muted', '--nldesign-color-link', '--nldesign-color-primary', '--nldesign-color-error']) {
+			expect(contrast(dark[name], background), `${name} on the dark ground`).toBeGreaterThanOrEqual(4.5)
+		}
+		expect(contrast(dark['--nldesign-color-primary-text'], dark['--nldesign-color-primary'])).toBeGreaterThanOrEqual(4.5)
 		expect(contrast(dark['--nldesign-color-border-dark'], background)).toBeGreaterThanOrEqual(3)
 		// Both dark scopes carry the same values.
 		const scopes = darkBlocks.split(':root body[data-theme-dark]')
