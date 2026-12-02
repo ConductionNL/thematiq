@@ -340,4 +340,28 @@ describe('the Quick add button', () => {
 			document.documentElement.style.removeProperty('--thematiq-quick-add-labelled')
 		}
 	})
+	it('hides the button on an app without its own create button when the set asks for it', async () => {
+		document.documentElement.style.setProperty('--thematiq-quick-add-own-only', '1')
+		try {
+			installState('launchpad')
+			await loadScript()
+			const wrap = document.querySelector('.thematiq-quick-add')
+			expect(wrap).not.toBeNull()
+			expect(wrap.hidden).toBe(true)
+			document.body.insertAdjacentHTML(
+				'beforeend',
+				'<div id="content"><div id="app-navigation-vue"><div class="app-navigation-new"><button>Nieuwe zaak</button></div></div></div>',
+			)
+			document.dispatchEvent(new Event('thematiq:create-actions'))
+			expect(wrap.hidden).toBe(false)
+		} finally {
+			document.documentElement.style.removeProperty('--thematiq-quick-add-own-only')
+		}
+	})
+
+	it('keeps the button on every app without the own-only option', async () => {
+		installState('launchpad')
+		await loadScript()
+		expect(document.querySelector('.thematiq-quick-add').hidden).toBe(false)
+	})
 })

@@ -20,6 +20,12 @@
  * `aria-label` contradicts what is written. Every other set keeps the round,
  * unlabelled button exactly as before.
  *
+ * ONLY WITH THE APP'S OWN. A set that draws the button only where the open
+ * app creates something of its own (board kvk/LpStart: no create button on
+ * the start page) says so with `--thematiq-quick-add-own-only: 1`. Then the
+ * button is hidden while the open app has no create button of its own, and
+ * shows again when the app draws one. Default off: the button on every page.
+ *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
@@ -31,6 +37,7 @@
 	var SVG_NS = 'http://www.w3.org/2000/svg'
 	var PLUS = 'M12 5v14M5 12h14'
 	var LABELLED = '--thematiq-quick-add-labelled'
+	var OWN_ONLY = '--thematiq-quick-add-own-only'
 	var APP_CREATE = '#app-navigation-vue .app-navigation-new'
 
 	if (document.readyState === 'loading') {
@@ -75,13 +82,35 @@
 	 * @spec openspec/changes/kvk-header-end/specs/token-sets/spec.md
 	 */
 	function labelled() {
+		return setAsks(LABELLED)
+	}
+
+	/**
+	 * Whether the active set sets a custom property to 1.
+	 *
+	 * @param {string} property The custom property.
+	 * @return {boolean} True when the set's sheet sets it to 1.
+	 * @spec openspec/changes/quick-add-own-only/specs/workplace-quick-add/spec.md
+	 */
+	function setAsks(property) {
 		if (typeof window.getComputedStyle !== 'function') {
 			return false
 		}
 		var value = window
 			.getComputedStyle(document.documentElement)
-			.getPropertyValue(LABELLED)
+			.getPropertyValue(property)
 		return String(value).trim() === '1'
+	}
+
+	/**
+	 * The open app's own create button text, or '' without one.
+	 *
+	 * @return {string} The text.
+	 * @spec openspec/changes/quick-add-own-only/specs/workplace-quick-add/spec.md
+	 */
+	function ownCreate() {
+		var own = document.querySelector(APP_CREATE)
+		return own ? String(own.textContent || '').replace(/\s+/g, ' ').trim() : ''
 	}
 
 	/**
@@ -93,9 +122,7 @@
 	 * @spec openspec/changes/kvk-header-end/specs/token-sets/spec.md
 	 */
 	function labelOf(source) {
-		var own = document.querySelector(APP_CREATE)
-		var text = own ? String(own.textContent || '').replace(/\s+/g, ' ').trim() : ''
-		return text || source.title || t('thematiq', 'Quick add')
+		return ownCreate() || source.title || t('thematiq', 'Quick add')
 	}
 
 	/**
@@ -246,6 +273,7 @@
 		}
 
 		var wrap = null
+		var ownOnly = setAsks(OWN_ONLY)
 		var place = function () {
 			var source = window.thematiqCreateActions
 			if (
@@ -261,6 +289,13 @@
 			var label = wrap.querySelector('.' + BLOCK + '__label')
 			if (label !== null && label.textContent !== labelOf(source)) {
 				label.textContent = labelOf(source)
+			}
+			var hide = ownOnly && ownCreate() === ''
+			if (wrap.hidden !== hide) {
+				// The bar's rules give the wrapper `display: flex`; the
+				// style property keeps it out of every shared sheet.
+				wrap.hidden = hide
+				wrap.style.display = hide ? 'none' : ''
 			}
 			var end = document.querySelector('#header .header-end')
 			if (end === null || end.contains(wrap)) {
@@ -287,7 +322,7 @@
 			var content = document.getElementById('content') || document.getElementById('content-vue')
 			if (content !== null) {
 				new MutationObserver(function () {
-					if (wrap !== null && wrap.querySelector('.' + BLOCK + '__label') !== null) {
+					if (wrap !== null && (ownOnly || wrap.querySelector('.' + BLOCK + '__label') !== null)) {
 						place()
 					}
 				}).observe(content, { childList: true, subtree: true })
