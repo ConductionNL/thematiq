@@ -465,6 +465,13 @@ describe('the La Frankendesk header parts', () => {
 		)
 	})
 
+	it('draws the emblem alone and keeps the theming name in the caption', () => {
+		const logo = decls('#header a.thematiq-brand::before')
+		expect(logo.width).toBe('33px')
+		expect(logo['background-image']).toMatch(/^var\(--nldesign-emblem-url,/)
+		expect(CSS.toString()).not.toMatch(/--thematiq-brand-caption:\s*slogan/)
+	})
+
 	it('gives the bell 4px corners and the text colour', () => {
 		const bell = decls('#notifications .header-menu__trigger')
 		expect(bell['border-radius']).toBe('4px')
@@ -700,7 +707,7 @@ describe('the La Frankendesk person chip', () => {
 })
 
 describe('the La Frankendesk brand bar on a board-look app', () => {
-	it('draws the wordmark 151 by 30 in place of the emblem, the name 17px semibold', () => {
+	it('draws the emblem alone 33 by 30, the name 17px semibold', () => {
 		const out = {}
 		CSS.walkRules((rule) => {
 			if (rule.selector.includes('.cn-brand-bar__')) {
@@ -713,7 +720,8 @@ describe('the La Frankendesk brand bar on a board-look app', () => {
 			}
 		})
 		expect(out['emblem'].display).toBe('none')
-		expect(out['brand::before'].width).toBe('151px')
+		expect(out['brand::before'].width).toBe('33px')
+		expect(out['brand::before']['background-image']).toMatch(/^var\(--nldesign-emblem-url,/)
 		expect(out['brand::before'].height).toBe('30px')
 		expect(out['name']['font-size']).toBe('17px')
 		expect(out['caption']['font-size']).toBe('12px')
