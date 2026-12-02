@@ -84,10 +84,12 @@ describe('the Rijkshuisstijl override layer', () => {
 		expect(light['--nldesign-size-lint-height']).toBe('96px')
 	})
 
-	it('rounds controls and cards at the source\'s 4px and badges at 2px', () => {
-		expect(light['--nldesign-border-radius-small']).toBe('2px')
-		expect(light['--nldesign-border-radius']).toBe('4px')
-		expect(light['--nldesign-border-radius-large']).toBe('4px')
+	it('keeps every corner square, the source\'s border-radius none', () => {
+		const none = ramp.get('--rijkshuisstijl-border-radius-none')
+		expect(none).toBe('0px')
+		expect(light['--nldesign-border-radius-small']).toBe(none)
+		expect(light['--nldesign-border-radius']).toBe(none)
+		expect(light['--nldesign-border-radius-large']).toBe(none)
 	})
 
 	it('reaches AA in the light', () => {

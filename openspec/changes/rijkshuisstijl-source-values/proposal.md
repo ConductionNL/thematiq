@@ -10,21 +10,21 @@ closely." The source of truth is `github.com/nl-design-system/rijkshuisstijl-com
 (design-tokens 18.1.1, components-css 19.0.0). Read against it, the calm-colours layer approximated
 three things from rijksoverheid.nl where the source says otherwise: the lint at 40 by 80 px (the
 source's Logo component is 3rem by 6rem, 48 by 96), a text field's edge in cool-grey-500 (the source
-draws it in the accent, lintblauw 500), controls at 2px (the source's buttons, fields, cards and
-alerts are 4px, badges 2px), secondary text cool-grey-600 (the source's subtle text is cool-grey-700),
+draws it in the accent, lintblauw 500), controls at 2px (the Rijkshuisstijl draws every corner
+square), secondary text cool-grey-600 (the source's subtle text is cool-grey-700),
 and a dark mode derived from the light file where the source swaps every ramp for its dark twin.
 
 ## What changes
 
 - **`css/token-overrides/rijkshuisstijl.css`** carries the source's values: lint 48 by 96 px in
   lintblauw 500, field edge lintblauw 500, hairlines cool-grey-300, secondary text cool-grey-700,
-  washes lintblauw 50 and 100, hover ground cool-grey-200, error rood 500 and 600, corners 4px with
-  badges at 2px. The dark block takes the source's dark ramps: ground and header `#000000` (dark wit),
+  washes lintblauw 50 and 100, hover ground cool-grey-200, error rood 500 and 600, every corner
+  square (border-radius none). The dark block takes the source's dark ramps: ground and header `#000000` (dark wit),
   text `#d2def9`, primary and lint `#6492c9`, links `#4597cd`, hairlines `#272f38`, secondary text
   `#9fafc7`, error `#f34c3b`.
 - **`docs/reference/token-set-notes/rijkshuisstijl.md`** names, per role, the source token the value
-  comes from, and keeps rijksoverheid.nl's differing values on record (square corners, gray-500
-  fields, hemelblauw links).
+  comes from, and keeps rijksoverheid.nl's differing values on record (gray-500 fields, hemelblauw
+  links; on the corners the site's square style is the one followed).
 - **`tests/vitest/rijkshuisstijlTokenSet.spec.js`** pins the new values and reads the dark ground from
   the block instead of assuming `#191c1f`.
 - Only the `rijkshuisstijl` files change. kvk, zuiddrecht, frankendesk and every other set are untouched.
@@ -41,9 +41,9 @@ and a dark mode derived from the light file where the source swaps every ramp fo
 
 ## Decisions to confirm
 
-- Corners: the source's 4px on buttons, fields, cards and alerts. rijksoverheid.nl draws its own site
-  square; if that is wanted instead, the three `--nldesign-border-radius*` tokens go to
-  `--rijkshuisstijl-border-radius-none`.
+- Corners: square everywhere (`--rijkshuisstijl-border-radius-none`), decided 2 December 2026: the
+  Rijkshuisstijl does not use rounded corners, as rijksoverheid.nl draws it. The community tokens'
+  4px on buttons, fields, cards and alerts and 2px on badges are not used.
 - The dark ground is the source's `#000000`, not Nextcloud's `#191c1f`.
 
 ## Out of scope
