@@ -92,13 +92,13 @@ that lowers the allow-list count with nothing fixed, so it has to be written dow
 | voorne-aan-zee | 71/87 | self-hosted | no (known) | pass |
 | vught | 60/87 | declared | no (known) | pass |
 | warmtepompacademie | 0/87 | self-hosted | yes | pass |
-| warmtewerk | 0/87 | self-hosted | yes | pass |
 | westervoort | 53/87 | self-hosted | no (known) | pass |
 | wilgenboom | 0/87 | self-hosted | yes | pass |
 | xxllnc | 79/87 | declared | yes | pass |
 | zaanstad | 71/87 | self-hosted | no (known) | pass |
 | zevenaar | 52/87 | self-hosted | no (known) | pass |
 | zuiddrecht | 0/87 | self-hosted | yes | pass |
+| zuidwaard | 0/87 | self-hosted | yes | pass |
 | zwolle | 65/87 | declared | no (known) | pass |
 
 - 68 sets measured; 29 pass every gated dimension (font, logo, contrast).

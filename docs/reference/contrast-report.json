@@ -438,13 +438,6 @@
             "textThreshold": 4.5,
             "uiThreshold": 3.0
         },
-        "warmtewerk": {
-            "verdict": "pass",
-            "textRatio": 10.98,
-            "uiRatio": 10.15,
-            "textThreshold": 4.5,
-            "uiThreshold": 3.0
-        },
         "westervoort": {
             "verdict": "pass",
             "textRatio": 11.3,
@@ -484,6 +477,13 @@
             "verdict": "pass",
             "textRatio": 5.64,
             "uiRatio": 5.22,
+            "textThreshold": 4.5,
+            "uiThreshold": 3.0
+        },
+        "zuidwaard": {
+            "verdict": "pass",
+            "textRatio": 10.98,
+            "uiRatio": 10.15,
             "textThreshold": 4.5,
             "uiThreshold": 3.0
         },

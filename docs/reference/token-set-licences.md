@@ -69,6 +69,6 @@ The source `nl-design-system/themes@9cfc4c5a` is commit 9cfc4c5a292b3750e44a674e
 
 ## Sets without a declaration
 
-`conduction-new`, `esdoornveen`, `example-basisschool`, `example-college`, `example-gemeente`, `example-opleider`, `example-voortgezet`, `hoog-contrast`, `nextcloud`, `opencatalogi`, `summer-breeze`, `vaartveld`, `warmtepompacademie`, `warmtewerk`, `wilgenboom`, `zuiddrecht`.
+`conduction-new`, `esdoornveen`, `example-basisschool`, `example-college`, `example-gemeente`, `example-opleider`, `example-voortgezet`, `hoog-contrast`, `nextcloud`, `opencatalogi`, `summer-breeze`, `vaartveld`, `warmtepompacademie`, `zuidwaard`, `wilgenboom`, `zuiddrecht`.
 
 These are stock Nextcloud (`nextcloud`), Thematiq's own themes, Conduction's house style, the fictional organisations used for demonstrations (Zuiddrecht and the example sets), and `opencatalogi`. Its colours were read from opencatalogi.nl, a Conduction product site that publishes no licence for them: that one is an open question.

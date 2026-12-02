@@ -334,10 +334,6 @@ organisation's own identity on that organisation's own instance. **Not build out
 - warmtepompacademie-emblem-grey
 - warmtepompacademie-emblem
 - warmtepompacademie
-- warmtewerk-dark
-- warmtewerk-emblem-grey
-- warmtewerk-emblem
-- warmtewerk
 - wilgenboom-dark
 - wilgenboom-emblem-grey
 - wilgenboom-emblem
@@ -348,6 +344,10 @@ organisation's own identity on that organisation's own instance. **Not build out
 - zuiddrecht-emblem-grey
 - zuiddrecht-emblem
 - zuiddrecht
+- zuidwaard-dark
+- zuidwaard-emblem-grey
+- zuidwaard-emblem
+- zuidwaard
 
 ## Naming stability (public API)
 

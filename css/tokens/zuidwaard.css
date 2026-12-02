@@ -1,11 +1,11 @@
 /**
- * Warmtewerk Zuiddrecht Design Tokens
+ * Zuidwaard Installatietechniek Design Tokens
  *
- * Warmtewerk Zuiddrecht is an installation company (heat pumps, solar panels,
+ * Zuidwaard Installatietechniek is an installation company (heat pumps, solar panels,
  * maintenance) in Zuiddrecht, the demo town that does not exist, so a
  * demonstration never borrows the house style of a real company. It is the
  * business setup of the workspace-demo. The palette is Conduction's own design
- * for it, drawn first on identity.conduction.nl/screens (set warmtewerk):
+ * for it, drawn first on identity.conduction.nl/screens (set zuidwaard):
  * the sun under a roof, warmth in the house.
  *
  * #243B6B (navy) is the interactive colour for buttons, links, headings and
@@ -42,23 +42,23 @@
 	/* Text on the light primary: the deep navy (12.05:1 on #E8EDF6). */
 	--nldesign-color-primary-light-text: #182A4F;
 
-	/* Warmtewerk palette */
-	--warmtewerk-color-navy: #243B6B;
-	--warmtewerk-color-navy-deep: #182A4F;
-	--warmtewerk-color-navy-light: #E8EDF6;
-	--warmtewerk-color-sun: #F28C28;
-	--warmtewerk-color-sun-text: #9A4D00;
-	--warmtewerk-color-sun-light: #FDEEDC;
-	--warmtewerk-color-ink: #1B1C1D;
-	--warmtewerk-color-muted: #5E6168;
-	--warmtewerk-color-line: #E4E6EA;
-	--warmtewerk-color-surface: #F5F6F8;
+	/* Zuidwaard palette */
+	--zuidwaard-color-navy: #243B6B;
+	--zuidwaard-color-navy-deep: #182A4F;
+	--zuidwaard-color-navy-light: #E8EDF6;
+	--zuidwaard-color-sun: #F28C28;
+	--zuidwaard-color-sun-text: #9A4D00;
+	--zuidwaard-color-sun-light: #FDEEDC;
+	--zuidwaard-color-ink: #1B1C1D;
+	--zuidwaard-color-muted: #5E6168;
+	--zuidwaard-color-line: #E4E6EA;
+	--zuidwaard-color-surface: #F5F6F8;
 
 	/* Logo image */
-	--nldesign-logo-url: url('../../img/logos/warmtewerk.svg');
-	/* The logo is the mark with the wordmark, 4.05 times as wide as it is
-	 * high. 130px gives it 32px of height in Nextcloud's header. */
-	--nldesign-logo-width: 130px;
+	--nldesign-logo-url: url('../../img/logos/zuidwaard.svg');
+	/* The logo is the mark with the wordmark, 3.51 times as wide as it is
+	 * high. 112px gives it 32px of height in Nextcloud's header. */
+	--nldesign-logo-width: 112px;
 
 	/* Background colours, for hover states and the darker steps. The main
 	 * background is managed by Nextcloud's theming system. */
@@ -161,7 +161,7 @@
 	--nl-color-grey-text: #3D4047;
 	/* The login watermark: the emblem in grey, large and faint, in the bottom
 	 * corner of the login page while the workplace layout is light. */
-	--nldesign-login-watermark-image: url('../../img/logos/warmtewerk-emblem-grey.svg');
+	--nldesign-login-watermark-image: url('../../img/logos/zuidwaard-emblem-grey.svg');
 	--nldesign-login-watermark-opacity: 0.08;
 	/* The motif, "de zonlijn": one 6px line, a quarter sun orange and three
 	 * quarters navy, along the top edge of the bar (brand_stripe_edge: top)
@@ -177,7 +177,7 @@
 	--nldesign-brand-stripe-image: linear-gradient(to right, #F28C28 0 25%, #243B6B 25%);
 	--nldesign-brand-stripe-image-inverse: linear-gradient(to right, #F28C28 0 25%, #182A4F 25%);
 	/* THE WEBSITE (openspec/changes/brand-motif-on-portals). Read only by
-	 * css/public-bridge.css, which a portal links (Mijn Warmtewerk) and an
+	 * css/public-bridge.css, which a portal links (Mijn Zuidwaard) and an
 	 * instance page never does.
 	 * The accent (sun orange): the count badges, the "today" card and the
 	 * line over a highlighted card. Never a button or a link colour. */
