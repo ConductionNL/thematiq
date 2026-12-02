@@ -611,13 +611,16 @@ a:not(:where(.button-vue)):not(:where(.button)):not(:where([role='button'])):not
 		:where(.cn-banner-widget__action)
 	):not(:where(.cn-link-button-widget__button)):not(
 		:where(.cn-week-strip__item)
-	):not(:where(.cn-app-tile)):not(:where(.cn-calendar-widget__list-join)) {
+	):not(:where(.cn-app-tile)):not(:where(.cn-calendar-widget__list-join)):not(
+		:where(.cn-people-widget__initials)
+	) {
 	text-decoration: var(--nldesign-component-link-text-decoration) !important;
 }
 
 /* A link drawn as a button (NcButton with href or to, a core `a.button`,
  * `a[role="button"]`, a CnBannerWidget action, a CnLinkButtonWidget button,
- * a CnWeekStripWidget item, a CnAppTile, a CnCalendarWidget Join) is a button: the link rules here and in element-overrides.css leave it out,
+ * a CnWeekStripWidget item, a CnAppTile, a CnCalendarWidget Join, a CnPeopleWidget
+ * initials badge) is a button: the link rules here and in element-overrides.css leave it out,
  * so it keeps its button's own text colour, and its text is never underlined,
  * in any state. */
 a.button-vue,
@@ -628,6 +631,7 @@ a.cn-link-button-widget__button,
 a.cn-week-strip__item,
 a.cn-app-tile,
 a.cn-calendar-widget__list-join,
+a.cn-people-widget__initials,
 a.button-vue:hover,
 a.button:hover,
 a[role='button']:hover,
@@ -636,6 +640,7 @@ a.cn-link-button-widget__button:hover,
 a.cn-week-strip__item:hover,
 a.cn-app-tile:hover,
 a.cn-calendar-widget__list-join:hover,
+a.cn-people-widget__initials:hover,
 a.button-vue:visited,
 a.button:visited,
 a[role='button']:visited,
@@ -644,6 +649,7 @@ a.cn-link-button-widget__button:visited,
 a.cn-week-strip__item:visited,
 a.cn-app-tile:visited,
 a.cn-calendar-widget__list-join:visited,
+a.cn-people-widget__initials:visited,
 a.button-vue:focus,
 a.button:focus,
 a[role='button']:focus,
@@ -651,7 +657,8 @@ a.cn-banner-widget__action:focus,
 a.cn-link-button-widget__button:focus,
 a.cn-week-strip__item:focus,
 a.cn-app-tile:focus,
-a.cn-calendar-widget__list-join:focus {
+a.cn-calendar-widget__list-join:focus,
+a.cn-people-widget__initials:focus {
 	text-decoration: none !important;
 }
 
@@ -664,7 +671,7 @@ a:not(:where(.tile-widget)):not(:where(.tile-widget a)):not(:where(.button-vue))
 		:where(.cn-link-button-widget__button)
 	):not(:where(.cn-week-strip__item)):not(:where(.cn-app-tile)):not(
 		:where(.cn-calendar-widget__list-join)
-	) {
+	):not(:where(.cn-people-widget__initials)) {
 	color: var(--nldesign-component-link-color) !important;
 }
 
@@ -674,7 +681,7 @@ a:not(:where(.tile-widget)):not(:where(.tile-widget a)):not(:where(.button-vue))
 		:where(.cn-link-button-widget__button)
 	):not(:where(.cn-week-strip__item)):not(:where(.cn-app-tile)):not(
 		:where(.cn-calendar-widget__list-join)
-	):hover {
+	):not(:where(.cn-people-widget__initials)):hover {
 	color: var(--nldesign-component-link-hover-color) !important;
 }
 
@@ -684,7 +691,7 @@ a:not(:where(.tile-widget)):not(:where(.tile-widget a)):not(:where(.button-vue))
 		:where(.cn-link-button-widget__button)
 	):not(:where(.cn-week-strip__item)):not(:where(.cn-app-tile)):not(
 		:where(.cn-calendar-widget__list-join)
-	):visited {
+	):not(:where(.cn-people-widget__initials)):visited {
 	color: var(--nldesign-component-link-visited-color) !important;
 }
 
