@@ -449,8 +449,11 @@ body .cn-look-board {
 /* The other pins in the body ink (#343434), as the board draws them. The
    set gives the top bar petrol text, and `--color-main-text` resolves to
    that inside the bar (compdiff kvk-Header: Intranet, Pipelinq and Agenda
-   petrol), so the ink is named by its own token. */
-:root body:not(#x):not(#y) #header .thematiq-app-pins__pin[data-thematiq-pin]:not([aria-current='page']) {
+   petrol), so the ink is named by its own token. With top bar titles on,
+   the name is a span that NL Design's `#header *` rule paints in the header
+   colour (petrol, !important), so the span takes the ink as well. */
+:root body:not(#x):not(#y) #header .thematiq-app-pins__pin[data-thematiq-pin]:not([aria-current='page']),
+:root body:not(#x):not(#y) #header .thematiq-app-pins__pin[data-thematiq-pin]:not([aria-current='page']) > .thematiq-app-pins__name {
 	color: var(--kvk-basis-color-default-color-default) !important;
 }
 
