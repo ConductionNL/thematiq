@@ -613,7 +613,7 @@ class LayoutOptionsServiceTest extends TestCase {
 
 	/**
 	 * La Frankendesk wears the light layout with the hairline bar, the 264px
-	 * navigation and the soft entry, and no stripe: the hairline bar loads the
+	 * navigation and the rail entry, and no stripe: the hairline bar loads the
 	 * workplace bar first and its own differences right after it. The page
 	 * watermark (the Europe open source illustration on the ground) loads last.
 	 *
@@ -626,10 +626,10 @@ class LayoutOptionsServiceTest extends TestCase {
 		$this->assertSame(expected: 'light', actual: $resolved['workplaceLayout']);
 		$this->assertFalse(condition: $resolved['brandStripe']);
 		$this->assertSame(expected: 264, actual: $resolved['navigationWidth']);
-		$this->assertSame(expected: 'soft', actual: $resolved['navigationActiveStyle']);
+		$this->assertSame(expected: 'rail', actual: $resolved['navigationActiveStyle']);
 		$this->assertSame(expected: 'hairline', actual: $resolved['headerStyle']);
 		$this->assertSame(
-			expected: ['workplace-layout', 'header-workplace', 'header-hairline', 'navigation-width', 'navigation-active-soft', 'page-watermark'],
+			expected: ['workplace-layout', 'header-workplace', 'header-hairline', 'navigation-width', 'navigation-active-rail', 'page-watermark'],
 			actual: $this->service->stylesheets(tokenSet: 'frankendesk')
 		);
 	}//end testLaFrankendeskWearsTheHairlineBar()

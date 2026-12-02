@@ -558,6 +558,10 @@
 				'navigation-active-soft',
 				layout.navigationActiveStyle === 'soft',
 			)
+			setConditionalLayer(
+				'navigation-active-rail',
+				layout.navigationActiveStyle === 'rail',
+			)
 		}
 
 		/**

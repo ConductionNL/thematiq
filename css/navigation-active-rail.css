@@ -1,0 +1,45 @@
+/* SPDX-License-Identifier: EUPL-1.2
+   SPDX-FileCopyrightText: 2026 Conduction B.V.
+
+   The selected navigation entry as a RAIL (`navigation_active_style` =
+   `rail`): the entry on the primary's light tint, a straight 2px rail in the
+   primary along its inline start, the label bold in the primary. Square:
+   the tint and the rail have no corners.
+
+   Loaded only for that option (LayoutStylesheets::navigationStylesheets()),
+   so the default and the soft style are unchanged. Every colour is a token
+   with Nextcloud's own as fallback; the rail's width is
+   --thematiq-navigation-rail-width (2px by default). */
+#app-navigation .app-navigation-entry:not(.app-navigation-entry--legacy).active,
+#app-navigation-vue .app-navigation-entry:not(.app-navigation-entry--legacy).active,
+.app-navigation .app-navigation-entry:not(.app-navigation-entry--legacy).active {
+	position: relative;
+	border-radius: 0 !important;
+	background-color: var(
+		--nldesign-color-primary-light,
+		var(--color-primary-element-light)
+	) !important;
+	box-shadow: inset var(--thematiq-navigation-rail-width, 2px) 0 0 0
+		var(--nldesign-color-primary, var(--color-primary-element)) !important;
+}
+[dir='rtl'] #app-navigation .app-navigation-entry:not(.app-navigation-entry--legacy).active,
+[dir='rtl'] #app-navigation-vue .app-navigation-entry:not(.app-navigation-entry--legacy).active,
+[dir='rtl'] .app-navigation .app-navigation-entry:not(.app-navigation-entry--legacy).active {
+	box-shadow: inset calc(-1 * var(--thematiq-navigation-rail-width, 2px)) 0 0 0
+		var(--nldesign-color-primary, var(--color-primary-element)) !important;
+}
+#app-navigation .app-navigation-entry.active .app-navigation-entry-link,
+#app-navigation-vue .app-navigation-entry.active .app-navigation-entry-link,
+.app-navigation .app-navigation-entry.active .app-navigation-entry-link {
+	border-radius: 0 !important;
+	font-weight: 700;
+	color: var(
+		--nldesign-component-navigation-active-color,
+		var(--nldesign-color-primary, var(--color-primary-element))
+	) !important;
+}
+#app-navigation .app-navigation-entry.active::before,
+#app-navigation-vue .app-navigation-entry.active::before,
+.app-navigation .app-navigation-entry.active::before {
+	display: none !important;
+}

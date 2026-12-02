@@ -224,6 +224,10 @@ final class LayoutStylesheets {
 			$files[] = 'navigation-active-soft';
 		}
 
+		if ($resolved['navigationActiveStyle'] === LayoutOptionValues::ACTIVE_STYLE_RAIL) {
+			$files[] = 'navigation-active-rail';
+		}
+
 		return $files;
 	}//end navigationStylesheets()
 }//end class
