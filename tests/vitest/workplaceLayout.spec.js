@@ -436,7 +436,7 @@ describe('the layout stylesheets are off unless asked for', () => {
 		const systems = JSON.parse(read('design-systems.json'))
 		const listed = systems.flatMap((system) =>
 			(system.stylesheets || []).filter((sheet) =>
-				/workplace-layout|brand-stripe|navigation-width|navigation-active-soft|login-watermark-off/.test(
+				/workplace-layout|brand-stripe|navigation-width|navigation-active-soft|navigation-active-rail|login-watermark-off/.test(
 					sheet,
 				),
 			),

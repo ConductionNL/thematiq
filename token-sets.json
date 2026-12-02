@@ -965,7 +965,7 @@
 			"workplace_layout": "light",
 			"brand_stripe": false,
 			"navigation_width": 264,
-			"navigation_active_style": "soft",
+			"navigation_active_style": "rail",
 			"header_style": "hairline",
 			"page_watermark": "1"
 		},

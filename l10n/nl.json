@@ -1160,6 +1160,7 @@
         "The width of the app navigation, from 200 to 480. Leave it empty to follow the theme; a theme that names none keeps the width Nextcloud gives it.": "De breedte van de app-navigatie, van 200 tot 480. Laat het leeg om het thema te volgen; een thema dat geen breedte noemt houdt de breedte die Nextcloud geeft.",
         "Selected navigation entry": "Gekozen navigatie-item",
         "Soft tint with a bold label": "Zachte tint met een vet label",
+        "Light tint with a straight rail": "Lichte tint met een rechte balk",
         "The soft style draws the entry you are on as a light tint of the accent color, with the accent as its label. A theme without an accent uses its primary color.": "De zachte stijl tekent het item waar u bent als een lichte tint van de accentkleur, met het accent als label. Een thema zonder accent gebruikt zijn primaire kleur.",
         "Login watermark": "Watermerk op de inlogpagina",
         "The emblem a theme draws large and faint on the login page, with the light top bar. Off hides it; a theme that names no image shows none either way.": "Het beeldmerk dat een thema groot en licht op de inlogpagina tekent, bij de lichte bovenbalk. Uit verbergt het; een thema dat geen afbeelding noemt toont er sowieso geen.",

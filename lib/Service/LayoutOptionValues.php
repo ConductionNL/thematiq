@@ -118,6 +118,14 @@ final class LayoutOptionValues {
 	public const ACTIVE_STYLE_SOFT = 'soft';
 
 	/**
+	 * The selected entry on the primary's light tint, a straight 2px rail in
+	 * the primary along its inline start and the primary as its bold label.
+	 *
+	 * @var string
+	 */
+	public const ACTIVE_STYLE_RAIL = 'rail';
+
+	/**
 	 * The stripe on the top bar and along the top of the login card: how it
 	 * has always been drawn.
 	 *
@@ -235,7 +243,7 @@ final class LayoutOptionValues {
 	public const VALUES = [
 		LayoutOptionsService::WORKPLACE_LAYOUT_KEY => LayoutOptionsService::LAYOUTS,
 		LayoutOptionsService::BRAND_STRIPE_KEY => ['1', '0'],
-		self::NAVIGATION_ACTIVE_STYLE_KEY => [self::ACTIVE_STYLE_DEFAULT, self::ACTIVE_STYLE_SOFT],
+		self::NAVIGATION_ACTIVE_STYLE_KEY => [self::ACTIVE_STYLE_DEFAULT, self::ACTIVE_STYLE_SOFT, self::ACTIVE_STYLE_RAIL],
 		self::BRAND_STRIPE_PLACEMENT_KEY => [self::PLACEMENT_HEADER_AND_LOGIN, self::PLACEMENT_HEADER, self::PLACEMENT_LOGIN],
 		self::BRAND_STRIPE_EDGE_KEY => [self::EDGE_BOTTOM, self::EDGE_TOP],
 		self::LOGIN_WATERMARK_KEY => ['1', '0'],
