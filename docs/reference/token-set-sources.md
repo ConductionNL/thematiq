@@ -36,7 +36,7 @@ These are hand-authored. Each one is Conduction's own design, so nobody publishe
 | `vaartveld` | A fictional school in Zuiddrecht. |
 | `esdoornveen` | A fictional school in Zuiddrecht. |
 | `warmtepompacademie` | A fictional school in Zuiddrecht. |
-| `warmtewerk` | Warmtewerk Zuiddrecht, a fictional installation company in Zuiddrecht: the business setup of the workspace-demo. Conduction designed its palette, mark and sun line (identity.conduction.nl/screens, set warmtewerk). |
+| `zuidwaard` | Zuidwaard Installatietechniek, a fictional installation company in Zuiddrecht: the business setup of the workspace-demo. Conduction designed its palette, mark and sun line (identity.conduction.nl/screens, set zuidwaard). |
 | `example-gemeente` | A fictional organisation. The palette comes from the approved portal design mockups, through `scripts/brands/example-gemeente.json`. |
 | `example-basisschool` | A fictional organisation, generated from `scripts/brands/example-basisschool.json`. |
 | `example-voortgezet` | A fictional organisation, generated from `scripts/brands/example-voortgezet.json`. |

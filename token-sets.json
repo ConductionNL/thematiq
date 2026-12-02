@@ -2383,16 +2383,16 @@
 		}
 	},
 	{
-		"id": "warmtewerk",
-		"name": "Warmtewerk Zuiddrecht",
+		"id": "zuidwaard",
+		"name": "Zuidwaard Installatietechniek",
 		"description": "An installation company (heat pumps, solar panels, maintenance) in the demo town of Zuiddrecht, which does not exist: the business setup of the workspace-demo. Navy #243B6B for actions, sun orange #F28C28 as the accent, Source Sans 3. A light workplace with the sun line, a quarter orange and three quarters navy, along the top of the bar and the login card. Unrestricted.",
 		"design_system": "nldesign",
 		"theming": {
 			"primary_color": "#243B6B",
 			"background_color": "#F5F6F8",
-			"logo": "img/logos/warmtewerk.svg",
-			"logo_dark": "img/logos/warmtewerk-dark.svg",
-			"favicon": "img/logos/warmtewerk-emblem.svg"
+			"logo": "img/logos/zuidwaard.svg",
+			"logo_dark": "img/logos/zuidwaard-dark.svg",
+			"favicon": "img/logos/zuidwaard-emblem.svg"
 		},
 		"layout": {
 			"workplace_layout": "light",
@@ -2408,8 +2408,8 @@
 				"en": "Sign in to the workplace"
 			},
 			"subtitle": {
-				"nl": "Voor medewerkers van Warmtewerk Zuiddrecht. Log in met je bedrijfsaccount, dan sta je direct op je startpagina.",
-				"en": "For employees of Warmtewerk Zuiddrecht. Sign in with your company account and you land straight on your start page."
+				"nl": "Voor medewerkers van Zuidwaard Installatietechniek. Log in met je bedrijfsaccount, dan sta je direct op je startpagina.",
+				"en": "For employees of Zuidwaard Installatietechniek. Sign in with your company account and you land straight on your start page."
 			},
 			"sso_label": {
 				"nl": "Inloggen met je bedrijfsaccount",
@@ -2444,8 +2444,8 @@
 				"en": "or"
 			},
 			"footer": {
-				"nl": "Warmtewerk Zuiddrecht · werkplek op Nextcloud",
-				"en": "Warmtewerk Zuiddrecht · workplace on Nextcloud"
+				"nl": "Zuidwaard Installatietechniek · werkplek op Nextcloud",
+				"en": "Zuidwaard Installatietechniek · workplace on Nextcloud"
 			},
 			"footer_link_label": {
 				"nl": "Storing melden als klant",
@@ -2641,8 +2641,8 @@
 						{
 							"id": "portaliq",
 							"description": {
-								"nl": "Mijn Warmtewerk, het klantportaal",
-								"en": "Mijn Warmtewerk, the client portal"
+								"nl": "Mijn Zuidwaard, het klantportaal",
+								"en": "Mijn Zuidwaard, the client portal"
 							}
 						},
 						{
@@ -2739,6 +2739,6 @@
 				"en": "Manage apps"
 			}
 		},
-		"note": "Conduction's own design for the fictitious installation company of the workspace-demo business setup (2 December 2026), drawn first on identity.conduction.nl/screens (set warmtewerk). Nothing is borrowed from a real company: the name, the mark (the sun under a roof), the palette and the sun line are invented for the demo. Source Sans 3 is bundled under the OFL."
+		"note": "Conduction's own design for the fictitious installation company of the workspace-demo business setup (2 December 2026), drawn first on identity.conduction.nl/screens (set zuidwaard). Nothing is borrowed from a real company: the name, the mark (the sun under a roof), the palette and the sun line are invented for the demo. Source Sans 3 is bundled under the OFL."
 	}
 ]

@@ -475,9 +475,9 @@ class SetLogoReachTest extends TestCase {
 				'frankendesk-emblem-grey.svg',
 				'vaartveld-emblem-grey.svg',
 				'warmtepompacademie-emblem-grey.svg',
-				'warmtewerk-emblem-grey.svg',
 				'wilgenboom-emblem-grey.svg',
 				'zuiddrecht-emblem-grey.svg',
+				'zuidwaard-emblem-grey.svg',
 			],
 			actual: $emblems
 		);
