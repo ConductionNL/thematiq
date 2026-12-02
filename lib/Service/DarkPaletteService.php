@@ -95,12 +95,17 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	 * Version 9 repairs the body text against the selected navigation entry's
 	 * wash, at rest and hovered (see {@see self::WASH_PATTERN}, thematiq#1051).
 	 *
+	 * Version 10 also scopes both blocks to `:root` (see
+	 * {@see self::ROOT_SYSTEM_DARK}), repairs the hero type against a hero
+	 * ground the set names, the footer text on the footer's bottom band, and
+	 * the primary's hover fill under the primary's text.
+	 *
 	 * The action colour (see {@see self::ACTION_TOKENS}) came without a new
 	 * version: it changes the output only for a set that declares one, and no
 	 * set did when it was added, so every existing file is still what this
 	 * version writes.
 	 */
-	public const GENERATOR_VERSION = 9;
+	public const GENERATOR_VERSION = 10;
 
 	/**
 	 * The optional action colour of a set: the main button apart from the
@@ -126,7 +131,26 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	 * navigation. NcAppNavigationItem draws a selected entry that way since
 	 * Nextcloud 34, with the label in `--color-main-text`.
 	 */
-	private const WASH_PATTERN = '/^color-mix\(in srgb, var\((--[A-Za-z0-9_-]+)\) (\d+)%, transparent\)$/';
+	private const WASH_PATTERN = '/^color-mix\(in srgb, var\((--[A-Za-z0-9_-]+)\) (\d+)%, (transparent|#[0-9A-Fa-f]{6})\)$/';
+
+	/**
+	 * The `:root` twin of the system-dark `body` scope.
+	 *
+	 * An alias resolves where it is declared: `public-bridge.css` maps the
+	 * component roles on `:root` (`--utrecht-document-background-color:
+	 * var(--nldesign-color-background)`), so dark values declared on `body`
+	 * alone never reach them. Nextcloud puts the theme choice on `body`, so
+	 * `:root` asks for it through `:has()`. Wrapped in the forgiving `:is()`,
+	 * a browser without `:has()` drops only this selector and keeps the
+	 * `body` one beside it.
+	 */
+	private const ROOT_SYSTEM_DARK = ':root:is(:not(:has(> body:is([data-theme-light], [data-theme-dark], '
+		. '[data-theme-light-highcontrast], [data-theme-dark-highcontrast]))))';
+
+	/**
+	 * The `:root` twin of the explicit dark choice (see {@see self::ROOT_SYSTEM_DARK}).
+	 */
+	private const ROOT_CHOSEN_DARK = ':root:is(:has(> body[data-theme-dark]), :has(> body[data-themes*=dark]))';
 
 	/**
 	 * The guaranteed-passing near-white snap value (matches NC's own dark
@@ -424,13 +448,32 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 			// The hero band paints the primary colour and names its own
 			// foregrounds (css/public-bridge.css): La Frankendesk's title
 			// derived to #9e9e9e on a #9c99d7 fill, 1.01:1 (thematiq#1021).
+			// A set that names a hero ground of its own (zuiddrecht's light
+			// hero) paints the hero there instead: its #111 type derived on
+			// the primary sat at 1.1:1 on the darkened ground.
 			'fg' => '--nldesign-hero-title-color',
-			'bg' => '--nldesign-color-primary',
+			'bg' => 'var(--nldesign-hero-background-color, var(--nldesign-color-primary))',
 			'threshold' => 4.5,
 		],
 		[
 			'fg' => '--nldesign-hero-body-color',
-			'bg' => '--nldesign-color-primary',
+			'bg' => 'var(--nldesign-hero-background-color, var(--nldesign-color-primary))',
+			'threshold' => 4.5,
+		],
+		[
+			// The footer's bottom band, which public-bridge.css paints as the
+			// footer ground mixed 80% with black.
+			'fg' => '--nldesign-color-footer-text',
+			'bg' => 'color-mix(in srgb, var(--nldesign-color-footer-background) 80%, #000000)',
+			'threshold' => 4.5,
+		],
+		[
+			// The primary's text on its hover fill. The fill is the side
+			// repaired: a primary repaired against its light wash takes dark
+			// text, and a hover kept from the light set (zuiddrecht #234a78)
+			// then read 2.2:1 under it.
+			'fg' => '--nldesign-color-primary-hover',
+			'bg' => '--nldesign-color-primary-text',
 			'threshold' => 4.5,
 		],
 		[
@@ -1476,7 +1519,16 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	private function pairBackground(array $declarations, string $token): ?string {
 		$wash = [];
 		if (preg_match(self::WASH_PATTERN, $token, $wash) === 1) {
-			return $this->washOver(declarations: $declarations, token: $wash[1], percent: (int)$wash[2]);
+			return $this->washOver(declarations: $declarations, token: $wash[1], percent: (int)$wash[2], under: $wash[3]);
+		}
+
+		if (str_starts_with($token, 'var(') === true) {
+			$resolved = $this->resolveAlias(value: $token, declarations: $declarations);
+			if (str_starts_with($resolved, 'var(') === true) {
+				return null;
+			}
+
+			return $resolved;
 		}
 
 		return $this->declaredBackground(declarations: $declarations, token: $token);
@@ -1518,29 +1570,35 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	}//end isTransparent()
 
 	/**
-	 * The colour a share of a token paints over Nextcloud's dark navigation.
+	 * The colour a share of a token paints over what lies under it:
+	 * Nextcloud's dark navigation for `transparent`, else the colour named.
 	 *
 	 * @param array<string, string> $declarations The dark declarations.
 	 * @param string $token The washed token.
 	 * @param int $percent Its share, 0 to 100.
+	 * @param string $under `transparent` or a hex colour.
 	 *
 	 * @return string|null The composited hex, or null when the token is absent or not a colour.
 	 *
 	 * @spec openspec/specs/dark-mode/spec.md
 	 */
-	private function washOver(array $declarations, string $token, int $percent): ?string {
+	private function washOver(array $declarations, string $token, int $percent, string $under = 'transparent'): ?string {
 		$value = ($declarations[$token] ?? null);
 		if ($value === null) {
 			return null;
 		}
 
 		$top = $this->contrast->parseColor(value: $value);
-		$under = $this->contrast->parseColor(value: self::NEXTCLOUD_DARK_MAIN_BACKGROUND);
-		if ($top === null || $under === null) {
+		if ($this->isTransparent(value: $under) === true) {
+			$under = self::NEXTCLOUD_DARK_MAIN_BACKGROUND;
+		}
+
+		$ground = $this->contrast->parseColor(value: $under);
+		if ($top === null || $ground === null) {
 			return null;
 		}
 
-		return $this->blend(top: $top, under: $under, share: ($percent / 100));
+		return $this->blend(top: $top, under: $ground, share: ($percent / 100));
 	}//end washOver()
 
 	/**
@@ -1911,7 +1969,9 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	 * Render the dual-scoped dark CSS file: a `@media (prefers-color-scheme:
 	 * dark)` block excluding any explicit theme choice (auto theme + anonymous
 	 * pages), and an unconditional `body[data-theme-dark], body[data-themes*=dark]`
-	 * block for an explicit dark choice. Exact selector shape verified against
+	 * block for an explicit dark choice. Each block also applies on `:root`
+	 * under the same condition (see {@see self::ROOT_SYSTEM_DARK}), so an alias
+	 * declared on `:root`, such as the public bridge's roles, resolves dark. Exact selector shape verified against
 	 * the NC 34 server checkout (design.md §1/§2).
 	 *
 	 * @param string $setId The token set id.
@@ -1927,7 +1987,8 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 		$lines[] = '/* GENERATED by nldesign DarkPaletteService v' . self::GENERATOR_VERSION
 			. ' from tokens/' . $setId . '.css (' . $sourceHash . ') — do not edit */';
 		$lines[] = '@media (prefers-color-scheme: dark) {';
-		$lines[] = '	body:not([data-theme-light]):not([data-theme-dark]):not([data-theme-light-highcontrast]):not([data-theme-dark-highcontrast]) {';
+		$lines[] = '	body:not([data-theme-light]):not([data-theme-dark]):not([data-theme-light-highcontrast]):not([data-theme-dark-highcontrast]),';
+		$lines[] = '	' . self::ROOT_SYSTEM_DARK . ' {';
 
 		foreach ($declarations as $token => $value) {
 			$lines[] = '		' . $token . ': ' . $value . ';';
@@ -1936,7 +1997,8 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 		$lines[] = '	}';
 		$lines[] = '}';
 		$lines[] = 'body[data-theme-dark],';
-		$lines[] = 'body[data-themes*=dark] {';
+		$lines[] = 'body[data-themes*=dark],';
+		$lines[] = self::ROOT_CHOSEN_DARK . ' {';
 
 		foreach ($declarations as $token => $value) {
 			$lines[] = '	' . $token . ': ' . $value . ';';

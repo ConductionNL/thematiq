@@ -17,7 +17,8 @@
  * the user chose no explicit theme, and an explicit dark choice, which includes
  * Nextcloud's dark-highcontrast theme (`data-themes` contains `dark`). */
 @media (prefers-color-scheme: dark) {
-	body:not([data-theme-light]):not([data-theme-dark]):not([data-theme-light-highcontrast]):not([data-theme-dark-highcontrast]) {
+	body:not([data-theme-light]):not([data-theme-dark]):not([data-theme-light-highcontrast]):not([data-theme-dark-highcontrast]),
+	:root:is(:not(:has(> body:is([data-theme-light], [data-theme-dark], [data-theme-light-highcontrast], [data-theme-dark-highcontrast])))) {
 		--nldesign-color-background: #000000;
 		--nldesign-color-background-dark: #333333;
 		--nldesign-color-background-darker: #4d4d4d;
@@ -51,7 +52,8 @@
 	}
 }
 body[data-theme-dark],
-body[data-themes*=dark] {
+body[data-themes*=dark],
+:root:is(:has(> body[data-theme-dark]), :has(> body[data-themes*=dark])) {
 	--nldesign-color-background: #000000;
 	--nldesign-color-background-dark: #333333;
 	--nldesign-color-background-darker: #4d4d4d;

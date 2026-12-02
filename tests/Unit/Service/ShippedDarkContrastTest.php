@@ -252,7 +252,7 @@ class ShippedDarkContrastTest extends TestCase {
 		$this->assertSame(
 			expected: 1,
 			actual: preg_match(
-				'/@media \(prefers-color-scheme: dark\) \{\s*body:not\(\[data-theme-light\]\):not\(\[data-theme-dark\]\):not\(\[data-theme-light-highcontrast\]\):not\(\[data-theme-dark-highcontrast\]\) \{([^}]*)\}\s*\}/',
+				'/@media \(prefers-color-scheme: dark\) \{\s*body:not\(\[data-theme-light\]\):not\(\[data-theme-dark\]\):not\(\[data-theme-light-highcontrast\]\):not\(\[data-theme-dark-highcontrast\]\)[^{]*\{([^}]*)\}\s*\}/',
 				$css,
 				$media
 			),
@@ -261,7 +261,7 @@ class ShippedDarkContrastTest extends TestCase {
 		$explicit = [];
 		$this->assertSame(
 			expected: 1,
-			actual: preg_match('/body\[data-theme-dark\],\s*body\[data-themes\*=dark\] \{([^}]*)\}/', $css, $explicit),
+			actual: preg_match('/body\[data-theme-dark\],\s*body\[data-themes\*=dark\][^{]*\{([^}]*)\}/', $css, $explicit),
 			message: $setId . ': no explicit dark scope'
 		);
 
