@@ -696,6 +696,16 @@ body .cn-look-board {
 	color: var(--kvk-basis-color-default-color-subtle) !important;
 }
 
+/* "Mijn weergaven" is a plain caption on the board (kvk/Sidebar), without
+   the library's pencil to the user settings. The views stay managed where
+   they are made: the Filters tab of every list. */
+:is(#content, #content-vue)
+	#app-navigation-vue
+	.app-navigation-caption[data-testid='cn-nav-caption-saved-views-caption']
+	.app-navigation-caption__actions {
+	display: none !important;
+}
+
 /* THE TOP BAR'S END (board kvk/Header, second part), measured with ds=kvk:
 
      the bar            75px: the 6px band, a 68px row and the 1px rule
@@ -1037,10 +1047,23 @@ html {
 	font-weight: 500 !important;
 }
 
+/* The board's panel is a column with 14px between its blocks (title row,
+   apps, systems heading, systems, footer); here they share one grid with a
+   10px row gap, so each block adds the 4px difference itself. The section
+   heading keeps the board's 6px above its rule: 10px here. Its notes are
+   set at the line height the board draws them (normal, not 1.5). */
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__title-row {
+	margin-block-end: 4px;
+}
+
 :root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__heading {
-	margin-block-start: 6px;
+	margin-block: 10px 4px;
 	padding-block-start: 14px;
 	border-top: 1px solid var(--kvk-basis-color-default-border-subtle);
+}
+
+:root body:not(#body-login) .app-menu__popover-base :is(.thematiq-app-menu__title-hint, .thematiq-app-menu__note, .thematiq-app-menu__count, .thematiq-app-menu__settings) {
+	line-height: normal;
 }
 
 :root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.thematiq-app-menu__external .app-item__circle svg {
@@ -1067,7 +1090,7 @@ html {
 }
 
 :root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__footer {
-	margin-block-start: 6px;
+	margin-block-start: 4px;
 	padding-block-start: 12px;
 	border-top: 1px solid var(--kvk-basis-color-default-border-subtle);
 	font-size: 14px;
