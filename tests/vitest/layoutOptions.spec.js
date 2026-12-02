@@ -101,6 +101,44 @@ describe('navigation width', () => {
 	})
 })
 
+describe('the selected navigation entry: light tint with a straight rail', () => {
+	const sheet = rules('css/navigation-active-rail.css')
+
+	it('tints the entry with the primary tint and draws the rail inset, square', () => {
+		const entry = sheet.find(
+			(rule) => 'background-color' in rule.decls && !/rtl/.test(rule.selector),
+		)
+		expect(entry.decls['background-color'].value).toBe(
+			'var( --nldesign-color-primary-light, var(--color-primary-element-light) )',
+		)
+		expect(entry.decls['box-shadow'].value).toBe(
+			'inset var(--thematiq-navigation-rail-width, 2px) 0 0 0 var(--nldesign-color-primary, var(--color-primary-element))',
+		)
+		expect(entry.decls['border-radius'].value).toBe('0')
+	})
+
+	it('mirrors the rail for right-to-left pages', () => {
+		const rtl = sheet.find((rule) => /\[dir='rtl'\]/.test(rule.selector))
+		expect(rtl.decls['box-shadow'].value).toMatch(/^inset calc\(-1 \* /)
+	})
+
+	it('labels it in the primary, in 700', () => {
+		const link = sheet.find((rule) => 'font-weight' in rule.decls)
+		expect(link.decls['font-weight'].value).toBe('700')
+		expect(link.decls.color.value).toBe(
+			'var( --nldesign-component-navigation-active-color, var(--nldesign-color-primary, var(--color-primary-element)) )',
+		)
+	})
+
+	it('writes no colour literal', () => {
+		const withoutComments = read('css/navigation-active-rail.css').replace(
+			/\/\*[\s\S]*?\*\//g,
+			'',
+		)
+		expect(withoutComments).not.toMatch(/:\s*#[0-9a-f]{3,8}\b/i)
+	})
+})
+
 describe('the selected navigation entry: soft tint with a bold label', () => {
 	const sheet = rules('css/navigation-active-soft.css')
 
@@ -308,7 +346,7 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 		const systems = JSON.parse(read('design-systems.json'))
 		const listed = systems.flatMap((system) =>
 			(system.stylesheets || []).filter((sheet) =>
-				/navigation-width|navigation-active-soft|brand-stripe-(header|login)-only|brand-stripe-top|login-watermark-off|header-workplace|header-hairline|header-bar-logo/.test(
+				/navigation-width|navigation-active-soft|navigation-active-rail|brand-stripe-(header|login)-only|brand-stripe-top|login-watermark-off|header-workplace|header-hairline|header-bar-logo/.test(
 					sheet,
 				),
 			),
@@ -339,7 +377,7 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 					workplace_layout: 'light',
 					brand_stripe: false,
 					navigation_width: 264,
-					navigation_active_style: 'soft',
+					navigation_active_style: 'rail',
 					header_style: 'hairline',
 					page_watermark: '1',
 				},

@@ -7,7 +7,7 @@
  * in css/token-overrides/frankendesk.css.
  *
  * - The set wears the light workplace with the hairline bar, a 264px
- *   navigation with the soft entry, and no stripe.
+ *   navigation with the rail entry, and no stripe.
  * - Its login copy relabels the SSO button, adds the "via Keycloak" line and
  *   lists the six parts of the workplace, in Dutch and in English.
  * - Every text and background pair the override file introduces reaches
@@ -115,12 +115,12 @@ const EDGES = [
 ]
 
 describe('La Frankendesk wears its boards', () => {
-	it('names the light workplace, the hairline bar, a 264px navigation, the soft entry and the page watermark', () => {
+	it('names the light workplace, the hairline bar, a 264px navigation, the rail entry and the page watermark', () => {
 		expect(ENTRY.layout).toEqual({
 			workplace_layout: 'light',
 			brand_stripe: false,
 			navigation_width: 264,
-			navigation_active_style: 'soft',
+			navigation_active_style: 'rail',
 			header_style: 'hairline',
 			page_watermark: '1',
 		})

@@ -49,6 +49,17 @@ class LayoutOptionValuesTest extends TestCase {
 	}//end testWhatEachOptionAccepts()
 
 	/**
+	 * The rail style is a value of the selected-entry option, and of no other.
+	 *
+	 * @return void
+	 */
+	public function testTheRailIsASelectedEntryStyle(): void {
+		$key = LayoutOptionValues::NAVIGATION_ACTIVE_STYLE_KEY;
+		$this->assertSame(expected: 'rail', actual: LayoutOptionValues::accepted(key: $key, value: 'rail'));
+		$this->assertNull(actual: LayoutOptionValues::accepted(key: LayoutOptionValues::HEADER_STYLE_KEY, value: 'rail'));
+	}//end testTheRailIsASelectedEntryStyle()
+
+	/**
 	 * A bundle's layout options: absent, not an object, and each value checked.
 	 *
 	 * @return void
