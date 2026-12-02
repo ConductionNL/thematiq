@@ -164,6 +164,27 @@ describe('pinned apps in the top bar', () => {
 		).toBe('page')
 	})
 
+	it('takes the current mark off the open app on a page that names itself, only when the sheets ask', async () => {
+		page()
+		installState({ labels: LABELS, order: [], pins: ['files', 'deck'] })
+		await loadScript()
+		const current = () =>
+			bar().querySelector('[data-thematiq-pin="files"]').getAttribute('aria-current')
+
+		document.documentElement.setAttribute('data-page-name', 'Dashboard')
+		await tick()
+		expect(current()).toBe('page')
+
+		bar().style.setProperty('--thematiq-pin-current-on-named-page', 'none')
+		document.documentElement.setAttribute('data-page-name', 'Mijn dashboard')
+		await tick()
+		expect(current()).toBeNull()
+
+		document.documentElement.removeAttribute('data-page-name')
+		await tick()
+		expect(current()).toBe('page')
+	})
+
 	it('hides the bar without pins', async () => {
 		page()
 		installState({ labels: LABELS, order: [], pins: [] })

@@ -174,4 +174,28 @@ describe('the search placeholder', () => {
 		document.dispatchEvent(new Event('DOMContentLoaded'))
 		expect(label()).toBe(WORDS)
 	})
+	it('shows a page entry on a page whose address starts with its key, and follows the address', async () => {
+		global.OCP = {
+			InitialState: {
+				loadState: (app, key, fallback) => {
+					if (key === 'search-placeholder') {
+						return 'Zoek op het intranet'
+					}
+					if (key === 'search-placeholder-pages') {
+						return { '/apps/launchpad/dashboards/': 'Zoek in alle apps', '/apps/launchpad/': 'te kort' }
+					}
+					return fallback
+				},
+			},
+		}
+		window.history.pushState({}, '', '/index.php/apps/launchpad/dashboards/abc')
+		await loadScript()
+		expect(placeholder()).toBe('Zoek in alle apps')
+
+		window.history.pushState({}, '', '/apps/files/')
+		document.body.appendChild(document.createElement('span'))
+		await flush()
+		expect(placeholder()).toBe('Zoek op het intranet')
+		window.history.pushState({}, '', '/')
+	})
 })

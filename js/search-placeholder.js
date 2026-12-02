@@ -64,6 +64,42 @@
 	}
 
 	/**
+	 * The words for a page: the entry whose key starts its address (longest
+	 * key first; `/index.php` and the web root are not part of the address),
+	 * else the app's words.
+	 *
+	 * @param {string} pathname The page's path.
+	 * @param {string} text The app's words, or ''.
+	 * @param {object} pages Address prefix to words.
+	 * @return {string} The words, or '' when there are none.
+	 * @spec openspec/changes/named-page-chrome/specs/workplace-layout/spec.md
+	 */
+	function wordsFor(pathname, text, pages) {
+		var path = typeof pathname === 'string' ? pathname : ''
+		var root = window.OC && typeof OC.webroot === 'string' ? OC.webroot : ''
+		if (root !== '' && path.indexOf(root) === 0) {
+			path = path.slice(root.length)
+		}
+		if (path.indexOf('/index.php/') === 0) {
+			path = path.slice('/index.php'.length)
+		}
+		var best = ''
+		Object.keys(pages).forEach(function (key) {
+			var words = pages[key]
+			if (
+				typeof words === 'string'
+				&& words.trim() !== ''
+				&& key.charAt(0) === '/'
+				&& path.indexOf(key) === 0
+				&& key.length > best.length
+			) {
+				best = key
+			}
+		})
+		return best !== '' ? pages[best].trim() : text
+	}
+
+	/**
 	 * Read the words and keep them in the search field.
 	 *
 	 * @return {void}
@@ -79,22 +115,32 @@
 		}
 
 		var text = ''
+		var pages = {}
 		try {
 			text = OCP.InitialState.loadState('thematiq', 'search-placeholder', '')
+			pages = OCP.InitialState.loadState('thematiq', 'search-placeholder-pages', {})
 		} catch (e) {
 			return
 		}
-		if (typeof text !== 'string' || text.trim() === '') {
-			return
-		}
-		text = text.trim()
+		text = typeof text === 'string' ? text.trim() : ''
+		pages = pages && typeof pages === 'object' && !Array.isArray(pages) ? pages : {}
 
-		apply(text)
+		var current = function () {
+			return wordsFor(window.location.pathname, text, pages)
+		}
+		if (current() !== '') {
+			apply(current())
+		}
 		// The search mounts after this script and opens its dialog later:
 		// watch the page and replace Nextcloud's words wherever they appear.
+		// The address is read each time: a single-page app moves between
+		// pages without a reload.
 		if (typeof MutationObserver === 'function') {
 			new MutationObserver(function () {
-				apply(text)
+				var words = current()
+				if (words !== '') {
+					apply(words)
+				}
 			}).observe(document.body, {
 				childList: true,
 				subtree: true,
