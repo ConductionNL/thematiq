@@ -273,7 +273,7 @@ PHP/template and other non-Vue consumers.
 These URLs only resolve while the nldesign app is enabled. Consumers must ship a fallback
 icon or declare a dependency on `nldesign`.
 
-## Logos (63 total)
+## Logos (64 total)
 
 Available in: `img/logos/`. Static, checked-in huisstijl assets tied to token sets
 (`token-sets.json` `theming.logo` entries) — organisation marks displayed as that
@@ -301,6 +301,7 @@ organisation's own identity on that organisation's own instance. **Not build out
 - example-voortgezet
 - frankendesk-dark
 - frankendesk-emblem-grey
+- frankendesk-emblem-white
 - frankendesk-emblem
 - frankendesk
 - ggd-amsterdam

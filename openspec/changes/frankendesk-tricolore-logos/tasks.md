@@ -1,0 +1,3 @@
+- [x] v2 logos copied, dark cut-outs as masks
+- [x] White emblem on the dark bar, emblem 34x30
+- [x] Counts and tests

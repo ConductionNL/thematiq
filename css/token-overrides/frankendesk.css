@@ -252,6 +252,9 @@
 		--frankendesk-workplace-seam: var(--frankendesk-workplace-line);
 		--frankendesk-workplace-nav-seam: var(--frankendesk-workplace-line);
 		--frankendesk-workplace-soft: #272747;
+		/* The emblem for a dark surface (v2 emblem-wit): the light emblem's
+		 * bleu frame vanishes on the dark bar. Relative to this sheet. */
+		--frankendesk-workplace-emblem: url('../../img/logos/frankendesk-emblem-white.svg');
 		--frankendesk-workplace-band-blue: #8585f6;
 		--frankendesk-workplace-band-red: #f95c5e;
 		--frankendesk-workplace-button: #8585f6;
@@ -322,6 +325,7 @@
 	--frankendesk-workplace-seam: var(--frankendesk-workplace-line);
 	--frankendesk-workplace-nav-seam: var(--frankendesk-workplace-line);
 	--frankendesk-workplace-soft: #272747;
+	--frankendesk-workplace-emblem: url('../../img/logos/frankendesk-emblem-white.svg');
 	--frankendesk-workplace-band-blue: #8585f6;
 	--frankendesk-workplace-band-red: #f95c5e;
 	--frankendesk-workplace-button: #8585f6;
@@ -591,14 +595,14 @@
 	color: var(--frankendesk-workplace-link);
 }
 
-/* Focus, La Suite's ring on every link, button and field of every page (the
- * boards' :focus-visible): no outline, a 1px gap in the card colour and a
- * 3px ring in the link colour around it. */
+/* Focus (v2, the DSFR focus): on every link, button and field of every page
+ * ONE 2px ring in #0a76f6 with a 2px gap in the card colour, the same in both
+ * schemes. No outline. */
 :root body :is(a, button, input, select, textarea, [tabindex]):focus-visible {
 	outline: none !important;
 	box-shadow:
-		0 0 0 1px var(--frankendesk-workplace-card),
-		0 0 0 4px var(--frankendesk-workplace-link) !important;
+		0 0 0 2px var(--frankendesk-workplace-card),
+		0 0 0 4px var(--nldesign-focus-ring-color, #0a76f6) !important;
 }
 
 /* ---------------------------------------------------------------- */
@@ -905,8 +909,11 @@
  * ("La Frankendesk"), not the slogan: the small line over the app's name is
  * the workplace's name now the logo no longer spells it. */
 :root body:not(#body-login) #header a.thematiq-brand::before {
-	width: 33px;
-	background-image: var(--nldesign-emblem-url, var(--nldesign-logo-url, none));
+	width: 34px;
+	background-image: var(
+		--frankendesk-workplace-emblem,
+		var(--nldesign-emblem-url, var(--nldesign-logo-url, none))
+	);
 }
 
 /* The organisation 12px and the app's name 17px semibold, as the hairline
@@ -1022,17 +1029,17 @@ html {
 	letter-spacing: -0.01em;
 }
 
-/* The table as the board draws it (.f-th, .f-td): La Suite's data grid head,
- * 12px medium in the text colour with no fill of its own, under a 1px line;
+/* The table as the board draws it (.f-th, .f-td): the v2 data grid head,
+ * 12px bold in the text colour with no fill of its own, on a 1px dark line;
  * cells 12px 14px, each row under a 1px rule in the hover grey, the hover grey
  * behind the row under the pointer; the row title medium. */
 #content #app-content-vue .cn-data-table thead th {
 	padding: 10px 14px !important;
-	border-bottom: 1px solid var(--frankendesk-workplace-line) !important;
+	border-bottom: 1px solid var(--frankendesk-workplace-field-edge) !important;
 	background-color: transparent !important;
 	color: var(--frankendesk-workplace-text) !important;
 	font-size: 12px !important;
-	font-weight: 500 !important;
+	font-weight: 700 !important;
 }
 
 #content #app-content-vue .cn-data-table tbody tr:hover > td {
@@ -1381,7 +1388,7 @@ html {
  * thematiq-brand rules do not reach: compdiff measured the square emblem
  * (37px), the name 18px bold and the organisation 13px on Dossiq's cases list.
  * Board Header (design-system #1295) after Ruben's 2 Dec 2026 change: the
- * emblem alone, 30px high (33px wide at the mark's 114:104), 14px to the
+ * emblem alone, 30px high (34px wide at the mark's 136:120), 14px to the
  * workplace's name (12px, subtle) over the app's name (17px semibold), then
  * the block's own divider. */
 :root body:not(#body-login) #header .cn-brand-bar__emblem {
@@ -1396,9 +1403,12 @@ html {
 :root body:not(#body-login) #header .cn-brand-bar__brand::before {
 	content: '';
 	flex: none;
-	width: 33px;
+	width: 34px;
 	height: 30px;
-	background-image: var(--nldesign-emblem-url, var(--nldesign-logo-url, var(--image-logo, none)));
+	background-image: var(
+		--frankendesk-workplace-emblem,
+		var(--nldesign-emblem-url, var(--nldesign-logo-url, var(--image-logo, none)))
+	);
 	background-repeat: no-repeat;
 	background-position: left center;
 	background-size: contain;
@@ -1533,7 +1543,7 @@ html {
 	height: 44px;
 	margin: 0;
 	border-radius: 0;
-	background: var(--frankendesk-workplace-active);
+	background: var(--frankendesk-workplace-soft);
 	color: var(--frankendesk-workplace-link);
 }
 

@@ -505,8 +505,8 @@ describe('the La Frankendesk header parts', () => {
 
 	it('draws the emblem alone and keeps the theming name in the caption', () => {
 		const logo = decls('#header a.thematiq-brand::before')
-		expect(logo.width).toBe('33px')
-		expect(logo['background-image']).toMatch(/^var\(--nldesign-emblem-url,/)
+		expect(logo.width).toBe('34px')
+		expect(logo['background-image'].replace(/\s+/g, ' ')).toMatch(/^var\( --frankendesk-workplace-emblem, var\(--nldesign-emblem-url,/)
 		expect(CSS.toString()).not.toMatch(/--thematiq-brand-caption:\s*slogan/)
 	})
 
@@ -548,14 +548,14 @@ describe('the La Frankendesk list page', () => {
 		return out
 	}
 
-	it('draws the table head 12px medium in the text colour, no fill, under a line', () => {
+	it('draws the table head 12px bold in the text colour, no fill, on the dark line', () => {
 		const head = decls('.cn-data-table thead th')
 		expect(head['font-size']).toBe('12px')
-		expect(head['font-weight']).toBe('500')
+		expect(head['font-weight']).toBe('700')
 		expect(head.color).toBe('var(--frankendesk-workplace-text)')
 		expect(head['background-color']).toBe('transparent')
 		expect(head['border-bottom']).toBe(
-			'1px solid var(--frankendesk-workplace-line)',
+			'1px solid var(--frankendesk-workplace-field-edge)',
 		)
 	})
 
@@ -747,7 +747,7 @@ describe('the La Frankendesk person chip', () => {
 })
 
 describe('the La Frankendesk brand bar on a board-look app', () => {
-	it('draws the emblem alone 33 by 30, the name 17px semibold', () => {
+	it('draws the emblem alone 34 by 30, the name 17px semibold', () => {
 		const out = {}
 		CSS.walkRules((rule) => {
 			if (rule.selector.includes('.cn-brand-bar__')) {
@@ -760,8 +760,9 @@ describe('the La Frankendesk brand bar on a board-look app', () => {
 			}
 		})
 		expect(out['emblem'].display).toBe('none')
-		expect(out['brand::before'].width).toBe('33px')
-		expect(out['brand::before']['background-image']).toMatch(/^var\(--nldesign-emblem-url,/)
+		expect(out['brand::before'].width).toBe('34px')
+		expect(out['brand::before']['background-image'].replace(/\s+/g, ' ')).toMatch(/^var\( --frankendesk-workplace-emblem, var\(--nldesign-emblem-url,/)
+		expect(MEDIA_DARK['--frankendesk-workplace-emblem']).toMatch(/frankendesk-emblem-white\.svg/)
 		expect(out['brand::before'].height).toBe('30px')
 		expect(out['name']['font-size']).toBe('17px')
 		expect(out['caption']['font-size']).toBe('12px')
@@ -791,12 +792,14 @@ describe('the La Frankendesk contextual roles (design-system #1297)', () => {
 		expect(pill['background-color']).toBe('var(--frankendesk-workplace-chip)')
 	})
 
-	it('rings every focused link, button and field without an outline', () => {
+	it('rings every focused link, button and field once, 2px in #0a76f6 after a 2px gap', () => {
 		const ring = declsOf(':focus-visible')
 		expect(ring.outline).toBe('none')
 		expect(ring['box-shadow'].replace(/\s+/g, ' ').trim()).toBe(
-			'0 0 0 1px var(--frankendesk-workplace-card), 0 0 0 4px var(--frankendesk-workplace-link)',
+			'0 0 0 2px var(--frankendesk-workplace-card), 0 0 0 4px var(--nldesign-focus-ring-color, #0a76f6)',
 		)
+		expect(CSS.toString()).toMatch(/\n\t--nldesign-focus-ring-color: #0a76f6;/)
+		expect(CSS.toString()).toMatch(/\n\t\t--nldesign-focus-ring-color: #0a76f6;/)
 	})
 })
 
@@ -833,11 +836,11 @@ describe('the La Frankendesk apps menu (board AppMenu)', () => {
 		expect(tile.background).toBe('var(--frankendesk-workplace-card)')
 	})
 
-	it('puts a 26px violet glyph on a 44px light violet ground, white on the open app', () => {
+	it('puts a 26px blue glyph on a 44px soft blue ground, white on the open app', () => {
 		const circle = decls(`${GRID} > a.app-item .app-item__circle`)
 		expect(circle.width).toBe('44px')
 		expect(circle.height).toBe('44px')
-		expect(circle.background).toBe('var(--frankendesk-workplace-active)')
+		expect(circle.background).toBe('var(--frankendesk-workplace-soft)')
 		expect(circle.color).toBe('var(--frankendesk-workplace-link)')
 		expect(decls(`${GRID} .app-item__circle::before`).width).toBe('26px')
 		const open = decls(`${GRID}[data-thematiq-icon-colour] > a.app-item--active[data-thematiq-work] .app-item__circle`)
