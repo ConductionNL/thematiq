@@ -35,6 +35,14 @@
  * The login page is not drawn here: its panel has a watermark of its own
  * (css/workplace-login.css), and a set names the same image for both.
  */
+/* A ground of its own inside the panel (a dashboard's look background, say)
+   covers the panel's mark. A set's own sheet may draw the same mark on that
+   ground, reading this; it is set only while this sheet is loaded, so such a
+   mark follows the option. Nothing in the shared sheets reads it. */
+:where(body:not(#body-login)) {
+	--thematiq-page-watermark-display: flex;
+}
+
 :where(body:not(#body-login)) #app-content-vue,
 :where(body:not(#body-login))
 	:is(#content, #content-vue):not(:has(#app-content-vue)) {
