@@ -234,12 +234,14 @@ class AppMenuService {
 	/**
 	 * The apps of a section: an app id (lower case, digits, underscores), an
 	 * optional title (the name the menu and the top bar show instead of the
-	 * app's own) and an optional description.
+	 * app's own), an optional description and an optional `href`: a path on
+	 * this server the menu links a tile of its own to when Nextcloud draws no
+	 * tile for the app (an app without a navigation entry).
 	 *
 	 * @param array<mixed> $rows The `apps` list as written.
 	 * @param string $language The request's language code.
 	 *
-	 * @return array<int, array{id: string, title?: string, description?: string}> The apps.
+	 * @return array<int, array{id: string, title?: string, description?: string, href?: string}> The apps.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-group-the-apps-menu
 	 */
@@ -266,11 +268,35 @@ class AppMenuService {
 				$app['description'] = $description;
 			}
 
+			$href = ($row['href'] ?? null);
+			if (self::isLocalPath(path: $href) === true) {
+				$app['href'] = $href;
+			}
+
 			$apps[] = $app;
 		}
 
 		return array_slice($apps, 0, self::MAX_APPS);
 	}//end apps()
+
+	/**
+	 * Whether a value is a path on this server: a leading slash, then letters,
+	 * digits, `_`, `-`, `.` and `/`, no `//` and no `..`.
+	 *
+	 * @param mixed $path The value.
+	 *
+	 * @return bool True for a local path.
+	 *
+	 * @psalm-assert-if-true string $path
+	 *
+	 * @spec openspec/changes/app-menu-link-tiles/specs/workplace-layout/spec.md
+	 */
+	private static function isLocalPath(mixed $path): bool {
+		return is_string($path) === true
+			&& preg_match('#^/[A-Za-z0-9_./-]{0,200}$#', $path) === 1
+			&& str_contains($path, '//') === false
+			&& str_contains($path, '..') === false;
+	}//end isLocalPath()
 
 	/**
 	 * The link beside a section's heading: a label and an http(s) address or

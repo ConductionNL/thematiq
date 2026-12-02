@@ -2046,6 +2046,11 @@
 						},
 						{
 							"id": "thematiq",
+							"href": "/index.php/settings/user/theming",
+							"title": {
+								"nl": "Thema",
+								"en": "Theme"
+							},
 							"description": {
 								"nl": "thematiq, huisstijl",
 								"en": "thematiq, house style"

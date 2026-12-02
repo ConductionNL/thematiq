@@ -513,6 +513,45 @@ class AppMenuServiceTest extends TestCase {
 	}//end testAnAppMayCarryATitle()
 
 	/**
+	 * app-menu-link-tiles: an app may carry an `href` on this server, which the
+	 * menu links a tile of its own to; anything else is left out.
+	 *
+	 * @spec openspec/changes/app-menu-link-tiles/specs/workplace-layout/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAnAppMayCarryALocalLink(): void {
+		$this->configure(
+			block: [],
+			override: (string)json_encode(
+				[
+					'groups' => [
+						[
+							'title' => 'Apps',
+							'apps' => [
+								['id' => 'thematiq', 'href' => '/index.php/settings/user/theming'],
+								['id' => 'files', 'href' => 'https://example.org/'],
+								['id' => 'mail', 'href' => '//example.org/'],
+								['id' => 'spreed', 'href' => '/index.php/../x'],
+							],
+						],
+					],
+				]
+			)
+		);
+
+		$this->assertSame(
+			expected: [
+				['id' => 'thematiq', 'href' => '/index.php/settings/user/theming'],
+				['id' => 'files'],
+				['id' => 'mail'],
+				['id' => 'spreed'],
+			],
+			actual: $this->service()->resolveMenu(tokenSet: 'x', language: 'nl')['groups'][0]['apps']
+		);
+	}//end testAnAppMayCarryALocalLink()
+
+	/**
 	 * app-menu-app-icons: the set's icons survive an administrator's groups,
 	 * the administrator's win app by app, and anything that is not path data,
 	 * not an app id or external app key or a stroke out of range is dropped.

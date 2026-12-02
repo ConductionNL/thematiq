@@ -166,6 +166,10 @@
 	 * @spec openspec/specs/apps-menu-order/spec.md
 	 */
 	function appIdOf(tile) {
+		var own = tile.getAttribute('data-thematiq-link-tile')
+		if (own) {
+			return own
+		}
 		var match = /\/apps\/([a-z0-9_]+)/.exec(tile.getAttribute('href') || '')
 		return match ? match[1] : ''
 	}
@@ -740,6 +744,56 @@
 	}
 
 	/**
+	 * A tile of the menu's own for every grouped app with an `href` that
+	 * Nextcloud draws no tile for (an app without a navigation entry), added
+	 * once per grid. It carries the app's id, so its title, description,
+	 * glyph and place come from the groups like any tile's.
+	 *
+	 * @param {Element} grid The grid.
+	 * @param {Array<object>} groups The menu's groups.
+	 * @return {void}
+	 * @spec openspec/changes/app-menu-link-tiles/specs/workplace-layout/spec.md
+	 */
+	function linkTiles(grid, groups) {
+		var drawn = {}
+		Array.prototype.forEach.call(
+			grid.querySelectorAll(':scope > a.app-item:not([data-thematiq-external])'),
+			function (tile) {
+				drawn[appIdOf(tile)] = true
+			},
+		)
+		groups.forEach(function (group) {
+			;(group.apps || []).forEach(function (app) {
+				if (
+					!app
+					|| typeof app.id !== 'string'
+					|| drawn[app.id]
+					|| typeof app.href !== 'string'
+					|| !/^\/[A-Za-z0-9_./-]{0,200}$/.test(app.href)
+					|| /\/\/|\.\./.test(app.href)
+				) {
+					return
+				}
+				drawn[app.id] = true
+				var a = document.createElement('a')
+				a.className = 'app-item'
+				a.setAttribute('data-thematiq-link-tile', app.id)
+				a.setAttribute('role', 'menuitem')
+				a.setAttribute('tabindex', '-1')
+				a.href = app.href
+				var circle = document.createElement('span')
+				circle.className = 'app-item__circle'
+				var label = document.createElement('span')
+				label.className = 'app-item__label'
+				label.textContent = text(app, 'title') || app.id
+				a.appendChild(circle)
+				a.appendChild(label)
+				grid.appendChild(a)
+			})
+		})
+	}
+
+	/**
 	 * The external apps as links of their own, added once per grid. Text and
 	 * path data only, never markup.
 	 *
@@ -857,6 +911,7 @@
 			})
 		})
 
+		linkTiles(grid, groups)
 		var entries = []
 		var seen = {}
 		var manage = null
