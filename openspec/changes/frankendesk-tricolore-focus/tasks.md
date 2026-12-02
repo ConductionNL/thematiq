@@ -1,0 +1,2 @@
+- [x] One 2px focus ring with a 2px gap
+- [x] Apps menu icon blocks on the soft blue

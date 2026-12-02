@@ -585,14 +585,14 @@
 	color: var(--frankendesk-workplace-link);
 }
 
-/* Focus, La Suite's ring on every link, button and field of every page (the
- * boards' :focus-visible): no outline, a 1px gap in the card colour and a
- * 3px ring in the link colour around it. */
+/* Focus (v2, the DSFR focus): on every link, button and field of every page
+ * ONE 2px ring in #0a76f6 with a 2px gap in the card colour, the same in both
+ * schemes. No outline. */
 :root body :is(a, button, input, select, textarea, [tabindex]):focus-visible {
 	outline: none !important;
 	box-shadow:
-		0 0 0 1px var(--frankendesk-workplace-card),
-		0 0 0 4px var(--frankendesk-workplace-link) !important;
+		0 0 0 2px var(--frankendesk-workplace-card),
+		0 0 0 4px var(--nldesign-focus-ring-color, #0a76f6) !important;
 }
 
 /* ---------------------------------------------------------------- */
@@ -1533,7 +1533,7 @@ html {
 	height: 44px;
 	margin: 0;
 	border-radius: 0;
-	background: var(--frankendesk-workplace-active);
+	background: var(--frankendesk-workplace-soft);
 	color: var(--frankendesk-workplace-link);
 }
 

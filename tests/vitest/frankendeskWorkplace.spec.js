@@ -792,12 +792,14 @@ describe('the La Frankendesk contextual roles (design-system #1297)', () => {
 		expect(pill['background-color']).toBe('var(--frankendesk-workplace-chip)')
 	})
 
-	it('rings every focused link, button and field without an outline', () => {
+	it('rings every focused link, button and field once, 2px in #0a76f6 after a 2px gap', () => {
 		const ring = declsOf(':focus-visible')
 		expect(ring.outline).toBe('none')
 		expect(ring['box-shadow'].replace(/\s+/g, ' ').trim()).toBe(
-			'0 0 0 1px var(--frankendesk-workplace-card), 0 0 0 4px var(--frankendesk-workplace-link)',
+			'0 0 0 2px var(--frankendesk-workplace-card), 0 0 0 4px var(--nldesign-focus-ring-color, #0a76f6)',
 		)
+		expect(CSS.toString()).toMatch(/\n\t--nldesign-focus-ring-color: #0a76f6;/)
+		expect(CSS.toString()).toMatch(/\n\t\t--nldesign-focus-ring-color: #0a76f6;/)
 	})
 })
 
@@ -834,11 +836,11 @@ describe('the La Frankendesk apps menu (board AppMenu)', () => {
 		expect(tile.background).toBe('var(--frankendesk-workplace-card)')
 	})
 
-	it('puts a 26px violet glyph on a 44px light violet ground, white on the open app', () => {
+	it('puts a 26px blue glyph on a 44px soft blue ground, white on the open app', () => {
 		const circle = decls(`${GRID} > a.app-item .app-item__circle`)
 		expect(circle.width).toBe('44px')
 		expect(circle.height).toBe('44px')
-		expect(circle.background).toBe('var(--frankendesk-workplace-active)')
+		expect(circle.background).toBe('var(--frankendesk-workplace-soft)')
 		expect(circle.color).toBe('var(--frankendesk-workplace-link)')
 		expect(decls(`${GRID} .app-item__circle::before`).width).toBe('26px')
 		const open = decls(`${GRID}[data-thematiq-icon-colour] > a.app-item--active[data-thematiq-work] .app-item__circle`)
