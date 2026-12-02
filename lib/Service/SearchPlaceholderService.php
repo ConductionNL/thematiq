@@ -41,6 +41,9 @@ use Throwable;
  *    declares in its own namespace (a config lexicon default needs no write);
  * 3. the theme's `*` entry.
  *
+ * A key that starts with `/` is a page address instead of an app: on a page
+ * whose address starts with it, its words win (longest key first).
+ *
  * The text is an English source string translated through the app's own
  * catalogue (thematiq's for the `*` entry), so the field speaks the
  * person's language. With no text, nothing is injected and Nextcloud's own
@@ -71,6 +74,13 @@ class SearchPlaceholderService {
 	 * @var string
 	 */
 	public const STATE_KEY = 'search-placeholder';
+
+	/**
+	 * The initial state key for the words per page address.
+	 *
+	 * @var string
+	 */
+	public const PAGES_STATE_KEY = 'search-placeholder-pages';
 
 	/**
 	 * The script under `js/`, without the extension.
@@ -157,12 +167,17 @@ class SearchPlaceholderService {
 	 */
 	public function inject(?string $appId): void {
 		try {
-			$text = $this->placeholderFor(appId: $appId);
-			if ($text === null) {
+			$text  = $this->placeholderFor(appId: $appId);
+			$pages = $this->pagePlaceholders();
+			if ($text === null && $pages === []) {
 				return;
 			}
 
-			$this->initialState->provideInitialState(self::STATE_KEY, $text);
+			$this->initialState->provideInitialState(self::STATE_KEY, ($text ?? ''));
+			if ($pages !== []) {
+				$this->initialState->provideInitialState(self::PAGES_STATE_KEY, $pages);
+			}
+
 			$this->emitScript();
 		} catch (Throwable $e) {
 			$this->logger->warning(
@@ -171,6 +186,29 @@ class SearchPlaceholderService {
 			);
 		}
 	}//end inject()
+
+	/**
+	 * The theme's entries for page addresses: a key that starts with `/` names
+	 * the start of a page's address (`/apps/launchpad/dashboards/`), and the
+	 * page whose address starts with the longest such key shows its words over
+	 * the app's. The browser picks the entry, so a single-page app that moves
+	 * between addresses without a reload follows. Translated through thematiq's
+	 * catalogue, as the `*` entry.
+	 *
+	 * @return array<string, string> Address prefix to words; empty without any.
+	 *
+	 * @spec openspec/changes/named-page-chrome/specs/workplace-layout/spec.md
+	 */
+	public function pagePlaceholders(): array {
+		$pages = [];
+		foreach ($this->themeMap() as $key => $text) {
+			if (str_starts_with($key, '/') === true && strlen($key) > 1) {
+				$pages[$key] = $this->translate(appId: Application::APP_ID, text: $text);
+			}
+		}
+
+		return $pages;
+	}//end pagePlaceholders()
 
 	/**
 	 * The theme's map, without empty or non-string entries.

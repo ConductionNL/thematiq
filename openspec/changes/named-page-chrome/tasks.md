@@ -1,0 +1,6 @@
+- [x] SearchPlaceholderService: `/` keys as page entries, state `search-placeholder-pages`, inject with page entries only
+- [x] js/search-placeholder.js: longest matching address prefix, re-read on every mutation
+- [x] js/app-menu.js: `--thematiq-pin-current-on-named-page: none` drops `aria-current` on a named page; row redrawn when `data-page-name` changes
+- [x] kvk.css opt-in
+- [x] PHPUnit and vitest
+- [ ] Seed: `/apps/launchpad/dashboards/` entry (workspace-demo, lane KH)

@@ -741,6 +741,13 @@ html {
 	--thematiq-brand-name: menu;
 }
 
+/* A page that names itself is not the app's start page (board kvk/Dashboard:
+   no current link in the bar on a dashboard, while LpStart marks Intranet).
+   js/app-menu.js reads this; every other set keeps the open app's pin current. */
+:root body:not(#body-login) #header .thematiq-app-pins {
+	--thematiq-pin-current-on-named-page: none;
+}
+
 :root body:not(#body-login) {
 	--header-height: 75px;
 	/* Board kvk/AppMenu opens the menu with its left edge 124px left of the

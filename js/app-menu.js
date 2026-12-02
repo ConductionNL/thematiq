@@ -2030,6 +2030,45 @@
 	}
 
 	/**
+	 * Whether the open app's pin loses its current mark: only on a page that
+	 * names itself (`data-page-name` on the root, LaunchPad: a dashboard
+	 * opened by its address) and only when the sheets ask for it with
+	 * `--thematiq-pin-current-on-named-page: none`. That page is not the
+	 * app's start page the pin leads to. Every other set keeps the mark.
+	 *
+	 * @param {HTMLElement} el The pin row.
+	 * @return {boolean} True when the pin is drawn as not current.
+	 * @spec openspec/changes/named-page-chrome/specs/workplace-layout/spec.md
+	 */
+	function namedPageHidesCurrent(el) {
+		var name = document.documentElement.getAttribute('data-page-name')
+		if (typeof name !== 'string' || name.trim() === '') {
+			return false
+		}
+		return (
+			window
+				.getComputedStyle(el)
+				.getPropertyValue('--thematiq-pin-current-on-named-page')
+				.trim() === 'none'
+		)
+	}
+
+	/**
+	 * What the pin row was drawn for: the pinned keys, and whether a page
+	 * that names itself took the current mark away, so the row is drawn
+	 * again when either changes (a single-page app moves between its start
+	 * page and a dashboard without a reload).
+	 *
+	 * @param {object} menu The menu state.
+	 * @param {HTMLElement} el The pin row.
+	 * @return {string} The signature.
+	 * @spec openspec/changes/named-page-chrome/specs/workplace-layout/spec.md
+	 */
+	function pinsSignature(menu, el) {
+		return menu.pins.join(',') + (namedPageHidesCurrent(el) ? '|named' : '')
+	}
+
+	/**
 	 * What the top bar needs to draw a pinned entry: Nextcloud's own app
 	 * (`core/apps`, under its configured name when it has one) or an external
 	 * app of the menu.
@@ -2216,7 +2255,7 @@
 				var el = nav()
 				if (
 					el !== null
-					&& el.getAttribute('data-thematiq-pins') !== menu.pins.join(',')
+					&& el.getAttribute('data-thematiq-pins') !== pinsSignature(menu, el)
 				) {
 					bar.render()
 				}
@@ -2255,7 +2294,7 @@
 						a.target = '_blank'
 						a.rel = 'noopener noreferrer'
 					}
-					if (info.active) {
+					if (info.active && !namedPageHidesCurrent(el)) {
 						a.setAttribute('aria-current', 'page')
 					}
 					a.appendChild(pinIcon(info))
@@ -2273,7 +2312,7 @@
 					}
 				})
 				el.hidden = el.childElementCount === 0
-				el.setAttribute('data-thematiq-pins', menu.pins.join(','))
+				el.setAttribute('data-thematiq-pins', pinsSignature(menu, el))
 				if (!bar.wired) {
 					bar.wired = true
 					wirePins(menu, bar, el)
@@ -3426,6 +3465,12 @@
 			window.thematiqAppMenuObserver.observe(document.body, {
 				childList: true,
 				subtree: true,
+			})
+			// A page that names itself (or stops doing so) can change
+			// whether the open app's pin is current.
+			window.thematiqAppMenuObserver.observe(document.documentElement, {
+				attributes: true,
+				attributeFilter: ['data-page-name'],
 			})
 		}
 	}

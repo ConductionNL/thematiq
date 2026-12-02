@@ -190,6 +190,48 @@ class SearchPlaceholderServiceTest extends TestCase {
 	}
 
 	/**
+	 * Keys that start with `/` name page addresses, through thematiq's catalogue, and never an app.
+	 *
+	 * @return void
+	 */
+	public function testPageEntries(): void {
+		$this->values['thematiq']['search_placeholders'] = json_encode([
+			'launchpad'                   => 'Search the intranet',
+			'/apps/launchpad/dashboards/' => 'Search all apps',
+			'/'                           => 'too short',
+			'/apps/x'                     => '  ',
+		]);
+		$this->assertSame(
+			expected: ['/apps/launchpad/dashboards/' => 'thematiq:Search all apps'],
+			actual: $this->service()->pagePlaceholders()
+		);
+		$this->assertSame(expected: 'launchpad:Search the intranet', actual: $this->service()->placeholderFor('launchpad'));
+	}
+
+	/**
+	 * Page entries alone load the script, with empty words for the app.
+	 *
+	 * @return void
+	 */
+	public function testInjectWithPageEntriesOnly(): void {
+		$this->values['thematiq']['search_placeholders'] = json_encode(['/apps/launchpad/dashboards/' => 'Search all apps']);
+		$calls = [];
+		$this->initialState->expects($this->exactly(2))->method('provideInitialState')
+			->willReturnCallback(function (string $key, mixed $value) use (&$calls): void {
+				$calls[$key] = $value;
+			});
+		$this->service()->inject('files');
+		$this->assertSame(
+			expected: [
+				'search-placeholder'       => '',
+				'search-placeholder-pages' => ['/apps/launchpad/dashboards/' => 'thematiq:Search all apps'],
+			],
+			actual: $calls
+		);
+		$this->assertSame(expected: 1, actual: $this->scripts);
+	}
+
+	/**
 	 * A failure is logged and the page keeps Nextcloud's words.
 	 *
 	 * @return void
