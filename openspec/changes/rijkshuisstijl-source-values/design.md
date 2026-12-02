@@ -7,8 +7,10 @@ and replaces every value that differs from the NL Design System source.
 
 ## Decisions
 
-- **Source over site.** Where rijksoverheid.nl and the community tokens differ (corners, the field
-  edge, the link colour, focus style), the tokens win; the site's value is written in the note.
+- **Source over site, except the corners.** Where rijksoverheid.nl and the community tokens differ
+  (the field edge, the link colour, focus style), the tokens win; the site's value is written in the
+  note. The corners are the one exception: the Rijkshuisstijl does not use rounded corners, so every
+  radius token is `border-radius-none`, as the live site draws it, not the community's 4px and 2px.
 - **Pixels for the lint.** The source sizes the ribbon in rem (3rem by 6rem). Nextcloud's root is
   15px, so the layer writes 48px and 96px, the source's size at its own 16px root.
 - **The dark block names Nextcloud's ground.** The source's dark mode makes the document ground
