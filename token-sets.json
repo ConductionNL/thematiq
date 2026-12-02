@@ -83,12 +83,12 @@
 			"primary_color": "#0066cc",
 			"background_color": "#FFFFFF"
 		},
-		"upstreamRef": "c4ff471ac18354f40b07c5fb0922eac026b2bebb",
-		"upstreamVersion": "1.0.0",
+		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamVersion": "2.0.0",
 		"licence": {
 			"id": "LicenseRef-bodegraven-reeuwijk-house-style",
 			"package": "@nl-design-system-unstable/bodegraven-reeuwijk-design-tokens",
-			"version": "1.0.0",
+			"version": "2.0.0",
 			"holder": "Gemeente Bodegraven Reeuwijk",
 			"restricted": true
 		}
@@ -101,8 +101,8 @@
 			"primary_color": "#003352",
 			"background_color": "#FFFFFF"
 		},
-		"upstreamRef": "c4ff471ac18354f40b07c5fb0922eac026b2bebb",
-		"upstreamVersion": "1.0.0",
+		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamVersion": "2.0.0",
 		"font": {
 			"family": "Droid Sans W01",
 			"selfHosted": false,
@@ -114,7 +114,7 @@
 		"licence": {
 			"id": "LicenseRef-borne-house-style",
 			"package": "@nl-design-system-unstable/borne-design-tokens",
-			"version": "1.0.0",
+			"version": "2.0.0",
 			"holder": "Gemeente Borne",
 			"restricted": true
 		}
@@ -127,12 +127,12 @@
 			"primary_color": "#d41422",
 			"background_color": "#FFFFFF"
 		},
-		"upstreamRef": "c4ff471ac18354f40b07c5fb0922eac026b2bebb",
-		"upstreamVersion": "1.0.0",
+		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamVersion": "2.0.0",
 		"licence": {
 			"id": "LicenseRef-buren-house-style",
 			"package": "@nl-design-system-unstable/buren-design-tokens",
-			"version": "1.0.0",
+			"version": "2.0.0",
 			"holder": "Gemeente Buren",
 			"restricted": true
 		}
@@ -145,12 +145,12 @@
 			"primary_color": "#027db5",
 			"background_color": "#FFFFFF"
 		},
-		"upstreamRef": "c4ff471ac18354f40b07c5fb0922eac026b2bebb",
-		"upstreamVersion": "1.0.0",
+		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamVersion": "2.0.0",
 		"licence": {
 			"id": "LicenseRef-demodam-house-style",
 			"package": "@nl-design-system-unstable/demodam-design-tokens",
-			"version": "1.0.0",
+			"version": "2.0.0",
 			"holder": "Demodam",
 			"restricted": true
 		}
@@ -163,12 +163,12 @@
 			"primary_color": "#006cb9",
 			"background_color": "#ffffff"
 		},
-		"upstreamRef": "c4ff471ac18354f40b07c5fb0922eac026b2bebb",
-		"upstreamVersion": "1.0.0",
+		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamVersion": "2.0.0",
 		"licence": {
 			"id": "LicenseRef-dinkelland-house-style",
 			"package": "@nl-design-system-unstable/dinkelland-design-tokens",
-			"version": "1.0.0",
+			"version": "2.0.0",
 			"holder": "Gemeente Dinkelland",
 			"restricted": true
 		}
@@ -182,12 +182,12 @@
 			"background_color": "#FFFFFF",
 			"logo": "img/logos/drechterland.svg"
 		},
-		"upstreamRef": "c4ff471ac18354f40b07c5fb0922eac026b2bebb",
-		"upstreamVersion": "1.0.0",
+		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamVersion": "2.0.0",
 		"licence": {
 			"id": "LicenseRef-drechterland-house-style",
 			"package": "@nl-design-system-unstable/drechterland-design-tokens",
-			"version": "1.0.0",
+			"version": "2.0.0",
 			"holder": "Gemeente Drechterland",
 			"restricted": true
 		}
@@ -200,12 +200,12 @@
 			"primary_color": "#1d5b8f",
 			"background_color": "#FFFFFF"
 		},
-		"upstreamRef": "c4ff471ac18354f40b07c5fb0922eac026b2bebb",
-		"upstreamVersion": "1.0.0",
+		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamVersion": "2.0.0",
 		"licence": {
 			"id": "LicenseRef-duiven-house-style",
 			"package": "@nl-design-system-unstable/duiven-design-tokens",
-			"version": "1.0.0",
+			"version": "2.0.0",
 			"holder": "Gemeente Duiven",
 			"restricted": true
 		}
@@ -218,8 +218,8 @@
 			"primary_color": "#004fa3",
 			"background_color": "#FFFFFF"
 		},
-		"upstreamRef": "c4ff471ac18354f40b07c5fb0922eac026b2bebb",
-		"upstreamVersion": "1.0.0",
+		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamVersion": "2.0.0",
 		"font": {
 			"family": "RijksoverheidSans",
 			"selfHosted": false,
@@ -231,7 +231,7 @@
 		"licence": {
 			"id": "LicenseRef-duo-house-style",
 			"package": "@nl-design-system-unstable/duo-design-tokens",
-			"version": "1.0.0",
+			"version": "2.0.0",
 			"holder": "Gemeente Amsterdam",
 			"restricted": true
 		}
@@ -244,12 +244,12 @@
 			"primary_color": "#0055ad",
 			"background_color": "#FFFFFF"
 		},
-		"upstreamRef": "c4ff471ac18354f40b07c5fb0922eac026b2bebb",
-		"upstreamVersion": "1.0.0",
+		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamVersion": "2.0.0",
 		"licence": {
 			"id": "LicenseRef-enkhuizen-house-style",
 			"package": "@nl-design-system-unstable/enkhuizen-design-tokens",
-			"version": "1.0.0",
+			"version": "2.0.0",
 			"holder": "Gemeente Enkhuizen",
 			"restricted": true
 		}
@@ -264,12 +264,12 @@
 			"logo": "img/logos/epe.svg",
 			"logo_dark": "img/logos/epe-dark.svg"
 		},
-		"upstreamRef": "c4ff471ac18354f40b07c5fb0922eac026b2bebb",
-		"upstreamVersion": "1.0.3",
+		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamVersion": "2.0.0",
 		"licence": {
 			"id": "LicenseRef-epe-house-style",
 			"package": "@nl-design-system-unstable/epe-design-tokens",
-			"version": "1.0.3",
+			"version": "2.0.0",
 			"holder": "Gemeente Epe",
 			"restricted": true
 		}
@@ -282,12 +282,12 @@
 			"primary_color": "#055fa5",
 			"background_color": "#FFFFFF"
 		},
-		"upstreamRef": "c4ff471ac18354f40b07c5fb0922eac026b2bebb",
-		"upstreamVersion": "7.1.0",
+		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamVersion": "8.0.0",
 		"licence": {
 			"id": "LicenseRef-groningen-house-style",
 			"package": "@nl-design-system-unstable/groningen-design-tokens",
-			"version": "7.1.0",
+			"version": "8.0.0",
 			"holder": "Gemeente Groningen",
 			"restricted": true
 		}
@@ -300,8 +300,8 @@
 			"primary_color": "#1457a3",
 			"background_color": "#FFFFFF"
 		},
-		"upstreamRef": "c4ff471ac18354f40b07c5fb0922eac026b2bebb",
-		"upstreamVersion": "1.0.0",
+		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamVersion": "2.0.0",
 		"font": {
 			"family": "Sofia Pro",
 			"selfHosted": false,
@@ -313,7 +313,7 @@
 		"licence": {
 			"id": "LicenseRef-haarlem-house-style",
 			"package": "@nl-design-system-unstable/haarlem-design-tokens",
-			"version": "1.0.0",
+			"version": "2.0.0",
 			"holder": "Gemeente Haarlem",
 			"restricted": true
 		}
@@ -326,8 +326,8 @@
 			"primary_color": "#068482",
 			"background_color": "#FFFFFF"
 		},
-		"upstreamRef": "c4ff471ac18354f40b07c5fb0922eac026b2bebb",
-		"upstreamVersion": "1.0.0",
+		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamVersion": "2.0.0",
 		"font": {
 			"family": "Calibri",
 			"selfHosted": false,
@@ -339,7 +339,7 @@
 		"licence": {
 			"id": "LicenseRef-haarlemmermeer-house-style",
 			"package": "@nl-design-system-unstable/haarlemmermeer-design-tokens",
-			"version": "1.0.0",
+			"version": "2.0.0",
 			"holder": "Gemeente Haarlemmermeer",
 			"restricted": true
 		}
@@ -353,12 +353,12 @@
 			"background_color": "#FFFFFF",
 			"logo": "img/logos/hoorn.svg"
 		},
-		"upstreamRef": "c4ff471ac18354f40b07c5fb0922eac026b2bebb",
-		"upstreamVersion": "1.0.0",
+		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamVersion": "2.0.0",
 		"licence": {
 			"id": "LicenseRef-hoorn-house-style",
 			"package": "@nl-design-system-unstable/hoorn-design-tokens",
-			"version": "1.0.0",
+			"version": "2.0.0",
 			"holder": "Gemeente Hoorn",
 			"restricted": true
 		}
@@ -371,8 +371,8 @@
 			"primary_color": "#125ea4",
 			"background_color": "#FFFFFF"
 		},
-		"upstreamRef": "c4ff471ac18354f40b07c5fb0922eac026b2bebb",
-		"upstreamVersion": "1.0.0",
+		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamVersion": "2.0.0",
 		"font": {
 			"family": "DIN",
 			"selfHosted": false,
@@ -384,7 +384,7 @@
 		"licence": {
 			"id": "LicenseRef-horstaandemaas-house-style",
 			"package": "@nl-design-system-unstable/horstaandemaas-design-tokens",
-			"version": "1.0.0",
+			"version": "2.0.0",
 			"holder": "Gemeente Horst aan de Maas",
 			"restricted": true
 		}
@@ -398,12 +398,12 @@
 			"background_color": "#FFFFFF",
 			"logo": "img/logos/leiden.svg"
 		},
-		"upstreamRef": "c4ff471ac18354f40b07c5fb0922eac026b2bebb",
-		"upstreamVersion": "3.1.1",
+		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamVersion": "4.0.0",
 		"licence": {
 			"id": "LicenseRef-leiden-house-style",
 			"package": "@nl-design-system-unstable/leiden-design-tokens",
-			"version": "3.1.1",
+			"version": "4.0.0",
 			"holder": "Gemeente Leiden",
 			"restricted": true
 		}
@@ -416,12 +416,12 @@
 			"primary_color": "#1e1b54",
 			"background_color": "#FFFFFF"
 		},
-		"upstreamRef": "c4ff471ac18354f40b07c5fb0922eac026b2bebb",
-		"upstreamVersion": "1.0.0",
+		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamVersion": "2.0.0",
 		"licence": {
 			"id": "LicenseRef-leidschendam-voorburg-house-style",
 			"package": "@nl-design-system-unstable/leidschendam-voorburg-design-tokens",
-			"version": "1.0.0",
+			"version": "2.0.0",
 			"holder": "Gemeente Leidschendam-Voorburg",
 			"restricted": true
 		}
@@ -436,12 +436,12 @@
 			"logo": "img/logos/nijmegen.svg",
 			"logo_dark": "img/logos/nijmegen-dark.svg"
 		},
-		"upstreamRef": "c4ff471ac18354f40b07c5fb0922eac026b2bebb",
-		"upstreamVersion": "1.0.0",
+		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamVersion": "2.0.0",
 		"licence": {
 			"id": "LicenseRef-nijmegen-house-style",
 			"package": "@nl-design-system-unstable/nijmegen-design-tokens",
-			"version": "1.0.0",
+			"version": "2.0.0",
 			"holder": "Gemeente Nijmegen",
 			"restricted": true
 		}
@@ -455,8 +455,8 @@
 			"background_color": "#ffffff"
 		},
 		"note": "primary_color #4376fc is legacy Conduction cobalt (retired 2026-05-13) — verify with municipality upstream",
-		"upstreamRef": "c4ff471ac18354f40b07c5fb0922eac026b2bebb",
-		"upstreamVersion": "1.0.0",
+		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamVersion": "2.0.0",
 		"font": {
 			"family": "greycliff-cf",
 			"selfHosted": false,
@@ -468,7 +468,7 @@
 		"licence": {
 			"id": "LicenseRef-noaberkracht-house-style",
 			"package": "@nl-design-system-unstable/noaberkracht-design-tokens",
-			"version": "1.0.0",
+			"version": "2.0.0",
 			"holder": "Noaberkracht",
 			"restricted": true
 		}
@@ -481,12 +481,12 @@
 			"primary_color": "#348603",
 			"background_color": "#FFFFFF"
 		},
-		"upstreamRef": "c4ff471ac18354f40b07c5fb0922eac026b2bebb",
-		"upstreamVersion": "1.0.0",
+		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamVersion": "2.0.0",
 		"licence": {
 			"id": "LicenseRef-noordoostpolder-house-style",
 			"package": "@nl-design-system-unstable/noordoostpolder-design-tokens",
-			"version": "1.0.0",
+			"version": "2.0.0",
 			"holder": "Gemeente Noordoostpolder",
 			"restricted": true
 		}
@@ -521,8 +521,8 @@
 			"logo": "img/logos/provincie-zuid-holland.svg",
 			"logo_dark": "img/logos/provincie-zuid-holland-dark.svg"
 		},
-		"upstreamRef": "c4ff471ac18354f40b07c5fb0922eac026b2bebb",
-		"upstreamVersion": "1.0.0",
+		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamVersion": "2.0.0",
 		"font": {
 			"family": "Karbon",
 			"selfHosted": false,
@@ -534,7 +534,7 @@
 		"licence": {
 			"id": "LicenseRef-provincie-zuid-holland-house-style",
 			"package": "@nl-design-system-unstable/provincie-zuid-holland-design-tokens",
-			"version": "1.0.0",
+			"version": "2.0.0",
 			"holder": "Provincie Zuid-Holland",
 			"restricted": true
 		}
@@ -584,12 +584,12 @@
 			"primary_color": "#035935",
 			"background_color": "#FFFFFF"
 		},
-		"upstreamRef": "c4ff471ac18354f40b07c5fb0922eac026b2bebb",
-		"upstreamVersion": "1.0.0",
+		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamVersion": "2.0.0",
 		"licence": {
 			"id": "LicenseRef-stedebroec-house-style",
 			"package": "@nl-design-system-unstable/stedebroec-design-tokens",
-			"version": "1.0.0",
+			"version": "2.0.0",
 			"holder": "Gemeente Stede Broec",
 			"restricted": true
 		}
@@ -621,12 +621,12 @@
 			"primary_color": "#067432",
 			"background_color": "#ffffff"
 		},
-		"upstreamRef": "c4ff471ac18354f40b07c5fb0922eac026b2bebb",
-		"upstreamVersion": "1.0.0",
+		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamVersion": "2.0.0",
 		"licence": {
 			"id": "LicenseRef-tubbergen-house-style",
 			"package": "@nl-design-system-unstable/tubbergen-design-tokens",
-			"version": "1.0.0",
+			"version": "2.0.0",
 			"holder": "Gemeente Tubbergen",
 			"restricted": true
 		}
@@ -639,8 +639,8 @@
 			"primary_color": "#2a8113",
 			"background_color": "#FFFFFF"
 		},
-		"upstreamRef": "c4ff471ac18354f40b07c5fb0922eac026b2bebb",
-		"upstreamVersion": "1.0.0",
+		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamVersion": "2.0.0",
 		"font": {
 			"family": "DIN",
 			"selfHosted": false,
@@ -652,7 +652,7 @@
 		"licence": {
 			"id": "LicenseRef-venray-house-style",
 			"package": "@nl-design-system-unstable/venray-design-tokens",
-			"version": "1.0.0",
+			"version": "2.0.0",
 			"holder": "Gemeente Venray",
 			"restricted": true
 		}
@@ -665,8 +665,8 @@
 			"primary_color": "#0080a3",
 			"background_color": "#FFFFFF"
 		},
-		"upstreamRef": "c4ff471ac18354f40b07c5fb0922eac026b2bebb",
-		"upstreamVersion": "1.0.0",
+		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamVersion": "2.0.0",
 		"font": {
 			"family": "DIN",
 			"selfHosted": false,
@@ -678,7 +678,7 @@
 		"licence": {
 			"id": "LicenseRef-vught-house-style",
 			"package": "@nl-design-system-unstable/vught-design-tokens",
-			"version": "1.0.0",
+			"version": "2.0.0",
 			"holder": "Gemeente Vught",
 			"restricted": true
 		}
@@ -717,12 +717,12 @@
 			"primary_color": "#003c6b",
 			"background_color": "#FFFFFF"
 		},
-		"upstreamRef": "c4ff471ac18354f40b07c5fb0922eac026b2bebb",
-		"upstreamVersion": "1.0.0",
+		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamVersion": "2.0.0",
 		"licence": {
 			"id": "LicenseRef-westervoort-house-style",
 			"package": "@nl-design-system-unstable/westervoort-design-tokens",
-			"version": "1.0.0",
+			"version": "2.0.0",
 			"holder": "Gemeente Westervoort",
 			"restricted": true
 		}
@@ -851,8 +851,8 @@
 			"logo": "img/logos/xxllnc.svg",
 			"logo_dark": "img/logos/xxllnc-dark.svg"
 		},
-		"upstreamRef": "c4ff471ac18354f40b07c5fb0922eac026b2bebb",
-		"upstreamVersion": "1.0.0",
+		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamVersion": "2.0.0",
 		"font": {
 			"family": "neue-haas-grotesk-text",
 			"selfHosted": false,
@@ -864,7 +864,7 @@
 		"licence": {
 			"id": "LicenseRef-xxllnc-house-style",
 			"package": "@nl-design-system-unstable/xxllnc-design-tokens",
-			"version": "1.0.0",
+			"version": "2.0.0",
 			"holder": "XXLLNC",
 			"restricted": true
 		}
@@ -877,12 +877,12 @@
 			"primary_color": "#596e28",
 			"background_color": "#FFFFFF"
 		},
-		"upstreamRef": "c4ff471ac18354f40b07c5fb0922eac026b2bebb",
-		"upstreamVersion": "1.0.0",
+		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamVersion": "2.0.0",
 		"licence": {
 			"id": "LicenseRef-zevenaar-house-style",
 			"package": "@nl-design-system-unstable/zevenaar-design-tokens",
-			"version": "1.0.0",
+			"version": "2.0.0",
 			"holder": "Gemeente Zevenaar",
 			"restricted": true
 		}
@@ -1356,12 +1356,12 @@
 		"theming": {
 			"primary_color": "#2b7e1f"
 		},
-		"upstreamRef": "c4ff471ac18354f40b07c5fb0922eac026b2bebb",
-		"upstreamVersion": "1.1.0",
+		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamVersion": "2.0.0",
 		"licence": {
 			"id": "LicenseRef-hoeksche-waard-house-style",
 			"package": "@nl-design-system-unstable/hoeksche-waard-design-tokens",
-			"version": "1.1.0",
+			"version": "2.0.0",
 			"holder": "Gemeente Hoeksche Waard",
 			"restricted": true
 		}
@@ -1374,12 +1374,12 @@
 		"theming": {
 			"primary_color": "#00856A"
 		},
-		"upstreamRef": "c4ff471ac18354f40b07c5fb0922eac026b2bebb",
-		"upstreamVersion": "1.2.3",
+		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamVersion": "2.0.0",
 		"licence": {
 			"id": "LicenseRef-purmerend-house-style",
 			"package": "@nl-design-system-community/purmerend-design-tokens",
-			"version": "1.2.3",
+			"version": "2.0.0",
 			"holder": "NL Design System Purmerend Thema",
 			"restricted": true
 		}
@@ -1392,12 +1392,12 @@
 		"theming": {
 			"primary_color": "#e20d18"
 		},
-		"upstreamRef": "c4ff471ac18354f40b07c5fb0922eac026b2bebb",
-		"upstreamVersion": "1.0.1",
+		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamVersion": "2.0.0",
 		"licence": {
 			"id": "LicenseRef-enschede-house-style",
 			"package": "@nl-design-system-community/enschede-design-tokens",
-			"version": "1.0.1",
+			"version": "2.0.0",
 			"holder": "Gemeente Enschede",
 			"restricted": true
 		}
@@ -1410,12 +1410,12 @@
 		"theming": {
 			"primary_color": "#2065A4"
 		},
-		"upstreamRef": "c4ff471ac18354f40b07c5fb0922eac026b2bebb",
-		"upstreamVersion": "1.0.2",
+		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamVersion": "2.0.0",
 		"licence": {
 			"id": "LicenseRef-losser-house-style",
 			"package": "@nl-design-system-community/losser-design-tokens",
-			"version": "1.0.2",
+			"version": "2.0.0",
 			"holder": "Gemeente Losser",
 			"restricted": true
 		}
@@ -1428,12 +1428,12 @@
 		"theming": {
 			"primary_color": "#00596f"
 		},
-		"upstreamRef": "c4ff471ac18354f40b07c5fb0922eac026b2bebb",
-		"upstreamVersion": "2.0.0",
+		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamVersion": "3.0.0",
 		"licence": {
 			"id": "LicenseRef-zaanstad-house-style",
 			"package": "@nl-design-system-community/zaanstad-design-tokens",
-			"version": "2.0.0",
+			"version": "3.0.0",
 			"holder": "Gemeente Zaanstad",
 			"restricted": true
 		}
@@ -1446,12 +1446,12 @@
 		"theming": {
 			"primary_color": "#431560"
 		},
-		"upstreamRef": "c4ff471ac18354f40b07c5fb0922eac026b2bebb",
-		"upstreamVersion": "1.7.2",
+		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamVersion": "2.0.0",
 		"licence": {
 			"id": "LicenseRef-nora-house-style",
 			"package": "@nl-design-system-community/nora-design-tokens",
-			"version": "1.7.2",
+			"version": "2.0.0",
 			"holder": "NORA",
 			"restricted": true
 		}
@@ -1893,12 +1893,12 @@
 		"theming": {
 			"primary_color": "#1B59A4"
 		},
-		"upstreamRef": "c4ff471ac18354f40b07c5fb0922eac026b2bebb",
-		"upstreamVersion": "1.0.0",
+		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamVersion": "2.0.0",
 		"licence": {
 			"id": "LicenseRef-voorne-aan-zee-house-style",
 			"package": "@nl-design-system-community/voorne-aan-zee-design-tokens",
-			"version": "1.0.0",
+			"version": "2.0.0",
 			"holder": "Gemeente Voorne aan Zee",
 			"restricted": true
 		}
@@ -2285,13 +2285,13 @@
 				]
 			}
 		},
-		"upstreamRef": "c4ff471ac18354f40b07c5fb0922eac026b2bebb",
-		"upstreamVersion": "1.0.0",
+		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamVersion": "2.0.0",
 		"note": "Converted from @nl-design-system-community/kvk-design-tokens 1.0.0. Upstream ships only the NL Design System basis tokens and names no header, navigation or primary token, so the set maps KVK's own basis values onto Nextcloud's roles in its local overrides, as kvk.nl and the kvk boards draw them: a white top bar (default bg-document) with petrol text and icons (accent-1), petrol as the primary element (accent-1), magenta for the main button (action-1), blue links (action-2) and a magenta-to-orange band along the top of the bar (action-1 to highlight). The reasoning is on the set's reference page. The body font is Roboto, which Thematiq self-hosts; KVK's heading face Ciutadella is a retail typeface and is not shipped.",
 		"licence": {
 			"id": "LicenseRef-kvk-house-style",
 			"package": "@nl-design-system-community/kvk-design-tokens",
-			"version": "1.0.0",
+			"version": "2.0.0",
 			"holder": "KVK",
 			"restricted": true
 		}

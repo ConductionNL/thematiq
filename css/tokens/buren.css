@@ -88,6 +88,7 @@
 	--denhaag-process-steps-step-content-margin: 12px;
 	--denhaag-process-steps-step-heading-checked-font-size: 1rem;
 	--denhaag-process-steps-step-heading-checked-font-weight: 700;
+	--denhaag-process-steps-step-heading-checked-line-height: 1.5;
 	--denhaag-process-steps-step-heading-color: #555555;
 	--denhaag-process-steps-step-heading-current-color: #d41422;
 	--denhaag-process-steps-step-heading-font-size: 17.6px;
@@ -102,15 +103,19 @@
 	--denhaag-step-marker-checked-border-color: #d41422;
 	--denhaag-step-marker-checked-color: #d41422;
 	--denhaag-step-marker-connector-checked-outline-color: #d41422;
+	--denhaag-step-marker-connector-error-outline-color: #d41422;
 	--denhaag-step-marker-connector-not-checked-outline-color: #ced4da;
 	--denhaag-step-marker-connector-outline-width: 1px;
+	--denhaag-step-marker-connector-warning-outline-color: #d41422;
 	--denhaag-step-marker-current-background-color: #f2757f;
 	--denhaag-step-marker-current-border-color: #f2757f;
 	--denhaag-step-marker-current-color: #000000;
-	--denhaag-step-marker-current-nested-color: buren.color.rood.40;
+	--denhaag-step-marker-current-nested-color: #b1111c;
 	--denhaag-step-marker-disabled-background-color: #333333;
 	--denhaag-step-marker-disabled-border-color: #333333;
 	--denhaag-step-marker-disabled-color: #757575;
+	--denhaag-step-marker-error-background-color: #d41422;
+	--denhaag-step-marker-error-border-color: #d41422;
 	--denhaag-step-marker-error-color: #ffffff;
 	--denhaag-step-marker-font-family: Roboto, sans-serif;
 	--denhaag-step-marker-font-size: 14.4px;
@@ -124,8 +129,11 @@
 	--denhaag-step-marker-not-checked-color: #757575;
 	--denhaag-step-marker-padding: 12px;
 	--denhaag-step-marker-size: 32px;
+	--denhaag-step-marker-warning-background-color: #d41422;
+	--denhaag-step-marker-warning-border-color: #d41422;
 	--denhaag-step-marker-warning-color: #ffffff;
 	--denhaag-step-marker-warning-nested-background-color: #ffffff;
+	--denhaag-step-marker-warning-nested-border-color: #d41422;
 	--utrecht-button-active-background-color: #b1111c;
 	--utrecht-button-background-color: #d41422;
 	--utrecht-button-border-width: 0;
@@ -136,6 +144,7 @@
 	--utrecht-document-background-color: #ffffff;
 	--utrecht-document-color: #333333;
 	--utrecht-document-font-family: Roboto, sans-serif;
+	--utrecht-document-font-weight: 400;
 	--utrecht-focus-outline-color: #f2757f;
 	--utrecht-form-input-border-color: #8796a4;
 	--utrecht-form-input-border-radius: 4px;
@@ -579,7 +588,6 @@
 	--utrecht-accordion-section-border-block-end-width: var(--tilburg-border-width-sm);
 	--utrecht-document-line-height: var(--tilburg-typography-line-height-md);
 	--utrecht-document-strong-font-weight: var(--tilburg-typography-font-weight-bold);
-	--utrecht-document-font-weight: var(--tilburg-typography-font-weight-normal);
 	--utrecht-document-font-size: var(--tilburg-typography-font-size-md);
 	--tilburg-status-badge-padding-block: var(--tilburg-space-block-flea);
 	--tilburg-status-badge-padding-inline: var(--tilburg-space-inline-ant);
@@ -853,13 +861,13 @@
 	/* 4. Provenance — enough to tell two runs apart without running anything.
 	 *    input kind:      A (built theme CSS)
 	 *    source:          nl-design-system/themes proprietary/buren-design-tokens
-	 *    source version:  1.0.0
+	 *    source version:  2.0.0
 	 *    slug:            buren
 	 *    converter:       1.0.0
 	 *    mapping table:   v1 sha256:cc536665731c3775
 	 *    applied:         8
 	 *    adapted:         41
-	 *    kept:            173
-	 *    skipped:         23
+	 *    kept:            182
+	 *    skipped:         14
 	 */
 }
