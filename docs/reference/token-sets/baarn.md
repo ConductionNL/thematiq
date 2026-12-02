@@ -2,7 +2,7 @@
 
 # Gemeente Baarn
 
-Token set `baarn`: 153 declared by this set, 123 from the defaults layer.
+Token set `baarn`: 154 declared by this set, 122 from the defaults layer.
 
 Contrast: primary text on primary 4.59:1, primary on background 4.17:1 (pass).
 
@@ -240,7 +240,7 @@ Contrast: primary text on primary 4.59:1, primary on background 4.17:1 (pass).
 | `--nldesign-component-textbox-padding-inline` | `0.75rem` | | defaults | |
 | `--nldesign-header-border-bottom` | `1px solid rgba(0, 0, 0, 0.1)` | | this set | |
 | `--nldesign-logo-height` | `auto` | | defaults | |
-| `--nldesign-logo-width` | `62px` | | defaults | |
+| `--nldesign-logo-width` | `200px` | | this set | |
 | `--nldesign-size-lint` | `0px` | | defaults | |
 | `--nldesign-size-lint-height` | `0px` | | defaults | |
 
