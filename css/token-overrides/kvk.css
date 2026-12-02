@@ -1171,6 +1171,31 @@ body#body-login:not(#x):not(#y):not(#z) .login-form :is(button[type='submit'], [
 	padding-inline: 22px;
 }
 
+/* THE LOOK'S GROUND TO THE WINDOW'S SIDES (board kvk/Dashboard, the KCC page
+   on #efefef from edge to edge): launchpad draws a dashboard's look
+   background on its region, which the column above narrows to 1280px, and
+   exposes the colour as --launchpad-look-background. A pseudo-element behind
+   the cards carries it to the window's sides; the content area clips the
+   overhang so no sideways scroll appears. A dashboard without a look
+   background sets no variable and is unchanged. */
+#launchpad-app .launchpad-container[style*='--launchpad-look-background'] {
+	position: relative;
+	isolation: isolate;
+}
+
+#launchpad-app .launchpad-container[style*='--launchpad-look-background']::before {
+	content: '';
+	position: absolute;
+	inset: 0 calc(50% - 50vw);
+	z-index: -1;
+	background-color: var(--launchpad-look-background);
+	pointer-events: none;
+}
+
+#app-content-vue:has(#launchpad-app .launchpad-container[style*='--launchpad-look-background']) {
+	overflow-x: clip;
+}
+
 #launchpad-app .launchpad-container .grid-stack {
 	--gs-item-margin-top: 10px !important;
 	--gs-item-margin-right: 10px !important;

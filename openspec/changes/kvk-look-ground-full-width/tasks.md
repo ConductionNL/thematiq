@@ -1,0 +1,3 @@
+- [x] kvk.css: look ground to the window's sides
+- [x] stylelint on kvk.css
+- [ ] compdiff kvk/Dashboard: no page background flag; zuiddrecht unchanged (kvk.css only)
