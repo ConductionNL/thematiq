@@ -21,7 +21,8 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Service;
 
 /**
- * The `app_icons` of an `app_menu` block: per app id, a 24px SVG path and an
+ * The `app_icons` of an `app_menu` block: per app id (or external app key,
+ * `external-<id>`), a 24px SVG path and an
  * optional stroke width. With a stroke the path is drawn as an outline, without
  * one it is filled. js/app-menu.js draws it as the app's mask icon on its tile
  * and its pin, in place of the app's own icon. Only path data is kept: the
@@ -89,7 +90,8 @@ class AppMenuAppIcons {
 	}//end clean()
 
 	/**
-	 * One icon: an app id (lower case, digits, underscores) and a valid path.
+	 * One icon: an app id or external app key (lower case, digits, underscores,
+	 * hyphens) and a valid path.
 	 *
 	 * @param mixed $id The app id as written.
 	 * @param mixed $row The icon as written.
@@ -116,7 +118,8 @@ class AppMenuAppIcons {
 	}//end icon()
 
 	/**
-	 * Whether a value is an app id: lower case letters, digits and underscores.
+	 * Whether a value is an app id or an external app's key (`external-<id>`):
+	 * lower case letters, digits, underscores and hyphens.
 	 *
 	 * @param mixed $id The value.
 	 *
@@ -125,7 +128,7 @@ class AppMenuAppIcons {
 	 * @psalm-assert-if-true string $id
 	 */
 	private static function isAppId(mixed $id): bool {
-		return is_string($id) === true && preg_match('/^[a-z0-9_]{1,64}$/', $id) === 1;
+		return is_string($id) === true && preg_match('/^[a-z0-9_-]{1,64}$/', $id) === 1;
 	}//end isAppId()
 
 	/**

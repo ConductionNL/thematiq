@@ -1066,10 +1066,8 @@ html {
 	background: transparent;
 	color: var(--nldesign-color-link, var(--color-primary-element));
 	font-weight: 500;
-}
-
-:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__settings:hover {
 	text-decoration: underline;
+	text-underline-offset: 2px;
 }
 
 :root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__settings > svg {

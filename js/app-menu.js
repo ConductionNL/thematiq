@@ -745,10 +745,12 @@
 	 *
 	 * @param {Element} grid The grid.
 	 * @param {object|undefined} section {title, note, apps: [{key, label, line, url, icon}]}.
+	 * @param {object} [menu] The menu: a glyph its `appIcons` give an external
+	 *   app's key replaces the app's own icon (app-menu-app-icons).
 	 * @return {Array<HTMLAnchorElement>} The links, in the section's order.
 	 * @spec openspec/specs/external-apps-in-the-app-menu/spec.md
 	 */
-	function externalLinks(grid, section) {
+	function externalLinks(grid, section, menu) {
 		var existing = Array.prototype.slice.call(
 			grid.querySelectorAll(':scope > a[data-thematiq-external]'),
 		)
@@ -780,21 +782,24 @@
 				svg.setAttribute('width', '20')
 				svg.setAttribute('height', '20')
 				svg.setAttribute('aria-hidden', 'true')
-				if (app.stroke === true) {
+				var own = configuredGlyph(menu, app.key)
+				var stroke = own ? own.stroke : (app.stroke === true ? 1.75 : 0)
+				if (stroke) {
 					svg.setAttribute('fill', 'none')
 					svg.setAttribute('stroke', 'currentColor')
-					svg.setAttribute('stroke-width', '1.75')
+					svg.setAttribute('stroke-width', String(stroke))
 					svg.setAttribute('stroke-linecap', 'round')
 					svg.setAttribute('stroke-linejoin', 'round')
 				} else {
 					svg.setAttribute('fill', 'currentColor')
 				}
-				if (/^[MmLlHhVvCcSsQqTtAaZz0-9 .,-]+$/.test(app.icon || '')) {
+				var d = own ? own.path : app.icon
+				if (/^[MmLlHhVvCcSsQqTtAaZz0-9 .,-]+$/.test(d || '')) {
 					var path = document.createElementNS(SVG_NS, 'path')
-					path.setAttribute('d', app.icon)
+					path.setAttribute('d', d)
 					svg.appendChild(path)
 				}
-				if (linkable(app.iconUrl) && !/^https?:/i.test(app.iconUrl)) {
+				if (!own && linkable(app.iconUrl) && !/^https?:/i.test(app.iconUrl)) {
 					var img = document.createElement('img')
 					img.className = BLOCK + '__external-icon'
 					img.src = app.iconUrl
@@ -924,7 +929,7 @@
 		})
 		var external = []
 		if (settings.showExternalApps) {
-			external = externalLinks(grid, menu.external)
+			external = externalLinks(grid, menu.external, menu)
 		} else {
 			grid.querySelectorAll(':scope > a[data-thematiq-external]').forEach(
 				function (a) {
@@ -1921,6 +1926,32 @@
 	}
 
 	/**
+	 * The configured glyph of an app or an external app (`appIcons`,
+	 * app-menu-app-icons): its path and stroke width (0 for a filled glyph), or
+	 * null when the menu gives it none.
+	 *
+	 * @param {object} [menu] The menu.
+	 * @param {string} key The app's id or the external app's key.
+	 * @return {{path: string, stroke: number}|null} The glyph.
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-give-an-app-its-own-icon-in-the-apps-menu
+	 */
+	function configuredGlyph(menu, key) {
+		var icons = menu && menu.appIcons && typeof menu.appIcons === 'object' ? menu.appIcons : {}
+		var entry = typeof key === 'string' && Object.prototype.hasOwnProperty.call(icons, key) ? icons[key] : null
+		if (
+			!entry
+			|| typeof entry.path !== 'string'
+			|| !/^[MmLlHhVvCcSsQqTtAaZz0-9 .,-]+$/.test(entry.path)
+		) {
+			return null
+		}
+		return {
+			path: entry.path,
+			stroke: typeof entry.stroke === 'number' && entry.stroke > 0 && entry.stroke <= 4 ? entry.stroke : 0,
+		}
+	}
+
+	/**
 	 * The configured glyph of an app (`appIcons`, app-menu-app-icons) as a
 	 * mask image: a 24px path, outlined at its stroke width or filled without
 	 * one; '' when the app has none.
@@ -1931,20 +1962,15 @@
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-give-an-app-its-own-icon-in-the-apps-menu
 	 */
 	function configuredIcon(menu, key) {
-		var icons = menu && menu.appIcons && typeof menu.appIcons === 'object' ? menu.appIcons : {}
-		var entry = Object.prototype.hasOwnProperty.call(icons, key) ? icons[key] : null
-		if (
-			!entry
-			|| typeof entry.path !== 'string'
-			|| !/^[MmLlHhVvCcSsQqTtAaZz0-9 .,-]+$/.test(entry.path)
-		) {
+		var own = configuredGlyph(menu, key)
+		if (!own) {
 			return ''
 		}
-		var stroke = typeof entry.stroke === 'number' && entry.stroke > 0 && entry.stroke <= 4 ? entry.stroke : 0
+		var stroke = own.stroke
 		var paint = stroke
 			? "fill='none' stroke='black' stroke-width='" + stroke + "' stroke-linecap='round' stroke-linejoin='round'"
 			: "fill='black'"
-		var svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' " + paint + "><path d='" + entry.path + "'/></svg>"
+		var svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' " + paint + "><path d='" + own.path + "'/></svg>"
 		return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")'
 	}
 
@@ -1995,6 +2021,7 @@
 				key: key,
 				name: text(external, 'label'),
 				href: external.url,
+				mask: configuredIcon(menu, key),
 				path: /^[MmLlHhVvCcSsQqTtAaZz0-9 .,-]+$/.test(external.icon || '')
 					? external.icon
 					: '',
