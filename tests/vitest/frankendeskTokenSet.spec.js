@@ -44,10 +44,34 @@ const BUNDLE = JSON.parse(read('design-systems.json')).find(
 	(d) => d.id === ENTRY.design_system,
 )
 
-/** The one token the set changes on purpose, and why (see the spec). */
-const DEPARTURES = {
-	'--nldesign-font-family':
-		'Inter first and no Marianne: we ship no Marianne @font-face',
+/**
+ * The parent tokens the set keeps: everything that is not palette, type or
+ * geometry. v2 "tricolore" replaces the lasuite palette, font and corners on
+ * purpose (see the spec); the rest of the parent's vocabulary must still be
+ * carried, because `extends` does not load lasuite.css.
+ */
+const REPLACED = /^--nldesign-(color-|font-family|border-radius)/
+
+/** The v2 record (design-system screens-src/frankendesk/tokens/frankendesk-v2.css). */
+const TRICOLORE = {
+	'--nldesign-color-primary': '#000091',
+	'--nldesign-color-primary-hover': '#1212ff',
+	'--nldesign-color-primary-light': '#f5f5fe',
+	'--nldesign-color-primary-light-hover': '#ececfe',
+	'--nldesign-color-link': '#000091',
+	'--nldesign-color-text': '#161616',
+	'--nldesign-color-text-muted': '#666666',
+	'--nldesign-color-border': '#dddddd',
+	'--nldesign-color-border-dark': '#3a3a3a',
+	'--nldesign-color-background-hover': '#eeeeee',
+	'--nldesign-color-error': '#ce0500',
+	'--nldesign-color-warning': '#b34000',
+	'--nldesign-color-success': '#18753c',
+	'--nldesign-color-info': '#0063cb',
+	'--nldesign-color-focus': '#0a76f6',
+	'--frankendesk-accent': '#e1000f',
+	'--frankendesk-accent-text': '#c9191e',
+	'--frankendesk-ground': '#f6f6f6',
 }
 
 /**
@@ -314,7 +338,7 @@ const TEXT_PAIRS = [
 	['--frankendesk-footer-social-color', '--nldesign-color-footer-background'],
 ]
 
-describe('La Frankendesk is the lasuite set plus a delta', () => {
+describe('La Frankendesk is the lasuite structure in the tricolore palette', () => {
 	it('names lasuite as its parent and runs on the same design system', () => {
 		expect(ENTRY.extends).toBe('lasuite')
 		expect(ENTRY.design_system).toBe('lasuite')
@@ -322,12 +346,12 @@ describe('La Frankendesk is the lasuite set plus a delta', () => {
 		expect(BUNDLE, 'design-systems.json ships lasuite').toBeTruthy()
 	})
 
-	it('carries every token of its parent with the same value', () => {
+	it('carries every non-palette token of its parent with the same value', () => {
 		// The renderer loads ONE token file per set, so `extends` does not pull
 		// lasuite.css in first. A parent token missing here is a token the set
 		// silently lacks; a changed one is a drift nobody chose.
 		const drift = Object.entries(PARENT_TOKENS)
-			.filter(([name]) => DEPARTURES[name] === undefined)
+			.filter(([name]) => !REPLACED.test(name))
 			.filter(
 				([name, value]) => SET[name]?.toLowerCase() !== value.toLowerCase(),
 			)
@@ -335,52 +359,69 @@ describe('La Frankendesk is the lasuite set plus a delta', () => {
 		expect(drift).toEqual([])
 	})
 
-	it('departs from its parent only where the spec says so', () => {
-		for (const name of Object.keys(DEPARTURES)) {
-			expect(PARENT_TOKENS[name], `${name} is a parent token`).toBeDefined()
-			expect(SET[name]).not.toBe(PARENT_TOKENS[name])
-		}
+	it('declares every palette token of its parent, in its own colours', () => {
+		const missing = Object.keys(PARENT_TOKENS)
+			.filter((name) => REPLACED.test(name))
+			.filter((name) => SET[name] === undefined)
+		expect(missing).toEqual([])
 	})
 
-	it('agrees with the bundle bridge on brand, text, surface and border colours', () => {
-		// bridge.css maps --nldesign-* onto the Cunningham ramp for the plain
-		// lasuite pick; the set restates them as literals, which must be the
-		// same colours. Status colours are left out on purpose: they follow the
-		// parent's literals (#1006), which no longer match the ramp's status
-		// steps. That drift belongs to lasuite and is recorded in the spec.
-		const disagree = Object.keys(PARENT_TOKENS)
+	it('wears the tricolore record', () => {
+		const off = Object.entries(TRICOLORE)
+			.filter(([name, hex]) => SET[name]?.toLowerCase() !== hex)
+			.map(([name, hex]) => `${name}: record ${hex}, set ${SET[name]}`)
+		expect(off).toEqual([])
+		expect(ENTRY.theming.primary_color.toLowerCase()).toBe('#000091')
+		expect(ENTRY.theming.background_color.toLowerCase()).toBe('#f6f6f6')
+	})
+
+	it('redirects the lasuite ramp so the bundle bridge derives the tricolore', () => {
+		// bridge.css paints Nextcloud's --color-primary* from the brand ramp
+		// with !important; the set redirects the ramp, so the bridge's own
+		// mappings resolve to the set's colours.
+		const page = { ...BUNDLE_TOKENS, ...SET }
+		const disagree = Object.keys(BUNDLE_TOKENS)
 			.filter((name) =>
-				/^--nldesign-color-(primary|text|background|header|nav|border|link)/.test(
-					name,
-				),
+				/^--nldesign-color-(primary|text|header|nav|border|link)/.test(name),
 			)
-			.filter((name) => BUNDLE_TOKENS[name] !== undefined)
-			.map((name) => [name, resolve(BUNDLE_TOKENS[name], BUNDLE_TOKENS)])
+			.filter((name) => SET[name] !== undefined)
+			// The bridge reads the dark border from the muted step (gray-500);
+			// the record draws it in the text grey #3a3a3a, which the set
+			// declares itself and which wins because the set loads later.
+			.filter((name) => name !== '--nldesign-color-border-dark')
+			.map((name) => [name, resolve(BUNDLE_TOKENS[name], page)])
 			.filter(
 				([name, bridge]) => bridge.toLowerCase() !== SET[name].toLowerCase(),
 			)
 			.map(([name, bridge]) => `${name}: bridge ${bridge}, set ${SET[name]}`)
 		expect(disagree).toEqual([])
+		expect(resolve('var(--lasuite-color-brand-650)', page)).toBe('#000091')
+		expect(resolve('var(--lasuite-color-brand-550)', page)).toBe('#000091')
 	})
 
-	it('uses La Suite violet brand-650 as its primary, as the manifest says', () => {
-		const brand650 = resolve('var(--lasuite-color-brand-650)', BUNDLE_TOKENS)
-		expect(SET['--nldesign-color-primary'].toLowerCase()).toBe(
-			brand650.toLowerCase(),
-		)
-		expect(ENTRY.theming.primary_color.toLowerCase()).toBe(
-			brand650.toLowerCase(),
-		)
-		expect(SET['--nldesign-color-link']).toBe(SET['--nldesign-color-primary'])
+	it('sets every corner square', () => {
+		for (const name of Object.keys(SET).filter((n) =>
+			/^--nldesign-border-radius/.test(n),
+		)) {
+			expect(SET[name], name).toBe('0')
+		}
+		expect(SET['--lasuite-border-radius']).toBe('0')
 	})
 
-	it('sets body copy in self-hosted Inter and never names Marianne', () => {
+	it('sets body copy in self-hosted Public Sans and never names Marianne', () => {
 		for (const name of [
 			'--nldesign-font-family',
 			'--nldesign-body-font-family',
+			'--lasuite-font-family',
 		]) {
-			expect(SET[name].split(',')[0].trim()).toBe('Inter')
+			expect(SET[name].split(',')[0].trim()).toBe("'Public Sans'")
 			expect(SET[name]).not.toMatch(/marianne/i)
+		}
+		const override = read(`css/token-overrides/${SET_ID}.css`)
+		for (const weight of [400, 500, 700]) {
+			const file = `css/fonts/public-sans-latin-${weight}-normal.woff2`
+			expect(fs.existsSync(path.join(ROOT, file)), file).toBe(true)
+			expect(override).toContain(`../fonts/public-sans-latin-${weight}-normal.woff2`)
 		}
 	})
 

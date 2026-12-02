@@ -952,11 +952,11 @@
 	{
 		"id": "frankendesk",
 		"name": "La Frankendesk",
-		"description": "Conduction's own brand on the La Suite look, drawn as the La Frankendesk boards: every lasuite colour plus the La Frankendesk logo, a white top bar with a hairline, a 264px navigation without a rail, flat white cards on a grey ground and a login card with a dashed violet seam. A layer for public portals adds the footer, hero, cards and spacing. Violet #4844AD from the Cunningham tokens (MIT), set in self-hosted Inter. On the grey ground of every signed-in page, bottom right and behind the cards, the Europe open source illustration tone on tone (Illustration: MijnBureau (Ministerie van BZK), EUPL-1.2).",
+		"description": "La Frankendesk v2 \"tricolore\": the La Suite look with the French flag leading. Bleu France #000091 for every action and link, rouge Marianne #e1000f as the single accent, white surfaces on a #f6f6f6 ground, neutral greys, square corners, self-hosted Public Sans (SIL OFL 1.1). Colour values from the open DSFR source (GouvernementFR/dsfr, Licence Ouverte / Etalab 2.0, attribution); no DSFR code, no Marianne typeface. A white top bar with a hairline, a 264px navigation and flat white cards; a layer for public portals adds the footer, hero, cards and spacing. On the grey ground of every signed-in page, bottom right and behind the cards, the Europe open source illustration tone on tone (Illustration: MijnBureau (Ministerie van BZK), EUPL-1.2).",
 		"design_system": "lasuite",
 		"theming": {
-			"primary_color": "#4844AD",
-			"background_color": "#F4F4F8",
+			"primary_color": "#000091",
+			"background_color": "#F6F6F6",
 			"logo": "img/logos/frankendesk.svg",
 			"logo_dark": "img/logos/frankendesk-dark.svg"
 		},

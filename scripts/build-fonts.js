@@ -643,6 +643,39 @@ const FAMILIES = [
  */
 const NOTICE_ONLY = [
 	{
+		// Public Sans: the frankendesk set's own override
+		// (css/token-overrides/frankendesk.css) declares these faces, so they
+		// reach no other set.
+		family: 'Public Sans',
+		spdx: 'OFL-1.1',
+		copyright:
+			'2015 The Public Sans Project Authors (https://github.com/uswds/public-sans)',
+		upstream: '@fontsource/public-sans 5.3.0',
+		faces: [
+			{
+				weight: 400,
+				style: 'normal',
+				local: 'Public Sans',
+				file: 'public-sans-latin-400-normal',
+				formats: ['woff2'],
+			},
+			{
+				weight: 500,
+				style: 'normal',
+				local: 'Public Sans Medium',
+				file: 'public-sans-latin-500-normal',
+				formats: ['woff2'],
+			},
+			{
+				weight: 700,
+				style: 'normal',
+				local: 'Public Sans Bold',
+				file: 'public-sans-latin-700-normal',
+				formats: ['woff2'],
+			},
+		],
+	},
+	{
 		// Roboto Medium: the kvk set's own override (css/token-overrides/kvk.css)
 		// declares this face, so it reaches no other set that names Roboto.
 		family: 'Roboto',

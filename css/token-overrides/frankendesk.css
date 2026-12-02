@@ -21,6 +21,40 @@
    element-overrides.css) first, then the token file, then this — see
    CssInjectionService::injectTokenSetOverrides(). It is emitted only for the
    set that has such a file, so every other pick is untouched. */
+/* Public Sans, the set's typeface (v2 "tricolore"). Declared here, not in a
+   shared fonts layer, so it reaches no other set. SIL OFL 1.1, from
+   @fontsource/public-sans 5.3.0 (github.com/uswds/public-sans); the notice is
+   in css/fonts/OFL.txt (scripts/build-fonts.js NOTICE_ONLY). */
+@font-face {
+	font-family: 'Public Sans';
+	src:
+		local('Public Sans'),
+		url('../fonts/public-sans-latin-400-normal.woff2') format('woff2');
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Public Sans';
+	src:
+		local('Public Sans Medium'),
+		url('../fonts/public-sans-latin-500-normal.woff2') format('woff2');
+	font-weight: 500;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Public Sans';
+	src:
+		local('Public Sans Bold'),
+		url('../fonts/public-sans-latin-700-normal.woff2') format('woff2');
+	font-weight: 700;
+	font-style: normal;
+	font-display: swap;
+}
+
 #header .logo,
 #header .logo-icon {
 	background-color: transparent !important;
