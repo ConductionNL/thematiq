@@ -20,15 +20,17 @@ colour to rood 500 with hover rood 600. It MUST NOT introduce a colour that is n
 - WHEN `--nldesign-color-border-dark` is resolved
 - THEN it MUST be lintblauw 500 `#154273`, the source's `utrecht.textbox.border-color`
 
-### Requirement: The Corners Follow The Source's Component Tokens
-The override layer MUST set `--nldesign-border-radius` and `--nldesign-border-radius-large` to the
-community `border-radius-md` (4px) and `--nldesign-border-radius-small` to `border-radius-sm` (2px).
+### Requirement: The Corners Are Square
+The override layer MUST set `--nldesign-border-radius`, `--nldesign-border-radius-large` and
+`--nldesign-border-radius-small` to the community `border-radius-none` (0px): the Rijkshuisstijl does
+not use rounded corners, and the community's `border-radius-md` (4px) and `border-radius-sm` (2px)
+are not used.
 
-#### Scenario: A button, a field and a card
+#### Scenario: A button, a field, a card and a badge
 @e2e exclude Static file check: Vitest tests/vitest/rijkshuisstijlTokenSet.spec.js
 - GIVEN the override layer
 - WHEN the radius tokens are read
-- THEN controls and cards MUST be 4px and the small radius 2px
+- THEN each MUST resolve to 0px
 
 ### Requirement: The Lint Is The Source's Logo Size
 The override layer MUST set `--nldesign-size-lint` to 48px and `--nldesign-size-lint-height` to 96px,

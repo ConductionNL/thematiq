@@ -35,10 +35,12 @@
    3. THE ERROR COLOUR is rood 500 with rood 600 on hover
       (basis.color.negative.color.default and .hover).
 
-   4. THE CORNERS are the source's basis.border-radius: md 4px on buttons, text
-      fields, selects, cards and alerts, sm 2px on badges and checkboxes, none
-      on everything else. rijksoverheid.nl draws its own site square
-      (--rounded-1..9: 0px); the community set is the source here.
+   4. THE CORNERS are square: basis.border-radius.none on buttons, text fields,
+      selects, cards, alerts and badges alike. The community tokens round
+      controls at md 4px and badges at sm 2px, but the Rijkshuisstijl itself
+      does not use rounded corners: rijksoverheid.nl draws every corner square
+      (--rounded-1..9: 0px) and the brand decision (2 December 2026) follows the
+      live style here, the one place the site wins over the community set.
 
    5. IN THE DARK the source swaps every ramp for its dark twin
       (.rhc-theme--dark-mode): wit becomes #000000, the text cool-grey-900's twin,
@@ -70,10 +72,10 @@
 	--nldesign-color-error-hover: var(--rijkshuisstijl-color-rood-600);
 	--nldesign-color-error-rgb: 213, 43, 30;
 
-	/* 4. The corners: basis.border-radius md on controls and cards, sm on badges */
-	--nldesign-border-radius: var(--rijkshuisstijl-border-radius-md);
-	--nldesign-border-radius-small: var(--rijkshuisstijl-border-radius-sm);
-	--nldesign-border-radius-large: var(--rijkshuisstijl-border-radius-md);
+	/* 4. The corners: square, basis.border-radius none on controls, cards and badges */
+	--nldesign-border-radius: var(--rijkshuisstijl-border-radius-none);
+	--nldesign-border-radius-small: var(--rijkshuisstijl-border-radius-none);
+	--nldesign-border-radius-large: var(--rijkshuisstijl-border-radius-none);
 }
 
 /* 5. In the dark: the source's dark ramps */

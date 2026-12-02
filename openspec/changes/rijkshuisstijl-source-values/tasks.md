@@ -4,7 +4,8 @@
 - [x] 1.1 Proposal, design, the rijkshuisstijl-token-set capability and the css-architecture delta.
 
 ## 2. The layer
-- [x] 2.1 `css/token-overrides/rijkshuisstijl.css`: the source's lint, greys, blues, corners and dark ramps.
+- [x] 2.1 `css/token-overrides/rijkshuisstijl.css`: the source's lint, greys, blues and dark ramps.
+- [x] 2.3 The corners square (`border-radius-none` on all three radius tokens), per the brand decision of 2 December 2026.
 - [x] 2.2 `docs/reference/token-set-notes/rijkshuisstijl.md`: the source token per role; the reference page regenerated.
 
 ## 3. Tests
