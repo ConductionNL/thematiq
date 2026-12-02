@@ -1,6 +1,6 @@
 {
     "version": 1,
-    "generated_from": "sets:ff4929a391383d6a",
+    "generated_from": "sets:77549e8bb9edb269",
     "sets": [
         {
             "id": "amsterdam",
@@ -67,10 +67,10 @@
             "dark": {
                 "tokens": {
                     "primary": "#9ac8ff",
-                    "primary-deep": "#9ac8ff",
+                    "primary-deep": "#3792ff",
                     "primary-light": "#162231",
                     "action": "#9ac8ff",
-                    "action-deep": "#003677",
+                    "action-deep": "#3792ff",
                     "link": "#5ea4f7",
                     "accent": "#f31c1c",
                     "ink": "#dfdfdf",
@@ -315,10 +315,10 @@
             "dark": {
                 "tokens": {
                     "primary": "#6db7eb",
-                    "primary-deep": "#6db7eb",
+                    "primary-deep": "#48a4e6",
                     "primary-light": "#0f2432",
                     "action": "#6db7eb",
-                    "action-deep": "#156299",
+                    "action-deep": "#48a4e6",
                     "link": "#56a5df",
                     "accent": "#e4b627",
                     "ink": "#cccccc",
@@ -353,7 +353,7 @@
                     "color-focus-rgb": "67, 156, 220",
                     "color-focus-ring": "#c0c0c0",
                     "color-footer-background": "#439cdc",
-                    "color-footer-text": "#111111",
+                    "color-footer-text": "#000000",
                     "color-header-background": "#141414",
                     "color-header-text": "#cccccc",
                     "color-info": "#439cdc",
@@ -443,8 +443,8 @@
                     "hero-action-background-color": "#439cdc",
                     "hero-action-color": "#9e9e9e",
                     "hero-background-color": "#0f2432",
-                    "hero-body-color": "#111111",
-                    "hero-title-color": "#111111",
+                    "hero-body-color": "#cccccc",
+                    "hero-title-color": "#cccccc",
                     "login-card-shadow-color": "#c0c0c01f",
                     "website-attention-background-color": "#3f340c",
                     "website-attention-border-color": "#e4b627",
@@ -533,10 +533,10 @@
             "dark": {
                 "tokens": {
                     "primary": "#4da6ff",
-                    "primary-deep": "#4da6ff",
+                    "primary-deep": "#399cff",
                     "primary-light": "#0d2135",
                     "action": "#4da6ff",
-                    "action-deep": "#005cb8",
+                    "action-deep": "#399cff",
                     "link": "#3595f4",
                     "accent": "#e72e2e",
                     "ink": "#e4e4e2",
@@ -701,10 +701,10 @@
             "dark": {
                 "tokens": {
                     "primary": "#53bdff",
-                    "primary-deep": "#53bdff",
+                    "primary-deep": "#0aa2ff",
                     "primary-light": "#20282d",
                     "action": "#53bdff",
-                    "action-deep": "#002e4a",
+                    "action-deep": "#0aa2ff",
                     "link": "#97cefa",
                     "accent": "#e72e2e",
                     "ink": "#addbff",
@@ -870,10 +870,10 @@
             "dark": {
                 "tokens": {
                     "primary": "#f2757f",
-                    "primary-deep": "#f2757f",
+                    "primary-deep": "#f0606b",
                     "primary-light": "#340c0e",
                     "action": "#f2757f",
-                    "action-deep": "#bf121f",
+                    "action-deep": "#f0606b",
                     "link": "#f1a0a6",
                     "accent": "#e72e2e",
                     "ink": "#cccccc",
@@ -1041,10 +1041,10 @@
             "dark": {
                 "tokens": {
                     "primary": "#bcceef",
-                    "primary-deep": "#bcceef",
+                    "primary-deep": "#9fafd2",
                     "primary-light": "#131c2a",
                     "action": "#bcceef",
-                    "action-deep": "#4d69a4",
+                    "action-deep": "#9fafd2",
                     "link": "#6f93d6",
                     "accent": "#e34a42",
                     "ink": "#cccccc",
@@ -1821,10 +1821,10 @@
             "dark": {
                 "tokens": {
                     "primary": "#55d27b",
-                    "primary-deep": "#55d27b",
+                    "primary-deep": "#40ca68",
                     "primary-light": "#243c24",
                     "action": "#55d27b",
-                    "action-deep": "#1e6c35",
+                    "action-deep": "#40ca68",
                     "link": "#5ba6e4",
                     "accent": "#f65b56",
                     "ink": "#d1d1d1",
@@ -2159,10 +2159,10 @@
             "dark": {
                 "tokens": {
                     "primary": "#4ab5dc",
-                    "primary-deep": "#4ab5dc",
+                    "primary-deep": "#3cb0da",
                     "primary-light": "#18282e",
                     "action": "#4ab5dc",
-                    "action-deep": "#18637e",
+                    "action-deep": "#3cb0da",
                     "link": "#63b7db",
                     "accent": "#e72e2e",
                     "ink": "#ebebeb",
@@ -2327,10 +2327,10 @@
             "dark": {
                 "tokens": {
                     "primary": "#509cdc",
-                    "primary-deep": "#509cdc",
+                    "primary-deep": "#4294d9",
                     "primary-light": "#18252e",
                     "action": "#509cdc",
-                    "action-deep": "#1a5281",
+                    "action-deep": "#4294d9",
                     "link": "#4c9dd9",
                     "accent": "#e72e2e",
                     "ink": "#9eceff",
@@ -2495,10 +2495,10 @@
             "dark": {
                 "tokens": {
                     "primary": "#a4d0ff",
-                    "primary-deep": "#a4d0ff",
+                    "primary-deep": "#1485ff",
                     "primary-light": "#142131",
                     "action": "#a4d0ff",
-                    "action-deep": "#004793",
+                    "action-deep": "#1485ff",
                     "link": "#39adf5",
                     "accent": "#e72e2e",
                     "ink": "#d4d4d4",
@@ -2663,10 +2663,10 @@
             "dark": {
                 "tokens": {
                     "primary": "#aed5ff",
-                    "primary-deep": "#aed5ff",
+                    "primary-deep": "#1d8cff",
                     "primary-light": "#122132",
                     "action": "#aed5ff",
-                    "action-deep": "#004d9c",
+                    "action-deep": "#1d8cff",
                     "link": "#4eadf6",
                     "accent": "#e72e2e",
                     "ink": "#ebebeb",
@@ -2834,7 +2834,7 @@
                     "primary-deep": "#f7777e",
                     "primary-light": "#360a0c",
                     "action": "#f7777e",
-                    "action-deep": "#ad5358",
+                    "action-deep": "#818181",
                     "link": "#888888",
                     "accent": "#e72e2e",
                     "ink": "#e4e4e4",
@@ -3000,10 +3000,10 @@
             "dark": {
                 "tokens": {
                     "primary": "#20b4fe",
-                    "primary-deep": "#20b4fe",
+                    "primary-deep": "#10affd",
                     "primary-light": "#162831",
                     "action": "#20b4fe",
-                    "action-deep": "#015f8d",
+                    "action-deep": "#10affd",
                     "link": "#5bc2f5",
                     "accent": "#e72e2e",
                     "ink": "#ebebeb",
@@ -3216,10 +3216,10 @@
             "dark": {
                 "tokens": {
                     "primary": "#decff0",
-                    "primary-deep": "#decff0",
+                    "primary-deep": "#a276d7",
                     "primary-light": "#20132e",
                     "action": "#decff0",
-                    "action-deep": "#43206e",
+                    "action-deep": "#a276d7",
                     "link": "#d8c8eb",
                     "accent": "#d14274",
                     "ink": "#e2e3e4",
@@ -3340,8 +3340,8 @@
                     "hero-action-background-color": "#966bc9",
                     "hero-action-color": "#9e9e9e",
                     "hero-background-color": "#141414",
-                    "hero-body-color": "#111111",
-                    "hero-title-color": "#111111",
+                    "hero-body-color": "#e2e3e4",
+                    "hero-title-color": "#e2e3e4",
                     "website-attention-background-color": "#20132e",
                     "website-attention-border-color": "#36234e",
                     "website-attention-color": "#e2e3e4"
@@ -3415,10 +3415,10 @@
             "dark": {
                 "tokens": {
                     "primary": "#fad5c8",
-                    "primary-deep": "#fad5c8",
+                    "primary-deep": "#ea5d2e",
                     "primary-light": "#3b1c03",
                     "action": "#fad5c8",
-                    "action-deep": "#8a2d0e",
+                    "action-deep": "#ea5d2e",
                     "link": "#e98c6d",
                     "accent": "#cf3f3f",
                     "ink": "#dfd9d4",
@@ -3584,10 +3584,10 @@
             "dark": {
                 "tokens": {
                     "primary": "#ebaee3",
-                    "primary-deep": "#ebaee3",
+                    "primary-deep": "#d75dc8",
                     "primary-light": "#2f1329",
                     "action": "#ebaee3",
-                    "action-deep": "#5e1755",
+                    "action-deep": "#d75dc8",
                     "link": "#d87dcc",
                     "accent": "#cf3f3f",
                     "ink": "#ded9dc",
@@ -3755,7 +3755,7 @@
                     "primary-deep": "#8fd0ec",
                     "primary-light": "#162830",
                     "action": "#8fd0ec",
-                    "action-deep": "#0b3648",
+                    "action-deep": "#1c89b7",
                     "link": "#87c8e5",
                     "accent": "#da6760",
                     "ink": "#e7e6e4",
@@ -3923,7 +3923,7 @@
                     "primary-deep": "#7ed6eb",
                     "primary-light": "#192c2f",
                     "action": "#7ed6eb",
-                    "action-deep": "#0a3a46",
+                    "action-deep": "#1a96b6",
                     "link": "#93d9e9",
                     "accent": "#cf3f3f",
                     "ink": "#d4dce0",
@@ -4092,7 +4092,7 @@
                     "primary-deep": "#d8e0f4",
                     "primary-light": "#0c1932",
                     "action": "#d8e0f4",
-                    "action-deep": "#233f82",
+                    "action-deep": "#5479d1",
                     "link": "#5f7fca",
                     "accent": "#cf3f3f",
                     "ink": "#d0d4dc",
@@ -4255,10 +4255,10 @@
             "dark": {
                 "tokens": {
                     "primary": "#d1d1ff",
-                    "primary-deep": "#d1d1ff",
+                    "primary-deep": "#9292ff",
                     "primary-light": "#07072b",
                     "action": "#d1d1ff",
-                    "action-deep": "#1212ff",
+                    "action-deep": "#9292ff",
                     "link": "#dedefd",
                     "accent": "#f43934",
                     "ink": "#e9e9e9",
@@ -4425,10 +4425,10 @@
             "dark": {
                 "tokens": {
                     "primary": "#31a1f9",
-                    "primary-deep": "#31a1f9",
+                    "primary-deep": "#229af8",
                     "primary-light": "#142531",
                     "action": "#31a1f9",
-                    "action-deep": "#055695",
+                    "action-deep": "#229af8",
                     "link": "#55adf1",
                     "accent": "#e72e2e",
                     "ink": "#cccccc",
@@ -4593,10 +4593,10 @@
             "dark": {
                 "tokens": {
                     "primary": "#bed9f7",
-                    "primary-deep": "#bed9f7",
+                    "primary-deep": "#3d8ce7",
                     "primary-light": "#15202f",
                     "action": "#bed9f7",
-                    "action-deep": "#124e93",
+                    "action-deep": "#3d8ce7",
                     "link": "#bfbfc5",
                     "accent": "#e72e2e",
                     "ink": "#ccccd1",
@@ -4762,10 +4762,10 @@
             "dark": {
                 "tokens": {
                     "primary": "#15f4f1",
-                    "primary-deep": "#15f4f1",
+                    "primary-deep": "#0faba9",
                     "primary-light": "#173030",
                     "action": "#15f4f1",
-                    "action-deep": "#05807e",
+                    "action-deep": "#0faba9",
                     "link": "#69e5f0",
                     "accent": "#e72e2e",
                     "ink": "#ebebeb",
@@ -4931,10 +4931,10 @@
             "dark": {
                 "tokens": {
                     "primary": "#5bd24a",
-                    "primary-deep": "#5bd24a",
+                    "primary-deep": "#b095f6",
                     "primary-light": "#1d2b1b",
                     "action": "#5bd24a",
-                    "action-deep": "#3f10bc",
+                    "action-deep": "#b095f6",
                     "link": "#7fd672",
                     "accent": "#e72e2e",
                     "ink": "#afccf5",
@@ -5198,10 +5198,10 @@
             "dark": {
                 "tokens": {
                     "primary": "#80b5f4",
-                    "primary-deep": "#80b5f4",
+                    "primary-deep": "#3a8def",
                     "primary-light": "#1d252e",
                     "action": "#80b5f4",
-                    "action-deep": "#083161",
+                    "action-deep": "#3a8def",
                     "link": "#5da1d1",
                     "accent": "#e72e2e",
                     "ink": "#bfc5ca",
@@ -5366,10 +5366,10 @@
             "dark": {
                 "tokens": {
                     "primary": "#4a9eeb",
-                    "primary-deep": "#4a9eeb",
+                    "primary-deep": "#3a96ea",
                     "primary-light": "#142330",
                     "action": "#4a9eeb",
-                    "action-deep": "#105594",
+                    "action-deep": "#3a96ea",
                     "link": "#469ce4",
                     "accent": "#e72e2e",
                     "ink": "#d8d4cf",
@@ -5547,7 +5547,7 @@
             "dark": {
                 "tokens": {
                     "primary": "#00b1ee",
-                    "primary-deep": "#00b1ee",
+                    "primary-deep": "#009fd4",
                     "primary-light": "#162b31",
                     "action": "#aa418c",
                     "action-deep": "#883370",
@@ -5712,7 +5712,7 @@
                     "primary-deep": "#9c99d7",
                     "primary-light": "#0f162c",
                     "action": "#9c99d7",
-                    "action-deep": "#36347d",
+                    "action-deep": "#6d6b97",
                     "link": "#b0afdc",
                     "accent": "#f42c2c",
                     "ink": "#dcdce4",
@@ -5877,10 +5877,10 @@
             "dark": {
                 "tokens": {
                     "primary": "#f47e71",
-                    "primary-deep": "#f47e71",
+                    "primary-deep": "#f5533d",
                     "primary-light": "#35100b",
                     "action": "#f47e71",
-                    "action-deep": "#a91c09",
+                    "action-deep": "#f5533d",
                     "link": "#6cc3f4",
                     "accent": "#e72e2e",
                     "ink": "#deeaf2",
@@ -6048,7 +6048,7 @@
                     "primary-deep": "#c4c2eb",
                     "primary-light": "#22202a",
                     "action": "#c4c2eb",
-                    "action-deep": "#1b184c",
+                    "action-deep": "#7771d2",
                     "link": "#a4a3dd",
                     "accent": "#e72e2e",
                     "ink": "#ebebeb",
@@ -6215,7 +6215,7 @@
                     "primary-deep": "#63a5e1",
                     "primary-light": "#15222e",
                     "action": "#63a5e1",
-                    "action-deep": "#45749e",
+                    "action-deep": "#818181",
                     "link": "#888888",
                     "accent": "#e72e2e",
                     "ink": "#ebebeb",
@@ -6453,10 +6453,10 @@
             "dark": {
                 "tokens": {
                     "primary": "#34ddbc",
-                    "primary-deep": "#34ddbc",
+                    "primary-deep": "#9b7af3",
                     "primary-light": "#110339",
                     "action": "#34ddbc",
-                    "action-deep": "#4a13db",
+                    "action-deep": "#9b7af3",
                     "link": "#9875f8",
                     "accent": "#e72e2e",
                     "ink": "#9eb8dd",
@@ -6623,10 +6623,10 @@
             "dark": {
                 "tokens": {
                     "primary": "#ffc70f",
-                    "primary-deep": "#f0b800",
+                    "primary-deep": "#f1b700",
                     "primary-light": "#302917",
                     "action": "#ffc70f",
-                    "action-deep": "#f0b800",
+                    "action-deep": "#f1b700",
                     "link": "#659df7",
                     "accent": "#c42c3a",
                     "ink": "#eff5ff",
@@ -6793,10 +6793,10 @@
             "dark": {
                 "tokens": {
                     "primary": "#67fa0f",
-                    "primary-deep": "#67fa0f",
+                    "primary-deep": "#63f90b",
                     "primary-light": "#203017",
                     "action": "#67fa0f",
-                    "action-deep": "#328203",
+                    "action-deep": "#63f90b",
                     "link": "#e892b2",
                     "accent": "#e72e2e",
                     "ink": "#aeadad",
@@ -6960,10 +6960,10 @@
             "dark": {
                 "tokens": {
                     "primary": "#e4e1f6",
-                    "primary-deep": "#e4e1f6",
+                    "primary-deep": "#897eda",
                     "primary-light": "#1e1c2b",
                     "action": "#e4e1f6",
-                    "action-deep": "#2c2276",
+                    "action-deep": "#897eda",
                     "link": "#8b81d5",
                     "accent": "#c42c3a",
                     "ink": "#ebebeb",
@@ -7128,10 +7128,10 @@
             "dark": {
                 "tokens": {
                     "primary": "#edddf8",
-                    "primary-deep": "#edddf8",
+                    "primary-deep": "#b16ade",
                     "primary-light": "#261f2b",
                     "action": "#edddf8",
-                    "action-deep": "#3c1356",
+                    "action-deep": "#b16ade",
                     "link": "#9ab8fa",
                     "accent": "#e72e2e",
                     "ink": "#c5e9ff",
@@ -7296,10 +7296,10 @@
             "dark": {
                 "tokens": {
                     "primary": "#81ff9f",
-                    "primary-deep": "#81ff9f",
+                    "primary-deep": "#00ee6c",
                     "primary-light": "#1d331e",
                     "action": "#81ff9f",
-                    "action-deep": "#006e32",
+                    "action-deep": "#00ee6c",
                     "link": "#71f892",
                     "accent": "#e72e2e",
                     "ink": "#b0bbbf",
@@ -7468,10 +7468,10 @@
             "dark": {
                 "tokens": {
                     "primary": "#55d29e",
-                    "primary-deep": "#55d29e",
+                    "primary-deep": "#37cb8e",
                     "primary-light": "#1a2c25",
                     "action": "#55d29e",
-                    "action-deep": "#1b6748",
+                    "action-deep": "#37cb8e",
                     "link": "#75d4ad",
                     "accent": "#c42c3a",
                     "ink": "#ebebeb",
@@ -7641,7 +7641,7 @@
                     "primary-deep": "#e97a88",
                     "primary-light": "#201e2a",
                     "action": "#e97a88",
-                    "action-deep": "#16113b",
+                    "action-deep": "#7a6ed5",
                     "link": "#72f8c2",
                     "accent": "#e72e2e",
                     "ink": "#c9c4ee",
@@ -7810,7 +7810,7 @@
                     "primary-deep": "#05ffcc",
                     "primary-light": "#192f2a",
                     "action": "#05ffcc",
-                    "action-deep": "#00365f",
+                    "action-deep": "#007edf",
                     "link": "#8ccaf9",
                     "accent": "#e72e2e",
                     "ink": "#ebebeb",
@@ -7975,10 +7975,10 @@
             "dark": {
                 "tokens": {
                     "primary": "#9bc2ed",
-                    "primary-deep": "#9bc2ed",
+                    "primary-deep": "#5999e1",
                     "primary-light": "#1c232c",
                     "action": "#9bc2ed",
-                    "action-deep": "#133b68",
+                    "action-deep": "#5999e1",
                     "link": "#81afe2",
                     "accent": "#e72e2e",
                     "ink": "#cccccc",
@@ -8143,10 +8143,10 @@
             "dark": {
                 "tokens": {
                     "primary": "#09ff6c",
-                    "primary-deep": "#09ff6c",
+                    "primary-deep": "#00fb66",
                     "primary-light": "#192f21",
                     "action": "#09ff6c",
-                    "action-deep": "#007b32",
+                    "action-deep": "#00fb66",
                     "link": "#6bf7a3",
                     "accent": "#e72e2e",
                     "ink": "#d4d4d4",
@@ -8314,7 +8314,7 @@
                     "primary-deep": "#9bc2ed",
                     "primary-light": "#1c232c",
                     "action": "#9bc2ed",
-                    "action-deep": "#162f50",
+                    "action-deep": "#558ad0",
                     "link": "#5dc3f5",
                     "accent": "#e72e2e",
                     "ink": "#d5ddf0",
@@ -8480,10 +8480,10 @@
             "dark": {
                 "tokens": {
                     "primary": "#01ff3e",
-                    "primary-deep": "#01ff3e",
+                    "primary-deep": "#00ee6c",
                     "primary-light": "#192f1e",
                     "action": "#01ff3e",
-                    "action-deep": "#006e32",
+                    "action-deep": "#00ee6c",
                     "link": "#ebebeb",
                     "accent": "#e72e2e",
                     "ink": "#b0bbbf",
@@ -8650,10 +8650,10 @@
             "dark": {
                 "tokens": {
                     "primary": "#67b3e0",
-                    "primary-deep": "#67b3e0",
+                    "primary-deep": "#22c1ff",
                     "primary-light": "#15242e",
                     "action": "#67b3e0",
-                    "action-deep": "#0074a1",
+                    "action-deep": "#22c1ff",
                     "link": "#ebebeb",
                     "accent": "#e72e2e",
                     "ink": "#e6ecef",
@@ -8818,10 +8818,10 @@
             "dark": {
                 "tokens": {
                     "primary": "#07d47e",
-                    "primary-deep": "#07d47e",
+                    "primary-deep": "#08cb7a",
                     "primary-light": "#202d28",
                     "action": "#07d47e",
-                    "action-deep": "#035030",
+                    "action-deep": "#08cb7a",
                     "link": "#72f4ad",
                     "accent": "#e72e2e",
                     "ink": "#ebebeb",
@@ -9291,10 +9291,10 @@
             "dark": {
                 "tokens": {
                     "primary": "#0ced66",
-                    "primary-deep": "#08a647",
+                    "primary-deep": "#86bd9c",
                     "primary-light": "#122119",
                     "action": "#0ced66",
-                    "action-deep": "#08a647",
+                    "action-deep": "#86bd9c",
                     "link": "#8eecb3",
                     "accent": "#e5422f",
                     "ink": "#cccccc",
@@ -9459,10 +9459,10 @@
             "dark": {
                 "tokens": {
                     "primary": "#c2d8f0",
-                    "primary-deep": "#c2d8f0",
+                    "primary-deep": "#70a4db",
                     "primary-light": "#18212d",
                     "action": "#c2d8f0",
-                    "action-deep": "#2964a3",
+                    "action-deep": "#70a4db",
                     "link": "#6c9dd3",
                     "accent": "#f43535",
                     "ink": "#ebebeb",
@@ -9674,10 +9674,10 @@
             "dark": {
                 "tokens": {
                     "primary": "#89a3ee",
-                    "primary-deep": "#89a3ee",
+                    "primary-deep": "#7694ec",
                     "primary-light": "#0a1735",
                     "action": "#89a3ee",
-                    "action-deep": "#14338f",
+                    "action-deep": "#7694ec",
                     "link": "#9aafec",
                     "accent": "#4cd7cb",
                     "ink": "#e2e3e4",
@@ -9798,8 +9798,8 @@
                     "hero-action-background-color": "#2f5bd7",
                     "hero-action-color": "#9e9e9e",
                     "hero-background-color": "#0a1735",
-                    "hero-body-color": "#111111",
-                    "hero-title-color": "#111111",
+                    "hero-body-color": "#e2e3e4",
+                    "hero-title-color": "#e2e3e4",
                     "website-attention-background-color": "#412d03",
                     "website-attention-border-color": "#8a691f",
                     "website-attention-color": "#e2e3e4"
@@ -9873,10 +9873,10 @@
             "dark": {
                 "tokens": {
                     "primary": "#57e133",
-                    "primary-deep": "#57e133",
+                    "primary-deep": "#4ddf25",
                     "primary-light": "#202e1a",
                     "action": "#57e133",
-                    "action-deep": "#267411",
+                    "action-deep": "#4ddf25",
                     "link": "#81cf74",
                     "accent": "#e72e2e",
                     "ink": "#ebebeb",
@@ -10044,7 +10044,7 @@
                     "primary-deep": "#00affe",
                     "primary-light": "#1a282f",
                     "action": "#00affe",
-                    "action-deep": "#005676",
+                    "action-deep": "#007bb2",
                     "link": "#eb8c97",
                     "accent": "#e72e2e",
                     "ink": "#e6ecef",
@@ -10212,10 +10212,10 @@
             "dark": {
                 "tokens": {
                     "primary": "#66bbff",
-                    "primary-deep": "#66bbff",
+                    "primary-deep": "#1cb2fc",
                     "primary-light": "#03273b",
                     "action": "#66bbff",
-                    "action-deep": "#026596",
+                    "action-deep": "#1cb2fc",
                     "link": "#6cb1f7",
                     "accent": "#e34a42",
                     "ink": "#cccccc",
@@ -10380,10 +10380,10 @@
             "dark": {
                 "tokens": {
                     "primary": "#5b99e4",
-                    "primary-deep": "#5b99e4",
+                    "primary-deep": "#2486f9",
                     "primary-light": "#15202f",
                     "action": "#5b99e4",
-                    "action-deep": "#04499a",
+                    "action-deep": "#2486f9",
                     "link": "#5994db",
                     "accent": "#e72e2e",
                     "ink": "#e4e4e4",
@@ -10549,10 +10549,10 @@
             "dark": {
                 "tokens": {
                     "primary": "#24d0ff",
-                    "primary-deep": "#24d0ff",
+                    "primary-deep": "#1dceff",
                     "primary-light": "#122b32",
                     "action": "#24d0ff",
-                    "action-deep": "#007a9c",
+                    "action-deep": "#1dceff",
                     "link": "#4ec9f6",
                     "accent": "#e72e2e",
                     "ink": "#ebebeb",
@@ -10763,10 +10763,10 @@
             "dark": {
                 "tokens": {
                     "primary": "#1ad4ea",
-                    "primary-deep": "#1ad4ea",
+                    "primary-deep": "#13b8cd",
                     "primary-light": "#182f33",
                     "action": "#1ad4ea",
-                    "action-deep": "#084f58",
+                    "action-deep": "#13b8cd",
                     "link": "#79e0ec",
                     "accent": "#e9713f",
                     "ink": "#e2e3e4",
@@ -10800,7 +10800,7 @@
                     "color-focus": "#79e0ec80",
                     "color-focus-rgb": "121, 224, 236",
                     "color-footer-background": "#95e6f0",
-                    "color-footer-text": "#5e5e5e",
+                    "color-footer-text": "#1e1e1e",
                     "color-header-background": "#141414",
                     "color-header-text": "#e2e3e4",
                     "color-info": "#79e0ec",
@@ -10889,8 +10889,8 @@
                     "hero-action-background-color": "#79e0ec",
                     "hero-action-color": "#9e9e9e",
                     "hero-background-color": "#182f33",
-                    "hero-body-color": "#111111",
-                    "hero-title-color": "#111111"
+                    "hero-body-color": "#e2e3e4",
+                    "hero-title-color": "#e2e3e4"
                 }
             }
         },
@@ -10962,7 +10962,7 @@
                     "primary-deep": "#6cbeff",
                     "primary-light": "#1d272e",
                     "action": "#6cbeff",
-                    "action-deep": "#003660",
+                    "action-deep": "#007ee0",
                     "link": "#63aef6",
                     "accent": "#e72e2e",
                     "ink": "#ebebeb",
@@ -11172,10 +11172,10 @@
             "dark": {
                 "tokens": {
                     "primary": "#60b988",
-                    "primary-deep": "#60b988",
+                    "primary-deep": "#45a471",
                     "primary-light": "#1c2c21",
                     "action": "#60b988",
-                    "action-deep": "#1f4a33",
+                    "action-deep": "#45a471",
                     "link": "#8cc8a7",
                     "accent": "#cc9414",
                     "ink": "#e2e3e4",
@@ -11209,7 +11209,7 @@
                     "color-focus": "#8cc8a780",
                     "color-focus-rgb": "140, 200, 167",
                     "color-footer-background": "#a7d6bd",
-                    "color-footer-text": "#3e3e3e",
+                    "color-footer-text": "#000000",
                     "color-header-background": "#141414",
                     "color-header-text": "#e2e3e4",
                     "color-info": "#8cc8a7",
@@ -11298,8 +11298,8 @@
                     "hero-action-background-color": "#8cc8a7",
                     "hero-action-color": "#9e9e9e",
                     "hero-background-color": "#1c2c21",
-                    "hero-body-color": "#111111",
-                    "hero-title-color": "#111111",
+                    "hero-body-color": "#e2e3e4",
+                    "hero-title-color": "#b5e0c9",
                     "website-attention-background-color": "#453507",
                     "website-attention-border-color": "#7a601b",
                     "website-attention-color": "#e2e3e4"
@@ -11374,7 +11374,7 @@
                     "primary-deep": "#ababab",
                     "primary-light": "#262626",
                     "action": "#ababab",
-                    "action-deep": "#2b2b2b",
+                    "action-deep": "#8b8b8b",
                     "link": "#ebebebad",
                     "accent": "#c42c3a",
                     "ink": "#d3d3d7",
@@ -11538,10 +11538,10 @@
             "dark": {
                 "tokens": {
                     "primary": "#00bfef",
-                    "primary-deep": "#00bfef",
+                    "primary-deep": "#3c9bc6",
                     "primary-light": "#1b292e",
                     "action": "#00bfef",
-                    "action-deep": "#0f2833",
+                    "action-deep": "#3c9bc6",
                     "link": "#80e0f8",
                     "accent": "#e72e2e",
                     "ink": "#e4e4e4",
@@ -11707,10 +11707,10 @@
             "dark": {
                 "tokens": {
                     "primary": "#a0c155",
-                    "primary-deep": "#a0c155",
+                    "primary-deep": "#9abd4a",
                     "primary-light": "#24291d",
                     "action": "#a0c155",
-                    "action-deep": "#506324",
+                    "action-deep": "#9abd4a",
                     "link": "#d6dba5",
                     "accent": "#e72e2e",
                     "ink": "#ebebeb",
@@ -11962,7 +11962,7 @@
                     "primary-deep": "#84aad7",
                     "primary-light": "#13202e",
                     "action": "#84aad7",
-                    "action-deep": "#234a78",
+                    "action-deep": "#4f88cc",
                     "link": "#5b8ac2",
                     "accent": "#f43535",
                     "ink": "#e2e3e4",
@@ -11998,7 +11998,7 @@
                     "color-focus-rgb": "91, 138, 194",
                     "color-focus-ring": "#5b8ac2",
                     "color-footer-background": "#7fa6d4",
-                    "color-footer-text": "#2e2e2e",
+                    "color-footer-text": "#000000",
                     "color-header-background": "#141414",
                     "color-header-text": "#e2e3e4",
                     "color-info": "#5b8ac2",
@@ -12086,8 +12086,8 @@
                     "component-textbox-invalid-border-color": "#f43535",
                     "component-unordered-list-color": "#e2e3e4",
                     "hero-background-color": "#13202e",
-                    "hero-body-color": "#111111",
-                    "hero-title-color": "#111111",
+                    "hero-body-color": "#e2e3e4",
+                    "hero-title-color": "#e2e3e4",
                     "login-card-shadow-color": "#d2d3d40f",
                     "nc-color-warning-text": "#ffd485",
                     "website-attention-background-color": "#412d03",
@@ -12176,10 +12176,10 @@
             "dark": {
                 "tokens": {
                     "primary": "#a3b6dc",
-                    "primary-deep": "#a3b6dc",
+                    "primary-deep": "#91a7d5",
                     "primary-light": "#13192b",
                     "action": "#a3b6dc",
-                    "action-deep": "#4062a6",
+                    "action-deep": "#91a7d5",
                     "link": "#a6b7d9",
                     "accent": "#e72e2e",
                     "ink": "#ebebeb",

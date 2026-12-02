@@ -66,52 +66,43 @@ Den Haag's own. The rules live in `scripts/mapping/denhaag-component-tokens.json
 `npm run test:denhaag-bridge` fails when it is stale. A set that declares a Den
 Haag property itself keeps it, because the bridge loads first.
 
-## 3. The generated dark variants — currently unusable on a portal
+## 3. The generated dark variants
 
-A portal does **not** link `css/tokens/dark/<id>.css`, and the reason is a
-defect in the artefacts rather than a choice:
+A portal links `css/tokens/dark/<id>.css` after the set, when the theme app's
+`dark_variants` switch is on (the same switch the Nextcloud UI obeys). Two things
+had to change in this app before that was safe.
 
-| | light | dark |
+**An alias resolves where it is DECLARED.** The bridge maps the roles on `:root`
+(`--utrecht-document-background-color: var(--nldesign-color-background)`), so a
+dark value declared on `body` alone never reaches them: the surfaces stayed white
+while the text darkened, down to 1.03:1. Every dark variant now applies on `:root`
+as well, under the same condition as on `body`:
+
+```css
+@media (prefers-color-scheme: dark) {
+	body:not([data-theme-light]):not([data-theme-dark]):not(...),
+	:root:is(:not(:has(> body:is([data-theme-light], [data-theme-dark], ...)))) { ... }
+}
+body[data-theme-dark],
+body[data-themes*=dark],
+:root:is(:has(> body[data-theme-dark]), :has(> body[data-themes*=dark])) { ... }
+```
+
+A portal's body carries no `data-theme-*`, so a visitor who prefers dark gets the
+media block. A Nextcloud user who chose light keeps light on `:root` too.
+
+**The bands a portal paints are in the repair loop.** Measured on the Zuiddrecht
+example site on 30 November 2026, 13 text nodes stayed below AA with the scope
+fixed, all pairs of the generated palette. The generator now checks them:
+
+| pair | before (v9) | after (v10) |
 | --- | --- | --- |
-| surfaces that changed | — | **0 of 8** |
-| text below AA | 0 of 38 | **19 of 38** |
-| worst | — | **1.03:1** |
+| hero type on the hero ground the set names | #111 on #13202e, 1.15:1 | #e2e3e4, 12.83:1 |
+| the primary's text on the primary hover | #111 on #234a78, 2.09:1 | hover #4f88cc, 5.15:1 |
+| footer text on the footer's bottom band | #2e2e2e on #6685aa, 3.56:1 | #000, 5.50:1 |
 
-**An alias resolves where it is DECLARED.** The generated file scopes its
-overrides to `body` and redefines base colours there, while the light set
-declares the aliases above them on `:root`. Read back live in a dark-scheme
-browser:
-
-```
---c-white                              root #FFFFFF   body #141414
---conduction-color-background-default  root #FFFFFF   body #FFFFFF
---utrecht-document-background-color    root #FFFFFF   body #FFFFFF
-```
-
-So the surfaces stay white while the direct text colours darken — which is how
-a footer reaches 1.03:1. No change on the consumer's side fixes it: the chain
-breaks at its first `:root`-declared link whichever end it is read from.
-
-**For a dark variant to work on a public portal, the generated set must
-redefine the ALIASES** — or scope its block to `:root` inside the media query.
-That is defect 1 of #353, recorded as fixed in the generator but not present in
-the artefacts currently shipped.
-
-**Measured again on 30 November 2026**, after portaliq gave its site a
-token-driven surface layer (NC 34, the Zuiddrecht example site, six pages at
-1440px, portaliq `tests/site-dark-surfaces.spec.mjs`). With the dark layer
-applied where the bridge resolves (`:root`), the page, the header bands, the
-navigation, the hero, the cards, the inputs and the table heads all follow the
-set. As shipped, scoped to `body`, 25 text nodes fall below AA. Two things are
-left for this app before a portal links the variant:
-
-- the scope: the generated block on `body`, the bridge's roles on `:root`;
-- 13 text nodes below AA from pairs inside the generated palette: hero type
-  `#111` on the darkened hero ground, `#111` on the primary hover `#234a78`, and
-  footer text `#2e2e2e` on the legal band the bridge darkens toward `#000`.
-
-Until both are fixed portaliq leaves the variant unlinked, pinned by its own
-test (`PortalThemeResolverTest::testTheDarkVariantIsDeliberatelyNotResolved`).
+Over every shipped set these pairs went from 76 of 93 below AA (worst 1.02:1) to
+none (worst 4.51:1).
 
 ## 4. Fonts, and what is NOT a font problem
 
