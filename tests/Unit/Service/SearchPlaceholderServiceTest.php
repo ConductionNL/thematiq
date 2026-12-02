@@ -216,7 +216,7 @@ class SearchPlaceholderServiceTest extends TestCase {
 	public function testInjectWithPageEntriesOnly(): void {
 		$this->values['thematiq']['search_placeholders'] = json_encode(['/apps/launchpad/dashboards/' => 'Search all apps']);
 		$calls = [];
-		$this->initialState->expects($this->exactly(2))->method('provideInitialState')
+		$this->initialState->expects($this->exactly(count: 2))->method('provideInitialState')
 			->willReturnCallback(function (string $key, mixed $value) use (&$calls): void {
 				$calls[$key] = $value;
 			});

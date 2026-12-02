@@ -403,6 +403,12 @@ body .cn-look-board {
    outrank the shared pin sheets (css/app-menu.css, css/header-hairline.css),
    whichever loads last. Every colour is a token of the set. */
 :root body:not(#body-login) #header .thematiq-app-pins {
+	/* A page that names itself is not the app's start page (board
+	   kvk/Dashboard: no current link on a dashboard, while LpStart marks
+	   Intranet). js/app-menu.js reads this; every other set keeps the open
+	   app's pin current. */
+	--thematiq-pin-current-on-named-page: none;
+
 	gap: 6px;
 }
 
@@ -739,13 +745,6 @@ html {
    dashboard's "Dashboard") still wins. Every other set keeps the navigation's name. */
 :root body:not(#body-login) #header .thematiq-brand-host {
 	--thematiq-brand-name: menu;
-}
-
-/* A page that names itself is not the app's start page (board kvk/Dashboard:
-   no current link in the bar on a dashboard, while LpStart marks Intranet).
-   js/app-menu.js reads this; every other set keeps the open app's pin current. */
-:root body:not(#body-login) #header .thematiq-app-pins {
-	--thematiq-pin-current-on-named-page: none;
 }
 
 :root body:not(#body-login) {
