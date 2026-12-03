@@ -277,15 +277,6 @@
 	margin-bottom: 4px;
 }
 
-.nldesign-environment code {
-	display: inline-block;
-	padding: 4px 8px;
-	border-radius: var(--border-radius);
-	background: var(--color-background-dark);
-	font-family: var(--font-face-monospace, monospace);
-	font-size: 0.9em;
-}
-
 .nldesign-custom-set-provenance {
 	color: var(--color-text-maxcontrast);
 	text-decoration: underline;
