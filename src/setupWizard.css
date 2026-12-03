@@ -112,8 +112,9 @@
 .cn-dialog-board:has(.tq-setup__step) .cn-stepper--board .cn-stepper__item,
 .cn-dialog-board:has(.tq-setup__step) .cn-stepper--board .cn-stepper__step { min-width: auto; }
 .cn-dialog-board:has(.tq-setup__step) .cn-stepper--board .cn-stepper__label { overflow: visible; text-overflow: clip; white-space: normal; }
-/* The connectors give way first, so a label only wraps once they are at their narrowest. */
-.cn-dialog-board:has(.tq-setup__step) .cn-stepper--board .cn-stepper__connector { flex-shrink: 100; }
+/* The connectors start at their narrowest and take the space left over, so a label only wraps when the
+ * labels alone do not fit. */
+.cn-dialog-board:has(.tq-setup__step) .cn-stepper--board .cn-stepper__connector { flex: 1 100 8px; }
 
 /* Nextcloud default passes over the Nextcloud theme step: it stays in the rail, labelled "skipped"
  * (src/setupWizard.js), drawn with a dashed circle and without the "completed" a finished step announces. */

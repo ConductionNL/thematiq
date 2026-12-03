@@ -82,7 +82,7 @@ describe('the setup wizard stylesheet', () => {
 			rule(
 				'.cn-dialog-board:has(.tq-setup__step) .cn-stepper--board .cn-stepper__connector',
 			),
-		).toContain('flex-shrink: 100')
+		).toContain('flex: 1 100 8px')
 	})
 
 	it('draws a passed-over theme step as skipped in the rail, without "completed" (#2493)', () => {
