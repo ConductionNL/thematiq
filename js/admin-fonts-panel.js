@@ -1,9 +1,9 @@
 /**
  * Fonts (the TqFonts board), the panel of the Theming page at #fonts.
- * js/admin.js uploads, lists and assigns the fonts; this script fills Now in
- * use from those lists, draws the library specimens in their own font, and
- * gives the header its line (how many fonts were
- * uploaded) and its Upload font button, which takes the admin to the form.
+ * js/admin.js uploads, lists and assigns the fonts;
+ * this script fills Now in use from those lists, draws the library specimens in their own font,
+ * and gives the header its line (how many fonts were uploaded) and its Upload font button,
+ * which takes the admin to the form.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -192,18 +192,14 @@
 						if (face.family !== family) {
 							return
 						}
-						try {
-							document.fonts.add(
-								new window.FontFace(
-									SPECIMEN_PREFIX + family,
-									face.source,
-									face.descriptors,
-								),
-							)
-							registered[family] = true
-						} catch (error) {
-							// A face the browser refuses leaves the specimen in the fallback font.
-						}
+						document.fonts.add(
+							new window.FontFace(
+								SPECIMEN_PREFIX + family,
+								face.source,
+								face.descriptors,
+							),
+						)
+						registered[family] = true
 					})
 				}
 				if (registered[family] === true) {
