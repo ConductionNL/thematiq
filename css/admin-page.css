@@ -8,12 +8,13 @@
  */
 
 /* TqAdminHeader, alike on every tab: the breadcrumb 13px under the title, the tab
- * strip 30px under it. */
+ * strip 30px under it. The title starts under Nextcloud's navigation toggle, which
+ * sits in the content's top-left corner, as Nextcloud's own settings headings do. */
 .thematiq-page-header {
 	display: flex;
 	flex-direction: column;
 	gap: 4px;
-	padding: 6px 27px 26px;
+	padding: 30px 27px 26px;
 	color: var(--color-main-text);
 }
 
