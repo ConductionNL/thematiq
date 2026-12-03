@@ -65,7 +65,7 @@ describe('AI assistant block', () => {
 		vi.restoreAllMocks()
 	})
 
-	it('shows the defaults as placeholders and no preview while off', async () => {
+	it('shows the defaults as placeholders and says the mark is off', async () => {
 		await loadScript()
 		expect(
 			document.getElementById('nldesign-assistant-mark-enabled').checked,
@@ -76,7 +76,7 @@ describe('AI assistant block', () => {
 		).toBe('Gemeente Voorbeeld')
 		expect(
 			document.getElementById('nldesign-assistant-mark-preview').textContent,
-		).toBe('')
+		).toBe('Off, users see no mark')
 	})
 
 	it('turns the mark on and previews it with the logo and its alternative text', async () => {
