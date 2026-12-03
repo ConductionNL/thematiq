@@ -297,9 +297,9 @@ if ($_['mockUi'] === true) {
 			<!-- Token reference of the selected set (openspec/specs/token-reference/spec.md);
 			     admin.js keeps both links on the selected set. -->
 			<span class="nldesign-token-set-links">
-				<a id="nldesign-token-reference-link" class="nldesign-token-reference-link"
-					target="_blank" rel="noopener noreferrer"><?php p($l->t('Open token set')); ?></a>
-				<a id="nldesign-token-reference-download" class="nldesign-token-reference-link"><?php p($l->t('Download token overview')); ?></a>
+				<a id="nldesign-token-reference-link" class="nldesign-token-reference-link" data-thematiq-icon="open-in-new"
+					target="_blank" rel="noopener noreferrer"><?php p($l->t('Open token set')); ?><span class="hidden-visually"> <?php p($l->t('(opens in a new tab)')); ?></span></a>
+				<a id="nldesign-token-reference-download" class="nldesign-token-reference-link" data-thematiq-icon="download"><?php p($l->t('Download token overview')); ?></a>
 			</span>
 		</div>
 		<p class="thematiq-card__note">

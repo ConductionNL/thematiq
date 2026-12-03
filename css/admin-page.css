@@ -527,13 +527,42 @@ html[data-thematiq-open-panel='layout'] .thematiq-lead-line {
 }
 
 /* NL Design underlines every link with `!important`; the board's actions are not. */
+#nldesign-settings .thematiq-card .nldesign-token-set-links {
+	gap: 10px;
+	margin-inline-start: 0;
+}
+
+/* Open token set and Download token overview are actions too: outlined as the
+ * buttons beside them, each with its icon. */
 #nldesign-settings
 	.thematiq-card
 	.nldesign-token-set-actions
 	.nldesign-token-reference-link {
+	box-sizing: border-box;
+	height: 40px;
+	padding: 0 14px;
+	border: 1px solid var(--color-border-maxcontrast);
+	border-radius: var(--border-radius-element, 8px);
+	background: var(--color-main-background);
+	color: var(--color-main-text) !important;
 	font-size: 14px;
 	font-weight: 600;
 	text-decoration: none !important;
+}
+
+#nldesign-settings
+	.thematiq-card
+	.nldesign-token-set-actions
+	.nldesign-token-reference-link:hover {
+	background: var(--color-background-hover);
+}
+
+#nldesign-settings
+	.thematiq-card
+	.nldesign-token-set-actions
+	.nldesign-token-reference-link:focus-visible {
+	outline: 2px solid var(--nldesign-color-primary, var(--color-primary-element));
+	outline-offset: 2px;
 }
 
 /* The preview of the active set: tabs, swatches and the two samples. */
@@ -1314,6 +1343,10 @@ img.thematiq-set-sample__logo--emblem {
 
 [data-thematiq-icon='download'] {
 	--thematiq-button-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13,5V11H14.17L12,13.17L9.83,11H11V5H13M15,3H9V9H5L12,16L19,9H15V3M19,18H5V20H19V18Z'/%3E%3C/svg%3E");
+}
+
+[data-thematiq-icon='open-in-new'] {
+	--thematiq-button-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M14,3V5H17.59L7.76,14.83L9.17,16.24L19,6.41V10H21V3M19,19H5V5H12V3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V12H19V19Z'/%3E%3C/svg%3E");
 }
 
 [data-thematiq-icon='play'] {
