@@ -1926,7 +1926,7 @@
         "Own token sets are included in the configuration bundle.": "Eigen tokensets gaan mee in de configuratiebundel.",
         "WCAG AA": "WCAG AA",
         "An NL Design CSS file with --nldesign-* variables, or a JSON file in the W3C Design Tokens format. Thematiq checks colour spaces, references and missing tokens and reports what it could not read.": "Een CSS-bestand van NL Design met variabelen --nldesign-*, of een JSON-bestand in het formaat van W3C Design Tokens. Thematiq controleert kleurruimten, verwijzingen en ontbrekende tokens en meldt wat het niet kon lezen.",
-        "Off: the main button takes the primary colour. On: it becomes --nldesign-color-action.": "Uit: de hoofdknop krijgt de primaire kleur. Aan: het wordt --nldesign-color-action.",
+        "Off: the main button takes the primary colour. On: it takes the colour you choose here.": "Uit: de hoofdknop krijgt de primaire kleur. Aan: hij krijgt de kleur die u hier kiest.",
         "Below": "Onder de norm",
         "Actions for {name}": "Acties voor {name}",
         "{own} own sets, {total} token sets in total": "{own} eigen sets, {total} tokensets in totaal",

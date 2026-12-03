@@ -2008,7 +2008,7 @@ if ($_['mockUi'] === true) {
 									<label for="nldesign-brand-action-enabled"><?php p($l->t('Main button colour')); ?> <span class="thematiq-switches-panel__optional"><?php p($l->t('(optional)')); ?></span></label>
 									<input type="color" id="nldesign-brand-action" class="nldesign-brand-colour" value="#1f883d" disabled
 										   aria-label="<?php p($l->t('Main button colour')); ?>" aria-describedby="thematiq-own-sets-action-hint">
-									<span id="thematiq-own-sets-action-hint" class="thematiq-panel__fact-hint"><?php p($l->t('Off: the main button takes the primary colour. On: it becomes --nldesign-color-action.')); ?></span>
+									<span id="thematiq-own-sets-action-hint" class="thematiq-panel__fact-hint"><?php p($l->t('Off: the main button takes the primary colour. On: it takes the colour you choose here.')); ?></span>
 								</div>
 								<div class="nldesign-field">
 									<!-- No `for`: a label for the button would replace its name with

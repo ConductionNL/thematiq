@@ -2631,11 +2631,36 @@ html[data-thematiq-open-panel]
 	line-height: 1.6 !important;
 }
 
+/* Columns of at least 280px: wide enough for the name's placeholder and for
+   Choose logo with the file name beside it. */
 #nldesign-settings .thematiq-own-sets-panel .nldesign-brand-form .nldesign-fields {
 	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
 	gap: 16px;
 	margin: 0;
+}
+
+#nldesign-settings
+	.thematiq-own-sets-panel
+	.nldesign-brand-form
+	.nldesign-file-pick {
+	flex-wrap: wrap;
+}
+
+#nldesign-settings
+	.thematiq-own-sets-panel
+	.nldesign-brand-form
+	.nldesign-file-pick
+	.button {
+	flex: none;
+	white-space: nowrap;
+}
+
+#nldesign-settings
+	.thematiq-own-sets-panel
+	.nldesign-brand-form
+	.nldesign-file-pick__name {
+	max-width: 100%;
 }
 
 #nldesign-settings
