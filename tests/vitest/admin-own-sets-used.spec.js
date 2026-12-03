@@ -140,4 +140,32 @@ describe('Used column of the own sets', () => {
 		expect(used('custom-a')).toBe('Active, Scheduled for ' + day)
 		expect(used('custom-c')).toBe('Not used')
 	})
+
+	it('ignores a group mapping that arrives after a newer one', async () => {
+		await flush()
+		const answers = []
+		window.fetch = vi.fn(
+			() =>
+				new Promise((resolve) => {
+					answers.push((data) =>
+						resolve({ json: () => Promise.resolve(data) }),
+					)
+				}),
+		)
+		const go = (hash) => {
+			window.history.replaceState(null, '', hash)
+			window.dispatchEvent(new HashChangeEvent('hashchange'))
+		}
+		go('#')
+		go('#own-sets')
+		go('#')
+		go('#own-sets')
+		expect(window.fetch).toHaveBeenCalledTimes(2)
+		send('thematiq:scheduled-switches', { switches: [] })
+		answers[1]({ mapping: [] })
+		await flush()
+		answers[0]({ mapping: [{ group: 'old', tokenSet: 'custom-c' }] })
+		await flush()
+		expect(used('custom-c')).toBe('Not used')
+	})
 })

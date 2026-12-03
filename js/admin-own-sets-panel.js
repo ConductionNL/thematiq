@@ -34,6 +34,7 @@
 	var switchesKnown = false
 	// Group names per set id; null until read.
 	var groups = null
+	var groupsRequest = 0
 
 	/**
 	 * A translated string of the app.
@@ -184,6 +185,7 @@
 		if (typeof window.fetch !== 'function' || window.OC === undefined) {
 			return
 		}
+		var request = ++groupsRequest
 		window
 			.fetch(window.OC.generateUrl('/apps/thematiq/settings/group-theming'), {
 				headers: { requesttoken: window.OC.requestToken },
@@ -192,6 +194,9 @@
 				return response.json()
 			})
 			.then(function (data) {
+				if (request !== groupsRequest) {
+					return
+				}
 				var names = {}
 				;((data && data.groups) || []).forEach(function (group) {
 					names[group.id] = group.displayName || group.id
