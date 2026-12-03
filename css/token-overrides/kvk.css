@@ -818,8 +818,11 @@ html {
 }
 
 /* The plus white on the magenta square (board kvk/Header): NL Design paints
-   every header svg in the header colour (petrol, !important). */
-:root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__button svg {
+   every header svg in the header colour (petrol, !important), and `#header *`
+   paints the path inside it too, so the stroke (currentColor) stays petrol
+   unless the path is named as well (compdiff 0813). */
+:root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__button svg,
+:root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__button svg * {
 	color: var(--kvk-basis-color-action-1-inverse-bg-default) !important;
 }
 
