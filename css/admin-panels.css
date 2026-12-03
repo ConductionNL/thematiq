@@ -3650,7 +3650,7 @@ html[data-thematiq-open-panel]
 #nldesign-settings
 	.thematiq-panel
 	.nldesign-workspace-icons__row:not(:has(img))
-	> button {
+	> button:only-of-type {
 	grid-column: 2;
 }
 
