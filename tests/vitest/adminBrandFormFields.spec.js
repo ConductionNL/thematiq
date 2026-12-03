@@ -38,6 +38,16 @@ describe('Start from your colours', () => {
 		)
 	})
 
+	it('top-aligns the fields and gives the name its own row', () => {
+		// The shared .nldesign-fields row bottom-aligns; the grid must not inherit that.
+		expect(rule(css, '.nldesign-brand-form .nldesign-fields')).toContain(
+			'align-items: start;',
+		)
+		expect(
+			rule(css, '.nldesign-fields\n\t> .nldesign-field:first-child'),
+		).toContain('grid-column: 1 / -1;')
+	})
+
 	it('keeps Choose logo on one line and lets the file name wrap under it', () => {
 		expect(rule(css, '.nldesign-brand-form\n\t.nldesign-file-pick')).toContain(
 			'flex-wrap: wrap;',
