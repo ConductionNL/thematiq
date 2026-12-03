@@ -124,7 +124,7 @@
 		--nldesign-component-unordered-list-color: #e9e9e9;
 		--nldesign-hero-body-color: #1111ab;
 		--nldesign-hero-title-color: #3e3e3e;
-		--nldesign-logo-url: url('../../../img/logos/frankendesk-dark.svg');
+		--nldesign-logo-url: url('../../img/logos/frankendesk-dark.svg');
 		--nldesign-nav-link-color: #e9e9e9;
 	}
 }
@@ -253,6 +253,6 @@ body[data-themes*=dark],
 	--nldesign-component-unordered-list-color: #e9e9e9;
 	--nldesign-hero-body-color: #1111ab;
 	--nldesign-hero-title-color: #3e3e3e;
-	--nldesign-logo-url: url('../../../img/logos/frankendesk-dark.svg');
+	--nldesign-logo-url: url('../../img/logos/frankendesk-dark.svg');
 	--nldesign-nav-link-color: #e9e9e9;
 }

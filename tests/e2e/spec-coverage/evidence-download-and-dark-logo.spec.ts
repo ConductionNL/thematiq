@@ -75,7 +75,7 @@ test.describe('contrast evidence report and dark logo', () => {
 		})
 		expect(result.cssStatus).toBe(200)
 		expect(result.cssBody).toContain(
-			"--nldesign-logo-url: url('../../../img/logos/epe-dark.svg')",
+			"--nldesign-logo-url: url('../../img/logos/epe-dark.svg')",
 		)
 		expect(result.logoStatus).toBe(200)
 	})

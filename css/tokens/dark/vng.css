@@ -174,7 +174,7 @@
 		--nldesign-component-textbox-hover-border-color: #637186;
 		--nldesign-component-textbox-invalid-border-color: #e34a42;
 		--nldesign-component-unordered-list-color: #cccccc;
-		--nldesign-logo-url: url('../../../img/logos/vng-dark.svg');
+		--nldesign-logo-url: url('../../img/logos/vng-dark.svg');
 		--tilburg-color-black: #d5d5d5;
 		--tilburg-color-black-txt: #c0c0c0;
 		--tilburg-color-blue-100: #03273b;
@@ -752,7 +752,7 @@ body[data-themes*=dark],
 	--nldesign-component-textbox-hover-border-color: #637186;
 	--nldesign-component-textbox-invalid-border-color: #e34a42;
 	--nldesign-component-unordered-list-color: #cccccc;
-	--nldesign-logo-url: url('../../../img/logos/vng-dark.svg');
+	--nldesign-logo-url: url('../../img/logos/vng-dark.svg');
 	--tilburg-color-black: #d5d5d5;
 	--tilburg-color-black-txt: #c0c0c0;
 	--tilburg-color-blue-100: #03273b;

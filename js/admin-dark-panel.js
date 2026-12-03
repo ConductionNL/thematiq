@@ -408,11 +408,12 @@
 	 * names), else the logo the page itself carries. TqDark draws the light
 	 * logo in Light and the dark logo in Dark; without a dark logo the light
 	 * one stays, because the dark file then names none and the page's is used.
-	 * A token file names its logo relative to itself, so the url is resolved
-	 * against that file's address.
+	 * Both files spell the logo relative to `css/tokens/`: a relative url() in
+	 * a custom property resolves where the var() is used, so the generated dark
+	 * file writes the light file's form, not one relative to its own folder.
 	 *
 	 * @param {Object<string,string>} tokens The token file's declarations.
-	 * @param {string} folder The file's folder in the app, e.g. `css/tokens/`.
+	 * @param {string} folder The folder the url is spelled from, `css/tokens/`.
 	 * @return {string} A `url("...")` value, or '' when there is no logo.
 	 * @spec openspec/specs/admin-settings/spec.md
 	 */
@@ -460,10 +461,7 @@
 		}
 		if (src === '') {
 			var named = /url\(\s*['"]?([^'")]+)['"]?\s*\)/.exec(
-				logoImage(
-					tokens,
-					dark === true ? 'css/tokens/dark/' : 'css/tokens/',
-				),
+				logoImage(tokens, 'css/tokens/'),
 			)
 			src = named !== null ? named[1] : ''
 		}

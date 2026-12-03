@@ -124,7 +124,7 @@ class ShippedDarkLogoTest extends TestCase {
 			$this->assertStringNotContainsString(needle: '..', haystack: $path, message: "$setId: logo_dark must not traverse.");
 			$this->assertFileExists(filename: $this->root() . '/' . $path, message: "$setId: logo_dark file is missing.");
 
-			$expected = "--nldesign-logo-url: url('../../../" . $path . "')";
+			$expected = "--nldesign-logo-url: url('../../" . $path . "')";
 			$generated = $service->generateForSet(setId: $setId);
 			$this->assertNotNull(actual: $generated, message: "$setId: the set must be eligible for a dark variant.");
 			$this->assertStringContainsString(

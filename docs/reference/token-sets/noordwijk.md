@@ -586,7 +586,7 @@ Contrast: primary text on primary 13.15:1, primary on background 12.18:1 (pass).
 | `--conduction-tooltip-padding-inline-end` | `14px` | | this set | |
 | `--conduction-tooltip-padding-inline-start` | `14px` | | this set | |
 | `--conduction-tooltip-z-index` | `9999` | | this set | |
-| `--nldesign-logo-url` | `url('../../img/logos/noordwijk.svg')` | `url('../../../img/logos/noordwijk-dark.svg')` | this set | |
+| `--nldesign-logo-url` | `url('../../img/logos/noordwijk.svg')` | `url('../../img/logos/noordwijk-dark.svg')` | this set | |
 | `--noordwijk-catalogi-rating-font-family` | `"Roboto", Monospace, Arial, sans-serif` | | this set | |
 | `--noordwijk-catalogi-rating-font-size` | `16px` | | this set | |
 | `--noordwijk-catalogi-rating-rating-bar-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%232c2276%22%2F%3E%3C%2Fsvg%3E) `#2c2276` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%239389dd%22%2F%3E%3C%2Fsvg%3E) `#9389dd` | this set | |

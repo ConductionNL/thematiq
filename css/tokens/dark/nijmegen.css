@@ -237,7 +237,7 @@
 		--nldesign-component-textbox-hover-border-color: #637186;
 		--nldesign-component-textbox-invalid-border-color: #e72e2e;
 		--nldesign-component-unordered-list-color: #9eb8dd;
-		--nldesign-logo-url: url('../../../img/logos/nijmegen-dark.svg');
+		--nldesign-logo-url: url('../../img/logos/nijmegen-dark.svg');
 		--tilburg-color-black: #93aed4;
 		--tilburg-color-black-txt: #93aed4;
 		--tilburg-color-blue-500: #460ce1;
@@ -813,7 +813,7 @@ body[data-themes*=dark],
 	--nldesign-component-textbox-hover-border-color: #637186;
 	--nldesign-component-textbox-invalid-border-color: #e72e2e;
 	--nldesign-component-unordered-list-color: #9eb8dd;
-	--nldesign-logo-url: url('../../../img/logos/nijmegen-dark.svg');
+	--nldesign-logo-url: url('../../img/logos/nijmegen-dark.svg');
 	--tilburg-color-black: #93aed4;
 	--tilburg-color-black-txt: #93aed4;
 	--tilburg-color-blue-500: #460ce1;

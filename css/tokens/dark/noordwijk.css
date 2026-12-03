@@ -165,7 +165,7 @@
 		--nldesign-component-textbox-hover-border-color: #757575;
 		--nldesign-component-textbox-invalid-border-color: #c42c3a;
 		--nldesign-component-unordered-list-color: #ebebeb;
-		--nldesign-logo-url: url('../../../img/logos/noordwijk-dark.svg');
+		--nldesign-logo-url: url('../../img/logos/noordwijk-dark.svg');
 		--noordwijk-catalogi-rating-rating-bar-color: #9389dd;
 		--noordwijk-color-alert-error: #db838b;
 		--noordwijk-color-alert-error-background: #420f13;
@@ -556,7 +556,7 @@ body[data-themes*=dark],
 	--nldesign-component-textbox-hover-border-color: #757575;
 	--nldesign-component-textbox-invalid-border-color: #c42c3a;
 	--nldesign-component-unordered-list-color: #ebebeb;
-	--nldesign-logo-url: url('../../../img/logos/noordwijk-dark.svg');
+	--nldesign-logo-url: url('../../img/logos/noordwijk-dark.svg');
 	--noordwijk-catalogi-rating-rating-bar-color: #9389dd;
 	--noordwijk-color-alert-error: #db838b;
 	--noordwijk-color-alert-error-background: #420f13;

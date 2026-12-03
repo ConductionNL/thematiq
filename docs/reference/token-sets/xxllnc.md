@@ -587,7 +587,7 @@ Contrast: primary text on primary 11.24:1, primary on background 14.16:1 (pass).
 | `--conduction-tooltip-padding-inline-end` | `14px` | | this set | |
 | `--conduction-tooltip-padding-inline-start` | `14px` | | this set | |
 | `--conduction-tooltip-z-index` | `9999` | | this set | |
-| `--nldesign-logo-url` | `url('../../img/logos/xxllnc.svg')` | `url('../../../img/logos/xxllnc-dark.svg')` | this set | |
+| `--nldesign-logo-url` | `url('../../img/logos/xxllnc.svg')` | `url('../../img/logos/xxllnc-dark.svg')` | this set | |
 | `--tilburg-border-radius-lg` | `16px` | | this set | |
 | `--tilburg-border-radius-md` | `8px` | | this set | |
 | `--tilburg-border-radius-round` | `999px` | | this set | |

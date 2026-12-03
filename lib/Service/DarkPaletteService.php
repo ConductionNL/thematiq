@@ -1946,23 +1946,30 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	}//end labelInkOn()
 
 	/**
-	 * Build the dark-scoped logo url()'s path, relative to `css/tokens/dark/`.
+	 * Build the dark-scoped logo url()'s path: the SAME relative form the light
+	 * file `css/tokens/{set}.css` writes (`../../img/logos/...`), not one `..`
+	 * deeper for the dark file's own directory.
+	 *
+	 * `--nldesign-logo-url` is an unregistered custom property, and a relative
+	 * url() inside one is resolved where the var() is USED, against the
+	 * stylesheet (or page) that substitutes it, not against the file that
+	 * declares it. Light and dark are substituted in the same place, so they
+	 * must spell the path the same way: with `../../../` the dark logo left the
+	 * app and 404'd (`/apps/img/logos/<set>-dark.svg`) exactly where the light
+	 * one resolved (`/apps/thematiq/img/logos/<set>.svg`); measured live on a
+	 * PortalIQ site in dark mode, NC 34, and reproduced in Chromium with a
+	 * consuming sheet at `css/systems/<bundle>/`. The absolute re-declaration in
+	 * LogoLayerService::darkLayer() covers Nextcloud's own pages; the file has to
+	 * be right on its own for a page that only links the set's stylesheets.
 	 *
 	 * @param string $logoDarkPath The app-relative `logo_dark` path (e.g. `img/logos/x-dark.svg`).
 	 *
-	 * @return string The path as it must appear inside `url(...)` from `css/tokens/dark/{set}.css`.
+	 * @return string The path as it must appear inside `url(...)` in `css/tokens/dark/{set}.css`.
 	 *
 	 * @spec openspec/specs/dark-mode/spec.md
 	 */
 	private function relativeDarkLogoPath(string $logoDarkPath): string {
-		// This app is served from a custom_apps URL prefix (the fleet's
-		// standard deployment — no /apps/thematiq/ alias exists there), so
-		// css/tokens/{set}.css (2 levels under the app root: css/ →
-		// tokens/) needs 2 ".." to reach img/, not 3 — verified live against
-		// a running custom-app install (css/tokens/rijkshuisstijl.css's
-		// old 3-".." value 404'd; 2 resolves correctly).
-		// css/tokens/dark/{set}.css is one directory deeper, so it needs one more.
-		return '../../../' . $logoDarkPath;
+		return '../../' . $logoDarkPath;
 	}//end relativeDarkLogoPath()
 
 	/**

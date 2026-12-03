@@ -527,13 +527,17 @@ describe('the La Frankendesk dark logo (thematiq#1021)', () => {
 		)
 	})
 
+	// The dark file spells the path as the light file does, relative to
+	// css/tokens/, not to its own css/tokens/dark/: a relative url() in an
+	// unregistered custom property resolves where the var() is used, so the
+	// two must agree or the dark logo lands one directory too high.
 	it('is declared by both scopes of the generated dark variant', () => {
 		for (const scope of [DARK_FILE.media, DARK_FILE.explicit]) {
 			const m = (scope['--nldesign-logo-url'] ?? '').match(
 				/^url\(['"]?([^'")]+)['"]?\)$/,
 			)
 			expect(m, 'the dark file declares --nldesign-logo-url').toBeTruthy()
-			expect(path.normalize(path.join('css/tokens/dark', m[1]))).toBe(
+			expect(path.normalize(path.join('css/tokens', m[1]))).toBe(
 				path.normalize(ENTRY.theming.logo_dark),
 			)
 		}

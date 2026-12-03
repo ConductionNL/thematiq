@@ -987,7 +987,9 @@ class DarkPaletteServiceTest extends TestCase {
 
 	/**
 	 * `logo_dark` theming metadata is emitted as a dark-scoped
-	 * `--nldesign-logo-url` override, relative to `css/tokens/dark/`.
+	 * `--nldesign-logo-url` override, spelled as the light file spells its
+	 * logo (`../../img/...`): a custom property's relative url() resolves where
+	 * the var() is used, so dark must mirror light or it leaves the app.
 	 *
 	 * @return void
 	 */
@@ -1010,7 +1012,7 @@ class DarkPaletteServiceTest extends TestCase {
 
 		$this->assertNotNull(actual: $generated);
 		$this->assertStringContainsString(
-			needle: "--nldesign-logo-url: url('../../../img/logos/withlogo-dark.svg');",
+			needle: "--nldesign-logo-url: url('../../img/logos/withlogo-dark.svg');",
 			haystack: $generated['css']
 		);
 	}//end testLogoDarkEmitsRelativeLogoUrlOverride()

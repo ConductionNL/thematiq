@@ -267,7 +267,7 @@
 		--nldesign-hero-body-color: #DCE3F0;
 		--nldesign-hero-title-color: #FFFFFF;
 		--nldesign-login-card-shadow-color: rgba(0, 0, 0, 0.4);
-		--nldesign-logo-url: url('../../../img/logos/conduction-new-dark.svg');
+		--nldesign-logo-url: url('../../img/logos/conduction-new-dark.svg');
 		--nldesign-nav-link-color: #DCE3F0;
 		--nldesign-nc-color-warning-text: #FAB29C;
 		--nldesign-website-attention-background-color: #351B0D;
@@ -594,7 +594,7 @@ body[data-themes*=dark],
 	--nldesign-hero-body-color: #DCE3F0;
 	--nldesign-hero-title-color: #FFFFFF;
 	--nldesign-login-card-shadow-color: rgba(0, 0, 0, 0.4);
-	--nldesign-logo-url: url('../../../img/logos/conduction-new-dark.svg');
+	--nldesign-logo-url: url('../../img/logos/conduction-new-dark.svg');
 	--nldesign-nav-link-color: #DCE3F0;
 	--nldesign-nc-color-warning-text: #FAB29C;
 	--nldesign-website-attention-background-color: #351B0D;
