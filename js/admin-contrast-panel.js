@@ -109,7 +109,7 @@
 	 * @param {object} pair The report's pair.
 	 * @param {string} token The side's token.
 	 * @param {string|null} value The side's value.
-	 * @return {string} The text.
+	 * @return {Array<Node>} The text, the token it refers to in a code element of its own.
 	 */
 	function notResolved(pair, token, value) {
 		var ref = /var\(\s*(--[\w-]+)/.exec(String(value || ''))
@@ -119,9 +119,44 @@
 				String(pair.note || ''),
 			)
 		}
-		return ref !== null
-			? tr('Not resolved, refers to {token}', { token: ref[1] })
-			: tr('Not resolved')
+		if (ref === null) {
+			return [document.createTextNode(tr('Not resolved'))]
+		}
+		var parts = tr('Not resolved, refers to {token}', {
+			token: '{token}',
+		}).split('{token}')
+		var nodes = [document.createTextNode(parts[0])]
+		nodes.push(tokenName(ref[1]))
+		if (parts.length > 1) {
+			nodes.push(document.createTextNode(parts.slice(1).join(ref[1])))
+		}
+		return nodes
+	}
+
+	/**
+	 * A token name that breaks only after one of its inner hyphens. The value
+	 * line around it breaks anywhere (word-break: break-all), which cut names
+	 * mid-word.
+	 *
+	 * @param {string} name The token, e.g. --nldesign-color-text.
+	 * @return {HTMLElement} The name.
+	 */
+	function tokenName(name) {
+		var code = el('code', 'thematiq-contrast-panel__ref')
+		code.style.wordBreak = 'normal'
+		code.style.overflowWrap = 'normal'
+		var piece = ''
+		for (var i = 0; i < name.length; i++) {
+			piece += name[i]
+			// Not inside the leading "--".
+			if (name[i] === '-' && i > 1 && name[i - 1] !== '-') {
+				code.appendChild(document.createTextNode(piece))
+				code.appendChild(document.createElement('wbr'))
+				piece = ''
+			}
+		}
+		code.appendChild(document.createTextNode(piece))
+		return code
 	}
 
 	/**
@@ -145,17 +180,15 @@
 		}
 		var text = el('span', 'thematiq-contrast-panel__colour-text')
 		text.appendChild(el('code', '', token))
-		text.appendChild(
-			el(
-				'span',
-				'thematiq-contrast-panel__value',
-				colour
-					? /^#[0-9a-f]{3,8}$/i.test(value)
-						? String(value).toUpperCase()
-						: String(value)
-					: notResolved(pair, token, value),
-			),
-		)
+		var shown = el('span', 'thematiq-contrast-panel__value')
+		if (colour) {
+			shown.textContent = /^#[0-9a-f]{3,8}$/i.test(value)
+				? String(value).toUpperCase()
+				: String(value)
+		} else {
+			shown.replaceChildren.apply(shown, notResolved(pair, token, value))
+		}
+		text.appendChild(shown)
 		wrap.appendChild(swatch)
 		wrap.appendChild(text)
 		cell.appendChild(wrap)

@@ -160,6 +160,20 @@ describe('Contrast report panel with unmeasured pairs', () => {
 			expect(reference.swatch.visibility).toBe('hidden')
 		})
 
+		it('breaks the referred token name only after its inner hyphens', () => {
+			const ref = rows()[1]
+				.querySelectorAll('td')[0]
+				.querySelector('.thematiq-contrast-panel__value code')
+			expect(ref.textContent).toBe('--nldesign-color-primary-light-text')
+			// The value line breaks anywhere; the name opts out of that.
+			expect(ref.style.wordBreak).toBe('normal')
+			expect(ref.style.overflowWrap).toBe('normal')
+			const pieces = [...ref.childNodes].map((node) =>
+				node.nodeName === 'WBR' ? '|' : node.textContent,
+			)
+			expect(pieces.join('')).toBe('--nldesign-|color-|primary-|light-|text')
+		})
+
 		it('keeps the resolved side of an unmeasured pair', () => {
 			const background = side(rows()[1], 1)
 			expect(background.value).toBe('#E5EFF5')
