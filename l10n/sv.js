@@ -2493,7 +2493,10 @@ OC.L10N.register(
         "First-time setup skipped": "First-time setup skipped",
         "Marianne typeface": "Marianne typeface",
         "Pages in the house style": "Pages in the house style",
-        "What users may change in their app menu": "What users may change in their app menu"
+        "What users may change in their app menu": "What users may change in their app menu",
+        "Starts on the next run": "Starts on the next run",
+        "The start must be in the future.": "The start must be in the future.",
+        "{count} scheduled, the next starts on the next run": "{count} scheduled, the next starts on the next run"
     },
     "nplurals=2; plural=(n != 1);"
 )

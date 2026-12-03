@@ -73,6 +73,12 @@
 				return entry.startAt
 			})
 			.sort()[0]
+		// A start that passed waits for the background job, not for its date (#2575).
+		if (new Date(next) <= new Date()) {
+			return tr('{count} scheduled, the next starts on the next run', {
+				count: planned.length,
+			})
+		}
 		var day = new Date(next).toLocaleDateString(userLocale(), {
 			day: 'numeric',
 			month: 'long',

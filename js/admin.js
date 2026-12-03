@@ -10607,6 +10607,13 @@
 						'thematiq-contrast-panel__pill thematiq-switches-panel__status thematiq-switches-panel__status--'
 						+ status
 					pill.textContent = statusNames[status] || status
+					// A start that passed waits for the job, not for its date (#2575).
+					if (
+						status === 'planned'
+						&& new Date(entry.startAt) <= new Date()
+					) {
+						pill.textContent = t('thematiq', 'Starts on the next run')
+					}
 					if (status === 'failed') {
 						// The board's alert before a failed switch.
 						var mark = document.createElement('span')
@@ -10763,20 +10770,104 @@
 				return value ? new Date(value).toISOString() : ''
 			}
 
+			var fieldError = window.ThematiqFieldError
+			var fields = {
+				tokenSet: document.getElementById('nldesign-scheduled-set'),
+				startAt: document.getElementById('nldesign-scheduled-start'),
+				endAt: document.getElementById('nldesign-scheduled-end'),
+			}
+			// A refusal about the whole window (an overlap) is shown at the form.
+			var formError = document.createElement('p')
+			formError.id = 'nldesign-scheduled-form-error'
+			formError.className = 'thematiq-field-error'
+			formError.setAttribute('role', 'alert')
+			formError.hidden = true
+			var actionsRow = form.querySelector('.thematiq-css-panel__actions')
+			form.insertBefore(formError, actionsRow)
+			form.addEventListener('input', function () {
+				if (fieldError) {
+					fieldError.showAt(formError, '')
+				}
+			})
+
+			/**
+			 * Show why a plan was refused: under the field it is about, else at
+			 * the form; a toast only when the page has no field error module.
+			 *
+			 * @param {string} field The field name the server or the check gave.
+			 * @param {string} message The reason.
+			 * @return {void}
+			 * @spec openspec/specs/scheduled-switch/spec.md#requirement-an-administrator-plans-a-switch
+			 */
+			function refuse(field, message) {
+				if (!fieldError) {
+					notify(message)
+					return
+				}
+				var input = fields[field] || null
+				if (input === null) {
+					fieldError.showAt(formError, message)
+					return
+				}
+				fieldError.show(input, message)
+				input.focus()
+			}
+
+			/**
+			 * The reason a refused plan gives, in words: the restricted set
+			 * refusal comes as a code (#2578).
+			 *
+			 * @param {object} body The answer.
+			 * @return {{field: string, message: string}} The field and the reason.
+			 */
+			function refusal(body) {
+				if (body && body.error === 'restricted_set_not_confirmed') {
+					return {
+						field: 'tokenSet',
+						message: t(
+							'thematiq',
+							'Confirm first that your organisation may use this house style. You do that under House styles of other organisations.',
+						),
+					}
+				}
+				return {
+					field: (body && body.field) || '',
+					message:
+						(body && body.error)
+						|| t('thematiq', 'The switch was not planned.'),
+				}
+			}
+
 			form.addEventListener('submit', function (event) {
 				event.preventDefault()
-				var start = document.getElementById('nldesign-scheduled-start').value
+				Object.keys(fields).forEach(function (name) {
+					if (fieldError) {
+						fieldError.clear(fields[name])
+					}
+				})
+				if (fieldError) {
+					fieldError.showAt(formError, '')
+				}
+				var start = fields.startAt.value
+				var end = fields.endAt.value
 				if (!start) {
-					notify(t('thematiq', 'Enter the start as a date and a time.'))
+					refuse(
+						'startAt',
+						t('thematiq', 'Enter the start as a date and a time.'),
+					)
+					return
+				}
+				if (end && new Date(end) <= new Date(start)) {
+					refuse(
+						'endAt',
+						t('thematiq', 'The end must be after the start.'),
+					)
 					return
 				}
 				var params = {
-					tokenSet: document.getElementById('nldesign-scheduled-set')
-						.value,
+					tokenSet: fields.tokenSet.value,
 					startAt: toUtc(start),
-					endAt: toUtc(
-						document.getElementById('nldesign-scheduled-end').value,
-					),
+					endAt: toUtc(end),
 				}
 				fetch(url, {
 					method: 'POST',
@@ -10789,13 +10880,8 @@
 					.then(function (r) {
 						return r.json().then(function (body) {
 							if (!r.ok) {
-								notify(
-									body.error
-										|| t(
-											'thematiq',
-											'The switch was not planned.',
-										),
-								)
+								var reason = refusal(body)
+								refuse(reason.field, reason.message)
 								return undefined
 							}
 							form.reset()

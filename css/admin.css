@@ -175,6 +175,27 @@
 	margin-top: 12px;
 }
 
+/* A field in error, as Nextcloud's NcInputField draws one: the error border
+   and the reason under the field (js/lib/fieldError.js). Reusable by any form
+   on the page; aria-invalid is the hook, so the state and its look are one. */
+#nldesign-settings input[aria-invalid='true'],
+#nldesign-settings select[aria-invalid='true'],
+#nldesign-settings textarea[aria-invalid='true'] {
+	border-color: var(--color-border-error, var(--color-error)) !important;
+	box-shadow: 0 0 0 1px var(--color-border-error, var(--color-error));
+}
+
+#nldesign-settings .thematiq-field-error {
+	margin: 4px 0 0;
+	color: var(--color-error-text, var(--color-error));
+	font-size: var(--font-size-small, 13px);
+	line-height: 1.4;
+}
+
+#nldesign-settings .thematiq-field-error[hidden] {
+	display: none;
+}
+
 /* House styles of other organisations (token-set-licences). */
 .nldesign-set-licences-awaiting,
 .nldesign-set-licence-warning {

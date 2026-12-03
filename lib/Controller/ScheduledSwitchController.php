@@ -80,7 +80,7 @@ class ScheduledSwitchController extends Controller {
 	 * @param string $startAt The start, ISO 8601 with an offset.
 	 * @param string|null $endAt The optional end; empty means none.
 	 *
-	 * @return JSONResponse 201 `{switch}`, or 400 `{error}` with the reason.
+	 * @return JSONResponse 201 `{switch}`, or 400 `{error, field}` with the reason and the field it is about.
 	 *
 	 * @spec openspec/specs/scheduled-switch/spec.md#requirement-an-administrator-plans-a-switch
 	 */
@@ -97,7 +97,7 @@ class ScheduledSwitchController extends Controller {
 			// The same answer as every other path that applies a set.
 			return new JSONResponse(['error' => RestrictedSetNotConfirmedException::ERROR, 'tokenSet' => $e->getTokenSetId()], 403);
 		} catch (ScheduledSwitchException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], 400);
+			return new JSONResponse(['error' => $e->getMessage(), 'field' => $e->getField()], 400);
 		}
 
 		return new JSONResponse(['switch' => $entry], 201);

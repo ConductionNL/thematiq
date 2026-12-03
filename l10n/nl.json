@@ -2506,7 +2506,10 @@
         "First-time setup skipped": "Eerste keer instellen overgeslagen",
         "Marianne typeface": "Lettertype Marianne",
         "Pages in the house style": "Pagina's in de huisstijl",
-        "What users may change in their app menu": "Wat gebruikers in hun app-menu mogen aanpassen"
+        "What users may change in their app menu": "Wat gebruikers in hun app-menu mogen aanpassen",
+        "Starts on the next run": "Start zodra de achtergrondtaak draait",
+        "The start must be in the future.": "De start moet in de toekomst liggen.",
+        "{count} scheduled, the next starts on the next run": "{count} gepland, de volgende start zodra de achtergrondtaak draait"
     },
     "plurals": {}
 }
