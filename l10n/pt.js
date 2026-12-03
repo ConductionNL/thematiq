@@ -600,7 +600,6 @@ OC.L10N.register(
         "Dark": "Dark",
         "Dark value of {label}": "Dark value of {label}",
         "Derived from the light value": "Derived from the light value",
-        "Duration {duration}, easing {easing}.": "Duration {duration}, easing {easing}.",
         "Nothing was saved. {problems}.": "Nothing was saved. {problems}.",
         "Opacity of {label}": "Opacity of {label}",
         "Opacity of {label} in percent": "Opacity of {label} in percent",

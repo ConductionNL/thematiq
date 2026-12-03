@@ -614,7 +614,6 @@ OC.L10N.register(
         "Dark": "Donker",
         "Dark value of {label}": "Donkere waarde van {label}",
         "Derived from the light value": "Afgeleid van de lichte waarde",
-        "Duration {duration}, easing {easing}.": "Duur {duration}, verloop {easing}.",
         "Nothing was saved. {problems}.": "Er is niets opgeslagen. {problems}.",
         "Opacity of {label}": "Dekking van {label}",
         "Opacity of {label} in percent": "Dekking van {label} in procenten",

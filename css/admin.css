@@ -1065,7 +1065,6 @@
 	border-radius: var(--border-radius);
 	background: var(--color-primary-element);
 }
-/* Under reduced motion admin.js does not play the blocks; the readout shows the values. */
 .nldesign-reset-btn {
 	flex: 0 0 auto;
 }

@@ -3781,35 +3781,25 @@
 			var reduced =
 				typeof window.matchMedia === 'function'
 				&& window.matchMedia('(prefers-reduced-motion: reduce)').matches
-			var text = t(
-				'thematiq',
-				'Animation fast {fast}, Animation slow {slow}, easing {easing}.',
-				{ fast: durations[0], slow: durations[1], easing: curve },
-			)
-			if (reduced === false) {
-				text +=
-					' '
-					+ t(
-						'thematiq',
-						'Played {factor} times slower than real, there and back twice.',
-						{ factor: MOTION_SLOWDOWN },
-					)
-			}
-			preview.querySelector('.nldesign-motion-readout').textContent = text
-			if (reduced === true) {
-				return
-			}
+			var played = false
 			MOTION_TRACKS.forEach(function (track, index) {
 				var block = preview.querySelector(
 					'.nldesign-motion-block[data-token="' + track.token + '"]',
 				)
 				var ms = motionMs(durations[index])
 				if (
-					block === null
+					reduced === true
+					|| block === null
 					|| ms === null
 					|| typeof block.animate !== 'function'
 				) {
 					return
+				}
+				// A second press starts over instead of stacking on the first.
+				if (typeof block.getAnimations === 'function') {
+					block.getAnimations().forEach(function (animation) {
+						animation.cancel()
+					})
 				}
 				try {
 					block.animate(
@@ -3824,10 +3814,26 @@
 							direction: 'alternate',
 						},
 					)
+					played = true
 				} catch (error) {
 					// An easing the browser does not take: the readout still says what it is.
 				}
 			})
+			var text = t(
+				'thematiq',
+				'Animation fast {fast}, Animation slow {slow}, easing {easing}.',
+				{ fast: durations[0], slow: durations[1], easing: curve },
+			)
+			if (played === true) {
+				text +=
+					' '
+					+ t(
+						'thematiq',
+						'Played {factor} times slower than real, there and back twice.',
+						{ factor: MOTION_SLOWDOWN },
+					)
+			}
+			preview.querySelector('.nldesign-motion-readout').textContent = text
 		}
 
 		/**

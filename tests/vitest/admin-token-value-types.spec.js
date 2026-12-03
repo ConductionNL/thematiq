@@ -295,6 +295,7 @@ describe('admin.js typed token values', () => {
 
 	afterEach(() => {
 		document.body.innerHTML = ''
+		delete window.HTMLElement.prototype.animate
 		vi.restoreAllMocks()
 	})
 
@@ -518,7 +519,23 @@ describe('admin.js typed token values', () => {
 			).toBe(
 				'Animation fast 400ms, Animation slow 300ms, easing ease-in. Played 5 times slower than real, there and back twice.',
 			)
-			delete window.HTMLElement.prototype.animate
+		})
+
+		it('starts over on a second press, and only says it slowed down what it played', async () => {
+			await mount({ overrides: { [QUICK]: '400ms' } })
+			const readout = () =>
+				document.querySelector('.nldesign-motion-readout').textContent
+			click(document.querySelector('.nldesign-motion-play'))
+			expect(readout()).not.toContain('Played')
+
+			const running = { cancel: vi.fn() }
+			window.HTMLElement.prototype.animate = vi.fn()
+			window.HTMLElement.prototype.getAnimations = () => [running]
+			click(document.querySelector('.nldesign-motion-play'))
+
+			expect(running.cancel).toHaveBeenCalledTimes(2)
+			expect(readout()).toContain('Played 5 times slower')
+			delete window.HTMLElement.prototype.getAnimations
 		})
 
 		it('labels the unit select after its row', async () => {
@@ -544,7 +561,6 @@ describe('admin.js typed token values', () => {
 			expect(
 				document.querySelector('.nldesign-motion-readout').textContent,
 			).toBe('Animation fast 400ms, Animation slow 300ms, easing ease.')
-			delete window.HTMLElement.prototype.animate
 		})
 	})
 
