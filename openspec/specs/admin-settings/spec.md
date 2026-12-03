@@ -800,8 +800,9 @@ Boards: TqLayout.
 
 ### Requirement: The component instruments follow their boards (REQ-ASET-106)
 The Components and tokens panel (TqComponents, TqOwnComponent) is the token editor's only home. It
-MUST stack three cards: the first two in one 800px column, the third, the token list, across the
-width of that column and the side cards, so its names and values fit; in a card narrower than 720px
+MUST stack three cards: the second, the preview, in an 800px column beside the side cards, the
+first and the third, the token list, across the width of that column and the side cards, so the
+token names and values fit; in a card narrower than 720px
 a row MUST put its controls under its name. The first card MUST carry the title "Custom token overrides", the component groups
 as a tablist and the components of the open group as chips as wide as their own bold text. The
 second card MUST carry the preview, titled "Preview" with the open group and component after it,

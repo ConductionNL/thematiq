@@ -6140,10 +6140,9 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 	min-width: 0;
 }
 
-/* The selector is not beside the side cards: it keeps the instrument's full 800px, as drawn. */
+/* The selector is not beside the side cards: like the token list, it spans the column and the side cards. */
 #nldesign-settings .thematiq-components-panel .thematiq-components-panel__columns:has(> .thematiq-components-panel__aside) > .thematiq-components-panel__instrument > .nldesign-pg-selector {
 	grid-column: 1 / -1;
-	max-width: 800px;
 }
 
 /* The token list takes the width under the side cards as well, so its names and values fit. */
