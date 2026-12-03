@@ -252,6 +252,8 @@
 			return
 		}
 		window.ThematiqDarkVariant.summary().then(function (summary) {
+			// Without dark values nothing was adjusted or measured (#2589).
+			var none = summary.stock === true || summary.hasDark === false
 			facts(list, [
 				[
 					t('thematiq', 'Generator'),
@@ -265,21 +267,25 @@
 				],
 				[
 					t('thematiq', 'Adjusted tokens'),
-					t('thematiq', '{adjusted} of {total}', {
-						adjusted: summary.adjusted,
-						total: summary.total,
-					}),
+					none
+						? t('thematiq', 'Not measured')
+						: t('thematiq', '{adjusted} of {total}', {
+								adjusted: summary.adjusted,
+								total: summary.total,
+							}),
 				],
 				[
 					t('thematiq', 'Contrast'),
-					summary.warnings === 0
-						? t('thematiq', 'No warnings')
-						: n(
-								'thematiq',
-								'%n warning',
-								'%n warnings',
-								summary.warnings,
-							),
+					none
+						? t('thematiq', 'Not measured')
+						: summary.warnings === 0
+							? t('thematiq', 'No warnings')
+							: n(
+									'thematiq',
+									'%n warning',
+									'%n warnings',
+									summary.warnings,
+								),
 				],
 			])
 		})

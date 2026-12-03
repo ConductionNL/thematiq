@@ -62,14 +62,16 @@ describe('Dark variant card', () => {
 			summary: {
 				version: '',
 				stock: true,
+				hasDark: false,
 				adjusted: 0,
 				total: 15,
 				warnings: 0,
 			},
 		})
-		expect(figures('.thematiq-dark-card__facts')[0]).toEqual([
-			'Generator',
-			"Nextcloud's dark theme",
+		expect(figures('.thematiq-dark-card__facts')).toEqual([
+			['Generator', "Nextcloud's dark theme"],
+			['Adjusted tokens', 'Not measured'],
+			['Contrast', 'Not measured'],
 		])
 	})
 
@@ -78,14 +80,16 @@ describe('Dark variant card', () => {
 			summary: {
 				version: '',
 				stock: false,
+				hasDark: false,
 				adjusted: 0,
 				total: 15,
 				warnings: 0,
 			},
 		})
-		expect(figures('.thematiq-dark-card__facts')[0]).toEqual([
-			'Generator',
-			'Not generated',
+		expect(figures('.thematiq-dark-card__facts')).toEqual([
+			['Generator', 'Not generated'],
+			['Adjusted tokens', 'Not measured'],
+			['Contrast', 'Not measured'],
 		])
 	})
 })
