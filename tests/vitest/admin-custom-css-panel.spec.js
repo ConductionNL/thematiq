@@ -57,8 +57,14 @@ describe('Custom CSS panel', () => {
 		vi.resetModules()
 		await import('../../js/admin-panels.js?t=' + Math.random())
 		await import('../../js/admin-custom-css-panel.js?t=' + Math.random())
-		document.getElementById('nldesign-custom-css-input').value =
-			'a {}\nb {}\nc {}\nd {}'
+		// As js/admin.js fills in the saved CSS: values set from script, then
+		// the events it fires for them.
+		const input = document.getElementById('nldesign-custom-css-input')
+		input.value = 'a {}\nb {}\nc {}\nd {}'
+		input.dispatchEvent(new Event('input'))
+		document
+			.getElementById('nldesign-custom-css-enabled')
+			.dispatchEvent(new Event('change'))
 		window.history.replaceState(null, '', '#css')
 		window.dispatchEvent(new HashChangeEvent('hashchange'))
 	})
@@ -88,16 +94,15 @@ describe('Custom CSS panel', () => {
 		).toEqual(['1', '2', '3', '4'])
 	})
 
-	it('follows typing and the switch', () => {
+	it('numbers the lines while typing, but the header keeps the saved state', () => {
 		const input = document.getElementById('nldesign-custom-css-input')
 		input.value = 'a {}'
 		input.dispatchEvent(new Event('input'))
-		const toggle = document.getElementById('nldesign-custom-css-enabled')
-		toggle.checked = false
-		toggle.dispatchEvent(new Event('change'))
+		// click() fires the trusted change a tick by hand does.
+		document.getElementById('nldesign-custom-css-enabled').click()
 		expect(
 			document.querySelector('#thematiq-lead-line').textContent,
-		).toBe('Off, 1 line')
+		).toBe('On, 4 lines')
 		expect(
 			document.querySelectorAll('.thematiq-css-panel__gutter span'),
 		).toHaveLength(3)
