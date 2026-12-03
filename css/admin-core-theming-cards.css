@@ -238,6 +238,12 @@
 	display: none;
 }
 
+/* Nextcloud's own form: the divider above "Disable user theming" sits in a flex column, where its
+ * auto margins shrink it to a 2px dot. Gone, as the divider between the name fields is. */
+#settings-admin-theming > .settings-section > div > hr {
+	display: none;
+}
+
 @media (max-width: 720px) {
 	#thematiq-core-cards .thematiq-core-links {
 		grid-template-columns: minmax(0, 1fr);
