@@ -179,7 +179,7 @@ describe('token set panel', () => {
 				'.thematiq-page-header__crumbs > :not([aria-hidden])',
 			),
 		].map((el) => el.textContent)
-		expect(crumbs.slice(-2)).toEqual(['Token sets', 'zuiddrecht'])
+		expect(crumbs.slice(-2)).toEqual(['Token sets', 'Gemeente Zuiddrecht'])
 		const intro = document.querySelector(
 			'#thematiq-lead-line',
 		).textContent

@@ -115,6 +115,12 @@
 		if (coreCards !== null) {
 			coreCards.hidden = id !== NEXTCLOUD
 		}
+		if (
+			window.ThematiqPanels !== undefined
+			&& typeof window.ThematiqPanels.dressTab === 'function'
+		) {
+			window.ThematiqPanels.dressTab()
+		}
 	}
 
 	/**

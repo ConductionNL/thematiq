@@ -138,12 +138,21 @@ if ($_['mockUi'] === true) {
 	     URL fragment (#general, #nextcloud, #sets, #layout, #typography, #tokens, #groups, #log).
 	     The panels below belong to the tab whose row lists them (page-header.php). -->
 	<div class="thematiq-tab" id="thematiq-tab-general" data-thematiq-tab="general" role="tabpanel" aria-labelledby="thematiq-tab-button-general">
-	<!-- General's row under the head, as TqTheming draws it. -->
-	<div class="thematiq-tab-actions" id="thematiq-general-actions">
-		<button type="button" id="nldesign-preview-btn" class="thematiq-page-header__action">
-			<span class="thematiq-page-header__icon thematiq-page-header__icon--preview" aria-hidden="true"></span>
-			<?php p($l->t('Preview in my session')); ?>
-		</button>
+	<!-- General's row under the head, as TqTheming draws it: what the page does, then Preview. -->
+	<div class="thematiq-general-row">
+		<p class="thematiq-general-row__lead">
+			<?php
+			// One literal, so the translation tools find the sentence whole.
+			// phpcs:ignore Generic.Files.LineLength.MaxExceeded
+			p($l->t('Nextcloud sets the name, the colour and the logo. On top of that, thematiq lays your organisation\'s house style over the whole workplace: tokens, layout, website and the dark variant.'));
+			?>
+		</p>
+		<div class="thematiq-tab-actions" id="thematiq-general-actions">
+			<button type="button" id="nldesign-preview-btn" class="thematiq-page-header__action">
+				<span class="thematiq-page-header__icon thematiq-page-header__icon--preview" aria-hidden="true"></span>
+				<?php p($l->t('Preview in my session')); ?>
+			</button>
+		</div>
 	</div>
 	<!-- The version card TqTheming draws (first-time-setup REQ-TQFS-012): filled and wired by
 	     js/admin-version-card.js from GET /api/setup/status. -->

@@ -622,9 +622,11 @@ naming a tab MUST open it, without one General MUST open, and a panel's hash MUS
 holds the panel and the panel inside it. Only the open tab MUST be shown. The strip MUST be a
 `tablist` whose tabs move with the arrow keys, Home and End. The page MUST NOT show a buildiq square
 and the head MUST NOT carry page-local actions: a tab's actions sit in the row under the head, Save
-at the right of the card it saves. With a panel open, the head MUST show the breadcrumb followed by
-the page's scope ("applies to the whole organisation") after a middle
-dot, and the panel's lead line, its status pills first, MUST sit at the left of the row under the
+at the right of the card it saves. The head MUST look the same on every tab, so the tab strip stays
+in place: the title of the open panel, or the open tab's label when no panel is open, then the
+breadcrumb (Administration settings / Themes and appearance / Thematiq / ...), naming a set by its
+name, followed by the page's scope ("applies to the whole organisation") after a middle
+dot. The panel a tab opens on is titled after the tab. A panel's lead line, its status pills first, MUST sit at the left of the row under the
 tab strip with the panel's actions at the right, as every panel board draws it. The cards keep the structure, labels, spacing, sizes, colours and
 radii of their boards (`TqTheming`, `TqAdminNameColourLogo`, `TqOwnSets`, `TqLayout`,
 `TqAdminFonts`, `TqComponents`, `TqGroups`, `TqLog` and the detail boards of each tab). Only
@@ -641,6 +643,13 @@ demo data (names, counts, dates) MAY differ.
 - GIVEN an administrator
 - WHEN they open `/settings/admin/theming` without a fragment
 - THEN General MUST be selected and the version card shown first
+
+#### Scenario: Every tab draws the same head
+@e2e exclude covered by tests/vitest/admin-tab-header.spec.js; the layout is measured with compdiff
+- GIVEN an administrator on `/settings/admin/theming`
+- WHEN they switch from General to Lettering and dark variant, Changes and Name, colour and logo
+- THEN the head MUST show each tab's label as its title, the breadcrumb and the scope line
+- AND the tab strip MUST stay at the same height
 
 #### Scenario: A panel's lead line sits in the row under the strip
 - GIVEN an administrator

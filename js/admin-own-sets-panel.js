@@ -201,7 +201,7 @@
 
 	if (window.ThematiqPanels !== undefined) {
 		window.ThematiqPanels.register('own-sets', {
-			title: tr('Own token sets'),
+			title: tr('Own sets and gallery'),
 			intro: line,
 			actions: actions,
 			onOpen: render,

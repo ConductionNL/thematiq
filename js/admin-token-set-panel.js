@@ -1329,9 +1329,6 @@
 			title: function (id) {
 				return setById(id).name || id
 			},
-			crumb: function (id) {
-				return id
-			},
 			crumbs: [{ text: tr('Token sets'), href: '#' }],
 			intro: introNodes,
 			actions: actions,

@@ -137,7 +137,7 @@
 
 	if (window.ThematiqPanels !== undefined) {
 		window.ThematiqPanels.register('log', {
-			title: tr('Log'),
+			title: tr('Changes'),
 			intro: line,
 			actions: actions,
 			onOpen: draw,

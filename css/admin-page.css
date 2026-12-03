@@ -7,11 +7,13 @@
  * with Nextcloud's own variable behind it.
  */
 
+/* TqAdminHeader, alike on every tab: the breadcrumb 13px under the title, the tab
+ * strip 30px under it. */
 .thematiq-page-header {
 	display: flex;
 	flex-direction: column;
-	gap: 6px;
-	padding: 6px 27px 8px;
+	gap: 4px;
+	padding: 6px 27px 26px;
 	color: var(--color-main-text);
 }
 
@@ -21,6 +23,7 @@
 	align-items: flex-start;
 	justify-content: space-between;
 	gap: 12px 24px;
+	min-height: 40px;
 }
 
 /* The NL Design heading sizes are `!important`; the board's page title is 28px. */
@@ -123,8 +126,23 @@ html[data-thematiq-open-panel='layout'] .thematiq-lead-line {
 	display: none;
 }
 
-#thematiq-general-actions {
+/* General's row: the page's lead sentence at the left, as a panel's lead line, Preview at the right. */
+.thematiq-general-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px 16px;
 	margin: 0 0 16px;
+}
+
+#nldesign-settings p.thematiq-general-row__lead {
+	flex: 1 1 320px;
+	max-width: none;
+	margin: 0;
+	color: var(--color-text-maxcontrast);
+	font-size: 15px !important;
+	line-height: 1.5 !important;
 }
 
 /* The tab strip under the header, as launchpad's admin page draws it
@@ -195,19 +213,14 @@ html[data-thematiq-open-panel='layout'] .thematiq-lead-line {
 	line-height: normal;
 }
 
-/* Breadcrumb and scope line. On the overview the intro is a paragraph under the
- * breadcrumb; with a panel open the page's scope follows the breadcrumb on the
- * same line after a middle dot, at 14px, as TqAdminHeader draws it. The header
- * row is as tall as the 40px Documentation button. */
+/* Breadcrumb and scope line, on every tab: the page's scope follows the
+ * breadcrumb on the same line after a middle dot, at 14px, as TqAdminHeader
+ * draws it. The header row is as tall as the 40px Documentation button. */
 .thematiq-page-header__meta {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 6px 10px;
-}
-
-.thematiq-page-header__meta .thematiq-page-header__intro {
-	flex: 1 0 100%;
+	gap: 6px 8px;
 }
 
 .thematiq-page-header__dot {
@@ -216,43 +229,16 @@ html[data-thematiq-open-panel='layout'] .thematiq-lead-line {
 	font-size: 14px;
 }
 
-/* TqAdminHeader: the breadcrumb 13px under the title, the tab strip 30px under it. */
-html[data-thematiq-open-panel] .thematiq-page-header {
-	gap: 4px;
-	padding-bottom: 26px;
-}
-
-html[data-thematiq-open-panel] .thematiq-page-header__meta {
-	column-gap: 8px;
-}
-
-html[data-thematiq-open-panel] .thematiq-page-header__row {
-	min-height: 40px;
-}
-
-html[data-thematiq-open-panel]
-	.thematiq-page-header__meta
-	.thematiq-page-header__intro {
-	flex: 0 1 auto;
-}
-
-html[data-thematiq-open-panel] #thematiq-page-header p.thematiq-page-header__intro {
-	color: var(--color-text-maxcontrast);
-	font-size: 14px !important;
-	line-height: normal !important;
-}
-
-html[data-thematiq-open-panel]
-	.thematiq-page-header__dot:has(+ .thematiq-page-header__intro:not(:empty)) {
+.thematiq-page-header__dot:has(+ .thematiq-page-header__intro:not(:empty)) {
 	display: inline;
 }
 
 #thematiq-page-header p.thematiq-page-header__intro {
 	max-width: none;
 	margin: 0;
-	color: var(--nl-color-grey-text, var(--color-text-maxcontrast));
-	font-size: 15px !important;
-	line-height: 1.5 !important;
+	color: var(--color-text-maxcontrast);
+	font-size: 14px !important;
+	line-height: normal !important;
 }
 
 .thematiq-page-header__icon {
