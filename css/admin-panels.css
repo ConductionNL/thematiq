@@ -5896,7 +5896,8 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 /* The colour picker is a transparent layer over its swatch; a disabled one stays transparent. */
 #nldesign-settings :is(.thematiq-components-panel, .thematiq-motion-panel) .nldesign-token-row :is(input:not(.nldesign-color-picker), select):disabled {
 	border-color: var(--color-border-maxcontrast) !important;
-	background-color: var(--color-background-plain, var(--color-background-hover)) !important;
+	/* Not --color-background-plain: that is the primary colour behind the content, not a grey. */
+	background-color: var(--color-background-hover) !important;
 	color: var(--color-text-maxcontrast) !important;
 	opacity: 1;
 }
