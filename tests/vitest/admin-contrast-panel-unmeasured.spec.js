@@ -131,4 +131,55 @@ describe('Contrast report panel with unmeasured pairs', () => {
 			'1 of 1 measured pairs pass, 2 not measured, token set Nextcloud (Base)',
 		)
 	})
+
+	describe('an unresolved colour (#2596)', () => {
+		const rows = () => [
+			...document.querySelectorAll('.thematiq-contrast-panel__rows tr'),
+		]
+		const side = (row, index) => {
+			const cell = row.querySelectorAll('td')[index]
+			return {
+				value: cell.querySelector('.thematiq-contrast-panel__value')
+					.textContent,
+				swatch: cell.querySelector('.thematiq-contrast-panel__swatch').style,
+			}
+		}
+
+		it('reads "not resolved" with the token it refers to, without a swatch', () => {
+			const fallback = side(rows()[1], 0)
+			expect(fallback.value).toBe(
+				'Not resolved, refers to --nldesign-color-primary-light-text',
+			)
+			expect(fallback.value).not.toContain('var(')
+			expect(fallback.swatch.background).toBe('')
+			expect(fallback.swatch.visibility).toBe('hidden')
+			const reference = side(rows()[2], 0)
+			expect(reference.value).toBe(
+				'Not resolved, refers to --nldesign-color-text',
+			)
+			expect(reference.swatch.visibility).toBe('hidden')
+		})
+
+		it('keeps the resolved side of an unmeasured pair', () => {
+			const background = side(rows()[1], 1)
+			expect(background.value).toBe('#E5EFF5')
+			expect(background.swatch.background).toContain('rgb(229, 239, 245)')
+		})
+
+		it('draws no example in colours that were not measured', () => {
+			const [measured, fallback, reference] = rows().map(
+				(row) => row.querySelectorAll('td')[2],
+			)
+			expect(
+				measured.querySelector('.thematiq-contrast-panel__example').style
+					.color,
+			).not.toBe('')
+			for (const cell of [fallback, reference]) {
+				expect(
+					cell.querySelector('.thematiq-contrast-panel__example'),
+				).toBeNull()
+				expect(cell.textContent).toBe('Not measured')
+			}
+		})
+	})
 })

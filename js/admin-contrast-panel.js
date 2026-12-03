@@ -82,18 +82,66 @@
 	}
 
 	/**
-	 * A colour cell: swatch, token and value.
+	 * Whether one side of a pair resolved to a colour. A measured pair resolved
+	 * both; for one that cannot be assessed, the report's note names each side
+	 * it could not resolve, and a value still holding var() never resolved.
 	 *
+	 * @param {object} pair The report's pair.
+	 * @param {string} token The side's token.
+	 * @param {string|null} value The side's value.
+	 * @return {boolean} Whether it is a colour.
+	 * @spec openspec/specs/compliance-evidence/spec.md
+	 */
+	function resolved(pair, token, value) {
+		if (!value || /var\(/i.test(String(value))) {
+			return false
+		}
+		if (pair.verdict === 'pass' || pair.verdict === 'fail') {
+			return true
+		}
+		return String(pair.note || '').indexOf(token + ':') === -1
+	}
+
+	/**
+	 * What a colour the report could not resolve reads as: "not resolved",
+	 * with the token it refers to when the value or the note names one.
+	 *
+	 * @param {object} pair The report's pair.
+	 * @param {string} token The side's token.
+	 * @param {string|null} value The side's value.
+	 * @return {string} The text.
+	 */
+	function notResolved(pair, token, value) {
+		var ref = /var\(\s*(--[\w-]+)/.exec(String(value || ''))
+		if (ref === null) {
+			// Token names are [\w-] only, so they need no escaping here.
+			ref = new RegExp(token + ': unresolved reference (--[\\w-]+)').exec(
+				String(pair.note || ''),
+			)
+		}
+		return ref !== null
+			? tr('Not resolved, refers to {token}', { token: ref[1] })
+			: tr('Not resolved')
+	}
+
+	/**
+	 * A colour cell: swatch, token and value. A colour that was not resolved
+	 * gets no swatch and says so instead of showing a CSS expression (#2596).
+	 *
+	 * @param {object} pair The report's pair.
 	 * @param {string} token The token.
 	 * @param {string|null} value The colour.
 	 * @return {HTMLElement} The cell.
 	 */
-	function colourCell(token, value) {
+	function colourCell(pair, token, value) {
 		var cell = el('td', '')
 		var wrap = el('span', 'thematiq-contrast-panel__colour')
 		var swatch = el('span', 'thematiq-contrast-panel__swatch')
-		if (value) {
+		var colour = resolved(pair, token, value)
+		if (colour) {
 			swatch.style.background = value
+		} else {
+			swatch.style.visibility = 'hidden'
 		}
 		var text = el('span', 'thematiq-contrast-panel__colour-text')
 		text.appendChild(el('code', '', token))
@@ -101,11 +149,11 @@
 			el(
 				'span',
 				'thematiq-contrast-panel__value',
-				value
+				colour
 					? /^#[0-9a-f]{3,8}$/i.test(value)
 						? String(value).toUpperCase()
 						: String(value)
-					: '–',
+					: notResolved(pair, token, value),
 			),
 		)
 		wrap.appendChild(swatch)
@@ -138,14 +186,22 @@
 			body,
 			(report.pairs || []).map(function (pair) {
 				var row = el('tr', '')
-				row.appendChild(colourCell(pair.foreground, pair.foregroundValue))
-				row.appendChild(colourCell(pair.background, pair.backgroundValue))
-				var example = el(
-					'span',
-					'thematiq-contrast-panel__example',
-					tr('Text Aa'),
+				row.appendChild(
+					colourCell(pair, pair.foreground, pair.foregroundValue),
 				)
-				if (pair.foregroundValue && pair.backgroundValue) {
+				row.appendChild(
+					colourCell(pair, pair.background, pair.backgroundValue),
+				)
+				var measured = pair.verdict === 'pass' || pair.verdict === 'fail'
+				// No example in colours that were never measured.
+				var example = measured
+					? el('span', 'thematiq-contrast-panel__example', tr('Text Aa'))
+					: el(
+							'span',
+							'thematiq-contrast-panel__value',
+							tr('Not measured'),
+						)
+				if (measured) {
 					example.style.color = pair.foregroundValue
 					example.style.background = pair.backgroundValue
 				}
