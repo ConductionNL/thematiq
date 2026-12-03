@@ -142,9 +142,25 @@ describe('the KVK bell', () => {
 		expect(rule).toMatch(/font-weight: 700;/)
 	})
 
+	it('lets zuidwaard draw the number in the 18px badge (board zuidwaard/Header)', () => {
+		const sheet = read('css/token-overrides/zuidwaard.css')
+		expect(sheet).toMatch(/--thematiq-bell-count: 1;/)
+		const selector =
+			':root body:not(#body-login) #header #notifications .header-menu__trigger[data-thematiq-bell-count]:has(.notification__dot)::after {'
+		const at = sheet.indexOf(selector)
+		expect(at).toBeGreaterThan(-1)
+		const rule = sheet.slice(at, sheet.indexOf('}', at))
+		expect(rule).toMatch(/content: attr\(data-thematiq-bell-count\);/)
+		expect(rule).toMatch(/min-width: 18px;/)
+		expect(rule).toMatch(/color: var\(--nldesign-component-badge-color\);/)
+		expect(rule).toMatch(/font-size: 11px;/)
+		expect(rule).toMatch(/font-weight: 700;/)
+	})
+
 	it('leaves every other set on the plain dot', () => {
+		// kvk, frankendesk and zuidwaard draw the count because their Header boards do.
 		for (const sheet of fs.readdirSync(path.join(ROOT, 'css/token-overrides'))) {
-			if (['kvk.css', 'frankendesk.css'].includes(sheet) || !sheet.endsWith('.css')) {
+			if (['kvk.css', 'frankendesk.css', 'zuidwaard.css'].includes(sheet) || !sheet.endsWith('.css')) {
 				continue
 			}
 			expect(read('css/token-overrides/' + sheet), sheet).not.toMatch(/--thematiq-bell-count/)
