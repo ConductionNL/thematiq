@@ -2390,8 +2390,8 @@
             "%n warnings"
         ],
         "{size} px": "{size} px",
-        "The portaliq website reads these sizes from the token set. {font}, buttons in {weight}.": "The portaliq website reads these sizes from the token set. {font}, buttons in {weight}.",
-        "The portaliq website reads these sizes from the token set. {font}.": "The portaliq website reads these sizes from the token set. {font}.",
+        "The portaliq website reads these sizes from the token set and sets its text in {font}, its buttons in weight {weight}.": "The portaliq website reads these sizes from the token set and sets its text in {font}, its buttons in weight {weight}.",
+        "The portaliq website reads these sizes from the token set and sets its text in {font}.": "The portaliq website reads these sizes from the token set and sets its text in {font}.",
         "Introduction": "Introduction",
         "When do you pick up?": "When do you pick up?",
         "This is how we keep the town clean.": "This is how we keep the town clean.",

@@ -43,7 +43,7 @@
 	]
 
 	/**
-	 * Translate a string of this app.
+	 * Translate a string of this app, unescaped: it is only ever set as text.
 	 *
 	 * @param {string} text The English text.
 	 * @param {object} [vars] Placeholders.
@@ -51,7 +51,7 @@
 	 */
 	function tr(text, vars) {
 		if (typeof window.t === 'function') {
-			return window.t('thematiq', text, vars)
+			return window.t('thematiq', text, vars, undefined, { escape: false })
 		}
 		return text.replace(/{(\w+)}/g, function (match, key) {
 			return vars && key in vars ? String(vars[key]) : match
@@ -107,12 +107,32 @@
 		})
 		var card = list.closest('section')
 		if (card !== null) {
-			card.hidden = list.childElementCount === 0
+			drawEmpty(list, list.childElementCount === 0)
 			var lead = card.querySelector('.thematiq-card__lead')
 			if (lead !== null) {
 				lead.textContent = leadText(style)
 			}
 		}
+	}
+
+	/**
+	 * Without a website size, say so in place of the table's empty body.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-lettering-and-dark-variant-is-drawn-as-tqadminfonts-req-aset-108
+	 * @param {HTMLElement} list The table body.
+	 * @param {boolean} empty Whether the set gives the website no sizes.
+	 */
+	function drawEmpty(list, empty) {
+		var table = list.closest('table')
+		var note = table.parentNode.querySelector('.thematiq-lettering__empty')
+		if (note === null) {
+			note = document.createElement('p')
+			note.className = 'thematiq-lettering__empty'
+			note.textContent = tr('The set gives the website no sizes.')
+			table.insertAdjacentElement('afterend', note)
+		}
+		table.hidden = empty
+		note.hidden = !empty
 	}
 
 	/**
@@ -143,13 +163,13 @@
 		).trim()
 		if (family !== '' && /^\d{3}$/.test(weight)) {
 			return tr(
-				'The portaliq website reads these sizes from the token set. {font}, buttons in {weight}.',
+				'The portaliq website reads these sizes from the token set and sets its text in {font}, its buttons in weight {weight}.',
 				{ font: family, weight: weight },
 			)
 		}
 		if (family !== '') {
 			return tr(
-				'The portaliq website reads these sizes from the token set. {font}.',
+				'The portaliq website reads these sizes from the token set and sets its text in {font}.',
 				{
 					font: family,
 				},
