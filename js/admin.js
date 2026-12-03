@@ -2393,9 +2393,8 @@
 		}
 
 		/**
-		 * Nextcloud's own value of a row for the current theme, with a colour
-		 * expression such as `var(--color-border)` resolved to the colour it
-		 * gives on this page.
+		 * Nextcloud's own light value of a row, the one its main field holds, with a
+		 * colour expression such as `var(--color-border)` resolved in the light theme.
 		 *
 		 * @param {object} meta The row's registry entry.
 		 * @return {string} The value, or '' when none is recorded.
@@ -2404,7 +2403,7 @@
 			if (!meta.stock) {
 				return ''
 			}
-			var value = pageIsDark() ? meta.stock.dark : meta.stock.light
+			var value = meta.stock.light
 			if (!value || meta.type !== 'color' || value.indexOf('var(') === -1) {
 				return value || ''
 			}
@@ -2412,7 +2411,9 @@
 			probe.style.display = 'none'
 			probe.style.color = value
 			document.body.appendChild(probe)
-			var resolved = getComputedStyle(probe).color
+			var resolved = readInLightTheme(function () {
+				return getComputedStyle(probe).color
+			})
 			probe.remove()
 			return resolved || value
 		}
@@ -2527,6 +2528,9 @@
 				saved.forEach(function (pair) {
 					body.setAttribute(pair[0], pair[1])
 				})
+				// Restyle once more in this task: the transitions the light swap started
+				// end where they began, so they are cancelled instead of fading back.
+				getComputedStyle(body).getPropertyValue('color')
 			}
 		}
 

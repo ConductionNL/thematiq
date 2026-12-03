@@ -33,6 +33,7 @@ const REGISTRY = {
 		type: 'color',
 		label: 'Placeholder light',
 		group: 'internal',
+		stock: { light: '#e6e6e6', dark: '#313131' },
 	},
 }
 
@@ -190,6 +191,16 @@ describe('admin.js token editor in the dark theme', () => {
 		expect(document.body.getAttribute('data-themes')).toBe('dark')
 		expect(document.body.hasAttribute('data-theme-dark')).toBe(true)
 		expect(document.body.hasAttribute('data-theme-light')).toBe(false)
+	})
+
+	it("names Nextcloud's own light value under the row, as the main field holds it", async () => {
+		await mount()
+
+		expect(
+			document.querySelector(
+				'[data-token-row="' + PLACEHOLDER + '"] .nldesign-token-stock',
+			).textContent,
+		).toBe('Nextcloud: #e6e6e6')
 	})
 
 	it('resets to the light value', async () => {
