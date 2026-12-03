@@ -76,7 +76,9 @@
 	var saveButton = null
 	// The navigation width field, and the message under it while it is invalid.
 	var WIDTH_ID = 'thematiq-navigation-width-input'
-	var WIDTH_ERROR_ID = 'thematiq-navigation-width-error'
+	var WIDTH_ERROR_ID = WIDTH_ID + '-error'
+	// The layout options Save handed on, until the server stores or refuses them.
+	var pending = []
 
 	/**
 	 * A translated string of the app, with `{name}` placeholders filled. Not
@@ -218,15 +220,16 @@
 	 * Mark the navigation width field invalid, with its message under it and
 	 * tied to it, or clear that again.
 	 *
+	 * @param {string} [refusal] The server's reason, which marks the field whatever it holds.
 	 * @return {boolean} Whether the width is fine.
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-navigation-width-is-an-admin-option
 	 */
-	function checkWidth() {
+	function checkWidth(refusal) {
 		var control = document.getElementById(WIDTH_ID)
 		if (control === null) {
 			return true
 		}
-		var problem = widthProblem(control)
+		var problem = refusal || widthProblem(control)
 		var error = document.getElementById(WIDTH_ERROR_ID)
 		if (error === null) {
 			error = el('p', 'thematiq-field-error')
@@ -289,7 +292,8 @@
 							count: ids.length,
 						})
 		if (saveButton !== null) {
-			saveButton.disabled = ids.length === 0
+			// Off while nothing waits, and while the server has the options in hand.
+			saveButton.disabled = ids.length === 0 || pending.length > 0
 		}
 		var list = panel.querySelector('.thematiq-layout-panel__changes')
 		list.replaceChildren.apply(
@@ -360,9 +364,19 @@
 	 * @spec openspec/specs/admin-settings/spec.md#requirement-layout-and-options-wait-for-save-req-aset-105
 	 */
 	function heldIds() {
+		return optionIds().concat(CHECKS)
+	}
+
+	/**
+	 * The ids of the layout options, which one request saves together.
+	 *
+	 * @return {Array<string>} The ids.
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-layout-and-options-wait-for-save-req-aset-105
+	 */
+	function optionIds() {
 		return OPTIONS.map(function (option) {
 			return option.id
-		}).concat(CHECKS)
+		})
 	}
 
 	/**
@@ -379,13 +393,14 @@
 	}
 
 	/**
-	 * Note what every held control shows now as its saved state.
+	 * Note what every held control, or the given ones, shows now as its saved state.
 	 *
+	 * @param {Array<string>} [ids] The controls; every held one when left out.
 	 * @return {void}
 	 * @spec openspec/specs/admin-settings/spec.md#requirement-layout-and-options-wait-for-save-req-aset-105
 	 */
-	function snapshot() {
-		heldIds().forEach(function (id) {
+	function snapshot(ids) {
+		;(ids || heldIds()).forEach(function (id) {
 			var control = document.getElementById(id)
 			if (control !== null) {
 				savedState[id] = stateOf(control)
@@ -404,14 +419,24 @@
 	 */
 	function hold(event) {
 		var control = event.target
-		// An invalid width never reaches the save handler, on the card or in the panel.
-		if (
+		var inPanel =
 			control instanceof HTMLElement
-			&& control.id === WIDTH_ID
+			&& control.closest('[data-thematiq-panel="layout"]') !== null
+		if (control instanceof HTMLElement && control.id === WIDTH_ID) {
+			checkWidth()
+		}
+		// On the card every layout option saves all of them, the width too: while
+		// the width is invalid none of them reaches the save handler.
+		if (
+			inPanel === false
+			&& control instanceof HTMLElement
+			&& optionIds().indexOf(control.id) !== -1
 			&& checkWidth() === false
-			&& control.closest('[data-thematiq-panel="layout"]') === null
 		) {
 			event.stopPropagation()
+			if (control.id !== WIDTH_ID) {
+				document.getElementById(WIDTH_ID).focus()
+			}
 			return
 		}
 		if (
@@ -434,7 +459,8 @@
 	/**
 	 * Put every waiting choice live: hand each to its own save handler (the
 	 * layout options once, since one request carries them all), then empty
-	 * the list.
+	 * the list. The layout options stay listed until the server has stored
+	 * them, and stay waiting when it refuses them.
 	 *
 	 * @return {void}
 	 * @spec openspec/specs/admin-settings/spec.md#requirement-layout-and-options-wait-for-save-req-aset-105
@@ -445,9 +471,7 @@
 			document.getElementById(WIDTH_ID).focus()
 			return
 		}
-		var optionIds = OPTIONS.map(function (option) {
-			return option.id
-		})
+		var options = optionIds()
 		var optionsSent = false
 		releasing = true
 		try {
@@ -456,7 +480,7 @@
 				if (control === null) {
 					return
 				}
-				if (optionIds.indexOf(id) !== -1) {
+				if (options.indexOf(id) !== -1) {
 					if (optionsSent === true) {
 						return
 					}
@@ -467,8 +491,54 @@
 		} finally {
 			releasing = false
 		}
-		session = {}
-		snapshot()
+		var waiting = {}
+		pending = []
+		if (optionsSent === true) {
+			Object.keys(session).forEach(function (id) {
+				if (options.indexOf(id) !== -1) {
+					waiting[id] = session[id]
+					pending.push(id)
+				}
+			})
+		}
+		session = waiting
+		snapshot(
+			heldIds().filter(function (id) {
+				return pending.indexOf(id) === -1
+			}),
+		)
+		drawSession()
+	}
+
+	/**
+	 * The server stored the layout options Save handed on: they are saved now.
+	 *
+	 * @return {void}
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-layout-and-options-wait-for-save-req-aset-105
+	 */
+	function settle() {
+		pending.forEach(function (id) {
+			delete session[id]
+		})
+		snapshot(pending)
+		pending = []
+		drawSession()
+	}
+
+	/**
+	 * The server refused the layout options: they stay in the list, unsaved,
+	 * and a refused width is marked with the reason.
+	 *
+	 * @param {CustomEvent} event The refusal, with the control and the reason.
+	 * @return {void}
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-navigation-width-is-an-admin-option
+	 */
+	function refused(event) {
+		var detail = event.detail || {}
+		pending = []
+		if (detail.controlId === WIDTH_ID) {
+			checkWidth(detail.reason || '')
+		}
 		drawSession()
 	}
 
@@ -1161,6 +1231,9 @@
 	wireCreateSwitches()
 	snapshot()
 	document.addEventListener('change', hold, true)
+	// js/admin.js says how the request carrying the layout options ended.
+	document.addEventListener('thematiq:layout-saved', settle)
+	document.addEventListener('thematiq:layout-save-failed', refused)
 	// Once marked, the width's message follows the typing, so it clears as soon as the width is fine.
 	document.addEventListener('input', function (event) {
 		if (
@@ -1196,6 +1269,7 @@
 			actions: actions,
 			onOpen: function () {
 				session = {}
+				pending = []
 				snapshot()
 				sayWhatTheThemeSays()
 				drawSession()

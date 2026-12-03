@@ -2265,14 +2265,90 @@
 					if (data.status === 'ok') {
 						syncLayoutLayers(data.resolved)
 						notify(t('thematiq', 'Applied.'))
+						document.dispatchEvent(
+							new CustomEvent('thematiq:layout-saved'),
+						)
 					} else {
-						notify(t('thematiq', 'Failed to save setting.'))
+						refuseLayoutOption(data.field)
 					}
 				})
 				.catch(function (error) {
 					console.error('Error saving layout options:', error)
 					notify(t('thematiq', 'Failed to save setting.'))
+					document.dispatchEvent(
+						new CustomEvent('thematiq:layout-save-failed', {
+							detail: { field: null, controlId: null, reason: '' },
+						}),
+					)
 				})
+		}
+
+		// The control of each layout option, by the request parameter the server names.
+		var LAYOUT_OPTION_CONTROLS = {
+			workplaceLayout: 'thematiq-workplace-layout',
+			brandStripe: 'thematiq-brand-stripe',
+			navigationWidth: 'thematiq-navigation-width-input',
+			navigationActiveStyle: 'thematiq-navigation-active-style',
+			brandStripePlacement: 'thematiq-brand-stripe-placement',
+			loginWatermark: 'thematiq-login-watermark',
+			headerStyle: 'thematiq-header-style',
+			brandStripeEdge: 'thematiq-brand-stripe-edge',
+			workplaceBarLogo: 'thematiq-workplace-bar-logo',
+		}
+
+		// Say which layout option the server refused and why, and tell the
+		// Layout panel, which keeps the choices waiting and marks the width.
+		function refuseLayoutOption(field) {
+			var controlId = LAYOUT_OPTION_CONTROLS[field] || null
+			var control =
+				controlId !== null ? document.getElementById(controlId) : null
+			var reason = ''
+			if (control === null) {
+				controlId = null
+				notify(t('thematiq', 'Failed to save setting.'))
+			} else {
+				reason =
+					control.type === 'number'
+						? t(
+								'thematiq',
+								'Use a width from {min} to {max} pixels.',
+								{
+									min: control.getAttribute('min') || '200',
+									max: control.getAttribute('max') || '480',
+								},
+								undefined,
+								{ escape: false },
+							)
+						: t(
+								'thematiq',
+								'Choose one of the options, or follow the theme.',
+								undefined,
+								undefined,
+								{ escape: false },
+							)
+				var label = document.querySelector('label[for="' + controlId + '"]')
+				notify(
+					t(
+						'thematiq',
+						'{field} was not saved: {reason}',
+						{
+							field: label !== null ? label.textContent.trim() : field,
+							reason: reason,
+						},
+						undefined,
+						{ escape: false },
+					),
+				)
+			}
+			document.dispatchEvent(
+				new CustomEvent('thematiq:layout-save-failed', {
+					detail: {
+						field: field || null,
+						controlId: controlId,
+						reason: reason,
+					},
+				}),
+			)
 		}
 
 		/* ==========================================================================

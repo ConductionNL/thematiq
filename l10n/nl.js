@@ -2485,7 +2485,9 @@ OC.L10N.register(
         "Use a width from {min} to {max} pixels.": "Gebruik een breedte van {min} tot {max} pixels.",
         "The slogan line at the foot of the login page. Off: the login page shows it.": "De sloganregel onder aan de inlogpagina. Uit: de inlogpagina toont hem.",
         "Change the environment": "De omgeving wijzigen",
-        "To change the environment, set it in config.php with:": "Om de omgeving te wijzigen, legt u die vast in config.php met:"
+        "To change the environment, set it in config.php with:": "Om de omgeving te wijzigen, legt u die vast in config.php met:",
+        "Choose one of the options, or follow the theme.": "Kies een van de opties, of volg het thema.",
+        "{field} was not saved: {reason}": "{field} is niet opgeslagen: {reason}"
     },
     "nplurals=2; plural=(n != 1);"
 )

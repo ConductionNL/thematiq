@@ -297,19 +297,27 @@ html[data-thematiq-open-panel]
 }
 
 /* The navigation width out of range, on the Layout card and in its panel. */
+/* !important: the Layout card's number field sets its border with !important. */
 #nldesign-settings #thematiq-navigation-width-input[aria-invalid='true'] {
-	border-color: var(--color-error);
+	border-color: var(--color-border-error, var(--color-error)) !important;
+	box-shadow: 0 0 0 1px var(--color-border-error, var(--color-error));
 }
 
 #nldesign-settings .thematiq-field-error {
 	margin: 4px 0 0;
 	color: var(--color-error-text, var(--color-error));
-	font-size: 13px;
-	line-height: 1.45;
+	font-size: var(--font-size-small, 13px);
+	line-height: 1.4;
 }
 
 #nldesign-settings .thematiq-field-error[hidden] {
 	display: none;
+}
+
+/* In the panel's two-column option, under the field and what the theme says. */
+#nldesign-settings .thematiq-panel .nldesign-option > .thematiq-field-error {
+	grid-column: 2;
+	grid-row: 3;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-panel__fact-label {

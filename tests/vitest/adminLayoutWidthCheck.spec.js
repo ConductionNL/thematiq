@@ -73,13 +73,15 @@ async function open() {
 }
 
 const field = () => document.getElementById('thematiq-navigation-width-input')
-const error = () => document.getElementById('thematiq-navigation-width-error')
+const error = () => document.getElementById('thematiq-navigation-width-input-error')
 
 function type(value) {
 	field().value = value
 	field().dispatchEvent(new Event('input', { bubbles: true }))
 	field().dispatchEvent(new Event('change', { bubbles: true }))
 }
+
+const changes = () => document.querySelectorAll('.thematiq-layout-panel__change')
 
 function saveButton() {
 	return registered.actions()[1]
@@ -115,7 +117,7 @@ describe('TqLayout navigation width', () => {
 		expect(error().hidden).toBe(false)
 		expect(error().textContent).toBe('Use a width from 200 to 480 pixels.')
 		expect(field().getAttribute('aria-describedby')).toBe(
-			'thematiq-navigation-width-error',
+			'thematiq-navigation-width-input-error',
 		)
 		expect(field().nextElementSibling).toBe(error())
 	})
@@ -159,15 +161,43 @@ describe('TqLayout navigation width', () => {
 		).toHaveLength(1)
 	})
 
-	it('Save sends a valid width and empties the list', async () => {
+	it('Save sends a valid width and empties the list once the server stored it', async () => {
 		await open()
 		const button = saveButton()
 		type('300')
 		button.click()
 		expect(saved).toHaveBeenCalledTimes(1)
-		expect(
-			document.querySelectorAll('.thematiq-layout-panel__change'),
-		).toHaveLength(0)
+		expect(changes()).toHaveLength(1)
+		document.dispatchEvent(new CustomEvent('thematiq:layout-saved'))
+		expect(changes()).toHaveLength(0)
+		// Saved now: leaving the panel keeps 300.
+		registered.onClose()
+		expect(field().value).toBe('300')
+	})
+
+	it('keeps a refused choice waiting and marks the width with the reason', async () => {
+		await open()
+		const button = saveButton()
+		type('300')
+		button.click()
+		// Off while the server has the options in hand.
+		expect(button.disabled).toBe(true)
+		document.dispatchEvent(
+			new CustomEvent('thematiq:layout-save-failed', {
+				detail: {
+					field: 'navigationWidth',
+					controlId: 'thematiq-navigation-width-input',
+					reason: 'Use a width from 200 to 480 pixels.',
+				},
+			}),
+		)
+		expect(changes()).toHaveLength(1)
+		expect(button.disabled).toBe(false)
+		expect(field().getAttribute('aria-invalid')).toBe('true')
+		expect(error().textContent).toBe('Use a width from 200 to 480 pixels.')
+		// Not saved: leaving the panel sets the width back.
+		registered.onClose()
+		expect(field().value).toBe('')
 	})
 
 	it('stops an invalid width on the overview card before its save handler', async () => {
@@ -180,12 +210,30 @@ describe('TqLayout navigation width', () => {
 		expect(saved).toHaveBeenCalledTimes(1)
 	})
 
+	it('stops every other layout option on the card while the width is invalid', async () => {
+		await open()
+		const card = document.getElementById('card-width')
+		const layout = document.getElementById('thematiq-workplace-layout')
+		card.appendChild(field())
+		card.appendChild(layout)
+		const layoutSaved = vi.fn()
+		layout.addEventListener('change', layoutSaved)
+		type('90')
+		layout.value = 'light'
+		layout.dispatchEvent(new Event('change', { bubbles: true }))
+		expect(layoutSaved).not.toHaveBeenCalled()
+		expect(document.activeElement).toBe(field())
+		type('250')
+		layout.dispatchEvent(new Event('change', { bubbles: true }))
+		expect(layoutSaved).toHaveBeenCalledTimes(1)
+	})
+
 	it('keeps other descriptions of the field', async () => {
 		await open()
 		field().setAttribute('aria-describedby', 'width-hint')
 		type('100')
 		expect(field().getAttribute('aria-describedby')).toBe(
-			'thematiq-navigation-width-error width-hint',
+			'thematiq-navigation-width-input-error width-hint',
 		)
 		type('300')
 		expect(field().getAttribute('aria-describedby')).toBe('width-hint')
