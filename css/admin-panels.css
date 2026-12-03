@@ -1675,6 +1675,12 @@ html[data-thematiq-open-panel]
 	min-width: 0;
 }
 
+/* Nextcloud's server.css sets every table nowrap; these cells may wrap, at
+   spaces only (the pills keep their own nowrap until the card is narrow). */
+#nldesign-settings .thematiq-panel .thematiq-contrast-panel__table :is(th, td) {
+	white-space: normal;
+}
+
 @container (max-width: 800px) {
 	#nldesign-settings
 		.thematiq-panel
@@ -1690,7 +1696,6 @@ html[data-thematiq-open-panel]
 		padding-inline-end: 6px;
 	}
 
-	#nldesign-settings .thematiq-panel .thematiq-contrast-panel__table thead th,
 	#nldesign-settings
 		.thematiq-panel
 		.thematiq-contrast-panel__table
