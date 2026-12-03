@@ -56,8 +56,10 @@
 .tq-setup__stepper { display: flex; flex-direction: column; gap: 6px; }
 .tq-setup__stepper label { font-weight: 500; }
 .tq-setup__stepper select { width: 100%; margin: 0; }
-.tq-setup__section { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-text-maxcontrast); margin-top: 4px; }
-.tq-setup__switch-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--color-border); border-radius: var(--border-radius-large); }
+/* As the other labels of the wizard (.tq-setup__label): sentence case, semibold. */
+.tq-setup__section { font-weight: 600; margin-top: 4px; }
+/* Top-aligned, so the titles of two cards in a row line up whatever the length of their hints. */
+.tq-setup__switch-card { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--color-border); border-radius: var(--border-radius-large); }
 .tq-setup__switch-card--disabled { opacity: 0.6; }
 .tq-setup__switch-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .tq-setup__switch-text label { font-weight: 600; }

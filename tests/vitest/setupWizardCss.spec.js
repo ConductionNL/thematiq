@@ -38,4 +38,11 @@ describe('the setup wizard stylesheet', () => {
 		expect(rule('.tq-setup__card')).toContain('cursor: pointer')
 		expect(rule('.tq-setup__card *')).toContain('cursor: inherit')
 	})
+
+	it('lines up the switch cards at the top and writes the section labels in sentence case (#2500)', () => {
+		expect(rule('.tq-setup__switch-card')).toContain('align-items: flex-start')
+		expect(rule('.tq-setup__section')).not.toContain('uppercase')
+		expect(rule('.tq-setup__section')).toContain('font-weight: 600')
+		expect(rule('.tq-setup__label')).toContain('font-weight: 600')
+	})
 })
