@@ -306,6 +306,11 @@ describe('admin.js: applying a set with another top bar', () => {
 			const dialog = await applyWithDraft()
 
 			expect(dialog, 'the reload question should open').not.toBeNull()
+			// The unsaved-changes warning is the dialog's description.
+			const lead = document.getElementById(
+				dialog.getAttribute('aria-describedby'),
+			)
+			expect(lead.textContent).toContain('not saved yet are lost')
 			expect(reload).not.toHaveBeenCalled()
 			click(dialog.querySelector('.nldesign-dialog-confirm'))
 
@@ -313,13 +318,13 @@ describe('admin.js: applying a set with another top bar', () => {
 			expect(carried()).toBe('Applied. ' + RELOADED)
 		})
 
-		it('keeps the page on Later and says to reload', async () => {
+		it('keeps the page on Later, with the result and a hint to reload', async () => {
 			const dialog = await applyWithDraft()
 			click(dialog.querySelector('.nldesign-dialog-cancel'))
 
 			expect(reload).not.toHaveBeenCalled()
 			expect(carried()).toBeNull()
-			expect(toasts()).toContain('Reload the page to see changes.')
+			expect(toasts()).toContain('Applied. Reload the page to see changes.')
 		})
 	})
 
@@ -406,38 +411,71 @@ describe('admin.js: applying a set with another top bar', () => {
 		})
 	})
 
-	it('reloads after deleting the active custom set when the fallback has another top bar', async () => {
-		await load({
-			from: 'custom-x',
-			scripts: WORKPLACE_SCRIPTS,
-			layouts: { 'custom-x': WORKPLACE, nextcloud: STOCK },
-			routes: [
-				['/settings/tokensets/custom/custom-x', { status: 'ok' }, 'DELETE'],
-				[
-					'/settings/tokensets/custom',
-					{ sets: [{ id: 'custom-x', name: 'Own set' }] },
+	describe('deleting the active custom set', () => {
+		/** Delete the active `custom-x` from its row; the fallback has another top bar. */
+		async function deleteActiveSet(extraHtml = '') {
+			await load({
+				from: 'custom-x',
+				scripts: WORKPLACE_SCRIPTS,
+				layouts: { 'custom-x': WORKPLACE, nextcloud: STOCK },
+				routes: [
+					[
+						'/settings/tokensets/custom/custom-x',
+						{ status: 'ok' },
+						'DELETE',
+					],
+					[
+						'/settings/tokensets/custom',
+						{ sets: [{ id: 'custom-x', name: 'Own set' }] },
+					],
 				],
-			],
-			// The list loads with the upload form.
-			extraHtml: `
-				<input id="nldesign-upload-name"><input id="nldesign-upload-input" type="file">
-				<button id="nldesign-upload-btn" type="button"></button>
-				<table><tbody id="nldesign-custom-set-list"></tbody></table>
-			`,
-		})
-		const remove = Array.from(
-			document.querySelectorAll('#nldesign-custom-set-list button'),
-		).find((button) => button.textContent === 'Delete')
-		expect(remove, 'the row should have a Delete action').toBeDefined()
-		click(remove)
-		click(
-			document
-				.getElementById('thematiq-delete-custom-set-dialog')
-				.querySelector('.nldesign-dialog-confirm'),
-		)
-		await flush()
+				// The list loads with the upload form.
+				extraHtml:
+					`
+					<input id="nldesign-upload-name"><input id="nldesign-upload-input" type="file">
+					<button id="nldesign-upload-btn" type="button"></button>
+					<table><tbody id="nldesign-custom-set-list"></tbody></table>
+				` + extraHtml,
+			})
+			const remove = Array.from(
+				document.querySelectorAll('#nldesign-custom-set-list button'),
+			).find((button) => button.textContent === 'Delete')
+			expect(remove, 'the row should have a Delete action').toBeDefined()
+			click(remove)
+			click(
+				document
+					.getElementById('thematiq-delete-custom-set-dialog')
+					.querySelector('.nldesign-dialog-confirm'),
+			)
+			await flush()
+		}
 
-		expect(reload).toHaveBeenCalledTimes(1)
-		expect(carried()).toBe('Custom token set deleted. ' + RELOADED)
+		it('reloads with the result carried over', async () => {
+			await deleteActiveSet()
+
+			expect(reload).toHaveBeenCalledTimes(1)
+			expect(carried()).toBe('Custom token set deleted. ' + RELOADED)
+		})
+
+		it('on Later, says so and gives focus to the token set list, not the removed row', async () => {
+			await deleteActiveSet(`
+				<section data-thematiq-panel="layout">
+					<div class="thematiq-layout-panel__change">Header style</div>
+				</section>
+			`)
+			click(
+				document
+					.getElementById('thematiq-reload-dialog')
+					.querySelector('.nldesign-dialog-cancel'),
+			)
+
+			expect(reload).not.toHaveBeenCalled()
+			expect(toasts()).toContain(
+				'Custom token set deleted. Reload the page to see changes.',
+			)
+			expect(document.activeElement).toBe(
+				document.getElementById('nldesign-token-set-select'),
+			)
+		})
 	})
 })

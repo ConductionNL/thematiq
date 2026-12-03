@@ -258,6 +258,7 @@
 	 * @param {string} [options.id] The dialog's id.
 	 * @param {string} [options.focus] A selector for what gets focus when it opens.
 	 * @param {Element} [options.opener] What gets focus back when the dialog closes.
+	 * @param {string} [options.describedBy] The id of the body text that describes the dialog.
 	 * @param {Function} [options.onClose] Called once the dialog has closed.
 	 * @param {Function} [options.onDismiss] Called instead of closing on Escape and the close button.
 	 * @return {{el: HTMLDialogElement, close: Function, busy: Function}} The open dialog.
@@ -275,6 +276,9 @@
 				+ (options.width || 560)
 				+ 'px, calc(100vw - 32px))',
 		})
+		if (options.describedBy) {
+			el.setAttribute('aria-describedby', options.describedBy)
+		}
 
 		/**
 		 * Close the dialog and give focus back.

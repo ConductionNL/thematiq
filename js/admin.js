@@ -358,15 +358,26 @@
 		}
 
 		/**
-		 * Reload the page at once and show `message` after it. With unsaved
-		 * work on the page the admin is asked first; saying no keeps the page.
+		 * Reload the page at once and show the result after it. With unsaved
+		 * work on the page the admin is asked first; saying no keeps the page
+		 * and shows the result with a hint to reload.
 		 *
-		 * @param {string} [message] The result, shown after the reload.
+		 * @param {string} [result] What the caller did, such as "Applied.".
+		 * @param {object} [options] The options.
+		 * @param {boolean} [options.topBar] False for a reload that is not about the top bar.
+		 * @param {Element} [options.opener] Where focus returns when the admin says Later.
 		 */
-		function reloadPage(message) {
+		function reloadPage(result, options) {
+			options = options || {}
 			var reload = function () {
+				var message = [
+					result,
+					options.topBar === false ? '' : topBarReloaded(),
+				]
+					.filter(Boolean)
+					.join(' ')
 				try {
-					if (message) {
+					if (message !== '') {
 						window.sessionStorage.setItem(RELOAD_MESSAGE_KEY, message)
 					}
 				} catch (e) {
@@ -379,7 +390,9 @@
 				return
 			}
 
-			var later = t('thematiq', 'Reload the page to see changes.')
+			var later = [result, t('thematiq', 'Reload the page to see changes.')]
+				.filter(Boolean)
+				.join(' ')
 			var frame = window.ThematiqAdminDialog
 			if (frame === undefined) {
 				notify(later)
@@ -388,10 +401,13 @@
 			var reloading = false
 			frame.open({
 				id: 'thematiq-reload-dialog',
-				eyebrow: t('thematiq', 'Active token set'),
+				eyebrow: t('thematiq', 'House style'),
 				title: t('thematiq', 'Reload the page now?'),
+				describedBy: 'thematiq-reload-dialog-lead',
+				opener: options.opener,
 				body: [
 					frame.h('p', {
+						id: 'thematiq-reload-dialog-lead',
 						class: 'thematiq-admin-dialog__lead',
 						text: t(
 							'thematiq',
@@ -1566,14 +1582,14 @@
 						return applyLayersFor(previewed).then(function (swapped) {
 							previewBtn.disabled = false
 							if (swapped !== true) {
-								var previewing = t(
-									'thematiq',
-									'Previewing in your session only.',
-								)
 								reloadPage(
 									swapped === TOP_BAR_RELOAD
-										? previewing + ' ' + topBarReloaded()
+										? t(
+												'thematiq',
+												'Previewing in your session only.',
+											)
 										: '',
+									{ topBar: swapped === TOP_BAR_RELOAD },
 								)
 								return
 							}
@@ -1604,14 +1620,11 @@
 							function (swapped) {
 								previewDiscardBtn.disabled = false
 								if (swapped !== true) {
-									var discarded = t(
-										'thematiq',
-										'Preview discarded.',
-									)
 									reloadPage(
 										swapped === TOP_BAR_RELOAD
-											? discarded + ' ' + topBarReloaded()
+											? t('thematiq', 'Preview discarded.')
 											: '',
+										{ topBar: swapped === TOP_BAR_RELOAD },
 									)
 									return
 								}
@@ -1782,7 +1795,7 @@
 									: t('thematiq', 'Applied.')
 							var reloadApplied = function (themingMessage) {
 								reloadPage(
-									[applied, themingMessage, topBarReloaded()]
+									[applied, themingMessage]
 										.filter(Boolean)
 										.join(' '),
 								)
@@ -1971,7 +1984,7 @@
 			}
 
 			var confirming = false
-			window.ThematiqThemingUpdateDialog.open({
+			var opened = window.ThematiqThemingUpdateDialog.open({
 				mode: 'reset',
 				diffs: diffs,
 				onClose: function () {
@@ -2001,6 +2014,9 @@
 						})
 				},
 			})
+			if (opened === null) {
+				end()
+			}
 		}
 
 		function showThemingDialog(
@@ -2033,7 +2049,7 @@
 			}
 
 			var confirming = false
-			window.ThematiqThemingUpdateDialog.open({
+			var opened = window.ThematiqThemingUpdateDialog.open({
 				mode: 'match',
 				setName: tokenSetData.name,
 				diffs: rows,
@@ -2121,6 +2137,9 @@
 						})
 				},
 			})
+			if (opened === null) {
+				end()
+			}
 		}
 
 		/**
@@ -5021,9 +5040,7 @@
 						reloadPage(
 							t('thematiq', 'Theme "{name}" created and applied.', {
 								name: name,
-							})
-								+ ' '
-								+ topBarReloaded(),
+							}),
 						)
 						return
 					}
@@ -6157,16 +6174,15 @@
 							//
 							// Appended as a second WHOLE sentence rather than built
 							// from fragments, so it stands on its own in every locale.
+							// The top-bar reload adds its own sentence.
 							var reloadHint =
-								swapped === true
+								swapped === true || topBarReload === true
 									? ''
 									: ' '
-										+ (topBarReload === true
-											? topBarReloaded()
-											: t(
-													'thematiq',
-													'Reload the page to see changes.',
-												))
+										+ t(
+											'thematiq',
+											'Reload the page to see changes.',
+										)
 
 							// Core theming rides on the same confirm. The sync used to
 							// be unreachable from this path and, once reachable, was a
@@ -9378,12 +9394,19 @@
 												: Promise.resolve(true)
 										restore.then(function (swapped) {
 											if (swapped === TOP_BAR_RELOAD) {
-												var deleted = t(
-													'thematiq',
-													'Custom token set deleted.',
-												)
+												// The row's Delete button is gone with the row.
 												reloadPage(
-													deleted + ' ' + topBarReloaded(),
+													t(
+														'thematiq',
+														'Custom token set deleted.',
+													),
+													{
+														opener:
+															tokenSetSelect
+															|| document.getElementById(
+																'nldesign-custom-set-list',
+															),
+													},
 												)
 												return
 											}
