@@ -60,7 +60,7 @@ const PANELS: Array<{
 		trigger: '#thematiq-tab-button-layout',
 		from: 'general',
 		url: 'layout',
-		title: 'Layout and options',
+		title: 'Layout',
 	},
 	{
 		task: '3.6',
