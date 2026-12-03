@@ -2585,17 +2585,6 @@
 	);
 }
 
-.nldesign-audit-code {
-	display: block;
-	margin-top: 4px;
-	font:
-		400 12px ui-monospace,
-		Menlo,
-		monospace;
-	color: var(--nl-color-grey-text, var(--color-main-text));
-	overflow-wrap: anywhere;
-}
-
 /* From and To line up at a common width and wrap inside it: a custom set's
    name or a digest has nowhere else to break. */
 .nldesign-audit-value {
@@ -2609,8 +2598,9 @@
 	overflow-wrap: anywhere;
 }
 
+/* Under its heading, at the start of the cell as the heading text is. */
 .nldesign-audit-restore-cell {
-	text-align: end !important;
+	text-align: start !important;
 }
 
 /* TqLog: an outlined 34 px button on white with the icon inline. The

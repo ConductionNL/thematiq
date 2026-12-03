@@ -2502,7 +2502,15 @@
         "Hidden apps": "Hidden apps",
         "Set by the administrator": "Set by the administrator",
         "Some of these are set by the administrator.": "Some of these are set by the administrator.",
-        "Light tint with a straight rail": "Light tint with a straight rail"
+        "Light tint with a straight rail": "Light tint with a straight rail",
+        "App menu defaults": "App menu defaults",
+        "Ask before saving while a token set is active": "Ask before saving while a token set is active",
+        "Ask before saving while the stock Nextcloud theme is active": "Ask before saving while the stock Nextcloud theme is active",
+        "First-time setup completed": "First-time setup completed",
+        "First-time setup skipped": "First-time setup skipped",
+        "Marianne typeface": "Marianne typeface",
+        "Pages in the house style": "Pages in the house style",
+        "What users may change in their app menu": "What users may change in their app menu"
     },
     "plurals": {}
 }

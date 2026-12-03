@@ -2498,7 +2498,15 @@
         "Order of the apps": "Volgorde van de apps",
         "Hidden apps": "Verborgen apps",
         "Set by the administrator": "Ingesteld door de beheerder",
-        "Some of these are set by the administrator.": "Een deel hiervan is ingesteld door de beheerder."
+        "Some of these are set by the administrator.": "Een deel hiervan is ingesteld door de beheerder.",
+        "App menu defaults": "Standaardinstellingen van het app-menu",
+        "Ask before saving while a token set is active": "Vragen voor opslaan als een tokenset actief is",
+        "Ask before saving while the stock Nextcloud theme is active": "Vragen voor opslaan als het standaardthema van Nextcloud actief is",
+        "First-time setup completed": "Eerste keer instellen voltooid",
+        "First-time setup skipped": "Eerste keer instellen overgeslagen",
+        "Marianne typeface": "Lettertype Marianne",
+        "Pages in the house style": "Pagina's in de huisstijl",
+        "What users may change in their app menu": "Wat gebruikers in hun app-menu mogen aanpassen"
     },
     "plurals": {}
 }

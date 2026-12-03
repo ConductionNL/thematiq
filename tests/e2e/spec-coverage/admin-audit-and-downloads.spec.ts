@@ -175,7 +175,8 @@ test.describe('admin audit log and downloads', () => {
 			try {
 				await openWithAudit(page)
 				const top = page.locator(`${BODY} tr`).first()
-				await expect(top.locator('.nldesign-audit-code')).toHaveText(
+				await expect(top.locator('.nldesign-audit-action')).toHaveAttribute(
+					'data-action',
 					'token_set_changed',
 				)
 				// The Who cell has two lines since TqLog: the name, then the role.

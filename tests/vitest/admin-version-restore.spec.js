@@ -132,9 +132,9 @@ describe('admin.js version restore', () => {
 		const row = document.querySelector('#nldesign-audit-table-body tr')
 		expect(row.querySelector('.nldesign-audit-date').textContent).not.toBe('')
 		expect(row.querySelector('.nldesign-audit-pill')).not.toBeNull()
-		expect(row.querySelector('.nldesign-audit-code').textContent).toBe(
-			ENTRIES[0].action,
-		)
+		expect(
+			row.querySelector('.nldesign-audit-action').getAttribute('data-action'),
+		).toBe(ENTRIES[0].action)
 		expect(rendered).toHaveBeenCalledTimes(1)
 		expect(rendered.mock.calls[0][0].detail.count).toBe(ENTRIES.length)
 	})

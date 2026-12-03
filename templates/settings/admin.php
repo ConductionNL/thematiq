@@ -1472,7 +1472,7 @@ if ($_['mockUi'] === true) {
 							<th scope="col"><?php p($l->t('From')); ?></th>
 							<th scope="col"><?php p($l->t('To')); ?></th>
 							<th scope="col"><?php p($l->t('Changed')); ?></th>
-							<th scope="col"><?php p($l->t('Version')); ?></th>
+							<th scope="col" data-column-controls="off"><?php p($l->t('Restore')); ?></th>
 						</tr>
 					</thead>
 					<tbody id="nldesign-audit-table-body">

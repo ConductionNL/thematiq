@@ -9873,7 +9873,9 @@
 				}
 				row.appendChild(who)
 
+				// One label per action; the stored code stays in the exported log.
 				var what = auditCell('nldesign-audit-action')
+				what.setAttribute('data-action', entry.action || '')
 				what.appendChild(
 					auditText(
 						'span',
@@ -9881,19 +9883,20 @@
 						action.label,
 					),
 				)
-				what.appendChild(
-					auditText('code', 'nldesign-audit-code', entry.action || ''),
-				)
 				row.appendChild(what)
 
-				;[
-					auditFormat.formatAuditValue(entry.old),
-					auditFormat.formatAuditValue(entry.new),
-				].forEach(function (value) {
-					var cell = auditCell('nldesign-audit-value')
-					cell.textContent = value
-					row.appendChild(cell)
-				})
+				var side =
+					auditFormat.formatAuditSide
+					|| function (e, value) {
+						return auditFormat.formatAuditValue(value)
+					}
+				;[side(entry, entry.old), side(entry, entry.new)].forEach(
+					function (value) {
+						var cell = auditCell('nldesign-audit-value')
+						cell.textContent = value
+						row.appendChild(cell)
+					},
+				)
 
 				var changed = auditCell('nldesign-audit-changed')
 				changed.textContent = auditFormat.formatAuditChanged(entry)
@@ -9925,18 +9928,18 @@
 					)
 					restoreSvg.appendChild(restorePath)
 					restoreBtn.appendChild(restoreSvg)
+					// The time as the Time column shows it, in the reader's zone (#2564).
+					var shownTime = moment.time
+						? moment.date + ' ' + moment.time
+						: moment.date
 					restoreBtn.setAttribute(
 						'aria-label',
 						t('thematiq', 'Restore the configuration from {time}', {
-							time: auditFormat.formatAuditTimestamp(entry.ts),
+							time: shownTime,
 						}),
 					)
 					restoreBtn.addEventListener('click', function () {
-						restoreVersion(
-							entry.versionId,
-							restoreBtn,
-							auditFormat.formatAuditTimestamp(entry.ts),
-						)
+						restoreVersion(entry.versionId, restoreBtn, shownTime)
 					})
 					restoreCell.appendChild(restoreBtn)
 				}
@@ -10155,15 +10158,17 @@
 			described.fonts.forEach(function (line) {
 				body.push(frame.notice(line, 'caution'))
 			})
-			body.push(
-				h('p', {
-					class: 'thematiq-admin-dialog__aside thematiq-admin-dialog__aside--muted',
-					text: t(
-						'thematiq',
-						'Restoring is itself a change with its own version in the log. So you can undo it again.',
-					),
-				}),
-			)
+			if (!same) {
+				body.push(
+					h('p', {
+						class: 'thematiq-admin-dialog__aside thematiq-admin-dialog__aside--muted',
+						text: t(
+							'thematiq',
+							'Restoring is itself a change with its own version in the log. So you can undo it again.',
+						),
+					}),
+				)
+			}
 
 			frame.open({
 				id: 'nldesign-restore-version-dialog',
@@ -10174,9 +10179,13 @@
 				}),
 				title: t('thematiq', 'Restore this version?'),
 				body: body,
+				// A version that changes nothing is not offered for restore: that
+				// would only add a version (#2564).
 				actions: [
 					{
-						label: t('thematiq', 'Cancel'),
+						label: same
+							? t('thematiq', 'Close')
+							: t('thematiq', 'Cancel'),
 						cancel: true,
 						className: 'nldesign-dialog-cancel',
 					},
@@ -10216,7 +10225,7 @@
 								})
 						},
 					},
-				],
+				].slice(0, same ? 1 : 2),
 			})
 		}
 
