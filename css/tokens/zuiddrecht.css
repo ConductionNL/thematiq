@@ -341,6 +341,15 @@
 	--nldesign-website-attention-background-color: #FFF4DE;
 	--nldesign-website-attention-border-color: #E8C77D;
 	--nldesign-website-attention-color: #1A1A1A;
+	/* The site's ink: the boards draw #1A1A1A for body text, headings and the
+	 * lead, a step darker than the workplace's #1B1C1D. 16.08:1 on the
+	 * surface, 17.40:1 on white. */
+	--nldesign-website-color-text: #1A1A1A;
+	/* The error melding ("Storing" on the Home board): a pale red ground with
+	 * a soft red line, as the board draws it. Ink on it 15.24:1, the dark red
+	 * #A30000 7.19:1. The badge wash (#FCEDEC) would have been one step off. */
+	--nldesign-website-alert-error-background-color: #FDECEC;
+	--nldesign-website-alert-error-border-color: #E3A1A1;
 
 	/* The set follows Cunningham's cards: a dashboard card carries its title and
 	 * body on one surface, with no rule between them (as the lasuite and
