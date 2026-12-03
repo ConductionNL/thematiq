@@ -11000,21 +11000,65 @@
 				.join('; ')
 		}
 
-		function uploadConfigBundle(file) {
+		/**
+		 * Post a bundle to the import endpoint, as a dry run or to apply it.
+		 *
+		 * @param {File} file The bundle.
+		 * @param {boolean} dryRun Whether to only ask what would change.
+		 * @return {Promise<{status: number, data: object}>} The answer.
+		 * @spec openspec/specs/config-portability/spec.md#requirement-the-panel-previews-an-upload-before-it-applies
+		 */
+		function postConfigBundle(file, dryRun) {
 			var formData = new FormData()
 			formData.append('file', file)
+			if (dryRun) {
+				formData.append('dryRun', '1')
+			}
 
-			fetch(OC.generateUrl('/apps/thematiq/settings/config/import'), {
+			return fetch(OC.generateUrl('/apps/thematiq/settings/config/import'), {
 				method: 'POST',
 				headers: { requesttoken: OC.requestToken },
 				body: formData,
-			})
-				.then(function (r) {
-					return r.json().then(function (data) {
-						return { status: r.status, data: data }
-					})
+			}).then(function (r) {
+				return r.json().then(function (data) {
+					return { status: r.status, data: data }
 				})
+			})
+		}
+
+		/**
+		 * Say why an upload was refused; nothing was applied.
+		 *
+		 * @param {object} data The answer.
+		 * @return {void}
+		 * @spec openspec/specs/config-portability/spec.md#requirement-the-panel-previews-an-upload-before-it-applies
+		 */
+		function showConfigBundleRefusal(data) {
+			var reason = configBundleFailure(data)
+			showConfigBundleResult(
+				reason !== ''
+					? t('thematiq', 'Import failed — nothing was applied:')
+							+ ' '
+							+ reason
+					: t('thematiq', 'Import failed.'),
+				'error',
+			)
+			notify(t('thematiq', 'Configuration import failed.'))
+		}
+
+		/**
+		 * Apply the previewed bundle from the dialog, then reload as before.
+		 *
+		 * @param {File} file The bundle that was previewed.
+		 * @param {object} dialog The open preview dialog.
+		 * @return {void}
+		 * @spec openspec/specs/config-portability/spec.md#requirement-the-panel-previews-an-upload-before-it-applies
+		 */
+		function applyConfigBundle(file, dialog) {
+			dialog.busy(true)
+			postConfigBundle(file, false)
 				.then(function (result) {
+					dialog.close()
 					if (result.status === 200 && result.data.applied === true) {
 						showConfigBundleResult(
 							t(
@@ -11029,17 +11073,49 @@
 						}, 1200)
 						return
 					}
-
-					var reason = configBundleFailure(result.data)
-					showConfigBundleResult(
-						reason !== ''
-							? t('thematiq', 'Import failed — nothing was applied:')
-									+ ' '
-									+ reason
-							: t('thematiq', 'Import failed.'),
-						'error',
-					)
+					showConfigBundleRefusal(result.data)
+				})
+				.catch(function (err) {
+					dialog.close()
+					console.error('Error importing configuration bundle:', err)
+					showConfigBundleResult(t('thematiq', 'Import failed.'), 'error')
 					notify(t('thematiq', 'Configuration import failed.'))
+				})
+		}
+
+		/**
+		 * Ask what a chosen bundle would change and show it before anything is
+		 * applied (#2586). The file is read into memory first, so Apply sends
+		 * the contents that were previewed.
+		 *
+		 * @param {File} file The chosen bundle.
+		 * @return {void}
+		 * @spec openspec/specs/config-portability/spec.md#requirement-the-panel-previews-an-upload-before-it-applies
+		 */
+		function uploadConfigBundle(file) {
+			var resultEl = document.getElementById('nldesign-config-bundle-result')
+			file.arrayBuffer()
+				.then(function (bytes) {
+					var copy = new File([bytes], file.name, { type: file.type })
+					return postConfigBundle(copy, true).then(function (result) {
+						if (result.status !== 200 || result.data.dryRun !== true) {
+							showConfigBundleRefusal(result.data)
+							return
+						}
+						if (resultEl !== null) {
+							resultEl.style.display = 'none'
+						}
+						if (window.ThematiqBundlePreviewDialog === undefined) {
+							return
+						}
+						window.ThematiqBundlePreviewDialog.open({
+							fileName: file.name,
+							changes: result.data.changes || [],
+							onApply: function (dialog) {
+								applyConfigBundle(copy, dialog)
+							},
+						})
+					})
 				})
 				.catch(function (err) {
 					console.error('Error importing configuration bundle:', err)

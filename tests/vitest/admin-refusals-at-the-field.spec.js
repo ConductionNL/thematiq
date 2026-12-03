@@ -142,29 +142,7 @@ describe('refusals shown where they belong', () => {
 		)
 	})
 
-	it('draws an applied import as a success', async () => {
-		importAnswer = { status: 200, body: { applied: true, sections: {} } }
-		await load()
-		// The page reloads after the line; that timer is not run here.
-		vi.spyOn(window, 'setTimeout').mockImplementation(() => 0)
-		const input = $('nldesign-config-bundle-input')
-		Object.defineProperty(input, 'files', {
-			value: [new File(['{}'], 'bundle.json')],
-			configurable: true,
-		})
-		input.dispatchEvent(new Event('change'))
-		for (let i = 0; i < 10; i++) {
-			await Promise.resolve()
-		}
-
-		const result = $('nldesign-config-bundle-result')
-		expect(result.classList.contains('nldesign-import-result--success')).toBe(
-			true,
-		)
-		expect(result.classList.contains('nldesign-import-result--error')).toBe(
-			false,
-		)
-	})
+	// An applied import, drawn as a success, is in admin-bundle-preview.spec.js: it is applied from the preview.
 
 	it('marks the refused footer link with the reason under it, until it changes', async () => {
 		emailAnswer = {

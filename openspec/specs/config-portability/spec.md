@@ -151,6 +151,8 @@ The app MUST expose the bundle over HTTP for the settings panel via a dedicated 
 `nldesign-config.json` with Content-Type `application/json`; `POST /settings/config/import` MUST
 accept a multipart upload (256 KB cap, HTTP 413 beyond), run the same two-phase import, and
 return the per-section result as JSON — HTTP 400 with the error listing on validation failure.
+With the form field `dryRun=1` it MUST run phase 1 only and answer with what applying would change
+(see "The Panel Previews An Upload Before It Applies").
 
 @e2e exclude endpoint response assertions — Content-Disposition on the download, the multipart upload and the HTTP 400 error listing are network-layer facts requiring request interception, not DOM; proven by tests/Unit/Controller/ConfigBundleControllerTest.php. The panel's own download and upload controls are covered by the admin-settings spec.
 
@@ -241,3 +243,52 @@ the section, or without one of its keys, MUST import that option as "follow the 
 - GIVEN a bundle with `config.layoutOptions.navigationWidth = "9000"`
 - WHEN it is imported
 - THEN the import MUST be invalid, the error MUST name `config.layoutOptions.navigationWidth` and nothing MUST be written
+
+### Requirement: The Panel Previews An Upload Before It Applies
+Uploading a bundle on Theming › Configuration bundle MUST NOT apply it at once. The panel MUST first
+post the file to `POST /settings/config/import` with the form field `dryRun=1`; that request MUST
+run phase 1 only, write no configuration value or file, log no audit entry and keep no version, and
+answer HTTP 200 with `{applied: false, dryRun: true, sections, changes}`. `changes` MUST list, in
+order, each section that applying would change compared with this server: the token set as
+`{section: "tokenSet", from: {id, name}, to: {id, name}}`, and every other section as
+`{section, added, changed, removed}` counts (`toggles`, `layoutOptions`, `disabledApps`,
+`emailFooter`, `customOverridesCss`, `customTokenSets`, `scheduledSwitches`, `ownTokens`,
+`tokenDeprecations`, `assistantMark`, `documentStyle`, `appBrands`, `appMenu`). A section that stays
+as it is, or that the bundle leaves alone, MUST NOT be listed; own sets are only added or replaced,
+so they never count as removed. The panel MUST show these as one plain line per section in a
+dialog of its own (`js/dialogs/bundle-preview-dialog.js`, drawn in the admin dialog frame) with
+Cancel and Apply. Apply MUST post the same file contents that were previewed, without asking for the
+file again, and then apply and reload as before; Cancel MUST apply nothing. When `changes` is empty
+the dialog MUST say that nothing would change and offer only Close. A file the dry run refuses MUST
+show the reason under the card, as a refused import does, without a dialog.
+
+#### Scenario: The panel shows what an upload would change
+@e2e exclude uploading a bundle to the shared instance would apply it there; proven by tests/vitest/admin-bundle-preview.spec.js and tests/Unit/Service/ConfigBundleServiceTest.php::testADryRunListsWhatTheBundleWouldChangeAndWritesNothing
+- GIVEN an instance on `Nextcloud (Base)` and a bundle with `Gemeente Zuiddrecht`, four layout choices that differ and three more token overrides
+- WHEN the administrator uploads it
+- THEN a dialog MUST list "Token set: Nextcloud (Base) → Gemeente Zuiddrecht", "Layout: 4 options change" and "Token overrides: 3 added"
+- AND nothing MUST have been written or logged yet
+
+#### Scenario: Cancel applies nothing
+@e2e exclude uploading a bundle to the shared instance would apply it there; proven by tests/vitest/admin-bundle-preview.spec.js
+- GIVEN the preview dialog of an uploaded bundle
+- WHEN the administrator chooses Cancel
+- THEN the dialog MUST close and no import request MUST be sent
+
+#### Scenario: Apply imports the previewed file once
+@e2e exclude uploading a bundle to the shared instance would apply it there; proven by tests/vitest/admin-bundle-preview.spec.js
+- GIVEN the preview dialog of an uploaded bundle
+- WHEN the administrator chooses Apply
+- THEN the panel MUST post the previewed contents once without `dryRun`, show the success line and reload
+
+#### Scenario: A bundle that changes nothing says so
+@e2e exclude uploading a bundle to the shared instance would apply it there; proven by tests/vitest/admin-bundle-preview.spec.js and tests/Unit/Service/ConfigBundleServiceTest.php::testADryRunOfThisServersOwnExportListsNoChanges
+- GIVEN the bundle this server exported, unchanged
+- WHEN the administrator uploads it
+- THEN the dialog MUST say that nothing would change and offer only Close
+
+#### Scenario: An invalid file is refused without a dialog
+@e2e exclude network-layer refusal; proven by tests/vitest/admin-bundle-preview.spec.js and tests/Unit/Controller/ConfigBundleControllerTest.php::testARefusedDryRunReturns400AndLogsNothing
+- GIVEN a file that is not valid JSON
+- WHEN the administrator uploads it
+- THEN the card MUST show "Import failed — nothing was applied:" with the reason and no dialog MUST open

@@ -218,9 +218,10 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 	 * @param array<string, mixed> $bundle The decoded bundle.
 	 * @param bool $dryRun When true, validate only — never write.
 	 *
-	 * @return array<string, mixed> `{valid, dryRun, applied, sections?, errors?}`.
+	 * @return array<string, mixed> `{valid, dryRun, applied, sections?, errors?}`; a valid dry run adds `changes` ({@see ConfigBundleChanges}).
 	 *
 	 * @spec openspec/specs/config-portability/spec.md
+	 * @spec openspec/specs/config-portability/spec.md#requirement-the-panel-previews-an-upload-before-it-applies
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) - `$dryRun` IS the spec-required distinction
 	 * between "validate only" and "validate then apply" (`occ thematiq:config:import --dry-run`);
@@ -237,7 +238,12 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 		$sections = $report->summary(resolved: $validation['resolved']);
 
 		if ($dryRun === true) {
-			return $report->accepted(dryRun: true, sections: $sections);
+			$changes = (new ConfigBundleChanges(tokenSources: $this->tokenSources))->list(
+				current: $this->export(),
+				resolved: $validation['resolved']
+			);
+
+			return $report->accepted(dryRun: true, sections: $sections) + ['changes' => $changes];
 		}
 
 		$this->apply(resolved: $validation['resolved']);

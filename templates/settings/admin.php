@@ -61,6 +61,7 @@ script('thematiq', 'dialogs/new-theme-dialog');
 script('thematiq', 'dialogs/save-overrides-dialog');
 script('thematiq', 'dialogs/base-tokens-dialog');
 script('thematiq', 'dialogs/theming-update-dialog');
+script('thematiq', 'dialogs/bundle-preview-dialog');
 style('thematiq', 'admin-dialog');
 script('thematiq', 'admin');
 script('thematiq', 'admin-assistant-mark');

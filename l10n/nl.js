@@ -2500,7 +2500,25 @@ OC.L10N.register(
         "The uploaded file does not contain valid JSON.": "Het geüploade bestand bevat geen geldige JSON.",
         "This value is too long.": "Deze waarde is te lang.",
         "After the switch on the next run: {set} until {end}, then {current} again.": "Na de wissel zodra de achtergrondtaak draait: {set} tot {end}, daarna weer {current}.",
-        "From the next run: {set}, until you switch back.": "Zodra de achtergrondtaak draait: {set}, tot u zelf terugzet."
+        "From the next run: {set}, until you switch back.": "Zodra de achtergrondtaak draait: {set}, tot u zelf terugzet.",
+        "changes": "wijzigt",
+        "1 option changes": "1 optie wijzigt",
+        "{count} options change": "{count} opties wijzigen",
+        "1 app turned off": "1 app uitgezet",
+        "{count} apps turned off": "{count} apps uitgezet",
+        "1 app turned on": "1 app weer aangezet",
+        "{count} apps turned on": "{count} apps weer aangezet",
+        "1 added": "1 toegevoegd",
+        "{count} added": "{count} toegevoegd",
+        "1 changed": "1 gewijzigd",
+        "{count} changed": "{count} gewijzigd",
+        "1 removed": "1 verwijderd",
+        "{count} removed": "{count} verwijderd",
+        "Token set: {from} → {to}": "Tokenset: {from} → {to}",
+        "Nothing to change": "Niets te wijzigen",
+        "Apply this configuration?": "Deze configuratie toepassen?",
+        "{file} holds the configuration this server already has. Nothing would change.": "{file} bevat de configuratie die deze server al heeft. Er zou niets wijzigen.",
+        "Applying {file} changes the following. Nothing changes until you choose Apply.": "Het toepassen van {file} wijzigt het volgende. Er wijzigt niets totdat u Toepassen kiest."
     },
     "nplurals=2; plural=(n != 1);"
 )

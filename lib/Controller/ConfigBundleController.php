@@ -118,9 +118,13 @@ class ConfigBundleController extends Controller {
 	 * NOTHING. On success, the per-section applied counts are returned and
 	 * (only then) one audit entry is logged.
 	 *
+	 * With the form field `dryRun=1` the bundle is validated only: the answer
+	 * lists what applying it would change, and nothing is written or logged.
+	 *
 	 * @return JSONResponse The import result, or the 400/413/415 error.
 	 *
 	 * @spec openspec/specs/config-portability/spec.md
+	 * @spec openspec/specs/config-portability/spec.md#requirement-the-panel-previews-an-upload-before-it-applies
 	 */
 	#[AuthorizedAdminSetting(Admin::class)]
 	public function import(): JSONResponse {
@@ -134,21 +138,26 @@ class ConfigBundleController extends Controller {
 			return $bundle;
 		}
 
-		return $this->importBundle(bundle: $bundle);
+		$dryRun = in_array((string)$this->request->getParam(key: 'dryRun', default: ''), ['1', 'true'], true);
+
+		return $this->importBundle(bundle: $bundle, dryRun: $dryRun);
 	}//end import()
 
 	/**
 	 * Import a read bundle: 500 when the service throws, 400 with every error when it is refused.
 	 *
 	 * @param array<string, mixed> $bundle The decoded bundle.
+	 * @param bool $dryRun Whether to validate only and answer with what would change.
 	 *
 	 * @return JSONResponse The answer.
 	 *
 	 * @spec openspec/specs/config-portability/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) - The same flag as ConfigBundleService::import(), passed on.
 	 */
-	private function importBundle(array $bundle): JSONResponse {
+	private function importBundle(array $bundle, bool $dryRun): JSONResponse {
 		try {
-			$result = $this->service->import(bundle: $bundle, dryRun: false);
+			$result = $this->service->import(bundle: $bundle, dryRun: $dryRun);
 		} catch (Throwable $e) {
 			return new JSONResponse(['error' => $e->getMessage()], 500);
 		}
@@ -157,8 +166,32 @@ class ConfigBundleController extends Controller {
 			return $this->refusedImport(errors: $result['errors']);
 		}
 
+		if ($dryRun === true) {
+			return $this->previewedImport(result: $result);
+		}
+
 		return $this->appliedImport(sections: $result['sections']);
 	}//end importBundle()
+
+	/**
+	 * The answer to a dry run: nothing applied, nothing logged, and what applying would change.
+	 *
+	 * @param array<string, mixed> $result The service's dry-run result.
+	 *
+	 * @return JSONResponse The answer.
+	 *
+	 * @spec openspec/specs/config-portability/spec.md#requirement-the-panel-previews-an-upload-before-it-applies
+	 */
+	private function previewedImport(array $result): JSONResponse {
+		return new JSONResponse(
+			[
+				'applied' => false,
+				'dryRun' => true,
+				'sections' => $result['sections'],
+				'changes' => ($result['changes'] ?? []),
+			]
+		);
+	}//end previewedImport()
 
 	/**
 	 * The answer to a refused import: nothing was applied, every error is listed.

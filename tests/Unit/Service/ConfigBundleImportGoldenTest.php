@@ -72,6 +72,8 @@ use Random\Randomizer;
  * @uses   \OCA\Thematiq\Service\TokenRegistry
  * @uses   \OCA\Thematiq\Service\BundleValidationRun
  * @uses   \OCA\Thematiq\Service\ConfigBundleImportReport
+ * @uses   \OCA\Thematiq\Service\ConfigBundleChanges
+ * @uses   \OCA\Thematiq\Service\IndexedJsonManifest
  */
 class ConfigBundleImportGoldenTest extends TestCase {
 

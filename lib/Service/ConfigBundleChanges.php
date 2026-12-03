@@ -1,0 +1,449 @@
+<?php
+
+/**
+ * What applying a configuration bundle would change on this server.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category  Service
+ * @package   OCA\Thematiq
+ * @author    Conduction <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * @link      https://github.com/ConductionNL/thematiq
+ *
+ * @spec openspec/specs/config-portability/spec.md#requirement-the-panel-previews-an-upload-before-it-applies
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Thematiq\Service;
+
+/**
+ * Compares the configuration as it is with what a validated bundle would
+ * write, section by section, so the settings panel can ask before it applies.
+ * It only reads: nothing here stores a value or a file.
+ *
+ * Each change is `{section, added, changed, removed}`; the token set is
+ * `{section: 'tokenSet', from: {id, name}, to: {id, name}}`. A section that
+ * stays as it is, or that the bundle leaves alone, is not listed.
+ *
+ * @spec openspec/specs/config-portability/spec.md#requirement-the-panel-previews-an-upload-before-it-applies
+ */
+final class ConfigBundleChanges {
+
+	/**
+	 * The `config` toggles, as both the export and the resolved bundle name them.
+	 *
+	 * @var array<int, string>
+	 */
+	private const TOGGLES = ['hideSlogan', 'showMenuLabels', 'primaryDrivesComponents', 'upstreamFreshnessEnabled'];
+
+	/**
+	 * The fields of a deprecation record an import stores.
+	 *
+	 * @var array<int, string>
+	 */
+	private const DEPRECATION_FIELDS = ['severity', 'replacement', 'removalDate', 'message', 'deprecatedAt', 'source', 'state'];
+
+	/**
+	 * Constructor.
+	 *
+	 * @param ConfigBundleTokenSources $tokenSources The token sets, the overrides and the planned switches.
+	 */
+	public function __construct(
+		private readonly ConfigBundleTokenSources $tokenSources,
+	) {
+	}//end __construct()
+
+	/**
+	 * The changes the bundle would make, in the order the panel lists them.
+	 *
+	 * @param array<string, mixed> $current The configuration as it is ({@see ConfigBundleService::export()}).
+	 * @param array<string, mixed> $resolved The validated bundle, as phase 2 would apply it.
+	 *
+	 * @return array<int, array<string, mixed>> The changes; empty when nothing would change.
+	 *
+	 * @spec openspec/specs/config-portability/spec.md#requirement-the-panel-previews-an-upload-before-it-applies
+	 */
+	public function list(array $current, array $resolved): array {
+		$changes = array_merge(
+			$this->configChanges(current: $current, resolved: $resolved),
+			$this->tokenChanges(current: $current, resolved: $resolved),
+			$this->extraChanges(current: $current, extra: ($resolved['extra'] ?? []))
+		);
+
+		return array_values(array_filter($changes));
+	}//end list()
+
+	/**
+	 * The token set, the toggles, the layout, the apps without the theme and the email footer.
+	 *
+	 * @param array<string, mixed> $current The configuration as it is.
+	 * @param array<string, mixed> $resolved The validated bundle.
+	 *
+	 * @return array<int, array<string, mixed>|null> The changes, null where a section stays.
+	 */
+	private function configChanges(array $current, array $resolved): array {
+		$now = $current['config'];
+		$next = $resolved['config'];
+
+		$layout = [];
+		foreach (LayoutOptionValues::BUNDLE_KEYS as $name => $key) {
+			$layout[$key] = ($now['layoutOptions'][$name] ?? '');
+		}
+
+		return [
+			$this->tokenSetChange(current: $current, resolved: $resolved),
+			$this->counted(
+				section: 'toggles',
+				before: array_intersect_key($now, array_flip(self::TOGGLES)),
+				after: array_intersect_key($next, array_flip(self::TOGGLES))
+			),
+			$this->counted(section: 'layoutOptions', before: $layout, after: $next['layoutOptions']),
+			$this->counted(
+				section: 'disabledApps',
+				before: array_fill_keys($now['disabledApps'], true),
+				after: array_fill_keys($next['disabledApps'], true)
+			),
+			$this->counted(section: 'emailFooter', before: $current['emailFooter'], after: $resolved['emailFooter']),
+		];
+	}//end configChanges()
+
+	/**
+	 * The overrides, the own sets, the planned switches, the own tokens and the deprecations.
+	 *
+	 * @param array<string, mixed> $current The configuration as it is.
+	 * @param array<string, mixed> $resolved The validated bundle.
+	 *
+	 * @return array<int, array<string, mixed>|null> The changes, null where a section stays.
+	 */
+	private function tokenChanges(array $current, array $resolved): array {
+		$lifecycle = ($resolved['lifecycle'] ?? null);
+
+		return [
+			$this->counted(
+				section: 'customOverridesCss',
+				before: $this->currentOverrides(tokenSet: $resolved['config']['tokenSet']),
+				after: $resolved['customOverrides']['tokens']
+			),
+			// An import adds and replaces own sets; it never removes one.
+			$this->counted(
+				section: 'customTokenSets',
+				before: $this->currentSets(sets: $current['customTokenSets']),
+				after: $this->bundledSets(sets: $resolved['customTokenSets']),
+				removes: false
+			),
+			$this->switchesChange(current: $current, imported: $resolved['scheduledSwitches']),
+			$this->countedIfPresent(
+				section: 'ownTokens',
+				before: $this->withoutTimes(tokens: ($current['ownTokens'] ?? [])),
+				after: $this->withoutTimes(tokens: ($lifecycle['ownTokens'] ?? null))
+			),
+			$this->countedIfPresent(
+				section: 'tokenDeprecations',
+				before: $this->deprecations(records: ($current['tokenDeprecations'] ?? [])),
+				after: $this->deprecations(records: ($lifecycle['tokenDeprecations'] ?? null))
+			),
+		];
+	}//end tokenChanges()
+
+	/**
+	 * The approved mark, the document footer line, the brands per app and the app menu policy.
+	 *
+	 * @param array<string, mixed> $current The configuration as it is.
+	 * @param array<string, mixed> $extra The validated extra sections; null leaves a section alone.
+	 *
+	 * @return array<int, array<string, mixed>|null> The changes, null where a section stays.
+	 */
+	private function extraChanges(array $current, array $extra): array {
+		$brands = null;
+		if (($extra['appBrands'] ?? null) !== null) {
+			$brands = [];
+			foreach ((array)($current['appBrands'] ?? []) as $appId => $brand) {
+				$brands[$appId] = ($brand['tokenSet'] ?? null);
+			}
+		}
+
+		$footerLine = null;
+		if (($extra['documentStyle'] ?? null) !== null) {
+			$footerLine = ['footerLine' => $extra['documentStyle']];
+		}
+
+		return [
+			$this->countedIfPresent(section: 'assistantMark', before: ($current['assistantMark'] ?? []), after: ($extra['assistantMark'] ?? null)),
+			$this->countedIfPresent(
+				section: 'documentStyle',
+				before: ['footerLine' => ($current['documentStyle']['footerLine'] ?? '')],
+				after: $footerLine
+			),
+			$this->countedIfPresent(section: 'appBrands', before: ($brands ?? []), after: ($extra['appBrands'] ?? null)),
+			$this->countedIfPresent(
+				section: 'appMenu',
+				before: (array)($current['appMenu'][AppMenuPolicy::FIELD] ?? []),
+				after: ($extra['appMenu'] ?? null)
+			),
+		];
+	}//end extraChanges()
+
+	/**
+	 * The token set the bundle makes active, when it is another one.
+	 *
+	 * @param array<string, mixed> $current The configuration as it is.
+	 * @param array<string, mixed> $resolved The validated bundle.
+	 *
+	 * @return array<string, mixed>|null The change, or null when the set stays.
+	 */
+	private function tokenSetChange(array $current, array $resolved): ?array {
+		$from = (string)$current['config']['tokenSet'];
+		$to = (string)$resolved['config']['tokenSet'];
+		if ($from === $to) {
+			return null;
+		}
+
+		$names = $this->setNames(current: $current, resolved: $resolved);
+
+		return [
+			'section' => 'tokenSet',
+			'from' => ['id' => $from, 'name' => ($names[$from] ?? $from)],
+			'to' => ['id' => $to, 'name' => ($names[$to] ?? $to)],
+		];
+	}//end tokenSetChange()
+
+	/**
+	 * Each set's name: the shipped ones, then the own sets here, then those the bundle carries.
+	 *
+	 * @param array<string, mixed> $current The configuration as it is.
+	 * @param array<string, mixed> $resolved The validated bundle.
+	 *
+	 * @return array<string, string> Set id to name.
+	 */
+	private function setNames(array $current, array $resolved): array {
+		$names = [];
+		$shipped = (new IndexedJsonManifest())->read(path: $this->tokenSources->tokenSetService->getAppPath() . '/token-sets.json');
+		foreach ($shipped as $id => $entry) {
+			$names[(string)$id] = (string)($entry['name'] ?? $id);
+		}
+
+		foreach ($current['customTokenSets'] as $set) {
+			$names[(string)$set['id']] = (string)($set['name'] ?? $set['id']);
+		}
+
+		foreach ($resolved['customTokenSets'] as $set) {
+			$names[$set['id']] = $set['entry']['name'];
+		}
+
+		return $names;
+	}//end setNames()
+
+	/**
+	 * The overrides phase 2 would write over, read the way the import reads the bundle's.
+	 * Phase 2 writes them once the bundle's set is active, so this is that set's file.
+	 *
+	 * @param string $tokenSet The set the bundle makes active.
+	 *
+	 * @return array<string, string> Token to value.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - TokenRegistry uses static methods by design
+	 */
+	private function currentOverrides(string $tokenSet): array {
+		$css = $this->tokenSources->overridesService->getRawContent(tokenSet: $tokenSet);
+		$parsed = ($this->tokenSources->cssParser->parseOverridesFile(css: $css) ?? []);
+
+		return array_filter(
+			$parsed,
+			static fn (string $name): bool => TokenRegistry::isEditable(tokenName: $name),
+			ARRAY_FILTER_USE_KEY
+		);
+	}//end currentOverrides()
+
+	/**
+	 * The planned switches as they would be stored, against the stored ones.
+	 *
+	 * @param array<string, mixed> $current The configuration as it is.
+	 * @param array<int, array<string, mixed>>|null $imported The validated entries, or null to leave them alone.
+	 *
+	 * @return array<string, mixed>|null The change, or null when they stay.
+	 */
+	private function switchesChange(array $current, ?array $imported): ?array {
+		if ($imported === null) {
+			return null;
+		}
+
+		$store = $this->tokenSources->scheduledSwitches;
+
+		return $this->counted(
+			section: 'scheduledSwitches',
+			before: $this->switchesById(entries: $current['config']['scheduledSwitches']),
+			after: $this->switchesById(entries: $store->mergeImported(imported: $imported, now: time()))
+		);
+	}//end switchesChange()
+
+	/**
+	 * Planned switches by id, with their portable fields only.
+	 *
+	 * @param array<int, array<string, mixed>> $entries The entries.
+	 *
+	 * @return array<string, array<string, mixed>> Id to entry.
+	 */
+	private function switchesById(array $entries): array {
+		$byId = [];
+		foreach ($entries as $index => $entry) {
+			$portable = [];
+			foreach (ScheduledSwitchStore::PORTABLE_FIELDS as $field) {
+				$portable[$field] = ($entry[$field] ?? null);
+			}
+
+			$byId[(string)($entry['id'] ?? $index)] = $portable;
+		}
+
+		return $byId;
+	}//end switchesById()
+
+	/**
+	 * The own sets here by id: name, description and declarations.
+	 *
+	 * @param array<int, array<string, mixed>> $sets The exported own sets.
+	 *
+	 * @return array<string, array<string, mixed>> Id to set.
+	 */
+	private function currentSets(array $sets): array {
+		$byId = [];
+		foreach ($sets as $set) {
+			$byId[(string)$set['id']] = [
+				'name' => (string)($set['name'] ?? ''),
+				'description' => (string)($set['description'] ?? ''),
+				'tokens' => $this->tokenSources->cssParser->parseRootBlock(css: (string)($set['css'] ?? '')),
+			];
+		}
+
+		return $byId;
+	}//end currentSets()
+
+	/**
+	 * The bundle's own sets by id, in the same shape as {@see currentSets()}.
+	 *
+	 * @param array<int, array<string, mixed>> $sets The validated own sets.
+	 *
+	 * @return array<string, array<string, mixed>> Id to set.
+	 */
+	private function bundledSets(array $sets): array {
+		$byId = [];
+		foreach ($sets as $set) {
+			$byId[$set['id']] = [
+				'name' => (string)$set['entry']['name'],
+				'description' => (string)$set['entry']['description'],
+				'tokens' => $this->tokenSources->cssParser->parseRootBlock(css: (string)$set['css']),
+			];
+		}
+
+		return $byId;
+	}//end bundledSets()
+
+	/**
+	 * Own tokens without the times they were made and changed, which do not change the look.
+	 *
+	 * @param array<string, mixed>|null $tokens Name to token, or null when absent.
+	 *
+	 * @return array<string, mixed>|null The tokens, or null when absent.
+	 */
+	private function withoutTimes(?array $tokens): ?array {
+		if ($tokens === null) {
+			return null;
+		}
+
+		return array_map(
+			static fn ($token): array => array_diff_key((array)$token, ['createdAt' => 0, 'updatedAt' => 0]),
+			$tokens
+		);
+	}//end withoutTimes()
+
+	/**
+	 * Deprecation records with the fields an import stores, a missing state read as active.
+	 *
+	 * @param array<string, mixed>|null $records Token to record, or null when absent.
+	 *
+	 * @return array<string, mixed>|null The records, or null when absent.
+	 */
+	private function deprecations(?array $records): ?array {
+		if ($records === null) {
+			return null;
+		}
+
+		return array_map(
+			static fn ($record): array => array_intersect_key((array)$record, array_flip(self::DEPRECATION_FIELDS)) + ['state' => 'active'],
+			$records
+		);
+	}//end deprecations()
+
+	/**
+	 * Count a section's changes when the bundle carries it; an absent section is left alone.
+	 *
+	 * @param string $section The section.
+	 * @param array<array-key, mixed> $before The values as they are.
+	 * @param array<array-key, mixed>|null $after The values the bundle writes, or null when absent.
+	 *
+	 * @return array<string, mixed>|null The change, or null when nothing changes.
+	 */
+	private function countedIfPresent(string $section, array $before, ?array $after): ?array {
+		if ($after === null) {
+			return null;
+		}
+
+		return $this->counted(section: $section, before: $before, after: $after);
+	}//end countedIfPresent()
+
+	/**
+	 * Count the keys a section adds, changes and removes.
+	 *
+	 * @param string $section The section.
+	 * @param array<array-key, mixed> $before The values as they are.
+	 * @param array<array-key, mixed> $after The values the bundle writes.
+	 * @param bool $removes Whether a key missing from the bundle is removed.
+	 *
+	 * @return array<string, mixed>|null The change, or null when nothing changes.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) - Own sets are the one section an import never removes from.
+	 */
+	private function counted(string $section, array $before, array $after, bool $removes = true): ?array {
+		$added = count(array_diff_key($after, $before));
+		$removed = 0;
+		if ($removes === true) {
+			$removed = count(array_diff_key($before, $after));
+		}
+
+		$changed = 0;
+		foreach (array_intersect_key($after, $before) as $key => $value) {
+			if ($this->canonical(value: $value) !== $this->canonical(value: $before[$key])) {
+				$changed++;
+			}
+		}
+
+		if (($added + $changed + $removed) === 0) {
+			return null;
+		}
+
+		return ['section' => $section, 'added' => $added, 'changed' => $changed, 'removed' => $removed];
+	}//end counted()
+
+	/**
+	 * A value as a string that does not depend on key order.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string The value, JSON-encoded with its keys sorted.
+	 */
+	private function canonical(mixed $value): string {
+		if (is_object($value) === true) {
+			$value = get_object_vars($value);
+		}
+
+		if (is_array($value) === true) {
+			ksort($value);
+			$value = array_map(fn ($item): string => $this->canonical(value: $item), $value);
+		}
+
+		return (string)json_encode($value, JSON_UNESCAPED_SLASHES);
+	}//end canonical()
+}//end class

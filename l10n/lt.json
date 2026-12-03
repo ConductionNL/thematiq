@@ -2521,7 +2521,25 @@
         "The uploaded file does not contain valid JSON.": "The uploaded file does not contain valid JSON.",
         "This value is too long.": "This value is too long.",
         "After the switch on the next run: {set} until {end}, then {current} again.": "After the switch on the next run: {set} until {end}, then {current} again.",
-        "From the next run: {set}, until you switch back.": "From the next run: {set}, until you switch back."
+        "From the next run: {set}, until you switch back.": "From the next run: {set}, until you switch back.",
+        "changes": "changes",
+        "1 option changes": "1 option changes",
+        "{count} options change": "{count} options change",
+        "1 app turned off": "1 app turned off",
+        "{count} apps turned off": "{count} apps turned off",
+        "1 app turned on": "1 app turned on",
+        "{count} apps turned on": "{count} apps turned on",
+        "1 added": "1 added",
+        "{count} added": "{count} added",
+        "1 changed": "1 changed",
+        "{count} changed": "{count} changed",
+        "1 removed": "1 removed",
+        "{count} removed": "{count} removed",
+        "Token set: {from} → {to}": "Token set: {from} → {to}",
+        "Nothing to change": "Nothing to change",
+        "Apply this configuration?": "Apply this configuration?",
+        "{file} holds the configuration this server already has. Nothing would change.": "{file} holds the configuration this server already has. Nothing would change.",
+        "Applying {file} changes the following. Nothing changes until you choose Apply.": "Applying {file} changes the following. Nothing changes until you choose Apply."
     },
     "plurals": {}
 }
