@@ -238,6 +238,24 @@ describe('the setup wizard steps', () => {
 		document.body.innerHTML = ''
 	})
 
+	it('says on the done step what happened to Nextcloud\'s theme, naming a part that was not applied (#2492)', async () => {
+		const vm = await wizard()
+		vm.state.choices.tokenSet = 'zuiddrecht'
+		const themeLine = () => {
+			const item = withClass(vm.done(), 'tq-setup__part').find((li) => texts(li).join(' ').includes('theme'))
+			return texts(item)
+		}
+
+		vm.state.result = { applied: ['house-style', 'nextcloud-theme'], failed: [], nextcloudTheme: { follows: false, applied: [], missing: [] } }
+		expect(themeLine()).toEqual(['Nextcloud keeps its own theme', 'Thematiq leaves its logo, colours and favicon alone.'])
+
+		vm.state.result = { applied: ['nextcloud-theme'], failed: [], nextcloudTheme: { follows: true, applied: ['primary_color', 'logo', 'background_color'], missing: ['favicon'] } }
+		expect(themeLine()).toEqual(['Nextcloud theme updated', 'Follows the set: logo, primary colour, background colour. Not applied: favicon.'])
+
+		vm.state.result = { applied: ['nextcloud-theme'], failed: [], nextcloudTheme: { follows: true, applied: ['primary_color', 'background_color', 'logo', 'favicon'], missing: [] } }
+		expect(themeLine()[1]).toBe('Follows the set: logo, primary colour, background colour, favicon.')
+	})
+
 	it('keeps six steps in the rail whatever the set, and names no number in the welcome (#2493)', async () => {
 		const vm = await wizard()
 		expect(vm.state.choices.tokenSet).toBe('nextcloud')

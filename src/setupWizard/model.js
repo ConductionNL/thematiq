@@ -242,6 +242,23 @@ export function partsOf(result) {
 		.map((id) => ({ id, applied: applied.includes(id) }))
 }
 
+/** The parts of Nextcloud's theme Apply may write, in the order the done step names them. */
+export const THEME_SLOTS = ['logo', 'logoheader', 'primary_color', 'background_color', 'background', 'favicon']
+
+/**
+ * What Apply did to Nextcloud's theme, from its answer: whether the theme follows the set, and which
+ * of the set's parts were written and which were not (an SVG favicon core could not take, say).
+ *
+ * @param {object} result The answer of Apply (`nextcloudTheme: {follows, applied, missing}`).
+ * @return {{follows: boolean, applied: string[], missing: string[]}}
+ * @spec openspec/specs/first-time-setup/spec.md#requirement-the-done-step-sums-up-and-offers-the-apps-menu-walkthrough-req-tqfs-011
+ */
+export function themeOutcome(result) {
+	const theme = (result && result.nextcloudTheme) || {}
+	const slots = (list) => THEME_SLOTS.filter((slot) => Array.isArray(list) && list.includes(slot))
+	return { follows: theme.follows === true, applied: slots(theme.applied), missing: slots(theme.missing) }
+}
+
 /**
  * The walkthrough progress that starts the tour at once after the reload (REQ-TQFS-011).
  *

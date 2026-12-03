@@ -2481,7 +2481,19 @@ OC.L10N.register(
         "Order of the apps": "Volgorde van de apps",
         "Hidden apps": "Verborgen apps",
         "Set by the administrator": "Ingesteld door de beheerder",
-        "Some of these are set by the administrator.": "Een deel hiervan is ingesteld door de beheerder."
+        "Some of these are set by the administrator.": "Een deel hiervan is ingesteld door de beheerder.",
+        "Nextcloud keeps its own theme": "Nextcloud houdt zijn eigen thema",
+        "Thematiq leaves its logo, colours and favicon alone.": "Thematiq laat het logo, de kleuren en het favicon met rust.",
+        "logo": "logo",
+        "header logo": "logo in de kopbalk",
+        "primary colour": "primaire kleur",
+        "background colour": "achtergrondkleur",
+        "background image": "achtergrondafbeelding",
+        "favicon": "favicon",
+        "Nextcloud theme in line with the set": "Nextcloud-thema in lijn met de set",
+        "The set brings no logo, colours or favicon of its own.": "De set heeft geen eigen logo, kleuren of favicon.",
+        "Follows the set: {parts}.": "Volgt de set: {parts}.",
+        "Not applied: {parts}.": "Niet toegepast: {parts}."
     },
     "nplurals=2; plural=(n != 1);"
 )

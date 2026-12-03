@@ -44,6 +44,21 @@ class SetupActions {
 	private const CONTEXTS = ['user', 'login', 'guest', 'public', 'error'];
 
 	/**
+	 * The parts of Nextcloud's theme a set can bring, as `--sync-core` writes them.
+	 *
+	 * @var array<int, string>
+	 */
+	private const THEME_SLOTS = ['primary_color', 'background_color', 'logo', 'logoheader', 'favicon', 'background'];
+
+	/**
+	 * What the last `apply` did to Nextcloud's theme: whether it follows the set, and which of the
+	 * set's parts were written and which were not.
+	 *
+	 * @var array{follows: bool, applied: array<int, string>, missing: array<int, string>}
+	 */
+	private array $theme = ['follows' => false, 'applied' => [], 'missing' => []];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SetupRecords $records The app values, the audit trail and the clock.
@@ -65,7 +80,7 @@ class SetupActions {
 	 * @param array<mixed> $request The request body.
 	 * @param string $uid The administrator.
 	 *
-	 * @return array{applied: array<int, string>, failed: array<int, string>, completed: bool} The parts.
+	 * @return array{applied: array<int, string>, failed: array<int, string>, completed: bool, nextcloudTheme: array<string, mixed>} The parts.
 	 *
 	 * @throws \InvalidArgumentException Naming the first key that is unknown or wrong; nothing is written then.
 	 * @throws Exception\RestrictedSetNotConfirmedException When a restricted set is not confirmed; nothing is written then.
@@ -74,6 +89,7 @@ class SetupActions {
 	 */
 	public function apply(array $request, string $uid): array {
 		$choices = $this->request->check(request: $request);
+		$this->theme = ['follows' => false, 'applied' => [], 'missing' => []];
 		$parts = [
 			'licence' => fn () => $this->confirmLicence(choices: $choices, uid: $uid),
 			'house-style' => fn () => $this->switchSet(tokenSet: $choices['tokenSet']),
@@ -99,7 +115,7 @@ class SetupActions {
 			$this->records->audit->log(action: 'setup_completed', context: ['new' => $choices['tokenSet']]);
 		}
 
-		return ['applied' => $applied, 'failed' => $failed, 'completed' => ($failed === [])];
+		return ['applied' => $applied, 'failed' => $failed, 'completed' => ($failed === []), 'nextcloudTheme' => $this->theme];
 	}//end apply()
 
 	/**
@@ -168,7 +184,8 @@ class SetupActions {
 	}//end switchSet()
 
 	/**
-	 * Store whether Nextcloud's theme follows the set, and apply the set to it when it does.
+	 * Store whether Nextcloud's theme follows the set, and apply the set to it when it does. The part
+	 * is applied either way (the choice is stored); `$this->theme` says what happened to the theme.
 	 *
 	 * @param string $tokenSet The set.
 	 * @param bool $follows Whether Nextcloud's theme follows.
@@ -186,7 +203,7 @@ class SetupActions {
 			return true;
 		}
 
-		$this->syncCore(tokenSet: $tokenSet);
+		$this->theme = ['follows' => true] + $this->syncCore(tokenSet: $tokenSet);
 
 		return true;
 	}//end nextcloudTheme()
@@ -196,22 +213,34 @@ class SetupActions {
 	 *
 	 * @param string $tokenSet The set.
 	 *
-	 * @return void
+	 * @return array{applied: array<int, string>, missing: array<int, string>} The set's parts that were written, and those
+	 *                                                                         that were not (an SVG favicon core could not take).
 	 *
 	 * @throws RuntimeException When the set's theming values did not validate, so nothing was applied.
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-nextcloud-theme-step-keeps-nextclouds-theme-in-line-with-the-set-req-tqfs-008
 	 */
-	private function syncCore(string $tokenSet): void {
+	private function syncCore(string $tokenSet): array {
+		$params = $this->writers->coreSync->themingParams(tokenSetId: $tokenSet);
 		$applied = $this->writers->coreSync->sync(tokenSetId: $tokenSet);
-		if ($applied !== []) {
-			$this->records->audit->log(action: 'theming_sync_applied', context: ['new' => $tokenSet, 'key' => implode(',', $applied)]);
-			return;
-		}
-
-		if ($this->writers->coreSync->themingParams(tokenSetId: $tokenSet) !== []) {
+		if ($applied === [] && $params !== []) {
 			throw new RuntimeException('The theming values of ' . $tokenSet . ' did not validate');
 		}
+
+		if ($applied !== []) {
+			$this->records->audit->log(action: 'theming_sync_applied', context: ['new' => $tokenSet, 'key' => implode(',', $applied)]);
+		}
+
+		// A slot the sync gave back to Nextcloud (the set has no favicon) is not one the set brought.
+		$brought = array_values(array_intersect(self::THEME_SLOTS, array_keys($params)));
+		if ($brought === []) {
+			$brought = self::THEME_SLOTS;
+		}
+
+		return [
+			'applied' => array_values(array_intersect($brought, $applied)),
+			'missing' => array_values(array_diff(array_intersect($brought, array_keys($params)), $applied)),
+		];
 	}//end syncCore()
 
 	/**

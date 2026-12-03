@@ -37,6 +37,7 @@ import {
 	passOver,
 	readableOn,
 	STEP_IDS,
+	themeOutcome,
 	themeStepSkipped,
 	WALKTHROUGH,
 } from './setupWizard/model.js'
@@ -801,6 +802,41 @@ export const SetupWizard = {
 			])
 		},
 
+		/**
+		 * The done step's lines for Nextcloud's theme, from what Apply reports: kept as it is with the
+		 * switch off, else the parts that follow the set and those that were not applied.
+		 *
+		 * @return {string[]} The title and the line under it.
+		 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-done-step-sums-up-and-offers-the-apps-menu-walkthrough-req-tqfs-011
+		 */
+		themeLines() {
+			const outcome = themeOutcome(this.state.result)
+			if (!outcome.follows) {
+				return [t(APP_ID, 'Nextcloud keeps its own theme'), t(APP_ID, 'Thematiq leaves its logo, colours and favicon alone.')]
+			}
+			const names = {
+				logo: () => t(APP_ID, 'logo'),
+				logoheader: () => t(APP_ID, 'header logo'),
+				primary_color: () => t(APP_ID, 'primary colour'),
+				background_color: () => t(APP_ID, 'background colour'),
+				background: () => t(APP_ID, 'background image'),
+				favicon: () => t(APP_ID, 'favicon'),
+			}
+			const list = (slots) => slots.map((slot) => names[slot]()).join(', ')
+			const plain = { escape: false }
+			if (outcome.applied.length === 0 && outcome.missing.length === 0) {
+				return [t(APP_ID, 'Nextcloud theme in line with the set'), t(APP_ID, 'The set brings no logo, colours or favicon of its own.')]
+			}
+			const lines = []
+			if (outcome.applied.length > 0) {
+				lines.push(t(APP_ID, 'Follows the set: {parts}.', { parts: list(outcome.applied) }, undefined, plain))
+			}
+			if (outcome.missing.length > 0) {
+				lines.push(t(APP_ID, 'Not applied: {parts}.', { parts: list(outcome.missing) }, undefined, plain))
+			}
+			return [t(APP_ID, 'Nextcloud theme updated'), lines.join(' ')]
+		},
+
 		done() {
 			const choices = this.state.choices
 			const name = this.setName
@@ -811,7 +847,7 @@ export const SetupWizard = {
 					t(APP_ID, 'House style: {set}', { set: name }, undefined, plain),
 					theming.primary_color ? t(APP_ID, 'Primary {colour}', { colour: theming.primary_color }, undefined, plain) : '',
 				],
-				'nextcloud-theme': [t(APP_ID, 'Nextcloud theme updated'), t(APP_ID, 'Logo, primary colour, background colour and favicon follow the set')],
+				'nextcloud-theme': this.themeLines(),
 				'login-page': [
 					choices.loginStyle === 'house-style' ? t(APP_ID, 'Login page follows the house style') : t(APP_ID, 'Login page stays Nextcloud\'s own'),
 					choices.hideSlogan ? t(APP_ID, 'Slogan hidden') : '',

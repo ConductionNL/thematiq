@@ -2485,7 +2485,19 @@ OC.L10N.register(
         "Hidden apps": "Hidden apps",
         "Set by the administrator": "Set by the administrator",
         "Some of these are set by the administrator.": "Some of these are set by the administrator.",
-        "Light tint with a straight rail": "Light tint with a straight rail"
+        "Light tint with a straight rail": "Light tint with a straight rail",
+        "Nextcloud keeps its own theme": "Nextcloud keeps its own theme",
+        "Thematiq leaves its logo, colours and favicon alone.": "Thematiq leaves its logo, colours and favicon alone.",
+        "logo": "logo",
+        "header logo": "header logo",
+        "primary colour": "primary colour",
+        "background colour": "background colour",
+        "background image": "background image",
+        "favicon": "favicon",
+        "Nextcloud theme in line with the set": "Nextcloud theme in line with the set",
+        "The set brings no logo, colours or favicon of its own.": "The set brings no logo, colours or favicon of its own.",
+        "Follows the set: {parts}.": "Follows the set: {parts}.",
+        "Not applied: {parts}.": "Not applied: {parts}."
     },
     "nplurals=2; plural=(n != 1);"
 )
