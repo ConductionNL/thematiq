@@ -378,13 +378,17 @@ if ($_['mockUi'] === true) {
 		</p>
 		<p class="settings-hint" id="nldesign-icon-pack-source">
 			<?php if ($_['iconPackSource'] === 'override'): ?>
-				<?php p($l->t('Source: admin override (occ config:app:set nldesign icon_pack)')); ?>
+				<?php p($l->t('Source: set by an administrator with occ config:app:set thematiq icon_pack')); ?>
 			<?php else: ?>
 				<?php p($l->t('Source: the active design system')); ?>
 			<?php endif; ?>
 		</p>
 		<p class="settings-hint">
-			<?php p($l->t('This only switches the icon assets nldesign itself serves through imagePath. It does not replace Nextcloud\'s built-in core icons beyond what the active theme\'s CSS already restyles.')); ?>
+			<?php
+			// One literal, so the translation tools find the sentence whole.
+			// phpcs:ignore Generic.Files.LineLength.MaxExceeded
+			p($l->t('The icon pack is the set of icons that comes with the house style, such as the icons of the Dutch or the French government. Thematiq and the apps that ask it for an icon use this pack. Nextcloud\'s own icons stay as they are, apart from what the house style restyles.'));
+			?>
 		</p>
 	</div>
 
