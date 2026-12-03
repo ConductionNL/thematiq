@@ -215,6 +215,7 @@
 		var locked = initial
 		var note = document.createElement('p')
 		note.className = 'thematiq-core-lock-note'
+		note.setAttribute('role', 'note')
 		note.textContent = t(
 			'thematiq',
 			'Thematiq fills these from the active token set while "Keep the Nextcloud theme in line with the set" is on, under Colours and images above. Turn it off to change them here.',

@@ -60,6 +60,7 @@ describe("Nextcloud's theming fields while the theme follows the set", () => {
 		expect(field('user-theming').hasAttribute('inert')).toBe(false)
 		expect(note()).not.toBeNull()
 		expect(note().nextElementSibling).toBe(field('primary'))
+		expect(note().getAttribute('role')).toBe('note')
 		expect(note().textContent).toContain(
 			'Keep the Nextcloud theme in line with the set',
 		)
