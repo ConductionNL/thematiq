@@ -100,9 +100,10 @@ Boards: TqSetupAppMenu, TqSetupDone, TqSetupAgain.
 
 ### Requirement: Later closes the wizard for this page, Skip ends it (REQ-TQFS-004)
 
-Steps 1 to 5 MUST offer "Skip, keep Nextcloud as it is" and Later. Later and the close button ("Later,
-continue on the next page") MUST close the wizard and store nothing, so it opens again on the next page
-load while setup is due. Skip MUST run the `skip` action: store `setup.skipped` with the administrator
+Steps 1 to 5 MUST offer "Skip, keep Nextcloud as it is" and Later. Later and the dialog's close button
+(the ✕ in its top right, named "Close" as in every Nextcloud dialog) MUST close the wizard and store
+nothing, so it opens again on the next page load while setup is due; the welcome step's notice says it
+comes back on the next page. Skip MUST run the `skip` action: store `setup.skipped` with the administrator
 and the time and change nothing else. What was stored before Skip MUST stay: with nothing applied before
 Apply, that is at most a set uploaded in the house style step, which stays among the own sets.
 
@@ -368,8 +369,10 @@ the wizard at the welcome step, filled with the stored choices, and change nothi
 rerun with Later MUST leave setup done. Applying a rerun MUST store `setup.completed` again with the new
 administrator and time. "Apps menu walkthrough" MUST open the apps menu and start the walkthrough at its
 first step; when the page has no apps menu, because the active set does not use the workplace top bar,
-it MUST be disabled with a note saying why and where the workplace top bar is turned on. "Help us: suggest an idea" MUST open nextcloud-vue's suggest-a-feature modal. Under a
-configuration source Set up again MUST be disabled with the note who manages the house style.
+it MUST be disabled with a note saying why and where the workplace top bar is turned on. "Help us:
+suggest an idea" MUST be a link to the forge's feature-request form, opened in a new tab (nextcloud-vue's
+shell links there too since its in-product suggest-a-feature modal was removed). Under a configuration
+source Set up again MUST be disabled with the note who manages the house style.
 
 Board: TqSetupAgain.
 
