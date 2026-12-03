@@ -2124,7 +2124,8 @@ html[data-thematiq-open-panel]
 	);
 }
 
-#nldesign-settings .thematiq-panel .thematiq-switches-panel__table td:last-child,
+/* The empty state is one cell over every column, so also the last: it reads from the start. */
+#nldesign-settings .thematiq-panel .thematiq-switches-panel__table td:last-child:not([colspan]),
 #nldesign-settings .thematiq-panel .thematiq-switches-panel__table th:last-child {
 	text-align: end;
 }
