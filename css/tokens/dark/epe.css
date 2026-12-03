@@ -143,7 +143,7 @@
 		--nldesign-component-textbox-hover-border-color: #888888;
 		--nldesign-component-textbox-invalid-border-color: #e72e2e;
 		--nldesign-component-unordered-list-color: #ebebeb;
-		--nldesign-logo-url: url('../../../img/logos/epe-dark.svg');
+		--nldesign-logo-url: url('../../img/logos/epe-dark.svg');
 		--tilburg-color-blue-500: #5bc2f5;
 		--utrecht-alert-icon-info-color: #62cafe;
 		--vng-color-blue-500: #5bc2f5;
@@ -293,7 +293,7 @@ body[data-themes*=dark],
 	--nldesign-component-textbox-hover-border-color: #888888;
 	--nldesign-component-textbox-invalid-border-color: #e72e2e;
 	--nldesign-component-unordered-list-color: #ebebeb;
-	--nldesign-logo-url: url('../../../img/logos/epe-dark.svg');
+	--nldesign-logo-url: url('../../img/logos/epe-dark.svg');
 	--tilburg-color-blue-500: #5bc2f5;
 	--utrecht-alert-icon-info-color: #62cafe;
 	--vng-color-blue-500: #5bc2f5;

@@ -194,9 +194,11 @@ describe('Dark variant panel', () => {
 				'.thematiq-dark-panel__bar-row .thematiq-preview__logo',
 			),
 		].map((el) => el.getAttribute('src'))
-		// Each file names its logo relative to itself; the preview resolves it
-		// against that file, so both land in the app's img/logos folder. Without
-		// an emblem in the capabilities, Light shows the set's logo.
+		// Both files spell their logo relative to css/tokens/ (the generated dark
+		// file mirrors the light file, because the url resolves where var() is
+		// used); the preview resolves both there, so both land in the app's
+		// img/logos folder. Without an emblem in the capabilities, Light shows
+		// the set's logo.
 		expect(logos[0]).toContain('/apps/thematiq/img/logos/zuiddrecht.svg')
 		expect(logos[1]).toContain('/apps/thematiq/img/logos/zuiddrecht-dark.svg')
 	})

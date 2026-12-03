@@ -136,7 +136,7 @@
 		--nldesign-hero-background-color: #1c2c21;
 		--nldesign-hero-body-color: #e2e3e4;
 		--nldesign-hero-title-color: #b5e0c9;
-		--nldesign-logo-url: url('../../../img/logos/wilgenboom-dark.svg');
+		--nldesign-logo-url: url('../../img/logos/wilgenboom-dark.svg');
 		--nldesign-website-attention-background-color: #453507;
 		--nldesign-website-attention-border-color: #7a601b;
 		--nldesign-website-attention-color: #e2e3e4;
@@ -289,7 +289,7 @@ body[data-themes*=dark],
 	--nldesign-hero-background-color: #1c2c21;
 	--nldesign-hero-body-color: #e2e3e4;
 	--nldesign-hero-title-color: #b5e0c9;
-	--nldesign-logo-url: url('../../../img/logos/wilgenboom-dark.svg');
+	--nldesign-logo-url: url('../../img/logos/wilgenboom-dark.svg');
 	--nldesign-website-attention-background-color: #453507;
 	--nldesign-website-attention-border-color: #7a601b;
 	--nldesign-website-attention-color: #e2e3e4;

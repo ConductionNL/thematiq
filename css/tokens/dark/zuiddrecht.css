@@ -138,7 +138,7 @@
 		--nldesign-hero-body-color: #e5e5e5;
 		--nldesign-hero-title-color: #e5e5e5;
 		--nldesign-login-card-shadow-color: #d2d3d40f;
-		--nldesign-logo-url: url('../../../img/logos/zuiddrecht-dark.svg');
+		--nldesign-logo-url: url('../../img/logos/zuiddrecht-dark.svg');
 		--nldesign-nc-color-warning-text: #ffd485;
 		--nldesign-website-alert-error-background-color: #330808;
 		--nldesign-website-alert-error-border-color: #6b2525;
@@ -311,7 +311,7 @@ body[data-themes*=dark],
 	--nldesign-hero-body-color: #e5e5e5;
 	--nldesign-hero-title-color: #e5e5e5;
 	--nldesign-login-card-shadow-color: #d2d3d40f;
-	--nldesign-logo-url: url('../../../img/logos/zuiddrecht-dark.svg');
+	--nldesign-logo-url: url('../../img/logos/zuiddrecht-dark.svg');
 	--nldesign-nc-color-warning-text: #ffd485;
 	--nldesign-website-alert-error-background-color: #330808;
 	--nldesign-website-alert-error-border-color: #6b2525;

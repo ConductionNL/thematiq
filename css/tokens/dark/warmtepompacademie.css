@@ -136,7 +136,7 @@
 		--nldesign-hero-background-color: #182f33;
 		--nldesign-hero-body-color: #e2e3e4;
 		--nldesign-hero-title-color: #e2e3e4;
-		--nldesign-logo-url: url('../../../img/logos/warmtepompacademie-dark.svg');
+		--nldesign-logo-url: url('../../img/logos/warmtepompacademie-dark.svg');
 		--warmtepompacademie-color-accent: #e9713f;
 		--warmtepompacademie-color-accent-light: #3f2109;
 		--warmtepompacademie-color-accent-mark: #e6612d;
@@ -287,7 +287,7 @@ body[data-themes*=dark],
 	--nldesign-hero-background-color: #182f33;
 	--nldesign-hero-body-color: #e2e3e4;
 	--nldesign-hero-title-color: #e2e3e4;
-	--nldesign-logo-url: url('../../../img/logos/warmtepompacademie-dark.svg');
+	--nldesign-logo-url: url('../../img/logos/warmtepompacademie-dark.svg');
 	--warmtepompacademie-color-accent: #e9713f;
 	--warmtepompacademie-color-accent-light: #3f2109;
 	--warmtepompacademie-color-accent-mark: #e6612d;

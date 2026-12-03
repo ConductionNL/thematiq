@@ -688,7 +688,7 @@ Contrast: primary text on primary 5.10:1, primary on background 5.10:1 (pass).
 | `--nijmegen-typography-line-height-xs` | `100%` | | this set | |
 | `--nijmegen-typography-sans-serif-font-family` | `"Source Sans Pro", sans-serif` | | this set | |
 | `--nijmegen-typography-serif-font-family` | `"Oranda", serif` | | this set | |
-| `--nldesign-logo-url` | `url('../../img/logos/nijmegen.svg')` | `url('../../../img/logos/nijmegen-dark.svg')` | this set | |
+| `--nldesign-logo-url` | `url('../../img/logos/nijmegen.svg')` | `url('../../img/logos/nijmegen-dark.svg')` | this set | |
 | `--tilburg-border-radius-lg` | `16px` | | this set | |
 | `--tilburg-border-radius-md` | `8px` | | this set | |
 | `--tilburg-border-radius-round` | `999px` | | this set | |
