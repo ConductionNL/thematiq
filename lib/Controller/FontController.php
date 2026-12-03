@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Controller;
 
+use OCA\Thematiq\Service\Exception\FontFormatException;
 use OCA\Thematiq\Service\FontLabel;
 use OCA\Thematiq\Service\FontService;
 use OCA\Thematiq\Service\FontUpload;
@@ -161,6 +162,8 @@ class FontController extends Controller {
 				bytes: $upload->bytes,
 				reportedSize: $upload->reportedSize
 			);
+		} catch (FontFormatException $e) {
+			return new JSONResponse(['error' => $this->l->t('This file is not a WOFF2 font. Convert the font to WOFF2 and try again.')], 422);
 		} catch (RuntimeException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], $this->errorStatus(exception: $e, fallback: 500));
 		}

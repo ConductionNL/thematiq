@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Tests\Unit\Controller;
 
 use OCA\Thematiq\Controller\FontController;
+use OCA\Thematiq\Service\Exception\FontFormatException;
 use OCA\Thematiq\Service\FontService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
@@ -201,6 +202,27 @@ class FontControllerTest extends TestCase {
 
 		$this->assertSame(expected: 422, actual: $response->getStatus());
 	}//end testUploadServiceRejectsBadNameAs422()
+
+	/**
+	 * A file that is not WOFF2 is answered with a translated message that says
+	 * what to do, without the check's internals (#2594).
+	 *
+	 * @return void
+	 */
+	public function testUploadNotWoff2AnswersAPlainMessage(): void {
+		$this->stubUpload(size: 20);
+		$this->service->method('store')->willThrowException(
+			new FontFormatException('The uploaded file is not a valid WOFF2 font (magic byte check failed: expected "wOF2" at offset 0).', 422)
+		);
+
+		$response = $this->controller->upload();
+
+		$this->assertSame(expected: 422, actual: $response->getStatus());
+		$this->assertSame(
+			expected: ['error' => 'This file is not a WOFF2 font. Convert the font to WOFF2 and try again.'],
+			actual: $response->getData()
+		);
+	}//end testUploadNotWoff2AnswersAPlainMessage()
 
 	/**
 	 * A collision (RuntimeException 409) surfaces as a 409 response.
