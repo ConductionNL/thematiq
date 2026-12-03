@@ -259,7 +259,9 @@
 						? t('thematiq', 'version {version}', {
 								version: summary.version,
 							})
-						: t('thematiq', 'Not generated'),
+						: summary.stock === true
+							? t('thematiq', "Nextcloud's dark theme")
+							: t('thematiq', 'Not generated'),
 				],
 				[
 					t('thematiq', 'Adjusted tokens'),

@@ -31,11 +31,31 @@
 		['Warning', '--nldesign-color-warning', 'text'],
 		['Success', '--nldesign-color-success', 'text'],
 	]
-	/** Nextcloud's own variable for a colour a light set file may leave out. */
-	var NEXTCLOUD = {
-		'--nldesign-color-background': '--color-main-background',
-		'--nldesign-color-text': '--color-main-text',
-		'--nldesign-color-border': '--color-border',
+	/**
+	 * Nextcloud's light value for a colour a light set file may leave out. Fixed
+	 * values, not the page's: in the dark theme the page's are dark (#2590).
+	 */
+	var NEXTCLOUD_LIGHT = {
+		'--nldesign-color-background': '#ffffff',
+		'--nldesign-color-text': '#222222',
+		'--nldesign-color-border': '#ededed',
+	}
+	// Nextcloud's dark page, which DarkPaletteService measures on when a set names no background.
+	var DARK_GROUND = '#171717'
+	/** What a preview draws where the set names no colour, per theme. */
+	var PREVIEW_FALLBACK = {
+		light: {
+			ground: '#f5f6f8',
+			card: '#ffffff',
+			ink: '#222222',
+			line: '#ededed',
+		},
+		dark: {
+			ground: DARK_GROUND,
+			card: '#212121',
+			ink: '#ebebeb',
+			line: '#3b3b3b',
+		},
 	}
 	var state = { light: {}, dark: {}, version: '', rows: [] }
 
@@ -90,6 +110,46 @@
 			}
 		}
 		return found
+	}
+
+	/**
+	 * A token's value with its var() references followed inside the same file,
+	 * a var()'s own fallback used where the file names no value.
+	 *
+	 * @param {Object<string,string>} tokens Token => value.
+	 * @param {string} name The token.
+	 * @return {string|null} The value, or null when the file gives none.
+	 */
+	function tokenValue(tokens, name) {
+		var follow = function (raw, depth) {
+			var text = String(raw).trim()
+			var ref = /^var\(\s*(--[\w-]+)\s*(?:,\s*([\s\S]+))?\)$/.exec(text)
+			if (ref === null) {
+				return text !== '' ? text : null
+			}
+			if (depth >= 5) {
+				return null
+			}
+			if (tokens[ref[1]] !== undefined) {
+				return follow(tokens[ref[1]], depth + 1)
+			}
+			return ref[2] !== undefined ? follow(ref[2], depth + 1) : null
+		}
+		return tokens[name] !== undefined ? follow(tokens[name], 0) : null
+	}
+
+	/**
+	 * Which dark variant the active set has: Nextcloud's own dark theme for the
+	 * stock set, a generated dark file, or none.
+	 *
+	 * @return {string} 'stock', 'generated' or 'none'.
+	 * @spec openspec/specs/dark-mode/spec.md
+	 */
+	function variant() {
+		if (activeSet().id === STOCK_TOKEN_SET) {
+			return 'stock'
+		}
+		return Object.keys(state.dark).length > 0 ? 'generated' : 'none'
 	}
 
 	/**
@@ -160,19 +220,25 @@
 	}
 
 	/**
+	 * The dark background the rows are measured on.
+	 *
+	 * @return {string} The colour as #rrggbb.
+	 */
+	function darkGround() {
+		return hex(state.dark['--nldesign-color-background']) || DARK_GROUND
+	}
+
+	/**
 	 * Measure each row: its light and dark value and its verdict.
 	 *
 	 * @return {void}
 	 */
 	function measure() {
-		var page = getComputedStyle(document.body)
-		var ground = hex(state.dark['--nldesign-color-background']) || '#171a20'
+		var ground = darkGround()
 		var button = hex(state.dark['--nldesign-color-button-primary-background'])
 		state.rows = ROWS.map(function (row) {
 			var light = hex(
-				state.light[row[1]]
-					|| page.getPropertyValue(row[1])
-					|| page.getPropertyValue(NEXTCLOUD[row[1]] || ''),
+				tokenValue(state.light, row[1]) || NEXTCLOUD_LIGHT[row[1]] || '',
 			)
 			var dark = hex(state.dark[row[1]])
 			var entry = {
@@ -186,7 +252,7 @@
 				ratio: null,
 			}
 			if (dark === null || row[2] === 'surface') {
-				entry.verdict = dark === null ? '–' : tr('Surface')
+				entry.verdict = dark === null ? tr('Not measured') : tr('Surface')
 				return entry
 			}
 			var against = row[2] === 'button' && button !== null ? button : ground
@@ -216,7 +282,9 @@
 		}
 		cell.appendChild(chip)
 		cell.appendChild(
-			document.createTextNode(value !== null ? value.toUpperCase() : '–'),
+			document.createTextNode(
+				value !== null ? value.toUpperCase() : tr('No value'),
+			),
 		)
 		return cell
 	}
@@ -394,15 +462,6 @@
 	}
 
 	/**
-	 * A small drawing of the set in light or dark.
-	 *
-	 * @param {string} title The title.
-	 * @param {string} note The file it is drawn from.
-	 * @param {Object<string,string>} tokens The tokens.
-	 * @param {boolean} dark Whether it draws the dark variant.
-	 * @return {HTMLElement} The card.
-	 */
-	/**
 	 * The logo a preview's top bar shows, as a CSS image: the set's own logo
 	 * from the token file it draws (in dark, the dark logo the generated file
 	 * names), else the logo the page itself carries. TqDark draws the light
@@ -474,11 +533,14 @@
 		return img
 	}
 
-	function preview(title, note, tokens, dark) {
-		var page = getComputedStyle(document.body)
-		var pick = function (name, fallback) {
-			return tokens[name] || page.getPropertyValue(name).trim() || fallback
-		}
+	/**
+	 * A preview card's head: its title and the file it is drawn from.
+	 *
+	 * @param {string} title The title.
+	 * @param {string} note The file.
+	 * @return {HTMLElement} The card, still without its drawing.
+	 */
+	function previewCard(title, note) {
 		var card = el(
 			'section',
 			'thematiq-card thematiq-panel__card thematiq-dark-panel__preview',
@@ -493,81 +555,104 @@
 		)
 		head.appendChild(el('span', 'thematiq-panel__fact-hint', note))
 		card.appendChild(head)
+		return card
+	}
+
+	/**
+	 * The Dark preview of a set without dark values: what users get instead.
+	 *
+	 * @param {string} kind What variant(): 'stock' or 'none'.
+	 * @return {HTMLElement} The card.
+	 */
+	function noDarkPreview(kind) {
+		var card = previewCard(
+			tr('Dark'),
+			kind === 'stock' ? tr("Nextcloud's dark theme") : tr('Not generated'),
+		)
+		card.appendChild(
+			el(
+				'p',
+				'thematiq-dark-panel__no-dark',
+				kind === 'stock'
+					? tr(
+							"This set uses Nextcloud's own dark theme, so there is no dark variant of the set to show.",
+						)
+					: tr('This set has no generated dark variant to show.'),
+			),
+		)
+		return card
+	}
+
+	/**
+	 * A small drawing of the set in light or dark. Every colour comes from the
+	 * set's files or a fixed fallback, never from the page: the page follows the
+	 * administrator's own theme (#2590).
+	 *
+	 * @param {string} title The title.
+	 * @param {string} note The file it is drawn from.
+	 * @param {Object<string,string>} tokens The tokens; in dark, the light ones with the dark file's over them.
+	 * @param {boolean} dark Whether it draws the dark variant.
+	 * @return {HTMLElement} The card.
+	 * @spec openspec/specs/dark-mode/spec.md
+	 */
+	function preview(title, note, tokens, dark) {
+		var fallback = PREVIEW_FALLBACK[dark === true ? 'dark' : 'light']
+		var pick = function (name, otherwise) {
+			return tokenValue(tokens, name) || otherwise
+		}
+		var card = previewCard(title, note)
 		var frame = el('div', 'thematiq-dark-panel__frame')
-		// The light drawing takes its grounds from the page, which is right while
-		// the page is light; with Nextcloud in dark mode those are dark, and the
-		// set's light ink sat on them unreadable (1.05:1). A ground the light ink
-		// cannot be read on falls back to the light grounds the board draws.
-		var ink = hex(pick('--nldesign-color-text', ''))
-		var lightGround = function (value, fallback) {
+		var inkValue = pick('--nldesign-color-text', fallback.ink)
+		// A light ground the set's ink cannot be read on falls back to the
+		// light grounds the board draws.
+		var ink = hex(inkValue)
+		var ground = function (value, otherwise) {
 			var colour = hex(value)
 			if (colour !== null && ink !== null && ratio(colour, ink) < 3) {
-				return fallback
+				return otherwise
 			}
-			return value || fallback
+			return value
 		}
-		frame.style.setProperty(
-			'--frame-ground',
-			dark === true
-				? pick('--nldesign-color-background', 'transparent')
-				: lightGround(
-						page
-							.getPropertyValue(
+		var primary = pick('--nldesign-color-primary', null)
+		var button = pick(
+			'--nldesign-color-button-primary-background',
+			primary || 'transparent',
+		)
+		var colours = {
+			'--frame-ground':
+				dark === true
+					? pick('--nldesign-color-background', fallback.ground)
+					: ground(
+							pick(
 								'--nldesign-component-content-surface-background-color',
-							)
-							.trim(),
-						'#f5f6f8',
-					),
-		)
-		frame.style.setProperty(
-			'--frame-ink',
-			pick('--nldesign-color-text', 'inherit'),
-		)
-		frame.style.setProperty(
-			'--frame-bar',
-			pick('--nldesign-color-header-background', 'transparent'),
-		)
-		frame.style.setProperty(
-			'--frame-bar-ink',
-			pick('--nldesign-color-header-text', 'inherit'),
-		)
-		frame.style.setProperty(
-			'--frame-line',
-			pick('--nldesign-color-border', 'transparent'),
-		)
-		frame.style.setProperty(
-			'--frame-card',
-			dark === true
-				? pick('--nldesign-color-background-dark', 'transparent')
-				: lightGround(
-						page.getPropertyValue('--color-main-background').trim(),
-						'#ffffff',
-					),
-		)
-		frame.style.setProperty(
-			'--frame-soft',
-			pick('--nldesign-color-accent-light', 'transparent'),
-		)
-		frame.style.setProperty(
-			'--frame-soft-ink',
-			pick('--nldesign-color-accent-text', 'inherit'),
-		)
-		frame.style.setProperty(
-			'--frame-muted',
-			pick('--nldesign-color-text-muted', 'inherit'),
-		)
-		frame.style.setProperty(
-			'--frame-link',
-			pick('--nldesign-color-link', 'inherit'),
-		)
-		frame.style.setProperty(
-			'--frame-button',
-			pick('--nldesign-color-button-primary-background', 'transparent'),
-		)
-		frame.style.setProperty(
-			'--frame-button-ink',
-			pick('--nldesign-color-button-primary-text', 'inherit'),
-		)
+								fallback.ground,
+							),
+							fallback.ground,
+						),
+			'--frame-ink': inkValue,
+			'--frame-bar': pick('--nldesign-color-header-background', fallback.card),
+			'--frame-bar-ink': pick('--nldesign-color-header-text', inkValue),
+			'--frame-line': pick('--nldesign-color-border', fallback.line),
+			'--frame-card':
+				dark === true
+					? pick('--nldesign-color-background-dark', fallback.card)
+					: ground(
+							pick('--nldesign-color-background', fallback.card),
+							fallback.card,
+						),
+			'--frame-soft': pick('--nldesign-color-accent-light', 'transparent'),
+			'--frame-soft-ink': pick('--nldesign-color-accent-text', inkValue),
+			'--frame-muted': pick('--nldesign-color-text-muted', inkValue),
+			'--frame-link': pick('--nldesign-color-link', primary || inkValue),
+			'--frame-button': button,
+			'--frame-button-ink': pick(
+				'--nldesign-color-button-primary-text',
+				button === 'transparent' ? inkValue : '#ffffff',
+			),
+		}
+		Object.keys(colours).forEach(function (name) {
+			frame.style.setProperty(name, colours[name])
+		})
 		var bar = el('div', 'thematiq-dark-panel__bar-row')
 		bar.appendChild(barLogo(tokens, dark))
 		bar.appendChild(el('strong', '', tr('Files')))
@@ -614,18 +699,48 @@
 		}
 		measure()
 		var set = activeSet()
+		var kind = variant()
+		var hasDark = kind === 'generated'
 		var previews = panel.querySelector('.thematiq-dark-panel__previews')
 		previews.replaceChildren(
 			preview(tr('Light'), 'tokens/' + set.id + '.css', state.light, false),
-			preview(tr('Dark'), 'tokens/dark/' + set.id + '.css', state.dark, true),
+			hasDark
+				? preview(
+						tr('Dark'),
+						'tokens/dark/' + set.id + '.css',
+						Object.assign({}, state.light, state.dark),
+						true,
+					)
+				: noDarkPreview(kind),
 		)
-		var ground = hex(state.dark['--nldesign-color-background'])
-		panel.querySelector('.thematiq-dark-panel__measured').textContent = tr(
-			'Every dark value is derived from the light one. Contrast measured on the dark background {colour}.',
-			{ colour: ground !== null ? ground.toUpperCase() : '–' },
-		)
-		drawRows(panel)
-		drawCheck(panel)
+		panel.querySelector('.thematiq-dark-panel__measured').textContent = hasDark
+			? tr(
+					'Every dark value is derived from the light one. Contrast measured on the dark background {colour}.',
+					{ colour: darkGround().toUpperCase() },
+				)
+			: kind === 'stock'
+				? tr(
+						"In dark mode this set uses Nextcloud's own dark theme, so there are no dark values to list or measure.",
+					)
+				: tr(
+						'No dark variant has been generated for this set, so there are no dark values to list or measure.',
+					)
+		// Without dark values the table and the check would only show empty
+		// cells and "0 of 0" (#2589); the line above says why instead.
+		var only = panel.querySelector('.thematiq-dark-panel__only-warnings')
+		;[
+			panel.querySelector('.thematiq-dark-panel__rows'),
+			only !== null ? only.closest('label') : null,
+			panel.querySelector('.thematiq-dark-panel__check'),
+		].forEach(function (node) {
+			if (node !== null) {
+				node.style.display = hasDark ? '' : 'none'
+			}
+		})
+		if (hasDark) {
+			drawRows(panel)
+			drawCheck(panel)
+		}
 		if (
 			window.ThematiqPanels !== undefined
 			&& window.ThematiqPanels.current() === 'dark'
@@ -644,13 +759,17 @@
 	 */
 	function introNodes() {
 		var nodes = []
-		var generated = Object.keys(state.dark).length > 0
+		var kind = variant()
 		nodes.push(
 			el(
 				'span',
 				'thematiq-dark-panel__status thematiq-dark-panel__status--'
-					+ (generated ? 'generated' : 'none'),
-				generated ? tr('Generated') : tr('Not generated'),
+					+ (kind === 'generated' ? 'generated' : 'none'),
+				kind === 'generated'
+					? tr('Generated')
+					: kind === 'stock'
+						? tr("Nextcloud's dark theme")
+						: tr('Not generated'),
 			),
 		)
 		var warnings = measured().filter(function (entry) {
@@ -692,7 +811,8 @@
 	 * What the Dark variant card on Lettering and dark variant lists: the generator, how many of the
 	 * listed colours the dark file changes, and how many fall short of their contrast.
 	 *
-	 * @return {Promise<{version: string, adjusted: number, total: number, warnings: number}>} The summary.
+	 * @return {Promise<{version: string, stock: boolean, adjusted: number, total: number, warnings: number}>} The summary;
+	 *     `stock` when the set's dark variant is Nextcloud's own dark theme.
 	 */
 	function summary() {
 		return read().then(function () {
@@ -702,6 +822,7 @@
 			})
 			return {
 				version: state.version,
+				stock: variant() === 'stock',
 				adjusted: dark.filter(function (entry) {
 					return entry.light !== entry.dark
 				}).length,
