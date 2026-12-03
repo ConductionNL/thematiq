@@ -2492,8 +2492,8 @@ OC.L10N.register(
         "{count} of {total} measured": "{count} van {total} gemeten",
         "{total} ({count} not measured)": "{total} ({count} niet gemeten)",
         "{passed} of {measured} measured pairs pass, {unmeasured} not measured, token set {name}": "{passed} van {measured} gemeten paren voldoen, {unmeasured} niet gemeten, tokenset {name}",
-        "Not resolved": "Niet bepaald",
-        "Not resolved, refers to {token}": "Niet bepaald, verwijst naar {token}"
+        "Not resolved": "Niet herleid",
+        "Not resolved, refers to {token}": "Niet herleid, verwijst naar {token}"
     },
     "nplurals=2; plural=(n != 1);"
 )
