@@ -210,7 +210,7 @@
 			}
 			return t(
 				'thematiq',
-				'The primary color drives this component. Switch off "Let the primary color drive every component" to set it separately.',
+				'The primary colour drives this component. Switch off "Let the primary colour drive every component" to set it separately.',
 			)
 		}
 

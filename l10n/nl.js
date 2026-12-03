@@ -441,7 +441,7 @@ OC.L10N.register(
         "Changed": "Gewijzigd",
         "+%n more": "+nog %n",
         "Apps, files, messages, and more": "Apps, bestanden, berichten en meer",
-        "The primary color drives this component. Switch off \"Let the primary color drive every component\" to set it separately.": "The primary color drives this component. Switch off \"Let the primary color drive every component\" to set it separately.",
+        "The primary colour drives this component. Switch off \"Let the primary colour drive every component\" to set it separately.": "De primaire kleur stuurt dit component aan. Zet \"Laat de primaire kleur elk component aansturen\" uit om het apart in te stellen.",
         "Let the primary colour drive every component": "Laat de primaire kleur elk component aansturen",
         "While this is on, the brand primary overrules any colour set on an individual component, and those controls are locked. Switching it off gives each component its own colour back.": "Zolang dit aan staat, gaat de primaire merkkleur voor op elke kleur die op een afzonderlijk component is ingesteld, en zijn die instellingen vergrendeld. Zet u het uit, dan krijgt elk component zijn eigen kleur terug.",
         "Contrast evidence report": "Contrastbewijsrapport",

@@ -39,7 +39,7 @@ The **Preview** section shows sample buttons in your organisation's colours. Thi
 
 Two checkboxes let you adjust how Nextcloud looks:
 
-![Two checkboxes: Hide Nextcloud slogan/payoff on login page, and Show text labels in app menu](../img/admin-nl-design-panel.png)
+![Two checkboxes: Hide the Nextcloud slogan on the login page, and Show text labels in app menu](../img/admin-nl-design-panel.png)
 
 **Hide the Nextcloud slogan on the login page**
 Removes the "a safe home for all your data" tagline from the login screen. Useful if you want a cleaner, more professional login page for your organisation.
