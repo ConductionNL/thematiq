@@ -2493,7 +2493,9 @@ OC.L10N.register(
         "Nextcloud theme in line with the set": "Nextcloud-thema in lijn met de set",
         "The set brings no logo, colours or favicon of its own.": "De set heeft geen eigen logo, kleuren of favicon.",
         "Follows the set: {parts}.": "Volgt de set: {parts}.",
-        "Not applied: {parts}.": "Niet toegepast: {parts}."
+        "Not applied: {parts}.": "Niet toegepast: {parts}.",
+        "Token set {set}, version {version}, applied": "Tokenset {set}, versie {version}, toegepast",
+        "Token set {set}, version {version}": "Tokenset {set}, versie {version}"
     },
     "nplurals=2; plural=(n != 1);"
 )

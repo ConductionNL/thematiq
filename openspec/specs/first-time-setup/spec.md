@@ -360,7 +360,8 @@ Board: TqSetupDone.
 
 thematiq's Theming settings page MUST show administrators the version card of its board: "About this
 installation of Thematiq.", the installed version, the row "First-time setup" with its state and detail
-("Completed by <user> on <date>, <time>" with the applied set and version, or the state of an instance
+("Completed by <user> on <date>, <time>" with the applied set by its name and, when the set carries one,
+its version (the upstream package's or its licence's), or the state of an instance
 that skipped, was set up by an earlier version, or is not set up yet, in the wording of the board), and
 the buttons "Set up again", "Apps menu walkthrough" and "Help us: suggest an idea". Set up again MUST open
 the wizard at the welcome step, filled with the stored choices, and change nothing until Apply. Closing a

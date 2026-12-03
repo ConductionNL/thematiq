@@ -2497,7 +2497,9 @@ OC.L10N.register(
         "Nextcloud theme in line with the set": "Nextcloud theme in line with the set",
         "The set brings no logo, colours or favicon of its own.": "The set brings no logo, colours or favicon of its own.",
         "Follows the set: {parts}.": "Follows the set: {parts}.",
-        "Not applied: {parts}.": "Not applied: {parts}."
+        "Not applied: {parts}.": "Not applied: {parts}.",
+        "Token set {set}, version {version}, applied": "Token set {set}, version {version}, applied",
+        "Token set {set}, version {version}": "Token set {set}, version {version}"
     },
     "nplurals=2; plural=(n != 1);"
 )
