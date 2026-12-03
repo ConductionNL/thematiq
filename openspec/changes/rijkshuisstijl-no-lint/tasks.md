@@ -9,4 +9,4 @@
 
 ## 3. Tests
 - [x] 3.1 `tests/vitest/rijkshuisstijlTokenSet.spec.js`: the three tokens absent in both blocks.
-- [ ] 3.2 Live check on a Nextcloud with the set active: the logo at the left on white, no ribbon, light and dark (coordinator).
+- [x] 3.2 Live check on a Nextcloud with the set active: the logo at the left on white, no ribbon, light and dark (coordinator). (done-thematiq cloud 3 Dec 2026 ~22:00Z, NC 34.0.6 + PostgreSQL 16, set rijkshuisstijl active with --sync-core, 1920x1080, Playwright computed styles + screenshots: header #ffffff light / #000000 dark, --nldesign-size-lint 0px and logo background transparent in both, logo box at x 2)
