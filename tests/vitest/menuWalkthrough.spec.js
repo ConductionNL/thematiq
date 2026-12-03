@@ -251,6 +251,18 @@ describe('the apps menu walkthrough', { timeout: 60000 }, () => {
 		tour.close()
 	})
 
+	it('follows the body\'s offset too, which the environment marker moves down', async () => {
+		page()
+		document.body.getBoundingClientRect = () => ({ top: 22, left: 0, width: 1440, height: 746 })
+		const tour = mod.createMenuWalkthrough({ http: http() })
+		tour.start({ mode: 'replay', state: { seen: '', progress: '', appVersion: STEPS[0].sinceVersion } })
+		await settle()
+		const host = document.body.querySelector(':scope > .' + mod.HOST_CLASS)
+		expect(host.style.getPropertyValue('--thematiq-wt-top')).toBe('-22px')
+		tour.close()
+		delete document.body.getBoundingClientRect
+	})
+
 	it('sends the step texts and the labels through thematiq\'s catalogue', async () => {
 		page()
 		const tour = mod.createMenuWalkthrough({ http: http() })

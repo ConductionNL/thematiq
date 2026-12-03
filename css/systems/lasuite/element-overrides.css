@@ -667,8 +667,11 @@ header#header {
 	   `height: 100%` is NOT usable here: the outer shell is `position: fixed`,
 	   so the percentage resolves against the initial containing block (the full
 	   viewport) rather than the shell, overflowing 50px past the fold. The
-	   header height is the only offset in play, so subtract it explicitly. */
-	height: calc(100vh - var(--header-height, 50px)) !important;
+	   header height is the only offset in play, so subtract it explicitly, and
+	   the environment marker's bar when a server shows one. */
+	height: calc(
+		100vh - var(--header-height, 50px) - var(--thematiq-env-marker-height, 0px)
+	) !important;
 	/* No top margin: the outer #content already clears the 50px header. Adding
 	   it here is what produced the band. */
 	margin: 0 !important;

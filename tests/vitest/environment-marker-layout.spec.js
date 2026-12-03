@@ -42,9 +42,8 @@ describe('environment marker layout', () => {
 		)
 		expect(body).toMatch(/--thematiq-env-marker-height:\s*22px;/)
 		expect(body).toMatch(/top:\s*var\(--thematiq-env-marker-height\);/)
-		expect(body).toMatch(
-			/height:\s*calc\(\s*100vh - env\(safe-area-inset-bottom\) - var\(--thematiq-env-marker-height\)\s*\);/,
-		)
+		expect(body).toMatch(/bottom:\s*env\(safe-area-inset-bottom\);/)
+		expect(body).toMatch(/height:\s*auto;/)
 		// The containing block of Nextcloud's fixed content, menus and modals.
 		expect(body).toMatch(/transform:\s*translateY\(0\);/)
 	})
@@ -74,5 +73,15 @@ describe('environment marker layout', () => {
 		expect(marker).toMatch(/top:\s*0;/)
 		expect(marker).toMatch(/pointer-events:\s*none;/)
 		expect(rule(/\n\.thematiq-env-marker__label/)).toMatch(/margin-top:\s*4px;/)
+	})
+
+	it("lets La Suite's full-height content leave room for the marker", () => {
+		const lasuite = readFileSync(
+			resolve(__dirname, '../../css/systems/lasuite/element-overrides.css'),
+			'utf8',
+		)
+		expect(lasuite).toMatch(
+			/height:\s*calc\(\s*100vh - var\(--header-height, 50px\) - var\(--thematiq-env-marker-height, 0px\)\s*\)\s*!important;/,
+		)
 	})
 })
