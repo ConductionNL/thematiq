@@ -183,7 +183,10 @@ your own set", with a summary line of the chosen set and a link "All <n> sets in
 every set in the step. Choosing a restricted set without a confirmation MUST show "This house style
 belongs to <holder>", what the licence allows, the source package and version, the licence text and the
 statement "We are this organisation, or we have its permission to use this house style." with a checkbox,
-and Next MUST stay disabled until the box is ticked. Apply MUST then store the confirmation and apply the
+and Next MUST stay disabled until the box is ticked. Under the short list of cards the statement follows
+the cards; in the gallery it MUST show right after the chosen card and be brought into view, so the
+administrator sees it without scrolling. "Upload your own set" is an action, drawn with an upload icon
+where the set cards have their radio and without swatches. Apply MUST then store the confirmation and apply the
 set through the same service, licence gate, audit entry and saved version as the settings page. A
 refusal (403 `restricted_set_not_confirmed`) MUST show on the apps menu step, with Back leading to the
 house style step.

@@ -19,7 +19,7 @@
  */
 
 import { translate as t } from '@nextcloud/l10n'
-import { cloneVNode, createApp, h, reactive } from 'vue'
+import { cloneVNode, createApp, h, nextTick, reactive } from 'vue'
 import { mdiAlertCircle, mdiCheckCircle, mdiChevronRight, mdiDotsGrid, mdiImageSyncOutline, mdiInformationOutline, mdiPaletteOutline, mdiTrayArrowUp } from '@mdi/js'
 import CnWizardDialog from '@conduction/nextcloud-vue/dist/esm/components/CnWizardDialog/CnWizardDialog.vue.js'
 import '@conduction/nextcloud-vue/dist/nextcloud-vue.css'
@@ -504,6 +504,9 @@ export const SetupWizard = {
 			const pick = (id) => {
 				choices.tokenSet = id
 				choices.confirmRestricted = false
+				if (this.state.showAll) {
+					nextTick(() => this.revealLicence())
+				}
 			}
 			const swatches = (colours) => h('span', { class: 'tq-setup__swatches', 'aria-hidden': 'true' }, colours.map((colour) => h('span', { class: 'tq-setup__swatch', style: { background: colour } })))
 			const cards = shown.map((set) => radioCard({
@@ -526,7 +529,27 @@ export const SetupWizard = {
 					h('span', { class: 'tq-setup__hint' }, t(APP_ID, 'A token file from your designer.')),
 				]),
 			]))
-			return h('div', { class: 'tq-setup__cards', role: 'radiogroup', 'aria-label': t(APP_ID, 'House style') }, cards)
+			// In the gallery a restricted set's statement goes right after its card, across the grid,
+			// instead of under all the cards out of sight; dense placement keeps the row filled.
+			const needed = this.state.showAll ? confirmationNeeded(choices.tokenSet, this.state.licences) : null
+			const at = shown.findIndex((set) => set.id === choices.tokenSet)
+			if (needed !== null && at !== -1) {
+				cards.splice(at + 1, 0, this.licence(needed))
+			}
+			return h('div', { class: ['tq-setup__cards', needed !== null ? 'tq-setup__cards--dense' : null], role: 'radiogroup', 'aria-label': t(APP_ID, 'House style') }, cards)
+		},
+
+		/**
+		 * Bring the licence statement into view after a pick in the gallery.
+		 *
+		 * @return {void}
+		 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-house-style-step-chooses-a-token-set-and-its-licence-confirmation-req-tqfs-007
+		 */
+		revealLicence() {
+			const block = document.querySelector('.tq-setup__licence')
+			if (block !== null && typeof block.scrollIntoView === 'function') {
+				block.scrollIntoView({ block: 'nearest' })
+			}
 		},
 
 		/**
@@ -563,14 +586,15 @@ export const SetupWizard = {
 						: h('button', { type: 'button', class: 'tq-setup__link', onClick: () => { this.state.showAll = true } }, t(APP_ID, 'All {count} sets in the gallery', { count: this.state.sets.length })),
 				]),
 				message ? h('p', { class: 'tq-setup__hint', role: 'status' }, message) : null,
-				needed ? this.licence(needed) : null,
+				// The gallery draws the statement among the cards (setCards).
+				needed && !this.state.showAll ? this.licence(needed) : null,
 			])
 		},
 
 		licence(entry) {
 			const choices = this.state.choices
 			const licence = entry.licence || {}
-			return h('div', { class: 'tq-setup__licence', role: 'group', 'aria-labelledby': 'tq-setup-licence-title' }, [
+			return h('div', { key: 'tq-setup-licence', class: 'tq-setup__licence', role: 'group', 'aria-labelledby': 'tq-setup-licence-title' }, [
 				h('h3', { id: 'tq-setup-licence-title' }, t(APP_ID, 'This house style belongs to {holder}', { holder: licence.holder || entry.name })),
 				h('p', t(APP_ID, 'Its licence allows the logo and house style only for the holder or with its permission.')),
 				h('p', { class: 'tq-setup__hint' }, [licence.package, licence.version, licence.id].filter(Boolean).join(' · ')),

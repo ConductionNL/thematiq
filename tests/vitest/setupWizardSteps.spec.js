@@ -207,6 +207,37 @@ describe('the setup wizard steps', () => {
 		expect(withClass(vm.loginPreview(), 'tq-setup__login-logo--nextcloud')).toHaveLength(1)
 	})
 
+	it('puts a restricted set\'s statement right after its card in the gallery, and under the short list as before (#2491)', async () => {
+		const vm = await wizard()
+		vm.state.setsLoaded = true
+		vm.state.licences = [{ id: 'amsterdam', name: 'Gemeente Amsterdam', licence: { holder: 'Gemeente Amsterdam', restricted: true }, confirmation: null }]
+		vm.state.sets = ['amsterdam', 'basis', 'college', 'nextcloud', 'rijkshuisstijl', 'rotterdam', 'zuiddrecht'].map((id) => ({ id, name: id }))
+		vm.state.choices.tokenSet = 'amsterdam'
+		const step = () => vm.houseStyle().children
+		const grid = () => withClass(step(), 'tq-setup__cards')[0]
+
+		// The short list: the statement follows the cards and the summary, as it did.
+		expect(grid().children.some((child) => child.key === 'tq-setup-licence')).toBe(false)
+		expect(step()[step().length - 1].key).toBe('tq-setup-licence')
+
+		// The gallery: right after the chosen card, across the row, and only once.
+		vm.state.showAll = true
+		const keys = grid().children.map((child) => child.key)
+		expect(keys[keys.indexOf('amsterdam') + 1]).toBe('tq-setup-licence')
+		expect(grid().props.class).toContain('tq-setup__cards--dense')
+		expect(nodes(step()).filter((node) => node.key === 'tq-setup-licence')).toHaveLength(1)
+
+		// Picking in the gallery brings the statement into view.
+		document.body.innerHTML = '<div class="tq-setup__licence"></div>'
+		const scrollIntoView = vi.fn()
+		document.querySelector('.tq-setup__licence').scrollIntoView = scrollIntoView
+		const radio = grid().children.find((child) => child.key === 'amsterdam').children[0].children[0]
+		radio.props.onChange()
+		await new Promise((resolve) => setTimeout(resolve, 0))
+		expect(scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' })
+		document.body.innerHTML = ''
+	})
+
 	it('keeps six steps in the rail whatever the set, and names no number in the welcome (#2493)', async () => {
 		const vm = await wizard()
 		expect(vm.state.choices.tokenSet).toBe('nextcloud')

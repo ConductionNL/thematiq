@@ -32,6 +32,9 @@
 .tq-setup__summary-panel { display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; border: 1px solid var(--color-border); border-radius: var(--border-radius-large); background: var(--color-background-hover); }
 .tq-setup__link { align-self: flex-start; background: none; border: 0; padding: 0; color: var(--color-primary-element); text-decoration: underline; cursor: pointer; }
 .tq-setup__upload { display: flex; gap: 8px; align-items: center; }
+/* In the gallery the statement sits right after the chosen card, across the whole row (setCards). */
+.tq-setup__cards--dense { grid-auto-flow: row dense; }
+.tq-setup__cards .tq-setup__licence { grid-column: 1 / -1; }
 .tq-setup__licence { border: 1px solid var(--color-warning); border-radius: var(--border-radius-large); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
 .tq-setup__check, .tq-setup__switch { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
 .tq-setup__switch .tq-setup__hint { flex-basis: 100%; }
