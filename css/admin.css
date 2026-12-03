@@ -2620,14 +2620,19 @@
 
 /* From and To line up at a common width and wrap inside it: a custom set's
    name or a digest has nowhere else to break. */
+/* Core's server.css sets `table { white-space: nowrap }`, which these cells
+   inherit: without `normal` they never wrap, and a long option name ran under
+   the restore button (#2562). */
 .nldesign-audit-value {
 	min-width: 9em;
+	white-space: normal;
 	overflow-wrap: anywhere;
 }
 
 .nldesign-audit-changed {
 	max-width: 260px;
 	line-height: 1.6;
+	white-space: normal;
 	overflow-wrap: anywhere;
 }
 
