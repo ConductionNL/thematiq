@@ -1275,13 +1275,21 @@ html[data-thematiq-open-panel]
 	padding: 18px 20px;
 }
 
+/* A value that does not fit beside its label goes under it, right-aligned like
+   the others, so the label stays on one line. */
 #nldesign-settings .thematiq-panel .thematiq-css-panel__rules > div {
 	display: flex;
+	flex-wrap: wrap;
 	justify-content: space-between;
-	gap: 12px;
+	gap: 2px 12px;
 	padding: 7px 0;
 	border-top: 1px solid var(--color-background-dark);
 	font-size: 14px;
+}
+
+#nldesign-settings .thematiq-panel .thematiq-css-panel__rules > div > strong {
+	flex: 1 1 auto;
+	text-align: end;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-css-panel__rules span {
