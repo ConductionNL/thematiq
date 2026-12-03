@@ -620,7 +620,7 @@ House style per group, Brand per app and Email and documents; Changes MUST hold 
 There MUST NOT be a tab that only lists links, and no row of panel links under the strip: each panel MUST open from an entry the boards draw on its tab, a side card with a link (Theme gallery and updates and Scheduled switches on Own token sets; Environment marker and AI assistant on Layout; Brand per app and Email and documents on House style per group; Own tokens and Custom CSS on Components and tokens, beside the preview and token list) or a card with buttons (Fonts and Contrast report on Lettering and dark variant). The open tab MUST be the URL fragment: a fragment
 naming a tab MUST open it, without one General MUST open, and a panel's hash MUST open the tab that
 holds the panel and the panel inside it. Only the open tab MUST be shown. The strip MUST be a
-`tablist` whose tabs move with the arrow keys, Home and End. The page MUST NOT show a buildiq square
+`tablist` whose tabs move with the arrow keys, Home and End. The strip MUST wrap onto another row instead of scrolling when the tabs do not fit, and opening, hovering or focusing a tab MUST NOT change any tab's width or position. The page MUST NOT show a buildiq square
 and the head MUST NOT carry page-local actions: a tab's actions sit in the row under the head, Save
 at the right of the card it saves. With a panel open, the head MUST show the breadcrumb followed by
 the page's scope ("applies to the whole organisation, every card saves on its own") after a middle
@@ -668,7 +668,6 @@ demo data (names, counts, dates) MAY differ.
 - AND no paired component MUST carry a flag
 
 #### Scenario: The tab strip wraps and holds still
-@e2e exclude Layout measured in a static harness; the CSS technique is covered by tests/vitest/admin-tabs-hold-still.spec.js
 - GIVEN an administrator on `/settings/admin/theming` in a window too narrow for the eight tabs on one row
 - WHEN the strip wraps onto a second row
 - THEN it MUST keep one rule under the whole strip and MUST NOT scroll

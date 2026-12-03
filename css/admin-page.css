@@ -133,6 +133,7 @@ html[data-thematiq-open-panel='layout'] .thematiq-lead-line {
  * A tab is a <button>: core gives buttons a margin and the theme sets their
  * weight, corner and border through button tokens, so the tab sets its own. */
 .thematiq-tabs {
+	--thematiq-tab-open-weight: 700;
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0 4px;
@@ -169,7 +170,7 @@ html[data-thematiq-open-panel='layout'] .thematiq-lead-line {
 	height: 0;
 	overflow: hidden;
 	visibility: hidden;
-	font-weight: 700;
+	font-weight: var(--thematiq-tab-open-weight);
 	pointer-events: none;
 	user-select: none;
 }
@@ -189,10 +190,10 @@ html[data-thematiq-open-panel='layout'] .thematiq-lead-line {
 #thematiq-tabs .thematiq-tabs__tab--active,
 #thematiq-tabs .thematiq-tabs__tab--active:hover,
 #thematiq-tabs .thematiq-tabs__tab--active:focus-visible {
-	--nldesign-component-button-font-weight: 700;
+	--nldesign-component-button-font-weight: var(--thematiq-tab-open-weight);
 	border-bottom-color: var(--color-primary-element);
 	color: var(--color-main-text);
-	font-weight: 700;
+	font-weight: var(--thematiq-tab-open-weight);
 }
 
 /* A closed tab, Nextcloud's own theming form among them, takes no room. */

@@ -56,6 +56,22 @@ function value(selector, prop) {
 	return decl === undefined ? undefined : decl.value
 }
 
+const OPEN_WEIGHT = 'var(--thematiq-tab-open-weight)'
+
+/**
+ * A font weight as a number, the strip's open-tab weight resolved.
+ *
+ * @param {string} weight The declared weight.
+ * @return {number} The weight.
+ */
+function weight(weight) {
+	return Number(
+		weight === OPEN_WEIGHT
+			? value('.thematiq-tabs', '--thematiq-tab-open-weight')
+			: weight,
+	)
+}
+
 describe('the tab strip holds still', () => {
 	it('gives each tab its own label as data-label', () => {
 		const button = TEMPLATE.slice(
@@ -72,8 +88,15 @@ describe('the tab strip holds still', () => {
 		expect(value(after, 'height')).toBe('0')
 		expect(value(after, 'overflow')).toBe('hidden')
 		expect(value(after, 'visibility')).toBe('hidden')
-		expect(value(after, 'font-weight')).toBe(
-			value('#thematiq-tabs .thematiq-tabs__tab--active', 'font-weight'),
+		// One weight for the open tab and its reserved copy, heavier than a closed tab.
+		const active = '#thematiq-tabs .thematiq-tabs__tab--active'
+		expect(value(after, 'font-weight')).toBe(OPEN_WEIGHT)
+		expect(value(active, 'font-weight')).toBe(OPEN_WEIGHT)
+		expect(value(active, '--nldesign-component-button-font-weight')).toBe(
+			OPEN_WEIGHT,
+		)
+		expect(weight(OPEN_WEIGHT)).toBeGreaterThan(
+			weight(value(TAB, 'font-weight')),
 		)
 		// Stacked under the label, so the wider of the two sets the tab's width.
 		expect(value(TAB, 'flex-direction')).toBe('column')
@@ -95,10 +118,10 @@ describe('the tab strip holds still', () => {
 			'outline-offset',
 		]
 		expect(states.filter((d) => !paintOnly.includes(d.prop))).toEqual([])
-		const reserved = Number(value(TAB + '::after', 'font-weight'))
+		const reserved = weight(value(TAB + '::after', 'font-weight'))
 		states
 			.filter((d) => d.prop.endsWith('font-weight'))
-			.forEach((d) => expect(Number(d.value)).toBeLessThanOrEqual(reserved))
+			.forEach((d) => expect(weight(d.value)).toBeLessThanOrEqual(reserved))
 	})
 
 	it('wraps instead of scrolling, rows flush under one rule', () => {
