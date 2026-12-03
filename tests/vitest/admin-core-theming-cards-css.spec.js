@@ -28,4 +28,12 @@ describe('Name, colour and logo stylesheet', () => {
 			rule('#settings-admin-theming > .settings-section > div > hr'),
 		).toContain('display: none')
 	})
+
+	it('lets Link to the imprint keep the grid column it lands in (#2520)', () => {
+		expect(rule('#thematiq-core-cards .thematiq-core-links')).toContain(
+			'grid-template-columns: repeat(2, minmax(0, 1fr))',
+		)
+		expect(css).not.toMatch(/__field--imprintUrl[^{]*\{[^}]*max-width/)
+		expect(css).not.toMatch(/__field--imprintUrl[^{]*\{[^}]*grid-column/)
+	})
 })
