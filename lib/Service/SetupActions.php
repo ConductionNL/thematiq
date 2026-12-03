@@ -233,13 +233,10 @@ class SetupActions {
 
 		// A slot the sync gave back to Nextcloud (the set has no favicon) is not one the set brought.
 		$brought = array_values(array_intersect(self::THEME_SLOTS, array_keys($params)));
-		if ($brought === []) {
-			$brought = self::THEME_SLOTS;
-		}
 
 		return [
 			'applied' => array_values(array_intersect($brought, $applied)),
-			'missing' => array_values(array_diff(array_intersect($brought, array_keys($params)), $applied)),
+			'missing' => array_values(array_diff($brought, $applied)),
 		];
 	}//end syncCore()
 
