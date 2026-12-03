@@ -104,8 +104,10 @@ describe('the KVK top bar, its end', () => {
 	it('draws the plus white, the menu entries in the body ink, the menu 3px over the bar', () => {
 		const plus = block(
 			kvk,
-			':root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__button svg',
+			':root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__button svg *',
 		)
+		// `#header *` paints the path itself petrol: the rule names the svg and the path.
+		expect(kvk).toContain(':root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__button svg,\n')
 		expect(plus).toMatch(/color: var\(--kvk-basis-color-action-1-inverse-bg-default\) !important;/)
 		const at = kvk.indexOf(
 			':root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__item > span:not(.thematiq-quick-add__mark) {',
