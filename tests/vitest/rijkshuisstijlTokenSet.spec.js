@@ -31,7 +31,7 @@ const upstream = new Set([...ramp.values()].filter((value) => /^#[0-9a-f]{6}$/.t
 /** The declarations of one block, `var()` references resolved against the set's ramp. */
 function declarations(css) {
 	const out = {}
-	for (const m of css.matchAll(/(--nldesign-[\w-]+):\s*([^;]+);/g)) {
+	for (const m of css.matchAll(/(--(?:nldesign|utrecht)-[\w-]+):\s*([^;]+);/g)) {
 		const value = m[2].trim()
 		const ref = value.match(/^var\((--rijkshuisstijl-[\w-]+)\)$/)
 		out[m[1]] = ref ? (ramp.get(ref[1]) ?? value) : value
@@ -131,6 +131,10 @@ describe('the Rijkshuisstijl override layer', () => {
 		expect(light['--nldesign-border-radius-small']).toBe(none)
 		expect(light['--nldesign-border-radius']).toBe(none)
 		expect(light['--nldesign-border-radius-large']).toBe(none)
+		// The Utrecht bridge reads these first; the generated set gives them 4px.
+		for (const component of ['button', 'textbox', 'textarea', 'select']) {
+			expect(light[`--utrecht-${component}-border-radius`]).toBe(none)
+		}
 	})
 
 	it('reaches AA in the light', () => {

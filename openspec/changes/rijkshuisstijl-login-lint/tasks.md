@@ -10,4 +10,4 @@
 
 ## 3. Tests
 - [x] 3.1 `tests/vitest/rijkshuisstijlTokenSet.spec.js`: rule by rule, 10 checks.
-- [ ] 3.2 Live check on a Nextcloud with the set active (coordinator): the login page with the 48 by 96 lint and the white map at its foot, light and dark; the header without a ribbon, the map at the left.
+- [x] 3.2 Live check on a Nextcloud with the set active (coordinator): the login page with the 48 by 96 lint and the white map at its foot, light and dark; the header without a ribbon, the map at the left. (done-thematiq cloud 3 Dec 2026 ~22:00Z, NC 34.0.6 + PostgreSQL 16, set rijkshuisstijl active with --sync-core, 1920x1080, Playwright computed styles + screenshots: login lint 48x96 #154273 with the map in wit (filter brightness(0) invert(1)); dark lint #6492c9 with the map in #000000; header lint 0px, transparent, logo box at x 2 in light and dark)

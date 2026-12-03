@@ -77,6 +77,14 @@
 	--nldesign-border-radius: var(--rijkshuisstijl-border-radius-none);
 	--nldesign-border-radius-small: var(--rijkshuisstijl-border-radius-none);
 	--nldesign-border-radius-large: var(--rijkshuisstijl-border-radius-none);
+	/* The Utrecht bridge (css/systems/nldesign/utrecht-bridge.css) reads the
+	   component radii before --nldesign-border-radius, and the generated set
+	   carries the community's md 4px for them, so a button, a text field, a
+	   text area and a select stayed round. They take none as well. */
+	--utrecht-button-border-radius: var(--rijkshuisstijl-border-radius-none);
+	--utrecht-textbox-border-radius: var(--rijkshuisstijl-border-radius-none);
+	--utrecht-textarea-border-radius: var(--rijkshuisstijl-border-radius-none);
+	--utrecht-select-border-radius: var(--rijkshuisstijl-border-radius-none);
 }
 
 /* 1b. The lint on the login page and the guest pages only. Inside
