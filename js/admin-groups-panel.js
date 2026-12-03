@@ -4,7 +4,7 @@
  * as `thematiq:group-theming` whenever it draws them; this script writes the
  * counts in the header, above the delegated card and in the aside, names the
  * default token set, writes the latest group theme change from the log (read
- * when the panel opens or the mapping is redrawn, and from
+ * when the panel opens or the mapping is saved, and from
  * `thematiq:audit-rendered`) into the Last change card and gives the header
  * its Add connection button.
  *
@@ -241,11 +241,11 @@
 		}
 	}
 
-	var lastChangeTimer = null
+	var lastChangeRequest = 0
 
 	/**
 	 * Read the log for the Last change card, so it does not wait for the
-	 * Changes tab; calls close together read it once.
+	 * Changes tab. Only the latest request writes the card.
 	 *
 	 * @return {void}
 	 */
@@ -253,23 +253,25 @@
 		if (typeof window.fetch !== 'function' || window.OC === undefined) {
 			return
 		}
-		clearTimeout(lastChangeTimer)
-		lastChangeTimer = setTimeout(function () {
-			window
-				.fetch(
-					window.OC.generateUrl('/apps/thematiq/settings/audit?limit=200'),
-					{ headers: { requesttoken: window.OC.requestToken } },
-				)
-				.then(function (response) {
-					return response.json()
-				})
-				.then(function (data) {
+		var request = ++lastChangeRequest
+		window
+			.fetch(
+				window.OC.generateUrl('/apps/thematiq/settings/audit?limit=200'),
+				{
+					headers: { requesttoken: window.OC.requestToken },
+				},
+			)
+			.then(function (response) {
+				return response.json()
+			})
+			.then(function (data) {
+				if (request === lastChangeRequest) {
 					showLastChange((data && data.entries) || [])
-				})
-				.catch(function (err) {
-					console.error('Error loading the last group theme change:', err)
-				})
-		}, 300)
+				}
+			})
+			.catch(function (err) {
+				console.error('Error loading the last group theme change:', err)
+			})
 	}
 
 	document.addEventListener('thematiq:audit-rendered', function (event) {
@@ -289,9 +291,9 @@
 					})
 				: []
 		render()
-		// The mapping is redrawn after it is loaded and after a save.
-		loadLastChange()
 	})
+	// admin.js sends this when the mapping is saved, which logs a change.
+	document.addEventListener('thematiq:group-theming-saved', loadLastChange)
 	document.addEventListener('change', function (event) {
 		if (
 			event.target !== null

@@ -121,18 +121,37 @@ describe('Last change of the groups panel', () => {
 		expect(card()).toBe('No group theme has changed yet.')
 	})
 
-	it('reads it again once when the mapping is redrawn after a save', async () => {
+	it('reads it again after a save, not after a plain redraw', async () => {
 		openGroups()
 		await vi.runAllTimersAsync()
 		entries = [{ action: 'group_theming_changed', ts: 'bad', actor: 'joke' }]
 		document.dispatchEvent(
 			new CustomEvent('thematiq:group-theming', { detail: { rows: [{}] } }),
 		)
-		document.dispatchEvent(
-			new CustomEvent('thematiq:group-theming', { detail: { rows: [{}] } }),
-		)
+		await vi.runAllTimersAsync()
+		expect(window.fetch).toHaveBeenCalledTimes(1)
+		document.dispatchEvent(new CustomEvent('thematiq:group-theming-saved'))
 		await vi.runAllTimersAsync()
 		expect(window.fetch).toHaveBeenCalledTimes(2)
 		expect(card()).toBe('Group themes changed by joke.')
+	})
+
+	it('ignores a response that arrives after a newer one', async () => {
+		const answers = []
+		window.fetch = vi.fn(
+			() =>
+				new Promise((resolve) => {
+					answers.push((list) =>
+						resolve({ json: () => Promise.resolve({ entries: list }) }),
+					)
+				}),
+		)
+		openGroups()
+		document.dispatchEvent(new CustomEvent('thematiq:group-theming-saved'))
+		answers[1]([{ action: 'group_theming_changed', ts: 'bad', actor: 'new' }])
+		await vi.runAllTimersAsync()
+		answers[0]([{ action: 'group_theming_changed', ts: 'bad', actor: 'old' }])
+		await vi.runAllTimersAsync()
+		expect(card()).toBe('Group themes changed by new.')
 	})
 })
