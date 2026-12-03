@@ -475,21 +475,20 @@
 			row.className = 'nldesign-deprecation-row'
 			row.setAttribute('data-deprecated-token', record.token)
 
-			var replacement = []
-			if (record.replacement) {
-				replacement.push(code(record.replacement))
-			}
-			var when = document.createElement('span')
+			var replacement = record.replacement
+				? code(record.replacement)
+				: t('thematiq', 'None')
+			// Its own line under the severity, so the Replacement column holds only the replacement.
+			var when = document.createElement('div')
 			when.className = 'nldesign-deprecation-when'
 			when.textContent =
 				record.state === 'removed'
-					? t('thematiq', 'removed')
+					? t('thematiq', 'Removed')
 					: record.removalDate
-						? t('thematiq', 'removed from {date}', {
+						? t('thematiq', 'Removal date: {date}', {
 								date: record.removalDate,
 							})
-						: t('thematiq', 'no date')
-			replacement.push(when)
+						: t('thematiq', 'No removal date')
 
 			var message = []
 			if (record.message) {
@@ -535,8 +534,8 @@
 
 			row.append(
 				cell([code(record.token)]),
-				cell([severityPill(record)]),
-				cell(replacement, 'nldesign-deprecation-replacement'),
+				cell([severityPill(record), when]),
+				cell([replacement], 'nldesign-deprecation-replacement'),
 				cell(message, 'nldesign-own-token-about'),
 				actions,
 			)

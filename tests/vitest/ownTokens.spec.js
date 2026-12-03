@@ -308,12 +308,12 @@ describe('ownTokens.js', () => {
 			document.querySelector(
 				'[data-deprecated-token="--nldesign-org-old-accent"] .nldesign-deprecation-when',
 			).textContent,
-		).toBe('removed from 2026-10-01')
+		).toBe('Removal date: 2026-10-01')
 		expect(
 			document.querySelector(
 				'[data-deprecated-token="--nldesign-color-primary-light"] .nldesign-deprecation-when',
 			).textContent,
-		).toBe('no date')
+		).toBe('No removal date')
 		const row = document.querySelector(
 			'[data-own-token="--nldesign-org-old-accent"]',
 		)
@@ -321,6 +321,32 @@ describe('ownTokens.js', () => {
 		expect(row.querySelector('.nldesign-own-token-value').textContent).toContain(
 			'dark derived from light',
 		)
+	})
+
+	it('keeps the Replacement column for the replacement: the token, or None, never the removal date (#2597)', async () => {
+		await mount()
+		const replaced = document.querySelector(
+			'[data-deprecated-token="--nldesign-org-old-accent"]',
+		)
+		const unreplaced = document.querySelector(
+			'[data-deprecated-token="--nldesign-color-primary-light"]',
+		)
+		expect(
+			replaced.querySelector('.nldesign-deprecation-replacement').textContent,
+		).toBe('--nldesign-org-brand-accent')
+		expect(
+			unreplaced.querySelector('.nldesign-deprecation-replacement')
+				.textContent,
+		).toBe('None')
+		// The removal date sits under the severity, labelled as a removal date.
+		const when = unreplaced.querySelector('.nldesign-deprecation-when')
+		expect(when.tagName).toBe('DIV')
+		expect(when.parentElement).toBe(unreplaced.children[1])
+		expect(
+			unreplaced.querySelector(
+				'.nldesign-deprecation-replacement .nldesign-deprecation-when',
+			),
+		).toBeNull()
 	})
 
 	it('lists the deprecations soonest removal first, the undated ones last', async () => {
@@ -572,7 +598,7 @@ describe('ownTokens.js', () => {
 			row.querySelector('.nldesign-deprecation-badge--critical'),
 		).not.toBeNull()
 		expect(row.querySelector('.nldesign-deprecation-when').textContent).toBe(
-			'removed',
+			'Removed',
 		)
 		expect(row.querySelector('.nldesign-own-token-about').textContent).toBe(
 			'Use the brand colour.',
