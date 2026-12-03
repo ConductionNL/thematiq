@@ -51,7 +51,10 @@ describe('AI assistant mark, before saving', () => {
 					json: () => Promise.resolve(saveAnswer.body),
 				})
 			}
-			return Promise.resolve({ ok: true, json: () => Promise.resolve(settings) })
+			return Promise.resolve({
+				ok: true,
+				json: () => Promise.resolve(settings),
+			})
 		})
 		document.body.innerHTML = `
 			<input type="checkbox" id="nldesign-assistant-mark-enabled">

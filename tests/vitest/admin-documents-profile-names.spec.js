@@ -55,7 +55,10 @@ describe('What apps receive', () => {
 	it('names a system font stack "System font" and an empty footer "not set"', async () => {
 		const values = await show(
 			{
-				heading: { family: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif", url: null },
+				heading: {
+					family: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+					url: null,
+				},
 				body: { family: 'system-ui, sans-serif', url: null },
 			},
 			[],
@@ -68,7 +71,10 @@ describe('What apps receive', () => {
 	it('keeps a real family, without its quotes, and joins the footer lines', async () => {
 		const values = await show(
 			{
-				heading: { family: "'Fira Sans', -apple-system, sans-serif", url: null },
+				heading: {
+					family: "'Fira Sans', -apple-system, sans-serif",
+					url: null,
+				},
 				body: { family: null, url: null },
 			},
 			['Gemeente Voorbeeld', 'Postbus 1'],

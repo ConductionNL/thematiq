@@ -126,7 +126,9 @@ describe('Email and documents panel', () => {
 		const toggle = document.getElementById('nldesign-email-theming-enabled')
 		const org = document.getElementById('nldesign-email-footer-org-name')
 		toggle.checked = false
-		document.getElementById('nldesign-email-theming').setAttribute('data-state', 'disabled')
+		document
+			.getElementById('nldesign-email-theming')
+			.setAttribute('data-state', 'disabled')
 		org.value = 'Gemeente Noorddam'
 		document.dispatchEvent(new CustomEvent('thematiq:email-theming', { detail: {} }))
 		expect(text('#thematiq-lead-line')).toBe('Email template off, no document logo')

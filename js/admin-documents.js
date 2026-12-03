@@ -108,7 +108,11 @@
 		row(list, t('thematiq', 'House style'), profile.tokenSet.name)
 		row(list, t('thematiq', 'Primary colour'), profile.colours.primary || '', true)
 		row(list, t('thematiq', 'Text colour'), profile.colours.text || '', true)
-		row(list, t('thematiq', 'Font headings'), fontName(profile.fonts.heading.family))
+		row(
+			list,
+			t('thematiq', 'Font headings'),
+			fontName(profile.fonts.heading.family),
+		)
 		row(list, t('thematiq', 'Font text'), fontName(profile.fonts.body.family))
 		row(
 			list,

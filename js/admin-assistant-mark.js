@@ -78,7 +78,10 @@
 			enabled: true,
 			label: t('thematiq', 'Approved by %s').replace('%s', organisation),
 			logo: usable
-				? { url: url, alt: t('thematiq', '%s logo').replace('%s', organisation) }
+				? {
+						url: url,
+						alt: t('thematiq', '%s logo').replace('%s', organisation),
+					}
 				: null,
 		}
 	}
