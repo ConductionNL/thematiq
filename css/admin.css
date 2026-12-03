@@ -1027,9 +1027,27 @@
 }
 .nldesign-motion-preview {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
-	gap: 8px;
+	gap: 8px 16px;
 	flex: 1 0 100%;
+}
+/* Animation fast and Animation slow, each on its own track, one above the other. */
+.nldesign-motion-lanes {
+	display: grid;
+	grid-template-columns: auto 160px;
+	align-items: center;
+	gap: 6px 10px;
+}
+.nldesign-motion-label {
+	color: var(--color-text-maxcontrast);
+	font-size: 12px;
+}
+.nldesign-motion-readout {
+	flex: 1 1 100%;
+}
+.nldesign-motion-lane {
+	display: contents;
 }
 .nldesign-motion-track {
 	position: relative;
@@ -1047,15 +1065,7 @@
 	border-radius: var(--border-radius);
 	background: var(--color-primary-element);
 }
-.nldesign-motion-block--moved {
-	transform: translateX(144px);
-}
-/* Reduced motion wins: the block stays put and the readout shows the values. */
-@media (prefers-reduced-motion: reduce) {
-	.nldesign-motion-block {
-		transition: none !important;
-	}
-}
+/* Under reduced motion admin.js does not play the blocks; the readout shows the values. */
 .nldesign-reset-btn {
 	flex: 0 0 auto;
 }
@@ -2644,7 +2654,8 @@
 @media (prefers-reduced-motion: reduce) {
 	.nldesign-token-set,
 	.nldesign-preview-button,
-	.nldesign-app-dropdown-trigger::after {
+	.nldesign-app-dropdown-trigger::after,
+	#nldesign-settings .nldesign-audit-table .thematiq-column-head__sort svg {
 		transition: none !important;
 		animation: none !important;
 	}

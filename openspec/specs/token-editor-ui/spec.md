@@ -226,8 +226,10 @@ thematiq name (`--nldesign-animation-quick`, `--nldesign-animation-slow`) with t
 editable token `--nldesign-animation-easing` MUST be an `easing` row: a select with `linear`,
 `ease`, `ease-in`, `ease-out`, `ease-in-out` and "Custom curve", which opens four number fields for
 `cubic-bezier()`. Every transition in `css/systems/nldesign/theme.css` that uses `ease` today MUST
-read `--nldesign-animation-easing` instead. A preview MUST move a block with the chosen duration
-and easing, and MUST stay still under `prefers-reduced-motion: reduce`.
+read `--nldesign-animation-easing` instead. A preview MUST move a block for Animation fast and
+one for Animation slow with the chosen easing, slowed down and repeated so the eye can follow
+it, and MUST state the real durations and the easing. Under `prefers-reduced-motion: reduce` the
+blocks MUST stay still and the values MUST still be stated.
 
 #### Scenario: An administrator slows down quick animations
 - GIVEN an administrator in the token editor, content area tab
@@ -241,6 +243,13 @@ and easing, and MUST stay still under `prefers-reduced-motion: reduce`.
 - WHEN the administrator chooses "Custom curve" and enters 0.2, 0, 0, 1, and saves
 - THEN `--nldesign-animation-easing` MUST be `cubic-bezier(0.2, 0, 0, 1)`
 - AND the hover transition of a primary button MUST use that curve
+
+#### Scenario: The motion preview can be followed by eye
+@e2e exclude proven by tests/vitest/admin-token-value-types.spec.js (plays Animation fast and Animation slow slowed down)
+- GIVEN "Animation fast" is 400 ms, "Animation slow" 300 ms and the easing `ease-in`
+- WHEN the administrator presses Preview motion
+- THEN both blocks MUST move there and back twice, five times slower than real
+- AND the readout MUST say "Animation fast 400ms, Animation slow 300ms, easing ease-in." and that it plays five times slower
 
 #### Scenario: Existing motion overrides survive the upgrade
 @e2e exclude Upgrade step, covered by PHPUnit on the repair step

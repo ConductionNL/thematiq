@@ -2863,6 +2863,23 @@
 		}
 
 		/**
+		 * What the note above the token rows says about Nextcloud's base tokens.
+		 *
+		 * @return {string} The note.
+		 */
+		function baseLockText() {
+			return baseTokensUnlocked === true
+				? t(
+						'thematiq',
+						"Nextcloud's base tokens are open: a change to one reaches every page, not one component.",
+					)
+				: t(
+						'thematiq',
+						"Nextcloud's base tokens, the greyed-out rows, are locked: a change to one reaches every page, not one component.",
+					)
+		}
+
+		/**
 		 * Warn before the base tokens are unlocked.
 		 *
 		 * @param {Function} proceed Called when the admin confirms.
@@ -2942,23 +2959,6 @@
 				+ html
 				+ '</div>'
 			)
-		}
-
-		/**
-		 * What the note above the token rows says about Nextcloud's base tokens.
-		 *
-		 * @return {string} The note.
-		 */
-		function baseLockText() {
-			return baseTokensUnlocked === true
-				? t(
-						'thematiq',
-						"Nextcloud's base tokens are open: a change to one reaches every page, not one component.",
-					)
-				: t(
-						'thematiq',
-						"Nextcloud's base tokens, the greyed-out rows, are locked: a change to one reaches every page, not one component.",
-					)
 		}
 
 		/**
@@ -3699,22 +3699,131 @@
 			)
 		}
 
+		/** The motion tokens the preview plays, each on a track of its own. */
+		var MOTION_TRACKS = [
+			{ token: '--animation-quick', fallback: '100ms' },
+			{ token: '--animation-slow', fallback: '300ms' },
+		]
+
+		/** How much slower than real the preview plays, so the eye can follow it. */
+		var MOTION_SLOWDOWN = 5
+
 		/**
-		 * The motion preview: a block that moves with the chosen duration and easing,
-		 * and stays still, showing the values as text, under reduced motion.
+		 * The motion preview: a block per duration (Animation fast and Animation slow) that
+		 * moves with it and the chosen easing, and stays still, showing the values as text,
+		 * under reduced motion.
 		 *
 		 * @return {string} HTML.
 		 */
 		function buildMotionPreview() {
+			var tracks = MOTION_TRACKS.map(function (track) {
+				var meta = tokenMeta(track.token)
+				return (
+					'<span class="nldesign-motion-lane">'
+					+ '<span class="nldesign-motion-label">'
+					+ escapeHtml(meta !== undefined ? meta.label : track.token)
+					+ '</span>'
+					+ '<span class="nldesign-motion-track" aria-hidden="true"><span class="nldesign-motion-block" data-token="'
+					+ escapeHtml(track.token)
+					+ '"></span></span>'
+					+ '</span>'
+				)
+			}).join('')
 			return (
 				'<div class="nldesign-motion-preview">'
 				+ '<button type="button" class="nldesign-btn nldesign-btn--small nldesign-motion-play">'
 				+ escapeHtml(t('thematiq', 'Preview motion'))
 				+ '</button>'
-				+ '<span class="nldesign-motion-track" aria-hidden="true"><span class="nldesign-motion-block"></span></span>'
+				+ '<span class="nldesign-motion-lanes">'
+				+ tracks
+				+ '</span>'
 				+ '<span class="nldesign-motion-readout" role="status" aria-live="polite"></span>'
 				+ '</div>'
 			)
+		}
+
+		/**
+		 * A duration token's value in milliseconds, or null when it is not a plain duration.
+		 *
+		 * @param {string} value The value, such as `100ms` or `0.3s`.
+		 * @return {number|null} The milliseconds.
+		 */
+		function motionMs(value) {
+			var match = /^(\d+(?:\.\d+)?|\.\d+)(ms|s)$/.exec(
+				String(value || '').trim(),
+			)
+			if (match === null) {
+				return null
+			}
+			var number = parseFloat(match[1])
+			return match[2] === 's' ? number * 1000 : number
+		}
+
+		/**
+		 * Play the motion preview: every track there and back twice, slowed down so it can
+		 * be followed, with the real values in the readout. Under reduced motion nothing
+		 * moves and the readout still gives the values.
+		 *
+		 * @param {HTMLElement} preview The preview.
+		 * @return {void}
+		 */
+		function playMotionPreview(preview) {
+			var easing = tokenEditorState['--nldesign-animation-easing']
+			var curve = (easing && easing.current) || 'ease'
+			var durations = MOTION_TRACKS.map(function (track) {
+				var state = tokenEditorState[track.token]
+				return (state && state.current) || track.fallback
+			})
+			var reduced =
+				typeof window.matchMedia === 'function'
+				&& window.matchMedia('(prefers-reduced-motion: reduce)').matches
+			var text = t(
+				'thematiq',
+				'Animation fast {fast}, Animation slow {slow}, easing {easing}.',
+				{ fast: durations[0], slow: durations[1], easing: curve },
+			)
+			if (reduced === false) {
+				text +=
+					' '
+					+ t(
+						'thematiq',
+						'Played {factor} times slower than real, there and back twice.',
+						{ factor: MOTION_SLOWDOWN },
+					)
+			}
+			preview.querySelector('.nldesign-motion-readout').textContent = text
+			if (reduced === true) {
+				return
+			}
+			MOTION_TRACKS.forEach(function (track, index) {
+				var block = preview.querySelector(
+					'.nldesign-motion-block[data-token="' + track.token + '"]',
+				)
+				var ms = motionMs(durations[index])
+				if (
+					block === null
+					|| ms === null
+					|| typeof block.animate !== 'function'
+				) {
+					return
+				}
+				try {
+					block.animate(
+						[
+							{ transform: 'translateX(0)' },
+							{ transform: 'translateX(144px)' },
+						],
+						{
+							duration: ms * MOTION_SLOWDOWN,
+							easing: curve,
+							iterations: 4,
+							direction: 'alternate',
+						},
+					)
+				} catch (error) {
+					// An easing the browser does not take: the readout still says what it is.
+				}
+			})
 		}
 
 		/**
@@ -3957,33 +4066,7 @@
 				.querySelectorAll('.nldesign-motion-play')
 				.forEach(function (btn) {
 					btn.addEventListener('click', function () {
-						var preview = btn.parentNode
-						var block = preview.querySelector('.nldesign-motion-block')
-						var readout = preview.querySelector(
-							'.nldesign-motion-readout',
-						)
-						var quick = tokenEditorState['--animation-quick']
-						var easing = tokenEditorState['--nldesign-animation-easing']
-						var duration = (quick && quick.current) || '100ms'
-						var curve = (easing && easing.current) || 'ease'
-						var reduced =
-							typeof window.matchMedia === 'function'
-							&& window.matchMedia('(prefers-reduced-motion: reduce)')
-								.matches
-						readout.textContent = t(
-							'thematiq',
-							'Duration {duration}, easing {easing}.',
-							{
-								duration: duration,
-								easing: curve,
-							},
-						)
-						if (reduced) {
-							return
-						}
-						block.style.transition =
-							'transform ' + duration + ' ' + curve
-						block.classList.toggle('nldesign-motion-block--moved')
+						playMotionPreview(btn.parentNode)
 					})
 				})
 		}

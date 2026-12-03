@@ -177,7 +177,7 @@ The theme colours Nextcloud varies per theme, such as the search highlight, and 
 
 **Animation easing** picks the curve: `linear`, `ease`, `ease-in`, `ease-out`, `ease-in-out`, or **Custom curve**. A custom curve takes four numbers, as in `cubic-bezier(0.2, 0, 0, 1)`. Both x values must lie between 0 and 1. A set that does not declare an easing uses `ease`.
 
-**Preview motion** moves a block with the speed and curve you chose. When your system asks for reduced motion, the block stays still and the preview shows the values as text. Reduced motion always wins over the speeds you set here.
+**Preview motion** moves a block for Animation fast and one for Animation slow with the curve you chose, there and back twice and five times slower than real, so you can follow it; the line under it gives the real durations. When your system asks for reduced motion, the block stays still and the preview shows the values as text. Reduced motion always wins over the speeds you set here.
 
 ### Values the editor refuses
 
