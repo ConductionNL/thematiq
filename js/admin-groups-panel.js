@@ -3,8 +3,9 @@
  * at #groups. js/admin.js loads, edits and saves the mapping and sends the rows
  * as `thematiq:group-theming` whenever it draws them; this script writes the
  * counts in the header, above the delegated card and in the aside, names the
- * default token set, writes the latest group theme change from the log
- * (`thematiq:audit-rendered`) into the Last change card and gives the header
+ * default token set, writes the latest group theme change from the log (read
+ * when the panel opens or the mapping is redrawn, and from
+ * `thematiq:audit-rendered`) into the Last change card and gives the header
  * its Add connection button.
  *
  * SPDX-License-Identifier: EUPL-1.2
@@ -225,16 +226,58 @@
 		)
 	}
 
-	document.addEventListener('thematiq:audit-rendered', function (event) {
-		var entries =
-			event.detail && Array.isArray(event.detail.entries) === true
-				? event.detail.entries
-				: []
+	/**
+	 * Write the latest group theme change of the log, newest first, into the
+	 * Last change card; without one the card keeps its text.
+	 *
+	 * @param {Array<object>} entries The log entries.
+	 * @return {void}
+	 */
+	function showLastChange(entries) {
 		var latest = entries.filter(isGroupChange)[0]
 		var card = document.querySelector('.thematiq-groups-panel__last-change')
 		if (card !== null && latest !== undefined) {
 			card.textContent = lastChange(latest)
 		}
+	}
+
+	var lastChangeTimer = null
+
+	/**
+	 * Read the log for the Last change card, so it does not wait for the
+	 * Changes tab; calls close together read it once.
+	 *
+	 * @return {void}
+	 */
+	function loadLastChange() {
+		if (typeof window.fetch !== 'function' || window.OC === undefined) {
+			return
+		}
+		clearTimeout(lastChangeTimer)
+		lastChangeTimer = setTimeout(function () {
+			window
+				.fetch(
+					window.OC.generateUrl('/apps/thematiq/settings/audit?limit=200'),
+					{ headers: { requesttoken: window.OC.requestToken } },
+				)
+				.then(function (response) {
+					return response.json()
+				})
+				.then(function (data) {
+					showLastChange((data && data.entries) || [])
+				})
+				.catch(function (err) {
+					console.error('Error loading the last group theme change:', err)
+				})
+		}, 300)
+	}
+
+	document.addEventListener('thematiq:audit-rendered', function (event) {
+		showLastChange(
+			event.detail && Array.isArray(event.detail.entries) === true
+				? event.detail.entries
+				: [],
+		)
 	})
 
 	document.addEventListener('thematiq:group-theming', function (event) {
@@ -246,6 +289,8 @@
 					})
 				: []
 		render()
+		// The mapping is redrawn after it is loaded and after a save.
+		loadLastChange()
 	})
 	document.addEventListener('change', function (event) {
 		if (
@@ -262,7 +307,10 @@
 			crumb: tr('Groups'),
 			intro: line,
 			actions: actions,
-			onOpen: render,
+			onOpen: function () {
+				render()
+				loadLastChange()
+			},
 		})
 	}
 })()
