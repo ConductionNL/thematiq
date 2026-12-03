@@ -1380,14 +1380,19 @@ body[data-themes*='dark'] #launchpad-app .launchpad-container[style*='--launchpa
    and up under the header bar, and its padding brings the text back to the
    board's 1216px column (12px inside launchpad's 1240px one). The window
    clips the overhang so no sideways scroll appears. Launchpad's title widget
-   with figures draws the same band. */
+   with figures draws the same band. The rise (11px) starts the band at the
+   header bar's bottom edge (75px), not hidden 17px under it; the content box
+   keeps its top, as the padding rises with it. The band ends
+   `--lp-cell-end-trim` before the grid cell (launchpad's title option
+   `cellEndTrim`, none when left out), so it need not be whole grid rows
+   (kvk/LpStart: 263.6px over four 68px rows). */
 #launchpad-app .launchpad-container .grid-stack-item:has(.cn-header-widget--with-figures, .lp-title-widget__figures) {
-	--kvk-band-rise: 28px;
+	--kvk-band-rise: 11px;
 	--kvk-band-bleed: calc(50vw - 50%);
 }
 
 #launchpad-app .launchpad-container .grid-stack-item:has(.cn-header-widget--with-figures, .lp-title-widget__figures) > .grid-stack-item-content {
-	inset: calc(-1 * var(--kvk-band-rise)) calc(-1 * var(--kvk-band-bleed)) 0 !important;
+	inset: calc(-1 * var(--kvk-band-rise)) calc(-1 * var(--kvk-band-bleed)) var(--lp-cell-end-trim, 0) !important;
 	padding: var(--kvk-band-rise) calc(var(--kvk-band-bleed) + 4px) 0 !important;
 	background: var(--kvk-basis-color-accent-1-bg-subtle) !important;
 	border: 0 !important;

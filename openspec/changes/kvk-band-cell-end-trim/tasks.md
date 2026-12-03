@@ -1,0 +1,3 @@
+- [x] kvk.css: band rise 11px, bottom inset var(--lp-cell-end-trim, 0)
+- [x] vitest kvkBandCellEndTrim.spec.js
+- [ ] re-measure kvk/LpStart and kvk/LpTeamLead
