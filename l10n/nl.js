@@ -2492,7 +2492,13 @@ OC.L10N.register(
         "What users may change in their app menu": "Wat gebruikers in hun app-menu mogen aanpassen",
         "Starts on the next run": "Start zodra de achtergrondtaak draait",
         "The start must be in the future.": "De start moet in de toekomst liggen.",
-        "{count} scheduled, the next starts on the next run": "{count} gepland, de volgende start zodra de achtergrondtaak draait"
+        "{count} scheduled, the next starts on the next run": "{count} gepland, de volgende start zodra de achtergrondtaak draait",
+        "No file was uploaded.": "Er is geen bestand geüpload.",
+        "Only .json files are accepted.": "Alleen .json-bestanden worden geaccepteerd.",
+        "The file is larger than 256 KB.": "Het bestand is groter dan 256 KB.",
+        "The uploaded file could not be read.": "Het geüploade bestand kon niet worden gelezen.",
+        "The uploaded file does not contain valid JSON.": "Het geüploade bestand bevat geen geldige JSON.",
+        "This value is too long.": "Deze waarde is te lang."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -2513,7 +2513,13 @@
         "What users may change in their app menu": "What users may change in their app menu",
         "Starts on the next run": "Starts on the next run",
         "The start must be in the future.": "The start must be in the future.",
-        "{count} scheduled, the next starts on the next run": "{count} scheduled, the next starts on the next run"
+        "{count} scheduled, the next starts on the next run": "{count} scheduled, the next starts on the next run",
+        "No file was uploaded.": "No file was uploaded.",
+        "Only .json files are accepted.": "Only .json files are accepted.",
+        "The file is larger than 256 KB.": "The file is larger than 256 KB.",
+        "The uploaded file could not be read.": "The uploaded file could not be read.",
+        "The uploaded file does not contain valid JSON.": "The uploaded file does not contain valid JSON.",
+        "This value is too long.": "This value is too long."
     },
     "plurals": {}
 }

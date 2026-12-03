@@ -10915,13 +10915,65 @@
 			)
 		}
 
-		function showConfigBundleResult(message) {
+		/**
+		 * The outcome of an upload, drawn as a success or as an error (#2577).
+		 *
+		 * @param {string} message The line.
+		 * @param {string} kind 'success' or 'error'.
+		 * @return {void}
+		 */
+		function showConfigBundleResult(message, kind) {
 			var resultEl = document.getElementById('nldesign-config-bundle-result')
 			if (resultEl === null) {
 				return
 			}
 			resultEl.textContent = message
+			resultEl.classList.toggle(
+				'nldesign-import-result--success',
+				kind === 'success',
+			)
+			resultEl.classList.toggle(
+				'nldesign-import-result--error',
+				kind === 'error',
+			)
 			resultEl.style.display = 'block'
+		}
+
+		/**
+		 * Why an upload was refused: the server's reason for the file itself,
+		 * or each refused section.
+		 *
+		 * @param {object} data The answer.
+		 * @return {string} The reasons, or '' when the answer gives none.
+		 */
+		function configBundleFailure(data) {
+			var envelope = {
+				'No file uploaded': t('thematiq', 'No file was uploaded.'),
+				'File exceeds the 256 KB size limit': t(
+					'thematiq',
+					'The file is larger than 256 KB.',
+				),
+				'Only .json files are accepted': t(
+					'thematiq',
+					'Only .json files are accepted.',
+				),
+				'Could not read the uploaded file': t(
+					'thematiq',
+					'The uploaded file could not be read.',
+				),
+				'The uploaded file does not contain valid JSON': t(
+					'thematiq',
+					'The uploaded file does not contain valid JSON.',
+				),
+			}
+			if (data && typeof data.error === 'string' && data.error !== '') {
+				return envelope[data.error] || data.error
+			}
+			return ((data && data.errors) || [])
+				.map(function (e) {
+					return '[' + (e.section || 'unknown') + '] ' + (e.message || '')
+				})
+				.join('; ')
 		}
 
 		function uploadConfigBundle(file) {
@@ -10945,6 +10997,7 @@
 								'thematiq',
 								'Configuration imported successfully. Reloading…',
 							),
+							'success',
 						)
 						notify(t('thematiq', 'Configuration imported successfully.'))
 						window.setTimeout(function () {
@@ -10953,22 +11006,20 @@
 						return
 					}
 
-					var errors = (result.data && result.data.errors) || []
-					var lines = errors.map(function (e) {
-						return (
-							'[' + (e.section || 'unknown') + '] ' + (e.message || '')
-						)
-					})
+					var reason = configBundleFailure(result.data)
 					showConfigBundleResult(
-						t('thematiq', 'Import failed — nothing was applied:')
-							+ ' '
-							+ lines.join('; '),
+						reason !== ''
+							? t('thematiq', 'Import failed — nothing was applied:')
+									+ ' '
+									+ reason
+							: t('thematiq', 'Import failed.'),
+						'error',
 					)
 					notify(t('thematiq', 'Configuration import failed.'))
 				})
 				.catch(function (err) {
 					console.error('Error importing configuration bundle:', err)
-					showConfigBundleResult(t('thematiq', 'Import failed.'))
+					showConfigBundleResult(t('thematiq', 'Import failed.'), 'error')
 					notify(t('thematiq', 'Configuration import failed.'))
 				})
 		}
@@ -11177,12 +11228,25 @@
 					}
 
 					if (data && data.error === 'invalid_footer') {
-						notify(
-							t(
-								'thematiq',
-								'Invalid footer URL — use an http:// or https:// address.',
-							),
-						)
+						// The refused field, marked with the reason under it (#2601).
+						var footerFields = {
+							orgName: orgInput,
+							accessibilityUrl: a11yInput,
+							privacyUrl: privacyInput,
+						}
+						var refused = footerFields[data.field] || null
+						var reason = /length/.test(String(data.message || ''))
+							? t('thematiq', 'This value is too long.')
+							: t(
+									'thematiq',
+									'Invalid footer URL — use an http:// or https:// address.',
+								)
+						if (refused !== null && window.ThematiqFieldError) {
+							window.ThematiqFieldError.show(refused, reason)
+							refused.focus()
+							return
+						}
+						notify(reason)
 						return
 					}
 
