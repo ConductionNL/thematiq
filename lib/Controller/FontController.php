@@ -37,6 +37,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\IL10N;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
@@ -83,12 +84,14 @@ class FontController extends Controller {
 	 * @param IRequest $request The request object.
 	 * @param FontService $service The font storage/lifecycle service.
 	 * @param IL10N $l The localization service.
+	 * @param LoggerInterface $logger Logs why an upload was refused.
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
 		FontService $service,
 		IL10N $l,
+		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 		$this->service = $service;
@@ -163,6 +166,7 @@ class FontController extends Controller {
 				reportedSize: $upload->reportedSize
 			);
 		} catch (FontFormatException $e) {
+			$this->logger->info($e->getMessage(), ['app' => 'thematiq']);
 			return new JSONResponse(['error' => $this->l->t('This file is not a WOFF2 font. Convert the font to WOFF2 and try again.')], 422);
 		} catch (RuntimeException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], $this->errorStatus(exception: $e, fallback: 500));

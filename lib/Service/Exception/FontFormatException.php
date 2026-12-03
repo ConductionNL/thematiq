@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service\Exception;
 
+use RuntimeException;
+
 /**
  * Thrown when an uploaded file is not a WOFF2 font. The message names the
  * failed check for the log; the upload endpoint answers the administrator with
@@ -27,5 +29,5 @@ namespace OCA\Thematiq\Service\Exception;
  *
  * @spec openspec/specs/custom-fonts/spec.md
  */
-class FontFormatException extends \RuntimeException {
+class FontFormatException extends RuntimeException {
 }//end class
