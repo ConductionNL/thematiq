@@ -224,8 +224,8 @@ version in the log. On, Apply MUST apply the set to Nextcloud's theme through th
 `core_theming_follows_set` `1`. While it is `1`, every later change of the instance's set (the settings
 page, `occ thematiq:theme:set`, a planned switch) MUST also apply the new set to Nextcloud's theme. Off,
 Apply MUST leave Nextcloud's theme as it is and store `0`. With Nextcloud default chosen as house style
-the step MUST be skipped: it stays in the step bar, drawn as skipped, so the wizard counts six steps from
-the welcome on and the total does not change while the administrator chooses a set, and Next and Back
+the step MUST be skipped: it stays in the step bar, labelled "Nextcloud theme, skipped" with a dashed
+circle, so the wizard counts six steps from the welcome on and the total does not change while the administrator chooses a set, and Next and Back
 pass over it. The house style step's summary MUST say the step is skipped.
 
 Board: TqSetupTheming.
@@ -245,7 +245,7 @@ Board: TqSetupTheming.
 - GIVEN the wizard opens on an instance with no house style, so Nextcloud default is chosen
 - THEN the eyebrow MUST read "Set up Thematiq, step 1 of 6"
 - WHEN the administrator keeps Nextcloud default and presses Next on the house style step
-- THEN the login page step MUST open as step 4 of 6, and the Nextcloud theme step MUST show as skipped in the step bar
+- THEN the login page step MUST open as step 4 of 6, and the Nextcloud theme step MUST read "Nextcloud theme, skipped" in the step bar
 - WHEN they choose a set instead
 - THEN the total MUST stay 6
 

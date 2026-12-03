@@ -115,11 +115,11 @@
 /* The connectors give way first, so a label only wraps once they are at their narrowest. */
 .cn-dialog-board:has(.tq-setup__step) .cn-stepper--board .cn-stepper__connector { flex-shrink: 100; }
 
-/* Nextcloud default passes over the Nextcloud theme step: it stays in the rail, drawn as skipped (a
- * dashed circle, the label struck through) and without the "completed" a finished step announces. */
+/* Nextcloud default passes over the Nextcloud theme step: it stays in the rail, labelled "skipped"
+ * (src/setupWizard.js), drawn with a dashed circle and without the "completed" a finished step announces. */
 .cn-dialog-board:has(.tq-setup__step[data-tq-theme-skipped]) .cn-stepper__item[data-step-id="nextcloud-theme"] .cn-stepper__dot { border: 2px dashed var(--color-border-dark); background: transparent; color: var(--color-text-maxcontrast); }
 .cn-dialog-board:has(.tq-setup__step[data-tq-theme-skipped]) .cn-stepper__item[data-step-id="nextcloud-theme"] .cn-stepper__check { display: none; }
-.cn-dialog-board:has(.tq-setup__step[data-tq-theme-skipped]) .cn-stepper__item[data-step-id="nextcloud-theme"] .cn-stepper__label { color: var(--color-text-maxcontrast); text-decoration: line-through; }
+.cn-dialog-board:has(.tq-setup__step[data-tq-theme-skipped]) .cn-stepper__item[data-step-id="nextcloud-theme"] .cn-stepper__label { color: var(--color-text-maxcontrast); }
 .cn-dialog-board:has(.tq-setup__step[data-tq-theme-skipped]) .cn-stepper__item[data-step-id="nextcloud-theme"] .cn-stepper__sr { display: none; }
 
 /* TqSetupDone: Close beside the walkthrough, no Back after Apply, the chevron after the label. */

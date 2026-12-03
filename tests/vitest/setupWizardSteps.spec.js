@@ -422,8 +422,13 @@ describe('the setup wizard steps', () => {
 			'apps-menu',
 			'done',
 		])
+		const themeLabel = () =>
+			vm.render().props.steps.find((step) => step.id === 'nextcloud-theme')
+				.label
+		expect(themeLabel()).toBe('Nextcloud theme, skipped')
 		vm.state.choices.tokenSet = 'zuiddrecht'
 		expect(vm.render().props.steps).toHaveLength(6)
+		expect(themeLabel()).toBe('Nextcloud theme')
 		const welcome = texts(vm.welcome()).join(' ')
 		expect(welcome).toContain('a few short steps')
 		expect(welcome).not.toMatch(/five|six/)

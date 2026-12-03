@@ -89,7 +89,8 @@ describe('the setup wizard stylesheet', () => {
 		const item =
 			'.cn-dialog-board:has(.tq-setup__step[data-tq-theme-skipped]) .cn-stepper__item[data-step-id="nextcloud-theme"]'
 		expect(rule(item + ' .cn-stepper__dot')).toContain('dashed')
-		expect(rule(item + ' .cn-stepper__label')).toContain('line-through')
+		// The label itself says "skipped" (setupWizardSteps.spec.js); no strike-through.
+		expect(rule(item + ' .cn-stepper__label')).not.toContain('line-through')
 		expect(rule(item + ' .cn-stepper__sr')).toContain('display: none')
 	})
 })

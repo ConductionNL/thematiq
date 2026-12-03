@@ -267,7 +267,8 @@ export const SetupWizard = {
 		steps() {
 			return STEP_IDS.map((id) => ({
 				id,
-				label: RAIL[id](),
+				// The label carries the skipped state, so screen readers hear it as well.
+				label: id === 'nextcloud-theme' && themeStepSkipped(this.state.choices) ? t(APP_ID, 'Nextcloud theme, skipped') : RAIL[id](),
 				cancelLabel: t(APP_ID, 'Later'),
 				submitLabel: id === 'done' && this.offersWalkthrough ? t(APP_ID, 'Start the apps menu walkthrough') : t(APP_ID, 'Close'),
 			}))
