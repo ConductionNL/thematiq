@@ -228,23 +228,21 @@
 		}
 
 		/**
-		 * Save the follow setting.
+		 * Post to one of thematiq's core theming endpoints.
 		 *
-		 * @param {boolean} follows Whether Nextcloud's theme follows the set.
+		 * @param {string} path The endpoint under /apps/thematiq/settings.
+		 * @param {object} body The fields.
 		 * @return {Promise<object>} The response.
 		 */
-		function setFollows(follows) {
-			return fetch(
-				OC.generateUrl('/apps/thematiq/settings/core-theming-follows'),
-				{
-					method: 'POST',
-					headers: {
-						requesttoken: OC.requestToken,
-						'Content-Type': 'application/json',
-					},
-					body: JSON.stringify({ follows: follows }),
+		function post(path, body) {
+			return fetch(OC.generateUrl('/apps/thematiq/settings' + path), {
+				method: 'POST',
+				headers: {
+					requesttoken: OC.requestToken,
+					'Content-Type': 'application/json',
 				},
-			).then(function (response) {
+				body: JSON.stringify(body),
+			}).then(function (response) {
 				return response.json().then(function (data) {
 					if (!response.ok || data.status !== 'ok') {
 						throw new Error(String(data.error || response.status))
@@ -252,6 +250,16 @@
 					return data
 				})
 			})
+		}
+
+		/**
+		 * Save the follow setting.
+		 *
+		 * @param {boolean} follows Whether Nextcloud's theme follows the set.
+		 * @return {Promise<object>} The response.
+		 */
+		function setFollows(follows) {
+			return post('/core-theming-follows', { follows: follows })
 		}
 
 		/**
@@ -274,7 +282,8 @@
 		if (updateNow !== null) {
 			updateNow.addEventListener('click', function () {
 				say(status, t('thematiq', 'Updating the Nextcloud theme…'))
-				busy(setFollows(true))
+				// Once: the switch keeps the value the administrator chose.
+				busy(post('/core-theming-apply', {}))
 			})
 		}
 		if (backToStandard !== null) {

@@ -862,7 +862,7 @@ validation and messages apply. **Colours and images** MUST carry the same "Keep 
 in line with the set" switch as General (one setting, both switches show it), the facts its board
 lists (primary colour, background colour, logo, background and login image, favicon) as Nextcloud
 holds them now, "Update the Nextcloud theme now", which applies the active set to Nextcloud's theme
-at once, and "Back to standard Nextcloud", which turns the switch off and puts Nextcloud's own
+at once (`POST /apps/thematiq/settings/core-theming-apply`) and leaves the switch as it is, and "Back to standard Nextcloud", which turns the switch off and puts Nextcloud's own
 colours and images back; name and links stay.
 
 #### Scenario: The tab opens on the cards
@@ -870,6 +870,13 @@ colours and images back; name and links stay.
 - GIVEN the seeded instance of tests/compdiff/seed.sh
 - WHEN compdiff measures the TqAdminNameColourLogo row of tests/compdiff/admin-boards.tsv
 - THEN Name and links and Colours and images MUST pair with their board with no flag
+
+#### Scenario: Updating the Nextcloud theme once
+@e2e exclude covered by SettingsControllerTest, ActiveTokenSetServiceTest and tests/vitest/admin-core-theming-update-now.spec.js
+- GIVEN "Keep the Nextcloud theme in line with the set" is off
+- WHEN the administrator presses "Update the Nextcloud theme now"
+- THEN the active set MUST be applied to Nextcloud's theme
+- AND the switch MUST still be off after the page reloads, with no `toggle_changed` line in the log
 
 #### Scenario: Saving a link
 - GIVEN an administrator on `/settings/admin/theming#nextcloud`
