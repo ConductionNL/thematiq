@@ -4476,10 +4476,18 @@ html[data-thematiq-open-panel]
 	color: var(--color-main-text);
 }
 
+/* One width for every row, whatever the label: a wider pill wraps instead of
+   pushing the colour code out of its column. */
 #nldesign-settings .thematiq-panel .thematiq-set-panel__verdict {
 	display: flex;
-	flex: 0 0 150px;
+	flex: 0 0 200px;
 	justify-content: flex-end;
+	min-width: 0;
+}
+
+#nldesign-settings .thematiq-panel .thematiq-set-panel__verdict .thematiq-set-panel__pill {
+	text-align: end;
+	white-space: normal;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-set-panel__pill,
