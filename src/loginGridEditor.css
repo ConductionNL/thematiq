@@ -146,18 +146,6 @@
 	resize: vertical;
 }
 
-/* The page's date fields, as css/admin-dialog.css draws them. */
-.thematiq-login-editor .thematiq-login-editor__widget input[type='date'] {
-	height: 40px;
-	min-height: 40px;
-	padding: 0 10px;
-	border: 1px solid var(--color-border-maxcontrast);
-	border-radius: 8px;
-	background: var(--color-main-background);
-	color: var(--color-main-text);
-	font-size: 15px;
-}
-
 .thematiq-login-editor__list > .button,
 .thematiq-login-editor__widget > .thematiq-login-editor__remove {
 	justify-self: start;

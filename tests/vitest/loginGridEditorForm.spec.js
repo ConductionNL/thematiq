@@ -201,12 +201,8 @@ describe('login grid editor form', () => {
 		)
 	})
 
-	it("draws the date fields as the page's other date fields", () => {
-		const date = /input\[type='date'\]\s*\{([^}]*)\}/.exec(css)[1]
-		expect(date).toMatch(/height:\s*40px;/)
-		expect(date).toMatch(
-			/border:\s*1px solid var\(--color-border-maxcontrast\);/,
-		)
-		expect(date).toMatch(/border-radius:\s*8px;/)
+	it("gives the date fields the editor's other inputs' look, only at column width", () => {
+		// No rule of their own: Nextcloud's input look, and the width rule above.
+		expect(css).not.toMatch(/type=['"]?date/)
 	})
 })
