@@ -235,5 +235,8 @@ describe('admin.js scheduled switch refusals', () => {
 		const pills = document.querySelectorAll('.thematiq-switches-panel__status')
 		expect(pills[0].textContent).toBe('Starts on the next run')
 		expect(pills[1].textContent).toBe('Scheduled')
+		expect($('nldesign-scheduled-status').textContent).toMatch(
+			/^From the next run: .+, until you switch back\.$/,
+		)
 	})
 })

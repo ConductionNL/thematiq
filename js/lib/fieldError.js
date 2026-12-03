@@ -23,6 +23,9 @@
 })(typeof window !== 'undefined' ? window : this, function () {
 	'use strict'
 
+	// The handler that clears each field's error, so it is added once and removed with it.
+	var clearers = new WeakMap()
+
 	/**
 	 * The id of a field's message element.
 	 *
@@ -57,6 +60,12 @@
 	function clear(field) {
 		if (!field) {
 			return
+		}
+		var clearer = clearers.get(field)
+		if (clearer !== undefined) {
+			field.removeEventListener('input', clearer)
+			field.removeEventListener('change', clearer)
+			clearers.delete(field)
 		}
 		var message = field.ownerDocument.getElementById(messageId(field))
 		if (message !== null) {
@@ -96,9 +105,8 @@
 		)
 		var done = function () {
 			clear(field)
-			field.removeEventListener('input', done)
-			field.removeEventListener('change', done)
 		}
+		clearers.set(field, done)
 		field.addEventListener('input', done)
 		field.addEventListener('change', done)
 	}

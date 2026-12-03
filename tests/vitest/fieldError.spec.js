@@ -11,7 +11,7 @@
  * @spec openspec/specs/admin-settings/spec.md
  */
 
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import fieldError from '../../js/lib/fieldError.js'
 
 describe('the error state of a field', () => {
@@ -57,6 +57,17 @@ describe('the error state of a field', () => {
 		expect(field.hasAttribute('aria-invalid')).toBe(false)
 		expect(document.getElementById('end-error')).toBeNull()
 		expect(field.getAttribute('aria-describedby')).toBe('end-hint')
+	})
+
+	it('keeps one clearing handler per field, however often the error is shown', () => {
+		const added = vi.spyOn(field, 'addEventListener')
+		const removed = vi.spyOn(field, 'removeEventListener')
+		fieldError.show(field, 'First')
+		fieldError.show(field, 'Second')
+		fieldError.clear(field)
+
+		expect(added).toHaveBeenCalledTimes(4)
+		expect(removed).toHaveBeenCalledTimes(4)
 	})
 
 	it('leaves no aria-describedby behind on a field that had none', () => {

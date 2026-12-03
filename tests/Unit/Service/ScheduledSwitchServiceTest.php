@@ -313,8 +313,9 @@ class ScheduledSwitchServiceTest extends TestCase {
 			$this->service->create(plan: new SwitchPlan(tokenSet: 'koningsdag-oranje', window: new SwitchWindow(startAt: '2027-04-19T08:00:00Z', endAt: '2027-04-20T12:00:00Z')), createdBy: 'admin');
 			$this->fail(message: 'A window that ended was accepted.');
 		} catch (ScheduledSwitchException $e) {
-			$this->assertStringContainsString(needle: 'end must be in the future', haystack: $e->getMessage());
-			$this->assertSame(expected: 'endAt', actual: $e->getField());
+			// The start is checked first, so a window entirely in the past is marked on Start.
+			$this->assertSame(expected: 'The start must be in the future.', actual: $e->getMessage());
+			$this->assertSame(expected: 'startAt', actual: $e->getField());
 		}
 
 		$this->assertSame(expected: [], actual: $this->service->list());

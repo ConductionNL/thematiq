@@ -10430,10 +10430,30 @@
 					set: tokenSetName(next.tokenSet),
 					current: tokenSetName(status.activeTokenSet),
 				}
+				// A start that passed waits for the background job (#2575).
+				var due = new Date(next.startAt) <= new Date()
 				if (!next.endAt) {
+					if (due) {
+						return t(
+							'thematiq',
+							'From the next run: {set}, until you switch back.',
+							vars,
+							undefined,
+							{ escape: false },
+						)
+					}
 					return t('thematiq', 'From {start}: {set}, until you switch back.', vars, undefined, { escape: false })
 				}
 				vars.end = day(next.endAt)
+				if (due) {
+					return t(
+						'thematiq',
+						'After the switch on the next run: {set} until {end}, then {current} again.',
+						vars,
+						undefined,
+						{ escape: false },
+					)
+				}
 				return t(
 					'thematiq',
 					'After the switch of {start}: {set} until {end}, then {current} again.',
@@ -10804,7 +10824,9 @@
 					notify(message)
 					return
 				}
-				var input = fields[field] || null
+				var input = Object.prototype.hasOwnProperty.call(fields, field)
+					? fields[field]
+					: null
 				if (input === null) {
 					fieldError.showAt(formError, message)
 					return
@@ -10967,7 +10989,9 @@
 				),
 			}
 			if (data && typeof data.error === 'string' && data.error !== '') {
-				return envelope[data.error] || data.error
+				return Object.prototype.hasOwnProperty.call(envelope, data.error)
+					? envelope[data.error]
+					: data.error
 			}
 			return ((data && data.errors) || [])
 				.map(function (e) {
@@ -11234,7 +11258,12 @@
 							accessibilityUrl: a11yInput,
 							privacyUrl: privacyInput,
 						}
-						var refused = footerFields[data.field] || null
+						var refused = Object.prototype.hasOwnProperty.call(
+							footerFields,
+							data.field,
+						)
+							? footerFields[data.field]
+							: null
 						var reason = /length/.test(String(data.message || ''))
 							? t('thematiq', 'This value is too long.')
 							: t(

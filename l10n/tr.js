@@ -2502,7 +2502,9 @@ OC.L10N.register(
         "The file is larger than 256 KB.": "The file is larger than 256 KB.",
         "The uploaded file could not be read.": "The uploaded file could not be read.",
         "The uploaded file does not contain valid JSON.": "The uploaded file does not contain valid JSON.",
-        "This value is too long.": "This value is too long."
+        "This value is too long.": "This value is too long.",
+        "After the switch on the next run: {set} until {end}, then {current} again.": "After the switch on the next run: {set} until {end}, then {current} again.",
+        "From the next run: {set}, until you switch back.": "From the next run: {set}, until you switch back."
     },
     "nplurals=2; plural=(n != 1);"
 )

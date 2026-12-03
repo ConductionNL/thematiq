@@ -6,7 +6,7 @@ An administrator plans a token set switch for a date, optionally with an end dat
 ## Requirements
 ### Requirement: An administrator plans a switch
 
-Settings > Administration > Theming MUST let an administrator plan a switch to any available token set at a start date and time, with an optional end date and time. The app MUST refuse a planned switch whose token set does not exist, whose start lies before the current minute, whose end is not after its start or has passed, or whose window overlaps another planned switch, and MUST say why: at the field the reason is about (`aria-invalid` and the message under the field), or at the form for an overlap, and never as a code or a token set id.
+Settings > Administration > Theming MUST let an administrator plan a switch to any available token set at a start date and time, with an optional end date and time. The app MUST refuse a planned switch whose token set does not exist, whose start lies before the current minute, whose end is not after its start or has passed, or whose window overlaps another planned switch, and MUST say why: at the field the reason is about (`aria-invalid` and the message under the field), or at the form for an overlap, and never as a code, nor a known token set by its id.
 
 #### Scenario: An administrator plans a campaign look
 

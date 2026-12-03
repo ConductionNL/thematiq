@@ -38,7 +38,7 @@ final class PlannedSwitches {
 	 *
 	 * @param ScheduledSwitchStore $store The stored plans.
 	 * @param IL10N $l10n The translator.
-	 * @param Closure|null $setName The display name of a token set by id; the id when absent.
+	 * @param (Closure(string): string)|null $setName The display name of a token set by id; the id when absent.
 	 */
 	public function __construct(
 		private readonly ScheduledSwitchStore $store,
@@ -62,8 +62,9 @@ final class PlannedSwitches {
 	 */
 	public function window(SwitchWindow $window, int $now): SwitchWindow {
 		$utc = $this->parsed(window: $window);
-		$this->assertEndIsAhead(window: $utc, now: $now);
+		$this->assertEndAfterStart(window: $utc);
 		$this->assertStartIsAhead(window: $utc, now: $now);
+		$this->assertEndIsAhead(window: $utc, now: $now);
 
 		return $utc;
 	}//end window()
@@ -93,20 +94,31 @@ final class PlannedSwitches {
 	}//end parsed()
 
 	/**
-	 * Refuse an end that is not after the start, or that has passed.
+	 * Refuse an end that is not after the start.
+	 *
+	 * @param SwitchWindow $window The window in UTC.
+	 *
+	 * @return void
+	 *
+	 * @throws ScheduledSwitchException When the end is not after the start.
+	 */
+	private function assertEndAfterStart(SwitchWindow $window): void {
+		if ($window->endAt !== null && strtotime($window->endAt) <= strtotime($window->startAt)) {
+			throw new ScheduledSwitchException(message: $this->l10n->t('The end must be after the start.'), field: 'endAt');
+		}
+	}//end assertEndAfterStart()
+
+	/**
+	 * Refuse an end that has passed.
 	 *
 	 * @param SwitchWindow $window The window in UTC.
 	 * @param int $now The current time.
 	 *
 	 * @return void
 	 *
-	 * @throws ScheduledSwitchException When the end is not after the start or not in the future.
+	 * @throws ScheduledSwitchException When the end is not in the future.
 	 */
 	private function assertEndIsAhead(SwitchWindow $window, int $now): void {
-		if ($window->endAt !== null && strtotime($window->endAt) <= strtotime($window->startAt)) {
-			throw new ScheduledSwitchException(message: $this->l10n->t('The end must be after the start.'), field: 'endAt');
-		}
-
 		// A window that is already over would be applied and reverted on the
 		// next run: a core theming reset, two audit entries and two versions
 		// for a switch nobody sees.
