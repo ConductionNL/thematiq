@@ -2482,7 +2482,8 @@ OC.L10N.register(
         "Hidden apps": "Verborgen apps",
         "Set by the administrator": "Ingesteld door de beheerder",
         "Some of these are set by the administrator.": "Een deel hiervan is ingesteld door de beheerder.",
-        "System font": "Systeemlettertype"
+        "System font": "Systeemlettertype",
+        "occ command": "occ-opdracht"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -2427,8 +2427,8 @@ if ($_['mockUi'] === true) {
 				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-email-readonly-title">
 					<h2 id="thematiq-email-readonly-title" class="thematiq-panel__card-title"><?php p($l->t('If config.php is read-only')); ?></h2>
 					<p class="thematiq-panel__fact-hint"><?php p($l->t('Then thematiq cannot enable the template itself. Run one of these commands yourself:')); ?></p>
-					<code class="thematiq-log-panel__code" id="nldesign-email-occ-enable"><?php p($_['occEnableCommand']); ?></code>
-					<code class="thematiq-log-panel__code" id="nldesign-email-occ-disable"><?php p($_['occDisableCommand']); ?></code>
+					<code class="thematiq-log-panel__code" id="nldesign-email-occ-enable" tabindex="0" role="region" aria-label="<?php p($l->t('occ command')); ?>"><?php p($_['occEnableCommand']); ?></code>
+					<code class="thematiq-log-panel__code" id="nldesign-email-occ-disable" tabindex="0" role="region" aria-label="<?php p($l->t('occ command')); ?>"><?php p($_['occDisableCommand']); ?></code>
 				</section>
 			</aside>
 		</div>

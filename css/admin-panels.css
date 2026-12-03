@@ -1356,6 +1356,12 @@ html[data-thematiq-open-panel]
 	white-space: pre-wrap;
 }
 
+/* A command that scrolls takes focus, so a keyboard can scroll it (SC 2.1.1). */
+#nldesign-settings .thematiq-panel .thematiq-log-panel__code:focus-visible {
+	outline: 2px solid var(--color-primary-element);
+	outline-offset: 2px;
+}
+
 #nldesign-settings
 	.thematiq-panel
 	.thematiq-log-panel__cards
