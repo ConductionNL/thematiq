@@ -277,10 +277,17 @@ test.describe('admin-settings: the Theming page in eight tabs', () => {
 				// The arrow keys open each tab with keyboard focus on it.
 				await tab('General').click()
 				await page.mouse.move(0, 0)
-				for (const { label } of TABS.slice(1)) {
+				for (const { id, label } of TABS.slice(1)) {
 					await page.keyboard.press('ArrowRight')
 					await expect(tab(label)).toHaveAttribute('aria-selected', 'true')
 					await expect(tab(label)).toBeFocused()
+					expect(
+						await page.evaluate(() =>
+							document.activeElement?.getAttribute(
+								'data-thematiq-tab-button',
+							),
+						),
+					).toBe(id)
 					expect(await tabBoxes(page)).toEqual(before)
 				}
 			},
