@@ -562,22 +562,21 @@ test.describe('css-architecture: the nldesign cascade on an nldesign set', () =>
 	)
 
 	test(
-		// @e2e openspec/specs/css-architecture/spec.md#rijkshuisstijl-lint-tokens
-		'rijkshuisstijl hangs a coloured ribbon behind the header logo',
+		// @e2e openspec/specs/css-architecture/spec.md#non-lint-theme-no-logo-background
+		// rijkshuisstijl-no-lint (brand decision 2 December 2026): the set hangs
+		// no ribbon in the header; rijkshuisstijl-login-lint puts it on the login
+		// page only, so the header logo stands at the left without one.
+		'rijkshuisstijl hangs no ribbon behind the header logo',
 		async ({ page }) => {
 			const tokens = nldesignSetDeclarations()
+			expect(tokens.has('--nldesign-color-logo-background')).toBe(false)
+			expect(tokens.has('--nldesign-size-lint')).toBe(false)
 			await page.goto(PROBE_URL, { waitUntil: 'domcontentloaded' })
 			await page.locator('#nextcloud').waitFor({ state: 'attached' })
 
 			const ribbon = await pseudoStyle(page, '#nextcloud', '::before')
-			expect(ribbon.width).toBe(tokens.get('--nldesign-size-lint'))
-			expect(ribbon.height).toBe(tokens.get('--nldesign-size-lint-height'))
-			expect(ribbon.backgroundColor).toBe(
-				await resolveColor(
-					page,
-					tokens.get('--nldesign-color-logo-background') as string,
-				),
-			)
+			expect(ribbon.width).toBe('0px')
+			expect(ribbon.backgroundColor).toBe('rgba(0, 0, 0, 0)')
 		},
 	)
 
