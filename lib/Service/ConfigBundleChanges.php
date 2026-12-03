@@ -126,7 +126,7 @@ final class ConfigBundleChanges {
 			$this->counted(
 				section: 'customOverridesCss',
 				before: $this->currentOverrides(tokenSet: $resolved['config']['tokenSet']),
-				after: $resolved['customOverrides']['tokens']
+				after: $this->withDarkValues(tokens: $resolved['customOverrides']['tokens'], dark: $resolved['customOverrides']['dark'])
 			),
 			// An import adds and replaces own sets; it never removes one.
 			$this->counted(
@@ -243,20 +243,38 @@ final class ConfigBundleChanges {
 	 *
 	 * @param string $tokenSet The set the bundle makes active.
 	 *
-	 * @return array<string, string> Token to value.
+	 * @return array<string, string> Token to value, the administrator's own dark values included.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) - TokenRegistry uses static methods by design
 	 */
 	private function currentOverrides(string $tokenSet): array {
-		$css = $this->tokenSources->overridesService->getRawContent(tokenSet: $tokenSet);
+		$overrides = $this->tokenSources->overridesService;
+		$css = $overrides->getRawContent(tokenSet: $tokenSet);
 		$parsed = ($this->tokenSources->cssParser->parseOverridesFile(css: $css) ?? []);
-
-		return array_filter(
+		$tokens = array_filter(
 			$parsed,
 			static fn (string $name): bool => TokenRegistry::isEditable(tokenName: $name),
 			ARRAY_FILTER_USE_KEY
 		);
+
+		return $this->withDarkValues(tokens: $tokens, dark: $overrides->ownDarkValues(css: $css));
 	}//end currentOverrides()
+
+	/**
+	 * Light values and own dark values in one map, so a changed dark value counts too.
+	 *
+	 * @param array<string, string> $tokens Token to light value.
+	 * @param array<string, string> $dark Token to the administrator's own dark value.
+	 *
+	 * @return array<string, string> The values; a dark one under `dark:` and its token.
+	 */
+	private function withDarkValues(array $tokens, array $dark): array {
+		foreach ($dark as $name => $value) {
+			$tokens['dark:' . $name] = $value;
+		}
+
+		return $tokens;
+	}//end withDarkValues()
 
 	/**
 	 * The planned switches as they would be stored, against the stored ones.
@@ -312,8 +330,8 @@ final class ConfigBundleChanges {
 		$byId = [];
 		foreach ($sets as $set) {
 			$byId[(string)$set['id']] = [
-				'name' => (string)($set['name'] ?? ''),
-				'description' => (string)($set['description'] ?? ''),
+				// The whole manifest entry: an import replaces it, theming and design system included.
+				'entry' => array_diff_key($set, ['id' => 0, 'css' => 0]),
 				'tokens' => $this->tokenSources->cssParser->parseRootBlock(css: (string)($set['css'] ?? '')),
 			];
 		}
@@ -332,8 +350,7 @@ final class ConfigBundleChanges {
 		$byId = [];
 		foreach ($sets as $set) {
 			$byId[$set['id']] = [
-				'name' => (string)$set['entry']['name'],
-				'description' => (string)$set['entry']['description'],
+				'entry' => $set['entry'],
 				'tokens' => $this->tokenSources->cssParser->parseRootBlock(css: (string)$set['css']),
 			];
 		}

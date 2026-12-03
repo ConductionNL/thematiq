@@ -2522,7 +2522,8 @@ OC.L10N.register(
         "Nothing to change": "Nothing to change",
         "Apply this configuration?": "Apply this configuration?",
         "{file} holds the configuration this server already has. Nothing would change.": "{file} holds the configuration this server already has. Nothing would change.",
-        "Applying {file} changes the following. Nothing changes until you choose Apply.": "Applying {file} changes the following. Nothing changes until you choose Apply."
+        "Applying {file} changes the following. Nothing changes until you choose Apply.": "Applying {file} changes the following. Nothing changes until you choose Apply.",
+        "Display options": "Display options"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -2518,7 +2518,8 @@ OC.L10N.register(
         "Nothing to change": "Niets te wijzigen",
         "Apply this configuration?": "Deze configuratie toepassen?",
         "{file} holds the configuration this server already has. Nothing would change.": "{file} bevat de configuratie die deze server al heeft. Er zou niets wijzigen.",
-        "Applying {file} changes the following. Nothing changes until you choose Apply.": "Het toepassen van {file} wijzigt het volgende. Er wijzigt niets totdat u Toepassen kiest."
+        "Applying {file} changes the following. Nothing changes until you choose Apply.": "Het toepassen van {file} wijzigt het volgende. Er wijzigt niets totdat u Toepassen kiest.",
+        "Display options": "Weergave-opties"
     },
     "nplurals=2; plural=(n != 1);"
 )

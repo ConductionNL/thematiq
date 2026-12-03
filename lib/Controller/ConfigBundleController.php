@@ -138,9 +138,13 @@ class ConfigBundleController extends Controller {
 			return $bundle;
 		}
 
-		$dryRun = in_array((string)$this->request->getParam(key: 'dryRun', default: ''), ['1', 'true'], true);
+		// A value the panel never sends is refused rather than read as "apply".
+		$dryRun = (string)$this->request->getParam(key: 'dryRun', default: '');
+		if (in_array($dryRun, ['', '0', 'false', '1', 'true'], true) === false) {
+			return new JSONResponse(['error' => 'Unknown dryRun value'], 400);
+		}
 
-		return $this->importBundle(bundle: $bundle, dryRun: $dryRun);
+		return $this->importBundle(bundle: $bundle, dryRun: in_array($dryRun, ['1', 'true'], true));
 	}//end import()
 
 	/**

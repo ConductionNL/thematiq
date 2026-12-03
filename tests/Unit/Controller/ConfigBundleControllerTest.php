@@ -339,6 +339,31 @@ class ConfigBundleControllerTest extends TestCase {
 	}//end testImportDryRunAnswersWithTheChangesAndLogsNothing()
 
 	/**
+	 * A `dryRun` value the panel never sends is refused, not read as "apply".
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/config-portability/spec.md#requirement-the-panel-previews-an-upload-before-it-applies
+	 */
+	public function testAnUnknownDryRunValueIsRefusedAndNothingIsImported(): void {
+		$this->request->method('getUploadedFile')->willReturn(
+			[
+				'tmp_name' => $this->writeTempFile(content: '{"format":"nldesign-config-bundle"}'),
+				'name' => 'bundle.json',
+				'size' => 30,
+			]
+		);
+		$this->request->method('getParam')->willReturn('yes');
+		$this->service->expects($this->never())->method('import');
+		$this->auditService->expects($this->never())->method('log');
+
+		$response = $this->controller->import();
+
+		$this->assertSame(expected: 400, actual: $response->getStatus());
+		$this->assertSame(expected: 'Unknown dryRun value', actual: $response->getData()['error']);
+	}//end testAnUnknownDryRunValueIsRefusedAndNothingIsImported()
+
+	/**
 	 * A refused dry run is the same 400 as a refused import, and logs nothing.
 	 *
 	 * @return void

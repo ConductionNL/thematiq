@@ -17,7 +17,7 @@ const CHANGES = [
 	{
 		section: 'tokenSet',
 		from: { id: 'nextcloud', name: 'Nextcloud (Base)' },
-		to: { id: 'custom-zuiddrecht', name: 'Gemeente Zuiddrecht' },
+		to: { id: 'custom-zuiddrecht', name: 'Gemeente Zuid & Drecht' },
 	},
 	{ section: 'toggles', added: 0, changed: 1, removed: 0 },
 	{ section: 'layoutOptions', added: 0, changed: 4, removed: 0 },
@@ -32,14 +32,31 @@ const BUNDLE_TEXT = '{"format":"nldesign-config-bundle"}'
 
 let previewAnswer
 let applyAnswer
+let applyHeld
 let posts
 
+// Like Nextcloud's t(): placeholder values are HTML-escaped unless `escape: false` is passed.
+function escapeHtml(value) {
+	return String(value)
+		.replace(/&/g, '&amp;')
+		.replace(/</g, '&lt;')
+		.replace(/>/g, '&gt;')
+		.replace(/"/g, '&quot;')
+		.replace(/'/g, '&#039;')
+}
+
 function install() {
-	global.t = (app, text, params) =>
+	global.t = (app, text, params, count, options) =>
 		params === undefined
 			? text
 			: Object.keys(params).reduce(
-					(acc, key) => acc.replace('{' + key + '}', params[key]),
+					(acc, key) =>
+						acc.replace(
+							'{' + key + '}',
+							options && options.escape === false
+								? params[key]
+								: escapeHtml(params[key]),
+						),
 					text,
 				)
 	global.n = (app, singular, plural, count) => (count === 1 ? singular : plural)
@@ -58,6 +75,17 @@ function install() {
 			const dryRun = options.body.get('dryRun') === '1'
 			posts.push({ dryRun, file: options.body.get('file') })
 			answer = dryRun ? previewAnswer : applyAnswer
+			if (!dryRun && applyHeld) {
+				// Answered only when the test releases it.
+				return new Promise((resolve) => {
+					applyHeld.release = () =>
+						resolve({
+							status: answer.status,
+							ok: true,
+							json: () => Promise.resolve(answer.body),
+						})
+				})
+			}
 		}
 		return Promise.resolve({
 			status: answer.status,
@@ -95,10 +123,10 @@ const buttons = () => [
 	...dialog().querySelectorAll('.thematiq-admin-dialog__foot button'),
 ]
 
-async function upload(name = 'zuiddrecht.json') {
+async function upload(name = 'zuiddrecht.json', text = BUNDLE_TEXT) {
 	const input = $('nldesign-config-bundle-input')
 	Object.defineProperty(input, 'files', {
-		value: [new File([BUNDLE_TEXT], name, { type: 'application/json' })],
+		value: [new File([text], name, { type: 'application/json' })],
 		configurable: true,
 	})
 	input.dispatchEvent(new Event('change'))
@@ -113,6 +141,7 @@ describe('uploading a configuration bundle', () => {
 			body: { applied: false, dryRun: true, sections: {}, changes: CHANGES },
 		}
 		applyAnswer = { status: 200, body: { applied: true, sections: {} } }
+		applyHeld = null
 	})
 
 	afterEach(() => {
@@ -144,8 +173,8 @@ describe('uploading a configuration bundle', () => {
 				),
 			].map((li) => li.textContent),
 		).toEqual([
-			'Token set: Nextcloud (Base) → Gemeente Zuiddrecht',
-			'Switches: 1 option changes',
+			'Token set: Nextcloud (Base) → Gemeente Zuid & Drecht',
+			'Display options: 1 option changes',
 			'Layout: 4 options change',
 			'Theme per app: 2 apps turned off, 1 app turned on',
 			'Token overrides: 3 added',
@@ -156,8 +185,12 @@ describe('uploading a configuration bundle', () => {
 		expect(buttons().map((b) => b.textContent)).toEqual(['Cancel', 'Apply'])
 	})
 
-	it('applies nothing on Cancel', async () => {
+	it('applies nothing on Cancel and gives focus back to the upload button', async () => {
 		await load()
+		const uploadBtn = $('nldesign-config-bundle-upload-btn')
+		uploadBtn.focus()
+		uploadBtn.click()
+		$('nldesign-config-bundle-download-btn').focus()
 		await upload()
 
 		buttons()[0].click()
@@ -166,6 +199,54 @@ describe('uploading a configuration bundle', () => {
 		expect(dialog()).toBeNull()
 		expect(posts).toHaveLength(1)
 		expect($('nldesign-config-bundle-result').style.display).toBe('none')
+		expect(document.activeElement).toBe(uploadBtn)
+	})
+
+	it('ignores Escape while Apply is in flight, then reloads as before', async () => {
+		applyHeld = {}
+		await load()
+		await upload()
+		const later = window.setTimeout.bind(window)
+		const reload = vi
+			.spyOn(window, 'setTimeout')
+			.mockImplementation((fn, ms) => (ms === 1200 ? 0 : later(fn, ms)))
+
+		buttons()[1].click()
+		await flush()
+		dialog().dispatchEvent(
+			new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+		)
+		dialog().querySelector('.thematiq-admin-dialog__close').click()
+		expect(dialog()).not.toBeNull()
+
+		applyHeld.release()
+		await flush()
+		expect(dialog()).toBeNull()
+		expect(reload).toHaveBeenCalledWith(expect.any(Function), 1200)
+	})
+
+	it('closes on Escape before Apply, applying nothing', async () => {
+		await load()
+		await upload()
+
+		dialog().dispatchEvent(
+			new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+		)
+		await flush()
+
+		expect(dialog()).toBeNull()
+		expect(posts).toHaveLength(1)
+	})
+
+	it('refuses a file over the size limit before sending it', async () => {
+		await load()
+		await upload('large.json', 'x'.repeat(256 * 1024 + 1))
+
+		expect(posts).toHaveLength(0)
+		expect(dialog()).toBeNull()
+		expect($('nldesign-config-bundle-result').textContent).toBe(
+			'Import failed — nothing was applied: The file is larger than 256 KB.',
+		)
 	})
 
 	it('posts the previewed contents once on Apply and reloads as before', async () => {

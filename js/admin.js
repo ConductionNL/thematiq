@@ -11089,11 +11089,19 @@
 		 * the contents that were previewed.
 		 *
 		 * @param {File} file The chosen bundle.
+		 * @param {Element|null} opener The upload button that was pressed; focus goes back to it.
 		 * @return {void}
 		 * @spec openspec/specs/config-portability/spec.md#requirement-the-panel-previews-an-upload-before-it-applies
 		 */
-		function uploadConfigBundle(file) {
+		function uploadConfigBundle(file, opener) {
 			var resultEl = document.getElementById('nldesign-config-bundle-result')
+			// The server's own limit, checked before the file is read.
+			if (file.size > 256 * 1024) {
+				showConfigBundleRefusal({
+					error: 'File exceeds the 256 KB size limit',
+				})
+				return
+			}
 			file.arrayBuffer()
 				.then(function (bytes) {
 					var copy = new File([bytes], file.name, { type: file.type })
@@ -11109,6 +11117,7 @@
 							return
 						}
 						window.ThematiqBundlePreviewDialog.open({
+							opener: opener,
 							fileName: file.name,
 							changes: result.data.changes || [],
 							onApply: function (dialog) {
@@ -11138,14 +11147,21 @@
 
 			downloadBtn.addEventListener('click', downloadConfigBundle)
 
+			// The button pressed: this one, or the page header's that presses it.
+			var uploadOpener = uploadBtn
 			uploadBtn.addEventListener('click', function () {
+				var focused = document.activeElement
+				uploadOpener =
+					focused !== null && focused !== document.body && !focused.hidden
+						? focused
+						: uploadBtn
 				fileInput.click()
 			})
 
 			fileInput.addEventListener('change', function (e) {
 				var file = e.target.files[0]
 				if (file) {
-					uploadConfigBundle(file)
+					uploadConfigBundle(file, uploadOpener)
 				}
 				fileInput.value = ''
 			})

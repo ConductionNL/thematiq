@@ -1388,6 +1388,7 @@ class ConfigBundleServiceTest extends TestCase {
 			'name' => 'Gemeente Zuiddrecht',
 			'css' => ":root {\n  --nldesign-color-primary: #c00000;\n}\n",
 		];
+		$bundle['customTokenSets'][0]['theming']['primary_color'] = '#c00000';
 		$bundle['config']['tokenSet'] = 'custom-zuiddrecht';
 		$bundle['config']['hideSlogan'] = false;
 		$bundle['config']['layoutOptions']['workplaceLayout'] = 'default';
@@ -1423,7 +1424,7 @@ class ConfigBundleServiceTest extends TestCase {
 				['section' => 'disabledApps', 'added' => 1, 'changed' => 0, 'removed' => 1],
 				['section' => 'emailFooter', 'added' => 0, 'changed' => 1, 'removed' => 0],
 				['section' => 'customOverridesCss', 'added' => 1, 'changed' => 1, 'removed' => 1],
-				['section' => 'customTokenSets', 'added' => 1, 'changed' => 0, 'removed' => 0],
+				['section' => 'customTokenSets', 'added' => 1, 'changed' => 1, 'removed' => 0],
 				['section' => 'scheduledSwitches', 'added' => 1, 'changed' => 0, 'removed' => 0],
 			],
 			actual: $result['changes']
@@ -1434,6 +1435,73 @@ class ConfigBundleServiceTest extends TestCase {
 		$this->assertSame(expected: $manifestBefore, actual: $this->customTokenSetService->getManifest());
 		$this->assertFileDoesNotExist(filename: $this->appDir . '/css/tokens/custom-zuiddrecht.css');
 	}//end testADryRunListsWhatTheBundleWouldChangeAndWritesNothing()
+
+	/**
+	 * An own set that differs only in its theming, or only in its design system, is a change:
+	 * the import replaces the whole entry, so the panel must not say nothing would change.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/config-portability/spec.md#requirement-the-panel-previews-an-upload-before-it-applies
+	 */
+	public function testADryRunCountsAnOwnSetWhoseThemingOrDesignSystemDiffers(): void {
+		$this->seedEverySection();
+		file_put_contents($this->appDir . '/design-systems.json', json_encode([['id' => 'none'], ['id' => 'nldesign']]));
+		$bundle = json_decode((string)json_encode($this->service->export()), true);
+		$ownSetChanged = [['section' => 'customTokenSets', 'added' => 0, 'changed' => 1, 'removed' => 0]];
+
+		$theming = $bundle;
+		$theming['customTokenSets'][0]['theming']['primary_color'] = '#c00000';
+		$this->assertSame(expected: $ownSetChanged, actual: $this->service->import(bundle: $theming, dryRun: true)['changes']);
+
+		$designSystem = $bundle;
+		$designSystem['customTokenSets'][0]['design_system'] = 'none';
+		$this->assertSame(expected: $ownSetChanged, actual: $this->service->import(bundle: $designSystem, dryRun: true)['changes']);
+	}//end testADryRunCountsAnOwnSetWhoseThemingOrDesignSystemDiffers()
+
+	/**
+	 * An administrator's own dark override value survives an export and import; it used to fall
+	 * back to the derived one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/config-portability/spec.md#requirement-the-panel-previews-an-upload-before-it-applies
+	 */
+	public function testAnOwnDarkOverrideValueSurvivesExportAndImport(): void {
+		$this->seedConfig();
+		$this->overridesService->write(tokens: ['--color-primary' => '#123456'], darkTokens: ['--color-primary' => '#abcdef']);
+		$this->assertSame(expected: ['--color-primary' => '#abcdef'], actual: $this->overridesService->readDark());
+		$bundle = json_decode((string)json_encode($this->service->export()), true);
+
+		$this->overridesService->write(tokens: ['--color-primary' => '#123456']);
+		$this->assertSame(expected: [], actual: $this->overridesService->readDark());
+		$result = $this->service->import(bundle: $bundle);
+
+		$this->assertTrue(condition: $result['applied'], message: (string)json_encode($result['errors'] ?? []));
+		$this->assertSame(expected: ['--color-primary' => '#abcdef'], actual: $this->overridesService->readDark());
+	}//end testAnOwnDarkOverrideValueSurvivesExportAndImport()
+
+	/**
+	 * A dry run counts a changed own dark value as a changed token override.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/config-portability/spec.md#requirement-the-panel-previews-an-upload-before-it-applies
+	 */
+	public function testADryRunCountsAChangedDarkOverrideValue(): void {
+		$this->seedConfig();
+		$this->overridesService->write(tokens: ['--color-primary' => '#123456'], darkTokens: ['--color-primary' => '#abcdef']);
+		$bundle = json_decode((string)json_encode($this->service->export()), true);
+		$this->assertSame(expected: [], actual: $this->service->import(bundle: $bundle, dryRun: true)['changes']);
+
+		$bundle['customOverridesCss'] = str_replace('#abcdef', '#fedcba', $bundle['customOverridesCss']);
+		$result = $this->service->import(bundle: $bundle, dryRun: true);
+
+		$this->assertSame(
+			expected: [['section' => 'customOverridesCss', 'added' => 0, 'changed' => 1, 'removed' => 0]],
+			actual: $result['changes']
+		);
+	}//end testADryRunCountsAChangedDarkOverrideValue()
 
 	/**
 	 * The extra sections count what they change; a section the bundle leaves out is not listed.

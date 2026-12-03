@@ -255,12 +255,18 @@ order, each section that applying would change compared with this server: the to
 `emailFooter`, `customOverridesCss`, `customTokenSets`, `scheduledSwitches`, `ownTokens`,
 `tokenDeprecations`, `assistantMark`, `documentStyle`, `appBrands`, `appMenu`). A section that stays
 as it is, or that the bundle leaves alone, MUST NOT be listed; own sets are only added or replaced,
-so they never count as removed. The panel MUST show these as one plain line per section in a
+so they never count as removed, and an own set counts as changed when any field of its stored entry
+(name, theming, design system, …) or any of its declarations differs. The administrator's own dark
+override values travel in `customOverridesCss`: import MUST write them back, and the preview MUST
+count a changed one under `customOverridesCss`. A `dryRun` value other than empty, `0`, `false`,
+`1` or `true` MUST be refused with HTTP 400. The panel MUST show these as one plain line per section in a
 dialog of its own (`js/dialogs/bundle-preview-dialog.js`, drawn in the admin dialog frame) with
 Cancel and Apply. Apply MUST post the same file contents that were previewed, without asking for the
-file again, and then apply and reload as before; Cancel MUST apply nothing. When `changes` is empty
-the dialog MUST say that nothing would change and offer only Close. A file the dry run refuses MUST
-show the reason under the card, as a refused import does, without a dialog.
+file again, and then apply and reload as before; while it is in flight Escape and the close button
+MUST NOT close the dialog. Cancel MUST apply nothing. When `changes` is empty
+the dialog MUST say that nothing would change and offer only Close. A file the dry run refuses, or one
+larger than 256 KB (refused before it is sent), MUST show the reason under the card, as a refused
+import does, without a dialog.
 
 #### Scenario: The panel shows what an upload would change
 @e2e exclude uploading a bundle to the shared instance would apply it there; proven by tests/vitest/admin-bundle-preview.spec.js and tests/Unit/Service/ConfigBundleServiceTest.php::testADryRunListsWhatTheBundleWouldChangeAndWritesNothing
@@ -280,6 +286,19 @@ show the reason under the card, as a refused import does, without a dialog.
 - GIVEN the preview dialog of an uploaded bundle
 - WHEN the administrator chooses Apply
 - THEN the panel MUST post the previewed contents once without `dryRun`, show the success line and reload
+- AND Escape MUST NOT close the dialog until the answer is in
+
+#### Scenario: An own set whose colour differs is a change
+@e2e exclude JSON bundle dry run, not a page; proven by tests/Unit/Service/ConfigBundleServiceTest.php::testADryRunCountsAnOwnSetWhoseThemingOrDesignSystemDiffers
+- GIVEN a bundle that differs from this server only in an own set's `theming.primary_color`, or only in its `design_system`
+- WHEN it is previewed
+- THEN the preview MUST list "Own token sets: 1 changed" and offer Apply
+
+#### Scenario: An own dark override value survives the import
+@e2e exclude JSON bundle round trip, not a page; proven by tests/Unit/Service/ConfigBundleServiceTest.php::testAnOwnDarkOverrideValueSurvivesExportAndImport and ::testADryRunCountsAChangedDarkOverrideValue
+- GIVEN an administrator's own dark value for an overridden colour
+- WHEN the bundle is exported and imported
+- THEN the same dark value MUST be stored, and a bundle with another dark value MUST preview as one changed token override
 
 #### Scenario: A bundle that changes nothing says so
 @e2e exclude uploading a bundle to the shared instance would apply it there; proven by tests/vitest/admin-bundle-preview.spec.js and tests/Unit/Service/ConfigBundleServiceTest.php::testADryRunOfThisServersOwnExportListsNoChanges

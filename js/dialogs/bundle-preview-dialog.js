@@ -25,8 +25,9 @@
 	 * @return {string} The text in the reader's language.
 	 */
 	function tr(text, values) {
+		// Unescaped: every string goes in through textContent.
 		return typeof window.t === 'function'
-			? window.t('thematiq', text, values)
+			? window.t('thematiq', text, values, undefined, { escape: false })
 			: text
 	}
 
@@ -37,7 +38,7 @@
 	 */
 	function labels() {
 		return {
-			toggles: tr('Switches'),
+			toggles: tr('Display options'),
 			layoutOptions: tr('Layout'),
 			disabledApps: tr('Theme per app'),
 			emailFooter: tr('Email footer'),
@@ -146,7 +147,7 @@
 	 * @param {Element} [options.opener] What gets focus back when it closes.
 	 * @param {string} options.fileName The uploaded file's name.
 	 * @param {Array<object>} options.changes What applying would change; empty when nothing would.
-	 * @param {Function} options.onApply Called with the open dialog when Apply is chosen.
+	 * @param {Function} options.onApply Called with the open dialog when Apply is chosen; it closes the dialog.
 	 * @return {object|null} The open dialog, or null without the dialog frame.
 	 */
 	function open(options) {
@@ -157,9 +158,16 @@
 		var h = frame.h
 		var changes = options.changes || []
 		var none = changes.length === 0
-		return frame.open({
+		// Once Apply is sent, Escape and the close button wait for the answer.
+		var applying = false
+		var dialog = frame.open({
 			id: 'thematiq-bundle-preview-dialog',
 			opener: options.opener,
+			onDismiss: function () {
+				if (!applying) {
+					dialog.close()
+				}
+			},
 			eyebrow: tr('Upload configuration'),
 			title: none ? tr('Nothing to change') : tr('Apply this configuration?'),
 			body: none
@@ -202,11 +210,13 @@
 							icon: 'check',
 							className: 'nldesign-dialog-confirm',
 							onClick: function (handle) {
+								applying = true
 								options.onApply(handle)
 							},
 						},
 					],
 		})
+		return dialog
 	}
 
 	window.ThematiqBundlePreviewDialog = { open: open, lines: lines }
