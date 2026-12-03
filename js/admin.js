@@ -2475,6 +2475,62 @@
 		}
 
 		/**
+		 * Run `read` with the page in Nextcloud's light theme, so computed styles give the
+		 * light values in the dark theme too. The theme attributes are put back before the
+		 * page paints again.
+		 *
+		 * @param {Function} read Reads the computed styles.
+		 * @return {*} What `read` returned.
+		 */
+		function readInLightTheme(read) {
+			var body = document.body
+			if (pageIsDark() === false) {
+				return read()
+			}
+			var saved = Array.prototype.filter
+				.call(body.attributes, function (attribute) {
+					return (
+						attribute.name === 'data-themes'
+						|| attribute.name.indexOf('data-theme-') === 0
+					)
+				})
+				.map(function (attribute) {
+					return [attribute.name, attribute.value]
+				})
+			// Nextcloud's dark theme for the system setting is a stylesheet with a media query.
+			var darkSheets = Array.prototype.filter.call(
+				document.querySelectorAll('link.theme[media]'),
+				function (link) {
+					return (
+						link.sheet
+						&& link.sheet.disabled === false
+						&& link.media.indexOf('dark') !== -1
+					)
+				},
+			)
+			saved.forEach(function (pair) {
+				body.removeAttribute(pair[0])
+			})
+			body.setAttribute('data-themes', 'light')
+			body.setAttribute('data-theme-light', '')
+			darkSheets.forEach(function (link) {
+				link.sheet.disabled = true
+			})
+			try {
+				return read()
+			} finally {
+				darkSheets.forEach(function (link) {
+					link.sheet.disabled = false
+				})
+				body.removeAttribute('data-themes')
+				body.removeAttribute('data-theme-light')
+				saved.forEach(function (pair) {
+					body.setAttribute(pair[0], pair[1])
+				})
+			}
+		}
+
+		/**
 		 * Initialise and mount the token editor panel into #nldesign-token-editor.
 		 */
 		function initTokenEditor() {
@@ -2513,31 +2569,36 @@
 					tokenEditorSavedCount = Object.keys(overrides).length
 					tokenEditorDark = Object.assign({}, data.darkOverrides || {})
 					tokenEditorDarkDerived = data.darkDerived || {}
-					// Read resolved values from the live CSS stack.
-					var rootStyle = getComputedStyle(document.documentElement)
-					var bodyStyle = getComputedStyle(document.body)
-					Object.keys(tokenRegistry)
-						.concat(Object.keys(tokenInternal))
-						.forEach(function (name) {
-							var resolved = resolveTokenValue(
-								rootStyle,
-								bodyStyle,
-								name,
-							)
-							var overridden =
-								overrides[name] !== undefined
-									? overrides[name]
-									: null
-							tokenEditorState[name] = {
-								resolved: resolved,
-								custom: overridden,
-								current: overridden !== null ? overridden : resolved,
-								// What the reset button goes back to: the value as it
-								// was last saved, not the theme's own.
-								saved: overridden !== null ? overridden : resolved,
-								isDirty: false,
-							}
-						})
+					// Read resolved values from the live CSS stack, in the light theme:
+					// a row's main field holds the light value, its Dark field the dark one.
+					readInLightTheme(function () {
+						var rootStyle = getComputedStyle(document.documentElement)
+						var bodyStyle = getComputedStyle(document.body)
+						Object.keys(tokenRegistry)
+							.concat(Object.keys(tokenInternal))
+							.forEach(function (name) {
+								var resolved = resolveTokenValue(
+									rootStyle,
+									bodyStyle,
+									name,
+								)
+								var overridden =
+									overrides[name] !== undefined
+										? overrides[name]
+										: null
+								tokenEditorState[name] = {
+									resolved: resolved,
+									custom: overridden,
+									current:
+										overridden !== null ? overridden : resolved,
+									// What the reset button goes back to: the value as it
+									// was last saved, not the theme's own.
+									saved:
+										overridden !== null ? overridden : resolved,
+									isDirty: false,
+								}
+							})
+					})
 
 					renderTokenEditor(container, overrides)
 				})

@@ -188,7 +188,9 @@ Every `color` row MUST offer a "Dark" value with its own picker, opacity control
 When the dark value is empty, the field MUST show the derived dark value as its placeholder, and
 saving MUST store that derived value. The derived value MUST come from the same code that
 generates the set's dark stylesheet. `GET /apps/thematiq/settings/overrides` MUST return the dark
-values, and `POST` MUST accept them as `darkOverrides`.
+values, and `POST` MUST accept them as `darkOverrides`. The main field of a row MUST show its light value
+and the Dark field its dark value whatever theme the administrator uses, and reset MUST go back to
+the saved light value.
 
 #### Scenario: An administrator gives the primary colour its own dark value
 - GIVEN an administrator in the token editor
@@ -207,6 +209,14 @@ values, and `POST` MUST accept them as `darkOverrides`.
 - WHEN the row renders
 - THEN its dark line MUST show a swatch and the value the set's dark variant gives the token it maps to (`--nldesign-color-background-hover`)
 - AND a token the set's dark variant leaves out MUST show "Derived from the light value" without a swatch
+
+#### Scenario: The dark theme does not put dark values in the light fields
+@e2e exclude proven by tests/vitest/admin-token-editor-dark-and-lock.spec.js (the dark theme)
+- GIVEN an administrator who uses Nextcloud's dark theme
+- WHEN the token editor renders "Placeholder light"
+- THEN its main field MUST show the light value (`#e6e6e6` on Nextcloud's own theme)
+- AND its Dark field MUST show the dark value
+- AND saving MUST store a typed light value as the override and a typed dark value as the dark override
 
 ### Requirement: Motion tokens are typed and reach every transition
 
