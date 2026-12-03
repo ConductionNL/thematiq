@@ -132,8 +132,10 @@ Boards: TqSetupWelcome, TqSetupHouseStyle.
 thematiq MUST serve `GET /apps/thematiq/api/setup/status` and
 `POST /apps/thematiq/api/setup/action/{actionId}` to administrators only, refused by Nextcloud's
 middleware with 403 before the controller runs for anyone else, with CSRF on the POST. Status MUST
-answer `{version, completed, skipped, configured, steps, current}`, each step `{done, detail}`, and
-`current` the stored choices. The actions MUST be `apply` and `skip`; any other id MUST answer 404.
+answer `{version, completed, skipped, configured, steps, current, nextcloudTheme}`, each step `{done,
+detail}`, `current` the stored choices, and `nextcloudTheme` what Nextcloud's own theme has now: its
+stored primary and background colour (core's defaults when none is stored) and, for the logo and the
+favicon, whether one was uploaded and the set file thematiq put there. The actions MUST be `apply` and `skip`; any other id MUST answer 404.
 `apply` MUST take only `tokenSet`, `confirmRestricted`, `nextcloudThemeFollows`, `loginStyle`,
 `hideSlogan` and `menu`, check each value with the rules of the settings page, the licence gate and
 `POST /app-menu/defaults`, and refuse the whole request with 400 naming the key when one is unknown or

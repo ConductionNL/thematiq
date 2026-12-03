@@ -149,6 +149,32 @@ describe('the setup wizard steps', () => {
 		expect(src()).toBe('/apps/thematiq/img/logos/zuiddrecht.svg')
 	})
 
+	it('reads "Now" from Nextcloud\'s stored theme, the same in light and dark, naming an uploaded logo (#2490)', async () => {
+		const status = {
+			current: { tokenSet: 'zuiddrecht' },
+			nextcloudTheme: {
+				primary_color: '#00679e',
+				background_color: '#00679e',
+				logo: { custom: true, file: '' },
+				favicon: { custom: true, file: 'img/logos/zuiddrecht-favicon.svg' },
+			},
+		}
+		const vm = await wizard(status)
+		vm.state.sets = [{ id: 'zuiddrecht', name: 'Gemeente Zuiddrecht', theming: { primary_color: '#e30613', background_color: '#ffffff' } }]
+		const line = (label) => texts(withClass(vm.nextcloudTheme(), 'tq-setup__cell').find((cell) => texts(cell)[0] === label)).filter((text) => text.startsWith('Now: '))
+		document.body.setAttribute('data-themes', 'light')
+		expect(line('Background colour')).toEqual(['Now: #00679e'])
+		document.body.setAttribute('data-themes', 'dark')
+		expect(line('Background colour')).toEqual(['Now: #00679e'])
+		expect(line('Primary colour')).toEqual(['Now: #00679e'])
+		expect(line('Logo')).toEqual(['Now: An uploaded logo'])
+		expect(line('Favicon')).toEqual(['Now: zuiddrecht-favicon.svg'])
+
+		vm.state.nextcloudNow = { logo: { custom: false, file: '' } }
+		expect(line('Logo')).toEqual(['Now: Nextcloud logo'])
+		expect(line('Favicon')).toEqual(['Now: Nextcloud favicon'])
+	})
+
 	it('keeps six steps in the rail whatever the set, and names no number in the welcome (#2493)', async () => {
 		const vm = await wizard()
 		expect(vm.state.choices.tokenSet).toBe('nextcloud')

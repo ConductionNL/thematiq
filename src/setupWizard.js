@@ -248,6 +248,8 @@ export const SetupWizard = {
 			sets: [],
 			setsLoaded: false,
 			storedSet: initialChoices(props.status).tokenSet,
+			// What Nextcloud's own theme has now (the status's `nextcloudTheme`), for the theme step.
+			nextcloudNow: (props.status || {}).nextcloudTheme || {},
 			licences: [],
 			showAll: false,
 			stepId: 'welcome',
@@ -588,10 +590,18 @@ export const SetupWizard = {
 		nextcloudTheme() {
 			const choices = this.state.choices
 			const theming = this.chosenSet.theming || {}
-			const now = (name) => (getComputedStyle(document.documentElement).getPropertyValue(name) || '').trim() || '-'
+			// "Now" is Nextcloud's stored theme, the same for every viewer and in light and dark.
+			const now = this.state.nextcloudNow
 			// The value goes into another translated line: not escaped twice (Vue writes text, not HTML).
-			const nowLine = (value) => t(APP_ID, 'Now: {value}', { value }, undefined, { escape: false })
+			const nowLine = (value) => t(APP_ID, 'Now: {value}', { value: value || '-' }, undefined, { escape: false })
 			const file = (path) => (path ? path.split('/').pop() : '-')
+			const nowImage = (slot, uploaded, own) => {
+				const stored = now[slot] || {}
+				if (stored.custom !== true) {
+					return own
+				}
+				return stored.file ? file(stored.file) : uploaded
+			}
 			const swatch = (colour) => h('span', { class: 'tq-setup__cell-preview', style: { background: colour || 'transparent' }, 'aria-hidden': 'true' })
 			const image = (path) => h('span', { class: 'tq-setup__cell-preview tq-setup__cell-preview--image', 'aria-hidden': 'true' }, path ? [h('img', { src: appFile(path), alt: '' })] : [])
 			const cell = (label, preview, value, lines) => h('div', { class: 'tq-setup__cell' }, [
@@ -611,10 +621,10 @@ export const SetupWizard = {
 					hint: t(APP_ID, 'Also on the next change of set. Off: Thematiq leaves the Nextcloud theme alone.'),
 				}),
 				h('div', { class: 'tq-setup__cells tq-setup__cells--four' }, [
-					cell(t(APP_ID, 'Primary colour'), swatch(theming.primary_color), theming.primary_color || '-', [nowLine(now('--color-primary'))]),
-					cell(t(APP_ID, 'Background colour'), swatch(theming.background_color), theming.background_color || '-', [nowLine(now('--color-main-background'))]),
-					cell(t(APP_ID, 'Logo'), image(logoFor(theming)), file(theming.logo), [theming.logo_dark ? t(APP_ID, 'With a dark version.') : null, nowLine(t(APP_ID, 'Nextcloud logo'))]),
-					cell(t(APP_ID, 'Favicon'), image(favicon), file(favicon), [t(APP_ID, 'In the browser tab and on the home screen of your phone.'), nowLine(t(APP_ID, 'Nextcloud favicon'))]),
+					cell(t(APP_ID, 'Primary colour'), swatch(theming.primary_color), theming.primary_color || '-', [nowLine(now.primary_color)]),
+					cell(t(APP_ID, 'Background colour'), swatch(theming.background_color), theming.background_color || '-', [nowLine(now.background_color)]),
+					cell(t(APP_ID, 'Logo'), image(logoFor(theming)), file(theming.logo), [theming.logo_dark ? t(APP_ID, 'With a dark version.') : null, nowLine(nowImage('logo', t(APP_ID, 'An uploaded logo'), t(APP_ID, 'Nextcloud logo')))]),
+					cell(t(APP_ID, 'Favicon'), image(favicon), file(favicon), [t(APP_ID, 'In the browser tab and on the home screen of your phone.'), nowLine(nowImage('favicon', t(APP_ID, 'An uploaded favicon'), t(APP_ID, 'Nextcloud favicon')))]),
 				]),
 				h('p', { class: 'tq-setup__info' }, [
 					svgIcon(mdiInformationOutline),
