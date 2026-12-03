@@ -54,4 +54,11 @@ describe('the setup wizard stylesheet', () => {
 		expect(rule('.cn-dialog-board:has(.tq-setup__step) .cn-stepper--board .cn-stepper__item')).toContain('min-width: auto')
 		expect(rule('.cn-dialog-board:has(.tq-setup__step) .cn-stepper--board .cn-stepper__connector')).toContain('flex-shrink: 100')
 	})
+
+	it('draws a passed-over theme step as skipped in the rail, without "completed" (#2493)', () => {
+		const item = '.cn-dialog-board:has(.tq-setup__step[data-tq-theme-skipped]) .cn-stepper__item[data-step-id="nextcloud-theme"]'
+		expect(rule(item + ' .cn-stepper__dot')).toContain('dashed')
+		expect(rule(item + ' .cn-stepper__label')).toContain('line-through')
+		expect(rule(item + ' .cn-stepper__sr')).toContain('display: none')
+	})
 })

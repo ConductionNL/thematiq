@@ -11,7 +11,10 @@
  * @spec openspec/specs/first-time-setup/spec.md
  */
 
-/** The steps in order (rail: Welcome, House style, Nextcloud theme, Login page, Apps menu, Done). */
+/**
+ * The steps in order (rail: Welcome, House style, Nextcloud theme, Login page, Apps menu, Done). All
+ * six are always in the rail; the Nextcloud theme step is passed over for Nextcloud default.
+ */
 export const STEP_IDS = ['welcome', 'house-style', 'nextcloud-theme', 'login-page', 'apps-menu', 'done']
 
 /** The set that means "no house style, only the apps menu". */
@@ -94,15 +97,31 @@ export function clamp(value, range, fallback) {
 }
 
 /**
- * The steps shown for these choices: the Nextcloud theme step is left out for Nextcloud default,
- * which has no theme to apply (REQ-TQFS-008).
+ * Whether the wizard passes over the Nextcloud theme step: Nextcloud default has no theme to apply
+ * (REQ-TQFS-008). The step stays in the rail, so the step count never changes while choosing.
  *
  * @param {object} choices The choices.
- * @return {string[]} The step ids.
+ * @return {boolean} True for Nextcloud default.
  * @spec openspec/specs/first-time-setup/spec.md#requirement-the-nextcloud-theme-step-keeps-nextclouds-theme-in-line-with-the-set-req-tqfs-008
  */
-export function visibleSteps(choices) {
-	return STEP_IDS.filter((id) => id !== 'nextcloud-theme' || choices.tokenSet !== NEXTCLOUD_DEFAULT)
+export function themeStepSkipped(choices) {
+	return choices.tokenSet === NEXTCLOUD_DEFAULT
+}
+
+/**
+ * The step to go to instead of a step the wizard passes over, or null to stay.
+ *
+ * @param {object} choices The choices.
+ * @param {string} stepId The step the wizard arrived on.
+ * @param {string} direction `next`, `back` or `jump`.
+ * @return {string|null} The step id to move on to.
+ * @spec openspec/specs/first-time-setup/spec.md#requirement-the-nextcloud-theme-step-keeps-nextclouds-theme-in-line-with-the-set-req-tqfs-008
+ */
+export function passOver(choices, stepId, direction) {
+	if (stepId !== 'nextcloud-theme' || !themeStepSkipped(choices)) {
+		return null
+	}
+	return direction === 'back' ? 'house-style' : 'login-page'
 }
 
 /**

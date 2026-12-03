@@ -19,7 +19,7 @@
  */
 
 import { translate as t } from '@nextcloud/l10n'
-import { createApp, h, reactive } from 'vue'
+import { cloneVNode, createApp, h, reactive } from 'vue'
 import { mdiAlertCircle, mdiCheckCircle, mdiChevronRight, mdiDotsGrid, mdiImageSyncOutline, mdiInformationOutline, mdiPaletteOutline, mdiTrayArrowUp } from '@mdi/js'
 import CnWizardDialog from '@conduction/nextcloud-vue/dist/esm/components/CnWizardDialog/CnWizardDialog.vue.js'
 import '@conduction/nextcloud-vue/dist/nextcloud-vue.css'
@@ -34,7 +34,9 @@ import {
 	FEATURED_SETS,
 	NEXTCLOUD_DEFAULT,
 	partsOf,
-	visibleSteps,
+	passOver,
+	STEP_IDS,
+	themeStepSkipped,
 	WALKTHROUGH,
 } from './setupWizard/model.js'
 
@@ -234,7 +236,7 @@ export const SetupWizard = {
 	},
 	computed: {
 		steps() {
-			return visibleSteps(this.state.choices).map((id) => ({
+			return STEP_IDS.map((id) => ({
 				id,
 				label: RAIL[id](),
 				cancelLabel: t(APP_ID, 'Later'),
@@ -397,7 +399,7 @@ export const SetupWizard = {
 				h('span', { class: 'tq-setup__hint' }, text),
 			])
 			return h('div', { class: 'tq-setup__step' }, [
-				h('p', t(APP_ID, 'Thematiq gives Nextcloud your organisation\'s house style: colours, fonts, logo and the apps menu, on every screen. You set it up in five short steps. You can change every choice later in Administration settings, Theming.')),
+				h('p', t(APP_ID, 'Thematiq gives Nextcloud your organisation\'s house style: colours, fonts, logo and the apps menu, on every screen. You set it up in a few short steps. You can change every choice later in Administration settings, Theming.')),
 				h('div', { class: 'tq-setup__points' }, [
 					point(mdiPaletteOutline, t(APP_ID, 'Choose a house style'), t(APP_ID, 'A token set of a Dutch government, or your own set.')),
 					point(mdiImageSyncOutline, t(APP_ID, 'Nextcloud follows'), t(APP_ID, 'Logo, colours, favicon and the login page take on the house style.')),
@@ -507,7 +509,7 @@ export const SetupWizard = {
 		 */
 		setSummary() {
 			if (this.state.choices.tokenSet === NEXTCLOUD_DEFAULT) {
-				return t(APP_ID, 'Nextcloud keeps its own look; thematiq adds only the apps menu.')
+				return t(APP_ID, 'Nextcloud keeps its own look; Thematiq adds only the apps menu. The Nextcloud theme step is skipped.')
 			}
 			const theming = this.chosenSet.theming || {}
 			return t(APP_ID, '{name}: primary {primary}, background {background}.', {
@@ -781,6 +783,22 @@ export const SetupWizard = {
 		finish() {
 			return this.offersWalkthrough ? this.startWalkthrough() : this.close()
 		},
+
+		/**
+		 * Follow the wizard to a step, and pass over the Nextcloud theme step for Nextcloud default:
+		 * it stays in the rail, so the count does not change, but there is nothing to set on it.
+		 *
+		 * @param {{stepId: string, direction: string}} payload The wizard's step-change.
+		 * @return {void}
+		 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-nextcloud-theme-step-keeps-nextclouds-theme-in-line-with-the-set-req-tqfs-008
+		 */
+		stepChanged(payload) {
+			this.state.stepId = payload.stepId
+			const target = passOver(this.state.choices, payload.stepId, payload.direction)
+			if (target !== null && this.$refs.dialog) {
+				this.$refs.dialog.jumpTo(target)
+			}
+		},
 	},
 	render() {
 		const bodies = {
@@ -792,10 +810,14 @@ export const SetupWizard = {
 			done: this.done,
 		}
 		const slots = { 'actions-start': (scope) => this.footer(scope) }
+		// The step bodies say when the theme step is passed over, so the stylesheet can draw it as
+		// skipped in the rail (src/setupWizard.css).
+		const marks = themeStepSkipped(this.state.choices) ? { 'data-tq-theme-skipped': '' } : {}
 		this.steps.forEach((step) => {
-			slots['step-' + step.id] = () => bodies[step.id]()
+			slots['step-' + step.id] = () => cloneVNode(bodies[step.id](), marks)
 		})
 		return h(CnWizardDialog, {
+			ref: 'dialog',
 			look: 'board',
 			width: 'wizard',
 			dialogTitle: this.heading,
@@ -811,7 +833,7 @@ export const SetupWizard = {
 			cancellable: this.state.stepId !== 'done',
 			nextDisabled: this.state.stepId === 'house-style' && !houseStyleReady(this.state.choices, this.state.licences),
 			validate: (stepId) => this.validate(stepId),
-			onStepChange: (payload) => { this.state.stepId = payload.stepId },
+			onStepChange: (payload) => this.stepChanged(payload),
 			onSubmit: () => this.finish(),
 			onClose: () => this.close(),
 		}, slots)

@@ -21,7 +21,8 @@ import {
 	immediateWalkthrough,
 	initialChoices,
 	partsOf,
-	visibleSteps,
+	passOver,
+	themeStepSkipped,
 } from '../../src/setupWizard/model.js'
 
 vi.mock('@conduction/nextcloud-vue/dist/esm/components/CnWizardDialog/CnWizardDialog.vue.js', () => ({ default: { name: 'CnWizardDialog', render: () => null } }))
@@ -53,9 +54,13 @@ describe('the setup model', () => {
 		expect(initialChoices(null).tokenSet).toBe('nextcloud')
 	})
 
-	it('leaves out the Nextcloud theme step for Nextcloud default', () => {
-		expect(visibleSteps({ tokenSet: 'nextcloud' })).toEqual(['welcome', 'house-style', 'login-page', 'apps-menu', 'done'])
-		expect(visibleSteps({ tokenSet: 'amsterdam' })).toHaveLength(6)
+	it('passes over the Nextcloud theme step for Nextcloud default, both ways', () => {
+		expect(themeStepSkipped({ tokenSet: 'nextcloud' })).toBe(true)
+		expect(themeStepSkipped({ tokenSet: 'amsterdam' })).toBe(false)
+		expect(passOver({ tokenSet: 'nextcloud' }, 'nextcloud-theme', 'next')).toBe('login-page')
+		expect(passOver({ tokenSet: 'nextcloud' }, 'nextcloud-theme', 'back')).toBe('house-style')
+		expect(passOver({ tokenSet: 'amsterdam' }, 'nextcloud-theme', 'next')).toBeNull()
+		expect(passOver({ tokenSet: 'nextcloud' }, 'login-page', 'next')).toBeNull()
 	})
 
 	it('asks for the statement only for a restricted set nobody confirmed', () => {

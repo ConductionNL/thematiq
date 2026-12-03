@@ -114,4 +114,35 @@ describe('the setup wizard steps', () => {
 		expect(withClass(upload, 'tq-setup__swatches')).toHaveLength(0)
 		expect(withClass(set, 'tq-setup__swatches')).toHaveLength(1)
 	})
+
+	it('keeps six steps in the rail whatever the set, and names no number in the welcome (#2493)', async () => {
+		const vm = await wizard()
+		expect(vm.state.choices.tokenSet).toBe('nextcloud')
+		expect(vm.render().props.steps.map((step) => step.id)).toEqual(['welcome', 'house-style', 'nextcloud-theme', 'login-page', 'apps-menu', 'done'])
+		vm.state.choices.tokenSet = 'zuiddrecht'
+		expect(vm.render().props.steps).toHaveLength(6)
+		const welcome = texts(vm.welcome()).join(' ')
+		expect(welcome).toContain('a few short steps')
+		expect(welcome).not.toMatch(/five|six/)
+	})
+
+	it('passes over the theme step for Nextcloud default, says so, and marks the step bodies (#2493)', async () => {
+		const vm = await wizard()
+		const jumpTo = vi.fn()
+		vm.$refs.dialog = { jumpTo }
+		vm.stepChanged({ stepId: 'nextcloud-theme', direction: 'next' })
+		expect(jumpTo).toHaveBeenCalledWith('login-page')
+		vm.stepChanged({ stepId: 'nextcloud-theme', direction: 'back' })
+		expect(jumpTo).toHaveBeenLastCalledWith('house-style')
+		expect(vm.setSummary()).toContain('The Nextcloud theme step is skipped.')
+		const body = vm.render().children['step-welcome']()
+		expect(body.props).toHaveProperty('data-tq-theme-skipped')
+
+		vm.state.choices.tokenSet = 'zuiddrecht'
+		jumpTo.mockClear()
+		vm.stepChanged({ stepId: 'nextcloud-theme', direction: 'next' })
+		expect(jumpTo).not.toHaveBeenCalled()
+		expect(vm.state.stepId).toBe('nextcloud-theme')
+		expect(vm.render().children['step-welcome']().props).not.toHaveProperty('data-tq-theme-skipped')
+	})
 })
