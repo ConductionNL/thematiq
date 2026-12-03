@@ -101,6 +101,26 @@ describe('the KVK top bar, its end', () => {
 		expect(button).toMatch(/color: var\(--nldesign-color-action-text\) !important;/)
 	})
 
+	it('draws the plus white, the menu entries in the body ink, the menu 3px over the bar', () => {
+		const plus = block(
+			kvk,
+			':root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__button svg',
+		)
+		expect(plus).toMatch(/color: var\(--kvk-basis-color-action-1-inverse-bg-default\) !important;/)
+		const at = kvk.indexOf(
+			':root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__item > span:not(.thematiq-quick-add__mark) {',
+		)
+		expect(at).toBeGreaterThan(-1)
+		expect(kvk.slice(at, kvk.indexOf('}', at))).toMatch(
+			/color: var\(--kvk-basis-color-default-color-default\) !important;/,
+		)
+		const menu = block(
+			kvk,
+			':root body:not(#body-login) #header .thematiq-quick-add .thematiq-quick-add__menu',
+		)
+		expect(menu).toMatch(/inset-block-start: calc\(50% \+ 32px\);/)
+	})
+
 	it('draws the search field white and square-cornered, at most 420px', () => {
 		const field = block(kvk, ':root body:not(#body-login) #header .unified-search-input__button')
 		expect(field).toMatch(/height: 40px !important;/)
