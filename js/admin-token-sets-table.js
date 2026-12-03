@@ -49,7 +49,9 @@
 	 */
 	function trn(singular, plural, count, vars) {
 		if (typeof window.n === 'function') {
-			return window.n('thematiq', singular, plural, count, vars)
+			return window.n('thematiq', singular, plural, count, vars, {
+				escape: false,
+			})
 		}
 		return tr(count === 1 ? singular : plural, vars).replace('%n', count)
 	}
