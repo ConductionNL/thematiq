@@ -1341,7 +1341,10 @@ html[data-thematiq-open-panel]
 		Menlo,
 		monospace;
 	color: var(--nl-color-grey-text, var(--color-main-text));
-	overflow-wrap: anywhere;
+	/* A command breaks only at its spaces; a word wider than the card scrolls
+	   rather than splitting, so what is copied from the screen stays right. */
+	overflow-x: auto;
+	white-space: pre-wrap;
 }
 
 #nldesign-settings
