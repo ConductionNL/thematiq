@@ -201,6 +201,91 @@
 	}
 
 	/**
+	 * While Nextcloud's theme follows the set, lock the fields of Nextcloud's own form the set fills
+	 * (the colours, the background, the logos and the favicon: everything above its divider, before
+	 * "Disable user theming"), with a note that points to the switch. Nextcloud mounts its form on
+	 * its own time, so the lock is laid again whenever the form changes.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-name-colour-and-logo-tab-is-drawn-as-tqadminnamecolourlogo-req-aset-107
+	 * @param {boolean} initial Whether Nextcloud's theme follows the set on arrival.
+	 * @return {function(boolean): void} Sets whether the fields are locked.
+	 */
+	function lockCoreFields(initial) {
+		var core = document.getElementById('settings-admin-theming')
+		var locked = initial
+		var note = document.createElement('p')
+		note.className = 'thematiq-core-lock-note'
+		note.textContent = t(
+			'thematiq',
+			'Thematiq fills these from the active token set while "Keep the Nextcloud theme in line with the set" is on, under Colours and images above. Turn it off to change them here.',
+		)
+
+		/**
+		 * The fields the set fills, in the column that holds Nextcloud's logo button.
+		 *
+		 * @return {Array<HTMLElement>} The fields, none before Nextcloud drew its form.
+		 */
+		function managed() {
+			var logo =
+				core !== null
+					? core.querySelector('input[type="file"][name="logo"]')
+					: null
+			var column =
+				logo !== null ? logo.closest('.settings-section > div') : null
+			if (column === null) {
+				return []
+			}
+			var fields = []
+			var children = Array.prototype.slice.call(column.children)
+			for (var i = 0; i < children.length; i++) {
+				if (children[i].tagName === 'HR') {
+					return fields
+				}
+				if (children[i] !== note) {
+					fields.push(children[i])
+				}
+			}
+			// Without the divider, only what holds an image.
+			return fields.filter(function (field) {
+				return field.querySelector('input[type="file"]') !== null
+			})
+		}
+
+		/**
+		 * Lay the lock, or lift it.
+		 */
+		function apply() {
+			var fields = managed()
+			fields.forEach(function (field) {
+				field.toggleAttribute('inert', locked)
+				field.classList.toggle('thematiq-core-locked', locked)
+			})
+			if (locked === true && fields.length > 0) {
+				if (note.nextElementSibling !== fields[0]) {
+					fields[0].parentNode.insertBefore(note, fields[0])
+				}
+			} else if (note.parentNode !== null) {
+				note.parentNode.removeChild(note)
+			}
+		}
+
+		if (core !== null) {
+			new MutationObserver(apply).observe(core, {
+				childList: true,
+				subtree: true,
+			})
+		}
+		apply()
+
+		return function (follows) {
+			if (follows !== locked) {
+				locked = follows
+				apply()
+			}
+		}
+	}
+
+	/**
 	 * Wire Colours and images: the switch mirrors General's, and the two buttons act on Nextcloud's theme.
 	 */
 	function wireImages() {
@@ -212,6 +297,9 @@
 			'thematiq-core-back-to-standard',
 		)
 
+		// The page arrives with the stored setting on the mirror; General's switch carries each change.
+		var lock = lockCoreFields(mirror !== null && mirror.checked === true)
+
 		if (mirror !== null && general !== null) {
 			// General's switch saves the setting; this one hands its change over and follows the result.
 			mirror.addEventListener('change', function () {
@@ -220,10 +308,12 @@
 			})
 			general.addEventListener('change', function () {
 				mirror.checked = general.checked
+				lock(general.checked)
 			})
 			new MutationObserver(function () {
 				mirror.checked = general.checked
 				mirror.disabled = general.disabled
+				lock(general.checked)
 			}).observe(general, { attributes: true })
 		}
 

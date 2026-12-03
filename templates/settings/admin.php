@@ -670,7 +670,7 @@ if ($_['mockUi'] === true) {
 		<section class="thematiq-card thematiq-core-card" id="thematiq-core-images" aria-labelledby="thematiq-core-images-title">
 			<h2 id="thematiq-core-images-title" class="thematiq-card__title"><?php p($l->t('Colours and images')); ?></h2>
 			<p class="thematiq-core-card__desc"><?php
-				p(str_replace('{set}', $_['activeSetName'], $l->t('Thematiq sets these four from the active token set, now {set}. Turn the switch off to choose them yourself.')));
+				p(str_replace('{set}', $_['activeSetName'], $l->t('Thematiq sets these from the active token set, now {set}. Turn the switch off to choose them yourself.')));
 			?></p>
 			<!-- The same setting as the switch on General; js/admin-core-theming-cards.js keeps the two in step. -->
 			<label class="thematiq-core-switch" for="thematiq-core-follows-mirror">

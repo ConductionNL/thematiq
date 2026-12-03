@@ -2344,7 +2344,7 @@
         "Name and links": "Name und Links",
         "From Nextcloud itself. Visible to everyone and in the apps on phone and computer.": "Von Nextcloud selbst. Für alle sichtbar und in den Apps auf Telefon und Computer.",
         "Colours and images": "Farben und Bilder",
-        "Thematiq sets these four from the active token set, now {set}. Turn the switch off to choose them yourself.": "Thematiq setzt diese vier aus dem aktiven Token-Set, jetzt {set}. Schalte den Schalter aus, um sie selbst zu wählen.",
+        "Thematiq sets these from the active token set, now {set}. Turn the switch off to choose them yourself.": "Thematiq setzt diese aus dem aktiven Token-Set, jetzt {set}. Schalte den Schalter aus, um sie selbst zu wählen.",
         "Nextcloud's logo, colours and favicon follow the set, also on the next change. The old theme stays as a version.": "Logo, Farben und Favicon von Nextcloud folgen dem Set, auch beim nächsten Wechsel. Das alte Theme bleibt als Version erhalten.",
         "Background and login image": "Hintergrund und Anmeldebild",
         "While the switch is on, Nextcloud's fields are locked. A colour you choose here loses to the set on the next change.": "Solange der Schalter an ist, sind die Felder von Nextcloud gesperrt. Eine Farbe, die du hier wählst, verliert beim nächsten Wechsel gegen das Set.",
@@ -2504,7 +2504,8 @@
         "Some of these are set by the administrator.": "Some of these are set by the administrator.",
         "Light tint with a straight rail": "Light tint with a straight rail",
         "Privacy policy link": "Link zur Datenschutzerklärung",
-        "{field} was not saved.": "{field} wurde nicht gespeichert."
+        "{field} was not saved.": "{field} wurde nicht gespeichert.",
+        "Thematiq fills these from the active token set while \"Keep the Nextcloud theme in line with the set\" is on, under Colours and images above. Turn it off to change them here.": "Thematiq fills these from the active token set while \"Keep the Nextcloud theme in line with the set\" is on, under Colours and images above. Turn it off to change them here."
     },
     "plurals": {}
 }

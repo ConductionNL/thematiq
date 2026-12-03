@@ -268,6 +268,23 @@
 	display: none;
 }
 
+/* Nextcloud's own form while its theme follows the set: the fields the set fills are locked (inert)
+ * and drawn faded, under a note that points to the switch. */
+#settings-admin-theming .thematiq-core-locked {
+	opacity: 0.5;
+}
+
+#settings-admin-theming .thematiq-core-lock-note {
+	margin: 0;
+	padding: 10px 12px;
+	border-inline-start: 3px solid var(--color-primary-element);
+	border-radius: var(--border-radius-element, 8px);
+	background: var(--color-background-hover);
+	color: var(--color-main-text);
+	font-size: 14px;
+	line-height: 1.5;
+}
+
 /* Nextcloud's own form: the divider above "Disable user theming" sits in a flex column, where its
  * auto margins shrink it to a 2px dot. Gone, as the divider between the name fields is. */
 #settings-admin-theming > .settings-section > div > hr {

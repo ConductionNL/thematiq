@@ -863,13 +863,24 @@ in line with the set" switch as General (one setting, both switches show it), th
 lists (primary colour, background colour, logo, background and login image, favicon) as Nextcloud
 holds them now, "Update the Nextcloud theme now", which applies the active set to Nextcloud's theme
 at once (`POST /apps/thematiq/settings/core-theming-apply`) and leaves the switch as it is, and "Back to standard Nextcloud", which turns the switch off and puts Nextcloud's own
-colours and images back; name and links stay.
+colours and images back; name and links stay. While the switch is on, the fields of Nextcloud's own
+form that the set fills (primary and background colour, background image, logos and favicon) MUST be
+locked under a note that points to the switch; turning the switch off MUST unlock them without a
+reload. The card's intro MUST NOT name a count its facts do not match.
 
 #### Scenario: The tab opens on the cards
 @e2e exclude measured with compdiff against TqAdminNameColourLogo
 - GIVEN the seeded instance of tests/compdiff/seed.sh
 - WHEN compdiff measures the TqAdminNameColourLogo row of tests/compdiff/admin-boards.tsv
 - THEN Name and links and Colours and images MUST pair with their board with no flag
+
+#### Scenario: Nextcloud's fields are locked while the theme follows the set
+@e2e exclude covered by tests/vitest/admin-core-theming-lock.spec.js
+- GIVEN "Keep the Nextcloud theme in line with the set" is on
+- WHEN the administrator opens `/settings/admin/theming#nextcloud`
+- THEN the colour, image, logo and favicon fields of Nextcloud's form MUST be locked, with a note that
+  points to the switch, and "Disable user theming" MUST stay editable
+- AND turning the switch off MUST unlock them without a reload
 
 #### Scenario: Updating the Nextcloud theme once
 @e2e exclude covered by SettingsControllerTest, ActiveTokenSetServiceTest and tests/vitest/admin-core-theming-update-now.spec.js

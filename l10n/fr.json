@@ -2344,7 +2344,7 @@
         "Name and links": "Name and links",
         "From Nextcloud itself. Visible to everyone and in the apps on phone and computer.": "From Nextcloud itself. Visible to everyone and in the apps on phone and computer.",
         "Colours and images": "Colours and images",
-        "Thematiq sets these four from the active token set, now {set}. Turn the switch off to choose them yourself.": "Thematiq sets these four from the active token set, now {set}. Turn the switch off to choose them yourself.",
+        "Thematiq sets these from the active token set, now {set}. Turn the switch off to choose them yourself.": "Thematiq sets these from the active token set, now {set}. Turn the switch off to choose them yourself.",
         "Nextcloud's logo, colours and favicon follow the set, also on the next change. The old theme stays as a version.": "Nextcloud's logo, colours and favicon follow the set, also on the next change. The old theme stays as a version.",
         "Background and login image": "Background and login image",
         "While the switch is on, Nextcloud's fields are locked. A colour you choose here loses to the set on the next change.": "While the switch is on, Nextcloud's fields are locked. A colour you choose here loses to the set on the next change.",
@@ -2504,7 +2504,8 @@
         "Some of these are set by the administrator.": "Some of these are set by the administrator.",
         "Light tint with a straight rail": "Light tint with a straight rail",
         "Privacy policy link": "Lien vers la politique de confidentialité",
-        "{field} was not saved.": "{field} n'a pas été enregistré."
+        "{field} was not saved.": "{field} n'a pas été enregistré.",
+        "Thematiq fills these from the active token set while \"Keep the Nextcloud theme in line with the set\" is on, under Colours and images above. Turn it off to change them here.": "Thematiq fills these from the active token set while \"Keep the Nextcloud theme in line with the set\" is on, under Colours and images above. Turn it off to change them here."
     },
     "plurals": {}
 }

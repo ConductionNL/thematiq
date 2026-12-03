@@ -2330,7 +2330,7 @@ OC.L10N.register(
         "Name and links": "Naam en links",
         "From Nextcloud itself. Visible to everyone and in the apps on phone and computer.": "Van Nextcloud zelf. Zichtbaar voor iedereen en in de apps op telefoon en computer.",
         "Colours and images": "Kleuren en afbeeldingen",
-        "Thematiq sets these four from the active token set, now {set}. Turn the switch off to choose them yourself.": "Thematiq zet deze vier uit de actieve tokenset, nu {set}. Zet de schakelaar uit om ze zelf te kiezen.",
+        "Thematiq sets these from the active token set, now {set}. Turn the switch off to choose them yourself.": "Thematiq zet deze uit de actieve tokenset, nu {set}. Zet de schakelaar uit om ze zelf te kiezen.",
         "Nextcloud's logo, colours and favicon follow the set, also on the next change. The old theme stays as a version.": "Logo, kleuren en favicon van Nextcloud volgen de set, ook bij een volgende wissel. Het oude thema blijft als versie bewaard.",
         "Background and login image": "Achtergrond en inlogafbeelding",
         "While the switch is on, Nextcloud's fields are locked. A colour you choose here loses to the set on the next change.": "Zolang de schakelaar aan staat, zijn de velden van Nextcloud op slot. Een kleur die je hier kiest, verliest het van de set bij de volgende wissel.",
@@ -2483,7 +2483,8 @@ OC.L10N.register(
         "Set by the administrator": "Ingesteld door de beheerder",
         "Some of these are set by the administrator.": "Een deel hiervan is ingesteld door de beheerder.",
         "Privacy policy link": "Privacybeleid link",
-        "{field} was not saved.": "{field} is niet opgeslagen."
+        "{field} was not saved.": "{field} is niet opgeslagen.",
+        "Thematiq fills these from the active token set while \"Keep the Nextcloud theme in line with the set\" is on, under Colours and images above. Turn it off to change them here.": "Thematiq vult deze uit de actieve tokenset zolang \"Nextcloud-thema gelijk houden met de set\" aan staat, onder Kleuren en afbeeldingen hierboven. Zet die uit om ze hier te wijzigen."
     },
     "nplurals=2; plural=(n != 1);"
 )
