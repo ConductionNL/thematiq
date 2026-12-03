@@ -255,6 +255,33 @@
 	padding-inline-start: calc(var(--cn-row-mark-width, 4px) + var(--cn-row-mark-gap, 12px)) !important;
 }
 
+/* THE MARKED AGENDA (nextcloud-vue CnCalendarWidget `agendaLayout: 'marked'`,
+   board kvk/Dashboard "Agenda"): the board's list row. 12px above and below,
+   a text block at least 36px high (the bar's minimum) with the title in 15px
+   500 and the place in 13px, 2px apart at normal line height, and 4px between
+   one row and the next rule: a 65px row pitch, as the cards beside it (the
+   library's 1.2 line height and 600 title made 58px). The bar spans the text,
+   inside the row's padding. Only the marked layout; every other agenda keeps
+   the library's rhythm. */
+#app-content-vue .cn-calendar-widget__list--marked .cn-calendar-widget__list-row {
+	--cn-row-mark-inset: 12px;
+	line-height: normal;
+}
+
+#app-content-vue .cn-calendar-widget__list--marked .cn-calendar-widget__list-row + .cn-calendar-widget__list-row {
+	margin-top: 4px;
+}
+
+#app-content-vue .cn-calendar-widget__list--marked .cn-calendar-widget__list-text {
+	justify-content: center;
+	gap: 2px;
+	min-height: 36px;
+}
+
+#app-content-vue .cn-calendar-widget__list--marked .cn-calendar-widget__list-title {
+	font-weight: 500;
+}
+
 /* THE GREETING AS THE HEADING (board kvk/Dashboard): the date line at 15px
    in the muted text colour, then the greeting as a 40px heading in the
    heading face and colour. Launchpad draws it with its title widget in
