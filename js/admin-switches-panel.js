@@ -198,8 +198,11 @@
 		render()
 	})
 
+	// A preview in the admin's own session changes nothing for the organisation.
 	document.addEventListener('thematiq:theme-applied', function (event) {
-		pointAtActive(event.detail ? event.detail.tokenSet : undefined)
+		if (event.detail && event.detail.preview !== true) {
+			pointAtActive(event.detail.tokenSet)
+		}
 	})
 
 	if (window.ThematiqPanels !== undefined) {

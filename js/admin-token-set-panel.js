@@ -1317,9 +1317,10 @@
 	if (root !== null) {
 		wire(root)
 	}
+	// A preview in the admin's own session does not make its set the active one.
 	document.addEventListener('thematiq:theme-applied', function (event) {
 		state.active =
-			event.detail && event.detail.tokenSet
+			event.detail && event.detail.tokenSet && event.detail.preview !== true
 				? event.detail.tokenSet
 				: state.active
 	})

@@ -11,6 +11,8 @@
  * @spec openspec/specs/admin-settings/spec.md#requirement-the-admin-page-is-drawn-as-tqtheming-req-aset-101
  */
 
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 describe('To the active token set', () => {
@@ -67,6 +69,15 @@ describe('To the active token set', () => {
 		expect(href()).toBe('#set/lasuite')
 	})
 
+	it('ignores a preview in my session, which changes no active set', () => {
+		document.dispatchEvent(
+			new CustomEvent('thematiq:theme-applied', {
+				detail: { tokenSet: 'lasuite', preview: true },
+			}),
+		)
+		expect(href()).toBe('#set/nextcloud')
+	})
+
 	it('keeps its address when no set is named', () => {
 		document.dispatchEvent(
 			new CustomEvent('thematiq:scheduled-switches', {
@@ -74,5 +85,13 @@ describe('To the active token set', () => {
 			}),
 		)
 		expect(href()).toBe('#set/nextcloud')
+	})
+})
+
+describe('the theme-applied event of admin.js', () => {
+	it('marks the swap of Preview in my session as a preview', () => {
+		const admin = readFileSync(resolve(__dirname, '../../js/admin.js'), 'utf8')
+		expect(admin).toContain('return applyLayersFor(previewed, true)')
+		expect(admin).toMatch(/tokenSet: tokenSetId,\s*preview: preview === true,/)
 	})
 })

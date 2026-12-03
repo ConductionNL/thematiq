@@ -317,7 +317,7 @@
 		 * set's. Resolves to true when the swap ran, false when the module is
 		 * absent (the caller then falls back to asking for a reload).
 		 */
-		function applyLayersFor(tokenSetId) {
+		function applyLayersFor(tokenSetId, preview) {
 			if (LayerSwap === null) {
 				return Promise.resolve(false)
 			}
@@ -351,7 +351,10 @@
 							// brand form's starting colors.
 							document.dispatchEvent(
 								new CustomEvent('thematiq:theme-applied', {
-									detail: { tokenSet: tokenSetId },
+									detail: {
+										tokenSet: tokenSetId,
+										preview: preview === true,
+									},
 								}),
 							)
 							return true
@@ -1444,7 +1447,7 @@
 							notify(t('thematiq', 'Failed to start theme preview.'))
 							return
 						}
-						return applyLayersFor(previewed).then(function (swapped) {
+						return applyLayersFor(previewed, true).then(function (swapped) {
 							previewBtn.disabled = false
 							if (swapped !== true) {
 								window.location.reload()
