@@ -1039,7 +1039,7 @@ if ($_['mockUi'] === true) {
 					<tbody></tbody>
 				</table>
 				<div class="thematiq-typography__foot">
-					<a class="thematiq-lettering__link" target="_blank" rel="noopener noreferrer"><?php p($l->t('In the token set')); ?></a>
+					<a class="thematiq-lettering__link" target="_blank" rel="noopener noreferrer"><?php p($l->t('In the token set')); ?><span class="thematiq-page-header__icon thematiq-page-header__icon--external" aria-hidden="true"></span><span class="hidden-visually"><?php p($l->t('(opens in a new tab)')); ?></span></a>
 				</div>
 			</section>
 			<!-- Typefaces: the faces in use, the uploaded fonts and the library, with the ways in to the Fonts panel (#fonts). -->
@@ -1187,7 +1187,7 @@ if ($_['mockUi'] === true) {
 						</div>
 						<div class="thematiq-panel__fact-value">
 							<span class="thematiq-layout-panel__website"></span>
-							<a class="thematiq-layout-panel__website-link" target="_blank" rel="noopener noreferrer"><?php p($l->t('In the token set')); ?></a>
+							<a class="thematiq-layout-panel__website-link" target="_blank" rel="noopener noreferrer"><?php p($l->t('In the token set')); ?><span class="thematiq-page-header__icon thematiq-page-header__icon--external" aria-hidden="true"></span><span class="hidden-visually"><?php p($l->t('(opens in a new tab)')); ?></span></a>
 						</div>
 					</div>
 					<div class="thematiq-panel__fact">

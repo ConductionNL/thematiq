@@ -274,8 +274,26 @@ html[data-thematiq-open-panel]
 }
 
 #nldesign-settings .thematiq-panel .thematiq-panel__fact-value a {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	color: var(--color-primary-element);
 	font-size: 13px;
 	font-weight: 600;
+	text-decoration: underline;
+}
+
+#nldesign-settings .thematiq-panel .thematiq-panel__fact-value a[hidden] {
+	display: none;
+}
+
+#nldesign-settings
+	.thematiq-panel
+	.thematiq-panel__fact-value
+	a
+	.thematiq-page-header__icon {
+	width: 14px;
+	height: 14px;
 }
 
 /* The navigation width out of range, on the Layout card and in its panel. */
