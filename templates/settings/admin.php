@@ -347,12 +347,24 @@ if ($_['mockUi'] === true) {
 	<!-- House styles whose licence limits their use to their owner: the warning,
 	     the licence text and the confirmation per set
 	     (openspec/changes/archive/2026-11-22-token-set-licence-gate/specs/token-set-licences/spec.md). Filled by js/admin-set-licence.js. -->
-	<div class="nldesign-set-licences" id="nldesign-set-licences" hidden>
-		<h3><?php p($l->t('House styles of other organisations')); ?></h3>
+	<!-- A card with a search over a list of its own height: six rows at least, fewer only when the search leaves fewer (#2512). -->
+	<section class="thematiq-card nldesign-set-licences" id="nldesign-set-licences" aria-labelledby="nldesign-set-licences-title" hidden>
+		<h2 id="nldesign-set-licences-title" class="thematiq-card__title"><?php p($l->t('House styles of other organisations')); ?></h2>
 		<div class="nldesign-set-licences-awaiting" id="nldesign-set-licences-awaiting" role="alert" hidden></div>
 		<p class="settings-hint"><?php p($l->t('These house styles belong to the organisation they are named after. You can apply one after you confirm that you may use it.')); ?></p>
-		<div id="nldesign-set-licences-list" data-compdiff-exempt="sample-list"></div>
-	</div>
+		<label for="nldesign-set-licences-search" class="hidden-visually"><?php p($l->t('Search house styles')); ?></label>
+		<span class="thematiq-token-sets__field nldesign-set-licences-field">
+			<span class="thematiq-token-sets__icon thematiq-token-sets__icon--search" aria-hidden="true"></span>
+			<input type="search" id="nldesign-set-licences-search" class="thematiq-token-sets__search nldesign-set-licences-search"
+				placeholder="<?php p($l->t('Search house styles')); ?>" autocomplete="off"
+				aria-controls="nldesign-set-licences-list" aria-describedby="nldesign-set-licences-count">
+		</span>
+		<div class="nldesign-set-licences-scroll" id="nldesign-set-licences-scroll" tabindex="0" role="region" aria-labelledby="nldesign-set-licences-title">
+			<div id="nldesign-set-licences-list" data-compdiff-exempt="sample-list"></div>
+		</div>
+		<p class="nldesign-set-licences-empty" id="nldesign-set-licences-empty" hidden><?php p($l->t('No house style matches your search.')); ?></p>
+		<p class="nldesign-set-licences-count" id="nldesign-set-licences-count" aria-live="polite"></p>
+	</section>
 
 	<!-- Active icon pack — read-only indicator (theme-switchable iconography,
 	     openspec/specs/icon-packs/spec.md). Reflects the currently PERSISTED

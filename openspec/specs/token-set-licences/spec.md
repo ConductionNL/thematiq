@@ -236,6 +236,38 @@ MUST point to its confirmation. The texts ship in Dutch and English.
 - WHEN the statement is not ticked
 - THEN the confirm button is disabled
 
+### Requirement: The house styles of other organisations are a searchable card
+
+On the General tab the restricted sets MUST be listed in a card like the other cards of the tab, with
+space before the next card. Each set is a disclosure row (`details` and `summary`) with the app's
+chevron instead of the browser's marker, its name and its status (Not confirmed or Confirmed); who
+confirmed and when is in the open row. The list MUST scroll inside the card and MUST show at least
+six closed rows; only when a search leaves fewer rows does it shrink to fit them. An open row, with
+its licence text and its confirmation, stays usable inside the list. A search field with an
+accessible name filters the rows by name, ignoring case and accents; a polite live line says how
+many rows show, and when none match the card says so. The scroll area is reachable by keyboard. A
+link that opens a row the search hides clears the search first.
+
+@e2e exclude card layout — the filtering, the empty state and the six-row height are proven by tests/vitest/admin-set-licence-list.spec.js; the screenshots of the live instance belong to the pull request of #2512.
+
+#### Scenario: A search filters the rows by name
+
+- GIVEN 50 restricted sets, among them Gemeente Utrecht and Provincie Utrecht
+- WHEN an administrator types `utrecht` in Search house styles
+- THEN only those two rows show, the list shrinks to fit them, and "2 of 50 house styles" is announced
+
+#### Scenario: Nothing matches
+
+- GIVEN 50 restricted sets
+- WHEN an administrator types a name that none of them has
+- THEN the list is hidden and the card says that no house style matches the search
+
+#### Scenario: Six rows show without a search
+
+- GIVEN 50 restricted sets and no search
+- WHEN the General tab is open
+- THEN at least six closed rows show, and the rest scroll inside the card
+
 ### Requirement: A set applied before it was restricted stays applied and asks for confirmation
 
 A restricted set that is applied without a confirmation MUST stay applied: nothing un-applies it. The

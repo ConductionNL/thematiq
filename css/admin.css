@@ -184,12 +184,183 @@
 	color: var(--color-main-text);
 }
 
+/* The card (#2512): `.thematiq-card` sets display, so `hidden` needs saying again. */
+#nldesign-settings .nldesign-set-licences[hidden] {
+	display: none;
+}
+
+.nldesign-set-licences {
+	container-type: inline-size;
+}
+
+.nldesign-set-licences-field {
+	align-self: flex-start;
+	max-width: 100%;
+}
+
+/* The list scrolls inside the card, six and a half rows high: six house styles
+   always show, fewer only when the search leaves fewer. A row is one line, so
+   the height in rows holds. */
+.nldesign-set-licences-scroll {
+	--thematiq-set-licence-row: 45px;
+	--thematiq-set-licences-rows: 6.5;
+
+	max-height: calc(
+		var(--thematiq-set-licences-rows) * var(--thematiq-set-licence-row)
+	);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius-element, 8px);
+}
+
+.nldesign-set-licences-scroll[hidden] {
+	display: none;
+}
+
+.nldesign-set-licences-scroll:focus-visible {
+	outline: 2px solid var(--color-main-text);
+	outline-offset: 2px;
+}
+
+/* The last row's line slides under the frame's own. */
+#nldesign-set-licences-list {
+	margin-bottom: -1px;
+}
+
 .nldesign-set-licence {
-	padding: 4px 0;
 	border-bottom: 1px solid var(--color-border);
 }
 
+.nldesign-set-licence-summary {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	box-sizing: border-box;
+	height: calc(var(--thematiq-set-licence-row) - 1px);
+	padding: 0 12px;
+	list-style: none;
+	white-space: nowrap;
+	color: var(--color-main-text);
+	font-size: 14px;
+	cursor: pointer;
+}
+
+.nldesign-set-licence-summary::-webkit-details-marker {
+	display: none;
+}
+
+/* The chevron points right, and down once the row is open. */
+.nldesign-set-licence-summary::before {
+	flex: none;
+	width: 16px;
+	height: 16px;
+	background-color: var(--color-text-maxcontrast);
+	content: '';
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z'/%3E%3C/svg%3E")
+		center / contain no-repeat;
+	transform: rotate(-90deg);
+}
+
+.nldesign-set-licence[open] > .nldesign-set-licence-summary::before {
+	transform: none;
+}
+
+/* An open row keeps its summary in view while its text scrolls past. */
+.nldesign-set-licence[open] > .nldesign-set-licence-summary {
+	position: sticky;
+	z-index: 1;
+	top: 0;
+	border-bottom: 1px solid var(--color-border);
+	background: var(--color-main-background);
+}
+
+.nldesign-set-licence > .nldesign-set-licence-summary:hover {
+	background: var(--color-background-hover);
+}
+
+.nldesign-set-licence-summary:focus-visible {
+	outline: 2px solid var(--color-main-text);
+	outline-offset: -2px;
+}
+
+.nldesign-set-licence-name {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.nldesign-set-licence-status {
+	flex: none;
+}
+
+/* In a narrow card a name wraps instead of being cut off: two lines, three on
+   a phone. The list then counts in rows of that height, so six still show. */
+@container (max-width: 480px) {
+	.nldesign-set-licences-scroll {
+		--thematiq-set-licence-row: 61px;
+	}
+
+	.nldesign-set-licence-summary {
+		height: auto;
+		min-height: 44px;
+		padding-block: 8px;
+		white-space: normal;
+	}
+}
+
+@container (max-width: 320px) {
+	.nldesign-set-licences-scroll {
+		--thematiq-set-licence-row: 75px;
+	}
+}
+
+/* The open row's content lines up with the name, past the chevron. */
+.nldesign-set-licence-body {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 12px 12px 16px 38px;
+	font-size: 14px;
+}
+
+.nldesign-set-licence-body > *,
+.nldesign-set-licence-confirm > * {
+	margin: 0;
+}
+
+.nldesign-set-licence-body > button {
+	align-self: flex-start;
+}
+
+.nldesign-set-licence-body > h4 {
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.nldesign-set-licence-confirm {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 8px;
+}
+
+.nldesign-set-licence-feedback:empty {
+	display: none;
+}
+
+.nldesign-set-licences-empty,
+.nldesign-set-licences-count {
+	margin: 0;
+	color: var(--color-text-maxcontrast);
+	font-size: 14px;
+}
+
 .nldesign-set-licence-text {
+	/* A long licence scrolls on its own, so the confirmation under it stays near. */
+	max-height: 240px;
+	overflow: auto;
 	padding: 8px 12px;
 	white-space: pre-wrap;
 	overflow-wrap: anywhere;
@@ -203,6 +374,14 @@
 	display: flex;
 	gap: 8px;
 	align-items: flex-start;
+}
+
+/* The box beside the label's first line: core gives every input 34px or more. */
+.nldesign-set-licence-statement input[type='checkbox'] {
+	flex: none;
+	height: auto;
+	min-height: 0;
+	margin: 3px 0 0;
 }
 
 /* Token reference links (openspec/specs/token-reference/spec.md). */

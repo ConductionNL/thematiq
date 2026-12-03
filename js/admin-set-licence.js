@@ -26,11 +26,15 @@
 		var awaiting = document.getElementById('nldesign-set-licences-awaiting')
 		var hint = document.getElementById('nldesign-set-licence-hint')
 		var select = document.getElementById('nldesign-token-set-select')
+		var search = document.getElementById('nldesign-set-licences-search')
+		var scroll = document.getElementById('nldesign-set-licences-scroll')
+		var empty = document.getElementById('nldesign-set-licences-empty')
+		var count = document.getElementById('nldesign-set-licences-count')
 		if (!block || !list || typeof OC === 'undefined') {
 			return undefined
 		}
 		var base = OC.generateUrl('/apps/thematiq/settings/tokensets')
-		var state = { sets: [], awaiting: [] }
+		var state = { sets: [], awaiting: [], rows: [] }
 
 		function request(url, options) {
 			options = options || {}
@@ -75,14 +79,20 @@
 			return t('thematiq', 'a planned switch')
 		}
 
-		function statusText(set) {
-			if (!set.confirmation) {
-				return t('thematiq', 'Not confirmed')
-			}
+		function confirmedText(set) {
 			return fill(t('thematiq', 'Confirmed by {uid} on {date}'), {
 				uid: set.confirmation.uid,
 				date: new Date(set.confirmation.at).toLocaleString(),
 			})
+		}
+
+		// Case and accents do not count, so "fryslan" finds Súdwest-Fryslân.
+		function normalise(text) {
+			return String(text)
+				.normalize('NFD')
+				.replace(/[̀-ͯ]/g, '')
+				.toLowerCase()
+				.trim()
 		}
 
 		function loadText(set, target) {
@@ -211,10 +221,24 @@
 			var details = el('details', 'nldesign-set-licence')
 			details.id = 'nldesign-set-licence-' + set.id
 			details.open = set.id === openId
-			var summary = el('summary')
-			summary.appendChild(el('strong', '', set.name))
-			summary.appendChild(document.createTextNode(' · ' + statusText(set)))
+			var summary = el('summary', 'nldesign-set-licence-summary')
+			summary.appendChild(el('strong', 'nldesign-set-licence-name', set.name))
+			// The status in the pills of the Token sets table.
+			summary.appendChild(
+				el(
+					'span',
+					'nldesign-set-licence-status thematiq-token-sets__pill '
+						+ (set.confirmation
+							? 'thematiq-token-sets__pill--active'
+							: 'thematiq-token-sets__pill--licence'),
+					set.confirmation
+						? t('thematiq', 'Confirmed')
+						: t('thematiq', 'Not confirmed'),
+				),
+			)
 			details.appendChild(summary)
+			var body = el('div', 'nldesign-set-licence-body')
+			details.appendChild(body)
 
 			var warning = el(
 				'p',
@@ -228,8 +252,8 @@
 				).replace('{holder}', holder),
 			)
 			warning.setAttribute('role', 'note')
-			details.appendChild(warning)
-			details.appendChild(
+			body.appendChild(warning)
+			body.appendChild(
 				el(
 					'p',
 					'settings-hint',
@@ -239,19 +263,22 @@
 					}),
 				),
 			)
-			details.appendChild(el('h4', '', t('thematiq', 'Licence text')))
+			body.appendChild(el('h4', '', t('thematiq', 'Licence text')))
 			var text = el('pre', 'nldesign-set-licence-text')
 			text.tabIndex = 0
-			details.appendChild(text)
+			body.appendChild(text)
 
 			var feedback = el('p', 'nldesign-set-licence-feedback')
 			feedback.setAttribute('role', 'status')
-			details.appendChild(
+			if (set.confirmation) {
+				body.appendChild(el('p', 'settings-hint', confirmedText(set)))
+			}
+			body.appendChild(
 				set.confirmation
 					? withdrawControls(set, feedback)
 					: confirmControls(set, feedback),
 			)
-			details.appendChild(feedback)
+			body.appendChild(feedback)
 
 			details.addEventListener('toggle', function () {
 				if (details.open) {
@@ -325,17 +352,53 @@
 
 		function open(setId) {
 			var target = document.getElementById('nldesign-set-licence-' + setId)
-			if (target) {
-				target.open = true
+			if (!target) {
+				return
+			}
+			// A search that hides the row gives way, so the link lands on it.
+			if (target.hidden && search) {
+				search.value = ''
+				filter()
+			}
+			target.open = true
+		}
+
+		// Show the rows whose name holds the search, and say how many.
+		function filter() {
+			var query = search ? normalise(search.value) : ''
+			var shown = 0
+			state.rows.forEach(function (entry) {
+				var match = query === '' || entry.name.indexOf(query) !== -1
+				entry.node.hidden = !match
+				shown += match ? 1 : 0
+			})
+			if (scroll) {
+				scroll.hidden = shown === 0
+			}
+			if (empty) {
+				empty.hidden = shown !== 0
+			}
+			if (count) {
+				var text = fill(t('thematiq', '{shown} of {total} house styles'), {
+					shown: shown,
+					total: state.rows.length,
+				})
+				// Only a change is announced, not every key that leaves it the same.
+				if (count.textContent !== text) {
+					count.textContent = text
+				}
 			}
 		}
 
 		function render(openId) {
 			list.textContent = ''
 			block.hidden = state.sets.length === 0
-			state.sets.forEach(function (set) {
-				list.appendChild(row(set, openId))
+			state.rows = state.sets.map(function (set) {
+				var node = row(set, openId)
+				list.appendChild(node)
+				return { name: normalise(set.name), node: node }
 			})
+			filter()
 			renderAwaiting()
 			renderHint()
 		}
@@ -353,6 +416,9 @@
 
 		if (select) {
 			select.addEventListener('change', renderHint)
+		}
+		if (search) {
+			search.addEventListener('input', filter)
 		}
 		return load()
 	}

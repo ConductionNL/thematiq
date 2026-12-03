@@ -2481,7 +2481,11 @@ OC.L10N.register(
         "Order of the apps": "Volgorde van de apps",
         "Hidden apps": "Verborgen apps",
         "Set by the administrator": "Ingesteld door de beheerder",
-        "Some of these are set by the administrator.": "Een deel hiervan is ingesteld door de beheerder."
+        "Some of these are set by the administrator.": "Een deel hiervan is ingesteld door de beheerder.",
+        "{shown} of {total} house styles": "{shown} van {total} huisstijlen",
+        "Confirmed": "Bevestigd",
+        "Search house styles": "Zoek huisstijlen",
+        "No house style matches your search.": "Geen huisstijl past bij je zoekopdracht."
     },
     "nplurals=2; plural=(n != 1);"
 )
