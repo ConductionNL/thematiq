@@ -304,6 +304,10 @@
 		section.addEventListener('change', function () {
 			refresh(section)
 		})
+		// The unlock is confirmed in a dialog, after its change event.
+		document.addEventListener('thematiq:base-unlock', function () {
+			refresh(section)
+		})
 		var button = section.querySelector('.thematiq-motion-panel__play')
 		if (button !== null) {
 			button.addEventListener('click', function () {

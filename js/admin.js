@@ -2650,6 +2650,21 @@
 					+ escapeHtml(t('thematiq', 'No token matches your search.'))
 					+ '</p>'
 					+ '</div>'
+					// Above the rows it locks, so nobody has to scroll past the list
+					// to learn why they are grey; see baseTokensUnlocked.
+					+ '<div class="nldesign-base-lock" role="note">'
+					+ '<p class="nldesign-base-lock-text" id="nldesign-base-lock-text">'
+					+ escapeHtml(baseLockText())
+					+ '</p>'
+					+ '<div class="nldesign-base-unlock">'
+					+ '<input type="checkbox" class="checkbox" id="nldesign-base-unlock" aria-describedby="nldesign-base-lock-text"'
+					+ (baseTokensUnlocked === true ? ' checked' : '')
+					+ '>'
+					+ '<label for="nldesign-base-unlock">'
+					+ escapeHtml(t('thematiq', "Also edit Nextcloud's base tokens"))
+					+ '</label>'
+					+ '</div>'
+					+ '</div>'
 					+ '<div class="nldesign-tabs">'
 					+ tabsHtml
 					+ '</div>'
@@ -2668,17 +2683,6 @@
 					// after one careless click. Worded the same way round as that
 					// dialog: ticked means "stop asking".
 					+ '<div class="nldesign-confirm-controls">'
-					// Nextcloud's own base tokens stay locked until asked for; see
-					// baseTokensUnlocked and confirmBaseUnlock(). With the editor's
-					// other settings, as a checkbox like them.
-					+ '<div class="nldesign-base-unlock">'
-					+ '<input type="checkbox" class="checkbox" id="nldesign-base-unlock"'
-					+ (baseTokensUnlocked === true ? ' checked' : '')
-					+ '>'
-					+ '<label for="nldesign-base-unlock">'
-					+ escapeHtml(t('thematiq', "Also edit Nextcloud's base tokens"))
-					+ '</label>'
-					+ '</div>'
 					+ '<div>'
 					+ '<input type="checkbox" class="checkbox" id="nldesign-confirm-save-stock">'
 					+ '<label for="nldesign-confirm-save-stock">'
@@ -2774,17 +2778,25 @@
 				return
 			}
 
+			var settle = function (unlocked) {
+				box.checked = unlocked
+				baseTokensUnlocked = unlocked
+				refreshTokenEditorLocks()
+				var text = document.getElementById('nldesign-base-lock-text')
+				if (text !== null) {
+					text.textContent = baseLockText()
+				}
+				document.dispatchEvent(new CustomEvent('thematiq:base-unlock'))
+			}
+
 			box.addEventListener('change', function () {
 				if (box.checked === false) {
-					baseTokensUnlocked = false
-					refreshTokenEditorLocks()
+					settle(false)
 					return
 				}
 				box.checked = false
 				confirmBaseUnlock(function () {
-					box.checked = true
-					baseTokensUnlocked = true
-					refreshTokenEditorLocks()
+					settle(true)
 				})
 			})
 		}
@@ -2869,6 +2881,23 @@
 				+ html
 				+ '</div>'
 			)
+		}
+
+		/**
+		 * What the note above the token rows says about Nextcloud's base tokens.
+		 *
+		 * @return {string} The note.
+		 */
+		function baseLockText() {
+			return baseTokensUnlocked === true
+				? t(
+						'thematiq',
+						"Nextcloud's base tokens are open: a change to one reaches every page, not one component.",
+					)
+				: t(
+						'thematiq',
+						"Nextcloud's base tokens, the greyed-out rows, are locked: a change to one reaches every page, not one component.",
+					)
 		}
 
 		/**

@@ -5503,15 +5503,13 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 	font-weight: 600;
 }
 
-/* Motion tokens (TqMotion): the lent token editor shows only its motion rows and the base token switch. */
+/* Motion tokens (TqMotion): the lent token editor shows only its motion rows and the base token
+   switch; the panel's own notice says why the rows are locked. */
 #nldesign-settings
 	.thematiq-motion-panel
 	.nldesign-token-editor
-	> :not(.nldesign-tab-panel.active):not(.nldesign-confirm-controls),
-#nldesign-settings
-	.thematiq-motion-panel
-	.nldesign-confirm-controls
-	> :not(.nldesign-base-unlock),
+	> :not(.nldesign-tab-panel.active):not(.nldesign-base-lock),
+#nldesign-settings .thematiq-motion-panel .nldesign-base-lock-text,
 #nldesign-settings
 	.thematiq-motion-panel
 	#nldesign-token-editor

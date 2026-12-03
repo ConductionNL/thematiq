@@ -25,7 +25,7 @@ The token editor is located in the **Thematiq** section of the Appearance admin 
 
 Tokens are grouped into 4 tabs. Click a tab to switch between categories. The active tab is highlighted.
 
-The tokens listed below are Nextcloud's own base tokens. They are locked until you tick **Also edit Nextcloud's base tokens** above the tabs and confirm the warning: each one is read by far more of Nextcloud than any single component, so changing it changes much more than the part you are looking at. To change one component, use that component's own rows in the preview instead. The base tokens lock again when you untick the box or leave the page.
+The tokens listed below are Nextcloud's own base tokens. They are locked until you tick **Also edit Nextcloud's base tokens**, in the note above the rows, and confirm the warning: each one is read by far more of Nextcloud than any single component, so changing it changes much more than the part you are looking at. To change one component, use that component's own rows in the preview instead. The base tokens lock again when you untick the box or leave the page.
 
 ### Login Page & Branding
 

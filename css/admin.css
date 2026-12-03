@@ -2706,9 +2706,7 @@
 	font-size: 0.9em;
 }
 
-/* The opt-in to Nextcloud's own base tokens, with the editor's other settings
-   under the rows and styled like them: the component rows are the everyday
-   control. */
+/* The opt-in to Nextcloud's own base tokens, above the rows it unlocks. */
 .nldesign-base-unlock {
 	margin: 0;
 }

@@ -806,18 +806,22 @@ a row MUST put its controls under its name. The first card MUST carry the title 
 as a tablist and the components of the open group as chips as wide as their own bold text. The
 second card MUST carry the preview, titled "Preview" with the open group and component after it,
 and draw the workspace as a flat frame with no shadow. The third card MUST carry the number of
-editable tokens as its title, the search field, the token rows, a row of Download, Upload, Export
-as token set and Save overrides under a rule, and the three switches. A token row MUST put its
+editable tokens as its title, the search field, a note above the rows that says Nextcloud's base
+tokens are locked and why, with the switch "Also edit Nextcloud's base tokens" in it, the token
+rows, a row of Download, Upload, Export as token set and Save overrides under a rule, and the two
+switches about asking before saving. Every reset button MUST end at the row's right edge. The
+component variable groups MUST be disclosure rows with a chevron icon. A token row MUST put its
 name on the left and its value line on the right, with the value line's reset button at its end.
 A colour row with a dark line MUST give that line its own reset button. That button MUST empty
 the dark field, so the dark value is derived from the light value again. The Motion tokens panel
 (TqMotion) MUST put Full view and Motion in a main column next to a 300px Where motion lives
-card. Full view MUST draw its title and lead on one line and the dialog and notification on a
+card, and the Motion card MUST show the switch "Also edit Nextcloud's base tokens" under its notice,
+which MUST say that the rows are open once the switch is on. Full view MUST draw its title and lead on one line and the dialog and notification on a
 grey stage, as the board places them.
 The line under the breadcrumb MUST show the number of editable tokens beside Active, and follow
-it when the editor counts again. On Components and tokens the Own tokens and Custom CSS cards MUST
+it when the editor counts again. The breadcrumb MUST name the active set by its display name. On Components and tokens the Own tokens and Custom CSS cards MUST
 start level with the Preview card; on Your components they MUST NOT show and the column MUST be
-800px wide. Where the token editor is lent to either panel, every reset button MUST be an outlined
+800px wide. On both panels every reset button MUST be an outlined
 button with the undo icon, and a field the base token lock holds MUST show a light grey ground
 with grey text. A saved own component MUST sit in a dashed frame, with its drawing in a frame as
 tall as the drawing, the note on a rule under it, and Save and Remove in one row; the rows under
@@ -830,6 +834,19 @@ changed, and show each token's value and reset button without the source column 
 - WHEN they press the reset button on that token's dark line
 - THEN the dark field MUST be empty and show the derived value
 - AND the token's light value MUST stay as it was
+
+#### Scenario: The locked base tokens say why, above the rows
+@e2e exclude proven by tests/vitest/admin-token-editor-dark-and-lock.spec.js (the note on Nextcloud's base tokens)
+- GIVEN an administrator on Components and tokens
+- WHEN the token list renders
+- THEN a note above the first row MUST say that Nextcloud's base tokens are locked and why
+- AND it MUST hold "Also edit Nextcloud's base tokens", which after the warning opens the rows and says so
+
+#### Scenario: Motion tokens offers the unlock its notice asks for
+- GIVEN an administrator on Motion tokens
+- WHEN they tick "Also edit Nextcloud's base tokens" in the Motion card and accept the warning
+- THEN the notice MUST say the rows are open
+- AND Animation fast, Animation slow and Animation easing MUST be editable
 
 #### Scenario: The component groups are a tablist
 @e2e exclude proven by tests/vitest/playgroundSelection.spec.js (the tab strip as a tablist)

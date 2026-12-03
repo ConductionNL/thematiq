@@ -38,10 +38,33 @@ test.describe('the motion tokens panel', () => {
 			panel.locator('[data-token-row="--color-primary"]'),
 		).toBeHidden()
 		await expect(panel.locator('#nldesign-token-search')).toBeHidden()
-		await expect(panel.locator('#nldesign-base-unlock')).toBeAttached()
+		// The unlock the notice asks for is on this page (#2598).
+		await expect(
+			panel.locator('label[for="nldesign-base-unlock"]'),
+		).toBeVisible()
 		await expect(panel.locator('.thematiq-motion-panel__notice')).toContainText(
 			'Nextcloud base tokens',
 		)
+	})
+
+	// @e2e openspec/specs/admin-settings/spec.md#motion-tokens-offers-the-unlock-its-notice-asks-for
+	test('the base token switch is on the page and opens the rows', async ({
+		page,
+	}) => {
+		await page.goto(THEMING_URL + '#motion')
+		const panel = page.locator('section[data-thematiq-panel="motion"]')
+		const fast = panel.locator(
+			'.nldesign-duration-number[data-token="--animation-quick"]',
+		)
+		await expect(fast).toBeDisabled()
+		await panel.locator('label[for="nldesign-base-unlock"]').click()
+		await page
+			.locator('#nldesign-base-unlock-overlay .nldesign-dialog-confirm')
+			.click()
+		await expect(panel.locator('.thematiq-motion-panel__notice')).toContainText(
+			'They are open',
+		)
+		await expect(fast).toBeEnabled()
 	})
 
 	test('Play motion reads the rows into the readout', async ({ page }) => {
