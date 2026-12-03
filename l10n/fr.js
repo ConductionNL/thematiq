@@ -2247,7 +2247,7 @@ OC.L10N.register(
         "no small logo": "no small logo",
         "Show fewer": "Show fewer",
         "This is how everyone sees the {app} pages. The app's name stays as Nextcloud shows it: the app menu and page titles come from Nextcloud.": "This is how everyone sees the {app} pages. The app's name stays as Nextcloud shows it: the app menu and page titles come from Nextcloud.",
-        "applies to the whole organisation, every card saves on its own": "s'applique à toute l'organisation, chaque carte s'enregistre séparément",
+        "applies to the whole organisation": "s'applique à toute l'organisation",
         "Gallery and updates": "Gallery and updates",
         "Install another government's house style from the gallery. Follow the source and you see here when a new version is out.": "Install another government's house style from the gallery. Follow the source and you see here when a new version is out.",
         "Open the gallery": "Open the gallery",

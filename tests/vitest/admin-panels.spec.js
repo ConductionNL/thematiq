@@ -172,7 +172,7 @@ describe('panels of the Theming page', () => {
 		).toBe('#')
 		expect(
 			document.querySelector('.thematiq-page-header__intro').textContent,
-		).toBe('applies to the whole organisation, every card saves on its own')
+		).toBe('applies to the whole organisation')
 		expect(document.getElementById('thematiq-lead-line').textContent).toContain(
 			'now Gemeente Zuiddrecht',
 		)

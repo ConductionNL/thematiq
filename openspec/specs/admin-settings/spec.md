@@ -623,7 +623,7 @@ holds the panel and the panel inside it. Only the open tab MUST be shown. The st
 `tablist` whose tabs move with the arrow keys, Home and End. The page MUST NOT show a buildiq square
 and the head MUST NOT carry page-local actions: a tab's actions sit in the row under the head, Save
 at the right of the card it saves. With a panel open, the head MUST show the breadcrumb followed by
-the page's scope ("applies to the whole organisation, every card saves on its own") after a middle
+the page's scope ("applies to the whole organisation") after a middle
 dot, and the panel's lead line, its status pills first, MUST sit at the left of the row under the
 tab strip with the panel's actions at the right, as every panel board draws it. The cards keep the structure, labels, spacing, sizes, colours and
 radii of their boards (`TqTheming`, `TqAdminNameColourLogo`, `TqOwnSets`, `TqLayout`,
@@ -646,7 +646,7 @@ demo data (names, counts, dates) MAY differ.
 - GIVEN an administrator
 - WHEN they open `/settings/admin/theming#switches`
 - THEN the panel's line, how many switches are planned, MUST sit at the left of the row under the tab strip, beside Plan a switch
-- AND the head MUST show the breadcrumb, a middle dot and "applies to the whole organisation, every card saves on its own"
+- AND the head MUST show the breadcrumb, a middle dot and "applies to the whole organisation"
 - AND no status pill or panel line MUST sit in the head
 
 #### Scenario: A panel opens from the entry its tab draws

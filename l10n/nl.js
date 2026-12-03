@@ -2244,7 +2244,7 @@ OC.L10N.register(
         "Name, colour and logo": "Naam, kleur en logo",
         "Layout and dark variant": "Indeling en donkere variant",
         "Parts of the theming settings": "Onderdelen van de thema-instellingen",
-        "applies to the whole organisation, every card saves on its own": "geldt voor de hele organisatie, elke kaart slaat apart op",
+        "applies to the whole organisation": "geldt voor de hele organisatie",
         "Gallery and updates": "Galerij en updates",
         "Install another government's house style from the gallery. Follow the source and you see here when a new version is out.": "Installeer de huisstijl van een andere overheid uit de galerij. Volg de bron, dan ziet u hier wanneer er een nieuwe versie is.",
         "Open the gallery": "Galerij openen",

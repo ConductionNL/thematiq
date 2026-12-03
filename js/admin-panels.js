@@ -132,9 +132,7 @@
 				crumb(step[0], step[1], index === steps.length - 1),
 			)
 		})
-		parts.intro.textContent = tr(
-			'applies to the whole organisation, every card saves on its own',
-		)
+		parts.intro.textContent = tr('applies to the whole organisation')
 		var intro = resolve(config.intro) || ''
 		if (Array.isArray(intro) === true) {
 			parts.lead.replaceChildren.apply(parts.lead, intro)
