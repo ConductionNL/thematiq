@@ -11,7 +11,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { mdiImageSyncOutline } from '@mdi/js'
+import { mdiImageSyncOutline, mdiTrayArrowUp } from '@mdi/js'
 
 vi.mock('@conduction/nextcloud-vue/dist/esm/components/CnWizardDialog/CnWizardDialog.vue.js', () => ({ default: { name: 'CnWizardDialog', render: () => null } }))
 vi.mock('@conduction/nextcloud-vue/dist/nextcloud-vue.css', () => ({}))
@@ -99,5 +99,19 @@ describe('the setup wizard steps', () => {
 		const card = withClass(vm.welcome(), 'tq-setup__point').find((point) => texts(point).includes('Nextcloud follows'))
 		const path = nodes(card).find((node) => node.type === 'path')
 		expect(path.props.d).toBe(mdiImageSyncOutline)
+	})
+
+	it('draws "Upload your own set" as an action: an upload icon in the radio\'s column, no empty swatches (#2499)', async () => {
+		const vm = await wizard()
+		vm.state.setsLoaded = true
+		vm.state.sets = [{ id: 'nextcloud', name: 'Nextcloud' }, { id: 'zuiddrecht', name: 'Gemeente Zuiddrecht', theming: { primary_color: '#e30613' } }]
+		const cards = vm.setCards().children
+		const upload = cards.find((card) => card.key === 'tq-setup-upload')
+		const set = cards.find((card) => card.key === 'zuiddrecht')
+		const markOf = (card) => card.children.find((child) => child.props && child.props.class === 'tq-setup__card-mark')
+		expect(markOf(set).children[0].props.type).toBe('radio')
+		expect(nodes(markOf(upload)).find((node) => node.type === 'path').props.d).toBe(mdiTrayArrowUp)
+		expect(withClass(upload, 'tq-setup__swatches')).toHaveLength(0)
+		expect(withClass(set, 'tq-setup__swatches')).toHaveLength(1)
 	})
 })

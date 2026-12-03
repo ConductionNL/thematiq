@@ -20,7 +20,7 @@
 
 import { translate as t } from '@nextcloud/l10n'
 import { createApp, h, reactive } from 'vue'
-import { mdiAlertCircle, mdiCheckCircle, mdiChevronRight, mdiDotsGrid, mdiImageSyncOutline, mdiInformationOutline, mdiPaletteOutline } from '@mdi/js'
+import { mdiAlertCircle, mdiCheckCircle, mdiChevronRight, mdiDotsGrid, mdiImageSyncOutline, mdiInformationOutline, mdiPaletteOutline, mdiTrayArrowUp } from '@mdi/js'
 import CnWizardDialog from '@conduction/nextcloud-vue/dist/esm/components/CnWizardDialog/CnWizardDialog.vue.js'
 import '@conduction/nextcloud-vue/dist/nextcloud-vue.css'
 import './setupWizard.css'
@@ -198,7 +198,8 @@ function radioCard({ name, value, checked, onPick, children }) {
 	// Keyed by value: the cards are re-rendered on every pick, and an unkeyed list let Vue patch
 	// the inputs in place, so the browser's own checked state stayed on another set's radio.
 	return h('label', { key: value, class: 'tq-setup__card' + (checked ? ' tq-setup__card--on' : '') }, [
-		h('input', { type: 'radio', name, value, checked, onChange: () => onPick(value) }),
+		// The mark column has one width for the radio and the upload icon, so every title lines up.
+		h('span', { class: 'tq-setup__card-mark' }, [h('input', { type: 'radio', name, value, checked, onChange: () => onPick(value) })]),
 		h('span', { class: 'tq-setup__card-body' }, children),
 	])
 }
@@ -488,10 +489,11 @@ export const SetupWizard = {
 			}))
 			cards.push(h('label', { key: 'tq-setup-upload', class: 'tq-setup__card tq-setup__card--upload' }, [
 				h('input', { type: 'file', class: 'tq-setup__upload-input', accept: '.json,application/json', onChange: (event) => this.upload(event.target.files && event.target.files[0]) }),
+				// An action, not a choice: an upload icon where the set cards have their radio, no swatches.
+				h('span', { class: 'tq-setup__card-mark' }, [svgIcon(mdiTrayArrowUp)]),
 				h('span', { class: 'tq-setup__card-body' }, [
 					h('strong', t(APP_ID, 'Upload your own set')),
 					h('span', { class: 'tq-setup__hint' }, t(APP_ID, 'A token file from your designer.')),
-					swatches(['var(--color-background-dark)', 'var(--color-background-dark)', 'var(--color-background-dark)']),
 				]),
 			]))
 			return h('div', { class: 'tq-setup__cards', role: 'radiogroup', 'aria-label': t(APP_ID, 'House style') }, cards)

@@ -235,7 +235,7 @@ describe('the wizard', () => {
 
 		vm.state.choices.tokenSet = 'amsterdam'
 		expect(order()).toEqual(['zuiddrecht', 'rijkshuisstijl', 'amsterdam', 'rotterdam', 'nextcloud', 'tq-setup-upload'])
-		const checked = vm.setCards().children.filter((card) => card.children[0].props.checked).map((card) => card.key)
+		const checked = vm.setCards().children.filter((card) => card.key !== 'tq-setup-upload' && card.children[0].children[0].props.checked).map((card) => card.key)
 		expect(checked).toEqual(['amsterdam'])
 
 		vm.state.choices.tokenSet = 'duo'
