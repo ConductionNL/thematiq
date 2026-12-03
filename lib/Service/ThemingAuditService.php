@@ -149,6 +149,15 @@ class ThemingAuditService implements ThemingAuditServiceInterface {
 	];
 
 	/**
+	 * Actions that record a refused write: nothing changed, so no version is
+	 * kept. A version would only push a real one out of the cap and offer a
+	 * restore that changes nothing.
+	 *
+	 * @var array<int, string>
+	 */
+	private const NO_VERSION = ['custom_css_rejected'];
+
+	/**
 	 * Context keys that are never copied verbatim into the persisted entry —
 	 * they are either consumed to build 'old'/'new' or feed tokenSetVersion.
 	 *
@@ -236,7 +245,8 @@ class ThemingAuditService implements ThemingAuditServiceInterface {
 	 * Keep the configuration this change produced, so the entry can be
 	 * restored later. A capture that fails leaves the entry without a
 	 * versionId and never blocks it (openspec/specs/theme-versions/spec.md).
-	 * A versionId the context carried is never kept.
+	 * A versionId the context carried is never kept, and a refused write
+	 * (NO_VERSION) keeps no version.
 	 *
 	 * @param array<string, mixed> $entry The built entry.
 	 * @param string $action The audited action.
@@ -245,6 +255,10 @@ class ThemingAuditService implements ThemingAuditServiceInterface {
 	 */
 	private function withVersion(array $entry, string $action): array {
 		unset($entry['versionId']);
+		if (in_array($action, self::NO_VERSION, true) === true) {
+			return $entry;
+		}
+
 		try {
 			$versionId = $this->versionService->capture(auditAction: $action, actor: (string)$entry['actor']);
 			if ($versionId !== null) {

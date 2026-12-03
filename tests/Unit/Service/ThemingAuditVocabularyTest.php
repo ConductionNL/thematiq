@@ -102,6 +102,7 @@ class ThemingAuditVocabularyTest extends TestCase {
 	private function actionsIn(string $code): array {
 		$patterns = [
 			"/\b(?:action|auditAction):\s*'([a-z_]+)'/",
+			"/->log\(\s*'([a-z_]+)'/",
 			"/\\\$auditAction\s*=\s*'([a-z_]+)'/",
 			"/const\s+AUDIT_ACTION\s*=\s*'([a-z_]+)'/",
 		];
