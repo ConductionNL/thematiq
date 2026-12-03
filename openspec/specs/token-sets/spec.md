@@ -943,6 +943,28 @@ converter's.
 - THEN the emitted CSS MUST be byte-equal to the committed expectation in both runtimes
 - AND the check command MUST exit non-zero when it is not
 
+### Requirement: The declaration scanner ignores comments
+The scanner that reads custom-property declarations for the brand-set generator and the partial
+role fill (`readDeclarations()` in `scripts/generate-brand-set.mjs`) MUST remove every `/* ... */`
+comment before it scans, so that prose in a comment (an apostrophe, a token name in backticks)
+never opens a quote or starts a declaration. A comment opener inside a quoted value (a data URI)
+MUST be read as content, not as a comment. The role layer `css/tokens/vng.css` MUST yield its whole
+`--nldesign-*` semantic layer to the scanner, which its document-surface comment used to swallow.
+
+#### Scenario: A comment with an apostrophe and a token name swallows nothing
+- GIVEN a stylesheet whose comment reads "VNG's own surface, declared as `--utrecht-document-background-color: ...`"
+- AND the declarations `--nldesign-color-background` and `--nldesign-logo-url` follow it
+- WHEN the scanner reads the sheet
+- THEN it MUST return exactly those two declarations, in order
+- AND it MUST NOT return a declaration named in the comment
+
+#### Scenario: The role layer's semantic layer is read in full
+@e2e exclude Parser shape, covered by tests/vitest/brandSetDeclarationComments.spec.js
+- GIVEN `css/tokens/vng.css` as shipped
+- WHEN the scanner reads it
+- THEN the effective declarations MUST include `--nldesign-color-background`, `--nldesign-color-primary-hover`, `--nldesign-color-primary-light`, `--nldesign-color-primary-light-hover` and `--nldesign-logo-url`
+- AND they MUST equal the declarations read from the same sheet with its comments removed first
+
 ### Requirement: The Known-Incomplete Allow-List Is Empty
 `tests/Unit/fixtures/token-set-vocabulary-allowlist.json` MUST hold an empty `sets` array, and
 `TokenSetVocabularyTest` MUST guard every auditable shipped set with no exemption. A set whose design
