@@ -12,7 +12,10 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
-const CSS = readFileSync(fileURLToPath(new URL('../../src/setupWizard.css', import.meta.url)), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+const CSS = readFileSync(
+	fileURLToPath(new URL('../../src/setupWizard.css', import.meta.url)),
+	'utf8',
+).replace(/\/\*[\s\S]*?\*\//g, '')
 
 /**
  * The declarations of the rule with exactly this selector, joined.
@@ -23,15 +26,26 @@ const CSS = readFileSync(fileURLToPath(new URL('../../src/setupWizard.css', impo
 function rule(selector) {
 	return CSS.split('}')
 		.map((block) => block.split('{'))
-		.filter(([head]) => head !== undefined && head.split(',').map((part) => part.trim()).includes(selector))
+		.filter(
+			([head]) =>
+				head !== undefined
+				&& head
+					.split(',')
+					.map((part) => part.trim())
+					.includes(selector),
+		)
 		.map(([, body]) => body.trim())
 		.join(' ')
 }
 
 describe('the setup wizard stylesheet', () => {
-	it('draws the done step\'s checks in the solid success green, which a house style maps to its own (#2486)', () => {
-		expect(rule('.tq-setup__part--ok .tq-setup__icon')).toContain('color: var(--color-element-success, var(--color-success))')
-		expect(rule('.tq-setup__applied .tq-setup__icon')).toContain('color: var(--color-element-success, var(--color-success))')
+	it("draws the done step's checks in the solid success green, which a house style maps to its own (#2486)", () => {
+		expect(rule('.tq-setup__part--ok .tq-setup__icon')).toContain(
+			'color: var(--color-element-success, var(--color-success))',
+		)
+		expect(rule('.tq-setup__applied .tq-setup__icon')).toContain(
+			'color: var(--color-element-success, var(--color-success))',
+		)
 	})
 
 	it('shows the hand over the whole of a card, not only over its radio (#2498)', () => {
@@ -47,16 +61,29 @@ describe('the setup wizard stylesheet', () => {
 	})
 
 	it('gives the six step labels room, and wraps one rather than cutting it off (#2487)', () => {
-		expect(rule('.modal-mask.cn-dialog-board:has(.tq-setup__step)')).toContain('--cn-dialog-width: 880px !important')
-		const label = rule('.cn-dialog-board:has(.tq-setup__step) .cn-stepper--board .cn-stepper__label')
+		expect(rule('.modal-mask.cn-dialog-board:has(.tq-setup__step)')).toContain(
+			'--cn-dialog-width: 880px !important',
+		)
+		const label = rule(
+			'.cn-dialog-board:has(.tq-setup__step) .cn-stepper--board .cn-stepper__label',
+		)
 		expect(label).toContain('white-space: normal')
 		expect(label).toContain('text-overflow: clip')
-		expect(rule('.cn-dialog-board:has(.tq-setup__step) .cn-stepper--board .cn-stepper__item')).toContain('min-width: auto')
-		expect(rule('.cn-dialog-board:has(.tq-setup__step) .cn-stepper--board .cn-stepper__connector')).toContain('flex-shrink: 100')
+		expect(
+			rule(
+				'.cn-dialog-board:has(.tq-setup__step) .cn-stepper--board .cn-stepper__item',
+			),
+		).toContain('min-width: auto')
+		expect(
+			rule(
+				'.cn-dialog-board:has(.tq-setup__step) .cn-stepper--board .cn-stepper__connector',
+			),
+		).toContain('flex-shrink: 100')
 	})
 
 	it('draws a passed-over theme step as skipped in the rail, without "completed" (#2493)', () => {
-		const item = '.cn-dialog-board:has(.tq-setup__step[data-tq-theme-skipped]) .cn-stepper__item[data-step-id="nextcloud-theme"]'
+		const item =
+			'.cn-dialog-board:has(.tq-setup__step[data-tq-theme-skipped]) .cn-stepper__item[data-step-id="nextcloud-theme"]'
 		expect(rule(item + ' .cn-stepper__dot')).toContain('dashed')
 		expect(rule(item + ' .cn-stepper__label')).toContain('line-through')
 		expect(rule(item + ' .cn-stepper__sr')).toContain('display: none')

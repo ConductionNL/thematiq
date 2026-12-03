@@ -28,7 +28,12 @@ const CARD = `
 const SETS = [
 	{ id: 'zuiddrecht', name: 'Gemeente Zuiddrecht' },
 	{ id: 'rijkshuisstijl', name: 'Rijkshuisstijl', licence: { version: '18.0.1' } },
-	{ id: 'denhaag', name: 'Gemeente \'s-Gravenhage', upstreamVersion: '2.0.0', licence: { version: '1.0.0' } },
+	{
+		id: 'denhaag',
+		name: "Gemeente 's-Gravenhage",
+		upstreamVersion: '2.0.0',
+		licence: { version: '1.0.0' },
+	},
 ]
 
 /**
@@ -45,14 +50,31 @@ async function load() {
 describe('the version card detail', () => {
 	beforeEach(() => {
 		document.body.innerHTML = CARD
-		window.OC = { requestToken: 'token', generateUrl: (path) => '/index.php' + path }
-		window.OCP = { InitialState: { loadState: (app, key, fallback) => (app === 'thematiq' && key === 'tokenSets' ? SETS : fallback) } }
+		window.OC = {
+			requestToken: 'token',
+			generateUrl: (path) => '/index.php' + path,
+		}
+		window.OCP = {
+			InitialState: {
+				loadState: (app, key, fallback) =>
+					app === 'thematiq' && key === 'tokenSets' ? SETS : fallback,
+			},
+		}
 		// Nextcloud's t() escapes placeholders unless told not to.
-		window.t = vi.fn((app, text, vars, count, options) => text.replace(/{(\w+)}/g, (match, key) => {
-			const value = String(vars[key])
-			return options && options.escape === false ? value : value.replace(/'/g, '&#039;')
-		}))
-		vi.stubGlobal('fetch', vi.fn(() => Promise.resolve({ ok: false, json: () => Promise.resolve(null) })))
+		window.t = vi.fn((app, text, vars, count, options) =>
+			text.replace(/{(\w+)}/g, (match, key) => {
+				const value = String(vars[key])
+				return options && options.escape === false
+					? value
+					: value.replace(/'/g, '&#039;')
+			}),
+		)
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(() =>
+				Promise.resolve({ ok: false, json: () => Promise.resolve(null) }),
+			),
+		)
 	})
 
 	afterEach(() => {
@@ -66,19 +88,34 @@ describe('the version card detail', () => {
 	it('names the set by its name, with its version when it has one (#2496)', async () => {
 		await load()
 		const { describe: lines } = window.thematiqVersionCard
-		const completed = (tokenSet) => lines({ completed: { by: 'admin', at: '2026-11-27T13:52:00' }, current: { tokenSet } }).detail
+		const completed = (tokenSet) =>
+			lines({
+				completed: { by: 'admin', at: '2026-11-27T13:52:00' },
+				current: { tokenSet },
+			}).detail
 		expect(completed('zuiddrecht')).toBe('Token set Gemeente Zuiddrecht applied')
-		expect(completed('rijkshuisstijl')).toBe('Token set Rijkshuisstijl, version 18.0.1, applied')
-		expect(completed('denhaag')).toBe('Token set Gemeente \'s-Gravenhage, version 2.0.0, applied')
+		expect(completed('rijkshuisstijl')).toBe(
+			'Token set Rijkshuisstijl, version 18.0.1, applied',
+		)
+		expect(completed('denhaag')).toBe(
+			"Token set Gemeente 's-Gravenhage, version 2.0.0, applied",
+		)
 		expect(completed('custom-unknown')).toBe('Token set custom-unknown applied')
-		expect(lines({ configured: true, current: { tokenSet: 'zuiddrecht' } }).detail).toBe('Token set Gemeente Zuiddrecht')
-		expect(lines({ configured: true, current: { tokenSet: 'rijkshuisstijl' } }).detail).toBe('Token set Rijkshuisstijl, version 18.0.1')
+		expect(
+			lines({ configured: true, current: { tokenSet: 'zuiddrecht' } }).detail,
+		).toBe('Token set Gemeente Zuiddrecht')
+		expect(
+			lines({ configured: true, current: { tokenSet: 'rijkshuisstijl' } })
+				.detail,
+		).toBe('Token set Rijkshuisstijl, version 18.0.1')
 	})
 
 	it('disables "Apps menu walkthrough" with the reason when the page has no apps menu (#2513)', async () => {
 		await load()
 		const button = document.querySelector('.thematiq-version-card__walkthrough')
-		const note = document.querySelector('.thematiq-version-card__walkthrough-note')
+		const note = document.querySelector(
+			'.thematiq-version-card__walkthrough-note',
+		)
 		expect(button.disabled).toBe(true)
 		expect(note.hidden).toBe(false)
 		expect(button.getAttribute('aria-describedby')).toBe(note.id)
@@ -89,7 +126,10 @@ describe('the version card detail', () => {
 		await load()
 		const button = document.querySelector('.thematiq-version-card__walkthrough')
 		expect(button.disabled).toBe(false)
-		expect(document.querySelector('.thematiq-version-card__walkthrough-note').hidden).toBe(true)
+		expect(
+			document.querySelector('.thematiq-version-card__walkthrough-note')
+				.hidden,
+		).toBe(true)
 		button.click()
 		expect(window.thematiqAppMenuReplay).toHaveBeenCalled()
 		delete window.thematiqAppMenuReplay
