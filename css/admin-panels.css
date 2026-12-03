@@ -1275,7 +1275,7 @@ html[data-thematiq-open-panel]
 	.thematiq-panel
 	.thematiq-css-panel__actions
 	> .thematiq-preview__spacer
-	+ .thematiq-css-panel__save {
+	~ .thematiq-css-panel__save {
 	margin-inline-start: auto;
 }
 
