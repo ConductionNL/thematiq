@@ -5632,8 +5632,12 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 	padding-top: 4px;
 }
 
+/* inline-flex centres the text of the <a class="button"> as a <button> does. */
 #thematiq-version-card .thematiq-version-card__actions .button {
 	--nldesign-component-button-font-weight: 600;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
 	box-sizing: border-box;
 	height: 40px;
 	min-height: 40px;
