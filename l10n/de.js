@@ -2373,8 +2373,8 @@ OC.L10N.register(
         "_%n approved typeface_::_%n approved typefaces_": ["%n zugelassene Schrift","%n zugelassene Schriften"],
         "_%n warning_::_%n warnings_": ["%n Warnung","%n Warnungen"],
         "{size} px": "{size} px",
-        "The portaliq website reads these sizes from the token set and sets its text in {font}, its buttons in weight {weight}.": "The portaliq website reads these sizes from the token set and sets its text in {font}, its buttons in weight {weight}.",
-        "The portaliq website reads these sizes from the token set and sets its text in {font}.": "The portaliq website reads these sizes from the token set and sets its text in {font}.",
+        "The portaliq website reads these sizes from the token set and sets its text in {font}, its buttons in weight {weight}.": "Die Website von portaliq liest diese Größen aus dem Token-Set und setzt ihren Text in {font}, ihre Schaltflächen in Schriftstärke {weight}.",
+        "The portaliq website reads these sizes from the token set and sets its text in {font}.": "Die Website von portaliq liest diese Größen aus dem Token-Set und setzt ihren Text in {font}.",
         "Introduction": "Einleitung",
         "When do you pick up?": "Wann wird abgeholt?",
         "This is how we keep the town clean.": "So halten wir die Gemeinde sauber.",
@@ -2491,7 +2491,9 @@ OC.L10N.register(
         "Change the environment": "Change the environment",
         "To change the environment, set it in config.php with:": "To change the environment, set it in config.php with:",
         "Choose one of the options, or follow the theme.": "Choose one of the options, or follow the theme.",
-        "{field} was not saved: {reason}": "{field} was not saved: {reason}"
+        "{field} was not saved: {reason}": "{field} was not saved: {reason}",
+        "The portaliq website reads its lettering from the token set and sets its text in {font}.": "Die Website von portaliq liest ihre Schrift aus dem Token-Set und setzt ihren Text in {font}.",
+        "The portaliq website reads its lettering from the token set.": "Die Website von portaliq liest ihre Schrift aus dem Token-Set."
     },
     "nplurals=2; plural=(n != 1);"
 )

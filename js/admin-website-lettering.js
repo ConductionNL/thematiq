@@ -107,10 +107,11 @@
 		})
 		var card = list.closest('section')
 		if (card !== null) {
-			drawEmpty(list, list.childElementCount === 0)
+			var empty = list.childElementCount === 0
+			drawEmpty(list, empty)
 			var lead = card.querySelector('.thematiq-card__lead')
 			if (lead !== null) {
-				lead.textContent = leadText(style)
+				lead.textContent = leadText(style, empty)
 			}
 		}
 	}
@@ -150,14 +151,24 @@
 
 	/**
 	 * The card's lead as TqTheming writes it: the face the website sets its
-	 * text in and the weight of its buttons, when the set gives them.
+	 * text in and the weight of its buttons, when the set gives them. Without
+	 * website sizes it speaks of none, as the note under it says.
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
 	 * @param {CSSStyleDeclaration} style The body's computed style.
+	 * @param {boolean} [empty] Whether the set gives the website no sizes.
 	 * @return {string} The lead.
 	 */
-	function leadText(style) {
+	function leadText(style, empty) {
 		var family = firstFamily(style.getPropertyValue('font-family'))
+		if (empty === true) {
+			return family !== ''
+				? tr(
+						'The portaliq website reads its lettering from the token set and sets its text in {font}.',
+						{ font: family },
+					)
+				: tr('The portaliq website reads its lettering from the token set.')
+		}
 		var weight = String(
 			style.getPropertyValue('--nldesign-website-button-font-weight') || '',
 		).trim()

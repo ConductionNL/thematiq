@@ -59,6 +59,16 @@ describe('Website: lettering', () => {
 		expect(note.textContent).toBe('The set gives the website no sizes.')
 	})
 
+	it('speaks of no sizes in the lead when the set gives none', async () => {
+		document.body.innerHTML =
+			'<section id="thematiq-website-lettering"><span class="thematiq-card__lead">old</span><table class="thematiq-lettering"><tbody></tbody></table></section>'
+		document.body.style.fontFamily = 'system-ui, sans-serif'
+		await loadScript()
+		expect(document.querySelector('.thematiq-card__lead').textContent).toBe(
+			'The portaliq website reads its lettering from the token set and sets its text in system-ui.',
+		)
+	})
+
 	it('draws again when another set is applied', async () => {
 		await loadScript()
 		document.body.style.setProperty(

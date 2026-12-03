@@ -2487,7 +2487,9 @@ OC.L10N.register(
         "Change the environment": "De omgeving wijzigen",
         "To change the environment, set it in config.php with:": "Om de omgeving te wijzigen, legt u die vast in config.php met:",
         "Choose one of the options, or follow the theme.": "Kies een van de opties, of volg het thema.",
-        "{field} was not saved: {reason}": "{field} is niet opgeslagen: {reason}"
+        "{field} was not saved: {reason}": "{field} is niet opgeslagen: {reason}",
+        "The portaliq website reads its lettering from the token set and sets its text in {font}.": "De website van portaliq leest zijn belettering uit de tokenset en zet de tekst in {font}.",
+        "The portaliq website reads its lettering from the token set.": "De website van portaliq leest zijn belettering uit de tokenset."
     },
     "nplurals=2; plural=(n != 1);"
 )
