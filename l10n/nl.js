@@ -2495,7 +2495,8 @@ OC.L10N.register(
         "Follows the set: {parts}.": "Volgt de set: {parts}.",
         "Not applied: {parts}.": "Niet toegepast: {parts}.",
         "Token set {set}, version {version}, applied": "Tokenset {set}, versie {version}, toegepast",
-        "Token set {set}, version {version}": "Tokenset {set}, versie {version}"
+        "Token set {set}, version {version}": "Tokenset {set}, versie {version}",
+        "Not available: the Thematiq apps menu shows only with the workplace top bar. Choose the light Workplace layout and the Workplace top bar style on the Layout tab.": "Niet beschikbaar: het appmenu van Thematiq verschijnt alleen met de bovenbalk van de werkplek. Kies op het tabblad Indeling de lichte indeling van de werkplek en de bovenbalkstijl Werkplek."
     },
     "nplurals=2; plural=(n != 1);"
 )

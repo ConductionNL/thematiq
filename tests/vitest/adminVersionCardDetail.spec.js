@@ -74,4 +74,24 @@ describe('the version card detail', () => {
 		expect(lines({ configured: true, current: { tokenSet: 'zuiddrecht' } }).detail).toBe('Token set Gemeente Zuiddrecht')
 		expect(lines({ configured: true, current: { tokenSet: 'rijkshuisstijl' } }).detail).toBe('Token set Rijkshuisstijl, version 18.0.1')
 	})
+
+	it('disables "Apps menu walkthrough" with the reason when the page has no apps menu (#2513)', async () => {
+		await load()
+		const button = document.querySelector('.thematiq-version-card__walkthrough')
+		const note = document.querySelector('.thematiq-version-card__walkthrough-note')
+		expect(button.disabled).toBe(true)
+		expect(note.hidden).toBe(false)
+		expect(button.getAttribute('aria-describedby')).toBe(note.id)
+	})
+
+	it('enables it and replays the tour when the apps menu is there (#2513)', async () => {
+		window.thematiqAppMenuReplay = vi.fn()
+		await load()
+		const button = document.querySelector('.thematiq-version-card__walkthrough')
+		expect(button.disabled).toBe(false)
+		expect(document.querySelector('.thematiq-version-card__walkthrough-note').hidden).toBe(true)
+		button.click()
+		expect(window.thematiqAppMenuReplay).toHaveBeenCalled()
+		delete window.thematiqAppMenuReplay
+	})
 })

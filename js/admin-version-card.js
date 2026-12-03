@@ -203,6 +203,24 @@
 	}
 
 	/**
+	 * Enable "Apps menu walkthrough" only when the apps menu is on the page to replay it: a set without
+	 * the workplace top bar loads no apps menu, so the button is disabled with the note why.
+	 *
+	 * @param {Element} card The version card.
+	 * @param {HTMLButtonElement} walkthrough The button.
+	 * @return {void}
+	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-version-card-shows-the-setup-and-runs-it-again-req-tqfs-012
+	 */
+	function offerWalkthrough(card, walkthrough) {
+		var ready = typeof win.thematiqAppMenuReplay === 'function'
+		walkthrough.disabled = !ready
+		var note = card.querySelector('.thematiq-version-card__walkthrough-note')
+		if (note !== null) {
+			note.hidden = ready
+		}
+	}
+
+	/**
 	 * Fill and wire the card.
 	 *
 	 * @return {Promise<void>}
@@ -221,6 +239,13 @@
 				win.thematiqAppMenuReplay()
 			}
 		})
+		offerWalkthrough(card, walkthrough)
+		// The apps menu script may run after this one; look again once the page is loaded.
+		if (doc.readyState !== 'complete') {
+			win.addEventListener('load', function () {
+				offerWalkthrough(card, walkthrough)
+			})
+		}
 		setup.addEventListener('click', function () {
 			if (status !== null) {
 				setUpAgain(status)

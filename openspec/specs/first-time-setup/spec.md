@@ -367,7 +367,8 @@ the buttons "Set up again", "Apps menu walkthrough" and "Help us: suggest an ide
 the wizard at the welcome step, filled with the stored choices, and change nothing until Apply. Closing a
 rerun with Later MUST leave setup done. Applying a rerun MUST store `setup.completed` again with the new
 administrator and time. "Apps menu walkthrough" MUST open the apps menu and start the walkthrough at its
-first step. "Help us: suggest an idea" MUST open nextcloud-vue's suggest-a-feature modal. Under a
+first step; when the page has no apps menu, because the active set does not use the workplace top bar,
+it MUST be disabled with a note saying why and where the workplace top bar is turned on. "Help us: suggest an idea" MUST open nextcloud-vue's suggest-a-feature modal. Under a
 configuration source Set up again MUST be disabled with the note who manages the house style.
 
 Board: TqSetupAgain.
@@ -383,6 +384,12 @@ Board: TqSetupAgain.
 - GIVEN administrator `admin` completed setup
 - WHEN the Theming settings page opens
 - THEN the version card MUST read "Completed by admin on" followed by the date and time
+
+#### Scenario: No apps menu disables the walkthrough button
+@e2e exclude needs the shared instance's active set switched to one without the workplace top bar; proven by tests/vitest/adminVersionCardDetail.spec.js (the button is disabled with the note when the page has no apps menu)
+- GIVEN the active token set does not use the workplace top bar, so the page loads no apps menu
+- WHEN an administrator opens the Theming settings page
+- THEN "Apps menu walkthrough" MUST be disabled, with the note why next to it
 
 #### Scenario: Theme as code disables the button
 @e2e exclude needs config.php; proven by tests/vitest/adminVersionCard.spec.js (the button is disabled with the source note under a configuration source)
