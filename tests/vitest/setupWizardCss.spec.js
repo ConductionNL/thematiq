@@ -45,4 +45,13 @@ describe('the setup wizard stylesheet', () => {
 		expect(rule('.tq-setup__section')).toContain('font-weight: 600')
 		expect(rule('.tq-setup__label')).toContain('font-weight: 600')
 	})
+
+	it('gives the six step labels room, and wraps one rather than cutting it off (#2487)', () => {
+		expect(rule('.modal-mask.cn-dialog-board:has(.tq-setup__step)')).toContain('--cn-dialog-width: 880px !important')
+		const label = rule('.cn-dialog-board:has(.tq-setup__step) .cn-stepper--board .cn-stepper__label')
+		expect(label).toContain('white-space: normal')
+		expect(label).toContain('text-overflow: clip')
+		expect(rule('.cn-dialog-board:has(.tq-setup__step) .cn-stepper--board .cn-stepper__item')).toContain('min-width: auto')
+		expect(rule('.cn-dialog-board:has(.tq-setup__step) .cn-stepper--board .cn-stepper__connector')).toContain('flex-shrink: 100')
+	})
 })
