@@ -41,7 +41,7 @@ Controls whether text labels appear next to the icons in Nextcloud's left sideba
 
 ## Preview Section
 
-The **Preview** section shows a live preview of the current theme's primary color applied to sample buttons. This updates immediately as you switch token sets or modify individual tokens.
+The **Preview** section, on the **Components and tokens** tab (`#tokens`) beside the token editor, shows a live preview of the current theme's primary color applied to sample buttons. This updates immediately as you switch token sets or modify individual tokens.
 
 ## Custom Token Overrides
 
