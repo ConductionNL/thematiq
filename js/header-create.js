@@ -69,6 +69,8 @@
 		svg.setAttribute('height', String(size))
 		svg.setAttribute('aria-hidden', 'true')
 		if (stroked) {
+			// Named, so the header's solid-fill rule leaves the line unfilled.
+			svg.setAttribute('class', 'thematiq-icon-line')
 			svg.setAttribute('fill', 'none')
 			svg.setAttribute('stroke', 'currentColor')
 			svg.setAttribute('stroke-width', String(width || 1.75))

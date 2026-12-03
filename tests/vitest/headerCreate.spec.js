@@ -14,6 +14,8 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import fs from 'node:fs'
+import path from 'node:path'
 
 const BAR =
 	'<header id="header"><div class="header-end">'
@@ -72,6 +74,19 @@ describe('the Quick add button', () => {
 		delete global.OCP
 		delete global.t
 		delete window.thematiqCreateActions
+	})
+
+	it('marks a stroked icon as a line, so the header rules leave it unfilled', async () => {
+		installState('mail')
+		await loadScript()
+
+		const svg = document.querySelector('#header .thematiq-quick-add__button svg')
+		expect(svg.getAttribute('fill')).toBe('none')
+		expect(svg.getAttribute('class')).toBe('thematiq-icon-line')
+		const sheet = fs.readFileSync(path.resolve(__dirname, '../../css/token-overrides/kvk.css'), 'utf8')
+		expect(sheet).toMatch(
+			/#header \.thematiq-quick-add svg\.thematiq-icon-line \*\s*\{\s*fill: none !important;/,
+		)
 	})
 
 	it('sits before the bell, a 44px round button with a menu', async () => {

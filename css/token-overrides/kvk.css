@@ -817,6 +817,32 @@ html {
 	height: 20px;
 }
 
+/* The plus white on the magenta square (board kvk/Header): NL Design paints
+   every header svg in the header colour (petrol, !important). */
+:root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__button svg {
+	color: var(--kvk-basis-color-action-1-inverse-bg-default) !important;
+}
+
+/* The open menu (board kvk/CreateMenu): entries in the body ink (#343434),
+   not the bar's petrol; the icon on its tint stays petrol. The menu hangs
+   3px over the bar's edge, as the board draws it (compdiff: 7px). */
+:root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__item,
+:root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__item > span:not(.thematiq-quick-add__mark) {
+	color: var(--kvk-basis-color-default-color-default) !important;
+}
+
+:root body:not(#body-login) #header .thematiq-quick-add .thematiq-quick-add__menu {
+	inset-block-start: calc(50% + 32px);
+}
+
+/* The outlined entry icons (envelope, page, calendar, person) stay lines:
+   the NL Design header rule fills every header-end svg with its colour.
+   js/header-create.js names a stroked icon `thematiq-icon-line`. */
+:root body:not(#x):not(#y) #header .thematiq-quick-add svg.thematiq-icon-line,
+:root body:not(#x):not(#y) #header .thematiq-quick-add svg.thematiq-icon-line * {
+	fill: none !important;
+}
+
 /* Nextcloud draws the collapsed search as `.unified-search-input__button`
    (a grey pill); the board draws a white field with a grey edge. */
 :root body:not(#body-login) #header .unified-search-input__button {
