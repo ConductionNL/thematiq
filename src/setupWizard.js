@@ -35,6 +35,7 @@ import {
 	NEXTCLOUD_DEFAULT,
 	partsOf,
 	passOver,
+	readableOn,
 	STEP_IDS,
 	themeStepSkipped,
 	WALKTHROUGH,
@@ -670,19 +671,52 @@ export const SetupWizard = {
 		 */
 		loginPreview() {
 			const choices = this.state.choices
+			const theming = this.chosenSet.theming || {}
 			const house = choices.loginStyle === 'house-style'
-			const colour = (house ? (this.chosenSet.theming || {}).primary_color : null) || 'var(--color-primary-element)'
+			const primary = house ? theming.primary_color : null
+			const colour = primary || 'var(--color-primary-element)'
+			// The button text is the set's own pair, black or white on its primary: the page's
+			// --color-primary-element-text belongs to the viewer's theme, not to the set.
+			const buttonText = readableOn(primary) || 'var(--color-primary-element-text)'
+			// Follow the house style: a plain ground in the set's colour. Nextcloud default keeps the
+			// stylesheet's ground (Nextcloud's own background).
+			const ground = house ? (theming.background_color || theming.primary_color) : null
 			const name = house ? this.chosenSet.name : 'Nextcloud'
-			return h('div', { class: ['tq-setup__login-preview', house ? null : 'tq-setup__login-preview--nextcloud'], 'aria-hidden': 'true' }, [
+			return h('div', {
+				class: ['tq-setup__login-preview', house ? null : 'tq-setup__login-preview--nextcloud'],
+				style: ground ? { background: ground } : null,
+				'aria-hidden': 'true',
+			}, [
+				this.loginLogo(ground),
 				h('div', { class: 'tq-setup__login-card' }, [
 					h('strong', t(APP_ID, 'Log in')),
 					h('span', { class: 'tq-setup__login-field' }, t(APP_ID, 'Account name or email')),
 					h('span', { class: 'tq-setup__login-field' }, t(APP_ID, 'Password')),
-					h('span', { class: 'tq-setup__login-button', style: { background: colour } }, t(APP_ID, 'Log in')),
+					h('span', { class: 'tq-setup__login-button', style: { background: colour, color: buttonText } }, t(APP_ID, 'Log in')),
 					h('span', { class: 'tq-setup__login-link', style: { color: colour } }, t(APP_ID, 'Forgot password?')),
 				]),
-				h('span', { class: 'tq-setup__login-footer' }, choices.hideSlogan ? name : name + ' · ' + t(APP_ID, 'a safe home for all your data')),
+				h('span', { class: 'tq-setup__login-footer', style: readableOn(ground) ? { color: readableOn(ground) } : null }, choices.hideSlogan ? name : name + ' · ' + t(APP_ID, 'a safe home for all your data')),
 			])
+		},
+
+		/**
+		 * The logo the login page will show above the card: the set's when the house style themes the
+		 * login page or Nextcloud's theme follows the set, else Nextcloud's current logo. On a dark
+		 * ground the set's dark version, when it has one.
+		 *
+		 * @param {string|null} ground The preview's ground colour, when it is the set's.
+		 * @return {object} The vnode.
+		 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-login-page-step-sets-the-login-page-style-req-tqfs-009
+		 */
+		loginLogo(ground) {
+			const choices = this.state.choices
+			const theming = this.chosenSet.theming || {}
+			const setsLogo = theming.logo && (choices.loginStyle === 'house-style' || choices.nextcloudThemeFollows === true)
+			if (!setsLogo) {
+				return h('span', { class: 'tq-setup__login-logo tq-setup__login-logo--nextcloud' })
+			}
+			const dark = ground ? readableOn(ground) === '#ffffff' : pageIsDark()
+			return h('img', { class: 'tq-setup__login-logo', src: appFile(dark && theming.logo_dark ? theming.logo_dark : theming.logo), alt: '' })
 		},
 
 		stepper(id, label, key) {

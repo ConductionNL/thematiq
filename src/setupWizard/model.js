@@ -125,6 +125,43 @@ export function passOver(choices, stepId, direction) {
 }
 
 /**
+ * The text colour that reads best on a background colour: black or white, whichever has the higher
+ * contrast (WCAG relative luminance). A value that is not a hex colour gives null.
+ *
+ * @param {string} colour The background, `#rgb` or `#rrggbb`.
+ * @return {string|null} `#000000`, `#ffffff` or null.
+ * @spec openspec/specs/first-time-setup/spec.md#requirement-the-login-page-step-sets-the-login-page-style-req-tqfs-009
+ */
+export function readableOn(colour) {
+	const luminance = relativeLuminance(colour)
+	if (luminance === null) {
+		return null
+	}
+	// Contrast with black is (L + 0.05) / 0.05, with white 1.05 / (L + 0.05).
+	return (luminance + 0.05) / 0.05 >= 1.05 / (luminance + 0.05) ? '#000000' : '#ffffff'
+}
+
+/**
+ * The WCAG relative luminance of a hex colour, or null.
+ *
+ * @param {string} colour `#rgb` or `#rrggbb`.
+ * @return {number|null}
+ * @spec openspec/specs/first-time-setup/spec.md#requirement-the-login-page-step-sets-the-login-page-style-req-tqfs-009
+ */
+export function relativeLuminance(colour) {
+	const match = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(colour || '').trim())
+	if (match === null) {
+		return null
+	}
+	const hex = match[1].length === 3 ? match[1].split('').map((c) => c + c).join('') : match[1]
+	const [r, g, b] = [0, 2, 4].map((at) => {
+		const channel = parseInt(hex.slice(at, at + 2), 16) / 255
+		return channel <= 0.04045 ? channel / 12.92 : Math.pow((channel + 0.055) / 1.055, 2.4)
+	})
+	return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+/**
  * Whether the chosen set needs the licence statement before Next: it is restricted and nobody
  * confirmed it yet (REQ-TQFS-007).
  *

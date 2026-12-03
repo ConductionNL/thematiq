@@ -175,6 +175,38 @@ describe('the setup wizard steps', () => {
 		expect(line('Favicon')).toEqual(['Now: Nextcloud favicon'])
 	})
 
+	it('previews the login page with the logo, the set\'s ground and a readable button (#2489)', async () => {
+		const { readableOn, relativeLuminance } = await import('../../src/setupWizard/model.js')
+		const vm = await wizard()
+		vm.state.sets = [{ id: 'zuiddrecht', name: 'Gemeente Zuiddrecht', theming: { primary_color: '#3669A5', background_color: '#ffffff', logo: 'img/logos/zuiddrecht.svg', logo_dark: 'img/logos/zuiddrecht-dark.svg' } }]
+		vm.state.choices.tokenSet = 'zuiddrecht'
+		document.body.setAttribute('data-themes', 'dark')
+
+		const house = vm.loginPreview()
+		expect(house.props.style).toEqual({ background: '#ffffff' })
+		expect(nodes(house).find((node) => node.type === 'img').props.src).toBe('/apps/thematiq/img/logos/zuiddrecht.svg')
+		const button = withClass(house, 'tq-setup__login-button')[0]
+		expect(button.props.style).toEqual({ background: '#3669A5', color: '#ffffff' })
+		const contrast = (a, b) => {
+			const [hi, lo] = [relativeLuminance(a), relativeLuminance(b)].sort((x, y) => y - x)
+			return (hi + 0.05) / (lo + 0.05)
+		}
+		expect(contrast('#3669A5', button.props.style.color)).toBeGreaterThanOrEqual(4.5)
+
+		// A dark ground takes the dark logo; a light primary takes black text.
+		vm.state.sets[0].theming.background_color = '#1a1a1a'
+		vm.state.sets[0].theming.primary_color = '#ffd400'
+		expect(nodes(vm.loginPreview()).find((node) => node.type === 'img').props.src).toBe('/apps/thematiq/img/logos/zuiddrecht-dark.svg')
+		expect(readableOn('#ffd400')).toBe('#000000')
+
+		// Nextcloud default: Nextcloud's ground, and the set's logo only when the theme follows the set.
+		vm.state.choices.loginStyle = 'nextcloud'
+		expect(vm.loginPreview().props.style).toBeNull()
+		expect(nodes(vm.loginPreview()).some((node) => node.type === 'img')).toBe(true)
+		vm.state.choices.nextcloudThemeFollows = false
+		expect(withClass(vm.loginPreview(), 'tq-setup__login-logo--nextcloud')).toHaveLength(1)
+	})
+
 	it('keeps six steps in the rail whatever the set, and names no number in the welcome (#2493)', async () => {
 		const vm = await wizard()
 		expect(vm.state.choices.tokenSet).toBe('nextcloud')

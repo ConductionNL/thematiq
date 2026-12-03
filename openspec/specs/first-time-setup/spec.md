@@ -255,7 +255,10 @@ Board: TqSetupTheming.
 
 The login page step MUST offer "Login page style" with Follow the house style (the login page is themed,
 `login` in `themed_contexts`) or Nextcloud default (Nextcloud's own background and layout, only the logo
-changes), the checkbox "Hide the Nextcloud slogan" (`hide_slogan`), and a preview of the login card.
+changes), the checkbox "Hide the Nextcloud slogan" (`hide_slogan`), and a preview of the login page in
+the chosen style: the logo the login page will show above the login card, for Follow the house style a
+ground in the set's background colour and the set's primary colour on the button, with button text of
+at least 4.5:1 on it in the light and the dark theme.
 
 Board: TqSetupLoginPage.
 
