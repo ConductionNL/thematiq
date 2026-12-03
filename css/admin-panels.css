@@ -1270,6 +1270,15 @@ html[data-thematiq-open-panel]
 	white-space: nowrap;
 }
 
+/* A long message pushes the button to a line of its own: it stays at the end. */
+#nldesign-settings
+	.thematiq-panel
+	.thematiq-css-panel__actions
+	> .thematiq-preview__spacer
+	+ .thematiq-css-panel__save {
+	margin-inline-start: auto;
+}
+
 #nldesign-settings .thematiq-panel .thematiq-css-panel__aside-card {
 	gap: 12px;
 	padding: 18px 20px;
