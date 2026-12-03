@@ -130,6 +130,38 @@ describe('AI assistant mark, before saving', () => {
 		expect(preview().textContent).toBe('Approved by Gemeente Noorddam')
 	})
 
+	it('does not draw an unchanged mark again, so the live region stays quiet', () => {
+		const toggle = $('nldesign-assistant-mark-enabled')
+		toggle.checked = true
+		toggle.dispatchEvent(new Event('change'))
+		const name = $('nldesign-assistant-mark-organisation')
+		name.value = 'Gemeente Voorbeeld'
+		name.dispatchEvent(new Event('change'))
+		const drawn = preview().firstChild
+		name.value = 'Gemeente Voorbeeld '
+		name.dispatchEvent(new Event('change'))
+		expect(preview().firstChild).toBe(drawn)
+	})
+
+	it('keeps the name as typed and skips half-typed or broken logos', () => {
+		const toggle = $('nldesign-assistant-mark-enabled')
+		toggle.checked = true
+		const name = $('nldesign-assistant-mark-organisation')
+		name.value = 'Gemeente $& Co'
+		const logo = $('nldesign-assistant-mark-logo')
+		logo.value = 'https://exa'
+		logo.dispatchEvent(new Event('change'))
+		expect(preview().textContent).toBe('Approved by Gemeente $& Co')
+		expect(preview().querySelector('img')).toBeNull()
+
+		logo.value = 'https://example.org/logo.svg'
+		logo.dispatchEvent(new Event('change'))
+		const img = preview().querySelector('img')
+		expect(img.alt).toBe('Gemeente $& Co logo')
+		img.dispatchEvent(new Event('error'))
+		expect(preview().querySelector('img')).toBeNull()
+	})
+
 	it('shows the mark off again after a refused save and announces nothing', async () => {
 		saveAnswer = {
 			ok: false,

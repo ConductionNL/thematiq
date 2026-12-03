@@ -46,6 +46,9 @@
 			img.height = 24
 			img.style.verticalAlign = 'middle'
 			img.style.marginInlineEnd = '0.5em'
+			img.addEventListener('error', function () {
+				img.remove()
+			})
 			figure.appendChild(img)
 		}
 		figure.appendChild(document.createTextNode(mark.label))
@@ -70,19 +73,40 @@
 			return { enabled: true, label: '' }
 		}
 		var url = logo.value.trim() || (logo.placeholder || '').trim()
-		// Only what the server would accept: a path on this server or https.
-		var usable =
-			(url.charAt(0) === '/' && url.charAt(1) !== '/')
-			|| /^https:\/\/[^/\s]+/i.test(url)
+		// A replacer function, so a `$&` in the name stays as typed.
+		var named = function (text) {
+			return text.replace('%s', function () {
+				return organisation
+			})
+		}
 		return {
 			enabled: true,
-			label: t('thematiq', 'Approved by %s').replace('%s', organisation),
-			logo: usable
-				? {
-						url: url,
-						alt: t('thematiq', '%s logo').replace('%s', organisation),
-					}
+			label: named(t('thematiq', 'Approved by %s')),
+			logo: usableLogo(url)
+				? { url: url, alt: named(t('thematiq', '%s logo')) }
 				: null,
+		}
+	}
+
+	/**
+	 * Whether a logo address is worth loading: what the server accepts (a path
+	 * on this server or https), and for https a complete host, not half typed.
+	 *
+	 * @param {string} url The address.
+	 * @return {boolean} Whether to load it.
+	 */
+	function usableLogo(url) {
+		if (url.charAt(0) === '/') {
+			return url.charAt(1) !== '/'
+		}
+		try {
+			var parsed = new URL(url)
+			return (
+				parsed.protocol === 'https:'
+				&& /\.[a-z0-9-]+$/i.test(parsed.hostname)
+			)
+		} catch (e) {
+			return false
 		}
 	}
 
@@ -118,6 +142,7 @@
 		}
 		var url = OC.generateUrl('/apps/thematiq/settings/assistant-mark')
 		var typing = null
+		var drawn = null
 
 		/**
 		 * Fill the form with what the server saved, and tell the panel's header.
@@ -138,16 +163,22 @@
 		}
 
 		/**
-		 * Preview what the form says, saved or not.
+		 * Preview what the form says, saved or not. The preview is a live region,
+		 * so an unchanged mark is not drawn (and announced) again.
 		 */
 		function redraw() {
-			if (preview !== null) {
-				renderPreview(preview, draft(toggle, name, logo))
+			clearTimeout(typing)
+			var mark = draft(toggle, name, logo)
+			var key = JSON.stringify(mark)
+			if (preview === null || key === drawn) {
+				return
 			}
+			drawn = key
+			renderPreview(preview, mark)
 		}
 
 		toggle.addEventListener('change', redraw)
-		// The preview is a live region: let the typing settle before it changes.
+		// Let the typing settle before the preview changes.
 		;[name, logo].forEach(function (field) {
 			field.addEventListener('input', function () {
 				clearTimeout(typing)
