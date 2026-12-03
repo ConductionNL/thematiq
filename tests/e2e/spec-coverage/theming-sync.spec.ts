@@ -409,9 +409,13 @@ test.describe('theming-sync', () => {
 		const match = css.text.match(/--nldesign-logo-url:\s*url\('([^']+)'\)/)
 		expect(match, 'the dark stylesheet sets --nldesign-logo-url').not.toBeNull()
 		expect((match as RegExpMatchArray)[1].endsWith(dark)).toBe(true)
+		// A relative url() in an unregistered custom property resolves where the
+		// var() is substituted, not in the file that declares it (#2691): the
+		// dark file spells the path as the light file does, so resolve it
+		// against the light file css/tokens/{set}.css, one level up.
 		const resolved = new URL(
 			(match as RegExpMatchArray)[1],
-			new URL(cssUrl, page.url()),
+			new URL(cssUrl.replace('/css/tokens/dark/', '/css/tokens/'), page.url()),
 		).toString()
 		expect((await fetchText(page, resolved)).status).toBe(200)
 	})
