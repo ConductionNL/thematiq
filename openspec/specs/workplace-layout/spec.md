@@ -980,22 +980,43 @@ icon once, 18px, `aria-hidden`, before the button's words. Without the key the b
 
 ### Requirement: A token set may give an app its own icon in the apps menu
 An `app_menu` block (the set's manifest entry or the administrator's `app_menu_config`) MAY carry `app_icons`, a map
-of app id to `{path, stroke?}`: `path` 24px SVG path data, `stroke` a width from 0.5 to 4. The override MUST win app
-by app and MUST NOT drop the set's icon of an app it does not name. An entry with an invalid app id or with anything
-but SVG path data in `path` MUST be dropped; a stroke out of range MUST be left out. A kept icon MUST replace the app's
-own icon on its tile in the apps menu and on its pin in the top bar, drawn as an outline at the stroke width or filled
-without one, in the colour the set gives that icon. Without `app_icons` every app MUST keep its own icon.
+of app id, or of external app key `external-<id>`, to `{path, stroke?}`: `path` 24px SVG path data, `stroke` a width
+from 0.5 to 4. The override MUST win app by app and MUST NOT drop the set's icon of an app it does not name. An entry
+with an invalid key or with anything but SVG path data in `path` MUST be dropped; a stroke out of range MUST be left
+out. A kept icon MUST replace the app's own icon on its tile in the apps menu and on its pin in the top bar, drawn as
+an outline at the stroke width or filled without one, in the colour the set gives that icon. Without `app_icons` every
+app MUST keep its own icon.
 
-#### Scenario: KvK draws the board's outline glyphs
+#### Scenario: KvK draws the board's outline glyphs for its external systems
 @e2e exclude Pure service and script logic: PHPUnit tests/Unit/Service/AppMenuServiceTest.php and Vitest tests/vitest/appMenuAppIcons.spec.js
-- GIVEN the token set `kvk`, whose `app_icons` give files the board's folder path at stroke 1.6
-- AND an `app_menu_config` that replaces `groups`
+- GIVEN the token set `kvk`, whose `app_icons` give `external-ubo-register` the board's two-person outline at 1.6
+- AND an external app `ubo-register` with the library icon `key`
 - WHEN the apps menu opens
-- THEN the Files tile MUST mask an outlined folder of 1.6px
-- AND an app without a configured icon MUST keep its own
+- THEN the UBO-register tile MUST draw the outline at stroke 1.6, not the key
+- AND an external app without a configured glyph MUST keep its own icon
 
-#### Scenario: Only path data is kept
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuServiceTest.php
-- GIVEN `app_icons` with an id `Bad-Id`, a path `<script>` and a stroke of 9
-- WHEN the menu is resolved
-- THEN the first two MUST be dropped and the third MUST be kept without its stroke
+### Requirement: The selected navigation entry may be drawn as a rail
+`navigation_active_style` MUST also accept `rail`. With `rail` resolved, the page MUST load
+`navigation-active-rail` after `navigation-width` and MUST NOT load `navigation-active-soft`. The stylesheet MUST
+draw the selected entry on the primary's light tint with a straight inset rail in the primary on its inline start,
+`--thematiq-navigation-rail-width` wide (2px when unset), square corners and a 700 label in the primary, and MUST
+write no colour literal.
+
+#### Scenario: The rail is a value of the option
+@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/LayoutOptionValuesTest.php
+- GIVEN the option `navigation_active_style`
+- WHEN the value `rail` is checked
+- THEN it MUST be accepted
+- AND `header_style` MUST NOT accept it
+
+#### Scenario: La Frankendesk names the rail
+@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/LayoutOptionsServiceTest.php reads the shipped manifest
+- GIVEN no stored choice and the active set `frankendesk`
+- WHEN the stylesheets are resolved
+- THEN they MUST be `workplace-layout`, `header-workplace`, `header-hairline`, `navigation-width`, `navigation-active-rail` and `page-watermark`, in that order
+
+#### Scenario: Other sets keep their entry
+@e2e exclude Static manifest check: tests/vitest/layoutOptions.spec.js
+- GIVEN the shipped sets other than `frankendesk`
+- WHEN their layout blocks are read
+- THEN none MUST name `rail`
