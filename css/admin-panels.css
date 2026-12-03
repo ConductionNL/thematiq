@@ -1959,7 +1959,7 @@ html[data-thematiq-open-panel]
 }
 
 #nldesign-settings .thematiq-switches-panel .thematiq-panel__aside {
-	flex: 0 1 320px;
+	flex: 1 1 320px;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-switches-panel__form {
@@ -2179,7 +2179,7 @@ html[data-thematiq-open-panel]
 }
 
 #nldesign-settings .thematiq-gallery-panel .thematiq-panel__aside {
-	flex: 0 1 320px;
+	flex: 1 1 320px;
 }
 
 #nldesign-settings .thematiq-panel #nldesign-gallery-status:empty {
@@ -2547,7 +2547,7 @@ html[data-thematiq-open-panel]
 }
 
 #nldesign-settings .thematiq-own-sets-panel .thematiq-panel__aside {
-	flex: 0 1 320px;
+	flex: 1 1 320px;
 }
 
 #nldesign-settings .thematiq-own-sets-panel .nldesign-create-tabs {
@@ -2878,7 +2878,7 @@ html[data-thematiq-open-panel]
 }
 
 #nldesign-settings .thematiq-groups-panel .thematiq-panel__aside {
-	flex: 0 1 320px;
+	flex: 1 1 320px;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-groups-panel__table {
@@ -3229,7 +3229,7 @@ html[data-thematiq-open-panel]
 }
 
 #nldesign-settings .thematiq-brands-panel .thematiq-panel__aside {
-	flex: 0 1 320px;
+	flex: 1 1 320px;
 }
 
 #nldesign-settings .thematiq-panel .nldesign-workspace-icons__row {
@@ -3558,7 +3558,7 @@ html[data-thematiq-open-panel]
 }
 
 #nldesign-settings .thematiq-email-panel .thematiq-panel__aside {
-	flex: 0 1 320px;
+	flex: 1 1 320px;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-email-panel__fields {
@@ -3824,7 +3824,7 @@ html[data-thematiq-open-panel]
 }
 
 #nldesign-settings .thematiq-own-tokens-panel .thematiq-panel__aside {
-	flex: 0 1 320px;
+	flex: 1 1 320px;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-own-tokens-panel__table {
@@ -4040,7 +4040,7 @@ html[data-thematiq-open-panel]
 }
 
 #nldesign-settings .thematiq-environment-panel .thematiq-panel__aside {
-	flex: 0 1 320px;
+	flex: 1 1 320px;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-environment-panel__now {
@@ -4279,7 +4279,7 @@ html[data-thematiq-open-panel]
 
 /* A token set from the inside (TqTokenSet), the panel at #set/<id>. */
 #nldesign-settings .thematiq-set-panel .thematiq-panel__aside {
-	flex: 0 1 320px;
+	flex: 1 1 320px;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-set-panel__main {
