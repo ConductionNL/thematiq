@@ -2510,7 +2510,8 @@
         "Choose one of the options, or follow the theme.": "Choose one of the options, or follow the theme.",
         "{field} was not saved: {reason}": "{field} was not saved: {reason}",
         "The portaliq website reads its lettering from the token set and sets its text in {font}.": "Die Website von portaliq liest ihre Schrift aus dem Token-Set und setzt ihren Text in {font}.",
-        "The portaliq website reads its lettering from the token set.": "Die Website von portaliq liest ihre Schrift aus dem Token-Set."
+        "The portaliq website reads its lettering from the token set.": "Die Website von portaliq liest ihre Schrift aus dem Token-Set.",
+        "Correct the navigation width first: the layout options are saved together.": "Correct the navigation width first: the layout options are saved together."
     },
     "plurals": {}
 }

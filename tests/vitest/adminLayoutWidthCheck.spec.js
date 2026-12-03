@@ -38,13 +38,16 @@ const page = `
 	</section>`
 
 let registered = null
+let toast = null
 let saved = null
 // The module's document listeners, removed after each test so no copy lingers.
 let listeners = []
 
 async function open() {
 	document.body.innerHTML = page
+	toast = vi.fn()
 	window.OCP = {
+		Toast: { message: toast },
 		InitialState: {
 			loadState: (app, key, fallback) =>
 				key === 'tokenSets'
@@ -200,6 +203,51 @@ describe('TqLayout navigation width', () => {
 		expect(field().value).toBe('')
 	})
 
+	it('keeps a choice the server is storing when the panel closes meanwhile', async () => {
+		await open()
+		const button = saveButton()
+		type('300')
+		button.click()
+		registered.onClose()
+		expect(field().value).toBe('300')
+		document.dispatchEvent(new CustomEvent('thematiq:layout-saved'))
+		// Stored: opening and leaving the panel again keeps 300.
+		registered.onOpen()
+		registered.onClose()
+		expect(field().value).toBe('300')
+	})
+
+	it('sets a refused choice back when the panel closed meanwhile', async () => {
+		await open()
+		const button = saveButton()
+		type('300')
+		button.click()
+		registered.onClose()
+		document.dispatchEvent(
+			new CustomEvent('thematiq:layout-save-failed', {
+				detail: { field: null, controlId: null, reason: '' },
+			}),
+		)
+		expect(field().value).toBe('')
+		expect(changes()).toHaveLength(0)
+	})
+
+	it('re-enables Save after a failed request and keeps the choice', async () => {
+		await open()
+		const button = saveButton()
+		type('300')
+		button.click()
+		expect(button.disabled).toBe(true)
+		document.dispatchEvent(
+			new CustomEvent('thematiq:layout-save-failed', {
+				detail: { field: null, controlId: null, reason: '' },
+			}),
+		)
+		expect(button.disabled).toBe(false)
+		expect(changes()).toHaveLength(1)
+		expect(field().hasAttribute('aria-invalid')).toBe(false)
+	})
+
 	it('stops an invalid width on the overview card before its save handler', async () => {
 		await open()
 		document.getElementById('card-width').appendChild(field())
@@ -222,7 +270,13 @@ describe('TqLayout navigation width', () => {
 		layout.value = 'light'
 		layout.dispatchEvent(new Event('change', { bubbles: true }))
 		expect(layoutSaved).not.toHaveBeenCalled()
-		expect(document.activeElement).toBe(field())
+		// Says why, once, and leaves the focus where it is (WCAG 3.2.2).
+		expect(document.activeElement).not.toBe(field())
+		layout.dispatchEvent(new Event('change', { bubbles: true }))
+		expect(toast).toHaveBeenCalledTimes(1)
+		expect(toast).toHaveBeenCalledWith(
+			'Correct the navigation width first: the layout options are saved together.',
+		)
 		type('250')
 		layout.dispatchEvent(new Event('change', { bubbles: true }))
 		expect(layoutSaved).toHaveBeenCalledTimes(1)

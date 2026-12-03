@@ -45,6 +45,9 @@ function installGlobals() {
 	window.NldesignLayerSwap = layerSwap
 	global.fetch = vi.fn((url, options = {}) => {
 		if (url === URL_LAYOUT && options.method === 'POST') {
+			if (answer instanceof Error) {
+				return Promise.reject(answer)
+			}
 			return Promise.resolve({
 				ok: answer.status === 'ok',
 				status: answer.status === 'ok' ? 200 : 400,
@@ -142,6 +145,36 @@ describe('admin.js layout save result', () => {
 			'Workplace layout was not saved: Choose one of the options, or follow the theme.',
 		)
 		expect(events[0].detail.controlId).toBe('thematiq-workplace-layout')
+	})
+
+	it('says a failed request with thematiq:layout-save-failed, naming no control', async () => {
+		answer = new Error('network down')
+		vi.spyOn(console, 'error').mockImplementation(() => {})
+		await change('thematiq-workplace-layout', 'light')
+		expect(toast).toHaveBeenCalledWith('Failed to save setting.')
+		expect(events.map((event) => event.type)).toEqual([
+			'thematiq:layout-save-failed',
+		])
+		expect(events[0].detail).toEqual({
+			field: null,
+			controlId: null,
+			reason: '',
+		})
+	})
+
+	it('says a stored save before drawing the page', async () => {
+		answer = { status: 'ok', resolved: {} }
+		const order = []
+		document.addEventListener(
+			'thematiq:layout-saved',
+			() => order.push('saved'),
+			{
+				once: true,
+			},
+		)
+		toast.mockImplementation(() => order.push('toast'))
+		await change('thematiq-workplace-layout', 'light')
+		expect(order).toEqual(['saved', 'toast'])
 	})
 
 	it('falls back to the general failure for a field it does not know', async () => {

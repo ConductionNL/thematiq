@@ -79,6 +79,8 @@
 	var WIDTH_ERROR_ID = WIDTH_ID + '-error'
 	// The layout options Save handed on, until the server stores or refuses them.
 	var pending = []
+	// Whether the card already said why its options wait for a valid width.
+	var widthToldOnce = false
 
 	/**
 	 * A translated string of the app, with `{name}` placeholders filled. Not
@@ -95,6 +97,20 @@
 		return text.replace(/{(\w+)}/g, function (match, key) {
 			return vars && key in vars ? String(vars[key]) : match
 		})
+	}
+
+	/**
+	 * Show a short message as Nextcloud's toast; nothing when the page has none.
+	 *
+	 * @param {string} message The message.
+	 * @return {void}
+	 */
+	function toast(message) {
+		try {
+			window.OCP.Toast.message(message)
+		} catch (e) {
+			// A message must never break the change that raised it.
+		}
 	}
 
 	/**
@@ -434,10 +450,19 @@
 			&& checkWidth() === false
 		) {
 			event.stopPropagation()
-			if (control.id !== WIDTH_ID) {
-				document.getElementById(WIDTH_ID).focus()
+			// A toast, not a focus move: a change event must not move the reader (WCAG 3.2.2).
+			if (control.id !== WIDTH_ID && widthToldOnce === false) {
+				widthToldOnce = true
+				toast(
+					tr(
+						'Correct the navigation width first: the layout options are saved together.',
+					),
+				)
 			}
 			return
+		}
+		if (control instanceof HTMLElement && control.id === WIDTH_ID) {
+			widthToldOnce = false
 		}
 		if (
 			releasing === true
@@ -535,8 +560,23 @@
 	 */
 	function refused(event) {
 		var detail = event.detail || {}
+		var sent = pending
 		pending = []
-		if (detail.controlId === WIDTH_ID) {
+		if (sent.length > 0 && saveButton === null) {
+			// The panel closed meanwhile: as leaving it unsaved, set them back.
+			sent.forEach(function (id) {
+				var control = document.getElementById(id)
+				if (control !== null && id in savedState) {
+					if (control.type === 'checkbox') {
+						control.checked = savedState[id] === true
+					} else {
+						control.value = savedState[id]
+					}
+				}
+				delete session[id]
+			})
+			checkWidth()
+		} else if (detail.controlId === WIDTH_ID) {
 			checkWidth(detail.reason || '')
 		}
 		drawSession()
@@ -550,8 +590,14 @@
 	 * @spec openspec/specs/admin-settings/spec.md#requirement-layout-and-options-wait-for-save-req-aset-105
 	 */
 	function discard() {
+		// What Save already handed to the server stays until the server answers.
+		var sent = {}
 		Object.keys(session).forEach(function (id) {
 			var control = document.getElementById(id)
+			if (pending.indexOf(id) !== -1) {
+				sent[id] = session[id]
+				return
+			}
 			if (control === null || !(id in savedState)) {
 				return
 			}
@@ -561,7 +607,7 @@
 				control.value = savedState[id]
 			}
 		})
-		session = {}
+		session = sent
 		checkWidth()
 		drawSession()
 	}

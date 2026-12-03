@@ -2257,17 +2257,24 @@
 					requesttoken: OC.requestToken,
 				},
 				body: JSON.stringify(options),
+				// A request that never answers would hold the Layout panel's Save.
+				signal:
+					typeof AbortSignal !== 'undefined'
+					&& typeof AbortSignal.timeout === 'function'
+						? AbortSignal.timeout(30000)
+						: undefined,
 			})
 				.then(function (response) {
 					return response.json()
 				})
 				.then(function (data) {
 					if (data.status === 'ok') {
-						syncLayoutLayers(data.resolved)
-						notify(t('thematiq', 'Applied.'))
+						// Stored: said first, so an error drawing the page is no failed save.
 						document.dispatchEvent(
 							new CustomEvent('thematiq:layout-saved'),
 						)
+						syncLayoutLayers(data.resolved)
+						notify(t('thematiq', 'Applied.'))
 					} else {
 						refuseLayoutOption(data.field)
 					}

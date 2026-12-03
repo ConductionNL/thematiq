@@ -2493,7 +2493,8 @@ OC.L10N.register(
         "Choose one of the options, or follow the theme.": "Choose one of the options, or follow the theme.",
         "{field} was not saved: {reason}": "{field} was not saved: {reason}",
         "The portaliq website reads its lettering from the token set and sets its text in {font}.": "The portaliq website reads its lettering from the token set and sets its text in {font}.",
-        "The portaliq website reads its lettering from the token set.": "The portaliq website reads its lettering from the token set."
+        "The portaliq website reads its lettering from the token set.": "The portaliq website reads its lettering from the token set.",
+        "Correct the navigation width first: the layout options are saved together.": "Correct the navigation width first: the layout options are saved together."
     },
     "nplurals=2; plural=(n != 1);"
 )
