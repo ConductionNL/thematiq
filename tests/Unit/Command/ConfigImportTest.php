@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Tests\Unit\Command;
 
 use OCA\Thematiq\Command\ConfigImport;
+use OCA\Thematiq\Kernel\Contracts\ThemingAuditServiceInterface;
 use OCA\Thematiq\Service\BrandingPackageService;
 use OCA\Thematiq\Service\ConfigBundleService;
 use PHPUnit\Framework\TestCase;
@@ -34,6 +35,13 @@ class ConfigImportTest extends TestCase {
 	 * @var ConfigBundleService&\PHPUnit\Framework\MockObject\MockObject
 	 */
 	private $service;
+
+	/**
+	 * The mocked audit service.
+	 *
+	 * @var ThemingAuditServiceInterface&\PHPUnit\Framework\MockObject\MockObject
+	 */
+	private $audit;
 
 	/**
 	 * The command tester.
@@ -59,7 +67,9 @@ class ConfigImportTest extends TestCase {
 
 		$this->service = $this->createMock(originalClassName: ConfigBundleService::class);
 
-		$command = new ConfigImport(service: $this->service, packages: $this->createMock(originalClassName: BrandingPackageService::class));
+		$this->audit = $this->createMock(originalClassName: ThemingAuditServiceInterface::class);
+
+		$command = new ConfigImport(service: $this->service, packages: $this->createMock(originalClassName: BrandingPackageService::class), audit: $this->audit);
 		$application = new Application();
 		$application->add($command);
 
@@ -114,6 +124,7 @@ class ConfigImportTest extends TestCase {
 					'sections' => ['config' => ['tokenSet' => 'utrecht']],
 				]
 			);
+		$this->audit->expects($this->never())->method('log');
 
 		$exitCode = $this->tester->execute(['file' => $path, '--dry-run' => true]);
 
@@ -193,6 +204,10 @@ class ConfigImportTest extends TestCase {
 				'sections' => ['config' => ['tokenSet' => 'utrecht']],
 			]
 		);
+		// The same "Configuration imported" entry as an upload on the settings page (#2576).
+		$this->audit->expects($this->once())
+			->method('log')
+			->with('config_imported', ['source' => 'occ', 'sections' => ['config' => ['tokenSet' => 'utrecht']]]);
 
 		$exitCode = $this->tester->execute(['file' => $path]);
 

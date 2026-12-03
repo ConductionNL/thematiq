@@ -114,9 +114,15 @@ class ThemingAuditService implements ThemingAuditServiceInterface {
 	 * `setup_completed` and `setup_skipped` added by change `first-time-setup`
 	 * (an administrator applied the first-time setup, or skipped it).
 	 *
+	 * `custom_css_written`, `custom_css_rejected` (custom-css-freeform) and
+	 * `theming_sync_reset` (the Nextcloud theme reset) were logged before they
+	 * were listed here, so their entries were dropped (#2576).
+	 *
+	 * Public so ThemingAuditVocabularyTest can check every call site against it.
+	 *
 	 * @var array<int, string>
 	 */
-	private const VOCABULARY = [
+	public const VOCABULARY = [
 		'token_set_changed',
 		'toggle_changed',
 		'overrides_written',
@@ -125,6 +131,7 @@ class ThemingAuditService implements ThemingAuditServiceInterface {
 		'custom_set_uploaded',
 		'custom_set_deleted',
 		'theming_sync_applied',
+		'theming_sync_reset',
 		'config_imported',
 		'preview_published',
 		'group_theming_changed',
@@ -137,6 +144,8 @@ class ThemingAuditService implements ThemingAuditServiceInterface {
 		'restricted_set_confirmation_withdrawn',
 		'setup_completed',
 		'setup_skipped',
+		'custom_css_written',
+		'custom_css_rejected',
 	];
 
 	/**
