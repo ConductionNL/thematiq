@@ -667,6 +667,13 @@ demo data (names, counts, dates) MAY differ.
 - THEN every board component MUST pair with a live component
 - AND no paired component MUST carry a flag
 
+#### Scenario: The tab strip wraps and holds still
+@e2e exclude Layout measured in a static harness; the CSS technique is covered by tests/vitest/admin-tabs-hold-still.spec.js
+- GIVEN an administrator on `/settings/admin/theming` in a window too narrow for the eight tabs on one row
+- WHEN the strip wraps onto a second row
+- THEN it MUST keep one rule under the whole strip and MUST NOT scroll
+- AND opening, hovering or focusing a tab MUST NOT change any tab's width or position, nor where the strip wraps
+
 ### Requirement: Each confirmation is the dialog its board draws (REQ-ASET-102)
 Applying a set, updating the Nextcloud theme, going back to Nextcloud, saving as a new theme, saving
 or uploading overrides, editing base tokens, choosing brands on import, the result of a set upload,

@@ -135,17 +135,20 @@ html[data-thematiq-open-panel='layout'] .thematiq-lead-line {
 .thematiq-tabs {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 4px;
+	gap: 0 4px;
 	margin: 0 27px;
 	border-bottom: 1px solid var(--color-border);
 }
 
+/* A column: the hidden bold copy of the label (::after) sits under it. */
 #thematiq-tabs .thematiq-tabs__tab {
 	--nldesign-component-button-font-weight: 500;
 	--nldesign-component-button-border-radius: 0;
 	--nldesign-component-button-border-width: 0 0 3px;
 	display: inline-flex;
+	flex-direction: column;
 	align-items: center;
+	justify-content: center;
 	min-height: 44px;
 	margin: 0 0 -1px;
 	padding: 0 9px;
@@ -157,6 +160,18 @@ html[data-thematiq-open-panel='layout'] .thematiq-lead-line {
 	font-size: 14px;
 	font-weight: 500;
 	cursor: pointer;
+}
+
+/* Every tab is as wide as its label in the open tab's weight, so opening a tab
+ * moves no tab and never changes where the strip wraps (#2522). */
+#thematiq-tabs .thematiq-tabs__tab::after {
+	content: attr(data-label);
+	height: 0;
+	overflow: hidden;
+	visibility: hidden;
+	font-weight: 700;
+	pointer-events: none;
+	user-select: none;
 }
 
 #thematiq-tabs .thematiq-tabs__tab:hover,

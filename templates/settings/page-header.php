@@ -123,7 +123,8 @@ $thematiqTabPanels = [
 		aria-controls="<?php p($thematiqTabPanel); ?>"
 		aria-selected="<?php p($thematiqTabOpen); ?>"
 		tabindex="<?php p($thematiqTabIndex); ?>"
-		aria-label="<?php p($thematiqTabLabel); ?>"><?php p($thematiqTabLabel); ?></button>
+		aria-label="<?php p($thematiqTabLabel); ?>"
+		data-label="<?php p($thematiqTabLabel); ?>"><?php p($thematiqTabLabel); ?></button>
 	<?php } ?>
 </div>
 <?php foreach ($thematiqTabPanels as $thematiqTabId => $thematiqTab) { ?>
