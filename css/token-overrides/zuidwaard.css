@@ -57,3 +57,243 @@ div.guest-box.login-box::after {
 	width: 196px !important;
 	height: 56px !important;
 }
+
+/* THE SIGN-IN PAGE WITH ITS PANEL (board zuidwaard/SignIn, checked live on
+ * Nextcloud 34, 3 Dec 2026). The panel's figure cards open on a 4px sun
+ * line along their top, the hairline closes them; the shared sheet draws the
+ * line along the bottom, as kvk's cards close. The figure, its number in
+ * navy (the heading colour), and the Werkplek block read from the left edge
+ * as every card of this set does. The logo above the heading is the mark
+ * with the wordmark at 56px high (196 by 56, as on the card without the
+ * panel); the shared sheet gives a panel page 40px. */
+body#body-login {
+	--thematiq-login-aside-accent: var(--zuidwaard-color-sun);
+	--thematiq-login-band-height: var(--nldesign-brand-stripe-height, 6px);
+	--thematiq-login-logo-width: 196px;
+}
+
+@media (min-width: 1024px) {
+	body#body-login[data-thematiq-login-aside] #header.header-guest .logo {
+		height: 56px !important;
+	}
+
+	body#body-login .thematiq-login-aside .thematiq-login-aside__figure {
+		border-top: 4px solid var(--thematiq-login-aside-accent);
+		border-bottom: 1px solid var(--color-border);
+		text-align: start;
+	}
+
+	body#body-login .thematiq-login-aside .thematiq-login-aside__value {
+		color: var(--nldesign-component-heading-color, var(--nldesign-color-primary));
+	}
+
+	body#body-login .thematiq-login-aside .thematiq-login-aside__feature {
+		text-align: start;
+	}
+
+	/* The footer line reads from the left, under the device link. */
+	body#body-login[data-thematiq-login-aside] footer.guest-box p.info {
+		text-align: start !important;
+	}
+}
+
+/* "Wachtwoord vergeten?" is a wide tertiary button in Nextcloud, its label
+ * centred. The board draws a 15px link at the start of the column with a
+ * 16px chevron in navy after it (the same link kvk draws in its action
+ * colour; four ids outrank the shared sheet and the NL Design button rules). */
+body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-login-intro]:not(#header) #lost-password {
+	align-self: flex-start !important;
+	height: 18px !important;
+	min-height: 18px !important;
+	margin-block: 0 !important;
+	padding-block: 0 !important;
+	border: 0 !important;
+	width: auto !important;
+	min-width: 0 !important;
+	margin-inline: 0 auto !important;
+	padding-inline: 0 !important;
+}
+
+body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-login-intro]:not(#header) #lost-password .button-vue__wrapper {
+	justify-content: flex-start !important;
+	gap: 6px !important;
+}
+
+body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-login-intro]:not(#header) #lost-password .button-vue__text {
+	padding: 0 !important;
+	margin: 0 !important;
+	font-size: 15px !important;
+	line-height: 18px !important;
+	font-weight: 400 !important;
+}
+
+body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-login-intro]:not(#header) #lost-password .button-vue__wrapper::after {
+	content: '';
+	flex: 0 0 16px;
+	width: 16px;
+	height: 16px;
+	background-color: var(--nldesign-color-primary);
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z'/%3E%3C/svg%3E")
+		center / contain no-repeat;
+}
+
+/* THE TOP BAR (board zuidwaard/Header, checked live on Nextcloud 34, 3 Dec
+ * 2026): a 75px bar, the 6px sun line over its first pixels and a 68px row
+ * centred under it. The brand block names the company in 12px and the open
+ * app in 18px navy. The pinned apps are text tabs: the app's name, no icon
+ * tile, 40px high and 12px in; the open app on the light navy tint in the
+ * deep navy, semibold, with a 3px sun line along its foot and 6px corners
+ * at its top. The create button is written ("Nieuw") and navy, only in apps
+ * with a create button of their own; the bell carries the count of unread
+ * notifications on the sun, in ink. js/app-menu.js always names a pin in
+ * `data-thematiq-name`; js/header-create.js and js/header-bell.js read the
+ * three html variables. The same build as kvk's bar, in this set's tokens;
+ * the selectors start with `:root` to outrank the shared pin sheets. */
+html {
+	--thematiq-quick-add-labelled: 1;
+	--thematiq-quick-add-own-only: 1;
+	--thematiq-bell-count: 1;
+}
+
+:root body:not(#body-login) {
+	--header-height: 75px;
+	/* The count on the bell: the sun with ink on it (6.95:1), as the
+	 * navigation badge. */
+	--nldesign-component-badge-background-color: var(--zuidwaard-color-sun);
+	--nldesign-component-badge-color: var(--zuidwaard-color-ink);
+}
+
+:root body:not(#body-login) #header {
+	box-sizing: border-box;
+	padding-block-start: 6px;
+}
+
+:root body:not(#body-login) #header .thematiq-brand__caption {
+	font-size: 12px;
+}
+
+:root body:not(#body-login) #header .thematiq-brand__name {
+	font-size: 18px;
+	color: var(--nldesign-component-heading-color, var(--zuidwaard-color-navy)) !important;
+}
+
+:root body:not(#body-login) #header .thematiq-app-pins {
+	gap: 6px;
+}
+
+:root body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-pin] {
+	justify-content: center;
+	width: auto;
+	max-width: none;
+	height: 40px;
+	padding: 0 12px;
+	border-radius: 6px 6px 0 0;
+	background: transparent;
+	font-size: 15px;
+	font-weight: 400;
+	white-space: nowrap;
+}
+
+:root body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-pin] > .thematiq-app-pins__icon {
+	display: none;
+}
+
+:root body:not(#body-login) #header .thematiq-app-pins__pin:not([data-thematiq-titled])::after {
+	content: attr(data-thematiq-name);
+}
+
+:root body:not(#body-login) #header .thematiq-app-pins__name {
+	display: inline;
+	overflow: visible;
+	font-size: inherit;
+	font-weight: inherit;
+}
+
+:root body:not(#body-login) #header .thematiq-app-pins__pin:hover {
+	background: var(--color-background-hover);
+}
+
+:root body:not(#x):not(#y) #header .thematiq-app-pins__pin[data-thematiq-pin]:not([aria-current='page']),
+:root body:not(#x):not(#y) #header .thematiq-app-pins__pin[data-thematiq-pin]:not([aria-current='page']) > .thematiq-app-pins__name {
+	color: var(--zuidwaard-color-ink) !important;
+}
+
+:root body:not(#x):not(#y) #header .thematiq-app-pins__pin[aria-current='page'],
+:root body:not(#x):not(#y) #header .thematiq-app-pins__pin[aria-current='page'] > .thematiq-app-pins__name {
+	background: var(--zuidwaard-color-navy-light);
+	color: var(--zuidwaard-color-navy-deep) !important;
+	font-weight: 600;
+	box-shadow: inset 0 -3px 0 var(--zuidwaard-color-sun);
+}
+
+/* The written create button: navy, 40px, 6px corners, white label (the NL
+ * Design header and text rules outrank the shared rule otherwise). */
+:root body:not(#body-login) #header .thematiq-quick-add--labelled {
+	margin-inline-end: 8px;
+}
+
+:root body:not(#x):not(#y) #header .thematiq-quick-add--labelled .thematiq-quick-add__button,
+:root body:not(#x):not(#y) #header .thematiq-quick-add--labelled .thematiq-quick-add__button :is(.button-vue__text, span) {
+	color: var(--nldesign-color-primary-text) !important;
+}
+
+:root body:not(#body-login) #header .thematiq-quick-add--labelled .thematiq-quick-add__button {
+	--nldesign-color-on-surface: var(--nldesign-color-primary-text);
+
+	gap: 8px;
+	width: auto;
+	height: 40px;
+	min-height: 40px;
+	max-width: 420px;
+	margin-inline-start: 0;
+	padding: 0 14px 0 12px;
+	border: 1px solid var(--nldesign-color-primary);
+	border-radius: 6px;
+	background: var(--nldesign-color-primary);
+	font-size: 15px;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+:root body:not(#body-login) #header .thematiq-quick-add--labelled .thematiq-quick-add__button:hover,
+:root body:not(#body-login) #header .thematiq-quick-add--labelled .thematiq-quick-add__button[aria-expanded='true'] {
+	border-color: var(--nldesign-color-primary-hover);
+	background: var(--nldesign-color-primary-hover);
+}
+
+/* The count on the bell: 18px round on the sun, 11px bold ink. */
+:root body:not(#body-login) #header #notifications .header-menu__trigger:has(.notification__dot)::after {
+	top: 6px;
+	right: 6px;
+	width: 18px;
+	height: 18px;
+	box-sizing: border-box;
+	border: 0;
+	border-radius: 9px;
+	background-color: var(--nldesign-component-badge-background-color);
+}
+
+:root body:not(#body-login) #header #notifications .header-menu__trigger[data-thematiq-bell-count]:has(.notification__dot)::after {
+	content: attr(data-thematiq-bell-count);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: auto;
+	min-width: 18px;
+	padding: 0 5px;
+	color: var(--nldesign-component-badge-color);
+	font-size: 11px;
+	font-weight: 700;
+	line-height: 18px;
+}
+
+/* The search field as the board's: white, 40px, a 1px edge in the field
+ * grey and 6px corners. Nextcloud draws the collapsed search as a grey pill. */
+:root body:not(#body-login) #header .unified-search-input__button {
+	box-sizing: border-box;
+	height: 40px !important;
+	min-height: 40px !important;
+	border: 1px solid var(--nldesign-color-border-dark) !important;
+	border-radius: 6px !important;
+	background-color: var(--color-main-background) !important;
+}
