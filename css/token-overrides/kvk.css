@@ -719,9 +719,11 @@ body .cn-look-board {
 /* THE TOP BAR'S END (board kvk/Header, second part), measured with ds=kvk:
 
      the bar            75px: the 6px band, a 68px row and the 1px rule
-     the create button  written and magenta (the set's action colour), 40px
-                        high, 4px corners, a plus and the open app's own
-                        create label ("Nieuwe zaak"), 8px before the bell
+     the create button  a magenta 40px square (the set's action colour),
+                        4px corners, a white plus, 8px before the bell; it
+                        opens the create menu: the open app's own action
+                        ("Nieuwe zaak"), then e-mail, document, appointment
+                        and contact (the set's app_menu create_items)
      the search field   white, 40px, a 1px grey edge, 4px corners, at most
                         420px wide
      the bell           the set's badge colour (orange) as an 18px badge
@@ -729,14 +731,12 @@ body .cn-look-board {
                         dark figures, at least 18px wide, 5px side padding)
      the person         a petrol avatar of 36px with white initials
 
-   The written button is asked for through `--thematiq-quick-add-labelled`,
-   which js/header-create.js reads; every other set keeps the round plus.
-   `--thematiq-quick-add-own-only` keeps it to apps with a create button of
+   The button is the shared unlabelled one, squared here; every other set
+   keeps the round plus. `--thematiq-quick-add-own-only` keeps it to apps with a create button of
    their own (board kvk/LpStart: none on the start page, the search field
    takes the room). The number on the bell through `--thematiq-bell-count`, which
    js/header-bell.js reads; every other set keeps the plain dot. */
 html {
-	--thematiq-quick-add-labelled: 1;
 	--thematiq-quick-add-own-only: 1;
 	--thematiq-bell-count: 1;
 }
@@ -779,45 +779,42 @@ html {
 	background-color: var(--kvk-basis-color-accent-1-bg-subtle) !important;
 }
 
-:root body:not(#body-login) #header .thematiq-quick-add--labelled {
+:root body:not(#body-login) #header .thematiq-quick-add {
 	margin-inline-end: 8px;
 }
 
 /* The create button's label white: the NL Design header and text rules
    outrank the shared rule below (compdiff: petrol). */
-:root body:not(#x):not(#y) #header .thematiq-quick-add--labelled .thematiq-quick-add__button,
-:root body:not(#x):not(#y) #header .thematiq-quick-add--labelled .thematiq-quick-add__button :is(.button-vue__text, span) {
+:root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__button,
+:root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__button :is(.button-vue__text, span) {
 	color: var(--kvk-basis-color-action-1-inverse-bg-default) !important;
 }
 
-:root body:not(#body-login) #header .thematiq-quick-add--labelled .thematiq-quick-add__button {
+:root body:not(#body-login) #header .thematiq-quick-add .thematiq-quick-add__button {
 	/* The NL Design text rule paints every span the surface text; it reads
 	   this variable first, so the label stays white. */
 	--nldesign-color-on-surface: var(--nldesign-color-action-text);
 
-	gap: 8px;
-	width: auto;
+	box-sizing: border-box;
+	width: 40px;
 	height: 40px;
 	min-height: 40px;
-	padding: 0 14px 0 12px;
+	padding: 0;
 	border: 1px solid var(--nldesign-color-action);
 	border-radius: 4px;
 	background: var(--nldesign-color-action);
 	color: var(--nldesign-color-action-text) !important;
-	font-size: 15px;
-	font-weight: 500;
-	white-space: nowrap;
 }
 
-:root body:not(#body-login) #header .thematiq-quick-add--labelled .thematiq-quick-add__button:hover,
-:root body:not(#body-login) #header .thematiq-quick-add--labelled .thematiq-quick-add__button[aria-expanded='true'] {
+:root body:not(#body-login) #header .thematiq-quick-add .thematiq-quick-add__button:hover,
+:root body:not(#body-login) #header .thematiq-quick-add .thematiq-quick-add__button[aria-expanded='true'] {
 	border-color: var(--nldesign-color-action-hover);
 	background: var(--nldesign-color-action-hover);
 }
 
-:root body:not(#body-login) #header .thematiq-quick-add--labelled .thematiq-quick-add__button svg {
-	width: 18px;
-	height: 18px;
+:root body:not(#body-login) #header .thematiq-quick-add .thematiq-quick-add__button svg {
+	width: 20px;
+	height: 20px;
 }
 
 /* Nextcloud draws the collapsed search as `.unified-search-input__button`
@@ -834,7 +831,7 @@ html {
 /* The field as the board's: in the flow of the bar's end (not centred
    over it, where the written create button ran under it), up to 420px,
    right beside the create button. */
-:root body:not(#body-login) #header:has(.thematiq-quick-add--labelled) .header-end {
+:root body:not(#body-login) #header:has(.thematiq-quick-add) .header-end {
 	flex-shrink: 1000;
 	/* The board's end: 4px between the create button, the bell, contacts
 	   and the person (compdiff: 6px, the workplace default), and 16px
@@ -844,7 +841,7 @@ html {
 	padding-inline-start: 16px !important;
 }
 
-:root body:not(#body-login) #header:has(.thematiq-quick-add--labelled) .unified-search-menu {
+:root body:not(#body-login) #header:has(.thematiq-quick-add) .unified-search-menu {
 	position: static;
 	flex: 1 1 200px;
 	min-width: 160px;
@@ -854,7 +851,7 @@ html {
 	contain: inline-size;
 }
 
-:root body:not(#body-login) #header:has(.thematiq-quick-add--labelled) .header-end > :not(.unified-search-menu) {
+:root body:not(#body-login) #header:has(.thematiq-quick-add) .header-end > :not(.unified-search-menu) {
 	flex-shrink: 0;
 }
 

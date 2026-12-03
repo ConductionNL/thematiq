@@ -26,11 +26,17 @@
  * button is hidden while the open app has no create button of its own, and
  * shows again when the app draws one. Default off: the button on every page.
  *
+ * WHAT IT OFFERS. A set or an administrator may name the entries
+ * (`create_items` in the `app_menu` block): the open app's own create action,
+ * a Files kind, or a page, each with a label and a glyph. The apps menu
+ * shares them in place of the Files creators; without them nothing changes.
+ *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
  * @spec openspec/specs/workplace-layout/spec.md
  * @spec openspec/specs/workplace-quick-add/spec.md#requirement-every-page-shows-the-create-button-in-the-bar-req-tqqa-003
+ * @spec openspec/changes/header-create-items/specs/workplace-quick-add/spec.md
  */
 ;(function thematiqHeaderCreateInit() {
 	var BLOCK = 'thematiq-quick-add'
@@ -50,12 +56,13 @@
 	 * An icon: a filled path, or the board's stroked plus.
 	 *
 	 * @param {string} d The path data.
-	 * @param {boolean} stroked Draw the path as a 1.75px line.
+	 * @param {boolean} stroked Draw the path as a line.
 	 * @param {number} size The size in px.
+	 * @param {number} [width] The line's width, 1.75 by default.
 	 * @return {SVGElement} The icon.
 	 * @spec openspec/specs/workplace-layout/spec.md
 	 */
-	function icon(d, stroked, size) {
+	function icon(d, stroked, size, width) {
 		var svg = document.createElementNS(SVG_NS, 'svg')
 		svg.setAttribute('viewBox', '0 0 24 24')
 		svg.setAttribute('width', String(size))
@@ -64,7 +71,8 @@
 		if (stroked) {
 			svg.setAttribute('fill', 'none')
 			svg.setAttribute('stroke', 'currentColor')
-			svg.setAttribute('stroke-width', '1.75')
+			svg.setAttribute('stroke-width', String(width || 1.75))
+			svg.setAttribute('stroke-linejoin', 'round')
 			svg.setAttribute('stroke-linecap', 'round')
 		} else {
 			svg.setAttribute('fill', 'currentColor')
@@ -194,7 +202,8 @@
 				item.tabIndex = -1
 				var mark = document.createElement('span')
 				mark.className = BLOCK + '__mark'
-				mark.appendChild(icon(entry.icon, false, 18))
+				var stroke = typeof entry.stroke === 'number' ? entry.stroke : 0
+				mark.appendChild(icon(entry.icon, stroke > 0, 18, stroke))
 				var name = document.createElement('span')
 				name.textContent = entry.name
 				item.appendChild(mark)
