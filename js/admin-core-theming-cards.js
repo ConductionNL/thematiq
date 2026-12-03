@@ -364,10 +364,41 @@
 				window.location.reload()
 			}).catch(function (error) {
 				say(status, error.message)
-				updateNow.disabled = false
+				updateNow.disabled = nothingToUpdate()
 				backToStandard.disabled = false
 			})
 		}
+
+		/**
+		 * Whether the active set is Nextcloud's own, so there is no theme to hand Nextcloud.
+		 *
+		 * @return {boolean} True while "Update the Nextcloud theme now" has nothing to do.
+		 */
+		function nothingToUpdate() {
+			var hint = document.getElementById('thematiq-core-update-now-hint')
+			return hint !== null && hint.hidden === false
+		}
+
+		// A set applied on the page (not a preview in this session) changes what there is to update.
+		document.addEventListener('thematiq:theme-applied', function (event) {
+			var hint = document.getElementById('thematiq-core-update-now-hint')
+			if (
+				updateNow === null
+				|| hint === null
+				|| !event.detail
+				|| event.detail.preview === true
+			) {
+				return
+			}
+			var nothing = event.detail.tokenSet === 'nextcloud'
+			hint.hidden = !nothing
+			updateNow.disabled = nothing
+			if (nothing === true) {
+				updateNow.setAttribute('aria-describedby', hint.id)
+			} else {
+				updateNow.removeAttribute('aria-describedby')
+			}
+		})
 
 		if (updateNow !== null) {
 			updateNow.addEventListener('click', function () {

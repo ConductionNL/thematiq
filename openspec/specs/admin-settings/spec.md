@@ -888,6 +888,8 @@ reload. The card's intro MUST NOT name a count its facts do not match.
 - WHEN the administrator presses "Update the Nextcloud theme now"
 - THEN the active set MUST be applied to Nextcloud's theme
 - AND the switch MUST still be off after the page reloads, with no `toggle_changed` line in the log
+- AND while Nextcloud's own set is active the button MUST be disabled with the reason beside it, as
+  there is nothing to apply
 
 #### Scenario: Saving a link
 - GIVEN an administrator on `/settings/admin/theming#nextcloud`

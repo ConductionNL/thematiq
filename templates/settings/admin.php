@@ -699,10 +699,16 @@ if ($_['mockUi'] === true) {
 			<p class="thematiq-core-card__note"><?php
 				p($l->t('While the switch is on, Nextcloud\'s fields are locked. A colour you choose here loses to the set on the next change.'));
 			?></p>
+			<?php // The stock set has no theme of its own to hand Nextcloud; js/admin-core-theming-cards.js follows a change of set.
+			$nothingToUpdate = ($_['currentTokenSet'] === \OCA\Thematiq\Service\ActiveTokenSetService::DEFAULT_SET); ?>
 			<div class="thematiq-core-card__buttons">
-				<button type="button" class="button" id="thematiq-core-update-now"><?php p($l->t('Update the Nextcloud theme now')); ?></button>
+				<button type="button" class="button" id="thematiq-core-update-now"
+					<?php if ($nothingToUpdate === true): ?>disabled aria-describedby="thematiq-core-update-now-hint"<?php endif; ?>><?php p($l->t('Update the Nextcloud theme now')); ?></button>
 				<button type="button" class="button" id="thematiq-core-back-to-standard"><?php p($l->t('Back to standard Nextcloud')); ?></button>
 			</div>
+			<p class="settings-hint thematiq-core-card__hint" id="thematiq-core-update-now-hint" <?php if ($nothingToUpdate === false): ?>hidden<?php endif; ?>><?php
+				p($l->t('Nothing to update: the active token set is Nextcloud\'s own.'));
+			?></p>
 			<p class="settings-hint" id="thematiq-core-images-status" role="status" aria-live="polite"></p>
 		</section>
 

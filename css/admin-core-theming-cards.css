@@ -264,6 +264,16 @@
 	gap: 10px;
 }
 
+#thematiq-core-cards .thematiq-core-card__hint {
+	margin: 0;
+	color: var(--color-text-maxcontrast);
+	font-size: 14px;
+}
+
+#thematiq-core-cards .thematiq-core-card__hint[hidden] {
+	display: none;
+}
+
 #thematiq-core-cards #thematiq-core-images-status:empty {
 	display: none;
 }

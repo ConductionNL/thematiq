@@ -2488,7 +2488,8 @@ OC.L10N.register(
         "Light tint with a straight rail": "Light tint with a straight rail",
         "Privacy policy link": "Link zur Datenschutzerklärung",
         "{field} was not saved.": "{field} wurde nicht gespeichert.",
-        "Thematiq fills these from the active token set while \"Keep the Nextcloud theme in line with the set\" is on, under Colours and images above. Turn it off to change them here.": "Thematiq fills these from the active token set while \"Keep the Nextcloud theme in line with the set\" is on, under Colours and images above. Turn it off to change them here."
+        "Thematiq fills these from the active token set while \"Keep the Nextcloud theme in line with the set\" is on, under Colours and images above. Turn it off to change them here.": "Thematiq fills these from the active token set while \"Keep the Nextcloud theme in line with the set\" is on, under Colours and images above. Turn it off to change them here.",
+        "Nothing to update: the active token set is Nextcloud's own.": "Nichts zu aktualisieren: Das aktive Token-Set ist das von Nextcloud selbst."
     },
     "nplurals=2; plural=(n != 1);"
 )

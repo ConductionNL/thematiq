@@ -2505,7 +2505,8 @@
         "Light tint with a straight rail": "Light tint with a straight rail",
         "Privacy policy link": "Lien vers la politique de confidentialité",
         "{field} was not saved.": "{field} n'a pas été enregistré.",
-        "Thematiq fills these from the active token set while \"Keep the Nextcloud theme in line with the set\" is on, under Colours and images above. Turn it off to change them here.": "Thematiq fills these from the active token set while \"Keep the Nextcloud theme in line with the set\" is on, under Colours and images above. Turn it off to change them here."
+        "Thematiq fills these from the active token set while \"Keep the Nextcloud theme in line with the set\" is on, under Colours and images above. Turn it off to change them here.": "Thematiq fills these from the active token set while \"Keep the Nextcloud theme in line with the set\" is on, under Colours and images above. Turn it off to change them here.",
+        "Nothing to update: the active token set is Nextcloud's own.": "Rien à mettre à jour : le jeu de tokens actif est celui de Nextcloud."
     },
     "plurals": {}
 }

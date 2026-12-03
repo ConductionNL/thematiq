@@ -60,6 +60,33 @@ describe('Update the Nextcloud theme now', () => {
 		).toBe(false)
 	})
 
+	it('is off, with its reason, while the active set is Nextcloud and follows a change of set', async () => {
+		await load(() => Promise.reject(new Error('no call expected')))
+		const button = document.getElementById('thematiq-core-update-now')
+		const hint = document.createElement('p')
+		hint.id = 'thematiq-core-update-now-hint'
+		hint.hidden = true
+		document.getElementById('thematiq-core-cards').appendChild(hint)
+		const apply = (detail) =>
+			document.dispatchEvent(
+				new CustomEvent('thematiq:theme-applied', { detail }),
+			)
+
+		apply({ tokenSet: 'nextcloud', preview: false })
+		expect(button.disabled).toBe(true)
+		expect(hint.hidden).toBe(false)
+		expect(button.getAttribute('aria-describedby')).toBe(hint.id)
+
+		// A preview in my own session changes nothing here.
+		apply({ tokenSet: 'lasuite', preview: true })
+		expect(button.disabled).toBe(true)
+
+		apply({ tokenSet: 'lasuite', preview: false })
+		expect(button.disabled).toBe(false)
+		expect(hint.hidden).toBe(true)
+		expect(button.hasAttribute('aria-describedby')).toBe(false)
+	})
+
 	it('says why when the update fails and frees the buttons again', async () => {
 		await load(() =>
 			Promise.resolve({
