@@ -323,9 +323,14 @@
 			crumbs: function () {
 				var select = document.getElementById('nldesign-token-set-select')
 				var id = select !== null ? select.value : ''
+				var option =
+					select !== null
+						? select.options[select.selectedIndex]
+						: undefined
+				var name = option !== undefined ? option.textContent.trim() : id
 				return [
 					{ text: tr('Token sets'), href: '#' },
-					{ text: id, href: '#set/' + encodeURIComponent(id) },
+					{ text: name, href: '#set/' + encodeURIComponent(id) },
 					{ text: tr('Components'), href: '#components' },
 				]
 			},

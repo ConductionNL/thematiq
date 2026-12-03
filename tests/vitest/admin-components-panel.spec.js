@@ -154,7 +154,7 @@ describe('components panel', () => {
 		]
 		expect(crumbs.slice(-3).map((el) => el.textContent)).toEqual([
 			'Token sets',
-			'zuiddrecht',
+			'Gemeente Zuiddrecht',
 			'Components',
 		])
 		expect(crumbs[crumbs.length - 2].getAttribute('href')).toBe(

@@ -154,7 +154,7 @@ describe('motion panel', () => {
 		]
 		expect(crumbs.slice(-4).map((el) => el.textContent)).toEqual([
 			'Token sets',
-			'zuiddrecht',
+			'Gemeente Zuiddrecht',
 			'Components',
 			'Motion',
 		])

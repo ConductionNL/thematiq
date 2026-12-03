@@ -248,7 +248,7 @@
 				var set = activeSet()
 				return [
 					{ text: tr('Token sets'), href: '#' },
-					{ text: set.id, href: '#set/' + encodeURIComponent(set.id) },
+					{ text: set.name, href: '#set/' + encodeURIComponent(set.id) },
 				]
 			},
 			intro: introNodes,
