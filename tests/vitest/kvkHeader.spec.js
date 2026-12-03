@@ -86,13 +86,16 @@ describe('the KVK top bar, its end', () => {
 		)
 	})
 
-	it('asks for the written create button and draws it magenta with 4px corners', () => {
-		expect(kvk).toMatch(/\nhtml \{\n\t--thematiq-quick-add-labelled: 1;\n[^}]*\}/)
+	it('draws the create button as a magenta 40px square with 4px corners, no written label', () => {
+		expect(kvk).not.toMatch(/--thematiq-quick-add-labelled/)
+		expect(kvk).toMatch(/\nhtml \{\n\t--thematiq-quick-add-own-only: 1;\n[^}]*\}/)
 		const button = block(
 			kvk,
-			':root body:not(#body-login) #header .thematiq-quick-add--labelled .thematiq-quick-add__button',
+			':root body:not(#body-login) #header .thematiq-quick-add .thematiq-quick-add__button',
 		)
+		expect(button).toMatch(/width: 40px;/)
 		expect(button).toMatch(/height: 40px;/)
+		expect(button).toMatch(/padding: 0;/)
 		expect(button).toMatch(/border-radius: 4px;/)
 		expect(button).toMatch(/background: var\(--nldesign-color-action\);/)
 		expect(button).toMatch(/color: var\(--nldesign-color-action-text\) !important;/)
@@ -105,7 +108,7 @@ describe('the KVK top bar, its end', () => {
 		expect(field).toMatch(/background-color: var\(--color-main-background\) !important;/)
 		const menu = block(
 			kvk,
-			':root body:not(#body-login) #header:has(.thematiq-quick-add--labelled) .unified-search-menu',
+			':root body:not(#body-login) #header:has(.thematiq-quick-add) .unified-search-menu',
 		)
 		expect(menu).toMatch(/position: static;/)
 		expect(menu).toMatch(/max-width: 420px;/)

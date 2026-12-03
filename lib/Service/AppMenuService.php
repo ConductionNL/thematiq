@@ -138,7 +138,8 @@ class AppMenuService {
 	 * @return array<string, mixed> `othersTitle`, `hint`, `manageLabel`, `externalTitle`, `settingsLabel`,
 	 *                              `count`, `hintPlace`, `externalOpen`, `groups`
 	 *                              (each `{title, link?: {label, url}, apps: [{id, description?}]}`)
-	 *                              and `appIcons` (`{appId: {path, stroke?}}`).
+	 *                              `appIcons` (`{appId: {path, stroke?}}`) and `createItems`
+ *                              (the create menu's entries, {@see AppMenuCreateItems}).
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-group-the-apps-menu
 	 * @spec openspec/changes/apps-menu-board-options/specs/workplace-layout/spec.md#requirement-a-token-set-may-shape-the-apps-menus-sections-and-footer
@@ -164,6 +165,10 @@ class AppMenuService {
 
 			if (is_array($source['groups'] ?? null) === true) {
 				$menu['groups'] = self::groups(rows: $source['groups'], language: $language);
+			}
+
+			if (array_key_exists(AppMenuCreateItems::KEY, $source) === true) {
+				$menu['createItems'] = AppMenuCreateItems::clean(value: $source[AppMenuCreateItems::KEY], language: $language);
 			}
 
 			// App by app: an administrator's groups never drop the set's icons.

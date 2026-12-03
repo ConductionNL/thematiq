@@ -126,6 +126,8 @@
 		'M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z'
 	var MORE_ICON =
 		'M16,12A2,2 0 0,1 18,10A2,2 0 0,1 20,12A2,2 0 0,1 18,14A2,2 0 0,1 16,12M10,12A2,2 0 0,1 12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12M4,12A2,2 0 0,1 6,10A2,2 0 0,1 8,12A2,2 0 0,1 6,14A2,2 0 0,1 4,12Z'
+	var PLUS_ICON = 'M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z'
+	var OWN_CREATE = '#app-navigation-vue .app-navigation-new'
 	var FILE_ICON =
 		'M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z'
 
@@ -536,6 +538,117 @@
 	}
 
 	/**
+	 * The create menu's entries as the set or the administrator wrote them
+	 * (`create_items`), in that order: the open app's own create action, a
+	 * Files kind, or a page. An entry whose target is missing here (no own
+	 * create button, no creator of the kind, an app not in the navigation)
+	 * is left out.
+	 *
+	 * @param {Array<object>} items The cleaned `createItems`.
+	 * @return {Promise<Array<object>>} `{name, icon, stroke?, run}` entries.
+	 * @spec openspec/changes/header-create-items/specs/workplace-quick-add/spec.md
+	 */
+	function configuredCreate(items) {
+		var needsFiles = items.some(function (item) {
+			return typeof item.kind === 'string'
+		})
+		var files = needsFiles ? creators() : Promise.resolve([])
+		return files.then(function (list) {
+			var row = rowCreators(list)
+			var navigation = navigationIds()
+			var entries = []
+			items.forEach(function (item) {
+				var entry = configuredEntry(item, row, navigation)
+				if (entry !== null) {
+					if (typeof item.path === 'string' && item.path !== '') {
+						entry.icon = item.path
+						entry.stroke = typeof item.stroke === 'number' ? item.stroke : 0
+					}
+					entries.push(entry)
+				}
+			})
+			return entries
+		})
+	}
+
+	/**
+	 * One configured entry, or null when its target is missing on this page.
+	 *
+	 * @param {object} item The cleaned entry.
+	 * @param {Array<object>} row The Files creator per kind.
+	 * @param {Array<string>} navigation The app ids in the navigation.
+	 * @return {object|null} `{name, icon, run}`.
+	 * @spec openspec/changes/header-create-items/specs/workplace-quick-add/spec.md
+	 */
+	function configuredEntry(item, row, navigation) {
+		var label = text(item, 'label')
+		if (item.own === true) {
+			var own = document.querySelector(OWN_CREATE)
+			var ownText = own ? String(own.textContent || '').replace(/\s+/g, ' ').trim() : ''
+			if (own === null || (label === '' && ownText === '')) {
+				return null
+			}
+			return {
+				name: label || ownText,
+				icon: PLUS_ICON,
+				run: function () {
+					var target = own.matches('button, a') ? own : own.querySelector('button, a')
+					;(target || own).click()
+				},
+			}
+		}
+		if (typeof item.kind === 'string') {
+			var found = row.filter(function (entry) {
+				return entry.kind.kind === item.kind
+			})[0]
+			if (!found) {
+				return null
+			}
+			return {
+				name: label,
+				icon: found.kind.icon,
+				run: function (failed) {
+					return createFile(found.creator, failed)
+				},
+			}
+		}
+		if (typeof item.href !== 'string' || !linkable(item.href)) {
+			return null
+		}
+		if (typeof item.app === 'string' && navigation.indexOf(item.app) === -1) {
+			return null
+		}
+		return {
+			name: label,
+			icon: FILE_ICON,
+			run: function () {
+				window.location.assign((OC.webroot || '') + item.href)
+			},
+		}
+	}
+
+	/**
+	 * The ids of the apps in the person's navigation.
+	 *
+	 * @return {Array<string>} The ids.
+	 * @spec openspec/changes/header-create-items/specs/workplace-quick-add/spec.md
+	 */
+	function navigationIds() {
+		var apps = []
+		try {
+			apps = OCP.InitialState.loadState('core', 'apps', [])
+		} catch (e) {
+			apps = []
+		}
+		var list = Array.isArray(apps) ? apps : Object.values(apps || {})
+		return list
+			.map(function (entry) {
+				return entry ? entry.id || appIdOfHref(entry.href) : ''
+			})
+			.filter(Boolean)
+	}
+
+	/**
 	 * Offer the Create row's actions to the other scripts of the bar (the top
 	 * bar's Quick add menu, js/header-create.js), so both list the same things
 	 * in the same order: `window.thematiqCreateActions.list()` resolves to
@@ -557,11 +670,15 @@
 			window.thematiqCreateActions = undefined
 			return
 		}
+		var items = Array.isArray(menu.createItems) ? menu.createItems : []
 		window.thematiqCreateActions = {
 			button: settings.showCreateButton === true,
 			title: text(labels, 'create'),
 			failed: text(labels, 'createFailed'),
 			list: function () {
+				if (items.length > 0) {
+					return configuredCreate(items)
+				}
 				return creators().then(function (list) {
 					var row = rowCreators(list)
 					var entries = row.map(function (item) {

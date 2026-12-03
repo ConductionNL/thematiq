@@ -2142,6 +2142,13 @@
 					"stroke": 1.6
 				}
 			},
+			"create_items": [
+				{"own": true, "path": "M12 5v14M5 12h14", "stroke": 1.6},
+				{"href": "/apps/mail/", "app": "mail", "label": {"nl": "Nieuwe e-mail", "en": "New email"}, "path": "M3 6h18v12H3zM3 7l9 6 9-6", "stroke": 1.6},
+				{"kind": "document", "label": {"nl": "Nieuw document", "en": "New document"}, "path": "M6 3h8l5 5v13H6zM14 3v5h5M9 13h6M9 17h6", "stroke": 1.6},
+				{"href": "/apps/calendar/", "app": "calendar", "label": {"nl": "Nieuwe afspraak", "en": "New appointment"}, "path": "M4 5h16v15H4zM8 3v4M16 3v4M4 10h16", "stroke": 1.6},
+				{"href": "/apps/contacts/", "app": "contacts", "label": {"nl": "Nieuw contact", "en": "New contact"}, "path": "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20c0-3.3 3.6-5 8-5s8 1.7 8 5", "stroke": 1.6}
+			],
 			"count": {
 				"nl": "{apps} apps, {systems} systemen",
 				"en": "{apps} apps, {systems} systems"
