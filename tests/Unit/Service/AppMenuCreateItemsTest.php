@@ -46,12 +46,12 @@ final class AppMenuCreateItemsTest extends TestCase {
 		);
 
 		self::assertSame(
-			[
+			expected: [
 				['own' => true, 'path' => 'M12 5v14M5 12h14', 'stroke' => 1.6],
 				['kind' => 'document', 'label' => 'Nieuw document'],
 				['href' => '/apps/mail/', 'app' => 'mail', 'label' => 'Nieuwe e-mail', 'path' => 'M3 6h18v12H3z'],
 			],
-			$items
+			actual: $items
 		);
 	}//end testKeepsOwnKindAndPageInOrder()
 
@@ -77,11 +77,11 @@ final class AppMenuCreateItemsTest extends TestCase {
 		);
 
 		self::assertSame(
-			[
+			expected: [
 				['href' => '/apps/mail/', 'label' => 'Mail'],
 				['kind' => 'spreadsheet', 'label' => 'Sheet'],
 			],
-			$items
+			actual: $items
 		);
 	}//end testDropsUnsafeAndUnlabelledEntries()
 
@@ -91,9 +91,9 @@ final class AppMenuCreateItemsTest extends TestCase {
 	 * @return void
 	 */
 	public function testNotAListOrTooMany(): void {
-		self::assertSame([], AppMenuCreateItems::clean(value: ['a' => ['own' => true]], language: 'en'));
-		self::assertSame([], AppMenuCreateItems::clean(value: 'own', language: 'en'));
+		self::assertSame(expected: [], actual: AppMenuCreateItems::clean(value: ['a' => ['own' => true]], language: 'en'));
+		self::assertSame(expected: [], actual: AppMenuCreateItems::clean(value: 'own', language: 'en'));
 		$many = array_fill(0, 20, ['kind' => 'document', 'label' => 'Doc']);
-		self::assertCount(AppMenuCreateItems::MAX, AppMenuCreateItems::clean(value: $many, language: 'en'));
+		self::assertCount(expectedCount: AppMenuCreateItems::MAX, haystack: AppMenuCreateItems::clean(value: $many, language: 'en'));
 	}//end testNotAListOrTooMany()
 }//end class

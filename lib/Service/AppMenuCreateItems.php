@@ -40,6 +40,8 @@ namespace OCA\Thematiq\Service;
  * `path` and a `stroke` width (an outline instead of a filled glyph). Only
  * path data and local paths are kept, nothing that could be markup.
  *
+ * @SuppressWarnings(PHPMD.StaticAccess) - CopyValues and AppMenuAppIcons hold the pure value rules shared with the menu.
+ *
  * @spec openspec/changes/header-create-items/specs/workplace-quick-add/spec.md
  */
 class AppMenuCreateItems {
@@ -111,11 +113,13 @@ class AppMenuCreateItems {
 		}
 
 		$label = CopyValues::pick(value: ($row['label'] ?? null), language: $language);
+		// Only the app's own action can name itself.
+		if ($label === null && isset($item['own']) === false) {
+			return null;
+		}
+
 		if ($label !== null) {
 			$item['label'] = $label;
-		} else if (isset($item['own']) === false) {
-			// Only the app's own action can name itself.
-			return null;
 		}
 
 		$icon = AppMenuAppIcons::clean(value: ['item' => ($row + ['path' => null])]);
@@ -149,7 +153,8 @@ class AppMenuCreateItems {
 		}
 
 		$item = ['href' => $href];
-		$app  = ($row['app'] ?? null);
+
+		$app = ($row['app'] ?? null);
 		if (is_string($app) === true && preg_match('/^[a-z0-9_]{1,64}$/', $app) === 1) {
 			$item['app'] = $app;
 		}

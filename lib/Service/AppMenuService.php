@@ -139,7 +139,7 @@ class AppMenuService {
 	 *                              `count`, `hintPlace`, `externalOpen`, `groups`
 	 *                              (each `{title, link?: {label, url}, apps: [{id, description?}]}`)
 	 *                              `appIcons` (`{appId: {path, stroke?}}`) and `createItems`
- *                              (the create menu's entries, {@see AppMenuCreateItems}).
+	 *                              (the create menu's entries, {@see AppMenuCreateItems}).
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-group-the-apps-menu
 	 * @spec openspec/changes/apps-menu-board-options/specs/workplace-layout/spec.md#requirement-a-token-set-may-shape-the-apps-menus-sections-and-footer
