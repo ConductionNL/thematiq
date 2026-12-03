@@ -1608,6 +1608,7 @@ html[data-thematiq-open-panel]
 		Menlo,
 		monospace;
 	color: var(--nl-color-grey-text, var(--color-main-text));
+	overflow-wrap: break-word;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-contrast-panel__value {
@@ -1646,6 +1647,36 @@ html[data-thematiq-open-panel]
 #nldesign-settings .thematiq-panel .thematiq-contrast-panel__table td:last-child,
 #nldesign-settings .thematiq-panel .thematiq-contrast-panel__table th:last-child {
 	text-align: end;
+}
+
+/* The contrast table fits its card, so the verdict is always in view: it drops
+   the log table's 920px minimum, and in a narrow card the headers, token names
+   and verdicts wrap and the cells come closer. */
+#nldesign-settings .thematiq-contrast-panel .nldesign-audit-scroll {
+	container-type: inline-size;
+}
+
+#nldesign-settings .thematiq-panel .thematiq-contrast-panel__table {
+	min-width: 0;
+}
+
+@container (max-width: 800px) {
+	#nldesign-settings .thematiq-panel .thematiq-contrast-panel__table :is(th, td):not(:first-child) {
+		padding-inline-start: 6px;
+	}
+
+	#nldesign-settings .thematiq-panel .thematiq-contrast-panel__table :is(th, td):not(:last-child) {
+		padding-inline-end: 6px;
+	}
+
+	#nldesign-settings .thematiq-panel .thematiq-contrast-panel__table thead th,
+	#nldesign-settings .thematiq-panel .thematiq-contrast-panel__table .thematiq-contrast-panel__pill {
+		white-space: normal;
+	}
+
+	#nldesign-settings .thematiq-panel .thematiq-contrast-panel__table .thematiq-column-head {
+		flex-wrap: wrap;
+	}
 }
 
 /* The status pill the Tq boards draw: 13px/600 on a tint, 3px 10px, the
