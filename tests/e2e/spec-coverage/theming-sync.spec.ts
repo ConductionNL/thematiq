@@ -409,9 +409,23 @@ test.describe('theming-sync', () => {
 		const match = css.text.match(/--nldesign-logo-url:\s*url\('([^']+)'\)/)
 		expect(match, 'the dark stylesheet sets --nldesign-logo-url').not.toBeNull()
 		expect((match as RegExpMatchArray)[1].endsWith(dark)).toBe(true)
+		// The dark file spells the logo path exactly as the light file
+		// css/tokens/<set>.css does (#2691): a relative url() in an unregistered
+		// custom property is not resolved against the dark file's own directory,
+		// and in the app both resolve to the same img/logos/ (measured live: the
+		// dark page loads /apps/thematiq/img/logos/<set>-dark.svg).
+		const consumer = await page.evaluate(
+			(setId) =>
+				(
+					window as unknown as {
+						OC: { linkTo: (app: string, file: string) => string }
+					}
+				).OC.linkTo('thematiq', `css/tokens/${setId}.css`),
+			SET_WITH_DARK_LOGO,
+		)
 		const resolved = new URL(
 			(match as RegExpMatchArray)[1],
-			new URL(cssUrl, page.url()),
+			new URL(consumer, page.url()),
 		).toString()
 		expect((await fetchText(page, resolved)).status).toBe(200)
 	})
