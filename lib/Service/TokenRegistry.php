@@ -203,7 +203,9 @@ class TokenRegistry implements TokenRegistryInterface {
 	 *
 	 * A missing or malformed table yields none, so the brand tokens still edit.
 	 *
-	 * Returns name => tab, type, label, settable, token, advanced and perScheme.
+	 * Returns name => tab, type, label, settable, token, advanced, perScheme, note and stock.
+	 * The `note` is the entry's `description`, the English text the editor shows administrators;
+	 * the table's own `note` is a developer note and stays out of the editor.
 	 *
 	 * @return array<string, array{tab: string, type: string, label: string, settable: true, token: string, advanced: bool, perScheme: bool}>
 	 *
@@ -234,7 +236,7 @@ class TokenRegistry implements TokenRegistryInterface {
 				'token' => $entry['token'],
 				'advanced' => (($entry['advanced'] ?? false) === true),
 				'perScheme' => (($entry['perScheme'] ?? false) === true),
-				'note' => (string)($entry['note'] ?? ''),
+				'note' => (string)($entry['description'] ?? ''),
 				'stock' => (self::$themeStock[$name] ?? ['light' => '', 'dark' => '']),
 			];
 		}

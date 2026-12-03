@@ -306,7 +306,7 @@ The Advanced group MUST be collapsed by default and MUST show a warning, in text
 - AND it MUST NOT rely on colour alone
 
 ### Requirement: Each row shows Nextcloud's own value and the token's note
-Each row MUST show the value Nextcloud gives the variable under the admin's current theme, and the inventory note when one exists.
+Each row MUST show the value Nextcloud gives the variable under the admin's current theme, and the token's description when one exists. The description is the `description` of its `variable-status.json` entry: plain text for an administrator, saying what the token changes and when changing it is risky, translated into the administrator's language. The entry's `note` is a developer note and MUST NOT be shown in the editor.
 
 #### Scenario: Stock value of a hardcoded colour
 - GIVEN the admin uses the default light theme
@@ -314,9 +314,10 @@ Each row MUST show the value Nextcloud gives the variable under the admin's curr
 - THEN the row for `--dp-hover-color` MUST show Nextcloud's own light value next to the field
 
 #### Scenario: A note is shown
-- GIVEN the inventory note for `--color-text-selection` says it pairs with the selection wash
+- GIVEN the description of `--color-text-selection` says it colours the text the user has selected
 - WHEN its row renders
-- THEN the note MUST be shown with the row
+- THEN the description MUST be shown with the row
+- AND the developer note of the entry MUST NOT be shown
 
 ### Requirement: Settable rows take a separate dark value
 Rows for the 45 settable theme tokens and for internal colour tokens MUST offer an optional dark value that, left empty, keeps Nextcloud's own dark value. Brand rows MUST keep the optional dark value from `authoring-token-value-types` (#809), which, left empty, is derived.
