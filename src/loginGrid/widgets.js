@@ -7,6 +7,8 @@
  * The markup is the aside's of change login-aside (`thematiq-login-aside__*`), so a set that drew
  * an aside draws the same pixels as a grid.
  *
+ * A widget without content must render `null`: the editor's preview shows its placeholder then.
+ *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *

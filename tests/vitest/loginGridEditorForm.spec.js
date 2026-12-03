@@ -200,4 +200,13 @@ describe('login grid editor form', () => {
 			/\.thematiq-login-editor__widget,\s*\.thematiq-login-editor__languages\s*\{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\);/,
 		)
 	})
+
+	it("draws the date fields as the page's other date fields", () => {
+		const date = /input\[type='date'\]\s*\{([^}]*)\}/.exec(css)[1]
+		expect(date).toMatch(/height:\s*40px;/)
+		expect(date).toMatch(
+			/border:\s*1px solid var\(--color-border-maxcontrast\);/,
+		)
+		expect(date).toMatch(/border-radius:\s*8px;/)
+	})
 })
