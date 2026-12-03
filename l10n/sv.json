@@ -316,6 +316,7 @@
         "The token set could not be exported.": "The token set could not be exported.",
         "{count} tokens": "{count} tokens",
         "Reload the page to see changes.": "Reload the page to see changes.",
+        "This house style has a different top bar, so the page reloads to show it.": "This house style has a different top bar, so the page reloads to show it.",
         "Nextcloud version": "Nextcloud version",
         "Text area specimen": "Text area specimen",
         "The version this instance is running": "The version this instance is running",

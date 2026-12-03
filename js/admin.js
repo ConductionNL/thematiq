@@ -312,10 +312,34 @@
 				})
 		}
 
+		// What applyLayersFor() resolves to when the new set's top bar needs
+		// scripts this page lacks or has: nothing is swapped, the caller reloads.
+		var TOP_BAR_RELOAD = 'top-bar-reload'
+		var TOP_BAR_RELOAD_DELAY_MS = 1500
+
+		/**
+		 * Say why the page reloads, then reload it.
+		 *
+		 * @param {string} [message] The toast; defaults to the top-bar reason.
+		 */
+		function reloadForTopBar(message) {
+			notify(
+				message
+					|| t(
+						'thematiq',
+						'This house style has a different top bar, so the page reloads to show it.',
+					),
+			)
+			setTimeout(function () {
+				window.location.reload()
+			}, TOP_BAR_RELOAD_DELAY_MS)
+		}
+
 		/**
 		 * Put a token set's stylesheets on this page, replacing the current
 		 * set's. Resolves to true when the swap ran, false when the module is
-		 * absent (the caller then falls back to asking for a reload).
+		 * absent (the caller then falls back to asking for a reload), and
+		 * TOP_BAR_RELOAD when the set changes the top bar's scripts.
 		 */
 		function applyLayersFor(tokenSetId) {
 			if (LayerSwap === null) {
@@ -333,6 +357,13 @@
 
 			return Promise.all([current, fetchLayerManifest(tokenSetId)]).then(
 				function (manifests) {
+					if (
+						tokenSetId !== pageTokenSetId
+						&& typeof LayerSwap.layoutNeedsReload === 'function'
+						&& LayerSwap.layoutNeedsReload(document, manifests[1].layout)
+					) {
+						return TOP_BAR_RELOAD
+					}
 					return LayerSwap.swap(document, manifests[0], manifests[1]).then(
 						function (result) {
 							// A sheet that 404'd or timed out leaves the page on
@@ -1635,8 +1666,21 @@
 
 					// The set is saved; now put it on THIS page, then offer the
 					// core theming sync (colours, logo) as the second step of
-					// the same confirmed flow. No reload anywhere.
+					// the same confirmed flow. No reload, unless the top bar changes.
 					return applyLayersFor(tokenSet).then(function (swapped) {
+						// A reload would drop the theming offer below, so only
+						// reload for the top bar when nothing is left to ask.
+						var offersTheming =
+							data.nextcloudFollowed !== true
+							&& coreThemingFollows() !== true
+							&& Boolean(
+								tokenSetsData[tokenSet]
+								&& tokenSetsData[tokenSet].theming,
+							)
+						if (swapped === TOP_BAR_RELOAD && offersTheming === false) {
+							reloadForTopBar()
+							return
+						}
 						if (swapped === true) {
 							notify(
 								publishMode === true
@@ -4806,6 +4850,10 @@
 					return applyLayersFor(id)
 				})
 				.then(function (swapped) {
+					if (swapped === TOP_BAR_RELOAD) {
+						reloadForTopBar()
+						return
+					}
 					notify(
 						swapped === true
 							? t('thematiq', 'Theme "{name}" created and applied.', {
@@ -5843,6 +5891,7 @@
 										return r.json()
 									})
 
+					var topBarReload = false
 					pinned
 						.then(function (saveData) {
 							if (saveData.status !== 'ok') {
@@ -5903,14 +5952,20 @@
 							//
 							// Appended as a second WHOLE sentence rather than built
 							// from fragments, so it stands on its own in every locale.
+							topBarReload = swapped === TOP_BAR_RELOAD
 							var reloadHint =
 								swapped === true
 									? ''
 									: ' '
-										+ t(
-											'thematiq',
-											'Reload the page to see changes.',
-										)
+										+ (topBarReload === true
+											? t(
+													'thematiq',
+													'This house style has a different top bar, so the page reloads to show it.',
+												)
+											: t(
+													'thematiq',
+													'Reload the page to see changes.',
+												))
 
 							// Core theming rides on the same confirm. The sync used to
 							// be unreachable from this path and, once reachable, was a
@@ -5961,6 +6016,10 @@
 							// theme the admin picked.
 							applying = false
 							dialog.close()
+							if (topBarReload === true) {
+								reloadForTopBar(message)
+								return
+							}
 							notify(message)
 						})
 						.catch(function (err) {
@@ -9116,7 +9175,11 @@
 											wasOnPage === true
 												? applyLayersFor('nextcloud')
 												: Promise.resolve(true)
-										restore.then(function () {
+										restore.then(function (swapped) {
+											if (swapped === TOP_BAR_RELOAD) {
+												reloadForTopBar()
+												return
+											}
 											if (wasSelected === true || wasOnPage === true) {
 												reflectSelection('nextcloud')
 											}

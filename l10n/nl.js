@@ -331,6 +331,7 @@ OC.L10N.register(
         "{count} saved overrides are not part of the token set vocabulary and are not in the file: {names}": "{count} opgeslagen overrides horen niet bij de tokenset-woordenschat en staan niet in het bestand: {names}",
         "{count} tokens": "{count} tokens",
         "Reload the page to see changes.": "Herlaad de pagina om de wijzigingen te zien.",
+        "This house style has a different top bar, so the page reloads to show it.": "Deze huisstijl heeft een andere bovenbalk, dus de pagina wordt opnieuw geladen om die te tonen.",
         "Nextcloud version": "Nextcloud-versie",
         "Text area specimen": "Voorbeeld van een tekstvak",
         "The version this instance is running": "De versie die deze instantie draait",
