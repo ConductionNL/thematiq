@@ -2482,10 +2482,12 @@ OC.L10N.register(
         "Hidden apps": "Verborgen apps",
         "Set by the administrator": "Ingesteld door de beheerder",
         "Some of these are set by the administrator.": "Een deel hiervan is ingesteld door de beheerder.",
-        "{shown} of {total} house styles": "{shown} van {total} huisstijlen",
         "Confirmed": "Bevestigd",
         "Search house styles": "Zoek huisstijlen",
-        "No house style matches your search.": "Geen huisstijl past bij je zoekopdracht."
+        "No house style matches your search.": "Geen huisstijl past bij je zoekopdracht.",
+        "_{shown} of %n house style_::_{shown} of %n house styles_": ["{shown} van %n huisstijl","{shown} van %n huisstijlen"],
+        "{shown} of %n house style": "{shown} van %n huisstijl",
+        "{shown} of %n house styles": "{shown} van %n huisstijlen"
     },
     "nplurals=2; plural=(n != 1);"
 )

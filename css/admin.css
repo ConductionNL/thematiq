@@ -199,17 +199,20 @@
 }
 
 /* The list scrolls inside the card, six and a half rows high: six house styles
-   always show, fewer only when the search leaves fewer. A row is one line, so
-   the height in rows holds. */
+   always show, fewer only when the search leaves fewer. Every closed row has the
+   same height, in em so it follows text zoom. An open row adds its whole
+   height (--thematiq-set-licences-open, measured by js/admin-set-licence.js),
+   so six closed rows still show beside it. */
 .nldesign-set-licences-scroll {
-	--thematiq-set-licence-row: 45px;
+	--thematiq-set-licence-row: 3.2em;
 	--thematiq-set-licences-rows: 6.5;
 
 	max-height: calc(
-		var(--thematiq-set-licences-rows) * var(--thematiq-set-licence-row)
+		var(--thematiq-set-licences-rows) * var(--thematiq-set-licence-row) +
+			var(--thematiq-set-licences-open, 0px)
 	);
 	overflow-y: auto;
-	overscroll-behavior: contain;
+	font-size: 14px;
 	border: 1px solid var(--color-border);
 	border-radius: var(--border-radius-element, 8px);
 }
@@ -242,7 +245,7 @@
 	list-style: none;
 	white-space: nowrap;
 	color: var(--color-main-text);
-	font-size: 14px;
+	line-height: 1.4;
 	cursor: pointer;
 }
 
@@ -266,13 +269,8 @@
 	transform: none;
 }
 
-/* An open row keeps its summary in view while its text scrolls past. */
 .nldesign-set-licence[open] > .nldesign-set-licence-summary {
-	position: sticky;
-	z-index: 1;
-	top: 0;
 	border-bottom: 1px solid var(--color-border);
-	background: var(--color-main-background);
 }
 
 .nldesign-set-licence > .nldesign-set-licence-summary:hover {
@@ -293,26 +291,31 @@
 
 .nldesign-set-licence-status {
 	flex: none;
+	white-space: nowrap;
 }
 
-/* In a narrow card a name wraps instead of being cut off: two lines, three on
-   a phone. The list then counts in rows of that height, so six still show. */
+/* In a narrow card a name wraps instead of being cut off: up to two lines,
+   three on a phone, in a row tall enough for them, so six rows still show. */
 @container (max-width: 480px) {
 	.nldesign-set-licences-scroll {
-		--thematiq-set-licence-row: 61px;
+		--thematiq-set-licence-row: 4em;
 	}
 
-	.nldesign-set-licence-summary {
-		height: auto;
-		min-height: 44px;
-		padding-block: 8px;
+	.nldesign-set-licence-name {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
 		white-space: normal;
 	}
 }
 
 @container (max-width: 320px) {
 	.nldesign-set-licences-scroll {
-		--thematiq-set-licence-row: 75px;
+		--thematiq-set-licence-row: 5.2em;
+	}
+
+	.nldesign-set-licence-name {
+		-webkit-line-clamp: 3;
 	}
 }
 
@@ -322,7 +325,6 @@
 	flex-direction: column;
 	gap: 10px;
 	padding: 12px 12px 16px 38px;
-	font-size: 14px;
 }
 
 .nldesign-set-licence-body > *,
@@ -358,9 +360,6 @@
 }
 
 .nldesign-set-licence-text {
-	/* A long licence scrolls on its own, so the confirmation under it stays near. */
-	max-height: 240px;
-	overflow: auto;
 	padding: 8px 12px;
 	white-space: pre-wrap;
 	overflow-wrap: anywhere;

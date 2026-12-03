@@ -90,7 +90,7 @@
 		function normalise(text) {
 			return String(text)
 				.normalize('NFD')
-				.replace(/[̀-ͯ]/g, '')
+				.replace(/[\u0300-\u036f]/g, '')
 				.toLowerCase()
 				.trim()
 		}
@@ -265,7 +265,6 @@
 			)
 			body.appendChild(el('h4', '', t('thematiq', 'Licence text')))
 			var text = el('pre', 'nldesign-set-licence-text')
-			text.tabIndex = 0
 			body.appendChild(text)
 
 			var feedback = el('p', 'nldesign-set-licence-feedback')
@@ -281,8 +280,13 @@
 			body.appendChild(feedback)
 
 			details.addEventListener('toggle', function () {
-				if (details.open) {
-					loadText(set, text)
+				fitOpen()
+				if (!details.open) {
+					return
+				}
+				Promise.resolve(loadText(set, text)).then(fitOpen)
+				if (typeof details.scrollIntoView === 'function') {
+					details.scrollIntoView({ block: 'nearest' })
 				}
 			})
 			if (details.open) {
@@ -379,18 +383,40 @@
 				empty.hidden = shown !== 0
 			}
 			if (count) {
-				var text = fill(t('thematiq', '{shown} of {total} house styles'), {
-					shown: shown,
-					total: state.rows.length,
-				})
+				var text = n(
+					'thematiq',
+					'{shown} of %n house style',
+					'{shown} of %n house styles',
+					state.rows.length,
+					{ shown: shown },
+				)
 				// Only a change is announced, not every key that leaves it the same.
 				if (count.textContent !== text) {
 					count.textContent = text
 				}
+				// Live only after the first fill, so loading the page announces nothing.
+				count.setAttribute('aria-live', 'polite')
 			}
+			fitOpen()
+		}
+
+		// The open rows grow the list by their whole height, so six closed rows
+		// still show beside them.
+		function fitOpen() {
+			if (!scroll) {
+				return
+			}
+			var extra = 0
+			state.rows.forEach(function (entry) {
+				if (entry.node.open && !entry.node.hidden) {
+					extra += entry.node.offsetHeight
+				}
+			})
+			scroll.style.setProperty('--thematiq-set-licences-open', extra + 'px')
 		}
 
 		function render(openId) {
+			var top = scroll ? scroll.scrollTop : 0
 			list.textContent = ''
 			block.hidden = state.sets.length === 0
 			state.rows = state.sets.map(function (set) {
@@ -401,6 +427,18 @@
 			filter()
 			renderAwaiting()
 			renderHint()
+			// After a confirmation or a withdrawal: back where the administrator was.
+			if (openId) {
+				if (scroll) {
+					scroll.scrollTop = top
+				}
+				var opened = document.getElementById(
+					'nldesign-set-licence-' + openId,
+				)
+				if (opened) {
+					opened.firstElementChild.focus({ preventScroll: true })
+				}
+			}
 		}
 
 		function load(openId) {
@@ -419,6 +457,10 @@
 		}
 		if (search) {
 			search.addEventListener('input', filter)
+		}
+		// Rows that wrap, a licence text that arrives, text zoom: the open rows are measured again.
+		if (scroll && typeof ResizeObserver === 'function') {
+			new ResizeObserver(fitOpen).observe(list)
 		}
 		return load()
 	}

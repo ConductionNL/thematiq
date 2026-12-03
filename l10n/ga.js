@@ -2486,10 +2486,12 @@ OC.L10N.register(
         "Set by the administrator": "Set by the administrator",
         "Some of these are set by the administrator.": "Some of these are set by the administrator.",
         "Light tint with a straight rail": "Light tint with a straight rail",
-        "{shown} of {total} house styles": "{shown} of {total} house styles",
         "Confirmed": "Confirmed",
         "Search house styles": "Search house styles",
-        "No house style matches your search.": "No house style matches your search."
+        "No house style matches your search.": "No house style matches your search.",
+        "_{shown} of %n house style_::_{shown} of %n house styles_": ["{shown} of %n house style","{shown} of %n house styles"],
+        "{shown} of %n house style": "{shown} of %n house style",
+        "{shown} of %n house styles": "{shown} of %n house styles"
     },
     "nplurals=2; plural=(n != 1);"
 )

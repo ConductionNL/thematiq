@@ -72,6 +72,12 @@ function shownNames() {
 describe('House styles of other organisations: the card', () => {
 	beforeEach(() => {
 		global.t = (app, text) => text
+		global.n = (app, one, many, count, vars) =>
+			(count === 1 ? one : many)
+				.replace('%n', String(count))
+				.replace(/{(\w+)}/g, (match, key) =>
+					vars && key in vars ? String(vars[key]) : match,
+				)
 		global.OC = { generateUrl: (url) => url, requestToken: 'token' }
 		const sets = NAMES.map((name, i) => ({
 			id: 'set' + i,
@@ -116,12 +122,75 @@ describe('House styles of other organisations: the card', () => {
 		const scroll = document.getElementById('nldesign-set-licences-scroll')
 		expect(scroll.getAttribute('tabindex')).toBe('0')
 		expect(scroll.getAttribute('role')).toBe('region')
-		expect(scroll.getAttribute('aria-labelledby')).toBe(title.id)
+		// Its own name: the title and the count, not the card's name again.
+		expect(scroll.getAttribute('aria-labelledby')).toBe(
+			title.id + ' nldesign-set-licences-count',
+		)
+	})
+
+	it('fills the count before it becomes live, so loading the page announces nothing', async () => {
+		const count = document.getElementById('nldesign-set-licences-count')
+		expect(count.hasAttribute('aria-live')).toBe(false)
+		await loadScript()
+		expect(count.textContent).toBe('8 of 8 house styles')
+		expect(count.getAttribute('aria-live')).toBe('polite')
+	})
+
+	it('counts in the plural form of the total', async () => {
+		global.n = vi.fn(global.n)
+		await loadScript()
+		type('duo')
 		expect(
-			document
-				.getElementById('nldesign-set-licences-count')
-				.getAttribute('aria-live'),
-		).toBe('polite')
+			document.getElementById('nldesign-set-licences-count').textContent,
+		).toBe('1 of 8 house styles')
+		expect(global.n).toHaveBeenLastCalledWith(
+			'thematiq',
+			'{shown} of %n house style',
+			'{shown} of %n house styles',
+			8,
+			{ shown: 1 },
+		)
+	})
+
+	it('grows the list by the height of an open row, so six closed rows still show', async () => {
+		await loadScript()
+		const scroll = document.getElementById('nldesign-set-licences-scroll')
+		const row = document.getElementById('nldesign-set-licence-set2')
+		Object.defineProperty(row, 'offsetHeight', { value: 545 })
+
+		row.open = true
+		row.dispatchEvent(new Event('toggle'))
+		expect(scroll.style.getPropertyValue('--thematiq-set-licences-open')).toBe(
+			'545px',
+		)
+
+		// A search that hides the open row takes its height away again.
+		type('duo')
+		expect(scroll.style.getPropertyValue('--thematiq-set-licences-open')).toBe(
+			'0px',
+		)
+	})
+
+	it('puts the focus back on the row after a confirmation redraws the list', async () => {
+		await loadScript()
+		const row = document.getElementById('nldesign-set-licence-set3')
+		row.open = true
+		const check = row.querySelector('input[type="checkbox"]')
+		check.checked = true
+		check.dispatchEvent(new Event('change'))
+		row.querySelector('.nldesign-set-licence-confirm button').click()
+		await flush()
+
+		const redrawn = document.getElementById('nldesign-set-licence-set3')
+		expect(redrawn).not.toBe(row)
+		expect(redrawn.open).toBe(true)
+		expect(document.activeElement).toBe(redrawn.firstElementChild)
+	})
+
+	it('draws the licence text without a scroll or focus stop of its own', async () => {
+		await loadScript()
+		const text = document.querySelector('.nldesign-set-licence-text')
+		expect(text.hasAttribute('tabindex')).toBe(false)
 	})
 
 	it('keeps a native disclosure per row, with the name and a status pill in its summary', async () => {
@@ -243,22 +312,50 @@ describe('House styles of other organisations: the height of the list', () => {
 		)
 		expect(rows).toBeGreaterThanOrEqual(6)
 		expect(rows).toBeLessThan(7)
+		// Six and a half rows, plus the whole height of the open rows.
 		expect(scroll).toMatch(
-			/max-height:\s*calc\(\s*var\(--thematiq-set-licences-rows\)\s*\*\s*var\(--thematiq-set-licence-row\)\s*\)/,
+			/max-height:\s*calc\(\s*var\(--thematiq-set-licences-rows\)\s*\*\s*var\(--thematiq-set-licence-row\)\s*\+\s*var\(--thematiq-set-licences-open,\s*0px\)\s*\)/,
 		)
 		expect(scroll).toMatch(/overflow-y:\s*auto/)
+		// Scrolling at the end of the list goes on with the page.
+		expect(scroll).not.toMatch(/overscroll-behavior/)
 		// A maximum, not a height: a search that leaves fewer rows shrinks the list to fit them.
 		expect(scroll).not.toMatch(/(^|[\s;])(min-)?height:/)
 	})
 
-	it('draws every closed row at exactly one row height, on one line', () => {
+	it('measures a row in em, against the font size of the list, so it follows text zoom', () => {
+		const scroll = rule('.nldesign-set-licences-scroll')
+		expect(scroll).toMatch(/--thematiq-set-licence-row:\s*[\d.]+em;/)
+		expect(scroll).toMatch(/font-size:\s*14px/)
+		expect(rule('.nldesign-set-licence-summary')).not.toMatch(/font-size/)
+		const narrow = css.slice(css.indexOf('@container (max-width: 480px)'))
+		expect(narrow).toMatch(/--thematiq-set-licence-row:\s*4em;/)
+		expect(narrow).toMatch(/--thematiq-set-licence-row:\s*5\.2em;/)
+	})
+
+	it('draws every closed row at exactly one row height, and a long name cannot overflow it', () => {
 		const summary = rule('.nldesign-set-licence-summary')
 		expect(summary).toMatch(
 			/height:\s*calc\(var\(--thematiq-set-licence-row\) - 1px\)/,
 		)
 		expect(summary).toMatch(/box-sizing:\s*border-box/)
 		expect(summary).toMatch(/white-space:\s*nowrap/)
+		expect(summary).toMatch(/line-height:\s*1\.4/)
+		expect(rule('.nldesign-set-licence-name')).toMatch(
+			/text-overflow:\s*ellipsis/,
+		)
+		expect(rule('.nldesign-set-licence-name')).toMatch(/overflow:\s*hidden/)
 		expect(rule('.nldesign-set-licence')).toMatch(/border-bottom:\s*1px solid/)
+		// Narrow: two lines of 1.4em fit 4em, three fit 5.2em.
+		const narrow = css.slice(css.indexOf('@container (max-width: 480px)'))
+		expect(narrow).toMatch(/-webkit-line-clamp:\s*2/)
+		expect(narrow).toMatch(/-webkit-line-clamp:\s*3/)
+	})
+
+	it('gives the licence text no scroll of its own inside the list', () => {
+		expect(rule('.nldesign-set-licence-text')).not.toMatch(
+			/max-height|overflow:/,
+		)
 	})
 
 	it('drops the browser marker for the app chevron', () => {

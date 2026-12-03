@@ -359,11 +359,12 @@ if ($_['mockUi'] === true) {
 				placeholder="<?php p($l->t('Search house styles')); ?>" autocomplete="off"
 				aria-controls="nldesign-set-licences-list" aria-describedby="nldesign-set-licences-count">
 		</span>
-		<div class="nldesign-set-licences-scroll" id="nldesign-set-licences-scroll" tabindex="0" role="region" aria-labelledby="nldesign-set-licences-title">
+		<div class="nldesign-set-licences-scroll" id="nldesign-set-licences-scroll" tabindex="0" role="region" aria-labelledby="nldesign-set-licences-title nldesign-set-licences-count">
 			<div id="nldesign-set-licences-list" data-compdiff-exempt="sample-list"></div>
 		</div>
 		<p class="nldesign-set-licences-empty" id="nldesign-set-licences-empty" hidden><?php p($l->t('No house style matches your search.')); ?></p>
-		<p class="nldesign-set-licences-count" id="nldesign-set-licences-count" aria-live="polite"></p>
+		<!-- Made live by js/admin-set-licence.js after its first fill. -->
+		<p class="nldesign-set-licences-count" id="nldesign-set-licences-count"></p>
 	</section>
 
 	<!-- Active icon pack — read-only indicator (theme-switchable iconography,

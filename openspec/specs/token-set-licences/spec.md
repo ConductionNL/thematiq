@@ -242,13 +242,14 @@ On the General tab the restricted sets MUST be listed in a card like the other c
 space before the next card. Each set is a disclosure row (`details` and `summary`) with the app's
 chevron instead of the browser's marker, its name and its status (Not confirmed or Confirmed); who
 confirmed and when is in the open row. The list MUST scroll inside the card and MUST show at least
-six closed rows; only when a search leaves fewer rows does it shrink to fit them. An open row, with
-its licence text and its confirmation, stays usable inside the list. A search field with an
-accessible name filters the rows by name, ignoring case and accents; a polite live line says how
-many rows show, and when none match the card says so. The scroll area is reachable by keyboard. A
-link that opens a row the search hides clears the search first.
-
-@e2e exclude card layout — the filtering, the empty state and the six-row height are proven by tests/vitest/admin-set-licence-list.spec.js; the screenshots of the live instance belong to the pull request of #2512.
+six closed rows, besides any open row: an open row, with its licence text and its confirmation,
+grows the list by its own height, so it stays usable without a scroll of its own. Only when a search
+leaves fewer rows does the list shrink to fit them. Row heights follow text zoom, and a long name
+cannot make a row taller than the others. A search field with an accessible name filters the rows by
+name, ignoring case and accents; a polite live line says how many rows show (not on loading the page),
+and when none match the card says so. The scroll area is reachable by keyboard and has a name of its
+own. A link that opens a row the search hides clears the search first. After a confirmation or a
+withdrawal the list keeps its scroll position and the focus returns to the row.
 
 #### Scenario: A search filters the rows by name
 
@@ -267,6 +268,12 @@ link that opens a row the search hides clears the search first.
 - GIVEN 50 restricted sets and no search
 - WHEN the General tab is open
 - THEN at least six closed rows show, and the rest scroll inside the card
+
+#### Scenario: Six rows show beside an open row
+
+- GIVEN 50 restricted sets and no search
+- WHEN an administrator opens the first row
+- THEN its licence text and confirmation show in full, and at least six closed rows still show below it
 
 ### Requirement: A set applied before it was restricted stays applied and asks for confirmation
 
