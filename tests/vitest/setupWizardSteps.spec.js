@@ -135,6 +135,20 @@ describe('the setup wizard steps', () => {
 		expect(texts(hint).join('')).toBe('On: the Thematiq apps menu, with the settings below. Off: Nextcloud keeps its own menu, the rest of the house style stays.')
 	})
 
+	it('shows the set\'s dark logo in the Logo cell in the dark theme, the light one in light (#2488)', async () => {
+		const vm = await wizard()
+		vm.state.sets = [{ id: 'zuiddrecht', name: 'Gemeente Zuiddrecht', theming: { logo: 'img/logos/zuiddrecht.svg', logo_dark: 'img/logos/zuiddrecht-dark.svg' } }]
+		vm.state.choices.tokenSet = 'zuiddrecht'
+		const logoCell = () => withClass(vm.nextcloudTheme(), 'tq-setup__cell').find((cell) => texts(cell).includes('Logo'))
+		const src = () => nodes(logoCell()).find((node) => node.type === 'img').props.src
+		document.body.setAttribute('data-themes', 'light')
+		expect(src()).toBe('/apps/thematiq/img/logos/zuiddrecht.svg')
+		document.body.setAttribute('data-themes', 'dark')
+		expect(src()).toBe('/apps/thematiq/img/logos/zuiddrecht-dark.svg')
+		vm.state.sets[0].theming.logo_dark = undefined
+		expect(src()).toBe('/apps/thematiq/img/logos/zuiddrecht.svg')
+	})
+
 	it('keeps six steps in the rail whatever the set, and names no number in the welcome (#2493)', async () => {
 		const vm = await wizard()
 		expect(vm.state.choices.tokenSet).toBe('nextcloud')

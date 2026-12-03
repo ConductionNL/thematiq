@@ -132,6 +132,31 @@ export function preloadedStatus() {
 }
 
 /**
+ * Whether the page shows Nextcloud's dark theme: chosen in the personal settings, or following a
+ * dark system.
+ *
+ * @return {boolean} True in dark.
+ */
+export function pageIsDark() {
+	const body = document.body
+	if ((body.getAttribute('data-themes') || '').indexOf('dark') !== -1) {
+		return true
+	}
+	const chosen = ['data-theme-light', 'data-theme-dark', 'data-theme-light-highcontrast', 'data-theme-dark-highcontrast'].some((name) => body.hasAttribute(name))
+	return !chosen && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches
+}
+
+/**
+ * A set's logo for the theme the page shows: the dark version in the dark theme when the set has one.
+ *
+ * @param {object} theming The set's theming block.
+ * @return {string|undefined} The logo's path in the app.
+ */
+function logoFor(theming) {
+	return pageIsDark() && theming.logo_dark ? theming.logo_dark : theming.logo
+}
+
+/**
  * A 24 px icon from one path, coloured by the text colour.
  *
  * @param {string} d The path.
@@ -588,7 +613,7 @@ export const SetupWizard = {
 				h('div', { class: 'tq-setup__cells tq-setup__cells--four' }, [
 					cell(t(APP_ID, 'Primary colour'), swatch(theming.primary_color), theming.primary_color || '-', [nowLine(now('--color-primary'))]),
 					cell(t(APP_ID, 'Background colour'), swatch(theming.background_color), theming.background_color || '-', [nowLine(now('--color-main-background'))]),
-					cell(t(APP_ID, 'Logo'), image(theming.logo), file(theming.logo), [theming.logo_dark ? t(APP_ID, 'With a dark version.') : null, nowLine(t(APP_ID, 'Nextcloud logo'))]),
+					cell(t(APP_ID, 'Logo'), image(logoFor(theming)), file(theming.logo), [theming.logo_dark ? t(APP_ID, 'With a dark version.') : null, nowLine(t(APP_ID, 'Nextcloud logo'))]),
 					cell(t(APP_ID, 'Favicon'), image(favicon), file(favicon), [t(APP_ID, 'In the browser tab and on the home screen of your phone.'), nowLine(t(APP_ID, 'Nextcloud favicon'))]),
 				]),
 				h('p', { class: 'tq-setup__info' }, [
