@@ -562,22 +562,23 @@ test.describe('css-architecture: the nldesign cascade on an nldesign set', () =>
 	)
 
 	test(
-		// @e2e openspec/specs/css-architecture/spec.md#rijkshuisstijl-lint-tokens
-		'rijkshuisstijl hangs a coloured ribbon behind the header logo',
+		// @e2e openspec/specs/css-architecture/spec.md#non-lint-theme-no-logo-background
+		// rijkshuisstijl-no-lint (brand decision 2 December 2026): the set hangs no
+		// lint in the header. Its layer leaves the three lint tokens at the nldesign
+		// defaults on :root, so the ribbon behind the header logo is invisible; the
+		// lint lives on the login page only (rijkshuisstijl-login-lint).
+		'rijkshuisstijl hangs no ribbon behind the header logo',
 		async ({ page }) => {
 			const tokens = nldesignSetDeclarations()
+			expect(tokens.has('--nldesign-size-lint')).toBe(false)
+			expect(tokens.has('--nldesign-size-lint-height')).toBe(false)
+			expect(tokens.has('--nldesign-color-logo-background')).toBe(false)
 			await page.goto(PROBE_URL, { waitUntil: 'domcontentloaded' })
 			await page.locator('#nextcloud').waitFor({ state: 'attached' })
 
 			const ribbon = await pseudoStyle(page, '#nextcloud', '::before')
-			expect(ribbon.width).toBe(tokens.get('--nldesign-size-lint'))
-			expect(ribbon.height).toBe(tokens.get('--nldesign-size-lint-height'))
-			expect(ribbon.backgroundColor).toBe(
-				await resolveColor(
-					page,
-					tokens.get('--nldesign-color-logo-background') as string,
-				),
-			)
+			expect(ribbon.width).toBe('0px')
+			expect(ribbon.backgroundColor).toBe('rgba(0, 0, 0, 0)')
 		},
 	)
 
@@ -899,11 +900,14 @@ test.describe('css-architecture: the nldesign cascade on an nldesign set', () =>
 					'.guest-box.login-box',
 					'::before',
 				)
-				expect(ribbon.width).toBe(tokens.get('--nldesign-size-lint'))
+				// rijkshuisstijl-login-lint: the set hangs its lint on the login page
+				// only, so the three lint tokens are set in the body#body-login scope
+				// (48px, lintblauw 500) and not on :root, where the header reads them.
+				expect(ribbon.width).toBe('48px')
 				expect(ribbon.backgroundColor).toBe(
 					await resolveColor(
 						page,
-						tokens.get('--nldesign-color-logo-background') as string,
+						tokens.get('--rijkshuisstijl-color-lintblauw-500') as string,
 					),
 				)
 
