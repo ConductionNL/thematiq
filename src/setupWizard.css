@@ -89,7 +89,8 @@
 .tq-setup__part--failed, .tq-setup__part--failed .tq-setup__icon { color: var(--color-error-text); }
 .tq-setup__part-text { display: flex; flex-direction: column; gap: 2px; }
 .tq-setup__applied { display: flex; gap: 10px; align-items: flex-start; padding: 12px 16px; border-radius: var(--border-radius-large); background: var(--color-success-hover, var(--color-background-hover)); color: var(--color-success-text); }
-.tq-setup__applied .tq-setup__icon { color: var(--color-element-success, var(--color-success)); }
+/* On the banner's tint the solid green is under 3:1; the banner's own text colour is about 7:1. */
+.tq-setup__applied .tq-setup__icon { color: var(--color-success-text); }
 .tq-setup__tour { display: flex; gap: 12px; align-items: center; padding: 14px 16px; border: 1px solid var(--color-border); border-radius: var(--border-radius-large); background: var(--color-background-hover); }
 .tq-setup__tour .tq-setup__point-icon { margin-bottom: 0; flex: none; }
 @media (max-width: 900px) { .tq-setup__cells--four { grid-template-columns: repeat(2, 1fr); } }

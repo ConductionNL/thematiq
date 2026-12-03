@@ -43,8 +43,12 @@ describe('the setup wizard stylesheet', () => {
 		expect(rule('.tq-setup__part--ok .tq-setup__icon')).toContain(
 			'color: var(--color-element-success, var(--color-success))',
 		)
+		// The banner's icon takes the banner's text colour, which reads on its tint.
 		expect(rule('.tq-setup__applied .tq-setup__icon')).toContain(
-			'color: var(--color-element-success, var(--color-success))',
+			'color: var(--color-success-text)',
+		)
+		expect(rule('.tq-setup__applied')).toContain(
+			'color: var(--color-success-text)',
 		)
 	})
 
