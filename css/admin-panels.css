@@ -3564,6 +3564,25 @@ html[data-thematiq-open-panel]
 	color: var(--color-text-maxcontrast);
 }
 
+/* Without an image the row drops the preview column, so its text lines up
+   with the rest of the card. */
+#nldesign-settings .thematiq-panel .nldesign-workspace-icons__row:not(:has(img)) {
+	grid-template-columns: minmax(0, 1fr) auto;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-workspace-icons__row:not(:has(img)) > label,
+#nldesign-settings .thematiq-panel .nldesign-workspace-icons__row:not(:has(img)) .settings-hint,
+#nldesign-settings
+	.thematiq-panel
+	.nldesign-workspace-icons__row:not(:has(img))
+	> .nldesign-workspace-icons__preview {
+	grid-column: 1;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-workspace-icons__row:not(:has(img)) > button {
+	grid-column: 2;
+}
+
 /* Email and documents (TqEmailDocuments). */
 #nldesign-settings .thematiq-email-panel .thematiq-panel__main {
 	flex-basis: 640px;
