@@ -182,6 +182,47 @@
 	color: var(--kvk-basis-color-action-2-color-default);
 }
 
+/* The page's "Widgets aanpassen" button (launchpad title option
+   `menuButton: customize`, board kvk/Dashboard): a bordered white 40px
+   button, 4px corners, a 16px pencil 8px before a 15px 500 label in the text
+   colour, 16px side padding. The board draws its border in #bebebe, the set's
+   read-only control border. Only that button: the "Meer" button of every
+   other launchpad page keeps launchpad's own look. */
+:root body:not(#body-login) .lp-more-menu__trigger--customize.button-vue {
+	box-sizing: border-box;
+	height: 40px;
+	min-height: 40px;
+	border: 1px solid var(--kvk-basis-form-control-read-only-border-color);
+	border-radius: 4px;
+	background-color: var(--color-main-background);
+	color: var(--kvk-basis-color-default-color-default);
+	font-size: 15px;
+	font-weight: 500;
+}
+
+@media (min-width: 641px) {
+	:root body:not(#body-login) .lp-more-menu__trigger--customize.button-vue {
+		padding-inline: 16px;
+	}
+
+	:root body:not(#body-login) .lp-more-menu__trigger--customize.button-vue .button-vue__wrapper {
+		gap: 8px;
+	}
+
+	:root body:not(#body-login) .lp-more-menu__trigger--customize.button-vue .button-vue__icon {
+		width: 16px;
+		min-width: 16px;
+		height: 16px;
+	}
+
+	:root body:not(#body-login) .lp-more-menu__trigger--customize.button-vue .button-vue__text {
+		padding: 0;
+		font-size: 15px;
+		font-weight: 500;
+		color: inherit;
+	}
+}
+
 /* THE NEXTCLOUD DASHBOARD CARDS (board kvk/Dashboard): the page that greets on
    the page ground draws its card titles at 18px, not 20px, and closes each
    header link on a 14px chevron in the action colour. Scoped to a launchpad
