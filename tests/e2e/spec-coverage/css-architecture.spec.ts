@@ -865,7 +865,16 @@ test.describe('css-architecture: the nldesign cascade on an nldesign set', () =>
 		// @e2e openspec/specs/css-architecture/spec.md#login-page-styled-with-government-branding
 		'the login page hides the stock header, draws a white box with the ribbon and token buttons',
 		async ({ browser }) => {
-			const tokens = nldesignSetDeclarations()
+			// rijkshuisstijl-login-lint: the set's lint tokens live in its login
+			// scope (body#body-login, body.guest), not on :root.
+			const loginScope = stripComments(
+				repoFile(`css/token-overrides/${NLDESIGN_SET}.css`),
+			).match(/:root body#body-login,\s*:root body\.guest\s*\{([^}]*)\}/)
+			expect(loginScope, 'the set declares a login scope').not.toBeNull()
+			const tokens = new Map([
+				...nldesignSetDeclarations(),
+				...rootDeclarations(`:root {${(loginScope as RegExpMatchArray)[1]}}`),
+			])
 			const anon = await anonymousPage(browser)
 			try {
 				const page = anon.page
