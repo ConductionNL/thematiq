@@ -336,7 +336,8 @@ start at its first step.
 The Nextcloud theme line MUST say what happened to Nextcloud's theme: with the switch off (or Nextcloud
 default as house style) that Nextcloud keeps its own theme; with it on, the parts of the set that now
 follow it and, by name, those that were not applied (core refuses an SVG favicon on a server whose
-Imagick cannot read SVG). Apply's answer carries this as `nextcloudTheme: {follows, applied, missing}`.
+Imagick cannot read SVG); when none of the set's parts reached Nextcloud, that the theme was not updated,
+without a check. Apply's answer carries this as `nextcloudTheme: {follows, applied, missing}`.
 
 Board: TqSetupDone.
 

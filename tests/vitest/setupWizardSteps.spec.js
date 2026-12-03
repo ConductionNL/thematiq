@@ -409,6 +409,21 @@ describe('the setup wizard steps', () => {
 		expect(themeLine()[1]).toBe(
 			'Follows the set: logo, primary colour, background colour, favicon.',
 		)
+
+		// Nothing of the set reached Nextcloud: no "updated", and no check.
+		vm.state.result = {
+			applied: ['nextcloud-theme'],
+			failed: [],
+			nextcloudTheme: { follows: true, applied: [], missing: ['favicon'] },
+		}
+		expect(themeLine()).toEqual([
+			'Nextcloud theme not updated',
+			'Not applied: favicon.',
+		])
+		const item = withClass(vm.done(), 'tq-setup__part').find((li) =>
+			texts(li).join(' ').includes('theme'),
+		)
+		expect(item.props.class).toContain('tq-setup__part--failed')
 	})
 
 	it('keeps six steps in the rail whatever the set, and names no number in the welcome (#2493)', async () => {

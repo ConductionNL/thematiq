@@ -807,7 +807,7 @@ export const SetupWizard = {
 		 * The done step's lines for Nextcloud's theme, from what Apply reports: kept as it is with the
 		 * switch off, else the parts that follow the set and those that were not applied.
 		 *
-		 * @return {string[]} The title and the line under it.
+		 * @return {Array} The title, the line under it, and false when the line is not a success.
 		 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-done-step-sums-up-and-offers-the-apps-menu-walkthrough-req-tqfs-011
 		 */
 		themeLines() {
@@ -828,10 +828,11 @@ export const SetupWizard = {
 			if (outcome.applied.length === 0 && outcome.missing.length === 0) {
 				return [t(APP_ID, 'Nextcloud theme in line with the set'), t(APP_ID, 'The set brings no logo, colours or favicon of its own.')]
 			}
-			const lines = []
-			if (outcome.applied.length > 0) {
-				lines.push(t(APP_ID, 'Follows the set: {parts}.', { parts: list(outcome.applied) }, undefined, plain))
+			if (outcome.applied.length === 0) {
+				// Nothing of the set reached Nextcloud: no check, and no claim that the theme was updated.
+				return [t(APP_ID, 'Nextcloud theme not updated'), t(APP_ID, 'Not applied: {parts}.', { parts: list(outcome.missing) }, undefined, plain), false]
 			}
+			const lines = [t(APP_ID, 'Follows the set: {parts}.', { parts: list(outcome.applied) }, undefined, plain)]
 			if (outcome.missing.length > 0) {
 				lines.push(t(APP_ID, 'Not applied: {parts}.', { parts: list(outcome.missing) }, undefined, plain))
 			}
@@ -859,9 +860,11 @@ export const SetupWizard = {
 				],
 			}
 			const part = (item) => {
-				const [title, line] = details[item.id]
-				return h('li', { class: ['tq-setup__part', item.applied ? 'tq-setup__part--ok' : 'tq-setup__part--failed'] }, [
-					svgIcon(item.applied ? mdiCheckCircle : mdiAlertCircle),
+				// A third value false: the part ran, but what it says is not a success (themeLines()).
+				const [title, line, ok = true] = details[item.id]
+				const good = item.applied && ok
+				return h('li', { class: ['tq-setup__part', good ? 'tq-setup__part--ok' : 'tq-setup__part--failed'] }, [
+					svgIcon(good ? mdiCheckCircle : mdiAlertCircle),
 					h('span', { class: 'tq-setup__part-text' }, [
 						h('strong', item.applied ? title : t(APP_ID, 'Not applied: {part}', { part: RAIL[item.id]() }, undefined, plain)),
 						line && item.applied ? h('span', { class: 'tq-setup__hint' }, line) : null,

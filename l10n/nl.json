@@ -2514,7 +2514,8 @@
         "Token set {set}, version {version}, applied": "Tokenset {set}, versie {version}, toegepast",
         "Token set {set}, version {version}": "Tokenset {set}, versie {version}",
         "Not available: the Thematiq apps menu shows only with the workplace top bar. On the Layout tab, choose \"Workplace layout: Light top bar\" and \"Top bar style: Workplace, with your name and role\".": "Niet beschikbaar: het appmenu van Thematiq verschijnt alleen met de bovenbalk van de werkplek. Kies op het tabblad Indeling \"Indeling van de werkplek: Lichte bovenbalk\" en \"Stijl van de bovenbalk: Werkplek, met uw naam en rol\".",
-        "Nextcloud theme, skipped": "Nextcloud-thema, overgeslagen"
+        "Nextcloud theme, skipped": "Nextcloud-thema, overgeslagen",
+        "Nextcloud theme not updated": "Nextcloud-thema niet bijgewerkt"
     },
     "plurals": {}
 }
