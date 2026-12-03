@@ -131,8 +131,7 @@ describe('the Rijkshuisstijl override layer', () => {
 		expect(light['--nldesign-border-radius-small']).toBe(none)
 		expect(light['--nldesign-border-radius']).toBe(none)
 		expect(light['--nldesign-border-radius-large']).toBe(none)
-		// The generated file rounds the Utrecht components at 2-10px and the utrecht
-		// bridge reads those first: the layer squares each one (live check 3 Dec 2026).
+		// The Utrecht bridge reads these first; the generated set gives them 4px.
 		for (const component of ['button', 'textbox', 'textarea', 'select', 'listbox', 'alert', 'status-badge', 'data-badge']) {
 			expect(light[`--utrecht-${component}-border-radius`]).toBe(none)
 		}
