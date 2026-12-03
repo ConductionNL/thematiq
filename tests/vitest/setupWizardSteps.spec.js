@@ -1,0 +1,103 @@
+/**
+ * @vitest-environment jsdom
+ *
+ * What the setup wizard's steps draw (src/setupWizard.js): the welcome cards, the step count, the
+ * house style and theme cells, the login preview and the done step's lines.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * @spec openspec/specs/first-time-setup/spec.md
+ */
+
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { mdiImageSyncOutline } from '@mdi/js'
+
+vi.mock('@conduction/nextcloud-vue/dist/esm/components/CnWizardDialog/CnWizardDialog.vue.js', () => ({ default: { name: 'CnWizardDialog', render: () => null } }))
+vi.mock('@conduction/nextcloud-vue/dist/nextcloud-vue.css', () => ({}))
+vi.mock('../../src/setupWizard.css', () => ({}))
+
+/**
+ * Every node of a vnode tree, depth first.
+ *
+ * @param {*} node The vnode, an array of them, or text.
+ * @param {Array} [out] The nodes so far.
+ * @return {Array<object>} The nodes.
+ */
+function nodes(node, out = []) {
+	if (Array.isArray(node)) {
+		node.forEach((child) => nodes(child, out))
+	} else if (node && typeof node === 'object') {
+		out.push(node)
+		nodes(node.children, out)
+	}
+	return out
+}
+
+/**
+ * Every text of a vnode tree, in order.
+ *
+ * @param {*} node The vnode.
+ * @return {string[]} The texts.
+ */
+function texts(node) {
+	if (node == null || typeof node === 'boolean') {
+		return []
+	}
+	if (typeof node === 'string' || typeof node === 'number') {
+		return [String(node)]
+	}
+	return [].concat(...[].concat(node.children || []).map(texts))
+}
+
+/**
+ * The nodes that carry a class.
+ *
+ * @param {*} tree The vnode.
+ * @param {string} name The class.
+ * @return {Array<object>} The nodes.
+ */
+function withClass(tree, name) {
+	return nodes(tree).filter((node) => {
+		const cls = node.props && node.props.class
+		return [].concat(cls || []).join(' ').split(' ').includes(name)
+	})
+}
+
+describe('the setup wizard steps', () => {
+	beforeEach(() => {
+		window.OC = { requestToken: 'token', generateUrl: (path) => '/index.php' + path, filePath: (app, dir, file) => '/apps/' + app + '/' + file }
+		window.thematiqSetupWizardManual = true
+		vi.stubGlobal('fetch', vi.fn(() => Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({}) })))
+	})
+
+	afterEach(() => {
+		vi.unstubAllGlobals()
+		delete window.OC
+		delete window.thematiqSetupWizardManual
+		document.body.removeAttribute('data-themes')
+	})
+
+	/**
+	 * The wizard as a plain object over its methods and computed values.
+	 *
+	 * @param {object|null} [status] The setup status.
+	 * @return {Promise<object>} The instance-like object.
+	 */
+	async function wizard(status = null) {
+		const { SetupWizard } = await import('../../src/setupWizard.js')
+		const vm = { ...SetupWizard.methods, onClosed: vi.fn(), state: SetupWizard.setup({ status }).state, $refs: {} }
+		Object.keys(SetupWizard.computed).forEach((key) => {
+			Object.defineProperty(vm, key, { get: () => SetupWizard.computed[key].call(vm) })
+		})
+		vm.render = () => SetupWizard.render.call(vm)
+		return vm
+	}
+
+	it('gives "Nextcloud follows" an image with sync arrows, not a database (#2494)', async () => {
+		const vm = await wizard()
+		const card = withClass(vm.welcome(), 'tq-setup__point').find((point) => texts(point).includes('Nextcloud follows'))
+		const path = nodes(card).find((node) => node.type === 'path')
+		expect(path.props.d).toBe(mdiImageSyncOutline)
+	})
+})

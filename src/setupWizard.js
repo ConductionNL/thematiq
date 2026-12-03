@@ -20,7 +20,7 @@
 
 import { translate as t } from '@nextcloud/l10n'
 import { createApp, h, reactive } from 'vue'
-import { mdiAlertCircle, mdiCheckCircle, mdiChevronRight, mdiDatabaseOutline, mdiDotsGrid, mdiInformationOutline, mdiPaletteOutline } from '@mdi/js'
+import { mdiAlertCircle, mdiCheckCircle, mdiChevronRight, mdiDotsGrid, mdiImageSyncOutline, mdiInformationOutline, mdiPaletteOutline } from '@mdi/js'
 import CnWizardDialog from '@conduction/nextcloud-vue/dist/esm/components/CnWizardDialog/CnWizardDialog.vue.js'
 import '@conduction/nextcloud-vue/dist/nextcloud-vue.css'
 import './setupWizard.css'
@@ -399,7 +399,7 @@ export const SetupWizard = {
 				h('p', t(APP_ID, 'Thematiq gives Nextcloud your organisation\'s house style: colours, fonts, logo and the apps menu, on every screen. You set it up in five short steps. You can change every choice later in Administration settings, Theming.')),
 				h('div', { class: 'tq-setup__points' }, [
 					point(mdiPaletteOutline, t(APP_ID, 'Choose a house style'), t(APP_ID, 'A token set of a Dutch government, or your own set.')),
-					point(mdiDatabaseOutline, t(APP_ID, 'Nextcloud follows'), t(APP_ID, 'Logo, colours, favicon and the login page take on the house style.')),
+					point(mdiImageSyncOutline, t(APP_ID, 'Nextcloud follows'), t(APP_ID, 'Logo, colours, favicon and the login page take on the house style.')),
 					point(mdiDotsGrid, t(APP_ID, 'An apps menu made to measure'), t(APP_ID, 'Apps with a payoff, pinning to the top bar and Create.')),
 				]),
 				h('p', { class: 'tq-setup__info' }, [
