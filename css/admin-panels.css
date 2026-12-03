@@ -3910,9 +3910,13 @@ html[data-thematiq-open-panel]
 	font-weight: 600;
 }
 
-/* TqOwnTokens: the replacement and its removal date 4px apart. */
-#nldesign-settings .thematiq-panel .nldesign-deprecation-replacement > * + * {
+/* TqOwnTokens: the removal date 4px under the severity pill; "None" for no replacement in muted ink. */
+#nldesign-settings .thematiq-panel .nldesign-deprecation-when {
 	margin-top: 4px;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-deprecation-none {
+	color: var(--color-text-maxcontrast);
 }
 
 /* The deprecated token's name and its replacement in the board's grey ink. */

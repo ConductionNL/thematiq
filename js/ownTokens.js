@@ -475,9 +475,12 @@
 			row.className = 'nldesign-deprecation-row'
 			row.setAttribute('data-deprecated-token', record.token)
 
-			var replacement = record.replacement
-				? code(record.replacement)
-				: t('thematiq', 'None')
+			var replacement = document.createElement('span')
+			replacement.className = 'nldesign-deprecation-none'
+			replacement.textContent = t('thematiq', 'None')
+			if (record.replacement) {
+				replacement = code(record.replacement)
+			}
 			// Its own line under the severity, so the Replacement column holds only the replacement.
 			var when = document.createElement('div')
 			when.className = 'nldesign-deprecation-when'

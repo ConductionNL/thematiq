@@ -338,6 +338,8 @@ describe('ownTokens.js', () => {
 			unreplaced.querySelector('.nldesign-deprecation-replacement')
 				.textContent,
 		).toBe('None')
+		expect(unreplaced.querySelector('.nldesign-deprecation-none')).not.toBeNull()
+		expect(replaced.querySelector('.nldesign-deprecation-none')).toBeNull()
 		// The removal date sits under the severity, labelled as a removal date.
 		const when = unreplaced.querySelector('.nldesign-deprecation-when')
 		expect(when.tagName).toBe('DIV')
