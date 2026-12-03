@@ -314,7 +314,21 @@ html[data-thematiq-open-panel]
 	display: none;
 }
 
-/* In the panel's two-column option, under the field and what the theme says. */
+/* In the panel's two-column option, right under what the theme says: the hint
+   spans into a flexible last row, so a long hint does not push the error down. */
+#nldesign-settings
+	.thematiq-panel
+	.nldesign-option:has(> .thematiq-field-error:not([hidden])) {
+	grid-template-rows: auto auto auto 1fr;
+}
+
+#nldesign-settings
+	.thematiq-panel
+	.nldesign-option:has(> .thematiq-field-error:not([hidden]))
+	> .settings-hint {
+	grid-row: 2 / -1;
+}
+
 #nldesign-settings .thematiq-panel .nldesign-option > .thematiq-field-error {
 	grid-column: 2;
 	grid-row: 3;
@@ -2653,6 +2667,14 @@ html[data-thematiq-open-panel]
 #nldesign-settings
 	.thematiq-own-sets-panel
 	.nldesign-brand-form
+	.nldesign-fields
+	> .nldesign-field:first-child {
+	grid-column: 1 / -1;
+}
+
+#nldesign-settings
+	.thematiq-own-sets-panel
+	.nldesign-brand-form
 	.nldesign-file-pick {
 	flex-wrap: wrap;
 }
@@ -2664,14 +2686,6 @@ html[data-thematiq-open-panel]
 	.button {
 	flex: none;
 	white-space: nowrap;
-}
-
-#nldesign-settings
-	.thematiq-own-sets-panel
-	.nldesign-brand-form
-	.nldesign-fields
-	> .nldesign-field:first-child {
-	grid-column: 1 / -1;
 }
 
 #nldesign-settings
