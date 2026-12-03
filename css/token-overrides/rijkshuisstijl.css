@@ -85,6 +85,12 @@
 	--utrecht-textbox-border-radius: var(--rijkshuisstijl-border-radius-none);
 	--utrecht-textarea-border-radius: var(--rijkshuisstijl-border-radius-none);
 	--utrecht-select-border-radius: var(--rijkshuisstijl-border-radius-none);
+	/* The same holds for the list box, the alert and the two badges the
+	   generated set rounds (4px, status badge 4px, data badge 10px). */
+	--utrecht-listbox-border-radius: var(--rijkshuisstijl-border-radius-none);
+	--utrecht-alert-border-radius: var(--rijkshuisstijl-border-radius-none);
+	--utrecht-status-badge-border-radius: var(--rijkshuisstijl-border-radius-none);
+	--utrecht-data-badge-border-radius: var(--rijkshuisstijl-border-radius-none);
 }
 
 /* 1b. The lint on the login page and the guest pages only. Inside

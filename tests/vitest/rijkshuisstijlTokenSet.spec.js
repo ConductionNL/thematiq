@@ -132,7 +132,7 @@ describe('the Rijkshuisstijl override layer', () => {
 		expect(light['--nldesign-border-radius']).toBe(none)
 		expect(light['--nldesign-border-radius-large']).toBe(none)
 		// The Utrecht bridge reads these first; the generated set gives them 4px.
-		for (const component of ['button', 'textbox', 'textarea', 'select']) {
+		for (const component of ['button', 'textbox', 'textarea', 'select', 'listbox', 'alert', 'status-badge', 'data-badge']) {
 			expect(light[`--utrecht-${component}-border-radius`]).toBe(none)
 		}
 	})
