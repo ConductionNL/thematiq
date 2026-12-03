@@ -5290,6 +5290,11 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 	background: var(--color-background-hover) !important;
 }
 
+/* Lent to Motion tokens, the editor has no gap of its own: the note keeps it from the first row. */
+#nldesign-settings .thematiq-motion-panel .nldesign-base-lock {
+	margin-bottom: 14px;
+}
+
 #nldesign-settings .thematiq-components-panel .nldesign-base-lock-text {
 	margin: 0;
 	color: var(--color-main-text);
