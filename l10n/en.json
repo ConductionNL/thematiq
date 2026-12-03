@@ -2498,7 +2498,8 @@
         "Hidden apps": "Hidden apps",
         "Set by the administrator": "Set by the administrator",
         "Some of these are set by the administrator.": "Some of these are set by the administrator.",
-        "Privacy policy link": "Privacy policy link"
+        "Privacy policy link": "Privacy policy link",
+        "{field} was not saved.": "{field} was not saved."
     },
     "plurals": {}
 }

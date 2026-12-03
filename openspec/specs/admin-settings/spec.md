@@ -875,7 +875,9 @@ colours and images back; name and links stay.
 - GIVEN an administrator on `/settings/admin/theming#nextcloud`
 - WHEN they fill in Legal notice link and press Save
 - THEN Nextcloud's `imprintUrl` MUST hold the address
-- AND a value Nextcloud refuses, such as a weblink that is not a URL, MUST show Nextcloud's own message
+- AND a value Nextcloud refuses, such as a web link that is not a URL, MUST show Nextcloud's own message
+  under that field, drawn as an error with an icon, and the field MUST be marked invalid (`aria-invalid`)
+  with the message tied to it
 
 ### Requirement: Lettering and dark variant is drawn as TqAdminFonts (REQ-ASET-108)
 The Lettering and dark variant tab (`#typography`) MUST show the four cards of TqAdminFonts.

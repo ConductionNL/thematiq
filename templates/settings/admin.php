@@ -656,6 +656,8 @@ if ($_['mockUi'] === true) {
 							placeholder="<?php p($placeholder); ?>" maxlength="<?php p($key === 'name' ? '250' : '500'); ?>"
 							aria-describedby="thematiq-core-<?php p($key); ?>-hint">
 						<span class="thematiq-core-links__hint" id="thematiq-core-<?php p($key); ?>-hint"><?php p($hint); ?></span>
+						<!-- Nextcloud's message when it refuses the value; js/admin-core-theming-cards.js fills it. -->
+						<span class="thematiq-core-links__error" id="thematiq-core-<?php p($key); ?>-error" hidden></span>
 					</div>
 				<?php endforeach; ?>
 				<div class="thematiq-core-card__actions">

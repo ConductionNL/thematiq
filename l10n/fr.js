@@ -2486,7 +2486,8 @@ OC.L10N.register(
         "Set by the administrator": "Set by the administrator",
         "Some of these are set by the administrator.": "Some of these are set by the administrator.",
         "Light tint with a straight rail": "Light tint with a straight rail",
-        "Privacy policy link": "Lien vers la politique de confidentialité"
+        "Privacy policy link": "Lien vers la politique de confidentialité",
+        "{field} was not saved.": "{field} n'a pas été enregistré."
     },
     "nplurals=2; plural=(n != 1);"
 )

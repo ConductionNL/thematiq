@@ -2482,7 +2482,8 @@ OC.L10N.register(
         "Hidden apps": "Verborgen apps",
         "Set by the administrator": "Ingesteld door de beheerder",
         "Some of these are set by the administrator.": "Een deel hiervan is ingesteld door de beheerder.",
-        "Privacy policy link": "Privacybeleid link"
+        "Privacy policy link": "Privacybeleid link",
+        "{field} was not saved.": "{field} is niet opgeslagen."
     },
     "nplurals=2; plural=(n != 1);"
 )

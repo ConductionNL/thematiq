@@ -73,7 +73,47 @@
 	}
 
 	/**
+	 * Mark a field Nextcloud refused, its message under it and tied to it, or clear the mark.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-name-colour-and-logo-tab-is-drawn-as-tqadminnamecolourlogo-req-aset-107
+	 * @param {HTMLInputElement} input The field.
+	 * @param {string} message Nextcloud's message, or '' to clear.
+	 */
+	function markField(input, message) {
+		var error = document.getElementById(input.id + '-error')
+		var describedBy = [input.id + '-hint']
+		if (message === '') {
+			input.removeAttribute('aria-invalid')
+		} else {
+			input.setAttribute('aria-invalid', 'true')
+		}
+		if (error !== null) {
+			error.textContent = message
+			error.hidden = message === ''
+			if (message !== '') {
+				describedBy.push(error.id)
+			}
+		}
+		input.setAttribute('aria-describedby', describedBy.join(' '))
+	}
+
+	/**
+	 * Write the Save line as an outcome: an error is drawn as one, with its icon.
+	 *
+	 * @param {HTMLElement|null} element The line.
+	 * @param {string} text The outcome.
+	 * @param {boolean} failed Whether it is an error.
+	 */
+	function sayOutcome(element, text, failed) {
+		say(element, text)
+		if (element !== null) {
+			element.classList.toggle('thematiq-core-card__status--error', failed)
+		}
+	}
+
+	/**
 	 * Wire Name and links: Save sends every field that changed since the page loaded or last saved.
+	 * A value Nextcloud refuses marks its field invalid with Nextcloud's message under it.
 	 */
 	function wireLinks() {
 		var form = document.getElementById('thematiq-core-links-form')
@@ -81,23 +121,31 @@
 			return
 		}
 		var status = document.getElementById('thematiq-core-links-status')
+		form.addEventListener('input', function (event) {
+			if (event.target.getAttribute('aria-invalid') === 'true') {
+				markField(event.target, '')
+			}
+		})
 		form.addEventListener('submit', function (event) {
 			event.preventDefault()
 			var inputs = Array.prototype.slice.call(
 				form.querySelectorAll('input[name]'),
 			)
+			inputs.forEach(function (input) {
+				markField(input, '')
+			})
 			var changed = inputs.filter(function (input) {
 				return (
 					input.value.trim() !== (input.getAttribute('data-saved') || '')
 				)
 			})
 			if (changed.length === 0) {
-				say(status, t('thematiq', 'Nothing changed.'))
+				sayOutcome(status, t('thematiq', 'Nothing changed.'), false)
 				return
 			}
 			var button = form.querySelector('button[type="submit"]')
 			button.disabled = true
-			say(status, '')
+			sayOutcome(status, '', false)
 			inTurn(
 				changed.map(function (input) {
 					return function () {
@@ -105,18 +153,46 @@
 						return theming('/ajax/updateStylesheet', {
 							setting: input.name,
 							value: value,
-						}).then(function () {
-							input.value = value
-							input.setAttribute('data-saved', value)
-						})
+						}).then(
+							function () {
+								input.value = value
+								input.setAttribute('data-saved', value)
+							},
+							function (error) {
+								error.input = input
+								throw error
+							},
+						)
 					}
 				}),
 			)
 				.then(function () {
-					say(status, t('thematiq', 'Saved.'))
+					sayOutcome(status, t('thematiq', 'Saved.'), false)
 				})
 				.catch(function (error) {
-					say(status, error.message)
+					if (error.input === undefined) {
+						sayOutcome(status, error.message, true)
+						return
+					}
+					var label = form.querySelector(
+						'label[for="' + error.input.id + '"]',
+					)
+					markField(error.input, error.message)
+					sayOutcome(
+						status,
+						t(
+							'thematiq',
+							'{field} was not saved.',
+							{
+								field:
+									label !== null ? label.textContent.trim() : '',
+							},
+							undefined,
+							{ escape: false },
+						),
+						true,
+					)
+					error.input.focus()
 				})
 				.finally(function () {
 					button.disabled = false

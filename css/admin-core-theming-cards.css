@@ -88,6 +88,41 @@
 	line-height: 1.45;
 }
 
+/* A value Nextcloud refused: the field in the error colour, Nextcloud's message under it and the Save
+ * line as an error, each message after an alert icon so it does not rest on colour alone. */
+#thematiq-core-cards .thematiq-core-links__field input[aria-invalid='true'] {
+	border: 2px solid var(--color-border-error, var(--color-error));
+}
+
+#thematiq-core-cards .thematiq-core-links__error,
+#thematiq-core-cards
+	.thematiq-core-card__actions
+	.thematiq-core-card__status--error {
+	display: inline-flex;
+	align-items: flex-start;
+	gap: 6px;
+	color: var(--color-text-error, var(--color-error-text));
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 1.45;
+}
+
+#thematiq-core-cards .thematiq-core-links__error::before,
+#thematiq-core-cards .thematiq-core-card__status--error::before {
+	content: '';
+	flex: none;
+	width: 16px;
+	height: 16px;
+	margin-top: 1px;
+	background-color: currentColor;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M11,15H13V17H11V15M11,7H13V13H11V7M12,2C6.47,2 2,6.5 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20Z'/%3E%3C/svg%3E")
+		center / contain no-repeat;
+}
+
+#thematiq-core-cards .thematiq-core-links__error[hidden] {
+	display: none;
+}
+
 #thematiq-core-cards .thematiq-core-card__actions {
 	grid-column: 1 / -1;
 	display: flex;
