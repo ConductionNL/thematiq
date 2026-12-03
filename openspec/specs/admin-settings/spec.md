@@ -610,14 +610,15 @@ Administration settings / Theming / tab, the scope line) and under it an underli
 (`#general`), Name, colour and logo (`#nextcloud`), Own sets and gallery (`#sets`), Layout
 (`#layout`), Lettering and dark variant (`#typography`), Components and tokens (`#tokens`), Groups
 and apps (`#groups`) and Changes (`#log`). General MUST hold the version card first (with the
-environment chip), then the Active token set card and the Token sets table; Name, colour and logo
+environment chip), then the Active token set card and the Token sets table, and MUST NOT hold the
+token editor or its preview; Name, colour and logo
 MUST hold Nextcloud's own theming form and the switch Keep the Nextcloud theme in line with the set;
 Own sets and gallery MUST hold Own token sets, Theme gallery and updates, Scheduled switches and
 Configuration bundle; Layout MUST hold the Layout cards, Environment marker and AI assistant;
 Lettering and dark variant MUST hold Website: lettering, Fonts, Dark variant and Contrast report;
 Components and tokens MUST hold Components and tokens and Custom CSS; Groups and apps MUST hold
 House style per group, Brand per app and Email and documents; Changes MUST hold the log and Restore.
-There MUST NOT be a tab that only lists links, and no row of panel links under the strip: each panel MUST open from an entry the boards draw on its tab, a side card with a link (Theme gallery and updates and Scheduled switches on Own token sets; Environment marker and AI assistant on Layout; Brand per app and Email and documents on House style per group; Own tokens and Custom CSS on Components and tokens, beside the preview and token list) or a card with buttons (Fonts and Contrast report on Lettering and dark variant). The open tab MUST be the URL fragment: a fragment
+There MUST NOT be a tab that only lists links, and no row of panel links under the strip: each panel MUST open from an entry the boards draw on its tab, a side card with a link (Theme gallery and updates and Scheduled switches on Own token sets; Environment marker and AI assistant on Layout; Brand per app and Email and documents on House style per group; Own tokens and Custom CSS on Components and tokens, beside the preview) or a card with buttons (Fonts and Contrast report on Lettering and dark variant). The open tab MUST be the URL fragment: a fragment
 naming a tab MUST open it, without one General MUST open, and a panel's hash MUST open the tab that
 holds the panel and the panel inside it. Only the open tab MUST be shown. The strip MUST be a
 `tablist` whose tabs move with the arrow keys, Home and End. The page MUST NOT show a buildiq square
@@ -641,6 +642,12 @@ demo data (names, counts, dates) MAY differ.
 - GIVEN an administrator
 - WHEN they open `/settings/admin/theming` without a fragment
 - THEN General MUST be selected and the version card shown first
+
+#### Scenario: The token editor has one home
+- GIVEN an administrator on General
+- WHEN they look for "Custom token overrides"
+- THEN General MUST NOT show it
+- AND `#tokens`, `#components` and the preview's own fragment `#preview=<tab>/<component>` MUST open Components and tokens with the selector, the preview and the token editor
 
 #### Scenario: A panel's lead line sits in the row under the strip
 - GIVEN an administrator
@@ -792,8 +799,10 @@ Boards: TqLayout.
 - Nextcloud l10n: `IL10N::t()` for translatable strings
 
 ### Requirement: The component instruments follow their boards (REQ-ASET-106)
-The Components and tokens panel (TqComponents, TqOwnComponent) MUST stack three cards in one
-800px column. The first card MUST carry the title "Custom token overrides", the component groups
+The Components and tokens panel (TqComponents, TqOwnComponent) is the token editor's only home. It
+MUST stack three cards: the first two in one 800px column, the third, the token list, across the
+width of that column and the side cards, so its names and values fit; in a card narrower than 720px
+a row MUST put its controls under its name. The first card MUST carry the title "Custom token overrides", the component groups
 as a tablist and the components of the open group as chips as wide as their own bold text. The
 second card MUST carry the preview, titled "Preview" with the open group and component after it,
 and draw the workspace as a flat frame with no shadow. The third card MUST carry the number of

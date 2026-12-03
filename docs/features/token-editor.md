@@ -4,7 +4,7 @@ sidebar_position: 4.1
 
 # Token Editor
 
-The **Custom Token Overrides** section in the admin settings lets you fine-tune individual Nextcloud CSS tokens independently of your selected token set. Overrides apply as a live preview instantly, and are saved persistently when you click **Save overrides**.
+The **Custom Token Overrides** section on the **Components and tokens** tab of the admin settings (`#tokens`) lets you fine-tune individual Nextcloud CSS tokens independently of your selected token set. Overrides apply as a live preview instantly, and are saved persistently when you click **Save overrides**.
 
 ## Overview
 

@@ -45,7 +45,7 @@ The **Preview** section shows a live preview of the current theme's primary colo
 
 ## Custom Token Overrides
 
-The **Custom Token Overrides** section lets you fine-tune individual CSS tokens beyond what your selected token set provides. Changes apply instantly as a live preview.
+The **Custom Token Overrides** section, on the **Components and tokens** tab (`#tokens`), lets you fine-tune individual CSS tokens beyond what your selected token set provides. Changes apply instantly as a live preview.
 
 ![Custom Token Overrides section showing tabs and the Download/Upload import-export buttons](../img/import-export-buttons.png)
 

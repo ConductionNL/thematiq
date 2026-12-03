@@ -419,173 +419,6 @@ if ($_['mockUi'] === true) {
 			<?php p($l->t('Discard')); ?>
 		</button>
 	</div>
-
-	<div class="nldesign-preview" id="nldesign-preview">
-		<div class="nldesign-preview-head">
-			<h3><?php p($l->t('Preview')); ?></h3>
-			<div class="nldesign-preview-switch" role="tablist" aria-label="<?php p($l->t('Preview view')); ?>">
-				<button type="button" class="nldesign-preview-switch-btn active" data-view="app" role="tab" id="nldesign-preview-tab-app" aria-selected="true"><?php p($l->t('App')); ?></button>
-				<button type="button" class="nldesign-preview-switch-btn" data-view="login" role="tab" id="nldesign-preview-tab-login" aria-selected="false" tabindex="-1"><?php p($l->t('Login')); ?></button>
-			</div>
-		</div>
-
-		<!-- App-shell preview: it mirrors the REAL Nextcloud shell, because that is
-		     what an admin compares it against.
-		       - the header bar spans the full width and sits on the page
-		         background, with the app menu on the left and the account
-		         glyphs on the right;
-		       - the content CONTAINER is inset from the page background and
-		         clips the navigation and the app content into one rounded
-		         rectangle (Nextcloud's `#content`, `--body-container-radius`);
-		       - navigation entries are full-width pills carrying an icon and a
-		         label, grouped under captions, and the selected one is FILLED
-		         with the primary colour and labelled in its paired text colour
-		         (`--border-radius-pill`, `--color-primary-element`);
-		       - the app sidebar is a real panel with a heading and a close
-		         control, not a second strip of grey lines.
-		     Captions and body text are drawn as bars rather than words on
-		     purpose: the shell is a scale model, and only the roles that carry a
-		     token need to be legible. -->
-		<div class="nldesign-preview-stage" data-view="app">
-			<div class="nl-mini">
-				<div class="nl-mini__navbar">
-					<span class="nl-mini__logo"></span>
-					<span class="nl-mini__navitem nl-mini__navitem--active"></span>
-					<span class="nl-mini__navitem"></span>
-					<span class="nl-mini__navitem"></span>
-					<span class="nl-mini__navspacer"></span>
-					<span class="nl-mini__navglyph"></span>
-					<span class="nl-mini__navglyph"></span>
-					<span class="nl-mini__avatar"><i class="nl-mini__avatar-status"></i></span>
-				</div>
-				<div class="nl-mini__body">
-					<nav class="nl-mini__menu">
-						<span class="nl-mini__caption"></span>
-						<span class="nl-mini__menuitem nl-mini__menuitem--active"><i class="nl-mini__menuicon"></i><?php p($l->t('Dashboard')); ?></span>
-						<span class="nl-mini__menuitem"><i class="nl-mini__menuicon"></i><?php p($l->t('Orders')); ?></span>
-						<span class="nl-mini__menuitem"><i class="nl-mini__menuicon"></i><?php p($l->t('Reports')); ?></span>
-						<span class="nl-mini__caption"></span>
-						<span class="nl-mini__menuitem"><i class="nl-mini__menuicon"></i><?php p($l->t('Settings')); ?></span>
-					</nav>
-					<main class="nl-mini__content">
-						<!-- Breadcrumbs: a link crumb, a hovered one, and the
-						     current one, split by separators. -->
-						<div class="nl-mini__crumbs">
-							<span class="nl-mini__crumb"><?php p($l->t('Home')); ?></span>
-							<span class="nl-mini__crumb-sep">›</span>
-							<span class="nl-mini__crumb nl-mini__crumb--hover"><?php p($l->t('Orders')); ?></span>
-							<span class="nl-mini__crumb-sep">›</span>
-							<span class="nl-mini__crumb nl-mini__crumb--current">2026</span>
-						</div>
-						<div class="nl-mini__widget">
-							<div class="nl-mini__widget-head"><?php p($l->t('Orders')); ?><span class="nl-mini__star" aria-hidden="true">★</span></div>
-							<!-- A table with its header labels, row rules, a zebra
-							     row and a hovered row. -->
-							<table class="nl-mini__table">
-								<thead><tr><th scope="col"><?php p($l->t('Name')); ?></th><th scope="col"><?php p($l->t('Date')); ?></th><th scope="col"><?php p($l->t('Status')); ?></th></tr></thead>
-								<tbody>
-									<tr><td></td><td></td><td><span class="nl-mini__pill nl-mini__pill--primary"></span></td></tr>
-									<tr class="is-zebra"><td></td><td></td><td><span class="nl-mini__pill nl-mini__pill--warning"></span></td></tr>
-									<tr class="is-hover"><td></td><td></td><td><span class="nl-mini__pill nl-mini__pill--info"></span></td></tr>
-								</tbody>
-							</table>
-							<!-- A form row: a text field, a checked checkbox and a
-							     progress bar. -->
-							<div class="nl-mini__form">
-								<span class="nl-mini__input"><span class="nl-mini__input-text"></span></span>
-								<span class="nl-mini__check"></span>
-								<span class="nl-mini__progress"><i class="nl-mini__progress-fill"></i></span>
-							</div>
-						</div>
-					</main>
-					<aside class="nl-mini__sidebar">
-						<div class="nl-mini__sidebar-head"><?php p($l->t('Details')); ?><span class="nl-mini__sidebar-close"></span></div>
-						<!-- The tab strip: its rule is the sidebar's divider, the
-						     open tab's underline its active colour. -->
-						<span class="nl-mini__sidebar-tabs"><span class="nl-mini__sidebar-tab nl-mini__sidebar-tab--active"></span><span class="nl-mini__sidebar-tab"></span></span>
-						<span class="nl-mini__line"></span>
-						<span class="nl-mini__line nl-mini__line--short"></span>
-						<span class="nl-mini__line"></span>
-					</aside>
-				</div>
-				<div class="nl-mini__modal-overlay">
-					<div class="nl-mini__modal">
-						<div class="nl-mini__modal-head"><?php p($l->t('Dialog')); ?><span class="nl-mini__counter">12</span></div>
-						<div class="nl-mini__modal-body">
-							<!-- Typography: a heading, body text with a link, then the
-							     muted and status texts, each painted from its own token
-							     (css/admin.css). Plain elements on purpose: a real h3 or
-							     p takes the design system's full-page font sizes. -->
-							<div class="nl-mini__type">
-								<div class="nl-mini__type-heading"><?php p($l->t('Heading')); ?></div>
-								<div class="nl-mini__type-paragraph"><?php p($l->t('Body text of a page, with')); ?> <a href="#" class="nl-mini__type-link"><?php p($l->t('a link')); ?></a>.</div>
-								<div class="nl-mini__type-row">
-									<span class="nl-mini__type-muted"><?php p($l->t('Muted')); ?></span>
-									<span class="nl-mini__type-light"><?php p($l->t('Light')); ?></span>
-									<span class="nl-mini__type-lighter"><?php p($l->t('Lighter')); ?></span>
-								</div>
-								<div class="nl-mini__type-row">
-									<span class="nl-mini__type-error"><?php p($l->t('Error')); ?></span>
-									<span class="nl-mini__type-warning"><?php p($l->t('Warning')); ?></span>
-									<span class="nl-mini__type-success"><?php p($l->t('Success')); ?></span>
-								</div>
-							</div>
-							<!-- One note card of each type, each painted from its own
-							     note card tokens. -->
-							<div class="nl-mini__notes">
-								<span class="nl-mini__note nl-mini__note--info"><i class="nl-mini__note-icon"></i><span class="nl-mini__note-text"></span></span>
-								<span class="nl-mini__note nl-mini__note--warning"><i class="nl-mini__note-icon"></i><span class="nl-mini__note-text"></span></span>
-								<span class="nl-mini__note nl-mini__note--error"><i class="nl-mini__note-icon"></i><span class="nl-mini__note-text"></span></span>
-								<span class="nl-mini__note nl-mini__note--success"><i class="nl-mini__note-icon"></i><span class="nl-mini__note-text"></span></span>
-							</div>
-						</div>
-						<div class="nl-mini__modal-actions">
-							<!-- The five NcButton variants, each painted from its own
-							     component tokens (css/admin.css), so the dialog is a
-							     small overview of every button an admin can theme. -->
-							<button type="button" class="nl-btn nl-btn--primary"><?php p($l->t('Primary')); ?></button>
-							<button type="button" class="nl-btn nl-btn--secondary"><?php p($l->t('Secondary')); ?></button>
-							<button type="button" class="nl-btn nl-btn--tertiary"><?php p($l->t('Tertiary')); ?></button>
-							<button type="button" class="nl-btn nl-btn--error"><?php p($l->t('Danger')); ?></button>
-							<button type="button" class="nl-btn nl-btn--success"><?php p($l->t('Success')); ?></button>
-						</div>
-					</div>
-				</div>
-				<!-- Toasts, one of each type, above the dialog as Nextcloud
-				     shows them. -->
-				<div class="nl-mini__toasts" aria-hidden="true">
-					<span class="nl-mini__toast nl-mini__toast--success"><span class="nl-mini__toast-text"></span></span>
-					<span class="nl-mini__toast nl-mini__toast--error"><span class="nl-mini__toast-text"></span></span>
-					<span class="nl-mini__toast nl-mini__toast--warning"><span class="nl-mini__toast-text"></span></span>
-					<span class="nl-mini__toast nl-mini__toast--info"><span class="nl-mini__toast-text"></span></span>
-				</div>
-			</div>
-		</div>
-
-		<!-- Login-page preview -->
-		<div class="nldesign-preview-stage" data-view="login" hidden>
-			<div class="nl-login">
-				<div class="nl-login__logo"></div>
-				<div class="nl-login__card">
-					<span class="nl-login__field"><span class="nl-login__placeholder"></span></span>
-					<span class="nl-login__field"><span class="nl-login__placeholder"></span></span>
-					<button type="button" class="nl-btn nl-btn--primary nl-login__submit"><?php p($l->t('Log in')); ?></button>
-				</div>
-				<div class="nl-login__slogan"><?php p($l->t('A safe home for all your data')); ?></div>
-			</div>
-		</div>
-	</div>
-
-	<!-- Token Editor Panel — mounted by admin.js -->
-	<div id="nldesign-token-editor" style="margin-top:2em">
-		<p class="settings-hint"><?php p($l->t('Loading token editor…')); ?></p>
-	</div>
-
-	<p class="nldesign-info">
-		<a href="https://nldesignsystem.nl/" target="_blank" rel="noopener noreferrer">
-			<?php p($l->t('Learn more about NL Design System')); ?> ↗
-		</a>
-	</p>
 	</div>
 
 	<!-- Name, colour and logo (#nextcloud), as TqAdminNameColourLogo draws it: thematiq's cards over
@@ -1335,11 +1168,175 @@ if ($_['mockUi'] === true) {
 	</section>
 
 	<!-- Components and tokens (TqComponents), a panel of this page at #components (design.md);
-	     #components/own opens it on Your components (TqOwnComponent). js/admin-components-panel.js
-	     lends it the component selector, the preview and the token editor of the overview. -->
+	     #components/own opens it on Your components (TqOwnComponent). The token editor and the preview
+	     live here only; js/playground.js builds the component selector in front of the preview. -->
 	<section class="thematiq-panel thematiq-components-panel" id="thematiq-panel-components" data-thematiq-panel="components" aria-labelledby="thematiq-page-title" hidden>
 		<div class="thematiq-components-panel__columns">
-			<div class="thematiq-components-panel__instrument"></div>
+			<div class="thematiq-components-panel__instrument">
+				<div class="nldesign-preview" id="nldesign-preview">
+					<div class="nldesign-preview-head">
+						<h3><?php p($l->t('Preview')); ?></h3>
+						<div class="nldesign-preview-switch" role="tablist" aria-label="<?php p($l->t('Preview view')); ?>">
+							<button type="button" class="nldesign-preview-switch-btn active" data-view="app" role="tab" id="nldesign-preview-tab-app" aria-selected="true"><?php p($l->t('App')); ?></button>
+							<button type="button" class="nldesign-preview-switch-btn" data-view="login" role="tab" id="nldesign-preview-tab-login" aria-selected="false" tabindex="-1"><?php p($l->t('Login')); ?></button>
+						</div>
+					</div>
+
+					<!-- App-shell preview: it mirrors the REAL Nextcloud shell, because that is
+					     what an admin compares it against.
+					       - the header bar spans the full width and sits on the page
+					         background, with the app menu on the left and the account
+					         glyphs on the right;
+					       - the content CONTAINER is inset from the page background and
+					         clips the navigation and the app content into one rounded
+					         rectangle (Nextcloud's `#content`, `--body-container-radius`);
+					       - navigation entries are full-width pills carrying an icon and a
+					         label, grouped under captions, and the selected one is FILLED
+					         with the primary colour and labelled in its paired text colour
+					         (`--border-radius-pill`, `--color-primary-element`);
+					       - the app sidebar is a real panel with a heading and a close
+					         control, not a second strip of grey lines.
+					     Captions and body text are drawn as bars rather than words on
+					     purpose: the shell is a scale model, and only the roles that carry a
+					     token need to be legible. -->
+					<div class="nldesign-preview-stage" data-view="app">
+						<div class="nl-mini">
+							<div class="nl-mini__navbar">
+								<span class="nl-mini__logo"></span>
+								<span class="nl-mini__navitem nl-mini__navitem--active"></span>
+								<span class="nl-mini__navitem"></span>
+								<span class="nl-mini__navitem"></span>
+								<span class="nl-mini__navspacer"></span>
+								<span class="nl-mini__navglyph"></span>
+								<span class="nl-mini__navglyph"></span>
+								<span class="nl-mini__avatar"><i class="nl-mini__avatar-status"></i></span>
+							</div>
+							<div class="nl-mini__body">
+								<nav class="nl-mini__menu">
+									<span class="nl-mini__caption"></span>
+									<span class="nl-mini__menuitem nl-mini__menuitem--active"><i class="nl-mini__menuicon"></i><?php p($l->t('Dashboard')); ?></span>
+									<span class="nl-mini__menuitem"><i class="nl-mini__menuicon"></i><?php p($l->t('Orders')); ?></span>
+									<span class="nl-mini__menuitem"><i class="nl-mini__menuicon"></i><?php p($l->t('Reports')); ?></span>
+									<span class="nl-mini__caption"></span>
+									<span class="nl-mini__menuitem"><i class="nl-mini__menuicon"></i><?php p($l->t('Settings')); ?></span>
+								</nav>
+								<main class="nl-mini__content">
+									<!-- Breadcrumbs: a link crumb, a hovered one, and the
+									     current one, split by separators. -->
+									<div class="nl-mini__crumbs">
+										<span class="nl-mini__crumb"><?php p($l->t('Home')); ?></span>
+										<span class="nl-mini__crumb-sep">›</span>
+										<span class="nl-mini__crumb nl-mini__crumb--hover"><?php p($l->t('Orders')); ?></span>
+										<span class="nl-mini__crumb-sep">›</span>
+										<span class="nl-mini__crumb nl-mini__crumb--current">2026</span>
+									</div>
+									<div class="nl-mini__widget">
+										<div class="nl-mini__widget-head"><?php p($l->t('Orders')); ?><span class="nl-mini__star" aria-hidden="true">★</span></div>
+										<!-- A table with its header labels, row rules, a zebra
+										     row and a hovered row. -->
+										<table class="nl-mini__table">
+											<thead><tr><th scope="col"><?php p($l->t('Name')); ?></th><th scope="col"><?php p($l->t('Date')); ?></th><th scope="col"><?php p($l->t('Status')); ?></th></tr></thead>
+											<tbody>
+												<tr><td></td><td></td><td><span class="nl-mini__pill nl-mini__pill--primary"></span></td></tr>
+												<tr class="is-zebra"><td></td><td></td><td><span class="nl-mini__pill nl-mini__pill--warning"></span></td></tr>
+												<tr class="is-hover"><td></td><td></td><td><span class="nl-mini__pill nl-mini__pill--info"></span></td></tr>
+											</tbody>
+										</table>
+										<!-- A form row: a text field, a checked checkbox and a
+										     progress bar. -->
+										<div class="nl-mini__form">
+											<span class="nl-mini__input"><span class="nl-mini__input-text"></span></span>
+											<span class="nl-mini__check"></span>
+											<span class="nl-mini__progress"><i class="nl-mini__progress-fill"></i></span>
+										</div>
+									</div>
+								</main>
+								<aside class="nl-mini__sidebar">
+									<div class="nl-mini__sidebar-head"><?php p($l->t('Details')); ?><span class="nl-mini__sidebar-close"></span></div>
+									<!-- The tab strip: its rule is the sidebar's divider, the
+									     open tab's underline its active colour. -->
+									<span class="nl-mini__sidebar-tabs"><span class="nl-mini__sidebar-tab nl-mini__sidebar-tab--active"></span><span class="nl-mini__sidebar-tab"></span></span>
+									<span class="nl-mini__line"></span>
+									<span class="nl-mini__line nl-mini__line--short"></span>
+									<span class="nl-mini__line"></span>
+								</aside>
+							</div>
+							<div class="nl-mini__modal-overlay">
+								<div class="nl-mini__modal">
+									<div class="nl-mini__modal-head"><?php p($l->t('Dialog')); ?><span class="nl-mini__counter">12</span></div>
+									<div class="nl-mini__modal-body">
+										<!-- Typography: a heading, body text with a link, then the
+										     muted and status texts, each painted from its own token
+										     (css/admin.css). Plain elements on purpose: a real h3 or
+										     p takes the design system's full-page font sizes. -->
+										<div class="nl-mini__type">
+											<div class="nl-mini__type-heading"><?php p($l->t('Heading')); ?></div>
+											<div class="nl-mini__type-paragraph"><?php p($l->t('Body text of a page, with')); ?> <a href="#" class="nl-mini__type-link"><?php p($l->t('a link')); ?></a>.</div>
+											<div class="nl-mini__type-row">
+												<span class="nl-mini__type-muted"><?php p($l->t('Muted')); ?></span>
+												<span class="nl-mini__type-light"><?php p($l->t('Light')); ?></span>
+												<span class="nl-mini__type-lighter"><?php p($l->t('Lighter')); ?></span>
+											</div>
+											<div class="nl-mini__type-row">
+												<span class="nl-mini__type-error"><?php p($l->t('Error')); ?></span>
+												<span class="nl-mini__type-warning"><?php p($l->t('Warning')); ?></span>
+												<span class="nl-mini__type-success"><?php p($l->t('Success')); ?></span>
+											</div>
+										</div>
+										<!-- One note card of each type, each painted from its own
+										     note card tokens. -->
+										<div class="nl-mini__notes">
+											<span class="nl-mini__note nl-mini__note--info"><i class="nl-mini__note-icon"></i><span class="nl-mini__note-text"></span></span>
+											<span class="nl-mini__note nl-mini__note--warning"><i class="nl-mini__note-icon"></i><span class="nl-mini__note-text"></span></span>
+											<span class="nl-mini__note nl-mini__note--error"><i class="nl-mini__note-icon"></i><span class="nl-mini__note-text"></span></span>
+											<span class="nl-mini__note nl-mini__note--success"><i class="nl-mini__note-icon"></i><span class="nl-mini__note-text"></span></span>
+										</div>
+									</div>
+									<div class="nl-mini__modal-actions">
+										<!-- The five NcButton variants, each painted from its own
+										     component tokens (css/admin.css), so the dialog is a
+										     small overview of every button an admin can theme. -->
+										<button type="button" class="nl-btn nl-btn--primary"><?php p($l->t('Primary')); ?></button>
+										<button type="button" class="nl-btn nl-btn--secondary"><?php p($l->t('Secondary')); ?></button>
+										<button type="button" class="nl-btn nl-btn--tertiary"><?php p($l->t('Tertiary')); ?></button>
+										<button type="button" class="nl-btn nl-btn--error"><?php p($l->t('Danger')); ?></button>
+										<button type="button" class="nl-btn nl-btn--success"><?php p($l->t('Success')); ?></button>
+									</div>
+								</div>
+							</div>
+							<!-- Toasts, one of each type, above the dialog as Nextcloud
+							     shows them. -->
+							<div class="nl-mini__toasts" aria-hidden="true">
+								<span class="nl-mini__toast nl-mini__toast--success"><span class="nl-mini__toast-text"></span></span>
+								<span class="nl-mini__toast nl-mini__toast--error"><span class="nl-mini__toast-text"></span></span>
+								<span class="nl-mini__toast nl-mini__toast--warning"><span class="nl-mini__toast-text"></span></span>
+								<span class="nl-mini__toast nl-mini__toast--info"><span class="nl-mini__toast-text"></span></span>
+							</div>
+						</div>
+					</div>
+
+					<!-- Login-page preview -->
+					<div class="nldesign-preview-stage" data-view="login" hidden>
+						<div class="nl-login">
+							<div class="nl-login__logo"></div>
+							<div class="nl-login__card">
+								<span class="nl-login__field"><span class="nl-login__placeholder"></span></span>
+								<span class="nl-login__field"><span class="nl-login__placeholder"></span></span>
+								<button type="button" class="nl-btn nl-btn--primary nl-login__submit"><?php p($l->t('Log in')); ?></button>
+							</div>
+							<div class="nl-login__slogan"><?php p($l->t('A safe home for all your data')); ?></div>
+						</div>
+					</div>
+				</div>
+
+				<!-- Token Editor Panel — mounted by admin.js -->
+				<div id="nldesign-token-editor">
+					<p class="settings-hint"><?php p($l->t('Loading token editor…')); ?></p>
+				</div>
+				<p class="nldesign-info">
+					<a href="https://nldesignsystem.nl/" target="_blank" rel="noopener noreferrer"><?php p($l->t('Learn more about NL Design System')); ?></a>
+				</p>
+			</div>
 			<!-- The ways in to Own tokens and Custom CSS, as TqComponents draws them. -->
 			<aside class="thematiq-components-panel__aside" aria-label="<?php p($l->t('Also on this tab')); ?>">
 				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card thematiq-panel__entry" aria-labelledby="thematiq-components-own-tokens-title">
@@ -1357,7 +1354,7 @@ if ($_['mockUi'] === true) {
 	</section>
 
 	<!-- Motion tokens (TqMotion), a panel of this page at #motion (design.md): js/admin-motion-panel.js
-	     lends it the overview's token editor, which shows only its motion rows here, and plays
+	     lends it the token editor of Components and tokens, which shows only its motion rows here, and plays
 	     the preview with their values. -->
 	<section class="thematiq-panel thematiq-motion-panel" data-thematiq-panel="motion" aria-labelledby="thematiq-page-title" hidden>
 		<div class="thematiq-panel__columns">
