@@ -707,8 +707,8 @@ MUST be left out and named in the task of its board.
 
 ### Requirement: Table column headers sort and filter (REQ-ASET-104)
 Every data column header of the panel tables whose board draws header controls (TqLog,
-TqContrastReport, TqSwitches, TqOwnSets, TqBrandPerApp, TqEnvironmentMarker and both tables of
-TqOwnTokens) MUST carry the label and a chevron as one sort button, followed by a 22px filter
+TqContrastReport, TqSwitches, TqOwnSets, TqBrandPerApp and both tables of TqOwnTokens) MUST carry
+the label and a chevron as one sort button, followed by a 22px filter
 button with `aria-haspopup="dialog"` and the accessible name "Filter by <column>". An empty or
 visually hidden header (the Actions column) and a header that spans columns MUST get neither.
 Sorting MUST order the table's rows by that column's text, ascending first and descending on the
@@ -717,7 +717,9 @@ list of the column's values when there are at most twelve, else a "Contains" tex
 and Apply; Escape MUST close it and return focus to the filter button. A set filter MUST show on
 its button (primary colour and a dot) and end its accessible name in "(active)". Sort and filter
 MUST hold when the panel reloads its rows, and a row with one cell spanning the table (an empty
-state) MUST never be sorted or hidden. TqGroups draws no header controls and gets none.
+state) MUST never be sorted or hidden. TqGroups draws no header controls and gets none. A fixed
+reference table, whose rows are the same on every server, MUST get none either: the Environment
+marker's "What the marker looks like" table (TqEnvironmentMarker) carries plain headers.
 
 #### Scenario: Sorting the switches by token set
 - GIVEN an administrator on the Scheduled switches panel with two switches listed
@@ -730,6 +732,13 @@ state) MUST never be sorted or hidden. TqGroups draws no header controls and get
 - WHEN they press "Filter by Action", tick one action and press Apply
 - THEN only the rows with that action MUST stay visible
 - AND the filter button's name MUST be "Filter by Action (active)"
+
+#### Scenario: The environment marker's reference table has plain headers
+@e2e exclude Static markup; covered by tests/vitest/admin-reference-table-controls.spec.js
+- GIVEN an administrator on the Environment marker panel
+- WHEN they look at the "What the marker looks like" table
+- THEN its headers MUST carry no sort button and no filter button
+- AND the Scheduled switches table MUST still carry both
 
 ### Requirement: Layout and options wait for Save (REQ-ASET-105)
 A choice made in the Layout and options panel (TqLayout) MUST NOT be saved when it is made: every
