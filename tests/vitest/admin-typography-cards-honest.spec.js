@@ -89,3 +89,35 @@ describe('Dark variant card', () => {
 		])
 	})
 })
+
+describe('Contrast report card', () => {
+	const unevaluated = { verdict: 'unevaluated', ratio: null, threshold: 4.5 }
+	const card = () => figures('.thematiq-contrast-card__figures').slice(0, 3)
+
+	it('does not count pairs that were not measured as failing', async () => {
+		await load({ report: { pairs: Array(18).fill(unevaluated) } })
+		expect(card()).toEqual([
+			['Colour pairs', '18 (18 not measured)'],
+			['Meet AA', 'Not measured'],
+			['Meet AAA', 'Not measured'],
+		])
+	})
+
+	it('counts AA and AAA out of the measured pairs', async () => {
+		await load({
+			report: {
+				pairs: [
+					{ verdict: 'pass', ratio: 7.2, threshold: 4.5 },
+					{ verdict: 'pass', ratio: 5.6, threshold: 4.5 },
+					{ verdict: 'fail', ratio: 2.1, threshold: 4.5 },
+					unevaluated,
+				],
+			},
+		})
+		expect(card()).toEqual([
+			['Colour pairs', '4 (1 not measured)'],
+			['Meet AA', '2 of 3 measured'],
+			['Meet AAA', '1 of 3 measured'],
+		])
+	})
+})

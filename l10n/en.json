@@ -2504,7 +2504,10 @@
         "In dark mode this set uses Nextcloud's own dark theme, so there are no dark values to list or measure.": "In dark mode this set uses Nextcloud's own dark theme, so there are no dark values to list or measure.",
         "No dark variant has been generated for this set, so there are no dark values to list or measure.": "No dark variant has been generated for this set, so there are no dark values to list or measure.",
         "No value": "No value",
-        "Not measured": "Not measured"
+        "Not measured": "Not measured",
+        "{count} of {total} measured": "{count} of {total} measured",
+        "{total} ({count} not measured)": "{total} ({count} not measured)",
+        "{passed} of {measured} measured pairs pass, {unmeasured} not measured, token set {name}": "{passed} of {measured} measured pairs pass, {unmeasured} not measured, token set {name}"
     },
     "plurals": {}
 }

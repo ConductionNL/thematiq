@@ -2488,7 +2488,10 @@ OC.L10N.register(
         "In dark mode this set uses Nextcloud's own dark theme, so there are no dark values to list or measure.": "In donkere modus gebruikt deze set het eigen donkere thema van Nextcloud, dus er zijn geen donkere waarden om te tonen of te meten.",
         "No dark variant has been generated for this set, so there are no dark values to list or measure.": "Voor deze set is geen donkere variant gegenereerd, dus er zijn geen donkere waarden om te tonen of te meten.",
         "No value": "Geen waarde",
-        "Not measured": "Niet gemeten"
+        "Not measured": "Niet gemeten",
+        "{count} of {total} measured": "{count} van {total} gemeten",
+        "{total} ({count} not measured)": "{total} ({count} niet gemeten)",
+        "{passed} of {measured} measured pairs pass, {unmeasured} not measured, token set {name}": "{passed} van {measured} gemeten paren voldoen, {unmeasured} niet gemeten, tokenset {name}"
     },
     "nplurals=2; plural=(n != 1);"
 )

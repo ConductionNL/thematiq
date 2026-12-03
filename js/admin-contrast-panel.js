@@ -211,12 +211,13 @@
 	 */
 	function drawTiles(panel) {
 		var summary = report.summary || {}
-		var total = (report.pairs || []).length
+		// Pairs that cannot be assessed were not measured (#2537).
+		var measured = (summary.passed || 0) + (summary.failed || 0)
 		var tiles = panel.querySelector('.thematiq-contrast-panel__tiles')
 		tiles.replaceChildren.apply(
 			tiles,
 			[
-				[total, tr('pairs measured'), 'total'],
+				[measured, tr('pairs measured'), 'total'],
 				[summary.passed || 0, tr('pass WCAG 2.1 AA'), 'pass'],
 				[summary.failed || 0, tr('too low'), 'fail'],
 				[summary.unevaluated || 0, tr('cannot be assessed'), 'unevaluated'],
@@ -305,10 +306,23 @@
 			return ''
 		}
 		var meta = report.metadata || {}
+		var summary = report.summary || {}
+		var name = meta.tokenSet ? meta.tokenSet.name : ''
+		if (summary.unevaluated > 0) {
+			return tr(
+				'{passed} of {measured} measured pairs pass, {unmeasured} not measured, token set {name}',
+				{
+					passed: summary.passed || 0,
+					measured: (summary.passed || 0) + (summary.failed || 0),
+					unmeasured: summary.unevaluated,
+					name: name,
+				},
+			)
+		}
 		return tr('{passed} of {total} pairs pass, token set {name}', {
-			passed: (report.summary || {}).passed || 0,
+			passed: summary.passed || 0,
 			total: (report.pairs || []).length,
-			name: meta.tokenSet ? meta.tokenSet.name : '',
+			name: name,
 		})
 	}
 

@@ -309,34 +309,50 @@
 		)
 		get('/settings/compliance-report?format=json').then(function (report) {
 			var pairs = report.pairs || []
-			var aa = pairs.filter(function (pair) {
+			// A pair whose colours could not be resolved is not measured, so it
+			// neither meets nor fails AA or AAA (#2537).
+			var measured = pairs.filter(function (pair) {
+				return pair.verdict === 'pass' || pair.verdict === 'fail'
+			})
+			var unmeasured = pairs.length - measured.length
+			var aa = measured.filter(function (pair) {
 				return pair.verdict === 'pass'
 			}).length
 			// AAA asks 7:1 where AA asks 4.5:1, and 4.5:1 where AA asks 3:1.
-			var aaa = pairs.filter(function (pair) {
+			var aaa = measured.filter(function (pair) {
 				var threshold = pair.threshold >= 4.5 ? 7 : 4.5
 				return typeof pair.ratio === 'number' && pair.ratio >= threshold
 			}).length
+			var share = function (count) {
+				if (unmeasured === 0) {
+					return t('thematiq', '{count} of {total}', {
+						count: count,
+						total: pairs.length,
+					})
+				}
+				return measured.length === 0
+					? t('thematiq', 'Not measured')
+					: t('thematiq', '{count} of {total} measured', {
+							count: count,
+							total: measured.length,
+						})
+			}
 			var made =
 				report.metadata && report.metadata.generatedAt
 					? new Date(report.metadata.generatedAt)
 					: null
 			var rows = [
-				[t('thematiq', 'Colour pairs'), String(pairs.length)],
 				[
-					t('thematiq', 'Meet AA'),
-					t('thematiq', '{count} of {total}', {
-						count: aa,
-						total: pairs.length,
-					}),
+					t('thematiq', 'Colour pairs'),
+					unmeasured === 0
+						? String(pairs.length)
+						: t('thematiq', '{total} ({count} not measured)', {
+								total: pairs.length,
+								count: unmeasured,
+							}),
 				],
-				[
-					t('thematiq', 'Meet AAA'),
-					t('thematiq', '{count} of {total}', {
-						count: aaa,
-						total: pairs.length,
-					}),
-				],
+				[t('thematiq', 'Meet AA'), share(aa)],
+				[t('thematiq', 'Meet AAA'), share(aaa)],
 				[
 					t('thematiq', 'Measured'),
 					made !== null && !isNaN(made.getTime())
