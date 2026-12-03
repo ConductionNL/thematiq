@@ -39,7 +39,7 @@ describe('token set links', () => {
 				'<span class="thematiq-page-header__icon thematiq-page-header__icon--external" aria-hidden="true"></span>',
 			)
 			expect(link).toContain(
-				'<span class="hidden-visually"><?php p($l->t(\'(opens in a new tab)\')); ?></span>',
+				'<span class="hidden-visually"> <?php p($l->t(\'(opens in a new tab)\')); ?></span>',
 			)
 		},
 	)
