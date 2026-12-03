@@ -2331,13 +2331,13 @@
         "An uploaded favicon": "Een geüploade favicon",
         "From the logo, 32 and 180 px": "Uit het logo, 32 en 180 px",
         "In the title of every page and in email": "In de titel van elke pagina en in e-mail",
-        "Weblink": "Weblink",
+        "Web link": "Weblink",
         "Where the logo goes on the login page": "Waar het logo op de inlogpagina naartoe gaat",
-        "Slogan": "Slogan",
+        "Slogan": "Slagzin",
         "Thematiq hides it on the login page": "Thematiq verbergt hem op de inlogpagina",
         "At the bottom of the login page": "Onder aan de inlogpagina",
-        "Link to the imprint": "Link naar het impressum",
-        "At the bottom of the sign-in page, next to the privacy statement": "Onder aan de inlogpagina, naast de privacyverklaring",
+        "Legal notice link": "Link naar juridische bepalingen",
+        "At the bottom of the login page, next to the privacy policy link": "Onder aan de inlogpagina, naast de link naar het privacybeleid",
         "Name and links": "Naam en links",
         "From Nextcloud itself. Visible to everyone and in the apps on phone and computer.": "Van Nextcloud zelf. Zichtbaar voor iedereen en in de apps op telefoon en computer.",
         "Colours and images": "Kleuren en afbeeldingen",
@@ -2498,7 +2498,8 @@
         "Order of the apps": "Volgorde van de apps",
         "Hidden apps": "Verborgen apps",
         "Set by the administrator": "Ingesteld door de beheerder",
-        "Some of these are set by the administrator.": "Een deel hiervan is ingesteld door de beheerder."
+        "Some of these are set by the administrator.": "Een deel hiervan is ingesteld door de beheerder.",
+        "Privacy policy link": "Privacybeleid link"
     },
     "plurals": {}
 }

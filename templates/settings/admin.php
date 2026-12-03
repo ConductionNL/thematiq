@@ -633,12 +633,14 @@ if ($_['mockUi'] === true) {
 		$imageFact = $l->t('An uploaded image');
 	}
 	$faviconFact = $core['faviconMime'] !== '' ? $l->t('An uploaded favicon') : $l->t('From the logo, 32 and 180 px');
+	// The labels are those of Nextcloud's own form below; an empty value shows what Nextcloud uses then.
+	$coreDefaults = $_['coreDefaults'];
 	$linkFields = [
-		['name', 'text', $l->t('Name'), $l->t('In the title of every page and in email'), ''],
-		['url', 'url', $l->t('Weblink'), $l->t('Where the logo goes on the login page'), 'https://nextcloud.com'],
-		['slogan', 'text', $l->t('Slogan'), $l->t('Thematiq hides it on the login page'), ''],
-		['privacyUrl', 'url', $l->t('Link to privacy statement'), $l->t('At the bottom of the login page'), ''],
-		['imprintUrl', 'url', $l->t('Link to the imprint'), $l->t('At the bottom of the sign-in page, next to the privacy statement'), ''],
+		['name', 'text', $l->t('Name'), $l->t('In the title of every page and in email'), $coreDefaults['name']],
+		['url', 'url', $l->t('Web link'), $l->t('Where the logo goes on the login page'), $coreDefaults['url']],
+		['slogan', 'text', $l->t('Slogan'), $l->t('Thematiq hides it on the login page'), $coreDefaults['slogan']],
+		['privacyUrl', 'url', $l->t('Privacy policy link'), $l->t('At the bottom of the login page'), ''],
+		['imprintUrl', 'url', $l->t('Legal notice link'), $l->t('At the bottom of the login page, next to the privacy policy link'), ''],
 	];
 	?>
 	<div class="thematiq-core-cards" id="thematiq-core-cards" data-thematiq-core-cards hidden>

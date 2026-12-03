@@ -2323,13 +2323,13 @@ OC.L10N.register(
         "An uploaded favicon": "An uploaded favicon",
         "From the logo, 32 and 180 px": "From the logo, 32 and 180 px",
         "In the title of every page and in email": "In the title of every page and in email",
-        "Weblink": "Weblink",
+        "Web link": "Web link",
         "Where the logo goes on the login page": "Where the logo goes on the login page",
         "Slogan": "Slogan",
         "Thematiq hides it on the login page": "Thematiq hides it on the login page",
         "At the bottom of the login page": "At the bottom of the login page",
-        "Link to the imprint": "Link to the imprint",
-        "At the bottom of the sign-in page, next to the privacy statement": "At the bottom of the sign-in page, next to the privacy statement",
+        "Legal notice link": "Legal notice link",
+        "At the bottom of the login page, next to the privacy policy link": "At the bottom of the login page, next to the privacy policy link",
         "Name and links": "Name and links",
         "From Nextcloud itself. Visible to everyone and in the apps on phone and computer.": "From Nextcloud itself. Visible to everyone and in the apps on phone and computer.",
         "Colours and images": "Colours and images",
@@ -2485,7 +2485,8 @@ OC.L10N.register(
         "Hidden apps": "Hidden apps",
         "Set by the administrator": "Set by the administrator",
         "Some of these are set by the administrator.": "Some of these are set by the administrator.",
-        "Light tint with a straight rail": "Light tint with a straight rail"
+        "Light tint with a straight rail": "Light tint with a straight rail",
+        "Privacy policy link": "Privacy policy link"
     },
     "nplurals=2; plural=(n != 1);"
 )

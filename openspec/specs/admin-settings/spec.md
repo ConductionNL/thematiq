@@ -855,8 +855,9 @@ changed, and show each token's value and reset button without the source column 
 ### Requirement: The Name, colour and logo tab is drawn as TqAdminNameColourLogo (REQ-ASET-107)
 The Name, colour and logo tab (`#nextcloud`) MUST open with thematiq's cards of
 TqAdminNameColourLogo above Nextcloud's own theming form. **Name and links** MUST show Nextcloud's
-name, weblink, slogan, privacy statement link and imprint link, each with the hint its board draws,
-and its Save MUST write the changed values through Nextcloud's own theming endpoint, so Nextcloud's
+name, web link, slogan, privacy policy link and legal notice link under the labels Nextcloud's own
+form gives them, each with the hint its board draws, one term ("login page") for the login page, and
+Nextcloud's own name, web link and slogan as the placeholder while none is stored, and its Save MUST write the changed values through Nextcloud's own theming endpoint, so Nextcloud's
 validation and messages apply. **Colours and images** MUST carry the same "Keep the Nextcloud theme
 in line with the set" switch as General (one setting, both switches show it), the facts its board
 lists (primary colour, background colour, logo, background and login image, favicon) as Nextcloud
@@ -872,7 +873,7 @@ colours and images back; name and links stay.
 
 #### Scenario: Saving a link
 - GIVEN an administrator on `/settings/admin/theming#nextcloud`
-- WHEN they fill in Link to the imprint and press Save
+- WHEN they fill in Legal notice link and press Save
 - THEN Nextcloud's `imprintUrl` MUST hold the address
 - AND a value Nextcloud refuses, such as a weblink that is not a URL, MUST show Nextcloud's own message
 
