@@ -768,7 +768,7 @@ if ($_['mockUi'] === true) {
 					</option>
 				</select>
 				<p class="settings-hint">
-					<?php p($l->t('The light layout paints the top bar in the main background, with its text color. A theme can turn it on by itself. Your choice here always wins.')); ?>
+					<?php p($l->t('The light layout paints the top bar in the main background, with its text colour. A theme can turn it on by itself. Your choice here always wins.')); ?>
 				</p>
 			</div>
 
@@ -788,7 +788,7 @@ if ($_['mockUi'] === true) {
 					</option>
 				</select>
 				<p class="settings-hint">
-					<?php p($l->t('Three colors along the bottom edge of the top bar. The theme sets the colors and their ratio.')); ?>
+					<?php p($l->t('Three colours along the bottom edge of the top bar. The theme sets the colours and their ratio.')); ?>
 				</p>
 			</div>
 
@@ -875,7 +875,7 @@ if ($_['mockUi'] === true) {
 					</option>
 				</select>
 				<p class="settings-hint">
-					<?php p($l->t('The soft style draws the entry you are on as a light tint of the accent color, with the accent as its label. A theme without an accent uses its primary color.')); ?>
+					<?php p($l->t('The soft style draws the entry you are on as a light tint of the accent colour, with the accent as its label. A theme without an accent uses its primary colour.')); ?>
 				</p>
 			</div>
 
@@ -964,10 +964,10 @@ if ($_['mockUi'] === true) {
 					   class="checkbox"
 					   <?php if ($_['primaryDrivesComponents'] === true): ?>checked<?php endif; ?>>
 				<label for="nldesign-primary-drives-components">
-					<?php p($l->t('Let the primary color drive every component')); ?>
+					<?php p($l->t('Let the primary colour drive every component')); ?>
 				</label>
 				<p class="settings-hint">
-					<?php p($l->t('While this is on, the brand primary overrules any color set on an individual component, and those controls are locked. Switching it off gives each component its own color back.')); ?>
+					<?php p($l->t('While this is on, the brand primary overrules any colour set on an individual component, and those controls are locked. Switching it off gives each component its own colour back.')); ?>
 				</p>
 			</div>
 			<!-- Hide Slogan/Payoff Option -->
@@ -976,10 +976,14 @@ if ($_['mockUi'] === true) {
 					   name="nldesign-hide-slogan"
 					   id="nldesign-hide-slogan"
 					   class="checkbox"
+					   aria-describedby="nldesign-hide-slogan-help"
 					   <?php if ($_['hideSlogan'] === true): ?>checked<?php endif; ?>>
 				<label for="nldesign-hide-slogan">
-					<?php p($l->t('Hide Nextcloud slogan/payoff on login page')); ?>
+					<?php p($l->t('Hide the Nextcloud slogan on the login page')); ?>
 				</label>
+				<p class="settings-hint" id="nldesign-hide-slogan-help">
+					<?php p($l->t('The slogan line at the foot of the login page. Off: the login page shows it.')); ?>
+				</p>
 			</div>
 
 			<!-- Show titles in the top bar (apps-menu-show-titles REQ-TQMT-005, board TqLayout): the
@@ -1149,7 +1153,7 @@ if ($_['mockUi'] === true) {
 					</div>
 				</section>
 				<section class="thematiq-card thematiq-panel__card">
-					<h2 class="thematiq-panel__card-title"><?php p($l->t('Brand stripe and sign-in page')); ?></h2>
+					<h2 class="thematiq-panel__card-title"><?php p($l->t('Brand stripe and login page')); ?></h2>
 					<div data-thematiq-slot="thematiq-brand-stripe"></div>
 					<div data-thematiq-slot="thematiq-brand-stripe-placement"></div>
 					<div data-thematiq-slot="thematiq-login-watermark"></div>

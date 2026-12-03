@@ -200,7 +200,7 @@ The hide slogan checkbox in the admin settings MUST reflect and control the curr
 
 #### Scenario: Checkbox label is localized
 - GIVEN the settings panel renders
-- THEN the checkbox label MUST read "Hide Nextcloud slogan/payoff on login page" (via `$l->t()`)
+- THEN the checkbox label MUST read "Hide the Nextcloud slogan on the login page" (via `$l->t()`)
 - AND the label MUST be linked to the checkbox via `for="nldesign-hide-slogan"`
 
 ### Requirement: Government Branding Compliance
