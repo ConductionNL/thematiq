@@ -10,4 +10,4 @@
 
 ## 3. Tests
 - [x] 3.1 `tests/vitest/rijkshuisstijlTokenSet.spec.js` on the new values.
-- [ ] 3.2 Live check on a Nextcloud with the set active: the 48 by 96 lint, a text field, a dialog, dark mode on the black ground (coordinator).
+- [x] 3.2 Live check on a Nextcloud with the set active: the 48 by 96 lint, a text field, a dialog, dark mode on the black ground (coordinator). Done 3 Dec 2026 by live-thematiq-1 on a sandbox Nextcloud 34 (sqlite, php -S, set confirmed and active, core theming not synced), Playwright at 1440x900 in light and prefers-color-scheme dark: the login lint 48 x 96 px in lintblauw 500 with the map in wit; text fields edged lintblauw 500 (rgb 21,66,115; dark 129,175,226); the dialog (Files, New folder) square with a square field and primary button; the header black (rgb 0,0,0) in the dark. RED FOUND AND FIXED in this PR: the login fields, the login button and the dialog's field and button drew 4px corners, because the generated file rounds the Utrecht components and the utrecht bridge reads those first; the layer now squares them, all measured 0px after the fix.

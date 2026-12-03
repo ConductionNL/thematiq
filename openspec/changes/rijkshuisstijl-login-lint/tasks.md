@@ -10,4 +10,4 @@
 
 ## 3. Tests
 - [x] 3.1 `tests/vitest/rijkshuisstijlTokenSet.spec.js`: rule by rule, 10 checks.
-- [ ] 3.2 Live check on a Nextcloud with the set active (coordinator): the login page with the 48 by 96 lint and the white map at its foot, light and dark; the header without a ribbon, the map at the left.
+- [x] 3.2 Live check on a Nextcloud with the set active (coordinator): the login page with the 48 by 96 lint and the white map at its foot, light and dark; the header without a ribbon, the map at the left. Done 3 Dec 2026 by live-thematiq-1 on a sandbox Nextcloud 34 (sqlite, php -S, set confirmed and active, core theming not synced), Playwright at 1440x900 in light and prefers-color-scheme dark: the login page hangs the 48 x 96 px lint in lintblauw 500 with the white map at its foot (light) and the dark twin #6492c9 with the map in the dark wit (dark); the header after sign-in has no ribbon and the map at the left.

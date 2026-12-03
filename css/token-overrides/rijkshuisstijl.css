@@ -43,6 +43,11 @@
       does not use rounded corners: rijksoverheid.nl draws every corner square
       (--rounded-1..9: 0px) and the brand decision (2 December 2026) follows the
       live style here, the one place the site wins over the community set.
+      The generated file also rounds the Utrecht components themselves
+      (utrecht.button, .textbox, .textarea, .select, .listbox, .alert,
+      .status-badge and .data-badge at 2-10px), and the utrecht bridge reads
+      those before the three general tokens, so they are squared here too
+      (live check 3 December 2026: the login button and fields drew 4px).
 
    5. IN THE DARK the source swaps every ramp for its dark twin
       (.rhc-theme--dark-mode): wit becomes #000000, the text cool-grey-900's twin,
@@ -77,6 +82,14 @@
 	--nldesign-border-radius: var(--rijkshuisstijl-border-radius-none);
 	--nldesign-border-radius-small: var(--rijkshuisstijl-border-radius-none);
 	--nldesign-border-radius-large: var(--rijkshuisstijl-border-radius-none);
+	--utrecht-button-border-radius: var(--rijkshuisstijl-border-radius-none);
+	--utrecht-textbox-border-radius: var(--rijkshuisstijl-border-radius-none);
+	--utrecht-textarea-border-radius: var(--rijkshuisstijl-border-radius-none);
+	--utrecht-select-border-radius: var(--rijkshuisstijl-border-radius-none);
+	--utrecht-listbox-border-radius: var(--rijkshuisstijl-border-radius-none);
+	--utrecht-alert-border-radius: var(--rijkshuisstijl-border-radius-none);
+	--utrecht-status-badge-border-radius: var(--rijkshuisstijl-border-radius-none);
+	--utrecht-data-badge-border-radius: var(--rijkshuisstijl-border-radius-none);
 }
 
 /* 1b. The lint on the login page and the guest pages only. Inside
