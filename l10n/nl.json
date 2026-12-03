@@ -46,7 +46,7 @@
         "Restricted licence, confirmation needed": "Beperkte licentie, bevestiging nodig",
         "Free to use": "Vrij te gebruiken",
         "Choose the house style": "Kies de huisstijl",
-        "A house style is a token set: colours, fonts, corners and spacing in one file. Choose your organisation's set. You use another government's set only with its permission; Thematiq asks for it here when you choose such a set.": "Een huisstijl is een tokenset: kleuren, lettertypen, hoeken en afstanden in één bestand. Kies de set van je organisatie. Een set van een andere overheid gebruik je alleen met toestemming; Thematiq vraagt daar hier om zodra je zo'n set kiest.",
+        "A house style is a token set: colours, fonts, corners and spacing in one file. Choose your organisation's set. You use another government's set only with its permission; Thematiq asks for it here when you choose such a set.": "Een huisstijl is een tokenset: kleuren, lettertypen, hoeken en afstanden in één bestand. Kies de set van je organisatie. Een set van een andere overheid gebruik je alleen met toestemming; Thematiq vraagt er hier om zodra je zo'n set kiest.",
         "Nextcloud keeps its own look; Thematiq adds only the apps menu. The Nextcloud theme step is skipped.": "Nextcloud houdt zijn eigen uiterlijk; Thematiq voegt alleen het appmenu toe. De stap Nextcloud-thema wordt overgeslagen.",
         "{name}: primary {primary}, background {background}.": "{name}: primair {primary}, achtergrond {background}.",
         "All {count} sets in the gallery": "Alle {count} sets in de galerij",
