@@ -52,9 +52,10 @@
 		},
 		dark: {
 			ground: DARK_GROUND,
-			card: '#212121',
+			// Nextcloud's dark --color-background-dark and --color-border.
+			card: '#292929',
 			ink: '#ebebeb',
-			line: '#3b3b3b',
+			line: '#292929',
 		},
 	}
 	var state = { light: {}, dark: {}, version: '', rows: [] }
@@ -124,8 +125,10 @@
 		var follow = function (raw, depth) {
 			var text = String(raw).trim()
 			var ref = /^var\(\s*(--[\w-]+)\s*(?:,\s*([\s\S]+))?\)$/.exec(text)
+			// A var() inside another value (color-mix(), `var(--a,)`) would
+			// resolve against the page; give null so a fixed fallback applies.
 			if (ref === null) {
-				return text !== '' ? text : null
+				return text !== '' && !/var\(/i.test(text) ? text : null
 			}
 			if (depth >= 5) {
 				return null
@@ -225,7 +228,21 @@
 	 * @return {string} The colour as #rrggbb.
 	 */
 	function darkGround() {
-		return hex(state.dark['--nldesign-color-background']) || DARK_GROUND
+		return darkValue('--nldesign-color-background') || DARK_GROUND
+	}
+
+	/**
+	 * A colour the dark file declares, its var() references followed through
+	 * the dark tokens over the light ones, as the cascade does.
+	 *
+	 * @param {string} name The token.
+	 * @return {string|null} The colour as #rrggbb, or null.
+	 */
+	function darkValue(name) {
+		if (state.dark[name] === undefined) {
+			return null
+		}
+		return hex(tokenValue(Object.assign({}, state.light, state.dark), name))
 	}
 
 	/**
@@ -235,12 +252,12 @@
 	 */
 	function measure() {
 		var ground = darkGround()
-		var button = hex(state.dark['--nldesign-color-button-primary-background'])
+		var button = darkValue('--nldesign-color-button-primary-background')
 		state.rows = ROWS.map(function (row) {
 			var light = hex(
 				tokenValue(state.light, row[1]) || NEXTCLOUD_LIGHT[row[1]] || '',
 			)
-			var dark = hex(state.dark[row[1]])
+			var dark = darkValue(row[1])
 			var entry = {
 				label: tr(row[0]),
 				name: row[1],
@@ -603,12 +620,12 @@
 		var card = previewCard(title, note)
 		var frame = el('div', 'thematiq-dark-panel__frame')
 		var inkValue = pick('--nldesign-color-text', fallback.ink)
-		// A light ground the set's ink cannot be read on falls back to the
-		// light grounds the board draws.
+		// A light ground the set's ink does not reach 4.5:1 on falls back to
+		// the light grounds the board draws.
 		var ink = hex(inkValue)
 		var ground = function (value, otherwise) {
 			var colour = hex(value)
-			if (colour !== null && ink !== null && ratio(colour, ink) < 3) {
+			if (colour !== null && ink !== null && ratio(colour, ink) < 4.5) {
 				return otherwise
 			}
 			return value
@@ -811,8 +828,8 @@
 	 * What the Dark variant card on Lettering and dark variant lists: the generator, how many of the
 	 * listed colours the dark file changes, and how many fall short of their contrast.
 	 *
-	 * @return {Promise<{version: string, stock: boolean, adjusted: number, total: number, warnings: number}>} The summary;
-	 *     `stock` when the set's dark variant is Nextcloud's own dark theme.
+	 * @return {Promise<{version: string, stock: boolean, hasDark: boolean, adjusted: number, total: number, warnings: number}>} The summary;
+	 *     `stock` when the set's dark variant is Nextcloud's own dark theme, `hasDark` when it has dark values.
 	 */
 	function summary() {
 		return read().then(function () {
@@ -823,6 +840,7 @@
 			return {
 				version: state.version,
 				stock: variant() === 'stock',
+				hasDark: variant() === 'generated',
 				adjusted: dark.filter(function (entry) {
 					return entry.light !== entry.dark
 				}).length,

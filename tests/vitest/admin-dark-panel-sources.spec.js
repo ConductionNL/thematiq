@@ -245,4 +245,67 @@ describe('where the colours come from (#2590)', () => {
 		expect(style(frames[1], '--frame-button-ink')).toBe('#ffffff')
 		expect(style(frames[1], '--frame-soft-ink')).toBe('#e2e3e4')
 	})
+
+	it('never passes on a var() inside another value, which would resolve against the page', async () => {
+		await open({
+			id: 'zuiddrecht',
+			name: 'Zuiddrecht',
+			light: LIGHT.replace(
+				'}',
+				`--nldesign-color-background: color-mix(in srgb, var(--nldesign-color-primary) 10%, #fff);
+				--nldesign-color-text-muted: var(--nldesign-color-missing,);
+				--nldesign-color-accent-light: var(--nldesign-color-missing, color-mix(in srgb, var(--x) 20%, #fff));
+			}`,
+			),
+			dark: DARK,
+		})
+		expect(cells('--nldesign-color-background')[1]).toBe('#FFFFFF')
+		expect(cells('--nldesign-color-text-muted')[1]).toBe('No value')
+		const frames = document.querySelectorAll('.thematiq-dark-panel__frame')
+		const all = [...frames].flatMap((frame) =>
+			[...frame.style].map((prop) => frame.style.getPropertyValue(prop)),
+		)
+		expect(all.join(' ')).not.toContain('var(')
+		expect(frames[0].style.getPropertyValue('--frame-card')).toBe('#ffffff')
+		expect(frames[0].style.getPropertyValue('--frame-muted')).toBe('#1b1c1d')
+		expect(frames[0].style.getPropertyValue('--frame-soft')).toBe('transparent')
+	})
+
+	it('follows var() references in the dark file for the Dark column', async () => {
+		await open({
+			id: 'zuiddrecht',
+			name: 'Zuiddrecht',
+			light: LIGHT,
+			dark: DARK.replace(
+				'--nldesign-color-link: #5b8ac2',
+				'--nldesign-color-link: var(--nldesign-color-text)',
+			),
+		})
+		expect(cells('--nldesign-color-link')[2]).toBe('#E2E3E4')
+	})
+
+	it('drops a light ground the set’s text does not reach 4.5:1 on', async () => {
+		// #6e6e6e under #1b1c1d is about 3.4:1: readable at 3, not at 4.5.
+		await open({
+			id: 'zuiddrecht',
+			name: 'Zuiddrecht',
+			light: LIGHT.replace(
+				'}',
+				'--nldesign-component-content-surface-background-color: #6e6e6e; }',
+			),
+			dark: DARK,
+		})
+		const light = document.querySelector('.thematiq-dark-panel__frame')
+		expect(light.style.getPropertyValue('--frame-ground')).toBe('#f5f6f8')
+	})
+
+	it('tells the overview card whether the set has dark values', async () => {
+		await open({
+			id: 'zuiddrecht',
+			name: 'Zuiddrecht',
+			light: LIGHT,
+			dark: DARK,
+		})
+		expect((await window.ThematiqDarkVariant.summary()).hasDark).toBe(true)
+	})
 })
