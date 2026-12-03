@@ -2497,7 +2497,8 @@
         "Order of the apps": "Order of the apps",
         "Hidden apps": "Hidden apps",
         "Set by the administrator": "Set by the administrator",
-        "Some of these are set by the administrator.": "Some of these are set by the administrator."
+        "Some of these are set by the administrator.": "Some of these are set by the administrator.",
+        "System font": "System font"
     },
     "plurals": {}
 }
