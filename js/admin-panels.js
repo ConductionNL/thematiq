@@ -25,6 +25,8 @@
  * @spec openspec/changes/admin-pages-as-the-tq-boards/design.md
  */
 ;(function thematiqPanels() {
+	// The start of the page: General, with the Active token set and the Token sets table.
+	var GENERAL = '#general'
 	var panels = {}
 	var current = null
 	var argument = ''
@@ -104,11 +106,12 @@
 		parts.title.textContent = title
 		var steps = [
 			[tr('Administration settings'), null],
-			[tr('Themes and appearance'), '#'],
+			[tr('Themes and appearance'), GENERAL],
 			['Thematiq', null],
 		].concat(
 			(crumbs || []).map(function (step) {
-				return [step.text, step.href || null]
+				// A bare `#` would only close the panel; it means General, which lists the token sets.
+				return [step.text, step.href === '#' ? GENERAL : step.href || null]
 			}),
 		)
 		steps.push([last, null])

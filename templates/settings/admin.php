@@ -1845,7 +1845,8 @@ if ($_['mockUi'] === true) {
 					<h2 id="thematiq-switches-active-title" class="thematiq-panel__card-title"><?php p($l->t('Now active')); ?></h2>
 					<span class="thematiq-switches-panel__active"></span>
 					<p class="thematiq-panel__fact-hint" id="nldesign-scheduled-status" aria-live="polite"></p>
-					<a href="#" class="thematiq-bundle-panel__link"><?php p($l->t('To the active token set')); ?></a>
+					<!-- js/admin-switches-panel.js keeps it on the set active now. -->
+					<a href="#set/<?php p(rawurlencode((string)$_['currentTokenSet'])); ?>" class="thematiq-bundle-panel__link thematiq-switches-panel__to-active"><?php p($l->t('To the active token set')); ?></a>
 				</section>
 				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-switches-log-title">
 					<h2 id="thematiq-switches-log-title" class="thematiq-panel__card-title"><?php p($l->t('In the log')); ?></h2>
@@ -2170,7 +2171,8 @@ if ($_['mockUi'] === true) {
 						<div><span><?php p($l->t('Linked groups')); ?></span><strong class="thematiq-groups-panel__linked"></strong></div>
 						<div><span><?php p($l->t('Delegated')); ?></span><strong class="thematiq-groups-panel__delegated-count"></strong></div>
 					</div>
-					<a href="#" class="thematiq-bundle-panel__link"><?php p($l->t('Change default token set')); ?></a>
+					<!-- The default token set is the one picked under Active token set on General. -->
+					<a href="#general" class="thematiq-bundle-panel__link"><?php p($l->t('Change default token set')); ?></a>
 				</section>
 				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-groups-subadmin-title">
 					<h2 id="thematiq-groups-subadmin-title" class="thematiq-panel__card-title"><?php p($l->t('What a sub-admin sees')); ?></h2>

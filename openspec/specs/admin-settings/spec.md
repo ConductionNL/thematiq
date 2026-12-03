@@ -651,6 +651,14 @@ demo data (names, counts, dates) MAY differ.
 - THEN the head MUST show each tab's label as its title, the breadcrumb and the scope line
 - AND the tab strip MUST stay at the same height
 
+#### Scenario: No link empties the page
+@e2e exclude covered by tests/vitest/admin-tab-header.spec.js and admin-switches-to-active.spec.js
+- GIVEN an administrator on a panel of `/settings/admin/theming`
+- WHEN they follow "Themes and appearance" or "Token sets" in the breadcrumb, or a link to a bare `#`
+- THEN General MUST be selected and shown
+- AND "To the active token set" in Scheduled switches MUST open the active set's page (`#set/<id>`)
+- AND "Change default token set" in Groups and apps MUST open General, where the set is chosen
+
 #### Scenario: A panel's lead line sits in the row under the strip
 - GIVEN an administrator
 - WHEN they open `/settings/admin/theming#switches`

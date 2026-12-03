@@ -169,7 +169,7 @@ describe('panels of the Theming page', () => {
 			document
 				.querySelector('.thematiq-page-header__crumbs a')
 				.getAttribute('href'),
-		).toBe('#')
+		).toBe('#general')
 		expect(
 			document.querySelector('.thematiq-page-header__intro').textContent,
 		).toBe('applies to the whole organisation')

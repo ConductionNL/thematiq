@@ -157,6 +157,33 @@ describe('the head on every tab', () => {
 		})
 	})
 
+	it('opens General on a bare # instead of an empty page (#2574)', async () => {
+		await load('#log')
+		hashTo('#')
+		expect(document.documentElement.dataset.thematiqOpenPanel).toBeUndefined()
+		expect(document.documentElement.dataset.thematiqOpenTab).toBe('general')
+		expect(document.querySelector('[data-thematiq-tab="general"]').hidden).toBe(
+			false,
+		)
+		expect(head().title).toBe('General')
+	})
+
+	it('leads Themes and appearance and a bare # crumb to General (#2574)', async () => {
+		await load()
+		window.ThematiqPanels.register('fonts', {
+			title: 'Typefaces',
+			crumbs: [{ text: 'Token sets', href: '#' }],
+		})
+		hashTo('#fonts')
+		const links = [
+			...document.querySelectorAll('.thematiq-page-header__crumbs a'),
+		].map((a) => [a.textContent, a.getAttribute('href')])
+		expect(links).toEqual([
+			['Themes and appearance', '#general'],
+			['Token sets', '#general'],
+		])
+	})
+
 	it('keeps the panel in the head while it is open on its own tab', async () => {
 		await load('#typography')
 		hashTo('#fonts')
