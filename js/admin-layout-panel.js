@@ -76,7 +76,8 @@
 	var saveButton = null
 
 	/**
-	 * A translated string of the app, with `{name}` placeholders filled.
+	 * A translated string of the app, with `{name}` placeholders filled. Not
+	 * escaped for HTML: the panel only ever sets it as text.
 	 *
 	 * @param {string} text The English text.
 	 * @param {object} [vars] The placeholders.
@@ -84,7 +85,7 @@
 	 */
 	function tr(text, vars) {
 		if (typeof window.t === 'function') {
-			return window.t('thematiq', text, vars)
+			return window.t('thematiq', text, vars, undefined, { escape: false })
 		}
 		return text.replace(/{(\w+)}/g, function (match, key) {
 			return vars && key in vars ? String(vars[key]) : match
