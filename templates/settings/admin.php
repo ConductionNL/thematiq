@@ -1334,7 +1334,11 @@ if ($_['mockUi'] === true) {
 					<p class="settings-hint"><?php p($l->t('Loading token editor…')); ?></p>
 				</div>
 				<p class="nldesign-info">
-					<a href="https://nldesignsystem.nl/" target="_blank" rel="noopener noreferrer"><?php p($l->t('Learn more about NL Design System')); ?></a>
+					<a href="https://nldesignsystem.nl/" target="_blank" rel="noopener noreferrer">
+						<?php p($l->t('Learn more about NL Design System')); ?>
+						<span class="thematiq-page-header__icon thematiq-page-header__icon--external" aria-hidden="true"></span>
+						<span class="hidden-visually"><?php p($l->t('(opens in a new tab)')); ?></span>
+					</a>
 				</p>
 			</div>
 			<!-- The ways in to Own tokens and Custom CSS, as TqComponents draws them. -->

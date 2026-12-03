@@ -5345,6 +5345,9 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 }
 
 #nldesign-settings .thematiq-components-panel .nldesign-info a {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
 	color: var(--color-main-text);
 	text-decoration: underline;
 }
