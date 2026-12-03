@@ -5008,8 +5008,8 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 	background: var(--color-background-hover);
 }
 
-/* Components and tokens (TqComponents), the panel at #components: the overview's
-   component selector, preview and token editor, lent to it, drawn as the board's cards. */
+/* Components and tokens (TqComponents), the panel at #components: the component
+   selector, preview and token editor that live in it, drawn as the board's cards. */
 #nldesign-settings .thematiq-components-panel__columns {
 	display: flex;
 	flex-wrap: wrap;
