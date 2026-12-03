@@ -111,6 +111,16 @@ describe('the KVK top bar, its end', () => {
 		expect(menu).toMatch(/max-width: 420px;/)
 	})
 
+	it('lets the search field fill the bar beside titled pins without a create button', () => {
+		const menu = block(
+			kvk,
+			':root body:not(#body-login) #header:has(.thematiq-app-pins__pin[data-thematiq-titled]) .unified-search-menu',
+		)
+		expect(menu).toMatch(/flex: 1 1 200px;/)
+		expect(menu).toMatch(/max-width: 420px;/)
+		expect(menu).toMatch(/margin-inline-start: 0;/)
+	})
+
 	it('marks new notifications with the set badge colour and draws a petrol avatar', () => {
 		expect(
 			block(
