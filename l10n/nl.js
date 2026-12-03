@@ -1929,6 +1929,8 @@ OC.L10N.register(
         "Actions for {name}": "Acties voor {name}",
         "_%n own set, {total} token sets in total_::_%n own sets, {total} token sets in total_": ["%n eigen set, {total} tokensets in totaal","%n eigen sets, {total} tokensets in totaal"],
         "Scheduled for {date}": "Gepland voor {date}",
+        "Not used": "Niet gebruikt",
+        "Group {group}": "Groep {group}",
         "1 own token set": "1 eigen tokenset",
         "{count} own token sets": "{count} eigen tokensets",
         "{names}: a colour pair is below the WCAG AA threshold. The set works, but text on it can be hard to read.": "{names}: een kleurpaar haalt de WCAG AA-norm niet. De set werkt, maar tekst erop kan slecht leesbaar zijn.",

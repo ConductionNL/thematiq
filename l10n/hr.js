@@ -1913,6 +1913,8 @@ OC.L10N.register(
         "Actions for {name}": "Actions for {name}",
         "_%n own set, {total} token sets in total_::_%n own sets, {total} token sets in total_": ["%n own set, {total} token sets in total","%n own sets, {total} token sets in total"],
         "Scheduled for {date}": "Scheduled for {date}",
+        "Not used": "Not used",
+        "Group {group}": "Group {group}",
         "1 own token set": "1 own token set",
         "{count} own token sets": "{count} own token sets",
         "{names}: a colour pair is below the WCAG AA threshold. The set works, but text on it can be hard to read.": "{names}: a colour pair is below the WCAG AA threshold. The set works, but text on it can be hard to read.",
