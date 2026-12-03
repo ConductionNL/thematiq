@@ -90,13 +90,18 @@ test.describe('the components and tokens panel', () => {
 		const panel = page.locator('section[data-thematiq-panel="components"]')
 		await page.goto(THEMING_URL + '#tokens')
 		await expect(panel.locator('#nldesign-token-editor')).toBeVisible()
-		await page.goto(THEMING_URL + '#preview=content/full')
+		await page.goto(THEMING_URL + '#preview=status/primary-button')
 		await page.reload()
 		await expect(panel.locator('#nldesign-preview')).toBeVisible()
 		await expect(page.locator('#thematiq-tab-button-tokens')).toHaveAttribute(
 			'aria-selected',
 			'true',
 		)
+		await expect(
+			panel.locator('.nldesign-pg-chip[data-label="Primary button"]'),
+		).toHaveAttribute('aria-pressed', 'true')
+		// The selection stays in the address, so the link can be shared.
+		await expect(page).toHaveURL(/#preview=status\/primary-button$/)
 	})
 
 	test('#components/own opens Your components, and More leads there', async ({

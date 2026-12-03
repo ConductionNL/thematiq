@@ -183,11 +183,23 @@ describe('component instrument: the rows under a component', () => {
 })
 
 describe('component instrument: the URL hash', () => {
-	it("keeps the components panel's own hash while that panel is open", () => {
+	it('puts the chosen tab and component in the hash inside the components panel, and rests on its own', () => {
 		expect(playground.hashIn('components', 'status', 'primary-button')).toBe(
-			'#components',
+			'#preview=status/primary-button',
 		)
+		expect(playground.hashIn('components', 'status', playground.FULL_VIEW)).toBe(
+			'#preview=status/full-view',
+		)
+		expect(
+			playground.hashIn('components', 'content', playground.FULL_VIEW),
+		).toBe('#components')
 		expect(playground.hashIn('components', 'own', 'own')).toBe('#components/own')
+		expect(playground.hashIn('components', 'own', playground.FULL_VIEW)).toBe(
+			'#components/own',
+		)
+		expect(playground.hashIn('components', 'own', 'own-afvalkaart')).toBe(
+			'#preview=own/own-afvalkaart',
+		)
 		expect(playground.hashIn('motion', 'content', playground.FULL_VIEW)).toBe(
 			'#motion',
 		)
