@@ -19,3 +19,31 @@ With the `kvk` set active, the sign-in page MUST leave 36px between the intro an
 - GIVEN any set other than `kvk`
 - WHEN the sign-in page loads
 - THEN its form MUST look as before
+
+### Requirement: The kvk set draws the Customize widgets button as board kvk/Dashboard
+The kvk set SHALL draw launchpad's More button in its `customize` form as a bordered white 40px button with 4px corners,
+a 1px border in the set's read-only control border, a 16px pencil and a 15px 500 label in the text colour. It SHALL NOT
+change launchpad's plain More button.
+
+#### Scenario: KCC page
+- GIVEN the kvk set and a launchpad page whose title widget sets `menuButton: customize`
+- WHEN the page renders
+- THEN the "Widgets aanpassen" button is 40px high, white, with a 1px #bebebe border and 4px corners
+
+#### Scenario: Other pages
+- GIVEN a launchpad page without that option
+- THEN its "Meer" button looks as before
+
+### Requirement: The kvk pinned app names read in the body ink with titles on
+With the kvk set and top bar titles on, the name of a pinned app that is not the open app MUST be drawn in the
+set's body ink (#343434), not in the header colour.
+
+#### Scenario: Dossiq open, titles on
+- GIVEN the kvk set with top bar titles on, on a Dossiq page with Intranet, Dossiq, Pipelinq, Agenda and Mail pinned
+- WHEN the top bar is drawn
+- THEN the names Intranet, Pipelinq, Agenda and Mail MUST be #343434
+- AND the name Dossiq MUST stay petrol
+
+#### Scenario: Another set
+- GIVEN the zuiddrecht set
+- THEN the pin names MUST be drawn as before

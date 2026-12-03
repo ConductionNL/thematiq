@@ -17,36 +17,35 @@ contrast it must reach. It builds on `lasuite-stack` (the bundle), `token-sets` 
 
 The `frankendesk` entry in `token-sets.json` MUST declare `design_system: "lasuite"` and
 `extends: "lasuite"`. `css/tokens/frankendesk.css` MUST declare every custom property that
-`css/tokens/lasuite.css` declares, with the same value, except the departures this requirement
-lists. Its brand, text, surface, border and link colours MUST equal what
-`css/systems/lasuite/bridge.css` derives from the Cunningham ramp for the plain `lasuite` pick, and
-its primary MUST be La Suite violet `brand-650` (`#4844ad`), which is also the manifest's
-`theming.primary_color`.
-
-The one departure is the font stack. `--nldesign-font-family` and `--nldesign-body-font-family`
-MUST start with `Inter` and MUST NOT name Marianne. Reason: the app ships no ungated
-`@font-face` for Marianne (see `marianne-font`), so `Marianne, Inter, sans-serif` renders a third,
-machine-dependent face wherever Marianne happens to be installed locally. Inter is self-hosted and
-is what Cunningham falls back to anyway.
-
-Status colours are not part of the parity with the ramp: the parent restates the values of
-thematiq#1006 (`#d80000`, `#836703`, `#427816`, `#1167d4`), which the ramp's current status steps
-no longer match. That drift belongs to `lasuite`; this set follows its parent.
+`css/tokens/lasuite.css` declares. Every one that is not a colour, the font family or a border radius MUST have
+the parent's value. The colours MUST follow the v2 "tricolore" record (design-system
+`screens-src/frankendesk/tokens/frankendesk-v2.css`): primary and link bleu France `#000091`, hover `#1212ff`,
+text `#161616`, muted `#666666`, hairline `#dddddd`, the DSFR status colours, focus `#0a76f6`; the manifest's
+`theming.primary_color` MUST be `#000091` and `background_color` `#F6F6F6`. Every radius MUST be `0`. The font
+stack MUST start with self-hosted Public Sans and MUST NOT name Marianne. The set MUST redirect the lasuite ramp
+steps the bundle reads, so the bridge resolves to the same colours.
 
 #### Scenario: The set carries every lasuite token
-
+@e2e exclude Static file check: tests/vitest/frankendeskTokenSet.spec.js reads the files
 - GIVEN `css/tokens/lasuite.css` and `css/tokens/frankendesk.css`
 - WHEN every custom property of the parent is looked up in the set
-- THEN each one MUST be declared there with the same value, except `--nldesign-font-family`
-- AND on a page with `frankendesk` active, each of those properties MUST resolve on `:root` to the
-  same colour or value as in the parent file
+- THEN each one MUST be declared there
+- AND each one that is not a colour, font family or radius MUST have the parent's value
 
-#### Scenario: The font stack is the one departure
-
+#### Scenario: The set wears the tricolore
+@e2e exclude Static file check: tests/vitest/frankendeskTokenSet.spec.js reads the files
 - GIVEN `frankendesk` is the active token set
-- WHEN `--nldesign-font-family` and `--nldesign-body-font-family` are resolved on `:root`
-- THEN both MUST start with `Inter`
-- AND neither MUST contain `Marianne`
+- WHEN the bundle bridge's colour mappings are resolved with the set loaded after it
+- THEN `--lasuite-color-brand-650` and `-550` MUST resolve to `#000091`
+- AND each bridge colour the set declares MUST resolve to the set's value, except the dark border
+
+#### Scenario: Public Sans, square corners
+@e2e exclude Static file check: tests/vitest/frankendeskTokenSet.spec.js reads the files
+- GIVEN `frankendesk` is the active token set
+- WHEN `--nldesign-font-family`, `--nldesign-body-font-family` and `--lasuite-font-family` are read
+- THEN each MUST start with `'Public Sans'` and none MUST contain `Marianne`
+- AND the override file MUST declare the 400, 500 and 700 faces from `css/fonts/`
+- AND every `--nldesign-border-radius*` token MUST be `0`
 
 ### Requirement: The renderer loads La Frankendesk as one self-contained file
 
@@ -191,3 +190,81 @@ set MUST ship `img/logos/frankendesk-emblem-grey.svg` for the login watermark.
 - WHEN its light values and its dark values are measured
 - THEN every text pair MUST clear 4.5:1 and the field edge and the button outline 3:1
 - AND both dark scopes MUST declare the same values
+
+### Requirement: La Frankendesk's emblem reads in both schemes
+The header MUST draw the set's emblem in the light scheme and its white variant (`img/logos/frankendesk-emblem-white.svg`)
+in both dark scopes, 34 by 30px. The shipped dark logo and dark emblem MUST draw no ink under 3:1 on the dark bar or
+page, other than the stitch drawn on the frames.
+
+#### Scenario: The dark bar draws the white emblem
+@e2e exclude Static file check: tests/vitest/frankendeskWorkplace.spec.js reads the sheet
+- GIVEN the system dark preference scope of `css/token-overrides/frankendesk.css`
+- WHEN `--frankendesk-workplace-emblem` is read
+- THEN it MUST name `frankendesk-emblem-white.svg`
+- AND both brand rules MUST draw it before `--nldesign-emblem-url`
+
+#### Scenario: The dark logo reads on dark
+@e2e exclude Static file check: tests/Unit/Service/ShippedDarkLogoTest.php and tests/vitest/frankendeskTokenSet.spec.js
+- GIVEN `img/logos/frankendesk-dark.svg`
+- WHEN its fills are measured on `#141414`, `#1e1e1e` and `#161616`
+- THEN each MUST reach 3:1
+
+### Requirement: La Frankendesk focuses with one ring
+With the `frankendesk` set active, every focused link, button and field MUST show no outline and one 2px ring in
+`--nldesign-focus-ring-color` (`#0a76f6` in light and dark) outside a 2px gap in the card colour.
+
+#### Scenario: The ring
+@e2e exclude Static file check: tests/vitest/frankendeskWorkplace.spec.js reads the sheet
+- GIVEN `css/token-overrides/frankendesk.css`
+- WHEN the `:focus-visible` rule is read
+- THEN its box-shadow MUST be `0 0 0 2px var(--frankendesk-workplace-card), 0 0 0 4px var(--nldesign-focus-ring-color, #0a76f6)`
+
+### Requirement: La Frankendesk's workplace layer wears the tricolore
+`css/token-overrides/frankendesk.css` MUST set the workplace roles to the v2 record in light and in both dark
+scopes, MUST draw the tricolore band (`--frankendesk-workplace-band`: the blue, the hairline and the red in three
+equal parts, 4px) over the top of the bar, the sign-in card, the navigation's foot and the apps menu's group
+divider, MUST draw the bar 68px with the row under the band, and MUST restate `--lasuite-font-family` with Public
+Sans first and without Marianne.
+
+#### Scenario: The bar opens with the band
+@e2e exclude Static file check: tests/vitest/frankendeskWorkplace.spec.js reads the sheet
+- GIVEN `css/token-overrides/frankendesk.css`
+- WHEN the `#header::after` rule is read
+- THEN it MUST draw `--frankendesk-workplace-band` from the bar's top edge, `--frankendesk-workplace-band-height` high
+- AND `--header-height` MUST be 68px with the bar padded by the band's height
+
+#### Scenario: The dark scheme follows the DSFR dark
+@e2e exclude Static file check: tests/vitest/frankendeskWorkplace.spec.js reads the sheet
+- GIVEN the system dark preference scope
+- WHEN the workplace roles are read
+- THEN the ground MUST be `#161616`, the card `#1e1e1e`, the link and button `#8585f6`
+- AND the button text `#000091` MUST reach 4.5:1 on the button
+
+#### Scenario: Other sets are unchanged
+@e2e exclude Static file check: only the frankendesk set loads this file
+- GIVEN any set other than `frankendesk`
+- WHEN a page loads
+- THEN none of these rules MUST apply
+
+### Requirement: La Frankendesk's top bar shows the emblem and the workplace name
+With the `frankendesk` set active, the brand block at the start of the top bar (thematiq's own and the apps'
+brand bar) MUST draw the set's emblem without the wordmark, 30px high, and the line above the app's name MUST
+be the theming name. The rules MUST be in `css/token-overrides/frankendesk.css`.
+
+#### Scenario: The logo is the emblem alone
+@e2e exclude Static file check: tests/vitest/frankendeskWorkplace.spec.js reads the sheet
+- GIVEN `css/token-overrides/frankendesk.css`
+- WHEN the brand block logo rules are read
+- THEN both `::before` rules MUST draw `--nldesign-emblem-url` 33px wide and 30px high
+
+#### Scenario: The caption is the theming name
+@e2e exclude Static file check: tests/vitest/frankendeskWorkplace.spec.js reads the sheet
+- GIVEN `css/token-overrides/frankendesk.css`
+- WHEN the sheet is read
+- THEN it MUST NOT set `--thematiq-brand-caption: slogan`
+
+#### Scenario: Other sets keep their brand block
+@e2e exclude Static file check: the rules are only in the frankendesk override file
+- GIVEN any set other than `frankendesk`
+- WHEN a page with the top bar loads
+- THEN its logo and caption MUST look as before
