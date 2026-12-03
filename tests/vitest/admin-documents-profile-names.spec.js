@@ -68,6 +68,18 @@ describe('What apps receive', () => {
 		expect(values.Footer).toBe('not set')
 	})
 
+	it('treats every generic family as the system font', async () => {
+		const values = await show(
+			{
+				heading: { family: 'fangsong', url: null },
+				body: { family: 'math', url: null },
+			},
+			[],
+		)
+		expect(values['Font headings']).toBe('System font')
+		expect(values['Font text']).toBe('System font')
+	})
+
 	it('keeps a real family, without its quotes, and joins the footer lines', async () => {
 		const values = await show(
 			{

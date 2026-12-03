@@ -66,6 +66,9 @@
 		'monospace',
 		'cursive',
 		'fantasy',
+		'math',
+		'emoji',
+		'fangsong',
 	]
 
 	/**
