@@ -250,7 +250,7 @@
 			"label": "Invert filter on a bright background",
 			"perScheme": true,
 			"note": "Bright mode inversion; NC theme dependent",
-			"description": "Filter for icons shown over a bright background, such as the top bar on a light background image. Nextcloud inverts them so they stay visible; another value can make the icons disappear.",
+			"description": "Filter for icons shown over a bright background, such as icons in the search dialog, and in the top bar of the workplace layout. Nextcloud inverts them so they stay visible; another value can make the icons disappear.",
 			"category": "Filters & Inversion"
 		},
 		"--background-invert-if-dark": {
@@ -398,7 +398,7 @@
 			"label": "Mobile breakpoint",
 			"advanced": true,
 			"note": "Mobile breakpoint (1024px); NC responsive design",
-			"description": "Window width below which Nextcloud uses its mobile layout. Not every part of Nextcloud reads this value, so after a change parts of the page can switch at different widths.",
+			"description": "Window width meant for switching to the mobile layout. Nextcloud's own mobile layout switches at a fixed width and does not read this value; changing it only affects apps or custom CSS that use it.",
 			"category": "Layout & Dimensions"
 		},
 		"--button-cancel-bg-color": {
@@ -813,7 +813,7 @@
 			"type": "color",
 			"label": "Text on the plain background",
 			"note": "Text on plain background; auto-calculated by Nextcloud",
-			"description": "Colour of text shown directly on the plain background colour, such as the greeting on the dashboard. Nextcloud picks it for contrast with that background; check the contrast after a change.",
+			"description": "Colour of text and icons drawn directly on the page background (colour or image), such as the top bar and the dashboard greeting. Nextcloud picks it for contrast with that background; check the contrast after a change.",
 			"category": "Main Background"
 		},
 		"--color-background-selection": {
@@ -1308,7 +1308,7 @@
 			"label": "Muted text default color",
 			"perScheme": true,
 			"note": "Default maxcontrast; auto-calculated by Nextcloud per theme",
-			"description": "Colour of muted text, such as hints and dates. Nextcloud picks it per theme for enough contrast; check the contrast after a change.",
+			"description": "Nextcloud's default for muted text, such as hints and dates. Muted text normally follows the set's muted text colour, so this value is rarely visible.",
 			"category": "Text Colors"
 		},
 		"--color-text-selection": {
@@ -2011,7 +2011,7 @@
 			"label": "Header menu item height",
 			"advanced": true,
 			"note": "Header menu item height; NC layout dependent",
-			"description": "Height of the entries in the menus of the top bar. Smaller entries are harder to click.",
+			"description": "Height meant for the entries in the menus of the top bar. Nextcloud's own top bar uses a fixed height and does not read this value; changing it only affects apps or custom CSS that use it.",
 			"category": "Layout & Dimensions"
 		},
 		"--height": {

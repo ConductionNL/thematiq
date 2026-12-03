@@ -91,7 +91,11 @@ class OverridesControllerDescriptionsTest extends TestCase {
 	 */
 	public function testDescriptionsAreWrittenForAdministrators(): void {
 		foreach (TokenRegistry::getSettableTokens() as $name => $meta) {
-			$this->assertDoesNotMatchRegularExpression(pattern: '/[`*_#]|\bNC\b|intentionally not overridden|NC-specific/', string: $meta['note'], message: $name);
+			$this->assertDoesNotMatchRegularExpression(
+				pattern: '/[`*_#]|\bNC\b|intentionally not overridden|NC-specific/',
+				string: $meta['note'],
+				message: $name
+			);
 			// Nextcloud's t() formats with vsprintf, so a bare % would break the text.
 			$this->assertStringNotContainsString(needle: '%', haystack: $meta['note'], message: $name);
 		}
