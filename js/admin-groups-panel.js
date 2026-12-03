@@ -32,6 +32,24 @@
 	}
 
 	/**
+	 * A translated string with a singular and a plural form, by Nextcloud's `n()`.
+	 *
+	 * @param {string} singular The English text for one, with %n.
+	 * @param {string} plural The English text for more, with %n.
+	 * @param {number} count The number that picks the form.
+	 * @param {object} [vars] The other placeholders.
+	 * @return {string} The text in the reader's language.
+	 */
+	function trn(singular, plural, count, vars) {
+		if (typeof window.n === 'function') {
+			return window.n('thematiq', singular, plural, count, vars, {
+				escape: false,
+			})
+		}
+		return tr(count === 1 ? singular : plural, vars).replace('%n', count)
+	}
+
+	/**
 	 * How many rows are delegated.
 	 *
 	 * @return {number} The count.
@@ -48,10 +66,12 @@
 	 * @return {string} The line.
 	 */
 	function line() {
-		return tr('{linked} groups linked, {delegated} with delegated choice', {
-			linked: rows.length,
-			delegated: delegated(),
-		})
+		return trn(
+			'%n group linked, {delegated} with delegated choice',
+			'%n groups linked, {delegated} with delegated choice',
+			rows.length,
+			{ delegated: delegated() },
+		)
 	}
 
 	/**

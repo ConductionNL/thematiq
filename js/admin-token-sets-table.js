@@ -39,6 +39,22 @@
 	}
 
 	/**
+	 * Translate a string with a singular and a plural form, by Nextcloud's `n()`.
+	 *
+	 * @param {string} singular The English text for one, with %n.
+	 * @param {string} plural The English text for more, with %n.
+	 * @param {number} count The number that picks the form.
+	 * @param {object} [vars] The other placeholders.
+	 * @return {string} The translation.
+	 */
+	function trn(singular, plural, count, vars) {
+		if (typeof window.n === 'function') {
+			return window.n('thematiq', singular, plural, count, vars)
+		}
+		return tr(count === 1 ? singular : plural, vars).replace('%n', count)
+	}
+
+	/**
 	 * Read an initial state of this app.
 	 *
 	 * @param {string} key The key.
@@ -364,9 +380,11 @@
 			var own = rows.filter(function (row) {
 				return row.custom
 			}).length
-			count.textContent = tr(
-				'{shown} of {total} token sets, of which {own} own sets. A set that does not set every token of its design system is marked as incomplete.',
-				{ shown: shown, total: rows.length, own: own },
+			count.textContent = trn(
+				'{shown} of {total} token sets, of which %n own set. A set that does not set every token of its design system is marked as incomplete.',
+				'{shown} of {total} token sets, of which %n own sets. A set that does not set every token of its design system is marked as incomplete.',
+				own,
+				{ shown: shown, total: rows.length },
 			)
 			footerCount.textContent = tr('{shown} of {total}', {
 				shown: shown,
