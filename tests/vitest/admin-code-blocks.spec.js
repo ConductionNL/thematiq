@@ -67,7 +67,7 @@ describe('code blocks on the Theming page', () => {
 			'color: var( --utrecht-code-block-color, var(--nl-code-block-color, var(--color-main-text)) )',
 		)
 		expect(rule).toContain(
-			'border: var(--nldesign-component-code-block-border-width, 1px) solid var(--nldesign-component-code-block-border-color, var(--color-border))',
+			'border: var(--nldesign-component-code-block-border-width, 1px) solid var( --nldesign-component-code-block-border-color, var(--color-border-dark, var(--color-border)) )',
 		)
 		expect(rule).toContain('--utrecht-code-block-font-family')
 		expect(rule).toContain('--utrecht-code-block-font-size')

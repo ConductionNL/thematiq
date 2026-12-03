@@ -914,14 +914,20 @@ be refused with the reason.
 
 ### Requirement: Code blocks follow the theme and the token set (REQ-ASET-110)
 Every code block on the Theming page (an occ command, a config.php line, a CSS or API example) MUST
-look the same on every panel and MUST NOT be drawn in the inverse of the page colours. Its background,
-text colour, font, line height, padding and corner radius MUST come from the active token set's
-code-block tokens (`--utrecht-code-block-*`, then `--nl-code-block-*`) when the set declares them,
-and its border from `--nldesign-component-code-block-border-color` and
-`--nldesign-component-code-block-border-width`, which neither standard has. Without them it MUST
-follow Nextcloud's theme: `--color-background-dark` (a step darker than the page in light, a step
-lighter in dark), `--color-main-text` and `--color-border`. A long command MUST wrap at its spaces,
-scroll rather than split a word, and show a focus outline when it takes keyboard focus.
+look the same on every panel and MUST NOT be drawn in the inverse of the page colours. When the
+active token set declares them, each property MUST come from these tokens, the first one declared:
+background `--utrecht-code-block-background-color`, `--nl-code-block-background-color`; text colour
+`--utrecht-code-block-color`, `--nl-code-block-color`; font family, font size and line height
+`--utrecht-code-block-font-family` / `-font-size` / `-line-height`, then the same `--nl-code-block-*`
+names; padding `--utrecht-code-block-padding-{block,inline}-{start,end}`, then
+`--nl-code-block-padding-{block,inline}`; font weight only `--utrecht-code-block-font-weight`; corner
+radius only `--nl-code-block-border-radius`; border width and colour only
+`--nldesign-component-code-block-border-width` and `--nldesign-component-code-block-border-color`,
+which neither standard has. Without them it MUST follow Nextcloud's theme: `--color-background-dark`
+(a step darker than the page in light, a step lighter in dark), `--color-main-text`, a 1px border in
+`--color-border-dark` (then `--color-border`) and `--border-radius-small`. A long command MUST wrap
+softly where the browser may break a line, scroll a run it cannot break, and show a focus outline
+when it takes keyboard focus.
 
 #### Scenario: No code-block tokens in the set
 @e2e exclude a computed colour, proved by tests/vitest/admin-code-blocks.spec.js against the stylesheet and a static harness with Nextcloud's server.css

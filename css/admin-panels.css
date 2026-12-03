@@ -1368,7 +1368,10 @@ html[data-thematiq-open-panel]
 			var(--nl-code-block-padding-inline, 12px)
 		);
 	border: var(--nldesign-component-code-block-border-width, 1px) solid
-		var(--nldesign-component-code-block-border-color, var(--color-border));
+		var(
+			--nldesign-component-code-block-border-color,
+			var(--color-border-dark, var(--color-border))
+		);
 	border-radius: var(--nl-code-block-border-radius, var(--border-radius-small));
 	background-color: var(
 		--utrecht-code-block-background-color,
@@ -1391,8 +1394,9 @@ html[data-thematiq-open-panel]
 		--utrecht-code-block-line-height,
 		var(--nl-code-block-line-height, 1.5)
 	);
-	/* A command breaks only at its spaces; a word wider than the card scrolls
-	   rather than splitting, so what is copied from the screen stays right. */
+	/* A long command wraps where the browser may break a line (a space, a
+	   hyphen); a run without one scrolls. The wrap is soft, so a copy stays
+	   one line. */
 	overflow-x: auto;
 	white-space: pre-wrap;
 }
