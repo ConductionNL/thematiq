@@ -365,7 +365,9 @@
      chips and count badges         round (12px on a 24px chip)
      cards, tiles, the app menu     8px with a 1px hairline
      dashboard widgets, KPI tiles,
-     the case and company header    0     (square; a 4px top line)
+     the case and company header,
+     the library's cards, panels
+     and tabs (3 Dec review)        0     (square; a 4px top line)
      the app navigation and its
      entries, the content area      0     (flush, no floating page)
      avatars                        round
@@ -389,6 +391,15 @@
 
 	/* The case, company and contact header card on a detail page: square. */
 	--cn-detail-header-card-radius: 0px;
+
+	/* The library's cards, panels and tabs: square (Ruben's KVK-movie review,
+	   3 Dec 2026: widget cards, the case tabs and their panels, case cards and
+	   the "Wat nu?" card stayed rounded). nextcloud-vue reads these two tokens
+	   (#2764) and falls back to Nextcloud's radii, which stay 8px above for
+	   core's own panels. One widget placement still rounds itself through
+	   --cn-widget-radius. */
+	--cn-surface-radius: 0px;
+	--cn-tab-radius: 0px;
 
 	/* The headings: the set's heading face, weight and colour (below). The
 	   bridge to the NL Design heading sheet (utrecht-bridge.css) derives each
