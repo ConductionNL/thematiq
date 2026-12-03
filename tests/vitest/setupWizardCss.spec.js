@@ -1,0 +1,36 @@
+/**
+ * The setup wizard's stylesheet (src/setupWizard.css): the rules that fix how the steps look without
+ * a house style, read straight from the file.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * @spec openspec/specs/first-time-setup/spec.md
+ */
+
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { describe, expect, it } from 'vitest'
+
+const CSS = readFileSync(fileURLToPath(new URL('../../src/setupWizard.css', import.meta.url)), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+
+/**
+ * The declarations of the rule with exactly this selector, joined.
+ *
+ * @param {string} selector The selector as written.
+ * @return {string} The declarations, '' when there is no such rule.
+ */
+function rule(selector) {
+	return CSS.split('}')
+		.map((block) => block.split('{'))
+		.filter(([head]) => head !== undefined && head.split(',').map((part) => part.trim()).includes(selector))
+		.map(([, body]) => body.trim())
+		.join(' ')
+}
+
+describe('the setup wizard stylesheet', () => {
+	it('draws the done step\'s checks in the solid success green, which a house style maps to its own (#2486)', () => {
+		expect(rule('.tq-setup__part--ok .tq-setup__icon')).toContain('color: var(--color-element-success, var(--color-success))')
+		expect(rule('.tq-setup__applied .tq-setup__icon')).toContain('color: var(--color-element-success, var(--color-success))')
+	})
+})
