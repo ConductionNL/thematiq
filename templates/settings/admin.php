@@ -2471,9 +2471,17 @@ if ($_['mockUi'] === true) {
 						</div>
 					<?php endif; ?>
 					<p class="thematiq-groups-panel__text"><?php p($l->t('The environment belongs to the server, not to the database. That is why it sits in config.php and you can only read it here. A database copied from production to test thus keeps the label test.')); ?></p>
-					<h3 class="thematiq-brands-panel__subtitle"><?php p($l->t('If no environment is set')); ?></h3>
+					<?php if ($_['environment'] !== ''): ?>
+						<h3 class="thematiq-brands-panel__subtitle"><?php p($l->t('Change the environment')); ?></h3>
+					<?php else: ?>
+						<h3 class="thematiq-brands-panel__subtitle"><?php p($l->t('If no environment is set')); ?></h3>
+					<?php endif; ?>
 					<div class="thematiq-environment-panel__box">
-						<p class="thematiq-groups-panel__text"><?php p($l->t('No environment is set, so no page is marked. Set the environment in config.php with:')); ?></p>
+						<?php if ($_['environment'] !== ''): ?>
+							<p class="thematiq-groups-panel__text"><?php p($l->t('To change the environment, set it in config.php with:')); ?></p>
+						<?php else: ?>
+							<p class="thematiq-groups-panel__text"><?php p($l->t('No environment is set, so no page is marked. Set the environment in config.php with:')); ?></p>
+						<?php endif; ?>
 						<code class="thematiq-log-panel__code"><?php p($_['environmentCommand']); ?></code>
 					</div>
 					<p class="thematiq-groups-panel__text"><?php p($l->t('Or directly in config.php, for example from your Helm values or deployment scripts:')); ?></p>

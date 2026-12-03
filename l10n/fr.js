@@ -2487,7 +2487,9 @@ OC.L10N.register(
         "Some of these are set by the administrator.": "Some of these are set by the administrator.",
         "Light tint with a straight rail": "Light tint with a straight rail",
         "Use a width from {min} to {max} pixels.": "Use a width from {min} to {max} pixels.",
-        "The slogan line at the foot of the login page. Off: the login page shows it.": "The slogan line at the foot of the login page. Off: the login page shows it."
+        "The slogan line at the foot of the login page. Off: the login page shows it.": "The slogan line at the foot of the login page. Off: the login page shows it.",
+        "Change the environment": "Change the environment",
+        "To change the environment, set it in config.php with:": "To change the environment, set it in config.php with:"
     },
     "nplurals=2; plural=(n != 1);"
 )
