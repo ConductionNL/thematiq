@@ -33,6 +33,41 @@
 	color: inherit;
 }
 
+/*
+ * On a page with Nextcloud's header bar the hanging tab lay over the centred
+ * search field (#2583). There the marker is a bar of its own above the header
+ * and the page moves down by its height, so it covers no control whatever the
+ * header holds. Moving the body, not the header: Nextcloud and the apps place
+ * the content, the menus and the modals from `--header-height`, and the
+ * transform makes the body their containing block, so they all move with it.
+ * The sign-in page has no header bar and keeps the tab.
+ */
+body:is(#body-user, #body-settings, #body-public):not(.layout-base):has(
+		> .thematiq-env-marker
+	) {
+	--thematiq-env-marker-height: 22px;
+
+	top: var(--thematiq-env-marker-height);
+	height: calc(
+		100vh - env(safe-area-inset-bottom) - var(--thematiq-env-marker-height)
+	);
+	transform: translateY(0);
+}
+
+body:is(#body-user, #body-settings, #body-public):not(.layout-base)
+	> .thematiq-env-marker {
+	top: calc(-1 * var(--thematiq-env-marker-height));
+	height: var(--thematiq-env-marker-height);
+	align-items: center;
+}
+
+body:is(#body-user, #body-settings, #body-public):not(.layout-base)
+	> .thematiq-env-marker
+	.thematiq-env-marker__label {
+	margin-top: 0;
+	line-height: var(--thematiq-env-marker-height);
+}
+
 .thematiq-env-marker--development {
 	background-color: #5b2a86;
 	color: #ffffff;
