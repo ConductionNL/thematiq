@@ -1,0 +1,193 @@
+/**
+ * @vitest-environment jsdom
+ *
+ * The navigation width of Layout and options (js/admin-layout-panel.js): an
+ * out-of-range width is marked invalid with a message tied to the field, and
+ * neither Save nor the overview card sends it.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * @spec openspec/specs/workplace-layout/spec.md#requirement-the-navigation-width-is-an-admin-option
+ */
+
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+const page = `
+	<select id="nldesign-token-set-select"><option value="nextcloud" selected>Nextcloud</option></select>
+	<div class="thematiq-layout-card">
+		<div class="nldesign-option" id="card-width"></div>
+	</div>
+	<section class="thematiq-panel" data-thematiq-panel="layout">
+		<form>
+			<select id="thematiq-workplace-layout"><option value="">Follow</option><option value="light">Light</option></select>
+			<div class="nldesign-option" id="panel-width">
+				<label for="thematiq-navigation-width-input">Navigation width in pixels</label>
+				<input type="number" id="thematiq-navigation-width-input" min="200" max="480" step="1" value="">
+				<p class="settings-hint">The width of the app navigation.</p>
+			</div>
+			<span class="thematiq-layout-panel__website"></span>
+			<a class="thematiq-layout-panel__website-link"></a>
+			<span class="thematiq-layout-panel__dark-version" hidden></span>
+		</form>
+		<aside class="thematiq-panel__aside">
+			<span class="thematiq-panel__count"></span>
+			<span class="thematiq-layout-panel__summary"></span>
+			<div class="thematiq-layout-panel__changes"></div>
+		</aside>
+	</section>`
+
+let registered = null
+let saved = null
+// The module's document listeners, removed after each test so no copy lingers.
+let listeners = []
+
+async function open() {
+	document.body.innerHTML = page
+	window.OCP = {
+		InitialState: {
+			loadState: (app, key, fallback) =>
+				key === 'tokenSets'
+					? [{ id: 'nextcloud', name: 'Nextcloud (Base)', layout: {} }]
+					: fallback,
+		},
+	}
+	vi.stubGlobal(
+		'fetch',
+		vi.fn(() => Promise.resolve({ ok: true, text: () => Promise.resolve('') })),
+	)
+	const original = document.addEventListener.bind(document)
+	vi.spyOn(document, 'addEventListener').mockImplementation(
+		(type, listener, options) => {
+			listeners.push([type, listener, options])
+			original(type, listener, options)
+		},
+	)
+	vi.resetModules()
+	await import('../../js/admin-layout-panel.js?t=' + Math.random())
+	document.addEventListener.mockRestore()
+	registered.onOpen()
+	// admin.js's own save handler, which Save hands each choice to.
+	saved = vi.fn()
+	field().addEventListener('change', saved)
+}
+
+const field = () => document.getElementById('thematiq-navigation-width-input')
+const error = () => document.getElementById('thematiq-navigation-width-error')
+
+function type(value) {
+	field().value = value
+	field().dispatchEvent(new Event('input', { bubbles: true }))
+	field().dispatchEvent(new Event('change', { bubbles: true }))
+}
+
+function saveButton() {
+	return registered.actions()[1]
+}
+
+describe('TqLayout navigation width', () => {
+	beforeEach(() => {
+		registered = null
+		window.OC = { linkTo: (app, path) => '/apps/' + app + '/' + path }
+		window.ThematiqPanels = {
+			register: (hash, config) => {
+				registered = config
+			},
+		}
+	})
+
+	afterEach(() => {
+		document.body.innerHTML = ''
+		delete window.OC
+		delete window.OCP
+		delete window.ThematiqPanels
+		listeners.forEach(([type, listener, options]) =>
+			document.removeEventListener(type, listener, options),
+		)
+		listeners = []
+		vi.unstubAllGlobals()
+	})
+
+	it('marks an out-of-range width invalid with a message tied to the field', async () => {
+		await open()
+		type('100')
+		expect(field().getAttribute('aria-invalid')).toBe('true')
+		expect(error().hidden).toBe(false)
+		expect(error().textContent).toBe('Use a width from 200 to 480 pixels.')
+		expect(field().getAttribute('aria-describedby')).toBe(
+			'thematiq-navigation-width-error',
+		)
+		expect(field().nextElementSibling).toBe(error())
+	})
+
+	it('clears the error as soon as the width is fine again', async () => {
+		await open()
+		type('100')
+		field().value = '300'
+		field().dispatchEvent(new Event('input', { bubbles: true }))
+		expect(field().hasAttribute('aria-invalid')).toBe(false)
+		expect(field().hasAttribute('aria-describedby')).toBe(false)
+		expect(error().hidden).toBe(true)
+	})
+
+	it('accepts an empty width, which follows the theme', async () => {
+		await open()
+		type('')
+		expect(field().hasAttribute('aria-invalid')).toBe(false)
+	})
+
+	it('refuses a width that is not a whole number or above the maximum', async () => {
+		await open()
+		type('250.5')
+		expect(field().getAttribute('aria-invalid')).toBe('true')
+		type('481')
+		expect(field().getAttribute('aria-invalid')).toBe('true')
+		type('480')
+		expect(field().hasAttribute('aria-invalid')).toBe(false)
+	})
+
+	it('Save keeps an invalid width, points to the field and sends nothing', async () => {
+		await open()
+		const button = saveButton()
+		type('100')
+		expect(button.disabled).toBe(false)
+		button.click()
+		expect(saved).not.toHaveBeenCalled()
+		expect(document.activeElement).toBe(field())
+		expect(
+			document.querySelectorAll('.thematiq-layout-panel__change'),
+		).toHaveLength(1)
+	})
+
+	it('Save sends a valid width and empties the list', async () => {
+		await open()
+		const button = saveButton()
+		type('300')
+		button.click()
+		expect(saved).toHaveBeenCalledTimes(1)
+		expect(
+			document.querySelectorAll('.thematiq-layout-panel__change'),
+		).toHaveLength(0)
+	})
+
+	it('stops an invalid width on the overview card before its save handler', async () => {
+		await open()
+		document.getElementById('card-width').appendChild(field())
+		type('90')
+		expect(saved).not.toHaveBeenCalled()
+		expect(field().getAttribute('aria-invalid')).toBe('true')
+		type('250')
+		expect(saved).toHaveBeenCalledTimes(1)
+	})
+
+	it('keeps other descriptions of the field', async () => {
+		await open()
+		field().setAttribute('aria-describedby', 'width-hint')
+		type('100')
+		expect(field().getAttribute('aria-describedby')).toBe(
+			'thematiq-navigation-width-error width-hint',
+		)
+		type('300')
+		expect(field().getAttribute('aria-describedby')).toBe('width-hint')
+	})
+})

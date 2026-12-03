@@ -74,6 +74,9 @@
 	var releasing = false
 	// The Save button of the open panel, or null.
 	var saveButton = null
+	// The navigation width field, and the message under it while it is invalid.
+	var WIDTH_ID = 'thematiq-navigation-width-input'
+	var WIDTH_ERROR_ID = 'thematiq-navigation-width-error'
 
 	/**
 	 * A translated string of the app, with `{name}` placeholders filled. Not
@@ -178,6 +181,77 @@
 							choice: words(control, theme),
 						})
 		})
+	}
+
+	/**
+	 * What is wrong with the navigation width: empty follows the theme, else a
+	 * whole number within the field's min and max is what the server accepts.
+	 *
+	 * @param {HTMLInputElement} control The width field.
+	 * @return {string} The message, or '' when the width is fine.
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-navigation-width-is-an-admin-option
+	 */
+	function widthProblem(control) {
+		var min = Number(control.getAttribute('min') || 200)
+		var max = Number(control.getAttribute('max') || 480)
+		var value = String(control.value).trim()
+		var badInput = control.validity !== undefined && control.validity.badInput
+		if (value === '' && badInput !== true) {
+			return ''
+		}
+		var width = Number(value)
+		if (
+			badInput === true
+			|| !/^\d+$/.test(value)
+			|| width < min
+			|| width > max
+		) {
+			return tr('Use a width from {min} to {max} pixels.', {
+				min: min,
+				max: max,
+			})
+		}
+		return ''
+	}
+
+	/**
+	 * Mark the navigation width field invalid, with its message under it and
+	 * tied to it, or clear that again.
+	 *
+	 * @return {boolean} Whether the width is fine.
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-navigation-width-is-an-admin-option
+	 */
+	function checkWidth() {
+		var control = document.getElementById(WIDTH_ID)
+		if (control === null) {
+			return true
+		}
+		var problem = widthProblem(control)
+		var error = document.getElementById(WIDTH_ERROR_ID)
+		if (error === null) {
+			error = el('p', 'thematiq-field-error')
+			error.id = WIDTH_ERROR_ID
+		}
+		control.insertAdjacentElement('afterend', error)
+		error.textContent = problem
+		error.hidden = problem === ''
+		var described = (control.getAttribute('aria-describedby') || '')
+			.split(/\s+/)
+			.filter(function (id) {
+				return id !== '' && id !== WIDTH_ERROR_ID
+			})
+		if (problem !== '') {
+			control.setAttribute('aria-invalid', 'true')
+			described.unshift(WIDTH_ERROR_ID)
+		} else {
+			control.removeAttribute('aria-invalid')
+		}
+		if (described.length > 0) {
+			control.setAttribute('aria-describedby', described.join(' '))
+		} else {
+			control.removeAttribute('aria-describedby')
+		}
+		return problem === ''
 	}
 
 	/**
@@ -330,6 +404,16 @@
 	 */
 	function hold(event) {
 		var control = event.target
+		// An invalid width never reaches the save handler, on the card or in the panel.
+		if (
+			control instanceof HTMLElement
+			&& control.id === WIDTH_ID
+			&& checkWidth() === false
+			&& control.closest('[data-thematiq-panel="layout"]') === null
+		) {
+			event.stopPropagation()
+			return
+		}
 		if (
 			releasing === true
 			|| !(control instanceof HTMLElement)
@@ -356,6 +440,11 @@
 	 * @spec openspec/specs/admin-settings/spec.md#requirement-layout-and-options-wait-for-save-req-aset-105
 	 */
 	function save() {
+		// One request carries every layout option, so an invalid width holds them all.
+		if (checkWidth() === false) {
+			document.getElementById(WIDTH_ID).focus()
+			return
+		}
 		var optionIds = OPTIONS.map(function (option) {
 			return option.id
 		})
@@ -403,6 +492,7 @@
 			}
 		})
 		session = {}
+		checkWidth()
 		drawSession()
 	}
 
@@ -1071,6 +1161,16 @@
 	wireCreateSwitches()
 	snapshot()
 	document.addEventListener('change', hold, true)
+	// Once marked, the width's message follows the typing, so it clears as soon as the width is fine.
+	document.addEventListener('input', function (event) {
+		if (
+			event.target instanceof HTMLElement
+			&& event.target.id === WIDTH_ID
+			&& event.target.getAttribute('aria-invalid') === 'true'
+		) {
+			checkWidth()
+		}
+	})
 	document.addEventListener('thematiq:theme-applied', function () {
 		sayWhatTheThemeSays()
 		drawWebsite()

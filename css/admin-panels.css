@@ -278,6 +278,22 @@ html[data-thematiq-open-panel]
 	font-weight: 600;
 }
 
+/* The navigation width out of range, on the Layout card and in its panel. */
+#nldesign-settings #thematiq-navigation-width-input[aria-invalid='true'] {
+	border-color: var(--color-error);
+}
+
+#nldesign-settings .thematiq-field-error {
+	margin: 4px 0 0;
+	color: var(--color-error-text, var(--color-error));
+	font-size: 13px;
+	line-height: 1.45;
+}
+
+#nldesign-settings .thematiq-field-error[hidden] {
+	display: none;
+}
+
 #nldesign-settings .thematiq-panel .thematiq-panel__fact-label {
 	font-size: 15px;
 	font-weight: 600;
