@@ -20,7 +20,7 @@ const CARD = `
 		<span class="thematiq-version-card__state">-</span>
 		<span class="thematiq-version-card__detail"></span>
 		<button type="button" class="thematiq-version-card__setup">Set up again</button>
-		<button type="button" class="thematiq-version-card__walkthrough" aria-describedby="thematiq-version-card-walkthrough-note">Apps menu walkthrough</button>
+		<button type="button" class="thematiq-version-card__walkthrough">Apps menu walkthrough</button>
 		<p class="thematiq-version-card__walkthrough-note" id="thematiq-version-card-walkthrough-note" hidden>Not available</p>
 		<p class="thematiq-version-card__locked" hidden>Managed</p>
 	</section>`
@@ -110,22 +110,31 @@ describe('the version card detail', () => {
 		).toBe('Token set Rijkshuisstijl, version 18.0.1')
 	})
 
-	it('disables "Apps menu walkthrough" with the reason when the page has no apps menu (#2513)', async () => {
+	it('marks "Apps menu walkthrough" unavailable with the reason when the page has no apps menu (#2513)', async () => {
 		await load()
 		const button = document.querySelector('.thematiq-version-card__walkthrough')
 		const note = document.querySelector(
 			'.thematiq-version-card__walkthrough-note',
 		)
-		expect(button.disabled).toBe(true)
+		// aria-disabled, not disabled: still reachable by keyboard, and it announces why.
+		expect(button.disabled).toBe(false)
+		expect(button.getAttribute('aria-disabled')).toBe('true')
 		expect(note.hidden).toBe(false)
 		expect(button.getAttribute('aria-describedby')).toBe(note.id)
+
+		// A press does nothing, even when a replay turns up later without the card noticing.
+		window.thematiqAppMenuReplay = vi.fn()
+		button.click()
+		expect(window.thematiqAppMenuReplay).not.toHaveBeenCalled()
+		delete window.thematiqAppMenuReplay
 	})
 
-	it('enables it and replays the tour when the apps menu is there (#2513)', async () => {
+	it('offers it without the note when the apps menu is there, and replays the tour (#2513)', async () => {
 		window.thematiqAppMenuReplay = vi.fn()
 		await load()
 		const button = document.querySelector('.thematiq-version-card__walkthrough')
-		expect(button.disabled).toBe(false)
+		expect(button.hasAttribute('aria-disabled')).toBe(false)
+		expect(button.hasAttribute('aria-describedby')).toBe(false)
 		expect(
 			document.querySelector('.thematiq-version-card__walkthrough-note')
 				.hidden,

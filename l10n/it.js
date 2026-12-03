@@ -2500,7 +2500,7 @@ OC.L10N.register(
         "Not applied: {parts}.": "Not applied: {parts}.",
         "Token set {set}, version {version}, applied": "Token set {set}, version {version}, applied",
         "Token set {set}, version {version}": "Token set {set}, version {version}",
-        "Not available: the Thematiq apps menu shows only with the workplace top bar. Choose the light Workplace layout and the Workplace top bar style on the Layout tab.": "Not available: the Thematiq apps menu shows only with the workplace top bar. Choose the light Workplace layout and the Workplace top bar style on the Layout tab."
+        "Not available: the Thematiq apps menu shows only with the workplace top bar. On the Layout tab, choose \"Workplace layout: Light top bar\" and \"Top bar style: Workplace, with your name and role\".": "Not available: the Thematiq apps menu shows only with the workplace top bar. On the Layout tab, choose \"Workplace layout: Light top bar\" and \"Top bar style: Workplace, with your name and role\"."
     },
     "nplurals=2; plural=(n != 1);"
 )

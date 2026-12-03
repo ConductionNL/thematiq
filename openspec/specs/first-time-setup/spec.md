@@ -369,7 +369,8 @@ the wizard at the welcome step, filled with the stored choices, and change nothi
 rerun with Later MUST leave setup done. Applying a rerun MUST store `setup.completed` again with the new
 administrator and time. "Apps menu walkthrough" MUST open the apps menu and start the walkthrough at its
 first step; when the page has no apps menu, because the active set does not use the workplace top bar,
-it MUST be disabled with a note saying why and where the workplace top bar is turned on. "Help us:
+it MUST be marked unavailable (`aria-disabled`, still reachable by keyboard, a press does nothing) and
+described by a note saying why and which Layout options turn the workplace top bar on. "Help us:
 suggest an idea" MUST be a link to the forge's feature-request form, opened in a new tab (nextcloud-vue's
 shell links there too since its in-product suggest-a-feature modal was removed). Under a configuration
 source Set up again MUST be disabled with the note who manages the house style.
@@ -389,10 +390,10 @@ Board: TqSetupAgain.
 - THEN the version card MUST read "Completed by admin on" followed by the date and time
 
 #### Scenario: No apps menu disables the walkthrough button
-@e2e exclude needs the shared instance's active set switched to one without the workplace top bar; proven by tests/vitest/adminVersionCardDetail.spec.js (the button is disabled with the note when the page has no apps menu)
+@e2e exclude needs the shared instance's active set switched to one without the workplace top bar; proven by tests/vitest/adminVersionCardDetail.spec.js (the button is marked unavailable with the note when the page has no apps menu)
 - GIVEN the active token set does not use the workplace top bar, so the page loads no apps menu
 - WHEN an administrator opens the Theming settings page
-- THEN "Apps menu walkthrough" MUST be disabled, with the note why next to it
+- THEN "Apps menu walkthrough" MUST be marked unavailable and described by the note why
 
 #### Scenario: Theme as code disables the button
 @e2e exclude needs config.php; proven by tests/vitest/adminVersionCard.spec.js (the button is disabled with the source note under a configuration source)

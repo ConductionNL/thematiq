@@ -204,7 +204,8 @@
 
 	/**
 	 * Enable "Apps menu walkthrough" only when the apps menu is on the page to replay it: a set without
-	 * the workplace top bar loads no apps menu, so the button is disabled with the note why.
+	 * the workplace top bar loads no apps menu, so the button is marked unavailable with the note why.
+	 * aria-disabled rather than disabled: the button stays reachable by keyboard and announces the note.
 	 *
 	 * @param {Element} card The version card.
 	 * @param {HTMLButtonElement} walkthrough The button.
@@ -213,10 +214,18 @@
 	 */
 	function offerWalkthrough(card, walkthrough) {
 		var ready = typeof win.thematiqAppMenuReplay === 'function'
-		walkthrough.disabled = !ready
 		var note = card.querySelector('.thematiq-version-card__walkthrough-note')
 		if (note !== null) {
 			note.hidden = ready
+		}
+		if (ready) {
+			walkthrough.removeAttribute('aria-disabled')
+			walkthrough.removeAttribute('aria-describedby')
+			return
+		}
+		walkthrough.setAttribute('aria-disabled', 'true')
+		if (note !== null) {
+			walkthrough.setAttribute('aria-describedby', note.id)
 		}
 	}
 
@@ -235,7 +244,8 @@
 		var status = null
 		setup.disabled = true
 		walkthrough.addEventListener('click', function () {
-			if (typeof win.thematiqAppMenuReplay === 'function') {
+			// Unavailable: a no-op, the note says why.
+			if (walkthrough.getAttribute('aria-disabled') !== 'true' && typeof win.thematiqAppMenuReplay === 'function') {
 				win.thematiqAppMenuReplay()
 			}
 		})
