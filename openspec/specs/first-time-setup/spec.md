@@ -270,7 +270,7 @@ Board: TqSetupLoginPage.
 
 ### Requirement: The apps menu step is one switch (REQ-TQFS-010)
 
-The apps menu step MUST have one switch, "Use the thematiq apps menu", on by default, and MUST NOT offer
+The apps menu step MUST have one switch, "Use the Thematiq apps menu", on by default, and MUST NOT offer
 a choice between a Workplace and a Classic style. On MUST mean thematiq's workplace apps menu: Apply MUST
 store the administrator's `menu.style` default workplace. Off MUST mean Nextcloud's own menu: Apply MUST
 store the administrator's `menu.style` default classic and no other `menu.<key>` default. While the
@@ -292,7 +292,7 @@ Board: TqSetupAppMenu, without its Style row (Ruben, 27 November 2026).
 #### Scenario: The step offers no style choice
 @e2e exclude the absence of a control on a step; proven by tests/vitest/setupWizard.spec.js (the apps menu step has one switch and no Style choice)
 - GIVEN the apps menu step is open
-- THEN it MUST show the switch "Use the thematiq apps menu"
+- THEN it MUST show the switch "Use the Thematiq apps menu"
 - AND it MUST NOT offer Workplace or Classic
 
 #### Scenario: The menu defaults reach everyone
@@ -303,14 +303,14 @@ Board: TqSetupAppMenu, without its Style row (Ruben, 27 November 2026).
 
 #### Scenario: Turning the menu on brings the workplace top bar
 - GIVEN the administrator chose a house style that does not draw the workplace top bar
-- WHEN they keep "Use the thematiq apps menu" on and press Apply
+- WHEN they keep "Use the Thematiq apps menu" on and press Apply
 - THEN `workplace_layout` MUST be light and `header_style` MUST be workplace
 - AND a user who is not an administrator MUST see the workplace top bar with the workplace apps menu
 
 #### Scenario: The menu off keeps Nextcloud's own menu
 @e2e exclude switching everyone to the classic style is proven against the shared instance by apps-menu-settings; the stored default by tests/Unit/Controller/SetupControllerTest.php (testTheMenuSwitchStoresTheStyle)
 - GIVEN the apps menu step is open and the active `header_style` is `nextcloud`
-- WHEN the administrator turns "Use the thematiq apps menu" off and presses Apply
+- WHEN the administrator turns "Use the Thematiq apps menu" off and presses Apply
 - THEN the administrator's `menu.style` default MUST be classic
 - AND `header_style` MUST still be `nextcloud`
 - AND no column, row or show default MUST be stored

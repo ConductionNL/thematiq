@@ -407,7 +407,7 @@ export const SetupWizard = {
 				]),
 				h('p', { class: 'tq-setup__info' }, [
 					svgIcon(mdiInformationOutline),
-					h('span', t(APP_ID, 'Only administrators see this screen. Later closes it; it comes back on the next page you open, until you finish or skip. A Nextcloud that thematiq already set up does not see this.')),
+					h('span', t(APP_ID, 'Only administrators see this screen. Later closes it; it comes back on the next page you open, until you finish or skip. A Nextcloud that Thematiq already set up does not see this.')),
 				]),
 			])
 		},
@@ -523,7 +523,7 @@ export const SetupWizard = {
 			const needed = confirmationNeeded(this.state.choices.tokenSet, this.state.licences)
 			const message = this.state.uploadMessage
 			return h('div', { class: 'tq-setup__step' }, [
-				h('p', t(APP_ID, 'A house style is a token set: colours, fonts, corners and spacing in one file. Choose your organisation\'s set. You use another government\'s set only with its permission; thematiq asks for it in the next step.')),
+				h('p', t(APP_ID, 'A house style is a token set: colours, fonts, corners and spacing in one file. Choose your organisation\'s set. You use another government\'s set only with its permission; Thematiq asks for it here when you choose such a set.')),
 				h('strong', { class: 'tq-setup__label' }, t(APP_ID, 'Token set')),
 				this.state.setsLoaded
 					? this.setCards()
@@ -583,7 +583,7 @@ export const SetupWizard = {
 					label: t(APP_ID, 'Keep the Nextcloud theme in line with the set'),
 					checked: choices.nextcloudThemeFollows,
 					onChange: (on) => { choices.nextcloudThemeFollows = on },
-					hint: t(APP_ID, 'Also on the next change of set. Off: thematiq leaves the Nextcloud theme alone.'),
+					hint: t(APP_ID, 'Also on the next change of set. Off: Thematiq leaves the Nextcloud theme alone.'),
 				}),
 				h('div', { class: 'tq-setup__cells tq-setup__cells--four' }, [
 					cell(t(APP_ID, 'Primary colour'), swatch(theming.primary_color), theming.primary_color || '-', [nowLine(now('--color-primary'))]),
@@ -674,13 +674,13 @@ export const SetupWizard = {
 				...extra,
 			})
 			return h('div', { class: 'tq-setup__step' }, [
-				h('p', t(APP_ID, 'The thematiq apps menu replaces the standard menu: apps with a title and payoff, pinning to the top bar, Create and an order of their own for each person. This is the default for everyone; afterwards everyone changes their own order and pinned apps.')),
+				h('p', t(APP_ID, 'The Thematiq apps menu replaces the standard menu: apps with a title and payoff, pinning to the top bar, Create and an order of their own for each person. This is the default for everyone; afterwards everyone changes their own order and pinned apps.')),
 				switchCard({
 					id: 'tq-setup-menu',
-					label: t(APP_ID, 'Use the thematiq apps menu'),
+					label: t(APP_ID, 'Use the Thematiq apps menu'),
 					checked: menu.enabled,
 					onChange: (on) => { menu.enabled = on },
-					hint: t(APP_ID, 'On or off, there is no other choice. Off: Nextcloud keeps its own menu, the rest of the house style stays.'),
+					hint: t(APP_ID, 'On: the Thematiq apps menu, with the settings below. Off: Nextcloud keeps its own menu, the rest of the house style stays.'),
 				}),
 				menu.enabled
 					? h('div', { class: 'tq-setup__menu' }, [

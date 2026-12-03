@@ -115,6 +115,26 @@ describe('the setup wizard steps', () => {
 		expect(withClass(set, 'tq-setup__swatches')).toHaveLength(1)
 	})
 
+	it('writes Thematiq one way, asks for permission on this step, and hints only On and Off (#2495)', async () => {
+		const { readFileSync } = await import('node:fs')
+		const source = readFileSync(process.cwd() + '/src/setupWizard.js', 'utf8')
+		const strings = [...source.matchAll(/t\(APP_ID, '((?:[^'\\]|\\.)*)'/g)].map((match) => match[1])
+		expect(strings.length).toBeGreaterThan(50)
+		expect(strings.filter((text) => /\bthematiq\b/.test(text))).toEqual([])
+
+		const nl = JSON.parse(readFileSync(process.cwd() + '/l10n/nl.json', 'utf8')).translations
+		const dutch = strings.map((text) => nl[text.replace(/\\'/g, '\'')]).filter(Boolean)
+		expect(dutch.filter((text) => /\bthematiq\b/.test(text))).toEqual([])
+
+		const vm = await wizard()
+		vm.state.setsLoaded = true
+		const intro = texts(vm.houseStyle())[0]
+		expect(intro).not.toContain('next step')
+		expect(intro).toContain('Thematiq asks for it here when you choose such a set')
+		const hint = nodes(vm.appsMenu()).find((node) => node.props && node.props.id === 'tq-setup-menu-hint')
+		expect(texts(hint).join('')).toBe('On: the Thematiq apps menu, with the settings below. Off: Nextcloud keeps its own menu, the rest of the house style stays.')
+	})
+
 	it('keeps six steps in the rail whatever the set, and names no number in the welcome (#2493)', async () => {
 		const vm = await wizard()
 		expect(vm.state.choices.tokenSet).toBe('nextcloud')
