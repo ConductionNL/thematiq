@@ -79,23 +79,19 @@ describe('Custom CSS header line', () => {
 			'#css',
 		)
 		// js/admin.js has loaded: no CSS, off.
-		$('nldesign-custom-css-enabled').dispatchEvent(new Event('change'))
+		saved(false, '')
 	})
 
 	/**
-	 * What js/admin.js does with the save's answer.
+	 * What js/admin.js says once the CSS is loaded or a save went through.
 	 *
-	 * @param {string} text The message.
-	 * @param {boolean} refused Whether the server refused.
+	 * @param {boolean} enabled Whether the CSS is on.
+	 * @param {string} css The stylesheet.
 	 */
-	async function answer(text, refused) {
-		const feedback = $('nldesign-custom-css-feedback')
-		feedback.textContent = ''
-		feedback.style.color = ''
-		await flush()
-		feedback.textContent = text
-		feedback.style.color = refused ? 'red' : ''
-		await flush()
+	function saved(enabled, css) {
+		document.dispatchEvent(
+			new CustomEvent('thematiq:custom-css', { detail: { enabled, css } }),
+		)
 	}
 
 	it('stays off when the switch is ticked and the save is refused', async () => {
@@ -106,18 +102,17 @@ describe('Custom CSS header line', () => {
 		input.dispatchEvent(new Event('input'))
 		expect(lead()).toBe('Off, 0 lines')
 
-		$('nldesign-custom-css-save').click()
-		await answer('@import is not allowed.', true)
+		// A refusal: js/admin.js shows it in red and says nothing is saved.
+		const feedback = $('nldesign-custom-css-feedback')
+		feedback.textContent = '@import is not allowed.'
+		feedback.style.color = 'red'
+		await flush()
 		expect(lead()).toBe('Off, 0 lines')
 	})
 
-	it('says on after a save that went through', async () => {
+	it('says on after a save that went through', () => {
 		$('nldesign-custom-css-enabled').click()
-		const input = $('nldesign-custom-css-input')
-		input.value = 'a { color: red; }'
-		input.dispatchEvent(new Event('input'))
-		$('nldesign-custom-css-save').click()
-		await answer('Saved. Reload to see the change.', false)
+		saved(true, 'a { color: red; }')
 		expect(lead()).toBe('On, 1 line')
 	})
 })

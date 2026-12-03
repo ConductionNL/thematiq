@@ -62,9 +62,11 @@ describe('Custom CSS panel', () => {
 		const input = document.getElementById('nldesign-custom-css-input')
 		input.value = 'a {}\nb {}\nc {}\nd {}'
 		input.dispatchEvent(new Event('input'))
-		document
-			.getElementById('nldesign-custom-css-enabled')
-			.dispatchEvent(new Event('change'))
+		document.dispatchEvent(
+			new CustomEvent('thematiq:custom-css', {
+				detail: { enabled: true, css: input.value },
+			}),
+		)
 		window.history.replaceState(null, '', '#css')
 		window.dispatchEvent(new HashChangeEvent('hashchange'))
 	})

@@ -14,7 +14,6 @@
 	var toggle = document.getElementById('nldesign-custom-css-enabled')
 	var gutter = document.querySelector('.thematiq-css-panel__gutter')
 	var feedback = document.getElementById('nldesign-custom-css-feedback')
-	var save = document.getElementById('nldesign-custom-css-save')
 	if (input === null || toggle === null || gutter === null) {
 		return
 	}
@@ -61,21 +60,22 @@
 	}
 
 	/**
-	 * What the form holds now: on or off, and how many lines of CSS.
+	 * On or off, and how many lines a stylesheet has.
 	 *
+	 * @param {boolean} enabled Whether the CSS is on.
+	 * @param {string} css The stylesheet.
 	 * @return {{enabled: boolean, count: number}} The state.
 	 */
-	function form() {
+	function state(enabled, css) {
 		return {
-			enabled: toggle.checked === true,
-			count: input.value.trim() === '' ? 0 : lines(),
+			enabled: enabled === true,
+			count: css.trim() === '' ? 0 : Math.max(1, css.split('\n').length),
 		}
 	}
 
 	// What is saved, which is what users get: the header says this, not the
-	// unsaved form. It changes when js/admin.js has loaded the CSS or saved it.
-	var saved = form()
-	var sent = null
+	// unsaved form. js/admin.js tells it once it has loaded or saved the CSS.
+	var saved = state(toggle.checked, input.value)
 
 	/**
 	 * The header line: the saved CSS on or off, and how many lines.
@@ -113,34 +113,21 @@
 	input.addEventListener('scroll', function () {
 		gutter.scrollTop = input.scrollTop
 	})
-	toggle.addEventListener('change', function (event) {
-		// js/admin.js fires this from script once it has filled in the saved CSS;
-		// a tick by hand is a trusted event and changes nothing saved.
-		if (event.isTrusted !== true) {
-			saved = form()
-			sayInHeader()
-		}
+	document.addEventListener('thematiq:custom-css', function (event) {
+		var detail = event.detail || {}
+		saved = state(detail.enabled, String(detail.css || ''))
+		sayInHeader()
 	})
-	if (save !== null) {
-		save.addEventListener('click', function () {
-			sent = form()
-		})
-	}
 
 	if (feedback !== null && typeof MutationObserver === 'function') {
 		// js/admin.js writes the save's answer here and colours a refusal red;
-		// the pill follows that, and only a save that went through is saved.
+		// the pill follows that.
 		new MutationObserver(function () {
-			var refused = feedback.style.color !== ''
-			feedback.classList.toggle('thematiq-css-panel__feedback--error', refused)
-			if (feedback.textContent !== '') {
-				if (!refused && sent !== null) {
-					saved = sent
-				}
-				sent = null
-			}
+			feedback.classList.toggle(
+				'thematiq-css-panel__feedback--error',
+				feedback.style.color !== '',
+			)
 			number()
-			sayInHeader()
 		}).observe(feedback, {
 			childList: true,
 			characterData: true,
