@@ -51,13 +51,13 @@
 :root {
 	/* Document surface and body copy */
 	--utrecht-document-background-color: var(--nldesign-color-background, #fff);
-	--utrecht-document-color: var(--nldesign-color-text, #1b1b23);
+	--utrecht-document-color: var(--thematiq-website-text);
 	--utrecht-document-font-family: var(
 		--nldesign-font-family,
 		system-ui,
 		sans-serif
 	);
-	--utrecht-paragraph-color: var(--nldesign-color-text, #1b1b23);
+	--utrecht-paragraph-color: var(--thematiq-website-text);
 	--utrecht-paragraph-font-family: var(
 		--nldesign-font-family,
 		system-ui,
@@ -81,13 +81,13 @@
 		--nldesign-component-heading-font-family,
 		var(--nldesign-font-family, system-ui, sans-serif)
 	);
-	--utrecht-heading-color: var(--nldesign-color-text, #1b1b23);
-	--utrecht-heading-1-color: var(--nldesign-color-text, #1b1b23);
-	--utrecht-heading-2-color: var(--nldesign-color-text, #1b1b23);
-	--utrecht-heading-3-color: var(--nldesign-color-text, #1b1b23);
-	--utrecht-heading-4-color: var(--nldesign-color-text, #1b1b23);
-	--utrecht-heading-5-color: var(--nldesign-color-text, #1b1b23);
-	--utrecht-heading-6-color: var(--nldesign-color-text, #1b1b23);
+	--utrecht-heading-color: var(--thematiq-website-text);
+	--utrecht-heading-1-color: var(--thematiq-website-text);
+	--utrecht-heading-2-color: var(--thematiq-website-text);
+	--utrecht-heading-3-color: var(--thematiq-website-text);
+	--utrecht-heading-4-color: var(--thematiq-website-text);
+	--utrecht-heading-5-color: var(--thematiq-website-text);
+	--utrecht-heading-6-color: var(--thematiq-website-text);
 	--utrecht-heading-1-font-family: var(
 		--nldesign-component-heading-font-family,
 		var(--nldesign-font-family, system-ui, sans-serif)
@@ -706,7 +706,7 @@
 		#75758a
 	);
 	--utrecht-document-inverse-color: var(--nldesign-color-primary-text, #fff);
-	--utrecht-paragraph-lead-color: var(--nldesign-color-text, #1b1b23);
+	--utrecht-paragraph-lead-color: var(--thematiq-website-text);
 	--utrecht-paragraph-small-color: var(--nldesign-color-text-muted, #75758a);
 	--utrecht-unordered-list-marker-color: var(--nldesign-color-primary, #1b1b23);
 	--utrecht-separator-color: var(--nldesign-color-border, #e2e2ea);
@@ -725,6 +725,79 @@
 	--utrecht-alert-ok-color: var(--nldesign-color-text, #1b1b23);
 	--utrecht-alert-warning-color: var(--thematiq-status-warning-text);
 	--utrecht-alert-error-color: var(--thematiq-status-error-text);
+	/* A typed melding (ok, warning, error) has a ground and a line of its
+	 * own. Measured on a live Zuiddrecht portal (3 Dec 2026): the 'Storing'
+	 * strip read these roles, found nothing, and fell back to the document
+	 * ground, so a red melding was white. The set's own website colours win
+	 * (the board's exact values), else its status badge wash (the eight
+	 * hand-drawn sets name one), else a wash and a line mixed from the
+	 * status colour on the page ground, so a set that names neither still
+	 * draws a tinted melding, in the light and in the dark. */
+	--utrecht-alert-ok-background-color: var(--thematiq-status-success-background);
+	--utrecht-alert-ok-border-color: var(--thematiq-status-success-line);
+	--utrecht-alert-warning-background-color: var(
+		--thematiq-status-warning-background
+	);
+	--utrecht-alert-warning-border-color: var(--thematiq-status-warning-line);
+	--utrecht-alert-error-background-color: var(--thematiq-status-error-background);
+	--utrecht-alert-error-border-color: var(--thematiq-status-error-line);
+	--thematiq-status-success-background: var(
+		--nldesign-website-alert-ok-background-color,
+		var(
+			--nldesign-component-status-badge-success-background-color,
+			color-mix(
+				in srgb,
+				var(--nldesign-color-success, #39870c) 12%,
+				var(--nldesign-color-background, #fff)
+			)
+		)
+	);
+	--thematiq-status-success-line: var(
+		--nldesign-website-alert-ok-border-color,
+		color-mix(
+			in srgb,
+			var(--nldesign-color-success, #39870c) 40%,
+			var(--nldesign-color-background, #fff)
+		)
+	);
+	--thematiq-status-warning-background: var(
+		--nldesign-website-alert-warning-background-color,
+		var(
+			--nldesign-component-status-badge-warning-background-color,
+			color-mix(
+				in srgb,
+				var(--nldesign-color-warning, #e17000) 12%,
+				var(--nldesign-color-background, #fff)
+			)
+		)
+	);
+	--thematiq-status-warning-line: var(
+		--nldesign-website-alert-warning-border-color,
+		color-mix(
+			in srgb,
+			var(--nldesign-color-warning, #e17000) 40%,
+			var(--nldesign-color-background, #fff)
+		)
+	);
+	--thematiq-status-error-background: var(
+		--nldesign-website-alert-error-background-color,
+		var(
+			--nldesign-component-status-badge-error-background-color,
+			color-mix(
+				in srgb,
+				var(--nldesign-color-error, #d52b1e) 12%,
+				var(--nldesign-color-background, #fff)
+			)
+		)
+	);
+	--thematiq-status-error-line: var(
+		--nldesign-website-alert-error-border-color,
+		color-mix(
+			in srgb,
+			var(--nldesign-color-error, #d52b1e) 40%,
+			var(--nldesign-color-background, #fff)
+		)
+	);
 	--utrecht-alert-icon-positive-color: var(--nldesign-color-success, #39870c);
 	--utrecht-alert-icon-warning-color: var(--nldesign-color-warning, #e17000);
 	--utrecht-accordion-button-active-background-color: var(
@@ -1169,6 +1242,19 @@
 	 *   --nldesign-website-attention-border-color          its border
 	 *   --nldesign-website-attention-color                 its text
 	 *
+	 * A typed melding (ok, warning, error) and the site's own ink, read by
+	 * the alert, document, paragraph and heading roles with a fallback (the
+	 * badge wash, a mix, the shared text colour), so a set may leave them out:
+	 *
+	 *   --nldesign-website-alert-ok-background-color       a success melding's ground
+	 *   --nldesign-website-alert-ok-border-color           its line
+	 *   --nldesign-website-alert-warning-background-color  a warning melding's ground
+	 *   --nldesign-website-alert-warning-border-color      its line
+	 *   --nldesign-website-alert-error-background-color    an error melding's ground
+	 *   --nldesign-website-alert-error-border-color        its line
+	 *   --nldesign-website-color-text                      the site's ink (body,
+	 *                                                      headings, the lead)
+	 *
 	 * The portal reads them by name for its notice banner; the roles below
 	 * carry them, without a fallback.
 	 *
@@ -1292,6 +1378,14 @@
 	--thematiq-website-text-muted: var(
 		--nldesign-website-color-text-muted,
 		var(--nldesign-color-text-muted)
+	);
+	/* The site's ink, the same way: the Zuiddrecht boards draw #1A1A1A while
+	 * the workplace reads #1B1C1D, and a portal measured against its board
+	 * sees the step. The document, paragraph and heading roles above read
+	 * this role, which falls back to the shared text colour. */
+	--thematiq-website-text: var(
+		--nldesign-website-color-text,
+		var(--nldesign-color-text, #1b1b23)
 	);
 	--thematiq-placeholder-background-color: var(
 		--nldesign-website-placeholder-background-color
