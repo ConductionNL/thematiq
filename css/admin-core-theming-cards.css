@@ -295,8 +295,8 @@
 	line-height: 1.5;
 }
 
-/* Nextcloud's own form: the divider above "Disable user theming" sits in a flex column, where its
- * auto margins shrink it to a 2px dot. Gone, as the divider between the name fields is. */
+/* Nextcloud's own form: its dividers are gone, the one between the name fields and the one above
+ * "Disable user theming", which sits in a flex column where its auto margins shrink it to a 2px dot. */
 #settings-admin-theming > .settings-section > div > hr {
 	display: none;
 }

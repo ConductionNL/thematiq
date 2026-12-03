@@ -321,10 +321,6 @@ html[data-thematiq-open-panel='layout'] .thematiq-lead-line {
 	margin-top: 18px;
 }
 
-#settings-admin-theming > .settings-section > div:has(> .input-field) > hr {
-	display: none;
-}
-
 #settings-admin-theming .input-field {
 	margin: 0 !important;
 	border: 0 !important;
