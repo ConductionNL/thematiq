@@ -33,4 +33,9 @@ describe('the setup wizard stylesheet', () => {
 		expect(rule('.tq-setup__part--ok .tq-setup__icon')).toContain('color: var(--color-element-success, var(--color-success))')
 		expect(rule('.tq-setup__applied .tq-setup__icon')).toContain('color: var(--color-element-success, var(--color-success))')
 	})
+
+	it('shows the hand over the whole of a card, not only over its radio (#2498)', () => {
+		expect(rule('.tq-setup__card')).toContain('cursor: pointer')
+		expect(rule('.tq-setup__card *')).toContain('cursor: inherit')
+	})
 })
