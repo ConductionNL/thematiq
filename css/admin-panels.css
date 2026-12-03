@@ -5304,6 +5304,9 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 /* The component variable groups: flat disclosure rows with the page's chevron icon. */
 #nldesign-settings .thematiq-components-panel .nldesign-token-group-toggle {
 	display: flex;
+	box-sizing: border-box;
+	width: 100%;
+	justify-content: flex-start;
 	align-items: center;
 	gap: 8px;
 	margin: 0;

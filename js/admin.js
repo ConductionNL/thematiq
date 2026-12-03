@@ -2771,7 +2771,17 @@
 					+ '</label>'
 					+ '</div>'
 					+ '</div>'
-					+ '<div id="nldesign-import-result" class="nldesign-import-result" style="display:none"></div>',
+					+ '<div id="nldesign-import-result" class="nldesign-import-result" style="display:none"></div>'
+					// The card's last line, with the page's external-link icon.
+					+ '<p class="nldesign-info">'
+					+ '<a href="https://nldesignsystem.nl/" target="_blank" rel="noopener noreferrer">'
+					+ escapeHtml(t('thematiq', 'Learn more about NL Design System'))
+					+ '<span class="thematiq-page-header__icon thematiq-page-header__icon--external" aria-hidden="true"></span>'
+					+ '<span class="hidden-visually">'
+					+ escapeHtml(t('thematiq', '(opens in a new tab)'))
+					+ '</span>'
+					+ '</a>'
+					+ '</p>',
 			)
 
 			container.querySelectorAll('.nldesign-tab-btn').forEach(function (btn) {

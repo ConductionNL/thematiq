@@ -617,6 +617,7 @@
         "Opacity of {label}": "Dekking van {label}",
         "Opacity of {label} in percent": "Dekking van {label} in procenten",
         "Preview motion": "Beweging bekijken",
+        "Learn more about NL Design System": "Meer over NL Design System",
         "Animation fast {fast}, Animation slow {slow}, easing {easing}.": "Animatie snel {fast}, animatie langzaam {slow}, verloop {easing}.",
         "Played {factor} times slower than real, there and back twice.": "{factor} keer langzamer afgespeeld dan echt, twee keer heen en terug.",
         "Nextcloud's base tokens, the greyed-out rows, are locked: a change to one reaches every page, not one component.": "De basistokens van Nextcloud, de grijze rijen, zijn vergrendeld: een wijziging raakt elke pagina, niet één component.",

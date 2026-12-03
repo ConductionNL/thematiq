@@ -604,6 +604,7 @@ OC.L10N.register(
         "Opacity of {label}": "Opacity of {label}",
         "Opacity of {label} in percent": "Opacity of {label} in percent",
         "Preview motion": "Preview motion",
+        "Learn more about NL Design System": "Learn more about NL Design System",
         "Animation fast {fast}, Animation slow {slow}, easing {easing}.": "Animation fast {fast}, Animation slow {slow}, easing {easing}.",
         "Played {factor} times slower than real, there and back twice.": "Played {factor} times slower than real, there and back twice.",
         "Nextcloud's base tokens, the greyed-out rows, are locked: a change to one reaches every page, not one component.": "Nextcloud's base tokens, the greyed-out rows, are locked: a change to one reaches every page, not one component.",
