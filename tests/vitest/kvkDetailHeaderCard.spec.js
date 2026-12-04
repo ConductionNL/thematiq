@@ -207,3 +207,65 @@ describe('kvk detail header: late case and company tile', () => {
 		expect(actions['justify-content']).toBe('flex-start')
 	})
 })
+
+describe('kvk detail header: the boards\' rhythm', () => {
+	const kvk = read('css/token-overrides/kvk.css')
+
+	it('sets a 13px breadcrumb with the card 19px under its 16px row', () => {
+		const crumbs = declsFor(kvk, (s) =>
+			s.endsWith('.cn-look-board .cn-detail-page__breadcrumbs--above'),
+		)
+		expect(crumbs['margin-bottom']).toBe('19px')
+		expect(crumbs['font-size']).toBe('13px')
+	})
+
+	it('draws the meta line as one 15px line, 10px under the pills', () => {
+		const row2 = declsFor(kvk, (s) =>
+			s.endsWith(`${HEADER} > .cn-detail-page__header-row2`),
+		)
+		expect(row2['row-gap']).toBe('10px')
+		const chip = declsFor(kvk, (s) =>
+			s.endsWith('.cn-detail-page__header-row2 .cn-detail-header-chips__chip'),
+		)
+		expect(chip['line-height']).toBe('normal')
+		const meta = declsFor(kvk, (s) =>
+			s.endsWith('.cn-detail-page__header-row2 .cn-detail-page__header-meta'),
+		)
+		expect(meta['font-size']).toBe('13px')
+		expect(meta['line-height']).toBe('normal')
+	})
+
+	it('stands the name 8px under the pills row, whatever the card\'s row gap', () => {
+		const lifts = []
+		postcss.parse(kvk).walkRules((rule) => {
+			const selector = rule.selector.replace(/\s+/g, ' ')
+			if (/__header-(left|text)\b/.test(selector) && selector.includes(HEADER)) {
+				rule.walkDecls('margin-top', (d) => lifts.push([selector, d.value]))
+			}
+		})
+		// The card's 16px row gap less 8px; the company card with tabs keeps 18px.
+		expect(lifts.filter(([s]) => !s.includes('--with-tabs')).map(([, v]) => v)).toEqual(['-8px'])
+		expect(lifts.filter(([s]) => s.includes('--with-tabs')).map(([, v]) => v)).toEqual(['-10px'])
+		const tabs = declsFor(kvk, (s) =>
+			s.trim().endsWith(`${HEADER}.cn-detail-page__header--with-tabs`),
+		)
+		expect(tabs['row-gap']).toBe('18px')
+	})
+
+	it('hides the navigation fold button on a wide screen only', () => {
+		let inWide = false
+		postcss.parse(kvk).walkAtRules('media', (at) => {
+			if (at.params.includes('min-width: 1024px') && at.toString().includes('.app-navigation-toggle-wrapper')) {
+				inWide = true
+			}
+		})
+		expect(inWide).toBe(true)
+		const outside = []
+		postcss.parse(kvk).walkRules((rule) => {
+			if (rule.parent.type === 'root' && rule.selector.includes('app-navigation-toggle')) {
+				outside.push(rule.selector)
+			}
+		})
+		expect(outside).toEqual([])
+	})
+})
