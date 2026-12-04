@@ -371,6 +371,10 @@ export async function mountEditor() {
 	const state = createEditor(el.dataset.activeSet || '')
 	const app = createApp(editorComponent(state))
 	app.mount(el)
+	// The editor sits in the Layout panel: its reads wait until that opens.
+	if (typeof window.ThematiqWhenShown === 'function') {
+		await new Promise((resolve) => window.ThematiqWhenShown(el, resolve))
+	}
 	const { status, data } = await request('GET', '/api/token-sets')
 	state.sets = status === 200 && Array.isArray(data.tokenSets) ? data.tokenSets.map((s) => ({ id: s.id, name: s.name })) : []
 	if (state.tokenSet === '' && state.sets.length > 0) {

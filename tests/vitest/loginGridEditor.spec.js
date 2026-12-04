@@ -78,4 +78,28 @@ describe('login grid editor', () => {
 		expect(state.errorsFor(0)).toHaveLength(1)
 		expect(state.errorsFor(1)).toHaveLength(0)
 	})
+
+	it('reads nothing while its panel is closed, then the sets and the grid once it opens', async () => {
+		vi.resetModules()
+		await import('../../js/lib/whenShown.js?t=' + Math.random())
+		document.body.innerHTML = '<section data-thematiq-panel="layout" hidden><div id="thematiq-login-grid-editor" data-active-set="kvk"></div></section>'
+		const fetch = answering([
+			{ status: 200, data: { tokenSets: [{ id: 'kvk', name: 'KVK' }] } },
+			{ status: 200, data: { default: { widgets: [] }, override: null } },
+		])
+		const mounted = editor.mountEditor()
+		for (let i = 0; i < 4; i++) {
+			await new Promise((resolve) => setTimeout(resolve, 0))
+		}
+		expect(fetch.calls).toHaveLength(0)
+
+		document.querySelector('section').hidden = false
+		await mounted
+		expect(fetch.calls.map((call) => call.url)).toEqual([
+			expect.stringContaining('/api/token-sets'),
+			expect.stringContaining('/settings/login-grid/kvk'),
+		])
+		delete window.ThematiqWhenShown
+		document.body.innerHTML = ''
+	})
 })
