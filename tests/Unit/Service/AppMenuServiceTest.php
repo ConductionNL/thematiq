@@ -430,6 +430,18 @@ class AppMenuServiceTest extends TestCase {
 	}//end testOnlyABooleanOpensTheExternalSection()
 
 	/**
+	 * The override may name the panel; the language's text is picked as for every other key.
+	 *
+	 * @spec openspec/changes/rijkshuisstijl-app-menu-board/specs/workplace-layout/spec.md#requirement-the-apps-menu-may-carry-its-own-title
+	 *
+	 * @return void
+	 */
+	public function testTheOverrideMayNameThePanel(): void {
+		$this->configure(block: null, override: (string)json_encode(['title' => ['nl' => 'Apps van de werkplek', 'en' => 'Workplace apps']]));
+		$this->assertSame(expected: 'Apps van de werkplek', actual: $this->service()->resolveMenu(tokenSet: 'x', language: 'nl')['title']);
+	}//end testTheOverrideMayNameThePanel()
+
+	/**
 	 * The administrator's switch wins over the set's.
 	 *
 	 * @spec openspec/changes/apps-menu-board-options/specs/workplace-layout/spec.md#requirement-a-token-set-may-shape-the-apps-menus-sections-and-footer

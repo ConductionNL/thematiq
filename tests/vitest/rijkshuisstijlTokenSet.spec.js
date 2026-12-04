@@ -241,11 +241,13 @@ describe('the Rijkshuisstijl override layer', () => {
 		for (const rule of header) {
 			expect(rule.body, rule.selector).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(/i)
 			// The person's initials sit on a disc on the board; every control is square.
-			if (!rule.selector.includes('__avatar')) {
+			// The bell's count is the board's round pill too (rijkshuisstijl/Header).
+			if (!rule.selector.includes('__avatar') && !rule.selector.includes('#notifications')) {
 				expect(rule.body, rule.selector).not.toMatch(/border-radius:\s*[1-9]/)
 			}
 		}
-		const brand = rules.find((rule) => rule.selector.endsWith('#header a.thematiq-brand::before'))
+		// The drawn map only while the block has no emblem: never two maps.
+		const brand = rules.find((rule) => rule.selector.endsWith('#header a.thematiq-brand:not(:has(.thematiq-brand__emblem))::before'))
 		expect(brand.body).toContain('var(--nldesign-logo-url, none)')
 	})
 

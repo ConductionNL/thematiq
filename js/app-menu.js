@@ -7,7 +7,7 @@
  * (the signed-in user's keys), external ({title, note, apps: [{key, label,
  * line, url, icon}]}), labels, hint and manageLabel, and the set's
  * externalTitle, externalOpen, settingsLabel, count and hintPlace (the
- * apps-menu-board-options change). Every key is optional.
+ * apps-menu-board-options change) and title (the panel's own heading). Every key is optional.
  *
  * Nextcloud's menu is one grid of app tiles rendered by Vue. When it opens,
  * this script marks the grid `data-thematiq-app-menu` and lays the entries
@@ -263,7 +263,8 @@
 	}
 
 	/**
-	 * The "Apps" title at the top of the panel, added once per grid.
+	 * The title at the top of the panel ("Apps", or the menu's own `title`),
+ * added once per grid.
 	 *
 	 * With the set's `hintPlace` "title", the drag hint sits beside it
 	 * instead of in the footer, and the keyboard hint stays for assistive
@@ -276,8 +277,10 @@
 	 * @spec openspec/changes/apps-menu-board-options/specs/workplace-layout/spec.md#requirement-a-token-set-may-shape-the-apps-menus-sections-and-footer
 	 */
 	function title(grid, labels, menu) {
+		// The set's or the administrator's `title` names the panel; else "Apps".
+		var words = text(menu || {}, 'title') || text(labels, 'title')
 		if (
-			text(labels, 'title') === ''
+			words === ''
 			|| grid.querySelector(':scope > [data-thematiq-row="title"]') !== null
 		) {
 			return
@@ -287,7 +290,7 @@
 		var h = document.createElement('h2')
 		h.className = BLOCK + '__apps-title'
 		h.id = 'thematiq-app-menu-title'
-		h.textContent = text(labels, 'title')
+		h.textContent = words
 		el.appendChild(h)
 		var beside = text(menu || {}, 'hint') || text(labels, 'dragHint')
 		if (hintAtTitle(menu) && beside !== '') {
@@ -317,7 +320,8 @@
 	 */
 	function hintAtTitle(menu) {
 		return text(menu || {}, 'hintPlace') === 'title'
-			&& text((menu || {}).labels || {}, 'title') !== ''
+			&& (text(menu || {}, 'title') !== ''
+				|| text((menu || {}).labels || {}, 'title') !== '')
 	}
 
 	/**

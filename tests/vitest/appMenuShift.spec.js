@@ -26,11 +26,13 @@ describe('the apps menu shift', () => {
 		expect(wrapper).toMatch(/translate: var\(--thematiq-app-menu-shift-x, 0\) 0;/)
 	})
 
-	it('is set by the kvk set only', () => {
+	it('is set by the kvk and rijkshuisstijl sets only', () => {
 		const kvk = read('css/token-overrides/kvk.css')
 		expect(kvk).toMatch(/--thematiq-app-menu-shift-x: -42px;/)
+		// Board rijkshuisstijl/AppMenu opens the panel under the brand.
+		expect(read('css/token-overrides/rijkshuisstijl.css')).toMatch(/--thematiq-app-menu-shift-x: -168px;/)
 		for (const set of fs.readdirSync(path.join(ROOT, 'css/token-overrides'))) {
-			if (set === 'kvk.css') continue
+			if (set === 'kvk.css' || set === 'rijkshuisstijl.css') continue
 			expect(read(`css/token-overrides/${set}`), set).not.toMatch(/--thematiq-app-menu-shift-x/)
 		}
 	})
