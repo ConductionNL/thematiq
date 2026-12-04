@@ -751,6 +751,27 @@ describe('the La Frankendesk list page controls', () => {
 		expect(declsOf('.cn-index-segment-switch .cn-index-segment-switch__button')['font-size']).toBe('14px')
 	})
 
+	it('draws the record header buttons square, 15px, blue, without icons (board DqCase)', () => {
+		const base = declsOf('.cn-detail-page__header-actions .button-vue:is(')
+		expect(base['border-radius']).toBe('0')
+		expect(base.height).toBe('40px')
+		expect(base['font-size']).toBe('15px')
+		expect(declsOf('.cn-detail-page__header-actions .button-vue--primary:not(').background)
+			.toBe('var(--frankendesk-workplace-button)')
+		const secondary = declsOf('.cn-detail-page__header-actions .button-vue--secondary:not(')
+		expect(secondary.border).toBe('1px solid var(--frankendesk-workplace-link)')
+		expect(secondary.color).toBe('var(--frankendesk-workplace-link)')
+		let hidesIcon = false
+		CSS.walkRules((rule) => {
+			if (rule.selector.includes('.cn-detail-page__header-actions') && rule.selector.includes('.button-vue__icon')) {
+				rule.walkDecls('display', (decl) => {
+					hidesIcon = decl.value === 'none'
+				})
+			}
+		})
+		expect(hidesIcon).toBe(true)
+	})
+
 	it('draws the create button 40px, square, with 15px words', () => {
 		const button = declsOf('.cn-index-page__header-buttons .button-vue--primary')
 		expect(button.height).toBe('40px')
