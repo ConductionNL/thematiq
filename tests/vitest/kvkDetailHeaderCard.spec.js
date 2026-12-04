@@ -46,6 +46,15 @@ describe('kvk detail header card', () => {
 		expect(card.padding).toBe('22px 24px')
 	})
 
+	it('pads a record page 24px 32px 48px as the record boards do', () => {
+		const page = declsFor(kvk, (s) =>
+			s.trim().endsWith('.cn-look-board .cn-detail-page'),
+		)
+		expect(page['--cn-board-content-padding']).toBe('24px 32px 48px')
+		const zuiddrecht = read('css/token-overrides/zuiddrecht.css')
+		expect(zuiddrecht).not.toContain('--cn-board-content-padding')
+	})
+
 	it('puts the pills and the step line above the name', () => {
 		const row2 = declsFor(kvk, (s) =>
 			s.endsWith(`${HEADER} > .cn-detail-page__header-row2`),

@@ -42,3 +42,12 @@ When a record page draws its tab strip in the header (nextcloud-vue `tabsInHeade
 - **GIVEN** the kvk set and dossiq's company page with `tabsInHeader`
 - **WHEN** Groenwerk Van Dijk B.V. opens
 - **THEN** the header card SHALL end with Overzicht, Vestigingen 1, Functionarissen 2, ... with Overzicht marked by the magenta line, flush with the card's sides and foot
+
+### Requirement: The kvk set pads a record page as the record boards do
+
+While the kvk token set is active, a detail page in the board look SHALL be padded 24px 32px 48px (the library's board look pads every page 24px 28px), as kvk/DqCaseSoleProprietorship, kvk/DqCaseAnnualAccounts, kvk/DqCompany, kvk/PqCompany and kvk/PqContactMoment draw it. No other set and no other page kind SHALL change.
+
+#### Scenario: The header card starts where the board draws it
+- **GIVEN** the kvk token set is active
+- **WHEN** Sanne opens case HR-2026-0412
+- **THEN** the header card's name starts 32px + 1px + 24px from the content area's left edge, as on kvk/DqCaseSoleProprietorship
