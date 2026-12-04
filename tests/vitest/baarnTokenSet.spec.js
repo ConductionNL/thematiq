@@ -456,3 +456,24 @@ describe('baarn: the apps menu of the AppMenu board', () => {
 		expect(JSON.stringify(ENTRY.app_menu)).toContain('My Baarn')
 	})
 })
+
+describe('baarn: the square top bar of the DqHeader board', () => {
+	const OVERRIDES = read('css/token-overrides/baarn.css')
+	const rule = (selector) => {
+		const at = OVERRIDES.indexOf(selector)
+		expect(at, selector).toBeGreaterThan(-1)
+		return OVERRIDES.slice(at, OVERRIDES.indexOf('}', at))
+	}
+
+	it('squares the search field, the icon buttons and the initials', () => {
+		expect(rule(':root body:not(#body-login) #header {')).toMatch(/--thematiq-icon-radius:\s*0;/)
+		const square = rule('#header .thematiq-user-chip__avatar {')
+		expect(OVERRIDES).toMatch(/#header \.unified-search-input__button,\s*:root body:not\(#x\):not\(#y\) #header \.thematiq-user-chip__avatar \{/)
+		expect(square).toMatch(/border-radius:\s*0 !important;/)
+	})
+
+	it('marks unread notifications with a square of the arms\' gold', () => {
+		expect(rule(':root body:not(#body-login) #header {')).toMatch(/--thematiq-bell-unread:\s*var\(--baarn-color-gold\);/)
+		expect(rule('.header-menu__trigger:has(.notification__dot)::after {')).toMatch(/border-radius:\s*0;/)
+	})
+})
