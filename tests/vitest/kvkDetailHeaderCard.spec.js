@@ -62,6 +62,18 @@ describe('kvk detail header card', () => {
 		expect(title['font-size']).toBe('30px')
 	})
 
+	it('outranks the NL Design heading colour, which is !important', () => {
+		let important = false
+		postcss.parse(kvk).walkRules((rule) => {
+			if (rule.selector.replace(/\s+/g, ' ').endsWith(`${HEADER} .cn-detail-page__title`)) {
+				rule.walkDecls('color', (d) => {
+					important = d.important === true
+				})
+			}
+		})
+		expect(important).toBe(true)
+	})
+
 	it('names no colour literal in the header rules', () => {
 		postcss.parse(kvk).walkRules((rule) => {
 			if (rule.selector.includes('.cn-detail-page__')) {
