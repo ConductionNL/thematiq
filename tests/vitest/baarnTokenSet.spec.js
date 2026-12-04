@@ -606,6 +606,11 @@ describe('baarn: the Today page of the LpToday board', () => {
 		expect(section).toMatch(/\.launchpad-widget--banner \.cn-header-widget \{\s*background-color:\s*var\(--baarn-color-blue-deep\) !important;\s*background-image:\s*none !important;/)
 	})
 
+	it('squares the welcome banner and the brand tiles', () => {
+		expect(section).toMatch(/\.cn-header-widget \{[^}]*border-radius:\s*0 !important;/)
+		expect(section).toMatch(/#launchpad-app \.tile-widget \{\s*border-radius:\s*0 !important;/)
+	})
+
 	it('sets the attention heading light in the blue like a card title', () => {
 		expect(section).toMatch(/\.attention-widget \.attention-widget__heading \{\s*color:\s*var\(--nldesign-color-primary\) !important;\s*font-weight:\s*300 !important;/)
 	})
