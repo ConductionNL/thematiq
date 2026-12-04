@@ -159,9 +159,9 @@ describe('the KVK bell', () => {
 	})
 
 	it('leaves every other set on the plain dot', () => {
-		// kvk, frankendesk and zuidwaard draw the count because their Header boards do.
+		// kvk, frankendesk, zuidwaard and rijkshuisstijl draw the count because their Header boards do.
 		for (const sheet of fs.readdirSync(path.join(ROOT, 'css/token-overrides'))) {
-			if (['kvk.css', 'frankendesk.css', 'zuidwaard.css'].includes(sheet) || !sheet.endsWith('.css')) {
+			if (['kvk.css', 'frankendesk.css', 'zuidwaard.css', 'rijkshuisstijl.css'].includes(sheet) || !sheet.endsWith('.css')) {
 				continue
 			}
 			expect(read('css/token-overrides/' + sheet), sheet).not.toMatch(/--thematiq-bell-count/)
