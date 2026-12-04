@@ -928,6 +928,128 @@ html {
 	line-height: 20px;
 }
 
+/* 8b. The navigation, measured 4 Dec 2026 07:56 (workspace-demo run
+   47293232300). The library wraps #app-navigation-vue (the inner column)
+   in the .app-navigation box, which kept Nextcloud's 300px and drew no
+   hairline: the width and the rule go on that box. The board look draws
+   counts as its own pill (.cn-app-nav__count, 22px, red when it asks for
+   attention): here 24px lintblauw, and the attention count donkergeel 500
+   with ink figures, as the board. Advanced (the settings foldout) is drawn
+   as an entry: 54px, 14px in from the column's sides, a 20px filled cog
+   8px from 20px link-blue words. */
+:root :is(#content, #content-vue) .app-navigation:has(#app-navigation-vue) {
+	--navigation-width: 264px;
+
+	width: 264px !important;
+	min-width: 264px !important;
+	max-width: 264px !important;
+	flex: 0 0 264px !important;
+	border-inline-end: 1px solid var(--rijkshuisstijl-color-cool-grey-300) !important;
+	background: var(--color-main-background);
+}
+
+:root :is(#content, #content-vue) .app-navigation:has(#app-navigation-vue) #app-navigation-vue {
+	width: 100% !important;
+	min-width: 0 !important;
+	border-inline-end: 0;
+}
+
+:root :is(#content, #content-vue) #app-navigation-vue .cn-app-nav__count {
+	min-width: 24px;
+	height: 24px;
+	padding: 2px 8px;
+	border-radius: 999px;
+	background: var(--nldesign-color-primary);
+	color: var(--nldesign-color-primary-text);
+	font-size: 14px;
+	font-weight: 700;
+	line-height: 20px;
+}
+
+:root :is(#content, #content-vue) #app-navigation-vue .cn-app-nav__count--attention {
+	background: var(--rijkshuisstijl-color-donkergeel-500);
+	color: var(--color-main-text);
+}
+
+:root :is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] {
+	margin: 0 !important;
+	padding: 0 14px 20px !important;
+}
+
+:root :is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] > div:first-child {
+	margin: 0 !important;
+	padding: 0 !important;
+}
+
+:root :is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] > div:first-child > .button-vue {
+	width: 100% !important;
+	height: 54px !important;
+	min-height: 54px !important;
+	padding: 12px 10px !important;
+	border: 0 !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+	color: var(--rijkshuisstijl-color-foreground-link) !important;
+	font-size: 20px !important;
+	font-weight: 400 !important;
+}
+
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	[data-testid='cn-nav-settings']
+	> div:first-child
+	> .button-vue
+	.button-vue__wrapper {
+	gap: 8px;
+	justify-content: flex-start;
+}
+
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	[data-testid='cn-nav-settings']
+	> div:first-child
+	> .button-vue
+	:is(.button-vue__text, .button-vue__icon) {
+	--nldesign-color-on-surface: var(--rijkshuisstijl-color-foreground-link);
+
+	margin: 0;
+	padding: 0;
+	color: var(--rijkshuisstijl-color-foreground-link) !important;
+	font-size: 20px !important;
+	font-weight: 400 !important;
+	line-height: 30px;
+}
+
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	[data-testid='cn-nav-settings']
+	> div:first-child
+	> .button-vue
+	.button-vue__icon {
+	width: 20px !important;
+	min-width: 20px !important;
+	height: 20px !important;
+}
+
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	[data-testid='cn-nav-settings']
+	> div:first-child
+	> .button-vue
+	.button-vue__icon
+	svg {
+	width: 20px !important;
+	height: 20px !important;
+}
+
+:root :is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] > div:first-child > .button-vue .button-vue__icon svg path {
+	d: path('M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z');
+}
+
 :root :is(#content, #content-vue) #app-navigation-vue .app-navigation-caption {
 	margin-top: 22px;
 	padding: 0 10px 6px !important;
