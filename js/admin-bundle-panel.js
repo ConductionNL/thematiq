@@ -164,9 +164,13 @@
 				+ (entry[2] === true ? ' thematiq-page-header__action--primary' : '')
 			button.textContent = entry[1]
 			button.dataset.thematiqIcon = entry[2] === true ? 'upload' : 'download'
+			button.dataset.thematiqPresses = entry[0]
 			button.addEventListener('click', function () {
 				var target = document.getElementById(entry[0])
 				if (target !== null) {
+					// Safari and Firefox on macOS do not focus a clicked button; the
+					// upload gives focus back to whatever has it when it starts.
+					button.focus()
 					target.click()
 				}
 			})

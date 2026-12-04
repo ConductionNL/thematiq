@@ -29,11 +29,11 @@ namespace OCA\Thematiq\Service;
 class GalleryEntryValidator {
 
 	/**
-	 * The pattern each string field must match.
+	 * The pattern each string field must match; an imported set's provenance is held to them too.
 	 *
 	 * @var array<string, string>
 	 */
-	private const PATTERNS = [
+	public const PATTERNS = [
 		'id' => '/^[a-z0-9]+(-[a-z0-9]+)*$/',
 		'licence' => '/^[A-Za-z0-9.+-]+( (AND|OR|WITH) [A-Za-z0-9.+-]+)*$/',
 		'sha256' => '/^[a-f0-9]{64}$/',

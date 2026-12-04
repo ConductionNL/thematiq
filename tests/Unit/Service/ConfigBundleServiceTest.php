@@ -38,6 +38,7 @@ use OCA\Thematiq\Service\DocumentAssetService;
 use OCA\Thematiq\Service\EmailThemingService;
 use OCA\Thematiq\Service\FontService;
 use OCA\Thematiq\Service\ImageSniffer;
+use OCA\Thematiq\Service\MultiBrandImportService;
 use OCA\Thematiq\Service\NewCustomTokenSet;
 use OCA\Thematiq\Service\OverridesSetContext;
 use OCA\Thematiq\Service\OverridesStorage;
@@ -266,7 +267,8 @@ class ConfigBundleServiceTest extends TestCase {
 					customSets: $this->customTokenSetService,
 					validator: $customTokenSetValidator,
 					cssParser: $cssParser,
-					appManager: $appManager
+					appManager: $appManager,
+					config: $config
 				),
 				extraSections: new BundleExtraSections(
 					assistantMark: new AssistantMarkService(
@@ -1325,4 +1327,315 @@ class ConfigBundleServiceTest extends TestCase {
 		$this->appConfig['menu.personalPolicy'] = '{}';
 		$this->assertEquals(expected: (object)[], actual: $this->service->export()['appMenu']['personalPolicy']);
 	}//end testABundleCarriesTheAppMenuPolicy()
+
+	/**
+	 * Seed every section a bundle carries beyond seedConfig(), so a comparison covers each of them.
+	 *
+	 * @return void
+	 */
+	private function seedEverySection(): void {
+		$this->seedConfig();
+		$this->appConfig['workplace_layout'] = 'light';
+		$this->appConfig['navigation_width'] = '264';
+		$this->appConfig['scheduled_switches'] = json_encode([
+			[
+				'id' => 'a1',
+				'tokenSet' => 'utrecht',
+				'startAt' => '2098-04-26T16:00:00Z',
+				'endAt' => '2098-04-28T06:00:00Z',
+				'createdBy' => 'admin',
+				'createdAt' => '2026-04-01T10:00:00Z',
+				'status' => 'planned',
+			],
+		]);
+		$this->appConfig['assistant_mark_enabled'] = '1';
+		$this->appConfig['assistant_mark_organisation'] = 'Gemeente Voorbeeld';
+		$this->appConfig['document_style_footer_line'] = 'Gemeente Voorbeeld';
+		$this->appConfig['app_brands'] = json_encode(['collectives' => ['tokenSet' => 'utrecht', 'logoLarge' => null, 'logoSmall' => null]]);
+		$this->appConfig['menu.personalPolicy'] = '{"pinned":"additive"}';
+		$this->ownTokens->create(input: ['slug' => 'gap', 'label' => 'Gap', 'type' => 'text', 'value' => '8px']);
+		$this->deprecations->deprecate(token: '--nldesign-org-gap', input: ['severity' => 'info']);
+	}//end seedEverySection()
+
+	/**
+	 * This server's own export, uploaded again, changes nothing: the panel says so instead of asking.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/config-portability/spec.md#requirement-the-panel-previews-an-upload-before-it-applies
+	 */
+	public function testADryRunOfThisServersOwnExportListsNoChanges(): void {
+		$this->seedEverySection();
+		$bundle = json_decode((string)json_encode($this->service->export()), true);
+
+		$result = $this->service->import(bundle: $bundle, dryRun: true);
+
+		$this->assertTrue(condition: $result['valid'], message: (string)json_encode($result['errors'] ?? []));
+		$this->assertSame(expected: [], actual: $result['changes']);
+	}//end testADryRunOfThisServersOwnExportListsNoChanges()
+
+	/**
+	 * An own set installed from the gallery, or imported from a multi-brand source, comes back
+	 * from this server's own export unchanged: the preview lists nothing and the import keeps
+	 * where the set came from.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/config-portability/spec.md#requirement-the-panel-previews-an-upload-before-it-applies
+	 */
+	public function testAnOwnSetKeepsItsProvenanceAndSourceThroughExportAndImport(): void {
+		$this->seedEverySection();
+		$this->customTokenSetService->store(
+			set: new NewCustomTokenSet(fields: ['displayName' => 'Huisstijlen: Gemeente Y', 'description' => '', 'declarations' => ['--nldesign-color-primary' => '#c00000']])
+		);
+		$provenance = [
+			'galleryId' => 'gemeente-x',
+			'sourceUrl' => 'https://example.org/gemeente-x',
+			'licence' => 'EUPL-1.2',
+			'sha256' => str_repeat('a', 64),
+			'installedOn' => '2026-11-30T10:00:00Z',
+		];
+		$source = ['id' => 'huisstijlen', 'brand' => 'gemeente-y'];
+		$this->appConfig[MultiBrandImportService::SOURCES_KEY] = json_encode(['huisstijlen' => ['name' => 'Huisstijlen', 'brands' => ['gemeente-y' => 'custom-huisstijlen-gemeente-y']]]);
+		$lineage = ['custom-gemeente-x' => ['provenance' => $provenance], 'custom-huisstijlen-gemeente-y' => ['source' => $source]];
+		foreach ($lineage as $id => $fields) {
+			$entry = $this->customTokenSetService->getManifest()[$id];
+			$css = (string)$this->customTokenSetService->getRawContent(id: $id);
+			$this->customTokenSetService->replace(id: $id, entry: $fields + $entry, css: $css);
+		}
+
+		$bundle = json_decode((string)json_encode($this->service->export()), true);
+
+		$dryRun = $this->service->import(bundle: $bundle, dryRun: true);
+		$this->assertTrue(condition: $dryRun['valid'], message: (string)json_encode($dryRun['errors'] ?? []));
+		$this->assertSame(expected: [], actual: $dryRun['changes']);
+
+		$result = $this->service->import(bundle: $bundle);
+		$this->assertTrue(condition: $result['applied'], message: (string)json_encode($result['errors'] ?? []));
+		$manifest = $this->customTokenSetService->getManifest();
+		$this->assertSame(expected: $provenance, actual: $manifest['custom-gemeente-x']['provenance']);
+		$this->assertSame(expected: $source, actual: $manifest['custom-huisstijlen-gemeente-y']['source']);
+	}//end testAnOwnSetKeepsItsProvenanceAndSourceThroughExportAndImport()
+
+	/**
+	 * On a server without the set's multi-brand source the set arrives without the link, so it
+	 * offers no update that could only fail; the preview of a set it already has without the
+	 * link lists no change for it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/config-portability/spec.md#requirement-the-panel-previews-an-upload-before-it-applies
+	 */
+	public function testAnOwnSetLinkedToASourceThisServerDoesNotHaveArrivesWithoutTheLink(): void {
+		$this->seedEverySection();
+		$bundle = json_decode((string)json_encode($this->service->export()), true);
+		$bundle['customTokenSets'][0]['source'] = ['id' => 'elders', 'brand' => 'gemeente-x'];
+		$bundle['customTokenSets'][] = [
+			'id' => 'custom-elders-gemeente-z',
+			'name' => 'Elders: Gemeente Z',
+			'css' => ":root {\n  --nldesign-color-primary: #c00000;\n}\n",
+			'source' => ['id' => 'elders', 'brand' => 'gemeente-z'],
+		];
+
+		$dryRun = $this->service->import(bundle: $bundle, dryRun: true);
+		$this->assertTrue(condition: $dryRun['valid'], message: (string)json_encode($dryRun['errors'] ?? []));
+		$this->assertSame(
+			expected: [['section' => 'customTokenSets', 'added' => 1, 'changed' => 0, 'removed' => 0]],
+			actual: $dryRun['changes']
+		);
+
+		$result = $this->service->import(bundle: $bundle);
+		$this->assertTrue(condition: $result['applied'], message: (string)json_encode($result['errors'] ?? []));
+		$manifest = $this->customTokenSetService->getManifest();
+		$this->assertArrayNotHasKey(key: 'source', array: $manifest['custom-gemeente-x']);
+		$this->assertArrayNotHasKey(key: 'source', array: $manifest['custom-elders-gemeente-z']);
+	}//end testAnOwnSetLinkedToASourceThisServerDoesNotHaveArrivesWithoutTheLink()
+
+	/**
+	 * A dry run lists, per section, what applying the bundle would change, and writes nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/config-portability/spec.md#requirement-the-panel-previews-an-upload-before-it-applies
+	 */
+	public function testADryRunListsWhatTheBundleWouldChangeAndWritesNothing(): void {
+		$this->seedEverySection();
+		file_put_contents($this->appDir . '/token-sets.json', '[{"id":"utrecht","name":"Gemeente Utrecht"}]');
+		$bundle = json_decode((string)json_encode($this->service->export()), true);
+		$bundle['customTokenSets'][] = [
+			'id' => 'custom-zuiddrecht',
+			'name' => 'Gemeente Zuiddrecht',
+			'css' => ":root {\n  --nldesign-color-primary: #c00000;\n}\n",
+		];
+		$bundle['customTokenSets'][0]['theming']['primary_color'] = '#c00000';
+		$bundle['config']['tokenSet'] = 'custom-zuiddrecht';
+		$bundle['config']['hideSlogan'] = false;
+		$bundle['config']['layoutOptions']['workplaceLayout'] = 'default';
+		$bundle['config']['layoutOptions']['navigationWidth'] = '300';
+		$bundle['config']['disabledApps'] = ['mail', 'deck'];
+		$bundle['emailFooter']['orgName'] = 'Gemeente Zuiddrecht';
+		$bundle['customOverridesCss'] = ":root {\n  --color-primary: #c00000;\n  --color-warning: #a35200;\n}\n";
+		$bundle['config']['scheduledSwitches'][] = [
+			'id' => 'b2',
+			'tokenSet' => 'utrecht',
+			'startAt' => '2099-04-26T16:00:00Z',
+			'endAt' => '2099-04-28T06:00:00Z',
+			'createdBy' => 'admin',
+			'createdAt' => '2026-04-01T10:00:00Z',
+		];
+		$configBefore = $this->appConfig;
+		$overridesBefore = $this->overridesService->getRawContent();
+		$manifestBefore = $this->customTokenSetService->getManifest();
+
+		$result = $this->service->import(bundle: $bundle, dryRun: true);
+
+		$this->assertTrue(condition: $result['valid'], message: (string)json_encode($result['errors'] ?? []));
+		$this->assertFalse(condition: $result['applied']);
+		$this->assertSame(
+			expected: [
+				[
+					'section' => 'tokenSet',
+					'from' => ['id' => 'utrecht', 'name' => 'Gemeente Utrecht'],
+					'to' => ['id' => 'custom-zuiddrecht', 'name' => 'Gemeente Zuiddrecht'],
+				],
+				['section' => 'toggles', 'added' => 0, 'changed' => 1, 'removed' => 0],
+				['section' => 'layoutOptions', 'added' => 0, 'changed' => 2, 'removed' => 0],
+				['section' => 'disabledApps', 'added' => 1, 'changed' => 0, 'removed' => 1],
+				['section' => 'emailFooter', 'added' => 0, 'changed' => 1, 'removed' => 0],
+				['section' => 'customOverridesCss', 'added' => 1, 'changed' => 1, 'removed' => 1],
+				['section' => 'customTokenSets', 'added' => 1, 'changed' => 1, 'removed' => 0],
+				['section' => 'scheduledSwitches', 'added' => 1, 'changed' => 0, 'removed' => 0],
+			],
+			actual: $result['changes']
+		);
+
+		$this->assertSame(expected: $configBefore, actual: $this->appConfig);
+		$this->assertSame(expected: $overridesBefore, actual: $this->overridesService->getRawContent());
+		$this->assertSame(expected: $manifestBefore, actual: $this->customTokenSetService->getManifest());
+		$this->assertFileDoesNotExist(filename: $this->appDir . '/css/tokens/custom-zuiddrecht.css');
+	}//end testADryRunListsWhatTheBundleWouldChangeAndWritesNothing()
+
+	/**
+	 * An own set that differs only in its theming, or only in its design system, is a change:
+	 * the import replaces the whole entry, so the panel must not say nothing would change.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/config-portability/spec.md#requirement-the-panel-previews-an-upload-before-it-applies
+	 */
+	public function testADryRunCountsAnOwnSetWhoseThemingOrDesignSystemDiffers(): void {
+		$this->seedEverySection();
+		file_put_contents($this->appDir . '/design-systems.json', json_encode([['id' => 'none'], ['id' => 'nldesign']]));
+		$bundle = json_decode((string)json_encode($this->service->export()), true);
+		$ownSetChanged = [['section' => 'customTokenSets', 'added' => 0, 'changed' => 1, 'removed' => 0]];
+
+		$theming = $bundle;
+		$theming['customTokenSets'][0]['theming']['primary_color'] = '#c00000';
+		$this->assertSame(expected: $ownSetChanged, actual: $this->service->import(bundle: $theming, dryRun: true)['changes']);
+
+		$designSystem = $bundle;
+		$designSystem['customTokenSets'][0]['design_system'] = 'none';
+		$this->assertSame(expected: $ownSetChanged, actual: $this->service->import(bundle: $designSystem, dryRun: true)['changes']);
+	}//end testADryRunCountsAnOwnSetWhoseThemingOrDesignSystemDiffers()
+
+	/**
+	 * An administrator's own dark override value survives an export and import; it used to fall
+	 * back to the derived one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/config-portability/spec.md#requirement-the-panel-previews-an-upload-before-it-applies
+	 */
+	public function testAnOwnDarkOverrideValueSurvivesExportAndImport(): void {
+		$this->seedConfig();
+		$this->overridesService->write(tokens: ['--color-primary' => '#123456'], darkTokens: ['--color-primary' => '#abcdef']);
+		$this->assertSame(expected: ['--color-primary' => '#abcdef'], actual: $this->overridesService->readDark());
+		$bundle = json_decode((string)json_encode($this->service->export()), true);
+
+		$this->overridesService->write(tokens: ['--color-primary' => '#123456']);
+		$this->assertSame(expected: [], actual: $this->overridesService->readDark());
+		$result = $this->service->import(bundle: $bundle);
+
+		$this->assertTrue(condition: $result['applied'], message: (string)json_encode($result['errors'] ?? []));
+		$this->assertSame(expected: ['--color-primary' => '#abcdef'], actual: $this->overridesService->readDark());
+	}//end testAnOwnDarkOverrideValueSurvivesExportAndImport()
+
+	/**
+	 * A dry run counts a changed own dark value as a changed token override.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/config-portability/spec.md#requirement-the-panel-previews-an-upload-before-it-applies
+	 */
+	public function testADryRunCountsAChangedDarkOverrideValue(): void {
+		$this->seedConfig();
+		$this->overridesService->write(tokens: ['--color-primary' => '#123456'], darkTokens: ['--color-primary' => '#abcdef']);
+		$bundle = json_decode((string)json_encode($this->service->export()), true);
+		$this->assertSame(expected: [], actual: $this->service->import(bundle: $bundle, dryRun: true)['changes']);
+
+		$bundle['customOverridesCss'] = str_replace('#abcdef', '#fedcba', $bundle['customOverridesCss']);
+		$result = $this->service->import(bundle: $bundle, dryRun: true);
+
+		$this->assertSame(
+			expected: [['section' => 'customOverridesCss', 'added' => 0, 'changed' => 1, 'removed' => 0]],
+			actual: $result['changes']
+		);
+	}//end testADryRunCountsAChangedDarkOverrideValue()
+
+	/**
+	 * A token counts once, whether its light value, its own dark value or both change: a new
+	 * override with its own dark value is one added, a dark value given to an existing one is
+	 * one changed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/config-portability/spec.md#requirement-the-panel-previews-an-upload-before-it-applies
+	 */
+	public function testADryRunCountsAnOverrideOnceWithItsDarkValue(): void {
+		$this->seedConfig();
+		$this->overridesService->write(
+			tokens: ['--color-primary' => '#123456', '--color-error' => '#990000', '--color-warning' => '#a35200'],
+			darkTokens: ['--color-primary' => '#abcdef', '--color-warning' => '#ffb366']
+		);
+		$bundle = json_decode((string)json_encode($this->service->export()), true);
+		$this->overridesService->write(tokens: ['--color-primary' => '#123456', '--color-error' => '#990000']);
+
+		$result = $this->service->import(bundle: $bundle, dryRun: true);
+
+		$this->assertSame(
+			expected: [['section' => 'customOverridesCss', 'added' => 1, 'changed' => 1, 'removed' => 0]],
+			actual: $result['changes']
+		);
+	}//end testADryRunCountsAnOverrideOnceWithItsDarkValue()
+
+	/**
+	 * The extra sections count what they change; a section the bundle leaves out is not listed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/config-portability/spec.md#requirement-the-panel-previews-an-upload-before-it-applies
+	 */
+	public function testADryRunCountsTheExtraSectionsAndSkipsAbsentOnes(): void {
+		$this->seedEverySection();
+		$bundle = json_decode((string)json_encode($this->service->export()), true);
+		$bundle['assistantMark']['enabled'] = false;
+		$bundle['documentStyle']['footerLine'] = 'Gemeente Zuiddrecht';
+		$bundle['appBrands'] = ['deck' => ['tokenSet' => 'utrecht']];
+		$bundle['ownTokens']['--nldesign-org-gap']['value'] = '12px';
+		unset($bundle['appMenu'], $bundle['tokenDeprecations'], $bundle['config']['scheduledSwitches']);
+		$this->appConfig['scheduled_switches'] = '[]';
+
+		$result = $this->service->import(bundle: $bundle, dryRun: true);
+
+		$this->assertTrue(condition: $result['valid'], message: (string)json_encode($result['errors'] ?? []));
+		$this->assertSame(
+			expected: [
+				['section' => 'ownTokens', 'added' => 0, 'changed' => 1, 'removed' => 0],
+				['section' => 'assistantMark', 'added' => 0, 'changed' => 1, 'removed' => 0],
+				['section' => 'documentStyle', 'added' => 0, 'changed' => 1, 'removed' => 0],
+				['section' => 'appBrands', 'added' => 1, 'changed' => 0, 'removed' => 1],
+			],
+			actual: $result['changes']
+		);
+	}//end testADryRunCountsTheExtraSectionsAndSkipsAbsentOnes()
 }//end class
