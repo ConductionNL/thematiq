@@ -219,3 +219,118 @@
 	--nldesign-color-logo-background: #6492c9; /* dark lintblauw-500 */
 	--nldesign-logo-filter: brightness(0); /* the map in the dark wit, #000000 */
 }
+
+/* 6. THE LOGIN PAGE OF THE WORKPLACE (board rijkshuisstijl/SignIn, light
+   workplace layout with an aside; openspec/changes/login-brand-caption).
+   The form column starts at the window top, so the lint hangs from it as the
+   Logo component draws it: the ribbon centred over the column in a
+   1fr 48px 1fr grid, the brand caption (the login copy's brand_name and
+   brand_tagline) in the third column, 50px down, in lintblauw; 60px from the
+   ribbon's foot to the heading. The panel is flat cool-grey 100 with a
+   hairline at its start, square cards with a hairline and no accent line,
+   the map as its watermark. Tokens only. */
+:root body#body-login {
+	--thematiq-login-brand-color: var(--nldesign-color-primary);
+	--thematiq-login-aside-ground: var(--rijkshuisstijl-color-cool-grey-100);
+	--thematiq-login-aside-watermark: var(--nldesign-logo-url, none);
+	--thematiq-login-aside-radius: 0;
+	--thematiq-login-feature-radius: 0;
+}
+
+@media (min-width: 1024px) {
+	:root body#body-login[data-thematiq-login-aside] {
+		padding-top: 0 !important;
+	}
+
+	:root body#body-login #header.header-guest[data-thematiq-login-brand] {
+		display: grid !important;
+		grid-template-columns: 1fr var(--nldesign-size-lint) 1fr;
+		grid-template-rows: 50px 1fr;
+		grid-template-areas: '. image .' '. image caption';
+		column-gap: 12px;
+		align-items: start;
+		min-height: var(--nldesign-size-lint-height);
+		margin-bottom: 60px !important;
+	}
+
+	:root body#body-login #header.header-guest[data-thematiq-login-brand] .logo:not([hidden]) {
+		grid-area: image;
+		margin: 0 !important;
+	}
+
+	:root body#body-login #header.header-guest[data-thematiq-login-brand] .thematiq-login-brand {
+		grid-area: caption;
+	}
+
+	:root body#body-login .thematiq-login-aside {
+		border-inline-start: 1px solid var(--color-border);
+		background: var(--thematiq-login-aside-ground);
+	}
+
+	:root body#body-login .thematiq-login-aside__inner {
+		top: 150px;
+	}
+
+	:root body#body-login .thematiq-login-aside::after {
+		inset-inline-end: -100px;
+		width: 480px;
+		height: 570px;
+	}
+
+	:root body#body-login .thematiq-login-aside :is(.thematiq-login-aside__figure, .thematiq-login-aside__feature) {
+		text-align: start;
+	}
+
+	:root body#body-login .thematiq-login-aside .thematiq-login-aside__figure {
+		gap: 12px;
+		padding: 16px;
+		border-bottom-width: 1px;
+		border-bottom-color: var(--color-border);
+	}
+
+	:root body#body-login .thematiq-login-aside .thematiq-login-aside__label {
+		font-size: 16px;
+	}
+
+	:root body#body-login .thematiq-login-aside .thematiq-login-aside__value {
+		font-size: 40px;
+		line-height: 1.25;
+	}
+
+	:root body#body-login .thematiq-login-aside .thematiq-login-aside__caption {
+		font-size: 16px;
+	}
+
+	:root body#body-login .thematiq-login-aside .thematiq-login-aside__eyebrow {
+		font-size: 14px;
+	}
+
+	:root body#body-login .thematiq-login-aside .thematiq-login-aside__title {
+		line-height: 1.25;
+	}
+
+	:root body#body-login .thematiq-login-aside .thematiq-login-aside__text {
+		font-size: 20px;
+		font-weight: 400;
+	}
+
+	:root body#body-login[data-thematiq-login-aside] .thematiq-login-intro__subtitle {
+		font-size: 20px !important;
+		font-weight: 400 !important;
+	}
+}
+
+/* The panel's ground in the dark: the scheme's own darker wash. */
+@media (prefers-color-scheme: dark) {
+	:root
+		body#body-login:not([data-theme-light]):not([data-theme-dark]):not(
+			[data-theme-light-highcontrast]
+		):not([data-theme-dark-highcontrast]) {
+		--thematiq-login-aside-ground: var(--color-background-dark);
+	}
+}
+
+:root body#body-login[data-theme-dark],
+:root body#body-login[data-themes*='dark'] {
+	--thematiq-login-aside-ground: var(--color-background-dark);
+}
