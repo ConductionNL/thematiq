@@ -586,6 +586,37 @@ body .cn-look-board {
 	grid-area: main;
 }
 
+/* A header that puts its actions below (CnDetailPage `headerActionsBelowWhen`,
+   board kvk/DqCaseAnnualAccounts at the board width: three long actions wrap
+   under the name): the pills, the name and its line, then the actions on a
+   row of their own from the left, above the stages. */
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board.cn-detail-page__header--actions-below {
+	grid-template-columns: minmax(0, 1fr);
+	grid-template-areas:
+		'pills'
+		'main'
+		'actions';
+}
+
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board.cn-detail-page__header--actions-below.cn-detail-page__header--with-tile {
+	grid-template-columns: 64px minmax(0, 1fr);
+	grid-template-areas:
+		'tile pills'
+		'tile main'
+		'. actions';
+}
+
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board.cn-detail-page__header--actions-below
+	> .cn-detail-page__header-actions {
+	justify-content: flex-start;
+}
+
 /* THE PINNED APPS as text tabs (board kvk/Header): the app's name, no icon
    tile, 40px high and 12px in; the open app on the light petrol with petrol
    text and a 3px magenta line along its foot. js/app-menu.js always names a
