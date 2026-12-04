@@ -126,13 +126,34 @@ describe('kvk detail header: late case and company tile', () => {
 		)
 	})
 
-	it('starts row 2 beside the tile when the header has one', () => {
-		const row = declsFor(
-			kvk,
-			(s) =>
-				s.includes('cn-detail-page__header--with-tile')
-				&& s.trim().endsWith('.cn-detail-page__header-row2'),
+	it('puts the pills and the actions on the first row, the name under them', () => {
+		const card = declsFor(kvk, (s) => s.trim().endsWith(HEADER))
+		expect(card.display).toBe('grid')
+		expect(card['grid-template-areas'].replace(/\s+/g, ' ')).toBe(
+			"'pills actions' 'main main'",
 		)
-		expect(row['margin-inline-start']).toBe('82px')
+		const row2 = declsFor(kvk, (s) =>
+			s.endsWith(`${HEADER} > .cn-detail-page__header-row2`),
+		)
+		expect(row2['grid-area']).toBe('pills')
+		const actions = declsFor(kvk, (s) =>
+			s.endsWith(`${HEADER} > .cn-detail-page__header-actions`),
+		)
+		expect(actions['grid-area']).toBe('actions')
+	})
+
+	it('stands the tile beside both rows when the header has one', () => {
+		const tiled = declsFor(kvk, (s) =>
+			s.trim().endsWith(`${HEADER}.cn-detail-page__header--with-tile`),
+		)
+		expect(tiled['grid-template-areas'].replace(/\s+/g, ' ')).toBe(
+			"'tile pills actions' 'tile main main'",
+		)
+		expect(tiled['grid-template-columns']).toBe('64px minmax(0, 1fr) auto')
+		const tile = declsFor(kvk, (s) =>
+			s.includes('cn-detail-page__header--with-tile')
+			&& s.trim().endsWith('.cn-detail-page__header-tile'),
+		)
+		expect(tile['grid-area']).toBe('tile')
 	})
 })
