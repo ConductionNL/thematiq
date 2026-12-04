@@ -265,7 +265,15 @@ describe('brand stripe', () => {
 		expect(rules.length).toBe(4)
 		expect([...rules[0].selectors].sort()).toEqual([LOGIN, HEADER].sort())
 		expect(rules[1]).toEqual({ selectors: [HEADER], decls: { bottom: '0' } })
-		expect(rules[2]).toEqual({ selectors: [LOGIN], decls: { top: '0' } })
+		expect(rules[2]).toEqual({
+			selectors: [LOGIN],
+			decls: {
+				top: '0',
+				height: 'var(--nldesign-login-brand-stripe-height, var(--nldesign-brand-stripe-height, 4px))',
+				'background-image': 'var(--nldesign-login-brand-stripe-image, var(--thematiq-stripe-image))',
+			},
+		})
+		expect(stripe['background-image']).toBe('var(--thematiq-stripe-image)')
 		expect(stripe['pointer-events']).toBe('none')
 		expect(stripe.position).toBe('absolute')
 		expect(stripe.height).toBe('var(--nldesign-brand-stripe-height, 4px)')
@@ -403,7 +411,7 @@ describe('brand stripe', () => {
 	})
 
 	it('gives each band a hard edge: both neighbours share the stop', () => {
-		const gradient = stripe['background-image']
+		const gradient = stripe['--thematiq-stripe-image']
 		expect(gradient).toContain(
 			'var(--thematiq-stripe-color-1) 0 var(--thematiq-stripe-stop-1)',
 		)
@@ -423,12 +431,34 @@ describe('the brand stripe: a motif of its own', () => {
 	it('draws a set image in place of the three bands, and the bands without one', () => {
 		const sheet = postcss.parse(read('css/brand-stripe.css'))
 		let image = null
-		sheet.walkDecls('background-image', (d) => {
+		sheet.walkDecls('--thematiq-stripe-image', (d) => {
 			image = d.value.replace(/\s+/g, ' ').trim()
 		})
 		expect(
 			image.startsWith('var( --nldesign-brand-stripe-image, linear-gradient('),
 		).toBe(true)
+	})
+
+	/**
+	 * @spec openspec/changes/login-brand-stripe-own/specs/brand-stripe/spec.md
+	 */
+	it('lets the login card wear a stripe of its own, the bar\'s stripe without one', () => {
+		const sheet = postcss.parse(read('css/brand-stripe.css'))
+		const login = []
+		sheet.walkRules((rule) => {
+			if (rule.selector === "#body-login div[class*='login-box__wrapper']::before") {
+				rule.walkDecls((d) => login.push([d.prop, d.value]))
+			}
+		})
+		expect(Object.fromEntries(login)).toMatchObject({
+			'background-image': 'var(--nldesign-login-brand-stripe-image, var(--thematiq-stripe-image))',
+			height: 'var(--nldesign-login-brand-stripe-height, var(--nldesign-brand-stripe-height, 4px))',
+		})
+		const baarn = read('css/tokens/baarn.css')
+		expect(baarn).toContain(
+			'--nldesign-login-brand-stripe-image: linear-gradient(90deg, #E0AD10 0 60%, #1A7ABF 60% 90%, #E0AD10 90%);',
+		)
+		expect(baarn).toContain('--nldesign-login-brand-stripe-height: 5px;')
 	})
 })
 
