@@ -75,6 +75,46 @@ body#body-login #header.header-guest .logo {
 	filter: none !important;
 }
 
+/* THE BRAND CAPTION (openspec/changes/login-brand-caption). With a
+ * `brand_name` or `brand_tagline` in the login copy, js/login-copy.js puts a
+ * two-line caption beside the guest logo and marks the header
+ * `data-thematiq-login-brand`: the header becomes a row, the mark and the
+ * organisation's name side by side, the room under the logo moving to the
+ * row. Tokens only: the name reads `--thematiq-login-brand-color` (the main
+ * text colour when a set names none). A set may lay the row out otherwise
+ * (the Rijkshuisstijl hangs its caption beside the lint). */
+body#body-login #header.header-guest[data-thematiq-login-brand] {
+	display: flex !important;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	margin-bottom: 28px !important;
+}
+
+body#body-login #header.header-guest[data-thematiq-login-brand] .logo {
+	flex: 0 0 auto;
+	margin: 0 !important;
+}
+
+.thematiq-login-brand {
+	display: flex;
+	flex-direction: column;
+	color: var(--thematiq-login-brand-color, var(--color-main-text));
+	font-size: 14.4px;
+	line-height: 1.18;
+	text-align: start;
+}
+
+.thematiq-login-brand__name {
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.thematiq-login-brand__tagline {
+	font-weight: 400;
+	white-space: nowrap;
+}
+
 body#body-login .guest-box.login-box::after {
 	display: none !important;
 }
@@ -838,6 +878,13 @@ body#body-login footer.guest-box > .thematiq-login-device {
 		background-position: left center !important;
 	}
 
+	body#body-login[data-thematiq-login-aside] #header.header-guest[data-thematiq-login-brand] {
+		justify-content: flex-start;
+		margin-bottom: 36px !important;
+	}
+	body#body-login[data-thematiq-login-aside] #header.header-guest[data-thematiq-login-brand] .logo {
+		margin: 0 !important;
+	}
 	body#body-login[data-thematiq-login-aside] .guest-box.login-box,
 	body#body-login[data-thematiq-login-aside]
 		.guest-box.login-box[data-thematiq-login-intro]:not(#header) {
