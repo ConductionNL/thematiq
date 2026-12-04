@@ -515,6 +515,8 @@ body .cn-look-board {
 	grid-area: pills;
 	align-self: center;
 	margin-top: 0;
+	/* The meta line 10px under the pills: see THE HEADER'S RHYTHM below. */
+	row-gap: 10px;
 }
 
 :is(#content, #content-vue)
@@ -623,6 +625,74 @@ body .cn-look-board {
 	.cn-detail-page__header--board.cn-detail-page__header--actions-below
 	> .cn-detail-page__header-actions {
 	justify-content: flex-start;
+}
+
+/* THE HEADER'S RHYTHM (the five record boards): the breadcrumb is 13px text
+   with 20px under it, so the card starts where the boards draw it; the meta
+   line ('HR-2026-0412 · stap 4 van 5 · behandelaar ...') is one 15px line,
+   10px under the pills; the name stands 8px under the pills row, while every
+   row after the name keeps the card's 16px. The library draws a 14px
+   breadcrumb 8px above the card, a 19.5px meta line 8px under the pills and
+   16px above the name, which put the name 3px to 25px off the boards. The
+   breadcrumb row stays 16px high (its links are buttons), so 19px under it
+   lands the card on the boards' 20px under their 15px line. */
+:is(#content, #content-vue) .cn-look-board .cn-detail-page__breadcrumbs--above {
+	margin-bottom: 19px;
+	font-size: 13px;
+}
+
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board
+	> .cn-detail-page__header-row2
+	.cn-detail-header-chips__chip {
+	line-height: normal;
+}
+
+/* The company's line ('ingeschreven 9 november 2026 · voortzetting van ...',
+   kvk/DqCompany) is the same 13px line as a case's meta line. */
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board
+	> .cn-detail-page__header-row2
+	.cn-detail-page__header-meta {
+	font-size: 13px;
+	line-height: normal;
+}
+
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board
+	> .cn-detail-page__header-left,
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board.cn-detail-page__header--with-tile
+	.cn-detail-page__header-text {
+	margin-top: -8px;
+}
+
+/* The company card with its tab strip keeps 18px between its rows (see the
+   tab strip below), so its name comes up 10px to stand 8px under the pills. */
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board.cn-detail-page__header--with-tabs
+	> .cn-detail-page__header-left,
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board.cn-detail-page__header--with-tabs.cn-detail-page__header--with-tile
+	.cn-detail-page__header-text {
+	margin-top: -10px;
+}
+
+/* The button that folds the navigation away sat over the start of the
+   breadcrumb ('lle zaken', 'ndernemingen'). The kvk boards draw no such
+   button: on a wide screen the navigation stays. Below 1024px, where
+   Nextcloud slides the navigation in and out, the button stays. */
+@media (min-width: 1024px) {
+	:is(#content, #content-vue) .app-navigation-toggle-wrapper,
+	:is(#content, #content-vue) .app-navigation .app-navigation-toggle {
+		display: none !important;
+	}
 }
 
 /* The company's tab strip as the header card's last row (kvk/DqCompany:

@@ -51,3 +51,13 @@ While the kvk token set is active, a detail page in the board look SHALL be padd
 - **GIVEN** the kvk token set is active
 - **WHEN** Sanne opens case HR-2026-0412
 - **THEN** the header card's name starts 32px + 1px + 24px from the content area's left edge, as on kvk/DqCaseSoleProprietorship
+
+### Requirement: The kvk header keeps the record boards' vertical rhythm
+
+While the kvk token set is active, a detail page in the board look SHALL draw its breadcrumb as 13px text with the header card 19px under its 16px row (the boards: 20px under a 15px line), the meta line beside the pills ('HR-2026-0412 · stap 4 van 5 · behandelaar ...', a company's 'ingeschreven ... · voortzetting van ...') as 13px text in one 15px line 10px under the pills, and the name 8px under the pills row; the rows after the name keep the card's row gap. On a screen of 1024px or wider the navigation's fold button SHALL NOT be drawn, as the kvk boards draw none (it covered the breadcrumb's first letters). No other set SHALL change.
+
+#### Scenario: The name stands where the boards draw it
+- **GIVEN** the kvk token set is active, at 1440px
+- **WHEN** Sanne opens case HR-2026-0412, case HR-2026-0349 or company Groenwerk Van Dijk B.V.
+- **THEN** the name's top SHALL be at 214px, 189px and 214px, as on kvk/DqCaseSoleProprietorship, kvk/DqCaseAnnualAccounts and kvk/DqCompany
+- **AND** the breadcrumb SHALL start at the content's left edge with no button over it
