@@ -368,7 +368,10 @@ export async function mountEditor() {
 	if (el === null) {
 		return null
 	}
-	const state = createEditor(el.dataset.activeSet || '')
+	// The set the editor opens on comes over the initial-state channel (ADR-004),
+	// published by the admin page as `currentTokenSet`.
+	const initialState = window.OCP?.InitialState
+	const state = createEditor(initialState ? initialState.loadState('thematiq', 'currentTokenSet', '') : '')
 	const app = createApp(editorComponent(state))
 	app.mount(el)
 	// The editor sits in the Layout panel: its reads wait until that opens.

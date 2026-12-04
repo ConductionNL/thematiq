@@ -82,7 +82,8 @@ describe('login grid editor', () => {
 	it('reads nothing while its panel is closed, then the sets and the grid once it opens', async () => {
 		vi.resetModules()
 		await import('../../js/lib/whenShown.js?t=' + Math.random())
-		document.body.innerHTML = '<section data-thematiq-panel="layout" hidden><div id="thematiq-login-grid-editor" data-active-set="kvk"></div></section>'
+		window.OCP = { InitialState: { loadState: (app, key, fallback) => (app === 'thematiq' && key === 'currentTokenSet' ? 'kvk' : fallback) } }
+		document.body.innerHTML = '<section data-thematiq-panel="layout" hidden><div id="thematiq-login-grid-editor"></div></section>'
 		const fetch = answering([
 			{ status: 200, data: { tokenSets: [{ id: 'kvk', name: 'KVK' }] } },
 			{ status: 200, data: { default: { widgets: [] }, override: null } },
@@ -100,6 +101,7 @@ describe('login grid editor', () => {
 			expect.stringContaining('/settings/login-grid/kvk'),
 		])
 		delete window.ThematiqWhenShown
+		delete window.OCP
 		document.body.innerHTML = ''
 	})
 })
