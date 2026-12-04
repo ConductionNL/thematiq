@@ -202,7 +202,7 @@ describe('the DqHeader bar', () => {
 	})
 })
 
-// @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-lays-the-bar-out-as-dqkop
+// @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-lays-the-bar-out-as-dqheader
 describe("an app's own search in the bar (REVIEW-THEMATIQ 18)", () => {
 	it('hides the global field while the local search bar is open', () => {
 		expect(
@@ -296,7 +296,7 @@ describe('the menu shape on every icon of the bar and the menu', () => {
  * Nextcloud 35 draws the search as `.unified-search-input__field` with its
  * magnifier and label centred over it and a Ctrl K hint; the workplace bar and
  * every set that boxes the field draw it as the boards do on 34 too.
- * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-lays-the-bar-out-as-dqkop
+ * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-lays-the-bar-out-as-dqheader
  */
 describe('the search field on Nextcloud 35', () => {
 	it('starts the magnifier and the label at the field\'s edge, as on 34, without the shortcut hint', () => {
