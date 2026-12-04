@@ -904,21 +904,22 @@
 /* ---------------------------------------------------------------- */
 
 /* The logo is the emblem alone (Ruben, 2 Dec 2026): the hairline bar draws
- * the set's logo with its wordmark, La Frankendesk shows only its mark, 30px
- * high, and names itself in the caption. The caption keeps the theming name
+ * the set's logo with its wordmark, La Frankendesk shows only its mark, 41 by
+ * 36px as board Header's image, and names itself in the caption. The caption keeps the theming name
  * ("La Frankendesk"), not the slogan: the small line over the app's name is
  * the workplace's name now the logo no longer spells it. */
 :root body:not(#body-login) #header a.thematiq-brand::before {
-	width: 34px;
+	width: 41px;
+	height: 36px;
 	background-image: var(
 		--frankendesk-workplace-emblem,
 		var(--nldesign-emblem-url, var(--nldesign-logo-url, none))
 	);
 }
 
-/* The organisation 12px and the app's name 17px semibold, as the hairline
- * bar declares them; the La Suite element sheet set them larger and bold,
- * so the set restates them with the board's subtle grey. */
+/* The organisation 12px in the board's subtle grey and the app's name 17px
+ * bold in the ink, as board Header draws them (.f-h); the La Suite element
+ * sheet set them larger, the hairline bar semibold in the text grey. */
 :root body:not(#body-login) #header .thematiq-brand__caption {
 	--nldesign-color-on-surface: var(--frankendesk-workplace-subtle);
 
@@ -927,16 +928,18 @@
 }
 
 :root body:not(#body-login) #header .thematiq-brand__name {
+	color: var(--frankendesk-workplace-ink) !important;
 	font-size: 17px !important;
-	font-weight: 600 !important;
+	font-weight: 700 !important;
 }
 
 /* The bar's start as board Header pads it: the logo 24px from the window's
  * edge. The workplace header pads 14px; compdiff measured the logo, the label
- * and the app name 6px short of the board. */
+ * and the app name 6px short of the board at 20px (4 Dec 2026), so the bar
+ * pads 26px. */
 @media (min-width: 513px) {
 	:root body:not(#body-login) #header {
-		padding-inline-start: 20px;
+		padding-inline-start: 26px;
 	}
 }
 
@@ -970,16 +973,24 @@
 	font-weight: 600;
 }
 
-/* Board Header (design-system #1295): the pinned apps' names in the body
- * text, the open one blue on the light blue; the search field's
- * magnifier and placeholder in the muted grey. */
+/* Board Header (design-system #1295): the pinned apps 40px high, their
+ * names in the body text, the open one blue and bold over a 2px blue line
+ * at its foot, on the bar's own white (boards Header and AppMenu); the
+ * search field's magnifier and placeholder in the muted grey. */
+:root body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-pin] {
+	height: 40px;
+	border-radius: 0;
+}
+
 :root body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-pin]:not([aria-current='page']) {
 	color: var(--frankendesk-workplace-text);
 }
 
 :root body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-pin][aria-current='page'] {
-	background: var(--frankendesk-workplace-active);
+	background: transparent;
+	box-shadow: inset 0 -2px 0 var(--frankendesk-workplace-link);
 	color: var(--frankendesk-workplace-link);
+	font-weight: 700;
 }
 
 :root body:not(#body-login) #header .unified-search-menu :is(.unified-search-input__icon, .unified-search-input__label) {
@@ -1423,9 +1434,9 @@ html {
  * thematiq-brand rules do not reach: compdiff measured the square emblem
  * (37px), the name 18px bold and the organisation 13px on Dossiq's cases list.
  * Board Header (design-system #1295) after Ruben's 2 Dec 2026 change: the
- * emblem alone, 30px high (34px wide at the mark's 136:120), 14px to the
- * workplace's name (12px, subtle) over the app's name (17px semibold), then
- * the block's own divider. */
+ * emblem alone, 41 by 36px as the board's image, 14px to the workplace's
+ * name (12px, subtle) over the app's name (17px bold in the ink), then the
+ * block's own divider. */
 :root body:not(#body-login) #header .cn-brand-bar__emblem {
 	display: none !important;
 }
@@ -1438,8 +1449,8 @@ html {
 :root body:not(#body-login) #header .cn-brand-bar__brand::before {
 	content: '';
 	flex: none;
-	width: 34px;
-	height: 30px;
+	width: 41px;
+	height: 36px;
 	background-image: var(
 		--frankendesk-workplace-emblem,
 		var(--nldesign-emblem-url, var(--nldesign-logo-url, var(--image-logo, none)))
@@ -1457,8 +1468,9 @@ html {
 }
 
 :root body:not(#body-login) #header .cn-brand-bar__name {
+	color: var(--frankendesk-workplace-ink) !important;
 	font-size: 17px !important;
-	font-weight: 600 !important;
+	font-weight: 700 !important;
 }
 
 /* The apps button 40px with its grid in blue, the bell's icon in the text
@@ -1633,7 +1645,7 @@ html {
 }
 
 :root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu][data-thematiq-icon-colour] > a.app-item[data-thematiq-work]:not(.app-item--active) .app-item__circle {
-	background: var(--frankendesk-workplace-active);
+	background: var(--frankendesk-workplace-soft);
 	color: var(--frankendesk-workplace-link);
 }
 

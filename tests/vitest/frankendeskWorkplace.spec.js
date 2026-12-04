@@ -422,7 +422,7 @@ describe('the La Frankendesk navigation rows', () => {
 		)
 	})
 
-	it('pads the bar 6px further in, so the logo stands 24px in as board Header', () => {
+	it('pads the bar so the logo stands 24px in as board Header', () => {
 		let pad = null
 		CSS.walkRules((rule) => {
 			if (rule.selector.replace(/\s+/g, ' ').trim() === ':root body:not(#body-login) #header') {
@@ -431,7 +431,7 @@ describe('the La Frankendesk navigation rows', () => {
 				})
 			}
 		})
-		expect(pad).toBe('20px')
+		expect(pad).toBe('26px')
 	})
 
 	it('hangs the seam on the foot after the main list, not under the create button', () => {
@@ -494,18 +494,29 @@ describe('the La Frankendesk header parts', () => {
 		)
 	})
 
-	it('sets the app name 17px semibold and the organisation 12px subtle', () => {
+	it('sets the app name 17px bold in the ink and the organisation 12px subtle', () => {
 		const name = decls('#header .thematiq-brand__name')
 		expect(name['font-size']).toBe('17px')
-		expect(name['font-weight']).toBe('600')
+		expect(name['font-weight']).toBe('700')
+		expect(name.color).toBe('var(--frankendesk-workplace-ink)')
 		expect(decls('#header .thematiq-brand__caption').color).toBe(
 			'var(--frankendesk-workplace-subtle)',
 		)
 	})
 
+	it('draws the pinned apps 40px, the open one bold over a 2px blue line', () => {
+		const pin = decls("#header .thematiq-app-pins__pin[data-thematiq-pin]")
+		expect(pin.height).toBe('40px')
+		const open = decls("#header .thematiq-app-pins__pin[data-thematiq-pin][aria-current='page']")
+		expect(open.background).toBe('transparent')
+		expect(open['box-shadow']).toBe('inset 0 -2px 0 var(--frankendesk-workplace-link)')
+		expect(open['font-weight']).toBe('700')
+	})
+
 	it('draws the emblem alone and keeps the theming name in the caption', () => {
 		const logo = decls('#header a.thematiq-brand::before')
-		expect(logo.width).toBe('34px')
+		expect(logo.width).toBe('41px')
+		expect(logo.height).toBe('36px')
 		expect(logo['background-image'].replace(/\s+/g, ' ')).toMatch(/^var\( --frankendesk-workplace-emblem, var\(--nldesign-emblem-url,/)
 		expect(CSS.toString()).not.toMatch(/--thematiq-brand-caption:\s*slogan/)
 	})
@@ -769,7 +780,7 @@ describe('the La Frankendesk person chip', () => {
 })
 
 describe('the La Frankendesk brand bar on a board-look app', () => {
-	it('draws the emblem alone 34 by 30, the name 17px semibold', () => {
+	it('draws the emblem alone 41 by 36, the name 17px bold', () => {
 		const out = {}
 		CSS.walkRules((rule) => {
 			if (rule.selector.includes('.cn-brand-bar__')) {
@@ -782,10 +793,11 @@ describe('the La Frankendesk brand bar on a board-look app', () => {
 			}
 		})
 		expect(out['emblem'].display).toBe('none')
-		expect(out['brand::before'].width).toBe('34px')
+		expect(out['brand::before'].width).toBe('41px')
 		expect(out['brand::before']['background-image'].replace(/\s+/g, ' ')).toMatch(/^var\( --frankendesk-workplace-emblem, var\(--nldesign-emblem-url,/)
 		expect(MEDIA_DARK['--frankendesk-workplace-emblem']).toMatch(/frankendesk-emblem-white\.svg/)
-		expect(out['brand::before'].height).toBe('30px')
+		expect(out['brand::before'].height).toBe('36px')
+		expect(out['name']['font-weight']).toBe('700')
 		expect(out['name']['font-size']).toBe('17px')
 		expect(out['caption']['font-size']).toBe('12px')
 	})
@@ -865,6 +877,8 @@ describe('the La Frankendesk apps menu (board AppMenu)', () => {
 		expect(circle.background).toBe('var(--frankendesk-workplace-soft)')
 		expect(circle.color).toBe('var(--frankendesk-workplace-link)')
 		expect(decls(`${GRID} .app-item__circle::before`).width).toBe('26px')
+		const work = decls(`${GRID}[data-thematiq-icon-colour] > a.app-item[data-thematiq-work]:not(.app-item--active) .app-item__circle`)
+		expect(work.background).toBe('var(--frankendesk-workplace-soft)')
 		const open = decls(`${GRID}[data-thematiq-icon-colour] > a.app-item--active[data-thematiq-work] .app-item__circle`)
 		expect(open.background).toBe('var(--frankendesk-workplace-card)')
 		const card = decls(`${GRID} > a.app-item.app-item--active`)
