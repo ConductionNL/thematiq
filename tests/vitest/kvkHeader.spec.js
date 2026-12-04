@@ -124,7 +124,11 @@ describe('the KVK top bar, its end', () => {
 	})
 
 	it('draws the search field white and square-cornered, at most 420px', () => {
-		const field = block(kvk, ':root body:not(#body-login) #header .unified-search-input__button')
+		// Nextcloud 34's button and Nextcloud 35's field take the same box.
+		const field = block(
+			kvk,
+			':root body:not(#body-login) #header :is(.unified-search-input__button, .unified-search-input__field)',
+		)
 		expect(field).toMatch(/height: 40px !important;/)
 		expect(field).toMatch(/border-radius: 4px !important;/)
 		expect(field).toMatch(/background-color: var\(--color-main-background\) !important;/)
