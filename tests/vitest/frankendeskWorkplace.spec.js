@@ -867,6 +867,32 @@ describe('the La Frankendesk case list (board DqCases)', () => {
 		expect(link['text-decoration']).toBe('none')
 	})
 
+	it('lays the list on the grey ground with no floating card, title at x 296', () => {
+		const panel = rulesWith('#app-content-vue:has(.cn-index-page)')
+		expect(panel.margin).toBe('0')
+		expect(panel.background).toBe('transparent')
+		expect(rulesWith('.cn-look-board .cn-index-page:not(.cn-look-nextcloud *)').padding).toBe('24px 32px 48px')
+	})
+
+	it('puts the trail above the title, the title on a 36px line, the buttons at the foot', () => {
+		const trail = {}
+		CSS.walkRules((rule) => {
+			if (rule.selector.replace(/\s+/g, ' ').endsWith('.cn-index-page .cn-page-header .cn-header-trail')) {
+				rule.walkDecls((decl) => {
+					trail[decl.prop] = decl.value
+				})
+			}
+		})
+		expect(trail['grid-row']).toBe('1')
+		expect(trail['font-size']).toBe('13px')
+		const title = rulesWith(':has(.cn-header-trail) .cn-page-header__title')
+		expect(title['grid-row']).toBe('2')
+		expect(title['line-height']).toBe('36px')
+		const buttons = rulesWith(':has(.cn-header-trail) .cn-index-page__header-buttons')
+		expect(buttons['grid-row']).toBe('1 / span 3')
+		expect(buttons['align-self']).toBe('end')
+	})
+
 	it('draws the search as the grey field with a 2px underline', () => {
 		const field = rulesWith('.cn-actions-bar__search .cn-actions-bar__search-input')
 		expect(field['background-color']).toBe('var(--frankendesk-workplace-field)')

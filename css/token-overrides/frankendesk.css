@@ -1652,6 +1652,69 @@ html {
 	color: var(--frankendesk-workplace-ink);
 }
 
+/* The list page as board DqCases lays it out (<main> padded 28px 32px 48px on
+ * the grey ground): no floating white content card around a list (La Suite's
+ * system draws #app-content-vue as a card 22px in with rounded corners), no
+ * navigation toggle over its corner, so the title starts at x 296. */
+:root body:not(#body-login) :is(#content, #content-vue) #app-content-vue:has(.cn-index-page) {
+	margin: 0 !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+}
+
+@media (min-width: 1024px) {
+	:root body:not(#body-login) :is(#content, #content-vue):has(#app-content-vue .cn-index-page) .app-navigation-toggle-wrapper,
+	:root body:not(#body-login) :is(#content, #content-vue):has(#app-content-vue .cn-index-page) .app-navigation .app-navigation-toggle {
+		display: none !important;
+	}
+}
+
+/* 24px 32px 48px: the board look's header adds its own 4px on top (28px). */
+#content #app-content-vue .cn-look-board .cn-index-page:not(.cn-look-nextcloud *) {
+	padding: 24px 32px 48px;
+}
+
+/* The page head as the board's column draws it: the trail first (13px in the
+ * subtle grey, "Dossiq · Gedeelde werkplekken": the root crumb and the note,
+ * not the page itself), the title 28px on a 36px line, the count line 15px in
+ * the text grey, 6px between them; the buttons at the column's foot. */
+#content #app-content-vue .cn-look-board .cn-index-page .cn-page-header .cn-header-trail {
+	grid-row: 1;
+	margin-bottom: 0;
+	color: var(--frankendesk-workplace-subtle);
+	font-size: 13px;
+	line-height: normal;
+}
+
+#content #app-content-vue .cn-look-board .cn-index-page .cn-page-header .cn-header-trail :is(.cn-detail-page__header-meta, .cn-detail-page__header-dot, .vue-crumb, a, button) {
+	color: var(--frankendesk-workplace-subtle) !important;
+	font-size: 13px !important;
+	font-weight: 400 !important;
+	text-decoration: none !important;
+}
+
+#content #app-content-vue .cn-look-board .cn-index-page .cn-page-header .cn-header-trail :is(.vue-crumb[aria-current='page'], .vue-crumb:has([aria-current='page'])),
+#content #app-content-vue .cn-look-board .cn-index-page .cn-page-header .cn-header-trail .vue-crumb:has(+ .vue-crumb[aria-current='page']) .vue-crumb__separator,
+#content #app-content-vue .cn-look-board .cn-index-page .cn-page-header .cn-header-trail .vue-crumb:has(+ .vue-crumb [aria-current='page']) .vue-crumb__separator {
+	display: none !important;
+}
+
+#content #app-content-vue .cn-look-board .cn-index-page .cn-page-header:has(.cn-header-trail) .cn-page-header__title {
+	grid-row: 2;
+	line-height: 36px;
+}
+
+#content #app-content-vue .cn-look-board .cn-index-page .cn-page-header .cn-header-trail ~ .cn-page-header__description {
+	grid-row: 3;
+	color: var(--frankendesk-workplace-text);
+	font-size: 15px;
+}
+
+#content #app-content-vue .cn-look-board .cn-index-page:not(.cn-index-page--sidebar-open) .cn-page-header:has(.cn-header-trail) .cn-index-page__header-buttons {
+	grid-row: 1 / span 3;
+	align-self: end;
+}
+
 /* ---------------------------------------------------------------- */
 /* THE HEADER ON A BOARD-LOOK APP (Header, on Dossiq's pages)        */
 /* ---------------------------------------------------------------- */
