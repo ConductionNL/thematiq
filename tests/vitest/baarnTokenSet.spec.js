@@ -596,3 +596,21 @@ describe('baarn: the light blue headings of the launchpad boards', () => {
 		expect(ratio(LIGHT['--nldesign-color-primary'], '#ffffff')).toBeGreaterThanOrEqual(4.5)
 	})
 })
+
+describe('baarn: the Today page of the LpToday board', () => {
+	const OVERRIDES = read('css/token-overrides/baarn.css')
+	const section = OVERRIDES.slice(OVERRIDES.indexOf('7. THE TODAY PAGE'))
+
+	it('draws the welcome banner flat in the deep blue, without the skyline', () => {
+		expect(section).toMatch(/\.launchpad-widget--banner \.cn-header-widget \{\s*background-color:\s*var\(--baarn-color-blue-deep\) !important;\s*background-image:\s*none !important;/)
+	})
+
+	it('sets the attention heading light in the blue like a card title', () => {
+		expect(section).toMatch(/\.attention-widget \.attention-widget__heading \{\s*color:\s*var\(--nldesign-color-primary\) !important;\s*font-weight:\s*300 !important;/)
+	})
+
+	it('keeps white readable on the deep blue', () => {
+		const LIGHT = rootTokens(read('css/tokens/baarn.css'))
+		expect(ratio('#ffffff', LIGHT['--baarn-color-blue-deep'])).toBeGreaterThanOrEqual(4.5)
+	})
+})
