@@ -11,3 +11,8 @@ the primary. Other sets MUST NOT change.
 - GIVEN the set's override layer
 - THEN every widget and launchpad rule MUST write no colour literal and no rounded corner
 - AND the card title MUST be 24px in the primary
+
+#### Scenario: The start page runs flush under the bar
+- GIVEN the rijkshuisstijl set on a workplace page
+- THEN the content MUST NOT float as a card: no margin from the window, no rounded corner
+- AND a launchpad section heading MUST be 24px bold in lintblauw
