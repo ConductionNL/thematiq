@@ -69,6 +69,29 @@ describe('the DqHeader bar', () => {
 		})
 	})
 
+	it('keeps the bar on one row', () => {
+		expect(declsOf(BAR)['flex-wrap']).toBe('nowrap')
+	})
+
+	it('puts the create button directly right of the search, the pair in the flow of the bar', () => {
+		expect(
+			declsOf(`${BAR} .unified-search-menu:has(+ .thematiq-quick-add)`),
+		).toMatchObject({
+			position: 'static',
+			'margin-inline': 'auto 8px',
+		})
+		expect(
+			declsOf(`${BAR} :where(.unified-search-menu) + .thematiq-quick-add`),
+		).toMatchObject({ 'margin-inline-end': 'auto' })
+		expect(
+			declsOf(
+				`:root ${BAR}:not(#x) .thematiq-quick-add`,
+				'',
+				'css/header-hairline.css',
+			),
+		).toEqual({ 'margin-inline': '0' })
+	})
+
 	it('shows the contacts menu and draws the bell and the contacts as 44px round buttons', () => {
 		expect(declsOf(`${BAR} .header-end > #contactsmenu`).display).toBe('flex')
 		const button = declsOf(`${BAR} #contactsmenu .header-menu__trigger`)
