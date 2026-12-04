@@ -90,6 +90,21 @@
 	box-shadow: none !important;
 }
 
+/* A record page's cards (boards kvk/DqCaseSoleProprietorship,
+ * kvk/DqCaseAnnualAccounts, kvk/DqCompany, kvk/PqCompany): the boards draw
+ * the orange line on the header card only; every card under it closes on the
+ * 1px hairline all round. Corners stay square (the set's radius). A card that
+ * names its own line through `--cn-widget-accent-*` keeps it, as the magenta
+ * line on kvk/PqCompany's Contactmomenten. */
+:is(#content, #content-vue)
+	.cn-detail-page
+	.cn-widget-wrapper:not(.cn-widget-wrapper--chromeless):not(
+		.cn-widget-wrapper--borderless
+	) {
+	border-top: var(--cn-widget-accent-width, 1px) solid
+		var(--cn-widget-accent-color, var(--color-border)) !important;
+}
+
 /* The card body runs 22px in from the card's sides and closes 8px above its
    foot, as the boards pad a widget card (padding 20px 22px 8px; compdiff on
    kvk/Dashboard measured the text 4px further out and the foot 4px taller).
