@@ -205,7 +205,7 @@ test.describe('admin-settings', () => {
 		'Preview box renders with token set colors',
 		async ({ page }) => {
 			// Its own page: opening the Buttons & Status tab changes the page.
-			await page.goto(THEMING_URL)
+			await page.goto(THEMING_URL + '#components')
 			await page.waitForLoadState('domcontentloaded')
 			// Live preview is rendered as `.nldesign-preview` (id #nldesign-preview)
 			// containing app/login `.nldesign-preview-stage` shells. The primary

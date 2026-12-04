@@ -54,8 +54,16 @@ const PANEL_ARGUMENTS: Record<string, string[]> = {
 /** The dialogs that open with one click, by the control that opens them. */
 const CLICK_DIALOGS: Array<{ name: string; hash: string; opener: string }> = [
 	{ name: 'TqBackToNextcloud', hash: '', opener: '#nldesign-reset-theme-btn' },
-	{ name: 'TqBaseTokens', hash: '', opener: 'label[for=nldesign-base-unlock]' },
-	{ name: 'TqUploadOverrides', hash: '', opener: '#nldesign-import-btn' },
+	{
+		name: 'TqBaseTokens',
+		hash: 'components',
+		opener: 'label[for=nldesign-base-unlock]',
+	},
+	{
+		name: 'TqUploadOverrides',
+		hash: 'components',
+		opener: '#nldesign-import-btn',
+	},
 	{
 		name: 'TqAddToken',
 		hash: 'own-tokens',
