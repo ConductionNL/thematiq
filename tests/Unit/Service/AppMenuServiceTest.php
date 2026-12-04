@@ -437,8 +437,10 @@ class AppMenuServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheOverrideMayNameThePanel(): void {
-		$this->configure(block: null, override: (string)json_encode(['title' => ['nl' => 'Apps van de werkplek', 'en' => 'Workplace apps']]));
-		$this->assertSame(expected: 'Apps van de werkplek', actual: $this->service()->resolveMenu(tokenSet: 'x', language: 'nl')['title']);
+		$override = (string)json_encode(['title' => ['nl' => 'Apps van de werkplek', 'en' => 'Workplace apps']]);
+		$this->configure(block: ['title' => 'Apps'], override: $override);
+		$menu = $this->service()->resolveMenu(tokenSet: 'x', language: 'nl');
+		$this->assertSame(expected: 'Apps van de werkplek', actual: $menu['title']);
 	}//end testTheOverrideMayNameThePanel()
 
 	/**
