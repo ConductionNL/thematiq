@@ -47,15 +47,36 @@ describe('environment marker layout', () => {
 		expect(body).toMatch(
 			/--thematiq-env-body-height:\s*calc\(\s*var\(--thematiq-global-body-height, var\(--body-height\)\) -\s*var\(--thematiq-env-marker-height\)\s*\);/,
 		)
+		// Declared on body it would read itself: a cycle, and the variable would be invalid.
+		expect(body).not.toMatch(/(^|[\s;])--header-height:/)
+		expect(body).not.toMatch(/(^|[\s;])--body-height:/)
 	})
 
-	it('gives everything but the header and the modals, and the header menus, the taller offset', () => {
+	it('changes the layout only on a page that shows the marker', () => {
+		// The marker's own rules style the bar, whose markup only exists with the marker.
+		const own = new RegExp(
+			'^' + headerPages.source + '\\s*> \\.thematiq-env-marker',
+		)
+		const rules = [
+			...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{/g),
+		]
+			.map((match) => match[1].trim())
+			.filter((selector) => headerPages.test(selector) && !own.test(selector))
+		expect(rules.length).toBeGreaterThanOrEqual(3)
+		for (const selector of rules) {
+			const pages = selector.match(new RegExp(headerPages.source, 'g')).length
+			const gated = selector.match(new RegExp(withMarker.source, 'g'))
+			expect(gated?.length, selector).toBe(pages)
+		}
+	})
+
+	it('gives everything but the header and the modals, and the header menus and search panel, the taller offset', () => {
 		const offset = rule(
 			new RegExp(
 				withMarker.source
 					+ '\\s*> :not\\(#header, \\.modal-mask\\),\\s*'
 					+ withMarker.source
-					+ '\\s*> #header\\s*\\.header-menu__wrapper',
+					+ '\\s*> #header\\s*:is\\(\\s*\\.header-menu__wrapper,\\s*\\.unified-search-modal-root,\\s*\\.thematiq-quick-add__menu\\s*\\)',
 			),
 		)
 		expect(offset).toMatch(

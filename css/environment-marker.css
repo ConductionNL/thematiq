@@ -40,11 +40,13 @@
  * items keep their band; everything else gets a `--header-height` that much
  * taller, which Nextcloud and the apps place the content, the navigation, the
  * sidebars and the popovers from. Inside the header the same variable also
- * sizes the buttons, so only its menus, which open at `--header-height` from
- * the top of the window, get the taller value there. The base is what
+ * sizes the buttons, so only its menus and the search panel, which open or
+ * are sized from `--header-height`, get the taller value there. The base is what
  * theme-scopes.css hands body's children, so a set's own header height counts.
  * The bar is on the header's layer: a modal covers it as it covers the header,
  * so the modals keep Nextcloud's own offsets and lose nothing under the bar.
+ * An element with Nextcloud's `data-theme-*` attribute resets the variable to
+ * the base; in core that is only NcModal's header, inside `.modal-mask`.
  * The sign-in page keeps the tab.
  */
 body:is(#body-user, #body-settings, #body-public):not(.layout-base):has(
@@ -69,7 +71,11 @@ body:is(#body-user, #body-settings, #body-public):not(.layout-base):has(
 		> .thematiq-env-marker
 	)
 	> #header
-	.header-menu__wrapper {
+	:is(
+		.header-menu__wrapper,
+		.unified-search-modal-root,
+		.thematiq-quick-add__menu
+	) {
 	--header-height: var(--thematiq-env-header-height);
 	--body-height: var(--thematiq-env-body-height);
 }
