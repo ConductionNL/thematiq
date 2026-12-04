@@ -305,6 +305,20 @@
 				})
 			},
 		)
+		// The report is the page's heaviest read; its card sits on a tab that is
+		// rarely the open one, so it is asked for when the card can be seen.
+		whenShown(card, function () {
+			fillContrast(card)
+		})
+	}
+
+	/**
+	 * Read the contrast report and write its figures into the card.
+	 *
+	 * @param {HTMLElement} card The contrast card.
+	 * @spec openspec/specs/admin-settings/spec.md
+	 */
+	function fillContrast(card) {
 		get('/settings/compliance-report?format=json').then(function (report) {
 			var pairs = report.pairs || []
 			var aa = pairs.filter(function (pair) {
@@ -358,6 +372,22 @@
 				list.appendChild(figure)
 			})
 		})
+	}
+
+	/**
+	 * Run `run` once `element` can be seen (window.ThematiqWhenShown), or at once
+	 * when that helper is not on the page.
+	 *
+	 * @param {HTMLElement} element The block.
+	 * @param {Function} run The loader.
+	 * @spec openspec/specs/admin-settings/spec.md
+	 */
+	function whenShown(element, run) {
+		if (typeof window.ThematiqWhenShown !== 'function') {
+			run()
+			return
+		}
+		window.ThematiqWhenShown(element, run)
 	}
 
 	/**

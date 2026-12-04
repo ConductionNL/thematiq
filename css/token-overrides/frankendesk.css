@@ -1010,7 +1010,7 @@
 	font-weight: 700;
 }
 
-:root body:not(#body-login) #header .unified-search-menu :is(.unified-search-input__icon, .unified-search-input__label) {
+:root body:not(#body-login) #header .unified-search-menu :is(.unified-search-input__icon, .unified-search-input__label, .unified-search-input__resting) {
 	color: var(--frankendesk-workplace-muted) !important;
 }
 
@@ -1510,18 +1510,28 @@ html {
 }
 
 /* The list's card as board DqCases draws it (.f-card): square corners. The
- * board look rounds the table's container with the theme radius. */
+ * board look rounds the index page's card (.cn-index-page__main--table) and a
+ * table drawn on its own with --cn-board-card-radius (12px by default). */
+#content #app-content-vue .cn-look-board {
+	--cn-board-card-radius: 0;
+}
+
+#content #app-content-vue .cn-look-board .cn-index-page__main--table,
 #content #app-content-vue .cn-look-board .cn-table-container {
 	border-radius: 0 !important;
 }
 
-/* The row's title as board DqCases draws it (.f-cell-link): the ink, medium,
- * no underline; blue and underlined while the pointer is on the row. */
+/* The row's title as board DqCases draws it (.f-cell-link): the ink, no
+ * underline; blue and underlined while the pointer is on the row. The board
+ * look underlines the title cell itself (td.cn-table-col--title), not a link
+ * inside it: the row is a link through its stretched .cn-table-row__link. */
+#content #app-content-vue .cn-look-board .cn-data-table tbody td.cn-table-col--title,
 #content #app-content-vue .cn-look-board .cn-data-table tbody td.cn-table-col--title .cn-cell-renderer__link {
 	color: var(--frankendesk-workplace-ink) !important;
 	text-decoration: none !important;
 }
 
+#content #app-content-vue .cn-look-board .cn-data-table tbody tr:hover > td.cn-table-col--title,
 #content #app-content-vue .cn-look-board .cn-data-table tbody tr:hover > td.cn-table-col--title .cn-cell-renderer__link {
 	color: var(--frankendesk-workplace-link) !important;
 	text-decoration: underline !important;
@@ -1616,7 +1626,7 @@ html {
 
 /* The search as the board's field (v2): the grey fill, 40px, no box, a 2px
  * dark underline, square. */
-:root body:not(#body-login) #header .unified-search-input__button {
+:root body:not(#body-login) #header :is(.unified-search-input__button, .unified-search-input__field) {
 	box-sizing: border-box;
 	height: 40px !important;
 	min-height: 40px !important;
