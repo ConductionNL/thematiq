@@ -268,4 +268,15 @@ describe('kvk detail header: the boards\' rhythm', () => {
 		})
 		expect(outside).toEqual([])
 	})
+	it('draws the header actions as the boards\' kvk buttons: 15px 500, an outline action in the action colour', () => {
+		const actions = `${HEADER} > .cn-detail-page__header-actions .button-vue`
+		const font = declsFor(kvk, (s) => s.includes(`${actions} .button-vue__text`) && s.includes(`${actions},`))
+		expect(font['font-size']).toBe('15px')
+		expect(font['font-weight']).toBe('500')
+		const outline = declsFor(kvk, (s) => s.includes(`${actions}.cn-button--outline`))
+		expect(outline['border-color']).toBe('var(--kvk-basis-color-action-1-border-default)')
+		expect(outline.color).toBe('var(--kvk-basis-color-action-1-color-default)')
+		const zuiddrecht = read('css/token-overrides/zuiddrecht.css')
+		expect(zuiddrecht).not.toContain('.cn-detail-page__header-actions .button-vue.cn-button--outline')
+	})
 })
