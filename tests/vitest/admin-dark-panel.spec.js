@@ -122,9 +122,7 @@ describe('Dark variant panel', () => {
 			'Gemeente Zuiddrecht',
 			'Dark',
 		])
-		const intro = document.querySelector(
-			'#thematiq-lead-line',
-		).textContent
+		const intro = document.querySelector('#thematiq-lead-line').textContent
 		expect(intro).toContain('Generated')
 		expect(intro).toContain('1 contrast warning')
 		expect(intro).toContain('Generator version 9')
@@ -184,8 +182,9 @@ describe('Dark variant panel', () => {
 		expect(titles).toEqual(['Light', 'Dark'])
 		const frames = document.querySelectorAll('.thematiq-dark-panel__frame')
 		expect(frames[1].style.getPropertyValue('--frame-ground')).toBe('#171a20')
-		// The bar's words take the header's text colour; this fixture sets none.
-		expect(frames[0].style.getPropertyValue('--frame-bar-ink')).toBe('inherit')
+		// The bar's words take the header's text colour; this fixture sets none,
+		// so they take the set's own text colour, not the page's.
+		expect(frames[0].style.getPropertyValue('--frame-bar-ink')).toBe('#1B1C1D')
 	})
 
 	it("shows the set's light logo in Light and its dark logo in Dark", () => {

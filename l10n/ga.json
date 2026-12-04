@@ -2502,7 +2502,19 @@
         "Hidden apps": "Hidden apps",
         "Set by the administrator": "Set by the administrator",
         "Some of these are set by the administrator.": "Some of these are set by the administrator.",
-        "Light tint with a straight rail": "Light tint with a straight rail"
+        "Light tint with a straight rail": "Light tint with a straight rail",
+        "Nextcloud's dark theme": "Nextcloud's dark theme",
+        "This set uses Nextcloud's own dark theme, so there is no dark variant of the set to show.": "This set uses Nextcloud's own dark theme, so there is no dark variant of the set to show.",
+        "This set has no generated dark variant to show.": "This set has no generated dark variant to show.",
+        "In dark mode this set uses Nextcloud's own dark theme, so there are no dark values to list or measure.": "In dark mode this set uses Nextcloud's own dark theme, so there are no dark values to list or measure.",
+        "No dark variant has been generated for this set, so there are no dark values to list or measure.": "No dark variant has been generated for this set, so there are no dark values to list or measure.",
+        "No value": "No value",
+        "Not measured": "Not measured",
+        "{count} of {total} measured": "{count} of {total} measured",
+        "{total} ({count} not measured)": "{total} ({count} not measured)",
+        "{passed} of {measured} measured pairs pass, {unmeasured} not measured, token set {name}": "{passed} of {measured} measured pairs pass, {unmeasured} not measured, token set {name}",
+        "Not resolved": "Not resolved",
+        "Not resolved, refers to {token}": "Not resolved, refers to {token}"
     },
     "plurals": {}
 }
