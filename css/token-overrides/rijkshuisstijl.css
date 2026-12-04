@@ -353,6 +353,9 @@ html {
 
 :root body:not(#body-login) {
 	--header-height: 74px;
+	--navigation-width: 264px;
+	--nldesign-nc-navigation-width: 264px;
+	--thematiq-global-navigation-width: 264px;
 	--nldesign-component-badge-background-color: var(--nldesign-color-primary);
 	--nldesign-component-badge-color: var(--nldesign-color-primary-text);
 }
@@ -471,6 +474,8 @@ html {
 	border: 1px solid var(--nldesign-color-primary) !important;
 	border-radius: 0 !important;
 	background: var(--color-main-background) !important;
+	padding-inline-start: 12px !important;
+	font-size: 17px !important;
 }
 
 :root body:not(#body-login) #header .thematiq-quick-add--labelled {
@@ -503,4 +508,243 @@ html {
 :root body:not(#body-login) #header .thematiq-quick-add--labelled .thematiq-quick-add__button:hover,
 :root body:not(#body-login) #header .thematiq-quick-add--labelled .thematiq-quick-add__button[aria-expanded='true'] {
 	background: var(--nldesign-color-primary-hover);
+}
+
+/* 7b. The top bar's remaining parts (board rijkshuisstijl/Header, measured
+   4 Dec 2026): the map at the start of the brand block (40 by 48, the set's
+   own logo file; the set ships no emblem, so the block drew none), the
+   search field at most 320px wide in 17px words with the icon 12px in, and
+   the person as a 36px lintblauw disc with white initials and a 13px role
+   in the body text grey. */
+:root body:not(#body-login) #header a.thematiq-brand::before {
+	content: '';
+	flex: none;
+	width: 40px;
+	height: 48px;
+	background: var(--nldesign-logo-url, none) center / contain no-repeat;
+}
+
+:root body:not(#body-login) #header .unified-search-menu {
+	flex: 1 1 300px;
+	min-width: 170px;
+	max-width: 320px;
+}
+
+:root body:not(#x):not(#y) #header .thematiq-user-chip__avatar {
+	width: 36px;
+	height: 36px;
+	border-radius: 18px;
+	background-color: var(--nldesign-color-primary);
+	color: var(--nldesign-color-primary-text) !important;
+}
+
+:root body:not(#x):not(#y) #header .thematiq-user-chip__role {
+	color: var(--rijkshuisstijl-color-cool-grey-700) !important;
+}
+
+/* 8. THE NAVIGATION (board rijkshuisstijl/Sidebar). A white 264px panel (the
+   width in the set's layer, not the shared navigation_width option) with
+   a hairline at its end, padded 20px 14px: the create button 48px in
+   lintblauw with 20px bold white words, square; rows 54px (12px 10px around
+   a 30px line), 2px apart, a 20px icon 8px from 20px words in the link
+   blue; the open row bold in the text colour without a fill or rail; counts
+   as 24px lintblauw pills with 14px bold white figures; a group caption
+   14px bold capitals tracked 0.06em in the body text grey, 6px over its
+   rows and 22px under the group above it. Tokens only. */
+:root :is(#content, #content-vue) #app-navigation-vue:not(.app-navigation__content) {
+	width: 264px !important;
+	min-width: 264px !important;
+	flex: 0 0 264px !important;
+}
+
+:root :is(#content, #content-vue) #app-navigation-vue {
+	border-inline-end: 1px solid var(--rijkshuisstijl-color-cool-grey-300);
+	background: var(--color-main-background);
+}
+
+:root :is(#content, #content-vue) #app-navigation-vue .cn-app-nav__primary-action {
+	box-sizing: border-box;
+	width: 100%;
+	padding: 20px 14px 0 !important;
+}
+
+:root :is(#content, #content-vue) #app-navigation-vue .cn-app-nav__primary-action .button-vue {
+	--nldesign-color-on-surface: var(--nldesign-color-primary-text);
+
+	width: 100% !important;
+	height: 48px !important;
+	min-height: 48px !important;
+	border-radius: 0 !important;
+	background-color: var(--nldesign-color-primary) !important;
+	color: var(--nldesign-color-primary-text) !important;
+	font-size: 20px !important;
+	font-weight: 700 !important;
+}
+
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	.cn-app-nav__primary-action
+	.button-vue
+	:is(.button-vue__text, .button-vue__icon) {
+	color: var(--nldesign-color-primary-text) !important;
+	font-size: 20px !important;
+	font-weight: 700 !important;
+}
+
+:root :is(#content, #content-vue) #app-navigation-vue :is(.app-navigation__list, .cn-app-nav__footer-list) {
+	gap: 0 !important;
+	padding: 22px 14px 8px !important;
+}
+
+:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-wrapper + .app-navigation-entry-wrapper {
+	margin-top: 2px;
+}
+
+:root :is(#content, #content-vue) #app-navigation-vue :is(.app-navigation-entry, .app-navigation-entry-link) {
+	height: 54px !important;
+	min-height: 54px !important;
+	border-radius: 0 !important;
+}
+
+:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-wrapper {
+	border-radius: 0 !important;
+}
+
+:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-link {
+	gap: 8px;
+	padding-inline: 10px 0 !important;
+	font-size: 20px !important;
+	font-weight: 400;
+}
+
+:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-icon {
+	flex: 0 0 20px;
+	width: 20px !important;
+	min-width: 20px !important;
+	height: auto;
+}
+
+:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-icon svg {
+	width: 20px;
+	height: 20px;
+}
+
+:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
+	padding: 0;
+	font-size: 20px !important;
+	font-weight: inherit;
+	line-height: 30px !important;
+}
+
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	.app-navigation-entry:not(.active)
+	:is(.app-navigation-entry-link, .app-navigation-entry__name, .app-navigation-entry-icon) {
+	--nldesign-color-on-surface: var(--rijkshuisstijl-color-foreground-link);
+
+	color: var(--rijkshuisstijl-color-foreground-link) !important;
+}
+
+:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry.active {
+	background-color: transparent !important;
+	box-shadow: none !important;
+}
+
+:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry.active::before {
+	display: none !important;
+}
+
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	.app-navigation-entry.active
+	:is(.app-navigation-entry-link, .app-navigation-entry__name, .app-navigation-entry-icon) {
+	--nldesign-color-on-surface: var(--color-main-text);
+
+	color: var(--color-main-text) !important;
+	font-weight: 700 !important;
+}
+
+:root :is(#content, #content-vue) #app-navigation-vue .counter-bubble__counter {
+	box-sizing: border-box;
+	min-width: 24px;
+	height: 24px;
+	padding: 2px 8px !important;
+	border-radius: 999px !important;
+	background-color: var(--nldesign-color-primary) !important;
+	color: var(--nldesign-color-primary-text) !important;
+	font-size: 14px !important;
+	font-weight: 700 !important;
+	line-height: 20px;
+}
+
+:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-caption {
+	margin-top: 22px;
+	padding: 0 10px 6px !important;
+}
+
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	:is(.app-navigation__body, .app-navigation-list)
+	> .app-navigation-caption:first-child {
+	margin-top: 0;
+}
+
+:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-caption__name {
+	--nldesign-color-on-surface: var(--rijkshuisstijl-color-cool-grey-700);
+
+	color: var(--rijkshuisstijl-color-cool-grey-700) !important;
+	font-size: 14px !important;
+	font-weight: 700 !important;
+	letter-spacing: 0.06em !important;
+	text-transform: uppercase;
+}
+
+/* 6b. The login page's remaining parts (board rijkshuisstijl/SignIn,
+   measured 4 Dec 2026): the heading in lintblauw, 85px under the lint; the
+   work-account button 48px with 20px bold words; the password form's
+   button outlined (white, a 1px lintblauw edge, 20px lintblauw words). */
+:root body#body-login .guest-box .thematiq-login-intro__title {
+	color: var(--nldesign-color-primary) !important;
+}
+
+@media (min-width: 1024px) {
+	:root body#body-login #header.header-guest[data-thematiq-login-brand] {
+		margin-bottom: 85px !important;
+	}
+}
+
+:root body#body-login .guest-box.login-box[data-thematiq-sso]:not(#header) > #alternative-logins .button-vue {
+	height: 48px !important;
+	min-height: 48px !important;
+	border-radius: 0 !important;
+	font-size: 20px !important;
+	font-weight: 700 !important;
+	line-height: 30px !important;
+}
+
+:root body#body-login .guest-box.login-box[data-thematiq-sso]:not(#header) > #alternative-logins .button-vue__text {
+	font-weight: 700 !important;
+}
+
+:root body#body-login .login-form button[type='submit'] {
+	height: 48px !important;
+	min-height: 48px !important;
+	border: 1px solid var(--nldesign-color-primary) !important;
+	border-radius: 0 !important;
+	background-color: var(--color-main-background) !important;
+	color: var(--nldesign-color-primary) !important;
+	font-size: 20px !important;
+	font-weight: 700 !important;
+}
+
+:root body#body-login .login-form button[type='submit'] .button-vue__text {
+	color: var(--nldesign-color-primary) !important;
+}
+
+:root body#body-login .login-form button[type='submit']:hover {
+	background-color: var(--nldesign-color-primary-light) !important;
 }
