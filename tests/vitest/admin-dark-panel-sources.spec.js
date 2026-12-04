@@ -54,6 +54,12 @@ const DARK_PAGE = {
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
 let added = []
 
+// Put `extra` just before the first closing brace of `css`.
+const insertIntoFirstBlock = (css, extra) => {
+	const end = css.indexOf('}')
+	return css.slice(0, end) + extra + css.slice(end)
+}
+
 async function open({ id, name, light, dark }) {
 	window.t = (app, text, vars) =>
 		String(text).replace(/\{(\w+)\}/g, (all, key) =>
@@ -250,12 +256,12 @@ describe('where the colours come from (#2590)', () => {
 		await open({
 			id: 'zuiddrecht',
 			name: 'Zuiddrecht',
-			light: LIGHT.replace(
-				'}',
+			light: insertIntoFirstBlock(
+				LIGHT,
 				`--nldesign-color-background: color-mix(in srgb, var(--nldesign-color-primary) 10%, #fff);
 				--nldesign-color-text-muted: var(--nldesign-color-missing,);
 				--nldesign-color-accent-light: var(--nldesign-color-missing, color-mix(in srgb, var(--x) 20%, #fff));
-			}`,
+			`,
 			),
 			dark: DARK,
 		})
@@ -289,9 +295,9 @@ describe('where the colours come from (#2590)', () => {
 		await open({
 			id: 'zuiddrecht',
 			name: 'Zuiddrecht',
-			light: LIGHT.replace(
-				'}',
-				'--nldesign-component-content-surface-background-color: #6e6e6e; }',
+			light: insertIntoFirstBlock(
+				LIGHT,
+				'--nldesign-component-content-surface-background-color: #6e6e6e; ',
 			),
 			dark: DARK,
 		})
