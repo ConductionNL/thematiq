@@ -7047,6 +7047,9 @@
 							toGroupThemingRow,
 						)
 						renderGroupThemingList()
+						document.dispatchEvent(
+							new CustomEvent('thematiq:group-theming-saved'),
+						)
 						if (feedback !== null) {
 							feedback.textContent = t(
 								'thematiq',
