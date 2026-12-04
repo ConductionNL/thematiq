@@ -621,6 +621,59 @@ be `--frankendesk-card-title-size` (17px), and a list card's body MUST be inset 
 - WHEN a dashboard loads
 - THEN its widget cards MUST look as before
 
+### Requirement: La Frankendesk's top bar has board Header's sizes
+With the `frankendesk` set active, the top bar MUST draw the emblem 41 by 36px, 24px from the window's edge, the app's
+name 17px bold in the ink, and the pinned apps 40px high, the open one bold in the link colour over a 2px line in the
+link colour without a fill.
+
+#### Scenario: The brand and the pins
+@e2e exclude Static file check: tests/vitest/frankendeskWorkplace.spec.js reads the sheet
+- GIVEN `css/token-overrides/frankendesk.css`
+- WHEN the brand, brand bar and pin rules are read
+- THEN the emblem MUST be `41px` by `36px`, the bar's `padding-inline-start` `26px`, the name `font-weight: 700` in
+  `var(--frankendesk-workplace-ink)`, a pin `height: 40px` and the open pin `background: transparent`,
+  `box-shadow: inset 0 -2px 0 var(--frankendesk-workplace-link)` and `font-weight: 700`
+
+### Requirement: Every app that is not open sits on the soft blue in La Frankendesk's apps menu
+With the `frankendesk` set active, the icon ground of every app tile that is not the open app, an organisation app
+included, MUST be `--frankendesk-workplace-soft` (`#e3e3fd`).
+
+#### Scenario: An organisation app
+@e2e exclude Static file check: tests/vitest/frankendeskWorkplace.spec.js reads the sheet
+- GIVEN `css/token-overrides/frankendesk.css`
+- WHEN the rule for `a.app-item[data-thematiq-work]:not(.app-item--active) .app-item__circle` is read
+- THEN its background MUST be `var(--frankendesk-workplace-soft)`
+
+### Requirement: The list page's state tabs and segment switch follow board DqCases v2
+The frankendesk set SHALL leave a quick-filter strip drawn as tabs to the library's tab styling and SHALL
+colour it and the segment switch from its workplace tokens.
+
+#### Scenario: Quick filters drawn as tabs
+- GIVEN an index page in the board look with `quickFilterStyle: "tabs"` under the frankendesk set
+- WHEN the page renders
+- THEN the tabs draw underlined on the hairline with their counts in pills, the current tab in #000091 with a 2px indicator
+
+#### Scenario: Quick filters drawn as chips
+- GIVEN an index page in the board look with chip quick filters under the frankendesk set
+- THEN they draw as joined 36px buttons as before
+
+#### Scenario: Segment switch
+- GIVEN an index page with `segmentFilters` under the frankendesk set
+- THEN the buttons are square with a 1px edge in the text colour, 14px, and the pressed one is filled #000091 with white words
+
+### Requirement: Record header buttons follow board DqCase
+Under the frankendesk set, the buttons with words in a record page's header SHALL be square, 40px high,
+15px medium, without an icon, the primary filled #000091 and a secondary white with a #000091 edge and words.
+
+#### Scenario: Case page header
+- GIVEN a case page in the board look under the frankendesk set
+- WHEN it renders "Aanvulling vragen" (secondary) and "Intake afronden" (primary)
+- THEN both are square 40px buttons with 15px words and no icon, outlined and filled in #000091
+
+#### Scenario: List stepper
+- GIVEN the previous and next record buttons (icon only)
+- THEN they keep their own look
+
 ## Known gaps
 
 These are recorded, not required, and belong to other capabilities or need a decision:

@@ -31,3 +31,9 @@ itself; it MUST NOT separate the two.
 - GIVEN a search followed by the create button
 - WHEN css/header-workplace.css applies
 - THEN the field MUST be in the flow of the bar, 8px before the button, the pair centred between the bar's start and the bell
+
+#### Scenario: The pair is centred on Nextcloud 35 too
+@e2e exclude Unit: vitest tests/vitest/headerWorkplace.spec.js (gives the Nextcloud 35 centre column the room between the start and the bell when it holds the pair)
+- GIVEN Nextcloud 35, the search and the create button in `.header-center`
+- WHEN css/header-workplace.css applies
+- THEN `.header-center` MUST take the room between the bar's start and the end column, so the pair stands where it stands on Nextcloud 34

@@ -298,11 +298,14 @@ describe('baarn: the manifest entry', () => {
 		expect(ENTRY.theming.logo_dark).toBeUndefined()
 	})
 
-	it('carries the light layout, the stripe and the soft entry as its layout defaults', () => {
+	it('carries the light layout, the stripe, the soft entry and the workplace bar as its layout defaults', () => {
 		expect(ENTRY.layout).toEqual({
 			workplace_layout: 'light',
 			brand_stripe: true,
+			navigation_width: 264,
 			navigation_active_style: 'soft',
+			header_style: 'workplace',
+			workplace_bar_logo: 'wordmark',
 		})
 	})
 })
@@ -410,5 +413,17 @@ describe('baarn: the selected entry in the dark', () => {
 			expect(ratio(label, fill)).toBeGreaterThan(4.5)
 			expect(ratio(label, mix(fill, MAIN_BACKGROUND.dark, 0.16))).toBeGreaterThan(4.5)
 		}
+	})
+})
+
+describe('baarn: the workplace bar and the login watermark draw the uploaded header logo', () => {
+	it('sizes the bar logo as the board\'s 34px arms with 10px to the organisation', () => {
+		expect(LIGHT['--thematiq-bar-logo-width']).toBe('34px')
+		expect(LIGHT['--thematiq-bar-logo-height']).toBe('34px')
+		expect(LIGHT['--thematiq-bar-logo-gap']).toBe('0px')
+	})
+
+	it('names no image of its own for the watermark, only the uploaded header logo', () => {
+		expect(LIGHT['--nldesign-login-watermark-image']).toBe('var(--image-logoheader, none)')
 	})
 })

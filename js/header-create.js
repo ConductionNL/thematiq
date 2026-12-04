@@ -38,7 +38,7 @@
  * @spec openspec/specs/workplace-layout/spec.md
  * @spec openspec/specs/workplace-quick-add/spec.md#requirement-every-page-shows-the-create-button-in-the-bar-req-tqqa-003
  * @spec openspec/changes/header-create-items/specs/workplace-quick-add/spec.md
- * @spec openspec/changes/header-create-beside-search/specs/workplace-quick-add/spec.md
+ * @spec openspec/specs/workplace-quick-add/spec.md#requirement-the-create-button-stands-directly-right-of-the-search
  */
 ;(function thematiqHeaderCreateInit() {
 	var BLOCK = 'thematiq-quick-add'
@@ -280,7 +280,7 @@
 	 *
 	 * @param {HTMLElement} wrap The button's wrapper.
 	 * @return {boolean} True when a search is in the bar and the button does not follow it.
-	 * @spec openspec/changes/header-create-beside-search/specs/workplace-quick-add/spec.md
+	 * @spec openspec/specs/workplace-quick-add/spec.md#requirement-the-create-button-stands-directly-right-of-the-search
 	 */
 	function misplaced(wrap) {
 		var search = document.querySelector('#header ' + SEARCH)

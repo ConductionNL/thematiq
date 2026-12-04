@@ -365,7 +365,8 @@ html {
 
 	box-sizing: border-box;
 	padding-inline: 24px !important;
-	border-bottom: 2px solid var(--rijkshuisstijl-color-lintblauw-300);
+	/* !important: the shared bar hairline (1px, --color-border) is !important. */
+	border-bottom: 2px solid var(--rijkshuisstijl-color-lintblauw-300) !important;
 	background: var(--color-main-background) !important;
 }
 
@@ -471,10 +472,22 @@ html {
 	box-sizing: border-box;
 	height: 44px !important;
 	min-height: 44px !important;
+	/* The board's field: the 20px magnifier 12px in, the text at 40px. */
+	padding-inline: 11px 12px !important;
+	gap: 8px !important;
 	border: 1px solid var(--nldesign-color-primary) !important;
 	border-radius: 0 !important;
 	background: var(--color-main-background) !important;
 	padding-inline-start: 12px !important;
+	font-size: 17px !important;
+}
+
+:root body:not(#body-login) #header .unified-search-input__icon {
+	width: 20px !important;
+	height: 20px !important;
+}
+
+:root body:not(#body-login) #header .unified-search-input__label {
 	font-size: 17px !important;
 }
 

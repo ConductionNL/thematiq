@@ -294,7 +294,9 @@ class LayoutOptionsServiceTest extends TestCase {
 
 	/**
 	 * Baarn wears the light layout with the stripe on the header and the
-	 * login, and the soft selected entry; everything else is the default.
+	 * login, the soft selected entry, the 264px navigation and the workplace
+	 * bar with the uploaded header logo in the brand block; everything else
+	 * is the default.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-the-newer-layout-defaults
 	 *
@@ -305,22 +307,25 @@ class LayoutOptionsServiceTest extends TestCase {
 			expected: [
 				'workplaceLayout' => 'light',
 				'brandStripe' => true,
-				'navigationWidth' => null,
+				'navigationWidth' => 264,
 				'navigationActiveStyle' => 'soft',
 				'brandStripePlacement' => 'header-and-login',
 				'loginWatermark' => true,
-				'headerStyle' => 'default',
+				'headerStyle' => 'workplace',
 				'brandStripeEdge' => 'bottom',
-				'workplaceBarLogo' => 'emblem',
+				'workplaceBarLogo' => 'wordmark',
 				'pageWatermark' => false,
 			],
 			actual: $this->service->resolved(tokenSet: 'baarn')
 		);
 		$this->assertSame(
-			expected: ['workplace-layout', 'brand-stripe', 'navigation-active-soft'],
+			expected: ['workplace-layout', 'header-workplace', 'header-bar-logo-wordmark', 'brand-stripe', 'navigation-width', 'navigation-active-soft'],
 			actual: $this->service->stylesheets(tokenSet: 'baarn')
 		);
-		$this->assertSame(expected: [], actual: $this->service->inlineStyles(tokenSet: 'baarn'));
+		$this->assertSame(
+			expected: [['id' => 'thematiq-navigation-width', 'css' => ':root { --thematiq-navigation-width: 264px; }']],
+			actual: $this->service->inlineStyles(tokenSet: 'baarn')
+		);
 	}//end testBaarnWearsTheLightLayoutAndTheSoftEntry()
 
 	/**
