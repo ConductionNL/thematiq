@@ -1194,3 +1194,24 @@ html {
 	font-size: 20px !important;
 	font-weight: 400 !important;
 }
+
+/* 9b. The start pages, measured 4 Dec 2026 08:57 (workspace-demo run
+   47302080112). The workplace has no floating page: Nextcloud draws the
+   content as a card 8px in with rounded corners, the boards run the
+   navigation and the page flush to the window under the bar. A section
+   heading ("Snel naar") is the source's section title: 24px bold lintblauw
+   at 1.25, as the widget titles of section 9. */
+body:not(#body-login) {
+	--body-container-margin: 0px;
+	--body-container-radius: 0px;
+}
+
+:root #launchpad-app .lp-section-heading .lp-section-heading__title {
+	color: var(--nldesign-color-primary) !important;
+	font-size: 24px !important;
+	line-height: 1.25 !important;
+}
+
+:root #launchpad-app .lp-section-heading .lp-section-heading__link {
+	font-weight: 600;
+}
