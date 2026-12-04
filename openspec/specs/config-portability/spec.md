@@ -46,12 +46,13 @@ violation, not an accepted gap.
 
 #### Scenario: A custom set keeps where it came from
 
-@e2e exclude a bundle round trip, not a page; proven by tests/Unit/Service/ConfigBundleServiceTest.php::testAnOwnSetKeepsItsProvenanceAndSourceThroughExportAndImport and tests/Unit/Service/CustomTokenSetsBundleSectionTest.php::testASetKeepsItsProvenanceAndSourceInTheirOwnShape
+@e2e exclude a bundle round trip, not a page; proven by tests/Unit/Service/ConfigBundleServiceTest.php::testAnOwnSetKeepsItsProvenanceAndSourceThroughExportAndImport and ::testAnOwnSetLinkedToASourceThisServerDoesNotHaveArrivesWithoutTheLink, and tests/Unit/Service/CustomTokenSetsBundleSectionTest.php
 
 - GIVEN a custom token set installed from the theme gallery (`provenance`) and one imported from a multi-brand source (`source`)
 - WHEN the bundle is exported and imported again
 - THEN both sets MUST keep their `provenance` and `source`, and previewing that bundle MUST list no change
-- AND a `provenance` or `source` field that is not in the shape the app writes MUST NOT be recorded
+- AND a `provenance` field that does not match the gallery's own rules, or a `source` field that is not in the shape the app writes, MUST NOT be recorded
+- AND a `source` naming a multi-brand source this server has no record of MUST NOT be recorded, since the records do not travel in the bundle and updating that source could only fail
 
 #### Scenario: Telemetry and platform-owned values are excluded
 

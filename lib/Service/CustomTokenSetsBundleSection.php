@@ -22,6 +22,7 @@ namespace OCA\Thematiq\Service;
 
 use OCA\Thematiq\AppInfo\Application;
 use OCP\App\IAppManager;
+use OCP\IConfig;
 
 /**
  * Bundle section `customTokenSets`: exports every custom set with its CSS,
@@ -46,12 +47,14 @@ class CustomTokenSetsBundleSection {
 	 * @param CustomTokenSetValidator $validator The custom token set declaration validator.
 	 * @param CssParserService $cssParser The CSS parser.
 	 * @param IAppManager $appManager For the app path of the design systems manifest.
+	 * @param IConfig $config For this server's multi-brand source records.
 	 */
 	public function __construct(
 		private readonly CustomTokenSetService $customSets,
 		private readonly CustomTokenSetValidator $validator,
 		private readonly CssParserService $cssParser,
 		private readonly IAppManager $appManager,
+		private readonly IConfig $config,
 	) {
 	}//end __construct()
 
@@ -307,7 +310,7 @@ class CustomTokenSetsBundleSection {
 
 		// The gallery entry or multi-brand source it came from; dropped, a
 		// re-import lost the set's link to it.
-		$lineage = new CustomTokenSetLineage();
+		$lineage = new CustomTokenSetLineage(config: $this->config);
 		$entry += array_filter(['provenance' => $lineage->provenance(set: $set), 'source' => $lineage->source(set: $set)]);
 
 		return [

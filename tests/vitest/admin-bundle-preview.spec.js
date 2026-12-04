@@ -243,12 +243,37 @@ describe('uploading a configuration bundle', () => {
 		apply.click()
 		await flush()
 
+		const title = dialog().querySelector('h2')
 		expect(apply.disabled).toBe(true)
-		expect(document.activeElement).toBe(dialog())
+		expect(document.activeElement).toBe(title)
+		expect(title.getAttribute('tabindex')).toBe('-1')
+		expect(dialog().hasAttribute('tabindex')).toBe(false)
 		document.activeElement.dispatchEvent(
 			new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
 		)
 		expect(dialog()).not.toBeNull()
+	})
+
+	it('gives focus back to the control that had it, however often the dialog goes busy', async () => {
+		await load()
+		const handle = window.ThematiqAdminDialog.open({
+			id: 'busy-twice',
+			title: 'Busy twice',
+			actions: [{ label: 'Save', onClick: () => {} }],
+		})
+		const save = handle.el.querySelector('button.thematiq-admin-dialog__button')
+		const title = handle.el.querySelector('h2')
+		save.focus()
+
+		handle.busy(true)
+		handle.busy(true)
+		expect(document.activeElement).toBe(title)
+		handle.busy(false)
+
+		expect(save.disabled).toBe(false)
+		expect(document.activeElement).toBe(save)
+		expect(title.hasAttribute('tabindex')).toBe(false)
+		handle.close()
 	})
 
 	it('gives focus back to the upload button when the import fails after Apply', async () => {

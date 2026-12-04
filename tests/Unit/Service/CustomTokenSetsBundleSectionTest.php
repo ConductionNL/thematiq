@@ -19,7 +19,9 @@ use OCA\Thematiq\Service\CssParserService;
 use OCA\Thematiq\Service\CustomTokenSetsBundleSection;
 use OCA\Thematiq\Service\CustomTokenSetService;
 use OCA\Thematiq\Service\CustomTokenSetValidator;
+use OCA\Thematiq\Service\MultiBrandImportService;
 use OCP\App\IAppManager;
+use OCP\IConfig;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -32,15 +34,21 @@ final class CustomTokenSetsBundleSectionTest extends TestCase {
 	/**
 	 * The section over the real validator and parser and the repository's design systems.
 	 *
+	 * @param array<string, mixed> $sources The multi-brand source records this server has.
+	 *
 	 * @return CustomTokenSetsBundleSection
 	 */
-	private function section(): CustomTokenSetsBundleSection {
+	private function section(array $sources = []): CustomTokenSetsBundleSection {
 		$sets = $this->createMock(CustomTokenSetService::class);
 		$sets->method('isCustomId')->willReturnCallback(static fn (string $id): bool => preg_match('/^custom-[a-z0-9-]+$/', $id) === 1);
 		$apps = $this->createMock(IAppManager::class);
 		$apps->method('getAppPath')->willReturn(\dirname(__DIR__, 3));
+		$config = $this->createMock(IConfig::class);
+		$config->method('getAppValue')->willReturnCallback(
+			static fn (string $app, string $key, $default = '') => $key === MultiBrandImportService::SOURCES_KEY ? (string)json_encode((object)$sources) : $default
+		);
 
-		return new CustomTokenSetsBundleSection(customSets: $sets, validator: new CustomTokenSetValidator(), cssParser: new CssParserService(), appManager: $apps);
+		return new CustomTokenSetsBundleSection(customSets: $sets, validator: new CustomTokenSetValidator(), cssParser: new CssParserService(), appManager: $apps, config: $config);
 	}//end section()
 
 	/**
@@ -159,7 +167,7 @@ final class CustomTokenSetsBundleSectionTest extends TestCase {
 		];
 		$errors = [];
 
-		$entries = array_column($this->section()->validate($bundle, $errors), 'entry', 'id');
+		$entries = array_column($this->section(sources: ['huisstijlen' => ['name' => 'Huisstijlen']])->validate($bundle, $errors), 'entry', 'id');
 
 		$this->assertSame([], $errors);
 		$this->assertSame($provenance, $entries['custom-g']['provenance']);
@@ -171,4 +179,48 @@ final class CustomTokenSetsBundleSectionTest extends TestCase {
 			$this->assertArrayNotHasKey('source', $entries[$id], $id);
 		}
 	}//end testASetKeepsItsProvenanceAndSourceInTheirOwnShape()
+
+	/**
+	 * A set linked to a multi-brand source this server does not have loses the link: the
+	 * source records do not travel in a bundle, so its update could only fail here.
+	 *
+	 * @return void
+	 */
+	public function testASetLinkedToASourceThisServerDoesNotHaveLosesTheLink(): void {
+		$bundle = [
+			'customTokenSets' => [
+				['id' => 'custom-k', 'name' => 'K', 'css' => ':root { --nldesign-color-primary: #154273; }', 'source' => ['id' => 'elders', 'brand' => 'gemeente-k']],
+			],
+		];
+		$errors = [];
+
+		$known = $this->section(sources: ['elders' => ['name' => 'Elders']])->validate($bundle, $errors);
+		$unknown = $this->section(sources: ['huisstijlen' => ['name' => 'Huisstijlen']])->validate($bundle, $errors);
+		$none = $this->section()->validate($bundle, $errors);
+
+		$this->assertSame([], $errors);
+		$this->assertSame(['id' => 'elders', 'brand' => 'gemeente-k'], $known[0]['entry']['source']);
+		$this->assertArrayNotHasKey('source', $unknown[0]['entry']);
+		$this->assertArrayNotHasKey('source', $none[0]['entry']);
+	}//end testASetLinkedToASourceThisServerDoesNotHaveLosesTheLink()
+
+	/**
+	 * Provenance is held to the gallery's own rules, so nothing the gallery accepts is lost:
+	 * there is no length cap the gallery does not have.
+	 *
+	 * @return void
+	 */
+	public function testProvenanceAcceptsWhatTheGalleryAccepts(): void {
+		$sourceUrl = 'https://example.org/' . str_repeat('a', 3000);
+		$bundle = [
+			'customTokenSets' => [
+				['id' => 'custom-l', 'name' => 'L', 'css' => ':root { --nldesign-color-primary: #154273; }', 'provenance' => ['galleryId' => 'gemeente-l', 'sourceUrl' => $sourceUrl]],
+			],
+		];
+		$errors = [];
+
+		$resolved = $this->section()->validate($bundle, $errors);
+
+		$this->assertSame(['galleryId' => 'gemeente-l', 'sourceUrl' => $sourceUrl], $resolved[0]['entry']['provenance']);
+	}//end testProvenanceAcceptsWhatTheGalleryAccepts()
 }//end class

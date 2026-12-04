@@ -416,7 +416,8 @@ class ConfigBundleImportGoldenTest extends TestCase {
 					customSets: $c['customSets'],
 					validator: $c['validator'],
 					cssParser: $c['cssParser'],
-					appManager: $c['appManager']
+					appManager: $c['appManager'],
+					config: $c['config']
 				),
 				extraSections: $c['extra'],
 				lifecycle: $c['lifecycle']

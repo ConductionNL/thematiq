@@ -38,6 +38,7 @@ use OCA\Thematiq\Service\DocumentAssetService;
 use OCA\Thematiq\Service\EmailThemingService;
 use OCA\Thematiq\Service\FontService;
 use OCA\Thematiq\Service\ImageSniffer;
+use OCA\Thematiq\Service\MultiBrandImportService;
 use OCA\Thematiq\Service\NewCustomTokenSet;
 use OCA\Thematiq\Service\OverridesSetContext;
 use OCA\Thematiq\Service\OverridesStorage;
@@ -266,7 +267,8 @@ class ConfigBundleServiceTest extends TestCase {
 					customSets: $this->customTokenSetService,
 					validator: $customTokenSetValidator,
 					cssParser: $cssParser,
-					appManager: $appManager
+					appManager: $appManager,
+					config: $config
 				),
 				extraSections: new BundleExtraSections(
 					assistantMark: new AssistantMarkService(
@@ -1394,6 +1396,7 @@ class ConfigBundleServiceTest extends TestCase {
 			'installedOn' => '2026-11-30T10:00:00Z',
 		];
 		$source = ['id' => 'huisstijlen', 'brand' => 'gemeente-y'];
+		$this->appConfig[MultiBrandImportService::SOURCES_KEY] = json_encode(['huisstijlen' => ['name' => 'Huisstijlen', 'brands' => ['gemeente-y' => 'custom-huisstijlen-gemeente-y']]]);
 		$lineage = ['custom-gemeente-x' => ['provenance' => $provenance], 'custom-huisstijlen-gemeente-y' => ['source' => $source]];
 		foreach ($lineage as $id => $fields) {
 			$entry = $this->customTokenSetService->getManifest()[$id];
@@ -1413,6 +1416,40 @@ class ConfigBundleServiceTest extends TestCase {
 		$this->assertSame(expected: $provenance, actual: $manifest['custom-gemeente-x']['provenance']);
 		$this->assertSame(expected: $source, actual: $manifest['custom-huisstijlen-gemeente-y']['source']);
 	}//end testAnOwnSetKeepsItsProvenanceAndSourceThroughExportAndImport()
+
+	/**
+	 * On a server without the set's multi-brand source the set arrives without the link, so it
+	 * offers no update that could only fail; the preview of a set it already has without the
+	 * link lists no change for it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/config-portability/spec.md#requirement-the-panel-previews-an-upload-before-it-applies
+	 */
+	public function testAnOwnSetLinkedToASourceThisServerDoesNotHaveArrivesWithoutTheLink(): void {
+		$this->seedEverySection();
+		$bundle = json_decode((string)json_encode($this->service->export()), true);
+		$bundle['customTokenSets'][0]['source'] = ['id' => 'elders', 'brand' => 'gemeente-x'];
+		$bundle['customTokenSets'][] = [
+			'id' => 'custom-elders-gemeente-z',
+			'name' => 'Elders: Gemeente Z',
+			'css' => ":root {\n  --nldesign-color-primary: #c00000;\n}\n",
+			'source' => ['id' => 'elders', 'brand' => 'gemeente-z'],
+		];
+
+		$dryRun = $this->service->import(bundle: $bundle, dryRun: true);
+		$this->assertTrue(condition: $dryRun['valid'], message: (string)json_encode($dryRun['errors'] ?? []));
+		$this->assertSame(
+			expected: [['section' => 'customTokenSets', 'added' => 1, 'changed' => 0, 'removed' => 0]],
+			actual: $dryRun['changes']
+		);
+
+		$result = $this->service->import(bundle: $bundle);
+		$this->assertTrue(condition: $result['applied'], message: (string)json_encode($result['errors'] ?? []));
+		$manifest = $this->customTokenSetService->getManifest();
+		$this->assertArrayNotHasKey(key: 'source', array: $manifest['custom-gemeente-x']);
+		$this->assertArrayNotHasKey(key: 'source', array: $manifest['custom-elders-gemeente-z']);
+	}//end testAnOwnSetLinkedToASourceThisServerDoesNotHaveArrivesWithoutTheLink()
 
 	/**
 	 * A dry run lists, per section, what applying the bundle would change, and writes nothing.

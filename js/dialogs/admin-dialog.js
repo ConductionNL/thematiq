@@ -303,15 +303,17 @@
 
 		/**
 		 * Lock the dialog's controls while a request is in flight. Focus moves
-		 * to the dialog itself, so it does not fall out of it with the disabled
-		 * control and Escape still reaches the dialog's own handling.
+		 * to the dialog's title, so it does not fall out of the dialog with the
+		 * disabled control and Escape still reaches the dialog's own handling.
 		 *
 		 * @param {boolean} on Whether a request is in flight.
 		 * @return {void}
 		 */
 		function busy(on) {
-			if (on && el.contains(document.activeElement)) {
-				focusedBeforeBusy = document.activeElement
+			var title = el.querySelector('#' + titleId)
+			var active = document.activeElement
+			if (on && active !== title && el.contains(active)) {
+				focusedBeforeBusy = active
 			}
 			el.querySelectorAll('button, input, select, textarea').forEach(
 				function (control) {
@@ -320,14 +322,22 @@
 			)
 			el.setAttribute('aria-busy', on ? 'true' : 'false')
 			if (on) {
-				el.setAttribute('tabindex', '-1')
-				el.focus()
+				title.setAttribute('tabindex', '-1')
+				title.focus()
 				return
 			}
-			el.removeAttribute('tabindex')
-			if (focusedBeforeBusy !== null && el.contains(focusedBeforeBusy)) {
-				focusedBeforeBusy.focus()
+			// Only when focus is still where busy() put it, and before the title
+			// stops being focusable.
+			if (document.activeElement === title) {
+				var back =
+					focusedBeforeBusy !== null && el.contains(focusedBeforeBusy)
+						? focusedBeforeBusy
+						: el.querySelector('.' + BLOCK + '__foot button')
+				if (back !== null) {
+					back.focus()
+				}
 			}
+			title.removeAttribute('tabindex')
 			focusedBeforeBusy = null
 		}
 

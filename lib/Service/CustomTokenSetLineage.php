@@ -20,6 +20,9 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
+use OCA\Thematiq\AppInfo\Application;
+use OCP\IConfig;
+
 /**
  * Reads a bundled own set's `provenance` (written by {@see GalleryInstallService}) and
  * `source` (written by {@see MultiBrandImportService}) back in the shapes those write,
@@ -30,24 +33,28 @@ namespace OCA\Thematiq\Service;
 final class CustomTokenSetLineage {
 
 	/**
-	 * The provenance fields and the pattern each must match; a field that does not is dropped.
+	 * The provenance fields and the pattern each must match, the gallery's own where it has one;
+	 * a field that does not match is dropped.
 	 *
 	 * @var array<string, string>
 	 */
 	private const PROVENANCE_FIELDS = [
-		'galleryId' => '/^[a-z0-9]+(-[a-z0-9]+)*$/',
-		'sourceUrl' => '#^https://\S+$#',
-		'licence' => '/^[A-Za-z0-9.+-]+( (AND|OR|WITH) [A-Za-z0-9.+-]+)*$/',
-		'sha256' => '/^[a-f0-9]{64}$/',
+		'galleryId' => GalleryEntryValidator::PATTERNS['id'],
+		'sourceUrl' => GalleryEntryValidator::PATTERNS['sourceUrl'],
+		'licence' => GalleryEntryValidator::PATTERNS['licence'],
+		'sha256' => GalleryEntryValidator::PATTERNS['sha256'],
 		'installedOn' => '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/',
 	];
 
 	/**
-	 * The longest value a field keeps.
+	 * Constructor.
 	 *
-	 * @var int
+	 * @param IConfig $config For this server's multi-brand source records.
 	 */
-	private const MAX_LENGTH = 2048;
+	public function __construct(
+		private readonly IConfig $config,
+	) {
+	}//end __construct()
 
 	/**
 	 * The gallery entry an installed set came from, with the fields that are well formed.
@@ -67,7 +74,7 @@ final class CustomTokenSetLineage {
 		$provenance = [];
 		foreach (self::PROVENANCE_FIELDS as $field => $pattern) {
 			$value = ($raw[$field] ?? null);
-			if ($this->isShortString(value: $value) === true && preg_match($pattern, $value) === 1) {
+			if (is_string($value) === true && preg_match($pattern, $value) === 1) {
 				$provenance[$field] = $value;
 			}
 		}
@@ -80,11 +87,13 @@ final class CustomTokenSetLineage {
 	}//end provenance()
 
 	/**
-	 * The multi-brand source and brand a set was imported from.
+	 * The multi-brand source and brand a set was imported from, when this server has that source.
+	 * The source records do not travel in a bundle, and a set linked to a source this server
+	 * does not have would offer an update that can only fail.
 	 *
 	 * @param array<string, mixed> $set The raw bundled set.
 	 *
-	 * @return array{id: string, brand: string}|null The source, or null when it is not well formed.
+	 * @return array{id: string, brand: string}|null The source, or null when it is unknown or not well formed.
 	 *
 	 * @spec openspec/specs/config-portability/spec.md
 	 */
@@ -96,10 +105,10 @@ final class CustomTokenSetLineage {
 
 		$id = ($raw['id'] ?? null);
 		$brand = ($raw['brand'] ?? null);
-		$idValid = (is_string($id) === true && strlen($id) <= 64 && preg_match('/^[a-z0-9]+(-[a-z0-9]+)*$/', $id) === 1);
+		$idKnown = (is_string($id) === true && is_array($this->sourceRecords()[$id] ?? null) === true);
 		// A brand key is the source's own theme id or class name: any text without control characters.
-		$brandValid = ($this->isShortString(value: $brand) === true && $brand !== '' && preg_match('/[\x00-\x1F\x7F]/', $brand) === 0);
-		if ($idValid === false || $brandValid === false) {
+		$brandValid = (is_string($brand) === true && $brand !== '' && preg_match('/[\x00-\x1F\x7F]/', $brand) === 0);
+		if ($idKnown === false || $brandValid === false) {
 			return null;
 		}
 
@@ -107,16 +116,13 @@ final class CustomTokenSetLineage {
 	}//end source()
 
 	/**
-	 * Whether a value is a string no longer than MAX_LENGTH.
+	 * This server's multi-brand source records, as {@see MultiBrandImportService::records()} stores them.
 	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return bool
-	 *
-	 * @psalm-assert-if-true string $value
-	 * @phpstan-assert-if-true string $value
+	 * @return array<array-key, mixed> Source id to record.
 	 */
-	private function isShortString(mixed $value): bool {
-		return is_string($value) === true && strlen($value) <= self::MAX_LENGTH;
-	}//end isShortString()
+	private function sourceRecords(): array {
+		$decoded = json_decode($this->config->getAppValue(Application::APP_ID, MultiBrandImportService::SOURCES_KEY, '{}'), true);
+
+		return (array)$decoded;
+	}//end sourceRecords()
 }//end class
