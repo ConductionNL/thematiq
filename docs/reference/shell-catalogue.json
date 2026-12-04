@@ -1,6 +1,6 @@
 {
     "version": 1,
-    "generated_from": "sets:ab2fe62c0bfa0c08",
+    "generated_from": "sets:e1a6a1d586e11b9c",
     "sets": [
         {
             "id": "amsterdam",
@@ -271,6 +271,7 @@
                 "hero-background-color": "#E8F2F9",
                 "hero-body-color": "#333333",
                 "hero-title-color": "#333333",
+                "login-brand-stripe-height": "5px",
                 "login-card-shadow-color": "rgba(51, 51, 51, 0.12)",
                 "logo-width": "200px",
                 "website-attention-background-color": "#FAF3DB",
