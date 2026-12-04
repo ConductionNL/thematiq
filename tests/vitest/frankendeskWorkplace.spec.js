@@ -422,7 +422,7 @@ describe('the La Frankendesk navigation rows', () => {
 		)
 	})
 
-	it('pads the bar 6px further in, so the logo stands 24px in as board Header', () => {
+	it('pads the bar so the logo stands 24px in as board Header', () => {
 		let pad = null
 		CSS.walkRules((rule) => {
 			if (rule.selector.replace(/\s+/g, ' ').trim() === ':root body:not(#body-login) #header') {
@@ -431,7 +431,7 @@ describe('the La Frankendesk navigation rows', () => {
 				})
 			}
 		})
-		expect(pad).toBe('20px')
+		expect(pad).toBe('24px')
 	})
 
 	it('hangs the seam on the foot after the main list, not under the create button', () => {
@@ -494,18 +494,57 @@ describe('the La Frankendesk header parts', () => {
 		)
 	})
 
-	it('sets the app name 17px semibold and the organisation 12px subtle', () => {
+	it('sets the app name 17px bold in the ink and the organisation 12px subtle', () => {
 		const name = decls('#header .thematiq-brand__name')
 		expect(name['font-size']).toBe('17px')
-		expect(name['font-weight']).toBe('600')
+		expect(name['font-weight']).toBe('700')
+		expect(name.color).toBe('var(--frankendesk-workplace-ink)')
 		expect(decls('#header .thematiq-brand__caption').color).toBe(
 			'var(--frankendesk-workplace-subtle)',
 		)
 	})
 
+	it('draws the pinned apps 40px, the open one bold over a 2px blue line', () => {
+		const pin = decls("#header:not(#x) .thematiq-app-pins__pin[data-thematiq-pin]")
+		expect(pin.height).toBe('40px')
+		const open = decls("#header:not(#x) .thematiq-app-pins__pin[data-thematiq-pin][aria-current='page']")
+		expect(open.background).toBe('transparent')
+		expect(open['box-shadow']).toBe('inset 0 -2px 0 var(--frankendesk-workplace-link)')
+		expect(open['font-weight']).toBe('700')
+	})
+
+	it('starts the bar 24px in, over the La Suite sheet\'s important 18px', () => {
+		let start = null
+		CSS.walkAtRules('media', (at) => {
+			at.walkRules((rule) => {
+				if (rule.selector.trim() === ':root body:not(#body-login) #header') {
+					rule.walkDecls('padding-inline-start', (decl) => {
+						start = decl
+					})
+				}
+			})
+		})
+		expect(start.value).toBe('24px')
+		expect(start.important).toBe(true)
+	})
+
+	it('draws the user name in the ink and the initials bold', () => {
+		expect(decls('#header .thematiq-user-chip__name').color).toBe('var(--frankendesk-workplace-ink)')
+		expect(decls('#header .thematiq-user-chip__avatar')['font-weight']).toBe('700')
+	})
+
+	it('draws the apps menu titles bold and external names in the ink', () => {
+		expect(decls('h2.thematiq-app-menu__apps-title')['font-weight']).toBe('700')
+		expect(decls(':is(h2, h3).thematiq-app-menu__title')['font-weight']).toBe('700')
+		expect(decls('> a.thematiq-app-menu__external .app-item__label').color).toBe(
+			'var(--frankendesk-workplace-ink)',
+		)
+	})
+
 	it('draws the emblem alone and keeps the theming name in the caption', () => {
 		const logo = decls('#header a.thematiq-brand::before')
-		expect(logo.width).toBe('34px')
+		expect(logo.width).toBe('41px')
+		expect(logo.height).toBe('36px')
 		expect(logo['background-image'].replace(/\s+/g, ' ')).toMatch(/^var\( --frankendesk-workplace-emblem, var\(--nldesign-emblem-url,/)
 		expect(CSS.toString()).not.toMatch(/--thematiq-brand-caption:\s*slogan/)
 	})
@@ -525,7 +564,7 @@ describe('the La Frankendesk header parts', () => {
 		)
 		expect(avatar['border-radius']).toBe('50%')
 		expect(LIGHT['--frankendesk-workplace-soft']).toBe('#e3e3fd')
-		expect(avatar['font-weight']).toBe('600')
+		expect(avatar['font-weight']).toBe('700')
 	})
 })
 
@@ -572,9 +611,9 @@ describe('the La Frankendesk list page', () => {
 		)
 	})
 
-	it('sets the page title semibold', () => {
+	it('sets the page title bold, as the v2 board .f-h', () => {
 		expect(decls('.cn-page-header .cn-page-header__title')['font-weight']).toBe(
-			'600',
+			'700',
 		)
 	})
 })
@@ -712,10 +751,53 @@ describe('the La Frankendesk list page controls', () => {
 		})
 		expect(height).toBe('36px')
 		const active = declsOf(
-			'.cn-quick-filter-bar .cn-quick-filter-bar__tab--active',
+			'.cn-quick-filter-bar:not(.cn-quick-filter-bar--tabs) .cn-quick-filter-bar__tab--active',
 		)
 		expect(active.background).toBe('var(--frankendesk-workplace-active)')
 		expect(active.color).toBe('var(--frankendesk-workplace-link)')
+	})
+
+	it('leaves a quick-filter strip drawn as tabs to the library (board DqCases v2)', () => {
+		CSS.walkRules((rule) => {
+			const selector = rule.selector.replace(/\s+/g, ' ')
+			if (/\.cn-quick-filter-bar \.cn-quick-filter-bar__tab/.test(selector)) {
+				throw new Error(`a quick-filter rule also reaches the tabs: ${selector}`)
+			}
+		})
+		const page = declsOf('#app-content-vue .cn-look-board')
+		expect(page['--cn-quick-filter-tab-active-color']).toBe('var(--frankendesk-workplace-link)')
+		expect(page['--cn-quick-filter-tab-count-background']).toBe('var(--frankendesk-workplace-chip)')
+		expect(page['--cn-quick-filter-tab-count-active-background']).toBe('var(--frankendesk-workplace-soft)')
+	})
+
+	it('fills the pressed segment blue with white words, square (board DqCases v2 .f-seg)', () => {
+		const page = declsOf('#app-content-vue .cn-look-board')
+		expect(page['--cn-segment-radius']).toBe('0')
+		expect(page['--cn-segment-border']).toBe('var(--frankendesk-workplace-text)')
+		expect(page['--cn-segment-active-background']).toBe('var(--frankendesk-workplace-button)')
+		expect(page['--cn-segment-active-color']).toBe('var(--frankendesk-workplace-button-text)')
+		expect(declsOf('.cn-index-segment-switch .cn-index-segment-switch__button')['font-size']).toBe('14px')
+	})
+
+	it('draws the record header buttons square, 15px, blue, without icons (board DqCase)', () => {
+		const base = declsOf('.cn-detail-page__header-actions .button-vue:is(')
+		expect(base['border-radius']).toBe('0')
+		expect(base.height).toBe('40px')
+		expect(base['font-size']).toBe('15px')
+		expect(declsOf('.cn-detail-page__header-actions .button-vue--primary:not(').background)
+			.toBe('var(--frankendesk-workplace-button)')
+		const secondary = declsOf('.cn-detail-page__header-actions .button-vue--secondary:not(')
+		expect(secondary.border).toBe('1px solid var(--frankendesk-workplace-link)')
+		expect(secondary.color).toBe('var(--frankendesk-workplace-link)')
+		let hidesIcon = false
+		CSS.walkRules((rule) => {
+			if (rule.selector.includes('.cn-detail-page__header-actions') && rule.selector.includes('.button-vue__icon')) {
+				rule.walkDecls('display', (decl) => {
+					hidesIcon = decl.value === 'none'
+				})
+			}
+		})
+		expect(hidesIcon).toBe(true)
 	})
 
 	it('draws the create button 40px, square, with 15px words', () => {
@@ -747,7 +829,7 @@ describe('the La Frankendesk person chip', () => {
 })
 
 describe('the La Frankendesk brand bar on a board-look app', () => {
-	it('draws the emblem alone 34 by 30, the name 17px semibold', () => {
+	it('draws the emblem alone 41 by 36, the name 17px bold', () => {
 		const out = {}
 		CSS.walkRules((rule) => {
 			if (rule.selector.includes('.cn-brand-bar__')) {
@@ -760,10 +842,11 @@ describe('the La Frankendesk brand bar on a board-look app', () => {
 			}
 		})
 		expect(out['emblem'].display).toBe('none')
-		expect(out['brand::before'].width).toBe('34px')
+		expect(out['brand::before'].width).toBe('41px')
 		expect(out['brand::before']['background-image'].replace(/\s+/g, ' ')).toMatch(/^var\( --frankendesk-workplace-emblem, var\(--nldesign-emblem-url,/)
 		expect(MEDIA_DARK['--frankendesk-workplace-emblem']).toMatch(/frankendesk-emblem-white\.svg/)
-		expect(out['brand::before'].height).toBe('30px')
+		expect(out['brand::before'].height).toBe('36px')
+		expect(out['name']['font-weight']).toBe('700')
 		expect(out['name']['font-size']).toBe('17px')
 		expect(out['caption']['font-size']).toBe('12px')
 	})
@@ -843,6 +926,8 @@ describe('the La Frankendesk apps menu (board AppMenu)', () => {
 		expect(circle.background).toBe('var(--frankendesk-workplace-soft)')
 		expect(circle.color).toBe('var(--frankendesk-workplace-link)')
 		expect(decls(`${GRID} .app-item__circle::before`).width).toBe('26px')
+		const work = decls(`${GRID}[data-thematiq-icon-colour] > a.app-item[data-thematiq-work]:not(.app-item--active) .app-item__circle`)
+		expect(work.background).toBe('var(--frankendesk-workplace-soft)')
 		const open = decls(`${GRID}[data-thematiq-icon-colour] > a.app-item--active[data-thematiq-work] .app-item__circle`)
 		expect(open.background).toBe('var(--frankendesk-workplace-card)')
 		const card = decls(`${GRID} > a.app-item.app-item--active`)
@@ -866,14 +951,14 @@ describe('the La Frankendesk apps menu (board AppMenu)', () => {
 		)
 		const title = decls('.thematiq-app-menu__heading :is(h2, h3).thematiq-app-menu__title')
 		expect(title['font-size']).toBe('12px')
-		expect(title['font-weight']).toBe('500')
+		expect(title['font-weight']).toBe('700')
 		expect(title['text-transform']).toBe('uppercase')
 	})
 
-	it('titles the menu "Apps" 18px semibold', () => {
+	it('titles the menu "Apps" 18px bold', () => {
 		const title = decls('.thematiq-app-menu__title-row h2.thematiq-app-menu__apps-title')
 		expect(title['font-size']).toBe('18px')
-		expect(title['font-weight']).toBe('600')
+		expect(title['font-weight']).toBe('700')
 	})
 
 	it('gives every app of the set its board glyph as a 1.6 outline', () => {
