@@ -16,3 +16,7 @@ the primary. Other sets MUST NOT change.
 - GIVEN the rijkshuisstijl set on a workplace page
 - THEN the content MUST NOT float as a card: no margin from the window, no rounded corner
 - AND a launchpad section heading MUST be 24px bold in lintblauw
+
+#### Scenario: A row's next action reads as a link
+- GIVEN a launchpad table with a next-action column (Termijnen in gevaar)
+- THEN each row's action MUST read as bold 14px lintblauw words, with no edge and no ground
