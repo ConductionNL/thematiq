@@ -57,3 +57,26 @@
 	--nldesign-component-navigation-active-color: #ffffff;
 	--nldesign-component-table-header-color: #111111;
 }
+
+/* 3. THE TOP BAR IS SQUARE (board DqHeader with ds=baarn, measured 4 Dec
+   2026 in workspace-demo run 47293579488). baarn.nl has no rounded corner,
+   and neither has the board's bar: the search field, the create button, the
+   bell, the contacts button, the person's chip and its initials are square
+   (--thematiq-icon-radius 0, which every icon button of the bar reads), and
+   the bell's unread mark is a square of the arms' gold. */
+:root body:not(#body-login) #header {
+	--thematiq-icon-radius: 0;
+	--thematiq-bell-unread: var(--baarn-color-gold);
+}
+
+:root body:not(#body-login) #header .unified-search-input__button,
+:root body:not(#x):not(#y) #header .thematiq-user-chip__avatar {
+	border-radius: 0 !important;
+}
+
+:root body:not(#body-login)
+	#header
+	#notifications
+	.header-menu__trigger:has(.notification__dot)::after {
+	border-radius: 0;
+}

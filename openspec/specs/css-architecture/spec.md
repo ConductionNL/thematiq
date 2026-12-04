@@ -230,6 +230,7 @@ The theme layer MUST apply `--nldesign-*` tokens to Nextcloud element selectors 
 - AND the guest-box MUST have a white background with no shadows
 - AND the lint/ribbon pseudo-elements MUST render on the login box
 - AND primary buttons MUST use `--nldesign-component-button-primary-action-*` tokens
+- AND when the set's light workplace layout draws the login page (workplace-layout), Nextcloud's guest header MUST show instead, its logo carrying the lint above the card, and the login box MUST hang no lint of its own, so the lint is drawn once (board rijkshuisstijl/SignIn)
 
 #### Scenario: Focus states for accessibility
 - GIVEN any interactive element receives keyboard focus
