@@ -15,3 +15,5 @@
 - [x] 4.1 `baarn.css` section 3: the quick-add button on `--nldesign-color-primary-light` with the
   plus in `--nldesign-color-primary-light-text` (5.71:1; dark #66B3EA on #0F2432).
 - [x] 4.2 vitest `baarnTokenSet.spec.js`: the pair and its contrast.
+- [x] 4.3 Run 47320450888 still measured the plus in rgb(51, 51, 51): the colour now goes on at
+  `:root body:not(#x):not(#y)` strength on the button and its svg, as rijkshuisstijl.css and kvk.css do.
