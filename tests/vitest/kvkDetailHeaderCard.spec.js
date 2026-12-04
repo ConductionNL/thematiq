@@ -62,6 +62,15 @@ describe('kvk detail header card', () => {
 		expect(title['font-size']).toBe('30px')
 	})
 
+	it('draws the orange line on the header card only, not on the cards under it', () => {
+		const cards = declsFor(kvk, (s) =>
+			/\.cn-detail-page \.cn-widget-wrapper:not\(/.test(s),
+		)
+		expect(cards['border-top'].replace(/\s+/g, ' ')).toBe(
+			'var(--cn-widget-accent-width, 1px) solid var(--cn-widget-accent-color, var(--color-border))',
+		)
+	})
+
 	it('outranks the NL Design heading colour, which is !important', () => {
 		let important = false
 		postcss.parse(kvk).walkRules((rule) => {
