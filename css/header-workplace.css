@@ -5,33 +5,23 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * Loaded only while the header style resolves to `workplace`: an
- * administrator chose it, or the active token set names it in its `layout`
- * block and the administrator left the choice to the theme. A set that names
- * nothing never loads it, so its top bar is Nextcloud's own.
+ * Loaded only while the header style resolves to `workplace`, chosen by an
+ * administrator or named in the active set's `layout` block.
  *
- * WHAT IT DRAWS (the DqHeader board). No wordmark and no current-app name in
- * the bar: the app's brand block (drawn by the app at the start of the bar)
- * or its navigation carries the brand. Then the app grid button, the search
- * field centred in the bar, and at the end the bell, the contacts menu, a
- * thin divider and the person who is signed in: an initials avatar, the name
- * in bold, the role in grey and a chevron.
+ * WHAT IT DRAWS (the DqHeader board), on one row: the brand block at the
+ * start (no wordmark, no current-app name), the app grid button, the search
+ * field with the create button directly right of it, and at the end the
+ * bell, the contacts menu, a divider and the person who is signed in.
+ * Heights and colours come from css/workplace-layout.css; this sheet only
+ * places them, and every value reads a token.
  *
- * The bar's height, colours and the look of the grid button and the search
- * field come from the workplace layout (css/workplace-layout.css); this sheet
- * only places them. No colour is written: every value reads a token, with
- * Nextcloud's own variable behind it.
- *
- * THE NAME AND THE ROLE. Nextcloud's account menu shows only an avatar. The
- * small script js/header-user.js, loaded with this sheet, adds a label inside
- * that menu with the name and the profile's role, and marks the bar with
- * `data-thematiq-user-chip`. Only then is Nextcloud's own avatar hidden and
- * its button stretched over the label, so the label opens the real menu with
- * its real name for assistive technology. Without the script (or before it
- * ran) the bar shows Nextcloud's avatar as always.
+ * THE NAME AND THE ROLE. js/header-user.js adds the name and role inside
+ * Nextcloud's account menu and marks the bar `data-thematiq-user-chip`; only
+ * then is the avatar hidden and the menu button stretched over the label.
  */
 
 body:not(#body-login) #header {
+	flex-wrap: nowrap;
 	gap: 0;
 	padding-inline: 14px 20px;
 }
@@ -150,7 +140,8 @@ body:not(#body-login)
 
 body:not(#body-login)
 	#header:has(.thematiq-app-pins__pin)
-	.unified-search-menu {
+	.unified-search-menu,
+body:not(#body-login) #header .unified-search-menu:has(+ .thematiq-quick-add) {
 	position: static;
 	flex: 0 1 560px;
 	min-width: 160px;
@@ -225,6 +216,18 @@ body:not(#body-login)
 	.unified-search-menu {
 	flex-basis: 352px;
 	max-width: 352px;
+}
+
+/* The create button directly right of the search (js/header-create.js),
+ * the pair centred between the bar's start and the bell; kvk and the
+ * hairline bar place it themselves. */
+body:not(#body-login) #header .unified-search-menu:has(+ .thematiq-quick-add) {
+	margin-inline: auto 8px;
+}
+
+body:not(#body-login) #header :where(.unified-search-menu) + .thematiq-quick-add {
+	flex: none;
+	margin-inline-end: auto;
 }
 
 /* Too narrow to centre it between the two ends: it follows the grid button

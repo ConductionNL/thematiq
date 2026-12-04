@@ -139,6 +139,12 @@ body:not(#body-login) #header .thematiq-brand__name {
 	contain: inline-size;
 }
 
+/* The create button right after the field, the bell 4px on: the bar's end
+ * keeps its own rhythm, not the workplace bar's centred pair. */
+:root body:not(#body-login) #header:not(#x) .thematiq-quick-add {
+	margin-inline: 0;
+}
+
 /* The search as a field: 40px, a 1px edge, the controls' corners, the
  * magnifier 14px in and the placeholder 10px after it in the muted grey. */
 body:not(#body-login) #header .unified-search-input {
