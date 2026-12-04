@@ -16,3 +16,13 @@ of the arms. No other set MAY change.
 - GIVEN the `baarn` set and an unread notification
 - WHEN the bar draws the bell
 - THEN its unread mark MUST be a square in `--baarn-color-gold`
+
+### Requirement: The Create Button Uses The Set's Light Blue Pair
+With the `baarn` set the top bar's [+] MUST draw the set's light primary as its fill and the
+set's light-primary text colour as its plus, at least 4.5:1. No other set MAY change.
+
+#### Scenario: The plus in the deep blue
+@e2e exclude Unit: vitest tests/vitest/baarnTokenSet.spec.js (draws the [+] as the set's light blue square with the deep blue plus, AA)
+- GIVEN the `baarn` set
+- WHEN the top bar draws its [+]
+- THEN its fill MUST be `--nldesign-color-primary-light` and its plus `--nldesign-color-primary-light-text`
