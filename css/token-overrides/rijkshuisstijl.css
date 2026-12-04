@@ -790,6 +790,17 @@ html {
 		center / contain no-repeat;
 }
 
+/* 7e. The top bar, measured 4 Dec 2026 08:57 (workspace-demo run 47302080112):
+   the workplace header gives the row of pins a 40px clipped box, centred,
+   so the 72px pins of section 7 sat 16px low with their words near the
+   foot and the fifth pin (Mail) wrapped out of sight. The board's row runs
+   the bar's full 72px, the five pins on one line. */
+:root body:not(#x):not(#y) #header:has(.thematiq-app-pins__pin) .header-start > .thematiq-app-pins {
+	align-self: stretch;
+	height: 72px;
+	gap: 2px;
+}
+
 /* 8. THE NAVIGATION (board rijkshuisstijl/Sidebar). A white 264px panel (the
    width in the set's layer, not the shared navigation_width option) with
    a hairline at its end, padded 20px 14px: the create button 48px in

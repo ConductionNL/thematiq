@@ -17,3 +17,9 @@ bell's count on the primary.
 - GIVEN the ministry demo with the rijkshuisstijl set
 - WHEN Dossiq's case list renders
 - THEN one bar MUST show the map with "Ministerie van Voorbeeldzaken" over "Dossiq", the apps button, the search with "Nieuwe nota" right of it, the bell, contacts and the person
+
+#### Scenario: The pinned apps run the bar's height on one line
+- GIVEN the workplace header with five pinned apps at 1440px
+- WHEN the bar renders
+- THEN the row of pins MUST be 72px high, its words centred in the bar
+- AND all five pins MUST show on one line, none folded
