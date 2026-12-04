@@ -314,6 +314,65 @@
 		})
 	}
 
+	// The scripts the server adds on render with the light layout, and those
+	// it adds with the workplace header (HeaderUserService, AppMenuService).
+	var LIGHT_LAYOUT_SCRIPTS = ['workplace-apps']
+	var WORKPLACE_HEADER_SCRIPTS = [
+		'header-user',
+		'header-brand',
+		'header-create',
+		'header-bell',
+		'app-menu',
+	]
+
+	/**
+	 * Whether the page loaded one of these thematiq scripts.
+	 *
+	 * @param {Document} doc The document.
+	 * @param {Array<string>} names Script names without extension.
+	 * @return {boolean} True when one of them is on the page.
+	 */
+	function hasAppScript(doc, names) {
+		var scripts = doc.querySelectorAll('script[src]')
+		for (var index = 0; index < scripts.length; index++) {
+			var match = /\/thematiq\/js\/([\w-]+)\.m?js$/.exec(
+				pathnameOf(scripts[index].getAttribute('src')),
+			)
+			if (match !== null && names.indexOf(match[1]) !== -1) {
+				return true
+			}
+		}
+		return false
+	}
+
+	/**
+	 * Whether putting a set with this layout on the page needs a reload.
+	 *
+	 * The light layout and the workplace header come with scripts the server
+	 * only adds on render, and those build the brand block, Quick add, pins and
+	 * name chip in the top bar. A swap can neither load them nor take their
+	 * elements away, so it only works while the page already has exactly the
+	 * scripts the new layout needs.
+	 *
+	 * @param {Document} doc The document.
+	 * @param {{workplaceLayout?: string, headerStyle?: string}|null|undefined} layout The new set's resolved layout from its manifest.
+	 * @return {boolean} True when the top-bar scripts on the page differ from what the layout needs.
+	 */
+	function layoutNeedsReload(doc, layout) {
+		if (layout === undefined || layout === null) {
+			return false
+		}
+		var light = layout.workplaceLayout === 'light'
+		var header =
+			light
+			&& (layout.headerStyle === 'workplace'
+				|| layout.headerStyle === 'hairline')
+		return (
+			hasAppScript(doc, LIGHT_LAYOUT_SCRIPTS) !== light
+			|| hasAppScript(doc, WORKPLACE_HEADER_SCRIPTS) !== header
+		)
+	}
+
 	/**
 	 * Re-request core theming's own stylesheets so a just-synced primary
 	 * colour, background and logo reach the page.
@@ -388,6 +447,7 @@
 		insertBeforeAnchor: insertBeforeAnchor,
 		createLayerElement: createLayerElement,
 		swap: swap,
+		layoutNeedsReload: layoutNeedsReload,
 		refreshStylesheets: refreshStylesheets,
 		refreshThemeStylesheets: refreshThemeStylesheets,
 	}

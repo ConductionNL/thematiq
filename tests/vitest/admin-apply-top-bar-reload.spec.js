@@ -1,0 +1,481 @@
+/**
+ * @vitest-environment jsdom
+ *
+ * Unit tests for js/admin.js: applying a set whose top bar needs other scripts
+ * than the page loaded reloads the page at once, carries the result across the
+ * reload, and asks first when the page holds unsaved work (#2634). Harness
+ * after admin-apply-restricted-set.spec.js.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * @spec openspec/specs/css-architecture/spec.md
+ */
+
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import layerSwap from '../../js/lib/layerSwap.js'
+
+const RELOADED = 'The page reloaded to show the new top bar.'
+const MESSAGE_KEY = 'thematiq-reload-message'
+const LEAD_RELOADS =
+	'These values change. Tick which ones you take into your own overrides; what stays unticked keeps its current value. This house style has a different top bar, so the page reloads to show it.'
+const LEAD_IN_PLACE =
+	'These values change. Tick which ones you take into your own overrides; what stays unticked keeps its current value. The page gets the new house style at once, without reloading.'
+
+const WORKPLACE = { workplaceLayout: 'light', headerStyle: 'workplace' }
+const STOCK = { workplaceLayout: 'default', headerStyle: 'default' }
+
+const WORKPLACE_SCRIPTS = `
+	<script src="/custom_apps/thematiq/js/workplace-apps.js?v=1"></script>
+	<script src="/custom_apps/thematiq/js/header-brand.js?v=1"></script>
+	<script src="/custom_apps/thematiq/js/header-user.js?v=1"></script>
+`
+
+const originalLocation = window.location
+let reload
+let requests
+
+/**
+ * Route fetches by URL fragment and, optionally, method; the first matching
+ * route answers. Every request is logged in `requests`.
+ *
+ * @param {Array<[string, object, string?]>} routes `[urlFragment, body, method?]`.
+ */
+function installFetchRouter(routes) {
+	requests = []
+	global.fetch = vi.fn((url, options) => {
+		const method = (options && options.method) || 'GET'
+		requests.push({ url, method })
+		const route = routes.find(
+			(candidate) =>
+				url.indexOf(candidate[0]) !== -1
+				&& (candidate[2] === undefined || candidate[2] === method),
+		)
+		return Promise.resolve({
+			ok: true,
+			status: 200,
+			json: () => Promise.resolve(route ? route[1] : {}),
+		})
+	})
+}
+
+async function flush(rounds = 20) {
+	for (let i = 0; i < rounds; i++) {
+		await new Promise((resolve) => setTimeout(resolve, 0))
+	}
+}
+
+const toasts = () => OC.Notification.showTemporary.mock.calls.map((call) => call[0])
+const carried = () => window.sessionStorage.getItem(MESSAGE_KEY)
+const click = (element) =>
+	element.dispatchEvent(new window.Event('click', { bubbles: true }))
+
+/**
+ * Load admin.js on a page rendered with `from`.
+ *
+ * @param {object} page The page.
+ * @param {string} page.from The set the page was rendered with.
+ * @param {string} page.scripts The script tags in the head.
+ * @param {object} page.layouts The resolved layout per set id.
+ * @param {Array} [page.routes] Routes tried before the defaults.
+ * @param {object} [page.theming] The token sets' theming, by id.
+ * @param {string} [page.extraHtml] More markup in the settings section.
+ */
+async function load({
+	from,
+	scripts,
+	layouts,
+	routes = [],
+	theming = {},
+	extraHtml = '',
+}) {
+	global.t = (app, text, params) =>
+		params === undefined
+			? text
+			: Object.keys(params).reduce(
+					(acc, key) => acc.replace('{' + key + '}', params[key]),
+					text,
+				)
+	global.n = (app, singular, plural, count) => (count === 1 ? singular : plural)
+	global.OC = {
+		generateUrl: (url) => url,
+		linkTo: (app, path) => path,
+		imagePath: (app, path) => '/' + app + '/' + path,
+		filePath: (app, type, file) => '/' + app + '/' + type + '/' + file,
+		requestToken: 'test-token',
+		Notification: { showTemporary: vi.fn() },
+		dialogs: { confirm: vi.fn() },
+	}
+	const sets = [
+		{ id: 'conduction-new', name: 'Conduction 2026' },
+		{ id: 'epe', name: 'Gemeente Epe' },
+		{ id: 'custom-x', name: 'Own set' },
+		{ id: 'nextcloud', name: 'Nextcloud (Base)' },
+	].map((set) => (theming[set.id] ? { ...set, theming: theming[set.id] } : set))
+	global.OCP = {
+		InitialState: {
+			loadState: (app, key, fallback) =>
+				({ tokenSets: sets, currentTokenSet: from, activePreview: null })[
+					key
+				] ?? fallback,
+		},
+	}
+	window.NldesignLayerSwap = layerSwap
+	reload = vi.fn()
+	Object.defineProperty(window, 'location', {
+		configurable: true,
+		value: { ...originalLocation, reload },
+	})
+
+	document.head.innerHTML = scripts
+	document.body.innerHTML = `
+		<div id="nldesign-settings" class="section">
+			<select id="nldesign-token-set-select" name="nldesign-token-set">
+				${sets
+					.map(
+						(set) =>
+							`<option value="${set.id}" data-design-system="${set.id === 'nextcloud' ? 'none' : 'nldesign'}">${set.name}</option>`,
+					)
+					.join('')}
+			</select>
+			<span id="nldesign-design-system-badge"></span>
+			${extraHtml}
+		</div>
+		<div class="nldesign-preview" id="nldesign-preview"></div>
+	`
+	document.getElementById('nldesign-token-set-select').value = from
+	installFetchRouter([
+		...routes,
+		...Object.keys(layouts).map((id) => [
+			'tokenset-stylesheets/' + id,
+			{ tokenSet: id, layers: [], layout: layouts[id] },
+		]),
+		['/settings/overrides', { overrides: {}, status: 'ok' }],
+		['/settings/tokenset', { status: 'ok' }],
+		['/settings/theming', { status: 'ok' }, 'POST'],
+		['/settings/theming', { primary_color: '#00679e' }],
+	])
+
+	vi.resetModules()
+	await import('../../js/lib/themingPlan.js')
+	await import('../../js/dialogs/admin-dialog.js?t=' + Math.random())
+	await import('../../js/dialogs/theming-update-dialog.js?t=' + Math.random())
+	await import('../../js/admin.js?t=' + Math.random())
+	await flush()
+}
+
+/** Pick `to` in the dropdown and wait for what it opens. */
+async function choose(to) {
+	const select = document.getElementById('nldesign-token-set-select')
+	select.value = to
+	select.dispatchEvent(new window.Event('change', { bubbles: true }))
+	await flush()
+}
+
+const applyDialog = () => document.getElementById('nldesign-apply-dialog-overlay')
+
+/** Confirm the open apply dialog and wait for the apply. */
+async function confirmApply() {
+	click(applyDialog().querySelector('.nldesign-dialog-confirm'))
+	await flush(40)
+}
+
+const VALUES_CHANGE = [
+	'tokenset-preview',
+	{ resolved: { '--color-main-background': '#fafafa' } },
+]
+const NO_VALUES = ['tokenset-preview', { error: 'none' }]
+
+describe('admin.js: applying a set with another top bar', () => {
+	afterEach(() => {
+		Object.defineProperty(window, 'location', {
+			configurable: true,
+			value: originalLocation,
+		})
+		window.sessionStorage.clear()
+		document.head.innerHTML = ''
+		document.body.innerHTML = ''
+		document.documentElement.removeAttribute('style')
+		delete window.NldesignLayerSwap
+		vi.restoreAllMocks()
+	})
+
+	describe('the apply dialog', () => {
+		it('says the page reloads, then reloads at once with the result carried over', async () => {
+			await load({
+				from: 'conduction-new',
+				scripts: WORKPLACE_SCRIPTS,
+				layouts: { 'conduction-new': WORKPLACE, nextcloud: STOCK },
+				routes: [VALUES_CHANGE],
+			})
+			await choose('nextcloud')
+
+			expect(applyDialog().textContent).toContain(LEAD_RELOADS)
+			await confirmApply()
+
+			expect(reload).toHaveBeenCalledTimes(1)
+			expect(carried()).toBe('Applied. ' + RELOADED)
+			// The preview stays on the page until it reloads: no flash back.
+			expect(
+				document.documentElement.style.getPropertyValue(
+					'--color-main-background',
+				),
+			).toBe('#fafafa')
+		})
+
+		it('reloads when arriving at the workplace top bar', async () => {
+			await load({
+				from: 'nextcloud',
+				scripts: '',
+				layouts: { 'conduction-new': WORKPLACE, nextcloud: STOCK },
+				routes: [VALUES_CHANGE],
+			})
+			await choose('conduction-new')
+
+			expect(applyDialog().textContent).toContain(LEAD_RELOADS)
+			await confirmApply()
+
+			expect(reload).toHaveBeenCalledTimes(1)
+			expect(carried()).toBe('Applied. ' + RELOADED)
+		})
+
+		it('runs the ticked theming sync before the reload, and carries its result', async () => {
+			await load({
+				from: 'conduction-new',
+				scripts: WORKPLACE_SCRIPTS,
+				layouts: { 'conduction-new': WORKPLACE, epe: STOCK },
+				routes: [VALUES_CHANGE],
+				theming: { epe: { primary_color: '#123456' } },
+			})
+			await choose('epe')
+			const sync = applyDialog().querySelector('#nldesign-apply-theming-check')
+			expect(sync, 'the sync section should be in the dialog').not.toBeNull()
+			sync.checked = true
+			await confirmApply()
+
+			const post = requests.findIndex(
+				(r) =>
+					r.url.indexOf('/settings/theming') !== -1 && r.method === 'POST',
+			)
+			expect(post).not.toBe(-1)
+			expect(reload).toHaveBeenCalledTimes(1)
+			expect(carried()).toBe('Applied. Nextcloud theming updated. ' + RELOADED)
+		})
+
+		it('applies in place between two sets with the same top bar', async () => {
+			await load({
+				from: 'conduction-new',
+				scripts: WORKPLACE_SCRIPTS,
+				layouts: { 'conduction-new': WORKPLACE, epe: WORKPLACE },
+				routes: [VALUES_CHANGE],
+			})
+			await choose('epe')
+
+			expect(applyDialog().textContent).toContain(LEAD_IN_PLACE)
+			await confirmApply()
+
+			expect(toasts()).toContain('Applied.')
+			expect(reload).not.toHaveBeenCalled()
+			expect(carried()).toBeNull()
+		})
+	})
+
+	describe('unsaved work', () => {
+		const LAYOUT_DRAFT = `
+			<section data-thematiq-panel="layout">
+				<div class="thematiq-layout-panel__changes">
+					<div class="thematiq-layout-panel__change">Header style</div>
+				</div>
+			</section>
+		`
+
+		async function applyWithDraft() {
+			await load({
+				from: 'conduction-new',
+				scripts: WORKPLACE_SCRIPTS,
+				layouts: { 'conduction-new': WORKPLACE, nextcloud: STOCK },
+				routes: [VALUES_CHANGE],
+				extraHtml: LAYOUT_DRAFT,
+			})
+			await choose('nextcloud')
+			await confirmApply()
+			return document.getElementById('thematiq-reload-dialog')
+		}
+
+		it('asks before reloading, and reloads on Reload now', async () => {
+			const dialog = await applyWithDraft()
+
+			expect(dialog, 'the reload question should open').not.toBeNull()
+			// The unsaved-changes warning is the dialog's description.
+			const lead = document.getElementById(
+				dialog.getAttribute('aria-describedby'),
+			)
+			expect(lead.textContent).toContain('not saved yet are lost')
+			expect(reload).not.toHaveBeenCalled()
+			click(dialog.querySelector('.nldesign-dialog-confirm'))
+
+			expect(reload).toHaveBeenCalledTimes(1)
+			expect(carried()).toBe('Applied. ' + RELOADED)
+		})
+
+		it('keeps the page on Later, with the result and a hint to reload', async () => {
+			const dialog = await applyWithDraft()
+			click(dialog.querySelector('.nldesign-dialog-cancel'))
+
+			expect(reload).not.toHaveBeenCalled()
+			expect(carried()).toBeNull()
+			expect(toasts()).toContain('Applied. Reload the page to see changes.')
+		})
+	})
+
+	it('shows the carried message on the next load, once', async () => {
+		window.sessionStorage.setItem(MESSAGE_KEY, 'Applied. ' + RELOADED)
+		await load({
+			from: 'nextcloud',
+			scripts: '',
+			layouts: { nextcloud: STOCK },
+		})
+
+		expect(toasts()).toContain('Applied. ' + RELOADED)
+		expect(carried()).toBeNull()
+	})
+
+	describe('applying without the dialog (no values change)', () => {
+		it('reloads at once when there is no theming offer', async () => {
+			await load({
+				from: 'conduction-new',
+				scripts: WORKPLACE_SCRIPTS,
+				layouts: { 'conduction-new': WORKPLACE, epe: STOCK },
+				routes: [NO_VALUES],
+			})
+			await choose('epe')
+
+			expect(reload).toHaveBeenCalledTimes(1)
+			expect(carried()).toBe('Applied. ' + RELOADED)
+		})
+
+		it('reloads at once when the set offers theming that already matches', async () => {
+			await load({
+				from: 'conduction-new',
+				scripts: WORKPLACE_SCRIPTS,
+				layouts: { 'conduction-new': WORKPLACE, epe: STOCK },
+				routes: [NO_VALUES],
+				theming: { epe: { primary_color: '#00679e' } },
+			})
+			await choose('epe')
+
+			expect(
+				document.getElementById('nldesign-theming-dialog-overlay'),
+			).toBeNull()
+			expect(reload).toHaveBeenCalledTimes(1)
+			expect(carried()).toBe('Applied. ' + RELOADED)
+		})
+
+		it('waits for the theming offer: reloads when it is cancelled', async () => {
+			await load({
+				from: 'conduction-new',
+				scripts: WORKPLACE_SCRIPTS,
+				layouts: { 'conduction-new': WORKPLACE, epe: STOCK },
+				routes: [NO_VALUES],
+				theming: { epe: { primary_color: '#123456' } },
+			})
+			await choose('epe')
+
+			const offer = document.getElementById('nldesign-theming-dialog-overlay')
+			expect(offer, 'the theming offer should open').not.toBeNull()
+			expect(reload).not.toHaveBeenCalled()
+			click(offer.querySelector('.nldesign-dialog-cancel'))
+
+			expect(reload).toHaveBeenCalledTimes(1)
+			expect(carried()).toBe('Applied. ' + RELOADED)
+		})
+
+		it('waits for the theming offer: reloads with its result when confirmed', async () => {
+			await load({
+				from: 'conduction-new',
+				scripts: WORKPLACE_SCRIPTS,
+				layouts: { 'conduction-new': WORKPLACE, epe: STOCK },
+				routes: [NO_VALUES],
+				theming: { epe: { primary_color: '#123456' } },
+			})
+			await choose('epe')
+			click(
+				document
+					.getElementById('nldesign-theming-dialog-overlay')
+					.querySelector('.nldesign-dialog-confirm'),
+			)
+			await flush()
+
+			expect(reload).toHaveBeenCalledTimes(1)
+			expect(carried()).toBe('Applied. Nextcloud theming updated. ' + RELOADED)
+		})
+	})
+
+	describe('deleting the active custom set', () => {
+		/** Delete the active `custom-x` from its row; the fallback has another top bar. */
+		async function deleteActiveSet(extraHtml = '') {
+			await load({
+				from: 'custom-x',
+				scripts: WORKPLACE_SCRIPTS,
+				layouts: { 'custom-x': WORKPLACE, nextcloud: STOCK },
+				routes: [
+					[
+						'/settings/tokensets/custom/custom-x',
+						{ status: 'ok' },
+						'DELETE',
+					],
+					[
+						'/settings/tokensets/custom',
+						{ sets: [{ id: 'custom-x', name: 'Own set' }] },
+					],
+				],
+				// The list loads with the upload form.
+				extraHtml:
+					`
+					<input id="nldesign-upload-name"><input id="nldesign-upload-input" type="file">
+					<button id="nldesign-upload-btn" type="button"></button>
+					<table><tbody id="nldesign-custom-set-list"></tbody></table>
+				` + extraHtml,
+			})
+			const remove = Array.from(
+				document.querySelectorAll('#nldesign-custom-set-list button'),
+			).find((button) => button.textContent === 'Delete')
+			expect(remove, 'the row should have a Delete action').toBeDefined()
+			click(remove)
+			click(
+				document
+					.getElementById('thematiq-delete-custom-set-dialog')
+					.querySelector('.nldesign-dialog-confirm'),
+			)
+			await flush()
+		}
+
+		it('reloads with the result carried over', async () => {
+			await deleteActiveSet()
+
+			expect(reload).toHaveBeenCalledTimes(1)
+			expect(carried()).toBe('Custom token set deleted. ' + RELOADED)
+		})
+
+		it('on Later, says so and gives focus to the token set list, not the removed row', async () => {
+			await deleteActiveSet(`
+				<section data-thematiq-panel="layout">
+					<div class="thematiq-layout-panel__change">Header style</div>
+				</section>
+			`)
+			click(
+				document
+					.getElementById('thematiq-reload-dialog')
+					.querySelector('.nldesign-dialog-cancel'),
+			)
+
+			expect(reload).not.toHaveBeenCalled()
+			expect(toasts()).toContain(
+				'Custom token set deleted. Reload the page to see changes.',
+			)
+			expect(document.activeElement).toBe(
+				document.getElementById('nldesign-token-set-select'),
+			)
+		})
+	})
+})
