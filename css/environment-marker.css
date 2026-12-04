@@ -35,29 +35,55 @@
 
 /*
  * On a page with Nextcloud's header bar the hanging tab lay over the centred
- * search field (#2583). There the marker is a bar of its own above the header
- * and the page moves down by its height, so it covers no control whatever the
- * header holds. Moving the body, not the header: Nextcloud and the apps place
- * the content, the menus and the modals from `--header-height`, and the
- * transform makes the body their containing block, so they all move with it.
- * The sign-in page has no header bar and keeps the tab.
- * Known limit: an element another app places at viewport coordinates (Deck's
- * drag ghost) or sizes to 100vh sits 22px off on a server with a marker.
+ * search field (#2583). There the marker is a bar of its own above the header.
+ * The header moves down by the bar's height and keeps its own height, so its
+ * items keep their band; everything else gets a `--header-height` that much
+ * taller, which Nextcloud and the apps place the content, the navigation, the
+ * sidebars and the popovers from. Inside the header the same variable also
+ * sizes the buttons, so only its menus, which open at `--header-height` from
+ * the top of the window, get the taller value there. The base is what
+ * theme-scopes.css hands body's children, so a set's own header height counts.
+ * The bar is on the header's layer: a modal covers it as it covers the header,
+ * so the modals keep Nextcloud's own offsets and lose nothing under the bar.
+ * The sign-in page keeps the tab.
  */
 body:is(#body-user, #body-settings, #body-public):not(.layout-base):has(
 		> .thematiq-env-marker
 	) {
 	--thematiq-env-marker-height: 22px;
+	--thematiq-env-header-height: calc(
+		var(--thematiq-global-header-height, var(--header-height)) +
+			var(--thematiq-env-marker-height)
+	);
+	--thematiq-env-body-height: calc(
+		var(--thematiq-global-body-height, var(--body-height)) -
+			var(--thematiq-env-marker-height)
+	);
+}
 
+body:is(#body-user, #body-settings, #body-public):not(.layout-base):has(
+		> .thematiq-env-marker
+	)
+	> :not(#header, .modal-mask),
+body:is(#body-user, #body-settings, #body-public):not(.layout-base):has(
+		> .thematiq-env-marker
+	)
+	> #header
+	.header-menu__wrapper {
+	--header-height: var(--thematiq-env-header-height);
+	--body-height: var(--thematiq-env-body-height);
+}
+
+body:is(#body-user, #body-settings, #body-public):not(.layout-base):has(
+		> .thematiq-env-marker
+	)
+	> #header {
 	top: var(--thematiq-env-marker-height);
-	bottom: env(safe-area-inset-bottom);
-	height: auto;
-	transform: translateY(0);
 }
 
 body:is(#body-user, #body-settings, #body-public):not(.layout-base)
 	> .thematiq-env-marker {
-	top: calc(-1 * var(--thematiq-env-marker-height));
+	z-index: 2000;
 	height: var(--thematiq-env-marker-height);
 	align-items: center;
 }

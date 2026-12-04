@@ -265,14 +265,13 @@ export function createMenuWalkthrough(options = {}) {
 	let frame = null
 
 	/**
-	 * Keep the overlay over the window while it sits in a moved container. The body counts too: the
-	 * environment marker moves it down (css/environment-marker.css).
+	 * Keep the overlay over the window while it sits in a moved container.
 	 *
 	 * @return {void}
 	 */
 	const follow = () => {
 		const parent = host.parentElement
-		const box = parent ? parent.getBoundingClientRect() : { top: 0, left: 0 }
+		const box = parent && parent !== document.body ? parent.getBoundingClientRect() : { top: 0, left: 0 }
 		host.style.setProperty('--thematiq-wt-top', (-box.top) + 'px')
 		host.style.setProperty('--thematiq-wt-left', (-box.left) + 'px')
 		frame = wt.running.value ? window.requestAnimationFrame(follow) : null

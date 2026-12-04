@@ -1288,36 +1288,18 @@
 		el.hidden = false
 		state.target = target
 		var box = target.getBoundingClientRect()
-		var origin = bodyBox()
 		var width = el.offsetWidth
 		var height = el.offsetHeight
 		var viewWidth = window.innerWidth || document.documentElement.clientWidth
+		var viewHeight = window.innerHeight || document.documentElement.clientHeight
 		var top = box.bottom + 4
-		if (top + height > origin.bottom - 4) {
-			top = Math.max(origin.top + 4, box.top - height - 4)
+		if (top + height > viewHeight - 4) {
+			top = Math.max(4, box.top - height - 4)
 		}
 		var left = box.left + box.width / 2 - width / 2
 		left = Math.max(4, Math.min(left, viewWidth - width - 4))
-		el.style.top = Math.round(top - origin.top) + 'px'
-		el.style.left = Math.round(left - origin.left) + 'px'
-	}
-
-	/**
-	 * The body's box in the viewport, which fixed elements on the body are
-	 * placed from: with the environment marker on, the body sits below the
-	 * marker and is their containing block (css/environment-marker.css).
-	 *
-	 * @return {{top: number, left: number, bottom: number}} The box.
-	 * @spec openspec/specs/environment-marker/spec.md
-	 */
-	function bodyBox() {
-		var box = document.body.getBoundingClientRect()
-		var viewHeight = window.innerHeight || document.documentElement.clientHeight
-		return {
-			top: box.top,
-			left: box.left,
-			bottom: box.bottom > box.top ? Math.min(box.bottom, viewHeight) : viewHeight,
-		}
+		el.style.top = Math.round(top) + 'px'
+		el.style.left = Math.round(left) + 'px'
 	}
 
 	/**
@@ -2598,9 +2580,8 @@
 					dropHint.setAttribute('role', 'status')
 					dropHint.textContent = text(labels, 'dropToPin')
 					var box = drop.getBoundingClientRect()
-					var origin = bodyBox()
-					dropHint.style.left = box.left + box.width / 2 - origin.left + 'px'
-					dropHint.style.top = box.bottom + 6 - origin.top + 'px'
+					dropHint.style.left = box.left + box.width / 2 + 'px'
+					dropHint.style.top = box.bottom + 6 + 'px'
 					document.body.appendChild(dropHint)
 				} else if (!on && drop !== null) {
 					drop.remove()
@@ -2634,9 +2615,8 @@
 					ghost.appendChild(hint)
 					document.body.appendChild(ghost)
 				}
-				var at = bodyBox()
-				ghost.style.left = x + 12 - at.left + 'px'
-				ghost.style.top = y + 12 - at.top + 'px'
+				ghost.style.left = x + 12 + 'px'
+				ghost.style.top = y + 12 + 'px'
 				var hintEl = ghost.querySelector('.' + PINS + '__ghost-hint')
 				hintEl.textContent = hintText || ''
 				hintEl.hidden = !hintText
