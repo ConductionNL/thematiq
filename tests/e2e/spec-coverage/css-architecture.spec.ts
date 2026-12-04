@@ -865,7 +865,7 @@ test.describe('css-architecture: the nldesign cascade on an nldesign set', () =>
 
 	test(
 		// @e2e openspec/specs/css-architecture/spec.md#login-page-styled-with-government-branding
-		'the login page hangs the lint once, as the guest logo above a white card with token buttons',
+		'the login page hangs the lint once, as the guest logo above a white card with an outlined token button',
 		async ({ browser }) => {
 			const tokens = nldesignSetDeclarations()
 			const anon = await anonymousPage(browser)
@@ -920,21 +920,28 @@ test.describe('css-architecture: the nldesign cascade on an nldesign set', () =>
 				)
 				expect(strip.width).toBe('0px')
 
+				// The password form's button is outlined, as board
+				// rijkshuisstijl/SignIn draws it (#2858): white, a 1px edge and
+				// its words in the set's primary colour (lintblauw).
 				const button = await page
 					.locator('form button[type="submit"]')
 					.first()
-					.evaluate((el) => ({
-						background: getComputedStyle(el).backgroundColor,
-						token: getComputedStyle(el)
-							.getPropertyValue(
-								'--nldesign-component-button-primary-action-background-color',
-							)
-							.trim(),
-					}))
+					.evaluate((el) => {
+						const s = getComputedStyle(el)
+						return {
+							background: s.backgroundColor,
+							border: s.borderTopColor,
+							borderWidth: s.borderTopWidth,
+							color: s.color,
+							token: s.getPropertyValue('--nldesign-color-primary').trim(),
+						}
+					})
 				expect(button.token).not.toBe('')
-				expect(button.background).toBe(
-					await resolveColor(page, button.token),
-				)
+				const primary = await resolveColor(page, button.token)
+				expect(button.background).toBe('rgb(255, 255, 255)')
+				expect(button.borderWidth).toBe('1px')
+				expect(button.border).toBe(primary)
+				expect(button.color).toBe(primary)
 			} finally {
 				await anon.close()
 			}
