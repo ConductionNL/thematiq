@@ -1171,7 +1171,7 @@ html {
 
 /* Nextcloud draws the collapsed search as `.unified-search-input__button`
    (a grey pill); the board draws a white field with a grey edge. */
-:root body:not(#body-login) #header .unified-search-input__button {
+:root body:not(#body-login) #header :is(.unified-search-input__button, .unified-search-input__field) {
 	box-sizing: border-box;
 	height: 40px !important;
 	min-height: 40px !important;

@@ -1010,7 +1010,7 @@
 	font-weight: 700;
 }
 
-:root body:not(#body-login) #header .unified-search-menu :is(.unified-search-input__icon, .unified-search-input__label) {
+:root body:not(#body-login) #header .unified-search-menu :is(.unified-search-input__icon, .unified-search-input__label, .unified-search-input__resting) {
 	color: var(--frankendesk-workplace-muted) !important;
 }
 
@@ -1616,7 +1616,7 @@ html {
 
 /* The search as the board's field (v2): the grey fill, 40px, no box, a 2px
  * dark underline, square. */
-:root body:not(#body-login) #header .unified-search-input__button {
+:root body:not(#body-login) #header :is(.unified-search-input__button, .unified-search-input__field) {
 	box-sizing: border-box;
 	height: 40px !important;
 	min-height: 40px !important;
