@@ -226,8 +226,33 @@ describe('the Rijkshuisstijl override layer', () => {
 		expect(header.length).toBeGreaterThan(10)
 		for (const rule of header) {
 			expect(rule.body, rule.selector).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(/i)
-			expect(rule.body, rule.selector).not.toMatch(/border-radius:\s*[1-9]/)
+			// The person's initials sit on a disc on the board; every control is square.
+			if (!rule.selector.includes('__avatar')) {
+				expect(rule.body, rule.selector).not.toMatch(/border-radius:\s*[1-9]/)
+			}
 		}
+		const brand = rules.find((rule) => rule.selector.endsWith('#header a.thematiq-brand::before'))
+		expect(brand.body).toContain('var(--nldesign-logo-url, none)')
+	})
+
+	it('draws the Sidebar board: a 264px panel, 54px rows in the link blue, the open row bold without a fill, square create button, no colour of its own', () => {
+		const nav = rules.filter((rule) => rule.selector.includes('#app-navigation-vue'))
+		expect(nav.length).toBeGreaterThan(10)
+		for (const rule of nav) {
+			expect(rule.body, rule.selector).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(/i)
+		}
+		const panel = nav.find((rule) => rule.selector.endsWith('#app-navigation-vue:not(.app-navigation__content)'))
+		expect(panel.body).toContain('width: 264px !important')
+		const rows = nav.find((rule) => rule.selector.endsWith('#app-navigation-vue :is(.app-navigation-entry, .app-navigation-entry-link)'))
+		expect(rows.body).toContain('height: 54px !important')
+		expect(rows.body).toContain('border-radius: 0 !important')
+		const idle = nav.find((rule) => rule.selector.includes('.app-navigation-entry:not(.active)'))
+		expect(idle.body).toContain('color: var(--rijkshuisstijl-color-foreground-link) !important')
+		const open = nav.find((rule) => rule.selector.endsWith('#app-navigation-vue .app-navigation-entry.active'))
+		expect(open.body).toContain('background-color: transparent !important')
+		const create = nav.find((rule) => rule.selector.endsWith('.cn-app-nav__primary-action .button-vue'))
+		expect(create.body).toContain('border-radius: 0 !important')
+		expect(create.body).toContain('height: 48px !important')
 	})
 
 	it('has notes on its reference page', () => {
