@@ -33,6 +33,24 @@ describe('launchpad loading card options', () => {
 		expect(baarn).not.toContain('--lp-first-paint-card-accent')
 	})
 
+	it('kvk and rijkshuisstijl hold the loading page in their 1280px start page column, 10px between cards', () => {
+		for (const set of ['kvk', 'rijkshuisstijl']) {
+			const css = read(`css/token-overrides/${set}.css`)
+			expect(css, set).toContain('--lp-first-paint-column-width: 1280px;')
+			expect(css, set).toContain('--lp-first-paint-item-margin: 10px;')
+			expect(css, set).toMatch(/#launchpad-app \.launchpad-container \{[^}]*max-width: 1280px;/)
+		}
+	})
+
+	it('no other set names the column options', () => {
+		const others = fs.readdirSync(SETS).filter((f) => f.endsWith('.css') && !['kvk.css', 'rijkshuisstijl.css'].includes(f))
+		for (const file of others) {
+			const css = read(`css/token-overrides/${file}`)
+			expect(css, file).not.toContain('--lp-first-paint-column-')
+			expect(css, file).not.toContain('--lp-first-paint-item-')
+		}
+	})
+
 	it('no other set names the options', () => {
 		const others = fs.readdirSync(SETS).filter((f) => f.endsWith('.css') && !['kvk.css', 'rijkshuisstijl.css', 'baarn.css'].includes(f))
 		for (const file of others) {
