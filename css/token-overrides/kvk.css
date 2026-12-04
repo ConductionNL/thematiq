@@ -473,7 +473,9 @@ body .cn-look-board {
 	.cn-detail-page__title {
 	font-family: var(--kvk-basis-heading-font-family);
 	font-size: 30px;
-	color: var(--kvk-basis-heading-color);
+	/* !important: the NL Design heading rule (systems/nldesign/element-overrides.css)
+	   paints every h1-h6 in the surface text colour with !important. */
+	color: var(--kvk-basis-heading-color) !important;
 }
 
 /* THE PINNED APPS as text tabs (board kvk/Header): the app's name, no icon

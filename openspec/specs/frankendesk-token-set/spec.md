@@ -161,16 +161,6 @@ colour and its hover are repaired against their surfaces like the other control 
 - THEN the footer background MUST have relative luminance below 0.05
 - AND the footer text MUST measure at least 4.5:1 on it
 
-## Known gaps
-
-These are recorded, not required, and belong to other capabilities or need a decision:
-
-- The parent's `--nldesign-color-text-muted` `#75758a` measures 4.499:1 on white (inherited from
-  `lasuite`). This set keeps it for parity and uses `#6b6b80` for card body copy.
-- The parent's status colours no longer match the ramp's status steps (see the first requirement).
-- No public portal links the dark variant yet (portaliq `templates/site.php` explains why), so the
-  dark values of the portal layer are reached only by a consumer that reads the tokens directly.
-
 ### Requirement: La Frankendesk wears its boards
 The set's `layout` block MUST name the light workplace, the `hairline` header style, a 264px
 navigation and the soft entry, and no brand stripe. Its `login` block MUST carry the board's copy in
@@ -268,3 +258,375 @@ be the theming name. The rules MUST be in `css/token-overrides/frankendesk.css`.
 - GIVEN any set other than `frankendesk`
 - WHEN a page with the top bar loads
 - THEN its logo and caption MUST look as before
+
+### Requirement: La Frankendesk's apps menu follows board AppMenu
+With the `frankendesk` set active, the apps menu MUST show one section headed "Apps" with the installed apps in the board's order, each with the board's name and one-line purpose, the drag hint beside the heading, the external systems under "Systemen van het bureau" always open, and "Appmenu instellen" with the count of apps and systems in the footer.
+
+#### Scenario: The set's block resolves to the board's texts
+@e2e exclude Config check: AppMenuService::resolveMenu reads token-sets.json
+- GIVEN the `frankendesk` set and the language nl
+- WHEN the menu is resolved
+- THEN the first group MUST be titled "Apps" and start with launchpad as "Vandaag", `hintPlace` MUST be "title", `externalTitle` "Systemen van het bureau", `externalOpen` true and `settingsLabel` "Appmenu instellen"
+
+#### Scenario: Other sets keep their menu
+@e2e exclude Config check: the block is on the frankendesk set only
+- GIVEN any set other than `frankendesk`
+- WHEN the menu is resolved
+- THEN it MUST be the same as before
+
+### Requirement: La Frankendesk apps menu follows the AppMenu board
+With the `frankendesk` set active, the workplace apps menu MUST draw every app as a card: a 1px hairline, 4px
+corners, 14px 10px 12px inside, a 44px icon ground with a 26px outline glyph over the name (15px medium) and the
+purpose line (12px muted), centred, the cards 8px apart in a 760px panel with 4px corners. The open app MUST be
+light violet under a violet edge with a white icon ground. The external systems MUST sit under a 2px dashed seam.
+The rules MUST be in `css/token-overrides/frankendesk.css` and the glyphs in the set's `app_menu.app_icons`.
+
+#### Scenario: Apps are cards
+@e2e exclude Static file check: tests/vitest/frankendeskWorkplace.spec.js reads the sheet
+- GIVEN `css/token-overrides/frankendesk.css`
+- WHEN the app tile rules are read
+- THEN a tile MUST be a column with 14px 10px 12px padding, a 1px line, 4px corners and a 44px icon ground
+
+#### Scenario: Every app has its board glyph
+@e2e exclude Static file check: tests/vitest/frankendeskWorkplace.spec.js reads token-sets.json
+- GIVEN the frankendesk set's `app_menu`
+- WHEN its groups are read
+- THEN every app id MUST have an `app_icons` entry with stroke 1.6
+
+#### Scenario: The bell glyph is in the text colour
+@e2e exclude Static file check: tests/vitest/frankendeskWorkplace.spec.js reads the sheet
+- GIVEN `css/token-overrides/frankendesk.css`
+- WHEN the bell icon rule is read
+- THEN its colour MUST be the set's text token
+
+#### Scenario: Other sets keep their menu
+@e2e exclude Static file check: the rules are only in the frankendesk override file and set entry
+- GIVEN any set other than `frankendesk`
+- WHEN the apps menu opens
+- THEN its panel, tiles and bell MUST look as before
+
+### Requirement: La Frankendesk draws board Header's brand block on a board-look app
+With the `frankendesk` set active, a CnBrandBar in the top bar MUST hide its emblem and draw the set logo 151 by 30px, the caption 12px in `--frankendesk-workplace-subtle` and the name 17px semibold.
+
+#### Scenario: The brand bar follows the board
+@e2e exclude Static file check: tests/vitest/frankendeskWorkplace.spec.js reads the sheet
+- GIVEN `css/token-overrides/frankendesk.css`
+- WHEN the brand bar rules are read
+- THEN the emblem MUST be hidden, the wordmark 151 by 30px, the name 17px
+
+#### Scenario: Other sets keep their brand bar
+@e2e exclude Static file check: the rules are only in the frankendesk override file
+- GIVEN any set other than `frankendesk`
+- WHEN a board-look app loads
+- THEN its brand bar MUST look as before
+
+### Requirement: La Frankendesk widget titles are semibold
+With the `frankendesk` set active, the title of a widget card MUST take its weight from
+`--frankendesk-card-heading-weight` (600) and MUST be tracked at -0.01em. The rule MUST be in
+`css/token-overrides/frankendesk.css`, so no other set's widget titles change.
+
+#### Scenario: The widget title reads the card heading weight
+@e2e exclude Static file check: tests/vitest/frankendeskWorkplace.spec.js reads the sheet
+- GIVEN `css/token-overrides/frankendesk.css`
+- WHEN the rule for `.cn-widget-wrapper__title` is read
+- THEN its `font-weight` MUST read `--frankendesk-card-heading-weight`
+
+#### Scenario: Other sets keep their widget titles
+@e2e exclude Static file check: the rule is only in the frankendesk override file
+- GIVEN any set other than `frankendesk`
+- WHEN a dashboard loads
+- THEN the widget title weight MUST be the one the shared wrapper or that set declares
+
+### Requirement: La Frankendesk draws the list views as the joined group of board DqCases
+With the `frankendesk` set active and the board look on, quick-filter tabs and saved-view chips MUST be 36px buttons
+joined in one row under a 1px `--frankendesk-workplace-control-edge`, the outer corners 4px, 14px medium; the chosen
+one MUST be `--frankendesk-workplace-active` with `--frankendesk-workplace-link` words and edge; their counts MUST NOT
+show; the index page's primary header button MUST be 40px with 4px corners and 15px medium words.
+
+#### Scenario: The views follow the board
+@e2e exclude Static file check: tests/vitest/frankendeskWorkplace.spec.js reads the sheet
+- GIVEN `css/token-overrides/frankendesk.css`
+- WHEN the list page rules are read
+- THEN the views MUST be 36px, the chosen one violet on the light violet, the create button 40px with 4px corners
+
+#### Scenario: Other sets keep the board look's chips
+@e2e exclude Static file check: the rules are only in the frankendesk override file
+- GIVEN any set other than `frankendesk`
+- WHEN a list page loads
+- THEN its chips MUST look as before
+
+### Requirement: La Frankendesk list tables follow the board
+With the `frankendesk` set active, a data table's head MUST be 13px medium in
+`--frankendesk-workplace-subtle` on `--frankendesk-workplace-card` under a 1px
+`--frankendesk-workplace-line`, padded 10px 14px; its cells MUST be padded 12px 14px under a 1px
+`--frankendesk-workplace-hover` rule; the row title MUST be medium; and the page title MUST be semibold.
+The rules MUST be in `css/token-overrides/frankendesk.css`.
+
+#### Scenario: The table head and cells follow the board
+@e2e exclude Static file check: tests/vitest/frankendeskWorkplace.spec.js reads the sheet
+- GIVEN `css/token-overrides/frankendesk.css`
+- WHEN the data table rules are read
+- THEN the head MUST be 13px, weight 500, the subtle grey, and the cells MUST be padded `12px 14px`
+
+#### Scenario: Other sets keep their tables
+@e2e exclude Static file check: the rules are only in the frankendesk override file
+- GIVEN any set other than `frankendesk`
+- WHEN a list page loads
+- THEN its table MUST look as before
+
+### Requirement: La Frankendesk header parts follow the Header board
+With the `frankendesk` set active, the header's app name MUST be 17px semibold, the organisation 12px in
+`--frankendesk-workplace-subtle`, the bell MUST have 4px corners and the text colour, and the user chip's
+name MUST be weight 500 with the avatar's initials in `--frankendesk-workplace-link` on
+`--frankendesk-workplace-active`. The rules MUST be in `css/token-overrides/frankendesk.css`.
+
+#### Scenario: The header parts follow the board
+@e2e exclude Static file check: tests/vitest/frankendeskWorkplace.spec.js reads the sheet
+- GIVEN `css/token-overrides/frankendesk.css`
+- WHEN the header rules are read
+- THEN they MUST declare the values above
+
+#### Scenario: Other sets keep their header
+@e2e exclude Static file check: the rules are only in the frankendesk override file
+- GIVEN any set other than `frankendesk`
+- WHEN a page loads
+- THEN its header MUST look as before
+
+### Requirement: La Frankendesk header starts 24px in
+With the `frankendesk` set active on a screen wider than 512px, the header's logo MUST stand 24px from the
+window's start edge, as board Header pads it. A phone MUST keep the workplace header's own start padding.
+
+#### Scenario: The bar pads 20px at its start
+@e2e exclude Static file check: tests/vitest/frankendeskWorkplace.spec.js reads the sheet
+- GIVEN `css/token-overrides/frankendesk.css`
+- WHEN the header rule is read
+- THEN `#header` MUST have `padding-inline-start: 20px` inside `@media (min-width: 513px)`
+
+#### Scenario: Other sets keep their bar
+@e2e exclude Static file check: the rule is only in the frankendesk override file
+- GIVEN any set other than `frankendesk`
+- WHEN a signed-in page loads
+- THEN the header's start padding MUST be as before
+
+### Requirement: La Frankendesk follows La Suite's contextual roles
+With the `frankendesk` set active, muted text MUST be #69697d in the light scheme, navigation counters MUST be 22px pills, the data grid head MUST be 12px medium in the text colour without a fill, every focused link, button and field MUST show La Suite's ring instead of an outline, and the dark scheme MUST use the surfaces of board SignInDark.
+
+#### Scenario: The light roles follow the boards
+@e2e exclude Static file check: tests/vitest/frankendeskWorkplace.spec.js reads the sheet
+- GIVEN `css/token-overrides/frankendesk.css`
+- WHEN its light workplace variables and its counter, table head and focus rules are read
+- THEN muted and subtle MUST be #69697d, the counter 22px high with an 11px radius, the head 12px/500 with a transparent fill, and the focus rule `outline: none` with the two-step ring
+
+#### Scenario: The dark scheme follows board SignInDark
+@e2e exclude Static file check: tests/vitest/frankendeskWorkplace.spec.js reads the sheet
+- GIVEN the dark scopes of `css/token-overrides/frankendesk.css`
+- WHEN the workplace variables are read
+- THEN ground MUST be #1b1b23, card #25252f, field #2f303d, line #3a3a4c, link #bec5f0 and muted #a9a9bf
+
+#### Scenario: Other sets keep their look
+@e2e exclude Static file check: every rule is in the frankendesk override file
+- GIVEN any set other than `frankendesk`
+- WHEN a page loads
+- THEN its counters, table head, focus and colours MUST look as before
+
+### Requirement: La Frankendesk navigation rows follow the Sidebar board
+With the `frankendesk` set active, an app navigation entry MUST be at least 40px high, padded 10px, with a
+20px icon 12px from a 15px label; an entry that is not current MUST be in `--frankendesk-workplace-text`;
+a group caption MUST be 12px, weight 500, in `--frankendesk-workplace-subtle`. The rules MUST be in
+`css/token-overrides/frankendesk.css`.
+
+#### Scenario: An entry follows the board
+@e2e exclude Static file check: tests/vitest/frankendeskWorkplace.spec.js reads the sheet
+- GIVEN `css/token-overrides/frankendesk.css`
+- WHEN the navigation entry rules are read
+- THEN the link MUST be 40px high, padded 10px inline, 15px, with a 12px gap and a 20px icon
+
+#### Scenario: A caption follows the board
+@e2e exclude Static file check: tests/vitest/frankendeskWorkplace.spec.js reads the sheet
+- GIVEN `css/token-overrides/frankendesk.css`
+- WHEN the caption rule is read
+- THEN it MUST be 12px, weight 500, in `--frankendesk-workplace-subtle`
+
+#### Scenario: Other sets keep their navigation
+@e2e exclude Static file check: the rules are only in the frankendesk override file
+- GIVEN any set other than `frankendesk`
+- WHEN an app with a navigation loads
+- THEN its entries MUST look as before
+
+### Requirement: La Frankendesk draws the Europe open source illustration on its page ground
+The `frankendesk` entry in `token-sets.json` MUST switch the `page_watermark` layout option on, and
+`css/token-overrides/frankendesk.css` MUST name `img/illustrations/europe_opensource-tone.svg` as
+`--thematiq-page-watermark-image` in the light scheme and `europe_opensource-tone-dark.svg` in both dark
+scopes, with a box that shows the whole picture inside the window (`right bottom`, insets of 24px) and an
+opacity under which the ink keeps 7:1 on the ground. The picture MUST be MijnBureau's own, kept as the
+published PNG next to the vectors, and `img/illustrations/SOURCE.md`, `REUSE.toml`, the set's description
+and the docs MUST credit it as "Illustration: MijnBureau (Ministerie van BZK), EUPL-1.2".
+
+#### Scenario: The set switches the watermark on and names the picture
+@e2e exclude Static file check: tests/vitest/frankendeskWorkplace.spec.js and layoutOptions.spec.js read the manifest
+- GIVEN `token-sets.json` and `css/token-overrides/frankendesk.css`
+- WHEN the `frankendesk` layout block and the override's custom properties are read
+- THEN `page_watermark` MUST be `"1"` and the light and dark scopes MUST name the two tone variants
+
+#### Scenario: Other sets draw no mark
+@e2e exclude Static file check: the option is only in the frankendesk and kvk entries
+- GIVEN any set other than `frankendesk` and `kvk`
+- WHEN a signed-in page loads
+- THEN `css/page-watermark.css` MUST NOT load and nothing MUST be drawn behind the content
+
+#### Scenario: The credit travels with the picture
+@e2e exclude Static file check
+- GIVEN `img/illustrations/SOURCE.md` and `REUSE.toml`
+- WHEN the illustration files are looked up
+- THEN both MUST name MijnBureau (Ministerie van BZK) and EUPL-1.2 as their holder and licence
+
+### Requirement: La Frankendesk draws the person chip of board DqCases
+With the `frankendesk` set active, the initials chip in a board-look table that is not neutral MUST be 11px semibold in `--frankendesk-workplace-link` on `--frankendesk-workplace-active`.
+
+#### Scenario: The chip follows the board
+@e2e exclude Static file check: tests/vitest/frankendeskWorkplace.spec.js reads the sheet
+- GIVEN `css/token-overrides/frankendesk.css`
+- WHEN the chip rule is read
+- THEN its initials MUST be 11px, weight 600, violet
+
+#### Scenario: Other sets keep the board look chip
+@e2e exclude Static file check: the rule is only in the frankendesk override file
+- GIVEN any set other than `frankendesk`
+- WHEN a list with people loads
+- THEN the chip MUST look as before
+
+### Requirement: La Frankendesk navigation insets follow the Sidebar board
+With the `frankendesk` set active, the navigation's create button and rows MUST stand 14px in from the panel's
+sides, the create button 20px from the panel's top, and a caption's words 10px further in than the rows. The
+seam above the navigation's foot MUST hang on the first block after the main list, never under the create
+button. The rules MUST be in `css/token-overrides/frankendesk.css`.
+
+#### Scenario: The seam sits above the foot
+@e2e exclude Static file check: tests/vitest/frankendeskWorkplace.spec.js reads the sheet
+- GIVEN `css/token-overrides/frankendesk.css`
+- WHEN the seam rule is read
+- THEN its selector MUST follow `.app-navigation__list` and MUST NOT follow `.app-navigation__body`
+
+#### Scenario: Button, rows and captions are inset as the board
+@e2e exclude Static file check: tests/vitest/frankendeskWorkplace.spec.js reads the sheet
+- GIVEN `css/token-overrides/frankendesk.css`
+- WHEN the inset rules are read
+- THEN the create button wrapper MUST pad 20px 14px 14px, the lists 8px 14px with no gap, and a caption name 10px inline-start
+
+#### Scenario: Other sets keep their navigation
+@e2e exclude Static file check: the rules are only in the frankendesk override file
+- GIVEN any set other than `frankendesk`
+- WHEN an app with a navigation loads
+- THEN its button, rows, captions and foot MUST look as before
+
+### Requirement: La Frankendesk navigation spacing follows the Sidebar board
+With the `frankendesk` set active, navigation rows MUST be 2px apart and a group caption MUST sit 22px under
+the group above it, except a caption that opens the list. The seam above the navigation's foot MUST be a 2px
+dashed line in `--frankendesk-workplace-nav-seam` (the violet at 35% in the light scheme), 12px clear above and
+under it and 10px in from the rows' sides. The rules MUST be in `css/token-overrides/frankendesk.css`.
+
+#### Scenario: Rows and captions are spaced as the board
+@e2e exclude Static file check: tests/vitest/frankendeskWorkplace.spec.js reads the sheet
+- GIVEN `css/token-overrides/frankendesk.css`
+- WHEN the navigation spacing rules are read
+- THEN a row after a row MUST have a 2px top margin and a caption a 22px top margin
+
+#### Scenario: The foot seam is inset as the board
+@e2e exclude Static file check: tests/vitest/frankendeskWorkplace.spec.js reads the sheet
+- GIVEN `css/token-overrides/frankendesk.css`
+- WHEN the seam rule is read
+- THEN it MUST have margin 12px 10px and a 2px dashed top border in `--frankendesk-workplace-nav-seam`
+
+#### Scenario: Other sets keep their navigation
+@e2e exclude Static file check: the rules are only in the frankendesk override file
+- GIVEN any set other than `frankendesk`
+- WHEN an app with a navigation loads
+- THEN its rows, captions and foot MUST look as before
+
+### Requirement: La Frankendesk sets every La Suite text in Inter
+With the `frankendesk` set active, `--lasuite-font-family`, which the La Suite body, heading and
+form rules read directly, MUST start with `Inter` and MUST NOT name Marianne. It MUST be declared
+in `css/token-overrides/frankendesk.css`, so no other set's font stack changes.
+
+#### Scenario: The La Suite font variable is Inter first
+@e2e exclude Static file check: tests/vitest/frankendeskWorkplace.spec.js reads the sheet
+- GIVEN `css/token-overrides/frankendesk.css`
+- WHEN its `:root` block is read
+- THEN `--lasuite-font-family` MUST start with `Inter`
+- AND it MUST NOT contain `Marianne`
+
+#### Scenario: Other sets keep their stack
+@e2e exclude Static file check: the declaration is only in the frankendesk override file
+- GIVEN any set other than `frankendesk`
+- WHEN its pages load
+- THEN `--lasuite-font-family` MUST resolve to the value in `css/systems/lasuite/fonts.css`
+
+### Requirement: La Frankendesk draws the greeting band of board LpToday
+With the `frankendesk` set active, a launchpad title widget with figures MUST sit on a band in
+`--frankendesk-workplace-card` across the window under a 1px `--frankendesk-workplace-line`; its greeting
+MUST be 32px semibold, and its figure tiles MUST have 4px corners, a 26px value in
+`--frankendesk-workplace-link` and a `--frankendesk-workplace-ground` background. The rules MUST be in
+`css/token-overrides/frankendesk.css`.
+
+#### Scenario: The band and tiles follow the board
+@e2e exclude Static file check: tests/vitest/frankendeskWorkplace.spec.js reads the sheet
+- GIVEN `css/token-overrides/frankendesk.css`
+- WHEN the title widget rules are read
+- THEN the band MUST be the card white under a 1px line, the greeting size 32px, the tile corners 4px
+
+#### Scenario: Other sets keep their title widget
+@e2e exclude Static file check: the rules are only in the frankendesk override file
+- GIVEN any set other than `frankendesk`
+- WHEN a dashboard with a title widget loads
+- THEN it MUST look as before
+
+### Requirement: La Frankendesk lays out launchpad in the column of board LpToday
+With the `frankendesk` set active, `#launchpad-app .launchpad-container` MUST be at most 1280px wide with 24px
+inline padding and 8px GridStack item margins; the widget wrapper inside a title widget with figures MUST draw no
+border, corners or background; a labelled tile MUST be `--frankendesk-workplace-card` under a 1px
+`--frankendesk-workplace-line` with 4px corners. The rules MUST be in `css/token-overrides/frankendesk.css`.
+
+#### Scenario: Column, band and tiles follow the board
+@e2e exclude Static file check: tests/vitest/frankendeskWorkplace.spec.js reads the sheet
+- GIVEN `css/token-overrides/frankendesk.css`
+- WHEN the launchpad rules are read
+- THEN the column MUST be 1280px with 24px padding, the band wrapper borderless and the tile white with a 1px line
+
+#### Scenario: Other sets keep their launchpad layout
+@e2e exclude Static file check: the rules are only in the frankendesk override file
+- GIVEN any set other than `frankendesk`
+- WHEN a launchpad dashboard loads
+- THEN it MUST look as before
+
+### Requirement: La Frankendesk widget cards follow the board geometry
+With the `frankendesk` set active, a widget card's header MUST be padded 18px 20px 8px, its title MUST
+be `--frankendesk-card-title-size` (17px), and a list card's body MUST be inset 20px by margin under a
+1px rule in `--frankendesk-workplace-hover`. The rules MUST be in `css/token-overrides/frankendesk.css`.
+
+#### Scenario: The header and title follow the board
+@e2e exclude Static file check: tests/vitest/frankendeskWorkplace.spec.js reads the sheet
+- GIVEN `css/token-overrides/frankendesk.css`
+- WHEN the widget header and title rules are read
+- THEN the header padding MUST be `18px 20px 8px` and the title size MUST read `--frankendesk-card-title-size`
+
+#### Scenario: A list body is ruled under the title
+@e2e exclude Static file check: tests/vitest/frankendeskWorkplace.spec.js reads the sheet
+- GIVEN `css/token-overrides/frankendesk.css`
+- WHEN the widget body rule is read
+- THEN it MUST set `margin-inline: 20px`, `padding-inline: 0` and a 1px top rule in the hover grey
+
+#### Scenario: Other sets keep their widget cards
+@e2e exclude Static file check: the rules are only in the frankendesk override file
+- GIVEN any set other than `frankendesk`
+- WHEN a dashboard loads
+- THEN its widget cards MUST look as before
+
+## Known gaps
+
+These are recorded, not required, and belong to other capabilities or need a decision:
+
+- The parent's `--nldesign-color-text-muted` `#75758a` measures 4.499:1 on white (inherited from
+  `lasuite`). This set keeps it for parity and uses `#6b6b80` for card body copy.
+- The parent's status colours no longer match the ramp's status steps (see the first requirement).
+- No public portal links the dark variant yet (portaliq `templates/site.php` explains why), so the
+  dark values of the portal layer are reached only by a consumer that reads the tokens directly.
