@@ -534,3 +534,22 @@ body:not(#body-login) {
 	.cn-widget-wrapper:not(.cn-widget-wrapper--chromeless):not(.cn-widget-wrapper--borderless) {
 	border-radius: 0 !important;
 }
+
+/* 7. THE TODAY PAGE (board LpToday with ds=baarn, measured 4 Dec 2026 in
+   workspace-demo run 47320450888). The welcome banner is one flat panel in
+   the set's deep blue with a 1px edge of the same blue, no gradient and no
+   skyline: baarn.nl draws no illustration on its blue (white on #156299,
+   6.48:1). The attention widget's own heading ("Today first") is a card
+   title like every other and so takes section 6's light blue on a 24px line;
+   it drew bold in ink. */
+:root #launchpad-app .launchpad-widget--banner .cn-header-widget {
+	background-color: var(--baarn-color-blue-deep) !important;
+	background-image: none !important;
+	border: 1px solid var(--baarn-color-blue-deep) !important;
+}
+
+:root #launchpad-app .attention-widget .attention-widget__heading {
+	color: var(--nldesign-color-primary) !important;
+	font-weight: 300 !important;
+	line-height: 24px !important;
+}
