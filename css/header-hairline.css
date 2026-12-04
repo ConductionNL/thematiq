@@ -155,8 +155,9 @@ body:not(#body-login) #header .unified-search-input {
 }
 
 body:not(#body-login) #header .unified-search-menu .header-menu__trigger,
-body:not(#body-login) #header .unified-search-menu button,
-body:not(#body-login) #header .unified-search__button {
+body:not(#body-login) #header .unified-search-menu button:not(.unified-search-input__field *),
+body:not(#body-login) #header .unified-search__button,
+body:not(#body-login) #header .unified-search-input__field {
 	justify-content: flex-start !important;
 	gap: 10px;
 	width: 100% !important;
@@ -168,6 +169,12 @@ body:not(#body-login) #header .unified-search__button {
 	border-radius: var(--border-radius-element, 4px) !important;
 	background-color: var(--color-main-background) !important;
 	color: var(--color-text-maxcontrast) !important;
+}
+
+/* Nextcloud 35's field: the magnifier and the placeholder are placed by its
+ * own variables, not by padding, which would shift the input. */
+body:not(#body-login) #header .unified-search-input__field {
+	padding: 0 !important;
 }
 
 body:not(#body-login) #header .unified-search-input__icon {

@@ -476,18 +476,27 @@ html {
 	box-shadow: inset 0 -4px 0 var(--nldesign-color-primary);
 }
 
-:root body:not(#body-login) #header .unified-search-input__button {
+:root body:not(#body-login) #header :is(.unified-search-input__button, .unified-search-input__field) {
 	box-sizing: border-box;
 	height: 44px !important;
 	min-height: 44px !important;
-	/* The board's field: the 20px magnifier 12px in, the text at 40px. */
-	padding-inline: 11px 12px !important;
-	gap: 8px !important;
 	border: 1px solid var(--nldesign-color-primary) !important;
 	border-radius: 0 !important;
 	background: var(--color-main-background) !important;
-	padding-inline-start: 12px !important;
 	font-size: 17px !important;
+}
+
+/* The board's field: the 20px magnifier 12px in (1px edge + 11px), the
+ * text at 40px; on Nextcloud 35 through the field's own variables. */
+:root body:not(#body-login) #header .unified-search-input__button {
+	padding-inline: 11px 12px !important;
+	gap: 8px !important;
+}
+
+:root body:not(#body-login) #header .unified-search-input__field {
+	--search-icon-pad: 11px;
+	--search-icon-gap: 8px;
+	--search-icon-size: 20px;
 }
 
 :root body:not(#body-login) #header .unified-search-input__icon {
