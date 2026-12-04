@@ -865,24 +865,42 @@ test.describe('css-architecture: the nldesign cascade on an nldesign set', () =>
 
 	test(
 		// @e2e openspec/specs/css-architecture/spec.md#login-page-styled-with-government-branding
-		'the login page hides the stock header, draws a white box with the ribbon and token buttons',
+		'the login page hangs the lint once, as the guest logo above a white card with token buttons',
 		async ({ browser }) => {
 			const tokens = nldesignSetDeclarations()
 			const anon = await anonymousPage(browser)
 			try {
 				const page = anon.page
 				await openLoginPage(page)
-				const headersShown = await page.evaluate(() =>
-					[
-						...document.querySelectorAll(
-							'#body-login header, #body-login #header',
-						),
-					]
-						.map((h) => getComputedStyle(h).display)
-						.filter((d) => d !== 'none'),
+				// Board rijkshuisstijl/SignIn on the light workplace (#2842): the
+				// lint hangs from the top of the column as Nextcloud's own guest
+				// logo, 48 by 96 in lintblauw 500 (rijkshuisstijl-login-lint: the
+				// lint tokens are set in the body#body-login scope only).
+				const lint = await page
+					.locator('#header.header-guest .logo')
+					.first()
+					.evaluate((el) => {
+						const s = getComputedStyle(el)
+						return {
+							display: s.display,
+							width: s.width,
+							height: s.height,
+							backgroundColor: s.backgroundColor,
+						}
+					})
+				expect(lint.display).not.toBe('none')
+				expect(lint.width).toBe('48px')
+				expect(lint.height).toBe('96px')
+				expect(lint.backgroundColor).toBe(
+					await resolveColor(
+						page,
+						tokens.get('--rijkshuisstijl-color-lintblauw-500') as string,
+					),
 				)
-				expect(headersShown).toEqual([])
 
+				// The card is white and shows no shadow (the set's card shadow colour
+				// is transparent), and it hangs no second lint: the NL Design sheet's
+				// in-card strip is retired by the light layout.
 				const box = await page
 					.locator('.guest-box.login-box')
 					.first()
@@ -890,26 +908,17 @@ test.describe('css-architecture: the nldesign cascade on an nldesign set', () =>
 						const s = getComputedStyle(el)
 						return { background: s.backgroundColor, shadow: s.boxShadow }
 					})
-				expect(box).toEqual({
-					background: 'rgb(255, 255, 255)',
-					shadow: 'none',
-				})
+				expect(box.background).toBe('rgb(255, 255, 255)')
+				expect(
+					box.shadow === 'none' || box.shadow.startsWith('rgba(0, 0, 0, 0)'),
+				).toBe(true)
 
-				const ribbon = await pseudoStyle(
+				const strip = await pseudoStyle(
 					page,
 					'.guest-box.login-box',
 					'::before',
 				)
-				// rijkshuisstijl-login-lint: the set hangs its lint on the login page
-				// only, so the three lint tokens are set in the body#body-login scope
-				// (48px, lintblauw 500) and not on :root, where the header reads them.
-				expect(ribbon.width).toBe('48px')
-				expect(ribbon.backgroundColor).toBe(
-					await resolveColor(
-						page,
-						tokens.get('--rijkshuisstijl-color-lintblauw-500') as string,
-					),
-				)
+				expect(strip.width).toBe('0px')
 
 				const button = await page
 					.locator('form button[type="submit"]')
