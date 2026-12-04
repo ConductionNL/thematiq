@@ -934,12 +934,12 @@
 }
 
 /* The bar's start as board Header pads it: the logo 24px from the window's
- * edge. The workplace header pads 14px; compdiff measured the logo, the label
- * and the app name 6px short of the board at 20px (4 Dec 2026), so the bar
- * pads 26px. */
+ * edge. The La Suite element sheet pads the bar `18px !important`, which no
+ * plain padding here outranked (compdiff 20261204-0722 measured the logo 18px
+ * in at 20px and at 26px), so this one is important too. */
 @media (min-width: 513px) {
 	:root body:not(#body-login) #header {
-		padding-inline-start: 26px;
+		padding-inline-start: 24px !important;
 	}
 }
 
@@ -957,6 +957,7 @@
 /* The user: the name 15px medium, the role in the subtle grey, the avatar
  * 36px in the light blue with blue 14px semibold initials. */
 :root #header .thematiq-user-chip__name {
+	color: var(--frankendesk-workplace-ink) !important;
 	font-weight: 500 !important;
 }
 
@@ -970,23 +971,25 @@
 	border-radius: 50%;
 	background-color: var(--frankendesk-workplace-soft);
 	color: var(--frankendesk-workplace-link) !important;
-	font-weight: 600;
+	font-weight: 700;
 }
 
 /* Board Header (design-system #1295): the pinned apps 40px high, their
  * names in the body text, the open one blue and bold over a 2px blue line
  * at its foot, on the bar's own white (boards Header and AppMenu); the
  * search field's magnifier and placeholder in the muted grey. */
-:root body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-pin] {
+/* `#header:not(#x)` outranks css/header-hairline.css, which loads after the
+ * set's sheet with the same selectors (36px, the light fill, 600). */
+:root body:not(#body-login) #header:not(#x) .thematiq-app-pins__pin[data-thematiq-pin] {
 	height: 40px;
 	border-radius: 0;
 }
 
-:root body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-pin]:not([aria-current='page']) {
+:root body:not(#body-login) #header:not(#x) .thematiq-app-pins__pin[data-thematiq-pin]:not([aria-current='page']) {
 	color: var(--frankendesk-workplace-text);
 }
 
-:root body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-pin][aria-current='page'] {
+:root body:not(#body-login) #header:not(#x) .thematiq-app-pins__pin[data-thematiq-pin][aria-current='page'] {
 	background: transparent;
 	box-shadow: inset 0 -2px 0 var(--frankendesk-workplace-link);
 	color: var(--frankendesk-workplace-link);
@@ -1721,11 +1724,17 @@ html {
 	color: var(--frankendesk-workplace-text);
 }
 
+/* An external entry's name in the ink like every other tile (board AppMenu);
+ * css/app-menu.css sets it in the text grey with !important. */
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.thematiq-app-menu__external .app-item__label {
+	color: var(--frankendesk-workplace-ink) !important;
+}
+
 :root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__title-row h2.thematiq-app-menu__apps-title {
 	margin: 0 !important;
 	color: var(--frankendesk-workplace-ink) !important;
 	font-size: 18px !important;
-	font-weight: 600 !important;
+	font-weight: 700 !important;
 	letter-spacing: -0.01em;
 }
 
@@ -1736,7 +1745,7 @@ html {
 :root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__heading :is(h2, h3).thematiq-app-menu__title {
 	color: var(--frankendesk-workplace-muted) !important;
 	font-size: 12px !important;
-	font-weight: 500 !important;
+	font-weight: 700 !important;
 	letter-spacing: 0.04em !important;
 	text-transform: uppercase;
 }
