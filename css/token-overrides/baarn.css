@@ -93,6 +93,14 @@
    in the dark too (#66B3EA on #0F2432). */
 :root body:not(#body-login) #header .thematiq-quick-add__button {
 	background: var(--nldesign-color-primary-light);
+}
+
+/* The plus itself: a header text rule with !important at two ids of
+   strength kept it in the body grey after #2883 (run 47320450888 measured
+   rgb(51, 51, 51)), so the colour goes on at that strength, as
+   rijkshuisstijl.css and kvk.css colour their buttons, and onto the svg. */
+:root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__button,
+:root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__button svg {
 	color: var(--nldesign-color-primary-light-text) !important;
 }
 
