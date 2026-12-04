@@ -19,3 +19,12 @@ SHALL change.
 - **GIVEN** the zuiddrecht token set is active
 - **WHEN** a case page renders
 - **THEN** its header has no top line and stays on the page ground
+
+### Requirement: The company's tab strip ends the kvk header card
+
+When a record page draws its tab strip in the header (nextcloud-vue `tabsInHeader`), the kvk set SHALL end the header card with it: no padding under the strip, the strip across the card's full width under a hairline in the subtle border token, the open tab in the accent text token with a 3px line in the action token along its foot, as kvk/DqCompany draws it.
+
+#### Scenario: A company's header card
+- **GIVEN** the kvk set and dossiq's company page with `tabsInHeader`
+- **WHEN** Groenwerk Van Dijk B.V. opens
+- **THEN** the header card SHALL end with Overzicht, Vestigingen 1, Functionarissen 2, ... with Overzicht marked by the magenta line, flush with the card's sides and foot

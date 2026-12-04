@@ -586,6 +586,23 @@ body .cn-look-board {
 	grid-area: main;
 }
 
+/* The company's tab strip as the header card's last row (kvk/DqCompany:
+   Overzicht, Vestigingen 1, Functionarissen 2, ...; nextcloud-vue
+   `tabsInHeader`): the card keeps no padding under it, the strip reaches the
+   card's sides under a hairline, and the tabs are the board's text tabs, 40px,
+   15px, the open one in petrol, 500, with a 3px magenta line along its foot
+   (the pinned apps' current tab below). Every colour is a token of the set. */
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board.cn-detail-page__header--with-tabs {
+	--cn-detail-header-tabs-inset: 24px;
+	--cn-detail-header-tabs-rule: var(--kvk-basis-color-default-border-subtle);
+	--cn-detail-header-tab-line: var(--kvk-basis-color-action-1-bg-default);
+	--cn-detail-header-tab-active-color: var(--kvk-basis-color-accent-1-color-default);
+	padding-bottom: 0;
+	row-gap: 18px;
+}
+
 /* THE PINNED APPS as text tabs (board kvk/Header): the app's name, no icon
    tile, 40px high and 12px in; the open app on the light petrol with petrol
    text and a 3px magenta line along its foot. js/app-menu.js always names a
