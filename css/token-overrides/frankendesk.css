@@ -1025,11 +1025,11 @@ html {
 /* THE LIST PAGE (DqCases)                                          */
 /* ---------------------------------------------------------------- */
 
-/* The page title semibold with the headings' slight negative tracking
- * (the board's .f-h), where the library sets it bold. */
+/* The page title as the board's .f-h draws it. */
+/* v2 tricolore (board DqCases .f-h): bold, no tracking. */
 :is(#content, #content-vue) .cn-page-header .cn-page-header__title {
-	font-weight: 600 !important;
-	letter-spacing: -0.01em;
+	font-weight: 700 !important;
+	letter-spacing: 0;
 }
 
 /* The table as the board draws it (.f-th, .f-td): the v2 data grid head,
@@ -1245,14 +1245,14 @@ html {
  * theme sets a button's radius and weight with !important, hence the weight. */
 #app-content-vue
 	.cn-look-board
-	:is(.cn-quick-filter-bar .cn-quick-filter-bar__tabs, .cn-saved-views__chips) {
+	:is(.cn-quick-filter-bar:not(.cn-quick-filter-bar--tabs) .cn-quick-filter-bar__tabs, .cn-saved-views__chips) {
 	gap: 0;
 }
 
 #app-content-vue
 	.cn-look-board
 	:is(
-		.cn-quick-filter-bar .cn-quick-filter-bar__tab,
+		.cn-quick-filter-bar:not(.cn-quick-filter-bar--tabs) .cn-quick-filter-bar__tab,
 		.cn-saved-views__chips .cn-saved-views__chip
 	):not(.cn-conversation-thread *) {
 	--nldesign-component-button-border-radius: 0;
@@ -1272,7 +1272,7 @@ html {
 #app-content-vue
 	.cn-look-board
 	:is(
-		.cn-quick-filter-bar .cn-quick-filter-bar__tab,
+		.cn-quick-filter-bar:not(.cn-quick-filter-bar--tabs) .cn-quick-filter-bar__tab,
 		.cn-saved-views__chips .cn-saved-views__chip
 	):not(.cn-conversation-thread *):first-child {
 	margin-inline-start: 0;
@@ -1283,7 +1283,7 @@ html {
 #app-content-vue
 	.cn-look-board
 	:is(
-		.cn-quick-filter-bar .cn-quick-filter-bar__tab,
+		.cn-quick-filter-bar:not(.cn-quick-filter-bar--tabs) .cn-quick-filter-bar__tab,
 		.cn-saved-views__chips .cn-saved-views__chip
 	):not(.cn-conversation-thread *):last-child {
 	border-start-end-radius: 0 !important;
@@ -1293,7 +1293,7 @@ html {
 #app-content-vue
 	.cn-look-board
 	:is(
-		.cn-quick-filter-bar .cn-quick-filter-bar__tab,
+		.cn-quick-filter-bar:not(.cn-quick-filter-bar--tabs) .cn-quick-filter-bar__tab,
 		.cn-saved-views__chips .cn-saved-views__chip
 	):not(.cn-conversation-thread *):hover {
 	background: var(--frankendesk-workplace-hover) !important;
@@ -1303,14 +1303,14 @@ html {
 	#app-content-vue
 	.cn-look-board
 	:is(
-		.cn-quick-filter-bar .cn-quick-filter-bar__tab--active,
+		.cn-quick-filter-bar:not(.cn-quick-filter-bar--tabs) .cn-quick-filter-bar__tab--active,
 		.cn-saved-views__chips .cn-saved-views__chip--selected
 	):not(.cn-conversation-thread *),
 #content
 	#app-content-vue
 	.cn-look-board
 	:is(
-		.cn-quick-filter-bar .cn-quick-filter-bar__tab--active,
+		.cn-quick-filter-bar:not(.cn-quick-filter-bar--tabs) .cn-quick-filter-bar__tab--active,
 		.cn-saved-views__chips .cn-saved-views__chip--selected
 	):not(.cn-conversation-thread *)
 	span {
@@ -1324,11 +1324,43 @@ html {
 #app-content-vue
 	.cn-look-board
 	:is(
-		.cn-quick-filter-bar .cn-quick-filter-bar__tab,
+		.cn-quick-filter-bar:not(.cn-quick-filter-bar--tabs) .cn-quick-filter-bar__tab,
 		.cn-saved-views__chips .cn-saved-views__chip
 	):not(.cn-conversation-thread *)
 	:is(.cn-quick-filter-bar__count, .cn-saved-views__chip-count) {
 	display: none;
+}
+
+/* The state tabs and the segment switch of board DqCases (v2 tricolore).
+ * A list page that draws its quick filters as tabs (nextcloud-vue
+ * quickFilterStyle "tabs") keeps the library's underlined tabs: the joined
+ * buttons above apply to chip strips only. The tabs sit on the hairline in
+ * the text colour, the current one in blue with a 2px blue indicator, each
+ * count in a pill: grey on a resting tab, the soft blue on the current one
+ * (.f-tab). The segment switch (segmentFilters, .f-seg): square joined
+ * buttons under a 1px edge in the text colour, 14px, the pressed one filled
+ * blue with white words. The variables are set here, on the page, so the
+ * dark scheme's workplace tokens apply to them. */
+#app-content-vue .cn-look-board {
+	--cn-quick-filter-tabs-line: var(--frankendesk-workplace-line);
+	--cn-quick-filter-tab-color: var(--frankendesk-workplace-text);
+	--cn-quick-filter-tab-active-color: var(--frankendesk-workplace-link);
+	--cn-quick-filter-tab-indicator: var(--frankendesk-workplace-link);
+	--cn-quick-filter-tab-count-background: var(--frankendesk-workplace-chip);
+	--cn-quick-filter-tab-count-color: var(--frankendesk-workplace-chip-text);
+	--cn-quick-filter-tab-count-active-background: var(--frankendesk-workplace-soft);
+	--cn-quick-filter-tab-count-active-color: var(--frankendesk-workplace-link);
+	--cn-segment-radius: 0;
+	--cn-segment-border: var(--frankendesk-workplace-text);
+	--cn-segment-background: var(--frankendesk-workplace-card);
+	--cn-segment-color: var(--frankendesk-workplace-text);
+	--cn-segment-active-border: var(--frankendesk-workplace-button);
+	--cn-segment-active-background: var(--frankendesk-workplace-button);
+	--cn-segment-active-color: var(--frankendesk-workplace-button-text);
+}
+
+#app-content-vue .cn-look-board .cn-index-segment-switch .cn-index-segment-switch__button {
+	font-size: 14px;
 }
 
 /* The page's create button as board DqCases draws it (.f-btn): 40px, 16px

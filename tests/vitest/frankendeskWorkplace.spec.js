@@ -572,9 +572,9 @@ describe('the La Frankendesk list page', () => {
 		)
 	})
 
-	it('sets the page title semibold', () => {
+	it('sets the page title bold, as the v2 board .f-h', () => {
 		expect(decls('.cn-page-header .cn-page-header__title')['font-weight']).toBe(
-			'600',
+			'700',
 		)
 	})
 })
@@ -712,10 +712,32 @@ describe('the La Frankendesk list page controls', () => {
 		})
 		expect(height).toBe('36px')
 		const active = declsOf(
-			'.cn-quick-filter-bar .cn-quick-filter-bar__tab--active',
+			'.cn-quick-filter-bar:not(.cn-quick-filter-bar--tabs) .cn-quick-filter-bar__tab--active',
 		)
 		expect(active.background).toBe('var(--frankendesk-workplace-active)')
 		expect(active.color).toBe('var(--frankendesk-workplace-link)')
+	})
+
+	it('leaves a quick-filter strip drawn as tabs to the library (board DqCases v2)', () => {
+		CSS.walkRules((rule) => {
+			const selector = rule.selector.replace(/\s+/g, ' ')
+			if (/\.cn-quick-filter-bar \.cn-quick-filter-bar__tab/.test(selector)) {
+				throw new Error(`a quick-filter rule also reaches the tabs: ${selector}`)
+			}
+		})
+		const page = declsOf('#app-content-vue .cn-look-board')
+		expect(page['--cn-quick-filter-tab-active-color']).toBe('var(--frankendesk-workplace-link)')
+		expect(page['--cn-quick-filter-tab-count-background']).toBe('var(--frankendesk-workplace-chip)')
+		expect(page['--cn-quick-filter-tab-count-active-background']).toBe('var(--frankendesk-workplace-soft)')
+	})
+
+	it('fills the pressed segment blue with white words, square (board DqCases v2 .f-seg)', () => {
+		const page = declsOf('#app-content-vue .cn-look-board')
+		expect(page['--cn-segment-radius']).toBe('0')
+		expect(page['--cn-segment-border']).toBe('var(--frankendesk-workplace-text)')
+		expect(page['--cn-segment-active-background']).toBe('var(--frankendesk-workplace-button)')
+		expect(page['--cn-segment-active-color']).toBe('var(--frankendesk-workplace-button-text)')
+		expect(declsOf('.cn-index-segment-switch .cn-index-segment-switch__button')['font-size']).toBe('14px')
 	})
 
 	it('draws the create button 40px, square, with 15px words', () => {
