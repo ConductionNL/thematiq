@@ -427,3 +427,32 @@ describe('baarn: the workplace bar and the login watermark draw the uploaded hea
 		expect(LIGHT['--nldesign-login-watermark-image']).toBe('var(--image-logoheader, none)')
 	})
 })
+
+describe('baarn: the apps menu of the AppMenu board', () => {
+	it('groups the organisation\'s own apps first, in the board\'s order, then Nextcloud', () => {
+		const [work, nextcloud] = ENTRY.app_menu.groups
+		expect(work.apps.slice(0, 8).map((a) => a.id)).toEqual([
+			'launchpad', 'dossiq', 'pipelinq', 'decidiq', 'learniq', 'portaliq', 'opencatalogi', 'thematiq',
+		])
+		expect(nextcloud.title.en).toBe('Nextcloud')
+		expect(nextcloud.apps.map((a) => a.id)).toContain('files')
+	})
+
+	it('speaks of Baarn, Dutch first, plain language, never of another municipality', () => {
+		const texts = [ENTRY.app_menu.hint, ENTRY.app_menu.manage_label, ENTRY.app_menu.others_title]
+		for (const group of ENTRY.app_menu.groups) {
+			texts.push(group.title)
+			for (const app of group.apps) {
+				texts.push(app.description)
+			}
+		}
+		for (const text of texts) {
+			expect(Object.keys(text)).toEqual(['nl', 'en'])
+			expect(text.nl.length).toBeGreaterThan(0)
+			expect(text.en.length).toBeGreaterThan(0)
+			expect(text.nl + text.en).not.toMatch(/—|Zuiddrecht/)
+			expect(text.nl).not.toMatch(/\b[Uu]w?\b/)
+		}
+		expect(JSON.stringify(ENTRY.app_menu)).toContain('My Baarn')
+	})
+})
