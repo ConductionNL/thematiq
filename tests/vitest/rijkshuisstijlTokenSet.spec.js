@@ -255,6 +255,20 @@ describe('the Rijkshuisstijl override layer', () => {
 		expect(create.body).toContain('height: 48px !important')
 	})
 
+	it('draws the start pages: a 1280px column, square hairline cards with 24px lintblauw titles, no colour of its own', () => {
+		const column = rules.find((rule) => rule.selector === '#launchpad-app .launchpad-container')
+		expect(column.body).toContain('max-width: 1280px')
+		const cards = rules.filter((rule) => rule.selector.includes('.cn-widget-wrapper') || rule.selector.includes('#launchpad-app'))
+		expect(cards.length).toBeGreaterThan(5)
+		for (const rule of cards) {
+			expect(rule.body, rule.selector).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(/i)
+			expect(rule.body, rule.selector).not.toMatch(/border-radius:\s*[1-9]/)
+		}
+		const title = cards.find((rule) => rule.selector.endsWith('.cn-widget-wrapper__title'))
+		expect(title.body).toContain('font-size: 24px !important')
+		expect(title.body).toContain('color: var(--nldesign-color-primary) !important')
+	})
+
 	it('has notes on its reference page', () => {
 		expect(read('docs/reference/token-set-notes/rijkshuisstijl.md')).toContain(
 			'## How the Rijkshuisstijl colours map onto Nextcloud',
