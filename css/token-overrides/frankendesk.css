@@ -617,7 +617,7 @@
 }
 
 /* The navigation: 4px rows, the soft entry in the light blue with blue
- * words (no rail: navigation-active-soft.css), grey count blocks. */
+ * words and a 2px rail at its start, grey count blocks. */
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry,
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-link {
 	border-radius: 0 !important;
@@ -653,9 +653,9 @@
 	line-height: 22px;
 }
 
-/* An entry as board Sidebar draws it: 40px, 10px in from its edge, a 20px
+/* An entry as board Sidebar draws it: 40px, 12px in from its edge, a 20px
  * icon 12px from the label, 15px regular in the text colour; the current one
- * semibold (its colours above). */
+ * bold (its colours above). */
 /* The light workplace layout pins rows at 34px and 14px with !important
  * (workplace-layout.css); `:root` and !important make the board's 40px and
  * 15px win for this set. */
@@ -667,9 +667,12 @@
 	min-height: 40px !important;
 }
 
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-link {
-	gap: 12px;
-	padding-inline: 10px 0 !important;
+/* The light workplace layout sets a 10px gap on the same selector and loads
+ * after this sheet: `:root` and !important make the board's 12px in, 12px gap
+ * (words 44px in) win. */
+:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-link {
+	gap: 12px !important;
+	padding-inline: 12px 0 !important;
 	font-size: 15px !important;
 	font-weight: 400;
 }
@@ -704,14 +707,25 @@
 	color: var(--frankendesk-workplace-text) !important;
 }
 
-:is(#content, #content-vue)
+/* The current entry: bold words and a 2px primary rail at its start (board
+ * Sidebar v2). The workplace layout sets the name 400 on a longer selector,
+ * so `:root` and !important carry the weight to the name. */
+:root
+	:is(#content, #content-vue)
 	#app-navigation-vue
 	.app-navigation-entry.active
-	.app-navigation-entry-link {
-	font-weight: 600;
+	:is(.app-navigation-entry-link, .app-navigation-entry__name) {
+	font-weight: 700 !important;
 }
 
-/* A group caption: 12px medium capitals in the subtle grey, tracked 0.04em.
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	.app-navigation-entry:not(.app-navigation-entry--legacy).active {
+	box-shadow: inset 2px 0 0 var(--frankendesk-workplace-link) !important;
+}
+
+/* A group caption: 12px bold capitals in the subtle grey, tracked 0.04em.
  * The NL Design text sheet paints every span with an id-strength rule that
  * reads --nldesign-color-on-surface first. */
 :root :is(#content, #content-vue) #app-navigation-vue .app-navigation-caption__name {
@@ -719,7 +733,7 @@
 
 	color: var(--frankendesk-workplace-subtle) !important;
 	font-size: 12px !important;
-	font-weight: 500 !important;
+	font-weight: 700 !important;
 	letter-spacing: 0.04em !important;
 	text-transform: uppercase;
 }

@@ -345,7 +345,7 @@ describe('the La Frankendesk navigation rows', () => {
 		return out
 	}
 
-	it('draws an entry 40px, 10px in, 15px regular, icon 12px from the label', () => {
+	it('draws an entry 40px, 12px in, 15px regular, icon 12px from the label', () => {
 		// The values carry !important to beat the workplace layout's 34px/14px.
 		const link = decls('#app-navigation-vue .app-navigation-entry-link')
 		const row = decls(
@@ -353,7 +353,7 @@ describe('the La Frankendesk navigation rows', () => {
 		)
 		expect(row.height).toBe('40px')
 		expect(row['min-height']).toBe('40px')
-		expect(link['padding-inline']).toBe('10px 0')
+		expect(link['padding-inline']).toBe('12px 0')
 		expect(link.gap).toBe('12px')
 		expect(link['font-size']).toBe('15px')
 		expect(link['font-weight']).toBe('400')
@@ -374,11 +374,21 @@ describe('the La Frankendesk navigation rows', () => {
 		expect(colour).toBe('var(--frankendesk-workplace-text)')
 	})
 
-	it('sets a caption 12px medium in the subtle grey', () => {
+	it('sets a caption 12px bold in the subtle grey', () => {
 		const caption = decls('.app-navigation-caption__name')
 		expect(caption.color).toBe('var(--frankendesk-workplace-subtle)')
-		expect(caption['font-weight']).toBe('500')
+		expect(caption['font-weight']).toBe('700')
 		expect(caption['font-size']).toBe('12px')
+	})
+
+	it('draws the current entry bold with a 2px rail in the link colour', () => {
+		const css = read('css/token-overrides/frankendesk.css')
+		expect(css).toMatch(
+			/\.app-navigation-entry\.active\s*:is\(\.app-navigation-entry-link, \.app-navigation-entry__name\) \{\s*font-weight: 700 !important;/,
+		)
+		expect(css).toContain(
+			'box-shadow: inset 2px 0 0 var(--frankendesk-workplace-link) !important;',
+		)
 	})
 
 	it('declares the subtle grey in the light and both dark scopes', () => {
