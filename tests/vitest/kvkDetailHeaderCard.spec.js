@@ -156,6 +156,24 @@ describe('kvk detail header: late case and company tile', () => {
 		)
 		expect(tile['grid-area']).toBe('tile')
 	})
+
+	it('ends the company card with its tab strip across the card', () => {
+		const tabbed = declsFor(kvk, (s) =>
+			s.trim().endsWith(`${HEADER}.cn-detail-page__header--with-tabs`),
+		)
+		expect(tabbed['padding-bottom']).toBe('0')
+		expect(tabbed['--cn-detail-header-tabs-inset']).toBe('24px')
+		expect(tabbed['--cn-detail-header-tab-line']).toBe(
+			'var(--kvk-basis-color-action-1-bg-default)',
+		)
+		expect(tabbed['--cn-detail-header-tab-active-color']).toBe(
+			'var(--kvk-basis-color-accent-1-color-default)',
+		)
+		expect(tabbed['--cn-detail-header-tabs-rule']).toBe(
+			'var(--kvk-basis-color-default-border-subtle)',
+		)
+	})
+
 	it('puts the actions on a row of their own under the name when the header asks', () => {
 		const below = declsFor(kvk, (s) =>
 			s.trim().endsWith(`${HEADER}.cn-detail-page__header--actions-below`),
