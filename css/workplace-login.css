@@ -128,14 +128,7 @@ body#body-login .guest-box > div:not(#header):not([class*='login-box__wrapper'])
 	padding: 32px !important;
 }
 
-/* The sheet's in-card lint strip (the card's `::before`, sized by the lint
-   tokens) retires with the stamp: a set with a lint shows it as the guest logo
-   above the card, so on the card it hung a second ribbon over the title
-   (rijkshuisstijl, measured on Nextcloud 34 and 35, 4 December 2026). The
-   tokens are reset on the card only; the header logo outside it keeps them. */
 body#body-login .guest-box.login-box {
-	--nldesign-size-lint: 0px;
-	--nldesign-size-lint-height: 0px;
 	width: min(420px, 100%) !important;
 	border: 1px solid
 		var(--nldesign-component-login-box-border-color, var(--color-border)) !important;

@@ -569,24 +569,6 @@ describe('workplace layout: the login page and the guest pages', () => {
 		)
 	})
 
-	it("retires the in-card lint strip: the lint tokens are zero on the card, so a set's lint hangs once, as the guest logo", () => {
-		// The NL Design sheet sizes the card's ::before from the lint tokens.
-		const strip = rulesOf('css/systems/nldesign/theme.css').find((rule) =>
-			rule.selectors.includes('#body-login .guest-box.login-box::before'),
-		)
-		expect(strip.decls.width).toBe('var(--nldesign-size-lint, 0px) !important')
-		expect(strip.decls.height).toBe('var(--nldesign-size-lint-height, 0px) !important')
-		const card = rules.find(
-			(rule) =>
-				rule.selectors.join() === 'body#body-login .guest-box.login-box'
-				&& rule.decls['--nldesign-size-lint'] !== undefined,
-		)
-		expect(card.decls['--nldesign-size-lint']).toBe('0px')
-		expect(card.decls['--nldesign-size-lint-height']).toBe('0px')
-		// Only the card: the header logo, outside it, still reads the set's lint.
-		expect(card.selectors).toEqual(['body#body-login .guest-box.login-box'])
-	})
-
 	it('draws the card 420px wide with a hairline, the container radius and the card shadow colour', () => {
 		const [card] = rules.filter(
 			(rule) =>
