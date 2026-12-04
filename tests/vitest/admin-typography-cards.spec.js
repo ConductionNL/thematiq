@@ -36,7 +36,7 @@ const REPORT = {
 	],
 }
 
-async function load({ fonts = [], library = [], summary = null } = {}) {
+async function load({ fonts = [], library = [], summary = null, hiddenTab = false } = {}) {
 	const fill = (text, vars) =>
 		String(text).replace(/{(\w+)}/g, (m, k) =>
 			vars && k in vars ? String(vars[k]) : m,
@@ -57,7 +57,15 @@ async function load({ fonts = [], library = [], summary = null } = {}) {
 		return Promise.resolve({ ok: true, json: () => Promise.resolve(body) })
 	})
 	markup()
+	if (hiddenTab === true) {
+		const tab = document.createElement('div')
+		tab.dataset.thematiqTab = 'typography'
+		tab.hidden = true
+		tab.appendChild(document.getElementById('thematiq-contrast-card'))
+		document.body.appendChild(tab)
+	}
 	vi.resetModules()
+	await import('../../js/lib/whenShown.js?t=' + Math.random())
 	await import('../../js/admin-typography-cards.js?t=' + Math.random())
 	await new Promise((resolve) => setTimeout(resolve, 0))
 	await new Promise((resolve) => setTimeout(resolve, 0))
@@ -70,6 +78,7 @@ const pairs = (selector) =>
 	])
 
 afterEach(() => {
+	delete window.ThematiqWhenShown
 	document.body.innerHTML = ''
 	vi.restoreAllMocks()
 })
@@ -148,6 +157,21 @@ describe('Contrast report', () => {
 			['Meet AAA', '2 of 4'],
 		])
 		expect(figures[3][0]).toBe('Measured')
+	})
+
+	it('asks for the report only once its tab is shown', async () => {
+		await load({ hiddenTab: true })
+		const reportReads = () =>
+			global.fetch.mock.calls.filter(([url]) => url.indexOf('compliance-report') !== -1).length
+		expect(reportReads()).toBe(0)
+		expect(document.querySelectorAll('.thematiq-contrast-card__figures > div')).toHaveLength(0)
+
+		document.querySelector('[data-thematiq-tab]').hidden = false
+		for (let i = 0; i < 4; i++) {
+			await new Promise((resolve) => setTimeout(resolve, 0))
+		}
+		expect(reportReads()).toBe(1)
+		expect(document.querySelectorAll('.thematiq-contrast-card__figures > div')).toHaveLength(4)
 	})
 
 	it("downloads through the page's own report link", async () => {

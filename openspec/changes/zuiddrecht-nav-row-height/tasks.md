@@ -1,0 +1,2 @@
+- [x] zuiddrecht.css: list rows 42px with :root strength; wrapper 15px / 500 / controls' radius
+- [ ] Measure zuiddrecht DqSidebar on a workspace-demo runner
