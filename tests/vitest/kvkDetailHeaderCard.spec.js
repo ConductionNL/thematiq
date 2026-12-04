@@ -65,7 +65,11 @@ describe('kvk detail header card', () => {
 	it('outranks the NL Design heading colour, which is !important', () => {
 		let important = false
 		postcss.parse(kvk).walkRules((rule) => {
-			if (rule.selector.replace(/\s+/g, ' ').endsWith(`${HEADER} .cn-detail-page__title`)) {
+			if (
+				rule.selector
+					.replace(/\s+/g, ' ')
+					.endsWith(`${HEADER} .cn-detail-page__title`)
+			) {
 				rule.walkDecls('color', (d) => {
 					important = d.important === true
 				})
@@ -89,5 +93,37 @@ describe('kvk detail header card', () => {
 			s.includes(HEADER),
 		)
 		expect(zd['border-top']).toBeUndefined()
+	})
+})
+describe('kvk detail header: late case and company tile', () => {
+	const kvk = read('css/token-overrides/kvk.css')
+
+	it('draws a late case header top line in the negative token', () => {
+		const late = declsFor(kvk, (s) =>
+			s.trim().endsWith(`${HEADER}.cn-detail-page__header--state-late`),
+		)
+		expect(late['border-top-color']).toBe(
+			'var(--kvk-basis-color-negative-border-default)',
+		)
+	})
+
+	it('colours the company tile with set tokens', () => {
+		const look = declsFor(kvk, (s) => s.trim() === 'body .cn-look-board')
+		expect(look['--cn-detail-header-tile-background']).toBe(
+			'var(--kvk-basis-color-accent-1-bg-subtle)',
+		)
+		expect(look['--cn-detail-header-tile-color']).toBe(
+			'var(--kvk-basis-color-highlight-border-default)',
+		)
+	})
+
+	it('starts row 2 beside the tile when the header has one', () => {
+		const row = declsFor(
+			kvk,
+			(s) =>
+				s.includes('cn-detail-page__header--with-tile')
+				&& s.trim().endsWith('.cn-detail-page__header-row2'),
+		)
+		expect(row['margin-inline-start']).toBe('82px')
 	})
 })
