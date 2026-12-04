@@ -321,7 +321,7 @@ body:not(#body-login) #header .unified-search-input__label {
 }
 
 /* The bell and the contacts menu: 44px round buttons with a 22px icon, the
- * bell's unread dot in the accent. The bar's icon buttons read
+ * bell's unread dot red (--thematiq-bell-unread, css/error-contrast.css). The bar's icon buttons read
  * --thematiq-icon-radius, which css/app-menu.css sets for the square menu
  * shape; without it they keep their round radius. */
 body:not(#body-login) #header .header-end > #notifications {
@@ -420,8 +420,9 @@ body:not(#body-login) #header .notifications-button__icon svg {
 }
 
 /* The unread dot: Nextcloud draws its bell with a dot only while there is
- * something new; then the board's dot sits on the bell's shoulder, the
- * accent with a ring of the bar's own colour, a 13px square rounded 5px. */
+ * something new; then the board's dot sits on the bell's shoulder, red
+ * (--thematiq-bell-unread, the set's error red, css/error-contrast.css) with a
+ * ring of the bar's own colour, a 13px square rounded 5px. */
 body:not(#body-login)
 	#header
 	#notifications
@@ -434,7 +435,7 @@ body:not(#body-login)
 	height: 9px;
 	border: 2px solid var(--color-main-background);
 	border-radius: 5px;
-	background-color: var(--nldesign-color-accent, var(--color-error));
+	background-color: var(--thematiq-bell-unread, var(--nldesign-color-error, var(--color-error)));
 	pointer-events: none;
 }
 

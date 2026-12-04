@@ -971,9 +971,11 @@ body .cn-look-board {
                         and contact (the set's app_menu create_items)
      the search field   white, 40px, a 1px grey edge, 4px corners, at most
                         420px wide
-     the bell           the set's badge colour (orange) as an 18px badge
-                        with the number of unread notifications (11px 700,
-                        dark figures, at least 18px wide, 5px side padding)
+     the bell           red (--thematiq-bell-unread, the set's error red;
+                        Ruben 4 Dec: unread is red in every house style) as
+                        an 18px badge with the number of unread
+                        notifications (11px 700, white figures, at least
+                        18px wide, 5px side padding)
      the person         a petrol avatar of 36px with white initials
 
    The button is the shared unlabelled one, squared here; every other set
@@ -1160,7 +1162,7 @@ html {
 	box-sizing: border-box;
 	border: 0;
 	border-radius: 9px;
-	background-color: var(--nldesign-component-badge-background-color);
+	background-color: var(--thematiq-bell-unread);
 }
 
 :root body:not(#body-login) #header #notifications .header-menu__trigger[data-thematiq-bell-count]:has(.notification__dot)::after {
@@ -1171,7 +1173,7 @@ html {
 	width: auto;
 	min-width: 18px;
 	padding: 0 5px;
-	color: var(--nldesign-component-badge-color);
+	color: var(--thematiq-bell-unread-text);
 	font-size: 11px;
 	font-weight: 700;
 	line-height: 18px;
