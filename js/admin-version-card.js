@@ -22,7 +22,8 @@
 	 */
 	function tr(text, vars) {
 		if (typeof win.t === 'function') {
-			return win.t('thematiq', text, vars)
+			// Every line goes into textContent, so a set name like 's-Hertogenbosch is not escaped.
+			return win.t('thematiq', text, vars, undefined, { escape: false })
 		}
 		return text.replace(/{(\w+)}/g, function (match, key) {
 			return vars && key in vars ? String(vars[key]) : match
@@ -85,6 +86,47 @@
 	}
 
 	/**
+	 * A set as the page names it: its name and, when it carries one, its version (the upstream
+	 * package's, or its licence's), from the page's `tokenSets` state. Unknown sets keep their id.
+	 *
+	 * @param {string} id The set's id.
+	 * @return {{name: string, version: string}} The name and version.
+	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-version-card-shows-the-setup-and-runs-it-again-req-tqfs-012
+	 */
+	function setNamed(id) {
+		var sets = []
+		try {
+			sets = win.OCP.InitialState.loadState('thematiq', 'tokenSets', [])
+		} catch (e) {
+			sets = []
+		}
+		var found = (Array.isArray(sets) ? sets : []).filter(function (set) {
+			return set && set.id === id
+		})[0] || {}
+		return {
+			name: found.name || id || '',
+			version: found.upstreamVersion || (found.licence && found.licence.version) || '',
+		}
+	}
+
+	/**
+	 * "Token set <name> applied", with the set's version when it has one.
+	 *
+	 * @param {string} id The set's id.
+	 * @param {boolean} applied Whether the setup applied it (else it was set by an earlier version).
+	 * @return {string} The line.
+	 */
+	function setLine(id, applied) {
+		var set = setNamed(id)
+		if (set.version !== '') {
+			return applied
+				? tr('Token set {set}, version {version}, applied', { set: set.name, version: set.version })
+				: tr('Token set {set}, version {version}', { set: set.name, version: set.version })
+		}
+		return applied ? tr('Token set {set} applied', { set: set.name }) : tr('Token set {set}', { set: set.name })
+	}
+
+	/**
 	 * The setup's state line and detail from the status document.
 	 *
 	 * @param {object} status The answer of GET /api/setup/status.
@@ -96,7 +138,7 @@
 		if (status.completed) {
 			return {
 				state: tr('Completed by {user} on {date}', { user: status.completed.by, date: when(status.completed.at) }),
-				detail: tr('Token set {set} applied', { set: current.tokenSet || '' })
+				detail: setLine(current.tokenSet || '', true)
 					+ (current.nextcloudThemeFollows ? ' · ' + tr('Nextcloud theme kept in line') : ''),
 			}
 		}
@@ -107,7 +149,7 @@
 			}
 		}
 		if (status.configured) {
-			return { state: tr('Set up by an earlier version'), detail: tr('Token set {set}', { set: current.tokenSet || '' }) }
+			return { state: tr('Set up by an earlier version'), detail: setLine(current.tokenSet || '', false) }
 		}
 		return { state: tr('Not set up yet'), detail: '' }
 	}
@@ -161,6 +203,33 @@
 	}
 
 	/**
+	 * Enable "Apps menu walkthrough" only when the apps menu is on the page to replay it: a set without
+	 * the workplace top bar loads no apps menu, so the button is marked unavailable with the note why.
+	 * aria-disabled rather than disabled: the button stays reachable by keyboard and announces the note.
+	 *
+	 * @param {Element} card The version card.
+	 * @param {HTMLButtonElement} walkthrough The button.
+	 * @return {void}
+	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-version-card-shows-the-setup-and-runs-it-again-req-tqfs-012
+	 */
+	function offerWalkthrough(card, walkthrough) {
+		var ready = typeof win.thematiqAppMenuReplay === 'function'
+		var note = card.querySelector('.thematiq-version-card__walkthrough-note')
+		if (note !== null) {
+			note.hidden = ready
+		}
+		if (ready) {
+			walkthrough.removeAttribute('aria-disabled')
+			walkthrough.removeAttribute('aria-describedby')
+			return
+		}
+		walkthrough.setAttribute('aria-disabled', 'true')
+		if (note !== null) {
+			walkthrough.setAttribute('aria-describedby', note.id)
+		}
+	}
+
+	/**
 	 * Fill and wire the card.
 	 *
 	 * @return {Promise<void>}
@@ -175,10 +244,18 @@
 		var status = null
 		setup.disabled = true
 		walkthrough.addEventListener('click', function () {
-			if (typeof win.thematiqAppMenuReplay === 'function') {
+			// Unavailable: a no-op, the note says why.
+			if (walkthrough.getAttribute('aria-disabled') !== 'true' && typeof win.thematiqAppMenuReplay === 'function') {
 				win.thematiqAppMenuReplay()
 			}
 		})
+		offerWalkthrough(card, walkthrough)
+		// The apps menu script may run after this one; look again once the page is loaded.
+		if (doc.readyState !== 'complete') {
+			win.addEventListener('load', function () {
+				offerWalkthrough(card, walkthrough)
+			})
+		}
 		setup.addEventListener('click', function () {
 			if (status !== null) {
 				setUpAgain(status)
