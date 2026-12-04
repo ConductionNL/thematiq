@@ -77,6 +77,9 @@
 	--nldesign-border-radius: var(--rijkshuisstijl-border-radius-none);
 	--nldesign-border-radius-small: var(--rijkshuisstijl-border-radius-none);
 	--nldesign-border-radius-large: var(--rijkshuisstijl-border-radius-none);
+	/* Launchpad's loading page squares its waiting cards too, as the loaded
+	   widget cards in section 9 (launchpad first-paint-ground-and-corners). */
+	--lp-first-paint-card-radius: 0px;
 	/* The Utrecht bridge (css/systems/nldesign/utrecht-bridge.css) reads the
 	   component radii before --nldesign-border-radius, and the generated set
 	   carries the community's md 4px for them, so a button, a text field, a
