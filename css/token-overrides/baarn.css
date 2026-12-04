@@ -43,6 +43,7 @@
 		/* In the dark the selected entry keeps the label of the soft style
 		 * (section 4). */
 		--baarn-navigation-active-color: var(--nldesign-color-accent-text);
+		--baarn-navigation-caption-color: var(--nldesign-color-text-muted);
 	}
 }
 
@@ -60,6 +61,7 @@
 	--nldesign-component-navigation-active-color: #ffffff;
 	--nldesign-component-table-header-color: #111111;
 	--baarn-navigation-active-color: var(--nldesign-color-accent-text);
+	--baarn-navigation-caption-color: var(--nldesign-color-text-muted);
 }
 
 /* 3. THE TOP BAR IS SQUARE (board DqHeader with ds=baarn, measured 4 Dec
@@ -85,6 +87,15 @@
 	border-radius: 0;
 }
 
+/* The board's [+] is the set's light blue square with the plus in the deep
+   blue (#156299 on #E8F2F9, 5.71:1); Nextcloud's computed light-text drew it
+   in the body grey (run 47306100264). The pair is the set's own, so it holds
+   in the dark too (#66B3EA on #0F2432). */
+:root body:not(#body-login) #header .thematiq-quick-add__button {
+	background: var(--nldesign-color-primary-light);
+	color: var(--nldesign-color-primary-light-text) !important;
+}
+
 /* 4. THE APP NAVIGATION (board DqSidebar with ds=baarn, measured 4 Dec 2026
    in workspace-demo run 47293579488). The board is the Zuiddrecht column in
    Baarn's colours and corners, so these are zuiddrecht.css's measures with
@@ -106,6 +117,10 @@
    only, so no other set changes. */
 :root {
 	--baarn-navigation-active-color: var(--baarn-color-gold-ink);
+
+	/* The board's caption grey (#6F6F6F, 5.0:1 on white): a step lighter
+	   than the set's muted text, which stays as it is everywhere else. */
+	--baarn-navigation-caption-color: #6f6f6f;
 }
 
 body:not(#body-login) {
@@ -198,7 +213,7 @@ body:not(#body-login) {
 	--nldesign-color-on-surface: var(--nldesign-color-text-muted);
 
 	overflow: hidden;
-	color: var(--nldesign-color-text-muted) !important;
+	color: var(--baarn-navigation-caption-color) !important;
 	font-family: var(--nldesign-font-family) !important;
 	font-size: 12px !important;
 	font-weight: 600 !important;
@@ -220,6 +235,38 @@ body:not(#body-login) {
 	:is(.app-navigation-entry, .app-navigation-entry-link) {
 	min-height: 42px;
 	border-radius: 0 !important;
+}
+
+/* The library pins a row to the 34px clickable area, and the min-height
+   above loses to it on the live page (run 47306100264 measured 34px rows at
+   400). As rijkshuisstijl.css does, the height is set on the row itself with
+   :root strength, and the medium weight on the row's wrapper, so the label
+   and the measured row agree. The footer rows keep their own 40px below. */
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	:is(.app-navigation-list, .app-navigation__body)
+	:is(.app-navigation-entry, .app-navigation-entry-link) {
+	height: 42px !important;
+	min-height: 42px !important;
+}
+
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	:is(.app-navigation-list, .app-navigation__body)
+	.app-navigation-entry-wrapper {
+	min-height: 42px;
+	border-radius: 0 !important;
+	font-weight: 500;
+}
+
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	.app-navigation-entry-wrapper
+	:is(.app-navigation-entry-link, .app-navigation-entry__name) {
+	font-weight: 500;
 }
 
 :is(#content, #content-vue)
@@ -308,6 +355,32 @@ body:not(#body-login) {
 	.cn-app-nav__footer-list
 	:is(.app-navigation-entry, .app-navigation-entry-link) {
 	min-height: 40px;
+}
+
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	.cn-app-nav__footer-list
+	:is(.app-navigation-entry, .app-navigation-entry-link) {
+	height: 40px !important;
+	min-height: 40px !important;
+}
+
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	.cn-app-nav__footer-list
+	.app-navigation-entry-wrapper {
+	min-height: 40px;
+	font-weight: 400;
+}
+
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	.cn-app-nav__footer-list
+	:is(.app-navigation-entry-link, .app-navigation-entry__name) {
+	font-weight: 400;
 }
 
 :is(#content, #content-vue)

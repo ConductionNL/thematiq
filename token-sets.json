@@ -2691,7 +2691,7 @@
 			"brand_stripe": true,
 			"brand_stripe_edge": "top",
 			"navigation_width": 264,
-			"navigation_active_style": "soft",
+			"navigation_active_style": "rail",
 			"header_style": "workplace"
 		},
 		"login": {

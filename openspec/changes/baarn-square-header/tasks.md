@@ -10,3 +10,8 @@
 - [x] 3.1 vitest `baarnTokenSet.spec.js`: the bar's radius token, the gold mark, the square search
   field and initials.
 - [ ] 3.2 Measure: zuiddrecht demo with `STYLE=baarn` against the DqHeader board.
+
+## 4. The [+] colours (run 47306100264)
+- [x] 4.1 `baarn.css` section 3: the quick-add button on `--nldesign-color-primary-light` with the
+  plus in `--nldesign-color-primary-light-text` (5.71:1; dark #66B3EA on #0F2432).
+- [x] 4.2 vitest `baarnTokenSet.spec.js`: the pair and its contrast.

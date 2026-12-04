@@ -104,7 +104,7 @@ describe('navigation width', () => {
 describe('the selected navigation entry: light tint with a straight rail', () => {
 	const sheet = rules('css/navigation-active-rail.css')
 
-	it('tints the entry with the primary tint and draws the rail inset, square', () => {
+	it('tints the entry with the primary tint and draws the rail inset, square unless the set names a radius', () => {
 		const entry = sheet.find(
 			(rule) => 'background-color' in rule.decls && !/rtl/.test(rule.selector),
 		)
@@ -114,7 +114,7 @@ describe('the selected navigation entry: light tint with a straight rail', () =>
 		expect(entry.decls['box-shadow'].value).toBe(
 			'inset var(--thematiq-navigation-rail-width, 2px) 0 0 0 var(--nldesign-color-primary, var(--color-primary-element))',
 		)
-		expect(entry.decls['border-radius'].value).toBe('0')
+		expect(entry.decls['border-radius'].value).toBe('var(--thematiq-navigation-rail-radius, 0)')
 	})
 
 	it('mirrors the rail for right-to-left pages', () => {
@@ -122,9 +122,9 @@ describe('the selected navigation entry: light tint with a straight rail', () =>
 		expect(rtl.decls['box-shadow'].value).toMatch(/^inset calc\(-1 \* /)
 	})
 
-	it('labels it in the primary, in 700', () => {
+	it('labels it in the primary, in 700 unless the set names a weight', () => {
 		const link = sheet.find((rule) => 'font-weight' in rule.decls)
-		expect(link.decls['font-weight'].value).toBe('700')
+		expect(link.decls['font-weight'].value).toBe('var(--thematiq-navigation-rail-weight, 700)')
 		expect(link.decls.color.value).toBe(
 			'var( --nldesign-component-navigation-active-color, var(--nldesign-color-primary, var(--color-primary-element)) )',
 		)
@@ -435,7 +435,7 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 					brand_stripe: true,
 					brand_stripe_edge: 'top',
 					navigation_width: 264,
-					navigation_active_style: 'soft',
+					navigation_active_style: 'rail',
 					header_style: 'workplace',
 				},
 			],
