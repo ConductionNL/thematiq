@@ -146,7 +146,13 @@
 			show(id)
 			return
 		}
+		var focused = document.activeElement
 		window.location.hash = id
+		// Following the fragment moves focus to the element with that id (Nextcloud's
+		// #nextcloud logo link) or to the page; it stays on the tab the user is on.
+		if (buttons.indexOf(focused) !== -1) {
+			focused.focus({ preventScroll: true })
+		}
 	}
 
 	var core = panelOf(NEXTCLOUD)
