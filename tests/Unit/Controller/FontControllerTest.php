@@ -222,7 +222,7 @@ class FontControllerTest extends TestCase {
 	public function testUploadNotWoff2AnswersAPlainMessage(): void {
 		$detail = 'The uploaded file is not a valid WOFF2 font (magic byte check failed: expected "wOF2" at offset 0).';
 		$this->stubUpload(size: 20);
-		$this->service->method('store')->willThrowException(new FontFormatException($detail, 422));
+		$this->service->method('store')->willThrowException(new FontFormatException(message: $detail, code: 422));
 		$this->logger->expects($this->once())->method('info')->with($detail, ['app' => 'thematiq']);
 
 		$response = $this->controller->upload();
