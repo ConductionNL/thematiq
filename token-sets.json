@@ -28,6 +28,63 @@
 			"background_color": "#F5F6F7",
 			"logo": "img/logos/rijkshuisstijl.svg"
 		},
+		"layout": {
+			"workplace_layout": "light",
+			"header_style": "workplace"
+		},
+		"login": {
+			"title": {
+				"nl": "Inloggen op de werkplek",
+				"en": "Sign in to the workplace"
+			},
+			"subtitle": {
+				"nl": "Voor medewerkers van het ministerie. Log in met je werkaccount, dan sta je direct in je dossiers en nota's.",
+				"en": "For staff of the ministry. Sign in with your work account and you land straight in your files and notes."
+			},
+			"sso_label": {
+				"nl": "Inloggen met je werkaccount",
+				"en": "Sign in with your work account"
+			},
+			"sso_hint": {
+				"nl": "Eenmalig inloggen via het inlogsysteem van het Rijk, met je pas of je telefoon.",
+				"en": "Single sign-on through the government's sign-in system, with your pass or your phone."
+			},
+			"sso_icon": "M12,1L3,5V11C3,16.55 6.84,21.74 12,23C17.16,21.74 21,16.55 21,11V5L12,1M12,7A2,2 0 0,1 14,9A2,2 0 0,1 12,11A2,2 0 0,1 10,9A2,2 0 0,1 12,7M12,12.5C13.33,12.5 16,13.17 16,14.5V16H8V14.5C8,13.17 10.67,12.5 12,12.5Z",
+			"username_label": {
+				"nl": "Gebruikersnaam of e-mail",
+				"en": "Username or email"
+			},
+			"password_label": {
+				"nl": "Wachtwoord",
+				"en": "Password"
+			},
+			"remember_label": {
+				"nl": "Onthoud mij op dit apparaat",
+				"en": "Remember me on this device"
+			},
+			"submit_label": {
+				"nl": "Inloggen",
+				"en": "Sign in"
+			},
+			"reset_label": {
+				"nl": "Wachtwoord vergeten?",
+				"en": "Forgot your password?"
+			},
+			"device_label": {
+				"nl": "Inloggen met een apparaat",
+				"en": "Sign in with a device"
+			},
+			"divider": {
+				"nl": "of",
+				"en": "or"
+			},
+			"footer_link_label": {
+				"nl": "Storing en onderhoud",
+				"en": "Outages and maintenance"
+			},
+			"footer_link_url": "/status.php",
+			"remember_default": "off"
+		},
 		"note": "Converted from @rijkshuisstijl-community/design-tokens 18.0.1 without hand edits. In dark mode the error colour #e72e2e on the page background #191c1f measures 3.93:1, under the 4.5:1 that text needs. Reported, not adjusted: the colour is the organisation's own.",
 		"licence": {
 			"id": "LicenseRef-rijkshuisstijl-house-style",

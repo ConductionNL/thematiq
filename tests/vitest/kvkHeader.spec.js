@@ -146,13 +146,13 @@ describe('the KVK top bar, its end', () => {
 		expect(menu).toMatch(/margin-inline-start: 0;/)
 	})
 
-	it('marks new notifications with the set badge colour and draws a petrol avatar', () => {
+	it('marks new notifications red and draws a petrol avatar', () => {
 		expect(
 			block(
 				kvk,
 				':root body:not(#body-login) #header #notifications .header-menu__trigger:has(.notification__dot)::after',
 			),
-		).toMatch(/background-color: var\(--nldesign-component-badge-background-color\);/)
+		).toMatch(/background-color: var\(--thematiq-bell-unread\);/)
 		const avatar = block(kvk, '#header .thematiq-user-chip .thematiq-user-chip__avatar')
 		expect(avatar).toMatch(/width: 36px;/)
 		expect(avatar).toMatch(/background-color: var\(--kvk-basis-color-accent-1-bg-default\);/)

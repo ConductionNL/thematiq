@@ -987,10 +987,13 @@
 }
 
 /* The bell carries the number of unread notifications (js/header-bell.js
- * reads `--thematiq-bell-count`) in an 18px blue badge with white 11px
- * figures, 6px from the button's top right corner. */
+ * reads `--thematiq-bell-count`) in an 18px red badge with white 11px
+ * figures, 6px from the button's top right corner. The red is the board's
+ * own rouge (#e1000f), named as the shared unread token. */
 html {
 	--thematiq-bell-count: 1;
+	--thematiq-bell-unread: var(--frankendesk-workplace-count);
+	--thematiq-bell-unread-text: var(--frankendesk-workplace-count-text);
 }
 
 :root body:not(#body-login) #header #notifications .header-menu__trigger:has(.notification__dot)::after {
@@ -1001,7 +1004,7 @@ html {
 	box-sizing: border-box;
 	border: 0;
 	border-radius: 9999px;
-	background-color: var(--frankendesk-workplace-count);
+	background-color: var(--thematiq-bell-unread);
 }
 
 :root body:not(#body-login) #header #notifications .header-menu__trigger[data-thematiq-bell-count]:has(.notification__dot)::after {
@@ -1012,7 +1015,7 @@ html {
 	width: auto;
 	min-width: 18px;
 	padding: 0 5px;
-	color: var(--frankendesk-workplace-count-text);
+	color: var(--thematiq-bell-unread-text);
 	font-size: 11px;
 	font-weight: 700;
 	line-height: 18px;
