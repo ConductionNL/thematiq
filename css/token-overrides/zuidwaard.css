@@ -291,7 +291,7 @@ html {
 
 /* The search field as the board's: white, 40px, a 1px edge in the field
  * grey and 6px corners. Nextcloud draws the collapsed search as a grey pill. */
-:root body:not(#body-login) #header .unified-search-input__button {
+:root body:not(#body-login) #header :is(.unified-search-input__button, .unified-search-input__field) {
 	box-sizing: border-box;
 	height: 40px !important;
 	min-height: 40px !important;

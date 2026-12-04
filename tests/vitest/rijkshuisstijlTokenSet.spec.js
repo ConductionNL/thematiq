@@ -224,6 +224,8 @@ describe('the Rijkshuisstijl override layer', () => {
 		// !important: the shared bar hairline (1px, --color-border) is !important too.
 		expect(bar.body).toContain('border-bottom: 2px solid var(--rijkshuisstijl-color-lintblauw-300) !important')
 		// The board's field: the 20px magnifier 12px in (1px edge + 11px), the 17px text at 40px.
+		const box = rules.find((rule) => rule.selector === ':root body:not(#body-login) #header :is(.unified-search-input__button, .unified-search-input__field)')
+		expect(box.body).toContain('border-radius: 0 !important')
 		const field = rules.find((rule) => rule.selector === ':root body:not(#body-login) #header .unified-search-input__button')
 		expect(field.body).toContain('padding-inline: 11px 12px !important')
 		expect(field.body).toContain('gap: 8px !important')

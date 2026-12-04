@@ -75,7 +75,7 @@
 	--thematiq-bell-unread: var(--baarn-color-gold);
 }
 
-:root body:not(#body-login) #header .unified-search-input__button,
+:root body:not(#body-login) #header :is(.unified-search-input__button, .unified-search-input__field),
 :root body:not(#x):not(#y) #header .thematiq-user-chip__avatar {
 	border-radius: 0 !important;
 }
@@ -121,6 +121,10 @@
 	/* The board's caption grey (#6F6F6F, 5.0:1 on white): a step lighter
 	   than the set's muted text, which stays as it is everywhere else. */
 	--baarn-navigation-caption-color: #6f6f6f;
+	/* Launchpad's loading page squares its waiting cards too, as the loaded
+	   widget cards in section 6 (launchpad first-paint-ground-and-corners;
+	   the token-sets requirement on square loading cards). */
+	--lp-first-paint-card-radius: 0px;
 }
 
 body:not(#body-login) {
