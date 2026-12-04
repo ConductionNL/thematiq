@@ -1271,6 +1271,11 @@ looks like the loaded page. A set that sets neither keeps launchpad's default lo
 - **WHEN** launchpad's start page shows its loading cards
 - **THEN** they MUST be square with the 4px orange line along the top, as the loaded widget cards
 
+#### Scenario: The baarn set
+- **GIVEN** the baarn set is active (its loaded widget cards are square, no top line)
+- **WHEN** launchpad's start page shows its loading cards
+- **THEN** they MUST be square, with launchpad's default frame
+
 #### Scenario: The zuiddrecht set
 - **GIVEN** the zuiddrecht set is active
 - **WHEN** the loading cards show
