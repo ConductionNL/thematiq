@@ -92,6 +92,14 @@ describe('the DqHeader bar', () => {
 		).toEqual({ 'margin-inline': '0' })
 	})
 
+	it('gives the Nextcloud 35 centre column the room between the start and the bell when it holds the pair', () => {
+		// The end column keeps `flex: 1 1 auto`; 1000 to 1 leaves it its content.
+		expect(
+			declsOf(`${BAR} .header-center:has(> .thematiq-quick-add)`),
+		).toEqual({ flex: '1e3 1 auto' })
+		expect(declsOf(`${BAR} .header-end`).flex).toBe('1 1 auto')
+	})
+
 	it('shows the contacts menu and draws the bell and the contacts as 44px round buttons', () => {
 		expect(declsOf(`${BAR} .header-end > #contactsmenu`).display).toBe('flex')
 		const button = declsOf(`${BAR} #contactsmenu .header-menu__trigger`)

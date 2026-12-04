@@ -230,6 +230,11 @@ body:not(#body-login) #header :where(.unified-search-menu) + .thematiq-quick-add
 	margin-inline-end: auto;
 }
 
+/* NC 35's search column takes the room */
+body:not(#body-login) #header .header-center:has(> .thematiq-quick-add) {
+	flex: 1e3 1 auto;
+}
+
 /* Too narrow to centre it between the two ends: it follows the grid button
  * and shrinks. */
 @media (max-width: 1240px) {
@@ -253,11 +258,10 @@ body:not(#body-login) #header .unified-search-input {
 
 /* An app with its own search (Deck, Files): Nextcloud opens a local search
  * bar over the global field, with a 'Search everywhere' button inside it.
- * The field above is in the flow of the bar, so the two stood side by side
- * and the local bar was squeezed until its button lay over its own input and
- * the global field's label (REVIEW-THEMATIQ 18). While the local bar is open
- * it takes the field's place and width; the global field comes back when it
- * closes, and 'Search everywhere' opens it.
+ * Side by side in the bar's flow, the squeezed local bar's button covered
+ * its input and the global label (REVIEW-THEMATIQ 18).
+ * While the local bar is open it takes the field's place and width; the
+ * global field comes back when it closes, and 'Search everywhere' opens it.
  * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-lays-the-bar-out-as-dqkop */
 body:not(#body-login)
 	#header
