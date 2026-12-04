@@ -1374,6 +1374,73 @@ html {
 	font-size: 14px;
 }
 
+/* The record page's header buttons as board DqCase draws them: 40px, 16px
+ * in, square corners, 15px medium words, no icon beside the words. The
+ * primary (.f-btn) blue under a 1px blue edge with white words; a secondary
+ * (.f-btn-2) white under a 1px blue edge with blue words; a tertiary
+ * (.f-btn-3) bare with blue words. The list stepper's icon-only buttons keep
+ * their own look. */
+#app-content-vue
+	.cn-look-board
+	.cn-detail-page__header-actions
+	.button-vue:is(.button-vue--primary, .button-vue--secondary, .button-vue--tertiary):not(
+		.cn-detail-page__list-nav *
+	):not(.button-vue--icon-only) {
+	--nldesign-component-button-border-radius: 0;
+	--nldesign-component-button-font-weight: 500;
+	height: 40px;
+	min-height: 40px;
+	padding: 0 16px;
+	border-radius: 0 !important;
+	font-size: 15px;
+	font-weight: 500 !important;
+}
+
+#app-content-vue
+	.cn-look-board
+	.cn-detail-page__header-actions
+	.button-vue:is(.button-vue--primary, .button-vue--secondary, .button-vue--tertiary):not(
+		.cn-detail-page__list-nav *
+	):not(.button-vue--icon-only)
+	.button-vue__icon {
+	display: none;
+}
+
+#content #app-content-vue .cn-look-board .cn-detail-page__header-actions .button-vue--primary:not(.button-vue--icon-only) {
+	border: 1px solid var(--frankendesk-workplace-button) !important;
+	background: var(--frankendesk-workplace-button) !important;
+	color: var(--frankendesk-workplace-button-text) !important;
+}
+
+#content #app-content-vue .cn-look-board .cn-detail-page__header-actions .button-vue--secondary:not(.button-vue--icon-only) {
+	border: 1px solid var(--frankendesk-workplace-link) !important;
+	background: var(--frankendesk-workplace-card) !important;
+	color: var(--frankendesk-workplace-link) !important;
+}
+
+#content
+	#app-content-vue
+	.cn-look-board
+	.cn-detail-page__header-actions
+	.button-vue--tertiary:not(.cn-detail-page__list-nav *):not(.button-vue--icon-only) {
+	border: 1px solid transparent !important;
+	background: transparent !important;
+	color: var(--frankendesk-workplace-link) !important;
+}
+
+#content
+	#app-content-vue
+	.cn-look-board
+	.cn-detail-page__header-actions
+	.button-vue:is(.button-vue--primary, .button-vue--secondary, .button-vue--tertiary):not(
+		.cn-detail-page__list-nav *
+	):not(.button-vue--icon-only)
+	.button-vue__text {
+	color: inherit !important;
+	font-size: 15px;
+	font-weight: 500 !important;
+}
+
 /* The page's create button as board DqCases draws it (.f-btn): 40px, 16px
  * in, square corners, blue under a 1px blue edge, white 15px medium words. */
 #app-content-vue .cn-look-board .cn-index-page__header-buttons .button-vue--primary {
