@@ -479,6 +479,14 @@ body .cn-look-board {
  * face in the heading colour at 30px; the stages stay at the card's foot.
  * The library's board look draws this header on the page ground, so only the
  * kvk set turns it into a card. Every colour is a token of the set. */
+/* The record page itself (the same five boards): the boards pad a record page
+   24px 32px 48px, where the library's board look pads every page 24px 28px.
+   Only the record pages of the kvk set take the wider inset, so the header
+   card and the cards under it start where the boards draw them. */
+:is(#content, #content-vue) .cn-look-board .cn-detail-page {
+	--cn-board-content-padding: 24px 32px 48px;
+}
+
 :is(#content, #content-vue) .cn-look-board .cn-detail-page__header--board {
 	box-sizing: border-box;
 	margin-bottom: 20px;
