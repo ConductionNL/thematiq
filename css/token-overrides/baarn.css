@@ -395,3 +395,34 @@ body:not(#body-login) {
 		display: none !important;
 	}
 }
+
+/* 5. THE APPS MENU (board AppMenu with ds=baarn, measured 4 Dec 2026 in
+   workspace-demo run 47293579488). The board's menu is square: the panel,
+   the tiles, the app icons and the Create chips have no rounded corner, the
+   "Apps" title is a light heading in the blue as baarn.nl sets its headings,
+   and the panel opens 34px further to the left, its edge at the apps
+   button's. */
+:root body:not(#body-login) .app-menu__popover-base {
+	--thematiq-app-menu-shift-x: -34px;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .app-menu__popover,
+:root body:not(#body-login) .app-menu__popover-base .v-popper__inner {
+	border-radius: 0 !important;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid > a.app-item,
+:root body:not(#body-login) .app-menu__popover-base .app-item__circle,
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__create-icon,
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__settings {
+	border-radius: 0 !important;
+}
+
+:root
+	body:not(#body-login)
+	.app-menu__popover-base
+	.thematiq-app-menu__title-row
+	h2.thematiq-app-menu__apps-title {
+	color: var(--nldesign-color-primary) !important;
+	font-weight: 300 !important;
+}

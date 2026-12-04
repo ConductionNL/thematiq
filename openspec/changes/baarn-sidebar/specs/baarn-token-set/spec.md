@@ -24,3 +24,20 @@ change.
 - GIVEN the `baarn` set and an entry with a count
 - WHEN the navigation draws it
 - THEN the count MUST be a 22px square of the gold with ink figures, at least 4.5:1
+
+### Requirement: The Apps Menu Is Square
+With the `baarn` set the apps menu MUST draw its panel, tiles, app icons and Create chips without
+rounded corners, its "Apps" title light (300) in the primary blue, and open with its edge at the
+apps button. No other set MAY change.
+
+#### Scenario: The square menu
+@e2e exclude Unit: vitest tests/vitest/baarnTokenSet.spec.js (squares the panel, the tiles, the app icons and the Create chips)
+- GIVEN the `baarn` set
+- WHEN the apps menu opens
+- THEN the panel, the tiles, the app icons and the Create chips MUST have a 0 radius
+
+#### Scenario: The title and the place
+@e2e exclude Unit: vitest tests/vitest/baarnTokenSet.spec.js (opens the panel at the apps button and titles it as a light blue heading)
+- GIVEN the `baarn` set
+- WHEN the apps menu opens
+- THEN its title MUST be weight 300 in `--nldesign-color-primary` and the panel MUST be shifted 34px to the left of Nextcloud's place

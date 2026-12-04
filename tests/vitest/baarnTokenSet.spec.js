@@ -526,3 +526,20 @@ describe('baarn: the app navigation of the DqSidebar board', () => {
 		)).toBeGreaterThanOrEqual(4.5)
 	})
 })
+
+describe('baarn: the square apps menu of the AppMenu board', () => {
+	const OVERRIDES = read('css/token-overrides/baarn.css')
+	const section = OVERRIDES.slice(OVERRIDES.indexOf('5. THE APPS MENU'))
+
+	it('squares the panel, the tiles, the app icons and the Create chips', () => {
+		expect(section).toMatch(/\.app-menu__popover,\s*:root body:not\(#body-login\) \.app-menu__popover-base \.v-popper__inner \{\s*border-radius:\s*0 !important;/)
+		for (const part of ['> a.app-item', '.app-item__circle', '.thematiq-app-menu__create-icon', '.thematiq-app-menu__settings']) {
+			expect(section).toContain(part)
+		}
+	})
+
+	it('opens the panel at the apps button and titles it as a light blue heading', () => {
+		expect(section).toMatch(/--thematiq-app-menu-shift-x:\s*-34px;/)
+		expect(section).toMatch(/color:\s*var\(--nldesign-color-primary\) !important;\s*font-weight:\s*300 !important;/)
+	})
+})
