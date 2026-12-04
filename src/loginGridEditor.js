@@ -279,6 +279,25 @@ function fieldInput(field, holder, id) {
 }
 
 /**
+ * A field with its name. A translated field is a group of one labelled field per language, which
+ * spans both columns of the form.
+ *
+ * @param {object} field The field.
+ * @param {object} holder The object that holds the value.
+ * @param {string} id A unique id prefix.
+ * @return {object} The vnode.
+ */
+function labelledField(field, holder, id) {
+	if (field.i18n) {
+		return h('div', { class: 'thematiq-login-editor__field thematiq-login-editor__wide', role: 'group', 'aria-labelledby': id + '-label' }, [
+			h('span', { id: id + '-label' }, field.label),
+			fieldInput(field, holder, id),
+		])
+	}
+	return h('label', { class: 'thematiq-login-editor__field', for: id }, [h('span', field.label), fieldInput(field, holder, id)])
+}
+
+/**
  * The form of one widget.
  *
  * @param {object} state The editor.
@@ -296,22 +315,46 @@ function widgetForm(state, widget, index) {
 		...fields.map((field) => {
 			if (field.list) {
 				const rows = Array.isArray(widget.props[field.key]) ? widget.props[field.key] : (widget.props[field.key] = [])
-				return h('div', { class: 'thematiq-login-editor__list' }, [
+				return h('div', { class: 'thematiq-login-editor__list thematiq-login-editor__wide' }, [
 					h('span', { class: 'thematiq-login-editor__label' }, field.label),
 					...rows.map((row, r) => h('div', { class: 'thematiq-login-editor__row' }, [
-						...field.list.map((sub) => h('label', { class: 'thematiq-login-editor__field' }, [h('span', sub.label), fieldInput(sub, row, base + '-' + field.key + '-' + r + '-' + sub.key)])),
+						...field.list.map((sub) => labelledField(sub, row, base + '-' + field.key + '-' + r + '-' + sub.key)),
 						h('button', { type: 'button', class: 'button', onClick: () => rows.splice(r, 1) }, t(APP_ID, 'Remove row')),
 					])),
 					h('button', { type: 'button', class: 'button', onClick: () => rows.push({}) }, t(APP_ID, 'Add row')),
 				])
 			}
-			return h('label', { class: 'thematiq-login-editor__field', for: base + '-' + field.key }, [h('span', field.label), fieldInput(field, widget.props, base + '-' + field.key)])
+			return labelledField(field, widget.props, base + '-' + field.key)
 		}),
 		errors.length > 0
-			? h('ul', { class: 'thematiq-login-editor__errors', role: 'alert' }, errors.map((e) => h('li', e.path + ': ' + e.reason)))
+			? h('ul', { class: 'thematiq-login-editor__errors thematiq-login-editor__wide', role: 'alert' }, errors.map((e) => h('li', e.path + ': ' + e.reason)))
 			: null,
-		h('button', { type: 'button', class: 'button', onClick: () => state.remove(index) }, t(APP_ID, 'Remove widget')),
+		h('button', { type: 'button', class: 'button thematiq-login-editor__remove', onClick: () => state.remove(index) }, t(APP_ID, 'Remove widget')),
 	])
+}
+
+/**
+ * A widget in the preview, with a placeholder after it. A widget without content renders nothing,
+ * so the placeholder is then the first element and the stylesheet shows it; otherwise it is hidden.
+ *
+ * @param {object} component The widget's component.
+ * @param {string} name The widget type's name.
+ * @return {object} The component.
+ */
+export function previewComponent(component, name) {
+	return {
+		name: 'ThematiqLoginWidgetPreview',
+		inheritAttrs: false,
+		render() {
+			return h('div', { class: 'thematiq-login-editor__preview' }, [
+				h(component, this.$attrs),
+				h('p', { class: 'thematiq-login-editor__placeholder' }, [
+					h('strong', name),
+					h('span', t(APP_ID, 'Nothing to show yet. Fill in its fields below.')),
+				]),
+			])
+		},
+	}
 }
 
 /**
@@ -321,7 +364,8 @@ function widgetForm(state, widget, index) {
  * @return {object} The component.
  */
 export function editorComponent(state) {
-	const registry = Object.fromEntries(Object.entries(LOGIN_WIDGETS).map(([key, entry]) => [key, entry.component]))
+	const names = typeNames()
+	const registry = Object.fromEntries(Object.entries(LOGIN_WIDGETS).map(([key, entry]) => [key, previewComponent(entry.component, names[key] || key)]))
 	let addType = 'login-text'
 	return {
 		name: 'ThematiqLoginGridEditor',
