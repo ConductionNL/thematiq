@@ -62,6 +62,15 @@ describe('kvk detail header card', () => {
 		expect(title['font-size']).toBe('30px')
 	})
 
+	it('turns the top line red on a late case (state class from the library)', () => {
+		const late = declsFor(kvk, (s) =>
+			s.endsWith(`${HEADER}.cn-detail-page__header--state-late`),
+		)
+		expect(late['border-top-color']).toBe(
+			'var(--kvk-basis-color-negative-border-default)',
+		)
+	})
+
 	it('outranks the NL Design heading colour, which is !important', () => {
 		let important = false
 		postcss.parse(kvk).walkRules((rule) => {

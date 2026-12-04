@@ -474,6 +474,15 @@ body .cn-look-board {
 
 :is(#content, #content-vue)
 	.cn-look-board
+	.cn-detail-page__header--board.cn-detail-page__header--state-late {
+	/* A late case (board kvk/DqCaseAnnualAccounts): the top line turns red.
+	   The library adds the state class from the page's config.headerStateWhen
+	   (nextcloud-vue CnDetailPage, state 'late'). */
+	border-top-color: var(--kvk-basis-color-negative-border-default);
+}
+
+:is(#content, #content-vue)
+	.cn-look-board
 	.cn-detail-page__header--board
 	> .cn-detail-page__header-row2 {
 	order: -1;
