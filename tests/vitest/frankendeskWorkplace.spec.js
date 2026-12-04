@@ -809,7 +809,7 @@ describe('the La Frankendesk list page controls', () => {
 })
 
 describe('the La Frankendesk person chip', () => {
-	it('sets the initials 11px semibold in violet', () => {
+	it('sets the initials 11px bold in blue on the soft blue', () => {
 		const out = {}
 		CSS.walkRules((rule) => {
 			if (
@@ -823,8 +823,40 @@ describe('the La Frankendesk person chip', () => {
 			}
 		})
 		expect(out['font-size']).toBe('11px')
-		expect(out['font-weight']).toBe('600')
+		expect(out['font-weight']).toBe('700')
 		expect(out.color).toBe('var(--frankendesk-workplace-link)')
+		expect(out.background).toBe('var(--frankendesk-workplace-soft)')
+	})
+})
+
+describe('the La Frankendesk case list (board DqCases)', () => {
+	const rulesWith = (needle) => {
+		const out = {}
+		CSS.walkRules((rule) => {
+			if (rule.selector.replace(/\s+/g, ' ').includes(needle)) {
+				rule.walkDecls((decl) => {
+					out[decl.prop] = decl.value
+				})
+			}
+		})
+		return out
+	}
+
+	it('squares the list card', () => {
+		expect(rulesWith('.cn-look-board .cn-table-container')['border-radius']).toBe('0')
+	})
+
+	it('writes the row title in the ink without an underline', () => {
+		const link = rulesWith('tbody td.cn-table-col--title .cn-cell-renderer__link')
+		expect(link.color).toBe('var(--frankendesk-workplace-ink)')
+		expect(link['text-decoration']).toBe('none')
+	})
+
+	it('draws the search as the grey field with a 2px underline', () => {
+		const field = rulesWith('.cn-actions-bar__search .cn-actions-bar__search-input')
+		expect(field['background-color']).toBe('var(--frankendesk-workplace-field)')
+		expect(field['border-bottom']).toBe('2px solid var(--frankendesk-workplace-field-edge)')
+		expect(field['border-radius']).toBe('0')
 	})
 })
 
