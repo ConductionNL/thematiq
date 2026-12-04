@@ -477,3 +477,52 @@ describe('baarn: the square top bar of the DqHeader board', () => {
 		expect(rule('.header-menu__trigger:has(.notification__dot)::after {')).toMatch(/border-radius:\s*0;/)
 	})
 })
+
+describe('baarn: the app navigation of the DqSidebar board', () => {
+	const OVERRIDES = read('css/token-overrides/baarn.css')
+	const LIGHT = rootTokens(read('css/tokens/baarn.css'))
+	const section = OVERRIDES.slice(OVERRIDES.indexOf('4. THE APP NAVIGATION'))
+	const rule = (selector) => {
+		const at = section.indexOf(selector)
+		expect(at, selector).toBeGreaterThan(-1)
+		return section.slice(at, section.indexOf('}', at))
+	}
+
+	it('draws the column 14px in with a rule on its end, so entries are 235px', () => {
+		expect(rule('#app-navigation-vue {')).toMatch(/padding:\s*20px 14px;/)
+		expect(rule('#app-navigation-vue.app-navigation {')).toMatch(/border-inline-end:\s*1px solid var\(--color-border\)/)
+	})
+
+	it('squares the create button, the entries, the settings row and the counts', () => {
+		expect(rule('.button-vue {\n\theight: 42px')).toMatch(/border-radius:\s*0 !important;/)
+		expect(rule(':is(.app-navigation-entry, .app-navigation-entry-link) {')).toMatch(/border-radius:\s*0 !important;/)
+		expect(rule('> .button-vue {')).toMatch(/border-radius:\s*0 !important;/)
+		expect(rule(':is(.counter-bubble__counter, .cn-app-nav__count):not(#header *) {')).toMatch(/border-radius:\s*0 !important;/)
+	})
+
+	it('sets entries at 42px in 15px medium and the button at regular weight', () => {
+		expect(rule('.app-navigation-entry-link {')).toMatch(/font-weight:\s*500;/)
+		expect(rule('.app-navigation-entry__name {')).toMatch(/line-height:\s*42px;/)
+		expect(rule('.button-vue {\n\theight: 42px')).toMatch(/font-weight:\s*400 !important;/)
+	})
+
+	it('labels the entry you are on in the deep gold, readable on the gold wash', () => {
+		expect(LIGHT['--baarn-color-gold-ink']).toBe('#7A4F00')
+		expect(section).toMatch(/--baarn-navigation-active-color:\s*var\(--baarn-color-gold-ink\);/)
+		expect(ratio(LIGHT['--baarn-color-gold-ink'], LIGHT['--nldesign-color-accent-light'])).toBeGreaterThanOrEqual(4.5)
+	})
+
+	it('keeps the dark label of the soft style in both dark scopes', () => {
+		const dark = darkScopes(OVERRIDES)
+		expect(dark.media['--baarn-navigation-active-color']).toBe('var(--nldesign-color-accent-text)')
+		expect(dark.explicit['--baarn-navigation-active-color']).toBe('var(--nldesign-color-accent-text)')
+	})
+
+	it('counts in the gold with ink figures, AA', () => {
+		expect(rule(':is(.counter-bubble__counter, .cn-app-nav__count):not(#header *) {')).toMatch(/--nldesign-component-navigation-badge-background-color/)
+		expect(ratio(
+			LIGHT['--nldesign-component-navigation-badge-color'],
+			LIGHT['--nldesign-component-navigation-badge-background-color'],
+		)).toBeGreaterThanOrEqual(4.5)
+	})
+})
