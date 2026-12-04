@@ -1510,18 +1510,28 @@ html {
 }
 
 /* The list's card as board DqCases draws it (.f-card): square corners. The
- * board look rounds the table's container with the theme radius. */
+ * board look rounds the index page's card (.cn-index-page__main--table) and a
+ * table drawn on its own with --cn-board-card-radius (12px by default). */
+#content #app-content-vue .cn-look-board {
+	--cn-board-card-radius: 0;
+}
+
+#content #app-content-vue .cn-look-board .cn-index-page__main--table,
 #content #app-content-vue .cn-look-board .cn-table-container {
 	border-radius: 0 !important;
 }
 
-/* The row's title as board DqCases draws it (.f-cell-link): the ink, medium,
- * no underline; blue and underlined while the pointer is on the row. */
+/* The row's title as board DqCases draws it (.f-cell-link): the ink, no
+ * underline; blue and underlined while the pointer is on the row. The board
+ * look underlines the title cell itself (td.cn-table-col--title), not a link
+ * inside it: the row is a link through its stretched .cn-table-row__link. */
+#content #app-content-vue .cn-look-board .cn-data-table tbody td.cn-table-col--title,
 #content #app-content-vue .cn-look-board .cn-data-table tbody td.cn-table-col--title .cn-cell-renderer__link {
 	color: var(--frankendesk-workplace-ink) !important;
 	text-decoration: none !important;
 }
 
+#content #app-content-vue .cn-look-board .cn-data-table tbody tr:hover > td.cn-table-col--title,
 #content #app-content-vue .cn-look-board .cn-data-table tbody tr:hover > td.cn-table-col--title .cn-cell-renderer__link {
 	color: var(--frankendesk-workplace-link) !important;
 	text-decoration: underline !important;
