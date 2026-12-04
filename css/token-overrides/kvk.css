@@ -474,6 +474,14 @@ body .cn-look-board {
 	background-color: var(--color-main-background);
 	box-shadow: none;
 	row-gap: 16px;
+	/* The rows as the boards draw them: see THE HEADER'S ROWS below. */
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	grid-template-areas:
+		'pills actions'
+		'main main';
+	column-gap: 24px;
+	align-items: start;
 }
 
 :is(#content, #content-vue)
@@ -481,6 +489,8 @@ body .cn-look-board {
 	.cn-detail-page__header--board
 	> .cn-detail-page__header-row2 {
 	order: -1;
+	grid-area: pills;
+	align-self: center;
 	margin-top: 0;
 }
 
@@ -504,13 +514,61 @@ body .cn-look-board {
 	border-top-color: var(--kvk-basis-color-negative-border-default);
 }
 
-/* With the company tile, the pills and the meta line above the name start
-   where the name does, beside the tile (kvk/DqCompany: 64px tile, 18px gap). */
+/* THE HEADER'S ROWS (the same three boards): the pills and the meta line
+   on the first row with the actions at its right, the name and its line
+   under them, then the rest across the card. The library lays the header out
+   as wrapping flex with the actions beside the name; only the kvk set
+   regroups it, so the boards that draw the header on the ground keep theirs. */
+:is(#content, #content-vue) .cn-look-board .cn-detail-page__header--board > * {
+	grid-column: 1 / -1;
+}
+
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board
+	> .cn-detail-page__header-actions {
+	grid-area: actions;
+}
+
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board
+	> .cn-detail-page__header-left {
+	grid-area: main;
+}
+
+/* With the company tile (kvk/DqCompany: 64px tile, 18px gap), the tile stands
+   at the card's top left beside both rows, and the pills and the name start
+   beside it. */
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board.cn-detail-page__header--with-tile {
+	grid-template-columns: 64px minmax(0, 1fr) auto;
+	grid-template-areas:
+		'tile pills actions'
+		'tile main main';
+	column-gap: 18px;
+}
+
 :is(#content, #content-vue)
 	.cn-look-board
 	.cn-detail-page__header--board.cn-detail-page__header--with-tile
-	> .cn-detail-page__header-row2 {
-	margin-inline-start: 82px;
+	> .cn-detail-page__header-left {
+	display: contents;
+}
+
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board.cn-detail-page__header--with-tile
+	.cn-detail-page__header-tile {
+	grid-area: tile;
+}
+
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board.cn-detail-page__header--with-tile
+	.cn-detail-page__header-text {
+	grid-area: main;
 }
 
 /* THE PINNED APPS as text tabs (board kvk/Header): the app's name, no icon
