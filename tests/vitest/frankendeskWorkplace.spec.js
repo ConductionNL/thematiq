@@ -854,9 +854,14 @@ describe('the La Frankendesk case list (board DqCases)', () => {
 
 	it('squares the list card', () => {
 		expect(rulesWith('.cn-look-board .cn-table-container')['border-radius']).toBe('0')
+		expect(rulesWith('.cn-look-board .cn-index-page__main--table')['border-radius']).toBe('0')
+		expect(rulesWith('#content #app-content-vue .cn-look-board')['--cn-board-card-radius']).toBe('0')
 	})
 
 	it('writes the row title in the ink without an underline', () => {
+		const cell = rulesWith('tbody td.cn-table-col--title,')
+		expect(cell.color).toBe('var(--frankendesk-workplace-ink)')
+		expect(cell['text-decoration']).toBe('none')
 		const link = rulesWith('tbody td.cn-table-col--title .cn-cell-renderer__link')
 		expect(link.color).toBe('var(--frankendesk-workplace-ink)')
 		expect(link['text-decoration']).toBe('none')

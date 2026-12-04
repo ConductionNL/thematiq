@@ -6,7 +6,7 @@
  * cards (launchpad `--lp-first-paint-card-*`), so the loading page looks
  * like the loaded one; no other set names the options.
  *
- * @spec openspec/changes/first-paint-card-options/specs/token-sets/spec.md
+ * @spec openspec/specs/token-sets/spec.md
  */
 import fs from 'node:fs'
 import path from 'node:path'
@@ -27,8 +27,14 @@ describe('launchpad loading card options', () => {
 		expect(read('css/token-overrides/rijkshuisstijl.css')).toContain('--lp-first-paint-card-radius: 0px;')
 	})
 
+	it('baarn draws its loading cards square, as its loaded widget cards', () => {
+		const baarn = read('css/token-overrides/baarn.css')
+		expect(baarn).toContain('--lp-first-paint-card-radius: 0px;')
+		expect(baarn).not.toContain('--lp-first-paint-card-accent')
+	})
+
 	it('no other set names the options', () => {
-		const others = fs.readdirSync(SETS).filter((f) => f.endsWith('.css') && !['kvk.css', 'rijkshuisstijl.css'].includes(f))
+		const others = fs.readdirSync(SETS).filter((f) => f.endsWith('.css') && !['kvk.css', 'rijkshuisstijl.css', 'baarn.css'].includes(f))
 		for (const file of others) {
 			expect(read(`css/token-overrides/${file}`), file).not.toContain('--lp-first-paint-card-')
 		}
