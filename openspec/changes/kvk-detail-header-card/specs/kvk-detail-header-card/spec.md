@@ -19,3 +19,17 @@ SHALL change.
 - **GIVEN** the zuiddrecht token set is active
 - **WHEN** a case page renders
 - **THEN** its header has no top line and stays on the page ground
+
+### Requirement: The kvk header puts its actions under the name when the page asks for it
+
+While the kvk token set is active and a detail header in the board look carries `cn-detail-page__header--actions-below`
+(CnDetailPage `headerActionsBelow` or `headerActionsBelowWhen`), the header SHALL stand its pills first, then the name
+and its line, then the actions on a row of their own starting at the left, above the stages. Without that class the
+actions stay on the pills row at the right.
+
+#### Scenario: A late annual accounts filing
+
+- **GIVEN** the kvk token set is active and the deponering case type puts its actions below
+- **WHEN** Lotte opens case HR-2026-0349
+- **THEN** "Herinnering sturen", "Deponering registreren" and "Signaal aan het OM verzenden" stand under the name, from the left
+- **AND** on case HR-2026-0412 the actions stay on the pills row at the right

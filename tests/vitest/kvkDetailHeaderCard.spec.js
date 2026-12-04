@@ -156,4 +156,27 @@ describe('kvk detail header: late case and company tile', () => {
 		)
 		expect(tile['grid-area']).toBe('tile')
 	})
+	it('puts the actions on a row of their own under the name when the header asks', () => {
+		const below = declsFor(kvk, (s) =>
+			s.trim().endsWith(`${HEADER}.cn-detail-page__header--actions-below`),
+		)
+		expect(below['grid-template-columns']).toBe('minmax(0, 1fr)')
+		expect(below['grid-template-areas'].replace(/\s+/g, ' ')).toBe(
+			"'pills' 'main' 'actions'",
+		)
+		const tiled = declsFor(kvk, (s) =>
+			s.trim().endsWith(
+				`${HEADER}.cn-detail-page__header--actions-below.cn-detail-page__header--with-tile`,
+			),
+		)
+		expect(tiled['grid-template-areas'].replace(/\s+/g, ' ')).toBe(
+			"'tile pills' 'tile main' '. actions'",
+		)
+		const actions = declsFor(kvk, (s) =>
+			s.endsWith(
+				`${HEADER}.cn-detail-page__header--actions-below > .cn-detail-page__header-actions`,
+			),
+		)
+		expect(actions['justify-content']).toBe('flex-start')
+	})
 })
