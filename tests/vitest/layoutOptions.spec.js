@@ -356,7 +356,7 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 		expect(listed).toEqual([])
 	})
 
-	it('only La Frankendesk, Conduction 2026, Zuiddrecht, KVK, Baarn and Zuidwaard name a newer layout option among the shipped sets', () => {
+	it('only the Rijkshuisstijl, La Frankendesk, Conduction 2026, Zuiddrecht, KVK, Baarn and Zuidwaard name a newer layout option among the shipped sets', () => {
 		const sets = JSON.parse(read('token-sets.json'))
 		const naming = sets
 			.filter(
@@ -373,6 +373,7 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 			)
 			.map((entry) => [entry.id, entry.layout])
 		expect(naming).toEqual([
+			['rijkshuisstijl', { workplace_layout: 'light', header_style: 'workplace' }],
 			[
 				'frankendesk',
 				{

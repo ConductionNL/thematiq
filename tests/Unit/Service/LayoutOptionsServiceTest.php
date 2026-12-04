@@ -64,7 +64,7 @@ class LayoutOptionsServiceTest extends TestCase {
 	 *
 	 * @var list<string>
 	 */
-	private const SETS_WITH_NEWER_DEFAULTS = ['frankendesk', 'zuiddrecht', 'conduction-new', 'baarn', 'kvk', 'zuidwaard'];
+	private const SETS_WITH_NEWER_DEFAULTS = ['frankendesk', 'zuiddrecht', 'conduction-new', 'baarn', 'kvk', 'zuidwaard', 'rijkshuisstijl'];
 
 	/**
 	 * The stored app values, by key.

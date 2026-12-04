@@ -29,7 +29,8 @@
 			"logo": "img/logos/rijkshuisstijl.svg"
 		},
 		"layout": {
-			"workplace_layout": "light"
+			"workplace_layout": "light",
+			"header_style": "workplace"
 		},
 		"login": {
 			"title": {

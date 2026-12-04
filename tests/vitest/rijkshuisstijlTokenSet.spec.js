@@ -214,6 +214,22 @@ describe('the Rijkshuisstijl override layer', () => {
 		expect(darkGround).toHaveLength(2)
 	})
 
+	it('draws the Header board as one workplace bar: square controls, a lintblauw rule, the written create button, no colour of its own', () => {
+		const entry = JSON.parse(read('token-sets.json')).find((set) => set.id === 'rijkshuisstijl')
+		expect(entry.layout).toEqual({ workplace_layout: 'light', header_style: 'workplace' })
+		const flags = rules.find((rule) => rule.selector === 'html')
+		expect(flags.body).toContain('--thematiq-quick-add-labelled: 1')
+		expect(flags.body).toContain('--thematiq-bell-count: 1')
+		const bar = rules.find((rule) => rule.selector === ':root body:not(#body-login) #header')
+		expect(bar.body).toContain('border-bottom: 2px solid var(--rijkshuisstijl-color-lintblauw-300)')
+		const header = rules.filter((rule) => rule.selector.includes('#header') && !isLogin(rule))
+		expect(header.length).toBeGreaterThan(10)
+		for (const rule of header) {
+			expect(rule.body, rule.selector).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(/i)
+			expect(rule.body, rule.selector).not.toMatch(/border-radius:\s*[1-9]/)
+		}
+	})
+
 	it('has notes on its reference page', () => {
 		expect(read('docs/reference/token-set-notes/rijkshuisstijl.md')).toContain(
 			'## How the Rijkshuisstijl colours map onto Nextcloud',
