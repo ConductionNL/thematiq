@@ -422,7 +422,10 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 				{
 					workplace_layout: 'light',
 					brand_stripe: true,
+					navigation_width: 264,
 					navigation_active_style: 'soft',
+					header_style: 'workplace',
+					workplace_bar_logo: 'wordmark',
 				},
 			],
 			[

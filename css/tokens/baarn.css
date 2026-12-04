@@ -238,6 +238,10 @@
 	--nldesign-brand-stripe-height: 4px;
 	--nldesign-brand-stripe-image: linear-gradient(90deg, #E0AD10 0 200px, #1A7ABF 200px);
 	--nldesign-brand-stripe-image-inverse: linear-gradient(270deg, #E0AD10 0 200px, #1A7ABF 200px);
+	/* Over the login card (the NcLogin board): gold, blue and gold in 6, 3
+	 * and 1, 5px high, the three bands of the arms' colours. */
+	--nldesign-login-brand-stripe-image: linear-gradient(90deg, #E0AD10 0 60%, #1A7ABF 60% 90%, #E0AD10 90%);
+	--nldesign-login-brand-stripe-height: 5px;
 
 	/* THE WEBSITE (openspec/changes/brand-motif-on-portals). Read only by
 	 * css/public-bridge.css, which a portal links and an instance page never
@@ -261,6 +265,17 @@
 	/* The logo an administrator uploads takes the same 200px slot in the
 	 * workplace header, over the gold segment of the brand stripe. */
 	--nldesign-logo-width: 200px;
+	/* The workplace bar (the DqHeader board with ds=baarn): the brand block
+	 * draws the logo the administrator uploaded as the header logo, the
+	 * arms alone, as a 34px square with the board's 10px to the
+	 * organisation's name (layout `workplace_bar_logo: wordmark`). The set
+	 * ships no arms, so the bar shows whatever the administrator uploaded. */
+	--thematiq-bar-logo-width: 34px;
+	--thematiq-bar-logo-height: 34px;
+	--thematiq-bar-logo-gap: 0px;
+	/* The login watermark (the NcLogin board): the same uploaded header
+	 * logo, large and faint in the bottom corner. Nothing without one. */
+	--nldesign-login-watermark-image: var(--image-logoheader, none);
 	/* The hero on the website: the site's hero is a photo with white tiles
 	 * on it (--heroVerticalItemBackgroundColor); without a photo the ground
 	 * is the blue tint with dark type, the first button in the blue. */

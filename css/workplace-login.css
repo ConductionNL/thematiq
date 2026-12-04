@@ -148,6 +148,12 @@ body#body-login .guest-box.login-box {
 			--nldesign-login-card-shadow-color,
 			var(--nldesign-component-content-card-shadow-color, transparent)
 		) !important;
+	/* The NL Design sheet's lint strip at the card's top goes with the stamp:
+	   a set with a lint (rijkshuisstijl) hangs it from the guest logo above
+	   the card, and a second strip in the card ran over the heading. Inside
+	   the card only, so the logo above keeps the set's lint. */
+	--nldesign-size-lint: 0px;
+	--nldesign-size-lint-height: 0px;
 }
 
 body#body-login .guest-box h2,

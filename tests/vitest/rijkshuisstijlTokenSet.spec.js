@@ -221,7 +221,21 @@ describe('the Rijkshuisstijl override layer', () => {
 		expect(flags.body).toContain('--thematiq-quick-add-labelled: 1')
 		expect(flags.body).toContain('--thematiq-bell-count: 1')
 		const bar = rules.find((rule) => rule.selector === ':root body:not(#body-login) #header')
-		expect(bar.body).toContain('border-bottom: 2px solid var(--rijkshuisstijl-color-lintblauw-300)')
+		// !important: the shared bar hairline (1px, --color-border) is !important too.
+		expect(bar.body).toContain('border-bottom: 2px solid var(--rijkshuisstijl-color-lintblauw-300) !important')
+		// The board's field: the 20px magnifier 12px in (1px edge + 11px), the 17px text at 40px.
+		const field = rules.find((rule) => rule.selector === ':root body:not(#body-login) #header .unified-search-input__button')
+		expect(field.body).toContain('padding-inline: 11px 12px !important')
+		expect(field.body).toContain('gap: 8px !important')
+		const icon = rules.find((rule) => rule.selector === ':root body:not(#body-login) #header .unified-search-input__icon')
+		expect(icon.body).toContain('width: 20px !important')
+		const label = rules.find((rule) => rule.selector === ':root body:not(#body-login) #header .unified-search-input__label')
+		expect(label.body).toContain('font-size: 17px !important')
+		// The map beside the organisation: the set ships it as its emblem, which the brand block draws.
+		const emblem = read('img/logos/rijkshuisstijl-emblem.svg')
+		expect(emblem).toContain('viewBox="0 0 48 57"')
+		expect(emblem).toContain('aria-hidden="true"')
+		expect(emblem.match(/<path[^>]*d="([^"]+)"/)[1]).toBe(read('img/logos/rijkshuisstijl.svg').match(/<path[^>]*d="([^"]+)"/)[1])
 		const header = rules.filter((rule) => rule.selector.includes('#header') && !isLogin(rule))
 		expect(header.length).toBeGreaterThan(10)
 		for (const rule of header) {
