@@ -472,6 +472,16 @@ describe('baarn: the square top bar of the DqHeader board', () => {
 		expect(square).toMatch(/border-radius:\s*0 !important;/)
 	})
 
+	it('draws the [+] as the set\'s light blue square with the deep blue plus, AA', () => {
+		const css = read('css/token-overrides/baarn.css')
+		const at = css.indexOf(':root body:not(#body-login) #header .thematiq-quick-add__button {')
+		expect(at).toBeGreaterThan(-1)
+		const body = css.slice(at, css.indexOf('}', at))
+		expect(body).toMatch(/background:\s*var\(--nldesign-color-primary-light\);/)
+		expect(body).toMatch(/color:\s*var\(--nldesign-color-primary-light-text\) !important;/)
+		expect(ratio(LIGHT['--nldesign-color-primary-light-text'], LIGHT['--nldesign-color-primary-light'])).toBeGreaterThanOrEqual(4.5)
+	})
+
 	it('marks unread notifications with a square of the arms\' gold', () => {
 		expect(rule(':root body:not(#body-login) #header {')).toMatch(/--thematiq-bell-unread:\s*var\(--baarn-color-gold\);/)
 		expect(rule('.header-menu__trigger:has(.notification__dot)::after {')).toMatch(/border-radius:\s*0;/)
