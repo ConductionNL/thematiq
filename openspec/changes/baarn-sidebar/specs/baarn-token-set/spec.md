@@ -41,3 +41,20 @@ apps button. No other set MAY change.
 - GIVEN the `baarn` set
 - WHEN the apps menu opens
 - THEN its title MUST be weight 300 in `--nldesign-color-primary` and the panel MUST be shifted 34px to the left of Nextcloud's place
+
+### Requirement: Navigation Rows Hold The Board's Height
+With the `baarn` set every navigation row MUST measure 42px (footer rows 40px) in 15px medium,
+whatever height the component library gives a row, and group captions MUST use the board's grey.
+No other set MAY change.
+
+#### Scenario: The row height wins over the library's
+@e2e exclude Unit: vitest tests/vitest/baarnTokenSet.spec.js (holds every row at the board's height with :root strength)
+- GIVEN the `baarn` set and a library that draws a row 34px high
+- WHEN the navigation draws its rows
+- THEN a row MUST be 42px high, a footer row 40px, and a row's label weight 500
+
+#### Scenario: The caption grey
+@e2e exclude Unit: vitest tests/vitest/baarnTokenSet.spec.js (captions in the board's grey)
+- GIVEN the `baarn` set in the light scheme
+- WHEN a group caption is drawn
+- THEN it MUST be #6F6F6F, at least 4.5:1 on white, and the muted text in the dark
