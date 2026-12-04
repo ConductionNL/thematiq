@@ -543,3 +543,27 @@ describe('baarn: the square apps menu of the AppMenu board', () => {
 		expect(section).toMatch(/color:\s*var\(--nldesign-color-primary\) !important;\s*font-weight:\s*300 !important;/)
 	})
 })
+
+describe('baarn: the light blue headings of the launchpad boards', () => {
+	const OVERRIDES = read('css/token-overrides/baarn.css')
+	const section = OVERRIDES.slice(OVERRIDES.indexOf('6. THE LAUNCHPAD HEADINGS'))
+
+	it('sets card titles light in the blue on the boards\' 24px line', () => {
+		expect(section).toMatch(/#launchpad-app \.cn-widget-wrapper \.cn-widget-wrapper__title \{\s*color:\s*var\(--nldesign-color-primary\) !important;\s*font-weight:\s*300 !important;\s*line-height:\s*24px !important;/)
+	})
+
+	it('sets the page title and the section headings light in the blue', () => {
+		for (const part of ['.cn-header-widget__title', '.lp-title-widget__title', '.lp-section-heading__title']) {
+			expect(section).toContain(part)
+		}
+	})
+
+	it('squares the launchpad cards', () => {
+		expect(section).toMatch(/\.cn-widget-wrapper:not\(\.cn-widget-wrapper--chromeless\):not\(\.cn-widget-wrapper--borderless\) \{\s*border-radius:\s*0 !important;/)
+	})
+
+	it('keeps the blue readable on the white card', () => {
+		const LIGHT = rootTokens(read('css/tokens/baarn.css'))
+		expect(ratio(LIGHT['--nldesign-color-primary'], '#ffffff')).toBeGreaterThanOrEqual(4.5)
+	})
+})

@@ -426,3 +426,34 @@ body:not(#body-login) {
 	color: var(--nldesign-color-primary) !important;
 	font-weight: 300 !important;
 }
+
+/* 6. THE LAUNCHPAD HEADINGS (boards LpToday, LpStart, LpDepartment,
+   LpManagement1440 and LpIntranet1440 with ds=baarn, measured 4 Dec 2026 in
+   workspace-demo run 47293579488). baarn.nl sets every heading light (300) in
+   the blue, and so do the boards: the page title, the section headings and
+   every card title. The live pages drew them bold in ink (700, #333); a card
+   title also takes the boards' 24px line. The blue is the set's primary,
+   4.59:1 on the white card. Cards are square on four of the five boards and
+   on baarn.nl; LpToday's 12px corner is the Zuiddrecht board's literal. */
+:root #launchpad-app .cn-widget-wrapper .cn-widget-wrapper__title {
+	color: var(--nldesign-color-primary) !important;
+	font-weight: 300 !important;
+	line-height: 24px !important;
+}
+
+:root
+	#launchpad-app
+	:is(
+		.cn-header-widget .cn-header-widget__title,
+		.lp-title-widget .lp-title-widget__title,
+		.lp-section-heading .lp-section-heading__title
+	) {
+	color: var(--nldesign-color-primary) !important;
+	font-weight: 300 !important;
+}
+
+:root
+	#launchpad-app
+	.cn-widget-wrapper:not(.cn-widget-wrapper--chromeless):not(.cn-widget-wrapper--borderless) {
+	border-radius: 0 !important;
+}
