@@ -243,7 +243,7 @@ final class ConfigBundleChanges {
 	 *
 	 * @param string $tokenSet The set the bundle makes active.
 	 *
-	 * @return array<string, string> Token to value, the administrator's own dark values included.
+	 * @return array<string, array<string, string>> Token to its light and own dark value.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) - TokenRegistry uses static methods by design
 	 */
@@ -261,19 +261,25 @@ final class ConfigBundleChanges {
 	}//end currentOverrides()
 
 	/**
-	 * Light values and own dark values in one map, so a changed dark value counts too.
+	 * Each token's light value and own dark value together, so a token counts once
+	 * whichever of the two changes.
 	 *
 	 * @param array<string, string> $tokens Token to light value.
 	 * @param array<string, string> $dark Token to the administrator's own dark value.
 	 *
-	 * @return array<string, string> The values; a dark one under `dark:` and its token.
+	 * @return array<string, array<string, string>> Token to `{light?, dark?}`.
 	 */
 	private function withDarkValues(array $tokens, array $dark): array {
-		foreach ($dark as $name => $value) {
-			$tokens['dark:' . $name] = $value;
+		$values = [];
+		foreach ($tokens as $name => $value) {
+			$values[$name]['light'] = $value;
 		}
 
-		return $tokens;
+		foreach ($dark as $name => $value) {
+			$values[$name]['dark'] = $value;
+		}
+
+		return $values;
 	}//end withDarkValues()
 
 	/**
@@ -320,7 +326,7 @@ final class ConfigBundleChanges {
 	}//end switchesById()
 
 	/**
-	 * The own sets here by id: name, description and declarations.
+	 * The own sets here by id: the whole manifest entry and the declarations.
 	 *
 	 * @param array<int, array<string, mixed>> $sets The exported own sets.
 	 *

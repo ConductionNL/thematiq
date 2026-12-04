@@ -44,6 +44,15 @@ violation, not an accepted gap.
 - THEN the set MUST still be on design system `none`
 - AND a design system the app does not ship MUST NOT be recorded
 
+#### Scenario: A custom set keeps where it came from
+
+@e2e exclude a bundle round trip, not a page; proven by tests/Unit/Service/ConfigBundleServiceTest.php::testAnOwnSetKeepsItsProvenanceAndSourceThroughExportAndImport and tests/Unit/Service/CustomTokenSetsBundleSectionTest.php::testASetKeepsItsProvenanceAndSourceInTheirOwnShape
+
+- GIVEN a custom token set installed from the theme gallery (`provenance`) and one imported from a multi-brand source (`source`)
+- WHEN the bundle is exported and imported again
+- THEN both sets MUST keep their `provenance` and `source`, and previewing that bundle MUST list no change
+- AND a `provenance` or `source` field that is not in the shape the app writes MUST NOT be recorded
+
 #### Scenario: Telemetry and platform-owned values are excluded
 
 - GIVEN `theming_syncs_total` is `7` and Nextcloud's `theming` app has a primary color set
@@ -258,7 +267,8 @@ as it is, or that the bundle leaves alone, MUST NOT be listed; own sets are only
 so they never count as removed, and an own set counts as changed when any field of its stored entry
 (name, theming, design system, …) or any of its declarations differs. The administrator's own dark
 override values travel in `customOverridesCss`: import MUST write them back, and the preview MUST
-count a changed one under `customOverridesCss`. A `dryRun` value other than empty, `0`, `false`,
+count overrides per token, so a token whose light value, own dark value or both are added, changed
+or removed counts once. A `dryRun` value other than empty, `0`, `false`,
 `1` or `true` MUST be refused with HTTP 400. The panel MUST show these as one plain line per section in a
 dialog of its own (`js/dialogs/bundle-preview-dialog.js`, drawn in the admin dialog frame) with
 Cancel and Apply. Apply MUST post the same file contents that were previewed, without asking for the
@@ -295,10 +305,11 @@ import does, without a dialog.
 - THEN the preview MUST list "Own token sets: 1 changed" and offer Apply
 
 #### Scenario: An own dark override value survives the import
-@e2e exclude JSON bundle round trip, not a page; proven by tests/Unit/Service/ConfigBundleServiceTest.php::testAnOwnDarkOverrideValueSurvivesExportAndImport and ::testADryRunCountsAChangedDarkOverrideValue
+@e2e exclude JSON bundle round trip, not a page; proven by tests/Unit/Service/ConfigBundleServiceTest.php::testAnOwnDarkOverrideValueSurvivesExportAndImport, ::testADryRunCountsAChangedDarkOverrideValue and ::testADryRunCountsAnOverrideOnceWithItsDarkValue
 - GIVEN an administrator's own dark value for an overridden colour
 - WHEN the bundle is exported and imported
 - THEN the same dark value MUST be stored, and a bundle with another dark value MUST preview as one changed token override
+- AND a bundle with one new override that has its own dark value MUST preview as one added token override
 
 #### Scenario: A bundle that changes nothing says so
 @e2e exclude uploading a bundle to the shared instance would apply it there; proven by tests/vitest/admin-bundle-preview.spec.js and tests/Unit/Service/ConfigBundleServiceTest.php::testADryRunOfThisServersOwnExportListsNoChanges

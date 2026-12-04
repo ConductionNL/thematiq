@@ -11148,13 +11148,16 @@
 			downloadBtn.addEventListener('click', downloadConfigBundle)
 
 			// The button pressed: this one, or the page header's that presses it.
+			// This one is hidden, so without a focused button the header's gets focus back.
 			var uploadOpener = uploadBtn
 			uploadBtn.addEventListener('click', function () {
 				var focused = document.activeElement
 				uploadOpener =
 					focused !== null && focused !== document.body && !focused.hidden
 						? focused
-						: uploadBtn
+						: document.querySelector(
+								'[data-thematiq-presses="nldesign-config-bundle-upload-btn"]',
+							) || uploadBtn
 				fileInput.click()
 			})
 

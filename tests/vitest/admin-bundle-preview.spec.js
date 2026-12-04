@@ -45,20 +45,31 @@ function escapeHtml(value) {
 		.replace(/'/g, '&#039;')
 }
 
+// Like the DOMPurify pass in Nextcloud's t(), on unless `sanitize: false` is passed:
+// the text is parsed as HTML and written out again, without its tags.
+function sanitizeHtml(html) {
+	const parsed = document.createElement('div')
+	parsed.innerHTML = html
+	return parsed.innerHTML.replace(/<[^>]*>/g, '')
+}
+
 function install() {
-	global.t = (app, text, params, count, options) =>
-		params === undefined
-			? text
-			: Object.keys(params).reduce(
-					(acc, key) =>
-						acc.replace(
-							'{' + key + '}',
-							options && options.escape === false
-								? params[key]
-								: escapeHtml(params[key]),
-						),
-					text,
-				)
+	global.t = (app, text, params, count, options) => {
+		const filled =
+			params === undefined
+				? text
+				: Object.keys(params).reduce(
+						(acc, key) =>
+							acc.replace(
+								'{' + key + '}',
+								options && options.escape === false
+									? params[key]
+									: escapeHtml(params[key]),
+							),
+						text,
+					)
+		return options && options.sanitize === false ? filled : sanitizeHtml(filled)
+	}
 	global.n = (app, singular, plural, count) => (count === 1 ? singular : plural)
 	global.OC = {
 		generateUrl: (url) => url,
@@ -200,6 +211,82 @@ describe('uploading a configuration bundle', () => {
 		expect(posts).toHaveLength(1)
 		expect($('nldesign-config-bundle-result').style.display).toBe('none')
 		expect(document.activeElement).toBe(uploadBtn)
+	})
+
+	it('gives focus back to the visible header action when no button had focus', async () => {
+		await load()
+		const header = document.createElement('button')
+		header.type = 'button'
+		header.dataset.thematiqPresses = 'nldesign-config-bundle-upload-btn'
+		document.body.appendChild(header)
+		const uploadBtn = $('nldesign-config-bundle-upload-btn')
+		uploadBtn.hidden = true
+		// A mouse click in Safari leaves focus on the page, not on the button.
+		document.activeElement.blur()
+		uploadBtn.click()
+		await upload()
+
+		buttons()[0].click()
+		await flush()
+
+		expect(dialog()).toBeNull()
+		expect(document.activeElement).toBe(header)
+	})
+
+	it('keeps focus in the dialog while Apply is in flight', async () => {
+		applyHeld = {}
+		await load()
+		await upload()
+
+		const apply = buttons()[1]
+		apply.focus()
+		apply.click()
+		await flush()
+
+		expect(apply.disabled).toBe(true)
+		expect(document.activeElement).toBe(dialog())
+		document.activeElement.dispatchEvent(
+			new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+		)
+		expect(dialog()).not.toBeNull()
+	})
+
+	it('gives focus back to the upload button when the import fails after Apply', async () => {
+		applyAnswer = { status: 500, body: { applied: false } }
+		await load()
+		const uploadBtn = $('nldesign-config-bundle-upload-btn')
+		uploadBtn.focus()
+		uploadBtn.click()
+		await upload()
+
+		buttons()[1].focus()
+		buttons()[1].click()
+		await flush()
+
+		expect(dialog()).toBeNull()
+		expect(document.activeElement).toBe(uploadBtn)
+	})
+
+	it('shows a name or file name with markup in it as it is', async () => {
+		previewAnswer.body.changes = [
+			{
+				section: 'tokenSet',
+				from: { id: 'nextcloud', name: 'Nextcloud (Base)' },
+				to: { id: 'custom-x', name: 'Huisstijl <b>X</b> & co' },
+			},
+		]
+		await load()
+		await upload('<zuid>.json')
+
+		expect(
+			dialog().querySelector('.thematiq-admin-dialog__lead').textContent,
+		).toBe(
+			'Applying <zuid>.json changes the following. Nothing changes until you choose Apply.',
+		)
+		expect(
+			dialog().querySelector('.thematiq-admin-dialog__list--changes li')
+				.textContent,
+		).toBe('Token set: Nextcloud (Base) → Huisstijl <b>X</b> & co')
 	})
 
 	it('ignores Escape while Apply is in flight, then reloads as before', async () => {

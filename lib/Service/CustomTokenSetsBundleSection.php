@@ -305,6 +305,11 @@ class CustomTokenSetsBundleSection {
 			$entry['origin'] = $origin;
 		}
 
+		// The gallery entry or multi-brand source it came from; dropped, a
+		// re-import lost the set's link to it.
+		$lineage = new CustomTokenSetLineage();
+		$entry += array_filter(['provenance' => $lineage->provenance(set: $set), 'source' => $lineage->source(set: $set)]);
+
 		return [
 			'id' => $shape['id'],
 			'entry' => $entry,

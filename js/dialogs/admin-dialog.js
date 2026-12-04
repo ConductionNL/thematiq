@@ -298,19 +298,37 @@
 			}
 		}
 
+		// The control that had focus when the dialog went busy.
+		var focusedBeforeBusy = null
+
 		/**
-		 * Lock the dialog's controls while a request is in flight.
+		 * Lock the dialog's controls while a request is in flight. Focus moves
+		 * to the dialog itself, so it does not fall out of it with the disabled
+		 * control and Escape still reaches the dialog's own handling.
 		 *
 		 * @param {boolean} on Whether a request is in flight.
 		 * @return {void}
 		 */
 		function busy(on) {
+			if (on && el.contains(document.activeElement)) {
+				focusedBeforeBusy = document.activeElement
+			}
 			el.querySelectorAll('button, input, select, textarea').forEach(
 				function (control) {
 					control.disabled = on
 				},
 			)
 			el.setAttribute('aria-busy', on ? 'true' : 'false')
+			if (on) {
+				el.setAttribute('tabindex', '-1')
+				el.focus()
+				return
+			}
+			el.removeAttribute('tabindex')
+			if (focusedBeforeBusy !== null && el.contains(focusedBeforeBusy)) {
+				focusedBeforeBusy.focus()
+			}
+			focusedBeforeBusy = null
 		}
 
 		var handle = { el: el, close: close, busy: busy }

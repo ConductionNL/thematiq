@@ -1373,6 +1373,48 @@ class ConfigBundleServiceTest extends TestCase {
 	}//end testADryRunOfThisServersOwnExportListsNoChanges()
 
 	/**
+	 * An own set installed from the gallery, or imported from a multi-brand source, comes back
+	 * from this server's own export unchanged: the preview lists nothing and the import keeps
+	 * where the set came from.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/config-portability/spec.md#requirement-the-panel-previews-an-upload-before-it-applies
+	 */
+	public function testAnOwnSetKeepsItsProvenanceAndSourceThroughExportAndImport(): void {
+		$this->seedEverySection();
+		$this->customTokenSetService->store(
+			set: new NewCustomTokenSet(fields: ['displayName' => 'Huisstijlen: Gemeente Y', 'description' => '', 'declarations' => ['--nldesign-color-primary' => '#c00000']])
+		);
+		$provenance = [
+			'galleryId' => 'gemeente-x',
+			'sourceUrl' => 'https://example.org/gemeente-x',
+			'licence' => 'EUPL-1.2',
+			'sha256' => str_repeat('a', 64),
+			'installedOn' => '2026-11-30T10:00:00Z',
+		];
+		$source = ['id' => 'huisstijlen', 'brand' => 'gemeente-y'];
+		$lineage = ['custom-gemeente-x' => ['provenance' => $provenance], 'custom-huisstijlen-gemeente-y' => ['source' => $source]];
+		foreach ($lineage as $id => $fields) {
+			$entry = $this->customTokenSetService->getManifest()[$id];
+			$css = (string)$this->customTokenSetService->getRawContent(id: $id);
+			$this->customTokenSetService->replace(id: $id, entry: $fields + $entry, css: $css);
+		}
+
+		$bundle = json_decode((string)json_encode($this->service->export()), true);
+
+		$dryRun = $this->service->import(bundle: $bundle, dryRun: true);
+		$this->assertTrue(condition: $dryRun['valid'], message: (string)json_encode($dryRun['errors'] ?? []));
+		$this->assertSame(expected: [], actual: $dryRun['changes']);
+
+		$result = $this->service->import(bundle: $bundle);
+		$this->assertTrue(condition: $result['applied'], message: (string)json_encode($result['errors'] ?? []));
+		$manifest = $this->customTokenSetService->getManifest();
+		$this->assertSame(expected: $provenance, actual: $manifest['custom-gemeente-x']['provenance']);
+		$this->assertSame(expected: $source, actual: $manifest['custom-huisstijlen-gemeente-y']['source']);
+	}//end testAnOwnSetKeepsItsProvenanceAndSourceThroughExportAndImport()
+
+	/**
 	 * A dry run lists, per section, what applying the bundle would change, and writes nothing.
 	 *
 	 * @return void
@@ -1502,6 +1544,32 @@ class ConfigBundleServiceTest extends TestCase {
 			actual: $result['changes']
 		);
 	}//end testADryRunCountsAChangedDarkOverrideValue()
+
+	/**
+	 * A token counts once, whether its light value, its own dark value or both change: a new
+	 * override with its own dark value is one added, a dark value given to an existing one is
+	 * one changed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/config-portability/spec.md#requirement-the-panel-previews-an-upload-before-it-applies
+	 */
+	public function testADryRunCountsAnOverrideOnceWithItsDarkValue(): void {
+		$this->seedConfig();
+		$this->overridesService->write(
+			tokens: ['--color-primary' => '#123456', '--color-error' => '#990000', '--color-warning' => '#a35200'],
+			darkTokens: ['--color-primary' => '#abcdef', '--color-warning' => '#ffb366']
+		);
+		$bundle = json_decode((string)json_encode($this->service->export()), true);
+		$this->overridesService->write(tokens: ['--color-primary' => '#123456', '--color-error' => '#990000']);
+
+		$result = $this->service->import(bundle: $bundle, dryRun: true);
+
+		$this->assertSame(
+			expected: [['section' => 'customOverridesCss', 'added' => 1, 'changed' => 1, 'removed' => 0]],
+			actual: $result['changes']
+		);
+	}//end testADryRunCountsAnOverrideOnceWithItsDarkValue()
 
 	/**
 	 * The extra sections count what they change; a section the bundle leaves out is not listed.

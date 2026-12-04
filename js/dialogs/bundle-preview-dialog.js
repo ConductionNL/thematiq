@@ -25,9 +25,12 @@
 	 * @return {string} The text in the reader's language.
 	 */
 	function tr(text, values) {
-		// Unescaped: every string goes in through textContent.
+		// Neither escaped nor sanitised: every string goes in through textContent.
 		return typeof window.t === 'function'
-			? window.t('thematiq', text, values, undefined, { escape: false })
+			? window.t('thematiq', text, values, undefined, {
+					escape: false,
+					sanitize: false,
+				})
 			: text
 	}
 

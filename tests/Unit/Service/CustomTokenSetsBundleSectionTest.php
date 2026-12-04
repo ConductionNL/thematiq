@@ -127,4 +127,48 @@ final class CustomTokenSetsBundleSectionTest extends TestCase {
 			$resolved
 		);
 	}//end testEachSetIsValidatedAndResolved()
+
+	/**
+	 * A set keeps the gallery entry and the multi-brand source it came from, in the shapes the
+	 * app writes; a malformed field is dropped, never stored as the bundle has it.
+	 *
+	 * @return void
+	 */
+	public function testASetKeepsItsProvenanceAndSourceInTheirOwnShape(): void {
+		$css = ':root { --nldesign-color-primary: #154273; }';
+		$provenance = [
+			'galleryId' => 'gemeente-x',
+			'sourceUrl' => 'https://example.org/gemeente-x',
+			'licence' => 'EUPL-1.2',
+			'sha256' => str_repeat('a', 64),
+			'installedOn' => '2026-11-30T10:00:00Z',
+		];
+		$bundle = [
+			'customTokenSets' => [
+				['id' => 'custom-g', 'name' => 'G', 'css' => $css, 'provenance' => $provenance + ['extra' => 'dropped'], 'source' => ['id' => 'huisstijlen', 'brand' => 'Gemeente <X>', 'extra' => 1]],
+				[
+					'id' => 'custom-h',
+					'name' => 'H',
+					'css' => $css,
+					'provenance' => ['sourceUrl' => 'javascript:alert(1)', 'licence' => '<b>x</b>', 'sha256' => 'abc', 'installedOn' => 'gisteren'] + $provenance,
+					'source' => ['id' => 'huisstijlen', 'brand' => ''],
+				],
+				['id' => 'custom-i', 'name' => 'I', 'css' => $css, 'provenance' => ['galleryId' => 'Not An Id'] + $provenance, 'source' => ['id' => '../etc', 'brand' => 'a']],
+				['id' => 'custom-j', 'name' => 'J', 'css' => $css, 'provenance' => 'gallery', 'source' => ['id' => 'huisstijlen', 'brand' => "a\nb"]],
+			],
+		];
+		$errors = [];
+
+		$entries = array_column($this->section()->validate($bundle, $errors), 'entry', 'id');
+
+		$this->assertSame([], $errors);
+		$this->assertSame($provenance, $entries['custom-g']['provenance']);
+		$this->assertSame(['id' => 'huisstijlen', 'brand' => 'Gemeente <X>'], $entries['custom-g']['source']);
+		$this->assertSame(['galleryId' => 'gemeente-x'], $entries['custom-h']['provenance']);
+		$this->assertArrayNotHasKey('source', $entries['custom-h']);
+		foreach (['custom-i', 'custom-j'] as $id) {
+			$this->assertArrayNotHasKey('provenance', $entries[$id], $id);
+			$this->assertArrayNotHasKey('source', $entries[$id], $id);
+		}
+	}//end testASetKeepsItsProvenanceAndSourceInTheirOwnShape()
 }//end class
