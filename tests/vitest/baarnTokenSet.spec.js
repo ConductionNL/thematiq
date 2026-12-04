@@ -506,6 +506,25 @@ describe('baarn: the app navigation of the DqSidebar board', () => {
 		expect(rule('.button-vue {\n\theight: 42px')).toMatch(/font-weight:\s*400 !important;/)
 	})
 
+	it('holds every row at the board\'s height with :root strength, which the library\'s 34px row does not outrank', () => {
+		const rows = rule('\t:is(.app-navigation-list, .app-navigation__body)\n\t:is(.app-navigation-entry, .app-navigation-entry-link) {')
+		expect(rows).toMatch(/height:\s*42px !important;/)
+		expect(rows).toMatch(/min-height:\s*42px !important;/)
+		const footer = section.slice(section.lastIndexOf('.cn-app-nav__footer-list\n\t:is(.app-navigation-entry, .app-navigation-entry-link) {'))
+		expect(footer.slice(0, footer.indexOf('}'))).toMatch(/height:\s*40px !important;/)
+		expect(rule('.app-navigation-entry-wrapper {\n\tmin-height: 42px;')).toMatch(/font-weight:\s*500;/)
+	})
+
+	it('captions in the board\'s grey, AA on white, and in the muted text in the dark', () => {
+		expect(rule('.app-navigation-caption__name {')).toMatch(/color:\s*var\(--baarn-navigation-caption-color\) !important;/)
+		const grey = section.match(/--baarn-navigation-caption-color:\s*(#[0-9a-f]{6});/i)[1]
+		expect(grey.toLowerCase()).toBe('#6f6f6f')
+		expect(ratio(grey, MAIN_BACKGROUND.light)).toBeGreaterThanOrEqual(4.5)
+		const dark = darkScopes(OVERRIDES)
+		expect(dark.media['--baarn-navigation-caption-color']).toBe('var(--nldesign-color-text-muted)')
+		expect(dark.explicit['--baarn-navigation-caption-color']).toBe('var(--nldesign-color-text-muted)')
+	})
+
 	it('labels the entry you are on in the deep gold, readable on the gold wash', () => {
 		expect(LIGHT['--baarn-color-gold-ink']).toBe('#7A4F00')
 		expect(section).toMatch(/--baarn-navigation-active-color:\s*var\(--baarn-color-gold-ink\);/)
