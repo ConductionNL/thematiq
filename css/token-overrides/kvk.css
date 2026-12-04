@@ -568,6 +568,40 @@ body .cn-look-board {
 	grid-area: main;
 }
 
+/* The header's actions are the boards' kvk buttons (kvk/DqCaseSoleProprietorship,
+   kvk/DqCompany: .k-btn, 500 15px), not Nextcloud's 600 14px. An outline action
+   (Wijziging doorgeven) is .k-btn-2: border and label in the action colour
+   (magenta), on white. */
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board
+	> .cn-detail-page__header-actions
+	.button-vue,
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board
+	> .cn-detail-page__header-actions
+	.button-vue
+	.button-vue__text {
+	font-size: 15px !important;
+	font-weight: 500 !important;
+}
+
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board
+	> .cn-detail-page__header-actions
+	.button-vue.cn-button--outline,
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board
+	> .cn-detail-page__header-actions
+	.button-vue.cn-button--outline
+	.button-vue__text {
+	border-color: var(--kvk-basis-color-action-1-border-default) !important;
+	color: var(--kvk-basis-color-action-1-color-default) !important;
+}
+
 /* With the company tile (kvk/DqCompany: 64px tile, 18px gap), the tile stands
    at the card's top left beside both rows, and the pills and the name start
    beside it. */
