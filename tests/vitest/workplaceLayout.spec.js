@@ -525,6 +525,13 @@ describe('workplace layout: the login page and the guest pages', () => {
 	it('retires the in-card stamp and the room the NL Design sheet keeps for it', () => {
 		const [stamp] = withSelector(rules, '.guest-box.login-box::after')
 		expect(stamp.decls.display).toBe('none !important')
+		// The lint strip (rijkshuisstijl) goes too, inside the card only.
+		const [card] = rules.filter(
+			(rule) =>
+				rule.selectors.join() === 'body#body-login .guest-box.login-box',
+		)
+		expect(card.decls['--nldesign-size-lint']).toBe('0px')
+		expect(card.decls['--nldesign-size-lint-height']).toBe('0px')
 		const [wrapper] = withSelector(rules, "div[class*='login-box__wrapper']")
 		expect(wrapper.decls['padding-top']).toBe(
 			'var(--nldesign-brand-stripe-height, 0px) !important',
