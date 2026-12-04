@@ -549,11 +549,18 @@ body:not(#body-login) {
    skyline: baarn.nl draws no illustration on its blue (white on #156299,
    6.48:1). The attention widget's own heading ("Today first") is a card
    title like every other and so takes section 6's light blue on a 24px line;
-   it drew bold in ink. */
+   it drew bold in ink. The banner is square. */
 :root #launchpad-app .launchpad-widget--banner .cn-header-widget {
 	background-color: var(--baarn-color-blue-deep) !important;
 	background-image: none !important;
 	border: 1px solid var(--baarn-color-blue-deep) !important;
+	border-radius: 0 !important;
+}
+
+/* The top row's brand tiles (icon only) are square like every Baarn block:
+   live drew them at 8px, the banner at 12px (run 47326751156). */
+:root #launchpad-app .tile-widget {
+	border-radius: 0 !important;
 }
 
 :root #launchpad-app .attention-widget .attention-widget__heading {
