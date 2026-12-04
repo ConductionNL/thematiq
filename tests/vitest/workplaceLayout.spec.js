@@ -199,7 +199,7 @@ describe('workplace layout: the login watermark', () => {
 		)
 	})
 
-	it('is named by Conduction 2026, Zuiddrecht, its four demo schools and Zuidwaard only among the shipped sets', () => {
+	it('is named by Baarn, Conduction 2026, Zuiddrecht, its four demo schools and Zuidwaard only among the shipped sets', () => {
 		const dir = path.join(ROOT, 'css/tokens')
 		const namers = fs
 			.readdirSync(dir)
@@ -210,6 +210,7 @@ describe('workplace layout: the login watermark', () => {
 					.includes('--nldesign-login-watermark-image'),
 			)
 		expect(namers.sort()).toEqual([
+			'baarn.css',
 			'conduction-new.css',
 			'esdoornveen.css',
 			'vaartveld.css',

@@ -265,6 +265,17 @@
 	/* The logo an administrator uploads takes the same 200px slot in the
 	 * workplace header, over the gold segment of the brand stripe. */
 	--nldesign-logo-width: 200px;
+	/* The workplace bar (the DqHeader board with ds=baarn): the brand block
+	 * draws the logo the administrator uploaded as the header logo, the
+	 * arms alone, as a 34px square with the board's 10px to the
+	 * organisation's name (layout `workplace_bar_logo: wordmark`). The set
+	 * ships no arms, so the bar shows whatever the administrator uploaded. */
+	--thematiq-bar-logo-width: 34px;
+	--thematiq-bar-logo-height: 34px;
+	--thematiq-bar-logo-gap: 0px;
+	/* The login watermark (the NcLogin board): the same uploaded header
+	 * logo, large and faint in the bottom corner. Nothing without one. */
+	--nldesign-login-watermark-image: var(--image-logoheader, none);
 	/* The hero on the website: the site's hero is a photo with white tiles
 	 * on it (--heroVerticalItemBackgroundColor); without a photo the ground
 	 * is the blue tint with dark type, the first button in the blue. */

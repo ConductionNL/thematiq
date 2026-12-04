@@ -2,7 +2,7 @@
 
 # Gemeente Baarn
 
-Token set `baarn`: 156 declared by this set, 122 from the defaults layer.
+Token set `baarn`: 160 declared by this set, 122 from the defaults layer.
 
 Contrast: primary text on primary 4.59:1, primary on background 4.17:1 (pass).
 
@@ -330,6 +330,7 @@ Contrast: primary text on primary 4.59:1, primary on background 4.17:1 (pass).
 | `--nldesign-login-brand-stripe-height` | `5px` | | this set | |
 | `--nldesign-login-brand-stripe-image` | `linear-gradient(90deg, #E0AD10 0 60%, #1A7ABF 60% 90%, #E0AD10 90%)` | | this set | |
 | `--nldesign-login-card-shadow-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22rgba%2851%2C%2051%2C%2051%2C%200.12%29%22%2F%3E%3C%2Fsvg%3E) `rgba(51, 51, 51, 0.12)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23c0c0c01f%22%2F%3E%3C%2Fsvg%3E) `#c0c0c01f` | this set | |
+| `--nldesign-login-watermark-image` | `var(--image-logoheader, none)` | | this set | |
 | `--nldesign-website-attention-background-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23FAF3DB%22%2F%3E%3C%2Fsvg%3E) `#FAF3DB` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%233f340c%22%2F%3E%3C%2Fsvg%3E) `#3f340c` | this set | |
 | `--nldesign-website-attention-border-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23E0AD10%22%2F%3E%3C%2Fsvg%3E) `#E0AD10` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23e4b627%22%2F%3E%3C%2Fsvg%3E) `#e4b627` | this set | |
 | `--nldesign-website-attention-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23333333%22%2F%3E%3C%2Fsvg%3E) `#333333` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23cccccc%22%2F%3E%3C%2Fsvg%3E) `#cccccc` | this set | |
@@ -369,3 +370,6 @@ Contrast: primary text on primary 4.59:1, primary on background 4.17:1 (pass).
 | `--nldesign-website-step-marker-size` | `36px` | | this set | |
 | `--nldesign-website-tab-current-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23E0AD10%22%2F%3E%3C%2Fsvg%3E) `#E0AD10` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23f2c94a%22%2F%3E%3C%2Fsvg%3E) `#f2c94a` | this set | |
 | `--nldesign-website-tab-line-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23E2E8F0%22%2F%3E%3C%2Fsvg%3E) `#E2E8F0` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%237f9abd%22%2F%3E%3C%2Fsvg%3E) `#7f9abd` | this set | |
+| `--thematiq-bar-logo-gap` | `0px` | | this set | |
+| `--thematiq-bar-logo-height` | `34px` | | this set | |
+| `--thematiq-bar-logo-width` | `34px` | | this set | |
