@@ -14,3 +14,20 @@ and MUST draw group captions in 700. Other sets MUST NOT change.
 #### Scenario: A group caption
 - GIVEN a navigation caption such as "Relaties"
 - THEN it MUST be 12px uppercase in 700
+
+### Requirement: The set draws navigation counts and the settings foldout as board Sidebar
+The `frankendesk` override layer MUST draw a navigation count of the board look
+(`.cn-app-nav__count`, not an attention count) on the chip grey in 500, and MUST draw the
+settings foldout button (`[data-testid='cn-nav-settings']`) as a navigation entry: 14px in from
+the panel's sides, 40px, a 20px filled cog 12px in, words 44px in, 15px regular in the text
+colour. Other sets MUST NOT change.
+
+#### Scenario: A count
+- GIVEN the frankendesk demo with the frankendesk set
+- WHEN "Mijn zaken" shows a count
+- THEN the count MUST be 22px high on #e5e5e5, 12px in 500
+
+#### Scenario: The settings foldout
+- GIVEN the navigation foot shows "Instellingen"
+- THEN its words MUST be 15px 400 in the text colour, 44px from the row's start
+- AND its icon MUST be the 20px filled cog in the text colour
