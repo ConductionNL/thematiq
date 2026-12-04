@@ -274,8 +274,64 @@ html[data-thematiq-open-panel]
 }
 
 #nldesign-settings .thematiq-panel .thematiq-panel__fact-value a {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	color: var(--color-primary-element);
 	font-size: 13px;
 	font-weight: 600;
+	text-decoration: underline;
+}
+
+#nldesign-settings .thematiq-panel .thematiq-panel__fact-value a[hidden] {
+	display: none;
+}
+
+#nldesign-settings
+	.thematiq-panel
+	.thematiq-panel__fact-value
+	a
+	.thematiq-page-header__icon {
+	width: 14px;
+	height: 14px;
+}
+
+/* The navigation width out of range, on the Layout card and in its panel. */
+/* !important: the Layout card's number field sets its border with !important. */
+#nldesign-settings #thematiq-navigation-width-input[aria-invalid='true'] {
+	border-color: var(--color-border-error, var(--color-error)) !important;
+	box-shadow: 0 0 0 1px var(--color-border-error, var(--color-error));
+}
+
+#nldesign-settings .thematiq-field-error {
+	margin: 4px 0 0;
+	color: var(--color-error-text, var(--color-error));
+	font-size: var(--font-size-small, 13px);
+	line-height: 1.4;
+}
+
+#nldesign-settings .thematiq-field-error[hidden] {
+	display: none;
+}
+
+/* In the panel's two-column option, right under what the theme says: the hint
+   spans into a flexible last row, so a long hint does not push the error down. */
+#nldesign-settings
+	.thematiq-panel
+	.nldesign-option:has(> .thematiq-field-error:not([hidden])) {
+	grid-template-rows: auto auto auto 1fr;
+}
+
+#nldesign-settings
+	.thematiq-panel
+	.nldesign-option:has(> .thematiq-field-error:not([hidden]))
+	> .settings-hint {
+	grid-row: 2 / -1;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-option > .thematiq-field-error {
+	grid-column: 2;
+	grid-row: 3;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-panel__fact-label {
@@ -2597,11 +2653,46 @@ html[data-thematiq-open-panel]
 	line-height: 1.6 !important;
 }
 
+/* Columns of at least 280px: wide enough for the name's placeholder and for
+   Choose logo with the file name beside it. Top-aligned, not the shared row's
+   flex-end; the name takes its own row so the two colours sit side by side. */
 #nldesign-settings .thematiq-own-sets-panel .nldesign-brand-form .nldesign-fields {
 	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
 	gap: 16px;
+	align-items: start;
 	margin: 0;
+}
+
+#nldesign-settings
+	.thematiq-own-sets-panel
+	.nldesign-brand-form
+	.nldesign-fields
+	> .nldesign-field:first-child {
+	grid-column: 1 / -1;
+}
+
+#nldesign-settings
+	.thematiq-own-sets-panel
+	.nldesign-brand-form
+	.nldesign-file-pick {
+	flex-wrap: wrap;
+}
+
+#nldesign-settings
+	.thematiq-own-sets-panel
+	.nldesign-brand-form
+	.nldesign-file-pick
+	.button {
+	flex: none;
+	white-space: nowrap;
+}
+
+#nldesign-settings
+	.thematiq-own-sets-panel
+	.nldesign-brand-form
+	.nldesign-file-pick__name {
+	max-width: 100%;
 }
 
 #nldesign-settings

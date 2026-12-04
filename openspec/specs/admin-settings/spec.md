@@ -149,7 +149,7 @@ The settings panel MUST include a checkbox to toggle the hide slogan feature.
 
 #### Scenario: Checkbox label text and accessibility
 - GIVEN the settings panel renders
-- THEN the checkbox label MUST read "Hide Nextcloud slogan/payoff on login page" (localized via `$l->t()`)
+- THEN the checkbox label MUST read "Hide the Nextcloud slogan on the login page" (localized via `$l->t()`)
 - AND the label MUST have `for="nldesign-hide-slogan"` to associate with the input
 - AND this MUST satisfy WCAG AA SC 1.3.1 (Info and Relationships)
 
@@ -768,7 +768,7 @@ Boards: TqLayout.
 - Token set dropdown populated from `TokenSetService::getAvailableTokenSets()` with `<option>` elements using `id` as value, `name` as display text, and `data-design-system` attribute (`templates/settings/admin.php` lines 27-36)
 - Token set selection saves via JS `POST /apps/nldesign/settings/tokenset` (`js/admin.js`)
 - Live preview box with `.nldesign-preview-box`, preview header bar, primary and secondary buttons (`templates/settings/admin.php` lines 63-72)
-- Hide slogan checkbox with id `nldesign-hide-slogan`, checked state from `$_['hideSlogan']`, label text "Hide Nextcloud slogan/payoff on login page" (`templates/settings/admin.php` lines 39-49)
+- Hide slogan checkbox with id `nldesign-hide-slogan`, checked state from `$_['hideSlogan']`, label text "Hide the Nextcloud slogan on the login page" (`templates/settings/admin.php` lines 39-49)
 - Show menu labels checkbox with id `nldesign-show-menu-labels`, checked state from `$_['showMenuLabels']`, label text "Show text labels in app menu (hide icons)" (`templates/settings/admin.php` lines 51-61)
 - Documentation link per design system (`documentation_url` in `design-systems.json`, `Admin::getForm()`), rendered from `documentationUrl` and kept in step with the dropdown by `js/admin.js` `updateDocumentationLink()`, with `target="_blank"` and `rel="noopener noreferrer"`
 - External link to `https://nldesignsystem.nl/` with arrow indicator (`templates/settings/admin.php` lines 80-82)
