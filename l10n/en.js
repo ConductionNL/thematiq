@@ -18,7 +18,8 @@ OC.L10N.register(
         "_{shown} of %n group. Groups already linked are not listed._::_{shown} of %n groups. Groups already linked are not listed._": ["{shown} of %n group. Groups already linked are not listed.","{shown} of %n groups. Groups already linked are not listed."],
         "_{name} does not set %n token the design system reads. It falls back to the Rijkshuisstijl:_::_{name} does not set %n tokens the design system reads. They fall back to the Rijkshuisstijl:_": ["{name} does not set %n token the design system reads. It falls back to the Rijkshuisstijl:","{name} does not set %n tokens the design system reads. They fall back to the Rijkshuisstijl:"],
         "_%n approved typeface_::_%n approved typefaces_": ["%n approved typeface","%n approved typefaces"],
-        "_%n warning_::_%n warnings_": ["%n warning","%n warnings"]
+        "_%n warning_::_%n warnings_": ["%n warning","%n warnings"],
+        "_{shown} of %n house style_::_{shown} of %n house styles_": ["{shown} of %n house style","{shown} of %n house styles"]
     },
     "nplurals=2; plural=(n != 1);"
 )

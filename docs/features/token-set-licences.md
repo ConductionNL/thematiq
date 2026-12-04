@@ -10,7 +10,7 @@ Thematiq ships each of these sets with its licence text. A set whose licence lim
 
 ## Read the licence
 
-Open Settings > Administration > Theming and find **House styles of other organisations**, under the token set dropdown. Each restricted set has its own row. Open a row to see:
+Open Settings > Administration > Theming and find the card **House styles of other organisations** on the General tab, under the Token sets table. Each restricted set has its own row with its status: **Not confirmed** or **Confirmed**. The list scrolls inside the card; type part of a name in **Search house styles** to find a set. Open a row to see:
 
 - who the house style belongs to
 - the package and version the set was made from

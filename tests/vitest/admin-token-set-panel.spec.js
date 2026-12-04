@@ -80,7 +80,7 @@ const PAGE = `
 	<div id="nldesign-settings">
 		<select id="nldesign-token-set-select"><option value="zuiddrecht" selected>Gemeente Zuiddrecht</option><option value="utrecht">Gemeente Utrecht</option></select>
 		<a href="#set/zuiddrecht" id="row-link">Gemeente Zuiddrecht</a>
-		<div class="nldesign-set-licences" id="nldesign-set-licences"><h3>House styles of other organisations</h3></div>
+		<section class="thematiq-card nldesign-set-licences" id="nldesign-set-licences" aria-labelledby="nldesign-set-licences-title"><h2 id="nldesign-set-licences-title" class="thematiq-card__title">House styles of other organisations</h2></section>
 		${PANEL}
 	</div>
 `
