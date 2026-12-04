@@ -191,6 +191,10 @@
 				headers: { requesttoken: window.OC.requestToken },
 			})
 			.then(function (response) {
+				// An error answer leaves groups unknown, not "no group uses it".
+				if (!response.ok) {
+					throw new Error('HTTP ' + response.status)
+				}
 				return response.json()
 			})
 			.then(function (data) {

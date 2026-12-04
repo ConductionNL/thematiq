@@ -48,7 +48,7 @@ describe('Last change of the groups panel', () => {
 			requestToken: 'token',
 		}
 		window.fetch = vi.fn(() =>
-			Promise.resolve({ json: () => Promise.resolve({ entries }) }),
+			Promise.resolve({ ok: true, json: () => Promise.resolve({ entries }) }),
 		)
 		document.body.innerHTML = PAGE
 		window.history.replaceState(null, '', window.location.pathname)
@@ -142,7 +142,10 @@ describe('Last change of the groups panel', () => {
 			() =>
 				new Promise((resolve) => {
 					answers.push((list) =>
-						resolve({ json: () => Promise.resolve({ entries: list }) }),
+						resolve({
+							ok: true,
+							json: () => Promise.resolve({ entries: list }),
+						}),
 					)
 				}),
 		)
@@ -153,5 +156,36 @@ describe('Last change of the groups panel', () => {
 		answers[0]([{ action: 'group_theming_changed', ts: 'bad', actor: 'old' }])
 		await vi.runAllTimersAsync()
 		expect(card()).toBe('Group themes changed by new.')
+	})
+
+	it('leaves the card as it was when the log answers with an error', async () => {
+		const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+		entries = [{ action: 'group_theming_changed', ts: 'bad', actor: 'admin' }]
+		openGroups()
+		await vi.runAllTimersAsync()
+		expect(card()).toBe('Group themes changed by admin.')
+		window.fetch = vi.fn(() =>
+			Promise.resolve({
+				ok: false,
+				status: 500,
+				json: () =>
+					Promise.resolve({
+						entries: [
+							{
+								action: 'group_theming_changed',
+								ts: 'bad',
+								actor: 'x',
+							},
+						],
+					}),
+			}),
+		)
+		document.dispatchEvent(new CustomEvent('thematiq:group-theming-saved'))
+		await vi.runAllTimersAsync()
+		expect(card()).toBe('Group themes changed by admin.')
+		expect(error).toHaveBeenCalledWith(
+			'Error loading the last group theme change:',
+			new Error('HTTP 500'),
+		)
 	})
 })

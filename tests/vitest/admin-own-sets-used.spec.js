@@ -11,7 +11,16 @@
  * @spec openspec/changes/admin-pages-as-the-tq-boards/specs/admin-settings/spec.md
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+	afterAll,
+	afterEach,
+	beforeAll,
+	beforeEach,
+	describe,
+	expect,
+	it,
+	vi,
+} from 'vitest'
 
 const PAGE = `
 	<section id="thematiq-page-header">
@@ -50,6 +59,7 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
 
 describe('Used column of the own sets', () => {
 	let added = []
+	let status = 200
 
 	beforeEach(async () => {
 		window.t = (app, text, vars) =>
@@ -63,7 +73,14 @@ describe('Used column of the own sets', () => {
 			requestToken: 'token',
 		}
 		window.fetch = vi.fn(() =>
-			Promise.resolve({ json: () => Promise.resolve(GROUP_THEMING) }),
+			Promise.resolve({
+				ok: status === 200,
+				status,
+				json: () =>
+					Promise.resolve(
+						status === 200 ? GROUP_THEMING : { message: 'Error' },
+					),
+			}),
 		)
 		document.body.innerHTML = PAGE
 		window.history.replaceState(null, '', window.location.pathname)
@@ -148,7 +165,7 @@ describe('Used column of the own sets', () => {
 			() =>
 				new Promise((resolve) => {
 					answers.push((data) =>
-						resolve({ json: () => Promise.resolve(data) }),
+						resolve({ ok: true, json: () => Promise.resolve(data) }),
 					)
 				}),
 		)
@@ -167,5 +184,31 @@ describe('Used column of the own sets', () => {
 		answers[0]({ mapping: [{ group: 'old', tokenSet: 'custom-c' }] })
 		await flush()
 		expect(used('custom-c')).toBe('Not used')
+	})
+
+	describe.each([403, 500])('when group-theming answers %i', (code) => {
+		let error
+
+		// Before the outer beforeEach, which opens the panel.
+		beforeAll(() => {
+			status = code
+			error = vi.spyOn(console, 'error').mockImplementation(() => {})
+		})
+
+		afterAll(() => {
+			status = 200
+		})
+
+		it('marks no set "Not used"', async () => {
+			await flush()
+			send('thematiq:scheduled-switches', { switches: [] })
+			expect(used('custom-a')).toBe('Active')
+			expect(used('custom-b')).toBe('')
+			expect(used('custom-c')).toBe('')
+			expect(error).toHaveBeenCalledWith(
+				'Error loading group mappings:',
+				new Error('HTTP ' + code),
+			)
+		})
 	})
 })
