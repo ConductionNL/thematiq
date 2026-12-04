@@ -1215,3 +1215,24 @@ body:not(#body-login) {
 :root #launchpad-app .lp-section-heading .lp-section-heading__link {
 	font-weight: 600;
 }
+
+/* 9c. The next action in a table row (board rijkshuisstijl/LpTeamLead,
+   "Termijnen in gevaar", measured 4 Dec 2026 08:57 in run 47302080112): the
+   set's buttons drew it lintblauw-edged with white words on the white
+   cell, so the column read as four empty boxes. The board writes the step
+   as a bold 14px lintblauw link, no edge and no ground. */
+:root body:not(#x):not(#y) .cn-cell-renderer__next-action.button-vue,
+:root body:not(#x):not(#y) .cn-cell-renderer__next-action.button-vue :is(.button-vue__wrapper, .button-vue__text) {
+	color: var(--nldesign-color-primary) !important;
+}
+
+:root body:not(#x):not(#y) .cn-cell-renderer__next-action.button-vue {
+	border-color: transparent !important;
+	background: transparent !important;
+	font-size: 14px !important;
+	font-weight: 700 !important;
+}
+
+:root body:not(#x):not(#y) .cn-cell-renderer__next-action.button-vue:hover {
+	text-decoration: underline;
+}
