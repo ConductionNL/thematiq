@@ -2432,7 +2432,10 @@
 		"layout": {
 			"workplace_layout": "light",
 			"brand_stripe": true,
-			"navigation_active_style": "soft"
+			"navigation_width": 264,
+			"navigation_active_style": "soft",
+			"header_style": "workplace",
+			"workplace_bar_logo": "wordmark"
 		},
 		"login": {
 			"title": {
