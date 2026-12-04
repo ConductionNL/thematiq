@@ -450,6 +450,10 @@ body:not(#body-login) {
 body .cn-look-board {
 	--cn-board-control-radius: 4px;
 	--cn-board-card-radius: 8px;
+	/* The company tile beside the name (kvk/DqCompany): the orange building
+	   on the light petrol, CnDetailPage `headerTile`. */
+	--cn-detail-header-tile-background: var(--kvk-basis-color-accent-1-bg-subtle);
+	--cn-detail-header-tile-color: var(--kvk-basis-color-highlight-border-default);
 }
 
 /* THE DETAIL HEADER (boards kvk/DqCaseSoleProprietorship, kvk/DqCaseAnnualAccounts,
@@ -489,6 +493,24 @@ body .cn-look-board {
 	/* !important: the NL Design heading rule (systems/nldesign/element-overrides.css)
 	   paints every h1-h6 in the surface text colour with !important. */
 	color: var(--kvk-basis-heading-color) !important;
+}
+
+/* A late case's header draws its top line red (kvk/DqCaseAnnualAccounts,
+   #bc3f38): the record page marks the header with the state `late`
+   (CnDetailPage `headerStateWhen`, nextcloud-vue detail-header-line-tile-state). */
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board.cn-detail-page__header--state-late {
+	border-top-color: var(--kvk-basis-color-negative-border-default);
+}
+
+/* With the company tile, the pills and the meta line above the name start
+   where the name does, beside the tile (kvk/DqCompany: 64px tile, 18px gap). */
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board.cn-detail-page__header--with-tile
+	> .cn-detail-page__header-row2 {
+	margin-inline-start: 82px;
 }
 
 /* THE PINNED APPS as text tabs (board kvk/Header): the app's name, no icon
