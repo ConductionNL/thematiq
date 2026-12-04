@@ -49,14 +49,16 @@ const rules = [...overrides.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+?)
 const isLogin = (rule) => /body#body-login|body\.guest/.test(rule.selector)
 const isDark = (rule) => /data-theme-dark|data-themes\*='dark'|:not\(\[data-theme-light\]\)/.test(rule.selector)
 const isLogoBox = (rule) => rule.selector.includes('#header.header-guest .logo')
+/** A rule that sets an NL Design token (the lint scopes), as opposed to the login board's layout rules. */
+const setsNldesign = (rule) => /--nldesign-[\w-]+\s*:/.test(rule.body)
 
 describe('the Rijkshuisstijl override layer', () => {
 	const root = rules.find((rule) => rule.selector === ':root')
 	const light = declarations(root.body)
 	const darkScopes = rules.filter((rule) => isDark(rule) && !isLogin(rule))
 	const dark = declarations(darkScopes.map((rule) => rule.body).join('\n'))
-	const loginLight = rules.filter((rule) => isLogin(rule) && !isDark(rule) && !isLogoBox(rule))
-	const loginDark = rules.filter((rule) => isLogin(rule) && isDark(rule))
+	const loginLight = rules.filter((rule) => isLogin(rule) && !isDark(rule) && !isLogoBox(rule) && setsNldesign(rule))
+	const loginDark = rules.filter((rule) => isLogin(rule) && isDark(rule) && setsNldesign(rule))
 
 	it('draws every colour from a step of the set\'s own ramps', () => {
 		const colours = [...overrides.matchAll(/#[0-9a-f]{6}\b/gi)].map((m) => m[0].toLowerCase())
@@ -190,6 +192,26 @@ describe('the Rijkshuisstijl override layer', () => {
 		expect(declarations(loginDark[0].body)).toEqual(declarations(loginDark[1].body))
 		// The dark wit on the dark lint: the map stays legible.
 		expect(contrast(dark['--nldesign-color-primary-text'], ramp.get('--rijkshuisstijl-color-dark-lintblauw-500'))).toBeGreaterThanOrEqual(4.5)
+	})
+
+	it('draws the SignIn board on the light workplace: lint and caption in one grid, a flat square panel, no colour of its own', () => {
+		const vars = rules.find((rule) => rule.selector === ':root body#body-login')
+		expect(vars.body).toContain('--thematiq-login-brand-color: var(--nldesign-color-primary)')
+		expect(vars.body).toContain('--thematiq-login-aside-ground: var(--rijkshuisstijl-color-cool-grey-100)')
+		expect(vars.body).toContain('--thematiq-login-aside-radius: 0')
+		expect(vars.body).toContain('--thematiq-login-feature-radius: 0')
+		const grid = rules.find((rule) => rule.selector === ':root body#body-login #header.header-guest[data-thematiq-login-brand]')
+		expect(grid.body).toContain('grid-template-columns: 1fr var(--nldesign-size-lint) 1fr')
+		expect(grid.body).toContain("grid-template-areas: '. image .' '. image caption'")
+		const caption = rules.find((rule) => rule.selector.endsWith('.thematiq-login-brand'))
+		expect(caption.body).toContain('grid-area: caption')
+		const board = rules.filter((rule) => /thematiq-login|data-thematiq-login/.test(rule.selector) || /--thematiq-login/.test(rule.body))
+		expect(board.length).toBeGreaterThan(5)
+		for (const rule of board) {
+			expect(rule.body).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(/i)
+		}
+		const darkGround = rules.filter((rule) => isLogin(rule) && isDark(rule) && rule.body.includes('--thematiq-login-aside-ground'))
+		expect(darkGround).toHaveLength(2)
 	})
 
 	it('has notes on its reference page', () => {

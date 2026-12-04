@@ -275,6 +275,38 @@ class LoginCopyServiceTest extends TestCase {
 	}//end testKvkShipsTheSignInBoardsCopy()
 
 	/**
+	 * The Rijkshuisstijl set ships the Rijk's own login words, nothing of one
+	 * ministry; a demo's override adds the organisation's name and tagline,
+	 * which resolve as the brand caption.
+	 *
+	 * @spec openspec/changes/login-brand-caption/specs/workplace-layout/spec.md
+	 *
+	 * @return void
+	 */
+	public function testRijkshuisstijlShipsTheRijksWordsAndAnOverrideAddsTheBrand(): void {
+		$manifest = json_decode((string)file_get_contents(__DIR__ . '/../../../token-sets.json'), true);
+		$entry = array_values(array_filter($manifest, fn (array $set) => $set['id'] === 'rijkshuisstijl'))[0];
+		$this->assertSame(expected: 'light', actual: $entry['layout']['workplace_layout']);
+		$this->assertArrayNotHasKey(key: 'brand_name', array: $entry['login']);
+		$this->assertArrayNotHasKey(key: 'aside', array: $entry['login']);
+
+		$this->configure(
+			login: $entry['login'],
+			override: (string)json_encode(
+				[
+					'brand_name' => 'Ministerie van Voorbeeldzaken',
+					'brand_tagline' => ['nl' => 'werkplek voor beleid en wetgeving', 'en' => 'workplace for policy'],
+				]
+			)
+		);
+		$copy = $this->service()->resolveCopy(tokenSet: 'rijkshuisstijl', language: 'nl');
+
+		$this->assertSame(expected: 'Inloggen met je werkaccount', actual: $copy['ssoLabel']);
+		$this->assertSame(expected: 'Ministerie van Voorbeeldzaken', actual: $copy['brandName']);
+		$this->assertSame(expected: 'werkplek voor beleid en wetgeving', actual: $copy['brandTagline']);
+	}//end testRijkshuisstijlShipsTheRijksWordsAndAnOverrideAddsTheBrand()
+
+	/**
 	 * Remember me's default takes `on` or `off` only (the kvk set's `off` is pinned above); anything else is left out.
 	 *
 	 * @spec openspec/changes/login-aside-board-details/specs/workplace-layout/spec.md

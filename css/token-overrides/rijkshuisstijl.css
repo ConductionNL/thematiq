@@ -221,7 +221,7 @@
 }
 
 /* 6. THE LOGIN PAGE OF THE WORKPLACE (board rijkshuisstijl/SignIn, light
-   workplace layout with an aside; openspec/changes/rijkshuisstijl-login-board).
+   workplace layout with an aside; openspec/changes/login-brand-caption).
    The form column starts at the window top, so the lint hangs from it as the
    Logo component draws it: the ribbon centred over the column in a
    1fr 48px 1fr grid, the brand caption (the login copy's brand_name and
