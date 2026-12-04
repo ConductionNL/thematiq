@@ -24,7 +24,12 @@ Action vocabulary (closed; extending it requires a spec change): `token_set_chan
 `toggle_changed`, `overrides_written`, `overrides_imported`, `app_exclusions_changed`,
 `custom_set_uploaded`, `custom_set_deleted`, `theming_sync_applied`, `config_imported`
 (reserved for change `theme-config-portability`), `preview_published` (reserved for change
-`theme-preview-workflow`).
+`theme-preview-workflow`), `theming_sync_reset` (the Nextcloud theme reset), `custom_css_written`
+and `custom_css_rejected` (custom-css-freeform). A configuration import through the settings page,
+through `occ thematiq:config:import` or from a deployment package is logged as `config_imported`.
+Every action the code logs MUST be in the vocabulary, checked by
+tests/Unit/Service/ThemingAuditVocabularyTest.php, and the admin panel MUST show a translated label
+for each of them.
 
 @e2e exclude audit-record content — what an entry records (actor, old and new value, append-only ordering) is state written behind the request; a browser sees the panel table, not whether the underlying entry is append-only; proven by tests/Unit/Service/ThemingAuditServiceTest.php.
 

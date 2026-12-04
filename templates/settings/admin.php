@@ -33,6 +33,8 @@ script('thematiq', 'lib/layerSwap');
 // functions the panel renders each entry with. A module of its own so they can
 // be unit-tested; admin.js falls back to raw values when it is absent.
 script('thematiq', 'lib/auditFormat');
+// The error state of a form field, its reason under it (window.ThematiqFieldError).
+script('thematiq', 'lib/fieldError');
 // The simple brand form (window.NldesignBrandForm, on window.NldesignTokenConverter): the preview
 // derives the set from two colours exactly as BrandFormService stores it.
 script('thematiq', 'lib/tokenConverter');
@@ -1472,7 +1474,7 @@ if ($_['mockUi'] === true) {
 							<th scope="col"><?php p($l->t('From')); ?></th>
 							<th scope="col"><?php p($l->t('To')); ?></th>
 							<th scope="col"><?php p($l->t('Changed')); ?></th>
-							<th scope="col"><?php p($l->t('Version')); ?></th>
+							<th scope="col" data-column-controls="off"><?php p($l->t('Restore')); ?></th>
 						</tr>
 					</thead>
 					<tbody id="nldesign-audit-table-body">

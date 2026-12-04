@@ -114,9 +114,15 @@ class ThemingAuditService implements ThemingAuditServiceInterface {
 	 * `setup_completed` and `setup_skipped` added by change `first-time-setup`
 	 * (an administrator applied the first-time setup, or skipped it).
 	 *
+	 * `custom_css_written`, `custom_css_rejected` (custom-css-freeform) and
+	 * `theming_sync_reset` (the Nextcloud theme reset) were logged before they
+	 * were listed here, so their entries were dropped (#2576).
+	 *
+	 * Public so ThemingAuditVocabularyTest can check every call site against it.
+	 *
 	 * @var array<int, string>
 	 */
-	private const VOCABULARY = [
+	public const VOCABULARY = [
 		'token_set_changed',
 		'toggle_changed',
 		'overrides_written',
@@ -125,6 +131,7 @@ class ThemingAuditService implements ThemingAuditServiceInterface {
 		'custom_set_uploaded',
 		'custom_set_deleted',
 		'theming_sync_applied',
+		'theming_sync_reset',
 		'config_imported',
 		'preview_published',
 		'group_theming_changed',
@@ -137,7 +144,18 @@ class ThemingAuditService implements ThemingAuditServiceInterface {
 		'restricted_set_confirmation_withdrawn',
 		'setup_completed',
 		'setup_skipped',
+		'custom_css_written',
+		'custom_css_rejected',
 	];
+
+	/**
+	 * Actions that record a refused write: nothing changed, so no version is
+	 * kept. A version would only push a real one out of the cap and offer a
+	 * restore that changes nothing.
+	 *
+	 * @var array<int, string>
+	 */
+	private const NO_VERSION = ['custom_css_rejected'];
 
 	/**
 	 * Context keys that are never copied verbatim into the persisted entry —
@@ -227,7 +245,8 @@ class ThemingAuditService implements ThemingAuditServiceInterface {
 	 * Keep the configuration this change produced, so the entry can be
 	 * restored later. A capture that fails leaves the entry without a
 	 * versionId and never blocks it (openspec/specs/theme-versions/spec.md).
-	 * A versionId the context carried is never kept.
+	 * A versionId the context carried is never kept, and a refused write
+	 * (NO_VERSION) keeps no version.
 	 *
 	 * @param array<string, mixed> $entry The built entry.
 	 * @param string $action The audited action.
@@ -236,6 +255,10 @@ class ThemingAuditService implements ThemingAuditServiceInterface {
 	 */
 	private function withVersion(array $entry, string $action): array {
 		unset($entry['versionId']);
+		if (in_array($action, self::NO_VERSION, true) === true) {
+			return $entry;
+		}
+
 		try {
 			$versionId = $this->versionService->capture(auditAction: $action, actor: (string)$entry['actor']);
 			if ($versionId !== null) {

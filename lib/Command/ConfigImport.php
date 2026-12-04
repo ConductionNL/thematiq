@@ -20,6 +20,9 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Command;
 
+use OCA\Thematiq\Kernel\Contracts\ConfigBundleServiceInterface;
+use OCA\Thematiq\Kernel\Contracts\ThemingAuditServiceInterface;
+use OCA\Thematiq\Service\BrandingPackageService;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
@@ -43,6 +46,21 @@ use Throwable;
  * @spec openspec/specs/config-portability/spec.md
  */
 class ConfigImport extends ConfigBundleCommand {
+
+	/**
+	 * Constructor.
+	 *
+	 * @param ConfigBundleServiceInterface $service The configuration bundle service.
+	 * @param BrandingPackageService $packages The branding package service.
+	 * @param ThemingAuditServiceInterface $audit Logs an applied import, as the settings page does.
+	 */
+	public function __construct(
+		ConfigBundleServiceInterface $service,
+		BrandingPackageService $packages,
+		private readonly ThemingAuditServiceInterface $audit,
+	) {
+		parent::__construct(service: $service, packages: $packages);
+	}//end __construct()
 
 	/**
 	 * Configure the command name, description, arguments and options.
@@ -120,9 +138,32 @@ class ConfigImport extends ConfigBundleCommand {
 		}
 
 		$this->printSections(output: $output, result: $result);
+		if (($result['applied'] ?? false) === true) {
+			$this->audit->log(action: 'config_imported', context: $this->auditContext(result: $result));
+		}
 
 		return Command::SUCCESS;
 	}//end report()
+
+	/**
+	 * The audit context of an applied import: the sections, and a package's revision and hash.
+	 *
+	 * @param array<string, mixed> $result The import result.
+	 *
+	 * @return array<string, mixed> The context.
+	 *
+	 * @spec openspec/specs/theming-audit/spec.md#requirement-complete-call-site-coverage
+	 */
+	private function auditContext(array $result): array {
+		$context = ['source' => 'occ', 'sections' => ($result['sections'] ?? [])];
+		foreach (['revision', 'hash'] as $key) {
+			if (isset($result[$key]) === true) {
+				$context[$key] = $result[$key];
+			}
+		}
+
+		return $context;
+	}//end auditContext()
 
 	/**
 	 * Import a package (directory or ZIP) or a bare bundle file.

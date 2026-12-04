@@ -140,7 +140,10 @@ class ScheduledSwitchService {
 	 */
 	private function assertMayPlan(string $tokenSet): void {
 		if ($this->targets->tokenSets->isValidTokenSet(tokenSetId: $tokenSet) === false) {
-			throw new ScheduledSwitchException(message: str_replace('{set}', $tokenSet, $this->l10n->t('The token set {set} does not exist.')));
+			throw new ScheduledSwitchException(
+				message: str_replace('{set}', $tokenSet, $this->l10n->t('The token set {set} does not exist.')),
+				field: 'tokenSet'
+			);
 		}
 
 		// A restricted set nobody confirmed is refused here too; the controller answers 403.
@@ -153,8 +156,25 @@ class ScheduledSwitchService {
 	 * @return PlannedSwitches The list.
 	 */
 	private function plannedSwitches(): PlannedSwitches {
-		return new PlannedSwitches(store: $this->store, l10n: $this->l10n);
+		return new PlannedSwitches(store: $this->store, l10n: $this->l10n, setName: $this->tokenSetName(...));
 	}//end plannedSwitches()
+
+	/**
+	 * A token set's display name, for a refusal that names it.
+	 *
+	 * @param string $tokenSet The set id.
+	 *
+	 * @return string The name, or the id when the set is not listed.
+	 */
+	private function tokenSetName(string $tokenSet): string {
+		foreach ($this->targets->tokenSets->getAvailableTokenSets() as $entry) {
+			if ($entry['id'] === $tokenSet && ($entry['name'] ?? '') !== '') {
+				return $entry['name'];
+			}
+		}
+
+		return $tokenSet;
+	}//end tokenSetName()
 
 	/**
 	 * The stored entry of a new plan.
