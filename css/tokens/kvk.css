@@ -1356,4 +1356,24 @@
 	--nldesign-website-signin-note-padding: 16px;
 	--nldesign-website-signin-note-font-size: 14px;
 	--nldesign-website-signin-note-font-weight: 300;
+	/* The header (board kvk/PtHeader): a 36px grey utility line with its
+	 * tools at the right 24px apart, a 72px logo row with the 96x26 logo,
+	 * a #bebebe rule and "Mijn KVK" as an 18px label, a 52px tab bar in
+	 * 16px with the first tab on the content edge and the tab on screen in
+	 * petrol bold. */
+	--nldesign-website-utility-background-color: #efefef;
+	--nldesign-website-utility-gap: 24px;
+	--nldesign-website-utility-justify: flex-end;
+	--nldesign-website-masthead-height: 72px;
+	--nldesign-website-logo-width: 96px;
+	--nldesign-website-logo-height: 26px;
+	--nldesign-website-lockup-gap: 20px;
+	--nldesign-website-lockup-rule-height: 28px;
+	--nldesign-website-lockup-rule-color: #bebebe;
+	--nldesign-website-lockup-font-size: 18px;
+	--nldesign-website-nav-font-size: 16px;
+	--nldesign-website-nav-font-weight: 400;
+	--nldesign-website-nav-padding-block: 14px;
+	--nldesign-website-nav-first-padding-inline-start: 0px;
+	--nldesign-website-nav-current-text-color: #00526e;
 }
