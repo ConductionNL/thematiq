@@ -629,3 +629,19 @@ describe('zuiddrecht: an app tile is a tile like its launcher tiles (board LpDep
 		expect(found).toEqual({ width: '100%', height: '100%', 'aspect-ratio': 'auto' })
 	})
 })
+
+describe('zuiddrecht: square people initials and status marks (board LpDepartment)', () => {
+	it('draws a people list\'s initials badge and status dot with radius 0', () => {
+		let found = null
+		postcss.parse(read('css/token-overrides/zuiddrecht.css')).walkRules((rule) => {
+			if (rule.selector.includes('.cn-people-widget__list-initials')) {
+				found = rule
+			}
+		})
+		expect(found).not.toBeNull()
+		expect(found.selector).toContain('.cn-people-widget__status--dot::before')
+		const radius = []
+		found.walkDecls('border-radius', (decl) => radius.push(decl.value))
+		expect(radius).toEqual(['0'])
+	})
+})
