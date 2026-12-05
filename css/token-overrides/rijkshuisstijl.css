@@ -1245,3 +1245,24 @@ body:not(#body-login) {
 :root body:not(#x):not(#y) .cn-cell-renderer__next-action.button-vue:hover {
 	text-decoration: underline;
 }
+
+/* 10. THE CASE PAGE'S SECTION CARDS (board rijkshuisstijl/DqNota, measured
+   4 Dec 2026 13:00 in workspace-demo run 47335266243). Dossiq draws a case
+   type's overview sections (Gevraagd besluit, Kerngegevens, Kern van de
+   nota) as cards with 12px corners and a 15px semibold grey title. The board
+   draws them as the source's card, as the start pages' widget cards of
+   section 9: square, a 1px cool-grey hairline, padded 20px 24px, the title
+   24px bold in lintblauw at 1.25. Only this set loads the rule. */
+:root :is(#content, #content-vue) .case-overview-sections .case-overview-sections__card {
+	padding: 20px 24px !important;
+	border-color: var(--rijkshuisstijl-color-cool-grey-300) !important;
+	border-radius: 0 !important;
+	gap: 14px !important;
+}
+
+:root :is(#content, #content-vue) .case-overview-sections .case-overview-sections__head h3 {
+	color: var(--nldesign-color-primary) !important;
+	font-size: 24px !important;
+	font-weight: 700 !important;
+	line-height: 1.25 !important;
+}

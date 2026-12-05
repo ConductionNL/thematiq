@@ -287,6 +287,18 @@ describe('the Rijkshuisstijl override layer', () => {
 		expect(title.body).toContain('color: var(--nldesign-color-primary) !important')
 	})
 
+	it('draws the case overview section cards as the start page cards: square, hairline, 24px lintblauw titles', () => {
+		const card = rules.find((rule) => rule.selector.endsWith('.case-overview-sections .case-overview-sections__card'))
+		expect(card.body).toContain('border-radius: 0 !important')
+		expect(card.body).toContain('border-color: var(--rijkshuisstijl-color-cool-grey-300) !important')
+		const title = rules.find((rule) => rule.selector.endsWith('.case-overview-sections__head h3'))
+		expect(title.body).toContain('font-size: 24px !important')
+		expect(title.body).toContain('color: var(--nldesign-color-primary) !important')
+		for (const rule of [card, title]) {
+			expect(rule.body, rule.selector).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(/i)
+		}
+	})
+
 	it('has notes on its reference page', () => {
 		expect(read('docs/reference/token-set-notes/rijkshuisstijl.md')).toContain(
 			'## How the Rijkshuisstijl colours map onto Nextcloud',
