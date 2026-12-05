@@ -1505,3 +1505,66 @@ body:not(#body-login) {
 	padding: 24px 0 12px !important;
 	border-bottom: 1px solid var(--rijkshuisstijl-color-cool-grey-300) !important;
 }
+
+/* 17. THE START PAGE'S LISTS, LINK CARDS AND NEWS CARDS (board
+   rijkshuisstijl/LpToday, measured 5 Dec 2026 12:35 in workspace-demo run
+   47518830044). The board closes every list card's title with the source's
+   ruled list: a hairline above every row, so one under the title, 4px below
+   the title row ("Vandaag eerst", "Agenda"; live rules only between rows).
+   The quick links and the "Werkwijzen" cards write their label 16px
+   semibold at 24px with a 14px cool-grey 700 line under it (live 14 and
+   15px medium, 13px), the "nieuw" badge square 14px bold. The news cards are
+   framed by one hairline all round (live a 4px bottom bar), their category
+   a square white label 16px semibold. The team strip ("Directie Beleid")
+   titles its card 16px, not the 24px of a list card. Only this set loads
+   the rule. */
+:root #launchpad-app .attention-widget--list .attention-widget__list,
+:root #launchpad-app .calendar-widget__agenda--list {
+	margin-block-start: 4px;
+}
+
+:root #launchpad-app .attention-widget--list .attention-widget__item,
+:root #launchpad-app .calendar-widget__agenda--list .calendar-widget__agenda-row {
+	border-top: 1px solid var(--rijkshuisstijl-color-cool-grey-300) !important;
+}
+
+:root :is(#content, #content-vue) :is(.cn-links-widget__link--tile, .cn-links-widget__link--text-card) .cn-links-widget__label {
+	font-size: 16px !important;
+	font-weight: 600 !important;
+	line-height: 24px !important;
+}
+
+:root :is(#content, #content-vue) .cn-links-widget__link--text-card .cn-links-widget__description {
+	color: var(--rijkshuisstijl-color-cool-grey-700) !important;
+	font-size: 14px !important;
+}
+
+:root :is(#content, #content-vue) .cn-links-widget__link--text-card .cn-links-widget__badge {
+	border-radius: 0 !important;
+	font-size: 14px !important;
+}
+
+:root #launchpad-app .announcements-widget__card {
+	border-bottom-width: 1px !important;
+	border-color: var(--rijkshuisstijl-color-cool-grey-300) !important;
+}
+
+:root #launchpad-app .announcements-widget__card-chip {
+	padding: 2px 4px !important;
+	border-radius: 0 !important;
+	background: var(--color-main-background) !important;
+	color: var(--nldesign-color-text, var(--color-main-text)) !important;
+	font-size: 16px !important;
+	font-weight: 600 !important;
+	line-height: 1.25 !important;
+}
+
+:root #launchpad-app .announcements-widget__card-title {
+	font-weight: 600 !important;
+	line-height: 1.3 !important;
+}
+
+:root #app-content-vue .cn-widget-wrapper:has(.cn-people-widget--avatars) .cn-widget-wrapper__title {
+	font-size: 16px !important;
+	line-height: 1.25 !important;
+}
