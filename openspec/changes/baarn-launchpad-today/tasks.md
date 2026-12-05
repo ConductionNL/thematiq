@@ -6,6 +6,7 @@
 ## 2. Style
 - [x] 2.1 `css/token-overrides/baarn.css` section 7.
 - [x] 2.2 Square the welcome banner (was 12px) and the icon-only brand tiles (were 8px), run 47326751156.
+- [x] 2.3 The arms beside the Today and Start page title: `css/tokens/baarn.css` names the uploaded header logo in `--nldesign-emblem-url` (`var(--image-logoheader, none)`); launchpad's Today/Start header widget already asks for the emblem (`emblem: true`).
 
 ## 3. Tests
 - [x] 3.1 vitest `baarnTokenSet.spec.js`: the flat banner and the attention heading.
