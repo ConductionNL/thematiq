@@ -1581,6 +1581,34 @@ html {
 	font-weight: 500 !important;
 }
 
+/* The page's text buttons beside the title as board DqCases draws Kolommen
+ * and Exporteren (.f-btn-3): 40px, 16px in, square corners, no edge, the
+ * ground behind them, blue 15px medium words beside their icon. Only a
+ * header button a page declares as tertiary takes it. */
+:is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-index-page__header-buttons .button-vue--tertiary {
+	--nldesign-component-button-border-radius: 0;
+	--nldesign-component-button-font-weight: 500;
+	height: 40px;
+	min-height: 40px;
+	padding: 0 16px;
+	border: 0 !important;
+	border-radius: 0 !important;
+	background: var(--frankendesk-ground) !important;
+	color: var(--frankendesk-workplace-link) !important;
+	font-size: 15px;
+	font-weight: 500 !important;
+}
+
+#content
+	:is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board)
+	.cn-index-page__header-buttons
+	.button-vue--tertiary
+	:is(span, .button-vue__text) {
+	color: var(--frankendesk-workplace-link) !important;
+	font-size: 15px;
+	font-weight: 500 !important;
+}
+
 /* The person chip in a list (board DqCases' Behandelaar): the initials 11px
  * bold in blue on the soft blue (#e3e3fd), 8px before the name. The board look
  * sets 12px bold; the grey neutral chip keeps the library's. */
