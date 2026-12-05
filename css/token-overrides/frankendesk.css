@@ -1022,6 +1022,26 @@
 	border-top: 1px solid var(--frankendesk-workplace-hover);
 }
 
+/* A start page's table card as board LpTeamLead "Termijnen in gevaar" draws
+ * it (.f-card with overflow hidden): the head 18px 20px 12px, then a table
+ * with a head of its own from border to border, its cells carrying the 14px
+ * inset, and no padding under the last row. */
+#launchpad-app
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard:has(
+		> .cn-widget-wrapper__content .cn-widget-object-table thead:not(.cn-data-table__hidden-head) th
+	)
+	> .cn-widget-wrapper__header {
+	padding-bottom: 12px !important;
+}
+
+#launchpad-app
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	> .cn-widget-wrapper__content:has(.cn-widget-object-table thead:not(.cn-data-table__hidden-head) th) {
+	padding: 0 !important;
+}
+
 /* A start page's bar list as board LpTeamLead's .f-bar draws it: rows of
  * 14px text on an 8px pad, each under a 1px rule (the first one is the line
  * under the card's head), a 180px label column, a square 10px track on the
