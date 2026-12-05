@@ -1461,3 +1461,25 @@ body:not(#body-login) {
 ) {
 	border-radius: 0 !important;
 }
+
+/* 15. THE CASE PAGE'S HEAD AS THE SOURCE CARD (board rijkshuisstijl/DqNota,
+   measured 5 Dec 2026 in workspace-demo run 47505260067). nextcloud-vue's
+   board look writes a detail page's head on the ground, its title 28px bold
+   in the ink at 1.2. The board draws the head (chips, title, buttons and the
+   stage bars) inside a white square card with the cool-grey hairline, 24px
+   in, and writes the title as the source's page title, 30px bold lintblauw at
+   1.25, as the list pages of section 12. Only this set loads the rule. */
+:root :is(#content, #content-vue) .cn-look-board .cn-detail-page__header--board {
+	box-sizing: border-box;
+	padding: 24px !important;
+	border: 1px solid var(--rijkshuisstijl-color-cool-grey-300);
+	border-radius: 0;
+	background: var(--color-main-background);
+}
+
+:root :is(#content, #content-vue) .cn-look-board .cn-detail-page__header--board .cn-detail-page__title {
+	color: var(--nldesign-color-primary) !important;
+	font-size: 30px !important;
+	font-weight: 700 !important;
+	line-height: 1.25 !important;
+}
