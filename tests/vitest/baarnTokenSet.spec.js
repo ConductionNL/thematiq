@@ -810,3 +810,9 @@ describe('baarn: the Team files list of the LpDepartment board', () => {
 		}
 	})
 })
+
+describe('baarn people list initials (section 12)', () => {
+	it('fills the launchpad people list initials in the light grey with the ink', () => {
+		expect(read('css/token-overrides/baarn.css')).toMatch(/#launchpad-app \.cn-people-widget \{\s*--cn-people-list-initials-bg:\s*var\(--nl-color-grey-light\);\s*--cn-people-list-initials-fg:\s*var\(--baarn-color-ink\);/)
+	})
+})
