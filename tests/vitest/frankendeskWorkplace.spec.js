@@ -1355,3 +1355,18 @@ describe('the La Frankendesk square surfaces', () => {
 		expect(found).not.toHaveProperty('--border-radius-element')
 	})
 })
+
+describe('the La Frankendesk case page side column', () => {
+	it('runs 360px wide and titles its cards in the ink', () => {
+		const found = {}
+		CSS.walkRules((rule) => {
+			if (rule.selector === ':is(#content, #content-vue) .cn-look-board.cn-detail-page--with-side > .cn-detail-page__side') {
+				rule.walkDecls('flex', (decl) => { found.flex = decl.value })
+			}
+			if (rule.selector.includes('.cn-detail-page__side') && rule.selector.includes('.cn-widget-wrapper__title')) {
+				rule.walkDecls('color', (decl) => { found.title = decl.value })
+			}
+		})
+		expect(found).toEqual({ flex: '0 0 360px', title: 'var(--frankendesk-workplace-ink)' })
+	})
+})
