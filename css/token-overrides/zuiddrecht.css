@@ -145,6 +145,15 @@ body {
 	aspect-ratio: auto;
 }
 
+/* A people list's initials badge and status dot are square as every surface
+ * here (board LpDepartment "Collega's" and LpToday's people rows draw square
+ * 34px initials and square status marks; workspace-demo run 47522122834).
+ * The library draws both round (50%). */
+:root body .cn-people-widget .cn-people-widget__list-initials,
+:root body .cn-people-widget .cn-people-widget__status--dot::before {
+	border-radius: 0;
+}
+
 /* The captions: small capitals in grey. */
 #app-navigation-vue .app-navigation-caption__name,
 .app-navigation .app-navigation-caption__name {
