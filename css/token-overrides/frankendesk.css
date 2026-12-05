@@ -1186,6 +1186,14 @@
  * search field's magnifier and placeholder in the muted grey. */
 /* `#header:not(#x)` outranks css/header-hairline.css, which loads after the
  * set's sheet with the same selectors (36px, the light fill, 600). */
+/* Board Header draws no pin as the open one, also on the page of the app
+ * it names (Ruben, 5 Dec: board Header wins over AppMenu for the Dossiq
+ * entry). js/app-menu.js reads this and leaves `aria-current` off every
+ * pin; the rule below stays for a set that keeps the mark. */
+:root body:not(#body-login) #header .thematiq-app-pins {
+	--thematiq-pin-current: none;
+}
+
 :root body:not(#body-login) #header:not(#x) .thematiq-app-pins__pin[data-thematiq-pin] {
 	height: 40px;
 	border-radius: 0;
