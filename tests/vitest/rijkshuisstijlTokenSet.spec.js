@@ -310,6 +310,18 @@ describe('the Rijkshuisstijl override layer', () => {
 		}
 	})
 
+	it('draws the greeting line 20px regular and the case rows with the hairline on top', () => {
+		const line = rules.find((rule) => rule.selector.endsWith('.lp-title-widget .lp-title-widget__summary'))
+		expect(line.body).toContain('font-size: 20px !important')
+		expect(line.body).toContain('font-weight: 400 !important')
+		const row = rules.find((rule) => rule.selector.endsWith('.assigned-cases-widget .cn-status-list__item'))
+		expect(row.body).toContain('padding-block: 12px !important')
+		expect(row.body).toContain('border-top: 1px solid var(--rijkshuisstijl-color-cool-grey-300) !important')
+		for (const rule of [line, row]) {
+			expect(rule.body, rule.selector).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(/i)
+		}
+	})
+
 	it('has notes on its reference page', () => {
 		expect(read('docs/reference/token-set-notes/rijkshuisstijl.md')).toContain(
 			'## How the Rijkshuisstijl colours map onto Nextcloud',
