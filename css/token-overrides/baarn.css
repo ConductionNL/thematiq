@@ -98,9 +98,13 @@
 /* The plus itself: a header text rule with !important at two ids of
    strength kept it in the body grey after #2883 (run 47320450888 measured
    rgb(51, 51, 51)), so the colour goes on at that strength, as
-   rijkshuisstijl.css and kvk.css colour their buttons, and onto the svg. */
+   rijkshuisstijl.css and kvk.css colour their buttons, and onto the svg.
+   The svg's path too: theme.css colours `#header *` with !important, so the
+   path kept the header grey and its currentColor stroke drew the plus in it
+   (live 5 Dec, path rgb(51, 51, 51) under a blue svg). */
 :root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__button,
-:root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__button svg {
+:root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__button svg,
+:root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__button svg * {
 	color: var(--nldesign-color-primary-light-text) !important;
 }
 
@@ -621,9 +625,11 @@ body:not(#body-login) {
 
 /* Today's "More" is a button like every Baarn button, at 400 (the set's
    --nldesign-component-button-font-weight); the board look's toolbar handed
-   it 600 (run 47494320388). */
+   it 600 (run 47494320388). NcButton draws its label in .button-vue__text at
+   var(--font-weight-element, bold), so the trigger sets that too. */
 :root #launchpad-app .lp-more-menu__trigger {
 	--nldesign-component-button-font-weight: 400 !important;
+	--font-weight-element: 400 !important;
 	font-weight: 400 !important;
 }
 
