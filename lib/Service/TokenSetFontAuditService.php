@@ -225,11 +225,11 @@ class TokenSetFontAuditService {
 	 *
 	 * @param string $appPath The app root path.
 	 * @param array<string, mixed> $meta The set's manifest entry, naming its design system (`nldesign` when none).
-	 * @param string|null          $id   The set's id, whose own override stylesheet also counts; null for none.
+	 * @param string|null $id The set's id, whose own override stylesheet also counts; null for none.
 	 *
 	 * @return array<int, string> The self-hosted family names.
 	 */
-	private function systemFaces(string $appPath, array $meta, ?string $id=null): array {
+	private function systemFaces(string $appPath, array $meta, ?string $id = null): array {
 		$families = $this->selfHostedFamilies(appPath: $appPath, designSystem: (string)($meta['design_system'] ?? 'nldesign'));
 		if ($id === null) {
 			return $families;
