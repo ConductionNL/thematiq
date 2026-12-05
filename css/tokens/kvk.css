@@ -1402,4 +1402,28 @@
 	--nldesign-website-footer-padding-block-start: 48px;
 	--nldesign-website-footer-heading-font-family: Roboto, system-ui, sans-serif;
 	--nldesign-website-footer-heading-font-size: 17px;
+	/* The overview tiles (board kvk/PtHome "Wat wil je regelen"): three to a
+	 * line at gap 20, padding 20, 132 high, a 48px square icon ground with a
+	 * 26px glyph, title 20 petrol without underline, line 15/1.5 300, a 20px
+	 * purple chevron. */
+	--nldesign-website-quick-tile-column-min: 320px;
+	--nldesign-website-quick-tile-gap: 20px;
+	--nldesign-website-quick-tile-padding: 20px;
+	--nldesign-website-quick-tile-min-height: 132px;
+	--nldesign-website-quick-tile-align: start;
+	--nldesign-website-quick-tile-inner-gap: 16px;
+	--nldesign-website-quick-tile-border-color: #d9d9d9;
+	--nldesign-website-quick-tile-badge-size: 48px;
+	--nldesign-website-quick-tile-badge-radius: 0;
+	--nldesign-website-quick-tile-badge-icon-size: 26px;
+	--nldesign-website-quick-tile-label-decoration: none;
+	--nldesign-website-quick-tile-label-color: #00526e;
+	--nldesign-website-quick-tile-label-font-size: 20px;
+	--nldesign-website-quick-tile-label-line-height: 28px;
+	--nldesign-website-quick-tile-text-color: #343434;
+	--nldesign-website-quick-tile-text-font-size: 15px;
+	--nldesign-website-quick-tile-text-font-weight: 300;
+	--nldesign-website-quick-tile-text-gap: 4px;
+	--nldesign-website-quick-tile-chevron-size: 20px;
+	--nldesign-website-quick-tile-chevron-color: #aa418c;
 }
