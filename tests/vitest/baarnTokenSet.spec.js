@@ -619,6 +619,8 @@ describe('baarn: the Today page of the LpToday board', () => {
 		expect(section).toMatch(/#launchpad-app \.tile-widget \{\s*border-radius:\s*0 !important;/)
 		expect(section).toMatch(/\.launchpad-widget--banner \.cn-widget-wrapper \{\s*border-radius:\s*0 !important;/)
 		expect(section).toMatch(/\.lp-more-menu__trigger \{\s*--nldesign-component-button-font-weight:\s*400 !important;/)
+		// NcButton's label span reads --font-weight-element (bold when unset).
+		expect(section).toMatch(/\.lp-more-menu__trigger \{[^}]*--font-weight-element:\s*400 !important;/)
 		expect(section).toMatch(/\.launchpad-widget--announcement-flat \.announcement-card__title \{\s*color:\s*var\(--nldesign-color-primary\) !important;\s*font-weight:\s*300 !important;/)
 	})
 
