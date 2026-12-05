@@ -1212,3 +1212,25 @@ describe('the La Frankendesk record-list pills', () => {
 		})
 	})
 })
+
+describe('the La Frankendesk start-page bar list', () => {
+	it('draws the board LpTeamLead .f-bar rows', () => {
+		const found = {}
+		CSS.walkRules((rule) => {
+			if (rule.selector === '.launchpad-widget .cn-chart-widget__bar-list') {
+				rule.walkDecls((decl) => { found[decl.prop] = decl.value })
+			}
+			if (rule.selector === '.launchpad-widget .cn-chart-widget__bar-list .cn-chart-widget__bar-row') {
+				rule.walkDecls((decl) => { found[`row ${decl.prop}`] = decl.value })
+			}
+		})
+		expect(found).toMatchObject({
+			'--cn-chart-bar-list-gap': '0',
+			'--cn-chart-bar-line-columns': '180px minmax(0, 1fr) 56px',
+			'--cn-chart-bar-track-height': '10px',
+			'--cn-chart-bar-track-radius': '0',
+			'row padding': '8px 0',
+			'row border-top': '1px solid var(--frankendesk-workplace-hover)',
+		})
+	})
+})
