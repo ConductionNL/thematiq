@@ -221,8 +221,19 @@ describe('the Rijkshuisstijl override layer', () => {
 		expect(flags.body).toContain('--thematiq-quick-add-labelled: 1')
 		expect(flags.body).toContain('--thematiq-bell-count: 1')
 		const bar = rules.find((rule) => rule.selector === ':root body:not(#body-login) #header')
-		// !important: the shared bar hairline (1px, --color-border) is !important too.
-		expect(bar.body).toContain('border-bottom: 2px solid var(--rijkshuisstijl-color-lintblauw-300) !important')
+		// The board's rule is a 2px band under the 72px row, not a border: !important beats the shared hairline.
+		expect(bar.body).toContain('border-bottom: 0 !important')
+		expect(bar.body).toContain('padding-block-end: 2px !important')
+		expect(bar.body).toMatch(/linear-gradient\(var\(--rijkshuisstijl-color-lintblauw-300\), var\(--rijkshuisstijl-color-lintblauw-300\)\) bottom \/ 100% 2px no-repeat/)
+		// The bell and the contacts: 48px tall, the 24px icon in the primary.
+		const tools = rules.find((rule) => rule.selector.endsWith('#header :is(#notifications, #contactsmenu) .header-menu__trigger'))
+		expect(tools.body).toContain('height: 48px !important')
+		expect(tools.body).toContain('color: var(--nldesign-color-primary) !important')
+		const toolIcons = rules.find((rule) => rule.selector.endsWith('#header :is(.notifications-button__icon, .contactsmenu__trigger-icon)'))
+		expect(toolIcons.body).toContain('width: 24px !important')
+		// From 1280px the field keeps the board's 247px.
+		const search = rules.filter((rule) => rule.selector.endsWith('#header .unified-search-menu'))
+		expect(search.some((rule) => rule.body.includes('flex: 0 0 247px'))).toBe(true)
 		// The board's field: the 20px magnifier 12px in (1px edge + 11px), the 17px text at 40px.
 		const box = rules.find((rule) => rule.selector === ':root body:not(#body-login) #header :is(.unified-search-input__button, .unified-search-input__field)')
 		expect(box.body).toContain('border-radius: 0 !important')
