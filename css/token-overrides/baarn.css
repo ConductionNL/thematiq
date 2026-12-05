@@ -795,3 +795,15 @@ body:not(#body-login) {
 	--cn-people-list-initials-bg: var(--nl-color-grey-light);
 	--cn-people-list-initials-fg: var(--baarn-color-ink);
 }
+
+/* 13. THE NEUTRAL STATUS TAG (board LpToday "My work packages" with ds=baarn).
+   The board draws a new work package's status in the light grey #F0F1F3 with
+   the ink, like the app tag of section 10; live drew the library's default
+   badge on --color-background-dark with the main text (compdiff run
+   47580905300, badge "New"). Launchpad status lists only; the badges of
+   Dossiq's and Pipelinq's own pages keep their look. */
+:root #launchpad-app .cn-status-list .cn-status-badge--default:not(.cn-status-badge--solid) {
+	--cn-status-badge-ink: var(--baarn-color-ink);
+	background-color: var(--nl-color-grey-light);
+	color: var(--cn-status-badge-ink);
+}

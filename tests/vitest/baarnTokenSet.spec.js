@@ -816,3 +816,9 @@ describe('baarn people list initials (section 12)', () => {
 		expect(read('css/token-overrides/baarn.css')).toMatch(/#launchpad-app \.cn-people-widget \{\s*--cn-people-list-initials-bg:\s*var\(--nl-color-grey-light\);\s*--cn-people-list-initials-fg:\s*var\(--baarn-color-ink\);/)
 	})
 })
+
+describe('baarn neutral status tag (section 13)', () => {
+	it('draws a launchpad status list\'s default badge in the light grey with the ink', () => {
+		expect(read('css/token-overrides/baarn.css')).toMatch(/#launchpad-app \.cn-status-list \.cn-status-badge--default:not\(\.cn-status-badge--solid\) \{\s*--cn-status-badge-ink:\s*var\(--baarn-color-ink\);\s*background-color:\s*var\(--nl-color-grey-light\);\s*color:\s*var\(--cn-status-badge-ink\);/)
+	})
+})
