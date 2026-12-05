@@ -1782,8 +1782,10 @@ html {
 }
 
 /* The search as the board's field (v2): the grey fill, 40px, no box, a 2px
- * dark underline, square. */
-:root body:not(#body-login) #header :is(.unified-search-input__button, .unified-search-input__field) {
+ * dark underline, square. `#header:not(#x)` so the set wins over
+ * css/header-hairline.css's `.unified-search-menu button:not(...)` field
+ * (specificity 2,2,2), which drew it white in a 1px maxcontrast box. */
+:root body:not(#body-login) #header:not(#x) :is(.unified-search-input__button, .unified-search-input__field) {
 	box-sizing: border-box;
 	height: 40px !important;
 	min-height: 40px !important;
@@ -1791,6 +1793,12 @@ html {
 	border-bottom: 2px solid var(--frankendesk-workplace-field-edge) !important;
 	border-radius: 0 !important;
 	background-color: var(--frankendesk-workplace-field) !important;
+}
+
+/* Board Header draws the field 394px wide (css/header-hairline.css caps it
+ * at 420px); the narrower field leaves the pins more room before they fold. */
+:root body:not(#body-login) #header:not(#x):not(#y) .unified-search-menu {
+	max-width: 394px;
 }
 
 /* ================================================================
