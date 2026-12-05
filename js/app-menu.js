@@ -2482,8 +2482,13 @@
 				var pins = el.querySelectorAll(':scope > a[data-thematiq-pin]')
 				var gap = parseFloat(getComputedStyle(el).columnGap) || 0
 				var natural = 0
+				// The pins' drawn widths, fractions included: offsetWidth
+				// rounds, so four pins whose fractions round down summed
+				// to a row a fraction too narrow and the last pin wrapped
+				// and folded although it fitted.
 				Array.prototype.forEach.call(pins, function (a, i) {
-					natural += a.offsetWidth + (i > 0 ? gap : 0)
+					var drawn = Math.max(a.offsetWidth, a.getBoundingClientRect().width)
+					natural += drawn + (i > 0 ? gap : 0)
 				})
 				// The row is told its pins' width, the width it asks for and
 				// shrinks from when the bar is narrow.
