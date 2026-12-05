@@ -1446,12 +1446,8 @@
 	--thematiq-website-heading-2-line-height: var(
 		--nldesign-website-heading-2-line-height
 	);
-	--thematiq-website-lead-font-weight: var(
-		--nldesign-website-lead-font-weight
-	);
-	--thematiq-website-lead-line-height: var(
-		--nldesign-website-lead-line-height
-	);
+	--thematiq-website-lead-font-weight: var(--nldesign-website-lead-font-weight);
+	--thematiq-website-lead-line-height: var(--nldesign-website-lead-line-height);
 	--thematiq-website-lead-max-width: var(--nldesign-website-lead-max-width);
 	--thematiq-website-signin-button-color: var(
 		--nldesign-website-signin-button-color
