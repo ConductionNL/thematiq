@@ -740,3 +740,33 @@ describe('baarn: square people initials and status marks (board LpDepartment)', 
 		expect(radius).toEqual(['0'])
 	})
 })
+
+describe('baarn: the square launchpad pills of the LpToday board', () => {
+	const OVERRIDES = read('css/token-overrides/baarn.css')
+	const section = OVERRIDES.slice(OVERRIDES.indexOf('/* 10. THE LAUNCHPAD PILLS ARE SQUARE'))
+
+	it('draws a record list\'s status tags square, 20px, 12px 600 on an 8px pad', () => {
+		expect(section).toMatch(/#launchpad-app \.cn-status-list \.cn-status-badge \{[^}]*height:\s*20px;[^}]*padding:\s*0 8px !important;\s*border-radius:\s*0 !important;\s*font-size:\s*12px !important;\s*font-weight:\s*600 !important;/)
+	})
+
+	it('draws work in progress in the light blue with the deep blue text, AA', () => {
+		expect(section).toMatch(/#launchpad-app \.cn-status-list \{\s*--cn-status-purple-bg:\s*var\(--baarn-color-blue-light\);\s*--cn-status-purple-text:\s*var\(--baarn-color-blue-deep\);/)
+		const LIGHT = rootTokens(read('css/tokens/baarn.css'))
+		expect(ratio(LIGHT['--baarn-color-blue-deep'], LIGHT['--baarn-color-blue-light'])).toBeGreaterThanOrEqual(4.5)
+	})
+
+	it('draws the attention card\'s app tag square in the light grey', () => {
+		expect(section).toMatch(/\.attention-widget__app \{[^}]*border-radius:\s*0 !important;\s*background:\s*var\(--nl-color-grey-light\) !important;/)
+	})
+
+	it('sets the More button\'s label at 400', () => {
+		expect(section).toMatch(/\.lp-more-menu__trigger \.button-vue__text \{\s*font-weight:\s*400 !important;/)
+	})
+
+	it('leaves every other set\'s pills alone', () => {
+		const others = fs.readdirSync(path.join(ROOT, 'css/token-overrides')).filter((f) => f.endsWith('.css') && f !== 'baarn.css')
+		for (const f of others) {
+			expect(read(`css/token-overrides/${f}`)).not.toContain('THE LAUNCHPAD PILLS ARE SQUARE')
+		}
+	})
+})

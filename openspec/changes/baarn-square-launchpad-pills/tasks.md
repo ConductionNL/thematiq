@@ -1,0 +1,5 @@
+- [x] Baarn: launchpad record list badges square, 20px, 12px 600, 8px pad, work in progress in the light blue
+- [x] Baarn: the attention card's app tag square in the light grey
+- [x] Baarn: the More button's label at 400
+- [x] Vitest guards
+- [ ] Measure zuiddrecht style=baarn LpToday (badges radius 0, More 400)
