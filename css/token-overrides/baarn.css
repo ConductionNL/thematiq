@@ -718,6 +718,14 @@ body:not(#body-login) {
 	--cn-files-row-padding-block: 12px;
 }
 
+/* The board's icon is 18px at the content edge; the component keeps the full
+   list's 24px icon box round it, which put the icon 3px in and made the row
+   48px (compdiff run 47540859420: inset 22 vs 19). */
+:root #launchpad-app .cn-files-widget--compact .cn-files-widget__row-icon {
+	width: 18px;
+	height: 18px;
+}
+
 :root body:not(#body-login) #launchpad-app .cn-files-widget--compact a.cn-files-widget__row-name,
 :root body:not(#body-login) #launchpad-app .cn-files-widget--compact a.cn-files-widget__row-name:visited,
 :root body:not(#body-login) #launchpad-app .cn-files-widget--compact a.cn-files-widget__row-name:hover {

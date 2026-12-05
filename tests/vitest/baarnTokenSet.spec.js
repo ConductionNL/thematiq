@@ -781,10 +781,15 @@ describe('baarn: the Team files list of the LpDepartment board', () => {
 		expect(section).toMatch(/:root body:not\(#body-login\) #launchpad-app \.cn-files-widget--compact a\.cn-files-widget__row-name[^{]*\{\s*color:\s*var\(--baarn-color-ink\) !important;/)
 	})
 
+	it('sizes the compact list\'s icon box to its 18px icon', () => {
+		expect(section).toMatch(/#launchpad-app \.cn-files-widget--compact \.cn-files-widget__row-icon \{\s*width:\s*18px;\s*height:\s*18px;/)
+	})
+
 	it('leaves every other set\'s files list alone', () => {
 		const others = fs.readdirSync(path.join(ROOT, 'css/token-overrides')).filter((f) => f.endsWith('.css') && f !== 'baarn.css')
 		for (const f of others) {
 			expect(read(`css/token-overrides/${f}`)).not.toContain('cn-files-row-padding-block')
+			expect(read(`css/token-overrides/${f}`)).not.toContain('cn-files-widget__row-icon')
 		}
 	})
 })
