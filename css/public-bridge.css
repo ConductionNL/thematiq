@@ -77,28 +77,49 @@
 	 * headings already read (vaartveld: Red Hat Display over Red Hat Text).
 	 * A set that names none keeps its one family for both.
 	 */
-	--utrecht-heading-font-family: var(
-		--nldesign-component-heading-font-family,
-		var(--nldesign-font-family, system-ui, sans-serif)
+	/* A set whose website headings wear another face or colour than its
+	 * workplace names them in --nldesign-website-heading-font-family and
+	 * --nldesign-website-heading-color (board kvk/PtStart: Ciutadella in
+	 * the petrol); a set that names neither keeps the text colour and the
+	 * family above. */
+	--thematiq-website-heading-color: var(
+		--nldesign-website-heading-color,
+		var(--thematiq-website-text)
 	);
-	--utrecht-heading-color: var(--thematiq-website-text);
-	--utrecht-heading-1-color: var(--thematiq-website-text);
-	--utrecht-heading-2-color: var(--thematiq-website-text);
-	--utrecht-heading-3-color: var(--thematiq-website-text);
-	--utrecht-heading-4-color: var(--thematiq-website-text);
-	--utrecht-heading-5-color: var(--thematiq-website-text);
-	--utrecht-heading-6-color: var(--thematiq-website-text);
+	--utrecht-heading-font-family: var(
+		--nldesign-website-heading-font-family,
+		var(
+			--nldesign-component-heading-font-family,
+			var(--nldesign-font-family, system-ui, sans-serif)
+		)
+	);
+	--utrecht-heading-color: var(--thematiq-website-heading-color);
+	--utrecht-heading-1-color: var(--thematiq-website-heading-color);
+	--utrecht-heading-2-color: var(--thematiq-website-heading-color);
+	--utrecht-heading-3-color: var(--thematiq-website-heading-color);
+	--utrecht-heading-4-color: var(--thematiq-website-heading-color);
+	--utrecht-heading-5-color: var(--thematiq-website-heading-color);
+	--utrecht-heading-6-color: var(--thematiq-website-heading-color);
 	--utrecht-heading-1-font-family: var(
-		--nldesign-component-heading-font-family,
-		var(--nldesign-font-family, system-ui, sans-serif)
+		--nldesign-website-heading-font-family,
+		var(
+			--nldesign-component-heading-font-family,
+			var(--nldesign-font-family, system-ui, sans-serif)
+		)
 	);
 	--utrecht-heading-2-font-family: var(
-		--nldesign-component-heading-font-family,
-		var(--nldesign-font-family, system-ui, sans-serif)
+		--nldesign-website-heading-font-family,
+		var(
+			--nldesign-component-heading-font-family,
+			var(--nldesign-font-family, system-ui, sans-serif)
+		)
 	);
 	--utrecht-heading-3-font-family: var(
-		--nldesign-component-heading-font-family,
-		var(--nldesign-font-family, system-ui, sans-serif)
+		--nldesign-website-heading-font-family,
+		var(
+			--nldesign-component-heading-font-family,
+			var(--nldesign-font-family, system-ui, sans-serif)
+		)
 	);
 
 	/*
@@ -272,9 +293,8 @@
 		sans-serif
 	);
 	--tilburg-heading-font-family: var(
-		--nldesign-font-family,
-		system-ui,
-		sans-serif
+		--nldesign-website-heading-font-family,
+		var(--nldesign-font-family, system-ui, sans-serif)
 	);
 	--tilburg-typography-font-family-primary: var(
 		--nldesign-font-family,
@@ -493,7 +513,10 @@
 		#75758a
 	);
 	--tilburg-form-control-read-only-color: var(--nldesign-color-text, #1b1b23);
-	--tilburg-heading-color: var(--nldesign-color-text, #1b1b23);
+	--tilburg-heading-color: var(
+		--nldesign-website-heading-color,
+		var(--nldesign-color-text, #1b1b23)
+	);
 	--tilburg-interaction-active-color: var(
 		--nldesign-color-link-hover,
 		var(--nldesign-color-primary, #1b1b23)
@@ -864,16 +887,25 @@
 		sans-serif
 	);
 	--utrecht-heading-4-font-family: var(
-		--nldesign-component-heading-font-family,
-		var(--nldesign-font-family, system-ui, sans-serif)
+		--nldesign-website-heading-font-family,
+		var(
+			--nldesign-component-heading-font-family,
+			var(--nldesign-font-family, system-ui, sans-serif)
+		)
 	);
 	--utrecht-heading-5-font-family: var(
-		--nldesign-component-heading-font-family,
-		var(--nldesign-font-family, system-ui, sans-serif)
+		--nldesign-website-heading-font-family,
+		var(
+			--nldesign-component-heading-font-family,
+			var(--nldesign-font-family, system-ui, sans-serif)
+		)
 	);
 	--utrecht-heading-6-font-family: var(
-		--nldesign-component-heading-font-family,
-		var(--nldesign-font-family, system-ui, sans-serif)
+		--nldesign-website-heading-font-family,
+		var(
+			--nldesign-component-heading-font-family,
+			var(--nldesign-font-family, system-ui, sans-serif)
+		)
 	);
 
 	/* Geometry: the spacing, sizes and type scale, brand neutral */

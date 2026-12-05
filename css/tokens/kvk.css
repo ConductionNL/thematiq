@@ -1318,13 +1318,13 @@
 	 * kvk/PtStart, kvk/PtSignIn, #1380). Read only by css/public-bridge.css
 	 * and the portal's own sheet, which an instance page never links, so
 	 * the workplace boards do not change. One content column of 1212px with
-	 * 24px gutters (x 138 on a 1440px screen) for the header, the page and
+	 * 24px gutters outside it (x 114 on a 1440px screen) for the header, the page and
 	 * the footer; square cards and buttons; the tab on screen carries the
 	 * magenta bar. */
-	--nldesign-website-page-max-width: 1212px;
+	--nldesign-website-page-max-width: 1260px;
 	--nldesign-website-page-gutter: 24px;
-	--nldesign-website-band-max-width: 1212px;
-	--nldesign-website-header-max-width: 1164px;
+	--nldesign-website-band-max-width: 1260px;
+	--nldesign-website-header-max-width: 1212px;
 	--nldesign-website-header-gutter: 0px;
 	--nldesign-website-border-radius: 0;
 	--nldesign-website-border-radius-large: 0;
@@ -1337,6 +1337,8 @@
 	--nldesign-website-lead-font-size: 18px;
 	--nldesign-website-color-text: #343434;
 	--nldesign-website-color-text-muted: #757575;
+	--nldesign-website-heading-color: #00526e;
+	--nldesign-website-heading-font-family: Ciutadella, Roboto, system-ui, sans-serif;
 	/* Board kvk/PtStart's rhythm: 48px above the title and 56px under the
 	 * hero on its band, 20px between tiles and blocks, 16px between the
 	 * parts of the hero's column. */
