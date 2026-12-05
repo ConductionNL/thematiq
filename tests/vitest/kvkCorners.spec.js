@@ -23,11 +23,20 @@ const block = (selector) => {
 }
 
 describe('the KVK corners', () => {
-	it('draws Nextcloud cards and dialogs at the boards 8px', () => {
+	it('squares Nextcloud cards and keeps dialogs at 8px', () => {
 		const root = block(':root')
-		expect(root).toMatch(/--nldesign-nc-border-radius-container: 8px;/)
-		expect(root).toMatch(/--nldesign-nc-border-radius-container-large: 8px;/)
+		expect(root).toMatch(/--nldesign-nc-border-radius-container: 0px;/)
+		expect(root).toMatch(/--nldesign-nc-border-radius-container-large: 0px;/)
 		expect(root).toMatch(/--nldesign-component-dialog-border-radius: 8px;/)
+		expect(block('body .cn-dialog-board')).toMatch(/--cn-board-card-radius: 8px;/)
+	})
+
+	it('squares the cards the library rounds with a fixed corner', () => {
+		const at = sheet.indexOf('.cn-look-board .cn-next-step-card--board,')
+		expect(at).toBeGreaterThan(-1)
+		const rule = sheet.slice(at, sheet.indexOf('}', at))
+		expect(rule).toMatch(/\.cn-tabs--board \.cn-tabs__content,/)
+		expect(rule).toMatch(/border-radius: 0 !important;/)
 	})
 
 	it('squares the navigation entries and the detail header card', () => {
@@ -42,10 +51,10 @@ describe('the KVK corners', () => {
 		expect(page).toMatch(/--body-container-radius: 0px;/)
 	})
 
-	it('gives the board look 4px controls and 8px cards', () => {
+	it('gives the board look 4px controls and square cards', () => {
 		const look = block('body .cn-look-board')
 		expect(look).toMatch(/--cn-board-control-radius: 4px;/)
-		expect(look).toMatch(/--cn-board-card-radius: 8px;/)
+		expect(look).toMatch(/--cn-board-card-radius: 0px;/)
 	})
 
 	it('squares KPI tiles; the widget cards are squared by the widget style', () => {

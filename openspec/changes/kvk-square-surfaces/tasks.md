@@ -1,0 +1,3 @@
+- [x] kvk.css: container radii 0, board card radius 0, dialogs 8px, the board detail sheet's fixed corners 0
+- [x] vitest `tests/vitest/kvkCorners.spec.js` updated
+- [ ] measured on a GitHub runner (workspace-demo image.yml, demo=kvk): DqCase cards square, 8 boards at their exit

@@ -405,10 +405,11 @@
    override file, so their corners do not move. */
 :root {
 	/* Nextcloud's cards and panels (the Files list, settings sections, the
-	   dashboard panels) read the container radii: 8px like the boards'
-	   cards instead of Nextcloud's 12 and 16. */
-	--nldesign-nc-border-radius-container: 8px;
-	--nldesign-nc-border-radius-container-large: 8px;
+	   dashboard panels, the Dossiq case page's cards) read the container
+	   radii: square, as every card in the set (Ruben, 5 Dec 2026: "everything
+	   square in KvK"). Dialogs keep 8px through the dialog token below. */
+	--nldesign-nc-border-radius-container: 0px;
+	--nldesign-nc-border-radius-container-large: 0px;
 
 	/* The app menu and every dialog: the boards' 8px card, not half again
 	   the 4px control radius (6px). */
@@ -470,11 +471,34 @@ body:not(#body-login) {
    one step more specific. */
 body .cn-look-board {
 	--cn-board-control-radius: 4px;
-	--cn-board-card-radius: 8px;
+	/* Square, as every card in the set (Ruben, 5 Dec 2026). */
+	--cn-board-card-radius: 0px;
 	/* The company tile beside the name (kvk/DqCompany): the orange building
 	   on the light petrol, CnDetailPage `headerTile`. */
 	--cn-detail-header-tile-background: var(--kvk-basis-color-accent-1-bg-subtle);
 	--cn-detail-header-tile-color: var(--kvk-basis-color-highlight-border-default);
+}
+
+/* A board dialog reads the board card radius too (nextcloud-vue
+   css/dialog.css): it keeps the set's 8px dialog corners. */
+body .cn-dialog-board {
+	--cn-board-card-radius: 8px;
+}
+
+/* THE SQUARE CARDS (Ruben's KvK movie review, 5 Dec 2026: "everything square
+   in KvK"). The library's board detail sheet writes a few card corners as a
+   fixed 12px instead of a token: the "Wat nu?" card, the tab panel and the
+   card that opens it, a framed list table, a card group and a channel pill.
+   The set squares them on the library's own class names. */
+.cn-look-board .cn-next-step-card--board,
+.cn-look-board .cn-tabs--board .cn-tabs__content,
+.cn-look-board .cn-tabs--board .cn-tabs__content > .cn-tab > :first-child .cn-widget-wrapper,
+.cn-look-board .cn-tabs--board .cn-tabs__content > .cn-tab > .cn-widget-wrapper,
+.cn-look-board .cn-tabs--board .cn-tabs__content > .cn-tab > .cn-detail-card,
+.cn-look-board .cn-detail-page .cn-widget-wrapper__content .cn-object-list-widget--framed .cn-table-container,
+.cn-look-board .cn-grouped-cards__group.cn-grouped-cards__group,
+.cn-look-board .cn-tabs__fit-menu {
+	border-radius: 0 !important;
 }
 
 /* THE DETAIL HEADER (boards kvk/DqCaseSoleProprietorship, kvk/DqCaseAnnualAccounts,
