@@ -346,6 +346,17 @@ describe('the Rijkshuisstijl override layer', () => {
 		}
 	})
 
+	it('draws the list page title 30px bold lintblauw and the table card square', () => {
+		const title = rules.find((rule) => rule.selector.endsWith('.cn-page-header .cn-page-header__title'))
+		expect(title.body).toContain('font-size: 30px !important')
+		expect(title.body).toContain('color: var(--nldesign-color-primary) !important')
+		const card = rules.find((rule) => rule.selector.endsWith('.cn-index-page__main--table'))
+		expect(card.body).toContain('border-radius: 0 !important')
+		for (const rule of [title, card]) {
+			expect(rule.body, rule.selector).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(/i)
+		}
+	})
+
 	it('has notes on its reference page', () => {
 		expect(read('docs/reference/token-set-notes/rijkshuisstijl.md')).toContain(
 			'## How the Rijkshuisstijl colours map onto Nextcloud',
