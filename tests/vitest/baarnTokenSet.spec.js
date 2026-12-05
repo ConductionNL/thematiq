@@ -643,7 +643,7 @@ describe('baarn: the tile colours (board LpDepartment)', () => {
 			['--sc-accent', 'var(--baarn-color-gold)'],
 			['--sc-accent-deep', 'var(--baarn-color-gold-ink)'],
 			['--sc-work-ink', 'var(--baarn-color-ink)'],
-			['--sc-work-text', 'var(--baarn-color-slate)'],
+			['--sc-work-text', 'var(--baarn-color-ink)'],
 			['--sc-work-muted', 'var(--baarn-color-muted)'],
 			['--sc-work-field', '#878787'],
 		]) {

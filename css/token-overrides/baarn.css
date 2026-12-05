@@ -619,14 +619,16 @@ body:not(#body-login) {
    unthemed fallbacks (a red headset, slate blues). The board draws them in
    baarn.nl's palette: the blue, the deep blue, the gold and its ink, and the
    site's greys. The white glyph on the gold is the board's; the tile's name
-   is its tooltip and label, so the gold carries no text. */
+   is its tooltip and label, so the gold carries no text. The work text
+   colour is the ink (#333): the design system's baarn set and boards LpToday
+   (Sendent tile) and LpDepartment (Files, Talk) draw it so, not slate. */
 :root body {
 	--sc-primary: var(--baarn-color-blue);
 	--sc-primary-deep: var(--baarn-color-blue-deep);
 	--sc-accent: var(--baarn-color-gold);
 	--sc-accent-deep: var(--baarn-color-gold-ink);
 	--sc-work-ink: var(--baarn-color-ink);
-	--sc-work-text: var(--baarn-color-slate);
+	--sc-work-text: var(--baarn-color-ink);
 	--sc-work-muted: var(--baarn-color-muted);
 	--sc-work-field: #878787;
 }
