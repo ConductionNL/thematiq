@@ -1376,4 +1376,17 @@
 	--nldesign-website-nav-padding-block: 14px;
 	--nldesign-website-nav-first-padding-inline-start: 0px;
 	--nldesign-website-nav-current-text-color: #00526e;
+	/* Measured 5 Dec (kvk-PtStart): the utility line is 36px whatever its
+	 * tools measure, a tab's line 24px (so the tab bar is 52px), the
+	 * section heading 32px on 40px, the sign-in card's button purple. */
+	--nldesign-website-utility-height: 36px;
+	--nldesign-website-nav-line-height: 24px;
+	--nldesign-website-heading-2-font-size: 32px;
+	--nldesign-website-heading-2-line-height: 40px;
+	--nldesign-website-signin-button-color: #aa418c;
+	/* The footer (board kvk/PtFooter): columns 48px under the stripe, their
+	 * titles in the body face at 17px. */
+	--nldesign-website-footer-padding-block-start: 48px;
+	--nldesign-website-footer-heading-font-family: Roboto, system-ui, sans-serif;
+	--nldesign-website-footer-heading-font-size: 17px;
 }
