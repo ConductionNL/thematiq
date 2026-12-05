@@ -363,6 +363,18 @@ describe('the Rijkshuisstijl override layer', () => {
 		expect(pager.body).toContain('display: none !important')
 	})
 
+	it('draws every container square and leaves the control radius alone', () => {
+		const look = rules.find((rule) => rule.selector.includes(':is(#content, #content-vue) .cn-look-board,'))
+		expect(look.body).toContain('--cn-board-card-radius: 0px')
+		expect(look.body).toContain('--cn-tab-radius: 0px')
+		const containers = rules.find((rule) => rule.selector.includes('.cn-next-step-card--board'))
+		expect(containers.selector).toContain('.cn-tabs--board .cn-tabs__content')
+		expect(containers.body).toContain('border-radius: 0 !important')
+		for (const rule of rules) {
+			expect(rule.body, rule.selector).not.toMatch(/--border-radius-element\s*:|--cn-board-control-radius\s*:/)
+		}
+	})
+
 	it('has notes on its reference page', () => {
 		expect(read('docs/reference/token-set-notes/rijkshuisstijl.md')).toContain(
 			'## How the Rijkshuisstijl colours map onto Nextcloud',
