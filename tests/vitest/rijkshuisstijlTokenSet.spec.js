@@ -322,6 +322,19 @@ describe('the Rijkshuisstijl override layer', () => {
 		}
 	})
 
+	it('draws the data tables as the source table: a 16px bold head on a 2px rule, 16px cells with a 1px rule', () => {
+		const head = rules.find((rule) => rule.selector.endsWith('.cn-data-table thead:not(.cn-data-table__hidden-head) th'))
+		expect(head.body).toContain('font-size: 16px !important')
+		expect(head.body).toContain('font-weight: 700 !important')
+		expect(head.body).toContain('border-bottom: 2px solid var(--rijkshuisstijl-color-cool-grey-300) !important')
+		const cell = rules.find((rule) => rule.selector.endsWith('.cn-data-table tbody td'))
+		expect(cell.body).toContain('padding: 12px !important')
+		expect(cell.body).toContain('border-bottom: 1px solid var(--rijkshuisstijl-color-cool-grey-300) !important')
+		for (const rule of [head, cell]) {
+			expect(rule.body, rule.selector).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(/i)
+		}
+	})
+
 	it('has notes on its reference page', () => {
 		expect(read('docs/reference/token-set-notes/rijkshuisstijl.md')).toContain(
 			'## How the Rijkshuisstijl colours map onto Nextcloud',
