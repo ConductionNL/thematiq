@@ -73,6 +73,7 @@ class AppMenuSettings {
 		'order' => [],
 		'pinned' => [],
 		'hidden' => [],
+		'folded' => [],
 		'externalApps' => [],
 	];
 
