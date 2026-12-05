@@ -716,6 +716,9 @@ body:not(#body-login) {
    link, so this rule carries two ids to outweigh it. Launchpad only. */
 :root #launchpad-app .cn-files-widget--compact {
 	--cn-files-row-padding-block: 12px;
+	/* The header leaves 4px more than the board's 8px gap (see the header
+	   rule below). */
+	margin-top: -4px;
 }
 
 /* The board's icon is 18px at the content edge; the component keeps the full
@@ -724,6 +727,16 @@ body:not(#body-login) {
 :root #launchpad-app .cn-files-widget--compact .cn-files-widget__row-icon {
 	width: 18px;
 	height: 18px;
+}
+
+/* The board draws no rule under the Team files header: the first file's own
+   1px top rule is the only line between title and list, 8px below the header.
+   Launchpad's board look adds a list-head hairline under every files card
+   (workspace.css `.cn-widget-wrapper__header` border-bottom) and its header
+   leaves 4px more room, so the first file sat 6.5px low (compdiff run
+   47543688296: gap below title 28 vs 21.5, the 18px icon box takes 1.5). */
+:root #launchpad-app .cn-widget-wrapper--nc-dashboard:has(> .cn-widget-wrapper__content .cn-files-widget--compact) > .cn-widget-wrapper__header {
+	border-bottom: none !important;
 }
 
 :root body:not(#body-login) #launchpad-app .cn-files-widget--compact a.cn-files-widget__row-name,
