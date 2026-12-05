@@ -817,6 +817,17 @@ describe('the La Frankendesk list page controls', () => {
 		expect(button['border-radius']).toBe('0')
 		expect(button['font-size']).toBe('15px')
 	})
+
+	it('draws the text buttons beside the title 40px, square, edgeless on the ground, in blue 15px words', () => {
+		const button = declsOf('.cn-index-page__header-buttons .button-vue--tertiary')
+		expect(button.height).toBe('40px')
+		expect(button.padding).toBe('0 16px')
+		expect(button.border).toBe('0')
+		expect(button['border-radius']).toBe('0')
+		expect(button.background).toBe('var(--frankendesk-ground)')
+		expect(button.color).toBe('var(--frankendesk-workplace-link)')
+		expect(button['font-size']).toBe('15px')
+	})
 })
 
 describe('the La Frankendesk person chip', () => {
