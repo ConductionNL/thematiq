@@ -711,6 +711,133 @@ toolbar's search input MUST have the `--frankendesk-workplace-field` fill, no bo
   and `text-decoration` `none`, the search input's `background-color` the field grey with a `2px` underline, and the
   initials `700` on the soft blue
 
+### Requirement: The frankendesk start-page bar list is the board's .f-bar list
+The frankendesk set MUST draw a bar list inside a launchpad widget as rows on an 8px pad, each under a 1px rule, with
+a 180px label column, a square 10px track and a 56px value column at weight 500, without a norm mark.
+
+#### Scenario: The team lead's workload card
+- GIVEN the frankendesk set and the "Werkvoorraad per adviseur" bar-list chart
+- WHEN the card renders
+- THEN the first row's rule is the line under the head and the rows are 8px 0 apart under 1px rules
+
+### Requirement: La Frankendesk's board-look rules reach the app root's board look
+With the `frankendesk` set active, a rule meant for a board-look page MUST match when `.cn-look-board` sits on an
+ancestor of `#app-content-vue` (nextcloud-vue's CnAppRoot) as well as when it sits inside it (CnDetailPage). No
+selector in the set MAY reach a board look only through `#app-content-vue .cn-look-board`.
+
+#### Scenario: A list page under a board-look app
+@e2e exclude Static file check: tests/vitest/frankendeskWorkplace.spec.js reads the sheet
+- GIVEN `css/token-overrides/frankendesk.css`
+- WHEN every rule's selector is read with `:is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board)` removed
+- THEN no selector MUST still contain `#app-content-vue .cn-look-board`
+
+### Requirement: La Frankendesk's list page head follows board DqCases
+With the `frankendesk` set active, a content area (`#app-content-vue`) holding an index page MUST have no margin, no
+radius and no fill, the navigation toggle MUST be hidden from 1024px, a board-look index page MUST be padded
+`24px 32px 48px`, its header trail MUST take the first grid row at 13px in `--frankendesk-workplace-subtle` without
+the current crumb, the title the second row on a `36px` line, and the header buttons rows 1 to 3 aligned to the end.
+
+#### Scenario: The list head
+@e2e exclude Static file check: tests/vitest/frankendeskWorkplace.spec.js reads the sheet
+- GIVEN `css/token-overrides/frankendesk.css`
+- WHEN the list page rules are read
+- THEN the content area's `margin` MUST be `0` and its `background` `transparent`, the index page's `padding`
+  `24px 32px 48px`, the trail's `grid-row` `1` and `font-size` `13px`, the title's `grid-row` `2` and `line-height`
+  `36px`, and the buttons' `grid-row` `1 / span 3` with `align-self: end`
+
+### Requirement: La Frankendesk's case list table head follows board DqCases
+With the `frankendesk` set active, on a board-look page the selection column of a board table MUST be `44px` wide with
+`padding-inline: 14px 0`, and a column head's sort chevron (`.cn-table-header__chevron`) MUST NOT be displayed.
+
+#### Scenario: The table head of My cases
+@e2e exclude Static file check: tests/vitest/frankendeskWorkplace.spec.js reads the sheet
+- GIVEN `css/token-overrides/frankendesk.css`
+- WHEN the table rules are read
+- THEN the selection column's `width` and `min-width` MUST be `44px` and its `padding-inline` `14px 0`
+- AND `.cn-data-table .cn-table-header__chevron` MUST have `display: none`
+
+### Requirement: La Frankendesk's case list trail, tabs row and filter selects follow board DqCases
+With the `frankendesk` set active, on a board-look index page the header trail's crumbs MUST have no height, padding,
+edge or underline of their own; a tabs-style quick-filter row's tablist MUST take the row (`flex: 1 1 auto`); with such a
+row the row's bottom margin and the toolbar search row's top margin MUST be `0`; a filter select's input MUST be sized to
+its content; and a tertiary header button in an NcActions trigger MUST be `16px` in at both sides.
+
+#### Scenario: The head and toolbar of My cases
+@e2e exclude Static file check: tests/vitest/frankendeskWorkplace.spec.js reads the sheet
+- GIVEN `css/token-overrides/frankendesk.css`
+- WHEN the case list rules are read
+- THEN the trail crumb rule MUST set `min-height: 0`, `padding: 0` and `text-decoration: none` (each `!important`)
+- AND `.cn-quick-filter-bar--tabs .cn-quick-filter-bar__tabs` MUST have `flex: 1 1 auto`
+- AND `.cn-index-page__filter-select-input` MUST have `field-sizing: content`
+
+### Requirement: The frankendesk greeting figures follow the board's .f-h value
+The frankendesk set MUST draw a launchpad title widget figure's value on a 1.25 line, and a warning-tone figure's value
+in the set's warning colour.
+
+#### Scenario: The team lead's deadline figure
+- GIVEN the frankendesk set and the My team greeting band with a warning figure
+- WHEN the band renders
+- THEN the value is 26px on a 32.5px line in #b34000
+
+### Requirement: The frankendesk greeting band's title is the board's .f-h
+The frankendesk set MUST draw the title of a launchpad title widget with figures at font-weight 700, line-height 1.25
+and letter-spacing 0.
+
+#### Scenario: Board LpToday's greeting
+- GIVEN the frankendesk set and Launchpad's start page with the greeting band
+- WHEN the page renders
+- THEN "Goedemorgen, <name>" MUST draw 32px, weight 700, a 40px line and no tracking
+
+### Requirement: La Frankendesk's header search follows board Header
+With the `frankendesk` set active, the header search field MUST have the `--frankendesk-workplace-field` fill, no
+border but a 2px underline in `--frankendesk-workplace-field-edge`, square corners and a 40px height, with a selector
+that outranks `css/header-hairline.css`'s field rule, and the search menu MUST be at most 394px wide.
+
+#### Scenario: The search field
+@e2e exclude Static file check: tests/vitest/frankendeskWorkplace.spec.js reads the sheet
+- GIVEN `css/token-overrides/frankendesk.css`
+- WHEN the header search rules are read
+- THEN the field rule's selector MUST contain `#header:not(#x)` and set `background-color`
+  `var(--frankendesk-workplace-field) !important` and `border-bottom`
+  `2px solid var(--frankendesk-workplace-field-edge) !important`, and the search menu's `max-width` MUST be `394px`
+
+### Requirement: La Frankendesk's list page text buttons follow board DqCases
+With the `frankendesk` set active, a tertiary header button of a board-look index page MUST be `40px` high, padded
+`0 16px`, without border and radius, on `--frankendesk-ground`, with words and icon in `--frankendesk-workplace-link`
+at `15px` weight `500`.
+
+#### Scenario: Kolommen and Exporteren on My cases
+@e2e exclude Static file check: tests/vitest/frankendeskWorkplace.spec.js reads the sheet
+- GIVEN `css/token-overrides/frankendesk.css`
+- WHEN the rule for `.cn-index-page__header-buttons .button-vue--tertiary` is read
+- THEN its `height` MUST be `40px`, `padding` `0 16px`, `border` `0`, `border-radius` `0`, `background`
+  `var(--frankendesk-ground)`, `color` `var(--frankendesk-workplace-link)` and `font-size` `15px`
+
+### Requirement: The frankendesk state tab's label draws on an 18px line
+The frankendesk set MUST give the label span of a board-look state tab a line-height of 18px.
+
+#### Scenario: DqCases state tabs
+- GIVEN the frankendesk set and the case list's state tabs
+- WHEN the tabs render
+- THEN each tab label's line box is 18px tall
+
+### Requirement: The frankendesk state tabs are the board's .f-tab
+The frankendesk set MUST draw a board-look list page's quick-filter tabs 42px high with their words on an 18px line.
+
+#### Scenario: Board DqCases' tabs
+- GIVEN the frankendesk set and My cases with its state tabs
+- WHEN the page renders
+- THEN each tab MUST be 42px high and its label line 18px
+
+### Requirement: The frankendesk record-list status pill is the board's small pill
+The frankendesk set MUST draw a status badge inside a `.cn-status-list` at 12px, weight 500, padding 2px 10px, radius
+9px and a normal line height, with the purple tone in the set's soft blue and link blue.
+
+#### Scenario: A case in progress on the start page
+- GIVEN the frankendesk set and launchpad's "Mijn zaken" card listing a case with a purple status
+- WHEN the card renders
+- THEN the pill is 18px tall, 12px 500 text in #000091 on #e3e3fd
+
 ## Known gaps
 
 These are recorded, not required, and belong to other capabilities or need a decision:
