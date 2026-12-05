@@ -1217,6 +1217,9 @@ html {
 
 :root body:not(#body-login) #header .thematiq-quick-add .thematiq-quick-add__menu {
 	inset-block-start: calc(50% + 32px);
+	/* A dropped menu keeps the boards' 8px, like a dialog; the container
+	   radius it reads in the shared sheet is square in this set. */
+	border-radius: 8px;
 }
 
 /* The outlined entry icons (envelope, page, calendar, person) stay lines:

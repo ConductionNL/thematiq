@@ -31,6 +31,12 @@ describe('the KVK corners', () => {
 		expect(block('body .cn-dialog-board')).toMatch(/--cn-board-card-radius: 8px;/)
 	})
 
+	it('keeps the create menu at the boards 8px (kvk/CreateMenu)', () => {
+		const at = sheet.indexOf(':root body:not(#body-login) #header .thematiq-quick-add .thematiq-quick-add__menu {')
+		expect(at).toBeGreaterThan(-1)
+		expect(sheet.slice(at, sheet.indexOf('}', at))).toMatch(/border-radius: 8px;/)
+	})
+
 	it('squares the cards the library rounds with a fixed corner', () => {
 		const at = sheet.indexOf('.cn-look-board .cn-next-step-card--board,')
 		expect(at).toBeGreaterThan(-1)
