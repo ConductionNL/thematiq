@@ -2336,3 +2336,22 @@ html {
 :root body:not(#body-login) #header #notifications .notifications-button__icon {
 	color: var(--frankendesk-workplace-text) !important;
 }
+
+/* ---------------------------------------------------------------- */
+/* THE CASE PAGE'S SIDE COLUMN (DqCase)                              */
+/* ---------------------------------------------------------------- */
+
+/* Board DqCase draws its side column 360px wide (live: the library's
+ * 300px) and titles every side card (Termijn, Gekoppeld, Notitie) as the
+ * other cards, .f-sect in the ink, where the board look mutes them to a
+ * label in the grey. The id outranks the library's `!important` tone. */
+:is(#content, #content-vue) .cn-look-board.cn-detail-page--with-side > .cn-detail-page__side {
+	flex: 0 0 360px !important;
+}
+
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__side
+	:is(.cn-widget-wrapper__title, .cn-detail-card__title, .cn-timeline-widget__title, .cn-side-heading) {
+	color: var(--frankendesk-workplace-ink) !important;
+}
