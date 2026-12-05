@@ -784,3 +784,14 @@ body:not(#body-login) {
 :root body:not(#body-login) #launchpad-app .cn-files-widget--compact a.cn-files-widget__row-name:hover {
 	color: var(--baarn-color-ink) !important;
 }
+
+/* 12. THE PEOPLE LIST INITIALS (boards LpToday "Find a colleague by
+   expertise" and LpDepartment "Colleagues" with ds=baarn). The board fills the
+   square initials in the light grey #F0F1F3 with the ink; live drew the
+   placement's --color-background-dark (#E8E8E8; compdiff run 47577446071,
+   badge "AB"). A placement's styleConfig.cssVars sit on the wrapper, so this
+   declaration on the widget itself wins. Launchpad only. */
+:root body #launchpad-app .cn-people-widget {
+	--cn-people-list-initials-bg: var(--nl-color-grey-light);
+	--cn-people-list-initials-fg: var(--baarn-color-ink);
+}
