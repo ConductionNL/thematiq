@@ -1449,3 +1449,15 @@ describe('the La Frankendesk case stage strip', () => {
 		expect(weight).toBe('500')
 	})
 })
+
+describe('the La Frankendesk bordered next action', () => {
+	it('points La Suite\'s tertiary content token at the next-action colour', () => {
+		let token = null
+		CSS.walkRules((rule) => {
+			if (rule.selector === '.cn-cell-renderer__next-action--bordered.button-vue') {
+				rule.walkDecls('--lasuite--contextuals--content--semantic--brand--tertiary', (decl) => { token = decl.value })
+			}
+		})
+		expect(token).toBe('var(--cn-next-action-color, var(--frankendesk-workplace-link))')
+	})
+})
