@@ -1261,3 +1261,15 @@ describe('the La Frankendesk start-page news', () => {
 		expect(found).toMatchObject({ border: '0', 'border-top': '1px solid var(--frankendesk-workplace-hover)' })
 	})
 })
+
+describe('the La Frankendesk start-page table card', () => {
+	it('runs a table with a head from border to border', () => {
+		const found = {}
+		CSS.walkRules((rule) => {
+			if (rule.selector.includes('> .cn-widget-wrapper__content:has(.cn-widget-object-table thead')) {
+				rule.walkDecls((decl) => { found[decl.prop] = decl.value })
+			}
+		})
+		expect(found).toEqual({ padding: '0' })
+	})
+})
