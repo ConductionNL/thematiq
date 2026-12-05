@@ -1183,3 +1183,32 @@ describe('the La Frankendesk state tabs', () => {
 		expect(found).toEqual({ lineHeight: '18px', height: '42px' })
 	})
 })
+
+describe('the La Frankendesk record-list pills', () => {
+	it('draws a status pill in a status list 12px 500 on a 2px 10px pad, as board LpToday', () => {
+		const found = {}
+		CSS.walkRules((rule) => {
+			if (rule.selector === '#app-content-vue .cn-status-list .cn-status-badge') {
+				rule.walkDecls((decl) => { found[decl.prop] = decl.value })
+			}
+		})
+		expect(found).toMatchObject({
+			padding: '2px 10px',
+			'font-size': '12px',
+			'font-weight': '500',
+		})
+	})
+
+	it('draws work in progress in the soft blue with blue text', () => {
+		const found = {}
+		CSS.walkRules((rule) => {
+			if (rule.selector === '#app-content-vue .cn-status-list') {
+				rule.walkDecls((decl) => { found[decl.prop] = decl.value })
+			}
+		})
+		expect(found).toEqual({
+			'--cn-status-purple-bg': 'var(--frankendesk-workplace-soft)',
+			'--cn-status-purple-text': 'var(--frankendesk-workplace-link)',
+		})
+	})
+})
