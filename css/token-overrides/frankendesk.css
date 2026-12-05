@@ -1884,6 +1884,27 @@ html {
 	margin-inline-start: 0;
 }
 
+/* The select-all box in the head as board DqCases draws it: an 18px box at
+ * the top of the head's 10px padding, the row 41.5px (the board's native box
+ * sits on the 12px line, so its line box is 20.5px). Nextcloud's switch adds
+ * a clickable-area padding and a taller icon that set it 3px lower. */
+#content :is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-table-container--board .cn-data-table thead th.cn-table-col--checkbox {
+	padding-block: 10px 12.5px !important;
+	vertical-align: top;
+}
+
+#content :is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-table-container--board .cn-data-table thead th.cn-table-col--checkbox :is(.checkbox-radio-switch, .checkbox-content, .checkbox-radio-switch__input) {
+	min-height: 0;
+	margin-block: 0;
+	padding-block: 0;
+}
+
+#content :is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-table-container--board .cn-data-table thead th.cn-table-col--checkbox :is(.checkbox-content__icon, .checkbox-content__icon svg) {
+	width: 18px !important;
+	height: 18px !important;
+	margin: 0;
+}
+
 /* Board DqCases' column heads are words only: no sort chevron beside them. A
  * click on the head still sorts, and the sorted column keeps aria-sort. */
 #content :is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-data-table .cn-table-header__chevron {
