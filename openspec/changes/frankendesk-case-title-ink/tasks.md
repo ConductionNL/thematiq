@@ -1,0 +1,4 @@
+- [x] Title ink, 36px line
+- [x] Header line weight 400
+- [x] Vitest guard
+- [ ] Measure frankendesk DqCase (lane FD3)

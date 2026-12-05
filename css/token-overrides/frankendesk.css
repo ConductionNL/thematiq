@@ -2355,3 +2355,15 @@ html {
 	:is(.cn-widget-wrapper__title, .cn-detail-card__title, .cn-timeline-widget__title, .cn-side-heading) {
 	color: var(--frankendesk-workplace-ink) !important;
 }
+
+/* Board DqCase draws the case name (.f-h) in the ink on a 36px line and the
+ * line under it (headerLine) in the regular weight; the board look gives
+ * the name Nextcloud's main text on a 1.2 line and the line a light 300. */
+:is(#content, #content-vue) .cn-look-board .cn-detail-page__header--board .cn-detail-page__title {
+	line-height: 36px;
+	color: var(--frankendesk-workplace-ink);
+}
+
+:is(#content, #content-vue) .cn-look-board .cn-detail-page__header--board .cn-detail-page__header-line {
+	font-weight: 400;
+}
