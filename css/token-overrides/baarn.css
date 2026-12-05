@@ -684,3 +684,42 @@ body:not(#body-login) {
 :root body:not(#x):has(.app-dossiq) :is(.modal-container, .v-popper__inner) {
 	border-radius: 0 !important;
 }
+
+/* 10. THE LAUNCHPAD PILLS ARE SQUARE (board LpToday with ds=baarn, measured
+   5 Dec 2026 in workspace-demo run 47527711947). The board draws the status
+   tags of a card's record list ("Mijn zaken": the counts and each row's
+   status) and the attention card's app tag as square tags, 20px tall, 12px
+   600 on an 8px side pad: work in progress in the light blue with the deep
+   blue text, the app tag in the light grey with the ink. Live drew the
+   library's round pill (10px ends, 13px, 10px pad) and the purple tone; the
+   "More" button's label kept the library's bold text under the 400 that
+   section 7 gives the button. Launchpad only: the badges of Dossiq's and
+   Pipelinq's own pages keep their look. */
+:root #launchpad-app .cn-status-list {
+	--cn-status-purple-bg: var(--baarn-color-blue-light);
+	--cn-status-purple-text: var(--baarn-color-blue-deep);
+}
+
+:root #launchpad-app .cn-status-list .cn-status-badge {
+	box-sizing: border-box;
+	height: 20px;
+	padding: 0 8px !important;
+	border-radius: 0 !important;
+	font-size: 12px !important;
+	font-weight: 600 !important;
+	line-height: 20px !important;
+}
+
+:root #launchpad-app .attention-widget .attention-widget__app {
+	padding: 0 8px !important;
+	border-radius: 0 !important;
+	background: var(--nl-color-grey-light) !important;
+	color: var(--baarn-color-ink) !important;
+	font-size: 12px !important;
+	font-weight: 600 !important;
+	line-height: 20px !important;
+}
+
+:root #launchpad-app .lp-more-menu__trigger .button-vue__text {
+	font-weight: 400 !important;
+}
