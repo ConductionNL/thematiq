@@ -1356,7 +1356,9 @@ html {
  * across the window from under the header bar, closed by a 1px line. The
  * item's content box is the band: it reaches the window's sides and up under
  * the bar, and its padding brings the text back into the column. The window
- * clips the overhang, so no sideways scroll appears. */
+ * clips the overhang, so no sideways scroll appears. The padding is the
+ * bleed alone: since the column's 24px holds (#2981) the item already starts
+ * where the board's text does (x 112). */
 #launchpad-app .launchpad-container .grid-stack-item:has(.lp-title-widget__figures) {
 	--frankendesk-band-rise: 28px;
 	--frankendesk-band-bleed: calc(50vw - 50%);
@@ -1368,7 +1370,7 @@ html {
 	> .grid-stack-item-content {
 	inset: calc(-1 * var(--frankendesk-band-rise))
 		calc(-1 * var(--frankendesk-band-bleed)) 0 !important;
-	padding: var(--frankendesk-band-rise) calc(var(--frankendesk-band-bleed) + 4px) 0 !important;
+	padding: var(--frankendesk-band-rise) var(--frankendesk-band-bleed) 0 !important;
 	border: 0 !important;
 	border-bottom: 1px solid var(--frankendesk-workplace-line) !important;
 	border-radius: 0 !important;
