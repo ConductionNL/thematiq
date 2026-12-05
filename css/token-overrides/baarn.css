@@ -135,6 +135,27 @@
 	--lp-first-paint-card-radius: 0px;
 }
 
+/* Square surfaces (Ruben, 5 Dec 2026: square corners in every demo style;
+ * the baarn boards are square already). Every card, panel, container and
+ * tab panel draws radius 0: the library's own surface tokens (cards,
+ * widgets, tabs, the detail header card, the board card) and Nextcloud's
+ * card radius (--border-radius-large, already 0 in this set)
+ * and container radius, which many library cards read directly. Buttons and
+ * fields keep their control radius (--border-radius-element), and
+ * dialogs keep theirs (--border-radius-container-large is left as it is).
+ * The !important matches the bridge, which sets Nextcloud's radii the same
+ * way. */
+body {
+	--cn-surface-radius: 0px;
+	--cn-tab-radius: 0px;
+	--cn-widget-radius: 0px;
+	--cn-detail-header-card-radius: 0px;
+	--cn-board-card-radius: 0px;
+	--nldesign-nc-border-radius-container: 0px;
+	--border-radius-large: 0px !important;
+	--border-radius-container: 0px !important;
+}
+
 body:not(#body-login) {
 	--body-container-margin: 0px;
 	--body-container-radius: 0px;
