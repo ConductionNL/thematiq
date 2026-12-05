@@ -1,0 +1,5 @@
+- [x] News list: no top padding, no rule on the first card
+- [x] Bar list: no top padding, body 20px in
+- [x] Greeting figures: warning in the set orange
+- [x] Vitest guards
+- [ ] Measure frankendesk LpToday / LpTeamLead (lane FD3)

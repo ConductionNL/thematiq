@@ -1069,7 +1069,7 @@ body {
  * 14px text on an 8px pad, each under a 1px rule (the first one is the line
  * under the card's head), a 180px label column, a square 10px track on the
  * field grey, the value 56px wide at 500, an avatar 28px in the soft blue;
- * 10px between the head and the first rule. The board marks no norm: the
+ * the head's 8px between the title and the first rule. The board marks no norm: the
  * row past it keeps its tone. */
 .launchpad-widget .cn-chart-widget__bar-list {
 	--cn-chart-bar-list-gap: 0;
@@ -1077,8 +1077,14 @@ body {
 	--cn-chart-bar-track-height: 10px;
 	--cn-chart-bar-track-radius: 0;
 	--cn-chart-bar-value-weight: 500;
-	padding-top: 10px;
+	padding-top: 0;
 	font-size: 14px;
+}
+
+/* The bar list's card body 20px in from the card's sides, as the board's
+ * .f-widget padding; the head's 8px is the only space above the first rule. */
+#launchpad-app .cn-widget-wrapper__content:has(.cn-chart-widget__bar-list) {
+	padding-inline: 20px !important;
 }
 
 .launchpad-widget .cn-chart-widget__bar-list .cn-chart-widget__bar-row {
@@ -1101,12 +1107,18 @@ body {
 
 /* A start page's one-column announcement cards as board LpToday's and
  * LpTeamLead's news rows (.f-item): no card edge or accent, each row under a
- * 1px rule on an 11px pad, 10px between the head and the first rule; the
+ * 1px rule on an 11px pad, the head's 8px above the first rule; the
  * category a 22px grey pill, the title 15px 500, the text 14px on a 1.5
  * line, the meta 13px muted, 4px apart. */
 #app-content-vue .launchpad-widget .announcements-widget__cards {
 	gap: 0;
-	padding-top: 10px;
+	padding-top: 0;
+}
+
+/* The card body's own rule is the first row's rule (the board's first
+ * .f-item border-top, 8px under the head), so the first card draws none. */
+#app-content-vue .launchpad-widget .announcements-widget__card:first-child {
+	border-top: 0;
 }
 
 #app-content-vue .launchpad-widget .announcements-widget__card {
@@ -1448,7 +1460,11 @@ html {
 	--cn-kpi-accent: var(--nldesign-color-warning);
 }
 
+/* A figure whose value or caption asks for the warning colour reads it from
+ * the shared warning label rule, which takes Nextcloud's element warning
+ * (#664700); on the greeting band that is the set orange too. */
 #app-content-vue .lp-title-widget__figures .cn-header-widget__figure {
+	--color-element-warning: var(--nldesign-color-warning);
 	border-color: var(--frankendesk-workplace-line) !important;
 	background: var(--frankendesk-workplace-ground) !important;
 }
