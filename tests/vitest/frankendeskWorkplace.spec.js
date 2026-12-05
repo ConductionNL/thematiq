@@ -1461,3 +1461,18 @@ describe('the La Frankendesk bordered next action', () => {
 		expect(token).toBe('var(--cn-next-action-color, var(--frankendesk-workplace-link))')
 	})
 })
+
+describe('the La Frankendesk start page column', () => {
+	it('pads the container 24px with a selector that outranks Launchpad\'s 20px', () => {
+		let padding = null
+		CSS.walkAtRules('media', (media) => {
+			if (media.params !== '(min-width: 641px)') {
+				return
+			}
+			media.walkRules('#content.app-launchpad #launchpad-app .launchpad-container', (rule) => {
+				rule.walkDecls('padding-inline', (decl) => { padding = decl.value })
+			})
+		})
+		expect(padding).toBe('24px')
+	})
+})

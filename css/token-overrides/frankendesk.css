@@ -1485,6 +1485,17 @@ html {
 	padding-inline: 24px;
 }
 
+/* Launchpad's workspace sheet pads the container 20px from
+ * `#content.app-launchpad .launchpad-container`, which outranks the rule
+ * above, so the cards sat 4px wider on each side than the board (x 108, 1224
+ * wide, where the board draws x 112, 1216). From 641px up (the phone keeps
+ * Launchpad's 8px) the set's 24px holds. */
+@media (min-width: 641px) {
+	#content.app-launchpad #launchpad-app .launchpad-container {
+		padding-inline: 24px;
+	}
+}
+
 #launchpad-app .launchpad-container .grid-stack {
 	--gs-item-margin-top: 8px !important;
 	--gs-item-margin-right: 8px !important;
