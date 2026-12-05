@@ -1249,3 +1249,15 @@ describe('the La Frankendesk greeting figures', () => {
 		expect(found).toEqual({ line: '1.25', accent: 'var(--nldesign-color-warning)' })
 	})
 })
+
+describe('the La Frankendesk start-page news', () => {
+	it('draws one-column announcement cards as the board rows', () => {
+		const found = {}
+		CSS.walkRules((rule) => {
+			if (rule.selector === '#app-content-vue .launchpad-widget .announcements-widget__card') {
+				rule.walkDecls((decl) => { found[decl.prop] = decl.value })
+			}
+		})
+		expect(found).toMatchObject({ border: '0', 'border-top': '1px solid var(--frankendesk-workplace-hover)' })
+	})
+})
