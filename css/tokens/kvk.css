@@ -1404,8 +1404,8 @@
 	--nldesign-website-footer-heading-font-size: 17px;
 	/* The overview tiles (board kvk/PtHome "Wat wil je regelen"): three to a
 	 * line at gap 20, padding 20, 132 high, a 48px square icon ground with a
-	 * 26px glyph, title 20 petrol without underline, line 15/1.5 300, a 20px
-	 * purple chevron. */
+	 * 26px glyph, title 20 petrol without underline at the normal line height
+	 * and 6 above its line, line 15/1.5 300, a 20px purple chevron. */
 	--nldesign-website-quick-tile-column-min: 320px;
 	--nldesign-website-quick-tile-gap: 20px;
 	--nldesign-website-quick-tile-padding: 20px;
@@ -1419,11 +1419,11 @@
 	--nldesign-website-quick-tile-label-decoration: none;
 	--nldesign-website-quick-tile-label-color: #00526e;
 	--nldesign-website-quick-tile-label-font-size: 20px;
-	--nldesign-website-quick-tile-label-line-height: 28px;
+	--nldesign-website-quick-tile-label-line-height: normal;
 	--nldesign-website-quick-tile-text-color: #343434;
 	--nldesign-website-quick-tile-text-font-size: 15px;
 	--nldesign-website-quick-tile-text-font-weight: 300;
-	--nldesign-website-quick-tile-text-gap: 4px;
+	--nldesign-website-quick-tile-text-gap: 6px;
 	--nldesign-website-quick-tile-chevron-size: 20px;
 	--nldesign-website-quick-tile-chevron-color: #aa418c;
 }
