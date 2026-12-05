@@ -184,6 +184,10 @@ describe('workplace layout: the login watermark', () => {
 		expect(watermark['pointer-events']).toBe('none')
 	})
 
+	it('draws through a filter only when the set names one', () => {
+		expect(watermark.filter).toBe('var(--nldesign-login-watermark-filter, none)')
+	})
+
 	it('is drawn as NcLogin draws it: 720px high, 90px and 120px past the corner', () => {
 		// 720 / 90 / 120 on a 1440 by 900 window: the height is min(720px, 80vmin),
 		// the offsets are 12.5% and 16.67% of it.
