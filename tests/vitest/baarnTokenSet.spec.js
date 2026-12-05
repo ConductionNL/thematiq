@@ -487,7 +487,9 @@ describe('baarn: the square top bar of the DqHeader board', () => {
 		const body = css.slice(at, css.indexOf('}', at))
 		expect(body).toMatch(/background:\s*var\(--nldesign-color-primary-light\);/)
 		const plus = css.slice(css.indexOf(':root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__button,'))
-		expect(plus).toMatch(/^[^{]*\.thematiq-quick-add__button svg \{\s*color:\s*var\(--nldesign-color-primary-light-text\) !important;/)
+		// The svg and its path: theme.css colours `#header *` with !important, and the
+		// path's currentColor stroke draws the plus.
+		expect(plus).toMatch(/^[^{]*\.thematiq-quick-add__button svg,[^{]*\.thematiq-quick-add__button svg \* \{\s*color:\s*var\(--nldesign-color-primary-light-text\) !important;/)
 		expect(ratio(LIGHT['--nldesign-color-primary-light-text'], LIGHT['--nldesign-color-primary-light'])).toBeGreaterThanOrEqual(4.5)
 	})
 
