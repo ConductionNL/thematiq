@@ -625,9 +625,11 @@ body:not(#body-login) {
 
 /* Today's "More" is a button like every Baarn button, at 400 (the set's
    --nldesign-component-button-font-weight); the board look's toolbar handed
-   it 600 (run 47494320388). */
+   it 600 (run 47494320388). NcButton draws its label in .button-vue__text at
+   var(--font-weight-element, bold), so the trigger sets that too. */
 :root #launchpad-app .lp-more-menu__trigger {
 	--nldesign-component-button-font-weight: 400 !important;
+	--font-weight-element: 400 !important;
 	font-weight: 400 !important;
 }
 
