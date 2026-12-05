@@ -1557,8 +1557,10 @@ html {
 }
 
 /* A state tab's words on the board's 18px line (.f-tab: 40px plus its 2px
- * edge, the text at the page's normal line); the library sets line-height 1. */
-:is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-quick-filter-bar.cn-quick-filter-bar--tabs .cn-quick-filter-bar__tab {
+ * edge, the text at the page's normal line); the library sets line-height 1 on
+ * the tab and on its label span, so both take the line. */
+:is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-quick-filter-bar.cn-quick-filter-bar--tabs .cn-quick-filter-bar__tab,
+:is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-quick-filter-bar.cn-quick-filter-bar--tabs .cn-quick-filter-bar__tab .cn-quick-filter-bar__label {
 	line-height: 18px;
 }
 
