@@ -374,4 +374,31 @@ describe('pinned apps in the top bar', () => {
 		expect(bar().style.width).toBe('120px')
 		delete global.ResizeObserver
 	})
+
+	it('gives the row its pins\' drawn widths, fractions included, so the last pin does not fold', async () => {
+		let callback = null
+		global.ResizeObserver = class {
+			constructor(cb) {
+				callback = cb
+			}
+
+			observe() {}
+
+			disconnect() {}
+		}
+		page()
+		installState({ labels: LABELS, order: [], pins: ['deck', 'mail'] })
+		await loadScript()
+
+		// offsetWidth rounds a 72.3px pin to 72: summed, the row came out a
+		// fraction short, the last pin wrapped and folded. The drawn width counts.
+		const pins = Array.from(bar().querySelectorAll('a[data-thematiq-pin]'))
+		pins.forEach((a) => {
+			Object.defineProperty(a, 'offsetWidth', { value: 72, configurable: true })
+			a.getBoundingClientRect = () => ({ width: 72.3, height: 40, top: 0, bottom: 40, left: 0, right: 72.3 })
+		})
+		callback([{ target: pins[1] }])
+		expect(parseFloat(bar().style.width)).toBeGreaterThanOrEqual(72.3 * 2)
+		delete global.ResizeObserver
+	})
 })
