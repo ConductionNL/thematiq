@@ -2052,6 +2052,30 @@ html {
 	max-width: 394px;
 }
 
+/* The bar's end as board Header draws it (padding 0 20px 0 24px, the bell
+ * 4px before the divider's 6px, the chevron in the subtle grey). On La Suite
+ * the chip sat 30px from the window's edge: the element sheet pads the bar
+ * 18px and nothing zeroed core's 12px end margin on `.header-end` (the
+ * nldesign sheet does), and the divider took the no-contacts sheet's 12px.
+ * That left the search 14px short (compdiff 20261205-0949: 380 vs 394). */
+@media (min-width: 513px) {
+	:root body:not(#body-login) #header {
+		padding-inline-end: 20px !important;
+	}
+}
+
+:root body:not(#body-login) #header .header-end {
+	margin-inline-end: 0 !important;
+}
+
+:root body:not(#body-login) #header .header-end > :is(:has(+ #user-menu), :has(+ #contactsmenu + #user-menu))::after {
+	margin-inline: 10px 6px !important;
+}
+
+:root body:not(#body-login) #header .thematiq-user-chip__chevron {
+	color: var(--frankendesk-workplace-subtle) !important;
+}
+
 /* ================================================================
    BOARD APPMENU (design-system main, screens-src/frankendesk/AppMenu):
    the apps menu as La Suite's cards, four to a row.

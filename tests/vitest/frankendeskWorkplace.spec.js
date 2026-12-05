@@ -29,6 +29,7 @@
  * @spec openspec/changes/frankendesk-today-band/specs/frankendesk-token-set/spec.md
  * @spec openspec/changes/frankendesk-app-menu-cards/specs/frankendesk-token-set/spec.md
  * @spec openspec/changes/frankendesk-header-search/specs/frankendesk-token-set/spec.md
+ * @spec openspec/changes/frankendesk-header-end/specs/frankendesk-token-set/spec.md
  */
 
 import fs from 'node:fs'
@@ -1151,6 +1152,27 @@ describe('the La Frankendesk header search', () => {
 	it('keeps the field at most 394px wide', () => {
 		const menu = decls((s) => /#header:not\(#x\):not\(#y\) \.unified-search-menu$/.test(s))
 		expect(menu['max-width']).toBe('394px')
+	})
+
+	it('ends the bar as board Header: 20px pad, no core end margin, the divider 10px after the bell', () => {
+		let pad = null
+		CSS.walkAtRules('media', (media) => {
+			if (media.params !== '(min-width: 513px)') {
+				return
+			}
+			media.walkDecls('padding-inline-end', (d) => {
+				if (d.parent.selector === ':root body:not(#body-login) #header') {
+					pad = d.value + (d.important ? ' !important' : '')
+				}
+			})
+		})
+		expect(pad).toBe('20px !important')
+		const end = decls((s) => s === ':root body:not(#body-login) #header .header-end')
+		expect(end['margin-inline-end']).toBe('0 !important')
+		const divider = decls((s) => s.includes(':has(+ #contactsmenu + #user-menu))::after'))
+		expect(divider['margin-inline']).toBe('10px 6px !important')
+		const chevron = decls((s) => s.endsWith('.thematiq-user-chip__chevron'))
+		expect(chevron.color).toBe('var(--frankendesk-workplace-subtle) !important')
 	})
 })
 
