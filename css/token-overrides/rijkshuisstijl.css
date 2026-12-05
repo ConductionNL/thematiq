@@ -1294,3 +1294,25 @@ body:not(#body-login) {
 	font-weight: 700 !important;
 	line-height: 1.25 !important;
 }
+
+/* 9d. The start page's greeting line and case rows (board
+   rijkshuisstijl/LpToday, measured 4 Dec 2026 12:34 in workspace-demo run
+   47335266243). The line under "Goedemorgen, Wouter" is launchpad's summary,
+   16px light; the board writes it 20px regular. "Mijn nota's in de route"
+   draws CnStatusList rows padded 6px with a hairline under each; the
+   board draws the source's list: 12px top and bottom, the hairline above
+   every row (so one under the title), 4px below the title row. */
+:root #launchpad-app .lp-title-widget .lp-title-widget__summary {
+	font-size: 20px !important;
+	font-weight: 400 !important;
+}
+
+:root #launchpad-app .assigned-cases-widget .cn-status-list__items {
+	margin-block-start: 4px;
+}
+
+:root #launchpad-app .assigned-cases-widget .cn-status-list__item {
+	padding-block: 12px !important;
+	border-top: 1px solid var(--rijkshuisstijl-color-cool-grey-300) !important;
+	border-bottom: 0 !important;
+}
