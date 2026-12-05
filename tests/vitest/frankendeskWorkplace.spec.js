@@ -1397,3 +1397,21 @@ describe('the La Frankendesk next-step card', () => {
 		expect(radius).toBe('0 !important')
 	})
 })
+
+describe('the La Frankendesk case type pill', () => {
+	it('draws the type pill as the grey chip, 12px 500 on 22px', () => {
+		const found = {}
+		CSS.walkRules((rule) => {
+			if (rule.selector.includes(".cn-status-badge[data-testid='cn-detail-page-pill-type']")) {
+				rule.walkDecls((decl) => { found[decl.prop] = decl.value })
+			}
+		})
+		expect(found).toMatchObject({
+			'background-color': 'var(--frankendesk-workplace-chip)',
+			color: 'var(--frankendesk-workplace-chip-text)',
+			'font-size': '12px',
+			'font-weight': '500',
+			height: '22px',
+		})
+	})
+})
