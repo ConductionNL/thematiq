@@ -1266,10 +1266,18 @@ describe('the La Frankendesk start-page table card', () => {
 	it('runs a table with a head from border to border', () => {
 		const found = {}
 		CSS.walkRules((rule) => {
-			if (rule.selector.includes('> .cn-widget-wrapper__content:has(.cn-widget-object-table thead')) {
+			if (rule.selector.includes('> .cn-widget-wrapper__content:has(') && rule.selector.includes(':is(.cn-widget-object-table, .cn-object-list-widget) thead')) {
 				rule.walkDecls((decl) => { found[decl.prop] = decl.value })
 			}
 		})
 		expect(found).toEqual({ padding: '0' })
+	})
+
+	it('reaches an object list\'s table, the widget the start page uses', () => {
+		const selectors = []
+		CSS.walkRules((rule) => {
+			if (rule.selector.includes('.cn-object-list-widget) thead:not(.cn-data-table__hidden-head)')) selectors.push(rule.selector)
+		})
+		expect(selectors).toHaveLength(2)
 	})
 })

@@ -1025,11 +1025,12 @@
 /* A start page's table card as board LpTeamLead "Termijnen in gevaar" draws
  * it (.f-card with overflow hidden): the head 18px 20px 12px, then a table
  * with a head of its own from border to border, its cells carrying the 14px
- * inset, and no padding under the last row. */
+ * inset, and no padding under the last row. A widget table and an object
+ * list's table alike (the board's card is an object list on the start page). */
 #launchpad-app
 	.launchpad-container
 	.cn-widget-wrapper--nc-dashboard:has(
-		> .cn-widget-wrapper__content .cn-widget-object-table thead:not(.cn-data-table__hidden-head) th
+		> .cn-widget-wrapper__content :is(.cn-widget-object-table, .cn-object-list-widget) thead:not(.cn-data-table__hidden-head) th
 	)
 	> .cn-widget-wrapper__header {
 	padding-bottom: 12px !important;
@@ -1038,7 +1039,9 @@
 #launchpad-app
 	.launchpad-container
 	.cn-widget-wrapper--nc-dashboard
-	> .cn-widget-wrapper__content:has(.cn-widget-object-table thead:not(.cn-data-table__hidden-head) th) {
+	> .cn-widget-wrapper__content:has(
+		:is(.cn-widget-object-table, .cn-object-list-widget) thead:not(.cn-data-table__hidden-head) th
+	) {
 	padding: 0 !important;
 }
 
