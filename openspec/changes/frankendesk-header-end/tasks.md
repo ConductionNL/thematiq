@@ -1,0 +1,3 @@
+- [x] frankendesk.css: bar end 20px, `.header-end` end margin 0, divider 10px 6px, chevron subtle grey
+- [x] vitest: the new case red before, green after
+- [ ] Measure frankendesk Header and AppMenu on a workspace-demo runner (search 394 expected within 2px)
