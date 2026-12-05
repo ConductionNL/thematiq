@@ -405,10 +405,11 @@
    override file, so their corners do not move. */
 :root {
 	/* Nextcloud's cards and panels (the Files list, settings sections, the
-	   dashboard panels) read the container radii: 8px like the boards'
-	   cards instead of Nextcloud's 12 and 16. */
-	--nldesign-nc-border-radius-container: 8px;
-	--nldesign-nc-border-radius-container-large: 8px;
+	   dashboard panels, the Dossiq case page's cards) read the container
+	   radii: square, as every card in the set (Ruben, 5 Dec 2026: "everything
+	   square in KvK"). Dialogs keep 8px through the dialog token below. */
+	--nldesign-nc-border-radius-container: 0px;
+	--nldesign-nc-border-radius-container-large: 0px;
 
 	/* The app menu and every dialog: the boards' 8px card, not half again
 	   the 4px control radius (6px). */
@@ -470,11 +471,75 @@ body:not(#body-login) {
    one step more specific. */
 body .cn-look-board {
 	--cn-board-control-radius: 4px;
-	--cn-board-card-radius: 8px;
+	/* Square, as every card in the set (Ruben, 5 Dec 2026). */
+	--cn-board-card-radius: 0px;
 	/* The company tile beside the name (kvk/DqCompany): the orange building
 	   on the light petrol, CnDetailPage `headerTile`. */
 	--cn-detail-header-tile-background: var(--kvk-basis-color-accent-1-bg-subtle);
 	--cn-detail-header-tile-color: var(--kvk-basis-color-highlight-border-default);
+}
+
+/* A board dialog reads the board card radius too (nextcloud-vue
+   css/dialog.css): it keeps the set's 8px dialog corners. */
+body .cn-dialog-board {
+	--cn-board-card-radius: 8px;
+}
+
+/* THE SQUARE CARDS (Ruben's KvK movie review, 5 Dec 2026: "everything square
+   in KvK"). The library's board detail sheet writes a few card corners as a
+   fixed 12px instead of a token: the "Wat nu?" card, the tab panel and the
+   card that opens it, a framed list table, a card group and a channel pill.
+   The set squares them on the library's own class names. */
+.cn-look-board .cn-next-step-card--board,
+.cn-look-board .cn-tabs--board .cn-tabs__content,
+.cn-look-board .cn-tabs--board .cn-tabs__content > .cn-tab > :first-child .cn-widget-wrapper,
+.cn-look-board .cn-tabs--board .cn-tabs__content > .cn-tab > .cn-widget-wrapper,
+.cn-look-board .cn-tabs--board .cn-tabs__content > .cn-tab > .cn-detail-card,
+.cn-look-board .cn-detail-page .cn-widget-wrapper__content .cn-object-list-widget--framed .cn-table-container,
+.cn-look-board .cn-grouped-cards__group.cn-grouped-cards__group,
+.cn-look-board .cn-tabs__fit-menu {
+	border-radius: 0 !important;
+}
+
+/* THE FILES TAB (Dossiq case page, tab Bestanden; Ruben, 5 Dec 2026: "looks
+   messy"). One toolbar row: the trail and the secondary buttons (Kolommen,
+   Nieuw document, Vraag een bestand aan een partij, Nieuwe map) from the
+   left with one 8px gap, the primary "Bestanden toevoegen" at the right end.
+   The filter chips sit on their own line with even 8px gaps, and the file
+   table follows straight under them (the board look already draws it as the
+   boards' compact table: one hairline per row, no double borders). The chips stay round: the
+   boards draw every chip as a 12px pill (k-chip). */
+.cn-files-browser {
+	border-radius: 0;
+	gap: 12px;
+}
+
+/* `body` first: the component's own scoped rule (justify-content:
+   space-between) has the same weight and loads after this sheet, so it
+   spread the buttons over the row. */
+body .cn-files-browser .cn-files-browser__bar {
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 8px;
+	justify-content: flex-start;
+}
+
+.cn-files-browser .cn-files-browser__bar > .cn-files-browser__crumbs {
+	flex: 0 1 auto;
+	margin-inline-end: 8px;
+}
+
+.cn-files-browser .cn-files-browser__bar > [data-testid="cn-files-browser-upload-button"] {
+	margin-inline-start: auto;
+}
+
+.cn-files-browser .cn-files-browser__facets,
+.cn-files-browser .cn-files-browser__facet {
+	gap: 8px;
+}
+
+.cn-files-browser .cn-files-browser__facets {
+	inline-size: 100%;
 }
 
 /* THE DETAIL HEADER (boards kvk/DqCaseSoleProprietorship, kvk/DqCaseAnnualAccounts,
@@ -1193,6 +1258,9 @@ html {
 
 :root body:not(#body-login) #header .thematiq-quick-add .thematiq-quick-add__menu {
 	inset-block-start: calc(50% + 32px);
+	/* A dropped menu keeps the boards' 8px, like a dialog; the container
+	   radius it reads in the shared sheet is square in this set. */
+	border-radius: 8px;
 }
 
 /* The outlined entry icons (envelope, page, calendar, person) stay lines:

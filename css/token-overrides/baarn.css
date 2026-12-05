@@ -706,3 +706,20 @@ body:not(#body-login) {
 :root #launchpad-app .lp-more-menu__trigger .button-vue__text {
 	font-weight: 400 !important;
 }
+
+/* 11. THE TEAM FILES LIST (board LpDepartment with ds=baarn, measured 5 Dec
+   2026 in workspace-demo run 47532607224). The board draws each file of the
+   compact files list (nextcloud-vue CnFilesWidget `layout: "compact"`) in the
+   ink at 14px 400, in 46px rows (12px above and below a 21px line and the
+   1px rule). Live drew the names in the link blue: the NL Design link rule
+   (element-overrides.css, `a:not(#header a)...`, !important) reaches the row's
+   link, so this rule carries two ids to outweigh it. Launchpad only. */
+:root #launchpad-app .cn-files-widget--compact {
+	--cn-files-row-padding-block: 12px;
+}
+
+:root body:not(#body-login) #launchpad-app .cn-files-widget--compact a.cn-files-widget__row-name,
+:root body:not(#body-login) #launchpad-app .cn-files-widget--compact a.cn-files-widget__row-name:visited,
+:root body:not(#body-login) #launchpad-app .cn-files-widget--compact a.cn-files-widget__row-name:hover {
+	color: var(--baarn-color-ink) !important;
+}
