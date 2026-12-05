@@ -1396,6 +1396,41 @@
 	--thematiq-website-hero-search-label-font-weight: var(
 		--nldesign-website-hero-search-label-font-weight
 	);
+	/* The portal's rhythm, tiles and sign-in card (openspec change
+	 * kvk-portal-website-tokens; boards kvk/PtStart and kvk/PtSignIn). KVK
+	 * names them and only the portal's own sheet reads them, so without a
+	 * role here the vocabulary audit calls them foreign and the KVK set
+	 * drops out of the shipped list. */
+	--thematiq-website-band-padding-block-start: var(
+		--nldesign-website-band-padding-block-start
+	);
+	--thematiq-website-band-padding-block-end: var(
+		--nldesign-website-band-padding-block-end
+	);
+	--thematiq-website-grid-gap: var(--nldesign-website-grid-gap);
+	--thematiq-website-stack-gap: var(--nldesign-website-stack-gap);
+	--thematiq-website-tile-gap: var(--nldesign-website-tile-gap);
+	--thematiq-website-tile-padding: var(--nldesign-website-tile-padding);
+	--thematiq-website-tile-border-radius: var(
+		--nldesign-website-tile-border-radius
+	);
+	--thematiq-website-block-padding: var(--nldesign-website-block-padding);
+	--thematiq-website-signin-card-padding: var(
+		--nldesign-website-signin-card-padding
+	);
+	--thematiq-website-signin-card-gap: var(--nldesign-website-signin-card-gap);
+	--thematiq-website-signin-note-rule-width: var(
+		--nldesign-website-signin-note-rule-width
+	);
+	--thematiq-website-signin-note-padding: var(
+		--nldesign-website-signin-note-padding
+	);
+	--thematiq-website-signin-note-font-size: var(
+		--nldesign-website-signin-note-font-size
+	);
+	--thematiq-website-signin-note-font-weight: var(
+		--nldesign-website-signin-note-font-weight
+	);
 	--thematiq-hero-image-clip-path: var(--nldesign-hero-image-clip-path);
 	--thematiq-color-border-strong: var(--nldesign-color-border-strong);
 	--thematiq-emblem-url: var(--nldesign-emblem-url);
