@@ -1303,3 +1303,24 @@ describe('the La Frankendesk start-page table card', () => {
 		expect(selectors).toHaveLength(2)
 	})
 })
+
+describe('the La Frankendesk square surfaces', () => {
+	it('draws cards, panels, tabs and containers square and leaves dialogs and controls alone', () => {
+		const found = {}
+		CSS.walkRules((rule) => {
+			if (rule.selector === 'body') {
+				rule.walkDecls((decl) => { found[decl.prop] = decl.important ? `${decl.value} !important` : decl.value })
+			}
+		})
+		expect(found).toMatchObject({
+			'--cn-surface-radius': '0px',
+			'--cn-tab-radius': '0px',
+			'--cn-widget-radius': '0px',
+			'--cn-detail-header-card-radius': '0px',
+			'--border-radius-large': '0px !important',
+			'--border-radius-container': '0px !important',
+		})
+		expect(found).not.toHaveProperty('--border-radius-container-large')
+		expect(found).not.toHaveProperty('--border-radius-element')
+	})
+})
