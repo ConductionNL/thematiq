@@ -357,6 +357,12 @@ describe('the Rijkshuisstijl override layer', () => {
 		}
 	})
 
+	it('draws the case page head without the list pager, as the board', () => {
+		const pager = rules.find((rule) => rule.selector.endsWith('.cn-detail-page .cn-detail-page__list-nav'))
+		expect(pager.selector).toContain(':is(#content, #content-vue)')
+		expect(pager.body).toContain('display: none !important')
+	})
+
 	it('has notes on its reference page', () => {
 		expect(read('docs/reference/token-set-notes/rijkshuisstijl.md')).toContain(
 			'## How the Rijkshuisstijl colours map onto Nextcloud',
