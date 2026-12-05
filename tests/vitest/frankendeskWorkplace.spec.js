@@ -1234,3 +1234,18 @@ describe('the La Frankendesk start-page bar list', () => {
 		})
 	})
 })
+
+describe('the La Frankendesk greeting figures', () => {
+	it('draw the value on the board .f-h line and a warning figure in the set orange', () => {
+		const found = {}
+		CSS.walkRules((rule) => {
+			if (rule.selector === '#app-content-vue .lp-title-widget__figures') {
+				rule.walkDecls('--cn-header-figure-value-line-height', (decl) => { found.line = decl.value })
+			}
+			if (rule.selector === '#app-content-vue .lp-title-widget__figures .cn-kpi-card--warning') {
+				rule.walkDecls('--cn-kpi-accent', (decl) => { found.accent = decl.value })
+			}
+		})
+		expect(found).toEqual({ line: '1.25', accent: 'var(--nldesign-color-warning)' })
+	})
+})
