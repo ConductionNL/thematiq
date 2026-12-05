@@ -434,6 +434,17 @@ describe('baarn: the workplace bar and the login watermark draw the uploaded hea
 		// The emblem beside a page title (LpToday, LpStart) is the same uploaded logo.
 		expect(LIGHT['--nldesign-emblem-url']).toBe('var(--image-logoheader, none)')
 	})
+
+	it('draws the login watermark in grey and the login card at 12px, as board NcLogin', () => {
+		expect(LIGHT['--nldesign-login-watermark-filter']).toBe('grayscale(1)')
+		expect(LIGHT['--nldesign-component-login-box-border-radius']).toBe('12px')
+		const css = read('css/token-overrides/baarn.css')
+		const at = css.indexOf(':root body#body-login .guest-box .thematiq-login-intro__title {')
+		expect(at).toBeGreaterThan(-1)
+		const body = css.slice(at, css.indexOf('}', at))
+		expect(body).toMatch(/font-weight:\s*var\(--nldesign-component-heading-2-font-weight, 300\) !important;/)
+		expect(body).toMatch(/line-height:\s*1\.5 !important;/)
+	})
 })
 
 describe('baarn: the apps menu of the AppMenu board', () => {
@@ -487,7 +498,9 @@ describe('baarn: the square top bar of the DqHeader board', () => {
 		const body = css.slice(at, css.indexOf('}', at))
 		expect(body).toMatch(/background:\s*var\(--nldesign-color-primary-light\);/)
 		const plus = css.slice(css.indexOf(':root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__button,'))
-		expect(plus).toMatch(/^[^{]*\.thematiq-quick-add__button svg \{\s*color:\s*var\(--nldesign-color-primary-light-text\) !important;/)
+		// The svg and its path: theme.css colours `#header *` with !important, and the
+		// path's currentColor stroke draws the plus.
+		expect(plus).toMatch(/^[^{]*\.thematiq-quick-add__button svg,[^{]*\.thematiq-quick-add__button svg \* \{\s*color:\s*var\(--nldesign-color-primary-light-text\) !important;/)
 		expect(ratio(LIGHT['--nldesign-color-primary-light-text'], LIGHT['--nldesign-color-primary-light'])).toBeGreaterThanOrEqual(4.5)
 	})
 
@@ -519,23 +532,29 @@ describe('baarn: the app navigation of the DqSidebar board', () => {
 		expect(rule(':is(.counter-bubble__counter, .cn-app-nav__count):not(#header *) {')).toMatch(/border-radius:\s*0 !important;/)
 	})
 
-	it('sets entries at 42px in 15px medium and the button at regular weight', () => {
+	it('sets entries at 34px in 14px medium and the button at regular weight', () => {
 		expect(rule('.app-navigation-entry-link {')).toMatch(/font-weight:\s*500;/)
-		expect(rule('.app-navigation-entry__name {')).toMatch(/line-height:\s*42px;/)
+		expect(rule('.app-navigation-entry__name {')).toMatch(/line-height:\s*34px;/)
+		expect(rule('.app-navigation-entry__name {')).toMatch(/font-size:\s*14px !important;/)
+		expect(rule('.app-navigation-entry-link {')).toMatch(/font-size:\s*14px !important;/)
 		expect(rule('.button-vue {\n\theight: 42px')).toMatch(/font-weight:\s*400 !important;/)
 	})
 
-	it('holds every row at the board\'s height with :root strength, which the library\'s 34px row does not outrank', () => {
+	it('holds every row at the board\'s 34px (the shell canon) with :root strength', () => {
 		const rows = rule('\t:is(.app-navigation-list, .app-navigation__body)\n\t:is(.app-navigation-entry, .app-navigation-entry-link) {')
-		expect(rows).toMatch(/height:\s*42px !important;/)
-		expect(rows).toMatch(/min-height:\s*42px !important;/)
+		expect(rows).toMatch(/height:\s*34px !important;/)
+		expect(rows).toMatch(/min-height:\s*34px !important;/)
 		const footer = section.slice(section.lastIndexOf('.cn-app-nav__footer-list\n\t:is(.app-navigation-entry, .app-navigation-entry-link) {'))
 		expect(footer.slice(0, footer.indexOf('}'))).toMatch(/height:\s*40px !important;/)
-		expect(rule('.app-navigation-entry-wrapper {\n\tmin-height: 42px;')).toMatch(/font-weight:\s*500;/)
+		const footerLabel = section.slice(section.indexOf('.cn-app-nav__footer-list\n\t:is(.app-navigation-entry-link, .app-navigation-entry__name) {'))
+		expect(footerLabel.slice(0, footerLabel.indexOf('}'))).toMatch(/font-size:\s*15px !important;/)
+		expect(rule('.app-navigation-entry-wrapper {\n\tmin-height: 34px;')).toMatch(/font-weight:\s*500;/)
 	})
 
 	it('captions in the board\'s grey, AA on white, and in the muted text in the dark', () => {
 		expect(rule('.app-navigation-caption__name {')).toMatch(/color:\s*var\(--baarn-navigation-caption-color\) !important;/)
+		// :root strength: the shared shell's caption colour loads after this file.
+		expect(section).toContain(':root :is(#content, #content-vue) #app-navigation-vue .app-navigation-caption__name {')
 		const grey = section.match(/--baarn-navigation-caption-color:\s*(#[0-9a-f]{6});/i)[1]
 		expect(grey.toLowerCase()).toBe('#6f6f6f')
 		expect(ratio(grey, MAIN_BACKGROUND.light)).toBeGreaterThanOrEqual(4.5)
@@ -619,6 +638,8 @@ describe('baarn: the Today page of the LpToday board', () => {
 		expect(section).toMatch(/#launchpad-app \.tile-widget \{\s*border-radius:\s*0 !important;/)
 		expect(section).toMatch(/\.launchpad-widget--banner \.cn-widget-wrapper \{\s*border-radius:\s*0 !important;/)
 		expect(section).toMatch(/\.lp-more-menu__trigger \{\s*--nldesign-component-button-font-weight:\s*400 !important;/)
+		// NcButton's label span reads --font-weight-element (bold when unset).
+		expect(section).toMatch(/\.lp-more-menu__trigger \{[^}]*--font-weight-element:\s*400 !important;/)
 		expect(section).toMatch(/\.launchpad-widget--announcement-flat \.announcement-card__title \{\s*color:\s*var\(--nldesign-color-primary\) !important;\s*font-weight:\s*300 !important;/)
 	})
 

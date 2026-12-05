@@ -1,4 +1,0 @@
-- [x] Zuiddrecht set: surface, tab, widget, detail header and board card radii 0; Nextcloud card and container radius 0; navigation card 0
-- [x] Baarn set: the same block (its token radii were already 0)
-- [x] Vitest guards (dialogs and controls untouched)
-- [ ] Measure zuiddrecht and zuiddrecht style=baarn (DqCase, LpToday, LpStart)
