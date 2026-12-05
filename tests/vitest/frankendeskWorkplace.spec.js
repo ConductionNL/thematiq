@@ -1370,3 +1370,18 @@ describe('the La Frankendesk case page side column', () => {
 		expect(found).toEqual({ flex: '0 0 360px', title: 'var(--frankendesk-workplace-ink)' })
 	})
 })
+
+describe('the La Frankendesk case name', () => {
+	it('draws the name in the ink on a 36px line and the line under it regular', () => {
+		const found = {}
+		CSS.walkRules((rule) => {
+			if (rule.selector === ':is(#content, #content-vue) .cn-look-board .cn-detail-page__header--board .cn-detail-page__title') {
+				rule.walkDecls((decl) => { found[decl.prop] = decl.value })
+			}
+			if (rule.selector === ':is(#content, #content-vue) .cn-look-board .cn-detail-page__header--board .cn-detail-page__header-line') {
+				rule.walkDecls('font-weight', (decl) => { found.lineWeight = decl.value })
+			}
+		})
+		expect(found).toEqual({ 'line-height': '36px', color: 'var(--frankendesk-workplace-ink)', lineWeight: '400' })
+	})
+})
