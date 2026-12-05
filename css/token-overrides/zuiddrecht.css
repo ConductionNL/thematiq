@@ -481,7 +481,9 @@ body:not(#body-login) {
 
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
 	padding: 0;
-	font-size: 15px;
+	/* !important as in baarn.css: the shared navigation rule pins the label to
+	 * 14px and wins over this one (live, Files, 5 Dec 2026). */
+	font-size: 15px !important;
 	font-weight: inherit;
 	line-height: 42px;
 }

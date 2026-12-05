@@ -98,8 +98,11 @@ test.describe('the same shell on every page', () => {
 					fontSize: getComputedStyle(name ?? link).fontSize,
 				}
 			})
-			expect(row.height).toBe(34)
-			expect(row.fontSize).toBe('14px')
+			// Board zuiddrecht DqSidebar (change zuiddrecht-nav-row-height,
+			// 4 Dec 2026): the Zuiddrecht set draws its navigation rows 42px at
+			// 15px, not the shared 34px/14px rows of the other sets.
+			expect(row.height).toBe(42)
+			expect(row.fontSize).toBe('15px')
 			const active = page
 				.locator(
 					'#app-navigation-vue .app-navigation-entry.active .app-navigation-entry__name',
