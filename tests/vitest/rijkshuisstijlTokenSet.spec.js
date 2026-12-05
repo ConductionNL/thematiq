@@ -375,6 +375,11 @@ describe('the Rijkshuisstijl override layer', () => {
 		}
 	})
 
+	it('paints the bell and contacts icons in lintblauw on the icon itself', () => {
+		const icons = rules.find((rule) => rule.selector.endsWith('#header :is(.notifications-button__icon, .contactsmenu__trigger-icon)'))
+		expect(icons.body).toContain('color: var(--nldesign-color-primary) !important')
+	})
+
 	it('has notes on its reference page', () => {
 		expect(read('docs/reference/token-set-notes/rijkshuisstijl.md')).toContain(
 			'## How the Rijkshuisstijl colours map onto Nextcloud',
