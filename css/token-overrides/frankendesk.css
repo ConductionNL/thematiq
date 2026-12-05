@@ -1056,6 +1056,55 @@
 	color: var(--frankendesk-workplace-link);
 }
 
+/* A start page's one-column announcement cards as board LpToday's and
+ * LpTeamLead's news rows (.f-item): no card edge or accent, each row under a
+ * 1px rule on an 11px pad, 10px between the head and the first rule; the
+ * category a 22px grey pill, the title 15px 500, the text 14px on a 1.5
+ * line, the meta 13px muted, 4px apart. */
+#app-content-vue .launchpad-widget .announcements-widget__cards {
+	gap: 0;
+	padding-top: 10px;
+}
+
+#app-content-vue .launchpad-widget .announcements-widget__card {
+	height: auto;
+	border: 0;
+	border-top: 1px solid var(--frankendesk-workplace-hover);
+	background: transparent;
+}
+
+#app-content-vue .launchpad-widget .announcements-widget__card-body {
+	gap: 4px;
+	padding: 11px 0;
+}
+
+#app-content-vue .launchpad-widget .announcements-widget__card-chip--inline {
+	height: 22px;
+	box-sizing: border-box;
+	padding: 0 10px;
+	border-radius: 9999px;
+	background: var(--frankendesk-workplace-chip);
+	color: var(--frankendesk-workplace-chip-text);
+	font-size: 12px;
+}
+
+#app-content-vue .launchpad-widget .announcements-widget__card-title {
+	color: var(--frankendesk-workplace-ink);
+	font-size: 15px;
+	line-height: normal;
+}
+
+#app-content-vue .launchpad-widget .announcements-widget__card-lede {
+	color: var(--frankendesk-workplace-text);
+	font-weight: 400;
+	line-height: 1.5;
+}
+
+#app-content-vue .launchpad-widget .announcements-widget__card-meta {
+	margin-top: 0;
+	color: var(--frankendesk-workplace-muted);
+}
+
 /* ---------------------------------------------------------------- */
 /* THE HEADER (Header)                                               */
 /* ---------------------------------------------------------------- */
