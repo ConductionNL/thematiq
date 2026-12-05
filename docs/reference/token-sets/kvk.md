@@ -2,7 +2,7 @@
 
 # KVK
 
-Token set `kvk`: 1284 declared by this set, 122 from the defaults layer.
+Token set `kvk`: 1344 declared by this set, 122 from the defaults layer.
 
 Contrast: primary text on primary 8.63:1, primary on background 7.51:1 (pass).
 
@@ -1067,6 +1067,66 @@ Every value in this set is KVK's own, verbatim from `@nl-design-system-community
 | `--nldesign-brand-stripe-image` | `linear-gradient(90deg, #aa418c, #ff9300)` | | this set | |
 | `--nldesign-component-header-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%2300526e%22%2F%3E%3C%2Fsvg%3E) `#00526e` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%2391e3ff%22%2F%3E%3C%2Fsvg%3E) `#91e3ff` | this set | |
 | `--nldesign-component-login-box-border-radius` | `8px` | | this set | |
+| `--nldesign-website-band-max-width` | `1260px` | | this set | |
+| `--nldesign-website-band-padding-block-end` | `56px` | | this set | |
+| `--nldesign-website-band-padding-block-start` | `48px` | | this set | |
+| `--nldesign-website-block-padding` | `28px` | | this set | |
+| `--nldesign-website-border-radius` | `0` | | this set | |
+| `--nldesign-website-border-radius-large` | `0` | | this set | |
+| `--nldesign-website-card-border-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23d9d9d9%22%2F%3E%3C%2Fsvg%3E) `#d9d9d9` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23343434%22%2F%3E%3C%2Fsvg%3E) `#343434` | this set | |
+| `--nldesign-website-color-text` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23343434%22%2F%3E%3C%2Fsvg%3E) `#343434` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23cbcbcb%22%2F%3E%3C%2Fsvg%3E) `#cbcbcb` | this set | |
+| `--nldesign-website-color-text-muted` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23757575%22%2F%3E%3C%2Fsvg%3E) `#757575` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%239e9e9e%22%2F%3E%3C%2Fsvg%3E) `#9e9e9e` | this set | |
+| `--nldesign-website-footer-heading-font-family` | `Roboto, system-ui, sans-serif` | | this set | |
+| `--nldesign-website-footer-heading-font-size` | `17px` | | this set | |
+| `--nldesign-website-footer-padding-block-start` | `48px` | | this set | |
+| `--nldesign-website-grid-gap` | `20px` | | this set | |
+| `--nldesign-website-header-gutter` | `0px` | | this set | |
+| `--nldesign-website-header-max-width` | `1212px` | | this set | |
+| `--nldesign-website-heading-1-font-size` | `44px` | | this set | |
+| `--nldesign-website-heading-2-font-size` | `32px` | | this set | |
+| `--nldesign-website-heading-2-line-height` | `40px` | | this set | |
+| `--nldesign-website-heading-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%2300526e%22%2F%3E%3C%2Fsvg%3E) `#00526e` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%2391e3ff%22%2F%3E%3C%2Fsvg%3E) `#91e3ff` | this set | |
+| `--nldesign-website-heading-font-family` | `Ciutadella, Roboto, system-ui, sans-serif` | | this set | |
+| `--nldesign-website-lead-font-size` | `18px` | | this set | |
+| `--nldesign-website-lead-font-weight` | `300` | | this set | |
+| `--nldesign-website-lead-line-height` | `1.6` | | this set | |
+| `--nldesign-website-lead-max-width` | `600px` | | this set | |
+| `--nldesign-website-lockup-font-size` | `18px` | | this set | |
+| `--nldesign-website-lockup-gap` | `20px` | | this set | |
+| `--nldesign-website-lockup-rule-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23bebebe%22%2F%3E%3C%2Fsvg%3E) `#bebebe` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%239e9e9e%22%2F%3E%3C%2Fsvg%3E) `#9e9e9e` | this set | |
+| `--nldesign-website-lockup-rule-height` | `28px` | | this set | |
+| `--nldesign-website-logo-height` | `26px` | | this set | |
+| `--nldesign-website-logo-width` | `96px` | | this set | |
+| `--nldesign-website-masthead-height` | `72px` | | this set | |
+| `--nldesign-website-nav-current-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23aa418c%22%2F%3E%3C%2Fsvg%3E) `#aa418c` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23c973b1%22%2F%3E%3C%2Fsvg%3E) `#c973b1` | this set | |
+| `--nldesign-website-nav-current-text-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%2300526e%22%2F%3E%3C%2Fsvg%3E) `#00526e` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%2391e3ff%22%2F%3E%3C%2Fsvg%3E) `#91e3ff` | this set | |
+| `--nldesign-website-nav-first-padding-inline-start` | `0px` | | this set | |
+| `--nldesign-website-nav-font-size` | `16px` | | this set | |
+| `--nldesign-website-nav-font-weight` | `400` | | this set | |
+| `--nldesign-website-nav-line-height` | `24px` | | this set | |
+| `--nldesign-website-nav-padding-block` | `14px` | | this set | |
+| `--nldesign-website-page-gutter` | `24px` | | this set | |
+| `--nldesign-website-page-max-width` | `1260px` | | this set | |
+| `--nldesign-website-page-title-line-height` | `52px` | | this set | |
+| `--nldesign-website-page-title-size` | `44px` | | this set | |
+| `--nldesign-website-signin-button-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23aa418c%22%2F%3E%3C%2Fsvg%3E) `#aa418c` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23c973b1%22%2F%3E%3C%2Fsvg%3E) `#c973b1` | this set | |
+| `--nldesign-website-signin-button-radius` | `0` | | this set | |
+| `--nldesign-website-signin-card-gap` | `14px` | | this set | |
+| `--nldesign-website-signin-card-padding` | `28px` | | this set | |
+| `--nldesign-website-signin-intro-font-size` | `15px` | | this set | |
+| `--nldesign-website-signin-intro-font-weight` | `300` | | this set | |
+| `--nldesign-website-signin-note-font-size` | `14px` | | this set | |
+| `--nldesign-website-signin-note-font-weight` | `300` | | this set | |
+| `--nldesign-website-signin-note-padding` | `16px` | | this set | |
+| `--nldesign-website-signin-note-rule-width` | `1px` | | this set | |
+| `--nldesign-website-stack-gap` | `16px` | | this set | |
+| `--nldesign-website-tile-border-radius` | `0` | | this set | |
+| `--nldesign-website-tile-gap` | `20px` | | this set | |
+| `--nldesign-website-tile-padding` | `24px` | | this set | |
+| `--nldesign-website-utility-background-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23efefef%22%2F%3E%3C%2Fsvg%3E) `#efefef` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23222222%22%2F%3E%3C%2Fsvg%3E) `#222222` | this set | |
+| `--nldesign-website-utility-gap` | `24px` | | this set | |
+| `--nldesign-website-utility-height` | `36px` | | this set | |
+| `--nldesign-website-utility-justify` | `flex-end` | | this set | |
 | `--tilburg-border-radius-lg` | `16px` | | this set | |
 | `--tilburg-border-radius-md` | `8px` | | this set | |
 | `--tilburg-border-radius-round` | `999px` | | this set | |
