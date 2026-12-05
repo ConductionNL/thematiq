@@ -276,6 +276,11 @@
 	/* The login watermark (the NcLogin board): the same uploaded header
 	 * logo, large and faint in the bottom corner. Nothing without one. */
 	--nldesign-login-watermark-image: var(--image-logoheader, none);
+	/* The arms beside the page title on Today and Start (the LpToday and
+	 * LpStart boards): a launchpad header widget with `emblem: true` draws
+	 * --nldesign-emblem-url. The set ships no arms, so it is the same
+	 * uploaded header logo. Nothing without one. */
+	--nldesign-emblem-url: var(--image-logoheader, none);
 	/* The hero on the website: the site's hero is a photo with white tiles
 	 * on it (--heroVerticalItemBackgroundColor); without a photo the ground
 	 * is the blue tint with dark type, the first button in the blue. */

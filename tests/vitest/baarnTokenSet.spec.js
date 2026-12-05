@@ -298,6 +298,12 @@ describe('baarn: the manifest entry', () => {
 		expect(ENTRY.theming.logo_dark).toBeUndefined()
 	})
 
+	it('draws the uploaded header logo as its emblem beside the page title, nothing without one', () => {
+		expect(read('css/tokens/baarn.css')).toMatch(
+			/--nldesign-emblem-url:\s*var\(--image-logoheader,\s*none\);/,
+		)
+	})
+
 	it('carries the light layout, the stripe, the soft entry and the workplace bar as its layout defaults', () => {
 		expect(ENTRY.layout).toEqual({
 			workplace_layout: 'light',
