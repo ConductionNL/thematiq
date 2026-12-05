@@ -1723,7 +1723,13 @@ html {
 	color: var(--frankendesk-workplace-button-text) !important;
 }
 
+/* The La Suite system sheet paints every descendant of a secondary button
+ * in its brand secondary content colour (`.button-vue--secondary *`, the
+ * violet #534fc2) with !important, and the label inherits it from the
+ * wrapper; the set points that token at its link blue on these buttons. */
 #content :is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-detail-page__header-actions .button-vue--secondary:not(.button-vue--icon-only) {
+	--lasuite--contextuals--content--semantic--brand--secondary: var(--frankendesk-workplace-link);
+
 	border: 1px solid var(--frankendesk-workplace-link) !important;
 	background: var(--frankendesk-workplace-card) !important;
 	color: var(--frankendesk-workplace-link) !important;
