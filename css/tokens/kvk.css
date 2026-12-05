@@ -1335,6 +1335,19 @@
 	--nldesign-website-page-title-size: 44px;
 	--nldesign-website-page-title-line-height: 52px;
 	--nldesign-website-lead-font-size: 18px;
+	/* The start page's lead, section heading and sign-in card (board
+	 * kvk/PtStart): a light 18px lead on 1.6 lines, at most 600px wide; a
+	 * 32px heading over the task tiles; the card's text light 15px and its
+	 * button in the magenta of every KVK action button. */
+	--nldesign-website-lead-font-weight: 300;
+	--nldesign-website-lead-line-height: 1.6;
+	--nldesign-website-lead-max-width: 600px;
+	--nldesign-website-heading-2-font-size: 32px;
+	--nldesign-website-heading-2-line-height: 40px;
+	--nldesign-website-signin-intro-font-size: 15px;
+	--nldesign-website-signin-intro-font-weight: 300;
+	--nldesign-website-signin-button-color: var(--kvk-basis-color-action-1-bg-default);
+	--nldesign-website-signin-button-radius: 0;
 	--nldesign-website-color-text: #343434;
 	--nldesign-website-color-text-muted: #757575;
 	--nldesign-website-heading-color: #00526e;
