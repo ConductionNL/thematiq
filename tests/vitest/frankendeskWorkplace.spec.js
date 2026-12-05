@@ -1385,3 +1385,15 @@ describe('the La Frankendesk case name', () => {
 		expect(found).toEqual({ 'line-height': '36px', color: 'var(--frankendesk-workplace-ink)', lineWeight: '400' })
 	})
 })
+
+describe('the La Frankendesk next-step card', () => {
+	it('draws the card square, so its accent edge does not bend round a corner', () => {
+		let radius = null
+		CSS.walkRules((rule) => {
+			if (rule.selector === ':is(#content, #content-vue) .cn-next-step-card') {
+				rule.walkDecls('border-radius', (decl) => { radius = `${decl.value}${decl.important ? ' !important' : ''}` })
+			}
+		})
+		expect(radius).toBe('0 !important')
+	})
+})
