@@ -609,3 +609,17 @@ body:not(#body-login) {
 	--sc-work-muted: var(--baarn-color-muted);
 	--sc-work-field: #878787;
 }
+
+/* 9. DOSSIQ IS SQUARE (the baarn boards declare shape "square": every corner
+   is 0, only circles and pills keep their shape; Ruben on the Baarn movie,
+   5 Dec 2026: Dossiq's buttons, cards, stage bars and dialogs drew round).
+   Dossiq's case pages draw many corners in px of their own (8, 10, 12px)
+   that --border-radius cannot reach, so inside Dossiq's content, its
+   sidebar and the dialogs it opens every element goes square, except the
+   round marks: avatars, chips, pills, badges, counters, dots, status marks,
+   switches, radios and loaders. The app navigation keeps section 4. */
+:root body:not(#x) :is(#content, #content-vue).app-dossiq :is(#app-content-vue, #app-content, #app-sidebar-vue, .app-sidebar) :not(img, input[type='radio'], [class*='avatar'], [class*='avatar'] *, [class*='chip'], [class*='pill'], [class*='badge'], [class*='bubble'], [class*='counter'], [class*='dot'], [class*='status-mark'], [class*='marker'], [class*='switch'], [class*='radio'], [class*='loading'], [class*='spinner']),
+:root body:not(#x):has(.app-dossiq) :is(.modal-container, .v-popper__inner) :not(img, input[type='radio'], [class*='avatar'], [class*='avatar'] *, [class*='chip'], [class*='pill'], [class*='badge'], [class*='bubble'], [class*='counter'], [class*='dot'], [class*='status-mark'], [class*='marker'], [class*='switch'], [class*='radio'], [class*='loading'], [class*='spinner']),
+:root body:not(#x):has(.app-dossiq) :is(.modal-container, .v-popper__inner) {
+	border-radius: 0 !important;
+}
