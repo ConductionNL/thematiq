@@ -1356,7 +1356,9 @@ html {
  * across the window from under the header bar, closed by a 1px line. The
  * item's content box is the band: it reaches the window's sides and up under
  * the bar, and its padding brings the text back into the column. The window
- * clips the overhang, so no sideways scroll appears. */
+ * clips the overhang, so no sideways scroll appears. The padding is the
+ * bleed alone: since the column's 24px holds (#2981) the item already starts
+ * where the board's text does (x 112). */
 #launchpad-app .launchpad-container .grid-stack-item:has(.lp-title-widget__figures) {
 	--frankendesk-band-rise: 28px;
 	--frankendesk-band-bleed: calc(50vw - 50%);
@@ -1368,7 +1370,7 @@ html {
 	> .grid-stack-item-content {
 	inset: calc(-1 * var(--frankendesk-band-rise))
 		calc(-1 * var(--frankendesk-band-bleed)) 0 !important;
-	padding: var(--frankendesk-band-rise) calc(var(--frankendesk-band-bleed) + 4px) 0 !important;
+	padding: var(--frankendesk-band-rise) var(--frankendesk-band-bleed) 0 !important;
 	border: 0 !important;
 	border-bottom: 1px solid var(--frankendesk-workplace-line) !important;
 	border-radius: 0 !important;
@@ -1438,6 +1440,36 @@ html {
 #app-content-vue .cn-status-list .cn-status-badge--default:not(.cn-status-badge--solid) {
 	--cn-status-badge-ink: var(--frankendesk-workplace-chip-text);
 	background-color: var(--frankendesk-workplace-chip);
+}
+
+/* The record rows of a start page card as board LpToday draws them (.f-item):
+ * 11px above and below, a 1px #eeeeee rule between two rows (the card head's
+ * own rule closes the head), the name 15px medium on an 18px line and the
+ * meta line 13px muted, 2px under it. */
+#launchpad-app .cn-status-list .cn-status-list__item:not(.cn-status-list__item--bone) {
+	padding: 11px 0 !important;
+	border-bottom: 0 !important;
+	border-top: 1px solid var(--frankendesk-workplace-hover) !important;
+	gap: 12px;
+}
+
+#launchpad-app .cn-status-list .cn-status-list__item:not(.cn-status-list__item--bone):first-child {
+	border-top: 0 !important;
+}
+
+#launchpad-app .cn-status-list .cn-status-list__item:not(.cn-status-list__item--bone) .cn-status-list__main {
+	gap: 2px;
+}
+
+#launchpad-app .cn-status-list .cn-status-list__title {
+	font-size: 15px;
+	font-weight: 500 !important;
+	line-height: 18px;
+}
+
+#launchpad-app .cn-status-list .cn-status-list__meta {
+	color: var(--frankendesk-workplace-muted);
+	font-size: 13px;
 }
 
 /* The figure tiles: 124px wide at least, 12px 16px, on the ground grey under
@@ -1882,6 +1914,27 @@ html {
 
 #content :is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-table-container--board .cn-data-table .cn-table-col--checkbox .checkbox-radio-switch {
 	margin-inline-start: 0;
+}
+
+/* The select-all box in the head as board DqCases draws it: an 18px box at
+ * the top of the head's 10px padding, the row 41.5px (the board's native box
+ * sits on the 12px line, so its line box is 20.5px). Nextcloud's switch adds
+ * a clickable-area padding and a taller icon that set it 3px lower. */
+#content :is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-table-container--board .cn-data-table thead th.cn-table-col--checkbox {
+	padding-block: 10px 12.5px !important;
+	vertical-align: top;
+}
+
+#content :is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-table-container--board .cn-data-table thead th.cn-table-col--checkbox :is(.checkbox-radio-switch, .checkbox-content, .checkbox-radio-switch__input) {
+	min-height: 0;
+	margin-block: 0;
+	padding-block: 0;
+}
+
+#content :is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-table-container--board .cn-data-table thead th.cn-table-col--checkbox :is(.checkbox-content__icon, .checkbox-content__icon svg) {
+	width: 18px !important;
+	height: 18px !important;
+	margin: 0;
 }
 
 /* Board DqCases' column heads are words only: no sort chevron beside them. A
