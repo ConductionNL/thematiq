@@ -1,0 +1,3 @@
+- [x] baarn.css section 11: 18px icon box in the compact files list
+- [x] tests/vitest/baarnTokenSet.spec.js: icon box, no other set
+- [ ] Measure zuiddrecht style=baarn LpDepartment (Team files firstRowInsetLeft 19, rows 46px)
