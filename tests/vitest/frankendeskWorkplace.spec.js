@@ -830,6 +830,31 @@ describe('the La Frankendesk list page controls', () => {
 	})
 })
 
+describe('the La Frankendesk case list head (board DqCases)', () => {
+	const declsOf = (needle) => {
+		const out = {}
+		CSS.walkRules((rule) => {
+			if (rule.selector.replace(/\s+/g, ' ').endsWith(needle)) {
+				rule.walkDecls((decl) => {
+					out[decl.prop] = decl.value
+				})
+			}
+		})
+		return out
+	}
+
+	it('draws the selection column 44px with the checkbox 14px in', () => {
+		const cell = declsOf('.cn-table-container--board .cn-data-table .cn-table-col--checkbox')
+		expect(cell.width).toBe('44px')
+		expect(cell['min-width']).toBe('44px')
+		expect(cell['padding-inline']).toBe('14px 0')
+	})
+
+	it('draws the column heads without a sort chevron', () => {
+		expect(declsOf('.cn-data-table .cn-table-header__chevron').display).toBe('none')
+	})
+})
+
 describe('the La Frankendesk person chip', () => {
 	it('sets the initials 11px bold in blue on the soft blue', () => {
 		const out = {}

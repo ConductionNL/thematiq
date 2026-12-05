@@ -1659,6 +1659,25 @@ html {
 	text-decoration: underline !important;
 }
 
+/* The selection column as board DqCases draws it: 44px, the checkbox 14px
+ * in, so the first column's words start 58px into the table (the board look
+ * draws 60px with the checkbox 20px in). */
+#content :is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-table-container--board .cn-data-table .cn-table-col--checkbox {
+	width: 44px;
+	min-width: 44px;
+	padding-inline: 14px 0;
+}
+
+#content :is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-table-container--board .cn-data-table .cn-table-col--checkbox .checkbox-radio-switch {
+	margin-inline-start: 0;
+}
+
+/* Board DqCases' column heads are words only: no sort chevron beside them. A
+ * click on the head still sorts, and the sorted column keeps aria-sort. */
+#content :is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-data-table .cn-table-header__chevron {
+	display: none;
+}
+
 /* The list's search as board DqCases draws it (.f-field): the grey fill, no
  * box, a 2px dark underline, square corners. */
 #content :is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-actions-bar--board .cn-actions-bar__search .cn-actions-bar__search-input {
