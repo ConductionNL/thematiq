@@ -1236,8 +1236,8 @@ html {
 }
 
 /* The band's text (the board's date line, .f-h greeting and sentence): the
- * date 14px subtle, the greeting 32px semibold ink, the sentence 16px in the
- * text colour, 6px apart. */
+ * date 14px subtle, the greeting 32px bold ink on a 1.25 line (.f-h: 700,
+ * no tracking), the sentence 16px in the text colour, 6px apart. */
 #app-content-vue .lp-title-widget:has(.lp-title-widget__figures) {
 	--lp-title-greeting-size: 32px;
 	--lp-title-summary-size: 16px;
@@ -1253,8 +1253,9 @@ html {
 #app-content-vue
 	.lp-title-widget:has(.lp-title-widget__figures)
 	.lp-title-widget__title {
-	font-weight: 600 !important;
-	letter-spacing: -0.01em;
+	font-weight: 700 !important;
+	line-height: 1.25 !important;
+	letter-spacing: 0 !important;
 	color: var(--frankendesk-workplace-ink) !important;
 }
 

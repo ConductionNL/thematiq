@@ -1153,3 +1153,20 @@ describe('the La Frankendesk header search', () => {
 		expect(menu['max-width']).toBe('394px')
 	})
 })
+
+describe('the La Frankendesk greeting band', () => {
+	it('draws the title as the board .f-h: bold, a 1.25 line, no tracking', () => {
+		const title = {}
+		CSS.walkRules((rule) => {
+			if (!/\.lp-title-widget:has\(\.lp-title-widget__figures\)\s+\.lp-title-widget__title$/.test(rule.selector)) {
+				return
+			}
+			rule.walkDecls((decl) => {
+				title[decl.prop] = decl.value + (decl.important ? ' !important' : '')
+			})
+		})
+		expect(title['font-weight']).toBe('700 !important')
+		expect(title['line-height']).toBe('1.25 !important')
+		expect(title['letter-spacing']).toBe('0 !important')
+	})
+})
