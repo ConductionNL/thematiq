@@ -1460,6 +1460,11 @@
 		--nldesign-website-signin-button-radius
 	);
 	--thematiq-website-signin-card-gap: var(--nldesign-website-signin-card-gap);
+	--thematiq-website-signin-heading-line-height: var(
+		--nldesign-website-signin-heading-line-height
+	);
+	--thematiq-website-signin-intro-gap: var(--nldesign-website-signin-intro-gap);
+	--thematiq-website-signin-note-gap: var(--nldesign-website-signin-note-gap);
 	--thematiq-website-signin-card-padding: var(
 		--nldesign-website-signin-card-padding
 	);
