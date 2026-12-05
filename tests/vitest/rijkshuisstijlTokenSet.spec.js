@@ -404,6 +404,23 @@ describe('the Rijkshuisstijl override layer', () => {
 		}
 	})
 
+	it('rules the start page lists, writes the link card labels 16px and frames the news cards with one hairline', () => {
+		const rows = rules.find((rule) => rule.selector.includes('.attention-widget--list .attention-widget__item') && rule.selector.includes('.calendar-widget__agenda-row'))
+		expect(rows.body).toContain('border-top: 1px solid var(--rijkshuisstijl-color-cool-grey-300)')
+		const label = rules.find((rule) => rule.selector.endsWith('.cn-links-widget__link--text-card) .cn-links-widget__label'))
+		expect(label.body).toContain('font-size: 16px !important')
+		expect(label.body).toContain('font-weight: 600 !important')
+		const news = rules.find((rule) => rule.selector.endsWith('#launchpad-app .announcements-widget__card'))
+		expect(news.body).toContain('border-bottom-width: 1px !important')
+		const chip = rules.find((rule) => rule.selector.endsWith('.announcements-widget__card-chip'))
+		expect(chip.body).toContain('border-radius: 0 !important')
+		const team = rules.find((rule) => rule.selector.includes(':has(.cn-people-widget--avatars)'))
+		expect(team.body).toContain('font-size: 16px !important')
+		for (const rule of [rows, label, news, chip, team]) {
+			expect(rule.body, rule.selector).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(/i)
+		}
+	})
+
 	it('has notes on its reference page', () => {
 		expect(read('docs/reference/token-set-notes/rijkshuisstijl.md')).toContain(
 			'## How the Rijkshuisstijl colours map onto Nextcloud',
