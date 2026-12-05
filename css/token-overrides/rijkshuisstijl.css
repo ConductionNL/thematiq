@@ -630,6 +630,10 @@ html {
 :root body:not(#x):not(#y) #header :is(.notifications-button__icon, .contactsmenu__trigger-icon) {
 	width: 24px !important;
 	height: 24px !important;
+	/* The icon is a mask painted in currentColor; the trigger's colour does
+	   not reach it (measured ink in workspace-demo run 47505260067), so the
+	   icon itself carries the lintblauw. */
+	color: var(--nldesign-color-primary) !important;
 }
 
 @media (min-width: 1280px) {
@@ -1405,4 +1409,55 @@ body:not(#body-login) {
    pager. Only this set loads the rule. */
 :root :is(#content, #content-vue) .cn-detail-page .cn-detail-page__list-nav {
 	display: none !important;
+}
+
+/* 14. SQUARE CORNERS ON EVERY CONTAINER (Ruben, 5 Dec 2026: square corners in
+   every demo style, over the boards that draw rounded cards). Every card,
+   panel, container and tab panel in the content area has radius 0; buttons
+   and fields keep the control radius, dialogs and popovers theirs (they are
+   teleported out of the content area). The board look declares its card
+   radius on `.cn-look-board`, so the set redeclares it there; the containers
+   the library draws with a literal radius are squared by class. Only this set
+   loads the rule. */
+:root :is(#content, #content-vue) .cn-look-board,
+:root :is(#content, #content-vue).cn-look-board {
+	--cn-board-card-radius: 0px;
+	--cn-tab-radius: 0px;
+	--cn-surface-radius: 0px;
+	--cn-detail-header-card-radius: 0px;
+	--border-radius-large: 0px;
+	--border-radius-container: 0px;
+	--border-radius-container-large: 0px;
+}
+
+:root :is(#content, #content-vue) .cn-look-board :is(
+	.cn-next-step-card--board,
+	.cn-tabs--board .cn-tabs__nav-item,
+	.cn-tabs--board .cn-tabs__content,
+	.cn-tabs--board .cn-tabs__content > .cn-tab > .cn-detail-card,
+	.cn-tabs--board .cn-tabs__content .cn-tab .cn-detail-card,
+	.cn-tabs--board .cn-tabs-widget__stack-first .cn-case-widget-card,
+	.cn-case-widget-card,
+	.cn-detail-card,
+	.cn-widget-wrapper,
+	.cn-detail-page__header--card,
+	.cn-detail-page__side-identifier,
+	.cn-detail-page__side-item--notice > *,
+	.cn-detail-page__stats-table,
+	.cn-detail-page__offline-status,
+	.cn-grouped-cards__group,
+	.cn-conversation-thread__channel,
+	.cn-object-parties__accepted,
+	.cn-object-parties__tile,
+	.cn-object-list-widget--framed .cn-table-container,
+	.cn-kpi-card--stacked,
+	.cn-files-browser__side-card,
+	.cn-files-browser__bulk-bar,
+	.cn-facts-widget__notice,
+	.cn-ai-approval,
+	.cn-body-sections__section--card,
+	.cn-index-page__main--table,
+	.case-overview-sections__card
+) {
+	border-radius: 0 !important;
 }
