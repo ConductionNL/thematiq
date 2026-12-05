@@ -1,0 +1,3 @@
+- [x] Square next-step card in the frankendesk set
+- [x] Vitest guard
+- [ ] Measure frankendesk DqCase (lane FD3)

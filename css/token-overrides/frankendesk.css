@@ -2367,3 +2367,12 @@ html {
 :is(#content, #content-vue) .cn-look-board .cn-detail-page__header--board .cn-detail-page__header-line {
 	font-weight: 400;
 }
+
+/* The "Wat nu?" card square (Ruben, 5 Dec 2026: no accent edge that bends
+ * round a rounded corner; square corners in every demo style). The board
+ * look hardcodes 12px on `.cn-next-step-card--board`, past
+ * --cn-surface-radius, so the 4px inset edge curled round the corner on the
+ * Dossiq case page. Square, the edge stays straight. */
+:is(#content, #content-vue) .cn-next-step-card {
+	border-radius: 0 !important;
+}
