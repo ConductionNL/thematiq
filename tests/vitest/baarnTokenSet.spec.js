@@ -785,11 +785,17 @@ describe('baarn: the Team files list of the LpDepartment board', () => {
 		expect(section).toMatch(/#launchpad-app \.cn-files-widget--compact \.cn-files-widget__row-icon \{\s*width:\s*18px;\s*height:\s*18px;/)
 	})
 
+	it('drops the header rule of a compact files card and pulls the list 4px up', () => {
+		expect(section).toMatch(/:has\(> \.cn-widget-wrapper__content \.cn-files-widget--compact\) > \.cn-widget-wrapper__header \{\s*border-bottom:\s*none !important;/)
+		expect(section).toMatch(/#launchpad-app \.cn-files-widget--compact \{[^}]*margin-top:\s*-4px;/)
+	})
+
 	it('leaves every other set\'s files list alone', () => {
 		const others = fs.readdirSync(path.join(ROOT, 'css/token-overrides')).filter((f) => f.endsWith('.css') && f !== 'baarn.css')
 		for (const f of others) {
 			expect(read(`css/token-overrides/${f}`)).not.toContain('cn-files-row-padding-block')
 			expect(read(`css/token-overrides/${f}`)).not.toContain('cn-files-widget__row-icon')
+			expect(read(`css/token-overrides/${f}`)).not.toContain('cn-files-widget--compact)')
 		}
 	})
 })
