@@ -2445,3 +2445,12 @@ html {
 	color: var(--frankendesk-workplace-muted);
 	font-size: 12px;
 }
+
+/* A table's bordered next action (Launchpad Termijnen "Voorrang geven") keeps
+ * the words its host sets in --cn-next-action-color. La Suite's tertiary
+ * button rule paints the button and its spans in its brand tertiary content
+ * colour (violet #5e5cd0) with !important, so the set points that token at the
+ * next-action colour on these buttons, with the link blue as fallback. */
+.cn-cell-renderer__next-action--bordered.button-vue {
+	--lasuite--contextuals--content--semantic--brand--tertiary: var(--cn-next-action-color, var(--frankendesk-workplace-link));
+}
