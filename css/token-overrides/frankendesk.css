@@ -1480,6 +1480,7 @@ html {
 	--cn-quick-filter-tab-count-color: var(--frankendesk-workplace-chip-text);
 	--cn-quick-filter-tab-count-active-background: var(--frankendesk-workplace-soft);
 	--cn-quick-filter-tab-count-active-color: var(--frankendesk-workplace-link);
+	--cn-quick-filter-tab-height: 42px;
 	--cn-segment-radius: 0;
 	--cn-segment-border: var(--frankendesk-workplace-text);
 	--cn-segment-background: var(--frankendesk-workplace-card);
@@ -1491,6 +1492,12 @@ html {
 
 :is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-index-segment-switch .cn-index-segment-switch__button {
 	font-size: 14px;
+}
+
+/* A state tab's words on the board's 18px line (.f-tab: 40px plus its 2px
+ * edge, the text at the page's normal line); the library sets line-height 1. */
+:is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-quick-filter-bar.cn-quick-filter-bar--tabs .cn-quick-filter-bar__tab {
+	line-height: 18px;
 }
 
 /* The record page's header buttons as board DqCase draws them: 40px, 16px

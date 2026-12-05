@@ -1170,3 +1170,16 @@ describe('the La Frankendesk greeting band', () => {
 		expect(title['letter-spacing']).toBe('0 !important')
 	})
 })
+
+describe('the La Frankendesk state tabs', () => {
+	it('draws them 42px high with the words on an 18px line, as board DqCases', () => {
+		const found = {}
+		CSS.walkRules((rule) => {
+			if (/\.cn-quick-filter-bar--tabs \.cn-quick-filter-bar__tab$/.test(rule.selector)) {
+				rule.walkDecls('line-height', (decl) => { found.lineHeight = decl.value })
+			}
+			rule.walkDecls('--cn-quick-filter-tab-height', (decl) => { found.height = decl.value })
+		})
+		expect(found).toEqual({ lineHeight: '18px', height: '42px' })
+	})
+})
