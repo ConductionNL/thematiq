@@ -370,9 +370,15 @@ html {
 
 	box-sizing: border-box;
 	padding-inline: 24px !important;
-	/* !important: the shared bar hairline (1px, --color-border) is !important. */
-	border-bottom: 2px solid var(--rijkshuisstijl-color-lintblauw-300) !important;
-	background: var(--color-main-background) !important;
+	/* The board draws its 2px lintblauw 300 rule as a line under the bar, not as
+	   the bar's border: a 2px band at the foot of the background, the 72px row
+	   above it. !important: the shared bar hairline (1px, --color-border) is
+	   !important. */
+	padding-block-end: 2px !important;
+	border-bottom: 0 !important;
+	background:
+		linear-gradient(var(--rijkshuisstijl-color-lintblauw-300), var(--rijkshuisstijl-color-lintblauw-300)) bottom / 100% 2px no-repeat,
+		var(--color-main-background) !important;
 }
 
 :root body:not(#body-login) #header a.thematiq-brand {
@@ -609,6 +615,28 @@ html {
 
 :root body:not(#body-login) #header .header-end > :has(+ #user-menu)::after {
 	content: none;
+}
+
+/* 7c2. The top bar, measured 4 Dec 2026 12:34 (workspace-demo run 47335266243):
+   the bell and the contacts are the board's 44 by 48 buttons with a 24px
+   outline icon in lintblauw; from 1280px the search field keeps the board's
+   247px instead of giving way to the room the auto margins leave. */
+:root body:not(#x):not(#y) #header :is(#notifications, #contactsmenu) .header-menu__trigger {
+	height: 48px !important;
+	min-height: 48px !important;
+	color: var(--nldesign-color-primary) !important;
+}
+
+:root body:not(#x):not(#y) #header :is(.notifications-button__icon, .contactsmenu__trigger-icon) {
+	width: 24px !important;
+	height: 24px !important;
+}
+
+@media (min-width: 1280px) {
+	:root body:not(#x):not(#y) #header .unified-search-menu {
+		flex: 0 0 247px;
+		min-width: 247px;
+	}
 }
 
 /* 7d. THE APPS MENU (board rijkshuisstijl/AppMenu). An 800px square panel
