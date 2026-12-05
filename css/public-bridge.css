@@ -1487,6 +1487,68 @@
 	);
 	--thematiq-website-tile-gap: var(--nldesign-website-tile-gap);
 	--thematiq-website-tile-padding: var(--nldesign-website-tile-padding);
+	/* The overview tiles that say what they do (portaliq cta-tile-text, board
+	   kvk/PtHome "Wat wil je regelen"). The portal reads them by name. */
+	--thematiq-website-quick-tile-align: var(
+		--nldesign-website-quick-tile-align
+	);
+	--thematiq-website-quick-tile-badge-icon-size: var(
+		--nldesign-website-quick-tile-badge-icon-size
+	);
+	--thematiq-website-quick-tile-badge-radius: var(
+		--nldesign-website-quick-tile-badge-radius
+	);
+	--thematiq-website-quick-tile-badge-size: var(
+		--nldesign-website-quick-tile-badge-size
+	);
+	--thematiq-website-quick-tile-border-color: var(
+		--nldesign-website-quick-tile-border-color
+	);
+	--thematiq-website-quick-tile-chevron-color: var(
+		--nldesign-website-quick-tile-chevron-color
+	);
+	--thematiq-website-quick-tile-chevron-size: var(
+		--nldesign-website-quick-tile-chevron-size
+	);
+	--thematiq-website-quick-tile-column-min: var(
+		--nldesign-website-quick-tile-column-min
+	);
+	--thematiq-website-quick-tile-gap: var(
+		--nldesign-website-quick-tile-gap
+	);
+	--thematiq-website-quick-tile-inner-gap: var(
+		--nldesign-website-quick-tile-inner-gap
+	);
+	--thematiq-website-quick-tile-label-color: var(
+		--nldesign-website-quick-tile-label-color
+	);
+	--thematiq-website-quick-tile-label-decoration: var(
+		--nldesign-website-quick-tile-label-decoration
+	);
+	--thematiq-website-quick-tile-label-font-size: var(
+		--nldesign-website-quick-tile-label-font-size
+	);
+	--thematiq-website-quick-tile-label-line-height: var(
+		--nldesign-website-quick-tile-label-line-height
+	);
+	--thematiq-website-quick-tile-min-height: var(
+		--nldesign-website-quick-tile-min-height
+	);
+	--thematiq-website-quick-tile-padding: var(
+		--nldesign-website-quick-tile-padding
+	);
+	--thematiq-website-quick-tile-text-color: var(
+		--nldesign-website-quick-tile-text-color
+	);
+	--thematiq-website-quick-tile-text-font-size: var(
+		--nldesign-website-quick-tile-text-font-size
+	);
+	--thematiq-website-quick-tile-text-font-weight: var(
+		--nldesign-website-quick-tile-text-font-weight
+	);
+	--thematiq-website-quick-tile-text-gap: var(
+		--nldesign-website-quick-tile-text-gap
+	);
 	--thematiq-color-border-strong: var(--nldesign-color-border-strong);
 	--thematiq-emblem-url: var(--nldesign-emblem-url);
 
