@@ -392,6 +392,18 @@ describe('the Rijkshuisstijl override layer', () => {
 		}
 	})
 
+	it('draws the case page on the cool-grey 50 ground, a 360px side column and a hairline under each card title', () => {
+		const ground = rules.find((rule) => rule.selector.includes(':has(.cn-look-board.cn-detail-page)'))
+		expect(ground.body).toContain('var(--rijkshuisstijl-color-cool-grey-50)')
+		const side = rules.find((rule) => rule.selector.endsWith('.cn-detail-page--with-side > .cn-detail-page__side'))
+		expect(side.body).toContain('flex: 0 0 360px')
+		const head = rules.find((rule) => rule.selector.endsWith('.cn-detail-page__catalog-card > .cn-widget-wrapper__header'))
+		expect(head.body).toContain('border-bottom: 1px solid var(--rijkshuisstijl-color-cool-grey-300)')
+		for (const rule of [ground, side, head]) {
+			expect(rule.body, rule.selector).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(/i)
+		}
+	})
+
 	it('has notes on its reference page', () => {
 		expect(read('docs/reference/token-set-notes/rijkshuisstijl.md')).toContain(
 			'## How the Rijkshuisstijl colours map onto Nextcloud',
