@@ -1449,3 +1449,30 @@ describe('the La Frankendesk case stage strip', () => {
 		expect(weight).toBe('500')
 	})
 })
+
+describe('the La Frankendesk bordered next action', () => {
+	it('points La Suite\'s tertiary content token at the next-action colour', () => {
+		let token = null
+		CSS.walkRules((rule) => {
+			if (rule.selector === '.cn-cell-renderer__next-action--bordered.button-vue') {
+				rule.walkDecls('--lasuite--contextuals--content--semantic--brand--tertiary', (decl) => { token = decl.value })
+			}
+		})
+		expect(token).toBe('var(--cn-next-action-color, var(--frankendesk-workplace-link))')
+	})
+})
+
+describe('the La Frankendesk start page column', () => {
+	it('pads the container 24px with a selector that outranks Launchpad\'s 20px', () => {
+		let padding = null
+		CSS.walkAtRules('media', (media) => {
+			if (media.params !== '(min-width: 641px)') {
+				return
+			}
+			media.walkRules('#content.app-launchpad #launchpad-app .launchpad-container', (rule) => {
+				rule.walkDecls('padding-inline', (decl) => { padding = decl.value })
+			})
+		})
+		expect(padding).toBe('24px')
+	})
+})
