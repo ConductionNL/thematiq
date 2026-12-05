@@ -1380,14 +1380,12 @@ html {
  * chosen one in the light blue with blue words and edge. The board draws
  * no count on them. The board look draws 38px pills (ink when chosen) and the
  * theme sets a button's radius and weight with !important, hence the weight. */
-#app-content-vue
-	.cn-look-board
+:is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board)
 	:is(.cn-quick-filter-bar:not(.cn-quick-filter-bar--tabs) .cn-quick-filter-bar__tabs, .cn-saved-views__chips) {
 	gap: 0;
 }
 
-#app-content-vue
-	.cn-look-board
+:is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board)
 	:is(
 		.cn-quick-filter-bar:not(.cn-quick-filter-bar--tabs) .cn-quick-filter-bar__tab,
 		.cn-saved-views__chips .cn-saved-views__chip
@@ -1406,8 +1404,7 @@ html {
 	font-weight: 500 !important;
 }
 
-#app-content-vue
-	.cn-look-board
+:is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board)
 	:is(
 		.cn-quick-filter-bar:not(.cn-quick-filter-bar--tabs) .cn-quick-filter-bar__tab,
 		.cn-saved-views__chips .cn-saved-views__chip
@@ -1417,8 +1414,7 @@ html {
 	border-end-start-radius: 0 !important;
 }
 
-#app-content-vue
-	.cn-look-board
+:is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board)
 	:is(
 		.cn-quick-filter-bar:not(.cn-quick-filter-bar--tabs) .cn-quick-filter-bar__tab,
 		.cn-saved-views__chips .cn-saved-views__chip
@@ -1427,8 +1423,7 @@ html {
 	border-end-end-radius: 0 !important;
 }
 
-#app-content-vue
-	.cn-look-board
+:is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board)
 	:is(
 		.cn-quick-filter-bar:not(.cn-quick-filter-bar--tabs) .cn-quick-filter-bar__tab,
 		.cn-saved-views__chips .cn-saved-views__chip
@@ -1437,15 +1432,13 @@ html {
 }
 
 #content
-	#app-content-vue
-	.cn-look-board
+	:is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board)
 	:is(
 		.cn-quick-filter-bar:not(.cn-quick-filter-bar--tabs) .cn-quick-filter-bar__tab--active,
 		.cn-saved-views__chips .cn-saved-views__chip--selected
 	):not(.cn-conversation-thread *),
 #content
-	#app-content-vue
-	.cn-look-board
+	:is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board)
 	:is(
 		.cn-quick-filter-bar:not(.cn-quick-filter-bar--tabs) .cn-quick-filter-bar__tab--active,
 		.cn-saved-views__chips .cn-saved-views__chip--selected
@@ -1458,8 +1451,7 @@ html {
 	color: var(--frankendesk-workplace-link) !important;
 }
 
-#app-content-vue
-	.cn-look-board
+:is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board)
 	:is(
 		.cn-quick-filter-bar:not(.cn-quick-filter-bar--tabs) .cn-quick-filter-bar__tab,
 		.cn-saved-views__chips .cn-saved-views__chip
@@ -1478,7 +1470,7 @@ html {
  * buttons under a 1px edge in the text colour, 14px, the pressed one filled
  * blue with white words. The variables are set here, on the page, so the
  * dark scheme's workplace tokens apply to them. */
-#app-content-vue .cn-look-board {
+:is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) {
 	--cn-quick-filter-tabs-line: var(--frankendesk-workplace-line);
 	--cn-quick-filter-tab-color: var(--frankendesk-workplace-text);
 	--cn-quick-filter-tab-active-color: var(--frankendesk-workplace-link);
@@ -1496,7 +1488,7 @@ html {
 	--cn-segment-active-color: var(--frankendesk-workplace-button-text);
 }
 
-#app-content-vue .cn-look-board .cn-index-segment-switch .cn-index-segment-switch__button {
+:is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-index-segment-switch .cn-index-segment-switch__button {
 	font-size: 14px;
 }
 
@@ -1506,8 +1498,7 @@ html {
  * (.f-btn-2) white under a 1px blue edge with blue words; a tertiary
  * (.f-btn-3) bare with blue words. The list stepper's icon-only buttons keep
  * their own look. */
-#app-content-vue
-	.cn-look-board
+:is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board)
 	.cn-detail-page__header-actions
 	.button-vue:is(.button-vue--primary, .button-vue--secondary, .button-vue--tertiary):not(
 		.cn-detail-page__list-nav *
@@ -1522,8 +1513,7 @@ html {
 	font-weight: 500 !important;
 }
 
-#app-content-vue
-	.cn-look-board
+:is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board)
 	.cn-detail-page__header-actions
 	.button-vue:is(.button-vue--primary, .button-vue--secondary, .button-vue--tertiary):not(
 		.cn-detail-page__list-nav *
@@ -1532,21 +1522,20 @@ html {
 	display: none;
 }
 
-#content #app-content-vue .cn-look-board .cn-detail-page__header-actions .button-vue--primary:not(.button-vue--icon-only) {
+#content :is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-detail-page__header-actions .button-vue--primary:not(.button-vue--icon-only) {
 	border: 1px solid var(--frankendesk-workplace-button) !important;
 	background: var(--frankendesk-workplace-button) !important;
 	color: var(--frankendesk-workplace-button-text) !important;
 }
 
-#content #app-content-vue .cn-look-board .cn-detail-page__header-actions .button-vue--secondary:not(.button-vue--icon-only) {
+#content :is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-detail-page__header-actions .button-vue--secondary:not(.button-vue--icon-only) {
 	border: 1px solid var(--frankendesk-workplace-link) !important;
 	background: var(--frankendesk-workplace-card) !important;
 	color: var(--frankendesk-workplace-link) !important;
 }
 
 #content
-	#app-content-vue
-	.cn-look-board
+	:is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board)
 	.cn-detail-page__header-actions
 	.button-vue--tertiary:not(.cn-detail-page__list-nav *):not(.button-vue--icon-only) {
 	border: 1px solid transparent !important;
@@ -1555,8 +1544,7 @@ html {
 }
 
 #content
-	#app-content-vue
-	.cn-look-board
+	:is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board)
 	.cn-detail-page__header-actions
 	.button-vue:is(.button-vue--primary, .button-vue--secondary, .button-vue--tertiary):not(
 		.cn-detail-page__list-nav *
@@ -1569,7 +1557,7 @@ html {
 
 /* The page's create button as board DqCases draws it (.f-btn): 40px, 16px
  * in, square corners, blue under a 1px blue edge, white 15px medium words. */
-#app-content-vue .cn-look-board .cn-index-page__header-buttons .button-vue--primary {
+:is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-index-page__header-buttons .button-vue--primary {
 	--nldesign-component-button-border-radius: 0;
 	--nldesign-component-button-font-weight: 500;
 	height: 40px;
@@ -1584,8 +1572,7 @@ html {
 }
 
 #content
-	#app-content-vue
-	.cn-look-board
+	:is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board)
 	.cn-index-page__header-buttons
 	.button-vue--primary
 	span {
@@ -1597,8 +1584,7 @@ html {
 /* The person chip in a list (board DqCases' Behandelaar): the initials 11px
  * bold in blue on the soft blue (#e3e3fd), 8px before the name. The board look
  * sets 12px bold; the grey neutral chip keeps the library's. */
-#app-content-vue
-	.cn-look-board
+:is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board)
 	.cn-data-table
 	.cn-cell-renderer__avatar-initials:not(
 		.cn-cell-renderer__avatar-initials--neutral
@@ -1609,8 +1595,7 @@ html {
 	font-weight: 700 !important;
 }
 
-#app-content-vue
-	.cn-look-board
+:is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board)
 	.cn-data-table
 	.cn-cell-renderer__avatar:not(
 		:has(.cn-cell-renderer__avatar-initials--neutral)
@@ -1621,12 +1606,12 @@ html {
 /* The list's card as board DqCases draws it (.f-card): square corners. The
  * board look rounds the index page's card (.cn-index-page__main--table) and a
  * table drawn on its own with --cn-board-card-radius (12px by default). */
-#content #app-content-vue .cn-look-board {
+#content :is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) {
 	--cn-board-card-radius: 0;
 }
 
-#content #app-content-vue .cn-look-board .cn-index-page__main--table,
-#content #app-content-vue .cn-look-board .cn-table-container {
+#content :is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-index-page__main--table,
+#content :is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-table-container {
 	border-radius: 0 !important;
 }
 
@@ -1634,21 +1619,21 @@ html {
  * underline; blue and underlined while the pointer is on the row. The board
  * look underlines the title cell itself (td.cn-table-col--title), not a link
  * inside it: the row is a link through its stretched .cn-table-row__link. */
-#content #app-content-vue .cn-look-board .cn-data-table tbody td.cn-table-col--title,
-#content #app-content-vue .cn-look-board .cn-data-table tbody td.cn-table-col--title .cn-cell-renderer__link {
+#content :is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-data-table tbody td.cn-table-col--title,
+#content :is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-data-table tbody td.cn-table-col--title .cn-cell-renderer__link {
 	color: var(--frankendesk-workplace-ink) !important;
 	text-decoration: none !important;
 }
 
-#content #app-content-vue .cn-look-board .cn-data-table tbody tr:hover > td.cn-table-col--title,
-#content #app-content-vue .cn-look-board .cn-data-table tbody tr:hover > td.cn-table-col--title .cn-cell-renderer__link {
+#content :is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-data-table tbody tr:hover > td.cn-table-col--title,
+#content :is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-data-table tbody tr:hover > td.cn-table-col--title .cn-cell-renderer__link {
 	color: var(--frankendesk-workplace-link) !important;
 	text-decoration: underline !important;
 }
 
 /* The list's search as board DqCases draws it (.f-field): the grey fill, no
  * box, a 2px dark underline, square corners. */
-#content #app-content-vue .cn-look-board .cn-actions-bar--board .cn-actions-bar__search .cn-actions-bar__search-input {
+#content :is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-actions-bar--board .cn-actions-bar__search .cn-actions-bar__search-input {
 	border: 0 !important;
 	border-bottom: 2px solid var(--frankendesk-workplace-field-edge) !important;
 	border-radius: 0 !important;
@@ -1674,7 +1659,7 @@ html {
 }
 
 /* 24px 32px 48px: the board look's header adds its own 4px on top (28px). */
-#content #app-content-vue .cn-look-board .cn-index-page:not(.cn-look-nextcloud *) {
+#content :is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-index-page:not(.cn-look-nextcloud *) {
 	padding: 24px 32px 48px;
 }
 
@@ -1682,7 +1667,7 @@ html {
  * subtle grey, "Dossiq · Gedeelde werkplekken": the root crumb and the note,
  * not the page itself), the title 28px on a 36px line, the count line 15px in
  * the text grey, 6px between them; the buttons at the column's foot. */
-#content #app-content-vue .cn-look-board .cn-index-page .cn-page-header .cn-header-trail {
+#content :is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-index-page .cn-page-header .cn-header-trail {
 	grid-row: 1;
 	margin-bottom: 0;
 	color: var(--frankendesk-workplace-subtle);
@@ -1690,31 +1675,31 @@ html {
 	line-height: normal;
 }
 
-#content #app-content-vue .cn-look-board .cn-index-page .cn-page-header .cn-header-trail :is(.cn-detail-page__header-meta, .cn-detail-page__header-dot, .vue-crumb, a, button) {
+#content :is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-index-page .cn-page-header .cn-header-trail :is(.cn-detail-page__header-meta, .cn-detail-page__header-dot, .vue-crumb, a, button) {
 	color: var(--frankendesk-workplace-subtle) !important;
 	font-size: 13px !important;
 	font-weight: 400 !important;
 	text-decoration: none !important;
 }
 
-#content #app-content-vue .cn-look-board .cn-index-page .cn-page-header .cn-header-trail :is(.vue-crumb[aria-current='page'], .vue-crumb:has([aria-current='page'])),
-#content #app-content-vue .cn-look-board .cn-index-page .cn-page-header .cn-header-trail .vue-crumb:has(+ .vue-crumb[aria-current='page']) .vue-crumb__separator,
-#content #app-content-vue .cn-look-board .cn-index-page .cn-page-header .cn-header-trail .vue-crumb:has(+ .vue-crumb [aria-current='page']) .vue-crumb__separator {
+#content :is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-index-page .cn-page-header .cn-header-trail :is(.vue-crumb[aria-current='page'], .vue-crumb:has([aria-current='page'])),
+#content :is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-index-page .cn-page-header .cn-header-trail .vue-crumb:has(+ .vue-crumb[aria-current='page']) .vue-crumb__separator,
+#content :is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-index-page .cn-page-header .cn-header-trail .vue-crumb:has(+ .vue-crumb [aria-current='page']) .vue-crumb__separator {
 	display: none !important;
 }
 
-#content #app-content-vue .cn-look-board .cn-index-page .cn-page-header:has(.cn-header-trail) .cn-page-header__title {
+#content :is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-index-page .cn-page-header:has(.cn-header-trail) .cn-page-header__title {
 	grid-row: 2;
 	line-height: 36px;
 }
 
-#content #app-content-vue .cn-look-board .cn-index-page .cn-page-header .cn-header-trail ~ .cn-page-header__description {
+#content :is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-index-page .cn-page-header .cn-header-trail ~ .cn-page-header__description {
 	grid-row: 3;
 	color: var(--frankendesk-workplace-text);
 	font-size: 15px;
 }
 
-#content #app-content-vue .cn-look-board .cn-index-page:not(.cn-index-page--sidebar-open) .cn-page-header:has(.cn-header-trail) .cn-index-page__header-buttons {
+#content :is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-index-page:not(.cn-index-page--sidebar-open) .cn-page-header:has(.cn-header-trail) .cn-index-page__header-buttons {
 	grid-row: 1 / span 3;
 	align-self: end;
 }
