@@ -852,10 +852,19 @@ describe('the La Frankendesk case list (board DqCases)', () => {
 		return out
 	}
 
+	it('reaches the index page under the app root\'s board look (CnAppRoot puts .cn-look-board on #content-vue, above #app-content-vue)', () => {
+		CSS.walkRules((rule) => {
+			const selector = rule.selector.replace(/\s+/g, ' ').replace(/:is\(\.cn-look-board #app-content-vue, #app-content-vue \.cn-look-board\)/g, '')
+			if (/#app-content-vue \.cn-look-board(?![\w-])/.test(selector)) {
+				throw new Error(`a rule only reaches a board look inside #app-content-vue: ${selector}`)
+			}
+		})
+	})
+
 	it('squares the list card', () => {
-		expect(rulesWith('.cn-look-board .cn-table-container')['border-radius']).toBe('0')
-		expect(rulesWith('.cn-look-board .cn-index-page__main--table')['border-radius']).toBe('0')
-		expect(rulesWith('#content #app-content-vue .cn-look-board')['--cn-board-card-radius']).toBe('0')
+		expect(rulesWith('.cn-look-board) .cn-table-container')['border-radius']).toBe('0')
+		expect(rulesWith('.cn-look-board) .cn-index-page__main--table')['border-radius']).toBe('0')
+		expect(rulesWith('#content :is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board)')['--cn-board-card-radius']).toBe('0')
 	})
 
 	it('writes the row title in the ink without an underline', () => {
@@ -871,7 +880,7 @@ describe('the La Frankendesk case list (board DqCases)', () => {
 		const panel = rulesWith('#app-content-vue:has(.cn-index-page)')
 		expect(panel.margin).toBe('0')
 		expect(panel.background).toBe('transparent')
-		expect(rulesWith('.cn-look-board .cn-index-page:not(.cn-look-nextcloud *)').padding).toBe('24px 32px 48px')
+		expect(rulesWith('.cn-look-board) .cn-index-page:not(.cn-look-nextcloud *)').padding).toBe('24px 32px 48px')
 	})
 
 	it('puts the trail above the title, the title on a 36px line, the buttons at the foot', () => {
