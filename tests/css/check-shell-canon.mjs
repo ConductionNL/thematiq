@@ -33,12 +33,15 @@
  * 14 px body text; Nextcloud draws 48, 44 and 15, and OpenProject follows Nextcloud. So these are the
  * canon now, and the plugin's canon file follows. On 27 November 2026 Ruben moved the navigation row
  * from 42 to 34 px (openspec/changes/archive/2026-11-29-same-shell-every-page, decision 2): every app's navigation is
- * drawn with the boards' 34 px rows; the plugin's canon file follows in a PR there.
+ * drawn with the boards' 34 px rows; the plugin's canon file follows in a PR there. On 4 December
+ * 2026 the Zuiddrecht DqSidebar board, the set this canon is measured on, was measured at 42 px rows
+ * (openspec change zuiddrecht-nav-row-height, compdiff 20261204-0846), so the navigation row follows
+ * that board again; the other sets keep their own rows.
  */
 export const CANON = {
 	topBarHeight: 68,
 	navigationWidth: 264,
-	navigationItemHeight: 34,
+	navigationItemHeight: 42,
 	primaryButtonHeight: 48,
 	tableHeaderRowHeight: 44,
 	tableRowHeight: 44,
