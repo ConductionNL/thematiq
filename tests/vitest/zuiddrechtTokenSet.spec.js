@@ -607,10 +607,25 @@ describe('zuiddrecht: square surfaces (every demo style, 5 Dec 2026)', () => {
 			'--cn-widget-radius': '0px',
 			'--cn-detail-header-card-radius': '0px',
 			'--cn-board-card-radius': '0px',
+			'--cn-app-tile-radius': '0px',
 			'--border-radius-large': '0px !important',
 			'--border-radius-container': '0px !important',
 		})
 		expect(found).not.toHaveProperty('--border-radius-container-large')
 		expect(found).not.toHaveProperty('--border-radius-element')
+	})
+})
+
+describe('zuiddrecht: an app tile is a tile like its launcher tiles (board LpDepartment)', () => {
+	it('fills its cell on a launchpad dashboard', () => {
+		const found = {}
+		postcss.parse(read('css/token-overrides/zuiddrecht.css')).walkRules((rule) => {
+			if (rule.selector === ':root #launchpad-app .launchpad-widget .cn-app-tile-widget > .cn-app-tile') {
+				rule.walkDecls((decl) => {
+					found[decl.prop] = decl.value
+				})
+			}
+		})
+		expect(found).toEqual({ width: '100%', height: '100%', 'aspect-ratio': 'auto' })
 	})
 })
