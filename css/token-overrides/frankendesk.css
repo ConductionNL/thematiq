@@ -1266,6 +1266,34 @@ html {
 	color: var(--frankendesk-workplace-text) !important;
 }
 
+/* The status pills in a card's record list (board LpToday's "Mijn zaken": .f
+ * pill 12px 500 on a 2px 10px pad, a full round end, 18px tall). The board
+ * draws work in progress in the soft blue with blue text, a deadline in the
+ * soft red with red text and waiting in the chip grey; the board look's
+ * 21px 13px 600 tag stays for tables and record pages. */
+#app-content-vue .cn-status-list {
+	--cn-status-purple-bg: var(--frankendesk-workplace-soft);
+	--cn-status-purple-text: var(--frankendesk-workplace-link);
+}
+
+#app-content-vue .cn-status-list .cn-status-badge {
+	padding: 2px 10px !important;
+	border-radius: 9px !important;
+	font-size: 12px !important;
+	font-weight: 500 !important;
+	line-height: normal !important;
+}
+
+#app-content-vue .cn-status-list .cn-status-badge--error:not(.cn-status-badge--solid) {
+	--cn-status-badge-ink: var(--frankendesk-accent-text);
+	background-color: var(--frankendesk-accent-tint);
+}
+
+#app-content-vue .cn-status-list .cn-status-badge--default:not(.cn-status-badge--solid) {
+	--cn-status-badge-ink: var(--frankendesk-workplace-chip-text);
+	background-color: var(--frankendesk-workplace-chip);
+}
+
 /* The figure tiles: 124px wide at least, 12px 16px, on the ground grey under
  * a 1px line with square corners, the value 26px blue, the caption 13px muted,
  * 10px apart. */
