@@ -1,0 +1,4 @@
+- [x] LINE_ICONS with shield-line and person-line, merged into icons()
+- [x] Unit test: in the library, drawn as a line; shield and people stay filled
+- [ ] workspace-demo frankendesk seed: Keycloak shield-line, Personeelsportaal person-line
+- [ ] Measure frankendesk AppMenu

@@ -630,6 +630,10 @@ html {
 :root body:not(#x):not(#y) #header :is(.notifications-button__icon, .contactsmenu__trigger-icon) {
 	width: 24px !important;
 	height: 24px !important;
+	/* The icon is a mask painted in currentColor; the trigger's colour does
+	   not reach it (measured ink in workspace-demo run 47505260067), so the
+	   icon itself carries the lintblauw. */
+	color: var(--nldesign-color-primary) !important;
 }
 
 @media (min-width: 1280px) {
@@ -1395,4 +1399,172 @@ body:not(#body-login) {
 
 :root :is(#content, #content-vue) .cn-index-page__main--table {
 	border-radius: 0 !important;
+}
+
+/* 13. THE CASE PAGE'S HEAD WITHOUT THE LIST PAGER (board rijkshuisstijl/DqNota,
+   measured 5 Dec 2026 in workspace-demo run 47505260067). nextcloud-vue's
+   detail page offers next and previous within the list a record was opened
+   from, two 40px squares around "3 van 4" beside the header buttons. The
+   board draws the head as breadcrumb, title and the route's buttons, with no
+   pager. Only this set loads the rule. */
+:root :is(#content, #content-vue) .cn-detail-page .cn-detail-page__list-nav {
+	display: none !important;
+}
+
+/* 14. SQUARE CORNERS ON EVERY CONTAINER (Ruben, 5 Dec 2026: square corners in
+   every demo style, over the boards that draw rounded cards). Every card,
+   panel, container and tab panel in the content area has radius 0; buttons
+   and fields keep the control radius, dialogs and popovers theirs (they are
+   teleported out of the content area). The board look declares its card
+   radius on `.cn-look-board`, so the set redeclares it there; the containers
+   the library draws with a literal radius are squared by class. Only this set
+   loads the rule. */
+:root :is(#content, #content-vue) .cn-look-board,
+:root :is(#content, #content-vue).cn-look-board {
+	--cn-board-card-radius: 0px;
+	--cn-tab-radius: 0px;
+	--cn-surface-radius: 0px;
+	--cn-detail-header-card-radius: 0px;
+	--border-radius-large: 0px;
+	--border-radius-container: 0px;
+	--border-radius-container-large: 0px;
+}
+
+:root :is(#content, #content-vue) .cn-look-board :is(
+	.cn-next-step-card--board,
+	.cn-tabs--board .cn-tabs__nav-item,
+	.cn-tabs--board .cn-tabs__content,
+	.cn-tabs--board .cn-tabs__content > .cn-tab > .cn-detail-card,
+	.cn-tabs--board .cn-tabs__content .cn-tab .cn-detail-card,
+	.cn-tabs--board .cn-tabs-widget__stack-first .cn-case-widget-card,
+	.cn-case-widget-card,
+	.cn-detail-card,
+	.cn-widget-wrapper,
+	.cn-detail-page__header--card,
+	.cn-detail-page__side-identifier,
+	.cn-detail-page__side-item--notice > *,
+	.cn-detail-page__stats-table,
+	.cn-detail-page__offline-status,
+	.cn-grouped-cards__group,
+	.cn-conversation-thread__channel,
+	.cn-object-parties__accepted,
+	.cn-object-parties__tile,
+	.cn-object-list-widget--framed .cn-table-container,
+	.cn-kpi-card--stacked,
+	.cn-files-browser__side-card,
+	.cn-files-browser__bulk-bar,
+	.cn-facts-widget__notice,
+	.cn-ai-approval,
+	.cn-body-sections__section--card,
+	.cn-index-page__main--table,
+	.case-overview-sections__card
+) {
+	border-radius: 0 !important;
+}
+
+/* 15. THE CASE PAGE'S HEAD AS THE SOURCE CARD (board rijkshuisstijl/DqNota,
+   measured 5 Dec 2026 in workspace-demo run 47505260067). nextcloud-vue's
+   board look writes a detail page's head on the ground, its title 28px bold
+   in the ink at 1.2. The board draws the head (chips, title, buttons and the
+   stage bars) inside a white square card with the cool-grey hairline, 24px
+   in, and writes the title as the source's page title, 30px bold lintblauw at
+   1.25, as the list pages of section 12. Only this set loads the rule. */
+:root :is(#content, #content-vue) .cn-look-board .cn-detail-page__header--board {
+	box-sizing: border-box;
+	padding: 24px !important;
+	border: 1px solid var(--rijkshuisstijl-color-cool-grey-300);
+	border-radius: 0;
+	background: var(--color-main-background);
+}
+
+:root :is(#content, #content-vue) .cn-look-board .cn-detail-page__header--board .cn-detail-page__title {
+	color: var(--nldesign-color-primary) !important;
+	font-size: 30px !important;
+	font-weight: 700 !important;
+	line-height: 1.25 !important;
+}
+
+/* 16. THE CASE PAGE'S GROUND, SIDE COLUMN AND CARD RULES (board
+   rijkshuisstijl/DqNota, measured 5 Dec 2026 12:02 in workspace-demo run
+   47515882087). The board draws the case page on the cool-grey 50 ground
+   (live: white), its side column 360px wide next to a 732px body (live:
+   799px and 300px), and closes the title of every catalogue card (Parafen,
+   Documenten, Taken, Verloop) with a cool-grey hairline inside the card's
+   24px inset (live: no line). Cards stay white on the ground. Only this set
+   loads the rule. */
+:root #app-content-vue:has(.cn-look-board.cn-detail-page) {
+	background-color: var(--rijkshuisstijl-color-cool-grey-50) !important;
+}
+
+:root :is(#content, #content-vue) .cn-look-board.cn-detail-page--with-side > .cn-detail-page__side {
+	flex: 0 0 360px !important;
+}
+
+:root :is(#content, #content-vue) .cn-look-board .cn-detail-page__catalog-card > .cn-widget-wrapper__header {
+	margin: 0 24px;
+	padding: 24px 0 12px !important;
+	border-bottom: 1px solid var(--rijkshuisstijl-color-cool-grey-300) !important;
+}
+
+/* 17. THE START PAGE'S LISTS, LINK CARDS AND NEWS CARDS (board
+   rijkshuisstijl/LpToday, measured 5 Dec 2026 12:35 in workspace-demo run
+   47518830044). The board closes every list card's title with the source's
+   ruled list: a hairline above every row, so one under the title, 4px below
+   the title row ("Vandaag eerst", "Agenda"; live rules only between rows).
+   The quick links and the "Werkwijzen" cards write their label 16px
+   semibold at 24px with a 14px cool-grey 700 line under it (live 14 and
+   15px medium, 13px), the "nieuw" badge square 14px bold. The news cards are
+   framed by one hairline all round (live a 4px bottom bar), their category
+   a square white label 16px semibold. The team strip ("Directie Beleid")
+   titles its card 16px, not the 24px of a list card. Only this set loads
+   the rule. */
+:root #launchpad-app .attention-widget--list .attention-widget__list,
+:root #launchpad-app .calendar-widget__agenda--list {
+	margin-block-start: 4px;
+}
+
+:root #launchpad-app .attention-widget--list .attention-widget__item,
+:root #launchpad-app .calendar-widget__agenda--list .calendar-widget__agenda-row {
+	border-top: 1px solid var(--rijkshuisstijl-color-cool-grey-300) !important;
+}
+
+:root :is(#content, #content-vue) :is(.cn-links-widget__link--tile, .cn-links-widget__link--text-card) .cn-links-widget__label {
+	font-size: 16px !important;
+	font-weight: 600 !important;
+	line-height: 24px !important;
+}
+
+:root :is(#content, #content-vue) .cn-links-widget__link--text-card .cn-links-widget__description {
+	color: var(--rijkshuisstijl-color-cool-grey-700) !important;
+	font-size: 14px !important;
+}
+
+:root :is(#content, #content-vue) .cn-links-widget__link--text-card .cn-links-widget__badge {
+	border-radius: 0 !important;
+	font-size: 14px !important;
+}
+
+:root #launchpad-app .announcements-widget__card {
+	border-bottom-width: 1px !important;
+	border-color: var(--rijkshuisstijl-color-cool-grey-300) !important;
+}
+
+:root #launchpad-app .announcements-widget__card-chip {
+	padding: 2px 4px !important;
+	border-radius: 0 !important;
+	background: var(--color-main-background) !important;
+	color: var(--nldesign-color-text, var(--color-main-text)) !important;
+	font-size: 16px !important;
+	font-weight: 600 !important;
+	line-height: 1.25 !important;
+}
+
+:root #launchpad-app .announcements-widget__card-title {
+	font-weight: 600 !important;
+	line-height: 1.3 !important;
+}
+
+:root #app-content-vue .cn-widget-wrapper:has(.cn-people-widget--avatars) .cn-widget-wrapper__title {
+	font-size: 16px !important;
+	line-height: 1.25 !important;
 }

@@ -838,6 +838,24 @@ The frankendesk set MUST draw a status badge inside a `.cn-status-list` at 12px,
 - WHEN the card renders
 - THEN the pill is 18px tall, 12px 500 text in #000091 on #e3e3fd
 
+### Requirement: The frankendesk start-page news cards are the board's rows
+The frankendesk set MUST draw an announcement card inside a launchpad widget without its edge and accent, under a 1px
+rule on an 11px vertical pad, with a 15px 500 title, a 14px text on a 1.5 line and a 13px muted meta.
+
+#### Scenario: News on the Today page
+- GIVEN the frankendesk set and a one-column announcements card without a picture band
+- WHEN the card renders
+- THEN each message is a row under a 1px rule with no card border
+
+### Requirement: The frankendesk start-page table card runs its table from border to border
+The frankendesk set MUST draw a launchpad card whose body holds an object table with a visible head without body
+padding, with 12px between the card head and the table.
+
+#### Scenario: Deadlines at risk on the team lead page
+- GIVEN the frankendesk set and a launchpad object-list card that renders a table with a head
+- WHEN the card renders
+- THEN the table's head starts at the card's border and its first column text 14px in
+
 ## Known gaps
 
 These are recorded, not required, and belong to other capabilities or need a decision:

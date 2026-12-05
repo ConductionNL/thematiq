@@ -135,6 +135,49 @@
 	--lp-first-paint-card-radius: 0px;
 }
 
+/* Square surfaces (Ruben, 5 Dec 2026: square corners in every demo style;
+ * the baarn boards are square already). Every card, panel, container and
+ * tab panel draws radius 0: the library's own surface tokens (cards,
+ * widgets, tabs, the detail header card, the board card) and Nextcloud's
+ * card radius (--border-radius-large, already 0 in this set)
+ * and container radius, which many library cards read directly. Buttons and
+ * fields keep their control radius (--border-radius-element), and
+ * dialogs keep theirs (--border-radius-container-large is left as it is).
+ * The !important matches the bridge, which sets Nextcloud's radii the same
+ * way. */
+body {
+	--cn-surface-radius: 0px;
+	--cn-tab-radius: 0px;
+	--cn-widget-radius: 0px;
+	--cn-detail-header-card-radius: 0px;
+	--cn-board-card-radius: 0px;
+	--cn-app-tile-radius: 0px;
+	--nldesign-nc-border-radius-container: 0px;
+	--border-radius-large: 0px !important;
+	--border-radius-container: 0px !important;
+}
+
+/* An app tile is a tile like every launcher tile beside it (board
+ * LpDepartment, measured 5 Dec 2026 in workspace-demo run 47516152833): square
+ * corners and the whole cell. The library's app tile keeps itself a square
+ * of the cell's short side with 8px corners, so in the department page's
+ * 101 by 120 cells the Case system and Files tiles stood 20px shorter and
+ * round beside the square launcher tiles. */
+:root #launchpad-app .launchpad-widget .cn-app-tile-widget > .cn-app-tile {
+	width: 100%;
+	height: 100%;
+	aspect-ratio: auto;
+}
+
+/* A people list's initials badge and status dot are square as every surface
+ * here (board LpDepartment "Collega's" and LpToday's people rows draw square
+ * 34px initials and square status marks; workspace-demo run 47522122834).
+ * The library draws both round (50%). */
+:root body .cn-people-widget .cn-people-widget__list-initials,
+:root body .cn-people-widget .cn-people-widget__status--dot::before {
+	border-radius: 0;
+}
+
 body:not(#body-login) {
 	--body-container-margin: 0px;
 	--body-container-radius: 0px;
@@ -597,7 +640,8 @@ body:not(#body-login) {
    theme colours (--sc-*); no set named them, so Baarn's tiles drew the
    unthemed fallbacks (a red headset, slate blues). The board draws them in
    baarn.nl's palette: the blue, the deep blue, the gold and its ink, and the
-   site's greys. The white glyph on the gold is the board's; the tile's name
+   site's greys; the text tile is the site's ink #333 as the ink tile
+   (design-system baarn --sc-work-text, the department page's Files tile). The white glyph on the gold is the board's; the tile's name
    is its tooltip and label, so the gold carries no text. */
 :root body {
 	--sc-primary: var(--baarn-color-blue);
@@ -605,7 +649,77 @@ body:not(#body-login) {
 	--sc-accent: var(--baarn-color-gold);
 	--sc-accent-deep: var(--baarn-color-gold-ink);
 	--sc-work-ink: var(--baarn-color-ink);
-	--sc-work-text: var(--baarn-color-slate);
+	--sc-work-text: var(--baarn-color-ink);
 	--sc-work-muted: var(--baarn-color-muted);
 	--sc-work-field: #878787;
+}
+
+/* 9. DOSSIQ IS SQUARE (the baarn boards declare shape "square": every corner
+   is 0, only circles and pills keep their shape; Ruben on the Baarn movie,
+   5 Dec 2026: Dossiq's buttons, cards, stage bars and dialogs drew round).
+   Dossiq's case pages draw many corners in px of their own (8, 10, 12px)
+   that --border-radius cannot reach, so inside Dossiq's content, its
+   sidebar and the dialogs it opens every element goes square, except the
+   round marks: avatars, chips, pills, badges, counters, dots, status marks,
+   switches, radios and loaders. The app navigation keeps section 4. */
+:root body:not(#x) :is(#content, #content-vue).app-dossiq :is(#app-content-vue, #app-content, #app-sidebar-vue, .app-sidebar) :not(img, input[type='radio'], [class*='avatar'], [class*='avatar'] *, [class*='chip'], [class*='pill'], [class*='badge'], [class*='bubble'], [class*='counter'], [class*='dot'], [class*='status-mark'], [class*='marker'], [class*='switch'], [class*='radio'], [class*='loading'], [class*='spinner']),
+:root body:not(#x):has(.app-dossiq) :is(.modal-container, .v-popper__inner) :not(img, input[type='radio'], [class*='avatar'], [class*='avatar'] *, [class*='chip'], [class*='pill'], [class*='badge'], [class*='bubble'], [class*='counter'], [class*='dot'], [class*='status-mark'], [class*='marker'], [class*='switch'], [class*='radio'], [class*='loading'], [class*='spinner']),
+:root body:not(#x):has(.app-dossiq) :is(.modal-container, .v-popper__inner) {
+	border-radius: 0 !important;
+}
+
+/* 10. THE LAUNCHPAD PILLS ARE SQUARE (board LpToday with ds=baarn, measured
+   5 Dec 2026 in workspace-demo run 47527711947). The board draws the status
+   tags of a card's record list ("Mijn zaken": the counts and each row's
+   status) and the attention card's app tag as square tags, 20px tall, 12px
+   600 on an 8px side pad: work in progress in the light blue with the deep
+   blue text, the app tag in the light grey with the ink. Live drew the
+   library's round pill (10px ends, 13px, 10px pad) and the purple tone; the
+   "More" button's label kept the library's bold text under the 400 that
+   section 7 gives the button. Launchpad only: the badges of Dossiq's and
+   Pipelinq's own pages keep their look. */
+:root #launchpad-app .cn-status-list {
+	--cn-status-purple-bg: var(--baarn-color-blue-light);
+	--cn-status-purple-text: var(--baarn-color-blue-deep);
+}
+
+:root #launchpad-app .cn-status-list .cn-status-badge {
+	box-sizing: border-box;
+	height: 20px;
+	padding: 0 8px !important;
+	border-radius: 0 !important;
+	font-size: 12px !important;
+	font-weight: 600 !important;
+	line-height: 20px !important;
+}
+
+:root #launchpad-app .attention-widget .attention-widget__app {
+	padding: 0 8px !important;
+	border-radius: 0 !important;
+	background: var(--nl-color-grey-light) !important;
+	color: var(--baarn-color-ink) !important;
+	font-size: 12px !important;
+	font-weight: 600 !important;
+	line-height: 20px !important;
+}
+
+:root #launchpad-app .lp-more-menu__trigger .button-vue__text {
+	font-weight: 400 !important;
+}
+
+/* 11. THE TEAM FILES LIST (board LpDepartment with ds=baarn, measured 5 Dec
+   2026 in workspace-demo run 47532607224). The board draws each file of the
+   compact files list (nextcloud-vue CnFilesWidget `layout: "compact"`) in the
+   ink at 14px 400, in 46px rows (12px above and below a 21px line and the
+   1px rule). Live drew the names in the link blue: the NL Design link rule
+   (element-overrides.css, `a:not(#header a)...`, !important) reaches the row's
+   link, so this rule carries two ids to outweigh it. Launchpad only. */
+:root #launchpad-app .cn-files-widget--compact {
+	--cn-files-row-padding-block: 12px;
+}
+
+:root body:not(#body-login) #launchpad-app .cn-files-widget--compact a.cn-files-widget__row-name,
+:root body:not(#body-login) #launchpad-app .cn-files-widget--compact a.cn-files-widget__row-name:visited,
+:root body:not(#body-login) #launchpad-app .cn-files-widget--compact a.cn-files-widget__row-name:hover {
+	color: var(--baarn-color-ink) !important;
 }

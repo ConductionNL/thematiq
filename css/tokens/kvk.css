@@ -1314,4 +1314,46 @@
 	--nldesign-font-family: Roboto, 'Fira Sans', 'Helvetica Neue', Arial, sans-serif;
 	--nldesign-color-info-rgb: 0, 112, 185;
 	--nldesign-color-info: #0070b9;
+	/* THE WEBSITE: the Mijn KVK portal (design-system boards kvk/PtHeader,
+	 * kvk/PtStart, kvk/PtSignIn, #1380). Read only by css/public-bridge.css
+	 * and the portal's own sheet, which an instance page never links, so
+	 * the workplace boards do not change. One content column of 1212px with
+	 * 24px gutters outside it (x 114 on a 1440px screen) for the header, the page and
+	 * the footer; square cards and buttons; the tab on screen carries the
+	 * magenta bar. */
+	--nldesign-website-page-max-width: 1260px;
+	--nldesign-website-page-gutter: 24px;
+	--nldesign-website-band-max-width: 1260px;
+	--nldesign-website-header-max-width: 1212px;
+	--nldesign-website-header-gutter: 0px;
+	--nldesign-website-border-radius: 0;
+	--nldesign-website-border-radius-large: 0;
+	--nldesign-website-tile-border-radius: 0;
+	--nldesign-website-card-border-color: #d9d9d9;
+	--nldesign-website-nav-current-color: #aa418c;
+	--nldesign-website-heading-1-font-size: 44px;
+	--nldesign-website-page-title-size: 44px;
+	--nldesign-website-page-title-line-height: 52px;
+	--nldesign-website-lead-font-size: 18px;
+	--nldesign-website-color-text: #343434;
+	--nldesign-website-color-text-muted: #757575;
+	--nldesign-website-heading-color: #00526e;
+	--nldesign-website-heading-font-family: Ciutadella, Roboto, system-ui, sans-serif;
+	/* Board kvk/PtStart's rhythm: 48px above the title and 56px under the
+	 * hero on its band, 20px between tiles and blocks, 16px between the
+	 * parts of the hero's column. */
+	--nldesign-website-band-padding-block-start: 48px;
+	--nldesign-website-band-padding-block-end: 56px;
+	--nldesign-website-grid-gap: 20px;
+	--nldesign-website-stack-gap: 16px;
+	--nldesign-website-tile-gap: 20px;
+	--nldesign-website-tile-padding: 24px;
+	--nldesign-website-block-padding: 28px;
+	/* The sign-in card: 28px inside, a rule over its note. */
+	--nldesign-website-signin-card-padding: 28px;
+	--nldesign-website-signin-card-gap: 14px;
+	--nldesign-website-signin-note-rule-width: 1px;
+	--nldesign-website-signin-note-padding: 16px;
+	--nldesign-website-signin-note-font-size: 14px;
+	--nldesign-website-signin-note-font-weight: 300;
 }

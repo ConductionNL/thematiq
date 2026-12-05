@@ -227,6 +227,26 @@
 	--lasuite-font-family: 'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
+/* Square surfaces (Ruben, 5 Dec 2026: square corners in every demo style).
+ * Every card, panel, container and tab panel draws radius 0: the library's
+ * own surface tokens (cards, widgets, tabs, the detail header card, the
+ * "Wat nu?" card) and Nextcloud's card radius (--border-radius-large) and
+ * container radius, which many library cards read directly. Buttons and
+ * fields keep their control radius (--border-radius-element, from the bridge), and
+ * dialogs keep theirs (--border-radius-container-large is left as it is).
+ * The !important matches the bridge's body block, which sets Nextcloud's
+ * radii the same way. */
+body {
+	--cn-surface-radius: 0px;
+	--cn-tab-radius: 0px;
+	--cn-widget-radius: 0px;
+	--cn-detail-header-card-radius: 0px;
+	--cn-board-card-radius: 0px;
+	--nldesign-nc-border-radius-container: 0px;
+	--border-radius-large: 0px !important;
+	--border-radius-container: 0px !important;
+}
+
 @media (prefers-color-scheme: dark) {
 	:root
 		body:not([data-theme-light]):not([data-theme-dark]):not(
@@ -1025,11 +1045,12 @@
 /* A start page's table card as board LpTeamLead "Termijnen in gevaar" draws
  * it (.f-card with overflow hidden): the head 18px 20px 12px, then a table
  * with a head of its own from border to border, its cells carrying the 14px
- * inset, and no padding under the last row. */
+ * inset, and no padding under the last row. A widget table and an object
+ * list's table alike (the board's card is an object list on the start page). */
 #launchpad-app
 	.launchpad-container
 	.cn-widget-wrapper--nc-dashboard:has(
-		> .cn-widget-wrapper__content .cn-widget-object-table thead:not(.cn-data-table__hidden-head) th
+		> .cn-widget-wrapper__content :is(.cn-widget-object-table, .cn-object-list-widget) thead:not(.cn-data-table__hidden-head) th
 	)
 	> .cn-widget-wrapper__header {
 	padding-bottom: 12px !important;
@@ -1038,7 +1059,9 @@
 #launchpad-app
 	.launchpad-container
 	.cn-widget-wrapper--nc-dashboard
-	> .cn-widget-wrapper__content:has(.cn-widget-object-table thead:not(.cn-data-table__hidden-head) th) {
+	> .cn-widget-wrapper__content:has(
+		:is(.cn-widget-object-table, .cn-object-list-widget) thead:not(.cn-data-table__hidden-head) th
+	) {
 	padding: 0 !important;
 }
 
@@ -1046,7 +1069,7 @@
  * 14px text on an 8px pad, each under a 1px rule (the first one is the line
  * under the card's head), a 180px label column, a square 10px track on the
  * field grey, the value 56px wide at 500, an avatar 28px in the soft blue;
- * 10px between the head and the first rule. The board marks no norm: the
+ * the head's 8px between the title and the first rule. The board marks no norm: the
  * row past it keeps its tone. */
 .launchpad-widget .cn-chart-widget__bar-list {
 	--cn-chart-bar-list-gap: 0;
@@ -1054,8 +1077,14 @@
 	--cn-chart-bar-track-height: 10px;
 	--cn-chart-bar-track-radius: 0;
 	--cn-chart-bar-value-weight: 500;
-	padding-top: 10px;
+	padding-top: 0;
 	font-size: 14px;
+}
+
+/* The bar list's card body 20px in from the card's sides, as the board's
+ * .f-widget padding; the head's 8px is the only space above the first rule. */
+#launchpad-app .cn-widget-wrapper__content:has(.cn-chart-widget__bar-list) {
+	padding-inline: 20px !important;
 }
 
 .launchpad-widget .cn-chart-widget__bar-list .cn-chart-widget__bar-row {
@@ -1078,12 +1107,18 @@
 
 /* A start page's one-column announcement cards as board LpToday's and
  * LpTeamLead's news rows (.f-item): no card edge or accent, each row under a
- * 1px rule on an 11px pad, 10px between the head and the first rule; the
+ * 1px rule on an 11px pad, the head's 8px above the first rule; the
  * category a 22px grey pill, the title 15px 500, the text 14px on a 1.5
  * line, the meta 13px muted, 4px apart. */
 #app-content-vue .launchpad-widget .announcements-widget__cards {
 	gap: 0;
-	padding-top: 10px;
+	padding-top: 0;
+}
+
+/* The card body's own rule is the first row's rule (the board's first
+ * .f-item border-top, 8px under the head), so the first card draws none. */
+#app-content-vue .launchpad-widget .announcements-widget__card:first-child {
+	border-top: 0;
 }
 
 #app-content-vue .launchpad-widget .announcements-widget__card {
@@ -1321,7 +1356,9 @@ html {
  * across the window from under the header bar, closed by a 1px line. The
  * item's content box is the band: it reaches the window's sides and up under
  * the bar, and its padding brings the text back into the column. The window
- * clips the overhang, so no sideways scroll appears. */
+ * clips the overhang, so no sideways scroll appears. The padding is the
+ * bleed alone: since the column's 24px holds (#2981) the item already starts
+ * where the board's text does (x 112). */
 #launchpad-app .launchpad-container .grid-stack-item:has(.lp-title-widget__figures) {
 	--frankendesk-band-rise: 28px;
 	--frankendesk-band-bleed: calc(50vw - 50%);
@@ -1333,7 +1370,7 @@ html {
 	> .grid-stack-item-content {
 	inset: calc(-1 * var(--frankendesk-band-rise))
 		calc(-1 * var(--frankendesk-band-bleed)) 0 !important;
-	padding: var(--frankendesk-band-rise) calc(var(--frankendesk-band-bleed) + 4px) 0 !important;
+	padding: var(--frankendesk-band-rise) var(--frankendesk-band-bleed) 0 !important;
 	border: 0 !important;
 	border-bottom: 1px solid var(--frankendesk-workplace-line) !important;
 	border-radius: 0 !important;
@@ -1405,6 +1442,36 @@ html {
 	background-color: var(--frankendesk-workplace-chip);
 }
 
+/* The record rows of a start page card as board LpToday draws them (.f-item):
+ * 11px above and below, a 1px #eeeeee rule between two rows (the card head's
+ * own rule closes the head), the name 15px medium on an 18px line and the
+ * meta line 13px muted, 2px under it. */
+#launchpad-app .cn-status-list .cn-status-list__item:not(.cn-status-list__item--bone) {
+	padding: 11px 0 !important;
+	border-bottom: 0 !important;
+	border-top: 1px solid var(--frankendesk-workplace-hover) !important;
+	gap: 12px;
+}
+
+#launchpad-app .cn-status-list .cn-status-list__item:not(.cn-status-list__item--bone):first-child {
+	border-top: 0 !important;
+}
+
+#launchpad-app .cn-status-list .cn-status-list__item:not(.cn-status-list__item--bone) .cn-status-list__main {
+	gap: 2px;
+}
+
+#launchpad-app .cn-status-list .cn-status-list__title {
+	font-size: 15px;
+	font-weight: 500 !important;
+	line-height: 18px;
+}
+
+#launchpad-app .cn-status-list .cn-status-list__meta {
+	color: var(--frankendesk-workplace-muted);
+	font-size: 13px;
+}
+
 /* The figure tiles: 124px wide at least, 12px 16px, on the ground grey under
  * a 1px line with square corners, the value 26px blue on a 1.25 line (.f-h),
  * the caption 13px muted, 10px apart. */
@@ -1425,7 +1492,11 @@ html {
 	--cn-kpi-accent: var(--nldesign-color-warning);
 }
 
+/* A figure whose value or caption asks for the warning colour reads it from
+ * the shared warning label rule, which takes Nextcloud's element warning
+ * (#664700); on the greeting band that is the set orange too. */
 #app-content-vue .lp-title-widget__figures .cn-header-widget__figure {
+	--color-element-warning: var(--nldesign-color-warning);
 	border-color: var(--frankendesk-workplace-line) !important;
 	background: var(--frankendesk-workplace-ground) !important;
 }
@@ -1444,6 +1515,17 @@ html {
 	max-width: 1280px;
 	margin-inline: auto;
 	padding-inline: 24px;
+}
+
+/* Launchpad's workspace sheet pads the container 20px from
+ * `#content.app-launchpad .launchpad-container`, which outranks the rule
+ * above, so the cards sat 4px wider on each side than the board (x 108, 1224
+ * wide, where the board draws x 112, 1216). From 641px up (the phone keeps
+ * Launchpad's 8px) the set's 24px holds. */
+@media (min-width: 641px) {
+	#content.app-launchpad #launchpad-app .launchpad-container {
+		padding-inline: 24px;
+	}
 }
 
 #launchpad-app .launchpad-container .grid-stack {
@@ -1684,7 +1766,13 @@ html {
 	color: var(--frankendesk-workplace-button-text) !important;
 }
 
+/* The La Suite system sheet paints every descendant of a secondary button
+ * in its brand secondary content colour (`.button-vue--secondary *`, the
+ * violet #534fc2) with !important, and the label inherits it from the
+ * wrapper; the set points that token at its link blue on these buttons. */
 #content :is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-detail-page__header-actions .button-vue--secondary:not(.button-vue--icon-only) {
+	--lasuite--contextuals--content--semantic--brand--secondary: var(--frankendesk-workplace-link);
+
 	border: 1px solid var(--frankendesk-workplace-link) !important;
 	background: var(--frankendesk-workplace-card) !important;
 	color: var(--frankendesk-workplace-link) !important;
@@ -1826,6 +1914,27 @@ html {
 
 #content :is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-table-container--board .cn-data-table .cn-table-col--checkbox .checkbox-radio-switch {
 	margin-inline-start: 0;
+}
+
+/* The select-all box in the head as board DqCases draws it: an 18px box at
+ * the top of the head's 10px padding, the row 41.5px (the board's native box
+ * sits on the 12px line, so its line box is 20.5px). Nextcloud's switch adds
+ * a clickable-area padding and a taller icon that set it 3px lower. */
+#content :is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-table-container--board .cn-data-table thead th.cn-table-col--checkbox {
+	padding-block: 10px 12.5px !important;
+	vertical-align: top;
+}
+
+#content :is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-table-container--board .cn-data-table thead th.cn-table-col--checkbox :is(.checkbox-radio-switch, .checkbox-content, .checkbox-radio-switch__input) {
+	min-height: 0;
+	margin-block: 0;
+	padding-block: 0;
+}
+
+#content :is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-table-container--board .cn-data-table thead th.cn-table-col--checkbox :is(.checkbox-content__icon, .checkbox-content__icon svg) {
+	width: 18px !important;
+	height: 18px !important;
+	margin: 0;
 }
 
 /* Board DqCases' column heads are words only: no sort chevron beside them. A
@@ -2052,6 +2161,30 @@ html {
 	max-width: 394px;
 }
 
+/* The bar's end as board Header draws it (padding 0 20px 0 24px, the bell
+ * 4px before the divider's 6px, the chevron in the subtle grey). On La Suite
+ * the chip sat 30px from the window's edge: the element sheet pads the bar
+ * 18px and nothing zeroed core's 12px end margin on `.header-end` (the
+ * nldesign sheet does), and the divider took the no-contacts sheet's 12px.
+ * That left the search 14px short (compdiff 20261205-0949: 380 vs 394). */
+@media (min-width: 513px) {
+	:root body:not(#body-login) #header {
+		padding-inline-end: 20px !important;
+	}
+}
+
+:root body:not(#body-login) #header .header-end {
+	margin-inline-end: 0 !important;
+}
+
+:root body:not(#body-login) #header .header-end > :is(:has(+ #user-menu), :has(+ #contactsmenu + #user-menu))::after {
+	margin-inline: 10px 6px !important;
+}
+
+:root body:not(#body-login) #header .thematiq-user-chip__chevron {
+	color: var(--frankendesk-workplace-subtle) !important;
+}
+
 /* ================================================================
    BOARD APPMENU (design-system main, screens-src/frankendesk/AppMenu):
    the apps menu as La Suite's cards, four to a row.
@@ -2272,4 +2405,116 @@ html {
    draws it in the text colour (the count badge carries the blue). */
 :root body:not(#body-login) #header #notifications .notifications-button__icon {
 	color: var(--frankendesk-workplace-text) !important;
+}
+
+/* ---------------------------------------------------------------- */
+/* THE CASE PAGE'S SIDE COLUMN (DqCase)                              */
+/* ---------------------------------------------------------------- */
+
+/* Board DqCase draws its side column 360px wide (live: the library's
+ * 300px) and titles every side card (Termijn, Gekoppeld, Notitie) as the
+ * other cards, .f-sect in the ink, where the board look mutes them to a
+ * label in the grey. The id outranks the library's `!important` tone. */
+:is(#content, #content-vue) .cn-look-board.cn-detail-page--with-side > .cn-detail-page__side {
+	flex: 0 0 360px !important;
+}
+
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__side
+	:is(.cn-widget-wrapper__title, .cn-detail-card__title, .cn-timeline-widget__title, .cn-side-heading) {
+	color: var(--frankendesk-workplace-ink) !important;
+}
+
+/* Board DqCase draws the case name (.f-h) in the ink on a 36px line and the
+ * line under it (headerLine) in the regular weight; the board look gives
+ * the name Nextcloud's main text on a 1.2 line and the line a light 300. */
+:is(#content, #content-vue) .cn-look-board .cn-detail-page__header--board .cn-detail-page__title {
+	line-height: 36px;
+	color: var(--frankendesk-workplace-ink);
+}
+
+:is(#content, #content-vue) .cn-look-board .cn-detail-page__header--board .cn-detail-page__header-line {
+	font-weight: 400;
+}
+
+/* The "Wat nu?" card square (Ruben, 5 Dec 2026: no accent edge that bends
+ * round a rounded corner; square corners in every demo style). The board
+ * look hardcodes 12px on `.cn-next-step-card--board`, past
+ * --cn-surface-radius, so the 4px inset edge curled round the corner on the
+ * Dossiq case page. Square, the edge stays straight. */
+:is(#content, #content-vue) .cn-next-step-card {
+	border-radius: 0 !important;
+}
+
+/* Board DqCase draws the case type ("Onboarding organisatie") as a grey
+ * chip: #e5e5e5 under #3a3a3a, 12px 500 on a 22px pill. The board look draws
+ * the header's type pill in its variant tone (the info blue) at 13px 600. */
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header-row2
+	.cn-detail-page__pills
+	.cn-status-badge[data-testid='cn-detail-page-pill-type'] {
+	--cn-status-badge-ink: var(--frankendesk-workplace-chip-text);
+
+	box-sizing: border-box;
+	height: 22px;
+	padding: 0 10px;
+	border-radius: 11px;
+	background-color: var(--frankendesk-workplace-chip) !important;
+	color: var(--frankendesk-workplace-chip-text) !important;
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 22px;
+}
+
+/* Board DqCase's stage strip (.f-step): 6px square bars, a done step green,
+ * the current one in the blue, an open one in the line grey; the steps side
+ * by side with no gap, each 12px short of the next; the step name 14px 500
+ * in the ink (an open step's in the muted grey). The library draws a rounded
+ * bar, the current step red, 8px gaps and the name 600 in the main text. */
+:is(#content, #content-vue) .cn-look-board .cn-stages-widget__bars {
+	--cn-stages-bar-height: 6px;
+	--cn-stages-bar-radius: 0;
+	--cn-stages-bar-done: var(--nldesign-color-success, #18753c);
+	--cn-stages-bar-current: var(--frankendesk-workplace-link);
+	--cn-stages-bar-todo: var(--frankendesk-workplace-line);
+
+	gap: 0;
+}
+
+:is(#content, #content-vue) .cn-look-board .cn-stages-widget__bars .cn-stages-widget__bar-step {
+	padding-right: 12px;
+}
+
+:is(#content, #content-vue) .cn-look-board .cn-stages-widget__bars .cn-stages-widget__bar-label {
+	--nldesign-color-on-surface: var(--frankendesk-workplace-muted);
+
+	color: var(--frankendesk-workplace-muted) !important;
+	font-size: 14px;
+	font-weight: 500 !important;
+}
+
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-stages-widget__bars
+	:is(.cn-stages-widget__bar-step--done, .cn-stages-widget__bar-step--current, .cn-stages-widget__bar-step--missed)
+	.cn-stages-widget__bar-label {
+	--nldesign-color-on-surface: var(--frankendesk-workplace-ink);
+
+	color: var(--frankendesk-workplace-ink) !important;
+}
+
+:is(#content, #content-vue) .cn-look-board .cn-stages-widget__bars .cn-stages-widget__bar-date {
+	color: var(--frankendesk-workplace-muted);
+	font-size: 12px;
+}
+
+/* A table's bordered next action (Launchpad Termijnen "Voorrang geven") keeps
+ * the words its host sets in --cn-next-action-color. La Suite's tertiary
+ * button rule paints the button and its spans in its brand tertiary content
+ * colour (violet #5e5cd0) with !important, so the set points that token at the
+ * next-action colour on these buttons, with the link blue as fallback. */
+.cn-cell-renderer__next-action--bordered.button-vue {
+	--lasuite--contextuals--content--semantic--brand--tertiary: var(--cn-next-action-color, var(--frankendesk-workplace-link));
 }

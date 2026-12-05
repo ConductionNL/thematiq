@@ -643,7 +643,7 @@ describe('baarn: the tile colours (board LpDepartment)', () => {
 			['--sc-accent', 'var(--baarn-color-gold)'],
 			['--sc-accent-deep', 'var(--baarn-color-gold-ink)'],
 			['--sc-work-ink', 'var(--baarn-color-ink)'],
-			['--sc-work-text', 'var(--baarn-color-slate)'],
+			['--sc-work-text', 'var(--baarn-color-ink)'],
 			['--sc-work-muted', 'var(--baarn-color-muted)'],
 			['--sc-work-field', '#878787'],
 		]) {
@@ -659,3 +659,132 @@ describe('baarn: the tile colours (board LpDepartment)', () => {
 	})
 })
 
+
+describe('baarn: Dossiq is square, as the boards\' shape', () => {
+	const OVERRIDES = read('css/token-overrides/baarn.css')
+	const section = OVERRIDES.slice(OVERRIDES.indexOf('/* 9. DOSSIQ IS SQUARE'))
+
+	it('squares every corner in Dossiq\'s content, sidebar and dialogs', () => {
+		expect(section).toMatch(/\.app-dossiq :is\(#app-content-vue, #app-content, #app-sidebar-vue, \.app-sidebar\) :not\(/)
+		expect(section).toMatch(/:has\(\.app-dossiq\) :is\(\.modal-container, \.v-popper__inner\) :not\(/)
+		expect(section).toMatch(/\{\s*border-radius:\s*0 !important;\s*\}/)
+	})
+
+	it('keeps the round marks round: avatars, chips, pills, badges, radios, loaders', () => {
+		for (const keep of ["[class*='avatar']", "[class*='chip']", "[class*='pill']", "[class*='badge']", "input[type='radio']", "[class*='loading']"]) {
+			expect(section).toContain(keep)
+		}
+	})
+
+	it('leaves every other set\'s Dossiq alone', () => {
+		const others = fs.readdirSync(path.join(ROOT, 'css/token-overrides')).filter((f) => f.endsWith('.css') && f !== 'baarn.css')
+		for (const f of others) {
+			expect(read(`css/token-overrides/${f}`)).not.toContain('DOSSIQ IS SQUARE')
+		}
+	})
+})
+
+describe('baarn: square surfaces (every demo style, 5 Dec 2026)', () => {
+	it('draws cards, panels, tabs and containers square and leaves dialogs and controls alone', () => {
+		const found = {}
+		postcss.parse(read('css/token-overrides/baarn.css')).walkRules((rule) => {
+			if (rule.selector === 'body') {
+				rule.walkDecls((decl) => {
+					found[decl.prop] = decl.important ? `${decl.value} !important` : decl.value
+				})
+			}
+		})
+		expect(found).toMatchObject({
+			'--cn-surface-radius': '0px',
+			'--cn-tab-radius': '0px',
+			'--cn-widget-radius': '0px',
+			'--cn-detail-header-card-radius': '0px',
+			'--cn-board-card-radius': '0px',
+			'--cn-app-tile-radius': '0px',
+			'--border-radius-large': '0px !important',
+			'--border-radius-container': '0px !important',
+		})
+		expect(found).not.toHaveProperty('--border-radius-container-large')
+		expect(found).not.toHaveProperty('--border-radius-element')
+	})
+})
+
+describe('baarn: an app tile is a tile like its launcher tiles (board LpDepartment)', () => {
+	it('fills its cell on a launchpad dashboard', () => {
+		const found = {}
+		postcss.parse(read('css/token-overrides/baarn.css')).walkRules((rule) => {
+			if (rule.selector === ':root #launchpad-app .launchpad-widget .cn-app-tile-widget > .cn-app-tile') {
+				rule.walkDecls((decl) => {
+					found[decl.prop] = decl.value
+				})
+			}
+		})
+		expect(found).toEqual({ width: '100%', height: '100%', 'aspect-ratio': 'auto' })
+	})
+})
+
+describe('baarn: square people initials and status marks (board LpDepartment)', () => {
+	it('draws a people list\'s initials badge and status dot with radius 0', () => {
+		let found = null
+		postcss.parse(read('css/token-overrides/baarn.css')).walkRules((rule) => {
+			if (rule.selector.includes('.cn-people-widget__list-initials')) {
+				found = rule
+			}
+		})
+		expect(found).not.toBeNull()
+		expect(found.selector).toContain('.cn-people-widget__status--dot::before')
+		const radius = []
+		found.walkDecls('border-radius', (decl) => radius.push(decl.value))
+		expect(radius).toEqual(['0'])
+	})
+})
+
+describe('baarn: the square launchpad pills of the LpToday board', () => {
+	const OVERRIDES = read('css/token-overrides/baarn.css')
+	const section = OVERRIDES.slice(OVERRIDES.indexOf('/* 10. THE LAUNCHPAD PILLS ARE SQUARE'))
+
+	it('draws a record list\'s status tags square, 20px, 12px 600 on an 8px pad', () => {
+		expect(section).toMatch(/#launchpad-app \.cn-status-list \.cn-status-badge \{[^}]*height:\s*20px;[^}]*padding:\s*0 8px !important;\s*border-radius:\s*0 !important;\s*font-size:\s*12px !important;\s*font-weight:\s*600 !important;/)
+	})
+
+	it('draws work in progress in the light blue with the deep blue text, AA', () => {
+		expect(section).toMatch(/#launchpad-app \.cn-status-list \{\s*--cn-status-purple-bg:\s*var\(--baarn-color-blue-light\);\s*--cn-status-purple-text:\s*var\(--baarn-color-blue-deep\);/)
+		const LIGHT = rootTokens(read('css/tokens/baarn.css'))
+		expect(ratio(LIGHT['--baarn-color-blue-deep'], LIGHT['--baarn-color-blue-light'])).toBeGreaterThanOrEqual(4.5)
+	})
+
+	it('draws the attention card\'s app tag square in the light grey', () => {
+		expect(section).toMatch(/\.attention-widget__app \{[^}]*border-radius:\s*0 !important;\s*background:\s*var\(--nl-color-grey-light\) !important;/)
+	})
+
+	it('sets the More button\'s label at 400', () => {
+		expect(section).toMatch(/\.lp-more-menu__trigger \.button-vue__text \{\s*font-weight:\s*400 !important;/)
+	})
+
+	it('leaves every other set\'s pills alone', () => {
+		const others = fs.readdirSync(path.join(ROOT, 'css/token-overrides')).filter((f) => f.endsWith('.css') && f !== 'baarn.css')
+		for (const f of others) {
+			expect(read(`css/token-overrides/${f}`)).not.toContain('THE LAUNCHPAD PILLS ARE SQUARE')
+		}
+	})
+})
+
+describe('baarn: the Team files list of the LpDepartment board', () => {
+	const OVERRIDES = read('css/token-overrides/baarn.css')
+	const section = OVERRIDES.slice(OVERRIDES.indexOf('/* 11. THE TEAM FILES LIST'))
+
+	it('sets the compact rows to 12px above and below', () => {
+		expect(section).toMatch(/#launchpad-app \.cn-files-widget--compact \{\s*--cn-files-row-padding-block:\s*12px;/)
+	})
+
+	it('draws the file names in the ink, with two ids against the link rule', () => {
+		expect(section).toMatch(/:root body:not\(#body-login\) #launchpad-app \.cn-files-widget--compact a\.cn-files-widget__row-name[^{]*\{\s*color:\s*var\(--baarn-color-ink\) !important;/)
+	})
+
+	it('leaves every other set\'s files list alone', () => {
+		const others = fs.readdirSync(path.join(ROOT, 'css/token-overrides')).filter((f) => f.endsWith('.css') && f !== 'baarn.css')
+		for (const f of others) {
+			expect(read(`css/token-overrides/${f}`)).not.toContain('cn-files-row-padding-block')
+		}
+	})
+})

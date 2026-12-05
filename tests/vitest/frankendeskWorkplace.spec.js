@@ -29,6 +29,7 @@
  * @spec openspec/changes/frankendesk-today-band/specs/frankendesk-token-set/spec.md
  * @spec openspec/changes/frankendesk-app-menu-cards/specs/frankendesk-token-set/spec.md
  * @spec openspec/changes/frankendesk-header-search/specs/frankendesk-token-set/spec.md
+ * @spec openspec/changes/frankendesk-header-end/specs/frankendesk-token-set/spec.md
  */
 
 import fs from 'node:fs'
@@ -1152,6 +1153,27 @@ describe('the La Frankendesk header search', () => {
 		const menu = decls((s) => /#header:not\(#x\):not\(#y\) \.unified-search-menu$/.test(s))
 		expect(menu['max-width']).toBe('394px')
 	})
+
+	it('ends the bar as board Header: 20px pad, no core end margin, the divider 10px after the bell', () => {
+		let pad = null
+		CSS.walkAtRules('media', (media) => {
+			if (media.params !== '(min-width: 513px)') {
+				return
+			}
+			media.walkDecls('padding-inline-end', (d) => {
+				if (d.parent.selector === ':root body:not(#body-login) #header') {
+					pad = d.value + (d.important ? ' !important' : '')
+				}
+			})
+		})
+		expect(pad).toBe('20px !important')
+		const end = decls((s) => s === ':root body:not(#body-login) #header .header-end')
+		expect(end['margin-inline-end']).toBe('0 !important')
+		const divider = decls((s) => s.includes(':has(+ #contactsmenu + #user-menu))::after'))
+		expect(divider['margin-inline']).toBe('10px 6px !important')
+		const chevron = decls((s) => s.endsWith('.thematiq-user-chip__chevron'))
+		expect(chevron.color).toBe('var(--frankendesk-workplace-subtle) !important')
+	})
 })
 
 describe('the La Frankendesk greeting band', () => {
@@ -1260,16 +1282,197 @@ describe('the La Frankendesk start-page news', () => {
 		})
 		expect(found).toMatchObject({ border: '0', 'border-top': '1px solid var(--frankendesk-workplace-hover)' })
 	})
+
+	it('puts the first news row on the body rule, the head 8px above it', () => {
+		const found = {}
+		CSS.walkRules((rule) => {
+			if (rule.selector === '#app-content-vue .launchpad-widget .announcements-widget__cards') {
+				rule.walkDecls('padding-top', (decl) => { found.cards = decl.value })
+			}
+			if (rule.selector === '#app-content-vue .launchpad-widget .announcements-widget__card:first-child') {
+				rule.walkDecls('border-top', (decl) => { found.first = decl.value })
+			}
+		})
+		expect(found).toEqual({ cards: '0', first: '0' })
+	})
+})
+
+describe('the La Frankendesk start-page bar list body', () => {
+	it('starts on the head\'s 8px and runs 20px in from the card sides', () => {
+		const found = {}
+		CSS.walkRules((rule) => {
+			if (rule.selector === '.launchpad-widget .cn-chart-widget__bar-list') {
+				rule.walkDecls('padding-top', (decl) => { found.top = decl.value })
+			}
+			if (rule.selector === '#launchpad-app .cn-widget-wrapper__content:has(.cn-chart-widget__bar-list)') {
+				rule.walkDecls('padding-inline', (decl) => { found.inline = decl.value })
+			}
+			if (rule.selector === '#app-content-vue .lp-title-widget__figures .cn-header-widget__figure') {
+				rule.walkDecls('--color-element-warning', (decl) => { found.warning = decl.value })
+			}
+		})
+		expect(found).toEqual({ top: '0', inline: '20px', warning: 'var(--nldesign-color-warning)' })
+	})
 })
 
 describe('the La Frankendesk start-page table card', () => {
 	it('runs a table with a head from border to border', () => {
 		const found = {}
 		CSS.walkRules((rule) => {
-			if (rule.selector.includes('> .cn-widget-wrapper__content:has(.cn-widget-object-table thead')) {
+			if (rule.selector.includes('> .cn-widget-wrapper__content:has(') && rule.selector.includes(':is(.cn-widget-object-table, .cn-object-list-widget) thead')) {
 				rule.walkDecls((decl) => { found[decl.prop] = decl.value })
 			}
 		})
 		expect(found).toEqual({ padding: '0' })
+	})
+
+	it('reaches an object list\'s table, the widget the start page uses', () => {
+		const selectors = []
+		CSS.walkRules((rule) => {
+			if (rule.selector.includes('.cn-object-list-widget) thead:not(.cn-data-table__hidden-head)')) selectors.push(rule.selector)
+		})
+		expect(selectors).toHaveLength(2)
+	})
+})
+
+describe('the La Frankendesk square surfaces', () => {
+	it('draws cards, panels, tabs and containers square and leaves dialogs and controls alone', () => {
+		const found = {}
+		CSS.walkRules((rule) => {
+			if (rule.selector === 'body') {
+				rule.walkDecls((decl) => { found[decl.prop] = decl.important ? `${decl.value} !important` : decl.value })
+			}
+		})
+		expect(found).toMatchObject({
+			'--cn-surface-radius': '0px',
+			'--cn-tab-radius': '0px',
+			'--cn-widget-radius': '0px',
+			'--cn-detail-header-card-radius': '0px',
+			'--border-radius-large': '0px !important',
+			'--border-radius-container': '0px !important',
+		})
+		expect(found).not.toHaveProperty('--border-radius-container-large')
+		expect(found).not.toHaveProperty('--border-radius-element')
+	})
+})
+
+describe('the La Frankendesk case page side column', () => {
+	it('runs 360px wide and titles its cards in the ink', () => {
+		const found = {}
+		CSS.walkRules((rule) => {
+			if (rule.selector === ':is(#content, #content-vue) .cn-look-board.cn-detail-page--with-side > .cn-detail-page__side') {
+				rule.walkDecls('flex', (decl) => { found.flex = decl.value })
+			}
+			if (rule.selector.includes('.cn-detail-page__side') && rule.selector.includes('.cn-widget-wrapper__title')) {
+				rule.walkDecls('color', (decl) => { found.title = decl.value })
+			}
+		})
+		expect(found).toEqual({ flex: '0 0 360px', title: 'var(--frankendesk-workplace-ink)' })
+	})
+})
+
+describe('the La Frankendesk case name', () => {
+	it('draws the name in the ink on a 36px line and the line under it regular', () => {
+		const found = {}
+		CSS.walkRules((rule) => {
+			if (rule.selector === ':is(#content, #content-vue) .cn-look-board .cn-detail-page__header--board .cn-detail-page__title') {
+				rule.walkDecls((decl) => { found[decl.prop] = decl.value })
+			}
+			if (rule.selector === ':is(#content, #content-vue) .cn-look-board .cn-detail-page__header--board .cn-detail-page__header-line') {
+				rule.walkDecls('font-weight', (decl) => { found.lineWeight = decl.value })
+			}
+		})
+		expect(found).toEqual({ 'line-height': '36px', color: 'var(--frankendesk-workplace-ink)', lineWeight: '400' })
+	})
+})
+
+describe('the La Frankendesk next-step card', () => {
+	it('draws the card square, so its accent edge does not bend round a corner', () => {
+		let radius = null
+		CSS.walkRules((rule) => {
+			if (rule.selector === ':is(#content, #content-vue) .cn-next-step-card') {
+				rule.walkDecls('border-radius', (decl) => { radius = `${decl.value}${decl.important ? ' !important' : ''}` })
+			}
+		})
+		expect(radius).toBe('0 !important')
+	})
+})
+
+describe('the La Frankendesk case type pill', () => {
+	it('draws the type pill as the grey chip, 12px 500 on 22px', () => {
+		const found = {}
+		CSS.walkRules((rule) => {
+			if (rule.selector.includes(".cn-status-badge[data-testid='cn-detail-page-pill-type']")) {
+				rule.walkDecls((decl) => { found[decl.prop] = decl.value })
+			}
+		})
+		expect(found).toMatchObject({
+			'background-color': 'var(--frankendesk-workplace-chip)',
+			color: 'var(--frankendesk-workplace-chip-text)',
+			'font-size': '12px',
+			'font-weight': '500',
+			height: '22px',
+		})
+	})
+})
+
+describe('the La Frankendesk case page secondary button', () => {
+	it('points the La Suite brand secondary content colour at the link blue', () => {
+		let token = null
+		CSS.walkRules((rule) => {
+			if (rule.selector.includes('.cn-detail-page__header-actions .button-vue--secondary:not(.button-vue--icon-only)')) {
+				rule.walkDecls('--lasuite--contextuals--content--semantic--brand--secondary', (decl) => { token = decl.value })
+			}
+		})
+		expect(token).toBe('var(--frankendesk-workplace-link)')
+	})
+})
+
+describe('the La Frankendesk case stage strip', () => {
+	it('draws square 6px bars in the board tones, no gap, names 500', () => {
+		const bars = {}
+		let weight = null
+		CSS.walkRules((rule) => {
+			if (rule.selector === ':is(#content, #content-vue) .cn-look-board .cn-stages-widget__bars') {
+				rule.walkDecls((decl) => { bars[decl.prop] = decl.value })
+			}
+			if (rule.selector === ':is(#content, #content-vue) .cn-look-board .cn-stages-widget__bars .cn-stages-widget__bar-label') {
+				rule.walkDecls('font-weight', (decl) => { weight = decl.value })
+			}
+		})
+		expect(bars).toMatchObject({
+			'--cn-stages-bar-height': '6px',
+			'--cn-stages-bar-radius': '0',
+			'--cn-stages-bar-current': 'var(--frankendesk-workplace-link)',
+			gap: '0',
+		})
+		expect(weight).toBe('500')
+	})
+})
+
+describe('the La Frankendesk bordered next action', () => {
+	it('points La Suite\'s tertiary content token at the next-action colour', () => {
+		let token = null
+		CSS.walkRules((rule) => {
+			if (rule.selector === '.cn-cell-renderer__next-action--bordered.button-vue') {
+				rule.walkDecls('--lasuite--contextuals--content--semantic--brand--tertiary', (decl) => { token = decl.value })
+			}
+		})
+		expect(token).toBe('var(--cn-next-action-color, var(--frankendesk-workplace-link))')
+	})
+})
+
+describe('the La Frankendesk start page column', () => {
+	it('pads the container 24px with a selector that outranks Launchpad\'s 20px', () => {
+		let padding = null
+		CSS.walkAtRules('media', (media) => {
+			if (media.params !== '(min-width: 641px)') {
+				return
+			}
+			media.walkRules('#content.app-launchpad #launchpad-app .launchpad-container', (rule) => {
+				rule.walkDecls('padding-inline', (decl) => { padding = decl.value })
+			})
+		})
+		expect(padding).toBe('24px')
 	})
 })

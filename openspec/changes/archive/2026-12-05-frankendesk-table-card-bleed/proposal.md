@@ -10,3 +10,8 @@ the table in.
 ## What changes
 In `css/token-overrides/frankendesk.css` only: a launchpad card whose body holds an object table with a visible head
 draws its head 12px above the table and its body without padding. No other set loads this file.
+
+## Follow-up (compdiff frankendesk 20261205-0955)
+The card measured unchanged (inset 33, width 1186): the start page's card is an object list
+(`.cn-object-list-widget`), which the rules did not name; they keyed on `.cn-widget-object-table` only. Both rules
+now name either table.

@@ -357,6 +357,70 @@ describe('the Rijkshuisstijl override layer', () => {
 		}
 	})
 
+	it('draws the case page head without the list pager, as the board', () => {
+		const pager = rules.find((rule) => rule.selector.endsWith('.cn-detail-page .cn-detail-page__list-nav'))
+		expect(pager.selector).toContain(':is(#content, #content-vue)')
+		expect(pager.body).toContain('display: none !important')
+	})
+
+	it('draws every container square and leaves the control radius alone', () => {
+		const look = rules.find((rule) => rule.selector.includes(':is(#content, #content-vue) .cn-look-board,'))
+		expect(look.body).toContain('--cn-board-card-radius: 0px')
+		expect(look.body).toContain('--cn-tab-radius: 0px')
+		const containers = rules.find((rule) => rule.selector.includes('.cn-next-step-card--board'))
+		expect(containers.selector).toContain('.cn-tabs--board .cn-tabs__content')
+		expect(containers.body).toContain('border-radius: 0 !important')
+		for (const rule of rules) {
+			expect(rule.body, rule.selector).not.toMatch(/--border-radius-element\s*:|--cn-board-control-radius\s*:/)
+		}
+	})
+
+	it('paints the bell and contacts icons in lintblauw on the icon itself', () => {
+		const icons = rules.find((rule) => rule.selector.endsWith('#header :is(.notifications-button__icon, .contactsmenu__trigger-icon)'))
+		expect(icons.body).toContain('color: var(--nldesign-color-primary) !important')
+	})
+
+	it('draws the case page head as a square hairline card with a 30px lintblauw title', () => {
+		const head = rules.find((rule) => rule.selector.endsWith('.cn-look-board .cn-detail-page__header--board'))
+		expect(head.body).toContain('border: 1px solid var(--rijkshuisstijl-color-cool-grey-300)')
+		expect(head.body).toContain('border-radius: 0')
+		const title = rules.find((rule) => rule.selector.endsWith('.cn-detail-page__header--board .cn-detail-page__title'))
+		expect(title.body).toContain('font-size: 30px !important')
+		expect(title.body).toContain('color: var(--nldesign-color-primary) !important')
+		for (const rule of [head, title]) {
+			expect(rule.body, rule.selector).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(/i)
+		}
+	})
+
+	it('draws the case page on the cool-grey 50 ground, a 360px side column and a hairline under each card title', () => {
+		const ground = rules.find((rule) => rule.selector.includes(':has(.cn-look-board.cn-detail-page)'))
+		expect(ground.body).toContain('var(--rijkshuisstijl-color-cool-grey-50)')
+		const side = rules.find((rule) => rule.selector.endsWith('.cn-detail-page--with-side > .cn-detail-page__side'))
+		expect(side.body).toContain('flex: 0 0 360px')
+		const head = rules.find((rule) => rule.selector.endsWith('.cn-detail-page__catalog-card > .cn-widget-wrapper__header'))
+		expect(head.body).toContain('border-bottom: 1px solid var(--rijkshuisstijl-color-cool-grey-300)')
+		for (const rule of [ground, side, head]) {
+			expect(rule.body, rule.selector).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(/i)
+		}
+	})
+
+	it('rules the start page lists, writes the link card labels 16px and frames the news cards with one hairline', () => {
+		const rows = rules.find((rule) => rule.selector.includes('.attention-widget--list .attention-widget__item') && rule.selector.includes('.calendar-widget__agenda-row'))
+		expect(rows.body).toContain('border-top: 1px solid var(--rijkshuisstijl-color-cool-grey-300)')
+		const label = rules.find((rule) => rule.selector.endsWith('.cn-links-widget__link--text-card) .cn-links-widget__label'))
+		expect(label.body).toContain('font-size: 16px !important')
+		expect(label.body).toContain('font-weight: 600 !important')
+		const news = rules.find((rule) => rule.selector.endsWith('#launchpad-app .announcements-widget__card'))
+		expect(news.body).toContain('border-bottom-width: 1px !important')
+		const chip = rules.find((rule) => rule.selector.endsWith('.announcements-widget__card-chip'))
+		expect(chip.body).toContain('border-radius: 0 !important')
+		const team = rules.find((rule) => rule.selector.includes(':has(.cn-people-widget--avatars)'))
+		expect(team.body).toContain('font-size: 16px !important')
+		for (const rule of [rows, label, news, chip, team]) {
+			expect(rule.body, rule.selector).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(/i)
+		}
+	})
+
 	it('has notes on its reference page', () => {
 		expect(read('docs/reference/token-set-notes/rijkshuisstijl.md')).toContain(
 			'## How the Rijkshuisstijl colours map onto Nextcloud',
