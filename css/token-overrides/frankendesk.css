@@ -1022,6 +1022,40 @@
 	border-top: 1px solid var(--frankendesk-workplace-hover);
 }
 
+/* A start page's bar list as board LpTeamLead's .f-bar draws it: rows of
+ * 14px text on an 8px pad, each under a 1px rule (the first one is the line
+ * under the card's head), a 180px label column, a square 10px track on the
+ * field grey, the value 56px wide at 500, an avatar 28px in the soft blue;
+ * 10px between the head and the first rule. The board marks no norm: the
+ * row past it keeps its tone. */
+.launchpad-widget .cn-chart-widget__bar-list {
+	--cn-chart-bar-list-gap: 0;
+	--cn-chart-bar-line-columns: 180px minmax(0, 1fr) 56px;
+	--cn-chart-bar-track-height: 10px;
+	--cn-chart-bar-track-radius: 0;
+	--cn-chart-bar-value-weight: 500;
+	padding-top: 10px;
+	font-size: 14px;
+}
+
+.launchpad-widget .cn-chart-widget__bar-list .cn-chart-widget__bar-row {
+	padding: 8px 0;
+	border-top: 1px solid var(--frankendesk-workplace-hover);
+}
+
+.launchpad-widget .cn-chart-widget__bar-list .cn-chart-widget__bar-track {
+	background: var(--frankendesk-workplace-field);
+}
+
+.launchpad-widget .cn-chart-widget__bar-list .cn-chart-widget__bar-norm {
+	display: none;
+}
+
+.launchpad-widget .cn-chart-widget__bar-avatar {
+	background: var(--frankendesk-workplace-soft);
+	color: var(--frankendesk-workplace-link);
+}
+
 /* ---------------------------------------------------------------- */
 /* THE HEADER (Header)                                               */
 /* ---------------------------------------------------------------- */
