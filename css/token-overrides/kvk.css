@@ -501,6 +501,56 @@ body .cn-dialog-board {
 	border-radius: 0 !important;
 }
 
+/* THE FILES TAB (Dossiq case page, tab Bestanden; Ruben, 5 Dec 2026: "looks
+   messy"). One toolbar row: the trail and the secondary buttons (Kolommen,
+   Nieuw document, Vraag een bestand aan een partij, Nieuwe map) from the
+   left with one 8px gap, the primary "Bestanden toevoegen" at the right end.
+   The filter chips sit on their own line with even 8px gaps, and the file
+   table follows straight under them, square, as the boards' tables (k-th /
+   k-td on kvk/DqWorkQueue and kvk/DqCompany). The chips stay round: the
+   boards draw every chip as a 12px pill (k-chip). */
+.cn-files-browser {
+	border-radius: 0;
+	gap: 12px;
+}
+
+.cn-files-browser .cn-files-browser__bar {
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 8px;
+	justify-content: flex-start;
+}
+
+.cn-files-browser .cn-files-browser__bar > .cn-files-browser__crumbs {
+	flex: 0 1 auto;
+	margin-inline-end: 8px;
+}
+
+.cn-files-browser .cn-files-browser__bar > [data-testid="cn-files-browser-upload-button"] {
+	margin-inline-start: auto;
+}
+
+.cn-files-browser .cn-files-browser__facets,
+.cn-files-browser .cn-files-browser__facet {
+	gap: 8px;
+}
+
+.cn-files-browser .cn-files-browser__facets {
+	inline-size: 100%;
+}
+
+.cn-files-browser .cn-files-browser__table th {
+	border-block-end: 1px solid var(--color-border-dark);
+	font-size: 13px;
+	font-weight: 500;
+	padding: 10px 14px;
+}
+
+.cn-files-browser .cn-files-browser__table td {
+	border-block-start: 0;
+	border-block-end: 1px solid var(--color-border);
+}
+
 /* THE DETAIL HEADER (boards kvk/DqCaseSoleProprietorship, kvk/DqCaseAnnualAccounts,
  * kvk/DqCompany, kvk/PqCompany, kvk/PqContactMoment): the header of a record
  * page is a white card on the grey page, square, a 1px hairline and a 4px

@@ -45,6 +45,13 @@ describe('the KVK corners', () => {
 		expect(rule).toMatch(/border-radius: 0 !important;/)
 	})
 
+	it('lays the files tab out as one toolbar row, chips below, square table', () => {
+		expect(block('.cn-files-browser')).toMatch(/border-radius: 0;/)
+		expect(block('.cn-files-browser .cn-files-browser__bar')).toMatch(/gap: 8px;[\s\S]*justify-content: flex-start;/)
+		expect(block('.cn-files-browser .cn-files-browser__bar > [data-testid="cn-files-browser-upload-button"]')).toMatch(/margin-inline-start: auto;/)
+		expect(sheet).toContain('.cn-files-browser .cn-files-browser__facets,\n.cn-files-browser .cn-files-browser__facet {\n\tgap: 8px;')
+	})
+
 	it('squares the navigation entries and the detail header card', () => {
 		const root = block(':root')
 		expect(root).toMatch(/--nldesign-component-navigation-border-radius: 0px;/)
