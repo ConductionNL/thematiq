@@ -1282,6 +1282,37 @@ describe('the La Frankendesk start-page news', () => {
 		})
 		expect(found).toMatchObject({ border: '0', 'border-top': '1px solid var(--frankendesk-workplace-hover)' })
 	})
+
+	it('puts the first news row on the body rule, the head 8px above it', () => {
+		const found = {}
+		CSS.walkRules((rule) => {
+			if (rule.selector === '#app-content-vue .launchpad-widget .announcements-widget__cards') {
+				rule.walkDecls('padding-top', (decl) => { found.cards = decl.value })
+			}
+			if (rule.selector === '#app-content-vue .launchpad-widget .announcements-widget__card:first-child') {
+				rule.walkDecls('border-top', (decl) => { found.first = decl.value })
+			}
+		})
+		expect(found).toEqual({ cards: '0', first: '0' })
+	})
+})
+
+describe('the La Frankendesk start-page bar list body', () => {
+	it('starts on the head\'s 8px and runs 20px in from the card sides', () => {
+		const found = {}
+		CSS.walkRules((rule) => {
+			if (rule.selector === '.launchpad-widget .cn-chart-widget__bar-list') {
+				rule.walkDecls('padding-top', (decl) => { found.top = decl.value })
+			}
+			if (rule.selector === '#launchpad-app .cn-widget-wrapper__content:has(.cn-chart-widget__bar-list)') {
+				rule.walkDecls('padding-inline', (decl) => { found.inline = decl.value })
+			}
+			if (rule.selector === '#app-content-vue .lp-title-widget__figures .cn-header-widget__figure') {
+				rule.walkDecls('--color-element-warning', (decl) => { found.warning = decl.value })
+			}
+		})
+		expect(found).toEqual({ top: '0', inline: '20px', warning: 'var(--nldesign-color-warning)' })
+	})
 })
 
 describe('the La Frankendesk start-page table card', () => {
