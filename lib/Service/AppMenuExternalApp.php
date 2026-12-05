@@ -109,6 +109,18 @@ final class AppMenuExternalApp {
 	];
 
 	/**
+	 * Line icons for the library: drawn as a 1.6px line in the text colour, like the admin page's own
+	 * icons, for boards that draw an external system's glyph as an outline (frankendesk AppMenu:
+	 * Keycloak's shield, the staff portal's person).
+	 *
+	 * @var array<string, string>
+	 */
+	public const LINE_ICONS = [
+		'shield-line' => 'M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6zM12 8v4M12 15h.01',
+		'person-line' => 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-6 8-6s8 2 8 6',
+	];
+
+	/**
 	 * The most external apps in one list.
 	 *
 	 * @var int
@@ -282,12 +294,12 @@ final class AppMenuExternalApp {
 			$icons['app-' . $key] = $app['icon'];
 		}
 
-		return array_merge($icons, self::BOARD_ICONS);
+		return array_merge($icons, self::BOARD_ICONS, self::LINE_ICONS);
 	}//end icons()
 
 	/**
 	 * The names of the icons drawn as a line instead of filled: the admin page's own icons that
-	 * no board redrew.
+	 * no board redrew, and the line icons of LINE_ICONS.
 	 *
 	 * @return array<int, string> The names.
 	 *
