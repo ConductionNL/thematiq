@@ -735,6 +735,18 @@ body:not(#body-login) {
 	font-weight: 400 !important;
 }
 
+/* The birthday day chips of a people list (board LpToday "Birthdays" with
+   ds=baarn): square, "Today" in the light blue with the deep blue text, the
+   other days in the light grey with the ink (nextcloud-vue birthdayDay,
+   --cn-people-day-*). Launchpad only. */
+:root #launchpad-app .cn-people-widget {
+	--cn-people-day-radius: 0;
+	--cn-people-day-bg: var(--nl-color-grey-light);
+	--cn-people-day-fg: var(--baarn-color-ink);
+	--cn-people-day-today-bg: var(--baarn-color-blue-light);
+	--cn-people-day-today-fg: var(--baarn-color-blue-deep);
+}
+
 /* 11. THE TEAM FILES LIST (board LpDepartment with ds=baarn, measured 5 Dec
    2026 in workspace-demo run 47532607224). The board draws each file of the
    compact files list (nextcloud-vue CnFilesWidget `layout: "compact"`) in the
