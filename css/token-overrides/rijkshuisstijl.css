@@ -1483,3 +1483,25 @@ body:not(#body-login) {
 	font-weight: 700 !important;
 	line-height: 1.25 !important;
 }
+
+/* 16. THE CASE PAGE'S GROUND, SIDE COLUMN AND CARD RULES (board
+   rijkshuisstijl/DqNota, measured 5 Dec 2026 12:02 in workspace-demo run
+   47515882087). The board draws the case page on the cool-grey 50 ground
+   (live: white), its side column 360px wide next to a 732px body (live:
+   799px and 300px), and closes the title of every catalogue card (Parafen,
+   Documenten, Taken, Verloop) with a cool-grey hairline inside the card's
+   24px inset (live: no line). Cards stay white on the ground. Only this set
+   loads the rule. */
+:root #app-content-vue:has(.cn-look-board.cn-detail-page) {
+	background-color: var(--rijkshuisstijl-color-cool-grey-50) !important;
+}
+
+:root :is(#content, #content-vue) .cn-look-board.cn-detail-page--with-side > .cn-detail-page__side {
+	flex: 0 0 360px !important;
+}
+
+:root :is(#content, #content-vue) .cn-look-board .cn-detail-page__catalog-card > .cn-widget-wrapper__header {
+	margin: 0 24px;
+	padding: 24px 0 12px !important;
+	border-bottom: 1px solid var(--rijkshuisstijl-color-cool-grey-300) !important;
+}
