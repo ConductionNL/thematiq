@@ -568,3 +568,26 @@ body:not(#body-login) {
 	font-weight: 300 !important;
 	line-height: 24px !important;
 }
+
+/* The banner's frame is square too: live still drew its bottom corners round
+   through the placement and its wrapper (run 47494320388). */
+:root #launchpad-app .launchpad-widget--banner,
+:root #launchpad-app .launchpad-widget--banner .cn-widget-wrapper {
+	border-radius: 0 !important;
+}
+
+/* Today's "More" is a button like every Baarn button, at 400 (the set's
+   --nldesign-component-button-font-weight); the board look's toolbar handed
+   it 600 (run 47494320388). */
+:root #launchpad-app .lp-more-menu__trigger {
+	--nldesign-component-button-font-weight: 400 !important;
+	font-weight: 400 !important;
+}
+
+/* Today's announcement card (launchpad `frame: "announcement"`): its title is
+   a card title like every other, light blue at 300 (board LpToday 17px on a
+   1.3 line). */
+:root #launchpad-app .launchpad-widget--announcement-flat .announcement-card__title {
+	color: var(--nldesign-color-primary) !important;
+	font-weight: 300 !important;
+}

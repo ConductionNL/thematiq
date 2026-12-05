@@ -425,6 +425,8 @@ describe('baarn: the workplace bar and the login watermark draw the uploaded hea
 
 	it('names no image of its own for the watermark, only the uploaded header logo', () => {
 		expect(LIGHT['--nldesign-login-watermark-image']).toBe('var(--image-logoheader, none)')
+		// The emblem beside a page title (LpToday, LpStart) is the same uploaded logo.
+		expect(LIGHT['--nldesign-emblem-url']).toBe('var(--image-logoheader, none)')
 	})
 })
 
@@ -609,6 +611,9 @@ describe('baarn: the Today page of the LpToday board', () => {
 	it('squares the welcome banner and the brand tiles', () => {
 		expect(section).toMatch(/\.cn-header-widget \{[^}]*border-radius:\s*0 !important;/)
 		expect(section).toMatch(/#launchpad-app \.tile-widget \{\s*border-radius:\s*0 !important;/)
+		expect(section).toMatch(/\.launchpad-widget--banner \.cn-widget-wrapper \{\s*border-radius:\s*0 !important;/)
+		expect(section).toMatch(/\.lp-more-menu__trigger \{\s*--nldesign-component-button-font-weight:\s*400 !important;/)
+		expect(section).toMatch(/\.launchpad-widget--announcement-flat \.announcement-card__title \{\s*color:\s*var\(--nldesign-color-primary\) !important;\s*font-weight:\s*300 !important;/)
 	})
 
 	it('sets the attention heading light in the blue like a card title', () => {
