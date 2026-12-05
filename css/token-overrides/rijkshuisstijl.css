@@ -1374,3 +1374,25 @@ body:not(#body-login) {
 	box-shadow: none !important;
 	overflow: visible !important;
 }
+
+/* 12. THE LIST PAGES' HEAD AND TABLE CARD (board rijkshuisstijl/DqKamervragen,
+   measured 4 Dec 2026 12:34 in workspace-demo run 47335266243). An app's list
+   page writes its title 28px in the ink and its description 15px, 13px
+   below; the board writes the source's page title, 30px bold lintblauw at
+   1.25, with the 16px description 7px under it. The table's card has 12px
+   corners where the board's is square. Only this set loads the rule. */
+:root :is(#content, #content-vue) .cn-page-header .cn-page-header__title {
+	color: var(--nldesign-color-primary) !important;
+	font-size: 30px !important;
+	font-weight: 700 !important;
+	line-height: 1.25 !important;
+}
+
+:root :is(#content, #content-vue) .cn-page-header .cn-page-header__description {
+	margin-block-start: 0 !important;
+	font-size: 16px !important;
+}
+
+:root :is(#content, #content-vue) .cn-index-page__main--table {
+	border-radius: 0 !important;
+}
