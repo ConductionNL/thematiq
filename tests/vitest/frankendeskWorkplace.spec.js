@@ -1427,3 +1427,25 @@ describe('the La Frankendesk case page secondary button', () => {
 		expect(token).toBe('var(--frankendesk-workplace-link)')
 	})
 })
+
+describe('the La Frankendesk case stage strip', () => {
+	it('draws square 6px bars in the board tones, no gap, names 500', () => {
+		const bars = {}
+		let weight = null
+		CSS.walkRules((rule) => {
+			if (rule.selector === ':is(#content, #content-vue) .cn-look-board .cn-stages-widget__bars') {
+				rule.walkDecls((decl) => { bars[decl.prop] = decl.value })
+			}
+			if (rule.selector === ':is(#content, #content-vue) .cn-look-board .cn-stages-widget__bars .cn-stages-widget__bar-label') {
+				rule.walkDecls('font-weight', (decl) => { weight = decl.value })
+			}
+		})
+		expect(bars).toMatchObject({
+			'--cn-stages-bar-height': '6px',
+			'--cn-stages-bar-radius': '0',
+			'--cn-stages-bar-current': 'var(--frankendesk-workplace-link)',
+			gap: '0',
+		})
+		expect(weight).toBe('500')
+	})
+})

@@ -2403,3 +2403,45 @@ html {
 	font-weight: 500;
 	line-height: 22px;
 }
+
+/* Board DqCase's stage strip (.f-step): 6px square bars, a done step green,
+ * the current one in the blue, an open one in the line grey; the steps side
+ * by side with no gap, each 12px short of the next; the step name 14px 500
+ * in the ink (an open step's in the muted grey). The library draws a rounded
+ * bar, the current step red, 8px gaps and the name 600 in the main text. */
+:is(#content, #content-vue) .cn-look-board .cn-stages-widget__bars {
+	--cn-stages-bar-height: 6px;
+	--cn-stages-bar-radius: 0;
+	--cn-stages-bar-done: var(--nldesign-color-success, #18753c);
+	--cn-stages-bar-current: var(--frankendesk-workplace-link);
+	--cn-stages-bar-todo: var(--frankendesk-workplace-line);
+
+	gap: 0;
+}
+
+:is(#content, #content-vue) .cn-look-board .cn-stages-widget__bars .cn-stages-widget__bar-step {
+	padding-right: 12px;
+}
+
+:is(#content, #content-vue) .cn-look-board .cn-stages-widget__bars .cn-stages-widget__bar-label {
+	--nldesign-color-on-surface: var(--frankendesk-workplace-muted);
+
+	color: var(--frankendesk-workplace-muted) !important;
+	font-size: 14px;
+	font-weight: 500 !important;
+}
+
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-stages-widget__bars
+	:is(.cn-stages-widget__bar-step--done, .cn-stages-widget__bar-step--current, .cn-stages-widget__bar-step--missed)
+	.cn-stages-widget__bar-label {
+	--nldesign-color-on-surface: var(--frankendesk-workplace-ink);
+
+	color: var(--frankendesk-workplace-ink) !important;
+}
+
+:is(#content, #content-vue) .cn-look-board .cn-stages-widget__bars .cn-stages-widget__bar-date {
+	color: var(--frankendesk-workplace-muted);
+	font-size: 12px;
+}
