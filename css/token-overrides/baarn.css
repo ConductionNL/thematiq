@@ -600,6 +600,34 @@ body:not(#body-login) {
 	border-radius: 0 !important;
 }
 
+/* The banner's text is the board's (LpToday with ds=baarn, compdiff
+   zuiddrecht-baarn 20261205-1910): centred in the panel on an 18px 20px inset
+   with 6px between the lines, the organisation 13px, the greeting bold white
+   at 24px on a 1.2 line and the line under it 14px. Section 6 set every
+   header title light in the blue, which reached the greeting too (it drew
+   30px at 300, bottom-aligned on a 16px 24px inset). */
+:root #launchpad-app .launchpad-widget--banner .cn-header-widget .cn-header-widget__content {
+	justify-content: center !important;
+	padding: 18px 20px !important;
+	gap: 6px !important;
+}
+
+:root #launchpad-app .launchpad-widget--banner .cn-header-widget .cn-header-widget__date {
+	font-size: 13px !important;
+}
+
+:root #launchpad-app .launchpad-widget--banner .cn-header-widget .cn-header-widget__title {
+	font-size: 24px !important;
+	font-weight: 700 !important;
+	line-height: 1.2 !important;
+	color: var(--color-primary-element-text) !important;
+}
+
+:root #launchpad-app .launchpad-widget--banner .cn-header-widget .cn-header-widget__subtitle {
+	font-size: 14px !important;
+	line-height: 1.4 !important;
+}
+
 /* The top row's brand tiles (icon only) are square like every Baarn block:
    live drew them at 8px, the banner at 12px (run 47326751156). */
 :root #launchpad-app .tile-widget {

@@ -614,6 +614,13 @@ describe('baarn: the Today page of the LpToday board', () => {
 		expect(section).toMatch(/\.launchpad-widget--banner \.cn-header-widget \{\s*background-color:\s*var\(--baarn-color-blue-deep\) !important;\s*background-image:\s*none !important;/)
 	})
 
+	it('sets the banner text as the board: centred, 18px 20px, bold 24px greeting', () => {
+		expect(section).toMatch(/\.launchpad-widget--banner \.cn-header-widget \.cn-header-widget__content \{\s*justify-content:\s*center !important;\s*padding:\s*18px 20px !important;\s*gap:\s*6px !important;/)
+		expect(section).toMatch(/\.cn-header-widget__date \{\s*font-size:\s*13px !important;/)
+		expect(section).toMatch(/\.launchpad-widget--banner \.cn-header-widget \.cn-header-widget__title \{\s*font-size:\s*24px !important;\s*font-weight:\s*700 !important;\s*line-height:\s*1\.2 !important;/)
+		expect(section).toMatch(/\.cn-header-widget__subtitle \{\s*font-size:\s*14px !important;\s*line-height:\s*1\.4 !important;/)
+	})
+
 	it('squares the welcome banner and the brand tiles', () => {
 		expect(section).toMatch(/\.cn-header-widget \{[^}]*border-radius:\s*0 !important;/)
 		expect(section).toMatch(/#launchpad-app \.tile-widget \{\s*border-radius:\s*0 !important;/)
