@@ -234,3 +234,11 @@ group. No text in the block MAY name another municipality.
 - GIVEN the `baarn` set
 - WHEN the block's texts are read
 - THEN none MUST name Zuiddrecht and each MUST have a Dutch and an English form
+
+### Requirement: Baarn draws the compact files list as board LpDepartment
+The baarn set MUST draw the names of a compact files list on a launchpad page in `--baarn-color-ink` and MUST set `--cn-files-row-padding-block: 12px` on it; no other set may set that variable.
+
+#### Scenario: Team files
+@e2e exclude Unit: vitest tests/vitest/baarnTokenSet.spec.js (sets the compact rows to 12px above and below; draws the file names in the ink; leaves every other set's files list alone)
+- GIVEN the baarn set and a launchpad page with a compact files list
+- THEN each file name is rgb(51, 51, 51) and each row has 12px above and below its text
