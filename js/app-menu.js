@@ -2155,22 +2155,28 @@
 	 * names itself (`data-page-name` on the root, LaunchPad: a dashboard
 	 * opened by its address) and only when the sheets ask for it with
 	 * `--thematiq-pin-current-on-named-page: none`. That page is not the
-	 * app's start page the pin leads to. Every other set keeps the mark.
+	 * app's start page the pin leads to. On every page when the sheets set
+	 * `--thematiq-pin-current: none` (pin-current-switch). Every other set
+	 * keeps the mark.
 	 *
 	 * @param {HTMLElement} el The pin row.
 	 * @return {boolean} True when the pin is drawn as not current.
 	 * @spec openspec/changes/named-page-chrome/specs/workplace-layout/spec.md
 	 */
 	function namedPageHidesCurrent(el) {
+		var style = window.getComputedStyle(el)
+		// pin-current-switch: a set whose boards never mark the open app in
+		// the bar turns the mark off on every page. Unset, the mark stays.
+		if (style.getPropertyValue('--thematiq-pin-current').trim() === 'none') {
+			return true
+		}
 		var name = document.documentElement.getAttribute('data-page-name')
 		if (typeof name !== 'string' || name.trim() === '') {
 			return false
 		}
 		return (
-			window
-				.getComputedStyle(el)
-				.getPropertyValue('--thematiq-pin-current-on-named-page')
-				.trim() === 'none'
+			style.getPropertyValue('--thematiq-pin-current-on-named-page').trim()
+			=== 'none'
 		)
 	}
 
@@ -2242,6 +2248,47 @@
 					: '',
 				external: true,
 				active: false,
+			}
+		}
+		var link = linkTileApp(menu, key)
+		if (link !== null) {
+			return {
+				key: key,
+				name: text(link, 'title') || key,
+				href: ((window.OC && window.OC.webroot) || '') + link.href,
+				mask: configuredIcon(menu, key),
+				external: false,
+				active: false,
+			}
+		}
+		return null
+	}
+
+	/**
+	 * The grouped app a link tile is drawn for (an app of the menu's groups
+	 * with a local `href` and no navigation entry), so it can be pinned like
+	 * any app. The same address rule as linkTiles.
+	 *
+	 * @param {object} menu The menu.
+	 * @param {string} key The app's id.
+	 * @return {object|null} The grouped app, or null.
+	 * @spec openspec/changes/pin-link-tiles/specs/apps-menu-pins/spec.md
+	 */
+	function linkTileApp(menu, key) {
+		var groups = Array.isArray(menu.groups) ? menu.groups : []
+		for (var g = 0; g < groups.length; g++) {
+			var apps = Array.isArray(groups[g].apps) ? groups[g].apps : []
+			for (var a = 0; a < apps.length; a++) {
+				var app = apps[a]
+				if (
+					app
+					&& app.id === key
+					&& typeof app.href === 'string'
+					&& /^\/[A-Za-z0-9_./-]{0,200}$/.test(app.href)
+					&& !/\/\/|\.\./.test(app.href)
+				) {
+					return app
+				}
 			}
 		}
 		return null

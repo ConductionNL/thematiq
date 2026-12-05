@@ -1,0 +1,5 @@
+- [x] resolvePin falls back to a grouped app with a local href
+- [x] `--thematiq-pin-current: none` leaves every pin unmarked
+- [x] frankendesk.css sets the switch
+- [x] vitest: both cases red before, green after
+- [ ] Measure frankendesk Header and AppMenu on a workspace-demo runner
