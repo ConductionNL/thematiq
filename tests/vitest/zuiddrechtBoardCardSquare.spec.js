@@ -8,7 +8,7 @@
  * LpToday stayed 12px). Pills keep their round radius: launchpad's
  * announcement category chip is round as board LpToday draws it.
  *
- * @spec openspec/changes/square-surfaces-zuiddrecht-baarn/specs/zuiddrecht-token-set/spec.md
+ * @spec openspec/specs/zuiddrecht-token-set/spec.md
  */
 
 import fs from 'node:fs'
