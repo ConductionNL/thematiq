@@ -27,6 +27,7 @@
  * @spec openspec/changes/frankendesk-cases-table/specs/frankendesk-token-set/spec.md
  * @spec openspec/changes/frankendesk-today-band/specs/frankendesk-token-set/spec.md
  * @spec openspec/changes/frankendesk-app-menu-cards/specs/frankendesk-token-set/spec.md
+ * @spec openspec/changes/frankendesk-header-search/specs/frankendesk-token-set/spec.md
  */
 
 import fs from 'node:fs'
@@ -1070,5 +1071,31 @@ describe('the La Frankendesk apps menu (board AppMenu)', () => {
 		expect(
 			decls('#header #notifications .notifications-button__icon').color,
 		).toBe('var(--frankendesk-workplace-text)')
+	})
+})
+
+describe('the La Frankendesk header search', () => {
+	const decls = (match) => {
+		const out = {}
+		CSS.walkRules((rule) => {
+			if (match(rule.selector)) {
+				rule.walkDecls((d) => {
+					out[d.prop] = d.value + (d.important ? ' !important' : '')
+				})
+			}
+		})
+		return out
+	}
+
+	it('draws the grey field with a 2px underline over the hairline sheet', () => {
+		const field = decls((s) => s.includes('#header:not(#x) :is(.unified-search-input__button'))
+		expect(field['background-color']).toBe('var(--frankendesk-workplace-field) !important')
+		expect(field['border-bottom']).toBe('2px solid var(--frankendesk-workplace-field-edge) !important')
+		expect(field.border).toBe('0 !important')
+	})
+
+	it('keeps the field at most 394px wide', () => {
+		const menu = decls((s) => /#header:not\(#x\):not\(#y\) \.unified-search-menu$/.test(s))
+		expect(menu['max-width']).toBe('394px')
 	})
 })

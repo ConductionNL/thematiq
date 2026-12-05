@@ -335,14 +335,17 @@ describe('the search field on Nextcloud 35', () => {
 	it.each(['baarn', 'frankendesk', 'kvk', 'rijkshuisstijl', 'zuidwaard'])(
 		'%s boxes Nextcloud 35\'s field as it boxes 34\'s button',
 		(set) => {
+			// frankendesk outranks css/header-hairline.css's field rule with
+			// `#header:not(#x)` (openspec/changes/frankendesk-header-search).
+			const bar = set === 'frankendesk' ? `${BAR}:not(#x)` : BAR
 			const decls = declsOf(
-				`:root ${BAR} :is(.unified-search-input__button, .unified-search-input__field)`,
+				`:root ${bar} :is(.unified-search-input__button, .unified-search-input__field)`,
 				'',
 				`css/token-overrides/${set}.css`,
 			)
 			expect(decls['border-radius']).toBeDefined()
 			expect(
-				declsOf(`:root ${BAR} .unified-search-input__button`, '', `css/token-overrides/${set}.css`),
+				declsOf(`:root ${bar} .unified-search-input__button`, '', `css/token-overrides/${set}.css`),
 			).not.toHaveProperty('border')
 		},
 	)
