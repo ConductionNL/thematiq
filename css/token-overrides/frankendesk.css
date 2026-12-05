@@ -2376,3 +2376,24 @@ html {
 :is(#content, #content-vue) .cn-next-step-card {
 	border-radius: 0 !important;
 }
+
+/* Board DqCase draws the case type ("Onboarding organisatie") as a grey
+ * chip: #e5e5e5 under #3a3a3a, 12px 500 on a 22px pill. The board look draws
+ * the header's type pill in its variant tone (the info blue) at 13px 600. */
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header-row2
+	.cn-detail-page__pills
+	.cn-status-badge[data-testid='cn-detail-page-pill-type'] {
+	--cn-status-badge-ink: var(--frankendesk-workplace-chip-text);
+
+	box-sizing: border-box;
+	height: 22px;
+	padding: 0 10px;
+	border-radius: 11px;
+	background-color: var(--frankendesk-workplace-chip) !important;
+	color: var(--frankendesk-workplace-chip-text) !important;
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 22px;
+}
