@@ -684,3 +684,12 @@ body:not(#body-login) {
 :root body:not(#x):has(.app-dossiq) :is(.modal-container, .v-popper__inner) {
 	border-radius: 0 !important;
 }
+
+/* The login title is a heading like every Baarn heading: light at 300 on a
+   1.5 line (board NcLogin with ds=baarn, measured 5 Dec: live drew it 700 on
+   normal, because the login intro title rule sets 700 and does not read the
+   heading tokens). */
+:root body#body-login .guest-box .thematiq-login-intro__title {
+	font-weight: var(--nldesign-component-heading-2-font-weight, 300) !important;
+	line-height: 1.5 !important;
+}

@@ -87,6 +87,8 @@ body#body-login::before {
 	background-position: right bottom;
 	background-size: contain;
 	opacity: var(--nldesign-login-watermark-opacity, 0.07);
+	/* A set may draw its watermark through a filter (baarn: grey). */
+	filter: var(--nldesign-login-watermark-filter, none);
 }
 
 /* The login page and the guest pages are drawn by css/workplace-login.css,

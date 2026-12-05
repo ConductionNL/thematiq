@@ -434,6 +434,17 @@ describe('baarn: the workplace bar and the login watermark draw the uploaded hea
 		// The emblem beside a page title (LpToday, LpStart) is the same uploaded logo.
 		expect(LIGHT['--nldesign-emblem-url']).toBe('var(--image-logoheader, none)')
 	})
+
+	it('draws the login watermark in grey and the login card at 12px, as board NcLogin', () => {
+		expect(LIGHT['--nldesign-login-watermark-filter']).toBe('grayscale(1)')
+		expect(LIGHT['--nldesign-component-login-box-border-radius']).toBe('12px')
+		const css = read('css/token-overrides/baarn.css')
+		const at = css.indexOf(':root body#body-login .guest-box .thematiq-login-intro__title {')
+		expect(at).toBeGreaterThan(-1)
+		const body = css.slice(at, css.indexOf('}', at))
+		expect(body).toMatch(/font-weight:\s*var\(--nldesign-component-heading-2-font-weight, 300\) !important;/)
+		expect(body).toMatch(/line-height:\s*1\.5 !important;/)
+	})
 })
 
 describe('baarn: the apps menu of the AppMenu board', () => {
