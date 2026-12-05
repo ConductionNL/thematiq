@@ -631,3 +631,31 @@ describe('baarn: the Today page of the LpToday board', () => {
 		expect(ratio('#ffffff', LIGHT['--baarn-color-blue-deep'])).toBeGreaterThanOrEqual(4.5)
 	})
 })
+
+describe('baarn: the tile colours (board LpDepartment)', () => {
+	const OVERRIDES = read('css/token-overrides/baarn.css')
+	const section = OVERRIDES.slice(OVERRIDES.indexOf('/* 8. THE TILE COLOURS'))
+
+	it('names the eight tile colours in the Baarn palette', () => {
+		for (const [token, value] of [
+			['--sc-primary', 'var(--baarn-color-blue)'],
+			['--sc-primary-deep', 'var(--baarn-color-blue-deep)'],
+			['--sc-accent', 'var(--baarn-color-gold)'],
+			['--sc-accent-deep', 'var(--baarn-color-gold-ink)'],
+			['--sc-work-ink', 'var(--baarn-color-ink)'],
+			['--sc-work-text', 'var(--baarn-color-slate)'],
+			['--sc-work-muted', 'var(--baarn-color-muted)'],
+			['--sc-work-field', '#878787'],
+		]) {
+			expect(section).toContain(`${token}: ${value};`)
+		}
+	})
+
+	it('leaves the tile colours of every other set alone', () => {
+		const others = fs.readdirSync(path.join(ROOT, 'css/token-overrides')).filter((f) => f.endsWith('.css') && f !== 'baarn.css')
+		for (const f of others) {
+			expect(read(`css/token-overrides/${f}`)).not.toMatch(/--sc-accent:/)
+		}
+	})
+})
+
