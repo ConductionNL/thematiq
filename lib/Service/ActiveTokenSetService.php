@@ -139,4 +139,20 @@ class ActiveTokenSetService {
 	public function setNextcloudFollows(bool $follows): array {
 		return ($this->follow?->setFollows(follows: $follows, activeSet: $this->getActive()) ?? []);
 	}//end setNextcloudFollows()
+
+	/**
+	 * Apply the active set to Nextcloud's theme once, leaving whether it follows as it is.
+	 *
+	 * @return array<int, string> The Nextcloud theming values applied; none for Nextcloud default.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-name-colour-and-logo-tab-is-drawn-as-tqadminnamecolourlogo-req-aset-107
+	 */
+	public function applyToNextcloud(): array {
+		$active = $this->getActive();
+		if ($this->follow === null || $active === self::DEFAULT_SET) {
+			return [];
+		}
+
+		return $this->follow->apply(tokenSet: $active, auditContext: []);
+	}//end applyToNextcloud()
 }//end class

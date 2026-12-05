@@ -179,7 +179,7 @@ describe('token set panel', () => {
 				'.thematiq-page-header__crumbs > :not([aria-hidden])',
 			),
 		].map((el) => el.textContent)
-		expect(crumbs.slice(-2)).toEqual(['Token sets', 'zuiddrecht'])
+		expect(crumbs.slice(-2)).toEqual(['Token sets', 'Gemeente Zuiddrecht'])
 		const intro = document.querySelector(
 			'#thematiq-lead-line',
 		).textContent
@@ -202,6 +202,33 @@ describe('token set panel', () => {
 		use.click()
 		expect(picker.value).toBe('utrecht')
 		expect(changed).toHaveBeenCalledTimes(1)
+	})
+
+	it('keeps the active set through a preview in my session, not through an applied set (#2574)', async () => {
+		const reopen = async (hash) => {
+			window.history.replaceState(null, '', '#set/zuiddrecht')
+			window.dispatchEvent(new HashChangeEvent('hashchange'))
+			await flush()
+			window.history.replaceState(null, '', hash)
+			window.dispatchEvent(new HashChangeEvent('hashchange'))
+			await flush()
+		}
+		await openAt('#set/utrecht')
+		document.dispatchEvent(
+			new CustomEvent('thematiq:theme-applied', {
+				detail: { tokenSet: 'utrecht', preview: true },
+			}),
+		)
+		await reopen('#set/utrecht')
+		expect(document.querySelector('.thematiq-set-panel__use')).not.toBeNull()
+
+		document.dispatchEvent(
+			new CustomEvent('thematiq:theme-applied', {
+				detail: { tokenSet: 'utrecht', preview: false },
+			}),
+		)
+		await reopen('#set/utrecht')
+		expect(document.querySelector('.thematiq-set-panel__use')).toBeNull()
 	})
 
 	it('opens the More menu with the reference and its download, and Escape closes it', async () => {
