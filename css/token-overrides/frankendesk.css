@@ -1715,7 +1715,11 @@ html {
  * not the page itself), the title 28px on a 36px line, the count line 15px in
  * the text grey, 6px between them; the buttons at the column's foot. */
 #content :is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-index-page .cn-page-header .cn-header-trail {
+	display: flex;
 	grid-row: 1;
+	align-items: center;
+	gap: 4px;
+	min-height: 0;
 	margin-bottom: 0;
 	color: var(--frankendesk-workplace-subtle);
 	font-size: 13px;
@@ -1749,6 +1753,50 @@ html {
 #content :is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-index-page:not(.cn-index-page--sidebar-open) .cn-page-header:has(.cn-header-trail) .cn-index-page__header-buttons {
 	grid-row: 1 / span 3;
 	align-self: end;
+}
+
+/* The trail as board DqCases draws it: one line of plain 13px words, flush
+ * with the title. NcBreadcrumbs draws each crumb as a 44px button 24px in
+ * with an underline, which put the title 26px low (compdiff frankendesk
+ * 20261205-0545: titleY 144.9 against 119). */
+#content :is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-index-page .cn-page-header .cn-header-trail :is(.cn-breadcrumbs, .breadcrumb__crumbs, .vue-crumb, .vue-crumb .button-vue, .vue-crumb .button-vue__wrapper, .vue-crumb .button-vue__text) {
+	height: auto !important;
+	min-height: 0 !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	border: 0 !important;
+	box-shadow: none !important;
+	background: transparent !important;
+	line-height: normal !important;
+	text-decoration: none !important;
+}
+
+/* The state tabs on their row as the board draws them (.f-tabs): the row as
+ * wide as the list, the toolbar 20px under its hairline. */
+#content :is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-index-page__quick-filter-row .cn-quick-filter-bar--tabs .cn-quick-filter-bar__tabs {
+	flex: 1 1 auto;
+}
+
+#content :is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-index-page:has(> .cn-index-page__quick-filter-row .cn-quick-filter-bar--tabs) > .cn-index-page__quick-filter-row {
+	margin-bottom: 0;
+}
+
+#content :is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-index-page:has(> .cn-index-page__quick-filter-row .cn-quick-filter-bar--tabs) .cn-actions-bar--board > .cn-actions-bar__row--search {
+	margin-top: 0;
+}
+
+/* A filter select as wide as its words ("Zaaktype: Alle", .f-sel), not as
+ * its longest option. */
+#content :is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-index-page__filter-select-input {
+	field-sizing: content;
+	width: auto;
+	min-width: 0;
+}
+
+/* The column chooser beside the title (Kolommen, an NcActions trigger) 16px
+ * in at both sides, as the other text buttons. */
+#content :is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board) .cn-index-page__header-buttons .action-item .button-vue--tertiary {
+	padding: 0 16px !important;
 }
 
 /* ---------------------------------------------------------------- */

@@ -25,6 +25,7 @@
  * @spec openspec/changes/frankendesk-sidebar-rhythm/specs/frankendesk-token-set/spec.md
  * @spec openspec/changes/frankendesk-header-parts/specs/frankendesk-token-set/spec.md
  * @spec openspec/changes/frankendesk-cases-table/specs/frankendesk-token-set/spec.md
+ * @spec openspec/changes/frankendesk-case-list-trail-tabs-select/specs/frankendesk-token-set/spec.md
  * @spec openspec/changes/frankendesk-today-band/specs/frankendesk-token-set/spec.md
  * @spec openspec/changes/frankendesk-app-menu-cards/specs/frankendesk-token-set/spec.md
  * @spec openspec/changes/frankendesk-header-search/specs/frankendesk-token-set/spec.md
@@ -852,6 +853,23 @@ describe('the La Frankendesk case list head (board DqCases)', () => {
 
 	it('draws the column heads without a sort chevron', () => {
 		expect(declsOf('.cn-data-table .cn-table-header__chevron').display).toBe('none')
+	})
+
+	it('draws the trail as one flat line of words', () => {
+		const crumb = declsOf('.vue-crumb .button-vue__text)')
+		expect(crumb['min-height']).toBe('0')
+		expect(crumb.padding).toBe('0')
+		expect(crumb['text-decoration']).toBe('none')
+	})
+
+	it('lets the state tabs take their row and the toolbar sit 20px under it', () => {
+		expect(declsOf('.cn-quick-filter-bar--tabs .cn-quick-filter-bar__tabs').flex).toBe('1 1 auto')
+		expect(declsOf('> .cn-index-page__quick-filter-row')['margin-bottom']).toBe('0')
+		expect(declsOf('.cn-actions-bar--board > .cn-actions-bar__row--search')['margin-top']).toBe('0')
+	})
+
+	it('sizes a filter select to its words', () => {
+		expect(declsOf('.cn-index-page__filter-select-input')['field-sizing']).toBe('content')
 	})
 })
 
