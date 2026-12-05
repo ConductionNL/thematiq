@@ -1396,7 +1396,97 @@
 	--thematiq-website-hero-search-label-font-weight: var(
 		--nldesign-website-hero-search-label-font-weight
 	);
+	/* The portal's rhythm, tiles and sign-in card (openspec change
+	 * kvk-portal-website-tokens; boards kvk/PtStart and kvk/PtSignIn). KVK
+	 * names them and only the portal's own sheet reads them, so without a
+	 * role here the vocabulary audit calls them foreign and the KVK set
+	 * drops out of the shipped list. */
+	--thematiq-website-band-padding-block-start: var(
+		--nldesign-website-band-padding-block-start
+	);
+	--thematiq-website-band-padding-block-end: var(
+		--nldesign-website-band-padding-block-end
+	);
+	--thematiq-website-grid-gap: var(--nldesign-website-grid-gap);
+	--thematiq-website-stack-gap: var(--nldesign-website-stack-gap);
+	--thematiq-website-tile-gap: var(--nldesign-website-tile-gap);
+	--thematiq-website-tile-padding: var(--nldesign-website-tile-padding);
+	--thematiq-website-tile-border-radius: var(
+		--nldesign-website-tile-border-radius
+	);
+	--thematiq-website-block-padding: var(--nldesign-website-block-padding);
+	--thematiq-website-signin-card-padding: var(
+		--nldesign-website-signin-card-padding
+	);
+	--thematiq-website-signin-card-gap: var(--nldesign-website-signin-card-gap);
+	--thematiq-website-signin-note-rule-width: var(
+		--nldesign-website-signin-note-rule-width
+	);
+	--thematiq-website-signin-note-padding: var(
+		--nldesign-website-signin-note-padding
+	);
+	--thematiq-website-signin-note-font-size: var(
+		--nldesign-website-signin-note-font-size
+	);
+	--thematiq-website-signin-note-font-weight: var(
+		--nldesign-website-signin-note-font-weight
+	);
 	--thematiq-hero-image-clip-path: var(--nldesign-hero-image-clip-path);
+	/* The start page blocks' measures (portaliq portal-start-page-blocks, board
+	   kvk/PtStart): band room, grid and stack gaps, tiles, note blocks, the
+	   sign-in card and the lead. The portal reads them by name; no fallback. */
+	--thematiq-website-band-padding-block-end: var(
+		--nldesign-website-band-padding-block-end
+	);
+	--thematiq-website-band-padding-block-start: var(
+		--nldesign-website-band-padding-block-start
+	);
+	--thematiq-website-block-padding: var(--nldesign-website-block-padding);
+	--thematiq-website-grid-gap: var(--nldesign-website-grid-gap);
+	--thematiq-website-heading-2-line-height: var(
+		--nldesign-website-heading-2-line-height
+	);
+	--thematiq-website-lead-font-weight: var(
+		--nldesign-website-lead-font-weight
+	);
+	--thematiq-website-lead-line-height: var(
+		--nldesign-website-lead-line-height
+	);
+	--thematiq-website-lead-max-width: var(--nldesign-website-lead-max-width);
+	--thematiq-website-signin-button-color: var(
+		--nldesign-website-signin-button-color
+	);
+	--thematiq-website-signin-button-radius: var(
+		--nldesign-website-signin-button-radius
+	);
+	--thematiq-website-signin-card-gap: var(--nldesign-website-signin-card-gap);
+	--thematiq-website-signin-card-padding: var(
+		--nldesign-website-signin-card-padding
+	);
+	--thematiq-website-signin-intro-font-size: var(
+		--nldesign-website-signin-intro-font-size
+	);
+	--thematiq-website-signin-intro-font-weight: var(
+		--nldesign-website-signin-intro-font-weight
+	);
+	--thematiq-website-signin-note-font-size: var(
+		--nldesign-website-signin-note-font-size
+	);
+	--thematiq-website-signin-note-font-weight: var(
+		--nldesign-website-signin-note-font-weight
+	);
+	--thematiq-website-signin-note-padding: var(
+		--nldesign-website-signin-note-padding
+	);
+	--thematiq-website-signin-note-rule-width: var(
+		--nldesign-website-signin-note-rule-width
+	);
+	--thematiq-website-stack-gap: var(--nldesign-website-stack-gap);
+	--thematiq-website-tile-border-radius: var(
+		--nldesign-website-tile-border-radius
+	);
+	--thematiq-website-tile-gap: var(--nldesign-website-tile-gap);
+	--thematiq-website-tile-padding: var(--nldesign-website-tile-padding);
 	--thematiq-color-border-strong: var(--nldesign-color-border-strong);
 	--thematiq-emblem-url: var(--nldesign-emblem-url);
 
