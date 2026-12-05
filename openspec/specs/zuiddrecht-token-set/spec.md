@@ -109,3 +109,22 @@ layout sheet.
 - GIVEN the `rijkshuisstijl` set
 - WHEN a person tabs to a button
 - THEN the ring MUST be the one that set shows today
+
+### Requirement: The zuiddrecht set draws an app tile as its launcher tiles
+The zuiddrecht set MUST draw an app tile on a launchpad dashboard with square corners and filling its grid cell, as a launcher
+tile in the same row.
+
+#### Scenario: The department page's team tiles
+- GIVEN the zuiddrecht set and a department dashboard with launcher tiles and app tiles in one row of 1 by 2 cells
+- WHEN the dashboard renders
+- THEN every tile in the row has the same width and height
+- AND every tile has radius 0
+
+### Requirement: The zuiddrecht set draws a people list's initials and status marks square
+The zuiddrecht set MUST draw a people list's initials badge and its status dot with radius 0.
+
+#### Scenario: The department page's colleagues
+- GIVEN the zuiddrecht set and a people widget in list layout with initials and a status dot
+- WHEN the widget renders
+- THEN the initials badge has radius 0
+- AND the status dot has radius 0

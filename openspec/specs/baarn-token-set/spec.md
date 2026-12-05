@@ -234,3 +234,41 @@ group. No text in the block MAY name another municipality.
 - GIVEN the `baarn` set
 - WHEN the block's texts are read
 - THEN none MUST name Zuiddrecht and each MUST have a Dutch and an English form
+
+### Requirement: The baarn set draws the launchpad's status tags square
+The baarn set MUST draw the status tags of a launchpad record list and the attention card's app tag as square tags,
+20px tall, 12px 600 on an 8px side pad, with work in progress in the light blue and the deep blue text.
+
+#### Scenario: Today's My cases card
+- GIVEN the baarn set and a Today dashboard with a My cases card and a Today first card
+- WHEN the dashboard renders
+- THEN every status tag in My cases has radius 0, height 20px and font size 12px
+- AND an in-progress tag has background #E8F2F9 and text #156299
+- AND the Today first card's app tag has radius 0
+
+### Requirement: The baarn set sets the More button's label at 400
+The baarn set MUST draw the launchpad More button's label at font weight 400.
+
+#### Scenario: The page header's More button
+- GIVEN the baarn set and any launchpad dashboard
+- WHEN the page renders
+- THEN the More button's label has font weight 400
+
+### Requirement: The baarn set draws an app tile as its launcher tiles
+The baarn set MUST draw an app tile on a launchpad dashboard with square corners and filling its grid cell, as a launcher
+tile in the same row.
+
+#### Scenario: The department page's team tiles
+- GIVEN the baarn set and a department dashboard with launcher tiles and app tiles in one row of 1 by 2 cells
+- WHEN the dashboard renders
+- THEN every tile in the row has the same width and height
+- AND every tile has radius 0
+
+### Requirement: The baarn set draws a people list's initials and status marks square
+The baarn set MUST draw a people list's initials badge and its status dot with radius 0.
+
+#### Scenario: The department page's colleagues
+- GIVEN the baarn set and a people widget in list layout with initials and a status dot
+- WHEN the widget renders
+- THEN the initials badge has radius 0
+- AND the status dot has radius 0
