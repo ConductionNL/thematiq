@@ -643,7 +643,7 @@ describe('baarn: the tile colours (board LpDepartment)', () => {
 			['--sc-accent', 'var(--baarn-color-gold)'],
 			['--sc-accent-deep', 'var(--baarn-color-gold-ink)'],
 			['--sc-work-ink', 'var(--baarn-color-ink)'],
-			['--sc-work-text', 'var(--baarn-color-slate)'],
+			['--sc-work-text', 'var(--baarn-color-ink)'],
 			['--sc-work-muted', 'var(--baarn-color-muted)'],
 			['--sc-work-field', '#878787'],
 		]) {
@@ -700,10 +700,25 @@ describe('baarn: square surfaces (every demo style, 5 Dec 2026)', () => {
 			'--cn-widget-radius': '0px',
 			'--cn-detail-header-card-radius': '0px',
 			'--cn-board-card-radius': '0px',
+			'--cn-app-tile-radius': '0px',
 			'--border-radius-large': '0px !important',
 			'--border-radius-container': '0px !important',
 		})
 		expect(found).not.toHaveProperty('--border-radius-container-large')
 		expect(found).not.toHaveProperty('--border-radius-element')
+	})
+})
+
+describe('baarn: an app tile is a tile like its launcher tiles (board LpDepartment)', () => {
+	it('fills its cell on a launchpad dashboard', () => {
+		const found = {}
+		postcss.parse(read('css/token-overrides/baarn.css')).walkRules((rule) => {
+			if (rule.selector === ':root #launchpad-app .launchpad-widget .cn-app-tile-widget > .cn-app-tile') {
+				rule.walkDecls((decl) => {
+					found[decl.prop] = decl.value
+				})
+			}
+		})
+		expect(found).toEqual({ width: '100%', height: '100%', 'aspect-ratio': 'auto' })
 	})
 })

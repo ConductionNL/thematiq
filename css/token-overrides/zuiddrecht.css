@@ -127,9 +127,22 @@ body {
 	--cn-widget-radius: 0px;
 	--cn-detail-header-card-radius: 0px;
 	--cn-board-card-radius: 0px;
+	--cn-app-tile-radius: 0px;
 	--nldesign-nc-border-radius-container: 0px;
 	--border-radius-large: 0px !important;
 	--border-radius-container: 0px !important;
+}
+
+/* An app tile is a tile like every launcher tile beside it (board
+ * LpDepartment, measured 5 Dec 2026 in workspace-demo run 47516152833): square
+ * corners and the whole cell. The library's app tile keeps itself a square
+ * of the cell's short side with 8px corners, so in the department page's
+ * 101 by 120 cells the Case system and Files tiles stood 20px shorter and
+ * round beside the square launcher tiles. */
+:root #launchpad-app .launchpad-widget .cn-app-tile-widget > .cn-app-tile {
+	width: 100%;
+	height: 100%;
+	aspect-ratio: auto;
 }
 
 /* The captions: small capitals in grey. */

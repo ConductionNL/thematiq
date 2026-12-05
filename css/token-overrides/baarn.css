@@ -151,9 +151,22 @@ body {
 	--cn-widget-radius: 0px;
 	--cn-detail-header-card-radius: 0px;
 	--cn-board-card-radius: 0px;
+	--cn-app-tile-radius: 0px;
 	--nldesign-nc-border-radius-container: 0px;
 	--border-radius-large: 0px !important;
 	--border-radius-container: 0px !important;
+}
+
+/* An app tile is a tile like every launcher tile beside it (board
+ * LpDepartment, measured 5 Dec 2026 in workspace-demo run 47516152833): square
+ * corners and the whole cell. The library's app tile keeps itself a square
+ * of the cell's short side with 8px corners, so in the department page's
+ * 101 by 120 cells the Case system and Files tiles stood 20px shorter and
+ * round beside the square launcher tiles. */
+:root #launchpad-app .launchpad-widget .cn-app-tile-widget > .cn-app-tile {
+	width: 100%;
+	height: 100%;
+	aspect-ratio: auto;
 }
 
 body:not(#body-login) {
@@ -618,7 +631,8 @@ body:not(#body-login) {
    theme colours (--sc-*); no set named them, so Baarn's tiles drew the
    unthemed fallbacks (a red headset, slate blues). The board draws them in
    baarn.nl's palette: the blue, the deep blue, the gold and its ink, and the
-   site's greys. The white glyph on the gold is the board's; the tile's name
+   site's greys; the text tile is the site's ink #333 as the ink tile
+   (design-system baarn --sc-work-text, the department page's Files tile). The white glyph on the gold is the board's; the tile's name
    is its tooltip and label, so the gold carries no text. */
 :root body {
 	--sc-primary: var(--baarn-color-blue);
@@ -626,7 +640,7 @@ body:not(#body-login) {
 	--sc-accent: var(--baarn-color-gold);
 	--sc-accent-deep: var(--baarn-color-gold-ink);
 	--sc-work-ink: var(--baarn-color-ink);
-	--sc-work-text: var(--baarn-color-slate);
+	--sc-work-text: var(--baarn-color-ink);
 	--sc-work-muted: var(--baarn-color-muted);
 	--sc-work-field: #878787;
 }
