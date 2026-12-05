@@ -1,2 +1,4 @@
-- [x] zuiddrecht.css: list rows 42px with :root strength; wrapper 15px / 500 / controls' radius
+- [x] zuiddrecht.css: the 42px :root row rule removed; entry, link and label at 34px / 14px (decision 5 Dec 11:10Z)
+- [x] e2e same-shell-every-page "Files has the boards' navigation" (zuiddrecht: row 34px, label 14px) green
+- [x] design-system: DqSidebar and AppSidebar boards redrawn to 34px rows at 14px (design-system#1378)
 - [ ] Measure zuiddrecht DqSidebar on a workspace-demo runner

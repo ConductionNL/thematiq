@@ -416,37 +416,13 @@ body:not(#body-login) {
 	line-height: 16px !important;
 }
 
-/* An entry: 42px, 10px in from its edge, a 20px icon 12px from the label,
- * 15px medium; the selected one is the soft style's (navigation-active-soft.css). */
+/* An entry: the shell canon's 34px row at 14px (same-shell-every-page,
+ * decision 2: navigation rows 34px in every app), 10px in from its edge, a
+ * 20px icon 12px from the label; the selected one is the soft style's
+ * (navigation-active-soft.css). */
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry {
-	min-height: 42px;
+	min-height: 34px;
 	border-radius: var(--border-radius-element, 8px);
-}
-
-/* The library pins a row to the 34px clickable area at 14px regular, and
- * the rules above lose to it on the live page (compdiff 20261204-0846: rows
- * 34px, 14px, 400, square). As baarn.css and rijkshuisstijl.css do, the
- * height is set on the row itself with :root strength, and the size, weight
- * and radius on the row's wrapper, so label and measured row agree. The
- * footer rows keep their own 40px. */
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	:is(.app-navigation-list, .app-navigation__body)
-	:is(.app-navigation-entry, .app-navigation-entry-link) {
-	height: 42px !important;
-	min-height: 42px !important;
-}
-
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	:is(.app-navigation-list, .app-navigation__body)
-	.app-navigation-entry-wrapper {
-	min-height: 42px;
-	border-radius: var(--border-radius-element, 8px) !important;
-	font-size: 15px;
-	font-weight: 500;
 }
 
 /* An entry under the pointer: the workspace grey (DqTokens "Bij aanwijzen:
@@ -461,9 +437,9 @@ body:not(#body-login) {
 
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-link {
 	gap: 12px;
-	min-height: 42px;
+	min-height: 34px;
 	padding-inline: 10px 0 !important;
-	font-size: 15px;
+	font-size: 14px;
 	font-weight: 500;
 }
 
@@ -481,11 +457,9 @@ body:not(#body-login) {
 
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
 	padding: 0;
-	/* !important as in baarn.css: the shared navigation rule pins the label to
-	 * 14px and wins over this one (live, Files, 5 Dec 2026). */
-	font-size: 15px !important;
+	font-size: 14px;
 	font-weight: inherit;
-	line-height: 42px;
+	line-height: 34px;
 }
 
 :is(#content, #content-vue)

@@ -1,14 +1,18 @@
-# Proposal: Zuiddrecht navigation rows at the DqSidebar board's height
+# Proposal: Zuiddrecht navigation rows at the shell canon's 34px
 
 ## Why
-compdiff (zuiddrecht 20261204-0846, DqSidebar) measures every navigation row 34px high at 14px regular with square
-corners; the board draws 42px rows at 15px medium with the controls' radius. zuiddrecht.css sets those values, but only
-as min-height on the entry, and the library pins the row to its 34px clickable area. The Baarn set had the same defect
-and was fixed in #2882 with a :root-strength row rule.
+compdiff (zuiddrecht 20261204-0846, DqSidebar) measured every navigation row 34px high at 14px; the DqSidebar board drew
+42px rows at 15px medium. A first fix (f5fb7d4) moved zuiddrecht.css to 42px with :root strength, which broke the shell
+canon checked by same-shell-every-page (Ruben 27 Nov 2026, decision 2: navigation rows 34px in every app).
+
+Decision 5 Dec 2026 11:10Z (coordinator, delegated by Ruben, FINISH-ORDER DECISIONS): option (a): the shell canon stays
+at 34px. The 42px row rule goes, this change is amended to 34px/14px, and the DqSidebar/AppSidebar boards are redrawn
+to 34px/14px to match OrFiles and LpSidebar. thematiq#2943 and #2944 (both moving to 42) are held.
 
 ## What changes
-- zuiddrecht.css: the rows of the navigation list (not the footer) get height and min-height 42px with :root strength;
-  the row's wrapper gets 15px, weight 500 and the controls' radius (8px).
+- zuiddrecht.css: the :root-strength 42px row rule is removed; the entry, link and label values read 34px / 14px, so
+  the set no longer differs from the shell canon. Footer rows keep 40px; the primary button keeps 42px.
+- design-system: the DqSidebar and AppSidebar boards are redrawn to 34px rows at 14px.
 
 ## Impact
-Only the zuiddrecht token set. Other sets unchanged. Footer rows keep 40px.
+Only the zuiddrecht token set and two boards. Reversible: one CSS rule and two spec values.
