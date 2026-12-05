@@ -659,3 +659,27 @@ describe('baarn: the tile colours (board LpDepartment)', () => {
 	})
 })
 
+
+describe('baarn: Dossiq is square, as the boards\' shape', () => {
+	const OVERRIDES = read('css/token-overrides/baarn.css')
+	const section = OVERRIDES.slice(OVERRIDES.indexOf('/* 9. DOSSIQ IS SQUARE'))
+
+	it('squares every corner in Dossiq\'s content, sidebar and dialogs', () => {
+		expect(section).toMatch(/\.app-dossiq :is\(#app-content-vue, #app-content, #app-sidebar-vue, \.app-sidebar\) :not\(/)
+		expect(section).toMatch(/:has\(\.app-dossiq\) :is\(\.modal-container, \.v-popper__inner\) :not\(/)
+		expect(section).toMatch(/\{\s*border-radius:\s*0 !important;\s*\}/)
+	})
+
+	it('keeps the round marks round: avatars, chips, pills, badges, radios, loaders', () => {
+		for (const keep of ["[class*='avatar']", "[class*='chip']", "[class*='pill']", "[class*='badge']", "input[type='radio']", "[class*='loading']"]) {
+			expect(section).toContain(keep)
+		}
+	})
+
+	it('leaves every other set\'s Dossiq alone', () => {
+		const others = fs.readdirSync(path.join(ROOT, 'css/token-overrides')).filter((f) => f.endsWith('.css') && f !== 'baarn.css')
+		for (const f of others) {
+			expect(read(`css/token-overrides/${f}`)).not.toContain('DOSSIQ IS SQUARE')
+		}
+	})
+})
