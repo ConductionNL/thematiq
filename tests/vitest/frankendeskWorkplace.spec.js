@@ -938,6 +938,21 @@ describe('the La Frankendesk contextual roles (design-system #1297)', () => {
 		return out
 	}
 
+	it('sets the settings foldout 14px in from both panel sides as a margin, like an entry', () => {
+		let box = null
+		CSS.walkRules((rule) => {
+			if (rule.selector.replace(/\s+/g, ' ').endsWith("#app-navigation-vue [data-testid='cn-nav-settings']")) {
+				box = {}
+				rule.walkDecls((decl) => {
+					box[decl.prop] = decl.value.replace(/\s*!important$/, '')
+				})
+			}
+		})
+		expect(box['margin-inline']).toBe('14px')
+		expect(box['padding-inline']).toBe('0')
+		expect(box.width).toBe('auto')
+	})
+
 	it('draws a navigation counter as a 22px pill, 12px medium on the chip grey', () => {
 		const pill = declsOf('.counter-bubble__counter')
 		expect(pill.height).toBe('22px')

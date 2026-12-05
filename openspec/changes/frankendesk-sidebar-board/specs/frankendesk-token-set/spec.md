@@ -31,3 +31,5 @@ colour. Other sets MUST NOT change.
 - GIVEN the navigation foot shows "Instellingen"
 - THEN its words MUST be 15px 400 in the text colour, 44px from the row's start
 - AND its icon MUST be the 20px filled cog in the text colour
+- AND the foldout container itself MUST start 14px from the panel's start and end 14px before its
+  end (a margin, so the container is the entry), its words 44px from the container's start
