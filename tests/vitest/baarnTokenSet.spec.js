@@ -683,3 +683,27 @@ describe('baarn: Dossiq is square, as the boards\' shape', () => {
 		}
 	})
 })
+
+describe('baarn: square surfaces (every demo style, 5 Dec 2026)', () => {
+	it('draws cards, panels, tabs and containers square and leaves dialogs and controls alone', () => {
+		const found = {}
+		postcss.parse(read('css/token-overrides/baarn.css')).walkRules((rule) => {
+			if (rule.selector === 'body') {
+				rule.walkDecls((decl) => {
+					found[decl.prop] = decl.important ? `${decl.value} !important` : decl.value
+				})
+			}
+		})
+		expect(found).toMatchObject({
+			'--cn-surface-radius': '0px',
+			'--cn-tab-radius': '0px',
+			'--cn-widget-radius': '0px',
+			'--cn-detail-header-card-radius': '0px',
+			'--cn-board-card-radius': '0px',
+			'--border-radius-large': '0px !important',
+			'--border-radius-container': '0px !important',
+		})
+		expect(found).not.toHaveProperty('--border-radius-container-large')
+		expect(found).not.toHaveProperty('--border-radius-element')
+	})
+})
