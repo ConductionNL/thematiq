@@ -1415,3 +1415,15 @@ describe('the La Frankendesk case type pill', () => {
 		})
 	})
 })
+
+describe('the La Frankendesk case page secondary button', () => {
+	it('points the La Suite brand secondary content colour at the link blue', () => {
+		let token = null
+		CSS.walkRules((rule) => {
+			if (rule.selector.includes('.cn-detail-page__header-actions .button-vue--secondary:not(.button-vue--icon-only)')) {
+				rule.walkDecls('--lasuite--contextuals--content--semantic--brand--secondary', (decl) => { token = decl.value })
+			}
+		})
+		expect(token).toBe('var(--frankendesk-workplace-link)')
+	})
+})
