@@ -47,6 +47,7 @@
 		iconSize: 'large',
 		iconColour: 'brand',
 		hidden: [],
+		folded: [],
 	}
 	var RANGES = { columns: [2, 5], rows: [1, 12], rowsAboveFold: [1, 12] }
 	var FOOTER = 99999
@@ -233,6 +234,7 @@
 					: DEFAULTS[key]
 		})
 		out.hidden = Array.isArray(given.hidden) ? given.hidden : []
+		out.folded = Array.isArray(given.folded) ? given.folded : []
 		Object.keys(RANGES).forEach(function (key) {
 			out[key] = Math.max(
 				RANGES[key][0],
@@ -1498,6 +1500,19 @@
 				: list.filter(function (entry) {
 						return entry.external
 					}).length,
+		}
+		// folded: these apps always sit behind More, after the rest, so a
+		// menu that fits on its rows can still keep apps out of first sight.
+		var behind = list.filter(function (entry) {
+			return settings.folded.indexOf(entry.key) !== -1
+		})
+		if (behind.length > 0) {
+			list = list
+				.filter(function (entry) {
+					return behind.indexOf(entry) === -1
+				})
+				.concat(behind)
+			shown = Math.min(shown, list.length - behind.length)
 		}
 		var expanded = grid.hasAttribute('data-thematiq-expanded')
 		var many = list.length > shown
