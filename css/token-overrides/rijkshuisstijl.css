@@ -1345,3 +1345,54 @@ body:not(#body-login) {
 :root :is(#content, #content-vue) .cn-data-table tbody td:not(.cn-table-col--title) {
 	font-weight: 400 !important;
 }
+
+/* 9e. The start page's band and ground (boards rijkshuisstijl/LpToday and
+   LpTeamLead, measured 4 Dec 2026 12:34 in workspace-demo run 47335266243).
+   The boards draw the greeting on a white band across the window, closed by
+   a 1px cool-grey line, and the cards under it on the cool-grey 50 ground;
+   live draws the whole page white. Launchpad's title widget item is the
+   band: its content box reaches the window's sides and up under the bar,
+   its padding brings the text back into the column, the window clips the
+   overhang. As La Frankendesk's greeting band, scoped to this set. */
+:root #app-content-vue:has(#launchpad-app .lp-title-widget) {
+	background-color: var(--rijkshuisstijl-color-cool-grey-50) !important;
+	overflow-x: clip;
+}
+
+#launchpad-app .launchpad-container .grid-stack-item:has(.lp-title-widget) {
+	--start-band-rise: 28px;
+	--start-band-bleed: calc(50vw - 50%);
+}
+
+#launchpad-app .launchpad-container .grid-stack-item:has(.lp-title-widget) > .grid-stack-item-content {
+	inset: calc(-1 * var(--start-band-rise)) calc(-1 * var(--start-band-bleed)) 0 !important;
+	padding: var(--start-band-rise) calc(var(--start-band-bleed) + 4px) 0 !important;
+	border: 0 !important;
+	border-bottom: 1px solid var(--rijkshuisstijl-color-cool-grey-300) !important;
+	border-radius: 0 !important;
+	background: var(--color-main-background) !important;
+	box-shadow: none !important;
+	overflow: visible !important;
+}
+
+/* 12. THE LIST PAGES' HEAD AND TABLE CARD (board rijkshuisstijl/DqKamervragen,
+   measured 4 Dec 2026 12:34 in workspace-demo run 47335266243). An app's list
+   page writes its title 28px in the ink and its description 15px, 13px
+   below; the board writes the source's page title, 30px bold lintblauw at
+   1.25, with the 16px description 7px under it. The table's card has 12px
+   corners where the board's is square. Only this set loads the rule. */
+:root :is(#content, #content-vue) .cn-page-header .cn-page-header__title {
+	color: var(--nldesign-color-primary) !important;
+	font-size: 30px !important;
+	font-weight: 700 !important;
+	line-height: 1.25 !important;
+}
+
+:root :is(#content, #content-vue) .cn-page-header .cn-page-header__description {
+	margin-block-start: 0 !important;
+	font-size: 16px !important;
+}
+
+:root :is(#content, #content-vue) .cn-index-page__main--table {
+	border-radius: 0 !important;
+}
