@@ -1316,3 +1316,32 @@ body:not(#body-login) {
 	border-top: 1px solid var(--rijkshuisstijl-color-cool-grey-300) !important;
 	border-bottom: 0 !important;
 }
+
+/* 11. THE DATA TABLES (boards rijkshuisstijl/LpTeamLead "Termijnen in
+   gevaar" and rijkshuisstijl/DqKamervragen, measured 4 Dec 2026 12:34 in
+   workspace-demo run 47335266243). CnDataTable draws its head 14px semibold
+   grey on a light fill with no rule, its cells 15px at 1.2 with no rule.
+   The boards draw the source's table (.r-th, .r-td): the head 16px bold in
+   the ink on the white ground, closed by a 2px cool-grey rule; each cell
+   16px regular at 24px, padded 12px, a 1px cool-grey rule under each row.
+   A row's title column keeps its own weight. Only this set loads the rule. */
+:root :is(#content, #content-vue) .cn-data-table thead:not(.cn-data-table__hidden-head) th {
+	padding: 10px 12px !important;
+	border-bottom: 2px solid var(--rijkshuisstijl-color-cool-grey-300) !important;
+	background: transparent !important;
+	color: var(--color-main-text) !important;
+	font-size: 16px !important;
+	font-weight: 700 !important;
+	line-height: 24px !important;
+}
+
+:root :is(#content, #content-vue) .cn-data-table tbody td {
+	padding: 12px !important;
+	border-bottom: 1px solid var(--rijkshuisstijl-color-cool-grey-300) !important;
+	font-size: 16px !important;
+	line-height: 24px !important;
+}
+
+:root :is(#content, #content-vue) .cn-data-table tbody td:not(.cn-table-col--title) {
+	font-weight: 400 !important;
+}
