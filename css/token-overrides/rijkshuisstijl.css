@@ -1396,3 +1396,13 @@ body:not(#body-login) {
 :root :is(#content, #content-vue) .cn-index-page__main--table {
 	border-radius: 0 !important;
 }
+
+/* 13. THE CASE PAGE'S HEAD WITHOUT THE LIST PAGER (board rijkshuisstijl/DqNota,
+   measured 5 Dec 2026 in workspace-demo run 47505260067). nextcloud-vue's
+   detail page offers next and previous within the list a record was opened
+   from, two 40px squares around "3 van 4" beside the header buttons. The
+   board draws the head as breadcrumb, title and the route's buttons, with no
+   pager. Only this set loads the rule. */
+:root :is(#content, #content-vue) .cn-detail-page .cn-detail-page__list-nav {
+	display: none !important;
+}
