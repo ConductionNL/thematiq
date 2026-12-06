@@ -1389,8 +1389,17 @@
 	/* Measured 6 Dec (compdiff 20261206-0119, kvk Pt boards): the menu is one
 	 * bar 1440x54 at y 114, edge to edge, its first item at x 114 and 32px
 	 * between the items. */
-	--nldesign-website-nav-padding-block: 15px;
-	--nldesign-website-nav-padding-inline: 16px;
+	/* Measured 6 Dec (compdiff 20261206-0426, board kvk/PtHeader): an item is
+	 * a 52px box without vertical padding, 14px room at the sides, its label
+	 * centred on a 19.2px line, 4px between the items; the page on screen is
+	 * marked by a 4px inset shadow, not a separate bar. */
+	--nldesign-website-nav-padding-block: 0px;
+	--nldesign-website-nav-padding-inline: 14px;
+	--nldesign-website-nav-gap: 4px;
+	--nldesign-website-nav-item-height: 52px;
+	--nldesign-website-nav-item-display: flex;
+	--nldesign-website-nav-current-bar-size: 0px;
+	--nldesign-website-nav-current-shadow: inset 0 -4px 0 #aa418c;
 	--nldesign-website-nav-bar-bleed: max(0px, calc((100vw - 1212px) / 2));
 	/* Measured 6 Dec (compdiff 20261206-0254): 100% is the menu column, only
 	 * as wide as its items (938 wide), so the bar takes the 1212px container
@@ -1402,10 +1411,10 @@
 	--nldesign-website-nav-first-padding-inline-start: 0px;
 	--nldesign-website-nav-current-text-color: #00526e;
 	/* Measured 5 Dec (kvk-PtStart): the utility line is 36px whatever its
-	 * tools measure, a tab's line 24px (so the tab bar is 52px), the
+	 * tools measure, a tab's line 19.2px in its 52px box, the
 	 * section heading 32px on 40px, the sign-in card's button purple. */
 	--nldesign-website-utility-height: 36px;
-	--nldesign-website-nav-line-height: 24px;
+	--nldesign-website-nav-line-height: 19.2px;
 	--nldesign-website-heading-2-font-size: 32px;
 	--nldesign-website-heading-2-line-height: 40px;
 	--nldesign-website-signin-button-color: #aa418c;
