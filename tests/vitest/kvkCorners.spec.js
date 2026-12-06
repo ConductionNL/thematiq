@@ -45,6 +45,17 @@ describe('the KVK corners', () => {
 		expect(rule).toMatch(/border-radius: 0 !important;/)
 	})
 
+	it('squares the case tabs and overview cards, Termijn actions as 4px buttons', () => {
+		const tab = block('body .cn-tabs .cn-tabs__nav .cn-tabs__nav-item')
+		expect(tab).toMatch(/--border-radius-element: 0px !important;/)
+		expect(tab).toMatch(/--nldesign-component-button-border-radius: 0px !important;/)
+		expect(tab).toMatch(/border-radius: 0 !important;/)
+		expect(block('body .case-overview-sections .case-overview-sections__card')).toMatch(/border-radius: 0 !important;/)
+		const action = block('body .cn-countdown-widget .cn-countdown-widget__actions .cn-countdown-widget__action')
+		expect(action).toMatch(/border-radius: 4px !important;/)
+		expect(action).toMatch(/--nldesign-component-button-border-radius: 4px !important;/)
+	})
+
 	it('lays the files tab out as one toolbar row, chips below, square table', () => {
 		expect(block('.cn-files-browser')).toMatch(/border-radius: 0;/)
 		expect(block('body .cn-files-browser .cn-files-browser__bar')).toMatch(/gap: 8px;[\s\S]*justify-content: flex-start;/)
