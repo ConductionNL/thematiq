@@ -1573,6 +1573,10 @@
 	--nldesign-website-footer-link-font-size: 15px;
 	--nldesign-website-footer-legal-font-weight: 300;
 	--nldesign-website-footer-legal-gutter: 48px;
+	/* The board draws the footer as one block with the colophon bar inside it
+	 * (kvk/PtFooter): the colour on the footer, not on its content band, so
+	 * the colophon nests as it does on the board (portaliq footer-one-ground). */
+	--nldesign-website-footer-one-ground: on;
 	/* The brand column's button: 48 high without vertical padding, 500. */
 	--nldesign-website-footer-cta-min-height: 48px;
 	--nldesign-website-footer-cta-padding-block: 0px;
