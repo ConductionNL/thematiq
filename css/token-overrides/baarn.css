@@ -878,3 +878,14 @@ body:not(#body-login) {
 
 	font-size: 14px;
 }
+
+/* 16. THE STAT TILE'S ALERT NOTE (board LpStart "My work" with ds=baarn).
+   The board writes the dossiq tile's second caption line, "3 deadlines this
+   week", in the set's accent ink (--sc-accent-deep: the gold ink #7A4F00 on
+   baarn.nl), bold. Live drew a stat note with `noteVariant: 'error'` in the
+   error text colour, which in this set reads as the dark ink (compdiff run
+   47640850667). Launchpad stat tiles only; the error captions of other
+   widgets and every other set keep their colour. */
+:root #launchpad-app .cn-stat-widget__note.cn-kpi-card__label--error {
+	color: var(--baarn-color-gold-ink);
+}
