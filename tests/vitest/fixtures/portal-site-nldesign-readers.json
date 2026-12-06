@@ -136,6 +136,7 @@
 		"--nldesign-website-grid-gap",
 		"--nldesign-website-header-gutter",
 		"--nldesign-website-header-max-width",
+		"--nldesign-website-header-one-ground",
 		"--nldesign-website-heading-2-line-height",
 		"--nldesign-website-hero-decoration-opacity",
 		"--nldesign-website-hero-search-label-font-size",
