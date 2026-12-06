@@ -1464,6 +1464,52 @@
 		--nldesign-website-signin-button-radius
 	);
 	--thematiq-website-signin-card-gap: var(--nldesign-website-signin-card-gap);
+	--thematiq-website-signin-heading-line-height: var(
+		--nldesign-website-signin-heading-line-height
+	);
+	--thematiq-website-signin-intro-gap: var(--nldesign-website-signin-intro-gap);
+	--thematiq-website-signin-note-gap: var(--nldesign-website-signin-note-gap);
+	/* The designed header and footer (portaliq, boards kvk/PtHeader and
+	   kvk/PtFooter): lockup, utility bar, navigation and footer measures. The
+	   portal reads them by name; no fallback. */
+	--thematiq-website-footer-heading-font-family: var(
+		--nldesign-website-footer-heading-font-family
+	);
+	--thematiq-website-footer-heading-font-size: var(
+		--nldesign-website-footer-heading-font-size
+	);
+	--thematiq-website-footer-padding-block-start: var(
+		--nldesign-website-footer-padding-block-start
+	);
+	--thematiq-website-lockup-font-size: var(
+		--nldesign-website-lockup-font-size
+	);
+	--thematiq-website-lockup-gap: var(--nldesign-website-lockup-gap);
+	--thematiq-website-lockup-rule-color: var(
+		--nldesign-website-lockup-rule-color
+	);
+	--thematiq-website-lockup-rule-height: var(
+		--nldesign-website-lockup-rule-height
+	);
+	--thematiq-website-masthead-height: var(--nldesign-website-masthead-height);
+	--thematiq-website-nav-current-text-color: var(
+		--nldesign-website-nav-current-text-color
+	);
+	--thematiq-website-nav-first-padding-inline-start: var(
+		--nldesign-website-nav-first-padding-inline-start
+	);
+	--thematiq-website-nav-font-size: var(--nldesign-website-nav-font-size);
+	--thematiq-website-nav-font-weight: var(--nldesign-website-nav-font-weight);
+	--thematiq-website-nav-line-height: var(--nldesign-website-nav-line-height);
+	--thematiq-website-nav-padding-block: var(
+		--nldesign-website-nav-padding-block
+	);
+	--thematiq-website-utility-background-color: var(
+		--nldesign-website-utility-background-color
+	);
+	--thematiq-website-utility-gap: var(--nldesign-website-utility-gap);
+	--thematiq-website-utility-height: var(--nldesign-website-utility-height);
+	--thematiq-website-utility-justify: var(--nldesign-website-utility-justify);
 	--thematiq-website-signin-card-padding: var(
 		--nldesign-website-signin-card-padding
 	);

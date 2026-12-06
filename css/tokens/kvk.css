@@ -1369,6 +1369,10 @@
 	/* The sign-in card: 28px inside, a rule over its note. */
 	--nldesign-website-signin-card-padding: 28px;
 	--nldesign-website-signin-card-gap: 14px;
+	/* Its title on a 28px line, 10px above the intro, 20px above the note. */
+	--nldesign-website-signin-heading-line-height: 28px;
+	--nldesign-website-signin-intro-gap: 10px;
+	--nldesign-website-signin-note-gap: 20px;
 	--nldesign-website-signin-note-rule-width: 1px;
 	--nldesign-website-signin-note-padding: 16px;
 	--nldesign-website-signin-note-font-size: 14px;
