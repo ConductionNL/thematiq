@@ -1405,6 +1405,10 @@
 	--nldesign-website-account-button-radius: 0;
 	--nldesign-website-account-button-min-height: 48px;
 	--nldesign-website-account-button-padding-inline: 24px;
+	/* Board kvk/PtHome: the column starts 48px under the header (24 more
+	 * than the shell's own padding) and the greeting is 36/43.2. */
+	--nldesign-website-account-content-padding-block-start: 24px;
+	--nldesign-website-account-greeting-line-height: 43.2px;
 	/* The footer (board kvk/PtFooter): columns 48px under the stripe, their
 	 * titles in the body face at 17px. */
 	--nldesign-website-footer-padding-block-start: 48px;
@@ -1427,7 +1431,8 @@
 	--nldesign-website-quick-tile-label-decoration: none;
 	--nldesign-website-quick-tile-label-color: #00526e;
 	--nldesign-website-quick-tile-label-font-size: 20px;
-	--nldesign-website-quick-tile-label-line-height: 28px;
+	--nldesign-website-quick-tile-label-line-height: 24px;
+	--nldesign-website-quick-tile-label-font-family: Ciutadella, Roboto, system-ui, sans-serif;
 	--nldesign-website-quick-tile-text-color: #343434;
 	--nldesign-website-quick-tile-text-font-size: 15px;
 	--nldesign-website-quick-tile-text-font-weight: 300;
