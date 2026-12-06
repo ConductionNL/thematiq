@@ -1386,7 +1386,13 @@
 	--nldesign-website-lockup-font-size: 18px;
 	--nldesign-website-nav-font-size: 16px;
 	--nldesign-website-nav-font-weight: 400;
-	--nldesign-website-nav-padding-block: 14px;
+	/* Measured 6 Dec (compdiff 20261206-0119, kvk Pt boards): the menu is one
+	 * bar 1440x54 at y 114, edge to edge, its first item at x 114 and 32px
+	 * between the items. */
+	--nldesign-website-nav-padding-block: 15px;
+	--nldesign-website-nav-padding-inline: 16px;
+	--nldesign-website-nav-bar-bleed: max(0px, calc((100vw - 1212px) / 2));
+	--nldesign-website-nav-bar-min-width: calc(100% + 2 * var(--nldesign-website-nav-bar-bleed));
 	--nldesign-website-nav-first-padding-inline-start: 0px;
 	--nldesign-website-nav-current-text-color: #00526e;
 	/* Measured 5 Dec (kvk-PtStart): the utility line is 36px whatever its
