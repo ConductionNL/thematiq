@@ -824,3 +824,18 @@ body:not(#body-login) {
 :root #launchpad-app .cn-widget-wrapper .cn-widget-wrapper__title-icon:first-child {
 	margin-inline: 0;
 }
+
+/* 15. THE PEOPLE PICTURE FRAME (board LpToday "New colleagues" with ds=baarn).
+   The board draws each new colleague as a picture placeholder: the initials
+   in a 44px tile with a 2px white frame and a 1px hairline ring, square here,
+   initials at 14px (48px tile, compdiff run 47617811872: live drew a bare
+   44px badge). A placement opts in with nextcloud-vue's people list
+   `listAvatar: 'picture'`, which reads these frame variables; plain initials
+   badges keep their look. Launchpad only. */
+:root body #launchpad-app .cn-people-widget .cn-people-widget__list-initials--picture {
+	--cn-people-list-picture-border: 2px solid var(--color-main-background);
+	--cn-people-list-picture-ring: 0 0 0 1px var(--baarn-color-line);
+	--cn-people-list-picture-radius: 0;
+
+	font-size: 14px;
+}

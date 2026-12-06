@@ -1,0 +1,4 @@
+- [x] Baarn: people picture frame variables and 14px initials (launchpad only)
+- [x] Vitest guard
+- [ ] nextcloud-vue#3096 released, launchpad lock bump, demo seed `listAvatar: 'picture'` on New colleagues
+- [ ] Measure zuiddrecht style=baarn LpToday (New colleagues tile 48px, read as a picture)

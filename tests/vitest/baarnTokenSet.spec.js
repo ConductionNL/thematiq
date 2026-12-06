@@ -738,7 +738,7 @@ describe('baarn: square people initials and status marks (board LpDepartment)', 
 	it('draws a people list\'s initials badge and status dot with radius 0', () => {
 		let found = null
 		postcss.parse(read('css/token-overrides/baarn.css')).walkRules((rule) => {
-			if (rule.selector.includes('.cn-people-widget__list-initials')) {
+			if (/\.cn-people-widget__list-initials(?![\w-])/.test(rule.selector)) {
 				found = rule
 			}
 		})
@@ -831,5 +831,11 @@ describe('baarn card title icon (section 14)', () => {
 		const css = read('css/token-overrides/baarn.css')
 		expect(css).toMatch(/#launchpad-app \.cn-widget-wrapper \.cn-widget-wrapper__header-left:has\(> \.cn-widget-wrapper__title-icon:first-child\) \{\s*gap:\s*8px;\s*\}/)
 		expect(css).toMatch(/#launchpad-app \.cn-widget-wrapper \.cn-widget-wrapper__title-icon:first-child \{\s*margin-inline:\s*0;\s*\}/)
+	})
+})
+describe('baarn people picture frame (section 15)', () => {
+	it('frames a launchpad people picture with a white border and a hairline ring, square', () => {
+		const css = read('css/token-overrides/baarn.css')
+		expect(css).toMatch(/:root body #launchpad-app \.cn-people-widget \.cn-people-widget__list-initials--picture \{\s*--cn-people-list-picture-border:\s*2px solid var\(--color-main-background\);\s*--cn-people-list-picture-ring:\s*0 0 0 1px var\(--baarn-color-line\);\s*--cn-people-list-picture-radius:\s*0;\s*font-size:\s*14px;\s*\}/)
 	})
 })
