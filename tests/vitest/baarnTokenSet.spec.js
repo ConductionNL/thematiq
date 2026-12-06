@@ -614,6 +614,10 @@ describe('baarn: the Today page of the LpToday board', () => {
 		expect(section).toMatch(/\.launchpad-widget--banner \.cn-header-widget \{\s*background-color:\s*var\(--baarn-color-blue-deep\) !important;\s*background-image:\s*none !important;/)
 	})
 
+	it('sets the launchpad people rows on the set 1.5 line', () => {
+		expect(OVERRIDES).toMatch(/#launchpad-app \.cn-people-widget \.cn-people-widget__name,\s*:root #launchpad-app \.cn-people-widget \.cn-people-widget__sub \{\s*line-height:\s*1\.5;\s*\}/)
+	})
+
 	it('draws the birthday day chips square, today in the light blue', () => {
 		expect(OVERRIDES).toMatch(/#launchpad-app \.cn-people-widget \{\s*--cn-people-day-radius:\s*0;\s*--cn-people-day-bg:\s*var\(--nl-color-grey-light\);\s*--cn-people-day-fg:\s*var\(--baarn-color-ink\);\s*--cn-people-day-today-bg:\s*var\(--baarn-color-blue-light\);\s*--cn-people-day-today-fg:\s*var\(--baarn-color-blue-deep\);/)
 	})
