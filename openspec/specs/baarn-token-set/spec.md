@@ -84,3 +84,41 @@ without a background image, and the attention widget heading MUST be weight 300 
 - THEN the arms stand 52px high left of "Today" (`--nldesign-emblem-url` is the uploaded header logo)
 - AND "More" is at weight 400, the banner square on all four corners
 - AND the announcement card's title is light blue at weight 300
+
+### Requirement: Baarn draws the birthday day chips square in the board's colours
+The baarn set MUST draw a launchpad people list's birthday day chips square, today's in the light blue with the deep blue text and the others in the light grey with the ink; no other set may change them.
+
+#### Scenario: Birthdays on LpToday
+- GIVEN the baarn set and the Birthdays card with birthdayDay
+- THEN Sanne's "Today" chip is square, light blue with deep blue text
+- AND Kees's "Tomorrow" chip is square, light grey with ink text
+
+### Requirement: Baarn draws neutral people initials in the light grey with the ink
+The baarn set MUST define `--cn-people-initials-neutral-bg` as the light grey and `--cn-people-initials-neutral-fg`
+as the ink on the launchpad app, and MUST NOT override the initials colours of a people widget that does not read them.
+
+#### Scenario: An opted-in placement turns grey
+- GIVEN the baarn set and a people placement whose initials read `var(--cn-people-initials-neutral-bg, var(--color-background-dark))`
+- WHEN the list is drawn
+- THEN its initials are #F0F1F3 with the ink
+
+#### Scenario: A placement with its own colours keeps them
+- GIVEN the baarn set and the LpDepartment "Colleagues" placement
+- WHEN the list is drawn
+- THEN its initials keep the placement's light blue with the blue
+
+### Requirement: Baarn draws the neutral status tag in the light grey
+The baarn set MUST fill a non-solid `default` status badge in a launchpad status list in the light grey (#F0F1F3) with
+the ink; no other set and no other app may change.
+
+#### Scenario: A new work package on LpToday
+- GIVEN the baarn set and a work packages placement that maps "New" to `default`
+- THEN the "New" badge is filled #F0F1F3 with ink text
+
+### Requirement: Baarn draws the weather card's condition icon in the board's amber
+The baarn set MUST colour launchpad's weather condition icon #E0A030 through `--lp-weather-icon-color`; it MUST NOT change the set's warning colour, and no other set may change the icon.
+
+#### Scenario: Weather on LpToday
+- GIVEN the baarn set and the weather placement with `layout: row`
+- THEN the condition icon is drawn in #E0A030
+- AND baarn's `--color-warning` stays #7A4F00

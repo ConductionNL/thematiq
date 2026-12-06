@@ -66,3 +66,34 @@ ink (#343434, 400), and the bar's end MUST space its parts as board kvk/Header d
 #### Scenario: Another set
 - GIVEN the zuiddrecht set
 - THEN the pins and the bar's end MUST be drawn as before
+
+### Requirement: The Mijn KVK case tiles take the board's measures
+The kvk token set MUST give case tiles the values of board kvk-PtHome.
+
+#### Scenario: Fenna's case tiles
+- GIVEN the kvk set and a cases block with `display` "tile"
+- WHEN Fenna opens /mijn
+- THEN the tiles stand 20px apart, each at least 196px high with padding 20
+- AND a done step segment is #1e6b34 and her turn's segment #aa418c
+
+### Requirement: The Mijn KVK footer takes the board's brand column and text
+The kvk set MUST draw the portal footer's logo at 116x32 without the portal's name under it, its line light, the contact lines and links at 15px and the bottom line light at x 138 on a 1440px screen. Other sets MUST keep the header logo's size for the footer logo.
+
+#### Scenario: Mijn KVK footer
+- GIVEN the kvk set and portaliq with footer-brand-column-measures
+- WHEN a visitor opens any Mijn KVK page
+- THEN the footer's first row starts at x 114 with "Vraag over je inschrijving ..."
+
+#### Scenario: Another set
+- GIVEN the zuiddrecht set
+- WHEN a resident opens the portal
+- THEN the footer logo has the header logo's size, as before
+
+### Requirement: The Mijn KVK task rows take the board's measures
+The kvk token set MUST give the own area's task rows, badges and buttons the values of board kvk-PtHome.
+
+#### Scenario: Fenna's first task
+- GIVEN the kvk set and portaliq with task-rows-measures
+- WHEN Fenna opens /mijn
+- THEN the badge "Wacht op jou" is 24px high, 13px weight 500, #8a4b00 on #fff3e0
+- AND "Document toevoegen" is 44px high with a 2px edge and no underline
