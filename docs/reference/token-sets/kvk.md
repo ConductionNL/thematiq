@@ -2,7 +2,7 @@
 
 # KVK
 
-Token set `kvk`: 1344 declared by this set, 122 from the defaults layer.
+Token set `kvk`: 1488 declared by this set, 122 from the defaults layer.
 
 Contrast: primary text on primary 8.63:1, primary on background 7.51:1 (pass).
 
@@ -360,8 +360,8 @@ Every value in this set is KVK's own, verbatim from `@nl-design-system-community
 | `--ams-pagination-relative-link-padding-inline-start` | `0px` | | this set | |
 | `--ams-pagination-relative-link-text-decoration` | `none` | | this set | |
 | `--conduction-logo-footer-background-image` | `var(--nldesign-logo-inverse-url, var(--nldesign-logo-url, none))` | | this set | |
-| `--conduction-logo-footer-block-size` | `50px` | | this set | |
-| `--conduction-logo-footer-inline-size` | `96px` | | this set | |
+| `--conduction-logo-footer-block-size` | `var(--nldesign-website-footer-logo-height, 32px)` | | this set | |
+| `--conduction-logo-footer-inline-size` | `var(--nldesign-website-footer-logo-width, 116px)` | | this set | |
 | `--conduction-logo-header-background-image` | `var(--nldesign-logo-url, none)` | | this set | |
 | `--conduction-logo-header-block-size` | `50px` | | this set | |
 | `--conduction-logo-header-inline-size` | `96px` | | this set | |
@@ -1059,6 +1059,10 @@ Every value in this set is KVK's own, verbatim from `@nl-design-system-community
 | `--kvk-basis-text-line-height-md` | `1.375` | | this set | |
 | `--kvk-basis-text-line-height-sm` | `1.429` | | this set | |
 | `--kvk-basis-text-line-height-xl` | `1.4` | | this set | |
+| `--kvk-board-status-done-surface` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23e7f4ea%22%2F%3E%3C%2Fsvg%3E) `#e7f4ea` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23172f1d%22%2F%3E%3C%2Fsvg%3E) `#172f1d` | this set | |
+| `--kvk-board-status-done-text` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%231e6b34%22%2F%3E%3C%2Fsvg%3E) `#1e6b34` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%2394e1aa%22%2F%3E%3C%2Fsvg%3E) `#94e1aa` | this set | |
+| `--kvk-board-status-waiting-surface` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23fff3e0%22%2F%3E%3C%2Fsvg%3E) `#fff3e0` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%233f2803%22%2F%3E%3C%2Fsvg%3E) `#3f2803` | this set | |
+| `--kvk-board-status-waiting-text` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%238a4b00%22%2F%3E%3C%2Fsvg%3E) `#8a4b00` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23ffc075%22%2F%3E%3C%2Fsvg%3E) `#ffc075` | this set | |
 | `--kvk-color-primary` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%2300526e%22%2F%3E%3C%2Fsvg%3E) `#00526e` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%2380daf8%22%2F%3E%3C%2Fsvg%3E) `#80daf8` | this set | |
 | `--nldesign-brand-stripe-color-1` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23aa418c%22%2F%3E%3C%2Fsvg%3E) `#aa418c` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23b8589c%22%2F%3E%3C%2Fsvg%3E) `#b8589c` | this set | |
 | `--nldesign-brand-stripe-color-2` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23ff9300%22%2F%3E%3C%2Fsvg%3E) `#ff9300` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23f2910d%22%2F%3E%3C%2Fsvg%3E) `#f2910d` | this set | |
@@ -1067,21 +1071,125 @@ Every value in this set is KVK's own, verbatim from `@nl-design-system-community
 | `--nldesign-brand-stripe-image` | `linear-gradient(90deg, #aa418c, #ff9300)` | | this set | |
 | `--nldesign-component-header-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%2300526e%22%2F%3E%3C%2Fsvg%3E) `#00526e` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%2391e3ff%22%2F%3E%3C%2Fsvg%3E) `#91e3ff` | this set | |
 | `--nldesign-component-login-box-border-radius` | `8px` | | this set | |
+| `--nldesign-website-account-aside-gap` | `10px` | | this set | |
+| `--nldesign-website-account-aside-tint` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23e6f2f5%22%2F%3E%3C%2Fsvg%3E) `#e6f2f5` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23162b31%22%2F%3E%3C%2Fsvg%3E) `#162b31` | this set | |
+| `--nldesign-website-account-aside-tint-border-width` | `1px` | | this set | |
+| `--nldesign-website-account-aside-title-font-size` | `20px` | | this set | |
+| `--nldesign-website-account-aside-title-line-height` | `24px` | | this set | |
+| `--nldesign-website-account-button-border-width` | `2px` | | this set | |
+| `--nldesign-website-account-button-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23aa418c%22%2F%3E%3C%2Fsvg%3E) `#aa418c` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23c973b1%22%2F%3E%3C%2Fsvg%3E) `#c973b1` | this set | |
+| `--nldesign-website-account-button-font-weight` | `500` | | this set | |
+| `--nldesign-website-account-button-min-height` | `48px` | | this set | |
+| `--nldesign-website-account-button-padding-block` | `0` | | this set | |
+| `--nldesign-website-account-button-padding-inline` | `24px` | | this set | |
+| `--nldesign-website-account-button-plain` | `on` | | this set | |
+| `--nldesign-website-account-button-radius` | `0` | | this set | |
+| `--nldesign-website-account-case-segment-current-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%2300526e%22%2F%3E%3C%2Fsvg%3E) `#00526e` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%2391e3ff%22%2F%3E%3C%2Fsvg%3E) `#91e3ff` | this set | |
+| `--nldesign-website-account-case-segment-done-color` | `var(--kvk-board-status-done-text)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%2394e1aa%22%2F%3E%3C%2Fsvg%3E) `#94e1aa` | this set | |
+| `--nldesign-website-account-case-segment-gap` | `4px` | | this set | |
+| `--nldesign-website-account-case-segment-height` | `6px` | | this set | |
+| `--nldesign-website-account-case-segment-todo-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23d9d9d9%22%2F%3E%3C%2Fsvg%3E) `#d9d9d9` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%239e9e9e%22%2F%3E%3C%2Fsvg%3E) `#9e9e9e` | this set | |
+| `--nldesign-website-account-case-segment-turn-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23aa418c%22%2F%3E%3C%2Fsvg%3E) `#aa418c` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23c973b1%22%2F%3E%3C%2Fsvg%3E) `#c973b1` | this set | |
+| `--nldesign-website-account-case-tile-gap` | `12px` | | this set | |
+| `--nldesign-website-account-case-tile-min-height` | `196px` | | this set | |
+| `--nldesign-website-account-case-tile-padding` | `20px` | | this set | |
+| `--nldesign-website-account-case-tile-step-font-weight` | `500` | | this set | |
+| `--nldesign-website-account-case-tile-title-font-size` | `18px` | | this set | |
+| `--nldesign-website-account-case-tile-title-font-weight` | `500` | | this set | |
+| `--nldesign-website-account-case-tiles-gap` | `20px` | | this set | |
+| `--nldesign-website-account-check-intro-gap` | `16px` | | this set | |
+| `--nldesign-website-account-check-title-font-size` | `22px` | | this set | |
+| `--nldesign-website-account-check-title-line-height` | `26.4px` | | this set | |
+| `--nldesign-website-account-closing-gap` | `20px` | | this set | |
+| `--nldesign-website-account-content-inset` | `24px` | | this set | |
+| `--nldesign-website-account-content-padding-block-start` | `24px` | | this set | |
+| `--nldesign-website-account-greeting-gap` | `8px` | | this set | |
+| `--nldesign-website-account-greeting-line-font-size` | `17px` | | this set | |
+| `--nldesign-website-account-greeting-line-height` | `43.2px` | | this set | |
+| `--nldesign-website-account-greeting-line-line-height` | `1.5` | | this set | |
+| `--nldesign-website-account-greeting-organisation-background` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E) `#fff` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23141414%22%2F%3E%3C%2Fsvg%3E) `#141414` | this set | |
+| `--nldesign-website-account-greeting-organisation-border-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23bebebe%22%2F%3E%3C%2Fsvg%3E) `#bebebe` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%234b4b4b%22%2F%3E%3C%2Fsvg%3E) `#4b4b4b` | this set | |
+| `--nldesign-website-account-greeting-organisation-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23343434%22%2F%3E%3C%2Fsvg%3E) `#343434` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23cbcbcb%22%2F%3E%3C%2Fsvg%3E) `#cbcbcb` | this set | |
+| `--nldesign-website-account-greeting-organisation-font-size` | `14px` | | this set | |
+| `--nldesign-website-account-greeting-organisation-height` | `36px` | | this set | |
+| `--nldesign-website-account-greeting-organisation-icon-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%2300526e%22%2F%3E%3C%2Fsvg%3E) `#00526e` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%2391e3ff%22%2F%3E%3C%2Fsvg%3E) `#91e3ff` | this set | |
+| `--nldesign-website-account-greeting-strong-font-weight` | `500` | | this set | |
+| `--nldesign-website-account-greeting-text-max-width` | `800px` | | this set | |
+| `--nldesign-website-account-ground` | `on` | | this set | |
+| `--nldesign-website-account-ground-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23efefef%22%2F%3E%3C%2Fsvg%3E) `#efefef` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%239e9e9e%22%2F%3E%3C%2Fsvg%3E) `#9e9e9e` | this set | |
+| `--nldesign-website-account-panel-background` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E) `#fff` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23141414%22%2F%3E%3C%2Fsvg%3E) `#141414` | this set | |
+| `--nldesign-website-account-panel-border-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23d9d9d9%22%2F%3E%3C%2Fsvg%3E) `#d9d9d9` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23343434%22%2F%3E%3C%2Fsvg%3E) `#343434` | this set | |
+| `--nldesign-website-account-panel-border-width` | `1px` | | this set | |
+| `--nldesign-website-account-panel-padding` | `24px` | | this set | |
+| `--nldesign-website-account-panel-radius` | `0` | | this set | |
+| `--nldesign-website-account-signin-inset` | `0` | | this set | |
+| `--nldesign-website-account-signin-padding-block-start` | `0` | | this set | |
+| `--nldesign-website-account-task-badge-font-size` | `13px` | | this set | |
+| `--nldesign-website-account-task-badge-font-weight` | `500` | | this set | |
+| `--nldesign-website-account-task-badge-info-background` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23e6f2f5%22%2F%3E%3C%2Fsvg%3E) `#e6f2f5` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23162b31%22%2F%3E%3C%2Fsvg%3E) `#162b31` | this set | |
+| `--nldesign-website-account-task-badge-info-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%2300526e%22%2F%3E%3C%2Fsvg%3E) `#00526e` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%2391e3ff%22%2F%3E%3C%2Fsvg%3E) `#91e3ff` | this set | |
+| `--nldesign-website-account-task-badge-line-height` | `16px` | | this set | |
+| `--nldesign-website-account-task-badge-padding` | `4px 10px` | | this set | |
+| `--nldesign-website-account-task-badge-success-background` | `var(--kvk-board-status-done-surface)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23172f1d%22%2F%3E%3C%2Fsvg%3E) `#172f1d` | this set | |
+| `--nldesign-website-account-task-badge-success-color` | `var(--kvk-board-status-done-text)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%2394e1aa%22%2F%3E%3C%2Fsvg%3E) `#94e1aa` | this set | |
+| `--nldesign-website-account-task-badge-warning-background` | `var(--kvk-board-status-waiting-surface)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%233f2803%22%2F%3E%3C%2Fsvg%3E) `#3f2803` | this set | |
+| `--nldesign-website-account-task-badge-warning-color` | `var(--kvk-board-status-waiting-text)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23ffc075%22%2F%3E%3C%2Fsvg%3E) `#ffc075` | this set | |
+| `--nldesign-website-account-task-body-font-size` | `15px` | | this set | |
+| `--nldesign-website-account-task-body-font-weight` | `300` | | this set | |
+| `--nldesign-website-account-task-body-line-height` | `1.5` | | this set | |
+| `--nldesign-website-account-task-button-min-height` | `44px` | | this set | |
+| `--nldesign-website-account-task-date-day-font-family` | `Ciutadella, Roboto, system-ui, sans-serif` | | this set | |
+| `--nldesign-website-account-task-date-day-font-size` | `22px` | | this set | |
+| `--nldesign-website-account-task-date-day-line-height` | `1` | | this set | |
+| `--nldesign-website-account-task-date-height` | `64px` | | this set | |
+| `--nldesign-website-account-task-date-month-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23757575%22%2F%3E%3C%2Fsvg%3E) `#757575` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%239e9e9e%22%2F%3E%3C%2Fsvg%3E) `#9e9e9e` | this set | |
+| `--nldesign-website-account-task-date-month-gap` | `4px` | | this set | |
+| `--nldesign-website-account-task-date-month-opacity` | `1` | | this set | |
+| `--nldesign-website-account-task-date-size` | `104px` | | this set | |
+| `--nldesign-website-account-task-divider-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23efefef%22%2F%3E%3C%2Fsvg%3E) `#efefef` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23222222%22%2F%3E%3C%2Fsvg%3E) `#222222` | this set | |
+| `--nldesign-website-account-task-first-row-padding-start` | `4px` | | this set | |
+| `--nldesign-website-account-task-meta-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23757575%22%2F%3E%3C%2Fsvg%3E) `#757575` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%239e9e9e%22%2F%3E%3C%2Fsvg%3E) `#9e9e9e` | this set | |
+| `--nldesign-website-account-task-meta-font-weight` | `300` | | this set | |
+| `--nldesign-website-account-task-meta-opacity` | `1` | | this set | |
+| `--nldesign-website-account-task-panel-padding-block` | `20px` | | this set | |
+| `--nldesign-website-account-task-row-gap` | `20px` | | this set | |
+| `--nldesign-website-account-task-row-padding-block` | `18px` | | this set | |
+| `--nldesign-website-account-task-text-gap` | `6px` | | this set | |
+| `--nldesign-website-account-task-title-font-size` | `17px` | | this set | |
+| `--nldesign-website-account-task-title-font-weight` | `500` | | this set | |
+| `--nldesign-website-account-title-line-height` | `43.2px` | | this set | |
+| `--nldesign-website-band-full-bleed` | `on` | | this set | |
 | `--nldesign-website-band-max-width` | `1260px` | | this set | |
 | `--nldesign-website-band-padding-block-end` | `56px` | | this set | |
 | `--nldesign-website-band-padding-block-start` | `48px` | | this set | |
+| `--nldesign-website-block-button-height` | `48px` | | this set | |
 | `--nldesign-website-block-padding` | `28px` | | this set | |
 | `--nldesign-website-border-radius` | `0` | | this set | |
 | `--nldesign-website-border-radius-large` | `0` | | this set | |
 | `--nldesign-website-card-border-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23d9d9d9%22%2F%3E%3C%2Fsvg%3E) `#d9d9d9` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23343434%22%2F%3E%3C%2Fsvg%3E) `#343434` | this set | |
 | `--nldesign-website-color-text` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23343434%22%2F%3E%3C%2Fsvg%3E) `#343434` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23cbcbcb%22%2F%3E%3C%2Fsvg%3E) `#cbcbcb` | this set | |
 | `--nldesign-website-color-text-muted` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23757575%22%2F%3E%3C%2Fsvg%3E) `#757575` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%239e9e9e%22%2F%3E%3C%2Fsvg%3E) `#9e9e9e` | this set | |
+| `--nldesign-website-footer-contact-font-size` | `15px` | | this set | |
+| `--nldesign-website-footer-contact-font-weight` | `300` | | this set | |
+| `--nldesign-website-footer-cta-font-weight` | `500` | | this set | |
+| `--nldesign-website-footer-cta-min-height` | `48px` | | this set | |
+| `--nldesign-website-footer-cta-padding-block` | `0px` | | this set | |
+| `--nldesign-website-footer-description-font-weight` | `300` | | this set | |
 | `--nldesign-website-footer-heading-font-family` | `Roboto, system-ui, sans-serif` | | this set | |
 | `--nldesign-website-footer-heading-font-size` | `17px` | | this set | |
+| `--nldesign-website-footer-legal-font-weight` | `300` | | this set | |
+| `--nldesign-website-footer-legal-gutter` | `48px` | | this set | |
+| `--nldesign-website-footer-link-font-size` | `15px` | | this set | |
+| `--nldesign-website-footer-logo-height` | `32px` | | this set | |
+| `--nldesign-website-footer-logo-width` | `116px` | | this set | |
+| `--nldesign-website-footer-name-size` | `0` | | this set | |
+| `--nldesign-website-footer-one-ground` | `on` | | this set | |
 | `--nldesign-website-footer-padding-block-start` | `48px` | | this set | |
+| `--nldesign-website-footer-text` | `on` | | this set | |
 | `--nldesign-website-grid-gap` | `20px` | | this set | |
 | `--nldesign-website-header-gutter` | `0px` | | this set | |
 | `--nldesign-website-header-max-width` | `1212px` | | this set | |
+| `--nldesign-website-header-one-ground` | `on` | | this set | |
 | `--nldesign-website-heading-1-font-size` | `44px` | | this set | |
 | `--nldesign-website-heading-2-font-size` | `32px` | | this set | |
 | `--nldesign-website-heading-2-line-height` | `40px` | | this set | |
@@ -1097,26 +1205,65 @@ Every value in this set is KVK's own, verbatim from `@nl-design-system-community
 | `--nldesign-website-lockup-rule-height` | `28px` | | this set | |
 | `--nldesign-website-logo-height` | `26px` | | this set | |
 | `--nldesign-website-logo-width` | `96px` | | this set | |
+| `--nldesign-website-main-padding-block-end` | `56px` | | this set | |
 | `--nldesign-website-masthead-height` | `72px` | | this set | |
+| `--nldesign-website-nav-bar-bleed` | `max(0px, calc((100vw - 1212px) / 2))` | | this set | |
+| `--nldesign-website-nav-bar-min-width` | `max(
+		calc(100% + 2 * var(--nldesign-website-nav-bar-bleed)),
+		calc(min(100vw, 1212px) + 2 * var(--nldesign-website-nav-bar-bleed))
+	)` | | this set | |
+| `--nldesign-website-nav-current-bar-size` | `0px` | | this set | |
 | `--nldesign-website-nav-current-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23aa418c%22%2F%3E%3C%2Fsvg%3E) `#aa418c` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23c973b1%22%2F%3E%3C%2Fsvg%3E) `#c973b1` | this set | |
+| `--nldesign-website-nav-current-shadow` | `inset 0 -4px 0 #aa418c` | | this set | |
 | `--nldesign-website-nav-current-text-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%2300526e%22%2F%3E%3C%2Fsvg%3E) `#00526e` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%2391e3ff%22%2F%3E%3C%2Fsvg%3E) `#91e3ff` | this set | |
 | `--nldesign-website-nav-first-padding-inline-start` | `0px` | | this set | |
 | `--nldesign-website-nav-font-size` | `16px` | | this set | |
 | `--nldesign-website-nav-font-weight` | `400` | | this set | |
-| `--nldesign-website-nav-line-height` | `24px` | | this set | |
-| `--nldesign-website-nav-padding-block` | `14px` | | this set | |
+| `--nldesign-website-nav-gap` | `4px` | | this set | |
+| `--nldesign-website-nav-item-display` | `flex` | | this set | |
+| `--nldesign-website-nav-item-height` | `52px` | | this set | |
+| `--nldesign-website-nav-line-height` | `19.2px` | | this set | |
+| `--nldesign-website-nav-padding-block` | `0px` | | this set | |
+| `--nldesign-website-nav-padding-inline` | `14px` | | this set | |
 | `--nldesign-website-page-gutter` | `24px` | | this set | |
 | `--nldesign-website-page-max-width` | `1260px` | | this set | |
 | `--nldesign-website-page-title-line-height` | `52px` | | this set | |
 | `--nldesign-website-page-title-size` | `44px` | | this set | |
+| `--nldesign-website-quick-tile-align` | `start` | | this set | |
+| `--nldesign-website-quick-tile-badge-icon-size` | `26px` | | this set | |
+| `--nldesign-website-quick-tile-badge-radius` | `0` | | this set | |
+| `--nldesign-website-quick-tile-badge-size` | `48px` | | this set | |
+| `--nldesign-website-quick-tile-border-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23d9d9d9%22%2F%3E%3C%2Fsvg%3E) `#d9d9d9` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23343434%22%2F%3E%3C%2Fsvg%3E) `#343434` | this set | |
+| `--nldesign-website-quick-tile-chevron-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23aa418c%22%2F%3E%3C%2Fsvg%3E) `#aa418c` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23c973b1%22%2F%3E%3C%2Fsvg%3E) `#c973b1` | this set | |
+| `--nldesign-website-quick-tile-chevron-size` | `20px` | | this set | |
+| `--nldesign-website-quick-tile-column-min` | `320px` | | this set | |
+| `--nldesign-website-quick-tile-gap` | `20px` | | this set | |
+| `--nldesign-website-quick-tile-inner-gap` | `16px` | | this set | |
+| `--nldesign-website-quick-tile-label-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%2300526e%22%2F%3E%3C%2Fsvg%3E) `#00526e` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%2391e3ff%22%2F%3E%3C%2Fsvg%3E) `#91e3ff` | this set | |
+| `--nldesign-website-quick-tile-label-decoration` | `none` | | this set | |
+| `--nldesign-website-quick-tile-label-font-family` | `Ciutadella, Roboto, system-ui, sans-serif` | | this set | |
+| `--nldesign-website-quick-tile-label-font-size` | `20px` | | this set | |
+| `--nldesign-website-quick-tile-label-line-height` | `24px` | | this set | |
+| `--nldesign-website-quick-tile-min-height` | `132px` | | this set | |
+| `--nldesign-website-quick-tile-padding` | `20px` | | this set | |
+| `--nldesign-website-quick-tile-text-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23343434%22%2F%3E%3C%2Fsvg%3E) `#343434` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23cbcbcb%22%2F%3E%3C%2Fsvg%3E) `#cbcbcb` | this set | |
+| `--nldesign-website-quick-tile-text-font-size` | `15px` | | this set | |
+| `--nldesign-website-quick-tile-text-font-weight` | `300` | | this set | |
+| `--nldesign-website-quick-tile-text-gap` | `4px` | | this set | |
+| `--nldesign-website-row-gap` | `32px` | | this set | |
+| `--nldesign-website-row-gap-after-band` | `56px` | | this set | |
 | `--nldesign-website-signin-button-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23aa418c%22%2F%3E%3C%2Fsvg%3E) `#aa418c` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23c973b1%22%2F%3E%3C%2Fsvg%3E) `#c973b1` | this set | |
+| `--nldesign-website-signin-button-font-weight` | `500` | | this set | |
 | `--nldesign-website-signin-button-radius` | `0` | | this set | |
 | `--nldesign-website-signin-card-gap` | `14px` | | this set | |
 | `--nldesign-website-signin-card-padding` | `28px` | | this set | |
+| `--nldesign-website-signin-heading-line-height` | `28px` | | this set | |
 | `--nldesign-website-signin-intro-font-size` | `15px` | | this set | |
 | `--nldesign-website-signin-intro-font-weight` | `300` | | this set | |
+| `--nldesign-website-signin-intro-gap` | `10px` | | this set | |
 | `--nldesign-website-signin-note-font-size` | `14px` | | this set | |
 | `--nldesign-website-signin-note-font-weight` | `300` | | this set | |
+| `--nldesign-website-signin-note-gap` | `20px` | | this set | |
 | `--nldesign-website-signin-note-padding` | `16px` | | this set | |
 | `--nldesign-website-signin-note-rule-width` | `1px` | | this set | |
 | `--nldesign-website-stack-gap` | `16px` | | this set | |
