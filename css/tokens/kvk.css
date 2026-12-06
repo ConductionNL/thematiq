@@ -1465,6 +1465,47 @@
 	--nldesign-website-account-aside-gap: 10px;
 	--nldesign-website-account-check-intro-gap: 16px;
 	--nldesign-website-account-aside-tint-border-width: 1px;
+	/* "Wat moet je regelen" (board kvk/PtHome): the panel 20/24, rows 18
+	 * apart (the first 4 under the top) on a #efefef divider; a 104x64 date
+	 * tile with the day 22/1 in the heading face and the month #757575 4
+	 * under it; title 17/500, text 15/300/1.5, meta 14/300 #757575, 6 apart;
+	 * badges 4/10 13/16 500 ("Wacht op jou" #8a4b00 on #fff3e0, "Geen haast"
+	 * petrol on #e6f2f5); the row's button 44 high. Every own-area button
+	 * takes the board's plain face: 2px edge, 500, no underline. */
+	--nldesign-website-account-task-panel-padding-block: 20px;
+	--nldesign-website-account-task-row-padding-block: 18px;
+	--nldesign-website-account-task-first-row-padding-start: 4px;
+	--nldesign-website-account-task-divider-color: #efefef;
+	--nldesign-website-account-task-row-gap: 20px;
+	--nldesign-website-account-task-date-size: 104px;
+	--nldesign-website-account-task-date-height: 64px;
+	--nldesign-website-account-task-date-day-font-family: Ciutadella, Roboto, system-ui, sans-serif;
+	--nldesign-website-account-task-date-day-font-size: 22px;
+	--nldesign-website-account-task-date-day-line-height: 1;
+	--nldesign-website-account-task-date-month-gap: 4px;
+	--nldesign-website-account-task-date-month-color: #757575;
+	--nldesign-website-account-task-date-month-opacity: 1;
+	--nldesign-website-account-task-title-font-size: 17px;
+	--nldesign-website-account-task-title-font-weight: 500;
+	--nldesign-website-account-task-text-gap: 6px;
+	--nldesign-website-account-task-body-font-size: 15px;
+	--nldesign-website-account-task-body-font-weight: 300;
+	--nldesign-website-account-task-body-line-height: 1.5;
+	--nldesign-website-account-task-meta-color: #757575;
+	--nldesign-website-account-task-meta-font-weight: 300;
+	--nldesign-website-account-task-meta-opacity: 1;
+	--nldesign-website-account-task-badge-padding: 4px 10px;
+	--nldesign-website-account-task-badge-font-size: 13px;
+	--nldesign-website-account-task-badge-font-weight: 500;
+	--nldesign-website-account-task-badge-line-height: 16px;
+	--nldesign-website-account-task-badge-warning-color: #8a4b00;
+	--nldesign-website-account-task-badge-warning-background: #fff3e0;
+	--nldesign-website-account-task-badge-info-color: #00526e;
+	--nldesign-website-account-task-badge-info-background: #e6f2f5;
+	--nldesign-website-account-task-button-min-height: 44px;
+	--nldesign-website-account-button-plain: on;
+	--nldesign-website-account-button-border-width: 2px;
+	--nldesign-website-account-button-font-weight: 500;
 	/* The footer (board kvk/PtFooter): columns 48px under the stripe, their
 	 * titles in the body face at 17px. */
 	--nldesign-website-footer-padding-block-start: 48px;
