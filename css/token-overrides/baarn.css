@@ -785,15 +785,17 @@ body:not(#body-login) {
 	color: var(--baarn-color-ink) !important;
 }
 
-/* 12. THE PEOPLE LIST INITIALS (boards LpToday "Find a colleague by
-   expertise" and LpDepartment "Colleagues" with ds=baarn). The board fills the
-   square initials in the light grey #F0F1F3 with the ink; live drew the
-   placement's --color-background-dark (#E8E8E8; compdiff run 47577446071,
-   badge "AB"). A placement's styleConfig.cssVars sit on the wrapper, so this
-   declaration on the widget itself wins. Launchpad only. */
-:root body #launchpad-app .cn-people-widget {
-	--cn-people-list-initials-bg: var(--nl-color-grey-light);
-	--cn-people-list-initials-fg: var(--baarn-color-ink);
+/* 12. THE NEUTRAL PEOPLE INITIALS (board LpToday "Find a colleague by
+   expertise" with ds=baarn). The board fills those square initials in the light
+   grey #F0F1F3 with the ink (badge "AB"). A placement opts in by reading
+   --cn-people-initials-neutral-bg/-fg with its own fallback (the zuiddrecht
+   seed's expertise placements); placements that set their own colours, such as
+   LpDepartment "Colleagues" in the light blue, keep them (compdiff run
+   47584340380). Defined on the launchpad app so a placement's wrapper inherits
+   it. Launchpad only. */
+:root body #launchpad-app {
+	--cn-people-initials-neutral-bg: var(--nl-color-grey-light);
+	--cn-people-initials-neutral-fg: var(--baarn-color-ink);
 }
 
 /* 13. THE NEUTRAL STATUS TAG (board LpToday "My work packages" with ds=baarn).
