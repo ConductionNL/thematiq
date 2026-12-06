@@ -3,3 +3,4 @@
 - [ ] measured on a GitHub runner (workspace-demo image.yml, demo=kvk): DqCase cards square, 8 boards at their exit
 - [x] Files tab (Dossiq Bestanden): one toolbar row, primary upload at the right end, filter chips on their own line with 8px gaps, square board-style table (kvk set only)
 - [x] Chips and tab count badges stay round: the kvk boards draw them as pills (k-chip 12px, DqWorkQueue tab badge 11px)
+- [x] Second pass (Ruben's review, 6 Dec 2026): case tabs square on the button itself, Dossiq overview section cards square, Termijn actions 4px buttons
