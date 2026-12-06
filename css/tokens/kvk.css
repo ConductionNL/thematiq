@@ -1531,6 +1531,21 @@
 	--nldesign-website-footer-padding-block-start: 48px;
 	--nldesign-website-footer-heading-font-family: Roboto, system-ui, sans-serif;
 	--nldesign-website-footer-heading-font-size: 17px;
+	/* Measured 6 Dec (compdiff 20261206-0643, every kvk Pt board): the brand
+	 * column is a 116x32 logo without the portal's name under it, then the
+	 * light 17px line 18px lower, so that line starts in the row of the
+	 * contact lines; contact lines 15px light, links 15px, the bottom line
+	 * light and 24px inside the 1212px column (x 138). */
+	--nldesign-website-footer-logo-width: 116px;
+	--nldesign-website-footer-logo-height: 32px;
+	--nldesign-website-footer-name-size: 0;
+	--nldesign-website-footer-text: on;
+	--nldesign-website-footer-description-font-weight: 300;
+	--nldesign-website-footer-contact-font-size: 15px;
+	--nldesign-website-footer-contact-font-weight: 300;
+	--nldesign-website-footer-link-font-size: 15px;
+	--nldesign-website-footer-legal-font-weight: 300;
+	--nldesign-website-footer-legal-gutter: 48px;
 	/* The overview tiles (board kvk/PtHome "Wat wil je regelen"): three to a
 	 * line at gap 20, padding 20, 132 high, a 48px square icon ground with a
 	 * 26px glyph, title 20 petrol without underline, line 15/1.5 300, a 20px
