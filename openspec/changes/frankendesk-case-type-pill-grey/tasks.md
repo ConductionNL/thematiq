@@ -1,3 +1,0 @@
-- [x] Grey type chip in the frankendesk set
-- [x] Vitest guard
-- [ ] Measure frankendesk DqCase (lane FD3)

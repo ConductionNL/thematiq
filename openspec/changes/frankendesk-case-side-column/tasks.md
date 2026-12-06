@@ -1,4 +1,0 @@
-- [x] Side column 360px
-- [x] Side card titles in the ink
-- [x] Vitest guard
-- [ ] Measure frankendesk DqCase (lane FD3)

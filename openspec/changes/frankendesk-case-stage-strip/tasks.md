@@ -1,3 +1,0 @@
-- [x] Bars, gaps, label weight and ink
-- [x] Vitest guard
-- [ ] Measure frankendesk DqCase (lane FD3)

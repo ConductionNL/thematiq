@@ -1,3 +1,0 @@
-- [x] Token on the bordered next-action button
-- [x] Vitest guard
-- [ ] Measure frankendesk LpTeamLead (lane FD3)
