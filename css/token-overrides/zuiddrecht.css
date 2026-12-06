@@ -418,12 +418,16 @@ body:not(#body-login) {
 	padding: 0;
 }
 
-:is(#content, #content-vue)
+/* The shell canon sets every navigation button 34px with !important
+ * (workplace-layout.css, loaded later); the board's create button is 42px,
+ * so this rule is one step more specific. */
+:root
+	:is(#content, #content-vue)
 	#app-navigation-vue
-	.cn-app-nav__primary-action
+	:is(.cn-app-nav__primary-action, .app-navigation-new)
 	.button-vue {
-	height: 42px;
-	min-height: 42px;
+	height: 42px !important;
+	min-height: 42px !important;
 	border-radius: var(--border-radius-element, 8px);
 	font-size: 15px;
 	font-weight: 600;
@@ -482,6 +486,19 @@ body:not(#body-login) {
 	line-height: 16px !important;
 }
 
+/* The caption in the set's muted grey (#5E6168, board DqSidebar): the shell
+ * canon paints it Nextcloud's maxcontrast with !important and loads later. */
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	.app-navigation-caption
+	.app-navigation-caption__name {
+	color: var(
+		--nldesign-color-text-muted,
+		var(--color-text-maxcontrast)
+	) !important;
+}
+
 /* An entry: the shell canon's 34px row at 14px (same-shell-every-page,
  * decision 2: navigation rows 34px in every app), 10px in from its edge, a
  * 20px icon 12px from the label; the selected one is the soft style's
@@ -506,6 +523,17 @@ body:not(#body-login) {
 	min-height: 34px;
 	padding-inline: 10px 0 !important;
 	font-size: 14px;
+}
+
+/* Labels in 500, as board DqSidebar draws them (coordinator decision of
+ * 6 Dec 2026). The shell canon's 400 (workplace-layout.css) loads later at
+ * the same specificity, so this rule carries :root; the selected entry keeps
+ * the canon's 600, which stays one class more specific. */
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	.app-navigation-entry-wrapper
+	:is(.app-navigation-entry-link, .app-navigation-entry__name) {
 	font-weight: 500;
 }
 
@@ -592,22 +620,26 @@ body:not(#body-login) {
 	line-height: 1.4;
 }
 
-/* The footer entries (Instellingen, Hulp en uitleg): 40px, regular weight. */
-:is(#content, #content-vue)
+/* The footer entries (Instellingen, Hulp en uitleg): 40px, 15px in regular
+ * weight, as board DqSidebar. The shell canon's 34px rows carry !important
+ * and its 14px labels load later, so these rules carry :root and one class
+ * more than the entry rules above. */
+:root
+	:is(#content, #content-vue)
 	#app-navigation-vue
 	.cn-app-nav__footer-list
-	.app-navigation-entry,
-:is(#content, #content-vue)
-	#app-navigation-vue
-	.cn-app-nav__footer-list
-	.app-navigation-entry-link {
-	min-height: 40px;
+	:is(.app-navigation-entry, .app-navigation-entry-link) {
+	height: 40px !important;
+	min-height: 40px !important;
 }
 
-:is(#content, #content-vue)
+:root
+	:is(#content, #content-vue)
 	#app-navigation-vue
 	.cn-app-nav__footer-list
-	.app-navigation-entry-link {
+	.app-navigation-entry-wrapper
+	:is(.app-navigation-entry-link, .app-navigation-entry__name) {
+	font-size: 15px;
 	font-weight: 400;
 }
 
@@ -656,6 +688,18 @@ body:not(#body-login) {
 	width: 20px;
 	min-width: 20px;
 	height: 40px;
+}
+
+/* Its glyph 20px like the entries' (the board look draws a button glyph 16px). */
+:is(#content, #content-vue)
+	#app-navigation-vue
+	[data-testid='cn-nav-settings']
+	> div
+	> .button-vue
+	.button-vue__icon
+	svg {
+	width: 20px;
+	height: 20px;
 }
 
 :is(#content, #content-vue)

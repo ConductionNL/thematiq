@@ -662,3 +662,40 @@ describe('zuiddrecht: square people initials and status marks (board LpDepartmen
 		expect(radius).toEqual(['0'])
 	})
 })
+
+describe('zuiddrecht: the app navigation reaches past the shell canon (board DqSidebar)', () => {
+	// Measured live 6 Dec 2026 with compdiff DqSidebar: the shell canon
+	// (workplace-layout.css) loads after this sheet and set labels 400, the
+	// create button 34px, the footer entries 34px/14px and the captions
+	// maxcontrast grey at the same specificity. Each rule here carries :root.
+	const rules = []
+	postcss.parse(read('css/token-overrides/zuiddrecht.css')).walkRules((rule) => {
+		const decls = {}
+		rule.walkDecls((decl) => {
+			decls[decl.prop] = decl.important ? `${decl.value} !important` : decl.value
+		})
+		rules.push({ selector: rule.selector.replace(/\s+/g, ' '), decls })
+	})
+	const find = (...parts) => rules.find((r) => r.selector.startsWith(':root') && parts.every((p) => r.selector.includes(p)))
+
+	it('sets the entry labels 500', () => {
+		const r = find('.app-navigation-entry-wrapper', '.app-navigation-entry__name')
+		expect(r && !r.selector.includes('footer') ? r.decls['font-weight'] : null).toBe('500')
+	})
+
+	it('keeps the create button 42px', () => {
+		const r = find('.cn-app-nav__primary-action', '.button-vue')
+		expect(r.decls.height).toBe('42px !important')
+		expect(r.decls['min-height']).toBe('42px !important')
+	})
+
+	it('draws the footer entries 40px in 15px regular', () => {
+		expect(find('.cn-app-nav__footer-list', '.app-navigation-entry-link)').decls.height).toBe('40px !important')
+		const label = find('.cn-app-nav__footer-list', '.app-navigation-entry__name')
+		expect(label.decls).toEqual({ 'font-size': '15px', 'font-weight': '400' })
+	})
+
+	it('paints the captions in the set muted grey', () => {
+		expect(find('.app-navigation-caption__name').decls.color).toMatch(/--nldesign-color-text-muted.*!important$/s)
+	})
+})
