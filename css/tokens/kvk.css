@@ -1285,6 +1285,15 @@
 
 	/* 5. Local overrides, kept by the token sync: values a person set on top of upstream.
 	 *    The sync carries them into every run; edit them here, nowhere else. */
+	/* Board palette: colours board kvk/PtHome draws that KVK's upstream basis
+	 * does not publish (the status badges and the done segment of Mijn KVK).
+	 * Boards are canon, so they stay exactly as drawn; they live here under
+	 * their own prefix and every other override still picks an upstream
+	 * --kvk-basis-* colour (coordinator decision, 6 Dec 2026). */
+	--kvk-board-status-waiting-text: #8a4b00;
+	--kvk-board-status-waiting-surface: #fff3e0;
+	--kvk-board-status-done-text: #1e6b34;
+	--kvk-board-status-done-surface: #e7f4ea;
 	--nldesign-color-background-hover: #efefef;
 	--nldesign-color-background-dark: #efefef;
 	--nldesign-component-button-border-radius: 4px;
@@ -1496,7 +1505,7 @@
 	 * apart (the first 4 under the top) on a #efefef divider; a 104x64 date
 	 * tile with the day 22/1 in the heading face and the month #757575 4
 	 * under it; title 17/500, text 15/300/1.5, meta 14/300 #757575, 6 apart;
-	 * badges 4/10 13/16 500 ("Wacht op jou" #8a4b00 on #fff3e0, "Geen haast"
+	 * badges 4/10 13/16 500 ("Wacht op jou" board status-waiting text on surface, "Geen haast"
 	 * petrol on #e6f2f5); the row's button 44 high. Every own-area button
 	 * takes the board's plain face: 2px edge, 500, no underline. */
 	--nldesign-website-account-task-panel-padding-block: 20px;
@@ -1525,8 +1534,8 @@
 	--nldesign-website-account-task-badge-font-size: 13px;
 	--nldesign-website-account-task-badge-font-weight: 500;
 	--nldesign-website-account-task-badge-line-height: 16px;
-	--nldesign-website-account-task-badge-warning-color: #8a4b00;
-	--nldesign-website-account-task-badge-warning-background: #fff3e0;
+	--nldesign-website-account-task-badge-warning-color: var(--kvk-board-status-waiting-text);
+	--nldesign-website-account-task-badge-warning-background: var(--kvk-board-status-waiting-surface);
 	--nldesign-website-account-task-badge-info-color: #00526e;
 	--nldesign-website-account-task-badge-info-background: #e6f2f5;
 	--nldesign-website-account-task-button-min-height: 44px;
@@ -1535,9 +1544,9 @@
 	--nldesign-website-account-button-font-weight: 500;
 	/* "Waar staan je zaken" (board kvk/PtHome .k-case, .k-seg): tiles 20
 	 * apart, padding 20, at least 196 high, 12 between parts; title 18/500;
-	 * the step label 500; six-pixel segments 4 apart, done #1e6b34, the
+	 * the step label 500; six-pixel segments 4 apart, done board status-done text, the
 	 * current step petrol, the entrepreneur's turn #aa418c, to do #d9d9d9;
-	 * "Afgerond" #1e6b34 on #e7f4ea. */
+	 * "Afgerond" board status-done text on surface. */
 	--nldesign-website-account-case-tiles-gap: 20px;
 	--nldesign-website-account-case-tile-padding: 20px;
 	--nldesign-website-account-case-tile-min-height: 196px;
@@ -1547,12 +1556,12 @@
 	--nldesign-website-account-case-tile-step-font-weight: 500;
 	--nldesign-website-account-case-segment-gap: 4px;
 	--nldesign-website-account-case-segment-height: 6px;
-	--nldesign-website-account-case-segment-done-color: #1e6b34;
+	--nldesign-website-account-case-segment-done-color: var(--kvk-board-status-done-text);
 	--nldesign-website-account-case-segment-current-color: #00526e;
 	--nldesign-website-account-case-segment-turn-color: #aa418c;
 	--nldesign-website-account-case-segment-todo-color: #d9d9d9;
-	--nldesign-website-account-task-badge-success-color: #1e6b34;
-	--nldesign-website-account-task-badge-success-background: #e7f4ea;
+	--nldesign-website-account-task-badge-success-color: var(--kvk-board-status-done-text);
+	--nldesign-website-account-task-badge-success-background: var(--kvk-board-status-done-surface);
 	/* The footer (board kvk/PtFooter): columns 48px under the stripe, their
 	 * titles in the body face at 17px. */
 	--nldesign-website-footer-padding-block-start: 48px;
