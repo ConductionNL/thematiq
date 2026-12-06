@@ -487,7 +487,7 @@ describe('baarn: the square top bar of the DqHeader board', () => {
 		const body = css.slice(at, css.indexOf('}', at))
 		expect(body).toMatch(/background:\s*var\(--nldesign-color-primary-light\);/)
 		const plus = css.slice(css.indexOf(':root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__button,'))
-		expect(plus).toMatch(/^[^{]*\.thematiq-quick-add__button svg \{\s*color:\s*var\(--nldesign-color-primary-light-text\) !important;/)
+		expect(plus).toMatch(/^[^{]*\.thematiq-quick-add__button svg,\s*[^{]*\.thematiq-quick-add__button svg \* \{\s*color:\s*var\(--nldesign-color-primary-light-text\) !important;/)
 		expect(ratio(LIGHT['--nldesign-color-primary-light-text'], LIGHT['--nldesign-color-primary-light'])).toBeGreaterThanOrEqual(4.5)
 	})
 
@@ -519,19 +519,19 @@ describe('baarn: the app navigation of the DqSidebar board', () => {
 		expect(rule(':is(.counter-bubble__counter, .cn-app-nav__count):not(#header *) {')).toMatch(/border-radius:\s*0 !important;/)
 	})
 
-	it('sets entries at 42px in 15px medium and the button at regular weight', () => {
+	it('sets entries at 34px in 14px medium and the button at regular weight', () => {
 		expect(rule('.app-navigation-entry-link {')).toMatch(/font-weight:\s*500;/)
-		expect(rule('.app-navigation-entry__name {')).toMatch(/line-height:\s*42px;/)
+		expect(rule('.app-navigation-entry__name {')).toMatch(/line-height:\s*34px;/)
 		expect(rule('.button-vue {\n\theight: 42px')).toMatch(/font-weight:\s*400 !important;/)
 	})
 
-	it('holds every row at the board\'s height with :root strength, which the library\'s 34px row does not outrank', () => {
+	it('holds every row at the shell canon\'s 34px with :root strength', () => {
 		const rows = rule('\t:is(.app-navigation-list, .app-navigation__body)\n\t:is(.app-navigation-entry, .app-navigation-entry-link) {')
-		expect(rows).toMatch(/height:\s*42px !important;/)
-		expect(rows).toMatch(/min-height:\s*42px !important;/)
+		expect(rows).toMatch(/height:\s*34px !important;/)
+		expect(rows).toMatch(/min-height:\s*34px !important;/)
 		const footer = section.slice(section.lastIndexOf('.cn-app-nav__footer-list\n\t:is(.app-navigation-entry, .app-navigation-entry-link) {'))
 		expect(footer.slice(0, footer.indexOf('}'))).toMatch(/height:\s*40px !important;/)
-		expect(rule('.app-navigation-entry-wrapper {\n\tmin-height: 42px;')).toMatch(/font-weight:\s*500;/)
+		expect(rule('.app-navigation-entry-wrapper {\n\tmin-height: 34px;')).toMatch(/font-weight:\s*500;/)
 	})
 
 	it('captions in the board\'s grey, AA on white, and in the muted text in the dark', () => {

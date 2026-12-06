@@ -98,9 +98,12 @@
 /* The plus itself: a header text rule with !important at two ids of
    strength kept it in the body grey after #2883 (run 47320450888 measured
    rgb(51, 51, 51)), so the colour goes on at that strength, as
-   rijkshuisstijl.css and kvk.css colour their buttons, and onto the svg. */
+   rijkshuisstijl.css and kvk.css colour their buttons, and onto the svg and
+   its path: the header's svg rule also colours every child of an icon, so
+   live 6 Dec still drew the path in rgb(51, 51, 51). */
 :root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__button,
-:root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__button svg {
+:root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__button svg,
+:root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__button svg * {
 	color: var(--nldesign-color-primary-light-text) !important;
 }
 
@@ -264,7 +267,7 @@ body:not(#body-login) {
 	margin-top: 0;
 }
 
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-caption__name {
+:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-caption__name {
 	--nldesign-color-on-surface: var(--nldesign-color-text-muted);
 
 	overflow: hidden;
@@ -284,26 +287,26 @@ body:not(#body-login) {
 	line-height: 16px !important;
 }
 
-/* An entry: 42px, square, 15px medium. */
+/* An entry: 34px, square, 14px medium. */
 :is(#content, #content-vue)
 	#app-navigation-vue
 	:is(.app-navigation-entry, .app-navigation-entry-link) {
-	min-height: 42px;
+	min-height: 34px;
 	border-radius: 0 !important;
 }
 
-/* The library pins a row to the 34px clickable area, and the min-height
-   above loses to it on the live page (run 47306100264 measured 34px rows at
-   400). As rijkshuisstijl.css does, the height is set on the row itself with
-   :root strength, and the medium weight on the row's wrapper, so the label
-   and the measured row agree. The footer rows keep their own 40px below. */
+/* Rows at the shell canon's 34px (decision 5 Dec 2026 11:10Z; the DqSidebar
+   board redrawn to 34px rows at 14px, design-system#1378). The height sits on
+   the row itself with :root strength, and the medium weight on the row's
+   wrapper, so the label and the measured row agree. The footer rows keep
+   their own 40px below. */
 :root
 	:is(#content, #content-vue)
 	#app-navigation-vue
 	:is(.app-navigation-list, .app-navigation__body)
 	:is(.app-navigation-entry, .app-navigation-entry-link) {
-	height: 42px !important;
-	min-height: 42px !important;
+	height: 34px !important;
+	min-height: 34px !important;
 }
 
 :root
@@ -311,7 +314,7 @@ body:not(#body-login) {
 	#app-navigation-vue
 	:is(.app-navigation-list, .app-navigation__body)
 	.app-navigation-entry-wrapper {
-	min-height: 42px;
+	min-height: 34px;
 	border-radius: 0 !important;
 	font-weight: 500;
 }
@@ -335,7 +338,7 @@ body:not(#body-login) {
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-link {
 	gap: 12px;
 	padding-inline: 10px 0 !important;
-	font-size: 15px !important;
+	font-size: 14px !important;
 	font-weight: 500;
 }
 
@@ -353,9 +356,9 @@ body:not(#body-login) {
 
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
 	padding: 0;
-	font-size: 15px !important;
+	font-size: 14px !important;
 	font-weight: inherit;
-	line-height: 42px;
+	line-height: 34px;
 }
 
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__utils {
@@ -435,6 +438,7 @@ body:not(#body-login) {
 	#app-navigation-vue
 	.cn-app-nav__footer-list
 	:is(.app-navigation-entry-link, .app-navigation-entry__name) {
+	font-size: 15px !important;
 	font-weight: 400;
 }
 
