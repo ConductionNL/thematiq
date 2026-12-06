@@ -1444,6 +1444,7 @@
 	--nldesign-website-account-greeting-organisation-background: #fff;
 	--nldesign-website-account-greeting-organisation-font-size: 14px;
 	--nldesign-website-account-greeting-organisation-icon-color: #00526e;
+	--nldesign-website-account-greeting-organisation-color: #343434;
 	--nldesign-website-account-button-padding-block: 0;
 	/* Board kvk/PtHome's closing row: "Klopt je inschrijving nog?" (762.7)
 	 * beside the side column (381.3) at gap 20; panels white, square, 1px
@@ -1546,6 +1547,10 @@
 	--nldesign-website-footer-link-font-size: 15px;
 	--nldesign-website-footer-legal-font-weight: 300;
 	--nldesign-website-footer-legal-gutter: 48px;
+	/* The brand column's button: 48 high without vertical padding, 500. */
+	--nldesign-website-footer-cta-min-height: 48px;
+	--nldesign-website-footer-cta-padding-block: 0px;
+	--nldesign-website-footer-cta-font-weight: 500;
 	/* The overview tiles (board kvk/PtHome "Wat wil je regelen"): three to a
 	 * line at gap 20, padding 20, 132 high, a 48px square icon ground with a
 	 * 26px glyph, title 20 petrol without underline, line 15/1.5 300, a 20px
