@@ -1430,6 +1430,21 @@
 	 * than the shell's own padding) and the greeting is 36/43.2. */
 	--nldesign-website-account-content-padding-block-start: 24px;
 	--nldesign-website-account-greeting-line-height: 43.2px;
+	/* Under it (board kvk/PtHome): lines 8 apart in a column of at most
+	 * 800, the intro 17/1.5 with the company name in 500, the organisation
+	 * button 36 high, 1px #bebebe on white, 14px, its marks petrol; every
+	 * button of the own area 48 high without block padding. */
+	--nldesign-website-account-greeting-gap: 8px;
+	--nldesign-website-account-greeting-text-max-width: 800px;
+	--nldesign-website-account-greeting-line-font-size: 17px;
+	--nldesign-website-account-greeting-line-line-height: 1.5;
+	--nldesign-website-account-greeting-strong-font-weight: 500;
+	--nldesign-website-account-greeting-organisation-height: 36px;
+	--nldesign-website-account-greeting-organisation-border-color: #bebebe;
+	--nldesign-website-account-greeting-organisation-background: #fff;
+	--nldesign-website-account-greeting-organisation-font-size: 14px;
+	--nldesign-website-account-greeting-organisation-icon-color: #00526e;
+	--nldesign-website-account-button-padding-block: 0;
 	/* Board kvk/PtHome's closing row: "Klopt je inschrijving nog?" (762.7)
 	 * beside the side column (381.3) at gap 20; panels white, square, 1px
 	 * #d9d9d9, padding 24; "Zo herken je KVK" on the petrol tint. */
