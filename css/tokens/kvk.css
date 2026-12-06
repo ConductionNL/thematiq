@@ -1425,6 +1425,16 @@
 	--nldesign-website-account-panel-radius: 0;
 	--nldesign-website-account-panel-background: #fff;
 	--nldesign-website-account-aside-tint: #e6f2f5;
+	/* Its titles: "Klopt je inschrijving nog?" 22/26.4, the side column's
+	 * 20/24 at gap 10; the check's intro 16 under its head; "Zo herken je KVK"
+	 * carries a 1px edge in its own tint. */
+	--nldesign-website-account-check-title-font-size: 22px;
+	--nldesign-website-account-check-title-line-height: 26.4px;
+	--nldesign-website-account-aside-title-font-size: 20px;
+	--nldesign-website-account-aside-title-line-height: 24px;
+	--nldesign-website-account-aside-gap: 10px;
+	--nldesign-website-account-check-intro-gap: 16px;
+	--nldesign-website-account-aside-tint-border-width: 1px;
 	/* The footer (board kvk/PtFooter): columns 48px under the stripe, their
 	 * titles in the body face at 17px. */
 	--nldesign-website-footer-padding-block-start: 48px;
