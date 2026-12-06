@@ -2,7 +2,7 @@
 
 # KVK
 
-Token set `kvk`: 1490 declared by this set, 122 from the defaults layer.
+Token set `kvk`: 1516 declared by this set, 122 from the defaults layer.
 
 Contrast: primary text on primary 8.63:1, primary on background 7.51:1 (pass).
 
@@ -444,6 +444,32 @@ Every value in this set is KVK's own, verbatim from `@nl-design-system-community
 | `--conduction-tooltip-padding-inline-end` | `14px` | | this set | |
 | `--conduction-tooltip-padding-inline-start` | `14px` | | this set | |
 | `--conduction-tooltip-z-index` | `9999` | | this set | |
+| `--denhaag-process-steps-step-distance` | `22px` | | this set | |
+| `--denhaag-process-steps-step-heading-checked-font-size` | `16px` | | this set | |
+| `--denhaag-process-steps-step-heading-checked-font-weight` | `500` | | this set | |
+| `--denhaag-process-steps-step-heading-current-font-size` | `16px` | | this set | |
+| `--denhaag-process-steps-step-heading-current-font-weight` | `500` | | this set | |
+| `--denhaag-process-steps-step-heading-font-size` | `16px` | | this set | |
+| `--denhaag-process-steps-step-heading-font-weight` | `500` | | this set | |
+| `--denhaag-process-steps-step-meta-date-font-size` | `15px` | | this set | |
+| `--denhaag-step-marker-border-radius` | `0` | | this set | |
+| `--denhaag-step-marker-border-width` | `2px` | | this set | |
+| `--denhaag-step-marker-checked-background-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%231e6b34%22%2F%3E%3C%2Fsvg%3E) `#1e6b34` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%238ad8a0%22%2F%3E%3C%2Fsvg%3E) `#8ad8a0` | this set | |
+| `--denhaag-step-marker-checked-border-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%231e6b34%22%2F%3E%3C%2Fsvg%3E) `#1e6b34` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%238ad8a0%22%2F%3E%3C%2Fsvg%3E) `#8ad8a0` | this set | |
+| `--denhaag-step-marker-checked-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E) `#fff` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23141414%22%2F%3E%3C%2Fsvg%3E) `#141414` | this set | |
+| `--denhaag-step-marker-connector-checked-outline-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%231e6b34%22%2F%3E%3C%2Fsvg%3E) `#1e6b34` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%238ad8a0%22%2F%3E%3C%2Fsvg%3E) `#8ad8a0` | this set | |
+| `--denhaag-step-marker-connector-not-checked-outline-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23d9d9d9%22%2F%3E%3C%2Fsvg%3E) `#d9d9d9` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23343434%22%2F%3E%3C%2Fsvg%3E) `#343434` | this set | |
+| `--denhaag-step-marker-connector-outline-width` | `1px` | | this set | |
+| `--denhaag-step-marker-current-background-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23aa418c%22%2F%3E%3C%2Fsvg%3E) `#aa418c` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23b8589c%22%2F%3E%3C%2Fsvg%3E) `#b8589c` | this set | |
+| `--denhaag-step-marker-current-border-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23aa418c%22%2F%3E%3C%2Fsvg%3E) `#aa418c` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23b8589c%22%2F%3E%3C%2Fsvg%3E) `#b8589c` | this set | |
+| `--denhaag-step-marker-current-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E) `#fff` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23141414%22%2F%3E%3C%2Fsvg%3E) `#141414` | this set | |
+| `--denhaag-step-marker-font-size` | `14px` | | this set | |
+| `--denhaag-step-marker-font-weight` | `700` | | this set | |
+| `--denhaag-step-marker-icon-size` | `18px` | | this set | |
+| `--denhaag-step-marker-not-checked-background-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E) `#fff` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23141414%22%2F%3E%3C%2Fsvg%3E) `#141414` | this set | |
+| `--denhaag-step-marker-not-checked-border-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23d9d9d9%22%2F%3E%3C%2Fsvg%3E) `#d9d9d9` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23343434%22%2F%3E%3C%2Fsvg%3E) `#343434` | this set | |
+| `--denhaag-step-marker-not-checked-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23757575%22%2F%3E%3C%2Fsvg%3E) `#757575` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23888888%22%2F%3E%3C%2Fsvg%3E) `#888888` | this set | |
+| `--denhaag-step-marker-size` | `32px` | | this set | |
 | `--kvk-basis-action-activate-cursor` | `pointer` | | this set | |
 | `--kvk-basis-action-submit-cursor` | `pointer` | | this set | |
 | `--kvk-basis-border-radius-default` | `0.5rem` | | this set | |
