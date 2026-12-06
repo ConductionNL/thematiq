@@ -1436,6 +1436,10 @@
 	 * PtCompany): content 24px inside the header container (x 138), buttons
 	 * square, 48 high, 24 inline padding, in the action colour. */
 	--nldesign-website-account-content-inset: 24px;
+	/* Same boards: the signed-in pages stand on #efefef from edge to edge,
+	 * the cards white on it (portaliq account-ground). */
+	--nldesign-website-account-ground: on;
+	--nldesign-website-account-ground-color: #efefef;
 	/* Board kvk/PtSignIn: the sign-in page sits on the header column (title
 	 * x 114, 48 under the header), 24 out from the signed-in pages; board
 	 * kvk/PtStart draws its band 1440 wide, its rows 114 in. */
