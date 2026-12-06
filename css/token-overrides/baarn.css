@@ -809,3 +809,18 @@ body:not(#body-login) {
 	background-color: var(--nl-color-grey-light);
 	color: var(--cn-status-badge-ink);
 }
+
+/* 14. A CARD'S OWN TITLE ICON (board LpToday "Birthdays" with ds=baarn). The
+   board puts the 18px glyph 8px before the title (titleInsetLeft 45 = 19 + 18
+   + 8). Launchpad draws its cards with the Nextcloud dashboard chrome, whose
+   16px header gap plus the icon's own 8px end margin put the title 24px after
+   it (compdiff run 47613257028: 61 vs 45). Here the header row's gap is the
+   8px and the icon keeps no margin. Launchpad only; cards without a title
+   icon keep their gap. */
+:root #launchpad-app .cn-widget-wrapper .cn-widget-wrapper__header-left:has(> .cn-widget-wrapper__title-icon:first-child) {
+	gap: 8px;
+}
+
+:root #launchpad-app .cn-widget-wrapper .cn-widget-wrapper__title-icon:first-child {
+	margin-inline: 0;
+}

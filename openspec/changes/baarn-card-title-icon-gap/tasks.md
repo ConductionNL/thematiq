@@ -1,0 +1,3 @@
+- [x] Baarn: launchpad card header with a title icon, gap 8px, icon margin 0
+- [x] Vitest guard
+- [ ] Measure zuiddrecht style=baarn LpToday (Birthdays titleInsetLeft 45)
