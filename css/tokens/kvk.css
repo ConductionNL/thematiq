@@ -1359,6 +1359,10 @@
 	 * parts of the hero's column. */
 	--nldesign-website-band-padding-block-start: 48px;
 	--nldesign-website-band-padding-block-end: 56px;
+	/* Board kvk-PtStart: 56px under a band, 32px between the rows after it, 56px before the footer. */
+	--nldesign-website-row-gap: 32px;
+	--nldesign-website-row-gap-after-band: 56px;
+	--nldesign-website-main-padding-block-end: 56px;
 	--nldesign-website-grid-gap: 20px;
 	--nldesign-website-stack-gap: 16px;
 	--nldesign-website-tile-gap: 20px;
