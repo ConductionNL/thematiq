@@ -9,3 +9,6 @@ compdiff 20261206-0643 flags the footer on every kvk Pt board: the board draws a
 
 ## Impact
 Only the kvk set names the tokens; every other set's footer logo keeps the header logo's size.
+
+## Also
+The greeting's organisation button label in #343434 (portaliq greeting-organisation-color; compdiff 20261206-0707 flagged black).
