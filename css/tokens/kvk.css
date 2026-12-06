@@ -1350,6 +1350,8 @@
 	--nldesign-website-signin-intro-font-weight: 300;
 	--nldesign-website-signin-button-color: var(--kvk-basis-color-action-1-bg-default);
 	--nldesign-website-signin-button-radius: 0;
+	/* The "Mijn KVK" card's "Inloggen" in 500 (board kvk/PtStart). */
+	--nldesign-website-signin-button-font-weight: 500;
 	--nldesign-website-color-text: #343434;
 	--nldesign-website-color-text-muted: #757575;
 	--nldesign-website-heading-color: #00526e;
