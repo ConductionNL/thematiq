@@ -826,3 +826,10 @@ describe('baarn neutral status tag (section 13)', () => {
 		expect(read('css/token-overrides/baarn.css')).toMatch(/#launchpad-app \.cn-status-list \.cn-status-badge--default:not\(\.cn-status-badge--solid\) \{\s*--cn-status-badge-ink:\s*var\(--baarn-color-ink\);\s*background-color:\s*var\(--nl-color-grey-light\);\s*color:\s*var\(--cn-status-badge-ink\);/)
 	})
 })
+describe('baarn card title icon (section 14)', () => {
+	it('puts a launchpad card\'s own title icon 8px before the title', () => {
+		const css = read('css/token-overrides/baarn.css')
+		expect(css).toMatch(/#launchpad-app \.cn-widget-wrapper \.cn-widget-wrapper__header-left:has\(> \.cn-widget-wrapper__title-icon:first-child\) \{\s*gap:\s*8px;\s*\}/)
+		expect(css).toMatch(/#launchpad-app \.cn-widget-wrapper \.cn-widget-wrapper__title-icon:first-child \{\s*margin-inline:\s*0;\s*\}/)
+	})
+})
