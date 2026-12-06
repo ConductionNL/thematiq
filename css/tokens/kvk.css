@@ -1577,6 +1577,9 @@
 	 * (kvk/PtFooter): the colour on the footer, not on its content band, so
 	 * the colophon nests as it does on the board (portaliq footer-one-ground). */
 	--nldesign-website-footer-one-ground: on;
+	/* Mijn KVK: the header is one white block on the grey account ground, so it
+	 * stands as a card as it does on the board (portaliq header-one-ground). */
+	--nldesign-website-header-one-ground: on;
 	/* The brand column's button: 48 high without vertical padding, 500. */
 	--nldesign-website-footer-cta-min-height: 48px;
 	--nldesign-website-footer-cta-padding-block: 0px;
