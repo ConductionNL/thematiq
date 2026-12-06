@@ -1,6 +1,6 @@
 {
     "version": 1,
-    "generated_from": "sets:f20b9271dfc5e266",
+    "generated_from": "sets:53aa8353265a9c00",
     "sets": [
         {
             "id": "amsterdam",
@@ -5637,6 +5637,7 @@
                 "website-band-padding-block-end": "56px",
                 "website-band-padding-block-start": "48px",
                 "website-block-button-height": "48px",
+                "website-block-button-outlined-height": "44px",
                 "website-block-padding": "28px",
                 "website-border-radius": "0",
                 "website-border-radius-large": "0",

@@ -1825,6 +1825,9 @@
 	--thematiq-website-block-button-height: var(
 		--nldesign-website-block-button-height
 	);
+	--thematiq-website-block-button-outlined-height: var(
+		--nldesign-website-block-button-outlined-height
+	);
 	--thematiq-website-footer-contact-font-size: var(
 		--nldesign-website-footer-contact-font-size
 	);
