@@ -1472,13 +1472,9 @@
 	--thematiq-website-footer-padding-block-start: var(
 		--nldesign-website-footer-padding-block-start
 	);
-	--thematiq-website-lockup-font-size: var(
-		--nldesign-website-lockup-font-size
-	);
+	--thematiq-website-lockup-font-size: var(--nldesign-website-lockup-font-size);
 	--thematiq-website-lockup-gap: var(--nldesign-website-lockup-gap);
-	--thematiq-website-lockup-rule-color: var(
-		--nldesign-website-lockup-rule-color
-	);
+	--thematiq-website-lockup-rule-color: var(--nldesign-website-lockup-rule-color);
 	--thematiq-website-lockup-rule-height: var(
 		--nldesign-website-lockup-rule-height
 	);
@@ -1492,9 +1488,7 @@
 	--thematiq-website-nav-font-size: var(--nldesign-website-nav-font-size);
 	--thematiq-website-nav-font-weight: var(--nldesign-website-nav-font-weight);
 	--thematiq-website-nav-line-height: var(--nldesign-website-nav-line-height);
-	--thematiq-website-nav-padding-block: var(
-		--nldesign-website-nav-padding-block
-	);
+	--thematiq-website-nav-padding-block: var(--nldesign-website-nav-padding-block);
 	--thematiq-website-utility-background-color: var(
 		--nldesign-website-utility-background-color
 	);
@@ -1509,9 +1503,7 @@
 	);
 	/* The overview tiles that say what they do (portaliq cta-tile-text, board
 	   kvk/PtHome "Wat wil je regelen"). The portal reads them by name. */
-	--thematiq-website-quick-tile-align: var(
-		--nldesign-website-quick-tile-align
-	);
+	--thematiq-website-quick-tile-align: var(--nldesign-website-quick-tile-align);
 	--thematiq-website-quick-tile-badge-icon-size: var(
 		--nldesign-website-quick-tile-badge-icon-size
 	);
@@ -1533,9 +1525,7 @@
 	--thematiq-website-quick-tile-column-min: var(
 		--nldesign-website-quick-tile-column-min
 	);
-	--thematiq-website-quick-tile-gap: var(
-		--nldesign-website-quick-tile-gap
-	);
+	--thematiq-website-quick-tile-gap: var(--nldesign-website-quick-tile-gap);
 	--thematiq-website-quick-tile-inner-gap: var(
 		--nldesign-website-quick-tile-inner-gap
 	);
@@ -1574,9 +1564,7 @@
 	   KVK names them and only the portal reads them: css/site-theme.css and
 	   the Mijn components (CaseCard, TasksBlock, MijnHome, GreetingBlock,
 	   CasesBlock, QuickTiles). */
-	--thematiq-website-account-aside-gap: var(
-		--nldesign-website-account-aside-gap
-	);
+	--thematiq-website-account-aside-gap: var(--nldesign-website-account-aside-gap);
 	--thematiq-website-account-aside-tint: var(
 		--nldesign-website-account-aside-tint
 	);
@@ -1833,9 +1821,7 @@
 	--thematiq-website-account-title-line-height: var(
 		--nldesign-website-account-title-line-height
 	);
-	--thematiq-website-band-full-bleed: var(
-		--nldesign-website-band-full-bleed
-	);
+	--thematiq-website-band-full-bleed: var(--nldesign-website-band-full-bleed);
 	--thematiq-website-block-button-height: var(
 		--nldesign-website-block-button-height
 	);
@@ -1866,20 +1852,14 @@
 	--thematiq-website-footer-link-font-size: var(
 		--nldesign-website-footer-link-font-size
 	);
-	--thematiq-website-footer-name-size: var(
-		--nldesign-website-footer-name-size
-	);
-	--thematiq-website-footer-one-ground: var(
-		--nldesign-website-footer-one-ground
-	);
+	--thematiq-website-footer-name-size: var(--nldesign-website-footer-name-size);
+	--thematiq-website-footer-one-ground: var(--nldesign-website-footer-one-ground);
 	--thematiq-website-footer-text: var(--nldesign-website-footer-text);
 	--thematiq-website-main-padding-block-end: var(
 		--nldesign-website-main-padding-block-end
 	);
 	--thematiq-website-nav-bar-bleed: var(--nldesign-website-nav-bar-bleed);
-	--thematiq-website-nav-bar-min-width: var(
-		--nldesign-website-nav-bar-min-width
-	);
+	--thematiq-website-nav-bar-min-width: var(--nldesign-website-nav-bar-min-width);
 	--thematiq-website-nav-current-bar-size: var(
 		--nldesign-website-nav-current-bar-size
 	);
@@ -1887,12 +1867,8 @@
 		--nldesign-website-nav-current-shadow
 	);
 	--thematiq-website-nav-gap: var(--nldesign-website-nav-gap);
-	--thematiq-website-nav-item-display: var(
-		--nldesign-website-nav-item-display
-	);
-	--thematiq-website-nav-item-height: var(
-		--nldesign-website-nav-item-height
-	);
+	--thematiq-website-nav-item-display: var(--nldesign-website-nav-item-display);
+	--thematiq-website-nav-item-height: var(--nldesign-website-nav-item-height);
 	--thematiq-website-nav-padding-inline: var(
 		--nldesign-website-nav-padding-inline
 	);
