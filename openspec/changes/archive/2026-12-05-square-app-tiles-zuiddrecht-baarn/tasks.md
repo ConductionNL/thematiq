@@ -1,0 +1,5 @@
+- [x] Zuiddrecht and baarn: `--cn-app-tile-radius: 0px`; an app tile on a launchpad widget fills its cell
+- [x] Baarn: `--sc-work-text` is the ink #333, as the board's baarn palette
+- [x] Vitest guards
+- [x] Measure zuiddrecht style=baarn LpDepartment (tiles h 120, radius 0, Files 51)
+  - MEASURED live 5 Dec (live-launchpad-1), NC 34.0.6 + PG16, php -S, APCu; launchpad development 274e1974, OpenRegister main ef3df330, thematiq this branch; `launchpad:demo:load --seed zuiddrecht-boards`, baarn applied as workspace-demo apply_style (set confirmed on the sandbox, logo, logoheader, name, rename Zuiddrecht=Baarn, menu pinned []); compdiff design-system 2dd8079 with workspace-demo `zuiddrecht-baarn.tsv` (pieter / marieke at 1920 / 1440): LpDepartment app tiles 100.7x120, radius 0; Files tile rgb(51,51,51) (board Files rgb(51,51,51)). TOPdesk, Council information, Word and Talk tiles are apps the sandbox lacks (not registered): sandbox. Same in zuiddrecht: tiles 120, radius 0. LpDepartment high/medium 4/6.

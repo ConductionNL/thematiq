@@ -276,6 +276,12 @@
 	/* The login watermark (the NcLogin board): the same uploaded header
 	 * logo, large and faint in the bottom corner. Nothing without one. */
 	--nldesign-login-watermark-image: var(--image-logoheader, none);
+	/* Drawn in grey, as the board's faint arms: the uploaded arms are in
+	 * colour (live 5 Dec showed a pale blue and gold block). */
+	--nldesign-login-watermark-filter: grayscale(1);
+	/* The login card's corners (board NcLogin with ds=baarn: 12px; the
+	 * set's large container radius is 16px). */
+	--nldesign-component-login-box-border-radius: 12px;
 	/* The arms beside the page title on Today and Start (the LpToday and
 	 * LpStart boards): a launchpad header widget with `emblem: true` draws
 	 * --nldesign-emblem-url. The set ships no arms, so it is the same

@@ -133,6 +133,21 @@ body {
 	--border-radius-container: 0px !important;
 }
 
+/* The board look of the Conduction apps declares its card radius on
+ * `.cn-look-board` (12px), below the body block above, so a board card such as
+ * launchpad's notice card on LpToday stayed rounded. Redeclared there, one
+ * step more specific, as the kvk and rijkshuisstijl sets do. */
+body .cn-look-board {
+	--cn-board-card-radius: 0px;
+}
+
+/* Pills keep their round radius on the square cards: launchpad's announcement
+ * category chip draws no radius of its own, so it stood square where board
+ * LpToday draws "Announcement" as a round pill (9.5px on 23.5px). */
+:root #launchpad-app .announcement-card__category {
+	border-radius: 999px;
+}
+
 /* An app tile is a tile like every launcher tile beside it (board
  * LpDepartment, measured 5 Dec 2026 in workspace-demo run 47516152833): square
  * corners and the whole cell. The library's app tile keeps itself a square
@@ -662,4 +677,17 @@ body:not(#body-login) {
 	:is(#content, #content-vue) .app-navigation .app-navigation-toggle {
 		display: none !important;
 	}
+}
+
+/* The Team files list (board LpDepartment, zuiddrecht, measured 5 Dec 2026 on
+ * a sandbox of the zuiddrecht-boards seed): the board draws each file of the
+ * compact files list (nextcloud-vue CnFilesWidget `layout: "compact"`) in the
+ * ink, rgb(27, 28, 29). Live drew the names in the link blue: the NL Design
+ * link rule (element-overrides.css, `a:not(#header a)...`, !important) reaches
+ * the row's link, so this rule carries two ids to outweigh it, as baarn's
+ * section 11. Launchpad only; the row height is left as it is. */
+:root body:not(#body-login) #launchpad-app .cn-files-widget--compact a.cn-files-widget__row-name,
+:root body:not(#body-login) #launchpad-app .cn-files-widget--compact a.cn-files-widget__row-name:visited,
+:root body:not(#body-login) #launchpad-app .cn-files-widget--compact a.cn-files-widget__row-name:hover {
+	color: var(--color-main-text) !important;
 }

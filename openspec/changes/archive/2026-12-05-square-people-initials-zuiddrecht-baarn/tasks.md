@@ -1,0 +1,4 @@
+- [x] Zuiddrecht and baarn: people list initials and status dot radius 0
+- [x] Vitest guards
+- [x] Measure zuiddrecht style=baarn LpDepartment and LpToday
+  - MEASURED live 5 Dec (live-launchpad-1), NC 34.0.6 + PG16, php -S, APCu; launchpad development 274e1974, OpenRegister main ef3df330, thematiq this branch; `launchpad:demo:load --seed zuiddrecht-boards`, baarn applied as workspace-demo apply_style (set confirmed on the sandbox, logo, logoheader, name, rename Zuiddrecht=Baarn, menu pinned []); compdiff design-system 2dd8079 with workspace-demo `zuiddrecht-baarn.tsv` (pieter / marieke at 1920 / 1440): LpDepartment Colleagues initials MJ/PJ/SV/TB 34x34 radius 0, 12px 700 rgb(21,98,153) on rgb(232,242,249) (board equal, 0 flags); LpToday people rows initials radius 0. Zuiddrecht: initials radius 0 (board LpDepartment zuiddrecht still draws them round, 17px; Ruben 5 Dec square in every demo style).

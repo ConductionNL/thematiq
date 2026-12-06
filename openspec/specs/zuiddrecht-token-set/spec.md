@@ -109,3 +109,63 @@ layout sheet.
 - GIVEN the `rijkshuisstijl` set
 - WHEN a person tabs to a button
 - THEN the ring MUST be the one that set shows today
+
+### Requirement: The zuiddrecht set draws an app tile as its launcher tiles
+The zuiddrecht set MUST draw an app tile on a launchpad dashboard with square corners and filling its grid cell, as a launcher
+tile in the same row.
+
+#### Scenario: The department page's team tiles
+- GIVEN the zuiddrecht set and a department dashboard with launcher tiles and app tiles in one row of 1 by 2 cells
+- WHEN the dashboard renders
+- THEN every tile in the row has the same width and height
+- AND every tile has radius 0
+
+### Requirement: The zuiddrecht set draws a people list's initials and status marks square
+The zuiddrecht set MUST draw a people list's initials badge and its status dot with radius 0.
+
+#### Scenario: The department page's colleagues
+- GIVEN the zuiddrecht set and a people widget in list layout with initials and a status dot
+- WHEN the widget renders
+- THEN the initials badge has radius 0
+- AND the status dot has radius 0
+
+### Requirement: Zuiddrecht draws the compact files list's names in the ink
+
+The zuiddrecht set MUST draw the names of a compact files list on a launchpad page in `--color-main-text`, not in the
+link colour, and MUST NOT set `--cn-files-row-padding-block`.
+
+#### Scenario: Team files
+- GIVEN the zuiddrecht set and a launchpad page with a compact files list
+- THEN each file name is the set's ink, rgb(27, 28, 29)
+
+### Requirement: Zuiddrecht navigation rows follow the shell canon
+In the zuiddrecht token set every row of the app navigation list MUST keep the shell canon's height of 34px with its
+label at 14px, the same as every other app and set (same-shell-every-page); the set MUST NOT pin its own row height.
+Footer rows keep 40px.
+
+#### Scenario: The case app's navigation in Zuiddrecht
+@e2e covered by same-shell-every-page "Files has the boards' navigation"
+- GIVEN the zuiddrecht token set is active
+- WHEN a user opens an app with a navigation list
+- THEN each navigation entry measures 34px high with its label at 14px
+
+### Requirement: The zuiddrecht set draws every surface square
+The zuiddrecht set MUST draw cards, panels, containers and tab panels with radius 0, and MUST leave the control radius of
+buttons and fields and the radius of dialogs as they are.
+
+#### Scenario: Cards on the case page and the start page
+- GIVEN the zuiddrecht set, a Dossiq case page and the Launchpad start page
+- WHEN the pages render
+- THEN every card, widget and tab panel has square corners
+- AND buttons and fields keep the set's control radius
+- AND a dialog keeps its own radius
+
+#### Scenario: A card in the board look
+- GIVEN the zuiddrecht set and launchpad's notice card on the start page (a dashboard card in the board look)
+- WHEN the page renders
+- THEN the card has square corners, although the board look declares its own 12px card radius
+
+#### Scenario: Pills stay round
+- GIVEN the zuiddrecht set and an announcement card with its category chip
+- WHEN the page renders
+- THEN the chip is a round pill on the square card
