@@ -1144,6 +1144,9 @@ body {
 }
 
 #app-content-vue .launchpad-widget .announcements-widget__card-title {
+	/* Nextcloud's 3px button margin pushed the title 3px under the row's pad
+	 * (gapBelowTitle 24.7 vs the board's 22) and 3px off the meta. */
+	margin: 0;
 	color: var(--frankendesk-workplace-ink);
 	font-size: 15px;
 	line-height: normal;
