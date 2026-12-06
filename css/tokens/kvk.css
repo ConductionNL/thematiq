@@ -1589,6 +1589,10 @@
 	/* Mijn KVK: the header is one white block on the grey account ground, so it
 	 * stands as a card as it does on the board (portaliq header-one-ground). */
 	--nldesign-website-header-one-ground: on;
+	/* Mijn KVK: a record page (the case status page) draws its head and its
+	 * blocks as white cards on the grey ground, as board kvk/PtStatus does
+	 * (portaliq record-cards). */
+	--nldesign-website-record-cards: on;
 	/* The brand column's button: 48 high without vertical padding, 500. */
 	--nldesign-website-footer-cta-min-height: 48px;
 	--nldesign-website-footer-cta-padding-block: 0px;

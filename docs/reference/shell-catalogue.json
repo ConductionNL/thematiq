@@ -1,6 +1,6 @@
 {
     "version": 1,
-    "generated_from": "sets:64d084e953508c5f",
+    "generated_from": "sets:f20b9271dfc5e266",
     "sets": [
         {
             "id": "amsterdam",
@@ -5720,6 +5720,7 @@
                 "website-quick-tile-text-font-size": "15px",
                 "website-quick-tile-text-font-weight": "300",
                 "website-quick-tile-text-gap": "4px",
+                "website-record-cards": "on",
                 "website-row-gap": "32px",
                 "website-row-gap-after-band": "56px",
                 "website-signin-button-color": "#aa418c",

@@ -2,7 +2,7 @@
 
 # KVK
 
-Token set `kvk`: 1488 declared by this set, 122 from the defaults layer.
+Token set `kvk`: 1489 declared by this set, 122 from the defaults layer.
 
 Contrast: primary text on primary 8.63:1, primary on background 7.51:1 (pass).
 
@@ -1250,6 +1250,7 @@ Every value in this set is KVK's own, verbatim from `@nl-design-system-community
 | `--nldesign-website-quick-tile-text-font-size` | `15px` | | this set | |
 | `--nldesign-website-quick-tile-text-font-weight` | `300` | | this set | |
 | `--nldesign-website-quick-tile-text-gap` | `4px` | | this set | |
+| `--nldesign-website-record-cards` | `on` | | this set | |
 | `--nldesign-website-row-gap` | `32px` | | this set | |
 | `--nldesign-website-row-gap-after-band` | `56px` | | this set | |
 | `--nldesign-website-signin-button-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23aa418c%22%2F%3E%3C%2Fsvg%3E) `#aa418c` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23c973b1%22%2F%3E%3C%2Fsvg%3E) `#c973b1` | this set | |
