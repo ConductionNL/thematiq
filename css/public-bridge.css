@@ -419,8 +419,16 @@
 	--conduction-logo-header-inline-size: var(--nldesign-website-logo-width, 96px);
 	--conduction-logo-navbar-block-size: var(--nldesign-website-logo-height, 50px);
 	--conduction-logo-navbar-inline-size: var(--nldesign-website-logo-width, 96px);
-	--conduction-logo-footer-block-size: var(--nldesign-website-logo-height, 50px);
-	--conduction-logo-footer-inline-size: var(--nldesign-website-logo-width, 96px);
+	/* The footer's logo may be drawn at its own size (board kvk/PtFooter:
+	 * 116x32 under a 96x26 header logo); unset it follows the header's. */
+	--conduction-logo-footer-block-size: var(
+		--nldesign-website-footer-logo-height,
+		var(--nldesign-website-logo-height, 50px)
+	);
+	--conduction-logo-footer-inline-size: var(
+		--nldesign-website-footer-logo-width,
+		var(--nldesign-website-logo-width, 96px)
+	);
 	/*
 	 * A logo that carries the organisation's name (a wordmark) makes the site
 	 * title beside it a second copy. Such a set says so with
