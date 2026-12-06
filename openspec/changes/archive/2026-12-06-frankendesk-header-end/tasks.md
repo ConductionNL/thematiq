@@ -1,0 +1,3 @@
+- [x] frankendesk.css: bar end 20px, `.header-end` end margin 0, divider 10px 6px, chevron subtle grey
+- [x] vitest: the new case red before, green after
+- [x] Measure frankendesk Header and AppMenu on a workspace-demo runner (search 394 expected within 2px). Measured by live-1 (6 Dec 2026, sandbox La Frankendesk stack as above; La Frankendesk is no longer a workspace-demo setup): compdiff --chrome on frankendesk-Header and frankendesk-AppMenu (menu open): search 394 against 394 on both, bar, logo, organisation, app name, bell, separators, avatar, user name and role 0 flags. The pins and the external-system tiles are the demo seed's (not on this stack) and stay with pin-link-tiles and external-app-line-icons.
