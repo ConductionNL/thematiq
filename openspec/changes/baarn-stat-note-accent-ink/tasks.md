@@ -1,0 +1,3 @@
+- [x] Baarn: stat note with the error variant in the gold ink (launchpad only)
+- [x] Vitest guard
+- [ ] Measure zuiddrecht style=baarn LpStart (dossiq tile note in #7A4F00)

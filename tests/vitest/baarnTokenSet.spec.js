@@ -850,3 +850,9 @@ describe('baarn people picture frame (section 15)', () => {
 		expect(css).toMatch(/:root body #launchpad-app \.cn-people-widget \.cn-people-widget__list-initials--picture \{\s*--cn-people-list-picture-border:\s*2px solid var\(--color-main-background\);\s*--cn-people-list-picture-ring:\s*0 0 0 1px var\(--baarn-color-line\);\s*--cn-people-list-picture-radius:\s*0;\s*font-size:\s*14px;\s*\}/)
 	})
 })
+describe('baarn stat tile alert note (section 16)', () => {
+	it('writes a launchpad stat note with the error variant in the gold ink', () => {
+		const css = read('css/token-overrides/baarn.css')
+		expect(css).toMatch(/:root #launchpad-app \.cn-stat-widget__note\.cn-kpi-card__label--error \{\s*color:\s*var\(--baarn-color-gold-ink\);\s*\}/)
+	})
+})
