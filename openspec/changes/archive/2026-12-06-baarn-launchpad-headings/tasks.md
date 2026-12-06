@@ -10,4 +10,4 @@
 ## 3. Tests
 - [x] 3.1 vitest `baarnTokenSet.spec.js`: the headings and the square cards.
 - [x] 3.3 vitest: the tile colours, and no other set names them.
-- [ ] 3.2 Measure: zuiddrecht demo with `STYLE=baarn` against the five Lp boards.
+- [x] 3.2 Measure: zuiddrecht demo with `STYLE=baarn` against the five Lp boards. (live-1, 6 Dec 2026, compdiff --ds baarn: card and page title weight and colour equal on every paired heading, LpToday 30, LpDepartment 14, LpStart 8, LpIntranet 26, LpManagement 23; the one difference is the Filter chip bar label on LpManagement, 600 against 700, a launchpad filter label, not a heading)

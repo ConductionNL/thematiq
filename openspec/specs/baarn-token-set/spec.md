@@ -122,3 +122,124 @@ The baarn set MUST colour launchpad's weather condition icon #E0A030 through `--
 - GIVEN the baarn set and the weather placement with `layout: row`
 - THEN the condition icon is drawn in #E0A030
 - AND baarn's `--color-warning` stays #7A4F00
+
+### Requirement: Baarn draws the welcome banner's text as board LpToday
+The baarn set MUST centre the launchpad welcome banner's text vertically on an 18px 20px inset with 6px between the
+lines, and draw the greeting bold (700) at 24px on a 1.2 line in the banner's text colour, the kicker at 13px and the
+line under it at 14px; no other set may change it.
+
+#### Scenario: Good morning on LpToday
+- GIVEN the baarn set and the Today page with the welcome banner
+- THEN the greeting "Good morning, Pieter" is bold white at 24px
+- AND the kicker starts 21px from the banner's left edge
+- AND the three lines sit in the middle of the panel
+
+### Requirement: The baarn set puts a card's own title icon 8px before the title
+The baarn set MUST lay out a launchpad card header that starts with a title icon with an 8px gap between the icon and the
+title, and no extra margin on the icon.
+
+#### Scenario: The Today page's birthdays card
+- GIVEN the baarn set and a launchpad card with `content.titleIcon`
+- WHEN the card renders
+- THEN the title starts 8px after the 18px icon
+- AND a card without a title icon keeps the header's gap
+
+### Requirement: The baarn set draws the launchpad's status tags square
+The baarn set MUST draw the status tags of a launchpad record list and the attention card's app tag as square tags,
+20px tall, 12px 600 on an 8px side pad, with work in progress in the light blue and the deep blue text.
+
+#### Scenario: Today's My cases card
+- GIVEN the baarn set and a Today dashboard with a My cases card and a Today first card
+- WHEN the dashboard renders
+- THEN every status tag in My cases has radius 0, height 20px and font size 12px
+- AND an in-progress tag has background #E8F2F9 and text #156299
+- AND the Today first card's app tag has radius 0
+
+### Requirement: The baarn set sets the More button's label at 400
+The baarn set MUST draw the launchpad More button's label at font weight 400.
+
+#### Scenario: The page header's More button
+- GIVEN the baarn set and any launchpad dashboard
+- WHEN the page renders
+- THEN the More button's label has font weight 400
+
+### Requirement: Baarn draws no rule under the header of a compact files card
+
+The baarn set MUST leave out the header rule of a launchpad card that holds a compact files list and MUST place the first file 8px below the header, as board LpDepartment; no other set may change it.
+
+#### Scenario: Team files on LpDepartment
+- GIVEN the baarn set and a launchpad page with a compact files list
+- THEN no line is drawn between the card title and the first file other than that file's own top rule
+- AND the first file's text starts 21.5px below the title
+
+### Requirement: Baarn sizes the compact files list's icon box to its icon
+
+The baarn set MUST size the icon box of each row of a compact files list on a launchpad page to 18px by 18px; no other set may change it.
+
+#### Scenario: Team files on LpDepartment
+- GIVEN the baarn set and a launchpad page with a compact files list
+- THEN each row's icon starts at the card's content edge (19px from the card's outer edge)
+- AND each row is 46px high (12px, a 21px line, 12px and the 1px rule)
+
+### Requirement: Baarn fills the people list initials in the light grey
+The baarn set MUST fill a launchpad people list's initials badge in the light grey (#F0F1F3) with the ink, also when the placement sets its own initials colours; no other set may change them.
+
+#### Scenario: Find a colleague on LpToday
+- GIVEN the baarn set and a people list placement with `--cn-people-list-initials-bg: var(--color-background-dark)`
+- THEN each initials badge is filled #F0F1F3 with ink text
+
+### Requirement: The baarn set draws an app tile as its launcher tiles
+The baarn set MUST draw an app tile on a launchpad dashboard with square corners and filling its grid cell, as a launcher
+tile in the same row.
+
+#### Scenario: The department page's team tiles
+- GIVEN the baarn set and a department dashboard with launcher tiles and app tiles in one row of 1 by 2 cells
+- WHEN the dashboard renders
+- THEN every tile in the row has the same width and height
+- AND every tile has radius 0
+
+### Requirement: The baarn set draws a people list's initials and status marks square
+The baarn set MUST draw a people list's initials badge and its status dot with radius 0.
+
+#### Scenario: The department page's colleagues
+- GIVEN the baarn set and a people widget in list layout with initials and a status dot
+- WHEN the widget renders
+- THEN the initials badge has radius 0
+- AND the status dot has radius 0
+
+### Requirement: Launchpad Headings Are Light And Blue
+With the `baarn` set the launchpad page title, section headings and card titles MUST be drawn at
+weight 300 in the set's primary blue, card titles on a 24px line, and launchpad cards MUST be
+square. No other set MAY change.
+
+#### Scenario: A card title
+@e2e exclude Unit: vitest tests/vitest/baarnTokenSet.spec.js (sets card titles light in the blue on the boards' 24px line)
+- GIVEN the `baarn` set
+- WHEN a launchpad page shows a card
+- THEN its title MUST be weight 300 in `--nldesign-color-primary`, at least 4.5:1 on the card
+
+#### Scenario: The page title and section headings
+@e2e exclude Unit: vitest tests/vitest/baarnTokenSet.spec.js (sets the page title and the section headings light in the blue)
+- GIVEN the `baarn` set
+- WHEN a launchpad page loads
+- THEN its title and section headings MUST be weight 300 in `--nldesign-color-primary`
+
+### Requirement: Baarn Tiles Take The Baarn Palette
+With the `baarn` set the eight launchpad tile colours (`--sc-primary`, `--sc-primary-deep`,
+`--sc-accent`, `--sc-accent-deep`, `--sc-work-ink`, `--sc-work-text`, `--sc-work-muted`,
+`--sc-work-field`) MUST resolve to baarn.nl's blue, deep blue, gold, gold ink, ink, slate,
+muted grey and field grey. No other set MAY change.
+
+#### Scenario: A tile in the accent colour
+@e2e exclude Unit: vitest tests/vitest/baarnTokenSet.spec.js (names the eight tile colours in the Baarn palette)
+- GIVEN the `baarn` set
+- WHEN a launchpad tile stores the colour `accent`
+- THEN it MUST draw in `--baarn-color-gold`, not the unthemed red
+
+### Requirement: Baarn draws the compact files list as board LpDepartment
+
+The baarn set MUST draw the names of a compact files list on a launchpad page in `--baarn-color-ink` and MUST set `--cn-files-row-padding-block: 12px` on it; no other set may set that variable.
+
+#### Scenario: Team files
+- GIVEN the baarn set and a launchpad page with a compact files list
+- THEN each file name is rgb(51, 51, 51) and each row has 12px above and below its text
