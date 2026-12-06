@@ -1859,6 +1859,7 @@
 	--thematiq-website-footer-one-ground: var(--nldesign-website-footer-one-ground);
 	--thematiq-website-header-one-ground: var(--nldesign-website-header-one-ground);
 	--thematiq-website-record-cards: var(--nldesign-website-record-cards);
+	--thematiq-website-record-trail-offset: var(--nldesign-website-record-trail-offset);
 	--thematiq-website-footer-text: var(--nldesign-website-footer-text);
 	--thematiq-website-main-padding-block-end: var(
 		--nldesign-website-main-padding-block-end

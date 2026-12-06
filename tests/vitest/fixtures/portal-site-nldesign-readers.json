@@ -139,6 +139,7 @@
 		"--nldesign-website-header-max-width",
 		"--nldesign-website-header-one-ground",
 		"--nldesign-website-record-cards",
+		"--nldesign-website-record-trail-offset",
 		"--nldesign-website-heading-2-line-height",
 		"--nldesign-website-hero-decoration-opacity",
 		"--nldesign-website-hero-search-label-font-size",
