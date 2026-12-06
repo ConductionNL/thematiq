@@ -1595,6 +1595,36 @@
 	 * blocks as white cards on the grey ground, as board kvk/PtStatus does
 	 * (portaliq record-cards). */
 	--nldesign-website-record-cards: on;
+	/* Mijn KVK case page, 'Zo is het gegaan' (board kvk/PtStatus): square
+	 * 32px step markers, done green with a white check, the current step
+	 * purple, a step to come white with a grey edge and a grey number; a 2px
+	 * connector, green under a done step; titles 16/500, 22px between steps. */
+	--denhaag-step-marker-size: 32px;
+	--denhaag-step-marker-border-radius: 0;
+	--denhaag-step-marker-border-width: 2px;
+	--denhaag-step-marker-font-size: 14px;
+	--denhaag-step-marker-font-weight: 700;
+	--denhaag-step-marker-icon-size: 18px;
+	--denhaag-step-marker-checked-background-color: #1e6b34;
+	--denhaag-step-marker-checked-border-color: #1e6b34;
+	--denhaag-step-marker-checked-color: #fff;
+	--denhaag-step-marker-current-background-color: #aa418c;
+	--denhaag-step-marker-current-border-color: #aa418c;
+	--denhaag-step-marker-current-color: #fff;
+	--denhaag-step-marker-not-checked-background-color: #fff;
+	--denhaag-step-marker-not-checked-border-color: #d9d9d9;
+	--denhaag-step-marker-not-checked-color: #757575;
+	--denhaag-step-marker-connector-outline-width: 1px;
+	--denhaag-step-marker-connector-checked-outline-color: #1e6b34;
+	--denhaag-step-marker-connector-not-checked-outline-color: #d9d9d9;
+	--denhaag-process-steps-step-distance: 22px;
+	--denhaag-process-steps-step-heading-font-size: 16px;
+	--denhaag-process-steps-step-heading-font-weight: 500;
+	--denhaag-process-steps-step-heading-checked-font-size: 16px;
+	--denhaag-process-steps-step-heading-checked-font-weight: 500;
+	--denhaag-process-steps-step-heading-current-font-size: 16px;
+	--denhaag-process-steps-step-heading-current-font-weight: 500;
+	--denhaag-process-steps-step-meta-date-font-size: 15px;
 	/* The brand column's button: 48 high without vertical padding, 500. */
 	--nldesign-website-footer-cta-min-height: 48px;
 	--nldesign-website-footer-cta-padding-block: 0px;
