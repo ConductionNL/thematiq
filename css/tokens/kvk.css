@@ -1392,7 +1392,13 @@
 	--nldesign-website-nav-padding-block: 15px;
 	--nldesign-website-nav-padding-inline: 16px;
 	--nldesign-website-nav-bar-bleed: max(0px, calc((100vw - 1212px) / 2));
-	--nldesign-website-nav-bar-min-width: calc(100% + 2 * var(--nldesign-website-nav-bar-bleed));
+	/* Measured 6 Dec (compdiff 20261206-0254): 100% is the menu column, only
+	 * as wide as its items (938 wide), so the bar takes the 1212px container
+	 * plus both bleeds: 1440 at 1440. */
+	--nldesign-website-nav-bar-min-width: max(
+		calc(100% + 2 * var(--nldesign-website-nav-bar-bleed)),
+		calc(min(100vw, 1212px) + 2 * var(--nldesign-website-nav-bar-bleed))
+	);
 	--nldesign-website-nav-first-padding-inline-start: 0px;
 	--nldesign-website-nav-current-text-color: #00526e;
 	/* Measured 5 Dec (kvk-PtStart): the utility line is 36px whatever its
