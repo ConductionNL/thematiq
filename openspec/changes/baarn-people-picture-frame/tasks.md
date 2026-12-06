@@ -1,4 +1,6 @@
 - [x] Baarn: people picture frame variables and 14px initials (launchpad only)
 - [x] Vitest guard
-- [ ] nextcloud-vue#3096 released, launchpad lock bump, demo seed `listAvatar: 'picture'` on New colleagues
+- [x] nextcloud-vue#3096 released, launchpad lock bump, demo seed `listAvatar: 'picture'` on New colleagues
+  - checked 6 Dec 2026 15:20Z: #3096 merged 07:27Z and published in @conduction/nextcloud-vue 2.312.0-dev.30 (07:47Z); launchpad development locks 2.312.0-dev.30; data/demo-seed/zuiddrecht-boards.json New colleagues (both dashboards) carries `listAvatar: 'picture'`.
 - [ ] Measure zuiddrecht style=baarn LpToday (New colleagues tile 48px, read as a picture)
+  - blocked: the restricted baarn token set must be licence-confirmed by an administrator before a sandbox can apply it (BLOCKED-EXTERNAL.md).
