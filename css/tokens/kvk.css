@@ -1397,6 +1397,14 @@
 	--nldesign-website-heading-2-font-size: 32px;
 	--nldesign-website-heading-2-line-height: 40px;
 	--nldesign-website-signin-button-color: #aa418c;
+	/* The signed-in Mijn KVK pages (boards kvk/PtHome, PtStatus, PtMessages,
+	 * PtCompany): content 24px inside the header container (x 138), buttons
+	 * square, 48 high, 24 inline padding, in the action colour. */
+	--nldesign-website-account-content-inset: 24px;
+	--nldesign-website-account-button-color: #aa418c;
+	--nldesign-website-account-button-radius: 0;
+	--nldesign-website-account-button-min-height: 48px;
+	--nldesign-website-account-button-padding-inline: 24px;
 	/* The footer (board kvk/PtFooter): columns 48px under the stripe, their
 	 * titles in the body face at 17px. */
 	--nldesign-website-footer-padding-block-start: 48px;
