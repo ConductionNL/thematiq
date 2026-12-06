@@ -1595,6 +1595,9 @@
 	 * blocks as white cards on the grey ground, as board kvk/PtStatus does
 	 * (portaliq record-cards). */
 	--nldesign-website-record-cards: on;
+	/* The case page's trail stands 24px under the header (board kvk/PtStatus),
+	 * in the own area's top padding (portaliq record-head-trail-and-foot). */
+	--nldesign-website-record-trail-offset: -24px;
 	/* Mijn KVK case page, 'Zo is het gegaan' (board kvk/PtStatus): square
 	 * 32px step markers, done green with a white check, the current step
 	 * purple, a step to come white with a grey edge and a grey number; a 2px
