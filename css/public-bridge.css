@@ -1443,14 +1443,6 @@
 	/* The start page blocks' measures (portaliq portal-start-page-blocks, board
 	   kvk/PtStart): band room, grid and stack gaps, tiles, note blocks, the
 	   sign-in card and the lead. The portal reads them by name; no fallback. */
-	--thematiq-website-band-padding-block-end: var(
-		--nldesign-website-band-padding-block-end
-	);
-	--thematiq-website-band-padding-block-start: var(
-		--nldesign-website-band-padding-block-start
-	);
-	--thematiq-website-block-padding: var(--nldesign-website-block-padding);
-	--thematiq-website-grid-gap: var(--nldesign-website-grid-gap);
 	--thematiq-website-heading-2-line-height: var(
 		--nldesign-website-heading-2-line-height
 	);
@@ -1463,7 +1455,6 @@
 	--thematiq-website-signin-button-radius: var(
 		--nldesign-website-signin-button-radius
 	);
-	--thematiq-website-signin-card-gap: var(--nldesign-website-signin-card-gap);
 	--thematiq-website-signin-heading-line-height: var(
 		--nldesign-website-signin-heading-line-height
 	);
@@ -1510,33 +1501,12 @@
 	--thematiq-website-utility-gap: var(--nldesign-website-utility-gap);
 	--thematiq-website-utility-height: var(--nldesign-website-utility-height);
 	--thematiq-website-utility-justify: var(--nldesign-website-utility-justify);
-	--thematiq-website-signin-card-padding: var(
-		--nldesign-website-signin-card-padding
-	);
 	--thematiq-website-signin-intro-font-size: var(
 		--nldesign-website-signin-intro-font-size
 	);
 	--thematiq-website-signin-intro-font-weight: var(
 		--nldesign-website-signin-intro-font-weight
 	);
-	--thematiq-website-signin-note-font-size: var(
-		--nldesign-website-signin-note-font-size
-	);
-	--thematiq-website-signin-note-font-weight: var(
-		--nldesign-website-signin-note-font-weight
-	);
-	--thematiq-website-signin-note-padding: var(
-		--nldesign-website-signin-note-padding
-	);
-	--thematiq-website-signin-note-rule-width: var(
-		--nldesign-website-signin-note-rule-width
-	);
-	--thematiq-website-stack-gap: var(--nldesign-website-stack-gap);
-	--thematiq-website-tile-border-radius: var(
-		--nldesign-website-tile-border-radius
-	);
-	--thematiq-website-tile-gap: var(--nldesign-website-tile-gap);
-	--thematiq-website-tile-padding: var(--nldesign-website-tile-padding);
 	/* The overview tiles that say what they do (portaliq cta-tile-text, board
 	   kvk/PtHome "Wat wil je regelen"). The portal reads them by name. */
 	--thematiq-website-quick-tile-align: var(
@@ -1598,6 +1568,343 @@
 	);
 	--thematiq-website-quick-tile-text-gap: var(
 		--nldesign-website-quick-tile-text-gap
+	);
+	/* Mijn KVK, the signed-in pages, and the portal's rhythm, header and
+	   footer (boards kvk/PtHome, kvk/PtMessages, kvk/PtCompany, kvk/PtStart).
+	   KVK names them and only the portal reads them: css/site-theme.css and
+	   the Mijn components (CaseCard, TasksBlock, MijnHome, GreetingBlock,
+	   CasesBlock, QuickTiles). */
+	--thematiq-website-account-aside-gap: var(
+		--nldesign-website-account-aside-gap
+	);
+	--thematiq-website-account-aside-tint: var(
+		--nldesign-website-account-aside-tint
+	);
+	--thematiq-website-account-aside-tint-border-width: var(
+		--nldesign-website-account-aside-tint-border-width
+	);
+	--thematiq-website-account-aside-title-font-size: var(
+		--nldesign-website-account-aside-title-font-size
+	);
+	--thematiq-website-account-aside-title-line-height: var(
+		--nldesign-website-account-aside-title-line-height
+	);
+	--thematiq-website-account-button-border-width: var(
+		--nldesign-website-account-button-border-width
+	);
+	--thematiq-website-account-button-color: var(
+		--nldesign-website-account-button-color
+	);
+	--thematiq-website-account-button-font-weight: var(
+		--nldesign-website-account-button-font-weight
+	);
+	--thematiq-website-account-button-min-height: var(
+		--nldesign-website-account-button-min-height
+	);
+	--thematiq-website-account-button-padding-block: var(
+		--nldesign-website-account-button-padding-block
+	);
+	--thematiq-website-account-button-padding-inline: var(
+		--nldesign-website-account-button-padding-inline
+	);
+	--thematiq-website-account-button-plain: var(
+		--nldesign-website-account-button-plain
+	);
+	--thematiq-website-account-button-radius: var(
+		--nldesign-website-account-button-radius
+	);
+	--thematiq-website-account-case-segment-current-color: var(
+		--nldesign-website-account-case-segment-current-color
+	);
+	--thematiq-website-account-case-segment-done-color: var(
+		--nldesign-website-account-case-segment-done-color
+	);
+	--thematiq-website-account-case-segment-gap: var(
+		--nldesign-website-account-case-segment-gap
+	);
+	--thematiq-website-account-case-segment-height: var(
+		--nldesign-website-account-case-segment-height
+	);
+	--thematiq-website-account-case-segment-todo-color: var(
+		--nldesign-website-account-case-segment-todo-color
+	);
+	--thematiq-website-account-case-segment-turn-color: var(
+		--nldesign-website-account-case-segment-turn-color
+	);
+	--thematiq-website-account-case-tile-gap: var(
+		--nldesign-website-account-case-tile-gap
+	);
+	--thematiq-website-account-case-tile-min-height: var(
+		--nldesign-website-account-case-tile-min-height
+	);
+	--thematiq-website-account-case-tile-padding: var(
+		--nldesign-website-account-case-tile-padding
+	);
+	--thematiq-website-account-case-tile-step-font-weight: var(
+		--nldesign-website-account-case-tile-step-font-weight
+	);
+	--thematiq-website-account-case-tile-title-font-size: var(
+		--nldesign-website-account-case-tile-title-font-size
+	);
+	--thematiq-website-account-case-tile-title-font-weight: var(
+		--nldesign-website-account-case-tile-title-font-weight
+	);
+	--thematiq-website-account-case-tiles-gap: var(
+		--nldesign-website-account-case-tiles-gap
+	);
+	--thematiq-website-account-check-intro-gap: var(
+		--nldesign-website-account-check-intro-gap
+	);
+	--thematiq-website-account-check-title-font-size: var(
+		--nldesign-website-account-check-title-font-size
+	);
+	--thematiq-website-account-check-title-line-height: var(
+		--nldesign-website-account-check-title-line-height
+	);
+	--thematiq-website-account-closing-gap: var(
+		--nldesign-website-account-closing-gap
+	);
+	--thematiq-website-account-content-inset: var(
+		--nldesign-website-account-content-inset
+	);
+	--thematiq-website-account-content-padding-block-start: var(
+		--nldesign-website-account-content-padding-block-start
+	);
+	--thematiq-website-account-greeting-gap: var(
+		--nldesign-website-account-greeting-gap
+	);
+	--thematiq-website-account-greeting-line-font-size: var(
+		--nldesign-website-account-greeting-line-font-size
+	);
+	--thematiq-website-account-greeting-line-height: var(
+		--nldesign-website-account-greeting-line-height
+	);
+	--thematiq-website-account-greeting-line-line-height: var(
+		--nldesign-website-account-greeting-line-line-height
+	);
+	--thematiq-website-account-greeting-organisation-background: var(
+		--nldesign-website-account-greeting-organisation-background
+	);
+	--thematiq-website-account-greeting-organisation-border-color: var(
+		--nldesign-website-account-greeting-organisation-border-color
+	);
+	--thematiq-website-account-greeting-organisation-color: var(
+		--nldesign-website-account-greeting-organisation-color
+	);
+	--thematiq-website-account-greeting-organisation-font-size: var(
+		--nldesign-website-account-greeting-organisation-font-size
+	);
+	--thematiq-website-account-greeting-organisation-height: var(
+		--nldesign-website-account-greeting-organisation-height
+	);
+	--thematiq-website-account-greeting-organisation-icon-color: var(
+		--nldesign-website-account-greeting-organisation-icon-color
+	);
+	--thematiq-website-account-greeting-strong-font-weight: var(
+		--nldesign-website-account-greeting-strong-font-weight
+	);
+	--thematiq-website-account-greeting-text-max-width: var(
+		--nldesign-website-account-greeting-text-max-width
+	);
+	--thematiq-website-account-ground: var(--nldesign-website-account-ground);
+	--thematiq-website-account-ground-color: var(
+		--nldesign-website-account-ground-color
+	);
+	--thematiq-website-account-panel-background: var(
+		--nldesign-website-account-panel-background
+	);
+	--thematiq-website-account-panel-border-color: var(
+		--nldesign-website-account-panel-border-color
+	);
+	--thematiq-website-account-panel-border-width: var(
+		--nldesign-website-account-panel-border-width
+	);
+	--thematiq-website-account-panel-padding: var(
+		--nldesign-website-account-panel-padding
+	);
+	--thematiq-website-account-panel-radius: var(
+		--nldesign-website-account-panel-radius
+	);
+	--thematiq-website-account-signin-inset: var(
+		--nldesign-website-account-signin-inset
+	);
+	--thematiq-website-account-signin-padding-block-start: var(
+		--nldesign-website-account-signin-padding-block-start
+	);
+	--thematiq-website-account-task-badge-font-size: var(
+		--nldesign-website-account-task-badge-font-size
+	);
+	--thematiq-website-account-task-badge-font-weight: var(
+		--nldesign-website-account-task-badge-font-weight
+	);
+	--thematiq-website-account-task-badge-info-background: var(
+		--nldesign-website-account-task-badge-info-background
+	);
+	--thematiq-website-account-task-badge-info-color: var(
+		--nldesign-website-account-task-badge-info-color
+	);
+	--thematiq-website-account-task-badge-line-height: var(
+		--nldesign-website-account-task-badge-line-height
+	);
+	--thematiq-website-account-task-badge-padding: var(
+		--nldesign-website-account-task-badge-padding
+	);
+	--thematiq-website-account-task-badge-success-background: var(
+		--nldesign-website-account-task-badge-success-background
+	);
+	--thematiq-website-account-task-badge-success-color: var(
+		--nldesign-website-account-task-badge-success-color
+	);
+	--thematiq-website-account-task-badge-warning-background: var(
+		--nldesign-website-account-task-badge-warning-background
+	);
+	--thematiq-website-account-task-badge-warning-color: var(
+		--nldesign-website-account-task-badge-warning-color
+	);
+	--thematiq-website-account-task-body-font-size: var(
+		--nldesign-website-account-task-body-font-size
+	);
+	--thematiq-website-account-task-body-font-weight: var(
+		--nldesign-website-account-task-body-font-weight
+	);
+	--thematiq-website-account-task-body-line-height: var(
+		--nldesign-website-account-task-body-line-height
+	);
+	--thematiq-website-account-task-button-min-height: var(
+		--nldesign-website-account-task-button-min-height
+	);
+	--thematiq-website-account-task-date-day-font-family: var(
+		--nldesign-website-account-task-date-day-font-family
+	);
+	--thematiq-website-account-task-date-day-font-size: var(
+		--nldesign-website-account-task-date-day-font-size
+	);
+	--thematiq-website-account-task-date-day-line-height: var(
+		--nldesign-website-account-task-date-day-line-height
+	);
+	--thematiq-website-account-task-date-height: var(
+		--nldesign-website-account-task-date-height
+	);
+	--thematiq-website-account-task-date-month-color: var(
+		--nldesign-website-account-task-date-month-color
+	);
+	--thematiq-website-account-task-date-month-gap: var(
+		--nldesign-website-account-task-date-month-gap
+	);
+	--thematiq-website-account-task-date-month-opacity: var(
+		--nldesign-website-account-task-date-month-opacity
+	);
+	--thematiq-website-account-task-date-size: var(
+		--nldesign-website-account-task-date-size
+	);
+	--thematiq-website-account-task-divider-color: var(
+		--nldesign-website-account-task-divider-color
+	);
+	--thematiq-website-account-task-first-row-padding-start: var(
+		--nldesign-website-account-task-first-row-padding-start
+	);
+	--thematiq-website-account-task-meta-color: var(
+		--nldesign-website-account-task-meta-color
+	);
+	--thematiq-website-account-task-meta-font-weight: var(
+		--nldesign-website-account-task-meta-font-weight
+	);
+	--thematiq-website-account-task-meta-opacity: var(
+		--nldesign-website-account-task-meta-opacity
+	);
+	--thematiq-website-account-task-panel-padding-block: var(
+		--nldesign-website-account-task-panel-padding-block
+	);
+	--thematiq-website-account-task-row-gap: var(
+		--nldesign-website-account-task-row-gap
+	);
+	--thematiq-website-account-task-row-padding-block: var(
+		--nldesign-website-account-task-row-padding-block
+	);
+	--thematiq-website-account-task-text-gap: var(
+		--nldesign-website-account-task-text-gap
+	);
+	--thematiq-website-account-task-title-font-size: var(
+		--nldesign-website-account-task-title-font-size
+	);
+	--thematiq-website-account-task-title-font-weight: var(
+		--nldesign-website-account-task-title-font-weight
+	);
+	--thematiq-website-account-title-line-height: var(
+		--nldesign-website-account-title-line-height
+	);
+	--thematiq-website-band-full-bleed: var(
+		--nldesign-website-band-full-bleed
+	);
+	--thematiq-website-block-button-height: var(
+		--nldesign-website-block-button-height
+	);
+	--thematiq-website-footer-contact-font-size: var(
+		--nldesign-website-footer-contact-font-size
+	);
+	--thematiq-website-footer-contact-font-weight: var(
+		--nldesign-website-footer-contact-font-weight
+	);
+	--thematiq-website-footer-cta-font-weight: var(
+		--nldesign-website-footer-cta-font-weight
+	);
+	--thematiq-website-footer-cta-min-height: var(
+		--nldesign-website-footer-cta-min-height
+	);
+	--thematiq-website-footer-cta-padding-block: var(
+		--nldesign-website-footer-cta-padding-block
+	);
+	--thematiq-website-footer-description-font-weight: var(
+		--nldesign-website-footer-description-font-weight
+	);
+	--thematiq-website-footer-legal-font-weight: var(
+		--nldesign-website-footer-legal-font-weight
+	);
+	--thematiq-website-footer-legal-gutter: var(
+		--nldesign-website-footer-legal-gutter
+	);
+	--thematiq-website-footer-link-font-size: var(
+		--nldesign-website-footer-link-font-size
+	);
+	--thematiq-website-footer-name-size: var(
+		--nldesign-website-footer-name-size
+	);
+	--thematiq-website-footer-one-ground: var(
+		--nldesign-website-footer-one-ground
+	);
+	--thematiq-website-footer-text: var(--nldesign-website-footer-text);
+	--thematiq-website-main-padding-block-end: var(
+		--nldesign-website-main-padding-block-end
+	);
+	--thematiq-website-nav-bar-bleed: var(--nldesign-website-nav-bar-bleed);
+	--thematiq-website-nav-bar-min-width: var(
+		--nldesign-website-nav-bar-min-width
+	);
+	--thematiq-website-nav-current-bar-size: var(
+		--nldesign-website-nav-current-bar-size
+	);
+	--thematiq-website-nav-current-shadow: var(
+		--nldesign-website-nav-current-shadow
+	);
+	--thematiq-website-nav-gap: var(--nldesign-website-nav-gap);
+	--thematiq-website-nav-item-display: var(
+		--nldesign-website-nav-item-display
+	);
+	--thematiq-website-nav-item-height: var(
+		--nldesign-website-nav-item-height
+	);
+	--thematiq-website-nav-padding-inline: var(
+		--nldesign-website-nav-padding-inline
+	);
+	--thematiq-website-quick-tile-label-font-family: var(
+		--nldesign-website-quick-tile-label-font-family
+	);
+	--thematiq-website-row-gap: var(--nldesign-website-row-gap);
+	--thematiq-website-row-gap-after-band: var(
+		--nldesign-website-row-gap-after-band
+	);
+	--thematiq-website-signin-button-font-weight: var(
+		--nldesign-website-signin-button-font-weight
 	);
 	--thematiq-color-border-strong: var(--nldesign-color-border-strong);
 	--thematiq-emblem-url: var(--nldesign-emblem-url);
