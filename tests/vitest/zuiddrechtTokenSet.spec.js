@@ -614,6 +614,23 @@ describe('zuiddrecht: square surfaces (every demo style, 5 Dec 2026)', () => {
 		expect(found).not.toHaveProperty('--border-radius-container-large')
 		expect(found).not.toHaveProperty('--border-radius-element')
 	})
+
+	// Measured live 6 Dec 2026: the cards stayed 12px, because the NL Design
+	// theme sets --border-radius-large on `body[data-themes]` from the token and
+	// the board look declares its card radius on `.cn-look-board`.
+	it('reaches the cards past the NL Design theme and the board look', () => {
+		const bySelector = {}
+		postcss.parse(read('css/token-overrides/zuiddrecht.css')).walkRules((rule) => {
+			rule.walkDecls((decl) => {
+				bySelector[rule.selector] = { ...(bySelector[rule.selector] || {}), [decl.prop]: decl.important ? `${decl.value} !important` : decl.value }
+			})
+		})
+		expect(bySelector.body['--nldesign-border-radius-large']).toBe('0px')
+		expect(bySelector['body .cn-look-board']).toEqual({ '--cn-board-card-radius': '0px' })
+		expect(bySelector['body .cn-dialog-board']).toEqual({ '--cn-board-card-radius': '12px' })
+		const banner = Object.keys(bySelector).find((sel) => sel.includes('.launchpad-widget--banner'))
+		expect(bySelector[banner]).toEqual({ 'border-radius': '0 !important' })
+	})
 })
 
 describe('zuiddrecht: an app tile is a tile like its launcher tiles (board LpDepartment)', () => {
