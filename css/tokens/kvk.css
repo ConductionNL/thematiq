@@ -1506,6 +1506,26 @@
 	--nldesign-website-account-button-plain: on;
 	--nldesign-website-account-button-border-width: 2px;
 	--nldesign-website-account-button-font-weight: 500;
+	/* "Waar staan je zaken" (board kvk/PtHome .k-case, .k-seg): tiles 20
+	 * apart, padding 20, at least 196 high, 12 between parts; title 18/500;
+	 * the step label 500; six-pixel segments 4 apart, done #1e6b34, the
+	 * current step petrol, the entrepreneur's turn #aa418c, to do #d9d9d9;
+	 * "Afgerond" #1e6b34 on #e7f4ea. */
+	--nldesign-website-account-case-tiles-gap: 20px;
+	--nldesign-website-account-case-tile-padding: 20px;
+	--nldesign-website-account-case-tile-min-height: 196px;
+	--nldesign-website-account-case-tile-gap: 12px;
+	--nldesign-website-account-case-tile-title-font-size: 18px;
+	--nldesign-website-account-case-tile-title-font-weight: 500;
+	--nldesign-website-account-case-tile-step-font-weight: 500;
+	--nldesign-website-account-case-segment-gap: 4px;
+	--nldesign-website-account-case-segment-height: 6px;
+	--nldesign-website-account-case-segment-done-color: #1e6b34;
+	--nldesign-website-account-case-segment-current-color: #00526e;
+	--nldesign-website-account-case-segment-turn-color: #aa418c;
+	--nldesign-website-account-case-segment-todo-color: #d9d9d9;
+	--nldesign-website-account-task-badge-success-color: #1e6b34;
+	--nldesign-website-account-task-badge-success-background: #e7f4ea;
 	/* The footer (board kvk/PtFooter): columns 48px under the stripe, their
 	 * titles in the body face at 17px. */
 	--nldesign-website-footer-padding-block-start: 48px;
