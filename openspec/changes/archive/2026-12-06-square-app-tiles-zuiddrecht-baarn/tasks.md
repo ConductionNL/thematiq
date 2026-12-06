@@ -1,0 +1,4 @@
+- [x] Zuiddrecht and baarn: `--cn-app-tile-radius: 0px`; an app tile on a launchpad widget fills its cell
+- [x] Baarn: `--sc-work-text` is the ink #333, as the board's baarn palette
+- [x] Vitest guards
+- [x] Measure zuiddrecht style=baarn LpDepartment (tiles h 120, radius 0, Files 51) (live-1, 6 Dec 2026: five team tiles 100.7 x 120, radius 0, the Files app tile rgb(51, 51, 51); tile colours as the board by position)

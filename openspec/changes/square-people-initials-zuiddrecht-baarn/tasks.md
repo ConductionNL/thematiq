@@ -1,3 +1,0 @@
-- [x] Zuiddrecht and baarn: people list initials and status dot radius 0
-- [x] Vitest guards
-- [ ] Measure zuiddrecht style=baarn LpDepartment and LpToday
