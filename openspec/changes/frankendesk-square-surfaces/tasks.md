@@ -1,3 +1,0 @@
-- [x] Frankendesk set: surface, tab, widget, detail header and board card radii 0; Nextcloud card and container radius 0
-- [x] Vitest guard (dialogs and controls untouched)
-- [ ] Measure frankendesk DqCase / LpToday / LpTeamLead / DqCases (lane FD3)

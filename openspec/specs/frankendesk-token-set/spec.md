@@ -865,3 +865,104 @@ These are recorded, not required, and belong to other capabilities or need a dec
 - The parent's status colours no longer match the ramp's status steps (see the first requirement).
 - No public portal links the dark variant yet (portaliq `templates/site.php` explains why), so the
   dark values of the portal layer are reached only by a consumer that reads the tokens directly.
+
+### Requirement: The frankendesk set draws a bordered next action in its host's colour
+The frankendesk set MUST draw the words of a table's bordered next-action button in `--cn-next-action-color`, falling
+back to the set's link blue, the same colour as its edge.
+
+#### Scenario: Voorrang geven
+- GIVEN the frankendesk set and the Launchpad team lead Termijnen table with `--cn-next-action-color` set
+- WHEN a bordered next-action button renders
+- THEN its label is drawn in that colour, not La Suite's violet
+
+### Requirement: The frankendesk start page puts the first row on the head's 8px
+The frankendesk set MUST place the first row of a start page news list and bar list 8px under the card head on a
+single 1px rule, and MUST draw a warning greeting figure in the set's warning colour.
+
+#### Scenario: The team lead's news card
+- GIVEN the frankendesk set and a start page with a one-column news card
+- WHEN the page renders
+- THEN one rule runs under the head and the first news row starts 11px below it
+
+#### Scenario: A warning figure on the greeting band
+- GIVEN a greeting figure whose caption asks for the warning colour
+- WHEN the page renders
+- THEN it is drawn in #b34000
+
+### Requirement: The frankendesk start page column is 32px in from its 1280px edge
+The frankendesk set MUST pad the Launchpad container 24px on each side from 641px up, so with the 8px item margin the
+cards start 32px into the 1280px column, as boards LpToday and LpTeamLead draw them.
+
+#### Scenario: A 1440px window
+- GIVEN the frankendesk set and a Launchpad start page in a 1440px window
+- WHEN the grid renders
+- THEN the first card starts at x 112 and the row is 1216px wide
+
+### Requirement: The frankendesk set draws every surface square
+The frankendesk set MUST draw cards, panels, containers and tab panels with radius 0, and MUST leave the control
+radius of buttons and fields and the radius of dialogs as they are.
+
+#### Scenario: The case page's next step card
+- GIVEN the frankendesk set and a Dossiq case page with a "Wat nu?" card
+- WHEN the page renders
+- THEN the card and its left accent have square corners
+- AND the "Volgende stap" button keeps the set's control radius
+
+### Requirement: The frankendesk case page's secondary header button has blue words
+The frankendesk set MUST draw the words of a board-look detail header's secondary button in the set's link blue,
+the same colour as its edge.
+
+#### Scenario: Aanvulling vragen
+- GIVEN the frankendesk set and a Dossiq case page in the board look
+- WHEN a secondary header button renders
+- THEN its label is drawn in #000091, as its border
+
+### Requirement: The frankendesk case page titles its side cards as cards
+The frankendesk set MUST draw the board-look detail page's side column 360px wide and MUST draw its card titles in
+the set's ink colour.
+
+#### Scenario: The Termijn card on a case
+- GIVEN the frankendesk set and a Dossiq case page with a side column
+- WHEN the page renders
+- THEN the side column is 360px wide
+- AND the "Termijn" title is drawn in #161616
+
+### Requirement: The frankendesk case page draws its stage strip as the board
+The frankendesk set MUST draw the board-look stages bars 6px high and square, a done step green, the current step in
+the link blue and an open step in the line grey, with no gap between steps and 12px right padding per step, and the
+step name in 14px weight 500, in the ink for done and current steps and the muted grey for open ones.
+
+#### Scenario: A case at its second step
+- GIVEN the frankendesk set and a Dossiq case page in the board look at step 2
+- WHEN the stage strip renders
+- THEN step 1's bar is green, step 2's blue and the later steps grey, all square
+- AND the names of steps 1 and 2 are #161616 weight 500, the later ones #666666
+
+### Requirement: The frankendesk case page draws the case name in the ink
+The frankendesk set MUST draw the board-look detail page's title in the set's ink colour on a 36px line, and the line
+under it in weight 400.
+
+#### Scenario: The name of a case
+- GIVEN the frankendesk set and a Dossiq case page
+- WHEN the page renders
+- THEN the case name is drawn in #161616 with a 36px line height
+- AND the header line under it is drawn in weight 400
+
+### Requirement: The frankendesk case page draws the case type as a grey chip
+The frankendesk set MUST draw the board-look detail header's type pill in the set's chip grey (#e5e5e5) with the chip
+text (#3a3a3a), 12px weight 500, 22px high.
+
+#### Scenario: The case type above a case
+- GIVEN the frankendesk set and a Dossiq case page in the board look
+- WHEN the header renders the case type pill
+- THEN it is a 22px grey chip with 12px weight 500 text in #3a3a3a
+
+### Requirement: The frankendesk next-step card is square
+The frankendesk set MUST draw the next-step ("Wat nu?") card with radius 0 in every look, so its accent edge stays
+straight.
+
+#### Scenario: The next step on a case page
+- GIVEN the frankendesk set and a Dossiq case page in the board look
+- WHEN the "Wat nu?" card renders
+- THEN its corners are square
+- AND its inset accent edge runs straight from top to bottom
