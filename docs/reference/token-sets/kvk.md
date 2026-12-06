@@ -2,7 +2,7 @@
 
 # KVK
 
-Token set `kvk`: 1488 declared by this set, 122 from the defaults layer.
+Token set `kvk`: 1489 declared by this set, 122 from the defaults layer.
 
 Contrast: primary text on primary 8.63:1, primary on background 7.51:1 (pass).
 
@@ -1163,6 +1163,7 @@ Every value in this set is KVK's own, verbatim from `@nl-design-system-community
 | `--nldesign-website-band-padding-block-end` | `56px` | | this set | |
 | `--nldesign-website-band-padding-block-start` | `48px` | | this set | |
 | `--nldesign-website-block-button-height` | `48px` | | this set | |
+| `--nldesign-website-block-button-outlined-height` | `44px` | | this set | |
 | `--nldesign-website-block-padding` | `28px` | | this set | |
 | `--nldesign-website-border-radius` | `0` | | this set | |
 | `--nldesign-website-border-radius-large` | `0` | | this set | |
