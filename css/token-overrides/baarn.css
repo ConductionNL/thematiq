@@ -98,9 +98,13 @@
 /* The plus itself: a header text rule with !important at two ids of
    strength kept it in the body grey after #2883 (run 47320450888 measured
    rgb(51, 51, 51)), so the colour goes on at that strength, as
-   rijkshuisstijl.css and kvk.css colour their buttons, and onto the svg. */
+   rijkshuisstijl.css and kvk.css colour their buttons, and onto the svg.
+   The svg's path too: theme.css colours `#header *` with !important, so the
+   path kept the header grey and its currentColor stroke drew the plus in it
+   (live 5 Dec, path rgb(51, 51, 51) under a blue svg). */
 :root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__button,
-:root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__button svg {
+:root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__button svg,
+:root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__button svg * {
 	color: var(--nldesign-color-primary-light-text) !important;
 }
 
@@ -115,8 +119,11 @@
                      at regular weight)
      a caption       12px semibold capitals, 0.06em apart, in the muted grey,
                      10px into the column
-     an entry        42px, square, 10px in, a 20px icon 12px from a 15px
-                     medium label; the footer entries 40px and regular
+     an entry        34px, square, 10px in, a 20px icon 12px from a 14px
+                     medium label (the shell canon's row: decision 5 Dec
+                     11:10Z, nav rows 34px in every app, board DqSidebar
+                     redrawn in design-system#1378); the footer entries
+                     40px and regular
      the one you     the soft style's pale gold wash with its label and icon
      are on          in the arms' deep gold, semibold
      a count         a 22px square of the gold with ink figures
@@ -264,7 +271,11 @@ body:not(#body-login) {
 	margin-top: 0;
 }
 
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-caption__name {
+/* :root strength: workplace-layout.css (the shared shell, REQ-TQSS-001)
+   colours the caption in --color-text-maxcontrast with !important at the same
+   specificity and loads after this file, so the board's grey lost (live
+   5 Dec: rgb(89, 89, 89) where the board draws #6F6F6F). */
+:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-caption__name {
 	--nldesign-color-on-surface: var(--nldesign-color-text-muted);
 
 	overflow: hidden;
@@ -284,11 +295,11 @@ body:not(#body-login) {
 	line-height: 16px !important;
 }
 
-/* An entry: 42px, square, 15px medium. */
+/* An entry: 34px, square, 14px medium. */
 :is(#content, #content-vue)
 	#app-navigation-vue
 	:is(.app-navigation-entry, .app-navigation-entry-link) {
-	min-height: 42px;
+	min-height: 34px;
 	border-radius: 0 !important;
 }
 
@@ -296,14 +307,15 @@ body:not(#body-login) {
    above loses to it on the live page (run 47306100264 measured 34px rows at
    400). As rijkshuisstijl.css does, the height is set on the row itself with
    :root strength, and the medium weight on the row's wrapper, so the label
-   and the measured row agree. The footer rows keep their own 40px below. */
+   and the measured row agree. The footer rows keep their own 40px below.
+   34px since 5 Dec (the shell canon's row, decision 11:10Z). */
 :root
 	:is(#content, #content-vue)
 	#app-navigation-vue
 	:is(.app-navigation-list, .app-navigation__body)
 	:is(.app-navigation-entry, .app-navigation-entry-link) {
-	height: 42px !important;
-	min-height: 42px !important;
+	height: 34px !important;
+	min-height: 34px !important;
 }
 
 :root
@@ -311,7 +323,7 @@ body:not(#body-login) {
 	#app-navigation-vue
 	:is(.app-navigation-list, .app-navigation__body)
 	.app-navigation-entry-wrapper {
-	min-height: 42px;
+	min-height: 34px;
 	border-radius: 0 !important;
 	font-weight: 500;
 }
@@ -335,7 +347,7 @@ body:not(#body-login) {
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-link {
 	gap: 12px;
 	padding-inline: 10px 0 !important;
-	font-size: 15px !important;
+	font-size: 14px !important;
 	font-weight: 500;
 }
 
@@ -353,9 +365,9 @@ body:not(#body-login) {
 
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
 	padding: 0;
-	font-size: 15px !important;
+	font-size: 14px !important;
 	font-weight: inherit;
-	line-height: 42px;
+	line-height: 34px;
 }
 
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__utils {
@@ -430,11 +442,14 @@ body:not(#body-login) {
 	font-weight: 400;
 }
 
+/* The footer labels stay 15px (board DqSidebar's Advanced and Help and
+   guidance), above the 14px of the rows. */
 :root
 	:is(#content, #content-vue)
 	#app-navigation-vue
 	.cn-app-nav__footer-list
 	:is(.app-navigation-entry-link, .app-navigation-entry__name) {
+	font-size: 15px !important;
 	font-weight: 400;
 }
 
@@ -649,9 +664,11 @@ body:not(#body-login) {
 
 /* Today's "More" is a button like every Baarn button, at 400 (the set's
    --nldesign-component-button-font-weight); the board look's toolbar handed
-   it 600 (run 47494320388). */
+   it 600 (run 47494320388). NcButton draws its label in .button-vue__text at
+   var(--font-weight-element, bold), so the trigger sets that too. */
 :root #launchpad-app .lp-more-menu__trigger {
 	--nldesign-component-button-font-weight: 400 !important;
+	--font-weight-element: 400 !important;
 	font-weight: 400 !important;
 }
 
