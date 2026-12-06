@@ -1409,6 +1409,16 @@
 	 * than the shell's own padding) and the greeting is 36/43.2. */
 	--nldesign-website-account-content-padding-block-start: 24px;
 	--nldesign-website-account-greeting-line-height: 43.2px;
+	/* Board kvk/PtHome's closing row: "Klopt je inschrijving nog?" (762.7)
+	 * beside the side column (381.3) at gap 20; panels white, square, 1px
+	 * #d9d9d9, padding 24; "Zo herken je KVK" on the petrol tint. */
+	--nldesign-website-account-closing-gap: 20px;
+	--nldesign-website-account-panel-padding: 24px;
+	--nldesign-website-account-panel-border-width: 1px;
+	--nldesign-website-account-panel-border-color: #d9d9d9;
+	--nldesign-website-account-panel-radius: 0;
+	--nldesign-website-account-panel-background: #fff;
+	--nldesign-website-account-aside-tint: #e6f2f5;
 	/* The footer (board kvk/PtFooter): columns 48px under the stripe, their
 	 * titles in the body face at 17px. */
 	--nldesign-website-footer-padding-block-start: 48px;
