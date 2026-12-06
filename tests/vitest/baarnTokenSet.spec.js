@@ -614,6 +614,11 @@ describe('baarn: the Today page of the LpToday board', () => {
 		expect(section).toMatch(/\.launchpad-widget--banner \.cn-header-widget \{\s*background-color:\s*var\(--baarn-color-blue-deep\) !important;\s*background-image:\s*none !important;/)
 	})
 
+	it('draws the weather sun in the board amber without touching the warning colour', () => {
+		expect(section).toMatch(/:root #launchpad-app \{\s*--lp-weather-icon-color:\s*#e0a030;\s*\}/)
+		expect(OVERRIDES).not.toMatch(/--color-warning:/)
+	})
+
 	it('draws the birthday day chips square, today in the light blue', () => {
 		expect(OVERRIDES).toMatch(/#launchpad-app \.cn-people-widget \{\s*--cn-people-day-radius:\s*0;\s*--cn-people-day-bg:\s*var\(--nl-color-grey-light\);\s*--cn-people-day-fg:\s*var\(--baarn-color-ink\);\s*--cn-people-day-today-bg:\s*var\(--baarn-color-blue-light\);\s*--cn-people-day-today-fg:\s*var\(--baarn-color-blue-deep\);/)
 	})

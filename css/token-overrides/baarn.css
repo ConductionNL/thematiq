@@ -665,6 +665,17 @@ body:not(#body-login) {
 	font-weight: 300 !important;
 }
 
+/* Today's weather card in its row layout (launchpad weather-row-layout,
+   `content.layout: "row"`): the board draws the condition icon as its amber
+   sun #E0A030 in every set. Launchpad colours it with the set's warning
+   colour, which baarn darkens to the deep gold #7A4F00 for text contrast, so
+   the sun drew brown (live-launchpad-1, 5 Dec 2026: rgb(122, 79, 0) against
+   the board's #E0A030). The icon is decorative: the condition is written
+   beside it. */
+:root #launchpad-app {
+	--lp-weather-icon-color: #e0a030;
+}
+
 /* 8. THE TILE COLOURS (board LpDepartment with ds=baarn, measured 4 Dec 2026
    in workspace-demo run 47335266243). A launchpad tile takes one of eight
    theme colours (--sc-*); no set named them, so Baarn's tiles drew the
