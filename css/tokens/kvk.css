@@ -1240,8 +1240,10 @@
 	--conduction-logo-header-inline-size: 96px;
 	--conduction-logo-header-block-size: 50px;
 	--conduction-logo-header-background-image: var(--nldesign-logo-url, none);
-	--conduction-logo-footer-inline-size: 96px;
-	--conduction-logo-footer-block-size: 50px;
+	/* The footer logo is drawn at the board's 116x32 (kvk/PtFooter); the
+	 * header keeps 96x50. */
+	--conduction-logo-footer-inline-size: var(--nldesign-website-footer-logo-width, 116px);
+	--conduction-logo-footer-block-size: var(--nldesign-website-footer-logo-height, 32px);
 	--conduction-logo-footer-background-image: var(--nldesign-logo-inverse-url, var(--nldesign-logo-url, none));
 	--conduction-logo-navbar-inline-size: 96px;
 	--conduction-logo-navbar-block-size: 50px;
