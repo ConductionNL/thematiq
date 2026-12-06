@@ -1,0 +1,6 @@
+- [x] Baarn: launchpad record list badges square, 20px, 12px 600, 8px pad, work in progress in the light blue
+- [x] Baarn: the attention card's app tag square in the light grey
+- [x] Baarn: the More button's label at 400
+- [x] Vitest guards
+- [x] Measure zuiddrecht style=baarn LpToday (badges radius 0, More 400)
+  - MEASURED live 5 Dec (live-launchpad-1), NC 34.0.6 + PG16, php -S, APCu; launchpad development 274e1974, OpenRegister main ef3df330, thematiq this branch; `launchpad:demo:load --seed zuiddrecht-boards`, baarn applied as workspace-demo apply_style (set confirmed on the sandbox, logo, logoheader, name, rename Zuiddrecht=Baarn, menu pinned []); compdiff design-system 2dd8079 with workspace-demo `zuiddrecht-baarn.tsv` (pieter / marieke at 1920 / 1440): LpToday More button 85x40, label 14px 400, radius 0, border 1px rgb(135,135,135) (board equal); "Announcement" badge radius 0, 13px 600 on rgb(232,242,249) / rgb(21,98,153) (board equal; pad 8 vs 10, not flagged). The record list badges and the attention card app tag are not on the sandbox (no dossiq): sandbox. LpToday high/medium 19/2.

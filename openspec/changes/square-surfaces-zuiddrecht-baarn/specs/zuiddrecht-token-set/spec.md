@@ -10,3 +10,13 @@ buttons and fields and the radius of dialogs as they are.
 - THEN every card, widget and tab panel has square corners
 - AND buttons and fields keep the set's control radius
 - AND a dialog keeps its own radius
+
+#### Scenario: A card in the board look
+- GIVEN the zuiddrecht set and launchpad's notice card on the start page (a dashboard card in the board look)
+- WHEN the page renders
+- THEN the card has square corners, although the board look declares its own 12px card radius
+
+#### Scenario: Pills stay round
+- GIVEN the zuiddrecht set and an announcement card with its category chip
+- WHEN the page renders
+- THEN the chip is a round pill on the square card

@@ -2,7 +2,7 @@
 
 ### Requirement: The App Navigation Follows The DqSidebar Board
 With the `baarn` set the app navigation MUST draw a column 14px in from its sides with a 1px rule
-on its end, a square 42px create button at regular weight, square 42px entries in 15px medium,
+on its end, a square 42px create button at regular weight, square 34px entries in 14px medium (the shell canon's row),
 captions 10px into the column in the muted grey, and square counts in the gold with ink figures.
 The selected entry's label MUST be the deep gold of the arms in the light scheme. No other set MAY
 change.
@@ -11,7 +11,7 @@ change.
 @e2e exclude Unit: vitest tests/vitest/baarnTokenSet.spec.js (draws the column 14px in with a rule on its end, so entries are 235px)
 - GIVEN the `baarn` set
 - WHEN an app with the library's navigation loads
-- THEN the entries MUST be 235px wide, 42px high and square
+- THEN the entries MUST be 235px wide, 34px high and square
 
 #### Scenario: The selected entry
 @e2e exclude Unit: vitest tests/vitest/baarnTokenSet.spec.js (labels the entry you are on in the deep gold, readable on the gold wash)
@@ -43,15 +43,16 @@ apps button. No other set MAY change.
 - THEN its title MUST be weight 300 in `--nldesign-color-primary` and the panel MUST be shifted 34px to the left of Nextcloud's place
 
 ### Requirement: Navigation Rows Hold The Board's Height
-With the `baarn` set every navigation row MUST measure 42px (footer rows 40px) in 15px medium,
-whatever height the component library gives a row, and group captions MUST use the board's grey.
+With the `baarn` set every navigation row MUST measure 34px (footer rows 40px) in 14px medium,
+whatever height another rule gives a row, and group captions MUST use the board's grey, also over
+the shared shell's caption colour.
 No other set MAY change.
 
 #### Scenario: The row height wins over the library's
 @e2e exclude Unit: vitest tests/vitest/baarnTokenSet.spec.js (holds every row at the board's height with :root strength)
-- GIVEN the `baarn` set and a library that draws a row 34px high
+- GIVEN the `baarn` set
 - WHEN the navigation draws its rows
-- THEN a row MUST be 42px high, a footer row 40px, and a row's label weight 500
+- THEN a row MUST be 34px high, a footer row 40px, and a row's label weight 500
 
 #### Scenario: The caption grey
 @e2e exclude Unit: vitest tests/vitest/baarnTokenSet.spec.js (captions in the board's grey)

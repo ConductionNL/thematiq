@@ -1,0 +1,46 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * Square cards in the zuiddrecht set reach the board look too: nextcloud-vue
+ * declares --cn-board-card-radius (12px) on `.cn-look-board`, below the set's
+ * body block, so the set redeclares it there (launchpad's notice card on
+ * LpToday stayed 12px). Pills keep their round radius: launchpad's
+ * announcement category chip is round as board LpToday draws it.
+ *
+ * @spec openspec/changes/square-surfaces-zuiddrecht-baarn/specs/zuiddrecht-token-set/spec.md
+ */
+
+import fs from 'node:fs'
+import path from 'node:path'
+import postcss from 'postcss'
+import { describe, expect, it } from 'vitest'
+
+const css = fs.readFileSync(
+	path.resolve(__dirname, '../../css/token-overrides/zuiddrecht.css'),
+	'utf8',
+)
+
+const declsFor = (match, prop) => {
+	const values = []
+	postcss.parse(css).walkRules((rule) => {
+		if (match(rule.selector)) {
+			rule.walkDecls(prop, (d) => values.push(d.value))
+		}
+	})
+	return values
+}
+
+describe('zuiddrecht square board cards', () => {
+	it('redeclares the board card radius on the board look', () => {
+		expect(declsFor((s) => s.includes('.cn-look-board'), '--cn-board-card-radius')).toEqual(['0px'])
+	})
+
+	it('keeps the body block square as well', () => {
+		expect(declsFor((s) => s.trim() === 'body', '--cn-board-card-radius')).toEqual(['0px'])
+	})
+
+	it('keeps the announcement category a round pill', () => {
+		expect(declsFor((s) => s.includes('.announcement-card__category'), 'border-radius')).toEqual(['999px'])
+	})
+})
