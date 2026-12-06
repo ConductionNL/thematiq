@@ -1381,6 +1381,8 @@
 	--nldesign-website-block-padding: 28px;
 	/* Block buttons (help block on PtStart/PtSignIn): 44px content and a 2px edge, 48 high. */
 	--nldesign-website-block-button-height: 48px;
+	/* The outlined button on the subtle note ("Bedrijf inschrijven" on PtStart): 44px with its 1px edge. */
+	--nldesign-website-block-button-outlined-height: 44px;
 	/* The sign-in card: 28px inside, a rule over its note. */
 	--nldesign-website-signin-card-padding: 28px;
 	--nldesign-website-signin-card-gap: 14px;

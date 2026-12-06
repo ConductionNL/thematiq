@@ -113,6 +113,7 @@
 		"--nldesign-website-band-padding-block-end",
 		"--nldesign-website-band-padding-block-start",
 		"--nldesign-website-block-button-height",
+		"--nldesign-website-block-button-outlined-height",
 		"--nldesign-website-block-padding",
 		"--nldesign-website-border-radius",
 		"--nldesign-website-border-radius-large",
