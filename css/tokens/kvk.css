@@ -1440,6 +1440,8 @@
 	 * than the shell's own padding) and the greeting is 36/43.2. */
 	--nldesign-website-account-content-padding-block-start: 24px;
 	--nldesign-website-account-greeting-line-height: 43.2px;
+	/* The other own-area titles (boards kvk/PtMessages, kvk/PtCompany): 36/43.2 too. */
+	--nldesign-website-account-title-line-height: 43.2px;
 	/* Under it (board kvk/PtHome): lines 8 apart in a column of at most
 	 * 800, the intro 17/1.5 with the company name in 500, the organisation
 	 * button 36 high, 1px #bebebe on white, 14px, its marks petrol; every
