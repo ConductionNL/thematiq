@@ -75,7 +75,7 @@ body#body-login #header.header-guest .logo {
 	filter: none !important;
 }
 
-/* THE BRAND CAPTION (openspec/changes/login-brand-caption). With a
+/* THE BRAND CAPTION (openspec/changes/archive/2026-12-07-login-brand-caption). With a
  * `brand_name` or `brand_tagline` in the login copy, js/login-copy.js puts a
  * two-line caption beside the guest logo and marks the header
  * `data-thematiq-login-brand`: the header becomes a row, the mark and the

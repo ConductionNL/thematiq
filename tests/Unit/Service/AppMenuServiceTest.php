@@ -432,7 +432,7 @@ class AppMenuServiceTest extends TestCase {
 	/**
 	 * The override may name the panel; the language's text is picked as for every other key.
 	 *
-	 * @spec openspec/changes/rijkshuisstijl-app-menu-board/specs/workplace-layout/spec.md#requirement-the-apps-menu-may-carry-its-own-title
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-apps-menu-may-carry-its-own-title
 	 *
 	 * @return void
 	 */
