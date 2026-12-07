@@ -99,3 +99,29 @@ are rejected `401`. There is no `#[PublicPage]` endpoint in this app.
   the in-browser file-picker — not drivable from a headless client; only its
   validation boundary (no file -> `400`) is asserted here. The happy path is
   covered by Playwright e2e.
+
+## Route reach: `thematiq-api-read` and `thematiq-api-write-guards` (7 Dec 2026)
+
+Two generated collections cover every one of thematiq's own 130 routes in
+`appinfo/routes.php` (before: 30 of 130 hit by a CI-run collection).
+
+- `thematiq-api-read`: every GET route three times. The admin call asserts the
+  status and the body shape (a made-up id, kind, key or name asserts the 4xx
+  error path, never a 500); the non-admin call must get 403 on the admin-only
+  routes; the anonymous call must get 401/403 unless the route is `#[PublicPage]`.
+- `thematiq-api-write-guards`: every POST, PUT and DELETE route. Anonymous and a
+  non-admin send an empty JSON body and must be refused (admin-only and
+  logged-in routes); the admin call is made only where the route takes an id,
+  with a made-up one, and asserts the error path. No admin write that could
+  change the instance is sent. The non-admin only changes its own app-menu
+  preferences.
+- `00 setup` creates the non-admin `newman-reach-user` and app passwords for
+  both users (app passwords keep requests under the 300 ms budget); `99 teardown`
+  revokes them. Nothing depends on demo data.
+
+Found on NC34 + PG16 (7 Dec 2026): no 500s and no route that answers an
+unauthorised caller. `GET /api/token-sets` and `GET /settings/app-brands` take
+2.1-2.3 s on every call (budget exceptions in `tests/performance/budget.json`).
+`DELETE /settings/app-brands/{appId}` and
+`DELETE /settings/tokensets/{id}/licence/confirmation` answer 200 for an unknown
+id instead of 404.
