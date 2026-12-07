@@ -125,3 +125,15 @@ unauthorised caller. `GET /api/token-sets` and `GET /settings/app-brands` take
 `DELETE /settings/app-brands/{appId}` and
 `DELETE /settings/tokensets/{id}/licence/confirmation` answer 200 for an unknown
 id instead of 404.
+
+## thematiq-api-flows
+
+Seeded success paths: an own design token (create, list, change, delete, 404
+after), a scheduled token-set switch planned for 2099 (plan, list, cancel, 404
+after) and a login-grid override on the `nextcloud` set (store, read, reset).
+Each write is read back, the non-admin and anonymous refusals are asserted on
+the real objects, and the validation refusals (bad name, duplicate, value that
+does not fit the type, end before start, unknown set, unknown widget) are
+checked. It removes what it creates, so the instance ends as it started and
+the collection runs again. 37 requests, 68 assertions (7 Dec 2026, NC34 +
+PG16, green with the 300 ms budget).
