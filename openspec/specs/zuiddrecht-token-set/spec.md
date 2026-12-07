@@ -129,6 +129,15 @@ The zuiddrecht set MUST draw a people list's initials badge and its status dot w
 - THEN the initials badge has radius 0
 - AND the status dot has radius 0
 
+### Requirement: Zuiddrecht draws the compact files list's names in the ink
+
+The zuiddrecht set MUST draw the names of a compact files list on a launchpad page in `--color-main-text`, not in the
+link colour, and MUST NOT set `--cn-files-row-padding-block`.
+
+#### Scenario: Team files
+- GIVEN the zuiddrecht set and a launchpad page with a compact files list
+- THEN each file name is the set's ink, rgb(27, 28, 29)
+
 ### Requirement: Zuiddrecht navigation rows follow the shell canon
 In the zuiddrecht token set every row of the app navigation list MUST keep the shell canon's height of 34px with its
 label at 14px, the same as every other app and set (same-shell-every-page); the set MUST NOT pin its own row height.
@@ -150,3 +159,13 @@ buttons and fields and the radius of dialogs as they are.
 - THEN every card, widget and tab panel has square corners
 - AND buttons and fields keep the set's control radius
 - AND a dialog keeps its own radius
+
+#### Scenario: A card in the board look
+- GIVEN the zuiddrecht set and launchpad's notice card on the start page (a dashboard card in the board look)
+- WHEN the page renders
+- THEN the card has square corners, although the board look declares its own 12px card radius
+
+#### Scenario: Pills stay round
+- GIVEN the zuiddrecht set and an announcement card with its category chip
+- WHEN the page renders
+- THEN the chip is a round pill on the square card
