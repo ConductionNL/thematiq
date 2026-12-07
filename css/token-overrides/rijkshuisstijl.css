@@ -168,6 +168,7 @@
 		--nldesign-color-border-dark: #6492c9; /* dark lintblauw-500 */
 		--nldesign-color-text-muted: #9fafc7; /* dark cool-grey-700 */
 		--nldesign-color-background-hover: #12161c; /* dark cool-grey-200 */
+		--nldesign-color-background-dark: #090b0e; /* dark cool-grey-100 */
 		--nldesign-color-background-darker: #12161c; /* dark cool-grey-200 */
 		--nldesign-color-placeholder-dark: #12161c; /* dark cool-grey-200 */
 		--nldesign-color-error: #f34c3b; /* dark rood-500 */
@@ -207,6 +208,7 @@
 	--nldesign-color-border-dark: #6492c9; /* dark lintblauw-500 */
 	--nldesign-color-text-muted: #9fafc7; /* dark cool-grey-700 */
 	--nldesign-color-background-hover: #12161c; /* dark cool-grey-200 */
+	--nldesign-color-background-dark: #090b0e; /* dark cool-grey-100 */
 	--nldesign-color-background-darker: #12161c; /* dark cool-grey-200 */
 	--nldesign-color-placeholder-dark: #12161c; /* dark cool-grey-200 */
 	--nldesign-color-error: #f34c3b; /* dark rood-500 */
@@ -245,7 +247,7 @@
 		padding-top: 0 !important;
 	}
 
-	:root body#body-login #header.header-guest[data-thematiq-login-brand] {
+	:root body#body-login[data-thematiq-login-aside] #header.header-guest[data-thematiq-login-brand] {
 		display: grid !important;
 		grid-template-columns: 1fr var(--nldesign-size-lint) 1fr;
 		grid-template-rows: 50px 1fr;
@@ -263,6 +265,11 @@
 
 	:root body#body-login #header.header-guest[data-thematiq-login-brand] .thematiq-login-brand {
 		grid-area: caption;
+	}
+
+	/* The caption in lintblauw over the shared `#header *` header text. */
+	:root body#body-login #header.header-guest[data-thematiq-login-brand] .thematiq-login-brand > * {
+		color: var(--thematiq-login-brand-color) !important;
 	}
 
 	:root body#body-login .thematiq-login-aside {
@@ -336,6 +343,38 @@
 :root body#body-login[data-theme-dark],
 :root body#body-login[data-themes*='dark'] {
 	--thematiq-login-aside-ground: var(--color-background-dark);
+}
+
+/* The panel's cards in the dark (board rijkshuisstijl/SignInDark): the page
+   and every card in the dark wit with a hairline, the figures and the
+   feature's title in dark lintblauw 500; no filled feature card. */
+@media (prefers-color-scheme: dark) and (min-width: 1024px) {
+	:root
+		body#body-login:not([data-theme-light]):not([data-theme-dark]):not(
+			[data-theme-light-highcontrast]
+		):not([data-theme-dark-highcontrast]) {
+		--color-main-background: var(--nldesign-color-background);
+	}
+
+	:root
+		body#body-login:not([data-theme-light]):not([data-theme-dark]):not(
+			[data-theme-light-highcontrast]
+		):not([data-theme-dark-highcontrast])
+		.thematiq-login-aside
+		:is(.thematiq-login-aside__figure, .thematiq-login-aside__feature) {
+		border: 1px solid var(--nldesign-color-border);
+		background: var(--nldesign-color-background);
+		color: var(--nldesign-color-text);
+	}
+
+	:root
+		body#body-login:not([data-theme-light]):not([data-theme-dark]):not(
+			[data-theme-light-highcontrast]
+		):not([data-theme-dark-highcontrast])
+		.thematiq-login-aside
+		:is(.thematiq-login-aside__value, .thematiq-login-aside__title) {
+		color: var(--nldesign-color-primary);
+	}
 }
 
 /* 7. THE TOP BAR (board rijkshuisstijl/Header, design-system #1348; header
@@ -1126,17 +1165,11 @@ html {
 }
 
 /* 6b. The login page's remaining parts (board rijkshuisstijl/SignIn,
-   measured 4 Dec 2026): the heading in lintblauw, 85px under the lint; the
+   measured 4 Dec 2026): the heading in lintblauw (60px under the lint, section 6); the
    work-account button 48px with 20px bold words; the password form's
    button outlined (white, a 1px lintblauw edge, 20px lintblauw words). */
 :root body#body-login .guest-box .thematiq-login-intro__title {
 	color: var(--nldesign-color-primary) !important;
-}
-
-@media (min-width: 1024px) {
-	:root body#body-login #header.header-guest[data-thematiq-login-brand] {
-		margin-bottom: 85px !important;
-	}
 }
 
 :root body#body-login .guest-box.login-box[data-thematiq-sso]:not(#header) > #alternative-logins .button-vue {
