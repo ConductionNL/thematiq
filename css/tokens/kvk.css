@@ -1566,13 +1566,13 @@
 	--nldesign-website-account-task-badge-success-background: var(--kvk-board-status-done-surface);
 	/* "Dit kun je nu doen" as a checklist (board kvk/PtStatus .k-todo): rows
 	 * 12 apart on the task divider, text 15/1.5; a 22px square box 2px under
-	 * the row top with a 2px #757575 edge, ticked in #1e6b34 with a white
-	 * tick; title 500, struck through in #757575 when done; the line 300, 2
-	 * under the title, its link 500. */
+	 * the row top with a 2px #757575 edge, ticked in the board's done green
+	 * with a white tick; title 500, struck through in #757575 when done; the
+	 * line 300, 2 under the title, its link 500. */
 	--nldesign-website-account-checklist-row-padding-block: 12px;
 	--nldesign-website-account-checklist-box-offset: 2px;
 	--nldesign-website-account-checklist-box-border-color: #757575;
-	--nldesign-website-account-checklist-done-background: #1e6b34;
+	--nldesign-website-account-checklist-done-background: var(--kvk-board-status-done-text);
 	--nldesign-website-account-checklist-done-color: #ffffff;
 	--nldesign-website-account-checklist-done-title-color: #757575;
 	--nldesign-website-account-checklist-title-font-size: 15px;
