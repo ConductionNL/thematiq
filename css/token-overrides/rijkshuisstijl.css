@@ -470,7 +470,10 @@ html {
 	box-shadow: inset 0 0 0 2px var(--nldesign-color-primary);
 }
 
-:root body:not(#body-login) #header .thematiq-app-pins {
+/* The pins keep their width, as the board's nav (flex: none): shrunk, the
+   row wrapped Agenda and Mail under the bar. The search gives way instead. */
+:root body:not(#x):not(#y) #header .thematiq-app-pins {
+	flex: none;
 	align-self: stretch;
 	align-items: stretch;
 	gap: 2px;
@@ -658,8 +661,9 @@ html {
 
 /* 7c2. The top bar, measured 4 Dec 2026 12:34 (workspace-demo run 47335266243):
    the bell and the contacts are the board's 44 by 48 buttons with a 24px
-   outline icon in lintblauw; from 1280px the search field keeps the board's
-   247px instead of giving way to the room the auto margins leave. */
+   outline icon in lintblauw; from 1280px the search field takes the board's
+   247px where the room allows and gives way to the pins (the board's
+   flex: 1 1 300px, at least 170px) where it does not. */
 :root body:not(#x):not(#y) #header :is(#notifications, #contactsmenu) .header-menu__trigger {
 	height: 48px !important;
 	min-height: 48px !important;
@@ -677,8 +681,9 @@ html {
 
 @media (min-width: 1280px) {
 	:root body:not(#x):not(#y) #header .unified-search-menu {
-		flex: 0 0 247px;
-		min-width: 247px;
+		flex: 1 1 247px;
+		min-width: 170px;
+		max-width: 247px;
 	}
 }
 
