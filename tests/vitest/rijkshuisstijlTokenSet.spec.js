@@ -250,9 +250,12 @@ describe('the Rijkshuisstijl override layer', () => {
 		expect(tools.body).toContain('color: var(--nldesign-color-primary) !important')
 		const toolIcons = rules.find((rule) => rule.selector.endsWith('#header :is(.notifications-button__icon, .contactsmenu__trigger-icon)'))
 		expect(toolIcons.body).toContain('width: 24px !important')
-		// From 1280px the field keeps the board's 247px.
+		// From 1280px the field takes the board's 247px where there is room and gives way to the pins.
 		const search = rules.filter((rule) => rule.selector.endsWith('#header .unified-search-menu'))
-		expect(search.some((rule) => rule.body.includes('flex: 0 0 247px'))).toBe(true)
+		expect(search.some((rule) => rule.body.includes('flex: 1 1 247px') && rule.body.includes('max-width: 247px') && rule.body.includes('min-width: 170px'))).toBe(true)
+		// The pins never shrink, so the five pins stay on the bar's one row.
+		const pins = rules.find((rule) => rule.selector.endsWith('#header .thematiq-app-pins'))
+		expect(pins.body).toContain('flex: none')
 		// The board's field: the 20px magnifier 12px in (1px edge + 11px), the 17px text at 40px.
 		const box = rules.find((rule) => rule.selector === ':root body:not(#body-login) #header :is(.unified-search-input__button, .unified-search-input__field)')
 		expect(box.body).toContain('border-radius: 0 !important')
