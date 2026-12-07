@@ -417,6 +417,8 @@ describe('the Rijkshuisstijl override layer', () => {
 	it('draws the case page on the cool-grey 50 ground, a 360px side column and a hairline under each card title', () => {
 		const ground = rules.find((rule) => rule.selector.includes(':has(.cn-look-board.cn-detail-page)'))
 		expect(ground.body).toContain('var(--rijkshuisstijl-color-cool-grey-50)')
+		// Three ids, over the shared main-background rule's two (`:is(#content, #content-vue) #app-content-vue`).
+		expect(ground.selector).toBe(':root :is(#content, #content-vue) #app-content-vue:not(#x):has(.cn-look-board.cn-detail-page)')
 		const side = rules.find((rule) => rule.selector.endsWith('.cn-detail-page--with-side > .cn-detail-page__side'))
 		expect(side.body).toContain('flex: 0 0 360px')
 		const head = rules.find((rule) => rule.selector.endsWith('.cn-detail-page__catalog-card > .cn-widget-wrapper__header'))

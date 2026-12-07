@@ -1529,8 +1529,9 @@ body:not(#body-login) {
    799px and 300px), and closes the title of every catalogue card (Parafen,
    Documenten, Taken, Verloop) with a cool-grey hairline inside the card's
    24px inset (live: no line). Cards stay white on the ground. Only this set
-   loads the rule. */
-:root #app-content-vue:has(.cn-look-board.cn-detail-page) {
+   loads the rule. The ground outranks the shared main-background rule on
+   `:is(#content, #content-vue) #app-content-vue` (two ids). */
+:root :is(#content, #content-vue) #app-content-vue:not(#x):has(.cn-look-board.cn-detail-page) {
 	background-color: var(--rijkshuisstijl-color-cool-grey-50) !important;
 }
 
