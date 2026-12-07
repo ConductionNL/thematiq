@@ -41,14 +41,30 @@ including the selected navigation label on Nextcloud 34's wash and on the solid 
 - THEN no pair MUST fall below its minimum
 
 ### Requirement: The Set Carries Layout Defaults
-The entry's `layout` block MUST turn on the light workplace, the brand stripe and the soft
-selected entry. An administrator's stored choice MUST win.
+The entry's `layout` block MUST turn on the light workplace, the brand stripe, the soft selected
+entry, the 264px navigation and the workplace header whose brand block draws the uploaded header
+logo (`workplace_bar_logo: wordmark`). The set MUST size that logo as a 34px square with no gap
+beyond the block's own, and MUST name the uploaded header logo, never a shipped image, as its
+login watermark. An administrator's stored choice MUST win.
 
 #### Scenario: Baarn resolves its layout
 @e2e exclude Pure service logic: PHPUnit tests/Unit/Service/LayoutOptionsServiceTest.php
 - GIVEN nothing stored
 - WHEN the layout for `baarn` is resolved
-- THEN it MUST be `light` with the stripe on the header and the login and the soft entry
+- THEN it MUST be `light` with the stripe on the header and the login, the soft entry, a 264px
+  navigation, the `workplace` header and the `wordmark` bar logo
+
+#### Scenario: The bar logo is the board's arms
+@e2e exclude Unit: vitest tests/vitest/baarnTokenSet.spec.js (sizes the bar logo as the board's 34px arms with 10px to the organisation)
+- GIVEN the `baarn` set and an uploaded header logo
+- WHEN the workplace bar renders
+- THEN the logo MUST be drawn in a 34 by 34 box with no extra gap before the organisation
+
+#### Scenario: No uploaded logo, no watermark
+@e2e exclude Unit: vitest tests/vitest/baarnTokenSet.spec.js (names no image of its own for the watermark, only the uploaded header logo)
+- GIVEN the `baarn` set and no uploaded header logo
+- WHEN the login page renders
+- THEN the watermark MUST resolve to `none`
 
 ### Requirement: The Set Is Restricted
 The set MUST declare a restricted licence held by Gemeente Baarn, and MUST be refused until an
@@ -339,3 +355,42 @@ The baarn set MUST draw a launchpad stat tile's note with `noteVariant: 'error'`
 - WHEN the tile renders
 - THEN the note is written in #7A4F00
 - AND an error caption outside a launchpad stat tile keeps the error colour
+
+### Requirement: The baarn set frames a launchpad people picture
+The baarn set MUST give a launchpad people list drawn with `listAvatar: 'picture'` a 2px frame in the main background,
+a 1px ring in the hairline colour, square corners and 14px initials.
+
+#### Scenario: The Today page's new colleagues
+- GIVEN the baarn set and the New colleagues placement with `listAvatar: 'picture'` and a 44px badge
+- WHEN the card renders
+- THEN each row starts with a square 48px tile with a white frame and a hairline ring
+- AND a placement with plain `listAvatar: 'initials'` keeps its badge
+
+### Requirement: The Set Arranges The Apps Menu
+The `baarn` entry MUST carry an `app_menu` block whose first group lists the organisation's own
+apps in the AppMenu board's order (launchpad, dossiq, pipelinq, decidiq, learniq, portaliq,
+opencatalogi, thematiq), each with a Dutch and an English description, followed by a Nextcloud
+group. No text in the block MAY name another municipality.
+
+#### Scenario: The menu opens in the board's order
+@e2e exclude Unit: vitest tests/vitest/baarnTokenSet.spec.js (groups the organisation's own apps first, in the board's order, then Nextcloud)
+- GIVEN the `baarn` set with the workplace header
+- WHEN the apps menu opens
+- THEN the installed apps of the first group MUST appear in the board's order with their descriptions
+
+#### Scenario: The texts name Baarn
+@e2e exclude Unit: vitest tests/vitest/baarnTokenSet.spec.js (speaks of Baarn, Dutch first, plain language, never of another municipality)
+- GIVEN the `baarn` set
+- WHEN the block's texts are read
+- THEN none MUST name Zuiddrecht and each MUST have a Dutch and an English form
+
+### Requirement: The baarn set draws every surface square
+The baarn set MUST draw cards, panels, containers and tab panels with radius 0, and MUST leave the control radius of
+buttons and fields and the radius of dialogs as they are.
+
+#### Scenario: Cards on the case page and the start page
+- GIVEN the baarn set, a Dossiq case page and the Launchpad start page
+- WHEN the pages render
+- THEN every card, widget and tab panel has square corners
+- AND buttons and fields keep the set's control radius
+- AND a dialog keeps its own radius
