@@ -1564,6 +1564,24 @@
 	--nldesign-website-account-case-segment-todo-color: #d9d9d9;
 	--nldesign-website-account-task-badge-success-color: var(--kvk-board-status-done-text);
 	--nldesign-website-account-task-badge-success-background: var(--kvk-board-status-done-surface);
+	/* "Dit kun je nu doen" as a checklist (board kvk/PtStatus .k-todo): rows
+	 * 12 apart on the task divider, text 15/1.5; a 22px square box 2px under
+	 * the row top with a 2px #757575 edge, ticked in the board's done green
+	 * with a white tick; title 500, struck through in #757575 when done; the
+	 * line 300, 2 under the title, its link 500. */
+	--nldesign-website-account-checklist-row-padding-block: 12px;
+	--nldesign-website-account-checklist-box-offset: 2px;
+	--nldesign-website-account-checklist-box-border-color: #757575;
+	--nldesign-website-account-checklist-done-background: var(--kvk-board-status-done-text);
+	--nldesign-website-account-checklist-done-color: #ffffff;
+	--nldesign-website-account-checklist-done-title-color: #757575;
+	--nldesign-website-account-checklist-title-font-size: 15px;
+	--nldesign-website-account-checklist-title-font-weight: 500;
+	--nldesign-website-account-checklist-text-gap: 2px;
+	--nldesign-website-account-checklist-line-font-size: 15px;
+	--nldesign-website-account-checklist-line-font-weight: 300;
+	--nldesign-website-account-checklist-line-height: 1.5;
+	--nldesign-website-account-checklist-link-font-weight: 500;
 	/* The footer (board kvk/PtFooter): columns 48px under the stripe, their
 	 * titles in the body face at 17px. */
 	--nldesign-website-footer-padding-block-start: 48px;

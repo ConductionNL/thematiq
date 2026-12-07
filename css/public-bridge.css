@@ -1719,6 +1719,45 @@
 	--thematiq-website-account-signin-padding-block-start: var(
 		--nldesign-website-account-signin-padding-block-start
 	);
+	--thematiq-website-account-checklist-row-padding-block: var(
+		--nldesign-website-account-checklist-row-padding-block
+	);
+	--thematiq-website-account-checklist-box-offset: var(
+		--nldesign-website-account-checklist-box-offset
+	);
+	--thematiq-website-account-checklist-box-border-color: var(
+		--nldesign-website-account-checklist-box-border-color
+	);
+	--thematiq-website-account-checklist-done-background: var(
+		--nldesign-website-account-checklist-done-background
+	);
+	--thematiq-website-account-checklist-done-color: var(
+		--nldesign-website-account-checklist-done-color
+	);
+	--thematiq-website-account-checklist-done-title-color: var(
+		--nldesign-website-account-checklist-done-title-color
+	);
+	--thematiq-website-account-checklist-title-font-size: var(
+		--nldesign-website-account-checklist-title-font-size
+	);
+	--thematiq-website-account-checklist-title-font-weight: var(
+		--nldesign-website-account-checklist-title-font-weight
+	);
+	--thematiq-website-account-checklist-text-gap: var(
+		--nldesign-website-account-checklist-text-gap
+	);
+	--thematiq-website-account-checklist-line-font-size: var(
+		--nldesign-website-account-checklist-line-font-size
+	);
+	--thematiq-website-account-checklist-line-font-weight: var(
+		--nldesign-website-account-checklist-line-font-weight
+	);
+	--thematiq-website-account-checklist-line-height: var(
+		--nldesign-website-account-checklist-line-height
+	);
+	--thematiq-website-account-checklist-link-font-weight: var(
+		--nldesign-website-account-checklist-link-font-weight
+	);
 	--thematiq-website-account-task-badge-font-size: var(
 		--nldesign-website-account-task-badge-font-size
 	);
