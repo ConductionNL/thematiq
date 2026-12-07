@@ -1281,6 +1281,68 @@ looks like the loaded page. A set that sets neither keeps launchpad's default lo
 - **WHEN** the loading cards show
 - **THEN** they MUST keep launchpad's default corner and frame
 
+### Requirement: The kvk set names the website tokens of its portal boards
+
+The kvk token set SHALL name the website tokens its portal boards draw: a 1212px content column with
+24px gutters outside it (1260px with them) and a 1212px header column, square corners, a #d9d9d9 card line, #aa418c under the tab
+on screen, a 44/52px page title, and the hero band's 48px and 56px room. A workplace page SHALL not
+change.
+
+#### Scenario: The portal's content column
+- **GIVEN** a portal on the kvk set at 1440px wide
+- **WHEN** a visitor opens its start page
+- **THEN** the logo, the title and the task tiles start at x 114
+
+#### Scenario: The workplace is untouched
+- **GIVEN** an instance on the kvk set
+- **WHEN** a member opens a workplace page
+- **THEN** no website token is read and the page renders as before
+
+### Requirement: A set may give its website headings a colour and face of their own
+
+The public bridge SHALL read `--nldesign-website-heading-color` and
+`--nldesign-website-heading-font-family` before the heading colour and face it uses today. A set
+that names neither SHALL render its website headings as before.
+
+#### Scenario: The kvk portal's headings
+- **GIVEN** a portal on the kvk set
+- **WHEN** a visitor opens its start page
+- **THEN** its headings are set in Ciutadella (Roboto where it is missing) in #00526e
+
+### Requirement: The kvk set draws every card, panel and tab panel square
+
+While the kvk token set is active, every card, panel, container and tab panel of the Conduction apps and of Nextcloud's
+own container surfaces SHALL have radius 0. Buttons, fields and selects SHALL keep the set's 4px control radius and
+dialogs SHALL keep 8px. No other set SHALL change.
+
+#### Scenario: The case page
+
+- **GIVEN** the kvk token set is active
+- **WHEN** Sanne opens a case in Dossiq
+- **THEN** the "Wat nu?" card, the tab panel under Overzicht and the card "Adres in de BAG" have square corners
+- **AND** the buttons on the page keep 4px corners
+
+#### Scenario: The case page, second pass (6 Dec 2026)
+
+- **GIVEN** the kvk token set is active
+- **WHEN** Sanne opens case HR-2026-0412 on its Overzicht tab
+- **THEN** the tabs Overzicht, Bestanden, Taken and Historie have square corners
+- **AND** the overview cards "Adres in de BAG" and "Andere inschrijvingen op dit adres" have square corners
+- **AND** the Termijn card's actions Verdagen and Termijn opschorten are 4px buttons, not pills
+- **AND** the tab count badges and the "Bestaat" pill stay round, as the boards draw them
+
+#### Scenario: A dialog keeps its corners
+
+- **GIVEN** the kvk token set is active
+- **WHEN** a dialog opens from the case page
+- **THEN** its frame has 8px corners
+
+#### Scenario: Zuiddrecht keeps its corners
+
+- **GIVEN** the zuiddrecht token set is active
+- **WHEN** a case page renders
+- **THEN** its cards keep the radius they had
+
 ## Current Implementation Status
 
 **Fully implemented:**
@@ -1311,31 +1373,3 @@ looks like the loaded page. A set that sets neither keeps launchpad's default lo
 - Utrecht Design System `--utrecht-*` token namespace: https://nl-design-system.github.io/utrecht/
 - OWASP Path Traversal prevention for token set ID validation
 - WCAG 2.1 AA contrast requirements for token set color combinations
-
-### Requirement: The kvk set names the website tokens of its portal boards
-
-The kvk token set SHALL name the website tokens its portal boards draw: a 1212px content column with
-24px gutters outside it (1260px with them) and a 1212px header column, square corners, a #d9d9d9 card line, #aa418c under the tab
-on screen, a 44/52px page title, and the hero band's 48px and 56px room. A workplace page SHALL not
-change.
-
-#### Scenario: The portal's content column
-- **GIVEN** a portal on the kvk set at 1440px wide
-- **WHEN** a visitor opens its start page
-- **THEN** the logo, the title and the task tiles start at x 114
-
-#### Scenario: The workplace is untouched
-- **GIVEN** an instance on the kvk set
-- **WHEN** a member opens a workplace page
-- **THEN** no website token is read and the page renders as before
-
-### Requirement: A set may give its website headings a colour and face of their own
-
-The public bridge SHALL read `--nldesign-website-heading-color` and
-`--nldesign-website-heading-font-family` before the heading colour and face it uses today. A set
-that names neither SHALL render its website headings as before.
-
-#### Scenario: The kvk portal's headings
-- **GIVEN** a portal on the kvk set
-- **WHEN** a visitor opens its start page
-- **THEN** its headings are set in Ciutadella (Roboto where it is missing) in #00526e
