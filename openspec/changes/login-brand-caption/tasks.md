@@ -15,3 +15,4 @@
   `rijkshuisstijlTokenSet.spec.js` (the board rules, no colour of their own).
 - [x] 3.2 PHPUnit `LoginCopyServiceTest`: the set's words, the override's brand.
 - [ ] 3.3 Measure `rijkshuisstijl-SignIn` and `-SignInDark` on the ministry demo (coordinator).
+  - blocked: the restricted rijkshuisstijl token set must be licence-confirmed by an administrator in Thematiq admin settings before a sandbox can apply it; a lane does not confirm a licence (BLOCKED-EXTERNAL.md, live-8 7 Dec 2026).

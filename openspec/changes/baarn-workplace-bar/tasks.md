@@ -12,4 +12,5 @@
 - [x] 3.1 vitest `baarnTokenSet.spec.js`, `layoutOptions.spec.js`, `workplaceLayout.spec.js`.
 - [x] 3.2 PHPUnit `LayoutOptionsServiceTest::testBaarnWearsTheLightLayoutAndTheSoftEntry`.
 - [ ] 3.3 Measure: zuiddrecht demo with `STYLE=baarn` against the DqHeader, DqSidebar and NcLogin boards (coordinator).
+  - blocked: the restricted baarn token set must be licence-confirmed by an administrator in Thematiq admin settings before a sandbox can apply it; a lane does not confirm a licence (BLOCKED-EXTERNAL.md, live-8 7 Dec 2026).
   Sandbox measure (live-1, 6 Dec 2026, compdiff --ds baarn): DqHeader 0 and DqSidebar 2 flagged parts after thematiq#3068; NcLogin card title weight 700 against the board's 300, line 28.8 against 36, radius 16 against 12, and the board's logo above the card and SSO button are absent on the sandbox (no logo uploaded, no identity provider). Open until the title weight and radius are fixed.

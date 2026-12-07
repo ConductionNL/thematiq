@@ -9,3 +9,4 @@
 ## 3. Tests
 - [x] 3.1 vitest `baarnTokenSet.spec.js`: the board's order and Baarn's texts.
 - [ ] 3.2 Measure: zuiddrecht demo with `STYLE=baarn` against the AppMenu board.
+  - blocked: the restricted baarn token set must be licence-confirmed by an administrator in Thematiq admin settings before a sandbox can apply it; a lane does not confirm a licence (BLOCKED-EXTERNAL.md, live-8 7 Dec 2026).
