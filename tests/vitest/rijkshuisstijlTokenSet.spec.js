@@ -200,9 +200,15 @@ describe('the Rijkshuisstijl override layer', () => {
 		expect(vars.body).toContain('--thematiq-login-aside-ground: var(--rijkshuisstijl-color-cool-grey-100)')
 		expect(vars.body).toContain('--thematiq-login-aside-radius: 0')
 		expect(vars.body).toContain('--thematiq-login-feature-radius: 0')
-		const grid = rules.find((rule) => rule.selector === ':root body#body-login #header.header-guest[data-thematiq-login-brand]')
+		const grid = rules.find((rule) => rule.selector === ':root body#body-login[data-thematiq-login-aside] #header.header-guest[data-thematiq-login-brand]')
 		expect(grid.body).toContain('grid-template-columns: 1fr var(--nldesign-size-lint) 1fr')
 		expect(grid.body).toContain("grid-template-areas: '. image .' '. image caption'")
+		// 60px from the lint's foot to the heading, over the workplace layout's 36px.
+		expect(grid.body).toContain('margin-bottom: 60px !important')
+		expect(rules.filter((rule) => /margin-bottom: \d+px !important/.test(rule.body) && rule.selector.includes('[data-thematiq-login-brand]') && !rule.selector.includes(' .'))).toHaveLength(1)
+		// The caption in lintblauw, over the shared `#header *` header text.
+		const words = rules.find((rule) => rule.selector.endsWith('.thematiq-login-brand > *'))
+		expect(words.body).toContain('color: var(--thematiq-login-brand-color) !important')
 		const caption = rules.find((rule) => rule.selector.endsWith('.thematiq-login-brand'))
 		expect(caption.body).toContain('grid-area: caption')
 		const board = rules.filter((rule) => /thematiq-login|data-thematiq-login/.test(rule.selector) || /--thematiq-login/.test(rule.body))
@@ -212,6 +218,19 @@ describe('the Rijkshuisstijl override layer', () => {
 		}
 		const darkGround = rules.filter((rule) => isLogin(rule) && isDark(rule) && rule.body.includes('--thematiq-login-aside-ground'))
 		expect(darkGround).toHaveLength(2)
+	})
+
+	it('draws the SignInDark board: a dark panel ground, cards in the dark wit with a hairline, no filled feature card', () => {
+		const dark = rules.filter((rule) => isDark(rule) && rule.body.includes('--nldesign-color-background-darker'))
+		expect(dark).toHaveLength(2)
+		for (const rule of dark) {
+			expect(rule.body).toContain('--nldesign-color-background-dark: #090b0e')
+		}
+		const cards = rules.find((rule) => isDark(rule) && rule.selector.includes(':is(.thematiq-login-aside__figure, .thematiq-login-aside__feature)'))
+		expect(cards.body).toContain('background: var(--nldesign-color-background)')
+		expect(cards.body).toContain('border: 1px solid var(--nldesign-color-border)')
+		const accents = rules.find((rule) => isDark(rule) && rule.selector.includes(':is(.thematiq-login-aside__value, .thematiq-login-aside__title)'))
+		expect(accents.body).toContain('color: var(--nldesign-color-primary)')
 	})
 
 	it('draws the Header board as one workplace bar: square controls, a lintblauw rule, the written create button, no colour of its own', () => {
