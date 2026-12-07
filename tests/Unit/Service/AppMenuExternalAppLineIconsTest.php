@@ -13,7 +13,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://github.com/ConductionNL/thematiq
  *
- * @spec openspec/changes/external-app-line-icons/specs/apps-menu-settings/spec.md
+ * @spec openspec/specs/apps-menu-settings/spec.md
  */
 
 declare(strict_types=1);
@@ -26,7 +26,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The library offers line icons and draws them as a line.
  *
- * @spec openspec/changes/external-app-line-icons/specs/apps-menu-settings/spec.md
+ * @spec openspec/specs/apps-menu-settings/spec.md
  */
 final class AppMenuExternalAppLineIconsTest extends TestCase {
 
