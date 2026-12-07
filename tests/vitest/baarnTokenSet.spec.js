@@ -844,10 +844,17 @@ describe('baarn card title icon (section 14)', () => {
 		expect(css).toMatch(/#launchpad-app \.cn-widget-wrapper \.cn-widget-wrapper__title-icon:first-child \{\s*margin-inline:\s*0;\s*\}/)
 	})
 })
+describe('baarn login card (section 17)', () => {
+	it('rounds the login card 12px and sets its title in the light heading weight at 36px, login page only', () => {
+		const css = read('css/token-overrides/baarn.css')
+		expect(css).toMatch(/:root body#body-login \{\s*--nldesign-component-login-box-border-radius:\s*12px;\s*\}/)
+		expect(css).toMatch(/:root body#body-login \.guest-box \.thematiq-login-intro__title \{\s*font-weight:\s*var\(--nldesign-component-heading-1-font-weight, 300\) !important;\s*line-height:\s*36px !important;\s*\}/)
+	})
+})
 describe('baarn people picture frame (section 15)', () => {
 	it('frames a launchpad people picture with a white border and a hairline ring, square', () => {
 		const css = read('css/token-overrides/baarn.css')
-		expect(css).toMatch(/:root body #launchpad-app \.cn-people-widget \.cn-people-widget__list-initials--picture \{\s*--cn-people-list-picture-border:\s*2px solid var\(--color-main-background\);\s*--cn-people-list-picture-ring:\s*0 0 0 1px var\(--baarn-color-line\);\s*--cn-people-list-picture-radius:\s*0;\s*font-size:\s*14px;\s*\}/)
+		expect(css).toMatch(/:root body #launchpad-app \.cn-people-widget \.cn-people-widget__list-initials--picture \{\s*--cn-people-list-picture-border:\s*2px solid var\(--color-main-background\);\s*--cn-people-list-picture-ring:\s*0 0 0 1px var\(--baarn-color-line\);\s*--cn-people-list-picture-radius:\s*0;\s*\/\*[\s\S]*?\*\/\s*box-sizing:\s*content-box;\s*font-size:\s*14px;\s*\}/)
 	})
 })
 describe('baarn stat tile alert note (section 16)', () => {
