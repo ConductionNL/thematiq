@@ -2,7 +2,7 @@
 
 # KVK
 
-Token set `kvk`: 1517 declared by this set, 122 from the defaults layer.
+Token set `kvk`: 1530 declared by this set, 122 from the defaults layer.
 
 Contrast: primary text on primary 8.63:1, primary on background 7.51:1 (pass).
 
@@ -1126,6 +1126,19 @@ Every value in this set is KVK's own, verbatim from `@nl-design-system-community
 | `--nldesign-website-account-check-intro-gap` | `16px` | | this set | |
 | `--nldesign-website-account-check-title-font-size` | `22px` | | this set | |
 | `--nldesign-website-account-check-title-line-height` | `26.4px` | | this set | |
+| `--nldesign-website-account-checklist-box-border-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23757575%22%2F%3E%3C%2Fsvg%3E) `#757575` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23888888%22%2F%3E%3C%2Fsvg%3E) `#888888` | this set | |
+| `--nldesign-website-account-checklist-box-offset` | `2px` | | this set | |
+| `--nldesign-website-account-checklist-done-background` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%231e6b34%22%2F%3E%3C%2Fsvg%3E) `#1e6b34` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%238ad8a0%22%2F%3E%3C%2Fsvg%3E) `#8ad8a0` | this set | |
+| `--nldesign-website-account-checklist-done-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23ffffff%22%2F%3E%3C%2Fsvg%3E) `#ffffff` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%239e9e9e%22%2F%3E%3C%2Fsvg%3E) `#9e9e9e` | this set | |
+| `--nldesign-website-account-checklist-done-title-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23757575%22%2F%3E%3C%2Fsvg%3E) `#757575` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%239e9e9e%22%2F%3E%3C%2Fsvg%3E) `#9e9e9e` | this set | |
+| `--nldesign-website-account-checklist-line-font-size` | `15px` | | this set | |
+| `--nldesign-website-account-checklist-line-font-weight` | `300` | | this set | |
+| `--nldesign-website-account-checklist-line-height` | `1.5` | | this set | |
+| `--nldesign-website-account-checklist-link-font-weight` | `500` | | this set | |
+| `--nldesign-website-account-checklist-row-padding-block` | `12px` | | this set | |
+| `--nldesign-website-account-checklist-text-gap` | `2px` | | this set | |
+| `--nldesign-website-account-checklist-title-font-size` | `15px` | | this set | |
+| `--nldesign-website-account-checklist-title-font-weight` | `500` | | this set | |
 | `--nldesign-website-account-closing-gap` | `20px` | | this set | |
 | `--nldesign-website-account-content-inset` | `24px` | | this set | |
 | `--nldesign-website-account-content-padding-block-start` | `24px` | | this set | |
