@@ -226,7 +226,7 @@
 }
 
 /* 6. THE LOGIN PAGE OF THE WORKPLACE (board rijkshuisstijl/SignIn, light
-   workplace layout with an aside; openspec/changes/login-brand-caption).
+   workplace layout with an aside; openspec/changes/archive/2026-12-07-login-brand-caption).
    The form column starts at the window top, so the lint hangs from it as the
    Logo component draws it: the ribbon centred over the column in a
    1fr 48px 1fr grid, the brand caption (the login copy's brand_name and
@@ -378,7 +378,7 @@
 }
 
 /* 7. THE TOP BAR (board rijkshuisstijl/Header, design-system #1348; header
-   style `workplace`, openspec/changes/rijkshuisstijl-one-bar-header). One
+   style `workplace`, openspec/changes/archive/2026-12-07-rijkshuisstijl-one-bar-header). One
    white bar, 72px with a 2px lintblauw 300 rule along its foot: the map
    (40 by 48) with the organisation over the app's name, both 14.4px in
    lintblauw; a hairline; the apps button as a 40px cool-grey 100 square;

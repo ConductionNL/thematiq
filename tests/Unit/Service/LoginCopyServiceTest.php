@@ -279,7 +279,7 @@ class LoginCopyServiceTest extends TestCase {
 	 * ministry; a demo's override adds the organisation's name and tagline,
 	 * which resolve as the brand caption.
 	 *
-	 * @spec openspec/changes/login-brand-caption/specs/workplace-layout/spec.md
+	 * @spec openspec/specs/workplace-layout/spec.md
 	 *
 	 * @return void
 	 */

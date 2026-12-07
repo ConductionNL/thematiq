@@ -199,7 +199,7 @@ final class AppMenuSettingsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/apps-menu-folded-apps/specs/apps-menu-settings/spec.md#requirement-named-apps-sit-behind-more
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-named-apps-sit-behind-more
 	 */
 	public function testFoldedAppsAreTheAdministratorsList(): void {
 		$settings = $this->settings();
