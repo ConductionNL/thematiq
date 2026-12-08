@@ -11854,6 +11854,12 @@
 					// numbers and its header summary listen for these.
 					textarea.dispatchEvent(new Event('input'))
 					toggle.dispatchEvent(new Event('change'))
+					// What is saved, for the panel's header line.
+					document.dispatchEvent(
+						new CustomEvent('thematiq:custom-css', {
+							detail: { enabled: !!data.enabled, css: data.css || '' },
+						}),
+					)
 				})
 				.catch(function (err) {
 					console.error('Error loading custom CSS:', err)
@@ -11862,6 +11868,7 @@
 			saveBtn.addEventListener('click', function () {
 				setFeedback('', false)
 				saveBtn.disabled = true
+				var sent = { css: textarea.value, enabled: toggle.checked }
 
 				fetch(url, {
 					method: 'POST',
@@ -11869,10 +11876,7 @@
 						requesttoken: OC.requestToken,
 						'Content-Type': 'application/json',
 					},
-					body: JSON.stringify({
-						css: textarea.value,
-						enabled: toggle.checked,
-					}),
+					body: JSON.stringify(sent),
 				})
 					.then(function (res) {
 						return res.json().then(function (body) {
@@ -11895,6 +11899,17 @@
 						setFeedback(
 							t('thematiq', 'Saved. Reload to see the change.'),
 							false,
+						)
+						document.dispatchEvent(
+							new CustomEvent('thematiq:custom-css', {
+								detail: {
+									enabled:
+										result.body.enabled === undefined
+											? sent.enabled
+											: result.body.enabled === true,
+									css: sent.css,
+								},
+							}),
 						)
 					})
 					.catch(function (err) {

@@ -27,13 +27,16 @@
 	}
 
 	/**
-	 * The header line.
+	 * The header line. Whether the template is on is the saved state, which
+	 * js/admin.js keeps in data-state from the server's answers; the checkbox
+	 * says it before a save and after a refused one.
 	 *
 	 * @return {string} The line.
 	 */
 	function line() {
+		var root = document.getElementById('nldesign-email-theming')
 		var mail =
-			toggle !== null && toggle.checked === true
+			root !== null && root.getAttribute('data-state') === 'enabled'
 				? tr('Email template on')
 				: tr('Email template off')
 		var logo =
