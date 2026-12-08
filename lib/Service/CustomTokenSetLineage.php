@@ -21,11 +21,12 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Service;
 
 use OCA\Thematiq\AppInfo\Application;
+use OCP\App\IAppManager;
 use OCP\IConfig;
 
 /**
- * Reads a bundled own set's `provenance` (written by {@see GalleryInstallService}) and
- * `source` (written by {@see MultiBrandImportService}) back in the shapes those write,
+ * Reads a bundled own set's `design_system`, `provenance` (written by {@see GalleryInstallService})
+ * and `source` (written by {@see MultiBrandImportService}) back in the shapes the app writes,
  * so an import keeps them without storing whatever a bundle puts there.
  *
  * @spec openspec/specs/config-portability/spec.md
@@ -49,12 +50,32 @@ final class CustomTokenSetLineage {
 	/**
 	 * Constructor.
 	 *
+	 * @param IAppManager $appManager For the app path of the design systems manifest.
 	 * @param IConfig $config For this server's multi-brand source records.
 	 */
 	public function __construct(
+		private readonly IAppManager $appManager,
 		private readonly IConfig $config,
 	) {
 	}//end __construct()
+
+	/**
+	 * The design system the set names, when the app ships it.
+	 *
+	 * @param array<string, mixed> $set The raw bundled set.
+	 *
+	 * @return string|null The design-system id, or null.
+	 *
+	 * @spec openspec/specs/config-portability/spec.md
+	 */
+	public function designSystem(array $set): ?string {
+		$designSystem = ($set['design_system'] ?? null);
+		if (is_string($designSystem) === true && in_array($designSystem, $this->shippedDesignSystemIds(), true) === true) {
+			return $designSystem;
+		}
+
+		return null;
+	}//end designSystem()
 
 	/**
 	 * The gallery entry an installed set came from, with the fields that are well formed.
@@ -125,4 +146,21 @@ final class CustomTokenSetLineage {
 
 		return (array)$decoded;
 	}//end sourceRecords()
+
+	/**
+	 * The ids of the design systems the app ships, from its design-systems.json.
+	 *
+	 * @return array<int, string> The ids; empty when the manifest is missing or unreadable.
+	 */
+	private function shippedDesignSystemIds(): array {
+		$path = $this->appManager->getAppPath(Application::APP_ID) . '/design-systems.json';
+		$manifest = [];
+		if (is_file($path) === true) {
+			$manifest = json_decode((string)file_get_contents($path), true);
+		}
+
+		$ids = array_column(array_filter((array)$manifest, 'is_array'), 'id');
+
+		return array_values(array_filter($ids, 'is_string'));
+	}//end shippedDesignSystemIds()
 }//end class

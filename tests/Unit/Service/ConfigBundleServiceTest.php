@@ -28,6 +28,7 @@ use OCA\Thematiq\Service\ConfigBundleTokenSources;
 use OCA\Thematiq\Service\ContrastService;
 use OCA\Thematiq\Service\CssParserService;
 use OCA\Thematiq\Service\CustomOverridesService;
+use OCA\Thematiq\Service\CustomTokenSetLineage;
 use OCA\Thematiq\Service\CustomTokenSetsBundleSection;
 use OCA\Thematiq\Service\CustomTokenSetService;
 use OCA\Thematiq\Service\CustomTokenSetValidator;
@@ -267,8 +268,7 @@ class ConfigBundleServiceTest extends TestCase {
 					customSets: $this->customTokenSetService,
 					validator: $customTokenSetValidator,
 					cssParser: $cssParser,
-					appManager: $appManager,
-					config: $config
+					lineage: new CustomTokenSetLineage(appManager: $appManager, config: $config)
 				),
 				extraSections: new BundleExtraSections(
 					assistantMark: new AssistantMarkService(

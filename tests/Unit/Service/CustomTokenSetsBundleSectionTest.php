@@ -16,6 +16,7 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Tests\Unit\Service;
 
 use OCA\Thematiq\Service\CssParserService;
+use OCA\Thematiq\Service\CustomTokenSetLineage;
 use OCA\Thematiq\Service\CustomTokenSetsBundleSection;
 use OCA\Thematiq\Service\CustomTokenSetService;
 use OCA\Thematiq\Service\CustomTokenSetValidator;
@@ -48,7 +49,12 @@ final class CustomTokenSetsBundleSectionTest extends TestCase {
 			static fn (string $app, string $key, $default = '') => $key === MultiBrandImportService::SOURCES_KEY ? (string)json_encode((object)$sources) : $default
 		);
 
-		return new CustomTokenSetsBundleSection(customSets: $sets, validator: new CustomTokenSetValidator(), cssParser: new CssParserService(), appManager: $apps, config: $config);
+		return new CustomTokenSetsBundleSection(
+			customSets: $sets,
+			validator: new CustomTokenSetValidator(),
+			cssParser: new CssParserService(),
+			lineage: new CustomTokenSetLineage(appManager: $apps, config: $config)
+		);
 	}//end section()
 
 	/**
