@@ -499,4 +499,31 @@ class ThemeVersionServiceTest extends TestCase {
 		$this->assertNull(actual: $service->get(id: '20260101000000-0001'));
 		$this->assertNull(actual: $service->get(id: '../audit/audit.jsonl'));
 	}//end testUnknownAndMalformedIdsReadAsNull()
+	/**
+	 * A failing app data folder lists nothing and reads every id as null.
+	 *
+	 * @return void
+	 */
+	public function testAFailingAppDataFolderListsNothing(): void {
+		$factory = $this->createMock(originalClassName: IAppDataFactory::class);
+		$factory->method('get')->willThrowException(new RuntimeException('read-only'));
+		$service = $this->service(appFactory: $factory);
+
+		$this->assertSame(expected: [], actual: $service->list());
+		$this->assertNull(actual: $service->get(id: '20260101000000-0001'));
+	}//end testAFailingAppDataFolderListsNothing()
+
+	/**
+	 * A version file without a bundle is skipped in the list and reads as null.
+	 *
+	 * @return void
+	 */
+	public function testAMalformedVersionFileIsSkipped(): void {
+		$service = $this->service();
+		$id = $service->capture(auditAction: 'toggle_changed', actor: 'admin');
+		$this->root->folder->newFile('20200101000000-0001.json', json_encode(['id' => '20200101000000-0001', 'bundle' => 'none']));
+
+		$this->assertSame(expected: [$id], actual: array_column($service->list(), 'id'));
+		$this->assertNull(actual: $service->get(id: '20200101000000-0001'));
+	}//end testAMalformedVersionFileIsSkipped()
 }//end class

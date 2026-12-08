@@ -288,6 +288,26 @@ class CustomCssValidatorTest extends TestCase {
 	}//end testBracesInStringsAndCommentsAreIgnored()
 
 	/**
+	 * An escaped quote does not end a string, so a brace after it is still quoted.
+	 *
+	 * @return void
+	 */
+	public function testEscapedQuoteKeepsTheStringOpen(): void {
+		$this->assertSame(expected: [], actual: $this->validator->validate(css: '.x::after { content: "\\"{"; }'));
+		$this->assertSame(expected: [], actual: $this->validator->validate(css: ".x::after { content: '\\'}'; }"));
+	}//end testEscapedQuoteKeepsTheStringOpen()
+
+	/**
+	 * An unterminated comment or string runs to the end, so the braces inside it are not structural.
+	 *
+	 * @return void
+	 */
+	public function testUnterminatedCommentAndStringRunToTheEnd(): void {
+		$this->assertSame(expected: [], actual: $this->validator->validate(css: '.x { color: red; } /* { trailing'));
+		$this->assertNotEmpty(actual: $this->validator->validate(css: '.x { content: "} trailing'));
+	}//end testUnterminatedCommentAndStringRunToTheEnd()
+
+	/**
 	 * Oversized submissions are refused.
 	 *
 	 * @return void
