@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Tests\Unit\Service;
 
+use OCA\Thematiq\Service\ActiveTokenSetService;
 use OCA\Thematiq\Service\BrandingCaptureService;
 use OCA\Thematiq\Service\ScheduledCoreThemingSync;
 use OCA\Thematiq\Service\ThemingService;
@@ -107,4 +108,18 @@ class ScheduledCoreThemingSyncTest extends TestCase {
 
 		$this->assertSame(expected: ['primary_color', 'logo'], actual: $sync->sync(tokenSetId: 'amsterdam'));
 	}//end testASlotThematiqNeverFilledStays()
+	/**
+	 * Switching to Nextcloud's own set resets core theming and forgets every slot thematiq synced.
+	 *
+	 * @return void
+	 */
+	public function testTheDefaultSetResetsAndForgetsSyncedSlots(): void {
+		$this->store = ['synced_logo' => 'img/logos/a.svg', 'synced_favicon' => 'img/logos/b.svg', 'synced_background' => 'x', 'synced_logoheader' => 'y', 'other' => 'kept'];
+		$sync = $this->make();
+		$this->theming->expects($this->once())->method('resetToDefaults')->willReturn(['primary_color', 'logo']);
+		$this->theming->expects($this->never())->method('applyColors');
+
+		$this->assertSame(expected: ['primary_color', 'logo'], actual: $sync->sync(tokenSetId: ActiveTokenSetService::DEFAULT_SET));
+		$this->assertSame(expected: ['other' => 'kept'], actual: $this->store);
+	}//end testTheDefaultSetResetsAndForgetsSyncedSlots()
 }//end class

@@ -184,4 +184,27 @@ final class MigrateOverrideValueTypesTest extends TestCase {
 			chmod($this->appDir . '/css/custom-overrides.css', 0644);
 		}
 	}//end testUnwritableDirectoryDoesNotThrow()
+	/**
+	 * A rewrite that throws is logged with its message and reported as a warning, not rethrown.
+	 *
+	 * Independent of file permissions, so it also holds when the suite runs as root.
+	 *
+	 * @return void
+	 */
+	public function testThrowingRewriteIsLoggedAndReported(): void {
+		$overrides = $this->createMock(originalClassName: CustomOverridesService::class);
+		$overrides->expects($this->once())->method('rewriteAll')->willThrowException(new \RuntimeException('disk full'));
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'Thematiq: token overrides were not brought to the typed-values shape',
+			['exception' => 'disk full']
+		);
+		$output = $this->createMock(originalClassName: IOutput::class);
+		$output->expects($this->never())->method('info');
+		$output->expects($this->once())->method('warning')->with(
+			'MigrateOverrideValueTypes: an overrides file could not be written; the next save in the token editor writes it.'
+		);
+
+		(new MigrateOverrideValueTypes(overrides: $overrides, logger: $logger))->run($output);
+	}//end testThrowingRewriteIsLoggedAndReported()
 }//end class
