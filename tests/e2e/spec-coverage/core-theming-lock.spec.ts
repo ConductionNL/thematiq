@@ -83,25 +83,30 @@ test.describe('Nextcloud theming form lock', () => {
 
 		const form = page.locator(FORM)
 		const field = (text: string) => form.getByText(text, { exact: true }).first()
-		expect(
-			await isLocked(field('Primary color')),
-			'the primary colour field',
-		).toBe(true)
-		expect(
-			await isLocked(field('Background color')),
-			'the background colour field',
-		).toBe(true)
-		for (const name of ['background', 'favicon', 'logo', 'logoheader']) {
-			const input = form.locator(`input[type="file"][name="${name}"]`)
-			expect(await isLocked(input), `the ${name} field`).toBe(true)
+		const managed: Array<[string, Locator]> = [
+			['the primary colour field', field('Primary color')],
+			['the background colour field', field('Background color')],
+			...['background', 'favicon', 'logo', 'logoheader'].map(
+				(name): [string, Locator] => [
+					`the ${name} field`,
+					form.locator(`input[type="file"][name="${name}"]`),
+				],
+			),
+		]
+		for (const [label, target] of managed) {
+			expect(await isLocked(target), label).toBe(true)
 		}
 		expect(
 			await isLocked(field('Disable user theming')),
 			'Disable user theming',
 		).toBe(false)
 
+		// Nextcloud marks its own switch icons inert, so the check is on the fields themselves.
 		await setFollows(page, false)
 		await expect(note).toHaveCount(0)
-		await expect(page.locator(FORM + ' [inert]')).toHaveCount(0)
+		for (const [label, target] of managed) {
+			expect(await isLocked(target), label).toBe(false)
+		}
+		await expect(form.locator('.thematiq-core-locked')).toHaveCount(0)
 	})
 })
