@@ -32,6 +32,7 @@ use OCA\Thematiq\Service\CssInjectionService;
 use OCA\Thematiq\Service\CssUploadCheck;
 use OCA\Thematiq\Service\OverridesThemingSync;
 use OCA\Thematiq\Service\OverridesWrites;
+use OCA\Thematiq\Service\TokenDescriptions;
 use OCA\Thematiq\Service\TokenRegistry;
 use OCA\Thematiq\Settings\Admin;
 use OCP\AppFramework\Controller;
@@ -81,12 +82,14 @@ class OverridesController extends Controller {
 	 * @param IRequest $request The request object.
 	 * @param OverridesWrites $writes The overrides service, the CSS parser and the audit trail.
 	 * @param OverridesThemingSync $themingSync The config, core theming and the branding capture.
+	 * @param TokenDescriptions $descriptions The registry with its descriptions translated.
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
 		private readonly OverridesWrites $writes,
 		private readonly OverridesThemingSync $themingSync,
+		private readonly TokenDescriptions $descriptions = new TokenDescriptions(),
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -140,7 +143,7 @@ class OverridesController extends Controller {
 			'overrides' => $this->writes->overridesService->read(tokenSet: $tokenSet),
 			'darkOverrides' => $this->writes->overridesService->readDark(tokenSet: $tokenSet),
 			'darkDerived' => $this->writes->overridesService->derivedDark(tokenSet: $tokenSet),
-			'registry' => TokenRegistry::getTokens(),
+			'registry' => $this->descriptions->registry(),
 			'internal' => $this->internalRows(),
 			'count' => TokenRegistry::countEditable(),
 			'tabs' => TokenRegistry::getTabLabels(),

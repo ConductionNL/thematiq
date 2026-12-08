@@ -20,7 +20,7 @@ test.describe('token-import-export', () => {
 		// @e2e openspec/specs/token-import-export/spec.md#admin-downloads-overrides
 		'Download button is present in the token editor panel',
 		async ({ page }) => {
-			await page.goto(THEMING_URL)
+			await page.goto(THEMING_URL + '#components')
 			await page.waitForLoadState('domcontentloaded')
 			// The export/download control of the editor panel is the canonical
 			// `#nldesign-export-btn`. Uploaded custom token sets each render their
@@ -34,7 +34,7 @@ test.describe('token-import-export', () => {
 		// @e2e openspec/specs/token-import-export/spec.md#download-says-what-it-does-first
 		'Download explains the file before downloading, and Cancel downloads nothing',
 		async ({ page }) => {
-			await page.goto(THEMING_URL)
+			await page.goto(THEMING_URL + '#components')
 			await page.waitForLoadState('domcontentloaded')
 			await page.locator('#nldesign-export-btn').click()
 
@@ -64,7 +64,7 @@ test.describe('token-import-export', () => {
 		// @e2e openspec/specs/token-import-export/spec.md#admin-uploads-a-valid-overrides-file
 		'Upload control is present in the token editor panel',
 		async ({ page }) => {
-			await page.goto(THEMING_URL)
+			await page.goto(THEMING_URL + '#components')
 			await page.waitForLoadState('domcontentloaded')
 			const uploadTrigger = page.locator('#nldesign-import-btn')
 			await expect(uploadTrigger).toBeVisible()
@@ -75,7 +75,7 @@ test.describe('token-import-export', () => {
 		// @e2e openspec/specs/token-import-export/spec.md#upload-says-what-it-does-first
 		'Upload explains the replace before the file picker, and Cancel opens none',
 		async ({ page }) => {
-			await page.goto(THEMING_URL)
+			await page.goto(THEMING_URL + '#components')
 			await page.waitForLoadState('domcontentloaded')
 			await page.locator('#nldesign-import-btn').click()
 

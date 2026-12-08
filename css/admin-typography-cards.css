@@ -55,6 +55,16 @@
 	vertical-align: middle;
 }
 
+#nldesign-settings .thematiq-lettering__empty {
+	margin: 0;
+	color: var(--color-text-maxcontrast);
+	font-size: 14px;
+}
+
+#nldesign-settings :is(.thematiq-lettering, .thematiq-lettering__empty)[hidden] {
+	display: none;
+}
+
 #nldesign-settings .thematiq-typography__foot {
 	display: flex;
 	flex-wrap: wrap;
@@ -63,11 +73,14 @@
 }
 
 #nldesign-settings .thematiq-typography__foot .thematiq-lettering__link {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
 	padding: 4px 0;
 	color: var(--color-primary-element);
 	font-size: 14px;
 	font-weight: 600;
-	text-decoration: none;
+	text-decoration: underline;
 }
 
 /* Facts: a label column and a value column. */
@@ -283,6 +296,24 @@
 	border: 1px solid var(--color-border-maxcontrast);
 	background: var(--color-main-background);
 	color: var(--color-main-text);
+}
+
+/* Dark variant panel: the Dark preview of a set without dark values, in the place of the drawing. */
+#nldesign-settings .thematiq-panel .thematiq-dark-panel__no-dark {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	min-height: 195px; /* the drawing: a 43px bar, a 150px body and its border */
+	margin: 0;
+	padding: 20px 24px;
+	border: 1px dashed var(--color-border-maxcontrast);
+	border-radius: 10px;
+	color: var(--color-text-maxcontrast);
+	font-size: 14px;
+	line-height: 1.5;
+	text-align: center;
 }
 
 @media (max-width: 720px) {

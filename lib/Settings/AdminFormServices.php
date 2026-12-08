@@ -25,6 +25,7 @@ use OCA\Thematiq\Service\DesignSystemService;
 use OCA\Thematiq\Service\EmailThemingService;
 use OCA\Thematiq\Service\ThemePreviewService;
 use OCA\Thematiq\Service\TokenSetService;
+use OCP\Defaults;
 
 /**
  * The services the admin settings form reads: the token sets, the e-mail theming, the
@@ -42,6 +43,7 @@ final class AdminFormServices {
 	 * @param ThemePreviewService $previews The theme preview service.
 	 * @param DesignSystemService $designSystems Resolves the active icon pack and the documentation links.
 	 * @param DarkLogoService|null $darkLogo The dark logo choice, for the Name, colour and logo tab.
+	 * @param Defaults|null $defaults Nextcloud's name, slogan and web link, for the Name and links card.
 	 */
 	public function __construct(
 		public readonly TokenSetService $tokenSets,
@@ -49,6 +51,7 @@ final class AdminFormServices {
 		public readonly ThemePreviewService $previews,
 		public readonly DesignSystemService $designSystems,
 		public readonly ?DarkLogoService $darkLogo = null,
+		public readonly ?Defaults $defaults = null,
 	) {
 	}//end __construct()
 
@@ -68,4 +71,25 @@ final class AdminFormServices {
 
 		return ['mode' => $this->darkLogo->getMode(), 'setFile' => $this->darkLogo->setFile(tokenSet: $tokenSet), 'asset' => $this->darkLogo->getAsset()];
 	}//end darkLogoParams()
+
+	/**
+	 * The name, slogan and web link Nextcloud shows when none is stored, as the Name and links
+	 * card's placeholders, so the card shows what Nextcloud's own form shows.
+	 *
+	 * @return array{name: string, slogan: string, url: string} The values; empty without Nextcloud's defaults.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-name-colour-and-logo-tab-is-drawn-as-tqadminnamecolourlogo-req-aset-107
+	 */
+	public function coreDefaults(): array {
+		if ($this->defaults === null) {
+			return ['name' => '', 'slogan' => '', 'url' => ''];
+		}
+
+		// The slogan comes HTML-escaped; the template escapes it again.
+		return [
+			'name' => $this->defaults->getName(),
+			'slogan' => html_entity_decode($this->defaults->getSlogan(), (ENT_QUOTES | ENT_HTML5)),
+			'url' => $this->defaults->getBaseUrl(),
+		];
+	}//end coreDefaults()
 }//end class

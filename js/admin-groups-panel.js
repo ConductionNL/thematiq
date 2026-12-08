@@ -3,8 +3,9 @@
  * at #groups. js/admin.js loads, edits and saves the mapping and sends the rows
  * as `thematiq:group-theming` whenever it draws them; this script writes the
  * counts in the header, above the delegated card and in the aside, names the
- * default token set, writes the latest group theme change from the log
- * (`thematiq:audit-rendered`) into the Last change card and gives the header
+ * default token set, writes the latest group theme change from the log (read
+ * when the panel opens or the mapping is saved, and from
+ * `thematiq:audit-rendered`) into the Last change card and gives the header
  * its Add connection button.
  *
  * SPDX-License-Identifier: EUPL-1.2
@@ -32,6 +33,24 @@
 	}
 
 	/**
+	 * A translated string with a singular and a plural form, by Nextcloud's `n()`.
+	 *
+	 * @param {string} singular The English text for one, with %n.
+	 * @param {string} plural The English text for more, with %n.
+	 * @param {number} count The number that picks the form.
+	 * @param {object} [vars] The other placeholders.
+	 * @return {string} The text in the reader's language.
+	 */
+	function trn(singular, plural, count, vars) {
+		if (typeof window.n === 'function') {
+			return window.n('thematiq', singular, plural, count, vars, {
+				escape: false,
+			})
+		}
+		return tr(count === 1 ? singular : plural, vars).replace('%n', count)
+	}
+
+	/**
 	 * How many rows are delegated.
 	 *
 	 * @return {number} The count.
@@ -48,10 +67,12 @@
 	 * @return {string} The line.
 	 */
 	function line() {
-		return tr('{linked} groups linked, {delegated} with delegated choice', {
-			linked: rows.length,
-			delegated: delegated(),
-		})
+		return trn(
+			'%n group linked, {delegated} with delegated choice',
+			'%n groups linked, {delegated} with delegated choice',
+			rows.length,
+			{ delegated: delegated() },
+		)
 	}
 
 	/**
@@ -205,16 +226,63 @@
 		)
 	}
 
-	document.addEventListener('thematiq:audit-rendered', function (event) {
-		var entries =
-			event.detail && Array.isArray(event.detail.entries) === true
-				? event.detail.entries
-				: []
+	/**
+	 * Write the latest group theme change of the log, newest first, into the
+	 * Last change card; without one the card keeps its text.
+	 *
+	 * @param {Array<object>} entries The log entries.
+	 * @return {void}
+	 */
+	function showLastChange(entries) {
 		var latest = entries.filter(isGroupChange)[0]
 		var card = document.querySelector('.thematiq-groups-panel__last-change')
 		if (card !== null && latest !== undefined) {
 			card.textContent = lastChange(latest)
 		}
+	}
+
+	var lastChangeRequest = 0
+
+	/**
+	 * Read the log for the Last change card, so it does not wait for the
+	 * Changes tab. Only the latest request writes the card.
+	 *
+	 * @return {void}
+	 */
+	function loadLastChange() {
+		if (typeof window.fetch !== 'function' || window.OC === undefined) {
+			return
+		}
+		var request = ++lastChangeRequest
+		window
+			.fetch(
+				window.OC.generateUrl('/apps/thematiq/settings/audit?limit=200'),
+				{
+					headers: { requesttoken: window.OC.requestToken },
+				},
+			)
+			.then(function (response) {
+				if (!response.ok) {
+					throw new Error('HTTP ' + response.status)
+				}
+				return response.json()
+			})
+			.then(function (data) {
+				if (request === lastChangeRequest) {
+					showLastChange((data && data.entries) || [])
+				}
+			})
+			.catch(function (err) {
+				console.error('Error loading the last group theme change:', err)
+			})
+	}
+
+	document.addEventListener('thematiq:audit-rendered', function (event) {
+		showLastChange(
+			event.detail && Array.isArray(event.detail.entries) === true
+				? event.detail.entries
+				: [],
+		)
 	})
 
 	document.addEventListener('thematiq:group-theming', function (event) {
@@ -227,6 +295,8 @@
 				: []
 		render()
 	})
+	// admin.js sends this when the mapping is saved, which logs a change.
+	document.addEventListener('thematiq:group-theming-saved', loadLastChange)
 	document.addEventListener('change', function (event) {
 		if (
 			event.target !== null
@@ -238,11 +308,13 @@
 
 	if (window.ThematiqPanels !== undefined) {
 		window.ThematiqPanels.register('groups', {
-			title: tr('House style per group'),
-			crumb: tr('Groups'),
+			title: tr('Groups and apps'),
 			intro: line,
 			actions: actions,
-			onOpen: render,
+			onOpen: function () {
+				render()
+				loadLastChange()
+			},
 		})
 	}
 })()

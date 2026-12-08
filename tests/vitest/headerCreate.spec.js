@@ -103,6 +103,53 @@ describe('the Quick add button', () => {
 		expect(button.getAttribute('aria-expanded')).toBe('false')
 	})
 
+	it('stands directly right of the search when the end of the bar holds it (Nextcloud 34)', async () => {
+		document.body.innerHTML =
+			'<header id="header"><div class="header-end">'
+			+ '<div class="unified-search-menu"></div>'
+			+ '<div id="notifications"></div><div id="contactsmenu"></div><nav id="user-menu"></nav>'
+			+ '</div></header>'
+		installState('mail')
+		await loadScript()
+
+		const wrap = document.querySelector('.thematiq-quick-add')
+		expect(wrap.previousElementSibling.className).toBe('unified-search-menu')
+		expect(wrap.nextElementSibling.id).toBe('notifications')
+	})
+
+	it('stands directly right of the search in the centre column (Nextcloud 35)', async () => {
+		document.body.innerHTML =
+			'<header id="header"><div class="header-start"></div>'
+			+ '<div class="header-center"><div id="unified-search"></div></div>'
+			+ '<div class="header-end"><div id="notifications"></div><nav id="user-menu"></nav></div>'
+			+ '</header>'
+		installState('files')
+		await loadScript()
+
+		const wrap = document.querySelector('.thematiq-quick-add')
+		expect(wrap.parentElement.className).toBe('header-center')
+		expect(wrap.previousElementSibling.id).toBe('unified-search')
+	})
+
+	it('follows the search again when Nextcloud mounts it after the button', async () => {
+		document.body.innerHTML =
+			'<header id="header"><div class="header-end">'
+			+ '<div id="notifications"></div><nav id="user-menu"></nav>'
+			+ '</div></header>'
+		installState('deck')
+		await loadScript()
+		const wrap = document.querySelector('.thematiq-quick-add')
+		expect(wrap.nextElementSibling.id).toBe('notifications')
+
+		const search = document.createElement('div')
+		search.className = 'unified-search-menu'
+		const end = document.querySelector('#header .header-end')
+		end.insertBefore(search, end.firstChild)
+		await flush()
+
+		expect(search.nextElementSibling).toBe(wrap)
+	})
+
 	it('draws the same button and the same entries on every app', async () => {
 		const drawn = []
 		for (const app of ['files', 'calendar', 'settings', 'dossiq']) {

@@ -156,25 +156,8 @@ class ScheduledSwitchService {
 	 * @return PlannedSwitches The list.
 	 */
 	private function plannedSwitches(): PlannedSwitches {
-		return new PlannedSwitches(store: $this->store, l10n: $this->l10n, setName: $this->tokenSetName(...));
+		return new PlannedSwitches(store: $this->store, l10n: $this->l10n, setName: $this->targets->tokenSetName(...));
 	}//end plannedSwitches()
-
-	/**
-	 * A token set's display name, for a refusal that names it.
-	 *
-	 * @param string $tokenSet The set id.
-	 *
-	 * @return string The name, or the id when the set is not listed.
-	 */
-	private function tokenSetName(string $tokenSet): string {
-		foreach ($this->targets->tokenSets->getAvailableTokenSets() as $entry) {
-			if ($entry['id'] === $tokenSet && ($entry['name'] ?? '') !== '') {
-				return $entry['name'];
-			}
-		}
-
-		return $tokenSet;
-	}//end tokenSetName()
 
 	/**
 	 * The stored entry of a new plan.

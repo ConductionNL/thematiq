@@ -163,9 +163,7 @@ test.describe('admin-settings: the Theming page in eight tabs', () => {
 			).toBeVisible()
 			await expect(
 				page.locator('#thematiq-page-header .thematiq-page-header__intro'),
-			).toHaveText(
-				'applies to the whole organisation, every card saves on its own',
-			)
+			).toHaveText('applies to the whole organisation')
 			await expect(
 				page.locator(
 					'#thematiq-page-header :is(.thematiq-dark-panel__status, .thematiq-set-panel__status)',

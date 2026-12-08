@@ -24,7 +24,7 @@ const PAGE = `
 	<div id="nldesign-settings">
 		<section class="thematiq-panel" data-thematiq-panel="assistant" hidden>
 			<input type="checkbox" id="nldesign-assistant-mark-enabled" checked>
-			<div id="nldesign-assistant-mark-preview"><figure>Approved by Zuiddrecht</figure></div>
+			<div id="nldesign-assistant-mark-preview"><p class="nldesign-assistant-mark-sample">Approved by Zuiddrecht</p></div>
 			<span id="nldesign-assistant-mark-feedback"></span>
 			<div class="thematiq-assistant-panel__sample-foot"></div>
 		</section>
@@ -68,34 +68,48 @@ describe('AI assistant panel', () => {
 		delete document.documentElement.dataset.thematiqOpenPanel
 	})
 
-	it('opens with the title and whether the mark is on, and follows the switch', () => {
+	const lead = () => document.querySelector('#thematiq-lead-line').textContent
+	const saved = (enabled) =>
+		document.dispatchEvent(
+			new CustomEvent('thematiq:assistant-mark', { detail: { enabled } }),
+		)
+
+	it('opens with the title and whether the saved mark is on', () => {
 		expect(
 			document.querySelector('.thematiq-page-header__title').textContent,
 		).toBe('AI assistant')
-		expect(
-			document.querySelector('#thematiq-lead-line').textContent,
-		).toBe('On, users see the approved mark')
+		expect(lead()).toBe('On, users see the approved mark')
+		saved(false)
+		expect(lead()).toBe('Off, users see no mark')
+	})
+
+	it('does not follow the checkbox before a save, nor after a refused one (#2580)', () => {
+		saved(false)
 		const toggle = document.getElementById('nldesign-assistant-mark-enabled')
-		toggle.checked = false
+		toggle.checked = true
 		toggle.dispatchEvent(new Event('change'))
-		expect(
-			document.querySelector('#thematiq-lead-line').textContent,
-		).toBe('Off, users see no mark')
+		expect(lead()).toBe('Off, users see no mark')
+		// A refusal unticks the box in script and saves nothing: still off.
+		toggle.checked = false
+		expect(lead()).toBe('Off, users see no mark')
+		saved(true)
+		expect(lead()).toBe('On, users see the approved mark')
 	})
 
 	it('shows the preview in the footer of the sample panel, also after a change', async () => {
-		expect(
+		const foot = () =>
 			document.querySelector('.thematiq-assistant-panel__sample-foot')
-				.textContent,
-		).toBe('Approved by Zuiddrecht')
-		document
-			.getElementById('nldesign-assistant-mark-preview')
-			.replaceChildren(document.createTextNode('Approved by Utrecht'))
+		expect(foot().textContent).toBe('Approved by Zuiddrecht')
+		const preview = document.getElementById('nldesign-assistant-mark-preview')
+		preview.innerHTML =
+			'<p class="nldesign-assistant-mark-sample">Approved by Utrecht</p>'
 		await flush()
-		expect(
-			document.querySelector('.thematiq-assistant-panel__sample-foot')
-				.textContent,
-		).toBe('Approved by Utrecht')
+		expect(foot().textContent).toBe('Approved by Utrecht')
+		// The note that there is no mark stays in the preview.
+		preview.innerHTML =
+			'<p class="nldesign-assistant-mark-none">Off, users see no mark</p>'
+		await flush()
+		expect(foot().textContent).toBe('')
 	})
 
 	it('marks a refused save', async () => {

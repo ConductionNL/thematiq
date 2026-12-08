@@ -218,7 +218,7 @@
 			hide_slogan: t('thematiq', 'Hide the Nextcloud slogan'),
 			primary_drives_components: t(
 				'thematiq',
-				'Let the primary color drive every component',
+				'Let the primary colour drive every component',
 			),
 			confirm_save_stock: t(
 				'thematiq',

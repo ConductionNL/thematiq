@@ -92,11 +92,11 @@ describe('Own token sets panel', () => {
 	it('counts the own sets against all sets', () => {
 		expect(
 			document.querySelector('.thematiq-page-header__title').textContent,
-		).toBe('Own token sets')
+		).toBe('Own sets and gallery')
 		send('thematiq:custom-sets', { sets: SETS })
 		expect(
 			document.querySelector('#thematiq-lead-line').textContent,
-		).toBe('3 own sets, 3 token sets in total')
+		).toBe('3 own sets, 6 token sets in total')
 		expect(
 			document.querySelector('.thematiq-own-sets-panel__count').textContent,
 		).toBe('3 own token sets')

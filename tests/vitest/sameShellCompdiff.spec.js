@@ -108,7 +108,8 @@ describe('same-shell-every-page 6.3: the app pages as the boards draw them', () 
 
 	it('the search field sits in the flow after pins of either kind, 560px at most, 352px with names (DqHeader, REVIEW-THEMATIQ 16)', () => {
 		const PINNED = 'body:not(#body-login) #header:has(.thematiq-app-pins__pin)'
-		expect(declsOf('css/header-workplace.css', `${PINNED} .unified-search-menu`)).toEqual({
+		const FIELD = `${PINNED} .unified-search-menu, body:not(#body-login) #header .unified-search-menu:has(+ .thematiq-quick-add)`
+		expect(declsOf('css/header-workplace.css', FIELD)).toEqual({
 			position: 'static',
 			flex: '0 1 560px',
 			'min-width': '160px',

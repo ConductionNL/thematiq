@@ -180,9 +180,35 @@
 		return [plan]
 	}
 
+	/**
+	 * Point "To the active token set" in the side card Now active at the set active now.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-admin-page-is-drawn-as-tqtheming-req-aset-101
+	 * @param {string|undefined} id The active set's id.
+	 * @return {void}
+	 */
+	function pointAtActive(id) {
+		var link = document.querySelector('.thematiq-switches-panel__to-active')
+		if (link !== null && typeof id === 'string' && id !== '') {
+			link.setAttribute('href', '#set/' + encodeURIComponent(id))
+		}
+	}
+
 	document.addEventListener('thematiq:scheduled-switches', function (event) {
 		loaded = event.detail || null
+		pointAtActive(
+			loaded !== null && loaded.status
+				? loaded.status.activeTokenSet
+				: undefined,
+		)
 		render()
+	})
+
+	// A preview in the admin's own session changes nothing for the organisation.
+	document.addEventListener('thematiq:theme-applied', function (event) {
+		if (event.detail && event.detail.preview !== true) {
+			pointAtActive(event.detail.tokenSet)
+		}
 	})
 
 	if (window.ThematiqPanels !== undefined) {

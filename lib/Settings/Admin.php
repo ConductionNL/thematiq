@@ -385,7 +385,7 @@ class Admin implements IDelegatedSettings {
 	 *
 	 * @param array<string, mixed> $state The form state, for the active set's name.
 	 *
-	 * @return array<string, mixed> The template parameters: coreTheming, activeSetName, coreFollows and darkLogo.
+	 * @return array<string, mixed> The template parameters: coreTheming, coreDefaults, activeSetName, coreFollows and darkLogo.
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-name-colour-and-logo-tab-is-drawn-as-tqadminnamecolourlogo-req-aset-107
 	 */
@@ -408,6 +408,7 @@ class Admin implements IDelegatedSettings {
 
 		return [
 			'coreTheming' => $values,
+			'coreDefaults' => $this->services->coreDefaults(),
 			'activeSetName' => $setName,
 			'coreFollows' => ($state['coreThemingFollows'] ?? false) === true,
 			'darkLogo' => $this->services->darkLogoParams(tokenSet: (string)$state['currentTokenSet']),

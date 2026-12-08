@@ -76,7 +76,7 @@ describe('Log panel', () => {
 	it('writes the counts and the header line', () => {
 		expect(
 			document.querySelector('.thematiq-page-header__title').textContent,
-		).toBe('Log')
+		).toBe('Changes')
 		expect(
 			document.querySelector('.thematiq-log-panel__count').textContent,
 		).toBe('7 of 7 changes')
