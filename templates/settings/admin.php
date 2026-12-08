@@ -196,6 +196,9 @@ if ($_['mockUi'] === true) {
 				<?php p($l->t('Help us: suggest an idea')); ?>
 			</a>
 		</div>
+		<p class="settings-hint thematiq-version-card__walkthrough-note" id="thematiq-version-card-walkthrough-note" hidden>
+			<?php p($l->t('Not available: the Thematiq apps menu shows only with the workplace top bar. On the Layout tab, choose "Workplace layout: Light top bar" and "Top bar style: Workplace, with your name and role".')); ?>
+		</p>
 		<p class="settings-hint thematiq-version-card__locked" hidden>
 			<?php p($l->t('The house style of this environment comes from the deployment configuration, so it is set up there.')); ?>
 		</p>
