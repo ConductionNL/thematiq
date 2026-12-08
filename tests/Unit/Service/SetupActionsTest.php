@@ -305,6 +305,8 @@ class SetupActionsTest extends TestCase {
 			'hideSlogan' => ['tokenSet' => 'amsterdam', 'hideSlogan' => 'yes'],
 			'loginStyle' => ['tokenSet' => 'amsterdam', 'loginStyle' => 'dark'],
 			'menu.style' => ['tokenSet' => 'amsterdam', 'menu' => ['style' => 'classic']],
+			'menu' => ['tokenSet' => 'amsterdam', 'menu' => 'on'],
+			'confirmRestricted' => ['tokenSet' => 'amsterdam', 'confirmRestricted' => true],
 		];
 		foreach ($cases as $key => $request) {
 			try {

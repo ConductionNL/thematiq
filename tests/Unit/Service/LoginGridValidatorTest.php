@@ -111,5 +111,9 @@ class LoginGridValidatorTest extends TestCase {
 		$many = array_fill(0, LoginGrid::MAX_WIDGETS + 1, ['widgetKey' => 'login-feature', 'props' => ['title' => 'x']]);
 		$this->assertSame(expected: [['path' => 'widgets', 'reason' => 'too_many']], actual: LoginGridValidator::errors(grid: ['widgets' => $many]));
 		$this->assertSame(expected: [], actual: LoginGridValidator::errors(grid: ['widgets' => []]));
+		$this->assertSame(
+			expected: [['path' => 'widgets[0]', 'reason' => 'shape'], ['path' => 'widgets[1].props', 'reason' => 'shape']],
+			actual: LoginGridValidator::errors(grid: ['widgets' => ['login-text', ['widgetKey' => 'login-text', 'props' => 'x']]])
+		);
 	}//end testShapeAndCountAreChecked()
 }//end class

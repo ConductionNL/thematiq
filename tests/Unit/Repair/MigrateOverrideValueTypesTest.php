@@ -207,4 +207,13 @@ final class MigrateOverrideValueTypesTest extends TestCase {
 
 		(new MigrateOverrideValueTypes(overrides: $overrides, logger: $logger))->run($output);
 	}//end testThrowingRewriteIsLoggedAndReported()
+	/**
+	 * The step says what it does in the repair output.
+	 *
+	 * @return void
+	 */
+	public function testGetNameSaysWhatTheStepDoes(): void {
+		$step = new MigrateOverrideValueTypes(overrides: $this->overrides, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$this->assertSame(expected: 'Add motion twins and dark values to thematiq token overrides', actual: $step->getName());
+	}//end testGetNameSaysWhatTheStepDoes()
 }//end class
