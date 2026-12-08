@@ -992,3 +992,32 @@ be refused with the reason.
 - WHEN they choose "Your own file", pick a PNG of 40 KB and press Save
 - THEN the dark mode MUST show that file, also on the login page
 - AND an SVG with a script element MUST be refused with "Upload an SVG or PNG; an SVG may not contain script."
+
+### Requirement: Code blocks follow the theme and the token set (REQ-ASET-110)
+Every code block on the Theming page (an occ command, a config.php line, a CSS or API example) MUST
+look the same on every panel and MUST NOT be drawn in the inverse of the page colours. When the
+active token set declares them, each property MUST come from these tokens, the first one declared:
+background `--utrecht-code-block-background-color`, `--nl-code-block-background-color`; text colour
+`--utrecht-code-block-color`, `--nl-code-block-color`; font family, font size and line height
+`--utrecht-code-block-font-family` / `-font-size` / `-line-height`, then the same `--nl-code-block-*`
+names; padding `--utrecht-code-block-padding-{block,inline}-{start,end}`, then
+`--nl-code-block-padding-{block,inline}`; font weight only `--utrecht-code-block-font-weight`; corner
+radius only `--nl-code-block-border-radius`; border width and colour only
+`--nldesign-component-code-block-border-width` and `--nldesign-component-code-block-border-color`,
+which neither standard has. Without them it MUST follow Nextcloud's theme: `--color-background-dark`
+(a step darker than the page in light, a step lighter in dark), `--color-main-text`, a 1px border in
+`--color-border-dark` (then `--color-border`) and `--border-radius-small`. A long command MUST wrap
+softly where the browser may break a line, scroll a run it cannot break, and show a focus outline
+when it takes keyboard focus.
+
+#### Scenario: No code-block tokens in the set
+@e2e exclude a computed colour, proved by tests/vitest/admin-code-blocks.spec.js against the stylesheet and a static harness with Nextcloud's server.css
+- GIVEN an active set that declares no code-block token
+- WHEN an administrator opens Environment marker in the light and in the dark theme
+- THEN the occ command and the config.php line MUST have Nextcloud's `--color-background-dark` as background and `--color-main-text` as text colour
+
+#### Scenario: The set's code-block tokens show through
+@e2e exclude a computed colour, proved by tests/vitest/admin-code-blocks.spec.js against the stylesheet and a static harness with Nextcloud's server.css
+- GIVEN an active set that declares `--utrecht-code-block-background-color: magenta`, `--utrecht-code-block-color: white` and `--nldesign-component-code-block-border-color: cyan`
+- WHEN an administrator opens any panel with a code block
+- THEN every code block MUST have a magenta background, white text and a cyan border
