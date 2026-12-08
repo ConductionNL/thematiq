@@ -409,6 +409,7 @@ class ThemeGalleryServiceTest extends TestCase {
 
 		$this->appConfig['gallery_enabled'] = 'yes';
 		$this->assertSame(expected: 'Provincie Utrecht', actual: $this->service()->findEntry(galleryId: 'provincie-utrecht')['name']);
+		$this->assertNull(actual: $this->service()->findEntry(galleryId: 'not-in-the-gallery'));
 	}//end testFindEntryReadsNothingWhileOff()
 
 	/**

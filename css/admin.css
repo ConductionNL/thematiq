@@ -184,9 +184,179 @@
 	color: var(--color-main-text);
 }
 
+/* The card (#2512): `.thematiq-card` sets display, so `hidden` needs saying again. */
+#nldesign-settings .nldesign-set-licences[hidden] {
+	display: none;
+}
+
+.nldesign-set-licences {
+	container-type: inline-size;
+}
+
+.nldesign-set-licences-field {
+	align-self: flex-start;
+	max-width: 100%;
+}
+
+/* The list scrolls inside the card, six and a half rows high: six house styles
+   always show, fewer only when the search leaves fewer. Every closed row has the
+   same height, in em so it follows text zoom. An open row adds its whole
+   height (--thematiq-set-licences-open, measured by js/admin-set-licence.js),
+   so six closed rows still show beside it. */
+.nldesign-set-licences-scroll {
+	--thematiq-set-licence-row: 3.2em;
+	--thematiq-set-licences-rows: 6.5;
+
+	max-height: calc(
+		var(--thematiq-set-licences-rows) * var(--thematiq-set-licence-row) +
+			var(--thematiq-set-licences-open, 0px)
+	);
+	overflow-y: auto;
+	font-size: 14px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius-element, 8px);
+}
+
+.nldesign-set-licences-scroll[hidden] {
+	display: none;
+}
+
+.nldesign-set-licences-scroll:focus-visible {
+	outline: 2px solid var(--color-main-text);
+	outline-offset: 2px;
+}
+
+/* The last row's line slides under the frame's own. */
+#nldesign-set-licences-list {
+	margin-bottom: -1px;
+}
+
 .nldesign-set-licence {
-	padding: 4px 0;
 	border-bottom: 1px solid var(--color-border);
+}
+
+.nldesign-set-licence-summary {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	box-sizing: border-box;
+	height: calc(var(--thematiq-set-licence-row) - 1px);
+	padding: 0 12px;
+	list-style: none;
+	white-space: nowrap;
+	color: var(--color-main-text);
+	line-height: 1.4;
+	cursor: pointer;
+}
+
+.nldesign-set-licence-summary::-webkit-details-marker {
+	display: none;
+}
+
+/* The chevron points right, and down once the row is open. */
+.nldesign-set-licence-summary::before {
+	flex: none;
+	width: 16px;
+	height: 16px;
+	background-color: var(--color-text-maxcontrast);
+	content: '';
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z'/%3E%3C/svg%3E")
+		center / contain no-repeat;
+	transform: rotate(-90deg);
+}
+
+.nldesign-set-licence[open] > .nldesign-set-licence-summary::before {
+	transform: none;
+}
+
+.nldesign-set-licence[open] > .nldesign-set-licence-summary {
+	border-bottom: 1px solid var(--color-border);
+}
+
+.nldesign-set-licence > .nldesign-set-licence-summary:hover {
+	background: var(--color-background-hover);
+}
+
+.nldesign-set-licence-summary:focus-visible {
+	outline: 2px solid var(--color-main-text);
+	outline-offset: -2px;
+}
+
+.nldesign-set-licence-name {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.nldesign-set-licence-status {
+	flex: none;
+	white-space: nowrap;
+}
+
+/* In a narrow card a name wraps instead of being cut off: up to two lines,
+   three on a phone, in a row tall enough for them, so six rows still show. */
+@container (max-width: 480px) {
+	.nldesign-set-licences-scroll {
+		--thematiq-set-licence-row: 4em;
+	}
+
+	.nldesign-set-licence-name {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		white-space: normal;
+	}
+}
+
+@container (max-width: 320px) {
+	.nldesign-set-licences-scroll {
+		--thematiq-set-licence-row: 5.2em;
+	}
+
+	.nldesign-set-licence-name {
+		-webkit-line-clamp: 3;
+	}
+}
+
+/* The open row's content lines up with the name, past the chevron. */
+.nldesign-set-licence-body {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 12px 12px 16px 38px;
+}
+
+.nldesign-set-licence-body > *,
+.nldesign-set-licence-confirm > * {
+	margin: 0;
+}
+
+.nldesign-set-licence-body > button {
+	align-self: flex-start;
+}
+
+.nldesign-set-licence-body > h4 {
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.nldesign-set-licence-confirm {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 8px;
+}
+
+.nldesign-set-licence-feedback:empty {
+	display: none;
+}
+
+.nldesign-set-licences-empty,
+.nldesign-set-licences-count {
+	margin: 0;
+	color: var(--color-text-maxcontrast);
+	font-size: 14px;
 }
 
 .nldesign-set-licence-text {
@@ -203,6 +373,14 @@
 	display: flex;
 	gap: 8px;
 	align-items: flex-start;
+}
+
+/* The box beside the label's first line: core gives every input 34px or more. */
+.nldesign-set-licence-statement input[type='checkbox'] {
+	flex: none;
+	height: auto;
+	min-height: 0;
+	margin: 3px 0 0;
 }
 
 /* Token reference links (openspec/specs/token-reference/spec.md). */
@@ -275,15 +453,6 @@
 
 #nldesign-settings .nldesign-environment .settings-hint {
 	margin-bottom: 4px;
-}
-
-.nldesign-environment code {
-	display: inline-block;
-	padding: 4px 8px;
-	border-radius: var(--border-radius);
-	background: var(--color-background-dark);
-	font-family: var(--font-face-monospace, monospace);
-	font-size: 0.9em;
 }
 
 .nldesign-custom-set-provenance {

@@ -52,6 +52,20 @@ class SetupWizardListenerTest extends TestCase {
 	public bool $built = true;
 
 	/**
+	 * What asking whether setup is due throws, if anything.
+	 *
+	 * @var \Throwable|null
+	 */
+	public ?\Throwable $dueFails = null;
+
+	/**
+	 * The logger the listener gets, when a test watches it.
+	 *
+	 * @var LoggerInterface|null
+	 */
+	public ?LoggerInterface $logger = null;
+
+	/**
 	 * The audience over a user who is or is not signed in and in the admin group.
 	 *
 	 * @param bool $isAdmin Whether the user is in the admin group.
@@ -82,7 +96,12 @@ class SetupWizardListenerTest extends TestCase {
 	 */
 	private function fire(string $renderAs, bool $isAdmin, bool $due, bool $loggedIn = true): void {
 		$status = $this->createMock(originalClassName: SetupStatusService::class);
-		$status->method('isDue')->willReturn($due);
+		if ($this->dueFails !== null) {
+			$status->method('isDue')->willThrowException($this->dueFails);
+		} else {
+			$status->method('isDue')->willReturn($due);
+		}
+
 		$status->method('status')->willReturn(['completed' => false]);
 		$state = $this->createMock(originalClassName: IInitialState::class);
 		$state->method('provideInitialState')->willReturnCallback(
@@ -91,7 +110,7 @@ class SetupWizardListenerTest extends TestCase {
 			}
 		);
 
-		$listener = new class($status, $this->audience(isAdmin: $isAdmin, loggedIn: $loggedIn), $state, $this->createMock(originalClassName: LoggerInterface::class), $this) extends SetupWizardListener {
+		$listener = new class($status, $this->audience(isAdmin: $isAdmin, loggedIn: $loggedIn), $state, ($this->logger ?? $this->createMock(originalClassName: LoggerInterface::class)), $this) extends SetupWizardListener {
 			/**
 			 * The test, which records the loaders.
 			 *
@@ -198,4 +217,20 @@ class SetupWizardListenerTest extends TestCase {
 
 		$this->assertSame(expected: 0, actual: $this->loaders);
 	}//end testNothingWithoutABuiltBundle()
+	/**
+	 * A failure while offering the wizard is logged, never thrown, and offers nothing.
+	 *
+	 * @return void
+	 */
+	public function testAFailureIsLoggedNotThrown(): void {
+		$this->dueFails = new \RuntimeException('config gone');
+		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger->expects($this->once())->method('warning')
+			->with('thematiq: the first-time setup was not offered: {message}', ['app' => 'thematiq', 'message' => 'config gone']);
+
+		$this->fire(renderAs: TemplateResponse::RENDER_AS_USER, isAdmin: true, due: true);
+
+		$this->assertSame(expected: [], actual: $this->states);
+		$this->assertSame(expected: 0, actual: $this->loaders);
+	}//end testAFailureIsLoggedNotThrown()
 }//end class

@@ -545,4 +545,70 @@ class PlaygroundStateServiceTest extends TestCase {
 
 		$this->assertSame(expected: 'c5261312cac8b06e 296', actual: substr(hash('sha256', (string)json_encode($inventory)), 0, 16) . ' ' . count($asked));
 	}//end testTheTranslatedInventoryGolden()
+	/**
+	 * The running server's major version is published as an integer.
+	 *
+	 * @return void
+	 */
+	public function testItPublishesTheRunningServersMajor(): void {
+		// ServerVersion is a readonly class (cannot be doubled) whose constructor reads the server's
+		// version.php, so it is built without the constructor and given its version in its own scope.
+		$version = (new \ReflectionClass(\OCP\ServerVersion::class))->newInstanceWithoutConstructor();
+		(function (): void {
+			$this->version = [33, 0, 1];
+		})->call($version);
+
+		$state = $this->service(setFiles: new PlaygroundSetFiles(serverVersion: $version))->getInitialState(tokenSetId: 'nextcloud');
+
+		$this->assertSame(expected: 33, actual: $state['playgroundVersion']);
+	}//end testItPublishesTheRunningServersMajor()
+
+	/**
+	 * A server version that cannot be read publishes zero.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableServerVersionPublishesZero(): void {
+		// Built without its constructor, the version is never set, so reading it throws.
+		$version = (new \ReflectionClass(\OCP\ServerVersion::class))->newInstanceWithoutConstructor();
+
+		$state = $this->service(setFiles: new PlaygroundSetFiles(serverVersion: $version))->getInitialState(tokenSetId: 'nextcloud');
+
+		$this->assertSame(expected: 0, actual: $state['playgroundVersion']);
+	}//end testAnUnreadableServerVersionPublishesZero()
+
+	/**
+	 * An inventory file of the wrong shape yields an empty inventory; a component that is not an
+	 * object is passed on untranslated.
+	 *
+	 * @return void
+	 */
+	public function testAMalformedInventoryFile(): void {
+		$dir = sys_get_temp_dir() . '/thematiq-playground-' . uniqid();
+		mkdir($dir . '/js/playground', 0777, true);
+		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager->method('getAppPath')->willReturn($dir);
+		$service = new PlaygroundStateService(
+			sources: new PlaygroundTokenSources(
+				appManager: $appManager,
+				previewValues: $this->createMock(originalClassName: TokenSetPreviewService::class),
+				converter: $this->createMock(originalClassName: TokenSetConverterService::class),
+				stockTokens: $this->createMock(originalClassName: StockTokensService::class)
+			),
+			l10n: $this->identityL10n()
+		);
+
+		try {
+			file_put_contents($dir . '/js/playground/components.json', '{"components": "none"}');
+			$this->assertSame(expected: ['version' => 0, 'tabs' => [], 'components' => []], actual: $service->getInventory());
+
+			file_put_contents($dir . '/js/playground/components.json', '{"version": 2, "components": ["loose"]}');
+			$this->assertSame(expected: ['version' => 2, 'components' => ['loose']], actual: $service->getInventory());
+		} finally {
+			unlink($dir . '/js/playground/components.json');
+			rmdir($dir . '/js/playground');
+			rmdir($dir . '/js');
+			rmdir($dir);
+		}
+	}//end testAMalformedInventoryFile()
 }//end class

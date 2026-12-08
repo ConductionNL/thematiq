@@ -23,6 +23,8 @@ namespace OCA\Thematiq\Tests\Unit\Controller;
 use OCA\Thematiq\Controller\AppMenuPinsController;
 use OCA\Thematiq\Service\AppMenuKeys;
 use OCA\Thematiq\Service\AppMenuPins;
+use OCA\Thematiq\Service\AppMenuPolicy;
+use OCA\Thematiq\Service\AppMenuSettings;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
@@ -31,6 +33,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use InvalidArgumentException;
 use ReflectionMethod;
 
 /**
@@ -118,4 +121,38 @@ final class AppMenuPinsControllerTest extends TestCase {
 		$this->assertCount(expectedCount: 0, haystack: $method->getAttributes(PublicPage::class));
 		$this->assertCount(expectedCount: 0, haystack: $method->getAttributes(NoCSRFRequired::class));
 	}//end testSignedInUsersOnlyWithTheCsrfCheck()
+	/**
+	 * Under an additive policy a list the settings refuse is answered with 400, nothing kept.
+	 *
+	 * @return void
+	 */
+	public function testAnAdditiveListTheSettingsRefuseIsABadRequest(): void {
+		$config = $this->createMock(originalClassName: IConfig::class);
+		$config->method('getAppValue')->willReturn('{"pinned":"additive"}');
+		$settings = $this->createMock(originalClassName: AppMenuSettings::class);
+		$settings->method('policy')->willReturn(new AppMenuPolicy(config: $config));
+		$settings->expects($this->once())->method('saveOverrides')
+			->with('anna', ['pinned' => ['nope']], ['files', 'deck'])
+			->willThrowException(new InvalidArgumentException('pinned'));
+		$settings->expects($this->never())->method('effective');
+
+		$session = $this->createMock(originalClassName: IUserSession::class);
+		$user = $this->createMock(originalClassName: IUser::class);
+		$user->method('getUID')->willReturn('anna');
+		$session->method('getUser')->willReturn($user);
+		$keys = $this->createMock(originalClassName: AppMenuKeys::class);
+		$keys->method('known')->willReturn(['files', 'deck']);
+		$controller = new AppMenuPinsController(
+			appName: 'thematiq',
+			request: $this->createMock(originalClassName: IRequest::class),
+			pins: new AppMenuPins(config: $config),
+			keys: $keys,
+			userSession: $session,
+			settings: $settings
+		);
+
+		$response = $controller->save(pins: ['nope']);
+		$this->assertSame(expected: 400, actual: $response->getStatus());
+		$this->assertSame(expected: ['pins' => [], 'error' => 'invalid'], actual: $response->getData());
+	}//end testAnAdditiveListTheSettingsRefuseIsABadRequest()
 }//end class

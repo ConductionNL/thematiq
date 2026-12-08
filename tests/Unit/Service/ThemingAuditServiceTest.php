@@ -984,4 +984,71 @@ class ThemingAuditServiceTest extends TestCase {
 		sort($public);
 		$this->assertSame(expected: ['__construct', 'exportAll', 'getRecent', 'log'], actual: $public);
 	}//end testAnEntryCannotBeEditedOrDeleted()
+	/**
+	 * A service whose appdata factory always throws.
+	 *
+	 * @return ThemingAuditService
+	 */
+	private function makeThrowingService(): ThemingAuditService {
+		return new ThemingAuditService(
+			appDataFactory: new ThrowingAuditAppDataFactory(),
+			config: $this->createMock(originalClassName: IConfig::class),
+			userSession: $this->userSession,
+			timeFactory: $this->createMock(originalClassName: ITimeFactory::class),
+			logger: $this->logger,
+			versionService: $this->createMock(originalClassName: ThemeVersionService::class)
+		);
+	}//end makeThrowingService()
+
+	/**
+	 * A negative limit returns no entries.
+	 *
+	 * @return void
+	 */
+	public function testGetRecentNegativeLimitReturnsNone(): void {
+		$service = $this->makeService();
+		$service->log(action: 'token_set_changed', context: ['old' => '1', 'new' => '2']);
+
+		$this->assertSame(expected: [], actual: $service->getRecent(limit: -5));
+		$this->assertCount(expectedCount: 1, haystack: $service->getRecent(limit: 5));
+	}//end testGetRecentNegativeLimitReturnsNone()
+
+	/**
+	 * A read failure in getRecent() is logged and degrades to no entries.
+	 *
+	 * @return void
+	 */
+	public function testGetRecentReadFailureDegradesToEmpty(): void {
+		$this->logger->expects($this->once())->method('warning')
+			->with('nldesign audit: failed to read entries: {message}', ['message' => 'appdata unavailable']);
+
+		$this->assertSame(expected: [], actual: $this->makeThrowingService()->getRecent(limit: 10));
+	}//end testGetRecentReadFailureDegradesToEmpty()
+
+	/**
+	 * A read failure in exportAll() is logged and degrades to an empty string.
+	 *
+	 * @return void
+	 */
+	public function testExportAllReadFailureDegradesToEmpty(): void {
+		$this->logger->expects($this->once())->method('warning')
+			->with('nldesign audit: failed to export entries: {message}', ['message' => 'appdata unavailable']);
+
+		$this->assertSame(expected: '', actual: $this->makeThrowingService()->exportAll());
+	}//end testExportAllReadFailureDegradesToEmpty()
+
+	/**
+	 * A content hash in the context is appended to the token set version.
+	 *
+	 * @return void
+	 */
+	public function testContentHashIsAppendedToVersion(): void {
+		$service = $this->makeService();
+		$service->log(action: 'token_set_changed', context: ['old' => 'a', 'new' => 'custom-x', 'tokenSetVersion' => '1.2.0', 'contentHash' => 'abc123']);
+		$service->log(action: 'token_set_changed', context: ['old' => 'b', 'new' => 'c', 'tokenSetVersion' => '1.2.0', 'contentHash' => '']);
+
+		$entries = $service->getRecent(limit: 2);
+		$this->assertSame(expected: '1.2.0', actual: $entries[0]['tokenSetVersion']);
+		$this->assertSame(expected: '1.2.0+abc123', actual: $entries[1]['tokenSetVersion']);
+	}//end testContentHashIsAppendedToVersion()
 }//end class

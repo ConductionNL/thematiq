@@ -28,6 +28,7 @@ use OCA\Thematiq\Service\NewCustomTokenSet;
 use OCA\Thematiq\Service\OverridesStorage;
 use OCA\Thematiq\Service\RuntimeFile\DirectoryRuntimeFileStore;
 use OCA\Thematiq\Service\RuntimeFile\RuntimeFileLocator;
+use OCA\Thematiq\Service\RuntimeFile\RuntimeFileStore;
 use OCA\Thematiq\Service\RuntimeFile\SetFileReader;
 use OCA\Thematiq\Service\TokenSetAudits;
 use OCA\Thematiq\Service\TokenSetFiles;
@@ -381,6 +382,29 @@ class RuntimeFileWiringTest extends TestCase {
 
 		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $controller->serve($name)->getStatus());
 	}//end testTheRouteRefusesEverythingElse()
+
+	/**
+	 * A file that is gone by the time it is read (removed between the check and
+	 * the read) is a bare 404, not an empty 200.
+	 *
+	 * @return void
+	 */
+	public function testTheRouteAnswers404WhenTheFileVanishesBeforeTheRead(): void {
+		$store = $this->createMock(originalClassName: RuntimeFileStore::class);
+		$store->expects($this->once())->method('read')->with('css/custom.css')->willReturn(null);
+		$locator = $this->createMock(originalClassName: RuntimeFileLocator::class);
+		$locator->method('inStore')->with('css/custom.css')->willReturn(true);
+		$locator->method('store')->willReturn($store);
+		$locator->expects($this->never())->method('contentType');
+
+		$controller = new RuntimeFileController(
+			appName: 'thematiq',
+			request: $this->createMock(originalClassName: IRequest::class),
+			files: $locator
+		);
+
+		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $controller->serve('css/custom.css')->getStatus());
+	}//end testTheRouteAnswers404WhenTheFileVanishesBeforeTheRead()
 
 	/**
 	 * The repair step moves an older installs files and keeps shipped ones.

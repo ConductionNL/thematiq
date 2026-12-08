@@ -92,4 +92,16 @@ class LoginAsideTest extends TestCase {
 			actual: LoginAside::fromSource(source: ['aside' => ['figures' => ['a' => ['value' => '1']]]], language: 'nl')
 		);
 	}//end testFiguresAreBounded()
+
+	/**
+	 * A figure entry that is not an object is skipped, the others kept.
+	 *
+	 * @return void
+	 */
+	public function testNonObjectFigureIsSkipped(): void {
+		$this->assertSame(
+			expected: [['value' => '7']],
+			actual: LoginAside::figures(listed: ['seven', 7, null, ['value' => '7']], language: 'nl')
+		);
+	}//end testNonObjectFigureIsSkipped()
 }//end class

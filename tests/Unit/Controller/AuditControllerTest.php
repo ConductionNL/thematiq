@@ -270,6 +270,22 @@ class AuditControllerTest extends TestCase {
 	}//end testAnUnknownVersionIs404()
 
 	/**
+	 * A known version's preview is answered as the restore service gave it.
+	 *
+	 * @spec openspec/specs/theme-versions/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAKnownVersionPreviewIsReturned(): void {
+		$preview = ['dryRun' => ['valid' => true], 'changes' => ['token_set']];
+		$this->restorer->expects($this->once())->method('preview')->with('v1')->willReturn($preview);
+
+		$response = $this->controller->previewVersion(id: 'v1');
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+		$this->assertSame(expected: $preview, actual: $response->getData());
+	}//end testAKnownVersionPreviewIsReturned()
+
+	/**
 	 * A refused restore answers 422 with the errors; an applied one 200.
 	 *
 	 * @spec openspec/specs/theme-versions/spec.md

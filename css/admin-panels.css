@@ -1400,20 +1400,65 @@ html[data-thematiq-open-panel]
 	background: transparent;
 }
 
-#nldesign-settings .thematiq-panel .thematiq-log-panel__code {
-	font:
-		400 12px ui-monospace,
-		Menlo,
-		monospace;
-	color: var(--nl-color-grey-text, var(--color-main-text));
-	/* A command breaks only at its spaces; a word wider than the card scrolls
-	   rather than splitting, so what is copied from the screen stays right. */
+/* Every code block on the Theming page (#2588): the active set's code-block
+   tokens (--utrecht-code-block-*, then --nl-code-block-*), else Nextcloud's
+   theme. Neither standard has a border colour or width, so those read
+   Thematiq's own component names. No "panel" in the class, so the
+   [class*='panel'] catch-all of element-overrides.css does not paint it. */
+#nldesign-settings .thematiq-code-block {
+	display: block;
+	padding-block: var(
+			--utrecht-code-block-padding-block-start,
+			var(--nl-code-block-padding-block, 8px)
+		)
+		var(
+			--utrecht-code-block-padding-block-end,
+			var(--nl-code-block-padding-block, 8px)
+		);
+	padding-inline: var(
+			--utrecht-code-block-padding-inline-start,
+			var(--nl-code-block-padding-inline, 12px)
+		)
+		var(
+			--utrecht-code-block-padding-inline-end,
+			var(--nl-code-block-padding-inline, 12px)
+		);
+	border: var(--nldesign-component-code-block-border-width, 1px) solid
+		var(
+			--nldesign-component-code-block-border-color,
+			var(--color-border-dark, var(--color-border))
+		);
+	border-radius: var(--nl-code-block-border-radius, var(--border-radius-small));
+	background-color: var(
+		--utrecht-code-block-background-color,
+		var(--nl-code-block-background-color, var(--color-background-dark))
+	);
+	color: var(
+		--utrecht-code-block-color,
+		var(--nl-code-block-color, var(--color-main-text))
+	);
+	font-family: var(
+		--utrecht-code-block-font-family,
+		var(--nl-code-block-font-family, ui-monospace, Menlo, monospace)
+	);
+	font-size: var(
+		--utrecht-code-block-font-size,
+		var(--nl-code-block-font-size, 12px)
+	);
+	font-weight: var(--utrecht-code-block-font-weight, 400);
+	line-height: var(
+		--utrecht-code-block-line-height,
+		var(--nl-code-block-line-height, 1.5)
+	);
+	/* A long command wraps where the browser may break a line (a space, a
+	   hyphen); a run without one scrolls. The wrap is soft, so a copy stays
+	   one line. */
 	overflow-x: auto;
 	white-space: pre-wrap;
 }
 
 /* A command that scrolls takes focus, so a keyboard can scroll it (SC 2.1.1). */
-#nldesign-settings .thematiq-panel .thematiq-log-panel__code:focus-visible {
+#nldesign-settings .thematiq-code-block:focus-visible {
 	outline: 2px solid var(--color-primary-element);
 	outline-offset: 2px;
 }
@@ -4299,14 +4344,6 @@ html[data-thematiq-open-panel]
 	background: transparent !important;
 }
 
-#nldesign-settings .thematiq-panel .thematiq-environment-panel__box code,
-#nldesign-settings .thematiq-panel .thematiq-environment-panel__code {
-	padding: 12px 14px;
-	border-radius: 6px;
-	background: var(--color-main-text) !important;
-	color: var(--color-main-background);
-}
-
 #nldesign-settings .thematiq-panel .thematiq-environment-panel__samples {
 	display: grid;
 	grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -5044,6 +5081,7 @@ html[data-thematiq-open-panel]
 	.thematiq-set-panel__licences
 	.nldesign-set-licences {
 	box-sizing: border-box;
+	margin: 0;
 	padding: 20px 22px;
 	border: 1px solid var(--color-border);
 	border-radius: 12px;
@@ -5064,9 +5102,9 @@ html[data-thematiq-open-panel]
 	.thematiq-panel
 	.thematiq-set-panel__licences
 	.nldesign-set-licences
-	> h3 {
+	> h2 {
 	margin: 0;
-	/* !important: Nextcloud's settings section rule sets every h3 in the content. */
+	/* !important: the card title rule and Nextcloud's settings section rule set the heading. */
 	font-size: 17px !important;
 	font-weight: 700;
 	line-height: 1.2 !important;

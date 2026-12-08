@@ -72,7 +72,7 @@ class SearchPlaceholderServiceTest extends TestCase {
 		$factory = $this->createMock(originalClassName: IFactory::class);
 		$factory->method('get')->willReturnCallback(function (string $app) {
 			$l10n = $this->createMock(originalClassName: IL10N::class);
-			$l10n->method('t')->willReturnCallback(fn (string $text) => $app . ':' . $text);
+			$l10n->method('t')->willReturnCallback(fn (string $text) => ($app === 'emptycatalogue' ? '' : $app . ':' . $text));
 			return $l10n;
 		});
 
@@ -138,6 +138,16 @@ class SearchPlaceholderServiceTest extends TestCase {
 	public function testTheAppsOwnTextThroughItsCatalogue(): void {
 		$this->values['dossiq']['search_placeholder'] = 'Search cases, documents or contacts';
 		$this->assertSame(expected: 'dossiq:Search cases, documents or contacts', actual: $this->service()->placeholderFor('dossiq'));
+	}
+
+	/**
+	 * A catalogue that answers an empty string leaves the source text in place.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyTranslationKeepsTheSourceText(): void {
+		$this->values['emptycatalogue']['search_placeholder'] = 'Search records';
+		$this->assertSame(expected: 'Search records', actual: $this->service()->placeholderFor('emptycatalogue'));
 	}
 
 	/**
