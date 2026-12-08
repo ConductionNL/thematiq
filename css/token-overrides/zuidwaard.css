@@ -145,7 +145,7 @@ body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-login-intro]:
  * deep navy, semibold, with a 3px sun line along its foot and 6px corners
  * at its top. The create button is written ("Nieuw") and navy, only in apps
  * with a create button of their own; the bell carries the count of unread
- * notifications on the sun, in ink. js/app-menu.js always names a pin in
+ * notifications in red, in white. js/app-menu.js always names a pin in
  * `data-thematiq-name`; js/header-create.js and js/header-bell.js read the
  * three html variables. The same build as kvk's bar, in this set's tokens;
  * the selectors start with `:root` to outrank the shared pin sheets. */
@@ -157,8 +157,8 @@ html {
 
 :root body:not(#body-login) {
 	--header-height: 75px;
-	/* The count on the bell: the sun with ink on it (6.95:1), as the
-	 * navigation badge. */
+	/* The navigation badge: the sun with ink on it (6.95:1). The bell's
+	 * count is red instead (--thematiq-bell-unread, below). */
 	--nldesign-component-badge-background-color: var(--zuidwaard-color-sun);
 	--nldesign-component-badge-color: var(--zuidwaard-color-ink);
 }
@@ -261,7 +261,9 @@ html {
 	background: var(--nldesign-color-primary-hover);
 }
 
-/* The count on the bell: 18px round on the sun, 11px bold ink. */
+/* The count on the bell: 18px round, the set's error red (#B30000, through
+ * --thematiq-bell-unread) with 11px bold white figures (7.2:1), as board
+ * zuidwaard/Header draws it since design-system#1349. */
 :root body:not(#body-login) #header #notifications .header-menu__trigger:has(.notification__dot)::after {
 	top: 6px;
 	right: 6px;
@@ -270,7 +272,7 @@ html {
 	box-sizing: border-box;
 	border: 0;
 	border-radius: 9px;
-	background-color: var(--nldesign-component-badge-background-color);
+	background-color: var(--thematiq-bell-unread);
 }
 
 :root body:not(#body-login) #header #notifications .header-menu__trigger[data-thematiq-bell-count]:has(.notification__dot)::after {
@@ -281,7 +283,7 @@ html {
 	width: auto;
 	min-width: 18px;
 	padding: 0 5px;
-	color: var(--nldesign-component-badge-color);
+	color: var(--thematiq-bell-unread-text);
 	font-size: 11px;
 	font-weight: 700;
 	line-height: 18px;
@@ -289,7 +291,7 @@ html {
 
 /* The search field as the board's: white, 40px, a 1px edge in the field
  * grey and 6px corners. Nextcloud draws the collapsed search as a grey pill. */
-:root body:not(#body-login) #header .unified-search-input__button {
+:root body:not(#body-login) #header :is(.unified-search-input__button, .unified-search-input__field) {
 	box-sizing: border-box;
 	height: 40px !important;
 	min-height: 40px !important;

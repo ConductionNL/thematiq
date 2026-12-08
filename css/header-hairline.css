@@ -139,6 +139,12 @@ body:not(#body-login) #header .thematiq-brand__name {
 	contain: inline-size;
 }
 
+/* The create button right after the field, the bell 4px on: the bar's end
+ * keeps its own rhythm, not the workplace bar's centred pair. */
+:root body:not(#body-login) #header:not(#x) .thematiq-quick-add {
+	margin-inline: 0;
+}
+
 /* The search as a field: 40px, a 1px edge, the controls' corners, the
  * magnifier 14px in and the placeholder 10px after it in the muted grey. */
 body:not(#body-login) #header .unified-search-input {
@@ -149,8 +155,9 @@ body:not(#body-login) #header .unified-search-input {
 }
 
 body:not(#body-login) #header .unified-search-menu .header-menu__trigger,
-body:not(#body-login) #header .unified-search-menu button,
-body:not(#body-login) #header .unified-search__button {
+body:not(#body-login) #header .unified-search-menu button:not(.unified-search-input__field *),
+body:not(#body-login) #header .unified-search__button,
+body:not(#body-login) #header .unified-search-input__field {
 	justify-content: flex-start !important;
 	gap: 10px;
 	width: 100% !important;
@@ -162,6 +169,12 @@ body:not(#body-login) #header .unified-search__button {
 	border-radius: var(--border-radius-element, 4px) !important;
 	background-color: var(--color-main-background) !important;
 	color: var(--color-text-maxcontrast) !important;
+}
+
+/* Nextcloud 35's field: the magnifier and the placeholder are placed by its
+ * own variables, not by padding, which would shift the input. */
+body:not(#body-login) #header .unified-search-input__field {
+	padding: 0 !important;
 }
 
 body:not(#body-login) #header .unified-search-input__icon {

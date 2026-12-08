@@ -29,7 +29,7 @@ When you switch to a different token set, the [Apply Token Set dialog](apply-dia
 
 Below the token set selector, two toggle checkboxes provide optional adjustments:
 
-![Display option checkboxes: Hide Nextcloud slogan/payoff on login page, Show text labels in app menu](../img/admin-nl-design-panel.png)
+![Display option checkboxes: Hide the Nextcloud slogan on the login page, Show text labels in app menu](../img/admin-nl-design-panel.png)
 
 ### Hide Login Slogan
 
@@ -41,11 +41,11 @@ Controls whether text labels appear next to the icons in Nextcloud's left sideba
 
 ## Preview Section
 
-The **Preview** section shows a live preview of the current theme's primary color applied to sample buttons. This updates immediately as you switch token sets or modify individual tokens.
+The **Preview** section, on the **Components and tokens** tab (`#tokens`) beside the token editor, shows a live preview of the current theme's primary color applied to sample buttons. This updates immediately as you switch token sets or modify individual tokens.
 
 ## Custom Token Overrides
 
-The **Custom Token Overrides** section lets you fine-tune individual CSS tokens beyond what your selected token set provides. Changes apply instantly as a live preview.
+The **Custom Token Overrides** section, on the **Components and tokens** tab (`#tokens`), lets you fine-tune individual CSS tokens beyond what your selected token set provides. Changes apply instantly as a live preview.
 
 ![Custom Token Overrides section showing tabs and the Download/Upload import-export buttons](../img/import-export-buttons.png)
 

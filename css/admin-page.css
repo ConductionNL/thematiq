@@ -7,11 +7,14 @@
  * with Nextcloud's own variable behind it.
  */
 
+/* TqAdminHeader, alike on every tab: the breadcrumb 13px under the title, the tab
+ * strip 30px under it. The title starts under Nextcloud's navigation toggle, which
+ * sits in the content's top-left corner, as Nextcloud's own settings headings do. */
 .thematiq-page-header {
 	display: flex;
 	flex-direction: column;
-	gap: 6px;
-	padding: 6px 27px 8px;
+	gap: 4px;
+	padding: 30px 27px 26px;
 	color: var(--color-main-text);
 }
 
@@ -21,6 +24,7 @@
 	align-items: flex-start;
 	justify-content: space-between;
 	gap: 12px 24px;
+	min-height: 40px;
 }
 
 /* The NL Design heading sizes are `!important`; the board's page title is 28px. */
@@ -123,8 +127,23 @@ html[data-thematiq-open-panel='layout'] .thematiq-lead-line {
 	display: none;
 }
 
-#thematiq-general-actions {
+/* General's row: the page's lead sentence at the left, as a panel's lead line, Preview at the right. */
+.thematiq-general-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px 16px;
 	margin: 0 0 16px;
+}
+
+#nldesign-settings p.thematiq-general-row__lead {
+	flex: 1 1 320px;
+	max-width: none;
+	margin: 0;
+	color: var(--color-text-maxcontrast);
+	font-size: 15px !important;
+	line-height: 1.5 !important;
 }
 
 /* The tab strip under the header, as launchpad's admin page draws it
@@ -195,19 +214,14 @@ html[data-thematiq-open-panel='layout'] .thematiq-lead-line {
 	line-height: normal;
 }
 
-/* Breadcrumb and scope line. On the overview the intro is a paragraph under the
- * breadcrumb; with a panel open the page's scope follows the breadcrumb on the
- * same line after a middle dot, at 14px, as TqAdminHeader draws it. The header
- * row is as tall as the 40px Documentation button. */
+/* Breadcrumb and scope line, on every tab: the page's scope follows the
+ * breadcrumb on the same line after a middle dot, at 14px, as TqAdminHeader
+ * draws it. The header row is as tall as the 40px Documentation button. */
 .thematiq-page-header__meta {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 6px 10px;
-}
-
-.thematiq-page-header__meta .thematiq-page-header__intro {
-	flex: 1 0 100%;
+	gap: 6px 8px;
 }
 
 .thematiq-page-header__dot {
@@ -216,43 +230,16 @@ html[data-thematiq-open-panel='layout'] .thematiq-lead-line {
 	font-size: 14px;
 }
 
-/* TqAdminHeader: the breadcrumb 13px under the title, the tab strip 30px under it. */
-html[data-thematiq-open-panel] .thematiq-page-header {
-	gap: 4px;
-	padding-bottom: 26px;
-}
-
-html[data-thematiq-open-panel] .thematiq-page-header__meta {
-	column-gap: 8px;
-}
-
-html[data-thematiq-open-panel] .thematiq-page-header__row {
-	min-height: 40px;
-}
-
-html[data-thematiq-open-panel]
-	.thematiq-page-header__meta
-	.thematiq-page-header__intro {
-	flex: 0 1 auto;
-}
-
-html[data-thematiq-open-panel] #thematiq-page-header p.thematiq-page-header__intro {
-	color: var(--color-text-maxcontrast);
-	font-size: 14px !important;
-	line-height: normal !important;
-}
-
-html[data-thematiq-open-panel]
-	.thematiq-page-header__dot:has(+ .thematiq-page-header__intro:not(:empty)) {
+.thematiq-page-header__dot:has(+ .thematiq-page-header__intro:not(:empty)) {
 	display: inline;
 }
 
 #thematiq-page-header p.thematiq-page-header__intro {
 	max-width: none;
 	margin: 0;
-	color: var(--nl-color-grey-text, var(--color-text-maxcontrast));
-	font-size: 15px !important;
-	line-height: 1.5 !important;
+	color: var(--color-text-maxcontrast);
+	font-size: 14px !important;
+	line-height: normal !important;
 }
 
 .thematiq-page-header__icon {
@@ -332,10 +319,6 @@ html[data-thematiq-open-panel]
 	gap: 14px 24px;
 	max-width: none !important;
 	margin-top: 18px;
-}
-
-#settings-admin-theming > .settings-section > div:has(> .input-field) > hr {
-	display: none;
 }
 
 #settings-admin-theming .input-field {
@@ -419,6 +402,15 @@ html[data-thematiq-open-panel]
 /* The environment chip on the version card (TqAdminHeader): no heading row of its own. */
 #nldesign-settings .thematiq-version-card .nldesign-environment {
 	margin: 0;
+}
+
+/* "Apps menu walkthrough" without an apps menu on the page: aria-disabled, not disabled, so it
+ * stays reachable by keyboard and announces the note why. */
+#nldesign-settings
+	#thematiq-version-card
+	.thematiq-version-card__walkthrough[aria-disabled='true'] {
+	opacity: 0.6;
+	cursor: not-allowed;
 }
 
 .nldesign-environment__chip {
@@ -540,13 +532,42 @@ html[data-thematiq-open-panel]
 }
 
 /* NL Design underlines every link with `!important`; the board's actions are not. */
+#nldesign-settings .thematiq-card .nldesign-token-set-links {
+	gap: 10px;
+	margin-inline-start: 0;
+}
+
+/* Open token set and Download token overview are actions too: outlined as the
+ * buttons beside them, each with its icon. */
 #nldesign-settings
 	.thematiq-card
 	.nldesign-token-set-actions
 	.nldesign-token-reference-link {
+	box-sizing: border-box;
+	height: 40px;
+	padding: 0 14px;
+	border: 1px solid var(--color-border-maxcontrast);
+	border-radius: var(--border-radius-element, 8px);
+	background: var(--color-main-background);
+	color: var(--color-main-text) !important;
 	font-size: 14px;
 	font-weight: 600;
 	text-decoration: none !important;
+}
+
+#nldesign-settings
+	.thematiq-card
+	.nldesign-token-set-actions
+	.nldesign-token-reference-link:hover {
+	background: var(--color-background-hover);
+}
+
+#nldesign-settings
+	.thematiq-card
+	.nldesign-token-set-actions
+	.nldesign-token-reference-link:focus-visible {
+	outline: 2px solid var(--nldesign-color-primary, var(--color-primary-element));
+	outline-offset: 2px;
 }
 
 /* The preview of the active set: tabs, swatches and the two samples. */
@@ -1327,6 +1348,10 @@ img.thematiq-set-sample__logo--emblem {
 
 [data-thematiq-icon='download'] {
 	--thematiq-button-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13,5V11H14.17L12,13.17L9.83,11H11V5H13M15,3H9V9H5L12,16L19,9H15V3M19,18H5V20H19V18Z'/%3E%3C/svg%3E");
+}
+
+[data-thematiq-icon='open-in-new'] {
+	--thematiq-button-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M14,3V5H17.59L7.76,14.83L9.17,16.24L19,6.41V10H21V3M19,19H5V5H12V3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V12H19V19Z'/%3E%3C/svg%3E");
 }
 
 [data-thematiq-icon='play'] {

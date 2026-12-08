@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * Motion tokens (TqMotion), the panel of the Theming page at #motion: it shows the
- * overview's token editor with only its three motion rows, plays the preview with their
- * values, carries Download and Save in the header, and gives the editor back on close.
- * Read-only: nothing here saves.
+ * token editor of Components and tokens with only its three motion rows and the base token
+ * switch, plays the preview with their values, carries Download and Save in the header, and
+ * gives the editor back on close. Read-only: nothing here saves.
  */
 import { test, expect } from '@playwright/test'
 
@@ -38,10 +38,33 @@ test.describe('the motion tokens panel', () => {
 			panel.locator('[data-token-row="--color-primary"]'),
 		).toBeHidden()
 		await expect(panel.locator('#nldesign-token-search')).toBeHidden()
-		await expect(panel.locator('#nldesign-base-unlock')).toBeAttached()
+		// The unlock the notice asks for is on this page (#2598).
+		await expect(
+			panel.locator('label[for="nldesign-base-unlock"]'),
+		).toBeVisible()
 		await expect(panel.locator('.thematiq-motion-panel__notice')).toContainText(
 			'Nextcloud base tokens',
 		)
+	})
+
+	// @e2e openspec/specs/admin-settings/spec.md#motion-tokens-offers-the-unlock-its-notice-asks-for
+	test('the base token switch is on the page and opens the rows', async ({
+		page,
+	}) => {
+		await page.goto(THEMING_URL + '#motion')
+		const panel = page.locator('section[data-thematiq-panel="motion"]')
+		const fast = panel.locator(
+			'.nldesign-duration-number[data-token="--animation-quick"]',
+		)
+		await expect(fast).toBeDisabled()
+		await panel.locator('label[for="nldesign-base-unlock"]').click()
+		await page
+			.locator('#nldesign-base-unlock-overlay .nldesign-dialog-confirm')
+			.click()
+		await expect(panel.locator('.thematiq-motion-panel__notice')).toContainText(
+			'They are open',
+		)
+		await expect(fast).toBeEnabled()
 	})
 
 	test('Play motion reads the rows into the readout', async ({ page }) => {
@@ -69,7 +92,7 @@ test.describe('the motion tokens panel', () => {
 		).toBeVisible()
 	})
 
-	test('closing the panel gives the token editor back to the overview', async ({
+	test('closing the panel gives the token editor back to Components and tokens', async ({
 		page,
 	}) => {
 		await page.goto(THEMING_URL)
@@ -87,7 +110,9 @@ test.describe('the motion tokens panel', () => {
 			page.locator('section[data-thematiq-panel="motion"]'),
 		).toBeHidden()
 		await expect(
-			page.locator('#thematiq-tab-general > #nldesign-token-editor'),
+			page.locator(
+				'section[data-thematiq-panel="components"] .thematiq-components-panel__instrument > #nldesign-token-editor',
+			),
 		).toBeAttached()
 	})
 })

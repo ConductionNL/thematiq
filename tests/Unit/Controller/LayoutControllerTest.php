@@ -285,6 +285,27 @@ class LayoutControllerTest extends TestCase {
 	}//end testAnUnknownValueStoresNothing()
 
 	/**
+	 * A refusal names the field it refuses, and says what the width accepts.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-navigation-width-is-an-admin-option
+	 *
+	 * @return void
+	 */
+	public function testARefusalNamesTheField(): void {
+		$width = $this->save(params: ['workplaceLayout' => 'light', 'navigationWidth' => '100']);
+		$this->assertSame(expected: 400, actual: $width->getStatus());
+		$this->assertSame(expected: 'navigationWidth', actual: $width->getData()['field']);
+		$this->assertStringContainsString(needle: 'from 200 to 480 pixels', haystack: $width->getData()['reason']);
+
+		$stripe = $this->save(params: ['workplaceLayout' => 'light', 'brandStripe' => 'true']);
+		$this->assertSame(expected: 'brandStripe', actual: $stripe->getData()['field']);
+
+		$notAString = $this->save(params: ['navigationWidth' => ['300']]);
+		$this->assertSame(expected: 'navigationWidth', actual: $notAString->getData()['field']);
+		$this->assertSame(expected: [], actual: $this->stored);
+	}//end testARefusalNamesTheField()
+
+	/**
 	 * A value that is not a string, such as an array in the JSON body, refuses the request like an unknown value.
 	 *
 	 * @param mixed $value The value sent for the navigation width.

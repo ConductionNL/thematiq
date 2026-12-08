@@ -176,4 +176,38 @@ class SetupStatusServiceTest extends TestCase {
 		$this->assertSame(expected: 'classic', actual: $status['steps']['apps-menu']['detail']);
 		$this->assertFalse(condition: $status['steps']['done']['done']);
 	}//end testEachStepsDoneAndTheCurrentChoices()
+
+	/**
+	 * The status carries what Nextcloud's own theme has now, from core theming's stored values: the
+	 * colours (core's defaults when none is stored) and whether a logo and favicon were uploaded,
+	 * with the file thematiq synced when it was thematiq.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-nextcloud-theme-step-keeps-nextclouds-theme-in-line-with-the-set-req-tqfs-008
+	 *
+	 * @return void
+	 */
+	public function testTheStatusCarriesNextcloudsStoredTheme(): void {
+		$values = [
+			'theming' => ['background_color' => '#123456', 'logoMime' => 'image/png', 'faviconMime' => 'image/png'],
+			'thematiq' => ['synced_favicon' => 'img/logos/zuiddrecht-favicon.svg', 'synced_logo' => 'img/logos/old.svg'],
+		];
+		$config = $this->createMock(originalClassName: IConfig::class);
+		$config->method('getAppKeys')->willReturn([]);
+		$config->method('getAppValue')->willReturnCallback(
+			function (string $app, string $key, $default = '') use (&$values) {
+				return ($values[$app][$key] ?? $default);
+			}
+		);
+
+		$theme = (new SetupStatusService(config: $config))->status()['nextcloudTheme'];
+
+		$this->assertSame(expected: '#00679e', actual: $theme['primary_color']);
+		$this->assertSame(expected: '#123456', actual: $theme['background_color']);
+		$this->assertSame(expected: ['custom' => true, 'file' => 'img/logos/old.svg'], actual: $theme['logo']);
+		$this->assertSame(expected: ['custom' => true, 'file' => 'img/logos/zuiddrecht-favicon.svg'], actual: $theme['favicon']);
+
+		$values['theming'] = [];
+		$theme = (new SetupStatusService(config: $config))->status()['nextcloudTheme'];
+		$this->assertSame(expected: ['custom' => false, 'file' => ''], actual: $theme['logo']);
+	}//end testTheStatusCarriesNextcloudsStoredTheme()
 }//end class

@@ -43,7 +43,7 @@
 	]
 
 	/**
-	 * Translate a string of this app.
+	 * Translate a string of this app, unescaped: it is only ever set as text.
 	 *
 	 * @param {string} text The English text.
 	 * @param {object} [vars] Placeholders.
@@ -51,7 +51,7 @@
 	 */
 	function tr(text, vars) {
 		if (typeof window.t === 'function') {
-			return window.t('thematiq', text, vars)
+			return window.t('thematiq', text, vars, undefined, { escape: false })
 		}
 		return text.replace(/{(\w+)}/g, function (match, key) {
 			return vars && key in vars ? String(vars[key]) : match
@@ -107,12 +107,33 @@
 		})
 		var card = list.closest('section')
 		if (card !== null) {
-			card.hidden = list.childElementCount === 0
+			var empty = list.childElementCount === 0
+			drawEmpty(list, empty)
 			var lead = card.querySelector('.thematiq-card__lead')
 			if (lead !== null) {
-				lead.textContent = leadText(style)
+				lead.textContent = leadText(style, empty)
 			}
 		}
+	}
+
+	/**
+	 * Without a website size, say so in place of the table's empty body.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-lettering-and-dark-variant-is-drawn-as-tqadminfonts-req-aset-108
+	 * @param {HTMLElement} list The table body.
+	 * @param {boolean} empty Whether the set gives the website no sizes.
+	 */
+	function drawEmpty(list, empty) {
+		var table = list.closest('table')
+		var note = table.parentNode.querySelector('.thematiq-lettering__empty')
+		if (note === null) {
+			note = document.createElement('p')
+			note.className = 'thematiq-lettering__empty'
+			note.textContent = tr('The set gives the website no sizes.')
+			table.insertAdjacentElement('afterend', note)
+		}
+		table.hidden = empty
+		note.hidden = !empty
 	}
 
 	/**
@@ -130,26 +151,36 @@
 
 	/**
 	 * The card's lead as TqTheming writes it: the face the website sets its
-	 * text in and the weight of its buttons, when the set gives them.
+	 * text in and the weight of its buttons, when the set gives them. Without
+	 * website sizes it speaks of none, as the note under it says.
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
 	 * @param {CSSStyleDeclaration} style The body's computed style.
+	 * @param {boolean} [empty] Whether the set gives the website no sizes.
 	 * @return {string} The lead.
 	 */
-	function leadText(style) {
+	function leadText(style, empty) {
 		var family = firstFamily(style.getPropertyValue('font-family'))
+		if (empty === true) {
+			return family !== ''
+				? tr(
+						'The portaliq website reads its lettering from the token set and sets its text in {font}.',
+						{ font: family },
+					)
+				: tr('The portaliq website reads its lettering from the token set.')
+		}
 		var weight = String(
 			style.getPropertyValue('--nldesign-website-button-font-weight') || '',
 		).trim()
 		if (family !== '' && /^\d{3}$/.test(weight)) {
 			return tr(
-				'The portaliq website reads these sizes from the token set. {font}, buttons in {weight}.',
+				'The portaliq website reads these sizes from the token set and sets its text in {font}, its buttons in weight {weight}.',
 				{ font: family, weight: weight },
 			)
 		}
 		if (family !== '') {
 			return tr(
-				'The portaliq website reads these sizes from the token set. {font}.',
+				'The portaliq website reads these sizes from the token set and sets its text in {font}.',
 				{
 					font: family,
 				},

@@ -1,7 +1,7 @@
 TqTheming	/settings/admin/theming	--lang	en	--ds	zuiddrecht
 TqBackToNextcloud	/settings/admin/theming	--lang	en	--ds	zuiddrecht	--steps	[{"click":"#nldesign-reset-theme-btn"},{"wait":1500}]
-TqBaseTokens	/settings/admin/theming	--lang	en	--ds	zuiddrecht	--steps	[{"click":"label[for=nldesign-base-unlock]"},{"wait":1500}]
-TqUploadOverrides	/settings/admin/theming	--lang	en	--ds	zuiddrecht	--steps	[{"click":"#nldesign-import-btn"},{"wait":1500}]
+TqBaseTokens	/settings/admin/theming#components	--lang	en	--ds	zuiddrecht	--steps	[{"click":"label[for=nldesign-base-unlock]"},{"wait":1500}]
+TqUploadOverrides	/settings/admin/theming#components	--lang	en	--ds	zuiddrecht	--steps	[{"click":"#nldesign-import-btn"},{"wait":1500}]
 TqAddToken	/settings/admin/theming#own-tokens	--lang	en	--ds	zuiddrecht	--steps	[{"click":"#nldesign-own-token-add"},{"wait":1000}]
 TqDeprecateToken	/settings/admin/theming#own-tokens	--lang	en	--ds	zuiddrecht	--steps	[{"click":"#nldesign-deprecation-add"},{"wait":1000}]
 TqLayout	/settings/admin/theming#layout	--lang	en	--ds	zuiddrecht	--steps	[{"press":"#thematiq-header-style","key":"ArrowDown"},{"press":"#thematiq-header-style","key":"ArrowDown"},{"click":"label[for=nldesign-hide-slogan]"},{"wait":1000}]
@@ -36,7 +36,7 @@ TqMenuTourSettings	/apps/dashboard/	--lang	en	--ds	zuiddrecht	--steps	[{"click":
 TqMenuTourReplay	/apps/dashboard/	--lang	en	--ds	zuiddrecht	--steps	[{"click":".app-menu__waffle"},{"waitFor":".thematiq-menu-walkthrough .cn-walkthrough__card"},{"click":".thematiq-menu-walkthrough .cn-walkthrough__close"},{"wait":800},{"click":".thematiq-app-menu__settings"},{"waitFor":"dialog.thematiq-menu-settings"},{"wait":1000}]
 TqUploadSet	/settings/admin/theming#own-sets	--lang	en	--ds	zuiddrecht
 TqApplyTokenSet	/settings/admin/theming	--lang	en	--ds	zuiddrecht	--steps	[{"fill":"#nldesign-token-set-search","value":"jongerenraad"},{"wait":800},{"press":"#nldesign-token-set-select","key":"End"},{"waitFor":"#nldesign-apply-dialog-overlay"},{"wait":1000}]
-TqSaveOverrides	/settings/admin/theming	--lang	en	--ds	zuiddrecht	--steps	[{"fill":".nldesign-color-text:not([disabled]):visible >> nth=0","value":"#a1b2c3"},{"click":"#nldesign-save-btn"},{"waitFor":"dialog[open]"},{"wait":1000}]
+TqSaveOverrides	/settings/admin/theming#components	--lang	en	--ds	zuiddrecht	--steps	[{"fill":".nldesign-color-text:not([disabled]):visible >> nth=0","value":"#a1b2c3"},{"click":"#nldesign-save-btn"},{"waitFor":"dialog[open]"},{"wait":1000}]
 TqRestoreVersion	/settings/admin/theming#log	--lang	en	--ds	zuiddrecht	--steps	[{"click":".nldesign-audit-restore >> nth=1"},{"waitFor":"dialog[open]"},{"wait":1000}]	--read-post	/apps/thematiq/settings/versions/*/preview	--exempt	banner|state-note
 TqAdminNameColourLogo	/settings/admin/theming#nextcloud	--lang	en	--ds	zuiddrecht
 TqAdminFonts	/settings/admin/theming#typography	--lang	en	--ds	zuiddrecht

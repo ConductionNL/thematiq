@@ -57,6 +57,8 @@ return \OCA\Thematiq\Middleware\Support\ApiPathAliases::withVersionedAliases([
 		['name' => 'settings#setTokenSet', 'url' => '/settings/tokenset', 'verb' => 'POST'],
 		// Nextcloud's theme follows every change of set (first-time-setup, REQ-TQFS-013), admin only.
 		['name' => 'settings#setCoreThemingFollows', 'url' => '/settings/core-theming-follows', 'verb' => 'POST'],
+		// "Update the Nextcloud theme now": the active set once, following left as it is (REQ-ASET-107), admin only.
+		['name' => 'settings#applyCoreTheming', 'url' => '/settings/core-theming-apply', 'verb' => 'POST'],
 		// Planned token set switches (openspec/specs/scheduled-switch).
 		['name' => 'scheduledSwitch#index', 'url' => '/settings/scheduled-switches', 'verb' => 'GET'],
 		['name' => 'scheduledSwitch#create', 'url' => '/settings/scheduled-switches', 'verb' => 'POST'],

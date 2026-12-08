@@ -20,6 +20,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
 
@@ -63,7 +64,7 @@ class FontControllerLibraryTest extends TestCase {
 		$l = $this->createMock(originalClassName: IL10N::class);
 		$l->method('t')->willReturnCallback(fn (string $text) => $text);
 
-		$this->controller = new FontController(appName: 'thematiq', request: $this->request, service: $this->service, l: $l);
+		$this->controller = new FontController(appName: 'thematiq', request: $this->request, service: $this->service, l: $l, logger: $this->createMock(originalClassName: LoggerInterface::class));
 	}//end setUp()
 
 	/**

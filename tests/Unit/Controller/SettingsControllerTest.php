@@ -213,4 +213,49 @@ class SettingsControllerTest extends TestCase {
 			haystack: \OCA\Thematiq\Middleware\ConfigSourceLockMiddleware::SESSION_ONLY
 		);
 	}//end testCoreThemingFollowsIsLockedUnderASource()
+
+	/**
+	 * "Update the Nextcloud theme now" applies the set once and never stores following (#2517).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-name-colour-and-logo-tab-is-drawn-as-tqadminnamecolourlogo-req-aset-107
+	 */
+	public function testApplyCoreThemingAppliesOnceWithoutFollowing(): void {
+		$active = $this->createMock(originalClassName: ActiveTokenSetService::class);
+		$active->expects($this->once())->method('applyToNextcloud')->willReturn(['primary_color', 'logo']);
+		$active->expects($this->never())->method('setNextcloudFollows');
+		$active->method('nextcloudFollows')->willReturn(false);
+		$controller = $this->makeController(emailThemingService: $this->createMock(originalClassName: EmailThemingService::class), active: $active);
+
+		$response = $controller->applyCoreTheming();
+
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+		$this->assertSame(expected: ['status' => 'ok', 'follows' => false, 'applied' => ['primary_color', 'logo']], actual: $response->getData());
+	}//end testApplyCoreThemingAppliesOnceWithoutFollowing()
+
+	/**
+	 * The apply-once route is for administrators only, routed as a POST and locked under a configuration source.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-name-colour-and-logo-tab-is-drawn-as-tqadminnamecolourlogo-req-aset-107
+	 */
+	public function testApplyCoreThemingIsAdminOnlyAndRouted(): void {
+		$attributes = array_map(
+			static fn ($attribute) => $attribute->getName(),
+			(new \ReflectionMethod(SettingsController::class, 'applyCoreTheming'))->getAttributes()
+		);
+		$this->assertSame(expected: [\OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting::class], actual: $attributes);
+
+		$routes = (string)file_get_contents(dirname(__DIR__, 3) . '/appinfo/routes.php');
+		$this->assertStringContainsString(
+			needle: "['name' => 'settings#applyCoreTheming', 'url' => '/settings/core-theming-apply', 'verb' => 'POST']",
+			haystack: $routes
+		);
+		$this->assertNotContains(
+			needle: 'SettingsController::applyCoreTheming',
+			haystack: \OCA\Thematiq\Middleware\ConfigSourceLockMiddleware::SESSION_ONLY
+		);
+	}//end testApplyCoreThemingIsAdminOnlyAndRouted()
 }//end class

@@ -70,6 +70,53 @@ const TOKEN_SETS_PATH = join(__dirname, '..', 'token-sets.json')
 const ROLE_LAYER_PATH = join(TOKENS_DIR, 'vng.css')
 
 /**
+ * The stylesheet with every `/* ... *\/` comment removed.
+ *
+ * Comments are prose, and prose is where a declaration scanner goes wrong:
+ * an apostrophe ("VNG's") toggles the quote state, and a token named in
+ * backticks (`--utrecht-document-background-color: ...`) reads as a
+ * declaration whose value runs until the next unquoted `;`. The comment at
+ * css/tokens/vng.css:78 did both, and the scan swallowed the whole
+ * `--nldesign-*` semantic layer that follows it, 46 declarations, found while
+ * testing thematiq#2687. So the comments go first, quote-aware: a `/*`
+ * inside a quoted value (a data URI, say) is content, not a comment.
+ *
+ * @param {string} css Stylesheet source.
+ * @returns {string} The same source with its comments blanked to one space.
+ */
+export function withoutComments(css) {
+	let out = ''
+	let index = 0
+	let quote = null
+
+	while (index < css.length) {
+		const character = css[index]
+
+		if (quote !== null) {
+			if (character === quote && css[index - 1] !== '\\') {
+				quote = null
+			}
+			out += character
+			index++
+		} else if (character === '"' || character === "'") {
+			quote = character
+			out += character
+			index++
+		} else if (character === '/' && css[index + 1] === '*') {
+			const end = css.indexOf('*/', index + 2)
+			// An unterminated comment runs to the end of the sheet, as in CSS.
+			index = end === -1 ? css.length : end + 2
+			out += ' '
+		} else {
+			out += character
+			index++
+		}
+	}
+
+	return out
+}
+
+/**
  * Every custom-property declaration in a stylesheet, in source order.
  *
  * Scans rather than pattern-matches, because a token value can legitimately
@@ -89,7 +136,8 @@ const ROLE_LAYER_PATH = join(TOKENS_DIR, 'vng.css')
  * @param {string} css Stylesheet source.
  * @returns {Array<{name: string, value: string}>} Declarations in order.
  */
-export function readDeclarations(css) {
+export function readDeclarations(source) {
+	const css = withoutComments(source)
 	const declarations = []
 	const namePattern = /(--[A-Za-z0-9_-]+)\s*:/g
 	let match

@@ -468,3 +468,45 @@ describe('the intro heading level', () => {
 		expect(document.querySelector('.thematiq-login-intro__title').tagName).toBe('H2')
 	})
 })
+
+describe('the brand caption beside the guest logo (login-brand-caption)', () => {
+	const header = '<header id="header" class="header-guest"><div class="logo"></div></header>'
+
+	afterEach(() => {
+		delete global.OCP
+		document.body.innerHTML = ''
+	})
+
+	it('puts the name and the tagline beside the logo, once, as text', async () => {
+		page()
+		document.body.insertAdjacentHTML('afterbegin', header)
+		installState({ brandName: 'Ministerie van <b>Voorbeeldzaken</b>', brandTagline: 'werkplek voor beleid en wetgeving' })
+		await loadScript()
+		const head = document.querySelector('#header.header-guest')
+		expect(head.hasAttribute('data-thematiq-login-brand')).toBe(true)
+		const captions = head.querySelectorAll(':scope > .thematiq-login-brand')
+		expect(captions).toHaveLength(1)
+		expect(captions[0].querySelector('.thematiq-login-brand__name').textContent).toBe('Ministerie van <b>Voorbeeldzaken</b>')
+		expect(captions[0].querySelector('b')).toBeNull()
+		expect(captions[0].querySelector('.thematiq-login-brand__tagline').textContent).toBe('werkplek voor beleid en wetgeving')
+		expect(head.firstElementChild.classList.contains('logo')).toBe(true)
+	})
+
+	it('draws only the line it has', async () => {
+		page()
+		document.body.insertAdjacentHTML('afterbegin', header)
+		installState({ brandTagline: 'werkplek' })
+		await loadScript()
+		expect(document.querySelector('.thematiq-login-brand__name')).toBeNull()
+		expect(document.querySelector('.thematiq-login-brand__tagline').textContent).toBe('werkplek')
+	})
+
+	it('draws nothing without a name or a tagline', async () => {
+		page()
+		document.body.insertAdjacentHTML('afterbegin', header)
+		installState({ title: 'Inloggen' })
+		await loadScript()
+		expect(document.querySelector('.thematiq-login-brand')).toBeNull()
+		expect(document.querySelector('#header').hasAttribute('data-thematiq-login-brand')).toBe(false)
+	})
+})

@@ -60,16 +60,33 @@
 	}
 
 	/**
-	 * The header line: on or off, and how many lines.
+	 * On or off, and how many lines a stylesheet has.
+	 *
+	 * @param {boolean} enabled Whether the CSS is on.
+	 * @param {string} css The stylesheet.
+	 * @return {{enabled: boolean, count: number}} The state.
+	 */
+	function state(enabled, css) {
+		return {
+			enabled: enabled === true,
+			count: css.trim() === '' ? 0 : Math.max(1, css.split('\n').length),
+		}
+	}
+
+	// What is saved, which is what users get: the header says this, not the
+	// unsaved form. js/admin.js tells it once it has loaded or saved the CSS.
+	var saved = state(toggle.checked, input.value)
+
+	/**
+	 * The header line: the saved CSS on or off, and how many lines.
 	 *
 	 * @return {string} The line.
 	 */
 	function summary() {
-		var count = input.value.trim() === '' ? 0 : lines()
-		var state = toggle.checked === true ? tr('On') : tr('Off')
-		return count === 1
+		var state = saved.enabled === true ? tr('On') : tr('Off')
+		return saved.count === 1
 			? tr('{state}, 1 line', { state: state })
-			: tr('{state}, {count} lines', { state: state, count: count })
+			: tr('{state}, {count} lines', { state: state, count: saved.count })
 	}
 
 	/**
@@ -92,14 +109,15 @@
 		}
 	}
 
-	input.addEventListener('input', function () {
-		number()
-		sayInHeader()
-	})
+	input.addEventListener('input', number)
 	input.addEventListener('scroll', function () {
 		gutter.scrollTop = input.scrollTop
 	})
-	toggle.addEventListener('change', sayInHeader)
+	document.addEventListener('thematiq:custom-css', function (event) {
+		var detail = event.detail || {}
+		saved = state(detail.enabled, String(detail.css || ''))
+		sayInHeader()
+	})
 
 	if (feedback !== null && typeof MutationObserver === 'function') {
 		// js/admin.js writes the save's answer here and colours a refusal red;
@@ -110,7 +128,6 @@
 				feedback.style.color !== '',
 			)
 			number()
-			sayInHeader()
 		}).observe(feedback, {
 			childList: true,
 			characterData: true,

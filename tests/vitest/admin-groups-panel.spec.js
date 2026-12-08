@@ -83,8 +83,8 @@ describe('House style per group panel', () => {
 	const text = (selector) => document.querySelector(selector).textContent
 
 	it('opens with the title, the short crumb and the default token set', () => {
-		expect(text('.thematiq-page-header__title')).toBe('House style per group')
-		expect(text('[aria-current="page"]')).toBe('Groups')
+		expect(text('.thematiq-page-header__title')).toBe('Groups and apps')
+		expect(text('[aria-current="page"]')).toBe('Groups and apps')
 		expect(text('.thematiq-groups-panel__default')).toBe('Zuiddrecht')
 	})
 

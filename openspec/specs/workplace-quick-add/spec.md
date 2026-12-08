@@ -68,3 +68,107 @@ Boards: AppMenuQuickActions, MlInbox, ClWeek, TbBoard.
 - GIVEN `showCreateButton` is off
 - WHEN a Files, Mail or Settings page renders
 - THEN no Quick add button MUST be drawn
+
+### Requirement: A set can keep the create button to apps with their own
+With `--thematiq-quick-add-own-only: 1` in the active set's sheet, the top bar's create button MUST be hidden
+while the open app has no create button of its own, and MUST show once the app draws one. Without the option
+the button MUST show on every page as before.
+
+#### Scenario: The start page with the option
+- GIVEN a set with `--thematiq-quick-add-own-only: 1`
+- WHEN a page of an app without its own create button is open (the Launchpad start page)
+- THEN the bar MUST NOT show the create button
+- AND the search field MUST take the freed room
+
+#### Scenario: An app with its own create button
+- GIVEN the same set on a Dossiq page whose navigation draws "Nieuwe zaak"
+- THEN the bar MUST show the create button labelled "Nieuwe zaak"
+
+#### Scenario: A set without the option
+- GIVEN the zuiddrecht set
+- THEN the create button MUST show on every page as before
+
+### Requirement: A set or an administrator names what the create menu offers
+The `app_menu` block (a token set's, or the administrator's `app_menu_config`, key by key) MAY carry
+`create_items`: a list of entries for the top bar's create menu, in order. An entry MUST be one of: the
+open app's own create action (`own: true`), a Files kind (`kind`: document, spreadsheet, presentation
+or whiteboard) or a page on this server (`href`, with an optional `app`). An entry other than `own`
+MUST have a `label`. Only local paths and SVG path data MUST be kept, and at most 12 entries. With
+`create_items` present the create menu MUST list exactly those entries, leaving out an entry whose
+target is missing on the page (no own create button, no creator of the kind, `app` not in the person's
+navigation). Without it the menu MUST list the Files creators and Nextcloud's actions as before.
+
+#### Scenario: The KVK menu on a Dossiq page
+@e2e exclude the create menu's contents depend on the installed apps; proven by tests/vitest/headerCreateItems.spec.js (lists the written entries in order, leaving out what is missing here)
+- GIVEN the kvk set with its five entries and a Dossiq page whose own create button reads "Nieuwe zaak"
+- WHEN the "+" in the top bar is pressed
+- THEN the menu MUST list Nieuwe zaak, Nieuwe e-mail, Nieuw document, Nieuwe afspraak and Nieuw contact
+- AND pressing Nieuwe zaak MUST press Dossiq's own create button
+
+#### Scenario: Another set keeps its menu
+@e2e exclude covered by the existing Quick add scenarios; proven by tests/vitest/headerCreateItems.spec.js (keeps the Files creators without written entries)
+- GIVEN a set without `create_items`
+- WHEN the create menu opens
+- THEN it MUST list the Files creators and Nextcloud's actions, as before
+
+### Requirement: A Line Icon In The Create Menu Stays A Line
+A create menu icon drawn as a stroke (the plus, an entry with a `stroke`) MUST carry the class
+`thematiq-icon-line`, and a set that draws outlined entries MUST render them unfilled, whatever the
+design system's header rules paint on header icons.
+
+#### Scenario: An outlined envelope
+- GIVEN the kvk set and the entry "Nieuwe e-mail" with a stroked envelope path
+- WHEN the create menu is opened on a Dossiq page
+- THEN the envelope MUST render as an outline (computed `fill: none`), not a solid block
+
+#### Scenario: A filled icon
+- GIVEN an entry without a stroke
+- WHEN the create menu is opened
+- THEN its icon MUST stay filled in the icon colour
+
+### Requirement: The KVK Create Menu Draws As Its Board
+The kvk set MUST draw the create button's plus white on the magenta square, the menu entries in
+the body ink (#343434) with petrol icons, and the menu 3px over the bar's lower edge.
+
+#### Scenario: The open menu at 1440px
+- GIVEN the kvk set on /apps/dossiq/cases
+- WHEN the create button is clicked
+- THEN compdiff kvk-CreateMenu MUST report no colour flag on the button or the entries and no spacing flag on the menu
+
+### Requirement: The create button stands directly right of the search
+While the workplace header draws the create button, the button MUST stand directly to the right of
+Nextcloud's search field, in every token set and on every Nextcloud version: on 34, where the search
+sits in the end of the bar, and on 35, where it sits in `.header-center`. Nothing MUST stand between
+the field and the button. The bar MUST stay one row, with the brand block at its start. A bar
+without a search field MUST keep the button before the bell. A set MAY space and place the pair
+itself; it MUST NOT separate the two.
+
+#### Scenario: Nextcloud 34
+@e2e exclude Unit: vitest tests/vitest/headerCreate.spec.js (stands directly right of the search when the end of the bar holds it)
+- GIVEN the workplace header, the create button on, and the search in the end of the bar
+- WHEN the bar renders
+- THEN the button MUST be the search's next sibling, before the bell
+
+#### Scenario: Nextcloud 35
+@e2e exclude Unit: vitest tests/vitest/headerCreate.spec.js (stands directly right of the search in the centre column)
+- GIVEN the search in `.header-center`
+- WHEN the bar renders
+- THEN the button MUST stand in `.header-center`, right after the search
+
+#### Scenario: The search mounts late
+@e2e exclude Unit: vitest tests/vitest/headerCreate.spec.js (follows the search again when Nextcloud mounts it after the button)
+- GIVEN the button drawn before the bell because no search was in the bar yet
+- WHEN Nextcloud mounts the search
+- THEN the button MUST move to right after it
+
+#### Scenario: The field leaves the absolute centre
+@e2e exclude Unit: vitest tests/vitest/headerWorkplace.spec.js (puts the create button directly right of the search)
+- GIVEN a search followed by the create button
+- WHEN css/header-workplace.css applies
+- THEN the field MUST be in the flow of the bar, 8px before the button, the pair centred between the bar's start and the bell
+
+#### Scenario: The pair is centred on Nextcloud 35 too
+@e2e exclude Unit: vitest tests/vitest/headerWorkplace.spec.js (gives the Nextcloud 35 centre column the room between the start and the bell when it holds the pair)
+- GIVEN Nextcloud 35, the search and the create button in `.header-center`
+- WHEN css/header-workplace.css applies
+- THEN `.header-center` MUST take the room between the bar's start and the end column, so the pair stands where it stands on Nextcloud 34
