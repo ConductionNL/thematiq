@@ -32,7 +32,8 @@ the set `Zuidwaard Installatietechniek` on the `nldesign` design system with pri
 ### Requirement: The Sun Line Runs Along The Top
 The set MUST declare the brand stripe as sun, navy, navy in the ratio 1 : 2 : 1, 6px high, with a
 gradient image that is a quarter sun and three quarters navy. Its layout defaults MUST turn on the
-light workplace, the stripe on the top edge, a 264px navigation, the soft selected entry and the
+light workplace, the stripe on the top edge, a 264px navigation, the rail selected entry (board
+zuidwaard/Sidebar: a 3px navy rail on the light tint, corners 6px, the label in 600) and the
 workplace header. An administrator's stored choice MUST win.
 
 #### Scenario: The layout block

@@ -2,7 +2,7 @@
 
 # Zuidwaard Installatietechniek
 
-Token set `zuidwaard`: 108 declared by this set, 129 from the defaults layer.
+Token set `zuidwaard`: 111 declared by this set, 129 from the defaults layer.
 
 Contrast: primary text on primary 10.98:1, primary on background 10.15:1 (pass).
 
@@ -324,6 +324,9 @@ Contrast: primary text on primary 10.98:1, primary on background 10.15:1 (pass).
 | `--nldesign-website-lead-font-size` | `18px` | | this set | |
 | `--nldesign-website-notice-border-width` | `1px` | | this set | |
 | `--nldesign-website-page-title-size` | `2.75rem` | | this set | |
+| `--thematiq-navigation-rail-radius` | `6px` | | this set | |
+| `--thematiq-navigation-rail-weight` | `600` | | this set | |
+| `--thematiq-navigation-rail-width` | `3px` | | this set | |
 | `--zuidwaard-color-ink` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%231B1C1D%22%2F%3E%3C%2Fsvg%3E) `#1B1C1D` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23d2d3d4%22%2F%3E%3C%2Fsvg%3E) `#d2d3d4` | this set | |
 | `--zuidwaard-color-line` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23E4E6EA%22%2F%3E%3C%2Fsvg%3E) `#E4E6EA` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%2324272d%22%2F%3E%3C%2Fsvg%3E) `#24272d` | this set | |
 | `--zuidwaard-color-muted` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%235E6168%22%2F%3E%3C%2Fsvg%3E) `#5E6168` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%2393969c%22%2F%3E%3C%2Fsvg%3E) `#93969c` | this set | |

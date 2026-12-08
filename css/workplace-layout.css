@@ -202,6 +202,19 @@ body:not(#body-login) {
 	color: var(--color-main-text) !important;
 }
 
+/* The greeting stands on Nextcloud's page ground, not on a card, so it reads
+ * Nextcloud's own pairing for that ground: black on a light background, white
+ * on a dark one. Main text here measured 2.92:1 on an install whose background
+ * is still Nextcloud's default blue (rendered-surface-contrast, rijkshuisstijl;
+ * decision in COORDINATOR-QUEUE 4 Dec). The panel titles keep main text: they
+ * sit on the white cards. */
+:where(body:not(#body-login)) #content.app-dashboard #app-dashboard > h2 {
+	color: var(
+		--color-background-plain-text,
+		var(--color-main-text)
+	) !important;
+}
+
 /* The content panel's ground, one rule for every app (REVIEW-THEMATIQ 15,
  * same shell on every page): the panel is the scheme's main background,
  * read from the body so an app that redeclares `--color-main-background`

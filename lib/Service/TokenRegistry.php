@@ -94,7 +94,17 @@ class TokenRegistry implements TokenRegistryInterface {
 	/**
 	 * Decoded settable entries, or null before the first read.
 	 *
-	 * @var array<string, array{tab: string, type: string, label: string, settable: true, token: string, advanced: bool, perScheme: bool}>|null
+	 * @var array<string, array{
+	 *     tab: string,
+	 *     type: string,
+	 *     label: string,
+	 *     settable: true,
+	 *     token: string,
+	 *     advanced: bool,
+	 *     perScheme: bool,
+	 *     note: string,
+	 *     stock: array{light: string, dark: string}
+	 * }>|null
 	 */
 	private static ?array $settableTokens = null;
 
@@ -150,7 +160,9 @@ class TokenRegistry implements TokenRegistryInterface {
 	 *     settable?: true,
 	 *     token?: string,
 	 *     advanced?: bool,
-	 *     perScheme?: bool
+	 *     perScheme?: bool,
+	 *     note?: string,
+	 *     stock?: array{light: string, dark: string}
 	 * }> The token registry.
 	 *
 	 * @spec openspec/specs/token-editor-ui/spec.md
@@ -176,7 +188,9 @@ class TokenRegistry implements TokenRegistryInterface {
 	 *     settable?: true,
 	 *     token?: string,
 	 *     advanced?: bool,
-	 *     perScheme?: bool
+	 *     perScheme?: bool,
+	 *     note?: string,
+	 *     stock?: array{light: string, dark: string}
 	 * }> The brand tokens.
 	 *
 	 * @spec openspec/specs/component-tokens/spec.md
@@ -203,9 +217,21 @@ class TokenRegistry implements TokenRegistryInterface {
 	 *
 	 * A missing or malformed table yields none, so the brand tokens still edit.
 	 *
-	 * Returns name => tab, type, label, settable, token, advanced and perScheme.
+	 * Returns name => tab, type, label, settable, token, advanced, perScheme, note and stock.
+	 * The `note` is the entry's `description`, the English text the editor shows administrators;
+	 * the table's own `note` is a developer note and stays out of the editor.
 	 *
-	 * @return array<string, array{tab: string, type: string, label: string, settable: true, token: string, advanced: bool, perScheme: bool}>
+	 * @return array<string, array{
+	 *     tab: string,
+	 *     type: string,
+	 *     label: string,
+	 *     settable: true,
+	 *     token: string,
+	 *     advanced: bool,
+	 *     perScheme: bool,
+	 *     note: string,
+	 *     stock: array{light: string, dark: string}
+	 * }> The settable tokens.
 	 *
 	 * @spec openspec/specs/nextcloud-variable-mapping/spec.md
 	 */
@@ -234,7 +260,7 @@ class TokenRegistry implements TokenRegistryInterface {
 				'token' => $entry['token'],
 				'advanced' => (($entry['advanced'] ?? false) === true),
 				'perScheme' => (($entry['perScheme'] ?? false) === true),
-				'note' => (string)($entry['note'] ?? ''),
+				'note' => (string)($entry['description'] ?? ''),
 				'stock' => (self::$themeStock[$name] ?? ['light' => '', 'dark' => '']),
 			];
 		}
@@ -636,7 +662,9 @@ class TokenRegistry implements TokenRegistryInterface {
 	 *     settable?: true,
 	 *     token?: string,
 	 *     advanced?: bool,
-	 *     perScheme?: bool
+	 *     perScheme?: bool,
+	 *     note?: string,
+	 *     stock?: array{light: string, dark: string}
 	 * }>>
 	 *         Tokens grouped by tab id.
 	 *

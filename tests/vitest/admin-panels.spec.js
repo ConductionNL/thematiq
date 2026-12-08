@@ -153,7 +153,7 @@ describe('panels of the Theming page', () => {
 		expect(document.documentElement.dataset.thematiqOpenPanel).toBe('layout')
 		expect(
 			document.querySelector('.thematiq-page-header__title').textContent,
-		).toBe('Layout and options')
+		).toBe('Layout')
 		const crumbs = [
 			...document.querySelectorAll(
 				'.thematiq-page-header__crumbs > :not([aria-hidden])',
@@ -163,16 +163,16 @@ describe('panels of the Theming page', () => {
 			'Administration settings',
 			'Themes and appearance',
 			'Thematiq',
-			'Layout and options',
+			'Layout',
 		])
 		expect(
 			document
 				.querySelector('.thematiq-page-header__crumbs a')
 				.getAttribute('href'),
-		).toBe('#')
+		).toBe('#general')
 		expect(
 			document.querySelector('.thematiq-page-header__intro').textContent,
-		).toBe('applies to the whole organisation, every card saves on its own')
+		).toBe('applies to the whole organisation')
 		expect(document.getElementById('thematiq-lead-line').textContent).toContain(
 			'now Gemeente Zuiddrecht',
 		)

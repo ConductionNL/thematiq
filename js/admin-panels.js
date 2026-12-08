@@ -8,7 +8,8 @@
  * after them, the row under the strip its lead line (#thematiq-lead-line, with
  * the panel's status pills) and its actions (#thematiq-tab-actions), and
  * each `data-thematiq-slot="<id>"` in the panel borrows that control's option
- * from the overview; closing gives everything back. The hash makes the
+ * from the overview; closing gives everything back. With no panel open the head
+ * names the open tab the same way (dressTab). The hash makes the
  * browser's back button and deep links work.
  *
  * `window.ThematiqPanels.register(hash, {title, crumbs, intro, actions, onOpen, onClose})`
@@ -24,6 +25,8 @@
  * @spec openspec/changes/admin-pages-as-the-tq-boards/design.md
  */
 ;(function thematiqPanels() {
+	// The start of the page: General, with the Active token set and the Token sets table.
+	var GENERAL = '#general'
 	var panels = {}
 	var current = null
 	var argument = ''
@@ -90,6 +93,65 @@
 	}
 
 	/**
+	 * Write the head as every tab and panel draws it: the title, the breadcrumb to it and the page's scope.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-admin-page-is-drawn-as-tqtheming-req-aset-101
+	 * @param {object} parts The page header's parts.
+	 * @param {string} title The title.
+	 * @param {Array<{text: string, href: (string|undefined)}>|undefined} crumbs The steps between Thematiq and the page.
+	 * @param {string} last The breadcrumb's name for the page itself.
+	 * @return {void}
+	 */
+	function drawHead(parts, title, crumbs, last) {
+		parts.title.textContent = title
+		var steps = [
+			[tr('Administration settings'), null],
+			[tr('Themes and appearance'), GENERAL],
+			['Thematiq', null],
+		].concat(
+			(crumbs || []).map(function (step) {
+				// A bare `#` would only close the panel; it means General, which lists the token sets.
+				return [step.text, step.href === '#' ? GENERAL : step.href || null]
+			}),
+		)
+		steps.push([last, null])
+		parts.crumbs.replaceChildren()
+		steps.forEach(function (step, index) {
+			if (index > 0) {
+				var slash = document.createElement('span')
+				slash.setAttribute('aria-hidden', 'true')
+				slash.textContent = '/'
+				parts.crumbs.appendChild(slash)
+			}
+			parts.crumbs.appendChild(
+				crumb(step[0], step[1], index === steps.length - 1),
+			)
+		})
+		parts.intro.textContent = tr('applies to the whole organisation')
+	}
+
+	/**
+	 * With no panel open, name the open tab in the head (js/admin-tabs.js), so every tab's head
+	 * looks alike and its title is the tab's label.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-admin-page-is-drawn-as-tqtheming-req-aset-101
+	 * @return {void}
+	 */
+	function dressTab() {
+		var parts = header()
+		var id = document.documentElement.dataset.thematiqOpenTab
+		var button =
+			id !== undefined
+				? document.querySelector('[data-thematiq-tab-button="' + id + '"]')
+				: null
+		if (parts === null || current !== null || button === null) {
+			return
+		}
+		var label = button.textContent.trim()
+		drawHead(parts, label, [], label)
+	}
+
+	/**
 	 * Show the panel's words in the page header and its lead line and actions in the row under the strip.
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-admin-page-is-drawn-as-tqtheming-req-aset-101
@@ -108,32 +170,11 @@
 			lead: Array.prototype.slice.call(parts.lead.childNodes),
 			actions: Array.prototype.slice.call(parts.actions.childNodes),
 		}
-		parts.title.textContent = resolve(config.title)
-		var crumbs = resolve(config.crumbs)
-		var steps = [
-			[tr('Administration settings'), null],
-			[tr('Themes and appearance'), '#'],
-			['Thematiq', null],
-		].concat(
-			(crumbs || []).map(function (step) {
-				return [step.text, step.href || null]
-			}),
-		)
-		steps.push([resolve(config.crumb) || resolve(config.title), null])
-		parts.crumbs.replaceChildren()
-		steps.forEach(function (step, index) {
-			if (index > 0) {
-				var slash = document.createElement('span')
-				slash.setAttribute('aria-hidden', 'true')
-				slash.textContent = '/'
-				parts.crumbs.appendChild(slash)
-			}
-			parts.crumbs.appendChild(
-				crumb(step[0], step[1], index === steps.length - 1),
-			)
-		})
-		parts.intro.textContent = tr(
-			'applies to the whole organisation, every card saves on its own',
+		drawHead(
+			parts,
+			resolve(config.title),
+			resolve(config.crumbs),
+			resolve(config.crumb) || resolve(config.title),
 		)
 		var intro = resolve(config.intro) || ''
 		if (Array.isArray(intro) === true) {
@@ -228,6 +269,7 @@
 		delete document.documentElement.dataset.thematiqOpenPanel
 		current = null
 		argument = ''
+		dressTab()
 		if (typeof config.onClose === 'function') {
 			config.onClose()
 		}
@@ -451,6 +493,7 @@
 		argument: function () {
 			return argument
 		},
+		dressTab: dressTab,
 		menu: menu,
 	}
 })()

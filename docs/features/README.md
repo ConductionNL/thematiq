@@ -93,7 +93,7 @@ Other Conduction apps describe their scope with the TEC feature framework, for e
 | Public portals | Reuse the token sets on a portal outside Nextcloud | | [Public portals](./public-portals-as-consumers.md) |
 | Admin settings | Find every setting on one page | | [Admin settings](./admin-settings.md) |
 
-Two shipped features have no page yet: freeform custom CSS in the **Custom CSS** section, and **Let the primary color drive every component**. Both sit in the admin settings.
+Two shipped features have no page yet: freeform custom CSS in the **Custom CSS** section, and **Let the primary colour drive every component**. Both sit in the admin settings.
 
 ## Start here
 

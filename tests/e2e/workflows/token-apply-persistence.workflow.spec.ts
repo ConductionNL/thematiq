@@ -112,7 +112,7 @@ test.describe('workflow: token-apply persistence', () => {
 	test('editing a token + Save overrides PERSISTS to the backend (file + GET)', async ({
 		page,
 	}) => {
-		await openTheming(page)
+		await openTheming(page, 'tokens')
 		const token = await requestToken(page)
 
 		// Drive the real editor UI: type the value into the --color-primary text field.
@@ -162,7 +162,7 @@ test.describe('workflow: token-apply persistence', () => {
 		page,
 	}) => {
 		// Fresh navigation — proves the value survives a round trip, not just in-memory state.
-		await openTheming(page)
+		await openTheming(page, 'tokens')
 
 		const textField = page.locator(
 			`.nldesign-color-text[data-token="${TEST_TOKEN}"]`,
@@ -199,7 +199,7 @@ test.describe('workflow: token-apply persistence', () => {
 	})
 
 	test('clearing the override REMOVES it from the backend', async ({ page }) => {
-		await openTheming(page)
+		await openTheming(page, 'tokens')
 		const token = await requestToken(page)
 
 		// Sanity: the override is present before reset.

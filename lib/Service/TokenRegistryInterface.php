@@ -41,7 +41,9 @@ interface TokenRegistryInterface {
 	 *     settable?: true,
 	 *     token?: string,
 	 *     advanced?: bool,
-	 *     perScheme?: bool
+	 *     perScheme?: bool,
+	 *     note?: string,
+	 *     stock?: array{light: string, dark: string}
 	 * }> The token registry.
 	 *
 	 * @spec openspec/specs/token-editor-ui/spec.md

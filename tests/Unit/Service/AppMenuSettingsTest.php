@@ -195,6 +195,24 @@ final class AppMenuSettingsTest extends TestCase {
 	}//end testListsKeepKnownEntriesAndTheOldOrderIsRead()
 
 	/**
+	 * Scenario: the administrator's apps behind More are read from `menu.folded`, a person may not set them.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-named-apps-sit-behind-more
+	 */
+	public function testFoldedAppsAreTheAdministratorsList(): void {
+		$settings = $this->settings();
+		$this->assertSame(expected: [], actual: $settings->effective(userId: null)['folded']);
+
+		$this->app['menu.folded'] = '["deck","decidiq"]';
+		$this->assertSame(expected: ['deck', 'decidiq'], actual: $settings->effective(userId: 'anna')['folded']);
+
+		$this->expectException(\InvalidArgumentException::class);
+		$settings->saveOverrides(userId: 'anna', values: ['folded' => ['deck']], known: ['deck']);
+	}//end testFoldedAppsAreTheAdministratorsList()
+
+	/**
 	 * Scenario: reset clears the person's keys, or for an administrator the defaults.
 	 *
 	 * @return void

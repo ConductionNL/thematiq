@@ -2,7 +2,7 @@
     "openapi": "3.0.3",
     "info": {
         "title": "Thematiq",
-        "version": "1.2.54-unstable.20261128123104",
+        "version": "1.2.64-unstable.20261204111733",
         "description": "The JSON API of Thematiq, the theming app for Nextcloud: design token sets and their deprecations, app brands, document styles, workspace icons, contrast checks and the settings behind them.\n\nEvery path is served under `/api/v1/`, the version this document describes. The unversioned `/api/` paths keep working, are deprecated, and name their `/api/v1/` successor in a `Link` header next to a `Deprecation` header. Errors are RFC 9457 problem details (`application/problem+json`), and every response carries an `API-Version` header. Paths that implement an external standard keep the formats of that standard and are not described here.",
         "contact": {
             "name": "Conduction B.V.",
@@ -688,7 +688,7 @@
             "post": {
                 "operationId": "setup-action",
                 "summary": "Run a first-time setup action: apply or skip",
-                "description": "`apply` takes `{tokenSet, confirmRestricted, nextcloudThemeFollows, loginStyle, hideSlogan, menu}`, checks the whole request (400 naming the key, nothing stored; 403 `restricted_set_not_confirmed`), then writes each part and answers `{applied, failed, completed, status}`; 500 when a part failed. `skip` stores who skipped and when and changes nothing else. Any other action is 404. 423 under a configuration source. Administrators only: anyone else gets 403 from Nextcloud's middleware before the controller runs.",
+                "description": "`apply` takes `{tokenSet, confirmRestricted, nextcloudThemeFollows, loginStyle, hideSlogan, menu}`, checks the whole request (400 naming the key, nothing stored; 403 `restricted_set_not_confirmed`), then writes each part and answers `{applied, failed, completed, nextcloudTheme, status}`, where `nextcloudTheme` is `{follows, applied, missing}`: whether Nextcloud's theme follows the set, and which of the set's theming parts were written and which were not; 500 when a part failed. `skip` stores who skipped and when and changes nothing else. Any other action is 404. 423 under a configuration source. Administrators only: anyone else gets 403 from Nextcloud's middleware before the controller runs.",
                 "tags": [
                     "setup"
                 ],
@@ -753,7 +753,7 @@
             "get": {
                 "operationId": "setup-status",
                 "summary": "The first-time setup status (ADR-042)",
-                "description": "Answers `{version, completed, skipped, configured, steps, current}`: whether the setup was completed or skipped (the stored `{by, at}` record or false), whether the instance is configured, each step's `{done, detail}`, and the stored choices. Administrators only: anyone else gets 403 from Nextcloud's middleware before the controller runs.",
+                "description": "Answers `{version, completed, skipped, configured, steps, current, nextcloudTheme}`: whether the setup was completed or skipped (the stored `{by, at}` record or false), whether the instance is configured, each step's `{done, detail}`, the stored choices, and what Nextcloud's own theme has now (`{primary_color, background_color, logo: {custom, file}, favicon: {custom, file}}`). Administrators only: anyone else gets 403 from Nextcloud's middleware before the controller runs.",
                 "tags": [
                     "setup"
                 ],

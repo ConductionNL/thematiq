@@ -36,7 +36,7 @@ async function chipLabels(page: Page): Promise<string[]> {
  * so there is nothing to photograph until that has happened.
  */
 async function openInstrument(page: Page): Promise<void> {
-	await page.goto(THEMING)
+	await page.goto(THEMING + '#components')
 	await expect(
 		page.locator('.nldesign-pg-selector .nldesign-tab-btn').first(),
 	).toBeVisible()

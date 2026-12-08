@@ -127,7 +127,7 @@ release** — do not build new integrations against them; migrate to the set-pre
 
 ## Logos
 
-The 68 logos in `img/logos/` cover government and municipal organizations, plus five fictional example sets, the demo municipality Zuiddrecht, its four demo schools and its demo installation company Zuidwaard, La Frankendesk and Conduction. A representative sample:
+The 69 logos in `img/logos/` cover government and municipal organizations, plus five fictional example sets, the demo municipality Zuiddrecht, its four demo schools and its demo installation company Zuidwaard, La Frankendesk and Conduction. A representative sample:
 - `amsterdam.svg` - City of Amsterdam logo
 - `ggd-amsterdam.svg` - GGD Amsterdam logo
 - `stadsarchief.svg` - Amsterdam City Archives

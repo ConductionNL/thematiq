@@ -10,10 +10,10 @@
  * hidden, in its `[data-thematiq-subtabs="<id>"]` list (page-header.php): a
  * panel's hash (#fonts, #own-sets) opens the tab that holds it and the panel
  * inside it (js/admin-panels.js). A tab with a landing panel opens on it.
- * Without a tab in the fragment the last open tab stays (General on arrival).
+ * An empty fragment opens General; one that names no tab keeps the open tab.
  * The old #appearance and #more fragments open the tab that now holds their
  * first card. The Preview's own fragment
- * (#preview=<tab>/<component>) belongs to the tab holding the preview.
+ * (#preview=<tab>/<component>) belongs to the tab holding the preview's panel.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -63,8 +63,9 @@
 		if (ids.indexOf(hash) !== -1) {
 			return hash
 		}
+		// A bare `#` names the start of the page, never an empty one.
 		if (hash === '') {
-			return null
+			return ids[0]
 		}
 		var holder = null
 		if (hash.indexOf('preview=') === 0) {
@@ -89,6 +90,11 @@
 			}
 		}
 		var tab = holder !== null ? holder.closest('[data-thematiq-tab]') : null
+		// The preview lives in a panel (Components and tokens): the tab that lists the panel.
+		var home = holder !== null ? holder.closest('[data-thematiq-panel]') : null
+		if (tab === null && home !== null) {
+			return tabFor(home.getAttribute('data-thematiq-panel'))
+		}
 		return tab !== null ? tab.getAttribute('data-thematiq-tab') : null
 	}
 
@@ -114,6 +120,12 @@
 		})
 		if (coreCards !== null) {
 			coreCards.hidden = id !== NEXTCLOUD
+		}
+		if (
+			window.ThematiqPanels !== undefined
+			&& typeof window.ThematiqPanels.dressTab === 'function'
+		) {
+			window.ThematiqPanels.dressTab()
 		}
 	}
 
@@ -146,7 +158,13 @@
 			show(id)
 			return
 		}
+		var focused = document.activeElement
 		window.location.hash = id
+		// Following the fragment moves focus to the element with that id (Nextcloud's
+		// #nextcloud logo link) or to the page; it stays on the tab the user is on.
+		if (buttons.indexOf(focused) !== -1) {
+			focused.focus({ preventScroll: true })
+		}
 	}
 
 	var core = panelOf(NEXTCLOUD)
