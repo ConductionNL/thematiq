@@ -142,6 +142,18 @@ class SetupControllerTest extends TestCase {
 	}//end testSkipRunsSkip()
 
 	/**
+	 * The status route answers the setup status.
+	 *
+	 * @return void
+	 */
+	public function testStatusAnswersTheSetupStatus(): void {
+		$response = $this->make()->status();
+
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+		$this->assertSame(expected: ['completed' => false], actual: $response->getData());
+	}//end testStatusAnswersTheSetupStatus()
+
+	/**
 	 * Neither route lets a non-admin or a page without CSRF in.
 	 *
 	 * @return void

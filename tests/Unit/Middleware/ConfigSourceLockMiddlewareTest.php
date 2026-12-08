@@ -28,6 +28,7 @@ use OCA\Thematiq\Middleware\ConfigSourceLockMiddleware;
 use OCA\Thematiq\Service\ConfigSourceService;
 use OCA\Thematiq\Service\Exception\ConfigSourceLockedException;
 use OCA\Thematiq\Settings\Admin;
+use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\IL10N;
 use OCP\IRequest;
@@ -97,6 +98,18 @@ class ConfigSourceLockMiddlewareTest extends TestCase {
 		$this->middleware(method: 'POST', locked: false)->beforeController($settings, 'setTokenSet');
 		$this->addToAssertionCount(count: 3);
 	}//end testReadsSessionActionsAndUnlockedPass()
+
+	/**
+	 * Another app's controller is never refused, even for a write while locked.
+	 *
+	 * @return void
+	 */
+	public function testOtherAppsControllerPassesWhileLocked(): void {
+		$controller = new class('files', $this->createMock(originalClassName: IRequest::class)) extends Controller {
+		};
+		$this->middleware(method: 'POST', locked: true)->beforeController($controller, 'setTokenSet');
+		$this->addToAssertionCount(count: 1);
+	}//end testOtherAppsControllerPassesWhileLocked()
 
 	/**
 	 * Other exceptions pass through unchanged.
