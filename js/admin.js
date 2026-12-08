@@ -3280,7 +3280,7 @@
 		}
 
 		/**
-		 * Nextcloud's own value and the inventory note of a row, as text the
+		 * Nextcloud's own value and the administrator description of a row, as text the
 		 * row's fields point at with `aria-describedby`.
 		 *
 		 * @param {string} name The token.
