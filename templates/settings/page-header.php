@@ -18,8 +18,10 @@ style('thematiq', 'admin-page');
 ?>
 <section id="thematiq-page-header" class="thematiq-page-header" aria-labelledby="thematiq-page-title">
 	<div class="thematiq-page-header__row">
+		<!-- Every tab and panel draws this head alike: its own title, the breadcrumb to it and the
+		     page's scope; General's on arrival, js/admin-panels.js the others. -->
 		<h1 id="thematiq-page-title" class="thematiq-page-header__title">
-			<?php p($l->t('Themes and appearance')); ?>
+			<?php p($l->t('General')); ?>
 		</h1>
 		<div class="thematiq-page-header__actions">
 			<a href="<?php p(\OCA\Thematiq\Settings\Admin::DEFAULT_DOCUMENTATION_URL); ?>" id="nldesign-doc-link"
@@ -34,16 +36,14 @@ style('thematiq', 'admin-page');
 	<nav class="thematiq-page-header__crumbs" aria-label="<?php p($l->t('Breadcrumb')); ?>">
 		<span><?php p($l->t('Administration settings')); ?></span>
 		<span aria-hidden="true">/</span>
-		<span aria-current="page"><?php p($l->t('Themes and appearance')); ?></span>
+		<a href="#general"><?php p($l->t('Themes and appearance')); ?></a>
+		<span aria-hidden="true">/</span>
+		<span>Thematiq</span>
+		<span aria-hidden="true">/</span>
+		<span aria-current="page"><?php p($l->t('General')); ?></span>
 	</nav>
 	<span class="thematiq-page-header__dot" aria-hidden="true">&middot;</span>
-	<p class="thematiq-page-header__intro">
-		<?php
-		// One literal, so the translation tools find the sentence whole.
-		// phpcs:ignore Generic.Files.LineLength.MaxExceeded
-		p($l->t('Nextcloud sets the name, the colour and the logo. On top of that, thematiq lays your organisation\'s house style over the whole workplace: tokens, layout, website and the dark variant.'));
-		?>
-	</p>
+	<p class="thematiq-page-header__intro"><?php p($l->t('applies to the whole organisation')); ?></p>
 	</div>
 </section>
 <?php

@@ -60,7 +60,7 @@ const PANELS: Array<{
 		trigger: '#thematiq-tab-button-layout',
 		from: 'general',
 		url: 'layout',
-		title: 'Layout and options',
+		title: 'Layout',
 	},
 	{
 		task: '3.6',
@@ -77,7 +77,7 @@ const PANELS: Array<{
 		trigger: '#thematiq-tab-button-sets',
 		from: 'general',
 		url: 'sets',
-		title: 'Own token sets',
+		title: 'Own sets and gallery',
 	},
 	{
 		task: '3.8',
@@ -101,7 +101,7 @@ const PANELS: Array<{
 		trigger: '#thematiq-tab-button-groups',
 		from: 'general',
 		url: 'groups',
-		title: 'House style per group',
+		title: 'Groups and apps',
 	},
 	{
 		task: '3.11',
@@ -165,7 +165,7 @@ const PANELS: Array<{
 		trigger: '#thematiq-tab-button-log',
 		from: 'general',
 		url: 'log',
-		title: 'Log',
+		title: 'Changes',
 	},
 	{
 		task: '3.19',

@@ -138,12 +138,21 @@ if ($_['mockUi'] === true) {
 	     URL fragment (#general, #nextcloud, #sets, #layout, #typography, #tokens, #groups, #log).
 	     The panels below belong to the tab whose row lists them (page-header.php). -->
 	<div class="thematiq-tab" id="thematiq-tab-general" data-thematiq-tab="general" role="tabpanel" aria-labelledby="thematiq-tab-button-general">
-	<!-- General's row under the head, as TqTheming draws it. -->
-	<div class="thematiq-tab-actions" id="thematiq-general-actions">
-		<button type="button" id="nldesign-preview-btn" class="thematiq-page-header__action">
-			<span class="thematiq-page-header__icon thematiq-page-header__icon--preview" aria-hidden="true"></span>
-			<?php p($l->t('Preview in my session')); ?>
-		</button>
+	<!-- General's row under the head, as TqTheming draws it: what the page does, then Preview. -->
+	<div class="thematiq-general-row">
+		<p class="thematiq-general-row__lead">
+			<?php
+			// One literal, so the translation tools find the sentence whole.
+			// phpcs:ignore Generic.Files.LineLength.MaxExceeded
+			p($l->t('Nextcloud sets the name, the colour and the logo. On top of that, thematiq lays your organisation\'s house style over the whole workplace: tokens, layout, website and the dark variant.'));
+			?>
+		</p>
+		<div class="thematiq-tab-actions" id="thematiq-general-actions">
+			<button type="button" id="nldesign-preview-btn" class="thematiq-page-header__action">
+				<span class="thematiq-page-header__icon thematiq-page-header__icon--preview" aria-hidden="true"></span>
+				<?php p($l->t('Preview in my session')); ?>
+			</button>
+		</div>
 	</div>
 	<!-- The version card TqTheming draws (first-time-setup REQ-TQFS-012): filled and wired by
 	     js/admin-version-card.js from GET /api/setup/status. -->
@@ -291,9 +300,9 @@ if ($_['mockUi'] === true) {
 			<!-- Token reference of the selected set (openspec/specs/token-reference/spec.md);
 			     admin.js keeps both links on the selected set. -->
 			<span class="nldesign-token-set-links">
-				<a id="nldesign-token-reference-link" class="nldesign-token-reference-link"
-					target="_blank" rel="noopener noreferrer"><?php p($l->t('Open token set')); ?></a>
-				<a id="nldesign-token-reference-download" class="nldesign-token-reference-link"><?php p($l->t('Download token overview')); ?></a>
+				<a id="nldesign-token-reference-link" class="nldesign-token-reference-link" data-thematiq-icon="open-in-new"
+					target="_blank" rel="noopener noreferrer"><?php p($l->t('Open token set')); ?><span class="hidden-visually"> <?php p($l->t('(opens in a new tab)')); ?></span></a>
+				<a id="nldesign-token-reference-download" class="nldesign-token-reference-link" data-thematiq-icon="download"><?php p($l->t('Download token overview')); ?></a>
 			</span>
 		</div>
 		<p class="thematiq-card__note">
@@ -372,13 +381,17 @@ if ($_['mockUi'] === true) {
 		</p>
 		<p class="settings-hint" id="nldesign-icon-pack-source">
 			<?php if ($_['iconPackSource'] === 'override'): ?>
-				<?php p($l->t('Source: admin override (occ config:app:set nldesign icon_pack)')); ?>
+				<?php p($l->t('Source: set by an administrator with occ config:app:set thematiq icon_pack')); ?>
 			<?php else: ?>
 				<?php p($l->t('Source: the active design system')); ?>
 			<?php endif; ?>
 		</p>
 		<p class="settings-hint">
-			<?php p($l->t('This only switches the icon assets nldesign itself serves through imagePath. It does not replace Nextcloud\'s built-in core icons beyond what the active theme\'s CSS already restyles.')); ?>
+			<?php
+			// One literal, so the translation tools find the sentence whole.
+			// phpcs:ignore Generic.Files.LineLength.MaxExceeded
+			p($l->t('The icon pack is the set of icons that comes with the house style, such as the icons of the Dutch or the French government. Thematiq and the apps that ask it for an icon use this pack. Nextcloud\'s own icons stay as they are, apart from what the house style restyles.'));
+			?>
 		</p>
 	</div>
 
@@ -456,12 +469,14 @@ if ($_['mockUi'] === true) {
 		$imageFact = $l->t('An uploaded image');
 	}
 	$faviconFact = $core['faviconMime'] !== '' ? $l->t('An uploaded favicon') : $l->t('From the logo, 32 and 180 px');
+	// The labels are those of Nextcloud's own form below; an empty value shows what Nextcloud uses then.
+	$coreDefaults = $_['coreDefaults'];
 	$linkFields = [
-		['name', 'text', $l->t('Name'), $l->t('In the title of every page and in email'), ''],
-		['url', 'url', $l->t('Weblink'), $l->t('Where the logo goes on the login page'), 'https://nextcloud.com'],
-		['slogan', 'text', $l->t('Slogan'), $l->t('Thematiq hides it on the login page'), ''],
-		['privacyUrl', 'url', $l->t('Link to privacy statement'), $l->t('At the bottom of the login page'), ''],
-		['imprintUrl', 'url', $l->t('Link to the imprint'), $l->t('At the bottom of the sign-in page, next to the privacy statement'), ''],
+		['name', 'text', $l->t('Name'), $l->t('In the title of every page and in email'), $coreDefaults['name']],
+		['url', 'url', $l->t('Web link'), $l->t('Where the logo goes on the login page'), $coreDefaults['url']],
+		['slogan', 'text', $l->t('Slogan'), $l->t('Thematiq hides it on the login page'), $coreDefaults['slogan']],
+		['privacyUrl', 'url', $l->t('Privacy policy link'), $l->t('At the bottom of the login page'), ''],
+		['imprintUrl', 'url', $l->t('Legal notice link'), $l->t('At the bottom of the login page, next to the privacy policy link'), ''],
 	];
 	?>
 	<div class="thematiq-core-cards" id="thematiq-core-cards" data-thematiq-core-cards hidden>
@@ -477,6 +492,8 @@ if ($_['mockUi'] === true) {
 							placeholder="<?php p($placeholder); ?>" maxlength="<?php p($key === 'name' ? '250' : '500'); ?>"
 							aria-describedby="thematiq-core-<?php p($key); ?>-hint">
 						<span class="thematiq-core-links__hint" id="thematiq-core-<?php p($key); ?>-hint"><?php p($hint); ?></span>
+						<!-- Nextcloud's message when it refuses the value; js/admin-core-theming-cards.js fills it. -->
+						<span class="thematiq-core-links__error" id="thematiq-core-<?php p($key); ?>-error" hidden></span>
 					</div>
 				<?php endforeach; ?>
 				<div class="thematiq-core-card__actions">
@@ -489,7 +506,7 @@ if ($_['mockUi'] === true) {
 		<section class="thematiq-card thematiq-core-card" id="thematiq-core-images" aria-labelledby="thematiq-core-images-title">
 			<h2 id="thematiq-core-images-title" class="thematiq-card__title"><?php p($l->t('Colours and images')); ?></h2>
 			<p class="thematiq-core-card__desc"><?php
-				p(str_replace('{set}', $_['activeSetName'], $l->t('Thematiq sets these four from the active token set, now {set}. Turn the switch off to choose them yourself.')));
+				p(str_replace('{set}', $_['activeSetName'], $l->t('Thematiq sets these from the active token set, now {set}. Turn the switch off to choose them yourself.')));
 			?></p>
 			<!-- The same setting as the switch on General; js/admin-core-theming-cards.js keeps the two in step. -->
 			<label class="thematiq-core-switch" for="thematiq-core-follows-mirror">
@@ -518,10 +535,16 @@ if ($_['mockUi'] === true) {
 			<p class="thematiq-core-card__note"><?php
 				p($l->t('While the switch is on, Nextcloud\'s fields are locked. A colour you choose here loses to the set on the next change.'));
 			?></p>
+			<?php // The stock set has no theme of its own to hand Nextcloud; js/admin-core-theming-cards.js follows a change of set.
+			$nothingToUpdate = ($_['currentTokenSet'] === \OCA\Thematiq\Service\ActiveTokenSetService::DEFAULT_SET); ?>
 			<div class="thematiq-core-card__buttons">
-				<button type="button" class="button" id="thematiq-core-update-now"><?php p($l->t('Update the Nextcloud theme now')); ?></button>
+				<button type="button" class="button" id="thematiq-core-update-now"
+					<?php if ($nothingToUpdate === true): ?>disabled aria-describedby="thematiq-core-update-now-hint"<?php endif; ?>><?php p($l->t('Update the Nextcloud theme now')); ?></button>
 				<button type="button" class="button" id="thematiq-core-back-to-standard"><?php p($l->t('Back to standard Nextcloud')); ?></button>
 			</div>
+			<p class="settings-hint thematiq-core-card__hint" id="thematiq-core-update-now-hint" <?php if ($nothingToUpdate === false): ?>hidden<?php endif; ?>><?php
+				p($l->t('Nothing to update: the active token set is Nextcloud\'s own.'));
+			?></p>
 			<p class="settings-hint" id="thematiq-core-images-status" role="status" aria-live="polite"></p>
 		</section>
 
@@ -1837,7 +1860,8 @@ if ($_['mockUi'] === true) {
 					<h2 id="thematiq-switches-active-title" class="thematiq-panel__card-title"><?php p($l->t('Now active')); ?></h2>
 					<span class="thematiq-switches-panel__active"></span>
 					<p class="thematiq-panel__fact-hint" id="nldesign-scheduled-status" aria-live="polite"></p>
-					<a href="#" class="thematiq-bundle-panel__link"><?php p($l->t('To the active token set')); ?></a>
+					<!-- js/admin-switches-panel.js keeps it on the set active now. -->
+					<a href="#set/<?php p(rawurlencode((string)$_['currentTokenSet'])); ?>" class="thematiq-bundle-panel__link thematiq-switches-panel__to-active"><?php p($l->t('To the active token set')); ?></a>
 				</section>
 				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-switches-log-title">
 					<h2 id="thematiq-switches-log-title" class="thematiq-panel__card-title"><?php p($l->t('In the log')); ?></h2>
@@ -2162,7 +2186,8 @@ if ($_['mockUi'] === true) {
 						<div><span><?php p($l->t('Linked groups')); ?></span><strong class="thematiq-groups-panel__linked"></strong></div>
 						<div><span><?php p($l->t('Delegated')); ?></span><strong class="thematiq-groups-panel__delegated-count"></strong></div>
 					</div>
-					<a href="#" class="thematiq-bundle-panel__link"><?php p($l->t('Change default token set')); ?></a>
+					<!-- The default token set is the one picked under Active token set on General. -->
+					<a href="#general" class="thematiq-bundle-panel__link"><?php p($l->t('Change default token set')); ?></a>
 				</section>
 				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-groups-subadmin-title">
 					<h2 id="thematiq-groups-subadmin-title" class="thematiq-panel__card-title"><?php p($l->t('What a sub-admin sees')); ?></h2>

@@ -308,8 +308,7 @@
 
 	if (window.ThematiqPanels !== undefined) {
 		window.ThematiqPanels.register('groups', {
-			title: tr('House style per group'),
-			crumb: tr('Groups'),
+			title: tr('Groups and apps'),
 			intro: line,
 			actions: actions,
 			onOpen: function () {

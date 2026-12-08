@@ -1305,7 +1305,7 @@
 
 	if (window.ThematiqPanels !== undefined) {
 		window.ThematiqPanels.register('layout', {
-			title: tr('Layout and options'),
+			title: tr('Layout'),
 			intro: function () {
 				return tr(
 					'How the workspace looks on top of the colours. Every option you leave empty follows the active token set, now {name}. Your choice here always wins.',

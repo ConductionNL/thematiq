@@ -613,19 +613,21 @@ and apps (`#groups`) and Changes (`#log`). General MUST hold the version card fi
 environment chip), then the Active token set card and the Token sets table, and MUST NOT hold the
 token editor or its preview; Name, colour and logo
 MUST hold Nextcloud's own theming form and the switch Keep the Nextcloud theme in line with the set;
-Own sets and gallery MUST hold Own token sets, Theme gallery and updates, Scheduled switches and
+Own sets and gallery MUST hold the own token sets (the panel titled Own sets and gallery), Theme gallery and updates, Scheduled switches and
 Configuration bundle; Layout MUST hold the Layout cards, Environment marker and AI assistant;
 Lettering and dark variant MUST hold Website: lettering, Fonts, Dark variant and Contrast report;
 Components and tokens MUST hold Components and tokens and Custom CSS; Groups and apps MUST hold
-House style per group, Brand per app and Email and documents; Changes MUST hold the log and Restore.
-There MUST NOT be a tab that only lists links, and no row of panel links under the strip: each panel MUST open from an entry the boards draw on its tab, a side card with a link (Theme gallery and updates and Scheduled switches on Own token sets; Environment marker and AI assistant on Layout; Brand per app and Email and documents on House style per group; Own tokens and Custom CSS on Components and tokens, beside the preview) or a card with buttons (Fonts and Contrast report on Lettering and dark variant). The open tab MUST be the URL fragment: a fragment
+the house style per group (the panel titled Groups and apps), Brand per app and Email and documents; Changes MUST hold the log and Restore.
+There MUST NOT be a tab that only lists links, and no row of panel links under the strip: each panel MUST open from an entry the boards draw on its tab, a side card with a link (Theme gallery and updates and Scheduled switches on Own sets and gallery; Environment marker and AI assistant on Layout; Brand per app and Email and documents on Groups and apps; Own tokens and Custom CSS on Components and tokens, beside the preview) or a card with buttons (Fonts and Contrast report on Lettering and dark variant). The open tab MUST be the URL fragment: a fragment
 naming a tab MUST open it, without one General MUST open, and a panel's hash MUST open the tab that
 holds the panel and the panel inside it. Only the open tab MUST be shown. The strip MUST be a
 `tablist` whose tabs move with the arrow keys, Home and End. The page MUST NOT show a buildiq square
 and the head MUST NOT carry page-local actions: a tab's actions sit in the row under the head, Save
-at the right of the card it saves. With a panel open, the head MUST show the breadcrumb followed by
-the page's scope ("applies to the whole organisation, every card saves on its own") after a middle
-dot, and the panel's lead line, its status pills first, MUST sit at the left of the row under the
+at the right of the card it saves. The head MUST look the same on every tab, so the tab strip stays
+in place: the title of the open panel, or the open tab's label when no panel is open, then the
+breadcrumb (Administration settings / Themes and appearance / Thematiq / ...), naming a set by its
+name, followed by the page's scope ("applies to the whole organisation") after a middle
+dot. The panel a tab opens on is titled after the tab. A panel's lead line, its status pills first, MUST sit at the left of the row under the
 tab strip with the panel's actions at the right, as every panel board draws it. The cards keep the structure, labels, spacing, sizes, colours and
 radii of their boards (`TqTheming`, `TqAdminNameColourLogo`, `TqOwnSets`, `TqLayout`,
 `TqAdminFonts`, `TqComponents`, `TqGroups`, `TqLog` and the detail boards of each tab). Only
@@ -643,6 +645,21 @@ demo data (names, counts, dates) MAY differ.
 - WHEN they open `/settings/admin/theming` without a fragment
 - THEN General MUST be selected and the version card shown first
 
+#### Scenario: Every tab draws the same head
+@e2e exclude covered by tests/vitest/admin-tab-header.spec.js; the layout is measured with compdiff
+- GIVEN an administrator on `/settings/admin/theming`
+- WHEN they switch from General to Lettering and dark variant, Changes and Name, colour and logo
+- THEN the head MUST show each tab's label as its title, the breadcrumb and the scope line
+- AND the tab strip MUST stay at the same height
+
+#### Scenario: No link empties the page
+@e2e exclude covered by tests/vitest/admin-tab-header.spec.js and admin-switches-to-active.spec.js
+- GIVEN an administrator on a panel of `/settings/admin/theming`
+- WHEN they follow "Themes and appearance" or "Token sets" in the breadcrumb, or a link to a bare `#`
+- THEN General MUST be selected and shown
+- AND "To the active token set" in Scheduled switches MUST open the active set's page (`#set/<id>`)
+- AND "Change default token set" in Groups and apps MUST open General, where the set is chosen
+
 #### Scenario: The token editor has one home
 - GIVEN an administrator on General
 - WHEN they look for "Custom token overrides"
@@ -653,7 +670,7 @@ demo data (names, counts, dates) MAY differ.
 - GIVEN an administrator
 - WHEN they open `/settings/admin/theming#switches`
 - THEN the panel's line, how many switches are planned, MUST sit at the left of the row under the tab strip, beside Plan a switch
-- AND the head MUST show the breadcrumb, a middle dot and "applies to the whole organisation, every card saves on its own"
+- AND the head MUST show the breadcrumb, a middle dot and "applies to the whole organisation"
 - AND no status pill or panel line MUST sit in the head
 
 #### Scenario: A panel opens from the entry its tab draws
@@ -865,14 +882,18 @@ changed, and show each token's value and reset button without the source column 
 ### Requirement: The Name, colour and logo tab is drawn as TqAdminNameColourLogo (REQ-ASET-107)
 The Name, colour and logo tab (`#nextcloud`) MUST open with thematiq's cards of
 TqAdminNameColourLogo above Nextcloud's own theming form. **Name and links** MUST show Nextcloud's
-name, weblink, slogan, privacy statement link and imprint link, each with the hint its board draws,
-and its Save MUST write the changed values through Nextcloud's own theming endpoint, so Nextcloud's
+name, web link, slogan, privacy policy link and legal notice link under the labels Nextcloud's own
+form gives them, each with the hint its board draws, one term ("login page") for the login page, and
+Nextcloud's own name, web link and slogan as the placeholder while none is stored, and its Save MUST write the changed values through Nextcloud's own theming endpoint, so Nextcloud's
 validation and messages apply. **Colours and images** MUST carry the same "Keep the Nextcloud theme
 in line with the set" switch as General (one setting, both switches show it), the facts its board
 lists (primary colour, background colour, logo, background and login image, favicon) as Nextcloud
 holds them now, "Update the Nextcloud theme now", which applies the active set to Nextcloud's theme
-at once, and "Back to standard Nextcloud", which turns the switch off and puts Nextcloud's own
-colours and images back; name and links stay.
+at once (`POST /apps/thematiq/settings/core-theming-apply`) and leaves the switch as it is, and "Back to standard Nextcloud", which turns the switch off and puts Nextcloud's own
+colours and images back; name and links stay. While the switch is on, the fields of Nextcloud's own
+form that the set fills (primary and background colour, background image, logos and favicon) MUST be
+locked under a note that points to the switch; turning the switch off MUST unlock them without a
+reload. The card's intro MUST NOT name a count its facts do not match.
 
 #### Scenario: The tab opens on the cards
 @e2e exclude measured with compdiff against TqAdminNameColourLogo
@@ -880,11 +901,29 @@ colours and images back; name and links stay.
 - WHEN compdiff measures the TqAdminNameColourLogo row of tests/compdiff/admin-boards.tsv
 - THEN Name and links and Colours and images MUST pair with their board with no flag
 
+#### Scenario: Nextcloud's fields are locked while the theme follows the set
+- GIVEN "Keep the Nextcloud theme in line with the set" is on
+- WHEN the administrator opens `/settings/admin/theming#nextcloud`
+- THEN the colour, image, logo and favicon fields of Nextcloud's form MUST be locked, with a note that
+  points to the switch, and "Disable user theming" MUST stay editable
+- AND turning the switch off MUST unlock them without a reload
+
+#### Scenario: Updating the Nextcloud theme once
+@e2e exclude covered by SettingsControllerTest, ActiveTokenSetServiceTest and tests/vitest/admin-core-theming-update-now.spec.js
+- GIVEN "Keep the Nextcloud theme in line with the set" is off
+- WHEN the administrator presses "Update the Nextcloud theme now"
+- THEN the active set MUST be applied to Nextcloud's theme
+- AND the switch MUST still be off after the page reloads, with no `toggle_changed` line in the log
+- AND while Nextcloud's own set is active the button MUST be disabled with the reason beside it, as
+  there is nothing to apply
+
 #### Scenario: Saving a link
 - GIVEN an administrator on `/settings/admin/theming#nextcloud`
-- WHEN they fill in Link to the imprint and press Save
+- WHEN they fill in Legal notice link and press Save
 - THEN Nextcloud's `imprintUrl` MUST hold the address
-- AND a value Nextcloud refuses, such as a weblink that is not a URL, MUST show Nextcloud's own message
+- AND a value Nextcloud refuses, such as a web link that is not a URL, MUST show Nextcloud's own message
+  under that field, drawn as an error with an icon, and the field MUST be marked invalid (`aria-invalid`)
+  with the message tied to it
 
 ### Requirement: Lettering and dark variant is drawn as TqAdminFonts (REQ-ASET-108)
 The Lettering and dark variant tab (`#typography`) MUST show the four cards of TqAdminFonts.

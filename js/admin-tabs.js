@@ -10,7 +10,7 @@
  * hidden, in its `[data-thematiq-subtabs="<id>"]` list (page-header.php): a
  * panel's hash (#fonts, #own-sets) opens the tab that holds it and the panel
  * inside it (js/admin-panels.js). A tab with a landing panel opens on it.
- * Without a tab in the fragment the last open tab stays (General on arrival).
+ * An empty fragment opens General; one that names no tab keeps the open tab.
  * The old #appearance and #more fragments open the tab that now holds their
  * first card. The Preview's own fragment
  * (#preview=<tab>/<component>) belongs to the tab holding the preview's panel.
@@ -63,8 +63,9 @@
 		if (ids.indexOf(hash) !== -1) {
 			return hash
 		}
+		// A bare `#` names the start of the page, never an empty one.
 		if (hash === '') {
-			return null
+			return ids[0]
 		}
 		var holder = null
 		if (hash.indexOf('preview=') === 0) {
@@ -119,6 +120,12 @@
 		})
 		if (coreCards !== null) {
 			coreCards.hidden = id !== NEXTCLOUD
+		}
+		if (
+			window.ThematiqPanels !== undefined
+			&& typeof window.ThematiqPanels.dressTab === 'function'
+		) {
+			window.ThematiqPanels.dressTab()
 		}
 	}
 
