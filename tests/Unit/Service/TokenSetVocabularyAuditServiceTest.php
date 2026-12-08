@@ -184,4 +184,53 @@ class TokenSetVocabularyAuditServiceTest extends TestCase {
 		$this->assertTrue(condition: $control['complete']);
 		$this->assertSame(expected: [], actual: $service->warningsFor(appPath: $this->appDir, id: 'missing', meta: ['design_system' => 'none']));
 	}//end testOwnVocabularySystemIsAuditedAgainstItsOwnNames()
+	/**
+	 * Malformed design-system entries are skipped: no string id, stylesheets that are not a list, and
+	 * stylesheet names that are not strings.
+	 *
+	 * @return void
+	 */
+	public function testMalformedDesignSystemsAreSkipped(): void {
+		file_put_contents(
+			$this->appDir . '/design-systems.json',
+			json_encode(
+				[
+					'not a map',
+					['stylesheets' => ['systems/nldesign/theme']],
+					['id' => 'flat', 'stylesheets' => 'systems/nldesign/theme'],
+					['id' => 'nldesign', 'stylesheets' => [7, 'systems/nldesign/theme']],
+					['id' => 'numbers-only', 'stylesheets' => [7, null]],
+				]
+			)
+		);
+
+		$service = new TokenSetVocabularyAuditService(parser: new CssParserService());
+		$this->assertSame(expected: ['nldesign'], actual: $service->nldesignConsumingSystems(appPath: $this->appDir));
+	}//end testMalformedDesignSystemsAreSkipped()
+
+	/**
+	 * The manifest only lends metadata: an unusable manifest or entry is ignored and every set file is still audited.
+	 *
+	 * @return void
+	 */
+	public function testAuditAllIgnoresAnUnusableManifest(): void {
+		file_put_contents($this->appDir . '/css/tokens/example.css', ":root {\n\t--nldesign-color-primary: #154273;\n}\n");
+		$service = new TokenSetVocabularyAuditService(parser: new CssParserService());
+		$bare = $service->auditSet(appPath: $this->appDir, id: 'example', meta: []);
+		$withMeta = $service->auditSet(appPath: $this->appDir, id: 'example', meta: ['design_system' => 'none']);
+		$this->assertNotEquals(expected: $bare, actual: $withMeta, message: 'The manifest entry must change the verdict for this test to mean anything.');
+
+		try {
+			file_put_contents($this->appDir . '/token-sets.json', '"just a string"');
+			$this->assertEquals(expected: [$bare], actual: (new TokenSetVocabularyAuditService(parser: new CssParserService()))->auditAll(appPath: $this->appDir));
+
+			file_put_contents(
+				$this->appDir . '/token-sets.json',
+				json_encode(['broken', ['id' => 7], ['id' => 'example', 'design_system' => 'none']])
+			);
+			$this->assertEquals(expected: [$withMeta], actual: (new TokenSetVocabularyAuditService(parser: new CssParserService()))->auditAll(appPath: $this->appDir));
+		} finally {
+			@unlink($this->appDir . '/token-sets.json');
+		}
+	}//end testAuditAllIgnoresAnUnusableManifest()
 }//end class
