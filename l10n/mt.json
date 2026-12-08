@@ -2564,6 +2564,15 @@
         "Set by the administrator": "Set by the administrator",
         "Some of these are set by the administrator.": "Some of these are set by the administrator.",
         "Light tint with a straight rail": "Light tint with a straight rail",
+        "Confirmed": "Confirmed",
+        "Search house styles": "Search house styles",
+        "No house style matches your search.": "No house style matches your search.",
+        "_{shown} of %n house style_::_{shown} of %n house styles_": [
+            "{shown} of %n house style",
+            "{shown} of %n house styles"
+        ],
+        "{shown} of %n house style": "{shown} of %n house style",
+        "{shown} of %n house styles": "{shown} of %n house styles",
         "Privacy policy link": "Privacy policy link",
         "{field} was not saved.": "{field} was not saved.",
         "Thematiq fills these from the active token set while \"Keep the Nextcloud theme in line with the set\" is on, under Colours and images above. Turn it off to change them here.": "Thematiq fills these from the active token set while \"Keep the Nextcloud theme in line with the set\" is on, under Colours and images above. Turn it off to change them here.",
@@ -2608,7 +2617,6 @@
         "{total} ({count} not measured)": "{total} ({count} not measured)",
         "{passed} of {measured} measured pairs pass, {unmeasured} not measured, token set {name}": "{passed} of {measured} measured pairs pass, {unmeasured} not measured, token set {name}",
         "Not resolved": "Not resolved",
-        "Not resolved, refers to {token}": "Not resolved, refers to {token}"
-    },
+        "Not resolved, refers to {token}": "Not resolved, refers to {token}"    },
     "plurals": {}
 }
