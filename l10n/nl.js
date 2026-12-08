@@ -2464,6 +2464,7 @@ OC.L10N.register(
         "Remove row": "Rij verwijderen",
         "Add row": "Rij toevoegen",
         "Remove widget": "Widget verwijderen",
+        "Nothing to show yet. Fill in its fields below.": "Nog niets te tonen. Vul hieronder de velden in.",
         "Theme": "Thema",
         "Login form": "Inlogformulier",
         "Left side": "Linkerkant",

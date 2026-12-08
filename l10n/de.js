@@ -2467,6 +2467,7 @@ OC.L10N.register(
         "Remove row": "Remove row",
         "Add row": "Add row",
         "Remove widget": "Remove widget",
+        "Nothing to show yet. Fill in its fields below.": "Nothing to show yet. Fill in its fields below.",
         "Theme": "Theme",
         "Login form": "Login form",
         "Left side": "Left side",
