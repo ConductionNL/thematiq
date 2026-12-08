@@ -235,6 +235,7 @@ OC.L10N.register(
         "v{version}": "v{version}",
         "No font file uploaded.": "Geen lettertypebestand geüpload.",
         "Font file exceeds the 2 MB size limit.": "Lettertypebestand overschrijdt de limiet van 2 MB.",
+        "This file is not a WOFF2 font. Convert the font to WOFF2 and try again.": "Dit bestand is geen WOFF2-lettertype. Zet het lettertype om naar WOFF2 en probeer het opnieuw.",
         "Could not read the uploaded file.": "Kon het geüploade bestand niet lezen.",
         "Font not found.": "Lettertype niet gevonden.",
         "Custom fonts": "Aangepaste lettertypen",
