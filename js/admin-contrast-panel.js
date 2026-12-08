@@ -82,32 +82,113 @@
 	}
 
 	/**
-	 * A colour cell: swatch, token and value.
+	 * Whether one side of a pair resolved to a colour. A measured pair resolved
+	 * both; for one that cannot be assessed, the report's note names each side
+	 * it could not resolve, and a value still holding var() never resolved.
 	 *
+	 * @param {object} pair The report's pair.
+	 * @param {string} token The side's token.
+	 * @param {string|null} value The side's value.
+	 * @return {boolean} Whether it is a colour.
+	 * @spec openspec/specs/compliance-evidence/spec.md
+	 */
+	function resolved(pair, token, value) {
+		if (!value || /var\(/i.test(String(value))) {
+			return false
+		}
+		if (pair.verdict === 'pass' || pair.verdict === 'fail') {
+			return true
+		}
+		return String(pair.note || '').indexOf(token + ':') === -1
+	}
+
+	/**
+	 * What a colour the report could not resolve reads as: "not resolved",
+	 * with the token it refers to when the value or the note names one.
+	 *
+	 * @param {object} pair The report's pair.
+	 * @param {string} token The side's token.
+	 * @param {string|null} value The side's value.
+	 * @return {Array<Node>} The text, the token it refers to in a code element of its own.
+	 */
+	function notResolved(pair, token, value) {
+		var ref = /var\(\s*(--[\w-]+)/.exec(String(value || ''))
+		if (ref === null) {
+			// Token names are [\w-] only, so they need no escaping here.
+			ref = new RegExp(token + ': unresolved reference (--[\\w-]+)').exec(
+				String(pair.note || ''),
+			)
+		}
+		if (ref === null) {
+			return [document.createTextNode(tr('Not resolved'))]
+		}
+		var parts = tr('Not resolved, refers to {token}', {
+			token: '{token}',
+		}).split('{token}')
+		var nodes = [document.createTextNode(parts[0])]
+		nodes.push(tokenName(ref[1]))
+		if (parts.length > 1) {
+			nodes.push(document.createTextNode(parts.slice(1).join(ref[1])))
+		}
+		return nodes
+	}
+
+	/**
+	 * A token name that breaks only after one of its inner hyphens. The value
+	 * line around it breaks anywhere (word-break: break-all), which cut names
+	 * mid-word.
+	 *
+	 * @param {string} name The token, e.g. --nldesign-color-text.
+	 * @return {HTMLElement} The name.
+	 */
+	function tokenName(name) {
+		var code = el('code', 'thematiq-contrast-panel__ref')
+		code.style.wordBreak = 'normal'
+		code.style.overflowWrap = 'normal'
+		var piece = ''
+		for (var i = 0; i < name.length; i++) {
+			piece += name[i]
+			// Not inside the leading "--".
+			if (name[i] === '-' && i > 1 && name[i - 1] !== '-') {
+				code.appendChild(document.createTextNode(piece))
+				code.appendChild(document.createElement('wbr'))
+				piece = ''
+			}
+		}
+		code.appendChild(document.createTextNode(piece))
+		return code
+	}
+
+	/**
+	 * A colour cell: swatch, token and value. A colour that was not resolved
+	 * gets no swatch and says so instead of showing a CSS expression (#2596).
+	 *
+	 * @param {object} pair The report's pair.
 	 * @param {string} token The token.
 	 * @param {string|null} value The colour.
 	 * @return {HTMLElement} The cell.
 	 */
-	function colourCell(token, value) {
+	function colourCell(pair, token, value) {
 		var cell = el('td', '')
 		var wrap = el('span', 'thematiq-contrast-panel__colour')
 		var swatch = el('span', 'thematiq-contrast-panel__swatch')
-		if (value) {
+		var colour = resolved(pair, token, value)
+		if (colour) {
 			swatch.style.background = value
+		} else {
+			swatch.style.visibility = 'hidden'
 		}
 		var text = el('span', 'thematiq-contrast-panel__colour-text')
 		text.appendChild(el('code', '', token))
-		text.appendChild(
-			el(
-				'span',
-				'thematiq-contrast-panel__value',
-				value
-					? /^#[0-9a-f]{3,8}$/i.test(value)
-						? String(value).toUpperCase()
-						: String(value)
-					: '–',
-			),
-		)
+		var shown = el('span', 'thematiq-contrast-panel__value')
+		if (colour) {
+			shown.textContent = /^#[0-9a-f]{3,8}$/i.test(value)
+				? String(value).toUpperCase()
+				: String(value)
+		} else {
+			shown.replaceChildren.apply(shown, notResolved(pair, token, value))
+		}
+		text.appendChild(shown)
 		wrap.appendChild(swatch)
 		wrap.appendChild(text)
 		cell.appendChild(wrap)
@@ -138,14 +219,22 @@
 			body,
 			(report.pairs || []).map(function (pair) {
 				var row = el('tr', '')
-				row.appendChild(colourCell(pair.foreground, pair.foregroundValue))
-				row.appendChild(colourCell(pair.background, pair.backgroundValue))
-				var example = el(
-					'span',
-					'thematiq-contrast-panel__example',
-					tr('Text Aa'),
+				row.appendChild(
+					colourCell(pair, pair.foreground, pair.foregroundValue),
 				)
-				if (pair.foregroundValue && pair.backgroundValue) {
+				row.appendChild(
+					colourCell(pair, pair.background, pair.backgroundValue),
+				)
+				var measured = pair.verdict === 'pass' || pair.verdict === 'fail'
+				// No example in colours that were never measured.
+				var example = measured
+					? el('span', 'thematiq-contrast-panel__example', tr('Text Aa'))
+					: el(
+							'span',
+							'thematiq-contrast-panel__value',
+							tr('Not measured'),
+						)
+				if (measured) {
 					example.style.color = pair.foregroundValue
 					example.style.background = pair.backgroundValue
 				}
@@ -211,12 +300,13 @@
 	 */
 	function drawTiles(panel) {
 		var summary = report.summary || {}
-		var total = (report.pairs || []).length
+		// Pairs that cannot be assessed were not measured (#2537).
+		var measured = (summary.passed || 0) + (summary.failed || 0)
 		var tiles = panel.querySelector('.thematiq-contrast-panel__tiles')
 		tiles.replaceChildren.apply(
 			tiles,
 			[
-				[total, tr('pairs measured'), 'total'],
+				[measured, tr('pairs measured'), 'total'],
 				[summary.passed || 0, tr('pass WCAG 2.1 AA'), 'pass'],
 				[summary.failed || 0, tr('too low'), 'fail'],
 				[summary.unevaluated || 0, tr('cannot be assessed'), 'unevaluated'],
@@ -305,10 +395,23 @@
 			return ''
 		}
 		var meta = report.metadata || {}
+		var summary = report.summary || {}
+		var name = meta.tokenSet ? meta.tokenSet.name : ''
+		if (summary.unevaluated > 0) {
+			return tr(
+				'{passed} of {measured} measured pairs pass, {unmeasured} not measured, token set {name}',
+				{
+					passed: summary.passed || 0,
+					measured: (summary.passed || 0) + (summary.failed || 0),
+					unmeasured: summary.unevaluated,
+					name: name,
+				},
+			)
+		}
 		return tr('{passed} of {total} pairs pass, token set {name}', {
-			passed: (report.summary || {}).passed || 0,
+			passed: summary.passed || 0,
 			total: (report.pairs || []).length,
-			name: meta.tokenSet ? meta.tokenSet.name : '',
+			name: name,
 		})
 	}
 

@@ -2509,7 +2509,19 @@
         "Order of the apps": "Volgorde van de apps",
         "Hidden apps": "Verborgen apps",
         "Set by the administrator": "Ingesteld door de beheerder",
-        "Some of these are set by the administrator.": "Een deel hiervan is ingesteld door de beheerder."
+        "Some of these are set by the administrator.": "Een deel hiervan is ingesteld door de beheerder.",
+        "Nextcloud's dark theme": "Donker thema van Nextcloud",
+        "This set uses Nextcloud's own dark theme, so there is no dark variant of the set to show.": "Deze set gebruikt het eigen donkere thema van Nextcloud, dus er is geen donkere variant van de set om te tonen.",
+        "This set has no generated dark variant to show.": "Deze set heeft geen gegenereerde donkere variant om te tonen.",
+        "In dark mode this set uses Nextcloud's own dark theme, so there are no dark values to list or measure.": "In donkere modus gebruikt deze set het eigen donkere thema van Nextcloud, dus er zijn geen donkere waarden om te tonen of te meten.",
+        "No dark variant has been generated for this set, so there are no dark values to list or measure.": "Voor deze set is geen donkere variant gegenereerd, dus er zijn geen donkere waarden om te tonen of te meten.",
+        "No value": "Geen waarde",
+        "Not measured": "Niet gemeten",
+        "{count} of {total} measured": "{count} van {total} gemeten",
+        "{total} ({count} not measured)": "{total} ({count} niet gemeten)",
+        "{passed} of {measured} measured pairs pass, {unmeasured} not measured, token set {name}": "{passed} van {measured} gemeten paren voldoen, {unmeasured} niet gemeten, tokenset {name}",
+        "Not resolved": "Niet herleid",
+        "Not resolved, refers to {token}": "Niet herleid, verwijst naar {token}"
     },
     "plurals": {}
 }
