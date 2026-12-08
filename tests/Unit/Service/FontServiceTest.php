@@ -16,7 +16,9 @@ namespace OCA\Thematiq\Tests\Unit\Service;
 use OCA\Thematiq\Service\FontService;
 use OCA\Thematiq\Service\FontValidator;
 use OCP\Files\IAppData;
+use OCP\Files\GenericFileException;
 use OCP\Files\NotFoundException;
+use OCP\Files\NotPermittedException;
 use OCP\Files\SimpleFS\ISimpleFile;
 use OCP\Files\SimpleFS\ISimpleFolder;
 use OCP\IConfig;
@@ -697,4 +699,136 @@ class FontServiceTest extends TestCase {
 		$this->assertFalse(condition: $this->service->isValidId(id: 'custom-../x'));
 		$this->assertFalse(condition: $this->service->isValidId(id: 'custom-UPPER'));
 	}//end testIsValidId()
+	/**
+	 * Build a FontService over a mocked appdata whose `fonts` folder is the given one.
+	 *
+	 * @param ISimpleFolder $folder The fonts folder.
+	 *
+	 * @return FontService
+	 */
+	private function serviceWithFolder(ISimpleFolder $folder): FontService {
+		$appData = $this->createMock(originalClassName: IAppData::class);
+		$appData->method('getFolder')->willReturn($folder);
+
+		$config = $this->createMock(originalClassName: IConfig::class);
+		$config->method('getAppValue')->willReturnCallback(
+			fn (string $app, string $key, $default = '') => ($this->appConfig[$key] ?? $default)
+		);
+
+		return new FontService(
+			appData: $appData,
+			config: $config,
+			urlGenerator: $this->createMock(originalClassName: IURLGenerator::class),
+			validator: new FontValidator()
+		);
+	}//end serviceWithFolder()
+
+	/**
+	 * A storage write refusal surfaces as a 500 RuntimeException.
+	 *
+	 * @return void
+	 */
+	public function testStoreWrapsNotPermittedAs500(): void {
+		$folder = $this->createMock(originalClassName: ISimpleFolder::class);
+		$folder->method('fileExists')->willReturn(false);
+		$folder->expects($this->once())->method('newFile')
+			->with('custom-rijks-sans.woff2', $this->validWoff2())
+			->willThrowException(new NotPermittedException('nope'));
+
+		try {
+			$this->serviceWithFolder(folder: $folder)->store('Rijks Sans', 'body', $this->validWoff2(), strlen($this->validWoff2()));
+			$this->fail('Expected RuntimeException');
+		} catch (RuntimeException $e) {
+			$this->assertSame(expected: 500, actual: $e->getCode());
+			$this->assertSame(expected: 'Could not write the font file to app data storage.', actual: $e->getMessage());
+		}
+
+		$this->assertArrayNotHasKey(key: FontService::MANIFEST_KEY, array: $this->appConfig);
+	}//end testStoreWrapsNotPermittedAs500()
+
+	/**
+	 * list() returns every manifest entry with its id, sorted by name.
+	 *
+	 * @return void
+	 */
+	public function testListReturnsEntriesSortedByName(): void {
+		$this->service->store('Zeta Sans', 'body', $this->validWoff2(), strlen($this->validWoff2()));
+		$this->service->store('alpha Display', 'heading', $this->validWoff2(), strlen($this->validWoff2()));
+
+		$list = $this->service->list();
+
+		$this->assertCount(expectedCount: 2, haystack: $list);
+		$this->assertSame(expected: 'custom-alpha-display', actual: $list[0]['id']);
+		$this->assertSame(expected: 'alpha Display', actual: $list[0]['name']);
+		$this->assertSame(expected: 'custom-zeta-sans', actual: $list[1]['id']);
+		$this->assertSame(expected: 'body', actual: $list[1]['role']);
+	}//end testListReturnsEntriesSortedByName()
+
+	/**
+	 * list() is empty when no font is stored.
+	 *
+	 * @return void
+	 */
+	public function testListEmpty(): void {
+		$this->assertSame(expected: [], actual: $this->service->list());
+	}//end testListEmpty()
+
+	/**
+	 * getFont() returns null when the manifest knows the id but the file is gone.
+	 *
+	 * @return void
+	 */
+	public function testGetFontReturnsNullWhenFileMissing(): void {
+		$this->appConfig[FontService::MANIFEST_KEY] = json_encode(['custom-gone' => ['name' => 'Gone', 'role' => 'body']]);
+
+		$this->assertNull(actual: $this->service->getFont(id: 'custom-gone'));
+	}//end testGetFontReturnsNullWhenFileMissing()
+
+	/**
+	 * readFontBytes() absorbs a read failure into null.
+	 *
+	 * @return void
+	 */
+	public function testReadFontBytesReturnsNullOnReadFailure(): void {
+		$this->appConfig[FontService::MANIFEST_KEY] = json_encode(['custom-x' => ['name' => 'X', 'role' => 'body']]);
+
+		$file = $this->createMock(originalClassName: ISimpleFile::class);
+		$file->expects($this->once())->method('getContent')->willThrowException(new GenericFileException('boom'));
+		$folder = $this->createMock(originalClassName: ISimpleFolder::class);
+		$folder->expects($this->once())->method('getFile')->with('custom-x.woff2')->willReturn($file);
+
+		$this->assertNull(actual: $this->serviceWithFolder(folder: $folder)->readFontBytes(id: 'custom-x'));
+	}//end testReadFontBytesReturnsNullOnReadFailure()
+
+	/**
+	 * getEntry() returns the manifest entry for a known id and null otherwise.
+	 *
+	 * @return void
+	 */
+	public function testGetEntry(): void {
+		$this->service->store('Rijks Sans', 'heading', $this->validWoff2(), strlen($this->validWoff2()));
+
+		$entry = $this->service->getEntry(id: 'custom-rijks-sans');
+		$this->assertIsArray(actual: $entry);
+		$this->assertSame(expected: 'Rijks Sans', actual: $entry['name']);
+		$this->assertSame(expected: 'heading', actual: $entry['role']);
+		$this->assertNull(actual: $this->service->getEntry(id: 'custom-unknown'));
+		$this->assertNull(actual: $this->service->getEntry(id: '../custom-rijks-sans'));
+	}//end testGetEntry()
+
+	/**
+	 * A malformed (non-array) manifest entry falls back to its id as the body font.
+	 *
+	 * @return void
+	 */
+	public function testBuildCssMalformedEntryUsesIdAsBodyFont(): void {
+		$this->appConfig[FontService::MANIFEST_KEY] = json_encode(['custom-odd' => 'not-an-array']);
+
+		$css = $this->service->buildCss();
+
+		$this->assertStringContainsString(
+			needle: '--nldesign-font-family: "custom-odd", ' . FontService::DEFAULT_FONT_FAMILY . ';',
+			haystack: $css
+		);
+	}//end testBuildCssMalformedEntryUsesIdAsBodyFont()
 }//end class

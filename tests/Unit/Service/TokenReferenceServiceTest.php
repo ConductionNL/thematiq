@@ -216,4 +216,50 @@ class TokenReferenceServiceTest extends TestCase {
 			actual: $service->render(appPath: $this->appDir, set: $this->set(), format: 'md')
 		);
 	}//end testRenderingIsDeterministic()
+	/**
+	 * The docs pages list only manifest entries that are sets with a token file.
+	 *
+	 * @return void
+	 */
+	public function testDocsPagesSkipEntriesWithoutAnIdOrATokenFile(): void {
+		file_put_contents(
+			$this->appDir . '/token-sets.json',
+			json_encode(['junk', ['name' => 'No id'], ['id' => 42], ['id' => 'no-file', 'name' => 'No file'], $this->set()])
+		);
+
+		$pages = $this->service()->docsPages(appPath: $this->appDir);
+
+		$this->assertSame(expected: ['index.md', 'voorbeeld.md'], actual: array_keys($pages));
+		$this->assertStringContainsString(needle: '- [Gemeente Voorbeeld](./voorbeeld.md) `voorbeeld`', haystack: $pages['index.md']);
+		$this->assertStringNotContainsString(needle: 'no-file', haystack: $pages['index.md']);
+	}//end testDocsPagesSkipEntriesWithoutAnIdOrATokenFile()
+
+	/**
+	 * A manifest that is not a JSON list yields only the index page.
+	 *
+	 * @return void
+	 */
+	public function testDocsPagesWithAnUnreadableManifest(): void {
+		file_put_contents($this->appDir . '/token-sets.json', 'not json');
+
+		$pages = $this->service()->docsPages(appPath: $this->appDir);
+
+		$this->assertSame(expected: ['index.md'], actual: array_keys($pages));
+		$this->assertStringContainsString(needle: '# Token sets', haystack: $pages['index.md']);
+	}//end testDocsPagesWithAnUnreadableManifest()
+
+	/**
+	 * Without a defaults layer every token is the set's own, and a contrast that cannot be measured says so.
+	 *
+	 * @return void
+	 */
+	public function testWithoutDefaultsTheContrastIsNotEvaluated(): void {
+		unlink($this->appDir . '/css/systems/nldesign/defaults.css');
+		file_put_contents($this->appDir . '/css/tokens/voorbeeld.css', ":root {\n\t--nldesign-space-small: 4px;\n}\n");
+
+		$md = $this->service()->render(appPath: $this->appDir, set: ['id' => 'voorbeeld', 'name' => 'Voorbeeld'], format: 'md');
+
+		$this->assertStringContainsString(needle: '1 declared by this set, 0 from the defaults layer', haystack: $md);
+		$this->assertStringContainsString(needle: 'primary text on primary not evaluated, primary on background not evaluated', haystack: $md);
+	}//end testWithoutDefaultsTheContrastIsNotEvaluated()
 }//end class

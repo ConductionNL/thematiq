@@ -177,4 +177,25 @@ final class ScheduledSwitchStoreTest extends TestCase {
 		$this->assertNull($this->store->findOverlap($candidate, [$failed, $self, $before]));
 		$this->assertSame($open, $this->store->findOverlap($candidate, [$failed, $before, $open, $self]));
 	}//end testOverlapIgnoresFailedEntriesAndTheCandidate()
+	/**
+	 * A stored value that is not JSON reads as no entries.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableStoredValueReadsAsEmpty(): void {
+		$this->stored[ScheduledSwitchStore::CONFIG_KEY] = '{not json';
+
+		$this->assertSame(expected: [], actual: $this->store->all());
+	}//end testAnUnreadableStoredValueReadsAsEmpty()
+
+	/**
+	 * A time that looks like ISO 8601 but does not parse is null; one with an offset is moved to UTC.
+	 *
+	 * @return void
+	 */
+	public function testToUtc(): void {
+		$this->assertNull(actual: $this->store->toUtc(value: '2027-04-26T16:00 bogus'));
+		$this->assertNull(actual: $this->store->toUtc(value: 'tomorrow'));
+		$this->assertSame(expected: '2027-04-26T14:00:00Z', actual: $this->store->toUtc(value: '2027-04-26T16:00:00+02:00'));
+	}//end testToUtc()
 }//end class
