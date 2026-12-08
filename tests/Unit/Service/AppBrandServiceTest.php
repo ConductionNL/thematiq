@@ -593,4 +593,64 @@ class AppBrandServiceTest extends TestCase {
 		$this->app['app_brands'] = 'not json';
 		$this->assertSame(expected: [], actual: $this->brands()->exportBundle());
 	}//end testMalformedStoredBrandsAreCleaned()
+	/**
+	 * Removing a brand deletes its logos and its record; removing an unbranded app is a no-op.
+	 *
+	 * @return void
+	 */
+	public function testRemoveBrandDropsLogosAndRecord(): void {
+		$this->brandCollectives();
+		$this->brands()->setBrand(appId: 'files', tokenSet: 'amsterdam');
+		$this->assertCount(expectedCount: 2, haystack: $this->files);
+
+		$before = $this->app['app_brands'];
+		$this->brands()->removeBrand(appId: 'nope');
+		$this->assertSame(expected: $before, actual: $this->app['app_brands']);
+		$this->assertCount(expectedCount: 2, haystack: $this->files);
+
+		$this->brands()->removeBrand(appId: 'collectives');
+		$this->assertSame(expected: [], actual: $this->files);
+		$this->assertSame(expected: ['files'], actual: array_keys(json_decode($this->app['app_brands'], true)));
+	}//end testRemoveBrandDropsLogosAndRecord()
+
+	/**
+	 * A logo for an unbranded app or an unknown size is refused with 404.
+	 *
+	 * @return void
+	 */
+	public function testStoreLogoWithoutBrandOrSizeIsNotFound(): void {
+		$this->brands()->setBrand(appId: 'collectives', tokenSet: 'kennisbank');
+		foreach ([['files', 'large'], ['collectives', 'huge']] as [$appId, $size]) {
+			try {
+				$this->brands()->storeLogo(appId: $appId, size: $size, bytes: "\x89PNG\r\n\x1a\nlarge");
+				$this->fail(message: 'Refused: ' . $appId . '/' . $size);
+			} catch (AppBrandException $e) {
+				$this->assertSame(expected: 404, actual: $e->getCode());
+				$this->assertSame(expected: AppBrandException::NOT_INSTALLED, actual: $e->reason);
+			}
+		}
+
+		$this->assertSame(expected: [], actual: $this->files);
+	}//end testStoreLogoWithoutBrandOrSizeIsNotFound()
+
+	/**
+	 * A stored logo reads back with its mime; unknown sizes, missing logos and unreadable files read as null.
+	 *
+	 * @return void
+	 */
+	public function testReadLogo(): void {
+		$this->brandCollectives();
+
+		$this->assertSame(
+			expected: ['bytes' => "\x89PNG\r\n\x1a\nlarge", 'mime' => 'image/png'],
+			actual: $this->brands()->readLogo(appId: 'collectives', size: 'large')
+		);
+		$this->assertNull(actual: $this->brands()->readLogo(appId: 'collectives', size: 'huge'));
+		$this->assertNull(actual: $this->brands()->readLogo(appId: 'files', size: 'large'));
+
+		$brands = json_decode($this->app['app_brands'], true);
+		$brands['collectives']['logoLarge']['mime'] = 'image/gif';
+		$this->app['app_brands'] = json_encode($brands);
+		$this->assertNull(actual: $this->brands()->readLogo(appId: 'collectives', size: 'large'));
+	}//end testReadLogo()
 }//end class
