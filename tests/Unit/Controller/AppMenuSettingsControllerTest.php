@@ -256,6 +256,13 @@ final class AppMenuSettingsControllerTest extends TestCase {
 
 		$this->controller(uid: 'anna')->save(settings: ['hidden' => ['deck']]);
 		$this->assertSame(expected: [], actual: $this->controller(uid: 'anna')->reset()->getData()['effective']['hidden']);
+
+		$this->controller(uid: 'anna')->save(settings: ['hidden' => ['deck']]);
+		$anonymous = $this->controller(uid: null)->reset();
+		$this->assertSame(expected: 401, actual: $anonymous->getStatus());
+		$this->assertSame(expected: ['error' => 'unauthorized'], actual: $anonymous->getData());
+		$this->assertSame(expected: ['deck'], actual: $this->controller(uid: 'anna')->show()->getData()['effective']['hidden']);
+		$this->controller(uid: 'anna')->reset();
 		$this->assertSame(expected: 3, actual: $this->controller(uid: 'anna')->show()->getData()['effective']['columns']);
 
 		$this->controller(uid: 'root', admin: true)->resetDefaults();
