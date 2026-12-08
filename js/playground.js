@@ -430,10 +430,11 @@
 	}
 
 	/**
-	 * The hash for a selection while a panel of the page may be open. Inside the components
-	 * panel the hash stays the panel's own (`#components`, or `#components/own` on Your
-	 * components), and so does the motion panel's (`#motion`), so the panel survives a reload
-	 * and the back button leaves it. Any other open panel (#groups, #sets) does not hold the
+	 * The hash for a selection while a panel of the page may be open. The components panel
+	 * holds the preview: a chosen tab and component go in the hash (`#preview=<tab>/<component>`,
+	 * which reopens the panel), while the resting views keep the panel's own (`#components` on
+	 * the first tab's full view, `#components/own` on Your components with nothing chosen).
+	 * The motion panel keeps `#motion`. Any other open panel (#groups, #sets) does not hold the
 	 * preview and keeps its own hash.
 	 *
 	 * @param {?string} panel The open panel of the page, or null.
@@ -443,7 +444,13 @@
 	 */
 	function hashIn(panel, tab, component) {
 		if (panel === 'components') {
-			return tab === OWN_TAB ? '#components/own' : '#components'
+			if (tab === OWN_TAB && (component === FULL_VIEW || component === OWN)) {
+				return '#components/own'
+			}
+			if (tab === 'content' && component === FULL_VIEW) {
+				return '#components'
+			}
+			return hashFor(tab, component)
 		}
 		if (panel === 'motion') {
 			return '#motion'

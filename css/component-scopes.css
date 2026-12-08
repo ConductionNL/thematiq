@@ -1087,7 +1087,7 @@ p,
 }
 
 /* link */
-a,
+a:not(:where(.button-vue, .button, [role='button'], .cn-banner-widget__action, .cn-link-button-widget__button, .cn-week-strip__item, .cn-app-tile, .cn-calendar-widget__list-join, .cn-people-widget__initials)),
 [data-thematiq-component='link'] {
 	--color-primary: var(
 		--nldesign-component-link-color,

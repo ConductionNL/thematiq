@@ -12,5 +12,55 @@
 			"path": "/index.php/apps/files/",
 			"floorWithout": "thematiq"
 		}
+	],
+	"exceptions": [
+		{
+			"request": "POST /ocs/v2.php/cloud/users",
+			"budgetMs": 2000,
+			"reason": "Newman setup call of Nextcloud core (user creation, app password issue and revoke): a bcrypt hash and session token write, not thematiq code.",
+			"expires": "2027-03-01"
+		},
+		{
+			"request": "GET /ocs/v2.php/core/getapppassword",
+			"budgetMs": 2000,
+			"reason": "Newman setup call of Nextcloud core (user creation, app password issue and revoke): a bcrypt hash and session token write, not thematiq code.",
+			"expires": "2027-03-01"
+		},
+		{
+			"request": "DELETE /ocs/v2.php/core/apppassword",
+			"budgetMs": 2000,
+			"reason": "Newman setup call of Nextcloud core (user creation, app password issue and revoke): a bcrypt hash and session token write, not thematiq code.",
+			"expires": "2027-03-01"
+		},
+		{
+			"request": "GET /index.php/apps/thematiq/api/token-sets",
+			"budgetMs": 2500,
+			"reason": "GET /api/token-sets known slow, measured 2.1-2.3 s on NC34 + PG16 (7 Dec 2026): builds the full list on every call without a cache; tracked as a speed finding of the Newman reach pass.",
+			"expires": "2027-03-01"
+		},
+		{
+			"request": "GET /index.php/apps/thematiq/settings/app-brands",
+			"budgetMs": 2500,
+			"reason": "GET /settings/app-brands known slow, measured 2.1-2.3 s on NC34 + PG16 (7 Dec 2026): builds the full list on every call without a cache; tracked as a speed finding of the Newman reach pass.",
+			"expires": "2027-03-01"
+		},
+		{
+			"request": "GET current token set from the capability (200, stash original)",
+			"budgetMs": 1000,
+			"reason": "first requests of thematiq.postman_collection.json, which authenticates with the admin password (a bcrypt check plus session setup per cold request) instead of an app password; measured 450-990 ms on NC34 + PG16 (7 Dec 2026). Switch the collection to an app password to drop this.",
+			"expires": "2027-03-01"
+		},
+		{
+			"request": "GET overrides (200, stash original)",
+			"budgetMs": 1000,
+			"reason": "first requests of thematiq.postman_collection.json, which authenticates with the admin password (a bcrypt check plus session setup per cold request) instead of an app password; measured 450-990 ms on NC34 + PG16 (7 Dec 2026). Switch the collection to an app password to drop this.",
+			"expires": "2027-03-01"
+		},
+		{
+			"request": "List available token sets (200, registry shape)",
+			"budgetMs": 1000,
+			"reason": "first requests of thematiq.postman_collection.json, which authenticates with the admin password (a bcrypt check plus session setup per cold request) instead of an app password; measured 450-990 ms on NC34 + PG16 (7 Dec 2026). Switch the collection to an app password to drop this.",
+			"expires": "2027-03-01"
+		}
 	]
 }

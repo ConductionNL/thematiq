@@ -82,6 +82,8 @@ class LoginCopyService {
 	 * @var array<int, string>
 	 */
 	public const KEYS = [
+		'brand_name',
+		'brand_tagline',
 		'title',
 		'subtitle',
 		'sso_label',

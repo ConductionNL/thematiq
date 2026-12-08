@@ -185,6 +185,50 @@ describe('pinned apps in the top bar', () => {
 		expect(current()).toBe('page')
 	})
 
+	it('takes the current mark off every pin when the sheets set --thematiq-pin-current: none', async () => {
+		page()
+		installState({ labels: LABELS, order: [], pins: ['files', 'deck'] })
+		await loadScript()
+		const current = () =>
+			bar().querySelector('[data-thematiq-pin="files"]').getAttribute('aria-current')
+		expect(current()).toBe('page')
+
+		bar().style.setProperty('--thematiq-pin-current', 'none')
+		bar().setAttribute('data-thematiq-pins', '')
+		window.dispatchEvent(new Event('resize'))
+		document.documentElement.setAttribute('data-page-name', 'x')
+		await tick()
+		document.documentElement.removeAttribute('data-page-name')
+		await tick()
+		expect(current()).toBeNull()
+	})
+
+	it('draws a pin for a grouped app with a local href (a link tile)', async () => {
+		page()
+		installState({
+			labels: LABELS,
+			order: [],
+			pins: ['files', 'docs', 'nowhere'],
+			groups: [
+				{
+					title: 'Apps',
+					apps: [
+						{ id: 'docs', title: 'Docs', href: '/docs/' },
+						{ id: 'nowhere', title: 'Nowhere', href: 'https://example.org/' },
+					],
+				},
+			],
+		})
+		await loadScript()
+
+		const docs = bar().querySelector('[data-thematiq-pin="docs"]')
+		expect(docs).not.toBeNull()
+		expect(docs.getAttribute('href')).toBe('/docs/')
+		expect(docs.getAttribute('aria-label')).toBe('Docs')
+		expect(docs.getAttribute('aria-current')).toBeNull()
+		expect(bar().querySelector('[data-thematiq-pin="nowhere"]')).toBeNull()
+	})
+
 	it('hides the bar without pins', async () => {
 		page()
 		installState({ labels: LABELS, order: [], pins: [] })
@@ -372,6 +416,33 @@ describe('pinned apps in the top bar', () => {
 		pins.forEach((a) => Object.defineProperty(a, 'offsetWidth', { value: 60, configurable: true }))
 		callback([{ target: pins[1] }])
 		expect(bar().style.width).toBe('120px')
+		delete global.ResizeObserver
+	})
+
+	it('gives the row its pins\' drawn widths, fractions included, so the last pin does not fold', async () => {
+		let callback = null
+		global.ResizeObserver = class {
+			constructor(cb) {
+				callback = cb
+			}
+
+			observe() {}
+
+			disconnect() {}
+		}
+		page()
+		installState({ labels: LABELS, order: [], pins: ['deck', 'mail'] })
+		await loadScript()
+
+		// offsetWidth rounds a 72.3px pin to 72: summed, the row came out a
+		// fraction short, the last pin wrapped and folded. The drawn width counts.
+		const pins = Array.from(bar().querySelectorAll('a[data-thematiq-pin]'))
+		pins.forEach((a) => {
+			Object.defineProperty(a, 'offsetWidth', { value: 72, configurable: true })
+			a.getBoundingClientRect = () => ({ width: 72.3, height: 40, top: 0, bottom: 40, left: 0, right: 72.3 })
+		})
+		callback([{ target: pins[1] }])
+		expect(parseFloat(bar().style.width)).toBeGreaterThanOrEqual(72.3 * 2)
 		delete global.ResizeObserver
 	})
 })

@@ -118,6 +118,12 @@
 	 * draw from the primary (16% on white) with the deep navy label on it. */
 	--nldesign-component-navigation-active-background-color: #243B6B;
 	--nldesign-component-navigation-active-color: #182A4F;
+	/* With the set's rail (board zuidwaard/Sidebar): the entry on the light
+	 * tint with a 3px navy rail, corners 6px like every row, the label in
+	 * 600. The deep navy on the light tint is 12.05:1. */
+	--thematiq-navigation-rail-width: 3px;
+	--thematiq-navigation-rail-radius: 6px;
+	--thematiq-navigation-rail-weight: 600;
 	/* The count badge in the navigation: the sun with ink on it (6.95:1). */
 	--nldesign-component-navigation-badge-background-color: #F28C28;
 	--nldesign-component-navigation-badge-color: #1B1C1D;

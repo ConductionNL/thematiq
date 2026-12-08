@@ -2,8 +2,9 @@
  * Own token sets (the TqOwnSets board), the panel of the Theming page at
  * #own-sets. js/admin.js uploads, creates, lists and deletes the sets and
  * sends the list as `thematiq:custom-sets`; this script writes the counts,
- * the scheduled switches in the Used column and the contrast warnings in the
- * aside, and gives the header its Create house style button.
+ * the groups and scheduled switches (or "Not used") in the Used column and the
+ * contrast warnings in the aside, and gives the header its Create house style
+ * button.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -30,6 +31,10 @@
 	}
 	var sets = null
 	var switches = []
+	var switchesKnown = false
+	// Group names per set id; null until read.
+	var groups = null
+	var groupsRequest = 0
 
 	/**
 	 * A translated string of the app.
@@ -48,13 +53,42 @@
 	}
 
 	/**
-	 * How many token sets the page offers in all.
+	 * A translated string with a singular and a plural form, by Nextcloud's `n()`.
+	 *
+	 * @param {string} singular The English text for one, with %n.
+	 * @param {string} plural The English text for more, with %n.
+	 * @param {number} count The number that picks the form.
+	 * @param {object} [vars] The other placeholders.
+	 * @return {string} The text in the reader's language.
+	 */
+	function trn(singular, plural, count, vars) {
+		if (typeof window.n === 'function') {
+			return window.n('thematiq', singular, plural, count, vars, {
+				escape: false,
+			})
+		}
+		return tr(count === 1 ? singular : plural, vars).replace('%n', count)
+	}
+
+	/**
+	 * How many token sets the page offers in all: the shipped sets in the set
+	 * picker plus the own sets as last listed, so a set just made or deleted
+	 * counts before the picker is redrawn.
 	 *
 	 * @return {number} The count.
 	 */
 	function total() {
 		var select = document.getElementById('nldesign-token-set-select')
-		return select !== null ? select.options.length : 0
+		if (select === null) {
+			return sets !== null ? sets.length : 0
+		}
+		if (sets === null) {
+			return select.options.length
+		}
+		var shipped = Array.prototype.filter.call(select.options, function (option) {
+			return option.value.indexOf('custom-') !== 0
+		}).length
+		return shipped + sets.length
 	}
 
 	/**
@@ -64,14 +98,17 @@
 	 */
 	function line() {
 		var own = sets !== null ? sets.length : 0
-		return tr('{own} own sets, {total} token sets in total', {
-			own: own,
-			total: total(),
-		})
+		return trn(
+			'%n own set, {total} token sets in total',
+			'%n own sets, {total} token sets in total',
+			own,
+			{ total: total() },
+		)
 	}
 
 	/**
-	 * Add the scheduled switches to the Used column.
+	 * Add the groups and the scheduled switches to the Used column (admin.js
+	 * writes Active there), and "Not used" when the set has none of them.
 	 *
 	 * @return {void}
 	 */
@@ -83,33 +120,102 @@
 				if (cell === null) {
 					return
 				}
-				cell.querySelectorAll('.thematiq-own-sets-panel__scheduled').forEach(
+				var id = row.getAttribute('data-set-id')
+				cell.querySelectorAll('.thematiq-own-sets-panel__use').forEach(
 					function (old) {
 						old.remove()
+					},
+				)
+				var uses = (groups !== null ? groups[id] || [] : []).map(
+					function (group) {
+						return { text: tr('Group {group}', { group: group }) }
 					},
 				)
 				switches
 					.filter(function (entry) {
 						return (
-							entry.tokenSet === row.getAttribute('data-set-id')
+							entry.tokenSet === id
 							&& (entry.status || 'planned') === 'planned'
 						)
 					})
 					.forEach(function (entry) {
-						var item = document.createElement('span')
-						item.className = 'thematiq-own-sets-panel__scheduled'
-						item.textContent = tr('Scheduled for {date}', {
-							date: new Date(entry.startAt).toLocaleDateString(
-								userLocale(),
-								{
-									day: 'numeric',
-									month: 'short',
-									year: 'numeric',
-								},
-							),
+						uses.push({
+							scheduled: true,
+							text: tr('Scheduled for {date}', {
+								date: new Date(entry.startAt).toLocaleDateString(
+									userLocale(),
+									{
+										day: 'numeric',
+										month: 'short',
+										year: 'numeric',
+									},
+								),
+							}),
 						})
-						cell.appendChild(item)
 					})
+				// Unused only once the groups and the switches are known.
+				if (
+					uses.length === 0
+					&& cell.textContent.trim() === ''
+					&& groups !== null
+					&& switchesKnown
+				) {
+					uses.push({ text: tr('Not used') })
+				}
+				uses.forEach(function (use) {
+					var item = document.createElement('span')
+					item.className =
+						'thematiq-own-sets-panel__use'
+						+ (use.scheduled === true
+							? ' thematiq-own-sets-panel__scheduled'
+							: '')
+					item.textContent =
+						(cell.textContent.trim() !== '' ? ', ' : '') + use.text
+					cell.appendChild(item)
+				})
+			})
+	}
+
+	/**
+	 * Read which groups wear which set, for the Used column.
+	 *
+	 * @return {void}
+	 */
+	function loadGroups() {
+		if (typeof window.fetch !== 'function' || window.OC === undefined) {
+			return
+		}
+		var request = ++groupsRequest
+		window
+			.fetch(window.OC.generateUrl('/apps/thematiq/settings/group-theming'), {
+				headers: { requesttoken: window.OC.requestToken },
+			})
+			.then(function (response) {
+				// An error answer leaves groups unknown, not "no group uses it".
+				if (!response.ok) {
+					throw new Error('HTTP ' + response.status)
+				}
+				return response.json()
+			})
+			.then(function (data) {
+				if (request !== groupsRequest) {
+					return
+				}
+				var names = {}
+				;((data && data.groups) || []).forEach(function (group) {
+					names[group.id] = group.displayName || group.id
+				})
+				var byId = {}
+				;((data && data.mapping) || []).forEach(function (entry) {
+					byId[entry.tokenSet] = (byId[entry.tokenSet] || []).concat(
+						names[entry.group] || entry.group,
+					)
+				})
+				groups = byId
+				markScheduled()
+			})
+			.catch(function (err) {
+				console.error('Error loading group mappings:', err)
 			})
 	}
 
@@ -196,6 +302,7 @@
 			event.detail && Array.isArray(event.detail.switches) === true
 				? event.detail.switches
 				: []
+		switchesKnown = true
 		markScheduled()
 	})
 
@@ -204,7 +311,10 @@
 			title: tr('Own token sets'),
 			intro: line,
 			actions: actions,
-			onOpen: render,
+			onOpen: function () {
+				render()
+				loadGroups()
+			},
 		})
 	}
 })()

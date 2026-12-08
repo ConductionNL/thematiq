@@ -64,7 +64,6 @@ const PAGE = `
 		<div id="nldesign-settings">
 			<div class="thematiq-tab" data-thematiq-tab="general" role="tabpanel">
 				<section id="thematiq-version-card">Thematiq</section>
-				<div id="nldesign-preview"></div>
 			</div>
 			<div class="thematiq-tab" data-thematiq-tab="layout" role="tabpanel" hidden>
 				<a href="#layout" id="all-options">All options</a>
@@ -74,6 +73,9 @@ const PAGE = `
 			</div>
 			<section data-thematiq-panel="set" hidden></section>
 			<section data-thematiq-panel="fonts" hidden></section>
+			<section data-thematiq-panel="components" hidden>
+				<div id="nldesign-preview"></div>
+			</section>
 		</div>
 	</div>
 `
@@ -252,10 +254,10 @@ describe('tabs of the Theming page', () => {
 		expect(open).toHaveBeenCalledWith(tab)
 	})
 
-	it("gives the preview's own fragment to the tab that holds the preview", async () => {
+	it("gives the preview's own fragment to the tab that holds the preview's panel", async () => {
 		await load('#preview=status/primary-button')
 
-		expect(selected()).toEqual(['general'])
+		expect(selected()).toEqual(['tokens'])
 	})
 
 	it('keeps the open tab on a fragment it does not know', async () => {

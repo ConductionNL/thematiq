@@ -200,6 +200,44 @@ describe('the apps menu drawn from the settings', () => {
 		)
 	})
 
+	// @spec openspec/specs/apps-menu-settings/spec.md#requirement-named-apps-sit-behind-more
+	it('puts folded apps behind More even when every app fits above the fold', async () => {
+		const grid = openMenu()
+		installState(
+			menu({
+				columns: 5,
+				rowsAboveFold: 3,
+				folded: ['deck', 'talk'],
+				showExternalApps: false,
+			}),
+		)
+		await loadScript()
+
+		const toggle = grid.querySelector('[data-thematiq-row="toggle"]')
+		expect(toggle.hasAttribute('data-thematiq-folded')).toBe(false)
+		expect(onScreen(grid)).toHaveLength(10)
+		expect(onScreen(grid)).not.toContain('deck')
+		expect(onScreen(grid)).not.toContain('talk')
+
+		toggle.querySelector('button').click()
+		expect(onScreen(grid)).toContain('deck')
+		expect(onScreen(grid)).toContain('talk')
+		const order = (id) =>
+			Number(grid.querySelector(`a[href="/index.php/apps/${id}/"]`).style.order)
+		expect(order('deck')).toBeGreaterThan(Number(toggle.style.order))
+		expect(order('talk')).toBeGreaterThan(Number(toggle.style.order))
+	})
+
+	it('draws no More when nothing is folded and every app fits', async () => {
+		const grid = openMenu()
+		installState(menu({ columns: 5, rowsAboveFold: 3, showExternalApps: false }))
+		await loadScript()
+
+		const toggle = grid.querySelector('[data-thematiq-row="toggle"]')
+		expect(toggle === null || toggle.hasAttribute('data-thematiq-folded')).toBe(true)
+		expect(onScreen(grid)).toHaveLength(12)
+	})
+
 	it('leaves out hidden entries, the second line, and the external apps when switched off', async () => {
 		const grid = openMenu()
 		installState(
