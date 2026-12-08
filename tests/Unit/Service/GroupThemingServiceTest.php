@@ -852,4 +852,55 @@ class GroupThemingServiceTest extends TestCase {
 
 		$this->assertSame(expected: 'previewed', actual: $previewing->resolveTokenSetForRequest(appBrandSet: 'brand'));
 	}//end testAPreviewAndAnAppBrandWinInTheirOrder()
+
+	/**
+	 * Replacing the entry of a group that has none is refused and stores nothing.
+	 *
+	 * @return void
+	 */
+	public function testReplacingAnUnmappedGroupIsRefused(): void {
+		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager->method('groupExists')->willReturn(true);
+		[$service] = $this->buildService(
+			config: $this->fakeConfig(initial: ['group_token_sets' => json_encode([['group' => 'staff', 'tokenSet' => 'amsterdam']])]),
+			groupManager: $groupManager,
+			userSession: $this->createMock(originalClassName: IUserSession::class),
+			tokenSetService: $this->fakeTokenSetService(available: ['amsterdam'])
+		);
+
+		$entry = ['group' => 'admin', 'tokenSet' => 'amsterdam'];
+		try {
+			$service->replaceEntry($entry);
+			$this->fail(message: 'an unmapped group was replaced');
+		} catch (GroupThemingValidationException $e) {
+			$this->assertSame(expected: 'The group has no mapping entry.', actual: $e->getReason());
+			$this->assertSame(expected: $entry, actual: $e->getEntry());
+		}
+
+		$this->assertSame(expected: [['group' => 'staff', 'tokenSet' => 'amsterdam']], actual: $service->getMapping());
+	}//end testReplacingAnUnmappedGroupIsRefused()
+
+	/**
+	 * A preview lookup that throws fails open: the request resolves as if no preview were active.
+	 *
+	 * @return void
+	 */
+	public function testAThrowingPreviewLookupFailsOpen(): void {
+		$preview = $this->createMock(originalClassName: ThemePreviewService::class);
+		$preview->method('resolveEffectiveTokenSet')->willThrowException(new \RuntimeException('session store down'));
+		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
+		$cacheFactory->method('createDistributed')->willReturn($this->createMock(originalClassName: ICache::class));
+		$noUser = $this->createMock(originalClassName: IUserSession::class);
+		$noUser->method('getUser')->willReturn(null);
+		$service = new GroupThemingService(
+			config: $this->fakeConfig(initial: ['token_set' => 'nextcloud']),
+			groupManager: $this->createMock(originalClassName: IGroupManager::class),
+			userSession: $noUser,
+			tokenSetService: $this->fakeTokenSetService(available: []),
+			previewService: $preview,
+			cacheFactory: $cacheFactory
+		);
+
+		$this->assertSame(expected: 'nextcloud', actual: $service->resolveTokenSetForRequest(appBrandSet: null));
+	}//end testAThrowingPreviewLookupFailsOpen()
 }//end class
