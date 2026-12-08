@@ -162,6 +162,23 @@ class LoginWidgetPropsTest extends TestCase {
 	}//end testContactKeepsWhatIsValid()
 
 	/**
+	 * A notice without text shows nothing; contact drops an invalid email and keeps a valid phone.
+	 *
+	 * @return void
+	 */
+	public function testNoticeNeedsTextAndContactDropsABadEmail(): void {
+		$this->assertNull(actual: $this->resolve(key: 'login-notice', props: ['title' => 'Alleen een titel', 'level' => 'error']));
+
+		$this->assertSame(
+			expected: ['phone' => '+31 (30) 123-45', 'address' => 'Stadsplein 1'],
+			actual: $this->resolve(
+				key: 'login-contact',
+				props: ['phone' => '+31 (30) 123-45', 'email' => 'geen-adres', 'address' => 'Stadsplein 1']
+			)
+		);
+	}//end testNoticeNeedsTextAndContactDropsABadEmail()
+
+	/**
 	 * Through the grid: the new types resolve, an unknown type does not.
 	 *
 	 * @return void

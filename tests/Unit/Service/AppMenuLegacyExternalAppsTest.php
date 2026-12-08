@@ -116,6 +116,29 @@ final class AppMenuLegacyExternalAppsTest extends TestCase {
 	}//end testTheAdminPageAppsMoveOnceAndKeepTheirKeys()
 
 	/**
+	 * An admin page app with no icon of its own in the library moves with the generic link icon.
+	 *
+	 * @return void
+	 */
+	public function testAnAppWithoutALibraryIconGetsTheLinkIcon(): void {
+		$config = $this->createMock(originalClassName: IConfig::class);
+		$config->method('getAppValue')->willReturnCallback(fn (string $a, string $key, $default = '') => ($this->app[$key] ?? $default));
+		$config->method('setAppValue')->willReturnCallback(function (string $a, string $key, $value): void {
+			$this->app[$key] = (string)$value;
+		});
+		$external = $this->createMock(originalClassName: ExternalApps::class);
+		$external->method('section')->willReturn(
+			['apps' => [['key' => 'external-legacy', 'label' => 'Legacy', 'line' => 'Old', 'url' => 'https://legacy.example.org']]]
+		);
+		$legacy = new AppMenuLegacyExternalApps(config: $config, externalApps: $external, settings: new AppMenuSettings(config: $config));
+
+		$this->assertSame(expected: 1, actual: $legacy->migrateOnce(l: $this->english()));
+		$apps = json_decode($this->app['menu.externalApps'], true);
+		$this->assertSame(expected: 'legacy', actual: $apps[0]['id']);
+		$this->assertSame(expected: ['library' => 'link'], actual: $apps[0]['icon']);
+	}//end testAnAppWithoutALibraryIconGetsTheLinkIcon()
+
+	/**
 	 * An admin page app whose id the menu settings already have is not moved again.
 	 *
 	 * @return void

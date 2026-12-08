@@ -256,4 +256,40 @@ class AssistantMarkServiceTest extends TestCase {
 		$this->assertSame(expected: ['enabled' => false], actual: $service->forUser(l10n: $this->dutch()));
 		$this->app['assistant_mark_enabled'] = '1';
 	}//end testNoLogoAnywhereCarriesNone()
+
+	/**
+	 * A house style whose logos are not a list has no default logo: the
+	 * settings report none, the mark carries none, and the controller's
+	 * settings endpoint answers the same settings.
+	 *
+	 * @return void
+	 */
+	public function testMalformedHouseStyleLogosGiveNoLogo(): void {
+		$config = $this->createMock(originalClassName: IConfig::class);
+		$config->method('getAppValue')->willReturnCallback(
+			fn (string $app, string $key, $default = '') => (['assistant_mark_enabled' => '1', 'assistant_mark_organisation' => 'Utrecht'][$key] ?? $default)
+		);
+		$capabilities = $this->createMock(originalClassName: Capabilities::class);
+		$capabilities->method('getCapabilities')->willReturn(['nldesign' => ['logos' => 'not-a-list']]);
+		$service = new AssistantMarkService(
+			config: $config,
+			emailTheming: $this->createMock(originalClassName: EmailThemingService::class),
+			capabilities: $capabilities
+		);
+
+		$mark = $service->forUser(l10n: $this->dutch());
+		$this->assertTrue(condition: $mark['enabled']);
+		$this->assertSame(expected: 'Utrecht', actual: $mark['organisation']);
+		$this->assertNull(actual: $mark['logo']);
+		$this->assertNull(actual: $service->getSettings()['logoDefault']);
+
+		$controller = new AssistantMarkController(
+			appName: 'thematiq',
+			request: $this->createMock(originalClassName: IRequest::class),
+			mark: $service,
+			l10n: $this->dutch()
+		);
+		$this->assertSame(expected: $service->getSettings(), actual: $controller->settings()->getData());
+		$this->assertSame(expected: 'Utrecht', actual: $controller->settings()->getData()['organisation']);
+	}//end testMalformedHouseStyleLogosGiveNoLogo()
 }//end class
