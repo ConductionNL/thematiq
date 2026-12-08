@@ -59,7 +59,7 @@ class SetupController extends Controller {
 	/**
 	 * The status document.
 	 *
-	 * @return JSONResponse `{version, completed, skipped, configured, steps, current}`.
+	 * @return JSONResponse `{version, completed, skipped, configured, steps, current, nextcloudTheme}`.
 	 *
 	 * @auth admin-only the status names the stored house style choices, for administrators only
 	 *

@@ -2,10 +2,11 @@
  * Run a block's loader only once the block can be seen.
  *
  * A block inside a closed panel (`<section data-thematiq-panel hidden>` of the
- * Theming admin page) asks the server for nothing until its panel opens; a
- * block on the overview, or outside any panel, loads at once. Opening the
- * panel unhides its section, which is what this watches, so the order the
- * page's scripts load in does not matter.
+ * Theming admin page) or a tab that is not selected (`<div data-thematiq-tab
+ * hidden>`) asks the server for nothing until it opens; a block on the open
+ * tab, or outside any panel, loads at once. Opening it unhides the container,
+ * which is what this watches, so the order the page's scripts load in does
+ * not matter.
  *
  * `window.ThematiqWhenShown(element, run)` calls `run()` exactly once and
  * returns what it returned when it ran at once, or undefined when it waits.
@@ -20,6 +21,9 @@
  * @spec openspec/specs/admin-settings/spec.md
  */
 ;(function thematiqWhenShownInit() {
+	// A closed panel of the page, or a tab that is not selected.
+	var CONTAINERS = 'section[data-thematiq-panel], [data-thematiq-tab]'
+
 	/**
 	 * Call `run` now when `element` is visible, else when its panel opens.
 	 *
@@ -28,26 +32,40 @@
 	 * @return {*} What `run` returned when it ran at once, else undefined.
 	 */
 	function whenShown(element, run) {
-		var section =
-			element && typeof element.closest === 'function'
-				? element.closest('section[data-thematiq-panel]')
-				: null
-		if (
-			section === null
-			|| section.hidden !== true
-			|| typeof MutationObserver === 'undefined'
-		) {
+		var hidden = hiddenContainer(element)
+		if (hidden === null || typeof MutationObserver === 'undefined') {
 			return run()
 		}
 		var observer = new MutationObserver(function () {
-			if (section.hidden === true) {
+			if (hidden.hidden === true) {
 				return
 			}
 			observer.disconnect()
-			run()
+			whenShown(element, run)
 		})
-		observer.observe(section, { attributes: true, attributeFilter: ['hidden'] })
+		observer.observe(hidden, { attributes: true, attributeFilter: ['hidden'] })
 		return undefined
+	}
+
+	/**
+	 * The nearest hidden panel or tab around `element`, or null when none is.
+	 *
+	 * @param {HTMLElement|null} element The block.
+	 * @return {HTMLElement|null} The hidden container.
+	 * @spec openspec/specs/admin-settings/spec.md
+	 */
+	function hiddenContainer(element) {
+		var node =
+			element && typeof element.closest === 'function'
+				? element.closest(CONTAINERS)
+				: null
+		while (node !== null) {
+			if (node.hidden === true) {
+				return node
+			}
+			node = node.parentElement !== null ? node.parentElement.closest(CONTAINERS) : null
+		}
+		return null
 	}
 
 	window.ThematiqWhenShown = whenShown

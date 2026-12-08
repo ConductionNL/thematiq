@@ -1,0 +1,5 @@
+- [x] Emblem 41x36 and bar start 26px in `css/token-overrides/frankendesk.css`
+- [x] App name 700 in the ink (thematiq brand block and nextcloud-vue brand bar)
+- [x] Pinned apps 40px, the open one underlined bold blue
+- [x] Organisation apps' icon ground on the soft blue
+- [x] `tests/vitest/frankendeskWorkplace.spec.js` follows

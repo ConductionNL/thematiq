@@ -82,7 +82,7 @@ test.describe('the dialogs of the admin Theming page', () => {
 	test('TqBaseTokens unlocks the base tokens on confirm, and Escape leaves them locked', async ({
 		page,
 	}) => {
-		await openAt(page)
+		await openAt(page, 'components')
 		const box = page.locator('#nldesign-base-unlock')
 		const label = page.locator('label[for=nldesign-base-unlock]')
 		await expect(box).not.toBeChecked()
@@ -106,7 +106,7 @@ test.describe('the dialogs of the admin Theming page', () => {
 	test('TqUploadOverrides opens from Import, offers the file, and Escape closes it', async ({
 		page,
 	}) => {
-		await openAt(page)
+		await openAt(page, 'components')
 		const opener = page.locator('#nldesign-import-btn')
 		await opener.click()
 		const dialog = openDialog(page)
@@ -118,7 +118,7 @@ test.describe('the dialogs of the admin Theming page', () => {
 	test('TqSaveOverrides or TqNewTheme opens when an edited token is saved, and Escape keeps the edit unsaved', async ({
 		page,
 	}) => {
-		await openAt(page)
+		await openAt(page, 'components')
 		// With "do not ask again" stored, Save would write without a dialog.
 		const asks = await page.evaluate(() =>
 			['nldesign-confirm-save-theme', 'nldesign-confirm-save-stock'].every(
@@ -397,7 +397,7 @@ test.describe('the dialogs of the admin Theming page', () => {
 		// Their real triggers apply a token set or save over the stock theme,
 		// which changes the shared instance; the frame's behaviour is checked
 		// by opening them as admin.js does.
-		await openAt(page)
+		await openAt(page, 'components')
 		const opener = page.locator('#nldesign-import-btn')
 		await opener.focus()
 		await page.evaluate(() => {

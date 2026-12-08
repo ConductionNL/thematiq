@@ -404,6 +404,15 @@ html[data-thematiq-open-panel='layout'] .thematiq-lead-line {
 	margin: 0;
 }
 
+/* "Apps menu walkthrough" without an apps menu on the page: aria-disabled, not disabled, so it
+ * stays reachable by keyboard and announces the note why. */
+#nldesign-settings
+	#thematiq-version-card
+	.thematiq-version-card__walkthrough[aria-disabled='true'] {
+	opacity: 0.6;
+	cursor: not-allowed;
+}
+
 .nldesign-environment__chip {
 	display: inline-block;
 	padding: 3px 10px;

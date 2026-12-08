@@ -96,7 +96,10 @@ describe("the website tokens are Zuiddrecht's alone (the control)", () => {
 	// so the control holds for every OTHER shipped set. Conduction 2026 is
 	// redesigned from the conduction.nl website (#2394) and Baarn reads its
 	// portal tokens from baarn.nl itself (openspec change baarn-token-set).
+	// KVK draws its Mijn KVK portal on boards of its own (kvk/PtHeader,
+	// PtStart, PtSignIn; openspec change kvk-portal-website-tokens).
 	const PORTAL_SETS = [
+		'kvk.css',
 		'conduction-new.css',
 		'zuiddrecht.css',
 		'baarn.css',

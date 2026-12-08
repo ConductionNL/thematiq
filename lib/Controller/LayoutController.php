@@ -102,7 +102,7 @@ class LayoutController extends Controller {
 	 * what the instance-wide token set now resolves to, which is what the
 	 * admin panel needs to add or drop the stylesheets on the open page.
 	 *
-	 * @return JSONResponse The stored and the resolved state, or HTTP 400 on an unknown value.
+	 * @return JSONResponse The stored and the resolved state, or HTTP 400 naming the refused field.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-layout-is-an-admin-option
 	 * @spec openspec/specs/brand-stripe/spec.md#requirement-the-brand-stripe-is-an-admin-option
@@ -111,9 +111,14 @@ class LayoutController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(Admin::class)]
 	public function save(): JSONResponse {
-		$values = $this->requestedValues();
-		if ($values === null || $this->acceptsAll(values: $values) === false) {
-			return new JSONResponse(['error' => 'Unknown layout option'], 400);
+		$values = [];
+		foreach (self::FIELDS as $param => $key) {
+			$value = $this->request->getParam($param, '');
+			if (is_string($value) === false || $this->layoutOptions->accepts(key: $key, value: $value) === false) {
+				return new JSONResponse($this->refusal(field: $param), 400);
+			}
+
+			$values[$key] = $value;
 		}
 
 		foreach ($values as $key => $value) {
@@ -132,40 +137,31 @@ class LayoutController extends Controller {
 	}//end save()
 
 	/**
-	 * The option values the request carries, by app config key; absent ones are empty.
+	 * The answer to a request with a value its option does not accept: the
+	 * request parameter it came in, and what the option wants instead.
 	 *
-	 * @return array<string, string>|null The values, or null when one is not a string.
+	 * @param string $field The request parameter of the refused value.
+	 *
+	 * @return array<string, string> The answer's body.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-navigation-width-is-an-admin-option
 	 */
-	private function requestedValues(): ?array {
-		$values = [];
-		foreach (self::FIELDS as $param => $key) {
-			$value = $this->request->getParam($param, '');
-			if (is_string($value) === false) {
-				return null;
-			}
-
-			$values[$key] = $value;
+	private function refusal(string $field): array {
+		$reason = 'Use one of the values the option offers, or leave it empty to follow the theme.';
+		if ($field === 'navigationWidth') {
+			$reason = sprintf(
+				'Use a width from %d to %d pixels, or leave it empty to follow the theme.',
+				LayoutOptionValues::NAVIGATION_WIDTH_MIN,
+				LayoutOptionValues::NAVIGATION_WIDTH_MAX
+			);
 		}
 
-		return $values;
-	}//end requestedValues()
-
-	/**
-	 * Whether every value is one its option accepts.
-	 *
-	 * @param array<string, string> $values The values, by app config key.
-	 *
-	 * @return bool
-	 */
-	private function acceptsAll(array $values): bool {
-		foreach ($values as $key => $value) {
-			if ($this->layoutOptions->accepts(key: $key, value: $value) === false) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end acceptsAll()
+		return [
+			'error'  => 'Unknown layout option',
+			'field'  => $field,
+			'reason' => $reason,
+		];
+	}//end refusal()
 
 	/**
 	 * Write one audit entry for an option that changed.

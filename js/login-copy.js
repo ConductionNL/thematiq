@@ -3,13 +3,17 @@
  *
  * Loaded only on the login page while the workplace layout resolves to
  * `light` (LoginCopyService), with the copy of the page's token set as
- * initial state (`thematiq/login-copy`): title, subtitle, ssoLabel, ssoHint, ssoIcon (one SVG path),
+ * initial state (`thematiq/login-copy`): brandName, brandTagline, title, subtitle, ssoLabel, ssoHint, ssoIcon (one SVG path),
  * usernameLabel, passwordLabel, rememberLabel, submitLabel, resetLabel,
  * deviceLabel, divider, footer, footerHint, footerLinkLabel, footerLinkUrl,
  * rememberDefault (`on` or `off`), partsLabel and parts (a list of
  * `{label, icon}`).
  * Every key is optional.
  *
+ * - A brand caption (`brandName` and `brandTagline`, two lines) stands
+ *   beside the guest logo, the organisation's name next to its mark, and
+ *   the header is marked `data-thematiq-login-brand`
+ *   (openspec/changes/login-brand-caption).
  * - An intro block (title and subtitle) becomes the first child of the
  *   login card. Nextcloud's own headline is hidden by css/workplace-layout.css
  *   while the intro is there; without a configured title the intro repeats
@@ -57,6 +61,7 @@
 	var DEVICE = 'thematiq-login-device'
 	var DEVICE_BUTTON =
 		'.login-box__wrapper:not(.login-additional) > .button-vue:not(#lost-password)'
+	var BRAND = 'thematiq-login-brand'
 	var SVG = 'http://www.w3.org/2000/svg'
 	var PATH = /^\s*[Mm][MmLlHhVvCcSsQqTtAaZz0-9.,\s+-]*$/
 
@@ -125,6 +130,38 @@
 			(copy.aside && typeof copy.aside === 'object')
 			|| (copy.grid && typeof copy.grid === 'object'),
 		)
+	}
+
+	/**
+	 * The brand caption beside the guest logo: the organisation's name and
+	 * a tagline, each on its own line. Drawn once; without a name and a
+	 * tagline nothing is drawn.
+	 *
+	 * @param {object} copy The copy.
+	 * @return {Element|null} The caption, or null when there is none.
+	 * @spec openspec/changes/login-brand-caption/specs/workplace-layout/spec.md
+	 */
+	function placeBrand(copy) {
+		var name = text(copy, 'brandName')
+		var tagline = text(copy, 'brandTagline')
+		var header = document.querySelector('#header.header-guest')
+		if ((name === '' && tagline === '') || header === null) {
+			return null
+		}
+		var caption = header.querySelector(':scope > .' + BRAND)
+		if (caption === null) {
+			caption = document.createElement('div')
+			caption.className = BRAND
+			if (name !== '') {
+				appendText(caption, 'strong', BRAND + '__name', name)
+			}
+			if (tagline !== '') {
+				appendText(caption, 'span', BRAND + '__tagline', tagline)
+			}
+			header.appendChild(caption)
+		}
+		header.setAttribute('data-thematiq-login-brand', '')
+		return caption
 	}
 
 	/**
@@ -635,6 +672,7 @@
 			return
 		}
 		writeFooter(copy)
+		placeBrand(copy)
 		placeAside(copy)
 
 		var apply = function () {

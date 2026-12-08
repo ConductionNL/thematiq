@@ -210,7 +210,7 @@
 			}
 			return t(
 				'thematiq',
-				'The primary color drives this component. Switch off "Let the primary color drive every component" to set it separately.',
+				'The primary colour drives this component. Switch off "Let the primary colour drive every component" to set it separately.',
 			)
 		}
 
@@ -2260,22 +2260,105 @@
 					requesttoken: OC.requestToken,
 				},
 				body: JSON.stringify(options),
+				// A request that never answers would hold the Layout panel's Save.
+				signal:
+					typeof AbortSignal !== 'undefined'
+					&& typeof AbortSignal.timeout === 'function'
+						? AbortSignal.timeout(30000)
+						: undefined,
 			})
 				.then(function (response) {
 					return response.json()
 				})
 				.then(function (data) {
 					if (data.status === 'ok') {
+						// Stored: said first, so an error drawing the page is no failed save.
+						document.dispatchEvent(
+							new CustomEvent('thematiq:layout-saved'),
+						)
 						syncLayoutLayers(data.resolved)
 						notify(t('thematiq', 'Applied.'))
 					} else {
-						notify(t('thematiq', 'Failed to save setting.'))
+						refuseLayoutOption(data.field)
 					}
 				})
 				.catch(function (error) {
 					console.error('Error saving layout options:', error)
 					notify(t('thematiq', 'Failed to save setting.'))
+					document.dispatchEvent(
+						new CustomEvent('thematiq:layout-save-failed', {
+							detail: { field: null, controlId: null, reason: '' },
+						}),
+					)
 				})
+		}
+
+		// The control of each layout option, by the request parameter the server names.
+		var LAYOUT_OPTION_CONTROLS = {
+			workplaceLayout: 'thematiq-workplace-layout',
+			brandStripe: 'thematiq-brand-stripe',
+			navigationWidth: 'thematiq-navigation-width-input',
+			navigationActiveStyle: 'thematiq-navigation-active-style',
+			brandStripePlacement: 'thematiq-brand-stripe-placement',
+			loginWatermark: 'thematiq-login-watermark',
+			headerStyle: 'thematiq-header-style',
+			brandStripeEdge: 'thematiq-brand-stripe-edge',
+			workplaceBarLogo: 'thematiq-workplace-bar-logo',
+		}
+
+		// Say which layout option the server refused and why, and tell the
+		// Layout panel, which keeps the choices waiting and marks the width.
+		function refuseLayoutOption(field) {
+			var controlId = LAYOUT_OPTION_CONTROLS[field] || null
+			var control =
+				controlId !== null ? document.getElementById(controlId) : null
+			var reason = ''
+			if (control === null) {
+				controlId = null
+				notify(t('thematiq', 'Failed to save setting.'))
+			} else {
+				reason =
+					control.type === 'number'
+						? t(
+								'thematiq',
+								'Use a width from {min} to {max} pixels.',
+								{
+									min: control.getAttribute('min') || '200',
+									max: control.getAttribute('max') || '480',
+								},
+								undefined,
+								{ escape: false },
+							)
+						: t(
+								'thematiq',
+								'Choose one of the options, or follow the theme.',
+								undefined,
+								undefined,
+								{ escape: false },
+							)
+				var label = document.querySelector('label[for="' + controlId + '"]')
+				notify(
+					t(
+						'thematiq',
+						'{field} was not saved: {reason}',
+						{
+							field: label !== null ? label.textContent.trim() : field,
+							reason: reason,
+						},
+						undefined,
+						{ escape: false },
+					),
+				)
+			}
+			document.dispatchEvent(
+				new CustomEvent('thematiq:layout-save-failed', {
+					detail: {
+						field: field || null,
+						controlId: controlId,
+						reason: reason,
+					},
+				}),
+			)
 		}
 
 		/* ==========================================================================
@@ -2396,9 +2479,8 @@
 		}
 
 		/**
-		 * Nextcloud's own value of a row for the current theme, with a colour
-		 * expression such as `var(--color-border)` resolved to the colour it
-		 * gives on this page.
+		 * Nextcloud's own light value of a row, the one its main field holds, with a
+		 * colour expression such as `var(--color-border)` resolved in the light theme.
 		 *
 		 * @param {object} meta The row's registry entry.
 		 * @return {string} The value, or '' when none is recorded.
@@ -2407,7 +2489,7 @@
 			if (!meta.stock) {
 				return ''
 			}
-			var value = pageIsDark() ? meta.stock.dark : meta.stock.light
+			var value = meta.stock.light
 			if (!value || meta.type !== 'color' || value.indexOf('var(') === -1) {
 				return value || ''
 			}
@@ -2415,7 +2497,9 @@
 			probe.style.display = 'none'
 			probe.style.color = value
 			document.body.appendChild(probe)
-			var resolved = getComputedStyle(probe).color
+			var resolved = readInLightTheme(function () {
+				return getComputedStyle(probe).color
+			})
 			probe.remove()
 			return resolved || value
 		}
@@ -2478,6 +2562,65 @@
 		}
 
 		/**
+		 * Run `read` with the page in Nextcloud's light theme, so computed styles give the
+		 * light values in the dark theme too. The theme attributes are put back before the
+		 * page paints again.
+		 *
+		 * @param {Function} read Reads the computed styles.
+		 * @return {*} What `read` returned.
+		 */
+		function readInLightTheme(read) {
+			var body = document.body
+			if (pageIsDark() === false) {
+				return read()
+			}
+			var saved = Array.prototype.filter
+				.call(body.attributes, function (attribute) {
+					return (
+						attribute.name === 'data-themes'
+						|| attribute.name.indexOf('data-theme-') === 0
+					)
+				})
+				.map(function (attribute) {
+					return [attribute.name, attribute.value]
+				})
+			// Nextcloud's dark theme for the system setting is a stylesheet with a media query.
+			var darkSheets = Array.prototype.filter.call(
+				document.querySelectorAll('link.theme[media]'),
+				function (link) {
+					return (
+						link.sheet
+						&& link.sheet.disabled === false
+						&& link.media.indexOf('dark') !== -1
+					)
+				},
+			)
+			saved.forEach(function (pair) {
+				body.removeAttribute(pair[0])
+			})
+			body.setAttribute('data-themes', 'light')
+			body.setAttribute('data-theme-light', '')
+			darkSheets.forEach(function (link) {
+				link.sheet.disabled = true
+			})
+			try {
+				return read()
+			} finally {
+				darkSheets.forEach(function (link) {
+					link.sheet.disabled = false
+				})
+				body.removeAttribute('data-themes')
+				body.removeAttribute('data-theme-light')
+				saved.forEach(function (pair) {
+					body.setAttribute(pair[0], pair[1])
+				})
+				// Restyle once more in this task: the transitions the light swap started
+				// end where they began, so they are cancelled instead of fading back.
+				getComputedStyle(body).getPropertyValue('color')
+			}
+		}
+
+		/**
 		 * Initialise and mount the token editor panel into #nldesign-token-editor.
 		 */
 		function initTokenEditor() {
@@ -2516,31 +2659,36 @@
 					tokenEditorSavedCount = Object.keys(overrides).length
 					tokenEditorDark = Object.assign({}, data.darkOverrides || {})
 					tokenEditorDarkDerived = data.darkDerived || {}
-					// Read resolved values from the live CSS stack.
-					var rootStyle = getComputedStyle(document.documentElement)
-					var bodyStyle = getComputedStyle(document.body)
-					Object.keys(tokenRegistry)
-						.concat(Object.keys(tokenInternal))
-						.forEach(function (name) {
-							var resolved = resolveTokenValue(
-								rootStyle,
-								bodyStyle,
-								name,
-							)
-							var overridden =
-								overrides[name] !== undefined
-									? overrides[name]
-									: null
-							tokenEditorState[name] = {
-								resolved: resolved,
-								custom: overridden,
-								current: overridden !== null ? overridden : resolved,
-								// What the reset button goes back to: the value as it
-								// was last saved, not the theme's own.
-								saved: overridden !== null ? overridden : resolved,
-								isDirty: false,
-							}
-						})
+					// Read resolved values from the live CSS stack, in the light theme:
+					// a row's main field holds the light value, its Dark field the dark one.
+					readInLightTheme(function () {
+						var rootStyle = getComputedStyle(document.documentElement)
+						var bodyStyle = getComputedStyle(document.body)
+						Object.keys(tokenRegistry)
+							.concat(Object.keys(tokenInternal))
+							.forEach(function (name) {
+								var resolved = resolveTokenValue(
+									rootStyle,
+									bodyStyle,
+									name,
+								)
+								var overridden =
+									overrides[name] !== undefined
+										? overrides[name]
+										: null
+								tokenEditorState[name] = {
+									resolved: resolved,
+									custom: overridden,
+									current:
+										overridden !== null ? overridden : resolved,
+									// What the reset button goes back to: the value as it
+									// was last saved, not the theme's own.
+									saved:
+										overridden !== null ? overridden : resolved,
+									isDirty: false,
+								}
+							})
+					})
 
 					renderTokenEditor(container, overrides)
 				})
@@ -2653,6 +2801,21 @@
 					+ escapeHtml(t('thematiq', 'No token matches your search.'))
 					+ '</p>'
 					+ '</div>'
+					// Above the rows it locks, so nobody has to scroll past the list
+					// to learn why they are grey; see baseTokensUnlocked.
+					+ '<div class="nldesign-base-lock" role="note">'
+					+ '<p class="nldesign-base-lock-text" id="nldesign-base-lock-text">'
+					+ escapeHtml(baseLockText())
+					+ '</p>'
+					+ '<div class="nldesign-base-unlock">'
+					+ '<input type="checkbox" class="checkbox" id="nldesign-base-unlock" aria-describedby="nldesign-base-lock-text"'
+					+ (baseTokensUnlocked === true ? ' checked' : '')
+					+ '>'
+					+ '<label for="nldesign-base-unlock">'
+					+ escapeHtml(t('thematiq', "Also edit Nextcloud's base tokens"))
+					+ '</label>'
+					+ '</div>'
+					+ '</div>'
 					+ '<div class="nldesign-tabs">'
 					+ tabsHtml
 					+ '</div>'
@@ -2671,17 +2834,6 @@
 					// after one careless click. Worded the same way round as that
 					// dialog: ticked means "stop asking".
 					+ '<div class="nldesign-confirm-controls">'
-					// Nextcloud's own base tokens stay locked until asked for; see
-					// baseTokensUnlocked and confirmBaseUnlock(). With the editor's
-					// other settings, as a checkbox like them.
-					+ '<div class="nldesign-base-unlock">'
-					+ '<input type="checkbox" class="checkbox" id="nldesign-base-unlock"'
-					+ (baseTokensUnlocked === true ? ' checked' : '')
-					+ '>'
-					+ '<label for="nldesign-base-unlock">'
-					+ escapeHtml(t('thematiq', "Also edit Nextcloud's base tokens"))
-					+ '</label>'
-					+ '</div>'
 					+ '<div>'
 					+ '<input type="checkbox" class="checkbox" id="nldesign-confirm-save-stock">'
 					+ '<label for="nldesign-confirm-save-stock">'
@@ -2705,7 +2857,17 @@
 					+ '</label>'
 					+ '</div>'
 					+ '</div>'
-					+ '<div id="nldesign-import-result" class="nldesign-import-result" style="display:none"></div>',
+					+ '<div id="nldesign-import-result" class="nldesign-import-result" style="display:none"></div>'
+					// The card's last line, with the page's external-link icon.
+					+ '<p class="nldesign-info">'
+					+ '<a href="https://nldesignsystem.nl/" target="_blank" rel="noopener noreferrer">'
+					+ escapeHtml(t('thematiq', 'Learn more about NL Design System'))
+					+ '<span class="thematiq-page-header__icon thematiq-page-header__icon--external" aria-hidden="true"></span>'
+					+ '<span class="hidden-visually">'
+					+ escapeHtml(t('thematiq', '(opens in a new tab)'))
+					+ '</span>'
+					+ '</a>'
+					+ '</p>',
 			)
 
 			container.querySelectorAll('.nldesign-tab-btn').forEach(function (btn) {
@@ -2777,19 +2939,44 @@
 				return
 			}
 
+			var settle = function (unlocked) {
+				box.checked = unlocked
+				baseTokensUnlocked = unlocked
+				refreshTokenEditorLocks()
+				var text = document.getElementById('nldesign-base-lock-text')
+				if (text !== null) {
+					text.textContent = baseLockText()
+				}
+				document.dispatchEvent(new CustomEvent('thematiq:base-unlock'))
+			}
+
 			box.addEventListener('change', function () {
 				if (box.checked === false) {
-					baseTokensUnlocked = false
-					refreshTokenEditorLocks()
+					settle(false)
 					return
 				}
 				box.checked = false
 				confirmBaseUnlock(function () {
-					box.checked = true
-					baseTokensUnlocked = true
-					refreshTokenEditorLocks()
+					settle(true)
 				})
 			})
+		}
+
+		/**
+		 * What the note above the token rows says about Nextcloud's base tokens.
+		 *
+		 * @return {string} The note.
+		 */
+		function baseLockText() {
+			return baseTokensUnlocked === true
+				? t(
+						'thematiq',
+						"Nextcloud's base tokens are open: a change to one reaches every page, not one component.",
+					)
+				: t(
+						'thematiq',
+						"Nextcloud's base tokens, the greyed-out rows, are locked: a change to one reaches every page, not one component.",
+					)
 		}
 
 		/**
@@ -3096,7 +3283,7 @@
 		}
 
 		/**
-		 * Nextcloud's own value and the inventory note of a row, as text the
+		 * Nextcloud's own value and the administrator description of a row, as text the
 		 * row's fields point at with `aria-describedby`.
 		 *
 		 * @param {string} name The token.
@@ -3612,22 +3799,137 @@
 			)
 		}
 
+		/** The motion tokens the preview plays, each on a track of its own. */
+		var MOTION_TRACKS = [
+			{ token: '--animation-quick', fallback: '100ms' },
+			{ token: '--animation-slow', fallback: '300ms' },
+		]
+
+		/** How much slower than real the preview plays, so the eye can follow it. */
+		var MOTION_SLOWDOWN = 5
+
 		/**
-		 * The motion preview: a block that moves with the chosen duration and easing,
-		 * and stays still, showing the values as text, under reduced motion.
+		 * The motion preview: a block per duration (Animation fast and Animation slow) that
+		 * moves with it and the chosen easing, and stays still, showing the values as text,
+		 * under reduced motion.
 		 *
 		 * @return {string} HTML.
 		 */
 		function buildMotionPreview() {
+			var tracks = MOTION_TRACKS.map(function (track) {
+				var meta = tokenMeta(track.token)
+				return (
+					'<span class="nldesign-motion-lane">'
+					+ '<span class="nldesign-motion-label">'
+					+ escapeHtml(meta !== undefined ? meta.label : track.token)
+					+ '</span>'
+					+ '<span class="nldesign-motion-track" aria-hidden="true"><span class="nldesign-motion-block" data-token="'
+					+ escapeHtml(track.token)
+					+ '"></span></span>'
+					+ '</span>'
+				)
+			}).join('')
 			return (
 				'<div class="nldesign-motion-preview">'
 				+ '<button type="button" class="nldesign-btn nldesign-btn--small nldesign-motion-play">'
 				+ escapeHtml(t('thematiq', 'Preview motion'))
 				+ '</button>'
-				+ '<span class="nldesign-motion-track" aria-hidden="true"><span class="nldesign-motion-block"></span></span>'
+				+ '<span class="nldesign-motion-lanes">'
+				+ tracks
+				+ '</span>'
 				+ '<span class="nldesign-motion-readout" role="status" aria-live="polite"></span>'
 				+ '</div>'
 			)
+		}
+
+		/**
+		 * A duration token's value in milliseconds, or null when it is not a plain duration.
+		 *
+		 * @param {string} value The value, such as `100ms` or `0.3s`.
+		 * @return {number|null} The milliseconds.
+		 */
+		function motionMs(value) {
+			var match = /^(\d+(?:\.\d+)?|\.\d+)(ms|s)$/.exec(
+				String(value || '').trim(),
+			)
+			if (match === null) {
+				return null
+			}
+			var number = parseFloat(match[1])
+			return match[2] === 's' ? number * 1000 : number
+		}
+
+		/**
+		 * Play the motion preview: every track there and back twice, slowed down so it can
+		 * be followed, with the real values in the readout. Under reduced motion nothing
+		 * moves and the readout still gives the values.
+		 *
+		 * @param {HTMLElement} preview The preview.
+		 * @return {void}
+		 */
+		function playMotionPreview(preview) {
+			var easing = tokenEditorState['--nldesign-animation-easing']
+			var curve = (easing && easing.current) || 'ease'
+			var durations = MOTION_TRACKS.map(function (track) {
+				var state = tokenEditorState[track.token]
+				return (state && state.current) || track.fallback
+			})
+			var reduced =
+				typeof window.matchMedia === 'function'
+				&& window.matchMedia('(prefers-reduced-motion: reduce)').matches
+			var played = false
+			MOTION_TRACKS.forEach(function (track, index) {
+				var block = preview.querySelector(
+					'.nldesign-motion-block[data-token="' + track.token + '"]',
+				)
+				var ms = motionMs(durations[index])
+				if (
+					reduced === true
+					|| block === null
+					|| ms === null
+					|| typeof block.animate !== 'function'
+				) {
+					return
+				}
+				// A second press starts over instead of stacking on the first.
+				if (typeof block.getAnimations === 'function') {
+					block.getAnimations().forEach(function (animation) {
+						animation.cancel()
+					})
+				}
+				try {
+					block.animate(
+						[
+							{ transform: 'translateX(0)' },
+							{ transform: 'translateX(144px)' },
+						],
+						{
+							duration: ms * MOTION_SLOWDOWN,
+							easing: curve,
+							iterations: 4,
+							direction: 'alternate',
+						},
+					)
+					played = true
+				} catch (error) {
+					// An easing the browser does not take: the readout still says what it is.
+				}
+			})
+			var text = t(
+				'thematiq',
+				'Animation fast {fast}, Animation slow {slow}, easing {easing}.',
+				{ fast: durations[0], slow: durations[1], easing: curve },
+			)
+			if (played === true) {
+				text +=
+					' '
+					+ t(
+						'thematiq',
+						'Played {factor} times slower than real, there and back twice.',
+						{ factor: MOTION_SLOWDOWN },
+					)
+			}
+			preview.querySelector('.nldesign-motion-readout').textContent = text
 		}
 
 		/**
@@ -3870,33 +4172,7 @@
 				.querySelectorAll('.nldesign-motion-play')
 				.forEach(function (btn) {
 					btn.addEventListener('click', function () {
-						var preview = btn.parentNode
-						var block = preview.querySelector('.nldesign-motion-block')
-						var readout = preview.querySelector(
-							'.nldesign-motion-readout',
-						)
-						var quick = tokenEditorState['--animation-quick']
-						var easing = tokenEditorState['--nldesign-animation-easing']
-						var duration = (quick && quick.current) || '100ms'
-						var curve = (easing && easing.current) || 'ease'
-						var reduced =
-							typeof window.matchMedia === 'function'
-							&& window.matchMedia('(prefers-reduced-motion: reduce)')
-								.matches
-						readout.textContent = t(
-							'thematiq',
-							'Duration {duration}, easing {easing}.',
-							{
-								duration: duration,
-								easing: curve,
-							},
-						)
-						if (reduced) {
-							return
-						}
-						block.style.transition =
-							'transform ' + duration + ' ' + curve
-						block.classList.toggle('nldesign-motion-block--moved')
+						playMotionPreview(btn.parentNode)
 					})
 				})
 		}
@@ -7050,6 +7326,9 @@
 							toGroupThemingRow,
 						)
 						renderGroupThemingList()
+						document.dispatchEvent(
+							new CustomEvent('thematiq:group-theming-saved'),
+						)
 						if (feedback !== null) {
 							feedback.textContent = t(
 								'thematiq',
@@ -11661,6 +11940,12 @@
 					// numbers and its header summary listen for these.
 					textarea.dispatchEvent(new Event('input'))
 					toggle.dispatchEvent(new Event('change'))
+					// What is saved, for the panel's header line.
+					document.dispatchEvent(
+						new CustomEvent('thematiq:custom-css', {
+							detail: { enabled: !!data.enabled, css: data.css || '' },
+						}),
+					)
 				})
 				.catch(function (err) {
 					console.error('Error loading custom CSS:', err)
@@ -11669,6 +11954,7 @@
 			saveBtn.addEventListener('click', function () {
 				setFeedback('', false)
 				saveBtn.disabled = true
+				var sent = { css: textarea.value, enabled: toggle.checked }
 
 				fetch(url, {
 					method: 'POST',
@@ -11676,10 +11962,7 @@
 						requesttoken: OC.requestToken,
 						'Content-Type': 'application/json',
 					},
-					body: JSON.stringify({
-						css: textarea.value,
-						enabled: toggle.checked,
-					}),
+					body: JSON.stringify(sent),
 				})
 					.then(function (res) {
 						return res.json().then(function (body) {
@@ -11702,6 +11985,17 @@
 						setFeedback(
 							t('thematiq', 'Saved. Reload to see the change.'),
 							false,
+						)
+						document.dispatchEvent(
+							new CustomEvent('thematiq:custom-css', {
+								detail: {
+									enabled:
+										result.body.enabled === undefined
+											? sent.enabled
+											: result.body.enabled === true,
+									css: sent.css,
+								},
+							}),
 						)
 					})
 					.catch(function (err) {

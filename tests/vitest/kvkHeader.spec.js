@@ -124,7 +124,11 @@ describe('the KVK top bar, its end', () => {
 	})
 
 	it('draws the search field white and square-cornered, at most 420px', () => {
-		const field = block(kvk, ':root body:not(#body-login) #header .unified-search-input__button')
+		// Nextcloud 34's button and Nextcloud 35's field take the same box.
+		const field = block(
+			kvk,
+			':root body:not(#body-login) #header :is(.unified-search-input__button, .unified-search-input__field)',
+		)
 		expect(field).toMatch(/height: 40px !important;/)
 		expect(field).toMatch(/border-radius: 4px !important;/)
 		expect(field).toMatch(/background-color: var\(--color-main-background\) !important;/)
@@ -146,13 +150,13 @@ describe('the KVK top bar, its end', () => {
 		expect(menu).toMatch(/margin-inline-start: 0;/)
 	})
 
-	it('marks new notifications with the set badge colour and draws a petrol avatar', () => {
+	it('marks new notifications red and draws a petrol avatar', () => {
 		expect(
 			block(
 				kvk,
 				':root body:not(#body-login) #header #notifications .header-menu__trigger:has(.notification__dot)::after',
 			),
-		).toMatch(/background-color: var\(--nldesign-component-badge-background-color\);/)
+		).toMatch(/background-color: var\(--thematiq-bell-unread\);/)
 		const avatar = block(kvk, '#header .thematiq-user-chip .thematiq-user-chip__avatar')
 		expect(avatar).toMatch(/width: 36px;/)
 		expect(avatar).toMatch(/background-color: var\(--kvk-basis-color-accent-1-bg-default\);/)

@@ -2,10 +2,10 @@
  * Components and tokens (the TqComponents board), the panel of the Theming
  * page at #components; #components/own opens it on Your components (the
  * TqOwnComponent board). The instrument itself, the component selector, the
- * preview and the token editor (js/playground.js over admin.js's editor), is
- * lent to the panel while it is open and given back when it closes, so it
- * saves exactly as on the overview. The header carries Download, a More menu
- * and Save, each pressing the editor's own control.
+ * preview and the token editor (js/playground.js over admin.js's editor),
+ * lives in the panel. The header carries Download, a More menu and Save, each
+ * pressing the editor's own control. The preview's own fragment
+ * (#preview=<tab>/<component>) opens the panel too.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -13,13 +13,6 @@
  * @spec openspec/changes/admin-pages-as-the-tq-boards/specs/admin-settings/spec.md
  */
 ;(function thematiqComponentsPanel() {
-	/** The instrument's parts, in the order the panel shows them. */
-	var PARTS = [
-		'.nldesign-pg-selector',
-		'#nldesign-preview',
-		'#nldesign-token-editor',
-	]
-	var lent = []
 	var waiting = null
 
 	/**
@@ -197,46 +190,6 @@
 	}
 
 	/**
-	 * Lend the instrument to the panel, each part leaving a marker where it stood.
-	 *
-	 * @param {HTMLElement} section The panel.
-	 * @return {void}
-	 */
-	function lend(section) {
-		var slot = section.querySelector('.thematiq-components-panel__instrument')
-		PARTS.forEach(function (selector) {
-			var part = document.querySelector(selector)
-			if (part === null || slot.contains(part)) {
-				return
-			}
-			var marker = document.createComment('thematiq: ' + selector)
-			part.parentNode.insertBefore(marker, part)
-			lent.push({ part: part, marker: marker })
-			slot.appendChild(part)
-		})
-	}
-
-	/**
-	 * Give the instrument back to the overview. A selector the playground built inside the
-	 * panel meanwhile goes back in front of the preview, where it builds it.
-	 *
-	 * @param {HTMLElement} section The panel.
-	 * @return {void}
-	 */
-	function giveBack(section) {
-		lent.forEach(function (entry) {
-			entry.marker.parentNode.insertBefore(entry.part, entry.marker)
-			entry.marker.parentNode.removeChild(entry.marker)
-		})
-		lent = []
-		var selector = section.querySelector('.nldesign-pg-selector')
-		var preview = document.getElementById('nldesign-preview')
-		if (selector !== null && preview !== null) {
-			preview.parentNode.insertBefore(selector, preview)
-		}
-	}
-
-	/**
 	 * Open the tab the argument names: `own` opens Your components. The playground builds
 	 * its selector once the editor has rendered, which can be after a deep link opened the
 	 * panel; the tab is then chosen as soon as it appears.
@@ -275,8 +228,16 @@
 		waiting.observe(section, { childList: true, subtree: true })
 	}
 
-	if (typeof module !== 'undefined' && module.exports) {
-		module.exports = { PARTS: PARTS }
+	/**
+	 * Open the panel on the preview's own fragment (#preview=<tab>/<component>), as the
+	 * preview lives here; js/playground.js reads the selection from the fragment.
+	 *
+	 * @return {void}
+	 */
+	function followPreview() {
+		if (window.location.hash.indexOf('#preview=') === 0) {
+			window.ThematiqPanels.open('components')
+		}
 	}
 
 	if (window.ThematiqPanels !== undefined) {
@@ -287,13 +248,12 @@
 				var set = activeSet()
 				return [
 					{ text: tr('Token sets'), href: '#' },
-					{ text: set.id, href: '#set/' + encodeURIComponent(set.id) },
+					{ text: set.name, href: '#set/' + encodeURIComponent(set.id) },
 				]
 			},
 			intro: introNodes,
 			actions: actions,
 			onOpen: function (section, argument) {
-				lend(section)
 				chooseTab(section, argument)
 			},
 			onClose: function () {
@@ -302,9 +262,10 @@
 				)
 				if (section !== null) {
 					chooseTab(section, '')
-					giveBack(section)
 				}
 			},
 		})
+		window.addEventListener('hashchange', followPreview)
+		followPreview()
 	}
 })()

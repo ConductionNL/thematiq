@@ -52,6 +52,42 @@
 			.replace(/^['"]|['"]$/g, '')
 	}
 
+	// Stack keywords that name no font of their own: the reader's system picks it.
+	var SYSTEM_FONTS = [
+		'-apple-system',
+		'blinkmacsystemfont',
+		'system-ui',
+		'ui-sans-serif',
+		'ui-serif',
+		'ui-monospace',
+		'ui-rounded',
+		'sans-serif',
+		'serif',
+		'monospace',
+		'cursive',
+		'fantasy',
+		'math',
+		'emoji',
+		'fangsong',
+	]
+
+	/**
+	 * The font apps get, as a reader knows it: the first family of the stack,
+	 * "System font" when the stack starts with a system keyword.
+	 *
+	 * @param {string|null} stack The CSS font-family value.
+	 * @return {string} The name.
+	 */
+	function fontName(stack) {
+		var family = firstFamily(stack)
+		if (family === '') {
+			return t('thematiq', 'not set')
+		}
+		return SYSTEM_FONTS.indexOf(family.toLowerCase()) !== -1
+			? t('thematiq', 'System font')
+			: family
+	}
+
 	/**
 	 * Show the profile.
 	 *
@@ -78,10 +114,14 @@
 		row(
 			list,
 			t('thematiq', 'Font headings'),
-			firstFamily(profile.fonts.heading.family),
+			fontName(profile.fonts.heading.family),
 		)
-		row(list, t('thematiq', 'Font text'), firstFamily(profile.fonts.body.family))
-		row(list, t('thematiq', 'Footer'), profile.footer.lines.join(' · '))
+		row(list, t('thematiq', 'Font text'), fontName(profile.fonts.body.family))
+		row(
+			list,
+			t('thematiq', 'Footer'),
+			profile.footer.lines.join(' · ') || t('thematiq', 'not set'),
+		)
 		preview.appendChild(list)
 		if (profile.warnings && profile.warnings.length > 0) {
 			var warning = document.createElement('p')

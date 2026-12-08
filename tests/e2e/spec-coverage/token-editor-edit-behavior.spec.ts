@@ -61,7 +61,7 @@ test.describe('token-editor-edit-behavior', () => {
 		'Editing a colour hex field drives the live preview on <html> and shows a custom badge + unsaved status',
 		async ({ page }) => {
 			const errs = collectErrors(page)
-			await page.goto(THEMING_URL)
+			await page.goto(THEMING_URL + '#components')
 			await page.waitForSelector('#nldesign-token-editor', { timeout: 15_000 })
 			await dismissSyncDialog(page)
 			await openTokenTab(page, 'content')
@@ -120,7 +120,7 @@ test.describe('token-editor-edit-behavior', () => {
 		// @e2e openspec/specs/token-editor-ui/spec.md#color-tokens-render-a-color-picker
 		'Colour picker and hex text field stay in sync when the hex field changes',
 		async ({ page }) => {
-			await page.goto(THEMING_URL)
+			await page.goto(THEMING_URL + '#components')
 			await page.waitForSelector('#nldesign-token-editor', { timeout: 15_000 })
 			await dismissSyncDialog(page)
 			await openTokenTab(page, 'content')
@@ -145,7 +145,7 @@ test.describe('token-editor-edit-behavior', () => {
 		// @e2e openspec/specs/token-editor-ui/spec.md#admin-resets-a-customized-token
 		'Per-token reset clears the live preview and removes the custom badge after an edit',
 		async ({ page }) => {
-			await page.goto(THEMING_URL)
+			await page.goto(THEMING_URL + '#components')
 			await page.waitForSelector('#nldesign-token-editor', { timeout: 15_000 })
 			await dismissSyncDialog(page)
 			await openTokenTab(page, 'content')

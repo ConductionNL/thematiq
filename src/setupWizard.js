@@ -19,8 +19,8 @@
  */
 
 import { translate as t } from '@nextcloud/l10n'
-import { createApp, h, reactive } from 'vue'
-import { mdiAlertCircle, mdiCheckCircle, mdiChevronRight, mdiDatabaseOutline, mdiDotsGrid, mdiInformationOutline, mdiPaletteOutline } from '@mdi/js'
+import { cloneVNode, createApp, h, nextTick, reactive } from 'vue'
+import { mdiAlertCircle, mdiCheckCircle, mdiChevronRight, mdiDotsGrid, mdiImageSyncOutline, mdiInformationOutline, mdiPaletteOutline, mdiTrayArrowUp } from '@mdi/js'
 import CnWizardDialog from '@conduction/nextcloud-vue/dist/esm/components/CnWizardDialog/CnWizardDialog.vue.js'
 import '@conduction/nextcloud-vue/dist/nextcloud-vue.css'
 import './setupWizard.css'
@@ -34,7 +34,11 @@ import {
 	FEATURED_SETS,
 	NEXTCLOUD_DEFAULT,
 	partsOf,
-	visibleSteps,
+	passOver,
+	readableOn,
+	STEP_IDS,
+	themeOutcome,
+	themeStepSkipped,
 	WALKTHROUGH,
 } from './setupWizard/model.js'
 
@@ -130,6 +134,31 @@ export function preloadedStatus() {
 }
 
 /**
+ * Whether the page shows Nextcloud's dark theme: chosen in the personal settings, or following a
+ * dark system.
+ *
+ * @return {boolean} True in dark.
+ */
+export function pageIsDark() {
+	const body = document.body
+	if ((body.getAttribute('data-themes') || '').indexOf('dark') !== -1) {
+		return true
+	}
+	const chosen = ['data-theme-light', 'data-theme-dark', 'data-theme-light-highcontrast', 'data-theme-dark-highcontrast'].some((name) => body.hasAttribute(name))
+	return !chosen && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches
+}
+
+/**
+ * A set's logo for the theme the page shows: the dark version in the dark theme when the set has one.
+ *
+ * @param {object} theming The set's theming block.
+ * @return {string|undefined} The logo's path in the app.
+ */
+function logoFor(theming) {
+	return pageIsDark() && theming.logo_dark ? theming.logo_dark : theming.logo
+}
+
+/**
  * A 24 px icon from one path, coloured by the text colour.
  *
  * @param {string} d The path.
@@ -198,7 +227,8 @@ function radioCard({ name, value, checked, onPick, children }) {
 	// Keyed by value: the cards are re-rendered on every pick, and an unkeyed list let Vue patch
 	// the inputs in place, so the browser's own checked state stayed on another set's radio.
 	return h('label', { key: value, class: 'tq-setup__card' + (checked ? ' tq-setup__card--on' : '') }, [
-		h('input', { type: 'radio', name, value, checked, onChange: () => onPick(value) }),
+		// The mark column has one width for the radio and the upload icon, so every title lines up.
+		h('span', { class: 'tq-setup__card-mark' }, [h('input', { type: 'radio', name, value, checked, onChange: () => onPick(value) })]),
 		h('span', { class: 'tq-setup__card-body' }, children),
 	])
 }
@@ -220,6 +250,8 @@ export const SetupWizard = {
 			sets: [],
 			setsLoaded: false,
 			storedSet: initialChoices(props.status).tokenSet,
+			// What Nextcloud's own theme has now (the status's `nextcloudTheme`), for the theme step.
+			nextcloudNow: (props.status || {}).nextcloudTheme || {},
 			licences: [],
 			showAll: false,
 			stepId: 'welcome',
@@ -233,9 +265,10 @@ export const SetupWizard = {
 	},
 	computed: {
 		steps() {
-			return visibleSteps(this.state.choices).map((id) => ({
+			return STEP_IDS.map((id) => ({
 				id,
-				label: RAIL[id](),
+				// The label carries the skipped state, so screen readers hear it as well.
+				label: id === 'nextcloud-theme' && themeStepSkipped(this.state.choices) ? t(APP_ID, 'Nextcloud theme, skipped') : RAIL[id](),
 				cancelLabel: t(APP_ID, 'Later'),
 				submitLabel: id === 'done' && this.offersWalkthrough ? t(APP_ID, 'Start the apps menu walkthrough') : t(APP_ID, 'Close'),
 			}))
@@ -396,15 +429,15 @@ export const SetupWizard = {
 				h('span', { class: 'tq-setup__hint' }, text),
 			])
 			return h('div', { class: 'tq-setup__step' }, [
-				h('p', t(APP_ID, 'Thematiq gives Nextcloud your organisation\'s house style: colours, fonts, logo and the apps menu, on every screen. You set it up in five short steps. You can change every choice later in Administration settings, Theming.')),
+				h('p', t(APP_ID, 'Thematiq gives Nextcloud your organisation\'s house style: colours, fonts, logo and the apps menu, on every screen. You set it up in a few short steps. You can change every choice later in Administration settings, Theming.')),
 				h('div', { class: 'tq-setup__points' }, [
 					point(mdiPaletteOutline, t(APP_ID, 'Choose a house style'), t(APP_ID, 'A token set of a Dutch government, or your own set.')),
-					point(mdiDatabaseOutline, t(APP_ID, 'Nextcloud follows'), t(APP_ID, 'Logo, colours, favicon and the login page take on the house style.')),
+					point(mdiImageSyncOutline, t(APP_ID, 'Nextcloud follows'), t(APP_ID, 'Logo, colours, favicon and the login page take on the house style.')),
 					point(mdiDotsGrid, t(APP_ID, 'An apps menu made to measure'), t(APP_ID, 'Apps with a payoff, pinning to the top bar and Create.')),
 				]),
 				h('p', { class: 'tq-setup__info' }, [
 					svgIcon(mdiInformationOutline),
-					h('span', t(APP_ID, 'Only administrators see this screen. Later closes it; it comes back on the next page you open, until you finish or skip. A Nextcloud that thematiq already set up does not see this.')),
+					h('span', t(APP_ID, 'Only administrators see this screen. Later closes it; it comes back on the next page you open, until you finish or skip. A Nextcloud that Thematiq already set up does not see this.')),
 				]),
 			])
 		},
@@ -473,6 +506,9 @@ export const SetupWizard = {
 			const pick = (id) => {
 				choices.tokenSet = id
 				choices.confirmRestricted = false
+				if (this.state.showAll) {
+					nextTick(() => this.revealLicence())
+				}
 			}
 			const swatches = (colours) => h('span', { class: 'tq-setup__swatches', 'aria-hidden': 'true' }, colours.map((colour) => h('span', { class: 'tq-setup__swatch', style: { background: colour } })))
 			const cards = shown.map((set) => radioCard({
@@ -488,13 +524,34 @@ export const SetupWizard = {
 			}))
 			cards.push(h('label', { key: 'tq-setup-upload', class: 'tq-setup__card tq-setup__card--upload' }, [
 				h('input', { type: 'file', class: 'tq-setup__upload-input', accept: '.json,application/json', onChange: (event) => this.upload(event.target.files && event.target.files[0]) }),
+				// An action, not a choice: an upload icon where the set cards have their radio, no swatches.
+				h('span', { class: 'tq-setup__card-mark' }, [svgIcon(mdiTrayArrowUp)]),
 				h('span', { class: 'tq-setup__card-body' }, [
 					h('strong', t(APP_ID, 'Upload your own set')),
 					h('span', { class: 'tq-setup__hint' }, t(APP_ID, 'A token file from your designer.')),
-					swatches(['var(--color-background-dark)', 'var(--color-background-dark)', 'var(--color-background-dark)']),
 				]),
 			]))
-			return h('div', { class: 'tq-setup__cards', role: 'radiogroup', 'aria-label': t(APP_ID, 'House style') }, cards)
+			// In the gallery a restricted set's statement goes right after its card, across the grid,
+			// instead of under all the cards out of sight; dense placement keeps the row filled.
+			const needed = this.state.showAll ? confirmationNeeded(choices.tokenSet, this.state.licences) : null
+			const at = shown.findIndex((set) => set.id === choices.tokenSet)
+			if (needed !== null && at !== -1) {
+				cards.splice(at + 1, 0, this.licence(needed))
+			}
+			return h('div', { class: ['tq-setup__cards', needed !== null ? 'tq-setup__cards--dense' : null], role: 'radiogroup', 'aria-label': t(APP_ID, 'House style') }, cards)
+		},
+
+		/**
+		 * Bring the licence statement into view after a pick in the gallery.
+		 *
+		 * @return {void}
+		 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-house-style-step-chooses-a-token-set-and-its-licence-confirmation-req-tqfs-007
+		 */
+		revealLicence() {
+			const block = document.querySelector('.tq-setup__licence')
+			if (block !== null && typeof block.scrollIntoView === 'function') {
+				block.scrollIntoView({ block: 'nearest' })
+			}
 		},
 
 		/**
@@ -505,7 +562,7 @@ export const SetupWizard = {
 		 */
 		setSummary() {
 			if (this.state.choices.tokenSet === NEXTCLOUD_DEFAULT) {
-				return t(APP_ID, 'Nextcloud keeps its own look; thematiq adds only the apps menu.')
+				return t(APP_ID, 'Nextcloud keeps its own look; Thematiq adds only the apps menu. The Nextcloud theme step is skipped.')
 			}
 			const theming = this.chosenSet.theming || {}
 			return t(APP_ID, '{name}: primary {primary}, background {background}.', {
@@ -519,7 +576,7 @@ export const SetupWizard = {
 			const needed = confirmationNeeded(this.state.choices.tokenSet, this.state.licences)
 			const message = this.state.uploadMessage
 			return h('div', { class: 'tq-setup__step' }, [
-				h('p', t(APP_ID, 'A house style is a token set: colours, fonts, corners and spacing in one file. Choose your organisation\'s set. You use another government\'s set only with its permission; thematiq asks for it in the next step.')),
+				h('p', t(APP_ID, 'A house style is a token set: colours, fonts, corners and spacing in one file. Choose your organisation\'s set. You use another government\'s set only with its permission; Thematiq asks for it here when you choose such a set.')),
 				h('strong', { class: 'tq-setup__label' }, t(APP_ID, 'Token set')),
 				this.state.setsLoaded
 					? this.setCards()
@@ -531,14 +588,15 @@ export const SetupWizard = {
 						: h('button', { type: 'button', class: 'tq-setup__link', onClick: () => { this.state.showAll = true } }, t(APP_ID, 'All {count} sets in the gallery', { count: this.state.sets.length })),
 				]),
 				message ? h('p', { class: 'tq-setup__hint', role: 'status' }, message) : null,
-				needed ? this.licence(needed) : null,
+				// The gallery draws the statement among the cards (setCards).
+				needed && !this.state.showAll ? this.licence(needed) : null,
 			])
 		},
 
 		licence(entry) {
 			const choices = this.state.choices
 			const licence = entry.licence || {}
-			return h('div', { class: 'tq-setup__licence', role: 'group', 'aria-labelledby': 'tq-setup-licence-title' }, [
+			return h('div', { key: 'tq-setup-licence', class: 'tq-setup__licence', role: 'group', 'aria-labelledby': 'tq-setup-licence-title' }, [
 				h('h3', { id: 'tq-setup-licence-title' }, t(APP_ID, 'This house style belongs to {holder}', { holder: licence.holder || entry.name })),
 				h('p', t(APP_ID, 'Its licence allows the logo and house style only for the holder or with its permission.')),
 				h('p', { class: 'tq-setup__hint' }, [licence.package, licence.version, licence.id].filter(Boolean).join(' · ')),
@@ -559,10 +617,18 @@ export const SetupWizard = {
 		nextcloudTheme() {
 			const choices = this.state.choices
 			const theming = this.chosenSet.theming || {}
-			const now = (name) => (getComputedStyle(document.documentElement).getPropertyValue(name) || '').trim() || '-'
+			// "Now" is Nextcloud's stored theme, the same for every viewer and in light and dark.
+			const now = this.state.nextcloudNow
 			// The value goes into another translated line: not escaped twice (Vue writes text, not HTML).
-			const nowLine = (value) => t(APP_ID, 'Now: {value}', { value }, undefined, { escape: false })
+			const nowLine = (value) => t(APP_ID, 'Now: {value}', { value: value || '-' }, undefined, { escape: false })
 			const file = (path) => (path ? path.split('/').pop() : '-')
+			const nowImage = (slot, uploaded, own) => {
+				const stored = now[slot] || {}
+				if (stored.custom !== true) {
+					return own
+				}
+				return stored.file ? file(stored.file) : uploaded
+			}
 			const swatch = (colour) => h('span', { class: 'tq-setup__cell-preview', style: { background: colour || 'transparent' }, 'aria-hidden': 'true' })
 			const image = (path) => h('span', { class: 'tq-setup__cell-preview tq-setup__cell-preview--image', 'aria-hidden': 'true' }, path ? [h('img', { src: appFile(path), alt: '' })] : [])
 			const cell = (label, preview, value, lines) => h('div', { class: 'tq-setup__cell' }, [
@@ -579,13 +645,13 @@ export const SetupWizard = {
 					label: t(APP_ID, 'Keep the Nextcloud theme in line with the set'),
 					checked: choices.nextcloudThemeFollows,
 					onChange: (on) => { choices.nextcloudThemeFollows = on },
-					hint: t(APP_ID, 'Also on the next change of set. Off: thematiq leaves the Nextcloud theme alone.'),
+					hint: t(APP_ID, 'Also on the next change of set. Off: Thematiq leaves the Nextcloud theme alone.'),
 				}),
 				h('div', { class: 'tq-setup__cells tq-setup__cells--four' }, [
-					cell(t(APP_ID, 'Primary colour'), swatch(theming.primary_color), theming.primary_color || '-', [nowLine(now('--color-primary'))]),
-					cell(t(APP_ID, 'Background colour'), swatch(theming.background_color), theming.background_color || '-', [nowLine(now('--color-main-background'))]),
-					cell(t(APP_ID, 'Logo'), image(theming.logo), file(theming.logo), [theming.logo_dark ? t(APP_ID, 'With a dark version.') : null, nowLine(t(APP_ID, 'Nextcloud logo'))]),
-					cell(t(APP_ID, 'Favicon'), image(favicon), file(favicon), [t(APP_ID, 'In the browser tab and on the home screen of your phone.'), nowLine(t(APP_ID, 'Nextcloud favicon'))]),
+					cell(t(APP_ID, 'Primary colour'), swatch(theming.primary_color), theming.primary_color || '-', [nowLine(now.primary_color)]),
+					cell(t(APP_ID, 'Background colour'), swatch(theming.background_color), theming.background_color || '-', [nowLine(now.background_color)]),
+					cell(t(APP_ID, 'Logo'), image(logoFor(theming)), file(theming.logo), [theming.logo_dark ? t(APP_ID, 'With a dark version.') : null, nowLine(nowImage('logo', t(APP_ID, 'An uploaded logo'), t(APP_ID, 'Nextcloud logo')))]),
+					cell(t(APP_ID, 'Favicon'), image(favicon), file(favicon), [t(APP_ID, 'In the browser tab and on the home screen of your phone.'), nowLine(nowImage('favicon', t(APP_ID, 'An uploaded favicon'), t(APP_ID, 'Nextcloud favicon')))]),
 				]),
 				h('p', { class: 'tq-setup__info' }, [
 					svgIcon(mdiInformationOutline),
@@ -631,19 +697,52 @@ export const SetupWizard = {
 		 */
 		loginPreview() {
 			const choices = this.state.choices
+			const theming = this.chosenSet.theming || {}
 			const house = choices.loginStyle === 'house-style'
-			const colour = (house ? (this.chosenSet.theming || {}).primary_color : null) || 'var(--color-primary-element)'
+			const primary = house ? theming.primary_color : null
+			const colour = primary || 'var(--color-primary-element)'
+			// The button text is the set's own pair, black or white on its primary: the page's
+			// --color-primary-element-text belongs to the viewer's theme, not to the set.
+			const buttonText = readableOn(primary) || 'var(--color-primary-element-text)'
+			// Follow the house style: a plain ground in the set's colour. Nextcloud default keeps the
+			// stylesheet's ground (Nextcloud's own background).
+			const ground = house ? (theming.background_color || theming.primary_color) : null
 			const name = house ? this.chosenSet.name : 'Nextcloud'
-			return h('div', { class: ['tq-setup__login-preview', house ? null : 'tq-setup__login-preview--nextcloud'], 'aria-hidden': 'true' }, [
+			return h('div', {
+				class: ['tq-setup__login-preview', house ? null : 'tq-setup__login-preview--nextcloud'],
+				style: ground ? { background: ground } : null,
+				'aria-hidden': 'true',
+			}, [
+				this.loginLogo(ground),
 				h('div', { class: 'tq-setup__login-card' }, [
 					h('strong', t(APP_ID, 'Log in')),
 					h('span', { class: 'tq-setup__login-field' }, t(APP_ID, 'Account name or email')),
 					h('span', { class: 'tq-setup__login-field' }, t(APP_ID, 'Password')),
-					h('span', { class: 'tq-setup__login-button', style: { background: colour } }, t(APP_ID, 'Log in')),
+					h('span', { class: 'tq-setup__login-button', style: { background: colour, color: buttonText } }, t(APP_ID, 'Log in')),
 					h('span', { class: 'tq-setup__login-link', style: { color: colour } }, t(APP_ID, 'Forgot password?')),
 				]),
-				h('span', { class: 'tq-setup__login-footer' }, choices.hideSlogan ? name : name + ' · ' + t(APP_ID, 'a safe home for all your data')),
+				h('span', { class: 'tq-setup__login-footer', style: readableOn(ground) ? { color: readableOn(ground) } : null }, choices.hideSlogan ? name : name + ' · ' + t(APP_ID, 'a safe home for all your data')),
 			])
+		},
+
+		/**
+		 * The logo the login page will show above the card: the set's when the house style themes the
+		 * login page or Nextcloud's theme follows the set, else Nextcloud's current logo. On a dark
+		 * ground the set's dark version, when it has one.
+		 *
+		 * @param {string|null} ground The preview's ground colour, when it is the set's.
+		 * @return {object} The vnode.
+		 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-login-page-step-sets-the-login-page-style-req-tqfs-009
+		 */
+		loginLogo(ground) {
+			const choices = this.state.choices
+			const theming = this.chosenSet.theming || {}
+			const setsLogo = theming.logo && (choices.loginStyle === 'house-style' || choices.nextcloudThemeFollows === true)
+			if (!setsLogo) {
+				return h('span', { class: 'tq-setup__login-logo tq-setup__login-logo--nextcloud' })
+			}
+			const dark = ground ? readableOn(ground) === '#ffffff' : pageIsDark()
+			return h('img', { class: 'tq-setup__login-logo', src: appFile(dark && theming.logo_dark ? theming.logo_dark : theming.logo), alt: '' })
 		},
 
 		stepper(id, label, key) {
@@ -670,13 +769,13 @@ export const SetupWizard = {
 				...extra,
 			})
 			return h('div', { class: 'tq-setup__step' }, [
-				h('p', t(APP_ID, 'The thematiq apps menu replaces the standard menu: apps with a title and payoff, pinning to the top bar, Create and an order of their own for each person. This is the default for everyone; afterwards everyone changes their own order and pinned apps.')),
+				h('p', t(APP_ID, 'The Thematiq apps menu replaces the standard menu: apps with a title and payoff, pinning to the top bar, Create and an order of their own for each person. This is the default for everyone; afterwards everyone changes their own order and pinned apps.')),
 				switchCard({
 					id: 'tq-setup-menu',
-					label: t(APP_ID, 'Use the thematiq apps menu'),
+					label: t(APP_ID, 'Use the Thematiq apps menu'),
 					checked: menu.enabled,
 					onChange: (on) => { menu.enabled = on },
-					hint: t(APP_ID, 'On or off, there is no other choice. Off: Nextcloud keeps its own menu, the rest of the house style stays.'),
+					hint: t(APP_ID, 'On: the Thematiq apps menu, with the settings below. Off: Nextcloud keeps its own menu, the rest of the house style stays.'),
 				}),
 				menu.enabled
 					? h('div', { class: 'tq-setup__menu' }, [
@@ -704,6 +803,42 @@ export const SetupWizard = {
 			])
 		},
 
+		/**
+		 * The done step's lines for Nextcloud's theme, from what Apply reports: kept as it is with the
+		 * switch off, else the parts that follow the set and those that were not applied.
+		 *
+		 * @return {Array} The title, the line under it, and false when the line is not a success.
+		 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-done-step-sums-up-and-offers-the-apps-menu-walkthrough-req-tqfs-011
+		 */
+		themeLines() {
+			const outcome = themeOutcome(this.state.result)
+			if (!outcome.follows) {
+				return [t(APP_ID, 'Nextcloud keeps its own theme'), t(APP_ID, 'Thematiq leaves its logo, colours and favicon alone.')]
+			}
+			const names = {
+				logo: () => t(APP_ID, 'logo'),
+				logoheader: () => t(APP_ID, 'header logo'),
+				primary_color: () => t(APP_ID, 'primary colour'),
+				background_color: () => t(APP_ID, 'background colour'),
+				background: () => t(APP_ID, 'background image'),
+				favicon: () => t(APP_ID, 'favicon'),
+			}
+			const list = (slots) => slots.map((slot) => names[slot]()).join(', ')
+			const plain = { escape: false }
+			if (outcome.applied.length === 0 && outcome.missing.length === 0) {
+				return [t(APP_ID, 'Nextcloud theme in line with the set'), t(APP_ID, 'The set brings no logo, colours or favicon of its own.')]
+			}
+			if (outcome.applied.length === 0) {
+				// Nothing of the set reached Nextcloud: no check, and no claim that the theme was updated.
+				return [t(APP_ID, 'Nextcloud theme not updated'), t(APP_ID, 'Not applied: {parts}.', { parts: list(outcome.missing) }, undefined, plain), false]
+			}
+			const lines = [t(APP_ID, 'Follows the set: {parts}.', { parts: list(outcome.applied) }, undefined, plain)]
+			if (outcome.missing.length > 0) {
+				lines.push(t(APP_ID, 'Not applied: {parts}.', { parts: list(outcome.missing) }, undefined, plain))
+			}
+			return [t(APP_ID, 'Nextcloud theme updated'), lines.join(' ')]
+		},
+
 		done() {
 			const choices = this.state.choices
 			const name = this.setName
@@ -714,7 +849,7 @@ export const SetupWizard = {
 					t(APP_ID, 'House style: {set}', { set: name }, undefined, plain),
 					theming.primary_color ? t(APP_ID, 'Primary {colour}', { colour: theming.primary_color }, undefined, plain) : '',
 				],
-				'nextcloud-theme': [t(APP_ID, 'Nextcloud theme updated'), t(APP_ID, 'Logo, primary colour, background colour and favicon follow the set')],
+				'nextcloud-theme': this.themeLines(),
 				'login-page': [
 					choices.loginStyle === 'house-style' ? t(APP_ID, 'Login page follows the house style') : t(APP_ID, 'Login page stays Nextcloud\'s own'),
 					choices.hideSlogan ? t(APP_ID, 'Slogan hidden') : '',
@@ -725,9 +860,11 @@ export const SetupWizard = {
 				],
 			}
 			const part = (item) => {
-				const [title, line] = details[item.id]
-				return h('li', { class: ['tq-setup__part', item.applied ? 'tq-setup__part--ok' : 'tq-setup__part--failed'] }, [
-					svgIcon(item.applied ? mdiCheckCircle : mdiAlertCircle),
+				// A third value false: the part ran, but what it says is not a success (themeLines()).
+				const [title, line, ok = true] = details[item.id]
+				const good = item.applied && ok
+				return h('li', { class: ['tq-setup__part', good ? 'tq-setup__part--ok' : 'tq-setup__part--failed'] }, [
+					svgIcon(good ? mdiCheckCircle : mdiAlertCircle),
 					h('span', { class: 'tq-setup__part-text' }, [
 						h('strong', item.applied ? title : t(APP_ID, 'Not applied: {part}', { part: RAIL[item.id]() }, undefined, plain)),
 						line && item.applied ? h('span', { class: 'tq-setup__hint' }, line) : null,
@@ -779,6 +916,22 @@ export const SetupWizard = {
 		finish() {
 			return this.offersWalkthrough ? this.startWalkthrough() : this.close()
 		},
+
+		/**
+		 * Follow the wizard to a step, and pass over the Nextcloud theme step for Nextcloud default:
+		 * it stays in the rail, so the count does not change, but there is nothing to set on it.
+		 *
+		 * @param {{stepId: string, direction: string}} payload The wizard's step-change.
+		 * @return {void}
+		 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-nextcloud-theme-step-keeps-nextclouds-theme-in-line-with-the-set-req-tqfs-008
+		 */
+		stepChanged(payload) {
+			this.state.stepId = payload.stepId
+			const target = passOver(this.state.choices, payload.stepId, payload.direction)
+			if (target !== null && this.$refs.dialog) {
+				this.$refs.dialog.jumpTo(target)
+			}
+		},
 	},
 	render() {
 		const bodies = {
@@ -790,10 +943,14 @@ export const SetupWizard = {
 			done: this.done,
 		}
 		const slots = { 'actions-start': (scope) => this.footer(scope) }
+		// The step bodies say when the theme step is passed over, so the stylesheet can draw it as
+		// skipped in the rail (src/setupWizard.css).
+		const marks = themeStepSkipped(this.state.choices) ? { 'data-tq-theme-skipped': '' } : {}
 		this.steps.forEach((step) => {
-			slots['step-' + step.id] = () => bodies[step.id]()
+			slots['step-' + step.id] = () => cloneVNode(bodies[step.id](), marks)
 		})
 		return h(CnWizardDialog, {
+			ref: 'dialog',
 			look: 'board',
 			width: 'wizard',
 			dialogTitle: this.heading,
@@ -809,7 +966,7 @@ export const SetupWizard = {
 			cancellable: this.state.stepId !== 'done',
 			nextDisabled: this.state.stepId === 'house-style' && !houseStyleReady(this.state.choices, this.state.licences),
 			validate: (stepId) => this.validate(stepId),
-			onStepChange: (payload) => { this.state.stepId = payload.stepId },
+			onStepChange: (payload) => this.stepChanged(payload),
 			onSubmit: () => this.finish(),
 			onClose: () => this.close(),
 		}, slots)

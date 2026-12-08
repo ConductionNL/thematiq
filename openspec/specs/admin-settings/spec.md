@@ -149,7 +149,7 @@ The settings panel MUST include a checkbox to toggle the hide slogan feature.
 
 #### Scenario: Checkbox label text and accessibility
 - GIVEN the settings panel renders
-- THEN the checkbox label MUST read "Hide Nextcloud slogan/payoff on login page" (localized via `$l->t()`)
+- THEN the checkbox label MUST read "Hide the Nextcloud slogan on the login page" (localized via `$l->t()`)
 - AND the label MUST have `for="nldesign-hide-slogan"` to associate with the input
 - AND this MUST satisfy WCAG AA SC 1.3.1 (Info and Relationships)
 
@@ -610,14 +610,15 @@ Administration settings / Theming / tab, the scope line) and under it an underli
 (`#general`), Name, colour and logo (`#nextcloud`), Own sets and gallery (`#sets`), Layout
 (`#layout`), Lettering and dark variant (`#typography`), Components and tokens (`#tokens`), Groups
 and apps (`#groups`) and Changes (`#log`). General MUST hold the version card first (with the
-environment chip), then the Active token set card and the Token sets table; Name, colour and logo
+environment chip), then the Active token set card and the Token sets table, and MUST NOT hold the
+token editor or its preview; Name, colour and logo
 MUST hold Nextcloud's own theming form and the switch Keep the Nextcloud theme in line with the set;
 Own sets and gallery MUST hold the own token sets (the panel titled Own sets and gallery), Theme gallery and updates, Scheduled switches and
 Configuration bundle; Layout MUST hold the Layout cards, Environment marker and AI assistant;
 Lettering and dark variant MUST hold Website: lettering, Fonts, Dark variant and Contrast report;
 Components and tokens MUST hold Components and tokens and Custom CSS; Groups and apps MUST hold
 the house style per group (the panel titled Groups and apps), Brand per app and Email and documents; Changes MUST hold the log and Restore.
-There MUST NOT be a tab that only lists links, and no row of panel links under the strip: each panel MUST open from an entry the boards draw on its tab, a side card with a link (Theme gallery and updates and Scheduled switches on Own sets and gallery; Environment marker and AI assistant on Layout; Brand per app and Email and documents on Groups and apps; Own tokens and Custom CSS on Components and tokens, beside the preview and token list) or a card with buttons (Fonts and Contrast report on Lettering and dark variant). The open tab MUST be the URL fragment: a fragment
+There MUST NOT be a tab that only lists links, and no row of panel links under the strip: each panel MUST open from an entry the boards draw on its tab, a side card with a link (Theme gallery and updates and Scheduled switches on Own sets and gallery; Environment marker and AI assistant on Layout; Brand per app and Email and documents on Groups and apps; Own tokens and Custom CSS on Components and tokens, beside the preview) or a card with buttons (Fonts and Contrast report on Lettering and dark variant). The open tab MUST be the URL fragment: a fragment
 naming a tab MUST open it, without one General MUST open, and a panel's hash MUST open the tab that
 holds the panel and the panel inside it. Only the open tab MUST be shown. The strip MUST be a
 `tablist` whose tabs move with the arrow keys, Home and End. The page MUST NOT show a buildiq square
@@ -658,6 +659,12 @@ demo data (names, counts, dates) MAY differ.
 - THEN General MUST be selected and shown
 - AND "To the active token set" in Scheduled switches MUST open the active set's page (`#set/<id>`)
 - AND "Change default token set" in Groups and apps MUST open General, where the set is chosen
+
+#### Scenario: The token editor has one home
+- GIVEN an administrator on General
+- WHEN they look for "Custom token overrides"
+- THEN General MUST NOT show it
+- AND `#tokens`, `#components` and the preview's own fragment `#preview=<tab>/<component>` MUST open Components and tokens with the selector, the preview and the token editor
 
 #### Scenario: A panel's lead line sits in the row under the strip
 - GIVEN an administrator
@@ -785,7 +792,7 @@ Boards: TqLayout.
 - Token set dropdown populated from `TokenSetService::getAvailableTokenSets()` with `<option>` elements using `id` as value, `name` as display text, and `data-design-system` attribute (`templates/settings/admin.php` lines 27-36)
 - Token set selection saves via JS `POST /apps/nldesign/settings/tokenset` (`js/admin.js`)
 - Live preview box with `.nldesign-preview-box`, preview header bar, primary and secondary buttons (`templates/settings/admin.php` lines 63-72)
-- Hide slogan checkbox with id `nldesign-hide-slogan`, checked state from `$_['hideSlogan']`, label text "Hide Nextcloud slogan/payoff on login page" (`templates/settings/admin.php` lines 39-49)
+- Hide slogan checkbox with id `nldesign-hide-slogan`, checked state from `$_['hideSlogan']`, label text "Hide the Nextcloud slogan on the login page" (`templates/settings/admin.php` lines 39-49)
 - Show menu labels checkbox with id `nldesign-show-menu-labels`, checked state from `$_['showMenuLabels']`, label text "Show text labels in app menu (hide icons)" (`templates/settings/admin.php` lines 51-61)
 - Documentation link per design system (`documentation_url` in `design-systems.json`, `Admin::getForm()`), rendered from `documentationUrl` and kept in step with the dropdown by `js/admin.js` `updateDocumentationLink()`, with `target="_blank"` and `rel="noopener noreferrer"`
 - External link to `https://nldesignsystem.nl/` with arrow indicator (`templates/settings/admin.php` lines 80-82)
@@ -809,23 +816,30 @@ Boards: TqLayout.
 - Nextcloud l10n: `IL10N::t()` for translatable strings
 
 ### Requirement: The component instruments follow their boards (REQ-ASET-106)
-The Components and tokens panel (TqComponents, TqOwnComponent) MUST stack three cards in one
-800px column. The first card MUST carry the title "Custom token overrides", the component groups
+The Components and tokens panel (TqComponents, TqOwnComponent) is the token editor's only home. It
+MUST stack three cards: the second, the preview, in an 800px column beside the side cards, the
+first and the third, the token list, across the width of that column and the side cards, so the
+token names and values fit; in a card narrower than 720px
+a row MUST put its controls under its name. The first card MUST carry the title "Custom token overrides", the component groups
 as a tablist and the components of the open group as chips as wide as their own bold text. The
 second card MUST carry the preview, titled "Preview" with the open group and component after it,
 and draw the workspace as a flat frame with no shadow. The third card MUST carry the number of
-editable tokens as its title, the search field, the token rows, a row of Download, Upload, Export
-as token set and Save overrides under a rule, and the three switches. A token row MUST put its
+editable tokens as its title, the search field, a note above the rows that says Nextcloud's base
+tokens are locked and why, with the switch "Also edit Nextcloud's base tokens" in it, the token
+rows, a row of Download, Upload, Export as token set and Save overrides under a rule, and the two
+switches about asking before saving. Every reset button MUST end at the row's right edge. The
+component variable groups MUST be disclosure rows with a chevron icon. A token row MUST put its
 name on the left and its value line on the right, with the value line's reset button at its end.
 A colour row with a dark line MUST give that line its own reset button. That button MUST empty
 the dark field, so the dark value is derived from the light value again. The Motion tokens panel
 (TqMotion) MUST put Full view and Motion in a main column next to a 300px Where motion lives
-card. Full view MUST draw its title and lead on one line and the dialog and notification on a
+card, and the Motion card MUST show the switch "Also edit Nextcloud's base tokens" under its notice,
+which MUST say that the rows are open once the switch is on. Full view MUST draw its title and lead on one line and the dialog and notification on a
 grey stage, as the board places them.
 The line under the breadcrumb MUST show the number of editable tokens beside Active, and follow
-it when the editor counts again. On Components and tokens the Own tokens and Custom CSS cards MUST
+it when the editor counts again. The breadcrumb MUST name the active set by its display name. On Components and tokens the Own tokens and Custom CSS cards MUST
 start level with the Preview card; on Your components they MUST NOT show and the column MUST be
-800px wide. Where the token editor is lent to either panel, every reset button MUST be an outlined
+800px wide. On both panels every reset button MUST be an outlined
 button with the undo icon, and a field the base token lock holds MUST show a light grey ground
 with grey text. A saved own component MUST sit in a dashed frame, with its drawing in a frame as
 tall as the drawing, the note on a rule under it, and Save and Remove in one row; the rows under
@@ -838,6 +852,19 @@ changed, and show each token's value and reset button without the source column 
 - WHEN they press the reset button on that token's dark line
 - THEN the dark field MUST be empty and show the derived value
 - AND the token's light value MUST stay as it was
+
+#### Scenario: The locked base tokens say why, above the rows
+@e2e exclude proven by tests/vitest/admin-token-editor-dark-and-lock.spec.js (the note on Nextcloud's base tokens)
+- GIVEN an administrator on Components and tokens
+- WHEN the token list renders
+- THEN a note above the first row MUST say that Nextcloud's base tokens are locked and why
+- AND it MUST hold "Also edit Nextcloud's base tokens", which after the warning opens the rows and says so
+
+#### Scenario: Motion tokens offers the unlock its notice asks for
+- GIVEN an administrator on Motion tokens
+- WHEN they tick "Also edit Nextcloud's base tokens" in the Motion card and accept the warning
+- THEN the notice MUST say the rows are open
+- AND Animation fast, Animation slow and Animation easing MUST be editable
 
 #### Scenario: The component groups are a tablist
 @e2e exclude proven by tests/vitest/playgroundSelection.spec.js (the tab strip as a tablist)
