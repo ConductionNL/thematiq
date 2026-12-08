@@ -11,7 +11,10 @@
  * @spec openspec/specs/first-time-setup/spec.md
  */
 
-/** The steps in order (rail: Welcome, House style, Nextcloud theme, Login page, Apps menu, Done). */
+/**
+ * The steps in order (rail: Welcome, House style, Nextcloud theme, Login page, Apps menu, Done). All
+ * six are always in the rail; the Nextcloud theme step is passed over for Nextcloud default.
+ */
 export const STEP_IDS = ['welcome', 'house-style', 'nextcloud-theme', 'login-page', 'apps-menu', 'done']
 
 /** The set that means "no house style, only the apps menu". */
@@ -94,15 +97,68 @@ export function clamp(value, range, fallback) {
 }
 
 /**
- * The steps shown for these choices: the Nextcloud theme step is left out for Nextcloud default,
- * which has no theme to apply (REQ-TQFS-008).
+ * Whether the wizard passes over the Nextcloud theme step: Nextcloud default has no theme to apply
+ * (REQ-TQFS-008). The step stays in the rail, so the step count never changes while choosing.
  *
  * @param {object} choices The choices.
- * @return {string[]} The step ids.
+ * @return {boolean} True for Nextcloud default.
  * @spec openspec/specs/first-time-setup/spec.md#requirement-the-nextcloud-theme-step-keeps-nextclouds-theme-in-line-with-the-set-req-tqfs-008
  */
-export function visibleSteps(choices) {
-	return STEP_IDS.filter((id) => id !== 'nextcloud-theme' || choices.tokenSet !== NEXTCLOUD_DEFAULT)
+export function themeStepSkipped(choices) {
+	return choices.tokenSet === NEXTCLOUD_DEFAULT
+}
+
+/**
+ * The step to go to instead of a step the wizard passes over, or null to stay.
+ *
+ * @param {object} choices The choices.
+ * @param {string} stepId The step the wizard arrived on.
+ * @param {string} direction `next`, `back` or `jump`.
+ * @return {string|null} The step id to move on to.
+ * @spec openspec/specs/first-time-setup/spec.md#requirement-the-nextcloud-theme-step-keeps-nextclouds-theme-in-line-with-the-set-req-tqfs-008
+ */
+export function passOver(choices, stepId, direction) {
+	if (stepId !== 'nextcloud-theme' || !themeStepSkipped(choices)) {
+		return null
+	}
+	return direction === 'back' ? 'house-style' : 'login-page'
+}
+
+/**
+ * The text colour that reads best on a background colour: black or white, whichever has the higher
+ * contrast (WCAG relative luminance). A value that is not a hex colour gives null.
+ *
+ * @param {string} colour The background, `#rgb` or `#rrggbb`.
+ * @return {string|null} `#000000`, `#ffffff` or null.
+ * @spec openspec/specs/first-time-setup/spec.md#requirement-the-login-page-step-sets-the-login-page-style-req-tqfs-009
+ */
+export function readableOn(colour) {
+	const luminance = relativeLuminance(colour)
+	if (luminance === null) {
+		return null
+	}
+	// Contrast with black is (L + 0.05) / 0.05, with white 1.05 / (L + 0.05).
+	return (luminance + 0.05) / 0.05 >= 1.05 / (luminance + 0.05) ? '#000000' : '#ffffff'
+}
+
+/**
+ * The WCAG relative luminance of a hex colour, or null.
+ *
+ * @param {string} colour `#rgb` or `#rrggbb`.
+ * @return {number|null}
+ * @spec openspec/specs/first-time-setup/spec.md#requirement-the-login-page-step-sets-the-login-page-style-req-tqfs-009
+ */
+export function relativeLuminance(colour) {
+	const match = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(colour || '').trim())
+	if (match === null) {
+		return null
+	}
+	const hex = match[1].length === 3 ? match[1].split('').map((c) => c + c).join('') : match[1]
+	const [r, g, b] = [0, 2, 4].map((at) => {
+		const channel = parseInt(hex.slice(at, at + 2), 16) / 255
+		return channel <= 0.04045 ? channel / 12.92 : Math.pow((channel + 0.055) / 1.055, 2.4)
+	})
+	return 0.2126 * r + 0.7152 * g + 0.0722 * b
 }
 
 /**
@@ -184,6 +240,23 @@ export function partsOf(result) {
 	return ['house-style', 'nextcloud-theme', 'login-page', 'apps-menu']
 		.filter((id) => applied.includes(id) || failed.includes(id))
 		.map((id) => ({ id, applied: applied.includes(id) }))
+}
+
+/** The parts of Nextcloud's theme Apply may write, in the order the done step names them. */
+export const THEME_SLOTS = ['logo', 'logoheader', 'primary_color', 'background_color', 'background', 'favicon']
+
+/**
+ * What Apply did to Nextcloud's theme, from its answer: whether the theme follows the set, and which
+ * of the set's parts were written and which were not (an SVG favicon core could not take, say).
+ *
+ * @param {object} result The answer of Apply (`nextcloudTheme: {follows, applied, missing}`).
+ * @return {{follows: boolean, applied: string[], missing: string[]}}
+ * @spec openspec/specs/first-time-setup/spec.md#requirement-the-done-step-sums-up-and-offers-the-apps-menu-walkthrough-req-tqfs-011
+ */
+export function themeOutcome(result) {
+	const theme = (result && result.nextcloudTheme) || {}
+	const slots = (list) => THEME_SLOTS.filter((slot) => Array.isArray(list) && list.includes(slot))
+	return { follows: theme.follows === true, applied: slots(theme.applied), missing: slots(theme.missing) }
 }
 
 /**

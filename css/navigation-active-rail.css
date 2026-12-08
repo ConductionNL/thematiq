@@ -9,12 +9,14 @@
    Loaded only for that option (LayoutStylesheets::navigationStylesheets()),
    so the default and the soft style are unchanged. Every colour is a token
    with Nextcloud's own as fallback; the rail's width is
-   --thematiq-navigation-rail-width (2px by default). */
+   --thematiq-navigation-rail-width (2px by default), the entry's corners
+   --thematiq-navigation-rail-radius (0, square, by default) and the label's
+   weight --thematiq-navigation-rail-weight (700 by default). */
 #app-navigation .app-navigation-entry:not(.app-navigation-entry--legacy).active,
 #app-navigation-vue .app-navigation-entry:not(.app-navigation-entry--legacy).active,
 .app-navigation .app-navigation-entry:not(.app-navigation-entry--legacy).active {
 	position: relative;
-	border-radius: 0 !important;
+	border-radius: var(--thematiq-navigation-rail-radius, 0) !important;
 	background-color: var(
 		--nldesign-color-primary-light,
 		var(--color-primary-element-light)
@@ -31,8 +33,8 @@
 #app-navigation .app-navigation-entry.active .app-navigation-entry-link,
 #app-navigation-vue .app-navigation-entry.active .app-navigation-entry-link,
 .app-navigation .app-navigation-entry.active .app-navigation-entry-link {
-	border-radius: 0 !important;
-	font-weight: 700;
+	border-radius: var(--thematiq-navigation-rail-radius, 0) !important;
+	font-weight: var(--thematiq-navigation-rail-weight, 700);
 	color: var(
 		--nldesign-component-navigation-active-color,
 		var(--nldesign-color-primary, var(--color-primary-element))

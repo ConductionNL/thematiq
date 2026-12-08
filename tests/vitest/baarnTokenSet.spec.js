@@ -298,11 +298,20 @@ describe('baarn: the manifest entry', () => {
 		expect(ENTRY.theming.logo_dark).toBeUndefined()
 	})
 
-	it('carries the light layout, the stripe and the soft entry as its layout defaults', () => {
+	it('draws the uploaded header logo as its emblem beside the page title, nothing without one', () => {
+		expect(read('css/tokens/baarn.css')).toMatch(
+			/--nldesign-emblem-url:\s*var\(--image-logoheader,\s*none\);/,
+		)
+	})
+
+	it('carries the light layout, the stripe, the soft entry and the workplace bar as its layout defaults', () => {
 		expect(ENTRY.layout).toEqual({
 			workplace_layout: 'light',
 			brand_stripe: true,
+			navigation_width: 264,
 			navigation_active_style: 'soft',
+			header_style: 'workplace',
+			workplace_bar_logo: 'wordmark',
 		})
 	})
 })
@@ -410,5 +419,447 @@ describe('baarn: the selected entry in the dark', () => {
 			expect(ratio(label, fill)).toBeGreaterThan(4.5)
 			expect(ratio(label, mix(fill, MAIN_BACKGROUND.dark, 0.16))).toBeGreaterThan(4.5)
 		}
+	})
+})
+
+describe('baarn: the workplace bar and the login watermark draw the uploaded header logo', () => {
+	it('sizes the bar logo as the board\'s 34px arms with 10px to the organisation', () => {
+		expect(LIGHT['--thematiq-bar-logo-width']).toBe('34px')
+		expect(LIGHT['--thematiq-bar-logo-height']).toBe('34px')
+		expect(LIGHT['--thematiq-bar-logo-gap']).toBe('0px')
+	})
+
+	it('names no image of its own for the watermark, only the uploaded header logo', () => {
+		expect(LIGHT['--nldesign-login-watermark-image']).toBe('var(--image-logoheader, none)')
+		// The emblem beside a page title (LpToday, LpStart) is the same uploaded logo.
+		expect(LIGHT['--nldesign-emblem-url']).toBe('var(--image-logoheader, none)')
+	})
+})
+
+describe('baarn: the apps menu of the AppMenu board', () => {
+	it('groups the organisation\'s own apps first, in the board\'s order, then Nextcloud', () => {
+		const [work, nextcloud] = ENTRY.app_menu.groups
+		expect(work.apps.slice(0, 8).map((a) => a.id)).toEqual([
+			'launchpad', 'dossiq', 'pipelinq', 'decidiq', 'learniq', 'portaliq', 'opencatalogi', 'thematiq',
+		])
+		expect(nextcloud.title.en).toBe('Nextcloud')
+		expect(nextcloud.apps.map((a) => a.id)).toContain('files')
+	})
+
+	it('speaks of Baarn, Dutch first, plain language, never of another municipality', () => {
+		const texts = [ENTRY.app_menu.hint, ENTRY.app_menu.manage_label, ENTRY.app_menu.others_title]
+		for (const group of ENTRY.app_menu.groups) {
+			texts.push(group.title)
+			for (const app of group.apps) {
+				texts.push(app.description)
+			}
+		}
+		for (const text of texts) {
+			expect(Object.keys(text)).toEqual(['nl', 'en'])
+			expect(text.nl.length).toBeGreaterThan(0)
+			expect(text.en.length).toBeGreaterThan(0)
+			expect(text.nl + text.en).not.toMatch(/—|Zuiddrecht/)
+			expect(text.nl).not.toMatch(/\b[Uu]w?\b/)
+		}
+		expect(JSON.stringify(ENTRY.app_menu)).toContain('My Baarn')
+	})
+})
+
+describe('baarn: the square top bar of the DqHeader board', () => {
+	const OVERRIDES = read('css/token-overrides/baarn.css')
+	const rule = (selector) => {
+		const at = OVERRIDES.indexOf(selector)
+		expect(at, selector).toBeGreaterThan(-1)
+		return OVERRIDES.slice(at, OVERRIDES.indexOf('}', at))
+	}
+
+	it('squares the search field, the icon buttons and the initials', () => {
+		expect(rule(':root body:not(#body-login) #header {')).toMatch(/--thematiq-icon-radius:\s*0;/)
+		const square = rule('#header .thematiq-user-chip__avatar {')
+		expect(OVERRIDES).toMatch(/#header :is\(\.unified-search-input__button, \.unified-search-input__field\),\s*:root body:not\(#x\):not\(#y\) #header \.thematiq-user-chip__avatar \{/)
+		expect(square).toMatch(/border-radius:\s*0 !important;/)
+	})
+
+	it('draws the [+] as the set\'s light blue square with the deep blue plus, AA', () => {
+		const css = read('css/token-overrides/baarn.css')
+		const at = css.indexOf(':root body:not(#body-login) #header .thematiq-quick-add__button {')
+		expect(at).toBeGreaterThan(-1)
+		const body = css.slice(at, css.indexOf('}', at))
+		expect(body).toMatch(/background:\s*var\(--nldesign-color-primary-light\);/)
+		const plus = css.slice(css.indexOf(':root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__button,'))
+		expect(plus).toMatch(/^[^{]*\.thematiq-quick-add__button svg,\s*[^{]*\.thematiq-quick-add__button svg \* \{\s*color:\s*var\(--nldesign-color-primary-light-text\) !important;/)
+		expect(ratio(LIGHT['--nldesign-color-primary-light-text'], LIGHT['--nldesign-color-primary-light'])).toBeGreaterThanOrEqual(4.5)
+	})
+
+	it('marks unread notifications with a square of the arms\' gold', () => {
+		expect(rule(':root body:not(#body-login) #header {')).toMatch(/--thematiq-bell-unread:\s*var\(--baarn-color-gold\);/)
+		expect(rule('.header-menu__trigger:has(.notification__dot)::after {')).toMatch(/border-radius:\s*0;/)
+	})
+})
+
+describe('baarn: the app navigation of the DqSidebar board', () => {
+	const OVERRIDES = read('css/token-overrides/baarn.css')
+	const LIGHT = rootTokens(read('css/tokens/baarn.css'))
+	const section = OVERRIDES.slice(OVERRIDES.indexOf('4. THE APP NAVIGATION'))
+	const rule = (selector) => {
+		const at = section.indexOf(selector)
+		expect(at, selector).toBeGreaterThan(-1)
+		return section.slice(at, section.indexOf('}', at))
+	}
+
+	it('draws the column 14px in with a rule on its end, so entries are 235px', () => {
+		expect(rule('#app-navigation-vue {')).toMatch(/padding:\s*20px 14px;/)
+		expect(rule('#app-navigation-vue.app-navigation {')).toMatch(/border-inline-end:\s*1px solid var\(--color-border\)/)
+	})
+
+	it('squares the create button, the entries, the settings row and the counts', () => {
+		expect(rule('.button-vue {\n\theight: 42px')).toMatch(/border-radius:\s*0 !important;/)
+		expect(rule(':is(.app-navigation-entry, .app-navigation-entry-link) {')).toMatch(/border-radius:\s*0 !important;/)
+		expect(rule('> .button-vue {')).toMatch(/border-radius:\s*0 !important;/)
+		expect(rule(':is(.counter-bubble__counter, .cn-app-nav__count):not(#header *) {')).toMatch(/border-radius:\s*0 !important;/)
+	})
+
+	it('sets entries at 34px in 14px medium and the button at regular weight', () => {
+		expect(rule('.app-navigation-entry-link {')).toMatch(/font-weight:\s*500;/)
+		expect(rule('.app-navigation-entry__name {')).toMatch(/line-height:\s*34px;/)
+		expect(rule('.button-vue {\n\theight: 42px')).toMatch(/font-weight:\s*400 !important;/)
+	})
+
+	it('holds every row at the shell canon\'s 34px with :root strength', () => {
+		const rows = rule('\t:is(.app-navigation-list, .app-navigation__body)\n\t:is(.app-navigation-entry, .app-navigation-entry-link) {')
+		expect(rows).toMatch(/height:\s*34px !important;/)
+		expect(rows).toMatch(/min-height:\s*34px !important;/)
+		const footer = section.slice(section.lastIndexOf('.cn-app-nav__footer-list\n\t:is(.app-navigation-entry, .app-navigation-entry-link) {'))
+		expect(footer.slice(0, footer.indexOf('}'))).toMatch(/height:\s*40px !important;/)
+		expect(rule('.app-navigation-entry-wrapper {\n\tmin-height: 34px;')).toMatch(/font-weight:\s*500;/)
+	})
+
+	it('captions in the board\'s grey, AA on white, and in the muted text in the dark', () => {
+		expect(rule('.app-navigation-caption__name {')).toMatch(/color:\s*var\(--baarn-navigation-caption-color\) !important;/)
+		const grey = section.match(/--baarn-navigation-caption-color:\s*(#[0-9a-f]{6});/i)[1]
+		expect(grey.toLowerCase()).toBe('#6f6f6f')
+		expect(ratio(grey, MAIN_BACKGROUND.light)).toBeGreaterThanOrEqual(4.5)
+		const dark = darkScopes(OVERRIDES)
+		expect(dark.media['--baarn-navigation-caption-color']).toBe('var(--nldesign-color-text-muted)')
+		expect(dark.explicit['--baarn-navigation-caption-color']).toBe('var(--nldesign-color-text-muted)')
+	})
+
+	it('labels the entry you are on in the deep gold, readable on the gold wash', () => {
+		expect(LIGHT['--baarn-color-gold-ink']).toBe('#7A4F00')
+		expect(section).toMatch(/--baarn-navigation-active-color:\s*var\(--baarn-color-gold-ink\);/)
+		expect(ratio(LIGHT['--baarn-color-gold-ink'], LIGHT['--nldesign-color-accent-light'])).toBeGreaterThanOrEqual(4.5)
+	})
+
+	it('keeps the dark label of the soft style in both dark scopes', () => {
+		const dark = darkScopes(OVERRIDES)
+		expect(dark.media['--baarn-navigation-active-color']).toBe('var(--nldesign-color-accent-text)')
+		expect(dark.explicit['--baarn-navigation-active-color']).toBe('var(--nldesign-color-accent-text)')
+	})
+
+	it('counts in the gold with ink figures, AA', () => {
+		expect(rule(':is(.counter-bubble__counter, .cn-app-nav__count):not(#header *) {')).toMatch(/--nldesign-component-navigation-badge-background-color/)
+		expect(ratio(
+			LIGHT['--nldesign-component-navigation-badge-color'],
+			LIGHT['--nldesign-component-navigation-badge-background-color'],
+		)).toBeGreaterThanOrEqual(4.5)
+	})
+})
+
+describe('baarn: the square apps menu of the AppMenu board', () => {
+	const OVERRIDES = read('css/token-overrides/baarn.css')
+	const section = OVERRIDES.slice(OVERRIDES.indexOf('5. THE APPS MENU'))
+
+	it('squares the panel, the tiles, the app icons and the Create chips', () => {
+		expect(section).toMatch(/\.app-menu__popover,\s*:root body:not\(#body-login\) \.app-menu__popover-base \.v-popper__inner \{\s*border-radius:\s*0 !important;/)
+		for (const part of ['> a.app-item', '.app-item__circle', '.thematiq-app-menu__create-icon', '.thematiq-app-menu__settings']) {
+			expect(section).toContain(part)
+		}
+	})
+
+	it('opens the panel at the apps button and titles it as a light blue heading', () => {
+		expect(section).toMatch(/--thematiq-app-menu-shift-x:\s*-34px;/)
+		expect(section).toMatch(/color:\s*var\(--nldesign-color-primary\) !important;\s*font-weight:\s*300 !important;/)
+	})
+})
+
+describe('baarn: the light blue headings of the launchpad boards', () => {
+	const OVERRIDES = read('css/token-overrides/baarn.css')
+	const section = OVERRIDES.slice(OVERRIDES.indexOf('6. THE LAUNCHPAD HEADINGS'))
+
+	it('sets card titles light in the blue on the boards\' 24px line', () => {
+		expect(section).toMatch(/#launchpad-app \.cn-widget-wrapper \.cn-widget-wrapper__title \{\s*color:\s*var\(--nldesign-color-primary\) !important;\s*font-weight:\s*300 !important;\s*line-height:\s*24px !important;/)
+	})
+
+	it('sets the page title and the section headings light in the blue', () => {
+		for (const part of ['.cn-header-widget__title', '.lp-title-widget__title', '.lp-section-heading__title']) {
+			expect(section).toContain(part)
+		}
+	})
+
+	it('squares the launchpad cards', () => {
+		expect(section).toMatch(/\.cn-widget-wrapper:not\(\.cn-widget-wrapper--chromeless\):not\(\.cn-widget-wrapper--borderless\) \{\s*border-radius:\s*0 !important;/)
+	})
+
+	it('keeps the blue readable on the white card', () => {
+		const LIGHT = rootTokens(read('css/tokens/baarn.css'))
+		expect(ratio(LIGHT['--nldesign-color-primary'], '#ffffff')).toBeGreaterThanOrEqual(4.5)
+	})
+})
+
+describe('baarn: the Today page of the LpToday board', () => {
+	const OVERRIDES = read('css/token-overrides/baarn.css')
+	const section = OVERRIDES.slice(OVERRIDES.indexOf('7. THE TODAY PAGE'))
+
+	it('draws the welcome banner flat in the deep blue, without the skyline', () => {
+		expect(section).toMatch(/\.launchpad-widget--banner \.cn-header-widget \{\s*background-color:\s*var\(--baarn-color-blue-deep\) !important;\s*background-image:\s*none !important;/)
+	})
+
+	it('draws the weather sun in the board amber without touching the warning colour', () => {
+		expect(section).toMatch(/:root #launchpad-app \{\s*--lp-weather-icon-color:\s*#e0a030;\s*\}/)
+		expect(OVERRIDES).not.toMatch(/--color-warning:/)
+	})
+
+	it('sets the launchpad people rows on the set 1.5 line', () => {
+		expect(OVERRIDES).toMatch(/#launchpad-app \.cn-people-widget \.cn-people-widget__name,\s*:root #launchpad-app \.cn-people-widget \.cn-people-widget__sub \{\s*line-height:\s*1\.5;\s*\}/)
+	})
+
+	it('draws the birthday day chips square, today in the light blue', () => {
+		expect(OVERRIDES).toMatch(/#launchpad-app \.cn-people-widget \{\s*--cn-people-day-radius:\s*0;\s*--cn-people-day-bg:\s*var\(--nl-color-grey-light\);\s*--cn-people-day-fg:\s*var\(--baarn-color-ink\);\s*--cn-people-day-today-bg:\s*var\(--baarn-color-blue-light\);\s*--cn-people-day-today-fg:\s*var\(--baarn-color-blue-deep\);/)
+	})
+
+	it('sets the banner text as the board: centred, 18px 20px, bold 24px greeting', () => {
+		expect(section).toMatch(/\.launchpad-widget--banner \.cn-header-widget \.cn-header-widget__content \{\s*justify-content:\s*center !important;\s*padding:\s*18px 20px !important;\s*gap:\s*6px !important;/)
+		expect(section).toMatch(/\.cn-header-widget__date \{\s*font-size:\s*13px !important;/)
+		expect(section).toMatch(/\.launchpad-widget--banner \.cn-header-widget \.cn-header-widget__title \{\s*font-size:\s*24px !important;\s*font-weight:\s*700 !important;\s*line-height:\s*1\.2 !important;/)
+		expect(section).toMatch(/\.cn-header-widget__subtitle \{\s*font-size:\s*14px !important;\s*line-height:\s*1\.4 !important;/)
+	})
+
+	it('squares the welcome banner and the brand tiles', () => {
+		expect(section).toMatch(/\.cn-header-widget \{[^}]*border-radius:\s*0 !important;/)
+		expect(section).toMatch(/#launchpad-app \.tile-widget \{\s*border-radius:\s*0 !important;/)
+		expect(section).toMatch(/\.launchpad-widget--banner \.cn-widget-wrapper \{\s*border-radius:\s*0 !important;/)
+		expect(section).toMatch(/\.lp-more-menu__trigger \{\s*--nldesign-component-button-font-weight:\s*400 !important;/)
+		// NcButton's label span reads --font-weight-element (bold when unset).
+		expect(section).toMatch(/\.lp-more-menu__trigger \{[^}]*--font-weight-element:\s*400 !important;/)
+		expect(section).toMatch(/\.launchpad-widget--announcement-flat \.announcement-card__title \{\s*color:\s*var\(--nldesign-color-primary\) !important;\s*font-weight:\s*300 !important;/)
+	})
+
+	it('sets the attention heading light in the blue like a card title', () => {
+		expect(section).toMatch(/\.attention-widget \.attention-widget__heading \{\s*color:\s*var\(--nldesign-color-primary\) !important;\s*font-weight:\s*300 !important;/)
+	})
+
+	it('keeps white readable on the deep blue', () => {
+		const LIGHT = rootTokens(read('css/tokens/baarn.css'))
+		expect(ratio('#ffffff', LIGHT['--baarn-color-blue-deep'])).toBeGreaterThanOrEqual(4.5)
+	})
+})
+
+describe('baarn: the tile colours (board LpDepartment)', () => {
+	const OVERRIDES = read('css/token-overrides/baarn.css')
+	const section = OVERRIDES.slice(OVERRIDES.indexOf('/* 8. THE TILE COLOURS'))
+
+	it('names the eight tile colours in the Baarn palette', () => {
+		for (const [token, value] of [
+			['--sc-primary', 'var(--baarn-color-blue)'],
+			['--sc-primary-deep', 'var(--baarn-color-blue-deep)'],
+			['--sc-accent', 'var(--baarn-color-gold)'],
+			['--sc-accent-deep', 'var(--baarn-color-gold-ink)'],
+			['--sc-work-ink', 'var(--baarn-color-ink)'],
+			['--sc-work-text', 'var(--baarn-color-ink)'],
+			['--sc-work-muted', 'var(--baarn-color-muted)'],
+			['--sc-work-field', '#878787'],
+		]) {
+			expect(section).toContain(`${token}: ${value};`)
+		}
+	})
+
+	it('leaves the tile colours of every other set alone', () => {
+		const others = fs.readdirSync(path.join(ROOT, 'css/token-overrides')).filter((f) => f.endsWith('.css') && f !== 'baarn.css')
+		for (const f of others) {
+			expect(read(`css/token-overrides/${f}`)).not.toMatch(/--sc-accent:/)
+		}
+	})
+})
+
+
+describe('baarn: Dossiq is square, as the boards\' shape', () => {
+	const OVERRIDES = read('css/token-overrides/baarn.css')
+	const section = OVERRIDES.slice(OVERRIDES.indexOf('/* 9. DOSSIQ IS SQUARE'))
+
+	it('squares every corner in Dossiq\'s content, sidebar and dialogs', () => {
+		expect(section).toMatch(/\.app-dossiq :is\(#app-content-vue, #app-content, #app-sidebar-vue, \.app-sidebar\) :not\(/)
+		expect(section).toMatch(/:has\(\.app-dossiq\) :is\(\.modal-container, \.v-popper__inner\) :not\(/)
+		expect(section).toMatch(/\{\s*border-radius:\s*0 !important;\s*\}/)
+	})
+
+	it('keeps the round marks round: avatars, chips, pills, badges, radios, loaders', () => {
+		for (const keep of ["[class*='avatar']", "[class*='chip']", "[class*='pill']", "[class*='badge']", "input[type='radio']", "[class*='loading']"]) {
+			expect(section).toContain(keep)
+		}
+	})
+
+	it('leaves every other set\'s Dossiq alone', () => {
+		const others = fs.readdirSync(path.join(ROOT, 'css/token-overrides')).filter((f) => f.endsWith('.css') && f !== 'baarn.css')
+		for (const f of others) {
+			expect(read(`css/token-overrides/${f}`)).not.toContain('DOSSIQ IS SQUARE')
+		}
+	})
+})
+
+describe('baarn: square surfaces (every demo style, 5 Dec 2026)', () => {
+	it('draws cards, panels, tabs and containers square and leaves dialogs and controls alone', () => {
+		const found = {}
+		postcss.parse(read('css/token-overrides/baarn.css')).walkRules((rule) => {
+			if (rule.selector === 'body') {
+				rule.walkDecls((decl) => {
+					found[decl.prop] = decl.important ? `${decl.value} !important` : decl.value
+				})
+			}
+		})
+		expect(found).toMatchObject({
+			'--cn-surface-radius': '0px',
+			'--cn-tab-radius': '0px',
+			'--cn-widget-radius': '0px',
+			'--cn-detail-header-card-radius': '0px',
+			'--cn-board-card-radius': '0px',
+			'--cn-app-tile-radius': '0px',
+			'--border-radius-large': '0px !important',
+			'--border-radius-container': '0px !important',
+		})
+		expect(found).not.toHaveProperty('--border-radius-container-large')
+		expect(found).not.toHaveProperty('--border-radius-element')
+	})
+})
+
+describe('baarn: an app tile is a tile like its launcher tiles (board LpDepartment)', () => {
+	it('fills its cell on a launchpad dashboard', () => {
+		const found = {}
+		postcss.parse(read('css/token-overrides/baarn.css')).walkRules((rule) => {
+			if (rule.selector === ':root #launchpad-app .launchpad-widget .cn-app-tile-widget > .cn-app-tile') {
+				rule.walkDecls((decl) => {
+					found[decl.prop] = decl.value
+				})
+			}
+		})
+		expect(found).toEqual({ width: '100%', height: '100%', 'aspect-ratio': 'auto' })
+	})
+})
+
+describe('baarn: square people initials and status marks (board LpDepartment)', () => {
+	it('draws a people list\'s initials badge and status dot with radius 0', () => {
+		let found = null
+		postcss.parse(read('css/token-overrides/baarn.css')).walkRules((rule) => {
+			if (/\.cn-people-widget__list-initials(?![\w-])/.test(rule.selector)) {
+				found = rule
+			}
+		})
+		expect(found).not.toBeNull()
+		expect(found.selector).toContain('.cn-people-widget__status--dot::before')
+		const radius = []
+		found.walkDecls('border-radius', (decl) => radius.push(decl.value))
+		expect(radius).toEqual(['0'])
+	})
+})
+
+describe('baarn: the square launchpad pills of the LpToday board', () => {
+	const OVERRIDES = read('css/token-overrides/baarn.css')
+	const section = OVERRIDES.slice(OVERRIDES.indexOf('/* 10. THE LAUNCHPAD PILLS ARE SQUARE'))
+
+	it('draws a record list\'s status tags square, 20px, 12px 600 on an 8px pad', () => {
+		expect(section).toMatch(/#launchpad-app \.cn-status-list \.cn-status-badge \{[^}]*height:\s*20px;[^}]*padding:\s*0 8px !important;\s*border-radius:\s*0 !important;\s*font-size:\s*12px !important;\s*font-weight:\s*600 !important;/)
+	})
+
+	it('draws work in progress in the light blue with the deep blue text, AA', () => {
+		expect(section).toMatch(/#launchpad-app \.cn-status-list \{\s*--cn-status-purple-bg:\s*var\(--baarn-color-blue-light\);\s*--cn-status-purple-text:\s*var\(--baarn-color-blue-deep\);/)
+		const LIGHT = rootTokens(read('css/tokens/baarn.css'))
+		expect(ratio(LIGHT['--baarn-color-blue-deep'], LIGHT['--baarn-color-blue-light'])).toBeGreaterThanOrEqual(4.5)
+	})
+
+	it('draws the attention card\'s app tag square in the light grey', () => {
+		expect(section).toMatch(/\.attention-widget__app \{[^}]*border-radius:\s*0 !important;\s*background:\s*var\(--nl-color-grey-light\) !important;/)
+	})
+
+	it('sets the More button\'s label at 400', () => {
+		expect(section).toMatch(/\.lp-more-menu__trigger \.button-vue__text \{\s*font-weight:\s*400 !important;/)
+	})
+
+	it('leaves every other set\'s pills alone', () => {
+		const others = fs.readdirSync(path.join(ROOT, 'css/token-overrides')).filter((f) => f.endsWith('.css') && f !== 'baarn.css')
+		for (const f of others) {
+			expect(read(`css/token-overrides/${f}`)).not.toContain('THE LAUNCHPAD PILLS ARE SQUARE')
+		}
+	})
+})
+
+describe('baarn: the Team files list of the LpDepartment board', () => {
+	const OVERRIDES = read('css/token-overrides/baarn.css')
+	const section = OVERRIDES.slice(OVERRIDES.indexOf('/* 11. THE TEAM FILES LIST'))
+
+	it('sets the compact rows to 12px above and below', () => {
+		expect(section).toMatch(/#launchpad-app \.cn-files-widget--compact \{\s*--cn-files-row-padding-block:\s*12px;/)
+	})
+
+	it('draws the file names in the ink, with two ids against the link rule', () => {
+		expect(section).toMatch(/:root body:not\(#body-login\) #launchpad-app \.cn-files-widget--compact a\.cn-files-widget__row-name[^{]*\{\s*color:\s*var\(--baarn-color-ink\) !important;/)
+	})
+
+	it('sizes the compact list\'s icon box to its 18px icon', () => {
+		expect(section).toMatch(/#launchpad-app \.cn-files-widget--compact \.cn-files-widget__row-icon \{\s*width:\s*18px;\s*height:\s*18px;/)
+	})
+
+	it('drops the header rule of a compact files card and pulls the list 4px up', () => {
+		expect(section).toMatch(/:has\(> \.cn-widget-wrapper__content \.cn-files-widget--compact\) > \.cn-widget-wrapper__header \{\s*border-bottom:\s*none !important;/)
+		expect(section).toMatch(/#launchpad-app \.cn-files-widget--compact \{[^}]*margin-top:\s*-4px;/)
+	})
+
+	it('leaves every other set\'s files list alone', () => {
+		const others = fs.readdirSync(path.join(ROOT, 'css/token-overrides')).filter((f) => f.endsWith('.css') && f !== 'baarn.css')
+		for (const f of others) {
+			expect(read(`css/token-overrides/${f}`)).not.toContain('cn-files-row-padding-block')
+			expect(read(`css/token-overrides/${f}`)).not.toContain('cn-files-widget__row-icon')
+			expect(read(`css/token-overrides/${f}`)).not.toContain('cn-files-widget--compact)')
+		}
+	})
+})
+
+describe('baarn neutral people initials (section 12)', () => {
+	it('defines the neutral initials token in the light grey with the ink', () => {
+		expect(read('css/token-overrides/baarn.css')).toMatch(/#launchpad-app \{\s*--cn-people-initials-neutral-bg:\s*var\(--nl-color-grey-light\);\s*--cn-people-initials-neutral-fg:\s*var\(--baarn-color-ink\);/)
+	})
+
+	it('no longer overrides every people widget\'s initials', () => {
+		expect(read('css/token-overrides/baarn.css')).not.toMatch(/\.cn-people-widget \{\s*--cn-people-list-initials-bg/)
+	})
+})
+
+describe('baarn neutral status tag (section 13)', () => {
+	it('draws a launchpad status list\'s default badge in the light grey with the ink', () => {
+		expect(read('css/token-overrides/baarn.css')).toMatch(/#launchpad-app \.cn-status-list \.cn-status-badge--default:not\(\.cn-status-badge--solid\) \{\s*--cn-status-badge-ink:\s*var\(--baarn-color-ink\);\s*background-color:\s*var\(--nl-color-grey-light\);\s*color:\s*var\(--cn-status-badge-ink\);/)
+	})
+})
+describe('baarn card title icon (section 14)', () => {
+	it('puts a launchpad card\'s own title icon 8px before the title', () => {
+		const css = read('css/token-overrides/baarn.css')
+		expect(css).toMatch(/#launchpad-app \.cn-widget-wrapper \.cn-widget-wrapper__header-left:has\(> \.cn-widget-wrapper__title-icon:first-child\) \{\s*gap:\s*8px;\s*\}/)
+		expect(css).toMatch(/#launchpad-app \.cn-widget-wrapper \.cn-widget-wrapper__title-icon:first-child \{\s*margin-inline:\s*0;\s*\}/)
+	})
+})
+describe('baarn login card (section 17)', () => {
+	it('rounds the login card 12px and sets its title in the light heading weight at 36px, login page only', () => {
+		const css = read('css/token-overrides/baarn.css')
+		expect(css).toMatch(/:root body#body-login \{\s*--nldesign-component-login-box-border-radius:\s*12px;\s*\}/)
+		expect(css).toMatch(/:root body#body-login \.guest-box \.thematiq-login-intro__title \{\s*font-weight:\s*var\(--nldesign-component-heading-1-font-weight, 300\) !important;\s*line-height:\s*36px !important;\s*\}/)
+	})
+})
+describe('baarn people picture frame (section 15)', () => {
+	it('frames a launchpad people picture with a white border and a hairline ring, square', () => {
+		const css = read('css/token-overrides/baarn.css')
+		expect(css).toMatch(/:root body #launchpad-app \.cn-people-widget \.cn-people-widget__list-initials--picture \{\s*--cn-people-list-picture-border:\s*2px solid var\(--color-main-background\);\s*--cn-people-list-picture-ring:\s*0 0 0 1px var\(--baarn-color-line\);\s*--cn-people-list-picture-radius:\s*0;\s*\/\*[\s\S]*?\*\/\s*box-sizing:\s*content-box;\s*font-size:\s*14px;\s*\}/)
+	})
+})
+describe('baarn stat tile alert note (section 16)', () => {
+	it('writes a launchpad stat note with the error variant in the gold ink', () => {
+		const css = read('css/token-overrides/baarn.css')
+		expect(css).toMatch(/:root #launchpad-app \.cn-stat-widget__note\.cn-kpi-card__label--error \{\s*color:\s*var\(--baarn-color-gold-ink\);\s*\}/)
 	})
 })

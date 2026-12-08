@@ -196,10 +196,10 @@ class SearchPlaceholderServiceTest extends TestCase {
 	 */
 	public function testPageEntries(): void {
 		$this->values['thematiq']['search_placeholders'] = json_encode([
-			'launchpad'                   => 'Search the intranet',
+			'launchpad' => 'Search the intranet',
 			'/apps/launchpad/dashboards/' => 'Search all apps',
-			'/'                           => 'too short',
-			'/apps/x'                     => '  ',
+			'/' => 'too short',
+			'/apps/x' => '  ',
 		]);
 		$this->assertSame(
 			expected: ['/apps/launchpad/dashboards/' => 'thematiq:Search all apps'],
@@ -223,7 +223,7 @@ class SearchPlaceholderServiceTest extends TestCase {
 		$this->service()->inject('files');
 		$this->assertSame(
 			expected: [
-				'search-placeholder'       => '',
+				'search-placeholder' => '',
 				'search-placeholder-pages' => ['/apps/launchpad/dashboards/' => 'thematiq:Search all apps'],
 			],
 			actual: $calls

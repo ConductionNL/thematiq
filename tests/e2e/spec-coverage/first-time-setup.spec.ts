@@ -469,7 +469,7 @@ async function expectWizard(page: Page, url: string, shown: boolean): Promise<vo
 	if (shown) {
 		await expect(next(page)).toBeVisible({ timeout: 30_000 })
 		await expect(heading(page)).toHaveText('Welcome to Thematiq')
-		await expect(page.getByTestId('cn-dialog-eyebrow')).toHaveText(/^Set up Thematiq, step 1 of [56]$/)
+		await expect(page.getByTestId('cn-dialog-eyebrow')).toHaveText('Set up Thematiq, step 1 of 6')
 		return
 	}
 	await page.waitForTimeout(3_000)

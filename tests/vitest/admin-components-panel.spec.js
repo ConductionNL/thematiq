@@ -2,9 +2,10 @@
  * @vitest-environment jsdom
  *
  * Components and tokens (js/admin-components-panel.js, the TqComponents and
- * TqOwnComponent boards), the panel at #components: it borrows the
- * overview's selector, preview and token editor, presses the editor's own
- * controls from the header, and opens Your components at #components/own.
+ * TqOwnComponent boards), the panel at #components: it holds the selector,
+ * the preview and the token editor, presses the editor's own controls from the
+ * header, opens Your components at #components/own and opens on the preview's
+ * own fragment (#preview=<tab>/<component>).
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -35,18 +36,19 @@ const PAGE = (selector) => `
 		<select id="nldesign-token-set-select"><option value="zuiddrecht" selected>Gemeente Zuiddrecht</option></select>
 		<a id="nldesign-token-reference-download" href="/reference?format=md&amp;download=1">Download token overview</a>
 		<section class="thematiq-panel thematiq-components-panel" data-thematiq-panel="components" hidden>
-			<div class="thematiq-components-panel__instrument"></div>
+			<div class="thematiq-components-panel__instrument">
+				${selector}
+				<div class="nldesign-preview" id="nldesign-preview">preview</div>
+				<div id="nldesign-token-editor">
+					<p id="nldesign-token-count">714 editable tokens</p>
+					<button id="nldesign-export-btn">Download</button>
+					<button id="nldesign-import-btn">Upload</button>
+					<button id="nldesign-pg-export-btn">Export as token set</button>
+					<button id="nldesign-save-btn">Save overrides</button>
+				</div>
+			</div>
 		</section>
-		<div id="overview-before"></div>
-		${selector}
-		<div class="nldesign-preview" id="nldesign-preview">preview</div>
-		<div id="nldesign-token-editor">
-			<p id="nldesign-token-count">714 editable tokens</p>
-			<button id="nldesign-export-btn">Download</button>
-			<button id="nldesign-import-btn">Upload</button>
-			<button id="nldesign-pg-export-btn">Export as token set</button>
-			<button id="nldesign-save-btn">Save overrides</button>
-		</div>
+		<div class="thematiq-tab" data-thematiq-tab="general"></div>
 	</div>
 `
 
@@ -107,7 +109,7 @@ describe('components panel', () => {
 		delete document.documentElement.dataset.thematiqOpenPanel
 	})
 
-	it("borrows the selector, the preview and the token editor in the board's order", async () => {
+	it('holds the selector, the preview and the token editor, open or closed', async () => {
 		await openAt('#components')
 		expect(
 			document.querySelector('[data-thematiq-panel="components"]').hidden,
@@ -117,23 +119,27 @@ describe('components panel', () => {
 			'nldesign-preview',
 			'nldesign-token-editor',
 		])
-	})
-
-	it('gives them back where they stood when the panel closes', async () => {
-		await openAt('#components')
 		window.history.replaceState(null, '', window.location.pathname)
 		window.dispatchEvent(new HashChangeEvent('hashchange'))
-		expect(instrument()).toEqual([])
-		const order = [...document.getElementById('nldesign-settings').children].map(
-			(el) => el.id || el.className,
-		)
-		expect(order.slice(-4)).toEqual([
-			'overview-before',
+		expect(
+			document.querySelector('[data-thematiq-panel="components"]').hidden,
+		).toBe(true)
+		expect(instrument()).toEqual([
 			'nldesign-pg-selector',
 			'nldesign-preview',
 			'nldesign-token-editor',
 		])
-		expect(document.body.innerHTML).not.toContain('thematiq: ')
+		expect(
+			document.querySelector('[data-thematiq-tab="general"]').children,
+		).toHaveLength(0)
+	})
+
+	it("opens on the preview's own fragment", async () => {
+		await openAt('#preview=content/primary-button')
+		expect(
+			document.querySelector('[data-thematiq-panel="components"]').hidden,
+		).toBe(false)
+		expect(document.documentElement.dataset.thematiqOpenPanel).toBe('components')
 	})
 
 	it('titles the header and leads the breadcrumb through the active set', async () => {
@@ -148,7 +154,7 @@ describe('components panel', () => {
 		]
 		expect(crumbs.slice(-3).map((el) => el.textContent)).toEqual([
 			'Token sets',
-			'zuiddrecht',
+			'Gemeente Zuiddrecht',
 			'Components',
 		])
 		expect(crumbs[crumbs.length - 2].getAttribute('href')).toBe(
@@ -250,15 +256,5 @@ describe('components panel', () => {
 		preview.parentNode.insertBefore(selector, preview)
 		await flush()
 		expect(own).toHaveBeenCalledTimes(1)
-		window.history.replaceState(null, '', window.location.pathname)
-		window.dispatchEvent(new HashChangeEvent('hashchange'))
-		const order = [...document.getElementById('nldesign-settings').children].map(
-			(el) => el.id || el.className,
-		)
-		expect(order.slice(-3)).toEqual([
-			'nldesign-pg-selector',
-			'nldesign-preview',
-			'nldesign-token-editor',
-		])
 	})
 })

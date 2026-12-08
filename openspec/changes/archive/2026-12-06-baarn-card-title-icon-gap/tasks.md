@@ -1,0 +1,3 @@
+- [x] Baarn: launchpad card header with a title icon, gap 8px, icon margin 0
+- [x] Vitest guard
+- [x] Measure zuiddrecht style=baarn LpToday (Birthdays titleInsetLeft 45) (live-1, 6 Dec 2026, compdiff --ds baarn: Birthdays header.titleInsetLeft 45/45)

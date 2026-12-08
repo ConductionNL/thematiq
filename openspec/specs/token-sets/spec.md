@@ -943,6 +943,28 @@ converter's.
 - THEN the emitted CSS MUST be byte-equal to the committed expectation in both runtimes
 - AND the check command MUST exit non-zero when it is not
 
+### Requirement: The declaration scanner ignores comments
+The scanner that reads custom-property declarations for the brand-set generator and the partial
+role fill (`readDeclarations()` in `scripts/generate-brand-set.mjs`) MUST remove every `/* ... */`
+comment before it scans, so that prose in a comment (an apostrophe, a token name in backticks)
+never opens a quote or starts a declaration. A comment opener inside a quoted value (a data URI)
+MUST be read as content, not as a comment. The role layer `css/tokens/vng.css` MUST yield its whole
+`--nldesign-*` semantic layer to the scanner, which its document-surface comment used to swallow.
+
+#### Scenario: A comment with an apostrophe and a token name swallows nothing
+- GIVEN a stylesheet whose comment reads "VNG's own surface, declared as `--utrecht-document-background-color: ...`"
+- AND the declarations `--nldesign-color-background` and `--nldesign-logo-url` follow it
+- WHEN the scanner reads the sheet
+- THEN it MUST return exactly those two declarations, in order
+- AND it MUST NOT return a declaration named in the comment
+
+#### Scenario: The role layer's semantic layer is read in full
+@e2e exclude Parser shape, covered by tests/vitest/brandSetDeclarationComments.spec.js
+- GIVEN `css/tokens/vng.css` as shipped
+- WHEN the scanner reads it
+- THEN the effective declarations MUST include `--nldesign-color-background`, `--nldesign-color-primary-hover`, `--nldesign-color-primary-light`, `--nldesign-color-primary-light-hover` and `--nldesign-logo-url`
+- AND they MUST equal the declarations read from the same sheet with its comments removed first
+
 ### Requirement: The Known-Incomplete Allow-List Is Empty
 `tests/Unit/fixtures/token-set-vocabulary-allowlist.json` MUST hold an empty `sets` array, and
 `TokenSetVocabularyTest` MUST guard every auditable shipped set with no exemption. A set whose design
@@ -1062,6 +1084,264 @@ file.
 - GIVEN an administrator opens the token set list
 - WHEN they look for `OpenCatalogi` or `Demodam`
 - THEN both MUST be listed and selectable
+
+### Requirement: The KVK Set Draws The Apps Menu As Cards
+With the KVK set active the apps menu MUST be a 760px panel with 8px corners; every app MUST be a card with a 1px
+subtle border and 8px corners showing the icon (in the set's highlight colour) over the name over its purpose line;
+the open app MUST show the primary's light tint and a petrol border; an external system's icon MUST be petrol. Folded
+cards MUST stay hidden. The rules MUST live in the set's override file, so other sets keep their menu.
+
+#### Scenario: Cards from set tokens
+@e2e exclude Static file check: tests/vitest/kvkAppMenu.spec.js reads the sheet
+- GIVEN `css/token-overrides/kvk.css`
+- WHEN it is read
+- THEN the entry rule MUST set a column layout, a 1px `--kvk-basis-color-default-border-subtle` border and 8px corners
+- AND the folded entry rule MUST set `display: none !important`
+- AND `css/app-menu.css` MUST still set the 720px panel and name no kvk token
+
+### Requirement: The KVK Contacts Button Draws The Board's Card
+With the kvk set the top bar's contacts button MUST draw a card with a solid person (the board's path);
+the workplace header's own contacts glyph MUST stay unchanged for every other set.
+
+#### Scenario: KVK top bar
+- GIVEN the kvk set
+- WHEN any page is drawn
+- THEN the contacts icon MUST be the outlined card with a solid head and shoulders, without bars above and below
+
+### Requirement: The KVK Set Draws The Corners Of Its Boards
+With the KVK set active, the corners MUST be the ones the kvk boards draw: controls 4px; Nextcloud's
+container radii, dialogs, the board look's cards 8px; dashboard widgets, KPI tiles, the detail
+header card, navigation entries and the content area square, the content area also flush to the
+window. The values MUST live in the set's own override file (`css/token-overrides/kvk.css`) and
+MUST be radii only, no colours, so that no other set's corners change.
+
+#### Scenario: The set's override file carries the board corners
+@e2e exclude Static file check: tests/vitest/kvkCorners.spec.js reads the sheet
+- GIVEN `css/token-overrides/kvk.css`
+- WHEN it is read
+- THEN `--nldesign-nc-border-radius-container-large` MUST be `8px`
+- AND `--cn-board-control-radius` MUST be `4px` and `--cn-board-card-radius` `8px` under `body .cn-look-board`
+- AND `--body-container-radius` and `--body-container-margin` MUST be `0px`
+- AND `--cn-detail-header-card-radius` and `--cn-kpi-radius` MUST be `0px`
+- AND it MUST hold no hex or rgb colour literal
+
+#### Scenario: Other sets keep their corners
+@e2e exclude Static file check: tests/vitest/kvkCorners.spec.js reads the shared sheets
+- GIVEN the shared sheets (`css/systems/**`, `css/*.css`)
+- WHEN they are read
+- THEN none of them MUST name `--cn-board-control-radius`, `--cn-kpi-radius` or `--cn-detail-header-card-radius`
+
+### Requirement: A Set Can Ask For A Written Create Button
+With the custom property `--thematiq-quick-add-labelled` set to `1` on the root, the top bar's Quick add button MUST
+carry a visible label: the text of the open app's navigation create button, else the Quick add menu's title. The
+label MUST be the button's accessible name (no `aria-label`). Without the property the button MUST stay the round,
+unlabelled button with the `Quick add` label.
+
+#### Scenario: Unlabelled by default
+@e2e exclude Unit-tested in tests/vitest/headerCreate.spec.js (jsdom)
+- GIVEN no set property
+- WHEN the bar is drawn
+- THEN the button MUST have `aria-label` "Quick add" and no `.thematiq-quick-add__label`
+
+#### Scenario: The open app's own words
+@e2e exclude Unit-tested in tests/vitest/headerCreate.spec.js (jsdom)
+- GIVEN `--thematiq-quick-add-labelled: 1` and an app navigation create button reading "Nieuwe zaak"
+- WHEN the bar is drawn
+- THEN the button MUST read "Nieuwe zaak" and carry no `aria-label`
+
+### Requirement: The KVK Set Draws The End Of Its Top Bar As The Board
+With the KVK set active the top bar MUST be 75px high with its row under the 6px band, the create button MUST be
+written, 40px high, in the set's action colour with 4px corners, the search field MUST be white, 40px high, at most
+420px wide with 4px corners, the new-notification mark MUST use the set's badge colour and the avatar MUST be a
+36px petrol circle. Other sets MUST keep the 68px bar and the round button.
+
+#### Scenario: The sheet draws the board
+@e2e exclude Static file check: tests/vitest/kvkHeader.spec.js reads the sheet
+- GIVEN `css/token-overrides/kvk.css`
+- WHEN it is read
+- THEN it MUST set `--header-height: 75px`, `--thematiq-quick-add-labelled: 1` and the rules above from set tokens
+- AND `css/workplace-layout.css` MUST still set `--header-height: 68px`
+
+### Requirement: The KVK Set Draws Headings In Its Heading Face And Colour
+With the KVK set active, headings MUST use the set's heading font family (Ciutadella first, then
+Roboto), weight and colour, by mapping `--kvk-basis-heading-*` onto the generic
+`--nldesign-component-heading-*` tokens in the set's own override file. In the dark, heading
+colours MUST follow the set's dark heading colour. A list page title in the board look MUST be
+32px in the heading face and colour. No other set's headings may change.
+
+#### Scenario: Headings read the set's heading tokens
+@e2e exclude Static file check: tests/vitest/kvkHeadings.spec.js reads the sheet
+- GIVEN `css/token-overrides/kvk.css`
+- WHEN its `:root` heading block is read
+- THEN `--nldesign-component-heading-font-family` MUST be `var(--kvk-basis-heading-font-family)`
+- AND `--nldesign-component-heading-color` MUST be `var(--kvk-basis-heading-color)`
+
+#### Scenario: Dark headings keep the set's dark heading colour
+@e2e exclude Static file check: tests/vitest/kvkHeadings.spec.js reads the sheet
+- GIVEN `css/token-overrides/kvk.css`
+- WHEN the rule for `:root body[data-theme-dark]` that sets heading colours is read
+- THEN every heading colour token, levels 1 to 6 included, MUST be `var(--kvk-basis-heading-color)`
+
+#### Scenario: The list title is 32px
+@e2e exclude Static file check: tests/vitest/kvkHeadings.spec.js reads the sheet
+- GIVEN `css/token-overrides/kvk.css`
+- WHEN the rule for `.cn-page-header__title` is read
+- THEN its size MUST be `32px` and its colour `var(--nldesign-component-heading-color)`
+- AND it MUST name `--nldesign-color-on-surface` as the heading colour, which the design system's
+  heading-visibility rule paints with `!important`
+
+#### Scenario: Navigation section labels keep the body face
+@e2e exclude Static file check: tests/vitest/kvkHeadings.spec.js reads the sheet
+- GIVEN `css/token-overrides/kvk.css`
+- WHEN the rule for `.app-navigation-caption__name` (an h2) is read
+- THEN its font family MUST be `var(--nldesign-font-family)` with `!important`
+
+#### Scenario: Ciutadella has a fallback
+@e2e exclude Static file check: tests/vitest/kvkHeadings.spec.js reads the token file
+- GIVEN `css/tokens/kvk.css`
+- WHEN `--kvk-basis-heading-font-family` is read
+- THEN it MUST name Ciutadella first and a shipped face after it
+
+### Requirement: The KVK Set Draws The Sidebar Of Its Board
+With the KVK set active, the app navigation MUST be drawn as board kvk/Sidebar draws it: the create
+button in the set's action colour at 42px, rows of 40px in 15px, the selected entry in the
+primary's light tint with a primary 500 label and a straight 3px primary line on its leading edge,
+count badges in the set's badge colours as 22px circles, and section labels in 12px 500 capitals.
+The rules MUST live in the set's own override file and MUST read the set's tokens, no colour
+literals, so that no other set's navigation changes.
+
+#### Scenario: The create button wears the action colour
+@e2e exclude Static file check: tests/vitest/kvkSidebar.spec.js reads the sheet
+- GIVEN `css/token-overrides/kvk.css`
+- WHEN the rule for `.app-navigation-new .button-vue` is read
+- THEN its background MUST be `var(--nldesign-color-action)` and its height `42px`
+
+#### Scenario: The selected entry has a straight primary line
+@e2e exclude Static file check: tests/vitest/kvkSidebar.spec.js reads the sheet
+- GIVEN `css/token-overrides/kvk.css`
+- WHEN the rule for the selected navigation entry is read
+- THEN its background MUST be `var(--nldesign-color-primary-light)`
+- AND it MUST draw `inset 3px 0 0 var(--nldesign-color-primary)`
+- AND Nextcloud's own leading bar MUST be hidden
+
+#### Scenario: Counts are the set's badge
+@e2e exclude Static file check: tests/vitest/kvkSidebar.spec.js reads the sheet
+- GIVEN `css/token-overrides/kvk.css`
+- WHEN the rule for the navigation's `.counter-bubble__counter` is read
+- THEN its background MUST be `var(--nldesign-component-badge-background-color)`
+
+### Requirement: The KVK Set Draws Its Pinned Apps As Text Tabs
+With the KVK set active, a pinned app in the top bar MUST show the app's name as a text tab 40px high without the
+icon tile, also when top bar titles are off; the open app MUST show the set's light petrol background, petrol
+text and a 3px magenta line along its foot. The rules MUST live in the set's own override file and use the set's
+tokens, so other sets keep their icon pins.
+
+#### Scenario: A pin is a text tab
+@e2e exclude Static file check: tests/vitest/kvkHeader.spec.js reads the sheet
+- GIVEN `css/token-overrides/kvk.css`
+- WHEN it is read
+- THEN the pin rule MUST set `width: auto`, `height: 40px` and `padding: 0 12px`, and hide `.thematiq-app-pins__icon`
+- AND a pin without `data-thematiq-titled` MUST write `attr(data-thematiq-name)`
+- AND the `aria-current='page'` pin MUST use `--kvk-basis-color-accent-1-bg-subtle`, `--kvk-basis-color-accent-1-color-default` and an inset 3px `--kvk-basis-color-action-1-bg-default` line
+
+#### Scenario: Other sets keep their icon pins
+@e2e exclude Static file check: tests/vitest/kvkHeader.spec.js reads the shared sheet
+- GIVEN `css/app-menu.css`
+- WHEN it is read
+- THEN a pin MUST still be 40px wide and no shared rule writes the pin's name from the attribute
+
+### Requirement: The Wordmark Bar Logo Leaves The Divider To The Brand Block
+With `workplace_bar_logo` set to `wordmark`, the brand block MUST draw the theming header logo, then the organisation
+over the app's name, then the block's own divider. The logo MUST NOT draw a divider of its own.
+
+#### Scenario: One divider, after the label
+@e2e exclude Static file check: tests/vitest/kvkHeader.spec.js reads the sheet
+- GIVEN `css/header-bar-logo-wordmark.css`
+- WHEN the logo rule is read
+- THEN its background MUST be the header logo only, with no `linear-gradient` layer
+
+### Requirement: A set that squares its widget cards squares launchpad's loading cards too
+
+A token set whose loaded widget cards are square SHALL set launchpad's `--lp-first-paint-card-radius` to `0px`, and a
+set whose loaded cards carry a top line SHALL set `--lp-first-paint-card-accent` to that line, so the loading page
+looks like the loaded page. A set that sets neither keeps launchpad's default loading card.
+
+#### Scenario: The kvk set
+- **GIVEN** the kvk set is active
+- **WHEN** launchpad's start page shows its loading cards
+- **THEN** they MUST be square with the 4px orange line along the top, as the loaded widget cards
+
+#### Scenario: The baarn set
+- **GIVEN** the baarn set is active (its loaded widget cards are square, no top line)
+- **WHEN** launchpad's start page shows its loading cards
+- **THEN** they MUST be square, with launchpad's default frame
+
+#### Scenario: The zuiddrecht set
+- **GIVEN** the zuiddrecht set is active
+- **WHEN** the loading cards show
+- **THEN** they MUST keep launchpad's default corner and frame
+
+### Requirement: The kvk set names the website tokens of its portal boards
+
+The kvk token set SHALL name the website tokens its portal boards draw: a 1212px content column with
+24px gutters outside it (1260px with them) and a 1212px header column, square corners, a #d9d9d9 card line, #aa418c under the tab
+on screen, a 44/52px page title, and the hero band's 48px and 56px room. A workplace page SHALL not
+change.
+
+#### Scenario: The portal's content column
+- **GIVEN** a portal on the kvk set at 1440px wide
+- **WHEN** a visitor opens its start page
+- **THEN** the logo, the title and the task tiles start at x 114
+
+#### Scenario: The workplace is untouched
+- **GIVEN** an instance on the kvk set
+- **WHEN** a member opens a workplace page
+- **THEN** no website token is read and the page renders as before
+
+### Requirement: A set may give its website headings a colour and face of their own
+
+The public bridge SHALL read `--nldesign-website-heading-color` and
+`--nldesign-website-heading-font-family` before the heading colour and face it uses today. A set
+that names neither SHALL render its website headings as before.
+
+#### Scenario: The kvk portal's headings
+- **GIVEN** a portal on the kvk set
+- **WHEN** a visitor opens its start page
+- **THEN** its headings are set in Ciutadella (Roboto where it is missing) in #00526e
+
+### Requirement: The kvk set draws every card, panel and tab panel square
+
+While the kvk token set is active, every card, panel, container and tab panel of the Conduction apps and of Nextcloud's
+own container surfaces SHALL have radius 0. Buttons, fields and selects SHALL keep the set's 4px control radius and
+dialogs SHALL keep 8px. No other set SHALL change.
+
+#### Scenario: The case page
+
+- **GIVEN** the kvk token set is active
+- **WHEN** Sanne opens a case in Dossiq
+- **THEN** the "Wat nu?" card, the tab panel under Overzicht and the card "Adres in de BAG" have square corners
+- **AND** the buttons on the page keep 4px corners
+
+#### Scenario: The case page, second pass (6 Dec 2026)
+
+- **GIVEN** the kvk token set is active
+- **WHEN** Sanne opens case HR-2026-0412 on its Overzicht tab
+- **THEN** the tabs Overzicht, Bestanden, Taken and Historie have square corners
+- **AND** the overview cards "Adres in de BAG" and "Andere inschrijvingen op dit adres" have square corners
+- **AND** the Termijn card's actions Verdagen and Termijn opschorten are 4px buttons, not pills
+- **AND** the tab count badges and the "Bestaat" pill stay round, as the boards draw them
+
+#### Scenario: A dialog keeps its corners
+
+- **GIVEN** the kvk token set is active
+- **WHEN** a dialog opens from the case page
+- **THEN** its frame has 8px corners
+
+#### Scenario: Zuiddrecht keeps its corners
+
+- **GIVEN** the zuiddrecht token set is active
+- **WHEN** a case page renders
+- **THEN** its cards keep the radius they had
 
 ## Current Implementation Status
 

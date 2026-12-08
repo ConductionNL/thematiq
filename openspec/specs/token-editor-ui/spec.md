@@ -188,7 +188,9 @@ Every `color` row MUST offer a "Dark" value with its own picker, opacity control
 When the dark value is empty, the field MUST show the derived dark value as its placeholder, and
 saving MUST store that derived value. The derived value MUST come from the same code that
 generates the set's dark stylesheet. `GET /apps/thematiq/settings/overrides` MUST return the dark
-values, and `POST` MUST accept them as `darkOverrides`.
+values, and `POST` MUST accept them as `darkOverrides`. The main field of a row MUST show its light value
+and the Dark field its dark value whatever theme the administrator uses, and reset MUST go back to
+the saved light value.
 
 #### Scenario: An administrator gives the primary colour its own dark value
 - GIVEN an administrator in the token editor
@@ -208,6 +210,14 @@ values, and `POST` MUST accept them as `darkOverrides`.
 - THEN its dark line MUST show a swatch and the value the set's dark variant gives the token it maps to (`--nldesign-color-background-hover`)
 - AND a token the set's dark variant leaves out MUST show "Derived from the light value" without a swatch
 
+#### Scenario: The dark theme does not put dark values in the light fields
+@e2e exclude proven by tests/vitest/admin-token-editor-dark-and-lock.spec.js (the dark theme)
+- GIVEN an administrator who uses Nextcloud's dark theme
+- WHEN the token editor renders "Placeholder light"
+- THEN its main field MUST show the light value (`#e6e6e6` on Nextcloud's own theme)
+- AND its Dark field MUST show the dark value
+- AND saving MUST store a typed light value as the override and a typed dark value as the dark override
+
 ### Requirement: Motion tokens are typed and reach every transition
 
 The editor MUST list `--animation-quick` and `--animation-slow` as `duration` rows: a number
@@ -216,8 +226,10 @@ thematiq name (`--nldesign-animation-quick`, `--nldesign-animation-slow`) with t
 editable token `--nldesign-animation-easing` MUST be an `easing` row: a select with `linear`,
 `ease`, `ease-in`, `ease-out`, `ease-in-out` and "Custom curve", which opens four number fields for
 `cubic-bezier()`. Every transition in `css/systems/nldesign/theme.css` that uses `ease` today MUST
-read `--nldesign-animation-easing` instead. A preview MUST move a block with the chosen duration
-and easing, and MUST stay still under `prefers-reduced-motion: reduce`.
+read `--nldesign-animation-easing` instead. A preview MUST move a block for Animation fast and
+one for Animation slow with the chosen easing, slowed down and repeated so the eye can follow
+it, and MUST state the real durations and the easing. Under `prefers-reduced-motion: reduce` the
+blocks MUST stay still and the values MUST still be stated.
 
 #### Scenario: An administrator slows down quick animations
 - GIVEN an administrator in the token editor, content area tab
@@ -231,6 +243,13 @@ and easing, and MUST stay still under `prefers-reduced-motion: reduce`.
 - WHEN the administrator chooses "Custom curve" and enters 0.2, 0, 0, 1, and saves
 - THEN `--nldesign-animation-easing` MUST be `cubic-bezier(0.2, 0, 0, 1)`
 - AND the hover transition of a primary button MUST use that curve
+
+#### Scenario: The motion preview can be followed by eye
+@e2e exclude proven by tests/vitest/admin-token-value-types.spec.js (plays Animation fast and Animation slow slowed down)
+- GIVEN "Animation fast" is 400 ms, "Animation slow" 300 ms and the easing `ease-in`
+- WHEN the administrator presses Preview motion
+- THEN both blocks MUST move there and back twice, five times slower than real
+- AND the readout MUST say "Animation fast 400ms, Animation slow 300ms, easing ease-in." and that it plays five times slower
 
 #### Scenario: Existing motion overrides survive the upgrade
 @e2e exclude Upgrade step, covered by PHPUnit on the repair step

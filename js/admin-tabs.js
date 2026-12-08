@@ -13,7 +13,7 @@
  * Without a tab in the fragment the last open tab stays (General on arrival).
  * The old #appearance and #more fragments open the tab that now holds their
  * first card. The Preview's own fragment
- * (#preview=<tab>/<component>) belongs to the tab holding the preview.
+ * (#preview=<tab>/<component>) belongs to the tab holding the preview's panel.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -89,6 +89,11 @@
 			}
 		}
 		var tab = holder !== null ? holder.closest('[data-thematiq-tab]') : null
+		// The preview lives in a panel (Components and tokens): the tab that lists the panel.
+		var home = holder !== null ? holder.closest('[data-thematiq-panel]') : null
+		if (tab === null && home !== null) {
+			return tabFor(home.getAttribute('data-thematiq-panel'))
+		}
 		return tab !== null ? tab.getAttribute('data-thematiq-tab') : null
 	}
 

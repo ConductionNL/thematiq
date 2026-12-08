@@ -325,13 +325,13 @@ describe('zuidwaard: the manifest entry', () => {
 		}
 	})
 
-	it('carries the light layout, the sun line along the top of the bar, a 264px navigation, the soft entry and the workplace bar as its layout defaults', () => {
+	it('carries the light layout, the sun line along the top of the bar, a 264px navigation, the rail entry and the workplace bar as its layout defaults', () => {
 		expect(ENTRY.layout).toEqual({
 			workplace_layout: 'light',
 			brand_stripe: true,
 			brand_stripe_edge: 'top',
 			navigation_width: 264,
-			navigation_active_style: 'soft',
+			navigation_active_style: 'rail',
 			header_style: 'workplace',
 		})
 	})

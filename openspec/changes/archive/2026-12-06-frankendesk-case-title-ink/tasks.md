@@ -1,0 +1,4 @@
+- [x] Title ink, 36px line
+- [x] Header line weight 400
+- [x] Vitest guard
+- [x] Measure frankendesk DqCase (lane FD3) (live-1, 6 Dec 2026, NC 34.0.6 + PostgreSQL 16, set frankendesk, launchpad seed frankendesk-boards, example set frankendesk on dossiq development 60a4f900; DqCase "Onboarding Stadt Freiburg" rgb(22, 22, 22), line height 36px; header line weight 400)

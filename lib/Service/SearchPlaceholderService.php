@@ -167,7 +167,7 @@ class SearchPlaceholderService {
 	 */
 	public function inject(?string $appId): void {
 		try {
-			$text  = $this->placeholderFor(appId: $appId);
+			$text = $this->placeholderFor(appId: $appId);
 			$pages = $this->pagePlaceholders();
 			if ($text === null && $pages === []) {
 				return;

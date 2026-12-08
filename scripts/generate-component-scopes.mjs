@@ -521,6 +521,29 @@ function stateRules(id, component) {
 	return lines
 }
 
+/**
+ * The selectors a component's redirect rule is written on.
+ *
+ * A component may name `except`: elements its selectors match that are drawn
+ * as another component and so must keep the global. A link drawn as a button
+ * (a CnLinkButtonWidget button, an NcButton with href) is a button: it paints
+ * its background from `--color-primary`, and the link scope would hand it the
+ * link colour instead, so it would stop following the theme primary
+ * (launchpad REQ-LBN-007). `:where()` keeps the rule at the specificity of the
+ * bare selector, and the component's markers (the reach test) stay as listed.
+ *
+ * @param {object} component A mapping component.
+ * @return {string[]} The selectors.
+ * @spec openspec/specs/component-tokens/spec.md
+ */
+function scopeSelectors(component) {
+	if (Array.isArray(component.except) === false || component.except.length === 0) {
+		return component.selectors
+	}
+	const not = ':not(:where(' + component.except.join(', ') + '))'
+	return component.selectors.map((selector) => selector + not)
+}
+
 for (const [id, component] of Object.entries(mapping.components)) {
 	const declarations = []
 	for (const [name, token] of Object.entries(component.tokens)) {
@@ -545,7 +568,7 @@ for (const [id, component] of Object.entries(mapping.components)) {
 	// A component whose every token is a paint redirects nothing, and an empty
 	// rule would only be noise.
 	if (declarations.length > 0) {
-		scopes.push(component.selectors.concat(specimenSelector(id)).join(',\n') + ' {')
+		scopes.push(scopeSelectors(component).concat(specimenSelector(id)).join(',\n') + ' {')
 		scopes.push(...declarations)
 		scopes.push('}', '')
 	}

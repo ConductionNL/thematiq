@@ -154,7 +154,7 @@ describe('motion panel', () => {
 		]
 		expect(crumbs.slice(-4).map((el) => el.textContent)).toEqual([
 			'Token sets',
-			'zuiddrecht',
+			'Gemeente Zuiddrecht',
 			'Components',
 			'Motion',
 		])
@@ -203,6 +203,14 @@ describe('motion panel', () => {
 		const box = document.getElementById('nldesign-base-unlock')
 		box.checked = true
 		box.dispatchEvent(new Event('change', { bubbles: true }))
+		expect(notice.textContent).toContain('They are open because')
+	})
+
+	it('follows an unlock confirmed in the dialog, after the change event', async () => {
+		await openAt('#motion')
+		const notice = document.querySelector('.thematiq-motion-panel__notice')
+		document.getElementById('nldesign-base-unlock').checked = true
+		document.dispatchEvent(new CustomEvent('thematiq:base-unlock'))
 		expect(notice.textContent).toContain('They are open because')
 	})
 
