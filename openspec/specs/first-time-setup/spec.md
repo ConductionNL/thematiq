@@ -100,9 +100,10 @@ Boards: TqSetupAppMenu, TqSetupDone, TqSetupAgain.
 
 ### Requirement: Later closes the wizard for this page, Skip ends it (REQ-TQFS-004)
 
-Steps 1 to 5 MUST offer "Skip, keep Nextcloud as it is" and Later. Later and the close button ("Later,
-continue on the next page") MUST close the wizard and store nothing, so it opens again on the next page
-load while setup is due. Skip MUST run the `skip` action: store `setup.skipped` with the administrator
+Steps 1 to 5 MUST offer "Skip, keep Nextcloud as it is" and Later. Later and the dialog's close button
+(the ✕ in its top right, named "Close" as in every Nextcloud dialog) MUST close the wizard and store
+nothing, so it opens again on the next page load while setup is due; the welcome step's notice says it
+comes back on the next page. Skip MUST run the `skip` action: store `setup.skipped` with the administrator
 and the time and change nothing else. What was stored before Skip MUST stay: with nothing applied before
 Apply, that is at most a set uploaded in the house style step, which stays among the own sets.
 
@@ -132,8 +133,10 @@ Boards: TqSetupWelcome, TqSetupHouseStyle.
 thematiq MUST serve `GET /apps/thematiq/api/setup/status` and
 `POST /apps/thematiq/api/setup/action/{actionId}` to administrators only, refused by Nextcloud's
 middleware with 403 before the controller runs for anyone else, with CSRF on the POST. Status MUST
-answer `{version, completed, skipped, configured, steps, current}`, each step `{done, detail}`, and
-`current` the stored choices. The actions MUST be `apply` and `skip`; any other id MUST answer 404.
+answer `{version, completed, skipped, configured, steps, current, nextcloudTheme}`, each step `{done,
+detail}`, `current` the stored choices, and `nextcloudTheme` what Nextcloud's own theme has now: its
+stored primary and background colour (core's defaults when none is stored) and, for the logo and the
+favicon, whether one was uploaded and the set file thematiq put there. The actions MUST be `apply` and `skip`; any other id MUST answer 404.
 `apply` MUST take only `tokenSet`, `confirmRestricted`, `nextcloudThemeFollows`, `loginStyle`,
 `hideSlogan` and `menu`, check each value with the rules of the settings page, the licence gate and
 `POST /app-menu/defaults`, and refuse the whole request with 400 naming the key when one is unknown or
@@ -181,7 +184,10 @@ your own set", with a summary line of the chosen set and a link "All <n> sets in
 every set in the step. Choosing a restricted set without a confirmation MUST show "This house style
 belongs to <holder>", what the licence allows, the source package and version, the licence text and the
 statement "We are this organisation, or we have its permission to use this house style." with a checkbox,
-and Next MUST stay disabled until the box is ticked. Apply MUST then store the confirmation and apply the
+and Next MUST stay disabled until the box is ticked. Under the short list of cards the statement follows
+the cards; in the gallery it MUST show right after the chosen card and be brought into view, so the
+administrator sees it without scrolling. "Upload your own set" is an action, drawn with an upload icon
+where the set cards have their radio and without swatches. Apply MUST then store the confirmation and apply the
 set through the same service, licence gate, audit entry and saved version as the settings page. A
 refusal (403 `restricted_set_not_confirmed`) MUST show on the apps menu step, with Back leading to the
 house style step.
@@ -218,7 +224,9 @@ version in the log. On, Apply MUST apply the set to Nextcloud's theme through th
 `core_theming_follows_set` `1`. While it is `1`, every later change of the instance's set (the settings
 page, `occ thematiq:theme:set`, a planned switch) MUST also apply the new set to Nextcloud's theme. Off,
 Apply MUST leave Nextcloud's theme as it is and store `0`. With Nextcloud default chosen as house style
-the step MUST be skipped.
+the step MUST be skipped: it stays in the step bar, labelled "Nextcloud theme, skipped" with a dashed
+circle, so the wizard counts six steps from the welcome on and the total does not change while the administrator chooses a set, and Next and Back
+pass over it. The house style step's summary MUST say the step is skipped.
 
 Board: TqSetupTheming.
 
@@ -232,6 +240,15 @@ Board: TqSetupTheming.
 - WHEN the administrator turns the switch off and presses Apply
 - THEN Nextcloud's theming values MUST be unchanged
 
+#### Scenario: Nextcloud default passes over the step and keeps the count
+@e2e exclude the rail's drawing and the jump past the step are pinned by tests/vitest/setupWizardSteps.spec.js and tests/vitest/setupWizardCss.spec.js; the first scenario of REQ-TQFS-001 reads "step 1 of 6" live
+- GIVEN the wizard opens on an instance with no house style, so Nextcloud default is chosen
+- THEN the eyebrow MUST read "Set up Thematiq, step 1 of 6"
+- WHEN the administrator keeps Nextcloud default and presses Next on the house style step
+- THEN the login page step MUST open as step 4 of 6, and the Nextcloud theme step MUST read "Nextcloud theme, skipped" in the step bar
+- WHEN they choose a set instead
+- THEN the total MUST stay 6
+
 #### Scenario: A later change of set follows
 @e2e exclude a second set change on the shared instance repeats the first scenario through the settings page; proven by tests/Unit/Service/ActiveTokenSetServiceTest.php (testAFollowingThemeIsSyncedOnEverySwitch)
 - GIVEN `core_theming_follows_set` is `1`
@@ -242,7 +259,10 @@ Board: TqSetupTheming.
 
 The login page step MUST offer "Login page style" with Follow the house style (the login page is themed,
 `login` in `themed_contexts`) or Nextcloud default (Nextcloud's own background and layout, only the logo
-changes), the checkbox "Hide the Nextcloud slogan" (`hide_slogan`), and a preview of the login card.
+changes), the checkbox "Hide the Nextcloud slogan" (`hide_slogan`), and a preview of the login page in
+the chosen style: the logo the login page will show above the login card, for Follow the house style a
+ground in the set's background colour and the set's primary colour on the button, with button text of
+at least 4.5:1 on it in the light and the dark theme.
 
 Board: TqSetupLoginPage.
 
@@ -259,7 +279,7 @@ Board: TqSetupLoginPage.
 
 ### Requirement: The apps menu step is one switch (REQ-TQFS-010)
 
-The apps menu step MUST have one switch, "Use the thematiq apps menu", on by default, and MUST NOT offer
+The apps menu step MUST have one switch, "Use the Thematiq apps menu", on by default, and MUST NOT offer
 a choice between a Workplace and a Classic style. On MUST mean thematiq's workplace apps menu: Apply MUST
 store the administrator's `menu.style` default workplace. Off MUST mean Nextcloud's own menu: Apply MUST
 store the administrator's `menu.style` default classic and no other `menu.<key>` default. While the
@@ -281,7 +301,7 @@ Board: TqSetupAppMenu, without its Style row (Ruben, 27 November 2026).
 #### Scenario: The step offers no style choice
 @e2e exclude the absence of a control on a step; proven by tests/vitest/setupWizard.spec.js (the apps menu step has one switch and no Style choice)
 - GIVEN the apps menu step is open
-- THEN it MUST show the switch "Use the thematiq apps menu"
+- THEN it MUST show the switch "Use the Thematiq apps menu"
 - AND it MUST NOT offer Workplace or Classic
 
 #### Scenario: The menu defaults reach everyone
@@ -292,14 +312,14 @@ Board: TqSetupAppMenu, without its Style row (Ruben, 27 November 2026).
 
 #### Scenario: Turning the menu on brings the workplace top bar
 - GIVEN the administrator chose a house style that does not draw the workplace top bar
-- WHEN they keep "Use the thematiq apps menu" on and press Apply
+- WHEN they keep "Use the Thematiq apps menu" on and press Apply
 - THEN `workplace_layout` MUST be light and `header_style` MUST be workplace
 - AND a user who is not an administrator MUST see the workplace top bar with the workplace apps menu
 
 #### Scenario: The menu off keeps Nextcloud's own menu
 @e2e exclude switching everyone to the classic style is proven against the shared instance by apps-menu-settings; the stored default by tests/Unit/Controller/SetupControllerTest.php (testTheMenuSwitchStoresTheStyle)
 - GIVEN the apps menu step is open and the active `header_style` is `nextcloud`
-- WHEN the administrator turns "Use the thematiq apps menu" off and presses Apply
+- WHEN the administrator turns "Use the Thematiq apps menu" off and presses Apply
 - THEN the administrator's `menu.style` default MUST be classic
 - AND `header_style` MUST still be `nextcloud`
 - AND no column, row or show default MUST be stored
@@ -313,7 +333,19 @@ the wizard. "Start the apps menu walkthrough" MUST store the walkthrough's progr
 start for that administrator and reload the page, after which the apps menu MUST open and the tour MUST
 start at its first step.
 
+The Nextcloud theme line MUST say what happened to Nextcloud's theme: with the switch off (or Nextcloud
+default as house style) that Nextcloud keeps its own theme; with it on, the parts of the set that now
+follow it and, by name, those that were not applied (core refuses an SVG favicon on a server whose
+Imagick cannot read SVG); when none of the set's parts reached Nextcloud, that the theme was not updated,
+without a check. Apply's answer carries this as `nextcloudTheme: {follows, applied, missing}`.
+
 Board: TqSetupDone.
+
+#### Scenario: The switch off says Nextcloud keeps its own theme
+@e2e exclude a read of the done step's copy; proven by tests/vitest/setupWizardSteps.spec.js and tests/Unit/Service/SetupActionsTest.php (testTheSwitchOffSaysNextcloudKeepsItsTheme, testASlotCoreRefusedIsNamed)
+- GIVEN the administrator turned "Keep the Nextcloud theme in line with the set" off
+- WHEN they press Apply
+- THEN the done step MUST say "Nextcloud keeps its own theme" and not "Nextcloud theme updated"
 
 #### Scenario: Start the walkthrough
 - GIVEN the done step with the apps menu on
@@ -330,14 +362,19 @@ Board: TqSetupDone.
 
 thematiq's Theming settings page MUST show administrators the version card of its board: "About this
 installation of Thematiq.", the installed version, the row "First-time setup" with its state and detail
-("Completed by <user> on <date>, <time>" with the applied set and version, or the state of an instance
+("Completed by <user> on <date>, <time>" with the applied set by its name and, when the set carries one,
+its version (the upstream package's or its licence's), or the state of an instance
 that skipped, was set up by an earlier version, or is not set up yet, in the wording of the board), and
 the buttons "Set up again", "Apps menu walkthrough" and "Help us: suggest an idea". Set up again MUST open
 the wizard at the welcome step, filled with the stored choices, and change nothing until Apply. Closing a
 rerun with Later MUST leave setup done. Applying a rerun MUST store `setup.completed` again with the new
 administrator and time. "Apps menu walkthrough" MUST open the apps menu and start the walkthrough at its
-first step. "Help us: suggest an idea" MUST open nextcloud-vue's suggest-a-feature modal. Under a
-configuration source Set up again MUST be disabled with the note who manages the house style.
+first step; when the page has no apps menu, because the active set does not use the workplace top bar,
+it MUST be marked unavailable (`aria-disabled`, still reachable by keyboard, a press does nothing) and
+described by a note saying why and which Layout options turn the workplace top bar on. "Help us:
+suggest an idea" MUST be a link to the forge's feature-request form, opened in a new tab (nextcloud-vue's
+shell links there too since its in-product suggest-a-feature modal was removed). Under a configuration
+source Set up again MUST be disabled with the note who manages the house style.
 
 Board: TqSetupAgain.
 
@@ -352,6 +389,12 @@ Board: TqSetupAgain.
 - GIVEN administrator `admin` completed setup
 - WHEN the Theming settings page opens
 - THEN the version card MUST read "Completed by admin on" followed by the date and time
+
+#### Scenario: No apps menu disables the walkthrough button
+@e2e exclude needs the shared instance's active set switched to one without the workplace top bar; proven by tests/vitest/adminVersionCardDetail.spec.js (the button is marked unavailable with the note when the page has no apps menu)
+- GIVEN the active token set does not use the workplace top bar, so the page loads no apps menu
+- WHEN an administrator opens the Theming settings page
+- THEN "Apps menu walkthrough" MUST be marked unavailable and described by the note why
 
 #### Scenario: Theme as code disables the button
 @e2e exclude needs config.php; proven by tests/vitest/adminVersionCard.spec.js (the button is disabled with the source note under a configuration source)

@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Tests\Unit\Controller;
 
 use OCA\Thematiq\Controller\FontController;
+use OCA\Thematiq\Service\Exception\FontFormatException;
 use OCA\Thematiq\Service\FontService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
@@ -22,6 +23,7 @@ use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use ReflectionProperty;
 use RuntimeException;
@@ -59,6 +61,13 @@ class FontControllerTest extends TestCase {
 	private FontController $controller;
 
 	/**
+	 * The mocked logger.
+	 *
+	 * @var LoggerInterface&\PHPUnit\Framework\MockObject\MockObject
+	 */
+	private LoggerInterface $logger;
+
+	/**
 	 * A temp file standing in for an uploaded font's tmp_name.
 	 *
 	 * @var string
@@ -83,7 +92,9 @@ class FontControllerTest extends TestCase {
 		$this->tmpUploadPath = sys_get_temp_dir() . '/nldesign-font-upload-' . uniqid();
 		file_put_contents($this->tmpUploadPath, "wOF2\x00\x01payload");
 
-		$this->controller = new FontController(appName: 'nldesign', request: $this->request, service: $this->service, l: $l);
+		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+
+		$this->controller = new FontController(appName: 'nldesign', request: $this->request, service: $this->service, l: $l, logger: $this->logger);
 	}//end setUp()
 
 	/**
@@ -201,6 +212,27 @@ class FontControllerTest extends TestCase {
 
 		$this->assertSame(expected: 422, actual: $response->getStatus());
 	}//end testUploadServiceRejectsBadNameAs422()
+
+	/**
+	 * A file that is not WOFF2 is answered with a translated message that says
+	 * what to do, without the check's internals (#2594).
+	 *
+	 * @return void
+	 */
+	public function testUploadNotWoff2AnswersAPlainMessage(): void {
+		$detail = 'The uploaded file is not a valid WOFF2 font (magic byte check failed: expected "wOF2" at offset 0).';
+		$this->stubUpload(size: 20);
+		$this->service->method('store')->willThrowException(new FontFormatException(message: $detail, code: 422));
+		$this->logger->expects($this->once())->method('info')->with($detail, ['app' => 'thematiq']);
+
+		$response = $this->controller->upload();
+
+		$this->assertSame(expected: 422, actual: $response->getStatus());
+		$this->assertSame(
+			expected: ['error' => 'This file is not a WOFF2 font. Convert the font to WOFF2 and try again.'],
+			actual: $response->getData()
+		);
+	}//end testUploadNotWoff2AnswersAPlainMessage()
 
 	/**
 	 * A collision (RuntimeException 409) surfaces as a 409 response.
@@ -439,7 +471,7 @@ class FontControllerTest extends TestCase {
 			$service->expects($this->never())->method('store');
 			$l = $this->createMock(originalClassName: IL10N::class);
 			$l->method('t')->willReturnCallback(fn (string $text) => $text);
-			$response = @(new FontController(appName: 'thematiq', request: $request, service: $service, l: $l))->upload();
+			$response = @(new FontController(appName: 'thematiq', request: $request, service: $service, l: $l, logger: $this->logger))->upload();
 			$this->assertSame(expected: $answer, actual: [$response->getStatus(), $response->getData()['error']], message: (string)json_encode($file));
 		}
 
@@ -450,7 +482,7 @@ class FontControllerTest extends TestCase {
 			$service = $this->createMock(originalClassName: FontService::class);
 			$service->expects($this->once())->method('store')->with('Rijks Sans', 'heading', "wOF2\x00\x01payload", $size)->willReturn(['id' => 'custom-x', 'other' => 1]);
 			$l = $this->createMock(originalClassName: IL10N::class);
-			$response = (new FontController(appName: 'thematiq', request: $request, service: $service, l: $l))->upload();
+			$response = (new FontController(appName: 'thematiq', request: $request, service: $service, l: $l, logger: $this->logger))->upload();
 			$this->assertSame(expected: [200, ['id' => 'custom-x']], actual: [$response->getStatus(), $response->getData()]);
 		}
 	}//end testEveryUploadAnswerExactly()

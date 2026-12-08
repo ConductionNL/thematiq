@@ -158,14 +158,13 @@ Token set CSS files MUST override `--nldesign-*` variables on `:root` for organi
 - THEN the resolved value MUST be `#004699` (Amsterdam blue)
 - AND all variables in Layers 4-7 referencing `--nldesign-color-primary` MUST use this value
 
-#### Scenario: Rijkshuisstijl lint tokens
-- GIVEN the active token set is `rijkshuisstijl`
-- AND it defines `--nldesign-color-logo-background: #154273`, `--nldesign-size-lint: 48px`, `--nldesign-size-lint-height: 96px`
+#### Scenario: A set that defines lint tokens
+- GIVEN the active token set defines `--nldesign-color-logo-background`, `--nldesign-size-lint` and `--nldesign-size-lint-height` with a colour and non-zero sizes in its own file
 - WHEN the header renders
-- THEN a colored lint/ribbon MUST appear behind the logo
+- THEN a colored lint/ribbon MUST appear behind the logo in that colour and size
 
 #### Scenario: Non-lint theme (no logo background)
-- GIVEN the active token set does NOT define `--nldesign-color-logo-background`
+- GIVEN the active token set does NOT define `--nldesign-color-logo-background` (every shipped set, the `rijkshuisstijl` set included: brand decision 2 December 2026, no lint)
 - WHEN the header renders
 - THEN the lint pseudo-element MUST be invisible (0px width, transparent background from defaults)
 - AND the logo MUST display in its natural colors without a filter
@@ -231,6 +230,8 @@ The theme layer MUST apply `--nldesign-*` tokens to Nextcloud element selectors 
 - AND the guest-box MUST have a white background with no shadows
 - AND the lint/ribbon pseudo-elements MUST render on the login box
 - AND primary buttons MUST use `--nldesign-component-button-primary-action-*` tokens
+- AND when the set's light workplace layout draws the login page (workplace-layout), Nextcloud's guest header MUST show instead, its logo carrying the lint above the card, and the login box MUST hang no lint of its own, so the lint is drawn once (board rijkshuisstijl/SignIn)
+- AND where a set's login board draws the password form's button outlined (rijkshuisstijl/SignIn), that button MUST be white with a 1px edge and its words in `--nldesign-color-primary`, instead of the primary-action fill
 
 #### Scenario: Focus states for accessibility
 - GIVEN any interactive element receives keyboard focus
@@ -740,6 +741,17 @@ keeps about the specificity it had.
 - WHEN the pointer rests on the grid
 - THEN no cell MUST be greyed by the row hover
 - AND a row of the Files list MUST still grey on hover
+
+### Requirement: A People Widget Initials Badge Is Drawn As A Button, Not A Prose Link
+The body-link colour and underline rules of the NL Design and high-contrast systems MUST leave an
+`a.cn-people-widget__initials` out, as they leave out the other links drawn as buttons: the badge
+MUST keep the colours CnPeopleWidget gives it and MUST NOT be underlined in any state.
+
+#### Scenario: The kvk team strip draws plain initials
+- GIVEN a page whose people widget uses `layout: 'avatars'`
+- WHEN the page is drawn under any NL Design set or high contrast
+- THEN no forced link colour rule paints the initials badge
+- AND no rule underlines it, in its normal, hover, visited or focus state
 
 ## Current Implementation Status
 

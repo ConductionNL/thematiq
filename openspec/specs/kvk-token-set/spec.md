@@ -19,3 +19,81 @@ With the `kvk` set active, the sign-in page MUST leave 36px between the intro an
 - GIVEN any set other than `kvk`
 - WHEN the sign-in page loads
 - THEN its form MUST look as before
+
+### Requirement: The kvk set draws the Customize widgets button as board kvk/Dashboard
+The kvk set SHALL draw launchpad's More button in its `customize` form as a bordered white 40px button with 4px corners,
+a 1px border in the set's read-only control border, a 16px pencil and a 15px 500 label in the text colour. It SHALL NOT
+change launchpad's plain More button.
+
+#### Scenario: KCC page
+- GIVEN the kvk set and a launchpad page whose title widget sets `menuButton: customize`
+- WHEN the page renders
+- THEN the "Widgets aanpassen" button is 40px high, white, with a 1px #bebebe border and 4px corners
+
+#### Scenario: Other pages
+- GIVEN a launchpad page without that option
+- THEN its "Meer" button looks as before
+
+### Requirement: The kvk pinned app names read in the body ink with titles on
+With the kvk set and top bar titles on, the name of a pinned app that is not the open app MUST be drawn in the
+set's body ink (#343434), not in the header colour.
+
+#### Scenario: Dossiq open, titles on
+- GIVEN the kvk set with top bar titles on, on a Dossiq page with Intranet, Dossiq, Pipelinq, Agenda and Mail pinned
+- WHEN the top bar is drawn
+- THEN the names Intranet, Pipelinq, Agenda and Mail MUST be #343434
+- AND the name Dossiq MUST stay petrol
+
+#### Scenario: Another set
+- GIVEN the zuiddrecht set
+- THEN the pin names MUST be drawn as before
+
+### Requirement: The kvk pinned apps read in the body ink
+With the kvk set, a pinned app in the top bar that is not the open app MUST be drawn in the set's body
+ink (#343434, 400), and the bar's end MUST space its parts as board kvk/Header does.
+
+#### Scenario: Dossiq open, four other pins
+- GIVEN the kvk set on a Dossiq page with Intranet, Dossiq, Pipelinq, Agenda and Mail pinned
+- WHEN the top bar is drawn
+- THEN Intranet, Pipelinq, Agenda and Mail MUST be #343434
+- AND Dossiq MUST stay petrol on the light petrol with the magenta foot line
+
+#### Scenario: The bar's end
+- GIVEN the kvk set with the written create button
+- THEN the create button, the bell, contacts and the person MUST be 4px apart (8px after the create button)
+- AND the search field MUST end 16px before the create button
+
+#### Scenario: Another set
+- GIVEN the zuiddrecht set
+- THEN the pins and the bar's end MUST be drawn as before
+
+### Requirement: The Mijn KVK case tiles take the board's measures
+The kvk token set MUST give case tiles the values of board kvk-PtHome.
+
+#### Scenario: Fenna's case tiles
+- GIVEN the kvk set and a cases block with `display` "tile"
+- WHEN Fenna opens /mijn
+- THEN the tiles stand 20px apart, each at least 196px high with padding 20
+- AND a done step segment is #1e6b34 and her turn's segment #aa418c
+
+### Requirement: The Mijn KVK footer takes the board's brand column and text
+The kvk set MUST draw the portal footer's logo at 116x32 without the portal's name under it, its line light, the contact lines and links at 15px and the bottom line light at x 138 on a 1440px screen. Other sets MUST keep the header logo's size for the footer logo.
+
+#### Scenario: Mijn KVK footer
+- GIVEN the kvk set and portaliq with footer-brand-column-measures
+- WHEN a visitor opens any Mijn KVK page
+- THEN the footer's first row starts at x 114 with "Vraag over je inschrijving ..."
+
+#### Scenario: Another set
+- GIVEN the zuiddrecht set
+- WHEN a resident opens the portal
+- THEN the footer logo has the header logo's size, as before
+
+### Requirement: The Mijn KVK task rows take the board's measures
+The kvk token set MUST give the own area's task rows, badges and buttons the values of board kvk-PtHome.
+
+#### Scenario: Fenna's first task
+- GIVEN the kvk set and portaliq with task-rows-measures
+- WHEN Fenna opens /mijn
+- THEN the badge "Wacht op jou" is 24px high, 13px weight 500, #8a4b00 on #fff3e0
+- AND "Document toevoegen" is 44px high with a 2px edge and no underline

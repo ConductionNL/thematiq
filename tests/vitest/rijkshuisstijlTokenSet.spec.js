@@ -31,7 +31,7 @@ const upstream = new Set([...ramp.values()].filter((value) => /^#[0-9a-f]{6}$/.t
 /** The declarations of one block, `var()` references resolved against the set's ramp. */
 function declarations(css) {
 	const out = {}
-	for (const m of css.matchAll(/(--nldesign-[\w-]+):\s*([^;]+);/g)) {
+	for (const m of css.matchAll(/(--(?:nldesign|utrecht)-[\w-]+):\s*([^;]+);/g)) {
 		const value = m[2].trim()
 		const ref = value.match(/^var\((--rijkshuisstijl-[\w-]+)\)$/)
 		out[m[1]] = ref ? (ramp.get(ref[1]) ?? value) : value
@@ -49,14 +49,16 @@ const rules = [...overrides.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+?)
 const isLogin = (rule) => /body#body-login|body\.guest/.test(rule.selector)
 const isDark = (rule) => /data-theme-dark|data-themes\*='dark'|:not\(\[data-theme-light\]\)/.test(rule.selector)
 const isLogoBox = (rule) => rule.selector.includes('#header.header-guest .logo')
+/** A rule that sets an NL Design token (the lint scopes), as opposed to the login board's layout rules. */
+const setsNldesign = (rule) => /--nldesign-[\w-]+\s*:/.test(rule.body)
 
 describe('the Rijkshuisstijl override layer', () => {
 	const root = rules.find((rule) => rule.selector === ':root')
 	const light = declarations(root.body)
 	const darkScopes = rules.filter((rule) => isDark(rule) && !isLogin(rule))
 	const dark = declarations(darkScopes.map((rule) => rule.body).join('\n'))
-	const loginLight = rules.filter((rule) => isLogin(rule) && !isDark(rule) && !isLogoBox(rule))
-	const loginDark = rules.filter((rule) => isLogin(rule) && isDark(rule))
+	const loginLight = rules.filter((rule) => isLogin(rule) && !isDark(rule) && !isLogoBox(rule) && setsNldesign(rule))
+	const loginDark = rules.filter((rule) => isLogin(rule) && isDark(rule) && setsNldesign(rule))
 
 	it('draws every colour from a step of the set\'s own ramps', () => {
 		const colours = [...overrides.matchAll(/#[0-9a-f]{6}\b/gi)].map((m) => m[0].toLowerCase())
@@ -131,6 +133,10 @@ describe('the Rijkshuisstijl override layer', () => {
 		expect(light['--nldesign-border-radius-small']).toBe(none)
 		expect(light['--nldesign-border-radius']).toBe(none)
 		expect(light['--nldesign-border-radius-large']).toBe(none)
+		// The Utrecht bridge reads these first; the generated set gives them 4px.
+		for (const component of ['button', 'textbox', 'textarea', 'select', 'listbox', 'alert', 'status-badge', 'data-badge']) {
+			expect(light[`--utrecht-${component}-border-radius`]).toBe(none)
+		}
 	})
 
 	it('reaches AA in the light', () => {
@@ -186,6 +192,257 @@ describe('the Rijkshuisstijl override layer', () => {
 		expect(declarations(loginDark[0].body)).toEqual(declarations(loginDark[1].body))
 		// The dark wit on the dark lint: the map stays legible.
 		expect(contrast(dark['--nldesign-color-primary-text'], ramp.get('--rijkshuisstijl-color-dark-lintblauw-500'))).toBeGreaterThanOrEqual(4.5)
+	})
+
+	it('draws the SignIn board on the light workplace: lint and caption in one grid, a flat square panel, no colour of its own', () => {
+		const vars = rules.find((rule) => rule.selector === ':root body#body-login')
+		expect(vars.body).toContain('--thematiq-login-brand-color: var(--nldesign-color-primary)')
+		expect(vars.body).toContain('--thematiq-login-aside-ground: var(--rijkshuisstijl-color-cool-grey-100)')
+		expect(vars.body).toContain('--thematiq-login-aside-radius: 0')
+		expect(vars.body).toContain('--thematiq-login-feature-radius: 0')
+		const grid = rules.find((rule) => rule.selector === ':root body#body-login[data-thematiq-login-aside] #header.header-guest[data-thematiq-login-brand]')
+		expect(grid.body).toContain('grid-template-columns: 1fr var(--nldesign-size-lint) 1fr')
+		expect(grid.body).toContain("grid-template-areas: '. image .' '. image caption'")
+		// 60px from the lint's foot to the heading, over the workplace layout's 36px.
+		expect(grid.body).toContain('margin-bottom: 60px !important')
+		expect(rules.filter((rule) => /margin-bottom: \d+px !important/.test(rule.body) && rule.selector.includes('[data-thematiq-login-brand]') && !rule.selector.includes(' .'))).toHaveLength(1)
+		// The caption in lintblauw, over the shared `#header *` header text.
+		const words = rules.find((rule) => rule.selector.endsWith('.thematiq-login-brand > *'))
+		expect(words.body).toContain('color: var(--thematiq-login-brand-color) !important')
+		const caption = rules.find((rule) => rule.selector.endsWith('.thematiq-login-brand'))
+		expect(caption.body).toContain('grid-area: caption')
+		const board = rules.filter((rule) => /thematiq-login|data-thematiq-login/.test(rule.selector) || /--thematiq-login/.test(rule.body))
+		expect(board.length).toBeGreaterThan(5)
+		for (const rule of board) {
+			expect(rule.body).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(/i)
+		}
+		const darkGround = rules.filter((rule) => isLogin(rule) && isDark(rule) && rule.body.includes('--thematiq-login-aside-ground'))
+		expect(darkGround).toHaveLength(2)
+	})
+
+	it('draws the SignInDark board: a dark panel ground, cards in the dark wit with a hairline, no filled feature card', () => {
+		const dark = rules.filter((rule) => isDark(rule) && rule.body.includes('--nldesign-color-background-darker'))
+		expect(dark).toHaveLength(2)
+		for (const rule of dark) {
+			expect(rule.body).toContain('--nldesign-color-background-dark: #090b0e')
+		}
+		const cards = rules.find((rule) => isDark(rule) && rule.selector.includes(':is(.thematiq-login-aside__figure, .thematiq-login-aside__feature)'))
+		expect(cards.body).toContain('background: var(--nldesign-color-background)')
+		expect(cards.body).toContain('border: 1px solid var(--nldesign-color-border)')
+		const accents = rules.find((rule) => isDark(rule) && rule.selector.includes(':is(.thematiq-login-aside__value, .thematiq-login-aside__title)'))
+		expect(accents.body).toContain('color: var(--nldesign-color-primary)')
+	})
+
+	it('draws the Header board as one workplace bar: square controls, a lintblauw rule, the written create button, no colour of its own', () => {
+		const entry = JSON.parse(read('token-sets.json')).find((set) => set.id === 'rijkshuisstijl')
+		expect(entry.layout).toEqual({ workplace_layout: 'light', header_style: 'workplace' })
+		const flags = rules.find((rule) => rule.selector === 'html')
+		expect(flags.body).toContain('--thematiq-quick-add-labelled: 1')
+		expect(flags.body).toContain('--thematiq-bell-count: 1')
+		const bar = rules.find((rule) => rule.selector === ':root body:not(#body-login) #header')
+		// The board's rule is a 2px band under the 72px row, not a border: !important beats the shared hairline.
+		expect(bar.body).toContain('border-bottom: 0 !important')
+		expect(bar.body).toContain('padding-block-end: 2px !important')
+		expect(bar.body).toMatch(/linear-gradient\(var\(--rijkshuisstijl-color-lintblauw-300\), var\(--rijkshuisstijl-color-lintblauw-300\)\) bottom \/ 100% 2px no-repeat/)
+		// The bell and the contacts: 48px tall, the 24px icon in the primary.
+		const tools = rules.find((rule) => rule.selector.endsWith('#header :is(#notifications, #contactsmenu) .header-menu__trigger'))
+		expect(tools.body).toContain('height: 48px !important')
+		expect(tools.body).toContain('color: var(--nldesign-color-primary) !important')
+		const toolIcons = rules.find((rule) => rule.selector.endsWith('#header :is(.notifications-button__icon, .contactsmenu__trigger-icon)'))
+		expect(toolIcons.body).toContain('width: 24px !important')
+		// From 1280px the field takes the board's 247px where there is room and gives way to the pins.
+		const search = rules.filter((rule) => rule.selector.endsWith('#header .unified-search-menu'))
+		expect(search.some((rule) => rule.body.includes('flex: 1 1 247px') && rule.body.includes('max-width: 247px') && rule.body.includes('min-width: 170px'))).toBe(true)
+		// The pins never shrink, so the five pins stay on the bar's one row.
+		const pins = rules.find((rule) => rule.selector.endsWith('#header .thematiq-app-pins'))
+		expect(pins.body).toContain('flex: none')
+		// The board's field: the 20px magnifier 12px in (1px edge + 11px), the 17px text at 40px.
+		const box = rules.find((rule) => rule.selector === ':root body:not(#body-login) #header :is(.unified-search-input__button, .unified-search-input__field)')
+		expect(box.body).toContain('border-radius: 0 !important')
+		const field = rules.find((rule) => rule.selector === ':root body:not(#body-login) #header .unified-search-input__button')
+		expect(field.body).toContain('padding-inline: 11px 12px !important')
+		expect(field.body).toContain('gap: 8px !important')
+		const icon = rules.find((rule) => rule.selector === ':root body:not(#body-login) #header .unified-search-input__icon')
+		expect(icon.body).toContain('width: 20px !important')
+		const label = rules.find((rule) => rule.selector === ':root body:not(#body-login) #header .unified-search-input__label')
+		expect(label.body).toContain('font-size: 17px !important')
+		// The map beside the organisation: the set ships it as its emblem, which the brand block draws.
+		const emblem = read('img/logos/rijkshuisstijl-emblem.svg')
+		expect(emblem).toContain('viewBox="0 0 48 57"')
+		expect(emblem).toContain('aria-hidden="true"')
+		expect(emblem.match(/<path[^>]*d="([^"]+)"/)[1]).toBe(read('img/logos/rijkshuisstijl.svg').match(/<path[^>]*d="([^"]+)"/)[1])
+		const header = rules.filter((rule) => rule.selector.includes('#header') && !isLogin(rule))
+		expect(header.length).toBeGreaterThan(10)
+		for (const rule of header) {
+			expect(rule.body, rule.selector).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(/i)
+			// The person's initials sit on a disc on the board; every control is square.
+			// The bell's count is the board's round pill too (rijkshuisstijl/Header).
+			if (!rule.selector.includes('__avatar') && !rule.selector.includes('#notifications')) {
+				expect(rule.body, rule.selector).not.toMatch(/border-radius:\s*[1-9]/)
+			}
+		}
+		// The drawn map only while the block has no emblem: never two maps.
+		const brand = rules.find((rule) => rule.selector.endsWith('#header a.thematiq-brand:not(:has(.thematiq-brand__emblem))::before'))
+		expect(brand.body).toContain('var(--nldesign-logo-url, none)')
+	})
+
+	it('draws the Sidebar board: a 264px panel, 54px rows in the link blue, the open row bold without a fill, square create button, no colour of its own', () => {
+		const nav = rules.filter((rule) => rule.selector.includes('#app-navigation-vue'))
+		expect(nav.length).toBeGreaterThan(10)
+		for (const rule of nav) {
+			expect(rule.body, rule.selector).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(/i)
+		}
+		const panel = nav.find((rule) => rule.selector.endsWith('#app-navigation-vue:not(.app-navigation__content)'))
+		expect(panel.body).toContain('width: 264px !important')
+		const rows = nav.find((rule) => rule.selector.endsWith('#app-navigation-vue :is(.app-navigation-entry, .app-navigation-entry-link)'))
+		expect(rows.body).toContain('height: 54px !important')
+		expect(rows.body).toContain('border-radius: 0 !important')
+		const idle = nav.find((rule) => rule.selector.includes('.app-navigation-entry:not(.active)'))
+		expect(idle.body).toContain('color: var(--rijkshuisstijl-color-foreground-link) !important')
+		const open = nav.find((rule) => rule.selector.endsWith('#app-navigation-vue .app-navigation-entry.active'))
+		expect(open.body).toContain('background-color: transparent !important')
+		const create = nav.find((rule) => rule.selector.endsWith('.cn-app-nav__primary-action .button-vue'))
+		expect(create.body).toContain('border-radius: 0 !important')
+		expect(create.body).toContain('height: 48px !important')
+	})
+
+	it('draws the start pages: a 1280px column, square hairline cards with 24px lintblauw titles, no colour of its own', () => {
+		const column = rules.find((rule) => rule.selector === '#launchpad-app .launchpad-container')
+		expect(column.body).toContain('max-width: 1280px')
+		const cards = rules.filter((rule) => rule.selector.includes('.cn-widget-wrapper') || rule.selector.includes('#launchpad-app'))
+		expect(cards.length).toBeGreaterThan(5)
+		for (const rule of cards) {
+			expect(rule.body, rule.selector).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(/i)
+			expect(rule.body, rule.selector).not.toMatch(/border-radius:\s*[1-9]/)
+		}
+		const title = cards.find((rule) => rule.selector.endsWith('.cn-widget-wrapper__title'))
+		expect(title.body).toContain('font-size: 24px !important')
+		expect(title.body).toContain('color: var(--nldesign-color-primary) !important')
+	})
+
+	it('draws the case overview section cards as the start page cards: square, hairline, 24px lintblauw titles', () => {
+		const card = rules.find((rule) => rule.selector.endsWith('.case-overview-sections .case-overview-sections__card'))
+		expect(card.body).toContain('border-radius: 0 !important')
+		expect(card.body).toContain('border-color: var(--rijkshuisstijl-color-cool-grey-300) !important')
+		const title = rules.find((rule) => rule.selector.endsWith('.case-overview-sections__head h3'))
+		expect(title.body).toContain('font-size: 24px !important')
+		expect(title.body).toContain('color: var(--nldesign-color-primary) !important')
+		for (const rule of [card, title]) {
+			expect(rule.body, rule.selector).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(/i)
+		}
+	})
+
+	it('draws the greeting line 20px regular and the case rows with the hairline on top', () => {
+		const line = rules.find((rule) => rule.selector.endsWith('.lp-title-widget .lp-title-widget__summary'))
+		expect(line.body).toContain('font-size: 20px !important')
+		expect(line.body).toContain('font-weight: 400 !important')
+		const row = rules.find((rule) => rule.selector.endsWith('.assigned-cases-widget .cn-status-list__item'))
+		expect(row.body).toContain('padding-block: 12px !important')
+		expect(row.body).toContain('border-top: 1px solid var(--rijkshuisstijl-color-cool-grey-300) !important')
+		for (const rule of [line, row]) {
+			expect(rule.body, rule.selector).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(/i)
+		}
+	})
+
+	it('draws the data tables as the source table: a 16px bold head on a 2px rule, 16px cells with a 1px rule', () => {
+		const head = rules.find((rule) => rule.selector.endsWith('.cn-data-table thead:not(.cn-data-table__hidden-head) th'))
+		expect(head.body).toContain('font-size: 16px !important')
+		expect(head.body).toContain('font-weight: 700 !important')
+		expect(head.body).toContain('border-bottom: 2px solid var(--rijkshuisstijl-color-cool-grey-300) !important')
+		const cell = rules.find((rule) => rule.selector.endsWith('.cn-data-table tbody td'))
+		expect(cell.body).toContain('padding: 12px !important')
+		expect(cell.body).toContain('border-bottom: 1px solid var(--rijkshuisstijl-color-cool-grey-300) !important')
+		for (const rule of [head, cell]) {
+			expect(rule.body, rule.selector).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(/i)
+		}
+	})
+
+	it('draws the start page greeting on a white band over the cool-grey 50 ground', () => {
+		const ground = rules.find((rule) => rule.selector.endsWith('#app-content-vue:has(#launchpad-app .lp-title-widget)'))
+		expect(ground.body).toContain('background-color: var(--rijkshuisstijl-color-cool-grey-50) !important')
+		const band = rules.find((rule) => rule.selector.endsWith('.grid-stack-item:has(.lp-title-widget) > .grid-stack-item-content'))
+		expect(band.body).toContain('border-bottom: 1px solid var(--rijkshuisstijl-color-cool-grey-300) !important')
+		expect(band.body).toContain('background: var(--color-main-background) !important')
+		for (const rule of [ground, band]) {
+			expect(rule.body, rule.selector).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(/i)
+		}
+	})
+
+	it('draws the list page title 30px bold lintblauw and the table card square', () => {
+		const title = rules.find((rule) => rule.selector.endsWith('.cn-page-header .cn-page-header__title'))
+		expect(title.body).toContain('font-size: 30px !important')
+		expect(title.body).toContain('color: var(--nldesign-color-primary) !important')
+		const card = rules.find((rule) => rule.selector.endsWith('.cn-index-page__main--table'))
+		expect(card.body).toContain('border-radius: 0 !important')
+		for (const rule of [title, card]) {
+			expect(rule.body, rule.selector).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(/i)
+		}
+	})
+
+	it('draws the case page head without the list pager, as the board', () => {
+		const pager = rules.find((rule) => rule.selector.endsWith('.cn-detail-page .cn-detail-page__list-nav'))
+		expect(pager.selector).toContain(':is(#content, #content-vue)')
+		expect(pager.body).toContain('display: none !important')
+	})
+
+	it('draws every container square and leaves the control radius alone', () => {
+		const look = rules.find((rule) => rule.selector.includes(':is(#content, #content-vue) .cn-look-board,'))
+		expect(look.body).toContain('--cn-board-card-radius: 0px')
+		expect(look.body).toContain('--cn-tab-radius: 0px')
+		const containers = rules.find((rule) => rule.selector.includes('.cn-next-step-card--board'))
+		expect(containers.selector).toContain('.cn-tabs--board .cn-tabs__content')
+		expect(containers.body).toContain('border-radius: 0 !important')
+		for (const rule of rules) {
+			expect(rule.body, rule.selector).not.toMatch(/--border-radius-element\s*:|--cn-board-control-radius\s*:/)
+		}
+	})
+
+	it('paints the bell and contacts icons in lintblauw on the icon itself', () => {
+		const icons = rules.find((rule) => rule.selector.endsWith('#header :is(.notifications-button__icon, .contactsmenu__trigger-icon)'))
+		expect(icons.body).toContain('color: var(--nldesign-color-primary) !important')
+	})
+
+	it('draws the case page head as a square hairline card with a 30px lintblauw title', () => {
+		const head = rules.find((rule) => rule.selector.endsWith('.cn-look-board .cn-detail-page__header--board'))
+		expect(head.body).toContain('border: 1px solid var(--rijkshuisstijl-color-cool-grey-300)')
+		expect(head.body).toContain('border-radius: 0')
+		const title = rules.find((rule) => rule.selector.endsWith('.cn-detail-page__header--board .cn-detail-page__title'))
+		expect(title.body).toContain('font-size: 30px !important')
+		expect(title.body).toContain('color: var(--nldesign-color-primary) !important')
+		for (const rule of [head, title]) {
+			expect(rule.body, rule.selector).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(/i)
+		}
+	})
+
+	it('draws the case page on the cool-grey 50 ground, a 360px side column and a hairline under each card title', () => {
+		const ground = rules.find((rule) => rule.selector.includes(':has(.cn-look-board.cn-detail-page)'))
+		expect(ground.body).toContain('var(--rijkshuisstijl-color-cool-grey-50)')
+		// Three ids, over the shared main-background rule's two (`:is(#content, #content-vue) #app-content-vue`).
+		expect(ground.selector).toBe(':root :is(#content, #content-vue) #app-content-vue:not(#x):has(.cn-look-board.cn-detail-page)')
+		const side = rules.find((rule) => rule.selector.endsWith('.cn-detail-page--with-side > .cn-detail-page__side'))
+		expect(side.body).toContain('flex: 0 0 360px')
+		const head = rules.find((rule) => rule.selector.endsWith('.cn-detail-page__catalog-card > .cn-widget-wrapper__header'))
+		expect(head.body).toContain('border-bottom: 1px solid var(--rijkshuisstijl-color-cool-grey-300)')
+		for (const rule of [ground, side, head]) {
+			expect(rule.body, rule.selector).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(/i)
+		}
+	})
+
+	it('rules the start page lists, writes the link card labels 16px and frames the news cards with one hairline', () => {
+		const rows = rules.find((rule) => rule.selector.includes('.attention-widget--list .attention-widget__item') && rule.selector.includes('.calendar-widget__agenda-row'))
+		expect(rows.body).toContain('border-top: 1px solid var(--rijkshuisstijl-color-cool-grey-300)')
+		const label = rules.find((rule) => rule.selector.endsWith('.cn-links-widget__link--text-card) .cn-links-widget__label'))
+		expect(label.body).toContain('font-size: 16px !important')
+		expect(label.body).toContain('font-weight: 600 !important')
+		const news = rules.find((rule) => rule.selector.endsWith('#launchpad-app .announcements-widget__card'))
+		expect(news.body).toContain('border-bottom-width: 1px !important')
+		const chip = rules.find((rule) => rule.selector.endsWith('.announcements-widget__card-chip'))
+		expect(chip.body).toContain('border-radius: 0 !important')
+		const team = rules.find((rule) => rule.selector.includes(':has(.cn-people-widget--avatars)'))
+		expect(team.body).toContain('font-size: 16px !important')
+		for (const rule of [rows, label, news, chip, team]) {
+			expect(rule.body, rule.selector).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(/i)
+		}
 	})
 
 	it('has notes on its reference page', () => {

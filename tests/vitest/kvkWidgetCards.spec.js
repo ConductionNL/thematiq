@@ -32,9 +32,11 @@ const declsFor = (css, needle) => {
 
 describe('kvk widget cards', () => {
 	const kvk = read('css/token-overrides/kvk.css')
+	// The dashboard card; a record page's cards (`.cn-detail-page ...`) close on
+	// the hairline instead and have their own rule (kvkDetailHeaderCard.spec.js).
 	const card = declsFor(
 		kvk,
-		'.cn-widget-wrapper:not(.cn-widget-wrapper--chromeless)',
+		/^(?![\s\S]*\.cn-detail-page)[\s\S]*\.cn-widget-wrapper:not\(\.cn-widget-wrapper--chromeless\)/,
 	)
 
 	it('draws a square flat card with a 4px highlight line on top', () => {

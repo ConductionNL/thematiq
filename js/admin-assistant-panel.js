@@ -15,6 +15,9 @@
 	var foot = document.querySelector('.thematiq-assistant-panel__sample-foot')
 	var toggle = document.getElementById('nldesign-assistant-mark-enabled')
 	var feedback = document.getElementById('nldesign-assistant-mark-feedback')
+	// Whether the mark is on as saved: the header says what users see, not what
+	// the checkbox says before a save (or after a refused one).
+	var saved = toggle !== null && toggle.checked === true
 
 	/**
 	 * A translated string of the app.
@@ -27,18 +30,19 @@
 	}
 
 	/**
-	 * The header line: whether the mark is on.
+	 * The header line: whether the saved mark is on.
 	 *
 	 * @return {string} The line.
 	 */
 	function line() {
-		return toggle !== null && toggle.checked === true
+		return saved === true
 			? tr('On, users see the approved mark')
 			: tr('Off, users see no mark')
 	}
 
 	/**
-	 * Copy the preview into the sample panel's footer.
+	 * Copy the mark in the preview into the sample panel's footer; a note that
+	 * there is no mark stays in the preview, the footer then stays empty.
 	 *
 	 * @return {void}
 	 */
@@ -48,9 +52,12 @@
 		}
 		foot.replaceChildren.apply(
 			foot,
-			Array.prototype.map.call(preview.childNodes, function (node) {
-				return node.cloneNode(true)
-			}),
+			Array.prototype.map.call(
+				preview.querySelectorAll('.nldesign-assistant-mark-sample'),
+				function (node) {
+					return node.cloneNode(true)
+				},
+			),
 		)
 	}
 
@@ -76,13 +83,8 @@
 
 	if (typeof MutationObserver === 'function') {
 		if (preview !== null) {
-			// js/admin-assistant-mark.js fills the preview once it has loaded the saved
-			// mark, which also sets the switch: the header line follows it then, not
-			// only on a change by hand (it said "Off" for a mark that was on).
-			new MutationObserver(function () {
-				mirror()
-				sayInHeader()
-			}).observe(preview, {
+			// js/admin-assistant-mark.js redraws the preview from the form, saved or not.
+			new MutationObserver(mirror).observe(preview, {
 				childList: true,
 				subtree: true,
 				characterData: true,
@@ -104,9 +106,11 @@
 			})
 		}
 	}
-	if (toggle !== null) {
-		toggle.addEventListener('change', sayInHeader)
-	}
+	// js/admin-assistant-mark.js says what is saved once it has loaded or saved the mark.
+	document.addEventListener('thematiq:assistant-mark', function (event) {
+		saved = event.detail !== null && event.detail.enabled === true
+		sayInHeader()
+	})
 
 	if (window.ThematiqPanels !== undefined) {
 		window.ThematiqPanels.register('assistant', {

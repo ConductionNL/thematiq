@@ -1,8 +1,9 @@
 /**
- * Header style "workplace": the Quick add button in the top bar, before the
- * bell, on every page, as the apps menu button is (boards MlInbox, ClWeek,
- * TbBoard, AppMenuQuickActions). No app gets a button of its own. A 44px round
- * button with a plus opens a menu of what the person can create.
+ * Header style "workplace": the Quick add button in the top bar, directly
+ * after the search field (before the bell in a bar without one), on every
+ * page, as the apps menu button is (boards MlInbox, ClWeek, TbBoard,
+ * AppMenuQuickActions). No app gets a button of its own. A 44px round button
+ * with a plus opens a menu of what the person can create.
  *
  * The menu lists the apps menu's own Create actions
  * (`window.thematiqCreateActions`, shared by js/app-menu.js), so both list
@@ -37,6 +38,7 @@
  * @spec openspec/specs/workplace-layout/spec.md
  * @spec openspec/specs/workplace-quick-add/spec.md#requirement-every-page-shows-the-create-button-in-the-bar-req-tqqa-003
  * @spec openspec/changes/header-create-items/specs/workplace-quick-add/spec.md
+ * @spec openspec/specs/workplace-quick-add/spec.md#requirement-the-create-button-stands-directly-right-of-the-search
  */
 ;(function thematiqHeaderCreateInit() {
 	var BLOCK = 'thematiq-quick-add'
@@ -45,6 +47,9 @@
 	var LABELLED = '--thematiq-quick-add-labelled'
 	var OWN_ONLY = '--thematiq-quick-add-own-only'
 	var APP_CREATE = '#app-navigation-vue .app-navigation-new'
+	// Nextcloud's search: the mounted menu, or the placeholder it replaces.
+	// In the end of the bar up to Nextcloud 34, in `.header-center` from 35.
+	var SEARCH = ':is(.unified-search-menu, #unified-search)'
 
 	if (document.readyState === 'loading') {
 		document.addEventListener('DOMContentLoaded', thematiqHeaderCreateMain)
@@ -271,9 +276,21 @@
 	}
 
 	/**
-	 * Draw the button before the bell on every page, once the apps menu has
-	 * shared its Create actions with the Create button on, and keep it in the
-	 * bar.
+	 * Whether the button no longer stands directly after the bar's search.
+	 *
+	 * @param {HTMLElement} wrap The button's wrapper.
+	 * @return {boolean} True when a search is in the bar and the button does not follow it.
+	 * @spec openspec/specs/workplace-quick-add/spec.md#requirement-the-create-button-stands-directly-right-of-the-search
+	 */
+	function misplaced(wrap) {
+		var search = document.querySelector('#header ' + SEARCH)
+		return search !== null && search.nextElementSibling !== wrap
+	}
+
+	/**
+	 * Draw the button directly after the bar's search on every page (before
+	 * the bell in a bar without one), once the apps menu has shared its
+	 * Create actions with the Create button on, and keep it there.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md
 	 * @spec openspec/specs/workplace-quick-add/spec.md#requirement-every-page-shows-the-create-button-in-the-bar-req-tqqa-003
@@ -308,6 +325,13 @@
 				wrap.hidden = hide
 				wrap.style.display = hide ? 'none' : ''
 			}
+			var search = document.querySelector('#header ' + SEARCH)
+			if (search !== null && search.parentNode !== null) {
+				if (search.nextElementSibling !== wrap) {
+					search.parentNode.insertBefore(wrap, search.nextElementSibling)
+				}
+				return
+			}
 			var end = document.querySelector('#header .header-end')
 			if (end === null || end.contains(wrap)) {
 				return
@@ -323,7 +347,7 @@
 			var header = document.getElementById('header')
 			if (header !== null) {
 				new MutationObserver(function () {
-					if (wrap !== null && !document.contains(wrap)) {
+					if (wrap !== null && (!document.contains(wrap) || misplaced(wrap))) {
 						place()
 					}
 				}).observe(header, { childList: true, subtree: true })

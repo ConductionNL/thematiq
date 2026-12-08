@@ -16,14 +16,25 @@
 	}
 
 	/**
-	 * Draw the mark as the assistant panel shows it.
+	 * Draw the mark as the assistant panel shows it. With the mark off, or on
+	 * without a name, say so instead of leaving the preview empty.
 	 *
 	 * @param {HTMLElement} preview The preview element.
-	 * @param {object} mark The mark from the server.
+	 * @param {object} mark The mark: `{enabled, label, logo}`.
 	 */
 	function renderPreview(preview, mark) {
 		preview.textContent = ''
-		if (!mark || mark.enabled !== true) {
+		if (!mark || mark.enabled !== true || !mark.label) {
+			var none = document.createElement('p')
+			none.className = 'thematiq-panel__fact-hint nldesign-assistant-mark-none'
+			none.textContent =
+				mark && mark.enabled === true
+					? t(
+							'thematiq',
+							'Enter the organisation name before you turn on the approved mark.',
+						)
+					: t('thematiq', 'Off, users see no mark')
+			preview.appendChild(none)
 			return
 		}
 		var figure = document.createElement('p')
@@ -35,10 +46,68 @@
 			img.height = 24
 			img.style.verticalAlign = 'middle'
 			img.style.marginInlineEnd = '0.5em'
+			img.addEventListener('error', function () {
+				img.remove()
+			})
 			figure.appendChild(img)
 		}
 		figure.appendChild(document.createTextNode(mark.label))
 		preview.appendChild(figure)
+	}
+
+	/**
+	 * The mark the form describes, before it is saved: an empty field takes its
+	 * default (the placeholder), as the server does.
+	 *
+	 * @param {HTMLInputElement} toggle The checkbox.
+	 * @param {HTMLInputElement} name The organisation field.
+	 * @param {HTMLInputElement} logo The logo field.
+	 * @return {object} The mark: `{enabled, label, logo}`.
+	 */
+	function draft(toggle, name, logo) {
+		if (toggle.checked !== true) {
+			return { enabled: false }
+		}
+		var organisation = name.value.trim() || (name.placeholder || '').trim()
+		if (organisation === '') {
+			return { enabled: true, label: '' }
+		}
+		var url = logo.value.trim() || (logo.placeholder || '').trim()
+		// A replacer function, so a `$&` in the name stays as typed.
+		var named = function (text) {
+			return text.replace('%s', function () {
+				return organisation
+			})
+		}
+		return {
+			enabled: true,
+			label: named(t('thematiq', 'Approved by %s')),
+			logo: usableLogo(url)
+				? { url: url, alt: named(t('thematiq', '%s logo')) }
+				: null,
+		}
+	}
+
+	/**
+	 * Whether a logo address is worth loading: what the server accepts (a path
+	 * on this server or https), and for https a complete host, not half typed.
+	 *
+	 * @param {string} url The address.
+	 * @return {boolean} Whether to load it.
+	 */
+	function usableLogo(url) {
+		if (url.charAt(0) === '/') {
+			return url.charAt(1) !== '/'
+		}
+		try {
+			var parsed = new URL(url)
+			return (
+				parsed.protocol === 'https:'
+				&& /\.[a-z0-9-]+$/i.test(parsed.hostname)
+			)
+		} catch (e) {
+			return false
+		}
 	}
 
 	/**
@@ -72,14 +141,51 @@
 			return undefined
 		}
 		var url = OC.generateUrl('/apps/thematiq/settings/assistant-mark')
+		var typing = null
+		var drawn = null
 
+		/**
+		 * Fill the form with what the server saved, and tell the panel's header.
+		 *
+		 * @param {object} settings The saved settings.
+		 */
 		function fill(settings) {
 			toggle.checked = settings.enabled === true
 			name.value = settings.organisation || ''
 			name.placeholder = settings.organisationDefault || ''
 			logo.value = settings.logo || ''
 			logo.placeholder = settings.logoDefault || ''
+			document.dispatchEvent(
+				new CustomEvent('thematiq:assistant-mark', {
+					detail: { enabled: settings.enabled === true },
+				}),
+			)
 		}
+
+		/**
+		 * Preview what the form says, saved or not. The preview is a live region,
+		 * so an unchanged mark is not drawn (and announced) again.
+		 */
+		function redraw() {
+			clearTimeout(typing)
+			var mark = draft(toggle, name, logo)
+			var key = JSON.stringify(mark)
+			if (preview === null || key === drawn) {
+				return
+			}
+			drawn = key
+			renderPreview(preview, mark)
+		}
+
+		toggle.addEventListener('change', redraw)
+		// Let the typing settle before the preview changes.
+		;[name, logo].forEach(function (field) {
+			field.addEventListener('input', function () {
+				clearTimeout(typing)
+				typing = setTimeout(redraw, 300)
+			})
+			field.addEventListener('change', redraw)
+		})
 
 		saveBtn.addEventListener('click', function () {
 			feedback.textContent = ''
@@ -111,11 +217,12 @@
 							)
 						if (result.body.error) {
 							toggle.checked = false
+							redraw()
 						}
 						return
 					}
 					fill(result.body)
-					renderPreview(preview, result.body.preview)
+					redraw()
 					feedback.textContent = t(
 						'thematiq',
 						'AI assistant settings saved.',
@@ -138,15 +245,7 @@
 			})
 			.then(function (settings) {
 				fill(settings)
-				return fetch(OC.generateUrl('/apps/thematiq/api/assistant-mark'), {
-					headers: { requesttoken: OC.requestToken },
-				})
-			})
-			.then(function (res) {
-				return res.json()
-			})
-			.then(function (mark) {
-				renderPreview(preview, mark)
+				redraw()
 			})
 			.catch(function (err) {
 				console.error('Error loading the AI assistant settings:', err)

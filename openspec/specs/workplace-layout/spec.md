@@ -980,22 +980,461 @@ icon once, 18px, `aria-hidden`, before the button's words. Without the key the b
 
 ### Requirement: A token set may give an app its own icon in the apps menu
 An `app_menu` block (the set's manifest entry or the administrator's `app_menu_config`) MAY carry `app_icons`, a map
-of app id to `{path, stroke?}`: `path` 24px SVG path data, `stroke` a width from 0.5 to 4. The override MUST win app
-by app and MUST NOT drop the set's icon of an app it does not name. An entry with an invalid app id or with anything
-but SVG path data in `path` MUST be dropped; a stroke out of range MUST be left out. A kept icon MUST replace the app's
-own icon on its tile in the apps menu and on its pin in the top bar, drawn as an outline at the stroke width or filled
-without one, in the colour the set gives that icon. Without `app_icons` every app MUST keep its own icon.
+of app id, or of external app key `external-<id>`, to `{path, stroke?}`: `path` 24px SVG path data, `stroke` a width
+from 0.5 to 4. The override MUST win app by app and MUST NOT drop the set's icon of an app it does not name. An entry
+with an invalid key or with anything but SVG path data in `path` MUST be dropped; a stroke out of range MUST be left
+out. A kept icon MUST replace the app's own icon on its tile in the apps menu and on its pin in the top bar, drawn as
+an outline at the stroke width or filled without one, in the colour the set gives that icon. Without `app_icons` every
+app MUST keep its own icon.
 
-#### Scenario: KvK draws the board's outline glyphs
+#### Scenario: KvK draws the board's outline glyphs for its external systems
 @e2e exclude Pure service and script logic: PHPUnit tests/Unit/Service/AppMenuServiceTest.php and Vitest tests/vitest/appMenuAppIcons.spec.js
-- GIVEN the token set `kvk`, whose `app_icons` give files the board's folder path at stroke 1.6
-- AND an `app_menu_config` that replaces `groups`
+- GIVEN the token set `kvk`, whose `app_icons` give `external-ubo-register` the board's two-person outline at 1.6
+- AND an external app `ubo-register` with the library icon `key`
 - WHEN the apps menu opens
-- THEN the Files tile MUST mask an outlined folder of 1.6px
-- AND an app without a configured icon MUST keep its own
+- THEN the UBO-register tile MUST draw the outline at stroke 1.6, not the key
+- AND an external app without a configured glyph MUST keep its own icon
 
-#### Scenario: Only path data is kept
+### Requirement: The selected navigation entry may be drawn as a rail
+`navigation_active_style` MUST also accept `rail`. With `rail` resolved, the page MUST load
+`navigation-active-rail` after `navigation-width` and MUST NOT load `navigation-active-soft`. The stylesheet MUST
+draw the selected entry on the primary's light tint with a straight inset rail in the primary on its inline start,
+`--thematiq-navigation-rail-width` wide (2px when unset), square corners and a 700 label in the primary, and MUST
+write no colour literal.
+
+#### Scenario: The rail is a value of the option
+@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/LayoutOptionValuesTest.php
+- GIVEN the option `navigation_active_style`
+- WHEN the value `rail` is checked
+- THEN it MUST be accepted
+- AND `header_style` MUST NOT accept it
+
+#### Scenario: La Frankendesk names the rail
+@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/LayoutOptionsServiceTest.php reads the shipped manifest
+- GIVEN no stored choice and the active set `frankendesk`
+- WHEN the stylesheets are resolved
+- THEN they MUST be `workplace-layout`, `header-workplace`, `header-hairline`, `navigation-width`, `navigation-active-rail` and `page-watermark`, in that order
+
+#### Scenario: Other sets keep their entry
+@e2e exclude Static manifest check: tests/vitest/layoutOptions.spec.js
+- GIVEN the shipped sets other than `frankendesk`
+- WHEN their layout blocks are read
+- THEN none MUST name `rail`
+
+### Requirement: A Set May Show The Number Of Unread Notifications On The Bell
+With the workplace header, a token set that sets `--thematiq-bell-count: 1` MUST show the number of the
+signed-in person's unread notifications on the bell; every other set MUST keep the plain dot and the
+page MUST NOT ask the notifications API for it.
+
+#### Scenario: KVK with three unread notifications
+- GIVEN the kvk set and a person with three unread notifications
+- WHEN any page is drawn
+- THEN the bell's button MUST carry `data-thematiq-bell-count="3"`
+- AND the badge MUST show "3" in 11px bold white figures on the unread red, at least 18px wide
+
+#### Scenario: More than 99
+- GIVEN 120 unread notifications
+- THEN the badge MUST show "99+"
+
+#### Scenario: Another set
+- GIVEN the zuiddrecht set
+- WHEN any page is drawn
+- THEN no request for the number MUST be made and the bell MUST keep its dot
+
+#### Scenario: The dot goes
+- GIVEN the badge shows a number
+- WHEN the notifications app drops its dot (everything read)
+- THEN the number MUST be removed
+
+### Requirement: The Unread Mark On The Bell Is Red In Every House Style
+While the signed-in person has an unread notification, the mark on the header's bell (the dot, or
+the count where a set shows one) MUST be filled with `--thematiq-bell-unread`, which MUST default to
+the set's error red (`--nldesign-color-error`), and a count's figures MUST use
+`--thematiq-bell-unread-text`, defaulting to the error button's label colour. A set MAY name another
+red for the token; no set MUST paint the mark in its accent or badge colour.
+
+#### Scenario: A set without a count
+- GIVEN the vaartveld set and a person with an unread notification
+- WHEN any page is drawn
+- THEN Nextcloud's dot on the bell MUST be filled with #B30000
+
+#### Scenario: A set with a count
+- GIVEN the kvk set and a person with two unread notifications
+- WHEN any page is drawn
+- THEN the badge MUST show "2" in white on #d70d0d
+
+### Requirement: A grouped app without a navigation entry may link a tile of its own
+An app of `app_menu.groups` MAY carry `href`, a path on this server (a leading slash; letters, digits, `_`, `-`, `.`
+and `/`; no `//` and no `..`). Any other `href` MUST be dropped. When Nextcloud draws no tile for the app id, the apps
+menu MUST add one tile linking to `href`, named by the app's `title` (else its id), with its description, configured
+glyph and place in the groups. An app Nextcloud draws a tile for MUST NOT get a second one. Without `href` the menu
+MUST add nothing.
+
+#### Scenario: KvK shows Thema
+@e2e exclude Pure service and script logic: PHPUnit tests/Unit/Service/AppMenuServiceTest.php and Vitest tests/vitest/appMenuAppIcons.spec.js
+- GIVEN the kvk set, whose groups give thematiq the href `/index.php/settings/user/theming` and the title Thema
+- AND thematiq has no navigation entry
+- WHEN the apps menu opens
+- THEN a Thema tile MUST link to `/index.php/settings/user/theming` with the thematiq glyph
+
+#### Scenario: Only a local path is kept
 @e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuServiceTest.php
-- GIVEN `app_icons` with an id `Bad-Id`, a path `<script>` and a stroke of 9
+- GIVEN group apps with the hrefs `https://example.org/`, `//example.org/` and `/index.php/../x`
 - WHEN the menu is resolved
-- THEN the first two MUST be dropped and the third MUST be kept without its stroke
+- THEN none of them MUST carry an href
+
+### Requirement: A token set may shape the apps menu's sections and footer
+A token set's `app_menu` block, and the administrator's `app_menu_config`, MAY carry `external_title`,
+`settings_label` and `count` (texts by the login copy's rules), `hint_place` (only "title" acts) and `external_open`
+(a JSON boolean; any other value MUST be ignored). Without them the apps menu MUST be drawn as before. With
+`external_open` true, the external apps MUST NOT fold, MUST follow the apps under the section heading, and the fold
+MUST count the apps only. `external_title` MUST replace the heading's text. With `hint_place` "title" the drag hint
+(the block's `hint`, else the built-in one) MUST sit beside the title, the keyboard hint MUST stay available to
+assistive technology only, and the footer MUST NOT show the hints. `settings_label` MUST replace the footer's menu
+settings label. `count` MUST be shown at the footer's end with `{apps}` and `{systems}` filled with the shown apps and
+external apps, and MUST follow a change of the shown entries.
+
+#### Scenario: The KVK set ships the board's menu
+@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuServiceTest.php reads the shipped manifest
+- GIVEN the token set `kvk` and a Dutch request
+- WHEN the menu is resolved
+- THEN `externalTitle` MUST be "KVK-systemen", `externalOpen` true, `hintPlace` "title", `settingsLabel` "Appmenu
+  instellen" and `count` "{apps} apps, {systems} systemen"
+- AND the first group MUST list launchpad first and dossiq described as "zaken Handelsregister"
+
+#### Scenario: A switch that is not a boolean is ignored
+@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuServiceTest.php
+- GIVEN an override with `external_open` "yes"
+- WHEN the menu is resolved
+- THEN `externalOpen` MUST NOT be returned
+
+#### Scenario: The external apps stay open with a count
+@e2e exclude Covered by vitest tests/vitest/appMenuBoardOptions.spec.js
+- GIVEN the open menu with eleven apps, four external apps, `externalOpen`, `externalTitle` "KVK-systemen" and `count`
+  "{apps} apps, {systems} systemen"
+- WHEN it is arranged
+- THEN no external app MUST be folded, the heading MUST read "KVK-systemen" and the footer MUST end with
+  "11 apps, 4 systemen"
+
+#### Scenario: Zuiddrecht's menu is unchanged
+@e2e exclude Covered by vitest tests/vitest/appMenuBoardOptions.spec.js
+- GIVEN a menu without the keys
+- WHEN it is arranged
+- THEN the external apps MUST fold behind the toggle, the hints MUST be in the footer and no count MUST be drawn
+
+### Requirement: The KVK Chrome Keeps Its Board Colours Against Stronger Rules
+With the kvk set, the header's written create button MUST draw its label white, and the app
+navigation MUST draw a 1px rule on its end, a 500 create label and 4px footer rows.
+
+#### Scenario: Dossiq's work queue
+- GIVEN the kvk set
+- WHEN the work queue is drawn at 1440px
+- THEN "Nieuwe zaak" in the bar MUST be white on magenta
+- AND the navigation box MUST have a 1px end border
+
+### Requirement: The Search Field Never Lies Under A Written Create Button
+With a written create button in the workplace bar, the search field MUST stay in the flow of the
+bar's end, so the button and the field never overlap.
+
+#### Scenario: The KVK bar at 1440px
+- GIVEN the kvk set (a written create button) and no pinned apps
+- WHEN an app page is drawn at 1440px
+- THEN the search field's box MUST NOT intersect the create button's box
+
+#### Scenario: A set with the round plus
+- GIVEN the zuiddrecht set
+- WHEN an app page is drawn at 1440px
+- THEN the search field MUST stay centred in the bar as before
+
+### Requirement: The Search Field Fills The Bar Without A Create Button
+On a page without a create button of its own, with titled pinned apps, the kvk set's search field
+MUST fill the room between the last pin and the bell, up to 420px, as the board's flex field does.
+
+#### Scenario: The KVK start page at 1440px
+- GIVEN the kvk set, titled pins and no create button (the start page)
+- WHEN the page is drawn at 1440px for a user with a short name
+- THEN the search field MUST start 16px after the last pin and end 16px before the bell
+
+### Requirement: The KVK Set Carries The Copy Of Its Sign-in Board
+The kvk token set MUST carry a `login` block with the words board kvk/SignIn writes, in Dutch and
+English: the title, the intro line, the SSO label, the divider, the field and remember labels, the
+submit, reset and device labels and the footer line.
+
+#### Scenario: The Dutch copy resolves from the set
+- GIVEN the kvk set's `login` block from `token-sets.json`
+- WHEN the login copy is resolved for `nl`
+- THEN the title MUST be "Inloggen op de werkplek"
+- AND the SSO label MUST be "Inloggen met je KVK-account"
+- AND the footer MUST be "KVK · werkplek op Nextcloud"
+
+### Requirement: The KVK Navigation Column Follows kvk/Sidebar
+With the kvk set, the app navigation MUST draw its column as board kvk/Sidebar: 20px top and 14px
+side padding, 42px square entries 10px in from the column, and every count orange with dark figures.
+
+#### Scenario: Dossiq's work queue
+- GIVEN the kvk set and Dossiq's navigation in nextcloud-vue's board look
+- WHEN the work queue is drawn at 1440px
+- THEN the create button MUST start 14px from the column's edge and 20px from its top
+- AND "Mijn werk" and "Werkvoorraad" MUST show their counts on the set's badge colour
+
+### Requirement: The Login Panel's Feature Block May Have Its Own Corner
+The login aside's feature block MUST read `--thematiq-login-feature-radius` first, then
+`--thematiq-login-aside-radius`, then `--border-radius-container`.
+
+#### Scenario: KVK's panel
+- GIVEN the kvk set (panel radius 0, feature radius 8px)
+- WHEN the login page is drawn at 1440px
+- THEN the figure cards MUST be square and the Werkplek block MUST have an 8px corner
+
+### Requirement: The Login Panel Starts Under The Band On Its Own Ground
+The login aside MUST start `--thematiq-login-band-height` (default 0) below the window top and MUST
+carry `--thematiq-login-aside-ground` (default `--color-primary-element-light`) as its background
+colour under its gradient.
+
+#### Scenario: A set with a 6px band
+- GIVEN a set that sets `--thematiq-login-band-height` to 6px
+- WHEN the login page is drawn at 1440px with an aside
+- THEN the aside MUST start at y=6
+- AND a set that sets nothing MUST keep the aside at y=0
+
+### Requirement: The Login Panel May Show A Named Watermark
+Without a shipped `<set>-emblem-grey.svg`, the panel's watermark MUST read
+`--thematiq-login-aside-watermark`, centred in its square.
+
+#### Scenario: The theming logo as the watermark
+- GIVEN a set that names `var(--image-logo)` as the panel watermark
+- WHEN the login page is drawn with an aside
+- THEN the logo MUST be drawn centred in the 520px square at the set's watermark opacity
+
+### Requirement: The Device Login Sits In The Footer Of The Two-column Page
+With an aside, the login page MUST show the device login as a link at the top of the footer that
+presses Nextcloud's device login button, and MUST hide that button in the card. Without an aside
+the card's button MUST stay and the footer link MUST NOT show.
+
+#### Scenario: Pressing the footer link
+- GIVEN a login card with a device login
+- WHEN the reader presses "Inloggen met een apparaat" in the footer
+- THEN Nextcloud's device login button MUST be pressed
+
+### Requirement: A Footer Link Without A Hint Closes The Footer Line
+When the login copy has a footer line and a footer link but no footer hint, the link MUST follow the
+footer line after " · ", in the same paragraph.
+
+#### Scenario: KVK's footer
+- GIVEN footer "KVK · werkplek op Nextcloud" and link "Storing en onderhoud" to `/status.php`
+- WHEN the login page is drawn
+- THEN the footer line MUST read "KVK · werkplek op Nextcloud · Storing en onderhoud"
+
+### Requirement: A Set May Untick Remember Me By Default
+The login copy key `remember_default` MUST accept only `on` and `off`. With `off`, the login page
+MUST untick Remember me once when the form first shows it ticked, and MUST NOT untick it again.
+
+#### Scenario: KVK's form
+- GIVEN the kvk set with `remember_default: off`
+- WHEN the login form is shown
+- THEN Remember me MUST be unticked
+- AND a reader who ticks it MUST keep it ticked
+
+### Requirement: A Login Block May Carry An Aside Drawn Beside The Form
+A token set's `login` block (or the administrator's override) MAY carry `aside` with `figures` (a
+list of `{label, value, caption}`) and `feature` (`{eyebrow, title, text}`). With an aside, the light
+workplace MUST draw the login page in two columns from 1024px wide: the form in a start-aligned
+column without a card, the aside filling the rest of the window. Below 1024px the aside MUST NOT be
+drawn. Every value MUST be written as text.
+
+#### Scenario: The aside resolves in the page's language
+- GIVEN a `login` block with two figures, one without a value, and a feature with a title
+- WHEN the copy is resolved for `en`
+- THEN `aside.figures` MUST hold only the figure with a value, in English
+- AND `aside.feature` MUST hold the English title
+
+#### Scenario: The page is drawn in two columns
+- GIVEN the resolved copy has an aside
+- WHEN the login page loads with the light workplace
+- THEN an `aside.thematiq-login-aside` MUST be the last child of the body, drawn once
+- AND the body MUST carry `data-thematiq-login-aside`
+
+#### Scenario: No aside, no change
+- GIVEN the resolved copy has no aside, or one with neither a figure value nor a feature title
+- WHEN the login page loads
+- THEN no aside MUST be drawn and the body MUST NOT carry `data-thematiq-login-aside`
+
+### Requirement: A Page Address May Word The Search Field
+A key of `search_placeholders` that starts with `/` MUST name the start of a page address. On a page whose address
+(without the web root and `/index.php`) starts with such a key, the search field MUST show that key's words, the
+longest matching key first, over the app's words. Without a matching key the app's words MUST stay.
+
+#### Scenario: KVK dashboard
+- GIVEN `search_placeholders` `{"launchpad": "Zoek op het intranet", "/apps/launchpad/dashboards/": "Zoek in alle apps"}`
+- WHEN /index.php/apps/launchpad/dashboards/<id> is drawn, or LaunchPad moves there without a reload
+- THEN the search field MUST read "Zoek in alle apps"
+- AND on /apps/launchpad/start it MUST read "Zoek op het intranet"
+
+#### Scenario: A map without address keys
+- GIVEN a map with app ids and `*` only
+- WHEN any page is drawn
+- THEN the words MUST be the same as before this change
+
+### Requirement: A Named Page May Mark No Pinned App Current
+For a set that puts `--thematiq-pin-current-on-named-page: none` on the pin row, the open app's pin MUST NOT carry
+`aria-current` (nor its look) while the root element carries a non-empty `data-page-name`. Every other set MUST mark
+the open app's pin current as before.
+
+#### Scenario: KVK dashboard
+- GIVEN the kvk set, Intranet (launchpad) pinned, and LaunchPad showing a dashboard with `data-page-name="Dashboard"`
+- WHEN the bar is drawn or the attribute appears without a reload
+- THEN no pin MUST be current
+- AND when the attribute is removed the Intranet pin MUST be current again
+
+#### Scenario: Another set
+- GIVEN the zuiddrecht set and a dashboard with `data-page-name`
+- WHEN the bar is drawn
+- THEN the open app's pin MUST stay current
+
+### Requirement: The page watermark is not hidden by a ground inside the content panel
+While the page watermark is on, a set MAY draw the same mark on an opaque ground inside the content panel, reading
+`--thematiq-page-watermark-display`, which the page watermark sheet sets to `flex` and which is unset otherwise. The kvk
+set MUST draw it on a launchpad dashboard region with a look background, over that ground and under the cards.
+
+#### Scenario: the KCC page in the kvk set
+- GIVEN the kvk set with page_watermark on and the KCC dashboard with look background #efefef
+- WHEN it is drawn at 1440 by 1280
+- THEN the KVK wordmark shows at 6% bottom right over the grey ground, cropped by the window's edge, and the cards keep
+  their white background over it
+
+#### Scenario: page watermark off
+- GIVEN the kvk set with page_watermark switched off by an administrator
+- WHEN the KCC dashboard is drawn
+- THEN no watermark is drawn
+
+#### Scenario: another set
+- GIVEN the zuiddrecht set
+- WHEN any page is drawn
+- THEN nothing changes: the variable is not read by its sheets
+
+### Requirement: A Set May Draw A Watermark Behind The Content Of Every Page
+The layout option `page_watermark` (`1` or `0`) MUST default to `0`. A token set MAY declare it in
+its `layout` block; a stored administrator value MUST win over the set's. While it resolves to `1`,
+every page MUST load `css/page-watermark.css`; while it resolves to `0`, no page MUST load it.
+
+#### Scenario: A set that says nothing loads nothing
+- GIVEN a token set whose `layout` block has no `page_watermark`
+- WHEN the page's stylesheets are resolved
+- THEN `pageWatermark` MUST be false
+- AND the stylesheets MUST NOT contain `page-watermark`
+
+#### Scenario: A set switches it on
+- GIVEN a token set with `layout.page_watermark` `"1"`
+- WHEN the page's stylesheets are resolved
+- THEN `pageWatermark` MUST be true
+- AND the stylesheets MUST end with `page-watermark`
+
+### Requirement: The Page Watermark Sits Behind The Content
+The sheet MUST draw at most one decorative mark per signed-in page, fixed to the window, inside the
+content panel: over the panel's ground and under every element in it. It MUST read its image or
+text, size, insets, opacity and colour from `--thematiq-page-watermark-*` tokens, draw nothing when
+neither an image nor a text is named, expose no text to assistive technology, be hidden on paper,
+and be hidden in a dark theme unless `--thematiq-page-watermark-opacity-dark` is named. The login
+page MUST NOT draw it.
+
+#### Scenario: Cards keep their own background
+- GIVEN the option is on and a page shows a white card over the mark's area
+- WHEN the page is drawn
+- THEN the card MUST paint over the mark
+- AND the mark MUST show only on the panel's ground
+
+### Requirement: The pin fold follows the size of every pin
+The fold of the pinned apps in the workplace header MUST run again whenever the pin row or any pin
+changes size, so a pin that fits after a late change (a web font, a title) MUST NOT stay folded.
+
+#### Scenario: The web font loads after the first fold
+- GIVEN five pinned apps drawn in the fallback font, the last one folded because the row was too narrow
+- WHEN the web font loads and every pin narrows so all five fit
+- THEN the fold MUST run again, write the row's new width and unfold the last pin
+- AND the search field MUST take the room the row gave back
+
+#### Scenario: A settled bar
+- GIVEN a bar whose pins do not change size
+- WHEN nothing changes
+- THEN the fold MUST NOT change the row's width or any pin's folded state
+
+### Requirement: The Hairline Bar Lays Its Start And Search Out As Board Header
+With the header style `hairline`, the bar MUST draw the logo with its wordmark, the organisation over
+the app's name, then one divider, the apps button and the pinned apps by name; the search MUST be a
+field after the pins, 16px on and at most 420px wide, followed by the bell and the person.
+
+#### Scenario: La Frankendesk on Dossiq at 1440px
+- GIVEN the frankendesk set and Inês with five pinned apps, two unread notifications
+- WHEN the cases list is drawn
+- THEN no line MUST stand between the logo and the label, and one MUST stand right of the label
+- AND the apps button MUST be a 40px square before the first pin
+- AND the pins MUST show their names, 36px high, the open one on the light violet
+- AND the search MUST be a 40px field after the pins, at most 420px wide
+- AND the bell MUST show "2" in an 18px violet badge
+
+#### Scenario: Another set
+- GIVEN the zuiddrecht or kvk set
+- WHEN any page is drawn
+- THEN css/header-hairline.css MUST NOT be loaded and their bar MUST be unchanged
+
+### Requirement: A pinned app that fits stays in the bar
+
+The pin row MUST be at least as wide as the drawn widths of its pins and the gaps between them, fractions of a pixel
+included, so that a pin is folded only when the bar has no room for it.
+
+#### Scenario: Pins with fractional widths
+@e2e exclude Static file check: tests/vitest/appMenuPins.spec.js; the live check is the header pixel diff of board frankendesk-Header
+- GIVEN the workplace header style, a 1440px window and four pinned apps whose names draw fractional widths, the current one bold
+- WHEN the bar renders and has room for all four
+- THEN every pin MUST be shown, none MUST be hidden or inert
+
+### Requirement: The login copy may name the organisation beside the logo
+A token set's `login` block and the administrator's `login_copy` override MAY carry `brand_name` and
+`brand_tagline`, each one string or a map from a language code to a string. On a login page drawn by
+the light workplace, `js/login-copy.js` MUST draw them as text, once, in a caption
+(`.thematiq-login-brand`, the name in `__name`, the tagline in `__tagline`) appended to the guest
+header after its logo, and MUST mark the header `data-thematiq-login-brand`. Without either key it
+MUST draw nothing and set no attribute. The caption's colour MUST come from
+`--thematiq-login-brand-color`, the main text colour when unset.
+
+#### Scenario: A ministry names itself beside the lint
+@e2e exclude Static file check: Vitest tests/vitest/loginCopy.spec.js
+- GIVEN the copy `{brandName: "Ministerie van Voorbeeldzaken", brandTagline: "werkplek voor beleid en wetgeving"}`
+- WHEN the login page renders
+- THEN the guest header MUST hold the logo and one caption with the two lines as text
+- AND the header MUST carry `data-thematiq-login-brand`
+
+#### Scenario: No brand keys, no change
+@e2e exclude Static file check: Vitest tests/vitest/loginCopy.spec.js
+- GIVEN copy without `brandName` and `brandTagline`
+- WHEN the login page renders
+- THEN no caption MUST be drawn and the header MUST NOT carry `data-thematiq-login-brand`
+
+#### Scenario: The Rijkshuisstijl set carries the Rijk's words only
+@e2e exclude Static file check: PHPUnit LoginCopyServiceTest
+- GIVEN the `rijkshuisstijl` entry of token-sets.json
+- THEN its layout MUST be the light workplace and its `login` block MUST carry no `brand_name` and no `aside`
+- AND an override with `brand_name` MUST resolve as `brandName` beside the set's words
+
+#### Scenario: The SignIn board
+- GIVEN the ministry demo with the rijkshuisstijl set and its `login_copy` override
+- WHEN `/login` renders at 1440 wide
+- THEN the lint MUST hang from the top of the form column with the name and tagline beside it in lintblauw, the Dutch heading, the SSO button with its note, "of", the form, and the panel with two square figure cards and the blue Werkplek block on cool-grey 100
+
+### Requirement: The apps menu may carry its own title
+The `app_menu` block of a token set and the `app_menu_config` override MAY carry a text `title`
+(a string or a per-language map). When it is set, the apps menu panel MUST show it as its heading
+instead of "Apps"; when it is not set, the heading MUST stay "Apps". The override MUST win over
+the set's value.
+
+#### Scenario: A configured title names the panel
+@e2e exclude Unit level: Vitest tests/vitest/appMenuBoardOptions.spec.js and PHPUnit AppMenuServiceTest
+- GIVEN `app_menu_config` with `title` `{"nl": "Apps van de werkplek"}` and `hint_place` "title"
+- WHEN a Dutch reader opens the apps menu
+- THEN the panel's heading MUST read "Apps van de werkplek"
+- AND the hint MUST sit beside it
+
+#### Scenario: Without a title the panel keeps "Apps"
+@e2e exclude Unit level: Vitest tests/vitest/appMenuBoardOptions.spec.js
+- GIVEN no `title` in the set or the override
+- THEN the panel's heading MUST read "Apps"

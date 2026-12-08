@@ -1326,18 +1326,35 @@ html[data-thematiq-open-panel]
 	white-space: nowrap;
 }
 
+/* A long message pushes the button to a line of its own: it stays at the end. */
+#nldesign-settings
+	.thematiq-panel
+	.thematiq-css-panel__actions
+	> .thematiq-preview__spacer
+	~ .thematiq-css-panel__save {
+	margin-inline-start: auto;
+}
+
 #nldesign-settings .thematiq-panel .thematiq-css-panel__aside-card {
 	gap: 12px;
 	padding: 18px 20px;
 }
 
+/* A value that does not fit beside its label goes under it, right-aligned like
+   the others, so the label stays on one line. */
 #nldesign-settings .thematiq-panel .thematiq-css-panel__rules > div {
 	display: flex;
+	flex-wrap: wrap;
 	justify-content: space-between;
-	gap: 12px;
+	gap: 2px 12px;
 	padding: 7px 0;
 	border-top: 1px solid var(--color-background-dark);
 	font-size: 14px;
+}
+
+#nldesign-settings .thematiq-panel .thematiq-css-panel__rules > div > strong {
+	flex: 1 1 auto;
+	text-align: end;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-css-panel__rules span {
@@ -1389,7 +1406,16 @@ html[data-thematiq-open-panel]
 		Menlo,
 		monospace;
 	color: var(--nl-color-grey-text, var(--color-main-text));
-	overflow-wrap: anywhere;
+	/* A command breaks only at its spaces; a word wider than the card scrolls
+	   rather than splitting, so what is copied from the screen stays right. */
+	overflow-x: auto;
+	white-space: pre-wrap;
+}
+
+/* A command that scrolls takes focus, so a keyboard can scroll it (SC 2.1.1). */
+#nldesign-settings .thematiq-panel .thematiq-log-panel__code:focus-visible {
+	outline: 2px solid var(--color-primary-element);
+	outline-offset: 2px;
 }
 
 #nldesign-settings
@@ -1653,6 +1679,7 @@ html[data-thematiq-open-panel]
 		Menlo,
 		monospace;
 	color: var(--nl-color-grey-text, var(--color-main-text));
+	overflow-wrap: break-word;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-contrast-panel__value {
@@ -1691,6 +1718,53 @@ html[data-thematiq-open-panel]
 #nldesign-settings .thematiq-panel .thematiq-contrast-panel__table td:last-child,
 #nldesign-settings .thematiq-panel .thematiq-contrast-panel__table th:last-child {
 	text-align: end;
+}
+
+/* The contrast table fits its card, so the verdict is always in view: it drops
+   the log table's 920px minimum, and in a narrow card the headers, token names
+   and verdicts wrap and the cells come closer. */
+#nldesign-settings .thematiq-contrast-panel .nldesign-audit-scroll {
+	container-type: inline-size;
+}
+
+#nldesign-settings .thematiq-panel .thematiq-contrast-panel__table {
+	min-width: 0;
+}
+
+/* Nextcloud's server.css sets every table nowrap; these cells may wrap, at
+   spaces only (the pills keep their own nowrap until the card is narrow). */
+#nldesign-settings .thematiq-panel .thematiq-contrast-panel__table :is(th, td) {
+	white-space: normal;
+}
+
+@container (max-width: 800px) {
+	#nldesign-settings
+		.thematiq-panel
+		.thematiq-contrast-panel__table
+		:is(th, td):not(:first-child) {
+		padding-inline-start: 6px;
+	}
+
+	#nldesign-settings
+		.thematiq-panel
+		.thematiq-contrast-panel__table
+		:is(th, td):not(:last-child) {
+		padding-inline-end: 6px;
+	}
+
+	#nldesign-settings
+		.thematiq-panel
+		.thematiq-contrast-panel__table
+		.thematiq-contrast-panel__pill {
+		white-space: normal;
+	}
+
+	#nldesign-settings
+		.thematiq-panel
+		.thematiq-contrast-panel__table
+		.thematiq-column-head {
+		flex-wrap: wrap;
+	}
 }
 
 /* The status pill the Tq boards draw: 13px/600 on a tint, 3px 10px, the
@@ -2015,7 +2089,7 @@ html[data-thematiq-open-panel]
 }
 
 #nldesign-settings .thematiq-switches-panel .thematiq-panel__aside {
-	flex: 0 1 320px;
+	flex: 1 1 320px;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-switches-panel__form {
@@ -2180,7 +2254,12 @@ html[data-thematiq-open-panel]
 	);
 }
 
-#nldesign-settings .thematiq-panel .thematiq-switches-panel__table td:last-child,
+/* The empty state is one cell over every column, so also the last: it reads
+   from the start. */
+#nldesign-settings
+	.thematiq-panel
+	.thematiq-switches-panel__table
+	td:last-child:not([colspan]),
 #nldesign-settings .thematiq-panel .thematiq-switches-panel__table th:last-child {
 	text-align: end;
 }
@@ -2235,7 +2314,7 @@ html[data-thematiq-open-panel]
 }
 
 #nldesign-settings .thematiq-gallery-panel .thematiq-panel__aside {
-	flex: 0 1 320px;
+	flex: 1 1 320px;
 }
 
 #nldesign-settings .thematiq-panel #nldesign-gallery-status:empty {
@@ -2603,7 +2682,7 @@ html[data-thematiq-open-panel]
 }
 
 #nldesign-settings .thematiq-own-sets-panel .thematiq-panel__aside {
-	flex: 0 1 320px;
+	flex: 1 1 320px;
 }
 
 #nldesign-settings .thematiq-own-sets-panel .nldesign-create-tabs {
@@ -2969,7 +3048,7 @@ html[data-thematiq-open-panel]
 }
 
 #nldesign-settings .thematiq-groups-panel .thematiq-panel__aside {
-	flex: 0 1 320px;
+	flex: 1 1 320px;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-groups-panel__table {
@@ -3320,7 +3399,7 @@ html[data-thematiq-open-panel]
 }
 
 #nldesign-settings .thematiq-brands-panel .thematiq-panel__aside {
-	flex: 0 1 320px;
+	flex: 1 1 320px;
 }
 
 #nldesign-settings .thematiq-panel .nldesign-workspace-icons__row {
@@ -3643,13 +3722,41 @@ html[data-thematiq-open-panel]
 	color: var(--color-text-maxcontrast);
 }
 
+/* Without an image the row drops the preview column, so its text lines up
+   with the rest of the card. */
+#nldesign-settings .thematiq-panel .nldesign-workspace-icons__row:not(:has(img)) {
+	grid-template-columns: minmax(0, 1fr) auto;
+}
+
+#nldesign-settings
+	.thematiq-panel
+	.nldesign-workspace-icons__row:not(:has(img))
+	> label,
+#nldesign-settings
+	.thematiq-panel
+	.nldesign-workspace-icons__row:not(:has(img))
+	.settings-hint,
+#nldesign-settings
+	.thematiq-panel
+	.nldesign-workspace-icons__row:not(:has(img))
+	> .nldesign-workspace-icons__preview {
+	grid-column: 1;
+}
+
+#nldesign-settings
+	.thematiq-panel
+	.nldesign-workspace-icons__row:not(:has(img))
+	> button:only-of-type {
+	grid-column: 2;
+}
+
 /* Email and documents (TqEmailDocuments). */
 #nldesign-settings .thematiq-email-panel .thematiq-panel__main {
 	flex-basis: 640px;
 }
 
 #nldesign-settings .thematiq-email-panel .thematiq-panel__aside {
-	flex: 0 1 320px;
+	flex: 1 1 320px;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-email-panel__fields {
@@ -3915,7 +4022,7 @@ html[data-thematiq-open-panel]
 }
 
 #nldesign-settings .thematiq-own-tokens-panel .thematiq-panel__aside {
-	flex: 0 1 320px;
+	flex: 1 1 320px;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-own-tokens-panel__table {
@@ -4131,7 +4238,7 @@ html[data-thematiq-open-panel]
 }
 
 #nldesign-settings .thematiq-environment-panel .thematiq-panel__aside {
-	flex: 0 1 320px;
+	flex: 1 1 320px;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-environment-panel__now {
@@ -4370,7 +4477,7 @@ html[data-thematiq-open-panel]
 
 /* A token set from the inside (TqTokenSet), the panel at #set/<id>. */
 #nldesign-settings .thematiq-set-panel .thematiq-panel__aside {
-	flex: 0 1 320px;
+	flex: 1 1 320px;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-set-panel__main {
@@ -4567,10 +4674,21 @@ html[data-thematiq-open-panel]
 	color: var(--color-main-text);
 }
 
+/* One width for every row, whatever the label: a wider pill wraps instead of
+   pushing the colour code out of its column. */
 #nldesign-settings .thematiq-panel .thematiq-set-panel__verdict {
 	display: flex;
-	flex: 0 0 150px;
+	flex: 0 0 200px;
 	justify-content: flex-end;
+	min-width: 0;
+}
+
+#nldesign-settings
+	.thematiq-panel
+	.thematiq-set-panel__verdict
+	.thematiq-set-panel__pill {
+	text-align: end;
+	white-space: normal;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-set-panel__pill,
@@ -5099,8 +5217,8 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 	background: var(--color-background-hover);
 }
 
-/* Components and tokens (TqComponents), the panel at #components: the overview's
-   component selector, preview and token editor, lent to it, drawn as the board's cards. */
+/* Components and tokens (TqComponents), the panel at #components: the component
+   selector, preview and token editor that live in it, drawn as the board's cards. */
 #nldesign-settings .thematiq-components-panel__columns {
 	display: flex;
 	flex-wrap: wrap;
@@ -5277,12 +5395,14 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 	border-left: 1px solid var(--color-border);
 }
 
-/* The token editor card: the count is its title, the buttons sit under the
-   rows on a rule, then the three switches. */
+/* The token editor card: the count is its title, the base token note sits above
+   the rows, the buttons under them on a rule, then the two switches. The card
+   measures itself, so a narrow one puts a row's controls under its name. */
 #nldesign-settings .thematiq-components-panel #nldesign-token-editor {
 	display: flex;
 	flex-direction: column;
 	gap: 14px;
+	container: thematiq-token-list / inline-size;
 }
 
 #nldesign-settings .thematiq-components-panel .nldesign-token-editor {
@@ -5367,6 +5487,86 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 #nldesign-settings .thematiq-components-panel .nldesign-confirm-controls label {
 	font-size: 14px;
 	font-weight: 600;
+}
+
+/* Why the base token rows are locked, and their unlock, above the rows. */
+#nldesign-settings :is(.thematiq-components-panel, .thematiq-motion-panel) .nldesign-base-lock {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 12px 14px;
+	border-radius: 8px;
+	background: var(--color-background-hover) !important;
+}
+
+/* Lent to Motion tokens, the editor has no gap of its own: the note keeps it from the first row. */
+#nldesign-settings .thematiq-motion-panel .nldesign-base-lock {
+	margin-bottom: 14px;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-base-lock-text {
+	margin: 0;
+	color: var(--color-main-text);
+	font-size: 14px;
+}
+
+#nldesign-settings :is(.thematiq-components-panel, .thematiq-motion-panel) .nldesign-base-unlock label {
+	font-size: 14px;
+	font-weight: 600;
+}
+
+/* The component variable groups: flat disclosure rows with the page's chevron icon. */
+#nldesign-settings .thematiq-components-panel .nldesign-token-group-toggle {
+	display: flex;
+	box-sizing: border-box;
+	width: 100%;
+	justify-content: flex-start;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+	padding: 0 8px;
+	border: 0;
+	border-top: 1px solid var(--color-background-dark);
+	border-radius: 0;
+	background: transparent;
+	color: var(--color-main-text);
+	font-size: 14px;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-token-group-toggle:hover {
+	background: var(--color-background-hover);
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-token-group-toggle:focus-visible {
+	outline: 2px solid var(--color-main-text);
+	outline-offset: -2px;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-token-group-toggle::before {
+	content: '';
+	flex: none;
+	width: 16px;
+	height: 16px;
+	background-color: currentColor;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-token-group-toggle[aria-expanded='true']::before {
+	content: '';
+	transform: rotate(90deg);
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-info {
+	margin: 0;
+	font-size: 14px;
+}
+
+#nldesign-settings .thematiq-components-panel .nldesign-info a {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	color: var(--color-main-text);
+	text-decoration: underline;
 }
 
 /* A token row as the Tq boards draw it: the name on the left, the value line
@@ -5460,6 +5660,34 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 	justify-self: end;
 }
 
+/* A colour row carries its reset inside its value line: that line and the dark line reach
+   into the last column, so every reset ends at the row's right edge. */
+#nldesign-settings .thematiq-components-panel .nldesign-token-row > :is(.nldesign-color-input-wrap, .nldesign-token-dark) {
+	grid-column: -3 / -1;
+	justify-self: end;
+}
+
+@container thematiq-token-list (max-width: 720px) {
+	#nldesign-settings .thematiq-components-panel .nldesign-token-row,
+	#nldesign-settings .thematiq-components-panel .nldesign-token-row.nldesign-pg-row {
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+
+	#nldesign-settings .thematiq-components-panel .nldesign-token-row > :is(.nldesign-token-label-wrap, .nldesign-pg-paints, .nldesign-pg-why) {
+		grid-column: 1 / -1;
+	}
+
+	#nldesign-settings .thematiq-components-panel .nldesign-token-row > .nldesign-reset-btn {
+		grid-row: auto;
+	}
+
+	#nldesign-settings .thematiq-components-panel .nldesign-token-row > :is(.nldesign-color-input-wrap, .nldesign-token-dark) {
+		flex-wrap: wrap;
+		justify-content: flex-end;
+		max-width: 100%;
+	}
+}
+
 #nldesign-settings .thematiq-components-panel :is(.nldesign-color-text, .nldesign-dark-text) {
 	padding: 0 10px;
 }
@@ -5495,15 +5723,13 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 	font-weight: 600;
 }
 
-/* Motion tokens (TqMotion): the lent token editor shows only its motion rows and the base token switch. */
+/* Motion tokens (TqMotion): the lent token editor shows only its motion rows and the base token
+   switch; the panel's own notice says why the rows are locked. */
 #nldesign-settings
 	.thematiq-motion-panel
 	.nldesign-token-editor
-	> :not(.nldesign-tab-panel.active):not(.nldesign-confirm-controls),
-#nldesign-settings
-	.thematiq-motion-panel
-	.nldesign-confirm-controls
-	> :not(.nldesign-base-unlock),
+	> :not(.nldesign-tab-panel.active):not(.nldesign-base-lock),
+#nldesign-settings .thematiq-motion-panel .nldesign-base-lock-text,
 #nldesign-settings
 	.thematiq-motion-panel
 	#nldesign-token-editor
@@ -5723,8 +5949,12 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 	padding-top: 4px;
 }
 
+/* inline-flex centres the text of the <a class="button"> as a <button> does. */
 #thematiq-version-card .thematiq-version-card__actions .button {
 	--nldesign-component-button-font-weight: 600;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
 	box-sizing: border-box;
 	height: 40px;
 	min-height: 40px;
@@ -5888,7 +6118,8 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 /* The colour picker is a transparent layer over its swatch; a disabled one stays transparent. */
 #nldesign-settings :is(.thematiq-components-panel, .thematiq-motion-panel) .nldesign-token-row :is(input:not(.nldesign-color-picker), select):disabled {
 	border-color: var(--color-border-maxcontrast) !important;
-	background-color: var(--color-background-plain, var(--color-background-hover)) !important;
+	/* Not --color-background-plain: that is the primary colour behind the content, not a grey. */
+	background-color: var(--color-background-hover) !important;
 	color: var(--color-text-maxcontrast) !important;
 	opacity: 1;
 }
@@ -6122,15 +6353,19 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 	min-width: 0;
 }
 
-/* The selector is not beside the side cards: it keeps the instrument's full 800px, as drawn. */
+/* The selector is not beside the side cards: like the token list, it spans the column and the side cards. */
 #nldesign-settings .thematiq-components-panel .thematiq-components-panel__columns:has(> .thematiq-components-panel__aside) > .thematiq-components-panel__instrument > .nldesign-pg-selector {
 	grid-column: 1 / -1;
-	max-width: 800px;
+}
+
+/* The token list takes the width under the side cards as well, so its names and values fit. */
+#nldesign-settings .thematiq-components-panel .thematiq-components-panel__columns:has(> .thematiq-components-panel__aside) > .thematiq-components-panel__instrument > #nldesign-token-editor {
+	grid-column: 1 / -1;
 }
 
 #nldesign-settings .thematiq-components-panel .thematiq-components-panel__columns > .thematiq-components-panel__aside {
 	grid-column: 2;
-	grid-row: 2 / span 2;
+	grid-row: 2;
 	max-width: none;
 }
 

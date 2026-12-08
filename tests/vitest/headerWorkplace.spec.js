@@ -69,6 +69,37 @@ describe('the DqHeader bar', () => {
 		})
 	})
 
+	it('keeps the bar on one row', () => {
+		expect(declsOf(BAR)['flex-wrap']).toBe('nowrap')
+	})
+
+	it('puts the create button directly right of the search, the pair in the flow of the bar', () => {
+		expect(
+			declsOf(`${BAR} .unified-search-menu:has(+ .thematiq-quick-add)`),
+		).toMatchObject({
+			position: 'static',
+			'margin-inline': 'auto 8px',
+		})
+		expect(
+			declsOf(`${BAR} :where(.unified-search-menu) + .thematiq-quick-add`),
+		).toMatchObject({ 'margin-inline-end': 'auto' })
+		expect(
+			declsOf(
+				`:root ${BAR}:not(#x) .thematiq-quick-add`,
+				'',
+				'css/header-hairline.css',
+			),
+		).toEqual({ 'margin-inline': '0' })
+	})
+
+	it('gives the Nextcloud 35 centre column the room between the start and the bell when it holds the pair', () => {
+		// The end column keeps `flex: 1 1 auto`; 1000 to 1 leaves it its content.
+		expect(
+			declsOf(`${BAR} .header-center:has(> .thematiq-quick-add)`),
+		).toEqual({ flex: '1e3 1 auto' })
+		expect(declsOf(`${BAR} .header-end`).flex).toBe('1 1 auto')
+	})
+
 	it('shows the contacts menu and draws the bell and the contacts as 44px round buttons', () => {
 		expect(declsOf(`${BAR} .header-end > #contactsmenu`).display).toBe('flex')
 		const button = declsOf(`${BAR} #contactsmenu .header-menu__trigger`)
@@ -171,7 +202,7 @@ describe('the DqHeader bar', () => {
 	})
 })
 
-// @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-lays-the-bar-out-as-dqkop
+// @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-lays-the-bar-out-as-dqheader
 describe("an app's own search in the bar (REVIEW-THEMATIQ 18)", () => {
 	it('hides the global field while the local search bar is open', () => {
 		expect(
@@ -258,5 +289,77 @@ describe('the menu shape on every icon of the bar and the menu', () => {
 				MENU,
 			),
 		).toEqual(decls)
+	})
+})
+
+/*
+ * Nextcloud 35 draws the search as `.unified-search-input__field` with its
+ * magnifier and label centred over it and a Ctrl K hint; the workplace bar and
+ * every set that boxes the field draw it as the boards do on 34 too.
+ * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-lays-the-bar-out-as-dqheader
+ */
+describe('the search field on Nextcloud 35', () => {
+	it('starts the magnifier and the label at the field\'s edge, as on 34, without the shortcut hint', () => {
+		expect(declsOf(`${BAR} .unified-search-input__field`)).toMatchObject({
+			'--search-icon-pad': '14px',
+			'--search-icon-gap': '10px',
+			'--search-icon-size': '18px',
+			'box-shadow': 'none',
+		})
+		expect(declsOf(`${BAR} .unified-search-input__resting`)).toMatchObject({
+			transform: 'none',
+			color: 'var(--color-text-maxcontrast)',
+		})
+		expect(declsOf(`${BAR} .unified-search-input__resting svg`)).toMatchObject({
+			width: 'var(--search-icon-size)',
+			height: 'var(--search-icon-size)',
+		})
+		expect(declsOf(`${BAR} .unified-search-input__shortcut`)).toMatchObject({
+			display: 'none',
+		})
+	})
+
+	it('gives the hairline bar\'s field its box without padding, and leaves the field\'s own buttons alone', () => {
+		const sheet = 'css/header-hairline.css'
+		expect(declsOf(`${BAR} .unified-search-input__field`, '', sheet)).toMatchObject({
+			height: '40px !important',
+			border: '1px solid var(--color-border-maxcontrast) !important',
+			padding: '0 !important',
+		})
+		expect(
+			declsOf(`${BAR} .unified-search-menu button:not(.unified-search-input__field *)`, '', sheet),
+		).toMatchObject({ width: '100% !important' })
+		expect(declsOf(`${BAR} .unified-search-menu button`, '', sheet)).toEqual({})
+	})
+
+	it.each(['baarn', 'frankendesk', 'kvk', 'rijkshuisstijl', 'zuidwaard'])(
+		'%s boxes Nextcloud 35\'s field as it boxes 34\'s button',
+		(set) => {
+			// frankendesk outranks css/header-hairline.css's field rule with
+			// `#header:not(#x)` (openspec/changes/frankendesk-header-search).
+			const bar = set === 'frankendesk' ? `${BAR}:not(#x)` : BAR
+			const decls = declsOf(
+				`:root ${bar} :is(.unified-search-input__button, .unified-search-input__field)`,
+				'',
+				`css/token-overrides/${set}.css`,
+			)
+			expect(decls['border-radius']).toBeDefined()
+			expect(
+				declsOf(`:root ${bar} .unified-search-input__button`, '', `css/token-overrides/${set}.css`),
+			).not.toHaveProperty('border')
+		},
+	)
+
+	it('places rijkshuisstijl\'s magnifier 12px in (1px edge + 11px) on both majors, through padding on 34 and the variables on 35', () => {
+		const sheet = 'css/token-overrides/rijkshuisstijl.css'
+		expect(declsOf(`:root ${BAR} .unified-search-input__button`, '', sheet)).toEqual({
+			'padding-inline': '11px 12px !important',
+			gap: '8px !important',
+		})
+		expect(declsOf(`:root ${BAR} .unified-search-input__field`, '', sheet)).toEqual({
+			'--search-icon-pad': '11px',
+			'--search-icon-gap': '8px',
+			'--search-icon-size': '20px',
+		})
 	})
 })

@@ -1,0 +1,3 @@
+- [x] Grey type chip in the frankendesk set
+- [x] Vitest guard
+- [x] Measure frankendesk DqCase (lane FD3) (live-1, 6 Dec 2026, NC 34.0.6 + PostgreSQL 16, set frankendesk, launchpad seed frankendesk-boards, example set frankendesk on dossiq development 60a4f900; DqCase "Onboarding organisatie" chip 22px, 12px 500, rgb(58, 58, 58) on rgb(229, 229, 229))

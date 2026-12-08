@@ -108,7 +108,7 @@ class AppMenuAppIcons {
 			return null;
 		}
 
-		$icon   = ['path' => $path];
+		$icon = ['path' => $path];
 		$stroke = self::stroke(value: ($row['stroke'] ?? null));
 		if ($stroke !== null) {
 			$icon['stroke'] = $stroke;
