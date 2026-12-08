@@ -29,7 +29,7 @@ When you switch to a different token set, the [Apply Token Set dialog](apply-dia
 
 Below the token set selector, two toggle checkboxes provide optional adjustments:
 
-![Display option checkboxes: Hide Nextcloud slogan/payoff on login page, Show text labels in app menu](../img/admin-nl-design-panel.png)
+![Display option checkboxes: Hide the Nextcloud slogan on the login page, Show text labels in app menu](../img/admin-nl-design-panel.png)
 
 ### Hide Login Slogan
 

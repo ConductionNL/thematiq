@@ -244,7 +244,7 @@ test.describe('admin-settings', () => {
 			await onTab('layout', async () => {
 				await expect(label).toBeVisible()
 			})
-			await expect(label).toContainText('Hide Nextcloud slogan')
+			await expect(label).toContainText('Hide the Nextcloud slogan')
 		},
 	)
 
@@ -258,7 +258,7 @@ test.describe('admin-settings', () => {
 		async () => {
 			const label = page.locator('label[for="nldesign-hide-slogan"]')
 			await expect(label).toContainText(
-				'Hide Nextcloud slogan/payoff on login page',
+				'Hide the Nextcloud slogan on the login page',
 			)
 			// label[for] links it to the checkbox — WCAG SC 1.3.1
 			const checkbox = page.locator('#nldesign-hide-slogan')

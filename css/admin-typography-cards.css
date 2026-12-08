@@ -55,6 +55,16 @@
 	vertical-align: middle;
 }
 
+#nldesign-settings .thematiq-lettering__empty {
+	margin: 0;
+	color: var(--color-text-maxcontrast);
+	font-size: 14px;
+}
+
+#nldesign-settings :is(.thematiq-lettering, .thematiq-lettering__empty)[hidden] {
+	display: none;
+}
+
 #nldesign-settings .thematiq-typography__foot {
 	display: flex;
 	flex-wrap: wrap;
@@ -63,11 +73,14 @@
 }
 
 #nldesign-settings .thematiq-typography__foot .thematiq-lettering__link {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
 	padding: 4px 0;
 	color: var(--color-primary-element);
 	font-size: 14px;
 	font-weight: 600;
-	text-decoration: none;
+	text-decoration: underline;
 }
 
 /* Facts: a label column and a value column. */

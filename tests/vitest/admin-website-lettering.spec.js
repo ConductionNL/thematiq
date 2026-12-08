@@ -2,8 +2,8 @@
  * @vitest-environment jsdom
  *
  * Unit tests for js/admin-website-lettering.js: each website size of the set,
- * named with its pixels and drawn at 60 percent; the card hides for a set
- * without website sizes.
+ * named with its pixels and drawn at 60 percent; a set without website sizes
+ * gets a message in place of the table.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -48,10 +48,24 @@ describe('Website: lettering', () => {
 		expect(rows[1].lastChild.style.fontWeight).toBe('400')
 	})
 
-	it('hides the card for a set without website sizes', async () => {
+	it('says the set gives no sizes in place of an empty table', async () => {
 		await loadScript()
 		expect(document.getElementById('thematiq-website-lettering').hidden).toBe(
-			true,
+			false,
+		)
+		expect(document.querySelector('.thematiq-lettering').hidden).toBe(true)
+		const note = document.querySelector('.thematiq-lettering__empty')
+		expect(note.hidden).toBe(false)
+		expect(note.textContent).toBe('The set gives the website no sizes.')
+	})
+
+	it('speaks of no sizes in the lead when the set gives none', async () => {
+		document.body.innerHTML =
+			'<section id="thematiq-website-lettering"><span class="thematiq-card__lead">old</span><table class="thematiq-lettering"><tbody></tbody></table></section>'
+		document.body.style.fontFamily = 'system-ui, sans-serif'
+		await loadScript()
+		expect(document.querySelector('.thematiq-card__lead').textContent).toBe(
+			'The portaliq website reads its lettering from the token set and sets its text in system-ui.',
 		)
 	})
 
@@ -65,8 +79,9 @@ describe('Website: lettering', () => {
 		expect(document.querySelector('.thematiq-lettering__name').textContent).toBe(
 			'Heading 2',
 		)
-		expect(document.getElementById('thematiq-website-lettering').hidden).toBe(
-			false,
+		expect(document.querySelector('.thematiq-lettering').hidden).toBe(false)
+		expect(document.querySelector('.thematiq-lettering__empty').hidden).toBe(
+			true,
 		)
 	})
 
@@ -84,7 +99,7 @@ describe('Website: lettering', () => {
 		document.body.style.fontFamily = "'Fira Sans', sans-serif"
 		await loadScript()
 		expect(document.querySelector('.thematiq-card__lead').textContent).toBe(
-			'The portaliq website reads these sizes from the token set. Fira Sans, buttons in 600.',
+			'The portaliq website reads these sizes from the token set and sets its text in Fira Sans, its buttons in weight 600.',
 		)
 	})
 
@@ -98,7 +113,7 @@ describe('Website: lettering', () => {
 		document.body.style.fontFamily = '"Rijksoverheid Sans", Arial'
 		await loadScript()
 		expect(document.querySelector('.thematiq-card__lead').textContent).toBe(
-			'The portaliq website reads these sizes from the token set. Rijksoverheid Sans.',
+			'The portaliq website reads these sizes from the token set and sets its text in Rijksoverheid Sans.',
 		)
 	})
 })

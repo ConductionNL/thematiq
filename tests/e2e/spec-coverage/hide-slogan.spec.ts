@@ -462,7 +462,7 @@ test.describe('hide-slogan', () => {
 			await openTheming(page, 'layout')
 			const label = page.locator('label[for="nldesign-hide-slogan"]')
 			await expect(label).toHaveText(
-				'Hide Nextcloud slogan/payoff on login page',
+				'Hide the Nextcloud slogan on the login page',
 			)
 			await expect(label).toHaveAttribute('for', 'nldesign-hide-slogan')
 		},

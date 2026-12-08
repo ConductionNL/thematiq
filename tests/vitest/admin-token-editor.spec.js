@@ -456,7 +456,7 @@ describe('admin.js token editor', () => {
 				true,
 			)
 			expect(button.picker.getAttribute('title')).toContain(
-				'The primary color drives this component',
+				'The primary colour drives this component',
 			)
 		})
 

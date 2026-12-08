@@ -604,7 +604,7 @@ if ($_['mockUi'] === true) {
 					</option>
 				</select>
 				<p class="settings-hint">
-					<?php p($l->t('The light layout paints the top bar in the main background, with its text color. A theme can turn it on by itself. Your choice here always wins.')); ?>
+					<?php p($l->t('The light layout paints the top bar in the main background, with its text colour. A theme can turn it on by itself. Your choice here always wins.')); ?>
 				</p>
 			</div>
 
@@ -624,7 +624,7 @@ if ($_['mockUi'] === true) {
 					</option>
 				</select>
 				<p class="settings-hint">
-					<?php p($l->t('Three colors along the bottom edge of the top bar. The theme sets the colors and their ratio.')); ?>
+					<?php p($l->t('Three colours along the bottom edge of the top bar. The theme sets the colours and their ratio.')); ?>
 				</p>
 			</div>
 
@@ -711,7 +711,7 @@ if ($_['mockUi'] === true) {
 					</option>
 				</select>
 				<p class="settings-hint">
-					<?php p($l->t('The soft style draws the entry you are on as a light tint of the accent color, with the accent as its label. A theme without an accent uses its primary color.')); ?>
+					<?php p($l->t('The soft style draws the entry you are on as a light tint of the accent colour, with the accent as its label. A theme without an accent uses its primary colour.')); ?>
 				</p>
 			</div>
 
@@ -800,10 +800,10 @@ if ($_['mockUi'] === true) {
 					   class="checkbox"
 					   <?php if ($_['primaryDrivesComponents'] === true): ?>checked<?php endif; ?>>
 				<label for="nldesign-primary-drives-components">
-					<?php p($l->t('Let the primary color drive every component')); ?>
+					<?php p($l->t('Let the primary colour drive every component')); ?>
 				</label>
 				<p class="settings-hint">
-					<?php p($l->t('While this is on, the brand primary overrules any color set on an individual component, and those controls are locked. Switching it off gives each component its own color back.')); ?>
+					<?php p($l->t('While this is on, the brand primary overrules any colour set on an individual component, and those controls are locked. Switching it off gives each component its own colour back.')); ?>
 				</p>
 			</div>
 			<!-- Hide Slogan/Payoff Option -->
@@ -812,10 +812,14 @@ if ($_['mockUi'] === true) {
 					   name="nldesign-hide-slogan"
 					   id="nldesign-hide-slogan"
 					   class="checkbox"
+					   aria-describedby="nldesign-hide-slogan-help"
 					   <?php if ($_['hideSlogan'] === true): ?>checked<?php endif; ?>>
 				<label for="nldesign-hide-slogan">
-					<?php p($l->t('Hide Nextcloud slogan/payoff on login page')); ?>
+					<?php p($l->t('Hide the Nextcloud slogan on the login page')); ?>
 				</label>
+				<p class="settings-hint" id="nldesign-hide-slogan-help">
+					<?php p($l->t('The slogan line at the foot of the login page. Off: the login page shows it.')); ?>
+				</p>
 			</div>
 
 			<!-- Show titles in the top bar (apps-menu-show-titles REQ-TQMT-005, board TqLayout): the
@@ -875,7 +879,7 @@ if ($_['mockUi'] === true) {
 					<tbody></tbody>
 				</table>
 				<div class="thematiq-typography__foot">
-					<a class="thematiq-lettering__link" target="_blank" rel="noopener noreferrer"><?php p($l->t('In the token set')); ?></a>
+					<a class="thematiq-lettering__link" target="_blank" rel="noopener noreferrer"><?php p($l->t('In the token set')); ?><span class="thematiq-page-header__icon thematiq-page-header__icon--external" aria-hidden="true"></span><span class="hidden-visually"> <?php p($l->t('(opens in a new tab)')); ?></span></a>
 				</div>
 			</section>
 			<!-- Typefaces: the faces in use, the uploaded fonts and the library, with the ways in to the Fonts panel (#fonts). -->
@@ -985,7 +989,7 @@ if ($_['mockUi'] === true) {
 					</div>
 				</section>
 				<section class="thematiq-card thematiq-panel__card">
-					<h2 class="thematiq-panel__card-title"><?php p($l->t('Brand stripe and sign-in page')); ?></h2>
+					<h2 class="thematiq-panel__card-title"><?php p($l->t('Brand stripe and login page')); ?></h2>
 					<div data-thematiq-slot="thematiq-brand-stripe"></div>
 					<div data-thematiq-slot="thematiq-brand-stripe-placement"></div>
 					<div data-thematiq-slot="thematiq-login-watermark"></div>
@@ -1023,7 +1027,7 @@ if ($_['mockUi'] === true) {
 						</div>
 						<div class="thematiq-panel__fact-value">
 							<span class="thematiq-layout-panel__website"></span>
-							<a class="thematiq-layout-panel__website-link" target="_blank" rel="noopener noreferrer"><?php p($l->t('In the token set')); ?></a>
+							<a class="thematiq-layout-panel__website-link" target="_blank" rel="noopener noreferrer"><?php p($l->t('In the token set')); ?><span class="thematiq-page-header__icon thematiq-page-header__icon--external" aria-hidden="true"></span><span class="hidden-visually"> <?php p($l->t('(opens in a new tab)')); ?></span></a>
 						</div>
 					</div>
 					<div class="thematiq-panel__fact">
@@ -2005,7 +2009,7 @@ if ($_['mockUi'] === true) {
 									<label for="nldesign-brand-action-enabled"><?php p($l->t('Main button colour')); ?> <span class="thematiq-switches-panel__optional"><?php p($l->t('(optional)')); ?></span></label>
 									<input type="color" id="nldesign-brand-action" class="nldesign-brand-colour" value="#1f883d" disabled
 										   aria-label="<?php p($l->t('Main button colour')); ?>" aria-describedby="thematiq-own-sets-action-hint">
-									<span id="thematiq-own-sets-action-hint" class="thematiq-panel__fact-hint"><?php p($l->t('Off: the main button takes the primary colour. On: it becomes --nldesign-color-action.')); ?></span>
+									<span id="thematiq-own-sets-action-hint" class="thematiq-panel__fact-hint"><?php p($l->t('Off: the main button takes the primary colour. On: it takes the colour you choose here.')); ?></span>
 								</div>
 								<div class="nldesign-field">
 									<!-- No `for`: a label for the button would replace its name with
@@ -2464,9 +2468,17 @@ if ($_['mockUi'] === true) {
 						</div>
 					<?php endif; ?>
 					<p class="thematiq-groups-panel__text"><?php p($l->t('The environment belongs to the server, not to the database. That is why it sits in config.php and you can only read it here. A database copied from production to test thus keeps the label test.')); ?></p>
-					<h3 class="thematiq-brands-panel__subtitle"><?php p($l->t('If no environment is set')); ?></h3>
+					<?php if ($_['environment'] !== ''): ?>
+						<h3 class="thematiq-brands-panel__subtitle"><?php p($l->t('Change the environment')); ?></h3>
+					<?php else: ?>
+						<h3 class="thematiq-brands-panel__subtitle"><?php p($l->t('If no environment is set')); ?></h3>
+					<?php endif; ?>
 					<div class="thematiq-environment-panel__box">
-						<p class="thematiq-groups-panel__text"><?php p($l->t('No environment is set, so no page is marked. Set the environment in config.php with:')); ?></p>
+						<?php if ($_['environment'] !== ''): ?>
+							<p class="thematiq-groups-panel__text"><?php p($l->t('To change the environment, set it in config.php with:')); ?></p>
+						<?php else: ?>
+							<p class="thematiq-groups-panel__text"><?php p($l->t('No environment is set, so no page is marked. Set the environment in config.php with:')); ?></p>
+						<?php endif; ?>
 						<code class="thematiq-log-panel__code"><?php p($_['environmentCommand']); ?></code>
 					</div>
 					<p class="thematiq-groups-panel__text"><?php p($l->t('Or directly in config.php, for example from your Helm values or deployment scripts:')); ?></p>
