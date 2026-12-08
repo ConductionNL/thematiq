@@ -1,0 +1,3 @@
+- [x] Frankendesk set: surface, tab, widget, detail header and board card radii 0; Nextcloud card and container radius 0
+- [x] Vitest guard (dialogs and controls untouched)
+- [x] Measure frankendesk DqCase / LpToday / LpTeamLead / DqCases (lane FD3) (live-1, 6 Dec 2026, NC 34.0.6 + PostgreSQL 16, set frankendesk, launchpad seed frankendesk-boards, example set frankendesk on dossiq development 60a4f900; every visible card, widget and panel radius 0 on DqCase, DqCases, LpToday and LpTeamLead (compdiff and a computed-style sweep; the only 8px boxes are cn-kpi-card with transparent border and ground))

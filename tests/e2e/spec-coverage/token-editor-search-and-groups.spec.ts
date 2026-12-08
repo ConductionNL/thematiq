@@ -19,9 +19,9 @@ const THEMING_URL = '/settings/admin/theming'
 /** The date picker's hover colour, owned by the date picker group. */
 const DP_HOVER = '--nldesign-nc-dp-hover-color'
 
-/** Open the Theming page and wait until the token editor is drawn. */
+/** Open Components and tokens and wait until the token editor is drawn. */
 async function openEditor(page: Page): Promise<void> {
-	await page.goto(THEMING_URL)
+	await page.goto(THEMING_URL + '#components')
 	await page.waitForLoadState('domcontentloaded')
 	await expect(page.locator('#nldesign-token-search')).toBeAttached({
 		timeout: 30_000,

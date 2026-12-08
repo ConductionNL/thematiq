@@ -57,6 +57,34 @@ describe('ThematiqWhenShown', () => {
 		expect(run).toHaveBeenCalledTimes(1)
 	})
 
+	it('waits while its tab is not selected and runs once the tab is shown', async () => {
+		document.body.innerHTML =
+			'<div data-thematiq-tab="typography" hidden><section id="block"></section></div>'
+		const tab = document.querySelector('[data-thematiq-tab]')
+		const run = vi.fn()
+		expect(window.ThematiqWhenShown(document.getElementById('block'), run)).toBeUndefined()
+		await flush()
+		expect(run).not.toHaveBeenCalled()
+
+		tab.hidden = false
+		await flush()
+		expect(run).toHaveBeenCalledTimes(1)
+	})
+
+	it('waits for an outer hidden tab around an open panel', async () => {
+		document.body.innerHTML =
+			'<div data-thematiq-tab="layout" hidden><section data-thematiq-panel="grid"><div id="block"></div></section></div>'
+		const tab = document.querySelector('[data-thematiq-tab]')
+		const run = vi.fn()
+		window.ThematiqWhenShown(document.getElementById('block'), run)
+		await flush()
+		expect(run).not.toHaveBeenCalled()
+
+		tab.hidden = false
+		await flush()
+		expect(run).toHaveBeenCalledTimes(1)
+	})
+
 	it('waits while the panel is closed and runs once when it opens', async () => {
 		document.body.innerHTML =
 			'<section data-thematiq-panel="brands" hidden><div id="block"></div></section>'

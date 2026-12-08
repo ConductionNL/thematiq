@@ -1,3 +1,0 @@
-- [x] kvk.css: header row gap 10px when it starts with a title icon; tile margin 0
-- [x] vitest `tests/vitest/kvkWidgetCards.spec.js`
-- [ ] compdiff kvk/Dashboard on kvk-demo: titleInsetLeft 65

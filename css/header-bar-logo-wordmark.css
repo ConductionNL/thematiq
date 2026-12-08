@@ -39,7 +39,7 @@ body:not(#body-login) #header .cn-brand-bar__brand::before {
 	/* 4px here and the block's 10px gap: the board's 14px from the logo to
 	   the organisation's name. No divider here: the block draws its own after
 	   the name. */
-	padding-inline: 0 4px;
+	padding-inline: 0 var(--thematiq-bar-logo-gap, 4px);
 	background-image: var(--image-logoheader, var(--image-logo, none));
 	background-repeat: no-repeat;
 	background-origin: content-box;

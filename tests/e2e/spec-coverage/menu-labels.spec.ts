@@ -147,12 +147,19 @@ async function styleOf(
 		)
 }
 
-/** Load the probe page with labels on (and the given set), mount the fixture, run `fn`. */
+/**
+ * Load the probe page with labels on (and the given set), mount the fixture, run `fn`.
+ *
+ * The default set is an NL Design set with a white header and no layout
+ * defaults. Not rijkshuisstijl: since its SignIn and Header boards (#2842,
+ * #2844) it carries the light workplace layout, whose own apps menu keeps
+ * Nextcloud's label sheet off the page (CssInjectionService).
+ */
 async function withLabels(
 	browser: Browser,
 	page: Page,
 	fn: () => Promise<void>,
-	tokenSet = 'rijkshuisstijl',
+	tokenSet = 'denhaag',
 ): Promise<void> {
 	await withThemeState(browser, { tokenSet, showMenuLabels: true }, async () => {
 		await page.goto(PROBE_URL, { waitUntil: 'domcontentloaded' })
@@ -626,8 +633,8 @@ test.describe('menu-labels', () => {
 		// @e2e openspec/specs/menu-labels/spec.md#active-state-visible-on-all-backgrounds
 		'on a white and on a coloured header the weights differ and the text takes the header colour',
 		async ({ browser, page }) => {
-			// rijkshuisstijl paints the header white, utrecht red (#cc0000).
-			for (const set of ['rijkshuisstijl', 'utrecht']) {
+			// denhaag paints the header white, utrecht blue (#24578f).
+			for (const set of ['denhaag', 'utrecht']) {
 				await withLabels(
 					browser,
 					page,

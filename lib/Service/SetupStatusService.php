@@ -21,6 +21,8 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Service;
 
 use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Controller\SettingsController;
+use OCA\Theming\Service\BackgroundService;
 use OCP\App\IAppManager;
 use OCP\IConfig;
 
@@ -128,11 +130,12 @@ class SetupStatusService {
 	}//end forget()
 
 	/**
-	 * The status document: `{version, appVersion, nextcloudVersion, completed, skipped, configured, steps, current}`.
+	 * The status document: `{version, appVersion, nextcloudVersion, completed, skipped, configured, steps, current, nextcloudTheme}`.
 	 *
 	 * `version` is the version Nextcloud recorded as installed, `appVersion` the version of the code on disk
 	 * (the version card's Version and Configured version rows), `nextcloudVersion` the server's
 	 * major.minor.patch. `completed` and `skipped` are the stored `{by, at}` records or false.
+	 * `nextcloudTheme` is what Nextcloud's own theme has now, the "Now" of the wizard's theme step.
 	 *
 	 * @return array<string, mixed> The document.
 	 *
@@ -154,6 +157,7 @@ class SetupStatusService {
 			'configured' => $this->isConfigured(),
 			'steps' => $this->steps(current: $current, completed: ($completed !== null)),
 			'current' => $current,
+			'nextcloudTheme' => $this->nextcloudTheme(),
 		];
 
 		return $this->cached;
@@ -234,6 +238,63 @@ class SetupStatusService {
 			'menu' => ['enabled' => ($style !== 'classic')],
 		];
 	}//end current()
+
+	/**
+	 * What Nextcloud's own theme has now, the same for every viewer: the stored colours (core's
+	 * defaults when none is stored), and whether a logo and a favicon were uploaded, with the file
+	 * thematiq put there when it was thematiq.
+	 *
+	 * @return array<string, string|array{custom: bool, file: string}> The colours, and the logo and favicon slots.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-nextcloud-theme-step-keeps-nextclouds-theme-in-line-with-the-set-req-tqfs-008
+	 */
+	private function nextcloudTheme(): array {
+		return [
+			'primary_color' => $this->themingValue(key: 'primary_color', default: BackgroundService::DEFAULT_COLOR),
+			'background_color' => $this->themingValue(key: 'background_color', default: BackgroundService::DEFAULT_BACKGROUND_COLOR),
+			'logo' => $this->themingImage(slot: 'logo'),
+			'favicon' => $this->themingImage(slot: 'favicon'),
+		];
+	}//end nextcloudTheme()
+
+	/**
+	 * One stored value of core theming, or the default when none is stored.
+	 *
+	 * @param string $key The theming key.
+	 * @param string $default The value when none is stored.
+	 *
+	 * @return string The value.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-nextcloud-theme-step-keeps-nextclouds-theme-in-line-with-the-set-req-tqfs-008
+	 */
+	private function themingValue(string $key, string $default): string {
+		$value = $this->config->getAppValue('theming', $key, '');
+		if ($value === '') {
+			return $default;
+		}
+
+		return $value;
+	}//end themingValue()
+
+	/**
+	 * Whether an image slot of core theming holds an uploaded image, and the file thematiq synced
+	 * into it ('' when an administrator uploaded it, or when the slot is Nextcloud's own).
+	 *
+	 * @param string $slot The image slot.
+	 *
+	 * @return array{custom: bool, file: string} The slot.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-nextcloud-theme-step-keeps-nextclouds-theme-in-line-with-the-set-req-tqfs-008
+	 */
+	private function themingImage(string $slot): array {
+		$custom = ($this->config->getAppValue('theming', $slot . 'Mime', '') !== '');
+		$file = '';
+		if ($custom === true) {
+			$file = $this->value(key: SettingsController::SYNCED_IMAGE_PREFIX . $slot, default: '');
+		}
+
+		return ['custom' => $custom, 'file' => $file];
+	}//end themingImage()
 
 	/**
 	 * Each step's `{done, detail}`.

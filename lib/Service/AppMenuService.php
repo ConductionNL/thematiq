@@ -85,7 +85,7 @@ class AppMenuService {
 	 *
 	 * @var array<int, string>
 	 */
-	public const KEYS = ['others_title', 'hint', 'manage_label', 'external_title', 'settings_label', 'count', 'hint_place'];
+	public const KEYS = ['title', 'others_title', 'hint', 'manage_label', 'external_title', 'settings_label', 'count', 'hint_place'];
 
 	/**
 	 * The switches of the block: true or false as written, anything else left out.
@@ -135,7 +135,7 @@ class AppMenuService {
 	 * @param string $tokenSet The token set the page renders with.
 	 * @param string $language The request's language code.
 	 *
-	 * @return array<string, mixed> `othersTitle`, `hint`, `manageLabel`, `externalTitle`, `settingsLabel`,
+	 * @return array<string, mixed> `title`, `othersTitle`, `hint`, `manageLabel`, `externalTitle`, `settingsLabel`,
 	 *                              `count`, `hintPlace`, `externalOpen`, `groups`
 	 *                              (each `{title, link?: {label, url}, apps: [{id, description?}]}`)
 	 *                              `appIcons` (`{appId: {path, stroke?}}`) and `createItems`

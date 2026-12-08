@@ -1,0 +1,2 @@
+- [x] Frankendesk overrides: status-list badge size, weight and tones
+- [x] Vitest guard

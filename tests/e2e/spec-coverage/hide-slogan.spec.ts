@@ -36,18 +36,34 @@ import { openTheming, saveLayout } from '../workflows/_helpers'
 const SLOGAN_ENDPOINT = '/index.php/apps/thematiq/settings/slogan'
 const FOOTER = 'footer.guest-box'
 
-/** Computed display/visibility of the login footer. */
+/** Collapse runs of whitespace, as a reader (and innerText) sees the words. */
+const words = (text: string): string => text.replace(/\s+/g, ' ').trim()
+
+/**
+ * Computed display/visibility of the login footer, and the footer's own text.
+ * thematiq's login copy puts a twin of the device login at the top of the
+ * footer (`.thematiq-login-device`, js/login-copy.js) that shows only on the
+ * two-column login page; it is the card's button, not the slogan, so its
+ * words are left out of what this test calls the slogan.
+ */
 async function footerStyle(
 	page: Page,
-): Promise<{ display: string; visibility: string; text: string }> {
+): Promise<{ display: string; visibility: string; text: string; lines: string[] }> {
 	return page
 		.locator(FOOTER)
 		.first()
-		.evaluate((el) => ({
-			display: getComputedStyle(el).display,
-			visibility: getComputedStyle(el).visibility,
-			text: (el.textContent ?? '').trim(),
-		}))
+		.evaluate((el) => {
+			const own = el.cloneNode(true) as HTMLElement
+			own.querySelectorAll('.thematiq-login-device').forEach((n) => n.remove())
+			return {
+				display: getComputedStyle(el).display,
+				visibility: getComputedStyle(el).visibility,
+				text: (own.textContent ?? '').replace(/\s+/g, ' ').trim(),
+				lines: [...own.querySelectorAll('p')]
+					.map((n) => (n.textContent ?? '').replace(/\s+/g, ' ').trim())
+					.filter((line) => line !== ''),
+			}
+		})
 }
 
 /** Open the login page anonymously, run `fn` on it, close it. */
@@ -74,7 +90,7 @@ async function sloganState(
 	return {
 		display: footer.display,
 		visibility: footer.visibility,
-		onScreen: footer.text !== '' && screen.includes(footer.text),
+		onScreen: footer.text !== '' && words(screen).includes(footer.text),
 	}
 }
 
@@ -230,7 +246,7 @@ test.describe('hide-slogan', () => {
 						footer.text,
 					)
 					expect(
-						await page.evaluate(() => document.body.innerText),
+						words(await page.evaluate(() => document.body.innerText)),
 					).toContain(footer.text)
 				})
 			})
@@ -370,13 +386,15 @@ test.describe('hide-slogan', () => {
 		async ({ browser }) => {
 			await withThemeState(browser, { hideSlogan: true }, async () => {
 				await onLoginPage(browser, async (page) => {
-					const text = (await footerStyle(page)).text
+					const { text, lines } = await footerStyle(page)
 					expect(
 						text,
 						'the footer still carries the slogan in the DOM',
 					).not.toBe('')
-					const tree = await page.locator('body').ariaSnapshot()
-					expect(tree).not.toContain(text.split('\n')[0].trim())
+					const tree = words(await page.locator('body').ariaSnapshot())
+					for (const line of lines.length > 0 ? lines : [text]) {
+						expect(tree).not.toContain(line)
+					}
 				})
 			})
 		},

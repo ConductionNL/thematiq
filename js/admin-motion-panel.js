@@ -1,8 +1,8 @@
 /**
  * Motion tokens (the TqMotion board), the panel of the Theming page at #motion.
- * The token editor of the overview is lent to the panel while it is open and shows only
- * its three motion rows (Animation fast, Animation slow, Animation easing) and the switch
- * that unlocks Nextcloud's base tokens, so the rows save exactly as on the overview. The
+ * The token editor of Components and tokens is lent to the panel while it is open and shows
+ * only its three motion rows (Animation fast, Animation slow, Animation easing) and the switch
+ * that unlocks Nextcloud's base tokens, so the rows save exactly as there. The
  * preview plays a dialog and a notification with the values in the rows.
  *
  * SPDX-License-Identifier: EUPL-1.2
@@ -222,7 +222,7 @@
 	}
 
 	/**
-	 * Give the token editor back to the overview.
+	 * Give the token editor back to Components and tokens.
 	 *
 	 * @return {void}
 	 */
@@ -304,6 +304,10 @@
 		section.addEventListener('change', function () {
 			refresh(section)
 		})
+		// The unlock is confirmed in a dialog, after its change event.
+		document.addEventListener('thematiq:base-unlock', function () {
+			refresh(section)
+		})
 		var button = section.querySelector('.thematiq-motion-panel__play')
 		if (button !== null) {
 			button.addEventListener('click', function () {
@@ -319,9 +323,14 @@
 			crumbs: function () {
 				var select = document.getElementById('nldesign-token-set-select')
 				var id = select !== null ? select.value : ''
+				var option =
+					select !== null
+						? select.options[select.selectedIndex]
+						: undefined
+				var name = option !== undefined ? option.textContent.trim() : id
 				return [
 					{ text: tr('Token sets'), href: '#' },
-					{ text: id, href: '#set/' + encodeURIComponent(id) },
+					{ text: name, href: '#set/' + encodeURIComponent(id) },
 					{ text: tr('Components'), href: '#components' },
 				]
 			},

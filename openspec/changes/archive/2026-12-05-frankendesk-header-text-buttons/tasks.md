@@ -1,0 +1,2 @@
+- [x] Tertiary header button rule in the frankendesk set
+- [x] `tests/vitest/frankendeskWorkplace.spec.js` follows

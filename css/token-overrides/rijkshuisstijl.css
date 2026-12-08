@@ -77,6 +77,23 @@
 	--nldesign-border-radius: var(--rijkshuisstijl-border-radius-none);
 	--nldesign-border-radius-small: var(--rijkshuisstijl-border-radius-none);
 	--nldesign-border-radius-large: var(--rijkshuisstijl-border-radius-none);
+	/* Launchpad's loading page squares its waiting cards too, as the loaded
+	   widget cards in section 9 (launchpad first-paint-ground-and-corners). */
+	--lp-first-paint-card-radius: 0px;
+	/* The Utrecht bridge (css/systems/nldesign/utrecht-bridge.css) reads the
+	   component radii before --nldesign-border-radius, and the generated set
+	   carries the community's md 4px for them, so a button, a text field, a
+	   text area and a select stayed round. They take none as well. */
+	--utrecht-button-border-radius: var(--rijkshuisstijl-border-radius-none);
+	--utrecht-textbox-border-radius: var(--rijkshuisstijl-border-radius-none);
+	--utrecht-textarea-border-radius: var(--rijkshuisstijl-border-radius-none);
+	--utrecht-select-border-radius: var(--rijkshuisstijl-border-radius-none);
+	/* The same holds for the list box, the alert and the two badges the
+	   generated set rounds (4px, status badge 4px, data badge 10px). */
+	--utrecht-listbox-border-radius: var(--rijkshuisstijl-border-radius-none);
+	--utrecht-alert-border-radius: var(--rijkshuisstijl-border-radius-none);
+	--utrecht-status-badge-border-radius: var(--rijkshuisstijl-border-radius-none);
+	--utrecht-data-badge-border-radius: var(--rijkshuisstijl-border-radius-none);
 }
 
 /* 1b. The lint on the login page and the guest pages only. Inside
@@ -151,6 +168,7 @@
 		--nldesign-color-border-dark: #6492c9; /* dark lintblauw-500 */
 		--nldesign-color-text-muted: #9fafc7; /* dark cool-grey-700 */
 		--nldesign-color-background-hover: #12161c; /* dark cool-grey-200 */
+		--nldesign-color-background-dark: #090b0e; /* dark cool-grey-100 */
 		--nldesign-color-background-darker: #12161c; /* dark cool-grey-200 */
 		--nldesign-color-placeholder-dark: #12161c; /* dark cool-grey-200 */
 		--nldesign-color-error: #f34c3b; /* dark rood-500 */
@@ -190,6 +208,7 @@
 	--nldesign-color-border-dark: #6492c9; /* dark lintblauw-500 */
 	--nldesign-color-text-muted: #9fafc7; /* dark cool-grey-700 */
 	--nldesign-color-background-hover: #12161c; /* dark cool-grey-200 */
+	--nldesign-color-background-dark: #090b0e; /* dark cool-grey-100 */
 	--nldesign-color-background-darker: #12161c; /* dark cool-grey-200 */
 	--nldesign-color-placeholder-dark: #12161c; /* dark cool-grey-200 */
 	--nldesign-color-error: #f34c3b; /* dark rood-500 */
@@ -204,4 +223,1387 @@
 :root body.guest[data-themes*='dark'] {
 	--nldesign-color-logo-background: #6492c9; /* dark lintblauw-500 */
 	--nldesign-logo-filter: brightness(0); /* the map in the dark wit, #000000 */
+}
+
+/* 6. THE LOGIN PAGE OF THE WORKPLACE (board rijkshuisstijl/SignIn, light
+   workplace layout with an aside; openspec/changes/archive/2026-12-07-login-brand-caption).
+   The form column starts at the window top, so the lint hangs from it as the
+   Logo component draws it: the ribbon centred over the column in a
+   1fr 48px 1fr grid, the brand caption (the login copy's brand_name and
+   brand_tagline) in the third column, 50px down, in lintblauw; 60px from the
+   ribbon's foot to the heading. The panel is flat cool-grey 100 with a
+   hairline at its start, square cards with a hairline and no accent line,
+   the map as its watermark. Tokens only. */
+:root body#body-login {
+	--thematiq-login-brand-color: var(--nldesign-color-primary);
+	--thematiq-login-aside-ground: var(--rijkshuisstijl-color-cool-grey-100);
+	--thematiq-login-aside-watermark: var(--nldesign-logo-url, none);
+	--thematiq-login-aside-radius: 0;
+	--thematiq-login-feature-radius: 0;
+}
+
+@media (min-width: 1024px) {
+	:root body#body-login[data-thematiq-login-aside] {
+		padding-top: 0 !important;
+	}
+
+	:root body#body-login[data-thematiq-login-aside] #header.header-guest[data-thematiq-login-brand] {
+		display: grid !important;
+		grid-template-columns: 1fr var(--nldesign-size-lint) 1fr;
+		grid-template-rows: 50px 1fr;
+		grid-template-areas: '. image .' '. image caption';
+		column-gap: 12px;
+		align-items: start;
+		min-height: var(--nldesign-size-lint-height);
+		margin-bottom: 60px !important;
+	}
+
+	:root body#body-login #header.header-guest[data-thematiq-login-brand] .logo:not([hidden]) {
+		grid-area: image;
+		margin: 0 !important;
+	}
+
+	:root body#body-login #header.header-guest[data-thematiq-login-brand] .thematiq-login-brand {
+		grid-area: caption;
+	}
+
+	/* The caption in lintblauw over the shared `#header *` header text. */
+	:root body#body-login #header.header-guest[data-thematiq-login-brand] .thematiq-login-brand > * {
+		color: var(--thematiq-login-brand-color) !important;
+	}
+
+	:root body#body-login .thematiq-login-aside {
+		border-inline-start: 1px solid var(--color-border);
+		background: var(--thematiq-login-aside-ground);
+	}
+
+	:root body#body-login .thematiq-login-aside__inner {
+		top: 150px;
+	}
+
+	:root body#body-login .thematiq-login-aside::after {
+		inset-inline-end: -100px;
+		width: 480px;
+		height: 570px;
+	}
+
+	:root body#body-login .thematiq-login-aside :is(.thematiq-login-aside__figure, .thematiq-login-aside__feature) {
+		text-align: start;
+	}
+
+	:root body#body-login .thematiq-login-aside .thematiq-login-aside__figure {
+		gap: 12px;
+		padding: 16px;
+		border-bottom-width: 1px;
+		border-bottom-color: var(--color-border);
+	}
+
+	:root body#body-login .thematiq-login-aside .thematiq-login-aside__label {
+		font-size: 16px;
+	}
+
+	:root body#body-login .thematiq-login-aside .thematiq-login-aside__value {
+		font-size: 40px;
+		line-height: 1.25;
+	}
+
+	:root body#body-login .thematiq-login-aside .thematiq-login-aside__caption {
+		font-size: 16px;
+	}
+
+	:root body#body-login .thematiq-login-aside .thematiq-login-aside__eyebrow {
+		font-size: 14px;
+	}
+
+	:root body#body-login .thematiq-login-aside .thematiq-login-aside__title {
+		line-height: 1.25;
+	}
+
+	:root body#body-login .thematiq-login-aside .thematiq-login-aside__text {
+		font-size: 20px;
+		font-weight: 400;
+	}
+
+	:root body#body-login[data-thematiq-login-aside] .thematiq-login-intro__subtitle {
+		font-size: 20px !important;
+		font-weight: 400 !important;
+	}
+}
+
+/* The panel's ground in the dark: the scheme's own darker wash. */
+@media (prefers-color-scheme: dark) {
+	:root
+		body#body-login:not([data-theme-light]):not([data-theme-dark]):not(
+			[data-theme-light-highcontrast]
+		):not([data-theme-dark-highcontrast]) {
+		--thematiq-login-aside-ground: var(--color-background-dark);
+	}
+}
+
+:root body#body-login[data-theme-dark],
+:root body#body-login[data-themes*='dark'] {
+	--thematiq-login-aside-ground: var(--color-background-dark);
+}
+
+/* The panel's cards in the dark (board rijkshuisstijl/SignInDark): the page
+   and every card in the dark wit with a hairline, the figures and the
+   feature's title in dark lintblauw 500; no filled feature card. */
+@media (prefers-color-scheme: dark) and (min-width: 1024px) {
+	:root
+		body#body-login:not([data-theme-light]):not([data-theme-dark]):not(
+			[data-theme-light-highcontrast]
+		):not([data-theme-dark-highcontrast]) {
+		--color-main-background: var(--nldesign-color-background);
+	}
+
+	:root
+		body#body-login:not([data-theme-light]):not([data-theme-dark]):not(
+			[data-theme-light-highcontrast]
+		):not([data-theme-dark-highcontrast])
+		.thematiq-login-aside
+		:is(.thematiq-login-aside__figure, .thematiq-login-aside__feature) {
+		border: 1px solid var(--nldesign-color-border);
+		background: var(--nldesign-color-background);
+		color: var(--nldesign-color-text);
+	}
+
+	:root
+		body#body-login:not([data-theme-light]):not([data-theme-dark]):not(
+			[data-theme-light-highcontrast]
+		):not([data-theme-dark-highcontrast])
+		.thematiq-login-aside
+		:is(.thematiq-login-aside__value, .thematiq-login-aside__title) {
+		color: var(--nldesign-color-primary);
+	}
+}
+
+/* 7. THE TOP BAR (board rijkshuisstijl/Header, design-system #1348; header
+   style `workplace`, openspec/changes/archive/2026-12-07-rijkshuisstijl-one-bar-header). One
+   white bar, 72px with a 2px lintblauw 300 rule along its foot: the map
+   (40 by 48) with the organisation over the app's name, both 14.4px in
+   lintblauw; a hairline; the apps button as a 40px cool-grey 100 square;
+   the pinned apps as 16px lintblauw links, the open one bold on a 4px line;
+   the square search field with a lintblauw edge and, directly right of it,
+   the written create button ("Nieuwe nota") in lintblauw; the bell with its
+   count on lintblauw, contacts and the person. Every corner square. Tokens
+   only; the selectors start with `:root` to outrank the shared sheets. */
+html {
+	--thematiq-quick-add-labelled: 1;
+	--thematiq-quick-add-own-only: 1;
+	--thematiq-bell-count: 1;
+}
+
+:root body:not(#body-login) {
+	--header-height: 74px;
+	/* Board AppMenu: the panel at 48 under a button at 298; Nextcloud places it 82px left of the button. */
+	--thematiq-app-menu-shift-x: -168px;
+	--navigation-width: 264px;
+	--nldesign-nc-navigation-width: 264px;
+	--thematiq-global-navigation-width: 264px;
+	--nldesign-component-badge-background-color: var(--nldesign-color-primary);
+	--nldesign-component-badge-color: var(--nldesign-color-primary-text);
+}
+
+:root body:not(#body-login) #header {
+	--thematiq-icon-radius: 0;
+
+	box-sizing: border-box;
+	padding-inline: 24px !important;
+	/* The board draws its 2px lintblauw 300 rule as a line under the bar, not as
+	   the bar's border: a 2px band at the foot of the background, the 72px row
+	   above it. !important: the shared bar hairline (1px, --color-border) is
+	   !important. */
+	padding-block-end: 2px !important;
+	border-bottom: 0 !important;
+	background:
+		linear-gradient(var(--rijkshuisstijl-color-lintblauw-300), var(--rijkshuisstijl-color-lintblauw-300)) bottom / 100% 2px no-repeat,
+		var(--color-main-background) !important;
+}
+
+:root body:not(#body-login) #header a.thematiq-brand {
+	width: auto;
+	gap: 12px;
+	padding: 0;
+	border-radius: 0;
+}
+
+:root body:not(#body-login) #header .thematiq-brand__emblem {
+	width: 40px;
+	height: 48px;
+}
+
+:root body:not(#x):not(#y) #header .thematiq-brand__caption,
+:root body:not(#x):not(#y) #header .thematiq-brand__name {
+	color: var(--nldesign-color-primary) !important;
+	font-size: 14.4px;
+	line-height: 1.18;
+}
+
+:root body:not(#body-login) #header .thematiq-brand__caption {
+	order: -1;
+	font-weight: 600;
+}
+
+:root body:not(#body-login) #header .thematiq-brand__name {
+	font-weight: 400;
+}
+
+:root body:not(#body-login) #header .thematiq-brand__divider {
+	background: var(--rijkshuisstijl-color-cool-grey-300);
+}
+
+:root body:not(#body-login) #header .app-menu__waffle.button-vue {
+	width: 40px !important;
+	min-width: 40px !important;
+	height: 40px !important;
+	min-height: 40px !important;
+	border-radius: 0 !important;
+	background-color: var(--rijkshuisstijl-color-cool-grey-100) !important;
+}
+
+:root body:not(#body-login) #header .app-menu__waffle.button-vue:hover,
+:root body:not(#body-login) #header .app-menu__waffle.button-vue[aria-expanded='true'] {
+	background-color: var(--rijkshuisstijl-color-cool-grey-200) !important;
+}
+
+:root body:not(#body-login) #header .app-menu__waffle.button-vue[aria-expanded='true'] {
+	box-shadow: inset 0 0 0 2px var(--nldesign-color-primary);
+}
+
+/* The pins keep their width, as the board's nav (flex: none): shrunk, the
+   row wrapped Agenda and Mail under the bar. The search gives way instead. */
+:root body:not(#x):not(#y) #header .thematiq-app-pins {
+	flex: none;
+	align-self: stretch;
+	align-items: stretch;
+	gap: 2px;
+}
+
+:root body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-pin] {
+	justify-content: center;
+	width: auto;
+	max-width: none;
+	/* The board's links fill the bar (72px), the open one's line at its foot. */
+	height: 72px;
+	padding: 0 8px;
+	border-radius: 0;
+	background: transparent;
+	font-size: 16px;
+	font-weight: 400;
+	white-space: nowrap;
+}
+
+:root body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-pin] > .thematiq-app-pins__icon {
+	display: none;
+}
+
+:root body:not(#body-login) #header .thematiq-app-pins__pin:not([data-thematiq-titled])::after {
+	content: attr(data-thematiq-name);
+}
+
+:root body:not(#body-login) #header .thematiq-app-pins__name {
+	display: inline;
+	overflow: visible;
+	font-size: inherit;
+	font-weight: inherit;
+}
+
+:root body:not(#x):not(#y) #header .thematiq-app-pins__pin[data-thematiq-pin],
+:root body:not(#x):not(#y) #header .thematiq-app-pins__pin[data-thematiq-pin] > .thematiq-app-pins__name {
+	color: var(--nldesign-color-primary) !important;
+}
+
+:root body:not(#body-login) #header .thematiq-app-pins__pin:hover {
+	background: var(--nldesign-color-primary-light);
+	box-shadow: inset 0 -4px 0 var(--nldesign-color-primary-hover);
+}
+
+:root body:not(#x):not(#y) #header .thematiq-app-pins__pin[aria-current='page'] {
+	background: transparent;
+	font-weight: 700;
+	box-shadow: inset 0 -4px 0 var(--nldesign-color-primary);
+}
+
+:root body:not(#body-login) #header :is(.unified-search-input__button, .unified-search-input__field) {
+	box-sizing: border-box;
+	height: 44px !important;
+	min-height: 44px !important;
+	border: 1px solid var(--nldesign-color-primary) !important;
+	border-radius: 0 !important;
+	background: var(--color-main-background) !important;
+	font-size: 17px !important;
+}
+
+/* The board's field: the 20px magnifier 12px in (1px edge + 11px), the
+ * text at 40px; on Nextcloud 35 through the field's own variables. */
+:root body:not(#body-login) #header .unified-search-input__button {
+	padding-inline: 11px 12px !important;
+	gap: 8px !important;
+}
+
+:root body:not(#body-login) #header .unified-search-input__field {
+	--search-icon-pad: 11px;
+	--search-icon-gap: 8px;
+	--search-icon-size: 20px;
+}
+
+:root body:not(#body-login) #header .unified-search-input__icon {
+	width: 20px !important;
+	height: 20px !important;
+}
+
+:root body:not(#body-login) #header .unified-search-input__label {
+	font-size: 17px !important;
+}
+
+:root body:not(#body-login) #header .thematiq-quick-add--labelled {
+	margin-inline-end: 4px;
+}
+
+:root body:not(#x):not(#y) #header .thematiq-quick-add--labelled .thematiq-quick-add__button,
+:root body:not(#x):not(#y) #header .thematiq-quick-add--labelled .thematiq-quick-add__button :is(.button-vue__text, span) {
+	color: var(--nldesign-color-primary-text) !important;
+}
+
+:root body:not(#body-login) #header .thematiq-quick-add--labelled .thematiq-quick-add__button {
+	--nldesign-color-on-surface: var(--nldesign-color-primary-text);
+
+	gap: 8px;
+	width: auto;
+	height: 44px;
+	min-height: 44px;
+	max-width: 420px;
+	margin-inline-start: 0;
+	padding: 6px 12px 6px 10px;
+	border: 1px solid transparent;
+	border-radius: 0;
+	background: var(--nldesign-color-primary);
+	font-size: 16px;
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+:root body:not(#body-login) #header .thematiq-quick-add--labelled .thematiq-quick-add__button:hover,
+:root body:not(#body-login) #header .thematiq-quick-add--labelled .thematiq-quick-add__button[aria-expanded='true'] {
+	background: var(--nldesign-color-primary-hover);
+}
+
+/* 7b. The top bar's remaining parts (board rijkshuisstijl/Header, measured
+   4 Dec 2026): the map at the start of the brand block (40 by 48, the set's
+   own logo file; the set ships no emblem, so the block drew none), the
+   search field at most 320px wide in 17px words with the icon 12px in, and
+   the person as a 36px lintblauw disc with white initials and a 13px role
+   in the body text grey. */
+/* Only while the brand block draws no emblem: the set ships one since #2857. */
+:root body:not(#body-login) #header a.thematiq-brand:not(:has(.thematiq-brand__emblem))::before {
+	content: '';
+	flex: none;
+	width: 40px;
+	height: 48px;
+	background: var(--nldesign-logo-url, none) center / contain no-repeat;
+}
+
+:root body:not(#body-login) #header .unified-search-menu {
+	flex: 1 1 300px;
+	min-width: 170px;
+	max-width: 320px;
+}
+
+:root body:not(#x):not(#y) #header .thematiq-user-chip__avatar {
+	width: 36px;
+	height: 36px;
+	border-radius: 18px;
+	background-color: var(--nldesign-color-primary);
+	color: var(--nldesign-color-primary-text) !important;
+}
+
+:root body:not(#x):not(#y) #header .thematiq-user-chip__role {
+	color: var(--rijkshuisstijl-color-cool-grey-700) !important;
+}
+
+/* 7c. The top bar, measured 4 Dec 2026 07:56 (workspace-demo run 47293232300):
+   the pinned apps run the bar's full height (section 7); the search field takes the
+   board's 247px at 1440 and gives way below it; the bell carries its count as
+   the board's 24px red pill 2px from its corner; no divider before the
+   person (the board draws none). */
+:root body:not(#x):not(#y) #header .unified-search-menu {
+	flex: 0 1 247px;
+}
+
+:root body:not(#body-login) #header #notifications .header-menu__trigger:has(.notification__dot)::after {
+	top: 2px;
+	right: 2px;
+	width: 24px;
+	height: 24px;
+	box-sizing: border-box;
+	border: 0;
+	border-radius: 12px;
+	background-color: var(--thematiq-bell-unread);
+}
+
+:root body:not(#body-login) #header #notifications .header-menu__trigger[data-thematiq-bell-count]:has(.notification__dot)::after {
+	content: attr(data-thematiq-bell-count);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: auto;
+	min-width: 24px;
+	padding: 2px 8px;
+	color: var(--thematiq-bell-unread-text);
+	font-size: 14px;
+	font-weight: 700;
+	line-height: 20px;
+}
+
+:root body:not(#body-login) #header .header-end > :has(+ #user-menu)::after {
+	content: none;
+}
+
+/* 7c2. The top bar, measured 4 Dec 2026 12:34 (workspace-demo run 47335266243):
+   the bell and the contacts are the board's 44 by 48 buttons with a 24px
+   outline icon in lintblauw; from 1280px the search field takes the board's
+   247px where the room allows and gives way to the pins (the board's
+   flex: 1 1 300px, at least 170px) where it does not. */
+:root body:not(#x):not(#y) #header :is(#notifications, #contactsmenu) .header-menu__trigger {
+	height: 48px !important;
+	min-height: 48px !important;
+	color: var(--nldesign-color-primary) !important;
+}
+
+:root body:not(#x):not(#y) #header :is(.notifications-button__icon, .contactsmenu__trigger-icon) {
+	width: 24px !important;
+	height: 24px !important;
+	/* The icon is a mask painted in currentColor; the trigger's colour does
+	   not reach it (measured ink in workspace-demo run 47505260067), so the
+	   icon itself carries the lintblauw. */
+	color: var(--nldesign-color-primary) !important;
+}
+
+@media (min-width: 1280px) {
+	:root body:not(#x):not(#y) #header .unified-search-menu {
+		flex: 1 1 247px;
+		min-width: 170px;
+		max-width: 247px;
+	}
+}
+
+/* 7d. THE APPS MENU (board rijkshuisstijl/AppMenu). An 800px square panel
+   with a hairline and a soft shadow, 20px 22px 18px in, its left edge under
+   the brand (48px from the window); the title 24px bold lintblauw with the
+   line the menu config puts beside it (14px, body grey); six square tiles to
+   a row, white with a cool-grey 300 hairline, the 28px outline icon in
+   lintblauw over the 16px semibold name and the 14px purpose, wrapping; the
+   open app on lintblauw 100 with a lintblauw edge; the systems' heading 14px
+   bold capitals with a rule to the note; the footer's settings link and
+   count. The words, the purposes and the icons are menu config (the ministry
+   seed sets them); this block draws them. */
+:root body:not(#body-login) .app-menu__popover-base .app-menu__popover {
+	box-sizing: border-box;
+	width: 800px;
+	padding: 20px 22px 18px;
+	border: 1px solid var(--rijkshuisstijl-color-cool-grey-300);
+	border-radius: 0;
+	box-shadow: 0 12px 32px color-mix(in srgb, var(--rijkshuisstijl-color-cool-grey-900) 18%, transparent);
+}
+
+:root body:not(#body-login) .app-menu__popover-base .v-popper__inner {
+	border-radius: 0 !important;
+}
+
+:root body:not(#x):not(#y) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] {
+	grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+	gap: 10px;
+}
+
+:root body:not(#x):not(#y) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item {
+	display: flex !important;
+	flex-direction: column;
+	align-items: center;
+	justify-content: flex-start;
+	gap: 6px;
+	min-height: 0;
+	padding: 16px 10px 14px !important;
+	border: 1px solid var(--rijkshuisstijl-color-cool-grey-300);
+	border-radius: 0;
+	background: var(--color-main-background);
+	text-align: center;
+}
+
+:root body:not(#x):not(#y) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item[data-thematiq-folded] {
+	display: none !important;
+}
+
+:root body:not(#x):not(#y) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item:hover {
+	background: var(--nldesign-color-primary-light);
+}
+
+:root body:not(#x):not(#y) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item .app-item__circle {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	margin: 0;
+	border-radius: 0;
+	background: transparent;
+	color: var(--nldesign-color-primary);
+}
+
+:root body:not(#x):not(#y) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] .app-item__circle::before,
+:root body:not(#x):not(#y) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] .app-item__circle svg {
+	width: 28px;
+	height: 28px;
+}
+
+:root body:not(#x):not(#y) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item > :is(.app-item__label, .thematiq-app-menu__description),
+:root body:not(#x):not(#y) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item:has(.thematiq-app-menu__description) > .app-item__label {
+	align-self: center;
+	max-width: 100%;
+	overflow: visible;
+	line-height: 1.25;
+	text-align: center;
+	white-space: normal;
+}
+
+:root body:not(#x):not(#y) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item .app-item__label {
+	color: var(--color-main-text);
+	font-size: 16px;
+	font-weight: 600;
+}
+
+:root body:not(#x):not(#y) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item .thematiq-app-menu__description {
+	color: var(--rijkshuisstijl-color-cool-grey-700);
+	font-size: 14px;
+}
+
+:root body:not(#x):not(#y) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item.app-item--active {
+	border-color: var(--nldesign-color-primary);
+	background: var(--nldesign-color-primary-light);
+}
+
+:root body:not(#x):not(#y) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item--active .app-item__circle {
+	background: transparent;
+	color: var(--nldesign-color-primary);
+}
+
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__title-row {
+	display: flex;
+	grid-column: 1 / -1;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-block-end: 8px;
+}
+
+:root body:not(#x):not(#y) .app-menu__popover-base .thematiq-app-menu__title-row h2.thematiq-app-menu__apps-title {
+	margin: 0 !important;
+	color: var(--nldesign-color-primary) !important;
+	font-size: 24px !important;
+	font-weight: 700 !important;
+	line-height: 1.25 !important;
+}
+
+:root body:not(#body-login) .app-menu__popover-base :is(.thematiq-app-menu__title-hint, .thematiq-app-menu__note, .thematiq-app-menu__count) {
+	color: var(--rijkshuisstijl-color-cool-grey-700);
+	font-size: 14px;
+	line-height: normal;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__heading {
+	align-items: center;
+	margin-block: 8px 0;
+}
+
+:root body:not(#x):not(#y) .app-menu__popover-base .thematiq-app-menu__heading :is(h2, h3).thematiq-app-menu__title {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	gap: 12px;
+	margin: 0 !important;
+	color: var(--rijkshuisstijl-color-cool-grey-700) !important;
+	font-size: 14px !important;
+	font-weight: 700 !important;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	white-space: nowrap;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__heading :is(h2, h3).thematiq-app-menu__title::after {
+	content: '';
+	flex: 1;
+	height: 1px;
+	background: var(--rijkshuisstijl-color-cool-grey-300);
+}
+
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__footer {
+	margin-block-start: 8px;
+	padding-block-start: 14px;
+	border-top: 1px solid var(--rijkshuisstijl-color-cool-grey-300);
+	font-size: 16px;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__count {
+	font-size: 16px;
+}
+
+:root body:not(#x):not(#y) .app-menu__popover-base .thematiq-app-menu__settings {
+	gap: 6px;
+	min-height: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	color: var(--nldesign-color-link, var(--color-primary-element));
+	font-size: 16px;
+	font-weight: 400;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__settings > svg {
+	display: none;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__settings::after {
+	content: '';
+	flex: none;
+	width: 16px;
+	height: 16px;
+	background-color: currentColor;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z'/%3E%3C/svg%3E")
+		center / contain no-repeat;
+}
+
+/* 7e. The top bar, measured 4 Dec 2026 08:57 (workspace-demo run 47302080112):
+   the workplace header gives the row of pins a 40px clipped box, centred,
+   so the 72px pins of section 7 sat 16px low with their words near the
+   foot and the fifth pin (Mail) wrapped out of sight. The board's row runs
+   the bar's full 72px, the five pins on one line. */
+:root body:not(#x):not(#y) #header:has(.thematiq-app-pins__pin) .header-start > .thematiq-app-pins {
+	align-self: stretch;
+	height: 72px;
+	gap: 2px;
+}
+
+/* 8. THE NAVIGATION (board rijkshuisstijl/Sidebar). A white 264px panel (the
+   width in the set's layer, not the shared navigation_width option) with
+   a hairline at its end, padded 20px 14px: the create button 48px in
+   lintblauw with 20px bold white words, square; rows 54px (12px 10px around
+   a 30px line), 2px apart, a 20px icon 8px from 20px words in the link
+   blue; the open row bold in the text colour without a fill or rail; counts
+   as 24px lintblauw pills with 14px bold white figures; a group caption
+   14px bold capitals tracked 0.06em in the body text grey, 6px over its
+   rows and 22px under the group above it. Tokens only. */
+:root :is(#content, #content-vue) #app-navigation-vue:not(.app-navigation__content) {
+	width: 264px !important;
+	min-width: 264px !important;
+	flex: 0 0 264px !important;
+}
+
+:root :is(#content, #content-vue) #app-navigation-vue {
+	border-inline-end: 1px solid var(--rijkshuisstijl-color-cool-grey-300);
+	background: var(--color-main-background);
+}
+
+:root :is(#content, #content-vue) #app-navigation-vue .cn-app-nav__primary-action {
+	box-sizing: border-box;
+	width: 100%;
+	padding: 20px 14px 0 !important;
+}
+
+:root :is(#content, #content-vue) #app-navigation-vue .cn-app-nav__primary-action .button-vue {
+	--nldesign-color-on-surface: var(--nldesign-color-primary-text);
+
+	width: 100% !important;
+	height: 48px !important;
+	min-height: 48px !important;
+	border-radius: 0 !important;
+	background-color: var(--nldesign-color-primary) !important;
+	color: var(--nldesign-color-primary-text) !important;
+	font-size: 20px !important;
+	font-weight: 700 !important;
+}
+
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	.cn-app-nav__primary-action
+	.button-vue
+	:is(.button-vue__text, .button-vue__icon) {
+	color: var(--nldesign-color-primary-text) !important;
+	font-size: 20px !important;
+	font-weight: 700 !important;
+}
+
+:root :is(#content, #content-vue) #app-navigation-vue :is(.app-navigation__list, .cn-app-nav__footer-list) {
+	gap: 0 !important;
+	padding: 22px 14px 8px !important;
+}
+
+:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-wrapper + .app-navigation-entry-wrapper {
+	margin-top: 2px;
+}
+
+:root :is(#content, #content-vue) #app-navigation-vue :is(.app-navigation-entry, .app-navigation-entry-link) {
+	height: 54px !important;
+	min-height: 54px !important;
+	border-radius: 0 !important;
+}
+
+:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-wrapper {
+	border-radius: 0 !important;
+}
+
+:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-link {
+	gap: 8px;
+	padding-inline: 10px 0 !important;
+	font-size: 20px !important;
+	font-weight: 400;
+}
+
+:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-icon {
+	flex: 0 0 20px;
+	width: 20px !important;
+	min-width: 20px !important;
+	height: auto;
+}
+
+:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-icon svg {
+	width: 20px;
+	height: 20px;
+}
+
+:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
+	padding: 0;
+	font-size: 20px !important;
+	font-weight: inherit;
+	line-height: 30px !important;
+}
+
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	.app-navigation-entry:not(.active)
+	:is(.app-navigation-entry-link, .app-navigation-entry__name, .app-navigation-entry-icon) {
+	--nldesign-color-on-surface: var(--rijkshuisstijl-color-foreground-link);
+
+	color: var(--rijkshuisstijl-color-foreground-link) !important;
+}
+
+:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry.active {
+	background-color: transparent !important;
+	box-shadow: none !important;
+}
+
+:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry.active::before {
+	display: none !important;
+}
+
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	.app-navigation-entry.active
+	:is(.app-navigation-entry-link, .app-navigation-entry__name, .app-navigation-entry-icon) {
+	--nldesign-color-on-surface: var(--color-main-text);
+
+	color: var(--color-main-text) !important;
+	font-weight: 700 !important;
+}
+
+:root :is(#content, #content-vue) #app-navigation-vue .counter-bubble__counter {
+	box-sizing: border-box;
+	min-width: 24px;
+	height: 24px;
+	padding: 2px 8px !important;
+	border-radius: 999px !important;
+	background-color: var(--nldesign-color-primary) !important;
+	color: var(--nldesign-color-primary-text) !important;
+	font-size: 14px !important;
+	font-weight: 700 !important;
+	line-height: 20px;
+}
+
+/* 8b. The navigation, measured 4 Dec 2026 07:56 (workspace-demo run
+   47293232300). The library wraps #app-navigation-vue (the inner column)
+   in the .app-navigation box, which kept Nextcloud's 300px and drew no
+   hairline: the width and the rule go on that box. The board look draws
+   counts as its own pill (.cn-app-nav__count, 22px, red when it asks for
+   attention): here 24px lintblauw, and the attention count donkergeel 500
+   with ink figures, as the board. Advanced (the settings foldout) is drawn
+   as an entry: 54px, 14px in from the column's sides, a 20px filled cog
+   8px from 20px link-blue words. */
+:root :is(#content, #content-vue) .app-navigation:has(#app-navigation-vue) {
+	--navigation-width: 264px;
+
+	width: 264px !important;
+	min-width: 264px !important;
+	max-width: 264px !important;
+	flex: 0 0 264px !important;
+	border-inline-end: 1px solid var(--rijkshuisstijl-color-cool-grey-300) !important;
+	background: var(--color-main-background);
+}
+
+:root :is(#content, #content-vue) .app-navigation:has(#app-navigation-vue) #app-navigation-vue {
+	width: 100% !important;
+	min-width: 0 !important;
+	border-inline-end: 0;
+}
+
+:root :is(#content, #content-vue) #app-navigation-vue .cn-app-nav__count {
+	min-width: 24px;
+	height: 24px;
+	padding: 2px 8px;
+	border-radius: 999px;
+	background: var(--nldesign-color-primary);
+	color: var(--nldesign-color-primary-text);
+	font-size: 14px;
+	font-weight: 700;
+	line-height: 20px;
+}
+
+:root :is(#content, #content-vue) #app-navigation-vue .cn-app-nav__count--attention {
+	background: var(--rijkshuisstijl-color-donkergeel-500);
+	color: var(--color-main-text);
+}
+
+:root :is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] {
+	margin: 0 !important;
+	padding: 0 14px 20px !important;
+}
+
+:root :is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] > div:first-child {
+	margin: 0 !important;
+	padding: 0 !important;
+}
+
+:root :is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] > div:first-child > .button-vue {
+	width: 100% !important;
+	height: 54px !important;
+	min-height: 54px !important;
+	padding: 12px 10px !important;
+	border: 0 !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+	color: var(--rijkshuisstijl-color-foreground-link) !important;
+	font-size: 20px !important;
+	font-weight: 400 !important;
+}
+
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	[data-testid='cn-nav-settings']
+	> div:first-child
+	> .button-vue
+	.button-vue__wrapper {
+	gap: 8px;
+	justify-content: flex-start;
+}
+
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	[data-testid='cn-nav-settings']
+	> div:first-child
+	> .button-vue
+	:is(.button-vue__text, .button-vue__icon) {
+	--nldesign-color-on-surface: var(--rijkshuisstijl-color-foreground-link);
+
+	margin: 0;
+	padding: 0;
+	color: var(--rijkshuisstijl-color-foreground-link) !important;
+	font-size: 20px !important;
+	font-weight: 400 !important;
+	line-height: 30px;
+}
+
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	[data-testid='cn-nav-settings']
+	> div:first-child
+	> .button-vue
+	.button-vue__icon {
+	width: 20px !important;
+	min-width: 20px !important;
+	height: 20px !important;
+}
+
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	[data-testid='cn-nav-settings']
+	> div:first-child
+	> .button-vue
+	.button-vue__icon
+	svg {
+	width: 20px !important;
+	height: 20px !important;
+}
+
+:root :is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] > div:first-child > .button-vue .button-vue__icon svg path {
+	d: path('M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z');
+}
+
+:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-caption {
+	margin-top: 22px;
+	padding: 0 10px 6px !important;
+}
+
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	:is(.app-navigation__body, .app-navigation-list)
+	> .app-navigation-caption:first-child {
+	margin-top: 0;
+}
+
+:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-caption__name {
+	--nldesign-color-on-surface: var(--rijkshuisstijl-color-cool-grey-700);
+
+	color: var(--rijkshuisstijl-color-cool-grey-700) !important;
+	font-size: 14px !important;
+	font-weight: 700 !important;
+	letter-spacing: 0.06em !important;
+	text-transform: uppercase;
+}
+
+/* 6b. The login page's remaining parts (board rijkshuisstijl/SignIn,
+   measured 4 Dec 2026): the heading in lintblauw (60px under the lint, section 6); the
+   work-account button 48px with 20px bold words; the password form's
+   button outlined (white, a 1px lintblauw edge, 20px lintblauw words). */
+:root body#body-login .guest-box .thematiq-login-intro__title {
+	color: var(--nldesign-color-primary) !important;
+}
+
+:root body#body-login .guest-box.login-box[data-thematiq-sso]:not(#header) > #alternative-logins .button-vue {
+	height: 48px !important;
+	min-height: 48px !important;
+	border-radius: 0 !important;
+	font-size: 20px !important;
+	font-weight: 700 !important;
+	line-height: 30px !important;
+}
+
+:root body#body-login .guest-box.login-box[data-thematiq-sso]:not(#header) > #alternative-logins .button-vue__text {
+	font-weight: 700 !important;
+}
+
+:root body#body-login .login-form button[type='submit'] {
+	height: 48px !important;
+	min-height: 48px !important;
+	border: 1px solid var(--nldesign-color-primary) !important;
+	border-radius: 0 !important;
+	background-color: var(--color-main-background) !important;
+	color: var(--nldesign-color-primary) !important;
+	font-size: 20px !important;
+	font-weight: 700 !important;
+}
+
+:root body#body-login .login-form button[type='submit'] .button-vue__text {
+	color: var(--nldesign-color-primary) !important;
+}
+
+:root body#body-login .login-form button[type='submit']:hover {
+	background-color: var(--nldesign-color-primary-light) !important;
+}
+
+/* 9. THE START PAGES (boards rijkshuisstijl/LpToday and LpTeamLead,
+   measured 4 Dec 2026). The page in a 1280px column, 32px in from its sides
+   (22px padding and launchpad's 10px item margin), 20px between two cards.
+   A widget card is the source's card: white, a 1px cool-grey hairline all
+   round, square, no shadow and no accent line; its title 24px bold in
+   lintblauw at 1.25, the header padded 20px 22px 8px, the body 22px in from
+   the sides. The greeting is a 40px lintblauw heading with a 20px regular
+   line under it. Tokens only. */
+#launchpad-app .launchpad-container {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 1280px;
+	margin-inline: auto;
+	padding-inline: 22px;
+}
+
+#launchpad-app .launchpad-container .grid-stack {
+	--gs-item-margin-top: 10px !important;
+	--gs-item-margin-right: 10px !important;
+	--gs-item-margin-bottom: 10px !important;
+	--gs-item-margin-left: 10px !important;
+}
+
+:root
+	:is(#content, #content-vue)
+	.cn-widget-wrapper:not(.cn-widget-wrapper--chromeless):not(.cn-widget-wrapper--borderless) {
+	border: 1px solid var(--rijkshuisstijl-color-cool-grey-300) !important;
+	border-radius: 0 !important;
+	background-color: var(--color-main-background) !important;
+	box-shadow: none !important;
+}
+
+:root :is(#content, #content-vue) .cn-widget-wrapper > .cn-widget-wrapper__header {
+	padding: 20px 22px 8px !important;
+	border-bottom: 0 !important;
+	background: transparent !important;
+}
+
+:root #app-content-vue .cn-widget-wrapper .cn-widget-wrapper__title {
+	color: var(--nldesign-color-primary) !important;
+	font-size: 24px !important;
+	font-weight: 700 !important;
+	line-height: 1.25 !important;
+}
+
+:root
+	:is(#content, #content-vue)
+	.cn-widget-wrapper:not(.cn-widget-wrapper--chromeless, .cn-widget-wrapper--borderless, .cn-widget-wrapper--flush)
+	> .cn-widget-wrapper__content:not(:has(> .cn-table-container, > .cn-widget-object-table)) {
+	padding-inline: 22px;
+	padding-block-end: 12px;
+}
+
+:root #launchpad-app :is(.cn-header-widget .cn-header-widget__title, .lp-title-widget--greeting-heading .lp-title-widget__title) {
+	color: var(--nldesign-color-primary) !important;
+	font-size: 40px !important;
+	font-weight: 700 !important;
+	line-height: 1.25 !important;
+}
+
+:root #launchpad-app .cn-header-widget .cn-header-widget__subtitle {
+	font-size: 20px !important;
+	font-weight: 400 !important;
+}
+
+/* 9b. The start pages, measured 4 Dec 2026 08:57 (workspace-demo run
+   47302080112). The workplace has no floating page: Nextcloud draws the
+   content as a card 8px in with rounded corners, the boards run the
+   navigation and the page flush to the window under the bar. A section
+   heading ("Snel naar") is the source's section title: 24px bold lintblauw
+   at 1.25, as the widget titles of section 9. */
+body:not(#body-login) {
+	--body-container-margin: 0px;
+	--body-container-radius: 0px;
+}
+
+:root #launchpad-app .lp-section-heading .lp-section-heading__title {
+	color: var(--nldesign-color-primary) !important;
+	font-size: 24px !important;
+	line-height: 1.25 !important;
+}
+
+:root #launchpad-app .lp-section-heading .lp-section-heading__link {
+	font-weight: 600;
+}
+
+/* 9c. The next action in a table row (board rijkshuisstijl/LpTeamLead,
+   "Termijnen in gevaar", measured 4 Dec 2026 08:57 in run 47302080112): the
+   set's buttons drew it lintblauw-edged with white words on the white
+   cell, so the column read as four empty boxes. The board writes the step
+   as a bold 14px lintblauw link, no edge and no ground. */
+:root body:not(#x):not(#y) .cn-cell-renderer__next-action.button-vue,
+:root body:not(#x):not(#y) .cn-cell-renderer__next-action.button-vue :is(.button-vue__wrapper, .button-vue__text) {
+	color: var(--nldesign-color-primary) !important;
+}
+
+:root body:not(#x):not(#y) .cn-cell-renderer__next-action.button-vue {
+	border-color: transparent !important;
+	background: transparent !important;
+	font-size: 14px !important;
+	font-weight: 700 !important;
+}
+
+:root body:not(#x):not(#y) .cn-cell-renderer__next-action.button-vue:hover {
+	text-decoration: underline;
+}
+
+/* 10. THE CASE PAGE'S SECTION CARDS (board rijkshuisstijl/DqNota, measured
+   4 Dec 2026 13:00 in workspace-demo run 47335266243). Dossiq draws a case
+   type's overview sections (Gevraagd besluit, Kerngegevens, Kern van de
+   nota) as cards with 12px corners and a 15px semibold grey title. The board
+   draws them as the source's card, as the start pages' widget cards of
+   section 9: square, a 1px cool-grey hairline, padded 20px 24px, the title
+   24px bold in lintblauw at 1.25. Only this set loads the rule. */
+:root :is(#content, #content-vue) .case-overview-sections .case-overview-sections__card {
+	padding: 20px 24px !important;
+	border-color: var(--rijkshuisstijl-color-cool-grey-300) !important;
+	border-radius: 0 !important;
+	gap: 14px !important;
+}
+
+:root :is(#content, #content-vue) .case-overview-sections .case-overview-sections__head h3 {
+	color: var(--nldesign-color-primary) !important;
+	font-size: 24px !important;
+	font-weight: 700 !important;
+	line-height: 1.25 !important;
+}
+
+/* 9d. The start page's greeting line and case rows (board
+   rijkshuisstijl/LpToday, measured 4 Dec 2026 12:34 in workspace-demo run
+   47335266243). The line under "Goedemorgen, Wouter" is launchpad's summary,
+   16px light; the board writes it 20px regular. "Mijn nota's in de route"
+   draws CnStatusList rows padded 6px with a hairline under each; the
+   board draws the source's list: 12px top and bottom, the hairline above
+   every row (so one under the title), 4px below the title row. */
+:root #launchpad-app .lp-title-widget .lp-title-widget__summary {
+	font-size: 20px !important;
+	font-weight: 400 !important;
+}
+
+:root #launchpad-app .assigned-cases-widget .cn-status-list__items {
+	margin-block-start: 4px;
+}
+
+:root #launchpad-app .assigned-cases-widget .cn-status-list__item {
+	padding-block: 12px !important;
+	border-top: 1px solid var(--rijkshuisstijl-color-cool-grey-300) !important;
+	border-bottom: 0 !important;
+}
+
+/* 11. THE DATA TABLES (boards rijkshuisstijl/LpTeamLead "Termijnen in
+   gevaar" and rijkshuisstijl/DqKamervragen, measured 4 Dec 2026 12:34 in
+   workspace-demo run 47335266243). CnDataTable draws its head 14px semibold
+   grey on a light fill with no rule, its cells 15px at 1.2 with no rule.
+   The boards draw the source's table (.r-th, .r-td): the head 16px bold in
+   the ink on the white ground, closed by a 2px cool-grey rule; each cell
+   16px regular at 24px, padded 12px, a 1px cool-grey rule under each row.
+   A row's title column keeps its own weight. Only this set loads the rule. */
+:root :is(#content, #content-vue) .cn-data-table thead:not(.cn-data-table__hidden-head) th {
+	padding: 10px 12px !important;
+	border-bottom: 2px solid var(--rijkshuisstijl-color-cool-grey-300) !important;
+	background: transparent !important;
+	color: var(--color-main-text) !important;
+	font-size: 16px !important;
+	font-weight: 700 !important;
+	line-height: 24px !important;
+}
+
+:root :is(#content, #content-vue) .cn-data-table tbody td {
+	padding: 12px !important;
+	border-bottom: 1px solid var(--rijkshuisstijl-color-cool-grey-300) !important;
+	font-size: 16px !important;
+	line-height: 24px !important;
+}
+
+:root :is(#content, #content-vue) .cn-data-table tbody td:not(.cn-table-col--title) {
+	font-weight: 400 !important;
+}
+
+/* 9e. The start page's band and ground (boards rijkshuisstijl/LpToday and
+   LpTeamLead, measured 4 Dec 2026 12:34 in workspace-demo run 47335266243).
+   The boards draw the greeting on a white band across the window, closed by
+   a 1px cool-grey line, and the cards under it on the cool-grey 50 ground;
+   live draws the whole page white. Launchpad's title widget item is the
+   band: its content box reaches the window's sides and up under the bar,
+   its padding brings the text back into the column, the window clips the
+   overhang. As La Frankendesk's greeting band, scoped to this set. */
+:root #app-content-vue:has(#launchpad-app .lp-title-widget) {
+	background-color: var(--rijkshuisstijl-color-cool-grey-50) !important;
+	overflow-x: clip;
+}
+
+#launchpad-app .launchpad-container .grid-stack-item:has(.lp-title-widget) {
+	--start-band-rise: 28px;
+	--start-band-bleed: calc(50vw - 50%);
+}
+
+#launchpad-app .launchpad-container .grid-stack-item:has(.lp-title-widget) > .grid-stack-item-content {
+	inset: calc(-1 * var(--start-band-rise)) calc(-1 * var(--start-band-bleed)) 0 !important;
+	padding: var(--start-band-rise) calc(var(--start-band-bleed) + 4px) 0 !important;
+	border: 0 !important;
+	border-bottom: 1px solid var(--rijkshuisstijl-color-cool-grey-300) !important;
+	border-radius: 0 !important;
+	background: var(--color-main-background) !important;
+	box-shadow: none !important;
+	overflow: visible !important;
+}
+
+/* 12. THE LIST PAGES' HEAD AND TABLE CARD (board rijkshuisstijl/DqKamervragen,
+   measured 4 Dec 2026 12:34 in workspace-demo run 47335266243). An app's list
+   page writes its title 28px in the ink and its description 15px, 13px
+   below; the board writes the source's page title, 30px bold lintblauw at
+   1.25, with the 16px description 7px under it. The table's card has 12px
+   corners where the board's is square. Only this set loads the rule. */
+:root :is(#content, #content-vue) .cn-page-header .cn-page-header__title {
+	color: var(--nldesign-color-primary) !important;
+	font-size: 30px !important;
+	font-weight: 700 !important;
+	line-height: 1.25 !important;
+}
+
+:root :is(#content, #content-vue) .cn-page-header .cn-page-header__description {
+	margin-block-start: 0 !important;
+	font-size: 16px !important;
+}
+
+:root :is(#content, #content-vue) .cn-index-page__main--table {
+	border-radius: 0 !important;
+}
+
+/* 13. THE CASE PAGE'S HEAD WITHOUT THE LIST PAGER (board rijkshuisstijl/DqNota,
+   measured 5 Dec 2026 in workspace-demo run 47505260067). nextcloud-vue's
+   detail page offers next and previous within the list a record was opened
+   from, two 40px squares around "3 van 4" beside the header buttons. The
+   board draws the head as breadcrumb, title and the route's buttons, with no
+   pager. Only this set loads the rule. */
+:root :is(#content, #content-vue) .cn-detail-page .cn-detail-page__list-nav {
+	display: none !important;
+}
+
+/* 14. SQUARE CORNERS ON EVERY CONTAINER (Ruben, 5 Dec 2026: square corners in
+   every demo style, over the boards that draw rounded cards). Every card,
+   panel, container and tab panel in the content area has radius 0; buttons
+   and fields keep the control radius, dialogs and popovers theirs (they are
+   teleported out of the content area). The board look declares its card
+   radius on `.cn-look-board`, so the set redeclares it there; the containers
+   the library draws with a literal radius are squared by class. Only this set
+   loads the rule. */
+:root :is(#content, #content-vue) .cn-look-board,
+:root :is(#content, #content-vue).cn-look-board {
+	--cn-board-card-radius: 0px;
+	--cn-tab-radius: 0px;
+	--cn-surface-radius: 0px;
+	--cn-detail-header-card-radius: 0px;
+	--border-radius-large: 0px;
+	--border-radius-container: 0px;
+	--border-radius-container-large: 0px;
+}
+
+:root :is(#content, #content-vue) .cn-look-board :is(
+	.cn-next-step-card--board,
+	.cn-tabs--board .cn-tabs__nav-item,
+	.cn-tabs--board .cn-tabs__content,
+	.cn-tabs--board .cn-tabs__content > .cn-tab > .cn-detail-card,
+	.cn-tabs--board .cn-tabs__content .cn-tab .cn-detail-card,
+	.cn-tabs--board .cn-tabs-widget__stack-first .cn-case-widget-card,
+	.cn-case-widget-card,
+	.cn-detail-card,
+	.cn-widget-wrapper,
+	.cn-detail-page__header--card,
+	.cn-detail-page__side-identifier,
+	.cn-detail-page__side-item--notice > *,
+	.cn-detail-page__stats-table,
+	.cn-detail-page__offline-status,
+	.cn-grouped-cards__group,
+	.cn-conversation-thread__channel,
+	.cn-object-parties__accepted,
+	.cn-object-parties__tile,
+	.cn-object-list-widget--framed .cn-table-container,
+	.cn-kpi-card--stacked,
+	.cn-files-browser__side-card,
+	.cn-files-browser__bulk-bar,
+	.cn-facts-widget__notice,
+	.cn-ai-approval,
+	.cn-body-sections__section--card,
+	.cn-index-page__main--table,
+	.case-overview-sections__card
+) {
+	border-radius: 0 !important;
+}
+
+/* 15. THE CASE PAGE'S HEAD AS THE SOURCE CARD (board rijkshuisstijl/DqNota,
+   measured 5 Dec 2026 in workspace-demo run 47505260067). nextcloud-vue's
+   board look writes a detail page's head on the ground, its title 28px bold
+   in the ink at 1.2. The board draws the head (chips, title, buttons and the
+   stage bars) inside a white square card with the cool-grey hairline, 24px
+   in, and writes the title as the source's page title, 30px bold lintblauw at
+   1.25, as the list pages of section 12. Only this set loads the rule. */
+:root :is(#content, #content-vue) .cn-look-board .cn-detail-page__header--board {
+	box-sizing: border-box;
+	padding: 24px !important;
+	border: 1px solid var(--rijkshuisstijl-color-cool-grey-300);
+	border-radius: 0;
+	background: var(--color-main-background);
+}
+
+:root :is(#content, #content-vue) .cn-look-board .cn-detail-page__header--board .cn-detail-page__title {
+	color: var(--nldesign-color-primary) !important;
+	font-size: 30px !important;
+	font-weight: 700 !important;
+	line-height: 1.25 !important;
+}
+
+/* 16. THE CASE PAGE'S GROUND, SIDE COLUMN AND CARD RULES (board
+   rijkshuisstijl/DqNota, measured 5 Dec 2026 12:02 in workspace-demo run
+   47515882087). The board draws the case page on the cool-grey 50 ground
+   (live: white), its side column 360px wide next to a 732px body (live:
+   799px and 300px), and closes the title of every catalogue card (Parafen,
+   Documenten, Taken, Verloop) with a cool-grey hairline inside the card's
+   24px inset (live: no line). Cards stay white on the ground. Only this set
+   loads the rule. The ground outranks the shared main-background rule on
+   `:is(#content, #content-vue) #app-content-vue` (two ids). */
+:root :is(#content, #content-vue) #app-content-vue:not(#x):has(.cn-look-board.cn-detail-page) {
+	background-color: var(--rijkshuisstijl-color-cool-grey-50) !important;
+}
+
+:root :is(#content, #content-vue) .cn-look-board.cn-detail-page--with-side > .cn-detail-page__side {
+	flex: 0 0 360px !important;
+}
+
+:root :is(#content, #content-vue) .cn-look-board .cn-detail-page__catalog-card > .cn-widget-wrapper__header {
+	margin: 0 24px;
+	padding: 24px 0 12px !important;
+	border-bottom: 1px solid var(--rijkshuisstijl-color-cool-grey-300) !important;
+}
+
+/* 17. THE START PAGE'S LISTS, LINK CARDS AND NEWS CARDS (board
+   rijkshuisstijl/LpToday, measured 5 Dec 2026 12:35 in workspace-demo run
+   47518830044). The board closes every list card's title with the source's
+   ruled list: a hairline above every row, so one under the title, 4px below
+   the title row ("Vandaag eerst", "Agenda"; live rules only between rows).
+   The quick links and the "Werkwijzen" cards write their label 16px
+   semibold at 24px with a 14px cool-grey 700 line under it (live 14 and
+   15px medium, 13px), the "nieuw" badge square 14px bold. The news cards are
+   framed by one hairline all round (live a 4px bottom bar), their category
+   a square white label 16px semibold. The team strip ("Directie Beleid")
+   titles its card 16px, not the 24px of a list card. Only this set loads
+   the rule. */
+:root #launchpad-app .attention-widget--list .attention-widget__list,
+:root #launchpad-app .calendar-widget__agenda--list {
+	margin-block-start: 4px;
+}
+
+:root #launchpad-app .attention-widget--list .attention-widget__item,
+:root #launchpad-app .calendar-widget__agenda--list .calendar-widget__agenda-row {
+	border-top: 1px solid var(--rijkshuisstijl-color-cool-grey-300) !important;
+}
+
+:root :is(#content, #content-vue) :is(.cn-links-widget__link--tile, .cn-links-widget__link--text-card) .cn-links-widget__label {
+	font-size: 16px !important;
+	font-weight: 600 !important;
+	line-height: 24px !important;
+}
+
+:root :is(#content, #content-vue) .cn-links-widget__link--text-card .cn-links-widget__description {
+	color: var(--rijkshuisstijl-color-cool-grey-700) !important;
+	font-size: 14px !important;
+}
+
+:root :is(#content, #content-vue) .cn-links-widget__link--text-card .cn-links-widget__badge {
+	border-radius: 0 !important;
+	font-size: 14px !important;
+}
+
+:root #launchpad-app .announcements-widget__card {
+	border-bottom-width: 1px !important;
+	border-color: var(--rijkshuisstijl-color-cool-grey-300) !important;
+}
+
+:root #launchpad-app .announcements-widget__card-chip {
+	padding: 2px 4px !important;
+	border-radius: 0 !important;
+	background: var(--color-main-background) !important;
+	color: var(--nldesign-color-text, var(--color-main-text)) !important;
+	font-size: 16px !important;
+	font-weight: 600 !important;
+	line-height: 1.25 !important;
+}
+
+:root #launchpad-app .announcements-widget__card-title {
+	font-weight: 600 !important;
+	line-height: 1.3 !important;
+}
+
+:root #app-content-vue .cn-widget-wrapper:has(.cn-people-widget--avatars) .cn-widget-wrapper__title {
+	font-size: 16px !important;
+	line-height: 1.25 !important;
 }
