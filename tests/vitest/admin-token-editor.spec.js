@@ -1113,6 +1113,79 @@ describe('admin.js token editor', () => {
 			expect(toasts()).toContain('Theme "OpenWoo" created and applied.')
 		})
 
+		describe('when the new theme has another top bar', () => {
+			const originalLocation = window.location
+			let reload
+
+			beforeEach(() => {
+				installLayerSwap()
+				window.NldesignLayerSwap.topBarNeedsReload = vi.fn(() => true)
+				reload = vi.fn()
+				Object.defineProperty(window, 'location', {
+					configurable: true,
+					value: { ...originalLocation, reload },
+				})
+				answer('POST', '/settings/tokensets/upload', 200, {
+					id: 'custom-openwoo',
+				})
+				answer('POST', COMMIT, 200, { status: 'ok' })
+			})
+
+			afterEach(() => {
+				Object.defineProperty(window, 'location', {
+					configurable: true,
+					value: originalLocation,
+				})
+				window.sessionStorage.clear()
+			})
+
+			/** Save the edited row as the new theme "OpenWoo". */
+			async function saveAsOpenWoo(unexpressed) {
+				await mount({ current: 'nextcloud' })
+				window.ThematiqPlayground = {
+					liveTokens: (tokens) => tokens,
+					exportCss: () => ({ css: ':root {}', unexpressed }),
+				}
+				type(row(FONT).text, 'Fira Sans')
+				click(document.getElementById('nldesign-save-btn'))
+				document.getElementById('nldesign-save-newset-name').value =
+					'OpenWoo'
+				click(saveDialog().querySelector('.nldesign-dialog-confirm'))
+				await flush()
+			}
+
+			it('reloads at once: the edited rows are in the theme, so nothing is unsaved', async () => {
+				await saveAsOpenWoo([])
+
+				expect(window.NldesignLayerSwap.swap).not.toHaveBeenCalled()
+				expect(document.getElementById('thematiq-reload-dialog')).toBeNull()
+				expect(reload).toHaveBeenCalledTimes(1)
+				expect(
+					window.sessionStorage.getItem('thematiq-reload-message'),
+				).toBe(
+					'Theme "OpenWoo" created and applied. The page reloaded to show the new top bar.',
+				)
+			})
+
+			it('saves the values the theme cannot hold before it reloads, and says so after', async () => {
+				answer('POST', '/settings/overrides', 200, { status: 'ok' })
+				await saveAsOpenWoo([FONT])
+
+				expect(lastBody('/settings/overrides')).toEqual({
+					overrides: { [FONT]: 'Fira Sans' },
+					tokenSet: 'custom-openwoo',
+				})
+				expect(reload).toHaveBeenCalledTimes(1)
+				expect(
+					window.sessionStorage.getItem('thematiq-reload-message'),
+				).toBe(
+					'Theme "OpenWoo" created and applied. These values could not be written into a theme and are kept as overrides instead: '
+						+ FONT
+						+ ' The page reloaded to show the new top bar.',
+				)
+			})
+		})
+
 		it('leaves the link alone when it already points at the right file, and refreshes it after a save', async () => {
 			installLayerSwap()
 			answer('POST', '/settings/overrides', 200, { status: 'ok' })

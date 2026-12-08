@@ -371,7 +371,8 @@ class CssInjectionService {
 	 *     tokenSet: string,
 	 *     designSystem: string,
 	 *     layers: array<int, array{layer: string, kind: string, href?: string, css?: string, id?: string}>,
-	 *     layout: array<string, bool|int|string|null>
+	 *     layout: array<string, bool|int|string|null>,
+	 *     topBarScripts: list<array{scripts: list<string>, loads: bool}>
 	 * }
 	 *
 	 * @spec openspec/specs/css-architecture/spec.md
@@ -391,8 +392,36 @@ class CssInjectionService {
 			'layers' => array_merge($layers, $this->customFontLayers(designSystemId: $designSystemId)),
 			// Not layers of the set: the two conditional stylesheets that can follow it.
 			'layout' => $this->layoutOptions->resolved(tokenSet: $tokenSet),
+			'topBarScripts' => $this->topBarScripts(tokenSet: $tokenSet),
 		];
 	}//end getStylesheetManifest()
+
+	/**
+	 * The scripts that build Thematiq's top bar, in the groups the page adds together on render
+	 * (see {@see HeaderUserService::inject()} and {@see AppMenuService::inject()}), and whether a
+	 * page with this set loads each group. A swap can neither load nor unload them, so the admin
+	 * panel reloads when the groups on its page differ from these.
+	 *
+	 * @param string $tokenSet The token set id.
+	 *
+	 * @return list<array{scripts: list<string>, loads: bool}> The light layout's group, then the workplace header's.
+	 *
+	 * @spec openspec/specs/css-architecture/spec.md
+	 */
+	private function topBarScripts(string $tokenSet): array {
+		$sheets = $this->layoutOptions->stylesheets(tokenSet: $tokenSet);
+
+		return [
+			[
+				'scripts' => [HeaderUserService::LIGHT_LAYOUT_SCRIPT],
+				'loads' => in_array(LayoutOptionsService::LIGHT_LAYOUT_STYLESHEET, $sheets, true),
+			],
+			[
+				'scripts' => array_merge(HeaderUserService::HEADER_SCRIPTS, AppMenuService::SCRIPTS),
+				'loads' => in_array(LayoutOptionsService::HEADER_WORKPLACE_STYLESHEET, $sheets, true),
+			],
+		];
+	}//end topBarScripts()
 
 	/**
 	 * One set layer as the manifest carries it: inline CSS with its element

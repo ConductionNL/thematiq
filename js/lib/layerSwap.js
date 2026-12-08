@@ -314,28 +314,17 @@
 		})
 	}
 
-	// The scripts the server adds on render with the light layout, and those
-	// it adds with the workplace header (HeaderUserService, AppMenuService).
-	var LIGHT_LAYOUT_SCRIPTS = ['workplace-apps']
-	var WORKPLACE_HEADER_SCRIPTS = [
-		'header-user',
-		'header-brand',
-		'header-create',
-		'header-bell',
-		'app-menu',
-	]
-
 	/**
 	 * Whether the page loaded one of these thematiq scripts.
 	 *
 	 * @param {Document} doc The document.
-	 * @param {Array<string>} names Script names without extension.
+	 * @param {Array<string>} names Script paths under `js/`, without extension.
 	 * @return {boolean} True when one of them is on the page.
 	 */
 	function hasAppScript(doc, names) {
 		var scripts = doc.querySelectorAll('script[src]')
 		for (var index = 0; index < scripts.length; index++) {
-			var match = /\/thematiq\/js\/([\w-]+)\.m?js$/.exec(
+			var match = /\/thematiq\/js\/([\w/-]+)\.m?js$/.exec(
 				pathnameOf(scripts[index].getAttribute('src')),
 			)
 			if (match !== null && names.indexOf(match[1]) !== -1) {
@@ -346,31 +335,26 @@
 	}
 
 	/**
-	 * Whether putting a set with this layout on the page needs a reload.
+	 * Whether putting a set on the page needs a reload.
 	 *
 	 * The light layout and the workplace header come with scripts the server
 	 * only adds on render, and those build the brand block, Quick add, pins and
 	 * name chip in the top bar. A swap can neither load them nor take their
-	 * elements away, so it only works while the page already has exactly the
-	 * scripts the new layout needs.
+	 * elements away, so it only works while every group of them is on the page
+	 * exactly when the new set loads it. The server names the groups in the
+	 * set's manifest (`topBarScripts`).
 	 *
 	 * @param {Document} doc The document.
-	 * @param {{workplaceLayout?: string, headerStyle?: string}|null|undefined} layout The new set's resolved layout from its manifest.
-	 * @return {boolean} True when the top-bar scripts on the page differ from what the layout needs.
+	 * @param {Array<{scripts: Array<string>, loads: boolean}>|null|undefined} groups The new set's top-bar script groups from its manifest.
+	 * @return {boolean} True when a group is on the page and the set does not load it, or the other way round.
 	 */
-	function layoutNeedsReload(doc, layout) {
-		if (layout === undefined || layout === null) {
+	function topBarNeedsReload(doc, groups) {
+		if (Array.isArray(groups) === false) {
 			return false
 		}
-		var light = layout.workplaceLayout === 'light'
-		var header =
-			light
-			&& (layout.headerStyle === 'workplace'
-				|| layout.headerStyle === 'hairline')
-		return (
-			hasAppScript(doc, LIGHT_LAYOUT_SCRIPTS) !== light
-			|| hasAppScript(doc, WORKPLACE_HEADER_SCRIPTS) !== header
-		)
+		return groups.some(function (group) {
+			return hasAppScript(doc, group.scripts || []) !== (group.loads === true)
+		})
 	}
 
 	/**
@@ -447,7 +431,7 @@
 		insertBeforeAnchor: insertBeforeAnchor,
 		createLayerElement: createLayerElement,
 		swap: swap,
-		layoutNeedsReload: layoutNeedsReload,
+		topBarNeedsReload: topBarNeedsReload,
 		refreshStylesheets: refreshStylesheets,
 		refreshThemeStylesheets: refreshThemeStylesheets,
 	}

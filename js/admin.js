@@ -463,8 +463,11 @@
 				function (manifests) {
 					if (
 						tokenSetId !== pageTokenSetId
-						&& typeof LayerSwap.layoutNeedsReload === 'function'
-						&& LayerSwap.layoutNeedsReload(document, manifests[1].layout)
+						&& typeof LayerSwap.topBarNeedsReload === 'function'
+						&& LayerSwap.topBarNeedsReload(
+							document,
+							manifests[1].topBarScripts,
+						)
 					) {
 						return TOP_BAR_RELOAD
 					}
@@ -5073,9 +5076,9 @@
 					}
 
 					report.done()
-					applyCreatedTokenSet(result.data.id, name, designSystem)
+					var kept = keepLeftoversOn(result.data.id, leftovers)
+					applyCreatedTokenSet(result.data.id, name, designSystem, kept)
 					rememberCapturedTheming(result.data.id, result.data.theming)
-					keepLeftoversOn(result.data.id, leftovers)
 				})
 				.catch(function (err) {
 					console.error('Error creating the token set:', err)
@@ -5109,16 +5112,20 @@
 		 *
 		 * @param {string} id The new token set id.
 		 * @param {Object<string,string>} leftovers Name => value.
-		 * @return {void}
+		 * @return {Promise<string>} Settles once the values are saved or refused, with the message shown ('' with none).
 		 * @spec openspec/specs/custom-token-sets/spec.md#requirement-an-admin-shall-be-able-to-save-edits-as-a-new-theme
 		 */
 		function keepLeftoversOn(id, leftovers) {
 			var names = Object.keys(leftovers).join(', ')
 			if (names === '') {
-				return
+				return Promise.resolve('')
+			}
+			var say = function (message) {
+				notify(message)
+				return message
 			}
 			var notKept = function () {
-				notify(
+				return say(
 					t(
 						'thematiq',
 						'These values could not be written into the new theme and were not saved: {names}',
@@ -5127,11 +5134,10 @@
 				)
 			}
 			if (typeof id !== 'string' || id === '') {
-				notKept()
-				return
+				return Promise.resolve(notKept())
 			}
 
-			fetch(OC.generateUrl('/apps/thematiq/settings/overrides'), {
+			return fetch(OC.generateUrl('/apps/thematiq/settings/overrides'), {
 				method: 'POST',
 				headers: {
 					'Content-Type': 'application/json',
@@ -5144,10 +5150,9 @@
 				})
 				.then(function (data) {
 					if (data.status !== 'ok') {
-						notKept()
-						return
+						return notKept()
 					}
-					notify(
+					return say(
 						t(
 							'thematiq',
 							'These values could not be written into a theme and are kept as overrides instead: {names}',
@@ -5157,7 +5162,7 @@
 				})
 				.catch(function (err) {
 					console.error('Error keeping the leftover values:', err)
-					notKept()
+					return notKept()
 				})
 		}
 
@@ -5181,10 +5186,12 @@
 		 *
 		 * @param {string} id   The new set's id, as the server assigned it.
 		 * @param {string} name The display name the admin typed.
+		 * @param {string} designSystem The design system the set was saved on.
+		 * @param {Promise<string>} [kept] The save of the values the set cannot hold, from keepLeftoversOn().
 		 *
 		 * @return {void}
 		 */
-		function applyCreatedTokenSet(id, name, designSystem) {
+		function applyCreatedTokenSet(id, name, designSystem, kept) {
 			if (typeof id !== 'string' || id === '') {
 				// Created, but we cannot name it — say so rather than silently
 				// leaving the instance on the old theme.
@@ -5230,12 +5237,30 @@
 				})
 				.then(function (swapped) {
 					if (swapped === TOP_BAR_RELOAD) {
-						reloadPage(
-							t('thematiq', 'Theme "{name}" created and applied.', {
-								name: name,
-							}),
-						)
-						return
+						// Every edited row is in the new theme or in the overrides
+						// kept beside it, so the reload loses nothing of the
+						// editor's; it waits until those overrides are saved.
+						if (tokenEditorState !== undefined) {
+							Object.keys(tokenEditorState).forEach(function (k) {
+								tokenEditorState[k].isDirty = false
+							})
+						}
+						return Promise.resolve(kept).then(function (keptMessage) {
+							reloadPage(
+								[
+									t(
+										'thematiq',
+										'Theme "{name}" created and applied.',
+										{
+											name: name,
+										},
+									),
+									keptMessage,
+								]
+									.filter(Boolean)
+									.join(' '),
+							)
+						})
 					}
 					notify(
 						swapped === true
@@ -5842,13 +5867,13 @@
 			// page reloads (#2634). Read as applyLayersFor() decides it.
 			var reloads =
 				LayerSwap !== null
-				&& typeof LayerSwap.layoutNeedsReload === 'function'
+				&& typeof LayerSwap.topBarNeedsReload === 'function'
 				&& newTokenSetId !== pageTokenSetId
 					? fetchLayerManifest(newTokenSetId)
 							.then(function (manifest) {
-								return LayerSwap.layoutNeedsReload(
+								return LayerSwap.topBarNeedsReload(
 									document,
-									manifest.layout,
+									manifest.topBarScripts,
 								)
 							})
 							.catch(function () {

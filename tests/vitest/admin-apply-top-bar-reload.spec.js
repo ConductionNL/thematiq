@@ -22,8 +22,31 @@ const LEAD_RELOADS =
 const LEAD_IN_PLACE =
 	'These values change. Tick which ones you take into your own overrides; what stays unticked keeps its current value. The page gets the new house style at once, without reloading.'
 
-const WORKPLACE = { workplaceLayout: 'light', headerStyle: 'workplace' }
-const STOCK = { workplaceLayout: 'default', headerStyle: 'default' }
+const LIGHT_SCRIPTS = ['workplace-apps']
+const HEADER_SCRIPTS = [
+	'header-user',
+	'header-brand',
+	'header-create',
+	'header-bell',
+	'dialogs/menu-settings-dialog',
+	'app-menu',
+]
+
+// A set's resolved layout and top-bar script groups, as its manifest carries them.
+const WORKPLACE = {
+	layout: { workplaceLayout: 'light', headerStyle: 'workplace' },
+	topBarScripts: [
+		{ scripts: LIGHT_SCRIPTS, loads: true },
+		{ scripts: HEADER_SCRIPTS, loads: true },
+	],
+}
+const STOCK = {
+	layout: { workplaceLayout: 'default', headerStyle: 'default' },
+	topBarScripts: [
+		{ scripts: LIGHT_SCRIPTS, loads: false },
+		{ scripts: HEADER_SCRIPTS, loads: false },
+	],
+}
 
 const WORKPLACE_SCRIPTS = `
 	<script src="/custom_apps/thematiq/js/workplace-apps.js?v=1"></script>
@@ -76,10 +99,11 @@ const click = (element) =>
  * @param {object} page The page.
  * @param {string} page.from The set the page was rendered with.
  * @param {string} page.scripts The script tags in the head.
- * @param {object} page.layouts The resolved layout per set id.
+ * @param {object} page.layouts The layout and top-bar scripts per set id.
  * @param {Array} [page.routes] Routes tried before the defaults.
  * @param {object} [page.theming] The token sets' theming, by id.
  * @param {string} [page.extraHtml] More markup in the settings section.
+ * @param {object|null} [page.activePreview] The session's preview the page was rendered with.
  */
 async function load({
 	from,
@@ -88,6 +112,7 @@ async function load({
 	routes = [],
 	theming = {},
 	extraHtml = '',
+	activePreview = null,
 }) {
 	global.t = (app, text, params) =>
 		params === undefined
@@ -115,9 +140,8 @@ async function load({
 	global.OCP = {
 		InitialState: {
 			loadState: (app, key, fallback) =>
-				({ tokenSets: sets, currentTokenSet: from, activePreview: null })[
-					key
-				] ?? fallback,
+				({ tokenSets: sets, currentTokenSet: from, activePreview })[key]
+				?? fallback,
 		},
 	}
 	window.NldesignLayerSwap = layerSwap
@@ -148,7 +172,7 @@ async function load({
 		...routes,
 		...Object.keys(layouts).map((id) => [
 			'tokenset-stylesheets/' + id,
-			{ tokenSet: id, layers: [], layout: layouts[id] },
+			{ tokenSet: id, layers: [], ...layouts[id] },
 		]),
 		['/settings/overrides', { overrides: {}, status: 'ok' }],
 		['/settings/tokenset', { status: 'ok' }],
@@ -408,6 +432,65 @@ describe('admin.js: applying a set with another top bar', () => {
 
 			expect(reload).toHaveBeenCalledTimes(1)
 			expect(carried()).toBe('Applied. Nextcloud theming updated. ' + RELOADED)
+		})
+	})
+
+	describe('the theme preview', () => {
+		const PREVIEW_HTML = `
+			<button id="nldesign-preview-btn" type="button">Preview</button>
+			<button id="nldesign-preview-discard-btn" type="button">Discard</button>
+			<div id="nldesign-active-preview" style="display: none">
+				<span role="status"></span>
+			</div>
+		`
+
+		it('reloads when the previewed set has another top bar', async () => {
+			await load({
+				from: 'conduction-new',
+				scripts: WORKPLACE_SCRIPTS,
+				layouts: { 'conduction-new': WORKPLACE, nextcloud: STOCK },
+				routes: [['/settings/preview', { status: 'ok' }, 'POST']],
+				extraHtml: PREVIEW_HTML,
+			})
+			// Picked without the change event, which would open the apply dialog.
+			document.getElementById('nldesign-token-set-select').value = 'nextcloud'
+			click(document.getElementById('nldesign-preview-btn'))
+			await flush()
+
+			expect(reload).toHaveBeenCalledTimes(1)
+			expect(carried()).toBe('Previewing in your session only. ' + RELOADED)
+		})
+
+		it('reloads when discarding brings back another top bar', async () => {
+			await load({
+				from: 'nextcloud',
+				activePreview: { tokenSet: 'conduction-new' },
+				scripts: WORKPLACE_SCRIPTS,
+				layouts: { 'conduction-new': WORKPLACE, nextcloud: STOCK },
+				routes: [['/settings/preview', { status: 'ok' }, 'DELETE']],
+				extraHtml: PREVIEW_HTML,
+			})
+			click(document.getElementById('nldesign-preview-discard-btn'))
+			await flush()
+
+			expect(reload).toHaveBeenCalledTimes(1)
+			expect(carried()).toBe('Preview discarded. ' + RELOADED)
+		})
+
+		it('previews in place when the top bar stays', async () => {
+			await load({
+				from: 'conduction-new',
+				scripts: WORKPLACE_SCRIPTS,
+				layouts: { 'conduction-new': WORKPLACE, epe: WORKPLACE },
+				routes: [['/settings/preview', { status: 'ok' }, 'POST']],
+				extraHtml: PREVIEW_HTML,
+			})
+			document.getElementById('nldesign-token-set-select').value = 'epe'
+			click(document.getElementById('nldesign-preview-btn'))
+			await flush()
+
+			expect(reload).not.toHaveBeenCalled()
+			expect(toasts()).toContain('Previewing in your session only.')
 		})
 	})
 

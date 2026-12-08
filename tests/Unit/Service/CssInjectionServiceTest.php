@@ -1867,6 +1867,52 @@ class CssInjectionServiceTest extends TestCase {
 	}//end testTheManifestCarriesTheResolvedLayout()
 
 	/**
+	 * The manifest names the top-bar scripts from the services that load them, and whether the set
+	 * loads each group, so the admin panel knows when a swap cannot do and the page must reload.
+	 *
+	 * @dataProvider topBarScriptsProvider
+	 *
+	 * @spec openspec/specs/css-architecture/spec.md
+	 *
+	 * @param array<string, mixed> $layout The set's layout defaults.
+	 * @param bool $light Whether the light layout's script loads.
+	 * @param bool $header Whether the workplace header's scripts load.
+	 *
+	 * @return void
+	 */
+	public function testTheManifestNamesTheTopBarScriptsTheSetLoads(array $layout, bool $light, bool $header): void {
+		$this->configureAppValues(overrides: ['token_set' => 'nextcloud']);
+		$this->configureLayoutSet(meta: ['layout' => $layout]);
+
+		$styleLog = [];
+		$linkLog = [];
+		$manifest = $this->buildService(styleLog: $styleLog, fontLog: $linkLog)->getStylesheetManifest('zuiddrecht');
+
+		$this->assertSame(
+			expected: [
+				['scripts' => [HeaderUserService::LIGHT_LAYOUT_SCRIPT], 'loads' => $light],
+				['scripts' => array_merge(HeaderUserService::HEADER_SCRIPTS, AppMenuService::SCRIPTS), 'loads' => $header],
+			],
+			actual: $manifest['topBarScripts']
+		);
+	}//end testTheManifestNamesTheTopBarScriptsTheSetLoads()
+
+	/**
+	 * Layouts with and without each top-bar group.
+	 *
+	 * @return array<string, array{0: array<string, mixed>, 1: bool, 2: bool}>
+	 */
+	public static function topBarScriptsProvider(): array {
+		return [
+			'the workplace top bar' => [['workplace_layout' => 'light', 'header_style' => 'workplace'], true, true],
+			'the hairline top bar' => [['workplace_layout' => 'light', 'header_style' => 'hairline'], true, true],
+			'the light layout under Nextcloud\'s own header' => [['workplace_layout' => 'light'], true, false],
+			'the workplace header named on the default layout' => [['header_style' => 'workplace'], false, false],
+			'a set that names no layout' => [[], false, false],
+		];
+	}//end topBarScriptsProvider()
+
+	/**
 	 * A set that carries every newer layout default gets each conditional
 	 * stylesheet, in cascade order after the two older ones, and the
 	 * navigation width as one inline `:root` variable after the links. A set
