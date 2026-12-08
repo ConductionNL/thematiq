@@ -4,6 +4,8 @@
 
 # NL Design System Theme for Nextcloud
 
+Mirror: https://codeberg.org/Conduction/thematiq (read-only; work and issues on GitHub)
+
 Apply Dutch government design tokens (NL Design System) to your Nextcloud instance with open-source fonts and components.
 
 ## Test coverage
