@@ -10,7 +10,7 @@
  *
  * Read-only: nothing is saved.
  */
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
 
 const THEMING_URL = '/settings/admin/theming'
 
@@ -65,6 +65,27 @@ const PANELS: Array<[string, string]> = [
 	['brands', 'Groups and apps'],
 	['email', 'Groups and apps'],
 ]
+
+/** Every tab's box, relative to the strip, so scrolling the page does not count as moving. */
+async function tabBoxes(page: Page): Promise<string[]> {
+	return page
+		.locator('[data-thematiq-tab-button]')
+		.evaluateAll((buttons: Element[]) => {
+			const strip = (
+				buttons[0].parentElement as HTMLElement
+			).getBoundingClientRect()
+			return buttons.map((button) => {
+				const box = button.getBoundingClientRect()
+				return [
+					button.getAttribute('data-thematiq-tab-button'),
+					(box.left - strip.left).toFixed(2),
+					(box.top - strip.top).toFixed(2),
+					box.width.toFixed(2),
+					box.height.toFixed(2),
+				].join(' ')
+			})
+		})
+}
 
 test.describe('admin-settings: the Theming page in eight tabs', () => {
 	test('the strip draws the eight tabs of TqAdminHeader in order', async ({
@@ -215,5 +236,59 @@ test.describe('admin-settings: the Theming page in eight tabs', () => {
 					.getByRole('tab', { name: label, exact: true }),
 			).toHaveAttribute('aria-selected', 'true', { timeout: 30_000 })
 		})
+	}
+
+	for (const width of [1024, 1440, 1920]) {
+		test(
+			// @e2e openspec/specs/admin-settings/spec.md#the-tab-strip-wraps-and-holds-still
+			`at ${width} wide the strip wraps instead of scrolling and no tab moves when one opens`,
+			async ({ page }) => {
+				await page.setViewportSize({ width, height: 900 })
+				await page.goto(THEMING_URL + '#general')
+				const strip = page.locator('#thematiq-tabs')
+				const tab = (label: string) =>
+					strip.getByRole('tab', { name: label, exact: true })
+				await expect(tab('General')).toHaveAttribute(
+					'aria-selected',
+					'true',
+					{
+						timeout: 30_000,
+					},
+				)
+				const before = await tabBoxes(page)
+				expect(before).toHaveLength(TABS.length)
+				expect(
+					await strip.evaluate((el) => el.scrollWidth <= el.clientWidth),
+				).toBe(true)
+				if (width === 1024) {
+					const rows = new Set(before.map((box) => box.split(' ')[2]))
+					expect(rows.size).toBeGreaterThan(1)
+				}
+
+				// A click leaves the pointer on the tab, so its hover state counts too.
+				for (const { label } of TABS) {
+					await tab(label).click()
+					await expect(tab(label)).toHaveAttribute('aria-selected', 'true')
+					expect(await tabBoxes(page)).toEqual(before)
+				}
+
+				// The arrow keys open each tab with keyboard focus on it.
+				await tab('General').click()
+				await page.mouse.move(0, 0)
+				for (const { id, label } of TABS.slice(1)) {
+					await page.keyboard.press('ArrowRight')
+					await expect(tab(label)).toHaveAttribute('aria-selected', 'true')
+					await expect(tab(label)).toBeFocused()
+					expect(
+						await page.evaluate(() =>
+							document.activeElement?.getAttribute(
+								'data-thematiq-tab-button',
+							),
+						),
+					).toBe(id)
+					expect(await tabBoxes(page)).toEqual(before)
+				}
+			},
+		)
 	}
 })

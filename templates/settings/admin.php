@@ -2537,8 +2537,9 @@ if ($_['mockUi'] === true) {
 								<figcaption><strong><?php p($l->t('Acceptance environment')); ?></strong><span><?php p(str_replace('{prefix}', $l->t('[Acceptance]'), $l->t('Tab: {prefix} Cases - Dossiq'))); ?></span></figcaption>
 							</figure>
 					</div>
+					<!-- A fixed reference of five rows: its headers get no sort or filter (REQ-ASET-104). -->
 					<div class="nldesign-audit-scroll" tabindex="0" role="region" aria-label="<?php p($l->t('What the marker looks like')); ?>">
-						<table data-column-controls class="nldesign-audit-table thematiq-environment-panel__table">
+						<table class="nldesign-audit-table thematiq-environment-panel__table">
 							<thead><tr><th scope="col"><?php p($l->t('Value in config.php')); ?></th><th scope="col"><?php p($l->t('Marker')); ?></th><th scope="col"><?php p($l->t('Tab title starts with')); ?></th></tr></thead>
 							<tbody>
 								<tr><td><code>development</code></td><td><span class="thematiq-environment-panel__pill thematiq-env-marker--development"><?php p($l->t('Development environment')); ?></span></td><td><?php p($l->t('[Development]')); ?></td></tr>
