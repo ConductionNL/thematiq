@@ -18,6 +18,7 @@ use OCA\Thematiq\Service\RuntimeFile\AppDataRuntimeFileStore;
 use OCA\Thematiq\Service\RuntimeFile\DirectoryRuntimeFileStore;
 use OCA\Thematiq\Service\RuntimeFile\RuntimeFileLocator;
 use OCA\Thematiq\Service\RuntimeFile\RuntimeFileNames;
+use OCA\Thematiq\Service\RuntimeFile\RuntimeFileStore;
 use OCA\Thematiq\Tests\Unit\Support\FileList;
 use OCP\App\IAppManager;
 use OCP\Files\IAppData;
@@ -413,4 +414,36 @@ class RuntimeFileStorageTest extends TestCase {
 
 		$this->assertSame(expected: ['.jpg'], actual: $postfixes);
 	}//end testATemporaryCopyThatCannotBeMadeThrows()
+	/**
+	 * A name neither stored nor shipped has no URL.
+	 *
+	 * @return void
+	 */
+	public function testANameNeitherStoredNorShippedHasNoUrl(): void {
+		$this->assertNull(actual: $this->locator()->url('css/tokens/gemeente-onbekend.css'));
+		$this->assertSame(expected: '/custom_apps/thematiq/css/tokens/utrecht.css', actual: $this->locator()->url('css/tokens/utrecht.css'));
+	}//end testANameNeitherStoredNorShippedHasNoUrl()
+
+	/**
+	 * A stored file that cannot be read back has no local path, and no temporary copy is made.
+	 *
+	 * @return void
+	 */
+	public function testAStoredFileThatCannotBeReadHasNoLocalPath(): void {
+		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager->method('getAppPath')->willReturn($this->appDir);
+		$store = $this->createMock(originalClassName: RuntimeFileStore::class);
+		$store->method('exists')->willReturn(true);
+		$store->expects($this->once())->method('read')->with('img/backgrounds/utrecht-captured-background.jpg')->willReturn(null);
+		$temp = $this->createMock(originalClassName: ITempManager::class);
+		$temp->expects($this->never())->method('getTemporaryFile');
+		$locator = new RuntimeFileLocator(
+			appManager: $appManager,
+			store: $store,
+			urlGenerator: $this->createMock(originalClassName: IURLGenerator::class),
+			tempManager: $temp
+		);
+
+		$this->assertNull(actual: $locator->localPath('img/backgrounds/utrecht-captured-background.jpg'));
+	}//end testAStoredFileThatCannotBeReadHasNoLocalPath()
 }//end class
