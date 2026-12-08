@@ -17,6 +17,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const BASE = '--color-primary-element'
 const QUICK = '--animation-quick'
+const SLOW = '--animation-slow'
 const EASING = '--nldesign-animation-easing'
 const BUTTON = '--nldesign-component-button-primary-background'
 const INFO_RGB = '--nldesign-color-info-rgb'
@@ -44,6 +45,12 @@ const REGISTRY = {
 		tab: 'content',
 		type: 'duration',
 		label: 'Animation fast',
+		group: 'brand',
+	},
+	[SLOW]: {
+		tab: 'content',
+		type: 'duration',
+		label: 'Animation slow',
 		group: 'brand',
 	},
 	[EASING]: {
@@ -288,6 +295,7 @@ describe('admin.js typed token values', () => {
 
 	afterEach(() => {
 		document.body.innerHTML = ''
+		delete window.HTMLElement.prototype.animate
 		vi.restoreAllMocks()
 	})
 
@@ -484,17 +492,50 @@ describe('admin.js typed token values', () => {
 			)
 		})
 
-		it('moves the preview block with the chosen speed and curve', async () => {
+		it('plays Animation fast and Animation slow slowed down and repeated, stating the real values', async () => {
+			const animate = vi.fn()
+			window.HTMLElement.prototype.animate = animate
 			await mount({
 				overrides: { [QUICK]: '400ms', [EASING]: 'ease-in' },
 			})
+			const labels = [
+				...document.querySelectorAll('.nldesign-motion-label'),
+			].map((label) => label.textContent)
+			expect(labels).toEqual(['Animation fast', 'Animation slow'])
+
 			click(document.querySelector('.nldesign-motion-play'))
 
-			const block = document.querySelector('.nldesign-motion-block')
-			expect(block.classList.contains('nldesign-motion-block--moved')).toBe(
-				true,
+			expect(animate).toHaveBeenCalledTimes(2)
+			expect(animate.mock.calls[0][1]).toEqual({
+				duration: 2000,
+				easing: 'ease-in',
+				iterations: 4,
+				direction: 'alternate',
+			})
+			// Animation slow has no own value here: Nextcloud's 300ms.
+			expect(animate.mock.calls[1][1].duration).toBe(1500)
+			expect(
+				document.querySelector('.nldesign-motion-readout').textContent,
+			).toBe(
+				'Animation fast 400ms, Animation slow 300ms, easing ease-in. Played 5 times slower than real, there and back twice.',
 			)
-			expect(block.style.transition).toBe('transform 400ms ease-in')
+		})
+
+		it('starts over on a second press, and only says it slowed down what it played', async () => {
+			await mount({ overrides: { [QUICK]: '400ms' } })
+			const readout = () =>
+				document.querySelector('.nldesign-motion-readout').textContent
+			click(document.querySelector('.nldesign-motion-play'))
+			expect(readout()).not.toContain('Played')
+
+			const running = { cancel: vi.fn() }
+			window.HTMLElement.prototype.animate = vi.fn()
+			window.HTMLElement.prototype.getAnimations = () => [running]
+			click(document.querySelector('.nldesign-motion-play'))
+
+			expect(running.cancel).toHaveBeenCalledTimes(2)
+			expect(readout()).toContain('Played 5 times slower')
+			delete window.HTMLElement.prototype.getAnimations
 		})
 
 		it('labels the unit select after its row', async () => {
@@ -511,16 +552,15 @@ describe('admin.js typed token values', () => {
 				matches: q.indexOf('reduce') !== -1,
 				addEventListener: vi.fn(),
 			}))
+			const animate = vi.fn()
+			window.HTMLElement.prototype.animate = animate
 			await mount({ overrides: { [QUICK]: '400ms' } })
 			click(document.querySelector('.nldesign-motion-play'))
 
-			const block = document.querySelector('.nldesign-motion-block')
-			expect(block.classList.contains('nldesign-motion-block--moved')).toBe(
-				false,
-			)
+			expect(animate).not.toHaveBeenCalled()
 			expect(
 				document.querySelector('.nldesign-motion-readout').textContent,
-			).toContain('400ms')
+			).toBe('Animation fast 400ms, Animation slow 300ms, easing ease.')
 		})
 	})
 

@@ -196,9 +196,10 @@ where it comes from. The indicator MUST show the resolved ordered pack list (or 
 icons" when no pack is active) and its source — the active design system, or an admin override when
 the appconfig `icon_pack` override is set. This change MUST NOT add a write control for the override
 (occ/appconfig only); keeping the pack tied to the design system is the recommended, coherent
-default. The indicator MUST state the honest limitation that this switches nldesign's bundled icon
-assets served through `imagePath`, and does NOT force-replace Nextcloud's built-in core icons beyond
-what the active theme's CSS already restyles.
+default. The indicator MUST state, in words an administrator understands, the honest limitation
+that this switches the icons thematiq itself serves, and does NOT force-replace Nextcloud's built-in
+core icons beyond what the active theme's CSS already restyles. An override MUST be labelled with the
+command that sets it, `occ config:app:set thematiq icon_pack`.
 
 #### Scenario: Indicator shows the design-system pack
 - GIVEN the active theme resolves to the `nldesign` design system with no appconfig override

@@ -5,33 +5,23 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * Loaded only while the header style resolves to `workplace`: an
- * administrator chose it, or the active token set names it in its `layout`
- * block and the administrator left the choice to the theme. A set that names
- * nothing never loads it, so its top bar is Nextcloud's own.
+ * Loaded only while the header style resolves to `workplace`, chosen by an
+ * administrator or named in the active set's `layout` block.
  *
- * WHAT IT DRAWS (the DqHeader board). No wordmark and no current-app name in
- * the bar: the app's brand block (drawn by the app at the start of the bar)
- * or its navigation carries the brand. Then the app grid button, the search
- * field centred in the bar, and at the end the bell, the contacts menu, a
- * thin divider and the person who is signed in: an initials avatar, the name
- * in bold, the role in grey and a chevron.
+ * WHAT IT DRAWS (the DqHeader board), on one row: the brand block at the
+ * start (no wordmark, no current-app name), the app grid button, the search
+ * field with the create button directly right of it, and at the end the
+ * bell, the contacts menu, a divider and the person who is signed in.
+ * Heights and colours come from css/workplace-layout.css; this sheet only
+ * places them, and every value reads a token.
  *
- * The bar's height, colours and the look of the grid button and the search
- * field come from the workplace layout (css/workplace-layout.css); this sheet
- * only places them. No colour is written: every value reads a token, with
- * Nextcloud's own variable behind it.
- *
- * THE NAME AND THE ROLE. Nextcloud's account menu shows only an avatar. The
- * small script js/header-user.js, loaded with this sheet, adds a label inside
- * that menu with the name and the profile's role, and marks the bar with
- * `data-thematiq-user-chip`. Only then is Nextcloud's own avatar hidden and
- * its button stretched over the label, so the label opens the real menu with
- * its real name for assistive technology. Without the script (or before it
- * ran) the bar shows Nextcloud's avatar as always.
+ * THE NAME AND THE ROLE. js/header-user.js adds the name and role inside
+ * Nextcloud's account menu and marks the bar `data-thematiq-user-chip`; only
+ * then is the avatar hidden and the menu button stretched over the label.
  */
 
 body:not(#body-login) #header {
+	flex-wrap: nowrap;
 	gap: 0;
 	padding-inline: 14px 20px;
 }
@@ -150,7 +140,8 @@ body:not(#body-login)
 
 body:not(#body-login)
 	#header:has(.thematiq-app-pins__pin)
-	.unified-search-menu {
+	.unified-search-menu,
+body:not(#body-login) #header .unified-search-menu:has(+ .thematiq-quick-add) {
 	position: static;
 	flex: 0 1 560px;
 	min-width: 160px;
@@ -227,6 +218,23 @@ body:not(#body-login)
 	max-width: 352px;
 }
 
+/* The create button directly right of the search (js/header-create.js),
+ * the pair centred between the bar's start and the bell; kvk and the
+ * hairline bar place it themselves. */
+body:not(#body-login) #header .unified-search-menu:has(+ .thematiq-quick-add) {
+	margin-inline: auto 8px;
+}
+
+body:not(#body-login) #header :where(.unified-search-menu) + .thematiq-quick-add {
+	flex: none;
+	margin-inline-end: auto;
+}
+
+/* NC 35's search column takes the room */
+body:not(#body-login) #header .header-center:has(> .thematiq-quick-add) {
+	flex: 1e3 1 auto;
+}
+
 /* Too narrow to centre it between the two ends: it follows the grid button
  * and shrinks. */
 @media (max-width: 1240px) {
@@ -250,11 +258,10 @@ body:not(#body-login) #header .unified-search-input {
 
 /* An app with its own search (Deck, Files): Nextcloud opens a local search
  * bar over the global field, with a 'Search everywhere' button inside it.
- * The field above is in the flow of the bar, so the two stood side by side
- * and the local bar was squeezed until its button lay over its own input and
- * the global field's label (REVIEW-THEMATIQ 18). While the local bar is open
- * it takes the field's place and width; the global field comes back when it
- * closes, and 'Search everywhere' opens it.
+ * Side by side in the bar's flow, the squeezed local bar's button covered
+ * its input and the global label (REVIEW-THEMATIQ 18).
+ * While the local bar is open it takes the field's place and width; the
+ * global field comes back when it closes, and 'Search everywhere' opens it.
  * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-lays-the-bar-out-as-dqkop */
 body:not(#body-login)
 	#header
@@ -285,20 +292,20 @@ body:not(#body-login) #header .unified-search-input__icon {
 	width: 18px !important;
 	height: 18px !important;
 	background-color: var(--color-text-maxcontrast) !important;
-	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z'/%3E%3C/svg%3E")
-		center / contain no-repeat !important;
-	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z'/%3E%3C/svg%3E")
-		center / contain no-repeat !important;
+	--tq-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z'/%3E%3C/svg%3E");
+
+	-webkit-mask: var(--tq-icon) center / contain no-repeat !important;
+	mask: var(--tq-icon) center / contain no-repeat !important;
 }
 
 body:not(#body-login) #header .app-menu__waffle .dots-grid-icon {
 	width: 20px;
 	height: 20px;
 	background-color: currentColor;
-	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M16,20H20V16H16M16,14H20V10H16M10,8H14V4H10M16,8H20V4H16M10,14H14V10H10M4,14H8V10H4M4,20H8V16H4M10,20H14V16H10M4,8H8V4H4V8Z'/%3E%3C/svg%3E")
-		center / contain no-repeat;
-	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M16,20H20V16H16M16,14H20V10H16M10,8H14V4H10M16,8H20V4H16M10,14H14V10H10M4,14H8V10H4M4,20H8V16H4M10,20H14V16H10M4,8H8V4H4V8Z'/%3E%3C/svg%3E")
-		center / contain no-repeat;
+	--tq-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M16,20H20V16H16M16,14H20V10H16M10,8H14V4H10M16,8H20V4H16M10,14H14V10H10M4,14H8V10H4M4,20H8V16H4M10,20H14V16H10M4,8H8V4H4V8Z'/%3E%3C/svg%3E");
+
+	-webkit-mask: var(--tq-icon) center / contain no-repeat;
+	mask: var(--tq-icon) center / contain no-repeat;
 }
 
 body:not(#body-login) #header .app-menu__waffle .dots-grid-icon svg {
@@ -311,6 +318,30 @@ body:not(#body-login) #header .contactsmenu__trigger-icon svg {
 	visibility: hidden;
 }
 
+/* Nextcloud 35 draws a `__field` with the magnifier and label centred over
+ * it and a Ctrl K hint: they start at its edge as on 34, without the hint. */
+body:not(#body-login) #header .unified-search-input__field {
+	--search-icon-pad: 14px;
+	--search-icon-gap: 10px;
+	--search-icon-size: 18px;
+
+	box-shadow: none;
+}
+
+body:not(#body-login) #header .unified-search-input__resting {
+	transform: none;
+	color: var(--color-text-maxcontrast);
+}
+
+body:not(#body-login) #header .unified-search-input__resting svg {
+	width: var(--search-icon-size);
+	height: var(--search-icon-size);
+}
+
+body:not(#body-login) #header .unified-search-input__shortcut {
+	display: none;
+}
+
 body:not(#body-login) #header .unified-search-input__label {
 	font-size: 15px !important;
 	font-weight: 400 !important;
@@ -318,7 +349,7 @@ body:not(#body-login) #header .unified-search-input__label {
 }
 
 /* The bell and the contacts menu: 44px round buttons with a 22px icon, the
- * bell's unread dot in the accent. The bar's icon buttons read
+ * bell's unread dot red (--thematiq-bell-unread, css/error-contrast.css). The bar's icon buttons read
  * --thematiq-icon-radius, which css/app-menu.css sets for the square menu
  * shape; without it they keep their round radius. */
 body:not(#body-login) #header .header-end > #notifications {
@@ -392,10 +423,10 @@ body:not(#body-login) #header .notifications-button__icon {
 	width: 22px !important;
 	height: 22px !important;
 	background-color: currentColor !important;
-	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10 21H14C14 22.1 13.1 23 12 23S10 22.1 10 21M21 19V20H3V19L5 17V11C5 7.9 7 5.2 10 4.3V4C10 2.9 10.9 2 12 2S14 2.9 14 4V4.3C17 5.2 19 7.9 19 11V17L21 19M17 11C17 8.2 14.8 6 12 6S7 8.2 7 11V18H17V11Z'/%3E%3C/svg%3E")
-		center / contain no-repeat !important;
-	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10 21H14C14 22.1 13.1 23 12 23S10 22.1 10 21M21 19V20H3V19L5 17V11C5 7.9 7 5.2 10 4.3V4C10 2.9 10.9 2 12 2S14 2.9 14 4V4.3C17 5.2 19 7.9 19 11V17L21 19M17 11C17 8.2 14.8 6 12 6S7 8.2 7 11V18H17V11Z'/%3E%3C/svg%3E")
-		center / contain no-repeat !important;
+	--tq-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10 21H14C14 22.1 13.1 23 12 23S10 22.1 10 21M21 19V20H3V19L5 17V11C5 7.9 7 5.2 10 4.3V4C10 2.9 10.9 2 12 2S14 2.9 14 4V4.3C17 5.2 19 7.9 19 11V17L21 19M17 11C17 8.2 14.8 6 12 6S7 8.2 7 11V18H17V11Z'/%3E%3C/svg%3E");
+
+	-webkit-mask: var(--tq-icon) center / contain no-repeat !important;
+	mask: var(--tq-icon) center / contain no-repeat !important;
 }
 
 body:not(#body-login) #header .contactsmenu__trigger-icon {
@@ -405,10 +436,10 @@ body:not(#body-login) #header .contactsmenu__trigger-icon {
 	height: 22px !important;
 	min-height: 0 !important;
 	background-color: currentColor !important;
-	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 4H4C2.9 4 2 4.9 2 6V18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V6C22 4.9 21.1 4 20 4M20 18H4V6H20V18M4 0H20V2H4M4 22H20V24H4M12 12C13.38 12 14.5 10.88 14.5 9.5S13.38 7 12 7 9.5 8.12 9.5 9.5 10.62 12 12 12M12 8.5C12.55 8.5 13 8.95 13 9.5S12.55 10.5 12 10.5 11 10.05 11 9.5 11.45 8.5 12 8.5M17 16C17 13.9 13.69 13 12 13S7 13.9 7 16V17H17V16M8.81 15.5C9.42 15 10.84 14.5 12 14.5C13.17 14.5 14.59 15 15.2 15.5H8.81Z'/%3E%3C/svg%3E")
-		center / contain no-repeat !important;
-	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 4H4C2.9 4 2 4.9 2 6V18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V6C22 4.9 21.1 4 20 4M20 18H4V6H20V18M4 0H20V2H4M4 22H20V24H4M12 12C13.38 12 14.5 10.88 14.5 9.5S13.38 7 12 7 9.5 8.12 9.5 9.5 10.62 12 12 12M12 8.5C12.55 8.5 13 8.95 13 9.5S12.55 10.5 12 10.5 11 10.05 11 9.5 11.45 8.5 12 8.5M17 16C17 13.9 13.69 13 12 13S7 13.9 7 16V17H17V16M8.81 15.5C9.42 15 10.84 14.5 12 14.5C13.17 14.5 14.59 15 15.2 15.5H8.81Z'/%3E%3C/svg%3E")
-		center / contain no-repeat !important;
+	--tq-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 4H4C2.9 4 2 4.9 2 6V18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V6C22 4.9 21.1 4 20 4M20 18H4V6H20V18M4 0H20V2H4M4 22H20V24H4M12 12C13.38 12 14.5 10.88 14.5 9.5S13.38 7 12 7 9.5 8.12 9.5 9.5 10.62 12 12 12M12 8.5C12.55 8.5 13 8.95 13 9.5S12.55 10.5 12 10.5 11 10.05 11 9.5 11.45 8.5 12 8.5M17 16C17 13.9 13.69 13 12 13S7 13.9 7 16V17H17V16M8.81 15.5C9.42 15 10.84 14.5 12 14.5C13.17 14.5 14.59 15 15.2 15.5H8.81Z'/%3E%3C/svg%3E");
+
+	-webkit-mask: var(--tq-icon) center / contain no-repeat !important;
+	mask: var(--tq-icon) center / contain no-repeat !important;
 }
 
 body:not(#body-login) #header .notifications-button__icon svg {
@@ -417,8 +448,9 @@ body:not(#body-login) #header .notifications-button__icon svg {
 }
 
 /* The unread dot: Nextcloud draws its bell with a dot only while there is
- * something new; then the board's dot sits on the bell's shoulder, the
- * accent with a ring of the bar's own colour, a 13px square rounded 5px. */
+ * something new; then the board's dot sits on the bell's shoulder, red
+ * (--thematiq-bell-unread, the set's error red, css/error-contrast.css) with a
+ * ring of the bar's own colour, a 13px square rounded 5px. */
 body:not(#body-login)
 	#header
 	#notifications
@@ -431,7 +463,7 @@ body:not(#body-login)
 	height: 9px;
 	border: 2px solid var(--color-main-background);
 	border-radius: 5px;
-	background-color: var(--nldesign-color-accent, var(--color-error));
+	background-color: var(--thematiq-bell-unread, var(--nldesign-color-error, var(--color-error)));
 	pointer-events: none;
 }
 

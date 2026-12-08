@@ -7,7 +7,7 @@
  * (the signed-in user's keys), external ({title, note, apps: [{key, label,
  * line, url, icon}]}), labels, hint and manageLabel, and the set's
  * externalTitle, externalOpen, settingsLabel, count and hintPlace (the
- * apps-menu-board-options change). Every key is optional.
+ * apps-menu-board-options change) and title (the panel's own heading). Every key is optional.
  *
  * Nextcloud's menu is one grid of app tiles rendered by Vue. When it opens,
  * this script marks the grid `data-thematiq-app-menu` and lays the entries
@@ -47,6 +47,7 @@
 		iconSize: 'large',
 		iconColour: 'brand',
 		hidden: [],
+		folded: [],
 	}
 	var RANGES = { columns: [2, 5], rows: [1, 12], rowsAboveFold: [1, 12] }
 	var FOOTER = 99999
@@ -233,6 +234,7 @@
 					: DEFAULTS[key]
 		})
 		out.hidden = Array.isArray(given.hidden) ? given.hidden : []
+		out.folded = Array.isArray(given.folded) ? given.folded : []
 		Object.keys(RANGES).forEach(function (key) {
 			out[key] = Math.max(
 				RANGES[key][0],
@@ -263,7 +265,8 @@
 	}
 
 	/**
-	 * The "Apps" title at the top of the panel, added once per grid.
+	 * The title at the top of the panel ("Apps", or the menu's own `title`),
+ * added once per grid.
 	 *
 	 * With the set's `hintPlace` "title", the drag hint sits beside it
 	 * instead of in the footer, and the keyboard hint stays for assistive
@@ -276,8 +279,10 @@
 	 * @spec openspec/changes/apps-menu-board-options/specs/workplace-layout/spec.md#requirement-a-token-set-may-shape-the-apps-menus-sections-and-footer
 	 */
 	function title(grid, labels, menu) {
+		// The set's or the administrator's `title` names the panel; else "Apps".
+		var words = text(menu || {}, 'title') || text(labels, 'title')
 		if (
-			text(labels, 'title') === ''
+			words === ''
 			|| grid.querySelector(':scope > [data-thematiq-row="title"]') !== null
 		) {
 			return
@@ -287,7 +292,7 @@
 		var h = document.createElement('h2')
 		h.className = BLOCK + '__apps-title'
 		h.id = 'thematiq-app-menu-title'
-		h.textContent = text(labels, 'title')
+		h.textContent = words
 		el.appendChild(h)
 		var beside = text(menu || {}, 'hint') || text(labels, 'dragHint')
 		if (hintAtTitle(menu) && beside !== '') {
@@ -317,7 +322,8 @@
 	 */
 	function hintAtTitle(menu) {
 		return text(menu || {}, 'hintPlace') === 'title'
-			&& text((menu || {}).labels || {}, 'title') !== ''
+			&& (text(menu || {}, 'title') !== ''
+				|| text((menu || {}).labels || {}, 'title') !== '')
 	}
 
 	/**
@@ -1495,6 +1501,19 @@
 						return entry.external
 					}).length,
 		}
+		// folded: these apps always sit behind More, after the rest, so a
+		// menu that fits on its rows can still keep apps out of first sight.
+		var behind = list.filter(function (entry) {
+			return settings.folded.indexOf(entry.key) !== -1
+		})
+		if (behind.length > 0) {
+			list = list
+				.filter(function (entry) {
+					return behind.indexOf(entry) === -1
+				})
+				.concat(behind)
+			shown = Math.min(shown, list.length - behind.length)
+		}
 		var expanded = grid.hasAttribute('data-thematiq-expanded')
 		var many = list.length > shown
 		var rest = list.slice(shown)
@@ -2151,22 +2170,28 @@
 	 * names itself (`data-page-name` on the root, LaunchPad: a dashboard
 	 * opened by its address) and only when the sheets ask for it with
 	 * `--thematiq-pin-current-on-named-page: none`. That page is not the
-	 * app's start page the pin leads to. Every other set keeps the mark.
+	 * app's start page the pin leads to. On every page when the sheets set
+	 * `--thematiq-pin-current: none` (pin-current-switch). Every other set
+	 * keeps the mark.
 	 *
 	 * @param {HTMLElement} el The pin row.
 	 * @return {boolean} True when the pin is drawn as not current.
 	 * @spec openspec/changes/named-page-chrome/specs/workplace-layout/spec.md
 	 */
 	function namedPageHidesCurrent(el) {
+		var style = window.getComputedStyle(el)
+		// pin-current-switch: a set whose boards never mark the open app in
+		// the bar turns the mark off on every page. Unset, the mark stays.
+		if (style.getPropertyValue('--thematiq-pin-current').trim() === 'none') {
+			return true
+		}
 		var name = document.documentElement.getAttribute('data-page-name')
 		if (typeof name !== 'string' || name.trim() === '') {
 			return false
 		}
 		return (
-			window
-				.getComputedStyle(el)
-				.getPropertyValue('--thematiq-pin-current-on-named-page')
-				.trim() === 'none'
+			style.getPropertyValue('--thematiq-pin-current-on-named-page').trim()
+			=== 'none'
 		)
 	}
 
@@ -2238,6 +2263,47 @@
 					: '',
 				external: true,
 				active: false,
+			}
+		}
+		var link = linkTileApp(menu, key)
+		if (link !== null) {
+			return {
+				key: key,
+				name: text(link, 'title') || key,
+				href: ((window.OC && window.OC.webroot) || '') + link.href,
+				mask: configuredIcon(menu, key),
+				external: false,
+				active: false,
+			}
+		}
+		return null
+	}
+
+	/**
+	 * The grouped app a link tile is drawn for (an app of the menu's groups
+	 * with a local `href` and no navigation entry), so it can be pinned like
+	 * any app. The same address rule as linkTiles.
+	 *
+	 * @param {object} menu The menu.
+	 * @param {string} key The app's id.
+	 * @return {object|null} The grouped app, or null.
+	 * @spec openspec/changes/pin-link-tiles/specs/apps-menu-pins/spec.md
+	 */
+	function linkTileApp(menu, key) {
+		var groups = Array.isArray(menu.groups) ? menu.groups : []
+		for (var g = 0; g < groups.length; g++) {
+			var apps = Array.isArray(groups[g].apps) ? groups[g].apps : []
+			for (var a = 0; a < apps.length; a++) {
+				var app = apps[a]
+				if (
+					app
+					&& app.id === key
+					&& typeof app.href === 'string'
+					&& /^\/[A-Za-z0-9_./-]{0,200}$/.test(app.href)
+					&& !/\/\/|\.\./.test(app.href)
+				) {
+					return app
+				}
 			}
 		}
 		return null
@@ -2478,8 +2544,13 @@
 				var pins = el.querySelectorAll(':scope > a[data-thematiq-pin]')
 				var gap = parseFloat(getComputedStyle(el).columnGap) || 0
 				var natural = 0
+				// The pins' drawn widths, fractions included: offsetWidth
+				// rounds, so four pins whose fractions round down summed
+				// to a row a fraction too narrow and the last pin wrapped
+				// and folded although it fitted.
 				Array.prototype.forEach.call(pins, function (a, i) {
-					natural += a.offsetWidth + (i > 0 ? gap : 0)
+					var drawn = Math.max(a.offsetWidth, a.getBoundingClientRect().width)
+					natural += drawn + (i > 0 ? gap : 0)
 				})
 				// The row is told its pins' width, the width it asks for and
 				// shrinks from when the bar is narrow.

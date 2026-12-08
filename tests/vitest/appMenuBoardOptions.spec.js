@@ -154,6 +154,25 @@ describe('the set options of the apps menu', () => {
 		expect(footer.lastElementChild.className).toBe('thematiq-app-menu__count')
 	})
 
+	it('names the panel with the menu title and keeps the hint beside it', async () => {
+		const grid = openMenu()
+		installState(menu({ ...BOARD, title: 'Apps van de werkplek', hint: 'Ministerie van Voorbeeldzaken' }))
+		await loadScript()
+
+		const row = grid.querySelector('[data-thematiq-row="title"]')
+		expect(row.querySelector('h2').textContent).toBe('Apps van de werkplek')
+		expect(row.getAttribute('data-thematiq-hint-place')).toBe('title')
+		expect(row.querySelector('.thematiq-app-menu__title-hint').textContent).toBe('Ministerie van Voorbeeldzaken')
+	})
+
+	it('keeps "Apps" as the title without a menu title', async () => {
+		const grid = openMenu()
+		installState(menu(BOARD))
+		await loadScript()
+
+		expect(grid.querySelector('[data-thematiq-row="title"] h2').textContent).toBe('Apps')
+	})
+
 	it('arranges the menu as before without the options', async () => {
 		const grid = openMenu()
 		installState(menu())

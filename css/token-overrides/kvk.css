@@ -90,6 +90,21 @@
 	box-shadow: none !important;
 }
 
+/* A record page's cards (boards kvk/DqCaseSoleProprietorship,
+ * kvk/DqCaseAnnualAccounts, kvk/DqCompany, kvk/PqCompany): the boards draw
+ * the orange line on the header card only; every card under it closes on the
+ * 1px hairline all round. Corners stay square (the set's radius). A card that
+ * names its own line through `--cn-widget-accent-*` keeps it, as the magenta
+ * line on kvk/PqCompany's Contactmomenten. */
+:is(#content, #content-vue)
+	.cn-detail-page
+	.cn-widget-wrapper:not(.cn-widget-wrapper--chromeless):not(
+		.cn-widget-wrapper--borderless
+	) {
+	border-top: var(--cn-widget-accent-width, 1px) solid
+		var(--cn-widget-accent-color, var(--color-border)) !important;
+}
+
 /* The card body runs 22px in from the card's sides and closes 8px above its
    foot, as the boards pad a widget card (padding 20px 22px 8px; compdiff on
    kvk/Dashboard measured the text 4px further out and the foot 4px taller).
@@ -117,6 +132,19 @@
 	margin-inline: 20px;
 	padding-inline: 0;
 	border-top: var(--cn-widget-body-rule-width, 1px) solid var(--kvk-basis-color-default-bg-subtle);
+}
+
+/* A STRIP CARD (board kvk/LpStart "Team registratie Utrecht"): a single-row
+   card (cn-widget-wrapper--single-row) lays title, note and body out on one
+   line, centred in its 18px padding, so the body closes nothing at its foot
+   and sits on the row without the list inset: the card is 76px high with the
+   38px initials and the title 28.5px down, as the board draws it. The doubled
+   class outranks the list rules above, whose :not(:has()) lists count. */
+:is(#content, #content-vue)
+	.cn-widget-wrapper.cn-widget-wrapper--single-row
+	> .cn-widget-wrapper__content.cn-widget-wrapper__content.cn-widget-wrapper__content {
+	margin-inline: 0;
+	padding-block-end: 0;
 }
 
 /* A TABLE CARD (board kvk/LpTeamLead "Termijnen in gevaar"): a table with a
@@ -365,7 +393,9 @@
      chips and count badges         round (12px on a 24px chip)
      cards, tiles, the app menu     8px with a 1px hairline
      dashboard widgets, KPI tiles,
-     the case and company header    0     (square; a 4px top line)
+     the case and company header,
+     the library's cards, panels
+     and tabs (3 Dec review)        0     (square; a 4px top line)
      the app navigation and its
      entries, the content area      0     (flush, no floating page)
      avatars                        round
@@ -375,10 +405,11 @@
    override file, so their corners do not move. */
 :root {
 	/* Nextcloud's cards and panels (the Files list, settings sections, the
-	   dashboard panels) read the container radii: 8px like the boards'
-	   cards instead of Nextcloud's 12 and 16. */
-	--nldesign-nc-border-radius-container: 8px;
-	--nldesign-nc-border-radius-container-large: 8px;
+	   dashboard panels, the Dossiq case page's cards) read the container
+	   radii: square, as every card in the set (Ruben, 5 Dec 2026: "everything
+	   square in KvK"). Dialogs keep 8px through the dialog token below. */
+	--nldesign-nc-border-radius-container: 0px;
+	--nldesign-nc-border-radius-container-large: 0px;
 
 	/* The app menu and every dialog: the boards' 8px card, not half again
 	   the 4px control radius (6px). */
@@ -389,6 +420,21 @@
 
 	/* The case, company and contact header card on a detail page: square. */
 	--cn-detail-header-card-radius: 0px;
+
+	/* The library's cards, panels and tabs: square (Ruben's KVK-movie review,
+	   3 Dec 2026: widget cards, the case tabs and their panels, case cards and
+	   the "Wat nu?" card stayed rounded). nextcloud-vue reads these two tokens
+	   (#2764) and falls back to Nextcloud's radii, which stay 8px above for
+	   core's own panels. One widget placement still rounds itself through
+	   --cn-widget-radius. */
+	--cn-surface-radius: 0px;
+	--cn-tab-radius: 0px;
+
+	/* Launchpad's loading page draws its waiting cards as the loaded widget
+	   cards: square, with the 4px orange line along the top (launchpad
+	   first-paint-ground-and-corners, Ruben 4 Dec 2026). */
+	--lp-first-paint-card-radius: 0px;
+	--lp-first-paint-card-accent: 4px solid var(--kvk-basis-color-highlight-border-default);
 
 	/* The headings: the set's heading face, weight and colour (below). The
 	   bridge to the NL Design heading sheet (utrecht-bridge.css) derives each
@@ -425,7 +471,104 @@ body:not(#body-login) {
    one step more specific. */
 body .cn-look-board {
 	--cn-board-control-radius: 4px;
+	/* Square, as every card in the set (Ruben, 5 Dec 2026). */
+	--cn-board-card-radius: 0px;
+	/* The company tile beside the name (kvk/DqCompany): the orange building
+	   on the light petrol, CnDetailPage `headerTile`. */
+	--cn-detail-header-tile-background: var(--kvk-basis-color-accent-1-bg-subtle);
+	--cn-detail-header-tile-color: var(--kvk-basis-color-highlight-border-default);
+}
+
+/* A board dialog reads the board card radius too (nextcloud-vue
+   css/dialog.css): it keeps the set's 8px dialog corners. */
+body .cn-dialog-board {
 	--cn-board-card-radius: 8px;
+}
+
+/* THE SQUARE CARDS (Ruben's KvK movie review, 5 Dec 2026: "everything square
+   in KvK"). The library's board detail sheet writes a few card corners as a
+   fixed 12px instead of a token: the "Wat nu?" card, the tab panel and the
+   card that opens it, a framed list table, a card group and a channel pill.
+   The set squares them on the library's own class names. */
+.cn-look-board .cn-next-step-card--board,
+.cn-look-board .cn-tabs--board .cn-tabs__content,
+.cn-look-board .cn-tabs--board .cn-tabs__content > .cn-tab > :first-child .cn-widget-wrapper,
+.cn-look-board .cn-tabs--board .cn-tabs__content > .cn-tab > .cn-widget-wrapper,
+.cn-look-board .cn-tabs--board .cn-tabs__content > .cn-tab > .cn-detail-card,
+.cn-look-board .cn-detail-page .cn-widget-wrapper__content .cn-object-list-widget--framed .cn-table-container,
+.cn-look-board .cn-grouped-cards__group.cn-grouped-cards__group,
+.cn-look-board .cn-tabs__fit-menu {
+	border-radius: 0 !important;
+}
+
+/* THE CASE PAGE, SECOND PASS (Ruben's KvK movie review, 6 Dec 2026, case
+   HR-2026-0412). Three parts stayed round:
+   - the tabs (Overzicht, Bestanden, Taken, Historie): a tab is a <button>,
+     and the theme's button rule hands every button the set's 4px control
+     radius with a selector that outweighs the tab's --cn-tab-radius. The
+     tab takes square corners on the element itself, tokens included;
+   - the Overzicht cards ("Adres in de BAG", "Andere inschrijvingen op dit
+     adres"): Dossiq's overview sections write a fixed 12px corner;
+   - the Termijn card's actions (Verdagen, Termijn opschorten): the board
+     look draws them as 17px chips. They are buttons, so they take the set's
+     4px control radius like every other button.
+   The count badges in the tabs and the "Bestaat" status pill stay pills: the
+   boards draw every badge and chip round. */
+body .cn-tabs .cn-tabs__nav .cn-tabs__nav-item {
+	--border-radius-element: 0px !important;
+	--nldesign-component-button-border-radius: 0px !important;
+	border-radius: 0 !important;
+}
+
+body .case-overview-sections .case-overview-sections__card {
+	border-radius: 0 !important;
+}
+
+body .cn-countdown-widget .cn-countdown-widget__actions .cn-countdown-widget__action {
+	--border-radius-element: 4px !important;
+	--nldesign-component-button-border-radius: 4px !important;
+	border-radius: 4px !important;
+}
+
+/* THE FILES TAB (Dossiq case page, tab Bestanden; Ruben, 5 Dec 2026: "looks
+   messy"). One toolbar row: the trail and the secondary buttons (Kolommen,
+   Nieuw document, Vraag een bestand aan een partij, Nieuwe map) from the
+   left with one 8px gap, the primary "Bestanden toevoegen" at the right end.
+   The filter chips sit on their own line with even 8px gaps, and the file
+   table follows straight under them (the board look already draws it as the
+   boards' compact table: one hairline per row, no double borders). The chips stay round: the
+   boards draw every chip as a 12px pill (k-chip). */
+.cn-files-browser {
+	border-radius: 0;
+	gap: 12px;
+}
+
+/* `body` first: the component's own scoped rule (justify-content:
+   space-between) has the same weight and loads after this sheet, so it
+   spread the buttons over the row. */
+body .cn-files-browser .cn-files-browser__bar {
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 8px;
+	justify-content: flex-start;
+}
+
+.cn-files-browser .cn-files-browser__bar > .cn-files-browser__crumbs {
+	flex: 0 1 auto;
+	margin-inline-end: 8px;
+}
+
+.cn-files-browser .cn-files-browser__bar > [data-testid="cn-files-browser-upload-button"] {
+	margin-inline-start: auto;
+}
+
+.cn-files-browser .cn-files-browser__facets,
+.cn-files-browser .cn-files-browser__facet {
+	gap: 8px;
+}
+
+.cn-files-browser .cn-files-browser__facets {
+	inline-size: 100%;
 }
 
 /* THE DETAIL HEADER (boards kvk/DqCaseSoleProprietorship, kvk/DqCaseAnnualAccounts,
@@ -436,6 +579,14 @@ body .cn-look-board {
  * face in the heading colour at 30px; the stages stay at the card's foot.
  * The library's board look draws this header on the page ground, so only the
  * kvk set turns it into a card. Every colour is a token of the set. */
+/* The record page itself (the same five boards): the boards pad a record page
+   24px 32px 48px, where the library's board look pads every page 24px 28px.
+   Only the record pages of the kvk set take the wider inset, so the header
+   card and the cards under it start where the boards draw them. */
+:is(#content, #content-vue) .cn-look-board .cn-detail-page {
+	--cn-board-content-padding: 24px 32px 48px;
+}
+
 :is(#content, #content-vue) .cn-look-board .cn-detail-page__header--board {
 	box-sizing: border-box;
 	margin-bottom: 20px;
@@ -446,6 +597,14 @@ body .cn-look-board {
 	background-color: var(--color-main-background);
 	box-shadow: none;
 	row-gap: 16px;
+	/* The rows as the boards draw them: see THE HEADER'S ROWS below. */
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	grid-template-areas:
+		'pills actions'
+		'main main';
+	column-gap: 24px;
+	align-items: start;
 }
 
 :is(#content, #content-vue)
@@ -453,7 +612,11 @@ body .cn-look-board {
 	.cn-detail-page__header--board
 	> .cn-detail-page__header-row2 {
 	order: -1;
+	grid-area: pills;
+	align-self: center;
 	margin-top: 0;
+	/* The meta line 10px under the pills: see THE HEADER'S RHYTHM below. */
+	row-gap: 10px;
 }
 
 :is(#content, #content-vue)
@@ -462,7 +625,225 @@ body .cn-look-board {
 	.cn-detail-page__title {
 	font-family: var(--kvk-basis-heading-font-family);
 	font-size: 30px;
-	color: var(--kvk-basis-heading-color);
+	/* !important: the NL Design heading rule (systems/nldesign/element-overrides.css)
+	   paints every h1-h6 in the surface text colour with !important. */
+	color: var(--kvk-basis-heading-color) !important;
+}
+
+/* A late case's header draws its top line red (kvk/DqCaseAnnualAccounts,
+   #bc3f38): the record page marks the header with the state `late`
+   (CnDetailPage `headerStateWhen`, nextcloud-vue detail-header-line-tile-state). */
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board.cn-detail-page__header--state-late {
+	border-top-color: var(--kvk-basis-color-negative-border-default);
+}
+
+/* THE HEADER'S ROWS (the same three boards): the pills and the meta line
+   on the first row with the actions at its right, the name and its line
+   under them, then the rest across the card. The library lays the header out
+   as wrapping flex with the actions beside the name; only the kvk set
+   regroups it, so the boards that draw the header on the ground keep theirs. */
+:is(#content, #content-vue) .cn-look-board .cn-detail-page__header--board > * {
+	grid-column: 1 / -1;
+}
+
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board
+	> .cn-detail-page__header-actions {
+	grid-area: actions;
+}
+
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board
+	> .cn-detail-page__header-left {
+	grid-area: main;
+}
+
+/* The header's actions are the boards' kvk buttons (kvk/DqCaseSoleProprietorship,
+   kvk/DqCompany: .k-btn, 500 15px), not Nextcloud's 600 14px. An outline action
+   (Wijziging doorgeven) is .k-btn-2: border and label in the action colour
+   (magenta), on white. */
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board
+	> .cn-detail-page__header-actions
+	.button-vue,
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board
+	> .cn-detail-page__header-actions
+	.button-vue
+	.button-vue__text {
+	font-size: 15px !important;
+	font-weight: 500 !important;
+}
+
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board
+	> .cn-detail-page__header-actions
+	.button-vue.cn-button--outline,
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board
+	> .cn-detail-page__header-actions
+	.button-vue.cn-button--outline
+	.button-vue__text {
+	border-color: var(--kvk-basis-color-action-1-border-default) !important;
+	color: var(--kvk-basis-color-action-1-color-default) !important;
+}
+
+/* With the company tile (kvk/DqCompany: 64px tile, 18px gap), the tile stands
+   at the card's top left beside both rows, and the pills and the name start
+   beside it. */
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board.cn-detail-page__header--with-tile {
+	grid-template-columns: 64px minmax(0, 1fr) auto;
+	grid-template-areas:
+		'tile pills actions'
+		'tile main main';
+	column-gap: 18px;
+}
+
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board.cn-detail-page__header--with-tile
+	> .cn-detail-page__header-left {
+	display: contents;
+}
+
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board.cn-detail-page__header--with-tile
+	.cn-detail-page__header-tile {
+	grid-area: tile;
+}
+
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board.cn-detail-page__header--with-tile
+	.cn-detail-page__header-text {
+	grid-area: main;
+}
+
+/* A header that puts its actions below (CnDetailPage `headerActionsBelowWhen`,
+   board kvk/DqCaseAnnualAccounts at the board width: three long actions wrap
+   under the name): the pills, the name and its line, then the actions on a
+   row of their own from the left, above the stages. */
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board.cn-detail-page__header--actions-below {
+	grid-template-columns: minmax(0, 1fr);
+	grid-template-areas:
+		'pills'
+		'main'
+		'actions';
+}
+
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board.cn-detail-page__header--actions-below.cn-detail-page__header--with-tile {
+	grid-template-columns: 64px minmax(0, 1fr);
+	grid-template-areas:
+		'tile pills'
+		'tile main'
+		'. actions';
+}
+
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board.cn-detail-page__header--actions-below
+	> .cn-detail-page__header-actions {
+	justify-content: flex-start;
+}
+
+/* THE HEADER'S RHYTHM (the five record boards): the breadcrumb is 13px text
+   with 20px under it, so the card starts where the boards draw it; the meta
+   line ('HR-2026-0412 · stap 4 van 5 · behandelaar ...') is one 15px line,
+   10px under the pills; the name stands 8px under the pills row, while every
+   row after the name keeps the card's 16px. The library draws a 14px
+   breadcrumb 8px above the card, a 19.5px meta line 8px under the pills and
+   16px above the name, which put the name 3px to 25px off the boards. The
+   breadcrumb row stays 16px high (its links are buttons), so 19px under it
+   lands the card on the boards' 20px under their 15px line. */
+:is(#content, #content-vue) .cn-look-board .cn-detail-page__breadcrumbs--above {
+	margin-bottom: 19px;
+	font-size: 13px;
+}
+
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board
+	> .cn-detail-page__header-row2
+	.cn-detail-header-chips__chip {
+	line-height: normal;
+}
+
+/* The company's line ('ingeschreven 9 november 2026 · voortzetting van ...',
+   kvk/DqCompany) is the same 13px line as a case's meta line. */
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board
+	> .cn-detail-page__header-row2
+	.cn-detail-page__header-meta {
+	font-size: 13px;
+	line-height: normal;
+}
+
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board
+	> .cn-detail-page__header-left,
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board.cn-detail-page__header--with-tile
+	.cn-detail-page__header-text {
+	margin-top: -8px;
+}
+
+/* The company card with its tab strip keeps 18px between its rows (see the
+   tab strip below), so its name comes up 10px to stand 8px under the pills. */
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board.cn-detail-page__header--with-tabs
+	> .cn-detail-page__header-left,
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board.cn-detail-page__header--with-tabs.cn-detail-page__header--with-tile
+	.cn-detail-page__header-text {
+	margin-top: -10px;
+}
+
+/* The button that folds the navigation away sat over the start of the
+   breadcrumb ('lle zaken', 'ndernemingen'). The kvk boards draw no such
+   button: on a wide screen the navigation stays. Below 1024px, where
+   Nextcloud slides the navigation in and out, the button stays. */
+@media (min-width: 1024px) {
+	:is(#content, #content-vue) .app-navigation-toggle-wrapper,
+	:is(#content, #content-vue) .app-navigation .app-navigation-toggle {
+		display: none !important;
+	}
+}
+
+/* The company's tab strip as the header card's last row (kvk/DqCompany:
+   Overzicht, Vestigingen 1, Functionarissen 2, ...; nextcloud-vue
+   `tabsInHeader`): the card keeps no padding under it, the strip reaches the
+   card's sides under a hairline, and the tabs are the board's text tabs, 40px,
+   15px, the open one in petrol, 500, with a 3px magenta line along its foot
+   (the pinned apps' current tab below). Every colour is a token of the set. */
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board.cn-detail-page__header--with-tabs {
+	--cn-detail-header-tabs-inset: 24px;
+	--cn-detail-header-tabs-rule: var(--kvk-basis-color-default-border-subtle);
+	--cn-detail-header-tab-line: var(--kvk-basis-color-action-1-bg-default);
+	--cn-detail-header-tab-active-color: var(--kvk-basis-color-accent-1-color-default);
+	padding-bottom: 0;
+	row-gap: 18px;
 }
 
 /* THE PINNED APPS as text tabs (board kvk/Header): the app's name, no icon
@@ -794,9 +1175,11 @@ body .cn-look-board {
                         and contact (the set's app_menu create_items)
      the search field   white, 40px, a 1px grey edge, 4px corners, at most
                         420px wide
-     the bell           the set's badge colour (orange) as an 18px badge
-                        with the number of unread notifications (11px 700,
-                        dark figures, at least 18px wide, 5px side padding)
+     the bell           red (--thematiq-bell-unread, the set's error red;
+                        Ruben 4 Dec: unread is red in every house style) as
+                        an 18px badge with the number of unread
+                        notifications (11px 700, white figures, at least
+                        18px wide, 5px side padding)
      the person         a petrol avatar of 36px with white initials
 
    The button is the shared unlabelled one, squared here; every other set
@@ -904,6 +1287,9 @@ html {
 
 :root body:not(#body-login) #header .thematiq-quick-add .thematiq-quick-add__menu {
 	inset-block-start: calc(50% + 32px);
+	/* A dropped menu keeps the boards' 8px, like a dialog; the container
+	   radius it reads in the shared sheet is square in this set. */
+	border-radius: 8px;
 }
 
 /* The outlined entry icons (envelope, page, calendar, person) stay lines:
@@ -916,7 +1302,7 @@ html {
 
 /* Nextcloud draws the collapsed search as `.unified-search-input__button`
    (a grey pill); the board draws a white field with a grey edge. */
-:root body:not(#body-login) #header .unified-search-input__button {
+:root body:not(#body-login) #header :is(.unified-search-input__button, .unified-search-input__field) {
 	box-sizing: border-box;
 	height: 40px !important;
 	min-height: 40px !important;
@@ -983,7 +1369,7 @@ html {
 	box-sizing: border-box;
 	border: 0;
 	border-radius: 9px;
-	background-color: var(--nldesign-component-badge-background-color);
+	background-color: var(--thematiq-bell-unread);
 }
 
 :root body:not(#body-login) #header #notifications .header-menu__trigger[data-thematiq-bell-count]:has(.notification__dot)::after {
@@ -994,7 +1380,7 @@ html {
 	width: auto;
 	min-width: 18px;
 	padding: 0 5px;
-	color: var(--nldesign-component-badge-color);
+	color: var(--thematiq-bell-unread-text);
 	font-size: 11px;
 	font-weight: 700;
 	line-height: 18px;

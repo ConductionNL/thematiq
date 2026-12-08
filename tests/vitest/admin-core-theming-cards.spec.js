@@ -19,7 +19,10 @@ function markup() {
 		<div id="thematiq-core-cards">
 			<form id="thematiq-core-links-form">
 				<input name="name" id="thematiq-core-name" value="Zuiddrecht" data-saved="Zuiddrecht">
-				<input name="url" id="thematiq-core-url" value="" data-saved="">
+				<label for="thematiq-core-url">Web link</label>
+				<input name="url" id="thematiq-core-url" value="" data-saved="" aria-describedby="thematiq-core-url-hint">
+				<span id="thematiq-core-url-hint">Where the logo goes on the login page</span>
+				<span id="thematiq-core-url-error" hidden></span>
 				<span id="thematiq-core-links-status"></span>
 				<button type="submit">Save</button>
 			</form>
@@ -92,7 +95,7 @@ describe('Name and links', () => {
 		).toBe('Nothing changed.')
 	})
 
-	it("shows Nextcloud's own message when it refuses a value", async () => {
+	it("shows Nextcloud's own message as an error on the field it refuses (#2518)", async () => {
 		await load(() =>
 			Promise.resolve({
 				ok: false,
@@ -110,12 +113,67 @@ describe('Name and links', () => {
 		await settle()
 		await settle()
 
+		const field = document.getElementById('thematiq-core-url')
+		const error = document.getElementById('thematiq-core-url-error')
+		const status = document.getElementById('thematiq-core-links-status')
+		expect(error.hidden).toBe(false)
+		expect(error.textContent).toBe('The given web address is not a valid URL')
+		expect(field.getAttribute('aria-invalid')).toBe('true')
+		expect(field.getAttribute('aria-describedby')).toBe(
+			'thematiq-core-url-hint thematiq-core-url-error',
+		)
+		expect(document.activeElement).toBe(field)
+		expect(status.textContent).toBe('{field} was not saved.')
+		expect(status.classList.contains('thematiq-core-card__status--error')).toBe(
+			true,
+		)
+		expect(field.getAttribute('data-saved')).toBe('')
+
+		// Typing clears the mark; a later success reads as one again.
+		field.value = 'https://www.zuiddrecht.nl'
+		field.dispatchEvent(new Event('input', { bubbles: true }))
+		expect(field.hasAttribute('aria-invalid')).toBe(false)
+		expect(error.hidden).toBe(true)
+		expect(field.getAttribute('aria-describedby')).toBe('thematiq-core-url-hint')
+	})
+
+	it('clears the error look once a save succeeds', async () => {
+		let refuse = true
+		await load(() =>
+			Promise.resolve(
+				refuse
+					? {
+							ok: false,
+							status: 400,
+							json: () =>
+								Promise.resolve({ data: { message: 'Not a URL' } }),
+						}
+					: {
+							ok: true,
+							json: () => Promise.resolve({ status: 'success' }),
+						},
+			),
+		)
+		document.getElementById('thematiq-core-url').value = 'not a url'
+		submit()
+		await settle()
+		await settle()
+		refuse = false
+		document.getElementById('thematiq-core-url').value = 'https://zuid.nl'
+		submit()
+		await settle()
+		await settle()
+
+		const status = document.getElementById('thematiq-core-links-status')
+		expect(status.textContent).toBe('Saved.')
+		expect(status.classList.contains('thematiq-core-card__status--error')).toBe(
+			false,
+		)
 		expect(
-			document.getElementById('thematiq-core-links-status').textContent,
-		).toBe('The given web address is not a valid URL')
-		expect(
-			document.getElementById('thematiq-core-url').getAttribute('data-saved'),
-		).toBe('')
+			document
+				.getElementById('thematiq-core-url')
+				.hasAttribute('aria-invalid'),
+		).toBe(false)
 	})
 })
 

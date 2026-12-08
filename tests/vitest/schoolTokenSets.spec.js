@@ -609,7 +609,7 @@ describe('the public bridge hands the website its own corners and heading face',
 		expect(readers).toEqual(['css/public-bridge.css'])
 	})
 
-	it('gives every heading level the set heading face before its text face', () => {
+	it('gives every heading level the website heading face, then the set heading face, before its text face', () => {
 		for (const role of [
 			'--utrecht-heading-font-family',
 			'--utrecht-heading-1-font-family',
@@ -617,7 +617,7 @@ describe('the public bridge hands the website its own corners and heading face',
 			'--utrecht-heading-3-font-family',
 		]) {
 			expect(flat(BRIDGE[role]), role).toBe(
-				'var( --nldesign-component-heading-font-family, var(--nldesign-font-family, system-ui, sans-serif) )',
+				'var( --nldesign-website-heading-font-family, var( --nldesign-component-heading-font-family, var(--nldesign-font-family, system-ui, sans-serif) ) )',
 			)
 		}
 	})

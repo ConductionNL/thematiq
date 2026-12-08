@@ -73,7 +73,47 @@
 	}
 
 	/**
+	 * Mark a field Nextcloud refused, its message under it and tied to it, or clear the mark.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-name-colour-and-logo-tab-is-drawn-as-tqadminnamecolourlogo-req-aset-107
+	 * @param {HTMLInputElement} input The field.
+	 * @param {string} message Nextcloud's message, or '' to clear.
+	 */
+	function markField(input, message) {
+		var error = document.getElementById(input.id + '-error')
+		var describedBy = [input.id + '-hint']
+		if (message === '') {
+			input.removeAttribute('aria-invalid')
+		} else {
+			input.setAttribute('aria-invalid', 'true')
+		}
+		if (error !== null) {
+			error.textContent = message
+			error.hidden = message === ''
+			if (message !== '') {
+				describedBy.push(error.id)
+			}
+		}
+		input.setAttribute('aria-describedby', describedBy.join(' '))
+	}
+
+	/**
+	 * Write the Save line as an outcome: an error is drawn as one, with its icon.
+	 *
+	 * @param {HTMLElement|null} element The line.
+	 * @param {string} text The outcome.
+	 * @param {boolean} failed Whether it is an error.
+	 */
+	function sayOutcome(element, text, failed) {
+		say(element, text)
+		if (element !== null) {
+			element.classList.toggle('thematiq-core-card__status--error', failed)
+		}
+	}
+
+	/**
 	 * Wire Name and links: Save sends every field that changed since the page loaded or last saved.
+	 * A value Nextcloud refuses marks its field invalid with Nextcloud's message under it.
 	 */
 	function wireLinks() {
 		var form = document.getElementById('thematiq-core-links-form')
@@ -81,23 +121,31 @@
 			return
 		}
 		var status = document.getElementById('thematiq-core-links-status')
+		form.addEventListener('input', function (event) {
+			if (event.target.getAttribute('aria-invalid') === 'true') {
+				markField(event.target, '')
+			}
+		})
 		form.addEventListener('submit', function (event) {
 			event.preventDefault()
 			var inputs = Array.prototype.slice.call(
 				form.querySelectorAll('input[name]'),
 			)
+			inputs.forEach(function (input) {
+				markField(input, '')
+			})
 			var changed = inputs.filter(function (input) {
 				return (
 					input.value.trim() !== (input.getAttribute('data-saved') || '')
 				)
 			})
 			if (changed.length === 0) {
-				say(status, t('thematiq', 'Nothing changed.'))
+				sayOutcome(status, t('thematiq', 'Nothing changed.'), false)
 				return
 			}
 			var button = form.querySelector('button[type="submit"]')
 			button.disabled = true
-			say(status, '')
+			sayOutcome(status, '', false)
 			inTurn(
 				changed.map(function (input) {
 					return function () {
@@ -105,23 +153,137 @@
 						return theming('/ajax/updateStylesheet', {
 							setting: input.name,
 							value: value,
-						}).then(function () {
-							input.value = value
-							input.setAttribute('data-saved', value)
-						})
+						}).then(
+							function () {
+								input.value = value
+								input.setAttribute('data-saved', value)
+							},
+							function (error) {
+								error.input = input
+								throw error
+							},
+						)
 					}
 				}),
 			)
 				.then(function () {
-					say(status, t('thematiq', 'Saved.'))
+					sayOutcome(status, t('thematiq', 'Saved.'), false)
 				})
 				.catch(function (error) {
-					say(status, error.message)
+					if (error.input === undefined) {
+						sayOutcome(status, error.message, true)
+						return
+					}
+					var label = form.querySelector(
+						'label[for="' + error.input.id + '"]',
+					)
+					markField(error.input, error.message)
+					sayOutcome(
+						status,
+						t(
+							'thematiq',
+							'{field} was not saved.',
+							{
+								field:
+									label !== null ? label.textContent.trim() : '',
+							},
+							undefined,
+							{ escape: false },
+						),
+						true,
+					)
+					error.input.focus()
 				})
 				.finally(function () {
 					button.disabled = false
 				})
 		})
+	}
+
+	/**
+	 * While Nextcloud's theme follows the set, lock the fields of Nextcloud's own form the set fills
+	 * (the colours, the background, the logos and the favicon: everything above its divider, before
+	 * "Disable user theming"), with a note that points to the switch. Nextcloud mounts its form on
+	 * its own time, so the lock is laid again whenever the form changes.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-name-colour-and-logo-tab-is-drawn-as-tqadminnamecolourlogo-req-aset-107
+	 * @param {boolean} initial Whether Nextcloud's theme follows the set on arrival.
+	 * @return {function(boolean): void} Sets whether the fields are locked.
+	 */
+	function lockCoreFields(initial) {
+		var core = document.getElementById('settings-admin-theming')
+		var locked = initial
+		var note = document.createElement('p')
+		note.className = 'thematiq-core-lock-note'
+		note.setAttribute('role', 'note')
+		note.textContent = t(
+			'thematiq',
+			'Thematiq fills these from the active token set while "Keep the Nextcloud theme in line with the set" is on, under Colours and images above. Turn it off to change them here.',
+		)
+
+		/**
+		 * The fields the set fills, in the column that holds Nextcloud's logo button.
+		 *
+		 * @return {Array<HTMLElement>} The fields, none before Nextcloud drew its form.
+		 */
+		function managed() {
+			var logo =
+				core !== null
+					? core.querySelector('input[type="file"][name="logo"]')
+					: null
+			var column =
+				logo !== null ? logo.closest('.settings-section > div') : null
+			if (column === null) {
+				return []
+			}
+			var fields = []
+			var children = Array.prototype.slice.call(column.children)
+			for (var i = 0; i < children.length; i++) {
+				if (children[i].tagName === 'HR') {
+					return fields
+				}
+				if (children[i] !== note) {
+					fields.push(children[i])
+				}
+			}
+			// Without the divider, only what holds an image.
+			return fields.filter(function (field) {
+				return field.querySelector('input[type="file"]') !== null
+			})
+		}
+
+		/**
+		 * Lay the lock, or lift it.
+		 */
+		function apply() {
+			var fields = managed()
+			fields.forEach(function (field) {
+				field.toggleAttribute('inert', locked)
+				field.classList.toggle('thematiq-core-locked', locked)
+			})
+			if (locked === true && fields.length > 0) {
+				if (note.nextElementSibling !== fields[0]) {
+					fields[0].parentNode.insertBefore(note, fields[0])
+				}
+			} else if (note.parentNode !== null) {
+				note.parentNode.removeChild(note)
+			}
+		}
+
+		if (core !== null) {
+			new MutationObserver(apply).observe(core, {
+				childList: true,
+				subtree: true,
+			})
+		}
+		apply()
+
+		return function (follows) {
+			if (follows !== locked) {
+				locked = follows
+				apply()
+			}
+		}
 	}
 
 	/**
@@ -136,6 +298,9 @@
 			'thematiq-core-back-to-standard',
 		)
 
+		// The page arrives with the stored setting on the mirror; General's switch carries each change.
+		var lock = lockCoreFields(mirror !== null && mirror.checked === true)
+
 		if (mirror !== null && general !== null) {
 			// General's switch saves the setting; this one hands its change over and follows the result.
 			mirror.addEventListener('change', function () {
@@ -144,11 +309,38 @@
 			})
 			general.addEventListener('change', function () {
 				mirror.checked = general.checked
+				lock(general.checked)
 			})
 			new MutationObserver(function () {
 				mirror.checked = general.checked
 				mirror.disabled = general.disabled
+				lock(general.checked)
 			}).observe(general, { attributes: true })
+		}
+
+		/**
+		 * Post to one of thematiq's core theming endpoints.
+		 *
+		 * @param {string} path The endpoint under /apps/thematiq/settings.
+		 * @param {object} body The fields.
+		 * @return {Promise<object>} The response.
+		 */
+		function post(path, body) {
+			return fetch(OC.generateUrl('/apps/thematiq/settings' + path), {
+				method: 'POST',
+				headers: {
+					requesttoken: OC.requestToken,
+					'Content-Type': 'application/json',
+				},
+				body: JSON.stringify(body),
+			}).then(function (response) {
+				return response.json().then(function (data) {
+					if (!response.ok || data.status !== 'ok') {
+						throw new Error(String(data.error || response.status))
+					}
+					return data
+				})
+			})
 		}
 
 		/**
@@ -158,24 +350,7 @@
 		 * @return {Promise<object>} The response.
 		 */
 		function setFollows(follows) {
-			return fetch(
-				OC.generateUrl('/apps/thematiq/settings/core-theming-follows'),
-				{
-					method: 'POST',
-					headers: {
-						requesttoken: OC.requestToken,
-						'Content-Type': 'application/json',
-					},
-					body: JSON.stringify({ follows: follows }),
-				},
-			).then(function (response) {
-				return response.json().then(function (data) {
-					if (!response.ok || data.status !== 'ok') {
-						throw new Error(String(data.error || response.status))
-					}
-					return data
-				})
-			})
+			return post('/core-theming-follows', { follows: follows })
 		}
 
 		/**
@@ -190,15 +365,47 @@
 				window.location.reload()
 			}).catch(function (error) {
 				say(status, error.message)
-				updateNow.disabled = false
+				updateNow.disabled = nothingToUpdate()
 				backToStandard.disabled = false
 			})
 		}
 
+		/**
+		 * Whether the active set is Nextcloud's own, so there is no theme to hand Nextcloud.
+		 *
+		 * @return {boolean} True while "Update the Nextcloud theme now" has nothing to do.
+		 */
+		function nothingToUpdate() {
+			var hint = document.getElementById('thematiq-core-update-now-hint')
+			return hint !== null && hint.hidden === false
+		}
+
+		// A set applied on the page (not a preview in this session) changes what there is to update.
+		document.addEventListener('thematiq:theme-applied', function (event) {
+			var hint = document.getElementById('thematiq-core-update-now-hint')
+			if (
+				updateNow === null
+				|| hint === null
+				|| !event.detail
+				|| event.detail.preview === true
+			) {
+				return
+			}
+			var nothing = event.detail.tokenSet === 'nextcloud'
+			hint.hidden = !nothing
+			updateNow.disabled = nothing
+			if (nothing === true) {
+				updateNow.setAttribute('aria-describedby', hint.id)
+			} else {
+				updateNow.removeAttribute('aria-describedby')
+			}
+		})
+
 		if (updateNow !== null) {
 			updateNow.addEventListener('click', function () {
 				say(status, t('thematiq', 'Updating the Nextcloud theme…'))
-				busy(setFollows(true))
+				// Once: the switch keeps the value the administrator chose.
+				busy(post('/core-theming-apply', {}))
 			})
 		}
 		if (backToStandard !== null) {

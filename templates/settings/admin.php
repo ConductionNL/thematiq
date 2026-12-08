@@ -138,12 +138,21 @@ if ($_['mockUi'] === true) {
 	     URL fragment (#general, #nextcloud, #sets, #layout, #typography, #tokens, #groups, #log).
 	     The panels below belong to the tab whose row lists them (page-header.php). -->
 	<div class="thematiq-tab" id="thematiq-tab-general" data-thematiq-tab="general" role="tabpanel" aria-labelledby="thematiq-tab-button-general">
-	<!-- General's row under the head, as TqTheming draws it. -->
-	<div class="thematiq-tab-actions" id="thematiq-general-actions">
-		<button type="button" id="nldesign-preview-btn" class="thematiq-page-header__action">
-			<span class="thematiq-page-header__icon thematiq-page-header__icon--preview" aria-hidden="true"></span>
-			<?php p($l->t('Preview in my session')); ?>
-		</button>
+	<!-- General's row under the head, as TqTheming draws it: what the page does, then Preview. -->
+	<div class="thematiq-general-row">
+		<p class="thematiq-general-row__lead">
+			<?php
+			// One literal, so the translation tools find the sentence whole.
+			// phpcs:ignore Generic.Files.LineLength.MaxExceeded
+			p($l->t('Nextcloud sets the name, the colour and the logo. On top of that, thematiq lays your organisation\'s house style over the whole workplace: tokens, layout, website and the dark variant.'));
+			?>
+		</p>
+		<div class="thematiq-tab-actions" id="thematiq-general-actions">
+			<button type="button" id="nldesign-preview-btn" class="thematiq-page-header__action">
+				<span class="thematiq-page-header__icon thematiq-page-header__icon--preview" aria-hidden="true"></span>
+				<?php p($l->t('Preview in my session')); ?>
+			</button>
+		</div>
 	</div>
 	<!-- The version card TqTheming draws (first-time-setup REQ-TQFS-012): filled and wired by
 	     js/admin-version-card.js from GET /api/setup/status. -->
@@ -163,7 +172,7 @@ if ($_['mockUi'] === true) {
 					?></span>
 				<?php else: ?>
 					<p class="settings-hint"><?php p($l->t('No environment is set, so no page is marked. Declare it in config.php with:')); ?></p>
-					<code><?php p($_['environmentCommand']); ?></code>
+					<code class="thematiq-code-block"><?php p($_['environmentCommand']); ?></code>
 				<?php endif; ?>
 				<?php // phpcs:enable Squiz.NamingConventions.ValidVariableName.NotCamelCaps ?>
 			</div>
@@ -196,6 +205,9 @@ if ($_['mockUi'] === true) {
 				<?php p($l->t('Help us: suggest an idea')); ?>
 			</a>
 		</div>
+		<p class="settings-hint thematiq-version-card__walkthrough-note" id="thematiq-version-card-walkthrough-note" hidden>
+			<?php p($l->t('Not available: the Thematiq apps menu shows only with the workplace top bar. On the Layout tab, choose "Workplace layout: Light top bar" and "Top bar style: Workplace, with your name and role".')); ?>
+		</p>
 		<p class="settings-hint thematiq-version-card__locked" hidden>
 			<?php p($l->t('The house style of this environment comes from the deployment configuration, so it is set up there.')); ?>
 		</p>
@@ -288,9 +300,9 @@ if ($_['mockUi'] === true) {
 			<!-- Token reference of the selected set (openspec/specs/token-reference/spec.md);
 			     admin.js keeps both links on the selected set. -->
 			<span class="nldesign-token-set-links">
-				<a id="nldesign-token-reference-link" class="nldesign-token-reference-link"
-					target="_blank" rel="noopener noreferrer"><?php p($l->t('Open token set')); ?></a>
-				<a id="nldesign-token-reference-download" class="nldesign-token-reference-link"><?php p($l->t('Download token overview')); ?></a>
+				<a id="nldesign-token-reference-link" class="nldesign-token-reference-link" data-thematiq-icon="open-in-new"
+					target="_blank" rel="noopener noreferrer"><?php p($l->t('Open token set')); ?><span class="hidden-visually"> <?php p($l->t('(opens in a new tab)')); ?></span></a>
+				<a id="nldesign-token-reference-download" class="nldesign-token-reference-link" data-thematiq-icon="download"><?php p($l->t('Download token overview')); ?></a>
 			</span>
 		</div>
 		<p class="thematiq-card__note">
@@ -382,13 +394,17 @@ if ($_['mockUi'] === true) {
 		</p>
 		<p class="settings-hint" id="nldesign-icon-pack-source">
 			<?php if ($_['iconPackSource'] === 'override'): ?>
-				<?php p($l->t('Source: admin override (occ config:app:set nldesign icon_pack)')); ?>
+				<?php p($l->t('Source: set by an administrator with occ config:app:set thematiq icon_pack')); ?>
 			<?php else: ?>
 				<?php p($l->t('Source: the active design system')); ?>
 			<?php endif; ?>
 		</p>
 		<p class="settings-hint">
-			<?php p($l->t('This only switches the icon assets nldesign itself serves through imagePath. It does not replace Nextcloud\'s built-in core icons beyond what the active theme\'s CSS already restyles.')); ?>
+			<?php
+			// One literal, so the translation tools find the sentence whole.
+			// phpcs:ignore Generic.Files.LineLength.MaxExceeded
+			p($l->t('The icon pack is the set of icons that comes with the house style, such as the icons of the Dutch or the French government. Thematiq and the apps that ask it for an icon use this pack. Nextcloud\'s own icons stay as they are, apart from what the house style restyles.'));
+			?>
 		</p>
 	</div>
 
@@ -432,173 +448,6 @@ if ($_['mockUi'] === true) {
 			<?php p($l->t('Discard')); ?>
 		</button>
 	</div>
-
-	<div class="nldesign-preview" id="nldesign-preview">
-		<div class="nldesign-preview-head">
-			<h3><?php p($l->t('Preview')); ?></h3>
-			<div class="nldesign-preview-switch" role="tablist" aria-label="<?php p($l->t('Preview view')); ?>">
-				<button type="button" class="nldesign-preview-switch-btn active" data-view="app" role="tab" id="nldesign-preview-tab-app" aria-selected="true"><?php p($l->t('App')); ?></button>
-				<button type="button" class="nldesign-preview-switch-btn" data-view="login" role="tab" id="nldesign-preview-tab-login" aria-selected="false" tabindex="-1"><?php p($l->t('Login')); ?></button>
-			</div>
-		</div>
-
-		<!-- App-shell preview: it mirrors the REAL Nextcloud shell, because that is
-		     what an admin compares it against.
-		       - the header bar spans the full width and sits on the page
-		         background, with the app menu on the left and the account
-		         glyphs on the right;
-		       - the content CONTAINER is inset from the page background and
-		         clips the navigation and the app content into one rounded
-		         rectangle (Nextcloud's `#content`, `--body-container-radius`);
-		       - navigation entries are full-width pills carrying an icon and a
-		         label, grouped under captions, and the selected one is FILLED
-		         with the primary colour and labelled in its paired text colour
-		         (`--border-radius-pill`, `--color-primary-element`);
-		       - the app sidebar is a real panel with a heading and a close
-		         control, not a second strip of grey lines.
-		     Captions and body text are drawn as bars rather than words on
-		     purpose: the shell is a scale model, and only the roles that carry a
-		     token need to be legible. -->
-		<div class="nldesign-preview-stage" data-view="app">
-			<div class="nl-mini">
-				<div class="nl-mini__navbar">
-					<span class="nl-mini__logo"></span>
-					<span class="nl-mini__navitem nl-mini__navitem--active"></span>
-					<span class="nl-mini__navitem"></span>
-					<span class="nl-mini__navitem"></span>
-					<span class="nl-mini__navspacer"></span>
-					<span class="nl-mini__navglyph"></span>
-					<span class="nl-mini__navglyph"></span>
-					<span class="nl-mini__avatar"><i class="nl-mini__avatar-status"></i></span>
-				</div>
-				<div class="nl-mini__body">
-					<nav class="nl-mini__menu">
-						<span class="nl-mini__caption"></span>
-						<span class="nl-mini__menuitem nl-mini__menuitem--active"><i class="nl-mini__menuicon"></i><?php p($l->t('Dashboard')); ?></span>
-						<span class="nl-mini__menuitem"><i class="nl-mini__menuicon"></i><?php p($l->t('Orders')); ?></span>
-						<span class="nl-mini__menuitem"><i class="nl-mini__menuicon"></i><?php p($l->t('Reports')); ?></span>
-						<span class="nl-mini__caption"></span>
-						<span class="nl-mini__menuitem"><i class="nl-mini__menuicon"></i><?php p($l->t('Settings')); ?></span>
-					</nav>
-					<main class="nl-mini__content">
-						<!-- Breadcrumbs: a link crumb, a hovered one, and the
-						     current one, split by separators. -->
-						<div class="nl-mini__crumbs">
-							<span class="nl-mini__crumb"><?php p($l->t('Home')); ?></span>
-							<span class="nl-mini__crumb-sep">›</span>
-							<span class="nl-mini__crumb nl-mini__crumb--hover"><?php p($l->t('Orders')); ?></span>
-							<span class="nl-mini__crumb-sep">›</span>
-							<span class="nl-mini__crumb nl-mini__crumb--current">2026</span>
-						</div>
-						<div class="nl-mini__widget">
-							<div class="nl-mini__widget-head"><?php p($l->t('Orders')); ?><span class="nl-mini__star" aria-hidden="true">★</span></div>
-							<!-- A table with its header labels, row rules, a zebra
-							     row and a hovered row. -->
-							<table class="nl-mini__table">
-								<thead><tr><th scope="col"><?php p($l->t('Name')); ?></th><th scope="col"><?php p($l->t('Date')); ?></th><th scope="col"><?php p($l->t('Status')); ?></th></tr></thead>
-								<tbody>
-									<tr><td></td><td></td><td><span class="nl-mini__pill nl-mini__pill--primary"></span></td></tr>
-									<tr class="is-zebra"><td></td><td></td><td><span class="nl-mini__pill nl-mini__pill--warning"></span></td></tr>
-									<tr class="is-hover"><td></td><td></td><td><span class="nl-mini__pill nl-mini__pill--info"></span></td></tr>
-								</tbody>
-							</table>
-							<!-- A form row: a text field, a checked checkbox and a
-							     progress bar. -->
-							<div class="nl-mini__form">
-								<span class="nl-mini__input"><span class="nl-mini__input-text"></span></span>
-								<span class="nl-mini__check"></span>
-								<span class="nl-mini__progress"><i class="nl-mini__progress-fill"></i></span>
-							</div>
-						</div>
-					</main>
-					<aside class="nl-mini__sidebar">
-						<div class="nl-mini__sidebar-head"><?php p($l->t('Details')); ?><span class="nl-mini__sidebar-close"></span></div>
-						<!-- The tab strip: its rule is the sidebar's divider, the
-						     open tab's underline its active colour. -->
-						<span class="nl-mini__sidebar-tabs"><span class="nl-mini__sidebar-tab nl-mini__sidebar-tab--active"></span><span class="nl-mini__sidebar-tab"></span></span>
-						<span class="nl-mini__line"></span>
-						<span class="nl-mini__line nl-mini__line--short"></span>
-						<span class="nl-mini__line"></span>
-					</aside>
-				</div>
-				<div class="nl-mini__modal-overlay">
-					<div class="nl-mini__modal">
-						<div class="nl-mini__modal-head"><?php p($l->t('Dialog')); ?><span class="nl-mini__counter">12</span></div>
-						<div class="nl-mini__modal-body">
-							<!-- Typography: a heading, body text with a link, then the
-							     muted and status texts, each painted from its own token
-							     (css/admin.css). Plain elements on purpose: a real h3 or
-							     p takes the design system's full-page font sizes. -->
-							<div class="nl-mini__type">
-								<div class="nl-mini__type-heading"><?php p($l->t('Heading')); ?></div>
-								<div class="nl-mini__type-paragraph"><?php p($l->t('Body text of a page, with')); ?> <a href="#" class="nl-mini__type-link"><?php p($l->t('a link')); ?></a>.</div>
-								<div class="nl-mini__type-row">
-									<span class="nl-mini__type-muted"><?php p($l->t('Muted')); ?></span>
-									<span class="nl-mini__type-light"><?php p($l->t('Light')); ?></span>
-									<span class="nl-mini__type-lighter"><?php p($l->t('Lighter')); ?></span>
-								</div>
-								<div class="nl-mini__type-row">
-									<span class="nl-mini__type-error"><?php p($l->t('Error')); ?></span>
-									<span class="nl-mini__type-warning"><?php p($l->t('Warning')); ?></span>
-									<span class="nl-mini__type-success"><?php p($l->t('Success')); ?></span>
-								</div>
-							</div>
-							<!-- One note card of each type, each painted from its own
-							     note card tokens. -->
-							<div class="nl-mini__notes">
-								<span class="nl-mini__note nl-mini__note--info"><i class="nl-mini__note-icon"></i><span class="nl-mini__note-text"></span></span>
-								<span class="nl-mini__note nl-mini__note--warning"><i class="nl-mini__note-icon"></i><span class="nl-mini__note-text"></span></span>
-								<span class="nl-mini__note nl-mini__note--error"><i class="nl-mini__note-icon"></i><span class="nl-mini__note-text"></span></span>
-								<span class="nl-mini__note nl-mini__note--success"><i class="nl-mini__note-icon"></i><span class="nl-mini__note-text"></span></span>
-							</div>
-						</div>
-						<div class="nl-mini__modal-actions">
-							<!-- The five NcButton variants, each painted from its own
-							     component tokens (css/admin.css), so the dialog is a
-							     small overview of every button an admin can theme. -->
-							<button type="button" class="nl-btn nl-btn--primary"><?php p($l->t('Primary')); ?></button>
-							<button type="button" class="nl-btn nl-btn--secondary"><?php p($l->t('Secondary')); ?></button>
-							<button type="button" class="nl-btn nl-btn--tertiary"><?php p($l->t('Tertiary')); ?></button>
-							<button type="button" class="nl-btn nl-btn--error"><?php p($l->t('Danger')); ?></button>
-							<button type="button" class="nl-btn nl-btn--success"><?php p($l->t('Success')); ?></button>
-						</div>
-					</div>
-				</div>
-				<!-- Toasts, one of each type, above the dialog as Nextcloud
-				     shows them. -->
-				<div class="nl-mini__toasts" aria-hidden="true">
-					<span class="nl-mini__toast nl-mini__toast--success"><span class="nl-mini__toast-text"></span></span>
-					<span class="nl-mini__toast nl-mini__toast--error"><span class="nl-mini__toast-text"></span></span>
-					<span class="nl-mini__toast nl-mini__toast--warning"><span class="nl-mini__toast-text"></span></span>
-					<span class="nl-mini__toast nl-mini__toast--info"><span class="nl-mini__toast-text"></span></span>
-				</div>
-			</div>
-		</div>
-
-		<!-- Login-page preview -->
-		<div class="nldesign-preview-stage" data-view="login" hidden>
-			<div class="nl-login">
-				<div class="nl-login__logo"></div>
-				<div class="nl-login__card">
-					<span class="nl-login__field"><span class="nl-login__placeholder"></span></span>
-					<span class="nl-login__field"><span class="nl-login__placeholder"></span></span>
-					<button type="button" class="nl-btn nl-btn--primary nl-login__submit"><?php p($l->t('Log in')); ?></button>
-				</div>
-				<div class="nl-login__slogan"><?php p($l->t('A safe home for all your data')); ?></div>
-			</div>
-		</div>
-	</div>
-
-	<!-- Token Editor Panel — mounted by admin.js -->
-	<div id="nldesign-token-editor" style="margin-top:2em">
-		<p class="settings-hint"><?php p($l->t('Loading token editor…')); ?></p>
-	</div>
-
-	<p class="nldesign-info">
-		<a href="https://nldesignsystem.nl/" target="_blank" rel="noopener noreferrer">
-			<?php p($l->t('Learn more about NL Design System')); ?> ↗
-		</a>
-	</p>
 	</div>
 
 	<!-- Name, colour and logo (#nextcloud), as TqAdminNameColourLogo draws it: thematiq's cards over
@@ -633,12 +482,14 @@ if ($_['mockUi'] === true) {
 		$imageFact = $l->t('An uploaded image');
 	}
 	$faviconFact = $core['faviconMime'] !== '' ? $l->t('An uploaded favicon') : $l->t('From the logo, 32 and 180 px');
+	// The labels are those of Nextcloud's own form below; an empty value shows what Nextcloud uses then.
+	$coreDefaults = $_['coreDefaults'];
 	$linkFields = [
-		['name', 'text', $l->t('Name'), $l->t('In the title of every page and in email'), ''],
-		['url', 'url', $l->t('Weblink'), $l->t('Where the logo goes on the login page'), 'https://nextcloud.com'],
-		['slogan', 'text', $l->t('Slogan'), $l->t('Thematiq hides it on the login page'), ''],
-		['privacyUrl', 'url', $l->t('Link to privacy statement'), $l->t('At the bottom of the login page'), ''],
-		['imprintUrl', 'url', $l->t('Link to the imprint'), $l->t('At the bottom of the sign-in page, next to the privacy statement'), ''],
+		['name', 'text', $l->t('Name'), $l->t('In the title of every page and in email'), $coreDefaults['name']],
+		['url', 'url', $l->t('Web link'), $l->t('Where the logo goes on the login page'), $coreDefaults['url']],
+		['slogan', 'text', $l->t('Slogan'), $l->t('Thematiq hides it on the login page'), $coreDefaults['slogan']],
+		['privacyUrl', 'url', $l->t('Privacy policy link'), $l->t('At the bottom of the login page'), ''],
+		['imprintUrl', 'url', $l->t('Legal notice link'), $l->t('At the bottom of the login page, next to the privacy policy link'), ''],
 	];
 	?>
 	<div class="thematiq-core-cards" id="thematiq-core-cards" data-thematiq-core-cards hidden>
@@ -654,6 +505,8 @@ if ($_['mockUi'] === true) {
 							placeholder="<?php p($placeholder); ?>" maxlength="<?php p($key === 'name' ? '250' : '500'); ?>"
 							aria-describedby="thematiq-core-<?php p($key); ?>-hint">
 						<span class="thematiq-core-links__hint" id="thematiq-core-<?php p($key); ?>-hint"><?php p($hint); ?></span>
+						<!-- Nextcloud's message when it refuses the value; js/admin-core-theming-cards.js fills it. -->
+						<span class="thematiq-core-links__error" id="thematiq-core-<?php p($key); ?>-error" hidden></span>
 					</div>
 				<?php endforeach; ?>
 				<div class="thematiq-core-card__actions">
@@ -666,7 +519,7 @@ if ($_['mockUi'] === true) {
 		<section class="thematiq-card thematiq-core-card" id="thematiq-core-images" aria-labelledby="thematiq-core-images-title">
 			<h2 id="thematiq-core-images-title" class="thematiq-card__title"><?php p($l->t('Colours and images')); ?></h2>
 			<p class="thematiq-core-card__desc"><?php
-				p(str_replace('{set}', $_['activeSetName'], $l->t('Thematiq sets these four from the active token set, now {set}. Turn the switch off to choose them yourself.')));
+				p(str_replace('{set}', $_['activeSetName'], $l->t('Thematiq sets these from the active token set, now {set}. Turn the switch off to choose them yourself.')));
 			?></p>
 			<!-- The same setting as the switch on General; js/admin-core-theming-cards.js keeps the two in step. -->
 			<label class="thematiq-core-switch" for="thematiq-core-follows-mirror">
@@ -695,10 +548,16 @@ if ($_['mockUi'] === true) {
 			<p class="thematiq-core-card__note"><?php
 				p($l->t('While the switch is on, Nextcloud\'s fields are locked. A colour you choose here loses to the set on the next change.'));
 			?></p>
+			<?php // The stock set has no theme of its own to hand Nextcloud; js/admin-core-theming-cards.js follows a change of set.
+			$nothingToUpdate = ($_['currentTokenSet'] === \OCA\Thematiq\Service\ActiveTokenSetService::DEFAULT_SET); ?>
 			<div class="thematiq-core-card__buttons">
-				<button type="button" class="button" id="thematiq-core-update-now"><?php p($l->t('Update the Nextcloud theme now')); ?></button>
+				<button type="button" class="button" id="thematiq-core-update-now"
+					<?php if ($nothingToUpdate === true): ?>disabled aria-describedby="thematiq-core-update-now-hint"<?php endif; ?>><?php p($l->t('Update the Nextcloud theme now')); ?></button>
 				<button type="button" class="button" id="thematiq-core-back-to-standard"><?php p($l->t('Back to standard Nextcloud')); ?></button>
 			</div>
+			<p class="settings-hint thematiq-core-card__hint" id="thematiq-core-update-now-hint" <?php if ($nothingToUpdate === false): ?>hidden<?php endif; ?>><?php
+				p($l->t('Nothing to update: the active token set is Nextcloud\'s own.'));
+			?></p>
 			<p class="settings-hint" id="thematiq-core-images-status" role="status" aria-live="polite"></p>
 		</section>
 
@@ -781,7 +640,7 @@ if ($_['mockUi'] === true) {
 					</option>
 				</select>
 				<p class="settings-hint">
-					<?php p($l->t('The light layout paints the top bar in the main background, with its text color. A theme can turn it on by itself. Your choice here always wins.')); ?>
+					<?php p($l->t('The light layout paints the top bar in the main background, with its text colour. A theme can turn it on by itself. Your choice here always wins.')); ?>
 				</p>
 			</div>
 
@@ -801,7 +660,7 @@ if ($_['mockUi'] === true) {
 					</option>
 				</select>
 				<p class="settings-hint">
-					<?php p($l->t('Three colors along the bottom edge of the top bar. The theme sets the colors and their ratio.')); ?>
+					<?php p($l->t('Three colours along the bottom edge of the top bar. The theme sets the colours and their ratio.')); ?>
 				</p>
 			</div>
 
@@ -888,7 +747,7 @@ if ($_['mockUi'] === true) {
 					</option>
 				</select>
 				<p class="settings-hint">
-					<?php p($l->t('The soft style draws the entry you are on as a light tint of the accent color, with the accent as its label. A theme without an accent uses its primary color.')); ?>
+					<?php p($l->t('The soft style draws the entry you are on as a light tint of the accent colour, with the accent as its label. A theme without an accent uses its primary colour.')); ?>
 				</p>
 			</div>
 
@@ -977,10 +836,10 @@ if ($_['mockUi'] === true) {
 					   class="checkbox"
 					   <?php if ($_['primaryDrivesComponents'] === true): ?>checked<?php endif; ?>>
 				<label for="nldesign-primary-drives-components">
-					<?php p($l->t('Let the primary color drive every component')); ?>
+					<?php p($l->t('Let the primary colour drive every component')); ?>
 				</label>
 				<p class="settings-hint">
-					<?php p($l->t('While this is on, the brand primary overrules any color set on an individual component, and those controls are locked. Switching it off gives each component its own color back.')); ?>
+					<?php p($l->t('While this is on, the brand primary overrules any colour set on an individual component, and those controls are locked. Switching it off gives each component its own colour back.')); ?>
 				</p>
 			</div>
 			<!-- Hide Slogan/Payoff Option -->
@@ -989,10 +848,14 @@ if ($_['mockUi'] === true) {
 					   name="nldesign-hide-slogan"
 					   id="nldesign-hide-slogan"
 					   class="checkbox"
+					   aria-describedby="nldesign-hide-slogan-help"
 					   <?php if ($_['hideSlogan'] === true): ?>checked<?php endif; ?>>
 				<label for="nldesign-hide-slogan">
-					<?php p($l->t('Hide Nextcloud slogan/payoff on login page')); ?>
+					<?php p($l->t('Hide the Nextcloud slogan on the login page')); ?>
 				</label>
+				<p class="settings-hint" id="nldesign-hide-slogan-help">
+					<?php p($l->t('The slogan line at the foot of the login page. Off: the login page shows it.')); ?>
+				</p>
 			</div>
 
 			<!-- Show titles in the top bar (apps-menu-show-titles REQ-TQMT-005, board TqLayout): the
@@ -1052,7 +915,7 @@ if ($_['mockUi'] === true) {
 					<tbody></tbody>
 				</table>
 				<div class="thematiq-typography__foot">
-					<a class="thematiq-lettering__link" target="_blank" rel="noopener noreferrer"><?php p($l->t('In the token set')); ?></a>
+					<a class="thematiq-lettering__link" target="_blank" rel="noopener noreferrer"><?php p($l->t('In the token set')); ?><span class="thematiq-page-header__icon thematiq-page-header__icon--external" aria-hidden="true"></span><span class="hidden-visually"> <?php p($l->t('(opens in a new tab)')); ?></span></a>
 				</div>
 			</section>
 			<!-- Typefaces: the faces in use, the uploaded fonts and the library, with the ways in to the Fonts panel (#fonts). -->
@@ -1162,7 +1025,7 @@ if ($_['mockUi'] === true) {
 					</div>
 				</section>
 				<section class="thematiq-card thematiq-panel__card">
-					<h2 class="thematiq-panel__card-title"><?php p($l->t('Brand stripe and sign-in page')); ?></h2>
+					<h2 class="thematiq-panel__card-title"><?php p($l->t('Brand stripe and login page')); ?></h2>
 					<div data-thematiq-slot="thematiq-brand-stripe"></div>
 					<div data-thematiq-slot="thematiq-brand-stripe-placement"></div>
 					<div data-thematiq-slot="thematiq-login-watermark"></div>
@@ -1200,7 +1063,7 @@ if ($_['mockUi'] === true) {
 						</div>
 						<div class="thematiq-panel__fact-value">
 							<span class="thematiq-layout-panel__website"></span>
-							<a class="thematiq-layout-panel__website-link" target="_blank" rel="noopener noreferrer"><?php p($l->t('In the token set')); ?></a>
+							<a class="thematiq-layout-panel__website-link" target="_blank" rel="noopener noreferrer"><?php p($l->t('In the token set')); ?><span class="thematiq-page-header__icon thematiq-page-header__icon--external" aria-hidden="true"></span><span class="hidden-visually"> <?php p($l->t('(opens in a new tab)')); ?></span></a>
 						</div>
 					</div>
 					<div class="thematiq-panel__fact">
@@ -1348,11 +1211,172 @@ if ($_['mockUi'] === true) {
 	</section>
 
 	<!-- Components and tokens (TqComponents), a panel of this page at #components (design.md);
-	     #components/own opens it on Your components (TqOwnComponent). js/admin-components-panel.js
-	     lends it the component selector, the preview and the token editor of the overview. -->
+	     #components/own opens it on Your components (TqOwnComponent). The token editor and the preview
+	     live here only; js/playground.js builds the component selector in front of the preview. -->
 	<section class="thematiq-panel thematiq-components-panel" id="thematiq-panel-components" data-thematiq-panel="components" aria-labelledby="thematiq-page-title" hidden>
 		<div class="thematiq-components-panel__columns">
-			<div class="thematiq-components-panel__instrument"></div>
+			<div class="thematiq-components-panel__instrument">
+				<div class="nldesign-preview" id="nldesign-preview">
+					<div class="nldesign-preview-head">
+						<h3><?php p($l->t('Preview')); ?></h3>
+						<div class="nldesign-preview-switch" role="tablist" aria-label="<?php p($l->t('Preview view')); ?>">
+							<button type="button" class="nldesign-preview-switch-btn active" data-view="app" role="tab" id="nldesign-preview-tab-app" aria-selected="true"><?php p($l->t('App')); ?></button>
+							<button type="button" class="nldesign-preview-switch-btn" data-view="login" role="tab" id="nldesign-preview-tab-login" aria-selected="false" tabindex="-1"><?php p($l->t('Login')); ?></button>
+						</div>
+					</div>
+
+					<!-- App-shell preview: it mirrors the REAL Nextcloud shell, because that is
+					     what an admin compares it against.
+					       - the header bar spans the full width and sits on the page
+					         background, with the app menu on the left and the account
+					         glyphs on the right;
+					       - the content CONTAINER is inset from the page background and
+					         clips the navigation and the app content into one rounded
+					         rectangle (Nextcloud's `#content`, `--body-container-radius`);
+					       - navigation entries are full-width pills carrying an icon and a
+					         label, grouped under captions, and the selected one is FILLED
+					         with the primary colour and labelled in its paired text colour
+					         (`--border-radius-pill`, `--color-primary-element`);
+					       - the app sidebar is a real panel with a heading and a close
+					         control, not a second strip of grey lines.
+					     Captions and body text are drawn as bars rather than words on
+					     purpose: the shell is a scale model, and only the roles that carry a
+					     token need to be legible. -->
+					<div class="nldesign-preview-stage" data-view="app">
+						<div class="nl-mini">
+							<div class="nl-mini__navbar">
+								<span class="nl-mini__logo"></span>
+								<span class="nl-mini__navitem nl-mini__navitem--active"></span>
+								<span class="nl-mini__navitem"></span>
+								<span class="nl-mini__navitem"></span>
+								<span class="nl-mini__navspacer"></span>
+								<span class="nl-mini__navglyph"></span>
+								<span class="nl-mini__navglyph"></span>
+								<span class="nl-mini__avatar"><i class="nl-mini__avatar-status"></i></span>
+							</div>
+							<div class="nl-mini__body">
+								<nav class="nl-mini__menu">
+									<span class="nl-mini__caption"></span>
+									<span class="nl-mini__menuitem nl-mini__menuitem--active"><i class="nl-mini__menuicon"></i><?php p($l->t('Dashboard')); ?></span>
+									<span class="nl-mini__menuitem"><i class="nl-mini__menuicon"></i><?php p($l->t('Orders')); ?></span>
+									<span class="nl-mini__menuitem"><i class="nl-mini__menuicon"></i><?php p($l->t('Reports')); ?></span>
+									<span class="nl-mini__caption"></span>
+									<span class="nl-mini__menuitem"><i class="nl-mini__menuicon"></i><?php p($l->t('Settings')); ?></span>
+								</nav>
+								<main class="nl-mini__content">
+									<!-- Breadcrumbs: a link crumb, a hovered one, and the
+									     current one, split by separators. -->
+									<div class="nl-mini__crumbs">
+										<span class="nl-mini__crumb"><?php p($l->t('Home')); ?></span>
+										<span class="nl-mini__crumb-sep">›</span>
+										<span class="nl-mini__crumb nl-mini__crumb--hover"><?php p($l->t('Orders')); ?></span>
+										<span class="nl-mini__crumb-sep">›</span>
+										<span class="nl-mini__crumb nl-mini__crumb--current">2026</span>
+									</div>
+									<div class="nl-mini__widget">
+										<div class="nl-mini__widget-head"><?php p($l->t('Orders')); ?><span class="nl-mini__star" aria-hidden="true">★</span></div>
+										<!-- A table with its header labels, row rules, a zebra
+										     row and a hovered row. -->
+										<table class="nl-mini__table">
+											<thead><tr><th scope="col"><?php p($l->t('Name')); ?></th><th scope="col"><?php p($l->t('Date')); ?></th><th scope="col"><?php p($l->t('Status')); ?></th></tr></thead>
+											<tbody>
+												<tr><td></td><td></td><td><span class="nl-mini__pill nl-mini__pill--primary"></span></td></tr>
+												<tr class="is-zebra"><td></td><td></td><td><span class="nl-mini__pill nl-mini__pill--warning"></span></td></tr>
+												<tr class="is-hover"><td></td><td></td><td><span class="nl-mini__pill nl-mini__pill--info"></span></td></tr>
+											</tbody>
+										</table>
+										<!-- A form row: a text field, a checked checkbox and a
+										     progress bar. -->
+										<div class="nl-mini__form">
+											<span class="nl-mini__input"><span class="nl-mini__input-text"></span></span>
+											<span class="nl-mini__check"></span>
+											<span class="nl-mini__progress"><i class="nl-mini__progress-fill"></i></span>
+										</div>
+									</div>
+								</main>
+								<aside class="nl-mini__sidebar">
+									<div class="nl-mini__sidebar-head"><?php p($l->t('Details')); ?><span class="nl-mini__sidebar-close"></span></div>
+									<!-- The tab strip: its rule is the sidebar's divider, the
+									     open tab's underline its active colour. -->
+									<span class="nl-mini__sidebar-tabs"><span class="nl-mini__sidebar-tab nl-mini__sidebar-tab--active"></span><span class="nl-mini__sidebar-tab"></span></span>
+									<span class="nl-mini__line"></span>
+									<span class="nl-mini__line nl-mini__line--short"></span>
+									<span class="nl-mini__line"></span>
+								</aside>
+							</div>
+							<div class="nl-mini__modal-overlay">
+								<div class="nl-mini__modal">
+									<div class="nl-mini__modal-head"><?php p($l->t('Dialog')); ?><span class="nl-mini__counter">12</span></div>
+									<div class="nl-mini__modal-body">
+										<!-- Typography: a heading, body text with a link, then the
+										     muted and status texts, each painted from its own token
+										     (css/admin.css). Plain elements on purpose: a real h3 or
+										     p takes the design system's full-page font sizes. -->
+										<div class="nl-mini__type">
+											<div class="nl-mini__type-heading"><?php p($l->t('Heading')); ?></div>
+											<div class="nl-mini__type-paragraph"><?php p($l->t('Body text of a page, with')); ?> <a href="#" class="nl-mini__type-link"><?php p($l->t('a link')); ?></a>.</div>
+											<div class="nl-mini__type-row">
+												<span class="nl-mini__type-muted"><?php p($l->t('Muted')); ?></span>
+												<span class="nl-mini__type-light"><?php p($l->t('Light')); ?></span>
+												<span class="nl-mini__type-lighter"><?php p($l->t('Lighter')); ?></span>
+											</div>
+											<div class="nl-mini__type-row">
+												<span class="nl-mini__type-error"><?php p($l->t('Error')); ?></span>
+												<span class="nl-mini__type-warning"><?php p($l->t('Warning')); ?></span>
+												<span class="nl-mini__type-success"><?php p($l->t('Success')); ?></span>
+											</div>
+										</div>
+										<!-- One note card of each type, each painted from its own
+										     note card tokens. -->
+										<div class="nl-mini__notes">
+											<span class="nl-mini__note nl-mini__note--info"><i class="nl-mini__note-icon"></i><span class="nl-mini__note-text"></span></span>
+											<span class="nl-mini__note nl-mini__note--warning"><i class="nl-mini__note-icon"></i><span class="nl-mini__note-text"></span></span>
+											<span class="nl-mini__note nl-mini__note--error"><i class="nl-mini__note-icon"></i><span class="nl-mini__note-text"></span></span>
+											<span class="nl-mini__note nl-mini__note--success"><i class="nl-mini__note-icon"></i><span class="nl-mini__note-text"></span></span>
+										</div>
+									</div>
+									<div class="nl-mini__modal-actions">
+										<!-- The five NcButton variants, each painted from its own
+										     component tokens (css/admin.css), so the dialog is a
+										     small overview of every button an admin can theme. -->
+										<button type="button" class="nl-btn nl-btn--primary"><?php p($l->t('Primary')); ?></button>
+										<button type="button" class="nl-btn nl-btn--secondary"><?php p($l->t('Secondary')); ?></button>
+										<button type="button" class="nl-btn nl-btn--tertiary"><?php p($l->t('Tertiary')); ?></button>
+										<button type="button" class="nl-btn nl-btn--error"><?php p($l->t('Danger')); ?></button>
+										<button type="button" class="nl-btn nl-btn--success"><?php p($l->t('Success')); ?></button>
+									</div>
+								</div>
+							</div>
+							<!-- Toasts, one of each type, above the dialog as Nextcloud
+							     shows them. -->
+							<div class="nl-mini__toasts" aria-hidden="true">
+								<span class="nl-mini__toast nl-mini__toast--success"><span class="nl-mini__toast-text"></span></span>
+								<span class="nl-mini__toast nl-mini__toast--error"><span class="nl-mini__toast-text"></span></span>
+								<span class="nl-mini__toast nl-mini__toast--warning"><span class="nl-mini__toast-text"></span></span>
+								<span class="nl-mini__toast nl-mini__toast--info"><span class="nl-mini__toast-text"></span></span>
+							</div>
+						</div>
+					</div>
+
+					<!-- Login-page preview -->
+					<div class="nldesign-preview-stage" data-view="login" hidden>
+						<div class="nl-login">
+							<div class="nl-login__logo"></div>
+							<div class="nl-login__card">
+								<span class="nl-login__field"><span class="nl-login__placeholder"></span></span>
+								<span class="nl-login__field"><span class="nl-login__placeholder"></span></span>
+								<button type="button" class="nl-btn nl-btn--primary nl-login__submit"><?php p($l->t('Log in')); ?></button>
+							</div>
+							<div class="nl-login__slogan"><?php p($l->t('A safe home for all your data')); ?></div>
+						</div>
+					</div>
+				</div>
+
+				<!-- Token Editor Panel — mounted by admin.js -->
+				<div id="nldesign-token-editor">
+					<p class="settings-hint"><?php p($l->t('Loading token editor…')); ?></p>
+				</div>
+			</div>
 			<!-- The ways in to Own tokens and Custom CSS, as TqComponents draws them. -->
 			<aside class="thematiq-components-panel__aside" aria-label="<?php p($l->t('Also on this tab')); ?>">
 				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card thematiq-panel__entry" aria-labelledby="thematiq-components-own-tokens-title">
@@ -1370,7 +1394,7 @@ if ($_['mockUi'] === true) {
 	</section>
 
 	<!-- Motion tokens (TqMotion), a panel of this page at #motion (design.md): js/admin-motion-panel.js
-	     lends it the overview's token editor, which shows only its motion rows here, and plays
+	     lends it the token editor of Components and tokens, which shows only its motion rows here, and plays
 	     the preview with their values. -->
 	<section class="thematiq-panel thematiq-motion-panel" data-thematiq-panel="motion" aria-labelledby="thematiq-page-title" hidden>
 		<div class="thematiq-panel__columns">
@@ -1507,8 +1531,8 @@ if ($_['mockUi'] === true) {
 			</section>
 			<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-log-occ-title">
 				<h2 id="thematiq-log-occ-title" class="thematiq-panel__card-title"><?php p($l->t('Also via occ')); ?></h2>
-				<code class="thematiq-log-panel__code">occ thematiq:config:versions</code>
-				<code class="thematiq-log-panel__code">occ thematiq:config:restore &lt;id&gt; --dry-run</code>
+				<code class="thematiq-code-block">occ thematiq:config:versions</code>
+				<code class="thematiq-code-block">occ thematiq:config:restore &lt;id&gt; --dry-run</code>
 			</section>
 			<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-log-kinds-title">
 				<h2 id="thematiq-log-kinds-title" class="thematiq-panel__card-title"><?php p($l->t('What goes in the log')); ?></h2>
@@ -1636,7 +1660,7 @@ if ($_['mockUi'] === true) {
 			</section>
 			<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-contrast-occ-title">
 				<h2 id="thematiq-contrast-occ-title" class="thematiq-panel__card-title"><?php p($l->t('Also via occ')); ?></h2>
-				<code class="thematiq-log-panel__code">occ thematiq:compliance-report</code>
+				<code class="thematiq-code-block">occ thematiq:compliance-report</code>
 				<p class="thematiq-panel__fact-hint"><?php p($l->t('Gives the same report, for example for an accessibility statement you update with every release.')); ?></p>
 			</section>
 		</div>
@@ -1677,9 +1701,9 @@ if ($_['mockUi'] === true) {
 			<aside class="thematiq-panel__aside" aria-label="<?php p($l->t('Explanation')); ?>">
 				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-bundle-occ-title">
 					<h2 id="thematiq-bundle-occ-title" class="thematiq-panel__card-title"><?php p($l->t('Also via occ')); ?></h2>
-					<code class="thematiq-log-panel__code">occ thematiq:config:export &lt;file&gt;</code>
-					<code class="thematiq-log-panel__code">occ thematiq:config:import &lt;file&gt;</code>
-					<code class="thematiq-log-panel__code">occ thematiq:config:apply</code>
+					<code class="thematiq-code-block">occ thematiq:config:export &lt;file&gt;</code>
+					<code class="thematiq-code-block">occ thematiq:config:import &lt;file&gt;</code>
+					<code class="thematiq-code-block">occ thematiq:config:apply</code>
 					<p class="thematiq-panel__fact-hint"><?php p($l->t('Handy in a deployment script. An import checks everything first and then applies everything at once, or nothing.')); ?></p>
 				</section>
 				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-bundle-log-title">
@@ -1849,7 +1873,8 @@ if ($_['mockUi'] === true) {
 					<h2 id="thematiq-switches-active-title" class="thematiq-panel__card-title"><?php p($l->t('Now active')); ?></h2>
 					<span class="thematiq-switches-panel__active"></span>
 					<p class="thematiq-panel__fact-hint" id="nldesign-scheduled-status" aria-live="polite"></p>
-					<a href="#" class="thematiq-bundle-panel__link"><?php p($l->t('To the active token set')); ?></a>
+					<!-- js/admin-switches-panel.js keeps it on the set active now. -->
+					<a href="#set/<?php p(rawurlencode((string)$_['currentTokenSet'])); ?>" class="thematiq-bundle-panel__link thematiq-switches-panel__to-active"><?php p($l->t('To the active token set')); ?></a>
 				</section>
 				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-switches-log-title">
 					<h2 id="thematiq-switches-log-title" class="thematiq-panel__card-title"><?php p($l->t('In the log')); ?></h2>
@@ -2021,7 +2046,7 @@ if ($_['mockUi'] === true) {
 									<label for="nldesign-brand-action-enabled"><?php p($l->t('Main button colour')); ?> <span class="thematiq-switches-panel__optional"><?php p($l->t('(optional)')); ?></span></label>
 									<input type="color" id="nldesign-brand-action" class="nldesign-brand-colour" value="#1f883d" disabled
 										   aria-label="<?php p($l->t('Main button colour')); ?>" aria-describedby="thematiq-own-sets-action-hint">
-									<span id="thematiq-own-sets-action-hint" class="thematiq-panel__fact-hint"><?php p($l->t('Off: the main button takes the primary colour. On: it becomes --nldesign-color-action.')); ?></span>
+									<span id="thematiq-own-sets-action-hint" class="thematiq-panel__fact-hint"><?php p($l->t('Off: the main button takes the primary colour. On: it takes the colour you choose here.')); ?></span>
 								</div>
 								<div class="nldesign-field">
 									<!-- No `for`: a label for the button would replace its name with
@@ -2174,7 +2199,8 @@ if ($_['mockUi'] === true) {
 						<div><span><?php p($l->t('Linked groups')); ?></span><strong class="thematiq-groups-panel__linked"></strong></div>
 						<div><span><?php p($l->t('Delegated')); ?></span><strong class="thematiq-groups-panel__delegated-count"></strong></div>
 					</div>
-					<a href="#" class="thematiq-bundle-panel__link"><?php p($l->t('Change default token set')); ?></a>
+					<!-- The default token set is the one picked under Active token set on General. -->
+					<a href="#general" class="thematiq-bundle-panel__link"><?php p($l->t('Change default token set')); ?></a>
 				</section>
 				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-groups-subadmin-title">
 					<h2 id="thematiq-groups-subadmin-title" class="thematiq-panel__card-title"><?php p($l->t('What a sub-admin sees')); ?></h2>
@@ -2440,8 +2466,8 @@ if ($_['mockUi'] === true) {
 				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-email-readonly-title">
 					<h2 id="thematiq-email-readonly-title" class="thematiq-panel__card-title"><?php p($l->t('If config.php is read-only')); ?></h2>
 					<p class="thematiq-panel__fact-hint"><?php p($l->t('Then thematiq cannot enable the template itself. Run one of these commands yourself:')); ?></p>
-					<code class="thematiq-log-panel__code" id="nldesign-email-occ-enable"><?php p($_['occEnableCommand']); ?></code>
-					<code class="thematiq-log-panel__code" id="nldesign-email-occ-disable"><?php p($_['occDisableCommand']); ?></code>
+					<code class="thematiq-code-block" id="nldesign-email-occ-enable" tabindex="0" role="region" aria-label="<?php p($l->t('occ command to enable the email template')); ?>"><?php p($_['occEnableCommand']); ?></code>
+					<code class="thematiq-code-block" id="nldesign-email-occ-disable" tabindex="0" role="region" aria-label="<?php p($l->t('occ command to disable the email template')); ?>"><?php p($_['occDisableCommand']); ?></code>
 				</section>
 			</aside>
 		</div>
@@ -2480,13 +2506,21 @@ if ($_['mockUi'] === true) {
 						</div>
 					<?php endif; ?>
 					<p class="thematiq-groups-panel__text"><?php p($l->t('The environment belongs to the server, not to the database. That is why it sits in config.php and you can only read it here. A database copied from production to test thus keeps the label test.')); ?></p>
-					<h3 class="thematiq-brands-panel__subtitle"><?php p($l->t('If no environment is set')); ?></h3>
+					<?php if ($_['environment'] !== ''): ?>
+						<h3 class="thematiq-brands-panel__subtitle"><?php p($l->t('Change the environment')); ?></h3>
+					<?php else: ?>
+						<h3 class="thematiq-brands-panel__subtitle"><?php p($l->t('If no environment is set')); ?></h3>
+					<?php endif; ?>
 					<div class="thematiq-environment-panel__box">
-						<p class="thematiq-groups-panel__text"><?php p($l->t('No environment is set, so no page is marked. Set the environment in config.php with:')); ?></p>
-						<code class="thematiq-log-panel__code"><?php p($_['environmentCommand']); ?></code>
+						<?php if ($_['environment'] !== ''): ?>
+							<p class="thematiq-groups-panel__text"><?php p($l->t('To change the environment, set it in config.php with:')); ?></p>
+						<?php else: ?>
+							<p class="thematiq-groups-panel__text"><?php p($l->t('No environment is set, so no page is marked. Set the environment in config.php with:')); ?></p>
+						<?php endif; ?>
+						<code class="thematiq-code-block"><?php p($_['environmentCommand']); ?></code>
 					</div>
 					<p class="thematiq-groups-panel__text"><?php p($l->t('Or directly in config.php, for example from your Helm values or deployment scripts:')); ?></p>
-					<code class="thematiq-log-panel__code thematiq-environment-panel__code">'thematiq.environment' =&gt; 'acceptance',</code>
+					<code class="thematiq-code-block">'thematiq.environment' =&gt; 'acceptance',</code>
 				</section>
 				<section class="thematiq-card thematiq-panel__card thematiq-fonts-panel__card" aria-labelledby="thematiq-environment-looks-title">
 					<div class="thematiq-css-panel__head">
@@ -2516,8 +2550,9 @@ if ($_['mockUi'] === true) {
 								<figcaption><strong><?php p($l->t('Acceptance environment')); ?></strong><span><?php p(str_replace('{prefix}', $l->t('[Acceptance]'), $l->t('Tab: {prefix} Cases - Dossiq'))); ?></span></figcaption>
 							</figure>
 					</div>
+					<!-- A fixed reference of five rows: its headers get no sort or filter (REQ-ASET-104). -->
 					<div class="nldesign-audit-scroll" tabindex="0" role="region" aria-label="<?php p($l->t('What the marker looks like')); ?>">
-						<table data-column-controls class="nldesign-audit-table thematiq-environment-panel__table">
+						<table class="nldesign-audit-table thematiq-environment-panel__table">
 							<thead><tr><th scope="col"><?php p($l->t('Value in config.php')); ?></th><th scope="col"><?php p($l->t('Marker')); ?></th><th scope="col"><?php p($l->t('Tab title starts with')); ?></th></tr></thead>
 							<tbody>
 								<tr><td><code>development</code></td><td><span class="thematiq-environment-panel__pill thematiq-env-marker--development"><?php p($l->t('Development environment')); ?></span></td><td><?php p($l->t('[Development]')); ?></td></tr>
@@ -2598,13 +2633,13 @@ if ($_['mockUi'] === true) {
 			<aside class="thematiq-panel__aside" aria-label="<?php p($l->t('Explanation')); ?>">
 				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-own-tokens-css-title">
 					<h2 id="thematiq-own-tokens-css-title" class="thematiq-panel__card-title"><?php p($l->t('Use in custom CSS')); ?></h2>
-					<code class="thematiq-log-panel__code">.zd-banner { border-top: 4px solid var(--nldesign-org-brand-accent); }</code>
+					<code class="thematiq-code-block">.zd-banner { border-top: 4px solid var(--nldesign-org-brand-accent); }</code>
 					<a href="#css" class="thematiq-bundle-panel__link"><?php p($l->t('To custom CSS')); ?></a>
 				</section>
 				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-own-tokens-apps-title">
 					<h2 id="thematiq-own-tokens-apps-title" class="thematiq-panel__card-title"><?php p($l->t('For apps')); ?></h2>
 					<p class="thematiq-panel__fact-hint"><?php p($l->t('Apps read the list of deprecated tokens through the API and show a notice to their developers.')); ?></p>
-					<code class="thematiq-log-panel__code">/apps/thematiq/api/token-deprecations</code>
+					<code class="thematiq-code-block">/apps/thematiq/api/token-deprecations</code>
 				</section>
 				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-own-tokens-rules-title">
 					<h2 id="thematiq-own-tokens-rules-title" class="thematiq-panel__card-title"><?php p($l->t('Rules for a name')); ?></h2>
@@ -2676,7 +2711,7 @@ if ($_['mockUi'] === true) {
 				</div>
 				<div class="thematiq-admin-dialog__usage">
 					<span><?php p($l->t('How to use it')); ?></span>
-					<code class="nldesign-own-token-usage">background: var(--nldesign-org-…);</code>
+					<code class="thematiq-code-block nldesign-own-token-usage">background: var(--nldesign-org-…);</code>
 				</div>
 				<p class="nldesign-dialog-error thematiq-admin-dialog__error" role="alert"></p>
 			</div>

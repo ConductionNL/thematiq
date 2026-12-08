@@ -11,7 +11,7 @@ thematiq keeps a list of every CSS custom property Nextcloud and `@conduction/ne
 | File | What it holds | Who writes it |
 |---|---|---|
 | `scripts/mapping/nextcloud-variables.json` | Every variable, its class, its owning family, where it is declared, and Nextcloud's own value per theme | The extractor. Never edit it by hand. |
-| `scripts/mapping/variable-status.json` | Per variable: `mapped`, `settable` or `excluded`, with a reason for every exclusion | You. These are decisions. |
+| `scripts/mapping/variable-status.json` | Per variable: `mapped`, `settable` or `excluded`, with a reason for every exclusion. A `note` is for developers; a settable row's `description` is what the token editor shows administrators, so add the same text to `l10n/en.json` and translate it | You. These are decisions. |
 | `scripts/mapping/variable-baseline.json` | The exact count per class and status | You, in the same commit as the status change. |
 
 [The mappings page](./mappings.md) is generated from the first two.

@@ -109,3 +109,30 @@
 		var(--color-main-background, #ffffff)
 	) !important;
 }
+
+/**
+ * The unread mark on the bell is red, in every house style (Ruben, 4 Dec 2026).
+ *
+ * One token for it, `--thematiq-bell-unread`, with its foreground
+ * `--thematiq-bell-unread-text` for the sets whose bell carries a number
+ * (`--thematiq-bell-count: 1`). Both default to the set's own error red and the
+ * label the error button already paints on it, so a set lands on its red
+ * without a value of its own and a dark variant keeps its readable label.
+ * Declared at zero specificity: a set or an admin that names another value in
+ * `html` or `:root` still wins, though this sheet loads after the sets.
+ *
+ * The workplace header draws the dot itself (css/header-workplace.css) and the
+ * sets with a number draw a badge (kvk, zuidwaard, frankendesk); both read the
+ * token. Every other header keeps Nextcloud's own dot, an SVG circle the
+ * notifications app fills with a fixed orange (#ff4402, or the primary text
+ * colour on a coloured header); that fill is pinned here.
+ */
+:where(html) {
+	--thematiq-bell-unread: var(--nldesign-color-error, var(--color-error, #d70d0d));
+	--thematiq-bell-unread-text: var(--nldesign-component-button-error-color, #fff);
+}
+
+#header #notifications .notification__dot,
+#header #notifications .notification__dot--white {
+	fill: var(--thematiq-bell-unread) !important;
+}

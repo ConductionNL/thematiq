@@ -85,8 +85,8 @@ export async function openTheming(
 		null,
 		{ timeout: 30_000 },
 	)
-	// The editor sits on General; on another tab it mounts hidden.
-	const state = tab === 'general' ? 'visible' : 'attached'
+	// The editor sits in Components and tokens (#tokens); on another tab it mounts hidden.
+	const state = tab === 'tokens' ? 'visible' : 'attached'
 	try {
 		await page.waitForSelector('#nldesign-token-editor .nldesign-token-editor', {
 			state,

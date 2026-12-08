@@ -111,6 +111,79 @@ div.guest-box.login-box::after {
 	--nldesign-nc-border-radius-container-large: 12px;
 }
 
+/* Square surfaces (Ruben, 5 Dec 2026: square corners in every demo style;
+ * this overrides the boards' 12px cards). Every card, panel, container and
+ * tab panel draws radius 0: the library's own surface tokens (cards,
+ * widgets, tabs, the detail header card, the board card) and Nextcloud's
+ * card radius (--border-radius-large, which the bridge hands the set's 12px)
+ * and container radius, which many library cards read directly. Buttons and
+ * fields keep their control radius (--border-radius-element, 8px), and
+ * dialogs keep theirs (--border-radius-container-large is left as it is).
+ * The !important matches the bridge, which sets Nextcloud's radii the same
+ * way. */
+body {
+	--cn-surface-radius: 0px;
+	--cn-tab-radius: 0px;
+	--cn-widget-radius: 0px;
+	--cn-detail-header-card-radius: 0px;
+	--cn-board-card-radius: 0px;
+	--cn-app-tile-radius: 0px;
+	--nldesign-nc-border-radius-container: 0px;
+	/* The NL Design theme sets --border-radius-large from this token on
+	 * `body[data-themes]`, which outranks this plain `body`, so the token
+	 * itself goes to 0 (measured 6 Dec 2026: cards stayed 12px). */
+	--nldesign-border-radius-large: 0px;
+	--border-radius-large: 0px !important;
+	--border-radius-container: 0px !important;
+}
+
+/* The board look declares its own card radius on `.cn-look-board` (12px,
+ * nextcloud-vue), nearer the cards than the body above, so the set
+ * redeclares it there, one step more specific (as kvk.css). A board dialog
+ * reads the same token and keeps the look's 12px. */
+body .cn-look-board {
+	--cn-board-card-radius: 0px;
+}
+
+body .cn-dialog-board {
+	--cn-board-card-radius: 12px;
+}
+
+/* Pills keep their round radius on the square cards: launchpad's announcement
+ * category chip draws no radius of its own, so it stood square where board
+ * LpToday draws "Announcement" as a round pill (9.5px on 23.5px). */
+:root #launchpad-app .announcement-card__category {
+	border-radius: 999px;
+}
+
+/* The greeting banner on the start pages (launchpad draws it with a literal
+ * 12px): square as every surface, the same rule as baarn.css. */
+:root #launchpad-app .launchpad-widget--banner,
+:root #launchpad-app .launchpad-widget--banner :is(.cn-widget-wrapper, .cn-header-widget) {
+	border-radius: 0 !important;
+}
+
+/* An app tile is a tile like every launcher tile beside it (board
+ * LpDepartment, measured 5 Dec 2026 in workspace-demo run 47516152833): square
+ * corners and the whole cell. The library's app tile keeps itself a square
+ * of the cell's short side with 8px corners, so in the department page's
+ * 101 by 120 cells the Case system and Files tiles stood 20px shorter and
+ * round beside the square launcher tiles. */
+:root #launchpad-app .launchpad-widget .cn-app-tile-widget > .cn-app-tile {
+	width: 100%;
+	height: 100%;
+	aspect-ratio: auto;
+}
+
+/* A people list's initials badge and status dot are square as every surface
+ * here (board LpDepartment "Collega's" and LpToday's people rows draw square
+ * 34px initials and square status marks; workspace-demo run 47522122834).
+ * The library draws both round (50%). */
+:root body .cn-people-widget .cn-people-widget__list-initials,
+:root body .cn-people-widget .cn-people-widget__status--dot::before {
+	border-radius: 0;
+}
+
 /* The captions: small capitals in grey. */
 #app-navigation-vue .app-navigation-caption__name,
 .app-navigation .app-navigation-caption__name {
@@ -298,7 +371,7 @@ body:not(#body-login) {
 	--cn-nav-card-background: var(
 		--nldesign-component-content-surface-background-color
 	);
-	--cn-nav-card-radius: 12px;
+	--cn-nav-card-radius: 0px;
 
 	box-sizing: border-box;
 	gap: 20px;
@@ -352,12 +425,16 @@ body:not(#body-login) {
 	padding: 0;
 }
 
-:is(#content, #content-vue)
+/* The shell canon sets every navigation button 34px with !important
+ * (workplace-layout.css, loaded later); the board's create button is 42px,
+ * so this rule is one step more specific. */
+:root
+	:is(#content, #content-vue)
 	#app-navigation-vue
-	.cn-app-nav__primary-action
+	:is(.cn-app-nav__primary-action, .app-navigation-new)
 	.button-vue {
-	height: 42px;
-	min-height: 42px;
+	height: 42px !important;
+	min-height: 42px !important;
 	border-radius: var(--border-radius-element, 8px);
 	font-size: 15px;
 	font-weight: 600;
@@ -416,10 +493,25 @@ body:not(#body-login) {
 	line-height: 16px !important;
 }
 
-/* An entry: 42px, 10px in from its edge, a 20px icon 12px from the label,
- * 15px medium; the selected one is the soft style's (navigation-active-soft.css). */
+/* The caption in the set's muted grey (#5E6168, board DqSidebar): the shell
+ * canon paints it Nextcloud's maxcontrast with !important and loads later. */
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	.app-navigation-caption
+	.app-navigation-caption__name {
+	color: var(
+		--nldesign-color-text-muted,
+		var(--color-text-maxcontrast)
+	) !important;
+}
+
+/* An entry: the shell canon's 34px row at 14px (same-shell-every-page,
+ * decision 2: navigation rows 34px in every app), 10px in from its edge, a
+ * 20px icon 12px from the label; the selected one is the soft style's
+ * (navigation-active-soft.css). */
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry {
-	min-height: 42px;
+	min-height: 34px;
 	border-radius: var(--border-radius-element, 8px);
 }
 
@@ -435,9 +527,20 @@ body:not(#body-login) {
 
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-link {
 	gap: 12px;
-	min-height: 42px;
+	min-height: 34px;
 	padding-inline: 10px 0 !important;
-	font-size: 15px;
+	font-size: 14px;
+}
+
+/* Labels in 500, as board DqSidebar draws them (coordinator decision of
+ * 6 Dec 2026). The shell canon's 400 (workplace-layout.css) loads later at
+ * the same specificity, so this rule carries :root; the selected entry keeps
+ * the canon's 600, which stays one class more specific. */
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	.app-navigation-entry-wrapper
+	:is(.app-navigation-entry-link, .app-navigation-entry__name) {
 	font-weight: 500;
 }
 
@@ -455,9 +558,9 @@ body:not(#body-login) {
 
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
 	padding: 0;
-	font-size: 15px;
+	font-size: 14px;
 	font-weight: inherit;
-	line-height: 42px;
+	line-height: 34px;
 }
 
 :is(#content, #content-vue)
@@ -524,22 +627,26 @@ body:not(#body-login) {
 	line-height: 1.4;
 }
 
-/* The footer entries (Instellingen, Hulp en uitleg): 40px, regular weight. */
-:is(#content, #content-vue)
+/* The footer entries (Instellingen, Hulp en uitleg): 40px, 15px in regular
+ * weight, as board DqSidebar. The shell canon's 34px rows carry !important
+ * and its 14px labels load later, so these rules carry :root and one class
+ * more than the entry rules above. */
+:root
+	:is(#content, #content-vue)
 	#app-navigation-vue
 	.cn-app-nav__footer-list
-	.app-navigation-entry,
-:is(#content, #content-vue)
-	#app-navigation-vue
-	.cn-app-nav__footer-list
-	.app-navigation-entry-link {
-	min-height: 40px;
+	:is(.app-navigation-entry, .app-navigation-entry-link) {
+	height: 40px !important;
+	min-height: 40px !important;
 }
 
-:is(#content, #content-vue)
+:root
+	:is(#content, #content-vue)
 	#app-navigation-vue
 	.cn-app-nav__footer-list
-	.app-navigation-entry-link {
+	.app-navigation-entry-wrapper
+	:is(.app-navigation-entry-link, .app-navigation-entry__name) {
+	font-size: 15px;
 	font-weight: 400;
 }
 
@@ -590,6 +697,18 @@ body:not(#body-login) {
 	height: 40px;
 }
 
+/* Its glyph 20px like the entries' (the board look draws a button glyph 16px). */
+:is(#content, #content-vue)
+	#app-navigation-vue
+	[data-testid='cn-nav-settings']
+	> div
+	> .button-vue
+	.button-vue__icon
+	svg {
+	width: 20px;
+	height: 20px;
+}
+
 :is(#content, #content-vue)
 	#app-navigation-vue
 	[data-testid='cn-nav-settings']
@@ -617,4 +736,17 @@ body:not(#body-login) {
 	:is(#content, #content-vue) .app-navigation .app-navigation-toggle {
 		display: none !important;
 	}
+}
+
+/* The Team files list (board LpDepartment, zuiddrecht, measured 5 Dec 2026 on
+ * a sandbox of the zuiddrecht-boards seed): the board draws each file of the
+ * compact files list (nextcloud-vue CnFilesWidget `layout: "compact"`) in the
+ * ink, rgb(27, 28, 29). Live drew the names in the link blue: the NL Design
+ * link rule (element-overrides.css, `a:not(#header a)...`, !important) reaches
+ * the row's link, so this rule carries two ids to outweigh it, as baarn's
+ * section 11. Launchpad only; the row height is left as it is. */
+:root body:not(#body-login) #launchpad-app .cn-files-widget--compact a.cn-files-widget__row-name,
+:root body:not(#body-login) #launchpad-app .cn-files-widget--compact a.cn-files-widget__row-name:visited,
+:root body:not(#body-login) #launchpad-app .cn-files-widget--compact a.cn-files-widget__row-name:hover {
+	color: var(--color-main-text) !important;
 }

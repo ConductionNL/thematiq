@@ -152,6 +152,23 @@ class SettingsController extends Controller {
 	}//end setCoreThemingFollows()
 
 	/**
+	 * Apply the active set to Nextcloud's theme once ("Update the Nextcloud theme now"), leaving
+	 * "Keep the Nextcloud theme in line with the set" as the administrator chose it.
+	 *
+	 * @return JSONResponse Whether Nextcloud's theme follows the set, unchanged, and the values applied now.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-name-colour-and-logo-tab-is-drawn-as-tqadminnamecolourlogo-req-aset-107
+	 */
+	#[AuthorizedAdminSetting(Admin::class)]
+	public function applyCoreTheming(): JSONResponse {
+		$applied = $this->tokenSets->activeTokenSet->applyToNextcloud();
+
+		return new JSONResponse(
+			['status' => 'ok', 'follows' => $this->tokenSets->activeTokenSet->nextcloudFollows(), 'applied' => $applied]
+		);
+	}//end applyCoreTheming()
+
+	/**
 	 * Get all available token sets.
 	 *
 	 * @return JSONResponse The list of available token sets.

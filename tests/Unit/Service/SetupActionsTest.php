@@ -358,6 +358,53 @@ class SetupActionsTest extends TestCase {
 	}//end testAFailedPartIsReportedAndCompletionWaits()
 
 	/**
+	 * With the switch off Nextcloud's theme is left alone, and Apply says so.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-done-step-sums-up-and-offers-the-apps-menu-walkthrough-req-tqfs-011
+	 *
+	 * @return void
+	 */
+	public function testTheSwitchOffSaysNextcloudKeepsItsTheme(): void {
+		$actions = $this->make();
+		$this->coreSync->expects($this->never())->method('sync');
+
+		$result = $actions->apply(
+			request: ['tokenSet' => 'amsterdam', 'nextcloudThemeFollows' => false, 'menu' => ['enabled' => false]],
+			uid: 'admin'
+		);
+
+		$this->assertContains(needle: 'nextcloud-theme', haystack: $result['applied']);
+		$this->assertSame(expected: ['follows' => false, 'applied' => [], 'missing' => []], actual: $result['nextcloudTheme']);
+		$this->assertSame(expected: '0', actual: $this->store['core_theming_follows_set']);
+	}//end testTheSwitchOffSaysNextcloudKeepsItsTheme()
+
+	/**
+	 * A slot core refused (an SVG favicon without Imagick SVG support) is named as not applied.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-done-step-sums-up-and-offers-the-apps-menu-walkthrough-req-tqfs-011
+	 *
+	 * @return void
+	 */
+	public function testASlotCoreRefusedIsNamed(): void {
+		$actions = $this->make();
+		$this->coreSync->method('themingParams')->willReturn(
+			['primary_color' => '#e30613', 'background_color' => '#ffffff', 'logo' => 'img/logos/zuiddrecht.svg', 'favicon' => 'img/logos/zuiddrecht.svg']
+		);
+		$this->coreSync->method('sync')->willReturn(['primary_color', 'background_color', 'logo', 'background']);
+
+		$result = $actions->apply(
+			request: ['tokenSet' => 'zuiddrecht', 'nextcloudThemeFollows' => true, 'menu' => ['enabled' => false]],
+			uid: 'admin'
+		);
+
+		$this->assertTrue(condition: $result['completed']);
+		$this->assertSame(
+			expected: ['follows' => true, 'applied' => ['primary_color', 'background_color', 'logo'], 'missing' => ['favicon']],
+			actual: $result['nextcloudTheme']
+		);
+	}//end testASlotCoreRefusedIsNamed()
+
+	/**
 	 * The Nextcloud login removes the login context; following the house style keeps an empty list.
 	 *
 	 * @return void

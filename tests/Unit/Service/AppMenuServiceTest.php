@@ -430,6 +430,20 @@ class AppMenuServiceTest extends TestCase {
 	}//end testOnlyABooleanOpensTheExternalSection()
 
 	/**
+	 * The override may name the panel; the language's text is picked as for every other key.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-apps-menu-may-carry-its-own-title
+	 *
+	 * @return void
+	 */
+	public function testTheOverrideMayNameThePanel(): void {
+		$override = (string)json_encode(['title' => ['nl' => 'Apps van de werkplek', 'en' => 'Workplace apps']]);
+		$this->configure(block: ['title' => 'Apps'], override: $override);
+		$menu = $this->service()->resolveMenu(tokenSet: 'x', language: 'nl');
+		$this->assertSame(expected: 'Apps van de werkplek', actual: $menu['title']);
+	}//end testTheOverrideMayNameThePanel()
+
+	/**
 	 * The administrator's switch wins over the set's.
 	 *
 	 * @spec openspec/changes/apps-menu-board-options/specs/workplace-layout/spec.md#requirement-a-token-set-may-shape-the-apps-menus-sections-and-footer
@@ -564,18 +578,18 @@ class AppMenuServiceTest extends TestCase {
 		$this->configure(
 			block: [
 				'app_icons' => [
-					'files'     => ['path' => 'M3 6h18v12H3z', 'stroke' => 1.6],
-					'calendar'  => ['path' => 'M4 5h16v15H4z'],
-					'Bad-Id'    => ['path' => 'M0 0h1'],
-					'mail'      => ['path' => '<script>'],
-					'spreed'    => ['path' => 'M1 1h2', 'stroke' => 9],
-					'contacts'  => 'M1 1h2',
+					'files' => ['path' => 'M3 6h18v12H3z', 'stroke' => 1.6],
+					'calendar' => ['path' => 'M4 5h16v15H4z'],
+					'Bad-Id' => ['path' => 'M0 0h1'],
+					'mail' => ['path' => '<script>'],
+					'spreed' => ['path' => 'M1 1h2', 'stroke' => 9],
+					'contacts' => 'M1 1h2',
 					'external-ubo-register' => ['path' => 'M8 10h8', 'stroke' => 1.6],
 				],
 			],
 			override: (string)json_encode(
 				[
-					'groups'    => [['title' => 'Apps', 'apps' => [['id' => 'files']]]],
+					'groups' => [['title' => 'Apps', 'apps' => [['id' => 'files']]]],
 					'app_icons' => ['calendar' => ['path' => 'M1 1h22', 'stroke' => 2]],
 				]
 			)
@@ -583,9 +597,9 @@ class AppMenuServiceTest extends TestCase {
 
 		$this->assertSame(
 			expected: [
-				'calendar'              => ['path' => 'M1 1h22', 'stroke' => 2.0],
-				'files'                 => ['path' => 'M3 6h18v12H3z', 'stroke' => 1.6],
-				'spreed'                => ['path' => 'M1 1h2'],
+				'calendar' => ['path' => 'M1 1h22', 'stroke' => 2.0],
+				'files' => ['path' => 'M3 6h18v12H3z', 'stroke' => 1.6],
+				'spreed' => ['path' => 'M1 1h2'],
 				'external-ubo-register' => ['path' => 'M8 10h8', 'stroke' => 1.6],
 			],
 			actual: $this->service()->resolveMenu(tokenSet: 'x', language: 'nl')['appIcons']

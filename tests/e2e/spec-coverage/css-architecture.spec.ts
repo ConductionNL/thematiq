@@ -562,22 +562,23 @@ test.describe('css-architecture: the nldesign cascade on an nldesign set', () =>
 	)
 
 	test(
-		// @e2e openspec/specs/css-architecture/spec.md#rijkshuisstijl-lint-tokens
-		'rijkshuisstijl hangs a coloured ribbon behind the header logo',
+		// @e2e openspec/specs/css-architecture/spec.md#non-lint-theme-no-logo-background
+		// rijkshuisstijl-no-lint (brand decision 2 December 2026): the set hangs no
+		// lint in the header. Its layer leaves the three lint tokens at the nldesign
+		// defaults on :root, so the ribbon behind the header logo is invisible; the
+		// lint lives on the login page only (rijkshuisstijl-login-lint).
+		'rijkshuisstijl hangs no ribbon behind the header logo',
 		async ({ page }) => {
 			const tokens = nldesignSetDeclarations()
+			expect(tokens.has('--nldesign-size-lint')).toBe(false)
+			expect(tokens.has('--nldesign-size-lint-height')).toBe(false)
+			expect(tokens.has('--nldesign-color-logo-background')).toBe(false)
 			await page.goto(PROBE_URL, { waitUntil: 'domcontentloaded' })
 			await page.locator('#nextcloud').waitFor({ state: 'attached' })
 
 			const ribbon = await pseudoStyle(page, '#nextcloud', '::before')
-			expect(ribbon.width).toBe(tokens.get('--nldesign-size-lint'))
-			expect(ribbon.height).toBe(tokens.get('--nldesign-size-lint-height'))
-			expect(ribbon.backgroundColor).toBe(
-				await resolveColor(
-					page,
-					tokens.get('--nldesign-color-logo-background') as string,
-				),
-			)
+			expect(ribbon.width).toBe('0px')
+			expect(ribbon.backgroundColor).toBe('rgba(0, 0, 0, 0)')
 		},
 	)
 
@@ -864,24 +865,42 @@ test.describe('css-architecture: the nldesign cascade on an nldesign set', () =>
 
 	test(
 		// @e2e openspec/specs/css-architecture/spec.md#login-page-styled-with-government-branding
-		'the login page hides the stock header, draws a white box with the ribbon and token buttons',
+		'the login page hangs the lint once, as the guest logo above a white card with an outlined token button',
 		async ({ browser }) => {
 			const tokens = nldesignSetDeclarations()
 			const anon = await anonymousPage(browser)
 			try {
 				const page = anon.page
 				await openLoginPage(page)
-				const headersShown = await page.evaluate(() =>
-					[
-						...document.querySelectorAll(
-							'#body-login header, #body-login #header',
-						),
-					]
-						.map((h) => getComputedStyle(h).display)
-						.filter((d) => d !== 'none'),
+				// Board rijkshuisstijl/SignIn on the light workplace (#2842): the
+				// lint hangs from the top of the column as Nextcloud's own guest
+				// logo, 48 by 96 in lintblauw 500 (rijkshuisstijl-login-lint: the
+				// lint tokens are set in the body#body-login scope only).
+				const lint = await page
+					.locator('#header.header-guest .logo')
+					.first()
+					.evaluate((el) => {
+						const s = getComputedStyle(el)
+						return {
+							display: s.display,
+							width: s.width,
+							height: s.height,
+							backgroundColor: s.backgroundColor,
+						}
+					})
+				expect(lint.display).not.toBe('none')
+				expect(lint.width).toBe('48px')
+				expect(lint.height).toBe('96px')
+				expect(lint.backgroundColor).toBe(
+					await resolveColor(
+						page,
+						tokens.get('--rijkshuisstijl-color-lintblauw-500') as string,
+					),
 				)
-				expect(headersShown).toEqual([])
 
+				// The card is white and shows no shadow (the set's card shadow colour
+				// is transparent), and it hangs no second lint: the NL Design sheet's
+				// in-card strip is retired by the light layout.
 				const box = await page
 					.locator('.guest-box.login-box')
 					.first()
@@ -889,39 +908,40 @@ test.describe('css-architecture: the nldesign cascade on an nldesign set', () =>
 						const s = getComputedStyle(el)
 						return { background: s.backgroundColor, shadow: s.boxShadow }
 					})
-				expect(box).toEqual({
-					background: 'rgb(255, 255, 255)',
-					shadow: 'none',
-				})
+				expect(box.background).toBe('rgb(255, 255, 255)')
+				expect(
+					box.shadow === 'none' || box.shadow.startsWith('rgba(0, 0, 0, 0)'),
+				).toBe(true)
 
-				const ribbon = await pseudoStyle(
+				const strip = await pseudoStyle(
 					page,
 					'.guest-box.login-box',
 					'::before',
 				)
-				expect(ribbon.width).toBe(tokens.get('--nldesign-size-lint'))
-				expect(ribbon.backgroundColor).toBe(
-					await resolveColor(
-						page,
-						tokens.get('--nldesign-color-logo-background') as string,
-					),
-				)
+				expect(strip.width).toBe('0px')
 
+				// The password form's button is outlined, as board
+				// rijkshuisstijl/SignIn draws it (#2858): white, a 1px edge and
+				// its words in the set's primary colour (lintblauw).
 				const button = await page
 					.locator('form button[type="submit"]')
 					.first()
-					.evaluate((el) => ({
-						background: getComputedStyle(el).backgroundColor,
-						token: getComputedStyle(el)
-							.getPropertyValue(
-								'--nldesign-component-button-primary-action-background-color',
-							)
-							.trim(),
-					}))
+					.evaluate((el) => {
+						const s = getComputedStyle(el)
+						return {
+							background: s.backgroundColor,
+							border: s.borderTopColor,
+							borderWidth: s.borderTopWidth,
+							color: s.color,
+							token: s.getPropertyValue('--nldesign-color-primary').trim(),
+						}
+					})
 				expect(button.token).not.toBe('')
-				expect(button.background).toBe(
-					await resolveColor(page, button.token),
-				)
+				const primary = await resolveColor(page, button.token)
+				expect(button.background).toBe('rgb(255, 255, 255)')
+				expect(button.borderWidth).toBe('1px')
+				expect(button.border).toBe(primary)
+				expect(button.color).toBe(primary)
 			} finally {
 				await anon.close()
 			}

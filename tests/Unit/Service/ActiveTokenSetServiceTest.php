@@ -204,4 +204,41 @@ class ActiveTokenSetServiceTest extends TestCase {
 		$this->assertSame(expected: [], actual: $service->setNextcloudFollows(follows: true));
 		$this->assertSame(expected: '1', actual: $this->store['core_theming_follows_set']);
 	}//end testFollowingOnNextcloudDefaultOnlyStores()
+
+	/**
+	 * "Update the Nextcloud theme now" applies the active set once and leaves following off (#2517).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-name-colour-and-logo-tab-is-drawn-as-tqadminnamecolourlogo-req-aset-107
+	 */
+	public function testApplyingOnceLeavesFollowingAsItIs(): void {
+		$this->store['core_theming_follows_set'] = '0';
+		$coreSync = $this->createMock(originalClassName: ScheduledCoreThemingSync::class);
+		$coreSync->expects($this->once())->method('sync')->with('rijkshuisstijl')->willReturn(['primary_color']);
+		$audit = $this->createMock(originalClassName: ThemingAuditService::class);
+		$audit->expects($this->once())->method('log')->with('theming_sync_applied', $this->anything());
+		$service = $this->makeFollowing(coreSync: $coreSync, audit: $audit);
+
+		$this->assertSame(expected: ['primary_color'], actual: $service->applyToNextcloud());
+		$this->assertSame(expected: '0', actual: $this->store['core_theming_follows_set']);
+		$this->assertFalse(condition: $service->nextcloudFollows());
+	}//end testApplyingOnceLeavesFollowingAsItIs()
+
+	/**
+	 * With Nextcloud default active there is nothing to apply.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-name-colour-and-logo-tab-is-drawn-as-tqadminnamecolourlogo-req-aset-107
+	 */
+	public function testApplyingOnceOnNextcloudDefaultDoesNothing(): void {
+		$this->store['token_set'] = 'nextcloud';
+		$coreSync = $this->createMock(originalClassName: ScheduledCoreThemingSync::class);
+		$coreSync->expects($this->never())->method('sync');
+		$service = $this->makeFollowing(coreSync: $coreSync, audit: $this->createMock(originalClassName: ThemingAuditService::class));
+
+		$this->assertSame(expected: [], actual: $service->applyToNextcloud());
+		$this->assertArrayNotHasKey(key: 'core_theming_follows_set', array: $this->store);
+	}//end testApplyingOnceOnNextcloudDefaultDoesNothing()
 }//end class
