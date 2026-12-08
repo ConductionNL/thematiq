@@ -185,6 +185,25 @@ final class CachedRuntimeFileStoreTest extends TestCase {
 	}//end testWithoutACacheEveryQuestionGoesToTheStore()
 
 	/**
+	 * A cache factory that throws is treated as no cache: every question goes to the store.
+	 *
+	 * @return void
+	 */
+	public function testAFailingCacheFactoryMeansNoCache(): void {
+		$files = ['css/custom.css' => true];
+		$asked = 0;
+		$inner = $this->inner(files: $files, asked: $asked);
+		$factory = $this->createMock(originalClassName: ICacheFactory::class);
+		$factory->method('isAvailable')->willReturn(true);
+		$factory->method('createDistributed')->willThrowException(new RuntimeException('redis down'));
+
+		$store = new CachedRuntimeFileStore(store: $inner, cacheFactory: $factory);
+		self::assertTrue(condition: $store->exists(name: 'css/custom.css'));
+		self::assertTrue(condition: $store->exists(name: 'css/custom.css'));
+		self::assertSame(expected: 2, actual: $asked);
+	}//end testAFailingCacheFactoryMeansNoCache()
+
+	/**
 	 * Reads, listings and revisions always go to the store.
 	 *
 	 * @return void

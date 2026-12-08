@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Tests\Unit\Service;
 
+use OCA\Thematiq\Service\ContrastService;
 use OCA\Thematiq\Service\SettableContrastPairs;
 use PHPUnit\Framework\TestCase;
 
@@ -77,5 +78,27 @@ class SettableContrastPairsTest extends TestCase {
 		}
 
 		$this->assertSame(expected: '5add7be148ad186d', actual: substr(hash('sha256', (string)json_encode($out)), 0, 16), message: (string)json_encode($out));
+	}
+
+	/**
+	 * A primary the contrast service cannot read is measured as given, not as a wash.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadablePrimaryIsMeasuredAsGiven(): void {
+		$contrast = $this->createMock(originalClassName: ContrastService::class);
+		$contrast->method('parseColor')->with('var(--brand)')->willReturn(null);
+		$contrast->expects($this->once())->method('measure')
+			->with('#1a1a1a', 'var(--brand)', '#ffffff')
+			->willReturn(null);
+
+		$pairs = (new SettableContrastPairs(contrast: $contrast))->pairs([
+			'--nldesign-color-primary' => 'var(--brand)',
+			'--nldesign-nc-color-text-selection' => '#1a1a1a',
+		]);
+
+		$this->assertCount(expectedCount: 1, haystack: $pairs);
+		$this->assertNull(actual: $pairs[0]['ratio']);
+		$this->assertFalse(condition: $pairs[0]['passes']);
 	}
 }
