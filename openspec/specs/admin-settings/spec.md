@@ -902,7 +902,6 @@ reload. The card's intro MUST NOT name a count its facts do not match.
 - THEN Name and links and Colours and images MUST pair with their board with no flag
 
 #### Scenario: Nextcloud's fields are locked while the theme follows the set
-@e2e exclude covered by tests/vitest/admin-core-theming-lock.spec.js
 - GIVEN "Keep the Nextcloud theme in line with the set" is on
 - WHEN the administrator opens `/settings/admin/theming#nextcloud`
 - THEN the colour, image, logo and favicon fields of Nextcloud's form MUST be locked, with a note that
