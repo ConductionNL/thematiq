@@ -1870,15 +1870,15 @@ class CssInjectionServiceTest extends TestCase {
 	 * The manifest names the top-bar scripts from the services that load them, and whether the set
 	 * loads each group, so the admin panel knows when a swap cannot do and the page must reload.
 	 *
-	 * @dataProvider topBarScriptsProvider
-	 *
-	 * @spec openspec/specs/css-architecture/spec.md
-	 *
 	 * @param array<string, mixed> $layout The set's layout defaults.
 	 * @param bool $light Whether the light layout's script loads.
 	 * @param bool $header Whether the workplace header's scripts load.
 	 *
 	 * @return void
+	 *
+	 * @dataProvider topBarScriptsProvider
+	 *
+	 * @spec openspec/specs/css-architecture/spec.md
 	 */
 	public function testTheManifestNamesTheTopBarScriptsTheSetLoads(array $layout, bool $light, bool $header): void {
 		$this->configureAppValues(overrides: ['token_set' => 'nextcloud']);

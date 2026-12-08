@@ -312,8 +312,22 @@ describe('admin.js: applying a set with another top bar', () => {
 				</div>
 			</section>
 		`
+		const CSS_CARD = `
+			<section class="thematiq-card" id="nldesign-custom-css">
+				<textarea id="nldesign-custom-css-input"></textarea>
+				<button type="button" id="nldesign-custom-css-save" class="thematiq-css-panel__save">Save custom CSS</button>
+			</section>
+		`
+		const UNSAVED_WARNING =
+			'Changes on this page that are not saved yet are lost when it reloads.'
+		const reloadQuestion = () =>
+			document.getElementById('thematiq-reload-dialog')
+		const posted = (fragment, method = 'POST') =>
+			requests.some(
+				(r) => r.url.indexOf(fragment) !== -1 && r.method === method,
+			)
 
-		async function applyWithDraft() {
+		it('says in the apply dialog that unsaved work is lost, and Apply reloads at once', async () => {
 			await load({
 				from: 'conduction-new',
 				scripts: WORKPLACE_SCRIPTS,
@@ -322,33 +336,94 @@ describe('admin.js: applying a set with another top bar', () => {
 				extraHtml: LAYOUT_DRAFT,
 			})
 			await choose('nextcloud')
+
+			expect(applyDialog().textContent).toContain(UNSAVED_WARNING)
 			await confirmApply()
-			return document.getElementById('thematiq-reload-dialog')
-		}
 
-		it('asks before reloading, and reloads on Reload now', async () => {
-			const dialog = await applyWithDraft()
-
-			expect(dialog, 'the reload question should open').not.toBeNull()
-			// The unsaved-changes warning is the dialog's description.
-			const lead = document.getElementById(
-				dialog.getAttribute('aria-describedby'),
-			)
-			expect(lead.textContent).toContain('not saved yet are lost')
-			expect(reload).not.toHaveBeenCalled()
-			click(dialog.querySelector('.nldesign-dialog-confirm'))
-
+			expect(reloadQuestion()).toBeNull()
 			expect(reload).toHaveBeenCalledTimes(1)
 			expect(carried()).toBe('Applied. ' + RELOADED)
 		})
 
-		it('keeps the page on Later, with the result and a hint to reload', async () => {
-			const dialog = await applyWithDraft()
-			click(dialog.querySelector('.nldesign-dialog-cancel'))
+		it('leaves the warning out when the top bar stays', async () => {
+			await load({
+				from: 'conduction-new',
+				scripts: WORKPLACE_SCRIPTS,
+				layouts: { 'conduction-new': WORKPLACE, epe: WORKPLACE },
+				routes: [VALUES_CHANGE],
+				extraHtml: LAYOUT_DRAFT,
+			})
+			await choose('epe')
 
-			expect(reload).not.toHaveBeenCalled()
-			expect(carried()).toBeNull()
-			expect(toasts()).toContain('Applied. Reload the page to see changes.')
+			expect(applyDialog().textContent).not.toContain(UNSAVED_WARNING)
+		})
+
+		describe('applying without the dialog', () => {
+			async function applyWithDraft() {
+				await load({
+					from: 'conduction-new',
+					scripts: WORKPLACE_SCRIPTS,
+					layouts: { 'conduction-new': WORKPLACE, epe: STOCK },
+					routes: [NO_VALUES],
+					extraHtml: LAYOUT_DRAFT,
+				})
+				await choose('epe')
+				return reloadQuestion()
+			}
+
+			it('asks before saving anything, and applies and reloads on Reload now', async () => {
+				const dialog = await applyWithDraft()
+
+				expect(dialog, 'the reload question should open').not.toBeNull()
+				const lead = document.getElementById(
+					dialog.getAttribute('aria-describedby'),
+				)
+				expect(lead.textContent).toContain('not saved yet are lost')
+				expect(posted('/settings/tokenset')).toBe(false)
+				click(dialog.querySelector('.nldesign-dialog-confirm'))
+				await flush()
+
+				expect(posted('/settings/tokenset')).toBe(true)
+				expect(reload).toHaveBeenCalledTimes(1)
+				expect(carried()).toBe('Applied. ' + RELOADED)
+			})
+
+			it('on Cancel saves nothing and puts the dropdown back', async () => {
+				const dialog = await applyWithDraft()
+				click(dialog.querySelector('.nldesign-dialog-cancel'))
+				await flush()
+
+				expect(posted('/settings/tokenset')).toBe(false)
+				expect(reload).not.toHaveBeenCalled()
+				expect(
+					document.getElementById('nldesign-token-set-select').value,
+				).toBe('conduction-new')
+			})
+		})
+
+		it('counts typed Custom CSS until its Save is pressed', async () => {
+			await load({
+				from: 'conduction-new',
+				scripts: WORKPLACE_SCRIPTS,
+				layouts: { 'conduction-new': WORKPLACE, epe: STOCK },
+				routes: [NO_VALUES, ['/settings/custom-css', { status: 'ok' }]],
+				extraHtml: CSS_CARD,
+			})
+			const input = document.getElementById('nldesign-custom-css-input')
+			input.value = '.app-content { padding: 8px; }'
+			input.dispatchEvent(new window.Event('input', { bubbles: true }))
+			await choose('epe')
+
+			const dialog = reloadQuestion()
+			expect(dialog, 'typed CSS should be asked about').not.toBeNull()
+			click(dialog.querySelector('.nldesign-dialog-cancel'))
+			await flush()
+
+			click(document.getElementById('nldesign-custom-css-save'))
+			await choose('epe')
+
+			expect(reloadQuestion()).toBeNull()
+			expect(reload).toHaveBeenCalledTimes(1)
 		})
 	})
 
@@ -477,6 +552,71 @@ describe('admin.js: applying a set with another top bar', () => {
 			expect(carried()).toBe('Preview discarded. ' + RELOADED)
 		})
 
+		const LAYOUT_DRAFT = `
+			<section data-thematiq-panel="layout">
+				<div class="thematiq-layout-panel__change">Header style</div>
+			</section>
+		`
+
+		it('with unsaved work, asks before starting the preview; Cancel starts nothing', async () => {
+			await load({
+				from: 'conduction-new',
+				scripts: WORKPLACE_SCRIPTS,
+				layouts: { 'conduction-new': WORKPLACE, nextcloud: STOCK },
+				routes: [['/settings/preview', { status: 'ok' }, 'POST']],
+				extraHtml: PREVIEW_HTML + LAYOUT_DRAFT,
+			})
+			document.getElementById('nldesign-token-set-select').value = 'nextcloud'
+			const button = document.getElementById('nldesign-preview-btn')
+			click(button)
+			await flush()
+			click(
+				document
+					.getElementById('thematiq-reload-dialog')
+					.querySelector('.nldesign-dialog-cancel'),
+			)
+			await flush()
+
+			expect(
+				requests.some(
+					(r) =>
+						r.url.indexOf('/settings/preview') !== -1
+						&& r.method === 'POST',
+				),
+			).toBe(false)
+			expect(reload).not.toHaveBeenCalled()
+			expect(button.disabled).toBe(false)
+			expect(document.activeElement).toBe(button)
+		})
+
+		it('with unsaved work, asks before discarding; Cancel keeps the preview', async () => {
+			await load({
+				from: 'nextcloud',
+				activePreview: { tokenSet: 'conduction-new' },
+				scripts: WORKPLACE_SCRIPTS,
+				layouts: { 'conduction-new': WORKPLACE, nextcloud: STOCK },
+				routes: [['/settings/preview', { status: 'ok' }, 'DELETE']],
+				extraHtml: PREVIEW_HTML + LAYOUT_DRAFT,
+			})
+			click(document.getElementById('nldesign-preview-discard-btn'))
+			await flush()
+			click(
+				document
+					.getElementById('thematiq-reload-dialog')
+					.querySelector('.nldesign-dialog-cancel'),
+			)
+			await flush()
+
+			expect(
+				requests.some(
+					(r) =>
+						r.url.indexOf('/settings/preview') !== -1
+						&& r.method === 'DELETE',
+				),
+			).toBe(false)
+			expect(reload).not.toHaveBeenCalled()
+		})
+
 		it('previews in place when the top bar stays', async () => {
 			await load({
 				from: 'conduction-new',
@@ -540,7 +680,7 @@ describe('admin.js: applying a set with another top bar', () => {
 			expect(carried()).toBe('Custom token set deleted. ' + RELOADED)
 		})
 
-		it('on Later, says so and gives focus to the token set list, not the removed row', async () => {
+		it('with unsaved work, asks before deleting; Cancel deletes nothing', async () => {
 			await deleteActiveSet(`
 				<section data-thematiq-panel="layout">
 					<div class="thematiq-layout-panel__change">Header style</div>
@@ -551,14 +691,16 @@ describe('admin.js: applying a set with another top bar', () => {
 					.getElementById('thematiq-reload-dialog')
 					.querySelector('.nldesign-dialog-cancel'),
 			)
+			await flush()
 
+			expect(
+				requests.some(
+					(r) =>
+						r.url.indexOf('/settings/tokensets/custom/custom-x') !== -1
+						&& r.method === 'DELETE',
+				),
+			).toBe(false)
 			expect(reload).not.toHaveBeenCalled()
-			expect(toasts()).toContain(
-				'Custom token set deleted. Reload the page to see changes.',
-			)
-			expect(document.activeElement).toBe(
-				document.getElementById('nldesign-token-set-select'),
-			)
 		})
 	})
 })

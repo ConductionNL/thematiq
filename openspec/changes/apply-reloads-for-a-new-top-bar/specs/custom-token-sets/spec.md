@@ -12,12 +12,12 @@ After a successful delete the admin panel MUST remove the set's option and catal
 - AND the page MUST NOT reload
 
 #### Scenario: Deleting the active set that has the workplace top bar
-@e2e exclude Covered by Vitest in tests/vitest/admin-apply-top-bar-reload.spec.js ("reloads with the result carried over" and "on Later, says so and gives focus to the token set list, not the removed row").
+@e2e exclude Covered by Vitest in tests/vitest/admin-apply-top-bar-reload.spec.js ("reloads with the result carried over" and "with unsaved work, asks before deleting; Cancel deletes nothing").
 - GIVEN `custom-x` is the active set, is on the page and has the workplace top bar
 - WHEN the admin confirms its deletion and the server answers `{status: "ok"}`
 - THEN the page MUST reload
 - AND after the reload the page MUST show "Custom token set deleted. The page reloaded to show the new top bar."
-- AND when the admin chooses "Later", focus MUST go to the token set list, not to the removed row
+- AND with unsaved work on the page, the panel MUST ask "Reload the page?" after the delete confirmation and before `DELETE`; Cancel MUST delete nothing
 
 #### Scenario: Deleting an inactive set
 - GIVEN `custom-x` exists but is neither selected nor on the page
@@ -26,7 +26,7 @@ After a successful delete the admin panel MUST remove the set's option and catal
 
 ### Requirement: An admin SHALL be able to save edits as a new theme
 
-When an admin saves token edits while no token set is active (the admin works on Nextcloud's own theme), the system SHALL ask whether to save the edits as a new theme or to change the Nextcloud theme. Saving as a new theme SHALL store the edited tokens as a custom token set under the name the admin gives. The new set SHALL appear in the active token set list without a reload, unless it changes the top bar's scripts; then the page SHALL reload as `token-set-apply-dialog` "The Page Reloads When The New Set Changes The Top Bar" describes, without asking about the edited rows, which the new theme holds. Edited values that do not fit in a token set SHALL stay saved as overrides, and the system SHALL show the admin which values those are; before a reload it SHALL wait until they are saved. Choosing to change the Nextcloud theme SHALL save the edits as overrides, as Save does today. An admin SHALL be able to switch the question off.
+When an admin saves token edits while no token set is active (the admin works on Nextcloud's own theme), the system SHALL ask whether to save the edits as a new theme or to change the Nextcloud theme. Saving as a new theme SHALL store the edited tokens as a custom token set under the name the admin gives. The new set SHALL appear in the active token set list without a reload, unless it changes the top bar's scripts; then the page SHALL reload as `token-set-apply-dialog` "The Page Reloads When The New Set Changes The Top Bar" describes, without asking about the edited rows, which the new theme holds. The theme is saved before its top bar is known, so with other unsaved work on the page it SHALL NOT reload and SHALL say to reload instead. Edited values that do not fit in a token set SHALL stay saved as overrides, and the system SHALL show the admin which values those are; before a reload it SHALL wait until they are saved. Choosing to change the Nextcloud theme SHALL save the edits as overrides, as Save does today. An admin SHALL be able to switch the question off.
 
 Rows: `aut-save-as-new-theme` (thematiq matrix).
 
@@ -44,6 +44,13 @@ Rows: `aut-save-as-new-theme` (thematiq matrix).
 - **THEN** the page reloads without asking about unsaved work
 - **AND** the reload waits until the leftover value is saved as an override of the new theme
 - **AND** after the reload the page shows the theme was created and applied, which values were kept as overrides, and that the page reloaded to show the new top bar
+
+#### Scenario: A new theme with another top bar does not reload over other unsaved work
+@e2e exclude Covered by Vitest in tests/vitest/admin-token-editor.spec.js ("does not reload over other unsaved work, and says to reload").
+- **GIVEN** the new theme changes the top bar's scripts and the Layout panel holds choices waiting for Save
+- **WHEN** the admin saves the edits as a new theme
+- **THEN** the page does not reload
+- **AND** the admin sees 'Theme "{name}" created and set as the active theme. Reload the page to see it.'
 
 #### Scenario: Values that fit no token set stay as overrides
 @e2e exclude Covered by Vitest in tests/vitest/admin-token-editor.spec.js: the leftover is saved as an override of the new set and listed, or listed as not saved when that fails.

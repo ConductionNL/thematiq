@@ -11,7 +11,7 @@
 - [x] 3.1 `LayerSwap.topBarNeedsReload()` compares the manifest's groups with the scripts on the page.
 - [x] 3.2 `applyLayersFor()` returns the reload sentinel before swapping; Apply, Preview, Discard preview, create and apply, and deleting the active set reload on it.
 - [x] 3.3 The apply dialog's lead says the page reloads; the theming offer comes before the reload; the result is shown after it.
-- [x] 3.4 Unsaved work asks first, with "Reload now" and "Later".
+- [x] 3.4 Unsaved work, including every Save card's draft, is asked about before anything is saved; Cancel leaves the page and the server as they were.
 - [x] 3.5 Save as new theme clears its rows and reloads after the leftover overrides are saved, with their message.
 
 ## 4. Tests

@@ -17,6 +17,13 @@ On the settings page, starting a preview MUST apply the previewed set's styleshe
 - THEN the page MUST reload
 - AND after the reload the page MUST show "Previewing in your session only. The page reloaded to show the new top bar."
 
+#### Scenario: Start with unsaved work and another top bar
+@e2e exclude Covered by Vitest in tests/vitest/admin-apply-top-bar-reload.spec.js ("with unsaved work, asks before starting the preview; Cancel starts nothing").
+- GIVEN the page has the workplace top bar, `nextcloud` is selected and the Layout panel holds choices waiting for Save
+- WHEN the admin clicks "Preview in my session"
+- THEN the panel MUST ask "Reload the page?" before `POST /settings/preview`
+- AND Cancel MUST start no preview, and give focus back to the Preview button
+
 #### Scenario: Discard
 - GIVEN a preview is active on the page, and the instance-wide set has the same top bar scripts
 - WHEN the admin clicks Discard and `DELETE /settings/preview` returns
@@ -29,6 +36,13 @@ On the settings page, starting a preview MUST apply the previewed set's styleshe
 - WHEN the admin clicks Discard and `DELETE /settings/preview` returns
 - THEN the page MUST reload
 - AND after the reload the page MUST show "Preview discarded. The page reloaded to show the new top bar."
+
+#### Scenario: Discard with unsaved work and another top bar
+@e2e exclude Covered by Vitest in tests/vitest/admin-apply-top-bar-reload.spec.js ("with unsaved work, asks before discarding; Cancel keeps the preview").
+- GIVEN the previewed set has the workplace top bar, the instance-wide set does not, and the Layout panel holds choices waiting for Save
+- WHEN the admin clicks Discard
+- THEN the panel MUST ask "Reload the page?" before `DELETE /settings/preview`
+- AND Cancel MUST keep the preview
 
 #### Scenario: Module absent
 - GIVEN `js/lib/layerSwap.js` did not load

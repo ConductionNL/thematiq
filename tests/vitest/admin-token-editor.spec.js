@@ -1140,8 +1140,8 @@ describe('admin.js token editor', () => {
 			})
 
 			/** Save the edited row as the new theme "OpenWoo". */
-			async function saveAsOpenWoo(unexpressed) {
-				await mount({ current: 'nextcloud' })
+			async function saveAsOpenWoo(unexpressed, extraHtml = '') {
+				await mount({ current: 'nextcloud', extraHtml })
 				window.ThematiqPlayground = {
 					liveTokens: (tokens) => tokens,
 					exportCss: () => ({ css: ':root {}', unexpressed }),
@@ -1164,6 +1164,21 @@ describe('admin.js token editor', () => {
 					window.sessionStorage.getItem('thematiq-reload-message'),
 				).toBe(
 					'Theme "OpenWoo" created and applied. The page reloaded to show the new top bar.',
+				)
+			})
+
+			it('does not reload over other unsaved work, and says to reload', async () => {
+				await saveAsOpenWoo(
+					[],
+					`<section data-thematiq-panel="layout">
+						<div class="thematiq-layout-panel__change">Header style</div>
+					</section>`,
+				)
+
+				expect(reload).not.toHaveBeenCalled()
+				expect(document.getElementById('thematiq-reload-dialog')).toBeNull()
+				expect(toasts()).toContain(
+					'Theme "OpenWoo" created and set as the active theme. Reload the page to see it.',
 				)
 			})
 

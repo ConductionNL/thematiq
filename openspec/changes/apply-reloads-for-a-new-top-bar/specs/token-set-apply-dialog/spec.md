@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: The Page Reloads When The New Set Changes The Top Bar
-When the admin panel puts a set on the page (Apply, Preview, Discard preview, saving edits as a new theme, deleting the active set), it MUST compare the set's `topBarScripts` from its stylesheet manifest with the thematiq scripts on the page. When a group is on the page and the set does not load it, or the set loads a group the page does not have, the panel MUST NOT swap the stylesheets; it MUST reload the page instead, because a swap can neither load those scripts nor take away what they built. Before the reload, a pending Nextcloud theming offer MUST be shown first, and the result MUST be kept and shown once after the reload, followed by "The page reloaded to show the new top bar." When the page holds unsaved work (an edited token editor row, a new group-theming row, Layout choices waiting for Save), the panel MUST ask first; "Later" MUST keep the page as it is and show the result with "Reload the page to see changes." Two sets whose groups are the same on the page MUST still be swapped in place.
+When the admin panel puts a set on the page (Apply, Preview, Discard preview, saving edits as a new theme, deleting the active set), it MUST compare the set's `topBarScripts` from its stylesheet manifest with the thematiq scripts on the page. When a group is on the page and the set does not load it, or the set loads a group the page does not have, the panel MUST NOT swap the stylesheets; it MUST reload the page instead, because a swap can neither load those scripts nor take away what they built. Before the reload, a pending Nextcloud theming offer MUST be shown first, and the result MUST be kept and shown once after the reload, followed by "The page reloaded to show the new top bar." Unsaved work is an edited token editor row, a new group-theming row, Layout choices waiting for Save, or a field the admin changed in a card with its own Save button (Custom CSS, email theming, the documents footer, the AI assistant mark, scheduled switches, group and app theming, the brand form) that was not pressed since. A field that saves as it changes is not unsaved work. When the page holds unsaved work and the action reloads, the panel MUST say so before anything is saved or started: the apply dialog in its warnings, and Preview, Discard preview, deleting the active set and an apply without the dialog in a "Reload the page?" question. Cancel MUST leave the page and the server as they were; for an apply it MUST put the dropdown back. Two sets whose groups are the same on the page MUST still be swapped in place.
 
 #### Scenario: Leaving the workplace top bar
 @e2e exclude Covered by Vitest in tests/vitest/admin-apply-top-bar-reload.spec.js ("says the page reloads, then reloads at once with the result carried over"); the reload is stubbed at window.location.
@@ -29,12 +29,27 @@ When the admin panel puts a set on the page (Apply, Preview, Discard preview, sa
 - THEN the theming-sync dialog MUST open first
 - AND the page MUST reload once that dialog closes, carrying the theming result with the apply result
 
-#### Scenario: Unsaved work is asked about first
-@e2e exclude Covered by Vitest in tests/vitest/admin-apply-top-bar-reload.spec.js ("asks before reloading, and reloads on Reload now" and "keeps the page on Later, with the result and a hint to reload").
+#### Scenario: The apply dialog warns about unsaved work
+@e2e exclude Covered by Vitest in tests/vitest/admin-apply-top-bar-reload.spec.js ("says in the apply dialog that unsaved work is lost, and Apply reloads at once" and "leaves the warning out when the top bar stays").
 - GIVEN the Layout panel holds choices waiting for Save
-- WHEN the admin applies a set with another top bar
-- THEN the panel MUST ask before reloading
-- AND "Reload now" MUST reload, and "Later" MUST keep the page and show the result with "Reload the page to see changes."
+- WHEN the admin picks a set with another top bar and the apply dialog opens
+- THEN the dialog MUST say "Changes on this page that are not saved yet are lost when it reloads."
+- AND Apply MUST reload without asking again
+
+#### Scenario: Unsaved work is asked about before anything is saved
+@e2e exclude Covered by Vitest in tests/vitest/admin-apply-top-bar-reload.spec.js ("asks before saving anything, and applies and reloads on Reload now" and "on Cancel saves nothing and puts the dropdown back").
+- GIVEN the Layout panel holds choices waiting for Save
+- WHEN the admin picks a set with another top bar whose values match the page, so no apply dialog opens
+- THEN the panel MUST ask "Reload the page?" before `POST /settings/tokenset`
+- AND "Reload now" MUST apply the set and reload
+- AND Cancel MUST save nothing and put the dropdown back on the set the page has
+
+#### Scenario: Typed Custom CSS counts until it is saved
+@e2e exclude Covered by Vitest in tests/vitest/admin-apply-top-bar-reload.spec.js ("counts typed Custom CSS until its Save is pressed").
+- GIVEN the admin typed in the Custom CSS field
+- WHEN they apply a set with another top bar
+- THEN the panel MUST ask first
+- AND once they pressed "Save custom CSS", the same apply MUST reload without asking
 
 ## MODIFIED Requirements
 
@@ -61,6 +76,7 @@ Clicking **Apply** MUST write the checked token values to `custom-overrides.css`
 - GIVEN the page has the workplace top bar and the admin picks `nextcloud`
 - WHEN the apply dialog opens
 - THEN its lead MUST end "This house style has a different top bar, so the page reloads to show it."
+- AND with unsaved work on the page its warnings MUST say "Changes on this page that are not saved yet are lost when it reloads."
 - AND on confirm the inline preview MUST stay on `<html>` until the reload, so the page does not flash back to the old set
 
 #### Scenario: Theming sync follows
