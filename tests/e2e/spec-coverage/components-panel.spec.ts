@@ -53,7 +53,8 @@ test.describe('the components and tokens panel', () => {
 		await expect(more).toBeFocused()
 	})
 
-	test('closing the panel gives the instrument back to the overview', async ({
+	// @e2e openspec/specs/admin-settings/spec.md#the-token-editor-has-one-home
+	test('the instrument stays in the panel, and General holds no token editor', async ({
 		page,
 	}) => {
 		await page.goto(THEMING_URL)
@@ -71,11 +72,36 @@ test.describe('the components and tokens panel', () => {
 			page.locator('section[data-thematiq-panel="components"]'),
 		).toBeHidden()
 		await expect(
-			page.locator('#thematiq-tab-general > #nldesign-token-editor'),
+			page.locator(
+				'section[data-thematiq-panel="components"] #nldesign-token-editor',
+			),
 		).toBeAttached()
 		await expect(
-			page.locator('#thematiq-tab-general > #nldesign-preview'),
-		).toBeAttached()
+			page.locator('#thematiq-tab-general #nldesign-token-editor'),
+		).toHaveCount(0)
+		await expect(
+			page.locator('#thematiq-tab-general #nldesign-preview'),
+		).toHaveCount(0)
+	})
+
+	test("#tokens and the preview's own fragment open the panel", async ({
+		page,
+	}) => {
+		const panel = page.locator('section[data-thematiq-panel="components"]')
+		await page.goto(THEMING_URL + '#tokens')
+		await expect(panel.locator('#nldesign-token-editor')).toBeVisible()
+		await page.goto(THEMING_URL + '#preview=status/primary-button')
+		await page.reload()
+		await expect(panel.locator('#nldesign-preview')).toBeVisible()
+		await expect(page.locator('#thematiq-tab-button-tokens')).toHaveAttribute(
+			'aria-selected',
+			'true',
+		)
+		await expect(
+			panel.locator('.nldesign-pg-chip[data-label="Primary button"]'),
+		).toHaveAttribute('aria-pressed', 'true')
+		// The selection stays in the address, so the link can be shared.
+		await expect(page).toHaveURL(/#preview=status\/primary-button$/)
 	})
 
 	test('#components/own opens Your components, and More leads there', async ({
