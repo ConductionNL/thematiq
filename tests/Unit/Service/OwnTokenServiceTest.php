@@ -212,4 +212,19 @@ final class OwnTokenServiceTest extends TestCase {
 		);
 		$this->assertSame(expected: ['label', 'type', 'value', 'darkValue', 'description'], actual: array_slice(array_keys($stored), 0, 5));
 	}//end testEachFieldRefusedInOrder()
+
+	/**
+	 * Stored own tokens and deprecation records that are not JSON objects read as none.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableStoredValuesReadAsNone(): void {
+		$this->stored[OwnTokenService::CONFIG_KEY] = 'not json';
+		$this->stored[DeprecationRecords::CONFIG_KEY] = '"a string"';
+		$config = $this->createMock(originalClassName: IConfig::class);
+		$config->method('getAppValue')->willReturnCallback(fn (string $app, string $key, $default = '') => ($this->stored[$key] ?? $default));
+
+		$this->assertSame(expected: [], actual: $this->service->list());
+		$this->assertSame(expected: [], actual: (new DeprecationRecords(config: $config))->all());
+	}//end testUnreadableStoredValuesReadAsNone()
 }//end class

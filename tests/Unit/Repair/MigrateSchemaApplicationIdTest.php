@@ -227,4 +227,37 @@ final class MigrateSchemaApplicationIdTest extends TestCase {
 		))->getName());
 
 	}//end testShippedIdsAreWellFormed()
+	/**
+	 * A failed read of the OLD application id is logged and moves nothing.
+	 *
+	 * @return void
+	 */
+	public function testAFailedReadOfTheOldAppIdMovesNothing(): void {
+		$first = $this->createMock(originalClassName: IResult::class);
+		$first->method('fetchAll')->willReturn([['slug' => 'taken']]);
+		$calls = 0;
+		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db->expects(self::exactly(2))->method('executeQuery')->willReturnCallback(
+			function (string $sql, array $params) use (&$calls, $first) {
+				$calls++;
+				if ($calls === 2) {
+					throw new \OCP\DB\Exception('old read failed');
+				}
+
+				return $first;
+			}
+		);
+		$db->expects(self::never())->method('executeStatement');
+
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects(self::once())->method('warning')->with(
+			'MigrateSchemaApplicationId: could not read schemas on the old application id; skipping.',
+			['exception' => 'old read failed']
+		);
+
+		$output = $this->createMock(originalClassName: IOutput::class);
+		$output->expects(self::once())->method('info')->with(self::stringContains(string: 'nothing to do'));
+
+		(new MigrateSchemaApplicationId(db: $db, logger: $logger))->run($output);
+	}//end testAFailedReadOfTheOldAppIdMovesNothing()
 }//end class

@@ -177,4 +177,42 @@ class DarkLogoServiceTest extends TestCase {
 		$this->assertSame(expected: 'zuiddrecht-dark.svg', actual: $this->service(setDark: 'img/logos/zuiddrecht-dark.svg')->setFile(tokenSet: 'zuiddrecht'));
 		$this->assertNull(actual: $this->service()->setFile(tokenSet: 'zuiddrecht'));
 	}//end testTheSetFile()
+	/**
+	 * Without an own file there is nothing to read.
+	 *
+	 * @return void
+	 */
+	public function testNothingToReadWithoutAFile(): void {
+		$this->assertNull(actual: $this->service()->read());
+	}//end testNothingToReadWithoutAFile()
+
+	/**
+	 * Metadata whose file has gone from app data reads as no file.
+	 *
+	 * @return void
+	 */
+	public function testAMissingFileReadsAsNone(): void {
+		$this->app[DarkLogoService::KEY_ASSET] = json_encode(['mime' => 'image/png', 'size' => 10, 'name' => 'wit.png']);
+		$config = $this->createMock(originalClassName: IConfig::class);
+		$config->method('getAppValue')->willReturnCallback(fn (string $app, string $key, $default = '') => ($this->app[$key] ?? $default));
+		$folder = $this->createMock(originalClassName: ISimpleFolder::class);
+		$folder->expects($this->once())->method('getFile')->with('logo.png')->willThrowException(new \OCP\Files\NotFoundException('logo.png'));
+		$appData = $this->createMock(originalClassName: IAppData::class);
+		$appData->method('getFolder')->willReturn($folder);
+
+		$service = new DarkLogoService(appData: $appData, config: $config, logos: $this->createMock(originalClassName: LogoLayerService::class));
+
+		$this->assertNull(actual: $service->read());
+	}//end testAMissingFileReadsAsNone()
+
+	/**
+	 * A picked name that is nothing but a path or control characters is shown as `logo.<ext>`.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyNameFallsBackToTheStoredName(): void {
+		$meta = $this->service()->store(bytes: "\x89PNG\r\n\x1a\n" . str_repeat("\0", 32), name: "\x01\x02");
+
+		$this->assertSame(expected: 'logo.png', actual: $meta['name']);
+	}//end testAnEmptyNameFallsBackToTheStoredName()
 }//end class

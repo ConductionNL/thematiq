@@ -20,6 +20,7 @@ use OCA\Thematiq\Service\PlaygroundStateService;
 use OCA\Thematiq\Service\ThemePreviewService;
 use OCA\Thematiq\Service\TokenSetService;
 use OCA\Thematiq\Settings\Admin;
+use OCA\Thematiq\Settings\AdminBootReads;
 use OCA\Thematiq\Settings\AdminFormServices;
 use OCA\Thematiq\Settings\AdminPageState;
 use OCP\AppFramework\Http\TemplateResponse;
@@ -28,6 +29,8 @@ use OCP\IConfig;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -71,6 +74,8 @@ class AdminInitialStateTest extends TestCase {
 	 * @param array<string, mixed> $captured Filled with key => value as provided.
 	 * @param string|null $playgroundSetAsked Filled with the set the playground state was assembled for.
 	 * @param string $environment The environment.
+	 * @param array<string, string> $appValues Further stored app values, by key.
+	 * @param AdminBootReads|null $bootReads The boot reads, or null to leave them to the page.
 	 *
 	 * @return Admin The system under test.
 	 */
@@ -80,6 +85,8 @@ class AdminInitialStateTest extends TestCase {
 		array &$captured,
 		?string &$playgroundSetAsked = null,
 		string $environment = '',
+		array $appValues = [],
+		?AdminBootReads $bootReads = null,
 	): Admin {
 		$captured = [];
 
@@ -90,7 +97,11 @@ class AdminInitialStateTest extends TestCase {
 			})
 		);
 		$config->method('getAppValue')->willReturnCallback(
-			static function (string $app, string $key, string $default = '') use ($iconPackOverride) {
+			static function (string $app, string $key, string $default = '') use ($iconPackOverride, $appValues) {
+				if (isset($appValues[$key]) === true) {
+					return $appValues[$key];
+				}
+
 				if ($key === 'icon_pack') {
 					return $iconPackOverride;
 				}
@@ -180,7 +191,8 @@ class AdminInitialStateTest extends TestCase {
 			page: new AdminPageState(
 				initialState: $initialState,
 				request: $this->createMock(originalClassName: IRequest::class),
-				playground: $playgroundState
+				playground: $playgroundState,
+				bootReads: $bootReads
 			)
 		);
 	}//end buildAdmin()
@@ -374,4 +386,37 @@ class AdminInitialStateTest extends TestCase {
 		$params = $this->buildAdmin(activePreview: null, iconPackOverride: '', captured: $captured)->getForm()->getParams();
 		$this->assertSame(expected: '', actual: $params['environment']);
 	}//end testTheFormCarriesTheDeclaredEnvironment()
+	/**
+	 * Stored menu choices reach the form, and the boot reads are published for the current set.
+	 *
+	 * @return void
+	 */
+	public function testStoredMenuChoicesAndBootReadsArePublished(): void {
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->willThrowException(new \RuntimeException('not wired'));
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->atLeastOnce())->method('debug');
+		$captured = [];
+		$admin    = $this->buildAdmin(
+			activePreview: null,
+			iconPackOverride: '',
+			captured: $captured,
+			appValues: [
+				'menu.style' => '"classic"',
+				'menu.showCreateButton' => 'false',
+				'menu.showCreateActions' => 'true',
+				'menu.showContactsMenu' => 'false',
+			],
+			bootReads: new AdminBootReads(container: $container, logger: $logger)
+		);
+
+		$params = $admin->getForm()->getParams();
+
+		$this->assertSame(expected: 'classic', actual: $params['menuStyle']);
+		$this->assertFalse(condition: $params['showCreateButton']);
+		$this->assertTrue(condition: $params['showCreateRow'], message: 'an unset switch follows the shared create-actions switch');
+		$this->assertFalse(condition: $params['showContactsMenu']);
+		$this->assertArrayHasKey(key: 'bootReads', array: $captured);
+		$this->assertSame(expected: [], actual: $captured['bootReads'], message: 'every read failed, so the page asks for them itself');
+	}//end testStoredMenuChoicesAndBootReadsArePublished()
 }//end class

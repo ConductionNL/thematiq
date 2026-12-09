@@ -177,4 +177,32 @@ final class ExternalAppsTest extends TestCase {
 		);
 		$this->assertSame(expected: '', actual: $rows[0]['url']);
 	}//end testTheAdminPageGetsEveryApp()
+
+	/**
+	 * A non-string address counts as empty and removes that app.
+	 *
+	 * @return void
+	 */
+	public function testANonStringAddressRemovesThatApp(): void {
+		$this->apps()->save(urls: ['chat' => 'https://chat.example.org', 'wiki' => 'https://wiki.example.org']);
+		$this->assertSame(expected: [], actual: $this->apps()->save(urls: ['chat' => ['https://chat.example.org']]));
+		$this->assertSame(expected: '{"wiki":"https:\/\/wiki.example.org"}', actual: $this->stored[ExternalApps::CONFIG_KEY]);
+	}//end testANonStringAddressRemovesThatApp()
+
+	/**
+	 * The OpenProject half saves modules, refuses a bad address and is handed out as is.
+	 *
+	 * @return void
+	 */
+	public function testOpenProjectHalfSavesModulesAndRefusesBadAddress(): void {
+		$openProject = $this->apps()->openProject();
+		$this->assertInstanceOf(expected: OpenProjectModules::class, actual: $openProject);
+
+		$this->assertFalse(condition: $openProject->save(url: 'javascript:alert(1)', modules: 'boards'));
+		$this->assertSame(expected: [], actual: $this->stored, message: 'a refused address saves nothing');
+
+		$this->assertTrue(condition: $openProject->save(url: 'https://op.example.org/', modules: 'Boards, gantt, nope'));
+		$this->assertSame(expected: 'https://op.example.org', actual: $this->stored['openproject_url']);
+		$this->assertSame(expected: 'boards,gantt', actual: $this->stored['openproject_modules']);
+	}//end testOpenProjectHalfSavesModulesAndRefusesBadAddress()
 }//end class

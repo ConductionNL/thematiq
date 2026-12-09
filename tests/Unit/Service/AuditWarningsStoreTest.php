@@ -233,4 +233,88 @@ class AuditWarningsStoreTest extends TestCase {
 
 		$this->assertNull(actual: $this->newStore()->get(appPath: $this->appDir, key: 'utrecht-1'));
 	}//end testDamagedFileIsReadAsEmpty()
+	/**
+	 * Warnings that cannot be encoded as JSON are not written.
+	 *
+	 * @return void
+	 */
+	public function testUnencodableWarningsAreNotWritten(): void {
+		$store = $this->newStore();
+		$store->put(key: 'utrecht-1', warnings: ["\xB1\x31"]);
+		$store->write(appPath: $this->appDir);
+
+		$this->assertSame(expected: 0, actual: $this->writes);
+		$this->assertSame(expected: [], actual: $this->files);
+	}//end testUnencodableWarningsAreNotWritten()
+
+	/**
+	 * A failed write is logged at debug level and otherwise ignored.
+	 *
+	 * @return void
+	 */
+	public function testAFailedWriteIsLogged(): void {
+		$appData = $this->createMock(originalClassName: IAppData::class);
+		$appData->method('getFolder')->willThrowException(new NotFoundException('audit'));
+		$appData->method('newFolder')->willThrowException(new \RuntimeException('disk full'));
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('debug')->with(
+			$this->stringContains('were not stored'),
+			['message' => 'disk full']
+		);
+
+		$store = new AuditWarningsStore(appData: $appData, logger: $logger);
+		$store->put(key: 'utrecht-1', warnings: []);
+		$store->write(appPath: $this->appDir);
+	}//end testAFailedWriteIsLogged()
+
+	/**
+	 * The fingerprint is taken once per request per app path.
+	 *
+	 * @return void
+	 */
+	public function testTheFingerprintIsTakenOncePerRequest(): void {
+		$store = $this->newStore();
+		$first = $store->fingerprint(appPath: $this->appDir);
+		file_put_contents($this->appDir . '/token-sets.json', '[{"id":"changed"}]');
+
+		$this->assertSame(expected: $first, actual: $store->fingerprint(appPath: $this->appDir));
+		$this->assertNotSame(expected: $first, actual: $this->newStore()->fingerprint(appPath: $this->appDir));
+	}//end testTheFingerprintIsTakenOncePerRequest()
+
+	/**
+	 * Without a css folder only the manifests count, and a missing manifest changes the fingerprint.
+	 *
+	 * @return void
+	 */
+	public function testAnAppWithoutCssIsFingerprintedByItsManifests(): void {
+		$bare = sys_get_temp_dir() . '/thematiq-audit-bare-' . uniqid();
+		mkdir($bare);
+		try {
+			$missing = $this->newStore()->fingerprint(appPath: $bare);
+			$this->assertSame(
+				expected: hash('xxh3', "design-systems.json:missing\ntoken-sets.json:missing"),
+				actual: $missing
+			);
+
+			file_put_contents($bare . '/token-sets.json', '[]');
+			$this->assertNotSame(expected: $missing, actual: $this->newStore()->fingerprint(appPath: $bare));
+		} finally {
+			@unlink($bare . '/token-sets.json');
+			rmdir($bare);
+		}
+	}//end testAnAppWithoutCssIsFingerprintedByItsManifests()
+
+	/**
+	 * A file made from the current inputs whose warnings are not a map is read as empty.
+	 *
+	 * @return void
+	 */
+	public function testAFileWithoutAWarningsMapIsReadAsEmpty(): void {
+		$fingerprint = $this->newStore()->fingerprint(appPath: $this->appDir);
+		$this->files[AuditWarningsStore::FOLDER] = [
+			AuditWarningsStore::FILE => json_encode(['inputs' => $fingerprint, 'warnings' => 'none']),
+		];
+
+		$this->assertNull(actual: $this->newStore()->get(appPath: $this->appDir, key: 'utrecht-1'));
+	}//end testAFileWithoutAWarningsMapIsReadAsEmpty()
 }//end class

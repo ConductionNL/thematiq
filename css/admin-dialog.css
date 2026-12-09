@@ -697,14 +697,6 @@ dialog.thematiq-admin-dialog::backdrop {
 	color: var(--color-text-maxcontrast);
 }
 
-.thematiq-admin-dialog__usage code {
-	font:
-		400 13px ui-monospace,
-		Menlo,
-		monospace;
-	color: var(--nl-color-grey-text, var(--color-main-text));
-}
-
 .thematiq-admin-dialog .thematiq-admin-dialog__error:empty {
 	display: none;
 }

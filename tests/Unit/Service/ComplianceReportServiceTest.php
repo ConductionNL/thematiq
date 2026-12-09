@@ -27,6 +27,7 @@ use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IConfig;
 use OCP\IURLGenerator;
+use OCP\ServerVersion;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -659,4 +660,58 @@ class ComplianceReportServiceTest extends TestCase {
 		$this->assertSame(expected: 'unevaluated', actual: $shippedUnevaluated['verdict']);
 		$this->assertSame(expected: 'unevaluated', actual: $complianceUnevaluated['verdict']);
 	}//end testSharedContractWithShippedTokenSetAuditService()
+	/**
+	 * A missing --color-* mapping file leaves every mapped pair unevaluated, naming the missing mapping.
+	 *
+	 * @return void
+	 */
+	public function testMissingMappingFileLeavesPairsUnevaluated(): void {
+		unlink($this->appDir . '/css/systems/nldesign/overrides.css');
+
+		$data = $this->service->generate();
+		$pair = $this->findPair(pairs: $data['pairs'], foreground: '--color-main-text');
+
+		$this->assertSame(expected: 'unevaluated', actual: $pair['verdict']);
+		$this->assertStringContainsString(needle: 'no nldesign token mapping for design system "nldesign"', haystack: (string)$pair['note']);
+		$this->assertSame(expected: 'incomplete', actual: $data['summary']['verdict']);
+	}//end testMissingMappingFileLeavesPairsUnevaluated()
+
+	/**
+	 * The Nextcloud version comes from the server version, and a failing lookup reports "unknown".
+	 *
+	 * @return void
+	 */
+	public function testNextcloudVersionFromServerVersion(): void {
+		$build = function (ServerVersion $version): ComplianceReportService {
+			$base = $this->buildService();
+			$ref = new \ReflectionClass(ComplianceReportService::class);
+
+			return new ComplianceReportService(
+				measuring: $ref->getProperty('measuring')->getValue($base),
+				theme: $ref->getProperty('theme')->getValue($base),
+				instance: $ref->getProperty('instance')->getValue($base),
+				serverVersion: $version
+			);
+		};
+
+		$working = new readonly class extends ServerVersion {
+			public function __construct() {
+			}
+
+			public function getVersion(): array {
+				return [33, 0, 1, 2];
+			}
+		};
+		$this->assertSame(expected: '33.0.1.2', actual: $build($working)->generate()['metadata']['nextcloudVersion']);
+
+		$failing = new readonly class extends ServerVersion {
+			public function __construct() {
+			}
+
+			public function getVersion(): array {
+				throw new \RuntimeException('no server');
+			}
+		};
+		$this->assertSame(expected: 'unknown', actual: $build($failing)->generate()['metadata']['nextcloudVersion']);
+	}//end testNextcloudVersionFromServerVersion()
 }//end class

@@ -744,6 +744,18 @@ class ThemingServiceTest extends TestCase {
 	}//end testGetImageManagerReturnsTheInjectedInstance()
 
 	/**
+	 * Giving an image slot back to Nextcloud is core's undo of that slot.
+	 *
+	 * @spec openspec/specs/platform-properties/spec.md#requirement-the-favicon-is-a-core-image-slot-the-theming-sync-may-fill-req-tplat-003
+	 *
+	 * @return void
+	 */
+	public function testUndoImageUndoesThatSlotInCore(): void {
+		$this->themingDefaults->expects($this->once())->method('undo')->with('favicon');
+		$this->service->undoImage(key: 'favicon');
+	}//end testUndoImageUndoesThatSlotInCore()
+
+	/**
 	 * Every refusal of the colour and image checks, with its exact message; empty values are not checked.
 	 *
 	 * @return void

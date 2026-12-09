@@ -2598,6 +2598,15 @@
         "{file} holds the configuration this server already has. Nothing would change.": "{file} bevat de configuratie die deze server al heeft. Er zou niets wijzigen.",
         "Applying {file} changes the following. Nothing changes until you choose Apply.": "Het toepassen van {file} wijzigt het volgende. Er wijzigt niets totdat u Toepassen kiest.",
         "Display options": "Weergaveopties",
+        "Confirmed": "Bevestigd",
+        "Search house styles": "Zoek huisstijlen",
+        "No house style matches your search.": "Geen huisstijl past bij je zoekopdracht.",
+        "_{shown} of %n house style_::_{shown} of %n house styles_": [
+            "{shown} van %n huisstijl",
+            "{shown} van %n huisstijlen"
+        ],
+        "{shown} of %n house style": "{shown} van %n huisstijl",
+        "{shown} of %n house styles": "{shown} van %n huisstijlen",
         "Privacy policy link": "Privacybeleid link",
         "{field} was not saved.": "{field} is niet opgeslagen.",
         "Thematiq fills these from the active token set while \"Keep the Nextcloud theme in line with the set\" is on, under Colours and images above. Turn it off to change them here.": "Thematiq vult deze uit de actieve tokenset zolang \"Nextcloud-thema gelijk houden met de set\" aan staat, onder Kleuren en afbeeldingen hierboven. Zet die uit om ze hier te wijzigen.",

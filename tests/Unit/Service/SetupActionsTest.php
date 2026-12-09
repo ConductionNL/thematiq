@@ -305,6 +305,8 @@ class SetupActionsTest extends TestCase {
 			'hideSlogan' => ['tokenSet' => 'amsterdam', 'hideSlogan' => 'yes'],
 			'loginStyle' => ['tokenSet' => 'amsterdam', 'loginStyle' => 'dark'],
 			'menu.style' => ['tokenSet' => 'amsterdam', 'menu' => ['style' => 'classic']],
+			'menu' => ['tokenSet' => 'amsterdam', 'menu' => 'on'],
+			'confirmRestricted' => ['tokenSet' => 'amsterdam', 'confirmRestricted' => true],
 		];
 		foreach ($cases as $key => $request) {
 			try {
@@ -417,6 +419,37 @@ class SetupActionsTest extends TestCase {
 		$actions->apply(request: ['tokenSet' => 'amsterdam', 'loginStyle' => 'house-style'], uid: 'admin');
 		$this->assertSame(expected: ['user', 'guest', 'public', 'error', 'login'], actual: json_decode($this->store['themed_contexts'], true));
 	}//end testTheNextcloudLoginRemovesTheLoginContext()
+
+	/**
+	 * Stored contexts that are not a JSON list count as none, so the Nextcloud login stores every context but login.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableStoredContextsCountAsNone(): void {
+		$this->store['themed_contexts'] = 'not json';
+		$this->make()->apply(request: ['tokenSet' => 'amsterdam', 'loginStyle' => 'nextcloud'], uid: 'admin');
+		$this->assertSame(expected: ['user', 'guest', 'public', 'error'], actual: json_decode($this->store['themed_contexts'], true));
+	}//end testUnreadableStoredContextsCountAsNone()
+
+	/**
+	 * Theming values the sync refused entirely fail the Nextcloud theme step, unaudited.
+	 *
+	 * @return void
+	 */
+	public function testThemingValuesThatDidNotValidateFailTheStep(): void {
+		$actions = $this->make();
+		$this->coreSync->method('themingParams')->willReturn(['primary_color' => 'nonsense']);
+		$this->coreSync->method('sync')->willReturn([]);
+
+		$result = $actions->apply(
+			request: ['tokenSet' => 'amsterdam', 'nextcloudThemeFollows' => true, 'menu' => ['enabled' => false]],
+			uid: 'admin'
+		);
+
+		$this->assertSame(expected: ['nextcloud-theme'], actual: $result['failed']);
+		$this->assertFalse(condition: $result['completed']);
+		$this->assertNotContains(needle: 'theming_sync_applied', haystack: array_column($this->audit, 0));
+	}//end testThemingValuesThatDidNotValidateFailTheStep()
 
 	/**
 	 * The menu off stores classic alone and leaves the top bar.

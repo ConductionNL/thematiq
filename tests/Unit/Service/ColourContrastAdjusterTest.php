@@ -48,4 +48,15 @@ class ColourContrastAdjusterTest extends TestCase {
 
 		$this->assertSame(expected: '165c3e9d7f72aded', actual: substr(hash('sha256', (string)json_encode($out)), 0, 16));
 	}//end testTheRepairGolden()
+
+	/**
+	 * A value that is not a colour has no opaque form; a half-transparent one is blended over the page.
+	 *
+	 * @return void
+	 */
+	public function testOpaqueBlendsOverThePageOrGivesNull(): void {
+		$adjuster = new ColourContrastAdjuster(contrast: new ContrastService(), parser: new ColourLiteralParser());
+		$this->assertNull(actual: $adjuster->opaque(value: 'not a colour', page: [255, 255, 255]));
+		$this->assertSame(expected: [0, 0, 0], actual: $adjuster->opaque(value: '#000000', page: [255, 255, 255]));
+	}//end testOpaqueBlendsOverThePageOrGivesNull()
 }//end class

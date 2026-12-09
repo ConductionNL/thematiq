@@ -229,4 +229,29 @@ final class CustomTokenSetsBundleSectionTest extends TestCase {
 
 		$this->assertSame(['galleryId' => 'gemeente-l', 'sourceUrl' => $sourceUrl], $resolved[0]['entry']['provenance']);
 	}//end testProvenanceAcceptsWhatTheGalleryAccepts()
+
+	/**
+	 * A colours or gallery origin is kept as its kind alone; a file origin with an unknown input keeps an empty input.
+	 *
+	 * @return void
+	 */
+	public function testOriginsKeepOnlyWhatTheAppWrites(): void {
+		$css = ':root { --nldesign-color-primary: #154273; }';
+		$bundle = [
+			'customTokenSets' => [
+				['id' => 'custom-g', 'name' => 'G', 'css' => $css, 'origin' => ['kind' => 'gallery', 'extra' => 'dropped']],
+				['id' => 'custom-h', 'name' => 'H', 'css' => $css, 'origin' => ['kind' => 'colours']],
+				['id' => 'custom-i', 'name' => 'I', 'css' => $css, 'origin' => ['kind' => 'file', 'input' => 'Z']],
+			],
+		];
+		$errors = [];
+
+		$resolved = $this->section()->validate($bundle, $errors);
+
+		$this->assertSame([], $errors);
+		$this->assertSame(
+			[['kind' => 'gallery'], ['kind' => 'colours'], ['kind' => 'file', 'input' => '']],
+			array_map(static fn (array $set): array => $set['entry']['origin'], $resolved)
+		);
+	}//end testOriginsKeepOnlyWhatTheAppWrites()
 }//end class
