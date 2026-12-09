@@ -75,10 +75,17 @@ html[data-thematiq-open-panel]
 	gap: 16px;
 	box-sizing: border-box;
 	margin: 0;
-	padding: 20px 22px;
-	border: 1px solid var(--color-border);
-	border-radius: 12px;
+	padding: var(--thematiq-card-padding-block) var(--thematiq-card-padding-inline);
+	border: var(--thematiq-card-border);
+	border-radius: var(--thematiq-card-radius);
 	background: var(--color-main-background);
+}
+
+/* The card that shows the result of the choices on the page: a primary edge, which needs a square corner. */
+#nldesign-settings .thematiq-panel .thematiq-panel__card.thematiq-card--result {
+	padding-inline-start: calc(var(--thematiq-card-padding-inline) + 4px);
+	border-radius: 0;
+	box-shadow: inset 4px 0 0 var(--color-primary-element);
 }
 
 #nldesign-settings .thematiq-panel .thematiq-panel__card-title {
@@ -86,17 +93,10 @@ html[data-thematiq-open-panel]
 	max-width: none !important;
 	margin: 0 !important;
 	padding: 0 !important;
-	font-size: 18px !important;
+	font-size: var(--thematiq-card-title-size) !important;
 	font-weight: 700 !important;
 	line-height: 1.2 !important;
 	text-align: start !important;
-}
-
-#nldesign-settings
-	.thematiq-panel
-	.thematiq-panel__aside
-	.thematiq-panel__card-title {
-	font-size: 17px !important;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-panel__card-head {
@@ -107,21 +107,13 @@ html[data-thematiq-open-panel]
 }
 
 #nldesign-settings .thematiq-panel .thematiq-panel__count {
-	display: inline-flex;
-	align-items: center;
 	justify-content: center;
-	box-sizing: border-box;
 	min-width: 24px;
-	height: 24px;
-	padding: 0 8px;
-	border-radius: 12px;
 	background: var(
 			--nl-color-orange-light,
 			color-mix(in srgb, var(--color-warning) 12%, var(--color-main-background))
 		) !important;
 	color: var(--nl-color-orange-text, var(--color-warning-text, var(--color-warning)));
-	font-size: 13px;
-	font-weight: 700;
 }
 
 /* An option: its label and hint on the left, the control and what the theme says on the right. */
@@ -158,18 +150,11 @@ html[data-thematiq-open-panel]
 	grid-column: 2;
 	grid-row: 1 / span 2;
 	align-self: start;
-	box-sizing: border-box;
 	width: 100%;
-	height: 40px;
-	min-height: 40px;
 	margin: 0;
-	padding: 0 10px;
-	border: 1px solid var(--color-border-maxcontrast);
-	border-radius: 8px;
 	/* The colour only: core draws the select chevron as its background image. */
 	background-color: var(--color-main-background);
 	color: var(--color-main-text);
-	font-size: 15px;
 }
 
 /* The select spans the label's and the hint's rows; this line sits 4px under it. */
@@ -388,12 +373,8 @@ html[data-thematiq-open-panel]
 }
 
 #nldesign-settings .thematiq-panel .thematiq-layout-panel__pill {
-	padding: 3px 10px;
-	border-radius: 12px;
 	background: var(--color-background-hover) !important;
 	color: var(--nl-color-grey-text, var(--color-main-text));
-	font-size: 13px;
-	font-weight: 600;
 }
 
 #nldesign-settings
@@ -402,13 +383,6 @@ html[data-thematiq-open-panel]
 	.thematiq-layout-panel__pill {
 	background: var(--color-primary-element-light) !important;
 	color: var(--color-primary-element-light-text);
-}
-
-#nldesign-settings .thematiq-panel .thematiq-layout-panel__preview--after {
-	padding-left: 26px;
-	box-shadow: inset 4px 0 0 var(--color-primary-element);
-	/* A card with a coloured edge has square corners, so the edge ends where the card ends (TqLayout). */
-	border-radius: 0;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-layout-panel__preview {
@@ -422,14 +396,13 @@ html[data-thematiq-open-panel]
 /* Layout's ways in to Environment marker and AI assistant, as TqLayout draws them. */
 #nldesign-settings .thematiq-layout-panel .thematiq-panel__aside .thematiq-panel__entry {
 	gap: 10px;
-	padding: 20px 22px;
 }
 
 /* The small drawings of the workspace and the login card. */
 #nldesign-settings .thematiq-panel .thematiq-preview {
 	overflow: hidden;
 	border: 1px solid var(--color-border);
-	border-radius: 10px;
+	border-radius: var(--border-radius-element, 8px);
 	background: var(
 		--nldesign-component-content-surface-background-color,
 		var(--color-background-hover)
@@ -648,7 +621,7 @@ html[data-thematiq-open-panel]
 	overflow: hidden;
 	width: 210px;
 	border: 1px solid var(--color-border);
-	border-radius: 10px;
+	border-radius: var(--border-radius-element, 8px);
 	background: var(--color-main-background);
 }
 
@@ -738,15 +711,12 @@ html[data-thematiq-open-panel]
 
 #nldesign-settings .thematiq-panel .thematiq-dark-panel__preview {
 	gap: 12px;
-	padding: 18px 20px;
 }
 
 #nldesign-settings
 	.thematiq-panel
 	.thematiq-panel__aside
 	.thematiq-dark-panel__aside-title {
-	font-size: 15px !important;
-	font-weight: 600 !important;
 	color: var(--color-text-maxcontrast) !important;
 }
 
@@ -754,9 +724,7 @@ html[data-thematiq-open-panel]
 	.thematiq-panel
 	.thematiq-dark-panel__preview
 	.thematiq-dark-panel__aside-title {
-	font-size: 17px !important;
-	font-weight: 700 !important;
-	color: var(--color-main-text);
+	color: var(--color-main-text) !important;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-dark-panel__frame {
@@ -978,14 +946,6 @@ html[data-thematiq-open-panel]
 	border-radius: 6px;
 }
 
-#nldesign-settings .thematiq-panel .thematiq-dark-panel__pill,
-#thematiq-lead-line .thematiq-dark-panel__status {
-	padding: 3px 10px;
-	border-radius: 12px;
-	font-size: 13px;
-	font-weight: 600;
-	white-space: nowrap;
-}
 
 #nldesign-settings .thematiq-panel .thematiq-dark-panel__pill--surface,
 #thematiq-lead-line .thematiq-dark-panel__status--none {
@@ -1161,7 +1121,6 @@ html[data-thematiq-open-panel]
 #nldesign-settings .thematiq-panel .nldesign-custom-css {
 	gap: 16px;
 	margin: 0 !important;
-	padding: 22px 24px;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-css-panel__head {
@@ -1337,7 +1296,6 @@ html[data-thematiq-open-panel]
 
 #nldesign-settings .thematiq-panel .thematiq-css-panel__aside-card {
 	gap: 12px;
-	padding: 18px 20px;
 }
 
 /* A value that does not fit beside its label goes under it, right-aligned like
@@ -1379,7 +1337,6 @@ html[data-thematiq-open-panel]
 #nldesign-settings .thematiq-panel .nldesign-audit-log {
 	gap: 16px;
 	margin: 0 0 20px !important;
-	padding: 22px 24px;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-log-panel__count {
@@ -1463,18 +1420,11 @@ html[data-thematiq-open-panel]
 	outline-offset: 2px;
 }
 
-#nldesign-settings
-	.thematiq-panel
-	.thematiq-log-panel__cards
-	.thematiq-panel__card-title {
-	font-size: 17px !important;
-}
 
 /* Fonts (TqFonts). */
 #nldesign-settings .thematiq-panel .thematiq-fonts-panel__card {
 	gap: 16px;
 	margin: 0 !important;
-	padding: 22px 24px;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-fonts-panel__notice {
@@ -1514,17 +1464,10 @@ html[data-thematiq-open-panel]
 
 #nldesign-settings .thematiq-panel .thematiq-fonts-panel__field input[type='text'],
 #nldesign-settings .thematiq-panel .thematiq-fonts-panel__field select {
-	box-sizing: border-box;
 	width: 100%;
-	height: 40px;
-	min-height: 40px;
 	margin: 0;
-	padding: 0 12px;
-	border: 1px solid var(--color-border-maxcontrast);
-	border-radius: 8px;
 	/* The colour only: core draws the select chevron as its background image. */
 	background-color: var(--color-main-background);
-	font-size: 15px;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-font-list {
@@ -1573,13 +1516,8 @@ html[data-thematiq-open-panel]
 }
 
 #nldesign-settings .thematiq-panel .thematiq-font-row__pill {
-	display: inline-flex;
-	padding: 3px 10px;
-	border-radius: 12px;
 	background: var(--color-background-hover);
 	color: var(--nl-color-grey-text, var(--color-main-text));
-	font-size: 13px;
-	font-weight: 600;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-font-row__pill--in-use {
@@ -1695,7 +1633,6 @@ html[data-thematiq-open-panel]
 #nldesign-settings .thematiq-panel .thematiq-contrast-panel__card {
 	gap: 16px;
 	margin: 0 0 20px !important;
-	padding: 22px 24px;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-contrast-panel__colour {
@@ -1812,16 +1749,9 @@ html[data-thematiq-open-panel]
 	}
 }
 
-/* The status pill the Tq boards draw: 13px/600 on a tint, 3px 10px, the
- * set's status-badge colours (Zuiddrecht: #1e6b2a on #e7f3ea) with Nextcloud's
- * own colours behind them, and a 14px check or alert icon before a pass or a
- * fail. */
+/* The status pill: the set's status-badge colours (Zuiddrecht: #1e6b2a on #e7f3ea) with Nextcloud's
+ * own colours behind them, and a 14px check or alert icon before a pass or a fail. */
 #nldesign-settings .thematiq-panel .thematiq-contrast-panel__pill {
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	padding: 3px 10px;
-	border-radius: 12px;
 	background: var(
 		--nldesign-component-status-badge-neutral-background-color,
 		var(--color-background-hover)
@@ -1830,10 +1760,6 @@ html[data-thematiq-open-panel]
 		--nldesign-component-status-badge-neutral-color,
 		var(--nl-color-grey-text, var(--color-main-text))
 	);
-	font-size: 13px;
-	font-weight: 600;
-	line-height: normal;
-	white-space: nowrap;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-contrast-panel__pill--pass {
@@ -2153,12 +2079,8 @@ html[data-thematiq-open-panel]
 
 #nldesign-settings .thematiq-panel .thematiq-switches-panel__fields select,
 #nldesign-settings .thematiq-panel .thematiq-switches-panel__fields input {
-	box-sizing: border-box;
 	width: 100%;
-	height: 40px;
 	margin: 0;
-	/* The board's 1px field line; Nextcloud draws inputs at 2px. */
-	border-width: 1px;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-switches-panel__optional {
@@ -2455,16 +2377,12 @@ html[data-thematiq-open-panel]
 
 #nldesign-settings .thematiq-panel .nldesign-gallery-foot .nldesign-badge--success {
 	align-self: stretch;
-	padding: 2px 10px;
-	border-radius: 10px;
 	background: color-mix(
 		in srgb,
 		var(--color-success) 12%,
 		var(--color-main-background)
 	) !important;
 	color: var(--color-success-text, var(--color-success));
-	font-size: 12px;
-	font-weight: 600;
 }
 
 #nldesign-settings
@@ -2566,13 +2484,6 @@ html[data-thematiq-open-panel]
 	display: none;
 }
 
-#nldesign-settings .thematiq-own-sets-panel .thematiq-upload-result__pill {
-	padding: 3px 10px;
-	border-radius: 12px;
-	font-size: 13px;
-	font-weight: 600;
-	white-space: nowrap;
-}
 
 #nldesign-settings .thematiq-own-sets-panel .thematiq-upload-result__pill--pass {
 	background: var(
@@ -2602,16 +2513,7 @@ html[data-thematiq-open-panel]
 /* TqUploadSet: a set's contrast in the table as the board's pill: 13 px,
    3 px by 10 px, the status tint, a check before WCAG AA. */
 #nldesign-settings .thematiq-own-sets-panel td > .nldesign-badge {
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
 	margin: 0;
-	padding: 3px 10px;
-	border-radius: 12px;
-	font-size: 13px;
-	font-weight: 600;
-	line-height: 15px;
-	white-space: nowrap;
 }
 
 #nldesign-settings .thematiq-own-sets-panel td > .nldesign-badge--ok {
@@ -2824,14 +2726,13 @@ html[data-thematiq-open-panel]
 	.nldesign-fields
 	.nldesign-field
 	input[type='text'] {
-	box-sizing: border-box;
 	width: 100%;
 	min-width: 0;
-	height: 40px;
 }
 
+/* The colour picker is as tall as the field beside it. */
 #nldesign-settings .thematiq-own-sets-panel .nldesign-brand-colour {
-	height: 40px;
+	height: var(--default-clickable-area, 34px);
 }
 
 #nldesign-settings
@@ -2879,16 +2780,12 @@ html[data-thematiq-open-panel]
 }
 
 #nldesign-settings .thematiq-own-sets-panel .nldesign-brand-ratio__pill {
-	padding: 1px 10px;
-	border-radius: 10px;
 	background: color-mix(
 		in srgb,
 		var(--color-success) 12%,
 		var(--color-main-background)
 	) !important;
 	color: var(--color-success-text, var(--color-success));
-	font-size: 12px;
-	font-weight: 600;
 }
 
 #nldesign-settings .thematiq-own-sets-panel .nldesign-brand-ratio__pill::before {
@@ -2940,9 +2837,7 @@ html[data-thematiq-open-panel]
 #nldesign-settings .thematiq-own-sets-panel .nldesign-upload-row input {
 	width: 100%;
 	max-width: none;
-	height: 40px;
 	margin: 0;
-	box-sizing: border-box;
 }
 
 #nldesign-settings .thematiq-own-sets-panel .nldesign-upload-row .nldesign-form-actions {
@@ -3129,7 +3024,6 @@ html[data-thematiq-open-panel]
 #nldesign-settings .thematiq-panel .thematiq-groups-panel__table select {
 	width: 100%;
 	min-width: 190px;
-	height: 38px;
 	margin: 0;
 }
 
@@ -3187,14 +3081,9 @@ html[data-thematiq-open-panel]
 
 #nldesign-settings .thematiq-panel input.nldesign-group-theming-search__input {
 	width: 100%;
-	height: 38px;
-	min-height: 38px;
 	margin: 0;
-	padding: 0 10px 0 32px;
-	box-sizing: border-box;
+	padding-inline-start: 32px;
 	border: 2px solid var(--color-primary-element);
-	border-radius: 8px;
-	font-size: 14px;
 }
 
 #nldesign-settings .thematiq-panel input.nldesign-group-theming-search__input::-webkit-search-cancel-button {
@@ -3280,18 +3169,11 @@ html[data-thematiq-open-panel]
 }
 
 #nldesign-settings .thematiq-panel .nldesign-group-theming-allowed__pill {
-	display: inline-flex;
-	align-items: center;
-	padding: 3px 10px;
-	border-radius: 12px;
 	background: var(--color-primary-element-light, var(--color-primary-light));
 	color: var(
 		--color-primary-element-light-text,
 		var(--color-primary-light-text)
 	);
-	font-size: 13px;
-	font-weight: 600;
-	white-space: nowrap;
 }
 
 /* The Delegated to sub-admins card's editor: the group, then the token sets
@@ -3334,9 +3216,7 @@ html[data-thematiq-open-panel]
 
 #nldesign-settings .thematiq-panel .nldesign-group-delegation__group select {
 	width: 100%;
-	height: 40px;
 	margin: 0;
-	font-size: 15px;
 }
 
 #nldesign-settings .thematiq-panel .nldesign-group-delegation__allowed {
@@ -3742,9 +3622,7 @@ html[data-thematiq-open-panel]
 }
 
 #nldesign-settings .thematiq-panel .thematiq-brands-panel__fields select {
-	box-sizing: border-box;
 	width: 100%;
-	height: 40px;
 	margin: 0;
 }
 
@@ -3813,9 +3691,7 @@ html[data-thematiq-open-panel]
 
 #nldesign-settings .thematiq-panel .thematiq-email-panel__fields input,
 #nldesign-settings .thematiq-email-panel #nldesign-documents-footer-line {
-	box-sizing: border-box;
 	width: 100%;
-	height: 40px;
 	margin: 0;
 }
 
@@ -3927,7 +3803,7 @@ html[data-thematiq-open-panel]
  * subject line, the message as a white card inset 14px, and the footer under
  * it in two muted lines. */
 #nldesign-settings .thematiq-panel .thematiq-email-panel__mail {
-	border-radius: 10px;
+	border-radius: var(--border-radius-element, 8px);
 	background: var(
 		--nldesign-component-content-surface-background-color,
 		var(--color-background-hover)
@@ -4142,8 +4018,6 @@ html[data-thematiq-open-panel]
 
 #nldesign-settings .thematiq-own-tokens-panel .nldesign-deprecation-badge {
 	margin: 0;
-	padding: 3px 10px;
-	font-weight: 600;
 }
 
 /* TqOwnTokens: names 600, text that wraps inside the card (the audit
@@ -4616,14 +4490,9 @@ html[data-thematiq-open-panel]
 }
 
 #nldesign-settings .thematiq-panel .thematiq-set-panel__search {
-	box-sizing: border-box;
 	width: 100%;
-	height: 40px;
 	margin: 0;
-	padding: 0 12px 0 36px;
-	border: 1px solid var(--color-border-maxcontrast);
-	border-radius: 8px;
-	font-size: 14px;
+	padding-inline-start: 36px;
 }
 
 /* The set's own success colour, as TqTokenSet draws it; Nextcloud's
@@ -4732,14 +4601,6 @@ html[data-thematiq-open-panel]
 	white-space: normal;
 }
 
-#nldesign-settings .thematiq-panel .thematiq-set-panel__pill,
-#thematiq-lead-line .thematiq-set-panel__status {
-	padding: 3px 10px;
-	border-radius: 12px;
-	font-size: 13px;
-	font-weight: 600;
-	white-space: nowrap;
-}
 
 #nldesign-settings .thematiq-panel .thematiq-set-panel__pill--surface {
 	background: var(--color-background-hover) !important;
@@ -4784,8 +4645,6 @@ html[data-thematiq-open-panel]
 	.thematiq-set-panel__aside-title {
 	/* TqTokenSet draws the aside titles muted (#5e6168), not in body text. */
 	color: var(--color-text-maxcontrast) !important;
-	font-size: 15px !important;
-	font-weight: 600 !important;
 }
 
 #nldesign-settings .thematiq-panel .thematiq-set-panel__preview {
@@ -4931,7 +4790,7 @@ html[data-thematiq-open-panel]
 	gap: 6px;
 	padding: 10px;
 	border: 1px solid var(--frame-line);
-	border-radius: 8px;
+	border-radius: var(--border-radius-element, 8px);
 	background: var(--frame-card) !important;
 }
 
@@ -5082,9 +4941,9 @@ html[data-thematiq-open-panel]
 	.nldesign-set-licences {
 	box-sizing: border-box;
 	margin: 0;
-	padding: 20px 22px;
-	border: 1px solid var(--color-border);
-	border-radius: 12px;
+	padding: var(--thematiq-card-padding-block) var(--thematiq-card-padding-inline);
+	border: var(--thematiq-card-border);
+	border-radius: var(--thematiq-card-radius);
 	background: var(--color-main-background);
 }
 
@@ -5104,8 +4963,8 @@ html[data-thematiq-open-panel]
 	.nldesign-set-licences
 	> h2 {
 	margin: 0;
-	/* !important: the card title rule and Nextcloud's settings section rule set the heading. */
-	font-size: 17px !important;
+	/* !important: Nextcloud's settings section rule sets the heading. */
+	font-size: var(--thematiq-card-title-size) !important;
 	font-weight: 700;
 	line-height: 1.2 !important;
 }
@@ -5300,9 +5159,9 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 #nldesign-settings .thematiq-components-panel__instrument > #nldesign-token-editor {
 	box-sizing: border-box;
 	margin: 0 !important;
-	padding: 20px 22px;
-	border: 1px solid var(--color-border);
-	border-radius: 12px;
+	padding: var(--thematiq-card-padding-block) var(--thematiq-card-padding-inline);
+	border: var(--thematiq-card-border);
+	border-radius: var(--thematiq-card-radius);
 	background: var(--color-main-background) !important;
 }
 
@@ -5318,7 +5177,7 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 
 #nldesign-settings .thematiq-components-panel .nldesign-pg-selector h3 {
 	margin: 0 !important;
-	font-size: 17px !important;
+	font-size: var(--thematiq-card-title-size) !important;
 	font-weight: 700 !important;
 }
 
@@ -5384,7 +5243,7 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 
 #nldesign-settings .thematiq-components-panel .nldesign-preview-head h3 {
 	margin: 0 !important;
-	font-size: 17px !important;
+	font-size: var(--thematiq-card-title-size) !important;
 	font-weight: 700 !important;
 	line-height: 1.2 !important;
 }
@@ -5642,10 +5501,8 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 	border-radius: 6px;
 }
 
+/* The token tables are dense: their fields keep the shared shape at a smaller text size. */
 #nldesign-settings :is(.thematiq-components-panel, .thematiq-motion-panel) :is(.nldesign-color-text, .nldesign-dark-text, .nldesign-color-alpha-number, .nldesign-duration-number, .nldesign-text-input, select) {
-	box-sizing: border-box;
-	height: 34px;
-	min-height: 34px;
 	margin: 0;
 	font-size: 13px;
 }
@@ -5799,16 +5656,12 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 
 #nldesign-settings .thematiq-motion-panel .thematiq-panel__aside > .thematiq-panel__card {
 	gap: 10px;
-	padding: 20px 22px;
 }
 
 #nldesign-settings .thematiq-motion-panel #nldesign-token-editor {
 	margin: 0 !important;
 }
 
-#nldesign-settings .thematiq-motion-panel .thematiq-panel__aside .thematiq-panel__card-title {
-	font-size: 17px !important;
-}
 
 /* Full view: the title and its lead on one baseline, wrapping under it when
    the line is full. */
@@ -6412,7 +6265,7 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 }
 
 #nldesign-settings .thematiq-components-panel .thematiq-components-panel__aside h2 {
-	font-size: 17px !important;
+	font-size: var(--thematiq-card-title-size) !important;
 }
 
 /* Your components (TqOwnComponent) has no side cards: the instrument alone, 800px wide. */

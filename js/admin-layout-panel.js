@@ -1080,7 +1080,7 @@
 				tr('With these choices'),
 				workspaceDrawing(true),
 				afterCaption(),
-				'thematiq-layout-panel__preview--after',
+				'thematiq-layout-panel__preview--after thematiq-card--result',
 			),
 		)
 		aside.appendChild(
