@@ -540,11 +540,13 @@ programmatically associated with their controls.
 
 The settings panel MUST provide a "Configuration" block with a **Download configuration** button
 (navigating to `GET /settings/config/export`) and an **Upload configuration** control
-(multipart `POST /settings/config/import`). After an upload, the panel MUST display the
-per-section import result — applied counts on success, or the complete all-or-nothing error
-listing on validation failure — as a dismissible message, and on a successfully applied import
-MUST refresh the panel so the token set dropdown, toggles, exclusion list, and token editor
-reflect the imported state. The controls MUST follow the panel's vanilla-JS architecture (no
+(multipart `POST /settings/config/import`). An upload MUST NOT apply at once: the panel MUST first
+run the dry run and show what the file would change per section in a dialog with Cancel and Apply,
+or say that nothing would change and offer only Close (config-portability, "The Panel Previews An
+Upload Before It Applies"). After Apply, or when the file is refused, the panel MUST display the
+import result — success, or the complete all-or-nothing error listing on validation failure — as
+a message under the card, and on a successfully applied import MUST refresh the panel so the token
+set dropdown, toggles, exclusion list, and token editor reflect the imported state. The controls MUST follow the panel's vanilla-JS architecture (no
 Vue, no build step), be localized with English source keys, and have labels programmatically
 associated with the controls. The block SHOULD state that this bundle is the OTAP-promotion
 path and covers the complete configuration, unlike the overrides-only download.
@@ -557,17 +559,19 @@ path and covers the complete configuration, unlike the overrides-only download.
 
 #### Scenario: Successful upload refreshes panel state
 
+@e2e exclude uploading a bundle to the shared instance would apply it there; proven by tests/vitest/admin-bundle-preview.spec.js
 - GIVEN a valid bundle whose token set differs from the live one
 - WHEN the admin uploads it
-- THEN the per-section applied counts MUST be shown
-- AND after refresh the dropdown, toggles, exclusion list, and token editor MUST show the
-  imported values
+- THEN the dialog MUST name the old and the new token set before anything is applied
+- AND after Apply and the refresh the dropdown, toggles, exclusion list, and token editor MUST
+  show the imported values
 
 #### Scenario: Failed upload shows the full error listing and changes nothing
 
+@e2e exclude network-layer refusal; proven by tests/vitest/admin-bundle-preview.spec.js and tests/vitest/admin-refusals-at-the-field.spec.js
 - GIVEN a bundle with a hard validation error in one section
 - WHEN the admin uploads it
-- THEN the panel MUST show the complete per-section error listing (HTTP 400 body)
+- THEN the panel MUST show the complete per-section error listing (HTTP 400 body) and open no dialog
 - AND every control MUST still show the pre-upload configuration
 
 ### Requirement: The Panel Publishes What The Instrument Reads

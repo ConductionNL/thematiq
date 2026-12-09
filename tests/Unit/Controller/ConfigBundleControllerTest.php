@@ -297,6 +297,106 @@ class ConfigBundleControllerTest extends TestCase {
 	}//end testImportSuccessReturns200AndLogsOneAuditEntry()
 
 	/**
+	 * With `dryRun=1` the service validates only, the answer lists what would
+	 * change, and nothing is logged (so no version is kept either).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/config-portability/spec.md#requirement-the-panel-previews-an-upload-before-it-applies
+	 */
+	public function testImportDryRunAnswersWithTheChangesAndLogsNothing(): void {
+		$this->request->method('getUploadedFile')->willReturn(
+			[
+				'tmp_name' => $this->writeTempFile(content: '{"format":"nldesign-config-bundle"}'),
+				'name' => 'bundle.json',
+				'size' => 30,
+			]
+		);
+		$this->request->method('getParam')->with('dryRun')->willReturn('1');
+
+		$changes = [['section' => 'layoutOptions', 'added' => 0, 'changed' => 4, 'removed' => 0]];
+		$this->service->expects($this->once())
+			->method('import')
+			->with(['format' => 'nldesign-config-bundle'], true)
+			->willReturn(
+				[
+					'valid' => true,
+					'dryRun' => true,
+					'applied' => false,
+					'sections' => ['config' => ['tokenSet' => 'utrecht']],
+					'changes' => $changes,
+				]
+			);
+
+		$this->auditService->expects($this->never())->method('log');
+
+		$response = $this->controller->import();
+
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+		$this->assertFalse(condition: $response->getData()['applied']);
+		$this->assertTrue(condition: $response->getData()['dryRun']);
+		$this->assertSame(expected: $changes, actual: $response->getData()['changes']);
+	}//end testImportDryRunAnswersWithTheChangesAndLogsNothing()
+
+	/**
+	 * A `dryRun` value the panel never sends is refused, not read as "apply".
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/config-portability/spec.md#requirement-the-panel-previews-an-upload-before-it-applies
+	 */
+	public function testAnUnknownDryRunValueIsRefusedAndNothingIsImported(): void {
+		$this->request->method('getUploadedFile')->willReturn(
+			[
+				'tmp_name' => $this->writeTempFile(content: '{"format":"nldesign-config-bundle"}'),
+				'name' => 'bundle.json',
+				'size' => 30,
+			]
+		);
+		$this->request->method('getParam')->willReturn('yes');
+		$this->service->expects($this->never())->method('import');
+		$this->auditService->expects($this->never())->method('log');
+
+		$response = $this->controller->import();
+
+		$this->assertSame(expected: 400, actual: $response->getStatus());
+		$this->assertSame(expected: 'Unknown dryRun value', actual: $response->getData()['error']);
+	}//end testAnUnknownDryRunValueIsRefusedAndNothingIsImported()
+
+	/**
+	 * A refused dry run is the same 400 as a refused import, and logs nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/config-portability/spec.md#requirement-the-panel-previews-an-upload-before-it-applies
+	 */
+	public function testARefusedDryRunReturns400AndLogsNothing(): void {
+		$this->request->method('getUploadedFile')->willReturn(
+			[
+				'tmp_name' => $this->writeTempFile(content: '{"format":"other"}'),
+				'name' => 'bundle.json',
+				'size' => 18,
+			]
+		);
+		$this->request->method('getParam')->willReturn('1');
+		$this->service->method('import')->willReturn(
+			[
+				'valid' => false,
+				'dryRun' => true,
+				'applied' => false,
+				'errors' => [['section' => 'envelope', 'message' => 'Unrecognized bundle format.']],
+			]
+		);
+
+		$this->auditService->expects($this->never())->method('log');
+
+		$response = $this->controller->import();
+
+		$this->assertSame(expected: 400, actual: $response->getStatus());
+		$this->assertSame(expected: 'envelope', actual: $response->getData()['errors'][0]['section']);
+	}//end testARefusedDryRunReturns400AndLogsNothing()
+
+	/**
 	 * An unexpected service exception is a 500, and logs nothing.
 	 *
 	 * @return void

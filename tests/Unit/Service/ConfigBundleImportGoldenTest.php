@@ -31,6 +31,7 @@ use OCA\Thematiq\Service\ConfigBundleService;
 use OCA\Thematiq\Service\ConfigBundleTokenSources;
 use OCA\Thematiq\Service\CssParserService;
 use OCA\Thematiq\Service\CustomOverridesService;
+use OCA\Thematiq\Service\CustomTokenSetLineage;
 use OCA\Thematiq\Service\CustomTokenSetsBundleSection;
 use OCA\Thematiq\Service\CustomTokenSetService;
 use OCA\Thematiq\Service\CustomTokenSetValidator;
@@ -72,6 +73,8 @@ use Random\Randomizer;
  * @uses   \OCA\Thematiq\Service\TokenRegistry
  * @uses   \OCA\Thematiq\Service\BundleValidationRun
  * @uses   \OCA\Thematiq\Service\ConfigBundleImportReport
+ * @uses   \OCA\Thematiq\Service\ConfigBundleChanges
+ * @uses   \OCA\Thematiq\Service\IndexedJsonManifest
  */
 class ConfigBundleImportGoldenTest extends TestCase {
 
@@ -414,7 +417,7 @@ class ConfigBundleImportGoldenTest extends TestCase {
 					customSets: $c['customSets'],
 					validator: $c['validator'],
 					cssParser: $c['cssParser'],
-					appManager: $c['appManager']
+					lineage: new CustomTokenSetLineage(appManager: $c['appManager'], config: $c['config'])
 				),
 				extraSections: $c['extra'],
 				lifecycle: $c['lifecycle']

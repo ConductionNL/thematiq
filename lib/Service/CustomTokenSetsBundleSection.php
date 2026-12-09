@@ -20,9 +20,6 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
-use OCP\App\IAppManager;
-
 /**
  * Bundle section `customTokenSets`: exports every custom set with its CSS,
  * validates each entry's id, name, CSS and declarations (via
@@ -45,13 +42,13 @@ class CustomTokenSetsBundleSection {
 	 * @param CustomTokenSetService $customSets The custom token set storage.
 	 * @param CustomTokenSetValidator $validator The custom token set declaration validator.
 	 * @param CssParserService $cssParser The CSS parser.
-	 * @param IAppManager $appManager For the app path of the design systems manifest.
+	 * @param CustomTokenSetLineage $lineage Reads a set's design system, provenance and source.
 	 */
 	public function __construct(
 		private readonly CustomTokenSetService $customSets,
 		private readonly CustomTokenSetValidator $validator,
 		private readonly CssParserService $cssParser,
-		private readonly IAppManager $appManager,
+		private readonly CustomTokenSetLineage $lineage,
 	) {
 	}//end __construct()
 
@@ -293,7 +290,7 @@ class CustomTokenSetsBundleSection {
 		// off stock Nextcloud came back from a version restore or a bundle as an
 		// NL Design System one, with every layer of that system on top of it.
 		// Allow-listed, like the upload's claim: it decides which stylesheets load.
-		$designSystem = $this->shippedDesignSystem(set: $set);
+		$designSystem = $this->lineage->designSystem(set: $set);
 		if ($designSystem !== null) {
 			$entry['design_system'] = $designSystem;
 		}
@@ -304,6 +301,10 @@ class CustomTokenSetsBundleSection {
 		if ($origin !== null) {
 			$entry['origin'] = $origin;
 		}
+
+		// The gallery entry or multi-brand source it came from; dropped, a
+		// re-import lost the set's link to it.
+		$entry += array_filter(['provenance' => $this->lineage->provenance(set: $set), 'source' => $this->lineage->source(set: $set)]);
 
 		return [
 			'id' => $shape['id'],
@@ -377,41 +378,6 @@ class CustomTokenSetsBundleSection {
 
 		return null;
 	}//end originOf()
-
-	/**
-	 * The design system the set names, when the app ships it.
-	 *
-	 * @param array<string, mixed> $set The raw entry.
-	 *
-	 * @return string|null The design-system id, or null.
-	 */
-	private function shippedDesignSystem(array $set): ?string {
-		$designSystem = ($set['design_system'] ?? null);
-		if (is_string($designSystem) === true && in_array($designSystem, $this->shippedDesignSystemIds(), true) === true) {
-			return $designSystem;
-		}
-
-		return null;
-	}//end shippedDesignSystem()
-
-	/**
-	 * The ids of the design systems the app ships, from its design-systems.json.
-	 *
-	 * @return array<int, string> The ids; empty when the manifest is missing or unreadable.
-	 *
-	 * @spec openspec/specs/config-portability/spec.md
-	 */
-	private function shippedDesignSystemIds(): array {
-		$path = $this->appManager->getAppPath(Application::APP_ID) . '/design-systems.json';
-		$manifest = [];
-		if (is_file($path) === true) {
-			$manifest = json_decode((string)file_get_contents($path), true);
-		}
-
-		$ids = array_column(array_filter((array)$manifest, 'is_array'), 'id');
-
-		return array_values(array_filter($ids, 'is_string'));
-	}//end shippedDesignSystemIds()
 
 	/**
 	 * Write every resolved custom set.

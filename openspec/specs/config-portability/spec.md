@@ -44,6 +44,16 @@ violation, not an accepted gap.
 - THEN the set MUST still be on design system `none`
 - AND a design system the app does not ship MUST NOT be recorded
 
+#### Scenario: A custom set keeps where it came from
+
+@e2e exclude a bundle round trip, not a page; proven by tests/Unit/Service/ConfigBundleServiceTest.php::testAnOwnSetKeepsItsProvenanceAndSourceThroughExportAndImport and ::testAnOwnSetLinkedToASourceThisServerDoesNotHaveArrivesWithoutTheLink, and tests/Unit/Service/CustomTokenSetsBundleSectionTest.php
+
+- GIVEN a custom token set installed from the theme gallery (`provenance`) and one imported from a multi-brand source (`source`)
+- WHEN the bundle is exported and imported again
+- THEN both sets MUST keep their `provenance` and `source`, and previewing that bundle MUST list no change
+- AND a `provenance` field that does not match the gallery's own rules, or a `source` field that is not in the shape the app writes, MUST NOT be recorded
+- AND a `source` naming a multi-brand source this server has no record of MUST NOT be recorded, since the records do not travel in the bundle and updating that source could only fail
+
 #### Scenario: Telemetry and platform-owned values are excluded
 
 - GIVEN `theming_syncs_total` is `7` and Nextcloud's `theming` app has a primary color set
@@ -151,6 +161,8 @@ The app MUST expose the bundle over HTTP for the settings panel via a dedicated 
 `nldesign-config.json` with Content-Type `application/json`; `POST /settings/config/import` MUST
 accept a multipart upload (256 KB cap, HTTP 413 beyond), run the same two-phase import, and
 return the per-section result as JSON — HTTP 400 with the error listing on validation failure.
+With the form field `dryRun=1` it MUST run phase 1 only and answer with what applying would change
+(see "The Panel Previews An Upload Before It Applies").
 
 @e2e exclude endpoint response assertions — Content-Disposition on the download, the multipart upload and the HTTP 400 error listing are network-layer facts requiring request interception, not DOM; proven by tests/Unit/Controller/ConfigBundleControllerTest.php. The panel's own download and upload controls are covered by the admin-settings spec.
 
@@ -241,3 +253,73 @@ the section, or without one of its keys, MUST import that option as "follow the 
 - GIVEN a bundle with `config.layoutOptions.navigationWidth = "9000"`
 - WHEN it is imported
 - THEN the import MUST be invalid, the error MUST name `config.layoutOptions.navigationWidth` and nothing MUST be written
+
+### Requirement: The Panel Previews An Upload Before It Applies
+Uploading a bundle on Theming › Configuration bundle MUST NOT apply it at once. The panel MUST first
+post the file to `POST /settings/config/import` with the form field `dryRun=1`; that request MUST
+run phase 1 only, write no configuration value or file, log no audit entry and keep no version, and
+answer HTTP 200 with `{applied: false, dryRun: true, sections, changes}`. `changes` MUST list, in
+order, each section that applying would change compared with this server: the token set as
+`{section: "tokenSet", from: {id, name}, to: {id, name}}`, and every other section as
+`{section, added, changed, removed}` counts (`toggles`, `layoutOptions`, `disabledApps`,
+`emailFooter`, `customOverridesCss`, `customTokenSets`, `scheduledSwitches`, `ownTokens`,
+`tokenDeprecations`, `assistantMark`, `documentStyle`, `appBrands`, `appMenu`). A section that stays
+as it is, or that the bundle leaves alone, MUST NOT be listed; own sets are only added or replaced,
+so they never count as removed, and an own set counts as changed when any field of its stored entry
+(name, theming, design system, …) or any of its declarations differs. The administrator's own dark
+override values travel in `customOverridesCss`: import MUST write them back, and the preview MUST
+count overrides per token, so a token whose light value, own dark value or both are added, changed
+or removed counts once. A `dryRun` value other than empty, `0`, `false`,
+`1` or `true` MUST be refused with HTTP 400. The panel MUST show these as one plain line per section in a
+dialog of its own (`js/dialogs/bundle-preview-dialog.js`, drawn in the admin dialog frame) with
+Cancel and Apply. Apply MUST post the same file contents that were previewed, without asking for the
+file again, and then apply and reload as before; while it is in flight Escape and the close button
+MUST NOT close the dialog. Cancel MUST apply nothing. When `changes` is empty
+the dialog MUST say that nothing would change and offer only Close. A file the dry run refuses, or one
+larger than 256 KB (refused before it is sent), MUST show the reason under the card, as a refused
+import does, without a dialog.
+
+#### Scenario: The panel shows what an upload would change
+@e2e exclude uploading a bundle to the shared instance would apply it there; proven by tests/vitest/admin-bundle-preview.spec.js and tests/Unit/Service/ConfigBundleServiceTest.php::testADryRunListsWhatTheBundleWouldChangeAndWritesNothing
+- GIVEN an instance on `Nextcloud (Base)` and a bundle with `Gemeente Zuiddrecht`, four layout choices that differ and three more token overrides
+- WHEN the administrator uploads it
+- THEN a dialog MUST list "Token set: Nextcloud (Base) → Gemeente Zuiddrecht", "Layout: 4 options change" and "Token overrides: 3 added"
+- AND nothing MUST have been written or logged yet
+
+#### Scenario: Cancel applies nothing
+@e2e exclude uploading a bundle to the shared instance would apply it there; proven by tests/vitest/admin-bundle-preview.spec.js
+- GIVEN the preview dialog of an uploaded bundle
+- WHEN the administrator chooses Cancel
+- THEN the dialog MUST close and no import request MUST be sent
+
+#### Scenario: Apply imports the previewed file once
+@e2e exclude uploading a bundle to the shared instance would apply it there; proven by tests/vitest/admin-bundle-preview.spec.js
+- GIVEN the preview dialog of an uploaded bundle
+- WHEN the administrator chooses Apply
+- THEN the panel MUST post the previewed contents once without `dryRun`, show the success line and reload
+- AND Escape MUST NOT close the dialog until the answer is in
+
+#### Scenario: An own set whose colour differs is a change
+@e2e exclude JSON bundle dry run, not a page; proven by tests/Unit/Service/ConfigBundleServiceTest.php::testADryRunCountsAnOwnSetWhoseThemingOrDesignSystemDiffers
+- GIVEN a bundle that differs from this server only in an own set's `theming.primary_color`, or only in its `design_system`
+- WHEN it is previewed
+- THEN the preview MUST list "Own token sets: 1 changed" and offer Apply
+
+#### Scenario: An own dark override value survives the import
+@e2e exclude JSON bundle round trip, not a page; proven by tests/Unit/Service/ConfigBundleServiceTest.php::testAnOwnDarkOverrideValueSurvivesExportAndImport, ::testADryRunCountsAChangedDarkOverrideValue and ::testADryRunCountsAnOverrideOnceWithItsDarkValue
+- GIVEN an administrator's own dark value for an overridden colour
+- WHEN the bundle is exported and imported
+- THEN the same dark value MUST be stored, and a bundle with another dark value MUST preview as one changed token override
+- AND a bundle with one new override that has its own dark value MUST preview as one added token override
+
+#### Scenario: A bundle that changes nothing says so
+@e2e exclude uploading a bundle to the shared instance would apply it there; proven by tests/vitest/admin-bundle-preview.spec.js and tests/Unit/Service/ConfigBundleServiceTest.php::testADryRunOfThisServersOwnExportListsNoChanges
+- GIVEN the bundle this server exported, unchanged
+- WHEN the administrator uploads it
+- THEN the dialog MUST say that nothing would change and offer only Close
+
+#### Scenario: An invalid file is refused without a dialog
+@e2e exclude network-layer refusal; proven by tests/vitest/admin-bundle-preview.spec.js and tests/Unit/Controller/ConfigBundleControllerTest.php::testARefusedDryRunReturns400AndLogsNothing
+- GIVEN a file that is not valid JSON
+- WHEN the administrator uploads it
+- THEN the card MUST show "Import failed — nothing was applied:" with the reason and no dialog MUST open
