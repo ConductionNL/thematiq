@@ -84,6 +84,13 @@ class HeaderUserService {
 	public const BELL_SCRIPT = 'header-bell';
 
 	/**
+	 * The workplace header's scripts, in the order {@see self::emitScript()} loads them.
+	 *
+	 * @var list<string>
+	 */
+	public const HEADER_SCRIPTS = [self::SCRIPT, self::BRAND_SCRIPT, self::CREATE_SCRIPT, self::BELL_SCRIPT];
+
+	/**
 	 * The light layout's script (js/workplace-apps.js): the input mode and the words on every page,
 	 * an app's words and redraw on that app's page. It goes with css/workplace-layout.css, whatever
 	 * the header style.
@@ -184,10 +191,9 @@ class HeaderUserService {
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-layouts-script-acts-on-every-page-req-tqss-005
 	 */
 	protected function emitScript(): void {
-		\OCP\Util::addScript(application: Application::APP_ID, file: self::SCRIPT);
-		\OCP\Util::addScript(application: Application::APP_ID, file: self::BRAND_SCRIPT);
-		\OCP\Util::addScript(application: Application::APP_ID, file: self::CREATE_SCRIPT);
-		\OCP\Util::addScript(application: Application::APP_ID, file: self::BELL_SCRIPT);
+		foreach (self::HEADER_SCRIPTS as $script) {
+			\OCP\Util::addScript(application: Application::APP_ID, file: $script);
+		}
 	}//end emitScript()
 
 	/**

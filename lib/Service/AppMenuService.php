@@ -74,6 +74,13 @@ class AppMenuService {
 	public const DIALOG = 'dialogs/menu-settings-dialog';
 
 	/**
+	 * The scripts {@see self::emitScript()} loads, in that order.
+	 *
+	 * @var list<string>
+	 */
+	public const SCRIPTS = [self::DIALOG, self::SCRIPT];
+
+	/**
 	 * The app config key an administrator overrides the set's block in.
 	 *
 	 * @var string
@@ -388,8 +395,9 @@ class AppMenuService {
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-draws-the-apps-menu-of-the-board
 	 */
 	protected function emitScript(): void {
-		\OCP\Util::addScript(application: Application::APP_ID, file: self::DIALOG);
-		\OCP\Util::addScript(application: Application::APP_ID, file: self::SCRIPT);
+		foreach (self::SCRIPTS as $script) {
+			\OCP\Util::addScript(application: Application::APP_ID, file: $script);
+		}
 		\OCP\Util::addStyle(application: Application::APP_ID, file: 'menu-settings-dialog');
 	}//end emitScript()
 

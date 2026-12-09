@@ -312,10 +312,235 @@
 				})
 		}
 
+		// What applyLayersFor() resolves to when the new set's top bar needs
+		// scripts this page lacks or has: nothing is swapped, the caller reloads.
+		var TOP_BAR_RELOAD = 'top-bar-reload'
+		// A result message that has to survive the reload, shown on the next load.
+		var RELOAD_MESSAGE_KEY = 'thematiq-reload-message'
+
+		try {
+			var carriedMessage = window.sessionStorage.getItem(RELOAD_MESSAGE_KEY)
+			if (carriedMessage !== null) {
+				window.sessionStorage.removeItem(RELOAD_MESSAGE_KEY)
+				notify(carriedMessage)
+			}
+		} catch (e) {
+			// No session storage: the message is simply not repeated.
+		}
+
+		/** @return {string} What the toast after a top-bar reload says. */
+		function topBarReloaded() {
+			return t('thematiq', 'The page reloaded to show the new top bar.')
+		}
+
+		// A Save button that saves the fields of its card; a field the admin
+		// changed in such a card is a draft until that button is pressed.
+		var CARD_SAVE = '.thematiq-css-panel__save, #nldesign-brand-save'
+		var draftFields = []
+
+		/** @return {Element|null} The Save button that saves this field. */
+		function cardSaveFor(field) {
+			var card = field.closest('.thematiq-card')
+			return card !== null ? card.querySelector(CARD_SAVE) : null
+		}
+
+		function trackDraft(event) {
+			var field = event.target
+			// The browser's input and change bubble. A script that fills a card
+			// on load and only refreshes its display fires one that does not.
+			if (
+				event.bubbles !== true
+				|| !(field instanceof Element)
+				|| field.matches('input, textarea, select') !== true
+				|| field.type === 'file'
+				|| cardSaveFor(field) === null
+				|| draftFields.indexOf(field) !== -1
+			) {
+				return
+			}
+			draftFields.push(field)
+		}
+		document.addEventListener('input', trackDraft, true)
+		document.addEventListener('change', trackDraft, true)
+		document.addEventListener(
+			'click',
+			function (event) {
+				var save =
+					event.target instanceof Element
+						? event.target.closest(CARD_SAVE)
+						: null
+				if (save !== null) {
+					draftFields = draftFields.filter(function (field) {
+						return cardSaveFor(field) !== save
+					})
+				}
+			},
+			true,
+		)
+
+		/**
+		 * Stop counting the fields in this element as drafts, for a form that
+		 * saves through something other than a CARD_SAVE button.
+		 *
+		 * @param {Element|null} container The element whose fields are saved.
+		 */
+		function forgetDraftsIn(container) {
+			if (container === null) {
+				return
+			}
+			draftFields = draftFields.filter(function (field) {
+				return container.contains(field) !== true
+			})
+		}
+
+		/**
+		 * Whether this page holds work a reload would drop: unsaved token
+		 * editor rows, a new group row, Layout panel choices waiting for Save,
+		 * or a field changed in a card whose Save was not pressed since.
+		 *
+		 * @return {boolean} True when something is unsaved.
+		 */
+		function hasUnsavedWork() {
+			var editorDirty =
+				tokenEditorState !== undefined
+				&& Object.keys(tokenEditorState).some(function (name) {
+					return tokenEditorState[name].isDirty === true
+				})
+			var newGroupRow =
+				Array.isArray(groupThemingRows)
+				&& groupThemingRows.some(function (row) {
+					return row.isNew === true
+				})
+			var layoutDraft =
+				document.querySelector(
+					'[data-thematiq-panel="layout"] .thematiq-layout-panel__change',
+				) !== null
+			var cardDraft = draftFields.some(function (field) {
+				return field.isConnected === true
+			})
+			return editorDirty || newGroupRow || layoutDraft || cardDraft
+		}
+
+		/**
+		 * Whether putting this set on the page reloads it, as applyLayersFor()
+		 * decides it. An unreadable manifest counts as no reload: the apply
+		 * then fails on that same manifest and reloads nothing.
+		 *
+		 * @param {string} tokenSetId The set.
+		 * @return {Promise<boolean>} True when its top bar needs another page.
+		 */
+		function topBarReloadsFor(tokenSetId) {
+			if (
+				LayerSwap === null
+				|| typeof LayerSwap.topBarNeedsReload !== 'function'
+				|| tokenSetId === pageTokenSetId
+			) {
+				return Promise.resolve(false)
+			}
+			return fetchLayerManifest(tokenSetId)
+				.then(function (manifest) {
+					return LayerSwap.topBarNeedsReload(
+						document,
+						manifest.topBarScripts,
+					)
+				})
+				.catch(function () {
+					return false
+				})
+		}
+
+		/**
+		 * Before anything is saved: when putting this set on the page reloads
+		 * it and the page holds unsaved work, ask whether to go on. Cancel
+		 * leaves the page and the server as they were.
+		 *
+		 * @param {string} tokenSetId The set the action puts on the page.
+		 * @param {Element} [opener] Where focus returns on Cancel.
+		 * @return {Promise<boolean>} True to go on.
+		 */
+		function confirmReloadFor(tokenSetId, opener) {
+			if (hasUnsavedWork() !== true) {
+				return Promise.resolve(true)
+			}
+			return topBarReloadsFor(tokenSetId).then(function (reloads) {
+				if (reloads !== true) {
+					return true
+				}
+				var lead = t(
+					'thematiq',
+					'This house style has a different top bar, so the page reloads to show it. Changes on this page that are not saved yet are lost.',
+				)
+				var frame = window.ThematiqAdminDialog
+				if (frame === undefined) {
+					return window.confirm(lead) === true
+				}
+				return new Promise(function (resolve) {
+					var goOn = false
+					frame.open({
+						id: 'thematiq-reload-dialog',
+						eyebrow: t('thematiq', 'House style'),
+						title: t('thematiq', 'Reload the page?'),
+						describedBy: 'thematiq-reload-dialog-lead',
+						opener: opener,
+						body: [
+							frame.h('p', {
+								id: 'thematiq-reload-dialog-lead',
+								class: 'thematiq-admin-dialog__lead',
+								text: lead,
+							}),
+						],
+						actions: [
+							{
+								label: t('thematiq', 'Cancel'),
+								cancel: true,
+								className: 'nldesign-dialog-cancel',
+							},
+							{
+								label: t('thematiq', 'Reload now'),
+								variant: 'primary',
+								className: 'nldesign-dialog-confirm',
+								onClick: function (dialog) {
+									goOn = true
+									dialog.close()
+								},
+							},
+						],
+						onClose: function () {
+							resolve(goOn)
+						},
+					})
+				})
+			})
+		}
+
+		/**
+		 * Reload the page and show the result after it. Unsaved work was asked
+		 * about before the action (confirmReloadFor()).
+		 *
+		 * @param {string} [result] What the caller did, such as "Applied.".
+		 * @param {object} [options] The options.
+		 * @param {boolean} [options.topBar] False for a reload that is not about the top bar.
+		 */
+		function reloadPage(result, options) {
+			options = options || {}
+			var message = [result, options.topBar === false ? '' : topBarReloaded()]
+				.filter(Boolean)
+				.join(' ')
+			try {
+				if (message !== '') {
+					window.sessionStorage.setItem(RELOAD_MESSAGE_KEY, message)
+				}
+			} catch (e) {
+				// Reloads without the message.
+			}
+			window.location.reload()
+		}
+
 		/**
 		 * Put a token set's stylesheets on this page, replacing the current
 		 * set's. Resolves to true when the swap ran, false when the module is
-		 * absent (the caller then falls back to asking for a reload).
+		 * absent (the caller then falls back to asking for a reload), and
+		 * TOP_BAR_RELOAD when the set changes the top bar's scripts.
 		 */
 		function applyLayersFor(tokenSetId, preview) {
 			if (LayerSwap === null) {
@@ -333,6 +558,16 @@
 
 			return Promise.all([current, fetchLayerManifest(tokenSetId)]).then(
 				function (manifests) {
+					if (
+						tokenSetId !== pageTokenSetId
+						&& typeof LayerSwap.topBarNeedsReload === 'function'
+						&& LayerSwap.topBarNeedsReload(
+							document,
+							manifests[1].topBarScripts,
+						)
+					) {
+						return TOP_BAR_RELOAD
+					}
 					return LayerSwap.swap(document, manifests[0], manifests[1]).then(
 						function (result) {
 							// A sheet that 404'd or timed out leaves the page on
@@ -1420,18 +1655,33 @@
 			previewBtn.addEventListener('click', function () {
 				previewBtn.disabled = true
 				var previewed = tokenSetSelect.value
-				fetch(OC.generateUrl('/apps/thematiq/settings/preview'), {
-					method: 'POST',
-					headers: {
-						'Content-Type': 'application/json',
-						requesttoken: OC.requestToken,
-					},
-					body: JSON.stringify({ tokenSet: previewed }),
-				})
+				confirmReloadFor(previewed, previewBtn)
+					.then(function (goOn) {
+						if (goOn !== true) {
+							// Disabled while the dialog closed, so focus comes back here.
+							previewBtn.disabled = false
+							previewBtn.focus()
+							return null
+						}
+						return fetch(
+							OC.generateUrl('/apps/thematiq/settings/preview'),
+							{
+								method: 'POST',
+								headers: {
+									'Content-Type': 'application/json',
+									requesttoken: OC.requestToken,
+								},
+								body: JSON.stringify({ tokenSet: previewed }),
+							},
+						)
+					})
 					.then(function (response) {
-						return response.json()
+						return response === null ? null : response.json()
 					})
 					.then(function (data) {
+						if (data === null) {
+							return
+						}
 						if (data.error === 'restricted_set_not_confirmed') {
 							previewBtn.disabled = false
 							notify(
@@ -1450,7 +1700,15 @@
 						return applyLayersFor(previewed, true).then(function (swapped) {
 							previewBtn.disabled = false
 							if (swapped !== true) {
-								window.location.reload()
+								reloadPage(
+									swapped === TOP_BAR_RELOAD
+										? t(
+												'thematiq',
+												'Previewing in your session only.',
+											)
+										: '',
+									{ topBar: swapped === TOP_BAR_RELOAD },
+								)
 								return
 							}
 							beginPreviewOnPage(previewed)
@@ -1470,17 +1728,36 @@
 		if (previewDiscardBtn !== null) {
 			previewDiscardBtn.addEventListener('click', function () {
 				previewDiscardBtn.disabled = true
-				fetch(OC.generateUrl('/apps/thematiq/settings/preview'), {
-					method: 'DELETE',
-					headers: { requesttoken: OC.requestToken },
-				})
-					.then(function () {
+				confirmReloadFor(currentTokenSetId, previewDiscardBtn)
+					.then(function (goOn) {
+						if (goOn !== true) {
+							previewDiscardBtn.disabled = false
+							previewDiscardBtn.focus()
+							return false
+						}
+						return fetch(
+							OC.generateUrl('/apps/thematiq/settings/preview'),
+							{
+								method: 'DELETE',
+								headers: { requesttoken: OC.requestToken },
+							},
+						)
+					})
+					.then(function (response) {
+						if (response === false) {
+							return
+						}
 						// Back to the instance-wide set on this page.
 						return applyLayersFor(currentTokenSetId).then(
 							function (swapped) {
 								previewDiscardBtn.disabled = false
 								if (swapped !== true) {
-									window.location.reload()
+									reloadPage(
+										swapped === TOP_BAR_RELOAD
+											? t('thematiq', 'Preview discarded.')
+											: '',
+										{ topBar: swapped === TOP_BAR_RELOAD },
+									)
 									return
 								}
 								endPreviewOnPage()
@@ -1638,8 +1915,37 @@
 
 					// The set is saved; now put it on THIS page, then offer the
 					// core theming sync (colours, logo) as the second step of
-					// the same confirmed flow. No reload anywhere.
+					// the same confirmed flow. No reload, unless the top bar changes.
 					return applyLayersFor(tokenSet).then(function (swapped) {
+						if (swapped === TOP_BAR_RELOAD) {
+							var applied =
+								publishMode === true
+									? t(
+											'thematiq',
+											'Theme published instance-wide and applied.',
+										)
+									: t('thematiq', 'Applied.')
+							var reloadApplied = function (themingMessage) {
+								reloadPage(
+									[applied, themingMessage]
+										.filter(Boolean)
+										.join(' '),
+								)
+							}
+							var setData = tokenSetsData[tokenSet]
+							// The theming offer comes first: the reload waits for it.
+							if (
+								data.nextcloudFollowed !== true
+								&& coreThemingFollows() !== true
+								&& setData
+								&& setData.theming
+							) {
+								checkAndShowThemingDialog(setData, reloadApplied)
+							} else {
+								reloadApplied()
+							}
+							return
+						}
 						if (swapped === true) {
 							notify(
 								publishMode === true
@@ -1740,7 +2046,10 @@
 
 		// Standalone sync dialog — used only when the apply dialog had no token
 		// changes to show, so this is still the ONE dialog the admin sees.
-		function checkAndShowThemingDialog(tokenSetData) {
+		// `onDone(message)` is called once it is over: nothing to ask, the
+		// read failed, or the dialog closed (with its result, when confirmed).
+		function checkAndShowThemingDialog(tokenSetData, onDone) {
+			var end = themingDialogEnd(onDone)
 			fetchCurrentTheming()
 				.then(function (currentTheming) {
 					var plan = window.NldesignThemingPlan.computeThemingPlan(
@@ -1749,19 +2058,45 @@
 						t,
 					)
 					if (plan.mode === 'reset') {
-						showThemingResetDialog(plan.diffs)
+						showThemingResetDialog(plan.diffs, end)
 					} else if (plan.mode === 'match') {
 						showThemingDialog(
 							tokenSetData,
 							currentTheming,
 							tokenSetData.theming,
 							plan.diffs,
+							end,
 						)
+					} else {
+						end()
 					}
 				})
 				.catch(function (error) {
 					console.error('Error fetching theming values:', error)
+					end()
 				})
+		}
+
+		/**
+		 * How a theming dialog ends, once: with `onDone(message)`, or without
+		 * it the message as a toast.
+		 *
+		 * @param {Function} [onDone] Called with the result message, if any.
+		 * @return {Function} Takes the result message.
+		 */
+		function themingDialogEnd(onDone) {
+			var ended = false
+			return function (message) {
+				if (ended === true) {
+					return
+				}
+				ended = true
+				if (typeof onDone === 'function') {
+					onDone(message)
+				} else if (message) {
+					notify(message)
+				}
+			}
 		}
 
 		// Show the theming sync dialog
@@ -1771,24 +2106,33 @@
 		// background the way core's own undo arrows do. Same overlay id as the
 		// match dialog, so the accessibility helpers and the specs that look
 		// for it keep working.
-		function showThemingResetDialog(diffs) {
+		function showThemingResetDialog(diffs, end) {
+			end = end || themingDialogEnd()
 			var existing = document.getElementById('nldesign-theming-dialog-overlay')
 			if (existing) existing.remove()
 			if (window.ThematiqThemingUpdateDialog === undefined) {
+				end()
 				return
 			}
 
-			window.ThematiqThemingUpdateDialog.open({
+			var confirming = false
+			var opened = window.ThematiqThemingUpdateDialog.open({
 				mode: 'reset',
 				diffs: diffs,
+				onClose: function () {
+					if (confirming !== true) {
+						end()
+					}
+				},
 				onConfirm: function (dialog, btn) {
+					confirming = true
 					btn.disabled = true
 					btn.textContent = t('thematiq', 'Resetting…')
 
 					applyThemingPlan({ mode: 'reset', diffs: [], payload: null })
 						.then(function () {
 							dialog.close()
-							notify(
+							end(
 								t(
 									'thematiq',
 									'Nextcloud theming reset to its defaults.',
@@ -1798,18 +2142,27 @@
 						.catch(function (error) {
 							dialog.close()
 							console.error('Error resetting theming:', error)
-							notify(
-								t('thematiq', 'Failed to reset Nextcloud theming.'),
-							)
+							end(t('thematiq', 'Failed to reset Nextcloud theming.'))
 						})
 				},
 			})
+			if (opened === null) {
+				end()
+			}
 		}
 
-		function showThemingDialog(tokenSetData, currentTheming, proposed, diffs) {
+		function showThemingDialog(
+			tokenSetData,
+			currentTheming,
+			proposed,
+			diffs,
+			end,
+		) {
+			end = end || themingDialogEnd()
 			var existing = document.getElementById('nldesign-theming-dialog-overlay')
 			if (existing) existing.remove()
 			if (window.ThematiqThemingUpdateDialog === undefined) {
+				end()
 				return
 			}
 
@@ -1827,11 +2180,18 @@
 				})
 			}
 
-			window.ThematiqThemingUpdateDialog.open({
+			var confirming = false
+			var opened = window.ThematiqThemingUpdateDialog.open({
 				mode: 'match',
 				setName: tokenSetData.name,
 				diffs: rows,
+				onClose: function () {
+					if (confirming !== true) {
+						end()
+					}
+				},
 				onConfirm: function (dialog, btn) {
+					confirming = true
 					btn.disabled = true
 					btn.textContent = t('thematiq', 'Updating...')
 
@@ -1891,12 +2251,10 @@
 								// values; re-request them and update core's own panel
 								// fields on this page. No reload.
 								return refreshCoreTheming().then(function () {
-									notify(
-										t('thematiq', 'Nextcloud theming updated.'),
-									)
+									end(t('thematiq', 'Nextcloud theming updated.'))
 								})
 							} else {
-								notify(
+								end(
 									t(
 										'thematiq',
 										'Failed to update Nextcloud theming:',
@@ -1907,12 +2265,13 @@
 						.catch(function (error) {
 							dialog.close()
 							console.error('Error updating theming:', error)
-							notify(
-								t('thematiq', 'Failed to update Nextcloud theming.'),
-							)
+							end(t('thematiq', 'Failed to update Nextcloud theming.'))
 						})
 				},
 			})
+			if (opened === null) {
+				end()
+			}
 		}
 
 		/**
@@ -4929,9 +5288,9 @@
 					}
 
 					report.done()
-					applyCreatedTokenSet(result.data.id, name, designSystem)
+					var kept = keepLeftoversOn(result.data.id, leftovers)
+					applyCreatedTokenSet(result.data.id, name, designSystem, kept)
 					rememberCapturedTheming(result.data.id, result.data.theming)
-					keepLeftoversOn(result.data.id, leftovers)
 				})
 				.catch(function (err) {
 					console.error('Error creating the token set:', err)
@@ -4965,16 +5324,20 @@
 		 *
 		 * @param {string} id The new token set id.
 		 * @param {Object<string,string>} leftovers Name => value.
-		 * @return {void}
+		 * @return {Promise<string>} Settles once the values are saved or refused, with the message shown ('' with none).
 		 * @spec openspec/specs/custom-token-sets/spec.md#requirement-an-admin-shall-be-able-to-save-edits-as-a-new-theme
 		 */
 		function keepLeftoversOn(id, leftovers) {
 			var names = Object.keys(leftovers).join(', ')
 			if (names === '') {
-				return
+				return Promise.resolve('')
+			}
+			var say = function (message) {
+				notify(message)
+				return message
 			}
 			var notKept = function () {
-				notify(
+				return say(
 					t(
 						'thematiq',
 						'These values could not be written into the new theme and were not saved: {names}',
@@ -4983,11 +5346,10 @@
 				)
 			}
 			if (typeof id !== 'string' || id === '') {
-				notKept()
-				return
+				return Promise.resolve(notKept())
 			}
 
-			fetch(OC.generateUrl('/apps/thematiq/settings/overrides'), {
+			return fetch(OC.generateUrl('/apps/thematiq/settings/overrides'), {
 				method: 'POST',
 				headers: {
 					'Content-Type': 'application/json',
@@ -5000,10 +5362,9 @@
 				})
 				.then(function (data) {
 					if (data.status !== 'ok') {
-						notKept()
-						return
+						return notKept()
 					}
-					notify(
+					return say(
 						t(
 							'thematiq',
 							'These values could not be written into a theme and are kept as overrides instead: {names}',
@@ -5013,7 +5374,7 @@
 				})
 				.catch(function (err) {
 					console.error('Error keeping the leftover values:', err)
-					notKept()
+					return notKept()
 				})
 		}
 
@@ -5037,10 +5398,12 @@
 		 *
 		 * @param {string} id   The new set's id, as the server assigned it.
 		 * @param {string} name The display name the admin typed.
+		 * @param {string} designSystem The design system the set was saved on.
+		 * @param {Promise<string>} [kept] The save of the values the set cannot hold, from keepLeftoversOn().
 		 *
 		 * @return {void}
 		 */
-		function applyCreatedTokenSet(id, name, designSystem) {
+		function applyCreatedTokenSet(id, name, designSystem, kept) {
 			if (typeof id !== 'string' || id === '') {
 				// Created, but we cannot name it — say so rather than silently
 				// leaving the instance on the old theme.
@@ -5085,6 +5448,39 @@
 					return applyLayersFor(id)
 				})
 				.then(function (swapped) {
+					if (swapped === TOP_BAR_RELOAD) {
+						// Every edited row is in the new theme or in the overrides
+						// kept beside it, so the reload loses nothing of the
+						// editor's; it waits until those overrides are saved.
+						if (tokenEditorState !== undefined) {
+							Object.keys(tokenEditorState).forEach(function (k) {
+								tokenEditorState[k].isDirty = false
+							})
+						}
+						// The theme is saved before its top bar is known, so a
+						// reload that would drop other unsaved work is left to the admin.
+						if (hasUnsavedWork() === true) {
+							swapped = false
+						}
+					}
+					if (swapped === TOP_BAR_RELOAD) {
+						return Promise.resolve(kept).then(function (keptMessage) {
+							reloadPage(
+								[
+									t(
+										'thematiq',
+										'Theme "{name}" created and applied.',
+										{
+											name: name,
+										},
+									),
+									keptMessage,
+								]
+									.filter(Boolean)
+									.join(' '),
+							)
+						})
+					}
 					notify(
 						swapped === true
 							? t('thematiq', 'Theme "{name}" created and applied.', {
@@ -5686,7 +6082,25 @@
 								return {}
 							})
 
-			Promise.all([preview, theming, saved])
+			// Whether this set changes the top bar, so the dialog can say the
+			// page reloads (#2634).
+			var reloads = topBarReloadsFor(newTokenSetId)
+
+			// Without the dialog nothing else asks about unsaved work; Cancel
+			// puts the dropdown back, as the dialog's Cancel does.
+			var saveWithoutDialog = function () {
+				confirmReloadFor(newTokenSetId, tokenSetSelect).then(
+					function (goOn) {
+						if (goOn === true) {
+							saveTokenSet(newTokenSetId, publishMode)
+						} else if (prevTokenSetId) {
+							reflectSelection(prevTokenSetId)
+						}
+					},
+				)
+			}
+
+			Promise.all([preview, theming, saved, reloads])
 				.then(function (results) {
 					var data = results[0]
 					// While Nextcloud's theme follows the set the server applies it
@@ -5702,7 +6116,7 @@
 						t,
 					)
 					if (data.error !== undefined) {
-						saveTokenSet(newTokenSetId, publishMode)
+						saveWithoutDialog()
 						return
 					}
 					var newValues = Object.assign({}, data.resolved || {})
@@ -5738,7 +6152,7 @@
 						}
 					})
 					if (changes.length === 0) {
-						saveTokenSet(newTokenSetId, publishMode)
+						saveWithoutDialog()
 						return
 					}
 					showApplyDialog(
@@ -5747,11 +6161,12 @@
 						changes,
 						publishMode,
 						themingPlan,
+						results[3] === true,
 					)
 				})
 				.catch(function (err) {
 					console.error('Error fetching token set preview:', err)
-					saveTokenSet(newTokenSetId, publishMode)
+					saveWithoutDialog()
 				})
 		}
 
@@ -5761,6 +6176,7 @@
 			changes,
 			publishMode,
 			themingPlan,
+			reloads,
 		) {
 			var plan = themingPlan || { mode: 'none', diffs: [], payload: null }
 			var existing = document.getElementById('nldesign-apply-dialog-overlay')
@@ -5800,16 +6216,34 @@
 			while (restHtml.firstChild !== null) {
 				warnings.appendChild(restHtml.firstChild)
 			}
+			// Apply is the admin's go-ahead for the reload, so it is said here.
+			if (reloads === true && hasUnsavedWork() === true) {
+				warnings.appendChild(
+					h('p', {
+						class: 'settings-hint nldesign-apply-unsaved-warning',
+						text: t(
+							'thematiq',
+							'Changes on this page that are not saved yet are lost when it reloads.',
+						),
+					}),
+				)
+			}
 
 			var chosen = h('span', { class: 'thematiq-admin-dialog__count' })
 			var tokensTable = null
 			var body = [
 				h('p', {
 					class: 'thematiq-admin-dialog__lead',
-					text: t(
-						'thematiq',
-						'These values change. Tick which ones you take into your own overrides; what stays unticked keeps its current value. The page gets the new house style at once, without reloading.',
-					),
+					text:
+						reloads === true
+							? t(
+									'thematiq',
+									'These values change. Tick which ones you take into your own overrides; what stays unticked keeps its current value. This house style has a different top bar, so the page reloads to show it.',
+								)
+							: t(
+									'thematiq',
+									'These values change. Tick which ones you take into your own overrides; what stays unticked keeps its current value. The page gets the new house style at once, without reloading.',
+								),
 				}),
 				warnings.childNodes.length > 0 ? warnings : null,
 				h('div', { class: 'thematiq-admin-dialog__toggles' }, [
@@ -6122,6 +6556,7 @@
 										return r.json()
 									})
 
+					var topBarReload = false
 					pinned
 						.then(function (saveData) {
 							if (saveData.status !== 'ok') {
@@ -6162,11 +6597,17 @@
 							return applyLayersFor(newTokenSetId)
 						})
 						.then(function (swapped) {
-							// The real stylesheets take over from the inline preview.
-							changes.forEach(function (c) {
-								document.documentElement.style.removeProperty(c.name)
-							})
-							initTokenEditor()
+							topBarReload = swapped === TOP_BAR_RELOAD
+							// The real stylesheets take over from the inline preview;
+							// before a reload the preview stays, so nothing flashes back.
+							if (topBarReload !== true) {
+								changes.forEach(function (c) {
+									document.documentElement.style.removeProperty(
+										c.name,
+									)
+								})
+								initTokenEditor()
+							}
 
 							if (publishMode === true) {
 								endPreviewOnPage()
@@ -6182,8 +6623,9 @@
 							//
 							// Appended as a second WHOLE sentence rather than built
 							// from fragments, so it stands on its own in every locale.
+							// The top-bar reload adds its own sentence.
 							var reloadHint =
-								swapped === true
+								swapped === true || topBarReload === true
 									? ''
 									: ' '
 										+ t(
@@ -6240,6 +6682,10 @@
 							// theme the admin picked.
 							applying = false
 							dialog.close()
+							if (topBarReload === true) {
+								reloadPage(message)
+								return
+							}
 							notify(message)
 						})
 						.catch(function (err) {
@@ -8430,6 +8876,10 @@
 						}
 						return
 					}
+					// Stored: the Upload tab's name and pasted text are saved.
+					forgetDraftsIn(
+						document.getElementById('nldesign-create-panel-upload'),
+					)
 					if (res.data.multiBrand === true) {
 						if (resultEl !== null) {
 							resultEl.appendChild(
@@ -9371,20 +9821,36 @@
 						className: 'nldesign-dialog-confirm',
 						onClick: function (dialog) {
 							dialog.close()
-							fetch(
-								OC.generateUrl(
-									'/apps/thematiq/settings/tokensets/custom/'
-										+ encodeURIComponent(id),
-								),
-								{
-									method: 'DELETE',
-									headers: { requesttoken: OC.requestToken },
-								},
-							)
+							// The active set falls back to `nextcloud`, which may reload the page.
+							var asked =
+								pageTokenSetId === id
+									? confirmReloadFor('nextcloud')
+									: Promise.resolve(true)
+							asked
+								.then(function (goOn) {
+									if (goOn !== true) {
+										return null
+									}
+									return fetch(
+										OC.generateUrl(
+											'/apps/thematiq/settings/tokensets/custom/'
+												+ encodeURIComponent(id),
+										),
+										{
+											method: 'DELETE',
+											headers: {
+												requesttoken: OC.requestToken,
+											},
+										},
+									)
+								})
 								.then(function (r) {
-									return r.json()
+									return r === null ? null : r.json()
 								})
 								.then(function (data) {
+									if (data === null) {
+										return
+									}
 									if (data && data.status === 'ok') {
 										loadCustomTokenSets()
 										var wasOnPage = pageTokenSetId === id
@@ -9398,7 +9864,16 @@
 											wasOnPage === true
 												? applyLayersFor('nextcloud')
 												: Promise.resolve(true)
-										restore.then(function () {
+										restore.then(function (swapped) {
+											if (swapped === TOP_BAR_RELOAD) {
+												reloadPage(
+													t(
+														'thematiq',
+														'Custom token set deleted.',
+													),
+												)
+												return
+											}
 											if (wasSelected === true || wasOnPage === true) {
 												reflectSelection('nextcloud')
 											}
