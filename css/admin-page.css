@@ -18,6 +18,23 @@
 	color: var(--color-main-text);
 }
 
+/* Nextcloud's navigation toggle stays in that corner while the page scrolls.
+ * This band, the toggle's height plus 8px above and below, keeps the strip clear, so rows scroll behind it.
+ * Its margins cancel the 22px top padding of `.settings-content`, so the header keeps its place. */
+#app-content-vue > .settings-content:has(> #thematiq-page-header)::before {
+	--thematiq-toggle-band: calc(
+		var(--default-clickable-area, 34px) + 4 * var(--default-grid-baseline, 4px)
+	);
+	content: '';
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	display: block;
+	height: var(--thematiq-toggle-band);
+	margin: -22px 0 calc(22px - var(--thematiq-toggle-band));
+	background: var(--color-main-background);
+}
+
 .thematiq-page-header__row {
 	display: flex;
 	flex-wrap: wrap;
