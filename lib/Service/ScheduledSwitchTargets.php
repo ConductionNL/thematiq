@@ -42,4 +42,23 @@ final class ScheduledSwitchTargets {
 		public readonly ScheduledCoreThemingSync $coreSync,
 	) {
 	}//end __construct()
+
+	/**
+	 * A token set's display name, for a refusal that names it.
+	 *
+	 * @param string $tokenSet The set id.
+	 *
+	 * @return string The name, or the id when the set is not listed.
+	 *
+	 * @spec openspec/specs/scheduled-switch/spec.md#requirement-an-administrator-plans-a-switch
+	 */
+	public function tokenSetName(string $tokenSet): string {
+		foreach ($this->tokenSets->getAvailableTokenSets() as $entry) {
+			if ($entry['id'] === $tokenSet && ($entry['name'] ?? '') !== '') {
+				return $entry['name'];
+			}
+		}
+
+		return $tokenSet;
+	}//end tokenSetName()
 }//end class

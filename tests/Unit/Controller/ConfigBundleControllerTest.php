@@ -287,7 +287,7 @@ class ConfigBundleControllerTest extends TestCase {
 
 		$this->auditService->expects($this->once())
 			->method('log')
-			->with('config_bundle_imported', ['sections' => $sections]);
+			->with('config_imported', ['sections' => $sections]);
 
 		$response = $this->controller->import();
 

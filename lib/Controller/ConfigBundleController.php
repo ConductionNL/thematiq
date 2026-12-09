@@ -190,7 +190,7 @@ class ConfigBundleController extends Controller {
 	 */
 	private function appliedImport(array $sections): JSONResponse {
 		$this->auditService->log(
-			action: 'config_bundle_imported',
+			action: 'config_imported',
 			context: ['sections' => $sections]
 		);
 

@@ -175,6 +175,27 @@
 	margin-top: 12px;
 }
 
+/* A field in error, as Nextcloud's NcInputField draws one: the error border
+   and the reason under the field (js/lib/fieldError.js). Reusable by any form
+   on the page; aria-invalid is the hook, so the state and its look are one. */
+#nldesign-settings input[aria-invalid='true'],
+#nldesign-settings select[aria-invalid='true'],
+#nldesign-settings textarea[aria-invalid='true'] {
+	border-color: var(--color-border-error, var(--color-error)) !important;
+	box-shadow: 0 0 0 1px var(--color-border-error, var(--color-error));
+}
+
+#nldesign-settings .thematiq-field-error {
+	margin: 4px 0 0;
+	color: var(--color-error-text, var(--color-error));
+	font-size: var(--font-size-small, 13px);
+	line-height: 1.4;
+}
+
+#nldesign-settings .thematiq-field-error[hidden] {
+	display: none;
+}
+
 /* House styles of other organisations (token-set-licences). */
 .nldesign-set-licences-awaiting,
 .nldesign-set-licence-warning {
@@ -888,6 +909,24 @@
 	border-radius: var(--border-radius);
 	background: var(--color-background-dark);
 	color: var(--color-main-text);
+}
+
+/* An outcome that cannot be mistaken for the other: Nextcloud's success and
+   error border colours (--color-error and --color-success are pale tints on
+   newer servers), the text in the readable variant of each. */
+.nldesign-import-result--success {
+	border-left: 4px solid
+		var(
+			--color-border-success,
+			var(--color-element-success, var(--color-success))
+		);
+	color: var(--color-success-text, var(--color-main-text));
+}
+
+.nldesign-import-result--error {
+	border-left: 4px solid
+		var(--color-border-error, var(--color-element-error, var(--color-error)));
+	color: var(--color-error-text, var(--color-main-text));
 }
 
 /* The paste box for a theme file (nlds-theme-converter): full width, code font. */
@@ -2764,32 +2803,27 @@
 	);
 }
 
-.nldesign-audit-code {
-	display: block;
-	margin-top: 4px;
-	font:
-		400 12px ui-monospace,
-		Menlo,
-		monospace;
-	color: var(--nl-color-grey-text, var(--color-main-text));
-	overflow-wrap: anywhere;
-}
-
 /* From and To line up at a common width and wrap inside it: a custom set's
    name or a digest has nowhere else to break. */
+/* Core's server.css sets `table { white-space: nowrap }`, which these cells
+   inherit: without `normal` they never wrap, and a long option name ran under
+   the restore button (#2562). */
 .nldesign-audit-value {
 	min-width: 9em;
+	white-space: normal;
 	overflow-wrap: anywhere;
 }
 
 .nldesign-audit-changed {
 	max-width: 260px;
 	line-height: 1.6;
+	white-space: normal;
 	overflow-wrap: anywhere;
 }
 
+/* Under its heading, at the start of the cell as the heading text is. */
 .nldesign-audit-restore-cell {
-	text-align: end !important;
+	text-align: start !important;
 }
 
 /* TqLog: an outlined 34 px button on white with the icon inline. The

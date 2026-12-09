@@ -140,7 +140,10 @@ class ScheduledSwitchService {
 	 */
 	private function assertMayPlan(string $tokenSet): void {
 		if ($this->targets->tokenSets->isValidTokenSet(tokenSetId: $tokenSet) === false) {
-			throw new ScheduledSwitchException(message: str_replace('{set}', $tokenSet, $this->l10n->t('The token set {set} does not exist.')));
+			throw new ScheduledSwitchException(
+				message: str_replace('{set}', $tokenSet, $this->l10n->t('The token set {set} does not exist.')),
+				field: 'tokenSet'
+			);
 		}
 
 		// A restricted set nobody confirmed is refused here too; the controller answers 403.
@@ -153,7 +156,7 @@ class ScheduledSwitchService {
 	 * @return PlannedSwitches The list.
 	 */
 	private function plannedSwitches(): PlannedSwitches {
-		return new PlannedSwitches(store: $this->store, l10n: $this->l10n);
+		return new PlannedSwitches(store: $this->store, l10n: $this->l10n, setName: $this->targets->tokenSetName(...));
 	}//end plannedSwitches()
 
 	/**

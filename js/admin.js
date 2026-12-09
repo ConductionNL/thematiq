@@ -10155,7 +10155,9 @@
 				}
 				row.appendChild(who)
 
+				// One label per action; the stored code stays in the exported log.
 				var what = auditCell('nldesign-audit-action')
+				what.setAttribute('data-action', entry.action || '')
 				what.appendChild(
 					auditText(
 						'span',
@@ -10163,19 +10165,20 @@
 						action.label,
 					),
 				)
-				what.appendChild(
-					auditText('code', 'nldesign-audit-code', entry.action || ''),
-				)
 				row.appendChild(what)
 
-				;[
-					auditFormat.formatAuditValue(entry.old),
-					auditFormat.formatAuditValue(entry.new),
-				].forEach(function (value) {
-					var cell = auditCell('nldesign-audit-value')
-					cell.textContent = value
-					row.appendChild(cell)
-				})
+				var side =
+					auditFormat.formatAuditSide
+					|| function (e, value) {
+						return auditFormat.formatAuditValue(value)
+					}
+				;[side(entry, entry.old), side(entry, entry.new)].forEach(
+					function (value) {
+						var cell = auditCell('nldesign-audit-value')
+						cell.textContent = value
+						row.appendChild(cell)
+					},
+				)
 
 				var changed = auditCell('nldesign-audit-changed')
 				changed.textContent = auditFormat.formatAuditChanged(entry)
@@ -10207,18 +10210,18 @@
 					)
 					restoreSvg.appendChild(restorePath)
 					restoreBtn.appendChild(restoreSvg)
+					// The time as the Time column shows it, in the reader's zone (#2564).
+					var shownTime = moment.time
+						? moment.date + ' ' + moment.time
+						: moment.date
 					restoreBtn.setAttribute(
 						'aria-label',
 						t('thematiq', 'Restore the configuration from {time}', {
-							time: auditFormat.formatAuditTimestamp(entry.ts),
+							time: shownTime,
 						}),
 					)
 					restoreBtn.addEventListener('click', function () {
-						restoreVersion(
-							entry.versionId,
-							restoreBtn,
-							auditFormat.formatAuditTimestamp(entry.ts),
-						)
+						restoreVersion(entry.versionId, restoreBtn, shownTime)
 					})
 					restoreCell.appendChild(restoreBtn)
 				}
@@ -10437,15 +10440,17 @@
 			described.fonts.forEach(function (line) {
 				body.push(frame.notice(line, 'caution'))
 			})
-			body.push(
-				h('p', {
-					class: 'thematiq-admin-dialog__aside thematiq-admin-dialog__aside--muted',
-					text: t(
-						'thematiq',
-						'Restoring is itself a change with its own version in the log. So you can undo it again.',
-					),
-				}),
-			)
+			if (!same) {
+				body.push(
+					h('p', {
+						class: 'thematiq-admin-dialog__aside thematiq-admin-dialog__aside--muted',
+						text: t(
+							'thematiq',
+							'Restoring is itself a change with its own version in the log. So you can undo it again.',
+						),
+					}),
+				)
+			}
 
 			frame.open({
 				id: 'nldesign-restore-version-dialog',
@@ -10456,9 +10461,13 @@
 				}),
 				title: t('thematiq', 'Restore this version?'),
 				body: body,
+				// A version that changes nothing is not offered for restore: that
+				// would only add a version (#2564).
 				actions: [
 					{
-						label: t('thematiq', 'Cancel'),
+						label: same
+							? t('thematiq', 'Close')
+							: t('thematiq', 'Cancel'),
 						cancel: true,
 						className: 'nldesign-dialog-cancel',
 					},
@@ -10498,7 +10507,7 @@
 								})
 						},
 					},
-				],
+				].slice(0, same ? 1 : 2),
 			})
 		}
 
@@ -10703,10 +10712,30 @@
 					set: tokenSetName(next.tokenSet),
 					current: tokenSetName(status.activeTokenSet),
 				}
+				// A start that passed waits for the background job (#2575).
+				var due = new Date(next.startAt) <= new Date()
 				if (!next.endAt) {
+					if (due) {
+						return t(
+							'thematiq',
+							'From the next run: {set}, until you switch back.',
+							vars,
+							undefined,
+							{ escape: false },
+						)
+					}
 					return t('thematiq', 'From {start}: {set}, until you switch back.', vars, undefined, { escape: false })
 				}
 				vars.end = day(next.endAt)
+				if (due) {
+					return t(
+						'thematiq',
+						'After the switch on the next run: {set} until {end}, then {current} again.',
+						vars,
+						undefined,
+						{ escape: false },
+					)
+				}
 				return t(
 					'thematiq',
 					'After the switch of {start}: {set} until {end}, then {current} again.',
@@ -10880,6 +10909,13 @@
 						'thematiq-contrast-panel__pill thematiq-switches-panel__status thematiq-switches-panel__status--'
 						+ status
 					pill.textContent = statusNames[status] || status
+					// A start that passed waits for the job, not for its date (#2575).
+					if (
+						status === 'planned'
+						&& new Date(entry.startAt) <= new Date()
+					) {
+						pill.textContent = t('thematiq', 'Starts on the next run')
+					}
 					if (status === 'failed') {
 						// The board's alert before a failed switch.
 						var mark = document.createElement('span')
@@ -11036,20 +11072,106 @@
 				return value ? new Date(value).toISOString() : ''
 			}
 
+			var fieldError = window.ThematiqFieldError
+			var fields = {
+				tokenSet: document.getElementById('nldesign-scheduled-set'),
+				startAt: document.getElementById('nldesign-scheduled-start'),
+				endAt: document.getElementById('nldesign-scheduled-end'),
+			}
+			// A refusal about the whole window (an overlap) is shown at the form.
+			var formError = document.createElement('p')
+			formError.id = 'nldesign-scheduled-form-error'
+			formError.className = 'thematiq-field-error'
+			formError.setAttribute('role', 'alert')
+			formError.hidden = true
+			var actionsRow = form.querySelector('.thematiq-css-panel__actions')
+			form.insertBefore(formError, actionsRow)
+			form.addEventListener('input', function () {
+				if (fieldError) {
+					fieldError.showAt(formError, '')
+				}
+			})
+
+			/**
+			 * Show why a plan was refused: under the field it is about, else at
+			 * the form; a toast only when the page has no field error module.
+			 *
+			 * @param {string} field The field name the server or the check gave.
+			 * @param {string} message The reason.
+			 * @return {void}
+			 * @spec openspec/specs/scheduled-switch/spec.md#requirement-an-administrator-plans-a-switch
+			 */
+			function refuse(field, message) {
+				if (!fieldError) {
+					notify(message)
+					return
+				}
+				var input = Object.prototype.hasOwnProperty.call(fields, field)
+					? fields[field]
+					: null
+				if (input === null) {
+					fieldError.showAt(formError, message)
+					return
+				}
+				fieldError.show(input, message)
+				input.focus()
+			}
+
+			/**
+			 * The reason a refused plan gives, in words: the restricted set
+			 * refusal comes as a code (#2578).
+			 *
+			 * @param {object} body The answer.
+			 * @return {{field: string, message: string}} The field and the reason.
+			 */
+			function refusal(body) {
+				if (body && body.error === 'restricted_set_not_confirmed') {
+					return {
+						field: 'tokenSet',
+						message: t(
+							'thematiq',
+							'Confirm first that your organisation may use this house style. You do that under House styles of other organisations.',
+						),
+					}
+				}
+				return {
+					field: (body && body.field) || '',
+					message:
+						(body && body.error)
+						|| t('thematiq', 'The switch was not planned.'),
+				}
+			}
+
 			form.addEventListener('submit', function (event) {
 				event.preventDefault()
-				var start = document.getElementById('nldesign-scheduled-start').value
+				Object.keys(fields).forEach(function (name) {
+					if (fieldError) {
+						fieldError.clear(fields[name])
+					}
+				})
+				if (fieldError) {
+					fieldError.showAt(formError, '')
+				}
+				var start = fields.startAt.value
+				var end = fields.endAt.value
 				if (!start) {
-					notify(t('thematiq', 'Enter the start as a date and a time.'))
+					refuse(
+						'startAt',
+						t('thematiq', 'Enter the start as a date and a time.'),
+					)
+					return
+				}
+				if (end && new Date(end) <= new Date(start)) {
+					refuse(
+						'endAt',
+						t('thematiq', 'The end must be after the start.'),
+					)
 					return
 				}
 				var params = {
-					tokenSet: document.getElementById('nldesign-scheduled-set')
-						.value,
+					tokenSet: fields.tokenSet.value,
 					startAt: toUtc(start),
-					endAt: toUtc(
-						document.getElementById('nldesign-scheduled-end').value,
-					),
+					endAt: toUtc(end),
 				}
 				fetch(url, {
 					method: 'POST',
@@ -11062,13 +11184,8 @@
 					.then(function (r) {
 						return r.json().then(function (body) {
 							if (!r.ok) {
-								notify(
-									body.error
-										|| t(
-											'thematiq',
-											'The switch was not planned.',
-										),
-								)
+								var reason = refusal(body)
+								refuse(reason.field, reason.message)
 								return undefined
 							}
 							form.reset()
@@ -11102,13 +11219,67 @@
 			)
 		}
 
-		function showConfigBundleResult(message) {
+		/**
+		 * The outcome of an upload, drawn as a success or as an error (#2577).
+		 *
+		 * @param {string} message The line.
+		 * @param {string} kind 'success' or 'error'.
+		 * @return {void}
+		 */
+		function showConfigBundleResult(message, kind) {
 			var resultEl = document.getElementById('nldesign-config-bundle-result')
 			if (resultEl === null) {
 				return
 			}
 			resultEl.textContent = message
+			resultEl.classList.toggle(
+				'nldesign-import-result--success',
+				kind === 'success',
+			)
+			resultEl.classList.toggle(
+				'nldesign-import-result--error',
+				kind === 'error',
+			)
 			resultEl.style.display = 'block'
+		}
+
+		/**
+		 * Why an upload was refused: the server's reason for the file itself,
+		 * or each refused section.
+		 *
+		 * @param {object} data The answer.
+		 * @return {string} The reasons, or '' when the answer gives none.
+		 */
+		function configBundleFailure(data) {
+			var envelope = {
+				'No file uploaded': t('thematiq', 'No file was uploaded.'),
+				'File exceeds the 256 KB size limit': t(
+					'thematiq',
+					'The file is larger than 256 KB.',
+				),
+				'Only .json files are accepted': t(
+					'thematiq',
+					'Only .json files are accepted.',
+				),
+				'Could not read the uploaded file': t(
+					'thematiq',
+					'The uploaded file could not be read.',
+				),
+				'The uploaded file does not contain valid JSON': t(
+					'thematiq',
+					'The uploaded file does not contain valid JSON.',
+				),
+			}
+			if (data && typeof data.error === 'string' && data.error !== '') {
+				return Object.prototype.hasOwnProperty.call(envelope, data.error)
+					? envelope[data.error]
+					: data.error
+			}
+			return ((data && data.errors) || [])
+				.map(function (e) {
+					return '[' + (e.section || 'unknown') + '] ' + (e.message || '')
+				})
+				.join('; ')
 		}
 
 		function uploadConfigBundle(file) {
@@ -11132,6 +11303,7 @@
 								'thematiq',
 								'Configuration imported successfully. Reloading…',
 							),
+							'success',
 						)
 						notify(t('thematiq', 'Configuration imported successfully.'))
 						window.setTimeout(function () {
@@ -11140,22 +11312,20 @@
 						return
 					}
 
-					var errors = (result.data && result.data.errors) || []
-					var lines = errors.map(function (e) {
-						return (
-							'[' + (e.section || 'unknown') + '] ' + (e.message || '')
-						)
-					})
+					var reason = configBundleFailure(result.data)
 					showConfigBundleResult(
-						t('thematiq', 'Import failed — nothing was applied:')
-							+ ' '
-							+ lines.join('; '),
+						reason !== ''
+							? t('thematiq', 'Import failed — nothing was applied:')
+									+ ' '
+									+ reason
+							: t('thematiq', 'Import failed.'),
+						'error',
 					)
 					notify(t('thematiq', 'Configuration import failed.'))
 				})
 				.catch(function (err) {
 					console.error('Error importing configuration bundle:', err)
-					showConfigBundleResult(t('thematiq', 'Import failed.'))
+					showConfigBundleResult(t('thematiq', 'Import failed.'), 'error')
 					notify(t('thematiq', 'Configuration import failed.'))
 				})
 		}
@@ -11364,12 +11534,30 @@
 					}
 
 					if (data && data.error === 'invalid_footer') {
-						notify(
-							t(
-								'thematiq',
-								'Invalid footer URL — use an http:// or https:// address.',
-							),
+						// The refused field, marked with the reason under it (#2601).
+						var footerFields = {
+							orgName: orgInput,
+							accessibilityUrl: a11yInput,
+							privacyUrl: privacyInput,
+						}
+						var refused = Object.prototype.hasOwnProperty.call(
+							footerFields,
+							data.field,
 						)
+							? footerFields[data.field]
+							: null
+						var reason = /length/.test(String(data.message || ''))
+							? t('thematiq', 'This value is too long.')
+							: t(
+									'thematiq',
+									'Invalid footer URL — use an http:// or https:// address.',
+								)
+						if (refused !== null && window.ThematiqFieldError) {
+							window.ThematiqFieldError.show(refused, reason)
+							refused.focus()
+							return
+						}
+						notify(reason)
 						return
 					}
 
