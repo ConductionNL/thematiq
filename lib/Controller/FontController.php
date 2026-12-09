@@ -20,7 +20,10 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Controller;
 
+use OCA\Thematiq\Service\Exception\FontFormatException;
+use OCA\Thematiq\Service\FontLabel;
 use OCA\Thematiq\Service\FontService;
+use OCA\Thematiq\Service\FontUpload;
 use OCA\Thematiq\Service\FontValidator;
 use OCA\Thematiq\Settings\Admin;
 use OCP\AppFramework\Controller;
@@ -34,6 +37,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\IL10N;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
@@ -50,9 +54,14 @@ use RuntimeException;
  * data leak (route-auth + semantic-auth gate rationale, documented again at
  * each method below).
  *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) - PHPMD 3 counts the route attributes
+ *   (PublicPage, NoCSRFRequired, AnonRateLimit, AuthorizedAdminSetting and Admin) as
+ *   dependencies; the controller's own collaborators are its services and the response types.
+ *
  * @spec openspec/specs/custom-fonts/spec.md
  */
 class FontController extends Controller {
+	use ErrorStatusTrait;
 
 	/**
 	 * The font storage/lifecycle service.
@@ -75,12 +84,14 @@ class FontController extends Controller {
 	 * @param IRequest $request The request object.
 	 * @param FontService $service The font storage/lifecycle service.
 	 * @param IL10N $l The localization service.
+	 * @param LoggerInterface $logger Logs why an upload was refused.
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
 		FontService $service,
 		IL10N $l,
+		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 		$this->service = $service;
@@ -103,10 +114,30 @@ class FontController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(Admin::class)]
 	public function upload(): JSONResponse {
-		$name = trim((string)$this->request->getParam('name', ''));
-		$role = trim((string)$this->request->getParam('role', 'body'));
+		$label = new FontLabel(name: trim((string)$this->request->getParam('name', '')), role: trim((string)$this->request->getParam('role', 'body')));
 
 		$file = $this->request->getUploadedFile(key: 'font');
+		$refusal = $this->uploadRefusal(file: $file);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		$bytes = file_get_contents($file['tmp_name']);
+		if ($bytes === false) {
+			return new JSONResponse(['error' => $this->l->t('Could not read the uploaded file.')], 400);
+		}
+
+		return $this->storeFont(label: $label, upload: new FontUpload(bytes: $bytes, reportedSize: (int)($file['size'] ?? strlen($bytes))));
+	}//end upload()
+
+	/**
+	 * Refuse an upload without a file, or one over the size limit.
+	 *
+	 * @param mixed $file The uploaded file's entry.
+	 *
+	 * @return JSONResponse|null The 400 or 413 response, or null when the file may be read.
+	 */
+	private function uploadRefusal(mixed $file): ?JSONResponse {
 		if (empty($file) === true || isset($file['tmp_name']) === false) {
 			return new JSONResponse(['error' => $this->l->t('No font file uploaded.')], 400);
 		}
@@ -115,29 +146,34 @@ class FontController extends Controller {
 			return new JSONResponse(['error' => $this->l->t('Font file exceeds the 2 MB size limit.')], 413);
 		}
 
-		$bytes = file_get_contents($file['tmp_name']);
-		if ($bytes === false) {
-			return new JSONResponse(['error' => $this->l->t('Could not read the uploaded file.')], 400);
-		}
+		return null;
+	}//end uploadRefusal()
 
+	/**
+	 * Store the uploaded font and answer with its id, or with the service's refusal.
+	 *
+	 * @param FontLabel $label The display name and role.
+	 * @param FontUpload $upload The bytes and the reported size.
+	 *
+	 * @return JSONResponse The id, or the error with the service's status.
+	 */
+	private function storeFont(FontLabel $label, FontUpload $upload): JSONResponse {
 		try {
 			$result = $this->service->store(
-				displayName: $name,
-				role: $role,
-				bytes: $bytes,
-				reportedSize: (int)($file['size'] ?? strlen($bytes))
+				displayName: $label->name,
+				role: $label->role,
+				bytes: $upload->bytes,
+				reportedSize: $upload->reportedSize
 			);
+		} catch (FontFormatException $e) {
+			$this->logger->info($e->getMessage(), ['app' => 'thematiq']);
+			return new JSONResponse(['error' => $this->l->t('This file is not a WOFF2 font. Convert the font to WOFF2 and try again.')], 422);
 		} catch (RuntimeException $e) {
-			$code = $e->getCode();
-			if ($code < 400 || $code > 599) {
-				$code = 500;
-			}
-
-			return new JSONResponse(['error' => $e->getMessage()], $code);
+			return new JSONResponse(['error' => $e->getMessage()], $this->errorStatus(exception: $e, fallback: 500));
 		}
 
 		return new JSONResponse(['id' => $result['id']]);
-	}//end upload()
+	}//end storeFont()
 
 	/**
 	 * List stored fonts with their metadata.
@@ -150,6 +186,69 @@ class FontController extends Controller {
 	public function list(): JSONResponse {
 		return new JSONResponse(['fonts' => $this->service->list()]);
 	}//end list()
+
+	/**
+	 * List the approved font library: the fonts the app bundles, each with its
+	 * licence and the roles it is assigned to.
+	 *
+	 * @return JSONResponse `{library: [{name, licence, roles}]}`.
+	 *
+	 * @spec openspec/specs/custom-fonts/spec.md#requirement-an-administrator-picks-a-font-from-an-approved-library
+	 */
+	#[AuthorizedAdminSetting(Admin::class)]
+	public function library(): JSONResponse {
+		return new JSONResponse(['library' => $this->service->library()]);
+	}//end library()
+
+	/**
+	 * Assign a font from the approved library to the body or heading role.
+	 *
+	 * Takes the family name (`name`) and the role (`role`) from the request;
+	 * no file is uploaded.
+	 *
+	 * @return JSONResponse `{status: ok}`, or `{error}` with 404 for a font the
+	 *                      library does not hold and 422 for an unknown role.
+	 *
+	 * @spec openspec/specs/custom-fonts/spec.md#requirement-an-administrator-picks-a-font-from-an-approved-library
+	 */
+	#[AuthorizedAdminSetting(Admin::class)]
+	public function assignLibrary(): JSONResponse {
+		$name = trim((string)$this->request->getParam('name', ''));
+		$role = trim((string)$this->request->getParam('role', ''));
+
+		try {
+			$this->service->assignLibraryFont(name: $name, role: $role);
+		} catch (RuntimeException $e) {
+			return new JSONResponse(['error' => $e->getMessage()], $this->errorStatus(exception: $e, fallback: 500));
+		}
+
+		return new JSONResponse(['status' => 'ok']);
+	}//end assignLibrary()
+
+	/**
+	 * Stop using a library font for a role.
+	 *
+	 * @param string $role `body` or `heading`.
+	 *
+	 * @return JSONResponse `{status: ok}`, or `{error}` with 404 when no library
+	 *                      font is assigned to the role and 422 for an unknown role.
+	 *
+	 * @spec openspec/specs/custom-fonts/spec.md#requirement-an-administrator-picks-a-font-from-an-approved-library
+	 */
+	#[AuthorizedAdminSetting(Admin::class)]
+	public function unassignLibrary(string $role): JSONResponse {
+		try {
+			$removed = $this->service->unassignLibraryFont(role: $role);
+		} catch (RuntimeException $e) {
+			return new JSONResponse(['error' => $e->getMessage()], $this->errorStatus(exception: $e, fallback: 500));
+		}
+
+		if ($removed === false) {
+			return new JSONResponse(['error' => $this->l->t('No library font is assigned to this role.')], 404);
+		}
+
+		return new JSONResponse(['status' => 'ok']);
+	}//end unassignLibrary()
 
 	/**
 	 * Delete a font (file + manifest entry).

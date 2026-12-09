@@ -13,20 +13,20 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://github.com/ConductionNL/thematiq
  *
- * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-41
- * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-42
- * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-43
- * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-44
+ * @spec openspec/specs/theming-sync/spec.md
+ * @spec openspec/specs/theming-sync/spec.md
+ * @spec openspec/specs/theming-sync/spec.md
+ * @spec openspec/specs/theming-sync/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
+use OCA\Thematiq\Service\RuntimeFile\RuntimeFileLocator;
 use OCA\Theming\ImageManager;
 use OCA\Theming\Service\BackgroundService;
 use OCA\Theming\ThemingDefaults;
-use OCP\App\IAppManager;
 
 /**
  * Service for managing Nextcloud theming values.
@@ -34,10 +34,10 @@ use OCP\App\IAppManager;
  * Handles validation and application of color and image changes
  * to the Nextcloud theming system.
  *
- * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-41
- * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-42
- * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-43
- * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-44
+ * @spec openspec/specs/theming-sync/spec.md
+ * @spec openspec/specs/theming-sync/spec.md
+ * @spec openspec/specs/theming-sync/spec.md
+ * @spec openspec/specs/theming-sync/spec.md
  */
 class ThemingService {
 
@@ -56,27 +56,37 @@ class ThemingService {
 	private ThemingDefaults $themingDefaults;
 
 	/**
-	 * The app manager for resolving paths.
+	 * Finds a set's images, shipped in the release or stored at runtime.
 	 *
-	 * @var IAppManager
+	 * @var RuntimeFileLocator
 	 */
-	private IAppManager $appManager;
+	private RuntimeFileLocator $files;
+
+	/**
+	 * Renders an SVG favicon to the PNG core serves as the touch icon.
+	 *
+	 * @var FaviconRasteriser
+	 */
+	private FaviconRasteriser $favicons;
 
 	/**
 	 * Constructor.
 	 *
 	 * @param ImageManager $imageManager The theming image manager.
 	 * @param ThemingDefaults $themingDefaults The theming defaults service.
-	 * @param IAppManager $appManager The app manager for resolving paths.
+	 * @param RuntimeFileLocator $files Finds a set's images, shipped or stored at runtime.
+	 * @param FaviconRasteriser $favicons Renders an SVG favicon to a PNG.
 	 */
 	public function __construct(
 		ImageManager $imageManager,
 		ThemingDefaults $themingDefaults,
-		IAppManager $appManager,
+		RuntimeFileLocator $files,
+		FaviconRasteriser $favicons,
 	) {
 		$this->imageManager = $imageManager;
 		$this->themingDefaults = $themingDefaults;
-		$this->appManager = $appManager;
+		$this->files = $files;
+		$this->favicons = $favicons;
 	}//end __construct()
 
 	/**
@@ -86,7 +96,7 @@ class ThemingService {
 	 *
 	 * @return bool True if valid hex color.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-41
+	 * @spec openspec/specs/theming-sync/spec.md
 	 */
 	public function isValidHexColor(string $color): bool {
 		return (bool)preg_match('/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/', $color);
@@ -99,19 +109,29 @@ class ThemingService {
 	 *
 	 * @return string|null An error message if validation fails, or null on success.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-41
+	 * @spec openspec/specs/theming-sync/spec.md
 	 */
 	public function validateColors(array $params): ?string {
 		foreach (['primary_color', 'background_color'] as $colorKey) {
-			if (isset($params[$colorKey]) === true && $params[$colorKey] !== '') {
-				if ($this->isValidHexColor(color: $params[$colorKey]) === false) {
-					return "Invalid hex color for $colorKey: {$params[$colorKey]}";
-				}
+			if ($this->hasValue(params: $params, key: $colorKey) === true && $this->isValidHexColor(color: $params[$colorKey]) === false) {
+				return "Invalid hex color for $colorKey: {$params[$colorKey]}";
 			}
 		}
 
 		return null;
 	}//end validateColors()
+
+	/**
+	 * Whether a request parameter is given and not empty.
+	 *
+	 * @param array<string, mixed> $params The request parameters.
+	 * @param string $key The parameter.
+	 *
+	 * @return bool True when it holds a value.
+	 */
+	private function hasValue(array $params, string $key): bool {
+		return isset($params[$key]) === true && $params[$key] !== '';
+	}//end hasValue()
 
 	/**
 	 * Validate image path parameters from the request.
@@ -120,7 +140,7 @@ class ThemingService {
 	 *
 	 * @return string|null An error message if validation fails, or null on success.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-42
+	 * @spec openspec/specs/theming-sync/spec.md
 	 * @spec openspec/specs/theming-sync/spec.md
 	 */
 	public function validateImagePaths(array $params): ?string {
@@ -131,24 +151,49 @@ class ThemingService {
 		// (nextcloud/server#47357); the dark logo is delivered by nldesign's
 		// own generated dark stylesheet instead.
 		foreach (['logo', 'logoheader', 'favicon', 'background', 'logo_dark'] as $imageKey) {
-			if (isset($params[$imageKey]) === true && $params[$imageKey] !== '') {
-				$error = $this->validateSinglePath(
-					imageKey: $imageKey,
-					imagePath: $params[$imageKey]
-				);
-				if ($error !== null) {
-					return $error;
-				}
+			$error = $this->imagePathError(params: $params, imageKey: $imageKey);
+			if ($error !== null) {
+				return $error;
 			}
 		}
 
+		return $this->backgroundModeError(params: $params);
+	}//end validateImagePaths()
+
+	/**
+	 * What is wrong with one image parameter, when it is given.
+	 *
+	 * @param array<string, mixed> $params The request parameters.
+	 * @param string $imageKey The image slot.
+	 *
+	 * @return string|null The error, or null when it is absent, empty or fine.
+	 */
+	private function imagePathError(array $params, string $imageKey): ?string {
+		if ($this->hasValue(params: $params, key: $imageKey) === false) {
+			return null;
+		}
+
+		return $this->validateSinglePath(
+			imageKey: $imageKey,
+			imagePath: $params[$imageKey]
+		);
+	}//end imagePathError()
+
+	/**
+	 * What is wrong with the background mode, when one is given.
+	 *
+	 * @param array<string, mixed> $params The request parameters.
+	 *
+	 * @return string|null The error, or null.
+	 */
+	private function backgroundModeError(array $params): ?string {
 		$mode = ($params['background_mode'] ?? '');
 		if ($mode !== '' && in_array($mode, ['image', 'color', 'default'], true) === false) {
 			return "Invalid background_mode: $mode";
 		}
 
 		return null;
-	}//end validateImagePaths()
+	}//end backgroundModeError()
 
 	/**
 	 * Validate a single image path for security and existence.
@@ -158,29 +203,43 @@ class ThemingService {
 	 *
 	 * @return string|null An error message if validation fails, or null on success.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-42
+	 * @spec openspec/specs/theming-sync/spec.md
 	 */
 	private function validateSinglePath(string $imageKey, string $imagePath): ?string {
-		$hasDotDot = str_contains($imagePath, '..');
-		$startsSlash = str_starts_with($imagePath, '/');
-		if ($hasDotDot === true || $startsSlash === true) {
-			return "Invalid image path for $imageKey: path traversal not allowed";
+		$problem = $this->pathShapeProblem(imagePath: $imagePath);
+		if ($problem !== null) {
+			return "Invalid image path for $imageKey: $problem";
 		}
 
-		$inLogos = str_starts_with($imagePath, 'img/logos/');
-		$inBgs = str_starts_with($imagePath, 'img/backgrounds/');
-		if ($inLogos === false && $inBgs === false) {
-			return "Invalid image path for $imageKey: must be in img/logos/ or img/backgrounds/";
-		}
-
-		$appPath = $this->appManager->getAppPath(appId: 'thematiq');
-		$fullPath = $appPath . '/' . $imagePath;
-		if (file_exists(filename: $fullPath) === false) {
+		if ($this->files->exists(name: $imagePath) === false) {
 			return "Image file not found: $imagePath";
 		}
 
 		return null;
 	}//end validateSinglePath()
+
+	/**
+	 * What is wrong with the shape of an image path: a traversal, or a place outside the image directories.
+	 *
+	 * @param string $imagePath The app-relative path.
+	 *
+	 * @return string|null The problem, or null.
+	 */
+	private function pathShapeProblem(string $imagePath): ?string {
+		$hasDotDot = str_contains($imagePath, '..');
+		$startsSlash = str_starts_with($imagePath, '/');
+		if ($hasDotDot === true || $startsSlash === true) {
+			return 'path traversal not allowed';
+		}
+
+		$inLogos = str_starts_with($imagePath, 'img/logos/');
+		$inBgs = str_starts_with($imagePath, 'img/backgrounds/');
+		if ($inLogos === false && $inBgs === false) {
+			return 'must be in img/logos/ or img/backgrounds/';
+		}
+
+		return null;
+	}//end pathShapeProblem()
 
 	/**
 	 * Apply color changes to the theming defaults.
@@ -189,7 +248,7 @@ class ThemingService {
 	 *
 	 * @return array The list of updated color keys.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-43
+	 * @spec openspec/specs/theming-sync/spec.md
 	 */
 	public function applyColors(array $params): array {
 		$updated = [];
@@ -212,7 +271,7 @@ class ThemingService {
 	 *
 	 * @return array The updated keys, plus `background_mode` when a mode was applied.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-43
+	 * @spec openspec/specs/theming-sync/spec.md
 	 */
 	private function applyBackgroundMode(array $params, array $updated): array {
 		// A theme that CAPTURED Nextcloud's branding says which of the three
@@ -221,15 +280,7 @@ class ThemingService {
 		// (`default`), or an image of its own (`image`, which applyImages()
 		// writes right after).
 		$mode = ($params['background_mode'] ?? '');
-		if ($mode === 'color') {
-			$this->themingDefaults->set(setting: 'backgroundMime', value: 'backgroundColor');
-			$updated[] = 'background_mode';
-
-			return $updated;
-		}
-
-		if ($mode === 'default') {
-			$this->themingDefaults->undo(setting: 'background');
+		if ($this->applyCapturedMode(mode: $mode) === true) {
 			$updated[] = 'background_mode';
 
 			return $updated;
@@ -242,15 +293,35 @@ class ThemingService {
 		// Set it here unless the same request also brings a background image,
 		// which applyImages() writes (and whose mime then overrides this)
 		// right after.
-		if ($mode === ''
-			&& in_array('background_color', $updated, true) === true
-			&& (isset($params['background']) === false || $params['background'] === '')
-		) {
+		if ($mode === '' && in_array('background_color', $updated, true) === true && $this->hasValue(params: $params, key: 'background') === false) {
 			$this->themingDefaults->set(setting: 'backgroundMime', value: 'backgroundColor');
 		}
 
 		return $updated;
 	}//end applyColors()
+
+	/**
+	 * Restore a captured background state: the image removed in favour of the colour, or Nextcloud's default image.
+	 *
+	 * @param string $mode The captured background mode, '' when none.
+	 *
+	 * @return bool True when the mode was `color` or `default` and was applied.
+	 */
+	private function applyCapturedMode(string $mode): bool {
+		if ($mode === 'color') {
+			$this->themingDefaults->set(setting: 'backgroundMime', value: 'backgroundColor');
+
+			return true;
+		}
+
+		if ($mode === 'default') {
+			$this->themingDefaults->undo(setting: 'background');
+
+			return true;
+		}
+
+		return false;
+	}//end applyCapturedMode()
 
 	/**
 	 * Apply image changes to the theming image manager.
@@ -268,17 +339,41 @@ class ThemingService {
 	 *
 	 * @return array The list of updated image keys.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-44
 	 * @spec openspec/specs/theming-sync/spec.md
+	 * @spec openspec/specs/theming-sync/spec.md
+	 * @spec openspec/specs/platform-properties/spec.md#requirement-the-login-background-is-a-core-image-slot-req-tplat-002
+	 * An image core refuses (an SVG favicon on an instance whose Imagick cannot read SVG) is left
+	 * out: its slot keeps its image and it is not reported as updated, so the set still applies.
+	 * An SVG favicon reaches core as a 512 px PNG, because core serves the favicon as the touch icon
+	 * the web app manifest promises as a PNG; when it cannot be rendered the slot is left to core.
+	 *
+	 * @spec openspec/specs/platform-properties/spec.md#requirement-the-favicon-is-a-core-image-slot-the-theming-sync-may-fill-req-tplat-003
 	 */
 	public function applyImages(array $params): array {
 		$updated = [];
 
 		foreach (['logo', 'logoheader', 'favicon', 'background'] as $imageKey) {
 			if (isset($params[$imageKey]) === true && $params[$imageKey] !== '') {
-				$appPath = $this->appManager->getAppPath(appId: 'thematiq');
-				$fullPath = $appPath . '/' . $params[$imageKey];
-				$mime = $this->imageManager->updateImage(key: $imageKey, tmpFile: $fullPath);
+				// Core reads the image from a path. A shipped image has one; a
+				// captured or uploaded one lives in app data and is handed over
+				// as a temporary copy.
+				$fullPath = $this->files->localPath(name: (string)$params[$imageKey]);
+				if ($fullPath !== null && $imageKey === 'favicon') {
+					$fullPath = $this->favicons->rasterPath(path: $fullPath);
+				}
+
+				if ($fullPath === null) {
+					continue;
+				}
+
+				// Core refuses an image it cannot take, e.g. an SVG favicon when Imagick has no
+				// SVG support: that slot keeps what it has, the other slots and the set go on.
+				try {
+					$mime = $this->imageManager->updateImage(key: $imageKey, tmpFile: $fullPath);
+				} catch (\Exception $e) {
+					continue;
+				}
+
 				$this->themingDefaults->set(setting: $imageKey . 'Mime', value: $mime);
 				$updated[] = $imageKey;
 			}
@@ -293,8 +388,23 @@ class ThemingService {
 	 * logo and the favicon are among them because a theme can now bring them.
 	 *
 	 * @var string[]
+	 * @spec openspec/specs/platform-properties/spec.md#requirement-the-login-background-is-a-core-image-slot-req-tplat-002
 	 */
 	public const RESETTABLE = ['primary_color', 'background_color', 'logo', 'logoheader', 'favicon', 'background'];
+
+	/**
+	 * Give one image slot back to Nextcloud: core's undo deletes the stored image and its mime, so the
+	 * page falls back to core's own.
+	 *
+	 * @param string $key The image slot (logo, logoheader, favicon, background).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/platform-properties/spec.md#requirement-the-favicon-is-a-core-image-slot-the-theming-sync-may-fill-req-tplat-003
+	 */
+	public function undoImage(string $key): void {
+		$this->themingDefaults->undo(setting: $key);
+	}//end undoImage()
 
 	/**
 	 * Undo everything Thematiq may have synced into Nextcloud theming.
@@ -308,7 +418,7 @@ class ThemingService {
 	 *
 	 * @return array<int, string> The settings that were reset (always the full list; undo is idempotent).
 	 *
-	 * @spec openspec/changes/apply-without-reload/specs/theming-sync/spec.md
+	 * @spec openspec/specs/theming-sync/spec.md
 	 */
 	public function resetToDefaults(): array {
 		foreach (self::RESETTABLE as $setting) {
@@ -329,7 +439,7 @@ class ThemingService {
 	 *
 	 * @return array{primary_color: string, background_color: string} The stock colours.
 	 *
-	 * @spec openspec/changes/apply-without-reload/specs/theming-sync/spec.md
+	 * @spec openspec/specs/theming-sync/spec.md
 	 *
 	 * @psalm-suppress UndefinedClass OCA\Theming is a first-party Nextcloud app,
 	 *                 present at runtime but not a composer dependency, so it is
@@ -348,7 +458,7 @@ class ThemingService {
 	 *
 	 * @return ImageManager The image manager instance.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-44
+	 * @spec openspec/specs/theming-sync/spec.md
 	 */
 	public function getImageManager(): ImageManager {
 		return $this->imageManager;

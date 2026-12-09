@@ -31,9 +31,22 @@ interface TokenRegistryInterface {
 	 * `--nldesign-component-*` token; `primary` marks a component token the brand
 	 * primary used to drive, which the `primary_drives_components` setting locks.
 	 *
-	 * @return array<string, array{tab: string, type: string, label: string, group: string, primary: bool, global?: string}> The token registry.
+	 * @return array<string, array{
+	 *     tab: string,
+	 *     type: string,
+	 *     label: string,
+	 *     group: string,
+	 *     primary: bool,
+	 *     global?: string,
+	 *     settable?: true,
+	 *     token?: string,
+	 *     advanced?: bool,
+	 *     perScheme?: bool,
+	 *     note?: string,
+	 *     stock?: array{light: string, dark: string}
+	 * }> The token registry.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-45
+	 * @spec openspec/specs/token-editor-ui/spec.md
 	 */
 	public static function getTokens(): array;
 
@@ -42,7 +55,7 @@ interface TokenRegistryInterface {
 	 *
 	 * @return array<string, string> Map of tab id to display label.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-46
+	 * @spec openspec/specs/token-editor-ui/spec.md
 	 */
 	public static function getTabLabels(): array;
 
@@ -53,7 +66,7 @@ interface TokenRegistryInterface {
 	 *
 	 * @return bool True if the token is in the registry.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-47
+	 * @spec openspec/specs/token-editor-ui/spec.md
 	 */
 	public static function isEditable(string $tokenName): bool;
 }//end interface

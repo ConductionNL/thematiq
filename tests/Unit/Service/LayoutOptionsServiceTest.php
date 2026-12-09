@@ -1,0 +1,743 @@
+<?php
+
+/**
+ * Unit tests for LayoutOptionsService.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category  Test
+ * @package   OCA\Thematiq\Tests\Unit\Service
+ * @author    Conduction <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * @link      https://github.com/ConductionNL/thematiq
+ *
+ * @spec openspec/specs/workplace-layout/spec.md
+ * @spec openspec/specs/brand-stripe/spec.md
+ * @spec openspec/specs/workplace-layout/spec.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Thematiq\Tests\Unit\Service;
+
+use InvalidArgumentException;
+use OCA\Thematiq\Service\DesignSystemService;
+use OCA\Thematiq\Service\LayoutOptionsService;
+use OCA\Thematiq\Service\LayoutStylesheets;
+use OCP\IConfig;
+use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The two layout options resolve in three steps: a stored choice, else the
+ * active set's default, else what every set had before the options existed.
+ *
+ * The set defaults are read from the SHIPPED token-sets.json, not from a
+ * fixture: the claim under test is about the sets this release ships, and a
+ * fixture would answer about itself.
+ */
+class LayoutOptionsServiceTest extends TestCase {
+
+	/**
+	 * The shipped sets that carry a layout block, each named on purpose.
+	 *
+	 * @var array<int, string>
+	 */
+	private const SETS_WITH_LAYOUT = [
+		'frankendesk',
+		'zuiddrecht',
+		'wilgenboom',
+		'vaartveld',
+		'esdoornveen',
+		'warmtepompacademie',
+		'conduction-new',
+		'baarn',
+		'kvk',
+		'zuidwaard',
+		'rijkshuisstijl',
+	];
+
+	/**
+	 * The shipped sets that name one of the newer layout options.
+	 *
+	 * @var list<string>
+	 */
+	private const SETS_WITH_NEWER_DEFAULTS = ['frankendesk', 'zuiddrecht', 'conduction-new', 'baarn', 'kvk', 'zuidwaard', 'rijkshuisstijl'];
+
+	/**
+	 * The stored app values, by key.
+	 *
+	 * @var array<string, string>
+	 */
+	private array $stored = [];
+
+	/**
+	 * The config mock, backed by {@see self::$stored}.
+	 *
+	 * @var IConfig&MockObject
+	 */
+	private $config;
+
+	/**
+	 * The service under test, reading the shipped manifest.
+	 *
+	 * @var LayoutOptionsService
+	 */
+	private LayoutOptionsService $service;
+
+	/**
+	 * Wire a config mock that remembers what is written, and a design-system
+	 * mock that answers from the repository's own token-sets.json.
+	 *
+	 * @return void
+	 */
+	protected function setUp(): void {
+		parent::setUp();
+		$this->stored = [];
+		$this->config = $this->createMock(originalClassName: IConfig::class);
+		$this->config->method('getAppValue')->willReturnCallback(
+			fn (string $app, string $key, string $default = ''): string => ($this->stored[$key] ?? $default)
+		);
+		$this->config->method('setAppValue')->willReturnCallback(
+			function (string $app, string $key, string $value): void {
+				$this->stored[$key] = $value;
+			}
+		);
+
+		$manifest = $this->shippedManifest();
+		$designSystems = $this->createMock(originalClassName: DesignSystemService::class);
+		$designSystems->method('getTokenSetMeta')->willReturnCallback(
+			static fn (string $tokenSetId): array => ($manifest[$tokenSetId] ?? [])
+		);
+
+		$this->service = new LayoutOptionsService(config: $this->config, designSystemService: $designSystems);
+	}//end setUp()
+
+	/**
+	 * The shipped manifest, indexed by set id.
+	 *
+	 * @return array<string, array<string, mixed>> The entries.
+	 */
+	private function shippedManifest(): array {
+		$decoded = json_decode((string)file_get_contents(\dirname(__DIR__, 3) . '/token-sets.json'), true);
+		$this->assertIsArray(actual: $decoded, message: 'token-sets.json must decode.');
+
+		$indexed = [];
+		foreach ($decoded as $entry) {
+			$indexed[(string)$entry['id']] = $entry;
+		}
+
+		return $indexed;
+	}//end shippedManifest()
+
+	/**
+	 * Zuiddrecht carries both defaults, and wears them with nothing stored.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-layout-defaults
+	 *
+	 * @return void
+	 */
+	public function testZuiddrechtWearsTheLightLayoutAndTheStripe(): void {
+		$this->assertSame(expected: '', actual: $this->service->workplaceLayoutSetting());
+		$this->assertSame(expected: '', actual: $this->service->brandStripeSetting());
+		$this->assertSame(expected: 'light', actual: $this->service->workplaceLayout(tokenSet: 'zuiddrecht'));
+		$this->assertTrue(condition: $this->service->brandStripe(tokenSet: 'zuiddrecht'));
+	}//end testZuiddrechtWearsTheLightLayoutAndTheStripe()
+
+	/**
+	 * The four school sets wear the light layout with nothing stored. Only
+	 * esdoornveen, whose 6px motif fits inside the top bar the way
+	 * zuiddrecht's 5px stripe does, also turns the stripe on; the other three
+	 * leave it to the administrator.
+	 *
+	 * @spec openspec/specs/school-token-sets/spec.md#requirement-each-school-set-wears-the-light-workplace
+	 *
+	 * @return void
+	 */
+	public function testTheSchoolSetsWearTheLightLayout(): void {
+		$expected = [
+			'wilgenboom' => false,
+			'vaartveld' => false,
+			'esdoornveen' => true,
+			'warmtepompacademie' => false,
+		];
+		foreach ($expected as $id => $stripe) {
+			$this->assertSame(expected: 'light', actual: $this->service->workplaceLayout(tokenSet: $id), message: $id);
+			$this->assertSame(expected: $stripe, actual: $this->service->brandStripe(tokenSet: $id), message: $id);
+		}
+	}//end testTheSchoolSetsWearTheLightLayout()
+
+	/**
+	 * No other shipped set changes: each resolves to the default layout and
+	 * no stripe. Walks the whole manifest, so a set added later with a layout
+	 * block has to be named here on purpose.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-layout-defaults
+	 *
+	 * @return void
+	 */
+	public function testEveryOtherShippedSetKeepsTheDefaultLayout(): void {
+		$changed = [];
+		$walked = 0;
+		foreach (array_keys($this->shippedManifest()) as $id) {
+			if (in_array($id, self::SETS_WITH_LAYOUT, true) === true) {
+				continue;
+			}
+
+			$walked++;
+			if ($this->service->workplaceLayout(tokenSet: $id) !== 'default' || $this->service->brandStripe(tokenSet: $id) === true) {
+				$changed[] = $id;
+			}
+		}
+
+		$this->assertGreaterThan(expected: 50, actual: $walked, message: 'The walk must cover the shipped sets, not an empty list.');
+		$this->assertSame(expected: [], actual: $changed);
+	}//end testEveryOtherShippedSetKeepsTheDefaultLayout()
+
+	/**
+	 * An unknown set, and a set whose manifest entry is not there, resolve to
+	 * the defaults rather than failing the page render.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-layout-defaults
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownSetResolvesToTheDefaults(): void {
+		$this->assertSame(
+			expected: [
+				'workplaceLayout' => 'default',
+				'brandStripe' => false,
+				'navigationWidth' => '',
+				'navigationActiveStyle' => 'default',
+				'brandStripePlacement' => 'header-and-login',
+				'loginWatermark' => '1',
+				'headerStyle' => 'default',
+				'brandStripeEdge' => 'bottom',
+				'workplaceBarLogo' => 'emblem',
+				'pageWatermark' => '0',
+			],
+			actual: $this->service->setDefaults(tokenSet: 'custom-does-not-exist')
+		);
+	}//end testAnUnknownSetResolvesToTheDefaults()
+
+	/**
+	 * Zuiddrecht names a 264px navigation, the soft selected entry, the
+	 * stripe on the login card only and the workplace top bar; it leaves the
+	 * watermark to the built-in default.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-the-newer-layout-defaults
+	 *
+	 * @return void
+	 */
+	public function testZuiddrechtWearsTheNewerDefaults(): void {
+		$this->assertSame(
+			expected: [
+				'workplaceLayout' => 'light',
+				'brandStripe' => true,
+				'navigationWidth' => 264,
+				'navigationActiveStyle' => 'soft',
+				'brandStripePlacement' => 'login',
+				'loginWatermark' => true,
+				'headerStyle' => 'workplace',
+				'brandStripeEdge' => 'bottom',
+				'workplaceBarLogo' => 'emblem',
+				'pageWatermark' => false,
+			],
+			actual: $this->service->resolved(tokenSet: 'zuiddrecht')
+		);
+		$this->assertSame(
+			expected: ['workplace-layout', 'header-workplace', 'brand-stripe', 'brand-stripe-login-only', 'navigation-width', 'navigation-active-soft'],
+			actual: $this->service->stylesheets(tokenSet: 'zuiddrecht')
+		);
+		$this->assertSame(
+			expected: [['id' => 'thematiq-navigation-width', 'css' => ':root { --thematiq-navigation-width: 264px; }']],
+			actual: $this->service->inlineStyles(tokenSet: 'zuiddrecht')
+		);
+	}//end testZuiddrechtWearsTheNewerDefaults()
+
+	/**
+	 * KVK names the workplace top bar and the brand stripe along the bar's top
+	 * edge, as kvk.nl and the kvk/Kop board draw it, and the 264px navigation
+	 * of kvk/Sidebar; it leaves the rest to the built-in defaults.
+	 *
+	 * @spec openspec/specs/brand-stripe/spec.md#requirement-which-edge-of-the-top-bar-the-stripe-runs-along-is-a-layout-option
+	 *
+	 * @return void
+	 */
+	public function testKvkWearsTheTopBand(): void {
+		$this->assertSame(
+			expected: [
+				'workplaceLayout' => 'light',
+				'brandStripe' => true,
+				'navigationWidth' => 264,
+				'navigationActiveStyle' => 'default',
+				'brandStripePlacement' => 'header-and-login',
+				'loginWatermark' => true,
+				'headerStyle' => 'workplace',
+				'brandStripeEdge' => 'top',
+				'workplaceBarLogo' => 'wordmark',
+				'pageWatermark' => true,
+			],
+			actual: $this->service->resolved(tokenSet: 'kvk')
+		);
+		$this->assertSame(
+			expected: ['workplace-layout', 'header-workplace', 'header-bar-logo-wordmark', 'brand-stripe', 'brand-stripe-top', 'navigation-width', 'page-watermark'],
+			actual: $this->service->stylesheets(tokenSet: 'kvk')
+		);
+		$this->assertSame(
+			expected: [['id' => 'thematiq-navigation-width', 'css' => ':root { --thematiq-navigation-width: 264px; }']],
+			actual: $this->service->inlineStyles(tokenSet: 'kvk')
+		);
+	}//end testKvkWearsTheTopBand()
+
+	/**
+	 * Baarn wears the light layout with the stripe on the header and the
+	 * login, the soft selected entry, the 264px navigation and the workplace
+	 * bar with the uploaded header logo in the brand block; everything else
+	 * is the default.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-the-newer-layout-defaults
+	 *
+	 * @return void
+	 */
+	public function testBaarnWearsTheLightLayoutAndTheSoftEntry(): void {
+		$this->assertSame(
+			expected: [
+				'workplaceLayout' => 'light',
+				'brandStripe' => true,
+				'navigationWidth' => 264,
+				'navigationActiveStyle' => 'soft',
+				'brandStripePlacement' => 'header-and-login',
+				'loginWatermark' => true,
+				'headerStyle' => 'workplace',
+				'brandStripeEdge' => 'bottom',
+				'workplaceBarLogo' => 'wordmark',
+				'pageWatermark' => false,
+			],
+			actual: $this->service->resolved(tokenSet: 'baarn')
+		);
+		$this->assertSame(
+			expected: ['workplace-layout', 'header-workplace', 'header-bar-logo-wordmark', 'brand-stripe', 'navigation-width', 'navigation-active-soft'],
+			actual: $this->service->stylesheets(tokenSet: 'baarn')
+		);
+		$this->assertSame(
+			expected: [['id' => 'thematiq-navigation-width', 'css' => ':root { --thematiq-navigation-width: 264px; }']],
+			actual: $this->service->inlineStyles(tokenSet: 'baarn')
+		);
+	}//end testBaarnWearsTheLightLayoutAndTheSoftEntry()
+
+	/**
+	 * Every shipped set but zuiddrecht, frankendesk, conduction-new, baarn and kvk resolves the
+	 * newer options to what it had before they existed: Nextcloud's navigation width, the default
+	 * selected entry, the stripe in both places, the watermark drawn and
+	 * Nextcloud's own top bar.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-the-newer-layout-defaults
+	 *
+	 * @return void
+	 */
+	public function testEveryOtherShippedSetKeepsTheNewerDefaults(): void {
+		$changed = [];
+		$walked = 0;
+		foreach (array_keys($this->shippedManifest()) as $id) {
+			if (in_array($id, self::SETS_WITH_NEWER_DEFAULTS, true) === true) {
+				continue;
+			}
+
+			$walked++;
+			$resolved = $this->service->resolved(tokenSet: $id);
+			$newer = array_diff_key($resolved, ['workplaceLayout' => 1, 'brandStripe' => 1]);
+			$expected = [
+				'navigationWidth' => null,
+				'navigationActiveStyle' => 'default',
+				'brandStripePlacement' => 'header-and-login',
+				'loginWatermark' => true,
+				'headerStyle' => 'default',
+				'brandStripeEdge' => 'bottom',
+				'workplaceBarLogo' => 'emblem',
+				'pageWatermark' => false,
+			];
+			if ($newer !== $expected) {
+				$changed[] = $id;
+			}
+
+			$sheets = array_diff($this->service->stylesheets(tokenSet: $id), ['workplace-layout', 'brand-stripe']);
+			if ($sheets !== [] || $this->service->inlineStyles(tokenSet: $id) !== []) {
+				$changed[] = $id . ' (stylesheets)';
+			}
+		}
+
+		$this->assertGreaterThan(expected: 60, actual: $walked, message: 'The walk must cover the shipped sets, not an empty list.');
+		$this->assertSame(expected: [], actual: $changed);
+	}//end testEveryOtherShippedSetKeepsTheNewerDefaults()
+
+	/**
+	 * A stored choice wins over the set for each newer option, and the empty
+	 * choice follows the set again.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-navigation-width-is-an-admin-option
+	 *
+	 * @return void
+	 */
+	public function testAStoredNewerChoiceWinsOverTheSet(): void {
+		$this->assertSame(expected: '', actual: $this->service->setOption(key: 'workplace_layout', value: 'light'));
+		$this->assertSame(expected: '', actual: $this->service->setOption(key: 'brand_stripe', value: '1'));
+		$this->assertSame(expected: '', actual: $this->service->setOption(key: 'navigation_width', value: '320'));
+		$this->assertSame(expected: '', actual: $this->service->setOption(key: 'navigation_active_style', value: 'default'));
+		$this->assertSame(expected: '', actual: $this->service->setOption(key: 'brand_stripe_placement', value: 'login'));
+		$this->assertSame(expected: '', actual: $this->service->setOption(key: 'login_watermark', value: '0'));
+
+		$resolved = $this->service->resolved(tokenSet: 'zuiddrecht');
+		$this->assertSame(expected: 320, actual: $resolved['navigationWidth']);
+		$this->assertSame(expected: 'default', actual: $resolved['navigationActiveStyle']);
+		$this->assertSame(expected: 'login', actual: $resolved['brandStripePlacement']);
+		$this->assertFalse(condition: $resolved['loginWatermark']);
+		$this->assertSame(
+			expected: ['workplace-layout', 'login-watermark-off', 'header-workplace', 'brand-stripe', 'brand-stripe-login-only', 'navigation-width'],
+			actual: $this->service->stylesheets(tokenSet: 'zuiddrecht')
+		);
+		$this->assertSame(
+			expected: ':root { --thematiq-navigation-width: 320px; }',
+			actual: $this->service->inlineStyles(tokenSet: 'zuiddrecht')[0]['css']
+		);
+
+		$this->assertSame(expected: '320', actual: $this->service->setOption(key: 'navigation_width', value: ''));
+		$this->assertSame(expected: 'login', actual: $this->service->setOption(key: 'brand_stripe_placement', value: 'header'));
+		$this->assertSame(expected: 264, actual: $this->service->resolved(tokenSet: 'zuiddrecht')['navigationWidth']);
+		$this->assertSame(
+			expected: ['workplace-layout', 'login-watermark-off', 'header-workplace', 'brand-stripe', 'brand-stripe-header-only', 'navigation-width'],
+			actual: $this->service->stylesheets(tokenSet: 'zuiddrecht')
+		);
+	}//end testAStoredNewerChoiceWinsOverTheSet()
+
+	/**
+	 * A value an option does not accept is refused and nothing is stored: a
+	 * width outside 200 to 480 or not a whole number, an unknown style, an
+	 * unknown placement, a watermark that is not 1 or 0, an unknown layout
+	 * for an older option, an unknown key.
+	 *
+	 * @param string $key The app config key.
+	 * @param string $value The value offered.
+	 *
+	 * @return void
+	 *
+	 * @dataProvider refusedNewerValueProvider
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-navigation-width-is-an-admin-option
+	 */
+	public function testAValueAnOptionDoesNotAcceptIsRefused(string $key, string $value): void {
+		$this->assertFalse(condition: $this->service->accepts(key: $key, value: $value));
+		try {
+			$this->service->setOption(key: $key, value: $value);
+			$this->fail(message: 'Expected an InvalidArgumentException.');
+		} catch (InvalidArgumentException $e) {
+			$this->assertSame(expected: [], actual: $this->stored);
+		}
+	}//end testAValueAnOptionDoesNotAcceptIsRefused()
+
+	/**
+	 * Values each option refuses.
+	 *
+	 * @return array<string, array{0: string, 1: string}>
+	 */
+	public static function refusedNewerValueProvider(): array {
+		return [
+			'width below the range' => ['navigation_width', '199'],
+			'width above the range' => ['navigation_width', '481'],
+			'width with a unit' => ['navigation_width', '264px'],
+			'width that is not a number' => ['navigation_width', 'wide'],
+			'unknown style' => ['navigation_active_style', 'bold'],
+			'unknown placement' => ['brand_stripe_placement', 'footer'],
+			'watermark that is not a flag' => ['login_watermark', 'yes'],
+			'an older option refuses an unknown value too' => ['workplace_layout', 'wide'],
+			'unknown key' => ['navigation_colour', 'red'],
+		];
+	}//end refusedNewerValueProvider()
+
+	/**
+	 * A stored value the option no longer accepts, and a manifest default the
+	 * option does not accept, both read as "follow": the page still renders.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-the-newer-layout-defaults
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableNewerValueFollowsTheBuiltInDefault(): void {
+		$this->stored['navigation_width'] = '12';
+		$this->stored['navigation_active_style'] = 'bold';
+		$this->assertSame(expected: '', actual: $this->service->setting(key: 'navigation_width'));
+		$this->assertSame(expected: '', actual: $this->service->setting(key: 'navigation_active_style'));
+		$this->assertSame(expected: 264, actual: $this->service->resolved(tokenSet: 'zuiddrecht')['navigationWidth']);
+
+		$designSystems = $this->createMock(originalClassName: DesignSystemService::class);
+		$designSystems->method('getTokenSetMeta')->willReturn(
+			['layout' => ['navigation_width' => 900, 'navigation_active_style' => 7, 'brand_stripe_placement' => 'roof', 'login_watermark' => 'no', 'header_style' => 'dark', 'brand_stripe_edge' => 'left', 'workplace_bar_logo' => 'banner', 'page_watermark' => 'always']]
+		);
+		$service = new LayoutOptionsService(config: $this->config, designSystemService: $designSystems);
+		$this->stored = [];
+		$this->assertSame(
+			expected: ['navigationWidth' => '', 'navigationActiveStyle' => 'default', 'brandStripePlacement' => 'header-and-login', 'loginWatermark' => '1', 'headerStyle' => 'default', 'brandStripeEdge' => 'bottom', 'workplaceBarLogo' => 'emblem', 'pageWatermark' => '0'],
+			actual: array_diff_key($service->setDefaults(tokenSet: 'odd'), ['workplaceLayout' => 1, 'brandStripe' => 1])
+		);
+	}//end testAnUnreadableNewerValueFollowsTheBuiltInDefault()
+
+	/**
+	 * A set may declare the width as a number or as a string, and may say
+	 * the watermark is off and the stripe is on the login card only.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-the-newer-layout-defaults
+	 *
+	 * @return void
+	 */
+	public function testASetMayDeclareEveryNewerDefault(): void {
+		$designSystems = $this->createMock(originalClassName: DesignSystemService::class);
+		$designSystems->method('getTokenSetMeta')->willReturn(
+			[
+				'layout' => [
+					'workplace_layout' => 'light',
+					'brand_stripe' => true,
+					'navigation_width' => '240',
+					'navigation_active_style' => 'soft',
+					'brand_stripe_placement' => 'login',
+					'login_watermark' => false,
+					'header_style' => 'workplace',
+					'brand_stripe_edge' => 'top',
+					'workplace_bar_logo' => 'none',
+					'page_watermark' => true,
+				],
+			]
+		);
+		$service = new LayoutOptionsService(config: $this->config, designSystemService: $designSystems);
+
+		$this->assertSame(
+			expected: [
+				'workplaceLayout' => 'light',
+				'brandStripe' => true,
+				'navigationWidth' => 240,
+				'navigationActiveStyle' => 'soft',
+				'brandStripePlacement' => 'login',
+				'loginWatermark' => false,
+				'headerStyle' => 'workplace',
+				'brandStripeEdge' => 'top',
+				'workplaceBarLogo' => 'none',
+				'pageWatermark' => true,
+			],
+			actual: $service->resolved(tokenSet: 'declares-all')
+		);
+		$this->assertSame(
+			expected: ['workplace-layout', 'login-watermark-off', 'header-workplace', 'header-bar-logo-none', 'brand-stripe', 'brand-stripe-login-only', 'brand-stripe-top', 'navigation-width', 'navigation-active-soft', 'page-watermark'],
+			actual: $service->stylesheets(tokenSet: 'declares-all')
+		);
+	}//end testASetMayDeclareEveryNewerDefault()
+
+	/**
+	 * The administrator's choice always wins, in both directions.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-layout-defaults
+	 *
+	 * @return void
+	 */
+	public function testAStoredChoiceWinsOverTheSet(): void {
+		$this->assertSame(expected: '', actual: $this->service->setWorkplaceLayout(layout: 'default'));
+		$this->assertSame(expected: '', actual: $this->service->setBrandStripe(stripe: '0'));
+		$this->assertSame(expected: 'default', actual: $this->service->workplaceLayout(tokenSet: 'zuiddrecht'));
+		$this->assertFalse(condition: $this->service->brandStripe(tokenSet: 'zuiddrecht'));
+
+		$this->assertSame(expected: 'default', actual: $this->service->setWorkplaceLayout(layout: 'light'));
+		$this->assertSame(expected: '0', actual: $this->service->setBrandStripe(stripe: '1'));
+		$this->assertSame(expected: 'light', actual: $this->service->workplaceLayout(tokenSet: 'utrecht'));
+		$this->assertTrue(condition: $this->service->brandStripe(tokenSet: 'utrecht'));
+	}//end testAStoredChoiceWinsOverTheSet()
+
+	/**
+	 * Storing the empty value hands the option back to the set.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-layout-is-an-admin-option
+	 *
+	 * @return void
+	 */
+	public function testTheEmptyChoiceFollowsTheSetAgain(): void {
+		$this->service->setWorkplaceLayout(layout: 'light');
+		$this->service->setBrandStripe(stripe: '1');
+		$this->service->setWorkplaceLayout(layout: '');
+		$this->service->setBrandStripe(stripe: '');
+
+		$this->assertSame(expected: 'default', actual: $this->service->workplaceLayout(tokenSet: 'utrecht'));
+		$this->assertFalse(condition: $this->service->brandStripe(tokenSet: 'utrecht'));
+	}//end testTheEmptyChoiceFollowsTheSetAgain()
+
+	/**
+	 * A value outside the three is refused and nothing is written.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-layout-is-an-admin-option
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownLayoutIsRefused(): void {
+		try {
+			$this->service->setWorkplaceLayout(layout: 'wide');
+			$this->fail(message: 'An unknown layout must be refused.');
+		} catch (InvalidArgumentException $e) {
+			$this->assertArrayNotHasKey(key: 'workplace_layout', array: $this->stored);
+		}
+
+		$this->expectException(exception: InvalidArgumentException::class);
+		$this->service->setBrandStripe(stripe: 'true');
+	}//end testAnUnknownLayoutIsRefused()
+
+	/**
+	 * A value that reached the store some other way (an occ command, an old
+	 * import) and is not one of the three is read as "follow the set".
+	 *
+	 * @spec openspec/specs/brand-stripe/spec.md#requirement-the-brand-stripe-is-an-admin-option
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableStoredValueFollowsTheSet(): void {
+		$this->stored = ['workplace_layout' => 'wide', 'brand_stripe' => 'yes'];
+
+		$this->assertSame(expected: '', actual: $this->service->workplaceLayoutSetting());
+		$this->assertSame(expected: '', actual: $this->service->brandStripeSetting());
+		$this->assertSame(expected: 'light', actual: $this->service->workplaceLayout(tokenSet: 'zuiddrecht'));
+		$this->assertFalse(condition: $this->service->brandStripe(tokenSet: 'utrecht'));
+	}//end testAnUnreadableStoredValueFollowsTheSet()
+
+	/**
+	 * The workplace top bar loads only with the light layout: a set or an
+	 * administrator that asks for it on Nextcloud's own coloured bar gets
+	 * nothing, since the bar it places is the light one.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-header-style-is-a-layout-option
+	 *
+	 * @return void
+	 */
+	public function testTheWorkplaceHeaderNeedsTheLightLayout(): void {
+		$this->assertSame(expected: '', actual: $this->service->setOption(key: 'header_style', value: 'workplace'));
+		$this->assertContains(needle: 'header-workplace', haystack: $this->service->stylesheets(tokenSet: 'zuiddrecht'));
+		$this->assertNotContains(needle: 'header-workplace', haystack: $this->service->stylesheets(tokenSet: 'utrecht'));
+		$this->assertSame(expected: 'workplace', actual: $this->service->resolved(tokenSet: 'utrecht')['headerStyle']);
+
+		$this->assertSame(expected: '', actual: $this->service->setOption(key: 'workplace_layout', value: 'default'));
+		$this->assertNotContains(needle: 'header-workplace', haystack: $this->service->stylesheets(tokenSet: 'zuiddrecht'));
+
+		$this->assertSame(expected: 'workplace', actual: $this->service->setOption(key: 'header_style', value: 'default'));
+		$this->assertSame(expected: 'default', actual: $this->service->setOption(key: 'workplace_layout', value: ''));
+		$this->assertNotContains(needle: 'header-workplace', haystack: $this->service->stylesheets(tokenSet: 'zuiddrecht'));
+		$this->assertFalse(condition: $this->service->accepts(key: 'header_style', value: 'dark'));
+	}//end testTheWorkplaceHeaderNeedsTheLightLayout()
+
+	/**
+	 * La Frankendesk wears the light layout with the hairline bar, the 264px
+	 * navigation and the rail entry, and no stripe: the hairline bar loads the
+	 * workplace bar first and its own differences right after it. The page
+	 * watermark (the Europe open source illustration on the ground) loads last.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-header-style-is-a-layout-option
+	 *
+	 * @return void
+	 */
+	public function testLaFrankendeskWearsTheHairlineBar(): void {
+		$resolved = $this->service->resolved(tokenSet: 'frankendesk');
+		$this->assertSame(expected: 'light', actual: $resolved['workplaceLayout']);
+		$this->assertFalse(condition: $resolved['brandStripe']);
+		$this->assertSame(expected: 264, actual: $resolved['navigationWidth']);
+		$this->assertSame(expected: 'rail', actual: $resolved['navigationActiveStyle']);
+		$this->assertSame(expected: 'hairline', actual: $resolved['headerStyle']);
+		$this->assertSame(
+			expected: ['workplace-layout', 'header-workplace', 'header-hairline', 'navigation-width', 'navigation-active-rail', 'page-watermark'],
+			actual: $this->service->stylesheets(tokenSet: 'frankendesk')
+		);
+	}//end testLaFrankendeskWearsTheHairlineBar()
+
+	/**
+	 * The hairline bar is an accepted header style that also loads the
+	 * workplace bar; with the default layout neither loads.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-header-style-is-a-layout-option
+	 *
+	 * @return void
+	 */
+	public function testTheHairlineBarNeedsTheLightLayout(): void {
+		$this->assertTrue(condition: $this->service->accepts(key: 'header_style', value: 'hairline'));
+		$this->assertSame(expected: '', actual: $this->service->setOption(key: 'header_style', value: 'hairline'));
+		$sheets = $this->service->stylesheets(tokenSet: 'zuiddrecht');
+		$this->assertContains(needle: 'header-workplace', haystack: $sheets);
+		$this->assertContains(needle: 'header-hairline', haystack: $sheets);
+		$this->assertNotContains(needle: 'header-hairline', haystack: $this->service->stylesheets(tokenSet: 'utrecht'));
+	}//end testTheHairlineBarNeedsTheLightLayout()
+
+	/**
+	 * Mail, Calendar and Deck get their own stylesheet on their own pages, only
+	 * with the light layout and whatever the header; any other app, Files
+	 * included, and a page without an app, gets none.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-layout-draws-mail-calendar-and-deck-as-the-boards
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-another-app-loads-none
+	 *
+	 * @return void
+	 */
+	public function testMailCalendarAndDeckGetTheirOwnStylesheet(): void {
+		foreach (['mail', 'calendar', 'deck'] as $app) {
+			$this->assertSame(
+				expected: ['workplace-apps/' . $app],
+				actual: $this->appSheets(tokenSet: 'zuiddrecht', appId: $app)
+			);
+			$this->assertSame(expected: [], actual: $this->appSheets(tokenSet: 'utrecht', appId: $app));
+		}
+
+		$this->assertSame(expected: [], actual: $this->appSheets(tokenSet: 'zuiddrecht', appId: 'files'));
+		$this->assertSame(expected: [], actual: $this->appSheets(tokenSet: 'zuiddrecht', appId: null));
+
+		$this->assertSame(expected: '', actual: $this->service->setOption(key: 'header_style', value: 'default'));
+		$this->assertSame(
+			expected: ['workplace-apps/mail'],
+			actual: $this->appSheets(tokenSet: 'zuiddrecht', appId: 'mail')
+		);
+
+		$this->assertSame(expected: '', actual: $this->service->setOption(key: 'workplace_layout', value: 'default'));
+		$this->assertSame(expected: [], actual: $this->appSheets(tokenSet: 'zuiddrecht', appId: 'mail'));
+	}//end testMailCalendarAndDeckGetTheirOwnStylesheet()
+
+	/**
+	 * The light layout's login sheet follows its layout sheet on every render that is not a user's page,
+	 * and never on a user's page or without the light layout.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-no-page-pays-more-layout-css-than-mail-paid-req-tqss-007
+	 *
+	 * @return void
+	 */
+	public function testTheLoginSheetLoadsOnlyOffAUsersPage(): void {
+		$sheets = new LayoutStylesheets();
+		$resolved = $this->service->resolved(tokenSet: 'zuiddrecht');
+		$files = $this->service->stylesheets(tokenSet: 'zuiddrecht');
+
+		$this->assertSame(expected: $files, actual: $sheets->withContext(files: $files, resolved: $resolved, context: 'user'));
+		foreach (['login', 'guest', 'error', 'public', 'blank'] as $context) {
+			$this->assertSame(
+				expected: ['workplace-layout', 'workplace-login'],
+				actual: array_slice($sheets->withContext(files: $files, resolved: $resolved, context: $context), 0, 2),
+				message: $context
+			);
+		}
+
+		$utrecht = $this->service->stylesheets(tokenSet: 'utrecht');
+		$this->assertSame(
+			expected: $utrecht,
+			actual: $sheets->withContext(files: $utrecht, resolved: $this->service->resolved(tokenSet: 'utrecht'), context: 'login')
+		);
+	}//end testTheLoginSheetLoadsOnlyOffAUsersPage()
+
+	/**
+	 * The app stylesheets a page of this app loads with this token set, as CssInjectionService picks them.
+	 *
+	 * @param string $tokenSet The token set.
+	 * @param string|null $appId The rendered app.
+	 *
+	 * @return array<int, string> The stylesheets.
+	 */
+	private function appSheets(string $tokenSet, ?string $appId): array {
+		return (new LayoutStylesheets())->forApp(resolved: $this->service->resolved(tokenSet: $tokenSet), appId: $appId);
+	}//end appSheets()
+}//end class

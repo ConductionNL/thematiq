@@ -49,7 +49,8 @@ let baselineOverrides: Record<string, string> = {}
  * @param page The Playwright page, on the theming settings.
  */
 async function unlockBaseTokens(page: Page): Promise<void> {
-	await page.locator('#nldesign-base-unlock').click()
+	// Nextcloud's `input.checkbox` is visually hidden; its label is the control.
+	await page.locator('label[for="nldesign-base-unlock"]').click()
 	await page
 		.locator('#nldesign-base-unlock-overlay .nldesign-dialog-confirm')
 		.click()
@@ -111,7 +112,7 @@ test.describe('workflow: token-apply persistence', () => {
 	test('editing a token + Save overrides PERSISTS to the backend (file + GET)', async ({
 		page,
 	}) => {
-		await openTheming(page)
+		await openTheming(page, 'tokens')
 		const token = await requestToken(page)
 
 		// Drive the real editor UI: type the value into the --color-primary text field.
@@ -161,7 +162,7 @@ test.describe('workflow: token-apply persistence', () => {
 		page,
 	}) => {
 		// Fresh navigation — proves the value survives a round trip, not just in-memory state.
-		await openTheming(page)
+		await openTheming(page, 'tokens')
 
 		const textField = page.locator(
 			`.nldesign-color-text[data-token="${TEST_TOKEN}"]`,
@@ -198,7 +199,7 @@ test.describe('workflow: token-apply persistence', () => {
 	})
 
 	test('clearing the override REMOVES it from the backend', async ({ page }) => {
-		await openTheming(page)
+		await openTheming(page, 'tokens')
 		const token = await requestToken(page)
 
 		// Sanity: the override is present before reset.

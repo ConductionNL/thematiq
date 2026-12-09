@@ -22,9 +22,9 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Service;
 
 use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\ThemingAuditServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\AppData\IAppDataFactory;
-use OCP\Files\NotFoundException;
 use OCP\Files\SimpleFS\ISimpleFolder;
 use OCP\IConfig;
 use OCP\IUserSession;
@@ -60,7 +60,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/theming-audit/spec.md#requirement-append-only-audit-entries
  * @spec openspec/specs/theming-audit/spec.md#requirement-jsonl-appdata-storage-with-capped-rotation
  */
-class ThemingAuditService {
+class ThemingAuditService implements ThemingAuditServiceInterface {
 
 	/**
 	 * The appdata folder name holding the audit trail.
@@ -103,6 +103,17 @@ class ThemingAuditService {
 	 * `group_theming_changed` added by `openspec/specs/per-group-theming/spec.md`
 	 * (the group→token-set mapping save).
 	 *
+	 * `scheduled_switch_applied` added by change `apply-scheduled-theme-switch`
+	 * (a planned switch applied or failed by the background job; its entries
+	 * pass `actor: system` in the context, because cron runs in CLI).
+	 *
+	 * `restricted_set_confirmed` and `restricted_set_confirmation_withdrawn`
+	 * added by change `token-set-licence-gate` (an administrator states that
+	 * this organisation may use a restricted token set, or takes that back).
+	 *
+	 * `setup_completed` and `setup_skipped` added by change `first-time-setup`
+	 * (an administrator applied the first-time setup, or skipped it).
+	 *
 	 * @var array<int, string>
 	 */
 	private const VOCABULARY = [
@@ -117,6 +128,15 @@ class ThemingAuditService {
 		'config_imported',
 		'preview_published',
 		'group_theming_changed',
+		'version_restored',
+		'scheduled_switch_applied',
+		'custom_source_updated',
+		'own_token_changed',
+		'token_deprecation_changed',
+		'restricted_set_confirmed',
+		'restricted_set_confirmation_withdrawn',
+		'setup_completed',
+		'setup_skipped',
 	];
 
 	/**
@@ -142,6 +162,7 @@ class ThemingAuditService {
 	 * @param IUserSession $userSession The user session (actor resolution).
 	 * @param ITimeFactory $timeFactory The time factory (testable timestamps).
 	 * @param LoggerInterface $logger Logger for warnings on unknown actions / write failures.
+	 * @param ThemeVersionService $versionService Keeps the configuration after each change (theme-versions spec).
 	 */
 	public function __construct(
 		private readonly IAppDataFactory $appDataFactory,
@@ -149,6 +170,7 @@ class ThemingAuditService {
 		private readonly IUserSession $userSession,
 		private readonly ITimeFactory $timeFactory,
 		private readonly LoggerInterface $logger,
+		private readonly ThemeVersionService $versionService,
 	) {
 	}//end __construct()
 
@@ -177,7 +199,8 @@ class ThemingAuditService {
 	 *   version (see class docblock for why the service does not read
 	 *   token-sets.json itself).
 	 * - any other key is copied into the entry verbatim (small scalars only
-	 *   — never CSS bodies).
+	 *   — never CSS bodies). `actor` is one of them: it overrides the resolved
+	 *   actor, which the scheduled switch job uses to record `system`.
 	 *
 	 * @param string $action One of the closed vocabulary actions.
 	 * @param array<string, mixed> $context The entry context (see above).
@@ -185,6 +208,7 @@ class ThemingAuditService {
 	 * @return void
 	 *
 	 * @spec openspec/specs/theming-audit/spec.md#requirement-append-only-audit-entries
+	 * @spec openspec/specs/theme-versions/spec.md
 	 */
 	public function log(string $action, array $context = []): void {
 		if (in_array($action, self::VOCABULARY, true) === false) {
@@ -195,8 +219,47 @@ class ThemingAuditService {
 			return;
 		}
 
-		$entry = $this->buildEntry(action: $action, context: $context);
+		$entry = $this->withVersion(entry: $this->buildEntry(action: $action, context: $context), action: $action);
+		$this->persist(entry: $entry, action: $action);
+	}//end log()
 
+	/**
+	 * Keep the configuration this change produced, so the entry can be
+	 * restored later. A capture that fails leaves the entry without a
+	 * versionId and never blocks it (openspec/specs/theme-versions/spec.md).
+	 * A versionId the context carried is never kept.
+	 *
+	 * @param array<string, mixed> $entry The built entry.
+	 * @param string $action The audited action.
+	 *
+	 * @return array<string, mixed> The entry, with the versionId of the kept version when there is one.
+	 */
+	private function withVersion(array $entry, string $action): array {
+		unset($entry['versionId']);
+		try {
+			$versionId = $this->versionService->capture(auditAction: $action, actor: (string)$entry['actor']);
+			if ($versionId !== null) {
+				$entry['versionId'] = $versionId;
+			}
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				'nldesign audit: no version was kept for action "{action}": {message}',
+				['action' => $action, 'message' => $e->getMessage()]
+			);
+		}
+
+		return $entry;
+	}//end withVersion()
+
+	/**
+	 * Append the entry as one JSON line and count it; a failure is logged, never thrown.
+	 *
+	 * @param array<string, mixed> $entry The entry.
+	 * @param string $action The audited action, for the warnings.
+	 *
+	 * @return void
+	 */
+	private function persist(array $entry, string $action): void {
 		$line = json_encode($entry, JSON_UNESCAPED_SLASHES);
 		if ($line === false) {
 			$this->logger->warning('nldesign audit: could not encode entry for action "{action}"', ['action' => $action]);
@@ -204,17 +267,28 @@ class ThemingAuditService {
 		}
 
 		try {
-			$this->appendLine(line: $line);
-
-			$total = ((int)$this->config->getAppValue(Application::APP_ID, self::COUNTER_KEY, '0') + 1);
-			$this->config->setAppValue(Application::APP_ID, self::COUNTER_KEY, (string)$total);
+			$this->appendAndCount(line: $line);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'nldesign audit: failed to persist entry for action "{action}": {message}',
 				['action' => $action, 'message' => $e->getMessage()]
 			);
 		}
-	}//end log()
+	}//end persist()
+
+	/**
+	 * Append one line to the log, then count it.
+	 *
+	 * @param string $line The JSON line.
+	 *
+	 * @return void
+	 */
+	private function appendAndCount(string $line): void {
+		$this->appendLine(line: $line);
+
+		$total = ((int)$this->config->getAppValue(Application::APP_ID, self::COUNTER_KEY, '0') + 1);
+		$this->config->setAppValue(Application::APP_ID, self::COUNTER_KEY, (string)$total);
+	}//end appendAndCount()
 
 	/**
 	 * Read the most recent entries, newest first.
@@ -298,7 +372,7 @@ class ThemingAuditService {
 		$entry['new'] = $this->summarizeValue(value: $newRaw, isCss: $newIsCss);
 
 		if (is_array($oldRaw) === true && is_array($newRaw) === true && $oldIsCss === false && $newIsCss === false) {
-			$entry['changed'] = $this->diffArrayIdentity(old: $oldRaw, new: $newRaw);
+			$entry['changed'] = (new AuditArrayDiff())->changed(old: $oldRaw, new: $newRaw);
 		}
 
 		foreach ($context as $key => $value) {
@@ -392,49 +466,6 @@ class ThemingAuditService {
 	}//end summarizeValue()
 
 	/**
-	 * Diff two arrays' identities: list values, or assoc keys plus any key
-	 * whose value differs between old and new.
-	 *
-	 * @param array<int|string, mixed> $old The prior array.
-	 * @param array<int|string, mixed> $new The new array.
-	 *
-	 * @return array<int, int|string> The changed identities.
-	 */
-	private function diffArrayIdentity(array $old, array $new): array {
-		$isList = (array_is_list($old) === true && array_is_list($new) === true);
-
-		if ($isList === true) {
-			$oldValues = array_map(strval(...), $old);
-			$newValues = array_map(strval(...), $new);
-
-			return array_values(
-				array_unique(
-					array_merge(
-						array_diff($oldValues, $newValues),
-						array_diff($newValues, $oldValues)
-					)
-				)
-			);
-		}
-
-		$oldKeys = array_keys($old);
-		$newKeys = array_keys($new);
-
-		$changed = array_merge(
-			array_diff($oldKeys, $newKeys),
-			array_diff($newKeys, $oldKeys)
-		);
-
-		foreach (array_intersect($oldKeys, $newKeys) as $key) {
-			if ($old[$key] !== $new[$key]) {
-				$changed[] = $key;
-			}
-		}
-
-		return array_values(array_unique($changed));
-	}//end diffArrayIdentity()
-
-	/**
 	 * Parse a raw JSONL blob into an ordered list of entry arrays, skipping
 	 * any malformed line rather than failing the whole read.
 	 *
@@ -467,6 +498,8 @@ class ThemingAuditService {
 	 * @return void
 	 *
 	 * @throws \Throwable Any appdata failure — caught by the caller (log()).
+	 *
+	 * @spec openspec/specs/theming-audit/spec.md#requirement-an-audit-entry-cannot-be-edited-or-deleted
 	 */
 	private function appendLine(string $line): void {
 		$folder = $this->getAuditFolder();
@@ -492,13 +525,7 @@ class ThemingAuditService {
 	 * @throws \Throwable Any appdata failure.
 	 */
 	private function getAuditFolder(): ISimpleFolder {
-		$root = $this->appDataFactory->get(Application::APP_ID);
-
-		try {
-			return $root->getFolder(self::FOLDER_NAME);
-		} catch (NotFoundException $e) {
-			return $root->newFolder(self::FOLDER_NAME);
-		}
+		return (new AppDataFolder())->open(appData: $this->appDataFactory->get(Application::APP_ID), name: self::FOLDER_NAME);
 	}//end getAuditFolder()
 
 	/**

@@ -20,13 +20,20 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Controller;
 
-use OCA\Thematiq\Service\ThemingAuditService;
+use OCA\Thematiq\Kernel\Contracts\ThemeVersionRestoreServiceInterface;
+use OCA\Thematiq\Kernel\Contracts\ThemingAuditServiceInterface;
+use OCA\Thematiq\Service\ThemeVersionService;
 use OCA\Thematiq\Settings\Admin;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\Group\ISubAdmin;
+use OCP\IGroupManager;
+use OCP\IL10N;
 use OCP\IRequest;
+use OCP\IUserManager;
 
 /**
  * Admin-only controller exposing the theming audit trail: the most recent
@@ -50,39 +57,158 @@ class AuditController extends Controller {
 	/**
 	 * The theming audit trail service.
 	 *
-	 * @var ThemingAuditService
+	 * @var ThemingAuditServiceInterface
 	 */
-	private ThemingAuditService $auditService;
+	private ThemingAuditServiceInterface $auditService;
 
 	/**
 	 * Constructor.
 	 *
 	 * @param string $appName The app name.
 	 * @param IRequest $request The request object.
-	 * @param ThemingAuditService $auditService The theming audit trail service.
+	 * @param ThemingAuditServiceInterface $auditService The theming audit trail service.
+	 * @param ThemeVersionService $versionService The kept configuration versions.
+	 * @param ThemeVersionRestoreServiceInterface $restoreService Previews and restores a version.
+	 * @param IUserManager $userManager Names the acting user.
+	 * @param IGroupManager $groupManager Tells an administrator from a sub-admin.
+	 * @param ISubAdmin $subAdmin The groups a sub-admin manages.
+	 * @param IL10N $l10n Translates the Who line.
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		ThemingAuditService $auditService,
+		ThemingAuditServiceInterface $auditService,
+		private readonly ThemeVersionService $versionService,
+		private readonly ThemeVersionRestoreServiceInterface $restoreService,
+		private readonly IUserManager $userManager,
+		private readonly IGroupManager $groupManager,
+		private readonly ISubAdmin $subAdmin,
+		private readonly IL10N $l10n,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 		$this->auditService = $auditService;
 	}//end __construct()
 
 	/**
+	 * List the kept configuration versions, newest first.
+	 *
+	 * @return JSONResponse `{ versions: [{id, ts, actor, action}] }`.
+	 *
+	 * @spec openspec/specs/theme-versions/spec.md
+	 */
+	#[AuthorizedAdminSetting(Admin::class)]
+	public function versions(): JSONResponse {
+		return new JSONResponse(['versions' => $this->versionService->list()]);
+	}//end versions()
+
+	/**
+	 * Show what restoring a version will change, writing nothing.
+	 *
+	 * @param string $id The version id.
+	 *
+	 * @return JSONResponse The preview, or 404 for an unknown id.
+	 *
+	 * @spec openspec/specs/theme-versions/spec.md
+	 */
+	#[AuthorizedAdminSetting(Admin::class)]
+	public function previewVersion(string $id): JSONResponse {
+		$preview = $this->restoreService->preview(id: $id);
+		if ($preview === null) {
+			return new JSONResponse(['error' => 'Unknown version.'], Http::STATUS_NOT_FOUND);
+		}
+
+		return new JSONResponse($preview);
+	}//end previewVersion()
+
+	/**
+	 * Restore a version through the bundle import.
+	 *
+	 * @param string $id The version id.
+	 *
+	 * @return JSONResponse The result: 200 applied, 422 refused whole, 404 unknown id.
+	 *
+	 * @spec openspec/specs/theme-versions/spec.md
+	 */
+	#[AuthorizedAdminSetting(Admin::class)]
+	public function restoreVersion(string $id): JSONResponse {
+		$result = $this->restoreService->restore(id: $id);
+		if ($result === null) {
+			return new JSONResponse(['error' => 'Unknown version.'], Http::STATUS_NOT_FOUND);
+		}
+
+		if ($result['applied'] !== true) {
+			return new JSONResponse($result, Http::STATUS_UNPROCESSABLE_ENTITY);
+		}
+
+		return new JSONResponse($result);
+	}//end restoreVersion()
+
+	/**
 	 * List the most recent audit entries, newest first.
 	 *
 	 * @param int $limit Requested entry count (default 20, hard-capped at 200).
 	 *
-	 * @return JSONResponse `{ entries: [...] }`.
+	 * @return JSONResponse `{ entries: [...], versionBytes: int }`: each entry
+	 *                      also names who acted (actorName, actorRole), and
+	 *                      versionBytes is what the kept versions take.
 	 *
 	 * @spec openspec/specs/theming-audit/spec.md#requirement-admin-audit-endpoints
 	 */
 	#[AuthorizedAdminSetting(Admin::class)]
 	public function list(int $limit = 20): JSONResponse {
-		return new JSONResponse(['entries' => $this->auditService->getRecent(limit: $this->capLimit(limit: $limit))]);
+		$who = [];
+		$entries = [];
+		foreach ($this->auditService->getRecent(limit: $this->capLimit(limit: $limit)) as $entry) {
+			$actor = (string)($entry['actor'] ?? '');
+			$who[$actor] ??= $this->describeActor(actor: $actor);
+			$entries[] = array_merge($entry, $who[$actor]);
+		}
+
+		return new JSONResponse(['entries' => $entries, 'versionBytes' => $this->versionService->totalBytes()]);
 	}//end list()
+
+	/**
+	 * The Who cell of the log for an actor: a name, and how they acted (the
+	 * TqLog board: "Ruud van Dijk / administrator", "Administrator / through
+	 * occ", "System / background job"). An unknown user keeps their id.
+	 *
+	 * @param string $actor The entry's actor: a user id, `cli` or `system`.
+	 *
+	 * @return array{actorName: string, actorRole: string} The two lines.
+	 *
+	 * @spec openspec/specs/theming-audit/spec.md#requirement-admin-audit-endpoints
+	 */
+	private function describeActor(string $actor): array {
+		if ($actor === 'cli') {
+			return ['actorName' => $this->l10n->t('Administrator'), 'actorRole' => $this->l10n->t('through occ')];
+		}
+
+		if ($actor === 'system') {
+			return ['actorName' => $this->l10n->t('System'), 'actorRole' => $this->l10n->t('background job')];
+		}
+
+		$user = null;
+		if ($actor !== '') {
+			$user = $this->userManager->get($actor);
+		}
+
+		if ($user === null) {
+			return ['actorName' => $actor, 'actorRole' => ''];
+		}
+
+		$role = '';
+		if ($this->groupManager->isAdmin($actor) === true) {
+			$role = $this->l10n->t('administrator');
+		} elseif ($this->subAdmin->isSubAdmin($user) === true) {
+			$groups = $this->subAdmin->getSubAdminsGroups($user);
+			$role = $this->l10n->t('sub-admin');
+			if ($groups !== []) {
+				$role = $this->l10n->t('sub-admin %s', [$groups[0]->getDisplayName()]);
+			}
+		}
+
+		return ['actorName' => $user->getDisplayName(), 'actorRole' => $role];
+	}//end describeActor()
 
 	/**
 	 * Stream the full retained log (rotated generation + current file) as a

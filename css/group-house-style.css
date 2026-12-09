@@ -1,0 +1,154 @@
+/**
+ * House style of my groups (js/admin-group-house-style.js): the group's sets as rows with a
+ * swatch, the name and a contrast pill. In the personal Appearance section the block is drawn
+ * as the TqPersonal board's: a title with the thematiq chip and each group as a card.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ */
+
+#thematiq-my-groups .thematiq-my-groups__head {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+	justify-content: space-between;
+}
+
+#thematiq-my-groups .thematiq-my-groups__chip {
+	padding: 3px 10px;
+	border-radius: 12px;
+	background: var(--color-primary-element-light);
+	color: var(--color-primary-element-light-text);
+	font-size: 13px;
+	font-weight: 600;
+}
+
+#thematiq-my-groups .thematiq-my-group-option {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+#thematiq-my-groups .thematiq-my-group-option label {
+	display: flex;
+	flex: 1;
+	flex-wrap: wrap;
+	gap: 6px 10px;
+	align-items: center;
+}
+
+#thematiq-my-groups .thematiq-my-group-swatch {
+	flex: none;
+	width: 16px;
+	height: 16px;
+	border: 1px solid var(--color-border-dark);
+	border-radius: 4px;
+}
+
+#thematiq-my-groups .thematiq-my-group-name {
+	flex: 1;
+}
+
+#thematiq-my-groups .thematiq-my-group-contrast {
+	padding: 3px 8px;
+	border-radius: 10px;
+	background: color-mix(
+		in srgb,
+		var(--color-success) 12%,
+		var(--color-main-background)
+	);
+	color: var(--color-success-text, var(--color-success));
+	font-size: 12px;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+#thematiq-my-groups .thematiq-my-group-contrast--below {
+	background: color-mix(
+		in srgb,
+		var(--color-warning-hover) 35%,
+		var(--color-main-background)
+	);
+	color: var(--color-warning-text, var(--color-warning));
+}
+
+#thematiq-my-groups.thematiq-my-groups--personal {
+	display: flex;
+	box-sizing: border-box;
+	flex-direction: column;
+	gap: 12px;
+	max-width: 904px;
+	margin: 28px;
+	padding: 24px 0 20px;
+	border-top: 1px solid var(--color-border);
+}
+
+#thematiq-my-groups.thematiq-my-groups--personal .thematiq-my-groups__head {
+	gap: 8px 12px;
+	justify-content: flex-start;
+}
+
+/* !important: the settings page sets every section title to 30 px. */
+#thematiq-my-groups.thematiq-my-groups--personal h2 {
+	margin: 0;
+	font-size: 17px !important;
+	font-weight: 700;
+	line-height: normal !important;
+}
+
+#thematiq-my-groups.thematiq-my-groups--personal > .settings-hint:first-of-type {
+	color: var(--color-main-text);
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+#thematiq-my-groups.thematiq-my-groups--personal .thematiq-my-group-name {
+	font-size: 15px;
+	font-weight: 400;
+}
+
+#thematiq-my-groups.thematiq-my-groups--personal #thematiq-my-groups-list {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+#thematiq-my-groups.thematiq-my-groups--personal .thematiq-my-group {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin: 0;
+	padding: 12px 14px;
+	border: 1px solid var(--color-border);
+	border-radius: 10px;
+}
+
+#thematiq-my-groups.thematiq-my-groups--personal .thematiq-my-group legend {
+	padding: 0 6px;
+	font-size: 15px;
+	font-weight: 700;
+	line-height: normal;
+}
+
+#thematiq-my-groups .thematiq-my-group-radio {
+	flex: none;
+	width: 18px;
+	height: 18px;
+	min-height: 0;
+	margin: 0;
+	accent-color: var(--color-primary-element);
+}
+
+#thematiq-my-groups.thematiq-my-groups--personal .thematiq-my-group-option {
+	box-sizing: content-box;
+	min-height: 40px;
+	padding: 4px 10px;
+	border-radius: 8px;
+	/* TqPersonal sets the rows on the page's own ground: no box of their own. */
+	background: transparent;
+}
+
+#thematiq-my-groups.thematiq-my-groups--personal p {
+	margin: 0;
+}

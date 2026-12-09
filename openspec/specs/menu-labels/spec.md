@@ -9,58 +9,84 @@ enriched_date: 2026-03-20
 ## Purpose
 Defines the "Show Menu Labels" feature that replaces app menu icons in the Nextcloud header with text labels.
 
-@e2e exclude Backend/CSS spec — scenarios cover IConfig storage, PHP boot-time CSS injection, CSS typography/layout rules, and API internals; the admin checkbox UI surface is covered by admin-settings tests. When enabled, the header navigation displays application names (e.g. "Files", "Mail", "Calendar") instead of icons, improving discoverability and accessibility for users unfamiliar with Nextcloud's icon-based navigation. This feature aligns with Dutch government UX guidelines that prioritize clarity and readability over icon recognition.
+When enabled, the header navigation displays application names (e.g. "Files", "Mail", "Calendar") instead of icons, improving discoverability and accessibility for users unfamiliar with Nextcloud's icon-based navigation. This feature aligns with Dutch government UX guidelines that prioritize clarity and readability over icon recognition.
+
+On Nextcloud 32 each header entry swaps its icon for its name. Nextcloud 33 and newer replaced those entries with a waffle menu; there the setting keeps the current app's name next to the waffle at every width and keeps every tile in the app grid labelled.
 
 ## Requirements
 
 ### Requirement: Configuration Storage
-The show menu labels setting MUST be stored in Nextcloud's `IConfig` as a string value with clear on/off semantics.
+The show menu labels feature MUST be driven by the menu setting `topBarTitles` (Show titles in the top
+bar, apps-menu-settings REQ-TQMT-005), the administrator's app value `thematiq` / `menu.topBarTitles`,
+shipped false. The former app value `show_menu_labels` MUST move once into `menu.topBarTitles` (`'1'`
+becomes true, `'0'` false) by a repair step on upgrade, and MUST then be removed; until it has moved,
+`topBarTitles` MUST read `show_menu_labels` while `menu.topBarTitles` is absent. An instance that had
+the labels on MUST keep them on.
 
 #### Scenario: Setting stored as enabled
-- GIVEN the admin enables the show menu labels feature
-- WHEN `POST /apps/nldesign/settings/menulabels` is called with `showMenuLabels=true`
-- THEN `saveBooleanSetting('show_menu_labels', true)` MUST be called
-- AND `IConfig::setAppValue('nldesign', 'show_menu_labels', '1')` MUST be stored
-- AND the response MUST be JSON with `{"status": "ok", "showMenuLabels": true}`
+@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuSettingsTest.php (testTopBarTitlesIsStoredForEveryone)
+- GIVEN an administrator
+- WHEN `POST /apps/thematiq/app-menu/defaults` is called with `{topBarTitles: true}`
+- THEN the app value `menu.topBarTitles` MUST be true
 
 #### Scenario: Setting stored as disabled
-- GIVEN the admin disables the show menu labels feature
-- WHEN `POST /apps/nldesign/settings/menulabels` is called with `showMenuLabels=false`
-- THEN `IConfig::setAppValue('nldesign', 'show_menu_labels', '0')` MUST be called
-- AND the response MUST be JSON with `{"status": "ok", "showMenuLabels": false}`
+@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuSettingsTest.php (testTopBarTitlesIsStoredForEveryone)
+- GIVEN an administrator
+- WHEN `POST /apps/thematiq/app-menu/defaults` is called with `{topBarTitles: false}`
+- THEN the app value `menu.topBarTitles` MUST be false
 
 #### Scenario: Default value when not configured
-- GIVEN no value has been set for `nldesign:show_menu_labels`
-- WHEN the setting is read during boot
-- THEN the default value MUST be `'0'` (disabled)
-- AND menu icons MUST be displayed normally (Nextcloud default behavior)
+@e2e exclude a browser cannot remove a stored app value; proven by tests/Unit/Service/AppMenuSettingsTest.php (testTopBarTitlesShipOff)
+- GIVEN neither `menu.topBarTitles` nor `show_menu_labels` is stored
+- WHEN the setting is read
+- THEN `topBarTitles` MUST be false
+- AND menu icons MUST be displayed normally (Nextcloud default behaviour)
 
 #### Scenario: Setting persists across restarts
-- GIVEN the admin has enabled menu labels
+@e2e exclude a server restart cannot be driven from a browser; the value is an app value, proven by tests/Unit/Service/AppMenuSettingsTest.php (testTopBarTitlesIsStoredForEveryone)
+- GIVEN the administrator switched titles in the top bar on
 - WHEN the Nextcloud server restarts
-- THEN the setting MUST remain `'1'` in IConfig
-- AND menu labels MUST continue to display on all pages
+- THEN `menu.topBarTitles` MUST still be true
+
+#### Scenario: The former value moves once
+@e2e exclude a repair step on upgrade; proven by tests/Unit/Repair/MigrateMenuLabelsToTopBarTitlesTest.php (testTheFormerValueMovesOnceAndIsRemoved)
+- GIVEN the app value `show_menu_labels` is `'1'` and no `menu.topBarTitles` is stored
+- WHEN the repair step runs
+- THEN `menu.topBarTitles` MUST be true
+- AND `show_menu_labels` MUST be gone
+- AND running the step again MUST change nothing
 
 ### Requirement: Conditional CSS Loading
-The show-menu-labels CSS file MUST only be loaded when the feature is enabled.
+The show-menu-labels CSS file MUST be loaded only when the administrator's effective `topBarTitles` is
+on and the page shows Nextcloud's own apps menu, that is, where thematiq does not draw the workplace
+apps menu. On a page with the workplace apps menu it MUST NOT be loaded, because its `.app-item__label`
+rules would put names back into an icon-only workplace menu; the workplace top bar draws its pins'
+names itself (apps-menu-settings REQ-TQMT-006).
 
 #### Scenario: Feature enabled loads CSS
-- GIVEN `IConfig` returns `'1'` for `show_menu_labels`
-- WHEN `Application::injectThemeCSS()` runs during boot
-- THEN `\OCP\Util::addStyle('nldesign', 'show-menu-labels')` MUST be called
-- AND the CSS file MUST be loaded after all core layers and custom-overrides
+@e2e exclude asset loading of one page request; proven by tests/Unit/Service/CssInjectionServiceTest.php (testTopBarTitlesLoadTheLabelsStylesheetOnNextcloudsOwnMenu)
+- GIVEN `topBarTitles` is on and the menu style is classic
+- WHEN the theme CSS is injected
+- THEN `show-menu-labels` CSS MUST be loaded
 
 #### Scenario: Feature disabled skips CSS
-- GIVEN `IConfig` returns `'0'` for `show_menu_labels`
-- WHEN `Application::injectThemeCSS()` runs during boot
+@e2e exclude asset loading of one page request; proven by tests/Unit/Service/CssInjectionServiceTest.php (testTogglesAbsentFromConfigDefaultToOff)
+- GIVEN `topBarTitles` is off
+- WHEN the theme CSS is injected
 - THEN `show-menu-labels` CSS MUST NOT be loaded
-- AND Nextcloud's default icon-based menu MUST render normally
 
 #### Scenario: CSS loading order relative to other conditionals
-- GIVEN both hide_slogan and show_menu_labels are enabled
+@e2e exclude stylesheet order of one page request; proven by tests/Unit/Service/CssInjectionServiceTest.php (testConditionalStylesheetOrder)
+- GIVEN hide_slogan and `topBarTitles` are on and the menu style is classic
 - WHEN the CSS files are loaded
-- THEN hide-slogan MUST be loaded before show-menu-labels (matching the code order in `Application.php`)
+- THEN hide-slogan MUST be loaded before show-menu-labels
 - AND both MUST load after the custom-overrides layer
+
+#### Scenario: The workplace menu does not load it
+@e2e exclude asset loading of one page request; proven by tests/Unit/Service/CssInjectionServiceTest.php (testTheWorkplaceMenuDoesNotLoadTheLabelsStylesheet)
+- GIVEN `topBarTitles` is on and the page draws the workplace apps menu
+- WHEN the theme CSS is injected
+- THEN `show-menu-labels` CSS MUST NOT be loaded
 
 ### Requirement: Icon Hiding
 When the feature is enabled, app menu icons MUST be hidden from both visual display and layout.
@@ -173,49 +199,27 @@ When labels are shown, the active item MUST be indicated by bold text weight rat
 - THEN the font-weight difference MUST be perceivable regardless of background color
 - AND the text color MUST be inherited from the header text color token
 
-### Requirement: API Endpoint
-The app MUST expose an admin-only API endpoint for toggling the show menu labels setting.
-
-#### Scenario: Toggle menu labels on
-- GIVEN the admin is authenticated
-- WHEN `POST /apps/nldesign/settings/menulabels` is called with `showMenuLabels=true`
-- THEN the setting MUST be stored as `'1'` in IConfig
-- AND the response MUST confirm success with `{"status": "ok", "showMenuLabels": true}`
-
-#### Scenario: Toggle menu labels off
-- GIVEN the admin is authenticated
-- WHEN `POST /apps/nldesign/settings/menulabels` is called with `showMenuLabels=false`
-- THEN the setting MUST be stored as `'0'` in IConfig
-- AND the response MUST confirm success with `{"status": "ok", "showMenuLabels": false}`
-
-#### Scenario: Non-admin access denied
-- GIVEN a non-admin user is authenticated
-- WHEN `POST /apps/nldesign/settings/menulabels` is called
-- THEN the request MUST be rejected by the `@AuthorizedAdminSetting(settings=OCA\Thematiq\Settings\Admin)` annotation
-- AND the setting MUST NOT be modified
-
-#### Scenario: Route registration
-- GIVEN the app's routes configuration
-- WHEN routes are loaded from `appinfo/routes.php`
-- THEN a POST route for `/settings/menulabels` MUST be mapped to `settings#setMenuLabelsSetting`
-
 ### Requirement: Admin Settings Panel Integration
-The settings panel MUST include a checkbox that reflects and controls the menu labels setting.
+The admin page MUST control the feature with the switch "Show titles in the top bar" in the Menu card
+of Layout and options (admin-settings, Show Menu Labels Checkbox), saved through
+`POST /apps/thematiq/app-menu/defaults` with `{topBarTitles}`.
 
 #### Scenario: Checkbox reflects current state on load
-- GIVEN the show menu labels setting is enabled
+@e2e exclude the checked state of one switch; proven by tests/vitest/adminLayoutTopBarTitles.spec.js (the switch is checked from the administrator's topBarTitles)
+- GIVEN `menu.topBarTitles` is true
 - WHEN the settings panel loads
-- THEN the `#nldesign-show-menu-labels` checkbox MUST be checked
+- THEN "Show titles in the top bar" MUST be checked
 
 #### Scenario: Checkbox change triggers save
-- GIVEN the admin toggles the show menu labels checkbox
-- WHEN the change event fires in JavaScript
-- THEN `POST /apps/nldesign/settings/menulabels` MUST be called with the new boolean value
+- GIVEN an administrator on Layout and options with "Show titles in the top bar" off
+- WHEN they switch it on
+- THEN the app value `menu.topBarTitles` MUST be true
+- AND a person's pinned apps in the workplace top bar MUST show their names next to their icons
 
 #### Scenario: Checkbox label is localized and accessible
+@e2e exclude the label of one switch; proven by tests/vitest/adminLayoutTopBarTitles.spec.js (the switch is labelled and has its help text)
 - GIVEN the settings panel renders
-- THEN the checkbox label MUST read "Show text labels in app menu (hide icons)" (via `$l->t()`)
-- AND the label MUST have `for="nldesign-show-menu-labels"` for accessibility
+- THEN the switch MUST read "Show titles in the top bar" via `$l->t()` with `role="switch"` and its help text
 
 ### Requirement: Accessibility Improvement
 The menu labels feature MUST improve accessibility by providing text-based navigation alternatives.
@@ -277,6 +281,25 @@ The menu labels and hide slogan features MUST be independently configurable and 
 - THEN the slogan MUST be visible
 - AND after logging in, the header MUST show text labels
 
+### Requirement: Waffle menu labels on Nextcloud 33 and newer
+From Nextcloud 33 the header has no `app-menu-entry` elements: core `AppMenu.vue` renders a waffle button (`.app-menu__waffle`), a button with the current app's icon and name (`.app-menu__current-app`, `.app-menu__current-app-name`), and a popover grid of `.app-item` tiles, each with an `.app-item__label` (`AppMenuItem.vue`). The show-menu-labels stylesheet MUST keep the app names visible on that menu, and MUST keep its Nextcloud 32 rules, because the app supports both. Each half matches nothing on the other server.
+
+#### Scenario: Current app name shown next to the waffle at every width
+- GIVEN the show-menu-labels CSS is loaded on Nextcloud 33 or newer
+- AND the viewport is 1024px wide or narrower, where core hides the current-app button with `display: none !important`
+- WHEN the header renders
+- THEN `#header nav.app-menu .app-menu__current-app` MUST have `display: flex !important`, outside any media query, so the button shows at every width
+- AND `#header nav.app-menu .app-menu__current-app-name` MUST have `display: inline-block`, `visibility: visible` and `opacity: 1`, each `!important`
+- AND the name MUST keep core's `max-width`, so a long name ellipsizes instead of pushing the header icons off screen
+- AND the waffle MUST stay, because it is the only way to open the app grid
+
+#### Scenario: Grid tiles keep their labels
+- GIVEN the show-menu-labels CSS is loaded on Nextcloud 33 or newer
+- WHEN the user opens the waffle menu
+- THEN every `.app-menu__popover .app-item__label` MUST have `display: block`, `visibility: visible` and `opacity: 1`, each `!important`
+- AND the selector MUST NOT start with `#header`, because the popover is rendered outside the header
+- AND the active app's label (`.app-item--active .app-item__label`) MUST have `font-weight: 600`, as the active entry does on Nextcloud 32
+
 ## Current Implementation Status
 
 **Fully implemented:**
@@ -296,11 +319,13 @@ The menu labels and hide slogan features MUST be independently configurable and 
 - Settings panel checkbox: `templates/settings/admin.php` renders `#nldesign-show-menu-labels` checkbox with correct checked state and localized label text
 - JavaScript handler: `js/admin.js` calls save on checkbox change
 
+- Nextcloud 33+ waffle menu (#895): the end of `css/show-menu-labels.css` keeps `.app-menu__current-app` shown below 1024px, shows `.app-menu__current-app-name`, and keeps `.app-menu__popover .app-item__label` visible, with the active tile at 600
+
 **Not yet implemented:**
 - All requirements in this spec are fully implemented.
 
 ## Standards & References
 - WCAG 2.1 AA: Text labels improve discoverability and accessibility (SC 1.3.1 Info and Relationships, SC 3.3.2 Labels or Instructions)
 - NL Design System: Government users may be unfamiliar with Nextcloud icon conventions; text labels align with government UX guidelines for clarity
-- Nextcloud header navigation: `.app-menu-entry`, `.app-menu-entry__icon`, `.app-menu-entry__label` are standard Nextcloud component classes from `AppMenuEntry.vue`
+- Nextcloud header navigation: `.app-menu-entry`, `.app-menu-entry__icon`, `.app-menu-entry__label` are standard Nextcloud component classes from `AppMenuEntry.vue` (Nextcloud 32); `.app-menu__waffle`, `.app-menu__current-app`, `.app-menu__current-app-name` and `.app-item__label` come from `AppMenu.vue` and `AppMenuItem.vue` (Nextcloud 33 and newer)
 - Rijkshuisstijl: Dutch government guidelines favor explicit, readable navigation over icon-based shortcuts

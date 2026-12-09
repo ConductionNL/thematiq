@@ -64,6 +64,50 @@
 		},
 		{
 			"$comment": [
+				"THE ACTION COLOUR IS OPTIONAL, so these three rules have no fallback from the primary.",
+				"A theme that gives its main button a colour apart from its brand declares",
+				"--{p}-color-action (with -hover and -text beside it), and only then does the set get",
+				"--nldesign-color-action, which only the main button wears. Without the source nothing",
+				"is written and the button keeps the primary, as every existing conversion relies on.",
+				"",
+				"--utrecht-button-primary-action-background-color is deliberately NOT a source here: it",
+				"is the first source of --nldesign-color-primary above, so naming it again would hand",
+				"every converted theme an action colour equal to its primary."
+			],
+			"target": "--nldesign-color-action",
+			"nextcloud": ["primary button background"],
+			"sources": ["--{p}-color-action"],
+			"transform": "copy"
+		},
+		{
+			"$comment": [
+				"No fallback: a set with an action colour and no hover gets that colour 15% darker from",
+				"the stylesheet itself (--thematiq-action-hover)."
+			],
+			"target": "--nldesign-color-action-hover",
+			"nextcloud": ["primary button background on hover"],
+			"sources": ["--{p}-color-action-hover"],
+			"transform": "copy"
+		},
+		{
+			"$comment": [
+				"Derived from the action colour when the theme names none, as the text on the primary",
+				"is. The derivation reads --nldesign-color-action, so a set without an action colour",
+				"gets no action text either."
+			],
+			"target": "--nldesign-color-action-text",
+			"nextcloud": ["primary button label"],
+			"sources": ["--{p}-color-action-text"],
+			"fallback": {
+				"kind": "derive",
+				"from": "--nldesign-color-action",
+				"transform": "onColor",
+				"args": { "light": "#ffffff", "dark": "#000000" }
+			},
+			"transform": "copy"
+		},
+		{
+			"$comment": [
 				"ALWAYS derived from the primary, never taken from a token. These are Nextcloud's",
 				"light TINTS of the element colour (hover backgrounds for primary-ish controls), so",
 				"they only make sense as a wash of the brand colour.",
@@ -117,7 +161,7 @@
 			"target": "--nldesign-color-text",
 			"nextcloud": ["--color-main-text"],
 			"sources": ["--utrecht-document-color", "--utrecht-paragraph-color"],
-			"fallback": { "kind": "ramp", "ramp": "neutral", "criterion": "darkest" },
+			"fallback": { "kind": "ramp", "ramp": "neutral", "default": "#333333", "criterion": "darkest" },
 			"transform": "copy"
 		},
 		{
@@ -126,7 +170,7 @@
 			"sources": ["--utrecht-form-field-description-color"],
 			"fallback": {
 				"kind": "ramp",
-				"ramp": "neutral",
+				"ramp": "neutral", "default": "#696969",
 				"criterion": "minContrast",
 				"min": 4.5,
 				"against": "--nldesign-color-nav-background"
@@ -152,7 +196,7 @@
 			"sources": ["--utrecht-textbox-border-color", "--utrecht-separator-color"],
 			"fallback": {
 				"kind": "ramp",
-				"ramp": "neutral",
+				"ramp": "neutral", "default": "#b4b4b4",
 				"criterion": "nearestLuminance",
 				"target": "#d1d1d1"
 			},
@@ -164,7 +208,7 @@
 			"sources": ["--utrecht-textbox-hover-border-color", "--utrecht-form-input-border-color"],
 			"fallback": {
 				"kind": "ramp",
-				"ramp": "neutral",
+				"ramp": "neutral", "default": "#696969",
 				"criterion": "minContrast",
 				"min": 3.0,
 				"against": "--nldesign-color-nav-background"
@@ -175,21 +219,21 @@
 			"target": "--nldesign-color-background-hover",
 			"nextcloud": ["--color-background-hover"],
 			"sources": ["--utrecht-table-row-hover-background-color", "--{p}-color-grey-97"],
-			"fallback": { "kind": "ramp", "ramp": "neutral", "criterion": "nearestLuminance", "target": "#f7f7f7" },
+			"fallback": { "kind": "ramp", "ramp": "neutral", "default": "#e8e9ea", "criterion": "nearestLuminance", "target": "#f7f7f7" },
 			"transform": "copy"
 		},
 		{
 			"target": "--nldesign-color-background-dark",
 			"nextcloud": ["--color-background-dark"],
 			"sources": ["--utrecht-table-header-background-color", "--{p}-color-grey-95"],
-			"fallback": { "kind": "ramp", "ramp": "neutral", "criterion": "nearestLuminance", "target": "#f2f2f2" },
+			"fallback": { "kind": "ramp", "ramp": "neutral", "default": "#e0e1e2", "criterion": "nearestLuminance", "target": "#f2f2f2" },
 			"transform": "copy"
 		},
 		{
 			"target": "--nldesign-color-background-darker",
 			"nextcloud": ["--color-background-darker"],
 			"sources": ["--{p}-color-grey-90"],
-			"fallback": { "kind": "ramp", "ramp": "neutral", "criterion": "nearestLuminance", "target": "#e6e6e6" },
+			"fallback": { "kind": "ramp", "ramp": "neutral", "default": "#d0d1d2", "criterion": "nearestLuminance", "target": "#e6e6e6" },
 			"transform": "copy"
 		},
 		{
@@ -369,14 +413,14 @@
 			"target": "--nldesign-color-placeholder-light",
 			"nextcloud": ["--color-placeholder-light"],
 			"sources": [],
-			"fallback": { "kind": "ramp", "ramp": "neutral", "criterion": "nearestLuminance", "target": "#f2f2f2" },
+			"fallback": { "kind": "ramp", "ramp": "neutral", "default": "#e5e5e5", "criterion": "nearestLuminance", "target": "#f2f2f2" },
 			"transform": "copy"
 		},
 		{
 			"target": "--nldesign-color-placeholder-dark",
 			"nextcloud": ["--color-placeholder-dark"],
 			"sources": [],
-			"fallback": { "kind": "ramp", "ramp": "neutral", "criterion": "nearestLuminance", "target": "#e6e6e6" },
+			"fallback": { "kind": "ramp", "ramp": "neutral", "default": "#cccccc", "criterion": "nearestLuminance", "target": "#e6e6e6" },
 			"transform": "copy"
 		},
 		{
@@ -504,6 +548,76 @@
 			"reason": "routed-to-core-theming"
 		}
 	],
+	"contrastRepair": {
+		"$comment": [
+			"RUN AFTER EVERY RULE, WHEN THE CALLER ASKS (thematiq#993: the nightly sync does, an admin upload does not). A converted brand colour is only useful if it can be",
+			"read on what Nextcloud and the public bridge draw it on. Each pair names a foreground, the",
+			"background it sits on and the WCAG threshold. A pair that misses it gets the smallest",
+			"change that passes: `lightness` moves the foreground's HSL lightness one step at a time",
+			"and keeps hue and saturation (the brand stays recognisable), `flip` picks white or black",
+			"(text on a brand fill carries no brand of its own). Pairs run in order, and the list runs",
+			"again until nothing changes, because repairing the primary can move its text colour.",
+			"A background the set does not declare is read from `defaults` (css/systems/nldesign/",
+			"defaults.css, and the white page); a list is a chain of tokens ending in a literal.",
+			"A translucent background is measured over `page`. `repair: background` makes the fill",
+			"give way instead of the text: body text must read on the page AND on the neutral fill",
+			"(the badge), and a mid-tone fill makes that impossible for any text colour.",
+			"`replaceInvalid` tokens whose value is not a visible colour (an upstream reference",
+			"written as text, `transparent` for a fill) get their default before anything is measured.",
+			"A pair with `from` measures that token when the set does not declare its foreground, and writes the foreground only when it is repaired (the light-text step: the primary where it passes on the light primary, a deeper shade where not).",
+			"`componentPairs` are the Den Haag and Tilburg pairs DenhaagContrastPairs measures, and the field borders at 3:1 (WCAG 1.4.11). They",
+			"apply only to a foreground the theme declares in its own component layer (thematiq#1006)."
+		],
+		"page": "#ffffff",
+		"defaults": {
+			"--nldesign-color-background": "#ffffff",
+			"--nldesign-color-background-dark": "#e0e1e2",
+			"--nldesign-color-primary-light": "#e8f0f8",
+			"--nldesign-color-primary-light-hover": "#d4e4f2",
+			"--nldesign-color-text": "#333333",
+			"--nldesign-color-text-muted": "#696969",
+			"--nldesign-color-header-background": ["--nldesign-color-primary", "#ffffff"],
+			"--utrecht-textbox-background-color": ["--nldesign-color-background", "#ffffff"]
+		},
+		"replaceInvalid": [
+			"--nldesign-color-background-dark",
+			"--nldesign-color-text",
+			"--nldesign-color-text-muted"
+		],
+		"pairs": [
+			{ "foreground": "--nldesign-color-primary", "background": "--nldesign-color-background", "min": 4.5, "adjust": "lightness" },
+			{ "foreground": "--nldesign-color-primary-text", "background": "--nldesign-color-primary", "min": 4.5, "adjust": "flip" },
+			{ "foreground": "--nldesign-color-link", "background": "--nldesign-color-background", "min": 4.5, "adjust": "lightness" },
+			{ "foreground": "--nldesign-color-link-hover", "background": "--nldesign-color-background", "min": 4.5, "adjust": "lightness" },
+			{ "foreground": "--nldesign-color-link-visited", "background": "--nldesign-color-background", "min": 4.5, "adjust": "lightness" },
+			{ "foreground": "--nldesign-color-text", "background": "--nldesign-color-background", "min": 4.5, "adjust": "lightness" },
+			{ "foreground": "--nldesign-color-text", "background": "--nldesign-color-background-dark", "min": 4.5, "adjust": "lightness", "repair": "background" },
+			{ "foreground": "--nldesign-color-text-muted", "background": "--nldesign-color-background", "min": 4.5, "adjust": "lightness" },
+			{ "foreground": "--nldesign-color-header-text", "background": "--nldesign-color-header-background", "min": 4.5, "adjust": "flip" },
+			{ "foreground": "--nldesign-color-border-dark", "background": "--nldesign-color-background", "min": 3, "adjust": "lightness" },
+			{ "foreground": "--nldesign-color-primary-light-text", "from": "--nldesign-color-primary", "background": "--nldesign-color-primary-light", "min": 4.5, "adjust": "lightness" },
+			{ "foreground": "--nldesign-color-primary-light-text", "from": "--nldesign-color-primary", "background": "--nldesign-color-primary-light-hover", "min": 4.5, "adjust": "lightness" }
+		],
+		"componentPairs": [
+			{ "foreground": "--denhaag-step-marker-current-color", "background": "--denhaag-step-marker-current-background-color", "min": 4.5, "adjust": "flip" },
+			{ "foreground": "--denhaag-step-marker-checked-color", "background": "--denhaag-step-marker-checked-background-color", "min": 4.5, "adjust": "flip" },
+			{ "foreground": "--denhaag-step-marker-not-checked-color", "background": "--nldesign-color-background", "min": 4.5, "adjust": "lightness" },
+			{ "foreground": "--denhaag-case-card-title-color", "background": "--denhaag-case-card-background-color", "min": 4.5, "adjust": "lightness" },
+			{ "foreground": "--denhaag-case-card-subtitle-color", "background": "--denhaag-case-card-background-color", "min": 4.5, "adjust": "lightness" },
+			{ "foreground": "--denhaag-action-date-warning-color", "background": "--denhaag-action-background-color", "min": 4.5, "adjust": "lightness" },
+			{ "foreground": "--nl-data-badge-neutral-color", "background": "--nl-data-badge-neutral-background-color", "min": 4.5, "adjust": "lightness" },
+			{ "foreground": "--nl-data-badge-success-color", "background": "--nl-data-badge-success-background-color", "min": 4.5, "adjust": "lightness" },
+			{ "foreground": "--nl-data-badge-warning-color", "background": "--nl-data-badge-warning-background-color", "min": 4.5, "adjust": "lightness" },
+			{ "foreground": "--nl-data-badge-error-color", "background": "--nl-data-badge-error-background-color", "min": 4.5, "adjust": "lightness" },
+			{ "foreground": "--denhaag-side-navigation-link-color", "background": "--nldesign-color-background", "min": 4.5, "adjust": "lightness" },
+			{ "foreground": "--denhaag-side-navigation-link-active-color", "background": "--nldesign-color-background", "min": 4.5, "adjust": "lightness" },
+			{ "foreground": "--denhaag-file-link-color", "background": "--nldesign-color-background", "min": 4.5, "adjust": "lightness" },
+			{ "foreground": "--tilburg-header-logo-text-color", "background": "--tilburg-header-background-color", "min": 4.5, "adjust": "flip" },
+			{ "foreground": "--tilburg-footer-color", "background": "--tilburg-footer-background-color", "min": 4.5, "adjust": "flip" },
+			{ "foreground": "--utrecht-textbox-border-color", "background": "--utrecht-textbox-background-color", "min": 3, "adjust": "lightness" },
+			{ "foreground": "--utrecht-form-input-border-color", "background": "--utrecht-textbox-background-color", "min": 3, "adjust": "lightness" }
+		]
+	},
 	"never": [
 		{ "match": "--utrecht-page-max-inline-size", "action": "skip", "reason": "layout-fixed-by-nextcloud" },
 		{ "match": "--utrecht-page-padding-*", "action": "skip", "reason": "layout-fixed-by-nextcloud" },
@@ -601,11 +715,13 @@
 		"spacing-not-consumed": "Spacing tokens were kept in the file for NL Design System components but Nextcloud's own components do not read them.",
 		"routed-to-core-theming": "The page background was applied through Nextcloud's theming settings (login page and plain background), not as the content background, so dark mode keeps working.",
 		"derived-by-nextcloud": "This value is calculated by Nextcloud from the primary colour (element colour, light tints, contrast text) and cannot be set directly.",
-		"radius-scale-derived": "Corner radii were derived from the theme's button and textbox radius; pill and round shapes are fixed.",
 		"geometry-kept-nextcloud": "Shapes and sizes stay Nextcloud's: a token set is a reskin, so it carries the design system's COLOURS and leaves corner radii, border widths and table-header styling to Nextcloud. The theme's own values are kept in the file for NL Design System components.",
 		"font-not-bundled": "The theme's font is referenced but not installed. Upload it under Custom fonts or the next font in the stack is used.",
 		"contrast-separator-added": "A 1px header border was added because the theme's header and content are both the same colour.",
 		"contrast-adjusted": "The colour was darkened to reach WCAG AA 4.5:1 against its text colour. The original is shown for reference.",
+		"contrast-repaired": "The colour was made lighter or darker, keeping its hue, to reach WCAG AA against the background it is drawn on. The original is shown for reference.",
+		"not-a-colour": "The theme gave this colour token a value that is not a visible colour, so the Nextcloud default was used. The original is shown for reference.",
+		"colour-normalised": "The colour was written as hex (or rgba() when it is translucent) so it can be measured and given a dark-mode variant.",
 		"kept-for-nlds-components": "Kept in the token set for NL Design System components used by Conduction apps; Nextcloud itself does not have this component.",
 		"external-url-blocked": "A value pointed to an external host and was removed; Thematiq only serves local assets.",
 		"unmapped": "No Nextcloud equivalent was found. Listed so it can be added to the mapping table.",
@@ -617,6 +733,9 @@
 		"derived-from-brand": "The theme does not declare this role, so the value was derived from the theme's own colours (a darkened or mixed brand colour, or a step from its grey ramp).",
 		"nextcloud-default-used": "The theme declares nothing for this role and nothing could be derived from it, so Nextcloud's own default was used.",
 		"logo-extracted": "The theme's logo was decoded out of its token and stored as an image file, so it can drive both the app header and Nextcloud's own logo, name and e-mail branding.",
-		"logo-format-unsupported": "The theme's logo could not be stored as an image: it is not an inline SVG, PNG, JPEG, GIF or WebP, or it is larger than the 256 KB limit. Upload a logo under Nextcloud's own theming settings instead."
+		"logo-format-unsupported": "The theme's logo could not be stored as an image: it is not an inline SVG, PNG, JPEG, GIF or WebP, or it is larger than the 256 KB limit. Upload a logo under Nextcloud's own theming settings instead.",
+		"thematiq-export": "The document is a Thematiq export, so the value came back under its own name, without conversion.",
+		"out-of-gamut-hex-fallback": "The colour lies outside the sRGB range every part of Nextcloud reads, so the document's own sRGB fallback was used. The original is shown for reference.",
+		"out-of-gamut-clipped": "The colour lies outside the sRGB range every part of Nextcloud reads and the document gives no fallback, so each channel was clipped to the nearest sRGB value. The original is shown for reference."
 	}
 }

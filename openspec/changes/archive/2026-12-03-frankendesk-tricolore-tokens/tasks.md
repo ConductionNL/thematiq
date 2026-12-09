@@ -1,0 +1,5 @@
+- [x] v2 palette, radius 0 and Public Sans in css/tokens/frankendesk.css, lasuite ramp redirected
+- [x] Public Sans 400/500/700 self-hosted with notice and REUSE annotation
+- [x] Manifest theming and description
+- [x] Dark variant regenerated
+- [x] Spec test rewritten for the tricolore

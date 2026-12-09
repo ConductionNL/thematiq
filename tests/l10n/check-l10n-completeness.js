@@ -9,7 +9,8 @@
  * so a locale can drift further and further behind en.json (new admin-panel
  * strings ship, translators never get a key to translate) without any CI
  * signal. This script closes that gap: every key present in l10n/en.json
- * MUST also be present (as a key — untranslated is fine, MISSING is not) in
+ * MUST also be present with a non-empty value (untranslated is fine, MISSING
+ * or EMPTY is not) in
  * every other l10n/*.json file, so translators always have the full set of
  * keys to work from and no shipped string is silently English-only forever.
  *
@@ -38,7 +39,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/l10n-locale-completeness-check/tasks.md#task-1
+ * @spec openspec/specs/l10n-completeness/spec.md#requirement-the-l10n-check-tool-catches-cross-locale-gaps
  */
 
 'use strict'
@@ -48,11 +49,26 @@ const path = require('path')
 
 const ROOT = process.cwd()
 const WRITE = process.argv.includes('--write')
-const l10nDir = path.join(ROOT, process.env.L10N_DIR || 'l10n')
+const l10nDir = path.resolve(ROOT, process.env.L10N_DIR || 'l10n')
 const enFile = path.join(l10nDir, 'en.json')
 
 function readJson (p) {
 	return JSON.parse(fs.readFileSync(p, 'utf8'))
+}
+
+/**
+ * Whether a translation value carries text. A plural key
+ * (`_%n card_::_%n cards_`) holds one string per plural form, so it counts
+ * when every form is a non-empty string.
+ *
+ * @param {*} value The value of one key in a locale's translations.
+ * @return {boolean} True when the value shows the user text.
+ */
+function isFilled (value) {
+	if (Array.isArray(value)) {
+		return value.length > 0 && value.every((form) => typeof form === 'string' && form !== '')
+	}
+	return typeof value === 'string' && value !== ''
 }
 
 if (!fs.existsSync(enFile)) {
@@ -80,7 +96,10 @@ for (const file of localeFiles) {
 	const filePath = path.join(l10nDir, file)
 	const data = readJson(filePath)
 	const translations = data.translations || {}
-	const missingKeys = enKeys.filter((k) => !Object.prototype.hasOwnProperty.call(translations, k))
+	// A key with an empty value is as invisible to the user as a missing one:
+	// Nextcloud shows nothing, not even the English source. Both count.
+	const missingKeys = enKeys.filter((k) => !Object.prototype.hasOwnProperty.call(translations, k)
+		|| !isFilled(translations[k]))
 
 	if (missingKeys.length === 0) {
 		continue

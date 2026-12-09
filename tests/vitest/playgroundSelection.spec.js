@@ -9,12 +9,13 @@
  * whether they are right: which chips a tab offers, what a shared link
  * reopens, and what leaves the panel as a file.
  *
- * @spec openspec/changes/component-playground/specs/component-playground/spec.md
+ * @spec openspec/specs/component-playground/spec.md
  */
 
 import { describe, it, expect } from 'vitest'
 import * as fs from 'fs'
 import * as path from 'path'
+import { JSDOM } from 'jsdom'
 import playground from '../../js/playground.js'
 
 const ROOT = path.resolve(__dirname, '../..')
@@ -71,6 +72,14 @@ function tokenSources() {
 	)) {
 		sources[match[1]] = match[2]
 	}
+	// A variable that reads an optional token first, `var(--optional,
+	// var(--token))`, maps to the token every set has, as the server does
+	// (TokenSetPreviewService::parseMappings()).
+	for (const match of css.matchAll(
+		/^\s*(--[\w-]+)\s*:\s*var\(\s*(--[\w-]+)\s*,\s*var\(\s*(--[\w-]+)\s*\)\s*\)\s*(?:!important)?\s*;/gm,
+	)) {
+		sources[match[1]] = match[3]
+	}
 	return sources
 }
 
@@ -98,6 +107,24 @@ describe('component instrument: the chips', () => {
 			'Primary button',
 		)
 		expect(playground.componentById(inventory, 'no-such-thing')).toBe(null)
+	})
+})
+
+describe('component instrument: the tab strip as a tablist', () => {
+	it('moves right and left, wrapping round at either end', () => {
+		expect(playground.nextTabIndex('ArrowRight', 0, 5)).toBe(1)
+		expect(playground.nextTabIndex('ArrowRight', 4, 5)).toBe(0)
+		expect(playground.nextTabIndex('ArrowLeft', 0, 5)).toBe(4)
+	})
+
+	it('jumps to the first and last tab with Home and End', () => {
+		expect(playground.nextTabIndex('Home', 3, 5)).toBe(0)
+		expect(playground.nextTabIndex('End', 1, 5)).toBe(4)
+	})
+
+	it('leaves every other key alone', () => {
+		expect(playground.nextTabIndex('Enter', 2, 5)).toBe(-1)
+		expect(playground.nextTabIndex('ArrowDown', 2, 5)).toBe(-1)
 	})
 })
 
@@ -156,6 +183,41 @@ describe('component instrument: the rows under a component', () => {
 })
 
 describe('component instrument: the URL hash', () => {
+	it('puts the chosen tab and component in the hash inside the components panel, and rests on its own', () => {
+		expect(playground.hashIn('components', 'status', 'primary-button')).toBe(
+			'#preview=status/primary-button',
+		)
+		expect(playground.hashIn('components', 'status', playground.FULL_VIEW)).toBe(
+			'#preview=status/full-view',
+		)
+		expect(
+			playground.hashIn('components', 'content', playground.FULL_VIEW),
+		).toBe('#components')
+		expect(playground.hashIn('components', 'own', 'own')).toBe('#components/own')
+		expect(playground.hashIn('components', 'own', playground.FULL_VIEW)).toBe(
+			'#components/own',
+		)
+		expect(playground.hashIn('components', 'own', 'own-afvalkaart')).toBe(
+			'#preview=own/own-afvalkaart',
+		)
+		expect(playground.hashIn('motion', 'content', playground.FULL_VIEW)).toBe(
+			'#motion',
+		)
+		expect(playground.hashIn(null, 'status', 'primary-button')).toBe(
+			'#preview=status/primary-button',
+		)
+		expect(
+			playground.hashIn('layout', 'content', playground.FULL_VIEW),
+		).toBeNull()
+	})
+
+	it('leaves the hash of a panel that does not hold the preview alone', () => {
+		expect(
+			playground.hashIn('groups', 'content', playground.FULL_VIEW),
+		).toBeNull()
+		expect(playground.hashIn('own-sets', 'status', 'primary-button')).toBeNull()
+	})
+
 	it('round-trips a selection', () => {
 		const hash = playground.hashFor('status', 'primary-button')
 
@@ -471,6 +533,37 @@ describe('component instrument: the specimens can be used', () => {
 			.join('')
 	}
 
+	/** Markup parsed into a real DOM, so ancestry and ids can be asked. */
+	const parse = (markup) =>
+		new JSDOM('<!doctype html><body>' + markup + '</body>').window.document.body
+
+	/**
+	 * The accessible name of a form control, by the sources the accessible
+	 * name computation reads for one: aria-labelledby, aria-label, a label
+	 * pointing at its id, a label wrapped around it.
+	 */
+	const accessibleName = (control) => {
+		const doc = control.ownerDocument
+		const labelledBy = (control.getAttribute('aria-labelledby') || '')
+			.split(/\s+/)
+			.filter(Boolean)
+			.map((id) => doc.getElementById(id))
+			.filter(Boolean)
+			.map((node) => node.textContent.trim())
+			.join(' ')
+		if (labelledBy !== '') {
+			return labelledBy
+		}
+		const label = (control.getAttribute('aria-label') || '').trim()
+		if (label !== '') {
+			return label
+		}
+		return [...control.labels]
+			.map((node) => node.textContent.trim())
+			.join(' ')
+			.trim()
+	}
+
 	it('gives every content-area component something to interact with', () => {
 		const inert = inventory.components
 			.filter((entry) => entry.tab === 'content')
@@ -487,20 +580,55 @@ describe('component instrument: the specimens can be used', () => {
 	it('puts every pickable row inside the container its group names', () => {
 		// pick() finds the siblings with closest(group), so a row whose named
 		// container is not actually an ancestor would silently never move its
-		// selection — the failure this whole change was about.
+		// selection — the failure this whole change was about. Asked of the
+		// parsed markup, because two class names appearing in the same string
+		// says nothing about which element holds which.
 		const orphaned = []
-		playground.PICKABLE.forEach((group) => {
-			const hasRow = matches(group.row)
-			const hasGroup = matches(group.group.split(' ')[0])
-			inventory.components.forEach((entry) => {
-				const markup = render(entry)
-				if (hasRow(markup) && !hasGroup(markup)) {
-					orphaned.push(`${entry.id}: ${group.row}`)
-				}
+		inventory.components.forEach((entry) => {
+			const root = parse(render(entry))
+			playground.PICKABLE.forEach((group) => {
+				root.querySelectorAll(group.row).forEach((row) => {
+					if (row.closest(group.group) === null) {
+						orphaned.push(`${entry.id}: ${group.row}`)
+					}
+				})
 			})
 		})
 
 		expect(orphaned).toEqual([])
+	})
+
+	it('names every form control a specimen draws, and points every label at one', () => {
+		// Both directions. An input with no name is announced as "checkbox,
+		// unchecked" and nothing else (WCAG 4.1.2), and a label pointing at no
+		// control names nothing. Collecting ids from `<input id=` alone missed
+		// every input that carried no id at all, which is the defect itself.
+		const unnamed = []
+		const dangling = []
+		inventory.components.forEach((entry) => {
+			const root = parse(render(entry))
+			root.querySelectorAll(
+				'input:not([type="hidden"]), select, textarea',
+			).forEach((control, index) => {
+				if (accessibleName(control) === '') {
+					unnamed.push(`${entry.id}: control ${index} (${control.type})`)
+				}
+			})
+			root.querySelectorAll('label[for]').forEach((label) => {
+				const target = root.querySelector(
+					'#' + label.getAttribute('for').replace(/([^\w-])/g, '\\$1'),
+				)
+				if (
+					target === null
+					|| !/^(INPUT|SELECT|TEXTAREA)$/.test(target.tagName)
+				) {
+					dangling.push(`${entry.id}: ${label.getAttribute('for')}`)
+				}
+			})
+		})
+
+		expect(unnamed).toEqual([])
+		expect(dangling).toEqual([])
 	})
 
 	it('leaves no specimen drawn from the removed placeholder bars', () => {
@@ -798,12 +926,23 @@ describe('the login card, against the page it stands for', () => {
 		expect(markup).toContain('--icon-height:24px')
 	})
 
-	it('ties every label to the input it names, under an id of its own', () => {
-		const ids = [...markup.matchAll(/<input id="([^"]+)"/g)].map((m) => m[1])
-		const fors = [...markup.matchAll(/<label for="([^"]+)"/g)].map((m) => m[1])
+	it('ties every input to a label of its own, and every label to an input', () => {
+		// Input to label as well as label to input: collecting ids from
+		// `<input id=` saw no input that lacked one, so an unnamed control and
+		// a field whose label had been deleted both passed.
+		const body = new JSDOM('<!doctype html><body>' + markup + '</body>').window
+			.document.body
+		const inputs = [...body.querySelectorAll('input:not([type="hidden"])')]
+		const ids = inputs.map((input) => input.id)
 
-		expect(ids.length).toBeGreaterThan(0)
+		expect(inputs.length).toBeGreaterThan(0)
+		inputs.forEach((input) => {
+			expect(input.id).not.toBe('')
+			expect(input.labels.length).toBeGreaterThan(0)
+		})
 		expect(new Set(ids).size).toBe(ids.length)
-		fors.forEach((name) => expect(ids).toContain(name))
+		body.querySelectorAll('label[for]').forEach((label) => {
+			expect(ids).toContain(label.htmlFor)
+		})
 	})
 })

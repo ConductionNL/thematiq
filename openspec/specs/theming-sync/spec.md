@@ -9,8 +9,10 @@ enriched_date: 2026-03-20
 ## Purpose
 Defines how the NL Design app synchronizes design token values with Nextcloud's built-in theming system.
 
-@e2e exclude Backend/API theming-sync spec — scenarios cover PHP service logic, validation methods, IConfig/ImageManager API calls, and route config; the frontend dialog surface is covered by theming-sync-dialog tests. When a token set includes theming metadata (primary color, background color, logo, background image), the app can update Nextcloud's `ThemingDefaults` and `ImageManager` to ensure consistency between the NL Design CSS layer and Nextcloud's core theming (which controls background images, server branding, and email templates). This prevents a split-brain state where CSS tokens show one color scheme but Nextcloud's internal theming references another.
+When a token set includes theming metadata (primary color, background color, logo, background image), the app can update Nextcloud's `ThemingDefaults` and `ImageManager` to ensure consistency between the NL Design CSS layer and Nextcloud's core theming (which controls background images, server branding, and email templates). This prevents a split-brain state where CSS tokens show one color scheme but Nextcloud's internal theming references another.
+
 ## Requirements
+
 ### Requirement: Theming Metadata in Token Sets
 
 The system MUST support an optional `theming` object in a token set manifest that defines values
@@ -177,7 +179,9 @@ All image paths submitted to the theming sync API MUST be validated against path
 - AND validation MUST return the first error found
 
 ### Requirement: Apply Colors to Nextcloud Theming
-The app MUST apply validated color values to Nextcloud's `ThemingDefaults` service.
+The app MUST apply validated color values to Nextcloud's `ThemingDefaults` service, and when it
+applied a `background_color` MUST also set `backgroundMime` to `backgroundColor` unless the same
+request carries a `background` image (whose mime `applyImages()` writes afterwards).
 
 #### Scenario: Primary color applied
 - GIVEN a valid request with `primary_color: "#004699"`
@@ -186,10 +190,17 @@ The app MUST apply validated color values to Nextcloud's `ThemingDefaults` servi
 - AND `"primary_color"` MUST appear in the list of updated fields
 
 #### Scenario: Background color applied
-- GIVEN a valid request with `background_color: "#FFFFFF"`
+- GIVEN a valid request with `background_color: "#FFFFFF"` and no `background`
 - WHEN `applyColors()` is called
 - THEN `ThemingDefaults::set('background_color', '#FFFFFF')` MUST be called
+- AND `ThemingDefaults::set('backgroundMime', 'backgroundColor')` MUST be called
 - AND `"background_color"` MUST appear in the list of updated fields
+
+#### Scenario: Background color with a background image in the same request
+- GIVEN a valid request with `background_color: "#FFFFFF"` and `background: "img/backgrounds/x.jpg"`
+- WHEN `applyColors()` is called
+- THEN `backgroundMime` MUST NOT be set to `backgroundColor` by `applyColors()`
+- AND `applyImages()` MUST set it to the image's detected mime type
 
 #### Scenario: Multiple colors applied simultaneously
 - GIVEN a valid request with both `primary_color: "#004699"` and `background_color: "#FFFFFF"`
@@ -204,31 +215,49 @@ The app MUST apply validated color values to Nextcloud's `ThemingDefaults` servi
 - AND `"primary_color"` MUST NOT appear in the updated list
 
 ### Requirement: Apply Images to Nextcloud Theming
-The app MUST apply validated image paths to Nextcloud's `ImageManager` service using full filesystem paths.
+The app MUST apply validated image paths to Nextcloud's `ImageManager` service using full
+filesystem paths, and MUST persist the mime type `ImageManager::updateImage()` returns, because
+Nextcloud reads the image through the `{key}Mime` app value rather than through the file's presence.
 
 #### Scenario: Logo image applied
+@e2e exclude Service call contract: PHPUnit ThemingServiceTest
 - GIVEN a valid request with `logo: "img/logos/amsterdam.svg"`
 - AND the file exists at `{appPath}/img/logos/amsterdam.svg`
 - WHEN `applyImages()` is called
-- THEN `ImageManager::updateImage('logo', '{appPath}/img/logos/amsterdam.svg')` MUST be called with the full absolute path
+- THEN `ImageManager::updateImage('logo', '{appPath}/img/logos/amsterdam.svg')` MUST be called with
+  the full absolute path
+- AND `ThemingDefaults::set('logoMime', …)` MUST be called with the mime type that call returned
 - AND `"logo"` MUST appear in the list of updated fields
 
 #### Scenario: Background image applied
+@e2e exclude Service call contract: PHPUnit ThemingServiceTest
 - GIVEN a valid request with `background: "img/backgrounds/default.jpg"`
 - AND the file exists
 - WHEN `applyImages()` is called
 - THEN `ImageManager::updateImage('background', '{fullPath}')` MUST be called
+- AND `ThemingDefaults::set('backgroundMime', …)` MUST be called with the returned mime type
 - AND `"background"` MUST appear in the list of updated fields
 
+#### Scenario: The synced logo is the one Nextcloud serves
+@e2e exclude Covered by tests/e2e/spec-coverage/theming-sync.spec.ts (logo_url points at /apps/theming/image/logo) and PHPUnit SetLogoReachTest
+- GIVEN a token set whose `theming.logo` names a file in the app's `img/logos/`
+- WHEN the theming sync is confirmed
+- THEN `GET /apps/theming/image/logo` MUST return that file's bytes and its mime type
+- AND the generated theming stylesheet's `--image-logo` MUST point at that route, not at
+  `core/img/logo/logo.png`
+
 #### Scenario: Empty image path ignored
+@e2e exclude Service call contract: PHPUnit ThemingServiceTest
 - GIVEN a request where `logo` is empty or not set
 - WHEN `applyImages()` is called
 - THEN `ImageManager::updateImage()` MUST NOT be called for `logo`
+- AND no `{key}Mime` app value MUST be written
 
 #### Scenario: App path resolved via IAppManager
+@e2e exclude Service call contract: PHPUnit ThemingServiceTest
 - GIVEN images need to be applied
 - WHEN the full path is constructed
-- THEN `IAppManager::getAppPath('nldesign')` MUST be used to resolve the base directory
+- THEN `IAppManager::getAppPath('thematiq')` MUST be used to resolve the base directory
 - AND the relative path MUST be appended to get the full filesystem path
 
 ### Requirement: Update Theming API Endpoint
@@ -279,17 +308,23 @@ The theming sync feature MUST depend on the Nextcloud `theming` app for `Theming
 - THEN it MUST receive `ImageManager`, `ThemingDefaults`, and `IAppManager` via constructor injection
 - AND it MUST NOT instantiate these dependencies directly
 
+@e2e exclude Constructor wiring with no HTTP surface. tests/Unit/Service/ThemingServiceTest.php::setUp builds ThemingService from three injected doubles (ImageManager, ThemingDefaults, IAppManager), and every test in that file runs through them.
+
 #### Scenario: ImageManager accessible via getter
 - GIVEN the `ThemingService` is constructed
 - WHEN `getImageManager()` is called
 - THEN it MUST return the injected `ImageManager` instance
 - AND the `SettingsController` can use this to build theming snapshots
 
+@e2e exclude A PHP getter with no HTTP surface of its own. tests/Unit/Service/ThemingServiceTest.php::testGetImageManagerReturnsTheInjectedInstance asserts it returns the injected instance; the snapshot it feeds is browser-tested under values-built-from-buildthemingsnapshot.
+
 #### Scenario: Theming app must be enabled
 - GIVEN the theming app is not enabled in Nextcloud
 - WHEN the `ThemingService` dependencies are resolved
 - THEN Nextcloud's DI container MUST handle the missing dependency
 - AND the nldesign app SHOULD declare `theming` as a dependency in `info.xml`
+
+@e2e exclude The GIVEN cannot be produced on any instance: Nextcloud's core/shipped.json lists theming under alwaysEnabled, so the server refuses to disable it.
 
 ### Requirement: Validation Order
 The theming sync endpoint MUST validate all inputs before applying any changes, ensuring atomicity of the validation phase.
@@ -387,6 +422,54 @@ The theming sync endpoints MUST be registered in the app's route configuration.
 #### Scenario: Both routes admin-only
 - GIVEN both theming routes
 - THEN both corresponding controller methods MUST have `@AuthorizedAdminSetting` annotations
+
+### Requirement: Translucent colours are blended before they reach Nextcloud core
+
+When a set's primary or background colour has an alpha below 1, the theming values sent to
+Nextcloud core MUST be that colour blended over the set's background colour (white when the set
+declares none), as 6-digit hex. The theming sync dialog MUST show the original value and the
+blended value, with the note "Nextcloud's own theming has no transparency. It gets this colour
+instead." The existing color validation for the sync request MUST stay as it is.
+
+#### Scenario: A translucent primary colour is synced as its blend
+@e2e exclude Not yet browser-tested; this scenario sat under the spec-wide exclusion this branch retires. The blend is proven by tests/Unit/TokenValueTypesTest.php::testTranslucentPrimaryIsBlendedForCore (`#15427380` over `#ffffff` gives `primary_color` `#8aa0b9` and keeps `primary_color_original`) and the dialog note by tests/vitest/admin-token-editor.spec.js "says why Nextcloud gets the blend of a translucent colour".
+- GIVEN an administrator on Settings > Administration > Theming
+- AND a custom set whose `--nldesign-color-primary` is `#15427380` and background `#ffffff`
+- WHEN the administrator applies the set and confirms the theming sync
+- THEN Nextcloud core theming MUST receive the primary colour `#8aa0b9`
+- AND the dialog MUST have shown `#15427380` next to `#8aa0b9` with the note
+
+#### Scenario: An opaque colour is synced unchanged
+@e2e exclude Blend arithmetic, covered by PHPUnit on CustomTokenSetService
+- GIVEN a set whose primary colour is `#154273`
+- WHEN its theming values are derived
+- THEN `primary_color` MUST be `#154273`
+
+### Requirement: Stock Nextcloud Resets Core Theming
+Selecting the stock set (design system `none`) MUST offer to reset Nextcloud theming to its
+defaults, not to "match" the stock set's manifest values. The app MUST expose the reset as `POST /settings/theming` with `reset=1` (admin-only, the same
+endpoint and therefore the same route entry — a new path or verb 404s/405s on any instance whose
+route collection is still cached, which is an hour by default and was measured turning a
+successful switch into a "failed to apply" toast). It calls `ThemingDefaults::undo()` for
+`primary_color`, `background_color`, `logo` and `background` — the same call core's own undo
+arrows make, which deletes the value and, for an image slot, the stored image and its `{key}Mime`
+— and logs `theming_sync_reset`. The `GET /settings/theming` snapshot MUST carry
+`default_primary_color` and `default_background_color` (core's `BackgroundService` constants, not
+`getDefaultColorPrimary()`, which returns the admin-configured value a reset removes) so the dialog
+can show what "default" is before applying it.
+
+#### Scenario: Reset undoes a synced logo
+- GIVEN OpenWOO was synced: `primary_color=#23845c`, `logoMime=image/svg+xml`, a stored logo
+- WHEN `POST /settings/theming` is called with `reset=1`
+- THEN `primary_color`, `background_color`, `logoMime`, `backgroundMime` MUST be unset
+- AND `ImageManager::hasImage('logo')` MUST be false
+- AND `/apps/theming/theme/default.css` MUST carry `--color-primary:#00679e`
+- AND the response MUST be `{status: "ok", reset: ["primary_color","background_color","logo","background"]}`
+
+#### Scenario: Reset is idempotent
+- GIVEN nothing is configured in core theming
+- WHEN `POST /settings/theming` is called with `reset=1`
+- THEN the response MUST still be `ok` and nothing MUST fail
 
 ## Current Implementation Status
 

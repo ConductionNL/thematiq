@@ -3,6 +3,37 @@
  */
 
 ;(function nldesignAdminInit() {
+
+	/**
+	 * The user's Nextcloud locale as a BCP 47 tag (en_GB -> en-GB), so dates
+	 * and numbers follow the locale set in Personal settings, not the browser.
+	 *
+	 * @return {string|undefined} The tag; undefined lets the browser decide.
+	 */
+	function userLocale() {
+		var root = document.documentElement
+		var tag = (root.getAttribute('data-locale') || root.lang || '')
+			.replace(/@.*/, '')
+			.replace(/_/g, '-')
+		try {
+			return tag !== '' ? Intl.getCanonicalLocales(tag)[0] : undefined
+		} catch (e) {
+			return undefined
+		}
+	}
+	/**
+	 * Replace an element's content with markup built here from escaped values,
+	 * through the inert renderer in js/lib/markupRender.js.
+	 *
+	 * @param {Element} target The element whose children are replaced.
+	 * @param {string} html The markup.
+	 *
+	 * @spec exclude rendering helper; the panels it fills carry their own specs
+	 */
+	function renderMarkup(target, html) {
+		window.NldesignMarkupRender.render(target, html)
+	}
+
 	if (document.readyState === 'loading') {
 		document.addEventListener('DOMContentLoaded', nldesignAdminMain)
 	} else {
@@ -15,6 +46,16 @@
 		// `|| {}` fallback keeps admin.js working even if the helper script is absent.
 		var TT =
 			(typeof window !== 'undefined' && window.NldesignTokenTransforms) || {}
+		// The upload result model (js/lib/uploadResult.js, loaded before this one).
+		var UR = window.ThematiqUploadResult
+		// The id of the set the last upload stored, for its Incomplete set pill.
+		var lastUploadId = null
+		// A reset button's content: the ↺ glyph, and the undo icon the Tq boards
+		// draw where the editor is lent to a panel (css/admin-panels.css).
+		var RESET_ICON_HTML =
+			'<span class="nldesign-reset-icon" aria-hidden="true"></span>'
+			// The button's aria-label names it; the glyph is decoration.
+			+ '<span class="nldesign-reset-glyph" aria-hidden="true">↺</span>'
 
 		/**
 		 * Show a transient toast, never breaking the flow that raised it.
@@ -93,6 +134,11 @@
 		}
 
 		var settingsEl = document.getElementById('nldesign-settings')
+		// The planned switch that is running, as `{ tokenSet, until }`, or null.
+		// It puts its token set back on every job run, so a set picked in the
+		// dropdown meanwhile would not last; the page says so beside the dropdown
+		// and in the apply dialog.
+		var runningSwitch = null
 		var tokenSetSelect = document.getElementById('nldesign-token-set-select')
 		var hideSloganCheckbox = document.getElementById('nldesign-hide-slogan')
 		var primaryDrivesComponentsCheckbox = document.getElementById(
@@ -159,7 +205,7 @@
 			if (meta !== undefined && meta.group === 'brand') {
 				return t(
 					'thematiq',
-					'A Nextcloud base colour, read far beyond any one component. Tick "Also edit Nextcloud\'s base tokens" to change it.',
+					'A Nextcloud base color, read far beyond any one component. Tick "Also edit Nextcloud\'s base tokens" to change it.',
 				)
 			}
 			return t(
@@ -271,7 +317,7 @@
 		 * set's. Resolves to true when the swap ran, false when the module is
 		 * absent (the caller then falls back to asking for a reload).
 		 */
-		function applyLayersFor(tokenSetId) {
+		function applyLayersFor(tokenSetId, preview) {
 			if (LayerSwap === null) {
 				return Promise.resolve(false)
 			}
@@ -300,6 +346,17 @@
 							pageTokenSetId = tokenSetId
 							pageManifest = manifests[1]
 							syncOverridesLink(tokenSetId)
+							syncLayoutLayers(manifests[1].layout)
+							// For what follows the page's theme, such as the
+							// brand form's starting colors.
+							document.dispatchEvent(
+								new CustomEvent('thematiq:theme-applied', {
+									detail: {
+										tokenSet: tokenSetId,
+										preview: preview === true,
+									},
+								}),
+							)
 							return true
 						},
 					)
@@ -433,6 +490,108 @@
 			} else if (enabled !== true && existing !== null) {
 				existing.parentNode.removeChild(existing)
 			}
+		}
+
+		/**
+		 * The workplace layout and the brand stripe each own one stylesheet
+		 * too, and unlike the other toggles they can FOLLOW THE THEME: a token
+		 * set may carry their defaults. So the answer changes when the set on
+		 * this page changes, and the stylesheet manifest carries what the new
+		 * set resolves to. Absent on an older server answer: nothing moves.
+		 *
+		 * @param {{workplaceLayout: string, brandStripe: boolean}|undefined} layout The resolved state.
+		 */
+		function syncLayoutLayers(layout) {
+			if (layout === undefined || layout === null) {
+				return
+			}
+			var light = layout.workplaceLayout === 'light'
+			var stripe = layout.brandStripe === true
+			setConditionalLayer('workplace-layout', light)
+			setConditionalLayer(
+				'login-watermark-off',
+				light && layout.loginWatermark === false,
+			)
+			setConditionalLayer(
+				'header-workplace',
+				light
+					&& (layout.headerStyle === 'workplace'
+						|| layout.headerStyle === 'hairline'),
+			)
+			setConditionalLayer(
+				'header-hairline',
+				light && layout.headerStyle === 'hairline',
+			)
+			var workplaceHeader = light
+				&& (layout.headerStyle === 'workplace'
+					|| layout.headerStyle === 'hairline')
+			setConditionalLayer(
+				'header-bar-logo-wordmark',
+				workplaceHeader && layout.workplaceBarLogo === 'wordmark',
+			)
+			setConditionalLayer(
+				'header-bar-logo-none',
+				workplaceHeader && layout.workplaceBarLogo === 'none',
+			)
+			setConditionalLayer('brand-stripe', stripe)
+			setConditionalLayer(
+				'brand-stripe-header-only',
+				stripe && layout.brandStripePlacement === 'header',
+			)
+			setConditionalLayer(
+				'brand-stripe-login-only',
+				stripe && layout.brandStripePlacement === 'login',
+			)
+			setConditionalLayer(
+				'brand-stripe-top',
+				stripe && layout.brandStripeEdge === 'top',
+			)
+			var width =
+				typeof layout.navigationWidth === 'number'
+					? layout.navigationWidth
+					: null
+			setConditionalLayer('navigation-width', width !== null)
+			setInlineLayer(
+				'thematiq-navigation-width',
+				width === null
+					? null
+					: ':root { --thematiq-navigation-width: ' + width + 'px; }',
+			)
+			setConditionalLayer(
+				'navigation-active-soft',
+				layout.navigationActiveStyle === 'soft',
+			)
+			setConditionalLayer(
+				'navigation-active-rail',
+				layout.navigationActiveStyle === 'rail',
+			)
+		}
+
+		/**
+		 * Put an inline `<style>` with this id on the page with this text, or
+		 * take it off the page when the text is null. The navigation width
+		 * travels this way: one `:root` variable the width stylesheet reads.
+		 *
+		 * @param {string} id The element id.
+		 * @param {string|null} css The stylesheet body, or null for none.
+		 */
+		function setInlineLayer(id, css) {
+			var existing = document.getElementById(id)
+			if (css === null) {
+				if (existing !== null && existing.parentNode) {
+					existing.parentNode.removeChild(existing)
+				}
+				return
+			}
+			if (existing !== null) {
+				existing.textContent = css
+				return
+			}
+			var style = document.createElement('style')
+			style.id = id
+			style.setAttribute('data-nldesign-layer', 'conditional')
+			style.textContent = css
+			document.head.appendChild(style)
 		}
 
 		/**
@@ -646,8 +805,38 @@
 						tokenSetsData[ts.id] = ts
 						upsertTokenSetOption(ts)
 					})
+					refreshScheduledSetOptions(sets)
 					return sets
 				})
+		}
+
+		/**
+		 * Rebuild the planned-switch set list from the catalogue. The server
+		 * renders it once, so a set added through the brand form, the gallery
+		 * or an upload was missing from it until a reload. The chosen set
+		 * stays chosen when it is still in the catalogue.
+		 *
+		 * @param {Array<object>} sets The catalogue.
+		 */
+		function refreshScheduledSetOptions(sets) {
+			var select = document.getElementById('nldesign-scheduled-set')
+			if (select === null || sets.length === 0) {
+				return
+			}
+			var chosen = select.value
+			select.textContent = ''
+			sets.forEach(function (ts) {
+				var option = document.createElement('option')
+				option.value = ts.id
+				option.textContent = ts.name || ts.id
+				select.appendChild(option)
+			})
+			var stillThere = sets.some(function (ts) {
+				return ts.id === chosen
+			})
+			if (stillThere) {
+				select.value = chosen
+			}
 		}
 
 		function upsertTokenSetOption(ts) {
@@ -839,11 +1028,15 @@
 				),
 				'--prev-radius-pill': read('--border-radius-pill', '999px'),
 				// The page background BEHIND the content container — visible in
-				// the gap around it, which is where a themed instance shows its
-				// plain colour or background image.
+				// the gap around it: the set's workspace surface when it has
+				// one (Zuiddrecht's grey, as TqComponents draws it), else the
+				// plain colour.
 				'--prev-plain': read(
-					'--color-background-plain',
-					read('--color-background-dark', '#f2f4f7'),
+					'--nldesign-component-content-surface-background-color',
+					read(
+						'--color-background-plain',
+						read('--color-background-dark', '#f2f4f7'),
+					),
 				),
 				// The header is its own role: a set may paint it differently
 				// from the primary (Cunningham and Amsterdam both paint it white
@@ -868,31 +1061,54 @@
 			})
 		}
 
-		// App / Login preview switch.
+		// App / Login preview switch: a WAI-ARIA tablist. A click or the arrow,
+		// Home and End keys select a view; only the selected tab is in the tab
+		// order, the same way the "Add a custom token set" tabs work.
 		if (previewRoot) {
-			previewRoot
-				.querySelectorAll('.nldesign-preview-switch-btn')
-				.forEach(function (btn) {
-					btn.addEventListener('click', function () {
-						var view = btn.getAttribute('data-view')
-						previewRoot
-							.querySelectorAll('.nldesign-preview-switch-btn')
-							.forEach(function (b) {
-								var on = b === btn
-								b.classList.toggle('active', on)
-								b.setAttribute(
-									'aria-selected',
-									on ? 'true' : 'false',
-								)
-							})
-						previewRoot
-							.querySelectorAll('.nldesign-preview-stage')
-							.forEach(function (stage) {
-								stage.hidden =
-									stage.getAttribute('data-view') !== view
-							})
-					})
+			var previewTabs = Array.prototype.slice.call(
+				previewRoot.querySelectorAll('.nldesign-preview-switch-btn'),
+			)
+			var selectPreviewTab = function (btn) {
+				var view = btn.getAttribute('data-view')
+				previewTabs.forEach(function (b) {
+					var on = b === btn
+					b.classList.toggle('active', on)
+					b.setAttribute('aria-selected', on ? 'true' : 'false')
+					b.tabIndex = on ? 0 : -1
 				})
+				previewRoot
+					.querySelectorAll('.nldesign-preview-stage')
+					.forEach(function (stage) {
+						stage.hidden = stage.getAttribute('data-view') !== view
+					})
+			}
+			previewTabs.forEach(function (btn, index) {
+				btn.setAttribute('role', 'tab')
+				btn.tabIndex = btn.classList.contains('active') ? 0 : -1
+				btn.addEventListener('click', function () {
+					selectPreviewTab(btn)
+				})
+				btn.addEventListener('keydown', function (event) {
+					var next = null
+					if (event.key === 'ArrowRight') {
+						next = previewTabs[(index + 1) % previewTabs.length]
+					} else if (event.key === 'ArrowLeft') {
+						next =
+							previewTabs[
+								(index - 1 + previewTabs.length) % previewTabs.length
+							]
+					} else if (event.key === 'Home') {
+						next = previewTabs[0]
+					} else if (event.key === 'End') {
+						next = previewTabs[previewTabs.length - 1]
+					}
+					if (next !== null) {
+						event.preventDefault()
+						selectPreviewTab(next)
+						next.focus()
+					}
+				})
+			})
 		}
 
 		// Design system display names (inline fallback for designSystemLabel()).
@@ -901,17 +1117,41 @@
 			nldesign: 'NL Design System',
 		}
 
+		// Documentation link per design system id, from lib/Settings/Admin.php.
+		var designSystemDocs = loadInitialState('designSystemDocs', {})
+
+		/**
+		 * Point the header's Documentation link at the docs of a design system.
+		 *
+		 * The template renders the current set's link; this follows the
+		 * dropdown, so an admin who picks a La Suite set is not sent to NL
+		 * Design System docs (#662). A design system with no entry keeps the
+		 * link it has.
+		 *
+		 * @param {string} dsId The design system id.
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-documentation-link-follows-the-design-system
+		 */
+		function updateDocumentationLink(dsId) {
+			var link = document.getElementById('nldesign-doc-link')
+			var url = designSystemDocs[dsId]
+			if (link === null || typeof url !== 'string' || url === '') {
+				return
+			}
+			link.setAttribute('href', url)
+		}
+
 		// Update the design system badge for the selected token set
 		function updateDesignSystemBadge(tokenSetId) {
-			var badge = document.getElementById('nldesign-design-system-badge')
-			if (!badge) return
-
 			var option = tokenSetSelect
 				? tokenSetSelect.querySelector('option[value="' + tokenSetId + '"]')
 				: null
 			var dsId = option
 				? option.getAttribute('data-design-system') || 'nldesign'
 				: 'nldesign'
+			updateDocumentationLink(dsId)
+
+			var badge = document.getElementById('nldesign-design-system-badge')
+			if (!badge) return
 			var dsName =
 				typeof TT.designSystemLabel === 'function'
 					? TT.designSystemLabel(dsId)
@@ -936,6 +1176,22 @@
 			}
 			for (var i = 0; i < ts.warnings.length; i++) {
 				if (ts.warnings[i] && ts.warnings[i].kind === 'incomplete') {
+					return ts.warnings[i]
+				}
+			}
+			return null
+		}
+
+		// The typeface warning carried on the same `warnings` channel, or null
+		// when the set's named family actually loads. Emitted by
+		// TokenSetFontAuditService::warningsFor().
+		function fontWarningFor(tokenSetId) {
+			var ts = tokenSetsData[tokenSetId]
+			if (!ts || !ts.warnings) {
+				return null
+			}
+			for (var i = 0; i < ts.warnings.length; i++) {
+				if (ts.warnings[i] && ts.warnings[i].kind === 'font') {
 					return ts.warnings[i]
 				}
 			}
@@ -991,7 +1247,7 @@
 				lines.push(
 					t(
 						'thematiq',
-						'Primary colour {css} in the token CSS disagrees with {manifest} in the token set manifest.',
+						'Primary color {css} in the token CSS disagrees with {manifest} in the token set manifest.',
 					)
 						.replace('{css}', warning.cssPrimary || '?')
 						.replace('{manifest}', warning.declaredPrimary || '?'),
@@ -1176,12 +1432,22 @@
 						return response.json()
 					})
 					.then(function (data) {
+						if (data.error === 'restricted_set_not_confirmed') {
+							previewBtn.disabled = false
+							notify(
+								t(
+									'thematiq',
+									'Confirm first that your organisation may use this house style. You do that under House styles of other organisations.',
+								),
+							)
+							return
+						}
 						if (data.status !== 'ok') {
 							previewBtn.disabled = false
 							notify(t('thematiq', 'Failed to start theme preview.'))
 							return
 						}
-						return applyLayersFor(previewed).then(function (swapped) {
+						return applyLayersFor(previewed, true).then(function (swapped) {
 							previewBtn.disabled = false
 							if (swapped !== true) {
 								window.location.reload()
@@ -1229,6 +1495,81 @@
 						notify(t('thematiq', 'Failed to discard theme preview.'))
 					})
 			})
+		}
+
+		// Keep the Nextcloud theme in line with the set (openspec/specs/first-time-setup,
+		// REQ-TQFS-013): saved at once; on applies the active set to Nextcloud's theme now.
+		var coreFollowsSwitch = document.getElementById(
+			'thematiq-core-theming-follows',
+		)
+		var coreFollowsStatus = document.getElementById(
+			'thematiq-core-theming-follows-status',
+		)
+		if (coreFollowsSwitch !== null) {
+			coreFollowsSwitch.checked =
+				loadInitialState('coreThemingFollows', false) === true
+			coreFollowsSwitch.addEventListener('change', function () {
+				var follows = coreFollowsSwitch.checked === true
+				coreFollowsSwitch.disabled = true
+				fetch(
+					OC.generateUrl('/apps/thematiq/settings/core-theming-follows'),
+					{
+						method: 'POST',
+						headers: {
+							requesttoken: OC.requestToken,
+							'Content-Type': 'application/json',
+						},
+						body: JSON.stringify({ follows: follows }),
+					},
+				)
+					.then(function (response) {
+						return response.json().then(function (data) {
+							if (!response.ok || data.status !== 'ok') {
+								throw new Error(String(data.error || response.status))
+							}
+							return data
+						})
+					})
+					.then(function (data) {
+						setCoreFollowsStatus(
+							follows === true && data.applied && data.applied.length > 0
+								? t(
+										'thematiq',
+										'The Nextcloud theme now follows the set. The previous theme is kept as a version in the log.',
+									)
+								: follows === true
+									? t('thematiq', 'The Nextcloud theme follows the next change of set.')
+									: t('thematiq', 'Thematiq leaves the Nextcloud theme alone.'),
+						)
+					})
+					.catch(function () {
+						coreFollowsSwitch.checked = !follows
+						notify(t('thematiq', 'Could not save the setting.'))
+					})
+					.finally(function () {
+						coreFollowsSwitch.disabled = false
+					})
+			})
+		}
+
+		/**
+		 * Say in the card's status line what happened to the Nextcloud theme.
+		 *
+		 * @param {string} text The line.
+		 */
+		function setCoreFollowsStatus(text) {
+			if (coreFollowsStatus !== null) {
+				coreFollowsStatus.textContent = text
+			}
+		}
+
+		/**
+		 * Whether Nextcloud's theme follows every change of set.
+		 *
+		 * @return {boolean} True while the switch is on.
+		 */
+		function coreThemingFollows() {
+			return coreFollowsSwitch !== null && coreFollowsSwitch.checked === true
 		}
 
 		// Publish the active preview — runs the EXISTING apply dialog (and,
@@ -1279,6 +1620,17 @@
 		function saveTokenSet(tokenSet, publishMode) {
 			commitTokenSetChange(tokenSet, publishMode === true)
 				.then(function (data) {
+					if (data.error === 'restricted_set_not_confirmed') {
+						// Another organisation's house style, not confirmed
+						// (openspec/changes/archive/2026-11-22-token-set-licence-gate/specs/token-set-licences/spec.md).
+						notify(
+							t(
+								'thematiq',
+								'Confirm first that your organisation may use this house style. You do that under House styles of other organisations.',
+							),
+						)
+						return
+					}
 					if (data.status !== 'ok') {
 						notify(t('thematiq', 'Failed to update theme.'))
 						return
@@ -1301,11 +1653,11 @@
 							notify(
 								publishMode === true
 									? t(
-											'nldesign',
+											'thematiq',
 											'Theme published instance-wide. Reload the page to see changes.',
 										)
 									: t(
-											'nldesign',
+											'thematiq',
 											'Theme updated successfully. reload the page to see changes.',
 										),
 							)
@@ -1316,6 +1668,14 @@
 						}
 
 						var tsData = tokenSetsData[tokenSet]
+						if (data.nextcloudFollowed === true || coreThemingFollows()) {
+							// The server already applied the set to Nextcloud's
+							// theme, so there is nothing to ask (REQ-TQFS-013).
+							setCoreFollowsStatus(
+								t('thematiq', 'The Nextcloud theme followed the set.'),
+							)
+							return
+						}
 						if (tsData && tsData.theming) {
 							checkAndShowThemingDialog(tsData)
 						}
@@ -1325,238 +1685,6 @@
 					console.error('Error saving token set:', error)
 					notify(t('thematiq', 'Failed to update theme.'))
 				})
-		}
-
-		// Fetch current NC theming values and show dialog if they differ
-		/**
-		 * What syncing core theming to a set would do, computed once and used
-		 * by both surfaces: the section inside the apply dialog (the normal
-		 * path) and the standalone dialog (when the apply dialog has no token
-		 * changes to show). `mode` is `match` (POST the set's values), `reset`
-		 * (stock Nextcloud: DELETE, undo everything synced) or `none`.
-		 *
-		 * Stock is the ABSENCE of a synced theme, not a manifest to match:
-		 * matching would keep the previous set's logo (the manifest has none)
-		 * and pin a stale primary.
-		 */
-		function computeThemingPlan(tokenSetData, currentTheming) {
-			var none = { mode: 'none', diffs: [], payload: null }
-			if (!tokenSetData || !currentTheming) {
-				return none
-			}
-
-			var defaultLabel = t('thematiq', 'Nextcloud default')
-
-			// A stock-based theme resets Nextcloud's branding to its defaults —
-			// unless it CAPTURED the branding it was saved with, in which case
-			// that is what it brings back, like any other theme.
-			var captured = Boolean(
-				tokenSetData.theming && tokenSetData.theming.captured === true,
-			)
-			if (
-				(tokenSetData.design_system || 'nldesign') === 'none'
-				&& captured === false
-			) {
-				var resetDiffs = []
-				if (currentTheming.primary_color) {
-					resetDiffs.push({
-						label: t('thematiq', 'Primary color'),
-						key: 'primary_color',
-						kind: 'color',
-						current: currentTheming.primary_color,
-						proposed: currentTheming.default_primary_color || '#00679e',
-						proposedNote: defaultLabel,
-					})
-				}
-				if (currentTheming.background_color) {
-					resetDiffs.push({
-						label: t('thematiq', 'Background color'),
-						key: 'background_color',
-						kind: 'color',
-						current: currentTheming.background_color,
-						proposed:
-							currentTheming.default_background_color || '#00679e',
-						proposedNote: defaultLabel,
-					})
-				}
-				if (currentTheming.has_custom_logo === true) {
-					resetDiffs.push({
-						label: t('thematiq', 'Logo'),
-						key: 'logo',
-						kind: 'text',
-						current: t('thematiq', '(custom logo)'),
-						proposed: t('thematiq', 'Nextcloud logo'),
-					})
-				}
-				if (currentTheming.has_custom_background === true) {
-					resetDiffs.push({
-						label: t('thematiq', 'Background image'),
-						key: 'background',
-						kind: 'text',
-						current: t('thematiq', '(custom)'),
-						proposed: defaultLabel,
-					})
-				}
-				if (resetDiffs.length === 0) {
-					return none
-				}
-				return { mode: 'reset', diffs: resetDiffs, payload: null }
-			}
-
-			var proposed = tokenSetData.theming
-			if (!proposed) {
-				return none
-			}
-			var diffs = []
-			var payload = {}
-
-			if (
-				proposed.primary_color
-				&& proposed.primary_color.toLowerCase()
-					!== (currentTheming.primary_color || '').toLowerCase()
-			) {
-				diffs.push({
-					label: t('thematiq', 'Primary color'),
-					key: 'primary_color',
-					kind: 'color',
-					current: currentTheming.primary_color,
-					proposed: proposed.primary_color,
-				})
-				payload.primary_color = proposed.primary_color
-			}
-
-			if (
-				proposed.background_color
-				&& proposed.background_color.toLowerCase()
-					!== (currentTheming.background_color || '').toLowerCase()
-			) {
-				diffs.push({
-					label: t('thematiq', 'Background color'),
-					key: 'background_color',
-					kind: 'color',
-					current: currentTheming.background_color,
-					proposed: proposed.background_color,
-				})
-				payload.background_color = proposed.background_color
-			}
-
-			// An image is only a difference when the slot does not ALREADY hold
-			// this set's file. Core records just that a custom image exists, not
-			// which one, so the comparison uses `synced_*` — the path Thematiq
-			// itself last applied. Without this the dialog offered the same
-			// unchanged logo on every apply and could never stop appearing.
-			// (An admin who uploads a logo through core's own panel after a sync
-			// leaves `synced_logo` behind; the row is then skipped once, until
-			// the next sync rewrites it.)
-			if (
-				proposed.logo
-				&& !(
-					currentTheming.has_custom_logo === true
-					&& currentTheming.synced_logo === proposed.logo
-				)
-			) {
-				diffs.push({
-					label: t('thematiq', 'Logo'),
-					key: 'logo',
-					kind: 'text',
-					current: currentTheming.has_custom_logo
-						? t('thematiq', '(custom logo)')
-						: t('thematiq', '(default)'),
-					proposed: proposed.logo.split('/').pop(),
-				})
-				payload.logo = proposed.logo
-			}
-
-			// The navigation-bar logo and the favicon, compared the same way as
-			// the logo: by the file Thematiq last put in the slot.
-			;[
-				['logoheader', t('thematiq', 'Navigation bar logo')],
-				['favicon', t('thematiq', 'Favicon')],
-			].forEach(function (slot) {
-				var key = slot[0]
-				if (
-					proposed[key]
-					&& !(
-						currentTheming['has_custom_' + key] === true
-						&& currentTheming['synced_' + key] === proposed[key]
-					)
-				) {
-					diffs.push({
-						label: slot[1],
-						key: key,
-						kind: 'text',
-						current: currentTheming['has_custom_' + key]
-							? t('thematiq', '(custom)')
-							: t('thematiq', '(default)'),
-						proposed: proposed[key].split('/').pop(),
-					})
-					payload[key] = proposed[key]
-				}
-			})
-
-			if (
-				proposed.background
-				&& !(
-					currentTheming.has_custom_background === true
-					&& currentTheming.synced_background === proposed.background
-				)
-			) {
-				diffs.push({
-					label: t('thematiq', 'Background image'),
-					key: 'background',
-					kind: 'text',
-					current: currentTheming.has_custom_background
-						? t('thematiq', '(custom)')
-						: t('thematiq', '(default)'),
-					proposed: proposed.background.split('/').pop(),
-				})
-				payload.background = proposed.background
-			}
-
-			// A captured theme also knows whether the background image had been
-			// removed ("color") or left as Nextcloud's own ("default"). Offered
-			// only when the page is in a different state; an image of the
-			// theme's own is the background row above.
-			var mode = proposed.background_mode
-			var removedNow = currentTheming.background_mime === 'backgroundColor'
-			var currentBackground = removedNow
-				? t('thematiq', 'Removed (plain colour)')
-				: currentTheming.has_custom_background
-					? t('thematiq', '(custom)')
-					: t('thematiq', '(default)')
-			if (mode === 'color' && removedNow === false) {
-				diffs.push({
-					label: t('thematiq', 'Background image'),
-					key: 'background_mode',
-					kind: 'text',
-					current: currentBackground,
-					proposed: t('thematiq', 'Removed (plain colour)'),
-				})
-			} else if (
-				mode === 'default'
-				&& (removedNow === true
-					|| currentTheming.has_custom_background === true)
-			) {
-				diffs.push({
-					label: t('thematiq', 'Background image'),
-					key: 'background_mode',
-					kind: 'text',
-					current: currentBackground,
-					proposed: t('thematiq', 'Nextcloud default'),
-				})
-			}
-
-			if (diffs.length === 0) {
-				return none
-			}
-
-			// Sent with anything that is applied, so a colour change on its own
-			// cannot drop the background image the theme was saved with.
-			if (mode === 'image' || mode === 'color' || mode === 'default') {
-				payload.background_mode = mode
-			}
-
-			return { mode: 'match', diffs: diffs, payload: payload }
 		}
 
 		/** Execute a plan from computeThemingPlan(); resolves after the page reflects it. */
@@ -1602,37 +1730,6 @@
 				})
 		}
 
-		/** One table row per diff, swatches for colours — shared by both surfaces. */
-		function themingRowsHtml(diffs) {
-			return diffs
-				.map(function (diff) {
-					var cell = function (value) {
-						if (diff.kind === 'color' && value) {
-							return (
-								'<span class="nldesign-dialog-swatch" style="background:'
-								+ escapeHtml(value)
-								+ '"></span> '
-								+ escapeHtml(value)
-							)
-						}
-						return escapeHtml(value || '')
-					}
-					return (
-						'<tr><td>'
-						+ escapeHtml(diff.label)
-						+ '</td><td>'
-						+ cell(diff.current)
-						+ '</td><td>'
-						+ cell(diff.proposed)
-						+ (diff.proposedNote
-							? ' ' + escapeHtml(diff.proposedNote)
-							: '')
-						+ '</td></tr>'
-					)
-				})
-				.join('')
-		}
-
 		function fetchCurrentTheming() {
 			return fetch(OC.generateUrl('/apps/thematiq/settings/theming'), {
 				headers: { requesttoken: OC.requestToken },
@@ -1646,9 +1743,13 @@
 		function checkAndShowThemingDialog(tokenSetData) {
 			fetchCurrentTheming()
 				.then(function (currentTheming) {
-					var plan = computeThemingPlan(tokenSetData, currentTheming)
+					var plan = window.NldesignThemingPlan.computeThemingPlan(
+						tokenSetData,
+						currentTheming,
+						t,
+					)
 					if (plan.mode === 'reset') {
-						showThemingResetDialog(tokenSetData, currentTheming)
+						showThemingResetDialog(plan.diffs)
 					} else if (plan.mode === 'match') {
 						showThemingDialog(
 							tokenSetData,
@@ -1670,178 +1771,23 @@
 		// background the way core's own undo arrows do. Same overlay id as the
 		// match dialog, so the accessibility helpers and the specs that look
 		// for it keep working.
-		function showThemingResetDialog(tokenSetData, currentTheming) {
+		function showThemingResetDialog(diffs) {
 			var existing = document.getElementById('nldesign-theming-dialog-overlay')
 			if (existing) existing.remove()
-
-			var defaultPrimary = currentTheming.default_primary_color || '#00679e'
-			var defaultBackground =
-				currentTheming.default_background_color || defaultPrimary
-			var defaultLogo = OC.imagePath('core', 'logo/logo.svg')
-			var currentBg = currentTheming.background_color || defaultBackground
-			var currentLogoUrl = currentTheming.logo_url || ''
-			var defaultLabel = escapeHtml(t('thematiq', 'Nextcloud default'))
-
-			var rows = ''
-			function swatchCell(hex) {
-				return (
-					'<span class="nldesign-dialog-swatch" style="background:'
-					+ escapeHtml(hex)
-					+ '"></span> '
-					+ escapeHtml(hex)
-				)
-			}
-			if (currentTheming.primary_color) {
-				rows +=
-					'<tr><td>'
-					+ escapeHtml(t('thematiq', 'Primary color'))
-					+ '</td><td>'
-					+ swatchCell(currentTheming.primary_color)
-					+ '</td><td>'
-					+ swatchCell(defaultPrimary)
-					+ ' '
-					+ defaultLabel
-					+ '</td></tr>'
-			}
-			if (currentTheming.background_color) {
-				rows +=
-					'<tr><td>'
-					+ escapeHtml(t('thematiq', 'Background color'))
-					+ '</td><td>'
-					+ swatchCell(currentTheming.background_color)
-					+ '</td><td>'
-					+ swatchCell(defaultBackground)
-					+ ' '
-					+ defaultLabel
-					+ '</td></tr>'
-			}
-			if (currentTheming.has_custom_logo === true) {
-				rows +=
-					'<tr><td>'
-					+ escapeHtml(t('thematiq', 'Logo'))
-					+ '</td><td>'
-					+ escapeHtml(t('thematiq', '(custom logo)'))
-					+ '</td><td>'
-					+ escapeHtml(t('thematiq', 'Nextcloud logo'))
-					+ '</td></tr>'
-			}
-			if (currentTheming.has_custom_background === true) {
-				rows +=
-					'<tr><td>'
-					+ escapeHtml(t('thematiq', 'Background image'))
-					+ '</td><td>'
-					+ escapeHtml(t('thematiq', '(custom)'))
-					+ '</td><td>'
-					+ defaultLabel
-					+ '</td></tr>'
+			if (window.ThematiqThemingUpdateDialog === undefined) {
+				return
 			}
 
-			var dialogHtml =
-				''
-				+ '<div id="nldesign-theming-dialog-overlay" class="nldesign-dialog-overlay">'
-				+ '  <div class="nldesign-dialog">'
-				+ '    <h3>'
-				+ escapeHtml(
-					t('thematiq', 'Reset Nextcloud theming to its defaults?'),
-				)
-				+ '</h3>'
-				+ '    <div class="nldesign-dialog-previews">'
-				+ '      <div class="nldesign-dialog-preview-col">'
-				+ '        <span class="nldesign-dialog-preview-label">'
-				+ escapeHtml(t('thematiq', 'Current'))
-				+ '</span>'
-				+ '        <div class="nldesign-dialog-preview-box" style="background-color:'
-				+ escapeHtml(currentBg)
-				+ ';'
-				+ (currentTheming.has_custom_background
-				&& currentTheming.background_url
-					? 'background-image:url('
-						+ escapeHtml(currentTheming.background_url)
-						+ ');background-size:cover;'
-					: '')
-				+ '">'
-				+ (currentLogoUrl
-					? '          <img class="nldesign-dialog-preview-logo" src="'
-						+ escapeHtml(currentLogoUrl)
-						+ '" alt="'
-						+ escapeHtml(t('thematiq', 'Current logo'))
-						+ '">'
-					: '')
-				+ '        </div>'
-				+ '      </div>'
-				+ '      <div class="nldesign-dialog-preview-col">'
-				+ '        <span class="nldesign-dialog-preview-label">'
-				+ escapeHtml(t('thematiq', 'Proposed'))
-				+ '</span>'
-				+ '        <div class="nldesign-dialog-preview-box" style="background-color:'
-				+ escapeHtml(defaultBackground)
-				+ ';">'
-				+ '          <img class="nldesign-dialog-preview-logo" src="'
-				+ escapeHtml(defaultLogo)
-				+ '" alt="'
-				+ escapeHtml(t('thematiq', 'Nextcloud logo'))
-				+ '">'
-				+ '        </div>'
-				+ '      </div>'
-				+ '    </div>'
-				+ '    <table class="nldesign-dialog-table">'
-				+ '      <thead><tr><th>'
-				+ escapeHtml(t('thematiq', 'Setting'))
-				+ '</th><th>'
-				+ escapeHtml(t('thematiq', 'Current'))
-				+ '</th><th>'
-				+ escapeHtml(t('thematiq', 'Proposed'))
-				+ '</th></tr></thead>'
-				+ '      <tbody>'
-				+ rows
-				+ '</tbody>'
-				+ '    </table>'
-				+ '    <p class="nldesign-dialog-hint">'
-				+ escapeHtml(
-					t(
-						'thematiq',
-						"Stock Nextcloud means Nextcloud's own colours and logo. Everything Thematiq synced into Nextcloud theming is undone; the token set itself is already applied.",
-					),
-				)
-				+ '</p>'
-				+ '    <div class="nldesign-dialog-actions">'
-				+ '      <button class="nldesign-dialog-cancel">'
-				+ escapeHtml(t('thematiq', 'Cancel'))
-				+ '</button>'
-				+ '      <button class="nldesign-dialog-confirm">'
-				+ escapeHtml(t('thematiq', 'Reset theming'))
-				+ '</button>'
-				+ '    </div>'
-				+ '  </div>'
-				+ '</div>'
-
-			document.body.insertAdjacentHTML('beforeend', dialogHtml)
-			var overlay = document.getElementById('nldesign-theming-dialog-overlay')
-
-			makeDialogAccessible(overlay, function () {
-				closeDialogOverlay(overlay)
-			})
-			overlay
-				.querySelector('.nldesign-dialog-cancel')
-				.addEventListener('click', function () {
-					closeDialogOverlay(overlay)
-				})
-			overlay.addEventListener('click', function (e) {
-				if (e.target === overlay) {
-					closeDialogOverlay(overlay)
-				}
-			})
-
-			overlay
-				.querySelector('.nldesign-dialog-confirm')
-				.addEventListener('click', function () {
-					var btn = this
+			window.ThematiqThemingUpdateDialog.open({
+				mode: 'reset',
+				diffs: diffs,
+				onConfirm: function (dialog, btn) {
 					btn.disabled = true
 					btn.textContent = t('thematiq', 'Resetting…')
 
 					applyThemingPlan({ mode: 'reset', diffs: [], payload: null })
 						.then(function () {
-							closeDialogOverlay(overlay)
+							dialog.close()
 							notify(
 								t(
 									'thematiq',
@@ -1850,209 +1796,42 @@
 							)
 						})
 						.catch(function (error) {
-							closeDialogOverlay(overlay)
+							dialog.close()
 							console.error('Error resetting theming:', error)
 							notify(
 								t('thematiq', 'Failed to reset Nextcloud theming.'),
 							)
 						})
-				})
+				},
+			})
 		}
 
 		function showThemingDialog(tokenSetData, currentTheming, proposed, diffs) {
-			// Remove any existing dialog
 			var existing = document.getElementById('nldesign-theming-dialog-overlay')
 			if (existing) existing.remove()
-
-			var tokenSetName = tokenSetData.name
-
-			// Build comparison rows
-			var rows = ''
-			diffs.forEach(function (diff) {
-				var currentDisplay = diff.current || ''
-				var proposedDisplay = diff.proposed || ''
-
-				if (
-					diff.key === 'primary_color'
-					|| diff.key === 'background_color'
-				) {
-					currentDisplay =
-						'<span class="nldesign-dialog-swatch" style="background:'
-						+ escapeHtml(diff.current)
-						+ '"></span> '
-						+ escapeHtml(diff.current)
-					proposedDisplay =
-						'<span class="nldesign-dialog-swatch" style="background:'
-						+ escapeHtml(diff.proposed)
-						+ '"></span> '
-						+ escapeHtml(diff.proposed)
-				} else {
-					currentDisplay = escapeHtml(currentDisplay)
-					proposedDisplay = escapeHtml(proposedDisplay)
-				}
-
-				rows +=
-					'<tr>'
-					+ '<td>'
-					+ escapeHtml(diff.label)
-					+ '</td>'
-					+ '<td>'
-					+ currentDisplay
-					+ '</td>'
-					+ '<td>'
-					+ proposedDisplay
-					+ '</td>'
-					+ '</tr>'
-			})
-
-			// Build preview boxes
-			var currentBg = currentTheming.background_color || '#0082c9'
-			var proposedBg = proposed.background_color || currentBg
-			var currentLogoUrl = currentTheming.logo_url || ''
-			var proposedLogoPath = proposed.logo
-				? OC.linkTo('thematiq', proposed.logo)
-				: ''
-
-			// Dark logo row — informational only. logo_dark is never sent to
-			// Nextcloud core theming (core has a single logo slot — the open
-			// upstream request is nextcloud/server#47357); nldesign's own
-			// generated dark stylesheet applies it via --nldesign-logo-url.
-			var darkLogoRow = ''
-			if (proposed.logo_dark) {
-				var darkLogoPath = OC.linkTo('thematiq', proposed.logo_dark)
-				darkLogoRow =
-					''
-					+ '    <div class="nldesign-dialog-dark-logo-row">'
-					+ '      <div class="nldesign-dialog-preview-box nldesign-dialog-preview-box--dark">'
-					+ '        <img class="nldesign-dialog-preview-logo" src="'
-					+ escapeHtml(darkLogoPath)
-					+ '" alt="'
-					+ escapeHtml(t('thematiq', 'Dark logo'))
-					+ '">'
-					+ '      </div>'
-					+ '      <p class="nldesign-dialog-hint">'
-					+ escapeHtml(
-						t(
-							'nldesign',
-							"This token set also ships a dark-surface logo. Nextcloud core has no dark logo slot, so it is applied by nldesign's own dark-mode stylesheet, not synced to Nextcloud theming.",
-						),
-					)
-					+ '</p>'
-					+ '    </div>'
+			if (window.ThematiqThemingUpdateDialog === undefined) {
+				return
 			}
 
-			var dialogHtml =
-				''
-				+ '<div id="nldesign-theming-dialog-overlay" class="nldesign-dialog-overlay">'
-				+ '  <div class="nldesign-dialog">'
-				+ '    <h3>'
-				+ escapeHtml(
-					t(
-						'nldesign',
-						'Update Nextcloud theming to match {name}?',
-					).replace('{name}', tokenSetName),
-				)
-				+ '</h3>'
-				+ '    <div class="nldesign-dialog-previews">'
-				+ '      <div class="nldesign-dialog-preview-col">'
-				+ '        <span class="nldesign-dialog-preview-label">'
-				+ escapeHtml(t('thematiq', 'Current'))
-				+ '</span>'
-				+ '        <div class="nldesign-dialog-preview-box" style="background-color:'
-				+ escapeHtml(currentBg)
-				+ ';'
-				+ (currentTheming.has_custom_background
-				&& currentTheming.background_url
-					? 'background-image:url('
-						+ escapeHtml(currentTheming.background_url)
-						+ ');background-size:cover;'
-					: '')
-				+ '">'
-				+ (currentLogoUrl
-					? '          <img class="nldesign-dialog-preview-logo" src="'
-						+ escapeHtml(currentLogoUrl)
-						+ '" alt="Current logo">'
-					: '')
-				+ '        </div>'
-				+ '      </div>'
-				+ '      <div class="nldesign-dialog-preview-col">'
-				+ '        <span class="nldesign-dialog-preview-label">'
-				+ escapeHtml(t('thematiq', 'Proposed'))
-				+ '</span>'
-				+ '        <div class="nldesign-dialog-preview-box" style="background-color:'
-				+ escapeHtml(proposedBg)
-				+ ';">'
-				+ (proposedLogoPath
-					? '          <img class="nldesign-dialog-preview-logo" src="'
-						+ escapeHtml(proposedLogoPath)
-						+ '" alt="Proposed logo">'
-					: currentLogoUrl
-						? '          <img class="nldesign-dialog-preview-logo" src="'
-							+ escapeHtml(currentLogoUrl)
-							+ '" alt="Current logo">'
-						: '')
-				+ '        </div>'
-				+ '      </div>'
-				+ '    </div>'
-				+ '    <table class="nldesign-dialog-table">'
-				+ '      <thead><tr><th>'
-				+ escapeHtml(t('thematiq', 'Setting'))
-				+ '</th><th>'
-				+ escapeHtml(t('thematiq', 'Current'))
-				+ '</th><th>'
-				+ escapeHtml(t('thematiq', 'Proposed'))
-				+ '</th></tr></thead>'
-				+ '      <tbody>'
-				+ rows
-				+ '</tbody>'
-				+ '    </table>'
-				+ '    <p class="nldesign-dialog-hint">'
-				+ escapeHtml(
-					t(
-						'nldesign',
-						'Only values that differ are shown. items without a proposed value are left unchanged.',
-					),
-				)
-				+ '</p>'
-				+ darkLogoRow
-				+ '    <div class="nldesign-dialog-actions">'
-				+ '      <button class="nldesign-dialog-cancel">'
-				+ escapeHtml(t('thematiq', 'Cancel'))
-				+ '</button>'
-				+ '      <button class="nldesign-dialog-confirm">'
-				+ escapeHtml(t('thematiq', 'Update theming'))
-				+ '</button>'
-				+ '    </div>'
-				+ '  </div>'
-				+ '</div>'
-
-			document.body.insertAdjacentHTML('beforeend', dialogHtml)
-
-			var overlay = document.getElementById('nldesign-theming-dialog-overlay')
-
-			makeDialogAccessible(overlay, function () {
-				closeDialogOverlay(overlay)
-			})
-
-			// Cancel button
-			overlay
-				.querySelector('.nldesign-dialog-cancel')
-				.addEventListener('click', function () {
-					closeDialogOverlay(overlay)
+			// logo_dark is never sent to Nextcloud core theming (core has a
+			// single logo slot, nextcloud/server#47357); thematiq's dark
+			// stylesheet applies it. The row says what the set brings.
+			var rows = diffs.slice()
+			if (proposed.logo_dark) {
+				rows.push({
+					key: 'logo_dark',
+					label: t('thematiq', 'Dark logo'),
+					kind: 'text',
+					current: t('thematiq', '(default)'),
+					proposed: String(proposed.logo_dark).split('/').pop(),
 				})
+			}
 
-			// Close on overlay click
-			overlay.addEventListener('click', function (e) {
-				if (e.target === overlay) {
-					closeDialogOverlay(overlay)
-				}
-			})
-
-			// Confirm button
-			overlay
-				.querySelector('.nldesign-dialog-confirm')
-				.addEventListener('click', function () {
-					var btn = this
+			window.ThematiqThemingUpdateDialog.open({
+				mode: 'match',
+				setName: tokenSetData.name,
+				diffs: rows,
+				onConfirm: function (dialog, btn) {
 					btn.disabled = true
 					btn.textContent = t('thematiq', 'Updating...')
 
@@ -2106,7 +1885,7 @@
 							return response.json()
 						})
 						.then(function (data) {
-							closeDialogOverlay(overlay)
+							dialog.close()
 							if (data.status === 'ok') {
 								// Core regenerates its theme stylesheets from the new
 								// values; re-request them and update core's own panel
@@ -2119,27 +1898,54 @@
 							} else {
 								notify(
 									t(
-										'nldesign',
+										'thematiq',
 										'Failed to update Nextcloud theming:',
 									) + (data.error || ''),
 								)
 							}
 						})
 						.catch(function (error) {
-							closeDialogOverlay(overlay)
+							dialog.close()
 							console.error('Error updating theming:', error)
 							notify(
 								t('thematiq', 'Failed to update Nextcloud theming.'),
 							)
 						})
-				})
+				},
+			})
 		}
 
-		// Escape HTML to prevent XSS
+		/**
+		 * The selector for the element matching `base` whose data-token attribute is
+		 * `name`, for example `.nldesign-color-picker[data-token="--color-primary"]`.
+		 *
+		 * @param {string} base The class selector of the control.
+		 * @param {string} name The token name the control edits.
+		 * @return {string} The combined selector.
+		 */
+		function tokenSelector(base, name) {
+			var attribute = 'data-token'
+			return base + '[' + attribute + '="' + name + '"]'
+		}
+
+		/**
+		 * Escape a value for HTML text and for a quoted attribute value.
+		 *
+		 * Most call sites put the result inside value="..." or title="...", so
+		 * quotes must be escaped too. The old textContent/innerHTML round trip
+		 * left `"` as is, and a quote in an imported overrides value closed
+		 * the attribute and let the rest parse as new attributes (#622).
+		 *
+		 * @param {*} text The value to escape.
+		 * @return {string} The escaped value.
+		 */
 		function escapeHtml(text) {
-			var div = document.createElement('div')
-			div.textContent = text
-			return div.innerHTML
+			return String(text === null || text === undefined ? '' : text)
+				.replace(/&/g, '&amp;')
+				.replace(/</g, '&lt;')
+				.replace(/>/g, '&gt;')
+				.replace(/"/g, '&quot;')
+				.replace(/'/g, '&#39;')
 		}
 
 		/* ==========================================================================
@@ -2153,118 +1959,6 @@
 		 * focus was never moved into the dialog on open or restored to the
 		 * triggering control on close (WCAG 2.1.1 Keyboard / 2.4.3).
 		 * ========================================================================== */
-
-		/**
-		 * Return the currently visible, non-disabled focusable elements inside a
-		 * container, in DOM order.
-		 *
-		 * Visibility is checked via computed `display`/`visibility` rather than
-		 * `offsetParent` — `offsetParent` is also null for `position: fixed`
-		 * elements even when they are visible, which would wrongly exclude a
-		 * fixed-position dialog's own controls from the focus trap.
-		 */
-		function getFocusableElements(container) {
-			var candidates = container.querySelectorAll(
-				'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
-			)
-			return Array.prototype.filter.call(candidates, function (el) {
-				if (el.disabled === true) {
-					return false
-				}
-				var style = window.getComputedStyle(el)
-				return style.display !== 'none' && style.visibility !== 'hidden'
-			})
-		}
-
-		/**
-		 * Wire a hand-rolled overlay dialog for keyboard use: WAI-ARIA `dialog`
-		 * role, focus moved to the first focusable control on open, Tab/Shift+Tab
-		 * trapped within the dialog, Escape invoking the caller's close handler,
-		 * and focus restored to the element that had focus before the dialog
-		 * opened once it closes.
-		 *
-		 * @param {HTMLElement} overlay The `.nldesign-dialog-overlay` element already inserted into the DOM.
-		 * @param {Function}    closeFn Called when Escape is pressed; must remove the overlay (e.g. via closeDialogOverlay()).
-		 */
-		function makeDialogAccessible(overlay, closeFn) {
-			var dialogEl = overlay.querySelector('.nldesign-dialog')
-			if (dialogEl === null) {
-				return
-			}
-
-			var titleEl = dialogEl.querySelector('h3')
-			if (titleEl !== null) {
-				if (!titleEl.id) {
-					titleEl.id =
-						'nldesign-dialog-title-'
-						+ Math.random().toString(36).slice(2)
-				}
-				dialogEl.setAttribute('aria-labelledby', titleEl.id)
-			}
-			dialogEl.setAttribute('role', 'dialog')
-			dialogEl.setAttribute('aria-modal', 'true')
-			if (!dialogEl.hasAttribute('tabindex')) {
-				dialogEl.setAttribute('tabindex', '-1')
-			}
-
-			var previouslyFocused = document.activeElement
-			var initialFocusable = getFocusableElements(dialogEl)
-			;(initialFocusable[0] || dialogEl).focus()
-
-			function keydownHandler(e) {
-				if (e.key === 'Escape' || e.keyCode === 27) {
-					e.preventDefault()
-					closeFn()
-					return
-				}
-				if (e.key === 'Tab' || e.keyCode === 9) {
-					var items = getFocusableElements(dialogEl)
-					if (items.length === 0) {
-						return
-					}
-					var first = items[0]
-					var last = items[items.length - 1]
-					if (e.shiftKey && document.activeElement === first) {
-						e.preventDefault()
-						last.focus()
-					} else if (!e.shiftKey && document.activeElement === last) {
-						e.preventDefault()
-						first.focus()
-					}
-				}
-			}
-
-			overlay.addEventListener('keydown', keydownHandler)
-
-			// Teardown hook consumed by closeDialogOverlay() so every dialog-close
-			// path (Cancel, Escape, click-outside, successful submit) restores
-			// focus consistently.
-			overlay.nldesignA11yCleanup = function () {
-				overlay.removeEventListener('keydown', keydownHandler)
-				if (
-					previouslyFocused !== null
-					&& typeof previouslyFocused.focus === 'function'
-				) {
-					previouslyFocused.focus()
-				}
-			}
-		}
-
-		/**
-		 * Remove a hand-rolled overlay dialog from the DOM, running its
-		 * accessibility cleanup (focus restore) first. Safe to call more than
-		 * once or with an already-detached overlay.
-		 */
-		function closeDialogOverlay(overlay) {
-			if (overlay === null || overlay === undefined) {
-				return
-			}
-			if (typeof overlay.nldesignA11yCleanup === 'function') {
-				overlay.nldesignA11yCleanup()
-				overlay.nldesignA11yCleanup = null
-			}
-			overlay.remove()
-		}
 
 		// Handle hide slogan checkbox
 		if (hideSloganCheckbox) {
@@ -2281,23 +1975,64 @@
 			})
 		}
 
-		// Handle show menu labels checkbox
-		var showMenuLabelsCheckbox = document.getElementById(
-			'nldesign-show-menu-labels',
+		// "Show titles in the top bar" (the old menu labels checkbox's place) saves
+		// through the menu defaults: js/admin-layout-panel.js wires it.
+
+		// Handle the two layout options. They are saved together: one request
+		// carries both choices, so the page never holds a half-saved pair.
+		var workplaceLayoutSelect = document.getElementById(
+			'thematiq-workplace-layout',
 		)
-		if (showMenuLabelsCheckbox) {
-			showMenuLabelsCheckbox.addEventListener('change', function () {
-				var showMenuLabels = this.checked
-				saveMenuLabelsSetting(showMenuLabels)
+		var brandStripeSelect = document.getElementById('thematiq-brand-stripe')
+		var layoutOptionFields = [
+			workplaceLayoutSelect,
+			brandStripeSelect,
+			document.getElementById('thematiq-navigation-width-input'),
+			document.getElementById('thematiq-navigation-active-style'),
+			document.getElementById('thematiq-brand-stripe-placement'),
+			document.getElementById('thematiq-login-watermark'),
+			document.getElementById('thematiq-header-style'),
+			document.getElementById('thematiq-brand-stripe-edge'),
+			document.getElementById('thematiq-workplace-bar-logo'),
+		]
+		if (workplaceLayoutSelect && brandStripeSelect) {
+			var onLayoutOptionChange = function () {
+				var valueOf = function (field) {
+					return field === null ? '' : String(field.value).trim()
+				}
+				saveLayoutOptions({
+					workplaceLayout: valueOf(layoutOptionFields[0]),
+					brandStripe: valueOf(layoutOptionFields[1]),
+					navigationWidth: valueOf(layoutOptionFields[2]),
+					navigationActiveStyle: valueOf(layoutOptionFields[3]),
+					brandStripePlacement: valueOf(layoutOptionFields[4]),
+					loginWatermark: valueOf(layoutOptionFields[5]),
+					headerStyle: valueOf(layoutOptionFields[6]),
+					brandStripeEdge: valueOf(layoutOptionFields[7]),
+					workplaceBarLogo: valueOf(layoutOptionFields[8]),
+				})
+			}
+			layoutOptionFields.forEach(function (field) {
+				if (field !== null) {
+					field.addEventListener('change', onLayoutOptionChange)
+				}
 			})
 		}
 
 		// Handle dark mode variants checkbox — instance-wide toggle only; never
 		// touches the Nextcloud theme choice itself (openspec/specs/dark-mode/spec.md).
 		var darkVariantsCheckbox = document.getElementById('nldesign-dark-variants')
+		var darkVariantsSave = document.getElementById('thematiq-dark-variants-save')
 		if (darkVariantsCheckbox) {
+			// Saved on change: the Layout panel borrows this switch and releases it with a change event.
 			darkVariantsCheckbox.addEventListener('change', function () {
 				saveDarkVariantsSetting(this.checked)
+			})
+		}
+		if (darkVariantsCheckbox && darkVariantsSave) {
+			// TqAdminFonts draws the Dark variant card with a Save button of its own.
+			darkVariantsSave.addEventListener('click', function () {
+				saveDarkVariantsSetting(darkVariantsCheckbox.checked)
 			})
 		}
 
@@ -2327,7 +2062,7 @@
 									swapped === true
 										? t('thematiq', 'Applied.')
 										: t(
-												'nldesign',
+												'thematiq',
 												'Setting saved successfully. reload the page to see changes.',
 											),
 								)
@@ -2378,7 +2113,7 @@
 									swapped === true
 										? t('thematiq', 'Applied.')
 										: t(
-												'nldesign',
+												'thematiq',
 												'Setting saved successfully. reload the page to see changes.',
 											),
 								)
@@ -2483,10 +2218,19 @@
 			container
 				.querySelectorAll('.nldesign-token-row')
 				.forEach(function (row) {
-					var locked = isTokenLocked(row.dataset.tokenRow)
-					var reason = lockReason(row.dataset.tokenRow)
+					// A playground clone names its token in `data-pg-token`. A
+					// row naming no token (a fact with no token, a missing
+					// one) is left as it is: asking for `undefined` answered
+					// "not locked" and unlocked the clones (live check, 9 Oct).
+					var name = row.dataset.tokenRow || row.dataset.pgToken
+					if (name === undefined) {
+						return
+					}
+					var locked = isTokenLocked(name)
+					var reason = lockReason(name)
 					row.classList.toggle('nldesign-token-row--locked', locked)
-					row.querySelectorAll('input').forEach(function (input) {
+					// Every control, not only inputs: easing and duration units are selects (#936).
+					row.querySelectorAll('input, select').forEach(function (input) {
 						input.disabled = locked
 						if (reason === '') {
 							input.removeAttribute('title')
@@ -2494,17 +2238,20 @@
 							input.setAttribute('title', reason)
 						}
 					})
-					// The reset button too: resetting a locked row changes it.
-					var reset = row.querySelector('.nldesign-reset-btn')
-					if (reset !== null) {
-						reset.disabled = locked
-					}
+					// The reset buttons too: resetting a locked row changes it.
+					row
+						.querySelectorAll('.nldesign-reset-btn, .nldesign-dark-reset-btn')
+						.forEach(function (reset) {
+							reset.disabled = locked
+						})
 				})
 		}
 
-		// Save show menu labels setting to server.
-		function saveMenuLabelsSetting(showMenuLabels) {
-			var url = OC.generateUrl('/apps/thematiq/settings/menulabels')
+		// Save the layout options together, then put this page in the state
+		// the server resolved: an empty choice follows the theme, so only the
+		// server knows whether a stylesheet is on or off now.
+		function saveLayoutOptions(options) {
+			var url = OC.generateUrl('/apps/thematiq/settings/layout')
 
 			fetch(url, {
 				method: 'POST',
@@ -2512,26 +2259,106 @@
 					'Content-Type': 'application/json',
 					requesttoken: OC.requestToken,
 				},
-				body: JSON.stringify({ showMenuLabels: showMenuLabels }),
+				body: JSON.stringify(options),
+				// A request that never answers would hold the Layout panel's Save.
+				signal:
+					typeof AbortSignal !== 'undefined'
+					&& typeof AbortSignal.timeout === 'function'
+						? AbortSignal.timeout(30000)
+						: undefined,
 			})
 				.then(function (response) {
 					return response.json()
 				})
 				.then(function (data) {
 					if (data.status === 'ok') {
-						setConditionalLayer(
-							'show-menu-labels',
-							showMenuLabels === true,
+						// Stored: said first, so an error drawing the page is no failed save.
+						document.dispatchEvent(
+							new CustomEvent('thematiq:layout-saved'),
 						)
+						syncLayoutLayers(data.resolved)
 						notify(t('thematiq', 'Applied.'))
 					} else {
-						notify(t('thematiq', 'Failed to save setting.'))
+						refuseLayoutOption(data.field)
 					}
 				})
 				.catch(function (error) {
-					console.error('Error saving menu labels setting:', error)
+					console.error('Error saving layout options:', error)
 					notify(t('thematiq', 'Failed to save setting.'))
+					document.dispatchEvent(
+						new CustomEvent('thematiq:layout-save-failed', {
+							detail: { field: null, controlId: null, reason: '' },
+						}),
+					)
 				})
+		}
+
+		// The control of each layout option, by the request parameter the server names.
+		var LAYOUT_OPTION_CONTROLS = {
+			workplaceLayout: 'thematiq-workplace-layout',
+			brandStripe: 'thematiq-brand-stripe',
+			navigationWidth: 'thematiq-navigation-width-input',
+			navigationActiveStyle: 'thematiq-navigation-active-style',
+			brandStripePlacement: 'thematiq-brand-stripe-placement',
+			loginWatermark: 'thematiq-login-watermark',
+			headerStyle: 'thematiq-header-style',
+			brandStripeEdge: 'thematiq-brand-stripe-edge',
+			workplaceBarLogo: 'thematiq-workplace-bar-logo',
+		}
+
+		// Say which layout option the server refused and why, and tell the
+		// Layout panel, which keeps the choices waiting and marks the width.
+		function refuseLayoutOption(field) {
+			var controlId = LAYOUT_OPTION_CONTROLS[field] || null
+			var control =
+				controlId !== null ? document.getElementById(controlId) : null
+			var reason = ''
+			if (control === null) {
+				controlId = null
+				notify(t('thematiq', 'Failed to save setting.'))
+			} else {
+				reason =
+					control.type === 'number'
+						? t(
+								'thematiq',
+								'Use a width from {min} to {max} pixels.',
+								{
+									min: control.getAttribute('min') || '200',
+									max: control.getAttribute('max') || '480',
+								},
+								undefined,
+								{ escape: false },
+							)
+						: t(
+								'thematiq',
+								'Choose one of the options, or follow the theme.',
+								undefined,
+								undefined,
+								{ escape: false },
+							)
+				var label = document.querySelector('label[for="' + controlId + '"]')
+				notify(
+					t(
+						'thematiq',
+						'{field} was not saved: {reason}',
+						{
+							field: label !== null ? label.textContent.trim() : field,
+							reason: reason,
+						},
+						undefined,
+						{ escape: false },
+					),
+				)
+			}
+			document.dispatchEvent(
+				new CustomEvent('thematiq:layout-save-failed', {
+					detail: {
+						field: field || null,
+						controlId: controlId,
+						reason: reason,
+					},
+				}),
+			)
 		}
 
 		/* ==========================================================================
@@ -2540,8 +2367,142 @@
 
 		// Holds the in-memory state of the editor: token name → { resolved, custom, current, isDirty }
 		var tokenEditorState = {}
+
+		/**
+		 * The administrator's own dark value per colour token, and the value the
+		 * server derives when there is none (the field's placeholder).
+		 */
+		var tokenEditorDark = {}
+		// How many overrides the edited set holds on the server, for the reset dialog.
+		var tokenEditorSavedCount = null
+		var tokenEditorDarkDerived = {}
 		// Registry from server: token name → { tab, type, label }
 		var tokenRegistry = {}
+		// Internal tokens from server: token name → { variable, group, type, stock }.
+		// Kept apart from tokenRegistry, which the tabs, the locks and the apply
+		// dialog read; these are listed per component group below the tabs.
+		var tokenInternal = {}
+		// How many tokens the editor offers, as the server counts them.
+		var tokenEditableCount = 0
+		// Groups whose rows are built, and the open groups before a search began.
+		var tokenGroupsBuilt = {}
+		var tokenSearchRestore = null
+
+		/**
+		 * The registry entry of any editor token, internal ones included.
+		 *
+		 * @param {string} name The token name.
+		 * @return {object|undefined} The entry.
+		 */
+		function tokenMeta(name) {
+			if (tokenRegistry[name] !== undefined) {
+				return tokenRegistry[name]
+			}
+			var internal = tokenInternal[name]
+			if (internal === undefined) {
+				return undefined
+			}
+			return {
+				tab: 'internal',
+				type: internal.type,
+				label: internal.variable,
+				group: 'internal',
+				section: internal.group,
+				variable: internal.variable,
+				stock: { light: internal.stock || '', dark: internal.stock || '' },
+			}
+		}
+
+		/**
+		 * The translated heading of a component group, keyed by the ids
+		 * scripts/inventory/generate-internal-tokens.mjs gives them.
+		 *
+		 * @param {string} id The group id.
+		 * @return {string} The heading.
+		 */
+		function tokenGroupHeading(id) {
+			var headings = {
+				'date-picker': t('thematiq', 'Date picker'),
+				select: t('thematiq', 'Select box'),
+				'media-player': t('thematiq', 'Media player'),
+				'code-highlighting': t('thematiq', 'Code highlighting'),
+				conduction: t('thematiq', 'Conduction apps'),
+				'pdf-viewer': t('thematiq', 'PDF viewer'),
+				'text-editor': t('thematiq', 'Text editor'),
+				files: t('thematiq', 'Files'),
+				photos: t('thematiq', 'Photos'),
+				teams: t('thematiq', 'Teams'),
+				components: t('thematiq', 'Nextcloud components'),
+				other: t('thematiq', 'Other variables'),
+				advanced: t('thematiq', 'Advanced'),
+			}
+			return headings[id] || id
+		}
+
+		/** The order the groups are listed in, Advanced last. */
+		var TOKEN_GROUP_ORDER = [
+			'date-picker',
+			'select',
+			'media-player',
+			'code-highlighting',
+			'conduction',
+			'pdf-viewer',
+			'text-editor',
+			'files',
+			'photos',
+			'teams',
+			'components',
+			'other',
+			'advanced',
+		]
+
+		/**
+		 * Whether the page shows Nextcloud's dark theme.
+		 *
+		 * @return {boolean} True in dark.
+		 */
+		function pageIsDark() {
+			var themes = document.body.getAttribute('data-themes') || ''
+			if (themes.indexOf('dark') !== -1) {
+				return true
+			}
+			var chosen =
+				document.body.hasAttribute('data-theme-light')
+				|| document.body.hasAttribute('data-theme-dark')
+				|| document.body.hasAttribute('data-theme-light-highcontrast')
+				|| document.body.hasAttribute('data-theme-dark-highcontrast')
+			return (
+				chosen === false
+				&& typeof window.matchMedia === 'function'
+				&& window.matchMedia('(prefers-color-scheme: dark)').matches
+			)
+		}
+
+		/**
+		 * Nextcloud's own light value of a row, the one its main field holds, with a
+		 * colour expression such as `var(--color-border)` resolved in the light theme.
+		 *
+		 * @param {object} meta The row's registry entry.
+		 * @return {string} The value, or '' when none is recorded.
+		 */
+		function stockValue(meta) {
+			if (!meta.stock) {
+				return ''
+			}
+			var value = meta.stock.light
+			if (!value || meta.type !== 'color' || value.indexOf('var(') === -1) {
+				return value || ''
+			}
+			var probe = document.createElement('span')
+			probe.style.display = 'none'
+			probe.style.color = value
+			document.body.appendChild(probe)
+			var resolved = readInLightTheme(function () {
+				return getComputedStyle(probe).color
+			})
+			probe.remove()
+			return resolved || value
+		}
 		// Tab labels from server: tab id → display label
 		var tokenTabLabels = {}
 
@@ -2601,6 +2562,65 @@
 		}
 
 		/**
+		 * Run `read` with the page in Nextcloud's light theme, so computed styles give the
+		 * light values in the dark theme too. The theme attributes are put back before the
+		 * page paints again.
+		 *
+		 * @param {Function} read Reads the computed styles.
+		 * @return {*} What `read` returned.
+		 */
+		function readInLightTheme(read) {
+			var body = document.body
+			if (pageIsDark() === false) {
+				return read()
+			}
+			var saved = Array.prototype.filter
+				.call(body.attributes, function (attribute) {
+					return (
+						attribute.name === 'data-themes'
+						|| attribute.name.indexOf('data-theme-') === 0
+					)
+				})
+				.map(function (attribute) {
+					return [attribute.name, attribute.value]
+				})
+			// Nextcloud's dark theme for the system setting is a stylesheet with a media query.
+			var darkSheets = Array.prototype.filter.call(
+				document.querySelectorAll('link.theme[media]'),
+				function (link) {
+					return (
+						link.sheet
+						&& link.sheet.disabled === false
+						&& link.media.indexOf('dark') !== -1
+					)
+				},
+			)
+			saved.forEach(function (pair) {
+				body.removeAttribute(pair[0])
+			})
+			body.setAttribute('data-themes', 'light')
+			body.setAttribute('data-theme-light', '')
+			darkSheets.forEach(function (link) {
+				link.sheet.disabled = true
+			})
+			try {
+				return read()
+			} finally {
+				darkSheets.forEach(function (link) {
+					link.sheet.disabled = false
+				})
+				body.removeAttribute('data-themes')
+				body.removeAttribute('data-theme-light')
+				saved.forEach(function (pair) {
+					body.setAttribute(pair[0], pair[1])
+				})
+				// Restyle once more in this task: the transitions the light swap started
+				// end where they began, so they are cancelled instead of fading back.
+				getComputedStyle(body).getPropertyValue('color')
+			}
+		}
+
+		/**
 		 * Initialise and mount the token editor panel into #nldesign-token-editor.
 		 */
 		function initTokenEditor() {
@@ -2608,6 +2628,7 @@
 			if (container === null) {
 				return
 			}
+			tokenEditorStarted = true
 
 			fetch(overridesUrl('', editedTokenSetId()), {
 				headers: { requesttoken: OC.requestToken },
@@ -2616,36 +2637,71 @@
 					return r.json()
 				})
 				.then(function (data) {
+					// Both registries: the one the discarded rows were drawn
+					// from and the one the new rows are drawn from.
+					clearLiveTokens(
+						Object.keys(tokenRegistry)
+							.concat(Object.keys(data.registry || {}))
+							.concat(Object.keys(tokenInternal))
+							.concat(Object.keys(data.internal || {})),
+					)
 					tokenRegistry = data.registry || {}
+					tokenInternal = data.internal || {}
+					tokenGroupsBuilt = {}
+					tokenSearchRestore = null
+					tokenEditableCount =
+						typeof data.count === 'number'
+							? data.count
+							: Object.keys(tokenRegistry).length
+								+ Object.keys(tokenInternal).length
 					tokenTabLabels = data.tabs || {}
 					var overrides = data.overrides || {}
-
-					// Read resolved values from the live CSS stack.
-					var rootStyle = getComputedStyle(document.documentElement)
-					var bodyStyle = getComputedStyle(document.body)
-					Object.keys(tokenRegistry).forEach(function (name) {
-						var resolved = resolveTokenValue(rootStyle, bodyStyle, name)
-						var overridden =
-							overrides[name] !== undefined ? overrides[name] : null
-						tokenEditorState[name] = {
-							resolved: resolved,
-							custom: overridden,
-							current: overridden !== null ? overridden : resolved,
-							// What the reset button goes back to: the value as it
-							// was last saved, not the theme's own.
-							saved: overridden !== null ? overridden : resolved,
-							isDirty: false,
-						}
+					tokenEditorSavedCount = Object.keys(overrides).length
+					tokenEditorDark = Object.assign({}, data.darkOverrides || {})
+					tokenEditorDarkDerived = data.darkDerived || {}
+					// Read resolved values from the live CSS stack, in the light theme:
+					// a row's main field holds the light value, its Dark field the dark one.
+					readInLightTheme(function () {
+						var rootStyle = getComputedStyle(document.documentElement)
+						var bodyStyle = getComputedStyle(document.body)
+						Object.keys(tokenRegistry)
+							.concat(Object.keys(tokenInternal))
+							.forEach(function (name) {
+								var resolved = resolveTokenValue(
+									rootStyle,
+									bodyStyle,
+									name,
+								)
+								var overridden =
+									overrides[name] !== undefined
+										? overrides[name]
+										: null
+								tokenEditorState[name] = {
+									resolved: resolved,
+									custom: overridden,
+									current:
+										overridden !== null ? overridden : resolved,
+									// What the reset button goes back to: the value as it
+									// was last saved, not the theme's own.
+									saved:
+										overridden !== null ? overridden : resolved,
+									isDirty: false,
+								}
+							})
 					})
 
 					renderTokenEditor(container, overrides)
 				})
 				.catch(function (err) {
 					console.error('Failed to load token editor:', err)
-					container.innerHTML =
+					renderMarkup(
+						container,
 						'<p class="settings-hint">'
-						+ escapeHtml(t('thematiq', 'Could not load token editor.'))
-						+ '</p>'
+							+ escapeHtml(
+								t('thematiq', 'Could not load token editor.'),
+							)
+							+ '</p>',
+					)
 				})
 		}
 
@@ -2656,6 +2712,10 @@
 			var grouped = {}
 			Object.keys(tokenRegistry).forEach(function (name) {
 				var meta = tokenRegistry[name]
+				// Layout variables go to the Advanced group, behind its warning.
+				if (meta.advanced === true) {
+					return
+				}
 				if (grouped[meta.tab] === undefined) {
 					grouped[meta.tab] = []
 				}
@@ -2688,8 +2748,10 @@
 						overrides[name] !== undefined ? overrides[name] : null,
 					)
 				})
+				// data-compdiff-exempt: TqComponents draws this list at sample length, live lists every
+				// token; compdiff --exempt sample-list leaves it out on both sides.
 				panelsHtml +=
-					'<div class="nldesign-tab-panel'
+					'<div data-compdiff-exempt="sample-list" class="nldesign-tab-panel'
 					+ activeClass
 					+ '" data-panel="'
 					+ escapeHtml(tabId)
@@ -2699,68 +2761,114 @@
 				isFirst = false
 			})
 
-			container.innerHTML =
+			renderMarkup(
+				container,
 				''
-				+ '<div class="nldesign-token-editor">'
-				+ '<div class="nldesign-token-editor-header">'
-				+ '<h3>'
-				+ escapeHtml(t('thematiq', 'Custom token overrides'))
-				+ '</h3>'
-				+ '<div class="nldesign-token-editor-actions">'
-				+ '<button class="nldesign-btn nldesign-btn--small" id="nldesign-export-btn">'
-				+ escapeHtml(t('thematiq', 'Download'))
-				+ '</button>'
-				+ '<label class="nldesign-btn nldesign-btn--small" style="cursor:pointer">'
-				+ escapeHtml(t('thematiq', 'Upload'))
-				+ '<input type="file" id="nldesign-import-input" accept=".css" style="display:none">'
-				+ '</label>'
-				+ '</div>'
-				+ '</div>'
-				// Nextcloud's own base tokens stay locked until asked for; see
-				// baseTokensUnlocked and confirmBaseUnlock().
-				+ '<label class="nldesign-base-unlock">'
-				+ '<input type="checkbox" id="nldesign-base-unlock"'
-				+ (baseTokensUnlocked === true ? ' checked' : '')
-				+ '>'
-				+ escapeHtml(t('thematiq', "Also edit Nextcloud's base tokens"))
-				+ '</label>'
-				+ '<div class="nldesign-tabs">'
-				+ tabsHtml
-				+ '</div>'
-				+ panelsHtml
-				+ '<div class="nldesign-save-bar">'
-				+ '<span class="nldesign-save-status" id="nldesign-save-status"></span>'
-				+ '<button class="nldesign-btn nldesign-btn--primary" id="nldesign-save-btn">'
-				+ escapeHtml(t('thematiq', 'Save overrides'))
-				+ '</button>'
-				+ '</div>'
-				+ '</div>'
-				// The way back. "Do not ask again" lives inside a dialog the
-				// admin has just dismissed, so without these two the offer to
-				// keep a set of changes as its own theme would be gone for good
-				// after one careless click. Worded the same way round as that
-				// dialog: ticked means "stop asking".
-				+ '<div class="nldesign-confirm-controls">'
-				+ '<label>'
-				+ '<input type="checkbox" id="nldesign-confirm-save-stock">'
-				+ escapeHtml(
-					t(
-						'thematiq',
-						"Don't ask before saving while the stock Nextcloud theme is active",
-					),
-				)
-				+ '</label>'
-				+ '<label>'
-				+ '<input type="checkbox" id="nldesign-confirm-save-theme">'
-				+ escapeHtml(
-					t(
-						'thematiq',
-						"Don't ask before saving while a token set is active",
-					),
-				)
-				+ '</label>'
-				+ '</div>'
-				+ '<div id="nldesign-import-result" class="nldesign-import-result" style="display:none"></div>'
+					+ '<div class="nldesign-token-editor">'
+					+ '<div class="nldesign-token-editor-header">'
+					+ '<h3>'
+					+ escapeHtml(t('thematiq', 'Custom token overrides'))
+					+ '</h3>'
+					+ '<div class="nldesign-token-editor-actions">'
+					+ '<button type="button" class="nldesign-btn nldesign-btn--small" id="nldesign-export-btn" data-thematiq-icon="download">'
+					+ escapeHtml(t('thematiq', 'Download'))
+					+ '</button>'
+					// A real button, so it is drawn like the ones beside it; the file
+					// input stays hidden and is only opened once the dialog is read.
+					+ '<button type="button" class="nldesign-btn nldesign-btn--small" id="nldesign-import-btn">'
+					+ escapeHtml(t('thematiq', 'Upload'))
+					+ '</button>'
+					+ '<input type="file" id="nldesign-import-input" accept=".css" style="display:none" aria-label="'
+					+ escapeHtml(t('thematiq', 'Overrides file to upload (CSS)'))
+					+ '">'
+					+ '</div>'
+					+ '</div>'
+					+ '<h2 class="nldesign-token-count" id="nldesign-token-count">'
+					+ escapeHtml(
+						t('thematiq', '{count} editable tokens', {
+							count: tokenEditableCount,
+						}),
+					)
+					+ '</h2>'
+					+ '<div class="nldesign-token-search">'
+					+ '<label for="nldesign-token-search">'
+					+ escapeHtml(t('thematiq', 'Search tokens'))
+					+ '</label>'
+					+ '<input type="search" id="nldesign-token-search" autocomplete="off" placeholder="'
+					+ escapeHtml(t('thematiq', 'Name, variable or component'))
+					+ '">'
+					+ '<p class="nldesign-token-search-empty" id="nldesign-token-search-empty" hidden>'
+					+ escapeHtml(t('thematiq', 'No token matches your search.'))
+					+ '</p>'
+					+ '</div>'
+					// Above the rows it locks, so nobody has to scroll past the list
+					// to learn why they are grey; see baseTokensUnlocked.
+					+ '<div class="nldesign-base-lock" role="note">'
+					+ '<p class="nldesign-base-lock-text" id="nldesign-base-lock-text">'
+					+ escapeHtml(baseLockText())
+					+ '</p>'
+					+ '<div class="nldesign-base-unlock">'
+					+ '<input type="checkbox" class="checkbox" id="nldesign-base-unlock" aria-describedby="nldesign-base-lock-text"'
+					+ (baseTokensUnlocked === true ? ' checked' : '')
+					+ '>'
+					+ '<label for="nldesign-base-unlock">'
+					+ escapeHtml(t('thematiq', "Also edit Nextcloud's base tokens"))
+					+ '</label>'
+					+ '</div>'
+					+ '</div>'
+					+ '<div class="nldesign-tabs">'
+					+ tabsHtml
+					+ '</div>'
+					+ panelsHtml
+					+ buildTokenGroups()
+					+ '<div class="nldesign-save-bar">'
+					+ '<span class="nldesign-save-status" id="nldesign-save-status"></span>'
+					+ '<button class="nldesign-btn nldesign-btn--primary" id="nldesign-save-btn" data-thematiq-icon="save">'
+					+ escapeHtml(t('thematiq', 'Save overrides'))
+					+ '</button>'
+					+ '</div>'
+					+ '</div>'
+					// The way back. "Do not ask again" lives inside a dialog the
+					// admin has just dismissed, so without these two the offer to
+					// keep a set of changes as its own theme would be gone for good
+					// after one careless click. Worded the same way round as that
+					// dialog: ticked means "stop asking".
+					+ '<div class="nldesign-confirm-controls">'
+					+ '<div>'
+					+ '<input type="checkbox" class="checkbox" id="nldesign-confirm-save-stock">'
+					+ '<label for="nldesign-confirm-save-stock">'
+					+ escapeHtml(
+						t(
+							'thematiq',
+							"Don't ask before saving while the stock Nextcloud theme is active",
+						),
+					)
+					+ '</label>'
+					+ '</div>'
+					+ '<div>'
+					+ '<input type="checkbox" class="checkbox" id="nldesign-confirm-save-theme">'
+					+ '<label for="nldesign-confirm-save-theme">'
+					+ escapeHtml(
+						t(
+							'thematiq',
+							"Don't ask before saving while a token set is active",
+						),
+					)
+					+ '</label>'
+					+ '</div>'
+					+ '</div>'
+					+ '<div id="nldesign-import-result" class="nldesign-import-result" style="display:none"></div>'
+					// The card's last line, with the page's external-link icon.
+					+ '<p class="nldesign-info">'
+					+ '<a href="https://nldesignsystem.nl/" target="_blank" rel="noopener noreferrer">'
+					+ escapeHtml(t('thematiq', 'Learn more about NL Design System'))
+					+ '<span class="thematiq-page-header__icon thematiq-page-header__icon--external" aria-hidden="true"></span>'
+					+ '<span class="hidden-visually">'
+					+ escapeHtml(t('thematiq', '(opens in a new tab)'))
+					+ '</span>'
+					+ '</a>'
+					+ '</p>',
+			)
 
 			container.querySelectorAll('.nldesign-tab-btn').forEach(function (btn) {
 				btn.addEventListener('click', function () {
@@ -2786,6 +2894,11 @@
 			})
 
 			wireTokenRows(container)
+			paintContrastWarnings(container)
+
+			wireTokenGroups(container)
+
+			wireTokenSearch(container)
 
 			wireConfirmControls()
 
@@ -2796,7 +2909,10 @@
 				.addEventListener('click', saveOverrides)
 			document
 				.getElementById('nldesign-export-btn')
-				.addEventListener('click', exportOverrides)
+				.addEventListener('click', confirmExportOverrides)
+			document
+				.getElementById('nldesign-import-btn')
+				.addEventListener('click', confirmImportOverrides)
 			document
 				.getElementById('nldesign-import-input')
 				.addEventListener('change', function (e) {
@@ -2823,19 +2939,44 @@
 				return
 			}
 
+			var settle = function (unlocked) {
+				box.checked = unlocked
+				baseTokensUnlocked = unlocked
+				refreshTokenEditorLocks()
+				var text = document.getElementById('nldesign-base-lock-text')
+				if (text !== null) {
+					text.textContent = baseLockText()
+				}
+				document.dispatchEvent(new CustomEvent('thematiq:base-unlock'))
+			}
+
 			box.addEventListener('change', function () {
 				if (box.checked === false) {
-					baseTokensUnlocked = false
-					refreshTokenEditorLocks()
+					settle(false)
 					return
 				}
 				box.checked = false
 				confirmBaseUnlock(function () {
-					box.checked = true
-					baseTokensUnlocked = true
-					refreshTokenEditorLocks()
+					settle(true)
 				})
 			})
+		}
+
+		/**
+		 * What the note above the token rows says about Nextcloud's base tokens.
+		 *
+		 * @return {string} The note.
+		 */
+		function baseLockText() {
+			return baseTokensUnlocked === true
+				? t(
+						'thematiq',
+						"Nextcloud's base tokens are open: a change to one reaches every page, not one component.",
+					)
+				: t(
+						'thematiq',
+						"Nextcloud's base tokens, the greyed-out rows, are locked: a change to one reaches every page, not one component.",
+					)
 		}
 
 		/**
@@ -2846,56 +2987,342 @@
 		 * @return {void}
 		 */
 		function confirmBaseUnlock(proceed) {
-			var html =
-				'<div class="nldesign-dialog-overlay" id="nldesign-base-unlock-overlay">'
-				+ '<div class="nldesign-dialog nldesign-dialog--small">'
-				+ '<h3>'
-				+ escapeHtml(t('thematiq', "Edit Nextcloud's base tokens?"))
-				+ '</h3>'
-				+ '<p class="settings-hint">'
-				+ escapeHtml(
-					t(
-						'thematiq',
-						'These are the colours and sizes Nextcloud itself is built from, such as the main text colour. Changing one changes every part of Nextcloud that reads it, which is far more than the component you are looking at, and not only what this panel shows. To change one component, use its own rows instead.',
-					),
+			if (window.ThematiqBaseTokensDialog !== undefined) {
+				window.ThematiqBaseTokensDialog.open({
+					opener: document.getElementById('nldesign-base-unlock'),
+					onConfirm: proceed,
+				})
+			}
+		}
+
+		/**
+		 * The tokens of each component group and of the Advanced group.
+		 *
+		 * @return {Object<string, Array<string>>} Group id => token names.
+		 */
+		function tokenGroupMembers() {
+			var members = {}
+			Object.keys(tokenInternal).forEach(function (name) {
+				var id = tokenInternal[name].group || 'other'
+				;(members[id] = members[id] || []).push(name)
+			})
+			Object.keys(tokenRegistry).forEach(function (name) {
+				if (tokenRegistry[name].advanced === true) {
+					;(members.advanced = members.advanced || []).push(name)
+				}
+			})
+			return members
+		}
+
+		/**
+		 * The collapsed component groups and the Advanced group. Each is a
+		 * disclosure button and an empty panel; its rows are built the first
+		 * time it opens or a search matches it, so the page does not build
+		 * hundreds of rows on load.
+		 *
+		 * @return {string} HTML.
+		 */
+		function buildTokenGroups() {
+			var members = tokenGroupMembers()
+			var html = ''
+			TOKEN_GROUP_ORDER.forEach(function (id) {
+				if (members[id] === undefined) {
+					return
+				}
+				html +=
+					'<div class="nldesign-token-group" data-group="'
+					+ escapeHtml(id)
+					+ '">'
+					+ '<h4 class="nldesign-token-group-heading">'
+					+ '<button type="button" class="nldesign-token-group-toggle" aria-expanded="false" aria-controls="nldesign-token-group-'
+					+ escapeHtml(id)
+					+ '">'
+					+ escapeHtml(tokenGroupHeading(id))
+					+ ' <span class="nldesign-token-group-count">('
+					+ members[id].length
+					+ ')</span>'
+					+ '</button>'
+					+ '</h4>'
+					+ '<div class="nldesign-token-group-panel" id="nldesign-token-group-'
+					+ escapeHtml(id)
+					+ '" hidden></div>'
+					+ '</div>'
+			})
+			if (html === '') {
+				return ''
+			}
+			return (
+				'<div class="nldesign-token-groups" data-compdiff-exempt="sample-list">'
+				+ '<h4>'
+				+ escapeHtml(t('thematiq', 'Component variables'))
+				+ '</h4>'
+				+ html
+				+ '</div>'
+			)
+		}
+
+		/**
+		 * Build a group's rows once, and wire them.
+		 *
+		 * @param {HTMLElement} group The group element.
+		 * @return {void}
+		 */
+		function ensureTokenGroupBuilt(group) {
+			var id = group.dataset.group
+			if (tokenGroupsBuilt[id] === true) {
+				return
+			}
+			var panel = group.querySelector('.nldesign-token-group-panel')
+			var html = ''
+			if (id === 'advanced') {
+				// Text, above the first field: the icon is decoration only.
+				html +=
+					'<p class="nldesign-token-advanced-warning" role="note">'
+					+ '<span aria-hidden="true">⚠ </span>'
+					+ escapeHtml(
+						t(
+							'thematiq',
+							"These values size Nextcloud's layout. A wrong value can break the layout, not only the look.",
+						),
+					)
+					+ '</p>'
+			}
+			;(tokenGroupMembers()[id] || []).forEach(function (name) {
+				var state = tokenEditorState[name]
+				html += buildTokenRow(
+					name,
+					state && state.custom !== undefined ? state.custom : null,
 				)
-				+ '</p>'
-				+ '<div class="nldesign-dialog-actions">'
-				+ '<button class="nldesign-dialog-cancel">'
-				+ escapeHtml(t('thematiq', 'Cancel'))
-				+ '</button>'
-				+ '<button class="nldesign-dialog-confirm nldesign-btn--primary">'
-				+ escapeHtml(t('thematiq', 'Edit them anyway'))
-				+ '</button>'
-				+ '</div>'
-				+ '</div>'
-				+ '</div>'
+			})
+			renderMarkup(panel, html)
+			tokenGroupsBuilt[id] = true
+			wireTokenRows(panel)
+			refreshTokenEditorLocks()
+		}
 
-			document.body.insertAdjacentHTML('beforeend', html)
-			var overlay = document.getElementById('nldesign-base-unlock-overlay')
+		// What the playground needs from the component-variable groups: the
+		// selectors each internal token is declared on, so it can tell which ones
+		// reach the component that is open, and that token's row, built on
+		// demand, so its rows can be copied the way the tab rows are.
+		window.NldesignTokenGroups = {
+			internal: function () {
+				return tokenInternal
+			},
+			ensureRow: function (name) {
+				var meta = tokenInternal[name]
+				var group = document.querySelector(
+					'.nldesign-token-group[data-group="'
+						+ ((meta && meta.group) || 'other')
+						+ '"]',
+				)
+				if (group !== null) {
+					ensureTokenGroupBuilt(group)
+				}
+			},
+		}
 
-			function close() {
-				overlay.remove()
+		/**
+		 * Open or close a group.
+		 *
+		 * @param {HTMLElement} group The group element.
+		 * @param {boolean} open Whether to open it.
+		 * @return {void}
+		 */
+		function setTokenGroupOpen(group, open) {
+			if (open === true) {
+				ensureTokenGroupBuilt(group)
+			}
+			group
+				.querySelector('.nldesign-token-group-toggle')
+				.setAttribute('aria-expanded', open === true ? 'true' : 'false')
+			group.querySelector('.nldesign-token-group-panel').hidden = open !== true
+		}
+
+		/**
+		 * Wire the group toggles.
+		 *
+		 * @param {HTMLElement} container The editor container.
+		 * @return {void}
+		 */
+		function wireTokenGroups(container) {
+			container
+				.querySelectorAll('.nldesign-token-group')
+				.forEach(function (group) {
+					group
+						.querySelector('.nldesign-token-group-toggle')
+						.addEventListener('click', function () {
+							setTokenGroupOpen(
+								group,
+								this.getAttribute('aria-expanded') !== 'true',
+							)
+						})
+				})
+		}
+
+		/**
+		 * Whether a token matches a search, by label, CSS name, variable or heading.
+		 *
+		 * @param {string} name The token.
+		 * @param {string} heading The heading it is listed under.
+		 * @param {string} query The lower-cased search.
+		 * @return {boolean} True on a match.
+		 */
+		function tokenMatches(name, heading, query) {
+			var meta = tokenMeta(name) || {}
+			return [meta.label, name, meta.variable, heading].some(function (text) {
+				return (
+					typeof text === 'string'
+					&& text.toLowerCase().indexOf(query) !== -1
+				)
+			})
+		}
+
+		/**
+		 * Filter every tab and group by the search field. A group with a match
+		 * opens, and is built first if it was not; an empty field puts back
+		 * what was open before the search began.
+		 *
+		 * @param {HTMLElement} container The editor container.
+		 * @param {string} raw The field's value.
+		 * @return {void}
+		 */
+		function applyTokenSearch(container, raw) {
+			var query = raw.trim().toLowerCase()
+			var editor = container.querySelector('.nldesign-token-editor')
+			var groups = container.querySelectorAll('.nldesign-token-group')
+			if (query === '') {
+				editor.classList.remove('nldesign-token-editor--searching')
+				container
+					.querySelectorAll(
+						'.nldesign-token-row, .nldesign-tab-panel, .nldesign-token-group',
+					)
+					.forEach(function (el) {
+						el.hidden = false
+					})
+				groups.forEach(function (group) {
+					var open =
+						tokenSearchRestore !== null
+						&& tokenSearchRestore[group.dataset.group] === true
+					setTokenGroupOpen(group, open)
+				})
+				tokenSearchRestore = null
+				container.querySelector('#nldesign-token-search-empty').hidden = true
+				return
 			}
 
-			makeDialogAccessible(overlay, close)
-
-			overlay
-				.querySelector('.nldesign-dialog-cancel')
-				.addEventListener('click', close)
-			overlay
-				.querySelector('.nldesign-dialog-confirm')
-				.addEventListener('click', function () {
-					close()
-					proceed()
+			if (tokenSearchRestore === null) {
+				tokenSearchRestore = {}
+				groups.forEach(function (group) {
+					tokenSearchRestore[group.dataset.group] =
+						group
+							.querySelector('.nldesign-token-group-toggle')
+							.getAttribute('aria-expanded') === 'true'
 				})
+			}
+			editor.classList.add('nldesign-token-editor--searching')
+			var any = false
+
+			container
+				.querySelectorAll('.nldesign-tab-panel')
+				.forEach(function (panel) {
+					var heading =
+						tokenTabLabels[panel.dataset.panel] || panel.dataset.panel
+					var hits = 0
+					panel
+						.querySelectorAll('.nldesign-token-row')
+						.forEach(function (row) {
+							var match = tokenMatches(
+								row.dataset.tokenRow,
+								heading,
+								query,
+							)
+							row.hidden = match === false
+							hits += match ? 1 : 0
+						})
+					panel.hidden = hits === 0
+					any = any || hits > 0
+				})
+
+			var members = tokenGroupMembers()
+			groups.forEach(function (group) {
+				var id = group.dataset.group
+				var heading = tokenGroupHeading(id)
+				var names = (members[id] || []).filter(function (name) {
+					return tokenMatches(name, heading, query)
+				})
+				group.hidden = names.length === 0
+				if (names.length === 0) {
+					return
+				}
+				any = true
+				setTokenGroupOpen(group, true)
+				group
+					.querySelectorAll('.nldesign-token-row')
+					.forEach(function (row) {
+						row.hidden = names.indexOf(row.dataset.tokenRow) === -1
+					})
+			})
+
+			container.querySelector('#nldesign-token-search-empty').hidden = any
+		}
+
+		/**
+		 * Wire the search field.
+		 *
+		 * @param {HTMLElement} container The editor container.
+		 * @return {void}
+		 */
+		function wireTokenSearch(container) {
+			var field = container.querySelector('#nldesign-token-search')
+			if (field === null) {
+				return
+			}
+			field.addEventListener('input', function () {
+				applyTokenSearch(container, field.value)
+			})
+		}
+
+		/**
+		 * Nextcloud's own value and the administrator description of a row, as text the
+		 * row's fields point at with `aria-describedby`.
+		 *
+		 * @param {string} name The token.
+		 * @param {object} meta Its registry entry.
+		 * @return {{html: string, ids: string}} The HTML and the ids it carries.
+		 */
+		function buildTokenFacts(name, meta) {
+			var key = name.replace(/[^a-zA-Z0-9-]/g, '')
+			var html = ''
+			var ids = []
+			var stock = stockValue(meta)
+			if (stock !== '') {
+				ids.push('nldesign-stock-' + key)
+				html +=
+					'<span class="nldesign-token-stock" id="nldesign-stock-'
+					+ key
+					+ '">'
+					+ escapeHtml(
+						t('thematiq', 'Nextcloud: {value}', { value: stock }),
+					)
+					+ '</span>'
+			}
+			if (meta.note) {
+				ids.push('nldesign-note-' + key)
+				html +=
+					'<span class="nldesign-token-note" id="nldesign-note-'
+					+ key
+					+ '">'
+					+ escapeHtml(meta.note)
+					+ '</span>'
+			}
+			return { html: html, ids: ids.join(' ') }
 		}
 
 		/**
 		 * Build HTML for a single token row.
 		 */
 		function buildTokenRow(name, customVal) {
-			var meta = tokenRegistry[name]
+			var meta = tokenMeta(name)
 			var state = tokenEditorState[name]
 			var displayVal = state
 				? state.current
@@ -2903,6 +3330,7 @@
 					? customVal
 					: ''
 			var isCustom = customVal !== null && customVal !== undefined
+			var facts = buildTokenFacts(name, meta)
 
 			var badgeHtml = isCustom
 				? '<span class="nldesign-token-custom-badge" title="'
@@ -2915,7 +3343,7 @@
 			// to satisfy WCAG 1.3.1/4.1.2 (axe "label").
 			var inputLabel = escapeHtml(meta.label || name)
 			var pickerLabel = escapeHtml(
-				t('thematiq', 'Colour picker for {label}', {
+				t('thematiq', 'Color picker for {label}', {
 					label: meta.label || name,
 				}),
 			)
@@ -2930,14 +3358,48 @@
 				: ''
 
 			var inputHtml = ''
+			// A colour row closes its value line with the reset button, as the boards draw it.
+			var inLine = meta.type === 'color' || meta.type === 'rgb'
+			var resetHtml =
+				'<button class="nldesign-btn nldesign-btn--small nldesign-reset-btn" data-token="'
+				+ escapeHtml(name)
+				+ '" title="'
+				+ escapeHtml(t('thematiq', 'Reset to default'))
+				+ '" aria-label="'
+				+ escapeHtml(
+					t('thematiq', 'Reset {label} to default', {
+						label: meta.label || name,
+					}),
+				)
+				+ '"'
+				+ (locked ? ' disabled' : '')
+				+ '>' + RESET_ICON_HTML + '</button>'
 			// An `rgb` token holds a bare `r, g, b` triplet (Nextcloud 32 mixes
 			// its note-card fills from one), so it gets the same picker as a
 			// colour and the picker writes the triplet — see wireTokenRows().
 			var format = meta.type === 'rgb' ? ' data-format="rgb"' : ''
-			if (meta.type === 'color' || meta.type === 'rgb') {
-				var pickerVal = normaliseColorForPicker(displayVal)
+			if (meta.type === 'duration') {
+				inputHtml = buildDurationInput(name, meta, displayVal, lockedAttr)
+			} else if (meta.type === 'easing') {
+				inputHtml = buildEasingInput(name, meta, displayVal, lockedAttr)
+			} else if (meta.type === 'color' || meta.type === 'rgb') {
+				var parts =
+					meta.type === 'color' && typeof TT.splitAlpha === 'function'
+						? TT.splitAlpha(displayVal)
+						: null
+				var pickerVal =
+					parts !== null ? parts.hex : normaliseColorForPicker(displayVal)
+				// One swatch, and it is the picker: the colour input lies over the
+				// checkerboard, invisible, so the square shows what the token
+				// really paints — opacity included, which a native picker cannot.
 				inputHtml =
 					'<div class="nldesign-color-input-wrap">'
+					+ '<span class="nldesign-color-swatch" data-token="'
+					+ escapeHtml(name)
+					+ '">'
+					+ '<span class="nldesign-color-swatch-fill" style="background:'
+					+ escapeHtml(swatchColor(displayVal, meta.type === 'rgb'))
+					+ '"></span>'
 					+ '<input type="color" class="nldesign-color-picker" aria-label="'
 					+ pickerLabel
 					+ '"'
@@ -2949,6 +3411,7 @@
 					+ '"'
 					+ lockedAttr
 					+ '>'
+					+ '</span>'
 					+ '<input type="text" class="nldesign-color-text" aria-label="'
 					+ inputLabel
 					+ '"'
@@ -2960,7 +3423,15 @@
 					+ '"'
 					+ lockedAttr
 					+ '>'
+					+ (meta.type === 'color'
+						? buildAlphaInput(name, meta, displayVal, parts, lockedAttr)
+						: '')
+					+ resetHtml
 					+ '</div>'
+					+ (meta.type === 'color'
+					&& (meta.group === 'brand' || meta.group === 'internal')
+						? buildDarkInput(name, meta, lockedAttr)
+						: '')
 			} else {
 				inputHtml =
 					'<input type="text" class="nldesign-text-input" aria-label="'
@@ -2988,23 +3459,477 @@
 				+ '<span class="nldesign-token-name">'
 				+ escapeHtml(name)
 				+ '</span>'
+				+ facts.html
 				+ '</div>'
-				+ inputHtml
-				+ '<button class="nldesign-btn nldesign-btn--small nldesign-reset-btn" data-token="'
+				+ (facts.ids === ''
+					? inputHtml
+					: inputHtml.replace(
+							/<input /g,
+							'<input aria-describedby="' + facts.ids + '" ',
+						))
+				+ '<span class="nldesign-token-resolved" aria-live="polite" data-token-resolved="'
+				+ escapeHtml(name)
+				+ '">'
+				+ escapeHtml(resolvedReferenceText(displayVal))
+				+ '</span>'
+				+ (inLine ? '' : resetHtml)
+				+ (meta.type === 'easing' ? buildMotionPreview() : '')
+				+ '</div>'
+			)
+		}
+
+		/**
+		 * The CSS colour a swatch paints for a token value.
+		 *
+		 * @param {string} value The token value.
+		 * @param {boolean} triplet Whether the token holds a bare `r, g, b` triplet.
+		 * @return {string} The colour.
+		 */
+		function swatchColor(value, triplet) {
+			var shown = String(value || '').trim()
+			return triplet === true && shown !== '' ? 'rgb(' + shown + ')' : shown
+		}
+
+		/**
+		 * Repaint every swatch of a token, in the editor and in the playground's copies of its row.
+		 *
+		 * @param {string} name The token.
+		 * @param {string} value The value it now holds.
+		 * @return {void}
+		 */
+		function paintSwatches(name, value) {
+			document
+				.querySelectorAll(tokenSelector('.nldesign-color-swatch', name))
+				.forEach(function (swatch) {
+					var fill = swatch.querySelector('.nldesign-color-swatch-fill')
+					var picker = swatch.querySelector('.nldesign-color-picker')
+					if (fill !== null) {
+						fill.style.background = swatchColor(
+							value,
+							picker !== null && picker.dataset.format === 'rgb',
+						)
+					}
+				})
+		}
+
+		/**
+		 * The opacity controls of a colour row: a range and a number field in percent, under a visible label.
+		 *
+		 * @param {string} name The token.
+		 * @param {object} meta Its registry entry.
+		 * @param {string} value The shown value.
+		 * @param {{hex: string, alpha: number}|null} parts The value split by splitAlpha().
+		 * @param {string} lockedAttr The disabled attributes of a locked row.
+		 * @return {string} HTML.
+		 */
+		function buildAlphaInput(name, meta, value, parts, lockedAttr) {
+			var alpha = parts !== null ? parts.alpha : 100
+			var label = meta.label || name
+			return (
+				'<span class="nldesign-color-opacity">'
+				+ '<span class="nldesign-color-opacity-label" aria-hidden="true">'
+				+ escapeHtml(t('thematiq', 'Opacity'))
+				+ '</span>'
+				// The slider repeats the percent field beside it: one control for
+				// keyboard and screen reader users, as TqComponents draws it.
+				+ '<input type="range" class="nldesign-color-alpha" min="0" max="100" step="1" aria-hidden="true" tabindex="-1" data-token="'
+				+ escapeHtml(name)
+				+ '" value="'
+				+ alpha
+				+ '" aria-label="'
+				+ escapeHtml(t('thematiq', 'Opacity of {label}', { label: label }))
+				+ '"'
+				+ lockedAttr
+				+ '>'
+				+ '<input type="number" class="nldesign-color-alpha-number" min="0" max="100" step="1" data-token="'
+				+ escapeHtml(name)
+				+ '" value="'
+				+ alpha
+				+ '" aria-label="'
+				+ escapeHtml(
+					t('thematiq', 'Opacity of {label} in percent', { label: label }),
+				)
+				+ '"'
+				+ lockedAttr
+				+ '>'
+				+ '<span class="nldesign-color-opacity-unit" aria-hidden="true">%</span>'
+				+ '</span>'
+			)
+		}
+
+		/**
+		 * The "Dark" line of a colour row: empty means derived, shown as the placeholder.
+		 *
+		 * @param {string} name The token.
+		 * @param {object} meta Its registry entry.
+		 * @param {string} lockedAttr The disabled attributes of a locked row.
+		 * @return {string} HTML.
+		 */
+		function buildDarkInput(name, meta, lockedAttr) {
+			// A settable or internal colour derives no dark value: empty keeps
+			// Nextcloud's own, which the placeholder shows where it is known.
+			var own =
+				meta.settable === true || meta.group === 'internal'
+					? meta.stock && meta.stock.dark
+						? t('thematiq', 'Nextcloud: {value}', {
+								value: meta.stock.dark,
+							})
+						: t('thematiq', "Nextcloud's own dark value")
+					: ''
+			var placeholder =
+				own
+				|| tokenEditorDarkDerived[name]
+				|| t('thematiq', 'Derived from the light value')
+			var shown = tokenEditorDark[name] || tokenEditorDarkDerived[name] || ''
+			return (
+				'<div class="nldesign-token-dark'
+				+ (shown !== '' ? ' nldesign-token-dark--known' : '')
+				+ '">'
+				+ '<span class="nldesign-token-dark-label" aria-hidden="true">'
+				+ escapeHtml(t('thematiq', 'Dark'))
+				+ '</span>'
+				+ (shown !== ''
+					? '<span class="nldesign-color-swatch" data-dark-token="'
+						+ escapeHtml(name)
+						+ '" aria-hidden="true"><span class="nldesign-color-swatch-fill" style="background:'
+						+ escapeHtml(shown)
+						+ '"></span></span>'
+					: '')
+				+ '<input type="text" class="nldesign-dark-text" data-token="'
+				+ escapeHtml(name)
+				+ '" value="'
+				+ escapeHtml(tokenEditorDark[name] || '')
+				+ '" placeholder="'
+				+ escapeHtml(placeholder)
+				+ '" aria-label="'
+				+ escapeHtml(
+					t('thematiq', 'Dark value of {label}', {
+						label: meta.label || name,
+					}),
+				)
+				+ '"'
+				+ lockedAttr
+				+ '>'
+				+ '<button type="button" class="nldesign-btn nldesign-btn--small nldesign-dark-reset-btn" data-token="'
 				+ escapeHtml(name)
 				+ '" title="'
 				+ escapeHtml(t('thematiq', 'Reset to default'))
 				+ '" aria-label="'
 				+ escapeHtml(
-					t('thematiq', 'Reset {label} to default', {
+					t('thematiq', 'Reset the dark value of {label}', {
 						label: meta.label || name,
 					}),
 				)
 				+ '"'
-				+ (locked ? ' disabled' : '')
-				+ '>↺</button>'
+				+ lockedAttr
+				+ '>' + RESET_ICON_HTML + '</button>'
 				+ '</div>'
 			)
+		}
+
+		/**
+		 * A duration row: a number field and a unit select.
+		 *
+		 * @param {string} name The token.
+		 * @param {object} meta Its registry entry.
+		 * @param {string} value The shown value, such as `150ms`.
+		 * @param {string} lockedAttr The disabled attributes of a locked row.
+		 * @return {string} HTML.
+		 */
+		/**
+		 * What a reference resolves to, for the row that holds it: the value the
+		 * page currently gives the referred token, or '' when the value is no
+		 * reference. The reference itself stays the stored value, so a later edit
+		 * of the target reaches this token too.
+		 *
+		 * @param {string} value The token value.
+		 * @return {string} The text shown beside the row's input.
+		 */
+		function resolvedReferenceText(value) {
+			var target =
+				typeof TT.referenceTarget === 'function'
+					? TT.referenceTarget(value)
+					: null
+			if (target === null) {
+				return ''
+			}
+			var resolved =
+				typeof window !== 'undefined'
+				&& typeof window.getComputedStyle === 'function'
+					? window
+							.getComputedStyle(document.documentElement)
+							.getPropertyValue(target)
+							.trim()
+					: ''
+			return resolved === ''
+				? t('thematiq', 'refers to {token}', { token: target })
+				: t('thematiq', 'refers to {token}: {value}', {
+						token: target,
+						value: resolved,
+					})
+		}
+
+		/**
+		 * Refresh the resolved value shown beside a row after its value changed.
+		 *
+		 * @param {HTMLElement} container The editor.
+		 * @param {string} name The token.
+		 * @param {string} value The new value.
+		 */
+		function updateResolvedReference(container, name, value) {
+			var holder = container.querySelector(
+				'[data-token-resolved="' + name + '"]',
+			)
+			if (holder !== null) {
+				holder.textContent = resolvedReferenceText(value)
+			}
+		}
+
+		function buildDurationInput(name, meta, value, lockedAttr) {
+			var match = /^\s*([0-9.]+)\s*(ms|s)\s*$/.exec(value || '')
+			var amount = match !== null ? match[1] : ''
+			var unit = match !== null ? match[2] : 'ms'
+			var label = meta.label || name
+			return (
+				'<div class="nldesign-duration-input">'
+				+ '<input type="number" class="nldesign-duration-number" min="0" step="any" data-token="'
+				+ escapeHtml(name)
+				+ '" value="'
+				+ escapeHtml(amount)
+				+ '" aria-label="'
+				+ escapeHtml(label)
+				+ '"'
+				+ lockedAttr
+				+ '>'
+				+ '<select class="nldesign-duration-unit" data-token="'
+				+ escapeHtml(name)
+				+ '" aria-label="'
+				+ escapeHtml(t('thematiq', 'Unit of {label}', { label: label }))
+				+ '"'
+				+ lockedAttr
+				+ '>'
+				+ ['ms', 's']
+					.map(function (u) {
+						return (
+							'<option value="'
+							+ u
+							+ '"'
+							+ (u === unit ? ' selected' : '')
+							+ '>'
+							+ u
+							+ '</option>'
+						)
+					})
+					.join('')
+				+ '</select>'
+				+ '</div>'
+			)
+		}
+
+		/**
+		 * An easing row: the five keywords and "Custom curve", which opens four number fields.
+		 *
+		 * @param {string} name The token.
+		 * @param {object} meta Its registry entry.
+		 * @param {string} value The shown value.
+		 * @param {string} lockedAttr The disabled attributes of a locked row.
+		 * @return {string} HTML.
+		 */
+		function buildEasingInput(name, meta, value, lockedAttr) {
+			var curve = /^cubic-bezier\(([^)]*)\)$/.exec((value || '').trim())
+			var points = curve !== null ? curve[1].split(',') : ['', '', '', '']
+			var selected = curve !== null ? 'custom' : (value || 'ease').trim()
+			var label = meta.label || name
+			var options = [
+				['linear', 'linear'],
+				['ease', 'ease'],
+				['ease-in', 'ease-in'],
+				['ease-out', 'ease-out'],
+				['ease-in-out', 'ease-in-out'],
+				['custom', t('thematiq', 'Custom curve')],
+			]
+			return (
+				'<div class="nldesign-easing-input">'
+				+ '<select class="nldesign-easing-select" data-token="'
+				+ escapeHtml(name)
+				+ '" aria-label="'
+				+ escapeHtml(label)
+				+ '"'
+				+ lockedAttr
+				+ '>'
+				+ options
+					.map(function (o) {
+						return (
+							'<option value="'
+							+ o[0]
+							+ '"'
+							+ (o[0] === selected ? ' selected' : '')
+							+ '>'
+							+ escapeHtml(o[1])
+							+ '</option>'
+						)
+					})
+					.join('')
+				+ '</select>'
+				+ '<span class="nldesign-easing-custom"'
+				+ (selected === 'custom' ? '' : ' hidden')
+				+ '>'
+				+ ['x1', 'y1', 'x2', 'y2']
+					.map(function (point, i) {
+						return (
+							'<input type="number" step="0.01" class="nldesign-easing-point" data-token="'
+							+ escapeHtml(name)
+							+ '" value="'
+							+ escapeHtml((points[i] || '').trim())
+							+ '" aria-label="'
+							+ escapeHtml(
+								t('thematiq', '{point} of the curve of {label}', {
+									point: point,
+									label: label,
+								}),
+							)
+							+ '"'
+							+ lockedAttr
+							+ '>'
+						)
+					})
+					.join('')
+				+ '</span>'
+				+ '</div>'
+			)
+		}
+
+		/** The motion tokens the preview plays, each on a track of its own. */
+		var MOTION_TRACKS = [
+			{ token: '--animation-quick', fallback: '100ms' },
+			{ token: '--animation-slow', fallback: '300ms' },
+		]
+
+		/** How much slower than real the preview plays, so the eye can follow it. */
+		var MOTION_SLOWDOWN = 5
+
+		/**
+		 * The motion preview: a block per duration (Animation fast and Animation slow) that
+		 * moves with it and the chosen easing, and stays still, showing the values as text,
+		 * under reduced motion.
+		 *
+		 * @return {string} HTML.
+		 */
+		function buildMotionPreview() {
+			var tracks = MOTION_TRACKS.map(function (track) {
+				var meta = tokenMeta(track.token)
+				return (
+					'<span class="nldesign-motion-lane">'
+					+ '<span class="nldesign-motion-label">'
+					+ escapeHtml(meta !== undefined ? meta.label : track.token)
+					+ '</span>'
+					+ '<span class="nldesign-motion-track" aria-hidden="true"><span class="nldesign-motion-block" data-token="'
+					+ escapeHtml(track.token)
+					+ '"></span></span>'
+					+ '</span>'
+				)
+			}).join('')
+			return (
+				'<div class="nldesign-motion-preview">'
+				+ '<button type="button" class="nldesign-btn nldesign-btn--small nldesign-motion-play">'
+				+ escapeHtml(t('thematiq', 'Preview motion'))
+				+ '</button>'
+				+ '<span class="nldesign-motion-lanes">'
+				+ tracks
+				+ '</span>'
+				+ '<span class="nldesign-motion-readout" role="status" aria-live="polite"></span>'
+				+ '</div>'
+			)
+		}
+
+		/**
+		 * A duration token's value in milliseconds, or null when it is not a plain duration.
+		 *
+		 * @param {string} value The value, such as `100ms` or `0.3s`.
+		 * @return {number|null} The milliseconds.
+		 */
+		function motionMs(value) {
+			var match = /^(\d+(?:\.\d+)?|\.\d+)(ms|s)$/.exec(
+				String(value || '').trim(),
+			)
+			if (match === null) {
+				return null
+			}
+			var number = parseFloat(match[1])
+			return match[2] === 's' ? number * 1000 : number
+		}
+
+		/**
+		 * Play the motion preview: every track there and back twice, slowed down so it can
+		 * be followed, with the real values in the readout. Under reduced motion nothing
+		 * moves and the readout still gives the values.
+		 *
+		 * @param {HTMLElement} preview The preview.
+		 * @return {void}
+		 */
+		function playMotionPreview(preview) {
+			var easing = tokenEditorState['--nldesign-animation-easing']
+			var curve = (easing && easing.current) || 'ease'
+			var durations = MOTION_TRACKS.map(function (track) {
+				var state = tokenEditorState[track.token]
+				return (state && state.current) || track.fallback
+			})
+			var reduced =
+				typeof window.matchMedia === 'function'
+				&& window.matchMedia('(prefers-reduced-motion: reduce)').matches
+			var played = false
+			MOTION_TRACKS.forEach(function (track, index) {
+				var block = preview.querySelector(
+					'.nldesign-motion-block[data-token="' + track.token + '"]',
+				)
+				var ms = motionMs(durations[index])
+				if (
+					reduced === true
+					|| block === null
+					|| ms === null
+					|| typeof block.animate !== 'function'
+				) {
+					return
+				}
+				// A second press starts over instead of stacking on the first.
+				if (typeof block.getAnimations === 'function') {
+					block.getAnimations().forEach(function (animation) {
+						animation.cancel()
+					})
+				}
+				try {
+					block.animate(
+						[
+							{ transform: 'translateX(0)' },
+							{ transform: 'translateX(144px)' },
+						],
+						{
+							duration: ms * MOTION_SLOWDOWN,
+							easing: curve,
+							iterations: 4,
+							direction: 'alternate',
+						},
+					)
+					played = true
+				} catch (error) {
+					// An easing the browser does not take: the readout still says what it is.
+				}
+			})
+			var text = t(
+				'thematiq',
+				'Animation fast {fast}, Animation slow {slow}, easing {easing}.',
+				{ fast: durations[0], slow: durations[1], easing: curve },
+			)
+			if (played === true) {
+				text +=
+					' '
+					+ t(
+						'thematiq',
+						'Played {factor} times slower than real, there and back twice.',
+						{ factor: MOTION_SLOWDOWN },
+					)
+			}
+			preview.querySelector('.nldesign-motion-readout').textContent = text
 		}
 
 		/**
@@ -3048,6 +3973,234 @@
 		}
 
 		/**
+		 * Move a colour row's picker and opacity controls to a typed value they can show.
+		 *
+		 * @param {HTMLElement} container The editor.
+		 * @param {string} name The token.
+		 * @param {string} value The typed value.
+		 * @return {void}
+		 */
+		function syncAlpha(container, name, value) {
+			var parts =
+				typeof TT.splitAlpha === 'function' ? TT.splitAlpha(value) : null
+			if (parts === null) {
+				return
+			}
+			container
+				.querySelectorAll(
+					'.nldesign-color-alpha[data-token="'
+						+ name
+						+ '"], .nldesign-color-alpha-number[data-token="'
+						+ name
+						+ '"]',
+				)
+				.forEach(function (field) {
+					field.value = String(parts.alpha)
+				})
+			var picker = container.querySelector(
+				tokenSelector('.nldesign-color-picker', name),
+			)
+			if (picker !== null && picker.dataset.format !== 'rgb') {
+				picker.value = parts.hex
+			}
+		}
+
+		/**
+		 * Set a typed row's value from its controls: preview, mark unsaved.
+		 *
+		 * @param {HTMLElement} container The editor.
+		 * @param {string} name The token.
+		 * @param {string} value The value.
+		 * @return {void}
+		 */
+		function setTypedValue(container, name, value) {
+			applyLivePreview(name, value)
+			markDirty(name, value, container)
+		}
+
+		/**
+		 * Wire the opacity, dark, duration, easing and motion preview controls.
+		 *
+		 * @param {HTMLElement} container The editor.
+		 * @return {void}
+		 */
+		function wireTypedRows(container) {
+			container
+				.querySelectorAll(
+					'.nldesign-color-alpha, .nldesign-color-alpha-number',
+				)
+				.forEach(function (field) {
+					field.addEventListener('input', function () {
+						var name = field.dataset.token
+						var picker = container.querySelector(
+							tokenSelector('.nldesign-color-picker', name),
+						)
+						var text = container.querySelector(
+							tokenSelector('.nldesign-color-text', name),
+						)
+						container
+							.querySelectorAll(
+								'.nldesign-color-alpha[data-token="'
+									+ name
+									+ '"], .nldesign-color-alpha-number[data-token="'
+									+ name
+									+ '"]',
+							)
+							.forEach(function (other) {
+								other.value = field.value
+							})
+						if (picker === null || typeof TT.joinAlpha !== 'function') {
+							return
+						}
+						var value = TT.joinAlpha(picker.value, field.value)
+						if (text !== null) {
+							text.value = value
+						}
+						setTypedValue(container, name, value)
+					})
+				})
+
+			// A dark line's reset empties its field, so the dark value is derived
+			// again. Delegated, so the playground's copies of a row reset too.
+			if (container.dataset.darkResetWired !== 'true') {
+				container.dataset.darkResetWired = 'true'
+				container.addEventListener('click', function (event) {
+					var button =
+						typeof event.target.closest === 'function'
+							? event.target.closest('.nldesign-dark-reset-btn')
+							: null
+					if (button === null || button.disabled === true) {
+						return
+					}
+					var line = button.closest('.nldesign-token-dark')
+					var field =
+						line !== null ? line.querySelector('.nldesign-dark-text') : null
+					if (field === null) {
+						return
+					}
+					field.value = ''
+					field.dispatchEvent(new Event('input', { bubbles: true }))
+				})
+			}
+
+			container
+				.querySelectorAll('.nldesign-dark-text')
+				.forEach(function (field) {
+					field.addEventListener('input', function () {
+						var name = field.dataset.token
+						tokenEditorDark[name] = field.value.trim()
+						var fill = container.querySelector(
+							'[data-dark-token="' + name + '"] .nldesign-color-swatch-fill',
+						)
+						if (fill !== null) {
+							fill.style.background =
+								tokenEditorDark[name] || tokenEditorDarkDerived[name] || ''
+						}
+						var state = tokenEditorState[name]
+						markDirty(name, state ? state.current : '', container)
+					})
+				})
+
+			function durationOf(name) {
+				var number = container.querySelector(
+					tokenSelector('.nldesign-duration-number', name),
+				)
+				var unit = container.querySelector(
+					tokenSelector('.nldesign-duration-unit', name),
+				)
+				if (number === null || unit === null || number.value.trim() === '') {
+					return
+				}
+				setTypedValue(container, name, number.value.trim() + unit.value)
+			}
+			container
+				.querySelectorAll(
+					'.nldesign-duration-number, .nldesign-duration-unit',
+				)
+				.forEach(function (field) {
+					field.addEventListener('input', function () {
+						durationOf(field.dataset.token)
+					})
+					field.addEventListener('change', function () {
+						durationOf(field.dataset.token)
+					})
+				})
+
+			function easingOf(name) {
+				var select = container.querySelector(
+					tokenSelector('.nldesign-easing-select', name),
+				)
+				if (select === null) {
+					return
+				}
+				var custom = select.parentNode.querySelector(
+					'.nldesign-easing-custom',
+				)
+				if (custom !== null) {
+					custom.hidden = select.value !== 'custom'
+				}
+				if (select.value !== 'custom') {
+					setTypedValue(container, name, select.value)
+					return
+				}
+				var points = []
+				select.parentNode
+					.querySelectorAll('.nldesign-easing-point')
+					.forEach(function (point) {
+						points.push(point.value.trim())
+					})
+				if (points.indexOf('') === -1) {
+					setTypedValue(
+						container,
+						name,
+						'cubic-bezier(' + points.join(', ') + ')',
+					)
+				}
+			}
+			container
+				.querySelectorAll('.nldesign-easing-select, .nldesign-easing-point')
+				.forEach(function (field) {
+					field.addEventListener('change', function () {
+						easingOf(field.dataset.token)
+					})
+					field.addEventListener('input', function () {
+						easingOf(field.dataset.token)
+					})
+				})
+
+			container
+				.querySelectorAll('.nldesign-motion-play')
+				.forEach(function (btn) {
+					btn.addEventListener('click', function () {
+						playMotionPreview(btn.parentNode)
+					})
+				})
+		}
+
+		/**
+		 * The dark values to send: each own dark value, with its colour's light value in
+		 * `overrides` too, because the server keeps a dark value only next to its light one.
+		 *
+		 * @param {Object<string,string>} overrides The light values being written; completed in place.
+		 * @return {Object<string,string>} Token => dark value.
+		 */
+		function collectDarkOverrides(overrides) {
+			var dark = {}
+			Object.keys(tokenEditorDark).forEach(function (name) {
+				var value = (tokenEditorDark[name] || '').trim()
+				var state = tokenEditorState[name]
+				if (value === '' || state === undefined) {
+					return
+				}
+				if (overrides[name] === undefined && state.current.trim() !== '') {
+					overrides[name] = state.current.trim()
+				}
+				dark[name] = value
+			})
+			return dark
+		}
+
+		/**
 		 * Wire event listeners on all token rows inside a container.
 		 */
 		function wireTokenRows(container) {
@@ -3057,8 +4210,14 @@
 					picker.addEventListener('input', function () {
 						var name = picker.dataset.token
 						var value = pickerValue(picker)
+						var alpha = container.querySelector(
+							tokenSelector('.nldesign-color-alpha', name),
+						)
+						if (alpha !== null && typeof TT.joinAlpha === 'function') {
+							value = TT.joinAlpha(picker.value, alpha.value)
+						}
 						var textField = container.querySelector(
-							'.nldesign-color-text[data-token="' + name + '"]',
+							tokenSelector('.nldesign-color-text', name),
 						)
 						if (textField !== null) {
 							textField.value = value
@@ -3075,15 +4234,19 @@
 						var name = field.dataset.token
 						var value = field.value.trim()
 						var picker = container.querySelector(
-							'.nldesign-color-picker[data-token="' + name + '"]',
+							tokenSelector('.nldesign-color-picker', name),
 						)
 						if (picker !== null) {
 							syncPicker(picker, value)
 						}
+						syncAlpha(container, name, value)
 						applyLivePreview(name, value)
 						markDirty(name, value, container)
+						updateResolvedReference(container, name, value)
 					})
 				})
+
+			wireTypedRows(container)
 
 			container
 				.querySelectorAll('.nldesign-text-input')
@@ -3093,6 +4256,7 @@
 						var value = field.value.trim()
 						applyLivePreview(name, value)
 						markDirty(name, value, container)
+						updateResolvedReference(container, name, value)
 					})
 				})
 
@@ -3117,7 +4281,7 @@
 								+ '"]',
 						)
 						var picker = container.querySelector(
-							'.nldesign-color-picker[data-token="' + name + '"]',
+							tokenSelector('.nldesign-color-picker', name),
 						)
 						if (textField !== null) {
 							textField.value = defaultVal
@@ -3125,6 +4289,7 @@
 						if (picker !== null) {
 							picker.value = normaliseColorForPicker(defaultVal)
 						}
+						paintSwatches(name, defaultVal)
 						var row = container.querySelector(
 							'[data-token-row="' + name + '"]',
 						)
@@ -3138,18 +4303,10 @@
 						}
 						// A saved value stays on the preview; with none, the
 						// preview falls back to what the theme itself declares.
-						if (
-							typeof state.custom === 'string'
-							&& state.custom !== ''
-						) {
-							previewTarget().style.setProperty(
-								name,
-								state.custom,
-								'important',
-							)
-						} else {
-							previewTarget().style.removeProperty(name)
-						}
+						writeLiveToken(
+							name,
+							typeof state.custom === 'string' ? state.custom : '',
+						)
 						schedulePreviewRepaint()
 						tokenEditorState[name].current = defaultVal
 						tokenEditorState[name].isDirty = false
@@ -3200,6 +4357,74 @@
 			return previewRoot !== null ? previewRoot : document.documentElement
 		}
 
+		/**
+		 * Whether a token belongs to the family Nextcloud derives from the
+		 * primary colour (`--color-primary`, `-element`, `-light`, `-hover`…).
+		 *
+		 * @param {string} name The custom property.
+		 * @return {boolean} True for a primary-family token.
+		 */
+		function isPrimaryFamily(name) {
+			return name.indexOf('--color-primary') === 0
+		}
+
+		/**
+		 * Write an unsaved value, or clear it, where an edit is shown.
+		 *
+		 * The editor's own tabs, chips, buttons and badges are drawn in the
+		 * brand primary, so an edit to that family is written on
+		 * #nldesign-settings as well: on the preview alone, the controls around
+		 * it kept the saved colour while everything inside showed the new one.
+		 * The settings section is as far as it reaches — the rest of the page
+		 * still wears only what has been saved.
+		 *
+		 * @param {string} name The custom property.
+		 * @param {string} value The value, or an empty string to clear it.
+		 * @return {void}
+		 */
+		function writeLiveToken(name, value) {
+			var targets = [previewTarget()]
+			if (settingsEl !== null && isPrimaryFamily(name) === true) {
+				targets.push(settingsEl)
+			}
+			targets.forEach(function (node) {
+				if (value.trim() === '') {
+					node.style.removeProperty(name)
+				} else {
+					node.style.setProperty(name, value, 'important')
+				}
+			})
+		}
+
+		/**
+		 * Drop every unsaved value written where an edit is shown.
+		 *
+		 * Called when the editor is rebuilt from the server: after an apply and
+		 * after an import. The rebuilt rows hold only what is saved, so a value
+		 * an edit wrote inline on the preview (or, for the primary family, on
+		 * the settings section) is now held by nothing, and being the nearer
+		 * declaration it would keep beating the theme for the rest of the page
+		 * session. The playground writes the same names on the preview from its
+		 * cloned rows, so this clears those too. The preview's own `--prev-*`
+		 * scale is not an edit and is left alone.
+		 *
+		 * @param {Array<string>} names The token names the editor can write.
+		 * @return {void}
+		 */
+		function clearLiveTokens(names) {
+			var targets = [previewTarget()]
+			if (settingsEl !== null) {
+				targets.push(settingsEl)
+			}
+			targets.forEach(function (node) {
+				names.forEach(function (name) {
+					node.style.removeProperty(name)
+				})
+			})
+			// The `--prev-*` scale was read off the cascade the edits were in.
+			schedulePreviewRepaint()
+		}
+
 		function applyLivePreview(name, value) {
 			// The custom property is written immediately, NOT deferred: this is
 			// what repaints the specimens in the preview, and the browser
@@ -3216,12 +4441,77 @@
 			//
 			// Inline `!important` outranks any author stylesheet, so the preview
 			// now wins over the stored value it is about to replace.
-			if (value.trim() === '') {
-				previewTarget().style.removeProperty(name)
-			} else {
-				previewTarget().style.setProperty(name, value, 'important')
-			}
+			writeLiveToken(name, value)
 			schedulePreviewRepaint()
+		}
+
+		/**
+		 * Say beside each page text colour when it falls under 4.5:1 on the
+		 * page background (WCAG 1.4.3), and that the saved file steps it to
+		 * 4.5:1 (OverridesCssBuilder::withReadableText). The note is tied to
+		 * the colour field with aria-describedby.
+		 *
+		 * @param {HTMLElement} container The editor.
+		 * @return {void}
+		 */
+		function paintContrastWarnings(container) {
+			if (typeof TT.textContrastShortfall !== 'function') {
+				return
+			}
+			var valueOf = function (token) {
+				var state = tokenEditorState[token]
+				return state ? state.current || state.resolved || '' : ''
+			}
+			var background = valueOf('--color-main-background')
+			TT.TEXT_CONTRAST_TOKENS.forEach(function (name) {
+				var row = container.querySelector('[data-token-row="' + name + '"]')
+				if (row === null) {
+					return
+				}
+				var id = 'nldesign-contrast-' + name.replace(/^-+/, '')
+				var note = row.querySelector('#' + id)
+				var field = row.querySelector('.nldesign-color-text')
+				var ratio = TT.textContrastShortfall(name, valueOf(name), background)
+				if (ratio === null) {
+					if (note !== null) {
+						note.remove()
+					}
+					if (field !== null) {
+						var rest = (field.getAttribute('aria-describedby') || '')
+							.split(' ')
+							.filter(function (ref) {
+								return ref !== '' && ref !== id
+							})
+						if (rest.length > 0) {
+							field.setAttribute('aria-describedby', rest.join(' '))
+						} else {
+							field.removeAttribute('aria-describedby')
+						}
+					}
+					return
+				}
+				if (note === null) {
+					note = document.createElement('p')
+					note.id = id
+					note.className = 'nldesign-token-contrast-warning'
+					note.setAttribute('role', 'status')
+					row.appendChild(note)
+				}
+				note.textContent = t(
+					'thematiq',
+					'Contrast {ratio}:1 on the page background, under 4.5:1. Saved one step darker so text stays readable.',
+					{ ratio: ratio.toFixed(2) },
+				)
+				if (field !== null) {
+					var refs = (field.getAttribute('aria-describedby') || '')
+						.split(' ')
+						.filter(Boolean)
+					if (refs.indexOf(id) === -1) {
+						refs.push(id)
+						field.setAttribute('aria-describedby', refs.join(' '))
+					}
+				}
+			})
 		}
 
 		function markDirty(name, value, container) {
@@ -3235,6 +4525,8 @@
 			}
 			tokenEditorState[name].current = value
 			tokenEditorState[name].isDirty = true
+			paintSwatches(name, value)
+			paintContrastWarnings(container)
 
 			var row = container.querySelector('[data-token-row="' + name + '"]')
 			var label =
@@ -3404,20 +4696,6 @@
 		}
 
 		/**
-		 * The markup both dialogs share for the "do not ask again" row.
-		 *
-		 * @return {string} The row's HTML.
-		 */
-		function dontAskAgainRow() {
-			return (
-				'<label class="nldesign-dialog-dontask-row">'
-				+ '<input type="checkbox" class="nldesign-dialog-dontask">'
-				+ escapeHtml(t('thematiq', 'Do not ask again'))
-				+ '</label>'
-			)
-		}
-
-		/**
 		 * Ask before saving, and run `proceed` with the chosen route.
 		 *
 		 * `proceed` is called with `'new-set'` to keep the edits as a token set
@@ -3457,147 +4735,8 @@
 		 * @return {void}
 		 */
 		function openStockSaveDialog(proceed) {
-			var html =
-				'<div class="nldesign-dialog-overlay" id="nldesign-save-dialog-overlay">'
-				+ '<div class="nldesign-dialog">'
-				+ '<h3>'
-				+ escapeHtml(t('thematiq', 'Keep these changes as a new theme?'))
-				+ '</h3>'
-				+ '<p class="settings-hint">'
-				+ escapeHtml(
-					t(
-						'thematiq',
-						'You are working on the stock Nextcloud theme. Save the changes as a token set of their own, or write them over the Nextcloud theme itself. Writing over it changes Nextcloud for everyone; "Reset theme to Nextcloud" brings the original back.',
-					),
-				)
-				+ '</p>'
-				+ '<label class="nldesign-dialog-field">'
-				+ escapeHtml(t('thematiq', 'Name for the new theme'))
-				+ '<input type="text" id="nldesign-save-newset-name" '
-				+ 'placeholder="'
-				+ escapeHtml(t('thematiq', 'My organisation'))
-				+ '">'
-				+ '</label>'
-				// Where the server's refusal lands. In the dialog, beside the
-				// field that caused it, because the one thing an admin needs
-				// after "that name is taken" is the name still being there to
-				// edit. A toast over a closed dialog loses the whole export.
-				+ '<p class="nldesign-dialog-error" id="nldesign-save-newset-error"'
-				+ ' role="alert" hidden></p>'
-				+ dontAskAgainRow()
-				+ '<div class="nldesign-dialog-actions">'
-				+ '<button class="nldesign-dialog-cancel">'
-				+ escapeHtml(t('thematiq', 'Cancel'))
-				+ '</button>'
-				+ '<button class="nldesign-dialog-overwrite">'
-				+ escapeHtml(t('thematiq', 'No, change the Nextcloud theme'))
-				+ '</button>'
-				+ '<button class="nldesign-dialog-confirm nldesign-btn--primary">'
-				+ escapeHtml(t('thematiq', 'Yes, save as a new theme'))
-				+ '</button>'
-				+ '</div>'
-				+ '</div>'
-				+ '</div>'
-
-			document.body.insertAdjacentHTML('beforeend', html)
-			var overlay = document.getElementById('nldesign-save-dialog-overlay')
-
-			function close() {
-				overlay.remove()
-			}
-
-			makeDialogAccessible(overlay, close)
-			wireDoNotAskAgain(overlay, 'stock')
-
-			overlay
-				.querySelector('.nldesign-dialog-cancel')
-				.addEventListener('click', close)
-			overlay
-				.querySelector('.nldesign-dialog-overwrite')
-				.addEventListener('click', function () {
-					close()
-					proceed('overrides')
-				})
-			overlay
-				.querySelector('.nldesign-dialog-confirm')
-				.addEventListener('click', function () {
-					var nameEl = document.getElementById('nldesign-save-newset-name')
-					if (nameEl === null) {
-						return
-					}
-
-					var name = nameEl.value.trim()
-					if (name === '') {
-						// Refused here rather than at the server, because the
-						// name is the one thing this dialog exists to collect,
-						// and a round trip to be told so loses what was typed.
-						showError(t('thematiq', 'Give the new theme a name.'))
-						return
-					}
-
-					// The dialog STAYS OPEN across the request and closes only
-					// once the set exists. A name collision is the expected
-					// failure here — the server answers 409 with the name it
-					// already has — and the admin's next move is to change one
-					// word and try again, which is only possible if the dialog
-					// and everything typed into it are still on screen.
-					busy(true)
-					showError('')
-					proceed('new-set', name, {
-						done: function () {
-							busy(false)
-							close()
-						},
-						fail: function (message) {
-							busy(false)
-							showError(message)
-						},
-					})
-				})
-
-			/**
-			 * Show, or clear, the server's refusal inside the dialog.
-			 *
-			 * @param {string} message The message, or '' to clear it.
-			 *
-			 * @return {void}
-			 */
-			function showError(message) {
-				var errorEl = document.getElementById('nldesign-save-newset-error')
-				var nameEl = document.getElementById('nldesign-save-newset-name')
-				if (errorEl === null) {
-					return
-				}
-
-				errorEl.textContent = message
-				errorEl.hidden = message === ''
-				if (nameEl === null) {
-					return
-				}
-
-				if (message === '') {
-					nameEl.removeAttribute('aria-invalid')
-					return
-				}
-
-				nameEl.setAttribute('aria-invalid', 'true')
-				nameEl.focus()
-				nameEl.select()
-			}
-
-			/**
-			 * Lock the dialog's controls while the set is being created.
-			 *
-			 * @param {boolean} on Whether a request is in flight.
-			 *
-			 * @return {void}
-			 */
-			function busy(on) {
-				overlay
-					.querySelectorAll('button, input')
-					.forEach(function (control) {
-						control.disabled = on
-					})
+			if (window.ThematiqNewThemeDialog !== undefined) {
+				window.ThematiqNewThemeDialog.open({ proceed: proceed })
 			}
 		}
 
@@ -3616,51 +4755,35 @@
 					: tokenSetSelect !== null
 						? tokenSetSelect.value
 						: ''
-
-			var html =
-				'<div class="nldesign-dialog-overlay" id="nldesign-save-dialog-overlay">'
-				+ '<div class="nldesign-dialog nldesign-dialog--small">'
-				+ '<h3>'
-				+ escapeHtml(t('thematiq', 'Save these overrides?'))
-				+ '</h3>'
-				+ '<p class="settings-hint">'
-				+ escapeHtml(
-					t('thematiq', 'They are applied on top of {set}.', {
-						set: setName,
-					}),
-				)
-				+ '</p>'
-				+ dontAskAgainRow()
-				+ '<div class="nldesign-dialog-actions">'
-				+ '<button class="nldesign-dialog-cancel">'
-				+ escapeHtml(t('thematiq', 'Cancel'))
-				+ '</button>'
-				+ '<button class="nldesign-dialog-confirm nldesign-btn--primary">'
-				+ escapeHtml(t('thematiq', 'Save overrides'))
-				+ '</button>'
-				+ '</div>'
-				+ '</div>'
-				+ '</div>'
-
-			document.body.insertAdjacentHTML('beforeend', html)
-			var overlay = document.getElementById('nldesign-save-dialog-overlay')
-
-			function close() {
-				overlay.remove()
+			if (window.ThematiqSaveOverridesDialog === undefined) {
+				return
 			}
 
-			makeDialogAccessible(overlay, close)
-			wireDoNotAskAgain(overlay, 'theme')
-
-			overlay
-				.querySelector('.nldesign-dialog-cancel')
-				.addEventListener('click', close)
-			overlay
-				.querySelector('.nldesign-dialog-confirm')
-				.addEventListener('click', function () {
-					close()
-					proceed('overrides')
+			var changes = Object.keys(tokenEditorState)
+				.filter(function (name) {
+					return tokenEditorState[name].isDirty === true
 				})
+				.map(function (name) {
+					var state = tokenEditorState[name]
+					var meta = tokenRegistry[name] || tokenInternal[name] || {}
+					return {
+						name: name,
+						label: meta.label || name,
+						was:
+							state.saved !== undefined ? state.saved : state.resolved,
+						becomes: state.current,
+					}
+				})
+			var dialog = window.ThematiqSaveOverridesDialog.open({
+				setName: setName,
+				changes: changes,
+				onConfirm: function () {
+					proceed('overrides')
+				},
+			})
+			if (dialog !== null) {
+				wireDoNotAskAgain(dialog.el, 'theme')
+			}
 		}
 
 		/**
@@ -3724,7 +4847,7 @@
 			// design system the page was wearing when it was serialised, not
 			// whatever the dropdown says by the time the response lands.
 			var designSystem = currentDesignSystemId()
-
+			var edits = collectSavedAndDirtyOverrides()
 			var result = playground.exportCss(
 				playground.liveTokens(
 					loadInitialState('playgroundExportTokens', {}),
@@ -3732,25 +4855,17 @@
 						return readVar(n, fallback)
 					},
 				),
-				collectSavedAndDirtyOverrides(),
+				edits,
 				loadInitialState('playgroundTokenSources', {}),
+				// Marked in the file too, so the stored theme, downloaded from
+				// the custom set list and uploaded again, comes back the same.
+				designSystem,
 			)
-
 			// An override the exporter could not express is a value the admin
 			// set, saw applied, and would not find in the theme they just saved.
-			// The download path has always said so; this one used to drop them
-			// without a word, which is how a header colour went missing between
-			// the editor and the file.
-			if (result.unexpressed.length > 0) {
-				notify(
-					t(
-						'thematiq',
-						'These values could not be written into a theme and are kept as overrides instead: {names}',
-						{ names: result.unexpressed.join(', ') },
-					),
-				)
-			}
-
+			// It is kept as an override of the new theme once that exists
+			// (authoring-save-edits-as-a-new-theme), and the admin is told which.
+			var leftovers = leftoverOverrides(result.unexpressed, edits)
 			fetch(OC.generateUrl('/apps/thematiq/settings/tokensets/upload'), {
 				method: 'POST',
 				headers: {
@@ -3816,10 +4931,89 @@
 					report.done()
 					applyCreatedTokenSet(result.data.id, name, designSystem)
 					rememberCapturedTheming(result.data.id, result.data.theming)
+					keepLeftoversOn(result.data.id, leftovers)
 				})
 				.catch(function (err) {
 					console.error('Error creating the token set:', err)
 					report.fail(t('thematiq', 'The new theme could not be created.'))
+				})
+		}
+
+		/**
+		 * The edits the exporter could not write into a token set, with their
+		 * values: the overrides a new theme keeps beside its set.
+		 *
+		 * @param {Array<string>} names The names the exporter left out.
+		 * @param {Object<string,string>} edits The saved and unsaved edits.
+		 * @return {Object<string,string>} Name => value, for the names that have one.
+		 * @spec openspec/specs/custom-token-sets/spec.md#requirement-an-admin-shall-be-able-to-save-edits-as-a-new-theme
+		 */
+		function leftoverOverrides(names, edits) {
+			var leftovers = {}
+			;(names || []).forEach(function (name) {
+				if (typeof edits[name] === 'string' && edits[name] !== '') {
+					leftovers[name] = edits[name]
+				}
+			})
+			return leftovers
+		}
+
+		/**
+		 * Save the values a token set cannot hold as overrides of the new
+		 * theme, and list them to the admin; when there is no theme to keep
+		 * them on, or the save fails, say which values were not kept.
+		 *
+		 * @param {string} id The new token set id.
+		 * @param {Object<string,string>} leftovers Name => value.
+		 * @return {void}
+		 * @spec openspec/specs/custom-token-sets/spec.md#requirement-an-admin-shall-be-able-to-save-edits-as-a-new-theme
+		 */
+		function keepLeftoversOn(id, leftovers) {
+			var names = Object.keys(leftovers).join(', ')
+			if (names === '') {
+				return
+			}
+			var notKept = function () {
+				notify(
+					t(
+						'thematiq',
+						'These values could not be written into the new theme and were not saved: {names}',
+						{ names: names },
+					),
+				)
+			}
+			if (typeof id !== 'string' || id === '') {
+				notKept()
+				return
+			}
+
+			fetch(OC.generateUrl('/apps/thematiq/settings/overrides'), {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
+					requesttoken: OC.requestToken,
+				},
+				body: JSON.stringify({ overrides: leftovers, tokenSet: id }),
+			})
+				.then(function (r) {
+					return r.json()
+				})
+				.then(function (data) {
+					if (data.status !== 'ok') {
+						notKept()
+						return
+					}
+					notify(
+						t(
+							'thematiq',
+							'These values could not be written into a theme and are kept as overrides instead: {names}',
+							{ names: names },
+						),
+					)
+				})
+				.catch(function (err) {
+					console.error('Error keeping the leftover values:', err)
+					notKept()
 				})
 		}
 
@@ -4022,6 +5216,76 @@
 			})
 		}
 
+		/**
+		 * The refusal of a save in the administrator's language: each token by its label,
+		 * with why its value does not fit. The server names the reason in English.
+		 *
+		 * @param {Object<string,string>} rejected Token => the server's reason.
+		 * @return {string} The message.
+		 */
+		function rejectedMessage(rejected) {
+			var reasons = {
+				'not an editable token': t(
+					'thematiq',
+					'the editor cannot set this token',
+				),
+				'not an allowed value': t('thematiq', 'this value is not allowed'),
+				'not a valid color value': t('thematiq', 'this is not a colour'),
+				'not a valid rgb value': t('thematiq', 'this is not a colour'),
+				'not a valid duration value': t(
+					'thematiq',
+					'use a number with ms or s, up to 5 seconds',
+				),
+				'not a valid easing value': t(
+					'thematiq',
+					'use an easing keyword or a curve with both x values from 0 to 1',
+				),
+				'no dark value for this token': t(
+					'thematiq',
+					'this token has no dark value',
+				),
+			}
+			var parts = Object.keys(rejected).map(function (name) {
+				var reason = String(rejected[name])
+				var dark = reason.indexOf('dark value: ') === 0
+				var key = dark ? reason.slice('dark value: '.length) : reason
+				var text = reasons[key] || reason
+				var meta = tokenMeta(name) || {}
+				var label = meta.label ? meta.label + ' (' + name + ')' : name
+				return dark
+					? t('thematiq', '{label}, dark value: {reason}', {
+							label: label,
+							reason: text,
+						})
+					: t('thematiq', '{label}: {reason}', {
+							label: label,
+							reason: text,
+						})
+			})
+			return t('thematiq', 'Nothing was saved. {problems}.', {
+				problems: parts.join('; '),
+			})
+		}
+
+		/**
+		 * The POST body of a save; `darkOverrides` only when there are any.
+		 *
+		 * @param {Object<string,string>} overrides The light values.
+		 * @return {object} The body.
+		 */
+		function overridesPayload(overrides) {
+			var dark = collectDarkOverrides(overrides)
+			var body = {
+				overrides: overrides,
+				tokenSet: editedTokenSetId(),
+				captureTheming: true,
+			}
+			if (Object.keys(dark).length > 0) {
+				body.darkOverrides = dark
+			}
+			return body
+		}
+
 		function writeOverrides() {
 			var overrides = collectOverridesToWrite()
 
@@ -4039,11 +5303,7 @@
 				// `captureTheming`: the theme also keeps Nextcloud's own branding
 				// as it is now (colours, background, logos, favicon), so applying
 				// it later puts that back. The server skips the stock set.
-				body: JSON.stringify({
-					overrides: overrides,
-					tokenSet: editedTokenSetId(),
-					captureTheming: true,
-				}),
+				body: JSON.stringify(overridesPayload(overrides)),
 			})
 				.then(function (r) {
 					return r.json()
@@ -4076,6 +5336,8 @@
 						refreshCustomOverridesLink()
 						updateSaveStatus()
 						notify(t('thematiq', 'Token overrides saved.'))
+					} else if (data.rejected && typeof data.rejected === 'object') {
+						notify(rejectedMessage(data.rejected))
 					} else {
 						notify(
 							t('thematiq', 'Failed to save overrides:')
@@ -4092,13 +5354,245 @@
 				})
 		}
 
+		/**
+		 * Download a file from a CSRF-protected endpoint.
+		 *
+		 * Fetched with the request token rather than followed as a link: a
+		 * plain link or `window.location` carries no token, so Nextcloud
+		 * refused it with 412 and the browser reported the download as failed
+		 * ("site not available").
+		 *
+		 * @param {string} url          The endpoint.
+		 * @param {string} fallbackName The file name when the response names none.
+		 * @param {string} failure      What to tell the admin when it fails.
+		 *
+		 * @return {void}
+		 */
+		function downloadWithToken(url, fallbackName, failure) {
+			var name = fallbackName
+			fetch(url, {
+				headers: { requesttoken: OC.requestToken },
+			})
+				.then(function (r) {
+					if (r.ok === false) {
+						throw new Error('download failed: ' + r.status)
+					}
+					var disposition = r.headers
+						? r.headers.get('Content-Disposition') || ''
+						: ''
+					var match = /filename="?([^";]+)"?/.exec(disposition)
+					if (match !== null) {
+						name = match[1]
+					}
+					return r.blob()
+				})
+				.then(function (blob) {
+					var objectUrl = URL.createObjectURL(blob)
+					var a = document.createElement('a')
+					a.href = objectUrl
+					a.download = name
+					document.body.appendChild(a)
+					a.click()
+					document.body.removeChild(a)
+					// Not in the same tick: some browsers abort a blob download
+					// whose URL is revoked straight after the click.
+					window.setTimeout(function () {
+						URL.revokeObjectURL(objectUrl)
+					}, 60000)
+				})
+				.catch(function (err) {
+					console.error('Error downloading ' + url + ':', err)
+					notify(failure)
+				})
+		}
+
+		/**
+		 * The display name of the set the editor works on.
+		 *
+		 * @return {string} Its name, or its id when the page has no name for it.
+		 */
+		function editedTokenSetName() {
+			var id = editedTokenSetId()
+			var ts = tokenSetsData[id]
+			return ts && ts.name ? ts.name : id
+		}
+
+		/**
+		 * Say what an overrides action does before it is taken, in the admin
+		 * dialog frame under "Components and tokens".
+		 *
+		 * @param {string}        id           The dialog's element id.
+		 * @param {string}        title        The dialog heading.
+		 * @param {Array<Node>}   body         What the action does.
+		 * @param {string}        confirmLabel The label of the button that goes ahead.
+		 * @param {Function}      proceed      Called when the admin confirms.
+		 * @param {string}        [confirmIcon] The board's icon on that button (MDI path).
+		 *
+		 * @return {void}
+		 */
+		function confirmOverridesAction(id, title, body, confirmLabel, proceed, confirmIcon) {
+			var frame = window.ThematiqAdminDialog
+			if (frame === undefined) {
+				return
+			}
+			frame.open({
+				id: id,
+				width: 560,
+				eyebrow: t('thematiq', 'Components and tokens'),
+				title: title,
+				body: body,
+				actions: [
+					{
+						label: t('thematiq', 'Cancel'),
+						cancel: true,
+						className: 'nldesign-dialog-cancel',
+					},
+					{
+						label: confirmLabel,
+						variant: 'primary',
+						icon: confirmIcon,
+						className: 'nldesign-dialog-confirm',
+						onClick: function (dialog) {
+							dialog.close()
+							proceed()
+						},
+					},
+				],
+			})
+		}
+
+		function confirmExportOverrides() {
+			var h = window.ThematiqAdminDialog.h
+			confirmOverridesAction(
+				'nldesign-export-overrides-overlay',
+				t(
+					'thematiq',
+					'Download the overrides of {name}?',
+					{ name: editedTokenSetName() },
+					undefined,
+					{ escape: false },
+				),
+				[
+					h('p', {
+						class: 'thematiq-admin-dialog__lead',
+						text: t(
+							'thematiq',
+							'This downloads only the values saved for this theme on top of its token set, as custom-overrides.css. Unsaved changes are not in it.',
+						),
+					}),
+					h('p', {
+						class: 'thematiq-admin-dialog__note',
+						text: t(
+							'thematiq',
+							'It is not a complete theme. Use Export as token set to hand the whole theme on, or the configuration bundle to move the complete configuration.',
+						),
+					}),
+				],
+				t('thematiq', 'Download'),
+				exportOverrides,
+			)
+		}
+
+		function confirmImportOverrides() {
+			var frame = window.ThematiqAdminDialog
+			var h = frame.h
+			var chooseFile = function () {
+				document.getElementById('nldesign-import-input').click()
+			}
+			confirmOverridesAction(
+				'nldesign-import-overrides-overlay',
+				t(
+					'thematiq',
+					'Upload overrides into {name}?',
+					{ name: editedTokenSetName() },
+					undefined,
+					{ escape: false },
+				),
+				[
+					h('p', {
+						class: 'thematiq-admin-dialog__lead',
+						text: t(
+							'thematiq',
+							'The values in the file immediately replace every saved value of this theme. Values the editor does not know are skipped, and changes not yet saved are lost.',
+						),
+					}),
+					h('div', { class: 'thematiq-admin-dialog__file' }, [
+						h('span', {
+							class: 'thematiq-admin-dialog__file-label',
+							text: t('thematiq', 'File'),
+						}),
+						h('div', { class: 'thematiq-admin-dialog__file-row' }, [
+							h('button', {
+								type: 'button',
+								class: 'thematiq-admin-dialog__button thematiq-admin-dialog__button--secondary',
+								'data-thematiq-icon': 'file',
+								text: t('thematiq', 'Choose file'),
+								on: { click: chooseFile },
+							}),
+							h('span', {
+								class: 'thematiq-admin-dialog__hint',
+								text: t(
+									'thematiq',
+									'custom-overrides.css, CSS only',
+								),
+							}),
+						]),
+					]),
+					frame.notice(
+						t(
+							'thematiq',
+							'After the upload you see how many tokens were imported and how many were skipped because they were not recognised.',
+						),
+						'neutral',
+					),
+					h('p', { class: 'thematiq-admin-dialog__aside' }, [
+						t(
+							'thematiq',
+							'Want to add a whole theme as a new token set? Then use',
+						) + ' ',
+						h('a', {
+							href: '#own-sets',
+							text: t('thematiq', 'Own token sets'),
+						}),
+						'.',
+					]),
+				],
+				t('thematiq', 'Choose and upload file'),
+				chooseFile,
+				// The board's upload icon (TqUploadOverrides).
+				'M9,10V16H15V10H19L12,3L5,10H9M12,5.8L14.2,8H13V14H11V8H9.8L12,5.8M19,18H5V20H19V18Z',
+			)
+		}
+
+		/**
+		 * Run a panel block's loader now when the block is on screen, else once its
+		 * panel opens: a closed panel asks the server for nothing (PERF-HANDOFF
+		 * thematiq Theming settings). Without js/lib/whenShown.js it runs at once.
+		 *
+		 * @spec openspec/specs/admin-settings/spec.md
+		 * @param {string} id The id of the element the loader fills.
+		 * @param {Function} run The loader.
+		 * @return {void}
+		 */
+		function whenPanelShown(id, run) {
+			if (typeof window.ThematiqWhenShown !== 'function') {
+				run()
+				return
+			}
+			window.ThematiqWhenShown(document.getElementById(id), run)
+		}
+
+		/**
+		 * Download the saved overrides of the edited set.
+		 *
+		 * @return {void}
+		 */
 		function exportOverrides() {
-			var a = document.createElement('a')
-			a.href = overridesUrl('/export', editedTokenSetId())
-			a.download = 'custom-overrides.css'
-			document.body.appendChild(a)
-			a.click()
-			document.body.removeChild(a)
+			downloadWithToken(
+				overridesUrl('/export', editedTokenSetId()),
+				'custom-overrides.css',
+				t('thematiq', 'The overrides could not be downloaded.'),
+			)
 		}
 
 		function importOverrides(file) {
@@ -4118,7 +5612,7 @@
 					if (data.status === 'ok') {
 						if (resultEl !== null) {
 							resultEl.textContent = t(
-								'nldesign',
+								'thematiq',
 								'{imported} tokens imported, {skipped} tokens skipped (not recognized)',
 							)
 								.replace('{imported}', data.imported)
@@ -4172,18 +5666,64 @@
 				return null
 			})
 
-			Promise.all([preview, theming])
+			// What the admin saved for the set outranks its file on the page, so
+			// the comparison is made against the set as saved. Against the file
+			// alone, every switch back to a set pinned the file's values over
+			// the ones saved for it.
+			var saved =
+				newTokenSetId === STOCK_TOKEN_SET
+					? Promise.resolve({})
+					: fetch(overridesUrl('', newTokenSetId), {
+							headers: { requesttoken: OC.requestToken },
+						})
+							.then(function (r) {
+								return r.json()
+							})
+							.then(function (existing) {
+								return existing.overrides || {}
+							})
+							.catch(function () {
+								return {}
+							})
+
+			Promise.all([preview, theming, saved])
 				.then(function (results) {
 					var data = results[0]
-					var themingPlan = computeThemingPlan(
+					// While Nextcloud's theme follows the set the server applies it
+					// with the switch, so the dialog carries no sync section (REQ-TQFS-013).
+					var followsSwitch = document.getElementById(
+						'thematiq-core-theming-follows',
+					)
+					var themingPlan = window.NldesignThemingPlan.computeThemingPlan(
 						tokenSetsData[newTokenSetId],
-						results[1],
+						followsSwitch !== null && followsSwitch.checked === true
+							? null
+							: results[1],
+						t,
 					)
 					if (data.error !== undefined) {
 						saveTokenSet(newTokenSetId, publishMode)
 						return
 					}
-					var newValues = data.resolved || {}
+					var newValues = Object.assign({}, data.resolved || {})
+					Object.keys(results[2]).forEach(function (name) {
+						if (newValues[name] !== undefined) {
+							newValues[name] = results[2][name]
+						}
+					})
+					// A set that carries a primary colour brings it through the
+					// theming sync, and Nextcloud derives the whole primary family
+					// from it. Pinned here as well, the family outranked Nextcloud
+					// with `!important`, so a primary chosen in Nextcloud's own
+					// theming never reached anything painted from it.
+					var setTheming = (tokenSetsData[newTokenSetId] || {}).theming
+					if (setTheming && setTheming.primary_color) {
+						Object.keys(newValues).forEach(function (name) {
+							if (isPrimaryFamily(name) === true) {
+								delete newValues[name]
+							}
+						})
+					}
 					var rootStyle = getComputedStyle(document.documentElement)
 					var changes = []
 					Object.keys(newValues).forEach(function (name) {
@@ -4228,138 +5768,217 @@
 				existing.remove()
 			}
 
-			var rowsHtml = ''
-			changes.forEach(function (change) {
-				var meta = tokenRegistry[change.name] || {
-					label: change.name,
-					type: 'text',
-				}
-				var isColor = meta.type === 'color'
-				var currentDisp = isColor
-					? '<span class="nldesign-apply-swatch" style="background:'
-						+ escapeHtml(change.current)
-						+ '"></span>'
-						+ escapeHtml(change.current)
-					: escapeHtml(change.current)
-				var newDisp = isColor
-					? '<span class="nldesign-apply-swatch" style="background:'
-						+ escapeHtml(change.newVal)
-						+ '"></span>'
-						+ escapeHtml(change.newVal)
-					: escapeHtml(change.newVal)
-				rowsHtml +=
-					'<tr>'
-					+ '<td><input type="checkbox" class="nldesign-apply-check" data-token="'
-					+ escapeHtml(change.name)
-					+ '" checked></td>'
-					+ '<td><span title="'
-					+ escapeHtml(change.name)
-					+ '">'
-					+ escapeHtml(meta.label)
-					+ '</span></td>'
-					+ '<td>'
-					+ currentDisp
-					+ '</td>'
-					+ '<td>'
-					+ newDisp
-					+ '</td>'
-					+ '</tr>'
-			})
+			var frame = window.ThematiqAdminDialog
+			if (frame === undefined) {
+				saveTokenSet(newTokenSetId, publishMode)
+				return
+			}
+			var h = frame.h
+			var setName =
+				tokenSetsData[newTokenSetId] !== undefined
+					? tokenSetsData[newTokenSetId].name || newTokenSetId
+					: newTokenSetId
 
-			var html =
-				'<div id="nldesign-apply-dialog-overlay" class="nldesign-dialog-overlay">'
-				+ '<div class="nldesign-dialog">'
-				+ '<h3>'
-				+ escapeHtml(
-					t('thematiq', 'Apply token set: {name}').replace(
-						'{name}',
-						newTokenSetId,
+			var warnings = h(
+				'div',
+				{ class: 'thematiq-apply-warnings' },
+				buildApplyNotices(frame, newTokenSetId, setName),
+			)
+			var restHtml = document.createElement('div')
+			window.NldesignMarkupRender.render(
+				restHtml,
+				buildFontWarningHtml(newTokenSetId)
+					// A set other than the running switch's would be put back within
+					// five minutes; say so before it is applied.
+					+ (runningSwitch !== null
+					&& runningSwitch.tokenSet !== newTokenSetId
+						? '<p class="settings-hint nldesign-apply-switch-warning">'
+							+ escapeHtml(runningSwitchText())
+							+ '</p>'
+						: ''),
+			)
+			while (restHtml.firstChild !== null) {
+				warnings.appendChild(restHtml.firstChild)
+			}
+
+			var chosen = h('span', { class: 'thematiq-admin-dialog__count' })
+			var tokensTable = null
+			var body = [
+				h('p', {
+					class: 'thematiq-admin-dialog__lead',
+					text: t(
+						'thematiq',
+						'These values change. Tick which ones you take into your own overrides; what stays unticked keeps its current value. The page gets the new house style at once, without reloading.',
 					),
-				)
-				+ '</h3>'
-				+ buildTokenSetWarningsHtml(newTokenSetId)
-				+ '<p class="settings-hint">'
-				+ escapeHtml(
-					t(
-						'nldesign',
-						'These values would change. check which ones to apply to your custom overrides.',
+				}),
+				warnings.childNodes.length > 0 ? warnings : null,
+				h('div', { class: 'thematiq-admin-dialog__toggles' }, [
+					h('button', {
+						type: 'button',
+						id: 'nldesign-apply-select-all',
+						class: 'thematiq-admin-dialog__toggle',
+						text: t('thematiq', 'Select all'),
+					}),
+					h('button', {
+						type: 'button',
+						id: 'nldesign-apply-deselect-all',
+						class: 'thematiq-admin-dialog__toggle',
+						text: t('thematiq', 'Select none'),
+					}),
+					chosen,
+				]),
+				(tokensTable = frame.table(
+					[
+						t('thematiq', 'Take over'),
+						t('thematiq', 'Token'),
+						t('thematiq', 'Current'),
+						t('thematiq', 'New'),
+					],
+					changes.map(function (change) {
+						var meta = tokenRegistry[change.name] || { type: 'text' }
+						var colour = meta.type === 'color'
+						return [
+							h('input', {
+								type: 'checkbox',
+								class: 'nldesign-apply-check',
+								'data-token': change.name,
+								checked: true,
+								'aria-label': t('thematiq', 'Take over {token}', {
+									token: change.name,
+								}),
+							}),
+							h('code', {
+								text: change.name,
+								title: meta.label || change.name,
+							}),
+							frame.value(change.current, {
+								colour: colour,
+								large: true,
+							}),
+							frame.value(change.newVal, {
+								colour: colour,
+								large: true,
+							}),
+						]
+					}),
+				)),
+			]
+			tokensTable.classList.add('thematiq-apply-tokens')
+			makeApplyTableSortable(frame, tokensTable)
+			// Core theming as a section of this dialog, ticked by default, so
+			// there is one confirm and not a second dialog afterwards.
+			if (plan.mode !== 'none') {
+				body.push(
+					h('h3', {
+						class: 'thematiq-admin-dialog__subtitle',
+						text: t('thematiq', 'Nextcloud theme'),
+					}),
+					frame.table(
+						[
+							t('thematiq', 'Setting'),
+							t('thematiq', 'Current'),
+							t('thematiq', 'Proposed'),
+						],
+						plan.diffs.map(function (diff) {
+							var colour = diff.kind === 'color'
+							return [
+								diff.label,
+								frame.value(diff.current, {
+									colour: colour,
+									large: true,
+								}),
+								frame.value(diff.proposed, {
+									colour: colour,
+									large: true,
+									note: diff.proposedNote,
+								}),
+							]
+						}),
 					),
-				)
-				+ '</p>'
-				+ '<div style="margin-bottom:8px">'
-				+ '<button class="nldesign-apply-dialog-toggle" id="nldesign-apply-select-all">'
-				+ escapeHtml(t('thematiq', 'Select all'))
-				+ '</button>'
-				+ ' / '
-				+ '<button class="nldesign-apply-dialog-toggle" id="nldesign-apply-deselect-all">'
-				+ escapeHtml(t('thematiq', 'Deselect all'))
-				+ '</button>'
-				+ '</div>'
-				+ '<table class="nldesign-apply-dialog-table"><thead><tr>'
-				+ '<th></th>'
-				+ '<th>'
-				+ escapeHtml(t('thematiq', 'Token'))
-				+ '</th>'
-				+ '<th>'
-				+ escapeHtml(t('thematiq', 'Current'))
-				+ '</th>'
-				+ '<th>'
-				+ escapeHtml(t('thematiq', 'New'))
-				+ '</th>'
-				+ '</tr></thead><tbody>'
-				+ rowsHtml
-				+ '</tbody></table>'
-				// Core theming as a SECTION of this dialog, checked by default,
-				// so there is one confirm — not a second modal afterwards.
-				+ (plan.mode !== 'none'
-					? '<div class="nldesign-apply-theming" id="nldesign-apply-theming">'
-						+ '<label class="nldesign-apply-theming__label">'
-						+ '<input type="checkbox" id="nldesign-apply-theming-check" checked> '
-						+ escapeHtml(
-							plan.mode === 'reset'
-								? t(
+					h(
+						'label',
+						{
+							class: 'thematiq-admin-dialog__check',
+							id: 'nldesign-apply-theming',
+						},
+						[
+							h('input', {
+								type: 'checkbox',
+								id: 'nldesign-apply-theming-check',
+								checked: true,
+							}),
+							h('span', {}, [
+								plan.mode === 'reset'
+									? t(
+											'thematiq',
+											'Also reset the Nextcloud theme to the default',
+										)
+									: t(
+											'thematiq',
+											'Also update the Nextcloud theme',
+										),
+								h('span', {
+									class: 'thematiq-admin-dialog__check-hint',
+									text: t(
 										'thematiq',
-										'Also reset Nextcloud theming to its defaults (login page, e-mails, mobile apps)',
-									)
-								: t(
-										'thematiq',
-										'Also update Nextcloud theming (login page, e-mails, mobile apps)',
+										'Sign-in page, emails and the apps on phone and computer.',
 									),
-						)
-						+ '</label>'
-						+ '<table class="nldesign-dialog-table"><thead><tr><th>'
-						+ escapeHtml(t('thematiq', 'Setting'))
-						+ '</th><th>'
-						+ escapeHtml(t('thematiq', 'Current'))
-						+ '</th><th>'
-						+ escapeHtml(t('thematiq', 'Proposed'))
-						+ '</th></tr></thead><tbody>'
-						+ themingRowsHtml(plan.diffs)
-						+ '</tbody></table>'
-						+ '</div>'
-					: '')
-				+ '<div class="nldesign-dialog-actions">'
-				+ '<button class="nldesign-dialog-cancel">'
-				+ escapeHtml(t('thematiq', 'Cancel'))
-				+ '</button>'
-				+ '<button class="nldesign-dialog-confirm">'
-				+ escapeHtml(t('thematiq', 'Apply selected'))
-				+ '</button>'
-				+ '</div>'
-				+ '</div>'
-				+ '</div>'
+								}),
+							]),
+						],
+					),
+				)
+			}
 
-			document.body.insertAdjacentHTML('beforeend', html)
-			var overlay = document.getElementById('nldesign-apply-dialog-overlay')
-
-			makeDialogAccessible(overlay, function () {
-				cancelDialog()
+			var dialog = frame.open({
+				id: 'nldesign-apply-dialog-overlay',
+				width: 720,
+				opener: tokenSetSelect,
+				eyebrow: t('thematiq', 'Active token set'),
+				title: t('thematiq', 'Apply token set: {name}', { name: setName }),
+				body: body,
+				onDismiss: function () {
+					cancelDialog()
+				},
+				actions: [
+					{
+						label: t('thematiq', 'Cancel'),
+						className: 'nldesign-dialog-cancel',
+						onClick: function () {
+							cancelDialog()
+						},
+					},
+					{
+						label: t('thematiq', 'Apply chosen values'),
+						variant: 'primary',
+						icon: 'check',
+						className: 'nldesign-dialog-confirm',
+					},
+				],
 			})
+			var overlay = dialog.el
+
+			/**
+			 * Say how many values are ticked.
+			 *
+			 * @return {void}
+			 */
+			function updateChosen() {
+				var boxes = overlay.querySelectorAll('.nldesign-apply-check')
+				var ticked = Array.prototype.filter.call(boxes, function (cb) {
+					return cb.checked === true
+				}).length
+				chosen.textContent = t('thematiq', '{chosen} of {total} chosen', {
+					chosen: ticked,
+					total: boxes.length,
+				})
+			}
 
 			function updateApplyPreview() {
+				updateChosen()
 				changes.forEach(function (change) {
 					var cb = overlay.querySelector(
-						'.nldesign-apply-check[data-token="' + change.name + '"]',
+						tokenSelector('.nldesign-apply-check', change.name),
 					)
 					if (cb !== null && cb.checked === true) {
 						document.documentElement.style.setProperty(
@@ -4419,12 +6038,9 @@
 					tokenSetSelect.dataset.previousValue = prevTokenSetId
 					updatePreview(prevTokenSetId)
 				}
-				closeDialogOverlay(overlay)
+				dialog.close()
 			}
 
-			overlay
-				.querySelector('.nldesign-dialog-cancel')
-				.addEventListener('click', cancelDialog)
 			overlay.addEventListener('click', function (e) {
 				if (e.target === overlay) {
 					cancelDialog()
@@ -4525,6 +6141,11 @@
 							if (tokenSetSelect !== null && publishMode !== true) {
 								tokenSetSelect.dataset.previousValue = newTokenSetId
 							}
+							if (tsData.nextcloudFollowed === true || coreThemingFollows()) {
+								setCoreFollowsStatus(
+									t('thematiq', 'The Nextcloud theme followed the set.'),
+								)
+							}
 
 							// The dialog stays open across this step: `swap()` only
 							// settles once every new <link> has fired `load`, so the
@@ -4618,7 +6239,7 @@
 							// theming is in, and the page behind the dialog is the
 							// theme the admin picked.
 							applying = false
-							closeDialogOverlay(overlay)
+							dialog.close()
 							notify(message)
 						})
 						.catch(function (err) {
@@ -4631,6 +6252,18 @@
 								cancelBtn.disabled = false
 							}
 							console.error('Error applying token set:', err)
+							if (
+								err
+								&& err.message === 'restricted_set_not_confirmed'
+							) {
+								notify(
+									t(
+										'thematiq',
+										'Confirm first that your organisation may use this house style. You do that under House styles of other organisations.',
+									),
+								)
+								return
+							}
 							notify(t('thematiq', 'Failed to apply token set.'))
 						})
 				})
@@ -4680,8 +6313,47 @@
 			}
 		}
 
-		// Initialise token editor on page load.
-		initTokenEditor()
+		/**
+		 * Whether the token editor has been built (or is being fetched).
+		 *
+		 * @type {boolean}
+		 */
+		var tokenEditorStarted = false
+
+		/**
+		 * Build the token editor once the page has painted. It sits far below
+		 * the fold, and its ~250 rows (each translated and resolved against the
+		 * live styles) held up the first paint of the whole page. It is built
+		 * when the instrument nears the screen, once the page has settled after
+		 * its load event, or at once when the address names a section.
+		 *
+		 * @spec openspec/specs/token-editor-ui/spec.md
+		 * @return {void}
+		 */
+		function startTokenEditor() {
+			var run = function () {
+				if (tokenEditorStarted === false) {
+					initTokenEditor()
+				}
+			}
+			if (
+				typeof window.ThematiqWhenNear !== 'function'
+				|| window.location.hash !== ''
+			) {
+				run()
+				return
+			}
+			window.ThematiqWhenNear(
+				[
+					document.getElementById('nldesign-preview'),
+					document.getElementById('nldesign-token-editor'),
+				],
+				run,
+			)
+		}
+
+		// Initialise the token editor after the first paint (see startTokenEditor).
+		startTokenEditor()
 
 		/* ==========================================================================
 		 * THEMING PER APP — exclude individual apps from nldesign theming
@@ -4713,59 +6385,38 @@
 		}
 
 		// Build one labelled checkbox per app; checked means "themed".
-		// Compact collapsed dropdown with search. The checkbox data model (one
-		// input[data-app-id] per app, checked === themed) is preserved inside the
-		// panel so saveAppTheming() keeps working unchanged.
+		// TqBrandPerApp draws the list open: a search field, the apps in three
+		// columns (the first 16, by name), and under it how many are shown and
+		// how many follow the house style, with Show more. The checkbox data
+		// model (one input[data-app-id] per app, checked === themed) is what
+		// saveAppTheming() reads.
+		// openspec/specs/per-app-theming/spec.md
+		var APP_THEMING_LIMIT = 16
 		function renderAppThemingList(listEl, apps) {
-			listEl.innerHTML = ''
+			listEl.replaceChildren()
+			var countEl = document.getElementById('nldesign-app-theming-count')
+			var moreBtn = document.getElementById('nldesign-app-theming-more')
 			if (apps.length === 0) {
 				listEl.textContent = t('thematiq', 'No apps available.')
 				return
 			}
 
-			var dropdown = document.createElement('div')
-			dropdown.className = 'nldesign-app-dropdown'
-
-			var trigger = document.createElement('button')
-			trigger.type = 'button'
-			trigger.className = 'nldesign-app-dropdown-trigger'
-			trigger.setAttribute('aria-haspopup', 'true')
-			trigger.setAttribute('aria-expanded', 'false')
-			var triggerLabel = document.createElement('span')
-			trigger.appendChild(triggerLabel)
-
-			var panel = document.createElement('div')
-			panel.className = 'nldesign-app-dropdown-panel'
-
 			var searchWrap = document.createElement('div')
-			searchWrap.className = 'nldesign-app-dropdown-search'
+			searchWrap.className = 'nldesign-app-theming-search'
 			var search = document.createElement('input')
 			search.type = 'search'
-			search.placeholder = t('thematiq', 'Search apps…')
+			search.id = 'nldesign-app-theming-search'
+			search.placeholder = t('thematiq', 'Search apps')
 			search.setAttribute('aria-label', t('thematiq', 'Search apps'))
 			searchWrap.appendChild(search)
 
-			var optList = document.createElement('div')
-			optList.className = 'nldesign-app-dropdown-list'
+			var grid = document.createElement('div')
+			grid.className = 'nldesign-app-theming-grid'
 
-			function updateTriggerLabel() {
-				var boxes = optList.querySelectorAll(
-					'input[type="checkbox"][data-app-id]',
-				)
-				var themed = 0
-				boxes.forEach(function (b) {
-					if (b.checked) {
-						themed++
-					}
-				})
-				triggerLabel.textContent = t(
-					'nldesign',
-					'{themed} of {total} apps themed',
-					{ themed: themed, total: boxes.length },
-				)
-			}
-
-			apps.forEach(function (app) {
+			var sorted = apps.slice().sort(function (a, b) {
+				return String(a.name || a.id).localeCompare(String(b.name || b.id))
+			})
+			sorted.forEach(function (app) {
 				var opt = document.createElement('div')
 				opt.className = 'nldesign-app-option'
 				opt.setAttribute(
@@ -4779,7 +6430,7 @@
 				cb.id = 'nldesign-app-theming-' + app.id
 				cb.setAttribute('data-app-id', app.id)
 				cb.checked = app.themed !== false
-				cb.addEventListener('change', updateTriggerLabel)
+				cb.addEventListener('change', update)
 
 				var label = document.createElement('label')
 				label.setAttribute('for', cb.id)
@@ -4787,67 +6438,58 @@
 
 				opt.appendChild(cb)
 				opt.appendChild(label)
-				optList.appendChild(opt)
+				grid.appendChild(opt)
 			})
 
-			search.addEventListener('input', function () {
+			var expanded = false
+			function update() {
 				var q = search.value.trim().toLowerCase()
-				optList
-					.querySelectorAll('.nldesign-app-option')
-					.forEach(function (opt) {
-						opt.hidden =
-							q !== ''
-							&& opt.getAttribute('data-app-name').indexOf(q) === -1
-					})
-			})
-
-			function openDropdown() {
-				dropdown.classList.add('open')
-				trigger.setAttribute('aria-expanded', 'true')
-				search.focus()
-			}
-
-			function closeDropdown(restoreFocus) {
-				dropdown.classList.remove('open')
-				trigger.setAttribute('aria-expanded', 'false')
-				if (restoreFocus === true) {
-					trigger.focus()
+				var options = grid.querySelectorAll('.nldesign-app-option')
+				var shown = 0
+				Array.prototype.forEach.call(options, function (opt) {
+					var match = window.NldesignAppTheming.matchesAppSearch(
+						opt.getAttribute('data-app-name'),
+						q,
+					)
+					var visible = match && (q !== '' || expanded || shown < APP_THEMING_LIMIT)
+					opt.hidden = !visible
+					if (visible) {
+						shown++
+					}
+				})
+				var boxes = grid.querySelectorAll('input[type="checkbox"][data-app-id]')
+				var themed = window.NldesignAppTheming.countThemed(
+					Array.prototype.map.call(boxes, function (b) {
+						return { checked: b.checked }
+					}),
+				).themed
+				if (countEl !== null) {
+					countEl.textContent = t(
+						'thematiq',
+						'{shown} of {total} apps shown, {themed} of {all} follow the house style',
+						{ shown: shown, total: boxes.length, themed: themed, all: boxes.length },
+					)
+				}
+				if (moreBtn !== null) {
+					moreBtn.hidden = q !== '' || boxes.length <= APP_THEMING_LIMIT
+					moreBtn.textContent = expanded
+						? t('thematiq', 'Show fewer')
+						: t('thematiq', 'Show more')
+					moreBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false')
 				}
 			}
 
-			trigger.addEventListener('click', function (e) {
-				e.stopPropagation()
-				if (dropdown.classList.contains('open')) {
-					closeDropdown(false)
-				} else {
-					openDropdown()
+			search.addEventListener('input', update)
+			if (moreBtn !== null) {
+				moreBtn.onclick = function () {
+					expanded = !expanded
+					update()
 				}
-			})
-			document.addEventListener('click', function (e) {
-				if (!dropdown.contains(e.target)) {
-					closeDropdown(false)
-				}
-			})
+			}
 
-			// Keyboard users need a way to dismiss the panel without a mouse click
-			// outside it; Escape closes it and returns focus to the trigger (WCAG
-			// 2.1.1 Keyboard).
-			dropdown.addEventListener('keydown', function (e) {
-				if (
-					(e.key === 'Escape' || e.keyCode === 27)
-					&& dropdown.classList.contains('open')
-				) {
-					e.preventDefault()
-					closeDropdown(true)
-				}
-			})
-
-			panel.appendChild(searchWrap)
-			panel.appendChild(optList)
-			dropdown.appendChild(trigger)
-			dropdown.appendChild(panel)
-			listEl.appendChild(dropdown)
-			updateTriggerLabel()
+			listEl.appendChild(searchWrap)
+			listEl.appendChild(grid)
+			update()
 		}
 
 		// Collect unchecked apps as the exclusion list and POST it.
@@ -4858,14 +6500,17 @@
 				return
 			}
 
-			var disabledApps = []
-			listEl
-				.querySelectorAll('input[type="checkbox"][data-app-id]')
-				.forEach(function (cb) {
-					if (cb.checked === false) {
-						disabledApps.push(cb.getAttribute('data-app-id'))
-					}
-				})
+			var disabledApps = window.NldesignAppTheming.buildDisabledAppsPayload(
+				Array.prototype.map.call(
+					listEl.querySelectorAll('input[type="checkbox"][data-app-id]'),
+					function (cb) {
+						return {
+							id: cb.getAttribute('data-app-id'),
+							checked: cb.checked,
+						}
+					},
+				),
+			)
 
 			fetch(OC.generateUrl('/apps/thematiq/settings/app-theming'), {
 				method: 'POST',
@@ -4882,13 +6527,13 @@
 					if (data && data.status === 'ok') {
 						if (feedback !== null) {
 							feedback.textContent = t(
-								'nldesign',
+								'thematiq',
 								'App theming saved. Reload an affected app to see changes.',
 							)
 						}
 						notify(
 							t(
-								'nldesign',
+								'thematiq',
 								'App theming saved. Reload an affected app to see changes.',
 							),
 						)
@@ -4917,6 +6562,12 @@
 		var groupThemingGroups = []
 		var groupThemingTokenSets = []
 
+		/**
+		 * Load the stored mappings and wire Add and Save. Add stays disabled
+		 * until the mappings have loaded.
+		 *
+		 * @spec openspec/specs/per-group-theming/spec.md
+		 */
 		function initGroupTheming() {
 			var listEl = document.getElementById('nldesign-group-theming-list')
 			var addBtn = document.getElementById('nldesign-group-theming-add')
@@ -4925,6 +6576,9 @@
 				return
 			}
 
+			// Add waits for the stored mappings: a row added before they
+			// arrive would be replaced by them and lost.
+			addBtn.disabled = true
 			fetch(OC.generateUrl('/apps/thematiq/settings/group-theming'), {
 				headers: { requesttoken: OC.requestToken },
 			})
@@ -4935,30 +6589,37 @@
 					groupThemingGroups = (data && data.groups) || []
 					groupThemingTokenSets = (data && data.tokenSets) || []
 					groupThemingRows = ((data && data.mapping) || []).map(
-						function (entry) {
-							return { group: entry.group, tokenSet: entry.tokenSet }
-						},
+						toGroupThemingRow,
 					)
 					renderGroupThemingList()
+					addBtn.disabled = false
 				})
 				.catch(function (err) {
 					console.error('Error loading group theming:', err)
 					listEl.textContent = t(
-						'nldesign',
+						'thematiq',
 						'Failed to load group mappings.',
 					)
 				})
 
 			addBtn.addEventListener('click', function () {
-				var defaultGroup =
-					groupThemingGroups.length > 0 ? groupThemingGroups[0].id : ''
-				var defaultTokenSet =
-					groupThemingTokenSets.length > 0
+				// The group is searched for in the new row; it starts empty.
+				var defaultGroup = ''
+				// The new row starts on the default token set, as TqGroups draws.
+				var defaultSelect = document.getElementById('nldesign-token-set-select')
+				var defaultId = defaultSelect !== null ? defaultSelect.value : ''
+				var hasDefault = groupThemingTokenSets.some(function (ts) {
+					return ts.id === defaultId
+				})
+				var defaultTokenSet = hasDefault
+					? defaultId
+					: groupThemingTokenSets.length > 0
 						? groupThemingTokenSets[0].id
 						: ''
 				groupThemingRows.push({
 					group: defaultGroup,
 					tokenSet: defaultTokenSet,
+					isNew: true,
 				})
 				renderGroupThemingList()
 
@@ -4976,6 +6637,21 @@
 			saveBtn.addEventListener('click', saveGroupTheming)
 		}
 
+		// An inline 18 px icon, as the TqGroups board draws its row buttons.
+		function groupIcon(d) {
+			var ns = 'http://www.w3.org/2000/svg'
+			var svg = document.createElementNS(ns, 'svg')
+			svg.setAttribute('width', '18')
+			svg.setAttribute('height', '18')
+			svg.setAttribute('viewBox', '0 0 24 24')
+			svg.setAttribute('fill', 'currentColor')
+			svg.setAttribute('aria-hidden', 'true')
+			var path = document.createElementNS(ns, 'path')
+			path.setAttribute('d', d)
+			svg.appendChild(path)
+			return svg
+		}
+
 		// Render one row per mapping entry: group select, token-set select,
 		// move-up / move-down (keyboard-operable, no drag-and-drop), remove.
 		function renderGroupThemingList(focusMoveButtonIndex) {
@@ -4984,39 +6660,58 @@
 				return
 			}
 
-			listEl.innerHTML = ''
+			listEl.replaceChildren()
+
+			document.dispatchEvent(
+				new CustomEvent('thematiq:group-theming', {
+					detail: { rows: groupThemingRows },
+				}),
+			)
 
 			if (groupThemingRows.length === 0) {
-				var empty = document.createElement('p')
-				empty.className = 'settings-hint'
-				empty.textContent = t('thematiq', 'No group mappings configured.')
+				var empty = document.createElement('tr')
+				var none = document.createElement('td')
+				none.colSpan = 4
+				none.className = 'settings-hint'
+				none.textContent = t('thematiq', 'No group mappings configured.')
+				empty.appendChild(none)
 				listEl.appendChild(empty)
+				renderDelegationEditor()
 				return
 			}
 
 			groupThemingRows.forEach(function (row, index) {
-				var rowEl = document.createElement('div')
+				var rowEl = document.createElement('tr')
 				rowEl.className = 'nldesign-group-theming-row'
 
-				var groupSelect = document.createElement('select')
-				groupSelect.setAttribute('data-field', 'group')
-				groupSelect.setAttribute('aria-label', t('thematiq', 'Group'))
-				groupThemingGroups.forEach(function (g) {
-					var opt = document.createElement('option')
-					opt.value = g.id
-					opt.textContent = g.displayName || g.id
-					if (g.id === row.group) {
-						opt.selected = true
-					}
-					groupSelect.appendChild(opt)
-				})
-				groupSelect.addEventListener('change', function () {
-					groupThemingRows[index].group = groupSelect.value
-				})
+				// A saved row names its group as text, as the TqGroups board draws
+				// it (name over its id); only a row added in this session picks one,
+				// through a group search (a shared instance has hundreds of groups).
+				var groupSelect
+				var groupName = null
+				if (row.isNew === true) {
+					rowEl.classList.add('nldesign-group-theming-row--new')
+					var picker = groupThemingPicker(index)
+					groupSelect = picker.input
+					groupName = picker.block
+				} else {
+					groupSelect = document.createElement('input')
+					groupSelect.setAttribute('data-field', 'group')
+					groupSelect.setAttribute(
+						'aria-label',
+						t('thematiq', 'Group of row {rank}', { rank: index + 1 }),
+					)
+					groupSelect.type = 'hidden'
+					groupSelect.value = row.group
+					groupName = groupThemingNameBlock(row.group)
+				}
 
 				var tokenSetSelect = document.createElement('select')
 				tokenSetSelect.setAttribute('data-field', 'tokenSet')
-				tokenSetSelect.setAttribute('aria-label', t('thematiq', 'Token set'))
+				tokenSetSelect.setAttribute(
+					'aria-label',
+					t('thematiq', 'Token set of row {rank}', { rank: index + 1 }),
+				)
 				groupThemingTokenSets.forEach(function (ts) {
 					var opt = document.createElement('option')
 					opt.value = ts.id
@@ -5028,6 +6723,9 @@
 				})
 				tokenSetSelect.addEventListener('change', function () {
 					groupThemingRows[index].tokenSet = tokenSetSelect.value
+					keepCurrentSetAllowed(index)
+					renderAllowedPills(index, rowEl)
+					renderDelegationEditor()
 				})
 
 				var moveUpBtn = document.createElement('button')
@@ -5037,8 +6735,12 @@
 					'aria-label',
 					t('thematiq', 'Move mapping up'),
 				)
-				moveUpBtn.textContent = '▲'
-				moveUpBtn.disabled = index === 0
+				moveUpBtn.appendChild(groupIcon('M13,20H11V8L5.5,13.5L4.08,12.08L12,4.16L19.92,12.08L18.5,13.5L13,8V20Z'))
+				// A row being added has no place in the order yet: it moves once saved.
+				var lastSaved = groupThemingRows.reduce(function (last, r, i) {
+					return r.isNew === true ? last : i
+				}, -1)
+				moveUpBtn.disabled = index === 0 || row.isNew === true
 				moveUpBtn.addEventListener('click', function () {
 					moveGroupThemingRow(index, -1)
 				})
@@ -5050,29 +6752,107 @@
 					'aria-label',
 					t('thematiq', 'Move mapping down'),
 				)
-				moveDownBtn.textContent = '▼'
-				moveDownBtn.disabled = index === groupThemingRows.length - 1
+				moveDownBtn.appendChild(groupIcon('M11,4H13V16L18.5,10.5L19.92,11.92L12,19.84L4.08,11.92L5.5,10.5L11,16V4Z'))
+				moveDownBtn.disabled = index >= lastSaved || row.isNew === true
 				moveDownBtn.addEventListener('click', function () {
 					moveGroupThemingRow(index, 1)
 				})
 
+				// The row's other actions behind one menu button, as the
+				// TqGroups board draws it; Remove mapping is its item.
+				var menuToggle = document.createElement('button')
+				menuToggle.type = 'button'
+				menuToggle.className =
+					'thematiq-token-sets__toggle nldesign-group-theming-menu-toggle'
+				menuToggle.setAttribute(
+					'aria-label',
+					t('thematiq', 'Actions for row {rank}', { rank: index + 1 }),
+				)
+				menuToggle.setAttribute('aria-haspopup', 'menu')
+				menuToggle.setAttribute('aria-expanded', 'false')
+				menuToggle.appendChild(
+					groupIcon(
+						'M16,12A2,2 0 0,1 18,10A2,2 0 0,1 20,12A2,2 0 0,1 18,14A2,2 0 0,1 16,12M10,12A2,2 0 0,1 12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12M4,12A2,2 0 0,1 6,10A2,2 0 0,1 8,12A2,2 0 0,1 6,14A2,2 0 0,1 4,12Z',
+					),
+				)
+				var rowMenu = document.createElement('div')
+				rowMenu.className = 'thematiq-token-sets__menu'
+				rowMenu.setAttribute('role', 'menu')
+				rowMenu.hidden = true
+				var closeRowMenu = function () {
+					rowMenu.hidden = true
+					menuToggle.setAttribute('aria-expanded', 'false')
+				}
 				var removeBtn = document.createElement('button')
 				removeBtn.type = 'button'
-				removeBtn.className = 'nldesign-group-theming-remove'
-				removeBtn.setAttribute('aria-label', t('thematiq', 'Remove mapping'))
-				removeBtn.textContent = '×'
+				removeBtn.className =
+					'thematiq-token-sets__item nldesign-group-theming-remove'
+				removeBtn.setAttribute('role', 'menuitem')
+				removeBtn.textContent = t('thematiq', 'Remove mapping')
 				removeBtn.addEventListener('click', function () {
+					closeRowMenu()
 					groupThemingRows.splice(index, 1)
 					renderGroupThemingList()
 				})
+				rowMenu.appendChild(removeBtn)
+				menuToggle.addEventListener('click', function (event) {
+					event.stopPropagation()
+					var open = rowMenu.hidden
+					closeRowMenu()
+					rowMenu.hidden = !open
+					menuToggle.setAttribute('aria-expanded', open ? 'true' : 'false')
+					if (open) {
+						removeBtn.focus()
+						document.addEventListener('click', closeRowMenu, { once: true })
+					}
+				})
+				rowMenu.addEventListener('keydown', function (event) {
+					if (event.key === 'Escape') {
+						closeRowMenu()
+						menuToggle.focus()
+					}
+				})
 
-				rowEl.appendChild(groupSelect)
-				rowEl.appendChild(tokenSetSelect)
-				rowEl.appendChild(moveUpBtn)
-				rowEl.appendChild(moveDownBtn)
-				rowEl.appendChild(removeBtn)
+				var groupCell = document.createElement('td')
+				groupCell.className = 'nldesign-group-theming-group'
+				var rank = document.createElement('span')
+				rank.className = 'nldesign-group-theming-rank'
+				rank.textContent = String(index + 1)
+				groupCell.append(rank, groupName)
+				if (row.isNew !== true) {
+					groupCell.appendChild(groupSelect)
+				}
+				var setCell = document.createElement('td')
+				if (row.isNew === true) {
+					// A new row labels its fields and says it is not saved yet,
+					// as TqGroups draws the row being added.
+					var setField = document.createElement('span')
+					setField.className = 'nldesign-group-theming-field'
+					var setLabel = document.createElement('label')
+					setLabel.className = 'nldesign-group-theming-field__label'
+					setLabel.htmlFor = 'nldesign-group-theming-set-' + index
+					setLabel.textContent = t('thematiq', 'Token set')
+					tokenSetSelect.id = 'nldesign-group-theming-set-' + index
+					tokenSetSelect.removeAttribute('aria-label')
+					var unsaved = document.createElement('span')
+					unsaved.className = 'nldesign-group-theming-field__unsaved'
+					unsaved.textContent = t('thematiq', 'New, not saved yet')
+					setField.append(setLabel, tokenSetSelect, unsaved)
+					setCell.appendChild(setField)
+				} else {
+					setCell.appendChild(tokenSetSelect)
+				}
+				var delegationCell = document.createElement('td')
+				delegationCell.appendChild(renderGroupDelegation(index))
+				var orderCell = document.createElement('td')
+				orderCell.className = 'nldesign-group-theming-order'
+				orderCell.classList.add('thematiq-token-sets__actions')
+				orderCell.append(moveUpBtn, moveDownBtn, menuToggle, rowMenu)
+				rowEl.append(groupCell, setCell, delegationCell, orderCell)
 				listEl.appendChild(rowEl)
 			})
+
+			renderDelegationEditor()
 
 			// Restore focus to the moved row's move-up button after a reorder
 			// (WCAG 2.1.1 Keyboard / 2.4.3 Focus Order — no keyboard trap, no
@@ -5101,6 +6881,383 @@
 			}
 		}
 
+		// A mapping entry as the list keeps it. Delegation (an administrator
+		// lets the group's subadmins choose from allowed sets) is optional:
+		// an entry without it reads as not delegated.
+		// The group search of a row being added (TqGroups): a combobox that
+		// lists the groups matching what was typed, leaving out groups another
+		// row already links, with a count line under the matches.
+		// openspec/specs/per-group-theming/spec.md
+		function groupThemingPicker(index) {
+			var maxShown = 8
+			var block = document.createElement('span')
+			block.className = 'nldesign-group-theming-field'
+			var label = document.createElement('label')
+			label.className = 'nldesign-group-theming-field__label'
+			label.htmlFor = 'nldesign-group-theming-search-' + index
+			label.textContent = t('thematiq', 'Group')
+			var box = document.createElement('span')
+			box.className = 'nldesign-group-theming-search'
+			var icon = groupIcon('M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z')
+			icon.setAttribute('width', '16')
+			icon.setAttribute('height', '16')
+			icon.classList.add('nldesign-group-theming-search__icon')
+			var input = document.createElement('input')
+			input.type = 'search'
+			input.id = 'nldesign-group-theming-search-' + index
+			input.className = 'nldesign-group-theming-search__input'
+			input.setAttribute('data-field', 'group')
+			input.setAttribute('role', 'combobox')
+			input.setAttribute('autocomplete', 'off')
+			input.setAttribute('aria-autocomplete', 'list')
+			input.setAttribute('aria-expanded', 'false')
+			var listId = 'nldesign-group-theming-matches-' + index
+			input.setAttribute('aria-controls', listId)
+			var list = document.createElement('ul')
+			list.id = listId
+			list.className = 'nldesign-group-theming-search__list'
+			list.setAttribute('role', 'listbox')
+			list.setAttribute('aria-label', t('thematiq', 'Matching groups'))
+			list.hidden = true
+			box.append(icon, input, list)
+			block.append(label, box)
+
+			var current = groupThemingRows[index]
+			var chosen = groupThemingGroups.filter(function (g) {
+				return g.id === current.group
+			})[0]
+			if (chosen) {
+				input.value = chosen.displayName || chosen.id
+			}
+
+			var matches = []
+			var active = -1
+
+			function linkedElsewhere() {
+				return groupThemingRows
+					.filter(function (r, i) {
+						return i !== index
+					})
+					.map(function (r) {
+						return r.group
+					})
+			}
+
+			function close() {
+				list.hidden = true
+				box.classList.remove('nldesign-group-theming-search--open')
+				input.setAttribute('aria-expanded', 'false')
+				input.removeAttribute('aria-activedescendant')
+			}
+
+			function choose(group) {
+				groupThemingRows[index].group = group.id
+				input.value = group.displayName || group.id
+				close()
+				renderDelegationEditor()
+			}
+
+			function markActive() {
+				Array.prototype.forEach.call(
+					list.querySelectorAll('[role="option"]'),
+					function (li, i) {
+						li.setAttribute('aria-selected', i === active ? 'true' : 'false')
+					},
+				)
+				if (active >= 0) {
+					input.setAttribute('aria-activedescendant', listId + '-' + active)
+				} else {
+					input.removeAttribute('aria-activedescendant')
+				}
+			}
+
+			function open() {
+				var query = input.value.trim().toLowerCase()
+				var linked = linkedElsewhere()
+				var available = groupThemingGroups.filter(function (g) {
+					return linked.indexOf(g.id) === -1
+				})
+				matches = available.filter(function (g) {
+					return query === ''
+						|| g.id.toLowerCase().indexOf(query) !== -1
+						|| (g.displayName || '').toLowerCase().indexOf(query) !== -1
+				}).slice(0, maxShown)
+				active = matches.length > 0 ? 0 : -1
+				list.replaceChildren()
+				matches.forEach(function (g, i) {
+					var li = document.createElement('li')
+					li.id = listId + '-' + i
+					li.setAttribute('role', 'option')
+					li.className = 'nldesign-group-theming-search__option'
+					li.textContent = g.displayName || g.id
+					if (g.displayName && g.displayName !== g.id) {
+						li.title = g.id
+					}
+					// mousedown, so the choice lands before the input blurs.
+					li.addEventListener('mousedown', function (event) {
+						event.preventDefault()
+						choose(g)
+					})
+					list.appendChild(li)
+				})
+				var note = document.createElement('li')
+				note.setAttribute('role', 'none')
+				note.className = 'nldesign-group-theming-search__note'
+				note.textContent = n(
+					'thematiq',
+					'{shown} of %n group. Groups already linked are not listed.',
+					'{shown} of %n groups. Groups already linked are not listed.',
+					groupThemingGroups.length,
+					{ shown: matches.length },
+				)
+				list.appendChild(note)
+				list.hidden = false
+				box.classList.add('nldesign-group-theming-search--open')
+				input.setAttribute('aria-expanded', 'true')
+				markActive()
+			}
+
+			input.addEventListener('input', function () {
+				groupThemingRows[index].group = ''
+				open()
+			})
+			input.addEventListener('focus', open)
+			input.addEventListener('blur', close)
+			input.addEventListener('keydown', function (event) {
+				if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+					event.preventDefault()
+					if (list.hidden) {
+						open()
+						return
+					}
+					if (matches.length > 0) {
+						var step = event.key === 'ArrowDown' ? 1 : -1
+						active = (active + step + matches.length) % matches.length
+						markActive()
+					}
+				} else if (event.key === 'Enter') {
+					if (!list.hidden && active >= 0) {
+						event.preventDefault()
+						choose(matches[active])
+					}
+				} else if (event.key === 'Escape') {
+					if (!list.hidden) {
+						event.preventDefault()
+						close()
+					}
+				}
+			})
+
+			return { block: block, input: input }
+		}
+
+		// openspec/specs/per-group-theming/spec.md
+		function toGroupThemingRow(entry) {
+			return {
+				group: entry.group,
+				tokenSet: entry.tokenSet,
+				delegated: entry.delegated === true,
+				allowedTokenSets: Array.isArray(entry.allowedTokenSets)
+					? entry.allowedTokenSets.slice()
+					: [],
+			}
+		}
+
+		// The server refuses a delegated row whose allowed sets leave out its
+		// current set, so the current set is always on the list and its option
+		// cannot be unticked: changing the row's set adds the new one, and the
+		// picker cannot drop it.
+		function keepCurrentSetAllowed(index) {
+			var row = groupThemingRows[index]
+			if (
+				row.delegated === true
+				&& row.allowedTokenSets.indexOf(row.tokenSet) === -1
+			) {
+				row.allowedTokenSets.push(row.tokenSet)
+			}
+		}
+
+		// A group's name over its id, the way a saved row shows its group.
+		// openspec/specs/per-group-theming/spec.md
+		function groupThemingNameBlock(groupId) {
+			var found = groupThemingGroups.filter(function (g) {
+				return g.id === groupId
+			})[0]
+			var block = document.createElement('span')
+			block.className = 'nldesign-group-theming-name'
+			var name = document.createElement('strong')
+			name.textContent = found && found.displayName ? found.displayName : groupId
+			var id = document.createElement('span')
+			id.className = 'nldesign-group-theming-id'
+			id.textContent = groupId
+			block.append(name, id)
+			return block
+		}
+
+		// The name of a token set, as the row's set picker lists it.
+		function groupThemingSetName(id) {
+			var found = groupThemingTokenSets.filter(function (ts) {
+				return ts.id === id
+			})[0]
+			return found && found.name ? found.name : id
+		}
+
+		// The allowed sets of a delegated row as pills under its toggle
+		// (TqGroups); a locked row shows none.
+		// openspec/specs/per-group-theming/spec.md
+		function renderAllowedPills(index, rowEl) {
+			var list = rowEl.querySelector('.nldesign-group-theming-allowed')
+			if (list === null) {
+				return
+			}
+			var row = groupThemingRows[index]
+			list.replaceChildren()
+			list.hidden = row.delegated !== true
+			if (row.delegated !== true) {
+				return
+			}
+			row.allowedTokenSets.forEach(function (id) {
+				var pill = document.createElement('li')
+				pill.className = 'nldesign-group-theming-allowed__pill'
+				pill.textContent = groupThemingSetName(id)
+				list.appendChild(pill)
+			})
+		}
+
+		// The Delegated to sub-admins card edits the allowed sets of one
+		// delegated group at a time: a group picker and a checkbox per token
+		// set, the group's current set ticked and locked (the server requires
+		// it on the list). Without a delegated group the editor is hidden.
+		// openspec/specs/per-group-theming/spec.md
+		var delegationEditorGroup = null
+		function renderDelegationEditor() {
+			var editor = document.getElementById('nldesign-group-delegation')
+			if (editor === null) {
+				return
+			}
+			var select = document.getElementById('nldesign-group-delegation-group')
+			var sets = document.getElementById('nldesign-group-delegation-sets')
+			var delegatedRows = []
+			groupThemingRows.forEach(function (row, index) {
+				if (row.delegated === true) {
+					delegatedRows.push(index)
+				}
+			})
+			editor.hidden = delegatedRows.length === 0
+			select.replaceChildren()
+			sets.replaceChildren()
+			if (delegatedRows.length === 0) {
+				return
+			}
+			var chosen = delegatedRows.filter(function (index) {
+				return groupThemingRows[index].group === delegationEditorGroup
+			})[0]
+			if (chosen === undefined) {
+				chosen = delegatedRows[0]
+			}
+			delegationEditorGroup = groupThemingRows[chosen].group
+			delegatedRows.forEach(function (index) {
+				var opt = document.createElement('option')
+				opt.value = String(index)
+				opt.textContent = groupThemingNameBlock(groupThemingRows[index].group)
+					.querySelector('strong').textContent
+				opt.selected = index === chosen
+				select.appendChild(opt)
+			})
+			select.onchange = function () {
+				delegationEditorGroup = groupThemingRows[Number(select.value)].group
+				renderDelegationEditor()
+			}
+			var row = groupThemingRows[chosen]
+			// The allowed sets first, in the order they were allowed; the rest after.
+			var ordered = groupThemingTokenSets.filter(function (ts) {
+				return row.allowedTokenSets.indexOf(ts.id) !== -1
+			}).concat(groupThemingTokenSets.filter(function (ts) {
+				return row.allowedTokenSets.indexOf(ts.id) === -1
+			}))
+			ordered.forEach(function (ts) {
+				var label = document.createElement('label')
+				label.className = 'nldesign-group-delegation__set'
+				var box = document.createElement('input')
+				box.type = 'checkbox'
+				box.value = ts.id
+				box.setAttribute('data-field', 'allowedTokenSets')
+				box.checked = row.allowedTokenSets.indexOf(ts.id) !== -1
+				box.disabled = ts.id === row.tokenSet
+				box.addEventListener('change', function () {
+					var allowed = groupThemingRows[chosen].allowedTokenSets
+					var at = allowed.indexOf(ts.id)
+					if (box.checked && at === -1) {
+						allowed.push(ts.id)
+					} else if (!box.checked && at !== -1) {
+						allowed.splice(at, 1)
+					}
+					keepCurrentSetAllowed(chosen)
+					var rowEls = document.querySelectorAll('.nldesign-group-theming-row')
+					if (rowEls[chosen]) {
+						renderAllowedPills(chosen, rowEls[chosen])
+					}
+				})
+				var text = document.createElement('span')
+				text.textContent = ts.name || ts.id
+				label.append(box, text)
+				sets.appendChild(label)
+			})
+		}
+
+		// The delegate toggle and the allowed sets picker of one mapping row.
+		// Turning delegation on starts the allowed list with the current set,
+		// which the server requires it to hold.
+		function renderGroupDelegation(index) {
+			var row = groupThemingRows[index]
+			if (!Array.isArray(row.allowedTokenSets)) {
+				row.allowedTokenSets = []
+			}
+			var wrap = document.createElement('span')
+			wrap.className = 'nldesign-group-theming-delegation'
+
+			var toggleId = 'nldesign-group-theming-delegate-' + index
+			var toggle = document.createElement('input')
+			toggle.type = 'checkbox'
+			toggle.className = 'checkbox'
+			toggle.id = toggleId
+			toggle.setAttribute('data-field', 'delegated')
+			toggle.checked = row.delegated === true
+			var toggleLabel = document.createElement('label')
+			toggleLabel.setAttribute('for', toggleId)
+			toggleLabel.textContent = t('thematiq', 'Sub-admins choose')
+			wrap.appendChild(toggle)
+			wrap.appendChild(toggleLabel)
+
+			var pills = document.createElement('ul')
+			pills.className = 'nldesign-group-theming-allowed'
+			pills.setAttribute(
+				'aria-label',
+				t('thematiq', 'Token sets the subadmins of this group can choose'),
+			)
+			toggle.addEventListener('change', function () {
+				groupThemingRows[index].delegated = toggle.checked
+				if (
+					toggle.checked
+					&& groupThemingRows[index].allowedTokenSets.length === 0
+				) {
+					groupThemingRows[index].allowedTokenSets = [
+						groupThemingRows[index].tokenSet,
+					]
+				}
+				keepCurrentSetAllowed(index)
+				if (toggle.checked) {
+					delegationEditorGroup = groupThemingRows[index].group
+				}
+				renderAllowedPills(index, wrap)
+				renderDelegationEditor()
+			})
+			keepCurrentSetAllowed(index)
+			wrap.appendChild(pills)
+			renderAllowedPills(index, wrap)
+			return wrap
+		}
+
 		// Swap row at `index` with its neighbour `index + direction` (direction
 		// is -1 for up, +1 for down) and keep focus on the moved row's move-up
 		// button at its new position.
@@ -5120,8 +7277,32 @@
 		// POST the full ordered mapping and surface success/validation feedback.
 		function saveGroupTheming() {
 			var feedback = document.getElementById('nldesign-group-theming-feedback')
+			var unchosen = groupThemingRows.findIndex(function (row) {
+				return row.group === ''
+			})
+			if (unchosen !== -1) {
+				if (feedback !== null) {
+					feedback.textContent = t(
+						'thematiq',
+						'Choose a group for row {rank}.',
+						{ rank: unchosen + 1 },
+					)
+				}
+				var search = document.getElementById(
+					'nldesign-group-theming-search-' + unchosen,
+				)
+				if (search !== null) {
+					search.focus()
+				}
+				return
+			}
 			var payload = groupThemingRows.map(function (row) {
-				return { group: row.group, tokenSet: row.tokenSet }
+				var entry = { group: row.group, tokenSet: row.tokenSet }
+				if (row.delegated === true) {
+					entry.delegated = true
+					entry.allowedTokenSets = row.allowedTokenSets
+				}
+				return entry
 			})
 
 			fetch(OC.generateUrl('/apps/thematiq/settings/group-theming'), {
@@ -5142,17 +7323,15 @@
 
 					if (result.ok === true && data && data.status === 'ok') {
 						groupThemingRows = (data.mapping || []).map(
-							function (entry) {
-								return {
-									group: entry.group,
-									tokenSet: entry.tokenSet,
-								}
-							},
+							toGroupThemingRow,
 						)
 						renderGroupThemingList()
+						document.dispatchEvent(
+							new CustomEvent('thematiq:group-theming-saved'),
+						)
 						if (feedback !== null) {
 							feedback.textContent = t(
-								'nldesign',
+								'thematiq',
 								'Group theming saved.',
 							)
 						}
@@ -5165,7 +7344,7 @@
 						var entryTokenSet =
 							(data.entry && data.entry.tokenSet) || '?'
 						var message = t(
-							'nldesign',
+							'thematiq',
 							'Could not save mapping for group "{group}" → "{tokenSet}": {reason}',
 							{
 								group: entryGroup,
@@ -5184,7 +7363,7 @@
 
 					if (feedback !== null) {
 						feedback.textContent = t(
-							'nldesign',
+							'thematiq',
 							'Failed to save group theming.',
 						)
 					}
@@ -5196,107 +7375,237 @@
 				})
 		}
 
-		// Initialise the group theming panel on page load.
-		initGroupTheming()
+		// Initialise the group theming panel once the groups panel opens.
+		whenPanelShown('nldesign-group-theming-list', initGroupTheming)
 
 		/* ==========================================================================
 		 * CUSTOM TOKEN SETS — upload / list / download / delete (eigen huisstijl)
 		 * ========================================================================== */
 
-		// Build the non-blocking warning banners for a token set, from the
-		// warnings carried on the `tokenSets` initial-state payload: the WCAG
-		// contrast findings and (a separate block, distinguished by
-		// `kind === 'incomplete'`) the vocabulary-completeness finding.
-		function buildTokenSetWarningsHtml(tokenSetId) {
-			return (
-				buildContrastWarningHtml(tokenSetId)
-				+ buildIncompleteWarningHtml(tokenSetId)
-			)
+		// The apply dialog's notices as TqApplyTokenSet draws them: an icon and
+		// one paragraph each, the contrast findings first, then the incomplete set.
+		function buildApplyNotices(frame, tokenSetId, setName) {
+			var notices = []
+			var ts = tokenSetsData[tokenSetId]
+			var contrast = ((ts && ts.warnings) || []).filter(function (w) {
+				return w && w.kind !== 'incomplete' && w.kind !== 'font'
+			})
+			if (contrast.length > 0) {
+				var lines = contrast.map(function (w) {
+					if (w.unevaluated === true) {
+						return t(
+							'thematiq',
+							'{pair}: contrast could not be evaluated (non-literal color).',
+						).replace('{pair}', w.pair)
+					}
+					return t(
+						'thematiq',
+						'{pair}: contrast {ratio}:1 is below the WCAG 2.1 AA threshold of {threshold}:1.',
+					)
+						.replace('{pair}', w.pair)
+						.replace('{ratio}', w.ratio)
+						.replace('{threshold}', w.threshold)
+				})
+				lines.push(t('thematiq', 'You can still apply the set.'))
+				var contrastNotice = frame.notice(lines.join(' '), 'caution')
+				contrastNotice.setAttribute('role', 'alert')
+				contrastNotice.classList.add('thematiq-apply-notice--contrast')
+				notices.push(contrastNotice)
+			}
+			var incomplete = incompleteWarningFor(tokenSetId)
+			if (incomplete !== null) {
+				var h = frame.h
+				var paragraphs = []
+				var missing = incomplete.missing || []
+				if (missing.length > 0) {
+					var shown = missing.slice(0, INCOMPLETE_SAMPLE_LIMIT)
+					var line = h('span', {}, [
+						h('strong', { text: t('thematiq', 'Incomplete set.') }),
+						' '
+							+ n(
+								'thematiq',
+								'{name} does not set %n token the design system reads. It falls back to the Rijkshuisstijl:',
+								'{name} does not set %n tokens the design system reads. They fall back to the Rijkshuisstijl:',
+								missing.length,
+								{ name: setName },
+							)
+							+ ' ',
+					])
+					shown.forEach(function (name, index) {
+						if (index > 0) {
+							line.appendChild(document.createTextNode(', '))
+						}
+						line.appendChild(h('code', { text: name }))
+					})
+					line.appendChild(
+						document.createTextNode(
+							missing.length > shown.length ? ', …' : '.',
+						),
+					)
+					paragraphs.push(line)
+				}
+				if (incomplete.foreign && incomplete.foreign.length > 0) {
+					paragraphs.push(
+						h('span', {
+							text: t(
+								'thematiq',
+								'Declares {count} --nldesign-* name(s) no stylesheet reads: {tokens}',
+							)
+								.replace('{count}', incomplete.foreign.length)
+								.replace(
+									'{tokens}',
+									sampleTokenNames(incomplete.foreign),
+								),
+						}),
+					)
+				}
+				if (paragraphs.length > 0) {
+					notices.push(
+						h(
+							'div',
+							{
+								class:
+									'thematiq-admin-dialog__notice thematiq-admin-dialog__notice--info thematiq-apply-notice--incomplete',
+								role: 'alert',
+							},
+							[
+								frame.icon('info', 18),
+								h(
+									'div',
+									{ class: 'thematiq-apply-notice__lines' },
+									paragraphs,
+								),
+							],
+						),
+					)
+				}
+			}
+			return notices
 		}
 
-		// Build the "set does not define the vocabulary the theme reads" banner.
-		// Empty string for a complete set.
-		function buildIncompleteWarningHtml(tokenSetId) {
-			var warning = incompleteWarningFor(tokenSetId)
+		// Column heads of the apply dialog's token table as the board draws them:
+		// the tick column named for screen readers only, the others sort the rows.
+		function makeApplyTableSortable(frame, table) {
+			var heads = table.querySelectorAll('thead th')
+			var tbody = table.querySelector('tbody')
+			var first = heads[0]
+			var label = first.textContent
+			first.textContent = ''
+			first.appendChild(frame.h('span', { class: 'hidden-visually', text: label }))
+			var state = { column: -1, ascending: true }
+			Array.prototype.forEach.call(heads, function (th, column) {
+				if (column === 0) {
+					return
+				}
+				var text = th.textContent
+				th.textContent = ''
+				th.setAttribute('aria-sort', 'none')
+				var button = frame.h(
+					'button',
+					{
+						type: 'button',
+						class: 'thematiq-apply-tokens__sort',
+						on: {
+							click: function () {
+								state.ascending =
+									state.column === column ? !state.ascending : true
+								state.column = column
+								var rows = Array.prototype.slice.call(tbody.rows)
+								rows.sort(function (a, b) {
+									var x = a.cells[column].textContent.trim()
+									var y = b.cells[column].textContent.trim()
+									var order = x.localeCompare(y, undefined, {
+										numeric: true,
+									})
+									return state.ascending ? order : -order
+								})
+								rows.forEach(function (row) {
+									tbody.appendChild(row)
+								})
+								Array.prototype.forEach.call(heads, function (other, i) {
+									if (i > 0) {
+										other.setAttribute(
+											'aria-sort',
+											i === column
+												? state.ascending
+													? 'ascending'
+													: 'descending'
+												: 'none',
+										)
+									}
+								})
+							},
+						},
+					},
+					[text, frame.icon('M7,10L12,15L17,10H7Z', 14)],
+				)
+				th.appendChild(button)
+			})
+		}
+
+		// Build the "this theme's typeface is not installed" banner. Empty for a
+		// set whose family loads, and for one that names only system families.
+		//
+		// This banner exists because the alternative is silence: a set naming
+		// Avenir or DIN renders the next family in its stack, usually Arial, and
+		// the page simply looks like a different organisation. The note comes
+		// from the set's own `font` block in token-sets.json, which records the
+		// licence position per set, so the text is the measured one and not a
+		// generic apology.
+		function buildFontWarningHtml(tokenSetId) {
+			var warning = fontWarningFor(tokenSetId)
 			if (warning === null) {
 				return ''
 			}
-			var items = incompleteWarningLines(warning)
-				.map(function (line) {
-					return '<li>' + escapeHtml(line) + '</li>'
-				})
-				.join('')
+
+			var family = warning.family || '?'
+			var heading =
+				warning.action === 'acknowledge'
+					? t('thematiq', 'Typeface needs an acknowledgement')
+					: t('thematiq', 'Typeface needs an upload')
+			var lead = t(
+				'thematiq',
+				"This theme asks for {family}, which this instance does not serve, so pages render the next typeface in the theme's list instead.",
+			).replace('{family}', family)
+
+			var items = []
+			if (warning.licence) {
+				items.push(
+					t('thematiq', 'Licence: {licence} ({holder}).')
+						.replace('{licence}', warning.licence)
+						.replace(
+							'{holder}',
+							warning.licenceHolder
+								|| t('thematiq', 'holder not recorded'),
+						),
+				)
+			}
+			if (warning.note) {
+				items.push(warning.note)
+			}
+			if (warning.action === 'upload') {
+				items.push(
+					t(
+						'thematiq',
+						'Upload the licensed webfont under Custom fonts below, then select it as the heading and body font.',
+					),
+				)
+			}
+
 			return (
 				'<div class="nldesign-contrast-warning" role="alert">'
 				+ '<strong>'
-				+ escapeHtml(t('thematiq', 'Incomplete set'))
+				+ escapeHtml(heading)
 				+ '</strong>'
 				+ '<p>'
-				+ escapeHtml(
-					t(
-						'thematiq',
-						'This set does not define every token the design system reads, so the missing ones fall back to the Rijkshuisstijl defaults instead of this brand.',
-					),
-				)
+				+ escapeHtml(lead)
 				+ '</p>'
 				+ '<ul>'
 				+ items
-				+ '</ul>'
-				+ '</div>'
-			)
-		}
-
-		// Build the non-blocking contrast-warning banner for a token set, from the
-		// warnings carried on the `tokenSets` initial-state payload.
-		function buildContrastWarningHtml(tokenSetId) {
-			var ts = tokenSetsData[tokenSetId]
-			if (!ts || !ts.warnings || ts.warnings.length === 0) {
-				return ''
-			}
-			var items = ts.warnings
-				.filter(function (w) {
-					// The vocabulary finding travels on the same channel but has
-					// no contrast pair; it gets its own banner above.
-					return w && w.kind !== 'incomplete'
-				})
-				.map(function (w) {
-					if (w.unevaluated === true) {
-						return (
-							'<li>'
-							+ escapeHtml(
-								t(
-									'nldesign',
-									'{pair}: contrast could not be evaluated (non-literal colour).',
-								).replace('{pair}', w.pair),
-							)
-							+ '</li>'
-						)
-					}
-					return (
-						'<li>'
-						+ escapeHtml(
-							t(
-								'nldesign',
-								'{pair}: contrast {ratio}:1 is below the WCAG 2.1 AA threshold of {threshold}:1.',
-							)
-								.replace('{pair}', w.pair)
-								.replace('{ratio}', w.ratio)
-								.replace('{threshold}', w.threshold),
-						)
-						+ '</li>'
-					)
-				})
-				.join('')
-			if (items === '') {
-				return ''
-			}
-			return (
-				'<div class="nldesign-contrast-warning" role="alert">'
-				+ '<strong>'
-				+ escapeHtml(t('thematiq', 'WCAG 2.1 AA contrast warning'))
-				+ '</strong>'
-				+ '<ul>'
-				+ items
+					.map(function (line) {
+						return '<li>' + escapeHtml(line) + '</li>'
+					})
+					.join('')
 				+ '</ul>'
 				+ '</div>'
 			)
@@ -5328,6 +7637,33 @@
 				fileInput.value = ''
 			})
 
+			// A pasted theme goes up as `content`; the server converts it the
+			// same way as a file (nlds-theme-converter 6.1).
+			var convertBtn = document.getElementById('nldesign-convert-btn')
+			var contentInput = document.getElementById('nldesign-upload-content')
+			if (convertBtn !== null && contentInput !== null) {
+				convertBtn.addEventListener('click', function () {
+					if (nameInput.value.trim() === '') {
+						notify(t('thematiq', 'Enter a token set name first.'))
+						nameInput.focus()
+						return
+					}
+					if (contentInput.value.trim() === '') {
+						notify(
+							t(
+								'thematiq',
+								'Paste the contents of a theme file first.',
+							),
+						)
+						contentInput.focus()
+						return
+					}
+					uploadCustomTokenSet(nameInput.value.trim(), {
+						content: contentInput.value,
+					})
+				})
+			}
+
 			loadCustomTokenSets()
 		}
 
@@ -5337,107 +7673,716 @@
 		function reasonLabel(reason) {
 			var labels = {
 				'unmapped-path': t(
-					'nldesign',
+					'thematiq',
 					'Not part of the --nldesign-* vocabulary',
 				),
 				'missing-type': t(
-					'nldesign',
+					'thematiq',
 					'No $type could be resolved (never guessed)',
 				),
 				'unsupported-color-space': t('thematiq', 'Unsupported color space'),
 				'unsupported-value-shape': t('thematiq', 'Unsupported value shape'),
+				'out-of-gamut-clipped': t(
+					'thematiq',
+					'Outside sRGB, clipped to the nearest colour',
+				),
+				'out-of-gamut-hex-fallback': t(
+					'thematiq',
+					"Outside sRGB, the document's own fallback was used",
+				),
 				'alias-cycle': t('thematiq', 'Alias cycle detected'),
 				'alias-target-missing': t('thematiq', 'Alias target does not exist'),
 				'alias-depth-exceeded': t(
-					'nldesign',
+					'thematiq',
 					'Alias chain too deep (more than 10 hops)',
 				),
 				'duplicate-target': t(
-					'nldesign',
+					'thematiq',
 					'Another token already maps to this target',
 				),
 			}
 			return labels[reason] || reason
 		}
 
-		// Inline copy of tokenTransforms' groupDiagnosticsByReason, used when the
-		// transforms module is not present on `window` (the app template loads it
-		// first, but admin.js must degrade rather than silently render nothing).
-		// Keep in sync with js/lib/tokenTransforms.js.
-		function groupDiagnosticsByReasonFallback(entries) {
-			if (!Array.isArray(entries) || entries.length === 0) {
-				return []
-			}
+		/**
+		 * The text for a reason code of an upload: the converter's own label when the response
+		 * carries one, else the page's.
+		 *
+		 * @param {string} reason The reason code.
+		 * @param {object} reasons The converter's labels from the response.
+		 * @return {string} The text.
+		 */
+		function reasonText(reason, reasons) {
+			return (reasons && reasons[reason]) || reasonLabel(reason)
+		}
 
-			var byReason = {}
-			entries.forEach(function (entry) {
-				var reason = (entry && entry.reason) || 'unknown'
-				if (byReason[reason] === undefined) {
-					byReason[reason] = []
-				}
-				byReason[reason].push(entry)
+		/**
+		 * An element with a class and optional text.
+		 *
+		 * @param {string} tag The tag.
+		 * @param {string} className The class.
+		 * @param {string} [text] The text.
+		 * @return {HTMLElement} The element.
+		 */
+		function resultNode(tag, className, text) {
+			var node = document.createElement(tag)
+			node.className = className
+			if (text !== undefined) {
+				node.textContent = text
+			}
+			return node
+		}
+
+		/**
+		 * The table of the tokens an upload reports on (TqUploadSet): the token as the file
+		 * names it and what thematiq reports.
+		 *
+		 * @param {Array<{token: string, reason: string}>} rows The rows.
+		 * @param {string} first The first column's heading.
+		 * @param {string} second The second column's heading.
+		 * @return {HTMLTableElement} The table.
+		 */
+		function buildNoticeTable(rows, first, second) {
+			var table = resultNode(
+				'table',
+				'nldesign-audit-table thematiq-upload-result__table',
+			)
+			var head = table.createTHead().insertRow()
+			;[first, second].forEach(function (label) {
+				var th = document.createElement('th')
+				th.scope = 'col'
+				th.textContent = label
+				head.appendChild(th)
 			})
-
-			return Object.keys(byReason)
-				.sort()
-				.map(function (reason) {
-					return { reason: reason, items: byReason[reason] }
-				})
+			var body = table.createTBody()
+			rows.forEach(function (row) {
+				var tr = body.insertRow()
+				tr.className = 'thematiq-upload-result__row'
+				tr.insertCell().appendChild(resultNode('code', '', row.token))
+				tr.insertCell().textContent = row.reason
+			})
+			return table
 		}
 
-		// Build the DTCG import-diagnostics fragment for an upload response:
-		// skipped/error paths grouped by reason, plus $deprecated import warnings.
-		// Returns an empty (childless) fragment when both arrays are absent/empty,
-		// so a CSS upload's plain-text summary is never followed by empty markup.
-		function buildDiagnosticsFragment(data) {
-			var fragment = document.createDocumentFragment()
+		/**
+		 * A stored upload as the TqUploadSet board draws it: the Uploaded pill with the file and
+		 * its package version, what was saved, the notices while reading, the warning pills and
+		 * the deprecations the file names.
+		 *
+		 * @param {object} model The model from ThematiqUploadResult.stored().
+		 * @param {object} data The upload response, for the converter's counts.
+		 * @return {HTMLElement} The result.
+		 */
+		function buildStoredResult(model, data) {
+			var box = resultNode('div', 'thematiq-upload-result')
+			var head = resultNode('div', 'thematiq-upload-result__head')
+			head.appendChild(
+				resultNode(
+					'span',
+					'thematiq-upload-result__pill thematiq-upload-result__pill--pass',
+					t('thematiq', 'Uploaded'),
+				),
+			)
+			if (model.fileName !== '') {
+				head.appendChild(
+					resultNode(
+						'span',
+						'thematiq-upload-result__file',
+						model.fileName,
+					),
+				)
+			}
+			if (model.version !== '') {
+				head.appendChild(
+					resultNode(
+						'span',
+						'thematiq-upload-result__version',
+						t('thematiq', 'Package version: {version}', {
+							version: model.version,
+						}),
+					),
+				)
+			}
+			box.appendChild(head)
 
-			var diagnostics = [].concat(data.skipped || [], data.errors || [])
-			var groups =
-				typeof TT.groupDiagnosticsByReason === 'function'
-					? TT.groupDiagnosticsByReason(diagnostics)
-					: groupDiagnosticsByReasonFallback(diagnostics)
+			var summary =
+				t(
+					'thematiq',
+					'"{name}" is saved and is now in the list. Choose it there to apply it.',
+					{ name: model.name },
+				)
+				+ ' '
+				+ t('thematiq', '{imported} tokens imported, {skipped} skipped.', {
+					imported: model.imported,
+					skipped: model.skipped,
+				})
+			if (model.darkValues > 0) {
+				summary +=
+					' '
+					+ t(
+						'thematiq',
+						'{count} dark values from the file are kept for dark mode and win over the derived dark variant.',
+						{ count: model.darkValues },
+					)
+			}
+			var text = resultNode('p', 'thematiq-upload-result__summary', summary)
+			if (data && data.counts) {
+				text.appendChild(document.createTextNode(' '))
+				text.appendChild(
+					resultNode(
+						'span',
+						'nldesign-conversion-counts',
+						t(
+							'thematiq',
+							'{applied} applied, {adapted} adapted, {kept} kept, {skipped} skipped.',
+							{
+								applied: data.counts.applied || 0,
+								adapted: data.counts.adapted || 0,
+								kept: data.counts.kept || 0,
+								skipped: data.counts.skipped || 0,
+							},
+						),
+					),
+				)
+			}
+			box.appendChild(text)
 
-			if (groups.length > 0) {
-				var list = document.createElement('ul')
-				list.className = 'nldesign-diagnostics-list'
-				groups.forEach(function (group) {
-					var item = document.createElement('li')
-					var paths = group.items
-						.map(function (entry) {
-							return entry.path
+			if (model.notices.length > 0) {
+				box.appendChild(
+					resultNode(
+						'h3',
+						'thematiq-upload-result__title',
+						n(
+							'thematiq',
+							'{count} notice while reading',
+							'{count} notices while reading',
+							model.notices.length,
+							{ count: model.notices.length },
+						),
+					),
+				)
+				box.appendChild(
+					buildNoticeTable(
+						model.notices,
+						t('thematiq', 'Token in the file'),
+						t('thematiq', 'What thematiq reports'),
+					),
+				)
+			}
+
+			var pills = resultNode('div', 'thematiq-upload-result__pills')
+			var incomplete = resultNode(
+				'span',
+				'thematiq-upload-result__pill thematiq-upload-result__pill--warn thematiq-upload-result__incomplete',
+				t('thematiq', 'Incomplete set'),
+			)
+			incomplete.hidden = true
+			pills.appendChild(incomplete)
+			if (model.contrast > 0) {
+				pills.appendChild(
+					resultNode(
+						'span',
+						'thematiq-upload-result__pill thematiq-upload-result__pill--warn',
+						n(
+							'thematiq',
+							'{count} contrast warning',
+							'{count} contrast warnings',
+							model.contrast,
+							{ count: model.contrast },
+						),
+					),
+				)
+			}
+			var explain = resultNode('p', 'thematiq-upload-result__hint')
+			explain.dataset.contrast = String(model.contrast)
+			pills.hidden = model.contrast === 0
+			explain.hidden = model.contrast === 0
+			if (model.contrast > 0) {
+				explain.textContent = t(
+					'thematiq',
+					'You see the contrast warning again in the dialog when applying.',
+				)
+			}
+			box.appendChild(pills)
+			box.appendChild(explain)
+
+			if (model.deprecations.length > 0) {
+				var notice = resultNode(
+					'div',
+					'thematiq-upload-result__deprecations',
+				)
+				notice.appendChild(
+					resultNode(
+						'span',
+						'thematiq-upload-result__deprecations-text',
+						n(
+							'thematiq',
+							'The file reports {count} deprecated token, with its replacement and date. If you record it, it is listed under Custom tokens and apps can read it.',
+							'The file reports {count} deprecated tokens, with their replacement and date. If you record them, they are listed under Custom tokens and apps can read them.',
+							model.deprecations.length,
+							{ count: model.deprecations.length },
+						),
+					),
+				)
+				var list = resultNode('ul', 'nldesign-deprecation-list')
+				model.deprecations.forEach(function (warning) {
+					list.appendChild(
+						resultNode(
+							'li',
+							'',
+							warning.path
+								+ (warning.message ? ': ' + warning.message : ''),
+						),
+					)
+				})
+				notice.appendChild(list)
+				if (model.adoptable.length > 0) {
+					notice.appendChild(buildAdoptNoticesButton(model.adoptable))
+				}
+				box.appendChild(notice)
+			}
+			return box
+		}
+
+		/**
+		 * Show the Incomplete set pill of the last upload once the list of own sets says how many
+		 * tokens it leaves to the design system.
+		 *
+		 * @param {Array<object>} sets The own sets.
+		 * @return {void}
+		 */
+		function markIncompleteUpload(sets) {
+			var box = document.querySelector(
+				'#nldesign-upload-result .thematiq-upload-result',
+			)
+			if (box === null || lastUploadId === null) {
+				return
+			}
+			var count = UR.missing(
+				sets.find(function (set) {
+					return set.id === lastUploadId
+				}),
+			)
+			if (count === 0) {
+				return
+			}
+			var hint = box.querySelector('.thematiq-upload-result__hint')
+			box.querySelector('.thematiq-upload-result__incomplete').hidden = false
+			box.querySelector('.thematiq-upload-result__pills').hidden = false
+			hint.hidden = false
+			hint.textContent =
+				n(
+					'thematiq',
+					'This set does not define every token the design system reads: {count} token falls back to the design system.',
+					'This set does not define every token the design system reads: {count} tokens fall back to the design system.',
+					count,
+					{ count: count },
+				)
+				+ (hint.dataset.contrast !== '0'
+					? ' '
+						+ t(
+							'thematiq',
+							'You see the contrast warning again in the dialog when applying.',
+						)
+					: '')
+		}
+
+		/**
+		 * A refused upload as the TqUploadSet board draws it: Refused file, the file and its
+		 * status with Nothing was saved, the reason, and the tokens the response names.
+		 *
+		 * @param {object} model The model from ThematiqUploadResult.refused().
+		 * @return {HTMLElement} The result.
+		 */
+		function buildRefusedResult(model) {
+			var box = resultNode(
+				'div',
+				'thematiq-upload-result thematiq-upload-result--refused',
+			)
+			box.appendChild(
+				resultNode(
+					'h3',
+					'thematiq-upload-result__title',
+					t('thematiq', 'Refused file'),
+				),
+			)
+			box.appendChild(
+				resultNode(
+					'p',
+					'thematiq-upload-result__hint',
+					t(
+						'thematiq',
+						'What an upload may never put in a token set: script, a reference to the outside or a rule that loads something. Such a file is refused as a whole.',
+					),
+				),
+			)
+			var notice = resultNode('div', 'thematiq-upload-result__refusal')
+			var lines = resultNode('div', 'thematiq-upload-result__refusal-text')
+			lines.appendChild(
+				resultNode(
+					'strong',
+					'',
+					model.fileName !== ''
+						? t(
+								'thematiq',
+								'{file} was refused ({status}). Nothing was saved.',
+								{ file: model.fileName, status: model.status },
+							)
+						: t(
+								'thematiq',
+								'The pasted contents were refused ({status}). Nothing was saved.',
+								{ status: model.status },
+							),
+				),
+			)
+			if (model.error !== '') {
+				lines.appendChild(resultNode('span', '', model.error))
+			}
+			notice.appendChild(lines)
+			box.appendChild(notice)
+			if (model.notices.length > 0) {
+				box.appendChild(
+					buildNoticeTable(
+						model.notices,
+						t('thematiq', 'Token in the file'),
+						t('thematiq', 'What thematiq reports'),
+					),
+				)
+			}
+			box.appendChild(
+				resultNode(
+					'p',
+					'thematiq-upload-result__hint',
+					t(
+						'thematiq',
+						'An @import, an @font-face or a comment does not survive the import: thematiq rewrites every token as one property. Such lines do not invalidate the upload; they simply do not get in.',
+					),
+				),
+			)
+			return box
+		}
+
+		/**
+		 * "Record as deprecations": keeps an upload's deprecation notices as deprecation records
+		 * (openspec/specs/token-deprecations/spec.md, imported notices). Nothing is recorded
+		 * without this click.
+		 *
+		 * @param {Array<object>} notices The notices that name a CSS variable.
+		 * @return {HTMLButtonElement} The button.
+		 */
+		function buildAdoptNoticesButton(notices) {
+			var button = document.createElement('button')
+			button.type = 'button'
+			button.className = 'nldesign-adopt-notices'
+			button.textContent = t('thematiq', 'Record as deprecations')
+			button.addEventListener('click', function () {
+				button.disabled = true
+				fetch(
+					OC.generateUrl(
+						'/apps/thematiq/settings/tokens/deprecations/adopt',
+					),
+					{
+						method: 'POST',
+						headers: {
+							'Content-Type': 'application/json',
+							requesttoken: OC.requestToken,
+						},
+						body: JSON.stringify({ notices: notices }),
+					},
+				)
+					.then(function (r) {
+						return r.json()
+					})
+					.then(function (data) {
+						var count = (data.recorded || []).length
+						notify(
+							n(
+								'thematiq',
+								'Recorded {count} deprecation.',
+								'Recorded {count} deprecations.',
+								count,
+								{ count: count },
+							),
+						)
+						document.dispatchEvent(
+							new CustomEvent('thematiq:deprecations-changed'),
+						)
+					})
+					.catch(function () {
+						button.disabled = false
+						notify(t('thematiq', 'The notices were not recorded.'))
+					})
+			})
+			return button
+		}
+
+		/**
+		 * The simple brand form (openspec/specs/simple-brand-form/spec.md): the preview derives the
+		 * set with window.NldesignBrandForm over the server's rules and defaults, so it shows what is
+		 * stored; saving posts to /settings/tokensets/from-colours.
+		 */
+		function initBrandForm() {
+			var form = document.getElementById('nldesign-brand-form')
+			var brandForm = window.NldesignBrandForm
+			if (form === null || !brandForm) {
+				return
+			}
+			var nameInput = document.getElementById('nldesign-brand-name')
+			var primaryInput = document.getElementById('nldesign-brand-primary')
+			var backgroundInput = document.getElementById(
+				'nldesign-brand-background',
+			)
+			var actionToggle = document.getElementById(
+				'nldesign-brand-action-enabled',
+			)
+			var actionInput = document.getElementById('nldesign-brand-action')
+			// The main button's own colour, or '' while the box is not ticked.
+			function actionColour() {
+				return actionToggle !== null
+					&& actionToggle.checked === true
+					&& actionInput !== null
+					? actionInput.value
+					: ''
+			}
+			var logoInput = document.getElementById('nldesign-brand-logo')
+			var sample = document.getElementById('nldesign-brand-sample')
+			var sampleHover = document.getElementById('nldesign-brand-sample-hover')
+			var readout = document.getElementById('nldesign-brand-contrast')
+			var resultEl = document.getElementById('nldesign-brand-result')
+			var saveBtn = document.getElementById('nldesign-brand-save')
+			var inputs = null
+
+			function ratioLine(label, value, minimum) {
+				var line = document.createElement('div')
+				line.className = 'nldesign-brand-ratio'
+				var pill = document.createElement('span')
+				pill.className =
+					'nldesign-brand-ratio__pill'
+					+ (value < minimum ? ' nldesign-brand-ratio__pill--below' : '')
+				pill.textContent =
+					value < minimum ? t('thematiq', 'Below') : t('thematiq', 'Meets')
+				var text = document.createElement('span')
+				text.textContent = t(
+					'thematiq',
+					'{label}: {ratio}:1, needs {min}:1.',
+				)
+					.replace('{label}', label)
+					.replace('{ratio}', value.toFixed(2))
+					.replace('{min}', String(minimum))
+				if (value < minimum) {
+					text.textContent +=
+						' '
+						+ t(
+							'thematiq',
+							'Warning: below the threshold. You can still save.',
+						)
+				}
+				line.append(pill, text)
+				return line
+			}
+
+			function repaint() {
+				if (inputs === null) {
+					return
+				}
+				var result = brandForm.derive(
+					inputs,
+					primaryInput.value,
+					backgroundInput.value,
+					actionColour(),
+				)
+				if (result === null) {
+					return
+				}
+				var d = result.declarations
+				// The samples are the main button: its own colour when the form
+				// gives one, else the primary.
+				var fill =
+					d['--nldesign-color-action'] || d['--nldesign-color-primary']
+				var label =
+					d['--nldesign-color-action-text']
+					|| d['--nldesign-color-primary-text']
+				sample.style.background = fill
+				sample.style.color = label
+				sampleHover.style.background =
+					d['--nldesign-color-action-hover']
+					|| d['--nldesign-color-primary-hover']
+				sampleHover.style.color = label
+				form.style.setProperty(
+					'--brand-form-background',
+					d['--nldesign-color-nav-background'],
+				)
+				readout.replaceChildren(
+					ratioLine(
+						t('thematiq', 'Text on primary'),
+						result.textRatio,
+						brandForm.TEXT_MIN,
+					),
+					ratioLine(
+						t('thematiq', 'Primary on background'),
+						result.uiRatio,
+						brandForm.UI_MIN,
+					),
+				)
+				if (result.actionTextRatio !== null) {
+					readout.appendChild(
+						ratioLine(
+							t('thematiq', 'Text on the main button'),
+							result.actionTextRatio,
+							brandForm.TEXT_MIN,
+						),
+					)
+				}
+			}
+
+			function showResult(text) {
+				resultEl.style.display = 'block'
+				resultEl.textContent = text
+			}
+
+			// The two colors start as the theme the page is wearing, and follow
+			// it when another theme is applied, until the admin picks their own.
+			var picked = false
+			function followTheme() {
+				if (picked === true) {
+					return
+				}
+				var style = getComputedStyle(document.documentElement)
+				var primary = style.getPropertyValue('--color-primary').trim()
+				var background = style
+					.getPropertyValue('--color-main-background')
+					.trim()
+				// Only what the page actually declares: an empty value would
+				// read as black.
+				if (primary !== '' && TT.normaliseColorForPicker) {
+					primaryInput.value = TT.normaliseColorForPicker(primary)
+				}
+				if (background !== '' && TT.normaliseColorForPicker) {
+					backgroundInput.value = TT.normaliseColorForPicker(background)
+				}
+				repaint()
+			}
+
+			function pick() {
+				picked = true
+				repaint()
+			}
+
+			primaryInput.addEventListener('input', pick)
+			backgroundInput.addEventListener('input', pick)
+			if (actionToggle !== null && actionInput !== null) {
+				actionToggle.addEventListener('change', function () {
+					actionInput.disabled = actionToggle.checked !== true
+					repaint()
+				})
+				actionInput.addEventListener('input', repaint)
+			}
+			document.addEventListener('thematiq:theme-applied', followTheme)
+			var coloursTab = document.getElementById('nldesign-create-tab-colours')
+			if (coloursTab !== null) {
+				coloursTab.addEventListener('click', followTheme)
+			}
+			followTheme()
+
+			var logoBtn = document.getElementById('nldesign-brand-logo-btn')
+			var logoName = document.getElementById('nldesign-brand-logo-name')
+			if (logoBtn !== null && logoInput !== null) {
+				logoBtn.addEventListener('click', function () {
+					logoInput.click()
+				})
+				logoInput.addEventListener('change', function () {
+					if (logoName !== null) {
+						logoName.textContent =
+							logoInput.files && logoInput.files[0]
+								? logoInput.files[0].name
+								: t('thematiq', 'No file chosen')
+					}
+				})
+			}
+
+			fetch(OC.generateUrl('/apps/thematiq/settings/tokensets/from-colours'), {
+				headers: { requesttoken: OC.requestToken },
+			})
+				.then(function (r) {
+					return r.json()
+				})
+				.then(function (data) {
+					inputs = data
+					repaint()
+				})
+				.catch(function (err) {
+					console.error('Error loading the brand form rules:', err)
+				})
+
+			saveBtn.addEventListener('click', function () {
+				var name = nameInput.value.trim()
+				if (name === '') {
+					notify(t('thematiq', 'Enter a token set name first.'))
+					nameInput.focus()
+					return
+				}
+				var formData = new FormData()
+				formData.append('name', name)
+				formData.append('primary', primaryInput.value)
+				formData.append('background', backgroundInput.value)
+				if (actionColour() !== '') {
+					formData.append('action', actionColour())
+				}
+				if (logoInput !== null && logoInput.files && logoInput.files[0]) {
+					formData.append('logo', logoInput.files[0])
+				}
+				fetch(
+					OC.generateUrl('/apps/thematiq/settings/tokensets/from-colours'),
+					{
+						method: 'POST',
+						headers: { requesttoken: OC.requestToken },
+						body: formData,
+					},
+				)
+					.then(function (r) {
+						return r.json().then(function (data) {
+							return { status: r.status, data: data }
 						})
-						.join(', ')
-					item.textContent =
-						reasonLabel(group.reason)
-						+ ' ('
-						+ group.items.length
-						+ '): '
-						+ paths
-					list.appendChild(item)
-				})
-				fragment.appendChild(list)
-			}
-
-			if (data.importWarnings && data.importWarnings.length > 0) {
-				var warnList = document.createElement('ul')
-				warnList.className = 'nldesign-deprecation-list'
-				data.importWarnings.forEach(function (w) {
-					var item = document.createElement('li')
-					item.textContent = w.path + (w.message ? ': ' + w.message : '')
-					warnList.appendChild(item)
-				})
-				fragment.appendChild(warnList)
-			}
-
-			return fragment
+					})
+					.then(function (res) {
+						if (res.status >= 400) {
+							showResult(
+								t('thematiq', 'Not saved:')
+									+ ' '
+									+ (res.data.error || ''),
+							)
+							return
+						}
+						showResult(
+							t(
+								'thematiq',
+								'"{name}" is saved and is now in the dropdown. Select it to apply it.',
+							).replace('{name}', name),
+						)
+						loadCustomTokenSets()
+						refreshTokenSetCatalogue().catch(function () {})
+					})
+					.catch(function (err) {
+						console.error('Error creating the house style:', err)
+						showResult(t('thematiq', 'Not saved.'))
+					})
+			})
 		}
 
-		function uploadCustomTokenSet(name, file) {
+		function uploadCustomTokenSet(name, file, brands) {
 			var resultEl = document.getElementById('nldesign-upload-result')
+			var fileName = file instanceof Blob && file.name ? file.name : ''
 			var formData = new FormData()
 			formData.append('name', name)
-			formData.append('file', file)
+			// `file` is a File from the picker, or `{content}` from the paste box.
+			if (file instanceof Blob) {
+				formData.append('file', file)
+			} else {
+				formData.append('content', file.content)
+			}
+			;(brands || []).forEach(function (key) {
+				formData.append('brands[]', key)
+			})
 
 			fetch(OC.generateUrl('/apps/thematiq/settings/tokensets/upload'), {
 				method: 'POST',
@@ -5452,18 +8397,19 @@
 				.then(function (res) {
 					if (resultEl !== null) {
 						resultEl.style.display = 'block'
-						resultEl.innerHTML = ''
+						resultEl.replaceChildren()
 					}
 					if (res.status >= 400) {
 						if (resultEl !== null) {
 							resultEl.appendChild(
-								document.createTextNode(
-									t('thematiq', 'Upload failed:')
-										+ ' '
-										+ (res.data.error || ''),
+								buildRefusedResult(
+									UR.refused(res.data, {
+										status: res.status,
+										fileName: fileName,
+										label: reasonText,
+									}),
 								),
 							)
-							resultEl.appendChild(buildDiagnosticsFragment(res.data))
 						}
 						notify(
 							t('thematiq', 'Upload failed:')
@@ -5472,32 +8418,49 @@
 						)
 						return
 					}
-					var msg = t(
-						'nldesign',
-						'{imported} tokens imported, {skipped} skipped.',
-					)
-						.replace('{imported}', res.data.imported)
-						.replace('{skipped}', (res.data.skipped || []).length)
-					if (res.data.version) {
-						msg +=
-							' '
-							+ t('thematiq', 'Package version: {version}').replace(
-								'{version}',
-								res.data.version,
+					// One source, several brands: choose first, then the same upload again.
+					if (res.data.multiBrand === true && res.data.stored !== true) {
+						if (resultEl !== null) {
+							renderBrandPicker(
+								resultEl,
+								name,
+								file,
+								res.data.brands || [],
 							)
+						}
+						return
 					}
-					if (res.data.warnings && res.data.warnings.length > 0) {
-						msg +=
-							' '
-							+ t(
-								'nldesign',
-								'{count} WCAG AA contrast warning(s) — see the apply dialog.',
-							).replace('{count}', res.data.warnings.length)
+					if (res.data.multiBrand === true) {
+						if (resultEl !== null) {
+							resultEl.appendChild(
+								document.createTextNode(
+									n(
+										'thematiq',
+										'{count} brand imported as a token set.',
+										'{count} brands imported as token sets.',
+										(res.data.sets || []).length,
+										{ count: (res.data.sets || []).length },
+									),
+								),
+							)
+						}
+						loadCustomTokenSets()
+						refreshTokenSetCatalogue().catch(function () {})
+						return
 					}
 					if (resultEl !== null) {
-						resultEl.appendChild(document.createTextNode(msg))
-						resultEl.appendChild(buildDiagnosticsFragment(res.data))
+						resultEl.appendChild(
+							buildStoredResult(
+								UR.stored(res.data, {
+									name: name,
+									fileName: fileName,
+									label: reasonText,
+								}),
+								res.data,
+							),
+						)
 					}
+					lastUploadId = res.data.id || null
 					loadCustomTokenSets()
 					// The dropdown and tokenSetsData were built from initial state
 					// at page load; bring both in line with the catalogue so the
@@ -5519,7 +8482,7 @@
 						.catch(function () {
 							notify(
 								t(
-									'nldesign',
+									'thematiq',
 									'Token set uploaded. Reload the page to apply it.',
 								),
 							)
@@ -5530,6 +8493,425 @@
 					notify(t('thematiq', 'Upload failed.'))
 				})
 		}
+
+		/**
+		 * The brand picker after a multi-brand upload, as the TqChooseBrands board
+		 * draws it (openspec/specs/multi-brand-token-sources): a dialog with one
+		 * labelled checkbox per brand, all ticked, with its token count and group.
+		 * Import repeats the upload with the chosen brands; Cancel, Escape and
+		 * the close button store nothing. Focus moves to the picker's legend.
+		 *
+		 * @param {HTMLElement} resultEl The upload result region.
+		 * @param {string} name The source name.
+		 * @param {File} file The uploaded file.
+		 * @param {Array<object>} brands The brands the server found.
+		 * @return {void}
+		 */
+		function renderBrandPicker(resultEl, name, file, brands) {
+			var frame = window.ThematiqAdminDialog
+			if (frame === undefined) {
+				return
+			}
+			var h = frame.h
+			var picker = h('fieldset', { class: 'nldesign-brand-picker' }, [
+				h('legend', {
+					tabindex: '-1',
+					class: 'thematiq-admin-dialog__lead',
+					text: t(
+						'thematiq',
+						'This file holds {count} brands. Choose the ones to import.',
+						{ count: brands.length },
+					),
+				}),
+				file && file.name
+					? h('code', { class: 'thematiq-brand-file', text: file.name })
+					: null,
+				h(
+					'div',
+					{ class: 'thematiq-brand-list' },
+					brands.map(function (brand, index) {
+						var id = 'nldesign-brand-pick-' + index
+						return h('div', { class: 'thematiq-brand-row' }, [
+							h('input', {
+								type: 'checkbox',
+								id: id,
+								value: brand.key,
+								checked: true,
+							}),
+							h('label', { for: id }, [
+								h('span', {
+									class: 'thematiq-brand-row__name',
+									text: brand.name,
+								}),
+								' ',
+								h('span', {
+									class: 'thematiq-brand-row__meta',
+									text:
+										n(
+											'thematiq',
+											'({count} token)',
+											'({count} tokens)',
+											brand.tokenCount,
+											{ count: brand.tokenCount },
+										) + (brand.group ? ' · ' + brand.group : ''),
+								}),
+							]),
+						])
+					}),
+				),
+			])
+
+			/**
+			 * Close without importing, and say so in the result region.
+			 *
+			 * @param {object} dialog The open dialog.
+			 * @return {void}
+			 */
+			function nothing(dialog) {
+				dialog.close()
+				resultEl.replaceChildren()
+				resultEl.appendChild(
+					document.createTextNode(t('thematiq', 'Nothing was imported.')),
+				)
+			}
+
+			var dialog = frame.open({
+				id: 'nldesign-brand-picker-dialog',
+				width: 640,
+				focus: '.nldesign-brand-picker legend',
+				eyebrow: t('thematiq', 'Upload file'),
+				title: t('thematiq', 'Choose brands to import'),
+				body: [
+					picker,
+					frame.notice(
+						t(
+							'thematiq',
+							'Each brand becomes its own token set that stays linked to this file. When a new version comes, Update source updates all brands at once.',
+						),
+						'info',
+					),
+				],
+				onDismiss: function () {
+					nothing(dialog)
+				},
+				actions: [
+					{
+						label: t('thematiq', 'Cancel'),
+						className: 'nldesign-brand-cancel',
+						onClick: nothing,
+					},
+					{
+						label: t('thematiq', 'Import chosen brands'),
+						variant: 'primary',
+						className: 'nldesign-brand-import',
+						onClick: function (open) {
+							var chosen = Array.prototype.slice
+								.call(
+									picker.querySelectorAll(
+										'input[type="checkbox"]:checked',
+									),
+								)
+								.map(function (box) {
+									return box.value
+								})
+							if (chosen.length === 0) {
+								notify(t('thematiq', 'Choose at least one brand.'))
+								return
+							}
+							open.close()
+							uploadCustomTokenSet(name, file, chosen)
+						},
+					},
+				],
+			})
+		}
+
+		/**
+		 * Update a multi-brand source from a new file; the report goes to the result region.
+		 *
+		 * @param {string} sourceId The source id.
+		 * @param {File} file The new file.
+		 * @return {Promise<void>}
+		 */
+		function updateTokenSource(sourceId, file) {
+			var resultEl = document.getElementById('nldesign-upload-result')
+			var formData = new FormData()
+			formData.append('file', file)
+			return fetch(
+				OC.generateUrl(
+					'/apps/thematiq/settings/tokensets/sources/'
+						+ encodeURIComponent(sourceId),
+				),
+				{
+					method: 'POST',
+					headers: { requesttoken: OC.requestToken },
+					body: formData,
+				},
+			)
+				.then(function (r) {
+					return r.json().then(function (data) {
+						return { ok: r.ok, data: data || {} }
+					})
+				})
+				.then(function (res) {
+					var text = res.ok
+						? t(
+								'thematiq',
+								'Updated: {updated}. Missing from the file, kept as they were: {missing}. New in the file, not imported: {new}.',
+								{
+									updated:
+										(res.data.updated || []).join(', ') || '-',
+									missing:
+										(res.data.missing || []).join(', ') || '-',
+									new: (res.data.new || []).join(', ') || '-',
+								},
+							)
+						: t('thematiq', 'The source was not updated:')
+							+ ' '
+							+ (res.data.error || '')
+					if (resultEl !== null) {
+						resultEl.style.display = 'block'
+						resultEl.textContent = text
+					}
+					loadCustomTokenSets()
+				})
+				.catch(function () {
+					notify(t('thematiq', 'The source was not updated.'))
+				})
+		}
+
+		/**
+		 * The URL of a set's token reference (openspec/specs/token-reference/spec.md).
+		 *
+		 * @param {string} id The token set id.
+		 * @param {string} format `html` or `md`.
+		 * @param {boolean} download Whether the browser saves it as a file.
+		 * @return {string} The URL.
+		 */
+		function tokenReferenceUrl(id, format, download) {
+			return (
+				OC.generateUrl(
+					'/apps/thematiq/api/token-sets/'
+						+ encodeURIComponent(id)
+						+ '/reference',
+				)
+				+ '?format='
+				+ format
+				+ (download ? '&download=1' : '')
+			)
+		}
+
+		/**
+		 * Open a CSRF-protected page in a new tab.
+		 *
+		 * The tab is opened inside the click, so no popup blocker stops it, and
+		 * filled once the page has been fetched with the request token.
+		 *
+		 * @param {string} url     The page.
+		 * @param {string} failure What to tell the admin when it fails.
+		 *
+		 * @return {void}
+		 */
+		function openWithToken(url, failure) {
+			var tab = window.open('', '_blank')
+			// A blocked popup used to make this navigate the settings page
+			// itself to the page, which lost any unsaved edits on it.
+			if (tab === null) {
+				notify(
+					t(
+						'thematiq',
+						'The browser blocked the new tab, so the page did not open. Allow pop-ups for this site and try again.',
+					),
+				)
+				return
+			}
+			fetch(url, {
+				headers: { requesttoken: OC.requestToken },
+			})
+				.then(function (r) {
+					if (r.ok === false) {
+						throw new Error('page failed: ' + r.status)
+					}
+					return r.blob()
+				})
+				.then(function (blob) {
+					var page = URL.createObjectURL(
+						new Blob([blob], { type: 'text/html' }),
+					)
+					tab.opener = null
+					tab.location.href = page
+					// Long enough for the tab to have loaded it.
+					window.setTimeout(function () {
+						URL.revokeObjectURL(page)
+					}, 60000)
+				})
+				.catch(function (err) {
+					tab.close()
+					console.error('Error opening ' + url + ':', err)
+					notify(failure)
+				})
+		}
+
+		/**
+		 * Every token reference link on the page, the two by the dropdown and
+		 * the two in each custom set row, fetches with the request token.
+		 *
+		 * The endpoint is CSRF-protected, and following the link carried no
+		 * token, so both the page and the download were refused. Delegated on
+		 * the settings section, because the custom set rows are rendered after
+		 * this runs.
+		 *
+		 * @spec openspec/specs/token-reference/spec.md
+		 */
+		function initTokenReferenceClicks() {
+			if (settingsEl === null) {
+				return
+			}
+			settingsEl.addEventListener('click', function (e) {
+				var link =
+					e.target && e.target.closest
+						? e.target.closest('a.nldesign-token-reference-link')
+						: null
+				if (link === null || !link.getAttribute('href')) {
+					return
+				}
+				e.preventDefault()
+				var href = link.getAttribute('href')
+				var failure = t(
+					'thematiq',
+					'The token reference could not be loaded.',
+				)
+				if (href.indexOf('download=1') !== -1) {
+					downloadWithToken(href, 'token-reference.md', failure)
+					return
+				}
+				openWithToken(href, failure)
+			})
+		}
+
+		initTokenReferenceClicks()
+
+		/**
+		 * Keep the two reference links next to the dropdown on the selected set.
+		 */
+		function initTokenReferenceLinks() {
+			var view = document.getElementById('nldesign-token-reference-link')
+			var save = document.getElementById('nldesign-token-reference-download')
+			if (view === null || save === null || tokenSetSelect === null) {
+				return
+			}
+			function update() {
+				view.href = tokenReferenceUrl(tokenSetSelect.value, 'html', false)
+				save.href = tokenReferenceUrl(tokenSetSelect.value, 'md', true)
+			}
+			tokenSetSelect.addEventListener('change', update)
+			update()
+		}
+
+		initTokenReferenceLinks()
+
+		/**
+		 * Download a token set as a W3C Design Tokens (DTCG) document
+		 * (openspec/specs/token-set-dtcg-export/spec.md).
+		 *
+		 * @param {string} id The token set id.
+		 * @return {void}
+		 */
+		function downloadDtcg(id) {
+			// The format chosen for Figma and other design tools
+			// (openspec/changes/figma-token-files). Without the list: the W3C document.
+			var formatSelect = document.getElementById('nldesign-figma-format')
+			var format = formatSelect === null ? 'dtcg' : formatSelect.value
+			var studio =
+				format === 'tokens-studio' || format === 'tokens-studio-legacy'
+			downloadWithToken(
+				OC.generateUrl(
+					'/apps/thematiq/settings/tokensets/'
+						+ encodeURIComponent(id)
+						+ (format === 'openproject' ? '/set-file' : '/dtcg'),
+				)
+					+ (format === 'dtcg' || format === 'openproject'
+						? ''
+						: '?format=' + encodeURIComponent(format)),
+				format === 'openproject'
+					? 'thematiq-' + id + '.json'
+					: id + (studio ? '.tokens-studio.json' : '.tokens.json'),
+				t('thematiq', 'The design tokens could not be downloaded.'),
+			)
+		}
+
+		/**
+		 * "Download as design tokens" next to the dropdown acts on the selected set.
+		 */
+		function initDtcgDownload() {
+			var button = document.getElementById('nldesign-dtcg-download')
+			if (button === null || tokenSetSelect === null) {
+				return
+			}
+			button.addEventListener('click', function () {
+				downloadDtcg(tokenSetSelect.value)
+			})
+		}
+
+		initDtcgDownload()
+
+		/**
+		 * Search the token set list by name or id (openspec/changes/token-set-picker-search).
+		 *
+		 * Hides every option that does not match and says how many are left. The selected
+		 * set stays visible, so the list never shows a value it does not hold. Escape empties
+		 * the field. Accents and case do not count: "fryslan" finds "Fryslân".
+		 */
+		function initTokenSetSearch() {
+			var input = document.getElementById('nldesign-token-set-search')
+			var status = document.getElementById('nldesign-token-set-search-status')
+			if (input === null || tokenSetSelect === null) {
+				return
+			}
+			var fold = function (text) {
+				return String(text)
+					.normalize('NFD')
+					.replace(/[\u0300-\u036f]/g, '')
+					.toLowerCase()
+					.trim()
+			}
+			var apply = function () {
+				var query = fold(input.value)
+				var options = tokenSetSelect.options
+				var shown = 0
+				for (var i = 0; i < options.length; i++) {
+					var option = options[i]
+					var match =
+						query === ''
+						|| fold(option.textContent).indexOf(query) !== -1
+						|| fold(option.value).indexOf(query) !== -1
+					option.hidden = !match && !option.selected
+					if (match) {
+						shown++
+					}
+				}
+				if (status !== null) {
+					status.textContent =
+						query === ''
+							? ''
+							: t('thematiq', '{shown} of {total} sets match', {
+									shown: shown,
+									total: options.length,
+								})
+				}
+			}
+			input.addEventListener('input', apply)
+			input.addEventListener('keydown', function (event) {
+				if (event.key === 'Escape' && input.value !== '') {
+					event.preventDefault()
+					input.value = ''
+					apply()
+				}
+			})
+			tokenSetSelect.addEventListener('change', apply)
+		}
+
+		initTokenSetSearch()
 
 		function loadCustomTokenSets() {
 			var listEl = document.getElementById('nldesign-custom-set-list')
@@ -5543,187 +8925,580 @@
 					return r.json()
 				})
 				.then(function (data) {
-					renderCustomSetList(listEl, (data && data.sets) || [])
+					var sets = (data && data.sets) || []
+					renderCustomSetList(listEl, sets)
+					markIncompleteUpload(sets)
+					document.dispatchEvent(
+						new CustomEvent('thematiq:custom-sets', {
+							detail: { sets: sets },
+						}),
+					)
 				})
 				.catch(function (err) {
 					console.error('Error loading custom token sets:', err)
 					listEl.textContent = t(
-						'nldesign',
+						'thematiq',
 						'Failed to load custom token sets.',
 					)
 				})
 		}
 
+		/**
+		 * The header of a multi-brand source in the custom set list: its name and an
+		 * "Update source" action that takes a new file.
+		 *
+		 * @param {object} set The first brand set of the source.
+		 * @return {HTMLElement} The header.
+		 */
+		function buildSourceHeader(set) {
+			var header = document.createElement('tr')
+			header.className = 'nldesign-custom-source'
+			var cell = document.createElement('td')
+			cell.colSpan = 5
+			var title = document.createElement('strong')
+			title.textContent = String(set.name || '').split(':')[0]
+			cell.appendChild(title)
+			var input = document.createElement('input')
+			input.type = 'file'
+			input.accept = '.css,.json,.tokens.json'
+			input.hidden = true
+			input.addEventListener('change', function () {
+				if (input.files && input.files[0]) {
+					updateTokenSource(set.source.id, input.files[0])
+				}
+			})
+			var button = document.createElement('button')
+			button.type = 'button'
+			button.className =
+				'nldesign-btn nldesign-btn--small nldesign-source-update'
+			button.textContent = t('thematiq', 'Update source')
+			button.setAttribute(
+				'aria-label',
+				t('thematiq', 'Update source {name}', { name: title.textContent }),
+			)
+			button.addEventListener('click', function () {
+				input.click()
+			})
+			cell.appendChild(button)
+			cell.appendChild(input)
+			header.appendChild(cell)
+			return header
+		}
+
+		/**
+		 * The "…" menu of a row: a button that opens the set's actions.
+		 *
+		 * @param {string} name The set's name.
+		 * @param {Array<HTMLElement>} items The actions.
+		 * @return {HTMLElement} The menu.
+		 */
+		function buildRowMenu(name, items) {
+			var wrap = document.createElement('div')
+			wrap.className = 'nldesign-custom-set-actions'
+			var toggle = document.createElement('button')
+			toggle.type = 'button'
+			toggle.className = 'nldesign-custom-set-menu-toggle'
+			toggle.textContent = '…'
+			toggle.setAttribute('aria-haspopup', 'true')
+			toggle.setAttribute('aria-expanded', 'false')
+			toggle.setAttribute(
+				'aria-label',
+				t('thematiq', 'Actions for {name}', { name: name }, undefined, {
+					escape: false,
+				}),
+			)
+			var menu = document.createElement('div')
+			menu.className = 'nldesign-custom-set-menu'
+			menu.hidden = true
+			items.forEach(function (item) {
+				menu.appendChild(item)
+				item.addEventListener('click', function () {
+					menu.hidden = true
+					toggle.setAttribute('aria-expanded', 'false')
+				})
+			})
+			toggle.addEventListener('click', function () {
+				var open = menu.hidden === true
+				document
+					.querySelectorAll('.nldesign-custom-set-menu')
+					.forEach(function (other) {
+						other.hidden = true
+					})
+				document
+					.querySelectorAll('.nldesign-custom-set-menu-toggle')
+					.forEach(function (other) {
+						other.setAttribute('aria-expanded', 'false')
+					})
+				menu.hidden = !open
+				toggle.setAttribute('aria-expanded', open ? 'true' : 'false')
+			})
+			wrap.addEventListener('keydown', function (event) {
+				if (event.key === 'Escape' && menu.hidden === false) {
+					menu.hidden = true
+					toggle.setAttribute('aria-expanded', 'false')
+					toggle.focus()
+				}
+			})
+			wrap.append(toggle, menu)
+			return wrap
+		}
+
+		/**
+		 * Where a set is used, as far as this page knows: active or not.
+		 *
+		 * @param {string} id The set id.
+		 * @return {string} The text.
+		 */
+		function customSetUse(id) {
+			return pageTokenSetId === id ? t('thematiq', 'Active') : ''
+		}
+
+		/**
+		 * How a custom set was made, for the own sets table (TqUploadSet): the
+		 * Made from cell and the line under the name. A set stored before the
+		 * origin was kept has neither.
+		 *
+		 * @param {object} set The listed set.
+		 * @return {{column: string, line: string}} The cell text and the line.
+		 * @spec openspec/specs/custom-token-sets/spec.md
+		 */
+		function customSetOrigin(set) {
+			var origin = set.origin || {}
+			if (origin.kind === 'colours') {
+				return {
+					column: t('thematiq', 'Colours'),
+					line: t('thematiq', 'made from colours'),
+				}
+			}
+			if (origin.kind === 'gallery') {
+				return { column: t('thematiq', 'Gallery'), line: '' }
+			}
+			if (origin.kind === 'file') {
+				var formats = {
+					A: t('thematiq', 'design tokens CSS'),
+					B: t('thematiq', 'W3C Design Tokens JSON'),
+					C: t('thematiq', 'Style Dictionary JSON'),
+					D: t('thematiq', 'NL Design CSS'),
+				}
+				return {
+					column: t('thematiq', 'File'),
+					line: Object.prototype.hasOwnProperty.call(formats, origin.input)
+						? t(
+								'thematiq',
+								'uploaded as {format}',
+								{ format: formats[origin.input] },
+								undefined,
+								{ escape: false },
+							)
+						: t('thematiq', 'uploaded as a file'),
+				}
+			}
+			return { column: '—', line: '' }
+		}
+
 		function renderCustomSetList(listEl, sets) {
-			listEl.innerHTML = ''
+			listEl.replaceChildren()
 			if (sets.length === 0) {
-				var empty = document.createElement('p')
-				empty.className = 'settings-hint'
-				empty.textContent = t(
-					'nldesign',
+				var empty = document.createElement('tr')
+				var none = document.createElement('td')
+				none.colSpan = 5
+				none.className = 'settings-hint'
+				none.textContent = t(
+					'thematiq',
 					'No custom token sets uploaded yet.',
 				)
+				empty.appendChild(none)
 				listEl.appendChild(empty)
 				return
 			}
 
-			sets.forEach(function (set) {
-				var row = document.createElement('div')
-				row.className = 'nldesign-custom-set-row'
+			// Brands of one source sit together under its name, with "Update source".
+			var lastSource = null
+			sets.slice()
+				.sort(function (a, b) {
+					var sa = a.source ? a.source.id : ''
+					var sb = b.source ? b.source.id : ''
+					return sa === sb ? 0 : sa < sb ? -1 : 1
+				})
+				.forEach(function (set) {
+					if (set.source && set.source.id !== lastSource) {
+						lastSource = set.source.id
+						listEl.appendChild(buildSourceHeader(set))
+					}
+					if (!set.source) {
+						lastSource = null
+					}
+					var row = document.createElement('tr')
+					row.className = 'nldesign-custom-set-row'
+					row.setAttribute('data-set-id', set.id)
+					if (set.source) {
+						row.classList.add('nldesign-custom-set-row--brand')
+					}
 
-				var nameSpan = document.createElement('span')
-				nameSpan.className = 'nldesign-custom-set-name'
-				nameSpan.textContent = set.name || set.id
-				row.appendChild(nameSpan)
+					var nameCell = document.createElement('td')
+					nameCell.className = 'nldesign-custom-set-cell'
+					var swatch = document.createElement('span')
+					swatch.className = 'nldesign-custom-set-swatch'
+					swatch.setAttribute('aria-hidden', 'true')
+					var primary = set.theming && set.theming.primary_color
+					if (primary) {
+						swatch.style.background = primary
+					}
+					var nameText = document.createElement('span')
+					nameText.className = 'nldesign-custom-set-text'
+					var nameSpan = document.createElement('span')
+					nameSpan.className = 'nldesign-custom-set-name'
+					nameSpan.textContent = set.name || set.id
+					nameText.appendChild(nameSpan)
+					var metaLine = document.createElement('span')
+					metaLine.className = 'nldesign-custom-set-meta'
+					var made = customSetOrigin(set)
+					if (set.version || made.line) {
+						var versionSpan = document.createElement('span')
+						versionSpan.className = 'nldesign-custom-set-version'
+						versionSpan.textContent = set.version
+							? (made.line
+									? t('thematiq', 'v{version}, {origin}', {
+											version: set.version,
+											origin: made.line,
+										}, undefined, { escape: false })
+									: t('thematiq', 'v{version}', {
+											version: set.version,
+										}))
+							: made.line.charAt(0).toUpperCase() + made.line.slice(1)
+						metaLine.appendChild(versionSpan)
+					}
+					nameText.appendChild(metaLine)
+					nameCell.append(swatch, nameText)
+					row.appendChild(nameCell)
 
-				if (set.version) {
-					var versionSpan = document.createElement('span')
-					versionSpan.className = 'nldesign-custom-set-version'
-					versionSpan.textContent = t('thematiq', 'v{version}', {
-						version: set.version,
+					// Made from: File, Colours or Gallery (TqUploadSet).
+					var madeCell = document.createElement('td')
+					madeCell.className = 'nldesign-custom-set-origin'
+					madeCell.textContent = made.column
+					row.appendChild(madeCell)
+
+					// Three states, in order of what the admin most needs to know:
+					// a set that never defines the vocabulary is broken in a way no
+					// contrast ratio can reveal, so "Incomplete set" wins over
+					// "Contrast warning".
+					var warnings = set.warnings || []
+					var incomplete = warnings.filter(function (w) {
+						return w && w.kind === 'incomplete'
 					})
-					row.appendChild(versionSpan)
-				}
+					var contrast = warnings.filter(function (w) {
+						return w && w.kind !== 'incomplete'
+					})
 
-				// Three states, in order of what the admin most needs to know:
-				// a set that never defines the vocabulary is broken in a way no
-				// contrast ratio can reveal, so "Incomplete set" wins over
-				// "Contrast warning".
-				var warnings = set.warnings || []
-				var incomplete = warnings.filter(function (w) {
-					return w && w.kind === 'incomplete'
-				})
-				var contrast = warnings.filter(function (w) {
-					return w && w.kind !== 'incomplete'
-				})
+					var badge = document.createElement('span')
+					badge.className = 'nldesign-badge'
+					if (incomplete.length > 0) {
+						badge.classList.add('nldesign-badge--warning')
+						badge.textContent = t('thematiq', 'Incomplete set')
+						badge.setAttribute(
+							'title',
+							incompleteWarningLines(incomplete[0]).join('\n'),
+						)
+					} else if (contrast.length > 0) {
+						badge.classList.add('nldesign-badge--warning')
+						badge.textContent = t('thematiq', 'Contrast warning')
+					} else {
+						badge.classList.add('nldesign-badge--ok')
+						// The board's check before the words, inline.
+						var check = document.createElementNS(
+							'http://www.w3.org/2000/svg',
+							'svg',
+						)
+						check.setAttribute('width', '14')
+						check.setAttribute('height', '14')
+						check.setAttribute('viewBox', '0 0 24 24')
+						check.setAttribute('fill', 'currentColor')
+						check.setAttribute('aria-hidden', 'true')
+						var checkPath = document.createElementNS(
+							'http://www.w3.org/2000/svg',
+							'path',
+						)
+						checkPath.setAttribute(
+							'd',
+							'M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z',
+						)
+						check.appendChild(checkPath)
+						badge.append(check, t('thematiq', 'WCAG AA'))
+					}
+					var contrastCell = document.createElement('td')
+					contrastCell.appendChild(badge)
+					row.appendChild(contrastCell)
+					var usedCell = document.createElement('td')
+					usedCell.className = 'nldesign-custom-set-used'
+					usedCell.textContent = customSetUse(set.id)
+					row.appendChild(usedCell)
 
-				var badge = document.createElement('span')
-				badge.className = 'nldesign-badge'
-				if (incomplete.length > 0) {
-					badge.classList.add('nldesign-badge--warning')
-					badge.textContent = t('thematiq', 'Incomplete set')
-					badge.setAttribute(
-						'title',
-						incompleteWarningLines(incomplete[0]).join('\n'),
+					// A set installed from the theme gallery names its source and
+					// licence (openspec/specs/theme-gallery/spec.md).
+					if (set.provenance && set.provenance.sourceUrl) {
+						var provenance = document.createElement('a')
+						provenance.className = 'nldesign-custom-set-provenance'
+						provenance.href = set.provenance.sourceUrl
+						provenance.target = '_blank'
+						provenance.rel = 'noopener noreferrer'
+						provenance.textContent = t(
+							'thematiq',
+							'From the gallery, licence {licence}',
+							{
+								licence: set.provenance.licence || '',
+							},
+						)
+						if (metaLine.childNodes.length > 0) {
+							metaLine.appendChild(document.createTextNode(', '))
+						}
+						metaLine.appendChild(provenance)
+					}
+
+					var downloadBtn = document.createElement('button')
+					downloadBtn.type = 'button'
+					downloadBtn.className = 'nldesign-btn nldesign-btn--small'
+					downloadBtn.textContent = t('thematiq', 'Download')
+					downloadBtn.addEventListener('click', function () {
+						downloadWithToken(
+							OC.generateUrl(
+								'/apps/thematiq/settings/tokensets/custom/'
+									+ encodeURIComponent(set.id)
+									+ '/export',
+							),
+							set.id + '.css',
+							t('thematiq', 'The token set could not be downloaded.'),
+						)
+					})
+
+					var dtcgBtn = document.createElement('button')
+					dtcgBtn.type = 'button'
+					dtcgBtn.className =
+						'nldesign-btn nldesign-btn--small nldesign-dtcg-row-download'
+					dtcgBtn.textContent = t('thematiq', 'Download as design tokens')
+					dtcgBtn.addEventListener('click', function () {
+						downloadDtcg(set.id)
+					})
+
+					// The token reference of this set (openspec/specs/token-reference/spec.md).
+					var referenceLink = document.createElement('a')
+					referenceLink.className = 'nldesign-token-reference-link'
+					referenceLink.href = tokenReferenceUrl(set.id, 'html', false)
+					referenceLink.target = '_blank'
+					referenceLink.rel = 'noopener noreferrer'
+					referenceLink.textContent = t('thematiq', 'Token reference')
+					referenceLink.setAttribute(
+						'aria-label',
+						t('thematiq', 'Token reference of {name}', {
+							name: set.name || set.id,
+						}),
 					)
-				} else if (contrast.length > 0) {
-					badge.classList.add('nldesign-badge--warning')
-					badge.textContent = t('thematiq', 'Contrast warning')
-				} else {
-					badge.textContent = t('thematiq', 'WCAG AA OK')
-				}
-				row.appendChild(badge)
 
-				var downloadBtn = document.createElement('button')
-				downloadBtn.type = 'button'
-				downloadBtn.className = 'nldesign-btn nldesign-btn--small'
-				downloadBtn.textContent = t('thematiq', 'Download')
-				downloadBtn.addEventListener('click', function () {
-					window.location = OC.generateUrl(
-						'/apps/thematiq/settings/tokensets/custom/'
-							+ encodeURIComponent(set.id)
-							+ '/export',
+					var referenceDownload = document.createElement('a')
+					referenceDownload.className = 'nldesign-token-reference-link'
+					referenceDownload.href = tokenReferenceUrl(set.id, 'md', true)
+					referenceDownload.textContent = t(
+						'thematiq',
+						'Download reference',
 					)
-				})
-				row.appendChild(downloadBtn)
+					referenceDownload.setAttribute(
+						'aria-label',
+						t('thematiq', 'Download the token reference of {name}', {
+							name: set.name || set.id,
+						}),
+					)
 
-				var deleteBtn = document.createElement('button')
-				deleteBtn.type = 'button'
-				deleteBtn.className =
-					'nldesign-btn nldesign-btn--small nldesign-btn--danger'
-				deleteBtn.textContent = t('thematiq', 'Delete')
-				deleteBtn.addEventListener('click', function () {
-					deleteCustomSet(set.id, set.name || set.id)
-				})
-				row.appendChild(deleteBtn)
+					var deleteBtn = document.createElement('button')
+					deleteBtn.type = 'button'
+					deleteBtn.className =
+						'nldesign-btn nldesign-btn--small nldesign-btn--danger'
+					deleteBtn.textContent = t('thematiq', 'Delete')
+					deleteBtn.addEventListener('click', function () {
+						deleteCustomSet(set.id, set.name || set.id)
+					})
+					var actionsCell = document.createElement('td')
+					actionsCell.appendChild(
+						buildRowMenu(set.name || set.id, [
+							downloadBtn,
+							dtcgBtn,
+							referenceLink,
+							referenceDownload,
+							deleteBtn,
+						]),
+					)
+					row.appendChild(actionsCell)
 
-				listEl.appendChild(row)
+					listEl.appendChild(row)
+				})
+		}
+
+		// As TqOwnSets draws it: the admin dialog with the panel as eyebrow,
+		// the set in the title and a red Delete token set, like Delete font.
+		function deleteCustomSet(id, name) {
+			var frame = window.ThematiqAdminDialog
+			if (frame === undefined) {
+				return
+			}
+			frame.open({
+				id: 'thematiq-delete-custom-set-dialog',
+				width: 560,
+				eyebrow: t('thematiq', 'Own token sets'),
+				title: t(
+					'thematiq',
+					'Delete custom token set {name}?',
+					{ name: name },
+					undefined,
+					{ escape: false },
+				),
+				body: [
+					frame.h('p', {
+						class: 'thematiq-admin-dialog__lead',
+						text: t(
+							'thematiq',
+							'If it is active at that moment, the theme falls back to Nextcloud.',
+						),
+					}),
+				],
+				actions: [
+					{
+						label: t('thematiq', 'Cancel'),
+						cancel: true,
+						className: 'nldesign-dialog-cancel',
+					},
+					{
+						label: t('thematiq', 'Delete token set'),
+						variant: 'danger',
+						icon: 'M19,4H15.5L14.5,3H9.5L8.5,4H5V6H19M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19Z',
+						className: 'nldesign-dialog-confirm',
+						onClick: function (dialog) {
+							dialog.close()
+							fetch(
+								OC.generateUrl(
+									'/apps/thematiq/settings/tokensets/custom/'
+										+ encodeURIComponent(id),
+								),
+								{
+									method: 'DELETE',
+									headers: { requesttoken: OC.requestToken },
+								},
+							)
+								.then(function (r) {
+									return r.json()
+								})
+								.then(function (data) {
+									if (data && data.status === 'ok') {
+										loadCustomTokenSets()
+										var wasOnPage = pageTokenSetId === id
+										var wasSelected =
+											tokenSetSelect !== null
+											&& tokenSetSelect.value === id
+										removeTokenSetOption(id)
+										// The server reset the active set to `nextcloud` when the
+										// deleted one was active; mirror that on this page.
+										var restore =
+											wasOnPage === true
+												? applyLayersFor('nextcloud')
+												: Promise.resolve(true)
+										restore.then(function () {
+											if (wasSelected === true || wasOnPage === true) {
+												reflectSelection('nextcloud')
+											}
+
+											// Deleting the ACTIVE set made the server undo
+											// what that set had pushed into core theming, so
+											// the panel further up this page is now stale:
+											// re-read it rather than leave the deleted set's
+											// colour and logo showing.
+											if (wasOnPage === true) {
+												refreshCoreTheming().catch(function (error) {
+													console.error(
+														'Error refreshing Nextcloud theming after a delete:',
+														error,
+													)
+												})
+											}
+
+											notify(
+												t('thematiq', 'Custom token set deleted.'),
+											)
+										})
+									} else {
+										notify(
+											t(
+												'thematiq',
+												'Failed to delete custom token set.',
+											),
+										)
+									}
+								})
+								.catch(function (err) {
+									console.error('Error deleting custom token set:', err)
+									notify(
+										t('thematiq', 'Failed to delete custom token set.'),
+									)
+								})
+						},
+					},
+				],
 			})
 		}
 
-		function deleteCustomSet(id, name) {
-			OC.dialogs.confirm(
-				t(
-					'nldesign',
-					'Delete the custom token set "{name}"? If it is currently active, the theme will fall back to Nextcloud.',
-				).replace('{name}', name),
-				t('thematiq', 'Delete custom token set'),
-				function (confirmed) {
-					if (confirmed !== true) {
-						return
-					}
-					fetch(
-						OC.generateUrl(
-							'/apps/thematiq/settings/tokensets/custom/'
-								+ encodeURIComponent(id),
-						),
-						{
-							method: 'DELETE',
-							headers: { requesttoken: OC.requestToken },
-						},
-					)
-						.then(function (r) {
-							return r.json()
-						})
-						.then(function (data) {
-							if (data && data.status === 'ok') {
-								loadCustomTokenSets()
-								var wasOnPage = pageTokenSetId === id
-								var wasSelected =
-									tokenSetSelect !== null
-									&& tokenSetSelect.value === id
-								removeTokenSetOption(id)
-								// The server reset the active set to `nextcloud` when the
-								// deleted one was active; mirror that on this page.
-								var restore =
-									wasOnPage === true
-										? applyLayersFor('nextcloud')
-										: Promise.resolve(true)
-								restore.then(function () {
-									if (wasSelected === true || wasOnPage === true) {
-										reflectSelection('nextcloud')
-									}
-
-									// Deleting the ACTIVE set made the server undo
-									// what that set had pushed into core theming, so
-									// the panel further up this page is now stale:
-									// re-read it rather than leave the deleted set's
-									// colour and logo showing.
-									if (wasOnPage === true) {
-										refreshCoreTheming().catch(function (error) {
-											console.error(
-												'Error refreshing Nextcloud theming after a delete:',
-												error,
-											)
-										})
-									}
-
-									notify(
-										t('thematiq', 'Custom token set deleted.'),
-									)
-								})
-							} else {
-								notify(
-									t(
-										'nldesign',
-										'Failed to delete custom token set.',
-									),
-								)
-							}
-						})
-						.catch(function (err) {
-							console.error('Error deleting custom token set:', err)
-							notify(
-								t('thematiq', 'Failed to delete custom token set.'),
-							)
-						})
-				},
-				true,
+		/**
+		 * The two ways to add a custom token set, as tabs: a click or the arrow,
+		 * Home and End keys select a tab and show its panel. Only the selected
+		 * tab is in the tab order, the way a WAI-ARIA tablist moves focus.
+		 */
+		function initCreateTabs() {
+			var tablist = document.querySelector('.nldesign-create-tabs')
+			if (tablist === null) {
+				return
+			}
+			var tabs = Array.prototype.slice.call(
+				tablist.querySelectorAll('.nldesign-create-tab'),
 			)
+
+			function select(tab) {
+				tabs.forEach(function (candidate) {
+					var on = candidate === tab
+					candidate.classList.toggle('active', on)
+					candidate.setAttribute('aria-selected', on ? 'true' : 'false')
+					candidate.tabIndex = on ? 0 : -1
+					var panel = document.getElementById(
+						candidate.getAttribute('aria-controls'),
+					)
+					if (panel !== null) {
+						panel.hidden = !on
+					}
+				})
+			}
+
+			tabs.forEach(function (tab, index) {
+				tab.addEventListener('click', function () {
+					select(tab)
+				})
+				tab.addEventListener('keydown', function (event) {
+					var next = null
+					if (event.key === 'ArrowRight') {
+						next = tabs[(index + 1) % tabs.length]
+					} else if (event.key === 'ArrowLeft') {
+						next = tabs[(index - 1 + tabs.length) % tabs.length]
+					} else if (event.key === 'Home') {
+						next = tabs[0]
+					} else if (event.key === 'End') {
+						next = tabs[tabs.length - 1]
+					}
+					if (next !== null) {
+						event.preventDefault()
+						select(next)
+						next.focus()
+					}
+				})
+			})
 		}
 
 		// Initialise the custom token set panel on page load.
 		initCustomTokenSets()
+		initCreateTabs()
+		initBrandForm()
 
 		/* ==========================================================================
 		 * RESET THEME TO NEXTCLOUD
@@ -5738,17 +9513,20 @@
 		var resetThemeBtn = document.getElementById('nldesign-reset-theme-btn')
 		if (resetThemeBtn !== null) {
 			resetThemeBtn.addEventListener('click', function () {
-				OC.dialogs.confirm(
-					t(
-						'thematiq',
-						'This fully resets the theme to stock Nextcloud: the overrides of the current theme and every change written over the Nextcloud theme are deleted, and the Nextcloud theming colours and logo return to their defaults. Custom token sets, fonts and custom CSS are kept. This cannot be undone.',
-					),
-					t('thematiq', 'Reset theme to Nextcloud'),
-					function (confirmed) {
-						if (confirmed !== true) {
-							return
-						}
-
+				var setId = editedTokenSetId()
+				var resetDialog = window.ThematiqResetThemeDialog
+				if (resetDialog === undefined) {
+					return
+				}
+				resetDialog.open({
+					opener: resetThemeBtn,
+					themeName:
+						tokenSetsData[setId] !== undefined
+							? tokenSetsData[setId].name
+							: setId,
+					overrideCount: tokenEditorSavedCount,
+					onConfirm: function (dialog) {
+						dialog.busy(true)
 						resetThemeBtn.disabled = true
 						fetch(OC.generateUrl('/apps/thematiq/settings/overrides'), {
 							method: 'POST',
@@ -5768,6 +9546,7 @@
 								window.location.reload()
 							})
 							.catch(function (err) {
+								dialog.close()
 								resetThemeBtn.disabled = false
 								console.error('Error resetting the theme:', err)
 								notify(
@@ -5775,8 +9554,7 @@
 								)
 							})
 					},
-					true,
-				)
+				})
 			})
 		}
 
@@ -5876,6 +9654,7 @@
 		}
 
 		function loadFonts() {
+			loadFontLibrary()
 			var listEl = document.getElementById('nldesign-font-list')
 			if (listEl === null) {
 				return
@@ -5891,12 +9670,29 @@
 				})
 				.catch(function (err) {
 					console.error('Error loading fonts:', err)
+					listRole(listEl, false)
 					listEl.textContent = t('thematiq', 'Failed to load fonts.')
 				})
 		}
 
+		/**
+		 * Give a font list the list role only while it holds rows: a hint in
+		 * an empty list is not a list item.
+		 *
+		 * @param {HTMLElement} el The font list.
+		 * @param {boolean} hasRows Whether it holds rows.
+		 */
+		function listRole(el, hasRows) {
+			if (hasRows) {
+				el.setAttribute('role', 'list')
+			} else {
+				el.removeAttribute('role')
+			}
+		}
+
 		function renderFontList(listEl, fonts) {
-			listEl.innerHTML = ''
+			listEl.replaceChildren()
+			listRole(listEl, fonts.length > 0)
 			if (fonts.length === 0) {
 				var empty = document.createElement('p')
 				empty.className = 'settings-hint'
@@ -5906,86 +9702,325 @@
 			}
 
 			fonts.forEach(function (font) {
-				var row = document.createElement('div')
-				row.className = 'nldesign-custom-set-row'
-
-				var nameSpan = document.createElement('span')
-				nameSpan.className = 'nldesign-custom-set-name'
-				nameSpan.textContent = font.name || font.id
-				row.appendChild(nameSpan)
-
-				var roleBadge = document.createElement('span')
-				roleBadge.className = 'nldesign-badge'
-				roleBadge.textContent =
-					font.role === 'heading'
-						? t('thematiq', 'Heading')
-						: t('thematiq', 'Body text')
-				row.appendChild(roleBadge)
-
-				var sizeSpan = document.createElement('span')
-				sizeSpan.className = 'nldesign-badge'
-				sizeSpan.textContent =
-					Math.max(1, Math.round((font.size || 0) / 1024)) + ' KB'
-				row.appendChild(sizeSpan)
-
+				var actions = document.createElement('div')
 				var deleteBtn = document.createElement('button')
 				deleteBtn.type = 'button'
-				deleteBtn.className =
-					'nldesign-btn nldesign-btn--small nldesign-btn--danger'
+				deleteBtn.className = 'thematiq-font-row__button'
 				deleteBtn.textContent = t('thematiq', 'Delete')
 				deleteBtn.addEventListener('click', function () {
 					deleteFont(font.id, font.name || font.id)
 				})
-				row.appendChild(deleteBtn)
-
-				listEl.appendChild(row)
+				actions.appendChild(deleteBtn)
+				listEl.appendChild(
+					fontRow({
+						name: font.name || font.id,
+						meta: t('thematiq', 'uploaded, {size} kB', {
+							size: Math.max(1, Math.round((font.size || 0) / 1024)),
+						}),
+						licence: t('thematiq', 'Own licence'),
+						status: t('thematiq', 'In use for {role}', {
+							role: fontUseLabel(font.role),
+						}),
+						inUse: true,
+						uses: [font.role],
+						actions: actions,
+					}),
+				)
 			})
 		}
 
-		function deleteFont(id, name) {
-			OC.dialogs.confirm(
-				t(
-					'nldesign',
-					'Delete the font "{name}"? Pages using it will fall back to Fira Sans.',
-				).replace('{name}', name),
-				t('thematiq', 'Delete font'),
-				function (confirmed) {
-					if (confirmed !== true) {
+		/**
+		 * A font as the TqFonts board draws it: its name and where it
+		 * comes from, a sample in the font, its licence, what it does now, and
+		 * what can be done with it. Text only, never markup.
+		 *
+		 * @param {object} font The row: name, meta, licence, status, inUse, uses (the roles) and actions.
+		 * @return {HTMLElement} The row.
+		 */
+		function fontRow(font) {
+			var row = document.createElement('div')
+			row.className = 'thematiq-font-row'
+			row.setAttribute('role', 'listitem')
+			;(font.uses || []).forEach(function (role) {
+				row.classList.add('thematiq-font-row--' + role)
+			})
+			var name = document.createElement('div')
+			name.className = 'thematiq-font-row__name'
+			var title = document.createElement('span')
+			title.className = 'thematiq-font-row__title'
+			title.textContent = font.name
+			var meta = document.createElement('span')
+			meta.className = 'thematiq-font-row__meta'
+			meta.textContent = font.meta
+			name.appendChild(title)
+			name.appendChild(meta)
+			var sample = document.createElement('span')
+			sample.className = 'thematiq-font-row__sample'
+			sample.style.fontFamily =
+				JSON.stringify(String(font.name)) + ', var(--font-face)'
+			sample.textContent = t('thematiq', 'Waste and recycling')
+			var licence = document.createElement('span')
+			licence.className = 'thematiq-font-row__licence'
+			licence.textContent = font.licence
+			var status = document.createElement('span')
+			var pill = document.createElement('span')
+			pill.className =
+				'thematiq-font-row__pill'
+				+ (font.inUse === true ? ' thematiq-font-row__pill--in-use' : '')
+			pill.textContent = font.status
+			status.appendChild(pill)
+			font.actions.className = 'thematiq-font-row__actions'
+			row.appendChild(name)
+			row.appendChild(sample)
+			row.appendChild(licence)
+			row.appendChild(status)
+			row.appendChild(font.actions)
+			return row
+		}
+
+		/*
+		 * Approved font library (openspec/specs/custom-fonts, change archive/2026-11-14-rows-without-a-requirement):
+		 * the fonts the app bundles, each with its licence, assignable to the
+		 * body or heading role without an upload. Names come from the app's
+		 * own stylesheet; they are still written with textContent only.
+		 */
+		function fontUseLabel(role) {
+			return (
+				role === 'heading'
+					? t('thematiq', 'Headings')
+					: t('thematiq', 'Body text')
+			).toLowerCase()
+		}
+
+		function fontRoleLabel(role) {
+			return role === 'heading'
+				? t('thematiq', 'Heading')
+				: t('thematiq', 'Body text')
+		}
+
+		function loadFontLibrary() {
+			var libraryEl = document.getElementById('nldesign-font-library')
+			if (libraryEl === null) {
+				return
+			}
+			fetch(OC.generateUrl('/apps/thematiq/settings/fonts/library'), {
+				headers: { requesttoken: OC.requestToken },
+			})
+				.then(function (r) {
+					return r.json()
+				})
+				.then(function (data) {
+					renderFontLibrary(libraryEl, (data && data.library) || [])
+				})
+				.catch(function (err) {
+					console.error('Error loading the font library:', err)
+					listRole(libraryEl, false)
+					libraryEl.textContent = t(
+						'thematiq',
+						'Failed to load the font library.',
+					)
+				})
+		}
+
+		function libraryButton(label, onClick) {
+			var button = document.createElement('button')
+			button.type = 'button'
+			button.className = 'thematiq-font-row__button'
+			button.textContent = label
+			button.addEventListener('click', onClick)
+			return button
+		}
+
+		function renderFontLibrary(libraryEl, fonts) {
+			libraryEl.replaceChildren()
+			listRole(libraryEl, fonts.length > 0)
+			if (fonts.length === 0) {
+				var empty = document.createElement('p')
+				empty.className = 'settings-hint'
+				empty.textContent = t('thematiq', 'The app bundles no fonts.')
+				libraryEl.appendChild(empty)
+				return
+			}
+
+			fonts.forEach(function (font) {
+				var roles = font.roles || []
+				var actions = document.createElement('div')
+				;['heading', 'body'].forEach(function (role) {
+					var button =
+						roles.indexOf(role) !== -1
+							? libraryButton(
+									t('thematiq', 'Stop using for {role}').replace(
+										'{role}',
+										fontRoleLabel(role).toLowerCase(),
+									),
+									function () {
+										unassignLibraryFont(role)
+									},
+								)
+							: libraryButton(
+									role === 'heading'
+										? t('thematiq', 'Use for headings')
+										: t('thematiq', 'Use for body text'),
+									function () {
+										assignLibraryFont(font.name, role)
+									},
+								)
+					actions.appendChild(button)
+				})
+				var status =
+					roles.length === 0
+						? t('thematiq', 'Available')
+						: roles
+								.map(function (role) {
+									return t('thematiq', 'In use for {role}', {
+										role: fontUseLabel(role),
+									})
+								})
+								.join(', ')
+				libraryEl.appendChild(
+					fontRow({
+						name: font.name,
+						meta: t('thematiq', 'bundled'),
+						licence: font.licence,
+						status: status,
+						inUse: roles.length > 0,
+						uses: roles,
+						actions: actions,
+					}),
+				)
+			})
+		}
+
+		function libraryRequest(url, options, done) {
+			fetch(OC.generateUrl(url), options)
+				.then(function (r) {
+					return r.json().then(function (data) {
+						return { status: r.status, data: data }
+					})
+				})
+				.then(function (res) {
+					if (res.status >= 400) {
+						notify(
+							t('thematiq', 'Could not change the font:')
+								+ ' '
+								+ ((res.data && res.data.error) || ''),
+						)
 						return
 					}
-					fetch(
-						OC.generateUrl(
-							'/apps/thematiq/settings/fonts/'
-								+ encodeURIComponent(id),
-						),
-						{
-							method: 'DELETE',
-							headers: { requesttoken: OC.requestToken },
-						},
-					)
-						.then(function (r) {
-							return r.json()
-						})
-						.then(function (data) {
-							if (data && data.status === 'ok') {
-								notify(
-									t(
-										'nldesign',
-										'Font deleted. Reload the page to refresh the styling.',
-									),
-								)
-								loadFonts()
-							} else {
-								notify(t('thematiq', 'Failed to delete font.'))
-							}
-						})
-						.catch(function (err) {
-							console.error('Error deleting font:', err)
-							notify(t('thematiq', 'Failed to delete font.'))
-						})
+					notify(done)
+					loadFontLibrary()
+				})
+				.catch(function (err) {
+					console.error('Error changing the library font:', err)
+					notify(t('thematiq', 'Could not change the font.'))
+				})
+		}
+
+		function assignLibraryFont(name, role) {
+			libraryRequest(
+				'/apps/thematiq/settings/fonts/library',
+				{
+					method: 'POST',
+					headers: {
+						requesttoken: OC.requestToken,
+						'Content-Type': 'application/json',
+					},
+					body: JSON.stringify({ name: name, role: role }),
 				},
-				true,
+				t('thematiq', 'Font assigned. Reload the page to apply it.'),
 			)
+		}
+
+		function unassignLibraryFont(role) {
+			libraryRequest(
+				'/apps/thematiq/settings/fonts/library/' + encodeURIComponent(role),
+				{
+					method: 'DELETE',
+					headers: { requesttoken: OC.requestToken },
+				},
+				t(
+					'thematiq',
+					'Font removed from the role. Reload the page to apply it.',
+				),
+			)
+		}
+
+		function deleteFont(id, name) {
+			var frame = window.ThematiqAdminDialog
+			if (frame === undefined) {
+				return
+			}
+			frame.open({
+				id: 'thematiq-delete-font-dialog',
+				width: 560,
+				eyebrow: t('thematiq', 'Typefaces'),
+				title: t(
+					'thematiq',
+					'Delete font {name}?',
+					{ name: name },
+					undefined,
+					{ escape: false },
+				),
+				body: [
+					frame.h('p', {
+						class: 'thematiq-admin-dialog__lead',
+						text: t(
+							'thematiq',
+							'Pages that use it fall back to the font of the token set. Then reload the page to refresh the style.',
+						),
+					}),
+				],
+				actions: [
+					{
+						label: t('thematiq', 'Cancel'),
+						cancel: true,
+						className: 'nldesign-dialog-cancel',
+					},
+					{
+						label: t('thematiq', 'Delete font'),
+						variant: 'danger',
+						icon: 'M19,4H15.5L14.5,3H9.5L8.5,4H5V6H19M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19Z',
+						className: 'nldesign-dialog-confirm',
+						onClick: function (dialog) {
+							dialog.busy(true)
+							fetch(
+								OC.generateUrl(
+									'/apps/thematiq/settings/fonts/'
+										+ encodeURIComponent(id),
+								),
+								{
+									method: 'DELETE',
+									headers: { requesttoken: OC.requestToken },
+								},
+							)
+								.then(function (r) {
+									return r.json()
+								})
+								.then(function (data) {
+									dialog.close()
+									if (data && data.status === 'ok') {
+										notify(
+											t(
+												'thematiq',
+												'Font deleted. Reload the page to refresh the styling.',
+											),
+										)
+										loadFonts()
+									} else {
+										notify(
+											t('thematiq', 'Failed to delete font.'),
+										)
+									}
+								})
+								.catch(function (err) {
+									dialog.close()
+									console.error('Error deleting font:', err)
+									notify(t('thematiq', 'Failed to delete font.'))
+								})
+						},
+					},
+				],
+			})
 		}
 
 		// Initialise the custom fonts panel on page load.
@@ -6015,7 +10050,11 @@
 					return r.json()
 				})
 				.then(function (data) {
-					renderAuditTable(tableBody, (data && data.entries) || [])
+					renderAuditTable(
+						tableBody,
+						(data && data.entries) || [],
+						(data && data.versionBytes) || 0,
+					)
 				})
 				.catch(function (err) {
 					console.error('Error loading audit log:', err)
@@ -6027,18 +10066,20 @@
 
 			if (downloadBtn !== null) {
 				downloadBtn.addEventListener('click', function () {
-					window.location = OC.generateUrl(
-						'/apps/thematiq/settings/audit/export',
+					downloadWithToken(
+						OC.generateUrl('/apps/thematiq/settings/audit/export'),
+						'nldesign-audit.jsonl',
+						t('thematiq', 'The audit log could not be downloaded.'),
 					)
 				})
 			}
 		}
 
 		function renderAuditMessage(tableBody, message) {
-			tableBody.innerHTML = ''
+			tableBody.replaceChildren()
 			var row = document.createElement('tr')
 			var cell = document.createElement('td')
-			cell.colSpan = 6
+			cell.colSpan = 7
 			cell.className = 'settings-hint'
 			cell.textContent = message
 			row.appendChild(cell)
@@ -6066,8 +10107,8 @@
 			},
 		}
 
-		function renderAuditTable(tableBody, entries) {
-			tableBody.innerHTML = ''
+		function renderAuditTable(tableBody, entries, versionBytes) {
+			tableBody.replaceChildren()
 
 			if (entries.length === 0) {
 				renderAuditMessage(
@@ -6077,47 +10118,973 @@
 				return
 			}
 
+			var locale = userLocale()
 			entries.forEach(function (entry) {
 				var row = document.createElement('tr')
+				var moment = auditFormat.formatAuditMoment
+					? auditFormat.formatAuditMoment(entry.ts, locale)
+					: { date: auditFormat.formatAuditTimestamp(entry.ts), time: '' }
+				var action = auditFormat.formatAuditAction
+					? auditFormat.formatAuditAction(entry.action)
+					: { label: entry.action || '', kind: 'neutral' }
 
-				// One fact per cell. The old single Details column held
-				// "from X to Y" as one string, which meant the two values could
-				// not be lined up down the table — the thing an audit is read
-				// for is what changed, and that is a comparison between two
-				// columns, not a sentence.
+				// One fact per cell, set with textContent throughout: an entry
+				// can carry an admin-supplied custom token set name.
+				var when = auditCell('nldesign-audit-ts')
+				when.appendChild(
+					auditText('strong', 'nldesign-audit-date', moment.date),
+				)
+				when.appendChild(
+					auditText('span', 'nldesign-audit-time', moment.time),
+				)
+				row.appendChild(when)
+
+				// Who on two lines, as the time: the name, then how they acted.
+				var who = auditCell('nldesign-audit-actor')
+				who.appendChild(
+					auditText(
+						'strong',
+						'nldesign-audit-actor-name',
+						entry.actorName || entry.actor || '',
+					),
+				)
+				if (entry.actorRole) {
+					who.appendChild(
+						auditText('span', 'nldesign-audit-actor-role', entry.actorRole),
+					)
+				}
+				row.appendChild(who)
+
+				var what = auditCell('nldesign-audit-action')
+				what.appendChild(
+					auditText(
+						'span',
+						'nldesign-audit-pill nldesign-audit-pill--' + action.kind,
+						action.label,
+					),
+				)
+				what.appendChild(
+					auditText('code', 'nldesign-audit-code', entry.action || ''),
+				)
+				row.appendChild(what)
+
 				;[
-					[
-						'nldesign-audit-ts',
-						auditFormat.formatAuditTimestamp(entry.ts),
-					],
-					['nldesign-audit-actor', entry.actor || ''],
-					['nldesign-audit-action', entry.action || ''],
-					[
-						'nldesign-audit-value',
-						auditFormat.formatAuditValue(entry.old),
-					],
-					[
-						'nldesign-audit-value',
-						auditFormat.formatAuditValue(entry.new),
-					],
-					[
-						'nldesign-audit-changed',
-						auditFormat.formatAuditChanged(entry),
-					],
-				].forEach(function (cell) {
-					var td = document.createElement('td')
-					td.className = cell[0]
-					// textContent throughout: an entry can carry an
-					// admin-supplied custom token set name.
-					td.textContent = cell[1]
-					row.appendChild(td)
+					auditFormat.formatAuditValue(entry.old),
+					auditFormat.formatAuditValue(entry.new),
+				].forEach(function (value) {
+					var cell = auditCell('nldesign-audit-value')
+					cell.textContent = value
+					row.appendChild(cell)
 				})
+
+				var changed = auditCell('nldesign-audit-changed')
+				changed.textContent = auditFormat.formatAuditChanged(entry)
+				row.appendChild(changed)
+
+				var restoreCell = auditCell('nldesign-audit-restore-cell')
+				if (typeof entry.versionId === 'string' && entry.versionId !== '') {
+					var restoreBtn = document.createElement('button')
+					restoreBtn.type = 'button'
+					restoreBtn.className = 'nldesign-audit-restore'
+					restoreBtn.title = t('thematiq', 'Restore')
+					// The icon inline, as the TqLog board draws its row button.
+					var restoreSvg = document.createElementNS(
+						'http://www.w3.org/2000/svg',
+						'svg',
+					)
+					restoreSvg.setAttribute('width', '18')
+					restoreSvg.setAttribute('height', '18')
+					restoreSvg.setAttribute('viewBox', '0 0 24 24')
+					restoreSvg.setAttribute('fill', 'currentColor')
+					restoreSvg.setAttribute('aria-hidden', 'true')
+					var restorePath = document.createElementNS(
+						'http://www.w3.org/2000/svg',
+						'path',
+					)
+					restorePath.setAttribute(
+						'd',
+						'M13,3A9,9 0 0,0 4,12H1L4.89,15.89L4.96,16.03L9,12H6A7,7 0 0,1 13,5A7,7 0 0,1 20,12A7,7 0 0,1 13,19C11.07,19 9.32,18.21 8.06,16.94L6.64,18.36C8.27,20 10.5,21 13,21A9,9 0 0,0 22,12A9,9 0 0,0 13,3Z',
+					)
+					restoreSvg.appendChild(restorePath)
+					restoreBtn.appendChild(restoreSvg)
+					restoreBtn.setAttribute(
+						'aria-label',
+						t('thematiq', 'Restore the configuration from {time}', {
+							time: auditFormat.formatAuditTimestamp(entry.ts),
+						}),
+					)
+					restoreBtn.addEventListener('click', function () {
+						restoreVersion(
+							entry.versionId,
+							restoreBtn,
+							auditFormat.formatAuditTimestamp(entry.ts),
+						)
+					})
+					restoreCell.appendChild(restoreBtn)
+				}
+				row.appendChild(restoreCell)
 
 				tableBody.appendChild(row)
 			})
+
+			document.dispatchEvent(
+				new CustomEvent('thematiq:audit-rendered', {
+					detail: {
+						entries: entries,
+						count: entries.length,
+						versions: entries.filter(function (entry) {
+							return (
+								typeof entry.versionId === 'string'
+								&& entry.versionId !== ''
+							)
+						}).length,
+						since:
+							entries.length > 0
+								? entries[entries.length - 1].ts
+								: null,
+						bytes: versionBytes || 0,
+					},
+				}),
+			)
 		}
 
-		initAuditLog()
+		/**
+		 * A cell of the audit table.
+		 *
+		 * @param {string} className The cell's class.
+		 * @return {HTMLTableCellElement} The cell.
+		 */
+		function auditCell(className) {
+			var td = document.createElement('td')
+			td.className = className
+			return td
+		}
+
+		/**
+		 * A piece of text in an audit cell.
+		 *
+		 * @param {string} tag The tag.
+		 * @param {string} className The class.
+		 * @param {string} text The text.
+		 * @return {HTMLElement} The element.
+		 */
+		function auditText(tag, className, text) {
+			var el = document.createElement(tag)
+			el.className = className
+			el.textContent = text
+			return el
+		}
+
+		/**
+		 * The name a setting has on the page, for a field of a version preview
+		 * (ThemeVersionRestoreService); an unknown field keeps its key.
+		 *
+		 * @param {string} field The field.
+		 * @return {string} The label.
+		 */
+		function versionFieldLabel(field) {
+			var labels = {
+				tokenSet: t('thematiq', 'Token set'),
+				hideSlogan: t('thematiq', 'Hide the Nextcloud slogan'),
+				showMenuLabels: t(
+					'thematiq',
+					'Show text labels in app menu (hide icons)',
+				),
+				primaryDrivesComponents: t(
+					'thematiq',
+					'Primary colour drives the components',
+				),
+				upstreamFreshnessEnabled: t(
+					'thematiq',
+					'Check daily for new tokens (via api.github.com)',
+				),
+				disabledApps: t('thematiq', 'Theme per app'),
+				scheduledSwitches: t('thematiq', 'Scheduled switches'),
+				emailFooter: t('thematiq', 'Email footer'),
+			}
+			return Object.prototype.hasOwnProperty.call(labels, field)
+				? labels[field]
+				: field
+		}
+
+		/**
+		 * A value of a version preview as people read it: the email footer by
+		 * its organisation name, anything else as the log shows it.
+		 *
+		 * @param {string} field The field.
+		 * @param {*} value The value.
+		 * @return {string} The value.
+		 */
+		function versionFieldValue(field, value) {
+			if (field === 'emailFooter' && value !== null && typeof value === 'object') {
+				return typeof value.orgName === 'string' && value.orgName !== ''
+					? value.orgName
+					: '—'
+			}
+			return auditFormat.formatAuditValue(value)
+		}
+
+		/**
+		 * Describe a version preview for the dialog: the changes as lines, and
+		 * the fonts that are no longer uploaded.
+		 *
+		 * @param {object} preview The preview from POST /settings/versions/{id}/preview.
+		 * @return {{changes: string[], fonts: string[]}} The description.
+		 * @spec openspec/specs/theme-versions/spec.md
+		 */
+		function describeVersionPreview(preview) {
+			var lines = []
+			;(preview.changes || []).forEach(function (change) {
+				if (change.field === 'customOverridesCss') {
+					lines.push(
+						t(
+							'thematiq',
+							'Custom token overrides: the ones of this version replace the current ones',
+						),
+					)
+					return
+				}
+				lines.push(
+					t(
+						'thematiq',
+						'{field}: {from} becomes {to}',
+						{
+							field: versionFieldLabel(change.field),
+							from: versionFieldValue(change.field, change.from),
+							to: versionFieldValue(change.field, change.to),
+						},
+						undefined,
+						{ escape: false },
+					),
+				)
+			})
+			var sets = preview.customTokenSets || { add: [], remove: [] }
+			;(sets.add || []).forEach(function (id) {
+				lines.push(
+					t(
+						'thematiq',
+						'Custom token set added: {id}',
+						{ id: id },
+						undefined,
+						{ escape: false },
+					),
+				)
+			})
+			;(sets.remove || []).forEach(function (id) {
+				lines.push(
+					t(
+						'thematiq',
+						'Custom token set removed: {id}',
+						{ id: id },
+						undefined,
+						{ escape: false },
+					),
+				)
+			})
+			var fonts = (preview.missingFonts || []).map(function (font) {
+				return t(
+					'thematiq',
+					'The {role} font {name} is no longer uploaded and stays on the default font. Thematiq does not invent a font.',
+					{
+						role: font.role,
+						name: font.name,
+					},
+					undefined,
+					{ escape: false },
+				)
+			})
+			return { changes: lines, fonts: fonts }
+		}
+
+		/**
+		 * Restore this version? (the TqRestoreVersion board): what changes, the
+		 * fonts that stay on the default, and that restoring is itself a version.
+		 * Nothing is written until Restore version is pressed.
+		 *
+		 * @param {string} base The version's URL.
+		 * @param {object} post The request options for a POST.
+		 * @param {HTMLElement} button The row's restore button.
+		 * @param {string} time When the version was saved.
+		 * @param {object} preview The preview of the restore.
+		 * @return {void}
+		 * @spec openspec/specs/theme-versions/spec.md
+		 */
+		function openRestoreDialog(base, post, button, time, preview) {
+			var frame = window.ThematiqAdminDialog
+			if (frame === undefined) {
+				return
+			}
+			var h = frame.h
+			var described = describeVersionPreview(preview)
+			var same = described.changes.length === 0 && described.fonts.length === 0
+			var body = [
+				h('p', {
+					class: 'thematiq-admin-dialog__lead',
+					text: same
+						? t(
+								'thematiq',
+								'This version matches the current configuration.',
+							)
+						: t(
+								'thematiq',
+								'This changes when you restore. Nothing is written until you click Restore version.',
+							),
+				}),
+			]
+			if (described.changes.length > 0) {
+				body.push(frame.list(described.changes, 'changes'))
+			}
+			described.fonts.forEach(function (line) {
+				body.push(frame.notice(line, 'caution'))
+			})
+			body.push(
+				h('p', {
+					class: 'thematiq-admin-dialog__aside thematiq-admin-dialog__aside--muted',
+					text: t(
+						'thematiq',
+						'Restoring is itself a change with its own version in the log. So you can undo it again.',
+					),
+				}),
+			)
+
+			frame.open({
+				id: 'nldesign-restore-version-dialog',
+				width: 560,
+				opener: button,
+				eyebrow: t('thematiq', 'Log, version of {time}', {
+					time: time || '',
+				}),
+				title: t('thematiq', 'Restore this version?'),
+				body: body,
+				actions: [
+					{
+						label: t('thematiq', 'Cancel'),
+						cancel: true,
+						className: 'nldesign-dialog-cancel',
+					},
+					{
+						label: t('thematiq', 'Restore version'),
+						variant: 'primary',
+						icon: 'restore',
+						className: 'nldesign-dialog-confirm',
+						onClick: function (dialog) {
+							dialog.busy(true)
+							fetch(base + '/restore', post)
+								.then(function (r) {
+									return r.json()
+								})
+								.then(function (result) {
+									if (result && result.applied === true) {
+										window.location.reload()
+										return
+									}
+									dialog.close()
+									notify(
+										t(
+											'thematiq',
+											'The version was not restored. Nothing was changed.',
+										),
+									)
+								})
+								.catch(function (err) {
+									console.error('Error restoring a version:', err)
+									dialog.close()
+									notify(
+										t(
+											'thematiq',
+											'The version was not restored. Nothing was changed.',
+										),
+									)
+								})
+						},
+					},
+				],
+			})
+		}
+
+		/**
+		 * Preview a version, confirm with the changes listed, then restore.
+		 * Nothing is written until the administrator confirms; on cancel the
+		 * focus returns to the button that opened the dialog.
+		 *
+		 * @param {string} versionId The version to restore.
+		 * @param {HTMLElement} button The row's restore button.
+		 * @param {string} time When the version was saved, as the log shows it.
+		 * @spec openspec/specs/theme-versions/spec.md
+		 */
+		function restoreVersion(versionId, button, time) {
+			var base = OC.generateUrl(
+				'/apps/thematiq/settings/versions/' + encodeURIComponent(versionId),
+			)
+			var post = { method: 'POST', headers: { requesttoken: OC.requestToken } }
+			button.disabled = true
+			fetch(base + '/preview', post)
+				.then(function (r) {
+					return r.json()
+				})
+				.then(function (preview) {
+					button.disabled = false
+					if (!preview || preview.valid !== true) {
+						notify(
+							t(
+								'thematiq',
+								'This version does not validate today and cannot be restored.',
+							),
+						)
+						button.focus()
+						return
+					}
+					openRestoreDialog(base, post, button, time, preview)
+				})
+				.catch(function (err) {
+					console.error('Error restoring a version:', err)
+					button.disabled = false
+					notify(
+						t(
+							'thematiq',
+							'The version was not restored. Nothing was changed.',
+						),
+					)
+					button.focus()
+				})
+		}
+
+		whenPanelShown('nldesign-audit-table-body', initAuditLog)
+
+		/**
+		 * Point the contrast evidence report links at the export endpoint, one
+		 * per format.
+		 *
+		 * The href stays, so each link still says where it leads, but a click
+		 * fetches the file with the request token: the endpoint is
+		 * CSRF-protected, and following the link carried no token.
+		 *
+		 * @spec openspec/specs/compliance-evidence/spec.md
+		 */
+		function initComplianceReport() {
+			var base = OC.generateUrl('/apps/thematiq/settings/compliance-report')
+			var links = {
+				'nldesign-compliance-report-json': ['json', 'json'],
+				'nldesign-compliance-report-markdown': ['markdown', 'md'],
+			}
+			Object.keys(links).forEach(function (id) {
+				var link = document.getElementById(id)
+				if (link === null) {
+					return
+				}
+				var url = base + '?format=' + links[id][0]
+				link.setAttribute('href', url)
+				link.addEventListener('click', function (e) {
+					e.preventDefault()
+					downloadWithToken(
+						url,
+						'contrast-report.' + links[id][1],
+						t(
+							'thematiq',
+							'The contrast report could not be downloaded.',
+						),
+					)
+				})
+			})
+		}
+
+		initComplianceReport()
+
+		/**
+		 * Format a UTC ISO time in the administrator's own time zone.
+		 *
+		 * @param {string} iso The UTC time.
+		 * @return {string} The local date and time.
+		 * @spec openspec/specs/scheduled-switch/spec.md
+		 */
+		function formatLocalTime(iso) {
+			return new Date(iso).toLocaleString(userLocale(), {
+				dateStyle: 'medium',
+				timeStyle: 'short',
+			})
+		}
+
+		/**
+		 * The name of a token set, or its id when the page has none for it.
+		 *
+		 * @param {string} id The token set id.
+		 * @return {string} The name.
+		 */
+		function tokenSetName(id) {
+			var ts = tokenSetsData[id]
+			return ts && ts.name ? ts.name : id
+		}
+
+		/**
+		 * What a running switch means for the dropdown, or '' when none runs.
+		 *
+		 * @return {string} The sentence.
+		 */
+		function runningSwitchText() {
+			if (runningSwitch === null) {
+				return ''
+			}
+			return t(
+				'thematiq',
+				'A planned switch to {set} is running until {time}. A token set picked here is put back within five minutes; cancel the switch under Scheduled switches to change the theme before then.',
+				{
+					set: tokenSetName(runningSwitch.tokenSet),
+					time: formatLocalTime(runningSwitch.until),
+				},
+				undefined,
+				{ escape: false },
+			)
+		}
+
+		/**
+		 * Say beside the dropdown that a running switch will put its set back.
+		 *
+		 * @return {void}
+		 */
+		function updateSwitchNote() {
+			var note = document.getElementById('nldesign-token-set-switch-note')
+			if (note === null) {
+				return
+			}
+			note.textContent = runningSwitchText()
+			note.hidden = runningSwitch === null
+		}
+
+		/**
+		 * The scheduled switches panel (TqSwitches): status, cron warning, plan form and
+		 * the list with a cancel button per switch. Times are entered and
+		 * shown in the browser's time zone and sent as UTC.
+		 *
+		 * @spec openspec/specs/scheduled-switch/spec.md
+		 */
+		function initScheduledSwitches() {
+			var list = document.getElementById('nldesign-scheduled-list')
+			var form = document.getElementById('nldesign-scheduled-form')
+			if (list === null || form === null) {
+				return
+			}
+			var url = OC.generateUrl('/apps/thematiq/settings/scheduled-switches')
+			var statusEl = document.getElementById('nldesign-scheduled-status')
+			var warning = document.getElementById('nldesign-scheduled-cron-warning')
+			var zone = document.getElementById('nldesign-scheduled-zone')
+			if (zone !== null) {
+				zone.textContent = t(
+					'thematiq',
+					'Times are in your time zone ({zone}).',
+					{ zone: Intl.DateTimeFormat().resolvedOptions().timeZone },
+				)
+			}
+
+			/**
+			 * The line under Now active while no switch runs: what the next
+			 * planned switch does, as TqSwitches writes it, or that none runs.
+			 *
+			 * @param {object} status The switch status.
+			 * @param {Array<object>} switches The switches.
+			 * @return {string} The line.
+			 * @spec openspec/specs/scheduled-switch/spec.md
+			 */
+			function nextSwitchLine(status, switches) {
+				var next = (switches || [])
+					.filter(function (entry) {
+						return entry.status === 'planned'
+					})
+					.sort(function (a, b) {
+						return String(a.startAt).localeCompare(String(b.startAt))
+					})[0]
+				if (!next) {
+					return t('thematiq', 'No switch is running now.')
+				}
+				var day = function (iso) {
+					return new Date(iso).toLocaleDateString(userLocale(), { day: 'numeric', month: 'long' })
+				}
+				var vars = {
+					start: day(next.startAt),
+					set: tokenSetName(next.tokenSet),
+					current: tokenSetName(status.activeTokenSet),
+				}
+				if (!next.endAt) {
+					return t('thematiq', 'From {start}: {set}, until you switch back.', vars, undefined, { escape: false })
+				}
+				vars.end = day(next.endAt)
+				return t(
+					'thematiq',
+					'After the switch of {start}: {set} until {end}, then {current} again.',
+					vars,
+					undefined,
+					{ escape: false },
+				)
+			}
+
+			function renderStatus(status, switches) {
+				if (!status) {
+					return
+				}
+				runningSwitch =
+					status.runningTokenSet && status.activeUntil
+						? {
+								tokenSet: status.runningTokenSet,
+								until: status.activeUntil,
+							}
+						: null
+				updateSwitchNote()
+				if (statusEl === null) {
+					return
+				}
+				var lines = []
+				if (status.activeUntil) {
+					lines.push(
+						t(
+							'thematiq',
+							'{set} is active until {time}, then {previous} comes back.',
+							{
+								set: tokenSetName(status.activeTokenSet),
+								time: formatLocalTime(status.activeUntil),
+								previous: tokenSetName(status.revertTo),
+							},
+							undefined,
+							{ escape: false },
+						),
+					)
+				}
+				if (lines.length === 0) {
+					lines.push(nextSwitchLine(status, switches))
+				}
+				statusEl.textContent = lines.join(' ')
+				var lastRun = document.getElementById('nldesign-scheduled-last-run')
+				if (lastRun !== null) {
+					lastRun.textContent = status.lastRun
+						? t(
+								'thematiq',
+								'last run {time}',
+								{ time: formatLocalTime(status.lastRun) },
+								undefined,
+								{ escape: false },
+							)
+						: t('thematiq', 'not run yet')
+				}
+				var active = document.querySelector(
+					'.thematiq-switches-panel__active',
+				)
+				if (active !== null) {
+					active.textContent = status.activeTokenSet
+						? tokenSetName(status.activeTokenSet)
+						: ''
+				}
+				if (warning !== null) {
+					warning.hidden = status.cronWarning !== true
+				}
+			}
+
+			var statusNames = {
+				planned: t('thematiq', 'Scheduled'),
+				running: t('thematiq', 'Running'),
+				failed: t('thematiq', 'Failed'),
+			}
+
+			/**
+			 * A table cell with a date and, under it, the time.
+			 *
+			 * @param {string|null} iso The UTC time, or null for no end.
+			 * @return {HTMLTableCellElement} The cell.
+			 */
+			function timeCell(iso) {
+				var cell = document.createElement('td')
+				if (!iso) {
+					cell.textContent = t('thematiq', 'no end')
+					return cell
+				}
+				var when = new Date(iso)
+				var day = document.createElement('span')
+				day.className = 'thematiq-switches-panel__day'
+				day.textContent = when.toLocaleDateString(userLocale(), {
+					weekday: 'short',
+					day: 'numeric',
+					month: 'short',
+					year: 'numeric',
+				})
+				var time = document.createElement('span')
+				time.className = 'thematiq-switches-panel__time'
+				time.textContent = when.toLocaleTimeString(userLocale(), {
+					hour: '2-digit',
+					minute: '2-digit',
+				})
+				cell.append(day, time)
+				return cell
+			}
+
+			/**
+			 * The board's three dots, drawn inline as the boards draw them.
+			 *
+			 * @return {SVGElement} The icon.
+			 */
+			function dotsIcon() {
+				var ns = 'http://www.w3.org/2000/svg'
+				var svg = document.createElementNS(ns, 'svg')
+				svg.setAttribute('width', '18')
+				svg.setAttribute('height', '18')
+				svg.setAttribute('viewBox', '0 0 24 24')
+				svg.setAttribute('fill', 'currentColor')
+				svg.setAttribute('aria-hidden', 'true')
+				var path = document.createElementNS(ns, 'path')
+				path.setAttribute(
+					'd',
+					'M16,12A2,2 0 0,1 18,10A2,2 0 0,1 20,12A2,2 0 0,1 18,14A2,2 0 0,1 16,12M10,12A2,2 0 0,1 12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12M4,12A2,2 0 0,1 6,10A2,2 0 0,1 8,12A2,2 0 0,1 6,14A2,2 0 0,1 4,12Z',
+				)
+				svg.appendChild(path)
+				return svg
+			}
+
+			function renderList(switches) {
+				list.replaceChildren()
+				if (!switches || switches.length === 0) {
+					var empty = document.createElement('tr')
+					var none = document.createElement('td')
+					none.colSpan = 5
+					none.className = 'settings-hint'
+					none.textContent = t('thematiq', 'No switches are planned.')
+					empty.appendChild(none)
+					list.appendChild(empty)
+					return
+				}
+				switches.forEach(function (entry) {
+					var row = document.createElement('tr')
+					row.className = 'nldesign-scheduled-item'
+					var status = entry.status || 'planned'
+					if (status === 'failed') {
+						row.classList.add('nldesign-scheduled-item--failed')
+					}
+					var name = document.createElement('td')
+					var set = document.createElement('span')
+					set.className = 'thematiq-switches-panel__set'
+					// The set's own primary colour before its name, as the
+					// TqSwitches board draws it.
+					var swatch = document.createElement('span')
+					swatch.className = 'thematiq-switches-panel__swatch'
+					swatch.setAttribute('aria-hidden', 'true')
+					var setData = tokenSetsData[entry.tokenSet]
+					var primary =
+						setData && setData.theming
+							? setData.theming.primary_color
+							: ''
+					if (primary) {
+						swatch.style.backgroundColor = primary
+					}
+					var strong = document.createElement('strong')
+					strong.textContent = tokenSetName(entry.tokenSet)
+					set.append(swatch, strong)
+					name.appendChild(set)
+					var state = document.createElement('td')
+					var pill = document.createElement('span')
+					pill.className =
+						'thematiq-contrast-panel__pill thematiq-switches-panel__status thematiq-switches-panel__status--'
+						+ status
+					pill.textContent = statusNames[status] || status
+					if (status === 'failed') {
+						// The board's alert before a failed switch.
+						var mark = document.createElement('span')
+						mark.className = 'thematiq-contrast-panel__pill-icon'
+						mark.setAttribute('aria-hidden', 'true')
+						pill.insertBefore(mark, pill.firstChild)
+					}
+					state.appendChild(pill)
+					if (status === 'failed' && entry.failureReason) {
+						var reason = document.createElement('span')
+						reason.className = 'thematiq-switches-panel__reason'
+						reason.textContent = entry.failureReason
+						state.appendChild(reason)
+					}
+					// The row's actions behind one menu button, as the
+					// TqSwitches board draws it; Cancel switch is its item.
+					var actions = document.createElement('td')
+					actions.className = 'thematiq-token-sets__actions'
+					var toggle = document.createElement('button')
+					toggle.type = 'button'
+					toggle.className =
+						'thematiq-token-sets__toggle thematiq-switches-panel__toggle'
+					toggle.setAttribute(
+						'aria-label',
+						t(
+							'thematiq',
+							'Actions for {set}: cancel switch',
+							{ set: tokenSetName(entry.tokenSet) },
+							undefined,
+							{ escape: false },
+						),
+					)
+					toggle.appendChild(dotsIcon())
+					toggle.setAttribute('aria-haspopup', 'menu')
+					toggle.setAttribute('aria-expanded', 'false')
+					var menu = document.createElement('div')
+					menu.className = 'thematiq-token-sets__menu'
+					menu.setAttribute('role', 'menu')
+					menu.hidden = true
+					var closeMenu = function () {
+						menu.hidden = true
+						toggle.setAttribute('aria-expanded', 'false')
+					}
+					toggle.addEventListener('click', function (event) {
+						event.stopPropagation()
+						var open = menu.hidden
+						Array.prototype.forEach.call(
+							list.querySelectorAll('.thematiq-token-sets__menu'),
+							function (other) {
+								other.hidden = true
+								if (other.previousSibling) {
+									other.previousSibling.setAttribute(
+										'aria-expanded',
+										'false',
+									)
+								}
+							},
+						)
+						menu.hidden = !open
+						toggle.setAttribute('aria-expanded', open ? 'true' : 'false')
+						if (open) {
+							cancel.focus()
+							document.addEventListener('click', closeMenu, {
+								once: true,
+							})
+						}
+					})
+					menu.addEventListener('keydown', function (event) {
+						if (event.key === 'Escape') {
+							closeMenu()
+							toggle.focus()
+						}
+					})
+					var cancel = document.createElement('button')
+					cancel.type = 'button'
+					cancel.className =
+						'thematiq-token-sets__item nldesign-scheduled-cancel'
+					cancel.setAttribute('role', 'menuitem')
+					cancel.textContent = t('thematiq', 'Cancel switch')
+					cancel.setAttribute(
+						'aria-label',
+						t(
+							'thematiq',
+							'Cancel the switch to {set}',
+							{ set: tokenSetName(entry.tokenSet) },
+							undefined,
+							{ escape: false },
+						),
+					)
+					cancel.addEventListener('click', function () {
+						closeMenu()
+						cancelSwitch(entry.id, cancel)
+					})
+					menu.appendChild(cancel)
+					actions.append(toggle, menu)
+					row.append(
+						name,
+						timeCell(entry.startAt),
+						timeCell(entry.endAt),
+						state,
+						actions,
+					)
+					list.appendChild(row)
+				})
+			}
+
+			function load() {
+				return fetch(url, { headers: { requesttoken: OC.requestToken } })
+					.then(function (r) {
+						return r.json()
+					})
+					.then(function (data) {
+						renderStatus(data.status, data.switches)
+						renderList(data.switches)
+						document.dispatchEvent(
+							new CustomEvent('thematiq:scheduled-switches', {
+								detail: data,
+							}),
+						)
+					})
+					.catch(function (err) {
+						console.error('Error loading planned switches:', err)
+					})
+			}
+
+			function cancelSwitch(id, button) {
+				button.disabled = true
+				fetch(url + '/' + encodeURIComponent(id), {
+					method: 'DELETE',
+					headers: { requesttoken: OC.requestToken },
+				})
+					.then(function (r) {
+						return r.json().then(function (body) {
+							if (!r.ok) {
+								notify(
+									body.error
+										|| t(
+											'thematiq',
+											'The switch was not cancelled.',
+										),
+								)
+							}
+							return load()
+						})
+					})
+					.catch(function (err) {
+						console.error('Error cancelling a planned switch:', err)
+						button.disabled = false
+						notify(t('thematiq', 'The switch was not cancelled.'))
+					})
+			}
+
+			function toUtc(value) {
+				return value ? new Date(value).toISOString() : ''
+			}
+
+			form.addEventListener('submit', function (event) {
+				event.preventDefault()
+				var start = document.getElementById('nldesign-scheduled-start').value
+				if (!start) {
+					notify(t('thematiq', 'Enter the start as a date and a time.'))
+					return
+				}
+				var params = {
+					tokenSet: document.getElementById('nldesign-scheduled-set')
+						.value,
+					startAt: toUtc(start),
+					endAt: toUtc(
+						document.getElementById('nldesign-scheduled-end').value,
+					),
+				}
+				fetch(url, {
+					method: 'POST',
+					headers: {
+						'Content-Type': 'application/x-www-form-urlencoded',
+						requesttoken: OC.requestToken,
+					},
+					body: new URLSearchParams(params).toString(),
+				})
+					.then(function (r) {
+						return r.json().then(function (body) {
+							if (!r.ok) {
+								notify(
+									body.error
+										|| t(
+											'thematiq',
+											'The switch was not planned.',
+										),
+								)
+								return undefined
+							}
+							form.reset()
+							return load()
+						})
+					})
+					.catch(function (err) {
+						console.error('Error planning a switch:', err)
+						notify(t('thematiq', 'The switch was not planned.'))
+					})
+			})
+
+			load()
+		}
+
+		initScheduledSwitches()
 
 		/* ==========================================================================
 		 * CONFIGURATION BUNDLE — complete-config OTAP promotion download/upload
@@ -6128,7 +11095,11 @@
 		 * ========================================================================== */
 
 		function downloadConfigBundle() {
-			window.location = OC.generateUrl('/apps/thematiq/settings/config/export')
+			downloadWithToken(
+				OC.generateUrl('/apps/thematiq/settings/config/export'),
+				'thematiq-config.json',
+				t('thematiq', 'The configuration could not be downloaded.'),
+			)
 		}
 
 		function showConfigBundleResult(message) {
@@ -6158,7 +11129,7 @@
 					if (result.status === 200 && result.data.applied === true) {
 						showConfigBundleResult(
 							t(
-								'nldesign',
+								'thematiq',
 								'Configuration imported successfully. Reloading…',
 							),
 						)
@@ -6267,6 +11238,8 @@
 			if (occHint !== null) {
 				occHint.style.display = 'none'
 			}
+			// The email panel's examples and header line read these fields: tell it they changed.
+			document.dispatchEvent(new CustomEvent('thematiq:email-theming', { detail: { state: state || null, footer: footer || null } }))
 		}
 
 		function initEmailTheming() {
@@ -6335,7 +11308,7 @@
 						renderEmailTheming(data.state, data.footer)
 						if (feedback !== null) {
 							feedback.textContent = t(
-								'nldesign',
+								'thematiq',
 								'Email template settings saved.',
 							)
 						}
@@ -6363,7 +11336,7 @@
 						}
 						notify(
 							t(
-								'nldesign',
+								'thematiq',
 								'config.php is read-only; run the shown occ command manually.',
 							),
 						)
@@ -6376,14 +11349,14 @@
 						renderEmailTheming(null, data.footer)
 						if (foreignNote !== null) {
 							foreignNote.textContent = t(
-								'nldesign',
+								'thematiq',
 								'A different mail template class is already configured ({class}); nldesign will not overwrite it.',
 								{ class: data.class },
 							)
 						}
 						notify(
 							t(
-								'nldesign',
+								'thematiq',
 								'A different mail template class is already configured.',
 							),
 						)
@@ -6393,7 +11366,7 @@
 					if (data && data.error === 'invalid_footer') {
 						notify(
 							t(
-								'nldesign',
+								'thematiq',
 								'Invalid footer URL — use an http:// or https:// address.',
 							),
 						)
@@ -6408,8 +11381,8 @@
 				})
 		}
 
-		// Initialise the email theming panel on page load.
-		initEmailTheming()
+		// Initialise the email theming block once the email panel opens.
+		whenPanelShown('nldesign-email-theming', initEmailTheming)
 
 		/* ==========================================================================
 		 * UPSTREAM TOKEN FRESHNESS — opt-in daily check against upstream
@@ -6437,26 +11410,37 @@
 			}
 		}
 
-		// Build the human-facing label for one notice: the specific-set message
-		// when a setId was attributed, or a generic fallback when attribution
-		// failed and only a head SHA is known.
+		/**
+		 * What a notice is about: the set's name, or the upstream themes as a
+		 * whole when the update could not be tied to one set.
+		 *
+		 * @param {object} notice The notice.
+		 * @return {string} The name.
+		 */
+		function upstreamNoticeName(notice) {
+			if (notice.setId && notice.setId !== '__generic__') {
+				var ts = tokenSetsData[notice.setId]
+				return ts ? ts.name : notice.setId
+			}
+			return t('thematiq', 'NL Design System themes')
+		}
+
+		/**
+		 * The line under a notice's name: which update the source has.
+		 *
+		 * @param {object} notice The notice.
+		 * @return {string} The line.
+		 */
 		function upstreamNoticeLabel(notice) {
 			var version =
 				notice.upstreamVersion
 				|| (notice.headSha ? notice.headSha.slice(0, 7) : '')
-			if (notice.setId && notice.setId !== '__generic__') {
-				var ts = tokenSetsData[notice.setId]
-				var name = ts ? ts.name : notice.setId
-				return t(
-					'nldesign',
-					'Token set {name} has upstream update {version} — review & apply',
-					{ name: name, version: version },
-				)
-			}
 			return t(
-				'nldesign',
-				'Upstream token sets have updates ({version}) — review & apply',
+				'thematiq',
+				'Source has update {version}. Review the tokens and apply them yourself.',
 				{ version: version },
+				undefined,
+				{ escape: false },
 			)
 		}
 
@@ -6484,19 +11468,48 @@
 					: t('thematiq', 'Not checked yet.')
 			}
 
-			noticesEl.innerHTML = ''
+			noticesEl.replaceChildren()
 			;(data.notices || []).forEach(function (notice) {
 				var row = document.createElement('div')
 				row.className = 'nldesign-upstream-notice'
 
+				var text = document.createElement('div')
+				text.className = 'nldesign-upstream-notice__text'
+				var name = document.createElement('strong')
+				name.textContent = upstreamNoticeName(notice)
 				var label = document.createElement('span')
 				label.textContent = upstreamNoticeLabel(notice)
-				row.appendChild(label)
+				text.append(name, label)
+				if (notice.detectedAt) {
+					var found = document.createElement('span')
+					found.className = 'nldesign-upstream-notice__found'
+					found.textContent = t('thematiq', 'found on {date}', {
+						date: new Date(
+							Number(notice.detectedAt) * 1000,
+						).toLocaleDateString(userLocale(), {
+							day: 'numeric',
+							month: 'short',
+							year: 'numeric',
+						}),
+					})
+					text.appendChild(found)
+				}
+				row.appendChild(text)
 
 				var dismissBtn = document.createElement('button')
 				dismissBtn.type = 'button'
 				dismissBtn.className = 'nldesign-btn nldesign-btn--small'
-				dismissBtn.textContent = t('thematiq', 'Dismiss')
+				dismissBtn.textContent = t('thematiq', 'Ignore')
+				dismissBtn.setAttribute(
+					'aria-label',
+					t(
+						'thematiq',
+						'Ignore notice about {name}',
+						{ name: upstreamNoticeName(notice) },
+						undefined,
+						{ escape: false },
+					),
+				)
 				dismissBtn.addEventListener('click', function () {
 					dismissUpstreamNotice(
 						notice.setId,
@@ -6507,6 +11520,9 @@
 
 				noticesEl.appendChild(row)
 			})
+			document.dispatchEvent(
+				new CustomEvent('thematiq:upstream-freshness', { detail: data }),
+			)
 		}
 
 		function loadUpstreamFreshness() {
@@ -6570,11 +11586,11 @@
 						notify(
 							enabled
 								? t(
-										'nldesign',
+										'thematiq',
 										'Upstream token update checks enabled.',
 									)
 								: t(
-										'nldesign',
+										'thematiq',
 										'Upstream token update checks disabled.',
 									),
 						)
@@ -6592,8 +11608,298 @@
 			loadUpstreamFreshness()
 		}
 
-		// Initialise the upstream freshness panel on page load.
-		initUpstreamFreshness()
+		// Initialise the upstream freshness block once the gallery panel opens.
+		whenPanelShown('nldesign-upstream-freshness-toggle', initUpstreamFreshness)
+
+		/**
+		 * Theme gallery (openspec/specs/theme-gallery/spec.md): an opt-in
+		 * index of house styles. The toggle label names the index host, the
+		 * list shows each entry with its swatches, licence, source and
+		 * contrast result, and install or update runs the upload path on the
+		 * server. Nothing is fetched from the index while the toggle is off;
+		 * the server makes no request then either.
+		 */
+		function initGallery() {
+			var toggle = document.getElementById('nldesign-gallery-toggle')
+			var label = document.getElementById('nldesign-gallery-toggle-hint')
+			var statusEl = document.getElementById('nldesign-gallery-status')
+			var list = document.getElementById('nldesign-gallery-list')
+			if (toggle === null || list === null) {
+				return
+			}
+			var url = OC.generateUrl('/apps/thematiq/settings/gallery')
+
+			function setStatus(text) {
+				if (statusEl !== null) {
+					statusEl.textContent = text
+				}
+			}
+
+			function contrastText(contrast) {
+				if (
+					contrast
+					&& typeof contrast === 'object'
+					&& contrast.fail !== undefined
+				) {
+					return Number(contrast.fail) === 0
+						? t('thematiq', 'Contrast: all checks pass')
+						: t('thematiq', 'Contrast checks failed: {count}', {
+								count: contrast.fail,
+							})
+				}
+				if (typeof contrast === 'string' && contrast !== '') {
+					return t('thematiq', 'Contrast: {result}', { result: contrast })
+				}
+				return t('thematiq', 'Contrast: not checked')
+			}
+
+			function renderEntry(entry) {
+				var item = document.createElement('li')
+				item.className = 'nldesign-gallery-entry'
+				item.setAttribute('data-gallery-id', entry.id)
+
+				var swatches = document.createElement('span')
+				swatches.className = 'nldesign-gallery-swatches'
+				swatches.setAttribute('aria-hidden', 'true')
+				;['primary', 'background', 'text'].forEach(function (key) {
+					var swatch = document.createElement('span')
+					swatch.className = 'nldesign-gallery-swatch'
+					swatch.style.backgroundColor = entry.swatches[key]
+					swatches.appendChild(swatch)
+				})
+				item.appendChild(swatches)
+
+				var text = document.createElement('div')
+				text.className = 'nldesign-gallery-text'
+				var name = document.createElement('h3')
+				name.className = 'nldesign-gallery-name'
+				name.textContent = entry.name
+				text.appendChild(name)
+				var meta = document.createElement('span')
+				meta.className = 'nldesign-gallery-meta'
+				meta.textContent = entry.addedOn
+					? t(
+							'thematiq',
+							'{organisation}, added {date}',
+							{
+								organisation: entry.organisation,
+								date: new Date(entry.addedOn).toLocaleDateString(
+									[],
+									{
+										day: 'numeric',
+										month: 'short',
+										year: 'numeric',
+									},
+								),
+							},
+							undefined,
+							{ escape: false },
+						)
+					: entry.organisation
+				text.appendChild(meta)
+				if (entry.description) {
+					var description = document.createElement('p')
+					description.className = 'nldesign-gallery-description'
+					description.textContent = entry.description
+					text.appendChild(description)
+				}
+				var licence = document.createElement('span')
+				licence.className = 'nldesign-gallery-licence'
+				var code = document.createElement('code')
+				code.textContent = entry.licence
+				licence.append(t('thematiq', 'Licence') + ' ', code)
+				text.appendChild(licence)
+				var contrast = document.createElement('span')
+				contrast.className = 'nldesign-gallery-contrast'
+				contrast.textContent = contrastText(entry.contrast)
+				text.appendChild(contrast)
+				var source = document.createElement('a')
+				source.className = 'nldesign-gallery-source'
+				source.href = entry.sourceUrl
+				source.target = '_blank'
+				source.rel = 'noopener noreferrer'
+				source.textContent = t(
+					'thematiq',
+					'Source of {name}',
+					{ name: entry.name },
+					undefined,
+					{ escape: false },
+				)
+				text.appendChild(source)
+				item.appendChild(text)
+
+				var foot = document.createElement('div')
+				foot.className = 'nldesign-gallery-foot'
+				item.appendChild(foot)
+				if (entry.installed && !entry.updateAvailable) {
+					var done = document.createElement('span')
+					done.className = 'nldesign-badge nldesign-badge--success'
+					done.textContent = t('thematiq', 'Installed')
+					foot.appendChild(done)
+					return item
+				}
+
+				var button = document.createElement('button')
+				button.type = 'button'
+				if (entry.updateAvailable) {
+					var badge = document.createElement('span')
+					badge.className = 'nldesign-badge nldesign-badge--warning'
+					badge.textContent = t('thematiq', 'Update available')
+					foot.appendChild(badge)
+					button.className = 'nldesign-gallery-update'
+					button.textContent = t('thematiq', 'Update')
+					button.setAttribute(
+						'aria-label',
+						t(
+							'thematiq',
+							'Update {name}',
+							{ name: entry.name },
+							undefined,
+							{ escape: false },
+						),
+					)
+				} else {
+					button.className = 'nldesign-gallery-install'
+					button.textContent = t('thematiq', 'Install')
+					button.setAttribute(
+						'aria-label',
+						t(
+							'thematiq',
+							'Install {name}',
+							{ name: entry.name },
+							undefined,
+							{ escape: false },
+						),
+					)
+				}
+				button.addEventListener('click', function () {
+					install(entry, button)
+				})
+				foot.appendChild(button)
+				return item
+			}
+
+			function render(data) {
+				toggle.checked = data.enabled === true
+				if (label !== null && data.host) {
+					label.textContent = t(
+						'thematiq',
+						'Reads {host} while you have this page open. Off by default.',
+						{ host: data.host },
+					)
+				}
+				document.dispatchEvent(
+					new CustomEvent('thematiq:gallery', { detail: data }),
+				)
+				list.replaceChildren()
+				if (data.enabled !== true) {
+					setStatus('')
+					return
+				}
+				if (data.reachable === false) {
+					setStatus(
+						t(
+							'thematiq',
+							'The gallery could not be reached. You can still upload a token set file under Custom token sets.',
+						),
+					)
+					return
+				}
+				var entries = data.entries || []
+				setStatus(
+					entries.length === 0
+						? t('thematiq', 'The gallery lists no house styles yet.')
+						: '',
+				)
+				entries.forEach(function (entry) {
+					list.appendChild(renderEntry(entry))
+				})
+			}
+
+			function load() {
+				return fetch(url, { headers: { requesttoken: OC.requestToken } })
+					.then(function (r) {
+						return r.json()
+					})
+					.then(render)
+					.catch(function (err) {
+						console.error('Error loading the theme gallery:', err)
+					})
+			}
+
+			function install(entry, button) {
+				button.disabled = true
+				setStatus(t('thematiq', 'Installing {name}…', { name: entry.name }))
+				fetch(
+					OC.generateUrl(
+						'/apps/thematiq/settings/gallery/'
+							+ encodeURIComponent(entry.id)
+							+ '/install',
+					),
+					{ method: 'POST', headers: { requesttoken: OC.requestToken } },
+				)
+					.then(function (r) {
+						return r.json().then(function (body) {
+							return { ok: r.ok, body: body }
+						})
+					})
+					.then(function (result) {
+						if (!result.ok) {
+							button.disabled = false
+							setStatus(
+								result.body.error
+									|| t('thematiq', '{name} was not installed.', {
+										name: entry.name,
+									}),
+							)
+							return
+						}
+						notify(
+							t(
+								'thematiq',
+								'{name} is installed. Choose it in the Design token set list.',
+								{ name: entry.name },
+							),
+						)
+						refreshTokenSetCatalogue()
+						loadCustomTokenSets()
+						load()
+					})
+					.catch(function (err) {
+						console.error('Error installing a gallery entry:', err)
+						button.disabled = false
+						setStatus(
+							t('thematiq', '{name} was not installed.', {
+								name: entry.name,
+							}),
+						)
+					})
+			}
+
+			toggle.addEventListener('change', function () {
+				var enabled = toggle.checked
+				fetch(url, {
+					method: 'POST',
+					headers: {
+						'Content-Type': 'application/json',
+						requesttoken: OC.requestToken,
+					},
+					body: JSON.stringify({ enabled: enabled }),
+				})
+					.then(function (r) {
+						return r.json()
+					})
+					.then(render)
+					.catch(function (err) {
+						console.error('Error saving the gallery setting:', err)
+						toggle.checked = !enabled
+					})
+			})
+
+			load()
+		}
+
+		whenPanelShown('nldesign-gallery-list', initGallery)
 
 		/**
 		 * Freeform custom CSS panel.
@@ -6630,6 +11936,16 @@
 				.then(function (data) {
 					textarea.value = data.css || ''
 					toggle.checked = !!data.enabled
+					// A value set from script fires no event; the panel's line
+					// numbers and its header summary listen for these.
+					textarea.dispatchEvent(new Event('input'))
+					toggle.dispatchEvent(new Event('change'))
+					// What is saved, for the panel's header line.
+					document.dispatchEvent(
+						new CustomEvent('thematiq:custom-css', {
+							detail: { enabled: !!data.enabled, css: data.css || '' },
+						}),
+					)
 				})
 				.catch(function (err) {
 					console.error('Error loading custom CSS:', err)
@@ -6638,6 +11954,7 @@
 			saveBtn.addEventListener('click', function () {
 				setFeedback('', false)
 				saveBtn.disabled = true
+				var sent = { css: textarea.value, enabled: toggle.checked }
 
 				fetch(url, {
 					method: 'POST',
@@ -6645,10 +11962,7 @@
 						requesttoken: OC.requestToken,
 						'Content-Type': 'application/json',
 					},
-					body: JSON.stringify({
-						css: textarea.value,
-						enabled: toggle.checked,
-					}),
+					body: JSON.stringify(sent),
 				})
 					.then(function (res) {
 						return res.json().then(function (body) {
@@ -6671,6 +11985,17 @@
 						setFeedback(
 							t('thematiq', 'Saved. Reload to see the change.'),
 							false,
+						)
+						document.dispatchEvent(
+							new CustomEvent('thematiq:custom-css', {
+								detail: {
+									enabled:
+										result.body.enabled === undefined
+											? sent.enabled
+											: result.body.enabled === true,
+									css: sent.css,
+								},
+							}),
 						)
 					})
 					.catch(function (err) {

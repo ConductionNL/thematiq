@@ -24,7 +24,10 @@ body {
 	--color-primary-element-text: var(--nldesign-color-primary-text) !important;
 	--color-primary-element-hover: var(--nldesign-color-primary-hover) !important;
 	--color-primary-element-light: var(--nldesign-color-primary-light) !important;
-	--color-primary-element-light-text: var(--nldesign-color-primary) !important;
+	--color-primary-element-light-text: var(
+		--nldesign-color-primary-light-text,
+		var(--nldesign-color-primary)
+	) !important;
 	--color-primary-element-light-hover: var(
 		--nldesign-color-primary-light-hover
 	) !important;
@@ -58,6 +61,12 @@ body {
 	--border-radius-element: var(--nldesign-border-radius) !important;
 	--border-radius-rounded: var(--nldesign-border-radius-rounded) !important;
 	--border-radius-pill: var(--nldesign-border-radius-pill) !important;
+}
+
+/* The app shell (NcContent) is the solid main background, not Nextcloud's
+   translucent frosted surface. The login card keeps its frosted look. */
+body:not(#body-login) {
+	--color-main-background-blur: var(--color-main-background) !important;
 }
 
 /* ============================================
@@ -94,7 +103,6 @@ header#header {
  * as a postage stamp next to a header that started too early. The ribbon
  * set declares its own geometry tokens; everyone else gets stock. */
 #nextcloud {
-	background-image: none !important;
 	background: transparent !important;
 	position: relative !important;
 	display: flex !important;
@@ -211,12 +219,12 @@ header#header {
 	min-height: 100vh !important;
 }
 
-/* Login form container - white background, no shadows */
+/* Login form container - main background, no shadows */
 #body-login form,
 #body-login .login-form,
 #body-login #login-form,
 #body-login .body-login-container > div {
-	background: #ffffff !important;
+	background: var(--color-main-background) !important;
 	box-shadow: none !important;
 	border-radius: var(
 		--nldesign-component-login-box-border-radius,
@@ -230,8 +238,8 @@ header#header {
 #body-login .login-box,
 .guest-box,
 .login-box {
-	background: #ffffff !important;
-	background-color: #ffffff !important;
+	background: var(--color-main-background) !important;
+	background-color: var(--color-main-background) !important;
 	box-shadow: none !important;
 	border-radius: var(
 		--nldesign-component-login-box-border-radius,
@@ -316,7 +324,7 @@ div[class*='login-box__wrapper'],
 div[data-v-48234338][class*='login-box__wrapper'],
 .login-box__wrapper[data-v-48234338] {
 	position: relative !important;
-	background: #ffffff !important;
+	background: var(--color-main-background) !important;
 	/* Use lint height or min 100px for non-lint themes */
 	padding-top: max(var(--nldesign-size-lint-height, 0px), 100px) !important;
 	z-index: 3 !important;
@@ -379,7 +387,8 @@ div[class*='login-box__wrapper'] > div {
 	color: var(--nldesign-component-button-primary-action-color) !important;
 	border-radius: var(--nldesign-component-button-border-radius) !important;
 	box-shadow: none !important;
-	transition: background-color var(--animation-quick) ease !important;
+	transition: background-color var(--animation-quick)
+		var(--nldesign-animation-easing, ease) !important;
 }
 
 #body-login .button-vue--vue-primary:hover,
@@ -426,7 +435,7 @@ body.body-login-container header {
 #body-login .input-field {
 	border-radius: var(--nldesign-component-textbox-border-radius) !important;
 	box-shadow: none !important;
-	border: 1px solid #d0d0d0 !important;
+	border: 1px solid var(--nldesign-component-textbox-border-color) !important;
 }
 
 #body-login input[type='text']:focus,
@@ -458,93 +467,76 @@ body.body-login-container header {
 button:not(.action-button),
 .button {
 	font-family: var(--nldesign-component-button-font-family) !important;
-	font-weight: var(--nldesign-component-button-font-weight) !important;
-	border-radius: var(--nldesign-component-button-border-radius) !important;
-	border-width: var(--nldesign-component-button-border-width) !important;
 	transition:
-		background-color var(--animation-quick) ease,
-		border-color var(--animation-quick) ease,
-		color var(--animation-quick) ease !important;
+		background-color var(--animation-quick)
+			var(--nldesign-animation-easing, ease),
+		border-color var(--animation-quick) var(--nldesign-animation-easing, ease),
+		color var(--animation-quick) var(--nldesign-animation-easing, ease) !important;
 }
 
-/* Primary buttons */
-.button-vue--vue-primary,
-.button-vue--primary,
-button.primary,
-input.primary,
-a.primary {
-	background-color: var(
-		--nldesign-component-button-primary-action-background-color
-	) !important;
-	border-color: var(
-		--nldesign-component-button-primary-action-border-color
-	) !important;
-	color: var(--nldesign-component-button-primary-action-color) !important;
-	font-weight: var(
-		--nldesign-component-button-primary-action-font-weight,
-		700
-	) !important;
-	border-radius: var(--nldesign-component-button-border-radius) !important;
-}
-
-/* Force text color on inner spans of primary buttons (Vue scoped styles override inherited color).
+/* The button weight, corner and border width are tokens, not forced values.
  *
- * EXCEPT Nextcloud's own colour pickers. Settings › Theming renders each colour
- * field as an NcButton `type="primary"` whose background IS the colour being
- * chosen, with a text colour core computes for legibility
- * (`ColorPickerField.vue`: `colord(value).isLight() ? '#000000' : '#ffffff'`).
- * Core's `.field__button[data-v-…]` rule keeps the BUTTON right, but declares
- * nothing for its children — so this rule captured the `<span>` holding the hex
- * and painted it the theme's primary text colour: white lettering on a white
- * swatch, measured with #ffffff selected. The `#content` prefix makes this
- * (1,2,0), which no sane opt-out rule can outrank, so the pickers are excluded
- * here instead of overridden later. */
-#body-login
-	.button-vue--vue-primary:not([data-admin-theming-setting-color-picker])
-	.button-vue__text,
-#body-login
-	.button-vue--vue-primary:not([data-admin-theming-setting-color-picker])
-	.button-vue__wrapper,
-#content
-	.button-vue--vue-primary:not([data-admin-theming-setting-color-picker])
-	.button-vue__text,
-#content
-	.button-vue--vue-primary:not([data-admin-theming-setting-color-picker])
-	.button-vue__wrapper,
-.button-vue.button-vue--vue-primary:not([data-admin-theming-setting-color-picker])
-	.button-vue__text,
-.button-vue.button-vue--vue-primary:not([data-admin-theming-setting-color-picker])
-	.button-vue__wrapper,
-#body-login
-	.button-vue--primary:not([data-admin-theming-setting-color-picker])
-	.button-vue__text,
-#body-login
-	.button-vue--primary:not([data-admin-theming-setting-color-picker])
-	.button-vue__wrapper,
-#content
-	.button-vue--primary:not([data-admin-theming-setting-color-picker])
-	.button-vue__text,
-#content
-	.button-vue--primary:not([data-admin-theming-setting-color-picker])
-	.button-vue__wrapper,
-.button-vue.button-vue--primary:not([data-admin-theming-setting-color-picker])
-	.button-vue__text,
-.button-vue.button-vue--primary:not([data-admin-theming-setting-color-picker])
-	.button-vue__wrapper {
-	color: var(--nldesign-component-button-primary-action-color) !important;
+ * An NcButton reads its weight from --font-weight-element and its corner from
+ * --border-radius-element, so the set hands its button tokens to those two on
+ * the button itself; a component that draws a button its own way writes a
+ * plain rule (or sets the tokens), with nothing `!important` to outrank.
+ * Core's plain buttons get the same values from a rule with core's own
+ * specificity, later in the cascade, so it wins over core and loses to any
+ * component rule more specific than core's.
+ *
+ * The NcButton rule has no specificity (`:where()`), so the per-variant
+ * scopes in component-scopes.css (a primary or secondary button's own token)
+ * still decide for their variant.
+ *
+ * `.cn-look-board` is excluded: a nextcloud-vue page drawn in the board look
+ * draws its own controls (folder tabs, filter chips, the neutral header
+ * buttons). The font still reaches them, from the rule above. */
+:where(.button-vue:not(.action-button):not(.cn-look-board *)) {
+	--font-weight-element: var(--nldesign-component-button-font-weight);
+	--border-radius-element: var(
+		--nldesign-component-button-border-radius,
+		var(--nldesign-border-radius)
+	);
 }
 
-.button-vue--vue-primary:hover,
-.button-vue--primary:hover,
-button.primary:hover,
-input.primary:hover,
-a.primary:hover {
-	background-color: var(
-		--nldesign-component-button-primary-action-hover-background-color
-	) !important;
-	border-color: var(
-		--nldesign-component-button-primary-action-hover-background-color
-	) !important;
+/* The border width is the one part that needs specificity: NcButton's own
+ * scoped rule (`.button-vue[data-v-…]`, 0,2,0) draws a 2px bottom border on
+ * Nextcloud 34, so a zero-specificity width never reached it and a set's
+ * 1px button came out 1px taller than the canon (49 for 48, shell-canon-check).
+ * This rule (0,3,0) outranks it and nothing more specific. */
+.button-vue:not(.action-button):not(.cn-look-board *) {
+	border-width: var(--nldesign-component-button-border-width);
+}
+
+button:not(.button-vue, [class^='vs__']):not(.action-button, .cn-look-board *),
+.button:not(.app-navigation-entry-button, .cn-look-board *) {
+	font-weight: var(--nldesign-component-button-font-weight);
+	border-radius: var(
+		--nldesign-component-button-border-radius,
+		var(--nldesign-border-radius)
+	);
+	border-width: var(--nldesign-component-button-border-width);
+}
+
+/* Primary buttons: tokens, not forced values.
+ *
+ * The primary button's ground, label, hover, border, corner and weight come
+ * from the set's tokens through the variables Nextcloud's buttons read
+ * (--color-primary-element, --color-primary-element-text, -hover,
+ * --border-radius-element, --font-weight-element), declared per variant in
+ * component-scopes.css. Nothing is forced here, so an app or the board look
+ * that draws its primary button its own way decides.
+ *
+ * The label's spans follow the button's own text colour: the body-ink rule in
+ * element-overrides.css reads --nldesign-color-on-surface, and the primary
+ * button hands it the primary label colour. Nextcloud's own colour pickers
+ * (Settings › Theming renders each colour field as a primary NcButton whose
+ * background IS the colour being chosen, with a legible text colour core
+ * computes) are left out, so their label keeps core's colour. */
+:where(.button-vue--vue-primary, .button-vue--primary):not(
+		[data-admin-theming-setting-color-picker]
+	):not(:where([class*='_colorPickerField__button'])) {
+	--nldesign-color-on-surface: var(--color-primary-element-text);
 }
 
 .button-vue--vue-primary:disabled,
@@ -557,10 +549,11 @@ button.primary:disabled {
 	border-color: var(--nldesign-component-button-disabled-border-color) !important;
 }
 
-/* Secondary buttons */
-.button-vue--vue-secondary,
-.button-vue--secondary,
-button.secondary {
+/* Secondary buttons. Not in the board look, which draws its secondary button
+   neutral (a grey border and the main text, DqCase's header buttons). */
+.button-vue--vue-secondary:not(.cn-look-board *),
+.button-vue--secondary:not(.cn-look-board *),
+button.secondary:not(.cn-look-board *) {
 	background-color: var(
 		--nldesign-component-button-secondary-action-background-color
 	) !important;
@@ -568,12 +561,11 @@ button.secondary {
 	border-color: var(
 		--nldesign-component-button-secondary-action-border-color
 	) !important;
-	border-radius: var(--nldesign-component-button-border-radius) !important;
 }
 
-.button-vue--vue-secondary:hover,
-.button-vue--secondary:hover,
-button.secondary:hover {
+.button-vue--vue-secondary:not(.cn-look-board *):hover,
+.button-vue--secondary:not(.cn-look-board *):hover,
+button.secondary:not(.cn-look-board *):hover {
 	background-color: var(
 		--nldesign-component-button-secondary-action-hover-background-color
 	) !important;
@@ -586,7 +578,13 @@ button.secondary:hover {
 /* Left sidebar navigation */
 #app-navigation,
 .app-navigation {
-	background-color: var(--nldesign-color-nav-background) !important;
+	/* The column's own token first (its playground row), then the set's nav
+	 * colour. Nextcloud's `--color-main-background` stays untouched, because
+	 * overriding it breaks dark mode. */
+	background-color: var(
+		--nldesign-component-navigation-background-color,
+		var(--nldesign-color-nav-background)
+	) !important;
 }
 
 /* The ACTIVE navigation entry is deliberately not repainted here.
@@ -606,16 +604,94 @@ button.secondary:hover {
    ============================================ */
 
 a {
-	color: var(--nldesign-component-link-color) !important;
-	text-decoration: var(--nldesign-component-link-text-decoration) !important;
-	transition: color var(--animation-quick) ease !important;
+	transition: color var(--animation-quick) var(--nldesign-animation-easing, ease) !important;
 }
 
-a:hover {
+a:not(:where(.button-vue)):not(:where(.button)):not(:where([role='button'])):not(
+		:where(.cn-banner-widget__action)
+	):not(:where(.cn-link-button-widget__button)):not(
+		:where(.cn-week-strip__item)
+	):not(:where(.cn-app-tile)):not(:where(.cn-calendar-widget__list-join)):not(
+		:where(.cn-people-widget__initials)
+	) {
+	text-decoration: var(--nldesign-component-link-text-decoration) !important;
+}
+
+/* A link drawn as a button (NcButton with href or to, a core `a.button`,
+ * `a[role="button"]`, a CnBannerWidget action, a CnLinkButtonWidget button,
+ * a CnWeekStripWidget item, a CnAppTile, a CnCalendarWidget Join, a CnPeopleWidget
+ * initials badge) is a button: the link rules here and in element-overrides.css leave it out,
+ * so it keeps its button's own text colour, and its text is never underlined,
+ * in any state. */
+a.button-vue,
+a.button,
+a[role='button'],
+a.cn-banner-widget__action,
+a.cn-link-button-widget__button,
+a.cn-week-strip__item,
+a.cn-app-tile,
+a.cn-calendar-widget__list-join,
+a.cn-people-widget__initials,
+a.button-vue:hover,
+a.button:hover,
+a[role='button']:hover,
+a.cn-banner-widget__action:hover,
+a.cn-link-button-widget__button:hover,
+a.cn-week-strip__item:hover,
+a.cn-app-tile:hover,
+a.cn-calendar-widget__list-join:hover,
+a.cn-people-widget__initials:hover,
+a.button-vue:visited,
+a.button:visited,
+a[role='button']:visited,
+a.cn-banner-widget__action:visited,
+a.cn-link-button-widget__button:visited,
+a.cn-week-strip__item:visited,
+a.cn-app-tile:visited,
+a.cn-calendar-widget__list-join:visited,
+a.cn-people-widget__initials:visited,
+a.button-vue:focus,
+a.button:focus,
+a[role='button']:focus,
+a.cn-banner-widget__action:focus,
+a.cn-link-button-widget__button:focus,
+a.cn-week-strip__item:focus,
+a.cn-app-tile:focus,
+a.cn-calendar-widget__list-join:focus,
+a.cn-people-widget__initials:focus {
+	text-decoration: none !important;
+}
+
+/* A `.tile-widget` keeps its app's link colours (css-architecture spec, #939).
+ * :where() keeps these rules at the specificity of a bare `a`, so every rule
+ * that outranked them before still does. */
+a:not(:where(.tile-widget)):not(:where(.tile-widget a)):not(:where(.button-vue)):not(
+		:where(.button)
+	):not(:where([role='button'])):not(:where(.cn-banner-widget__action)):not(
+		:where(.cn-link-button-widget__button)
+	):not(:where(.cn-week-strip__item)):not(:where(.cn-app-tile)):not(
+		:where(.cn-calendar-widget__list-join)
+	):not(:where(.cn-people-widget__initials)) {
+	color: var(--nldesign-component-link-color) !important;
+}
+
+a:not(:where(.tile-widget)):not(:where(.tile-widget a)):not(:where(.button-vue)):not(
+		:where(.button)
+	):not(:where([role='button'])):not(:where(.cn-banner-widget__action)):not(
+		:where(.cn-link-button-widget__button)
+	):not(:where(.cn-week-strip__item)):not(:where(.cn-app-tile)):not(
+		:where(.cn-calendar-widget__list-join)
+	):not(:where(.cn-people-widget__initials)):hover {
 	color: var(--nldesign-component-link-hover-color) !important;
 }
 
-a:visited {
+a:not(:where(.tile-widget)):not(:where(.tile-widget a)):not(:where(.button-vue)):not(
+		:where(.button)
+	):not(:where([role='button'])):not(:where(.cn-banner-widget__action)):not(
+		:where(.cn-link-button-widget__button)
+	):not(:where(.cn-week-strip__item)):not(:where(.cn-app-tile)):not(
+		:where(.cn-calendar-widget__list-join)
+	):not(:where(.cn-people-widget__initials)):visited {
 	color: var(--nldesign-component-link-visited-color) !important;
 }
 
@@ -634,9 +710,95 @@ a:visited {
    FOCUS STATES (Accessibility)
    ============================================ */
 
-*:focus-visible {
-	outline: 2px solid var(--nldesign-color-focus) !important;
+/* Two-tone ring (#896). Every set's --nldesign-color-focus is translucent on
+ * purpose (ADR-CSS-003), and on its own the default one paints about 2.0:1 on
+ * white, below the 3:1 of WCAG SC 1.4.11. So the translucent token stays as the
+ * outer halo, and the 2px outline is the same colour made opaque: about 4.4:1
+ * on white for the default set. Browsers without relative colour syntax take
+ * the set's `-rgb` triplet instead, which is the same colour wherever a set
+ * declares both. tests/vitest/focusRingContrast.spec.js resolves both.
+ *
+ * The opaque colour is derived into --nldesign-focus-ring-color on the focused
+ * element itself, not on :root: a set's dark variant declares its focus tokens
+ * on body, and a :root declaration would keep resolving the light value.
+ *
+ * The second selector is for NcButton: its scoped `.button-vue[data-v-…]:focus-visible`
+ * ring is `!important` at 0,3,0 and beat `*:focus-visible`, so buttons kept
+ * Nextcloud's 2px ring in the main text colour (#1050). The doubled class and
+ * `body` reach 0,3,1. The third is core's skip link, whose
+ * `.button.primary.skip-navigation:focus-visible` ring (0,4,0) reads
+ * --color-main-text, which the primary-button focus scope sets to the
+ * translucent focus colour. tests/vitest/buttonFocusRing.spec.js holds every
+ * system. */
+*:focus-visible,
+body .button-vue.button-vue:focus-visible,
+body .button.primary.skip-navigation:focus-visible {
+	--nldesign-focus-ring-color: rgb(var(--nldesign-color-focus-rgb));
+
+	outline: 2px solid var(--nldesign-focus-ring-color) !important;
 	outline-offset: 2px !important;
+	box-shadow: 0 0 0 6px var(--nldesign-color-focus) !important;
+}
+
+/* The `/ 1` is the point: relative colour syntax keeps the origin's alpha
+ * unless one is given, so without it the ring stays translucent (#931). */
+@supports (color: rgb(from red r g b)) {
+	*:focus-visible {
+		--nldesign-focus-ring-color: rgb(from var(--nldesign-color-focus) r g b / 1);
+	}
+}
+
+/* Text fields take one ring, not two. NcInputField and NcTextArea draw their
+ * own focus ring, `0 0 0 2px var(--input-border-color), 0 0 0 4px
+ * var(--color-main-background)` at 0,4,0 `!important`, which beat the halo
+ * above, so a focused field showed that ring, a white gap and then the 2px
+ * outline at offset 2px. The floating label's background cut both at the top,
+ * which left rounded stubs where the lines met it. A plain input added a third
+ * line from its own `:focus` shadow below.
+ *
+ * Here the field drops every shadow and draws only the outline, laid over its
+ * own edge (offset minus the border width), so the ring follows the field's
+ * radius and meets the label with straight ends. `body`, the doubled class,
+ * `:not([disabled])` and `:is()` reach 0,4,1. The ring colour is derived as in
+ * the rule above. tests/vitest/textFieldFocusRing.spec.js holds it. */
+body .input-field__input.input-field__input:not([disabled]):is(:focus, :active),
+body .textarea__input.textarea__input:not([disabled]):is(:focus, :active),
+body
+	input:is(
+		[type='text'],
+		[type='password'],
+		[type='email'],
+		[type='search'],
+		[type='url'],
+		[type='tel'],
+		[type='number']
+	):focus,
+body textarea:focus {
+	--nldesign-focus-ring-color: rgb(var(--nldesign-color-focus-rgb));
+
+	outline: 2px solid var(--nldesign-focus-ring-color) !important;
+	outline-offset: calc(
+		-1 * var(--nldesign-component-textbox-border-width, 1px)
+	) !important;
+	box-shadow: none !important;
+}
+
+@supports (color: rgb(from red r g b)) {
+	body .input-field__input.input-field__input:not([disabled]):is(:focus, :active),
+	body .textarea__input.textarea__input:not([disabled]):is(:focus, :active),
+	body
+		input:is(
+			[type='text'],
+			[type='password'],
+			[type='email'],
+			[type='search'],
+			[type='url'],
+			[type='tel'],
+			[type='number']
+		):focus,
+	body textarea:focus {
+		--nldesign-focus-ring-color: rgb(from var(--nldesign-color-focus) r g b / 1);
+	}
 }
 
 /* ============================================
@@ -660,8 +822,8 @@ textarea {
 	font-family: var(--nldesign-component-textbox-font-family) !important;
 	font-size: var(--nldesign-component-textbox-font-size) !important;
 	transition:
-		border-color var(--animation-quick) ease,
-		box-shadow var(--animation-quick) ease !important;
+		border-color var(--animation-quick) var(--nldesign-animation-easing, ease),
+		box-shadow var(--animation-quick) var(--nldesign-animation-easing, ease) !important;
 }
 
 input[type='text']:hover,
@@ -682,8 +844,14 @@ select:focus {
 	box-shadow: 0 0 0 2px var(--nldesign-color-focus) !important;
 }
 
-input:invalid,
-textarea:invalid {
+/* The invalid border once the user has met the field (`:user-invalid`), or
+   when a script marks it (`aria-invalid`). Plain `:invalid` painted every
+   empty required field red the moment a form opened, before anyone typed
+   (TqAddToken draws an opened form with plain borders). */
+input:user-invalid,
+textarea:user-invalid,
+input[aria-invalid='true'],
+textarea[aria-invalid='true'] {
 	border-color: var(--nldesign-component-textbox-invalid-border-color) !important;
 }
 
@@ -698,6 +866,18 @@ textarea:disabled {
 /* Placeholder colors */
 ::placeholder {
 	color: var(--nldesign-color-placeholder-dark) !important;
+}
+
+/*
+ * Every placeholder is drawn fully opaque, except where Nextcloud hides it:
+ * a text field or text area with its label inside the field shows the label
+ * at rest and the placeholder only on focus, so the two are never drawn over
+ * each other.
+ */
+:not(
+	.input-field:not(.input-field--label-outside) .input-field__input:not(:focus),
+	.textarea__input:not(:focus, .textarea__input--label-outside)
+)::placeholder {
 	opacity: 1 !important;
 }
 
@@ -705,7 +885,8 @@ textarea:disabled {
 select {
 	border-color: var(--nldesign-component-form-select-border-color) !important;
 	border-radius: var(--nldesign-component-form-select-border-radius) !important;
-	transition: border-color var(--animation-quick) ease !important;
+	transition: border-color var(--animation-quick)
+		var(--nldesign-animation-easing, ease) !important;
 }
 
 select:focus {
@@ -756,43 +937,47 @@ input[type='radio']:checked {
    TYPOGRAPHY — Component Token Mapping
    ============================================ */
 
-/* Headings — use !important to win over Nextcloud's high-specificity defaults */
-h1 {
+/* Headings — use !important to win over Nextcloud's high-specificity defaults.
+   Not inside a nextcloud-vue page drawn in the board look (`.cn-look-board`):
+   the library sets its own heading sizes there (an admin card title is 19px),
+   and an !important size here made it 30px. The typeface rule below still
+   reaches every heading. */
+h1:not(.cn-look-board *) {
 	font-size: var(--nldesign-component-heading-1-font-size) !important;
 	font-weight: var(--nldesign-component-heading-1-font-weight) !important;
 	line-height: var(--nldesign-component-heading-1-line-height) !important;
 	color: var(--nldesign-component-heading-1-color) !important;
 }
 
-h2 {
+h2:not(.cn-look-board *) {
 	font-size: var(--nldesign-component-heading-2-font-size) !important;
 	font-weight: var(--nldesign-component-heading-2-font-weight) !important;
 	line-height: var(--nldesign-component-heading-2-line-height) !important;
 	color: var(--nldesign-component-heading-2-color) !important;
 }
 
-h3 {
+h3:not(.cn-look-board *) {
 	font-size: var(--nldesign-component-heading-3-font-size) !important;
 	font-weight: var(--nldesign-component-heading-3-font-weight) !important;
 	line-height: var(--nldesign-component-heading-3-line-height) !important;
 	color: var(--nldesign-component-heading-3-color) !important;
 }
 
-h4 {
+h4:not(.cn-look-board *) {
 	font-size: var(--nldesign-component-heading-4-font-size) !important;
 	font-weight: var(--nldesign-component-heading-4-font-weight) !important;
 	line-height: var(--nldesign-component-heading-4-line-height) !important;
 	color: var(--nldesign-component-heading-4-color) !important;
 }
 
-h5 {
+h5:not(.cn-look-board *) {
 	font-size: var(--nldesign-component-heading-5-font-size) !important;
 	font-weight: var(--nldesign-component-heading-5-font-weight) !important;
 	line-height: var(--nldesign-component-heading-5-line-height) !important;
 	color: var(--nldesign-component-heading-5-color) !important;
 }
 
-h6 {
+h6:not(.cn-look-board *) {
 	font-size: var(--nldesign-component-heading-6-font-size) !important;
 	font-weight: var(--nldesign-component-heading-6-font-weight) !important;
 	line-height: var(--nldesign-component-heading-6-line-height) !important;
@@ -811,13 +996,26 @@ h6 {
 	font-family: var(--nldesign-component-heading-font-family) !important;
 }
 
-/* Paragraphs */
-p {
+/* Paragraphs. Outside the nextcloud-vue board look the paragraph token is
+   forced, as the headings are. Inside it, a component's subtitle, note or
+   caption is a <p> drawn at the board's size (a 13px note, a 14px subtitle),
+   and a forced 15px/22.5px overrode every one of them; there the token is a
+   default at no weight, so a paragraph with no size of its own still takes
+   it and a component's own size wins. */
+p:not(.cn-look-board *) {
 	font-size: var(--nldesign-component-paragraph-font-size) !important;
 	line-height: var(--nldesign-component-paragraph-line-height) !important;
 	color: var(--nldesign-component-paragraph-color) !important;
 	font-family: var(--nldesign-component-paragraph-font-family) !important;
 	font-weight: var(--nldesign-component-paragraph-font-weight) !important;
+}
+
+:where(.cn-look-board) :where(p) {
+	font-size: var(--nldesign-component-paragraph-font-size);
+	line-height: var(--nldesign-component-paragraph-line-height);
+	color: var(--nldesign-component-paragraph-color);
+	font-family: var(--nldesign-component-paragraph-font-family);
+	font-weight: var(--nldesign-component-paragraph-font-weight);
 }
 
 /* Tables */
@@ -826,7 +1024,9 @@ table {
 	border-width: var(--nldesign-component-table-border-width) !important;
 }
 
-th {
+/* Not in a nextcloud-vue board-look table, which draws its own header row:
+   near-white, 14px muted labels (DqCases). */
+th:not(.cn-look-board *) {
 	background-color: var(
 		--nldesign-component-table-header-background-color
 	) !important;
@@ -834,7 +1034,13 @@ th {
 	font-weight: var(--nldesign-component-table-header-font-weight) !important;
 }
 
-tr:hover td {
+/* Only a data table's rows: a table with a head row, no nested tables and
+   no presentation role. A layout grid drawn as a table (Calendar's week,
+   where one row holds the whole week) keeps its own colours. */
+:where(table:has(> thead):not([role='presentation']):not(:has(table)))
+	> tbody
+	> tr:hover
+	> td {
 	background-color: var(
 		--nldesign-component-table-row-hover-background-color
 	) !important;
@@ -945,19 +1151,22 @@ header nav svg radialGradient,
    BUTTONS - Fix text overflow
    ============================================ */
 
-/* Fix "Aanpassen" and other button text overflow */
-.button-vue:not(.action-button),
-.button-vue--vue-primary,
-.button-vue--primary,
-.button-vue--vue-secondary,
-.button-vue--secondary,
-button:not(.action-button),
-.button {
-	padding: 8px 16px !important;
-	min-width: max-content !important;
-	white-space: nowrap !important;
-	overflow: visible !important;
-	text-overflow: clip !important;
+/* Fix "Aanpassen" and other button text overflow. Not inside a nextcloud-vue
+   page drawn in the board look (`.cn-look-board`): the library pads its own
+   buttons and tab strips there, and this padding made a settings tab strip
+   wrap where the board's does not. */
+.button-vue:not(.action-button):not(.cn-look-board *),
+.button-vue--vue-primary:not(.cn-look-board *),
+.button-vue--primary:not(.cn-look-board *),
+.button-vue--vue-secondary:not(.cn-look-board *),
+.button-vue--secondary:not(.cn-look-board *),
+button:not(.action-button):not(.cn-look-board *),
+.button:not(.cn-look-board *) {
+	padding: 8px 16px;
+	min-width: max-content;
+	white-space: nowrap;
+	overflow: visible;
+	text-overflow: clip;
 }
 
 .button-vue__text,
@@ -1015,18 +1224,19 @@ button:not(.action-button),
 	border-radius: var(--nldesign-border-radius) !important;
 }
 
-.button-vue:not(.action-button),
-button:not(.action-button) {
-	border-radius: var(
-		--nldesign-component-button-border-radius,
-		var(--nldesign-border-radius)
-	) !important;
-}
-
+/* A dialog's corner is half again the brand radius (12px on an 8px set, as
+ * the boards draw it; a square set stays square). It keeps its shadow, so it
+ * lifts off the page; the shadow rule further down leaves it out. */
 .modal-container {
+	--thematiq-dialog-shadow: 0 16px 48px rgba(27, 28, 29, 0.28);
+
 	border-radius: var(
 		--nldesign-component-dialog-border-radius,
-		var(--nldesign-border-radius)
+		calc(var(--nldesign-border-radius) * 1.5)
+	) !important;
+	box-shadow: var(
+		--nldesign-component-dialog-box-shadow,
+		var(--thematiq-dialog-shadow)
 	) !important;
 }
 
@@ -1112,7 +1322,6 @@ body,
 
 .panel,
 .widget,
-.modal-container,
 .popover,
 .dropdown,
 button,

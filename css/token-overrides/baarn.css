@@ -1,0 +1,908 @@
+/* SPDX-License-Identifier: EUPL-1.2
+   SPDX-FileCopyrightText: 2026 Conduction B.V.
+
+   Gemeente Baarn overrides: the dark page and the dark workspace, as
+   css/token-overrides/zuiddrecht.css sets them for zuiddrecht and for the
+   same reasons.
+
+   1. THE PAGE BACKGROUND. Nextcloud keeps the theming background (#F4F4F4)
+      in the dark, so a dark workplace would sit in a light grey frame. In the
+      dark the page takes the colour of the workspace.
+
+   2. THE WORKSPACE. The generator turns the light #F4F4F4 into a grey that is
+      lighter than Nextcloud's dark cards (#171717), so the cards would sink
+      into it. In the dark the workspace is #121315, below the cards.
+
+   This lives outside `css/tokens/` because a shipped token file is one flat
+   `:root { }` block with no at-rule (TokenCssShapeTest). The selectors start
+   with `:root` so they outrank the generated dark file, which loads after
+   this one. */
+@media (prefers-color-scheme: dark) {
+	:root
+		body:not([data-theme-light]):not([data-theme-dark]):not(
+			[data-theme-light-highcontrast]
+		):not([data-theme-dark-highcontrast]) {
+		/* The status tints: a badge's text is its hue mixed 65% into the light
+		 * ink, and the generated dark purple and teal tints left it under AA
+		 * (4.43, 3.85); these reach 4.62 and 4.63. */
+		--nl-color-purple-light: #141028;
+		--nl-color-teal-light: #101f22;
+		--color-background-plain: #121315;
+		--color-background-plain-text: var(--color-main-text);
+		--nldesign-component-content-surface-background-color: #121315;
+		/* The generator derives the dark label of the table header from the
+		 * light ink and leaves it unreadable on the blue (#9e9e9e, 1.12:1);
+		 * it takes the dark ink, 6.32:1. The selected navigation entry needs
+		 * one label for two grounds: the solid fill of Nextcloud 32 and 33 and
+		 * the dark 16% wash of 34 and later, where dark ink on the gold reads
+		 * 1.44:1. In the dark the entry is the set's deep gold #7A4F00 with a
+		 * white label: 7.13:1 on the fill, 16.13:1 on the wash. */
+		--nldesign-component-navigation-active-background-color: #7A4F00;
+		--nldesign-component-navigation-active-color: #ffffff;
+		--nldesign-component-table-header-color: #111111;
+		/* In the dark the selected entry keeps the label of the soft style
+		 * (section 4). */
+		--baarn-navigation-active-color: var(--nldesign-color-accent-text);
+		--baarn-navigation-caption-color: var(--nldesign-color-text-muted);
+	}
+}
+
+:root body[data-theme-dark],
+:root body[data-themes*='dark'] {
+	/* The status tints: a badge's text is its hue mixed 65% into the light
+	 * ink, and the generated dark purple and teal tints left it under AA
+	 * (4.43, 3.85); these reach 4.62 and 4.63. */
+	--nl-color-purple-light: #141028;
+	--nl-color-teal-light: #101f22;
+	--color-background-plain: #121315;
+	--color-background-plain-text: var(--color-main-text);
+	--nldesign-component-content-surface-background-color: #121315;
+	--nldesign-component-navigation-active-background-color: #7A4F00;
+	--nldesign-component-navigation-active-color: #ffffff;
+	--nldesign-component-table-header-color: #111111;
+	--baarn-navigation-active-color: var(--nldesign-color-accent-text);
+	--baarn-navigation-caption-color: var(--nldesign-color-text-muted);
+}
+
+/* 3. THE TOP BAR IS SQUARE (board DqHeader with ds=baarn, measured 4 Dec
+   2026 in workspace-demo run 47293579488). baarn.nl has no rounded corner,
+   and neither has the board's bar: the search field, the create button, the
+   bell, the contacts button, the person's chip and its initials are square
+   (--thematiq-icon-radius 0, which every icon button of the bar reads), and
+   the bell's unread mark is a square of the arms' gold. */
+:root body:not(#body-login) #header {
+	--thematiq-icon-radius: 0;
+	--thematiq-bell-unread: var(--baarn-color-gold);
+}
+
+:root body:not(#body-login) #header :is(.unified-search-input__button, .unified-search-input__field),
+:root body:not(#x):not(#y) #header .thematiq-user-chip__avatar {
+	border-radius: 0 !important;
+}
+
+:root body:not(#body-login)
+	#header
+	#notifications
+	.header-menu__trigger:has(.notification__dot)::after {
+	border-radius: 0;
+}
+
+/* The board's [+] is the set's light blue square with the plus in the deep
+   blue (#156299 on #E8F2F9, 5.71:1); Nextcloud's computed light-text drew it
+   in the body grey (run 47306100264). The pair is the set's own, so it holds
+   in the dark too (#66B3EA on #0F2432). */
+:root body:not(#body-login) #header .thematiq-quick-add__button {
+	background: var(--nldesign-color-primary-light);
+}
+
+/* The plus itself: a header text rule with !important at two ids of
+   strength kept it in the body grey after #2883 (run 47320450888 measured
+   rgb(51, 51, 51)), so the colour goes on at that strength, as
+   rijkshuisstijl.css and kvk.css colour their buttons, and onto the svg and
+   its path: the header's svg rule also colours every child of an icon, so
+   live 6 Dec still drew the path in rgb(51, 51, 51). */
+:root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__button,
+:root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__button svg,
+:root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__button svg * {
+	color: var(--nldesign-color-primary-light-text) !important;
+}
+
+/* 4. THE APP NAVIGATION (board DqSidebar with ds=baarn, measured 4 Dec 2026
+   in workspace-demo run 47293579488). The board is the Zuiddrecht column in
+   Baarn's colours and corners, so these are zuiddrecht.css's measures with
+   every corner square:
+
+     the column      20px from the top, 14px from the sides, a 1px rule on
+                     its end; entries 235px wide
+     the button      42px, square, 15px regular (baarn.nl sets its buttons
+                     at regular weight)
+     a caption       12px semibold capitals, 0.06em apart, in the muted grey,
+                     10px into the column
+     an entry        42px, square, 10px in, a 20px icon 12px from a 15px
+                     medium label; the footer entries 40px and regular
+     the one you     the soft style's pale gold wash with its label and icon
+     are on          in the arms' deep gold, semibold
+     a count         a 22px square of the gold with ink figures
+
+   Every colour is a token of the set; the file loads with the baarn set
+   only, so no other set changes. */
+:root {
+	--baarn-navigation-active-color: var(--baarn-color-gold-ink);
+
+	/* The board's caption grey (#6F6F6F, 5.0:1 on white): a step lighter
+	   than the set's muted text, which stays as it is everywhere else. */
+	--baarn-navigation-caption-color: #6f6f6f;
+	/* Launchpad's loading page squares its waiting cards too, as the loaded
+	   widget cards in section 6 (launchpad first-paint-ground-and-corners;
+	   the token-sets requirement on square loading cards). */
+	--lp-first-paint-card-radius: 0px;
+}
+
+/* Square surfaces (Ruben, 5 Dec 2026: square corners in every demo style;
+ * the baarn boards are square already). Every card, panel, container and
+ * tab panel draws radius 0: the library's own surface tokens (cards,
+ * widgets, tabs, the detail header card, the board card) and Nextcloud's
+ * card radius (--border-radius-large, already 0 in this set)
+ * and container radius, which many library cards read directly. Buttons and
+ * fields keep their control radius (--border-radius-element), and
+ * dialogs keep theirs (--border-radius-container-large is left as it is).
+ * The !important matches the bridge, which sets Nextcloud's radii the same
+ * way. */
+body {
+	--cn-surface-radius: 0px;
+	--cn-tab-radius: 0px;
+	--cn-widget-radius: 0px;
+	--cn-detail-header-card-radius: 0px;
+	--cn-board-card-radius: 0px;
+	--cn-app-tile-radius: 0px;
+	--nldesign-nc-border-radius-container: 0px;
+	--border-radius-large: 0px !important;
+	--border-radius-container: 0px !important;
+}
+
+/* The board look declares its own card radius on `.cn-look-board` (12px,
+ * nextcloud-vue), nearer the cards than the body above, so the set
+ * redeclares it there, one step more specific (as kvk.css). A board dialog
+ * reads the same token and keeps the look's 12px. */
+body .cn-look-board {
+	--cn-board-card-radius: 0px;
+}
+
+body .cn-dialog-board {
+	--cn-board-card-radius: 12px;
+}
+
+/* An app tile is a tile like every launcher tile beside it (board
+ * LpDepartment, measured 5 Dec 2026 in workspace-demo run 47516152833): square
+ * corners and the whole cell. The library's app tile keeps itself a square
+ * of the cell's short side with 8px corners, so in the department page's
+ * 101 by 120 cells the Case system and Files tiles stood 20px shorter and
+ * round beside the square launcher tiles. */
+:root #launchpad-app .launchpad-widget .cn-app-tile-widget > .cn-app-tile {
+	width: 100%;
+	height: 100%;
+	aspect-ratio: auto;
+}
+
+/* A people list's initials badge and status dot are square as every surface
+ * here (board LpDepartment "Collega's" and LpToday's people rows draw square
+ * 34px initials and square status marks; workspace-demo run 47522122834).
+ * The library draws both round (50%). */
+:root body .cn-people-widget .cn-people-widget__list-initials,
+:root body .cn-people-widget .cn-people-widget__status--dot::before {
+	border-radius: 0;
+}
+
+body:not(#body-login) {
+	--body-container-margin: 0px;
+	--body-container-radius: 0px;
+	--body-height: calc(
+		100% - env(safe-area-inset-bottom) - var(--header-height) -
+			var(--body-container-margin)
+	);
+}
+
+:is(#content, #content-vue) .app-navigation:has(#app-navigation-vue),
+:is(#content, #content-vue) #app-navigation-vue.app-navigation {
+	border-inline-end: 1px solid var(--color-border) !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue {
+	--app-navigation-padding: 0px;
+	--cn-nav-card-background: var(
+		--nldesign-component-content-surface-background-color
+	);
+	--cn-nav-card-radius: 0px;
+
+	box-sizing: border-box;
+	gap: 20px;
+	padding: 20px 14px;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation__search,
+:is(#content, #content-vue) #app-navigation-vue .app-navigation__body,
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-list {
+	padding: 0 !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-list {
+	gap: 2px;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation__search:empty,
+:is(#content, #content-vue) #app-navigation-vue .app-navigation__body:empty {
+	display: none;
+}
+
+/* The create button: 42px, square, 15px regular. */
+:is(#content, #content-vue) #app-navigation-vue .cn-app-nav__primary-action {
+	padding: 0;
+}
+
+:is(#content, #content-vue)
+	#app-navigation-vue
+	:is(.cn-app-nav__primary-action, .app-navigation-new)
+	.button-vue {
+	height: 42px !important;
+	min-height: 42px !important;
+	border-radius: 0 !important;
+	font-size: 15px;
+	font-weight: 400 !important;
+}
+
+:is(#content, #content-vue)
+	#app-navigation-vue
+	:is(.cn-app-nav__primary-action, .app-navigation-new)
+	.button-vue
+	:is(.button-vue__text, span) {
+	font-size: 15px;
+	font-weight: 400 !important;
+}
+
+/* A group caption: 6px above its first entry, 20px under the group before. */
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-caption {
+	display: block !important;
+	flex-shrink: 0;
+	height: auto !important;
+	margin-top: 18px;
+	padding: 0 10px 4px;
+}
+
+:is(#content, #content-vue)
+	#app-navigation-vue
+	:is(.app-navigation__body, .app-navigation-list)
+	> .app-navigation-caption:first-child,
+:is(#content, #content-vue)
+	#app-navigation-vue
+	.app-navigation-list__highlight
+	+ .app-navigation-caption {
+	margin-top: 0;
+}
+
+:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-caption__name {
+	--nldesign-color-on-surface: var(--nldesign-color-text-muted);
+
+	overflow: hidden;
+	color: var(--baarn-navigation-caption-color) !important;
+	font-family: var(--nldesign-font-family) !important;
+	font-size: 12px !important;
+	font-weight: 600 !important;
+	letter-spacing: 0.06em !important;
+	text-overflow: ellipsis;
+	text-transform: uppercase;
+	white-space: nowrap;
+	display: block !important;
+	height: auto !important;
+	min-height: 0 !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	line-height: 16px !important;
+}
+
+/* An entry: 34px, square, 14px medium. */
+:is(#content, #content-vue)
+	#app-navigation-vue
+	:is(.app-navigation-entry, .app-navigation-entry-link) {
+	min-height: 34px;
+	border-radius: 0 !important;
+}
+
+/* Rows at the shell canon's 34px (decision 5 Dec 2026 11:10Z; the DqSidebar
+   board redrawn to 34px rows at 14px, design-system#1378). The height sits on
+   the row itself with :root strength, and the medium weight on the row's
+   wrapper, so the label and the measured row agree. The footer rows keep
+   their own 40px below. */
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	:is(.app-navigation-list, .app-navigation__body)
+	:is(.app-navigation-entry, .app-navigation-entry-link) {
+	height: 34px !important;
+	min-height: 34px !important;
+}
+
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	:is(.app-navigation-list, .app-navigation__body)
+	.app-navigation-entry-wrapper {
+	min-height: 34px;
+	border-radius: 0 !important;
+	font-weight: 500;
+}
+
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	.app-navigation-entry-wrapper
+	:is(.app-navigation-entry-link, .app-navigation-entry__name) {
+	font-weight: 500;
+}
+
+:is(#content, #content-vue)
+	#app-navigation-vue
+	.app-navigation-entry:not(.active):hover {
+	background-color: var(
+		--nldesign-component-content-surface-background-color
+	) !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-link {
+	gap: 12px;
+	padding-inline: 10px 0 !important;
+	font-size: 14px !important;
+	font-weight: 500;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-icon {
+	flex: 0 0 20px;
+	width: 20px !important;
+	min-width: 20px !important;
+	height: auto;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-icon svg {
+	width: 20px;
+	height: 20px;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
+	padding: 0;
+	font-size: 14px !important;
+	font-weight: inherit;
+	line-height: 34px;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__utils {
+	margin: 0 !important;
+	padding: 0 10px 0 0 !important;
+}
+
+:is(#content, #content-vue)
+	#app-navigation-vue
+	.app-navigation-entry__counter-wrapper {
+	margin: 0 !important;
+	padding: 0 !important;
+}
+
+/* The entry you are on: the soft wash, its label and icon in the deep gold. */
+:is(#content, #content-vue)
+	#app-navigation-vue
+	.app-navigation-entry.active
+	:is(.app-navigation-entry-link, .app-navigation-entry__name, .app-navigation-entry-icon) {
+	color: var(--baarn-navigation-active-color) !important;
+	font-weight: 600;
+}
+
+/* The count: a 22px gold square with ink figures. The NL Design element
+   sheet paints every `div` outside the header with an id-strength rule, so
+   this carries three ids' worth. */
+:is(#content, #content-vue)
+	#app-navigation-vue
+	:is(.counter-bubble__counter, .cn-app-nav__count):not(#header *) {
+	box-sizing: border-box;
+	min-width: 22px;
+	height: 22px;
+	padding: 0 6px;
+	border-radius: 0 !important;
+	background-color: var(
+		--nldesign-component-navigation-badge-background-color
+	) !important;
+	color: var(--nldesign-component-navigation-badge-color) !important;
+	font-size: 12px;
+	font-weight: 700;
+	line-height: 22px;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .cn-app-nav__card {
+	margin: auto 0 0;
+	padding: 16px;
+}
+
+/* The footer entries (Advanced, Help and guidance): 40px, regular weight. */
+:is(#content, #content-vue)
+	#app-navigation-vue
+	.cn-app-nav__footer-list
+	:is(.app-navigation-entry, .app-navigation-entry-link) {
+	min-height: 40px;
+}
+
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	.cn-app-nav__footer-list
+	:is(.app-navigation-entry, .app-navigation-entry-link) {
+	height: 40px !important;
+	min-height: 40px !important;
+}
+
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	.cn-app-nav__footer-list
+	.app-navigation-entry-wrapper {
+	min-height: 40px;
+	font-weight: 400;
+}
+
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	.cn-app-nav__footer-list
+	:is(.app-navigation-entry-link, .app-navigation-entry__name) {
+	font-size: 15px !important;
+	font-weight: 400;
+}
+
+:is(#content, #content-vue)
+	#app-navigation-vue
+	.cn-app-nav__footer-list
+	.app-navigation-entry-link {
+	font-weight: 400;
+}
+
+:is(#content, #content-vue)
+	#app-navigation-vue
+	.cn-app-nav__footer-list
+	.app-navigation-entry__name {
+	line-height: 40px;
+}
+
+/* The settings foldout above the footer entries, drawn as one of them:
+   40px, square, its 20px icon 10px in, the label 42px into the row. */
+:is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'],
+:is(#content, #content-vue)
+	#app-navigation-vue
+	[data-testid='cn-nav-settings']
+	> div:first-child {
+	margin: 0 !important;
+	padding: 0 !important;
+}
+
+:is(#content, #content-vue)
+	#app-navigation-vue
+	[data-testid='cn-nav-settings']
+	> div
+	> .button-vue {
+	height: 40px !important;
+	min-height: 40px;
+	border: 0 !important;
+	padding: 0 10px !important;
+	border-radius: 0 !important;
+	color: var(--color-main-text) !important;
+}
+
+:is(#content, #content-vue)
+	#app-navigation-vue
+	[data-testid='cn-nav-settings']
+	> div
+	> .button-vue
+	.button-vue__wrapper {
+	gap: 12px;
+	justify-content: flex-start;
+}
+
+:is(#content, #content-vue)
+	#app-navigation-vue
+	[data-testid='cn-nav-settings']
+	> div
+	> .button-vue
+	:is(.button-vue__icon, .button-vue__icon svg) {
+	width: 20px !important;
+	min-width: 20px !important;
+	height: 20px !important;
+}
+
+:is(#content, #content-vue)
+	#app-navigation-vue
+	[data-testid='cn-nav-settings']
+	> div
+	> .button-vue
+	.button-vue__text {
+	margin: 0;
+	padding: 0;
+	font-size: 15px;
+	font-weight: 400 !important;
+}
+
+:is(#content, #content-vue)
+	#app-navigation-vue
+	.cn-app-nav__footer-list--after-settings {
+	margin-top: -18px;
+}
+
+/* The boards draw no button that folds the navigation away on a wide
+   screen; below 1024px, where Nextcloud slides it in and out, it stays. */
+@media (min-width: 1024px) {
+	:is(#content, #content-vue) .app-navigation-toggle-wrapper,
+	:is(#content, #content-vue) .app-navigation .app-navigation-toggle {
+		display: none !important;
+	}
+}
+
+/* 5. THE APPS MENU (board AppMenu with ds=baarn, measured 4 Dec 2026 in
+   workspace-demo run 47293579488). The board's menu is square: the panel,
+   the tiles, the app icons and the Create chips have no rounded corner, the
+   "Apps" title is a light heading in the blue as baarn.nl sets its headings,
+   and the panel opens 34px further to the left, its edge at the apps
+   button's. */
+:root body:not(#body-login) .app-menu__popover-base {
+	--thematiq-app-menu-shift-x: -34px;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .app-menu__popover,
+:root body:not(#body-login) .app-menu__popover-base .v-popper__inner {
+	border-radius: 0 !important;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid > a.app-item,
+:root body:not(#body-login) .app-menu__popover-base .app-item__circle,
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__create-icon,
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__settings {
+	border-radius: 0 !important;
+}
+
+:root
+	body:not(#body-login)
+	.app-menu__popover-base
+	.thematiq-app-menu__title-row
+	h2.thematiq-app-menu__apps-title {
+	color: var(--nldesign-color-primary) !important;
+	font-weight: 300 !important;
+}
+
+/* 6. THE LAUNCHPAD HEADINGS (boards LpToday, LpStart, LpDepartment,
+   LpManagement1440 and LpIntranet1440 with ds=baarn, measured 4 Dec 2026 in
+   workspace-demo run 47293579488). baarn.nl sets every heading light (300) in
+   the blue, and so do the boards: the page title, the section headings and
+   every card title. The live pages drew them bold in ink (700, #333); a card
+   title also takes the boards' 24px line. The blue is the set's primary,
+   4.59:1 on the white card. Cards are square on four of the five boards and
+   on baarn.nl; LpToday's 12px corner is the Zuiddrecht board's literal. */
+:root #launchpad-app .cn-widget-wrapper .cn-widget-wrapper__title {
+	color: var(--nldesign-color-primary) !important;
+	font-weight: 300 !important;
+	line-height: 24px !important;
+}
+
+:root
+	#launchpad-app
+	:is(
+		.cn-header-widget .cn-header-widget__title,
+		.lp-title-widget .lp-title-widget__title,
+		.lp-section-heading .lp-section-heading__title
+	) {
+	color: var(--nldesign-color-primary) !important;
+	font-weight: 300 !important;
+}
+
+:root
+	#launchpad-app
+	.cn-widget-wrapper:not(.cn-widget-wrapper--chromeless):not(.cn-widget-wrapper--borderless) {
+	border-radius: 0 !important;
+}
+
+/* 7. THE TODAY PAGE (board LpToday with ds=baarn, measured 4 Dec 2026 in
+   workspace-demo run 47320450888). The welcome banner is one flat panel in
+   the set's deep blue with a 1px edge of the same blue, no gradient and no
+   skyline: baarn.nl draws no illustration on its blue (white on #156299,
+   6.48:1). The attention widget's own heading ("Today first") is a card
+   title like every other and so takes section 6's light blue on a 24px line;
+   it drew bold in ink. The banner is square. */
+:root #launchpad-app .launchpad-widget--banner .cn-header-widget {
+	background-color: var(--baarn-color-blue-deep) !important;
+	background-image: none !important;
+	border: 1px solid var(--baarn-color-blue-deep) !important;
+	border-radius: 0 !important;
+}
+
+/* The banner's text is the board's (LpToday with ds=baarn, compdiff
+   zuiddrecht-baarn 20261205-1910): centred in the panel on an 18px 20px inset
+   with 6px between the lines, the organisation 13px, the greeting bold white
+   at 24px on a 1.2 line and the line under it 14px. Section 6 set every
+   header title light in the blue, which reached the greeting too (it drew
+   30px at 300, bottom-aligned on a 16px 24px inset). */
+:root #launchpad-app .launchpad-widget--banner .cn-header-widget .cn-header-widget__content {
+	justify-content: center !important;
+	padding: 18px 20px !important;
+	gap: 6px !important;
+}
+
+:root #launchpad-app .launchpad-widget--banner .cn-header-widget .cn-header-widget__date {
+	font-size: 13px !important;
+}
+
+:root #launchpad-app .launchpad-widget--banner .cn-header-widget .cn-header-widget__title {
+	font-size: 24px !important;
+	font-weight: 700 !important;
+	line-height: 1.2 !important;
+	color: var(--color-primary-element-text) !important;
+}
+
+:root #launchpad-app .launchpad-widget--banner .cn-header-widget .cn-header-widget__subtitle {
+	font-size: 14px !important;
+	line-height: 1.4 !important;
+}
+
+/* The top row's brand tiles (icon only) are square like every Baarn block:
+   live drew them at 8px, the banner at 12px (run 47326751156). */
+:root #launchpad-app .tile-widget {
+	border-radius: 0 !important;
+}
+
+:root #launchpad-app .attention-widget .attention-widget__heading {
+	color: var(--nldesign-color-primary) !important;
+	font-weight: 300 !important;
+	line-height: 24px !important;
+}
+
+/* The banner's frame is square too: live still drew its bottom corners round
+   through the placement and its wrapper (run 47494320388). */
+:root #launchpad-app .launchpad-widget--banner,
+:root #launchpad-app .launchpad-widget--banner .cn-widget-wrapper {
+	border-radius: 0 !important;
+}
+
+/* Today's "More" is a button like every Baarn button, at 400 (the set's
+   --nldesign-component-button-font-weight); the board look's toolbar handed
+   it 600 (run 47494320388). NcButton draws its label in .button-vue__text at
+   var(--font-weight-element, bold), so the trigger sets that too. */
+:root #launchpad-app .lp-more-menu__trigger {
+	--nldesign-component-button-font-weight: 400 !important;
+	--font-weight-element: 400 !important;
+	font-weight: 400 !important;
+}
+
+/* Today's announcement card (launchpad `frame: "announcement"`): its title is
+   a card title like every other, light blue at 300 (board LpToday 17px on a
+   1.3 line). */
+:root #launchpad-app .launchpad-widget--announcement-flat .announcement-card__title {
+	color: var(--nldesign-color-primary) !important;
+	font-weight: 300 !important;
+}
+
+/* Today's weather card in its row layout (launchpad weather-row-layout,
+   `content.layout: "row"`): the board draws the condition icon as its amber
+   sun #E0A030 in every set. Launchpad colours it with the set's warning
+   colour, which baarn darkens to the deep gold #7A4F00 for text contrast, so
+   the sun drew brown (live-launchpad-1, 5 Dec 2026: rgb(122, 79, 0) against
+   the board's #E0A030). The icon is decorative: the condition is written
+   beside it. */
+:root #launchpad-app {
+	--lp-weather-icon-color: #e0a030;
+}
+
+/* 8. THE TILE COLOURS (board LpDepartment with ds=baarn, measured 4 Dec 2026
+   in workspace-demo run 47335266243). A launchpad tile takes one of eight
+   theme colours (--sc-*); no set named them, so Baarn's tiles drew the
+   unthemed fallbacks (a red headset, slate blues). The board draws them in
+   baarn.nl's palette: the blue, the deep blue, the gold and its ink, and the
+   site's greys; the text tile is the site's ink #333 as the ink tile
+   (design-system baarn --sc-work-text, the department page's Files tile). The white glyph on the gold is the board's; the tile's name
+   is its tooltip and label, so the gold carries no text. */
+:root body {
+	--sc-primary: var(--baarn-color-blue);
+	--sc-primary-deep: var(--baarn-color-blue-deep);
+	--sc-accent: var(--baarn-color-gold);
+	--sc-accent-deep: var(--baarn-color-gold-ink);
+	--sc-work-ink: var(--baarn-color-ink);
+	--sc-work-text: var(--baarn-color-ink);
+	--sc-work-muted: var(--baarn-color-muted);
+	--sc-work-field: #878787;
+}
+
+/* 9. DOSSIQ IS SQUARE (the baarn boards declare shape "square": every corner
+   is 0, only circles and pills keep their shape; Ruben on the Baarn movie,
+   5 Dec 2026: Dossiq's buttons, cards, stage bars and dialogs drew round).
+   Dossiq's case pages draw many corners in px of their own (8, 10, 12px)
+   that --border-radius cannot reach, so inside Dossiq's content, its
+   sidebar and the dialogs it opens every element goes square, except the
+   round marks: avatars, chips, pills, badges, counters, dots, status marks,
+   switches, radios and loaders. The app navigation keeps section 4. */
+:root body:not(#x) :is(#content, #content-vue).app-dossiq :is(#app-content-vue, #app-content, #app-sidebar-vue, .app-sidebar) :not(img, input[type='radio'], [class*='avatar'], [class*='avatar'] *, [class*='chip'], [class*='pill'], [class*='badge'], [class*='bubble'], [class*='counter'], [class*='dot'], [class*='status-mark'], [class*='marker'], [class*='switch'], [class*='radio'], [class*='loading'], [class*='spinner']),
+:root body:not(#x):has(.app-dossiq) :is(.modal-container, .v-popper__inner) :not(img, input[type='radio'], [class*='avatar'], [class*='avatar'] *, [class*='chip'], [class*='pill'], [class*='badge'], [class*='bubble'], [class*='counter'], [class*='dot'], [class*='status-mark'], [class*='marker'], [class*='switch'], [class*='radio'], [class*='loading'], [class*='spinner']),
+:root body:not(#x):has(.app-dossiq) :is(.modal-container, .v-popper__inner) {
+	border-radius: 0 !important;
+}
+
+/* 10. THE LAUNCHPAD PILLS ARE SQUARE (board LpToday with ds=baarn, measured
+   5 Dec 2026 in workspace-demo run 47527711947). The board draws the status
+   tags of a card's record list ("Mijn zaken": the counts and each row's
+   status) and the attention card's app tag as square tags, 20px tall, 12px
+   600 on an 8px side pad: work in progress in the light blue with the deep
+   blue text, the app tag in the light grey with the ink. Live drew the
+   library's round pill (10px ends, 13px, 10px pad) and the purple tone; the
+   "More" button's label kept the library's bold text under the 400 that
+   section 7 gives the button. Launchpad only: the badges of Dossiq's and
+   Pipelinq's own pages keep their look. */
+:root #launchpad-app .cn-status-list {
+	--cn-status-purple-bg: var(--baarn-color-blue-light);
+	--cn-status-purple-text: var(--baarn-color-blue-deep);
+}
+
+:root #launchpad-app .cn-status-list .cn-status-badge {
+	box-sizing: border-box;
+	height: 20px;
+	padding: 0 8px !important;
+	border-radius: 0 !important;
+	font-size: 12px !important;
+	font-weight: 600 !important;
+	line-height: 20px !important;
+}
+
+:root #launchpad-app .attention-widget .attention-widget__app {
+	padding: 0 8px !important;
+	border-radius: 0 !important;
+	background: var(--nl-color-grey-light) !important;
+	color: var(--baarn-color-ink) !important;
+	font-size: 12px !important;
+	font-weight: 600 !important;
+	line-height: 20px !important;
+}
+
+:root #launchpad-app .lp-more-menu__trigger .button-vue__text {
+	font-weight: 400 !important;
+}
+
+/* The birthday day chips of a people list (board LpToday "Birthdays" with
+   ds=baarn): square, "Today" in the light blue with the deep blue text, the
+   other days in the light grey with the ink (nextcloud-vue birthdayDay,
+   --cn-people-day-*). Launchpad only. */
+:root #launchpad-app .cn-people-widget {
+	--cn-people-day-radius: 0;
+	--cn-people-day-bg: var(--nl-color-grey-light);
+	--cn-people-day-fg: var(--baarn-color-ink);
+	--cn-people-day-today-bg: var(--baarn-color-blue-light);
+	--cn-people-day-today-fg: var(--baarn-color-blue-deep);
+}
+
+/* The people lists' rows (board LpToday "New colleagues" and "Birthdays"
+   with ds=baarn): the name and the line under it stand on the set's 1.5 line
+   (22.5px and 19.5px), so a Birthdays row is 64px and a New colleagues row
+   69px. The component sets no line height and drew them on `normal` (18px and
+   15px): rows 56px and 65px (live-launchpad-1, 5 Dec 2026). Launchpad only. */
+:root #launchpad-app .cn-people-widget .cn-people-widget__name,
+:root #launchpad-app .cn-people-widget .cn-people-widget__sub {
+	line-height: 1.5;
+}
+
+/* 11. THE TEAM FILES LIST (board LpDepartment with ds=baarn, measured 5 Dec
+   2026 in workspace-demo run 47532607224). The board draws each file of the
+   compact files list (nextcloud-vue CnFilesWidget `layout: "compact"`) in the
+   ink at 14px 400, in 46px rows (12px above and below a 21px line and the
+   1px rule). Live drew the names in the link blue: the NL Design link rule
+   (element-overrides.css, `a:not(#header a)...`, !important) reaches the row's
+   link, so this rule carries two ids to outweigh it. Launchpad only. */
+:root #launchpad-app .cn-files-widget--compact {
+	--cn-files-row-padding-block: 12px;
+	/* The header leaves 4px more than the board's 8px gap (see the header
+	   rule below). */
+	margin-top: -4px;
+}
+
+/* The board's icon is 18px at the content edge; the component keeps the full
+   list's 24px icon box round it, which put the icon 3px in and made the row
+   48px (compdiff run 47540859420: inset 22 vs 19). */
+:root #launchpad-app .cn-files-widget--compact .cn-files-widget__row-icon {
+	width: 18px;
+	height: 18px;
+}
+
+/* The board draws no rule under the Team files header: the first file's own
+   1px top rule is the only line between title and list, 8px below the header.
+   Launchpad's board look adds a list-head hairline under every files card
+   (workspace.css `.cn-widget-wrapper__header` border-bottom) and its header
+   leaves 4px more room, so the first file sat 6.5px low (compdiff run
+   47543688296: gap below title 28 vs 21.5, the 18px icon box takes 1.5). */
+:root #launchpad-app .cn-widget-wrapper--nc-dashboard:has(> .cn-widget-wrapper__content .cn-files-widget--compact) > .cn-widget-wrapper__header {
+	border-bottom: none !important;
+}
+
+:root body:not(#body-login) #launchpad-app .cn-files-widget--compact a.cn-files-widget__row-name,
+:root body:not(#body-login) #launchpad-app .cn-files-widget--compact a.cn-files-widget__row-name:visited,
+:root body:not(#body-login) #launchpad-app .cn-files-widget--compact a.cn-files-widget__row-name:hover {
+	color: var(--baarn-color-ink) !important;
+}
+
+/* 12. THE NEUTRAL PEOPLE INITIALS (board LpToday "Find a colleague by
+   expertise" with ds=baarn). The board fills those square initials in the light
+   grey #F0F1F3 with the ink (badge "AB"). A placement opts in by reading
+   --cn-people-initials-neutral-bg/-fg with its own fallback (the zuiddrecht
+   seed's expertise placements); placements that set their own colours, such as
+   LpDepartment "Colleagues" in the light blue, keep them (compdiff run
+   47584340380). Defined on the launchpad app so a placement's wrapper inherits
+   it. Launchpad only. */
+:root body #launchpad-app {
+	--cn-people-initials-neutral-bg: var(--nl-color-grey-light);
+	--cn-people-initials-neutral-fg: var(--baarn-color-ink);
+}
+
+/* 13. THE NEUTRAL STATUS TAG (board LpToday "My work packages" with ds=baarn).
+   The board draws a new work package's status in the light grey #F0F1F3 with
+   the ink, like the app tag of section 10; live drew the library's default
+   badge on --color-background-dark with the main text (compdiff run
+   47580905300, badge "New"). Launchpad status lists only; the badges of
+   Dossiq's and Pipelinq's own pages keep their look. */
+:root #launchpad-app .cn-status-list .cn-status-badge--default:not(.cn-status-badge--solid) {
+	--cn-status-badge-ink: var(--baarn-color-ink);
+	background-color: var(--nl-color-grey-light);
+	color: var(--cn-status-badge-ink);
+}
+
+/* 14. A CARD'S OWN TITLE ICON (board LpToday "Birthdays" with ds=baarn). The
+   board puts the 18px glyph 8px before the title (titleInsetLeft 45 = 19 + 18
+   + 8). Launchpad draws its cards with the Nextcloud dashboard chrome, whose
+   16px header gap plus the icon's own 8px end margin put the title 24px after
+   it (compdiff run 47613257028: 61 vs 45). Here the header row's gap is the
+   8px and the icon keeps no margin. Launchpad only; cards without a title
+   icon keep their gap. */
+:root #launchpad-app .cn-widget-wrapper .cn-widget-wrapper__header-left:has(> .cn-widget-wrapper__title-icon:first-child) {
+	gap: 8px;
+}
+
+:root #launchpad-app .cn-widget-wrapper .cn-widget-wrapper__title-icon:first-child {
+	margin-inline: 0;
+}
+
+/* 15. THE PEOPLE PICTURE FRAME (board LpToday "New colleagues" with ds=baarn).
+   The board draws each new colleague as a picture placeholder: the initials
+   in a 44px tile with a 2px white frame and a 1px hairline ring, square here,
+   initials at 14px (48px tile, compdiff run 47617811872: live drew a bare
+   44px badge). A placement opts in with nextcloud-vue's people list
+   `listAvatar: 'picture'`, which reads these frame variables; plain initials
+   badges keep their look. Launchpad only. */
+:root body #launchpad-app .cn-people-widget .cn-people-widget__list-initials--picture {
+	--cn-people-list-picture-border: 2px solid var(--color-main-background);
+	--cn-people-list-picture-ring: 0 0 0 1px var(--baarn-color-line);
+	--cn-people-list-picture-radius: 0;
+
+	/* The frame sits outside the 44px tile (48px in all), as nextcloud-vue
+	   draws it; Nextcloud's `#content[class*='app-'] *` border-box would
+	   take the frame out of the tile. */
+	box-sizing: content-box;
+	font-size: 14px;
+}
+
+/* 16. THE STAT TILE'S ALERT NOTE (board LpStart "My work" with ds=baarn).
+   The board writes the dossiq tile's second caption line, "3 deadlines this
+   week", in the set's accent ink (--sc-accent-deep: the gold ink #7A4F00 on
+   baarn.nl), bold. Live drew a stat note with `noteVariant: 'error'` in the
+   error text colour, which in this set reads as the dark ink (compdiff run
+   47640850667). Launchpad stat tiles only; the error captions of other
+   widgets and every other set keep their colour. */
+:root #launchpad-app .cn-stat-widget__note.cn-kpi-card__label--error {
+	color: var(--baarn-color-gold-ink);
+}
+
+/* 17. THE LOGIN CARD (board NcLogin with ds=baarn, measured 7 Dec 2026 on
+   the laptop demo host): the card's corners 12px (live 16px, the shared
+   container radius), its title in the set's light heading weight at 36px
+   (live 700 at 28.8px). */
+:root body#body-login {
+	--nldesign-component-login-box-border-radius: 12px;
+}
+
+:root body#body-login .guest-box .thematiq-login-intro__title {
+	font-weight: var(--nldesign-component-heading-1-font-weight, 300) !important;
+	line-height: 36px !important;
+}

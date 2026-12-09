@@ -47,7 +47,8 @@ FontControllerTest upload-success case (PHPUnit)
 - GIVEN a TrueType font renamed to `font.woff2` (bytes begin `\x00\x01\x00\x00`) uploaded
   with MIME type `font/woff2`
 - WHEN the upload is validated
-- THEN it MUST be rejected with HTTP 422 identifying the content check that failed
+- THEN it MUST be rejected with HTTP 422 and a translated message that the file is not a WOFF2
+  font and should be converted to WOFF2; the validator's exception still names the failed check
 - AND no file MUST be written and no manifest entry created
 
 #### Scenario: Oversized upload is rejected
@@ -193,3 +194,44 @@ tasks.md#task-6.4
 - THEN the appdata file and the manifest entry MUST be gone
 - AND `/apps/nldesign/fonts/css` MUST no longer reference the family (new ETag)
 - AND body text MUST render with the shipped Fira Sans chain
+
+#### Scenario: Admin sees the stored fonts listed
+- GIVEN two stored fonts, one for the body role and one for the heading role
+- WHEN the admin opens Settings > Administration > Theming
+- THEN the Custom fonts list MUST show both fonts with their name, role and size
+- AND each font in the list MUST have a delete action
+- AND with no stored fonts the list MUST say that no fonts are uploaded
+
+### Requirement: A Bundled Font Stylesheet Is One Something Links
+
+Every stylesheet the app ships under `css/` that declares an `@font-face`, token sets aside, MUST be
+linked: listed under a design system in `design-systems.json`, or the public site layer
+`css/fonts.css`, or a layer the injection service adds on an administrator's choice. The app SHALL
+NOT ship a font stylesheet that nothing links.
+
+#### Scenario: Every font stylesheet is linked
+@e2e exclude Which stylesheets the design systems list, no page involved: vitest tests/vitest/fontStylesheetsAreLinked.spec.js (has no font stylesheet outside a design system list and the public site layer; links the opt-in Marianne layer from the set layers; names the retired stylesheet nowhere a reader would follow it)
+
+- GIVEN the stylesheets under `css/` that declare an `@font-face`, the token sets left out
+- WHEN each is looked up in the design systems' stylesheet lists
+- THEN each is in a list, or is `css/fonts.css`, or is the opt-in Marianne layer
+- AND `css/fonts-conduction.css` is not shipped
+
+#### Scenario: The faces of the retired stylesheet are still served
+@e2e exclude Declarations and files in the package, no page involved: vitest tests/vitest/fontStylesheetsAreLinked.spec.js (still serves the faces the retired stylesheet named)
+
+- GIVEN the nldesign design system is active
+- WHEN a token set names Figtree or IBM Plex Mono
+- THEN `css/systems/nldesign/fonts.css` declares that face
+- AND the file it points at is in `css/systems/nldesign/fonts/`
+
+### Requirement: An administrator picks a font from an approved library
+
+The Theming page SHALL list a library of approved fonts: the fonts the app bundles, each with its licence, and the fonts administrators uploaded. An administrator SHALL be able to assign a font from the library to the body or heading role without uploading a file. A font assigned this way SHALL be served from the instance, like an uploaded font.
+
+#### Scenario: An administrator assigns a bundled font
+- GIVEN the app bundles the Barlow font
+- WHEN the administrator opens the font list on the Theming page
+- THEN Barlow is listed with its licence
+- AND assigning it to the heading role sets the heading font token to Barlow with its fallback chain
+- AND no file upload is asked for

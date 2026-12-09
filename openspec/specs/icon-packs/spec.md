@@ -1,7 +1,7 @@
 # icon-packs Specification
 
 ## Purpose
-TBD - created by archiving change theme-switchable-iconography. Update Purpose after archive.
+The icon set a design system declares, resolved for the active house style: icons looked up by name, the active pack advertised on the public capability, the DSFR pack built at build time, a read-only indicator on the admin page, and existing icon users left working.
 ## Requirements
 ### Requirement: Icon Pack Declared on the Design System
 
@@ -89,6 +89,23 @@ return `icons/<pack>/<name>.svg` for the first pack in `resolveActiveIconPacks(t
 no pack is active). The returned value MUST be consumable directly by
 `IURLGenerator::imagePath('nldesign', <returned path>)`. The resolver MUST reject a name containing a
 path separator (`/`, `\`) or `..` by returning `null` (no path traversal outside `img/icons/`).
+
+The resolver MUST be reachable by other apps and by the theme's CSS through the public route
+`GET /apps/thematiq/icons/{name}` (`IconController::show()`, `#[PublicPage]` + `#[NoCSRFRequired]`,
+like the font routes, because an `<img>` or CSS `url()` load carries no CSRF token). The route MUST
+resolve the token set the way the theme does for that request
+(`GroupThemingService::resolveTokenSetForRequest()`: preview, then group mapping, then the instance
+default), redirect to `imagePath()` of the resolved path, and answer 404 when the resolver returns
+`null`.
+
+#### Scenario: The route serves the active pack's icon
+@e2e exclude route wiring, covered by PHPUnit IconControllerTest which drives the real DesignSystemService behind the controller
+- GIVEN the request's token set resolves to the `lasuite` design system (pack `dsfr`)
+- AND `img/icons/dsfr/home.svg` exists
+- WHEN `GET /apps/thematiq/icons/home` is requested
+- THEN it MUST redirect to the `imagePath` of `icons/dsfr/home.svg`
+- AND the same request on an `nldesign` token set MUST redirect to the `rvo` pack's `home.svg`
+- AND a name no active pack has MUST answer 404
 
 #### Scenario: Name resolves within the active pack
 @e2e exclude resolver logic — PHPUnit on DesignSystemService::resolveIconPath
@@ -179,9 +196,10 @@ where it comes from. The indicator MUST show the resolved ordered pack list (or 
 icons" when no pack is active) and its source — the active design system, or an admin override when
 the appconfig `icon_pack` override is set. This change MUST NOT add a write control for the override
 (occ/appconfig only); keeping the pack tied to the design system is the recommended, coherent
-default. The indicator MUST state the honest limitation that this switches nldesign's bundled icon
-assets served through `imagePath`, and does NOT force-replace Nextcloud's built-in core icons beyond
-what the active theme's CSS already restyles.
+default. The indicator MUST state, in words an administrator understands, the honest limitation
+that this switches the icons thematiq itself serves, and does NOT force-replace Nextcloud's built-in
+core icons beyond what the active theme's CSS already restyles. An override MUST be labelled with the
+command that sets it, `occ config:app:set thematiq icon_pack`.
 
 #### Scenario: Indicator shows the design-system pack
 - GIVEN the active theme resolves to the `nldesign` design system with no appconfig override

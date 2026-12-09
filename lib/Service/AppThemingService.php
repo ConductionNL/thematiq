@@ -13,8 +13,8 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://github.com/ConductionNL/thematiq
  *
- * @spec openspec/changes/per-app-theming-toggle/tasks.md#task-1.1
- * @spec openspec/changes/per-app-theming-toggle/tasks.md#task-1.2
+ * @spec openspec/specs/per-app-theming/spec.md
+ * @spec openspec/specs/per-app-theming/spec.md
  */
 
 declare(strict_types=1);
@@ -33,8 +33,8 @@ use OCP\IConfig;
  * The ids `nldesign`, `settings`, and `theming` are protected: they can never
  * be excluded (the settings panel lives there and theming itself is the point).
  *
- * @spec openspec/changes/per-app-theming-toggle/tasks.md#task-1.1
- * @spec openspec/changes/per-app-theming-toggle/tasks.md#task-1.2
+ * @spec openspec/specs/per-app-theming/spec.md
+ * @spec openspec/specs/per-app-theming/spec.md
  */
 class AppThemingService {
 
@@ -50,7 +50,7 @@ class AppThemingService {
 	 *
 	 * @var string[]
 	 */
-	private const PROTECTED_IDS = ['thematiq', 'settings', 'theming'];
+	public const PROTECTED_IDS = ['thematiq', 'settings', 'theming'];
 
 	/**
 	 * The application configuration service.
@@ -85,7 +85,7 @@ class AppThemingService {
 	 *
 	 * @return string[] The excluded app ids.
 	 *
-	 * @spec openspec/changes/per-app-theming-toggle/tasks.md#task-1.1
+	 * @spec openspec/specs/per-app-theming/spec.md
 	 */
 	public function getDisabledApps(): array {
 		$raw = $this->config->getAppValue(Application::APP_ID, self::CONFIG_KEY, '[]');
@@ -117,7 +117,7 @@ class AppThemingService {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/per-app-theming-toggle/tasks.md#task-1.1
+	 * @spec openspec/specs/per-app-theming/spec.md
 	 */
 	public function setDisabledApps(array $appIds): void {
 		$clean = [];
@@ -125,19 +125,9 @@ class AppThemingService {
 			// Coerce defensively — callers may pass a loosely-typed payload
 			// (e.g. decoded JSON) even though the signature promises string[].
 			$appId = (string)$appId;
-			if ($appId === '') {
-				continue;
+			if ($this->isExcludable(appId: $appId) === true) {
+				$clean[$appId] = true;
 			}
-
-			if (in_array($appId, self::PROTECTED_IDS, true) === true) {
-				continue;
-			}
-
-			if ($this->appManager->isInstalled($appId) === false) {
-				continue;
-			}
-
-			$clean[$appId] = true;
 		}
 
 		$this->config->setAppValue(
@@ -148,6 +138,19 @@ class AppThemingService {
 	}//end setDisabledApps()
 
 	/**
+	 * Whether an id may be stored as excluded: not empty, not protected, and installed.
+	 *
+	 * @param string $appId The app id.
+	 *
+	 * @return bool True when it may be stored.
+	 */
+	private function isExcludable(string $appId): bool {
+		return $appId !== ''
+			&& in_array($appId, self::PROTECTED_IDS, true) === false
+			&& $this->appManager->isInstalled($appId) === true;
+	}//end isExcludable()
+
+	/**
 	 * Whether theming injection must be skipped for the given app id.
 	 *
 	 * A null app id (login, settings, share links, occ/cron) is always themed.
@@ -156,7 +159,7 @@ class AppThemingService {
 	 *
 	 * @return bool True when theming must be skipped.
 	 *
-	 * @spec openspec/changes/per-app-theming-toggle/tasks.md#task-1.1
+	 * @spec openspec/specs/per-app-theming/spec.md
 	 */
 	public function isThemingDisabledFor(?string $appId): bool {
 		if ($appId === null || $appId === '') {
@@ -177,7 +180,7 @@ class AppThemingService {
 	 *
 	 * @return string|null The app id, or null when the path is not an app page.
 	 *
-	 * @spec openspec/changes/per-app-theming-toggle/tasks.md#task-1.2
+	 * @spec openspec/specs/per-app-theming/spec.md
 	 */
 	public function resolveAppIdFromPath(?string $pathInfo): ?string {
 		if ($pathInfo === null || $pathInfo === '') {
@@ -199,7 +202,7 @@ class AppThemingService {
 	 *
 	 * @return array<array{id: string, name: string, themed: bool}> The app list.
 	 *
-	 * @spec openspec/changes/per-app-theming-toggle/tasks.md#task-3.1
+	 * @spec openspec/specs/per-app-theming/spec.md
 	 */
 	public function getThemableApps(): array {
 		$disabled = $this->getDisabledApps();
@@ -217,6 +220,21 @@ class AppThemingService {
 		// "Error loading app theming: SyntaxError: Unexpected token '<'".
 		$enabled = $this->appManager->getInstalledApps();
 
+		$apps = $this->panelEntries(enabled: $enabled, disabled: $disabled);
+		usort($apps, fn (array $a, array $b) => strcasecmp($a['name'], $b['name']));
+
+		return $apps;
+	}//end getThemableApps()
+
+	/**
+	 * One panel entry per enabled app that is not protected, in the given order.
+	 *
+	 * @param array<int, string> $enabled The enabled app ids.
+	 * @param array<int, string> $disabled The excluded app ids.
+	 *
+	 * @return array<int, array{id: string, name: string, themed: bool}> The entries.
+	 */
+	private function panelEntries(array $enabled, array $disabled): array {
 		$apps = [];
 		foreach ($enabled as $appId) {
 			if (in_array($appId, self::PROTECTED_IDS, true) === true) {
@@ -230,10 +248,8 @@ class AppThemingService {
 			];
 		}
 
-		usort($apps, fn (array $a, array $b) => strcasecmp($a['name'], $b['name']));
-
 		return $apps;
-	}//end getThemableApps()
+	}//end panelEntries()
 
 	/**
 	 * Resolve a human display name for an app id, falling back to the id.
@@ -242,22 +258,35 @@ class AppThemingService {
 	 *
 	 * @return string The display name.
 	 *
-	 * @spec openspec/changes/per-app-theming-toggle/tasks.md#task-3.1
+	 * @spec openspec/specs/per-app-theming/spec.md
 	 */
 	private function resolveDisplayName(string $appId): string {
-		$info = $this->appManager->getAppInfo($appId);
-		if (is_array($info) === true && isset($info['name']) === true) {
-			$name = $info['name'];
-			if (is_array($name) === true) {
-				// Localized info.xml names may parse to an array keyed by language.
-				$name = reset($name);
-			}
-
-			if (is_string($name) === true && $name !== '') {
-				return $name;
-			}
+		$name = $this->infoName(info: $this->appManager->getAppInfo($appId));
+		if (is_string($name) === true && $name !== '') {
+			return $name;
 		}
 
 		return $appId;
 	}//end resolveDisplayName()
+
+	/**
+	 * The `name` of an app's info, the first one when it is localised.
+	 *
+	 * @param mixed $info The app info.
+	 *
+	 * @return mixed The name, or null when the info has none.
+	 */
+	private function infoName(mixed $info): mixed {
+		if (is_array($info) === false || isset($info['name']) === false) {
+			return null;
+		}
+
+		$name = $info['name'];
+		if (is_array($name) === true) {
+			// Localized info.xml names may parse to an array keyed by language.
+			$name = reset($name);
+		}
+
+		return $name;
+	}//end infoName()
 }//end class

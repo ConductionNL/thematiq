@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/theme-preview-workflow/tasks.md#task-5.2
+ * @spec openspec/specs/theme-preview/spec.md
  */
 
 declare(strict_types=1);
@@ -51,27 +51,34 @@ class PreviewControllerTest extends TestCase {
 	 */
 	private PreviewController $controller;
 
+	/**
+	 * Set up each test.
+	 *
+	 * @return void
+	 */
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->previewService = $this->createMock(ThemePreviewService::class);
-		$this->userSession = $this->createMock(IUserSession::class);
+		$this->previewService = $this->createMock(originalClassName: ThemePreviewService::class);
+		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createMock(originalClassName: IUser::class);
 		$user->method('getUID')->willReturn('admin');
 		$this->userSession->method('getUser')->willReturn($user);
 
 		$this->controller = new PreviewController(
-			'nldesign',
-			$this->createMock(IRequest::class),
-			$this->previewService,
-			$this->userSession
+			appName: 'nldesign',
+			request: $this->createMock(originalClassName: IRequest::class),
+			previewService: $this->previewService,
+			userSession: $this->userSession
 		);
 	}//end setUp()
 
 	/**
 	 * start() resolves the uid from IUserSession, never from the request,
 	 * and returns the started preview state.
+	 *
+	 * @return void
 	 */
 	public function testStartReturnsOkWithStateForValidId(): void {
 		$this->previewService->expects($this->once())
@@ -82,13 +89,15 @@ class PreviewControllerTest extends TestCase {
 		$response = $this->controller->start(tokenSet: 'amsterdam');
 
 		$this->assertSame(
-			['status' => 'ok', 'tokenSet' => 'amsterdam', 'expiresAt' => 1234],
-			$response->getData()
+			expected: ['status' => 'ok', 'tokenSet' => 'amsterdam', 'expiresAt' => 1234],
+			actual: $response->getData()
 		);
 	}//end testStartReturnsOkWithStateForValidId()
 
 	/**
 	 * start() returns 400 for an invalid token set id.
+	 *
+	 * @return void
 	 */
 	public function testStartReturns400ForInvalidId(): void {
 		$this->previewService->method('startPreview')
@@ -96,13 +105,15 @@ class PreviewControllerTest extends TestCase {
 
 		$response = $this->controller->start(tokenSet: 'does-not-exist');
 
-		$this->assertSame(400, $response->getStatus());
-		$this->assertSame('Invalid token set', $response->getData()['error']);
+		$this->assertSame(expected: 400, actual: $response->getStatus());
+		$this->assertSame(expected: 'Invalid token set', actual: $response->getData()['error']);
 	}//end testStartReturns400ForInvalidId()
 
 	/**
 	 * discard() clears the caller's own preview (uid from the session) and
 	 * returns an ok envelope.
+	 *
+	 * @return void
 	 */
 	public function testDiscardClearsOwnPreviewAndReturnsOk(): void {
 		$this->previewService->expects($this->once())
@@ -111,11 +122,13 @@ class PreviewControllerTest extends TestCase {
 
 		$response = $this->controller->discard();
 
-		$this->assertSame(['status' => 'ok'], $response->getData());
+		$this->assertSame(expected: ['status' => 'ok'], actual: $response->getData());
 	}//end testDiscardClearsOwnPreviewAndReturnsOk()
 
 	/**
 	 * publish() promotes the caller's own preview and returns the published set.
+	 *
+	 * @return void
 	 */
 	public function testPublishReturnsOkWithPublishedTokenSet(): void {
 		$this->previewService->expects($this->once())
@@ -125,11 +138,13 @@ class PreviewControllerTest extends TestCase {
 
 		$response = $this->controller->publish();
 
-		$this->assertSame(['status' => 'ok', 'tokenSet' => 'amsterdam'], $response->getData());
+		$this->assertSame(expected: ['status' => 'ok', 'tokenSet' => 'amsterdam'], actual: $response->getData());
 	}//end testPublishReturnsOkWithPublishedTokenSet()
 
 	/**
 	 * publish() returns 400 and changes nothing when there is no active preview.
+	 *
+	 * @return void
 	 */
 	public function testPublishReturns400WhenNoActivePreview(): void {
 		$this->previewService->method('publishPreview')
@@ -137,20 +152,22 @@ class PreviewControllerTest extends TestCase {
 
 		$response = $this->controller->publish();
 
-		$this->assertSame(400, $response->getStatus());
-		$this->assertSame('No active preview to publish', $response->getData()['error']);
+		$this->assertSame(expected: 400, actual: $response->getStatus());
+		$this->assertSame(expected: 'No active preview to publish', actual: $response->getData()['error']);
 	}//end testPublishReturns400WhenNoActivePreview()
 
 	/**
 	 * All three lifecycle endpoints carry #[AuthorizedAdminSetting(Admin::class)].
+	 *
+	 * @return void
 	 */
 	public function testAllMethodsAreAdminAnnotated(): void {
 		foreach (['start', 'discard', 'publish'] as $method) {
 			$reflection = new \ReflectionMethod(PreviewController::class, $method);
 			$attributes = $reflection->getAttributes(AuthorizedAdminSetting::class);
 
-			$this->assertNotEmpty($attributes, "PreviewController::{$method}() must carry #[AuthorizedAdminSetting]");
-			$this->assertSame(Admin::class, $attributes[0]->getArguments()['settings'] ?? $attributes[0]->getArguments()[0]);
+			$this->assertNotEmpty(actual: $attributes, message: "PreviewController::{$method}() must carry #[AuthorizedAdminSetting]");
+			$this->assertSame(expected: Admin::class, actual: $attributes[0]->getArguments()['settings'] ?? $attributes[0]->getArguments()[0]);
 		}
 	}//end testAllMethodsAreAdminAnnotated()
 
@@ -158,24 +175,42 @@ class PreviewControllerTest extends TestCase {
 	 * When no user is logged in (defensive path — the route itself is
 	 * already admin-only), every endpoint returns 400 rather than resolving
 	 * a null uid into the service.
+	 *
+	 * @return void
 	 */
 	public function testNoUserSessionReturns400OnEveryEndpoint(): void {
-		$anonymousSession = $this->createMock(IUserSession::class);
+		$anonymousSession = $this->createMock(originalClassName: IUserSession::class);
 		$anonymousSession->method('getUser')->willReturn(null);
 
 		$controller = new PreviewController(
-			'nldesign',
-			$this->createMock(IRequest::class),
-			$this->previewService,
-			$anonymousSession
+			appName: 'nldesign',
+			request: $this->createMock(originalClassName: IRequest::class),
+			previewService: $this->previewService,
+			userSession: $anonymousSession
 		);
 
 		$this->previewService->expects($this->never())->method('startPreview');
 		$this->previewService->expects($this->never())->method('clearPreview');
 		$this->previewService->expects($this->never())->method('publishPreview');
 
-		$this->assertSame(400, $controller->start(tokenSet: 'amsterdam')->getStatus());
-		$this->assertSame(400, $controller->discard()->getStatus());
-		$this->assertSame(400, $controller->publish()->getStatus());
+		$this->assertSame(expected: 400, actual: $controller->start(tokenSet: 'amsterdam')->getStatus());
+		$this->assertSame(expected: 400, actual: $controller->discard()->getStatus());
+		$this->assertSame(expected: 400, actual: $controller->publish()->getStatus());
 	}//end testNoUserSessionReturns400OnEveryEndpoint()
+	/**
+	 * start() and publish() answer a restricted, unconfirmed set with 403 naming the set.
+	 *
+	 * @return void
+	 */
+	public function testARestrictedSetIsForbiddenOnStartAndPublish(): void {
+		$this->previewService->method('startPreview')
+			->willThrowException(new \OCA\Thematiq\Service\Exception\RestrictedSetNotConfirmedException(tokenSetId: 'owned'));
+		$this->previewService->method('publishPreview')
+			->willThrowException(new \OCA\Thematiq\Service\Exception\RestrictedSetNotConfirmedException(tokenSetId: 'owned'));
+
+		foreach ([$this->controller->start(tokenSet: 'owned'), $this->controller->publish()] as $response) {
+			$this->assertSame(expected: 403, actual: $response->getStatus());
+			$this->assertSame(expected: ['error' => 'restricted_set_not_confirmed', 'tokenSet' => 'owned'], actual: $response->getData());
+		}
+	}//end testARestrictedSetIsForbiddenOnStartAndPublish()
 }//end class

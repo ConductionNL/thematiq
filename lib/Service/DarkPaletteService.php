@@ -20,6 +20,10 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
+use OCA\Thematiq\Kernel\Contracts\DarkPaletteServiceInterface;
+use OCA\Thematiq\Service\RuntimeFile\AppFilePath;
+use OCA\Thematiq\Service\RuntimeFile\DirectoryRuntimeFileStore;
+use OCA\Thematiq\Service\RuntimeFile\RuntimeFileStore;
 use OCP\App\IAppManager;
 use Psr\Log\LoggerInterface;
 
@@ -55,7 +59,7 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.TooManyMethods)           - see the ExcessiveClassLength rationale above.
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) - see the ExcessiveClassLength rationale above.
  */
-class DarkPaletteService {
+class DarkPaletteService implements DarkPaletteServiceInterface {
 
 	/**
 	 * The generated-file format/algorithm version, embedded in the header
@@ -68,8 +72,85 @@ class DarkPaletteService {
 	 *
 	 * Version 3 keeps a translucent light value's alpha on its dark value
 	 * (`#rrggbbaa`) and darkens 8-digit hex tokens, which it used to skip.
+	 *
+	 * Version 4 reads "text" as a whole word of the token name, so `textbox`
+	 * surfaces darken instead of landing mid-grey, and repairs the label and
+	 * input pairs in {@see self::CONTROL_PAIRS} (thematiq#938).
+	 *
+	 * Version 5 keeps the page background dark whatever light value it
+	 * derives from (see {@see self::PAGE_BACKGROUND_MAX_LUMINANCE}, thematiq#952).
+	 *
+	 * Version 6 adds the secondary button labels and the link colour to
+	 * {@see self::CONTROL_PAIRS}, and measures a transparent fill against the
+	 * page it shows (thematiq#969).
+	 *
+	 * Version 7 leaves a band that is already dark alone (see
+	 * {@see self::DARK_BANDS}), repairs the hero band's foregrounds against
+	 * the primary fill it sits on, and the semantic link colour and its hover
+	 * against the page (thematiq#1021).
+	 *
+	 * Version 8 gives the error chip and button label a colour that reads on
+	 * the derived error fill (see {@see self::withErrorLabel()}, thematiq#1027).
+	 *
+	 * Version 9 repairs the body text against the selected navigation entry's
+	 * wash, at rest and hovered (see {@see self::WASH_PATTERN}, thematiq#1051).
+	 *
+	 * Version 10 also scopes both blocks to `:root` (see
+	 * {@see self::ROOT_SYSTEM_DARK}), repairs the hero type against a hero
+	 * ground the set names, the footer text on the footer's bottom band, and
+	 * the primary's hover fill under the primary's text.
+	 *
+	 * The action colour (see {@see self::ACTION_TOKENS}) came without a new
+	 * version: it changes the output only for a set that declares one, and no
+	 * set did when it was added, so every existing file is still what this
+	 * version writes.
 	 */
-	public const GENERATOR_VERSION = 3;
+	public const GENERATOR_VERSION = 10;
+
+	/**
+	 * The optional action colour of a set: the main button apart from the
+	 * primary. In dark it is treated as the primary is. It keeps its light
+	 * value when its own text already reads on it (the brand exception), its
+	 * text is repaired against it like any other pair, and a set that declares
+	 * the colour without a text gets the primary's text to start from, which
+	 * is what the light stylesheet falls back to.
+	 *
+	 * @var array<int, string>
+	 */
+	private const ACTION_TOKENS = ['--nldesign-color-action', '--nldesign-color-action-hover', '--nldesign-color-action-text'];
+
+	/**
+	 * Nextcloud's own dark main background, which the navigation paints and
+	 * the nldesign stylesheets leave alone (REQ-CSS-007).
+	 */
+	public const NEXTCLOUD_DARK_MAIN_BACKGROUND = '#171717';
+
+	/**
+	 * A CONTROL_PAIRS background written as the wash Nextcloud paints:
+	 * `color-mix(in srgb, var(<token>) <n>%, transparent)` over the
+	 * navigation. NcAppNavigationItem draws a selected entry that way since
+	 * Nextcloud 34, with the label in `--color-main-text`.
+	 */
+	private const WASH_PATTERN = '/^color-mix\(in srgb, var\((--[A-Za-z0-9_-]+)\) (\d+)%, (transparent|#[0-9A-Fa-f]{6})\)$/';
+
+	/**
+	 * The `:root` twin of the system-dark `body` scope.
+	 *
+	 * An alias resolves where it is declared: `public-bridge.css` maps the
+	 * component roles on `:root` (`--utrecht-document-background-color:
+	 * var(--nldesign-color-background)`), so dark values declared on `body`
+	 * alone never reach them. Nextcloud puts the theme choice on `body`, so
+	 * `:root` asks for it through `:has()`. Wrapped in the forgiving `:is()`,
+	 * a browser without `:has()` drops only this selector and keeps the
+	 * `body` one beside it.
+	 */
+	private const ROOT_SYSTEM_DARK = ':root:is(:not(:has(> body:is([data-theme-light], [data-theme-dark], '
+		. '[data-theme-light-highcontrast], [data-theme-dark-highcontrast]))))';
+
+	/**
+	 * The `:root` twin of the explicit dark choice (see {@see self::ROOT_SYSTEM_DARK}).
+	 */
+	private const ROOT_CHOSEN_DARK = ':root:is(:has(> body[data-theme-dark]), :has(> body[data-themes*=dark]))';
 
 	/**
 	 * The guaranteed-passing near-white snap value (matches NC's own dark
@@ -84,15 +165,77 @@ class DarkPaletteService {
 	private const NEAR_BLACK = '#111111';
 
 	/**
+	 * The highest relative luminance a dark page background may have, and the
+	 * lightness it is pulled down to when it has more.
+	 *
+	 * Inverting a light value's lightness only lands dark when the light value
+	 * was light. A set without its own `--nldesign-color-background` takes the
+	 * manifest's theming `background_color` instead (see
+	 * {@see self::resolveLightDeclarations()}), which is Nextcloud's header and
+	 * login colour and often a mid-tone: vng's #0277BD inverted to #42b1f3, a
+	 * bright page in dark mode (thematiq#952). Nextcloud's own dark page has
+	 * luminance 0.009; 0.05 leaves every tinted dark page a set already ships
+	 * alone. 0.12 lightness is a little above the 0.08 a white page derives
+	 * to, so the pulled-down page keeps its hue.
+	 */
+	private const PAGE_BACKGROUND_MAX_LUMINANCE = 0.05;
+
+	/**
+	 * See {@see self::PAGE_BACKGROUND_MAX_LUMINANCE}.
+	 */
+	private const PAGE_BACKGROUND_DARK_LIGHTNESS = 0.12;
+
+	/**
+	 * Bands a set may already paint dark in light mode: the word that names
+	 * the band's tokens, and the token that is its surface.
+	 *
+	 * Inverting every colour turns a dark band light. La Frankendesk's footer
+	 * is #1b1b23 with white text; inverted it became #cbcbd6 under a #9e9e9e
+	 * label, 1.67:1, and every other footer foreground followed it down
+	 * (thematiq#1021). A band whose surface is already as dark as a dark page
+	 * (see {@see self::PAGE_BACKGROUND_MAX_LUMINANCE}) is already dark-mode
+	 * ready, so none of its tokens is derived: the dark file leaves them out
+	 * and the light values keep applying, the surface and its text together.
+	 *
+	 * @var array<string, string>
+	 */
+	private const DARK_BANDS = [
+		'footer' => '--nldesign-color-footer-background',
+	];
+
+	/**
 	 * Design systems that are never eligible for dark-variant generation:
 	 * `none` has no `--nldesign-*` tokens to darken (stock Nextcloud handles
-	 * its own dark theme), and `high-contrast` is a AAA black-on-white set
-	 * whose purpose auto-darkening would defeat (hand-authored dark blocks
-	 * remain possible for it).
+	 * its own dark theme), and `high-contrast` is a AAA set whose purpose
+	 * auto-darkening would defeat: the repair here stops at AA 4.5:1. Its
+	 * dark variant is hand-written instead (`css/tokens/dark/hoog-contrast.css`,
+	 * thematiq#1023), and skipping the design system is what keeps this
+	 * service from ever writing over it.
 	 *
 	 * @var string[]
 	 */
 	private const SKIPPED_DESIGN_SYSTEMS = ['none', 'high-contrast'];
+
+	/**
+	 * The label css/error-contrast.css paints on the error fill, for
+	 * `NcChip variant="error"` and `NcButton type="error"` alike. Light mode
+	 * leaves it out and gets the stylesheet's white fallback.
+	 */
+	private const ERROR_LABEL = '--nldesign-component-button-error-color';
+
+	/**
+	 * The token each design system maps `--color-error` (the error fill) to,
+	 * where a dark variant derives it. lasuite is absent on purpose: its fill
+	 * is `--lasuite-color-error-550` from the system's own ramp, which no
+	 * token set declares and no dark variant changes, so the white label
+	 * keeps reading there. high-contrast ships a hand-written variant.
+	 *
+	 * @var array<string, string>
+	 */
+	public const ERROR_FILL_TOKENS = [
+		'nldesign' => '--nldesign-color-error',
+		'summer-breeze' => '--summer-color-error',
+	];
 
 	/**
 	 * Maximum outer verify/repair rounds (a fix to one pair's shared token
@@ -130,6 +273,335 @@ class DarkPaletteService {
 	 * service can derive, and half-substituting one would corrupt it.
 	 */
 	private const ALIAS_PATTERN = '/^var\(\s*(--[A-Za-z0-9_-]+)\s*(?:,\s*(.+?)\s*)?\)$/';
+
+	/**
+	 * Text on a control fill, verified and repaired in the dark variant on top
+	 * of {@see ContrastService::check()}'s two brand pairs: normal-size text at
+	 * 4.5:1, and the input's border at the 3:1 of a component boundary
+	 * (WCAG SC 1.4.11) against the input fill: a dark fill on a dark page
+	 * leaves the border as the only edge.
+	 *
+	 * The hover fill is checked through the component tokens only, which give
+	 * it its own label token. `--nldesign-color-button-primary-text` has one
+	 * value for both fills, and a derived hover lighter than the rest fill
+	 * leaves no single label that clears both (zwolle: white fails the hover,
+	 * black fails the rest fill).
+	 *
+	 * The aliases between these tokens are flattened to literals at
+	 * generation time (see {@see self::deriveDarkDeclarations()}), so the
+	 * colour tokens and the component tokens that alias them are separate
+	 * values and each pair is checked on its own. Without these pairs a white
+	 * label clamped to mid-grey #9e9e9e on a light primary fill and shipped at
+	 * 1.17:1 in every set (thematiq#938).
+	 *
+	 * @var array<int, array{fg: string, bg: string, threshold: float}>
+	 */
+	private const CONTROL_PAIRS = [
+		[
+			'fg' => '--nldesign-component-textbox-border-color',
+			'bg' => '--nldesign-component-textbox-background-color',
+			'threshold' => 3.0,
+		],
+		[
+			'fg' => '--nldesign-component-textbox-color',
+			'bg' => '--nldesign-component-textbox-background-color',
+			'threshold' => 4.5,
+		],
+		[
+			'fg' => '--nldesign-color-button-primary-text',
+			'bg' => '--nldesign-color-button-primary-background',
+			'threshold' => 4.5,
+		],
+		[
+			'fg' => '--nldesign-component-button-primary-action-color',
+			'bg' => '--nldesign-component-button-primary-action-background-color',
+			'threshold' => 4.5,
+		],
+		[
+			'fg' => '--nldesign-component-button-primary-action-hover-color',
+			'bg' => '--nldesign-component-button-primary-action-hover-background-color',
+			'threshold' => 4.5,
+		],
+		[
+			'fg' => '--nldesign-component-badge-color',
+			'bg' => '--nldesign-component-badge-background-color',
+			'threshold' => 4.5,
+		],
+		[
+			// The count badge in the navigation, where a set gives it a colour
+			// of its own (zuiddrecht: white on red). Derived unrepaired, its
+			// white number clamped to #9e9e9e on #f43535, 1.45:1.
+			'fg' => '--nldesign-component-navigation-badge-color',
+			'bg' => '--nldesign-component-navigation-badge-background-color',
+			'threshold' => 4.5,
+		],
+		// Text written straight on the content surface, for a set that gives
+		// that surface a colour of its own. The page pairs above check the
+		// main background, and a derived surface is not that colour.
+		[
+			'fg' => '--nldesign-color-text',
+			'bg' => '--nldesign-component-content-surface-background-color',
+			'threshold' => 4.5,
+		],
+		[
+			'fg' => '--nldesign-color-text-muted',
+			'bg' => '--nldesign-component-content-surface-background-color',
+			'threshold' => 4.5,
+		],
+		[
+			'fg' => '--nldesign-color-link',
+			'bg' => '--nldesign-component-content-surface-background-color',
+			'threshold' => 4.5,
+		],
+		[
+			'fg' => '--nldesign-component-status-badge-info-color',
+			'bg' => '--nldesign-component-status-badge-info-background-color',
+			'threshold' => 4.5,
+		],
+		[
+			'fg' => '--nldesign-component-status-badge-success-color',
+			'bg' => '--nldesign-component-status-badge-success-background-color',
+			'threshold' => 4.5,
+		],
+		[
+			'fg' => '--nldesign-component-status-badge-warning-color',
+			'bg' => '--nldesign-component-status-badge-warning-background-color',
+			'threshold' => 4.5,
+		],
+		[
+			'fg' => '--nldesign-component-status-badge-error-color',
+			'bg' => '--nldesign-component-status-badge-error-background-color',
+			'threshold' => 4.5,
+		],
+		[
+			'fg' => '--nldesign-component-status-badge-neutral-color',
+			'bg' => '--nldesign-component-status-badge-neutral-background-color',
+			'threshold' => 4.5,
+		],
+		[
+			// Nextcloud's own secondary button: overrides.css maps its label
+			// to the primary colour and its fill to the primary-light wash.
+			'fg' => '--nldesign-color-primary',
+			'bg' => '--nldesign-color-primary-light',
+			'threshold' => 4.5,
+		],
+		[
+			'fg' => '--nldesign-color-primary',
+			'bg' => '--nldesign-color-primary-light-hover',
+			'threshold' => 4.5,
+		],
+		[
+			// The light-text step a set declares where its primary misses
+			// 4.5:1 on the light primary (theme.css maps Nextcloud's
+			// light-text variables to it).
+			'fg' => '--nldesign-color-primary-light-text',
+			'bg' => '--nldesign-color-primary-light',
+			'threshold' => 4.5,
+		],
+		[
+			'fg' => '--nldesign-color-primary-light-text',
+			'bg' => '--nldesign-color-primary-light-hover',
+			'threshold' => 4.5,
+		],
+		[
+			'fg' => '--nldesign-component-button-secondary-action-color',
+			'bg' => '--nldesign-component-button-secondary-action-background-color',
+			'threshold' => 4.5,
+		],
+		[
+			'fg' => '--nldesign-component-button-secondary-action-color',
+			'bg' => '--nldesign-component-button-secondary-action-hover-background-color',
+			'threshold' => 4.5,
+		],
+		[
+			'fg' => '--nldesign-component-link-color',
+			'bg' => '--nldesign-color-background',
+			'threshold' => 4.5,
+		],
+		[
+			// The semantic link colour the bridges read directly (utrecht,
+			// denhaag): lasuite and frankendesk derived #5956b5 on #141414,
+			// 3.00:1 (thematiq#1021).
+			'fg' => '--nldesign-color-link',
+			'bg' => '--nldesign-color-background',
+			'threshold' => 4.5,
+		],
+		[
+			'fg' => '--nldesign-color-link-hover',
+			'bg' => '--nldesign-color-background',
+			'threshold' => 4.5,
+		],
+		[
+			'fg' => '--nldesign-color-logo-text',
+			'bg' => '--nldesign-color-logo-background',
+			'threshold' => 4.5,
+		],
+		[
+			// A footer that is light in light mode turns dark, and its text
+			// has to follow (a footer that is already dark is left alone, see
+			// DARK_BANDS).
+			'fg' => '--nldesign-color-footer-text',
+			'bg' => '--nldesign-color-footer-background',
+			'threshold' => 4.5,
+		],
+		[
+			// The hero band paints the primary colour and names its own
+			// foregrounds (css/public-bridge.css): La Frankendesk's title
+			// derived to #9e9e9e on a #9c99d7 fill, 1.01:1 (thematiq#1021).
+			// A set that names a hero ground of its own (zuiddrecht's light
+			// hero) paints the hero there instead: its #111 type derived on
+			// the primary sat at 1.1:1 on the darkened ground.
+			'fg' => '--nldesign-hero-title-color',
+			'bg' => 'var(--nldesign-hero-background-color, var(--nldesign-color-primary))',
+			'threshold' => 4.5,
+		],
+		[
+			'fg' => '--nldesign-hero-body-color',
+			'bg' => 'var(--nldesign-hero-background-color, var(--nldesign-color-primary))',
+			'threshold' => 4.5,
+		],
+		[
+			// The footer's bottom band, which public-bridge.css paints as the
+			// footer ground mixed 80% with black.
+			'fg' => '--nldesign-color-footer-text',
+			'bg' => 'color-mix(in srgb, var(--nldesign-color-footer-background) 80%, #000000)',
+			'threshold' => 4.5,
+		],
+		[
+			// The primary's text on its hover fill. The fill is the side
+			// repaired: a primary repaired against its light wash takes dark
+			// text, and a hover kept from the light set (zuiddrecht #234a78)
+			// then read 2.2:1 under it.
+			'fg' => '--nldesign-color-primary-hover',
+			'bg' => '--nldesign-color-primary-text',
+			'threshold' => 4.5,
+		],
+		[
+			// The selected navigation entry: Nextcloud 34+ draws a 16% wash
+			// of the primary colour over the navigation (22% hovered) with
+			// the label in the main text colour. Utrecht's dark text was
+			// fine on the page and the wash still needs its own check:
+			// conduction-new's #7499de read 4.37:1 on it (thematiq#1051).
+			'fg' => '--nldesign-color-text',
+			'bg' => 'color-mix(in srgb, var(--nldesign-color-primary) 16%, transparent)',
+			'threshold' => 4.5,
+		],
+		[
+			'fg' => '--nldesign-color-text',
+			'bg' => 'color-mix(in srgb, var(--nldesign-color-primary) 22%, transparent)',
+			'threshold' => 4.5,
+		],
+		[
+			// Summer Breeze paints from its own --summer-* tokens (theme.css
+			// maps them onto Nextcloud's variables), so the --nldesign-* pairs
+			// above never reach it. These are the pairs its stylesheets paint;
+			// tests/Unit/Service/SummerBreezeContrastTest.php measures the
+			// committed file against the same list (thematiq#1022).
+			'fg' => '--summer-color-primary-text',
+			'bg' => '--summer-color-primary',
+			'threshold' => 4.5,
+		],
+		[
+			'fg' => '--summer-color-primary-text',
+			'bg' => '--summer-color-primary-hover',
+			'threshold' => 4.5,
+		],
+		[
+			'fg' => '--summer-color-primary',
+			'bg' => '--summer-color-primary-light',
+			'threshold' => 4.5,
+		],
+		[
+			'fg' => '--summer-color-primary',
+			'bg' => '--summer-color-primary-light-hover',
+			'threshold' => 4.5,
+		],
+		[
+			'fg' => '--summer-color-primary',
+			'bg' => '--summer-color-surface',
+			'threshold' => 4.5,
+		],
+		[
+			'fg' => '--summer-color-primary',
+			'bg' => '--summer-color-background-plain',
+			'threshold' => 4.5,
+		],
+		[
+			'fg' => '--summer-color-text',
+			'bg' => '--summer-color-surface',
+			'threshold' => 4.5,
+		],
+		[
+			'fg' => '--summer-color-text',
+			'bg' => '--summer-color-background-plain',
+			'threshold' => 4.5,
+		],
+		[
+			'fg' => '--summer-color-text',
+			'bg' => '--summer-color-background-hover',
+			'threshold' => 4.5,
+		],
+		[
+			'fg' => '--summer-color-text-muted',
+			'bg' => '--summer-color-surface',
+			'threshold' => 4.5,
+		],
+		[
+			'fg' => '--summer-color-text-muted',
+			'bg' => '--summer-color-background-plain',
+			'threshold' => 4.5,
+		],
+		[
+			'fg' => '--summer-color-text-muted',
+			'bg' => '--summer-color-toggle-track',
+			'threshold' => 4.5,
+		],
+		[
+			'fg' => '--summer-color-border-input',
+			'bg' => '--summer-color-surface',
+			'threshold' => 3.0,
+		],
+		[
+			'fg' => '--summer-color-error',
+			'bg' => '--summer-color-error-light',
+			'threshold' => 4.5,
+		],
+		[
+			'fg' => '--summer-color-error',
+			'bg' => '--summer-color-surface',
+			'threshold' => 4.5,
+		],
+		[
+			'fg' => '--summer-color-warning',
+			'bg' => '--summer-color-warning-light',
+			'threshold' => 4.5,
+		],
+		[
+			'fg' => '--summer-color-warning',
+			'bg' => '--summer-color-surface',
+			'threshold' => 4.5,
+		],
+		[
+			'fg' => '--summer-color-success',
+			'bg' => '--summer-color-success-light',
+			'threshold' => 4.5,
+		],
+		[
+			'fg' => '--summer-color-success',
+			'bg' => '--summer-color-surface',
+			'threshold' => 4.5,
+		],
+		[
+			'fg' => '--summer-color-info',
+			'bg' => '--summer-color-info-light',
+			'threshold' => 4.5,
+		],
+		[
+			'fg' => '--summer-color-info',
+			'bg' => '--summer-color-surface',
+			'threshold' => 4.5,
+		],
+	];
 
 	/**
 	 * Words that mark a `-color` token as naming a SURFACE rather than the
@@ -179,24 +651,91 @@ class DarkPaletteService {
 	private LoggerInterface $logger;
 
 	/**
+	 * Where dark variants are written.
+	 *
+	 * @var RuntimeFileStore
+	 */
+	private RuntimeFileStore $store;
+
+	/**
+	 * Whether a shipped set's dark variant may be (re)written.
+	 *
+	 * True only when this service is built by hand, which is what
+	 * `scripts/generate-dark-variants.php` does at build time: the shipped
+	 * dark files are build output, committed with the release and covered by
+	 * its signature. Built by the container it is false, so an install never
+	 * rewrites a signed file. Rewriting one was the code integrity warning
+	 * every regeneration after a generator change used to cause.
+	 *
+	 * @var bool
+	 */
+	private bool $mayWriteShipped;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ContrastService $contrast The WCAG contrast service.
 	 * @param CssParserService $parser The CSS custom-property parser.
 	 * @param IAppManager $appManager The app manager.
 	 * @param LoggerInterface $logger The logger.
+	 * @param RuntimeFileStore|null $store Where dark variants are written. Without one, the
+	 *                                     app directory itself (build mode, see $mayWriteShipped).
 	 */
 	public function __construct(
 		ContrastService $contrast,
 		CssParserService $parser,
 		IAppManager $appManager,
 		LoggerInterface $logger,
+		?RuntimeFileStore $store = null,
 	) {
 		$this->contrast = $contrast;
 		$this->parser = $parser;
 		$this->appManager = $appManager;
 		$this->logger = $logger;
+		$this->mayWriteShipped = ($store === null);
+		if ($store === null) {
+			$store = new DirectoryRuntimeFileStore(root: $appManager->getAppPath('thematiq'));
+		}
+
+		$this->store = $store;
 	}//end __construct()
+
+	/**
+	 * Whether a set id is an uploaded set rather than a shipped one.
+	 *
+	 * @param string $setId The token set id.
+	 *
+	 * @return bool True for a `custom-` id.
+	 */
+	private function isUploaded(string $setId): bool {
+		return str_starts_with($setId, 'custom-');
+	}//end isUploaded()
+
+	/**
+	 * A set's light stylesheet: an uploaded one from the store, a shipped one from the release.
+	 *
+	 * @param string $setId The token set id.
+	 *
+	 * @return string|null The CSS, or null when the set has no stylesheet.
+	 */
+	private function readTokenCss(string $setId): ?string {
+		$name = 'css/tokens/' . $setId . '.css';
+		if ($this->isUploaded(setId: $setId) === true) {
+			return $this->store->read(name: $name);
+		}
+
+		$path = (new AppFilePath())->join(root: $this->appManager->getAppPath('thematiq'), name: $name);
+		if ($path === null || is_file($path) === false) {
+			return null;
+		}
+
+		$css = file_get_contents($path);
+		if ($css === false) {
+			return null;
+		}
+
+		return $css;
+	}//end readTokenCss()
 
 	/**
 	 * Whether a design system id is eligible for dark-variant generation.
@@ -220,28 +759,55 @@ class DarkPaletteService {
 	 * @spec openspec/specs/dark-mode/spec.md
 	 */
 	public function discoverAllSetIds(): array {
-		$tokensDir = $this->appManager->getAppPath('thematiq') . '/css/tokens';
-		if (is_dir($tokensDir) === false) {
-			return [];
+		$ids = $this->shippedSetIds(tokensDir: $this->appManager->getAppPath('thematiq') . '/css/tokens');
+
+		foreach ($this->store->listDirectory(directory: 'css/tokens') as $name) {
+			$ids[] = basename($name, '.css');
 		}
 
-		$files = scandir($tokensDir);
-		if ($files === false) {
-			$files = [];
-		}
-
-		$ids = [];
-		foreach ($files as $file) {
-			$fullPath = $tokensDir . '/' . $file;
-			if (is_file($fullPath) === true && str_ends_with($file, '.css') === true) {
-				$ids[] = basename($file, '.css');
-			}
-		}
-
+		$ids = array_values(array_unique($ids));
 		sort($ids);
 
 		return $ids;
 	}//end discoverAllSetIds()
+
+	/**
+	 * The ids of the token set files shipped in a directory.
+	 *
+	 * @param string $tokensDir The shipped token set directory.
+	 *
+	 * @return array<int, string> The set ids, in directory order.
+	 */
+	private function shippedSetIds(string $tokensDir): array {
+		$ids = [];
+		foreach ($this->directoryEntries(directory: $tokensDir) as $file) {
+			if (is_file($tokensDir . '/' . $file) === true && str_ends_with($file, '.css') === true) {
+				$ids[] = basename($file, '.css');
+			}
+		}
+
+		return $ids;
+	}//end shippedSetIds()
+
+	/**
+	 * The entries of a directory, or none when it is not a readable directory.
+	 *
+	 * @param string $directory The directory.
+	 *
+	 * @return array<int, string> The entry names.
+	 */
+	private function directoryEntries(string $directory): array {
+		$files = [];
+		if (is_dir($directory) === true) {
+			$files = scandir($directory);
+		}
+
+		if ($files === false) {
+			return [];
+		}
+
+		return $files;
+	}//end directoryEntries()
 
 	/**
 	 * Resolve the effective light `--nldesign-*` declarations for a set:
@@ -260,11 +826,11 @@ class DarkPaletteService {
 	 * @spec openspec/specs/dark-mode/spec.md
 	 */
 	private function resolveLightDeclarations(string $appPath, string $setId, array $theming = []): array {
-		$declarations = $this->parseFile(filePath: $appPath . '/css/systems/nldesign/defaults.css');
+		$declarations = $this->parser->parseFile(filePath: $appPath . '/css/systems/nldesign/defaults.css');
 
-		$tokenFile = $appPath . '/css/tokens/' . $setId . '.css';
-		if (is_file($tokenFile) === true) {
-			$declarations = array_merge($declarations, $this->parseFile(filePath: $tokenFile));
+		$tokenCss = $this->readTokenCss(setId: $setId);
+		if ($tokenCss !== null) {
+			$declarations = array_merge($declarations, ($this->parser->parseDeclarations(content: $tokenCss) ?? []));
 		}
 
 		if (isset($declarations['--nldesign-color-background']) === false
@@ -290,11 +856,18 @@ class DarkPaletteService {
 	 * @spec openspec/specs/dark-mode/spec.md
 	 */
 	public function deriveDarkDeclarations(array $lightDeclarations): array {
+		$lightDeclarations = $this->withActionText(lightDeclarations: $lightDeclarations);
 		$dark = [];
+		$keptBands = $this->darkBands(lightDeclarations: $lightDeclarations);
 
 		foreach ($lightDeclarations as $token => $value) {
 			if (str_ends_with($token, '-rgb') === true) {
 				// Regenerated after the main pass, from the derived base token.
+				continue;
+			}
+
+			if ($this->isInBand(token: $token, bands: $keptBands) === true) {
+				// An already-dark band keeps its light values (DARK_BANDS).
 				continue;
 			}
 
@@ -328,6 +901,55 @@ class DarkPaletteService {
 	}//end deriveDarkDeclarations()
 
 	/**
+	 * The bands of {@see self::DARK_BANDS} whose surface is already dark in
+	 * the light declarations.
+	 *
+	 * @param array<string, string> $lightDeclarations The effective light declarations.
+	 *
+	 * @return array<int, string> The band words, e.g. `['footer']`.
+	 *
+	 * @spec openspec/specs/dark-mode/spec.md
+	 */
+	private function darkBands(array $lightDeclarations): array {
+		$bands = [];
+		foreach (self::DARK_BANDS as $band => $surface) {
+			if (isset($lightDeclarations[$surface]) === false) {
+				continue;
+			}
+
+			$literal = $this->resolveAlias(value: $lightDeclarations[$surface], declarations: $lightDeclarations);
+			$rgb = $this->contrast->parseColor(value: $literal);
+			if ($rgb !== null && $this->luminanceOf(rgb: $rgb) <= self::PAGE_BACKGROUND_MAX_LUMINANCE) {
+				$bands[] = $band;
+			}
+		}
+
+		return $bands;
+	}//end darkBands()
+
+	/**
+	 * Whether a token belongs to one of the given bands: the band word is a
+	 * whole word of its name (`--nldesign-color-footer-text`,
+	 * `--frankendesk-footer-link-color`, `--tilburg-footer-color`).
+	 *
+	 * @param string $token The token name.
+	 * @param array<int, string> $bands The band words.
+	 *
+	 * @return bool True when the token names a part of one of the bands.
+	 *
+	 * @spec openspec/specs/dark-mode/spec.md
+	 */
+	private function isInBand(string $token, array $bands): bool {
+		foreach ($bands as $band) {
+			if (preg_match('/-' . preg_quote($band, '/') . '(-|$)/', $token) === 1) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end isInBand()
+
+	/**
 	 * Derive the dark value of one colour literal, as the generated dark
 	 * stylesheets do, so the token editor and the generator never disagree.
 	 *
@@ -340,7 +962,7 @@ class DarkPaletteService {
 	 *
 	 * @return string|null The dark hex value, or null when the value is not a colour literal.
 	 *
-	 * @spec openspec/changes/authoring-token-value-types/tasks.md#task-2.3
+	 * @spec openspec/specs/token-editor-ui/spec.md#requirement-each-colour-token-has-an-optional-dark-value
 	 */
 	public function deriveDarkValue(string $token, string $lightValue, array $context = []): ?string {
 		$rgba = $this->contrast->parseColorWithAlpha(value: $lightValue);
@@ -407,34 +1029,133 @@ class DarkPaletteService {
 	 * @spec openspec/specs/dark-mode/spec.md
 	 */
 	private function deriveColorToken(string $token, array $rgb, array $lightDeclarations): string {
-		if ($this->isBrandPrimaryToken(token: $token) === true
-			&& $this->brandPrimaryPasses(lightDeclarations: $lightDeclarations) === true
-		) {
-			// Brand primary exception: the gemeente brand colour already
-			// works on dark, so keep the light value untouched.
+		if ($this->keepsLightValue(token: $token, lightDeclarations: $lightDeclarations) === true) {
 			return $this->rgbToHex(rgb: $rgb);
 		}
 
-		[$hue, $saturation, $lightness] = $this->rgbToHsl(rgb: $rgb);
-
-		$isText = $this->isTextClass(token: $token);
-		$invertedL = (1.0 - $lightness);
-
-		$darkLightness = (0.08 + (0.84 * $invertedL));
-		if ($isText === true) {
-			$darkLightness = $this->clamp(value: $invertedL, min: 0.62, max: 0.92);
-		}
-
-		$darkSaturation = $saturation;
-		if ($isText === false) {
-			// Desaturate background-class surfaces only, to avoid neon walls.
-			$darkSaturation = ($saturation * 0.9);
-		}
+		[$hue, $darkSaturation, $darkLightness] = $this->darkHsl(token: $token, hsl: $this->rgbToHsl(rgb: $rgb));
 
 		$darkRgb = $this->hslToRgb(hue: $hue, saturation: $darkSaturation, lightness: $darkLightness);
 
+		if ($token === '--nldesign-color-background'
+			&& $this->luminanceOf(rgb: $darkRgb) > self::PAGE_BACKGROUND_MAX_LUMINANCE
+		) {
+			$darkRgb = $this->hslToRgb(hue: $hue, saturation: $darkSaturation, lightness: self::PAGE_BACKGROUND_DARK_LIGHTNESS);
+		}
+
 		return $this->rgbToHex(rgb: $darkRgb);
 	}//end deriveColorToken()
+
+	/**
+	 * Whether a colour token keeps its light value on dark because its pair already passes there.
+	 *
+	 * Brand primary exception: the gemeente brand colour already works on dark, so the light
+	 * value stays untouched. The same exception holds for the action colour, on its own pair.
+	 *
+	 * @param string $token The token name.
+	 * @param array<string, string> $lightDeclarations The light declarations.
+	 *
+	 * @return bool True when the light value is kept.
+	 */
+	private function keepsLightValue(string $token, array $lightDeclarations): bool {
+		if ($this->isBrandPrimaryToken(token: $token) === true) {
+			return $this->brandPrimaryPasses(lightDeclarations: $lightDeclarations);
+		}
+
+		return in_array($token, self::ACTION_TOKENS, true) === true && $this->actionPasses(lightDeclarations: $lightDeclarations) === true;
+	}//end keepsLightValue()
+
+	/**
+	 * The dark hue, saturation and lightness of a light colour: lightness inverted (text kept
+	 * within a readable band), background-class surfaces desaturated to avoid neon walls.
+	 *
+	 * @param string $token The token name.
+	 * @param array{0: float, 1: float, 2: float} $hsl The light colour's hue, saturation and lightness.
+	 *
+	 * @return array{0: float, 1: float, 2: float} The dark hue, saturation and lightness.
+	 */
+	private function darkHsl(string $token, array $hsl): array {
+		[$hue, $saturation, $lightness] = $hsl;
+		$invertedL = (1.0 - $lightness);
+
+		if ($this->isTextClass(token: $token) === true) {
+			return [$hue, $saturation, $this->clamp(value: $invertedL, min: 0.62, max: 0.92)];
+		}
+
+		return [$hue, ($saturation * 0.9), (0.08 + (0.84 * $invertedL))];
+	}//end darkHsl()
+
+	/**
+	 * WCAG relative luminance, read off the contrast ratio against black:
+	 * (L + 0.05) / 0.05.
+	 *
+	 * @param array{0:int,1:int,2:int} $rgb The colour.
+	 *
+	 * @return float The relative luminance.
+	 *
+	 * @spec openspec/specs/dark-mode/spec.md
+	 */
+	private function luminanceOf(array $rgb): float {
+		return (($this->contrast->ratio(first: $rgb, second: [0, 0, 0]) * 0.05) - 0.05);
+	}//end luminanceOf()
+
+	/**
+	 * The light declarations with a text for the action colour, when a set
+	 * declares the colour and no text of its own.
+	 *
+	 * The light stylesheets read `var(--nldesign-color-action-text,
+	 * var(--nldesign-color-primary-text))`. Without this the dark file would
+	 * hold an action colour and leave its text to the dark primary text, a
+	 * colour nobody checked against it.
+	 *
+	 * @param array<string, string> $lightDeclarations The effective light declarations.
+	 *
+	 * @return array<string, string> The declarations, with `--nldesign-color-action-text` when an action colour needs one.
+	 *
+	 * @spec openspec/specs/dark-mode/spec.md#requirement-the-action-colour-is-treated-as-the-primary-in-a-dark-variant
+	 */
+	private function withActionText(array $lightDeclarations): array {
+		if (isset($lightDeclarations['--nldesign-color-action']) === false
+			|| isset($lightDeclarations['--nldesign-color-action-text']) === true
+			|| isset($lightDeclarations['--nldesign-color-primary-text']) === false
+		) {
+			return $lightDeclarations;
+		}
+
+		$lightDeclarations['--nldesign-color-action-text'] = $this->resolveAlias(
+			value: $lightDeclarations['--nldesign-color-primary-text'],
+			declarations: $lightDeclarations
+		);
+
+		return $lightDeclarations;
+	}//end withActionText()
+
+	/**
+	 * Whether the light action colour and its text already reach 4.5:1: the
+	 * condition for keeping the action colour as it is in dark.
+	 *
+	 * @param array<string, string> $lightDeclarations The full light declaration map.
+	 *
+	 * @return bool True when the pair passes. False when it fails or cannot be measured:
+	 *              an action colour is a choice a set made on purpose, so it is only
+	 *              kept on evidence.
+	 *
+	 * @spec openspec/specs/dark-mode/spec.md#requirement-the-action-colour-is-treated-as-the-primary-in-a-dark-variant
+	 */
+	private function actionPasses(array $lightDeclarations): bool {
+		$background = ($lightDeclarations['--nldesign-color-action'] ?? null);
+		$foreground = ($lightDeclarations['--nldesign-color-action-text'] ?? null);
+		if ($background === null || $foreground === null) {
+			return false;
+		}
+
+		$ratio = $this->contrast->measure(
+			foreground: $this->resolveAlias(value: $foreground, declarations: $lightDeclarations),
+			background: $this->resolveAlias(value: $background, declarations: $lightDeclarations)
+		);
+
+		return ($ratio !== null && $ratio >= 4.5);
+	}//end actionPasses()
 
 	/**
 	 * Whether a token is the brand-primary token or its hover variant (the
@@ -447,7 +1168,8 @@ class DarkPaletteService {
 	 * @spec openspec/specs/dark-mode/spec.md
 	 */
 	private function isBrandPrimaryToken(string $token): bool {
-		return ($token === '--nldesign-color-primary' || $token === '--nldesign-color-primary-hover');
+		// The text on primary stays with it: a kept primary under a remapped grey text fell to 2.2:1.
+		return in_array($token, ['--nldesign-color-primary', '--nldesign-color-primary-hover', '--nldesign-color-primary-text'], true);
 	}//end isBrandPrimaryToken()
 
 	/**
@@ -483,8 +1205,9 @@ class DarkPaletteService {
 	 *
 	 * TWO conventions, because the sets use two.
 	 *
-	 * `--nldesign-*` names the role in the word: anything containing "text"
-	 * (`-text`, `-text-error`, the bare `--nldesign-color-text`) is text-class.
+	 * `--nldesign-*` names the role in the word: anything with "text" as a
+	 * whole word (`-text`, `-text-error`, the bare `--nldesign-color-text`) is
+	 * text-class. A word that merely starts with it (`textbox`) is not.
 	 *
 	 * The utrecht and municipal families instead name the SURFACE and leave the
 	 * text case unmarked: `--utrecht-document-background-color` is a surface,
@@ -506,7 +1229,9 @@ class DarkPaletteService {
 	 * @spec openspec/specs/dark-mode/spec.md
 	 */
 	private function isTextClass(string $token): bool {
-		if (str_contains($token, 'text') === true) {
+		// "text" as a whole word of the name: `textbox` and `textarea` name a
+		// control, and its `-background-color` is a surface (thematiq#938).
+		if (preg_match('/(^|-)text(-|$)/', $token) === 1) {
 			return true;
 		}
 
@@ -536,25 +1261,36 @@ class DarkPaletteService {
 	 */
 	private function regenerateRgbCompanions(array $lightDeclarations, array $darkDeclarations): array {
 		foreach (array_keys($lightDeclarations) as $token) {
-			if (str_ends_with($token, '-rgb') === false) {
-				continue;
+			$companion = $this->rgbCompanion(token: (string)$token, darkDeclarations: $darkDeclarations);
+			if ($companion !== null) {
+				$darkDeclarations[$token] = $companion;
 			}
-
-			$baseToken = substr($token, 0, -4);
-			if (isset($darkDeclarations[$baseToken]) === false) {
-				continue;
-			}
-
-			$rgb = $this->contrast->parseColor(value: $darkDeclarations[$baseToken]);
-			if ($rgb === null) {
-				continue;
-			}
-
-			$darkDeclarations[$token] = $rgb[0] . ', ' . $rgb[1] . ', ' . $rgb[2];
 		}
 
 		return $darkDeclarations;
 	}//end regenerateRgbCompanions()
+
+	/**
+	 * The dark `r, g, b` value of an `-rgb` companion token, from the dark value of the colour it repeats.
+	 *
+	 * @param string $token The light set's token.
+	 * @param array<string, string> $darkDeclarations The dark declarations.
+	 *
+	 * @return string|null Null when the token is no companion, or its colour has no readable dark value.
+	 */
+	private function rgbCompanion(string $token, array $darkDeclarations): ?string {
+		$baseToken = substr($token, 0, -4);
+		if (str_ends_with($token, '-rgb') === false || isset($darkDeclarations[$baseToken]) === false) {
+			return null;
+		}
+
+		$rgb = $this->contrast->parseColor(value: $darkDeclarations[$baseToken]);
+		if ($rgb === null) {
+			return null;
+		}
+
+		return $rgb[0] . ', ' . $rgb[1] . ', ' . $rgb[2];
+	}//end rgbCompanion()
 
 	/**
 	 * Run the WCAG verification/repair loop over a candidate dark
@@ -567,6 +1303,10 @@ class DarkPaletteService {
 	 *
 	 * @param array<string, string> $declarations The candidate dark declarations.
 	 * @param string[] $protectedTokens Token names that MUST NOT be rewritten (hand-authored overrides).
+	 * @param array<int, array{fg: string, bg: string, threshold: float}>|null $pairs The pairs to verify instead of
+	 *                                                                                the brand pairs and {@see self::CONTROL_PAIRS};
+	 *                                                                                the editor's overrides pass Nextcloud's own
+	 *                                                                                names (OverridesCssBuilder::DARK_PAIRS).
 	 *
 	 * The (possibly repaired) declarations and the final warning list.
 	 *
@@ -574,44 +1314,310 @@ class DarkPaletteService {
 	 *
 	 * @spec openspec/specs/dark-mode/spec.md
 	 */
-	public function verifyAndRepair(array $declarations, array $protectedTokens = []): array {
+	public function verifyAndRepair(array $declarations, array $protectedTokens = [], ?array $pairs = null): array {
 		$protected = array_flip($protectedTokens);
 
 		for ($round = 0; $round < self::MAX_REPAIR_ROUNDS; $round++) {
-			$warnings = $this->contrast->check(declarations: $declarations);
-			$fixableFound = false;
-
-			foreach ($warnings as $warning) {
-				if (($warning['unevaluated'] ?? false) === true) {
-					continue;
-				}
-
-				[$fgName, $bgName] = $this->splitPairLabel(label: $warning['pair']);
-				if (isset($protected[$fgName]) === true || isset($protected[$bgName]) === true) {
-					// Hand-authored failure: warn only, never rewritten.
-					continue;
-				}
-
-				$fixableFound = true;
-				$declarations[$fgName] = $this->repairForeground(
-					fgValue: $declarations[$fgName],
-					bgValue: $declarations[$bgName],
-					threshold: $warning['threshold']
-				);
-			}//end foreach
-
-			if ($fixableFound === false) {
+			$warnings = $this->failingPairs(declarations: $declarations, pairs: $pairs);
+			$repaired = $this->repairRound(
+				declarations: $declarations,
+				warnings: $this->repairableWarnings(warnings: $warnings, protected: $protected)
+			);
+			if ($repaired === null) {
 				break;
 			}
-		}//end for
 
-		$finalWarnings = $this->contrast->check(declarations: $declarations);
+			$declarations = $repaired;
+		}
 
 		return [
 			'declarations' => $declarations,
-			'warnings' => $finalWarnings,
+			'warnings' => $this->failingPairs(declarations: $declarations, pairs: $pairs),
 		];
 	}//end verifyAndRepair()
+
+	/**
+	 * The failing pairs the repair may rewrite: evaluated, and naming no protected token.
+	 *
+	 * A hand-authored (protected) failure stays a warning and is never rewritten.
+	 *
+	 * @param array<int, array<string, mixed>> $warnings The failing pairs of this round.
+	 * @param array<string, int> $protected Protected token names as keys.
+	 *
+	 * @return array<int, array<string, mixed>> The repairable pairs, in order.
+	 *
+	 * @spec openspec/specs/dark-mode/spec.md
+	 */
+	private function repairableWarnings(array $warnings, array $protected): array {
+		$repairable = [];
+		foreach ($warnings as $warning) {
+			if (($warning['unevaluated'] ?? false) === true) {
+				continue;
+			}
+
+			[$fgName, $bgName] = $this->splitPairLabel(label: $warning['pair']);
+			if (isset($protected[$fgName]) === false && isset($protected[$bgName]) === false) {
+				$repairable[] = $warning;
+			}
+		}
+
+		return $repairable;
+	}//end repairableWarnings()
+
+	/**
+	 * Repair each failing pair once, in order.
+	 *
+	 * @param array<string, string> $declarations The candidate dark declarations.
+	 * @param array<int, array<string, mixed>> $warnings The repairable pairs.
+	 *
+	 * @return array<string, string>|null The repaired declarations, or null when no pair still failed.
+	 *
+	 * @spec openspec/specs/dark-mode/spec.md
+	 */
+	private function repairRound(array $declarations, array $warnings): ?array {
+		$fixableFound = false;
+		foreach ($warnings as $warning) {
+			$repaired = $this->repairPair(declarations: $declarations, warning: $warning);
+			if ($repaired !== null) {
+				$declarations = $repaired;
+				$fixableFound = true;
+			}
+		}
+
+		if ($fixableFound === false) {
+			return null;
+		}
+
+		return $declarations;
+	}//end repairRound()
+
+	/**
+	 * Repair one failing pair's foreground.
+	 *
+	 * An earlier repair in the same round may already have fixed the pair through a shared
+	 * foreground, so the pair is measured again first; repairing it again would overshoot.
+	 *
+	 * @param array<string, string> $declarations The candidate dark declarations.
+	 * @param array<string, mixed> $warning The failing pair.
+	 *
+	 * @return array<string, string>|null The declarations with the foreground repaired, or null when the pair passes.
+	 *
+	 * @spec openspec/specs/dark-mode/spec.md
+	 */
+	private function repairPair(array $declarations, array $warning): ?array {
+		[$fgName, $bgName] = $this->splitPairLabel(label: $warning['pair']);
+		$bgValue = (string)$this->pairBackground(declarations: $declarations, token: $bgName);
+		$ratio = $this->contrast->measure(
+			foreground: $declarations[$fgName],
+			background: $bgValue,
+			page: ($declarations['--nldesign-color-background'] ?? null)
+		);
+		if ($ratio !== null && $ratio >= $warning['threshold']) {
+			return null;
+		}
+
+		$declarations[$fgName] = $this->repairForeground(
+			fgValue: $declarations[$fgName],
+			bgValue: $bgValue,
+			threshold: $warning['threshold']
+		);
+
+		return $declarations;
+	}//end repairPair()
+
+	/**
+	 * The failing pairs of a dark declaration map: {@see ContrastService::check()}'s
+	 * brand pairs, then every {@see self::CONTROL_PAIRS} entry present in the map,
+	 * in the same warning shape and pair-label format.
+	 *
+	 * @param array<string, string> $declarations The dark declarations.
+	 * @param array<int, array{fg: string, bg: string, threshold: float}>|null $pairs The pairs to measure, or null for
+	 *                                                                                the brand pairs plus CONTROL_PAIRS.
+	 *
+	 * @return array<array{pair: string, ratio: float|null, threshold: float, level: string, unevaluated?: bool}> The warnings.
+	 *
+	 * @spec openspec/specs/dark-mode/spec.md
+	 */
+	private function failingPairs(array $declarations, ?array $pairs = null): array {
+		$warnings = [];
+		if ($pairs === null) {
+			$warnings = $this->contrast->check(declarations: $declarations);
+			$pairs = self::CONTROL_PAIRS;
+		}
+
+		foreach ($pairs as $pair) {
+			$warning = $this->pairWarning(pair: $pair, declarations: $declarations);
+			if ($warning !== null) {
+				$warnings[] = $warning;
+			}
+		}
+
+		return $warnings;
+	}//end failingPairs()
+
+	/**
+	 * The warning for one pair: it fails, or it cannot be evaluated; null when it passes or is not declared.
+	 *
+	 * @param array{fg: string, bg: string, threshold: float} $pair The pair.
+	 * @param array<string, string> $declarations The declarations.
+	 *
+	 * @return array<string, mixed>|null The warning, or null.
+	 */
+	private function pairWarning(array $pair, array $declarations): ?array {
+		$foreground = ($declarations[$pair['fg']] ?? null);
+		$background = $this->pairBackground(declarations: $declarations, token: $pair['bg']);
+		if ($foreground === null || $background === null) {
+			return null;
+		}
+
+		$ratio = $this->contrast->measure(
+			foreground: $foreground,
+			background: $background,
+			page: ($declarations['--nldesign-color-background'] ?? null)
+		);
+
+		return $this->contrast->ratioWarning(pair: $pair, ratio: $ratio);
+	}//end pairWarning()
+
+	/**
+	 * The CONTROL_PAIRS fills that are transparent in light and absent from
+	 * the dark declarations.
+	 *
+	 * @param array<string, string> $light The light declarations.
+	 * @param array<string, string> $dark The dark declarations so far.
+	 *
+	 * @return array<int, string> The fill token names.
+	 *
+	 * @spec openspec/specs/dark-mode/spec.md
+	 */
+	private function transparentFills(array $light, array $dark): array {
+		$fills = [];
+		foreach (array_unique(array_column(self::CONTROL_PAIRS, 'bg')) as $fill) {
+			if (isset($dark[$fill]) === true || isset($light[$fill]) === false) {
+				continue;
+			}
+
+			if ($this->isTransparent(value: $this->resolveAlias(value: $light[$fill], declarations: $light)) === true) {
+				$fills[] = $fill;
+			}
+		}
+
+		return $fills;
+	}//end transparentFills()
+
+	/**
+	 * The fill a pair's label sits on: the token's value, or the page
+	 * background when the fill is `transparent` (a secondary button at rest).
+	 *
+	 * @param array<string, string> $declarations The dark declarations.
+	 * @param string $token The background token.
+	 *
+	 * @return string|null The colour, or null when the token is absent.
+	 *
+	 * @spec openspec/specs/dark-mode/spec.md
+	 */
+	private function pairBackground(array $declarations, string $token): ?string {
+		$wash = [];
+		if (preg_match(self::WASH_PATTERN, $token, $wash) === 1) {
+			return $this->washOver(declarations: $declarations, token: $wash[1], percent: (int)$wash[2], under: $wash[3]);
+		}
+
+		if (str_starts_with($token, 'var(') === true) {
+			$resolved = $this->resolveAlias(value: $token, declarations: $declarations);
+			if (str_starts_with($resolved, 'var(') === true) {
+				return null;
+			}
+
+			return $resolved;
+		}
+
+		return $this->declaredBackground(declarations: $declarations, token: $token);
+	}//end pairBackground()
+
+	/**
+	 * A pair's declared background: a transparent fill shows the page, an undeclared page is Nextcloud's own.
+	 *
+	 * @param array<string, string> $declarations The declarations.
+	 * @param string $token The background token.
+	 *
+	 * @return string|null The background, or null when it is not declared.
+	 */
+	private function declaredBackground(array $declarations, string $token): ?string {
+		$value = ($declarations[$token] ?? null);
+		if ($this->isTransparent(value: $value) === true) {
+			return ($declarations['--nldesign-color-background'] ?? $value);
+		}
+
+		// A set that names no page background draws on Nextcloud's own dark
+		// one. Without this its page pairs had nothing to be measured against
+		// and were skipped: nora's link shipped at 3.57:1 on that page.
+		if ($value === null && $token === '--nldesign-color-background') {
+			return self::NEXTCLOUD_DARK_MAIN_BACKGROUND;
+		}
+
+		return $value;
+	}//end declaredBackground()
+
+	/**
+	 * Whether a value is the `transparent` keyword.
+	 *
+	 * @param string|null $value The value.
+	 *
+	 * @return bool True for `transparent`, in any case and spacing.
+	 */
+	private function isTransparent(?string $value): bool {
+		return $value !== null && strtolower(trim($value)) === 'transparent';
+	}//end isTransparent()
+
+	/**
+	 * The colour a share of a token paints over what lies under it:
+	 * Nextcloud's dark navigation for `transparent`, else the colour named.
+	 *
+	 * @param array<string, string> $declarations The dark declarations.
+	 * @param string $token The washed token.
+	 * @param int $percent Its share, 0 to 100.
+	 * @param string $under `transparent` or a hex colour.
+	 *
+	 * @return string|null The composited hex, or null when the token is absent or not a colour.
+	 *
+	 * @spec openspec/specs/dark-mode/spec.md
+	 */
+	private function washOver(array $declarations, string $token, int $percent, string $under = 'transparent'): ?string {
+		$value = ($declarations[$token] ?? null);
+		if ($value === null) {
+			return null;
+		}
+
+		$top = $this->contrast->parseColor(value: $value);
+		if ($this->isTransparent(value: $under) === true) {
+			$under = self::NEXTCLOUD_DARK_MAIN_BACKGROUND;
+		}
+
+		$ground = $this->contrast->parseColor(value: $under);
+		if ($top === null || $ground === null) {
+			return null;
+		}
+
+		return $this->blend(top: $top, under: $ground, share: ($percent / 100));
+	}//end washOver()
+
+	/**
+	 * One colour laid over another at a share, as hex.
+	 *
+	 * @param array<int, int|float> $top The top colour.
+	 * @param array<int, int|float> $under The colour under it.
+	 * @param float|int $share The top colour's share, 0 to 1.
+	 *
+	 * @return string The blend.
+	 */
+	private function blend(array $top, array $under, float|int $share): string {
+		$channels = [];
+		foreach ([0, 1, 2] as $i) {
+			$channels[] = (int)round(($top[$i] * $share) + ($under[$i] * (1 - $share)));
+		}
+
+		return sprintf('#%02x%02x%02x', $channels[0], $channels[1], $channels[2]);
+	}//end blend()
 
 	/**
 	 * Split a `ContrastService::check()` pair label ("fg vs bg") back into
@@ -660,28 +1666,47 @@ class DarkPaletteService {
 			$direction = 1.0;
 		}
 
-		$step = self::INITIAL_STEP;
-		$candidateL = $lightness;
-		$passed = false;
-
-		for ($i = 0; $i < self::MAX_BINARY_STEPS; $i++) {
-			$candidateL = $this->clamp(value: ($candidateL + ($direction * $step)), min: 0.0, max: 1.0);
-			$candidateRgb = $this->hslToRgb(hue: $hue, saturation: $saturation, lightness: $candidateL);
-
-			if ($this->contrast->ratio(first: $candidateRgb, second: $bgRgb) >= $threshold) {
-				$passed = true;
-				break;
-			}
-
-			$step = ($step / 2);
-		}
-
-		if ($passed === true) {
+		$candidateL = $this->passingLightness(
+			hsl: [$hue, $saturation, $lightness],
+			background: $bgRgb,
+			threshold: $threshold,
+			direction: $direction
+		);
+		if ($candidateL !== null) {
 			return $this->rgbToHex(rgb: $this->hslToRgb(hue: $hue, saturation: $saturation, lightness: $candidateL));
 		}
 
 		return $this->snapForeground(bgRgb: $bgRgb, threshold: $threshold, originalFg: $fgValue);
 	}//end repairForeground()
+
+	/**
+	 * Step a foreground's lightness away from the background, halving the step each time,
+	 * until the ratio clears the threshold.
+	 *
+	 * @param array{0: float, 1: float, 2: float} $hsl The foreground's hue, saturation and lightness.
+	 * @param array<int, int> $background The background colour.
+	 * @param float $threshold The ratio to clear.
+	 * @param float $direction The direction to step in.
+	 *
+	 * @return float|null The first passing lightness, or null when none of the steps passes.
+	 */
+	private function passingLightness(array $hsl, array $background, float $threshold, float $direction): ?float {
+		[$hue, $saturation, $candidateL] = $hsl;
+		$step = self::INITIAL_STEP;
+
+		for ($i = 0; $i < self::MAX_BINARY_STEPS; $i++) {
+			$candidateL = $this->clamp(value: ($candidateL + ($direction * $step)), min: 0.0, max: 1.0);
+			$candidateRgb = $this->hslToRgb(hue: $hue, saturation: $saturation, lightness: $candidateL);
+
+			if ($this->contrast->ratio(first: $candidateRgb, second: $background) >= $threshold) {
+				return $candidateL;
+			}
+
+			$step = ($step / 2);
+		}
+
+		return null;
+	}//end passingLightness()
 
 	/**
 	 * Snap a foreground to whichever of near-white/near-black passes (or
@@ -733,32 +1758,33 @@ class DarkPaletteService {
 	 * @spec openspec/specs/dark-mode/spec.md
 	 */
 	private function loadSetMeta(string $appPath, string $setId): array {
-		$manifestPath = $appPath . '/token-sets.json';
-		if (is_readable($manifestPath) === false) {
-			return ['design_system' => 'nldesign', 'theming' => []];
-		}
-
-		$manifest = json_decode((string)file_get_contents($manifestPath), true);
-		if (is_array($manifest) === false) {
-			return ['design_system' => 'nldesign', 'theming' => []];
-		}
-
-		foreach ($manifest as $entry) {
+		foreach ((new TokenSetManifestFile())->entries(appPath: $appPath) as $entry) {
 			if (is_array($entry) === true && ($entry['id'] ?? null) === $setId) {
-				$theming = [];
-				if (is_array($entry['theming'] ?? null) === true) {
-					$theming = $entry['theming'];
-				}
-
-				return [
-					'design_system' => (string)($entry['design_system'] ?? 'nldesign'),
-					'theming' => $theming,
-				];
+				return $this->setMeta(entry: $entry);
 			}
 		}
 
 		return ['design_system' => 'nldesign', 'theming' => []];
 	}//end loadSetMeta()
+
+	/**
+	 * A manifest entry's design system and theming block.
+	 *
+	 * @param array<string, mixed> $entry The manifest entry.
+	 *
+	 * @return array{design_system: string, theming: array<string, mixed>} The metadata.
+	 */
+	private function setMeta(array $entry): array {
+		$theming = [];
+		if (is_array($entry['theming'] ?? null) === true) {
+			$theming = $entry['theming'];
+		}
+
+		return [
+			'design_system' => (string)($entry['design_system'] ?? 'nldesign'),
+			'theming' => $theming,
+		];
+	}//end setMeta()
 
 	/**
 	 * Build the full dark CSS content for one token set: derive, apply
@@ -782,26 +1808,19 @@ class DarkPaletteService {
 			return null;
 		}
 
-		$tokenFile = $appPath . '/css/tokens/' . $setId . '.css';
-		if (is_file($tokenFile) === false) {
+		$tokenCss = $this->readTokenCss(setId: $setId);
+		if ($tokenCss === null) {
 			return null;
 		}
 
-		$tokenCss = (string)file_get_contents($tokenFile);
-
 		$light = $this->resolveLightDeclarations(appPath: $appPath, setId: $setId, theming: $meta['theming']);
-		$derived = $this->deriveDarkDeclarations(lightDeclarations: $light);
-		$overrides = $this->parser->parseDarkBlock(css: $tokenCss);
+		$run = ['meta' => $meta, 'light' => $light, 'derived' => $this->deriveDarkDeclarations(lightDeclarations: $light)];
+		// The dark values an uploaded file brought (dark-colours-from-a-file) win over the derived
+		// ones and are protected from repair, like a hand-authored dark block; the block wins over them.
+		$pins = (new DarkPins(store: $this->store, parser: $this->parser))->read(setId: $setId);
+		$run['overrides'] = array_merge($pins, $this->parser->parseDarkBlock(css: $tokenCss));
 
-		$merged = array_merge($derived, $overrides);
-
-		if (isset($meta['theming']['logo_dark']) === true && is_string($meta['theming']['logo_dark']) === true) {
-			$merged['--nldesign-logo-url'] = "url('" . $this->relativeDarkLogoPath(logoDarkPath: $meta['theming']['logo_dark']) . "')";
-		}
-
-		$repaired = $this->verifyAndRepair(declarations: $merged, protectedTokens: array_keys($overrides));
-
-		ksort($repaired['declarations']);
+		$repaired = $this->repairedDarkPalette(run: $run, merged: $this->mergedDarkPalette(run: $run));
 
 		$sourceHash = 'sha256:' . hash(algo: 'sha256', data: $tokenCss);
 		$css = $this->renderDarkCss(setId: $setId, declarations: $repaired['declarations'], sourceHash: $sourceHash);
@@ -810,30 +1829,156 @@ class DarkPaletteService {
 	}//end generateForSet()
 
 	/**
-	 * Build the dark-scoped logo url()'s path, relative to `css/tokens/dark/`.
+	 * The derived dark values with the set's own dark values on top, the
+	 * error label, and the dark logo when the set has one.
+	 *
+	 * @param array<string, mixed> $run The set's meta, light, derived and override declarations.
+	 *
+	 * @return array<string, string> The merged dark declarations.
+	 *
+	 * @spec openspec/specs/dark-mode/spec.md
+	 */
+	private function mergedDarkPalette(array $run): array {
+		$merged = $this->withErrorLabel(
+			declarations: array_merge($run['derived'], $run['overrides']),
+			designSystemId: $run['meta']['design_system'],
+			protectedTokens: array_keys($run['overrides'])
+		);
+
+		$logoDark = ($run['meta']['theming']['logo_dark'] ?? null);
+		if (is_string($logoDark) === true) {
+			$merged['--nldesign-logo-url'] = "url('" . $this->relativeDarkLogoPath(logoDarkPath: $logoDark) . "')";
+		}
+
+		return $merged;
+	}//end mergedDarkPalette()
+
+	/**
+	 * Repair the merged dark declarations, then check the error label again
+	 * against the fill that ships, sorted by token name.
+	 *
+	 * A fill that is transparent in light (a secondary button at rest) is
+	 * not a colour, so it derives nothing; its label still has to read on
+	 * the page it shows. It joins the repair as `transparent` and leaves
+	 * before rendering, so the light value keeps applying (thematiq#969).
+	 *
+	 * @param array<string, mixed> $run The set's meta, light and override declarations.
+	 * @param array<string, string> $merged The merged dark declarations.
+	 *
+	 * @return array{declarations: array<string, string>, warnings: array<int, mixed>} The repaired palette.
+	 *
+	 * @spec openspec/specs/dark-mode/spec.md
+	 */
+	private function repairedDarkPalette(array $run, array $merged): array {
+		$transparentFills = $this->transparentFills(light: $run['light'], dark: $merged);
+		$merged = array_merge($merged, array_fill_keys($transparentFills, 'transparent'));
+
+		$repaired = $this->verifyAndRepair(declarations: $merged, protectedTokens: array_keys($run['overrides']));
+		// The repair may move the error fill itself (summer-breeze repairs
+		// --summer-color-error as text on its surface), so the label is
+		// checked again against the fill that ships.
+		$repaired['declarations'] = $this->withErrorLabel(
+			declarations: $repaired['declarations'],
+			designSystemId: $run['meta']['design_system'],
+			protectedTokens: array_keys($run['overrides'])
+		);
+		foreach ($transparentFills as $fill) {
+			unset($repaired['declarations'][$fill]);
+		}
+
+		ksort($repaired['declarations']);
+
+		return $repaired;
+	}//end repairedDarkPalette()
+
+	/**
+	 * Give the error label a dark value that reads on the error fill (thematiq#1027).
+	 *
+	 * The stylesheet css/error-contrast.css paints the error chip and button label from
+	 * {@see self::ERROR_LABEL}, white when it is absent. White suits the
+	 * saturated light reds, but a dark variant derives a lighter red, and
+	 * white on the usual #e72e2e is 4.35:1. The generic repair loop cannot
+	 * help: it moves a label away from its fill and, when that fails, snaps
+	 * to near-black #111111, which is 4.34:1 on the same red. Pure black
+	 * reaches 4.83:1. So a missing or failing label becomes pure white or
+	 * pure black, whichever reads better, white on a tie. A label the set
+	 * authors in its own dark block is never rewritten.
+	 *
+	 * @param array<string, string> $declarations The dark declarations so far.
+	 * @param string $designSystemId The design system the set wears (decides the fill token).
+	 * @param array<int, string> $protectedTokens Tokens the set authored in its dark block.
+	 *
+	 * @return array<string, string> The declarations, with a readable error label where one was owed.
+	 *
+	 * @spec openspec/specs/dark-mode/spec.md
+	 */
+	private function withErrorLabel(array $declarations, string $designSystemId, array $protectedTokens): array {
+		$fill = ($declarations[(self::ERROR_FILL_TOKENS[$designSystemId] ?? '')] ?? null);
+		if ($fill === null || in_array(self::ERROR_LABEL, $protectedTokens, true) === true) {
+			return $declarations;
+		}
+
+		$current = ($declarations[self::ERROR_LABEL] ?? null);
+		if ($current !== null && ($this->contrast->measure(foreground: $current, background: $fill) ?? 0.0) >= 4.5) {
+			return $declarations;
+		}
+
+		$declarations[self::ERROR_LABEL] = $this->labelInkOn(fill: $fill);
+
+		return $declarations;
+	}//end withErrorLabel()
+
+	/**
+	 * White or black, whichever reads better on a fill; white on a tie.
+	 *
+	 * @param string $fill The fill colour.
+	 *
+	 * @return string
+	 */
+	private function labelInkOn(string $fill): string {
+		$white = ($this->contrast->measure(foreground: '#ffffff', background: $fill) ?? 0.0);
+		$black = ($this->contrast->measure(foreground: '#000000', background: $fill) ?? 0.0);
+		if ($black > $white) {
+			return '#000000';
+		}
+
+		return '#ffffff';
+	}//end labelInkOn()
+
+	/**
+	 * Build the dark-scoped logo url()'s path: the SAME relative form the light
+	 * file `css/tokens/{set}.css` writes (`../../img/logos/...`), not one `..`
+	 * deeper for the dark file's own directory.
+	 *
+	 * `--nldesign-logo-url` is an unregistered custom property, and a relative
+	 * url() inside one is resolved where the var() is USED, against the
+	 * stylesheet (or page) that substitutes it, not against the file that
+	 * declares it. Light and dark are substituted in the same place, so they
+	 * must spell the path the same way: with `../../../` the dark logo left the
+	 * app and 404'd (`/apps/img/logos/<set>-dark.svg`) exactly where the light
+	 * one resolved (`/apps/thematiq/img/logos/<set>.svg`); measured live on a
+	 * PortalIQ site in dark mode, NC 34, and reproduced in Chromium with a
+	 * consuming sheet at `css/systems/<bundle>/`. The absolute re-declaration in
+	 * LogoLayerService::darkLayer() covers Nextcloud's own pages; the file has to
+	 * be right on its own for a page that only links the set's stylesheets.
 	 *
 	 * @param string $logoDarkPath The app-relative `logo_dark` path (e.g. `img/logos/x-dark.svg`).
 	 *
-	 * @return string The path as it must appear inside `url(...)` from `css/tokens/dark/{set}.css`.
+	 * @return string The path as it must appear inside `url(...)` in `css/tokens/dark/{set}.css`.
 	 *
 	 * @spec openspec/specs/dark-mode/spec.md
 	 */
 	private function relativeDarkLogoPath(string $logoDarkPath): string {
-		// This app is served from a custom_apps URL prefix (the fleet's
-		// standard deployment — no /apps/thematiq/ alias exists there), so
-		// css/tokens/{set}.css (2 levels under the app root: css/ →
-		// tokens/) needs 2 ".." to reach img/, not 3 — verified live against
-		// a running custom-app install (css/tokens/rijkshuisstijl.css's
-		// old 3-".." value 404'd; 2 resolves correctly).
-		// css/tokens/dark/{set}.css is one directory deeper, so it needs one more.
-		return '../../../' . $logoDarkPath;
+		return '../../' . $logoDarkPath;
 	}//end relativeDarkLogoPath()
 
 	/**
 	 * Render the dual-scoped dark CSS file: a `@media (prefers-color-scheme:
 	 * dark)` block excluding any explicit theme choice (auto theme + anonymous
 	 * pages), and an unconditional `body[data-theme-dark], body[data-themes*=dark]`
-	 * block for an explicit dark choice. Exact selector shape verified against
+	 * block for an explicit dark choice. Each block also applies on `:root`
+	 * under the same condition (see {@see self::ROOT_SYSTEM_DARK}), so an alias
+	 * declared on `:root`, such as the public bridge's roles, resolves dark. Exact selector shape verified against
 	 * the NC 34 server checkout (design.md §1/§2).
 	 *
 	 * @param string $setId The token set id.
@@ -849,7 +1994,8 @@ class DarkPaletteService {
 		$lines[] = '/* GENERATED by nldesign DarkPaletteService v' . self::GENERATOR_VERSION
 			. ' from tokens/' . $setId . '.css (' . $sourceHash . ') — do not edit */';
 		$lines[] = '@media (prefers-color-scheme: dark) {';
-		$lines[] = '	body:not([data-theme-light]):not([data-theme-dark]):not([data-theme-light-highcontrast]):not([data-theme-dark-highcontrast]) {';
+		$lines[] = '	body:not([data-theme-light]):not([data-theme-dark]):not([data-theme-light-highcontrast]):not([data-theme-dark-highcontrast]),';
+		$lines[] = '	' . self::ROOT_SYSTEM_DARK . ' {';
 
 		foreach ($declarations as $token => $value) {
 			$lines[] = '		' . $token . ': ' . $value . ';';
@@ -858,7 +2004,8 @@ class DarkPaletteService {
 		$lines[] = '	}';
 		$lines[] = '}';
 		$lines[] = 'body[data-theme-dark],';
-		$lines[] = 'body[data-themes*=dark] {';
+		$lines[] = 'body[data-themes*=dark],';
+		$lines[] = self::ROOT_CHOSEN_DARK . ' {';
 
 		foreach ($declarations as $token => $value) {
 			$lines[] = '	' . $token . ': ' . $value . ';';
@@ -882,76 +2029,82 @@ class DarkPaletteService {
 	 *                                                                                                         The outcome.
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) - `$force` mirrors the standard CLI
-	 * `--force` convention (also `occ nldesign:generate-dark-variants --force`); a
+	 * `--force` convention (also `occ thematiq:generate-dark-variants --force`); a
 	 * skip-if-fresh/force-regenerate toggle on one write path, not two responsibilities.
 	 *
 	 * @spec openspec/specs/dark-mode/spec.md
 	 */
 	public function generateAndWrite(string $setId, bool $force = false): array {
-		$appPath = $this->appManager->getAppPath('thematiq');
-		$tokenFile = $appPath . '/css/tokens/' . $setId . '.css';
-		$darkFile = $appPath . '/css/tokens/dark/' . $setId . '.css';
-
-		$meta = $this->loadSetMeta(appPath: $appPath, setId: $setId);
-		if ($this->isEligible(designSystemId: $meta['design_system']) === false) {
-			return ['written' => false, 'skipped' => true, 'reason' => 'ineligible', 'warnings' => []];
+		$reason = $this->skipReason(setId: $setId);
+		if ($reason !== null) {
+			return ['written' => false, 'skipped' => true, 'reason' => $reason, 'warnings' => []];
 		}
 
-		if (is_file($tokenFile) === false) {
+		$tokenCss = $this->readTokenCss(setId: $setId);
+		if ($tokenCss === null) {
 			return ['written' => false, 'skipped' => true, 'reason' => 'source-missing', 'warnings' => []];
 		}
 
-		$sourceHash = 'sha256:' . hash(algo: 'sha256', data: (string)file_get_contents($tokenFile));
-
-		if ($force === false && is_file($darkFile) === true && $this->isFresh(darkFile: $darkFile, sourceHash: $sourceHash) === true) {
+		$sourceHash = 'sha256:' . hash(algo: 'sha256', data: $tokenCss);
+		if ($force === false && $this->isFresh(darkCss: $this->store->read(name: 'css/tokens/dark/' . $setId . '.css'), sourceHash: $sourceHash) === true) {
 			return ['written' => false, 'skipped' => true, 'reason' => 'fresh', 'warnings' => []];
 		}
 
+		return $this->writeGenerated(setId: $setId);
+	}//end generateAndWrite()
+
+	/**
+	 * Why a set's dark variant is not generated before its source is read: it is shipped and this
+	 * service may not write shipped output, or its design system is not eligible.
+	 *
+	 * A shipped set's dark variant is build output, signed with the release. Rewriting it here is
+	 * exactly the code integrity warning this guard exists to prevent; a stale one fails the build instead.
+	 *
+	 * @param string $setId The token set id.
+	 *
+	 * @return string|null `shipped` or `ineligible`, or null when generation may go ahead.
+	 */
+	private function skipReason(string $setId): ?string {
+		$appPath = $this->appManager->getAppPath('thematiq');
+		if ($this->isUploaded(setId: $setId) === false && $this->mayWriteShipped === false) {
+			return 'shipped';
+		}
+
+		$meta = $this->loadSetMeta(appPath: $appPath, setId: $setId);
+		if ($this->isEligible(designSystemId: $meta['design_system']) === false) {
+			return 'ineligible';
+		}
+
+		return null;
+	}//end skipReason()
+
+	/**
+	 * Generate a set's dark variant and store it.
+	 *
+	 * @param string $setId The token set id.
+	 *
+	 * @return array{written: bool, skipped: bool, reason: string, warnings: array<int, array<string, mixed>>}
+	 *                                                                                                         The outcome.
+	 */
+	private function writeGenerated(string $setId): array {
+		$darkName = 'css/tokens/dark/' . $setId . '.css';
 		$generated = $this->generateForSet(setId: $setId);
 		if ($generated === null) {
 			return ['written' => false, 'skipped' => true, 'reason' => 'ineligible', 'warnings' => []];
 		}
 
-		$darkDir = $appPath . '/css/tokens/dark';
-		if ($this->ensureDarkDirWritable(darkDir: $darkDir) === false) {
+		try {
+			$this->store->write(name: $darkName, content: $generated['css']);
+		} catch (\Throwable $e) {
 			$this->logger->warning(
-				'NL Design dark-variant directory {dir} is not writable; skipping "{set}" (light-only).',
-				['dir' => $darkDir, 'set' => $setId]
+				'NL Design dark variant for "{set}" could not be stored; the set stays light-only.',
+				['set' => $setId, 'exception' => $e]
 			);
-
 			return ['written' => false, 'skipped' => true, 'reason' => 'not-writable', 'warnings' => $generated['warnings']];
 		}
 
-		if ($this->writeAtomic(path: $darkFile, contents: $generated['css']) === false) {
-			$this->logger->warning('NL Design dark-variant write failed for "{set}".', ['set' => $setId]);
-
-			return ['written' => false, 'skipped' => false, 'reason' => 'write-failed', 'warnings' => $generated['warnings']];
-		}
-
 		return ['written' => true, 'skipped' => false, 'reason' => '', 'warnings' => $generated['warnings']];
-	}//end generateAndWrite()
-
-	/**
-	 * Ensure `css/tokens/dark/` exists and is writable, creating it (without
-	 * an error-control operator — a pre-check on the parent directory avoids
-	 * needing one) when it does not already exist.
-	 *
-	 * @param string $darkDir The absolute `css/tokens/dark` path.
-	 *
-	 * @return bool True when the directory exists and is writable afterwards.
-	 *
-	 * @spec openspec/specs/dark-mode/spec.md
-	 */
-	private function ensureDarkDirWritable(string $darkDir): bool {
-		if (is_dir($darkDir) === false) {
-			$parentDir = dirname($darkDir);
-			if (is_dir($parentDir) === true && is_writable($parentDir) === true) {
-				mkdir($darkDir, 0775, true);
-			}
-		}
-
-		return (is_dir($darkDir) === true && is_writable($darkDir) === true);
-	}//end ensureDarkDirWritable()
+	}//end writeGenerated()
 
 	/**
 	 * Generate (or skip) every discovered token set's dark variant.
@@ -986,10 +2139,12 @@ class DarkPaletteService {
 	 * @spec openspec/specs/dark-mode/spec.md
 	 */
 	public function deleteDarkVariant(string $setId): void {
-		$darkFile = $this->appManager->getAppPath('thematiq') . '/css/tokens/dark/' . $setId . '.css';
-		if (is_file($darkFile) === true && is_writable($darkFile) === true) {
-			unlink($darkFile);
+		if ($this->isUploaded(setId: $setId) === false && $this->mayWriteShipped === false) {
+			return;
 		}
+
+		$this->store->delete(name: 'css/tokens/dark/' . $setId . '.css');
+		(new DarkPins(store: $this->store, parser: $this->parser))->delete(setId: $setId);
 	}//end deleteDarkVariant()
 
 	/**
@@ -1004,74 +2159,25 @@ class DarkPaletteService {
 	 * still on disk were the ones the fix was written to replace — a silent
 	 * no-op that reads exactly like a successful run.
 	 *
-	 * @param string $darkFile The existing dark CSS file path.
+	 * @param string|null $darkCss The existing dark stylesheet, or null when there is none.
 	 * @param string $sourceHash The current `sha256:...` source hash.
 	 *
 	 * @return bool True when the file is fresh.
 	 *
 	 * @spec openspec/specs/dark-mode/spec.md
 	 */
-	private function isFresh(string $darkFile, string $sourceHash): bool {
-		$header = file_get_contents($darkFile, false, null, 0, 512);
-		if ($header === false) {
+	private function isFresh(?string $darkCss, string $sourceHash): bool {
+		if ($darkCss === null) {
 			return false;
 		}
 
+		$header = substr($darkCss, 0, 512);
 		if (str_contains($header, 'DarkPaletteService v' . self::GENERATOR_VERSION . ' ') === false) {
 			return false;
 		}
 
 		return str_contains($header, $sourceHash);
 	}//end isFresh()
-
-	/**
-	 * Write a file atomically via a temp file + rename.
-	 *
-	 * @param string $path The destination path.
-	 * @param string $contents The content to write.
-	 *
-	 * @return bool True on success.
-	 *
-	 * @spec openspec/specs/dark-mode/spec.md
-	 */
-	private function writeAtomic(string $path, string $contents): bool {
-		$tmpPath = $path . '.tmp';
-		if (file_put_contents($tmpPath, $contents) === false) {
-			return false;
-		}
-
-		if (rename($tmpPath, $path) === false) {
-			if (file_exists($tmpPath) === true) {
-				unlink($tmpPath);
-			}
-
-			return false;
-		}
-
-		return true;
-	}//end writeAtomic()
-
-	/**
-	 * Parse a CSS file's `:root`-scoped declarations into a map (empty when absent/unreadable).
-	 *
-	 * @param string $filePath The absolute file path.
-	 *
-	 * @return array<string, string> The parsed declarations.
-	 *
-	 * @spec openspec/specs/dark-mode/spec.md
-	 */
-	private function parseFile(string $filePath): array {
-		if (is_file($filePath) === false) {
-			return [];
-		}
-
-		$content = file_get_contents($filePath);
-		if ($content === false) {
-			return [];
-		}
-
-		return ($this->parser->parseDeclarations(content: $content) ?? []);
-	}//end parseFile()
 
 	/**
 	 * Convert an RGB triple to [hue, saturation, lightness] (hue in degrees
@@ -1103,7 +2209,7 @@ class DarkPaletteService {
 			$s = ($delta / (2 - $max - $min));
 		}
 
-		$h = $this->hueSector(r: $r, g: $g, b: $b, max: $max, delta: $delta);
+		$h = $this->hueSector(channels: [$r, $g, $b], delta: $delta);
 
 		// Use fmod(), not `%` — the hue is a float, and PHP's `%` silently
 		// truncates both operands to int, which would corrupt sub-degree hue
@@ -1122,17 +2228,18 @@ class DarkPaletteService {
 	 * returns instead of an if/else-if/else chain, one sector per channel
 	 * being the maximum.
 	 *
-	 * @param float $r The red channel, normalised to [0, 1].
-	 * @param float $g The green channel, normalised to [0, 1].
-	 * @param float $b The blue channel, normalised to [0, 1].
-	 * @param float $max The maximum of r/g/b.
-	 * @param float $delta The max-min spread.
+	 * @param array{0: float, 1: float, 2: float} $channels The red, green and blue channels, normalised to [0, 1].
+	 * @param float $delta The spread between the largest and the smallest channel (non-zero).
 	 *
 	 * @return float The pre-normalisation hue sector value.
 	 *
 	 * @spec openspec/specs/dark-mode/spec.md
 	 */
-	private function hueSector(float $r, float $g, float $b, float $max, float $delta): float {
+	private function hueSector(array $channels, float $delta): float {
+		$r = (float)$channels[0];
+		$g = (float)$channels[1];
+		$b = (float)$channels[2];
+		$max = max($r, $g, $b);
 		if ($max === $g) {
 			return ((($b - $r) / $delta) + 2);
 		}
@@ -1166,7 +2273,7 @@ class DarkPaletteService {
 		$lightness = $this->clamp(value: $lightness, min: 0.0, max: 1.0);
 
 		if ($saturation === 0.0) {
-			$v = (int)round($lightness * 255);
+			$v = $this->toByte(unit: $lightness);
 
 			return [$v, $v, $v];
 		}
@@ -1189,9 +2296,9 @@ class DarkPaletteService {
 		$b = $this->hueToRgbChannel(p: $p, q: $q, t: ($hNorm - (1 / 3)));
 
 		return [
-			(int)round($r * 255),
-			(int)round($g * 255),
-			(int)round($b * 255),
+			$this->toByte(unit: $r),
+			$this->toByte(unit: $g),
+			$this->toByte(unit: $b),
 		];
 	}//end hslToRgb()
 
@@ -1205,13 +2312,7 @@ class DarkPaletteService {
 	 * @return float The channel value in [0, 1].
 	 */
 	private function hueToRgbChannel(float $p, float $q, float $t): float {
-		if ($t < 0) {
-			$t += 1;
-		}
-
-		if ($t > 1) {
-			$t -= 1;
-		}
+		$t = $this->wrapHue(t: $t);
 
 		if ($t < (1 / 6)) {
 			return ($p + (($q - $p) * 6 * $t));
@@ -1227,6 +2328,25 @@ class DarkPaletteService {
 
 		return $p;
 	}//end hueToRgbChannel()
+
+	/**
+	 * A normalised hue offset wrapped back into 0..1.
+	 *
+	 * @param float $t The offset, at most one turn outside 0..1.
+	 *
+	 * @return float The wrapped offset.
+	 */
+	private function wrapHue(float $t): float {
+		if ($t < 0) {
+			$t += 1;
+		}
+
+		if ($t > 1) {
+			$t -= 1;
+		}
+
+		return $t;
+	}//end wrapHue()
 
 	/**
 	 * Convert an RGB triple to a lowercase `#rrggbb` hex string.
@@ -1251,14 +2371,14 @@ class DarkPaletteService {
 	 *
 	 * @return string Two lowercase hex digits, or an empty string.
 	 *
-	 * @spec openspec/changes/authoring-token-value-types/tasks.md#task-3.2
+	 * @spec openspec/specs/dark-mode/spec.md#requirement-derived-dark-values-keep-the-light-values-alpha
 	 */
 	private function alphaSuffix(float $alpha): string {
 		if ($alpha >= 1.0) {
 			return '';
 		}
 
-		return sprintf('%02x', $this->clampInt(value: (int)round($alpha * 255)));
+		return sprintf('%02x', $this->clampInt(value: $this->toByte(unit: $alpha)));
 	}//end alphaSuffix()
 
 	/**
@@ -1273,6 +2393,27 @@ class DarkPaletteService {
 	private function clamp(float $value, float $min, float $max): float {
 		return max($min, min($max, $value));
 	}//end clamp()
+
+	/**
+	 * Scale a [0, 1] value to a 0-255 channel, halves rounded up.
+	 *
+	 * The product is first rounded to 15 significant digits, so float noise such as
+	 * 101.49999999999999 gives the same channel on every PHP version: PHP 8.3's round()
+	 * did this pre-rounding itself, PHP 8.4's round() does not.
+	 *
+	 * @param float $unit The value, normalised to [0, 1].
+	 *
+	 * @return int The channel value.
+	 */
+	private function toByte(float $unit): int {
+		$value = ($unit * 255);
+		if (abs($value) < 1.0E-9) {
+			return 0;
+		}
+
+		$scale = (10 ** (14 - (int)floor(log10(abs($value)))));
+		return (int)round(round($value * $scale) / $scale);
+	}//end toByte()
 
 	/**
 	 * Clamp an int channel into [0, 255].

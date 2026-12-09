@@ -13,10 +13,10 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://github.com/ConductionNL/thematiq
  *
- * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-35
- * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-36
- * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-37
- * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-38
+ * @spec openspec/specs/css-architecture/spec.md
+ * @spec openspec/specs/css-architecture/spec.md
+ * @spec openspec/specs/css-architecture/spec.md
+ * @spec openspec/specs/css-architecture/spec.md
  * @spec openspec/specs/icon-packs/spec.md
  */
 
@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Service;
 
 use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Service\RuntimeFile\RuntimeFileStore;
 use OCP\App\IAppManager;
 use OCP\IConfig;
 
@@ -35,10 +36,10 @@ use OCP\IConfig;
  * stylesheets should be loaded for a given token set, and which icon pack(s)
  * (openspec/specs/icon-packs/spec.md) the active design system serves.
  *
- * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-35
- * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-36
- * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-37
- * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-38
+ * @spec openspec/specs/css-architecture/spec.md
+ * @spec openspec/specs/css-architecture/spec.md
+ * @spec openspec/specs/css-architecture/spec.md
+ * @spec openspec/specs/css-architecture/spec.md
  * @spec openspec/specs/icon-packs/spec.md
  */
 class DesignSystemService {
@@ -89,8 +90,13 @@ class DesignSystemService {
 	 *
 	 * @param IAppManager $appManager The app manager for resolving paths.
 	 * @param IConfig $config Reads the appconfig icon-pack override.
+	 * @param RuntimeFileStore|null $store Where an uploaded set's dark variant is kept.
 	 */
-	public function __construct(IAppManager $appManager, IConfig $config) {
+	public function __construct(
+		IAppManager $appManager,
+		IConfig $config,
+		private readonly ?RuntimeFileStore $store = null,
+	) {
 		$this->appManager = $appManager;
 		$this->config = $config;
 	}//end __construct()
@@ -107,9 +113,17 @@ class DesignSystemService {
 	/**
 	 * Get all available design systems.
 	 *
-	 * @return array<string, array{id: string, name: string, description: string, stylesheets: string[], icon_pack?: string|string[]}> Indexed by id.
+	 * @return array<string, array{
+	 *     id: string,
+	 *     name: string,
+	 *     description: string,
+	 *     stylesheets: string[],
+	 *     versioned_stylesheets?: array<string, string[]>,
+	 *     icon_pack?: string|string[],
+	 *     documentation_url?: string
+	 * }> Indexed by id.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-35
+	 * @spec openspec/specs/css-architecture/spec.md
 	 */
 	public function getDesignSystems(): array {
 		if ($this->designSystems !== null) {
@@ -127,17 +141,39 @@ class DesignSystemService {
 	 *
 	 * Returns a fallback with empty stylesheets if the id is not found.
 	 *
+	 * `stylesheets` also carries the system's version-scoped stylesheets for
+	 * the running Nextcloud major, appended after its own. Shell geometry
+	 * (header, sidebar, content offsets) leans on Nextcloud's markup and
+	 * variables, which move between majors (NC 34 draws a 50px header, NC 35 a
+	 * 44px one), so a design system lists such rules under
+	 * `versioned_stylesheets`, keyed by major. An unlisted major gets none and
+	 * keeps the stock shell.
+	 *
 	 * @param string $id The design system identifier.
 	 *
-	 * @return array{id: string, name: string, description: string, stylesheets: string[], icon_pack?: string|string[]} The design system.
+	 * @return array{
+	 *     id: string,
+	 *     name: string,
+	 *     description: string,
+	 *     stylesheets: string[],
+	 *     versioned_stylesheets?: array<string, string[]>,
+	 *     icon_pack?: string|string[],
+	 *     documentation_url?: string
+	 * } The design system.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-36
+	 * @spec openspec/specs/css-architecture/spec.md
+	 * @spec openspec/specs/lasuite-stack/spec.md
 	 */
 	public function getDesignSystem(string $id): array {
 		$systems = $this->getDesignSystems();
 
 		if (isset($systems[$id]) === true) {
-			return $systems[$id];
+			$system = $systems[$id] + ['stylesheets' => [], 'versioned_stylesheets' => []];
+			$major = explode('.', $this->config->getSystemValueString('version', ''))[0];
+			$versioned = (array)$system['versioned_stylesheets'] + [$major => []];
+			$scoped = array_values(array_filter((array)$versioned[$major], 'is_string'));
+			$system['stylesheets'] = array_merge((array)$system['stylesheets'], $scoped);
+			return $system;
 		}
 
 		// Unknown design system — fall back to no stylesheets for safety.
@@ -156,7 +192,7 @@ class DesignSystemService {
 	 *
 	 * @return array The token set metadata from token-sets.json (empty array if not found).
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-37
+	 * @spec openspec/specs/css-architecture/spec.md
 	 */
 	public function getTokenSetMeta(string $tokenSetId): array {
 		if ($this->tokenSetMeta === null) {
@@ -410,15 +446,29 @@ class DesignSystemService {
 	 * @spec openspec/specs/dark-mode/spec.md
 	 */
 	public function hasGeneratedDarkVariant(string $tokenSetId): bool {
+		// An uploaded set's dark variant lives in app data; a shipped set's
+		// ships with the release.
+		if ($this->store !== null && str_starts_with($tokenSetId, 'custom-') === true) {
+			return $this->store->exists(name: 'css/tokens/dark/' . $tokenSetId . '.css');
+		}
+
 		return is_file($this->getAppPath() . '/css/tokens/dark/' . $tokenSetId . '.css');
 	}//end hasGeneratedDarkVariant()
 
 	/**
 	 * Get all design systems as a flat list (for API responses).
 	 *
-	 * @return array<array{id: string, name: string, description: string, stylesheets: string[], icon_pack?: string|string[]}> List of design systems.
+	 * @return array<array{
+	 *     id: string,
+	 *     name: string,
+	 *     description: string,
+	 *     stylesheets: string[],
+	 *     versioned_stylesheets?: array<string, string[]>,
+	 *     icon_pack?: string|string[],
+	 *     documentation_url?: string
+	 * }> List of design systems.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-35
+	 * @spec openspec/specs/css-architecture/spec.md
 	 */
 	public function getDesignSystemsList(): array {
 		return array_values($this->getDesignSystems());
@@ -431,30 +481,9 @@ class DesignSystemService {
 	 *
 	 * @return array<string, array> Entries indexed by id.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-38
+	 * @spec openspec/specs/css-architecture/spec.md
 	 */
 	private function readJsonManifest(string $path): array {
-		if (file_exists($path) === false) {
-			return [];
-		}
-
-		$content = file_get_contents($path);
-		if ($content === false) {
-			return [];
-		}
-
-		$data = json_decode($content, true);
-		if (is_array($data) === false) {
-			return [];
-		}
-
-		$indexed = [];
-		foreach ($data as $entry) {
-			if (isset($entry['id']) === true) {
-				$indexed[$entry['id']] = $entry;
-			}
-		}
-
-		return $indexed;
+		return (new IndexedJsonManifest())->read(path: $path);
 	}//end readJsonManifest()
 }//end class

@@ -273,7 +273,7 @@ PHP/template and other non-Vue consumers.
 These URLs only resolve while the nldesign app is enabled. Consumers must ship a fallback
 icon or declare a dependency on `nldesign`.
 
-## Logos (25 total)
+## Logos (69 total)
 
 Available in: `img/logos/`. Static, checked-in huisstijl assets tied to token sets
 (`token-sets.json` `theming.logo` entries) — organisation marks displayed as that
@@ -281,20 +281,42 @@ organisation's own identity on that organisation's own instance. **Not build out
 `scripts/build-icons.js` never creates, modifies, or deletes anything under `img/logos/`.
 
 - amsterdam
+- conduction-new-dark
+- conduction-new-emblem-grey
+- conduction-new-emblem
+- conduction-new
 - denhaag
 - dinkelland
 - drechterland
+- epe-dark
 - epe
+- esdoornveen-dark
+- esdoornveen-emblem-grey
+- esdoornveen-emblem
+- esdoornveen
+- example-basisschool
+- example-college
+- example-gemeente
+- example-opleider
+- example-voortgezet
+- frankendesk-dark
+- frankendesk-emblem-grey
+- frankendesk-emblem-white
+- frankendesk-emblem
 - frankendesk
 - ggd-amsterdam
 - hoorn
 - leiden
 - museum_weesp
+- nijmegen-dark
 - nijmegen
 - noaberkracht
+- noordwijk-dark
 - noordwijk
 - opencatalogi
+- provincie-zuid-holland-dark
 - provincie-zuid-holland
+- rijkshuisstijl-emblem
 - rijkshuisstijl
 - rotterdam
 - stadsarchief
@@ -302,9 +324,31 @@ organisation's own identity on that organisation's own instance. **Not build out
 - tilburg
 - tubbergen
 - utrecht
+- vaartveld-dark
+- vaartveld-emblem-grey
+- vaartveld-emblem
+- vaartveld
 - vga-verzekeringen
+- vng-dark
 - vng
+- warmtepompacademie-dark
+- warmtepompacademie-emblem-grey
+- warmtepompacademie-emblem
+- warmtepompacademie
+- wilgenboom-dark
+- wilgenboom-emblem-grey
+- wilgenboom-emblem
+- wilgenboom
+- xxllnc-dark
 - xxllnc
+- zuiddrecht-dark
+- zuiddrecht-emblem-grey
+- zuiddrecht-emblem
+- zuiddrecht
+- zuidwaard-dark
+- zuidwaard-emblem-grey
+- zuidwaard-emblem
+- zuidwaard
 
 ## Naming stability (public API)
 

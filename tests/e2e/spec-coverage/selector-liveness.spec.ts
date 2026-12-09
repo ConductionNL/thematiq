@@ -72,6 +72,11 @@ import {
 	requestToken,
 	setTokenSet,
 } from '../workflows/_helpers'
+import {
+	MAX_SUPPORTED_NC,
+	MIN_SUPPORTED_NC,
+	expiredOlderServerExcuses,
+} from './_supported-range'
 
 /**
  * A node that only exists once Nextcloud's Vue chrome has mounted.
@@ -110,6 +115,14 @@ const NAV_READY = '#app-navigation-vue .app-navigation-entry.active'
 
 /** The notifications bell — a third bundle again, and its own mount clock. */
 const BELL_READY = '#header .notifications-button__icon'
+
+/**
+ * The README editor above the Files list — the Text app's bundle, mounted a few
+ * seconds AFTER the list rows (measured on Nextcloud 34 with Text 8: absent when
+ * the rows are, present 4 s later). Without waiting for it the survey read the
+ * page before the editor existed and called the `#rich-workspace` rules dead.
+ */
+const RICH_WORKSPACE_READY = '#app-content-vue #rich-workspace .text-editor__main'
 
 /**
  * An EXPLICITLY EMPTY session, for the surfaces that must be anonymous.
@@ -187,6 +200,7 @@ const SURFACES: Array<Surface> = [
 		awaitAlso: [
 			{ selector: NAV_READY },
 			{ selector: BELL_READY, requiresApp: 'notifications' },
+			{ selector: RICH_WORKSPACE_READY, requiresApp: 'text' },
 		],
 	},
 	{ name: 'contacts', path: '/apps/contacts/' },
@@ -211,6 +225,13 @@ const SURFACES: Array<Surface> = [
  */
 const ALLOWED: Array<{ pattern: RegExp; reason: string }> = [
 	{
+		pattern: /^\.cn-dashboard-page /,
+		reason:
+			'A nextcloud-vue dashboard (CnDashboardPage) is drawn only by the Conduction apps built on it '
+			+ '(dossiq, launchpad and the like); none of the surveyed surfaces is one, and the CI fixture '
+			+ "installs none of them. The rule is live on those apps' dashboards.",
+	},
+	{
 		pattern: /^#app-navigation(?![-\w])/,
 		reason: 'Deliberate pre-NC34 fallback; NC34 renders #app-navigation-vue. Kept so the theme still applies on older servers.',
 	},
@@ -221,11 +242,6 @@ const ALLOWED: Array<{ pattern: RegExp; reason: string }> = [
 	{
 		pattern: /nav\.app-menu/,
 		reason: 'NC34 renders the app menu through a different structure; kept for older servers.',
-	},
-	{
-		pattern:
-			/\.header-appname|\.header-left|\.header-right|\.menutoggle|\.unified-search__button|\.header-start \.icon-vue/,
-		reason: 'Pre-Vue header classes retained as fallbacks for older Nextcloud releases.',
 	},
 	{
 		pattern: /^(button|input)\.(primary|secondary)\b/,
@@ -255,10 +271,6 @@ const ALLOWED: Array<{ pattern: RegExp; reason: string }> = [
 			+ 'admin pages and inside dialogs.',
 	},
 	{
-		pattern: /unified-search__input/,
-		reason: 'Pre-NC34 unified-search markup, retained as a fallback for older servers.',
-	},
-	{
 		pattern: /\.app-menu-entry__|\.app-menu-icon\b|\.unified-search-menu\b/,
 		reason:
 			'NC 32/33 header markup — the mirror image of the SINCE list below, and dead here for '
@@ -284,14 +296,26 @@ const ALLOWED: Array<{ pattern: RegExp; reason: string }> = [
 	{
 		pattern: /^\[data-admin-theming-setting-color-(picker|reset)\] \*$/,
 		reason:
-			'NC 32/33 colour-picker markup. Those releases render the admin colour fields as '
-			+ 'NcButtons carrying data-admin-theming-setting-color-picker / -color-reset. NC 34 '
-			+ 'rewrote Settings > Theming as a Vue 3 app with CSS-module classes '
-			+ '(_colorPickerField__button_<hash>) and no data attribute: MEASURED on run '
-			+ '35051300741, whose admin-theming DOM snapshot has neither attribute anywhere. '
-			+ 'The rule is still what keeps the picker label legible on the NC 32 floor. The NC 34 '
-			+ 'picker is not excluded by any rule yet; that gap is tracked separately rather than '
-			+ 'hidden here.',
+			'NC 32 colour-picker markup. That release renders the admin colour fields as '
+			+ 'NcButtons carrying data-admin-theming-setting-color-picker / -color-reset. The Vue 3 '
+			+ 'rewrite of Settings > Theming (in the server source from v33.0.0beta1, still so in '
+			+ '35.0.1) gives the picker only a CSS-module class (_colorPickerField__button_<hash>) '
+			+ 'and no data attribute: MEASURED on run 35051300741, whose admin-theming DOM snapshot '
+			+ 'has neither attribute anywhere. The rule is still what keeps the picker label legible '
+			+ 'on the NC 32 floor. Its NC 33+ counterpart is the [class*="_colorPickerField__button"] '
+			+ 'rule in SINCE below (thematiq#611).',
+	},
+	{
+		pattern: /^(\.button-vue)?\.button-vue--primary(?![\w-])/,
+		reason:
+			'The nc-vue 9 spelling of a primary button, kept next to the nc-vue 8 '
+			+ 'button-vue--vue-primary for Vue 3 pages. Every rule carries '
+			+ ':not(:where([class*="_colorPickerField__button"])) (thematiq#778), and on Nextcloud 35 '
+			+ 'the colour-picker buttons are the only button-vue--primary elements on any surveyed '
+			+ 'surface. MEASURED on run 37453545530: six button-vue--primary elements across all ten '
+			+ 'surfaces, all six _colorPickerField__button, while every other primary button renders '
+			+ 'as button-vue--vue-primary. The rules are what theme a Vue 3 primary button that is not '
+			+ 'a colour picker, which no surveyed page renders.',
 	},
 ]
 
@@ -302,12 +326,8 @@ function allowedReason(selector: string): string | null {
 	return null
 }
 
-/**
- * The newest Nextcloud this app declares support for (appinfo/info.xml
- * `<nextcloud min-version="32" max-version="34"/>`). It is the expiry date on
- * every SINCE entry below: once CI surveys this major, nothing may be deferred.
- */
-const MAX_SUPPORTED_NC = 34
+// MAX_SUPPORTED_NC and its mirror MIN_SUPPORTED_NC live in ./_supported-range,
+// pinned to appinfo/info.xml by tests/vitest/supportedRange.spec.ts.
 
 /**
  * A ONE-VERSION SURVEY CANNOT JUDGE A CROSS-VERSION STYLESHEET.
@@ -364,7 +384,27 @@ const MAX_SUPPORTED_NC = 34
  * STILL OPEN, and deliberately not smuggled in here: the table above also says
  * the La Suite header treatment does not reach NC 32 at all — its own change.
  */
+/*
+ * NOT SURVEYED HERE: css/show-menu-labels.css. The survey reads the lasuite
+ * element-overrides.css only, and that sheet loads only with the setting on.
+ * It carries the same two halves as this file (#895): the NC 32 `app-menu-entry*`
+ * rules that ALLOWED excuses above, and NC 33+ rules on `#header nav.app-menu
+ * .app-menu__current-app*` and on the popover's `.app-menu__popover
+ * .app-item__label`, a transient overlay. Neither NC 33+ selector fits the
+ * first SINCE pattern below, which expects `#header .app-menu__…` with nothing
+ * in between, so adding the sheet to this survey needs its own entries. Until
+ * then its liveness is proven by the last two tests of menu-labels.spec.ts,
+ * on the real header.
+ */
 const SINCE: Array<{ pattern: RegExp; since: number; reason: string }> = [
+	{
+		// Before the generic NC33+ header entry: the first match wins.
+		pattern: /^#header \.unified-search-input__field$/,
+		since: 35,
+		reason:
+			'NC35 header search markup (thematiq#932). NC 35 rewrote UnifiedSearchInput.vue around '
+			+ 'unified-search-input__field; NC 33/34 render __button and __icon instead.',
+	},
 	{
 		pattern:
 			/^#header \.(app-menu__waffle|app-menu__current-app|unified-search-input|header-start (\.button-vue__icon|svg))/,
@@ -372,6 +412,14 @@ const SINCE: Array<{ pattern: RegExp; since: number; reason: string }> = [
 		reason:
 			'NC33+ header markup (waffle / current-app / inline unified-search). NC32 renders '
 			+ 'app-menu-entry* + unified-search-menu instead, so these cannot match there.',
+	},
+	{
+		pattern: /^\[class\*=["']_colorPickerField__button["']\] \*$/,
+		since: 33,
+		reason:
+			'NC33+ colour-picker markup (thematiq#611). The Vue 3 Settings > Theming renders each '
+			+ 'colour field as a primary NcButton with the CSS-module class '
+			+ '_colorPickerField__button_<hash>; NC32 renders the data attribute in ALLOWED above.',
 	},
 ]
 
@@ -410,6 +458,15 @@ const REQUIRES_APP: Array<{ pattern: RegExp; appId: string; reason: string }> = 
 		reason:
 			'The bell is rendered by the notifications app, which lives in its own repository and is '
 			+ 'not part of the nextcloud/server checkout CI builds its instance from.',
+	},
+	{
+		pattern: /#rich-workspace\b/,
+		appId: 'text',
+		reason:
+			'The README editor above the Files list (#rich-workspace) is rendered by the Text app, '
+			+ 'which lives in its own repository like notifications: apps/files in the server source '
+			+ 'has no rich-workspace markup. MEASURED on run 37453545530: no surveyed surface '
+			+ 'requested anything under /apps/text/.',
 	},
 ]
 
@@ -1009,6 +1066,23 @@ test.describe('lasuite selector liveness', () => {
 				+ `(appinfo/info.xml max-version=${MAX_SUPPORTED_NC}), so nothing may be deferred to a newer `
 				+ `one. These selectors match nothing here and their SINCE entry has expired — delete the `
 				+ `entry and the CSS, or fix the selectors:\n  ${versionDeferred.join('\n  ')}`,
+		).toEqual([])
+
+		// THE MIRROR: an ALLOWED excuse that claims an OLDER server needs the
+		// selector expires once the survey runs on the oldest supported one.
+		// Eight such excuses outlived their evidence for months because nothing
+		// compared the surveyed major against MIN_SUPPORTED_NC (thematiq#270).
+		const expiredExcuses = expiredOlderServerExcuses(
+			dead,
+			allowedReason,
+			serverMajor,
+		)
+		expect(
+			expiredExcuses,
+			`Surveyed Nextcloud ${serverMajor} is the oldest version this app supports `
+				+ `(appinfo/info.xml min-version=${MIN_SUPPORTED_NC}), so nothing may be excused as a fallback `
+				+ `for an older one. These selectors match nothing here and their ALLOWED reason claims an `
+				+ `older server. Delete the CSS and the entry, or fix the selectors:\n  ${expiredExcuses.join('\n  ')}`,
 		).toEqual([])
 
 		const deferredSet = new Set(deferred)

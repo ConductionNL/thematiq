@@ -13,9 +13,9 @@ After installing Thematiq, navigate to:
 1. Click your **avatar** (top-right corner)
 2. Choose **Administration settings**
 3. Click **Appearance** in the left sidebar
-4. Scroll down until you see the **NL Design System Theme** section
+4. Scroll down until you see the **Thematiq** section
 
-![The NL Design System Theme section in Nextcloud admin settings, showing the Design token set dropdown, two checkboxes, and the preview area](../img/guide-nl-design-section.png)
+![The Thematiq section in Nextcloud admin settings, showing the Design token set dropdown, two checkboxes, and the preview area](../img/guide-nl-design-section.png)
 
 ## Step 1 — Pick your organisation
 
@@ -39,9 +39,9 @@ The **Preview** section shows sample buttons in your organisation's colours. Thi
 
 Two checkboxes let you adjust how Nextcloud looks:
 
-![Two checkboxes: Hide Nextcloud slogan/payoff on login page, and Show text labels in app menu](../img/admin-nl-design-panel.png)
+![Two checkboxes: Hide the Nextcloud slogan on the login page, and Show text labels in app menu](../img/admin-nl-design-panel.png)
 
-**Hide Nextcloud slogan/payoff on login page**
+**Hide the Nextcloud slogan on the login page**
 Removes the "a safe home for all your data" tagline from the login screen. Useful if you want a cleaner, more professional login page for your organisation.
 
 **Show text labels in app menu (hide icons)**

@@ -21,11 +21,13 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Service;
 
 use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\GroupThemingServiceInterface;
 use OCA\Thematiq\Service\Exception\GroupThemingValidationException;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IConfig;
 use OCP\IGroupManager;
+use OCP\IUser;
 use OCP\IUserSession;
 
 /**
@@ -56,7 +58,7 @@ use OCP\IUserSession;
  *
  * @spec openspec/specs/per-group-theming/spec.md
  */
-class GroupThemingService {
+class GroupThemingService implements GroupThemingServiceInterface {
 
 	/**
 	 * The appconfig key holding the ordered JSON mapping array.
@@ -120,7 +122,8 @@ class GroupThemingService {
 	 * An absent or malformed stored value reads as an empty mapping — never
 	 * an error — reproducing today's global-theming behavior exactly.
 	 *
-	 * @return array<int, array{group: string, tokenSet: string}> The ordered mapping.
+	 * @return array<int, array{group: string, tokenSet: string, delegated?: true, allowedTokenSets?: list<string>}>
+	 *                                                                                                               The ordered mapping.
 	 *
 	 * @spec openspec/specs/per-group-theming/spec.md
 	 */
@@ -134,17 +137,10 @@ class GroupThemingService {
 
 		$result = [];
 		foreach ($decoded as $entry) {
-			if (is_array($entry) === false) {
-				continue;
+			$read = $this->rules()->read(entry: $entry);
+			if ($read !== null) {
+				$result[] = $read;
 			}
-
-			$group = ($entry['group'] ?? null);
-			$tokenSet = ($entry['tokenSet'] ?? null);
-			if (is_string($group) === false || is_string($tokenSet) === false) {
-				continue;
-			}
-
-			$result[] = ['group' => $group, 'tokenSet' => $tokenSet];
 		}
 
 		return $result;
@@ -163,7 +159,8 @@ class GroupThemingService {
 	 *
 	 * @param array<int, mixed> $entries The desired ordered mapping (`{group, tokenSet}` each).
 	 *
-	 * @return array<int, array{group: string, tokenSet: string}> The persisted mapping.
+	 * @return array<int, array{group: string, tokenSet: string, delegated?: true, allowedTokenSets?: list<string>}>
+	 *                                                                                                               The persisted mapping.
 	 *
 	 * @throws GroupThemingValidationException When any entry fails validation.
 	 *
@@ -171,10 +168,10 @@ class GroupThemingService {
 	 */
 	public function setMapping(array $entries): array {
 		$clean = [];
-		$seenGroups = [];
+		$run = new GroupEntryRun(storedSetOf: $this->storedSetOf(...));
 
 		foreach ($entries as $entry) {
-			$clean[] = $this->validateEntry(entry: $entry, seenGroups: $seenGroups);
+			$clean[] = $this->rules()->validate(entry: $entry, run: $run);
 		}
 
 		// Nothing above persisted anything — only reached once every entry
@@ -186,68 +183,64 @@ class GroupThemingService {
 	}//end setMapping()
 
 	/**
-	 * Validate one raw mapping entry against the group/token-set/duplicate
-	 * rules, tracking groups already seen in this batch by reference so a
-	 * duplicate anywhere in the payload is caught.
+	 * Replace the stored entry of one group, validating that entry only.
 	 *
-	 * @param mixed $entry The raw entry (may be malformed).
-	 * @param array<string, bool> $seenGroups Groups already validated in this batch (mutated by reference).
+	 * The delegated choice of a subadmin goes through here rather than
+	 * through setMapping(): that validates every entry again, so one deleted
+	 * group or removed set anywhere in the mapping refused every delegated
+	 * save, and told a non-admin about groups that are not theirs. The other
+	 * entries are written back as they are stored.
 	 *
-	 * @return array{group: string, tokenSet: string} The cleaned entry.
+	 * @param array<string, mixed> $entry The group's new entry.
 	 *
-	 * @throws GroupThemingValidationException When the entry fails any validation rule.
+	 * @return array<string, mixed> The persisted entry.
+	 *
+	 * @throws GroupThemingValidationException When the entry fails validation or the group has no entry.
 	 *
 	 * @spec openspec/specs/per-group-theming/spec.md
 	 */
-	private function validateEntry(mixed $entry, array &$seenGroups): array {
-		$group = $this->extractField(entry: $entry, field: 'group');
-		$tokenSet = $this->extractField(entry: $entry, field: 'tokenSet');
+	public function replaceEntry(array $entry): array {
+		$clean = $this->rules()->validate(entry: $entry, run: new GroupEntryRun(storedSetOf: $this->storedSetOf(...)));
 
-		if (is_string($group) === false || $group === '') {
-			throw new GroupThemingValidationException(entry: $entry, reason: 'Missing or invalid group id.');
+		$mapping = $this->getMapping();
+		$index = array_search($clean['group'], array_column($mapping, 'group'), true);
+		if ($index === false) {
+			throw $this->rules()->unmapped(entry: $entry);
 		}
 
-		if (is_string($tokenSet) === false || $tokenSet === '') {
-			throw new GroupThemingValidationException(entry: $entry, reason: 'Missing or invalid token set id.');
-		}
+		$mapping[$index] = $clean;
+		$this->config->setAppValue(appName: Application::APP_ID, key: self::CONFIG_KEY, value: json_encode($mapping));
+		$this->bumpGeneration();
 
-		if (isset($seenGroups[$group]) === true) {
-			throw new GroupThemingValidationException(
-				entry: $entry,
-				reason: sprintf('Only one mapping entry is allowed per group ("%s" appears more than once).', $group)
-			);
-		}
-
-		if ($this->groupManager->groupExists($group) === false) {
-			throw new GroupThemingValidationException(entry: $entry, reason: sprintf('Group "%s" does not exist.', $group));
-		}
-
-		if ($this->tokenSetService->isValidTokenSet(tokenSetId: $tokenSet) === false) {
-			throw new GroupThemingValidationException(entry: $entry, reason: sprintf('Token set "%s" is not available.', $tokenSet));
-		}
-
-		$seenGroups[$group] = true;
-
-		return ['group' => $group, 'tokenSet' => $tokenSet];
-	}//end validateEntry()
+		return $clean;
+	}//end replaceEntry()
 
 	/**
-	 * Extract a string field from a raw, possibly malformed mapping entry.
+	 * The rules a mapping entry obeys, stored or submitted.
 	 *
-	 * @param mixed $entry The raw entry.
-	 * @param string $field The field name (`group` or `tokenSet`).
-	 *
-	 * @return mixed The field value, or null when the entry is not an array or lacks the field.
-	 *
-	 * @spec openspec/specs/per-group-theming/spec.md
+	 * @return GroupMappingRules The rules, over this service's group manager and token sets.
 	 */
-	private function extractField(mixed $entry, string $field): mixed {
-		if (is_array($entry) === false) {
-			return null;
+	private function rules(): GroupMappingRules {
+		return new GroupMappingRules(groups: $this->groupManager, tokenSets: $this->tokenSetService);
+	}//end rules()
+
+	/**
+	 * The set a group's stored entry names. A group that keeps its set is not
+	 * a new use of it, so the licence gate lets that entry through.
+	 *
+	 * @param string $group The group id.
+	 *
+	 * @return string|null The stored set id, or null when the group has no entry.
+	 */
+	private function storedSetOf(string $group): ?string {
+		foreach ($this->getMapping() as $stored) {
+			if ($stored['group'] === $group) {
+				return $stored['tokenSet'];
+			}
 		}
 
-		return ($entry[$field] ?? null);
-	}//end extractField()
+		return null;
+	}//end storedSetOf()
 
 	/**
 	 * List all Nextcloud groups for the admin UI's group picker.
@@ -280,13 +273,19 @@ class GroupThemingService {
 	 * broken group backend, cache, or malformed stored mapping must never
 	 * brick theming or escape into `Application::boot()`.
 	 *
+	 * On a page of a branded app the caller passes the app's set: it wins over
+	 * the group mapping, an admin preview still wins over it, and a sessionless
+	 * page ignores it (openspec/specs/per-app-theming/spec.md).
+	 *
+	 * @param string|null $appBrandSet The token set of the rendered app's brand, or null.
+	 *
 	 * @return string The resolved token set id.
 	 *
 	 * @spec openspec/specs/per-group-theming/spec.md
 	 */
-	public function resolveTokenSetForRequest(): string {
+	public function resolveTokenSetForRequest(?string $appBrandSet = null): string {
 		try {
-			return $this->resolveTokenSetForRequestUnsafe();
+			return $this->resolveTokenSetForRequestUnsafe(appBrandSet: $appBrandSet);
 		} catch (\Throwable $e) {
 			// Fail open: presentation, not security. A broken group backend,
 			// cache, or malformed mapping must not strip theming or crash
@@ -299,11 +298,13 @@ class GroupThemingService {
 	 * The un-guarded resolution pipeline; see {@see resolveTokenSetForRequest()}
 	 * for the fail-open wrapper.
 	 *
+	 * @param string|null $appBrandSet The token set of the rendered app's brand, or null.
+	 *
 	 * @return string The resolved token set id.
 	 *
 	 * @spec openspec/specs/per-group-theming/spec.md
 	 */
-	private function resolveTokenSetForRequestUnsafe(): string {
+	private function resolveTokenSetForRequestUnsafe(?string $appBrandSet): string {
 		// 1. Admin preview wins over group mapping for the previewing admin.
 		// No-op stub until change `theme-preview-workflow` lands (its
 		// ThemePreviewService does not exist in this codebase yet) — this is
@@ -321,6 +322,25 @@ class GroupThemingService {
 			return $this->getDefaultTokenSet();
 		}
 
+		// 2b. The rendered app's own brand wins over the group mapping, so a
+		// branded app looks the same for every group (per-app-theming spec).
+		if ($appBrandSet !== null) {
+			return $appBrandSet;
+		}
+
+		return $this->resolveForUser(user: $user);
+	}//end resolveTokenSetForRequestUnsafe()
+
+	/**
+	 * The set the mapping gives a logged-in user, cached per user and mapping generation.
+	 *
+	 * @param IUser $user The requesting user.
+	 *
+	 * @return string The resolved token set id.
+	 *
+	 * @spec openspec/specs/per-group-theming/spec.md
+	 */
+	private function resolveForUser($user): string {
 		// 3. Empty mapping fast path: no cache access, no group lookup —
 		// reproduces today's zero-lookup behavior exactly for non-adopters.
 		$mapping = $this->getMapping();
@@ -328,31 +348,48 @@ class GroupThemingService {
 			return $this->getDefaultTokenSet();
 		}
 
+		// Only the group match is cached, '' for none. The instance default
+		// is read on every request: it changes without bumping the mapping
+		// generation, and a cached default kept a user in no mapped group on
+		// the previous set until the TTL ran out.
 		$generation = $this->getGeneration();
 		$cacheKey = sprintf('resolve:%s:%d', $user->getUID(), $generation);
 
 		$cached = $this->cache->get(key: $cacheKey);
 		if (is_string($cached) === true) {
-			return $cached;
+			return $this->matchOrDefault(matched: $cached);
 		}
 
 		$userGroupIds = $this->groupManager->getUserGroupIds(user: $user);
-		$resolved = $this->matchFirstEntry(mapping: $mapping, userGroupIds: $userGroupIds);
-		if ($resolved === null) {
-			$resolved = $this->getDefaultTokenSet();
+		$matched = ($this->matchFirstEntry(mapping: $mapping, userGroupIds: $userGroupIds) ?? '');
+		$this->cache->set(key: $cacheKey, value: $matched, ttl: self::CACHE_TTL);
+
+		return $this->matchOrDefault(matched: $matched);
+	}//end resolveForUser()
+
+	/**
+	 * A group match, or the instance default when there is none ('').
+	 *
+	 * @param string $matched The matched token set id, '' for no match.
+	 *
+	 * @return string The token set id.
+	 *
+	 * @spec openspec/specs/per-group-theming/spec.md
+	 */
+	private function matchOrDefault(string $matched): string {
+		if ($matched === '') {
+			return $this->getDefaultTokenSet();
 		}
 
-		$this->cache->set(key: $cacheKey, value: $resolved, ttl: self::CACHE_TTL);
-
-		return $resolved;
-	}//end resolveTokenSetForRequestUnsafe()
+		return $matched;
+	}//end matchOrDefault()
 
 	/**
 	 * Find the first mapping entry (in stored/priority order) matching one
 	 * of the user's groups, skipping entries whose token set no longer
 	 * exists.
 	 *
-	 * @param array<int, array{group: string, tokenSet: string}> $mapping The ordered mapping.
+	 * @param array<int, array{group: string, tokenSet: string, delegated?: true, allowedTokenSets?: list<string>}> $mapping The mapping.
 	 * @param string[] $userGroupIds The requesting user's group ids.
 	 *
 	 * @return string|null The matched token set id, or null when nothing matches.

@@ -6,7 +6,9 @@ status: done
 
 ## Purpose
 Admins upload, validate, manage, and activate their own organization token sets ("eigen huisstijl"), in the app native `--nldesign-*` CSS format or the W3C Design Tokens JSON format. Backs GOVERNMENT-FEATURES F-04.
+
 ## Requirements
+
 ### Requirement: Upload Custom Token Set (CSS format)
 The admin settings panel MUST provide an upload control that accepts a CSS file containing `--nldesign-*` custom property declarations and stores it as a new token set with id `custom-{slug}`, where the slug is derived from the admin-supplied display name (`[a-z0-9-]`, max 64 chars).
 
@@ -142,26 +144,38 @@ v2025.10. The importer MUST implement the format's core semantics, not a lookali
   `$type` of the nearest ancestor group declaring one. Tokens whose resolved type is absent MUST
   be skipped with reason `missing-type` (never guessed from the value shape).
 - **Typed `$value` handling** for at least: `color` (legacy string literals `#rrggbb`/`rgb()`
-  AND the v2025.10 object form — sRGB-family color spaces serialized to hex; other color spaces
-  skipped with reason `unsupported-color-space`), `dimension` (`{value, unit}` object serialized
-  as `<value><unit>`; legacy string form accepted), `fontFamily` (string or array serialized as
-  a quoted CSS font stack), `fontWeight` (number, or v2025.10 weight keyword normalized to its
-  numeric value), and **composite `typography`** (each sub-property — `fontFamily`, `fontSize`,
-  `fontWeight`, `lineHeight` — mapped individually where a corresponding `--nldesign-*` target
-  exists, unmapped sub-properties counted as skipped).
+  AND the v2025.10 object form in every colour space the DTCG colour module lists; see the colour
+  rules below), `dimension` (`{value, unit}` object serialized as `<value><unit>`; legacy string
+  form accepted), `fontFamily` (string or array serialized as a quoted CSS font stack),
+  `fontWeight` (number, or v2025.10 weight keyword normalized to its numeric value), and
+  **composite `typography`** (each sub-property, `fontFamily`, `fontSize`, `fontWeight`,
+  `lineHeight`, mapped individually where a corresponding `--nldesign-*` target exists, unmapped
+  sub-properties counted as skipped).
+- **Colour objects**: a colour in `srgb` MUST use its `hex` when present, else its components. A
+  colour in `srgb-linear` MUST apply the sRGB transfer function to its components before scaling
+  to 0..255. A colour in any other colour space MUST be converted to sRGB with the CSS Color 4
+  conversions. A converted colour outside the sRGB gamut MUST use the document's `hex` when
+  present and be reported `adapted` with reason `out-of-gamut-hex-fallback`, else each channel
+  MUST be clipped to 0..1 and reported `adapted` with reason `out-of-gamut-clipped` and the
+  original value. An `alpha` below 1 MUST be kept as an 8-digit hex value `#rrggbbaa`. A colour
+  space the colour module does not list MUST be skipped with reason `unsupported-color-space`.
 - **`$extensions`** MUST be ignored without error and without affecting mapping
-  (passthrough-ignore). **`$deprecated`** (boolean `true` or string form) on an imported token
-  MUST surface a warning naming the token path (and the string message when given) while still
+  (passthrough-ignore), with one exception: a token whose
+  `$extensions["nl.conduction.thematiq"].cssVariable` names a custom property MUST be mapped to
+  that name before the suffix table is tried, and the document root's
+  `$extensions["nl.conduction.thematiq"].cssOnly` map MUST be read as declarations. Both still pass
+  the validator. **`$deprecated`** (boolean `true` or string form) on an imported token MUST
+  surface a warning naming the token path (and the string message when given) while still
   importing the value.
 - Recognized tokens MUST be mapped to `--nldesign-*` variables via the published mapping table;
   unmapped tokens MUST be skipped and counted with reason `unmapped-path`. The mapped result
   MUST pass through the same whitelist, serialization, and storage pipeline as CSS uploads
-  (`CustomTokenSetValidator`; atomic write to `css/tokens/custom-*.css`) — DTCG hardening
+  (`CustomTokenSetValidator`; atomic write to `css/tokens/custom-*.css`). DTCG hardening
   changes what the mapper understands, never where or how sets are stored.
 
 #### Scenario: DTCG color tokens map onto the nldesign vocabulary
 
-@e2e exclude mapping logic — PHPUnit on the mapper with DTCG fixtures
+@e2e exclude mapping logic, PHPUnit on the mapper with DTCG fixtures
 - GIVEN a `huisstijl.tokens.json` containing `{ "color": { "primary": { "$type": "color", "$value": "#154273" }, "on-primary": { "$type": "color", "$value": "#ffffff" } } }`
 - WHEN the admin uploads it with display name "Eigen huisstijl"
 - THEN `css/tokens/custom-eigen-huisstijl.css` MUST contain `--nldesign-color-primary: #154273` and `--nldesign-color-primary-text: #ffffff`
@@ -169,7 +183,7 @@ v2025.10. The importer MUST implement the format's core semantics, not a lookali
 
 #### Scenario: Group-level $type is inherited by descendant tokens
 
-@e2e exclude mapping logic — PHPUnit on the mapper
+@e2e exclude mapping logic, PHPUnit on the mapper
 - GIVEN a document `{ "color": { "$type": "color", "primary": { "$value": "#154273" } } }`
   where the token itself declares no `$type`
 - WHEN the document is imported
@@ -178,19 +192,60 @@ v2025.10. The importer MUST implement the format's core semantics, not a lookali
 
 #### Scenario: v2025.10 object color and dimension values serialize to CSS
 
-@e2e exclude mapping logic — PHPUnit on the mapper
+@e2e exclude mapping logic, PHPUnit on the mapper
 - GIVEN a `color.primary` token whose `$value` is the object form with an sRGB color space and
   hex fallback for `#154273`, and a `dimension.border-radius` token with
   `$value: { "value": 8, "unit": "px" }`
 - WHEN the document is imported
 - THEN the emitted declarations MUST be `--nldesign-color-primary: #154273` and
   `--nldesign-border-radius: 8px`
-- AND a color token in an unsupported color space MUST be skipped with reason
-  `unsupported-color-space` and its path listed
+- AND a color token in a colour space the DTCG colour module does not list MUST be skipped with
+  reason `unsupported-color-space` and its path listed
+
+#### Scenario: An oklch brand colour is converted to sRGB
+
+@e2e exclude mapping logic, PHPUnit on the mapper and ColorSpaceConverter
+- GIVEN an administrator on Settings > Administration > Theming
+- AND a `color.primary` token `{ "colorSpace": "oklch", "components": [0.5, 0.1, 250] }`
+- WHEN the administrator uploads the document
+- THEN `--nldesign-color-primary` MUST be `#32669a`, each channel within 1 of that value
+- AND the token MUST count as imported, not skipped
+
+#### Scenario: A display-p3 colour outside sRGB is clipped and reported
+
+@e2e exclude mapping logic, PHPUnit on the mapper
+- GIVEN a `color.primary` token `{ "colorSpace": "display-p3", "components": [1, 0, 0] }` with no `hex`
+- WHEN the document is imported
+- THEN `--nldesign-color-primary` MUST be `#ff0000`
+- AND the report MUST list the token as `adapted` with reason `out-of-gamut-clipped` and the original value
+
+#### Scenario: A linear sRGB grey keeps its lightness
+
+@e2e exclude mapping logic, PHPUnit on the mapper
+- GIVEN a `color.background` token `{ "colorSpace": "srgb-linear", "components": [0.5, 0.5, 0.5] }` with no `hex`
+- WHEN the document is imported
+- THEN `--nldesign-color-background` MUST be `#bcbcbc`
+- AND it MUST NOT be `#808080`
+
+#### Scenario: A translucent colour keeps its alpha
+
+@e2e exclude mapping logic, PHPUnit on the mapper
+- GIVEN a `color.primary-light` token `{ "colorSpace": "srgb", "components": [0.0824, 0.2588, 0.451], "alpha": 0.5 }`
+- WHEN the document is imported
+- THEN `--nldesign-color-primary-light` MUST be `#15427380`
+
+#### Scenario: The thematiq extension names the target
+
+@e2e exclude mapping logic, PHPUnit on the mapper
+- GIVEN a token at `nldesign.color.error` carrying
+  `"$extensions": { "nl.conduction.thematiq": { "cssVariable": "--nldesign-color-error" } }`
+- WHEN the document is imported
+- THEN `--nldesign-color-error` MUST receive the token's value
+- AND the token MUST NOT be skipped as `unmapped-path`
 
 #### Scenario: Composite typography token maps sub-values individually
 
-@e2e exclude mapping logic — PHPUnit on the mapper
+@e2e exclude mapping logic, PHPUnit on the mapper
 - GIVEN a `typography.font-family`-adjacent composite token of `$type: "typography"` whose
   `$value.fontFamily` is `["Fira Sans", "sans-serif"]`
 - WHEN the document is imported
@@ -200,7 +255,7 @@ v2025.10. The importer MUST implement the format's core semantics, not a lookali
 
 #### Scenario: Unmapped DTCG tokens degrade to skipped counts
 
-@e2e exclude mapping tolerance — PHPUnit on the mapper
+@e2e exclude mapping tolerance, PHPUnit on the mapper
 - GIVEN a DTCG file containing a recognized `color.primary` token and an unrecognized
   `shadow.elevation-1` token
 - WHEN the admin uploads it
@@ -209,7 +264,7 @@ v2025.10. The importer MUST implement the format's core semantics, not a lookali
 
 #### Scenario: Deprecated token imports with a surfaced warning
 
-@e2e exclude mapping logic — PHPUnit on the mapper
+@e2e exclude mapping logic, PHPUnit on the mapper
 - GIVEN a mapped token carrying `"$deprecated": "Use color.brand.primary instead"`
 - WHEN the document is imported
 - THEN the token MUST still be imported
@@ -218,7 +273,7 @@ v2025.10. The importer MUST implement the format's core semantics, not a lookali
 
 #### Scenario: Malformed JSON is rejected
 
-@e2e exclude parse guard — PHPUnit on the controller
+@e2e exclude parse guard, PHPUnit on the controller
 - GIVEN a `.json` upload that is not valid JSON
 - WHEN the admin uploads it
 - THEN the upload MUST be rejected with HTTP 422 and a localized parse error
@@ -235,7 +290,6 @@ The server MUST compute WCAG 2.1 relative-luminance contrast ratios for the fixe
 - AND the admin panel MUST display the warning with a localized explanation referencing WCAG 2.1 AA
 
 #### Scenario: Contrast warning resurfaces when applying the set
-@e2e exclude theme-config scenario; covered by themer integration, no standalone e2e
 - GIVEN a stored custom set with a persisted contrast warning
 - WHEN the admin selects it in the token set dropdown and the apply dialog opens
 - THEN the dialog MUST display the persisted contrast warning above the change list
@@ -393,3 +447,191 @@ covers recording and display.
 - THEN the manifest entry MUST NOT contain a `version` key
 - AND the list response MUST return `version: null` (or omit the field) for that set
 
+### Requirement: An Uploaded Set Is Selectable Without A Reload
+After a successful upload the admin panel MUST bring the token-set dropdown and its in-memory
+catalogue in line with the server's selectable list, so the new set can be chosen at once.
+
+#### Scenario: Option appears after upload
+- GIVEN the admin uploads a theme named "Midden-Delfland"
+- WHEN the upload response is `200`
+- THEN the client MUST re-read `GET /settings/tokensets`
+- AND the dropdown MUST gain `<option value="custom-midden-delfland">Midden-Delfland</option>` in
+  alphabetical position, carrying `data-design-system`
+- AND `tokenSetsData['custom-midden-delfland']` MUST hold the catalogue entry (name, theming,
+  warnings), so the apply and theming-sync dialogs can read it
+- AND the page MUST NOT reload
+
+#### Scenario: Upload does not select or apply
+- GIVEN the option was added
+- WHEN the upload flow completes
+- THEN the dropdown's selection MUST be unchanged and no apply dialog MUST open
+- AND the notification MUST tell the admin the set is in the dropdown and to select it to apply it
+- AND the dropdown MUST receive focus
+
+#### Scenario: Catalogue refresh fails
+- GIVEN `GET /settings/tokensets` fails after a successful upload
+- WHEN the client handles it
+- THEN the notification MUST fall back to asking for a reload, and the upload MUST still count as
+  stored
+
+### Requirement: A Deleted Set Leaves The Dropdown Without A Reload
+After a successful delete the admin panel MUST remove the set's option and catalogue entry, and MUST
+mirror the server's reset to `nextcloud` on the page when the deleted set was the one on it.
+
+#### Scenario: Deleting the active set
+- GIVEN `custom-openwoo` is the active set and is on the page
+- WHEN the admin confirms its deletion and the server answers `{status: "ok"}`
+- THEN its `<option>` and `tokenSetsData` entry MUST be removed
+- AND the page's stylesheet run MUST be swapped to `nextcloud`'s (empty)
+- AND the dropdown MUST show `nextcloud`
+- AND the page MUST NOT reload
+
+#### Scenario: Deleting an inactive set
+- GIVEN `custom-x` exists but is neither selected nor on the page
+- WHEN it is deleted
+- THEN only its option and entry MUST be removed; the page's stylesheets MUST be untouched
+
+### Requirement: Theme Sources Are Accepted, Not Only Token Sets
+The upload MUST accept the four input shapes defined by `token-set-converter` and MUST convert them
+to a token set before validation and storage. It MUST NOT require the admin to pre-bake
+`--nldesign-*` CSS.
+
+#### Scenario: A design system's built CSS becomes a selectable token set
+- GIVEN an admin picks a `design-tokens.css` whose declarations sit in a `.{prefix}-theme` block
+- AND enters the name "OpenWOO"
+- WHEN the upload is submitted
+- THEN the content MUST be converted before validation
+- AND the stored `css/tokens/custom-openwoo.css` MUST declare the required semantic tokens
+- AND the response MUST confirm the set was added and is selectable
+
+#### Scenario: A file whose content contradicts its extension is handled by content
+@e2e exclude Server-side detection by content: PHPUnit CustomTokenSetUploadWritesTest and TokenSetConverterServiceTest
+- GIVEN a file named `tokens.json` whose content is CSS
+- WHEN the upload is submitted
+- THEN the input MUST be detected as CSS from the content
+- AND the file name MUST be used only as a provenance hint
+
+### Requirement: Pasted Content Is A First-Class Input
+The "Custom token sets" section MUST offer a textarea beside the file picker, and
+`CustomTokenSetController::upload()` MUST accept a `content` parameter as an alternative to `file`,
+with an optional `sourceName` for the provenance block. Everything after reading the input MUST be
+identical for both paths.
+
+#### Scenario: Pasting the contents of a theme file creates the same set as uploading it
+- GIVEN an admin pastes the full text of a `design-tokens.css` into the textarea
+- AND enters a token set name
+- WHEN Convert is submitted
+- THEN the resulting stored CSS MUST be identical to uploading the same bytes as a file
+- AND the validator MUST have run on the emitted CSS
+
+#### Scenario: An empty paste and an empty file picker are the same error
+- GIVEN neither a file nor pasted content is supplied
+- WHEN the form is submitted
+- THEN the response MUST be a 400 naming that a file or pasted content is required
+- AND no set MUST be created
+
+#### Scenario: Pasted content over the size limit is refused
+@e2e exclude Size limit enforced server-side: PHPUnit CustomTokenSetControllerTest
+- GIVEN pasted content larger than `CustomTokenSetValidator::MAX_SIZE`
+- WHEN Convert is submitted
+- THEN the response MUST refuse it with the same 512 KB limit the file path enforces
+
+### Requirement: The Conversion Report Is Returned And Rendered
+The upload response MUST carry the conversion `report` and its `counts`, and the admin panel MUST
+render it grouped by reason using the existing diagnostics grouping, so an admin can see what a theme
+asked for that Nextcloud will not do.
+
+#### Scenario: The report groups skipped tokens by reason
+- GIVEN a converted theme that declared page width, font sizes and button paddings
+- WHEN the upload response is rendered
+- THEN the panel MUST show a grouped block per reason code
+- AND each group MUST show the human sentence for that code
+- AND the applied / adapted / skipped counts MUST be shown
+
+#### Scenario: The new set appears in the dropdown without a page reload
+- GIVEN a successful conversion
+- WHEN the response is handled
+- THEN the new set MUST be appended to the token-set dropdown client-side
+- AND selecting it MUST NOT require reloading the settings page
+
+### Requirement: Component-Prefix Tokens Are Accepted In Stored Sets
+`CustomTokenSetValidator` MUST accept `--utrecht-*`, `--ams-*` and `--denhaag-*` names beside
+`--nldesign-*` and `--{slug}-*`, because the converted file carries a component layer that
+`utrecht-bridge.css` and Conduction's own apps read. The value rules MUST NOT be relaxed.
+
+#### Scenario: A component-prefix declaration is stored
+@e2e exclude Validator rule: PHPUnit CustomTokenSetValidatorTest::testTheConvertersComponentPrefixesAreAccepted
+- GIVEN a converted set declaring `--utrecht-button-border-radius: 3px`
+- WHEN it is validated
+- THEN the declaration MUST be accepted and stored
+
+#### Scenario: The value gate is unchanged for the widened vocabulary
+@e2e exclude Validator rule: PHPUnit CustomTokenSetValidatorTest::testAComponentPrefixDoesNotLoosenTheValueGate
+- GIVEN a declaration `--utrecht-button-border-radius: 3px; background: url(x)`
+- WHEN it is validated
+- THEN it MUST be rejected by `isForbiddenValue()` exactly as a `--nldesign-*` declaration would be
+
+#### Scenario: An external url() never reaches the validator
+@e2e exclude Security path: PHPUnit TokenSetConverterServiceTest::testAnExternalUrlIsDroppedBeforeTheValidator
+- GIVEN a theme declaring a logo token pointing at a remote host
+- WHEN it is converted and validated
+- THEN the converter MUST have dropped the declaration with reason `external-url-blocked`
+- AND the stored file MUST contain no remote URL
+
+### Requirement: An admin SHALL be able to save edits as a new theme
+
+When an admin saves token edits while no token set is active (the admin works on Nextcloud's own
+theme), the system SHALL ask whether to save the edits as a new theme or to change the Nextcloud
+theme. Saving as a new theme SHALL store the edited tokens as a custom token set under the name
+the admin gives. The new set SHALL appear in the active token set list without a reload. Edited
+values that do not fit in a token set SHALL stay saved as overrides, and the system SHALL show the
+admin which values those are. Choosing to change the Nextcloud theme SHALL save the edits as
+overrides, as Save does today. An admin SHALL be able to switch the question off.
+
+Rows: `aut-save-as-new-theme` (thematiq matrix).
+
+#### Scenario: Edits become a new named theme
+@e2e exclude Covered by Vitest in tests/vitest/admin-token-editor.spec.js ("creates the theme as it is ... and selects it"); the upload and the dropdown are mocked at the fetch boundary.
+- **GIVEN** no token set is active and the admin changed two table tokens
+- **WHEN** the admin saves, enters "Zuiddrecht tabellen" and chooses "Bewaren als nieuw thema"
+- **THEN** a custom token set "Zuiddrecht tabellen" holds both tokens
+- **AND** it appears in the active token set list without a reload
+
+#### Scenario: Values that fit no token set stay as overrides
+@e2e exclude Covered by Vitest in tests/vitest/admin-token-editor.spec.js: the leftover is saved as an override of the new set and listed, or listed as not saved when that fails.
+- **GIVEN** an edit that a token set cannot hold
+- **WHEN** the admin saves the edits as a new theme
+- **THEN** that value stays saved as an override and the admin sees it listed
+
+#### Scenario: Changing the Nextcloud theme saves overrides
+@e2e exclude Covered by Vitest in tests/vitest/admin-token-editor.spec.js ("writes over the Nextcloud theme when asked to").
+- **WHEN** the admin chooses "Het Nextcloud-thema aanpassen"
+- **THEN** the edits are saved as overrides and no new token set is created
+
+#### Scenario: The question only comes on Nextcloud's own theme
+@e2e exclude Covered by Vitest in tests/vitest/admin-token-editor.spec.js ("saving on a token set" and "does not ask when told not to").
+- **GIVEN** a token set is active
+- **WHEN** the admin saves edits
+- **THEN** the system saves them without asking
+
+#### Scenario: A name already in use is refused
+@e2e exclude Covered by Vitest in tests/vitest/admin-token-editor.spec.js ("keeps the dialog open with the server refusal") and by the upload's 409 in PHPUnit.
+- **GIVEN** a custom token set named "Zuiddrecht tabellen" exists
+- **WHEN** the admin saves edits as a new theme with that name
+- **THEN** the system asks for another name and saves nothing
+
+### Requirement: A set keeps how it was made
+
+A stored custom set MUST keep its origin in its manifest entry: `{kind: "file", input}` for an upload or a multi-brand import, where `input` is the converter's input kind (`A` design tokens CSS, `B` W3C Design Tokens JSON, `C` Style Dictionary JSON, `D` NL Design CSS), `{kind: "colours"}` for the brand form and `{kind: "gallery"}` for a gallery install. A configuration bundle or a restored version MUST carry the origin over only in one of these shapes. The own sets table (the TqUploadSet board) MUST show it in a Made from column (File, Colours, Gallery) and on the line under the set's name: the declared version, when there is one, then "uploaded as <format>" or "made from colours". A set stored before the origin was kept shows no origin; nothing is invented, including no version for a set made from colours.
+
+@e2e exclude what the manifest stores is state behind the request; proven by tests/Unit/Service/CustomTokenSetsBundleSectionTest.php, tests/Unit/Service/NewCustomTokenSetTest.php and the store goldens; the table is measured by the TqUploadSet compdiff row.
+
+#### Scenario: An upload names its format
+- **GIVEN** an admin uploads a W3C Design Tokens JSON file that declares version 3
+- **WHEN** the own sets table lists it
+- **THEN** Made from reads File and the line under its name reads "v3, uploaded as W3C Design Tokens JSON"
+
+#### Scenario: A bundle cannot put text in the table
+- **GIVEN** a bundle whose set carries `origin: {kind: "<b>evil</b>"}`
+- **WHEN** the bundle is imported
+- **THEN** the set is stored without an origin

@@ -12,6 +12,9 @@
 import { expect, type Browser, type Page } from '@playwright/test'
 import * as path from 'path'
 
+import { confirmAdminPassword } from '../workflows/_helpers'
+import { markMenuTourSeen } from '../menu-tour'
+
 /**
  * The admin session saved by tests/e2e/global-setup.ts.
  *
@@ -52,6 +55,7 @@ export const NONADMIN_PASS =
  *                  somewhere that carries `OC.requestToken`
  */
 export async function ensureNonAdminUser(adminPage: Page): Promise<void> {
+	await confirmAdminPassword(adminPage)
 	const result = await adminPage.evaluate(
 		async ({ user, pass }) => {
 			const body = new URLSearchParams({ userid: user, password: pass })
@@ -115,6 +119,7 @@ export async function loginAs(
 				+ 'The fixture user is created by ensureNonAdminUser(); if that ran, check the password policy.',
 		)
 	}
+	await markMenuTourSeen(page)
 
 	return {
 		page,
@@ -138,6 +143,13 @@ export async function api(
 	path: string,
 	body?: unknown,
 ): Promise<{ status: number; json: any }> {
+	// `OC` arrives with the page's scripts: wait for it rather than read an
+	// undefined global from a page that is still loading.
+	await page.waitForFunction(
+		() => typeof (window as any).OC?.requestToken === 'string',
+		null,
+		{ timeout: 30_000 },
+	)
 	return page.evaluate(
 		async ({ method, path, body }) => {
 			const headers: Record<string, string> = {
@@ -161,7 +173,80 @@ export async function api(
 	)
 }
 
+/**
+ * The instance-wide active token set, as `{ tokenSet }`, read from the public
+ * capability: the supported read path since GET /settings/tokenset was removed
+ * for #664.
+ */
+export async function activeTokenSet(page: Page): Promise<{ tokenSet: string }> {
+	const res = await api(page, 'GET', '/ocs/v2.php/cloud/capabilities?format=json')
+	return { tokenSet: res.json?.ocs?.data?.capabilities?.nldesign?.tokenSet?.id }
+}
+
+/**
+ * Whether an administrator uploaded a logo on core's Theming page. Such a logo
+ * wins over a set's own (REQ-TPLAT-001), so a test of the set's logo in the
+ * header cannot hold on an instance that carries one. Core then serves its
+ * logo from the theming app's image route instead of core/img/logo.
+ */
+export async function coreLogoUploaded(page: Page): Promise<boolean> {
+	const res = await api(page, 'GET', '/ocs/v2.php/cloud/capabilities?format=json')
+	const logo = String(res.json?.ocs?.data?.capabilities?.theming?.logo ?? '')
+	return logo.includes('/apps/theming/image/logo')
+}
+
 /** Assert a fixture precondition loudly rather than letting it fail obscurely later. */
 export function requireFixture(value: unknown, what: string): void {
 	expect(value, `fixture precondition: ${what}`).toBeTruthy()
+}
+
+/** Every custom set an e2e spec creates gets an id with this prefix. */
+export const E2E_CUSTOM_SET_PREFIX = 'custom-e2e-'
+
+/**
+ * Delete every custom token set an e2e run left behind (#181).
+ *
+ * A spec that creates a set deletes it as its last step, so a test that dies
+ * earlier (a timeout, a 503) leaves the set on the instance, and the next run
+ * sees extra rows. Calling this before and after the specs that upload makes
+ * cleanup independent of how far a test got. It only touches ids starting with
+ * E2E_CUSTOM_SET_PREFIX, so an administrator's own sets are never removed.
+ *
+ * @param browser the worker's browser
+ * @return the ids that were deleted
+ */
+export async function removeE2eCustomSets(browser: Browser): Promise<string[]> {
+	const context = await adminContext(browser)
+	try {
+		const page = await context.newPage()
+		await page.goto('/settings/admin/theming', { waitUntil: 'domcontentloaded' })
+		return await page.evaluate(async (prefix) => {
+			const token = (window as any).OC.requestToken
+			const base = (window as any).OC.generateUrl(
+				'/apps/thematiq/settings/tokensets/custom',
+			)
+			const res = await fetch(base, { headers: { requesttoken: token } })
+			if (!res.ok) {
+				return []
+			}
+			const sets = ((await res.json()).sets ?? []) as Array<{ id?: string }>
+			const deleted: string[] = []
+			for (const set of sets) {
+				const id = String(set.id ?? '')
+				if (!id.startsWith(prefix)) {
+					continue
+				}
+				const del = await fetch(`${base}/${encodeURIComponent(id)}`, {
+					method: 'DELETE',
+					headers: { requesttoken: token },
+				})
+				if (del.ok) {
+					deleted.push(id)
+				}
+			}
+			return deleted
+		}, E2E_CUSTOM_SET_PREFIX)
+	} finally {
+		await context.close()
+	}
 }

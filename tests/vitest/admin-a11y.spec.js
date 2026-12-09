@@ -24,7 +24,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/admin-js-unit-test-coverage/tasks.md#task-1
+ * @spec openspec/specs/admin-js-test-coverage/spec.md
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -70,6 +70,8 @@ function buildDom(tokenSets, currentTokenSet) {
 		<div class="nldesign-preview" id="nldesign-preview"></div>
 		<div class="nldesign-app-theming" id="nldesign-app-theming">
 			<div id="nldesign-app-theming-list"></div>
+			<span id="nldesign-app-theming-count"></span>
+			<button type="button" id="nldesign-app-theming-more" aria-controls="nldesign-app-theming-list" hidden>Show more</button>
 			<button type="button" id="nldesign-app-theming-save">Save</button>
 			<span id="nldesign-app-theming-feedback"></span>
 		</div>
@@ -127,6 +129,12 @@ async function flush(rounds = 8) {
 /** (Re-)import js/admin.js as a fresh module instance, running its IIFE against the current DOM. */
 async function loadAdminScript() {
 	vi.resetModules()
+	// The page loads js/lib/appTheming.js and js/lib/themingPlan.js before
+	// admin.js; so does the fixture.
+	await import('../../js/lib/appTheming.js')
+	await import('../../js/lib/themingPlan.js')
+	await import('../../js/dialogs/admin-dialog.js?t=' + Math.random())
+	await import('../../js/dialogs/theming-update-dialog.js?t=' + Math.random())
 	await import('../../js/admin.js?t=' + Math.random())
 	// admin.js's fetch-driven init calls (initAppTheming, etc.) resolve
 	// asynchronously; flush them before assertions run.
@@ -196,18 +204,18 @@ describe('admin.js keyboard accessibility', () => {
 			return document.getElementById('nldesign-theming-dialog-overlay')
 		}
 
-		it('opens with dialog role, aria-modal, and focus on the first control', async () => {
+		it('opens as a modal dialog with its title, and focus on Cancel', async () => {
 			const overlay = await openThemingDialog()
 			expect(overlay).not.toBeNull()
 
-			const dialogEl = overlay.querySelector('.nldesign-dialog')
-			expect(dialogEl.getAttribute('role')).toBe('dialog')
-			expect(dialogEl.getAttribute('aria-modal')).toBe('true')
-			expect(dialogEl.getAttribute('aria-labelledby')).toBeTruthy()
-
-			// Cancel is the first focusable control in the dialog markup.
-			const cancelBtn = dialogEl.querySelector('.nldesign-dialog-cancel')
-			expect(document.activeElement).toBe(cancelBtn)
+			expect(overlay.tagName).toBe('DIALOG')
+			const title = document.getElementById(
+				overlay.getAttribute('aria-labelledby'),
+			)
+			expect(title.textContent).toContain('Update the Nextcloud theme')
+			expect(document.activeElement).toBe(
+				overlay.querySelector('.nldesign-dialog-cancel'),
+			)
 		})
 
 		it('closes on Escape and restores focus to the element that opened it', async () => {
@@ -233,75 +241,195 @@ describe('admin.js keyboard accessibility', () => {
 			).toBeNull()
 			expect(document.activeElement).toBe(previouslyFocused)
 		})
+	})
 
-		it('traps Tab focus within the dialog (wraps from last back to first)', async () => {
-			const overlay = await openThemingDialog()
-			const dialogEl = overlay.querySelector('.nldesign-dialog')
-			const buttons = dialogEl.querySelectorAll('button')
-			const first = buttons[0]
-			const last = buttons[buttons.length - 1]
+	describe('theme per app list', () => {
+		async function renderList(apps) {
+			buildDom(TOKEN_SETS, 'rijkshuisstijl')
+			installFetchRouter([['/settings/app-theming', { apps }]])
+			await loadAdminScript()
+		}
 
-			last.focus()
-			expect(document.activeElement).toBe(last)
+		it('names its search field and labels every app checkbox', async () => {
+			await renderList([{ id: 'files', name: 'Files', themed: true }])
+			const search = document.getElementById('nldesign-app-theming-search')
+			expect(search.getAttribute('aria-label')).toBe('Search apps')
+			const box = document.querySelector('input[data-app-id="files"]')
+			expect(document.querySelector('label[for="' + box.id + '"]').textContent).toBe('Files')
+		})
 
-			overlay.dispatchEvent(
-				new window.KeyboardEvent('keydown', {
-					key: 'Tab',
-					bubbles: true,
-					cancelable: true,
-				}),
+		it('keeps Show more out of the tab order until there are more apps than shown', async () => {
+			await renderList([{ id: 'files', name: 'Files', themed: true }])
+			expect(document.getElementById('nldesign-app-theming-more').hidden).toBe(true)
+		})
+
+		it('tells assistive technology whether Show more has expanded the list', async () => {
+			await renderList(
+				Array.from({ length: 18 }, (_, i) => ({ id: 'a' + i, name: 'App ' + String(i).padStart(2, '0'), themed: true })),
 			)
-
-			expect(document.activeElement).toBe(first)
+			const more = document.getElementById('nldesign-app-theming-more')
+			expect(more.hidden).toBe(false)
+			expect(more.getAttribute('aria-controls')).toBe('nldesign-app-theming-list')
+			expect(more.getAttribute('aria-expanded')).toBe('false')
+			more.click()
+			expect(more.getAttribute('aria-expanded')).toBe('true')
 		})
 	})
 
-	describe('app-theming dropdown', () => {
-		async function openDropdown() {
+	describe('apply token set dialog', () => {
+		// The dialog previews the checked values on <html>; a value left there by
+		// an earlier test would match the proposed one and no dialog would open.
+		beforeEach(() => {
+			document.documentElement.removeAttribute('style')
+		})
+
+		async function openApplyDialog(beforeTrigger) {
 			buildDom(TOKEN_SETS, 'rijkshuisstijl')
 			installFetchRouter([
+				// One token differs from what the page shows, so the switch
+				// asks which values to apply.
 				[
-					'/settings/app-theming',
-					{ apps: [{ id: 'files', name: 'Files', themed: true }] },
+					'tokenset-preview',
+					{ resolved: { '--nldesign-color-text': '#123456' } },
+				],
+				['/settings/overrides', { overrides: {} }],
+				[
+					'/settings/theming',
+					{
+						primary_color: '#0000ff',
+						background_color: '#ffff00',
+						has_custom_logo: false,
+						has_custom_background: false,
+					},
 				],
 			])
-
 			await loadAdminScript()
 
-			const trigger = document.querySelector('.nldesign-app-dropdown-trigger')
-			expect(trigger).not.toBeNull()
-			trigger.click()
+			const select = document.getElementById('nldesign-token-set-select')
+			if (typeof beforeTrigger === 'function') {
+				beforeTrigger(select)
+			}
+			select.value = 'gemeente-demo'
+			select.dispatchEvent(new window.Event('change', { bubbles: true }))
+			await flush()
 
 			return {
-				trigger,
-				dropdown: document.querySelector('.nldesign-app-dropdown'),
+				select,
+				overlay: document.getElementById('nldesign-apply-dialog-overlay'),
 			}
 		}
 
-		it('opens with aria-expanded=true and moves focus to the search field', async () => {
-			const { trigger, dropdown } = await openDropdown()
+		it('opens as a modal dialog with its title, and focus inside it', async () => {
+			const { overlay } = await openApplyDialog()
+			expect(overlay).not.toBeNull()
 
-			expect(trigger.getAttribute('aria-expanded')).toBe('true')
-			expect(dropdown.classList.contains('open')).toBe(true)
-			expect(document.activeElement).toBe(
-				dropdown.querySelector('input[type="search"]'),
+			expect(overlay.tagName).toBe('DIALOG')
+			const title = document.getElementById(
+				overlay.getAttribute('aria-labelledby'),
 			)
+			expect(title.textContent).toContain('Apply token set')
+			expect(overlay.contains(document.activeElement)).toBe(true)
 		})
 
-		it('closes on Escape, sets aria-expanded=false, and returns focus to the trigger', async () => {
-			const { trigger, dropdown } = await openDropdown()
-			expect(dropdown.classList.contains('open')).toBe(true)
+		it('closes on Escape the way Cancel does: the old set comes back and focus returns', async () => {
+			const { select, overlay } = await openApplyDialog((el) => el.focus())
+			expect(overlay).not.toBeNull()
 
-			dropdown.dispatchEvent(
+			overlay.dispatchEvent(
 				new window.KeyboardEvent('keydown', {
 					key: 'Escape',
 					bubbles: true,
 				}),
 			)
 
-			expect(dropdown.classList.contains('open')).toBe(false)
-			expect(trigger.getAttribute('aria-expanded')).toBe('false')
-			expect(document.activeElement).toBe(trigger)
+			expect(
+				document.getElementById('nldesign-apply-dialog-overlay'),
+			).toBeNull()
+			expect(select.value).toBe('rijkshuisstijl')
+			expect(
+				document.documentElement.style.getPropertyValue(
+					'--nldesign-color-text',
+				),
+			).toBe('')
+			expect(document.activeElement).toBe(select)
+		})
+
+		it('counts the chosen values as boxes are ticked and Select none is pressed', async () => {
+			const { overlay } = await openApplyDialog()
+			const count = overlay.querySelector('.thematiq-admin-dialog__count')
+			const checks = [...overlay.querySelectorAll('.nldesign-apply-check')]
+			expect(count.textContent).toBe(
+				checks.length + ' of ' + checks.length + ' chosen',
+			)
+			overlay.querySelector('#nldesign-apply-deselect-all').click()
+			expect(count.textContent).toBe('0 of ' + checks.length + ' chosen')
+		})
+
+		it('reaches Select all, Select none and every checkbox, each with a name', async () => {
+			const { overlay } = await openApplyDialog()
+			expect(overlay.querySelector('#nldesign-apply-select-all').tagName).toBe(
+				'BUTTON',
+			)
+			expect(
+				overlay.querySelector('#nldesign-apply-deselect-all').tagName,
+			).toBe('BUTTON')
+			const checks = [...overlay.querySelectorAll('.nldesign-apply-check')]
+			expect(checks.length).toBeGreaterThan(0)
+			checks.forEach((check) =>
+				expect(check.getAttribute('aria-label')).toMatch(/^Take over --/),
+			)
+		})
+	})
+
+	describe('preview view switch', () => {
+		async function renderSwitch() {
+			buildDom(TOKEN_SETS, 'rijkshuisstijl')
+			document.getElementById('nldesign-preview').innerHTML = `
+				<div class="nldesign-preview-switch" role="tablist" aria-label="Preview view">
+					<button type="button" class="nldesign-preview-switch-btn active" data-view="app" aria-selected="true">App</button>
+					<button type="button" class="nldesign-preview-switch-btn" data-view="login" aria-selected="false">Login</button>
+				</div>
+				<div class="nldesign-preview-stage" data-view="app"></div>
+				<div class="nldesign-preview-stage" data-view="login" hidden></div>
+			`
+			installFetchRouter([])
+			await loadAdminScript()
+			return Array.from(
+				document.querySelectorAll('.nldesign-preview-switch-btn'),
+			)
+		}
+
+		it('gives each view button the tab role, with only the selected one in the tab order', async () => {
+			const [app, login] = await renderSwitch()
+			expect(app.getAttribute('role')).toBe('tab')
+			expect(login.getAttribute('role')).toBe('tab')
+			expect(app.tabIndex).toBe(0)
+			expect(login.tabIndex).toBe(-1)
+		})
+
+		it('moves to the next view with the right arrow and shows its stage', async () => {
+			const [app, login] = await renderSwitch()
+			app.focus()
+			app.dispatchEvent(
+				new window.KeyboardEvent('keydown', {
+					key: 'ArrowRight',
+					bubbles: true,
+					cancelable: true,
+				}),
+			)
+
+			expect(document.activeElement).toBe(login)
+			expect(login.getAttribute('aria-selected')).toBe('true')
+			expect(app.getAttribute('aria-selected')).toBe('false')
+			expect(login.tabIndex).toBe(0)
+			expect(
+				document.querySelector('.nldesign-preview-stage[data-view="login"]')
+					.hidden,
+			).toBe(false)
+			expect(
+				document.querySelector('.nldesign-preview-stage[data-view="app"]')
+					.hidden,
+			).toBe(true)
 		})
 	})
 
@@ -320,7 +448,7 @@ describe('admin.js keyboard accessibility', () => {
 							'--nldesign-color-primary': {
 								tab: 'login',
 								type: 'color',
-								label: 'Primary colour',
+								label: 'Primary color',
 							},
 						},
 						tabs: { login: 'Login' },
@@ -334,7 +462,7 @@ describe('admin.js keyboard accessibility', () => {
 			const resetBtn = document.querySelector('.nldesign-reset-btn')
 			expect(resetBtn).not.toBeNull()
 			expect(resetBtn.getAttribute('aria-label')).toBe(
-				'Reset Primary colour to default',
+				'Reset Primary color to default',
 			)
 		})
 	})

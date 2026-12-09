@@ -1,0 +1,15 @@
+/**
+ * Workplace bar logo: none
+ * (openspec/specs/workplace-header-brand/spec.md).
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * Loaded after css/header-workplace.css, only while a workplace header is on
+ * and `workplace_bar_logo` resolves to `none`. The brand block keeps the
+ * organisation and the app's name and draws no logo.
+ */
+body:not(#body-login) #header .thematiq-brand__emblem,
+body:not(#body-login) #header .cn-brand-bar__emblem {
+	display: none !important;
+}

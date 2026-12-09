@@ -31,6 +31,8 @@ class CssParserServiceTest extends TestCase {
 
 	/**
 	 * Set up the parser.
+	 *
+	 * @return void
 	 */
 	protected function setUp(): void {
 		parent::setUp();
@@ -39,6 +41,8 @@ class CssParserServiceTest extends TestCase {
 
 	/**
 	 * A present dark block yields its declarations.
+	 *
+	 * @return void
 	 */
 	public function testDarkBlockPresent(): void {
 		$css = ":root {\n\t--nldesign-color-primary: #154273;\n}\n\n"
@@ -52,26 +56,30 @@ class CssParserServiceTest extends TestCase {
 		$result = $this->parser->parseDarkBlock(css: $css);
 
 		$this->assertSame(
-			[
+			expected: [
 				'--nldesign-color-primary' => '#4844AD',
 				'--nldesign-color-background' => '#171717',
 			],
-			$result
+			actual: $result
 		);
 	}//end testDarkBlockPresent()
 
 	/**
 	 * A token set with no dark block returns an empty map — never throws.
+	 *
+	 * @return void
 	 */
 	public function testDarkBlockAbsent(): void {
 		$css = ":root {\n\t--nldesign-color-primary: #154273;\n}";
 
-		$this->assertSame([], $this->parser->parseDarkBlock(css: $css));
+		$this->assertSame(expected: [], actual: $this->parser->parseDarkBlock(css: $css));
 	}//end testDarkBlockAbsent()
 
 	/**
 	 * Unrelated brace blocks elsewhere in the file (a light `:root {}` block,
 	 * another `@media` rule) do not confuse extraction of the dark block.
+	 *
+	 * @return void
 	 */
 	public function testDarkBlockWithNestedBracesElsewhereInFile(): void {
 		$css = ":root {\n\t--nldesign-color-primary: #154273;\n}\n\n"
@@ -84,22 +92,130 @@ class CssParserServiceTest extends TestCase {
 
 		$result = $this->parser->parseDarkBlock(css: $css);
 
-		$this->assertSame(['--nldesign-color-primary' => '#4844AD'], $result);
+		$this->assertSame(expected: ['--nldesign-color-primary' => '#4844AD'], actual: $result);
 	}//end testDarkBlockWithNestedBracesElsewhereInFile()
 
 	/**
 	 * Malformed CSS (unclosed dark block) degrades to an empty map, never an exception.
+	 *
+	 * @return void
 	 */
 	public function testMalformedDarkBlockDegradesToEmpty(): void {
 		$css = "@media (prefers-color-scheme: dark) {\n\t:root {\n\t\t--nldesign-color-primary: #4844AD;";
 
-		$this->assertSame([], $this->parser->parseDarkBlock(css: $css));
+		$this->assertSame(expected: [], actual: $this->parser->parseDarkBlock(css: $css));
 	}//end testMalformedDarkBlockDegradesToEmpty()
 
 	/**
 	 * Empty input degrades to an empty map.
+	 *
+	 * @return void
 	 */
 	public function testEmptyInputDegradesToEmpty(): void {
-		$this->assertSame([], $this->parser->parseDarkBlock(css: ''));
+		$this->assertSame(expected: [], actual: $this->parser->parseDarkBlock(css: ''));
 	}//end testEmptyInputDegradesToEmpty()
+
+	/**
+	 * A comment inside `:root` that holds braces does not end the block early. defaults.css
+	 * carries `{normal,bold}` in a comment at line 156, which cut every token after it.
+	 *
+	 * @return void
+	 */
+	public function testBracesInACommentDoNotEndTheRootBlock(): void {
+		$css = ":root {\n\t--a: 1;\n\t/* the {normal,bold} weights */\n\t--b: 2;\n}\n";
+
+		$this->assertSame(expected: ['--a' => '1', '--b' => '2'], actual: $this->parser->parseRootBlock(css: $css));
+	}//end testBracesInACommentDoNotEndTheRootBlock()
+
+	/**
+	 * The real defaults layer is read whole: its last `:root` tokens are present.
+	 *
+	 * @return void
+	 */
+	public function testDefaultsLayerIsReadWhole(): void {
+		$root = $this->parser->parseRootBlock(css: (string)file_get_contents(\dirname(__DIR__, 3) . '/css/systems/nldesign/defaults.css'));
+
+		$this->assertSame(expected: '0', actual: ($root['--nldesign-border-radius'] ?? null));
+		$this->assertSame(expected: '4px', actual: ($root['--nldesign-border-radius-large'] ?? null));
+	}//end testDefaultsLayerIsReadWhole()
+
+	/**
+	 * A literal value is returned unchanged, and `unresolved` stays null.
+	 *
+	 * @return void
+	 */
+	public function testALiteralResolvesToItself(): void {
+		$this->assertSame(
+			expected: ['value' => '#21468B', 'unresolved' => null],
+			actual: $this->parser->resolveVarChain(value: ' #21468B ', declarations: [])
+		);
+		$this->assertSame(
+			expected: ['value' => 'rgba(0, 0, 0, .5)', 'unresolved' => null],
+			actual: $this->parser->resolveVarChain(value: 'rgba(0, 0, 0, .5)', declarations: [])
+		);
+	}//end testALiteralResolvesToItself()
+
+	/**
+	 * A `var()` chain is followed to its literal, two hops deep — the longest
+	 * chain any shipped set has (conduction-new's
+	 * `--nldesign-color-primary` -> `--conduction-color-brand-primary` ->
+	 * `--c-blue-cobalt`).
+	 *
+	 * @return void
+	 */
+	public function testAVarChainIsFollowedToItsLiteral(): void {
+		$declarations = [
+			'--nldesign-color-primary' => 'var(--conduction-color-brand-primary)',
+			'--conduction-color-brand-primary' => 'var(--c-blue-cobalt)',
+			'--c-blue-cobalt' => '#21468B',
+		];
+
+		$this->assertSame(
+			expected: ['value' => '#21468B', 'unresolved' => null],
+			actual: $this->parser->resolveVarChain(
+				value: $declarations['--nldesign-color-primary'],
+				declarations: $declarations
+			)
+		);
+	}//end testAVarChainIsFollowedToItsLiteral()
+
+	/**
+	 * A fallback is taken only when the referenced token is absent, which is
+	 * what a browser does — the declared value wins over the fallback.
+	 *
+	 * @return void
+	 */
+	public function testAFallbackIsTakenOnlyWhenTheTokenIsAbsent(): void {
+		$this->assertSame(
+			expected: ['value' => '#fff', 'unresolved' => null],
+			actual: $this->parser->resolveVarChain(value: 'var(--missing, #fff)', declarations: [])
+		);
+		$this->assertSame(
+			expected: ['value' => '#000000', 'unresolved' => null],
+			actual: $this->parser->resolveVarChain(
+				value: 'var(--present, #fff)',
+				declarations: ['--present' => '#000000']
+			)
+		);
+	}//end testAFallbackIsTakenOnlyWhenTheTokenIsAbsent()
+
+	/**
+	 * A reference nothing declares, and a cycle, are reported unresolved
+	 * rather than guessed — the caller must be able to tell "not a colour"
+	 * from a colour.
+	 *
+	 * @return void
+	 */
+	public function testAnUnresolvableChainIsReportedNotGuessed(): void {
+		$this->assertSame(
+			expected: ['value' => null, 'unresolved' => '--nowhere'],
+			actual: $this->parser->resolveVarChain(value: 'var(--nowhere)', declarations: [])
+		);
+
+		$cycle = ['--a' => 'var(--b)', '--b' => 'var(--a)'];
+		$result = $this->parser->resolveVarChain(value: $cycle['--a'], declarations: $cycle);
+
+		$this->assertNull(actual: $result['value'], message: 'A cycle must not resolve to a value.');
+		$this->assertNotNull(actual: $result['unresolved'], message: 'A cycle must name the token it stopped on.');
+	}//end testAnUnresolvableChainIsReportedNotGuessed()
 }//end class

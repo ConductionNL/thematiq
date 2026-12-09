@@ -4,7 +4,243 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+### Upgrade notes: house styles of other organisations
+
+44 shipped token sets copy the house style of a real organisation, and their licence allows use
+only by that organisation, or with its permission. From this version these sets are off until an
+administrator confirms, per set, that your organisation is that owner or has its permission. The
+list is in `docs/reference/token-set-licences.md`.
+
+- **Nothing changes for your users on upgrade.** A set you already applied stays applied: for the
+  whole instance, for a group, as an app's brand, or in a running planned switch.
+- **The upgrade log names each such set.** The admin settings show a notice under the token set
+  dropdown, with the confirm action.
+- **Until you confirm, the set cannot be applied anywhere new.** That covers another group, a
+  preview, a planned switch, an app's brand, an imported configuration bundle and
+  `occ thematiq:theme:set`. The server answers 403.
+- **Your name and the time go into the audit log** when you confirm.
+
+### Added
+- **La Frankendesk wears its boards.** The `frankendesk` set now draws Nextcloud as the La
+  Frankendesk boards: the light workplace on a grey ground with flat white cards, a 264px
+  navigation without a rail, and a login card of 440px with a dashed violet seam. Single sign-on
+  comes first ("Sign in with your account", "Via Keycloak"), then the password form with an
+  outlined button, and the parts of the workplace sit under the card. Dark mode follows the
+  SignInDark board.
+- **The hairline top bar.** **Top bar style** has a third choice, **Hairline**: a white 64px bar
+  with a 1px line, the logo with its wordmark, the search as a button and a quiet app grid button.
+- **The login card speaks one language.** "Password", "Remember me" and "Log in with a device" now
+  follow the language of the rest of the card, for every set with the light workplace.
+- **Gemeente Baarn.** The `baarn` token set is Conduction's reading of baarn.nl for Gemeente
+  Baarn's own use (the municipality publishes no NL Design System package): blue `#1A7ABF` for
+  actions, links and light headings, the gold of the arms `#E0AD10` as the accent with ink on it,
+  square corners like the site (0 everywhere, pills stay round), the site's crimson `#9A002A` for errors
+  and Calibri. A light workplace with a gold and blue stripe on the top bar's edge, the site's grey
+  band `#F4F4F4` as the workspace, the soft selected entry on a pale gold wash, blue table headers
+  and a generated dark variant. Restricted, no logo shipped. Carlito (SIL OFL), the
+  metric-compatible stand-in for Calibri, is now self-hosted; the set names it after Calibri.
+- **Conduction 2026, redesigned.** The `conduction-new` set now follows conduction.nl and the
+  brand kit: cobalt primary, cobalt-tinted neutrals, a white header over a thin rule, Figtree,
+  the Conduction logo and a designed dark mode. All text and control pairs meet AA.
+- **Paste a theme instead of uploading a file.** The Custom token sets panel has a paste box
+  beside the file picker. Paste a `design-tokens.css`, a W3C Design Tokens JSON or a Style
+  Dictionary `tokens.json`, convert it, and the result lists the counts and every token that was
+  not taken over as-is, grouped under the reason in the mapping table's own words.
+- **`npm run convert:theme` and `npm run convert:theme:check`.** The first runs the converter
+  from the command line; with `--write` it also writes the set's `<slug>.report.json` and
+  regenerates only that set's dark variant. The second converts the parity fixtures under
+  `tests/Unit/fixtures/converter/` and fails when the output moved without the fixtures.
+- **Five more playground rows.** You can now set the typed text of a text input, the primary
+  button's border, the navigation column's background and the initials of an avatar without a
+  picture. The textarea's text row now reaches the textarea. The navigation row leaves
+  Nextcloud's main background alone, so dark mode keeps working.
+
+- **Zuiddrecht's website measures and type.** The site's columns (1328px page with a 24px gutter,
+  1280px header row and opening band), 17px running text, a 21px lead (Contentpagina; it was 18),
+  semibold buttons (`--nldesign-website-button-font-weight`, read by the public bridge's four
+  button weights, 700 for every other set), the site's own grey `#4A4A4A` (8.86:1 on white) beside
+  the workplace's `#5E6168`, and a light blue ground for a missing picture (`#D9E3EF`).
+
+### Fixed
+- **The navigation background row paints the navigation.** A stored value showed nowhere, in
+  Files or in the playground, because a later rule forced the column back to the main
+  background. Unset, the column is the main background as before, so dark mode is unchanged.
+- **The playground follows "Let the primary color drive every component".** Switching it while a
+  component was open left that component's colour rows editable, or unlocked them.
+- **The playground's avatar takes the initials row**, and the 32 to 35 version switch above a
+  component no longer takes that component's colours.
+- **No stray text above "Let the primary color drive every component".** A note meant for
+  developers showed on the admin page.
+- **A theme converts to the same token set on the server and in the command line.** The PHP
+  service and `js/lib/tokenConverter.js` had drifted; `TokenSetConverterParityTest` now holds them
+  byte-equal. Style Dictionary aliases are resolved instead of written out as `{a.b.c}`, numeric
+  palette steps (`500`) survive on the server, the contrast guard measures the primary against the
+  text colour the theme declares, and re-converting a set keeps every app token it names
+  (`--nldesign-color-background` was moved to the brand palette).
+- **The hero search label and photo corner of the school sets count as read.** Only the portal
+  reads them, so the vocabulary test called them unread; they now have a role in
+  `css/public-bridge.css`.
+- **The school sets' dark variants carry their notice colours.**
+- **The blue mark under the menu item on screen is back on the Zuiddrecht site.** #1105 removed
+  `--nldesign-website-nav-current-in-line` and `--nldesign-website-nav-current-color` as unread,
+  because only the portal read them. Every `--nldesign-*` name the portal reads now has a role in
+  `css/public-bridge.css`, and `tests/vitest/portalReaders.spec.js` checks a measured list of them,
+  so the vocabulary test no longer calls such a name unread.
+
+- **The workplace top bar, as an option.** A seventh layout option, `header_style` (`default` or
+  `workplace`), draws the DqKop board's bar with the light layout: no logo and no app name, the
+  search beside the app grid button, an outline bell with a red dot, a divider, and your initials,
+  name and profile role. The name and role reach the bar through initial state and the small
+  script `js/header-user.js`; without it the bar keeps Nextcloud's avatar. Zuiddrecht names it,
+  and puts its brand stripe on the login card only (`brand_stripe_placement: login`). Every other
+  set keeps Nextcloud's bar. The option travels in the configuration bundle.
+- **Zuiddrecht's navigation, measured on the boards (DqZijbalk, AppZijbalk).** The column runs
+  along the window's left edge with a hairline, 20px by 14px of padding and 20px between its
+  blocks: the brand block (a 19px name over a 13px grey line), the 42px primary button, 12px grey
+  captions, 42px entries with a 20px icon and a 15px label, a grey wash under the pointer, red
+  count circles with white 12px figures, the day-close card on the workspace grey at the foot, and
+  40px footer entries with the settings foldout drawn as one of them. Nextcloud's cards take the
+  boards' 12px radius.
+- **The light workplace login fields, as the board draws them.** The label sits above the field,
+  the field is 44px with a 1px edge in the darker border colour (3:1 on white), and the login
+  button is 46px.
+
+### Fixed
+- **The light layout's page no longer runs past the window.** Nextcloud works out the page height
+  once, from its own 50px bar; with the 68px bar the page ended 18px below the window.
+- **The soft selected entry has no leading bar.** Nextcloud 34 draws a 3px bar on the selected
+  entry's edge; the soft style is the wash and the bold label only.
+
+- **Four more layout options, each with a per-theme default.** Where the brand stripe is drawn
+  (`brand_stripe_placement`: both places, the top bar only or the login card only), the
+  navigation width (`navigation_width`, 200 to 480 pixels), the selected navigation entry's style
+  (`navigation_active_style`: Nextcloud's or a soft tint of the accent with a bold label) and the
+  login watermark (`login_watermark`). Each follows the active token set's `layout` block until an
+  administrator chooses, and a set that names none keeps what it had. Zuiddrecht names a 264px
+  navigation and the soft entry. All six layout choices now travel in the configuration bundle
+  (`config.layoutOptions`, bundle version 4), which the first Zuiddrecht change left out.
+- **Zuiddrecht wears the workplace boards.** `css/token-overrides/zuiddrecht.css` now carries the
+  measures of the approved workplace boards (DqTokens, DqZijbalk, DqDashboard, DqZaken, DqZaak) on
+  the Conduction library's own class names, for this set only: a 264px navigation
+  (`--nldesign-nc-navigation-width`), small grey capital captions, a flat soft-red selected entry with
+  a bold label, 28px page titles and a 32px greeting, 18px card titles, the attention card's 13px red
+  kicker over a 20px title, 34px counters over grey labels, 38px pill views with the chosen one in ink,
+  and a quiet 14px table. Every colour goes through a token, so the dark variant follows on its own.
+- **The light workplace draws the standard apps as cards.** While the workplace layout is `light`,
+  `css/workplace-layout.css` draws the dashboard's panels, the Files list, the settings sections and
+  the thematiq panel as cards on the surface (the container radius, a hairline, the cards' shadow
+  colour), with the card title size on the dashboard, a quiet 14px header row on the Files list, and
+  a 44px token set select in the theme picker. No colour literal.
+- **The light workplace draws the login page and the top bar.** While the workplace layout is
+  `light`, `css/workplace-layout.css` now draws Nextcloud's own pages the way the Zuiddrecht boards
+  draw them: the logo above the login card, 56px high, the card 420px wide with a hairline, the
+  container radius, the cards' shadow colour and a 24px title, 44px controls with a 1px edge, a
+  muted footer line without a plate; a 68px top bar with a 40px app grid square and a 44px search
+  pill on the workspace colour. On a guest page the "Back to …" button's label, which the NL Design
+  link rule painted link-blue on blue, reads again. No colour literal: the sheet still suits any set
+  an administrator turns it on for.
+- **The site's page title, lead, notice text and surface are vocabulary.** A set may name
+  `--nldesign-website-page-title-size` and `-line-height`, `--nldesign-website-lead-font-size`,
+  `--nldesign-website-notice-color` and `--nldesign-color-surface` for its portal; only the public
+  bridge reads them, and a set that names none keeps every value it had. Zuiddrecht names them:
+  2.75rem on 1.15, 18px, #1A1A1A and #F4F6F9, every pair computed.
+- **An attention strip apart from the plain notice.** `--nldesign-website-attention-background-color`,
+  `-border-color` and `-color` name the "Let op" strip; Zuiddrecht: #FFF4DE, #E8C77D, #1A1A1A.
+- **Four demo schools in Zuiddrecht.** `wilgenboom` (Basisschool De Wilgenboom, willow green
+  `#2F6B4A` and sun yellow, Lexend), `vaartveld` (Vaartveld College, cobalt `#1F4FD8` and aqua,
+  Red Hat Display over Red Hat Text), `esdoornveen` (Esdoornveen, mbo college, plum `#5B2E91`
+  and maple rose, IBM Plex Sans with IBM Plex Mono for codes) and `warmtepompacademie`
+  (Warmtepompacademie, petrol `#0B6E7A` and ember, Barlow Semi Condensed over Barlow). Each is
+  built the way `zuiddrecht` is: a light workplace on Nextcloud's radius scale, a generated
+  dark variant, four logos and a login watermark. Every text pair reaches AA in the light and
+  in both dark scopes, computed by `tests/vitest/schoolTokenSets.spec.js`.
+- **Lexend, Red Hat Display, Red Hat Text, Barlow, Barlow Semi Condensed, IBM Plex Sans 500 and
+  IBM Plex Mono 400 and 500** join the bundled typefaces, all SIL OFL 1.1, from Fontsource 5.3.0.
+- **A brand stripe may draw a motif of its own.** A set names any background image in
+  `--nldesign-brand-stripe-image` and the stripe draws it instead of the three bands. The four
+  schools draw their motifs this way: the hanging twigs, the canal, the slanted cut and the
+  temperature line.
+- **Website corners and heading faces on a portal.** A set may name the website's own radii in
+  `--nldesign-website-border-radius` and `--nldesign-website-border-radius-large`; only the
+  public bridge reads them, so the workplace keeps 8px and 12px. The bridge also hands
+  `--nldesign-component-heading-font-family` to the website's headings.
+- **Gemeente Zuiddrecht, a demo municipality.** The `zuiddrecht` token set is a light
+  workplace: blue `#3669A5` for actions, red `#CC0000` as the accent, a white top bar and
+  navigation, a grey workspace with white cards, Nextcloud's own radius scale and a
+  generated dark variant. Every text pair reaches AA, and `tests/vitest/zuiddrechtTokenSet.spec.js`
+  computes each one. It ships a colour logo, a white logo and two emblems.
+- **Fira Sans in 500 and 600.** Medium and SemiBold join the bundled 400 and 700, from the
+  same package.
+- **Five new component token groups.** The selected navigation entry's label
+  (`--nldesign-component-navigation-active-color`), the count badge in the navigation only
+  (`--nldesign-component-navigation-badge-*`), the shadow colour of cards
+  (`--nldesign-component-content-card-shadow-color`), the content surface
+  (`--nldesign-component-content-surface-background-color`) and the tint and label of status
+  pills (`--nldesign-component-status-badge-*`). No stylesheet declares one by default, so a
+  set that sets none renders as before.
+- **A workplace layout option.** `Light top bar` gives any theme a top bar on the main
+  background. The setting can also follow the theme: a token set may carry the default in a
+  `layout` block in `token-sets.json`.
+- **A brand stripe option.** Three colours along the bottom edge of the top bar and along the
+  top edge of the login card, with the colours, their ratio and the height from tokens. Off
+  unless a theme or an administrator turns it on.
+- **A login watermark.** With the light workplace layout, a theme can show its emblem large
+  and faint on the login page, through `--nldesign-login-watermark-image`. Zuiddrecht shows
+  its grey shield.
+- **A fictional example municipality token set.** `example-gemeente`, "(EXAMPLE) Gemeente",
+  carries the palette of the approved dossiq portal mockups: deep sea blue `#12506B` with a
+  brown accent. It bundles Source Sans 3 (OFL 1.1). The font is one value in the brand file,
+  so a switch to Fira Sans is a one-line change. The brand generator now refuses a ramp step
+  without a source.
+- **A token set can set every Nextcloud theme variable.** The 45 that thematiq left alone
+  (selected text, the search highlight, the loading spinner, shadows, status hover and text
+  colours, the main background, the assistant colours, font sizes, input borders, container
+  radii and the 13 layout variables) are settable through `--nldesign-nc-*` tokens with no
+  default. Unset, each keeps the value Nextcloud gives it for the active theme; a new
+  `css/theme-scopes.css` applies them on body's children. A light-only value stays out of
+  dark mode for the 21 variables Nextcloud varies per theme. The token editor lists them,
+  the 13 layout variables flagged advanced, and the contrast audit reports the selection
+  and highlight pairs. `npm run test:theme-scopes` proves the cascade in a real browser.
+- **A token set can set the variables inside Nextcloud's components and the shared library.**
+  453 internal variables now have a token: `--nldesign-nc-*` for Nextcloud's own (the date
+  picker, the select box, code highlighting, the media player and 80 more groups) and
+  `--nldesign-cn-*` for `@conduction/nextcloud-vue`. The server writes a rule only for a
+  token the set or the overrides give a value, as an inline layer after the component
+  scopes, so nothing changes until one is set and no file is written into the app. Variables
+  Nextcloud's or the library's script writes at render stay excluded, with the reason in
+  `scripts/mapping/variable-status.json`. `docs/reference/internal-tokens.md` lists them per
+  group; `npm run test:internal-scopes` proves the rules in a real browser.
+
+### Fixed
+- **No more code integrity warning after customising the theme.** thematiq wrote token
+  overrides, custom CSS, uploaded token sets with their logos and dark variants, and
+  captured logos and backgrounds into its own app directory. Nextcloud's integrity check
+  reported every one of those files. They now live in app data and are served by the
+  `/runtime/{name}` route, so the app directory stays exactly as released and an app
+  update no longer loses them. An upgrade moves an older install's files across. A
+  shipped set's dark variant is never rewritten at runtime any more; a stale one fails
+  the unit suite instead. Rolling back to an older release loses access to the moved
+  files, so download sets and overrides before downgrading.
+
 ### BREAKING
+- **The occ commands moved from `nldesign:*` to `thematiq:*`, with no alias under the old
+  names.** The commands now follow the app id, so `occ list thematiq` finds them. Update any
+  script or pipeline that calls the old names:
+
+  | Old name | New name |
+  | --- | --- |
+  | `nldesign:compliance-report` | `thematiq:compliance-report` |
+  | `nldesign:config:export` | `thematiq:config:export` |
+  | `nldesign:config:import` | `thematiq:config:import` |
+  | `nldesign:config:versions` | `thematiq:config:versions` |
+  | `nldesign:config:restore` | `thematiq:config:restore` |
+  | `nldesign:generate-dark-variants` | `thematiq:generate-dark-variants` |
+  | `nldesign:theme:list` | `thematiq:theme:list` |
+  | `nldesign:theme:get` | `thematiq:theme:get` |
+  | `nldesign:theme:set` | `thematiq:theme:set` |
+
+  An old name now fails with "command not defined". Moving settings from an instance on
+  the old app id is the job of the configuration import and export.
 - **Removed all 344 vendored Amsterdam Design System icon SVGs from `img/icons/`.** The
   upstream `@amsterdam/design-system-assets` `LICENSE.md` declares the icon artwork
   **proprietary to the City of Amsterdam** ("The open-source licence does NOT apply to
@@ -390,6 +626,12 @@ All notable changes to this project will be documented in this file.
   redistribution, and `scripts/build-icons.js` no longer touches that directory at all.
 
 ### Added
+- **Four fictional example token sets for education demos.** `example-basisschool`,
+  `example-voortgezet`, `example-college` (mbo) and `example-opleider` (a training and
+  coaching provider). Each has its own palette, an original logo, a dark variant and a
+  full component vocabulary from `scripts/generate-brand-set.mjs`. All four pass the
+  vocabulary audit and reach WCAG AA. Their names start with `(EXAMPLE)`, because no
+  real organisation stands behind them.
 - **Token-set vocabulary audit — "the examples look correct" is now a test, not an opinion.**
   A new `TokenSetVocabularyAuditService` answers the question no existing gate could:
   does a shipped token set actually declare the `--nldesign-*` tokens its design system

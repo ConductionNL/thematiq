@@ -1,0 +1,7 @@
+- [x] DarkLogoService: mode, own file store/read/delete, SVG/PNG at most 2 MB, active-content check
+- [x] DarkLogoController: settings, save, upload, public asset; routes
+- [x] LogoLayerService dark layer follows the mode
+- [x] The card on the #nextcloud tab, wired in js/admin-core-theming-cards.js, styled
+- [x] l10n in every locale
+- [x] PHPUnit for the service and the dark layer
+- [x] Live check on a sandbox and compdiff row TqAdminNameColourLogo clean (NC 34.0.6 sandbox, seed.sh, design-system main 39c30b2a: 5 paired, 0 flags; set, same and own file each checked in dark mode, the own file served without login)

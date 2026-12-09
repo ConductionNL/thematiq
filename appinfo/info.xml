@@ -110,7 +110,7 @@ Doe een [featureverzoek](https://github.com/ConductionNL/thematiq/issues/new/cho
 		which quoted the grep command in order to WARN about the problem —
 		made it read ")[^". The warning reproduced the bug it described.
 	-->
-	<version>1.2.10</version>
+	<version>1.3.0-dev.0</version>
 	<licence>EUPL-1.2</licence>
 	<author mail="info@conduction.nl" homepage="https://www.conduction.nl/">Conduction</author>
 	<namespace>Thematiq</namespace>
@@ -178,6 +178,8 @@ Doe een [featureverzoek](https://github.com/ConductionNL/thematiq/issues/new/cho
 	     daily, time-insensitive, disabled by default (admin opt-in toggle). -->
 	<background-jobs>
 		<job>OCA\Thematiq\BackgroundJob\UpstreamFreshnessJob</job>
+		<job>OCA\Thematiq\BackgroundJob\ScheduledSwitchJob</job>
+		<job>OCA\Thematiq\BackgroundJob\ConfigSourceJob</job>
 	</background-jobs>
 
 	<!--
@@ -229,6 +231,9 @@ Doe een [featureverzoek](https://github.com/ConductionNL/thematiq/issues/new/cho
 	<repair-steps>
 		<post-migration>
 			<step>OCA\Thematiq\Repair\MigrateAppConfigKeys</step>
+			<!-- After MigrateAppConfigKeys, which moves show_menu_labels from the old app id first:
+			     the older menu labels option moves into menu.topBarTitles (apps-menu-show-titles). -->
+			<step>OCA\Thematiq\Repair\MigrateMenuLabelsToTopBarTitles</step>
 			<step>OCA\Thematiq\Repair\MigrateUserPreferences</step>
 			<step>OCA\Thematiq\Repair\MigrateStoredClassNames</step>
 			<!--
@@ -263,7 +268,26 @@ Doe een [featureverzoek](https://github.com/ConductionNL/thematiq/issues/new/cho
 			     regenerate missing/stale css/tokens/dark/{id}.css on
 			     install/upgrade. Degrades to a logged warning (never fatal)
 			     when the app directory is read-only. -->
+			<step>OCA\Thematiq\Repair\MoveRuntimeFilesToAppData</step>
 			<step>OCA\Thematiq\Migration\GenerateDarkVariantsRepairStep</step>
+			<!-- Typed token values: each overrides file gains the motion twins
+			     and its colour overrides' dark scopes on upgrade, values kept.
+			     Idempotent, never throws. Not under <install>: a fresh install
+			     has no overrides file yet. -->
+			<step>OCA\Thematiq\Repair\MigrateOverrideValueTypes</step>
+			<!-- Theme as code (openspec/specs/theme-as-code/spec.md): apply the
+			     branding package named in thematiq.config_source when it
+			     changed. Last, after the configuration rescue above. -->
+			<step>OCA\Thematiq\Repair\ApplyConfigSource</step>
+			<!-- Licences of shipped sets (openspec/specs/token-set-licences/spec.md):
+			     a set marked restricted that is already applied stays applied;
+			     this records that it needs a confirmation, which the admin
+			     settings then ask for. After ApplyConfigSource, which may apply a set. -->
+			<step>OCA\Thematiq\Repair\RecordRestrictedSetsAwaitingConfirmation</step>
+			<!-- Last: list the catalogue once so the shipped sets' audits are
+			     stored in app data before the first admin page needs them
+			     (~3 s otherwise, on every install and upgrade). Never throws. -->
+			<step>OCA\Thematiq\Repair\WarmTokenSetAudits</step>
 		</post-migration>
 		<install>
 			<step>OCA\Thematiq\Repair\MigrateAppConfigKeys</step>
@@ -275,7 +299,10 @@ Doe een [featureverzoek](https://github.com/ConductionNL/thematiq/issues/new/cho
 			     the upgrade the step exists for. -->
 			<step>OCA\Thematiq\Repair\MigrateSchemaApplicationId</step>
 			<!-- Dark-mode token variants — see the note under <post-migration>. -->
+			<step>OCA\Thematiq\Repair\MoveRuntimeFilesToAppData</step>
 			<step>OCA\Thematiq\Migration\GenerateDarkVariantsRepairStep</step>
+			<!-- Shipped sets' audits ahead of the first admin page; see <post-migration>. -->
+			<step>OCA\Thematiq\Repair\WarmTokenSetAudits</step>
 		</install>
 	</repair-steps>
 	<commands>
@@ -283,9 +310,18 @@ Doe een [featureverzoek](https://github.com/ConductionNL/thematiq/issues/new/cho
 		<command>OCA\Thematiq\Command\GenerateDarkVariants</command>
 		<command>OCA\Thematiq\Command\ConfigExport</command>
 		<command>OCA\Thematiq\Command\ConfigImport</command>
+		<command>OCA\Thematiq\Command\ConfigApply</command>
+		<command>OCA\Thematiq\Command\ConfigVersions</command>
+		<command>OCA\Thematiq\Command\ConfigRestore</command>
+		<command>OCA\Thematiq\Command\ThemeList</command>
+		<command>OCA\Thematiq\Command\ThemeGet</command>
+		<command>OCA\Thematiq\Command\ThemeSet</command>
 	</commands>
 	<settings>
+		<admin>OCA\Thematiq\Settings\PageHeader</admin>
 		<admin>OCA\Thematiq\Settings\Admin</admin>
+		<admin>OCA\Thematiq\Settings\GroupHouseStyle</admin>
 		<admin-section>theming</admin-section>
+		<personal>OCA\Thematiq\Settings\PersonalGroupHouseStyle</personal>
 	</settings>
 </info>

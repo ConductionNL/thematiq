@@ -71,8 +71,25 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const MAPPING_PATH = join(ROOT, 'scripts/mapping/component-tokens.json')
 const SCOPES_PATH = join(ROOT, 'css/component-scopes.css')
 const LOCK_PATH = join(ROOT, 'css/primary-lock.css')
+const THEME_SCOPES_PATH = join(ROOT, 'css/theme-scopes.css')
+const STATUS_PATH = join(ROOT, 'scripts/mapping/variable-status.json')
+const INVENTORY_PATH = join(ROOT, 'scripts/mapping/nextcloud-variables.json')
 
 const mapping = JSON.parse(readFileSync(MAPPING_PATH, 'utf-8'))
+
+/*
+ * The settable theme variables: Nextcloud's own theme vocabulary that a token
+ * set may now set without forcing a value on every theme that does not. Each
+ * has an `--nldesign-nc-*` token with NO default, so unset it resolves to the
+ * value Nextcloud declared for the active theme.
+ */
+const inventory = JSON.parse(readFileSync(INVENTORY_PATH, 'utf-8')).variables
+const status = JSON.parse(readFileSync(STATUS_PATH, 'utf-8')).variables
+const settable = Object.entries(status)
+	.filter(([name, entry]) => entry.status === 'settable' && inventory[name]?.class === 'theme')
+	.map(([name, entry]) => ({ name, token: entry.token, perScheme: entry.perScheme === true }))
+	.sort((a, b) => a.name.localeCompare(b.name))
+const settableToken = Object.fromEntries(settable.map((entry) => [entry.name, entry.token]))
 
 /**
  * The `--thematiq-global-*` name a global is captured under.
@@ -83,6 +100,48 @@ const mapping = JSON.parse(readFileSync(MAPPING_PATH, 'utf-8'))
  */
 function captureName(global) {
 	return mapping.capturePrefix + global.replace(/^--/, '')
+}
+
+/**
+ * Every Nextcloud variable a token redirects: its `global`, then `alsoGlobals`.
+ *
+ * One role can be read from different variables in different versions of a
+ * component. The selected navigation entry writes its label in
+ * `--color-main-text` and, where thematiq's own link rule reaches it first, in
+ * `--color-primary-element-text`. `alsoGlobals` lets one token answer for the
+ * role wherever it is read. `global` stays the one the editor reads the live
+ * value from.
+ *
+ * @param {object} token A token's mapping entry.
+ *
+ * @return {Array<string>} The variable names, `global` first.
+ */
+function globalsOf(token) {
+	return [token.global].concat(token.alsoGlobals === undefined ? [] : token.alsoGlobals)
+}
+
+/**
+ * What a redirect falls back to when its own token is unset.
+ *
+ * Normally the captured global. A token that refines another component token,
+ * the selected entry's label refining the label of every entry, names that
+ * token as `fallback`, and it is tried first. Without it the more specific
+ * rule would hand the element the global and silently drop a value an
+ * instance had set on the broader token. Only the token's own `global` has
+ * that parent: an `alsoGlobals` variable falls back to its capture.
+ *
+ * @param {object} token A token's mapping entry.
+ * @param {string} global The variable being redirected.
+ *
+ * @return {string} The fallback expression.
+ */
+function redirectFallback(token, global) {
+	const captured = 'var(' + captureName(global) + ')'
+	if (token.fallback === undefined || global !== token.global) {
+		return captured
+	}
+
+	return 'var(' + token.fallback + ', ' + captured + ')'
 }
 
 /*
@@ -99,18 +158,20 @@ for (const [id, component] of Object.entries(mapping.components)) {
 		if (token.paint !== undefined) {
 			continue
 		}
-		if (seen.has(token.global) === true) {
-			collisions.push(
-				id
-					+ ': '
-					+ seen.get(token.global)
-					+ ' and '
-					+ name
-					+ ' both re-scope '
-					+ token.global,
-			)
+		for (const global of globalsOf(token)) {
+			if (seen.has(global) === true) {
+				collisions.push(
+					id
+						+ ': '
+						+ seen.get(global)
+						+ ' and '
+						+ name
+						+ ' both re-scope '
+						+ global,
+				)
+			}
+			seen.set(global, name)
 		}
-		seen.set(token.global, name)
 	}
 }
 if (collisions.length > 0) {
@@ -182,13 +243,25 @@ const scopes = [
 const captured = []
 for (const component of Object.values(mapping.components)) {
 	for (const token of Object.values(component.tokens)) {
-		if (captured.includes(token.global) === false) {
-			captured.push(token.global)
+		for (const global of globalsOf(token)) {
+			if (captured.includes(global) === false) {
+				captured.push(global)
+			}
 		}
 	}
 }
+// A settable variable is captured too, preferring its token: the theme
+// scopes below and every component scope then fall back to the theme's value
+// when one is set, and to Nextcloud's own when it is not.
+for (const entry of settable) {
+	if (captured.includes(entry.name) === false) {
+		captured.push(entry.name)
+	}
+}
 for (const global of captured) {
-	scopes.push('\t' + captureName(global) + ': var(' + global + ');')
+	const own = 'var(' + global + ')'
+	const value = settableToken[global] === undefined ? own : 'var(' + settableToken[global] + ', ' + own + ')'
+	scopes.push('\t' + captureName(global) + ': ' + value + ';')
 }
 
 /*
@@ -367,16 +440,122 @@ function paintRules(component) {
 	return lines
 }
 
+/*
+ * Self-only tokens: a redirect for the component's own box, not its subtree.
+ *
+ * A custom property inherits, so a redirect on a component normally reaches
+ * everything inside it, and for most tokens that is the point. It is wrong for
+ * a SURFACE. The app content paints itself with `--color-main-background`, and
+ * so does every card, table head and dialog drawn on it: redirect that variable
+ * on the content and the cards turn the same colour as the surface they are
+ * meant to stand out from.
+ *
+ * A token flagged `selfOnly` therefore gets a second rule that hands the
+ * global back to the component's children. `:where()` gives that rule no
+ * specificity, so a nested component with a redirect of its own, another
+ * surface included, still wins. With the token unset both rules resolve to
+ * the captured global, which is the value the children had anyway, so an
+ * instance that sets nothing renders exactly as before.
+ */
+function selfOnlyRules(component) {
+	const restored = Object.values(component.tokens).filter(
+		(token) => token.selfOnly === true && token.paint === undefined,
+	)
+	if (restored.length === 0) {
+		return []
+	}
+
+	return [
+		':where(' + component.selectors.join(', ') + ') > * {',
+		...restored.map((token) => '\t' + token.global + ': var(' + captureName(token.global) + ');'),
+		'}',
+		'',
+	]
+}
+
+/*
+ * State tokens: a redirect for one state of the component's own box.
+ *
+ * The focus ring of a button is painted from `--color-main-text`, and so is
+ * any label, icon or outline drawn inside or on that button. Redirecting the
+ * variable on the button itself would hand the ring colour to all of them,
+ * and a translucent ring colour turns the label into one that reads as
+ * disabled. A token with a `state` therefore redirects its global only while
+ * the component is in that state, `:focus-visible` for a focus ring, and a
+ * second rule hands the global back to the component's children, so nothing
+ * inside the button changes colour when it takes focus. `:where()` gives that
+ * rule no specificity, as for a self-only token. With the token unset both
+ * rules resolve to the captured global, the value the button had anyway.
+ */
+function stateRules(id, component) {
+	const states = new Map()
+	for (const [name, token] of Object.entries(component.tokens)) {
+		if (token.state === undefined || token.paint !== undefined) {
+			continue
+		}
+		if (states.has(token.state) === false) {
+			states.set(token.state, [])
+		}
+		states.get(token.state).push([name, token])
+	}
+
+	const lines = []
+	for (const [state, tokens] of states) {
+		const selectors = component.selectors.concat(specimenSelector(id)).map((selector) => selector + state)
+		lines.push(selectors.join(',\n') + ' {')
+		for (const [name, token] of tokens) {
+			for (const global of globalsOf(token)) {
+				lines.push('\t' + global + ': var(', '\t\t' + name + ',', '\t\t' + redirectFallback(token, global), '\t);')
+			}
+		}
+		lines.push('}', '')
+		lines.push(':where(' + selectors.join(', ') + ') > * {')
+		for (const [, token] of tokens) {
+			for (const global of globalsOf(token)) {
+				lines.push('\t' + global + ': var(' + captureName(global) + ');')
+			}
+		}
+		lines.push('}', '')
+	}
+
+	return lines
+}
+
+/**
+ * The selectors a component's redirect rule is written on.
+ *
+ * A component may name `except`: elements its selectors match that are drawn
+ * as another component and so must keep the global. A link drawn as a button
+ * (a CnLinkButtonWidget button, an NcButton with href) is a button: it paints
+ * its background from `--color-primary`, and the link scope would hand it the
+ * link colour instead, so it would stop following the theme primary
+ * (launchpad REQ-LBN-007). `:where()` keeps the rule at the specificity of the
+ * bare selector, and the component's markers (the reach test) stay as listed.
+ *
+ * @param {object} component A mapping component.
+ * @return {string[]} The selectors.
+ * @spec openspec/specs/component-tokens/spec.md
+ */
+function scopeSelectors(component) {
+	if (Array.isArray(component.except) === false || component.except.length === 0) {
+		return component.selectors
+	}
+	const not = ':not(:where(' + component.except.join(', ') + '))'
+	return component.selectors.map((selector) => selector + not)
+}
+
 for (const [id, component] of Object.entries(mapping.components)) {
 	const declarations = []
 	for (const [name, token] of Object.entries(component.tokens)) {
-		if (token.paint !== undefined) {
+		if (token.paint !== undefined || token.state !== undefined) {
 			continue
 		}
-		declarations.push('\t' + token.global + ': var(')
-		declarations.push('\t\t' + name + ',')
-		declarations.push('\t\tvar(' + captureName(token.global) + ')')
-		declarations.push('\t);')
+		for (const global of globalsOf(token)) {
+			declarations.push('\t' + global + ': var(')
+			declarations.push('\t\t' + name + ',')
+			declarations.push('\t\t' + redirectFallback(token, global))
+			declarations.push('\t);')
+		}
 	}
 	for (const [target, source] of Object.entries(aliasesOf(component))) {
 		declarations.push('\t' + target + ': var(')
@@ -389,10 +568,14 @@ for (const [id, component] of Object.entries(mapping.components)) {
 	// A component whose every token is a paint redirects nothing, and an empty
 	// rule would only be noise.
 	if (declarations.length > 0) {
-		scopes.push(component.selectors.concat(specimenSelector(id)).join(',\n') + ' {')
+		scopes.push(scopeSelectors(component).concat(specimenSelector(id)).join(',\n') + ' {')
 		scopes.push(...declarations)
 		scopes.push('}', '')
 	}
+
+	scopes.push(...selfOnlyRules(component))
+
+	scopes.push(...stateRules(id, component))
 
 	scopes.push(...paintRules(component))
 }
@@ -443,11 +626,55 @@ lock.push('}', '')
 
 const lockOutput = lock.join('\n')
 
+/* ------------------------------------------------------------ theme scopes */
+
+// The two dark scopes the generated dark stylesheets and the overrides writer
+// use: a user who chose the dark theme, and a user on the system default
+// whose system is dark.
+const SYSTEM_DARK = 'body:not([data-theme-light]):not([data-theme-dark]):not([data-theme-light-highcontrast]):not([data-theme-dark-highcontrast])'
+const CHOSEN_DARK = 'body[data-theme-dark], body[data-themes*=dark]'
+
+const reset = settable.filter((entry) => entry.perScheme)
+const themeScopes = [
+	...BANNER,
+	'/*',
+	' * Settable theme variables.',
+	' *',
+	" * Each variable below is redeclared on body's children from its capture,",
+	' * which is the theme\'s `--nldesign-nc-*` token when one is set and',
+	' * Nextcloud\'s own value for the active theme when it is not. Nothing in',
+	' * Nextcloud declares a theme variable between body and its children, so an',
+	' * instance that sets none of these tokens renders exactly as before.',
+	' *',
+	' * The reset block makes a light-only value stay out of dark mode for the',
+	' * variables Nextcloud gives a different dark value. `:where()` gives it no',
+	' * specificity, so a dark variant file or a dark override outranks it.',
+	' */',
+	'',
+	'body > *,',
+	'#nldesign-preview > * {',
+	...settable.map((entry) => '\t' + entry.name + ': var(' + captureName(entry.name) + ');'),
+	'}',
+	'',
+	'@media (prefers-color-scheme: dark) {',
+	'\t:where(' + SYSTEM_DARK + ') {',
+	...reset.map((entry) => '\t\t' + entry.token + ': initial;'),
+	'\t}',
+	'}',
+	'',
+	':where(' + CHOSEN_DARK + ') {',
+	...reset.map((entry) => '\t' + entry.token + ': initial;'),
+	'}',
+	'',
+]
+const themeScopesOutput = themeScopes.join('\n')
+
 /* ------------------------------------------------------------------- write */
 
 const outputs = [
 	{ path: SCOPES_PATH, label: 'css/component-scopes.css', content: scopesOutput },
 	{ path: LOCK_PATH, label: 'css/primary-lock.css', content: lockOutput },
+	{ path: THEME_SCOPES_PATH, label: 'css/theme-scopes.css', content: themeScopesOutput },
 ]
 
 if (process.argv.includes('--check') === false) {
@@ -519,5 +746,5 @@ if (stale === true) {
 	process.exit(1)
 }
 
-process.stdout.write('generate-component-scopes: OK — both committed files match.\n')
+process.stdout.write('generate-component-scopes: OK, every committed file matches.\n')
 process.exit(0)

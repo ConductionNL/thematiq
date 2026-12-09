@@ -23,7 +23,7 @@
  * matching `js/lib/tokenTransforms.js` — this app has no JS bundler and serves
  * these files directly as `<script>`.
  *
- * @spec openspec/changes/nlds-theme-converter/specs/token-set-converter/spec.md
+ * @spec openspec/specs/token-set-converter/spec.md
  */
 
 ;(function tokenConverterModule() {
@@ -60,7 +60,49 @@
 	]
 
 	var MAX_VAR_DEPTH = 10
+
+	// OKLab to sRGB, CSS Color 4 sample code; the constants of ColorSpaceConverter.
+	var OKLAB_TO_LMS = [
+		[1.0, 0.3963377773761749, 0.2158037573099136],
+		[1.0, -0.1055613458156586, -0.0638541728258133],
+		[1.0, -0.0894841775298119, -1.2914855480194092],
+	]
+	var LMS_TO_XYZ = [
+		[1.2268798758459243, -0.5578149944602171, 0.2813910456659647],
+		[-0.0405757452148008, 1.112286803280317, -0.0717110580655164],
+		[-0.0763729366746601, -0.4214933324022432, 1.5869240198367816],
+	]
+	var XYZ_TO_LINEAR_SRGB = [
+		[3.2409699419045226, -1.537383177570094, -0.4986107602930034],
+		[-0.9692436362808796, 1.8759675015077202, 0.04155505740717559],
+		[0.05563007969699366, -0.20397695888897652, 1.0569715142428786],
+	]
 	var MAX_CONTRAST_STEPS = 10
+
+	/**
+	 * The CSS basic named colours a theme may write (buren: `white`). `transparent`
+	 * is not here on purpose: it is not a colour a pair can be measured against.
+	 */
+	var NAMED_COLOURS = {
+		black: '#000000',
+		white: '#ffffff',
+		red: '#ff0000',
+		green: '#008000',
+		blue: '#0000ff',
+		yellow: '#ffff00',
+		orange: '#ffa500',
+		purple: '#800080',
+		gray: '#808080',
+		grey: '#808080',
+		silver: '#c0c0c0',
+		maroon: '#800000',
+		navy: '#000080',
+		teal: '#008080',
+		olive: '#808000',
+		lime: '#00ff00',
+		aqua: '#00ffff',
+		fuchsia: '#ff00ff',
+	}
 
 	/** Font families this app bundles itself. Mirrors `fontIsAvailable()`. */
 	var BUNDLED_FONTS = ['marianne', 'inter']
@@ -511,6 +553,671 @@
 		return dark
 	}
 
+	// ------------------------------------------------------- colour literals
+
+	/**
+	 * Parse any single CSS colour literal a theme writes: #rgb, #rgba, #rrggbb,
+	 * #rrggbbaa, rgb()/rgba() and hsl()/hsla() in comma or space syntax.
+	 *
+	 * @param {string} value Raw value.
+	 * @return {Object|null} `{rgb: [r, g, b], a}` with a in [0, 1], or null.
+	 */
+	function parseColorAlpha(value) {
+		var trimmed = String(value).trim().toLowerCase()
+		if (NAMED_COLOURS[trimmed] !== undefined) {
+			trimmed = NAMED_COLOURS[trimmed]
+		}
+
+		var hex = /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/.exec(trimmed)
+		if (hex !== null) {
+			var digits = hex[1]
+			if (digits.length <= 4) {
+				digits = digits
+					.split('')
+					.map(function (digit) {
+						return digit + digit
+					})
+					.join('')
+			}
+
+			return {
+				rgb: [0, 2, 4].map(function (offset) {
+					return parseInt(digits.slice(offset, offset + 2), 16)
+				}),
+				a: digits.length === 8 ? parseInt(digits.slice(6, 8), 16) / 255 : 1,
+			}
+		}
+
+		var fn = /^(rgba?|hsla?|oklch|oklab)\(\s*([^)]*)\)$/.exec(trimmed)
+		if (fn === null) {
+			return null
+		}
+
+		var parts = fn[2]
+			.replace(/\s*\/\s*/, ',')
+			.replace(/\s*,\s*/g, ',')
+			.replace(/\s+/g, ',')
+			.split(',')
+		if (parts.length < 3 || parts.length > 4) {
+			return null
+		}
+
+		var alphaValue = 1
+		if (parts.length === 4) {
+			alphaValue = /%$/.test(parts[3])
+				? parseFloat(parts[3]) / 100
+				: parseFloat(parts[3])
+			if (isNaN(alphaValue)) {
+				return null
+			}
+		}
+
+		var rgb
+		if (fn[1].indexOf('ok') === 0) {
+			rgb = oklabChannels(fn[1], parts)
+			if (rgb === null) {
+				return null
+			}
+		} else if (fn[1].indexOf('rgb') === 0) {
+			rgb = parts.slice(0, 3).map(function (part) {
+				return /%$/.test(part)
+					? (parseFloat(part) * 255) / 100
+					: parseFloat(part)
+			})
+		} else {
+			var hue = parseFloat(parts[0])
+			if (/turn$/.test(parts[0])) {
+				hue = hue * 360
+			} else if (/rad$/.test(parts[0])) {
+				hue = (hue * 180) / Math.PI
+			}
+
+			if (/%$/.test(parts[1]) === false || /%$/.test(parts[2]) === false) {
+				return null
+			}
+
+			rgb = hslToRgb(
+				hue,
+				parseFloat(parts[1]) / 100,
+				parseFloat(parts[2]) / 100,
+			)
+		}
+
+		if (rgb.some(isNaN)) {
+			return null
+		}
+
+		return {
+			rgb: rgb.map(function (channel) {
+				return Math.max(0, Math.min(255, Math.round(channel)))
+			}),
+			a: Math.max(0, Math.min(1, alphaValue)),
+		}
+	}
+
+	/**
+	 * The sRGB channels of oklch() or oklab() arguments, clipped to the sRGB gamut
+	 * per channel. Rijkshuisstijl 18 writes every colour as oklch(); the app reads
+	 * hex and rgb() only. Same maths and constants as `ColorSpaceConverter`
+	 * (CSS Color 4 sample code), so both runtimes write the same hex.
+	 *
+	 * @param {string} space `oklch` or `oklab`.
+	 * @param {Array<string>} parts The three or four arguments.
+	 * @return {Array<number>|null} Unrounded channels in [0, 255], or null.
+	 *
+	 * @spec openspec/specs/token-set-converter/spec.md#requirement-an-oklch-or-oklab-colour-becomes-hex
+	 */
+	function oklabChannels(space, parts) {
+		var values = parts.slice(0, 3).map(function (part, index) {
+			if (part === 'none') {
+				return 0
+			}
+
+			var number = parseFloat(part)
+			if (
+				/^-?[\d.]+(e-?\d+)?(%|deg)?$/.test(part) === false
+				|| isNaN(number)
+			) {
+				return NaN
+			}
+
+			if (/%$/.test(part)) {
+				// L: 100% = 1. Chroma, a and b: 100% = 0.4.
+				return index === 0 ? number / 100 : (number / 100) * 0.4
+			}
+
+			return number
+		})
+		if (values.some(isNaN)) {
+			return null
+		}
+
+		var lab = values
+		if (space === 'oklch') {
+			var hue = (values[2] * Math.PI) / 180
+			lab = [values[0], values[1] * Math.cos(hue), values[1] * Math.sin(hue)]
+		}
+
+		var lms = multiply(OKLAB_TO_LMS, lab).map(function (value) {
+			return value * value * value
+		})
+		var linear = multiply(XYZ_TO_LINEAR_SRGB, multiply(LMS_TO_XYZ, lms))
+
+		return linear.map(function (value) {
+			var abs = Math.abs(value)
+			var gamma =
+				abs <= 0.0031308
+					? 12.92 * value
+					: Math.sign(value) * (1.055 * Math.pow(abs, 1 / 2.4) - 0.055)
+
+			return Math.max(0, Math.min(1, gamma)) * 255
+		})
+	}
+
+	/**
+	 * A 3x3 matrix times a vector.
+	 *
+	 * @param {Array<Array<number>>} matrix The matrix.
+	 * @param {Array<number>} vector The vector.
+	 * @return {Array<number>} The product.
+	 *
+	 * @spec openspec/specs/token-set-converter/spec.md#requirement-an-oklch-or-oklab-colour-becomes-hex
+	 */
+	function multiply(matrix, vector) {
+		return matrix.map(function (row) {
+			return row[0] * vector[0] + row[1] * vector[1] + row[2] * vector[2]
+		})
+	}
+
+	/**
+	 * HSL (hue in degrees, saturation and lightness in [0, 1]) to [r, g, b].
+	 *
+	 * @param {number} hue Hue.
+	 * @param {number} saturation Saturation.
+	 * @param {number} lightness Lightness.
+	 * @return {Array<number>} Unrounded channels in [0, 255].
+	 */
+	function hslToRgb(hue, saturation, lightness) {
+		var h = (((hue % 360) + 360) % 360) / 60
+		var chroma = (1 - Math.abs(2 * lightness - 1)) * saturation
+		var x = chroma * (1 - Math.abs((h % 2) - 1))
+		var sector = [
+			[chroma, x, 0],
+			[x, chroma, 0],
+			[0, chroma, x],
+			[0, x, chroma],
+			[x, 0, chroma],
+			[chroma, 0, x],
+		][Math.min(5, Math.floor(h))]
+		var m = lightness - chroma / 2
+
+		return sector.map(function (channel) {
+			return (channel + m) * 255
+		})
+	}
+
+	/**
+	 * [r, g, b] to `[hue, saturation, lightness]` (degrees, [0, 1], [0, 1]).
+	 *
+	 * @param {Array<number>} rgb The colour.
+	 * @return {Array<number>} The HSL triple.
+	 */
+	function rgbToHsl(rgb) {
+		var r = rgb[0] / 255
+		var g = rgb[1] / 255
+		var b = rgb[2] / 255
+		var max = Math.max(r, g, b)
+		var min = Math.min(r, g, b)
+		var lightness = (max + min) / 2
+		var delta = max - min
+		if (delta === 0) {
+			return [0, 0, lightness]
+		}
+
+		var saturation = delta / (1 - Math.abs(2 * lightness - 1))
+		var hue
+		if (max === r) {
+			hue = 60 * (((g - b) / delta) % 6)
+		} else if (max === g) {
+			hue = 60 * ((b - r) / delta + 2)
+		} else {
+			hue = 60 * ((r - g) / delta + 4)
+		}
+
+		return [(hue + 360) % 360, saturation, lightness]
+	}
+
+	/**
+	 * Write a single colour literal the way the rest of the app reads colours:
+	 * `#rrggbb`, or `rgba(r, g, b, a)` when it is translucent.
+	 *
+	 * @param {string} value Raw value.
+	 * @return {string|null} The normalised colour, or null when it is not one.
+	 */
+	function normaliseColour(value) {
+		var parsed = parseColorAlpha(value)
+		if (parsed === null) {
+			return null
+		}
+
+		if (parsed.a >= 1) {
+			return toHex(parsed.rgb)
+		}
+
+		return alpha(toHex(parsed.rgb), Math.round(parsed.a * 100) / 100)
+	}
+
+	/**
+	 * Normalise every declaration whose whole value is one colour literal
+	 * written another way (hsl(), hsla(), an 8-digit hex, rgb() in space syntax).
+	 * ContrastService and the dark-variant generator read hex and rgb() only, so
+	 * an hsl() text colour could be neither measured nor inverted.
+	 *
+	 * @param {Object<string,string>} declarations Name => value.
+	 * @param {Array<Object>} report The conversion report.
+	 * @return {Object<string,string>} The normalised declarations.
+	 */
+	function normaliseColours(declarations, report) {
+		var out = {}
+
+		Object.keys(declarations).forEach(function (name) {
+			var value = declarations[name]
+			var trimmed = String(value).trim()
+			out[name] = value
+
+			// Already in a form every reader takes.
+			if (
+				/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(trimmed)
+				|| parseColor(trimmed) !== null
+			) {
+				return
+			}
+
+			var normalised = normaliseColour(trimmed)
+			if (normalised === null) {
+				return
+			}
+
+			out[name] = normalised
+			report.push({
+				source: name,
+				target: '',
+				action: 'kept',
+				reason: 'colour-normalised',
+				value: normalised,
+				original: value,
+			})
+		})
+
+		return out
+	}
+
+	// --------------------------------------------------------- contrast repair
+
+	/**
+	 * Composite a colour over the page, so a translucent fill is measured as seen.
+	 *
+	 * @param {string} value The colour.
+	 * @param {Array<number>} page The page colour.
+	 * @return {Array<number>|null} The opaque colour, or null.
+	 */
+	function opaque(value, page) {
+		var parsed = parseColorAlpha(value)
+		if (parsed === null) {
+			return null
+		}
+
+		return parsed.rgb.map(function (channel, index) {
+			return Math.round(channel * parsed.a + page[index] * (1 - parsed.a))
+		})
+	}
+
+	/**
+	 * The smallest lightness change, hue and saturation kept, that lifts a
+	 * foreground to `min` against a background. Steps of half a percent in both
+	 * directions; the first that passes wins. Black or white when none does.
+	 *
+	 * @param {Array<number>} foreground The foreground.
+	 * @param {Array<number>} background The opaque background.
+	 * @param {number} min The threshold.
+	 * @return {Array<number>} The repaired foreground.
+	 */
+	function repairLightness(foreground, background, min) {
+		var hsl = rgbToHsl(foreground)
+		for (var step = 1; step <= 200; step++) {
+			var delta = step * 0.005
+			var candidates = [hsl[2] - delta, hsl[2] + delta]
+			for (var index = 0; index < candidates.length; index++) {
+				var lightness = candidates[index]
+				if (lightness < 0 || lightness > 1) {
+					continue
+				}
+
+				var rgb = hslToRgb(hsl[0], hsl[1], lightness).map(Math.round)
+				if (ratio(rgb, background) >= min) {
+					return rgb
+				}
+			}
+		}
+
+		return ratio([0, 0, 0], background) >= ratio([255, 255, 255], background)
+			? [0, 0, 0]
+			: [255, 255, 255]
+	}
+
+	/**
+	 * The value a token falls back to when the set does not declare it: the
+	 * table's `defaults` entry, a literal or a chain of tokens and literals
+	 * (the header background follows the primary, as the bridge does).
+	 *
+	 * @param {string} name The token.
+	 * @param {Object<string,string>} semantic The semantic layer.
+	 * @param {Object} defaults The table's defaults.
+	 * @return {string|undefined} The value.
+	 */
+	function fallbackValue(name, semantic, defaults) {
+		var chain = defaults[name]
+		if (chain === undefined) {
+			return undefined
+		}
+
+		var steps = Array.isArray(chain) ? chain : [chain]
+		for (var index = 0; index < steps.length; index++) {
+			var step = String(steps[index])
+			if (step.indexOf('--') !== 0) {
+				return step
+			}
+
+			if (semantic[step] !== undefined) {
+				return semantic[step]
+			}
+		}
+
+		return undefined
+	}
+
+	/**
+	 * Replace a listed colour token whose value is not a colour at all (an
+	 * upstream reference written as text, `transparent` where a fill is meant)
+	 * with its default, so it can be measured and drawn.
+	 *
+	 * @param {Object<string,string>} semantic The semantic layer (mutated).
+	 * @param {Object} spec The table's contrastRepair section.
+	 * @param {Array<Object>} report The conversion report.
+	 * @return {void}
+	 */
+	function replaceInvalid(semantic, spec, report) {
+		;(spec.replaceInvalid || []).forEach(function (name) {
+			var value = semantic[name]
+			if (value === undefined) {
+				return
+			}
+
+			var parsed = parseColorAlpha(value)
+			if (parsed !== null && parsed.a > 0) {
+				return
+			}
+
+			var replacement = fallbackValue(name, {}, spec.defaults || {})
+			if (replacement === undefined) {
+				return
+			}
+
+			semantic[name] = replacement
+			report.push({
+				source: name,
+				target: name,
+				action: 'adapted',
+				reason: 'not-a-colour',
+				value: replacement,
+				original: value,
+			})
+		})
+	}
+
+	/**
+	 * Repair one pair: the new value of the token it changes, or null.
+	 *
+	 * @param {Object} pair The pair spec.
+	 * @param {Object<string,string>} semantic The semantic layer.
+	 * @param {Object} defaults The table's defaults.
+	 * @param {Array<number>} page The page colour.
+	 * @return {Object|null} `{name, rgb}`.
+	 */
+	function repairPair(pair, semantic, defaults, page) {
+		var foregroundName = String(pair.foreground)
+		var backgroundName = String(pair.background)
+		var value = semantic[foregroundName]
+		// A step the set does not declare is measured as the token it falls
+		// back to (`from`), and written only when it needs a repair.
+		if (value === undefined && pair.from !== undefined) {
+			value = semantic[String(pair.from)]
+		}
+		var backgroundValue = semantic[backgroundName]
+		if (backgroundValue === undefined) {
+			backgroundValue = fallbackValue(backgroundName, semantic, defaults)
+		}
+
+		if (value === undefined || backgroundValue === undefined) {
+			return null
+		}
+
+		var foreground = opaque(value, page)
+		var background = opaque(backgroundValue, page)
+		var min = numberOr(pair.min, 4.5)
+		if (
+			foreground === null
+			|| background === null
+			|| ratio(foreground, background) >= min
+		) {
+			return null
+		}
+
+		// The fill gives way, not the text: only a background the set declares.
+		if (pair.repair === 'background') {
+			if (semantic[backgroundName] === undefined) {
+				return null
+			}
+
+			return {
+				name: backgroundName,
+				rgb: repairLightness(background, foreground, min),
+			}
+		}
+
+		if (pair.adjust === 'flip') {
+			return {
+				name: foregroundName,
+				rgb:
+					ratio([255, 255, 255], background)
+					>= ratio([0, 0, 0], background)
+						? [255, 255, 255]
+						: [0, 0, 0],
+			}
+		}
+
+		return {
+			name: foregroundName,
+			rgb: repairLightness(foreground, background, min),
+		}
+	}
+
+	/**
+	 * Bring the component pairs a theme declares itself to their threshold
+	 * (thematiq#1006, #1007): the Den Haag and Tilburg colours a portal draws
+	 * from the set's own component layer, measured the way
+	 * `DenhaagContrastPairs` measures them. Only a pair whose foreground the
+	 * theme declares is touched; one it leaves to the bridge follows the
+	 * already-repaired semantic layer. A `transparent` background, which
+	 * cannot be measured, becomes the page colour it shows anyway.
+	 *
+	 * @param {Object<string,string>} component The component layer (mutated).
+	 * @param {Object<string,string>} semantic The semantic layer.
+	 * @param {Object} table The mapping table.
+	 * @param {Array<Object>} report The conversion report.
+	 * @return {Object<string,string>} The component layer.
+	 */
+	function repairComponents(component, semantic, table, report) {
+		var spec = table.contrastRepair || {}
+		var pairs = spec.componentPairs
+		if (!Array.isArray(pairs)) {
+			return component
+		}
+
+		var pageHex = String(spec.page || '#ffffff')
+		var page = parseColor(pageHex) || [255, 255, 255]
+		var defaults = spec.defaults || {}
+
+		pairs.forEach(function (pair) {
+			var name = String(pair.foreground)
+			var backgroundName = String(pair.background)
+			var value = component[name]
+			if (value === undefined) {
+				return
+			}
+
+			var backgroundValue = component[backgroundName]
+			if (
+				backgroundValue !== undefined
+				&& String(backgroundValue).trim().toLowerCase() === 'transparent'
+			) {
+				component[backgroundName] = pageHex
+				backgroundValue = pageHex
+				report.push({
+					source: backgroundName,
+					target: backgroundName,
+					action: 'adapted',
+					reason: 'not-a-colour',
+					value: pageHex,
+					original: 'transparent',
+				})
+			}
+
+			if (backgroundValue === undefined) {
+				backgroundValue = semantic[backgroundName]
+			}
+
+			if (backgroundValue === undefined) {
+				backgroundValue = fallbackValue(backgroundName, semantic, defaults)
+			}
+
+			var foreground = opaque(value, page)
+			var background =
+				backgroundValue === undefined ? null : opaque(backgroundValue, page)
+			var min = numberOr(pair.min, 4.5)
+			if (
+				foreground === null
+				|| background === null
+				|| ratio(foreground, background) >= min
+			) {
+				return
+			}
+
+			var repaired =
+				pair.adjust === 'flip'
+					? ratio([255, 255, 255], background)
+						>= ratio([0, 0, 0], background)
+						? [255, 255, 255]
+						: [0, 0, 0]
+					: repairLightness(foreground, background, min)
+
+			component[name] = toHex(repaired)
+			report.push({
+				source: name,
+				target: name,
+				action: 'adapted',
+				reason: 'contrast-repaired',
+				value: component[name],
+				original: value,
+			})
+		})
+
+		return component
+	}
+
+	/**
+	 * Bring every pair of the table's `contrastRepair` list to its threshold.
+	 *
+	 * @param {Object<string,string>} semantic The semantic layer (mutated).
+	 * @param {Object} table The mapping table.
+	 * @param {Object<string,string>} manifest Manifest values (mutated).
+	 * @param {Array<Object>} report The conversion report.
+	 * @param {Object<string,string>} [pinned] Tokens the repair must never move.
+	 * @return {Object<string,string>} The semantic layer.
+	 */
+	function repairContrast(semantic, table, manifest, report, pinned) {
+		var spec = table.contrastRepair
+		if (!spec || !Array.isArray(spec.pairs)) {
+			return semantic
+		}
+
+		var page = parseColor(String(spec.page || '#ffffff')) || [255, 255, 255]
+		var defaults = spec.defaults || {}
+		var originals = {}
+		var oldPrimary = semantic['--nldesign-color-primary']
+
+		replaceInvalid(semantic, spec, report)
+
+		for (var pass = 0; pass < 4; pass++) {
+			var changed = false
+			spec.pairs.forEach(function (pair) {
+				var repaired = repairPair(pair, semantic, defaults, page)
+				if (
+					repaired === null
+					|| (pinned || {})[repaired.name] !== undefined
+				) {
+					return
+				}
+
+				if (originals[repaired.name] === undefined) {
+					originals[repaired.name] =
+						semantic[repaired.name] !== undefined
+							? semantic[repaired.name]
+							: semantic[String(pair.from)]
+				}
+
+				semantic[repaired.name] = toHex(repaired.rgb)
+				if (semantic[repaired.name + '-rgb'] !== undefined) {
+					semantic[repaired.name + '-rgb'] = rgbTriplet(
+						semantic[repaired.name],
+					)
+				}
+
+				changed = true
+			})
+
+			if (changed === false) {
+				break
+			}
+		}
+
+		Object.keys(originals).forEach(function (name) {
+			report.push({
+				source: name,
+				target: name,
+				action: 'adapted',
+				reason: 'contrast-repaired',
+				value: semantic[name],
+				original: originals[name],
+			})
+		})
+
+		// The manifest's primary is the same colour as the set's: keep them one.
+		var primary = semantic['--nldesign-color-primary']
+		var declared = manifest['theming.primary_color']
+		if (
+			primary !== undefined
+			&& primary !== oldPrimary
+			&& (declared === undefined
+				|| String(declared).toLowerCase()
+					=== String(oldPrimary).toLowerCase())
+		) {
+			manifest['theming.primary_color'] = primary
+		}
+
+		return semantic
+	}
+
 	// ------------------------------------------------------------- transforms
 
 	/**
@@ -640,6 +1347,25 @@
 	 * @return {string|null} The picked colour, or null.
 	 */
 	function pickFromRamp(spec, declarations, semantic) {
+		var picked = pickByCriterion(spec, declarations, semantic)
+		if (picked === null && spec.default !== undefined) {
+			// Mirrors the PHP runtime: a ramp with no step that meets the
+			// criterion falls back to the table's default (thematiq#1006).
+			return String(spec.default)
+		}
+
+		return picked
+	}
+
+	/**
+	 * The ramp step a criterion picks, or null. See `pickFromRamp()`.
+	 *
+	 * @param {Object} spec The fallback spec.
+	 * @param {Object<string,string>} declarations The theme's declarations.
+	 * @param {Object<string,string>} semantic Semantic layer so far.
+	 * @return {string|null} The picked colour.
+	 */
+	function pickByCriterion(spec, declarations, semantic) {
 		var ramp = []
 		var seen = {}
 
@@ -662,16 +1388,39 @@
 			ramp.push({ hex: hex, rgb: rgb, sum: rgb[0] + rgb[1] + rgb[2] })
 		})
 
+		// A theme with no neutral greys at all still needs a body text and a
+		// border colour: the table's default is the answer, not a missing token
+		// (groningen and riddeliemers lacked text and borders, thematiq#1006).
 		if (ramp.length === 0) {
 			return null
 		}
 
 		var criterion = String(spec.criterion || 'darkest')
 
+		// The page background the picked grey has to stand apart from. A ramp
+		// of one grey still has a "darkest" and a "nearest" member, and when
+		// that grey is the background itself every role came out white on
+		// white (#933). No readable candidate means no pick: the role then
+		// falls back to the defaults, like a set that declares no greys.
+		var backgroundValue =
+			semantic[String(spec.background || '--nldesign-color-nav-background')]
+		var background = parseColor(
+			backgroundValue === undefined ? '#ffffff' : backgroundValue,
+		)
+		if (background === null) {
+			background = [255, 255, 255]
+		}
+
+		var backgroundSum = background[0] + background[1] + background[2]
+
 		if (criterion === 'darkest') {
-			return ramp.slice().sort(function (a, b) {
+			var darkest = ramp.slice().sort(function (a, b) {
 				return a.sum - b.sum
-			})[0].hex
+			})[0]
+
+			return ratio(darkest.rgb, background) < numberOr(spec.min, 4.5)
+				? null
+				: darkest.hex
 		}
 
 		if (criterion === 'nearestLuminance') {
@@ -685,6 +1434,13 @@
 			var bestDistance = null
 			ramp.forEach(function (step) {
 				var distance = Math.abs(step.sum - targetSum)
+
+				// A grey nearer the background than the target reads as the
+				// background: a border or hover in that colour is invisible.
+				if (distance >= Math.abs(step.sum - backgroundSum)) {
+					return
+				}
+
 				if (bestDistance === null || distance < bestDistance) {
 					bestDistance = distance
 					best = step.hex
@@ -1130,28 +1886,9 @@
 			Object.prototype.hasOwnProperty.call(node, 'value')
 			&& (node.value === null || typeof node.value !== 'object')
 		) {
-			var segments = path
-				.map(function (segment) {
-					return String(segment)
-						.replace(/[^A-Za-z0-9]+/g, '-')
-						.toLowerCase()
-				})
-				.filter(function (segment) {
-					return segment !== ''
-				})
-
-			var joined = segments.join('-').replace(/^-+|-+$/g, '')
-			if (joined === '') {
+			var prefixed = styleDictionaryName(path, slug)
+			if (prefixed === null) {
 				return
-			}
-
-			var prefixed = '--' + slug + '-' + joined
-			for (var i = 0; i < COMPONENT_PREFIXES.length; i++) {
-				var bare = COMPONENT_PREFIXES[i].replace(/^-+|-+$/g, '')
-				if (joined.indexOf(bare + '-') === 0) {
-					prefixed = '--' + joined
-					break
-				}
 			}
 
 			declarations[prefixed] = String(node.value).trim()
@@ -1172,6 +1909,70 @@
 				depth + 1,
 			)
 		})
+	}
+
+	/**
+	 * The custom property a Style Dictionary leaf path becomes: the path joined
+	 * with hyphens under the brand prefix, or bare when it already starts with
+	 * a component vocabulary. Mirrors `TokenSetConverterService::styleDictionaryName()`.
+	 *
+	 * @param {Array<string>} path The leaf's key path.
+	 * @param {string} slug The brand prefix.
+	 * @return {string|null} The property name, or null for an empty path.
+	 */
+	function styleDictionaryName(path, slug) {
+		var joined = path
+			.map(function (segment) {
+				return String(segment)
+					.replace(/[^A-Za-z0-9]+/g, '-')
+					.toLowerCase()
+			})
+			.filter(function (segment) {
+				return segment !== ''
+			})
+			.join('-')
+			.replace(/^-+|-+$/g, '')
+
+		if (joined === '') {
+			return null
+		}
+
+		for (var i = 0; i < COMPONENT_PREFIXES.length; i++) {
+			var bare = COMPONENT_PREFIXES[i].replace(/^-+|-+$/g, '')
+			if (joined.indexOf(bare + '-') === 0) {
+				return '--' + joined
+			}
+		}
+
+		return '--' + slug + '-' + joined
+	}
+
+	/**
+	 * Turn every Style Dictionary alias (`{color.brand.500}`) into the `var()`
+	 * of the leaf it names, so the ordinary chain resolution resolves it and
+	 * an alias to a leaf the document lacks is reported `unresolved-var`
+	 * instead of being emitted as literal braces. Mirrors
+	 * `TokenSetConverterService::resolveStyleDictionaryAliases()`.
+	 *
+	 * @param {Object<string,string>} declarations The collected leaves.
+	 * @param {string} slug The brand prefix.
+	 * @return {Object<string,string>} The leaves with aliases rewritten.
+	 */
+	function resolveStyleDictionaryAliases(declarations, slug) {
+		var out = {}
+
+		Object.keys(declarations).forEach(function (name) {
+			out[name] = declarations[name].replace(
+				/\{([^{}]+)\}/g,
+				function (match, alias) {
+					var target = styleDictionaryName(alias.trim().split('.'), slug)
+
+					return target === null ? match : 'var(' + target + ')'
+				},
+			)
+		})
+
+		return out
 	}
 
 	/**
@@ -1577,6 +2378,25 @@
 				return
 			}
 
+			// A real semantic token: input D's hand-authored value. Checked before
+			// the role, because an app name such as `--nldesign-animation-quick`
+			// has a component-shaped role too. Mirrors classify() in PHP.
+			if (
+				name.indexOf('--nldesign-') === 0
+				&& (vocabulary[name] === true || lookup.targets[name] === true)
+			) {
+				semantic[name] = value
+				report.push({
+					source: name,
+					target: name,
+					action: 'kept',
+					reason: 'kept-existing-value',
+					value: value,
+				})
+
+				return
+			}
+
 			var role = roleOf(name)
 			var isComponent = role !== '' && isPaletteRole(role) === false
 
@@ -1611,19 +2431,6 @@
 			}
 
 			if (name.indexOf('--nldesign-') === 0) {
-				if (vocabulary[name] === true || lookup.targets[name] === true) {
-					semantic[name] = value
-					report.push({
-						source: name,
-						target: name,
-						action: 'kept',
-						reason: 'kept-existing-value',
-						value: value,
-					})
-
-					return
-				}
-
 				var reprefixed = '--' + slug + '-' + name.slice('--nldesign-'.length)
 				palette[reprefixed] = value
 				report.push({
@@ -1670,6 +2477,78 @@
 	}
 
 	/**
+	 * The first of a rule's sources the input declares, by name or by role.
+	 * Mirrors `TokenSetConverterService::firstDeclaredSource()`.
+	 *
+	 * @param {Object} rule The table rule.
+	 * @param {Object<string,string>} declarations The resolved input.
+	 * @param {Object<string,string>} byRole The input indexed by role.
+	 * @param {string} slug The brand slug.
+	 * @return {Object|null} `{value, source}` or null.
+	 */
+	function firstDeclaredSource(rule, declarations, byRole, slug) {
+		var sources = rule.sources || []
+
+		for (var i = 0; i < sources.length; i++) {
+			var concrete = withSlug(String(sources[i]), slug)
+
+			if (Object.prototype.hasOwnProperty.call(declarations, concrete)) {
+				return { value: declarations[concrete], source: concrete }
+			}
+
+			var role = roleOf(concrete)
+			if (role !== '' && Object.prototype.hasOwnProperty.call(byRole, role)) {
+				return { value: byRole[role], source: role + ' (by role)' }
+			}
+		}
+
+		return null
+	}
+
+	/**
+	 * The semantic layer a contrast guard measures against: when the guard's
+	 * partner has no value yet but the theme declares it, that declared value.
+	 * Mirrors `TokenSetConverterService::guardSemantic()`.
+	 *
+	 * @param {Object} guard The rule's guard.
+	 * @param {Object<string,string>} semantic The semantic layer so far.
+	 * @param {Object<string,string>} declarations The resolved input.
+	 * @param {Object<string,string>} byRole The input indexed by role.
+	 * @param {string} slug The brand slug.
+	 * @param {Object} table The mapping table.
+	 * @return {Object<string,string>} The semantic layer to measure against.
+	 */
+	function guardSemantic(guard, semantic, declarations, byRole, slug, table) {
+		var against = String(guard.against || '')
+		if (
+			guard.kind !== 'contrast'
+			|| against === ''
+			|| Object.prototype.hasOwnProperty.call(semantic, against)
+		) {
+			return semantic
+		}
+
+		var rules = table.rules || []
+		for (var i = 0; i < rules.length; i++) {
+			if (rules[i].target !== against) {
+				continue
+			}
+
+			var declared = firstDeclaredSource(rules[i], declarations, byRole, slug)
+			if (declared === null) {
+				return semantic
+			}
+
+			var widened = Object.assign({}, semantic)
+			widened[against] = declared.value
+
+			return widened
+		}
+
+		return semantic
+	}
+
+	/**
 	 * Produce the semantic layer from the table. Mirrors `runRules()`.
 	 *
 	 * @param {Object<string,string>} declarations Resolved input.
@@ -1711,26 +2590,10 @@
 			var action = 'applied'
 			var reason = rule.reason === undefined ? null : rule.reason
 			var sourceName = ''
-			var sources = rule.sources || []
-
-			for (var i = 0; i < sources.length; i++) {
-				var concrete = withSlug(String(sources[i]), slug)
-
-				if (Object.prototype.hasOwnProperty.call(declarations, concrete)) {
-					value = declarations[concrete]
-					sourceName = concrete
-					break
-				}
-
-				var role = roleOf(concrete)
-				if (
-					role !== ''
-					&& Object.prototype.hasOwnProperty.call(byRole, role)
-				) {
-					value = byRole[role]
-					sourceName = role + ' (by role)'
-					break
-				}
+			var declared = firstDeclaredSource(rule, declarations, byRole, slug)
+			if (declared !== null) {
+				value = declared.value
+				sourceName = declared.source
 			}
 
 			if (value === null) {
@@ -1769,7 +2632,19 @@
 			}
 
 			if (rule.guard !== undefined) {
-				var guarded = applyGuard(rule.guard, value, semantic, fonts)
+				var guarded = applyGuard(
+					rule.guard,
+					value,
+					guardSemantic(
+						rule.guard,
+						semantic,
+						declarations,
+						byRole,
+						slug,
+						table,
+					),
+					fonts,
+				)
 				if (guarded.value !== value) {
 					entry.original = value
 					entry.action = 'adapted'
@@ -2011,6 +2886,10 @@
 	 * @param {Object<string,boolean>} [options.vocabulary] The app's `--nldesign-*` names.
 	 * @param {Array<string>} [options.fonts] Available font family names.
 	 * @param {string|null} [options.sourceName] Provenance label.
+	 * @param {Object<string,string>} [options.pinned] `--nldesign-*` values a person pinned; they win over the
+	 *        rules and the repair, which adjusts only what depends on them.
+	 * @param {boolean} [options.repairContrast] Bring the converted pairs to WCAG AA (thematiq#993); off
+	 *        for an admin's upload, which keeps its own colours and gets contrast warnings instead.
 	 * @param {string} [options.assetName] Base name for an extracted logo, without extension.
 	 *        Defaults to the slug; the admin upload path passes `custom-{slug}` so an uploaded
 	 *        theme can never overwrite a shipped `img/logos/{slug}.svg`.
@@ -2044,6 +2923,7 @@
 				declarations,
 				0,
 			)
+			declarations = resolveStyleDictionaryAliases(declarations, slug)
 		} else if (inputKind === 'B') {
 			// DTCG belongs to DesignTokensMapper on the PHP side; this runtime
 			// has no equivalent, so the caller must pre-map a DTCG document.
@@ -2068,6 +2948,7 @@
 
 		declarations = stripExternalUrls(declarations, report)
 		declarations = resolveVars(declarations, report)
+		declarations = normaliseColours(declarations, report)
 
 		// Lift the theme's logo out of the stylesheet and into a file before the
 		// sections are built; see `extractLogo()`.
@@ -2098,6 +2979,40 @@
 			manifest,
 			report,
 		)
+
+		// Values a person pinned in the set's local overrides (the nightly sync
+		// passes them): they win over the rules and the repair never moves them;
+		// only the colours that depend on them are repaired.
+		var pinned = settings.pinned || {}
+		Object.keys(pinned).forEach(function (name) {
+			if (name.indexOf('--nldesign-') !== 0) {
+				return
+			}
+
+			semantic[name] = String(pinned[name])
+			if (name === '--nldesign-color-primary') {
+				manifest['theming.primary_color'] = semantic[name]
+			}
+
+			report.push({
+				source: name,
+				target: name,
+				action: 'kept',
+				reason: 'kept-existing-value',
+				value: semantic[name],
+			})
+		})
+
+		// Only on request (the nightly sync): an admin's upload keeps its colours.
+		if (settings.repairContrast === true) {
+			semantic = repairContrast(semantic, table, manifest, report, pinned)
+			sections.component = repairComponents(
+				sections.component,
+				semantic,
+				table,
+				report,
+			)
+		}
 
 		if (logo !== null) {
 			semantic['--nldesign-logo-url'] = logo.css
@@ -2149,8 +3064,8 @@
 	}
 
 	/**
-	 * Extract the app's `--nldesign-*` vocabulary from the two stylesheets that
-	 * declare it, so the caller can hand it to `convert()`. Mirrors
+	 * Extract the app's `--nldesign-*` vocabulary from the stylesheets that
+	 * declare or read it (comments stripped), so the caller can hand it to `convert()`. Mirrors
 	 * `TokenSetConverterService::vocabulary()`.
 	 *
 	 * @param {Array<string>} stylesheets Contents of defaults.css and utrecht-bridge.css.
@@ -2160,7 +3075,9 @@
 		var names = {}
 
 		;(stylesheets || []).forEach(function (css) {
-			var matches = String(css).match(/--nldesign-[\w-]+/g)
+			var matches = String(css)
+				.replace(/\/\*[\s\S]*?\*\//g, '')
+				.match(/--nldesign-[\w-]+/g)
 			if (matches === null) {
 				return
 			}
@@ -2189,6 +3106,8 @@
 		radiusScale: radiusScale,
 		onColor: onColor,
 		parseColor: parseColor,
+		parseColorAlpha: parseColorAlpha,
+		normaliseColour: normaliseColour,
 		ratio: ratio,
 		COMPONENT_PREFIXES: COMPONENT_PREFIXES,
 		PALETTE_ROLE_HEADS: PALETTE_ROLE_HEADS,

@@ -20,7 +20,6 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Command;
 
-use OCA\Thematiq\Service\ConfigBundleService;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
@@ -29,12 +28,12 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Throwable;
 
 /**
- * `occ nldesign:config:import <file> [--dry-run]` — validates (and, unless
+ * `occ thematiq:config:import <file> [--dry-run]` — validates (and, unless
  * `--dry-run`, applies) a configuration bundle produced by
- * `nldesign:config:export` or the settings-panel download, for OTAP
+ * `thematiq:config:export` or the settings-panel download, for OTAP
  * (dev/test/acceptatie/productie) promotion pipelines.
  *
- * Reuses {@see ConfigBundleService::import()} exclusively — no second
+ * Reuses {@see \OCA\Thematiq\Service\ConfigBundleService::import()} exclusively — no second
  * validation path — so the result is identical to the `configBundle#import`
  * HTTP endpoint for the same bundle. Import is all-or-nothing: ANY hard
  * validation failure prints the full per-section error listing and exits
@@ -43,24 +42,7 @@ use Throwable;
  *
  * @spec openspec/specs/config-portability/spec.md
  */
-class ConfigImport extends Command {
-
-	/**
-	 * The configuration bundle service.
-	 *
-	 * @var ConfigBundleService
-	 */
-	private ConfigBundleService $service;
-
-	/**
-	 * Constructor.
-	 *
-	 * @param ConfigBundleService $service The configuration bundle service.
-	 */
-	public function __construct(ConfigBundleService $service) {
-		parent::__construct();
-		$this->service = $service;
-	}//end __construct()
+class ConfigImport extends ConfigBundleCommand {
 
 	/**
 	 * Configure the command name, description, arguments and options.
@@ -70,7 +52,7 @@ class ConfigImport extends Command {
 	 * @spec openspec/specs/config-portability/spec.md
 	 */
 	protected function configure(): void {
-		$this->setName(name: 'nldesign:config:import')
+		$this->setName(name: 'thematiq:config:import')
 			->setDescription(
 				'Import a complete NL Design configuration bundle (validate-everything-first, '
 				. 'then write — any hard validation failure applies nothing).'
@@ -78,7 +60,7 @@ class ConfigImport extends Command {
 			->addArgument(
 				name: 'file',
 				mode: InputArgument::REQUIRED,
-				description: 'The bundle JSON file path'
+				description: 'The bundle JSON file, or a branding package directory or ZIP'
 			)
 			->addOption(
 				name: 'dry-run',
@@ -100,18 +82,34 @@ class ConfigImport extends Command {
 	 * @spec openspec/specs/config-portability/spec.md
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
-		$bundle = $this->readBundle(output: $output, path: (string)$input->getArgument('file'));
-		if ($bundle === null) {
-			return Command::FAILURE;
-		}
-
-		$dryRun = ($input->getOption('dry-run') === true);
+		$request = new ImportRequest(
+			path: (string)$input->getArgument('file'),
+			dryRun: ($input->getOption('dry-run') === true)
+		);
 
 		try {
-			$result = $this->service->import(bundle: $bundle, dryRun: $dryRun);
+			$result = $this->runImport(output: $output, request: $request);
 		} catch (Throwable $e) {
 			$output->writeln('<error>Configuration import failed: ' . $e->getMessage() . '</error>');
 
+			return Command::FAILURE;
+		}
+
+		return $this->report(output: $output, result: $result);
+	}//end execute()
+
+	/**
+	 * Print the outcome of an import and return its exit code.
+	 *
+	 * @param OutputInterface $output The console output.
+	 * @param array<string, mixed>|null $result The import result, or null when the bundle could not be read.
+	 *
+	 * @return int The exit code.
+	 *
+	 * @spec openspec/specs/config-portability/spec.md
+	 */
+	private function report(OutputInterface $output, ?array $result): int {
+		if ($result === null) {
 			return Command::FAILURE;
 		}
 
@@ -124,7 +122,30 @@ class ConfigImport extends Command {
 		$this->printSections(output: $output, result: $result);
 
 		return Command::SUCCESS;
-	}//end execute()
+	}//end report()
+
+	/**
+	 * Import a package (directory or ZIP) or a bare bundle file.
+	 *
+	 * @param OutputInterface $output The console output.
+	 * @param ImportRequest $request The path and whether to validate only.
+	 *
+	 * @return array<string, mixed>|null The import result, or null when a bare bundle could not be read.
+	 *
+	 * @spec openspec/specs/theme-as-code/spec.md
+	 */
+	private function runImport(OutputInterface $output, ImportRequest $request): ?array {
+		if ($this->packages->isPackage(path: $request->path) === true) {
+			return $this->packages->import(path: $request->path, dryRun: $request->dryRun);
+		}
+
+		$bundle = $this->readBundle(output: $output, path: $request->path);
+		if ($bundle === null) {
+			return null;
+		}
+
+		return $this->service->import(bundle: $bundle, dryRun: $request->dryRun);
+	}//end runImport()
 
 	/**
 	 * Read and JSON-decode the bundle file.
@@ -137,16 +158,8 @@ class ConfigImport extends Command {
 	 * @spec openspec/specs/config-portability/spec.md
 	 */
 	private function readBundle(OutputInterface $output, string $path): ?array {
-		if (is_readable($path) === false) {
-			$output->writeln('<error>Cannot read bundle file: ' . $path . '</error>');
-
-			return null;
-		}
-
-		$content = file_get_contents($path);
-		if ($content === false) {
-			$output->writeln('<error>Cannot read bundle file: ' . $path . '</error>');
-
+		$content = $this->readContent(output: $output, path: $path);
+		if ($content === null) {
 			return null;
 		}
 
@@ -159,6 +172,31 @@ class ConfigImport extends Command {
 
 		return $decoded;
 	}//end readBundle()
+
+	/**
+	 * Read the bundle file, reporting a missing or unreadable file.
+	 *
+	 * @param OutputInterface $output The console output.
+	 * @param string $path The bundle file path.
+	 *
+	 * @return string|null The file content, or null when it cannot be read.
+	 *
+	 * @spec openspec/specs/config-portability/spec.md
+	 */
+	private function readContent(OutputInterface $output, string $path): ?string {
+		$content = false;
+		if (is_readable($path) === true) {
+			$content = file_get_contents($path);
+		}
+
+		if ($content === false) {
+			$output->writeln('<error>Cannot read bundle file: ' . $path . '</error>');
+
+			return null;
+		}
+
+		return $content;
+	}//end readContent()
 
 	/**
 	 * Print the full-error listing for a failed (or unresolvable) import.

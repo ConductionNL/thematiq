@@ -49,8 +49,25 @@ Colors are sourced from each organization's official NL Design System token set.
 | Gemeente Den Haag | ![#1a7a3e](https://via.placeholder.com/16/1a7a3e/1a7a3e.png) `#1a7a3e` | `#FFFFFF` | `denhaag.svg` |
 | Gemeente Rotterdam | ![#00811f](https://via.placeholder.com/16/00811f/00811f.png) `#00811f` | `#FFFFFF` | `rotterdam.svg` |
 | xxllnc | ![#333333](https://via.placeholder.com/16/333333/333333.png) `#333333` | `#FFFFFF` | `xxllnc.svg` |
+| `zuiddrecht.svg`, `zuiddrecht-dark.svg`, `zuiddrecht-emblem.svg`, `zuiddrecht-emblem-grey.svg` | Conduction's own design for the demo municipality Zuiddrecht, which does not exist |
+| `wilgenboom.svg`, `wilgenboom-dark.svg`, `wilgenboom-emblem.svg`, `wilgenboom-emblem-grey.svg` | Conduction's own design for Basisschool De Wilgenboom, a demo school in Zuiddrecht, which does not exist |
+| `vaartveld.svg`, `vaartveld-dark.svg`, `vaartveld-emblem.svg`, `vaartveld-emblem-grey.svg` | Conduction's own design for Zuiddrecht College, a demo school in Zuiddrecht, which does not exist |
+| `esdoornveen.svg`, `esdoornveen-dark.svg`, `esdoornveen-emblem.svg`, `esdoornveen-emblem-grey.svg` | Conduction's own design for Esdoornveen, mbo college, a demo school in Zuiddrecht, which does not exist |
+| `warmtepompacademie.svg`, `warmtepompacademie-dark.svg`, `warmtepompacademie-emblem.svg`, `warmtepompacademie-emblem-grey.svg` | Conduction's own design for Warmtepompacademie, a demo school in Zuiddrecht, which does not exist |
+| `zuidwaard.svg`, `zuidwaard-dark.svg`, `zuidwaard-emblem.svg`, `zuidwaard-emblem-grey.svg` | Conduction's own design for Zuidwaard Installatietechniek, a demo installation company in Zuiddrecht, which does not exist |
 | Gemeente Zevenaar | ![#596E28](https://via.placeholder.com/16/596E28/596E28.png) `#596E28` | `#FFFFFF` | -- |
 | Gemeente Zwolle | ![#3A4F93](https://via.placeholder.com/16/3A4F93/3A4F93.png) `#3A4F93` | `#FFFFFF` | -- |
+| (EXAMPLE) Basisschool | ![#B03A12](https://via.placeholder.com/16/B03A12/B03A12.png) `#B03A12` | `#FFFFFF` | `example-basisschool.svg` |
+| (EXAMPLE) Voortgezet onderwijs | ![#2D4FA0](https://via.placeholder.com/16/2D4FA0/2D4FA0.png) `#2D4FA0` | `#FFFFFF` | `example-voortgezet.svg` |
+| (EXAMPLE) College | ![#7A1F6E](https://via.placeholder.com/16/7A1F6E/7A1F6E.png) `#7A1F6E` | `#FFFFFF` | `example-college.svg` |
+| (EXAMPLE) Opleider | ![#0E4D5C](https://via.placeholder.com/16/0E4D5C/0E4D5C.png) `#0E4D5C` | `#FFFFFF` | `example-opleider.svg` |
+| (EXAMPLE) Gemeente | ![#12506B](https://via.placeholder.com/16/12506B/12506B.png) `#12506B` | `#FFFFFF` | `example-gemeente.svg` |
+| Gemeente Zuiddrecht (demo) | ![#3669A5](https://via.placeholder.com/16/3669A5/3669A5.png) `#3669A5` | `#F5F6F8` | `zuiddrecht.svg`, `zuiddrecht-dark.svg` |
+| Basisschool De Wilgenboom (demo) | ![#2F6B4A](https://via.placeholder.com/16/2F6B4A/2F6B4A.png) `#2F6B4A` | `#F5F6F8` | `wilgenboom.svg`, `wilgenboom-dark.svg` |
+| Zuiddrecht College (demo) | ![#1F4FD8](https://via.placeholder.com/16/1F4FD8/1F4FD8.png) `#1F4FD8` | `#F5F6F8` | `vaartveld.svg`, `vaartveld-dark.svg` |
+| Esdoornveen, mbo college (demo) | ![#5B2E91](https://via.placeholder.com/16/5B2E91/5B2E91.png) `#5B2E91` | `#F5F6F8` | `esdoornveen.svg`, `esdoornveen-dark.svg` |
+| Warmtepompacademie (demo) | ![#0B6E7A](https://via.placeholder.com/16/0B6E7A/0B6E7A.png) `#0B6E7A` | `#F5F6F8` | `warmtepompacademie.svg`, `warmtepompacademie-dark.svg` |
+| Zuidwaard Installatietechniek (demo) | ![#243B6B](https://via.placeholder.com/16/243B6B/243B6B.png) `#243B6B` | `#F5F6F8` | `zuidwaard.svg`, `zuidwaard-dark.svg` |
 
 ## Logo Sources
 
@@ -58,7 +75,7 @@ Logos in `img/logos/` are sourced from the following locations:
 
 | Logo | Source |
 |---|---|
-| `rijkshuisstijl.svg` | [Rijkshuisstijl Community](https://github.com/nl-design-system/rijkshuisstijl-community) (national government logo) |
+| `rijkshuisstijl.svg` | [Rijkshuisstijl Community](https://github.com/nl-design-system/rijkshuisstijl-community): the `nederland-map` icon of `packages/components-react/icon-react` (EUPL-1.2), the stand-in its Storybook uses for the Rijkslogo, filled lintblauw 500 |
 | `amsterdam.svg` | [Amsterdam Design System](https://github.com/Amsterdam/design-system) |
 | `denhaag.svg` | [NL Design System themes](https://github.com/nl-design-system/themes) (optimized, 22KB) |
 | `drechterland.svg` | [drechterland.nl](https://www.drechterland.nl) |
@@ -80,4 +97,4 @@ Logos in `img/logos/` are sourced from the following locations:
 - **Background color** is always `#FFFFFF` (white) as the base page background.
 - Logos marked `--` are not yet available. The organization's website either does not provide an SVG version, or requires authentication to access it.
 - The Leiden logo uses white (`#fff`) fills and is designed for dark backgrounds. It requires `--nldesign-color-logo-background` to be visible in the header.
-- The Rijkshuisstijl logo (`rijkshuisstijl.svg`) is a copy of `img/nederland-logo.svg` placed in `img/logos/` for consistency with the theming sync system.
+- The Rijkshuisstijl logo (`rijkshuisstijl.svg`) is the map of the Netherlands, not the Rijkslogo: the `nederland-map` icon the Rijkshuisstijl Community's own Storybook shows in place of the official crown, which may not be used outside official Rijksoverheid media (brand decision 2 December 2026). In the header it stands at the left on white; on the login page the set hangs it in white at the foot of the lintblauw lint (`css/token-overrides/rijkshuisstijl.css`).

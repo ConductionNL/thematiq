@@ -1,0 +1,110 @@
+/**
+ * Page watermark: on
+ * (openspec/changes/page-watermark/specs/workplace-layout/spec.md).
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * Loaded only while the `page_watermark` layout option resolves to on: an
+ * administrator switched it on, or the active token set says so in its
+ * `layout` block. Off is the default, so a set that says nothing loads
+ * nothing and draws exactly as before.
+ *
+ * What is drawn comes from the set's tokens, all optional:
+ *   --thematiq-page-watermark-image     an image (`url(...)`, e.g. var(--image-logo)); none by default
+ *   --thematiq-page-watermark-text      a short text (`'ABC'`) when there is no image; empty by default
+ *   --thematiq-page-watermark-width     the box, 520px by default
+ *   --thematiq-page-watermark-height    the box, 520px by default
+ *   --thematiq-page-watermark-inset-x   how far the box runs past the window's end edge, -140px by default
+ *   --thematiq-page-watermark-inset-y   how far the box runs past the window's bottom edge, -120px by default
+ *   --thematiq-page-watermark-position  where the image sits in its box, `center` by default
+ *   --thematiq-page-watermark-opacity   0.06 by default
+ *   --thematiq-page-watermark-color     the text's colour, the primary element colour by default
+ *   --thematiq-page-watermark-font-size the text's size, 240px by default
+ *   --thematiq-page-watermark-opacity-dark  the opacity in a dark theme, 0 (hidden) by default
+ *
+ * Behind the content, never over it: the mark is the first, negative
+ * z-index child of the content panel, and the panel is its own stacking
+ * context, so the mark paints over the panel's ground and under everything
+ * in it. Cards, widgets and list rows keep their own background over it,
+ * and the sidebar, the navigation and the top bar are outside the panel.
+ * The box is fixed to the window, so it stays put while the content
+ * scrolls. A page without Nextcloud's content panel (#app-content-vue) gets
+ * the mark on its content root instead, so no page draws it twice.
+ *
+ * The login page is not drawn here: its panel has a watermark of its own
+ * (css/workplace-login.css), and a set names the same image for both.
+ */
+/* A ground of its own inside the panel (a dashboard's look background, say)
+   covers the panel's mark. A set's own sheet may draw the same mark on that
+   ground, reading this; it is set only while this sheet is loaded, so such a
+   mark follows the option. Nothing in the shared sheets reads it. */
+:where(body:not(#body-login)) {
+	--thematiq-page-watermark-display: flex;
+}
+
+:where(body:not(#body-login)) #app-content-vue,
+:where(body:not(#body-login))
+	:is(#content, #content-vue):not(:has(#app-content-vue)) {
+	isolation: isolate;
+}
+
+:where(body:not(#body-login)) #app-content-vue::before,
+:where(body:not(#body-login))
+	:is(#content, #content-vue):not(:has(#app-content-vue))::before {
+	content: var(--thematiq-page-watermark-text, '');
+	/* Decorative: no text for assistive technology. */
+	content: var(--thematiq-page-watermark-text, '') / '';
+	position: fixed;
+	inset-inline-end: var(--thematiq-page-watermark-inset-x, -140px);
+	bottom: var(--thematiq-page-watermark-inset-y, -120px);
+	z-index: -1;
+	display: flex;
+	align-items: flex-end;
+	justify-content: flex-end;
+	box-sizing: border-box;
+	width: var(--thematiq-page-watermark-width, 520px);
+	height: var(--thematiq-page-watermark-height, 520px);
+	overflow: hidden;
+	pointer-events: none;
+	user-select: none;
+	background-image: var(--thematiq-page-watermark-image, none);
+	background-repeat: no-repeat;
+	background-position: var(--thematiq-page-watermark-position, center);
+	background-size: contain;
+	color: var(--thematiq-page-watermark-color, var(--color-primary-element));
+	font-size: var(--thematiq-page-watermark-font-size, 240px);
+	font-weight: 700;
+	line-height: 0.8;
+	white-space: nowrap;
+	opacity: var(--thematiq-page-watermark-opacity, 0.06);
+}
+
+/* A dark theme: hidden unless the set names an opacity for it. */
+body[data-theme-dark]:not(#body-login) #app-content-vue::before,
+body[data-themes*='dark']:not(#body-login) #app-content-vue::before,
+body[data-theme-dark]:not(#body-login)
+	:is(#content, #content-vue):not(:has(#app-content-vue))::before,
+body[data-themes*='dark']:not(#body-login)
+	:is(#content, #content-vue):not(:has(#app-content-vue))::before {
+	opacity: var(--thematiq-page-watermark-opacity-dark, 0);
+}
+
+@media (prefers-color-scheme: dark) {
+	body:not([data-theme-light]):not([data-theme-dark]):not(#body-login)
+		#app-content-vue::before,
+	body:not([data-theme-light]):not([data-theme-dark]):not(#body-login)
+		:is(#content, #content-vue):not(:has(#app-content-vue))::before {
+		opacity: var(--thematiq-page-watermark-opacity-dark, 0);
+	}
+}
+
+/* Paper gets the content, not the decoration. */
+@media print {
+	:where(body:not(#body-login)) #app-content-vue::before,
+	:where(body:not(#body-login))
+		:is(#content, #content-vue):not(:has(#app-content-vue))::before {
+		content: none;
+		display: none;
+	}
+}

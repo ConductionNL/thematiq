@@ -21,11 +21,8 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Service;
 
 use OCA\Thematiq\AppInfo\Application;
-use OCP\App\IAppManager;
 use OCP\ICache;
-use OCP\ICacheFactory;
 use OCP\IConfig;
-use Psr\Log\LoggerInterface;
 
 /**
  * Service for filesystem-based token set discovery.
@@ -40,10 +37,12 @@ use Psr\Log\LoggerInterface;
  *     description: string,
  *     design_system: string,
  *     theming?: array<string, mixed>,
+ *     workplaceLayout?: string,
  *     custom?: bool,
  *     warnings?: array<int, array<string, mixed>>,
  *     upstreamVersion?: string,
- *     upstreamRef?: string
+ *     upstreamRef?: string,
+ *     licence?: array<string, mixed>
  * }
  * @psalm-type   TokenSetEntry array{
  *     id: string,
@@ -51,10 +50,12 @@ use Psr\Log\LoggerInterface;
  *     description: string,
  *     design_system: string,
  *     theming?: array<string, mixed>,
+ *     workplaceLayout?: string,
  *     custom?: bool,
  *     warnings?: array<int, array<string, mixed>>,
  *     upstreamVersion?: string,
- *     upstreamRef?: string
+ *     upstreamRef?: string,
+ *     licence?: array<string, mixed>
  * }
  *
  * @spec openspec/specs/token-sets/spec.md
@@ -62,105 +63,15 @@ use Psr\Log\LoggerInterface;
  */
 class TokenSetService {
 
-	/**
-	 * The shipped sets an admin may CHOOSE, as opposed to the ones the app
-	 * ships.
-	 *
-	 * THE SHIPPED DESIGN-SYSTEM SETS ARE NOT GOOD ENOUGH TO SHIP YET. That is
-	 * the whole reason this list exists, and it is a deliberate, temporary
-	 * narrowing of what the admin dropdown and the group-theming picker offer —
-	 * not an oversight and not a permanent policy.
-	 *
-	 * `css/tokens/` holds 47 files and all but a handful fail
-	 * `TokenSetVocabularyAuditService`: they carry a brand palette under names
-	 * nothing reads and declare none of the semantic vocabulary the theme
-	 * consumes, so picking one silently renders Rijkshuisstijl with, at best,
-	 * the wrong header. Offering those is offering a theme that does not work,
-	 * and an admin cannot tell from the dropdown which ones those are. So the
-	 * dropdown offers `nextcloud` — stock, correct by definition, and the
-	 * baseline every conversion is compared against — plus whatever the admin
-	 * has imported themselves.
-	 *
-	 * EACH SET COMES BACK AS IT BECOMES GOOD ENOUGH. The audit is the gate, not
-	 * a person's judgement: a set returns to this list once it passes
-	 * `TokenSetVocabularyAuditService` and its id leaves
-	 * `tests/Unit/fixtures/token-set-vocabulary-allowlist.json`, which is
-	 * shrink-only and must reach empty. At that point every shipped set is
-	 * selectable again and this constant is deleted rather than widened.
-	 *
-	 * Widening this list is one line. Nothing else needs to change, because
-	 * DISCOVERY is deliberately untouched: `getAvailableTokenSets()`, the
-	 * public catalogue, the capabilities, the metrics and both audits still see
-	 * every file on disk, because they answer what the app ships, not what may
-	 * be chosen.
-	 *
-	 * `cunningham` IS LISTED WHILE STILL FAILING THAT AUDIT, and that is a
-	 * deliberate exception rather than the gate being ignored.
-	 *
-	 * The audit measures one thing: how much of the `--nldesign-*` vocabulary
-	 * a SET FILE declares. That is the right measure for an nldesign set, whose
-	 * file is the only place its values come from. It is the wrong measure for
-	 * a bridge-based system. `cunningham`'s stack is
-	 * `lasuite/{fonts,defaults,bridge,element-overrides}`: the bundle's own
-	 * defaults declare 1191 `--lasuite-*` tokens and `bridge.css` sets 52
-	 * Nextcloud `--color-*` variables from them. The set file's 25 tokens are
-	 * supplementary, so counting them says nothing about whether the theme
-	 * renders — and it renders.
-	 *
-	 * It also carries more evidence than any other bundle here: a parity suite,
-	 * a radius-scale suite, a bridge-cascade suite, and
-	 * `tests/css/check-lasuite-bridge-coverage.js`, which asserts every one of
-	 * the 71 audited Nextcloud `--color-*` variables is accounted for in the
-	 * bridge.
-	 *
-	 * Its id therefore STAYS in
-	 * `tests/Unit/fixtures/token-set-vocabulary-allowlist.json`: it has not
-	 * passed the audit and the shrink-only fixture must keep saying so. When
-	 * the audit learns to judge a bridge-based system by its bundle rather than
-	 * by its set file, that entry goes and this paragraph with it.
-	 *
-	 * @var array<int, string>
-	 */
-	public const SELECTABLE_SHIPPED_SETS = ['nextcloud', 'cunningham'];
+	use ProvidesLicenceGate;
 
 	/**
-	 * The app manager for resolving paths.
-	 *
-	 * @var IAppManager
+	 * TTL (seconds) for a shipped set's cached warnings. The key already
+	 * changes with the app version and the set's own CSS; the TTL bounds how
+	 * long an edit to a shared design-system file, which the key does not
+	 * cover, can go unseen on a development checkout.
 	 */
-	private IAppManager $appManager;
-
-	/**
-	 * The config service for reading the custom-set appconfig manifest.
-	 *
-	 * @var IConfig
-	 */
-	private IConfig $config;
-
-	/**
-	 * The logger for the defensive id-collision warning.
-	 *
-	 * @var LoggerInterface
-	 */
-	private LoggerInterface $logger;
-
-	/**
-	 * The shipped-set contrast audit service (runtime warning surface, and
-	 * the `wcagLevel` audit path the public catalogue projection reuses).
-	 *
-	 * @var ShippedTokenSetAuditService
-	 */
-	private ShippedTokenSetAuditService $audit;
-
-	/**
-	 * The vocabulary-completeness audit service — the second, independent
-	 * warning source: whether a shipped set defines the `--nldesign-*`
-	 * vocabulary the design system reads at all (as opposed to whether its
-	 * colours are legible, which is `$audit`'s job).
-	 *
-	 * @var TokenSetVocabularyAuditService
-	 */
-	private TokenSetVocabularyAuditService $vocabularyAudit;
+	private const WARNINGS_CACHE_TTL = 3600;
 
 	/**
 	 * Distributed cache for the resolved WCAG level, keyed by set id.
@@ -176,39 +87,53 @@ class TokenSetService {
 	private ICache $wcagCache;
 
 	/**
+	 * Local cache for a shipped set's audit warnings (see cachedShippedWarnings()).
+	 *
+	 * @var ICache
+	 */
+	private ICache $warningsCache;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IAppManager $appManager The app manager for resolving paths.
-	 * @param IConfig $config The config service.
-	 * @param LoggerInterface $logger The logger.
-	 * @param ShippedTokenSetAuditService $audit The shipped-set contrast audit service.
-	 * @param ICacheFactory $cacheFactory Creates the distributed WCAG-level cache.
-	 * @param TokenSetVocabularyAuditService $vocabularyAudit The vocabulary-completeness audit service.
+	 * @param TokenSetFiles $setFiles The app manager, the runtime file store and the set file reader.
+	 * @param TokenSetRuntime $runtime The config, the cache factory and the logger.
+	 * @param TokenSetAudits $audits The contrast, vocabulary and typeface audits.
 	 */
 	public function __construct(
-		IAppManager $appManager,
-		IConfig $config,
-		LoggerInterface $logger,
-		ShippedTokenSetAuditService $audit,
-		ICacheFactory $cacheFactory,
-		TokenSetVocabularyAuditService $vocabularyAudit,
+		private readonly TokenSetFiles $setFiles,
+		private readonly TokenSetRuntime $runtime,
+		private readonly TokenSetAudits $audits,
 	) {
-		$this->appManager = $appManager;
-		$this->config = $config;
-		$this->logger = $logger;
-		$this->audit = $audit;
-		$this->wcagCache = $cacheFactory->createDistributed(prefix: 'thematiq_wcag_level');
-		$this->vocabularyAudit = $vocabularyAudit;
+		$this->wcagCache = $runtime->cacheFactory->createDistributed(prefix: 'thematiq_wcag_level');
+		$this->warningsCache = $runtime->cacheFactory->createLocal(prefix: 'thematiq_set_warnings');
 	}//end __construct()
 
 	/**
 	 * Get the absolute path to the app's directory.
 	 *
+	 * Public because `TokenSetSelectionPolicy` reads `token-sets.json` from the
+	 * same root this service discovers from, and resolving the path twice is how
+	 * two layers end up disagreeing about which app directory they are in.
+	 *
 	 * @return string The app directory path.
+	 *
+	 * @spec openspec/specs/token-sets/spec.md#requirement-filesystem-based-discovery
 	 */
-	private function getAppPath(): string {
-		return $this->appManager->getAppPath('thematiq');
+	public function getAppPath(): string {
+		return $this->setFiles->appManager->getAppPath('thematiq');
 	}//end getAppPath()
+
+	/**
+	 * The config service the licence gate keeps its confirmations in.
+	 *
+	 * @return IConfig The config.
+	 *
+	 * @spec openspec/specs/token-set-licences/spec.md#requirement-every-path-that-applies-a-set-asks-the-same-gate
+	 */
+	protected function licenceConfig(): IConfig {
+		return $this->runtime->config;
+	}//end licenceConfig()
 
 	/**
 	 * Get all available token sets with metadata.
@@ -225,62 +150,27 @@ class TokenSetService {
 	 */
 	public function getAvailableTokenSets(): array {
 		$appPath = $this->getAppPath();
-		$tokensDir = $appPath . '/css/tokens';
-		$manifestPath = $appPath . '/token-sets.json';
+		// Shipped metadata (token-sets.json), uploaded metadata (appconfig), and
+		// the Nextcloud branding each set captured when it was saved (see
+		// BrandingCaptureService): what the admin had on when they saved this
+		// theme, which is what applying the theme is meant to bring back.
+		$sources = [
+			'appPath' => $appPath,
+			'shipped' => $this->readManifest(manifestPath: $appPath . '/token-sets.json'),
+			'custom' => $this->readCustomManifest(),
+			'captured' => $this->readCapturedTheming(),
+		];
 
-		// Read metadata from token-sets.json (shipped sets).
-		$metadata = $this->readManifest(manifestPath: $manifestPath);
-
-		// Read metadata for admin-uploaded custom sets from appconfig.
-		$customMetadata = $this->readCustomManifest();
-
-		// Nextcloud branding a set captured when it was saved (see
-		// BrandingCaptureService). It replaces the set's own theming block:
-		// it is what the admin had on when they saved this theme, which is
-		// what applying the theme is meant to bring back.
-		$captured = $this->readCapturedTheming();
-
-		// Scan filesystem for actual CSS files.
+		// Scan the release for shipped sets and the store for uploaded ones.
 		$tokenSets = [];
-		if (is_dir($tokensDir) === true) {
-			$files = scandir($tokensDir);
-			foreach ($files as $file) {
-				if (str_ends_with($file, '.css') === true) {
-					$id = basename($file, '.css');
-					$isCustom = str_starts_with($id, 'custom-');
+		foreach ($this->setFiles->files->fileNames(appPath: $appPath, directory: 'css/tokens', store: $this->setFiles->store) as $file) {
+			if (str_ends_with($file, '.css') === true) {
+				$tokenSets[] = $this->catalogueEntry(id: basename($file, '.css'), sources: $sources);
+			}
+		}
 
-					// Shipped manifest takes precedence on an (impossible) id
-					// collision; log it so the operator can investigate.
-					$shippedMeta = $metadata[$id] ?? null;
-					$meta = $this->resolveMeta(id: $id, shippedMeta: $shippedMeta, customMeta: ($customMetadata[$id] ?? null));
-
-					$tokenSet = [
-						'id' => $id,
-						'name' => $meta['name'] ?? $this->formatName(id: $id),
-						'description' => $meta['description'] ?? 'Design tokens for ' . $this->formatName(id: $id),
-						'design_system' => $meta['design_system'] ?? 'nldesign',
-					];
-					if (isset($meta['theming']) === true && is_array($meta['theming']) === true) {
-						$tokenSet['theming'] = $meta['theming'];
-					}
-
-					if (isset($captured[$id]) === true && is_array($captured[$id]) === true) {
-						$tokenSet['theming'] = $captured[$id];
-					}
-
-					$tokenSet = $this->applyProvenance(tokenSet: $tokenSet, meta: ($meta ?? []));
-					$tokenSet = $this->applyWarnings(
-						tokenSet: $tokenSet,
-						meta: ($meta ?? []),
-						appPath: $appPath,
-						id: $id,
-						isCustom: ($isCustom === true && $shippedMeta === null)
-					);
-
-					$tokenSets[] = $tokenSet;
-				}//end if
-			}//end foreach
-		}//end if
+		// Keep what this read audited for the next read after a cache flush.
+		$this->audits->stored?->write(appPath: $appPath);
 
 		// Sort alphabetically by name.
 		usort($tokenSets, fn ($a, $b) => strcasecmp($a['name'], $b['name']));
@@ -297,7 +187,7 @@ class TokenSetService {
 	 */
 	private function readCapturedTheming(): array {
 		$captured = json_decode(
-			(string)$this->config->getAppValue(Application::APP_ID, BrandingCaptureService::CAPTURED_KEY, '{}'),
+			(string)$this->runtime->config->getAppValue(Application::APP_ID, BrandingCaptureService::CAPTURED_KEY, '{}'),
 			true
 		);
 		if (is_array($captured) === false) {
@@ -306,66 +196,6 @@ class TokenSetService {
 
 		return $captured;
 	}//end readCapturedTheming()
-
-	/**
-	 * Get the token sets an admin may select: `SELECTABLE_SHIPPED_SETS` plus
-	 * every admin-imported `custom-*` set.
-	 *
-	 * Three ids are never filtered out, whatever the list says, because
-	 * narrowing a picker must not be able to change what an instance is doing:
-	 *
-	 *  1. The set the instance is CURRENTLY running. Dropping it would render
-	 *     the panel with no option selected, and the first save would silently
-	 *     re-theme the instance to whatever happened to be first.
-	 *  2. Any set a per-group mapping points at, for the same reason — the
-	 *     group picker is fed from this list too, and a group's theme would
-	 *     disappear from the UI while still applying.
-	 *  3. Every `custom-*` set, unconditionally. The converter tells the admin
-	 *     their upload was "added and selectable"; a filter that then hid it
-	 *     would make the converter a liar.
-	 *
-	 * Read straight from `IConfig` rather than through `GroupThemingService`,
-	 * which depends on this service — the group key is a plain JSON array of
-	 * `{group, tokenSet}` and re-reading it here avoids a circular dependency.
-	 *
-	 * @return array<int, TokenSetEntry> The selectable token sets, same shape and order as `getAvailableTokenSets()`.
-	 *
-	 * @spec openspec/specs/token-sets/spec.md#requirement-only-fully-functional-brands-are-selectable
-	 */
-	public function getSelectableTokenSets(): array {
-		$all = $this->getAvailableTokenSets();
-
-		$keep = array_fill_keys(self::SELECTABLE_SHIPPED_SETS, true);
-
-		// (1) Whatever the instance is running right now.
-		$active = $this->config->getAppValue(Application::APP_ID, 'token_set', 'nextcloud');
-		if ($active !== '') {
-			$keep[$active] = true;
-		}
-
-		// (2) Every set a group mapping points at.
-		$rawMapping = $this->config->getAppValue(Application::APP_ID, 'group_token_sets', '[]');
-		$decodedMapping = json_decode($rawMapping, true);
-		if (is_array($decodedMapping) === true) {
-			foreach ($decodedMapping as $entry) {
-				if (is_array($entry) === true && is_string($entry['tokenSet'] ?? null) === true) {
-					$keep[$entry['tokenSet']] = true;
-				}
-			}
-		}
-
-		$selectable = [];
-		foreach ($all as $tokenSet) {
-			$id = $tokenSet['id'];
-
-			// (3) An imported set is always selectable.
-			if (isset($keep[$id]) === true || str_starts_with($id, 'custom-') === true) {
-				$selectable[] = $tokenSet;
-			}
-		}
-
-		return $selectable;
-	}//end getSelectableTokenSets()
 
 	/**
 	 * Project the catalogue to the closed, non-admin, 5-field public shape:
@@ -405,7 +235,7 @@ class TokenSetService {
 				'name' => $entry['name'],
 				'design_system' => $entry['design_system'],
 				'theming' => $theming,
-				'wcagLevel' => $this->audit->computeCachedWcagLevel(
+				'wcagLevel' => $this->audits->audit->computeCachedWcagLevel(
 					cache: $this->wcagCache,
 					appPath: $appPath,
 					tokenSetId: $entry['id'],
@@ -439,8 +269,97 @@ class TokenSetService {
 			$tokenSet['upstreamRef'] = $meta['upstreamRef'];
 		}
 
+		$licence = $this->licenceGate()->licenceOf(tokenSetId: (string)$tokenSet['id']);
+		if ($licence !== null) {
+			$licence['confirmed'] = ($this->licenceGate()->confirmation(tokenSetId: (string)$tokenSet['id']) !== null);
+			$tokenSet['licence'] = $licence;
+		}
+
 		return $tokenSet;
 	}//end applyProvenance()
+
+	/**
+	 * The catalogue entry of one discovered set file.
+	 *
+	 * @param string $id The token set id (the file name without `.css`).
+	 * @param array<string, mixed> $sources The app path, and the shipped and uploaded metadata and captured branding by id.
+	 *
+	 * @return array<string, mixed> The entry.
+	 *
+	 * @spec openspec/specs/token-sets/spec.md
+	 */
+	private function catalogueEntry(string $id, array $sources): array {
+		// Shipped manifest takes precedence on an (impossible) id collision;
+		// resolveMeta() logs it so the operator can investigate.
+		$shippedMeta = ($sources['shipped'][$id] ?? null);
+		$meta = $this->resolveMeta(id: $id, shippedMeta: $shippedMeta, customMeta: ($sources['custom'][$id] ?? null));
+
+		$tokenSet = $this->baseEntry(id: $id, meta: $meta);
+		$theming = $this->entryTheming(candidates: [($sources['captured'][$id] ?? null), ($meta['theming'] ?? null)]);
+		if ($theming !== null) {
+			$tokenSet['theming'] = $theming;
+		}
+
+		// The workplace layout the set brings, for the Layout column of the token sets table.
+		$workplaceLayout = ($meta['layout']['workplace_layout'] ?? null);
+		if (is_string($workplaceLayout) === true) {
+			$tokenSet['workplaceLayout'] = $workplaceLayout;
+		}
+
+		// Every layout default the set brings, for the "the theme says" lines of the Layout panel.
+		if (is_array($meta['layout'] ?? null) === true) {
+			$tokenSet['layout'] = $meta['layout'];
+		}
+
+		$listed = new ListedTokenSet(
+			id: $id,
+			appPath: $sources['appPath'],
+			meta: ($meta ?? []),
+			entry: $this->applyProvenance(tokenSet: $tokenSet, meta: ($meta ?? []))
+		);
+
+		return $this->applyWarnings(set: $listed, isCustom: (str_starts_with($id, 'custom-') === true && $shippedMeta === null));
+	}//end catalogueEntry()
+
+	/**
+	 * The id, name, description and design system of a catalogue entry, with
+	 * defaults where the metadata has none.
+	 *
+	 * @param string $id The token set id.
+	 * @param array<string, mixed>|null $meta The resolved metadata.
+	 *
+	 * @return array<string, mixed> The entry.
+	 *
+	 * @spec openspec/specs/token-sets/spec.md
+	 */
+	private function baseEntry(string $id, ?array $meta): array {
+		return [
+			'id' => $id,
+			'name' => $meta['name'] ?? $this->formatName(id: $id),
+			'description' => $meta['description'] ?? 'Design tokens for ' . $this->formatName(id: $id),
+			'design_system' => $meta['design_system'] ?? 'nldesign',
+		];
+	}//end baseEntry()
+
+	/**
+	 * The theming block of a catalogue entry: the captured branding when the
+	 * set has one, else the manifest's own block.
+	 *
+	 * @param array<int, mixed> $candidates The captured branding, then the manifest's block.
+	 *
+	 * @return array<string, mixed>|null The first candidate that is a block, or null.
+	 *
+	 * @spec openspec/specs/token-sets/spec.md
+	 */
+	private function entryTheming(array $candidates): ?array {
+		foreach ($candidates as $theming) {
+			if (is_array($theming) === true) {
+				return $theming;
+			}
+		}
+
+		return null;
+	}//end entryTheming()
 
 	/**
 	 * Resolve the merged metadata for one discovered id, logging (and
@@ -457,7 +376,7 @@ class TokenSetService {
 	 */
 	private function resolveMeta(string $id, ?array $shippedMeta, ?array $customMeta): ?array {
 		if ($shippedMeta !== null && $customMeta !== null) {
-			$this->logger->warning(
+			$this->runtime->logger->warning(
 				'NL Design token set id "' . $id . '" exists in both the shipped and custom manifests; using the shipped metadata.'
 			);
 
@@ -473,10 +392,7 @@ class TokenSetService {
 	 * against the shared ContrastService for a shipped set (or a custom id
 	 * shadowed by a shipped manifest entry).
 	 *
-	 * @param array<string, mixed> $tokenSet The token set entry being built.
-	 * @param array<string, mixed> $meta The merged manifest metadata for this id.
-	 * @param string $appPath The app directory path.
-	 * @param string $id The token set id.
+	 * @param ListedTokenSet $set The set: its id, app path, merged manifest metadata and entry so far.
 	 * @param bool $isCustom Whether this is a genuine (unshadowed) custom upload.
 	 *
 	 * @return array<string, mixed> The token set entry with warnings applied, if any.
@@ -484,24 +400,104 @@ class TokenSetService {
 	 * @spec openspec/specs/token-sets/spec.md
 	 * @spec openspec/specs/token-sets/spec.md#requirement-incomplete-sets-are-surfaced-in-the-admin-dropdown
 	 */
-	private function applyWarnings(array $tokenSet, array $meta, string $appPath, string $id, bool $isCustom): array {
+	private function applyWarnings(ListedTokenSet $set, bool $isCustom): array {
+		$tokenSet = $set->entry;
 		if ($isCustom === true) {
 			$tokenSet['custom'] = true;
-			if (isset($meta['warnings']) === true && is_array($meta['warnings']) === true) {
-				$tokenSet['warnings'] = $meta['warnings'];
+			if (isset($set->meta['warnings']) === true && is_array($set->meta['warnings']) === true) {
+				$tokenSet['warnings'] = $set->meta['warnings'];
 			}
 
 			return $tokenSet;
 		}
 
+		$warnings = $this->cachedShippedWarnings(set: $set);
+		if (empty($warnings) === false) {
+			$tokenSet['warnings'] = $warnings;
+		}
+
+		return $tokenSet;
+	}//end applyWarnings()
+
+	/**
+	 * The warnings of a shipped set, from the local cache when its inputs are
+	 * unchanged.
+	 *
+	 * The three audits parse the set's CSS and the design system's own files,
+	 * which for the whole catalogue took seconds on every request that lists
+	 * the sets (the admin page among them). Their result depends only on those
+	 * files and on the entry itself, so the key covers the app version (the
+	 * shipped files), the set's CSS content (a synced or edited set), and the
+	 * entry's design system, theming and metadata (captured branding, manifest
+	 * changes). Local, not distributed: the inputs are this server's files.
+	 * Without a `memcache.local` Nextcloud hands out a NullCache, and the
+	 * audits then run on every read, as they did before this cache.
+	 *
+	 * On a local cache miss (after a PHP-FPM restart, or once the hour is up)
+	 * the warnings come from AuditWarningsStore when the app's files are
+	 * unchanged, so the first read after a deploy does not audit every set
+	 * again (~3 s for the shipped catalogue).
+	 *
+	 * @param ListedTokenSet $set The set: its id, app path, merged manifest metadata and entry so far.
+	 *
+	 * @return array<int, mixed> The set's warnings, contrast first.
+	 *
+	 * @spec openspec/specs/token-sets/spec.md#requirement-incomplete-sets-are-surfaced-in-the-admin-dropdown
+	 */
+	private function cachedShippedWarnings(ListedTokenSet $set): array {
+		$css = $this->setFiles->files->read(appPath: $set->appPath, name: 'css/tokens/' . $set->id . '.css', store: $this->setFiles->store);
+		$key = $set->id . '-' . md5(
+			(string)json_encode(
+				[
+					$this->setFiles->appManager->getAppVersion('thematiq'),
+					// Xxh3, not md5: the key hashes every shipped set's CSS (~9 MB) on each
+					// catalogue read; md5 took ~8.7 ms of that, xxh3 ~0.3 ms.
+					hash('xxh3', (string)$css),
+					$set->entry['design_system'],
+					($set->entry['theming'] ?? []),
+					$set->meta,
+				]
+			)
+		);
+
+		$cached = $this->warningsCache->get(key: $key);
+		if (is_array($cached) === true) {
+			$this->audits->stored?->keep(key: $key, warnings: $cached);
+			return $cached;
+		}
+
+		// The local cache empties on every PHP-FPM restart: take the warnings
+		// app data kept for the same inputs before auditing again.
+		$warnings = $this->audits->stored?->get(appPath: $set->appPath, key: $key);
+		if ($warnings === null) {
+			$warnings = $this->auditShippedSet(set: $set);
+			$this->audits->stored?->put(key: $key, warnings: $warnings);
+		}
+
+		$this->warningsCache->set(key: $key, value: $warnings, ttl: self::WARNINGS_CACHE_TTL);
+
+		return $warnings;
+	}//end cachedShippedWarnings()
+
+	/**
+	 * Run the contrast, vocabulary and typeface audits for a shipped set.
+	 *
+	 * @param ListedTokenSet $set The set: its id, app path, merged manifest metadata and entry so far.
+	 *
+	 * @return array<int, mixed> The set's warnings, contrast first.
+	 *
+	 * @spec openspec/specs/token-sets/spec.md#requirement-incomplete-sets-are-surfaced-in-the-admin-dropdown
+	 * @spec openspec/specs/token-sets/spec.md#requirement-a-set-says-when-its-typeface-cannot-be-served
+	 */
+	private function auditShippedSet(ListedTokenSet $set): array {
 		// Shipped set: surface the same non-blocking WCAG contrast warning
 		// the apply dialog raises for a custom upload, so a sub-AA or
 		// unevaluated shipped set is not silently applied.
-		$warnings = $this->audit->warningsFor(
-			appPath: $appPath,
-			id: $id,
-			designSystem: $tokenSet['design_system'],
-			theming: ($tokenSet['theming'] ?? [])
+		$warnings = $this->audits->audit->warningsFor(
+			appPath: $set->appPath,
+			id: $set->id,
+			designSystem: $set->entry['design_system'],
+			theming: ($set->entry['theming'] ?? [])
 		);
 
 		// ...and the vocabulary verdict on the same channel: a set that never
@@ -511,15 +507,23 @@ class TokenSetService {
 		// the existing ones keep their position in the list.
 		$warnings = array_merge(
 			$warnings,
-			$this->vocabularyAudit->warningsFor(appPath: $appPath, id: $id, meta: $meta)
+			$this->audits->vocabularyAudit->warningsFor(appPath: $set->appPath, id: $set->id, meta: $set->meta)
 		);
 
-		if (empty($warnings) === false) {
-			$tokenSet['warnings'] = $warnings;
-		}
+		// ...and the typeface verdict, on the same channel. A set that names a
+		// family nothing serves renders the next one in its stack, usually
+		// Arial, and no contrast ratio or missing-token count reveals that: the
+		// page just looks like another organisation. Where the family cannot be
+		// redistributed, the warning carries the licence position and the action
+		// from the set's own `font` block, so the administrator is told rather
+		// than left to notice.
+		$warnings = array_merge(
+			$warnings,
+			$this->audits->fontAudit->warningsFor(appPath: $set->appPath, id: $set->id, meta: $set->meta)
+		);
 
-		return $tokenSet;
-	}//end applyWarnings()
+		return $warnings;
+	}//end auditShippedSet()
 
 	/**
 	 * Check if a token set exists on the filesystem.
@@ -536,10 +540,7 @@ class TokenSetService {
 			return false;
 		}
 
-		$appPath = $this->getAppPath();
-		$cssFile = $appPath . '/css/tokens/' . $tokenSetId . '.css';
-
-		return file_exists($cssFile);
+		return $this->setFiles->files->exists(appPath: $this->getAppPath(), name: 'css/tokens/' . $tokenSetId . '.css', store: $this->setFiles->store);
 	}//end isValidTokenSet()
 
 	/**
@@ -552,28 +553,7 @@ class TokenSetService {
 	 * @spec openspec/specs/token-sets/spec.md
 	 */
 	private function readManifest(string $manifestPath): array {
-		if (file_exists($manifestPath) === false) {
-			return [];
-		}
-
-		$content = file_get_contents($manifestPath);
-		if ($content === false) {
-			return [];
-		}
-
-		$data = json_decode($content, true);
-		if (is_array($data) === false) {
-			return [];
-		}
-
-		$indexed = [];
-		foreach ($data as $entry) {
-			if (isset($entry['id']) === true) {
-				$indexed[$entry['id']] = $entry;
-			}
-		}
-
-		return $indexed;
+		return (new IndexedJsonManifest())->read(path: $manifestPath);
 	}//end readManifest()
 
 	/**
@@ -588,7 +568,7 @@ class TokenSetService {
 	 * @spec openspec/specs/custom-token-sets/spec.md
 	 */
 	private function readCustomManifest(): array {
-		$raw = $this->config->getAppValue(Application::APP_ID, 'custom_token_sets', '{}');
+		$raw = $this->runtime->config->getAppValue(Application::APP_ID, 'custom_token_sets', '{}');
 		$decoded = json_decode($raw, true);
 
 		if (is_array($decoded) === false) {

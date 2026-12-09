@@ -190,26 +190,62 @@ class MigrateUserPreferences implements IRepairStep {
 		$this->failed = 0;
 
 		try {
-			// The callback returns null rather than void: IUserManager treats a
-			// `false` return as "stop iterating", so the contract is
-			// Closure(IUser): (bool|null) and null means "keep going".
-			$this->userManager->callForSeenUsers(
-				function (IUser $user): ?bool {
-					$this->migrateUser(userId: $user->getUID());
-					return null;
-				}
-			);
+			$this->migrateSeenUsers();
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				'Thematiq: could not enumerate users; per-user preferences were not migrated',
-				['exception' => $e->getMessage()]
-			);
-			$output->warning(
-				'MigrateUserPreferences: user enumeration failed; preferences left under the nldesign app id.'
-			);
+			$this->reportEnumerationFailure(error: $e, output: $output);
 			return;
-		}//end try
+		}
 
+		$this->reportCounts(output: $output);
+	}//end run()
+
+	/**
+	 * Migrate the preferences of every user the instance has seen.
+	 *
+	 * @return void
+	 */
+	private function migrateSeenUsers(): void {
+		// The callback returns null rather than void: IUserManager treats a
+		// `false` return as "stop iterating", so the contract is
+		// Closure(IUser): (bool|null) and null means "keep going".
+		$this->userManager->callForSeenUsers(
+			function (IUser $user): ?bool {
+				$this->migrateUser(userId: $user->getUID());
+				return null;
+			}
+		);
+	}//end migrateSeenUsers()
+
+	/**
+	 * Log and report that the users could not be walked.
+	 *
+	 * @param Throwable $error What went wrong.
+	 * @param IOutput $output The repair output.
+	 *
+	 * @return void
+	 */
+	private function reportEnumerationFailure(Throwable $error, IOutput $output): void {
+		$this->logger->warning(
+			'Thematiq: could not enumerate users; per-user preferences were not migrated',
+			['exception' => $error->getMessage()]
+		);
+		$output->warning(
+			'MigrateUserPreferences: user enumeration failed; preferences left under the nldesign app id.'
+		);
+	}//end reportEnumerationFailure()
+
+	/**
+	 * Report what the user walk did.
+	 *
+	 * A method of its own because the counters are written inside the
+	 * callForSeenUsers() callback: read inline after that call, a static
+	 * analyser still sees the zeroes run() set and calls the check redundant.
+	 *
+	 * @param IOutput $output The output interface for progress reporting.
+	 *
+	 * @return void
+	 */
+	private function reportCounts(IOutput $output): void {
 		if ($this->migrated === 0 && $this->alreadyPresent === 0 && $this->failed === 0) {
 			$output->info(
 				'MigrateUserPreferences: no stored nldesign user preferences on this install; nothing to do.'
@@ -221,8 +257,7 @@ class MigrateUserPreferences implements IRepairStep {
 			'MigrateUserPreferences: migrated ' . $this->migrated . ' preference(s); '
 			. $this->alreadyPresent . ' already set under thematiq; ' . $this->failed . ' failed.'
 		);
-
-	}//end run()
+	}//end reportCounts()
 
 	/**
 	 * Copy one user's stored preferences from the old app id to the new one.
@@ -233,31 +268,55 @@ class MigrateUserPreferences implements IRepairStep {
 	 */
 	private function migrateUser(string $userId): void {
 		foreach ($this->oldKeysFor(userId: $userId) as $key) {
-			// Read and write both inside the try — see the class docblock.
-			try {
-				$old = $this->config->getUserValue($userId, self::OLD_APP_ID, $key, '');
-				if ($old === '') {
-					continue;
-				}
-
-				$existing = $this->config->getUserValue($userId, Application::APP_ID, $key, '');
-				if ($existing !== '') {
-					$this->alreadyPresent++;
-					continue;
-				}
-
-				$this->config->setUserValue($userId, Application::APP_ID, $key, $old);
-				$this->migrated++;
-			} catch (Throwable $e) {
-				$this->failed++;
-				$this->logger->warning(
-					'Thematiq: could not migrate one user preference; leaving it under the old app id',
-					['key' => $key, 'exception' => $e->getMessage()]
-				);
-			}//end try
-		}//end foreach
-
+			$this->migrateKey(userId: $userId, key: $key);
+		}
 	}//end migrateUser()
+
+	/**
+	 * Migrate one preference; a failure is counted and logged, and leaves it under the old app id.
+	 *
+	 * Read and write both inside the try — see the class docblock.
+	 *
+	 * @param string $userId The user id.
+	 * @param string $key The preference key.
+	 *
+	 * @return void
+	 */
+	private function migrateKey(string $userId, string $key): void {
+		try {
+			$this->copyKey(userId: $userId, key: $key);
+		} catch (Throwable $e) {
+			$this->failed++;
+			$this->logger->warning(
+				'Thematiq: could not migrate one user preference; leaving it under the old app id',
+				['key' => $key, 'exception' => $e->getMessage()]
+			);
+		}
+	}//end migrateKey()
+
+	/**
+	 * Copy one stored preference to the new app id, unless it is empty or already set there.
+	 *
+	 * @param string $userId The user id.
+	 * @param string $key The preference key.
+	 *
+	 * @return void
+	 */
+	private function copyKey(string $userId, string $key): void {
+		$old = $this->config->getUserValue($userId, self::OLD_APP_ID, $key, '');
+		if ($old === '') {
+			return;
+		}
+
+		$existing = $this->config->getUserValue($userId, Application::APP_ID, $key, '');
+		if ($existing !== '') {
+			$this->alreadyPresent++;
+			return;
+		}
+
+		$this->config->setUserValue($userId, Application::APP_ID, $key, $old);
+		$this->migrated++;
+	}//end copyKey()
 
 	/**
 	 * Every preference key this user has stored under the old app id.

@@ -13,7 +13,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://github.com/ConductionNL/thematiq
  *
- * @spec openspec/changes/component-playground/specs/component-playground/spec.md
+ * @spec openspec/specs/component-playground/spec.md
  */
 
 declare(strict_types=1);
@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Service;
 
 use OCA\Thematiq\AppInfo\Application;
-use OCP\App\IAppManager;
+use OCP\IL10N;
 use Throwable;
 
 /**
@@ -34,61 +34,22 @@ use Throwable;
  * instead of three, and so the assembly can be tested without rendering a
  * settings form.
  *
- * @spec openspec/changes/component-playground/specs/component-playground/spec.md
+ * @spec openspec/specs/component-playground/spec.md
  */
 class PlaygroundStateService {
 
 	/**
-	 * Resolves the app directory, so the inventory is read from the installed
-	 * app rather than from a path guessed relative to this file.
-	 *
-	 * @var IAppManager
-	 */
-	private IAppManager $appManager;
-
-	/**
-	 * Resolves the token values and the variable-to-token map.
-	 *
-	 * @var TokenSetPreviewService
-	 */
-	private TokenSetPreviewService $previewValues;
-
-	/**
-	 * Owns the reason-code vocabulary the playground's token-less rows are
-	 * worded from.
-	 *
-	 * @var TokenSetConverterService
-	 */
-	private TokenSetConverterService $converter;
-
-	/**
-	 * The running instance's own stock theme, as tokens.
-	 *
-	 * Only consulted for the stock set, whose values live in the instance rather
-	 * than in a file — see {@see getExportTokens()}.
-	 *
-	 * @var StockTokensService
-	 */
-	private StockTokensService $stockTokens;
-
-	/**
 	 * Constructor.
 	 *
-	 * @param IAppManager              $appManager    Resolves the app directory.
-	 * @param TokenSetPreviewService   $previewValues Resolves token values and sources.
-	 * @param TokenSetConverterService $converter     The conversion reason vocabulary.
-	 * @param StockTokensService       $stockTokens   The instance's own stock theme.
+	 * @param PlaygroundTokenSources $sources The app manager, the token preview, the converter and the stock tokens.
+	 * @param IL10N $l10n The app's translations.
+	 * @param PlaygroundSetFiles $setFiles The runtime file store, the set file reader and the server version.
 	 */
 	public function __construct(
-		IAppManager $appManager,
-		TokenSetPreviewService $previewValues,
-		TokenSetConverterService $converter,
-		StockTokensService $stockTokens,
+		private readonly PlaygroundTokenSources $sources,
+		private readonly IL10N $l10n,
+		private readonly PlaygroundSetFiles $setFiles = new PlaygroundSetFiles(),
 	) {
-		$this->appManager = $appManager;
-		$this->previewValues = $previewValues;
-		$this->converter = $converter;
-		$this->stockTokens = $stockTokens;
 	}//end __construct()
 
 	/**
@@ -117,15 +78,15 @@ class PlaygroundStateService {
 	 */
 	private function getExportTokens(string $tokenSetId): array {
 		if ($tokenSetId !== CssInjectionService::STOCK_TOKEN_SET) {
-			return $this->previewValues->getDeclaredTokens(tokenSetId: $tokenSetId);
+			return $this->sources->previewValues->getDeclaredTokens(tokenSetId: $tokenSetId);
 		}
 
-		$stock = $this->stockTokens->getTokens();
+		$stock = $this->sources->stockTokens->getTokens();
 		if ($stock !== []) {
 			return $stock;
 		}
 
-		return $this->previewValues->getDeclaredTokens(tokenSetId: $tokenSetId);
+		return $this->sources->previewValues->getDeclaredTokens(tokenSetId: $tokenSetId);
 	}//end getExportTokens()
 
 	/**
@@ -135,23 +96,71 @@ class PlaygroundStateService {
 	 *
 	 * @return array<string, mixed> Map of initial-state key to value.
 	 *
-	 * @spec openspec/changes/component-playground/specs/component-playground/spec.md
+	 * @spec openspec/specs/component-playground/spec.md
 	 */
 	public function getInitialState(string $tokenSetId): array {
 		return [
 			'playgroundInventory' => $this->getInventory(),
 			'playgroundReasons' => $this->getReasons(),
-			'playgroundTokens' => $this->previewValues->getResolvedTokens(tokenSetId: $tokenSetId),
+			'playgroundTokens' => $this->sources->previewValues->getResolvedTokens(tokenSetId: $tokenSetId),
 			'playgroundExportTokens' => $this->getExportTokens(tokenSetId: $tokenSetId),
-			'playgroundTokenSources' => $this->previewValues->getTokenSources(),
+			'playgroundTokenSources' => $this->sources->previewValues->getTokenSources(),
 			'playgroundVersion' => $this->getServerMajor(),
 			// The set these values came from, so an export is named after the
 			// set it actually contains. Published rather than re-derived in the
 			// script, because a session preview decides it and the script has
 			// no business knowing that rule twice.
 			'playgroundSet' => $tokenSetId,
+			// The set's dark values, for the light and dark switch of "Your component".
+			'playgroundDarkTokens' => $this->getDarkTokens(tokenSetId: $tokenSetId),
 		];
 	}//end getInitialState()
+
+	/**
+	 * The `--nldesign-*` values the set's generated dark stylesheet gives a user who chose
+	 * the dark theme: the `body[data-theme-dark]` block of `css/tokens/dark/{set}.css`.
+	 *
+	 * @param string $tokenSetId The token set.
+	 *
+	 * @return array<string, string> Token => dark value; empty when the set has no dark file.
+	 *
+	 * @spec openspec/specs/own-component-preview/spec.md#requirement-the-frame-can-show-the-dark-theme
+	 */
+	private function getDarkTokens(string $tokenSetId): array {
+		if (preg_match('/^[a-z0-9-]+$/', $tokenSetId) !== 1) {
+			return [];
+		}
+
+		// An uploaded set's dark file lives in the runtime store, a shipped one in the release.
+		$css = (string)$this->setFiles->files->read(
+			appPath: $this->sources->appManager->getAppPath(Application::APP_ID),
+			name: 'css/tokens/dark/' . $tokenSetId . '.css',
+			store: $this->setFiles->store
+		);
+
+		return $this->darkBlockTokens(css: $css);
+	}//end getDarkTokens()
+
+	/**
+	 * The `--nldesign-*` declarations of a stylesheet's first dark block, without `!important`.
+	 *
+	 * @param string $css The set's dark stylesheet.
+	 *
+	 * @return array<string, string> Token => value; empty when there is no dark block.
+	 */
+	private function darkBlockTokens(string $css): array {
+		if (preg_match('/body\[data-theme-dark\][^{]*\{([^}]*)\}/', $css, $block) !== 1) {
+			return [];
+		}
+
+		preg_match_all('/(--nldesign-[a-z0-9-]+)\s*:\s*([^;]+);/', $block[1], $matches, PREG_SET_ORDER);
+		$tokens = [];
+		foreach ($matches as $match) {
+			$tokens[$match[1]] = trim((string)preg_replace('/\s*!important\s*$/', '', $match[2]));
+		}
+
+		return $tokens;
+	}//end darkBlockTokens()
 
 	/**
 	 * The major Nextcloud version this instance is running.
@@ -164,28 +173,25 @@ class PlaygroundStateService {
 	 * they take it — and this is the one it opens on, because the version you
 	 * are running is the one you are asking about first.
 	 *
-	 * Resolved through the deprecated array-returning `\OCP\Util::getVersion()`
-	 * for the same reason `ComplianceReportService` does: a type-hinted
-	 * `\OCP\ServerVersion` constructor dependency is a DI problem on older
-	 * servers, and this value is read once to pick a default.
+	 * Read from the injected `\OCP\ServerVersion` (public since NC 31, below
+	 * this app's floor of 32), replacing the `\OCP\Util::getVersion()` call
+	 * deprecated since 31.
 	 *
 	 * @return int The major version, or 0 when it cannot be read.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) - see rationale above.
-	 *
-	 * @spec openspec/changes/component-playground/specs/component-playground/spec.md
+	 * @spec openspec/specs/component-playground/spec.md
 	 */
 	protected function getServerMajor(): int {
-		try {
-			$version = \OCP\Util::getVersion();
+		if ($this->setFiles->serverVersion === null) {
+			// Only without a full Nextcloud bootstrap, which in practice means
+			// an isolated unit test. Zero is not a version the switch offers,
+			// so the instrument falls back to the newest one it knows.
+			return 0;
+		}
 
-			return (int)($version[0] ?? 0);
+		try {
+			return (int)($this->setFiles->serverVersion->getVersion()[0] ?? 0);
 		} catch (Throwable $e) {
-			// Only reachable without a full Nextcloud bootstrap, which in
-			// practice means an isolated unit test. Zero is not a version the
-			// switch offers, so the instrument falls back to the newest one it
-			// knows — a working switch either way, and nothing worth a
-			// dependency on a logger to say.
 			return 0;
 		}
 	}//end getServerMajor()
@@ -201,10 +207,10 @@ class PlaygroundStateService {
 	 *
 	 * @return array<string, mixed> The decoded inventory, or an empty one.
 	 *
-	 * @spec openspec/changes/component-playground/specs/component-playground/spec.md
+	 * @spec openspec/specs/component-playground/spec.md
 	 */
 	public function getInventory(): array {
-		$path = $this->appManager->getAppPath(Application::APP_ID) . '/js/playground/components.json';
+		$path = $this->sources->appManager->getAppPath(Application::APP_ID) . '/js/playground/components.json';
 
 		$raw = false;
 		if (is_file($path) === true) {
@@ -220,8 +226,115 @@ class PlaygroundStateService {
 			return ['version' => 0, 'tabs' => [], 'components' => []];
 		}
 
-		return $decoded;
+		return $this->translateInventory(inventory: $decoded);
 	}//end getInventory()
+
+	/**
+	 * The inventory with its chrome in the admin's language.
+	 *
+	 * The panel's own words live in this data file rather than in `t()` calls:
+	 * a component's title and subtitle, what each token paints, what a look
+	 * with no token is and why, and what differs per Nextcloud version. The
+	 * frontend renders them as they arrive, so they are translated here, from
+	 * the same `thematiq` catalogue the rest of the panel reads. The keys are
+	 * the English strings in the file; tests/Unit/Service/PlaygroundStateServiceTest.php
+	 * fails on any of them that has no Dutch entry in l10n/nl.json.
+	 *
+	 * Ids, class names, token names and reason codes are data and stay as
+	 * they are.
+	 *
+	 * @param array<string, mixed> $inventory The decoded inventory.
+	 *
+	 * @return array<string, mixed> The same inventory, its chrome translated.
+	 *
+	 * @spec openspec/specs/component-playground/spec.md
+	 */
+	private function translateInventory(array $inventory): array {
+		foreach ($inventory['components'] as $index => $component) {
+			if (is_array($component) === false) {
+				continue;
+			}
+
+			$inventory['components'][$index] = $this->translateComponent(component: $component);
+		}
+
+		return $inventory;
+	}//end translateInventory()
+
+	/**
+	 * One component's chrome translated: its title and subtitle, and the words of its lists.
+	 *
+	 * @param array<string, mixed> $component The component.
+	 *
+	 * @return array<string, mixed> The component, translated.
+	 */
+	private function translateComponent(array $component): array {
+		$component = $this->translateFields(entry: $component, fields: ['title', 'subtitle']);
+		foreach (['tokens' => ['paints'], 'fixed' => ['what', 'why'], 'versionNotes' => ['text']] as $list => $fields) {
+			if (is_array($component[$list] ?? null) === true) {
+				$component[$list] = $this->translateList(entries: $component[$list], fields: $fields);
+			}
+		}
+
+		return $component;
+	}//end translateComponent()
+
+	/**
+	 * The given fields of every entry of a list translated; an entry that is not an object stays.
+	 *
+	 * @param array<array-key, mixed> $entries The list.
+	 * @param array<int, string> $fields The fields to translate.
+	 *
+	 * @return array<array-key, mixed> The list, translated.
+	 */
+	private function translateList(array $entries, array $fields): array {
+		foreach ($entries as $at => $entry) {
+			if (is_array($entry) === true) {
+				$entries[$at] = $this->translateFields(entry: $entry, fields: $fields);
+			}
+		}
+
+		return $entries;
+	}//end translateList()
+
+	/**
+	 * Translate the named string fields of one entry, leaving the rest alone.
+	 *
+	 * @param array<string, mixed> $entry One inventory entry.
+	 * @param array<int, string> $fields The fields that are chrome.
+	 *
+	 * @return array<string, mixed> The entry, those fields translated.
+	 *
+	 * @spec openspec/specs/component-playground/spec.md
+	 */
+	private function translateFields(array $entry, array $fields): array {
+		foreach ($fields as $field) {
+			if (is_string($entry[$field] ?? null) === true && $entry[$field] !== '') {
+				$entry[$field] = $this->translate(text: $entry[$field]);
+			}
+		}
+
+		return $entry;
+	}//end translateFields()
+
+	/**
+	 * Translate one data-file string.
+	 *
+	 * IL10N::t() runs every string through vsprintf(), so a literal `%` in a
+	 * data-file string ("mixed at 10% from this colour") is read as a format
+	 * specifier and throws, which took down the whole admin form (#824). The
+	 * catalogue keys carry the escaped `%%` form, the way a literal percent
+	 * sign is written in any Nextcloud translation source.
+	 *
+	 * @param string $text The English source string.
+	 *
+	 * @return string The translation, with any `%` back as a single `%`.
+	 *
+	 * @spec openspec/specs/component-playground/spec.md
+	 */
+	private function translate(string $text): string {
+		return $this->l10n->t(str_replace('%', '%%', $text));
+	}//end translate()
 
 	/**
 	 * The reason-code vocabulary, so a row with no token and a token an import
@@ -229,11 +342,20 @@ class PlaygroundStateService {
 	 *
 	 * @return array<string, string> Map of reason code to sentence.
 	 *
-	 * @spec openspec/changes/component-playground/specs/component-playground/spec.md
+	 * @spec openspec/specs/component-playground/spec.md
 	 */
 	public function getReasons(): array {
 		try {
-			return $this->converter->getReasons();
+			// Translated here, for the panel: the converter's own callers write
+			// the English sentence into import reports.
+			$reasons = $this->sources->converter->getReasons();
+			foreach ($reasons as $code => $reason) {
+				if (is_string($reason) === true) {
+					$reasons[$code] = $this->translate(text: $reason);
+				}
+			}
+
+			return $reasons;
 		} catch (Throwable $e) {
 			// The mapping table is the converter's own dependency. Without it
 			// every row still renders; only the explanatory sentence falls back

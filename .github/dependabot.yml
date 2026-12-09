@@ -2,7 +2,6 @@ version: 2
 updates:
   - package-ecosystem: "npm"
     directory: "/"
-    target-branch: "development"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10
@@ -64,7 +63,6 @@ updates:
   # being released here and arriving here.
   - package-ecosystem: "composer"
     directory: "/"
-    target-branch: "development"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10
@@ -74,3 +72,27 @@ updates:
         - "*"
       exclude:
         - "conduction/*"
+
+  # The documentation site ships from docs/ on development. Dependabot scans
+  # the DEFAULT branch, which is still main, where the site lived under
+  # docusaurus/; every docs alert therefore named a path development no longer
+  # has, and docs/package-lock.json was never scanned at all (#246). This entry
+  # points Dependabot at the tree that actually ships.
+  - package-ecosystem: "npm"
+    directory: "/docs"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 2
+      include:
+        - "*"
+      exclude:
+        - "@conduction/*"
+
+  # Keeps the commit-SHA pins of the workflow actions current; the version
+  # comment next to each pin is what dependabot reads and rewrites.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"

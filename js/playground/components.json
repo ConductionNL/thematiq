@@ -137,7 +137,7 @@
 				{
 					"callout": 1,
 					"what": "Header height",
-					"why": "Nextcloud fixes the header height itself — 50px on 32 and 33, 44px from 35 — and keeps every glyph above the WCAG 2.5.8 target size.",
+					"why": "Nextcloud fixes the header height itself: 50px on 32 and 33, 44px from 35. It keeps every glyph above the WCAG 2.5.8 target size.",
 					"code": "clickable-area-locked"
 				}
 			]
@@ -194,7 +194,7 @@
 				{
 					"callout": 1,
 					"what": "The page behind the card",
-					"why": "The login page shows the background image where the instance has one, and otherwise the background colour from Nextcloud's theming settings — neither is a token this editor writes.",
+					"why": "The login page shows the background image where the instance has one, and otherwise the background colour from Nextcloud's theming settings. Neither is a token this editor writes.",
 					"code": "routed-to-core-theming"
 				},
 				{
@@ -405,13 +405,33 @@
 					"name": "--nldesign-component-navigation-active-background-color",
 					"paints": "The selected entry's wash and its marker stripe",
 					"callout": 2
+				},
+				{
+					"name": "--nldesign-component-navigation-active-color",
+					"paints": "The selected entry's label and icon, on the wash Nextcloud 34 and later draw",
+					"callout": 2
+				},
+				{
+					"name": "--nldesign-component-navigation-badge-background-color",
+					"paints": "The count badge of a navigation entry",
+					"callout": 2
+				},
+				{
+					"name": "--nldesign-component-navigation-badge-color",
+					"paints": "Its number",
+					"callout": 2
+				},
+				{
+					"name": "--nldesign-component-navigation-background-color",
+					"paints": "The navigation column's own surface",
+					"callout": 1
 				}
 			],
 			"fixed": [
 				{
 					"callout": 3,
 					"what": "The hovered and selected washes",
-					"why": "Nextcloud mixes the primary element colour into the background rather than reading a colour token — 8% hovered, 16% selected, 22% both — so the shade is computed in the browser and there is nothing to edit but the colour it is mixed from.",
+					"why": "Nextcloud mixes the primary element colour into the background instead of reading a colour token: 8% hovered, 16% selected, 22% both. The browser computes the shade, so the only thing to edit is the colour it is mixed from.",
 					"code": "derived-by-nextcloud"
 				},
 				{
@@ -422,8 +442,8 @@
 				},
 				{
 					"callout": 1,
-					"what": "Navigation and page surface",
-					"why": "The column takes Nextcloud's own main background and sits on its plain page background; Nextcloud theming owns both, so dark mode keeps working.",
+					"what": "Page surface",
+					"why": "The column sits on Nextcloud's own plain page background. Nextcloud theming owns it, so dark mode keeps working.",
 					"code": "routed-to-core-theming"
 				}
 			]
@@ -475,16 +495,19 @@
 					"name": "--nldesign-component-content-card-scrollbar-color",
 					"paints": "Scrollbar thumb",
 					"callout": 1
+				},
+				{
+					"name": "--nldesign-component-content-card-shadow-color",
+					"paints": "The shadow under cards inside it",
+					"callout": 1
+				},
+				{
+					"name": "--nldesign-component-content-surface-background-color",
+					"paints": "The surface cards sit on, not the cards themselves",
+					"callout": 1
 				}
 			],
-			"fixed": [
-				{
-					"callout": 1,
-					"what": "Content surface",
-					"why": "The surface every app draws on is Nextcloud's own main background, which Nextcloud theming owns.",
-					"code": "routed-to-core-theming"
-				}
-			]
+			"fixed": []
 		},
 		{
 			"id": "table",
@@ -821,13 +844,18 @@
 					"name": "--nldesign-component-avatar-online-status-color",
 					"paints": "The online status dot",
 					"callout": 1
+				},
+				{
+					"name": "--nldesign-component-avatar-initials-color",
+					"paints": "The initials of an avatar without a picture",
+					"callout": 1
 				}
 			],
 			"fixed": [
 				{
 					"callout": 1,
-					"what": "The disc and its initials",
-					"why": "Nextcloud renders an avatar as an image — uploaded, or generated from the account name — so no token paints it; an opaque image covers whatever colour the cascade puts behind it.",
+					"what": "The disc",
+					"why": "Nextcloud renders an avatar as an image, uploaded or generated from the account name, so no token paints the disc. An opaque image covers whatever colour the cascade puts behind it.",
 					"code": "logo-extracted"
 				}
 			]
@@ -875,7 +903,7 @@
 			"id": "settings-section",
 			"tab": "content",
 			"title": "Settings section",
-			"subtitle": "NcSettingsSection — the frame this panel is in",
+			"subtitle": "NcSettingsSection: the frame this panel is in",
 			"ground": "content",
 			"layout": "wide",
 			"classes": [],
@@ -971,6 +999,11 @@
 					"name": "--nldesign-component-textbox-invalid-border-color",
 					"paints": "Invalid border",
 					"callout": 3
+				},
+				{
+					"name": "--nldesign-component-textbox-color",
+					"paints": "The typed text",
+					"callout": 1
 				}
 			],
 			"fixed": [
@@ -1363,6 +1396,11 @@
 					"name": "--nldesign-component-button-primary-action-hover-background-color",
 					"paints": "Background on hover",
 					"callout": 2
+				},
+				{
+					"name": "--nldesign-component-button-primary-action-border-color",
+					"paints": "Border",
+					"callout": 1
 				},
 				{
 					"name": "--nldesign-component-button-focus-border-color",
@@ -1759,7 +1797,7 @@
 			"id": "badge-counter",
 			"tab": "status",
 			"title": "Badge & counter",
-			"subtitle": "NcCounterBubble and the favourite star",
+			"subtitle": "NcCounterBubble, the favourite star and status pills",
 			"ground": "content",
 			"classes": [],
 			"radiusToken": "--border-radius-pill",
@@ -1773,6 +1811,11 @@
 					"n": 2,
 					"id": "favorite",
 					"label": "favourite star"
+				},
+				{
+					"n": 3,
+					"id": "pill",
+					"label": "status pills"
 				}
 			],
 			"versionNotes": [
@@ -1803,6 +1846,56 @@
 					"name": "--nldesign-component-badge-favorite-color",
 					"paints": "The favourite star",
 					"callout": 2
+				},
+				{
+					"name": "--nldesign-component-status-badge-info-background-color",
+					"paints": "The light tint of the info pill",
+					"callout": 3
+				},
+				{
+					"name": "--nldesign-component-status-badge-info-color",
+					"paints": "Its label",
+					"callout": 3
+				},
+				{
+					"name": "--nldesign-component-status-badge-success-background-color",
+					"paints": "The light tint of the success pill",
+					"callout": 3
+				},
+				{
+					"name": "--nldesign-component-status-badge-success-color",
+					"paints": "Its label",
+					"callout": 3
+				},
+				{
+					"name": "--nldesign-component-status-badge-warning-background-color",
+					"paints": "The light tint of the warning pill",
+					"callout": 3
+				},
+				{
+					"name": "--nldesign-component-status-badge-warning-color",
+					"paints": "Its label",
+					"callout": 3
+				},
+				{
+					"name": "--nldesign-component-status-badge-error-background-color",
+					"paints": "The light tint of the error pill",
+					"callout": 3
+				},
+				{
+					"name": "--nldesign-component-status-badge-error-color",
+					"paints": "Its label",
+					"callout": 3
+				},
+				{
+					"name": "--nldesign-component-status-badge-neutral-background-color",
+					"paints": "The fill of a pill without a status colour",
+					"callout": 3
+				},
+				{
+					"name": "--nldesign-component-status-badge-neutral-color",
+					"paints": "Its label",
+					"callout": 3
 				}
 			],
 			"fixed": []

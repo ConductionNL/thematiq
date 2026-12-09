@@ -1,0 +1,286 @@
+<?php
+
+/**
+ * Thematiq Login Grid Validator.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category  Service
+ * @package   OCA\Thematiq
+ * @author    Conduction <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * @link      https://github.com/ConductionNL/thematiq
+ *
+ * @spec openspec/changes/login-widget-grid/specs/login-widget-grid/spec.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Thematiq\Service;
+
+/**
+ * Checks a login grid an administrator saves, before it is stored, and names
+ * every field it refuses (`widgets[2].props.links[0].url: address`). The
+ * resolver ({@see LoginGrid}) would drop the same things silently on the
+ * page; the editor needs to say which field to fix.
+ *
+ * Refused: a grid that is not `{formSide?, widgets}`, more than
+ * {@see LoginGrid::MAX_WIDGETS} widgets, an unknown widget type, a place off
+ * the grid, a value that is not a string or a language map of strings, a text
+ * too long, an address that may not be linked, an image source that is not a
+ * web address or a path here, and a widget with nothing to show.
+ *
+ * @spec openspec/changes/login-widget-grid/specs/login-widget-grid/spec.md
+ */
+final class LoginGridValidator {
+
+	/**
+	 * The props that hold an address to link, by name.
+	 *
+	 * @var list<string>
+	 */
+	private const LINK_KEYS = ['url', 'link'];
+
+	/**
+	 * The refused fields of a grid; empty when it may be stored.
+	 *
+	 * @param mixed $grid The grid as sent.
+	 *
+	 * @return list<array{path: string, reason: string}> The refusals.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - LoginGrid holds the grid's pure rules.
+	 *
+	 * @spec openspec/changes/login-widget-grid/specs/login-widget-grid/spec.md
+	 */
+	public static function errors(mixed $grid): array {
+		if (is_array($grid) === false) {
+			return [['path' => 'grid', 'reason' => 'shape']];
+		}
+
+		$errors = [];
+		$side = ($grid['formSide'] ?? 'start');
+		if (in_array($side, LoginGrid::FORM_SIDES, true) === false) {
+			$errors[] = ['path' => 'formSide', 'reason' => 'value'];
+		}
+
+		$widgets = ($grid['widgets'] ?? null);
+		if (is_array($widgets) === false || array_is_list($widgets) === false) {
+			$errors[] = ['path' => 'widgets', 'reason' => 'shape'];
+			return $errors;
+		}
+
+		if (count($widgets) > LoginGrid::MAX_WIDGETS) {
+			$errors[] = ['path' => 'widgets', 'reason' => 'too_many'];
+			return $errors;
+		}
+
+		foreach ($widgets as $index => $widget) {
+			$errors = array_merge($errors, self::widgetErrors(widget: $widget, path: 'widgets[' . $index . ']'));
+		}
+
+		return $errors;
+	}//end errors()
+
+	/**
+	 * The refused fields of one widget.
+	 *
+	 * @param mixed $widget The widget.
+	 * @param string $path Its path.
+	 *
+	 * @return list<array{path: string, reason: string}> The refusals.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - LoginGrid holds the grid's pure rules.
+	 */
+	private static function widgetErrors(mixed $widget, string $path): array {
+		if (is_array($widget) === false) {
+			return [['path' => $path, 'reason' => 'shape']];
+		}
+
+		$key = ($widget['widgetKey'] ?? null);
+		if (in_array($key, LoginGrid::TYPES, true) === false) {
+			return [['path' => $path . '.widgetKey', 'reason' => 'unknown']];
+		}
+
+		$props = ($widget['props'] ?? []);
+		if (is_array($props) === false) {
+			return [['path' => $path . '.props', 'reason' => 'shape']];
+		}
+
+		$errors = [];
+		if (LoginGrid::isPlaced(widget: $widget) === false) {
+			$errors[] = ['path' => $path, 'reason' => 'place'];
+		}
+
+		$errors = array_merge($errors, self::valueErrors(values: $props, path: $path . '.props', key: ''));
+		if ($errors === [] && self::shows(key: $key, props: $props) === false) {
+			$errors[] = ['path' => $path . '.props', 'reason' => 'empty'];
+		}
+
+		return $errors;
+	}//end widgetErrors()
+
+	/**
+	 * Whether a widget shows something in at least one of its languages.
+	 *
+	 * @param string $key The widget type.
+	 * @param array<array-key, mixed> $props The props.
+	 *
+	 * @return bool True when it does.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - LoginGrid holds the grid's pure rules.
+	 */
+	private static function shows(string $key, array $props): bool {
+		foreach (self::languages(values: $props) as $language) {
+			$grid = LoginGrid::fromSource(
+				source: ['grid' => ['widgets' => [['widgetKey' => $key, 'props' => self::withoutWindow(props: $props)]]]],
+				language: $language
+			);
+			if ($grid !== null) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end shows()
+
+	/**
+	 * The props without their expiry and window: a notice planned for next week is not empty.
+	 *
+	 * @param array<array-key, mixed> $props The props.
+	 *
+	 * @return array<array-key, mixed> The props.
+	 */
+	private static function withoutWindow(array $props): array {
+		unset($props['expires'], $props['from'], $props['until']);
+		return $props;
+	}//end withoutWindow()
+
+	/**
+	 * The language codes a value tree names, and `en` for plain strings.
+	 *
+	 * @param array<array-key, mixed> $values The values.
+	 *
+	 * @return list<string> The languages.
+	 */
+	private static function languages(array $values): array {
+		$languages = ['en' => true];
+		self::collectLanguages(values: $values, languages: $languages);
+
+		return array_map('strval', array_keys($languages));
+	}//end languages()
+
+	/**
+	 * Add every language-code key of a leaf value in the tree to $languages.
+	 *
+	 * Keys whose value is itself an array are walked into, not counted, as
+	 * array_walk_recursive did before.
+	 *
+	 * @param array<array-key, mixed> $values The values.
+	 * @param array<string, true> $languages The languages found so far.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/login-widget-grid/specs/login-widget-grid/spec.md
+	 */
+	private static function collectLanguages(array $values, array &$languages): void {
+		foreach ($values as $key => $value) {
+			if (is_array($value) === true) {
+				self::collectLanguages(values: $value, languages: $languages);
+				continue;
+			}
+
+			if (is_string($key) === true && preg_match('/^[a-z]{2}([_-][A-Za-z]{2,4})?$/', $key) === 1) {
+				$languages[$key] = true;
+			}
+		}
+	}//end collectLanguages()
+
+	/**
+	 * The refused values of a tree of props: every leaf a string or a language map.
+	 *
+	 * @param array<array-key, mixed> $values The values.
+	 * @param string $path Their path.
+	 * @param string $key The key they hang under (for an address rule).
+	 *
+	 * @return list<array{path: string, reason: string}> The refusals.
+	 */
+	private static function valueErrors(array $values, string $path, string $key): array {
+		$errors = [];
+		foreach ($values as $name => $value) {
+			$here = $path . '.' . $name;
+			$rule = (string)$name;
+			if (is_int($name) === true) {
+				$here = $path . '[' . $name . ']';
+			}
+
+			if (is_int($name) === true || self::isLanguage(name: (string)$name) === true) {
+				$rule = $key;
+			}
+
+			if (is_array($value) === true) {
+				$errors = array_merge($errors, self::valueErrors(values: $value, path: $here, key: $rule));
+				continue;
+			}
+
+			$reason = self::leafError(value: $value, rule: $rule);
+			if ($reason !== null) {
+				$errors[] = ['path' => $here, 'reason' => $reason];
+			}
+		}
+
+		return $errors;
+	}//end valueErrors()
+
+	/**
+	 * Why one value is refused, or null.
+	 *
+	 * @param mixed $value The value.
+	 * @param string $rule The prop it belongs to.
+	 *
+	 * @return string|null The reason.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - CopyValues and LoginWidgetProps hold the value rules.
+	 */
+	private static function leafError(mixed $value, string $rule): ?string {
+		if (is_string($value) === false) {
+			return 'type';
+		}
+
+		$value = trim($value);
+		$limit = CopyValues::MAX_LENGTH;
+		if ($rule === 'markdown') {
+			$limit = LoginWidgetProps::MAX_MARKDOWN;
+		}
+
+		if (mb_strlen($value) > $limit) {
+			return 'too_long';
+		}
+
+		if ($value === '') {
+			return null;
+		}
+
+		if (in_array($rule, self::LINK_KEYS, true) === true && LoginWidgetProps::isLink(value: $value) === false) {
+			return 'address';
+		}
+
+		if ($rule === 'src' && CopyValues::isAddress(value: $value) === false) {
+			return 'address';
+		}
+
+		return null;
+	}//end leafError()
+
+	/**
+	 * Whether a key names a language (`nl`, `en_GB`).
+	 *
+	 * @param string $name The key.
+	 *
+	 * @return bool True when it does.
+	 */
+	private static function isLanguage(string $name): bool {
+		return preg_match('/^[a-z]{2}([_-][A-Za-z]{2,4})?$/', $name) === 1;
+	}//end isLanguage()
+}//end class

@@ -30,7 +30,7 @@
  * pure parts are unit-testable without a DOM) and `window.NldesignLayerSwap`
  * in the browser. No `import`/`export`, because `js/admin.js` is not built.
  *
- * @spec openspec/changes/apply-without-reload/specs/css-architecture/spec.md
+ * @spec openspec/specs/css-architecture/spec.md
  */
 ;(function (root, factory) {
 	var api = factory()
@@ -159,7 +159,6 @@
 		}
 
 		return found.sort(function (left, right) {
-			// eslint-disable-next-line no-bitwise
 			return (left.compareDocumentPosition(right) & 4) === 4 ? -1 : 1
 		})
 	}

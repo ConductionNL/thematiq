@@ -30,7 +30,7 @@
  * `window.ThematiqPlayground` in the browser, where it also boots itself. No
  * `import`/`export`, because this app has no bundler.
  *
- * @spec openspec/changes/component-playground/specs/component-playground/spec.md
+ * @spec openspec/specs/component-playground/spec.md
  */
 ;(function (root, factory) {
 	var api = factory()
@@ -80,6 +80,24 @@
 
 			return String(vars[name])
 		})
+	}
+
+	/**
+	 * The plural twin of t(): the page's n(), or the English form with %n
+	 * filled in when the catalogue is not there.
+	 *
+	 * @param {string} app The app the catalogue belongs to.
+	 * @param {string} singular The English singular.
+	 * @param {string} plural The English plural.
+	 * @param {number} count The count.
+	 * @return {string} The translation.
+	 */
+	function n(app, singular, plural, count) {
+		if (typeof window !== 'undefined' && typeof window.n === 'function') {
+			return window.n(app, singular, plural, count)
+		}
+
+		return (count === 1 ? singular : plural).replace('%n', String(count))
 	}
 
 	/** The chip that means "no component: show the whole tab". */
@@ -159,31 +177,91 @@
 	 * do not overlap. The container is named rather than assumed to be the
 	 * parent, because a table row's siblings live in `tbody` and a navigation
 	 * entry's in the column, not in whatever element happens to wrap them.
+	 *
+	 * The rest says how the pick reaches a keyboard and a screen reader, which
+	 * the class alone never did (WCAG 2.1.1 and 4.1.2):
+	 *
+	 *  - `state` is the attribute that carries the pick, with `value` on the
+	 *    picked row. `aria-selected` is only valid on a row whose `role`
+	 *    supports it (a tab, an option, a table row); everything else says it
+	 *    with `aria-current`, which any element may carry.
+	 *  - `role` and `groupRole` give a set the widget semantics it acts out.
+	 *  - `arrows` marks a composite widget: one tab stop for the whole set
+	 *    (roving tabindex) and the arrow keys moving between its rows, which is
+	 *    the contract a tablist or a listbox promises. `follows` moves the pick
+	 *    with the focus, the way tabs do; an option waits for Enter or Space.
+	 *    A set without `arrows` puts every row in the tab order instead.
 	 */
 	var PICKABLE = [
-		{ row: '.nldesign-pg-tab', group: '.nldesign-pg-tabs', on: 'is-active' },
+		{
+			row: '.nldesign-pg-tab',
+			group: '.nldesign-pg-tabs',
+			on: 'is-active',
+			role: 'tab',
+			groupRole: 'tablist',
+			state: 'aria-selected',
+			value: 'true',
+			arrows: 'horizontal',
+			follows: true,
+		},
 		{
 			row: '.nldesign-pg-nav-entry',
 			group: '.nldesign-pg-nav',
 			on: 'is-selected active',
+			role: 'link',
+			state: 'aria-current',
+			value: 'page',
 		},
 		{
 			row: '.nldesign-pg-listitem',
 			group: '.nldesign-pg-list',
 			on: 'is-selected active',
+			state: 'aria-current',
+			value: 'true',
 		},
-		{ row: '.nldesign-pg-rec', group: '.app-content-list', on: 'is-selected' },
+		{
+			row: '.nldesign-pg-rec',
+			group: '.app-content-list',
+			on: 'is-selected',
+			state: 'aria-current',
+			value: 'true',
+		},
 		{
 			row: '.nldesign-pg-table tbody tr',
 			group: '.nldesign-pg-table tbody',
 			on: 'is-selected',
+			state: 'aria-selected',
+			value: 'true',
 		},
 		{
 			row: '.nldesign-pg-crumb',
 			group: '.nldesign-pg-crumbs',
 			on: 'is-current',
+			role: 'link',
+			state: 'aria-current',
+			value: 'page',
 		},
 	]
+
+	/**
+	 * The options of the select specimen, which are chosen rather than picked:
+	 * choosing one writes it into the field (see interact()). They are a
+	 * listbox all the same, and wear their choice the way a picked row does.
+	 */
+	var OPTIONS = {
+		row: '.nldesign-pg-option',
+		group: '.nldesign-pg-options',
+		on: 'is-selected',
+		role: 'option',
+		groupRole: 'listbox',
+		state: 'aria-selected',
+		value: 'true',
+		arrows: 'vertical',
+		follows: false,
+	}
+
+	/** Every set the keyboard and the accessibility tree have to reach. */
+	var SETS = PICKABLE.concat([OPTIONS])
 
 	/**
 	 * What the stage reports when each specimen button is pressed.
@@ -352,6 +430,38 @@
 	}
 
 	/**
+	 * The hash for a selection while a panel of the page may be open. The components panel
+	 * holds the preview: a chosen tab and component go in the hash (`#preview=<tab>/<component>`,
+	 * which reopens the panel), while the resting views keep the panel's own (`#components` on
+	 * the first tab's full view, `#components/own` on Your components with nothing chosen).
+	 * The motion panel keeps `#motion`. Any other open panel (#groups, #sets) does not hold the
+	 * preview and keeps its own hash.
+	 *
+	 * @param {?string} panel The open panel of the page, or null.
+	 * @param {string} tab An editor tab id.
+	 * @param {string} component A component id, or the full-view sentinel.
+	 * @return {?string} The hash, including its `#`, or null when the open panel keeps its own.
+	 */
+	function hashIn(panel, tab, component) {
+		if (panel === 'components') {
+			if (tab === OWN_TAB && (component === FULL_VIEW || component === OWN)) {
+				return '#components/own'
+			}
+			if (tab === 'content' && component === FULL_VIEW) {
+				return '#components'
+			}
+			return hashFor(tab, component)
+		}
+		if (panel === 'motion') {
+			return '#motion'
+		}
+		if (panel !== null) {
+			return null
+		}
+		return hashFor(tab, component)
+	}
+
+	/**
 	 * The `--nldesign-*` values of the active set with the admin's current
 	 * overrides folded in, as one flat `:root` block sorted by name — the shape
 	 * `css/tokens/*.css` and the custom-set upload both accept.
@@ -371,14 +481,21 @@
 	 * One is chosen by the same rule `StockTokensService::canonical()` applies
 	 * to the same map in the other direction, and the rest are reported.
 	 *
+	 * With a design system named, the file says so in a comment of its own, and
+	 * the custom-set upload recognises it: the file is then stored as it is, on
+	 * that design system, instead of being converted — which filled every token
+	 * the set left out with nldesign fallbacks, so an exported theme came back
+	 * as a different one.
+	 *
 	 * @param {Object<string, string>} tokens The resolved --nldesign-* values of the active set.
 	 * @param {Object<string, string>} overrides The admin's --color-* overrides.
 	 * @param {Object<string, string>} sources Map of --color-* to the --nldesign-* token it reads.
+	 * @param {string} [designSystem] The design system the set is worn on.
 	 * @return {{css: string, unexpressed: Array<string>, overruled: Array<Object>}}
 	 *         The file, the overrides no token could carry, and the ones a
 	 *         competing override took the token from.
 	 */
-	function exportCss(tokens, overrides, sources) {
+	function exportCss(tokens, overrides, sources, designSystem) {
 		var merged = {}
 		Object.keys(tokens || {}).forEach(function (token) {
 			merged[token] = tokens[token]
@@ -447,6 +564,11 @@
 			css:
 				'/* NL Design — custom token set, exported from the component'
 				+ ' playground. Do not edit manually. */\n'
+				+ (designSystem
+					? '/* thematiq-token-set: design-system='
+						+ designSystem
+						+ ' */\n'
+					: '')
 				+ ':root {\n'
 				+ lines.join('\n')
 				+ '\n}\n',
@@ -606,6 +728,19 @@
 	}
 
 	/**
+	 * Replace an element's content with specimen markup, through the inert
+	 * renderer in js/lib/markupRender.js.
+	 *
+	 * @param {Element} target The element whose children are replaced.
+	 * @param {string} html The markup.
+	 *
+	 * @spec exclude rendering helper; the panels it fills carry their own specs
+	 */
+	function renderMarkup(target, html) {
+		window.NldesignMarkupRender.render(target, html)
+	}
+
+	/**
 	 * Build an element.
 	 *
 	 * @param {string} tag The tag name.
@@ -681,6 +816,12 @@
 			inventory: inventory,
 			reasons: loadState('playgroundReasons', {}),
 			tokens: loadState('playgroundTokens', {}),
+			// What the set DECLARES, which is what an export writes. `tokens`
+			// is what the instrument draws with: the set on top of
+			// css/systems/nldesign/defaults.css, so exporting from it wrote
+			// every nldesign default into a theme that never held them. See
+			// PlaygroundStateService::getExportTokens().
+			exportTokens: loadState('playgroundExportTokens', {}),
 			sources: loadState('playgroundTokenSources', {}),
 			// The set the page is WEARING, which a session preview changes —
 			// so an export is named after the set it actually contains.
@@ -696,6 +837,13 @@
 			tabs: tabs,
 			tab: activeTab(tabs),
 			component: FULL_VIEW,
+			// "Your component" (openspec/specs/own-component-preview): the set's
+			// dark values for the frame's dark switch, and the saved components.
+			darkTokens: loadState('playgroundDarkTokens', {}),
+			ownComponents: [],
+			ownCleanup: null,
+			// The administrator's own --nldesign-org-* tokens by name, once loaded.
+			orgTokens: null,
 		}
 
 		// The selector: the editor's own tab strip, moved above the preview, with
@@ -704,6 +852,19 @@
 		// which tab is open would be worse than none.
 		var selector = el('div', 'nldesign-pg-selector')
 		selector.appendChild(tabs)
+		// "Your components": a tab of their own after the shipped ones, so what
+		// a builder makes never sits among the components Nextcloud ships.
+		if (tabs.querySelector('[data-tab="' + OWN_TAB + '"]') === null) {
+			var ownTab = el(
+				'button',
+				'nldesign-tab-btn',
+				t('thematiq', 'Your components'),
+			)
+			ownTab.type = 'button'
+			ownTab.setAttribute('data-tab', OWN_TAB)
+			tabs.appendChild(ownTab)
+		}
+		makeTablist(tabs)
 		state.chips = el('div', 'nldesign-pg-chips')
 		// A plain group of toggle buttons, NOT a radiogroup. The semantics of a
 		// radiogroup are right — one of N, exactly one on — but announcing one
@@ -791,6 +952,9 @@
 			})
 		})
 
+		// Read before the selection below rewrites it: an own component's hash is
+		// resolved once the saved components have loaded.
+		var bootHash = window.location.hash
 		var wanted = parseHash(window.location.hash, inventory) || {
 			tab: 'content',
 			component: FULL_VIEW,
@@ -806,6 +970,74 @@
 		if (wanted.component !== FULL_VIEW) {
 			select(state, wanted.component)
 		}
+
+		loadOwnComponents(state, bootHash)
+		loadOrgTokens(state)
+	}
+
+	/**
+	 * Give the moved tab strip the semantics of a tablist: one tab stop, the
+	 * arrow keys, Home and End moving between the tabs and opening them.
+	 *
+	 * @param {Element} tabs The tab strip.
+	 * @return {void}
+	 * @spec openspec/specs/admin-settings/spec.md
+	 */
+	function makeTablist(tabs) {
+		tabs.setAttribute('role', 'tablist')
+		tabs.setAttribute('aria-label', t('thematiq', 'Groups of components'))
+		tabs.querySelectorAll('.nldesign-tab-btn').forEach(function (button) {
+			var on = button.classList.contains('active')
+			button.type = 'button'
+			button.setAttribute('role', 'tab')
+			button.setAttribute('aria-selected', on ? 'true' : 'false')
+			button.tabIndex = on ? 0 : -1
+		})
+		if (tabs.hasAttribute('data-pg-keys')) {
+			return
+		}
+		tabs.setAttribute('data-pg-keys', '')
+		tabs.addEventListener('keydown', function (event) {
+			var buttons = Array.prototype.slice.call(
+				tabs.querySelectorAll('.nldesign-tab-btn'),
+			)
+			var at = buttons.indexOf(document.activeElement)
+			if (at === -1) {
+				return
+			}
+			var next = nextTabIndex(event.key, at, buttons.length)
+			if (next === -1) {
+				return
+			}
+			event.preventDefault()
+			buttons[next].focus()
+			buttons[next].click()
+		})
+	}
+
+	/**
+	 * Where a key moves the focus in a horizontal tablist.
+	 *
+	 * @param {string} key The key pressed.
+	 * @param {number} at The index of the focused tab.
+	 * @param {number} count The number of tabs.
+	 * @return {number} The index to move to, or -1 for a key that moves nothing.
+	 * @spec openspec/specs/admin-settings/spec.md
+	 */
+	function nextTabIndex(key, at, count) {
+		if (key === 'ArrowRight') {
+			return (at + 1) % count
+		}
+		if (key === 'ArrowLeft') {
+			return (at - 1 + count) % count
+		}
+		if (key === 'Home') {
+			return 0
+		}
+		if (key === 'End') {
+			return count - 1
+		}
+		return -1
 	}
 
 	/**
@@ -847,10 +1079,10 @@
 		state.component = FULL_VIEW
 
 		state.tabs.querySelectorAll('.nldesign-tab-btn').forEach(function (button) {
-			button.classList.toggle(
-				'active',
-				button.getAttribute('data-tab') === tab,
-			)
+			var on = button.getAttribute('data-tab') === tab
+			button.classList.toggle('active', on)
+			button.setAttribute('aria-selected', on ? 'true' : 'false')
+			button.tabIndex = on ? 0 : -1
 		})
 
 		// The instrument owns which panel is open, rather than leaving it to
@@ -872,6 +1104,11 @@
 		// for each tab (css/admin.css keys on this), so a tab's full view shows
 		// that tab's components rather than one picture shared by all of them.
 		state.preview.setAttribute('data-pg-tab', tab)
+		// The own tab opens on an empty component to build.
+		if (tab === OWN_TAB) {
+			select(state, OWN)
+			return
+		}
 		showView(state, tab === 'login' ? 'login' : 'app')
 		renderChips(state)
 		updateCrumb(state)
@@ -901,11 +1138,19 @@
 	 */
 	function updateCrumb(state) {
 		var component = componentById(state.inventory, state.component)
+		var own =
+			isOwnId(state.component) === true
+				? ownTitle(state, state.component)
+				: null
 		state.crumb.textContent =
 			' · '
 			+ tabLabel(state, state.tab)
 			+ ' · '
-			+ (component !== null ? component.title : t('thematiq', 'Full view'))
+			+ (own !== null
+				? own
+				: component !== null
+					? component.title
+					: t('thematiq', 'Full view'))
 	}
 
 	/**
@@ -916,8 +1161,19 @@
 	 * @return {void}
 	 */
 	function updateHash(state) {
-		var hash = hashFor(state.tab, state.component)
-		if (window.location.hash !== hash) {
+		var panels = window.ThematiqPanels
+		var panel = panels !== undefined ? panels.current() : null
+		var hash = hashIn(panel, state.tab, state.component)
+		if (hash === null) {
+			return
+		}
+		// The first tab's full view is where the preview starts: it leaves the page's tab in the URL.
+		var resting =
+			panel === null
+			&& state.tab === 'content'
+			&& state.component === FULL_VIEW
+			&& window.location.hash.indexOf('#preview=') !== 0
+		if (window.location.hash !== hash && resting === false) {
 			window.history.replaceState(null, '', hash)
 		}
 	}
@@ -929,11 +1185,14 @@
 	 * @return {void}
 	 */
 	function renderChips(state) {
-		state.chips.innerHTML = ''
+		state.chips.replaceChildren()
 
-		var entries = [{ id: FULL_VIEW, title: t('thematiq', 'Full view') }].concat(
-			componentsFor(state.inventory, state.tab),
-		)
+		var entries =
+			state.tab === OWN_TAB
+				? ownEntries(state)
+				: [{ id: FULL_VIEW, title: t('thematiq', 'Full view') }].concat(
+						componentsFor(state.inventory, state.tab),
+					)
 
 		entries.forEach(function (entry) {
 			var chip = el('button', 'nldesign-pg-chip', entry.title)
@@ -960,6 +1219,19 @@
 	 * @return {void}
 	 */
 	function select(state, id) {
+		// The own tab has no full view and no shipped components.
+		if (state.tab === OWN_TAB && isOwnId(id) === false) {
+			id = OWN
+		}
+		if (isOwnId(id) === true) {
+			state.component = id
+			enterOwn(state, id)
+			renderChips(state)
+			updateCrumb(state)
+			updateHash(state)
+			return
+		}
+
 		var component = componentById(state.inventory, id)
 
 		if (component === null || component.tab !== state.tab) {
@@ -974,6 +1246,1192 @@
 		renderChips(state)
 		updateCrumb(state)
 		updateHash(state)
+	}
+
+	/* ---------------------------------------------------------------- */
+	/* Your component (authoring-own-markup-preview)                     */
+	/* ---------------------------------------------------------------- */
+
+	/** The chip id of an empty "New component" stage; a saved one is `own-{slug}`. */
+	var OWN = 'own'
+
+	/** The tab that holds the builder's own components, apart from the shipped ones. */
+	var OWN_TAB = 'own'
+
+	/**
+	 * Whether a selection id is the own component stage.
+	 *
+	 * @param {string} id A selection id.
+	 * @return {boolean}
+	 */
+	function isOwnId(id) {
+		return id === OWN || /^own-[a-z0-9-]+$/.test(String(id || ''))
+	}
+
+	/**
+	 * The saved component a selection id names, or null.
+	 *
+	 * @param {Object} state The instrument state.
+	 * @param {string} id A selection id.
+	 * @return {?Object} The component.
+	 */
+	function ownById(state, id) {
+		var found = null
+		state.ownComponents.forEach(function (component) {
+			if ('own-' + component.slug === id) {
+				found = component
+			}
+		})
+		return found
+	}
+
+	/**
+	 * The crumb text of an own selection.
+	 *
+	 * @param {Object} state The instrument state.
+	 * @param {string} id A selection id.
+	 * @return {string}
+	 */
+	function ownTitle(state, id) {
+		var saved = ownById(state, id)
+		return saved !== null ? saved.name : t('thematiq', 'New component')
+	}
+
+	/**
+	 * The chips of the "Your components" tab: "New component", then each saved one.
+	 *
+	 * @param {Object} state The instrument state.
+	 * @return {Array<{id: string, title: string}>}
+	 */
+	function ownEntries(state) {
+		return [{ id: OWN, title: t('thematiq', 'New component') }].concat(
+			(state.ownComponents || []).map(function (component) {
+				return { id: 'own-' + component.slug, title: component.name }
+			}),
+		)
+	}
+
+	/**
+	 * Load the saved components, then open one the hash names. A slug that no longer
+	 * exists is ignored, as a stale shipped component is.
+	 *
+	 * @param {Object} state The instrument state.
+	 * @param {string} hash The location hash at boot.
+	 * @return {Promise<void>}
+	 */
+	function loadOwnComponents(state, hash) {
+		if (typeof fetch !== 'function' || typeof OC === 'undefined') {
+			return Promise.resolve()
+		}
+		return fetch(
+			OC.generateUrl('/apps/thematiq/settings/playground/components'),
+			{
+				headers: { requesttoken: OC.requestToken },
+			},
+		)
+			.then(function (response) {
+				return response.ok ? response.json() : { components: [] }
+			})
+			.then(function (data) {
+				state.ownComponents = (data && data.components) || []
+				renderChips(state)
+				var match = /^#preview=([a-z]+)\/(own(?:-[a-z0-9-]+)?)$/.exec(
+					String(hash || ''),
+				)
+				if (match === null) {
+					return
+				}
+				if (match[2] !== OWN && ownById(state, match[2]) === null) {
+					return
+				}
+				// Always in their own tab, also from a link written as
+				// `#preview={tab}/own-{slug}` before they had one.
+				var tabButton = state.tabs.querySelector(
+					'.nldesign-tab-btn[data-tab="' + OWN_TAB + '"]',
+				)
+				if (tabButton === null) {
+					return
+				}
+				if (state.tab !== OWN_TAB) {
+					tabButton.click()
+				}
+				select(state, match[2])
+			})
+			.catch(function (error) {
+				console.error(
+					'[thematiq] own components could not be loaded:',
+					error,
+				)
+			})
+	}
+
+	/**
+	 * Open the own component stage. A stage that cannot build says so and leaves the
+	 * rest of the playground working.
+	 *
+	 * @param {Object} state The instrument state.
+	 * @param {string} id `own` or `own-{slug}`.
+	 * @return {void}
+	 */
+	function enterOwn(state, id) {
+		exitComponent(state)
+		state.stage.replaceChildren()
+		state.stage.removeAttribute('data-thematiq-component')
+		try {
+			buildOwnStage(state, ownById(state, id))
+		} catch (error) {
+			console.error(
+				'[thematiq] the own component stage could not be built:',
+				error,
+			)
+			state.stage.replaceChildren()
+			state.stage.appendChild(
+				el(
+					'p',
+					'nldesign-own-error',
+					t('thematiq', 'Your component could not be shown.'),
+				),
+			)
+		}
+		showView(state, 'component')
+	}
+
+	/**
+	 * Rewrite every url() in a rule to an absolute address.
+	 *
+	 * A stylesheet's url() is relative to that stylesheet. Copied into the
+	 * frame's srcdoc it would resolve against the settings page instead, and
+	 * `fonts/x.woff2` became `/settings/admin/fonts/x.woff2`, a 404 (#940).
+	 * data: addresses are left as they are.
+	 *
+	 * @param {string} cssText The rule.
+	 * @param {string} base The address the rule's url()s are relative to.
+	 * @return {string} The rule with absolute addresses.
+	 */
+	function absoluteUrls(cssText, base) {
+		return String(cssText).replace(
+			/url\(\s*(['"]?)([^'")]+)\1\s*\)/g,
+			function (whole, quote, address) {
+				if (/^data:/i.test(address.trim())) {
+					return whole
+				}
+				try {
+					return 'url("' + new URL(address.trim(), base).href + '")'
+				} catch (error) {
+					return whole
+				}
+			},
+		)
+	}
+
+	/**
+	 * The house style's @font-face rules, from the page's readable stylesheets,
+	 * with their font addresses made absolute so the frame can load them.
+	 *
+	 * @return {string}
+	 */
+	function fontFaces() {
+		var rules = []
+		Array.prototype.forEach.call(document.styleSheets || [], function (sheet) {
+			try {
+				var base = sheet.href || document.baseURI
+				Array.prototype.forEach.call(sheet.cssRules || [], function (rule) {
+					if (rule.type === 5) {
+						rules.push(absoluteUrls(rule.cssText, base))
+					}
+				})
+			} catch (error) {
+				// A sheet from another origin cannot be read; its fonts stay out.
+			}
+		})
+		return rules.join('\n')
+	}
+
+	/**
+	 * Label a field.
+	 *
+	 * @param {string} id The field id.
+	 * @param {string} text The label.
+	 * @return {Element}
+	 */
+	function ownLabel(id, text) {
+		var label = el('label', 'nldesign-own-label', text)
+		label.setAttribute('for', id)
+		// Also by id, for a code editor standing in for the field.
+		label.id = id + '-label'
+		return label
+	}
+
+	/**
+	 * Put code editors over the HTML and CSS fields, when js/vendor/codeEditor.js
+	 * is loaded (src/codeEditor.js). The fields stay in the page and keep their
+	 * value, so everything that reads them works the same; without the editor, or
+	 * when it fails, they stay plain text areas.
+	 *
+	 * @param {Element} html The HTML field.
+	 * @param {Element} css The CSS field.
+	 * @return {Array<{unmount: Function}>} The mounted editors.
+	 */
+	function mountCodeEditors(html, css) {
+		var editors = window.NldesignCodeEditor
+		if (!editors || typeof editors.mount !== 'function') {
+			return []
+		}
+		var mounted = []
+		try {
+			mounted.push(
+				editors.mount(html, {
+					language: 'html',
+					labelledBy: html.id + '-label',
+					// As tall as the code, as TqEigenComponent draws it; the stylesheet caps it.
+					height: 'auto',
+				}),
+			)
+			mounted.push(
+				editors.mount(css, {
+					language: 'css',
+					labelledBy: css.id + '-label',
+					// As tall as the code, as TqEigenComponent draws it; the stylesheet caps it.
+					height: 'auto',
+				}),
+			)
+		} catch (error) {
+			console.error('[thematiq] the code editor could not be mounted:', error)
+		}
+		return mounted
+	}
+
+	/**
+	 * Draw the stage: two fields, the dark switch, the frame, the removal report, saving.
+	 *
+	 * @param {Object} state The instrument state.
+	 * @param {?Object} saved The saved component, or null for an empty stage.
+	 * @return {void}
+	 */
+	function buildOwnStage(state, saved) {
+		var sanitizer = window.NldesignMarkupSanitizer
+		var frames = window.NldesignOwnComponentFrame
+		if (!sanitizer || !frames) {
+			throw new Error('the sanitiser or the frame module is not loaded')
+		}
+
+		var stage = state.stage
+		// A saved component opens the way a shipped one does: its name, its
+		// drawing and, under the stage, its rows. "Edit" brings the code back;
+		// a new component has nothing to show yet, so it starts there.
+		var head = el('div', 'nldesign-own-head')
+		var title = el(
+			'div',
+			'nldesign-pg-stage-title',
+			(saved !== null ? saved.name : t('thematiq', 'New component')) + ' ',
+		)
+		title.appendChild(
+			el('span', 'nldesign-pg-dim', '· ' + t('thematiq', 'Your component')),
+		)
+		head.appendChild(title)
+		stage.appendChild(head)
+
+		var fields = el('div', 'nldesign-own-fields')
+		fields.id = 'nldesign-own-fields'
+		var html = el('textarea', 'nldesign-own-html')
+		html.id = 'nldesign-own-html'
+		html.rows = 6
+		html.spellcheck = false
+		html.value = saved !== null ? saved.html : ''
+		var css = el('textarea', 'nldesign-own-css')
+		css.id = 'nldesign-own-css'
+		css.rows = 6
+		css.spellcheck = false
+		css.value = saved !== null ? saved.css : ''
+		fields.appendChild(ownLabel('nldesign-own-html', t('thematiq', 'HTML')))
+		fields.appendChild(html)
+		fields.appendChild(ownLabel('nldesign-own-css', t('thematiq', 'CSS')))
+		fields.appendChild(css)
+		stage.appendChild(fields)
+		var codeEditors = mountCodeEditors(html, css)
+
+		var dark = el(
+			'button',
+			'nldesign-btn nldesign-btn--small nldesign-own-dark',
+			t('thematiq', 'Dark theme'),
+		)
+		dark.type = 'button'
+		dark.setAttribute('aria-pressed', 'false')
+		var darkNote = el(
+			'p',
+			'nldesign-own-dark-note',
+			t('thematiq', "Nextcloud's own variables show your current theme."),
+		)
+		darkNote.hidden = true
+		stage.appendChild(dark)
+		stage.appendChild(darkNote)
+
+		var frame = frames.createFrame(
+			document,
+			t('thematiq', 'Your component: {name}', {
+				name: saved !== null ? saved.name : t('thematiq', 'not saved'),
+			}),
+		)
+		stage.appendChild(frame)
+
+		var note = el(
+			'p',
+			'nldesign-own-note',
+			t(
+				'thematiq',
+				'Scripts do not run here, and nothing loads from outside this server.',
+			),
+		)
+		stage.appendChild(note)
+		var report = el('p', 'nldesign-own-report')
+		report.setAttribute('role', 'status')
+		stage.appendChild(report)
+		var contrast = el('ul', 'nldesign-own-contrast')
+		contrast.setAttribute(
+			'aria-label',
+			t('thematiq', 'Contrast of your component'),
+		)
+		stage.appendChild(contrast)
+
+		var save = el('div', 'nldesign-own-save')
+		save.id = 'nldesign-own-save'
+		var name = el('input', 'nldesign-own-name')
+		name.id = 'nldesign-own-name'
+		name.type = 'text'
+		name.value = saved !== null ? saved.name : ''
+		// Saving is the stage's primary action, removing its destructive one.
+		var saveButton = el(
+			'button',
+			'nldesign-btn nldesign-btn--small nldesign-own-save-btn',
+			t('thematiq', 'Save component'),
+		)
+		saveButton.type = 'button'
+		saveButton.dataset.thematiqIcon = 'save'
+		save.appendChild(ownLabel('nldesign-own-name', t('thematiq', 'Name')))
+		save.appendChild(name)
+		save.appendChild(saveButton)
+		if (saved !== null) {
+			var remove = el(
+				'button',
+				'nldesign-btn nldesign-btn--small nldesign-own-remove',
+				t('thematiq', 'Remove component'),
+			)
+			remove.type = 'button'
+			remove.addEventListener('click', function () {
+				removeOwn(state, saved)
+			})
+			save.appendChild(remove)
+		}
+		stage.appendChild(save)
+
+		var names = []
+		var fonts = fontFaces()
+
+		var read = function (token) {
+			if (
+				dark.getAttribute('aria-pressed') === 'true'
+				&& state.darkTokens[token] !== undefined
+			) {
+				return state.darkTokens[token]
+			}
+			return readVar(state.preview, token, '')
+		}
+
+		var paint = function () {
+			ownContrast(contrast, names, read)
+			frames.applyVars(frame, names, read)
+			if (frame.contentDocument && frame.contentDocument.documentElement) {
+				frame.contentDocument.documentElement.toggleAttribute(
+					'data-theme-dark',
+					dark.getAttribute('aria-pressed') === 'true',
+				)
+			}
+		}
+
+		var render = function () {
+			var cleanHtml = sanitizer.sanitizeHtml(html.value)
+			var cleanCss = sanitizer.sanitizeCss(css.value)
+			names = frames.scanVars(cleanHtml.html, cleanCss.css)
+			frame.srcdoc = frames.srcdoc(
+				cleanHtml.html,
+				cleanCss.css,
+				fonts,
+				window.location.origin,
+			)
+			report.textContent = removalText(
+				sanitizer.merge(cleanHtml.removed, cleanCss.removed),
+			)
+			ownPanel(state, names, cleanCss.css + '\n' + cleanHtml.html)
+			paint()
+		}
+
+		// The frame is as tall as the drawing it shows, as the board draws it
+		// (the stylesheet keeps a floor under an empty one).
+		var fit = function () {
+			var doc = frame.contentDocument
+			if (doc && doc.documentElement) {
+				frame.style.height = Math.ceil(doc.documentElement.scrollHeight) + 2 + 'px'
+			}
+		}
+
+		frame.addEventListener('load', function () {
+			paint()
+			fit()
+		})
+		html.addEventListener('input', render)
+		css.addEventListener('input', render)
+		dark.addEventListener('click', function () {
+			var on = dark.getAttribute('aria-pressed') !== 'true'
+			dark.setAttribute('aria-pressed', on ? 'true' : 'false')
+			darkNote.hidden = !on
+			paint()
+		})
+		saveButton.addEventListener('click', function () {
+			saveOwn(state, name.value, html.value, css.value)
+		})
+
+		// A token edit anywhere in the editor repaints the frame without rebuilding it.
+		var onEdit = function () {
+			window.setTimeout(paint, 0)
+		}
+		state.editor.addEventListener('input', onEdit)
+		state.ownCleanup = function () {
+			state.editor.removeEventListener('input', onEdit)
+			codeEditors.forEach(function (editor) {
+				editor.unmount()
+			})
+		}
+
+		render()
+	}
+
+	/**
+	 * The contrast of each text and background pair the code reads, paired by name
+	 * (`X-text` on `X`), measured by the server's ContrastService.
+	 *
+	 * @param {Element} list The list to fill.
+	 * @param {Array<string>} names The scanned names.
+	 * @param {Function} read name => value.
+	 * @return {void}
+	 */
+	function ownContrast(list, names, read) {
+		var pairs = names.filter(function (name) {
+			return (
+				/-text$/.test(name)
+				&& names.indexOf(name.replace(/-text$/, '')) !== -1
+			)
+		})
+		list.textContent = ''
+		pairs.forEach(function (text) {
+			var base = text.replace(/-text$/, '')
+			fetch(OC.generateUrl('/apps/thematiq/api/contrast/evaluate'), {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
+					requesttoken: OC.requestToken,
+				},
+				body: JSON.stringify({
+					background: read(base),
+					candidates: [{ name: text, value: read(text), role: 'text' }],
+				}),
+			})
+				.then(function (response) {
+					return response.json()
+				})
+				.then(function (data) {
+					var result = ((data && data.results) || [])[0]
+					if (!result) {
+						return
+					}
+					var verdict = result.unevaluated
+						? t('thematiq', 'not evaluated')
+						: result.pass
+							? t('thematiq', 'passes')
+							: t('thematiq', 'fails')
+					list.appendChild(
+						el(
+							'li',
+							'nldesign-own-contrast-'
+								+ (result.pass ? 'pass' : 'fail'),
+							t(
+								'thematiq',
+								'{text} on {base}: {ratio}:1, {verdict} WCAG AA',
+								{
+									text: text,
+									base: base,
+									ratio: result.ratio,
+									verdict: verdict,
+								},
+							),
+						),
+					)
+				})
+				.catch(function () {
+					// No verdict is shown rather than a guessed one.
+				})
+		})
+	}
+
+	/**
+	 * What the sanitiser removed, in words.
+	 *
+	 * @param {Object<string, number>} removed Kind => count.
+	 * @return {string}
+	 */
+	function removalText(removed) {
+		var labels = {
+			script: t('thematiq', 'script'),
+			'event handler': t('thematiq', 'event handler'),
+			'external address': t('thematiq', 'external address'),
+			'script link': t('thematiq', 'script link'),
+			link: t('thematiq', 'link'),
+			element: t('thematiq', 'element'),
+			attribute: t('thematiq', 'attribute'),
+			import: t('thematiq', 'import'),
+			'style tag': t('thematiq', 'style tag'),
+		}
+		var parts = Object.keys(removed).map(function (kind) {
+			return removed[kind] + ' ' + (labels[kind] || kind)
+		})
+		return parts.length === 0
+			? ''
+			: t('thematiq', 'Removed: {list}', { list: parts.join(', ') })
+	}
+
+	/** The prefix of an administrator's own tokens (openspec/specs/own-tokens). */
+	var ORG_PREFIX = '--nldesign-org-'
+
+	/**
+	 * The fallback the code gives a variable: the text after the comma in its
+	 * first `var(--name, …)`, or '' when it has none.
+	 *
+	 * @param {string} source The cleaned CSS and HTML.
+	 * @param {string} name The variable.
+	 * @return {string} The fallback, as written.
+	 */
+	function fallbackOf(source, name) {
+		var escaped = name.replace(/[-]/g, '\\-')
+		var match = new RegExp('var\\(\\s*' + escaped + '\\s*,').exec(source)
+		if (match === null) {
+			return ''
+		}
+		var depth = 1
+		var start = match.index + match[0].length
+		for (var i = start; i < source.length; i++) {
+			if (source[i] === '(') {
+				depth++
+			} else if (source[i] === ')') {
+				depth--
+				if (depth === 0) {
+					return source.slice(start, i).trim()
+				}
+			}
+		}
+		return ''
+	}
+
+	/**
+	 * What a CSS value comes to on the preview: `var()` references in it are
+	 * resolved, so `var(--nldesign-color-primary)` becomes the set's colour.
+	 *
+	 * @param {Object} state The instrument state.
+	 * @param {string} text The value as written.
+	 * @return {string} The resolved value, or the text when it cannot be resolved.
+	 */
+	function resolveValue(state, text) {
+		if (text === '') {
+			return ''
+		}
+		var probe = el('span')
+		probe.hidden = true
+		state.preview.appendChild(probe)
+		probe.style.setProperty('--thematiq-probe', text)
+		var value = readVar(probe, '--thematiq-probe', '')
+		probe.remove()
+		return value !== '' ? value : text
+	}
+
+	/**
+	 * Whether a value is a colour the picker can show.
+	 *
+	 * @param {string} value The value.
+	 * @return {boolean}
+	 */
+	function isColour(value) {
+		var transforms = window.NldesignTokenTransforms || {}
+		return (
+			typeof transforms.normaliseColorForPicker === 'function'
+			&& transforms.normaliseColorForPicker(value) !== null
+		)
+	}
+
+	/**
+	 * A request to the own-token endpoints.
+	 *
+	 * @param {string} method The HTTP method.
+	 * @param {string} path The path under /settings/tokens/own.
+	 * @param {Object} [body] The JSON body.
+	 * @return {Promise<{ok: boolean, data: Object}>}
+	 */
+	function orgRequest(method, path, body) {
+		var options = { method: method, headers: { requesttoken: OC.requestToken } }
+		if (body !== undefined) {
+			options.headers['Content-Type'] = 'application/json'
+			options.body = JSON.stringify(body)
+		}
+		return fetch(
+			OC.generateUrl('/apps/thematiq/settings/tokens/own' + path),
+			options,
+		).then(function (response) {
+			return response.json().then(function (data) {
+				return { ok: response.ok, data: data || {} }
+			})
+		})
+	}
+
+	/**
+	 * Load the administrator's own tokens, then redraw an open own panel with them.
+	 *
+	 * @param {Object} state The instrument state.
+	 * @return {Promise<void>}
+	 */
+	function loadOrgTokens(state) {
+		if (typeof fetch !== 'function' || typeof OC === 'undefined') {
+			return Promise.resolve()
+		}
+		return orgRequest('GET', '')
+			.then(function (answer) {
+				state.orgTokens = {}
+				;((answer.ok && answer.data.tokens) || []).forEach(function (token) {
+					state.orgTokens[token.name] = token
+				})
+				if (
+					isOwnId(state.component) === true
+					&& state.ownNames !== undefined
+				) {
+					ownPanel(state, state.ownNames, state.ownSource)
+				}
+			})
+			.catch(function (error) {
+				console.error('[thematiq] own tokens could not be loaded:', error)
+			})
+	}
+
+	/**
+	 * After an own token changed here: the "Your own tokens" list redraws too.
+	 *
+	 * @return {void}
+	 */
+	function refreshOwnTokenList() {
+		var list = window.NldesignOwnTokens
+		if (list && typeof list.reload === 'function') {
+			list.reload()
+		}
+	}
+
+	/**
+	 * Make a token the code reads one of the administrator's own, starting at
+	 * the value its fallback comes to.
+	 *
+	 * @param {Object} state The instrument state.
+	 * @param {string} name The variable, `--nldesign-org-…`.
+	 * @param {string} value The starting value.
+	 * @return {Promise<boolean>} Whether it was added.
+	 */
+	function createOrgToken(state, name, value) {
+		var slug = name.slice(ORG_PREFIX.length)
+		return orgRequest('POST', '', {
+			slug: slug,
+			label: slug.replace(/-/g, ' '),
+			type: isColour(value) ? 'color' : 'text',
+			value: value,
+		})
+			.then(function (answer) {
+				if (!answer.ok) {
+					notify(
+						answer.data.error
+							|| t('thematiq', 'The token was not saved.'),
+					)
+					return false
+				}
+				state.orgTokens[name] = answer.data.token || {
+					name: name,
+					value: value,
+				}
+				notify(t('thematiq', 'Token saved.'))
+				refreshOwnTokenList()
+				ownPanel(state, state.ownNames, state.ownSource)
+				return true
+			})
+			.catch(function () {
+				notify(t('thematiq', 'The token was not saved.'))
+				return false
+			})
+	}
+
+	/**
+	 * Store a new value for an own token, keeping everything else it has.
+	 *
+	 * @param {Object} state The instrument state.
+	 * @param {Object} token The stored token.
+	 * @param {string} value The new value.
+	 * @return {Promise<void>}
+	 */
+	function saveOrgToken(state, token, value) {
+		if (value === token.value) {
+			return Promise.resolve()
+		}
+		return orgRequest('PUT', '/' + encodeURIComponent(token.name), {
+			slug: token.name.slice(ORG_PREFIX.length),
+			label: token.label,
+			type: token.type,
+			value: value,
+			darkValue: token.darkValue || '',
+			description: token.description || '',
+		})
+			.then(function (answer) {
+				if (!answer.ok) {
+					notify(
+						answer.data.error
+							|| t('thematiq', 'The token was not saved.'),
+					)
+					return
+				}
+				state.orgTokens[token.name] = answer.data.token || token
+				notify(t('thematiq', 'Token saved.'))
+				refreshOwnTokenList()
+			})
+			.catch(function () {
+				notify(t('thematiq', 'The token was not saved.'))
+			})
+	}
+
+	/**
+	 * The row of a `--nldesign-org-*` token the code reads. One of the
+	 * administrator's own tokens can be edited here, live, and is stored when
+	 * an edit is done; any other gets a button that makes it one, starting at
+	 * the value of the fallback the code gives it.
+	 *
+	 * @param {Object} state The instrument state.
+	 * @param {string} name The variable.
+	 * @param {string} fallback Its fallback, as written.
+	 * @return {Element} The row.
+	 */
+	function orgRow(state, name, fallback) {
+		var token = (state.orgTokens || {})[name] || null
+		var row = el('div', 'nldesign-token-row nldesign-pg-row nldesign-own-org')
+		var wrap = el('div', 'nldesign-token-label-wrap')
+		wrap.appendChild(
+			el('span', 'nldesign-token-label', token !== null ? token.label : name),
+		)
+		wrap.appendChild(
+			el(
+				'span',
+				'nldesign-token-name',
+				token !== null
+					? name
+					: t('thematiq', 'Not one of your own tokens yet'),
+			),
+		)
+		row.appendChild(wrap)
+		row.appendChild(
+			el('span', 'nldesign-pg-paints', t('thematiq', 'Your own token')),
+		)
+
+		if (token === null) {
+			var start = resolveValue(state, fallback)
+			var value = start !== '' ? start : '#000000'
+			// The colour it will be, before it is added, on the same
+			// checkerboard as every other colour row.
+			var startWrap = el('span', 'nldesign-own-org-start')
+			if (isColour(value) === true) {
+				var preview = el('span', 'nldesign-color-swatch')
+				preview.setAttribute('aria-hidden', 'true')
+				var previewFill = el('span', 'nldesign-color-swatch-fill')
+				previewFill.style.background = value
+				preview.appendChild(previewFill)
+				startWrap.appendChild(preview)
+			}
+			var startText = el(
+				'span',
+				'',
+				start !== ''
+					? t('thematiq', 'Starts as {value}', { value: start })
+					: '',
+			)
+			startText.setAttribute('role', 'status')
+			startWrap.appendChild(startText)
+			row.appendChild(startWrap)
+
+			var add = el(
+				'button',
+				'nldesign-btn nldesign-btn--small nldesign-reset-btn',
+				t('thematiq', 'Add as own token'),
+			)
+			add.type = 'button'
+			add.disabled = state.orgTokens === undefined || state.orgTokens === null
+			add.addEventListener('click', function () {
+				// Say what is happening while the server stores it: a click
+				// that only greys a button out reads as nothing at all.
+				add.disabled = true
+				add.setAttribute('aria-busy', 'true')
+				add.textContent = t('thematiq', 'Adding…')
+				startText.textContent = t(
+					'thematiq',
+					'Adding {name} to your own tokens, starting as {value}…',
+					{ name: name, value: value },
+				)
+				createOrgToken(state, name, value).then(function (added) {
+					if (added === true) {
+						return
+					}
+					add.disabled = false
+					add.removeAttribute('aria-busy')
+					add.textContent = t('thematiq', 'Add as own token')
+					startText.textContent =
+						start !== ''
+							? t('thematiq', 'Starts as {value}', { value: start })
+							: ''
+				})
+			})
+			row.appendChild(add)
+			return row
+		}
+
+		orgControls(state, row, token, resolveValue(state, fallback))
+		return row
+	}
+
+	/**
+	 * The opacity controls of an own colour row, as the editor draws them: a
+	 * visible label, a range and a number field in percent.
+	 *
+	 * @param {string} label The token's label.
+	 * @param {number} alpha The opacity in percent.
+	 * @return {{wrap: Element, range: Element, number: Element}}
+	 */
+	function orgOpacity(label, alpha) {
+		var wrap = el('span', 'nldesign-color-opacity')
+		var caption = el(
+			'span',
+			'nldesign-color-opacity-label',
+			t('thematiq', 'Opacity'),
+		)
+		caption.setAttribute('aria-hidden', 'true')
+		var range = el('input', 'nldesign-color-alpha')
+		range.type = 'range'
+		var number = el('input', 'nldesign-color-alpha-number')
+		number.type = 'number'
+		;[range, number].forEach(function (field) {
+			field.min = '0'
+			field.max = '100'
+			field.step = '1'
+			field.value = String(alpha)
+		})
+		range.setAttribute(
+			'aria-label',
+			t('thematiq', 'Opacity of {label}', { label: label }),
+		)
+		number.setAttribute(
+			'aria-label',
+			t('thematiq', 'Opacity of {label} in percent', { label: label }),
+		)
+		var unit = el('span', 'nldesign-color-opacity-unit', '%')
+		unit.setAttribute('aria-hidden', 'true')
+		wrap.appendChild(caption)
+		wrap.appendChild(range)
+		wrap.appendChild(number)
+		wrap.appendChild(unit)
+		return { wrap: wrap, range: range, number: number }
+	}
+
+	/**
+	 * The controls of an own token's row, the same as an editor row's: for a
+	 * colour the swatch that is its picker, the text field and the opacity; for
+	 * any other type the text field; and the reset button, which puts back the
+	 * value the code's fallback comes to. Every edit shows live on the preview
+	 * the frame reads, and is stored once it is done.
+	 *
+	 * @param {Object} state The instrument state.
+	 * @param {Element} row The row to fill.
+	 * @param {Object} token The stored token.
+	 * @param {string} fallbackValue What the code's fallback comes to.
+	 * @return {void}
+	 */
+	function orgControls(state, row, token, fallbackValue) {
+		var transforms = window.NldesignTokenTransforms || {}
+		var name = token.name
+		var colour = token.type === 'color'
+		var controls = el('div', 'nldesign-color-input-wrap')
+		var text = el(
+			'input',
+			colour ? 'nldesign-color-text' : 'nldesign-text-input',
+		)
+		text.type = 'text'
+		text.value = token.value
+		text.setAttribute('aria-label', token.label)
+		var fill = null
+		var picker = null
+		var opacity = null
+		var parts =
+			colour && typeof transforms.splitAlpha === 'function'
+				? transforms.splitAlpha(token.value)
+				: null
+
+		if (colour) {
+			var swatch = el('span', 'nldesign-color-swatch')
+			fill = el('span', 'nldesign-color-swatch-fill')
+			fill.style.background = token.value
+			picker = el('input', 'nldesign-color-picker')
+			picker.type = 'color'
+			picker.setAttribute(
+				'aria-label',
+				t('thematiq', 'Color picker for {label}', { label: token.label }),
+			)
+			picker.value = parts !== null ? parts.hex : '#000000'
+			swatch.appendChild(fill)
+			swatch.appendChild(picker)
+			controls.appendChild(swatch)
+		}
+		controls.appendChild(text)
+		if (colour && typeof transforms.joinAlpha === 'function') {
+			opacity = orgOpacity(token.label, parts !== null ? parts.alpha : 100)
+			controls.appendChild(opacity.wrap)
+		}
+		row.appendChild(controls)
+
+		var reset = el('button', 'nldesign-btn nldesign-btn--small nldesign-reset-btn')
+		var resetIcon = el('span', 'nldesign-reset-icon')
+		resetIcon.setAttribute('aria-hidden', 'true')
+		reset.appendChild(resetIcon)
+		var resetGlyph = el('span', 'nldesign-reset-glyph', '↺')
+		resetGlyph.setAttribute('aria-hidden', 'true')
+		reset.appendChild(resetGlyph)
+		reset.type = 'button'
+		// Without a fallback in the code there is no value to go back to.
+		reset.disabled = fallbackValue === ''
+		reset.title = t('thematiq', 'Reset to default')
+		reset.setAttribute(
+			'aria-label',
+			t('thematiq', 'Reset {label} to default', { label: token.label }),
+		)
+		row.appendChild(reset)
+
+		var show = function (value) {
+			state.preview.style.setProperty(name, value)
+			if (fill !== null) {
+				fill.style.background = value
+			}
+		}
+		var store = function () {
+			saveOrgToken(state, state.orgTokens[name], text.value.trim())
+		}
+		// The picker and the opacity follow a typed value they can show.
+		var follow = function (value) {
+			var split =
+				colour && typeof transforms.splitAlpha === 'function'
+					? transforms.splitAlpha(value)
+					: null
+			if (split === null) {
+				return
+			}
+			picker.value = split.hex
+			if (opacity !== null) {
+				opacity.range.value = String(split.alpha)
+				opacity.number.value = String(split.alpha)
+			}
+		}
+		var joined = function (alpha) {
+			return opacity !== null
+				? transforms.joinAlpha(picker.value, alpha)
+				: picker.value
+		}
+
+		text.addEventListener('input', function () {
+			show(text.value.trim())
+			follow(text.value.trim())
+		})
+		text.addEventListener('change', store)
+		if (picker !== null) {
+			picker.addEventListener('input', function () {
+				text.value = joined(opacity !== null ? opacity.range.value : 100)
+				show(text.value)
+			})
+			picker.addEventListener('change', store)
+		}
+		if (opacity !== null) {
+			;[opacity.range, opacity.number].forEach(function (field) {
+				field.addEventListener('input', function () {
+					opacity.range.value = field.value
+					opacity.number.value = field.value
+					text.value = joined(field.value)
+					show(text.value)
+				})
+				field.addEventListener('change', store)
+			})
+		}
+		reset.addEventListener('click', function () {
+			text.value = fallbackValue
+			show(fallbackValue)
+			follow(fallbackValue)
+			store()
+		})
+	}
+
+	/**
+	 * The token list beside the own stage: the names the code reads. An editor token
+	 * gets its editor row, an own `--nldesign-org-*` token a row of its own, and any
+	 * other name its value and a read-only note.
+	 *
+	 * @param {Object} state The instrument state.
+	 * @param {Array<string>} names The scanned names.
+	 * @param {string} source The cleaned CSS and HTML, for the fallbacks they give.
+	 * @return {void}
+	 */
+	function ownPanel(state, names, source) {
+		state.ownNames = names
+		state.ownSource = source
+		var open = state.editor.querySelector('.nldesign-pg-panel')
+		if (open !== null) {
+			open.remove()
+		}
+		var panel = state.editor.querySelector(
+			'.nldesign-tab-panel[data-panel="' + state.tab + '"]',
+		)
+		if (panel !== null) {
+			panel.classList.add('nldesign-pg-hidden')
+		}
+
+		var filtered = el('div', 'nldesign-pg-panel nldesign-own-panel')
+		filtered.appendChild(
+			el(
+				'div',
+				'nldesign-pg-panel-head',
+				names.length === 0
+					? t(
+							'thematiq',
+							'Your code reads no tokens yet. Use var(--nldesign-…) in it.',
+						)
+					: n(
+							'thematiq',
+							'Your code reads %n token. A value from the token set is changed at the component or the token itself.',
+							'Your code reads %n tokens. A value from the token set is changed at the component or the token itself.',
+							names.length,
+						),
+			),
+		)
+		names.forEach(function (name) {
+			var editable = state.editor.querySelector(
+				'.nldesign-token-row[data-token-row="' + name + '"]',
+			)
+			if (editable !== null) {
+				filtered.appendChild(
+					cloneRow(state, {
+						name: name,
+						paints: t('thematiq', 'Read by your component'),
+					}),
+				)
+				return
+			}
+			if (name.indexOf(ORG_PREFIX) === 0) {
+				filtered.appendChild(
+					orgRow(state, name, fallbackOf(source || '', name)),
+				)
+				return
+			}
+			var row = el(
+				'div',
+				'nldesign-token-row nldesign-pg-row nldesign-own-readonly',
+			)
+			var wrap = el('div', 'nldesign-token-label-wrap')
+			wrap.appendChild(el('span', 'nldesign-token-label', name))
+			wrap.appendChild(
+				el(
+					'span',
+					'nldesign-token-name',
+					(readVar(state.preview, name, '') || t('thematiq', 'not set'))
+						+ ' · '
+						+ t(
+							'thematiq',
+							'Read-only here: this comes from the token set',
+						),
+				),
+			)
+			row.appendChild(wrap)
+			filtered.appendChild(row)
+		})
+
+		placePanel(state, filtered, panel)
+	}
+
+	/**
+	 * Save the stage under a name.
+	 *
+	 * @param {Object} state The instrument state.
+	 * @param {string} name The name.
+	 * @param {string} html The HTML, raw.
+	 * @param {string} css The CSS, raw.
+	 * @return {Promise<void>}
+	 */
+	function saveOwn(state, name, html, css) {
+		return fetch(
+			OC.generateUrl('/apps/thematiq/settings/playground/components'),
+			{
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
+					requesttoken: OC.requestToken,
+				},
+				body: JSON.stringify({ name: name, html: html, css: css }),
+			},
+		)
+			.then(function (response) {
+				return response.json().then(function (data) {
+					return { ok: response.ok, data: data || {} }
+				})
+			})
+			.then(function (answer) {
+				if (!answer.ok) {
+					notify(
+						answer.data.error
+							|| t('thematiq', 'The component was not saved.'),
+					)
+					return
+				}
+				var stored = answer.data.component
+				state.ownComponents = state.ownComponents
+					.filter(function (c) {
+						return c.slug !== stored.slug
+					})
+					.concat([stored])
+				notify(t('thematiq', 'Component saved.'))
+				select(state, 'own-' + stored.slug)
+			})
+			.catch(function () {
+				notify(t('thematiq', 'The component was not saved.'))
+			})
+	}
+
+	/**
+	 * Remove a saved component.
+	 *
+	 * @param {Object} state The instrument state.
+	 * @param {Object} saved The component.
+	 * @return {Promise<void>}
+	 */
+	function removeOwn(state, saved) {
+		return fetch(
+			OC.generateUrl(
+				'/apps/thematiq/settings/playground/components/'
+					+ encodeURIComponent(saved.slug),
+			),
+			{ method: 'DELETE', headers: { requesttoken: OC.requestToken } },
+		).then(function () {
+			state.ownComponents = state.ownComponents.filter(function (c) {
+				return c.slug !== saved.slug
+			})
+			select(state, OWN)
+		})
 	}
 
 	/**
@@ -1032,7 +2490,122 @@
 			})
 		})
 
-		if (state.saveBar !== null) {
+		var related = relatedInternal(state)
+		if (related.length > 0) {
+			filtered.appendChild(advancedGroup(state, related))
+		}
+
+		placePanel(state, filtered, panel)
+	}
+
+	/**
+	 * Whether a selector an internal token is declared on matches an element in
+	 * the stage. Vue scope attributes and pseudo-classes are dropped first, since
+	 * a specimen carries neither. `body`, `html` and `:root` reach every
+	 * component, so they say nothing about this one.
+	 *
+	 * @param {Element} root The stage.
+	 * @param {string} selector The selector.
+	 * @return {boolean}
+	 */
+	function reaches(root, selector) {
+		var plain = String(selector)
+			.replace(/\[data-v-[a-z0-9]+\]/gi, '')
+			.replace(/::?[a-z-]+(\([^)]*\))?/gi, '')
+			.trim()
+		if (plain === '' || /^(body|html)$/i.test(plain)) {
+			return false
+		}
+		try {
+			return root.querySelector(plain) !== null
+		} catch (error) {
+			return false
+		}
+	}
+
+	/**
+	 * The component variables that reach the open component: the internal tokens
+	 * declared on an element its stage draws.
+	 *
+	 * @param {Object} state The instrument state.
+	 * @return {Array<string>} The token names, sorted.
+	 */
+	function relatedInternal(state) {
+		var groups = window.NldesignTokenGroups
+		if (!groups || typeof groups.internal !== 'function') {
+			return []
+		}
+		var internal = groups.internal() || {}
+		return Object.keys(internal)
+			.filter(function (name) {
+				return (internal[name].selectors || []).some(function (selector) {
+					return reaches(state.stage, selector)
+				})
+			})
+			.sort()
+	}
+
+	/**
+	 * A collapsed "Advanced" group under a component's rows, holding the
+	 * component variables that reach it. Its rows are built the first time it
+	 * opens, as the editor's own groups are.
+	 *
+	 * @param {Object} state The instrument state.
+	 * @param {Array<string>} names The token names.
+	 * @return {Element} The group.
+	 */
+	function advancedGroup(state, names) {
+		var group = el('div', 'nldesign-pg-advanced')
+		var heading = el('h4', 'nldesign-token-group-heading')
+		var toggle = el(
+			'button',
+			'nldesign-token-group-toggle',
+			t('thematiq', 'Advanced') + ' ',
+		)
+		toggle.type = 'button'
+		toggle.setAttribute('aria-expanded', 'false')
+		toggle.setAttribute('aria-controls', 'nldesign-pg-advanced-panel')
+		toggle.appendChild(
+			el('span', 'nldesign-token-group-count', '(' + names.length + ')'),
+		)
+		var panel = el('div', 'nldesign-pg-advanced-panel')
+		panel.id = 'nldesign-pg-advanced-panel'
+		panel.hidden = true
+
+		toggle.addEventListener('click', function () {
+			var open = toggle.getAttribute('aria-expanded') !== 'true'
+			if (open === true && panel.childNodes.length === 0) {
+				names.forEach(function (name) {
+					window.NldesignTokenGroups.ensureRow(name)
+					panel.appendChild(cloneRow(state, { name: name, paints: '' }))
+				})
+			}
+			toggle.setAttribute('aria-expanded', open === true ? 'true' : 'false')
+			panel.hidden = open !== true
+		})
+
+		heading.appendChild(toggle)
+		group.appendChild(heading)
+		group.appendChild(panel)
+		return group
+	}
+
+	/**
+	 * Put a component's rows where the tab's own list was, so they come
+	 * before the editor's component-variable groups rather than after them.
+	 *
+	 * @param {Object} state The instrument state.
+	 * @param {Element} filtered The component's rows.
+	 * @param {?Element} panel The tab panel they stand in for.
+	 * @return {void}
+	 */
+	function placePanel(state, filtered, panel) {
+		// The editor's component-variable groups belong to no one component, so
+		// they leave while one is open; css/playground.css hides them.
+		state.editor.classList.add('nldesign-pg-in-component')
+		if (panel !== null) {
+			panel.after(filtered)
+		} else if (state.saveBar !== null) {
 			state.editor.insertBefore(filtered, state.saveBar)
 		} else {
 			state.editor.appendChild(filtered)
@@ -1080,10 +2653,15 @@
 	 * @return {void}
 	 */
 	function exitComponent(state) {
+		if (typeof state.ownCleanup === 'function') {
+			state.ownCleanup()
+			state.ownCleanup = null
+		}
 		var open = state.editor.querySelector('.nldesign-pg-panel')
 		if (open !== null) {
 			open.remove()
 		}
+		state.editor.classList.remove('nldesign-pg-in-component')
 		state.editor
 			.querySelectorAll('.nldesign-tab-panel.nldesign-pg-hidden')
 			.forEach(function (panel) {
@@ -1130,6 +2708,10 @@
 		var row = original.cloneNode(true)
 		row.classList.add('nldesign-pg-row')
 		row.removeAttribute('data-token-row')
+		// The token stays named on the clone, under another attribute: the
+		// original keeps `data-token-row` to itself (markDirty finds rows by
+		// it), but admin.js's lock refresh needs the name to lock this row too.
+		row.setAttribute('data-pg-token', spec.name)
 
 		var labelWrap = row.querySelector('.nldesign-token-label-wrap')
 		if (labelWrap !== null) {
@@ -1508,7 +3090,7 @@
 	 * @return {void}
 	 */
 	function renderStage(state, component) {
-		state.stage.innerHTML = ''
+		state.stage.replaceChildren()
 
 		// Name the component this stage is drawing, so the theme can reach the
 		// specimen the way it reaches the real thing.
@@ -1583,10 +3165,12 @@
 			// rhythm of the whole thing — the rules between rows, the zebra
 			// against the hover, the spacing of the crumbs.
 			var wide = el('div', 'nldesign-pg-wide')
-			wide.innerHTML =
+			renderMarkup(
+				wide,
 				typeof build === 'function'
 					? build(null, component, versionOf(state, component))
-					: fallbackSample()
+					: fallbackSample(),
+			)
 			scopeSpecimen(wide)
 			ground.appendChild(wide)
 		} else {
@@ -1594,10 +3178,12 @@
 			drawnStates(component).forEach(function (stateDef) {
 				var cell = el('div', 'nldesign-pg-st')
 				var sample = el('div', 'nldesign-pg-sample')
-				sample.innerHTML =
+				renderMarkup(
+					sample,
 					typeof build === 'function'
 						? build(stateDef.id, component)
-						: fallbackSample()
+						: fallbackSample(),
+				)
 				scopeSpecimen(sample)
 				cell.appendChild(sample)
 				// The STATE under the specimen ("hover"), not the label — the
@@ -1671,7 +3257,7 @@
 					'nldesign-pg-pointable',
 					t(
 						'thematiq',
-						'On Nextcloud 32 and 33 the app icons are images, so "Header glyphs" does not recolour them: they stay white. The other header glyphs do follow it. From Nextcloud 34 the app menu follows it too.',
+						'On Nextcloud 32 and 33 the app icons are images, so "Header glyphs" does not recolor them: they stay white. The other header glyphs do follow it. From Nextcloud 34 the app menu follows it too.',
 					),
 				),
 			)
@@ -1686,6 +3272,7 @@
 		state.stage.appendChild(saidLine)
 
 		decorateFields(state.stage)
+		decoratePickables(state.stage)
 	}
 
 	/**
@@ -1888,23 +3475,11 @@
 		})
 
 		// The button specimens are real `<button>` elements, which the browser
-		// already activates on Enter and Space by firing a click — so the
-		// handler above covers them. What is still needed is stopping Space
-		// from scrolling the panel out from under the specimen being looked at.
+		// already activates on Enter and Space by firing a click, so the
+		// handler above covers them. The pickable rows are not, and keyOn()
+		// gives them the keys their widget promises.
 		stage.addEventListener('keydown', function (event) {
-			if (event.key !== ' ') {
-				return
-			}
-
-			var target = event.target
-			if (
-				target.closest === undefined
-				|| target.closest('.nldesign-pg-btn') === null
-			) {
-				return
-			}
-
-			event.preventDefault()
+			keyOn(stage, event)
 		})
 	}
 
@@ -1975,6 +3550,10 @@
 			if (field !== null) {
 				setLabel(field, firstLine(option))
 			}
+			var options = option.closest(OPTIONS.group)
+			if (options !== null) {
+				pick(options, option, OPTIONS.row, OPTIONS.on)
+			}
 			// The name is the specimen's own label and stays in the language the
 			// drawing is in; the sentence around it is the instrument speaking.
 			say(
@@ -1999,6 +3578,13 @@
 
 		var choice = target.closest('.nldesign-pg-choice')
 		if (choice !== null) {
+			// A click on the label is followed by the browser's own click on
+			// the input it names, which lands here as well. Answering both
+			// flipped the choice twice and left it where it was.
+			var label = target.closest('label')
+			if (label !== null && choice.contains(label) && label.htmlFor !== '') {
+				return
+			}
 			toggleChoice(choice)
 			say(
 				stage,
@@ -2029,7 +3615,114 @@
 	}
 
 	/**
-	 * Move a state class to the element that was picked.
+	 * The set a row selector belongs to.
+	 *
+	 * @param {string} rowSelector A `row` out of SETS.
+	 * @return {?Object} Its set, or null for a selector no set names.
+	 */
+	function setFor(rowSelector) {
+		for (var i = 0; i < SETS.length; i++) {
+			if (SETS[i].row === rowSelector) {
+				return SETS[i]
+			}
+		}
+
+		return null
+	}
+
+	/**
+	 * The rows of one set that belong to this container and to no nearer one.
+	 *
+	 * @param {Element} group The container the set lives in.
+	 * @param {Object} set Its entry in SETS.
+	 * @return {Array<Element>} The rows, in document order.
+	 */
+	function rowsOf(group, set) {
+		var groupSelector = set.group
+		return Array.prototype.filter.call(
+			group.querySelectorAll(set.row),
+			function (candidate) {
+				return candidate.closest(groupSelector) === group
+			},
+		)
+	}
+
+	/**
+	 * Say on one row whether it is the picked one, in the attributes a keyboard
+	 * and a screen reader read: its state attribute and, in a composite widget,
+	 * whether it is the set's one tab stop.
+	 *
+	 * @param {Element} row The row.
+	 * @param {Object} set Its entry in SETS.
+	 * @param {boolean} picked Whether it is the picked one.
+	 * @param {boolean} stop Whether it holds the set's tab stop.
+	 * @return {void}
+	 */
+	function markRow(row, set, picked, stop) {
+		if (set.role !== undefined) {
+			row.setAttribute('role', set.role)
+		}
+
+		if (set.state === 'aria-current') {
+			if (picked === true) {
+				row.setAttribute('aria-current', set.value)
+			} else {
+				row.removeAttribute('aria-current')
+			}
+		} else {
+			row.setAttribute(set.state, picked === true ? set.value : 'false')
+		}
+
+		if (set.arrows !== undefined) {
+			row.setAttribute('tabindex', stop === true ? '0' : '-1')
+		} else {
+			row.setAttribute('tabindex', '0')
+		}
+	}
+
+	/**
+	 * Give every pickable set on a freshly drawn stage its roles, its tab stops
+	 * and its current pick, read off the classes the specimen was drawn with.
+	 *
+	 * Done once over the drawn markup rather than written into each specimen,
+	 * so SETS is the one place that says how a set is reached, and a specimen
+	 * added later cannot forget it.
+	 *
+	 * @param {Element} root The stage, or any element holding specimens.
+	 * @return {void}
+	 */
+	function decoratePickables(root) {
+		SETS.forEach(function (set) {
+			var marker = set.on.split(' ')[0]
+			Array.prototype.forEach.call(
+				root.querySelectorAll(set.group),
+				function (group) {
+					var rows = rowsOf(group, set)
+					if (rows.length === 0) {
+						return
+					}
+					if (set.groupRole !== undefined) {
+						group.setAttribute('role', set.groupRole)
+					}
+					if (set === OPTIONS) {
+						group.setAttribute('aria-label', t('thematiq', 'Country'))
+					}
+
+					var picked = rows.filter(function (row) {
+						return row.classList.contains(marker)
+					})
+					var stop = picked.length > 0 ? picked[0] : rows[0]
+					rows.forEach(function (row) {
+						markRow(row, set, picked.indexOf(row) !== -1, row === stop)
+					})
+				},
+			)
+		})
+	}
+
+	/**
+	 * Move the pick to the element that was picked: its state classes, its
+	 * state attribute and, in a composite widget, the set's tab stop.
 	 *
 	 * @param {Element} group The container the set lives in.
 	 * @param {Element} row The element that was picked.
@@ -2039,6 +3732,7 @@
 	 */
 	function pick(group, row, rowSelector, on) {
 		var classes = on.split(' ')
+		var set = setFor(rowSelector)
 
 		Array.prototype.forEach.call(
 			group.querySelectorAll(rowSelector),
@@ -2046,12 +3740,108 @@
 				classes.forEach(function (name) {
 					candidate.classList.remove(name)
 				})
+				if (set !== null && candidate.closest(set.group) === group) {
+					markRow(candidate, set, false, false)
+				}
 			},
 		)
 
 		classes.forEach(function (name) {
 			row.classList.add(name)
 		})
+		if (set !== null) {
+			markRow(row, set, true, true)
+		}
+	}
+
+	/**
+	 * The set a focused element is a row of, if it is one.
+	 *
+	 * Only the row ITSELF counts: a key pressed in a field inside a row is the
+	 * field's, not the row's.
+	 *
+	 * @param {Element} target The focused element.
+	 * @return {?Object} Its entry in SETS, or null.
+	 */
+	function rowSetOf(target) {
+		if (target === null || typeof target.matches !== 'function') {
+			return null
+		}
+		for (var i = 0; i < SETS.length; i++) {
+			if (
+				target.matches(SETS[i].row) === true
+				&& target.closest(SETS[i].group) !== null
+			) {
+				return SETS[i]
+			}
+		}
+
+		return null
+	}
+
+	/**
+	 * Answer a key on a stage the way the widget it draws would.
+	 *
+	 * Enter and Space pick the focused row, as a click does. In a composite
+	 * widget the arrow keys, Home and End move between its rows, and in tabs
+	 * the pick follows the focus. Space never scrolls the panel from under a
+	 * row or a specimen button.
+	 *
+	 * @param {Element} stage The stage element.
+	 * @param {KeyboardEvent} event The key event.
+	 * @return {void}
+	 */
+	function keyOn(stage, event) {
+		var target = event.target
+		var set = rowSetOf(target)
+
+		if (set === null) {
+			if (
+				event.key === ' '
+				&& typeof target.closest === 'function'
+				&& target.closest('.nldesign-pg-btn') !== null
+			) {
+				event.preventDefault()
+			}
+			return
+		}
+
+		if (event.key === 'Enter' || event.key === ' ') {
+			event.preventDefault()
+			interact(stage, target)
+			return
+		}
+
+		if (set.arrows === undefined) {
+			return
+		}
+
+		var back = set.arrows === 'horizontal' ? 'ArrowLeft' : 'ArrowUp'
+		var next = set.arrows === 'horizontal' ? 'ArrowRight' : 'ArrowDown'
+		var rows = rowsOf(target.closest(set.group), set)
+		var index = rows.indexOf(target)
+		var to = -1
+		if (event.key === next) {
+			to = (index + 1) % rows.length
+		} else if (event.key === back) {
+			to = (index - 1 + rows.length) % rows.length
+		} else if (event.key === 'Home') {
+			to = 0
+		} else if (event.key === 'End') {
+			to = rows.length - 1
+		}
+		if (to === -1) {
+			return
+		}
+
+		event.preventDefault()
+		rows.forEach(function (row) {
+			row.setAttribute('tabindex', row === rows[to] ? '0' : '-1')
+		})
+		rows[to].focus()
+		if (set.follows === true) {
+			interact(stage, rows[to])
+		}
 	}
 
 	/**
@@ -2110,7 +3900,7 @@
 		var icon = choice.querySelector('.checkbox-content__icon')
 		if (icon !== null) {
 			icon.classList.toggle('checkbox-content__icon--checked', checked)
-			icon.innerHTML = choiceIcon(kind, checked)
+			renderMarkup(icon, choiceIcon(kind, checked))
 			scopeSpecimen(icon)
 		}
 	}
@@ -2672,13 +4462,13 @@
 				// reaches the heading as it does on a real settings page.
 				'<div class="settings-section nldesign-pg-section">'
 				+ '<h2 class="settings-section__name nldesign-pg-section-title">'
-				+ t('thematiq', 'Background and colours')
+				+ t('thematiq', 'Background and colors')
 				+ ''
 				+ '</h2>'
 				+ '<p class="nldesign-pg-muted is-maxcontrast nldesign-pg-reading">'
 				+ t(
 					'thematiq',
-					'Pick a colour that suits your organisation. It is used in the header, on the login page and in emails.',
+					'Pick a color that suits your organisation. It is used in the header, on the login page and in emails.',
 				)
 				+ '</p>'
 				+ button('secondary', 'default', t('thematiq', 'Save changes'))
@@ -2761,7 +4551,7 @@
 				// it shows what that one shows: the values about to change.
 				+ '<ul class="nldesign-pg-changes">'
 				+ [
-					[t('thematiq', 'Primary colour'), '#0082c9', '#23845c'],
+					[t('thematiq', 'Primary color'), '#0082c9', '#23845c'],
 					[t('thematiq', 'Corner radius'), '4px', '8px'],
 					[t('thematiq', 'Heading text'), '#ffffff', '#11304e'],
 				]
@@ -2827,7 +4617,7 @@
 				[
 					'warning',
 					2,
-					t('thematiq', 'Two colours do not meet the WCAG AA threshold.'),
+					t('thematiq', 'Two colors do not meet the WCAG AA threshold.'),
 				],
 				['error', 3, t('thematiq', 'The token set could not be saved.')],
 				[
@@ -2859,6 +4649,27 @@
 		'badge-counter': function (state) {
 			if (state === 'favorite') {
 				return '<span class="nldesign-pg-star">★</span>'
+			}
+			if (state === 'pill') {
+				// The Conduction apps' own class, so the status-badge scope in
+				// css/component-scopes.css reaches these the way it reaches a
+				// real pill.
+				return [
+					['info', t('thematiq', 'Received')],
+					['success', t('thematiq', 'Completed')],
+					['warning', t('thematiq', 'Waiting')],
+					['error', t('thematiq', 'Overdue')],
+				]
+					.map(function (def) {
+						return (
+							'<span class="cn-status-badge nldesign-pg-pill is-'
+							+ def[0]
+							+ '">'
+							+ def[1]
+							+ '</span>'
+						)
+					})
+					.join('')
 			}
 			return '<span class="nldesign-pg-bubble">12</span>'
 		},
@@ -2896,7 +4707,7 @@
 				+ ''
 				+ '</h1>'
 				+ '<h2 class="nldesign-pg-h2">'
-				+ t('thematiq', 'Background and colours')
+				+ t('thematiq', 'Background and colors')
 				+ '</h2>'
 				+ '<h3 class="nldesign-pg-h3">'
 				+ t('thematiq', 'Upload your own token set')
@@ -2912,7 +4723,7 @@
 				'<p class="nldesign-pg-paragraph nldesign-pg-reading">'
 				+ t(
 					'thematiq',
-					'Pick a token set as your basis, or adjust individual Nextcloud tokens below. A token set decides the colours, the typography and the shape of every part you see here. What you save applies to everyone on this instance, on every page.',
+					'Pick a token set as your basis, or adjust individual Nextcloud tokens below. A token set decides the colors, the typography and the shape of every part you see here. What you save applies to everyone on this instance, on every page.',
 				)
 				+ '</p>'
 			)
@@ -3033,13 +4844,14 @@
 		return (words[0].charAt(0) + words[words.length - 1].charAt(0)).toUpperCase()
 	}
 
-	/** Make a string safe to sit inside a double-quoted HTML attribute. */
+	/** Make a string safe to sit inside a quoted HTML attribute (#622). */
 	function attr(value) {
 		return String(value)
 			.replace(/&/g, '&amp;')
 			.replace(/"/g, '&quot;')
 			.replace(/</g, '&lt;')
 			.replace(/>/g, '&gt;')
+			.replace(/'/g, '&#39;')
 	}
 
 	/**
@@ -3491,7 +5303,9 @@
 			+ label
 			+ '</span>'
 			+ (counter
-				? '<span class="nldesign-pg-bubble">' + counter + '</span>'
+				? '<span class="counter-bubble__counter nldesign-pg-bubble nldesign-pg-bubble--nav">'
+					+ counter
+					+ '</span>'
 				: '')
 			+ '</li>'
 		)
@@ -3791,18 +5605,30 @@
 				? '--icon-size:36px;--icon-height:16px'
 				: '--icon-size:24px;--icon-height:24px'
 
+		// The content is a `<label for>` the way NcCheckboxContent renders it
+		// (`tag="label"`), so the control has a name and clicking its text
+		// reaches it. Drawn as a span, every choice was announced as an
+		// unnamed checkbox (WCAG 4.1.2).
+		var id = specimenId()
+
 		return (
 			'<span style="'
 			+ sizes
 			+ '" class="'
 			+ classes.join(' ')
 			+ '">'
-			+ '<input class="checkbox-radio-switch__input" type="'
+			+ '<input id="'
+			+ id
+			+ '" class="checkbox-radio-switch__input" type="'
 			+ (kind === 'radio' ? 'radio' : 'checkbox')
 			+ '"'
+			// What NcCheckboxRadioSwitch puts on the input of a switch.
+			+ (kind === 'switch' ? ' role="switch"' : '')
 			+ (checked === true ? ' checked' : '')
 			+ '>'
-			+ '<span class="checkbox-content checkbox-radio-switch__content'
+			+ '<label for="'
+			+ id
+			+ '" class="checkbox-content checkbox-radio-switch__content'
 			+ ' checkbox-content-'
 			+ kind
 			+ ' checkbox-content--has-text">'
@@ -3814,7 +5640,7 @@
 			+ '<span class="checkbox-content__wrapper">'
 			+ '<span class="checkbox-content__text checkbox-radio-switch__text">'
 			+ label
-			+ '</span></span></span>'
+			+ '</span></span></label>'
 			+ '</span>'
 		)
 	}
@@ -3973,6 +5799,26 @@
 	}
 
 	/**
+	 * The design system a set is worn on, as the token set dropdown records it.
+	 *
+	 * @param {string} tokenSet The token set id.
+	 * @return {string} The design system id, or '' when the page does not list the set.
+	 */
+	function designSystemOf(tokenSet) {
+		var select = document.getElementById('nldesign-token-set-select')
+		if (select === null || !tokenSet) {
+			return ''
+		}
+		var option = [].slice.call(select.options).find(function (entry) {
+			return entry.value === tokenSet
+		})
+		if (option === undefined) {
+			return ''
+		}
+		return option.getAttribute('data-design-system') || 'nldesign'
+	}
+
+	/**
 	 * Fetch the overrides as they are SAVED — not as they are typed — and offer
 	 * the resulting token set as a file.
 	 *
@@ -3980,11 +5826,19 @@
 	 * another instance: exporting unsaved edits would produce a file that no
 	 * instance, including this one, is actually wearing.
 	 *
+	 * The overrides are the ones saved for the set being exported. Without the
+	 * set named, the server answers for the instance's active set, which a
+	 * session preview makes a different one.
+	 *
 	 * @param {Object} state The instrument state.
 	 * @return {void}
 	 */
 	function downloadTokenSet(state) {
-		fetch(OC.generateUrl('/apps/thematiq/settings/overrides'), {
+		var url = OC.generateUrl('/apps/thematiq/settings/overrides')
+		if (state.tokenSet) {
+			url += '?tokenSet=' + encodeURIComponent(state.tokenSet)
+		}
+		fetch(url, {
 			headers: { requesttoken: OC.requestToken },
 		})
 			.then(function (response) {
@@ -4001,11 +5855,12 @@
 			})
 			.then(function (data) {
 				var result = exportCss(
-					liveTokens(state.tokens, function (name, fallback) {
+					liveTokens(state.exportTokens, function (name, fallback) {
 						return readVar(document.documentElement, name, fallback)
 					}),
 					data.overrides || {},
 					state.sources,
+					designSystemOf(state.tokenSet),
 				)
 
 				var blob = new Blob([result.css], { type: 'text/css' })
@@ -4074,20 +5929,42 @@
 
 	return {
 		// Pure, unit-tested without a DOM.
+		nextTabIndex: nextTabIndex,
 		slug: slug,
 		componentsFor: componentsFor,
 		componentById: componentById,
 		rowsByState: rowsByState,
 		parseHash: parseHash,
 		hashFor: hashFor,
+		hashIn: hashIn,
 		exportCss: exportCss,
 		liveTokens: liveTokens,
 		componentScopes: componentScopes,
 		applyScopes: applyScopes,
 		PICKABLE: PICKABLE,
+		OPTIONS: OPTIONS,
 		POINTABLE: POINTABLE,
 		STAGES: STAGES,
 		FULL_VIEW: FULL_VIEW,
+		// The interaction layer, driven under jsdom by
+		// tests/vitest/playgroundInteraction.spec.js. Exported for that
+		// alone: the browser reaches all of it through boot().
+		build: build,
+		setTab: setTab,
+		select: select,
+		enterComponent: enterComponent,
+		exitComponent: exitComponent,
+		renderStage: renderStage,
+		cloneRow: cloneRow,
+		wireReset: wireReset,
+		bindStage: bindStage,
+		interact: interact,
+		pick: pick,
+		decoratePickables: decoratePickables,
+		toggleChoice: toggleChoice,
+		setChoice: setChoice,
+		pressButton: pressButton,
+		say: say,
 		// The browser entry point.
 		boot: boot,
 	}

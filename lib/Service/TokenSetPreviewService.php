@@ -13,14 +13,16 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://github.com/ConductionNL/thematiq
  *
- * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-48
- * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-49
+ * @spec openspec/specs/token-set-apply-dialog/spec.md
+ * @spec openspec/specs/token-set-apply-dialog/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
+use OCA\Thematiq\Service\RuntimeFile\RuntimeFileStore;
+use OCA\Thematiq\Service\RuntimeFile\SetFileReader;
 use OCP\App\IAppManager;
 
 /**
@@ -36,8 +38,8 @@ use OCP\App\IAppManager;
  * This is pure string manipulation — no DOM, no CSS parser.
  * Only editable tokens (in TokenRegistry) are returned.
  *
- * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-48
- * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-49
+ * @spec openspec/specs/token-set-apply-dialog/spec.md
+ * @spec openspec/specs/token-set-apply-dialog/spec.md
  */
 class TokenSetPreviewService {
 
@@ -66,8 +68,14 @@ class TokenSetPreviewService {
 	 * Constructor.
 	 *
 	 * @param IAppManager $appManager The app manager.
+	 * @param RuntimeFileStore|null $store Where uploaded sets are kept.
+	 * @param SetFileReader $files Reads a set's file from the release or the store.
 	 */
-	public function __construct(IAppManager $appManager) {
+	public function __construct(
+		IAppManager $appManager,
+		private readonly ?RuntimeFileStore $store = null,
+		private readonly SetFileReader $files = new SetFileReader(),
+	) {
 		$this->appManager = $appManager;
 	}//end __construct()
 
@@ -87,7 +95,7 @@ class TokenSetPreviewService {
 	 *
 	 * @return array<string, string> Map of --nldesign-* token name => declared value.
 	 *
-	 * @spec openspec/changes/component-playground/specs/component-playground/spec.md
+	 * @spec openspec/specs/component-playground/spec.md
 	 */
 	public function getResolvedTokens(string $tokenSetId): array {
 		$appPath = $this->appManager->getAppPath('thematiq');
@@ -116,15 +124,15 @@ class TokenSetPreviewService {
 	 *
 	 * @return array<string, string> Map of --nldesign-* token name => declared value.
 	 *
-	 * @spec openspec/changes/component-playground/specs/component-playground/spec.md
+	 * @spec openspec/specs/component-playground/spec.md
 	 */
 	public function getDeclaredTokens(string $tokenSetId): array {
-		$path = $this->appManager->getAppPath('thematiq') . '/css/tokens/' . $tokenSetId . '.css';
-		if (file_exists($path) === false) {
+		$css = $this->files->read(store: $this->store, appPath: $this->appManager->getAppPath('thematiq'), name: 'css/tokens/' . $tokenSetId . '.css');
+		if ($css === null) {
 			return [];
 		}
 
-		return $this->semanticLayer(vars: $this->parseCssVars(filePath: $path));
+		return $this->semanticLayer(vars: $this->parseCssVarsFrom(content: $css));
 	}//end getDeclaredTokens()
 
 	/**
@@ -138,7 +146,7 @@ class TokenSetPreviewService {
 	 *
 	 * @return array<string, string> Only the --nldesign-* entries, sorted by name.
 	 *
-	 * @spec openspec/changes/component-playground/specs/component-playground/spec.md
+	 * @spec openspec/specs/component-playground/spec.md
 	 */
 	private function semanticLayer(array $vars): array {
 		$tokens = [];
@@ -164,7 +172,7 @@ class TokenSetPreviewService {
 	 *
 	 * @return array<string, string> Map of --color-* (or --border-radius-*, …) to --nldesign-* token.
 	 *
-	 * @spec openspec/changes/component-playground/specs/component-playground/spec.md
+	 * @spec openspec/specs/component-playground/spec.md
 	 */
 	public function getTokenSources(): array {
 		if ($this->sourceMemo !== null) {
@@ -185,31 +193,54 @@ class TokenSetPreviewService {
 	 *
 	 * @return array<string, string> Map of --color-* token name => resolved hex/color value.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) - TokenRegistry uses static methods by design
-	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-48
+	 * @spec openspec/specs/token-set-apply-dialog/spec.md
 	 */
 	public function getResolvedColors(string $tokenSetId): array {
 		$appPath = $this->appManager->getAppPath('thematiq');
-
-		// Step 1: parse defaults.css → --nldesign-* defaults.
-		$nldesignVars = $this->parseCssVars(
-			filePath: $appPath . '/css/systems/nldesign/defaults.css'
-		);
-
-		// Step 2: parse tokens/{id}.css → overrides.
-		$tokenSetPath = $appPath . '/css/tokens/' . $tokenSetId . '.css';
-		if (file_exists($tokenSetPath) === true) {
-			$tokenSetVars = $this->parseCssVars(filePath: $tokenSetPath);
-			$nldesignVars = array_merge($nldesignVars, $tokenSetVars);
-		}
+		$nldesignVars = $this->setVars(appPath: $appPath, tokenSetId: $tokenSetId);
 
 		// Step 3: parse overrides.css → mapping --color-X: var(--nldesign-Y).
 		$mappings = $this->parseMappings(
 			filePath: $appPath . '/css/systems/nldesign/overrides.css'
 		);
 
-		// Step 4: resolve --color-* values using the nldesign map.
+		return $this->resolveMapped(mappings: $mappings, nldesignVars: $nldesignVars);
+	}//end getResolvedColors()
+
+	/**
+	 * The `--nldesign-*` values a set wears: `defaults.css`, with the set's own file over it.
+	 *
+	 * @param string $appPath The app root.
+	 * @param string $tokenSetId The token set.
+	 *
+	 * @return array<string, string> Token => value.
+	 */
+	private function setVars(string $appPath, string $tokenSetId): array {
+		// Step 1: parse defaults.css → --nldesign-* defaults.
+		$nldesignVars = $this->parseCssVars(
+			filePath: $appPath . '/css/systems/nldesign/defaults.css'
+		);
+
+		// Step 2: parse tokens/{id}.css → overrides.
+		$tokenSetCss = $this->files->read(store: $this->store, appPath: $appPath, name: 'css/tokens/' . $tokenSetId . '.css');
+		if ($tokenSetCss !== null) {
+			$nldesignVars = array_merge($nldesignVars, $this->parseCssVarsFrom(content: $tokenSetCss));
+		}
+
+		return $nldesignVars;
+	}//end setVars()
+
+	/**
+	 * Step 4: the editable `--color-*` values through their `overrides.css` mapping.
+	 *
+	 * @param array<string, string> $mappings Variable => the `--nldesign-*` token it reads.
+	 * @param array<string, string> $nldesignVars Token => value.
+	 *
+	 * @return array<string, string> Variable => resolved value.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - TokenRegistry uses static methods by design
+	 */
+	private function resolveMapped(array $mappings, array $nldesignVars): array {
 		$resolved = [];
 		$editableTokens = TokenRegistry::getTokens();
 
@@ -229,7 +260,7 @@ class TokenSetPreviewService {
 		}
 
 		return $resolved;
-	}//end getResolvedColors()
+	}//end resolveMapped()
 
 	/**
 	 * Parse all CSS custom property declarations from a file.
@@ -240,7 +271,7 @@ class TokenSetPreviewService {
 	 *
 	 * @return array<string, string> Map of --property-name => value.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-49
+	 * @spec openspec/specs/token-set-apply-dialog/spec.md
 	 */
 	private function parseCssVars(string $filePath): array {
 		if (file_exists($filePath) === false) {
@@ -252,6 +283,19 @@ class TokenSetPreviewService {
 			return [];
 		}
 
+		return $this->parseCssVarsFrom(content: $content);
+	}//end parseCssVars()
+
+	/**
+	 * The `--property: value;` lines of a stylesheet.
+	 *
+	 * @param string $content The stylesheet.
+	 *
+	 * @return array<string, string> Map of --property-name => value.
+	 *
+	 * @spec openspec/specs/runtime-file-storage/spec.md
+	 */
+	private function parseCssVarsFrom(string $content): array {
 		$vars = [];
 		preg_match_all('/^\s*(--[\w-]+)\s*:\s*([^;]+);/m', $content, $matches, PREG_SET_ORDER);
 		foreach ($matches as $match) {
@@ -259,7 +303,7 @@ class TokenSetPreviewService {
 		}
 
 		return $vars;
-	}//end parseCssVars()
+	}//end parseCssVarsFrom()
 
 	/**
 	 * Parse the overrides.css file to extract --color-X: var(--nldesign-Y) mappings.
@@ -271,7 +315,7 @@ class TokenSetPreviewService {
 	 *
 	 * @return array<string, string> Map of --color-X => --nldesign-Y.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-49
+	 * @spec openspec/specs/token-set-apply-dialog/spec.md
 	 */
 	private function parseMappings(string $filePath): array {
 		if (file_exists($filePath) === false) {
@@ -283,6 +327,17 @@ class TokenSetPreviewService {
 			return [];
 		}
 
+		return $this->mappingsIn(content: $content);
+	}//end parseMappings()
+
+	/**
+	 * The plain `--x: var(--y)` declarations of a stylesheet.
+	 *
+	 * @param string $content The stylesheet.
+	 *
+	 * @return array<string, string> Variable => the token it reads.
+	 */
+	private function mappingsIn(string $content): array {
 		$mappings = [];
 		// Match lines like: --color-X: var(--nldesign-Y) !important;
 		// Ignore commented-out lines (those starting with //).
@@ -300,7 +355,7 @@ class TokenSetPreviewService {
 		}
 
 		return $mappings;
-	}//end parseMappings()
+	}//end mappingsIn()
 
 	/**
 	 * Resolve a var() reference using a variable map.
@@ -313,7 +368,7 @@ class TokenSetPreviewService {
 	 *
 	 * @return string The resolved value or the original reference.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-49
+	 * @spec openspec/specs/token-set-apply-dialog/spec.md
 	 */
 	private function resolveVarReference(string $ref, array $vars): string {
 		// Direct lookup (ref is a --nldesign-* token name).
@@ -332,4 +387,5 @@ class TokenSetPreviewService {
 
 		return $ref;
 	}//end resolveVarReference()
+
 }//end class

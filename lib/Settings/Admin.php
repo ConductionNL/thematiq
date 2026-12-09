@@ -13,9 +13,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://github.com/ConductionNL/thematiq
  *
- * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-55
- * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-56
- * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-57
+ * @spec openspec/specs/admin-settings/spec.md
  * @spec openspec/specs/admin-settings/spec.md#requirement-session-preview-controls
  * @spec openspec/specs/icon-packs/spec.md
  */
@@ -25,16 +23,11 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Settings;
 
 use OCA\Thematiq\AppInfo\Application;
-use OCA\Thematiq\Service\DesignSystemService;
+use OCA\Thematiq\Service\AppMenuTopBarTitles;
 use OCA\Thematiq\Service\EmailThemingService;
-use OCA\Thematiq\Service\PlaygroundStateService;
-use OCA\Thematiq\Service\ThemePreviewService;
-use OCA\Thematiq\Service\TokenSetService;
+use OCA\Thematiq\Service\TokenSetSelectionPolicy;
 use OCP\AppFramework\Http\TemplateResponse;
-use OCP\AppFramework\Services\IInitialState;
 use OCP\IConfig;
-use OCP\IL10N;
-use OCP\IRequest;
 use OCP\IUserSession;
 use OCP\Settings\IDelegatedSettings;
 
@@ -44,11 +37,27 @@ use OCP\Settings\IDelegatedSettings;
  * Provides the configuration interface for selecting design token sets.
  * Implements IDelegatedSettings so AuthorizedAdminSetting can reference this class.
  *
- * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-55
- * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-56
- * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-57
+ * @spec openspec/specs/admin-settings/spec.md
  */
 class Admin implements IDelegatedSettings {
+
+	/**
+	 * Where the Documentation link goes for a design system without docs of its own.
+	 *
+	 * @var string
+	 */
+	public const DEFAULT_DOCUMENTATION_URL = 'https://thematiq.conduction.nl';
+
+	/**
+	 * The form state the template receives, in this order.
+	 *
+	 * @var array<int, string>
+	 */
+	private const TEMPLATE_STATE_KEYS = [
+		'tokenSets', 'currentTokenSet', 'currentDesignSystem', 'hideSlogan', 'showMenuLabels', 'primaryDrivesComponents',
+		'darkVariantsEnabled', 'marianneEnabled', 'emailThemingState', 'emailFooterConfig', 'occEnableCommand',
+		'occDisableCommand', 'activePreview', 'activeIconPacks', 'iconPackSource',
+	];
 
 	/**
 	 * The application configuration service.
@@ -58,32 +67,18 @@ class Admin implements IDelegatedSettings {
 	private IConfig $config;
 
 	/**
-	 * The localization service (kept for future i18n use).
+	 * The services the form reads its state from.
 	 *
-	 * @var IL10N
+	 * @var AdminFormServices
 	 */
-	private IL10N $l;
+	private AdminFormServices $services;
 
 	/**
-	 * The token set service.
+	 * The initial state, the request and the playground boot state.
 	 *
-	 * @var TokenSetService
+	 * @var AdminPageState
 	 */
-	private TokenSetService $tokenSetService;
-
-	/**
-	 * The email theming service.
-	 *
-	 * @var EmailThemingService
-	 */
-	private EmailThemingService $emailThemingService;
-
-	/**
-	 * The theme preview service (drives the active-preview row).
-	 *
-	 * @var ThemePreviewService
-	 */
-	private ThemePreviewService $previewService;
+	private AdminPageState $page;
 
 	/**
 	 * The user session — resolves the requesting admin's uid for the
@@ -94,83 +89,23 @@ class Admin implements IDelegatedSettings {
 	private IUserSession $userSession;
 
 	/**
-	 * Resolves the active icon pack (icon-packs spec) for the read-only
-	 * admin indicator.
-	 *
-	 * @var DesignSystemService
-	 */
-	private DesignSystemService $designSystemService;
-
-	/**
-	 * Carries server-side state to js/admin.js.
-	 *
-	 * The panel used to serialise this state into `data-*` attributes on the
-	 * `#nldesign-settings` div and have admin.js read it back with
-	 * `getAttribute()`. That is the pattern ADR-004 rules out: it breaks on
-	 * CSP-hardened instances, and it breaks SILENTLY — any markup change that
-	 * moves or renames the carrying element leaves admin.js parsing an empty
-	 * string and rendering as though the server had sent nothing at all.
-	 *
-	 * @var IInitialState
-	 */
-	private IInitialState $initialState;
-
-	/**
-	 * The current request — read only for the `?mock=1` switch that layers the
-	 * presentation mock (js/admin-mock.js) over the panel.
-	 *
-	 * @var IRequest
-	 */
-	private IRequest $request;
-
-	/**
-	 * Assembles what the component playground instrument reads at boot: the
-	 * component inventory, the reason vocabulary and the active set's token
-	 * values.
-	 *
-	 * @var PlaygroundStateService
-	 */
-	private PlaygroundStateService $playgroundState;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param IConfig $config The config service.
-	 * @param IL10N $l The localization service.
-	 * @param TokenSetService $tokenSetService The token set service.
-	 * @param EmailThemingService $emailThemingService The email theming service.
-	 * @param ThemePreviewService $previewService The theme preview service.
 	 * @param IUserSession $userSession The user session.
-	 * @param DesignSystemService $designSystemService Resolves the active icon pack.
-	 * @param IInitialState $initialState Carries server state to admin.js.
-	 * @param IRequest $request The current request (presentation-mock switch).
-	 * @param PlaygroundStateService $playgroundState What the component playground reads at boot.
-	 *
-	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) - this is the app's one admin settings form, and Nextcloud's container injects
-	 *   through the constructor and nothing else; the parameter count is the number of things the panel renders.
+	 * @param AdminFormServices $services The services the form reads its state from.
+	 * @param AdminPageState $page The initial state, the request and the playground boot state.
 	 */
 	public function __construct(
 		IConfig $config,
-		IL10N $l,
-		TokenSetService $tokenSetService,
-		EmailThemingService $emailThemingService,
-		ThemePreviewService $previewService,
 		IUserSession $userSession,
-		DesignSystemService $designSystemService,
-		IInitialState $initialState,
-		IRequest $request,
-		PlaygroundStateService $playgroundState,
+		AdminFormServices $services,
+		AdminPageState $page,
 	) {
 		$this->config = $config;
-		$this->l = $l;
-		$this->tokenSetService = $tokenSetService;
-		$this->emailThemingService = $emailThemingService;
-		$this->previewService = $previewService;
 		$this->userSession = $userSession;
-		$this->designSystemService = $designSystemService;
-		$this->initialState = $initialState;
-		$this->request = $request;
-		$this->playgroundState = $playgroundState;
+		$this->services = $services;
+		$this->page = $page;
 	}//end __construct()
 
 	/**
@@ -178,109 +113,354 @@ class Admin implements IDelegatedSettings {
 	 *
 	 * @return TemplateResponse The settings form template.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-55
+	 * @spec openspec/specs/admin-settings/spec.md
 	 * @spec openspec/specs/dark-mode/spec.md
 	 * @spec openspec/specs/marianne-font/spec.md
 	 */
 	public function getForm(): TemplateResponse {
-		// The PICKER, not the catalogue: only stock plus the admin's own
-		// imports. See TokenSetService::SELECTABLE_SHIPPED_SETS.
-		$tokenSets = $this->tokenSetService->getSelectableTokenSets();
+		$state = $this->formState();
+		$this->publishBootState(state: $state);
 
-		$currentTokenSet = $this->config->getAppValue(
-			Application::APP_ID,
-			'token_set',
-			'nextcloud'
-		);
+		return new TemplateResponse(Application::APP_ID, 'settings/admin', $this->templateParams(state: $state));
+	}//end getForm()
 
-		$hideSlogan = $this->isFlagOn(key: 'hide_slogan');
-		$showMenuLabels = $this->isFlagOn(key: 'show_menu_labels');
+	/**
+	 * Everything the form shows: the selectable sets, the current one and its design system, the
+	 * flags, the e-mail theming, the signed-in admin's preview and the active icon packs.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md
+	 */
+	private function formState(): array {
+		// The PICKER, not the catalogue. See TokenSetSelectionPolicy.
+		$tokenSets = $this->selectableTokenSets();
+		$currentTokenSet = $this->config->getAppValue(Application::APP_ID, 'token_set', 'nextcloud');
+		$state = ['tokenSets' => $tokenSets, 'currentTokenSet' => $currentTokenSet] + $this->flagState();
+		$state['currentDesignSystem'] = $this->designSystemOf(tokenSets: $tokenSets, tokenSetId: $currentTokenSet);
+		$state['emailThemingState'] = $this->services->emailTheming->getState();
+		$state['emailFooterConfig'] = $this->services->emailTheming->getFooterConfig();
+		$state['occEnableCommand'] = EmailThemingService::OCC_ENABLE_COMMAND;
+		$state['occDisableCommand'] = EmailThemingService::OCC_DISABLE_COMMAND;
+		$state['activePreview'] = $this->getActivePreviewForCurrentUser();
+		[$state['activeIconPacks'], $state['iconPackSource']] = $this->getActiveIconPackIndicator(tokenSetId: $currentTokenSet);
 
-		// Whether the brand primary overrules every component token it used to
-		// drive. OFF by default, and that costs nothing visually: with no
-		// per-component value stored, the component tokens already resolve to the
-		// brand primary, so an instance that has never opened the playground
-		// renders identically either way. Turning it ON is the deliberate choice
-		// to give that back up — the primary wins again and the per-component
-		// colour controls lock.
-		$drivesComponents = $this->isFlagOn(key: 'primary_drives_components');
+		return $state;
+	}//end formState()
 
-		// Whether Save overrides asks first. Both default ON: the first save an
-		// admin makes is the one most worth a question, and the dialogs are the
-		// only place the "keep this as a new token set" choice is offered.
-		$confirmSaveStock = $this->isFlagOn(key: 'confirm_save_stock', fallback: '1');
-		$confirmSaveTheme = $this->isFlagOn(key: 'confirm_save_theme', fallback: '1');
+	/**
+	 * The admin's on/off choices.
+	 *
+	 * `primaryDrivesComponents`: whether the brand primary overrules every component token it used
+	 * to drive. OFF by default, which costs nothing visually: with no per-component value stored,
+	 * the component tokens already resolve to the brand primary. Turning it ON gives that back up.
+	 * `confirmSaveStock`/`confirmSaveTheme`: whether Save overrides asks first. Both default ON: the
+	 * first save is the one most worth a question, and the dialogs are the only place the "keep
+	 * this as a new token set" choice is offered.
+	 *
+	 * @return array<string, bool>
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md
+	 * @spec openspec/specs/admin-settings/spec.md
+	 */
+	private function flagState(): array {
+		return [
+			'hideSlogan' => $this->isFlagOn(key: 'hide_slogan'),
+			// "Show titles in the top bar" (apps-menu-show-titles REQ-TQMT-005), in the old checkbox's place.
+			'showMenuLabels' => (new AppMenuTopBarTitles(config: $this->config))->isOn(),
+			'primaryDrivesComponents' => $this->isFlagOn(key: 'primary_drives_components'),
+			'confirmSaveStock' => $this->isFlagOn(key: 'confirm_save_stock', fallback: '1'),
+			'confirmSaveTheme' => $this->isFlagOn(key: 'confirm_save_theme', fallback: '1'),
+			'darkVariantsEnabled' => $this->isFlagOn(key: 'dark_variants', fallback: '1'),
+			'marianneEnabled' => $this->isFlagOn(key: 'marianne_enabled'),
+			'coreThemingFollows' => $this->isFlagOn(key: 'core_theming_follows_set'),
+		];
+	}//end flagState()
 
-		$darkVariantsEnabled = $this->isFlagOn(key: 'dark_variants', fallback: '1');
-		$marianneEnabled = $this->isFlagOn(key: 'marianne_enabled');
-
-		// The design system backing the current token set — resolved from the
-		// already-fetched $tokenSets inventory (TokenSetService surfaces
-		// `design_system` per entry), so no new service dependency is needed
-		// just to gate the Marianne notice's initial server-rendered
-		// visibility (js/admin.js re-derives it client-side on selection
-		// change from the same `data-design-system` option attribute).
-		$currentDesignSystem = 'nldesign';
+	/**
+	 * The design system behind a token set, from the already-fetched inventory.
+	 *
+	 * It gates the Marianne notice's server-rendered visibility; js/admin.js re-derives it
+	 * client-side on selection change from the same `data-design-system` option attribute.
+	 *
+	 * @param array<int, array<string, mixed>> $tokenSets The selectable sets.
+	 * @param string $tokenSetId The current set.
+	 *
+	 * @return string `nldesign` when the set is not among them.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md
+	 */
+	private function designSystemOf(array $tokenSets, string $tokenSetId): string {
 		foreach ($tokenSets as $tokenSet) {
-			if ($tokenSet['id'] === $currentTokenSet) {
-				$currentDesignSystem = $tokenSet['design_system'];
-				break;
+			if ($tokenSet['id'] === $tokenSetId) {
+				return $tokenSet['design_system'];
 			}
 		}
 
-		$emailThemingState = $this->emailThemingService->getState();
-		$emailFooterConfig = $this->emailThemingService->getFooterConfig();
+		return 'nldesign';
+	}//end designSystemOf()
 
-		$activePreview = $this->getActivePreviewForCurrentUser();
+	/**
+	 * Publish the server state js/admin.js needs at boot over the canonical channel (ADR-004).
+	 *
+	 * The save-confirmation flags go through initial state rather than the template because the two
+	 * controls they drive are rendered by js/admin.js inside the token editor.
+	 *
+	 * @param array<string, mixed> $state The form state.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md
+	 */
+	private function publishBootState(array $state): void {
+		foreach (['tokenSets', 'currentTokenSet', 'confirmSaveStock', 'confirmSaveTheme', 'coreThemingFollows'] as $key) {
+			$this->page->initialState->provideInitialState($key, $state[$key]);
+		}
 
-		[$activeIconPacks, $iconPackSource] = $this->getActiveIconPackIndicator(tokenSetId: $currentTokenSet);
+		$this->publishPreviewState(activePreview: $state['activePreview'], iconPackSource: $state['iconPackSource']);
+		$this->publishPlaygroundState(currentTokenSet: $state['currentTokenSet'], activePreview: $state['activePreview']);
+		$this->publishBootReads(currentTokenSet: $state['currentTokenSet']);
+	}//end publishBootState()
 
-		// Server state that js/admin.js needs at boot, carried over the
-		// canonical channel (ADR-004) rather than `data-*` attributes on the
-		// rendered markup. The template still receives these values for the
-		// parts it renders server-side; what changed is where the SCRIPT
-		// reads them from.
-		$this->initialState->provideInitialState('tokenSets', $tokenSets);
-		$this->initialState->provideInitialState('currentTokenSet', $currentTokenSet);
+	/**
+	 * Hand the page the answers to the GETs its blocks make as it opens (`bootReads`), so they
+	 * do not queue behind one another in the browser. js/lib/bootReads.js serves them.
+	 *
+	 * The editor opens on the persisted set (a session preview does not change what it edits).
+	 *
+	 * @param string $currentTokenSet The persisted token set id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md
+	 */
+	private function publishBootReads(string $currentTokenSet): void {
+		if ($this->page->bootReads === null) {
+			return;
+		}
 
-		// The save-confirmation flags. Through initial state rather than the
-		// template because the two controls they drive are rendered by
-		// js/admin.js inside the token editor, which the template does not own.
-		$this->initialState->provideInitialState('confirmSaveStock', $confirmSaveStock);
-		$this->initialState->provideInitialState('confirmSaveTheme', $confirmSaveTheme);
-		$this->publishPreviewState(activePreview: $activePreview, iconPackSource: $iconPackSource);
+		$this->page->initialState->provideInitialState('bootReads', $this->page->bootReads->forTokenSet(tokenSetId: $currentTokenSet));
+	}//end publishBootReads()
 
-		$this->publishPlaygroundState(
-			currentTokenSet: $currentTokenSet,
-			activePreview: $activePreview
-		);
+	/**
+	 * The template parameters: the form state, the mock switch, the environment marker, the
+	 * layout choices and the documentation link.
+	 *
+	 * `?mock=1` layers the theming-makeover visual shells (js/admin-mock.js, css/admin-mock.css)
+	 * over the real panel so they can be screenshotted from a running instance.
+	 *
+	 * @param array<string, mixed> $state The form state.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md
+	 */
+	private function templateParams(array $state): array {
+		$params = [];
+		foreach (self::TEMPLATE_STATE_KEYS as $key) {
+			$params[$key] = $state[$key];
+		}
 
-		return new TemplateResponse(
-			Application::APP_ID,
-			'settings/admin',
-			[
-				'tokenSets' => $tokenSets,
-				'currentTokenSet' => $currentTokenSet,
-				'currentDesignSystem' => $currentDesignSystem,
-				'hideSlogan' => $hideSlogan,
-				'showMenuLabels' => $showMenuLabels,
-				'primaryDrivesComponents' => $drivesComponents,
-				'darkVariantsEnabled' => $darkVariantsEnabled,
-				'marianneEnabled' => $marianneEnabled,
-				'emailThemingState' => $emailThemingState,
-				'emailFooterConfig' => $emailFooterConfig,
-				'occEnableCommand' => EmailThemingService::OCC_ENABLE_COMMAND,
-				'occDisableCommand' => EmailThemingService::OCC_DISABLE_COMMAND,
-				'activePreview' => $activePreview,
-				'activeIconPacks' => $activeIconPacks,
-				'iconPackSource' => $iconPackSource,
-				// Presentation mock: `?mock=1` layers the theming-makeover visual shells
-				// (js/admin-mock.js, css/admin-mock.css) over the real panel so they
-				// can be screenshotted from a running instance. Nothing else changes.
-				'mockUi' => ($this->request->getParam('mock') === '1'),
-			]
-		);
-	}//end getForm()
+		$params['mockUi'] = ($this->page->request->getParam('mock') === '1');
+
+		return $params + $this->environmentParams() + $this->layoutParams() + $this->coreThemingParams(state: $state)
+			+ $this->documentationParams(designSystem: $state['currentDesignSystem']);
+	}//end templateParams()
+
+	/**
+	 * The administrator's own layout choices, as stored. An empty value means
+	 * the option follows the active token set.
+	 *
+	 * Read straight from the app config, under the two keys
+	 * `LayoutOptionsService` owns, rather than through that service: this
+	 * class is at PHPMD's coupling limit, and the template needs only the raw
+	 * strings. It selects "Follow the theme" for any value it does not know,
+	 * which is how the service reads one too.
+	 *
+	 * @return array{
+	 *     workplaceLayout: string,
+	 *     brandStripe: string,
+	 *     navigationWidth: string,
+	 *     navigationActiveStyle: string,
+	 *     brandStripePlacement: string,
+	 *     brandStripeEdge: string,
+	 *     workplaceBarLogo: string,
+	 *     loginWatermark: string,
+	 *     headerStyle: string,
+	 *     menuStyle: string,
+	 *     showCreateButton: bool,
+	 *     showCreateRow: bool,
+	 *     showContactsMenu: bool
+	 * } The template parameters.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-layout-is-an-admin-option
+	 * @spec openspec/specs/brand-stripe/spec.md#requirement-the-brand-stripe-is-an-admin-option
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-navigation-width-is-an-admin-option
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-the-administrator-sets-the-defaults-on-thematiqs-admin-page-req-tqqt-003
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-the-administrator-sets-the-contacts-menu-default-on-thematiqs-admin-page-req-tqcm-002
+	 */
+	private function layoutParams(): array {
+		return [
+			'workplaceLayout' => $this->config->getAppValue(Application::APP_ID, 'workplace_layout', ''),
+			'brandStripe' => $this->config->getAppValue(Application::APP_ID, 'brand_stripe', ''),
+			'navigationWidth' => $this->config->getAppValue(Application::APP_ID, 'navigation_width', ''),
+			'navigationActiveStyle' => $this->config->getAppValue(Application::APP_ID, 'navigation_active_style', ''),
+			'brandStripePlacement' => $this->config->getAppValue(Application::APP_ID, 'brand_stripe_placement', ''),
+			'brandStripeEdge' => $this->config->getAppValue(Application::APP_ID, 'brand_stripe_edge', ''),
+			'workplaceBarLogo' => $this->config->getAppValue(Application::APP_ID, 'workplace_bar_logo', ''),
+			'loginWatermark' => $this->config->getAppValue(Application::APP_ID, 'login_watermark', ''),
+			'headerStyle' => $this->config->getAppValue(Application::APP_ID, 'header_style', ''),
+			'menuStyle' => $this->menuValue(key: 'style', fallback: 'workplace'),
+			'showCreateButton' => $this->createSwitch(key: 'showCreateButton'),
+			'showCreateRow' => $this->createSwitch(key: 'showCreateRow'),
+			'showContactsMenu' => $this->menuSwitch(key: 'showContactsMenu'),
+		];
+	}//end layoutParams()
+
+	/**
+	 * One of the administrator's apps menu values (app value `menu.<key>`, stored as JSON), as
+	 * stored, read straight from the app config for the same coupling reason as layoutParams().
+	 *
+	 * @param string $key The menu key.
+	 * @param string $fallback What an absent or unreadable value gives.
+	 *
+	 * @return string The value.
+	 *
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-the-administrator-sets-the-defaults-on-thematiqs-admin-page-req-tqqt-003
+	 */
+	private function menuValue(string $key, string $fallback): string {
+		$value = json_decode($this->config->getAppValue(Application::APP_ID, 'menu.' . $key, ''), true);
+		if (is_string($value) === true && $value !== '') {
+			return $value;
+		}
+
+		return $fallback;
+	}//end menuValue()
+
+	/**
+	 * The administrator's value of one create switch: its own app value, else the former single
+	 * switch `menu.showCreateActions` while that is not moved yet, else on.
+	 *
+	 * @param string $key `showCreateButton` or `showCreateRow`.
+	 *
+	 * @return bool Whether the switch is on for everyone.
+	 *
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-the-administrator-sets-the-defaults-on-thematiqs-admin-page-req-tqqt-003
+	 */
+	private function createSwitch(string $key): bool {
+		foreach (['menu.' . $key, 'menu.showCreateActions'] as $stored) {
+			$value = json_decode($this->config->getAppValue(Application::APP_ID, $stored, ''), true);
+			if (is_bool($value) === true) {
+				return $value;
+			}
+		}
+
+		return true;
+	}//end createSwitch()
+
+	/**
+	 * The administrator's value of one apps menu switch (app value `menu.<key>`, JSON), on when
+	 * absent or unreadable.
+	 *
+	 * @param string $key The switch, such as `showContactsMenu`.
+	 *
+	 * @return bool Whether the switch is on for everyone.
+	 *
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-the-administrator-sets-the-contacts-menu-default-on-thematiqs-admin-page-req-tqcm-002
+	 */
+	private function menuSwitch(string $key): bool {
+		$value = json_decode($this->config->getAppValue(Application::APP_ID, 'menu.' . $key, ''), true);
+		if (is_bool($value) === true) {
+			return $value;
+		}
+
+		return true;
+	}//end menuSwitch()
+
+	/**
+	 * Nextcloud's own theming values, for the cards of the Name, colour and logo tab.
+	 *
+	 * Read raw from the theming app's config, as Nextcloud stores them; the cards write them back
+	 * through Nextcloud's own theming endpoints. An empty value means Nextcloud's default.
+	 *
+	 * @param array<string, mixed> $state The form state, for the active set's name.
+	 *
+	 * @return array<string, mixed> The template parameters: coreTheming, coreDefaults, activeSetName, coreFollows and darkLogo.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-name-colour-and-logo-tab-is-drawn-as-tqadminnamecolourlogo-req-aset-107
+	 */
+	private function coreThemingParams(array $state): array {
+		$values = [];
+		$keys = [
+			'name', 'url', 'slogan', 'imprintUrl', 'privacyUrl',
+			'primary_color', 'background_color', 'logoMime', 'backgroundMime', 'faviconMime',
+		];
+		foreach ($keys as $key) {
+			$values[$key] = $this->config->getAppValue('theming', $key, '');
+		}
+
+		$setName = (string)$state['currentTokenSet'];
+		foreach ((array)$state['tokenSets'] as $tokenSet) {
+			if (is_array($tokenSet) === true && ($tokenSet['id'] ?? null) === $state['currentTokenSet']) {
+				$setName = (string)($tokenSet['name'] ?? $setName);
+			}
+		}
+
+		return [
+			'coreTheming' => $values,
+			'coreDefaults' => $this->services->coreDefaults(),
+			'activeSetName' => $setName,
+			'coreFollows' => ($state['coreThemingFollows'] ?? false) === true,
+			'darkLogo' => $this->services->darkLogoParams(tokenSet: (string)$state['currentTokenSet']),
+		];
+	}//end coreThemingParams()
+
+	/**
+	 * The environment config.php declares, shown read-only, and the command
+	 * that sets it.
+	 *
+	 * @return array{environment: string, environmentCommand: string} The template parameters.
+	 *
+	 * @spec openspec/specs/environment-marker/spec.md
+	 */
+	private function environmentParams(): array {
+		return [
+			'environment' => strtolower(trim($this->config->getSystemValueString(Application::ENVIRONMENT_CONFIG_KEY, ''))),
+			'environmentCommand' => Application::ENVIRONMENT_OCC_COMMAND,
+		];
+	}//end environmentParams()
+
+	/**
+	 * The Documentation link for the current design system, as a template
+	 * parameter, and every design system's link for js/admin.js.
+	 *
+	 * A design system names its docs in `documentation_url` in
+	 * design-systems.json; one that names none gets this app's docs. The link
+	 * follows the design system of the set picked in the dropdown, so the
+	 * script needs every design system's link, not only the current one's (#662).
+	 *
+	 * @param string $designSystem The current token set's design system.
+	 *
+	 * @return array{documentationUrl: string} The template parameter.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-documentation-link-follows-the-design-system
+	 */
+	private function documentationParams(string $designSystem): array {
+		$urls = [];
+		foreach ($this->services->designSystems->getDesignSystems() as $id => $entry) {
+			$url = ($entry['documentation_url'] ?? '');
+			// Only an https link: the manifest must not put a javascript: URL in the header.
+			if (is_string($url) === false || str_starts_with($url, 'https://') === false) {
+				$url = self::DEFAULT_DOCUMENTATION_URL;
+			}
+
+			$urls[(string)$id] = $url;
+		}
+
+		$this->page->initialState->provideInitialState('designSystemDocs', $urls);
+
+		return ['documentationUrl' => ($urls[$designSystem] ?? self::DEFAULT_DOCUMENTATION_URL)];
+	}//end documentationParams()
 
 	/**
 	 * Reads one on/off appconfig flag.
@@ -291,7 +471,7 @@ class Admin implements IDelegatedSettings {
 	 * phpmd allows and keeps the default visible at the call site, which is the
 	 * part that differs between them.
 	 *
-	 * @param string $key      The appconfig key.
+	 * @param string $key The appconfig key.
 	 * @param string $fallback The value to assume when the key was never set.
 	 *
 	 * @return bool Whether the flag is on.
@@ -311,8 +491,8 @@ class Admin implements IDelegatedSettings {
 	 * while the server logged a warning on every admin page load. An empty
 	 * array is the same "no preview" fact in a shape the service carries.
 	 *
-	 * @param array<string, mixed>|null $activePreview  The active session preview, or null when there is none.
-	 * @param string                    $iconPackSource Whether the pack list came from the design system or an override.
+	 * @param array<string, mixed>|null $activePreview The active session preview, or null when there is none.
+	 * @param string $iconPackSource Whether the pack list came from the design system or an override.
 	 *
 	 * @return void
 	 *
@@ -320,8 +500,8 @@ class Admin implements IDelegatedSettings {
 	 * @spec openspec/specs/icon-packs/spec.md
 	 */
 	private function publishPreviewState(?array $activePreview, string $iconPackSource): void {
-		$this->initialState->provideInitialState('activePreview', ($activePreview ?? []));
-		$this->initialState->provideInitialState('iconPackSource', $iconPackSource);
+		$this->page->initialState->provideInitialState('activePreview', ($activePreview ?? []));
+		$this->page->initialState->provideInitialState('iconPackSource', $iconPackSource);
 	}//end publishPreviewState()
 
 	/**
@@ -338,12 +518,12 @@ class Admin implements IDelegatedSettings {
 	 * Keys are forwarded rather than named here so the service stays the one
 	 * place that decides what the instrument is given.
 	 *
-	 * @param string                    $currentTokenSet The persisted token set id.
-	 * @param array<string, mixed>|null $activePreview   The active session preview, or null when there is none.
+	 * @param string $currentTokenSet The persisted token set id.
+	 * @param array<string, mixed>|null $activePreview The active session preview, or null when there is none.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/component-playground/specs/component-playground/spec.md
+	 * @spec openspec/specs/component-playground/spec.md
 	 */
 	private function publishPlaygroundState(string $currentTokenSet, ?array $activePreview): void {
 		$playgroundSet = $currentTokenSet;
@@ -351,8 +531,8 @@ class Admin implements IDelegatedSettings {
 			$playgroundSet = $activePreview['tokenSet'];
 		}
 
-		foreach ($this->playgroundState->getInitialState(tokenSetId: $playgroundSet) as $key => $value) {
-			$this->initialState->provideInitialState($key, $value);
+		foreach ($this->page->playground->getInitialState(tokenSetId: $playgroundSet) as $key => $value) {
+			$this->page->initialState->provideInitialState($key, $value);
 		}
 	}//end publishPlaygroundState()
 
@@ -369,7 +549,7 @@ class Admin implements IDelegatedSettings {
 	 * @spec openspec/specs/icon-packs/spec.md
 	 */
 	private function getActiveIconPackIndicator(string $tokenSetId): array {
-		$activeIconPacks = $this->designSystemService->resolveActiveIconPacks(tokenSetId: $tokenSetId);
+		$activeIconPacks = $this->services->designSystems->resolveActiveIconPacks(tokenSetId: $tokenSetId);
 
 		$override = trim($this->config->getAppValue(Application::APP_ID, 'icon_pack', ''));
 
@@ -396,12 +576,12 @@ class Admin implements IDelegatedSettings {
 			return null;
 		}
 
-		$preview = $this->previewService->getActivePreview(uid: $uid);
+		$preview = $this->services->previews->getActivePreview(uid: $uid);
 		if ($preview === null) {
 			return null;
 		}
 
-		$meta = $this->tokenSetService->getAvailableTokenSets();
+		$meta = $this->services->tokenSets->getAvailableTokenSets();
 		$name = $preview['tokenSet'];
 		foreach ($meta as $tokenSet) {
 			if ($tokenSet['id'] === $preview['tokenSet']) {
@@ -421,7 +601,7 @@ class Admin implements IDelegatedSettings {
 	 *
 	 * @return string The section identifier (theming).
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-56
+	 * @spec openspec/specs/admin-settings/spec.md
 	 */
 	public function getSection(): string {
 		return 'theming';
@@ -432,7 +612,7 @@ class Admin implements IDelegatedSettings {
 	 *
 	 * @return int The priority value (lower = higher priority).
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-57
+	 * @spec openspec/specs/admin-settings/spec.md
 	 */
 	public function getPriority(): int {
 		return 50;
@@ -445,7 +625,7 @@ class Admin implements IDelegatedSettings {
 	 *
 	 * @return string|null The settings display name, or null.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-55
+	 * @spec openspec/specs/admin-settings/spec.md
 	 */
 	public function getName(): ?string {
 		return null;
@@ -459,10 +639,11 @@ class Admin implements IDelegatedSettings {
 	 *
 	 * @return array<string, string[]> The authorized app config map.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-55
+	 * @spec openspec/specs/admin-settings/spec.md
 	 * @spec openspec/specs/upstream-freshness/spec.md
 	 * @spec openspec/specs/per-group-theming/spec.md
 	 * @spec openspec/specs/marianne-font/spec.md
+	 * @spec openspec/specs/platform-properties/spec.md#requirement-theming-can-be-delegated-through-cores-admin-delegation-req-tplat-008
 	 */
 	public function getAuthorizedAppConfig(): array {
 		return [
@@ -470,6 +651,15 @@ class Admin implements IDelegatedSettings {
 				'/token_set/',
 				'/hide_slogan/',
 				'/show_menu_labels/',
+				'/workplace_layout/',
+				'/brand_stripe/',
+				'/navigation_width/',
+				'/navigation_active_style/',
+				'/brand_stripe_placement/',
+				'/brand_stripe_edge/',
+				'/workplace_bar_logo/',
+				'/login_watermark/',
+				'/header_style/',
 				'/dark_variants/',
 				'/marianne_enabled/',
 				'/disabled_apps/',
@@ -491,4 +681,20 @@ class Admin implements IDelegatedSettings {
 			],
 		];
 	}//end getAuthorizedAppConfig()
+	/**
+	 * The sets the picker offers: every named shipped set the vocabulary audit
+	 * passes, plus the admin's own imports. See {@see TokenSetSelectionPolicy}.
+	 *
+	 * @return array<int, array<string, mixed>> The selectable token sets.
+	 *
+	 * @spec openspec/specs/token-sets/spec.md#requirement-only-fully-functional-brands-are-selectable
+	 */
+	private function selectableTokenSets(): array {
+		return (new TokenSetSelectionPolicy())->selectable(
+			tokenSets: $this->services->tokenSets,
+			config: $this->config,
+			appPath: $this->services->tokenSets->getAppPath()
+		);
+	}//end selectableTokenSets()
+
 }//end class

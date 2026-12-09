@@ -81,6 +81,13 @@
 	margin-top: 4px;
 }
 
+/* `display` above outranks the browser's own rule for `hidden`, so a hidden
+   badge still drew as an empty pill — the incomplete-set badge left a yellow
+   stripe beside a complete set after switching back to it. */
+.nldesign-badge[hidden] {
+	display: none;
+}
+
 .nldesign-badge--system {
 	background: var(--color-primary-element-light, #e5eff5);
 	color: var(--color-primary-element, #0082c9);
@@ -89,6 +96,17 @@
 .nldesign-badge--stock {
 	background: var(--color-background-dark, #ededed);
 	color: var(--color-text-maxcontrast, #767676);
+}
+
+/* A custom set that passes its checks: a badge like the warning one, not
+   loose text beside the buttons. */
+.nldesign-badge--ok {
+	background: color-mix(
+		in srgb,
+		var(--color-success-text, var(--color-success, #2d7b41)) 12%,
+		var(--color-main-background)
+	);
+	color: var(--color-success-text, var(--color-success, #2d7b41));
 }
 
 /* Active icon pack — read-only indicator (theme-switchable iconography,
@@ -105,6 +123,343 @@
 	margin-top: 0;
 }
 
+/* ==========================================================================
+ * Shared form layout for the blocks at the top of the page (the two ways to add a custom token set). Each field carries its label ABOVE
+ * the control, so a row of fields reads as label/control pairs rather than as
+ * one run of words and boxes that wraps at arbitrary points.
+ * ========================================================================== */
+.nldesign-fields {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 12px 16px;
+	margin: 12px 0;
+}
+
+.nldesign-field {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+}
+
+.nldesign-field label {
+	font-weight: 600;
+}
+
+.nldesign-field input[type='text'],
+.nldesign-field select {
+	min-width: 220px;
+	margin: 0;
+}
+
+.nldesign-field input[type='datetime-local'] {
+	margin: 0;
+}
+
+/* The hint under a row of fields sits with that row, not a paragraph away. */
+#nldesign-settings .nldesign-field-hint {
+	margin: -4px 0 12px;
+}
+
+.nldesign-field-check {
+	display: flex;
+	align-items: center;
+	margin-bottom: 12px;
+}
+
+.nldesign-form-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-top: 12px;
+}
+
+/* House styles of other organisations (token-set-licences). */
+.nldesign-set-licences-awaiting,
+.nldesign-set-licence-warning {
+	padding: 8px 12px;
+	border-left: 4px solid var(--color-warning);
+	background: var(--color-background-hover);
+	color: var(--color-main-text);
+}
+
+/* The card (#2512): `.thematiq-card` sets display, so `hidden` needs saying again. */
+#nldesign-settings .nldesign-set-licences[hidden] {
+	display: none;
+}
+
+.nldesign-set-licences {
+	container-type: inline-size;
+}
+
+.nldesign-set-licences-field {
+	align-self: flex-start;
+	max-width: 100%;
+}
+
+/* The list scrolls inside the card, six and a half rows high: six house styles
+   always show, fewer only when the search leaves fewer. Every closed row has the
+   same height, in em so it follows text zoom. An open row adds its whole
+   height (--thematiq-set-licences-open, measured by js/admin-set-licence.js),
+   so six closed rows still show beside it. */
+.nldesign-set-licences-scroll {
+	--thematiq-set-licence-row: 3.2em;
+	--thematiq-set-licences-rows: 6.5;
+
+	max-height: calc(
+		var(--thematiq-set-licences-rows) * var(--thematiq-set-licence-row) +
+			var(--thematiq-set-licences-open, 0px)
+	);
+	overflow-y: auto;
+	font-size: 14px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius-element, 8px);
+}
+
+.nldesign-set-licences-scroll[hidden] {
+	display: none;
+}
+
+.nldesign-set-licences-scroll:focus-visible {
+	outline: 2px solid var(--color-main-text);
+	outline-offset: 2px;
+}
+
+/* The last row's line slides under the frame's own. */
+#nldesign-set-licences-list {
+	margin-bottom: -1px;
+}
+
+.nldesign-set-licence {
+	border-bottom: 1px solid var(--color-border);
+}
+
+.nldesign-set-licence-summary {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	box-sizing: border-box;
+	height: calc(var(--thematiq-set-licence-row) - 1px);
+	padding: 0 12px;
+	list-style: none;
+	white-space: nowrap;
+	color: var(--color-main-text);
+	line-height: 1.4;
+	cursor: pointer;
+}
+
+.nldesign-set-licence-summary::-webkit-details-marker {
+	display: none;
+}
+
+/* The chevron points right, and down once the row is open. */
+.nldesign-set-licence-summary::before {
+	flex: none;
+	width: 16px;
+	height: 16px;
+	background-color: var(--color-text-maxcontrast);
+	content: '';
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z'/%3E%3C/svg%3E")
+		center / contain no-repeat;
+	transform: rotate(-90deg);
+}
+
+.nldesign-set-licence[open] > .nldesign-set-licence-summary::before {
+	transform: none;
+}
+
+.nldesign-set-licence[open] > .nldesign-set-licence-summary {
+	border-bottom: 1px solid var(--color-border);
+}
+
+.nldesign-set-licence > .nldesign-set-licence-summary:hover {
+	background: var(--color-background-hover);
+}
+
+.nldesign-set-licence-summary:focus-visible {
+	outline: 2px solid var(--color-main-text);
+	outline-offset: -2px;
+}
+
+.nldesign-set-licence-name {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.nldesign-set-licence-status {
+	flex: none;
+	white-space: nowrap;
+}
+
+/* In a narrow card a name wraps instead of being cut off: up to two lines,
+   three on a phone, in a row tall enough for them, so six rows still show. */
+@container (max-width: 480px) {
+	.nldesign-set-licences-scroll {
+		--thematiq-set-licence-row: 4em;
+	}
+
+	.nldesign-set-licence-name {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		white-space: normal;
+	}
+}
+
+@container (max-width: 320px) {
+	.nldesign-set-licences-scroll {
+		--thematiq-set-licence-row: 5.2em;
+	}
+
+	.nldesign-set-licence-name {
+		-webkit-line-clamp: 3;
+	}
+}
+
+/* The open row's content lines up with the name, past the chevron. */
+.nldesign-set-licence-body {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 12px 12px 16px 38px;
+}
+
+.nldesign-set-licence-body > *,
+.nldesign-set-licence-confirm > * {
+	margin: 0;
+}
+
+.nldesign-set-licence-body > button {
+	align-self: flex-start;
+}
+
+.nldesign-set-licence-body > h4 {
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.nldesign-set-licence-confirm {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 8px;
+}
+
+.nldesign-set-licence-feedback:empty {
+	display: none;
+}
+
+.nldesign-set-licences-empty,
+.nldesign-set-licences-count {
+	margin: 0;
+	color: var(--color-text-maxcontrast);
+	font-size: 14px;
+}
+
+.nldesign-set-licence-text {
+	padding: 8px 12px;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius);
+	background: var(--color-main-background);
+	color: var(--color-main-text);
+}
+
+.nldesign-set-licence-statement {
+	display: flex;
+	gap: 8px;
+	align-items: flex-start;
+}
+
+/* The box beside the label's first line: core gives every input 34px or more. */
+.nldesign-set-licence-statement input[type='checkbox'] {
+	flex: none;
+	height: auto;
+	min-height: 0;
+	margin: 3px 0 0;
+}
+
+/* Token reference links (openspec/specs/token-reference/spec.md). */
+.nldesign-token-reference-link {
+	color: var(--color-main-text);
+	text-decoration: underline;
+}
+
+/* The token set selector: the label over the select and its badges, then a
+   row with what can be done with the selected set. The links sit together at
+   the end of that row, so they wrap as a pair instead of one at a time. */
+.nldesign-token-set-selector {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin-bottom: 1.5em;
+}
+
+.nldesign-token-set-selector > label {
+	font-weight: 600;
+}
+
+/* The search field above the token set list (token-set-picker-search). */
+.nldesign-token-set-search {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 8px;
+}
+
+.nldesign-token-set-search__input {
+	min-width: 240px;
+	max-width: 100%;
+}
+
+.nldesign-token-set-search__status {
+	color: var(--color-text-maxcontrast);
+}
+
+.nldesign-token-set-row,
+.nldesign-token-set-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.nldesign-token-set-row select {
+	min-width: 260px;
+	margin: 0;
+}
+
+.nldesign-token-set-row .nldesign-badge {
+	margin-top: 0;
+}
+
+.nldesign-token-set-links {
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: 16px;
+	margin-inline-start: 8px;
+}
+
+/* The OTAP environment note: a quiet line with the command under it, not a
+   paragraph that runs into the token set label. */
+.nldesign-environment {
+	margin-bottom: 1.5em;
+}
+
+#nldesign-settings .nldesign-environment .settings-hint {
+	margin-bottom: 4px;
+}
+
+.nldesign-custom-set-provenance {
+	color: var(--color-text-maxcontrast);
+	text-decoration: underline;
+}
+
 .nldesign-icon-pack-value {
 	font-weight: 600;
 }
@@ -112,6 +467,7 @@
 /* Options section */
 .nldesign-option {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
 	gap: 12px;
 	padding: 16px;
@@ -124,6 +480,18 @@
 .nldesign-option label {
 	cursor: pointer;
 	flex: 1;
+}
+
+/* An option's own explanation goes UNDER its label, on a line of its own. As
+   one more flex item it sat beside the label and squeezed it to a word per
+   line. The indent lines it up with the label text, past the box core's
+   checkbox draws in front of it (`.checkbox + label::before`: 3px margin, a
+   14px box with a 1px border, 6px margin). Under the section id, to outrank
+   `#nldesign-settings .settings-hint` and its bottom margin. */
+#nldesign-settings .nldesign-option > .settings-hint {
+	flex-basis: 100%;
+	margin: 0;
+	padding-inline-start: 25px;
 }
 
 /* Preview section */
@@ -385,7 +753,11 @@
 
 .nldesign-dialog-actions {
 	position: sticky;
-	bottom: 0;
+	/* Minus the dialog's padding, matching the bleed below. At `bottom: 0` the
+	   bar's box, 24px taller than its content through the negative margin, was
+	   held inside the content box, so in a dialog too short to scroll it was
+	   pushed up over the last line of text. */
+	bottom: -24px;
 	background: var(--color-main-background);
 	/* The bar sticks to the bottom of the dialog's CONTENT box, which sits 24px
 	   (the dialog's own padding) above its visible bottom edge. With only a
@@ -405,6 +777,12 @@
 .nldesign-dialog h3 {
 	margin-top: 0;
 	margin-bottom: 0.75em;
+}
+
+/* Core pulls every `.settings-hint` up by 12px to sit under a heading, which
+   ran two hints in one dialog into a single block. */
+.nldesign-dialog .settings-hint + .settings-hint {
+	margin-top: 0;
 }
 
 .nldesign-dialog-cancel,
@@ -448,13 +826,60 @@
 	margin: 12px 0;
 }
 
-.nldesign-upload-name {
-	min-width: 220px;
-	padding: 6px 10px;
-	border: 1px solid var(--color-border);
-	border-radius: var(--border-radius);
-	background: var(--color-main-background);
+/* The two ways to add a set, as tabs drawn like the token editor's own: an
+   underline on the selected one over a rule under the strip. Scoped under the
+   panel's ID because core paints every plain <button> as a light-primary
+   button. */
+#nldesign-settings .nldesign-create-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	border-bottom: 1px solid var(--color-border-dark);
+}
+
+#nldesign-settings .nldesign-create-tab {
+	min-height: 0;
+	margin: 0 0 -1px;
+	padding: 9px 14px;
+	border: 0;
+	border-bottom: 3px solid transparent;
+	border-radius: 0;
+	background: none;
+	color: var(--color-text-maxcontrast);
+	font-weight: 700;
+	box-shadow: none;
+	cursor: pointer;
+}
+
+#nldesign-settings .nldesign-create-tab:hover {
 	color: var(--color-main-text);
+}
+
+/* The rule above drops core's border and shadow, which drew the focus ring,
+   so keyboard users need one of their own on these roving-tabindex tabs. */
+#nldesign-settings .nldesign-create-tab:focus-visible {
+	outline: 2px solid var(--color-main-text);
+	outline-offset: -2px;
+}
+
+#nldesign-settings .nldesign-create-tab.active {
+	border-bottom-color: var(--color-primary-element);
+	color: var(--color-main-text);
+}
+
+.nldesign-create-panels {
+	padding-top: 12px;
+	margin-bottom: 1.5em;
+}
+
+/* `hidden` is honoured explicitly: nothing may give a panel a display that
+   beats it. */
+.nldesign-create-panel[hidden] {
+	display: none;
+}
+
+#nldesign-settings .nldesign-create-panel > .settings-hint {
+	margin-bottom: 0;
 }
 
 .nldesign-import-result {
@@ -465,31 +890,24 @@
 	color: var(--color-main-text);
 }
 
-.nldesign-custom-set-list {
-	margin-top: 12px;
+/* The paste box for a theme file (nlds-theme-converter): full width, code font. */
+.nldesign-paste-field {
+	margin-top: 16px;
 }
 
-.nldesign-custom-set-row {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 8px;
-	padding: 8px 0;
-	border-top: 1px solid var(--color-border);
+.nldesign-paste-field textarea {
+	width: 100%;
+	max-width: 720px;
+	margin: 0;
+	font-family: var(--font-face-monospace, monospace);
 }
 
-.nldesign-custom-set-name {
-	font-weight: bold;
-	flex: 1 1 auto;
-}
-
-.nldesign-custom-set-version {
-	font-size: 0.85em;
-	color: var(--color-text-maxcontrast);
-	font-family: monospace;
+.nldesign-conversion-counts {
+	margin: 8px 0 0;
 }
 
 .nldesign-diagnostics-list,
+.nldesign-conversion-report,
 .nldesign-deprecation-list {
 	margin: 8px 0 0;
 	padding-left: 20px;
@@ -502,8 +920,41 @@
 	color: var(--color-primary-text, #fff);
 }
 
-.nldesign-btn--danger {
-	color: var(--color-error, #c7000a);
+/* The token editor's Save overrides: core paints every plain button in the light
+   primary while the NL Design layer gives primary-named buttons the primary's text
+   colour (white, important), which left white text on #EAF0F7. It is the primary
+   action of the Components panel: the primary fill with its own text. */
+#nldesign-settings .nldesign-btn--primary {
+	background-color: var(--color-primary-element) !important;
+	color: var(--color-primary-element-text) !important;
+}
+
+#nldesign-settings #nldesign-save-btn:hover,
+#nldesign-settings #nldesign-save-btn:focus-visible {
+	background-color: var(--color-primary-element-hover) !important;
+}
+
+/* Scoped under the panel's ID to beat core's rule for plain buttons
+   (`button:not(.button-vue, [class^=vs__])`), which paints every one of them in
+   the light primary — a delete button then looked like a download button.
+   Painted from `--color-error-text`, the strong red: a set may declare
+   `--color-error` itself as a pale tint. */
+#nldesign-settings .nldesign-btn--danger {
+	background-color: color-mix(
+		in srgb,
+		var(--color-error-text, var(--color-error)) 10%,
+		var(--color-main-background)
+	);
+	color: var(--color-error-text, var(--color-error));
+}
+
+#nldesign-settings .nldesign-btn--danger:hover,
+#nldesign-settings .nldesign-btn--danger:focus {
+	background-color: color-mix(
+		in srgb,
+		var(--color-error-text, var(--color-error)) 18%,
+		var(--color-main-background)
+	);
 }
 
 .nldesign-contrast-warning {
@@ -541,19 +992,54 @@
 	padding: 6px 10px;
 	border: 1px solid var(--color-border);
 	border-radius: var(--border-radius);
-	background: var(--color-main-background);
+	/* Not the shorthand: it would clear core's chevron background-image. */
+	background-color: var(--color-main-background);
 	color: var(--color-main-text);
 }
 
 /* ==========================================================================
- * Token editor — name, picker and revert on a single line
+ * Token editor — name, controls and revert on one line, the dark value under
+ * the controls. A grid rather than a wrapping flex row, so every row puts its
+ * controls and its revert button in the same place.
  * ========================================================================== */
 .nldesign-token-row {
-	display: flex;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto auto;
 	align-items: center;
-	gap: 12px;
+	gap: 6px 12px;
 	padding: 7px 0;
 	border-bottom: 1px solid var(--color-border);
+}
+/* Columns only, no rows: the revert button takes the last column of the
+ * controls' line, and the dark value lands under the controls on the next. */
+.nldesign-token-row > .nldesign-reset-btn {
+	grid-column: -2;
+	grid-row: 1;
+}
+/* A page text colour under 4.5:1: the note spans the row, under the controls. */
+.nldesign-token-row > .nldesign-token-contrast-warning {
+	grid-column: 1 / -1;
+	margin: 0;
+	color: var(--color-warning-text, var(--color-main-text));
+	font-size: 0.9em;
+}
+.nldesign-token-row > .nldesign-token-dark {
+	grid-column: -3;
+}
+.nldesign-token-row > .nldesign-motion-preview {
+	grid-column: 1 / -1;
+}
+/* A narrow screen puts the label above its controls. */
+@media (max-width: 768px) {
+	.nldesign-token-row {
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+	.nldesign-token-row > .nldesign-token-label-wrap {
+		grid-column: 1 / -1;
+	}
+	.nldesign-token-row > .nldesign-reset-btn {
+		grid-row: auto;
+	}
 }
 /* A row the "primary drives every component" setting has taken ownership of.
  *
@@ -576,6 +1062,16 @@
 .nldesign-token-label {
 	font-weight: 600;
 }
+.nldesign-token-resolved {
+	font-size: 11px;
+	color: var(--color-text-maxcontrast);
+	font-family: var(--font-face-monospace, monospace);
+}
+
+.nldesign-token-resolved:empty {
+	display: none;
+}
+
 .nldesign-token-name {
 	font-size: 11px;
 	color: var(--color-text-maxcontrast);
@@ -590,21 +1086,154 @@
 	gap: 6px;
 	flex: 0 0 auto;
 }
-.nldesign-color-picker {
-	width: 34px;
-	height: 32px;
+/* The picker lies, invisible, over the swatch: clicking the swatch opens it,
+ * and the swatch shows the focus ring the hidden input cannot. Under the
+ * settings id, to beat the margin and padding Nextcloud gives every input. */
+#nldesign-settings .nldesign-color-picker {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	margin: 0;
 	padding: 0;
-	border: 1px solid var(--color-border);
-	border-radius: var(--border-radius);
-	background: none;
+	border: 0;
+	opacity: 0;
 	cursor: pointer;
+}
+#nldesign-settings .nldesign-color-picker:disabled {
+	cursor: not-allowed;
 }
 .nldesign-color-text {
 	width: 104px;
+	margin: 0;
 }
 .nldesign-text-input {
 	width: 180px;
 	flex: 0 0 auto;
+}
+/* Typed values (authoring-token-value-types): opacity, the dark line, motion. */
+/* The swatch shows the colour over a checkerboard, so transparency is visible. */
+.nldesign-color-swatch {
+	position: relative;
+	flex: none;
+	display: inline-block;
+	width: var(--default-clickable-area, 34px);
+	height: var(--default-clickable-area, 34px);
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius);
+	background-color: var(--color-main-background);
+	background-image:
+		linear-gradient(45deg, var(--color-border) 25%, transparent 25%),
+		linear-gradient(-45deg, var(--color-border) 25%, transparent 25%),
+		linear-gradient(45deg, transparent 75%, var(--color-border) 75%),
+		linear-gradient(-45deg, transparent 75%, var(--color-border) 75%);
+	background-size: 8px 8px;
+	background-position:
+		0 0,
+		0 4px,
+		4px -4px,
+		-4px 0;
+	overflow: hidden;
+}
+.nldesign-color-swatch:focus-within {
+	outline: 2px solid var(--color-main-text);
+	outline-offset: 2px;
+}
+.nldesign-color-swatch-fill {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+.nldesign-color-opacity {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+.nldesign-color-opacity-label,
+.nldesign-color-opacity-unit {
+	color: var(--color-text-maxcontrast);
+}
+.nldesign-color-alpha {
+	width: 80px;
+	margin: 0;
+}
+/* Wide enough for "100" next to the browser's spin buttons. */
+.nldesign-color-alpha-number {
+	width: 76px;
+	margin: 0;
+}
+.nldesign-token-dark {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+.nldesign-token-dark-label {
+	color: var(--color-text-maxcontrast);
+}
+/* The rest of the controls' width, so the derived value shows in full. */
+.nldesign-dark-text {
+	flex: 1;
+	min-width: 104px;
+	margin: 0;
+}
+/* A known dark value is a colour: swatch and field, as wide as the light one. */
+.nldesign-token-dark--known .nldesign-dark-text {
+	flex: none;
+	width: 104px;
+}
+.nldesign-duration-input,
+.nldesign-easing-input,
+.nldesign-easing-custom {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+.nldesign-easing-custom[hidden] {
+	display: none;
+}
+.nldesign-duration-number,
+.nldesign-easing-point {
+	width: 72px;
+}
+.nldesign-motion-preview {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 16px;
+	flex: 1 0 100%;
+}
+/* Animation fast and Animation slow, each on its own track, one above the other. */
+.nldesign-motion-lanes {
+	display: grid;
+	grid-template-columns: auto 160px;
+	align-items: center;
+	gap: 6px 10px;
+}
+.nldesign-motion-label {
+	color: var(--color-text-maxcontrast);
+	font-size: 12px;
+}
+.nldesign-motion-readout {
+	flex: 1 1 100%;
+}
+.nldesign-motion-lane {
+	display: contents;
+}
+.nldesign-motion-track {
+	position: relative;
+	width: 160px;
+	height: 16px;
+	border-radius: var(--border-radius);
+	background: var(--color-background-dark);
+}
+.nldesign-motion-block {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 16px;
+	height: 16px;
+	border-radius: var(--border-radius);
+	background: var(--color-primary-element);
 }
 .nldesign-reset-btn {
 	flex: 0 0 auto;
@@ -620,77 +1249,58 @@
 }
 
 /* ==========================================================================
- * Theming per app — collapsed dropdown + search (compact multi-select)
+ * Theming per app — the open list TqBrandPerApp draws: a search field, the
+ * apps in columns, the count and Show more under it.
+ * @spec openspec/specs/per-app-theming/spec.md
  * ========================================================================== */
-.nldesign-app-dropdown {
+.nldesign-app-theming-search {
 	position: relative;
-	max-width: 520px;
+	margin: 0 0 12px;
 }
-.nldesign-app-dropdown-trigger {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 8px;
-	width: 100%;
-	padding: 8px 12px;
-	cursor: pointer;
-	border: 1px solid var(--color-border);
-	border-radius: var(--border-radius);
-	background: var(--color-main-background);
-	color: var(--color-main-text);
-}
-.nldesign-app-dropdown-trigger::after {
-	content: '▾';
-	color: var(--color-text-maxcontrast);
-	transition: transform 0.15s ease;
-}
-.nldesign-app-dropdown.open .nldesign-app-dropdown-trigger::after {
-	transform: rotate(180deg);
-}
-.nldesign-app-dropdown-panel {
-	display: none;
+.nldesign-app-theming-search::before {
 	position: absolute;
-	z-index: 50;
-	left: 0;
-	right: 0;
-	margin-top: 4px;
-	background: var(--color-main-background);
-	border: 1px solid var(--color-border);
-	border-radius: var(--border-radius);
-	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
-	max-height: 320px;
-	overflow: hidden;
+	top: 12px;
+	left: 12px;
+	width: 16px;
+	height: 16px;
+	background: var(--color-text-maxcontrast);
+	content: '';
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z'/%3E%3C/svg%3E") center / contain no-repeat;
+	pointer-events: none;
 }
-.nldesign-app-dropdown.open .nldesign-app-dropdown-panel {
-	display: flex;
-	flex-direction: column;
-}
-.nldesign-app-dropdown-search {
-	margin: 8px;
-}
-.nldesign-app-dropdown-search input {
-	width: 100%;
+.nldesign-app-theming-search input {
 	box-sizing: border-box;
+	width: 100%;
+	height: 40px;
+	margin: 0;
+	padding: 0 12px 0 36px;
+	border-radius: 8px;
+	font-size: 14px;
 }
-.nldesign-app-dropdown-list {
-	overflow-y: auto;
-	padding: 0 4px 8px;
+.nldesign-app-theming-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+	gap: 2px 20px;
 }
 .nldesign-app-option {
 	display: flex;
 	align-items: center;
-	gap: 8px;
-	padding: 5px 8px;
-	border-radius: var(--border-radius);
-}
-.nldesign-app-option:hover {
-	background: var(--color-background-hover);
+	gap: 10px;
+	min-height: 36px;
+	font-size: 15px;
 }
 .nldesign-app-option label {
 	cursor: pointer;
 	flex: 1;
 }
 .nldesign-app-option[hidden] {
+	display: none;
+}
+.nldesign-app-theming-count {
+	color: var(--color-text-maxcontrast);
+	font-size: 14px;
+}
+.nldesign-app-theming-more[hidden] {
 	display: none;
 }
 
@@ -871,10 +1481,6 @@
 	font-size: 8px;
 	/* Both, because the entry is a `span`: nldesign's blanket text rule claims
 	   every span with `!important` and reads this property first. */
-	--nldesign-color-on-surface: var(
-		--nldesign-component-navigation-color,
-		var(--prev-text)
-	);
 	color: var(--nldesign-component-navigation-color, var(--prev-text));
 	padding: 4px 7px;
 	border-radius: var(
@@ -897,7 +1503,6 @@
 		--nldesign-component-navigation-active-background-color,
 		var(--prev-primary)
 	);
-	--nldesign-color-on-surface: var(--prev-primary-text);
 	color: var(--prev-primary-text);
 	font-weight: 700;
 }
@@ -1069,8 +1674,7 @@
 
 /* The status components in miniature, each painted from its own component
    tokens and falling back to the Nextcloud colour the component reads when it
-   has none. Text in them is a `span`, so each also sets the on-surface
-   property nldesign's blanket text rule reads first. */
+   has none. */
 
 /* Badge: a counter beside the dialog title, and the favourite star. */
 .nl-mini__counter {
@@ -1084,10 +1688,6 @@
 		--nldesign-component-badge-background-color,
 		var(--prev-primary)
 	);
-	--nldesign-color-on-surface: var(
-		--nldesign-component-badge-color,
-		var(--prev-primary-text)
-	);
 	color: var(--nldesign-component-badge-color, var(--prev-primary-text));
 	font-size: 7px;
 	font-weight: 700;
@@ -1096,10 +1696,6 @@
 }
 .nl-mini__star {
 	margin-left: 4px;
-	--nldesign-color-on-surface: var(
-		--nldesign-component-badge-favorite-color,
-		var(--color-favorite, #a08b00)
-	);
 	color: var(
 		--nldesign-component-badge-favorite-color,
 		var(--color-favorite, #a08b00)
@@ -1271,9 +1867,7 @@
 	);
 }
 
-/* Breadcrumbs: a link crumb, a hovered one and the current one. They are
-   spans, so each sets the on-surface property nldesign's blanket text rule
-   reads first as well as its colour. */
+/* Breadcrumbs: a link crumb, a hovered one and the current one. */
 .nl-mini__crumbs {
 	display: flex;
 	align-items: center;
@@ -1284,10 +1878,6 @@
 .nl-mini__crumb {
 	padding: 1px 5px;
 	border-radius: var(--prev-radius-pill);
-	--nldesign-color-on-surface: var(
-		--nldesign-component-breadcrumb-color,
-		var(--color-primary, var(--prev-primary))
-	);
 	color: var(
 		--nldesign-component-breadcrumb-color,
 		var(--color-primary, var(--prev-primary))
@@ -1300,15 +1890,10 @@
 	);
 }
 .nl-mini__crumb--current {
-	--nldesign-color-on-surface: var(--prev-text);
 	color: var(--prev-text);
 	font-weight: 700;
 }
 .nl-mini__crumb-sep {
-	--nldesign-color-on-surface: var(
-		--nldesign-component-breadcrumb-separator-color,
-		var(--color-text-maxcontrast, var(--prev-muted))
-	);
 	color: var(
 		--nldesign-component-breadcrumb-separator-color,
 		var(--color-text-maxcontrast, var(--prev-muted))
@@ -1380,18 +1965,15 @@
 	);
 }
 
-/* Typography in the dialog: each text painted from its own token. They are
-   divs and spans, so each sets the on-surface property as well. */
+/* Typography in the dialog: each text painted from its own token. The link is
+   an `a`, which nldesign's link rule colours from the on-surface property, so
+   it sets that property as well as its colour. */
 .nl-mini__type {
 	display: flex;
 	flex-direction: column;
 	gap: 4px;
 }
 .nl-mini__type-heading {
-	--nldesign-color-on-surface: var(
-		--nldesign-component-heading-color,
-		var(--color-main-text, var(--prev-text))
-	);
 	color: var(
 		--nldesign-component-heading-color,
 		var(--color-main-text, var(--prev-text))
@@ -1408,10 +1990,6 @@
 	line-height: 1.2;
 }
 .nl-mini__type-paragraph {
-	--nldesign-color-on-surface: var(
-		--nldesign-component-paragraph-color,
-		var(--color-main-text, var(--prev-text))
-	);
 	color: var(
 		--nldesign-component-paragraph-color,
 		var(--color-main-text, var(--prev-text))
@@ -1455,60 +2033,36 @@
 	font-size: 9px;
 }
 .nl-mini__type-muted {
-	--nldesign-color-on-surface: var(
-		--nldesign-component-text-muted-color,
-		var(--color-text-maxcontrast, var(--prev-muted))
-	);
 	color: var(
 		--nldesign-component-text-muted-color,
 		var(--color-text-maxcontrast, var(--prev-muted))
 	);
 }
 .nl-mini__type-light {
-	--nldesign-color-on-surface: var(
-		--nldesign-component-text-light-color,
-		var(--color-text-light, var(--prev-muted))
-	);
 	color: var(
 		--nldesign-component-text-light-color,
 		var(--color-text-light, var(--prev-muted))
 	);
 }
 .nl-mini__type-lighter {
-	--nldesign-color-on-surface: var(
-		--nldesign-component-text-lighter-color,
-		var(--color-text-lighter, var(--prev-muted))
-	);
 	color: var(
 		--nldesign-component-text-lighter-color,
 		var(--color-text-lighter, var(--prev-muted))
 	);
 }
 .nl-mini__type-error {
-	--nldesign-color-on-surface: var(
-		--nldesign-component-text-error-color,
-		var(--color-text-error, var(--prev-error))
-	);
 	color: var(
 		--nldesign-component-text-error-color,
 		var(--color-text-error, var(--prev-error))
 	);
 }
 .nl-mini__type-warning {
-	--nldesign-color-on-surface: var(
-		--nldesign-component-text-warning-color,
-		var(--color-text-warning, var(--prev-warning))
-	);
 	color: var(
 		--nldesign-component-text-warning-color,
 		var(--color-text-warning, var(--prev-warning))
 	);
 }
 .nl-mini__type-success {
-	--nldesign-color-on-surface: var(
-		--nldesign-component-text-success-color,
-		var(--color-text-success, #2d7b41)
-	);
 	color: var(
 		--nldesign-component-text-success-color,
 		var(--color-text-success, #2d7b41)
@@ -1862,10 +2416,6 @@
 }
 
 /* Theme preview ("proefdraaien") controls in the settings panel. */
-#nldesign-preview-btn {
-	margin-left: 12px;
-}
-
 .nldesign-active-preview {
 	display: flex;
 	align-items: center;
@@ -1883,63 +2433,6 @@
 }
 
 /* ==========================================================================
- * Group theming — group -> token-set mapping rows (openspec/specs/per-group-theming/spec.md)
- * Row order IS priority order; up/down buttons are keyboard-operable
- * (no drag-and-drop), consistent with the admin-panel-keyboard-accessibility
- * work.
- * ========================================================================== */
-.nldesign-group-theming-list {
-	display: flex;
-	flex-direction: column;
-	gap: 8px;
-	margin-bottom: 1em;
-}
-
-.nldesign-group-theming-row {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	padding: 8px 12px;
-	border: 1px solid var(--color-border);
-	border-radius: var(--border-radius);
-	background: var(--color-main-background);
-}
-
-.nldesign-group-theming-row select {
-	flex: 1;
-	min-width: 0;
-}
-
-.nldesign-group-theming-move-up,
-.nldesign-group-theming-move-down,
-.nldesign-group-theming-remove {
-	flex: 0 0 auto;
-	min-width: 36px;
-	padding: 4px 8px;
-	border: 1px solid var(--color-border);
-	border-radius: var(--border-radius);
-	background: var(--color-main-background);
-	color: var(--color-main-text);
-	cursor: pointer;
-}
-
-.nldesign-group-theming-move-up:disabled,
-.nldesign-group-theming-move-down:disabled {
-	opacity: 0.4;
-	cursor: default;
-}
-
-.nldesign-group-theming-remove {
-	color: var(--color-error, #c0392b);
-}
-
-.nldesign-group-theming-feedback {
-	display: block;
-	margin-top: 0.5em;
-	color: var(--color-text-maxcontrast);
-}
-
-/* ==========================================================================
    Theming audit log
    ==========================================================================
 
@@ -1951,33 +2444,12 @@
 
    Colours come from Nextcloud's own variables, so the panel follows the active
    theme and this app's overrides of it rather than pinning greys of its own. */
-/* The panel scrolls SIDEWAYS in its own container at every width, not just on
-   a phone. Six columns of audit evidence do not fit the settings column on a
-   laptop either, and the previous answer — `table-layout: fixed` with declared
-   percentages — did not bound anything: a nowrap timestamp or a set name wider
-   than its 15% simply drew over the cell beside it, so Timestamp overlapped
-   User and From overlapped To on every row.
-
-   So the table sizes to its content (`auto`) and is given a floor wide enough
-   for all six columns to be read; whatever the settings column cannot show is
-   reached by scrolling the container. The container, not the <table>:
-   `display: block` on a table drops its implicit table role in Chrome and
-   Firefox, which unassociates every `th[scope=col]` from its cells, and this
-   is the panel shown to an accessibility auditor.
-
-   The container is focusable because an `overflow-x: auto` element that cannot
-   take focus cannot be scrolled without a pointer (SC 2.1.1). It carries a
-   role and a name so the focus stop announces itself rather than being a
-   silent one. */
+/* The log (TqLog): a scroller for the table, which is wider than a narrow
+   window. Focusable, with a role and a name, because an overflow that cannot take
+   focus cannot be scrolled without a pointer (SC 2.1.1). */
 .nldesign-audit-scroll {
 	max-width: 100%;
 	overflow-x: auto;
-	/* The gap to the download button below; the table itself no longer carries
-	   a bottom margin, which would fall inside the container border. */
-	margin-bottom: 1em;
-	border: 1px solid var(--color-border);
-	border-radius: var(--border-radius-large, 8px);
-	background-color: var(--color-main-background);
 }
 
 .nldesign-audit-scroll:focus-visible {
@@ -1987,85 +2459,357 @@
 
 .nldesign-audit-table {
 	width: 100%;
-	/* Wide enough that no column has to be squeezed below what it holds. Under
-	   the settings column this is exceeded, which is what the scroller is for. */
-	min-width: 72em;
-	table-layout: auto;
+	min-width: 920px;
 	margin-bottom: 0;
 	border-collapse: collapse;
-	font-size: 0.9em;
+	font-size: 14px;
 }
 
 .nldesign-audit-table th,
 .nldesign-audit-table td {
-	padding: 10px 16px;
+	padding: 10px 12px;
+	line-height: 1.2;
+	border-bottom: 1px solid var(--color-background-dark);
 	text-align: start;
-	vertical-align: top;
-	border-bottom: 1px solid var(--color-border);
+	vertical-align: middle;
 }
 
-/* The header is a label row over data, a stronger break than the one between
-   two data rows: it gets the darker rule and a tint of its own. */
+.nldesign-audit-table th:first-child,
+.nldesign-audit-table td:first-child {
+	padding-inline-start: 0;
+}
+
+.nldesign-audit-table th:last-child,
+.nldesign-audit-table td:last-child {
+	padding-inline-end: 0;
+}
+
 .nldesign-audit-table thead th {
-	background-color: var(--color-background-dark);
-	border-bottom: 2px solid var(--color-border-dark, var(--color-border));
+	padding-block: 8px;
+	border-bottom-color: var(--color-border);
+	background: transparent !important;
+	color: var(--color-text-maxcontrast) !important;
+	font-weight: 600 !important;
+	white-space: nowrap;
+}
+
+/* Column headers that sort and filter (table[data-column-controls],
+ * js/lib/tableColumnControls.js), as the Tq boards draw them: the label and a
+ * chevron are one sort button, then a 22px filter button. The pale chevron is
+ * the field colour, the sorted one the ink; the funnel is muted until its
+ * filter is set, then primary with a 6px dot. Specificity (1,2,0) outranks the
+ * nldesign layer's plain-button rule (0,2,1). */
+#nldesign-settings .nldesign-audit-table .thematiq-column-head {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+
+#nldesign-settings .nldesign-audit-table .thematiq-column-head__sort,
+#nldesign-settings .nldesign-audit-table .thematiq-column-head__filter {
+	display: inline-flex;
+	align-items: center;
+	box-sizing: border-box;
+	min-width: 0;
+	min-height: 0;
+	margin: 0 !important;
+	padding: 0 !important;
+	border: 0;
+	border-radius: 4px;
+	background: transparent;
+	box-shadow: none;
+	color: inherit;
+	font: inherit;
+	font-weight: inherit;
+	cursor: pointer;
+}
+
+#nldesign-settings .nldesign-audit-table .thematiq-column-head__sort {
+	gap: 4px;
+	border-radius: 0;
+	text-align: start;
+}
+
+#nldesign-settings .nldesign-audit-table .thematiq-column-head__sort svg {
+	flex: none;
+	color: var(--nldesign-color-border-dark, var(--color-border-maxcontrast));
+	transition: transform var(--animation-quick, 100ms) ease;
+}
+
+#nldesign-settings .nldesign-audit-table .thematiq-column-head__sort--sorted svg {
+	color: var(--color-main-text);
+}
+
+#nldesign-settings
+	.nldesign-audit-table
+	.thematiq-column-head__sort--descending
+	svg {
+	transform: rotate(180deg);
+}
+
+#nldesign-settings .nldesign-audit-table .thematiq-column-head__filter {
+	position: relative;
+	justify-content: center;
+	width: 22px;
+	height: 22px;
 	color: var(--color-text-maxcontrast);
+}
+
+#nldesign-settings .nldesign-audit-table .thematiq-column-head__filter--active {
+	color: var(--color-primary-element);
+}
+
+#nldesign-settings
+	.nldesign-audit-table
+	.thematiq-column-head__filter--active::after {
+	position: absolute;
+	top: 1px;
+	inset-inline-end: 1px;
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: currentColor;
+	content: '';
+}
+
+#nldesign-settings .nldesign-audit-table .thematiq-column-head__sort:focus-visible,
+#nldesign-settings
+	.nldesign-audit-table
+	.thematiq-column-head__filter:focus-visible {
+	outline: 2px solid var(--color-primary-element);
+	outline-offset: 2px;
+}
+
+/* The column filter dialog, fixed under its filter button (js/lib/tableColumnControls.js
+ * keeps it there while the page scrolls). */
+.thematiq-column-filter {
+	position: fixed;
+	z-index: 10000;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	box-sizing: border-box;
+	width: 260px;
+	max-width: calc(100vw - 32px);
+	padding: 16px;
+	border: 1px solid var(--color-border);
+	border-radius: 12px;
+	background: var(--color-main-background);
+	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+	color: var(--color-main-text);
+	font-size: 14px;
+}
+
+.thematiq-column-filter .thematiq-column-filter__heading {
+	margin: 0;
+	font-weight: 600;
+}
+
+.thematiq-column-filter .thematiq-column-filter__options {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	max-height: 260px;
+	margin: 0;
+	padding: 0;
+	overflow-y: auto;
+	border: 0;
+}
+
+.thematiq-column-filter .thematiq-column-filter__option {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	cursor: pointer;
+}
+
+.thematiq-column-filter .thematiq-column-filter__field {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.thematiq-column-filter .thematiq-column-filter__label,
+.thematiq-column-filter .thematiq-column-filter__hint {
+	margin: 0;
+	color: var(--color-text-maxcontrast);
+	font-size: 13px;
+}
+
+.thematiq-column-filter .thematiq-column-filter__input {
+	width: 100%;
+	margin: 0;
+}
+
+.thematiq-column-filter .thematiq-column-filter__actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+}
+
+.thematiq-column-filter.thematiq-column-filter .thematiq-column-filter__button {
+	box-sizing: border-box;
+	height: 34px;
+	min-height: 34px;
+	margin: 0 !important;
+	padding: 0 12px !important;
+	border: 1px solid
+		var(--nldesign-color-border-dark, var(--color-border-maxcontrast));
+	border-radius: 8px;
+	background: var(--color-main-background);
+	color: var(--color-main-text);
+	font-size: 14px;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.thematiq-column-filter.thematiq-column-filter
+	.thematiq-column-filter__button--primary {
+	border-color: transparent;
+	background: var(--color-primary-element);
+	color: var(--color-primary-element-text);
+}
+
+.nldesign-audit-ts {
+	white-space: nowrap;
+}
+
+.nldesign-audit-date,
+.nldesign-audit-time {
+	display: block;
+}
+
+.nldesign-audit-date {
+	font-weight: 600;
+}
+
+.nldesign-audit-time {
+	font-size: 13px;
+	color: var(--color-text-maxcontrast);
+}
+
+/* Who: the name, then how they acted, as TqLog draws it. */
+.nldesign-audit-actor-name,
+.nldesign-audit-actor-role {
+	display: block;
+}
+
+.nldesign-audit-actor-name {
+	font-weight: 400;
+}
+
+.nldesign-audit-actor-role {
+	font-size: 13px;
+	color: var(--color-text-maxcontrast);
+}
+
+.nldesign-audit-pill {
+	display: inline-flex;
+	padding: 3px 10px;
+	border-radius: 12px;
+	background: var(--color-background-hover);
+	color: var(--nl-color-grey-text, var(--color-main-text));
+	font-size: 13px;
 	font-weight: 600;
 	white-space: nowrap;
 }
 
-/* Banding carries the eye across six columns on a row that is wider than the
-   viewport — the case this panel is always in. Hover wins over the band. */
-.nldesign-audit-table tbody tr:nth-child(even) {
-	background-color: var(--color-background-hover);
+.nldesign-audit-pill--switch {
+	background: var(--color-primary-element-light);
+	color: var(--color-primary-element-light-text);
 }
 
-.nldesign-audit-table tbody tr:hover {
-	background-color: var(--color-background-dark);
+.nldesign-audit-pill--scheduled {
+	background: var(--nl-color-teal-light, var(--color-background-hover));
+	color: var(--nl-color-teal-text, var(--color-main-text));
 }
 
-/* The last row's rule would double the container's own border. */
-.nldesign-audit-table tbody tr:last-child td {
-	border-bottom: none;
+.nldesign-audit-pill--group {
+	background: var(
+		--nldesign-component-status-badge-warning-background-color,
+		color-mix(in srgb, var(--color-warning) 15%, var(--color-main-background))
+	);
+	color: var(
+		--nldesign-component-status-badge-warning-color,
+		var(--color-warning-text, var(--color-main-text))
+	);
 }
 
-/* A timestamp, an actor and an action are identifiers: they are compared down
-   the column, so they hold one line each and the table widens for them rather
-   than breaking them in half. */
-.nldesign-audit-ts,
-.nldesign-audit-actor,
-.nldesign-audit-action {
-	white-space: nowrap;
+/* TqLog draws token changes in purple, not in the set's accent (which is
+ * Zuiddrecht's red, the colour of a removal). */
+.nldesign-audit-pill--tokens {
+	background: var(--nl-color-purple-light, var(--color-primary-element-light));
+	color: var(--nl-color-purple-text, var(--color-primary-element-light-text));
 }
 
-.nldesign-audit-ts {
-	font-variant-numeric: tabular-nums;
-	color: var(--color-text-maxcontrast);
+.nldesign-audit-pill--added {
+	background: var(
+		--nldesign-component-status-badge-success-background-color,
+		color-mix(in srgb, var(--color-success) 12%, var(--color-main-background))
+	);
+	color: var(
+		--nldesign-component-status-badge-success-color,
+		var(--color-success-text, var(--color-success))
+	);
 }
 
-/* The action is the app's own vocabulary — a key, not prose — so it is set as
-   one. */
-.nldesign-audit-action {
-	font-family: var(--font-face-monospace, monospace);
-	font-size: 0.95em;
+.nldesign-audit-pill--removed {
+	background: var(
+		--nldesign-component-status-badge-error-background-color,
+		color-mix(in srgb, var(--color-error) 7%, var(--color-main-background))
+	);
+	color: var(
+		--nldesign-color-error-text,
+		var(--color-error-text, var(--color-error))
+	);
 }
 
-/* From and To hold the one thing a reader compares across, so they line up at
-   a common width and wrap inside it: a custom token set name an admin chose or
-   a sha256 digest has nowhere else to break. */
+.nldesign-audit-code {
+	display: block;
+	margin-top: 4px;
+	font:
+		400 12px ui-monospace,
+		Menlo,
+		monospace;
+	color: var(--nl-color-grey-text, var(--color-main-text));
+	overflow-wrap: anywhere;
+}
+
+/* From and To line up at a common width and wrap inside it: a custom set's
+   name or a digest has nowhere else to break. */
 .nldesign-audit-value {
-	width: 12em;
 	min-width: 9em;
 	overflow-wrap: anywhere;
 }
 
-/* Changed is the unbounded column — every token name a write touched, forty of
-   them on one overrides_written entry. It gets a preferred width and wraps
-   inside it instead of stretching the row past any useful scroll distance. */
 .nldesign-audit-changed {
-	width: 26em;
-	color: var(--color-text-maxcontrast);
+	max-width: 260px;
+	line-height: 1.6;
 	overflow-wrap: anywhere;
+}
+
+.nldesign-audit-restore-cell {
+	text-align: end !important;
+}
+
+/* TqLog: an outlined 34 px button on white with the icon inline. The
+   panel's board-look button rule tints every button in the settings page, so
+   these hold with the id and !important. */
+#nldesign-settings .nldesign-audit-restore {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 34px;
+	min-width: 34px;
+	height: 34px;
+	min-height: 34px;
+	margin: 0;
+	padding: 0 !important;
+	border: 1px solid var(--color-border-maxcontrast) !important;
+	border-radius: 8px;
+	background: var(--color-main-background) !important;
+	color: var(--nl-color-grey-text, var(--color-main-text)) !important;
+	cursor: pointer;
 }
 
 /* ==========================================================================
@@ -2079,7 +2823,8 @@
 @media (prefers-reduced-motion: reduce) {
 	.nldesign-token-set,
 	.nldesign-preview-button,
-	.nldesign-app-dropdown-trigger::after {
+	.nldesign-app-dropdown-trigger::after,
+	#nldesign-settings .nldesign-audit-table .thematiq-column-head__sort svg {
 		transition: none !important;
 		animation: none !important;
 	}
@@ -2141,23 +2886,9 @@
 	font-size: 0.9em;
 }
 
-.nldesign-confirm-controls label {
-	display: flex;
-	gap: 8px;
-	align-items: center;
-	cursor: pointer;
-}
-
-/* The opt-in to Nextcloud's own base tokens, above the tabs. Quiet for the
-   same reason: the component rows are the everyday control. */
+/* The opt-in to Nextcloud's own base tokens, above the rows it unlocks. */
 .nldesign-base-unlock {
-	display: flex;
-	gap: 8px;
-	align-items: center;
-	margin: 8px 0;
-	color: var(--color-text-maxcontrast);
-	font-size: 0.9em;
-	cursor: pointer;
+	margin: 0;
 }
 
 /* The server's refusal, inside the dialog that caused it. `hidden` is honoured
@@ -2170,4 +2901,206 @@
 
 .nldesign-dialog-error[hidden] {
 	display: none;
+}
+
+/* The simple brand form preview (openspec/specs/simple-brand-form/spec.md). */
+/* A colour well the size of a text field's height, not the sliver a bare
+   `<input type="color">` draws. */
+#nldesign-settings .nldesign-brand-colour {
+	width: 64px;
+	height: var(--default-clickable-area, 34px);
+	margin: 0;
+	padding: 2px;
+	border: 1px solid var(--color-border-maxcontrast, var(--color-border));
+	border-radius: var(--border-radius);
+	background: var(--color-main-background);
+	cursor: pointer;
+}
+
+/* A file pick in a row of fields: Nextcloud's button with the chosen file's
+   name beside it, as tall as the fields next to it so the row lines up. */
+.nldesign-file-pick {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: var(--default-clickable-area, 34px);
+}
+
+.nldesign-file-pick .button {
+	margin: 0;
+}
+
+.nldesign-documents-upload {
+	margin: 12px 0;
+}
+
+.nldesign-documents-upload > label {
+	display: block;
+}
+
+.nldesign-file-pick__name {
+	max-width: 220px;
+	overflow: hidden;
+	color: var(--color-text-maxcontrast);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+#nldesign-settings .nldesign-brand-contrast {
+	margin: 0;
+	color: var(--color-text-maxcontrast);
+	font-size: 0.9em;
+}
+
+.nldesign-brand-preview {
+	display: flex;
+	gap: 8px;
+	margin: 0 0 0.5em;
+	padding: 12px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius-large);
+	background: var(--brand-form-background, var(--color-main-background));
+}
+
+.nldesign-brand-sample {
+	display: inline-block;
+	padding: 6px 14px;
+	border-radius: var(--border-radius);
+	font-weight: bold;
+}
+
+/* ==========================================================================
+ * Your own tokens and deprecations (authoring-token-lifecycle)
+ * ========================================================================== */
+.nldesign-own-token-text code,
+.nldesign-deprecation-row code {
+	font-family: var(--font-face-monospace, monospace);
+}
+/* The badge says the severity in words; the border only repeats it. */
+.nldesign-deprecation-badge {
+	display: inline-block;
+	margin-left: 6px;
+	padding: 0 6px;
+	border: 1px solid var(--color-border-dark);
+	border-radius: var(--border-radius-pill, 12px);
+	font-size: 12px;
+	color: var(--color-main-text);
+}
+.nldesign-deprecation-badge--warning {
+	border-color: var(--color-warning);
+}
+.nldesign-deprecation-badge--critical {
+	border-color: var(--color-error);
+}
+/* Nextcloud core's reset sets `dialog { display: block }`, which beats the
+   browser's own `dialog:not([open]) { display: none }`, so a closed dialog
+   would render in the page and push the settings layout out of view. */
+.nldesign-own-dialog:not([open]) {
+	display: none;
+}
+
+/* --- Token editor at scale: search, count, component groups, row facts ---
+ * openspec/changes/token-editor-at-scale. `hidden` must win over the panels'
+ * own display rules, and a search shows every panel that has a match, so the
+ * tab strip steps aside while one is typed.
+ */
+.nldesign-token-editor [hidden] {
+	display: none !important;
+}
+
+#nldesign-settings
+	.nldesign-token-editor--searching
+	.nldesign-tab-panel:not([hidden]) {
+	display: block;
+}
+
+.nldesign-token-editor--searching .nldesign-tabs {
+	display: none;
+}
+
+/* The token editor's title: the number of tokens it can edit. */
+#nldesign-settings .nldesign-token-count,
+.nldesign-token-count {
+	margin: 4px 0 8px;
+	color: var(--color-text-maxcontrast);
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.nldesign-token-search {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin-bottom: 12px;
+	max-width: 420px;
+}
+
+.nldesign-token-search label {
+	font-weight: 600;
+}
+
+.nldesign-token-groups {
+	margin-top: 16px;
+}
+
+.nldesign-token-group-heading {
+	margin: 0;
+}
+
+.nldesign-token-group-toggle {
+	width: 100%;
+	min-height: var(--default-clickable-area, 44px);
+	text-align: start;
+	font-weight: 600;
+}
+
+.nldesign-token-group-toggle::before {
+	content: '▸ ';
+}
+
+.nldesign-token-group-toggle[aria-expanded='true']::before {
+	content: '▾ ';
+}
+
+.nldesign-token-group-count {
+	font-weight: 400;
+	color: var(--color-text-maxcontrast);
+}
+
+.nldesign-token-advanced-warning {
+	padding: 8px 12px;
+	border-inline-start: 4px solid var(--color-warning);
+	background: var(--color-background-hover);
+	color: var(--color-main-text);
+}
+
+.nldesign-token-stock,
+.nldesign-token-note {
+	font-size: 12px;
+	color: var(--color-text-maxcontrast);
+}
+
+/* The workspace's mobile logo and home screen icon (mobile-logo-and-touch-icon). */
+.nldesign-workspace-icons__row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 12px;
+}
+
+.nldesign-workspace-icons__row > label {
+	min-width: 180px;
+	font-weight: 600;
+}
+
+.nldesign-workspace-icons__row .settings-hint {
+	flex-basis: 100%;
+	margin: 0;
+}
+
+.nldesign-workspace-icons__preview img {
+	display: block;
+	max-height: 48px;
+	max-width: 160px;
 }

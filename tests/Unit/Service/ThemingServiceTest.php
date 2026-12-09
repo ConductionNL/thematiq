@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Unit tests for ThemingService.
  *
@@ -17,11 +18,16 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Tests\Unit\Service;
 
+use OCA\Thematiq\Service\FaviconRasteriser;
+use OCA\Thematiq\Service\RuntimeFile\DirectoryRuntimeFileStore;
+use OCA\Thematiq\Service\RuntimeFile\RuntimeFileLocator;
+use OCA\Thematiq\Service\ThemingService;
 use OCA\Theming\ImageManager;
 use OCA\Theming\Service\BackgroundService;
 use OCA\Theming\ThemingDefaults;
-use OCA\Thematiq\Service\ThemingService;
 use OCP\App\IAppManager;
+use OCP\ITempManager;
+use OCP\IURLGenerator;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -46,11 +52,11 @@ use PHPUnit\Framework\TestCase;
  * the suite says so rather than failing on a mock of a class that is absent
  * for an understood reason.
  *
- * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-41
- * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-42
- * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-43
- * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-44
- * @spec openspec/changes/apply-without-reload/specs/theming-sync/spec.md
+ * @spec openspec/specs/theming-sync/spec.md
+ * @spec openspec/specs/theming-sync/spec.md
+ * @spec openspec/specs/theming-sync/spec.md
+ * @spec openspec/specs/theming-sync/spec.md
+ * @spec openspec/specs/theming-sync/spec.md
  */
 class ThemingServiceTest extends TestCase {
 
@@ -76,6 +82,13 @@ class ThemingServiceTest extends TestCase {
 	private $themingDefaults;
 
 	/**
+	 * The favicon rasteriser mock; it hands every path back unless a test says otherwise.
+	 *
+	 * @var FaviconRasteriser&\PHPUnit\Framework\MockObject\MockObject
+	 */
+	private $favicons;
+
+	/**
 	 * The service under test.
 	 *
 	 * @var ThemingService
@@ -84,38 +97,32 @@ class ThemingServiceTest extends TestCase {
 
 	/**
 	 * Build the service against a temp app dir holding one real logo file.
+	 *
+	 * @return void
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-
-		if (class_exists(ImageManager::class) === false) {
-			$this->markTestSkipped('OCA\Theming is not autoloadable in this environment (no installed Nextcloud root).');
-		}
 
 		$this->appDir = sys_get_temp_dir() . '/thematiq-theming-test-' . uniqid();
 		mkdir($this->appDir . '/img/logos', 0777, true);
 		mkdir($this->appDir . '/img/backgrounds', 0777, true);
 		file_put_contents($this->appDir . '/img/logos/present.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>');
 
-		$appManager = $this->createMock(IAppManager::class);
-		$appManager->method('getAppPath')->willReturn($this->appDir);
-
-		$this->imageManager = $this->createMock(ImageManager::class);
-		$this->themingDefaults = $this->createMock(ThemingDefaults::class);
-
-		$this->service = new ThemingService(
-			$this->imageManager,
-			$this->themingDefaults,
-			$appManager
-		);
+		$this->imageManager = $this->createMock(originalClassName: ImageManager::class);
+		$this->themingDefaults = $this->createMock(originalClassName: ThemingDefaults::class);
+		$this->favicons = $this->createMock(originalClassName: FaviconRasteriser::class);
+		$this->favicons->method('rasterPath')->willReturnArgument(0);
+		$this->service = $this->serviceWith(favicons: $this->favicons);
 	}//end setUp()
 
 	/**
 	 * Remove the temp app dir after each test.
+	 *
+	 * @return void
 	 */
 	protected function tearDown(): void {
 		if (isset($this->appDir) === true && is_dir($this->appDir) === true) {
-			$this->rrmdir($this->appDir);
+			$this->rrmdir(dir: $this->appDir);
 		}
 
 		parent::tearDown();
@@ -136,7 +143,7 @@ class ThemingServiceTest extends TestCase {
 
 			$path = $dir . '/' . $entry;
 			if (is_dir($path) === true) {
-				$this->rrmdir($path);
+				$this->rrmdir(dir: $path);
 			} else {
 				unlink($path);
 			}
@@ -150,15 +157,17 @@ class ThemingServiceTest extends TestCase {
 	 * named colours and `rgb()` forms CSS would take — is not, because the
 	 * value is handed to core theming, which stores a hex string.
 	 *
-	 * @param string $color    The candidate colour.
-	 * @param bool   $expected Whether it is a valid hex colour.
+	 * @param string $color The candidate colour.
+	 * @param bool $expected Whether it is a valid hex colour.
 	 *
 	 * @dataProvider hexColorProvider
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-41
+	 * @spec openspec/specs/theming-sync/spec.md
+	 *
+	 * @return void
 	 */
 	public function testIsValidHexColor(string $color, bool $expected): void {
-		$this->assertSame($expected, $this->service->isValidHexColor(color: $color));
+		$this->assertSame(expected: $expected, actual: $this->service->isValidHexColor(color: $color));
 	}//end testIsValidHexColor()
 
 	/**
@@ -184,13 +193,15 @@ class ThemingServiceTest extends TestCase {
 	 * An absent or empty colour parameter is not a validation failure: the
 	 * sync sends only what the set actually declares.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-41
+	 * @spec openspec/specs/theming-sync/spec.md
+	 *
+	 * @return void
 	 */
 	public function testValidateColorsAcceptsAbsentAndEmptyValues(): void {
-		$this->assertNull($this->service->validateColors(params: []));
-		$this->assertNull($this->service->validateColors(params: ['primary_color' => '']));
+		$this->assertNull(actual: $this->service->validateColors(params: []));
+		$this->assertNull(actual: $this->service->validateColors(params: ['primary_color' => '']));
 		$this->assertNull(
-			$this->service->validateColors(params: ['primary_color' => '#154273', 'background_color' => '#ffffff'])
+			actual: $this->service->validateColors(params: ['primary_color' => '#154273', 'background_color' => '#ffffff'])
 		);
 	}//end testValidateColorsAcceptsAbsentAndEmptyValues()
 
@@ -198,14 +209,16 @@ class ThemingServiceTest extends TestCase {
 	 * A malformed colour is named in the message, so the admin panel can say
 	 * WHICH field it rejected rather than "invalid input".
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-41
+	 * @spec openspec/specs/theming-sync/spec.md
+	 *
+	 * @return void
 	 */
 	public function testValidateColorsNamesTheOffendingKey(): void {
 		$error = $this->service->validateColors(params: ['background_color' => 'not-a-colour']);
 
-		$this->assertIsString($error);
-		$this->assertStringContainsString('background_color', $error);
-		$this->assertStringContainsString('not-a-colour', $error);
+		$this->assertIsString(actual: $error);
+		$this->assertStringContainsString(needle: 'background_color', haystack: $error);
+		$this->assertStringContainsString(needle: 'not-a-colour', haystack: $error);
 	}//end testValidateColorsNamesTheOffendingKey()
 
 	/**
@@ -213,20 +226,22 @@ class ThemingServiceTest extends TestCase {
 	 * the filesystem. `logo_dark` is validated by the same rules as `logo`
 	 * even though it is never passed to core theming.
 	 *
-	 * @param string $key  The image parameter name.
+	 * @param string $key The image parameter name.
 	 * @param string $path The candidate path.
 	 *
 	 * @dataProvider traversalPathProvider
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-42
 	 * @spec openspec/specs/theming-sync/spec.md
+	 * @spec openspec/specs/theming-sync/spec.md
+	 *
+	 * @return void
 	 */
 	public function testValidateImagePathsRefusesTraversal(string $key, string $path): void {
 		$error = $this->service->validateImagePaths(params: [$key => $path]);
 
-		$this->assertIsString($error);
-		$this->assertStringContainsString('path traversal not allowed', $error);
-		$this->assertStringContainsString($key, $error);
+		$this->assertIsString(actual: $error);
+		$this->assertStringContainsString(needle: 'path traversal not allowed', haystack: $error);
+		$this->assertStringContainsString(needle: $key, haystack: $error);
 	}//end testValidateImagePathsRefusesTraversal()
 
 	/**
@@ -246,46 +261,54 @@ class ThemingServiceTest extends TestCase {
 	 * A path that stays inside the app but outside the two permitted
 	 * directories is refused on the prefix rule, before the existence check.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-42
+	 * @spec openspec/specs/theming-sync/spec.md
+	 *
+	 * @return void
 	 */
 	public function testValidateImagePathsRefusesDirectoriesOutsideTheAllowedTwo(): void {
 		$error = $this->service->validateImagePaths(params: ['logo' => 'css/tokens/utrecht.css']);
 
-		$this->assertIsString($error);
-		$this->assertStringContainsString('img/logos/', $error);
-		$this->assertStringContainsString('img/backgrounds/', $error);
+		$this->assertIsString(actual: $error);
+		$this->assertStringContainsString(needle: 'img/logos/', haystack: $error);
+		$this->assertStringContainsString(needle: 'img/backgrounds/', haystack: $error);
 	}//end testValidateImagePathsRefusesDirectoriesOutsideTheAllowedTwo()
 
 	/**
 	 * A well-formed path to a file that is not there is refused too — the
 	 * prefix rule says where a file may live, not that it does.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-42
+	 * @spec openspec/specs/theming-sync/spec.md
+	 *
+	 * @return void
 	 */
 	public function testValidateImagePathsRefusesAMissingFile(): void {
 		$error = $this->service->validateImagePaths(params: ['logo' => 'img/logos/absent.svg']);
 
-		$this->assertIsString($error);
-		$this->assertStringContainsString('Image file not found', $error);
+		$this->assertIsString(actual: $error);
+		$this->assertStringContainsString(needle: 'Image file not found', haystack: $error);
 	}//end testValidateImagePathsRefusesAMissingFile()
 
 	/**
 	 * A path inside `img/logos/` that exists passes, and so does a request
 	 * that carries no image at all.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-42
+	 * @spec openspec/specs/theming-sync/spec.md
+	 *
+	 * @return void
 	 */
 	public function testValidateImagePathsAcceptsAnExistingFile(): void {
-		$this->assertNull($this->service->validateImagePaths(params: ['logo' => 'img/logos/present.svg']));
-		$this->assertNull($this->service->validateImagePaths(params: []));
-		$this->assertNull($this->service->validateImagePaths(params: ['logo' => '']));
+		$this->assertNull(actual: $this->service->validateImagePaths(params: ['logo' => 'img/logos/present.svg']));
+		$this->assertNull(actual: $this->service->validateImagePaths(params: []));
+		$this->assertNull(actual: $this->service->validateImagePaths(params: ['logo' => '']));
 	}//end testValidateImagePathsAcceptsAnExistingFile()
 
 	/**
 	 * Applying a primary colour writes exactly that setting and reports it.
 	 * No background colour means no `backgroundMime` write.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-43
+	 * @spec openspec/specs/theming-sync/spec.md
+	 *
+	 * @return void
 	 */
 	public function testApplyColorsWritesOnlyWhatWasGiven(): void {
 		$written = [];
@@ -297,8 +320,8 @@ class ThemingServiceTest extends TestCase {
 
 		$updated = $this->service->applyColors(params: ['primary_color' => '#154273']);
 
-		$this->assertSame(['primary_color'], $updated);
-		$this->assertSame(['primary_color' => '#154273'], $written);
+		$this->assertSame(expected: ['primary_color'], actual: $updated);
+		$this->assertSame(expected: ['primary_color' => '#154273'], actual: $written);
 	}//end testApplyColorsWritesOnlyWhatWasGiven()
 
 	/**
@@ -306,7 +329,9 @@ class ThemingServiceTest extends TestCase {
 	 * background IMAGE over it, which is the `backgroundMime` app value. So a
 	 * background colour with no accompanying image must also write that.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-43
+	 * @spec openspec/specs/theming-sync/spec.md
+	 *
+	 * @return void
 	 */
 	public function testApplyColorsRemovesTheDefaultBackgroundImage(): void {
 		$written = [];
@@ -318,8 +343,8 @@ class ThemingServiceTest extends TestCase {
 
 		$updated = $this->service->applyColors(params: ['background_color' => '#ffffff']);
 
-		$this->assertSame(['background_color'], $updated);
-		$this->assertSame('backgroundColor', ($written['backgroundMime'] ?? null));
+		$this->assertSame(expected: ['background_color'], actual: $updated);
+		$this->assertSame(expected: 'backgroundColor', actual: ($written['backgroundMime'] ?? null));
 	}//end testApplyColorsRemovesTheDefaultBackgroundImage()
 
 	/**
@@ -328,7 +353,9 @@ class ThemingServiceTest extends TestCase {
 	 * after, and writing `backgroundColor` here would be overwritten anyway —
 	 * or, on a failed image write, would leave the two disagreeing.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-43
+	 * @spec openspec/specs/theming-sync/spec.md
+	 *
+	 * @return void
 	 */
 	public function testApplyColorsLeavesTheMimeAloneWhenAnImageIsAlsoGiven(): void {
 		$written = [];
@@ -342,14 +369,16 @@ class ThemingServiceTest extends TestCase {
 			params: ['background_color' => '#ffffff', 'background' => 'img/backgrounds/whatever.jpg']
 		);
 
-		$this->assertSame(['background_color'], $updated);
-		$this->assertArrayNotHasKey('backgroundMime', $written);
+		$this->assertSame(expected: ['background_color'], actual: $updated);
+		$this->assertArrayNotHasKey(key: 'backgroundMime', array: $written);
 	}//end testApplyColorsLeavesTheMimeAloneWhenAnImageIsAlsoGiven()
 
 	/**
 	 * A theme that captured Nextcloud's default background image gets that
 	 * image back — the background is undone to core's own — instead of the
 	 * colour-only background a plain background colour would otherwise force.
+	 *
+	 * @return void
 	 */
 	public function testACapturedDefaultBackgroundIsRestoredNotRemoved(): void {
 		$written = [];
@@ -364,13 +393,15 @@ class ThemingServiceTest extends TestCase {
 			params: ['background_color' => '#ffffff', 'background_mode' => 'default']
 		);
 
-		$this->assertSame(['background_color', 'background_mode'], $updated);
-		$this->assertArrayNotHasKey('backgroundMime', $written);
+		$this->assertSame(expected: ['background_color', 'background_mode'], actual: $updated);
+		$this->assertArrayNotHasKey(key: 'backgroundMime', array: $written);
 	}//end testACapturedDefaultBackgroundIsRestoredNotRemoved()
 
 	/**
 	 * A theme that captured "Remove background image" gets it back, whether
 	 * or not a background colour comes with it.
+	 *
+	 * @return void
 	 */
 	public function testACapturedRemovedBackgroundIsRemovedAgain(): void {
 		$written = [];
@@ -382,24 +413,28 @@ class ThemingServiceTest extends TestCase {
 
 		$updated = $this->service->applyColors(params: ['background_mode' => 'color']);
 
-		$this->assertSame(['background_mode'], $updated);
-		$this->assertSame('backgroundColor', ($written['backgroundMime'] ?? null));
+		$this->assertSame(expected: ['background_mode'], actual: $updated);
+		$this->assertSame(expected: 'backgroundColor', actual: ($written['backgroundMime'] ?? null));
 	}//end testACapturedRemovedBackgroundIsRemovedAgain()
 
 	/**
 	 * An unknown background state is refused before anything is written.
+	 *
+	 * @return void
 	 */
 	public function testAnUnknownBackgroundModeIsRefused(): void {
 		$this->assertSame(
-			'Invalid background_mode: tiled',
-			$this->service->validateImagePaths(params: ['background_mode' => 'tiled'])
+			expected: 'Invalid background_mode: tiled',
+			actual: $this->service->validateImagePaths(params: ['background_mode' => 'tiled'])
 		);
-		$this->assertNull($this->service->validateImagePaths(params: ['background_mode' => 'default']));
+		$this->assertNull(actual: $this->service->validateImagePaths(params: ['background_mode' => 'default']));
 	}//end testAnUnknownBackgroundModeIsRefused()
 
 	/**
 	 * The navigation-bar logo and the favicon are synced like the logo: the
 	 * stored file paired with its mime.
+	 *
+	 * @return void
 	 */
 	public function testApplyImagesSyncsTheNavigationBarLogoAndFavicon(): void {
 		$this->imageManager->method('updateImage')->willReturn('image/svg+xml');
@@ -414,13 +449,15 @@ class ThemingServiceTest extends TestCase {
 			params: ['logoheader' => 'img/logos/present.svg', 'favicon' => 'img/logos/present.svg']
 		);
 
-		$this->assertSame(['logoheader', 'favicon'], $updated);
-		$this->assertSame(['logoheaderMime' => 'image/svg+xml', 'faviconMime' => 'image/svg+xml'], $mimes);
+		$this->assertSame(expected: ['logoheader', 'favicon'], actual: $updated);
+		$this->assertSame(expected: ['logoheaderMime' => 'image/svg+xml', 'faviconMime' => 'image/svg+xml'], actual: $mimes);
 	}//end testApplyImagesSyncsTheNavigationBarLogoAndFavicon()
 
 	/**
 	 * A theme that captured an image of its own never has it removed by the
 	 * colour: the image is written by applyImages() right after.
+	 *
+	 * @return void
 	 */
 	public function testACapturedImageBackgroundIsNotRemovedByTheColour(): void {
 		$written = [];
@@ -433,7 +470,7 @@ class ThemingServiceTest extends TestCase {
 
 		$this->service->applyColors(params: ['background_color' => '#ffffff', 'background_mode' => 'image']);
 
-		$this->assertArrayNotHasKey('backgroundMime', $written);
+		$this->assertArrayNotHasKey(key: 'backgroundMime', array: $written);
 	}//end testACapturedImageBackgroundIsNotRemovedByTheColour()
 
 	/**
@@ -443,8 +480,10 @@ class ThemingServiceTest extends TestCase {
 	 * all. Storing the file without writing the mime is the failure that
 	 * reported success while every page kept the stock logo.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-44
 	 * @spec openspec/specs/theming-sync/spec.md
+	 * @spec openspec/specs/theming-sync/spec.md
+	 *
+	 * @return void
 	 */
 	public function testApplyImagesPairsTheStoredFileWithItsMime(): void {
 		$this->imageManager->expects($this->once())
@@ -461,9 +500,124 @@ class ThemingServiceTest extends TestCase {
 
 		$updated = $this->service->applyImages(params: ['logo' => 'img/logos/present.svg']);
 
-		$this->assertSame(['logo'], $updated);
-		$this->assertSame(['logoMime' => 'image/svg+xml'], $written);
+		$this->assertSame(expected: ['logo'], actual: $updated);
+		$this->assertSame(expected: ['logoMime' => 'image/svg+xml'], actual: $written);
 	}//end testApplyImagesPairsTheStoredFileWithItsMime()
+
+	/**
+	 * Core refuses an SVG favicon when Imagick cannot read SVG. That slot is left out and the other
+	 * slots are still written, so a change of set does not fail on an instance without Imagick.
+	 *
+	 * @spec openspec/specs/platform-properties/spec.md#requirement-the-favicon-is-a-core-image-slot-the-theming-sync-may-fill-req-tplat-003
+	 *
+	 * @return void
+	 */
+	public function testApplyImagesLeavesOutAnImageCoreRefuses(): void {
+		$this->imageManager->method('updateImage')->willReturnCallback(
+			function (string $key, string $tmpFile): string {
+				if ($key === 'favicon') {
+					throw new \Exception('Unsupported image type: image/svg+xml');
+				}
+
+				return 'image/svg+xml';
+			}
+		);
+
+		$written = [];
+		$this->themingDefaults->method('set')->willReturnCallback(
+			function (string $setting, string $value) use (&$written): void {
+				$written[$setting] = $value;
+			}
+		);
+
+		$updated = $this->service->applyImages(
+			params: ['logo' => 'img/logos/present.svg', 'favicon' => 'img/logos/present.svg']
+		);
+
+		$this->assertSame(expected: ['logo'], actual: $updated);
+		$this->assertSame(expected: ['logoMime' => 'image/svg+xml'], actual: $written);
+	}//end testApplyImagesLeavesOutAnImageCoreRefuses()
+
+	/**
+	 * The favicon goes to core as the file the rasteriser hands back (the PNG it rendered from an
+	 * SVG), and only the favicon goes through it: the logo keeps its SVG.
+	 *
+	 * @spec openspec/specs/platform-properties/spec.md#requirement-the-favicon-is-a-core-image-slot-the-theming-sync-may-fill-req-tplat-003
+	 *
+	 * @return void
+	 */
+	public function testTheFaviconReachesCoreAsTheRasterisedFile(): void {
+		$svg = $this->appDir . '/img/logos/present.svg';
+		$png = $this->appDir . '/favicon.png';
+		$favicons = $this->createMock(originalClassName: FaviconRasteriser::class);
+		$favicons->expects($this->once())->method('rasterPath')->with($svg)->willReturn($png);
+		$handed = [];
+		$this->imageManager->method('updateImage')->willReturnCallback(
+			function (string $key, string $tmpFile) use (&$handed): string {
+				$handed[$key] = $tmpFile;
+				return $key === 'favicon' ? 'image/png' : 'image/svg+xml';
+			}
+		);
+
+		$updated = $this->serviceWith(favicons: $favicons)->applyImages(
+			params: ['logo' => 'img/logos/present.svg', 'favicon' => 'img/logos/present.svg']
+		);
+
+		$this->assertSame(expected: ['logo', 'favicon'], actual: $updated);
+		$this->assertSame(expected: ['logo' => $svg, 'favicon' => $png], actual: $handed);
+	}//end testTheFaviconReachesCoreAsTheRasterisedFile()
+
+	/**
+	 * An SVG favicon that cannot be rendered here never reaches core as an SVG: the slot is left
+	 * to core and the other images still apply.
+	 *
+	 * @spec openspec/specs/platform-properties/spec.md#requirement-the-favicon-is-a-core-image-slot-the-theming-sync-may-fill-req-tplat-003
+	 *
+	 * @return void
+	 */
+	public function testAFaviconThatCannotBeRenderedIsLeftToCore(): void {
+		$favicons = $this->createMock(originalClassName: FaviconRasteriser::class);
+		$favicons->method('rasterPath')->willReturn(null);
+		$keys = [];
+		$this->imageManager->method('updateImage')->willReturnCallback(
+			function (string $key, string $tmpFile) use (&$keys): string {
+				$keys[] = $key;
+				return 'image/svg+xml';
+			}
+		);
+
+		$updated = $this->serviceWith(favicons: $favicons)->applyImages(
+			params: ['logo' => 'img/logos/present.svg', 'favicon' => 'img/logos/present.svg']
+		);
+
+		$this->assertSame(expected: ['logo'], actual: $updated);
+		$this->assertSame(expected: ['logo'], actual: $keys);
+	}//end testAFaviconThatCannotBeRenderedIsLeftToCore()
+
+	/**
+	 * The service over the temp app dir: a real locator with an empty store beside it, so
+	 * `present.svg` reads as a release file, as a shipped logo does.
+	 *
+	 * @param FaviconRasteriser $favicons The rasteriser.
+	 *
+	 * @return ThemingService The service.
+	 */
+	private function serviceWith(FaviconRasteriser $favicons): ThemingService {
+		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager->method('getAppPath')->willReturn($this->appDir);
+
+		return new ThemingService(
+			imageManager: $this->imageManager,
+			themingDefaults: $this->themingDefaults,
+			files: new RuntimeFileLocator(
+				appManager: $appManager,
+				store: new DirectoryRuntimeFileStore(root: $this->appDir . '/.store'),
+				urlGenerator: $this->createMock(originalClassName: IURLGenerator::class),
+				tempManager: $this->createMock(originalClassName: ITempManager::class)
+			),
+			favicons: $favicons
+		);
+	}//end serviceWith()
 
 	/**
 	 * `logo_dark` is validated like a logo but never applied: core has one
@@ -471,13 +625,67 @@ class ThemingServiceTest extends TestCase {
 	 * dark stylesheet instead.
 	 *
 	 * @spec openspec/specs/theming-sync/spec.md
+	 *
+	 * @return void
 	 */
 	public function testApplyImagesIgnoresTheDarkLogo(): void {
 		$this->imageManager->expects($this->never())->method('updateImage');
 
-		$this->assertSame([], $this->service->applyImages(params: ['logo_dark' => 'img/logos/present.svg']));
-		$this->assertSame([], $this->service->applyImages(params: []));
+		$this->assertSame(expected: [], actual: $this->service->applyImages(params: ['logo_dark' => 'img/logos/present.svg']));
+		$this->assertSame(expected: [], actual: $this->service->applyImages(params: []));
 	}//end testApplyImagesIgnoresTheDarkLogo()
+
+	/**
+	 * The sync hands core's ImageManager only the four slots core owns, never
+	 * the dark logo (REQ-TPLAT-002, REQ-TPLAT-003).
+	 *
+	 * @spec openspec/specs/platform-properties/spec.md#requirement-the-login-background-is-a-core-image-slot-req-tplat-002
+	 * @spec openspec/specs/platform-properties/spec.md#requirement-the-favicon-is-a-core-image-slot-the-theming-sync-may-fill-req-tplat-003
+	 *
+	 * @return void
+	 */
+	public function testApplyImagesHandsOnlyCoresFourSlotsToTheImageManager(): void {
+		$keys = [];
+		$this->imageManager->method('updateImage')->willReturnCallback(
+			function (string $key, string $tmpFile) use (&$keys): string {
+				$keys[] = $key;
+				return 'image/svg+xml';
+			}
+		);
+		$image = 'img/logos/present.svg';
+
+		$updated = $this->service->applyImages(
+			params: ['logo_dark' => $image, 'logo' => $image, 'logoheader' => $image, 'favicon' => $image, 'background' => $image, 'icon' => $image]
+		);
+
+		$this->assertSame(expected: ['logo', 'logoheader', 'favicon', 'background'], actual: $keys);
+		$this->assertSame(expected: $keys, actual: $updated);
+	}//end testApplyImagesHandsOnlyCoresFourSlotsToTheImageManager()
+
+	/**
+	 * Name, slogan and web address stay core's fields: the sync never writes
+	 * them, whatever the request carries (REQ-TPLAT-006).
+	 *
+	 * @spec openspec/specs/platform-properties/spec.md#requirement-name-slogan-and-web-address-are-core-theming-fields-req-tplat-006
+	 *
+	 * @return void
+	 */
+	public function testTheSyncNeverWritesNameUrlOrSlogan(): void {
+		$this->imageManager->method('updateImage')->willReturn('image/svg+xml');
+		$written = [];
+		$this->themingDefaults->method('set')->willReturnCallback(
+			function (string $setting, string $value) use (&$written): void {
+				$written[] = $setting;
+			}
+		);
+		$params = ['primary_color' => '#112233', 'background_color' => '#445566', 'logo' => 'img/logos/present.svg', 'name' => 'Gemeente X', 'url' => 'https://x.example', 'slogan' => 'Samen'];
+
+		$this->service->applyColors(params: $params);
+		$this->service->applyImages(params: $params);
+
+		$this->assertNotEmpty($written);
+		$this->assertSame(expected: [], actual: array_values(array_intersect($written, ['name', 'url', 'slogan'])));
+	}//end testTheSyncNeverWritesNameUrlOrSlogan()
 
 	/**
 	 * A reset undoes every setting the sync can write, through the same
@@ -485,7 +693,9 @@ class ThemingServiceTest extends TestCase {
 	 * stock set's manifest values, which is what left the previous set's logo
 	 * in place after switching back to stock.
 	 *
-	 * @spec openspec/changes/apply-without-reload/specs/theming-sync/spec.md
+	 * @spec openspec/specs/theming-sync/spec.md
+	 *
+	 * @return void
 	 */
 	public function testResetToDefaultsUndoesEverySyncedSetting(): void {
 		$undone = [];
@@ -499,10 +709,10 @@ class ThemingServiceTest extends TestCase {
 
 		$reset = $this->service->resetToDefaults();
 
-		$this->assertSame(ThemingService::RESETTABLE, $reset);
-		$this->assertSame(ThemingService::RESETTABLE, $undone);
-		$this->assertContains('logo', $undone);
-		$this->assertContains('background', $undone);
+		$this->assertSame(expected: ThemingService::RESETTABLE, actual: $reset);
+		$this->assertSame(expected: ThemingService::RESETTABLE, actual: $undone);
+		$this->assertContains(needle: 'logo', haystack: $undone);
+		$this->assertContains(needle: 'background', haystack: $undone);
 	}//end testResetToDefaultsUndoesEverySyncedSetting()
 
 	/**
@@ -510,22 +720,63 @@ class ThemingServiceTest extends TestCase {
 	 * core's own fallbacks — not from `getDefaultColorPrimary()`, which
 	 * returns the admin-configured primary that a reset is removing.
 	 *
-	 * @spec openspec/changes/apply-without-reload/specs/theming-sync/spec.md
+	 * @spec openspec/specs/theming-sync/spec.md
+	 *
+	 * @return void
 	 */
 	public function testGetDefaultColorsReadsCoreFallbacksNotTheConfiguredPrimary(): void {
 		$defaults = $this->service->getDefaultColors();
 
-		$this->assertSame(BackgroundService::DEFAULT_COLOR, $defaults['primary_color']);
-		$this->assertSame(BackgroundService::DEFAULT_BACKGROUND_COLOR, $defaults['background_color']);
+		$this->assertSame(expected: BackgroundService::DEFAULT_COLOR, actual: $defaults['primary_color']);
+		$this->assertSame(expected: BackgroundService::DEFAULT_BACKGROUND_COLOR, actual: $defaults['background_color']);
 	}//end testGetDefaultColorsReadsCoreFallbacksNotTheConfiguredPrimary()
 
 	/**
 	 * The image manager is handed out so callers can ask core what is in each
 	 * slot; it must be the same instance the service writes through.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-44
+	 * @spec openspec/specs/theming-sync/spec.md
+	 *
+	 * @return void
 	 */
 	public function testGetImageManagerReturnsTheInjectedInstance(): void {
-		$this->assertSame($this->imageManager, $this->service->getImageManager());
+		$this->assertSame(expected: $this->imageManager, actual: $this->service->getImageManager());
 	}//end testGetImageManagerReturnsTheInjectedInstance()
+
+	/**
+	 * Giving an image slot back to Nextcloud is core's undo of that slot.
+	 *
+	 * @spec openspec/specs/platform-properties/spec.md#requirement-the-favicon-is-a-core-image-slot-the-theming-sync-may-fill-req-tplat-003
+	 *
+	 * @return void
+	 */
+	public function testUndoImageUndoesThatSlotInCore(): void {
+		$this->themingDefaults->expects($this->once())->method('undo')->with('favicon');
+		$this->service->undoImage(key: 'favicon');
+	}//end testUndoImageUndoesThatSlotInCore()
+
+	/**
+	 * Every refusal of the colour and image checks, with its exact message; empty values are not checked.
+	 *
+	 * @return void
+	 */
+	public function testTheExactRefusals(): void {
+		$cases = [
+			[['primary_color' => '', 'background_color' => 'blue'], 'colors', 'Invalid hex color for background_color: blue'],
+			[['primary_color' => '#12'], 'colors', 'Invalid hex color for primary_color: #12'],
+			[['primary_color' => '#123456', 'background_color' => ''], 'colors', null],
+			[['logo' => '/etc/x.svg'], 'images', 'Invalid image path for logo: path traversal not allowed'],
+			[['favicon' => 'img/../x.ico'], 'images', 'Invalid image path for favicon: path traversal not allowed'],
+			[['logo_dark' => 'css/x.svg'], 'images', 'Invalid image path for logo_dark: must be in img/logos/ or img/backgrounds/'],
+			[['background' => 'img/backgrounds/absent.jpg'], 'images', 'Image file not found: img/backgrounds/absent.jpg'],
+			[['logo' => '', 'background_mode' => 'tiled'], 'images', 'Invalid background_mode: tiled'],
+			[['logo' => 'x/y.svg', 'background_mode' => 'tiled'], 'images', 'Invalid image path for logo: must be in img/logos/ or img/backgrounds/'],
+			[['background_mode' => 'image'], 'images', null],
+			[['background_mode' => ''], 'images', null],
+		];
+		foreach ($cases as [$params, $check, $expected]) {
+			$actual = ($check === 'colors') ? $this->service->validateColors(params: $params) : $this->service->validateImagePaths(params: $params);
+			$this->assertSame(expected: $expected, actual: $actual, message: json_encode($params));
+		}
+	}//end testTheExactRefusals()
 }//end class

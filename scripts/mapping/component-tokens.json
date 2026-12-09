@@ -65,6 +65,11 @@
 		"rules that already win then resolve to the right value untouched — on the real login page and",
 		"on the playground specimen alike, which is what lets the specimen be honest without a single",
 		"playground-specific selector in the design-system stylesheets.",
+		"",
+		"`header-bar` LEAVES THE LOGIN PAGE ALONE. Core's guest layout wraps the login logo in its own",
+		"`<div id=\"header\">`, so a bare `#header` painted the top bar's colour behind the login logo.",
+		"That area belongs to `logo-slogan`, `login-card` and the login background. The exclusion sits",
+		"in `:where()` so the selector keeps the specificity of a plain `#header`.",
 		"BOTH RUNTIMES READ THIS FILE. lib/Service/TokenRegistry.php builds the editable registry",
 		"from it and js/playground/components.json names the same tokens, so a token cannot exist",
 		"in one and be missing from the other."
@@ -75,7 +80,7 @@
 	"components": {
 		"header-bar": {
 			"tab": "login",
-			"selectors": ["#header"],
+			"selectors": [":where(body:not(#body-login)) #header"],
 			"tokens": {
 				"--nldesign-component-header-background-color": {
 					"global": "--color-background-plain",
@@ -231,6 +236,60 @@
 					"primary": true,
 					"paints": "The selected entry's wash and its marker stripe",
 					"callout": 2
+				},
+				"--nldesign-component-navigation-background-color": {
+					"global": "--color-main-background-blur",
+					"label": "Navigation background",
+					"type": "color",
+					"primary": false,
+					"paints": "The navigation column's own surface",
+					"callout": 1
+				}
+			}
+		},
+		"navigation-active-entry": {
+			"tab": "content",
+			"selectors": [
+				"#app-navigation .app-navigation-entry:not(.app-navigation-entry--legacy).active",
+				"#app-navigation-vue .app-navigation-entry:not(.app-navigation-entry--legacy).active",
+				".app-navigation .app-navigation-entry:not(.app-navigation-entry--legacy).active"
+			],
+			"tokens": {
+				"--nldesign-component-navigation-active-color": {
+					"global": "--color-main-text",
+					"fallback": "--nldesign-component-navigation-color",
+					"alsoGlobals": ["--color-primary-element-text"],
+					"label": "Navigation selected entry label",
+					"type": "color",
+					"primary": false,
+					"paints": "The selected entry's label and icon, on the wash Nextcloud 34 and later draw",
+					"callout": 2
+				}
+			}
+		},
+		"navigation-badge": {
+			"tab": "content",
+			"selectors": [
+				"#app-navigation .counter-bubble__counter",
+				"#app-navigation-vue .counter-bubble__counter",
+				".app-navigation .counter-bubble__counter"
+			],
+			"tokens": {
+				"--nldesign-component-navigation-badge-background-color": {
+					"global": "--color-primary-element-light",
+					"label": "Navigation count badge",
+					"type": "color",
+					"primary": true,
+					"paints": "The count badge of a navigation entry",
+					"callout": 2
+				},
+				"--nldesign-component-navigation-badge-color": {
+					"global": "--color-primary-element-light-text",
+					"label": "Navigation count badge number",
+					"type": "color",
+					"primary": true,
+					"paints": "Its number",
+					"callout": 2
 				}
 			}
 		},
@@ -269,6 +328,34 @@
 					"primary": false,
 					"paints": "Scrollbar thumb",
 					"callout": 1
+				},
+				"--nldesign-component-content-card-shadow-color": {
+					"global": "--color-box-shadow",
+					"label": "Content card shadow",
+					"type": "text",
+					"primary": false,
+					"paints": "The shadow under cards inside it",
+					"callout": 1
+				}
+			}
+		},
+		"content-surface": {
+			"tab": "content",
+			"selectors": [
+				"#app-content",
+				".app-content",
+				"#app-content-vue",
+				".app-content-wrapper"
+			],
+			"tokens": {
+				"--nldesign-component-content-surface-background-color": {
+					"global": "--color-main-background",
+					"selfOnly": true,
+					"label": "Content surface",
+					"type": "color",
+					"primary": false,
+					"paints": "The surface cards sit on, not the cards themselves",
+					"callout": 1
 				}
 			}
 		},
@@ -278,10 +365,11 @@
 			"tokens": {
 				"--nldesign-component-table-header-color": {
 					"global": "--color-text-maxcontrast",
+					"paint": { "property": "color", "selectors": ["th"], "fallback": "inherit" },
 					"label": "Table header label",
 					"type": "color",
 					"primary": false,
-					"paints": "Header row labels and secondary cells",
+					"paints": "Header row labels",
 					"callout": 1
 				},
 				"--nldesign-component-table-header-background-color": {
@@ -500,6 +588,14 @@
 					"primary": false,
 					"paints": "The online status dot",
 					"callout": 1
+				},
+				"--nldesign-component-avatar-initials-color": {
+					"global": "--color-text-light",
+					"label": "Avatar initials",
+					"type": "color",
+					"primary": false,
+					"paints": "The initials of an avatar without a picture",
+					"callout": 1
 				}
 			}
 		},
@@ -622,6 +718,14 @@
 					"primary": false,
 					"paints": "Invalid border",
 					"callout": 3
+				},
+				"--nldesign-component-textbox-color": {
+					"global": "--color-main-text",
+					"label": "Text input text",
+					"type": "color",
+					"primary": false,
+					"paints": "The typed text",
+					"callout": 1
 				}
 			}
 		},
@@ -789,7 +893,8 @@
 				"--nldesign-component-textbox-border-color": "--nldesign-component-textarea-border-color",
 				"--nldesign-component-textbox-border-radius": "--nldesign-component-textarea-border-radius",
 				"--nldesign-component-textbox-background-color": "--nldesign-component-textarea-background-color",
-				"--nldesign-component-textbox-focus-border-color": "--nldesign-component-textarea-focus-border-color"
+				"--nldesign-component-textbox-focus-border-color": "--nldesign-component-textarea-focus-border-color",
+				"--nldesign-component-textbox-color": "--nldesign-component-textarea-color"
 			}
 		},
 		"dialog": {
@@ -878,7 +983,9 @@
 				".button-vue--primary",
 				".button-vue--vue-primary",
 				"button.primary",
-				"input[type='submit']"
+				"input[type='submit']",
+				"input.primary",
+				"a.primary"
 			],
 			"tokens": {
 				"--nldesign-component-button-primary-action-background-color": {
@@ -905,8 +1012,18 @@
 					"paints": "Background on hover",
 					"callout": 2
 				},
+				"--nldesign-component-button-primary-action-border-color": {
+					"global": "--color-primary-element-hover",
+					"paint": { "property": "border-color", "selectors": [".button-vue--primary", ".button-vue--vue-primary"], "fallback": "var(--color-primary-element-hover)", "important": true },
+					"label": "Primary button border",
+					"type": "color",
+					"primary": true,
+					"paints": "Border",
+					"callout": 1
+				},
 				"--nldesign-component-button-focus-border-color": {
 					"global": "--color-main-text",
+					"state": ":focus-visible",
 					"label": "Button focus ring",
 					"type": "color",
 					"primary": false,
@@ -1266,6 +1383,92 @@
 				}
 			}
 		},
+		"status-badge": {
+			"tab": "status",
+			"selectors": [".cn-status-badge"],
+			"tokens": {
+				"--nldesign-component-status-badge-info-background-color": {
+					"global": "--color-info-light",
+					"label": "Info pill background",
+					"type": "color",
+					"primary": false,
+					"paints": "The light tint of the info pill",
+					"callout": 3
+				},
+				"--nldesign-component-status-badge-info-color": {
+					"global": "--color-info-text",
+					"label": "Info pill label",
+					"type": "color",
+					"primary": false,
+					"paints": "Its label",
+					"callout": 3
+				},
+				"--nldesign-component-status-badge-success-background-color": {
+					"global": "--color-success-light",
+					"label": "Success pill background",
+					"type": "color",
+					"primary": false,
+					"paints": "The light tint of the success pill",
+					"callout": 3
+				},
+				"--nldesign-component-status-badge-success-color": {
+					"global": "--color-success-text",
+					"label": "Success pill label",
+					"type": "color",
+					"primary": false,
+					"paints": "Its label",
+					"callout": 3
+				},
+				"--nldesign-component-status-badge-warning-background-color": {
+					"global": "--color-warning-light",
+					"label": "Warning pill background",
+					"type": "color",
+					"primary": false,
+					"paints": "The light tint of the warning pill",
+					"callout": 3
+				},
+				"--nldesign-component-status-badge-warning-color": {
+					"global": "--color-warning-text",
+					"label": "Warning pill label",
+					"type": "color",
+					"primary": false,
+					"paints": "Its label",
+					"callout": 3
+				},
+				"--nldesign-component-status-badge-error-background-color": {
+					"global": "--color-error-light",
+					"label": "Error pill background",
+					"type": "color",
+					"primary": false,
+					"paints": "The light tint of the error pill",
+					"callout": 3
+				},
+				"--nldesign-component-status-badge-error-color": {
+					"global": "--color-error-text",
+					"label": "Error pill label",
+					"type": "color",
+					"primary": false,
+					"paints": "Its label",
+					"callout": 3
+				},
+				"--nldesign-component-status-badge-neutral-background-color": {
+					"global": "--color-background-dark",
+					"label": "Neutral pill background",
+					"type": "color",
+					"primary": false,
+					"paints": "The fill of a pill without a status colour",
+					"callout": 3
+				},
+				"--nldesign-component-status-badge-neutral-color": {
+					"global": "--color-main-text",
+					"label": "Neutral pill label",
+					"type": "color",
+					"primary": false,
+					"paints": "Its label",
+					"callout": 3
+				}
+			}
+		},
 		"toast": {
 			"tab": "status",
 			"selectors": [".toastify", "[class^='_toast_']"],
@@ -1415,6 +1618,17 @@
 		"link": {
 			"tab": "typography",
 			"selectors": ["a"],
+			"except": [
+				".button-vue",
+				".button",
+				"[role='button']",
+				".cn-banner-widget__action",
+				".cn-link-button-widget__button",
+				".cn-week-strip__item",
+				".cn-app-tile",
+				".cn-calendar-widget__list-join",
+				".cn-people-widget__initials"
+			],
 			"tokens": {
 				"--nldesign-component-link-color": {
 					"global": "--color-primary",

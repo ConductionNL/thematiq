@@ -1,0 +1,210 @@
+/**
+ * Zuidwaard Installatietechniek Design Tokens
+ *
+ * Zuidwaard Installatietechniek is an installation company (heat pumps, solar panels,
+ * maintenance) in Zuiddrecht, the demo town that does not exist, so a
+ * demonstration never borrows the house style of a real company. It is the
+ * business setup of the workspace-demo. The palette is Conduction's own design
+ * for it, drawn first on identity.conduction.nl/screens (set zuidwaard):
+ * the sun under a roof, warmth in the house.
+ *
+ * #243B6B (navy) is the interactive colour for buttons, links, headings and
+ * focus, #182A4F its hover. #F28C28 (sun orange) is the accent, NOT the
+ * interactive primary and never a button: it is the sun in the sun line, the
+ * count badge (with ink on it) and the "today" marker. Orange as text is
+ * #9A4D00. Urgency is always the red status colour with words, never the
+ * accent alone.
+ *
+ * THE WORKPLACE LOOK. Like zuiddrecht, this set wears the light workplace
+ * layout: a white top bar with dark text, a white app navigation, a grey
+ * workspace (#F5F6F8) and white cards with a hairline border. token-sets.json
+ * turns the workplace layout and the brand stripe on for this set (its
+ * `layout` block), and an administrator can switch either off again.
+ *
+ * Every text pair below reaches WCAG AA (4.5:1), computed, not estimated:
+ * white on #243B6B 10.98, #243B6B on white 10.98 and on the workspace 10.15,
+ * #182A4F on #E8EDF6 12.05, #243B6B on #E8EDF6 9.34, #1B1C1D on #F28C28 6.95,
+ * #9A4D00 on white 6.11, #8A4500 on #FDEEDC 6.29, #1B1C1D on white 17.07,
+ * #5E6168 on white 6.20 and on the workspace 5.74, #B30000 on white 7.20,
+ * #1E6B2A on #E7F3EA 5.77, #7A4F00 on #FFF4DE 6.53, #A30000 on #FCEDEC 7.22.
+ * The field edge #828A95 is 3.49:1 on white, over the 3:1 a control needs.
+ */
+
+:root {
+	/* Primary interactive colour: navy */
+	--nldesign-color-primary: #243B6B;
+	--nldesign-color-primary-text: #ffffff;
+	--nldesign-color-primary-hover: #182A4F;
+	--nldesign-color-primary-light: #E8EDF6;
+	/* The primary-light tint with 7% of the primary mixed in, the step
+	 * zuiddrecht's #DCE6F2 takes from its #EAF0F7. */
+	--nldesign-color-primary-light-hover: #DAE1EF;
+	/* Text on the light primary: the deep navy (12.05:1 on #E8EDF6). */
+	--nldesign-color-primary-light-text: #182A4F;
+
+	/* Zuidwaard palette */
+	--zuidwaard-color-navy: #243B6B;
+	--zuidwaard-color-navy-deep: #182A4F;
+	--zuidwaard-color-navy-light: #E8EDF6;
+	--zuidwaard-color-sun: #F28C28;
+	--zuidwaard-color-sun-text: #9A4D00;
+	--zuidwaard-color-sun-light: #FDEEDC;
+	--zuidwaard-color-ink: #1B1C1D;
+	--zuidwaard-color-muted: #5E6168;
+	--zuidwaard-color-line: #E4E6EA;
+	--zuidwaard-color-surface: #F5F6F8;
+
+	/* Logo image */
+	--nldesign-logo-url: url('../../img/logos/zuidwaard.svg');
+	/* The logo is the mark with the wordmark, 3.51 times as wide as it is
+	 * high. 112px gives it 32px of height in Nextcloud's header. */
+	--nldesign-logo-width: 112px;
+
+	/* Background colours, for hover states and the darker steps. The main
+	 * background is managed by Nextcloud's theming system. */
+	--nldesign-color-background-hover: #F0F1F3;
+	--nldesign-color-background-dark: #EDEFF2;
+	--nldesign-color-background-darker: #D3D8DF;
+	/* Header: white with dark text and a hairline under it (as zuiddrecht) */
+	--nldesign-color-header-background: #ffffff;
+	--nldesign-color-header-text: #1B1C1D;
+	--nldesign-header-border-bottom: 1px solid rgba(138, 146, 158, 0.25);
+	/* Navigation */
+	--nldesign-color-nav-background: #ffffff;
+	/* Text colours: the workplace ink, and #5E6168 for muted text. */
+	--nldesign-color-text: #1B1C1D;
+	--nldesign-color-text-muted: #5E6168;
+	--nldesign-color-text-light: #ffffff;
+	/* Status colours, as on the boards: error red, warning amber, success
+	 * green; info is the primary. */
+	--nldesign-color-error: #B30000;
+	--nldesign-color-error-rgb: 179, 0, 0;
+	--nldesign-color-error-hover: #A30000;
+	--nldesign-color-warning: #7A4F00;
+	--nldesign-color-warning-rgb: 122, 79, 0;
+	--nldesign-color-success: #1E6B2A;
+	--nldesign-color-success-rgb: 30, 107, 42;
+	--nldesign-color-info: #243B6B;
+	--nldesign-color-info-rgb: 36, 59, 107;
+	/* Border colours. The hairline is for cards and dividers; the dark step
+	 * is the field edge the boards draw (3.49:1 on white). */
+	--nldesign-color-border: #E4E6EA;
+	--nldesign-color-border-dark: #828A95;
+	/* Focus colour */
+	--nldesign-color-focus: rgba(36, 59, 107, 0.5);
+	--nldesign-color-focus-rgb: 36, 59, 107;
+	/* Link colours (navy, not the accent) */
+	--nldesign-color-link: #243B6B;
+	--nldesign-color-link-hover: #182A4F;
+	/* Button colours (navy) */
+	--nldesign-color-button-primary-background: #243B6B;
+	--nldesign-color-button-primary-text: #ffffff;
+	--nldesign-color-button-primary-border: #243B6B;
+	--nldesign-color-button-primary-hover: #182A4F;
+	/* Typography: Source Sans 3 in 400, 600 and 700, bundled by thematiq.
+	 * One face for headings and text; headings in navy on the boards. */
+	--nldesign-font-family: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+	/* Border radius: NEXTCLOUD'S SCALE, NOT THE BOARDS'. The workplace keeps
+	 * 8px controls and 12px containers, for the reason zuiddrecht.css and
+	 * cunningham.css give: a tighter brand radius would reshape the Nextcloud
+	 * chrome. The boards' 6px buttons and 8px cards are the portal's
+	 * (--nldesign-website-border-radius below). */
+	--nldesign-border-radius: 8px;
+	--nldesign-border-radius-small: 4px;
+	--nldesign-border-radius-large: 12px;
+	--nldesign-border-radius-rounded: 28px;
+	--nldesign-border-radius-pill: 100px;
+	/* The selected navigation entry: the navy wash Nextcloud 34 and later
+	 * draw from the primary (16% on white) with the deep navy label on it. */
+	--nldesign-component-navigation-active-background-color: #243B6B;
+	--nldesign-component-navigation-active-color: #182A4F;
+	/* With the set's rail (board zuidwaard/Sidebar): the entry on the light
+	 * tint with a 3px navy rail, corners 6px like every row, the label in
+	 * 600. The deep navy on the light tint is 12.05:1. */
+	--thematiq-navigation-rail-width: 3px;
+	--thematiq-navigation-rail-radius: 6px;
+	--thematiq-navigation-rail-weight: 600;
+	/* The count badge in the navigation: the sun with ink on it (6.95:1). */
+	--nldesign-component-navigation-badge-background-color: #F28C28;
+	--nldesign-component-navigation-badge-color: #1B1C1D;
+	/* The workspace: a grey surface that white cards sit on, with a very
+	 * light shadow (4% ink). */
+	--nldesign-component-content-surface-background-color: #F5F6F8;
+	--nldesign-component-content-card-shadow-color: rgba(27, 28, 29, 0.04);
+	/* Status pills, as the boards draw them: info is the navy tint with the
+	 * deep navy (12.05:1), success 5.77:1, warning 6.53:1, error 7.22:1. */
+	--nldesign-component-status-badge-info-background-color: #E8EDF6;
+	--nldesign-component-status-badge-info-color: #182A4F;
+	--nldesign-component-status-badge-success-background-color: #E7F3EA;
+	--nldesign-component-status-badge-success-color: #1E6B2A;
+	--nldesign-component-status-badge-warning-background-color: #FFF4DE;
+	--nldesign-component-status-badge-warning-color: #7A4F00;
+	--nldesign-component-status-badge-error-background-color: #FCEDEC;
+	--nldesign-component-status-badge-error-color: #A30000;
+	/* A pill without a status colour: the grey tint and pill text (9.19:1). */
+	--nldesign-component-status-badge-neutral-background-color: #F0F1F3;
+	--nldesign-component-status-badge-neutral-color: #3D4047;
+	/* The NL Design System hue tints a status colour is painted on (status
+	 * pills and board columns): blue is the navy tint, orange the sun's light
+	 * tint, "wacht op klant" on the boards. A badge's text is its hue mixed
+	 * into the ink and reaches AA on each tint: blue 12.05, purple 9.03,
+	 * green 6.41, orange 6.29, red 7.23, teal 8.83, grey 7.36. */
+	--nl-color-blue-light: #E8EDF6;
+	--nl-color-purple-light: #E8E6F6;
+	--nl-color-green-light: #E7F3EA;
+	--nl-color-orange-light: #FDEEDC;
+	--nl-color-red-light: #FCEDEC;
+	--nl-color-teal-light: #E3F1F3;
+	--nl-color-grey-light: #F0F1F3;
+	/* The text a status pill sets on its tint. On its tint: blue 12.05,
+	 * purple 7.12, green 5.77, orange 6.29, red 7.22, teal 6.38, grey 9.19. */
+	--nl-color-blue-text: #182A4F;
+	--nl-color-purple-text: #4A3F8F;
+	--nl-color-green-text: #1E6B2A;
+	--nl-color-orange-text: #8A4500;
+	--nl-color-red-text: #A30000;
+	--nl-color-teal-text: #1D5E66;
+	--nl-color-grey-text: #3D4047;
+	/* The login watermark: the emblem in grey, large and faint, in the bottom
+	 * corner of the login page while the workplace layout is light. */
+	--nldesign-login-watermark-image: url('../../img/logos/zuidwaard-emblem-grey.svg');
+	--nldesign-login-watermark-opacity: 0.08;
+	/* The motif, "de zonlijn": one 6px line, a quarter sun orange and three
+	 * quarters navy, along the top edge of the bar (brand_stripe_edge: top)
+	 * and the login card. For the component library, which draws flat bands:
+	 * orange, navy, navy in the ratio 1 : 2 : 1. */
+	--nldesign-brand-stripe-color-1: #F28C28;
+	--nldesign-brand-stripe-color-2: #243B6B;
+	--nldesign-brand-stripe-color-3: #243B6B;
+	--nldesign-brand-stripe-ratio-1: 1;
+	--nldesign-brand-stripe-ratio-2: 2;
+	--nldesign-brand-stripe-ratio-3: 1;
+	--nldesign-brand-stripe-height: 6px;
+	--nldesign-brand-stripe-image: linear-gradient(to right, #F28C28 0 25%, #243B6B 25%);
+	--nldesign-brand-stripe-image-inverse: linear-gradient(to right, #F28C28 0 25%, #182A4F 25%);
+	/* THE WEBSITE (openspec/changes/brand-motif-on-portals). Read only by
+	 * css/public-bridge.css, which a portal links (Mijn Zuidwaard) and an
+	 * instance page never does.
+	 * The accent (sun orange): the count badges, the "today" card and the
+	 * line over a highlighted card. Never a button or a link colour. */
+	--nldesign-color-accent: #F28C28;
+	--nldesign-color-accent-light: #FDEEDC;
+	--nldesign-color-accent-text: #9A4D00;
+	/* The website's type, as the boards draw it: a 44px page title, 16px
+	 * text and an 18px lead. */
+	--nldesign-website-heading-1-font-size: 44px;
+	--nldesign-website-page-title-size: 2.75rem;
+	--nldesign-website-content-font-size: 16px;
+	--nldesign-website-lead-font-size: 18px;
+	/* The website's own corners: 6px for buttons and fields, 8px for cards. */
+	--nldesign-website-border-radius: 6px;
+	--nldesign-website-border-radius-large: 8px;
+	/* A notice and a melding have a hairline, as on the boards. */
+	--nldesign-website-notice-border-width: 1px;
+	--nldesign-website-alert-info-border-width: 1px;
+	/* The notice strip over a page ("Vandaag: inbedrijfstelling"): the sun's
+	 * light tint with its text, as PtOverview draws it (6.29:1). */
+	--nldesign-website-attention-background-color: #FDEEDC;
+	--nldesign-website-attention-border-color: #F6C89A;
+	--nldesign-website-attention-color: #8A4500;
+}

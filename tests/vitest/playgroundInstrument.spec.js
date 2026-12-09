@@ -13,7 +13,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/component-playground/specs/component-playground/spec.md
+ * @spec openspec/specs/component-playground/spec.md
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -51,6 +51,9 @@ const REGISTRY = registryFor(['note-cards', 'header-bar', 'sidebar', 'avatar'])
 
 const INFO_RGB = '--nldesign-component-notecard-info-color-rgb'
 
+/** Every URL the page fetched, in order. */
+let requests = []
+
 /** Flush pending promise chains across a few macrotask boundaries. */
 async function flush(rounds = 10) {
 	for (let i = 0; i < rounds; i++) {
@@ -63,13 +66,27 @@ async function flush(rounds = 10) {
  * instrument onto it.
  *
  * @param {number} version The Nextcloud major this instance runs.
+ * @param {object} [options] Fixture options.
+ * @param {object} [options.state] Extra initial-state keys.
+ * @param {object} [options.overrides] The saved overrides the server answers with.
+ * @param {object} [options.internal] The component variables the server answers with.
  */
-async function boot(version) {
+async function boot(
+	version,
+	{
+		state: extra = {},
+		overrides = {},
+		internal = {},
+		registry = REGISTRY,
+		primaryDrives = null,
+	} = {},
+) {
 	const state = {
 		tokenSets: [],
 		currentTokenSet: 'rijkshuisstijl',
 		playgroundInventory: inventory,
 		playgroundVersion: version,
+		...extra,
 	}
 	global.OCP = {
 		InitialState: {
@@ -95,20 +112,25 @@ async function boot(version) {
 		Notification: { showTemporary: vi.fn() },
 		dialogs: { confirm: vi.fn() },
 	}
-	global.fetch = vi.fn((url) =>
-		Promise.resolve({
+	requests = []
+	global.fetch = vi.fn((url) => {
+		requests.push(url)
+		return Promise.resolve({
 			ok: true,
 			status: 200,
 			json: () =>
 				Promise.resolve(
-					url.indexOf('/settings/overrides?') !== -1
-						? { overrides: {}, registry: REGISTRY, tabs: {} }
-						: {},
+					url.indexOf('/settings/overrides') !== -1
+						? { overrides, registry, tabs: {}, internal }
+						: url.indexOf('/settings/primary-drives-components') !== -1
+							? { status: 'ok' }
+							: {},
 				),
-		}),
-	)
+		})
+	})
 
 	document.body.innerHTML = `
+		${primaryDrives === null ? '' : `<input type="checkbox" id="nldesign-primary-drives-components"${primaryDrives ? ' checked' : ''}>`}
 		<div class="nldesign-preview" id="nldesign-preview">
 			<div class="nldesign-preview-head"><h3>Preview</h3></div>
 			<div class="nldesign-preview-stage" data-view="app">
@@ -178,7 +200,9 @@ function type(input, value) {
 	input.dispatchEvent(new window.Event('input', { bubbles: true }))
 }
 
-describe('the component instrument in the browser', () => {
+// Every test boots admin.js and playground.js afresh, which outruns the 5 s
+// default when the whole suite runs in parallel.
+describe('the component instrument in the browser', { timeout: 20000 }, () => {
 	beforeEach(() => {
 		if (typeof global.requestAnimationFrame !== 'function') {
 			global.requestAnimationFrame = (cb) => setTimeout(cb, 0)
@@ -191,6 +215,52 @@ describe('the component instrument in the browser', () => {
 		vi.restoreAllMocks()
 	})
 
+	// Live check 2026-10-09 (component-scoped-tokens 8.8): with Primary button
+	// open, switching "Let the primary colour drive every component" left the
+	// rows on screen editable, because the lock refresh asked the clones, which
+	// carry no `data-token-row`, for a token name and unlocked them.
+	it('locks and unlocks the open component rows when the primary setting is switched', async () => {
+		const registry = {
+			...registryFor(['primary-button']),
+		}
+		Object.keys(registry).forEach((name) => {
+			registry[name].primary = /primary-action/.test(name)
+		})
+		await boot(35, { registry, primaryDrives: false })
+
+		openTab('status')
+		openComponent('Primary button')
+		const background = () =>
+			document.querySelector(
+				'.nldesign-pg-panel .nldesign-pg-row input[data-token="--nldesign-component-button-primary-action-background-color"]',
+			)
+		const corner = () =>
+			document.querySelector(
+				'.nldesign-pg-panel .nldesign-pg-row input[data-token="--nldesign-component-button-border-radius"]',
+			)
+		expect(background().disabled).toBe(false)
+
+		const box = document.getElementById('nldesign-primary-drives-components')
+		box.checked = true
+		box.dispatchEvent(new window.Event('change', { bubbles: true }))
+		await flush()
+
+		expect(background().disabled).toBe(true)
+		expect(
+			background()
+				.closest('.nldesign-token-row')
+				.classList.contains('nldesign-token-row--locked'),
+		).toBe(true)
+		// The corner is not the primary's to drive.
+		expect(corner().disabled).toBe(false)
+
+		box.checked = false
+		box.dispatchEvent(new window.Event('change', { bubbles: true }))
+		await flush()
+
+		expect(background().disabled).toBe(false)
+	})
+
 	it('marks the preview with the open tab, so the full view shows that tab', async () => {
 		await boot(35)
 
@@ -199,6 +269,55 @@ describe('the component instrument in the browser', () => {
 		expect(
 			document.getElementById('nldesign-preview').getAttribute('data-pg-tab'),
 		).toBe('status')
+	})
+
+	it('hides the component variables while a component is open, and offers the ones that reach it', async () => {
+		await boot(35, {
+			internal: {
+				'--nldesign-nc-sidebar-gap': {
+					variable: '--app-sidebar-gap',
+					group: 'components',
+					type: 'text',
+					mode: 'selectors',
+					selectors: ['.app-sidebar[data-v-1a2b3c4d]:hover'],
+					stock: '8px',
+				},
+				'--nldesign-nc-picker-gap': {
+					variable: '--mx-gap',
+					group: 'date-picker',
+					type: 'text',
+					mode: 'selectors',
+					selectors: ['.mx-datepicker'],
+					stock: '4px',
+				},
+				'--nldesign-nc-everywhere': {
+					variable: '--everywhere',
+					group: 'other',
+					type: 'text',
+					mode: 'selectors',
+					selectors: ['body'],
+					stock: '0',
+				},
+			},
+		})
+		const editor = document.querySelector('.nldesign-token-editor')
+
+		openTab('content')
+		openComponent('Sidebar')
+
+		expect(editor.classList.contains('nldesign-pg-in-component')).toBe(true)
+		const toggle = document.querySelector(
+			'.nldesign-pg-advanced .nldesign-token-group-toggle',
+		)
+		expect(toggle.textContent).toBe('Advanced (1)')
+		toggle.click()
+		expect(toggle.getAttribute('aria-expanded')).toBe('true')
+		expect(panelTokens()).toContain('--nldesign-nc-sidebar-gap')
+		expect(panelTokens()).not.toContain('--nldesign-nc-picker-gap')
+		expect(panelTokens()).not.toContain('--nldesign-nc-everywhere')
+
+		openComponent('Full view')
+		expect(editor.classList.contains('nldesign-pg-in-component')).toBe(false)
 	})
 
 	it('keeps links in the app mock and on the stage from navigating', async () => {
@@ -332,5 +451,114 @@ describe('the component instrument in the browser', () => {
 		expect(remarks()).toContain(
 			'The preview keeps the styles of Nextcloud 35, the version this instance runs.',
 		)
+	})
+
+	describe('export as token set', () => {
+		/**
+		 * Click the export button and read back the file it offered.
+		 *
+		 * @return {Promise<{name: string, css: string}>} The download.
+		 */
+		async function exportFile() {
+			let blob = null
+			let name = ''
+			URL.createObjectURL = vi.fn((file) => {
+				blob = file
+				return 'blob:export'
+			})
+			URL.revokeObjectURL = vi.fn()
+			vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(
+				function () {
+					name = this.download
+				},
+			)
+
+			document.getElementById('nldesign-pg-export-btn').click()
+			await flush()
+
+			return { name, css: blob === null ? '' : await blob.text() }
+		}
+
+		it('writes what the set declares, not the nldesign defaults drawn under it', async () => {
+			await boot(35, {
+				state: {
+					playgroundSet: 'custom-house',
+					// What the instrument draws with: the set on top of every
+					// nldesign default, spacing included.
+					playgroundTokens: {
+						'--nldesign-color-primary': '#123456',
+						'--nldesign-space-block-md': '24px',
+						'--nldesign-component-button-padding-inline': '32px',
+					},
+					playgroundExportTokens: {
+						'--nldesign-color-primary': '#123456',
+					},
+					playgroundTokenSources: {
+						'--color-primary': '--nldesign-color-primary',
+					},
+				},
+				overrides: { '--color-primary': '#a90061' },
+			})
+
+			const file = await exportFile()
+
+			expect(file.name).toBe('custom-house.css')
+			expect(file.css).toContain('--nldesign-color-primary: #a90061;')
+			expect(file.css).not.toContain('--nldesign-space-block-md')
+			expect(file.css).not.toContain(
+				'--nldesign-component-button-padding-inline',
+			)
+		})
+
+		it('reads the overrides saved for the set it exports', async () => {
+			await boot(35, { state: { playgroundSet: 'custom-house' } })
+
+			await exportFile()
+
+			expect(requests).toContain(
+				'/apps/thematiq/settings/overrides?tokenSet=custom-house',
+			)
+		})
+
+		it('marks the file with the design system the set is worn on', async () => {
+			await boot(35, { state: { playgroundSet: 'custom-house' } })
+			document.body.insertAdjacentHTML(
+				'beforeend',
+				'<select id="nldesign-token-set-select">'
+					+ '<option value="rijkshuisstijl"></option>'
+					+ '<option value="custom-house" data-design-system="none"></option>'
+					+ '</select>',
+			)
+
+			const file = await exportFile()
+
+			expect(file.css).toContain(
+				'/* thematiq-token-set: design-system=none */',
+			)
+		})
+
+		it('marks a listed set without a design system as nldesign, and claims nothing for an unlisted one', async () => {
+			await boot(35, { state: { playgroundSet: 'custom-house' } })
+			document.body.insertAdjacentHTML(
+				'beforeend',
+				'<select id="nldesign-token-set-select"><option value="custom-house"></option></select>',
+			)
+			expect((await exportFile()).css).toContain(
+				'/* thematiq-token-set: design-system=nldesign */',
+			)
+
+			document.getElementById('nldesign-token-set-select').innerHTML =
+				'<option value="other"></option>'
+			expect((await exportFile()).css).not.toContain('thematiq-token-set')
+		})
+
+		it('asks for the active set when the page names none', async () => {
+			await boot(35)
+
+			const file = await exportFile()
+
+			expect(requests).toContain('/apps/thematiq/settings/overrides')
+			expect(file.name).toBe('token-set.css')
+		})
 	})
 })

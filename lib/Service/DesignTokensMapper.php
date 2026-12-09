@@ -42,45 +42,24 @@ namespace OCA\Thematiq\Service;
  * dimension, fontFamily, fontWeight, composite typography, shadow, …) plus $extensions/$deprecated
  * handling. The complexity is essential to the spec surface, not accidental; the transitive alias
  * resolution — the one genuinely separable concern — already lives in DesignTokensAliasResolver.
+ * @SuppressWarnings(PHPMD.TooManyMethods) - see the ExcessiveClassComplexity rationale above: the
+ * methods are the per-type and per-step pieces of that one contract, each small and private.
  */
 class DesignTokensMapper {
 
 	/**
-	 * Color spaces accepted for the v2025.10 object color form.
+	 * The thematiq extension key a token carries its CSS name under.
 	 *
-	 * Every other `colorSpace` value (display-p3, oklch, lab, …) is reported
-	 * as `unsupported-color-space` — we only know how to serialize sRGB-family
-	 * values to a hex literal.
-	 *
-	 * @var string[]
+	 * @var string
 	 */
-	private const SRGB_COLOR_SPACES = ['srgb', 'srgb-linear'];
+	private const EXTENSION = 'nl.conduction.thematiq';
 
 	/**
-	 * The v2025.10 `fontWeight` keyword => numeric CSS value table.
+	 * The OpenProject plugin's extension key, where it keeps a colour's original text too.
 	 *
-	 * @var array<string, int>
+	 * @var string
 	 */
-	private const FONT_WEIGHT_KEYWORDS = [
-		'thin' => 100,
-		'hairline' => 100,
-		'extra-light' => 200,
-		'ultra-light' => 200,
-		'light' => 300,
-		'normal' => 400,
-		'regular' => 400,
-		'book' => 400,
-		'medium' => 500,
-		'semi-bold' => 600,
-		'demi-bold' => 600,
-		'bold' => 700,
-		'extra-bold' => 800,
-		'ultra-bold' => 800,
-		'black' => 900,
-		'heavy' => 900,
-		'extra-black' => 950,
-		'ultra-black' => 950,
-	];
+	private const PLUGIN_EXTENSION = 'nl.conduction.openproject-thematiq';
 
 	/**
 	 * Composite `typography` sub-property => `--nldesign-*` target.
@@ -111,6 +90,10 @@ class DesignTokensMapper {
 		'color.primary-light' => '--nldesign-color-primary-light',
 		'color.primary' => '--nldesign-color-primary',
 		'brand.primary' => '--nldesign-color-primary',
+		'color.action-text' => '--nldesign-color-action-text',
+		'color.on-action' => '--nldesign-color-action-text',
+		'color.action-hover' => '--nldesign-color-action-hover',
+		'color.action' => '--nldesign-color-action',
 		'color.background' => '--nldesign-color-background',
 		'color.text' => '--nldesign-color-text',
 		'fontfamily.base' => '--nldesign-font-family',
@@ -127,20 +110,52 @@ class DesignTokensMapper {
 	private DesignTokensAliasResolver $aliasResolver;
 
 	/**
+	 * The colour value serializer.
+	 *
+	 * @var DtcgColourSerializer
+	 */
+	private DtcgColourSerializer $colours;
+
+	/**
+	 * The serializer of every other single-target value.
+	 *
+	 * @var DtcgValueSerializer
+	 */
+	private DtcgValueSerializer $values;
+
+	/**
+	 * The colours of the current map() that were changed to fit sRGB.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	private array $adapted = [];
+
+	/**
+	 * The CSS name the leaf being mapped carries in the thematiq extension, if any.
+	 *
+	 * @var string|null
+	 */
+	private ?string $extensionTarget = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param DesignTokensAliasResolver|null $aliasResolver The alias resolver
 	 *                                                      (defaults to a fresh instance — it is stateless and dependency-free,
 	 *                                                      so DI is optional; tests may still substitute their own).
+	 * @param ColorSpaceConverter|null $colorSpaces The colour space maths (stateless, so optional as well).
 	 */
-	public function __construct(?DesignTokensAliasResolver $aliasResolver = null) {
+	public function __construct(?DesignTokensAliasResolver $aliasResolver = null, ?ColorSpaceConverter $colorSpaces = null) {
 		$this->aliasResolver = ($aliasResolver ?? new DesignTokensAliasResolver());
+		$this->colours = new DtcgColourSerializer(colorSpaces: ($colorSpaces ?? new ColorSpaceConverter()));
+		$this->values = new DtcgValueSerializer(colours: $this->colours);
 	}//end __construct()
 
 	/**
 	 * Map a parsed DTCG document onto nldesign declarations.
 	 *
 	 * @param array<string, mixed> $document The decoded DTCG JSON document.
+	 * @param array<int, string> $referenceOnlyPaths Dotted paths that resolve aliases but are not emitted.
 	 *
 	 * @return array{
 	 *     declarations: array<string, string>,
@@ -148,41 +163,57 @@ class DesignTokensMapper {
 	 *     skipped: array<int, array{path: string, reason: string, detail?: string}>,
 	 *     errors: array<int, array{path: string, reason: string, detail?: string}>,
 	 *     warnings: array<int, array{path: string, message: string|null}>,
-	 *     packageVersion: string|null
+	 *     packageVersion: string|null,
+	 *     adapted: array<int, array<string, mixed>>,
+	 *     thematiqExport: bool
 	 * } The mapped declarations plus structured import accounting.
 	 *
 	 * @spec openspec/specs/custom-token-sets/spec.md
 	 */
-	public function map(array $document): array {
-		$leaves = [];
-		$this->collectLeaves(node: $document, prefix: '', inheritedType: null, leaves: $leaves);
+	public function map(array $document, array $referenceOnlyPaths = []): array {
+		$this->adapted = [];
+		$mapping = $this->mappedLeaves(document: $document, referenceOnlyPaths: $referenceOnlyPaths);
 
-		$declarations = [];
-		$skipped = [];
-		$errors = [];
-		$warnings = [];
-
-		foreach ($leaves as $path => $leaf) {
-			$this->processLeaf(
-				path: $path,
-				leaf: $leaf,
-				leaves: $leaves,
-				declarations: $declarations,
-				skipped: $skipped,
-				errors: $errors,
-				warnings: $warnings
-			);
-		}
+		// The root cssOnly map: values DTCG has no type for, written by thematiq's own export.
+		// Tokens win over it; every entry passes the validator downstream like any declaration.
+		$declarations = $mapping->declarations + $this->cssOnly(document: $document);
 
 		return [
 			'declarations' => $declarations,
+			'adapted' => $this->adapted,
+			// A document thematiq itself exported: the converter keeps every name as it is.
+			'thematiqExport' => is_string($document['$extensions'][self::EXTENSION]['setId'] ?? null),
 			'imported' => count($declarations),
-			'skipped' => $skipped,
-			'errors' => $errors,
-			'warnings' => $warnings,
+			'skipped' => $mapping->skipped,
+			'errors' => $mapping->errors,
+			'warnings' => $mapping->warnings,
 			'packageVersion' => $this->extractPackageVersion(document: $document),
 		];
 	}//end map()
+
+	/**
+	 * Flatten the document and map every leaf that is not reference-only.
+	 *
+	 * @param array<string, mixed> $document The decoded DTCG JSON document.
+	 * @param array<int, string> $referenceOnlyPaths Dotted paths that resolve aliases but are not emitted.
+	 *
+	 * @return DesignTokensMapping The outcome.
+	 */
+	private function mappedLeaves(array $document, array $referenceOnlyPaths): DesignTokensMapping {
+		$leaves = $this->collectLeaves(node: $document, scope: new LeafScope(prefix: '', inheritedType: null));
+		$referenceOnly = array_flip($referenceOnlyPaths);
+		$run = new LeafMappingRun(leaves: $leaves, mapping: new DesignTokensMapping(), referenceOnly: $referenceOnly);
+
+		foreach (array_keys($leaves) as $path) {
+			// A reference-only leaf (a Tokens Studio `source` set) stays in the alias table
+			// above and is never assigned to a target.
+			if (isset($referenceOnly[$path]) === false) {
+				$this->processLeaf(path: $path, run: $run);
+			}
+		}
+
+		return $run->mapping;
+	}//end mappedLeaves()
 
 	/**
 	 * Recursively flatten a DTCG node into dotted-path => leaf-data entries.
@@ -199,58 +230,92 @@ class DesignTokensMapper {
 	 * inheritance rule.
 	 *
 	 * @param mixed $node The current node (array or scalar).
-	 * @param string $prefix The accumulated dotted path.
-	 * @param string|null $inheritedType The nearest ancestor's declared `$type`, if any.
-	 * @param array<string, array<string, mixed>> $leaves Collected path => {value, type, deprecated} (by reference).
+	 * @param LeafScope $scope The accumulated dotted path and the nearest ancestor's declared `$type`, if any.
 	 *
-	 * @return void
+	 * @return array<string, array<string, mixed>> Collected path => {value, type, deprecated}.
 	 *
 	 * @spec openspec/specs/custom-token-sets/spec.md
 	 */
-	private function collectLeaves($node, string $prefix, ?string $inheritedType, array &$leaves): void {
+	private function collectLeaves(mixed $node, LeafScope $scope): array {
 		if (is_array($node) === false) {
-			return;
+			return [];
 		}
 
-		$ownType = null;
-		if (isset($node['$type']) === true && is_string($node['$type']) === true) {
-			$ownType = $node['$type'];
-		}
+		$ownType = $this->stringMember(map: $node, key: '$type');
 
 		if (array_key_exists('$value', $node) === true) {
-			$leaves[$prefix] = $this->buildLeafEntry(node: $node, ownType: $ownType, inheritedType: $inheritedType);
-
-			return;
+			return [$scope->prefix => $this->buildLeafEntry(node: $node, type: ($ownType ?? $scope->inheritedType))];
 		}
 
-		$effectiveInherited = ($ownType ?? $inheritedType);
+		$effectiveInherited = ($ownType ?? $scope->inheritedType);
 
-		foreach ($node as $key => $child) {
-			if (is_string($key) === true && str_starts_with($key, '$') === true) {
-				continue;
-			}
-
-			$path = $prefix . '.' . $key;
-			if ($prefix === '') {
-				$path = (string)$key;
-			}
-
-			$this->collectLeaves(node: $child, prefix: $path, inheritedType: $effectiveInherited, leaves: $leaves);
+		$leaves = [];
+		foreach ($this->groupChildren(node: $node) as $key => $child) {
+			$childScope = new LeafScope(prefix: $this->childPath(prefix: $scope->prefix, key: $key), inheritedType: $effectiveInherited);
+			$leaves = array_replace($leaves, $this->collectLeaves(node: $child, scope: $childScope));
 		}
+
+		return $leaves;
 	}//end collectLeaves()
+
+	/**
+	 * A group's children, without its `$` metadata keys.
+	 *
+	 * @param array<mixed> $node The group.
+	 *
+	 * @return array<mixed> The children, keyed as in the group.
+	 */
+	private function groupChildren(array $node): array {
+		return array_filter(
+			$node,
+			static fn ($key): bool => is_string($key) === false || str_starts_with($key, '$') === false,
+			ARRAY_FILTER_USE_KEY
+		);
+	}//end groupChildren()
+
+	/**
+	 * The dotted path of a group's child.
+	 *
+	 * @param string $prefix The group's path, empty at the document root.
+	 * @param int|string $key The child's key.
+	 *
+	 * @return string The child's path.
+	 */
+	private function childPath(string $prefix, int|string $key): string {
+		if ($prefix === '') {
+			return (string)$key;
+		}
+
+		return $prefix . '.' . $key;
+	}//end childPath()
+
+	/**
+	 * A member of a map when it is a string.
+	 *
+	 * @param array<mixed> $map The map.
+	 * @param string $key The member's key.
+	 *
+	 * @return string|null The member, or null when it is absent or not a string.
+	 */
+	private function stringMember(array $map, string $key): ?string {
+		if (isset($map[$key]) === true && is_string($map[$key]) === true) {
+			return $map[$key];
+		}
+
+		return null;
+	}//end stringMember()
 
 	/**
 	 * Build a single leaf-table entry from a `$value`-bearing DTCG node.
 	 *
 	 * @param array<string, mixed> $node The `$value`-bearing node.
-	 * @param string|null $ownType The node's own declared `$type`, if any.
-	 * @param string|null $inheritedType The nearest ancestor's declared `$type`, if any.
+	 * @param string|null $type The node's own declared `$type`, else the nearest ancestor's, if any.
 	 *
-	 * @return array{value: mixed, type: string|null, deprecated: mixed} The leaf entry.
+	 * @return array{value: mixed, type: string|null, deprecated: mixed, cssVariable: string|null, css: mixed} The leaf entry.
 	 *
 	 * @spec openspec/specs/custom-token-sets/spec.md
 	 */
-	private function buildLeafEntry(array $node, ?string $ownType, ?string $inheritedType): array {
+	private function buildLeafEntry(array $node, ?string $type): array {
 		$deprecated = null;
 		if (array_key_exists('$deprecated', $node) === true) {
 			$deprecated = $node['$deprecated'];
@@ -258,10 +323,48 @@ class DesignTokensMapper {
 
 		return [
 			'value' => $node['$value'],
-			'type' => ($ownType ?? $inheritedType),
+			'type' => $type,
 			'deprecated' => $deprecated,
+			'cssVariable' => $this->extensionName(value: ($node['$extensions'][self::EXTENSION]['cssVariable'] ?? null)),
+			'css' => ($node['$extensions'][self::EXTENSION]['css'] ?? $node['$extensions'][self::PLUGIN_EXTENSION]['css'] ?? null),
 		];
 	}//end buildLeafEntry()
+
+	/**
+	 * A custom property name from the thematiq extension, or null when it is not one.
+	 *
+	 * @param mixed $value The extension member.
+	 *
+	 * @return string|null
+	 */
+	private function extensionName(mixed $value): ?string {
+		if (is_string($value) === false || preg_match('/^--[a-z0-9]+(-[a-z0-9]+)*$/', $value) !== 1) {
+			return null;
+		}
+
+		return $value;
+	}//end extensionName()
+
+	/**
+	 * The root `$extensions["nl.conduction.thematiq"].cssOnly` map, names checked, values as strings.
+	 *
+	 * @param array<string, mixed> $document The document.
+	 *
+	 * @return array<string, string>
+	 *
+	 * @spec openspec/specs/custom-token-sets/spec.md#requirement-w3c-design-tokens-json-import
+	 */
+	private function cssOnly(array $document): array {
+		$map = (array)($document['$extensions'][self::EXTENSION]['cssOnly'] ?? []);
+		$out = [];
+		foreach ($map as $name => $value) {
+			if ($this->extensionName(value: (string)$name) !== null && is_scalar($value) === true) {
+				$out[(string)$name] = trim((string)$value);
+			}
+		}
+
+		return $out;
+	}//end cssOnly()
 
 	/**
 	 * Process a single flattened leaf: resolve aliases, resolve the type,
@@ -270,207 +373,236 @@ class DesignTokensMapper {
 	 * entry for that leaf — it never aborts the loop.
 	 *
 	 * @param string $path The leaf's dotted path.
-	 * @param array<string, mixed> $leaf The leaf data ({value, type, deprecated}).
-	 * @param array<string, array<string, mixed>> $leaves The full leaf table (for alias resolution).
-	 * @param array<string, string> $declarations Accumulated declarations (by reference).
-	 * @param array<int, array<string, string>> $skipped Accumulated skips (by reference).
-	 * @param array<int, array<string, string>> $errors Accumulated errors (by reference).
-	 * @param array<int, array<string, mixed>> $warnings Accumulated warnings (by reference).
+	 * @param LeafMappingRun $run The full leaf table (for alias resolution) and the outcome of the run so far.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/custom-token-sets/spec.md
 	 */
-	private function processLeaf(
-		string $path,
-		array $leaf,
-		array $leaves,
-		array &$declarations,
-		array &$skipped,
-		array &$errors,
-		array &$warnings,
-	): void {
-		$rawValue = $leaf['value'];
-		$ownType = $leaf['type'];
-		$deprecated = $leaf['deprecated'];
+	private function processLeaf(string $path, LeafMappingRun $run): void {
+		$leaf = $run->leaves[$path];
+		$this->extensionTarget = ($leaf['cssVariable'] ?? null);
 
-		$value = $rawValue;
-		$type = $ownType;
+		$resolved = $this->resolvedLeaf(path: $path, run: $run);
+		if ($resolved === null) {
+			return;
+		}
 
-		if (is_string($rawValue) === true && $this->aliasResolver->isAlias(value: $rawValue) === true) {
-			$resolved = $this->aliasResolver->resolve(startPath: $path, leaves: $leaves);
-			if ($resolved['ok'] !== true) {
-				$errors[] = [
-					'path' => $path,
-					'reason' => $resolved['reason'],
-					'detail' => ($resolved['detail'] ?? ''),
-				];
-
-				return;
-			}
-
-			$value = $resolved['value'];
-			// Own declared/inherited type wins; otherwise defer to the
-			// terminal alias target's resolved type (a semantic-layer alias
-			// commonly declares no $type of its own, relying on its target).
-			$type = ($ownType ?? $resolved['type']);
-		}//end if
-
-		if ($type === null) {
-			$errors[] = ['path' => $path, 'reason' => 'missing-type'];
+		if ($resolved['type'] === null) {
+			$run->mapping->errors[] = ['path' => $path, 'reason' => 'missing-type'];
 
 			return;
 		}
 
-		$this->dispatchByType(
-			type: $type,
-			path: $path,
-			value: $value,
-			deprecated: $deprecated,
-			declarations: $declarations,
-			skipped: $skipped,
-			errors: $errors,
-			warnings: $warnings
-		);
+		$token = new MappedToken(ref: new DesignTokenRef(path: $path, deprecated: $leaf['deprecated']), mapping: $run->mapping);
+		$value = $this->colours->originalText(leaf: $leaf, value: $resolved['value'], type: $resolved['type']);
+		$reference = $this->referenceTarget(path: $path, run: $run);
+		if ($reference !== null && $resolved['type'] !== 'typography') {
+			$this->assignReference(token: $token, typed: new TypedValue(type: $resolved['type'], value: $value), reference: $reference);
+
+			return;
+		}
+
+		$this->dispatchByType(token: $token, typed: new TypedValue(type: $resolved['type'], value: $value));
 	}//end processLeaf()
+
+	/**
+	 * The `--nldesign-*` token an alias leaf keeps referring to: the target of
+	 * its own alias, when that target is emitted by this import and maps onto a
+	 * `--nldesign-*` token other than the leaf's own. Null keeps the resolved value.
+	 *
+	 * @param string $path The leaf's dotted path.
+	 * @param LeafMappingRun $run The leaf table and the reference-only paths.
+	 *
+	 * @return string|null The referred token.
+	 *
+	 * @spec openspec/specs/token-editor-ui/spec.md#scenario-an-imported-alias-stays-a-reference
+	 */
+	private function referenceTarget(string $path, LeafMappingRun $run): ?string {
+		$value = $run->leaves[$path]['value'];
+		if (is_string($value) === false || preg_match('/^\{(.+)\}$/', trim($value), $matches) !== 1) {
+			return null;
+		}
+
+		$targetPath = trim($matches[1]);
+		if (isset($run->leaves[$targetPath]) === false || isset($run->referenceOnly[$targetPath]) === true) {
+			return null;
+		}
+
+		$target = $run->leaves[$targetPath]['cssVariable'] ?? $this->resolveTarget(path: $targetPath);
+		$own = ($this->extensionTarget ?? $this->resolveTarget(path: $path));
+		if ($target === null || $target === $own || str_starts_with($target, '--nldesign-') === false) {
+			return null;
+		}
+
+		return $target;
+	}//end referenceTarget()
+
+	/**
+	 * Declare an alias as a reference to its target, once its resolved value
+	 * has passed its type, so a value the import would refuse is still refused.
+	 *
+	 * @param MappedToken $token The leaf and the outcome so far.
+	 * @param TypedValue $typed The resolved type and value.
+	 * @param string $reference The referred `--nldesign-*` token.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - TokenReference is a final class of pure functions
+	 *
+	 * @spec openspec/specs/token-editor-ui/spec.md#scenario-an-imported-alias-stays-a-reference
+	 */
+	private function assignReference(MappedToken $token, TypedValue $typed, string $reference): void {
+		$result = $this->values->serialize(type: $typed->type, value: $typed->value);
+		if ($result['ok'] === true) {
+			$result = ['ok' => true, 'value' => TokenReference::valueFor(tokenName: $reference)];
+		}
+
+		$this->assignSingleTarget(token: $token, result: $result);
+	}//end assignReference()
+
+	/**
+	 * A leaf's value and type, its alias resolved. Own declared/inherited type
+	 * wins; otherwise the terminal alias target's resolved type (a
+	 * semantic-layer alias commonly declares no $type of its own, relying on
+	 * its target).
+	 *
+	 * @param string $path The leaf's dotted path.
+	 * @param LeafMappingRun $run The leaf table and the outcome, which gets an unresolvable alias's error.
+	 *
+	 * @return array{value: mixed, type: string|null}|null The value and type, or null when the alias does not resolve.
+	 */
+	private function resolvedLeaf(string $path, LeafMappingRun $run): ?array {
+		$leaf = $run->leaves[$path];
+		if (is_string($leaf['value']) === false || $this->aliasResolver->isAlias(value: $leaf['value']) === false) {
+			return ['value' => $leaf['value'], 'type' => $leaf['type']];
+		}
+
+		$resolved = $this->aliasResolver->resolve(startPath: $path, leaves: $run->leaves);
+		if ($resolved['ok'] !== true) {
+			$run->mapping->errors[] = $this->aliasError(path: $path, resolved: $resolved);
+
+			return null;
+		}
+
+		return ['value' => $resolved['value'], 'type' => ($leaf['type'] ?? $resolved['type'])];
+	}//end resolvedLeaf()
+
+	/**
+	 * The error entry for an alias that does not resolve.
+	 *
+	 * @param string $path The leaf's dotted path.
+	 * @param array<string, mixed> $resolved The resolver's refusal.
+	 *
+	 * @return array{path: string, reason: mixed, detail: mixed} The error entry.
+	 */
+	private function aliasError(string $path, array $resolved): array {
+		return [
+			'path' => $path,
+			'reason' => $resolved['reason'],
+			'detail' => ($resolved['detail'] ?? ''),
+		];
+	}//end aliasError()
 
 	/**
 	 * Dispatch a leaf's resolved type to its serializer and record the
 	 * outcome. Extracted from {@see self::processLeaf()} to keep each
 	 * method's own cyclomatic complexity and length in check.
 	 *
-	 * @param string $type The resolved `$type`.
-	 * @param string $path The leaf's dotted path.
-	 * @param mixed $value The resolved `$value`.
-	 * @param mixed $deprecated The leaf's raw `$deprecated` value, if any.
-	 * @param array<string, string> $declarations Accumulated declarations (by reference).
-	 * @param array<int, array<string, string>> $skipped Accumulated skips (by reference).
-	 * @param array<int, array<string, string>> $errors Accumulated errors (by reference).
-	 * @param array<int, array<string, mixed>> $warnings Accumulated warnings (by reference).
+	 * @param MappedToken $token The leaf's path and `$deprecated` value, and the outcome of the run so far.
+	 * @param TypedValue $typed The resolved `$type` and `$value`.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/custom-token-sets/spec.md
 	 */
-	private function dispatchByType(
-		string $type,
-		string $path,
-		$value,
-		$deprecated,
-		array &$declarations,
-		array &$skipped,
-		array &$errors,
-		array &$warnings,
-	): void {
-		if ($type === 'typography') {
-			$this->processTypographyComposite(
-				path: $path,
-				value: $value,
-				deprecated: $deprecated,
-				declarations: $declarations,
-				skipped: $skipped,
-				errors: $errors,
-				warnings: $warnings
-			);
+	private function dispatchByType(MappedToken $token, TypedValue $typed): void {
+		if ($typed->type === 'typography') {
+			$this->processTypographyComposite(token: $token, value: $typed->value);
 
 			return;
 		}
 
-		$result = match ($type) {
-			'color' => $this->serializeColor(value: $value),
-			'dimension' => $this->serializeDimension(value: $value),
-			'fontFamily' => $this->serializeFontFamily(value: $value),
-			'fontWeight' => $this->serializeFontWeight(value: $value),
-			// Any other declared type (shadow, number, duration, …) is not
-			// yet a first-class serializer here — fall back to the original
-			// scalar-passthrough + suffix-mapping behaviour so every document
-			// the previous mapper handled correctly keeps working unchanged.
-			default => $this->serializeScalarPassthrough(value: $value),
-		};
+		$result = $this->values->serialize(type: $typed->type, value: $typed->value);
 
-		$this->assignSingleTarget(
-			path: $path,
-			deprecated: $deprecated,
-			result: $result,
-			declarations: $declarations,
-			skipped: $skipped,
-			errors: $errors,
-			warnings: $warnings
-		);
+		$this->assignSingleTarget(token: $token, result: $result);
 	}//end dispatchByType()
-
-	/**
-	 * Legacy scalar-passthrough "serializer" for any declared type this
-	 * mapper does not yet have a first-class serializer for (shadow, number,
-	 * duration, …) — preserves the original mapper's tolerant behaviour.
-	 *
-	 * @param mixed $value The resolved `$value`.
-	 *
-	 * @return array{ok: bool, value?: string, reason?: string} The serialization result.
-	 *
-	 * @spec openspec/specs/custom-token-sets/spec.md
-	 */
-	private function serializeScalarPassthrough($value): array {
-		if (is_scalar($value) === false) {
-			return ['ok' => false, 'reason' => 'unsupported-value-shape'];
-		}
-
-		return ['ok' => true, 'value' => (string)$value];
-	}//end serializeScalarPassthrough()
 
 	/**
 	 * Assign a serialized single-target result to its `--nldesign-*` target.
 	 *
-	 * @param string $path The token's dotted path.
-	 * @param mixed $deprecated The token's raw `$deprecated` value, if any.
-	 * @param array{ok: bool, value?: string, reason?: string, detail?: string} $result The serializer result.
-	 * @param array<string, string> $declarations Accumulated declarations (by reference).
-	 * @param array<int, array<string, string>> $skipped Accumulated skips (by reference).
-	 * @param array<int, array<string, string>> $errors Accumulated errors (by reference).
-	 * @param array<int, array<string, mixed>> $warnings Accumulated warnings (by reference).
+	 * @param MappedToken $token The token's path and `$deprecated` value, and the outcome of the run so far.
+	 * @param array{ok: bool, value?: string, reason?: string, detail?: string, adapted?: array<string, mixed>} $result The serializer result.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/custom-token-sets/spec.md
 	 */
-	private function assignSingleTarget(
-		string $path,
-		$deprecated,
-		array $result,
-		array &$declarations,
-		array &$skipped,
-		array &$errors,
-		array &$warnings,
-	): void {
+	private function assignSingleTarget(MappedToken $token, array $result): void {
+		$path = $token->ref->path;
 		if ($result['ok'] !== true) {
-			$entry = ['path' => $path, 'reason' => ($result['reason'] ?? 'unsupported-value-shape')];
-			if (isset($result['detail']) === true) {
-				$entry['detail'] = $result['detail'];
-			}
-
-			$errors[] = $entry;
+			$token->mapping->errors[] = $this->errorEntry(path: $path, result: $result);
 
 			return;
 		}
 
-		$target = $this->resolveTarget(path: $path);
+		$target = $this->freeTarget(token: $token);
 		if ($target === null) {
-			$skipped[] = ['path' => $path, 'reason' => 'unmapped-path'];
-
 			return;
+		}
+
+		$token->mapping->declarations[$target] = $result['value'];
+		if (isset($result['adapted']) === true) {
+			$this->adapted[] = ['path' => $path, 'target' => $target, 'value' => $result['value']] + $result['adapted'];
+		}
+
+		$this->maybeWarnDeprecated(token: $token, target: $target);
+	}//end assignSingleTarget()
+
+	/**
+	 * The `--nldesign-*` target a token takes, when it has one no earlier token took.
+	 *
+	 * @param MappedToken $token The token and the outcome so far, which gets the skip when there is none.
+	 *
+	 * @return string|null The target, or null when the path is unmapped or the target taken.
+	 */
+	private function freeTarget(MappedToken $token): ?string {
+		$path = $token->ref->path;
+		// The thematiq extension names the target before the suffix table is tried.
+		$target = ($this->extensionTarget ?? $this->resolveTarget(path: $path));
+		if ($target === null) {
+			$token->mapping->skipped[] = ['path' => $path, 'reason' => 'unmapped-path'];
+
+			return null;
 		}
 
 		// First match wins for a given target; later collisions are skipped
 		// so a more specific path earlier in the document is preserved.
-		if (isset($declarations[$target]) === true) {
-			$skipped[] = ['path' => $path, 'reason' => 'duplicate-target', 'detail' => $target];
+		if (isset($token->mapping->declarations[$target]) === true) {
+			$token->mapping->skipped[] = ['path' => $path, 'reason' => 'duplicate-target', 'detail' => $target];
 
-			return;
+			return null;
 		}
 
-		$declarations[$target] = $result['value'];
-		$this->maybeWarnDeprecated(path: $path, deprecated: $deprecated, warnings: $warnings);
-	}//end assignSingleTarget()
+		return $target;
+	}//end freeTarget()
+
+	/**
+	 * The error entry for a token whose value could not be serialized.
+	 *
+	 * @param string $path The token's dotted path.
+	 * @param array{ok: bool, value?: string, reason?: string, detail?: string, adapted?: array<string, mixed>} $result The serializer result.
+	 *
+	 * @return array<string, mixed> The error entry.
+	 */
+	private function errorEntry(string $path, array $result): array {
+		$entry = ['path' => $path, 'reason' => ($result['reason'] ?? 'unsupported-value-shape')];
+		if (isset($result['detail']) === true) {
+			$entry['detail'] = $result['detail'];
+		}
+
+		return $entry;
+	}//end errorEntry()
 
 	/**
 	 * Map a composite `typography` token's sub-properties individually.
@@ -480,334 +612,136 @@ class DesignTokensMapper {
 	 * exists; sub-properties without a target are counted as skipped with
 	 * their sub-path (`<path>.<subKey>`), never guessed or dropped silently.
 	 *
-	 * @param string $path The composite token's dotted path.
+	 * @param MappedToken $token The composite token's path and `$deprecated` value, and the outcome of the run so far.
 	 * @param mixed $value The resolved `$value` (expected object/array).
-	 * @param mixed $deprecated The token's raw `$deprecated` value, if any.
-	 * @param array<string, string> $declarations Accumulated declarations (by reference).
-	 * @param array<int, array<string, string>> $skipped Accumulated skips (by reference).
-	 * @param array<int, array<string, string>> $errors Accumulated errors (by reference).
-	 * @param array<int, array<string, mixed>> $warnings Accumulated warnings (by reference).
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/custom-token-sets/spec.md
 	 */
-	private function processTypographyComposite(
-		string $path,
-		$value,
-		$deprecated,
-		array &$declarations,
-		array &$skipped,
-		array &$errors,
-		array &$warnings,
-	): void {
+	private function processTypographyComposite(MappedToken $token, mixed $value): void {
+		$path = $token->ref->path;
 		if (is_array($value) === false) {
-			$errors[] = ['path' => $path, 'reason' => 'unsupported-value-shape'];
+			$token->mapping->errors[] = ['path' => $path, 'reason' => 'unsupported-value-shape'];
 
 			return;
 		}
 
-		$anyMapped = false;
+		$mapped = 0;
+		$members = array_filter($value, static fn ($key): bool => is_string($key), ARRAY_FILTER_USE_KEY);
+		foreach ($members as $subKey => $subValue) {
+			$member = new TypographyMember(path: $path . '.' . $subKey, key: $subKey, value: $subValue);
+			$mapped += (int)$this->mapTypographyMember(mapping: $token->mapping, member: $member);
+		}
 
-		foreach ($value as $subKey => $subValue) {
-			if (is_string($subKey) === false) {
-				continue;
-			}
-
-			$subPath = $path . '.' . $subKey;
-			$target = (self::TYPOGRAPHY_SUBPROPERTY_TARGETS[$subKey] ?? null);
-
-			if ($target === null) {
-				$skipped[] = ['path' => $subPath, 'reason' => 'unmapped-path'];
-				continue;
-			}
-
-			$result = ['ok' => false, 'reason' => 'unsupported-value-shape'];
-			if ($subKey === 'fontFamily') {
-				$result = $this->serializeFontFamily(value: $subValue);
-			}
-
-			if ($result['ok'] !== true) {
-				$errors[] = ['path' => $subPath, 'reason' => ($result['reason'] ?? 'unsupported-value-shape')];
-				continue;
-			}
-
-			if (isset($declarations[$target]) === true) {
-				$skipped[] = ['path' => $subPath, 'reason' => 'duplicate-target', 'detail' => $target];
-				continue;
-			}
-
-			$declarations[$target] = $result['value'];
-			$anyMapped = true;
-		}//end foreach
-
-		if ($anyMapped === true) {
-			$this->maybeWarnDeprecated(path: $path, deprecated: $deprecated, warnings: $warnings);
+		if ($mapped > 0) {
+			$this->maybeWarnDeprecated(token: $token, target: null);
 		}
 	}//end processTypographyComposite()
 
 	/**
+	 * Map one typography sub-property to its fixed target, or record why it was not.
+	 *
+	 * @param DesignTokensMapping $mapping The outcome of the run so far.
+	 * @param TypographyMember $member The sub-property.
+	 *
+	 * @return bool True when the sub-property was mapped.
+	 */
+	private function mapTypographyMember(DesignTokensMapping $mapping, TypographyMember $member): bool {
+		$target = (self::TYPOGRAPHY_SUBPROPERTY_TARGETS[$member->key] ?? null);
+		if ($target === null) {
+			$mapping->skipped[] = ['path' => $member->path, 'reason' => 'unmapped-path'];
+			return false;
+		}
+
+		$result = $this->typographyMemberResult(member: $member);
+		if ($result['ok'] !== true) {
+			$mapping->errors[] = ['path' => $member->path, 'reason' => ($result['reason'] ?? 'unsupported-value-shape')];
+			return false;
+		}
+
+		if (isset($mapping->declarations[$target]) === true) {
+			$mapping->skipped[] = ['path' => $member->path, 'reason' => 'duplicate-target', 'detail' => $target];
+			return false;
+		}
+
+		$mapping->declarations[$target] = $result['value'];
+		return true;
+	}//end mapTypographyMember()
+
+	/**
+	 * A typography sub-property serialized: only `fontFamily` has a serializer.
+	 *
+	 * @param TypographyMember $member The sub-property.
+	 *
+	 * @return array{ok: bool, value?: string, reason?: string} The serializer result.
+	 */
+	private function typographyMemberResult(TypographyMember $member): array {
+		if ($member->key === 'fontFamily') {
+			return $this->values->serializeFontFamily(value: $member->value);
+		}
+
+		return ['ok' => false, 'reason' => 'unsupported-value-shape'];
+	}//end typographyMemberResult()
+
+	/**
 	 * Record a deprecation warning for a successfully imported token.
 	 *
-	 * `$deprecated` may be boolean `true` (no message) or a string message;
-	 * per the ADDED requirement, the warning is only ever surfaced for a
-	 * token that was actually imported.
+	 * `$deprecated` may be boolean `true` (no message), a string message, or
+	 * the object Tokens Studio writes (`{severity: warning|error, message}`,
+	 * EditTokenForm.tsx:444-489 at 2.12.1); per the ADDED requirement, the
+	 * warning is only ever surfaced for a token that was actually imported.
+	 * A single-target token also names the CSS variable it became, so the
+	 * notice can be recorded as a deprecation of that name.
 	 *
-	 * @param string $path The token's dotted path.
-	 * @param mixed $deprecated The raw `$deprecated` value.
-	 * @param array<int, array<string, mixed>> $warnings Accumulated warnings (by reference).
+	 * @param MappedToken $token The token's path and raw `$deprecated` value, and the outcome, which gets the warning.
+	 * @param string|null $target The CSS variable the token became, when it became one.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/custom-token-sets/spec.md
 	 */
-	private function maybeWarnDeprecated(string $path, $deprecated, array &$warnings): void {
+	private function maybeWarnDeprecated(MappedToken $token, ?string $target): void {
+		$deprecated = $token->ref->deprecated;
 		if ($deprecated === null || $deprecated === false) {
 			return;
 		}
 
-		$message = null;
-		if (is_string($deprecated) === true && trim($deprecated) !== '') {
-			$message = $deprecated;
+		$warning = $this->deprecationWarning(path: $token->ref->path, deprecated: $deprecated);
+
+		if ($target !== null) {
+			$warning['token'] = $target;
 		}
 
-		$warnings[] = ['path' => $path, 'message' => $message];
+		$token->mapping->warnings[] = $warning;
 	}//end maybeWarnDeprecated()
 
 	/**
-	 * Serialize a `color` value: legacy string literal passthrough, or the
-	 * v2025.10 object form (sRGB-family color spaces only).
+	 * The deprecation warning for a `$deprecated` value: its message, and for the
+	 * Tokens Studio object form its severity (`error` becomes `critical`).
 	 *
-	 * @param mixed $value The resolved `$value`.
+	 * @param string $path The token's dotted path.
+	 * @param mixed $deprecated The raw `$deprecated` value.
 	 *
-	 * @return array{ok: bool, value?: string, reason?: string, detail?: string} The serialization result.
-	 *
-	 * @spec openspec/specs/custom-token-sets/spec.md
+	 * @return array<string, mixed> The warning.
 	 */
-	private function serializeColor($value): array {
-		if (is_string($value) === true) {
-			return ['ok' => true, 'value' => trim($value)];
-		}
-
-		if (is_array($value) === false) {
-			return ['ok' => false, 'reason' => 'unsupported-value-shape'];
-		}
-
-		return $this->serializeColorObject(value: $value);
-	}//end serializeColor()
-
-	/**
-	 * Serialize the v2025.10 object-form `color` value (sRGB-family color
-	 * spaces only). Extracted from {@see self::serializeColor()} to keep its
-	 * own cyclomatic complexity in check.
-	 *
-	 * @param array<string, mixed> $value The object-form `$value`.
-	 *
-	 * @return array{ok: bool, value?: string, reason?: string, detail?: string} The serialization result.
-	 *
-	 * @spec openspec/specs/custom-token-sets/spec.md
-	 */
-	private function serializeColorObject(array $value): array {
-		$colorSpace = strtolower((string)($value['colorSpace'] ?? ''));
-		if (in_array($colorSpace, self::SRGB_COLOR_SPACES, true) === false) {
-			return ['ok' => false, 'reason' => 'unsupported-color-space', 'detail' => ($value['colorSpace'] ?? 'unknown')];
-		}
-
-		$alphaHex = $this->alphaToHex(alpha: $value['alpha'] ?? null);
-
-		if (isset($value['hex']) === true && is_string($value['hex']) === true) {
-			$hex = $value['hex'];
-			if (str_starts_with($hex, '#') === false) {
-				$hex = '#' . $hex;
+	private function deprecationWarning(string $path, mixed $deprecated): array {
+		$warning = ['path' => $path, 'message' => null];
+		if (is_array($deprecated) === true) {
+			$warning['severity'] = 'warning';
+			if (($deprecated['severity'] ?? '') === 'error') {
+				$warning['severity'] = 'critical';
 			}
 
-			// The hex member is a 6-digit fallback with no alpha of its own.
-			if (strlen($hex) === 7) {
-				$hex .= $alphaHex;
-			}
-
-			return ['ok' => true, 'value' => $hex];
+			$deprecated = ($deprecated['message'] ?? null);
 		}
 
-		if (isset($value['components']) === true
-			&& is_array($value['components']) === true
-			&& count($value['components']) >= 3
-		) {
-			$hex = $this->componentsToHex(
-				components: array_values($value['components']),
-				linear: $colorSpace === 'srgb-linear'
-			);
-
-			return ['ok' => true, 'value' => $hex . $alphaHex];
+		if (is_string($deprecated) === true && trim($deprecated) !== '') {
+			$warning['message'] = $deprecated;
 		}
 
-		return ['ok' => false, 'reason' => 'unsupported-value-shape'];
-	}//end serializeColorObject()
-
-	/**
-	 * Serialize three 0–1 sRGB-family float components to a `#rrggbb` hex literal.
-	 *
-	 * Linear-light (`srgb-linear`) components go through the sRGB transfer
-	 * function first; scaling them straight to 0–255 renders them too dark.
-	 *
-	 * @param array<int, mixed> $components The `[r, g, b]` components (0–1 range, clamped).
-	 * @param bool $linear Whether the components are linear light.
-	 *
-	 * @return string The `#rrggbb` hex literal.
-	 *
-	 * @spec openspec/changes/authoring-dtcg-export/tasks.md#task-2.2
-	 */
-	private function componentsToHex(array $components, bool $linear): string {
-		$hex = '#';
-		foreach ([0, 1, 2] as $index) {
-			$channel = max(0.0, min(1.0, (float)$components[$index]));
-			if ($linear === true) {
-				$channel = $this->linearToSrgb(channel: $channel);
-			}
-
-			$hex .= str_pad(dechex((int)round($channel * 255)), 2, '0', STR_PAD_LEFT);
-		}
-
-		return $hex;
-	}//end componentsToHex()
-
-	/**
-	 * Apply the sRGB transfer function (CSS Color 4) to one linear-light channel.
-	 *
-	 * @param float $channel The linear channel, 0–1.
-	 *
-	 * @return float The gamma-encoded sRGB channel, 0–1.
-	 */
-	private function linearToSrgb(float $channel): float {
-		if ($channel <= 0.0031308) {
-			return 12.92 * $channel;
-		}
-
-		return (1.055 * ($channel ** (1 / 2.4))) - 0.055;
-	}//end linearToSrgb()
-
-	/**
-	 * Turn a colour object's `alpha` into the fourth hex pair, or '' when opaque.
-	 *
-	 * @param mixed $alpha The `alpha` member (0–1), absent for an opaque colour.
-	 *
-	 * @return string Two hex digits, or an empty string for an opaque or absent alpha.
-	 */
-	private function alphaToHex(mixed $alpha): string {
-		if (is_int($alpha) === false && is_float($alpha) === false) {
-			return '';
-		}
-
-		$alpha = max(0.0, min(1.0, (float)$alpha));
-		if ($alpha >= 1.0) {
-			return '';
-		}
-
-		return str_pad(dechex((int)round($alpha * 255)), 2, '0', STR_PAD_LEFT);
-	}//end alphaToHex()
-
-	/**
-	 * Serialize a `dimension` value: legacy string passthrough, or the
-	 * `{value, unit}` object form concatenated as `<value><unit>`.
-	 *
-	 * @param mixed $value The resolved `$value`.
-	 *
-	 * @return array{ok: bool, value?: string, reason?: string} The serialization result.
-	 *
-	 * @spec openspec/specs/custom-token-sets/spec.md
-	 */
-	private function serializeDimension($value): array {
-		if (is_string($value) === true) {
-			return ['ok' => true, 'value' => trim($value)];
-		}
-
-		if (is_array($value) === true
-			&& array_key_exists('value', $value) === true
-			&& array_key_exists('unit', $value) === true
-			&& is_scalar($value['value']) === true
-			&& is_string($value['unit']) === true
-		) {
-			return ['ok' => true, 'value' => $value['value'] . $value['unit']];
-		}
-
-		return ['ok' => false, 'reason' => 'unsupported-value-shape'];
-	}//end serializeDimension()
-
-	/**
-	 * Serialize a `fontFamily` value: a bare string, or an array serialized
-	 * as a quoted CSS font stack (names containing whitespace are quoted;
-	 * single-word names and generic keywords are left bare).
-	 *
-	 * @param mixed $value The resolved `$value`.
-	 *
-	 * @return array{ok: bool, value?: string, reason?: string} The serialization result.
-	 *
-	 * @spec openspec/specs/custom-token-sets/spec.md
-	 */
-	private function serializeFontFamily($value): array {
-		if (is_string($value) === true) {
-			return ['ok' => true, 'value' => trim($value)];
-		}
-
-		if (is_array($value) === true) {
-			$parts = [];
-			foreach ($value as $font) {
-				if (is_string($font) === false) {
-					continue;
-				}
-
-				$font = trim($font);
-				if ($font === '') {
-					continue;
-				}
-
-				$quoted = $font;
-				if (str_contains($font, ' ') === true) {
-					$quoted = "'" . $font . "'";
-				}
-
-				$parts[] = $quoted;
-			}//end foreach
-
-			if (empty($parts) === true) {
-				return ['ok' => false, 'reason' => 'unsupported-value-shape'];
-			}
-
-			return ['ok' => true, 'value' => implode(', ', $parts)];
-		}//end if
-
-		return ['ok' => false, 'reason' => 'unsupported-value-shape'];
-	}//end serializeFontFamily()
-
-	/**
-	 * Serialize a `fontWeight` value: a number, or a v2025.10 weight keyword
-	 * normalized to its numeric CSS value.
-	 *
-	 * @param mixed $value The resolved `$value`.
-	 *
-	 * @return array{ok: bool, value?: string, reason?: string} The serialization result.
-	 *
-	 * @spec openspec/specs/custom-token-sets/spec.md
-	 */
-	private function serializeFontWeight($value): array {
-		if (is_int($value) === true || is_float($value) === true) {
-			return ['ok' => true, 'value' => (string)((int)$value)];
-		}
-
-		if (is_string($value) === true) {
-			$trimmed = trim($value);
-			if (is_numeric($trimmed) === true) {
-				return ['ok' => true, 'value' => (string)((int)$trimmed)];
-			}
-
-			$key = strtolower($trimmed);
-			if (isset(self::FONT_WEIGHT_KEYWORDS[$key]) === true) {
-				return ['ok' => true, 'value' => (string)self::FONT_WEIGHT_KEYWORDS[$key]];
-			}
-		}
-
-		return ['ok' => false, 'reason' => 'unsupported-value-shape'];
-	}//end serializeFontWeight()
+		return $warning;
+	}//end deprecationWarning()
 
 	/**
 	 * Extract a declared package version from a DTCG document, checked in
@@ -822,25 +756,32 @@ class DesignTokensMapper {
 	 * @spec openspec/specs/custom-token-sets/spec.md
 	 */
 	private function extractPackageVersion(array $document): ?string {
-		if (isset($document['$version']) === true && is_string($document['$version']) === true) {
-			return $document['$version'];
+		return ($this->stringMember(map: $document, key: '$version')
+			?? $this->extensionVersion(extensions: ($document['$extensions'] ?? null))
+			?? $this->stringMember(map: $document, key: 'version'));
+	}//end extractPackageVersion()
+
+	/**
+	 * The package version an NL Design System extension block declares.
+	 *
+	 * @param mixed $extensions The document's `$extensions`.
+	 *
+	 * @return string|null
+	 */
+	private function extensionVersion(mixed $extensions): ?string {
+		if (is_array($extensions) === false) {
+			return null;
 		}
 
-		$extensions = ($document['$extensions'] ?? null);
-		if (is_array($extensions) === true) {
-			foreach (['nl.nldesign.version', 'org.nldesign.version'] as $key) {
-				if (isset($extensions[$key]) === true && is_string($extensions[$key]) === true) {
-					return $extensions[$key];
-				}
+		foreach (['nl.nldesign.version', 'org.nldesign.version'] as $key) {
+			$version = $this->stringMember(map: $extensions, key: $key);
+			if ($version !== null) {
+				return $version;
 			}
 		}
 
-		if (isset($document['version']) === true && is_string($document['version']) === true) {
-			return $document['version'];
-		}
-
 		return null;
-	}//end extractPackageVersion()
+	}//end extensionVersion()
 
 	/**
 	 * Resolve a dotted DTCG path to a --nldesign target by longest suffix match.

@@ -7,8 +7,6 @@ status: done
 ## Purpose
 Updates the existing nl-design shared spec to reflect expanded token set support and component-level tokens.
 
-@e2e exclude CSS-variable / delta spec — scenarios describe CSS variable usage rules and component-token prefix conventions; no distinct testable UI surface beyond what admin-settings tests cover.
-
 ## Requirements
 
 ### Requirement: Supported Token Sets
@@ -20,7 +18,7 @@ The nldesign app MUST support all organization token sets available in the `nl-d
 - THEN all apps MUST adapt to that municipality's design tokens
 
 #### Scenario: Incomplete token set renders correctly
-- GIVEN a municipality's token set only defines primary colors
+- GIVEN a municipality's token set defines only part of the token vocabulary (e.g. Gemeente Amsterdam defines its primary colors but no `--nldesign-color-favorite`)
 - WHEN their token set is selected
 - THEN the defined tokens MUST use the municipality's values
 - AND undefined tokens MUST fall back to sensible defaults from `defaults.css`
@@ -31,11 +29,32 @@ All visual styling MUST use CSS variables from design tokens, NOT hardcoded valu
 #### Scenario: Component uses color
 - GIVEN a UI component that needs styling
 - WHEN colors are applied
-- THEN it MUST use CSS variables (e.g., `var(--nldesign-color-primary)` or `var(--nldesign-component-button-primary-background-color)`)
+- THEN it MUST use CSS variables (e.g., `var(--nldesign-color-primary)` or `var(--nldesign-component-button-primary-action-background-color)`)
 - AND it MUST NOT use hardcoded hex/rgb values
+
+@e2e exclude not met on development: nine hardcoded colours in css/systems/nldesign/theme.css and element-overrides.css, tracked in #769. A test now could only fail; the served-stylesheet test lands with that fix.
 
 #### Scenario: Component uses component-level token
 - GIVEN a button component that needs styling
 - WHEN button-specific styling is applied
 - THEN it MUST use component tokens (e.g., `var(--nldesign-component-button-border-radius)`)
 - AND these tokens MUST resolve to organization-specific values when available
+
+### Requirement: A Focused Text Field Draws One Ring
+Under the NL Design system a focused text field (NcInputField, NcTextArea, a plain text-type input
+or textarea) MUST draw exactly one focus ring: a 2px solid outline in the opaque focus colour, laid
+over the field's own edge, with no box shadow. The rule MUST outrank Nextcloud's own field ring.
+No shipped set's sheet MAY draw a field outline or shadow of its own on top.
+
+#### Scenario: The login field
+@e2e exclude CSS rule shape: Vitest tests/vitest/textFieldFocusRing.spec.js
+- GIVEN the KVK set and the login page
+- WHEN the user name field has focus
+- THEN the field MUST show one 2px ring in the focus colour following its radius
+- AND no second ring or gap MUST show around it
+
+#### Scenario: A plain input
+@e2e exclude CSS rule shape: Vitest tests/vitest/textFieldFocusRing.spec.js
+- GIVEN a plain `input type="text"` in a settings page
+- WHEN it has focus
+- THEN it MUST show the same single ring and no shadow

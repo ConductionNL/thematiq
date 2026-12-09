@@ -13,9 +13,9 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://github.com/ConductionNL/thematiq
  *
- * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-1
- * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-2
- * @spec openspec/changes/render-event-injection/tasks.md#task-3.1
+ * @spec openspec/specs/css-architecture/spec.md
+ * @spec openspec/specs/css-architecture/spec.md
+ * @spec openspec/specs/css-architecture/spec.md
  */
 
 declare(strict_types=1);
@@ -23,7 +23,14 @@ declare(strict_types=1);
 namespace OCA\Thematiq\AppInfo;
 
 use OCA\Thematiq\Capabilities;
+use OCA\Thematiq\Listener\SetupWizardListener;
 use OCA\Thematiq\Listener\ThemeInjectionListener;
+use OCA\Thematiq\Listener\WorkspaceIconListener;
+use OCA\Thematiq\Middleware\ApiContractMiddleware;
+use OCA\Thematiq\Middleware\ConfigSourceLockMiddleware;
+use OCA\Thematiq\Service\ContractBindings;
+use OCA\Thematiq\Service\RuntimeFile\CachedRuntimeFileStore;
+use OCA\Thematiq\Service\RuntimeFile\RuntimeFileStore;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
@@ -36,11 +43,25 @@ use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
  *
  * Bootstraps the NL Design theme system and injects design tokens.
  *
- * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-1
- * @spec openspec/changes/retrofit-2026-05-24-annotate-nldesign/tasks.md#task-2
+ * @spec openspec/specs/css-architecture/spec.md
+ * @spec openspec/specs/css-architecture/spec.md
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) - the composition root: it names every listener,
+ *                                                    middleware and service alias it registers.
  */
 class Application extends App implements IBootstrap {
 	public const APP_ID = 'thematiq';
+
+	/**
+	 * The config.php key that declares the server's OTAP environment
+	 * (openspec/specs/environment-marker/spec.md).
+	 */
+	public const ENVIRONMENT_CONFIG_KEY = 'thematiq.environment';
+
+	/**
+	 * The command an administrator runs to declare the environment.
+	 */
+	public const ENVIRONMENT_OCC_COMMAND = 'occ config:system:set thematiq.environment --value=<environment>';
 
 	/**
 	 * Constructor.
@@ -85,25 +106,59 @@ class Application extends App implements IBootstrap {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/adopt-apphost-2026-06-16/tasks.md#task-2
-	 * @spec openspec/changes/render-event-injection/tasks.md#task-3.1
+	 * @spec openspec/specs/prometheus-metrics/spec.md
+	 * @spec openspec/specs/css-architecture/spec.md
 	 * @spec openspec/specs/theming-capability/spec.md
+	 * @spec openspec/specs/mobile-logo-and-touch-icon/spec.md#requirement-the-mobile-logo-and-the-touch-icon-reach-every-page
 	 */
 	public function register(IRegistrationContext $context): void {
-		// Load the app's composer autoloader so this app's classes are resolvable
-		// process-wide, not only inside this app's own container — required so a
-		// cross-app event listener (e.g. the OpenRegister federated-config type)
-		// can be constructed by another app's dispatcher. Mirrors hermiq.
-		include_once __DIR__ . '/../../vendor/autoload.php';
+		// The API contract (version header, deprecation of unversioned paths,
+		// problem details). Registered first: Nextcloud runs afterController in
+		// reverse order, so it sees the final response of every other middleware.
+		$context->registerMiddleware(class: ApiContractMiddleware::class);
+		// Make this app's own classes resolvable process-wide, not only inside
+		// this app's container, so a cross-app event listener (e.g. the
+		// OpenRegister federated-config type) can be constructed by another
+		// app's dispatcher.
+		//
+		// NEVER vendor/autoload.php. The app has no runtime composer dependency,
+		// so vendor/ holds development tools whose `files` autoloads declare
+		// global functions on include: on a dev install that put amphp's
+		// Amp\delay() in the process and Mail fatalled on enable. The loader
+		// below maps only OCA\Thematiq\ onto lib/. See OwnClassAutoloader and
+		// openspec/changes/archive/2026-12-01-no-vendor-autoload-at-runtime.
+		(new OwnClassAutoloader(libDir: $this->libDirectory()))->register();
 
 		// Health endpoint served by Controller\HealthController, which drives
 		// the AppHost engine by composition — no explicit registration needed.
 		// Public huisstijl capability — see lib/Capabilities.php.
 		$context->registerCapability(Capabilities::class);
 
+		// Runtime files (overrides, custom CSS, uploaded sets, captured images)
+		// live in app data, never in the signed app directory. See
+		// lib/Service/RuntimeFile/RuntimeFileStore.php.
+		// CachedRuntimeFileStore answers exists() from the distributed cache (the
+		// theme listener asks on every page) in front of AppDataRuntimeFileStore.
+		$context->registerServiceAlias(RuntimeFileStore::class, CachedRuntimeFileStore::class);
+
+		// Other components depend on the contracts in lib/Kernel/Contracts;
+		// each one resolves to the service that implements it.
+		(new ContractBindings())->register(context: $context);
+
+		// Theme as code (openspec/specs/theme-as-code/spec.md): while
+		// thematiq.config_source_lock is on, configuration setters answer 423.
+		$context->registerMiddleware(ConfigSourceLockMiddleware::class);
+
 		// Event-driven CSS injection — see lib/Listener/ThemeInjectionListener.php.
 		$context->registerEventListener(BeforeTemplateRenderedEvent::class, ThemeInjectionListener::class);
 		$context->registerEventListener(BeforeLoginTemplateRenderedEvent::class, ThemeInjectionListener::class);
+
+		// The first-time setup over an administrator's first page (openspec/specs/first-time-setup).
+		$context->registerEventListener(BeforeTemplateRenderedEvent::class, SetupWizardListener::class);
+
+		// The workspace's mobile logo and touch icon (openspec/changes/mobile-logo-and-touch-icon).
+		$context->registerEventListener(BeforeTemplateRenderedEvent::class, WorkspaceIconListener::class);
+		$context->registerEventListener(BeforeLoginTemplateRenderedEvent::class, WorkspaceIconListener::class);
 
 		// Federated configuration sharing (openregister): contribute the NL Design
 		// theme as a shareable config type so a theme can be published to and
@@ -147,6 +202,19 @@ class Application extends App implements IBootstrap {
 	}//end register()
 
 	/**
+	 * The directory holding this app's `OCA\Thematiq\` classes.
+	 *
+	 * Its own method so a test can point register() at a fixture app root.
+	 *
+	 * @return string The absolute path to `lib/`.
+	 *
+	 * @spec openspec/specs/vendor-isolation/spec.md
+	 */
+	protected function libDirectory(): string {
+		return dirname(__DIR__);
+	}//end libDirectory()
+
+	/**
 	 * Boot the application.
 	 *
 	 * Intentionally a no-op: `IBootstrap` requires the method, but style
@@ -161,7 +229,7 @@ class Application extends App implements IBootstrap {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) - IBootstrap::boot() mandates this exact signature
 	 *
-	 * @spec openspec/changes/render-event-injection/tasks.md#task-3.2
+	 * @spec openspec/specs/css-architecture/spec.md
 	 */
 	public function boot(IBootContext $context): void {
 	}//end boot()

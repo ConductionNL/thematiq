@@ -144,6 +144,18 @@ body {
 	--color-primary-element: var(--lasuite-color-brand-550) !important;
 	--color-primary-element-text: var(--lasuite-color-brand-050) !important;
 	--color-primary-element-hover: var(--lasuite-color-brand-650) !important;
+	/* The action colour is NOT read above. A set may give the one main button
+	   its own colour (--nldesign-color-action with -hover and -text beside
+	   it), and only that button wears it: element-overrides.css paints the
+	   primary button from it. Checked boxes, switches and everything else in
+	   --color-primary-element stay with the brand. --thematiq-action-hover is
+	   the button's hover step: the declared one, or the action colour 15%
+	   darker; with neither declared it is invalid and its readers take their
+	   fallback. */
+	--thematiq-action-hover: var(
+		--nldesign-color-action-hover,
+		color-mix(in srgb, var(--nldesign-color-action) 85%, black)
+	);
 	--color-primary-element-light: var(--lasuite-color-brand-050) !important;
 	--color-primary-element-light-text: var(--lasuite-color-brand-650) !important;
 	--color-primary-element-light-hover: var(--lasuite-color-brand-100) !important;
@@ -343,10 +355,35 @@ body,
 	font-family: var(--lasuite-font-family);
 }
 
-/* Focus ring — WCAG 2.1 AA SC 2.4.7. */
-*:focus-visible {
-	outline: 2px solid var(--nldesign-color-focus) !important;
+/* Focus ring — WCAG 2.1 AA SC 2.4.7, and 3:1 for SC 1.4.11 (#970).
+ *
+ * The same two-tone ring as css/systems/nldesign/theme.css (#896, #931): the
+ * translucent --nldesign-color-focus stays as the outer halo, and the 2px
+ * outline is that colour made opaque. Drawn translucent, the outline painted
+ * about 2.2:1 on white. Browsers without relative colour syntax take the
+ * `-rgb` triplet, the same colour. The `/ 1` matters: relative colour syntax
+ * keeps the origin's alpha otherwise. Derived on the focused element, not on
+ * :root, so a dark variant's body-level focus token is the one it reads.
+ * tests/vitest/focusRingContrast.spec.js resolves both.
+ *
+ * The second selector is for NcButton: its scoped `.button-vue[data-v-…]:focus-visible`
+ * ring is `!important` at 0,3,0 and beat `*:focus-visible`, so buttons kept
+ * Nextcloud's 2px ring in the main text colour (#1050). The doubled class and
+ * `body` reach 0,3,1. tests/vitest/buttonFocusRing.spec.js holds every system. */
+*:focus-visible,
+body .button-vue.button-vue:focus-visible,
+body .button.primary.skip-navigation:focus-visible {
+	--nldesign-focus-ring-color: rgb(var(--nldesign-color-focus-rgb));
+
+	outline: 2px solid var(--nldesign-focus-ring-color) !important;
 	outline-offset: 2px !important;
+	box-shadow: 0 0 0 6px var(--nldesign-color-focus) !important;
+}
+
+@supports (color: rgb(from red r g b)) {
+	*:focus-visible {
+		--nldesign-focus-ring-color: rgb(from var(--nldesign-color-focus) r g b / 1);
+	}
 }
 
 /* ===================================================================
@@ -380,6 +417,20 @@ body,
 		   and vice versa, otherwise both collapse to the same end of the ramp. */
 		--color-text-light: var(--lasuite-color-gray-050) !important;
 		--color-text-lighter: var(--lasuite-color-gray-300) !important;
+		/* The grounds those texts sit on, with Cunningham's own dark values
+		   (defaults.css `.cunningham-theme--dark`): neutral tertiary, secondary
+		   and primary-hover, and the surface border. Left on the light steps,
+		   an NcActions item hovered to #f0f0f3 under #f0f0f3 text (#1024). */
+		--color-background-hover: var(
+			--lasuite--globals--colors--gray-750
+		) !important;
+		--color-background-dark: var(
+			--lasuite--globals--colors--gray-700
+		) !important;
+		--color-background-darker: var(
+			--lasuite--globals--colors--gray-650
+		) !important;
+		--color-border: var(--lasuite--globals--colors--gray-750) !important;
 	}
 }
 
@@ -389,4 +440,8 @@ body[data-themes*='dark'] {
 	--color-text-maxcontrast: var(--lasuite-color-gray-200) !important;
 	--color-text-light: var(--lasuite-color-gray-050) !important;
 	--color-text-lighter: var(--lasuite-color-gray-300) !important;
+	--color-background-hover: var(--lasuite--globals--colors--gray-750) !important;
+	--color-background-dark: var(--lasuite--globals--colors--gray-700) !important;
+	--color-background-darker: var(--lasuite--globals--colors--gray-650) !important;
+	--color-border: var(--lasuite--globals--colors--gray-750) !important;
 }

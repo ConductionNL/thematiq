@@ -13,13 +13,14 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://github.com/ConductionNL/thematiq
  *
- * @spec openspec/changes/component-playground/specs/nextcloud-variable-mapping/spec.md
+ * @spec openspec/specs/nextcloud-variable-mapping/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
+use OCA\Thematiq\AppInfo\Application;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IConfig;
@@ -59,7 +60,7 @@ use Throwable;
  * file. A wrong stock theme is a cosmetic defect; no stock theme at all is a
  * blank page.
  *
- * @spec openspec/changes/component-playground/specs/nextcloud-variable-mapping/spec.md
+ * @spec openspec/specs/nextcloud-variable-mapping/spec.md
  */
 class StockTokensService {
 
@@ -114,7 +115,7 @@ class StockTokensService {
 	private ICache $cache;
 
 	/**
-	 * Reads the two values the cache key is made of.
+	 * Reads the three values the cache key is made of.
 	 *
 	 * @var IConfig
 	 */
@@ -132,12 +133,12 @@ class StockTokensService {
 	/**
 	 * Constructor.
 	 *
-	 * @param TokenSetPreviewService $sources      The variable-to-token mapping.
-	 * @param LoggerInterface        $logger       Records resolve failures.
-	 * @param ICacheFactory          $cacheFactory Creates the cross-request block cache.
-	 * @param IConfig                $config       Reads the version and theming cachebuster.
+	 * @param TokenSetPreviewService $sources The variable-to-token mapping.
+	 * @param LoggerInterface $logger Records resolve failures.
+	 * @param ICacheFactory $cacheFactory Creates the cross-request block cache.
+	 * @param IConfig $config Reads the version and theming cachebuster.
 	 *
-	 * @spec openspec/changes/component-playground/specs/nextcloud-variable-mapping/spec.md
+	 * @spec openspec/specs/nextcloud-variable-mapping/spec.md
 	 */
 	public function __construct(
 		TokenSetPreviewService $sources,
@@ -157,7 +158,7 @@ class StockTokensService {
 	 * @return string|null The stylesheet body, or null when the instance could
 	 *                     not be read and the shipped file should be used.
 	 *
-	 * @spec openspec/changes/component-playground/specs/nextcloud-variable-mapping/spec.md
+	 * @spec openspec/specs/nextcloud-variable-mapping/spec.md
 	 */
 	public function getCss(): ?string {
 		// The memo is false once a resolve has failed, a string once one has
@@ -171,8 +172,17 @@ class StockTokensService {
 			return $this->memo;
 		}
 
-		$key = $this->cacheKey();
+		return $this->resolveCss(key: $this->cacheKey());
+	}//end getCss()
 
+	/**
+	 * The block from the cross-request cache, else resolved and kept.
+	 *
+	 * @param string $key The cache key.
+	 *
+	 * @return string|null The stylesheet body, or null when it could not be resolved.
+	 */
+	private function resolveCss(string $key): ?string {
 		$cached = $this->cache->get($key);
 		if (is_string($cached) === true) {
 			$this->memo = $cached;
@@ -180,6 +190,17 @@ class StockTokensService {
 			return $cached;
 		}
 
+		return $this->buildAndKeep(key: $key);
+	}//end resolveCss()
+
+	/**
+	 * Resolve the block, cache a success and memoise the outcome.
+	 *
+	 * @param string $key The cache key.
+	 *
+	 * @return string|null The stylesheet body, or null when it could not be resolved.
+	 */
+	private function buildAndKeep(string $key): ?string {
 		$css = $this->build();
 
 		// Only a success is kept. A failure is the theming app being absent or
@@ -193,25 +214,28 @@ class StockTokensService {
 		$this->memo = ($css ?? false);
 
 		return $css;
-	}//end getCss()
+	}//end buildAndKeep()
 
 	/**
 	 * Everything that can change the resolved block, in one string.
 	 *
-	 * The inputs are the installed Nextcloud version — the theme's variables
-	 * are that release's code — and the theming app's cachebuster, which core
-	 * bumps whenever an admin changes anything in its own theming settings.
-	 * That is precisely the pair that makes this answer go stale, and both are
-	 * cheap reads, so the cache invalidates itself rather than needing to be
-	 * cleared by anything.
+	 * The inputs are the installed Nextcloud version (the theme's variables
+	 * are that release's code), the theming app's cachebuster, which core
+	 * bumps whenever an admin changes anything in its own theming settings,
+	 * and this app's installed version, because the `--color-*` to
+	 * `--nldesign-*` mapping is read from this app's own `overrides.css` and
+	 * an upgrade can add, rename or remap a token (thematiq#621). Those three
+	 * are what make this answer go stale, and all are cheap reads, so the
+	 * cache invalidates itself rather than needing to be cleared by anything.
 	 *
 	 * @return string The cache key.
 	 */
 	private function cacheKey(): string {
 		$version = $this->config->getSystemValueString('version', '0.0.0');
 		$cachebuster = $this->config->getAppValue('theming', 'cachebuster', '0');
+		$appVersion = $this->config->getAppValue(Application::APP_ID, 'installed_version', '0');
 
-		return $version . ':' . $cachebuster;
+		return $version . ':' . $cachebuster . ':' . $appVersion;
 	}//end cacheKey()
 
 	/**
@@ -265,6 +289,24 @@ class StockTokensService {
 		// --color-primary-light-text is #00293f. Taking whichever happened to
 		// come last gave the token the text colour, which is how the header
 		// ends up painted in a shade nothing asked for.
+		$declarations = [];
+		foreach ($this->candidates(stock: $stock) as $nldesignToken => $colorTokens) {
+			$declarations[$nldesignToken] = $stock[$this->canonical(token: $nldesignToken, candidates: $colorTokens)];
+		}
+
+		ksort($declarations);
+
+		return $declarations;
+	}//end getTokens()
+
+	/**
+	 * Per `--nldesign-*` token, the stock variables that read it and have a value.
+	 *
+	 * @param array<string, string> $stock The flattened stock variables.
+	 *
+	 * @return array<string, list<string>> Token name => variable names, in mapping order.
+	 */
+	private function candidates(array $stock): array {
 		$candidates = [];
 		foreach ($this->sources->getTokenSources() as $colorToken => $nldesignToken) {
 			if (isset($stock[$colorToken]) === false) {
@@ -274,15 +316,8 @@ class StockTokensService {
 			$candidates[$nldesignToken][] = $colorToken;
 		}
 
-		$declarations = [];
-		foreach ($candidates as $nldesignToken => $colorTokens) {
-			$declarations[$nldesignToken] = $stock[$this->canonical(token: $nldesignToken, candidates: $colorTokens)];
-		}
-
-		ksort($declarations);
-
-		return $declarations;
-	}//end getTokens()
+		return $candidates;
+	}//end candidates()
 
 	/**
 	 * Which of the variables reading this token holds its defining value.
@@ -295,7 +330,7 @@ class StockTokensService {
 	 * first in sorted order is taken so the output does not depend on the order
 	 * declarations appear in `overrides.css`.
 	 *
-	 * @param string             $token      The `--nldesign-*` token name.
+	 * @param string $token The `--nldesign-*` token name.
 	 * @param array<int, string> $candidates The `--color-*` names reading it (non-empty).
 	 *
 	 * @return string The variable whose stock value the token should take.
@@ -339,7 +374,7 @@ class StockTokensService {
 	 *                                         type-hint would make this file
 	 *                                         unloadable without the theming app.
 	 *
-	 * @spec openspec/changes/component-playground/specs/nextcloud-variable-mapping/spec.md
+	 * @spec openspec/specs/nextcloud-variable-mapping/spec.md
 	 */
 	protected function resolveTheme(): object {
 		// phpcs:ignore CustomSniffs.Nextcloud.NoServiceLocator.GlobalContainerLookup -- Optional cross-app dependency: the theming app may be absent, and DEFAULT_THEME is held as a string for that reason, so a constructor type-hint would make this file unloadable instead of falling back to the shipped snapshot.
@@ -382,7 +417,7 @@ class StockTokensService {
 	 * @return object A theme that resolves the admin's colours.
 	 *
 	 * @throws RuntimeException When the theme does not carry the admin colour,
-	 *                           so a user-dependent block can never be cached.
+	 *                          so a user-dependent block can never be cached.
 	 */
 	private function asInstance(object $theme): object {
 		if (
@@ -422,20 +457,7 @@ class StockTokensService {
 		$flat = [];
 
 		foreach ($vars as $name => $value) {
-			$value = trim((string)$value);
-			$seen = 0;
-
-			// A chain longer than this is either pathological or a loop; either
-			// way the token is dropped rather than guessed at.
-			while (preg_match('/^var\(\s*(--[\w-]+)\s*\)$/', $value, $match) === 1 && $seen < 5) {
-				if (isset($vars[$match[1]]) === false) {
-					$value = '';
-					break;
-				}
-
-				$value = trim((string)$vars[$match[1]]);
-				$seen++;
-			}
+			$value = $this->resolved(vars: $vars, value: trim((string)$value));
 
 			// Anything still carrying a var() is a composite the cascade has to
 			// resolve in the browser (gradients, color-mix), and those cannot be
@@ -451,6 +473,31 @@ class StockTokensService {
 	}//end flatten()
 
 	/**
+	 * Follow a `var()` reference to what it names, up to five hops.
+	 *
+	 * @param array<string, string> $vars The raw stock variable map.
+	 * @param string $value The trimmed value.
+	 *
+	 * @return string The value behind the references, empty when one names nothing.
+	 */
+	private function resolved(array $vars, string $value): string {
+		$seen = 0;
+
+		// A chain longer than this is either pathological or a loop; either
+		// way the token is dropped rather than guessed at.
+		while (preg_match('/^var\(\s*(--[\w-]+)\s*\)$/', $value, $match) === 1 && $seen < 5) {
+			if (isset($vars[$match[1]]) === false) {
+				return '';
+			}
+
+			$value = trim((string)$vars[$match[1]]);
+			$seen++;
+		}
+
+		return $value;
+	}//end resolved()
+
+	/**
 	 * Nextcloud's stock variables, as the theming app computes them.
 	 *
 	 * Indirected for the same reason the emit helpers in `CssInjectionService`
@@ -459,12 +506,7 @@ class StockTokensService {
 	 *
 	 * @return array<string, string> Variable name => declared value.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) - another app's class, see the note
-	 *                                         on DEFAULT_THEME: a constructor
-	 *                                         type-hint would make this file
-	 *                                         unloadable without the theming app.
-	 *
-	 * @spec openspec/changes/component-playground/specs/nextcloud-variable-mapping/spec.md
+	 * @spec openspec/specs/nextcloud-variable-mapping/spec.md
 	 */
 	protected function stockVariables(): array {
 		try {

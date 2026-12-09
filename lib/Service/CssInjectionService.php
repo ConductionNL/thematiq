@@ -22,9 +22,6 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Service;
 
 use OCA\Thematiq\AppInfo\Application;
-use OCP\IConfig;
-use OCP\IURLGenerator;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -39,7 +36,7 @@ use Throwable;
  * its cascade position, and its loading condition are otherwise unchanged.
  *
  * The two `\OCP\Util::addStyle()` / `\OCP\Util::addHeader()` calls are
- * wrapped in the protected `emitStyle()` / `emitFontLink()` seams purely so
+ * wrapped in the protected `emitStyle()` / `emitStylesheetLink()` seams purely so
  * unit tests can assert the exact stylesheet sequence via a partial mock —
  * the real static calls delegate to the server-private `\OC_Util`, which is
  * not resolvable outside a full Nextcloud bootstrap. Production code always
@@ -47,12 +44,12 @@ use Throwable;
  *
  * @spec openspec/specs/css-architecture/spec.md
  *
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) - this class IS the cascade: one branch per layer the page may emit, and the order of
- *   those branches is the specification. Splitting it would spread the load order across files, which is the defect the single
- *   designSystemLayers() list exists to prevent.
- * @SuppressWarnings(PHPMD.CouplingBetweenObjects) - for the same reason: every collaborator here answers "does this layer load, and with
- *   what". A layer whose source lived behind a facade would be a layer whose position in the cascade is decided somewhere other than
- *   designSystemLayers(), which is exactly what this class exists to prevent.
+ * The set-dependent layers are listed by {@see TokenSetLayers::forSet()}; this
+ * class emits that list and the set-independent layers after it.
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) - every collaborator here answers "does this layer load, and with what". A layer
+ *   whose source lived behind a facade would be a layer whose position in the cascade is decided somewhere other than inject()
+ *   and TokenSetLayers::forSet(), which is exactly what the two exist to prevent.
  */
 class CssInjectionService {
 
@@ -61,7 +58,7 @@ class CssInjectionService {
 	 *
 	 * @var string
 	 */
-	private const THEMED_CONTEXTS_KEY = 'themed_contexts';
+	private const string THEMED_CONTEXTS_KEY = 'themed_contexts';
 
 	/**
 	 * The render-context names the `themed_contexts` allow-list recognizes.
@@ -71,120 +68,58 @@ class CssInjectionService {
 	 *
 	 * @var string[]
 	 */
-	private const VALID_CONTEXTS = ['user', 'login', 'guest', 'public', 'error'];
+	private const array VALID_CONTEXTS = ['user', 'login', 'guest', 'public', 'error'];
 
-	/**
-	 * The application configuration service.
-	 *
-	 * @var IConfig
-	 */
-	private IConfig $config;
+	/** @var TokenSetLayers The set-dependent layers, in cascade order. */
+	private TokenSetLayers $setLayers;
 
-	/**
-	 * Resolves which design system a token set uses and its stylesheet order.
-	 *
-	 * @var DesignSystemService
-	 */
-	private DesignSystemService $designSystemService;
-
-	/**
-	 * Ensures the custom-overrides.css file exists before it is loaded.
-	 *
-	 * @var CustomOverridesService
-	 */
-	private CustomOverridesService $overridesService;
-
-	/**
-	 * Gates and reads the freeform custom CSS layer.
-	 *
-	 * @var CustomCssService
-	 */
-	private CustomCssService $customCssService;
-
-	/**
-	 * Resolves admin-uploaded custom fonts.
-	 *
-	 * @var FontService
-	 */
-	private FontService $fontService;
-
-	/**
-	 * Builds the URL to the generated custom-fonts stylesheet route.
-	 *
-	 * @var IURLGenerator
-	 */
-	private IURLGenerator $urlGenerator;
-
-	/**
-	 * Resolves the effective token set for the requesting user (per-group
-	 * mapping, falling back to the instance default).
-	 *
-	 * @var GroupThemingService
-	 */
-	private GroupThemingService $groupThemingService;
-
-	/**
-	 * Injects the admin theme-preview banner (assets + initial state).
-	 *
-	 * @var ThemePreviewBannerService
-	 */
-	private ThemePreviewBannerService $previewBannerService;
-
-	/**
-	 * Records a layer that failed, so a skipped layer is never silent.
-	 *
-	 * @var LoggerInterface
-	 */
-	private LoggerInterface $logger;
-
-	/**
-	 * Resolves the `nextcloud` set from the running instance rather than from
-	 * the shipped snapshot of it.
-	 *
-	 * @var StockTokensService
-	 */
-	private StockTokensService $stockTokens;
+	/** @var LayoutOptionsService Resolves the workplace layout and the brand stripe for a token set. */
+	private LayoutOptionsService $layoutOptions;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param IConfig $config The config service.
-	 * @param DesignSystemService $designSystemService The design system resolver.
-	 * @param CustomOverridesService $overridesService The custom overrides file service.
-	 * @param CustomCssService $customCssService The freeform custom CSS service.
-	 * @param FontService $fontService The custom font resolver.
-	 * @param IURLGenerator $urlGenerator The URL generator.
-	 * @param GroupThemingService $groupThemingService The per-group token-set resolver.
-	 * @param ThemePreviewBannerService $previewBannerService The theme-preview banner injector.
-	 * @param LoggerInterface $logger The logger for skipped layers.
-	 * @param StockTokensService $stockTokens Resolves the `nextcloud` set from the running instance.
-	 *
-	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) - Nextcloud's container injects through the constructor and nothing else, so the
-	 *   parameter count is the collaborator count; see the class note on why that count is what it is.
+	 * @param CssInjectionContext $context The app config, the design systems, the URL generator and the log.
+	 * @param CssInjectionLayers $layers The custom CSS, the fonts, the preview banner, and the set and brand per request.
+	 * @param CssInjectionTokenFiles $files The stock tokens, the runtime files, the logo layer and the internal scopes.
+	 * @param CssInjectionChrome $chrome The workplace layout and the top bar parts.
 	 */
 	public function __construct(
-		IConfig $config,
-		DesignSystemService $designSystemService,
-		CustomOverridesService $overridesService,
-		CustomCssService $customCssService,
-		FontService $fontService,
-		IURLGenerator $urlGenerator,
-		GroupThemingService $groupThemingService,
-		ThemePreviewBannerService $previewBannerService,
-		LoggerInterface $logger,
-		StockTokensService $stockTokens,
+		private readonly CssInjectionContext $context,
+		private readonly CssInjectionLayers $layers,
+		private readonly CssInjectionTokenFiles $files,
+		private readonly CssInjectionChrome $chrome = new CssInjectionChrome(),
 	) {
-		$this->config = $config;
-		$this->designSystemService = $designSystemService;
-		$this->overridesService = $overridesService;
-		$this->customCssService = $customCssService;
-		$this->fontService = $fontService;
-		$this->urlGenerator = $urlGenerator;
-		$this->groupThemingService = $groupThemingService;
-		$this->previewBannerService = $previewBannerService;
-		$this->logger = $logger;
-		$this->stockTokens = $stockTokens;
+		$this->layoutOptions = ($chrome->layoutOptions ?? new LayoutOptionsService(
+			config: $context->config,
+			designSystemService: $context->designSystemService
+		));
+		$this->setLayers = self::setLayersFrom(context: $context, files: $files);
 	}//end __construct()
+
+	/**
+	 * The set-dependent layers, read through the token files.
+	 *
+	 * @param CssInjectionContext $context The app config, the design systems and the log.
+	 * @param CssInjectionTokenFiles $files The stock tokens, the runtime files, the logo layer and the internal scopes.
+	 *
+	 * @return TokenSetLayers
+	 */
+	private static function setLayersFrom(CssInjectionContext $context, CssInjectionTokenFiles $files): TokenSetLayers {
+		$entries = new TokenSetLayerEntries(
+			runtimeFiles: $files->runtimeFiles,
+			stockTokens: $files->stockTokens,
+			internalScopes: ($files->internalScopes ?? new InternalScopesService(files: $files->runtimeFiles)),
+			logger: $context->logger
+		);
+
+		return new TokenSetLayers(
+			designSystemService: $context->designSystemService,
+			config: $context->config,
+			logoLayer: $files->logoLayer,
+			entries: $entries
+		);
+	}//end setLayersFrom()
 
 	/**
 	 * Run one cascade layer, isolated from every other layer.
@@ -214,7 +149,7 @@ class CssInjectionService {
 		try {
 			$work();
 		} catch (Throwable $e) {
-			$this->logger->warning(
+			$this->context->logger->warning(
 				'nldesign: stylesheet layer "' . $layer . '" was skipped; the rest of the cascade still ran.',
 				[
 					'app' => Application::APP_ID,
@@ -237,72 +172,114 @@ class CssInjectionService {
 	 *
 	 * @param string $context One of `user`/`login`/`guest`/`public`/`error`,
 	 *                        or any other value (always themed — fail open).
+	 * @param string|null $appId The rendered app, for its brand (openspec/specs/per-app-theming/spec.md).
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/css-architecture/spec.md
 	 * @spec openspec/specs/custom-fonts/spec.md
 	 * @spec openspec/specs/marianne-font/spec.md
+	 * @spec openspec/specs/per-app-theming/spec.md
+	 * @spec openspec/specs/css-architecture/spec.md#requirement-the-theme-reaches-every-page-as-plain-css-variables
+	 * @spec openspec/specs/css-architecture/spec.md#requirement-the-theme-adds-no-script-to-an-ordinary-page
 	 */
-	public function inject(string $context): void {
+	public function inject(string $context, ?string $appId = null): void {
 		if ($this->isContextThemed(context: $context) === false) {
 			return;
 		}
 
-		// The active set is the per-group resolution (group mapping → instance
-		// default). With no mapping configured this is the plain appconfig
-		// value, so behaviour is byte-identical to a single-tenant instance.
-		//
-		// This block is the one PREREQUISITE, not a layer: every layer below
-		// is a function of it, so there is nothing to degrade to if it fails.
-		// It is still isolated, so a resolver failure logs and renders the
-		// page unthemed instead of throwing into the listener's catch-all.
-		try {
-			$tokenSet = $this->groupThemingService->resolveTokenSetForRequest();
-			$tokenSetMeta = $this->designSystemService->getTokenSetMeta(tokenSetId: $tokenSet);
-			$designSystemId = $tokenSetMeta['design_system'] ?? 'nldesign';
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'nldesign: could not resolve the active token set; no stylesheet layer was injected.',
-				[
-					'app' => Application::APP_ID,
-					'exception' => $e,
-				]
-			);
+		$page = $this->resolvePage(appId: $appId);
+		if ($page === null) {
 			return;
 		}
 
-		// EVERY LAYER BELOW IS INDEPENDENT — see runLayer() and nldesign#264.
-		// One failing layer must not be able to cancel the layers after it.
-		// 2/2b/3. Design-system stylesheets, Marianne, token + contrast layers.
+		// EVERY LAYER IS INDEPENDENT: see runLayer() and nldesign#264.
+		$this->injectStylesheetLayers(page: $page, appId: $appId, context: $context);
+		$this->injectPageLayers(page: $page, appId: $appId);
+	}//end inject()
+
+	/**
+	 * The active token set of this page and what it wears.
+	 *
+	 * The active set is the per-group resolution (group mapping, then the
+	 * instance default). With no mapping configured this is the plain
+	 * appconfig value, so behaviour is byte-identical to a single-tenant instance.
+	 *
+	 * This is the one PREREQUISITE, not a layer: every layer is a function of
+	 * it, so there is nothing to degrade to if it fails. It is still isolated,
+	 * so a resolver failure logs and renders the page unthemed instead of
+	 * throwing into the listener's catch-all.
+	 *
+	 * @param string|null $appId The rendered app, for its brand.
+	 *
+	 * @return array{tokenSet: string, tokenSetMeta: array, designSystemId: mixed}|null The page, or null when unresolved.
+	 *
+	 * @spec openspec/specs/per-app-theming/spec.md
+	 */
+	private function resolvePage(?string $appId): ?array {
+		try {
+			$resolved = $this->layers->brands->forApp(appId: $appId, styleId: self::LOGO_STYLE_ID);
+			$tokenSet = $resolved['tokenSet'];
+			$this->setLayers->useBrandLogo(brandLogo: $resolved['logo']);
+			$tokenSetMeta = $this->context->designSystemService->getTokenSetMeta(tokenSetId: $tokenSet);
+		} catch (Throwable $e) {
+			$this->context->logger->warning(
+				'nldesign: could not resolve the active token set; no stylesheet layer was injected.',
+				['app' => Application::APP_ID, 'exception' => $e]
+			);
+			return null;
+		}
+
+		return ['tokenSet' => $tokenSet, 'tokenSetMeta' => $tokenSetMeta, 'designSystemId' => ($tokenSetMeta['design_system'] ?? 'nldesign')];
+	}//end resolvePage()
+
+	/**
+	 * The stylesheet layers: 2/2b/3 design-system, Marianne, token and contrast
+	 * layers; 4/4.1 custom overrides, then freeform custom CSS; 4.5 custom
+	 * fonts; 5 the conditional stylesheets.
+	 *
+	 * @param array{tokenSet: string, tokenSetMeta: array, designSystemId: mixed} $page The page.
+	 * @param string|null $appId The rendered app, for its own workplace stylesheet.
+	 * @param string $context The render context, for the login and guest pages' stylesheet.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/css-architecture/spec.md
+	 * @spec openspec/specs/custom-fonts/spec.md
+	 */
+	private function injectStylesheetLayers(array $page, ?string $appId, string $context): void {
+		$tokenSet = $page['tokenSet'];
+		$designSystemId = $page['designSystemId'];
 		$this->runLayer(
 			layer: 'design-system-styles',
 			work: fn () => $this->injectDesignSystemStyles(designSystemId: $designSystemId, tokenSet: $tokenSet)
 		);
+		$this->runLayer(layer: 'override-styles', work: fn () => $this->injectOverrideStyles(tokenSet: $tokenSet, designSystemId: $designSystemId));
+		$this->runLayer(layer: 'custom-font-link', work: fn () => $this->injectCustomFontLink(designSystemId: $designSystemId));
+		$this->runLayer(layer: 'conditional-styles', work: fn () => $this->injectConditionalStyles(tokenSet: $tokenSet, appId: $appId, context: $context));
+	}//end injectStylesheetLayers()
 
-		// 4/4.1. Custom overrides, then freeform custom CSS.
-		$this->runLayer(
-			layer: 'override-styles',
-			work: fn () => $this->injectOverrideStyles(tokenSet: $tokenSet, designSystemId: $designSystemId)
-		);
-
-		// 4.5. Custom fonts.
-		$this->runLayer(
-			layer: 'custom-font-link',
-			work: fn () => $this->injectCustomFontLink(designSystemId: $designSystemId)
-		);
-
-		// 5. Conditional stylesheets.
-		$this->runLayer(layer: 'conditional-styles', work: fn () => $this->injectConditionalStyles());
-
-		// 6. Preview banner — ONLY when a theme preview is active for this
-		// request's user. Every other user (and every anonymous render) pays
-		// nothing: no script, no style, no initial state.
+	/**
+	 * The person the workplace top bar names, its apps menu and search words,
+	 * then (6) the preview banner: only with a preview active for this user.
+	 *
+	 * @param array{tokenSet: string, tokenSetMeta: array, designSystemId: mixed} $page The page.
+	 * @param string|null $appId The rendered app, for its search words.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/per-app-theming/spec.md
+	 */
+	private function injectPageLayers(array $page, ?string $appId): void {
+		$tokenSet = $page['tokenSet'];
+		$this->runLayer(layer: 'header-user', work: fn () => $this->chrome->headerUser?->inject(tokenSet: $tokenSet, layoutOptions: $this->layoutOptions));
+		$this->runLayer(layer: 'app-menu', work: fn () => $this->chrome->appMenu?->inject(tokenSet: $tokenSet, layoutOptions: $this->layoutOptions));
+		$this->runLayer(layer: 'search-placeholder', work: fn () => $this->chrome->searchPlaceholder?->inject(appId: $appId));
 		$this->runLayer(
 			layer: 'preview-banner',
-			work: fn () => $this->previewBannerService->inject(tokenSet: $tokenSet, tokenSetMeta: $tokenSetMeta)
+			work: fn () => $this->layers->previewBannerService->inject(tokenSet: $tokenSet, tokenSetMeta: $page['tokenSetMeta'])
 		);
-	}//end inject()
+	}//end injectPageLayers()
 
 	/**
 	 * Emit the design-system stylesheets and, for every system that reads
@@ -317,196 +294,53 @@ class CssInjectionService {
 	 * @spec openspec/specs/marianne-font/spec.md
 	 */
 	private function injectDesignSystemStyles(string $designSystemId, string $tokenSet): void {
-		foreach ($this->designSystemLayers(designSystemId: $designSystemId, tokenSet: $tokenSet) as $entry) {
+		// Nextcloud prints every addStyle() stylesheet before every header. A
+		// runtime layer is a header, so once one is emitted, the static layers
+		// after it are linked as headers too, or they would move ahead of it.
+		$linked = false;
+		foreach ($this->setLayers->forSet(designSystemId: $designSystemId, tokenSet: $tokenSet) as $entry) {
+			$linked = ($linked === true || $entry['kind'] === 'runtime');
+			if ($linked === true && $entry['kind'] === 'file') {
+				$this->emitStylesheetLink(url: $this->staticLayerUrl(file: (string)$entry['file']));
+				continue;
+			}
+
 			$this->emitLayer(entry: $entry);
 		}
 	}//end injectDesignSystemStyles()
 
 	/**
-	 * The set-dependent part of the cascade, as DATA.
+	 * The URL of a static app stylesheet, with the installed version and the theming
+	 * cachebuster as cache-buster: the same pair the app's scripts carry, so a deploy
+	 * that keeps the version but raises the cachebuster never pairs a cached sheet with
+	 * a new script.
 	 *
-	 * Every layer whose presence or content depends on the active token set
-	 * (or on the design system that set belongs to) is listed here, in cascade
-	 * order, and {@see self::injectDesignSystemStyles()} emits the list
-	 * verbatim. {@see self::getStylesheetManifest()} hands the SAME list to the
-	 * admin panel, which is how a set can be applied to the page the admin is
-	 * looking at without a reload: the client removes the elements this list
-	 * produced for the old set and inserts the ones it produces for the new
-	 * one. One owner for the cascade, so the two can never disagree about
-	 * which files make up a set.
+	 * @param string $file The stylesheet path relative to `css/`, without extension.
 	 *
-	 * The set-INDEPENDENT layers — custom-overrides.css, custom-css.css, the
-	 * hide-slogan / show-menu-labels toggles, the preview banner — are
-	 * deliberately not here: they are emitted after this list by `inject()`,
-	 * do not change when the set changes, and must keep their position AFTER
-	 * the set layers so an admin's overrides still win.
-	 *
-	 * @param string $designSystemId The resolved design system id.
-	 * @param string $tokenSet       The token set id.
-	 *
-	 * @return array<int, array{layer: string, kind: string, file?: string, css?: string, id?: string}>
-	 *         Ordered entries: `kind` is `file` (a stylesheet under `css/`, `file` without extension)
-	 *         or `inline` (a `<style>` block, `css`, with the element `id` the client replaces).
-	 *
-	 * @SuppressWarnings(PHPMD.NPathComplexity) - the path count IS the number of
-	 *   layer combinations a page can emit, and each branch here is one
-	 *   documented condition. Extracting halves would move part of the load
-	 *   order out of the one list that states it.
-	 *
-	 * @spec openspec/specs/css-architecture/spec.md
-	 * @spec openspec/changes/apply-without-reload/specs/css-architecture/spec.md
+	 * @return string The URL.
 	 */
-	private function designSystemLayers(string $designSystemId, string $tokenSet): array {
-		$designSystem = $this->designSystemService->getDesignSystem(id: $designSystemId);
-		$layers = [];
+	private function staticLayerUrl(string $file): string {
+		$version = $this->context->config->getAppValue(Application::APP_ID, 'installed_version', '0')
+			. '-' . $this->context->config->getAppValue('theming', 'cachebuster', '0');
 
-		// 2. Load design system stylesheets in declared order.
-		// For "none" (stock Nextcloud) this array is empty — no CSS loads.
-		foreach ($designSystem['stylesheets'] as $stylesheet) {
-			$layers[] = ['layer' => 'design-system', 'kind' => 'file', 'file' => $stylesheet];
-		}
-
-		// 2b. Marianne (French State typeface) — gated, inert-by-default
-		// self-hosted font layer, emitted directly after the design-system
-		// stylesheets above (which already include the base
-		// systems/lasuite/fonts layer) so its real @font-face declarations
-		// exist. See marianneLayer() for the gate condition.
-		$marianne = $this->marianneLayer(designSystemId: $designSystemId);
-		if ($marianne !== null) {
-			$layers[] = $marianne;
-		}
-
-		// 3. Load token values (only when a design system reads --nldesign-* vars).
-		if ($designSystemId === 'none') {
-			return array_merge($layers, $this->noDesignSystemLayers(tokenSet: $tokenSet));
-		}
-
-		// 3a-1. The `nextcloud` set is the one set whose values belong to
-		// something else: it exists to reproduce the appearance of the running
-		// instance, and that appearance changes with every Nextcloud release.
-		// A shipped file can only ever hold a snapshot of one version, so it is
-		// resolved from the instance instead and the file is kept as a
-		// fallback. See StockTokensService for the measurements and for why a
-		// stylesheet cannot do this with var().
-		$stockCss = null;
-		if ($tokenSet === self::STOCK_TOKEN_SET) {
-			$stockCss = $this->stockTokens->getCss();
-		}
-
-		// 3a-2. The shipped file is the layer unless the instance answered, in
-		// which case the resolved block takes its place.
-		$tokenLayer = ['layer' => 'tokens', 'kind' => 'file', 'file' => 'tokens/' . $tokenSet];
-		if ($stockCss !== null) {
-			$tokenLayer = [
-				'layer' => 'tokens',
-				'kind' => 'inline',
-				'css' => $stockCss,
-				'id' => self::STOCK_TOKENS_STYLE_ID,
-			];
-		}
-
-		$layers[] = $tokenLayer;
-
-		// 3a0. The logo as an ABSOLUTE url, overriding the relative one the token
-		// file declares. See logoUrlLayer() — a relative url() inside a custom
-		// property is resolved against the stylesheet that USES it, and the use
-		// sites sit at different depths.
-		$logo = $this->logoUrlLayer(tokenSet: $tokenSet);
-		if ($logo !== null) {
-			$layers[] = $logo;
-		}
-
-		// 3a. Element overrides belonging to this token set, directly after its
-		// tokens so they win the cascade over the design system's shared
-		// element-overrides.css (emitted in step 2). Kept OUT of the token file
-		// because a shipped token file is exactly one flat `:root { }` block and
-		// the scoped-application contract depends on that shape.
-		if (is_file($this->appPath() . '/css/token-overrides/' . $tokenSet . '.css') === true) {
-			$layers[] = ['layer' => 'token-overrides', 'kind' => 'file', 'file' => 'token-overrides/' . $tokenSet];
-		}
-
-		// 3b. Generated dark-mode variant, directly after the light layer
-		// so its media-query/attribute-scoped rules override it — only
-		// when the toggle is on AND a generated file exists for this set.
-		// A disabled toggle or a set without a variant adds nothing.
-		if ($this->hasDarkVariantLayer(tokenSet: $tokenSet) === true) {
-			$layers[] = ['layer' => 'dark-variant', 'kind' => 'file', 'file' => 'tokens/dark/' . $tokenSet];
-		}
-
-		// Functional contrast fix shared by all design systems: app icons
-		// that carry their white fill on <path> vanish on light surfaces
-		// in the NC 34 app-management list (see css/icon-contrast.css).
-		$layers[] = ['layer' => 'contrast', 'kind' => 'file', 'file' => 'icon-contrast'];
-		// Functional contrast fix shared by all design systems: our error
-		// fill is a saturated brand red where Nextcloud's is pale, so the
-		// components painting --color-error-text on it lose all contrast
-		// (see css/error-contrast.css).
-		$layers[] = ['layer' => 'contrast', 'kind' => 'file', 'file' => 'error-contrast'];
-
-		// 3.9. Component scopes, last of the set layers: it captures the `:root`
-		// declarations the layers above make, and the admin's own overrides come
-		// after it and are allowed to move the brand values those captures resolve
-		// to. It rides with the set layers rather than beside them so `none` stays
-		// stock — that branch returns above — and so the manifest carries it, which
-		// is what lets the client add and remove it without a reload.
-		$layers[] = ['layer' => 'component-scopes', 'kind' => 'file', 'file' => 'component-scopes'];
-
-		return $layers;
-	}//end designSystemLayers()
+		return $this->context->urlGenerator->linkTo(appName: Application::APP_ID, file: 'css/' . $file . '.css') . '?v=' . rawurlencode($version);
+	}//end staticLayerUrl()
 
 	/**
-	 * The set layers of a token set on the `none` design system.
+	 * Emit one entry from {@see TokenSetLayers::forSet()}.
 	 *
-	 * STOCK STILL GETS THE COMPONENT LAYER, and that is the difference between
-	 * a themable instance and an inert one.
-	 *
-	 * `none` means "no design system", not "the app does nothing". Every
-	 * instance STARTS on the stock `nextcloud` set, so without this the token
-	 * editor and the playground could not move a single colour until an admin
-	 * had already picked some other theme — you had to have a theme before you
-	 * could make one.
-	 *
-	 * Emitting it costs nothing visually. This layer only REDIRECTS Nextcloud's
-	 * own variables inside a component's subtree, and every component token is
-	 * undeclared until somebody sets one, so an untouched stock instance
-	 * resolves each redirect straight back to the captured global and renders
-	 * byte-identically to stock. What it buys is that the overrides file —
-	 * which is emitted after this list whatever the design system — finally has
-	 * something reading the tokens it writes.
-	 *
-	 * A CUSTOM set on `none` is a theme saved off stock Nextcloud, and its file
-	 * is the only place its values live — the header colour an admin set and
-	 * saved as a theme, for one. The stock set itself has no file to load: it
-	 * IS the running Nextcloud. Leaving the custom file out too put the saved
-	 * theme in the dropdown and none of it on the page.
-	 *
-	 * @param string $tokenSet The token set id.
-	 *
-	 * @return array<int, array{layer: string, kind: string, file: string}> The entries, in cascade order.
-	 *
-	 * @spec openspec/specs/css-architecture/spec.md
-	 */
-	private function noDesignSystemLayers(string $tokenSet): array {
-		$layers = [];
-		if ($tokenSet !== self::STOCK_TOKEN_SET) {
-			$layers[] = ['layer' => 'tokens', 'kind' => 'file', 'file' => 'tokens/' . $tokenSet];
-		}
-
-		$layers[] = ['layer' => 'component-scopes', 'kind' => 'file', 'file' => 'component-scopes'];
-
-		return $layers;
-	}//end noDesignSystemLayers()
-
-	/**
-	 * Emit one entry from {@see self::designSystemLayers()}.
-	 *
-	 * @param array{layer: string, kind: string, file?: string, css?: string, id?: string} $entry The layer entry.
+	 * @param array{layer: string, kind: string, file?: string, name?: string, css?: string, id?: string} $entry The layer entry.
 	 *
 	 * @return void
 	 */
 	private function emitLayer(array $entry): void {
 		if ($entry['kind'] === 'inline') {
 			$this->emitInlineStyle(css: (string)$entry['css'], id: ($entry['id'] ?? null));
+			return;
+		}
+
+		if ($entry['kind'] === 'runtime') {
+			$this->emitStylesheetLink(url: $this->files->runtimeFiles->routeUrl(name: (string)$entry['name']));
 			return;
 		}
 
@@ -518,7 +352,7 @@ class CssInjectionService {
 	 * it, resolved to URLs, so the admin panel can swap one set for another
 	 * without a reload.
 	 *
-	 * Built from {@see self::designSystemLayers()} — the list `inject()` emits
+	 * Built from {@see TokenSetLayers::forSet()} — the list `inject()` emits
 	 * — so the client never has to guess which `<link>`s belong to Thematiq or
 	 * in which order they go. The set-independent layers (custom overrides,
 	 * freeform CSS, the toggles) are not part of the manifest: they do not
@@ -536,58 +370,78 @@ class CssInjectionService {
 	 * @return array{
 	 *     tokenSet: string,
 	 *     designSystem: string,
-	 *     layers: array<int, array{layer: string, kind: string, href?: string, css?: string, id?: string}>
+	 *     layers: array<int, array{layer: string, kind: string, href?: string, css?: string, id?: string}>,
+	 *     layout: array<string, bool|int|string|null>
 	 * }
 	 *
-	 * @spec openspec/changes/apply-without-reload/specs/css-architecture/spec.md
+	 * @spec openspec/specs/css-architecture/spec.md
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-layout-defaults
 	 */
 	public function getStylesheetManifest(string $tokenSet): array {
-		$tokenSetMeta = $this->designSystemService->getTokenSetMeta(tokenSetId: $tokenSet);
+		$tokenSetMeta = $this->context->designSystemService->getTokenSetMeta(tokenSetId: $tokenSet);
 		$designSystemId = (string)($tokenSetMeta['design_system'] ?? 'nldesign');
-		$version = $this->config->getAppValue(Application::APP_ID, 'installed_version', '0');
-
-		$layers = [];
-		foreach ($this->designSystemLayers(designSystemId: $designSystemId, tokenSet: $tokenSet) as $entry) {
-			if ($entry['kind'] === 'inline') {
-				$layers[] = [
-					'layer' => $entry['layer'],
-					'kind' => 'inline',
-					'id' => (string)($entry['id'] ?? ''),
-					'css' => (string)$entry['css'],
-				];
-				continue;
-			}
-
-			$layers[] = [
-				'layer' => $entry['layer'],
-				'kind' => 'file',
-				'href' => $this->urlGenerator->linkTo(appName: Application::APP_ID, file: 'css/' . $entry['file'] . '.css')
-					. '?v=' . rawurlencode($version),
-			];
-		}
-
-		// 4.5 Custom fonts — see injectCustomFontLink(): only for a design
-		// system that reads token variables, and only when fonts exist.
-		if ($designSystemId !== 'none' && $this->fontService->hasFonts() === true) {
-			$layers[] = [
-				'layer' => 'custom-font',
-				'kind' => 'file',
-				'href' => $this->urlGenerator->linkToRoute('thematiq.font.css') . '?v=' . $this->fontService->getRevision(),
-			];
-		}
+		$layers = array_map(
+			fn (array $entry): array => $this->manifestLayer(entry: $entry),
+			$this->setLayers->forSet(designSystemId: $designSystemId, tokenSet: $tokenSet)
+		);
 
 		return [
 			'tokenSet' => $tokenSet,
 			'designSystem' => $designSystemId,
-			'layers' => $layers,
+			'layers' => array_merge($layers, $this->customFontLayers(designSystemId: $designSystemId)),
+			// Not layers of the set: the two conditional stylesheets that can follow it.
+			'layout' => $this->layoutOptions->resolved(tokenSet: $tokenSet),
 		];
 	}//end getStylesheetManifest()
+
+	/**
+	 * One set layer as the manifest carries it: inline CSS with its element
+	 * id, or a stylesheet resolved to its URL.
+	 *
+	 * @param array{layer: string, kind: string, file?: string, name?: string, css?: string, id?: string} $entry The layer entry.
+	 *
+	 * @return array{layer: string, kind: string, href?: string, css?: string, id?: string}
+	 *
+	 * @spec openspec/specs/css-architecture/spec.md
+	 */
+	private function manifestLayer(array $entry): array {
+		if ($entry['kind'] === 'inline') {
+			return ['layer' => $entry['layer'], 'kind' => 'inline', 'id' => (string)($entry['id'] ?? ''), 'css' => (string)$entry['css']];
+		}
+
+		if ($entry['kind'] === 'runtime') {
+			return ['layer' => $entry['layer'], 'kind' => 'file', 'href' => $this->files->runtimeFiles->routeUrl(name: (string)$entry['name'])];
+		}
+
+		return ['layer' => $entry['layer'], 'kind' => 'file', 'href' => $this->staticLayerUrl(file: (string)$entry['file'])];
+	}//end manifestLayer()
+
+	/**
+	 * The generated custom-fonts stylesheet (4.5), only for a design system
+	 * that reads token variables, and only when fonts exist; so it appears or
+	 * disappears with the set.
+	 *
+	 * @param string $designSystemId The resolved design system id.
+	 *
+	 * @return array<int, array{layer: string, kind: string, href: string}> Zero or one entry.
+	 *
+	 * @spec openspec/specs/custom-fonts/spec.md
+	 */
+	private function customFontLayers(string $designSystemId): array {
+		if ($designSystemId === 'none' || $this->layers->fontService->hasFonts() === false) {
+			return [];
+		}
+
+		$href = $this->context->urlGenerator->linkToRoute('thematiq.font.css') . '?v=' . $this->layers->fontService->getRevision();
+
+		return [['layer' => 'custom-font', 'kind' => 'file', 'href' => $href]];
+	}//end customFontLayers()
 
 	/**
 	 * Emit the admin-authored override layers: the always-present
 	 * custom-overrides stylesheet, then the freeform custom CSS.
 	 *
-	 * @param string $tokenSet       The token set this page renders.
+	 * @param string $tokenSet The token set this page renders.
 	 * @param string $designSystemId The design system that set wears.
 	 *
 	 * @return void
@@ -605,41 +459,21 @@ class CssInjectionService {
 		// CustomOverridesService.
 		$overridesFile = CustomOverridesService::fileFor(tokenSet: $tokenSet, designSystemId: $designSystemId);
 		//
-		// `ensureExists()` WRITES `css/custom-overrides.css` INSIDE THE APP
-		// DIRECTORY, which is exactly the write a read-only or
-		// root-owned-checkout deployment refuses (nldesign#264). It throws only
-		// when the file is absent AND could not be created, so on failure there
-		// is no file to link — emitting the tag anyway would add a guaranteed
-		// 404 to every page. The freeform layer below is unrelated and still
-		// runs, and the skip is logged rather than silent.
-		$overridesReady = true;
-		try {
-			$this->overridesService->ensureExists(tokenSet: $tokenSet);
-		} catch (Throwable $e) {
-			$overridesReady = false;
-			$this->logger->warning(
-				'nldesign: css/' . $overridesFile . '.css is absent and could not be created, so the custom-overrides '
-				. 'layer was skipped. The app directory is not writable by the web server; generated CSS belongs '
-				. 'in appdata (see nldesign#264).',
-				[
-					'app' => Application::APP_ID,
-					'exception' => $e,
-				]
-			);
-		}
-
-		if ($overridesReady === true) {
-			$this->emitStyle(file: $overridesFile);
+		// Kept in app data and linked only once saved: writing it on render
+		// is what gave every instance a code integrity warning.
+		$overridesName = 'css/' . $overridesFile . '.css';
+		if ($this->files->runtimeFiles->store()->exists(name: $overridesName) === true) {
+			$this->emitStylesheetLink(url: $this->files->runtimeFiles->routeUrl(name: $overridesName));
 		}
 
 		// 4.1 Freeform custom CSS — admin-authored arbitrary rules. Emitted
 		// AFTER custom-overrides so administrator intent wins the cascade, and
 		// only when the feature is switched on AND something is actually
 		// stored, so an instance that never opts in loads nothing at all.
-		if ($this->customCssService->isEnabled() === true
-			&& $this->customCssService->hasContent() === true
+		if ($this->layers->customCssService->isEnabled() === true
+			&& $this->layers->customCssService->hasContent() === true
 		) {
-			$this->emitStyle(file: 'custom-css');
+			$this->emitStylesheetLink(url: $this->files->runtimeFiles->routeUrl(name: CustomCssService::FILE));
 		}
 	}//end injectOverrideStyles()
 
@@ -660,17 +494,15 @@ class CssInjectionService {
 		// file under css/) AFTER the token-set styles so the font tokens win
 		// the cascade, and only when at least one font is configured, so a
 		// themed instance with zero uploaded fonts issues no extra request.
-		if ($designSystemId === 'none' || $this->fontService->hasFonts() === false) {
-			return;
+		foreach ($this->customFontLayers(designSystemId: $designSystemId) as $layer) {
+			$this->emitStylesheetLink(url: $layer['href']);
 		}
-
-		$cssUrl = $this->urlGenerator->linkToRoute('thematiq.font.css') . '?v=' . $this->fontService->getRevision();
-		$this->emitFontLink(url: $cssUrl);
 	}//end injectCustomFontLink()
 
 	/**
-	 * Emit the appconfig-gated hide-slogan, show-menu-labels and primary-lock
-	 * stylesheets.
+	 * Emit the appconfig-gated hide-slogan, show-menu-labels, workplace-layout,
+	 * brand-stripe and primary-lock stylesheets. The layout pair is resolved for
+	 * this page's token set, which may carry its defaults ({@see LayoutOptionsService}).
 	 *
 	 * `primary-lock` is emitted LAST on purpose. It and `custom-overrides.css`
 	 * both write `--nldesign-component-*` at `:root` with `!important`, so the
@@ -679,148 +511,56 @@ class CssInjectionService {
 	 * deleted: turning the setting off drops this layer and the stored values
 	 * take effect again.
 	 *
+	 * @param string $tokenSet The token set this page renders with.
+	 * @param string|null $appId The rendered app, for its own workplace stylesheet.
+	 * @param string $context The render context: a page that is not a user's gets the light layout's login sheet.
+	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/css-architecture/spec.md
 	 * @spec openspec/specs/component-tokens/spec.md
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-layout-draws-mail-calendar-and-deck-as-the-boards
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-layout-is-one-conditional-stylesheet
+	 * @spec openspec/specs/brand-stripe/spec.md#requirement-the-stripe-is-one-conditional-stylesheet
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-each-newer-option-is-one-conditional-stylesheet
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-no-page-pays-more-layout-css-than-mail-paid-req-tqss-007
+	 * @spec openspec/specs/menu-labels/spec.md
 	 */
-	private function injectConditionalStyles(): void {
-		if ($this->config->getAppValue(Application::APP_ID, 'hide_slogan', '0') === '1') {
-			$this->emitStyle(file: 'hide-slogan');
+	private function injectConditionalStyles(string $tokenSet, ?string $appId, string $context): void {
+		// Headers, not addStyle(): Nextcloud prints every addStyle() stylesheet
+		// before every header, and the saved overrides are a header, so as
+		// addStyle() entries the toggles landed before custom-overrides. The
+		// spec puts them after it (css-architecture, hide-slogan, menu-labels),
+		// which is also where the admin page appends them on a toggle.
+		if ($this->context->config->getAppValue(Application::APP_ID, 'hide_slogan', '0') === '1') {
+			$this->emitStylesheetLink(url: $this->staticLayerUrl(file: 'hide-slogan'));
 		}
 
-		if ($this->config->getAppValue(Application::APP_ID, 'show_menu_labels', '0') === '1') {
-			$this->emitStyle(file: 'show-menu-labels');
+		// Nextcloud's own menu labels, with Show titles in the top bar on and no workplace apps
+		// menu on the page: its .app-item__label rules would reach the workplace menu too.
+		$topBarTitles = new AppMenuTopBarTitles(config: $this->context->config);
+		if ($topBarTitles->isOn() === true && $topBarTitles->workplaceMenu(sheets: $this->layoutOptions->stylesheets(tokenSet: $tokenSet)) === false) {
+			$this->emitStylesheetLink(url: $this->staticLayerUrl(file: 'show-menu-labels'));
 		}
 
-		if ($this->config->getAppValue(Application::APP_ID, 'primary_drives_components', '0') === '1') {
-			$this->emitStyle(file: 'primary-lock');
+		$resolved = $this->layoutOptions->resolved(tokenSet: $tokenSet);
+		$sheets = new LayoutStylesheets();
+		$files = array_merge(
+			$sheets->withContext(files: $this->layoutOptions->stylesheets(tokenSet: $tokenSet), resolved: $resolved, context: $context),
+			$sheets->forApp(resolved: $resolved, appId: $appId)
+		);
+		foreach ($files as $file) {
+			$this->emitStylesheetLink(url: $this->staticLayerUrl(file: $file));
+		}
+
+		array_map(fn (array $row) => $this->emitInlineStyle(css: $row['css'], id: $row['id']), $this->layoutOptions->inlineStyles(tokenSet: $tokenSet));
+
+		// A header, so it follows the overrides and custom CSS links: it must
+		// come last, or a stored value would beat the lock.
+		if ($this->context->config->getAppValue(Application::APP_ID, 'primary_drives_components', '0') === '1') {
+			$this->emitStylesheetLink(url: $this->staticLayerUrl(file: 'primary-lock'));
 		}
 	}//end injectConditionalStyles()
-
-	/**
-	 * Re-declare the active set's logo as an ABSOLUTE url.
-	 *
-	 * 🔴 A RELATIVE `url()` INSIDE A CUSTOM PROPERTY IS RESOLVED AGAINST THE
-	 * STYLESHEET THAT USES IT, not the one that declares it. The token files
-	 * declare `url('../../img/logos/<set>.svg')`, which is correct relative to
-	 * `css/tokens/` — but the property is consumed in
-	 * `css/systems/nldesign/theme.css` and in `css/token-overrides/*.css`, which
-	 * sit at DIFFERENT depths, so no single relative path can be right for both.
-	 *
-	 * Measured: the browser asked for `…/css/img/logos/rijkshuisstijl.svg` (the
-	 * `theme.css` depth) and got a 404. A 404 is re-requested on every
-	 * recompute, including on an OS dark/light flip — which is why this
-	 * presented itself as an e2e failure asserting that the OS switch issues no
-	 * requests. The switch was pure CSS; a broken image was not.
-	 *
-	 * `linkTo()` resolves the install root, so this works under `custom_apps`
-	 * and under `apps` without either being hard-coded.
-	 *
-	 * A SET THAT SHIPS NO LOGO GETS NEXTCLOUD'S OWN. `theme.css` blanks the
-	 * stock logo (`background-image: var(--nldesign-logo-url, none)`) so a set's
-	 * artwork can take its place; for the ~20 shipped sets with no
-	 * `img/logos/<id>.svg` that resolved to `none`, and the header simply had a
-	 * 56px hole where every stock installation shows the Nextcloud logo. There
-	 * is no CSS-only fix: a `!important` declaration whose `var()` chain ends
-	 * unresolved is still the winning declaration and computes to `unset`, so
-	 * Nextcloud's own rule never comes back — and its fallback URL is relative
-	 * to `core/css/server.css`, a depth this app cannot spell. So the fallback
-	 * chain is emitted here, where the webroot is known: the theming app's own
-	 * `--image-logoheader` / `--image-logo` first (an admin-uploaded logo is
-	 * still an admin-uploaded logo), then core's `logo.svg`.
-	 *
-	 * WHICH fallback depends on whether the ADMIN uploaded a logo, which is why
-	 * the branch is taken here and not in CSS:
-	 *
-	 *  - Uploaded logo → it is brand artwork and is shown as it is, through the
-	 *    theming app's own `--image-logoheader` / `--image-logo`, with no filter.
-	 *  - No uploaded logo → core's `logo.svg`, which is WHITE, drawn for
-	 *    Nextcloud's dark-blue header. A `filter` cannot tint an image to an
-	 *    arbitrary colour, and this app's shipped sets paint headers from white
-	 *    (Rijkshuisstijl, Amsterdam, Cunningham) to saturated (Zwolle's blue,
-	 *    Rotterdam's green), so no single filter is right for all of them. It
-	 *    is MASKED instead — the SVG becomes the alpha channel and the
-	 *    background paints `--nldesign-color-header-text`, which is by
-	 *    definition the colour this set says is legible on its own header.
-	 *    That is the technique
-	 *    `css/systems/lasuite/element-overrides.css` already documents for the
-	 *    same image.
-	 *
-	 * A set that ships its own artwork is not touched here at all and keeps
-	 * whatever `--nldesign-logo-filter` its token file declares.
-	 *
-	 * @param string $tokenSet The selected token set id.
-	 *
-	 * @return array{layer: string, kind: string, css: string, id: string}|null The inline layer, or null when
-	 *         nothing can be said about the logo (core's logo.svg unresolvable).
-	 *
-	 * @spec openspec/specs/app-token-set-selection/spec.md
-	 */
-	private function logoUrlLayer(string $tokenSet): ?array {
-		// A converter-extracted logo may be any raster or vector type Nextcloud's
-		// ImageManager accepts; a shipped set's is an .svg. First match wins.
-		$relative = null;
-		foreach (['svg', 'png', 'jpg', 'gif', 'webp'] as $extension) {
-			$candidate = 'img/logos/' . $tokenSet . '.' . $extension;
-			if (is_file($this->appPath() . '/' . $candidate) === true) {
-				$relative = $candidate;
-				break;
-			}
-		}
-
-		// UNQUOTED on purpose, here and below. `Util::addHeader()` HTML-escapes
-		// its text, so a quoted `url("…")` reaches the page as
-		// `url(&quot;…&quot;)` and the declaration is invalid — measured in the
-		// browser. An app path carries no spaces, parentheses or quotes, so
-		// unquoted is both valid and safe.
-		if ($relative !== null) {
-			return $this->inlineLayer(
-				css: ':root{--nldesign-logo-url:url('
-					. $this->urlGenerator->linkTo(appName: Application::APP_ID, file: $relative)
-					. ')}'
-			);
-		}
-
-		// The same appconfig keys `ThemingDefaults` reads to decide whether a
-		// custom logo exists at all.
-		$hasUploadedLogo = ($this->config->getAppValue('theming', 'logoheaderMime', '') !== ''
-			|| $this->config->getAppValue('theming', 'logoMime', '') !== '');
-		if ($hasUploadedLogo === true) {
-			return $this->inlineLayer(
-				css: ':root{--nldesign-logo-url:var(--image-logoheader,var(--image-logo));'
-					. '--nldesign-logo-filter:none}'
-			);
-		}
-
-		// `imagePath()` THROWS when it cannot resolve the file, and this method
-		// runs inside the design-system layer, so an unhandled throw here would
-		// also cancel the dark-variant and contrast stylesheets emitted after
-		// it. Without the URL there is nothing to mask, so the header keeps the
-		// pre-existing empty slot rather than gaining a coloured block.
-		try {
-			$logo = $this->urlGenerator->imagePath(appName: 'core', file: 'logo/logo.svg');
-		} catch (Throwable $e) {
-			$this->logger->debug(
-				'nldesign: core logo.svg could not be resolved, so the header keeps the active set\'s own (absent) logo.',
-				[
-					'app' => Application::APP_ID,
-					'exception' => $e,
-				]
-			);
-			return null;
-		}
-
-		$mask = 'url(' . $logo . ') no-repeat center / contain!important';
-
-		return $this->inlineLayer(
-			css: '#nextcloud .logo{background-image:none!important;'
-				. 'background-color:var(--nldesign-color-header-text,#333333)!important;'
-				. 'filter:none!important;'
-				. '-webkit-mask:' . $mask . ';'
-				. 'mask:' . $mask . '}'
-		);
-	}//end logoUrlLayer()
 
 	/**
 	 * The `id` the logo `<style>` carries on the page.
@@ -831,7 +571,16 @@ class CssInjectionService {
 	 *
 	 * @var string
 	 */
-	public const LOGO_STYLE_ID = 'nldesign-logo-url';
+	public const string LOGO_STYLE_ID = 'nldesign-logo-url';
+
+	/**
+	 * The `id` the dark logo `<style>` carries on the page (see
+	 * {@see LogoLayerService::darkLayer()}), on the same contract as
+	 * {@see self::LOGO_STYLE_ID}.
+	 *
+	 * @var string
+	 */
+	public const string DARK_LOGO_STYLE_ID = 'thematiq-dark-logo-url';
 
 	/**
 	 * The token set that means "look like this Nextcloud", and therefore the
@@ -839,7 +588,7 @@ class CssInjectionService {
 	 *
 	 * @var string
 	 */
-	public const STOCK_TOKEN_SET = 'nextcloud';
+	public const string STOCK_TOKEN_SET = TokenSetLayers::STOCK_TOKEN_SET;
 
 	/**
 	 * The `id` the resolved stock-tokens `<style>` carries on the page.
@@ -849,18 +598,12 @@ class CssInjectionService {
 	 *
 	 * @var string
 	 */
-	public const STOCK_TOKENS_STYLE_ID = 'nldesign-stock-tokens';
+	public const string STOCK_TOKENS_STYLE_ID = TokenSetLayerEntries::STOCK_TOKENS_STYLE_ID;
 
 	/**
-	 * Build the logo layer entry.
-	 *
-	 * @param string $css The stylesheet body.
-	 *
-	 * @return array{layer: string, kind: string, css: string, id: string} The entry.
+	 * The id of the inline `<style>` carrying the internal scopes.
 	 */
-	private function inlineLayer(string $css): array {
-		return ['layer' => 'logo-url', 'kind' => 'inline', 'css' => $css, 'id' => self::LOGO_STYLE_ID];
-	}//end inlineLayer()
+	public const string INTERNAL_SCOPES_STYLE_ID = TokenSetLayerEntries::INTERNAL_SCOPES_STYLE_ID;
 
 	/**
 	 * Emit one inline `<style>` block into the page head.
@@ -868,9 +611,9 @@ class CssInjectionService {
 	 * Indirected for the same reason as `emitStyle()`: it is a side effect on a
 	 * Nextcloud static, and a test can capture it only if it is overridable.
 	 *
-	 * @param string      $css The stylesheet body.
-	 * @param string|null $id  Element id, so the client can find and replace this
-	 *                         exact block when a set is applied without a reload.
+	 * @param string $css The stylesheet body.
+	 * @param string|null $id Element id, so the client can find and replace this
+	 *                        exact block when a set is applied without a reload.
 	 *
 	 * @return void
 	 *
@@ -886,64 +629,6 @@ class CssInjectionService {
 
 		\OCP\Util::addHeader(tag: 'style', attributes: $attributes, text: $css);
 	}//end emitInlineStyle()
-
-	/**
-	 * The app's own directory on disk.
-	 *
-	 * @return string The absolute app path.
-	 *
-	 * @spec openspec/specs/app-token-set-selection/spec.md
-	 */
-	protected function appPath(): string {
-		return dirname(__DIR__, 2);
-	}//end appPath()
-
-	/**
-	 * Add the generated dark-mode stylesheet, when ALL of: the `dark_variants`
-	 * app config is enabled, and a generated `css/tokens/dark/{set}.css` file
-	 * exists for the active set. A missing file or a disabled toggle simply
-	 * adds nothing — never an error.
-	 *
-	 * @param string $tokenSet The active token set id.
-	 *
-	 * @return bool True when the dark-variant layer is part of this set's cascade.
-	 *
-	 * @spec openspec/specs/dark-mode/spec.md
-	 */
-	private function hasDarkVariantLayer(string $tokenSet): bool {
-		$darkVariantsEnabled = ($this->config->getAppValue(Application::APP_ID, 'dark_variants', '1') === '1');
-		if ($darkVariantsEnabled === false) {
-			return false;
-		}
-
-		return $this->designSystemService->hasGeneratedDarkVariant(tokenSetId: $tokenSet);
-	}//end hasDarkVariantLayer()
-
-	/**
-	 * Add the gated, self-hosted Marianne (French State typeface) stylesheet,
-	 * when BOTH the active design system is `lasuite` AND an admin has
-	 * acknowledged eligibility via the `marianne_enabled` appconfig flag
-	 * (default `'0'`). While the flag is off — or the design system is not
-	 * `lasuite` — this adds nothing, so no `@font-face` `url()` source for
-	 * Marianne exists and the fonts.css family stack falls through to Inter.
-	 *
-	 * @param string $designSystemId The resolved design system id for the active token set.
-	 *
-	 * @return array{layer: string, kind: string, file: string}|null The layer entry, or null when gated off.
-	 *
-	 * @spec openspec/specs/marianne-font/spec.md
-	 */
-	private function marianneLayer(string $designSystemId): ?array {
-		if ($designSystemId !== 'lasuite') {
-			return null;
-		}
-
-		if ($this->config->getAppValue(Application::APP_ID, 'marianne_enabled', '0') !== '1') {
-			return null;
-		}
-
-		return ['layer' => 'marianne', 'kind' => 'file', 'file' => 'systems/lasuite/marianne'];
-	}//end marianneLayer()
 
 	/**
 	 * Whether a render context must receive nldesign CSS.
@@ -962,12 +647,12 @@ class CssInjectionService {
 	 *
 	 * @spec openspec/specs/css-architecture/spec.md
 	 */
-	private function isContextThemed(string $context): bool {
+	public function isContextThemed(string $context): bool {
 		if (in_array($context, self::VALID_CONTEXTS, true) === false) {
 			return true;
 		}
 
-		$raw = $this->config->getAppValue(Application::APP_ID, self::THEMED_CONTEXTS_KEY, '[]');
+		$raw = $this->context->config->getAppValue(Application::APP_ID, self::THEMED_CONTEXTS_KEY, '[]');
 		$decoded = json_decode($raw, true);
 		if (is_array($decoded) === false || empty($decoded) === true) {
 			return true;
@@ -992,18 +677,19 @@ class CssInjectionService {
 	}//end emitStyle()
 
 	/**
-	 * Emit the dynamically-generated custom-fonts stylesheet as a `<link>`
-	 * header (not a static `css/` file, so `Util::addStyle()` cannot serve it).
+	 * Emit a stylesheet served by a route, not a static `css/` file, as a `<link>`
+	 * header: the generated custom-fonts stylesheet and every runtime file.
 	 *
-	 * @param string $url The absolute URL to the generated fonts CSS route.
+	 * @param string $url The route URL, with its `?v=` revision.
 	 *
 	 * @return void
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) - \OCP\Util::addHeader() is the Nextcloud API for header injection
 	 *
 	 * @spec openspec/specs/custom-fonts/spec.md
+	 * @spec openspec/specs/runtime-file-storage/spec.md
 	 */
-	protected function emitFontLink(string $url): void {
+	protected function emitStylesheetLink(string $url): void {
 		\OCP\Util::addHeader(
 			tag: 'link',
 			attributes: [
@@ -1011,5 +697,6 @@ class CssInjectionService {
 				'href' => $url,
 			]
 		);
-	}//end emitFontLink()
+	}//end emitStylesheetLink()
+
 }//end class

@@ -1,0 +1,2009 @@
+/* SPDX-License-Identifier: EUPL-1.2
+   SPDX-FileCopyrightText: 2026 Conduction B.V.
+
+   KVK overrides: the page in the dark.
+
+   Nextcloud paints the page with the background colour from its theming
+   settings, #efefef for this set (KVK's default bg-subtle), and keeps that
+   colour in the dark, so a dark workplace would sit in a light grey frame.
+   In the dark the page takes the colour of the workspace, and the text
+   Nextcloud pairs with the page takes the main text colour.
+
+   This lives outside `css/tokens/` because a shipped token file is one flat
+   `:root { }` block with no at-rule (TokenCssShapeTest). The selectors start
+   with `:root` so they outrank the generated dark file, which uses the same
+   two scopes without it. */
+
+/* Roboto 500 (board kvk/*: button labels, "Nieuwe zaak", the user name, the
+   active menu entry, tile names). css/fonts.css ships 400, 600 and 700 only,
+   so every 500 in this set rendered at 400. Declared here, not in the
+   design system's fonts.css,
+   so other sets on Roboto keep today's rendering. OFL-1.1, from
+   @fontsource/roboto 5.3.0 like the other Roboto faces. */
+@font-face {
+	font-family: 'Roboto';
+	src:
+		local('Roboto Medium'),
+		url('../systems/nldesign/fonts/roboto-latin-500-normal.woff2') format('woff2');
+	font-weight: 500;
+	font-style: normal;
+	font-display: swap;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root
+		body:not([data-theme-light]):not([data-theme-dark]):not(
+			[data-theme-light-highcontrast]
+		):not([data-theme-dark-highcontrast]) {
+		--color-background-plain: var(--color-main-background);
+		--color-background-plain-text: var(--color-main-text);
+
+		/* The generated dark file sets the heading colours to its body grey;
+		   the set's dark heading colour (light petrol) is declared there too. */
+		--nldesign-component-heading-color: var(--kvk-basis-heading-color);
+		--nldesign-component-heading-1-color: var(--kvk-basis-heading-color);
+		--nldesign-component-heading-2-color: var(--kvk-basis-heading-color);
+		--nldesign-component-heading-3-color: var(--kvk-basis-heading-color);
+		--nldesign-component-heading-4-color: var(--kvk-basis-heading-color);
+		--nldesign-component-heading-5-color: var(--kvk-basis-heading-color);
+		--nldesign-component-heading-6-color: var(--kvk-basis-heading-color);
+	}
+}
+
+:root body[data-theme-dark],
+:root body[data-themes*='dark'] {
+	--color-background-plain: var(--color-main-background);
+	--color-background-plain-text: var(--color-main-text);
+
+	/* The generated dark file sets the heading colours to its body grey;
+	   the set's dark heading colour (light petrol) is declared there too. */
+	--nldesign-component-heading-color: var(--kvk-basis-heading-color);
+	--nldesign-component-heading-1-color: var(--kvk-basis-heading-color);
+	--nldesign-component-heading-2-color: var(--kvk-basis-heading-color);
+	--nldesign-component-heading-3-color: var(--kvk-basis-heading-color);
+	--nldesign-component-heading-4-color: var(--kvk-basis-heading-color);
+	--nldesign-component-heading-5-color: var(--kvk-basis-heading-color);
+	--nldesign-component-heading-6-color: var(--kvk-basis-heading-color);
+}
+
+/* THE WIDGETS (boards kvk/LpStart, kvk/LpTeamLead, kvk/Dashboard): flat white
+ * cards with a 1px hairline, square, a 4px orange line along the top and no
+ * shadow. The title is the heading face in the heading colour (petrol, 20px,
+ * 700) on a header without a rule under it, the header link on the right.
+ * Corners of every other card are lane TQ's (radius tokens); this block only
+ * draws what the widget card adds. Every colour is a token of the set, so the
+ * generated dark variant keeps up. A chromeless widget draws no card here
+ * either: the surface around it already did. One placement can change its own
+ * line, corners and title size through the widget's `--cn-widget-*` properties
+ * (CnWidgetWrapper `styleConfig.cssVars`), e.g. a red line on "Termijnen in
+ * gevaar" or a hairline, 8px card on "Team vandaag" (board kvk/LpTeamLead);
+ * unset, the defaults below hold. */
+:is(#content, #content-vue)
+	.cn-widget-wrapper:not(.cn-widget-wrapper--chromeless):not(
+		.cn-widget-wrapper--borderless
+	) {
+	border: 1px solid var(--color-border) !important;
+	border-top: var(--cn-widget-accent-width, 4px) solid
+		var(--cn-widget-accent-color, var(--kvk-basis-color-highlight-border-default)) !important;
+	border-radius: var(--cn-widget-radius, 0) !important;
+	background-color: var(--color-main-background) !important;
+	box-shadow: none !important;
+}
+
+/* A record page's cards (boards kvk/DqCaseSoleProprietorship,
+ * kvk/DqCaseAnnualAccounts, kvk/DqCompany, kvk/PqCompany): the boards draw
+ * the orange line on the header card only; every card under it closes on the
+ * 1px hairline all round. Corners stay square (the set's radius). A card that
+ * names its own line through `--cn-widget-accent-*` keeps it, as the magenta
+ * line on kvk/PqCompany's Contactmomenten. */
+:is(#content, #content-vue)
+	.cn-detail-page
+	.cn-widget-wrapper:not(.cn-widget-wrapper--chromeless):not(
+		.cn-widget-wrapper--borderless
+	) {
+	border-top: var(--cn-widget-accent-width, 1px) solid
+		var(--cn-widget-accent-color, var(--color-border)) !important;
+}
+
+/* The card body runs 22px in from the card's sides and closes 8px above its
+   foot, as the boards pad a widget card (padding 20px 22px 8px; compdiff on
+   kvk/Dashboard measured the text 4px further out and the foot 4px taller).
+   The library pads the body 16px and its list rows indent another 2px, so the
+   set pads 20px inline and 12px at the end. Cards that draw no body padding
+   (chromeless, borderless, flush, a table) keep none. */
+:is(#content, #content-vue)
+	.cn-widget-wrapper:not(.cn-widget-wrapper--chromeless, .cn-widget-wrapper--borderless, .cn-widget-wrapper--flush)
+	> .cn-widget-wrapper__content:not(:has(> .cn-table-container, > .cn-widget-object-table)) {
+	padding-inline: 20px;
+	padding-block-end: 12px;
+}
+
+/* A LIST CARD'S FIRST ROW (boards kvk/Dashboard, kvk/LpStart, kvk/LpTeamLead):
+   every list row of a board card sits under a 1px rule in the page ground
+   colour, the first one too, so a rule runs under the title across the body.
+   The body is then inset 20px by margin instead of padding, so the rule ends
+   where the rows do and the text stays where #2443 put it. A chart, or a
+   table with a head of its own (its rule lies under the head), draws none.
+   A head hidden for a screen reader (`hideHeader`, cn-data-table__hidden-head)
+   is no head of its own: the card rules its first row. */
+:is(#content, #content-vue)
+	.cn-widget-wrapper:not(.cn-widget-wrapper--chromeless, .cn-widget-wrapper--borderless, .cn-widget-wrapper--flush)
+	> .cn-widget-wrapper__content:not(:has(> .cn-table-container, > .cn-widget-object-table, .cn-chart-widget, thead:not(.cn-data-table__hidden-head) th)) {
+	margin-inline: 20px;
+	padding-inline: 0;
+	border-top: var(--cn-widget-body-rule-width, 1px) solid var(--kvk-basis-color-default-bg-subtle);
+}
+
+/* A STRIP CARD (board kvk/LpStart "Team registratie Utrecht"): a single-row
+   card (cn-widget-wrapper--single-row) lays title, note and body out on one
+   line, centred in its 18px padding, so the body closes nothing at its foot
+   and sits on the row without the list inset: the card is 76px high with the
+   38px initials and the title 28.5px down, as the board draws it. The doubled
+   class outranks the list rules above, whose :not(:has()) lists count. */
+:is(#content, #content-vue)
+	.cn-widget-wrapper.cn-widget-wrapper--single-row
+	> .cn-widget-wrapper__content.cn-widget-wrapper__content.cn-widget-wrapper__content {
+	margin-inline: 0;
+	padding-block-end: 0;
+}
+
+/* A TABLE CARD (board kvk/LpTeamLead "Termijnen in gevaar"): a table with a
+   head of its own runs to the card's sides, its cells' 14px padding being the
+   inset, so the body adds none. A table whose head is hidden for a screen
+   reader reads as a list and keeps the list inset above. */
+:is(#content, #content-vue)
+	.cn-widget-wrapper:not(.cn-widget-wrapper--chromeless, .cn-widget-wrapper--borderless, .cn-widget-wrapper--flush)
+	> .cn-widget-wrapper__content:has(thead:not(.cn-data-table__hidden-head) th) {
+	padding-inline: 0;
+}
+
+/* The header closes 8px above the body; one placement can open its body
+   further down through `--cn-widget-header-gap` (CnWidgetWrapper
+   `styleConfig.cssVars`), as board kvk/LpTeamLead sets its bar and list cards
+   under a title row with its own margin. Unset, 8px holds. A strip card set
+   on one row (board kvk/LpStart "Team registratie Utrecht", padding 18px
+   around a 34px avatar row) opens its title higher through
+   `--cn-widget-header-pad-top` and draws no rule over its body through
+   `--cn-widget-body-rule-width: 0` (rule above). Unset, 20px and 1px hold. */
+:is(#content, #content-vue) .cn-widget-wrapper > .cn-widget-wrapper__header {
+	padding: var(--cn-widget-header-pad-top, 20px) 22px var(--cn-widget-header-gap, 8px) !important;
+	border-bottom: 0 !important;
+	background: transparent !important;
+}
+
+#app-content-vue .cn-widget-wrapper .cn-widget-wrapper__title {
+	font-family: var(--kvk-basis-heading-font-family) !important;
+	font-size: var(--cn-widget-title-size, 20px) !important;
+	font-weight: 700 !important;
+	line-height: 1.2;
+	color: var(--kvk-basis-heading-color) !important;
+}
+
+#app-content-vue .cn-widget-wrapper .cn-widget-wrapper__icon {
+	color: var(--kvk-basis-heading-color);
+}
+
+/* A card's own title icon (launchpad `content.titleIcon`, board kvk/Dashboard):
+   an 18px glyph in the heading colour on a 32px tile in the subtle accent
+   fill, 4px corners, 10px before the title. The 10px is the header row's
+   gap, set here: launchpad draws its cards with the Nextcloud dashboard
+   chrome, whose 16px gap put the title 8px right of the board's (compdiff
+   kvk/Dashboard titleInsetLeft 73 vs 65). */
+#app-content-vue .cn-widget-wrapper .cn-widget-wrapper__header-left:has(> .cn-widget-wrapper__title-icon:first-child) {
+	gap: 10px;
+}
+
+#app-content-vue .cn-widget-wrapper .cn-widget-wrapper__title-icon:first-child {
+	box-sizing: border-box;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	margin-inline: 0;
+	border-radius: 4px;
+	background-color: var(--kvk-basis-color-accent-1-bg-subtle);
+	color: var(--kvk-basis-heading-color);
+}
+
+#content #app-content-vue .cn-widget-wrapper .cn-widget-wrapper__header-link {
+	font-size: 14px;
+	font-weight: 500;
+	color: var(--kvk-basis-color-action-2-color-default);
+}
+
+/* The page's "Widgets aanpassen" button (launchpad title option
+   `menuButton: customize`, board kvk/Dashboard): a bordered white 40px
+   button, 4px corners, a 16px pencil 8px before a 15px 500 label in the text
+   colour, 16px side padding. The board draws its border in #bebebe, the set's
+   read-only control border. Only that button: the "Meer" button of every
+   other launchpad page keeps launchpad's own look. */
+:root body:not(#body-login) .lp-more-menu__trigger--customize.button-vue {
+	box-sizing: border-box;
+	height: 40px;
+	min-height: 40px;
+	border: 1px solid var(--kvk-basis-form-control-read-only-border-color);
+	border-radius: 4px;
+	background-color: var(--color-main-background);
+	color: var(--kvk-basis-color-default-color-default);
+	font-size: 15px;
+	font-weight: 500;
+}
+
+@media (min-width: 641px) {
+	:root body:not(#body-login) .lp-more-menu__trigger--customize.button-vue {
+		padding-inline: 16px;
+	}
+
+	:root body:not(#body-login) .lp-more-menu__trigger--customize.button-vue .button-vue__wrapper {
+		gap: 8px;
+	}
+
+	:root body:not(#body-login) .lp-more-menu__trigger--customize.button-vue .button-vue__icon {
+		width: 16px;
+		min-width: 16px;
+		height: 16px;
+	}
+
+	:root body:not(#body-login) .lp-more-menu__trigger--customize.button-vue .button-vue__text {
+		padding: 0;
+		font-size: 15px;
+		font-weight: 500;
+		color: inherit;
+	}
+}
+
+/* THE NEXTCLOUD DASHBOARD CARDS (board kvk/Dashboard): the page that greets on
+   the page ground draws its card titles at 18px, not 20px, and closes each
+   header link on a 14px chevron in the action colour. Scoped to a launchpad
+   page that greets as its heading: a ground header, or launchpad's title
+   widget in greeting mode (which a ground header is converted into), so
+   kvk/LpStart and kvk/LpTeamLead keep 20px titles and plain links. A title
+   with figures beside it is such a band (kvk/LpStart), not this page. */
+#launchpad-app:has(.cn-header-widget--ground, .lp-title-widget--greeting-heading):not(:has(.lp-title-widget__figures)) .cn-widget-wrapper {
+	--cn-widget-title-size: 18px;
+}
+
+#launchpad-app:has(.cn-header-widget--ground, .lp-title-widget--greeting-heading):not(:has(.lp-title-widget__figures))
+	.cn-widget-wrapper
+	.cn-widget-wrapper__header-link:not(.cn-widget-wrapper__header-link--footer) {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 0;
+}
+
+#launchpad-app:has(.cn-header-widget--ground, .lp-title-widget--greeting-heading):not(:has(.lp-title-widget__figures))
+	.cn-widget-wrapper
+	.cn-widget-wrapper__header-link:not(.cn-widget-wrapper__header-link--footer)::after {
+	content: '';
+	flex: none;
+	width: 14px;
+	height: 14px;
+	background-color: var(--kvk-basis-color-action-1-color-default);
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z'/%3E%3C/svg%3E")
+		center / contain no-repeat;
+}
+
+/* THE TABLE IN A WIDGET (board kvk/LpTeamLead "Termijnen in gevaar"): a white
+   head in 13px 500 muted text over a 1px hairline, body cells at 15px with a
+   1px rule in the page ground colour, 10/12px by 14px padding, cell text in
+   the default text colour (#343434, live inherited black). Only a table
+   inside a widget card; list pages keep their own table look. A head hidden
+   for a screen reader (`hideHeader`) keeps the library's zero size. */
+#app-content-vue .cn-widget-wrapper .cn-data-table thead:not(.cn-data-table__hidden-head) th {
+	padding: 10px 14px !important;
+	border-bottom: 1px solid var(--kvk-basis-color-default-border-subtle) !important;
+	background: var(--color-main-background) !important;
+	color: var(--kvk-basis-color-default-color-subtle) !important;
+	font-size: 13px !important;
+	font-weight: 500 !important;
+}
+
+#app-content-vue .cn-widget-wrapper .cn-data-table td {
+	padding: 12px 14px !important;
+	border-bottom: 1px solid var(--kvk-basis-color-default-bg-subtle) !important;
+	color: var(--kvk-basis-color-default-color-default);
+	font-size: 15px;
+	vertical-align: top;
+}
+
+/* THE NAME CELL OF A HEADED WIDGET TABLE (board kvk/LpTeamLead "Termijnen
+   in gevaar"): the first cell names the row at 500, its muted second line at
+   400; the library and its link styles set it at 600 (compdiff cell weight
+   600 vs 500). Only a table with a head of its own; list cards keep theirs. */
+#app-content-vue .cn-widget-wrapper .cn-data-table:has(thead:not(.cn-data-table__hidden-head) th) tbody td:first-child,
+#app-content-vue .cn-widget-wrapper .cn-data-table:has(thead:not(.cn-data-table__hidden-head) th) tbody td:first-child :not(.cn-table-cell__secondary) {
+	font-weight: 500 !important;
+}
+
+/* A ROW MARK (nextcloud-vue CnDataTable `rowMark`, board kvk/Dashboard list
+   cards): the marked first cell keeps the library's start padding (the 4px
+   bar plus a 12px gap) over the 14px of the widget table above, and the bar
+   spans the row between the cells' 12px block padding, as the board's row. */
+#app-content-vue .cn-widget-wrapper .cn-data-table td.cn-table-col--marked {
+	--cn-row-mark-inset: 12px;
+	padding-inline-start: calc(var(--cn-row-mark-width, 4px) + var(--cn-row-mark-gap, 12px)) !important;
+}
+
+/* THE MARKED AGENDA (nextcloud-vue CnCalendarWidget `agendaLayout: 'marked'`,
+   board kvk/Dashboard "Agenda"): the board's list row. 12px above and below,
+   a text block at least 36px high (the bar's minimum) with the title in 15px
+   500 and the place in 13px, 2px apart at normal line height, and 4px between
+   one row and the next rule: a 65px row pitch, as the cards beside it (the
+   library's 1.2 line height and 600 title made 58px). The bar spans the text,
+   inside the row's padding. Only the marked layout; every other agenda keeps
+   the library's rhythm. */
+#app-content-vue .cn-calendar-widget__list--marked .cn-calendar-widget__list-row {
+	--cn-row-mark-inset: 12px;
+	line-height: normal;
+}
+
+#app-content-vue .cn-calendar-widget__list--marked .cn-calendar-widget__list-row + .cn-calendar-widget__list-row {
+	margin-top: 4px;
+}
+
+#app-content-vue .cn-calendar-widget__list--marked .cn-calendar-widget__list-text {
+	justify-content: center;
+	gap: 2px;
+	min-height: 36px;
+}
+
+#app-content-vue .cn-calendar-widget__list--marked .cn-calendar-widget__list-title {
+	font-weight: 500;
+}
+
+/* THE GREETING AS THE HEADING (board kvk/Dashboard): the date line at 15px
+   in the muted text colour, then the greeting as a 40px heading in the
+   heading face and colour. Launchpad draws it with its title widget in
+   greeting mode (`heading: 'greeting'`, which sets the 40px itself), the
+   library with a ground header. The plain greeting bands of kvk/LpStart and
+   kvk/LpTeamLead are neither and keep theirs. */
+#app-content-vue .lp-title-widget--greeting-heading .lp-title-widget__title {
+	font-family: var(--kvk-basis-heading-font-family) !important;
+	color: var(--kvk-basis-heading-color) !important;
+}
+
+/* The board opens that header 40px under the bar; launchpad centres the
+   title widget's text in its two-row cell, 30px under it (compdiff
+   kvk/Dashboard pageHeader titleY 128.8 vs 139). 20px on top of the centred
+   block moves it down by 10px, whatever the cell's height. */
+#app-content-vue .lp-title-widget--greeting-heading:not(:has(.lp-title-widget__figures)) {
+	padding-block-start: 20px;
+}
+
+#app-content-vue
+	.cn-header-widget--ground:not(.cn-header-widget--greeting-line)
+	.cn-header-widget__title {
+	font-family: var(--kvk-basis-heading-font-family) !important;
+	font-size: 40px !important;
+	color: var(--kvk-basis-heading-color) !important;
+}
+
+#app-content-vue
+	.cn-header-widget--ground:not(.cn-header-widget--greeting-line)
+	.cn-header-widget__date {
+	font-size: 15px;
+	color: var(--color-text-maxcontrast) !important;
+}
+
+/* THE CORNERS, as the kvk boards draw them (Ruben, 1 Dec 2026: "rounded
+   corners versus straight corners" stood out on every page). Measured on the
+   fourteen kvk boards with ds=kvk:
+
+     buttons, fields, selects       4px   (the set's control radius, above)
+     chips and count badges         round (12px on a 24px chip)
+     cards, tiles, the app menu     8px with a 1px hairline
+     dashboard widgets, KPI tiles,
+     the case and company header,
+     the library's cards, panels
+     and tabs (3 Dec review)        0     (square; a 4px top line)
+     the app navigation and its
+     entries, the content area      0     (flush, no floating page)
+     avatars                        round
+
+   Every value in the radius block is a radius; the heading mapping at its
+   end is the only other entry. Zuiddrecht and the other sets load their own
+   override file, so their corners do not move. */
+:root {
+	/* Nextcloud's cards and panels (the Files list, settings sections, the
+	   dashboard panels, the Dossiq case page's cards) read the container
+	   radii: square, as every card in the set (Ruben, 5 Dec 2026: "everything
+	   square in KvK"). Dialogs keep 8px through the dialog token below. */
+	--nldesign-nc-border-radius-container: 0px;
+	--nldesign-nc-border-radius-container-large: 0px;
+
+	/* The app menu and every dialog: the boards' 8px card, not half again
+	   the 4px control radius (6px). */
+	--nldesign-component-dialog-border-radius: 8px;
+
+	/* The navigation entries are straight bars with a straight left accent. */
+	--nldesign-component-navigation-border-radius: 0px;
+
+	/* The case, company and contact header card on a detail page: square. */
+	--cn-detail-header-card-radius: 0px;
+
+	/* The library's cards, panels and tabs: square (Ruben's KVK-movie review,
+	   3 Dec 2026: widget cards, the case tabs and their panels, case cards and
+	   the "Wat nu?" card stayed rounded). nextcloud-vue reads these two tokens
+	   (#2764) and falls back to Nextcloud's radii, which stay 8px above for
+	   core's own panels. One widget placement still rounds itself through
+	   --cn-widget-radius. */
+	--cn-surface-radius: 0px;
+	--cn-tab-radius: 0px;
+
+	/* Launchpad's loading page draws its waiting cards as the loaded widget
+	   cards: square, with the 4px orange line along the top (launchpad
+	   first-paint-ground-and-corners, Ruben 4 Dec 2026). */
+	--lp-first-paint-card-radius: 0px;
+	--lp-first-paint-card-accent: 4px solid var(--kvk-basis-color-highlight-border-default);
+
+	/* The headings: the set's heading face, weight and colour (below). The
+	   bridge to the NL Design heading sheet (utrecht-bridge.css) derives each
+	   level's colour from `--utrecht-heading-N-color`, falling back to the
+	   text colour, not from the shared heading colour, so the six levels are
+	   named here too; without them every light-mode heading stayed #343434. */
+	--nldesign-component-heading-font-family: var(--kvk-basis-heading-font-family);
+	--nldesign-component-heading-font-weight: var(--kvk-basis-heading-font-weight);
+	--nldesign-component-heading-color: var(--kvk-basis-heading-color);
+	--nldesign-component-heading-1-color: var(--kvk-basis-heading-color);
+	--nldesign-component-heading-2-color: var(--kvk-basis-heading-color);
+	--nldesign-component-heading-3-color: var(--kvk-basis-heading-color);
+	--nldesign-component-heading-4-color: var(--kvk-basis-heading-color);
+	--nldesign-component-heading-5-color: var(--kvk-basis-heading-color);
+	--nldesign-component-heading-6-color: var(--kvk-basis-heading-color);
+}
+
+/* KPI tiles are square like the widgets they sit beside. The library
+   declares this one on `:root` itself, so the set says it one step lower. */
+body {
+	--cn-kpi-radius: 0px;
+}
+
+/* The workplace has no floating page: Nextcloud draws the content area as a
+   card 8px in from the window with 16px corners; the boards run the
+   navigation and the workspace flush to the window under the top bar. */
+body:not(#body-login) {
+	--body-container-margin: 0px;
+	--body-container-radius: 0px;
+}
+
+/* The board look of the Conduction apps declares its own control and card
+   radius on `.cn-look-board` (8 and 12), so the set redeclares them there,
+   one step more specific. */
+body .cn-look-board {
+	--cn-board-control-radius: 4px;
+	/* Square, as every card in the set (Ruben, 5 Dec 2026). */
+	--cn-board-card-radius: 0px;
+	/* The company tile beside the name (kvk/DqCompany): the orange building
+	   on the light petrol, CnDetailPage `headerTile`. */
+	--cn-detail-header-tile-background: var(--kvk-basis-color-accent-1-bg-subtle);
+	--cn-detail-header-tile-color: var(--kvk-basis-color-highlight-border-default);
+}
+
+/* A board dialog reads the board card radius too (nextcloud-vue
+   css/dialog.css): it keeps the set's 8px dialog corners. */
+body .cn-dialog-board {
+	--cn-board-card-radius: 8px;
+}
+
+/* THE SQUARE CARDS (Ruben's KvK movie review, 5 Dec 2026: "everything square
+   in KvK"). The library's board detail sheet writes a few card corners as a
+   fixed 12px instead of a token: the "Wat nu?" card, the tab panel and the
+   card that opens it, a framed list table, a card group and a channel pill.
+   The set squares them on the library's own class names. */
+.cn-look-board .cn-next-step-card--board,
+.cn-look-board .cn-tabs--board .cn-tabs__content,
+.cn-look-board .cn-tabs--board .cn-tabs__content > .cn-tab > :first-child .cn-widget-wrapper,
+.cn-look-board .cn-tabs--board .cn-tabs__content > .cn-tab > .cn-widget-wrapper,
+.cn-look-board .cn-tabs--board .cn-tabs__content > .cn-tab > .cn-detail-card,
+.cn-look-board .cn-detail-page .cn-widget-wrapper__content .cn-object-list-widget--framed .cn-table-container,
+.cn-look-board .cn-grouped-cards__group.cn-grouped-cards__group,
+.cn-look-board .cn-tabs__fit-menu {
+	border-radius: 0 !important;
+}
+
+/* THE CASE PAGE, SECOND PASS (Ruben's KvK movie review, 6 Dec 2026, case
+   HR-2026-0412). Three parts stayed round:
+   - the tabs (Overzicht, Bestanden, Taken, Historie): a tab is a <button>,
+     and the theme's button rule hands every button the set's 4px control
+     radius with a selector that outweighs the tab's --cn-tab-radius. The
+     tab takes square corners on the element itself, tokens included;
+   - the Overzicht cards ("Adres in de BAG", "Andere inschrijvingen op dit
+     adres"): Dossiq's overview sections write a fixed 12px corner;
+   - the Termijn card's actions (Verdagen, Termijn opschorten): the board
+     look draws them as 17px chips. They are buttons, so they take the set's
+     4px control radius like every other button.
+   The count badges in the tabs and the "Bestaat" status pill stay pills: the
+   boards draw every badge and chip round. */
+body .cn-tabs .cn-tabs__nav .cn-tabs__nav-item {
+	--border-radius-element: 0px !important;
+	--nldesign-component-button-border-radius: 0px !important;
+	border-radius: 0 !important;
+}
+
+body .case-overview-sections .case-overview-sections__card {
+	border-radius: 0 !important;
+}
+
+body .cn-countdown-widget .cn-countdown-widget__actions .cn-countdown-widget__action {
+	--border-radius-element: 4px !important;
+	--nldesign-component-button-border-radius: 4px !important;
+	border-radius: 4px !important;
+}
+
+/* THE FILES TAB (Dossiq case page, tab Bestanden; Ruben, 5 Dec 2026: "looks
+   messy"). One toolbar row: the trail and the secondary buttons (Kolommen,
+   Nieuw document, Vraag een bestand aan een partij, Nieuwe map) from the
+   left with one 8px gap, the primary "Bestanden toevoegen" at the right end.
+   The filter chips sit on their own line with even 8px gaps, and the file
+   table follows straight under them (the board look already draws it as the
+   boards' compact table: one hairline per row, no double borders). The chips stay round: the
+   boards draw every chip as a 12px pill (k-chip). */
+.cn-files-browser {
+	border-radius: 0;
+	gap: 12px;
+}
+
+/* `body` first: the component's own scoped rule (justify-content:
+   space-between) has the same weight and loads after this sheet, so it
+   spread the buttons over the row. */
+body .cn-files-browser .cn-files-browser__bar {
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 8px;
+	justify-content: flex-start;
+}
+
+.cn-files-browser .cn-files-browser__bar > .cn-files-browser__crumbs {
+	flex: 0 1 auto;
+	margin-inline-end: 8px;
+}
+
+.cn-files-browser .cn-files-browser__bar > [data-testid="cn-files-browser-upload-button"] {
+	margin-inline-start: auto;
+}
+
+.cn-files-browser .cn-files-browser__facets,
+.cn-files-browser .cn-files-browser__facet {
+	gap: 8px;
+}
+
+.cn-files-browser .cn-files-browser__facets {
+	inline-size: 100%;
+}
+
+/* THE DETAIL HEADER (boards kvk/DqCaseSoleProprietorship, kvk/DqCaseAnnualAccounts,
+ * kvk/DqCompany, kvk/PqCompany, kvk/PqContactMoment): the header of a record
+ * page is a white card on the grey page, square, a 1px hairline and a 4px
+ * orange line on top, padded 22px 24px, as the widget cards above. The pills,
+ * the breadcrumb and the step line stand above the name, which is the heading
+ * face in the heading colour at 30px; the stages stay at the card's foot.
+ * The library's board look draws this header on the page ground, so only the
+ * kvk set turns it into a card. Every colour is a token of the set. */
+/* The record page itself (the same five boards): the boards pad a record page
+   24px 32px 48px, where the library's board look pads every page 24px 28px.
+   Only the record pages of the kvk set take the wider inset, so the header
+   card and the cards under it start where the boards draw them. */
+:is(#content, #content-vue) .cn-look-board .cn-detail-page {
+	--cn-board-content-padding: 24px 32px 48px;
+}
+
+:is(#content, #content-vue) .cn-look-board .cn-detail-page__header--board {
+	box-sizing: border-box;
+	margin-bottom: 20px;
+	padding: 22px 24px;
+	border: 1px solid var(--color-border);
+	border-top: 4px solid var(--kvk-basis-color-highlight-border-default);
+	border-radius: 0;
+	background-color: var(--color-main-background);
+	box-shadow: none;
+	row-gap: 16px;
+	/* The rows as the boards draw them: see THE HEADER'S ROWS below. */
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	grid-template-areas:
+		'pills actions'
+		'main main';
+	column-gap: 24px;
+	align-items: start;
+}
+
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board
+	> .cn-detail-page__header-row2 {
+	order: -1;
+	grid-area: pills;
+	align-self: center;
+	margin-top: 0;
+	/* The meta line 10px under the pills: see THE HEADER'S RHYTHM below. */
+	row-gap: 10px;
+}
+
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board
+	.cn-detail-page__title {
+	font-family: var(--kvk-basis-heading-font-family);
+	font-size: 30px;
+	/* !important: the NL Design heading rule (systems/nldesign/element-overrides.css)
+	   paints every h1-h6 in the surface text colour with !important. */
+	color: var(--kvk-basis-heading-color) !important;
+}
+
+/* A late case's header draws its top line red (kvk/DqCaseAnnualAccounts,
+   #bc3f38): the record page marks the header with the state `late`
+   (CnDetailPage `headerStateWhen`, nextcloud-vue detail-header-line-tile-state). */
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board.cn-detail-page__header--state-late {
+	border-top-color: var(--kvk-basis-color-negative-border-default);
+}
+
+/* THE HEADER'S ROWS (the same three boards): the pills and the meta line
+   on the first row with the actions at its right, the name and its line
+   under them, then the rest across the card. The library lays the header out
+   as wrapping flex with the actions beside the name; only the kvk set
+   regroups it, so the boards that draw the header on the ground keep theirs. */
+:is(#content, #content-vue) .cn-look-board .cn-detail-page__header--board > * {
+	grid-column: 1 / -1;
+}
+
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board
+	> .cn-detail-page__header-actions {
+	grid-area: actions;
+}
+
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board
+	> .cn-detail-page__header-left {
+	grid-area: main;
+}
+
+/* The header's actions are the boards' kvk buttons (kvk/DqCaseSoleProprietorship,
+   kvk/DqCompany: .k-btn, 500 15px), not Nextcloud's 600 14px. An outline action
+   (Wijziging doorgeven) is .k-btn-2: border and label in the action colour
+   (magenta), on white. */
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board
+	> .cn-detail-page__header-actions
+	.button-vue,
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board
+	> .cn-detail-page__header-actions
+	.button-vue
+	.button-vue__text {
+	font-size: 15px !important;
+	font-weight: 500 !important;
+}
+
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board
+	> .cn-detail-page__header-actions
+	.button-vue.cn-button--outline,
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board
+	> .cn-detail-page__header-actions
+	.button-vue.cn-button--outline
+	.button-vue__text {
+	border-color: var(--kvk-basis-color-action-1-border-default) !important;
+	color: var(--kvk-basis-color-action-1-color-default) !important;
+}
+
+/* With the company tile (kvk/DqCompany: 64px tile, 18px gap), the tile stands
+   at the card's top left beside both rows, and the pills and the name start
+   beside it. */
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board.cn-detail-page__header--with-tile {
+	grid-template-columns: 64px minmax(0, 1fr) auto;
+	grid-template-areas:
+		'tile pills actions'
+		'tile main main';
+	column-gap: 18px;
+}
+
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board.cn-detail-page__header--with-tile
+	> .cn-detail-page__header-left {
+	display: contents;
+}
+
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board.cn-detail-page__header--with-tile
+	.cn-detail-page__header-tile {
+	grid-area: tile;
+}
+
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board.cn-detail-page__header--with-tile
+	.cn-detail-page__header-text {
+	grid-area: main;
+}
+
+/* A header that puts its actions below (CnDetailPage `headerActionsBelowWhen`,
+   board kvk/DqCaseAnnualAccounts at the board width: three long actions wrap
+   under the name): the pills, the name and its line, then the actions on a
+   row of their own from the left, above the stages. */
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board.cn-detail-page__header--actions-below {
+	grid-template-columns: minmax(0, 1fr);
+	grid-template-areas:
+		'pills'
+		'main'
+		'actions';
+}
+
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board.cn-detail-page__header--actions-below.cn-detail-page__header--with-tile {
+	grid-template-columns: 64px minmax(0, 1fr);
+	grid-template-areas:
+		'tile pills'
+		'tile main'
+		'. actions';
+}
+
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board.cn-detail-page__header--actions-below
+	> .cn-detail-page__header-actions {
+	justify-content: flex-start;
+}
+
+/* THE HEADER'S RHYTHM (the five record boards): the breadcrumb is 13px text
+   with 20px under it, so the card starts where the boards draw it; the meta
+   line ('HR-2026-0412 · stap 4 van 5 · behandelaar ...') is one 15px line,
+   10px under the pills; the name stands 8px under the pills row, while every
+   row after the name keeps the card's 16px. The library draws a 14px
+   breadcrumb 8px above the card, a 19.5px meta line 8px under the pills and
+   16px above the name, which put the name 3px to 25px off the boards. The
+   breadcrumb row stays 16px high (its links are buttons), so 19px under it
+   lands the card on the boards' 20px under their 15px line. */
+:is(#content, #content-vue) .cn-look-board .cn-detail-page__breadcrumbs--above {
+	margin-bottom: 19px;
+	font-size: 13px;
+}
+
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board
+	> .cn-detail-page__header-row2
+	.cn-detail-header-chips__chip {
+	line-height: normal;
+}
+
+/* The company's line ('ingeschreven 9 november 2026 · voortzetting van ...',
+   kvk/DqCompany) is the same 13px line as a case's meta line. */
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board
+	> .cn-detail-page__header-row2
+	.cn-detail-page__header-meta {
+	font-size: 13px;
+	line-height: normal;
+}
+
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board
+	> .cn-detail-page__header-left,
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board.cn-detail-page__header--with-tile
+	.cn-detail-page__header-text {
+	margin-top: -8px;
+}
+
+/* The company card with its tab strip keeps 18px between its rows (see the
+   tab strip below), so its name comes up 10px to stand 8px under the pills. */
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board.cn-detail-page__header--with-tabs
+	> .cn-detail-page__header-left,
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board.cn-detail-page__header--with-tabs.cn-detail-page__header--with-tile
+	.cn-detail-page__header-text {
+	margin-top: -10px;
+}
+
+/* The button that folds the navigation away sat over the start of the
+   breadcrumb ('lle zaken', 'ndernemingen'). The kvk boards draw no such
+   button: on a wide screen the navigation stays. Below 1024px, where
+   Nextcloud slides the navigation in and out, the button stays. */
+@media (min-width: 1024px) {
+	:is(#content, #content-vue) .app-navigation-toggle-wrapper,
+	:is(#content, #content-vue) .app-navigation .app-navigation-toggle {
+		display: none !important;
+	}
+}
+
+/* The company's tab strip as the header card's last row (kvk/DqCompany:
+   Overzicht, Vestigingen 1, Functionarissen 2, ...; nextcloud-vue
+   `tabsInHeader`): the card keeps no padding under it, the strip reaches the
+   card's sides under a hairline, and the tabs are the board's text tabs, 40px,
+   15px, the open one in petrol, 500, with a 3px magenta line along its foot
+   (the pinned apps' current tab below). Every colour is a token of the set. */
+:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board.cn-detail-page__header--with-tabs {
+	--cn-detail-header-tabs-inset: 24px;
+	--cn-detail-header-tabs-rule: var(--kvk-basis-color-default-border-subtle);
+	--cn-detail-header-tab-line: var(--kvk-basis-color-action-1-bg-default);
+	--cn-detail-header-tab-active-color: var(--kvk-basis-color-accent-1-color-default);
+	padding-bottom: 0;
+	row-gap: 18px;
+}
+
+/* THE PINNED APPS as text tabs (board kvk/Header): the app's name, no icon
+   tile, 40px high and 12px in; the open app on the light petrol with petrol
+   text and a 3px magenta line along its foot. js/app-menu.js always names a
+   pin in `data-thematiq-name`; without top bar titles there is no name span,
+   so the tab writes the name itself. The selectors start with `:root` to
+   outrank the shared pin sheets (css/app-menu.css, css/header-hairline.css),
+   whichever loads last. Every colour is a token of the set. */
+:root body:not(#body-login) #header .thematiq-app-pins {
+	/* A page that names itself is not the app's start page (board
+	   kvk/Dashboard: no current link on a dashboard, while LpStart marks
+	   Intranet). js/app-menu.js reads this; every other set keeps the open
+	   app's pin current. */
+	--thematiq-pin-current-on-named-page: none;
+
+	gap: 6px;
+}
+
+:root body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-pin] {
+	justify-content: center;
+	width: auto;
+	max-width: none;
+	height: 40px;
+	padding: 0 12px;
+	border-radius: 0;
+	background: transparent;
+	color: var(--color-main-text);
+	font-size: 15px;
+	font-weight: 400;
+	white-space: nowrap;
+}
+
+:root body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-pin] > .thematiq-app-pins__icon {
+	display: none;
+}
+
+:root body:not(#body-login) #header .thematiq-app-pins__pin:not([data-thematiq-titled])::after {
+	content: attr(data-thematiq-name);
+}
+
+:root body:not(#body-login) #header .thematiq-app-pins__name {
+	display: inline;
+	overflow: visible;
+	font-size: inherit;
+	font-weight: inherit;
+}
+
+:root body:not(#body-login) #header .thematiq-app-pins__pin:hover {
+	background: var(--color-background-hover);
+}
+
+:root body:not(#body-login) #header .thematiq-app-pins__pin[aria-current='page'] {
+	background: var(--kvk-basis-color-accent-1-bg-subtle);
+	color: var(--kvk-basis-color-accent-1-color-default);
+	font-weight: 500;
+	box-shadow: inset 0 -3px 0 var(--kvk-basis-color-action-1-bg-default);
+}
+
+/* The other pins in the body ink (#343434), as the board draws them. The
+   set gives the top bar petrol text, and `--color-main-text` resolves to
+   that inside the bar (compdiff kvk-Header: Intranet, Pipelinq and Agenda
+   petrol), so the ink is named by its own token. With top bar titles on,
+   the name is a span that NL Design's `#header *` rule paints in the header
+   colour (petrol, !important), so the span takes the ink as well. */
+:root body:not(#x):not(#y) #header .thematiq-app-pins__pin[data-thematiq-pin]:not([aria-current='page']),
+:root body:not(#x):not(#y) #header .thematiq-app-pins__pin[data-thematiq-pin]:not([aria-current='page']) > .thematiq-app-pins__name {
+	color: var(--kvk-basis-color-default-color-default) !important;
+}
+
+/* THE SIDEBAR (board kvk/Sidebar): the app navigation of Dossiq, Pipelinq
+   and every other app as the board draws it, measured with ds=kvk:
+
+     the create button   magenta (the set's action colour), 42px, 15px 500
+     the entry you are on the primary's light tint, the primary as a 500
+                         label and a straight 3px primary line on its
+                         leading edge
+     count badges        the set's badge, orange with dark figures, a 22px
+                         circle in 12px bold
+     section labels      12px 500 capitals, 0.06em apart, in the subtle grey
+     entries             40px rows in 15px
+
+   Every colour is a token of the set, so the generated dark variant keeps
+   up, and the selectors carry the navigation id so they outrank the light
+   layout's navigation rules (workplace-layout.css) and the component's own
+   scoped styles. Other sets load their own override file; nothing here
+   reaches them. */
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-new .button-vue {
+	min-height: 42px !important;
+	height: 42px !important;
+	border-radius: 4px !important;
+	border-color: var(--nldesign-color-action) !important;
+	background-color: var(--nldesign-color-action) !important;
+	color: var(--nldesign-color-action-text) !important;
+	font-size: 15px;
+	font-weight: 500 !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-new .button-vue:hover {
+	border-color: var(--nldesign-color-action-hover) !important;
+	background-color: var(--nldesign-color-action-hover) !important;
+}
+
+/* The column (kvk/Sidebar): 20px from the top, 14px from the sides, 22px
+   between the button and the groups, entries 2px apart, a 1px rule on its
+   end (drawn by the box around it). The lists inside lose their own inset,
+   so the column says it once. */
+:is(#content, #content-vue) #app-navigation-vue {
+	--app-navigation-padding: 0px;
+
+	box-sizing: border-box;
+	gap: 22px;
+	padding: 20px 14px;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation__search,
+:is(#content, #content-vue) #app-navigation-vue .app-navigation__body,
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-list {
+	padding: 0 !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-list {
+	gap: 2px;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation__search:empty,
+:is(#content, #content-vue) #app-navigation-vue .app-navigation__body:empty {
+	display: none;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .cn-app-nav__primary-action {
+	padding: 0;
+}
+
+/* The column scrolls as one (kvk/Sidebar). The main list takes its own
+   height, so the My views entries stay in view and help and Advanced follow
+   them 14px lower, as the board draws them. Nextcloud gives the list
+   `height: 100%` and its own scroll, which put a pinned footer over the last
+   entries once the header took 75px of the window. */
+:is(#content, #content-vue) #app-navigation-vue.app-navigation__content {
+	overflow-y: auto;
+}
+
+:is(#content, #content-vue) #app-navigation-vue.app-navigation__content > * {
+	flex-shrink: 0 !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation__list {
+	height: auto !important;
+	overflow: visible !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .cn-app-nav__footer-list {
+	margin-top: -8px;
+}
+
+/* Advanced shows the filled cog of the board, not Nextcloud's outline. */
+:is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] > :first-child .button-vue__icon svg path {
+	d: path('M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z');
+}
+
+/* A group caption: 6px above its first entry and 22px under the group
+   before it (the list's 2px gap counts in both). */
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-caption {
+	display: block !important;
+	flex-shrink: 0;
+	height: auto !important;
+	margin-top: 20px;
+	padding: 0 10px 4px;
+}
+
+:is(#content, #content-vue)
+	#app-navigation-vue
+	:is(.app-navigation__body, .app-navigation-list)
+	> .app-navigation-caption:first-child {
+	margin-top: 0;
+}
+
+/* An entry: 42px and square, 10px in, a 20px icon and a 15px regular
+   label 42px into the row (kvk/Sidebar: icon glyph at 27, label at 57). */
+:is(#content, #content-vue) #app-navigation-vue :is(.app-navigation-entry, .app-navigation-entry-link) {
+	min-height: 42px !important;
+	height: 42px !important;
+	border-radius: 0 !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-link {
+	gap: 14px;
+	padding-inline: 10px 0 !important;
+	font-weight: 400;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-icon {
+	flex: 0 0 20px;
+	width: 20px !important;
+	min-width: 20px !important;
+	height: auto;
+}
+
+:is(#content, #content-vue) #app-navigation-vue :is(.app-navigation-entry-link, .app-navigation-entry__name) {
+	font-size: 15px !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
+	padding: 0;
+	line-height: 42px !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__utils {
+	margin: 0 !important;
+	padding: 0 10px 0 0 !important;
+}
+
+/* The rule on the column's end sits on the navigation box itself, once:
+   a second rule on the inner column made the entries 234px, not 235. */
+:is(#content, #content-vue) .app-navigation:has(#app-navigation-vue),
+:is(#content, #content-vue) #app-navigation-vue.app-navigation {
+	border-inline-end: 1px solid var(--color-border) !important;
+}
+
+/* The create label 500 also on its text, which the NL Design text rule sets. */
+:is(#content, #content-vue) #app-navigation-vue :is(.app-navigation-new, .cn-app-nav__primary-action) .button-vue :is(.button-vue__text, span) {
+	font-weight: 500 !important;
+}
+
+/* The footer rows (help, Advanced) keep a 4px corner, and Advanced is drawn
+   as an entry: its 20px icon 10px in, the label 42px into the row (the
+   button's wrapper adds 1px, so its gap is 11px). */
+/* The row compdiff and the eye read is the entry's wrapper (li) or, with a
+   single footer entry, the list itself: all of them carry the corner. */
+:is(#content, #content-vue) #app-navigation-vue .cn-app-nav__footer-list,
+:is(#content, #content-vue) #app-navigation-vue .cn-app-nav__footer-list :is(li, .app-navigation-entry, .app-navigation-entry-link) {
+	border-radius: 4px !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] > :first-child .button-vue {
+	padding: 0 10px !important;
+	border-radius: 4px !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] > :first-child .button-vue__wrapper {
+	justify-content: flex-start;
+	gap: 11px;
+}
+
+:is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] > :first-child .button-vue__icon {
+	width: 20px !important;
+	min-width: 20px !important;
+	height: 20px !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] > :first-child .button-vue__icon svg {
+	width: 20px !important;
+	height: 20px !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__counter-wrapper {
+	margin: 0 !important;
+	padding: 0 !important;
+}
+
+:is(#content, #content-vue)
+	#app-navigation-vue
+	.app-navigation-entry:not(.app-navigation-entry--legacy).active {
+	background-color: var(--nldesign-color-primary-light) !important;
+	box-shadow: inset 3px 0 0 var(--nldesign-color-primary) !important;
+}
+
+:is(#content, #content-vue)
+	#app-navigation-vue
+	.app-navigation-entry.active
+	:is(.app-navigation-entry-link, .app-navigation-entry__name) {
+	color: var(--nldesign-color-primary) !important;
+	font-weight: 500 !important;
+}
+
+/* The line is the box shadow above, straight and the full height of the
+   row; Nextcloud's own leading bar would draw a second, shorter one. */
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry.active::before {
+	display: none !important;
+}
+
+/* The board look draws its counts as `.cn-app-nav__count` (grey, red when
+   it asks for attention); the board draws every count orange. */
+:is(#content, #content-vue) #app-navigation-vue .counter-bubble__counter:not(#header *),
+:is(#content, #content-vue) #app-navigation-vue .cn-app-nav__count:not(#header *) {
+	box-sizing: border-box;
+	min-width: 22px;
+	height: 22px;
+	padding: 0 6px;
+	border-radius: 11px;
+	background-color: var(--nldesign-component-badge-background-color) !important;
+	color: var(--nldesign-component-badge-color) !important;
+	font-size: 12px;
+	font-weight: 700;
+	line-height: 22px;
+}
+
+:is(#content, #content-vue)
+	#app-navigation-vue
+	.app-navigation-caption
+	.app-navigation-caption__name {
+	/* A caption is an h2, so the heading face would reach it; the board
+	   draws section labels in the body face. */
+	font-family: var(--nldesign-font-family) !important;
+	font-weight: 500 !important;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--kvk-basis-color-default-color-subtle) !important;
+}
+
+/* "Mijn weergaven" is a plain caption on the board (kvk/Sidebar), without
+   the library's pencil to the user settings. The views stay managed where
+   they are made: the Filters tab of every list. */
+:is(#content, #content-vue)
+	#app-navigation-vue
+	.app-navigation-caption[data-testid='cn-nav-caption-saved-views-caption']
+	.app-navigation-caption__actions {
+	display: none !important;
+}
+
+/* THE TOP BAR'S END (board kvk/Header, second part), measured with ds=kvk:
+
+     the bar            75px: the 6px band, a 68px row and the 1px rule
+     the create button  a magenta 40px square (the set's action colour),
+                        4px corners, a white plus, 8px before the bell; it
+                        opens the create menu: the open app's own action
+                        ("Nieuwe zaak"), then e-mail, document, appointment
+                        and contact (the set's app_menu create_items)
+     the search field   white, 40px, a 1px grey edge, 4px corners, at most
+                        420px wide
+     the bell           red (--thematiq-bell-unread, the set's error red;
+                        Ruben 4 Dec: unread is red in every house style) as
+                        an 18px badge with the number of unread
+                        notifications (11px 700, white figures, at least
+                        18px wide, 5px side padding)
+     the person         a petrol avatar of 36px with white initials
+
+   The button is the shared unlabelled one, squared here; every other set
+   keeps the round plus. `--thematiq-quick-add-own-only` keeps it to apps with a create button of
+   their own (board kvk/LpStart: none on the start page, the search field
+   takes the room). The number on the bell through `--thematiq-bell-count`, which
+   js/header-bell.js reads; every other set keeps the plain dot. */
+html {
+	--thematiq-quick-add-own-only: 1;
+	--thematiq-bell-count: 1;
+}
+
+/* The brand names the open app as the apps menu does (boards kvk/LpStart and
+   kvk/LpTeamLead: "Intranet", the menu's title for the start page app, not its
+   install name). A page that names itself (`data-page-name` on the root, a
+   dashboard's "Dashboard") still wins. Every other set keeps the navigation's name. */
+:root body:not(#body-login) #header .thematiq-brand-host {
+	--thematiq-brand-name: menu;
+}
+
+:root body:not(#body-login) {
+	--header-height: 75px;
+	/* Board kvk/AppMenu opens the menu with its left edge 124px left of the
+	   apps button (panel at 150 under a button at 274.5); Nextcloud places
+	   it 82px left of it. */
+	--thematiq-app-menu-shift-x: -42px;
+}
+
+/* The band lies over the bar's first 6px, so the row is centred in the 68px
+   under it, as the board draws it. */
+:root body:not(#body-login) #header {
+	/* The bell and contacts are 4px squares, as the board's icon buttons. */
+	--thematiq-icon-radius: 4px;
+
+	box-sizing: border-box;
+	padding-block-start: 6px;
+	/* The wordmark 24px in (the brand block adds 6px to the bar's inset). */
+	padding-inline-start: 18px !important;
+}
+
+/* The apps button sits on the bar's own ground while the menu is closed. */
+:root body:not(#body-login) #header .app-menu__waffle.button-vue:not([aria-expanded='true']) {
+	background-color: transparent !important;
+}
+
+/* Open, it sits on the primary's light tint (kvk/AppMenu). */
+:root body:not(#body-login) #header .app-menu__waffle.button-vue[aria-expanded='true'] {
+	background-color: var(--kvk-basis-color-accent-1-bg-subtle) !important;
+}
+
+:root body:not(#body-login) #header .thematiq-quick-add {
+	margin-inline-end: 8px;
+}
+
+/* The create button's label white: the NL Design header and text rules
+   outrank the shared rule below (compdiff: petrol). */
+:root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__button,
+:root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__button :is(.button-vue__text, span) {
+	color: var(--kvk-basis-color-action-1-inverse-bg-default) !important;
+}
+
+:root body:not(#body-login) #header .thematiq-quick-add .thematiq-quick-add__button {
+	/* The NL Design text rule paints every span the surface text; it reads
+	   this variable first, so the label stays white. */
+	--nldesign-color-on-surface: var(--nldesign-color-action-text);
+
+	box-sizing: border-box;
+	width: 40px;
+	height: 40px;
+	min-height: 40px;
+	padding: 0;
+	border: 1px solid var(--nldesign-color-action);
+	border-radius: 4px;
+	background: var(--nldesign-color-action);
+	color: var(--nldesign-color-action-text) !important;
+}
+
+:root body:not(#body-login) #header .thematiq-quick-add .thematiq-quick-add__button:hover,
+:root body:not(#body-login) #header .thematiq-quick-add .thematiq-quick-add__button[aria-expanded='true'] {
+	border-color: var(--nldesign-color-action-hover);
+	background: var(--nldesign-color-action-hover);
+}
+
+:root body:not(#body-login) #header .thematiq-quick-add .thematiq-quick-add__button svg {
+	width: 20px;
+	height: 20px;
+}
+
+/* The plus white on the magenta square (board kvk/Header): NL Design paints
+   every header svg in the header colour (petrol, !important), and `#header *`
+   paints the path inside it too, so the stroke (currentColor) stays petrol
+   unless the path is named as well (compdiff 0813). */
+:root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__button svg,
+:root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__button svg * {
+	color: var(--kvk-basis-color-action-1-inverse-bg-default) !important;
+}
+
+/* The open menu (board kvk/CreateMenu): entries in the body ink (#343434),
+   not the bar's petrol; the icon on its tint stays petrol. The menu hangs
+   3px over the bar's edge, as the board draws it (compdiff: 7px). */
+:root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__item,
+:root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__item > span:not(.thematiq-quick-add__mark) {
+	color: var(--kvk-basis-color-default-color-default) !important;
+}
+
+:root body:not(#body-login) #header .thematiq-quick-add .thematiq-quick-add__menu {
+	inset-block-start: calc(50% + 32px);
+	/* A dropped menu keeps the boards' 8px, like a dialog; the container
+	   radius it reads in the shared sheet is square in this set. */
+	border-radius: 8px;
+}
+
+/* The outlined entry icons (envelope, page, calendar, person) stay lines:
+   the NL Design header rule fills every header-end svg with its colour.
+   js/header-create.js names a stroked icon `thematiq-icon-line`. */
+:root body:not(#x):not(#y) #header .thematiq-quick-add svg.thematiq-icon-line,
+:root body:not(#x):not(#y) #header .thematiq-quick-add svg.thematiq-icon-line * {
+	fill: none !important;
+}
+
+/* Nextcloud draws the collapsed search as `.unified-search-input__button`
+   (a grey pill); the board draws a white field with a grey edge. */
+:root body:not(#body-login) #header :is(.unified-search-input__button, .unified-search-input__field) {
+	box-sizing: border-box;
+	height: 40px !important;
+	min-height: 40px !important;
+	border: 1px solid var(--kvk-basis-color-disabled-border-active) !important;
+	border-radius: 4px !important;
+	background-color: var(--color-main-background) !important;
+}
+
+/* The field as the board's: in the flow of the bar's end (not centred
+   over it, where the written create button ran under it), up to 420px,
+   right beside the create button. */
+:root body:not(#body-login) #header:has(.thematiq-quick-add) .header-end {
+	flex-shrink: 1000;
+	/* The board's end: 4px between the create button, the bell, contacts
+	   and the person (compdiff: 6px, the workplace default), and 16px
+	   between the field and the create button (the board's row gap). */
+	gap: 4px;
+	min-width: min-content;
+	padding-inline-start: 16px !important;
+}
+
+:root body:not(#body-login) #header:has(.thematiq-quick-add) .unified-search-menu {
+	position: static;
+	flex: 1 1 200px;
+	min-width: 160px;
+	width: auto;
+	max-width: 420px;
+	margin-inline: 0 12px;
+	contain: inline-size;
+}
+
+:root body:not(#body-login) #header:has(.thematiq-quick-add) .header-end > :not(.unified-search-menu) {
+	flex-shrink: 0;
+}
+
+/* Without a create button (the start page: boards kvk/LpStart and
+   kvk/LpTeamLead) the field still fills the room between the last pin and
+   the bell, up to 420px, as the board's flex field does. The shared sheet
+   caps it at 352px beside titled pins and centres the rest, which left it
+   11px short and 9px late under a shorter user name (compdiff 2158). */
+:root body:not(#body-login) #header:has(.thematiq-app-pins__pin[data-thematiq-titled]) .unified-search-menu {
+	flex: 1 1 200px;
+	max-width: 420px;
+	margin-inline-start: 0;
+}
+
+/* The brand block's two lines (board kvk/Header): the organisation 12px,
+   the app's name 18px in the heading face and colour. */
+:root body:not(#body-login) #header .thematiq-brand__caption {
+	font-size: 12px;
+}
+
+:root body:not(#body-login) #header .thematiq-brand__name {
+	font-family: var(--kvk-basis-heading-font-family);
+	color: var(--kvk-basis-heading-color) !important;
+}
+
+
+:root body:not(#body-login) #header #notifications .header-menu__trigger:has(.notification__dot)::after {
+	top: 6px;
+	right: 6px;
+	width: 18px;
+	height: 18px;
+	box-sizing: border-box;
+	border: 0;
+	border-radius: 9px;
+	background-color: var(--thematiq-bell-unread);
+}
+
+:root body:not(#body-login) #header #notifications .header-menu__trigger[data-thematiq-bell-count]:has(.notification__dot)::after {
+	content: attr(data-thematiq-bell-count);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: auto;
+	min-width: 18px;
+	padding: 0 5px;
+	color: var(--thematiq-bell-unread-text);
+	font-size: 11px;
+	font-weight: 700;
+	line-height: 18px;
+}
+
+#header .thematiq-user-chip .thematiq-user-chip__avatar {
+	width: 36px;
+	height: 36px;
+	border-radius: 18px;
+	background-color: var(--kvk-basis-color-accent-1-bg-default);
+	color: var(--kvk-basis-color-accent-1-inverse-bg-default) !important;
+}
+
+#header .thematiq-user-chip .thematiq-user-chip__name {
+	font-weight: 500;
+}
+
+/* The contacts button (board kvk/Header): the board's card with a solid
+   person (card-account-details), not the workplace header's hollow contacts
+   glyph with its two bars. */
+:root body:not(#body-login) #header .contactsmenu__trigger-icon {
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 4H4C2.9 4 2 4.9 2 6V18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V6C22 4.9 21.1 4 20 4M20 18H4V6H20V18M12 12C13.38 12 14.5 10.88 14.5 9.5S13.38 7 12 7 9.5 8.12 9.5 9.5 10.62 12 12 12M17 16C17 13.9 13.69 13 12 13S7 13.9 7 16V17H17V16Z'/%3E%3C/svg%3E")
+		center / contain no-repeat !important;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 4H4C2.9 4 2 4.9 2 6V18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V6C22 4.9 21.1 4 20 4M20 18H4V6H20V18M12 12C13.38 12 14.5 10.88 14.5 9.5S13.38 7 12 7 9.5 8.12 9.5 9.5 10.62 12 12 12M17 16C17 13.9 13.69 13 12 13S7 13.9 7 16V17H17V16Z'/%3E%3C/svg%3E")
+		center / contain no-repeat !important;
+}
+
+/* THE APPS MENU (board kvk/AppMenu), measured with ds=kvk:
+
+     the panel          760px, 20px padding, a 1px grey edge, 8px corners and
+                        the board's two soft shadows
+     the title          "Apps" in 20px bold petrol
+     an app             a bordered card (1px grey, 8px corners): the icon
+                        (28px, orange) over the name (15px 500) over its
+                        purpose line (12px grey), centred, 10px apart
+     the open app       the primary's light tint with a 1px petrol edge
+     an external system the same card, the icon in petrol
+     section headings   12px 500 capitals, 0.06em apart, in the subtle grey
+
+   Every colour is a set token. The menu's own settings (columns, which
+   apps, the purpose lines, the external systems) stay configuration. */
+/* The brand block ends at its caption: the board puts the apps button at
+   274.5, 25px after "Kamer van Koophandel" (divider and gaps); the block's
+   6px end padding and its 237px floor pushed it 6px further right. */
+:root body:not(#body-login) #header a.thematiq-brand {
+	--cn-board-brand-width: 0px;
+
+	padding-inline-end: 0 !important;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .app-menu__popover {
+	width: 760px;
+	padding: 20px;
+	border: 1px solid var(--kvk-basis-color-default-border-subtle);
+	border-radius: 8px;
+	box-shadow:
+		0 7px 14px color-mix(in srgb, var(--kvk-basis-color-disabled-border-active) 33%, transparent),
+		0 3px 6px color-mix(in srgb, var(--kvk-basis-color-disabled-border-active) 33%, transparent);
+}
+
+:root body:not(#body-login) .app-menu__popover-base .v-popper__inner {
+	border-radius: 8px !important;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] {
+	gap: 10px;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item {
+	display: flex !important;
+	flex-direction: column;
+	align-items: center;
+	justify-content: flex-start;
+	gap: 4px;
+	min-height: 112px;
+	padding: 14px 10px 12px !important;
+	border: 1px solid var(--kvk-basis-color-default-border-subtle);
+	border-radius: 8px;
+	background: var(--color-main-background);
+	text-align: center;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item[data-thematiq-folded] {
+	display: none !important;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item:hover {
+	background: var(--color-background-hover);
+}
+
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item .app-item__circle {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	/* The icon itself is the 28px box, 8px inside the board's 44px square
+	   (compdiff measures the box: board 28 at 23px, live was 44 at 15px). */
+	box-sizing: content-box;
+	width: 28px;
+	height: 28px;
+	margin: 8px;
+	background: transparent;
+	color: var(--kvk-basis-color-highlight-bg-default);
+}
+
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] .app-item__circle::before {
+	width: 28px;
+	height: 28px;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item .app-item__label {
+	color: var(--color-main-text);
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 1.25;
+	text-align: center;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item .thematiq-app-menu__description {
+	max-width: 100%;
+	color: var(--kvk-basis-color-default-color-subtle);
+	font-size: 12px;
+	line-height: 1.25;
+	text-align: center;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item > :is(.app-item__label, .thematiq-app-menu__description),
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item:has(.thematiq-app-menu__description) > .app-item__label {
+	/* The shared rules place the name at the end and the purpose line at the
+	   start of a two-row grid (align-self end/start). In this flex column
+	   those read across the tile: the name ran right, the line left. The
+	   second selector repeats the shared name rule's :has(), so this one is
+	   more specific than it: at equal weight app-menu.css, which loads after
+	   this file, won and the name still ran right (compdiff 1 Dec 18:07). */
+	align-self: center;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item.app-item--active {
+	border-color: var(--kvk-basis-color-accent-1-bg-default);
+	background: var(--kvk-basis-color-accent-1-bg-subtle);
+}
+
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item--active .app-item__circle {
+	background: transparent;
+	color: var(--kvk-basis-color-highlight-bg-default);
+}
+
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item--active .app-item__label {
+	font-weight: 500;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.thematiq-app-menu__external .app-item__circle {
+	color: var(--kvk-basis-color-accent-1-bg-default);
+}
+
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__title-row h2.thematiq-app-menu__apps-title {
+	color: var(--kvk-basis-color-accent-1-color-default) !important;
+	font-size: 20px !important;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__heading :is(h2, h3).thematiq-app-menu__title {
+	color: var(--kvk-basis-color-default-color-subtle) !important;
+	font-family: var(--nldesign-font-family) !important;
+	font-size: 12px !important;
+	font-weight: 500 !important;
+}
+
+/* The board's panel is a column with 14px between its blocks (title row,
+   apps, systems heading, systems, footer); here they share one grid with a
+   10px row gap, so each block adds the 4px difference itself. The section
+   heading keeps the board's 6px above its rule: 10px here. Its notes are
+   set at the line height the board draws them (normal, not 1.5). */
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__title-row {
+	margin-block-end: 4px;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__heading {
+	margin-block: 10px 4px;
+	padding-block-start: 14px;
+	border-top: 1px solid var(--kvk-basis-color-default-border-subtle);
+}
+
+:root body:not(#body-login) .app-menu__popover-base :is(.thematiq-app-menu__title-hint, .thematiq-app-menu__note, .thematiq-app-menu__count, .thematiq-app-menu__settings) {
+	line-height: normal;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.thematiq-app-menu__external .app-item__circle svg {
+	width: 28px;
+	height: 28px;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu][data-thematiq-icon-colour] > a.app-item[data-thematiq-work] .app-item__circle {
+	background: transparent;
+	color: var(--kvk-basis-color-highlight-bg-default);
+}
+
+/* The title row with the drag hint beside it, and the footer: "Appmenu
+   instellen" as a link closed by a chevron in the action colour, the count
+   on the other end, over a 1px grey rule (the set's app_menu block turns
+   both on). */
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__title-hint,
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__count {
+	color: var(--kvk-basis-color-default-color-subtle);
+}
+
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__title-row[data-thematiq-hint-place='title'] h2.thematiq-app-menu__apps-title {
+	margin: 0 !important;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__footer {
+	margin-block-start: 4px;
+	padding-block-start: 12px;
+	border-top: 1px solid var(--kvk-basis-color-default-border-subtle);
+	font-size: 14px;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__settings {
+	min-height: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: var(--nldesign-color-link, var(--color-primary-element));
+	font-weight: 500;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__settings > svg {
+	display: none;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__settings::after {
+	content: '';
+	flex: none;
+	width: 16px;
+	height: 16px;
+	background-color: var(--kvk-basis-color-action-1-bg-default);
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z'/%3E%3C/svg%3E")
+		center / contain no-repeat;
+}
+
+/* THE HEADINGS (every kvk board): the heading face, Ciutadella, in petrol.
+ * Ciutadella is a licensed face that thematiq does not ship: the set's stack
+ * names it first and falls back to Roboto, so a workplace whose admin uploads
+ * the licensed files under the family name "Ciutadella" (custom fonts) shows
+ * it, and every other workplace shows Roboto. The set maps its own heading
+ * tokens onto the generic heading tokens every heading reads (the typeface
+ * rule in the design system's theme, the heading scope), so the per-level
+ * colours derive from them too; see the `:root` block of the corners above
+ * and, for the dark, the two dark blocks at the top of this file. */
+
+/* The page title of a list in the board look (kvk/DqWorkQueue: "Werkvoorraad
+   Handelsregister"): 32px in the heading face and colour. The library draws
+   it 28px. Its colour comes from the design system's heading-visibility rule
+   (element-overrides, !important), which paints a heading in the ink of the
+   surface it sits on; the title sits on the page, so the set names that ink
+   on the title itself, as the heading colour. */
+:is(#content, #content-vue) .cn-look-board .cn-page-header .cn-page-header__title {
+	--nldesign-color-on-surface: var(--nldesign-component-heading-color);
+
+	font-family: var(--nldesign-component-heading-font-family);
+	font-size: 32px;
+	color: var(--nldesign-component-heading-color);
+}
+
+/* THE LOGIN ASIDE (board kvk/SignIn): the figure cards close on a 4px line
+   in the set's highlight, orange, as the widget cards open on one. */
+body#body-login {
+	--thematiq-login-aside-accent: var(--kvk-basis-color-highlight-border-default);
+	/* The panel: under the 6px band, on the subtle accent ground, the
+	   wordmark (the theming logo) as a 520px watermark off its corner. */
+	--thematiq-login-band-height: var(--nldesign-brand-stripe-height, 6px);
+	--thematiq-login-aside-ground: var(--kvk-basis-color-accent-1-bg-subtle);
+	--thematiq-login-aside-watermark: var(--image-logo, none);
+	/* The wordmark above the heading: 147 by 40. */
+	--thematiq-login-logo-width: 147px;
+	/* The panel's cards are square (compdiff with ds=kvk: radius 0). */
+	--thematiq-login-aside-radius: 0;
+	/* ...but the Werkplek block keeps its 8px corner (compdiff: board 8). */
+	--thematiq-login-feature-radius: 8px;
+	/* The fields' edge in the dark grey the board draws (#757575). */
+	--nldesign-color-border-dark: var(--kvk-basis-color-default-border-hover);
+}
+
+/* THE SIGN-IN BUTTONS (board kvk/SignIn): "Inloggen met je KVK-account"
+   filled in the action colour, "Inloggen" outlined in it, both 50px with an
+   18px 500 label and a 4px corner. Four ids in the selector outrank the
+   shared rules in css/workplace-login.css and the NL Design button rules. */
+body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-sso]:not(#header) > #alternative-logins .button-vue {
+	--nldesign-color-on-surface: var(--kvk-basis-color-action-1-inverse-bg-default);
+
+	height: 50px !important;
+	min-height: 50px !important;
+	border: 1px solid var(--kvk-basis-color-action-1-border-default) !important;
+	border-radius: 4px !important;
+	background-color: var(--kvk-basis-color-action-1-bg-default) !important;
+	color: var(--kvk-basis-color-action-1-inverse-bg-default) !important;
+	font-size: 18px !important;
+	font-weight: 500 !important;
+}
+
+body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-sso]:not(#header) > #alternative-logins .button-vue:hover {
+	border-color: var(--kvk-basis-color-action-1-border-hover) !important;
+	background-color: var(--kvk-basis-color-action-1-bg-hover) !important;
+}
+
+body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-sso]:not(#header) > #alternative-logins .button-vue__text {
+	color: var(--kvk-basis-color-action-1-inverse-bg-default) !important;
+	font-weight: 500 !important;
+}
+
+body#body-login:not(#x):not(#y):not(#z) .login-form :is(button[type='submit'], [data-login-form-submit]) {
+	/* NL Design paints every descendant of a primary button (the wrapper the
+	   label inherits from included) with this token, white by default. */
+	--nldesign-component-button-primary-action-color: var(--kvk-basis-color-action-1-color-default) !important;
+	--nldesign-color-on-surface: var(--kvk-basis-color-action-1-color-default);
+
+	height: 50px !important;
+	min-height: 50px !important;
+	border: 1px solid var(--kvk-basis-color-action-1-border-default) !important;
+	border-radius: 4px !important;
+	background-color: var(--kvk-basis-color-action-1-inverse-bg-default) !important;
+	color: var(--kvk-basis-color-action-1-color-default) !important;
+	font-size: 18px !important;
+	font-weight: 500 !important;
+}
+
+body#body-login:not(#x):not(#y):not(#z) .login-form :is(button[type='submit'], [data-login-form-submit]):hover {
+	--nldesign-component-button-primary-action-color: var(--kvk-basis-color-action-1-color-hover) !important;
+	border-color: var(--kvk-basis-color-action-1-border-hover) !important;
+	background-color: var(--kvk-basis-color-action-1-bg-subtle) !important;
+	color: var(--kvk-basis-color-action-1-color-hover) !important;
+}
+
+body#body-login:not(#x):not(#y):not(#z) .login-form :is(button[type='submit'], [data-login-form-submit]) .button-vue__text {
+	color: inherit !important;
+	font-weight: 500 !important;
+}
+
+/* THE START PAGE COLUMN (board kvk/LpStart, measured with ds=kvk at 1440):
+   the board centres the page in a 1280px column, 32px in from its sides,
+   20px between two cards. Launchpad's grid ran the full width with 8px item
+   margins. GridStack writes its item margins inline on the grid, so the set
+   redeclares them with !important; the cell height stays launchpad's. The
+   column is 22px padding plus the 10px item margin. */
+#launchpad-app .launchpad-container {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 1280px;
+	margin-inline: auto;
+	padding-inline: 22px;
+}
+
+/* THE LOOK'S GROUND TO THE WINDOW'S SIDES (board kvk/Dashboard, the KCC page
+   on #efefef from edge to edge): launchpad draws a dashboard's look
+   background on its region, which the column above narrows to 1280px, and
+   exposes the colour as --launchpad-look-background. A pseudo-element behind
+   the cards carries it to the window's sides; the content area clips the
+   overhang so no sideways scroll appears. A dashboard without a look
+   background sets no variable and is unchanged. */
+#launchpad-app .launchpad-container[style*='--launchpad-look-background'] {
+	position: relative;
+	isolation: isolate;
+}
+
+#launchpad-app .launchpad-container[style*='--launchpad-look-background']::before {
+	content: '';
+	position: absolute;
+	inset: 0 calc(50% - 50vw);
+	z-index: -1;
+	background-color: var(--launchpad-look-background);
+	pointer-events: none;
+}
+
+#app-content-vue:has(#launchpad-app .launchpad-container[style*='--launchpad-look-background']) {
+	overflow-x: clip;
+}
+
+/* THE PAGE WATERMARK OVER THE LOOK GROUND (Ruben, 2 Dec 2026: the watermark
+   had disappeared). The ground above, and launchpad's own background on the
+   region, are opaque children of the content panel, so they cover the
+   panel's mark (css/page-watermark.css). The region draws the same mark as
+   its own ::after: later in tree order than the ground, so over it, and at
+   z-index -1, so under the cards. Fixed to the window with the panel mark's
+   size, place and opacity, so the two coincide where the ground ends.
+   --thematiq-page-watermark-display is set only while the page watermark
+   sheet is loaded, so the mark follows the `page_watermark` option. */
+#launchpad-app .launchpad-container[style*='--launchpad-look-background']::after {
+	content: '';
+	position: fixed;
+	inset-inline-end: var(--thematiq-page-watermark-inset-x, -140px);
+	bottom: var(--thematiq-page-watermark-inset-y, -120px);
+	z-index: -1;
+	display: var(--thematiq-page-watermark-display, none);
+	box-sizing: border-box;
+	width: var(--thematiq-page-watermark-width, 520px);
+	height: var(--thematiq-page-watermark-height, 520px);
+	pointer-events: none;
+	user-select: none;
+	background-image: var(--thematiq-page-watermark-image, none);
+	background-repeat: no-repeat;
+	background-position: var(--thematiq-page-watermark-position, center);
+	background-size: contain;
+	opacity: var(--thematiq-page-watermark-opacity, 0.06);
+}
+
+body[data-theme-dark] #launchpad-app .launchpad-container[style*='--launchpad-look-background']::after,
+body[data-themes*='dark'] #launchpad-app .launchpad-container[style*='--launchpad-look-background']::after {
+	opacity: var(--thematiq-page-watermark-opacity-dark, 0);
+}
+
+@media (prefers-color-scheme: dark) {
+	body:not([data-theme-light]):not([data-theme-dark])
+		#launchpad-app
+		.launchpad-container[style*='--launchpad-look-background']::after {
+		opacity: var(--thematiq-page-watermark-opacity-dark, 0);
+	}
+}
+
+@media print {
+	#launchpad-app .launchpad-container[style*='--launchpad-look-background']::after {
+		display: none;
+	}
+}
+
+#launchpad-app .launchpad-container .grid-stack {
+	--gs-item-margin-top: 10px !important;
+	--gs-item-margin-right: 10px !important;
+	--gs-item-margin-bottom: 10px !important;
+	--gs-item-margin-left: 10px !important;
+}
+
+/* The greeting: the heading face in petrol at 40px, its line 17px 300. The
+   widget writes its text colour inline, hence !important. */
+#launchpad-app .cn-header-widget .cn-header-widget__title {
+	font-family: var(--kvk-basis-heading-font-family) !important;
+	font-size: 40px !important;
+	line-height: 48px !important;
+	font-weight: 700 !important;
+	color: var(--kvk-basis-heading-color) !important;
+}
+
+#launchpad-app .cn-header-widget .cn-header-widget__subtitle {
+	font-size: 17px !important;
+	font-weight: 300 !important;
+}
+
+/* THE GREETING BAND (boards kvk/LpStart and kvk/LpTeamLead, ds=kvk at 1440):
+   a greeting with figures lies on a band in the subtle accent background
+   that spans the window from under the header bar, closed by a 1px line in
+   the subtle border colour; the date line above the greeting is 15px in the
+   heading colour. The item's content box itself is the band: it reaches the
+   window's sides (left/right from the centred column to the viewport edge)
+   and up under the header bar, and its padding brings the text back to the
+   board's 1216px column (12px inside launchpad's 1240px one). The window
+   clips the overhang so no sideways scroll appears. Launchpad's title widget
+   with figures draws the same band. The rise (11px) starts the band at the
+   header bar's bottom edge (75px), not hidden 17px under it; the content box
+   keeps its top, as the padding rises with it. The band ends
+   `--lp-cell-end-trim` before the grid cell (launchpad's title option
+   `cellEndTrim`, none when left out), so it need not be whole grid rows
+   (kvk/LpStart: 263.6px over four 68px rows). */
+#launchpad-app .launchpad-container .grid-stack-item:has(.cn-header-widget--with-figures, .lp-title-widget__figures) {
+	--kvk-band-rise: 11px;
+	--kvk-band-bleed: calc(50vw - 50%);
+}
+
+#launchpad-app .launchpad-container .grid-stack-item:has(.cn-header-widget--with-figures, .lp-title-widget__figures) > .grid-stack-item-content {
+	inset: calc(-1 * var(--kvk-band-rise)) calc(-1 * var(--kvk-band-bleed)) var(--lp-cell-end-trim, 0) !important;
+	padding: var(--kvk-band-rise) calc(var(--kvk-band-bleed) + 4px) 0 !important;
+	background: var(--kvk-basis-color-accent-1-bg-subtle) !important;
+	border: 0 !important;
+	border-bottom: 1px solid var(--kvk-basis-color-default-border-subtle) !important;
+	border-radius: 0 !important;
+	box-shadow: none !important;
+	overflow: visible !important;
+}
+
+#app-content-vue:has(.lp-title-widget__figures, .cn-header-widget--with-figures) {
+	overflow-x: clip;
+}
+
+#launchpad-app .cn-header-widget--with-figures .cn-header-widget__date {
+	font-size: 15px !important;
+	color: var(--kvk-basis-heading-color) !important;
+}
+
+/* WIDGETS ON THE PAGE GROUND (board kvk/LpStart, "Nieuws van KVK" and
+   "Werkinstructies"): a borderless widget's title starts at the card edge and
+   stands 14px above its items, as the boards head a section; the news cards
+   close on the set's 4px highlight line. */
+:is(#content, #content-vue) .cn-widget-wrapper.cn-widget-wrapper--borderless > .cn-widget-wrapper__header {
+	padding: 0 0 14px !important;
+}
+
+#launchpad-app {
+	--launchpad-announcement-card-accent: var(--kvk-basis-color-highlight-border-default);
+}
+
+/* THE GREETING BAND AS A TITLE (board kvk/LpStart): launchpad's title widget
+   with figures beside it draws the band; its date line is 15px in the heading
+   colour and its sentence 17px 300 in the text colour. */
+#app-content-vue .lp-title-widget:has(.lp-title-widget__figures) .lp-title-widget__date {
+	font-size: 15px;
+	color: var(--kvk-basis-heading-color);
+}
+
+#app-content-vue .lp-title-widget:has(.lp-title-widget__figures) .lp-title-widget__summary {
+	font-size: 17px;
+	font-weight: 300;
+	color: var(--color-main-text);
+}
+
+/* THE PAGE WATERMARK (item 10, the SignIn board's panel mark on every page):
+   the wordmark (the theming logo, the same image the login panel draws) as a
+   520px square at 6%, 140px past the window's end edge and 120px past its
+   bottom, behind the content of every signed-in page. The `page_watermark`
+   layout option in token-sets.json loads css/page-watermark.css, which reads
+   these; every other set leaves the option off and loads nothing. Hidden in
+   the dark (the sheet's default) and on paper. At 6% the darkest pixel of
+   the petrol wordmark blends to about #f0f5f7 on white, so body text keeps
+   well over 7:1. */
+:root body {
+	--thematiq-page-watermark-image: var(--image-logo, none);
+	--thematiq-page-watermark-width: 520px;
+	--thematiq-page-watermark-height: 520px;
+	--thematiq-page-watermark-inset-x: -140px;
+	--thematiq-page-watermark-inset-y: -120px;
+	--thematiq-page-watermark-opacity: 0.06;
+}
+
+/* THE SIGN-IN PAGE'S ALIGNMENT (board kvk/SignIn). Nextcloud centres the
+   guest page's text; the board sets the panel's figure cards and the
+   Werkplek block flush left. */
+body#body-login .thematiq-login-aside :is(.thematiq-login-aside__figure, .thematiq-login-aside__feature) {
+	text-align: start;
+}
+
+/* "Wachtwoord vergeten?" is a wide tertiary button in Nextcloud, its label
+   centred. The board draws a 15px link at the start of the column with a
+   16px chevron in the action colour after it. */
+body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-login-intro]:not(#header) #lost-password {
+	align-self: flex-start !important;
+	height: 18px !important;
+	min-height: 18px !important;
+	margin-block: 0 !important;
+	padding-block: 0 !important;
+	border: 0 !important;
+	width: auto !important;
+	min-width: 0 !important;
+	margin-inline: 0 auto !important;
+	padding-inline: 0 !important;
+}
+
+body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-login-intro]:not(#header) #lost-password .button-vue__wrapper {
+	justify-content: flex-start !important;
+	gap: 6px !important;
+}
+
+body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-login-intro]:not(#header) #lost-password .button-vue__text {
+	padding: 0 !important;
+	margin: 0 !important;
+	font-size: 15px !important;
+	line-height: 18px !important;
+	font-weight: 400 !important;
+}
+
+body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-login-intro]:not(#header) #lost-password .button-vue__wrapper::after {
+	content: '';
+	flex: 0 0 16px;
+	width: 16px;
+	height: 16px;
+	background-color: var(--kvk-basis-color-action-1-color-default);
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z'/%3E%3C/svg%3E")
+		center / contain no-repeat;
+}
+
+/* THE SIGN-IN FORM'S RHYTHM (board kvk/SignIn, measured on a local stack
+   with user_oidc): the board leaves 36px between the intro and "Inloggen
+   met je KVK-account", twice the column's 18px gap; Nextcloud's form sat
+   18px higher. Field labels are 15px 500 on an 18px line with 6px to the
+   field, the remember-me row 20px with a 15px label, "Wachtwoord vergeten?"
+   a bare 18px link 18px under the submit button. */
+body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-sso]:not(#header) > #alternative-logins {
+	margin-top: 18px !important;
+}
+
+body#body-login:not(#x):not(#y) .guest-box.login-box:not(#header) .login-form .input-field__main-wrapper {
+	padding-top: 24px !important;
+}
+
+body#body-login:not(#x):not(#y) .guest-box.login-box:not(#header) .login-form .input-field__label {
+	font-size: 15px !important;
+	font-weight: 500 !important;
+	line-height: 18px !important;
+}
+
+body#body-login:not(#x):not(#y) .guest-box.login-box:not(#header) .login-form .checkbox-radio-switch {
+	min-height: 20px !important;
+}
+
+body#body-login:not(#x):not(#y) .guest-box.login-box:not(#header) .login-form :is(.checkbox-content__wrapper, .checkbox-content__text) {
+	font-size: 15px !important;
+	line-height: 20px !important;
+}
+
+/* The intro reads in the body ink, the divider and the footer line in the
+   board's muted grey (#757575); the footer links are regular, not bold, and
+   the footer's last line ends 48px above the window edge as the board's
+   column does (compdiff 2 Dec 12:15: with a 4px bottom margin the divider
+   sat at 899 where the board has 903, the last line 52px up). */
+body#body-login:not(#x):not(#y) .thematiq-login-intro__subtitle {
+	color: var(--kvk-basis-color-default-color-default) !important;
+}
+
+body#body-login:not(#x):not(#y) :is(.thematiq-login-divider, .thematiq-login-divider > span, footer.guest-box p.info) {
+	color: var(--kvk-basis-color-default-color-subtle) !important;
+}
+
+body#body-login:not(#x):not(#y) footer.guest-box :is(a.thematiq-login-device, a.thematiq-login-footer-hint) {
+	font-weight: 400 !important;
+}
+
+body#body-login:not(#x):not(#y) footer.guest-box {
+	margin-bottom: 0 !important;
+}

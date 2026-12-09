@@ -1,7 +1,7 @@
 # compliance-evidence Specification
 
 ## Purpose
-TBD - created by archiving change compliance-evidence-report. Update Purpose after archive.
+Evidence of colour contrast for an accessibility statement: the tokens the active configuration resolves to, every text and background pair checked against WCAG 2.2 AA, and a report an administrator downloads from the admin panel, the API or an occ command, with an honest statement of what it does not cover.
 ## Requirements
 ### Requirement: Effective Token Resolution for the Active Configuration
 
@@ -144,7 +144,8 @@ id + display name + version (the set's `version` field from `token-sets.json` or
 manifest when present, else `unversioned`), the active design system id, the generation
 timestamp (ISO 8601, UTC), and `overridesHash` — the SHA-256 hex digest of the canonicalized
 custom-overrides declaration list (sorted `name: value` lines, empty overrides hashing the empty
-canonical form). Given identical configuration and an identical clock, regeneration MUST be
+canonical form), and `overridesCount`, the number of custom overrides the report counted (the
+"Own adjustments" row TqContrastReport draws). Given identical configuration and an identical clock, regeneration MUST be
 byte-identical (same determinism discipline as `token-set-contrast-audit`'s shipped report).
 
 #### Scenario: Metadata identifies the audited configuration
@@ -153,8 +154,8 @@ byte-identical (same determinism discipline as `token-set-contrast-audit`'s ship
 - GIVEN a generated report in either format
 - WHEN its metadata block is read
 - THEN it MUST contain instance id, instance URL, app version, Nextcloud version, token set id,
-  token set version (or `unversioned`), design system id, ISO 8601 UTC timestamp, and the
-  overrides SHA-256 hash
+  token set version (or `unversioned`), design system id, ISO 8601 UTC timestamp, the
+  overrides SHA-256 hash and the number of overrides counted
 - AND changing one custom override and regenerating MUST change `overridesHash`
 
 #### Scenario: Deterministic regeneration
@@ -212,7 +213,7 @@ date (e.g. `nldesign-compliance-{instanceid}-{tokenSet}-{YYYYMMDD}.json`/`.md`).
 
 ### Requirement: occ Export Command
 
-The app MUST register an occ command `nldesign:compliance-report` (first command of the app,
+The app MUST register an occ command `thematiq:compliance-report` (first command of the app,
 registered via `appinfo/info.xml` `<commands>`, class `lib/Command/ComplianceReport.php`) with
 options `--format=json|markdown` (default `json`) and `--output=<path>` (default: stdout). The
 command MUST reuse `ComplianceReportService` — identical output to the endpoint for identical
@@ -224,8 +225,19 @@ evidence produced".
 
 @e2e exclude CLI surface — verified via docker exec occ in the Verify tasks
 - GIVEN a configured instance
-- WHEN `occ nldesign:compliance-report --format=markdown` runs
+- WHEN `occ thematiq:compliance-report --format=markdown` runs
 - THEN the Markdown report MUST be written to stdout
 - AND the exit code MUST be 0 even when pairs fail
 - AND `--output=/tmp/report.md` MUST write the identical bytes to that path instead
 
+
+### Requirement: Download From the Admin Panel
+
+The admin settings page MUST offer the compliance evidence report as two download links, one for JSON and one for Markdown, in a section of its own. Each link MUST point at the Admin Export Endpoint with its `format` parameter, so the browser saves the file the endpoint names. The section MUST state that the report covers the colour contrast of the theme tokens only and is not a full WCAG audit.
+
+#### Scenario: An administrator downloads the contrast evidence report from the settings page
+
+- GIVEN an administrator on the Theming settings page with a token set active
+- WHEN they look at the "Contrast evidence report" section
+- THEN they MUST see a "Download as JSON" link and a "Download as Markdown" link
+- AND following the JSON link MUST return the report with `Content-Disposition: attachment`

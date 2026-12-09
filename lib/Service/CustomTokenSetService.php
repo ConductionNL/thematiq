@@ -13,8 +13,8 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://github.com/ConductionNL/thematiq
  *
- * @spec openspec/changes/custom-token-set-upload/tasks.md#task-2.1
- * @spec openspec/changes/custom-token-set-upload/tasks.md#task-2.2
+ * @spec openspec/specs/custom-token-sets/spec.md
+ * @spec openspec/specs/custom-token-sets/spec.md
  * @spec openspec/specs/custom-token-sets/spec.md
  */
 
@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Service;
 
 use OCA\Thematiq\AppInfo\Application;
-use OCP\App\IAppManager;
+use OCA\Thematiq\Service\RuntimeFile\RuntimeFileStore;
 use OCP\IConfig;
 use RuntimeException;
 
@@ -36,8 +36,8 @@ use RuntimeException;
  * derived theming colours, persisted contrast warnings) lives in the
  * `custom_token_sets` appconfig key, indexed by id.
  *
- * @spec openspec/changes/custom-token-set-upload/tasks.md#task-2.1
- * @spec openspec/changes/custom-token-set-upload/tasks.md#task-2.2
+ * @spec openspec/specs/custom-token-sets/spec.md
+ * @spec openspec/specs/custom-token-sets/spec.md
  * @spec openspec/specs/dark-mode/spec.md
  */
 class CustomTokenSetService {
@@ -54,14 +54,14 @@ class CustomTokenSetService {
 	 *
 	 * @var string
 	 */
-	public const ID_PREFIX = 'custom-';
+	public const ID_PREFIX = CustomTokenSetId::PREFIX;
 
 	/**
-	 * The app manager for resolving the app directory.
+	 * Where an uploaded set's stylesheet and logo are stored: app data, never the app directory.
 	 *
-	 * @var IAppManager
+	 * @var RuntimeFileStore
 	 */
-	private IAppManager $appManager;
+	private RuntimeFileStore $store;
 
 	/**
 	 * The config service for the appconfig manifest and active token set.
@@ -97,20 +97,20 @@ class CustomTokenSetService {
 	/**
 	 * Constructor.
 	 *
-	 * @param IAppManager $appManager The app manager.
+	 * @param RuntimeFileStore $store Where an uploaded set's files are stored.
 	 * @param IConfig $config The config service.
 	 * @param CustomTokenSetValidator $validator The CSS validator.
 	 * @param ContrastService $contrast The contrast service.
 	 * @param DarkPaletteService $darkPalette The dark-variant generation service.
 	 */
 	public function __construct(
-		IAppManager $appManager,
+		RuntimeFileStore $store,
 		IConfig $config,
 		CustomTokenSetValidator $validator,
 		ContrastService $contrast,
 		DarkPaletteService $darkPalette,
 	) {
-		$this->appManager = $appManager;
+		$this->store = $store;
 		$this->config = $config;
 		$this->validator = $validator;
 		$this->contrast = $contrast;
@@ -127,14 +127,10 @@ class CustomTokenSetService {
 	 *
 	 * @return string The derived slug (may be empty for all-symbol input).
 	 *
-	 * @spec openspec/changes/custom-token-set-upload/tasks.md#task-2.1
+	 * @spec openspec/specs/custom-token-sets/spec.md
 	 */
 	public function slugify(string $name): string {
-		$slug = strtolower(trim($name));
-		$slug = preg_replace('/[^a-z0-9]+/', '-', $slug);
-		$slug = trim($slug, '-');
-
-		return substr($slug, 0, 64);
+		return $this->manifestStore()->slugify(name: $name);
 	}//end slugify()
 
 	/**
@@ -155,139 +151,199 @@ class CustomTokenSetService {
 	 * it (the contrast banner keys off `pair`/`ratio`; an import warning
 	 * carries `path`/`message`).
 	 *
-	 * @param string $displayName The admin display name.
-	 * @param string $description Optional description.
-	 * @param array<string, string> $declarations The whitelisted declarations.
-	 * @param string|null $version The declared DTCG package version, verbatim (never fabricated).
-	 * @param array<int, array{path: string, message: string|null}> $importWarnings DTCG `$deprecated` import warnings, if any.
-	 * @param string|null $css Canonical file text to write verbatim instead of re-serialising `$declarations`. The
-	 *                         converter path passes its own emitted file, whose four commented sections and
-	 *                         provenance block are the point of it — `serialize()` would flatten both away. The
-	 *                         caller MUST have validated these exact bytes; this parameter never bypasses a gate,
-	 *                         it only chooses which already-validated text is stored.
-	 * @param array<string, string> $theming Theming values to merge OVER the derived ones. The converter routes a
-	 *                                       theme's page background to `theming.background_color` on purpose (so
-	 *                                       Nextcloud keeps owning `--color-main-background` and dark mode), and
-	 *                                       `deriveTheming()` cannot see that decision from the declarations alone.
-	 * @param array{path: string, contents: string}|null $logoAsset A logo the converter decoded out of the theme,
-	 *                                       to be written under `img/logos/`. Nextcloud's core theming takes a
-	 *                                       logo as a FILE (`ImageManager::updateImage()`), so a theme's inline
-	 *                                       `data:` URI has to become one before `theming.logo` can mean anything.
-	 * @param string|null $designSystem The design system this set was created FROM, when the caller knows it.
-	 *                                  Decides which stylesheet layers the set emits; left unset for an
-	 *                                  upload of an unknown document, which still resolves to nldesign.
+	 * @param NewCustomTokenSet $set The new set's fields, each documented on NewCustomTokenSet.
 	 *
 	 * @return array{id: string, warnings: array<int, array<string, mixed>>} The result.
 	 *
 	 * @throws RuntimeException When the slug is empty (422), the id collides
 	 *                          (409), or the file cannot be written (500).
 	 *
-	 * @spec openspec/changes/custom-token-set-upload/tasks.md#task-2.1
-	 * @spec openspec/changes/custom-token-set-upload/tasks.md#task-2.2
+	 * @spec openspec/specs/custom-token-sets/spec.md
+	 * @spec openspec/specs/custom-token-sets/spec.md
 	 * @spec openspec/specs/custom-token-sets/spec.md
 	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) - storing writes files and a manifest entry in one transaction-like order; every branch is
-	 *   a precondition that must fail before anything is written.
-	 * @SuppressWarnings(PHPMD.NPathComplexity) - storing writes files and a manifest entry in one transaction-like order; every branch is a
-	 *   precondition that must fail before anything is written.
 	 */
-	public function store(
-		string $displayName,
-		string $description,
-		array $declarations,
-		?string $version = null,
-		array $importWarnings = [],
-		?string $css = null,
-		array $theming = [],
-		?array $logoAsset = null,
-		?string $designSystem = null,
-	): array {
-		$slug = $this->slugify(name: $displayName);
-		if ($slug === '') {
-			throw new RuntimeException(message: 'A token set name must contain at least one letter or digit.', code: 422);
-		}
-
-		$id = self::ID_PREFIX . $slug;
-		$path = $this->getCssPath(id: $id);
-
-		if (file_exists($path) === true || isset($this->getManifest()[$id]) === true) {
-			throw new RuntimeException(message: 'A custom token set named "' . $displayName . '" already exists. Delete or rename it first.', code: 409);
-		}
-
+	public function store(NewCustomTokenSet $set): array {
+		$id = $this->reserveId(displayName: $set->displayName);
 		$this->writeFile(
-			path: $path,
-			contents: ($css ?? $this->validator->serialize(declarations: $declarations))
+			name: $this->getCssPath(id: $id),
+			contents: ($set->css ?? $this->validator->serialize(declarations: $set->declarations))
 		);
 
 		// Written before the manifest entry that points at it: `theming.logo`
 		// is validated by ThemingService against the file EXISTING, so a
 		// manifest entry naming a file that was never written would fail the
 		// sync with "Image file not found" instead of updating the logo.
-		if ($logoAsset !== null) {
-			$logoPath = $this->writeLogoAsset(id: $id, asset: $logoAsset);
-			unset($theming['logo']);
-			if ($logoPath !== null) {
-				$theming['logo'] = $logoPath;
-			}
+		$theming = $set->theming;
+		if ($set->logoAsset !== null) {
+			$theming = $this->withLogoAsset(theming: $theming, logo: ['id' => $id, 'asset' => $set->logoAsset]);
 		}
 
-		$warnings = $this->contrast->check(declarations: $declarations);
-
-		$resolvedDescription = $description;
-		if ($resolvedDescription === '') {
-			$resolvedDescription = 'Custom token set: ' . $displayName;
-		}
-
-		$entry = [
-			'name' => $displayName,
-			'description' => $resolvedDescription,
-			'theming' => array_merge($this->deriveTheming(declarations: $declarations), $theming),
-			'warnings' => $warnings,
-		];
-
-		if ($version !== null) {
-			$entry['version'] = $version;
-		}
-
-		if (empty($importWarnings) === false) {
-			$entry['importWarnings'] = $importWarnings;
-		}
-
-		// The design system this set was MADE from, when the caller knows it.
-		//
-		// Without it every custom set resolved to `nldesign`, so a theme saved
-		// from the stock Nextcloud set came back with the whole NL Design System
-		// layer on top of it — fonts, defaults.css, element-overrides.css — and
-		// an admin who had changed one colour found their instance rebuilt.
-		// Recording it keeps "save this as a theme" faithful to what was saved.
-		//
-		// Left unset when the caller has no opinion (an upload of an unknown
-		// document is exactly that), and an unset value still resolves to
-		// `nldesign` downstream, which is what every set written before this
-		// field existed already was.
-		if ($designSystem !== null && $designSystem !== '') {
-			$entry['design_system'] = $designSystem;
-		}
-
-		$manifest = $this->getManifest();
-		$manifest[$id] = $entry;
-		$this->saveManifest(manifest: $manifest);
-
-		// Best-effort dark-variant generation at upload time (never allowed
-		// to fail the upload itself — theming is presentation, not a hard
-		// dependency; see openspec/specs/dark-mode/spec.md).
-		try {
-			$this->darkPalette->generateAndWrite(setId: $id, force: true);
-		} catch (\Throwable $e) {
-			// Swallow: a dark-variant generation failure must never break
-			// the (already-persisted) custom token set upload.
-		}
+		$warnings = $this->contrast->check(declarations: $set->declarations);
+		$entry = $this->withOptionalFields(
+			entry: [
+				'name' => $set->displayName,
+				'description' => $this->describe(description: $set->description, displayName: $set->displayName),
+				'theming' => array_merge($this->deriveTheming(declarations: $set->declarations), $theming),
+				'warnings' => $warnings,
+			],
+			optional: ['version' => $set->version, 'importWarnings' => $set->importWarnings, 'designSystem' => $set->designSystem, 'origin' => $set->origin]
+		);
+		$this->register(id: $id, entry: $entry);
 
 		return [
 			'id' => $id,
 			'warnings' => $warnings,
 		];
 	}//end store()
+
+	/**
+	 * The id a new set of this name gets, refused when the name slugs to nothing or is taken.
+	 *
+	 * @param string $displayName The admin display name.
+	 *
+	 * @return string The set id.
+	 *
+	 * @throws RuntimeException When the slug is empty (422) or the id collides (409).
+	 *
+	 * @spec openspec/specs/custom-token-sets/spec.md
+	 */
+	private function reserveId(string $displayName): string {
+		$slug = $this->slugify(name: $displayName);
+		if ($slug === '') {
+			throw new RuntimeException(message: 'A token set name must contain at least one letter or digit.', code: 422);
+		}
+
+		$id = self::ID_PREFIX . $slug;
+		if ($this->store->exists(name: $this->getCssPath(id: $id)) === true || isset($this->getManifest()[$id]) === true) {
+			throw new RuntimeException(message: 'A custom token set named "' . $displayName . '" already exists. Delete or rename it first.', code: 409);
+		}
+
+		return $id;
+	}//end reserveId()
+
+	/**
+	 * Write a converter-decoded logo and point the theming at it.
+	 *
+	 * A logo the store refuses (or an unsupported extension) drops any `logo` the theming named.
+	 *
+	 * @param array<string, string> $theming The theming overrides.
+	 * @param array{id: string, asset: array{path: string, contents: string}} $logo The set id and the decoded asset.
+	 *
+	 * @return array<string, string> The theming overrides with the logo path.
+	 *
+	 * @spec openspec/specs/custom-token-sets/spec.md
+	 */
+	private function withLogoAsset(array $theming, array $logo): array {
+		$logoPath = $this->writeLogoAsset(id: $logo['id'], asset: $logo['asset']);
+		unset($theming['logo']);
+		if ($logoPath !== null) {
+			$theming['logo'] = $logoPath;
+		}
+
+		return $theming;
+	}//end withLogoAsset()
+
+	/**
+	 * The description a set is listed with: the given one, or one naming the set.
+	 *
+	 * @param string $description The given description, possibly empty.
+	 * @param string $displayName The admin display name.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/custom-token-sets/spec.md
+	 */
+	private function describe(string $description, string $displayName): string {
+		if ($description === '') {
+			return 'Custom token set: ' . $displayName;
+		}
+
+		return $description;
+	}//end describe()
+
+	/**
+	 * Add the fields a caller may leave out to a manifest entry.
+	 *
+	 * The design system is the one the set was MADE from, when the caller knows it. Without it
+	 * every custom set resolved to `nldesign`, so a theme saved from the stock Nextcloud set came
+	 * back with the whole NL Design System layer on top of it. Left unset when the caller has no
+	 * opinion (an upload of an unknown document), which still resolves to `nldesign` downstream.
+	 *
+	 * @param array<string, mixed> $entry The manifest entry.
+	 * @param array<string, mixed> $optional The optional fields: version, importWarnings, designSystem and origin.
+	 *
+	 * @return array<string, mixed> The entry with the given optional fields.
+	 *
+	 * @spec openspec/specs/custom-token-sets/spec.md
+	 */
+	private function withOptionalFields(array $entry, array $optional): array {
+		if ($optional['version'] !== null) {
+			$entry['version'] = $optional['version'];
+		}
+
+		if ($optional['importWarnings'] !== []) {
+			$entry['importWarnings'] = $optional['importWarnings'];
+		}
+
+		if ($optional['designSystem'] !== null && $optional['designSystem'] !== '') {
+			$entry['design_system'] = $optional['designSystem'];
+		}
+
+		if ($optional['origin'] !== null) {
+			$entry['origin'] = $optional['origin'];
+		}
+
+		return $entry;
+	}//end withOptionalFields()
+
+	/**
+	 * Add the entry to the manifest and make the set's dark variant.
+	 *
+	 * Dark-variant generation is best effort: theming is presentation, not a hard dependency, so
+	 * a failure never breaks the already-persisted upload (openspec/specs/dark-mode/spec.md).
+	 *
+	 * @param string $id The set id.
+	 * @param array<string, mixed> $entry The manifest entry.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/custom-token-sets/spec.md
+	 */
+	private function register(string $id, array $entry): void {
+		$manifest = $this->getManifest();
+		$manifest[$id] = $entry;
+		$this->saveManifest(manifest: $manifest);
+
+		try {
+			$this->darkPalette->generateAndWrite(setId: $id, force: true);
+		} catch (\Throwable $e) {
+			// Swallow: a dark-variant generation failure must never break
+			// the (already-persisted) custom token set upload.
+		}
+	}//end register()
+
+	/**
+	 * Keep the dark values an uploaded file brought for a stored set, and make its dark variant again.
+	 *
+	 * They win over the derived dark values in this and every later generation, and leave with the set.
+	 *
+	 * @param string $id The stored set's id.
+	 * @param array<string, string> $declarations Validated token name => dark value.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/dark-colours-from-a-file/spec.md#requirement-dark-colours-from-a-file-are-kept
+	 */
+	public function keepDarkValues(string $id, array $declarations): void {
+		(new DarkPins(store: $this->store))->write(setId: $id, declarations: $declarations);
+
+		try {
+			$this->darkPalette->generateAndWrite(setId: $id, force: true);
+		} catch (\Throwable $e) {
+			// As at upload: a dark-variant failure never breaks the stored set.
+		}
+	}//end keepDarkValues()
 
 	/**
 	 * Create or replace a custom token set by an already-known id, writing
@@ -314,7 +370,7 @@ class CustomTokenSetService {
 	 * @spec openspec/specs/config-portability/spec.md
 	 */
 	public function replace(string $id, array $entry, string $css): void {
-		$this->writeFile(path: $this->getCssPath(id: $id), contents: $css);
+		$this->writeFile(name: $this->getCssPath(id: $id), contents: $css);
 
 		$manifest = $this->getManifest();
 		$manifest[$id] = $entry;
@@ -332,7 +388,7 @@ class CustomTokenSetService {
 	 *
 	 * @return bool True when something was removed, false when nothing matched.
 	 *
-	 * @spec openspec/changes/custom-token-set-upload/tasks.md#task-2.1
+	 * @spec openspec/specs/custom-token-sets/spec.md
 	 * @spec openspec/specs/dark-mode/spec.md
 	 */
 	public function delete(string $id): bool {
@@ -340,11 +396,11 @@ class CustomTokenSetService {
 			return false;
 		}
 
-		$path = $this->getCssPath(id: $id);
+		$name = $this->getCssPath(id: $id);
 		$removed = false;
 
-		if (file_exists($path) === true) {
-			unlink($path);
+		if ($this->store->exists(name: $name) === true) {
+			$this->store->delete(name: $name);
 			$removed = true;
 		}
 
@@ -374,27 +430,21 @@ class CustomTokenSetService {
 	 *
 	 * @return array<int, array<string, mixed>> The custom sets with id+metadata.
 	 *
-	 * @spec openspec/changes/custom-token-set-upload/tasks.md#task-2.2
+	 * @spec openspec/specs/custom-token-sets/spec.md
 	 */
 	public function list(): array {
 		$result = [];
 		foreach ($this->getManifest() as $id => $meta) {
-			if (file_exists($this->getCssPath(id: (string)$id)) === false) {
+			if ($this->isCustomId(id: (string)$id) === false
+				|| $this->store->exists(name: $this->getCssPath(id: (string)$id)) === false
+			) {
 				continue;
 			}
 
-			$entry = [];
-			if (is_array($meta) === true) {
-				$entry = $meta;
-			}
-
-			$entry['id'] = $id;
-			$result[] = $entry;
+			$result[] = $this->manifestStore()->listed(id: $id, meta: $meta);
 		}
 
-		usort($result, fn ($a, $b) => strcasecmp(($a['name'] ?? $a['id']), ($b['name'] ?? $b['id'])));
-
-		return $result;
+		return $this->manifestStore()->byName(entries: $result);
 	}//end list()
 
 	/**
@@ -404,24 +454,14 @@ class CustomTokenSetService {
 	 *
 	 * @return string|null The file content, or null when the set does not exist.
 	 *
-	 * @spec openspec/changes/custom-token-set-upload/tasks.md#task-2.1
+	 * @spec openspec/specs/custom-token-sets/spec.md
 	 */
 	public function getRawContent(string $id): ?string {
 		if ($this->isCustomId(id: $id) === false) {
 			return null;
 		}
 
-		$path = $this->getCssPath(id: $id);
-		if (file_exists($path) === false) {
-			return null;
-		}
-
-		$content = file_get_contents($path);
-		if ($content === false) {
-			return null;
-		}
-
-		return $content;
+		return $this->store->read(name: $this->getCssPath(id: $id));
 	}//end getRawContent()
 
 	/**
@@ -429,17 +469,10 @@ class CustomTokenSetService {
 	 *
 	 * @return array<string, mixed> The manifest indexed by id (empty on absence/corruption).
 	 *
-	 * @spec openspec/changes/custom-token-set-upload/tasks.md#task-2.2
+	 * @spec openspec/specs/custom-token-sets/spec.md
 	 */
 	public function getManifest(): array {
-		$raw = $this->config->getAppValue(Application::APP_ID, self::MANIFEST_KEY, '{}');
-		$decoded = json_decode($raw, true);
-
-		if (is_array($decoded) === false) {
-			return [];
-		}
-
-		return $decoded;
+		return $this->manifestStore()->read();
 	}//end getManifest()
 
 	/**
@@ -449,15 +482,20 @@ class CustomTokenSetService {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/custom-token-set-upload/tasks.md#task-2.2
+	 * @spec openspec/specs/custom-token-sets/spec.md
 	 */
 	private function saveManifest(array $manifest): void {
-		$this->config->setAppValue(
-			Application::APP_ID,
-			self::MANIFEST_KEY,
-			json_encode($manifest, JSON_UNESCAPED_SLASHES)
-		);
+		$this->manifestStore()->save(manifest: $manifest);
 	}//end saveManifest()
+
+	/**
+	 * The manifest's app config key.
+	 *
+	 * @return AppConfigManifest The manifest store.
+	 */
+	private function manifestStore(): AppConfigManifest {
+		return new AppConfigManifest(config: $this->config, key: self::MANIFEST_KEY);
+	}//end manifestStore()
 
 	/**
 	 * Derive the theming metadata from the uploaded declarations.
@@ -466,16 +504,20 @@ class CustomTokenSetService {
 	 *
 	 * @return array<string, string> The theming block (may be empty).
 	 *
-	 * @spec openspec/changes/custom-token-set-upload/tasks.md#task-2.2
+	 * @spec openspec/specs/custom-token-sets/spec.md
 	 */
 	private function deriveTheming(array $declarations): array {
 		$theming = [];
-		if (isset($declarations['--nldesign-color-primary']) === true) {
-			$theming['primary_color'] = $declarations['--nldesign-color-primary'];
-		}
-
-		if (isset($declarations['--nldesign-color-background']) === true) {
-			$theming['background_color'] = $declarations['--nldesign-color-background'];
+		$page = $this->contrast->parseColor(value: (string)($declarations['--nldesign-color-background'] ?? '#ffffff')) ?? [255, 255, 255];
+		$wanted = array_intersect_key(['--nldesign-color-primary' => 'primary_color', '--nldesign-color-background' => 'background_color'], $declarations);
+		foreach ($wanted as $token => $key) {
+			$theming[$key] = $declarations[$token];
+			// Core theming has no transparency (it refuses 8 digits), so it gets the blend over the page.
+			$flat = $this->contrast->flatten(value: $declarations[$token], under: $page);
+			if ($flat !== null) {
+				$theming[$key] = $flat;
+				$theming[$key . '_original'] = $declarations[$token];
+			}
 		}
 
 		return $theming;
@@ -491,7 +533,7 @@ class CustomTokenSetService {
 	 * already on disk and only the Nextcloud logo sync is lost, so the caller
 	 * drops `theming.logo` rather than failing the whole upload.
 	 *
-	 * @param string                              $id    The custom set id.
+	 * @param string $id The custom set id.
 	 * @param array{path: string, contents: string} $asset The decoded logo.
 	 *
 	 * @return string|null The app-relative path that was written, or null on refusal/failure.
@@ -505,13 +547,9 @@ class CustomTokenSetService {
 		}
 
 		$relative = 'img/logos/' . $id . '.' . $extension;
-		$directory = $this->appManager->getAppPath('thematiq') . '/img/logos';
-
-		if (is_dir($directory) === false && mkdir($directory, 0755, true) === false && is_dir($directory) === false) {
-			return null;
-		}
-
-		if (file_put_contents($directory . '/' . $id . '.' . $extension, (string)$asset['contents']) === false) {
+		try {
+			$this->store->write(name: $relative, content: (string)$asset['contents']);
+		} catch (RuntimeException $e) {
 			return null;
 		}
 
@@ -526,27 +564,22 @@ class CustomTokenSetService {
 	 * @return void
 	 */
 	private function deleteLogoAsset(string $id): void {
-		$directory = $this->appManager->getAppPath('thematiq') . '/img/logos';
-
 		foreach (['svg', 'png', 'jpg', 'gif', 'webp'] as $extension) {
-			$path = $directory . '/' . $id . '.' . $extension;
-			if (is_file($path) === true) {
-				unlink($path);
-			}
+			$this->store->delete(name: 'img/logos/' . $id . '.' . $extension);
 		}
 	}//end deleteLogoAsset()
 
 	/**
-	 * Resolve the absolute CSS path for a custom set id.
+	 * The runtime file name of a custom set's stylesheet.
 	 *
 	 * @param string $id The custom set id (assumed already namespace-checked).
 	 *
-	 * @return string The absolute path under css/tokens/.
+	 * @return string The name in the store, under `css/tokens/`.
 	 *
-	 * @spec openspec/changes/custom-token-set-upload/tasks.md#task-2.1
+	 * @spec openspec/specs/custom-token-sets/spec.md
 	 */
 	private function getCssPath(string $id): string {
-		return $this->appManager->getAppPath('thematiq') . '/css/tokens/' . $id . '.css';
+		return 'css/tokens/' . $id . '.css';
 	}//end getCssPath()
 
 	/**
@@ -559,40 +592,29 @@ class CustomTokenSetService {
 	 *
 	 * @return bool True when the id is a safe custom id.
 	 *
-	 * @spec openspec/changes/custom-token-set-upload/tasks.md#task-2.1
+	 * @spec openspec/specs/custom-token-sets/spec.md
 	 */
 	public function isCustomId(string $id): bool {
 		return preg_match('/^custom-[a-z0-9-]+$/', $id) === 1;
 	}//end isCustomId()
 
 	/**
-	 * Write the CSS file atomically via a temp file + rename.
+	 * Write the CSS file to the store.
 	 *
-	 * @param string $path The destination path.
+	 * @param string $name The runtime file name.
 	 * @param string $contents The canonical CSS content.
 	 *
 	 * @return void
 	 *
-	 * @throws RuntimeException When the file cannot be written or renamed.
+	 * @throws RuntimeException When the store cannot write the file (code 500).
 	 *
-	 * @spec openspec/changes/custom-token-set-upload/tasks.md#task-2.1
+	 * @spec openspec/specs/custom-token-sets/spec.md
 	 */
-	private function writeFile(string $path, string $contents): void {
-		$tmpPath = $path . '.tmp';
-
-		if (file_put_contents($tmpPath, $contents) === false) {
-			throw new RuntimeException(
-				message: 'Could not write ' . $tmpPath . '. Ensure the web server has write access to css/tokens/.',
-				code: 500
-			);
-		}
-
-		if (rename($tmpPath, $path) === false) {
-			if (file_exists($tmpPath) === true) {
-				unlink($tmpPath);
-			}
-
-			throw new RuntimeException(message: 'Temp file could not be renamed to ' . $path . '.', code: 500);
+	private function writeFile(string $name, string $contents): void {
+		try {
+			$this->store->write(name: $name, content: $contents);
+		} catch (RuntimeException $e) {
+			throw new RuntimeException(message: 'The token set could not be stored: ' . $e->getMessage(), code: 500, previous: $e);
 		}
 	}//end writeFile()
 }//end class

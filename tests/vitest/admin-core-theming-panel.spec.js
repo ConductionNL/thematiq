@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/apply-without-reload/specs/theming-sync-dialog/spec.md
+ * @spec openspec/specs/theming-sync-dialog/spec.md
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -98,6 +98,10 @@ async function flush(rounds = 10) {
 
 async function loadAdminScript() {
 	vi.resetModules()
+	// The page loads js/lib/themingPlan.js before admin.js; so does the fixture.
+	await import('../../js/lib/themingPlan.js')
+	await import('../../js/dialogs/admin-dialog.js?t=' + Math.random())
+	await import('../../js/dialogs/theming-update-dialog.js?t=' + Math.random())
 	await import('../../js/admin.js?t=' + Math.random())
 	await flush()
 }
@@ -169,8 +173,13 @@ async function applyOpenwoo(themingSnapshot, postLog) {
 	installFetchRouter(
 		[
 			// A token diff exists, so the apply dialog (with its theming
-			// section) is what opens — not the standalone sync dialog.
-			['tokenset-preview', { resolved: { '--color-primary': '#23845c' } }],
+			// section) is what opens — not the standalone sync dialog. Not a
+			// primary-family token: OpenWOO brings its primary through the
+			// sync, so that family never shows up as a token diff.
+			[
+				'tokenset-preview',
+				{ resolved: { '--color-main-background': '#fafafa' } },
+			],
 			[
 				'tokenset-stylesheets',
 				{ tokenSet: 'custom-openwoo', designSystem: 'nldesign', layers: [] },

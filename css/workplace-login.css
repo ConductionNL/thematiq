@@ -1,0 +1,1301 @@
+/**
+ * Workplace layout: light, the login page and the guest pages
+ * (openspec/changes/archive/2026-11-29-same-shell-every-page, REQ-TQSS-007).
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * The part of css/workplace-layout.css that draws Nextcloud's login page and
+ * the guest pages sharing `#body-login`. Loaded right after
+ * css/workplace-layout.css while the layout is light, on every render that is
+ * not a signed-in user's page (LayoutStylesheets::forContext()), so a user
+ * page does not pay for a login page it never shows. Every rule names
+ * `#body-login` or a guest page; no colour is written.
+ */
+
+/*
+ * THE LOGIN PAGE AND THE GUEST PAGES
+ * (openspec/changes/workplace-layout-core-pages/specs/workplace-layout/spec.md).
+ *
+ * The light workplace draws Nextcloud's own login page the way its boards
+ * draw it (NcLogin): the logo ABOVE the card, 56px high, and the card itself
+ * a card of the workplace: 420px wide, a hairline border, the container
+ * radius, the cards' shadow colour, 32px of padding, a 24px title. The in-card
+ * stamp the NL Design sheet draws (40 by 32 pixels, 100px of room above the
+ * form) is retired here: Nextcloud's own `header-guest` logo, which that sheet
+ * hides, is shown again with the set's logo in it, so nothing is duplicated.
+ *
+ * The same holds for the guest pages that share `#body-login` (an error page,
+ * a public share): their title takes the same size and their "Back to …"
+ * action, a link dressed as a button, takes the login button's label colour.
+ * The NL Design link rule paints every `a` outside the header link-blue with
+ * id strength; on the primary blue of that button the label vanished
+ * (measured on Nextcloud 34, 6 October 2026). The selectors here carry one id
+ * and three classes so they outrank it (1,2,4).
+ *
+ * No colour is written: the card reads the scheme's border and the set's
+ * card-shadow token, the footer reads the muted text colour, the logo reads
+ * the set's logo token (and Nextcloud's own when a set names none).
+ */
+body#body-login header,
+body#body-login #header.header-guest {
+	display: block !important;
+	position: static !important;
+	height: auto !important;
+	background: transparent !important;
+	border: 0 !important;
+	box-shadow: none !important;
+}
+
+body#body-login #header.header-guest {
+	/* The header spans the column, so a centred, shrink-to-fit guest layout
+	   cannot size it (and the logo in it) to nothing. */
+	align-self: stretch !important;
+	width: 100% !important;
+}
+
+/* The logo box has its own width: a wordmark is wide, and a width taken from
+   the header (`100%`) collapsed to nothing or to a square-ish box in a
+   flex-centred guest layout, showing a wordmark as a crop or a dot. 320 by 56
+   with `contain` fits a wordmark and a square emblem alike, never cropped. */
+body#body-login #header.header-guest .logo {
+	display: block !important;
+	position: static !important;
+	width: min(
+		var(--thematiq-login-logo-width, 320px),
+		calc(100vw - 32px)
+	) !important;
+	max-width: none !important;
+	height: 56px !important;
+	margin: 0 auto 28px !important;
+	background-image: var(--nldesign-logo-url, var(--image-logo)) !important;
+	background-size: contain !important;
+	background-repeat: no-repeat !important;
+	background-position: center !important;
+	filter: none !important;
+}
+
+/* THE BRAND CAPTION (openspec/changes/archive/2026-12-07-login-brand-caption). With a
+ * `brand_name` or `brand_tagline` in the login copy, js/login-copy.js puts a
+ * two-line caption beside the guest logo and marks the header
+ * `data-thematiq-login-brand`: the header becomes a row, the mark and the
+ * organisation's name side by side, the room under the logo moving to the
+ * row. Tokens only: the name reads `--thematiq-login-brand-color` (the main
+ * text colour when a set names none). A set may lay the row out otherwise
+ * (the Rijkshuisstijl hangs its caption beside the lint). */
+body#body-login #header.header-guest[data-thematiq-login-brand] {
+	display: flex !important;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	margin-bottom: 28px !important;
+}
+
+body#body-login #header.header-guest[data-thematiq-login-brand] .logo {
+	flex: 0 0 auto;
+	margin: 0 !important;
+}
+
+.thematiq-login-brand {
+	display: flex;
+	flex-direction: column;
+	color: var(--thematiq-login-brand-color, var(--color-main-text));
+	font-size: 14.4px;
+	line-height: 1.18;
+	text-align: start;
+}
+
+.thematiq-login-brand__name {
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.thematiq-login-brand__tagline {
+	font-weight: 400;
+	white-space: nowrap;
+}
+
+body#body-login .guest-box.login-box::after {
+	display: none !important;
+}
+
+body#body-login .guest-box div[class*='login-box__wrapper'] {
+	padding-top: var(--nldesign-brand-stripe-height, 0px) !important;
+}
+
+body#body-login .login-box form,
+body#body-login .guest-box > div:not(#header):not([class*='login-box__wrapper']) {
+	padding: 32px !important;
+}
+
+body#body-login .guest-box.login-box {
+	width: min(420px, 100%) !important;
+	border: 1px solid
+		var(--nldesign-component-login-box-border-color, var(--color-border)) !important;
+	border-radius: var(
+		--nldesign-component-login-box-border-radius,
+		var(--border-radius-container-large)
+	) !important;
+	box-shadow: 0 2px 12px
+		var(
+			--nldesign-login-card-shadow-color,
+			var(--nldesign-component-content-card-shadow-color, transparent)
+		) !important;
+	/* The NL Design sheet's lint strip at the card's top goes with the stamp:
+	   a set with a lint (rijkshuisstijl) hangs it from the guest logo above
+	   the card, and a second strip in the card ran over the heading. Inside
+	   the card only, so the logo above keeps the set's lint. */
+	--nldesign-size-lint: 0px;
+	--nldesign-size-lint-height: 0px;
+}
+
+body#body-login .guest-box h2,
+body#body-login .login-form__headline,
+body#body-login .body-login-container h2 {
+	margin: 0 0 18px !important;
+	font-size: 24px !important;
+	line-height: 1.25 !important;
+}
+
+/* The login title starts at the left edge, as the board draws it; a guest
+ * page keeps its centred title under its icon. */
+body#body-login .login-form__headline {
+	text-align: start !important;
+}
+
+/* The controls on the login page: 44px, as the board draws its fields, and
+ * a 1px edge where the NL Design sheet draws 2px. */
+body#body-login {
+	--default-clickable-area: 44px;
+}
+
+body#body-login .input-field__input,
+body#body-login input:not([type='checkbox']) {
+	border-width: 1px !important;
+}
+
+/* The fields as the board draws them: the label above the field, 14px
+ * semibold, and the field 44px with a 1px edge in the darker border colour
+ * (3:1 on Zuiddrecht, #828A95, where the light border is not),
+ * the controls' radius. Nextcloud floats its label inside the field's edge;
+ * the NL Design sheet draws the edge around the field's wrapper, so the edge
+ * moves to the field itself and the wrapper keeps room for the label above.
+ * The login button is 46px, as the board's. */
+body#body-login .login-form .input-field {
+	margin-block: 0 !important;
+	border: 0 !important;
+	box-shadow: none !important;
+}
+
+body#body-login .login-form .input-field__main-wrapper {
+	padding: 26px 0 0 !important;
+}
+
+body#body-login .login-form .input-field__label {
+	position: absolute !important;
+	top: 0 !important;
+	inset-inline-start: 0 !important;
+	max-width: 100% !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	transform: none !important;
+	background: none !important;
+	color: var(--color-main-text) !important;
+	font-size: 14px !important;
+	font-weight: 600 !important;
+	line-height: 20px !important;
+	transition: none !important;
+}
+
+body#body-login .login-form .input-field__input {
+	width: 100% !important;
+	height: 44px !important;
+	margin: 0 !important;
+	padding: 0 12px !important;
+	border: 1px solid
+		var(--nldesign-color-border-dark, var(--color-border-maxcontrast)) !important;
+	border-radius: var(--border-radius-element, 8px) !important;
+	box-shadow: none !important;
+	font-size: 15px !important;
+}
+
+body#body-login .login-form .input-field--trailing-icon .input-field__input {
+	padding-inline-end: 44px !important;
+}
+
+body#body-login .login-form .input-field__trailing-button {
+	top: 26px !important;
+	height: 44px !important;
+	min-height: 44px !important;
+}
+
+body#body-login .login-form__fieldset {
+	gap: 18px !important;
+}
+
+body#body-login .login-form button[type='submit'] {
+	height: 46px !important;
+	min-height: 46px !important;
+	border-radius: var(--border-radius-element, 8px) !important;
+	font-size: 15px !important;
+	font-weight: 600 !important;
+}
+
+/* Their colour: the link colour, blue on Zuiddrecht (#3669A5, 5.64:1 on the
+ * white card), as the board draws "Wachtwoord vergeten?". The NL Design text
+ * rule forces every span to the body text with id strength, but it reads
+ * `--nldesign-color-on-surface` first, the opt-out it offers any surface, so
+ * the buttons set that variable instead of fighting the rule. */
+body#body-login .guest-box .login-box__wrapper > .button-vue--vue-tertiary,
+body#body-login .guest-box .login-box__wrapper > div > .button-vue--vue-tertiary {
+	--nldesign-color-on-surface: var(
+		--nldesign-color-link,
+		var(--color-primary-element)
+	);
+
+	color: var(--nldesign-color-link, var(--color-primary-element)) !important;
+}
+
+/* The two text actions under the form (a device login, a forgotten password)
+ * are tertiary buttons: 14px, regular weight, underlined, as the board draws
+ * "Wachtwoord vergeten?". */
+body#body-login
+	.guest-box
+	.login-box__wrapper
+	> .button-vue--vue-tertiary
+	.button-vue__text,
+body#body-login
+	.guest-box
+	.login-box__wrapper
+	> div
+	> .button-vue--vue-tertiary
+	.button-vue__text {
+	font-size: 14px !important;
+	font-weight: 400 !important;
+	text-decoration: underline !important;
+}
+
+/* The footer line under the card: 13px muted text with no plate behind it
+ * (Nextcloud draws a blurred plate for its coloured backgrounds; the light
+ * workplace has none). */
+body#body-login footer.guest-box {
+	margin-top: 28px !important;
+	margin-bottom: 0 !important;
+	padding: 0 !important;
+	background: transparent !important;
+	box-shadow: none !important;
+	backdrop-filter: none !important;
+	-webkit-backdrop-filter: none !important;
+}
+
+body#body-login footer.guest-box p.info,
+body#body-login footer.guest-box p.info a.entity-name {
+	color: var(--color-text-maxcontrast) !important;
+	font-size: 13px !important;
+	font-weight: 400 !important;
+	line-height: normal !important;
+	text-decoration: none !important;
+}
+
+/*
+ * The card in the board's order (openspec/changes/login-page-board-parity).
+ *
+ * js/login-copy.js puts an intro (title and subtitle) at the top of the card
+ * and marks the card `data-thematiq-login-intro`; it moves the alternative
+ * logins (an SSO button) under the intro with an "of" divider and marks the
+ * card `data-thematiq-sso`. The card then lays its parts out itself: 32px of
+ * padding under the stripe, 18px between the parts, as NcLogin draws it.
+ * Without the script none of these selectors match and the rules above hold.
+ */
+body#body-login .guest-box.login-box[data-thematiq-login-intro]:not(#header) {
+	position: relative !important;
+	display: flex !important;
+	flex-direction: column !important;
+	gap: 18px !important;
+	/* 420px inside the hairline, as the board's card. A fixed width, not
+	 * min(…, 100%): the page sizes the card's column
+	 * to its content, and a percentage there let the subtitle on one line
+	 * widen the column and push the card off centre. */
+	width: 422px !important;
+	max-width: 100% !important;
+	margin-inline: auto !important;
+	padding: calc(32px + var(--nldesign-brand-stripe-height, 0px)) 32px 32px !important;
+}
+
+body#body-login
+	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+	div[class*='login-box__wrapper'] {
+	position: static !important;
+	gap: 18px !important;
+	padding: 0 !important;
+}
+
+body#body-login .guest-box.login-box[data-thematiq-login-intro]:not(#header) form,
+body#body-login
+	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+	> .thematiq-login-intro,
+body#body-login
+	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+	> #alternative-logins,
+body#body-login
+	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+	> .thematiq-login-divider {
+	margin: 0 !important;
+	padding: 0 !important;
+}
+
+/* The board's rhythm: 18px between the parts and nothing more. The login
+ * button drops Nextcloud's own top margin, and the text actions under the
+ * form (a forgotten password) are a line of text, not a 44px bar: 24px
+ * high, the smallest target WCAG 2.2 AA allows. */
+body#body-login
+	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+	.login-form
+	button[type='submit'] {
+	margin-top: 0 !important;
+}
+
+/* NcLogin draws the login button as its words alone, without the arrow. */
+body#body-login
+	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+	.login-form
+	button[type='submit']
+	.button-vue__icon {
+	display: none !important;
+}
+
+body#body-login
+	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+	.login-box__wrapper
+	> .button-vue--vue-tertiary {
+	height: 24px !important;
+	min-height: 24px !important;
+	/* Drawn as a 17px line of text; the 24px target overlaps the gap. */
+	margin-block: -4px -3px !important;
+}
+
+/* Remember me as NcLogin draws it: the 18px box on the fields' left edge,
+ * 18px under the password, the words 14px regular beside it. The 24px
+ * target overlaps the gaps, as the text actions' do. */
+body#body-login
+	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+	.login-form
+	.checkbox-radio-switch {
+	margin: 0 !important;
+}
+
+body#body-login
+	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+	.login-form
+	.checkbox-radio-switch
+	.checkbox-content {
+	align-items: center !important;
+	height: 24px !important;
+	min-height: 24px !important;
+	/* The icon draws its box 3px inside its 24px square. */
+	margin-block: -3px !important;
+	margin-inline-start: -3px !important;
+	padding: 0 !important;
+	gap: 7px !important;
+}
+
+body#body-login
+	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+	.login-form
+	.checkbox-radio-switch
+	.checkbox-content__icon {
+	align-self: center !important;
+	margin: 0 !important;
+}
+
+body#body-login
+	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+	.login-form
+	.checkbox-radio-switch
+	.checkbox-content__wrapper,
+body#body-login
+	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+	.login-form
+	.checkbox-radio-switch
+	.checkbox-content__wrapper
+	* {
+	padding: 0 !important;
+	color: var(--color-main-text) !important;
+	font-size: 14px !important;
+	font-weight: 400 !important;
+	line-height: 17px !important;
+}
+
+/* Under the form: Forgot your password? first, then Log in with a device
+ * with a phone icon in a strip of its own at the foot of the card. Both are
+ * single links, so the order on screen is the only order a reader needs. */
+body#body-login
+	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+	.login-box__wrapper
+	> #lost-password {
+	order: 1;
+}
+
+body#body-login
+	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+	.login-box__wrapper
+	> .button-vue--vue-tertiary:not(#lost-password) {
+	order: 2;
+	box-sizing: border-box !important;
+	height: 40px !important;
+	min-height: 40px !important;
+	margin-block: 0 -7px !important;
+	padding-top: 15px !important;
+	border: 0 !important;
+	border-top: 1px solid var(--color-border) !important;
+	border-radius: 0 !important;
+}
+
+body#body-login
+	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+	.login-box__wrapper
+	> .button-vue--vue-tertiary:not(#lost-password)
+	.button-vue__wrapper {
+	gap: 8px !important;
+}
+
+body#body-login
+	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+	.login-box__wrapper
+	> .button-vue--vue-tertiary:not(#lost-password)
+	.button-vue__wrapper::before {
+	content: '';
+	flex: 0 0 18px;
+	width: 18px;
+	height: 18px;
+	background-color: var(--nldesign-color-link, var(--color-primary-element));
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M17,19H7V5H17M17,1H7C5.89,1 5,1.89 5,3V21A2,2 0 0,0 7,23H17A2,2 0 0,0 19,21V3C19,1.89 18.1,1 17,1Z'/%3E%3C/svg%3E")
+		center / contain no-repeat;
+}
+
+/* The field labels sit 6px above the field, as the board's label and
+ * column gap draw them (Fira Sans 14px: a 17px line). */
+body#body-login
+	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+	.login-form
+	.input-field__main-wrapper {
+	padding-top: 23px !important;
+}
+
+body#body-login
+	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+	.login-form
+	.input-field__label {
+	line-height: 17px !important;
+}
+
+body#body-login
+	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+	.login-form
+	.input-field__trailing-button {
+	top: 23px !important;
+}
+
+/* The intro carries the title now; Nextcloud's headline would repeat it. */
+body#body-login
+	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+	.login-form__headline {
+	display: none !important;
+}
+
+/* The intro and the divider belong to the login form: the reset password
+ * form and the passwordless form have their own title. */
+body#body-login
+	.guest-box.login-box:not(#header):not(:has(.login-form))
+	> .thematiq-login-intro,
+body#body-login
+	.guest-box.login-box:not(#header):not(:has(.login-form))
+	> .thematiq-login-divider {
+	display: none !important;
+}
+
+body#body-login .thematiq-login-intro {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	text-align: start;
+}
+
+body#body-login .guest-box .thematiq-login-intro__title {
+	margin: 0 !important;
+	font-size: 24px !important;
+	font-weight: 700 !important;
+	line-height: normal !important;
+	text-align: start !important;
+}
+
+/* The NL Design text rule paints every paragraph in the body text with id
+ * strength; `--nldesign-color-on-surface` is the opt-out it reads first. */
+body#body-login .thematiq-login-intro__subtitle {
+	--nldesign-color-on-surface: var(--color-text-maxcontrast);
+
+	margin: 0;
+	color: var(--color-text-maxcontrast) !important;
+	font-size: 15px;
+	line-height: 18px !important;
+}
+
+/* The SSO button is the primary action: 46px, the primary colour. */
+body#body-login
+	.guest-box.login-box[data-thematiq-sso]:not(#header)
+	> #alternative-logins {
+	gap: 12px !important;
+}
+
+body#body-login
+	.guest-box.login-box[data-thematiq-sso]:not(#header)
+	> #alternative-logins
+	.button-vue {
+	--nldesign-color-on-surface: var(--color-primary-element-text);
+
+	height: 46px !important;
+	min-height: 46px !important;
+	border: 0 !important;
+	border-radius: var(--border-radius-element, 8px) !important;
+	background-color: var(--color-primary-element) !important;
+	color: var(--color-primary-element-text) !important;
+	font-size: 16px !important;
+	font-weight: 600 !important;
+	text-decoration: none !important;
+}
+
+body#body-login
+	.guest-box.login-box[data-thematiq-sso]:not(#header)
+	> #alternative-logins
+	.button-vue:hover {
+	background-color: var(--color-primary-element-hover) !important;
+}
+
+body#body-login
+	.guest-box.login-box[data-thematiq-sso]:not(#header)
+	> #alternative-logins
+	.button-vue__text {
+	color: var(--color-primary-element-text) !important;
+	font-weight: 600 !important;
+}
+
+/* The helper line under the SSO button ("via Keycloak"): 13px muted text,
+ * 8px under the button as the La Frankendesk board draws it (the card's gap
+ * is 18px). */
+body#body-login .thematiq-login-sso-hint {
+	--nldesign-color-on-surface: var(--color-text-maxcontrast);
+
+	margin: -10px 0 0 !important;
+	color: var(--color-text-maxcontrast) !important;
+	font-size: 13px !important;
+	line-height: 1.4 !important;
+	text-align: center !important;
+}
+
+/* The parts of the workplace under the card (js/login-copy.js): a row of
+ * 40px tiles with the part's icon in the link colour and its label under it,
+ * 12px muted text. The row wraps on a narrow window. */
+body#body-login .thematiq-login-parts {
+	position: relative;
+	z-index: 1;
+	margin: 28px auto 0;
+}
+
+body#body-login .thematiq-login-parts__list {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+body#body-login .thematiq-login-parts__part {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+	min-width: 84px;
+}
+
+body#body-login .thematiq-login-parts__icon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	box-sizing: border-box;
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius-element, 8px);
+	background-color: var(--color-main-background);
+	color: var(--nldesign-color-link, var(--color-primary-element));
+}
+
+body#body-login .thematiq-login-parts__label {
+	--nldesign-color-on-surface: var(--color-text-maxcontrast);
+
+	color: var(--color-text-maxcontrast) !important;
+	font-size: 12px !important;
+	line-height: 1.3 !important;
+}
+
+/* "of" between the SSO button and the form, with a hairline either side. */
+body#body-login .thematiq-login-divider {
+	--nldesign-color-on-surface: var(--color-text-maxcontrast);
+
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	color: var(--color-text-maxcontrast);
+	font-size: 14px;
+	line-height: normal;
+}
+
+body#body-login .thematiq-login-divider span {
+	color: var(--color-text-maxcontrast) !important;
+}
+
+body#body-login .thematiq-login-divider::before,
+body#body-login .thematiq-login-divider::after {
+	content: '';
+	flex: 1;
+	height: 1px;
+	background: var(--color-border);
+}
+
+/* The password form's button is a primary button like the SSO button above
+ * it, without the arrow. */
+body#body-login
+	.guest-box.login-box[data-thematiq-sso]:not(#header)
+	.login-form
+	button[type='submit']
+	.button-vue__icon {
+	display: none !important;
+}
+
+/* A footer link without a hint closes the footer line, in the link colour. */
+body#body-login footer.guest-box p.info a.thematiq-login-footer-hint {
+	color: var(--nldesign-color-link, var(--color-primary-element)) !important;
+	text-decoration: underline !important;
+}
+
+/* The footer hint, a second line under the footer. */
+body#body-login footer.guest-box p.thematiq-login-footer-hint {
+	margin-top: 4px;
+}
+
+body#body-login footer.guest-box p.thematiq-login-footer-hint a {
+	color: var(--nldesign-color-link, var(--color-primary-element)) !important;
+	text-decoration: underline !important;
+}
+
+/*
+ * Nextcloud's "page not found" page (openspec/changes/not-found-page-board).
+ *
+ * Its search icon draws nothing in the light workplace and left an empty
+ * white block above the title; the NotFound board has no icon, so it
+ * goes. js/not-found.js writes the set's copy and marks the card
+ * `data-thematiq-not-found`: the card then reads as the board's content
+ * column, left-aligned, 24px between the parts: the error code, a 44px
+ * title, the explanation, "Of ga verder naar" with its links, a closing line.
+ */
+body#body-login .guest-content .body-login-container .icon-big.icon-search {
+	display: none !important;
+}
+
+body#body-login
+	.guest-content
+	.body-login-container[data-thematiq-not-found]:not(#header) {
+	display: flex !important;
+	flex-direction: column !important;
+	gap: 24px !important;
+	box-sizing: border-box !important;
+	width: 840px !important;
+	max-width: 100% !important;
+	margin-inline: auto !important;
+	padding: 40px !important;
+	background: var(--color-main-background) !important;
+	text-align: start !important;
+}
+
+body#body-login .body-login-container[data-thematiq-not-found]:not(#header) > * {
+	margin: 0 !important;
+}
+
+body#body-login .body-login-container[data-thematiq-not-found]:not(#header) h2 {
+	font-size: 44px !important;
+	font-weight: 700 !important;
+	line-height: 1.15 !important;
+	text-align: start !important;
+}
+
+body#body-login
+	.body-login-container[data-thematiq-not-found]:not(#header)
+	p.infogroup {
+	--nldesign-color-on-surface: var(--color-main-text);
+
+	color: var(--color-main-text) !important;
+	font-size: 21px !important;
+	line-height: 1.55 !important;
+	text-align: start !important;
+}
+
+body#body-login .thematiq-not-found__eyebrow,
+body#body-login .thematiq-not-found__hint {
+	--nldesign-color-on-surface: var(--color-text-maxcontrast);
+
+	color: var(--color-text-maxcontrast) !important;
+}
+
+/* Nextcloud keeps the guest column at 500px; the board's text column is
+ * 760px, so the card is 840px with its 40px padding. */
+body#body-login .wrapper:has(.body-login-container[data-thematiq-not-found]) {
+	width: 840px !important;
+	max-width: 100% !important;
+}
+
+body#body-login .guest-content p.thematiq-not-found__eyebrow {
+	font-size: 18px !important;
+	font-weight: 600 !important;
+	line-height: normal !important;
+}
+
+body#body-login .guest-content h3.thematiq-not-found__heading {
+	margin-top: 8px !important;
+	font-size: 26px !important;
+	font-weight: 700 !important;
+	line-height: normal !important;
+}
+
+body#body-login .thematiq-not-found__links {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 0;
+	list-style: none;
+	font-size: 19px !important;
+}
+
+body#body-login .guest-content a.thematiq-not-found__link {
+	--nldesign-color-on-surface: var(
+		--nldesign-color-link,
+		var(--color-primary-element)
+	);
+
+	display: inline-flex;
+	gap: 8px;
+	align-items: center;
+	min-height: 44px;
+	color: var(--nldesign-color-link, var(--color-primary-element)) !important;
+	font-size: 19px !important;
+	font-weight: 600 !important;
+	text-decoration: underline !important;
+}
+
+body#body-login .thematiq-not-found__chevron {
+	flex: none;
+}
+
+body#body-login .guest-content p.thematiq-not-found__hint {
+	font-size: 16px !important;
+	line-height: 1.5 !important;
+}
+
+/* With the set's links, Nextcloud's "Back to …" button gives way to them. */
+body#body-login
+	.body-login-container[data-thematiq-not-found]
+	.thematiq-not-found__replaced {
+	display: none !important;
+}
+
+/* The guest pages' "Back to …" action and their container. */
+body#body-login .body-login-container a.button.primary,
+body#body-login .guest-content a.button.primary,
+body#body-login .guest-box .login-box__wrapper a.button-vue--vue-primary {
+	color: var(
+		--nldesign-component-login-button-color,
+		var(--color-primary-element-text)
+	) !important;
+	text-decoration: none !important;
+}
+
+body#body-login .guest-content .body-login-container {
+	border: 1px solid var(--color-border) !important;
+	/* A guest page's card is the login card's sibling: the set's login radius. */
+	border-radius: var(
+		--nldesign-component-login-box-border-radius,
+		var(--border-radius-container-large)
+	) !important;
+	box-shadow: 0 2px 12px
+		var(--nldesign-component-content-card-shadow-color, transparent) !important;
+}
+
+/* The device login's twin in the footer shows only on the two-column page
+ * (below); everywhere else the card's own button stays. */
+body#body-login footer.guest-box > .thematiq-login-device {
+	display: none;
+}
+
+/* THE LOGIN PAGE WITH AN ASIDE (openspec/changes/login-aside, kvk/SignIn).
+ * js/login-copy.js marks the body `data-thematiq-login-aside` and draws the
+ * aside; from 1024px the body is the form column and the aside fills the
+ * rest of the window. Tokens only; a set names the figure line in
+ * `--thematiq-login-aside-accent`. The card's stripe runs along the window
+ * top (it is drawn only where brand-stripe.css draws it). */
+@media (min-width: 1024px) {
+	body#body-login[data-thematiq-login-aside] {
+		--thematiq-login-column: 560px;
+
+		display: flex !important;
+		flex-direction: column !important;
+		align-items: stretch !important;
+		box-sizing: border-box;
+		width: var(--thematiq-login-column) !important;
+		min-height: 100vh;
+		margin: 0 !important;
+		/* The column starts under the band, as the panel does. */
+		padding: calc(48px + var(--thematiq-login-band-height, 0px)) 72px 48px !important;
+		background: var(--color-main-background) !important;
+	}
+
+	body#body-login[data-thematiq-login-aside]::before {
+		display: none !important;
+	}
+
+	body#body-login[data-thematiq-login-aside] .wrapper,
+	body#body-login[data-thematiq-login-aside] .v-align,
+	body#body-login[data-thematiq-login-aside] .guest-content {
+		flex: 0 0 auto !important;
+		align-items: stretch !important;
+		justify-content: flex-start !important;
+		width: 100% !important;
+		max-width: none !important;
+		min-height: 0 !important;
+		margin: 0 !important;
+		padding: 0 !important;
+	}
+
+	body#body-login[data-thematiq-login-aside] #header.header-guest .logo {
+		width: var(--thematiq-login-logo-width, 320px) !important;
+		max-width: 100% !important;
+		height: 40px !important;
+		margin: 0 0 36px !important;
+		background-position: left center !important;
+	}
+
+	body#body-login[data-thematiq-login-aside] #header.header-guest[data-thematiq-login-brand] {
+		justify-content: flex-start;
+		margin-bottom: 36px !important;
+	}
+	body#body-login[data-thematiq-login-aside] #header.header-guest[data-thematiq-login-brand] .logo {
+		margin: 0 !important;
+	}
+	body#body-login[data-thematiq-login-aside] .guest-box.login-box,
+	body#body-login[data-thematiq-login-aside]
+		.guest-box.login-box[data-thematiq-login-intro]:not(#header) {
+		width: 100% !important;
+		max-width: 416px !important;
+		margin: 0 !important;
+		padding: 0 !important;
+		border: 0 !important;
+		border-radius: 0 !important;
+		background: transparent !important;
+		box-shadow: none !important;
+		backdrop-filter: none !important;
+		-webkit-backdrop-filter: none !important;
+	}
+
+	body#body-login[data-thematiq-login-aside] .guest-box div[class*='login-box__wrapper'] {
+		padding-top: 0 !important;
+	}
+
+	body#body-login[data-thematiq-login-aside] div[class*='login-box__wrapper']::before {
+		position: fixed !important;
+		top: 0 !important;
+		inset-inline: 0 !important;
+		z-index: 2 !important;
+	}
+
+	body#body-login[data-thematiq-login-aside] .login-box form,
+	body#body-login[data-thematiq-login-aside]
+		.guest-box
+		> div:not(#header):not([class*='login-box__wrapper']) {
+		padding: 0 !important;
+	}
+
+	/* The heading block as the board's: 8px between title and intro line,
+	 * 36px to the form (the card's 18px gap and 18px more). */
+	body#body-login[data-thematiq-login-aside] .thematiq-login-intro {
+		gap: 8px !important;
+		margin-bottom: 18px !important;
+	}
+
+	body#body-login[data-thematiq-login-aside] .thematiq-login-intro__title {
+		font-size: 40px !important;
+		line-height: 1.2 !important;
+	}
+
+	body#body-login[data-thematiq-login-aside] .thematiq-login-intro__subtitle {
+		font-size: 18px !important;
+		font-weight: 300 !important;
+		line-height: 1.5 !important;
+	}
+
+	body#body-login[data-thematiq-login-aside] footer.guest-box {
+		display: flex !important;
+		flex-direction: column !important;
+		align-items: flex-start !important;
+		gap: 10px !important;
+		margin-top: auto !important;
+		padding-top: 24px !important;
+		border: 0 !important;
+		border-top: 1px solid var(--color-border) !important;
+		border-radius: 0 !important;
+		text-align: start !important;
+	}
+
+	body#body-login[data-thematiq-login-aside] footer.guest-box p.info {
+		margin: 0 !important;
+		font-size: 14px !important;
+	}
+
+	/* The device login moves to the top of the footer (js/login-copy.js
+	 * draws its twin there): a 15px link with an 18px phone before it. */
+	body#body-login[data-thematiq-login-aside]
+		.guest-box
+		.login-box__wrapper
+		> .button-vue--vue-tertiary:not(#lost-password) {
+		display: none !important;
+	}
+
+	body#body-login[data-thematiq-login-aside] footer.guest-box > .thematiq-login-device {
+		display: inline-flex !important;
+		align-items: center;
+		gap: 8px;
+		color: var(--nldesign-color-link, var(--color-primary-element)) !important;
+		font-size: 15px;
+		line-height: normal;
+		text-decoration: none;
+	}
+
+	body#body-login[data-thematiq-login-aside] footer.guest-box > .thematiq-login-device::before {
+		content: '';
+		flex: 0 0 18px;
+		width: 18px;
+		height: 18px;
+		background-color: currentColor;
+		mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M17,19H7V5H17M17,1H7C5.89,1 5,1.89 5,3V21A2,2 0 0,0 7,23H17A2,2 0 0,0 19,21V3C19,1.89 18.1,1 17,1Z'/%3E%3C/svg%3E")
+			center / contain no-repeat;
+	}
+
+	/* The panel starts under the band along the window top (none: 0) and
+	 * carries the gradient's first colour as its own, as the board's panel. */
+	.thematiq-login-aside {
+		position: fixed;
+		top: var(--thematiq-login-band-height, 0px);
+		bottom: 0;
+		inset-inline-start: var(--thematiq-login-column);
+		inset-inline-end: 0;
+		z-index: 0;
+		overflow: hidden;
+		background: linear-gradient(
+				160deg,
+				var(--thematiq-login-aside-ground, var(--color-primary-element-light)) 0%,
+				var(--color-main-background) 100%
+			)
+			var(--thematiq-login-aside-ground, var(--color-primary-element-light));
+	}
+
+	.thematiq-login-aside::after {
+		content: '';
+		position: absolute;
+		inset-inline-end: -140px;
+		bottom: -120px;
+		width: 520px;
+		height: 520px;
+		pointer-events: none;
+		/* A set's shipped watermark, else the mark the set names for the
+		 * panel (e.g. the theming logo), centred in its square as an image
+		 * element draws it. */
+		background-image: var(
+			--nldesign-login-watermark-image,
+			var(--thematiq-login-aside-watermark, none)
+		);
+		background-repeat: no-repeat;
+		background-position: center;
+		background-size: contain;
+		opacity: var(--nldesign-login-watermark-opacity, 0.06);
+	}
+
+	.thematiq-login-aside__inner {
+		position: absolute;
+		inset-inline: 72px;
+		top: 120px;
+		z-index: 1;
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
+		gap: 20px;
+	}
+
+	.thematiq-login-aside__figures {
+		display: contents;
+	}
+
+	/* The panel as a widget grid (openspec/changes/login-widget-grid):
+	 * src/loginGrid.js mounts nextcloud-vue's CnWidgetGrid in the panel and
+	 * marks the body `data-thematiq-login-grid` with the form's side. The
+	 * grid's rules are the package's `.cn-grid` ones, here, so the login
+	 * page loads no other rule of the package. Figures keep their row of
+	 * two, as the aside drew them. */
+	.thematiq-login-grid {
+		display: block;
+	}
+
+	.thematiq-login-grid .cn-grid {
+		display: grid;
+		grid-template-columns: repeat(var(--cn-grid-cols, 12), minmax(0, 1fr));
+		gap: 20px;
+		width: 100%;
+	}
+
+	.thematiq-login-grid .cn-grid__item {
+		min-width: 0;
+		grid-column: var(--cn-grid-cs, auto) / span
+			var(--cn-grid-cspan, var(--cn-grid-cols, 12));
+	}
+
+	.thematiq-login-grid .cn-grid__item--row {
+		grid-row: var(--cn-grid-rs) / span var(--cn-grid-rspan);
+	}
+
+	.thematiq-login-grid .thematiq-login-aside__figures {
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
+		gap: 20px;
+	}
+
+	body#body-login[data-thematiq-login-grid='end'] {
+		margin-inline-start: auto !important;
+	}
+
+	body#body-login[data-thematiq-login-grid='end'] .thematiq-login-aside {
+		inset-inline-start: 0;
+		inset-inline-end: var(--thematiq-login-column);
+	}
+
+	.thematiq-login-aside__figure {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		padding: 22px;
+		border: 1px solid var(--color-border);
+		border-bottom: 4px solid
+			var(--thematiq-login-aside-accent, var(--color-primary-element));
+		border-radius: var(
+			--thematiq-login-aside-radius,
+			var(--border-radius-container, 8px)
+		);
+		background: var(--color-main-background);
+		color: var(--color-main-text);
+	}
+
+	.thematiq-login-aside__label {
+		line-height: normal;
+		font-size: 13px;
+		color: var(--color-text-maxcontrast);
+	}
+
+	.thematiq-login-aside__value {
+		font-family: var(
+			--nldesign-component-heading-font-family,
+			var(--font-face)
+		);
+		font-size: 36px;
+		font-weight: 700;
+		line-height: 1.2;
+		color: var(--nldesign-component-heading-1-color, var(--color-main-text));
+	}
+
+	.thematiq-login-aside__caption {
+		line-height: normal;
+		font-size: 15px;
+	}
+
+	.thematiq-login-aside__feature {
+		display: flex;
+		flex-direction: column;
+		grid-column: 1 / -1;
+		gap: 12px;
+		padding: 28px 30px;
+		border-radius: var(
+			--thematiq-login-feature-radius,
+			var(
+				--thematiq-login-aside-radius,
+				var(--border-radius-container, 8px)
+			)
+		);
+		background: var(--color-primary-element);
+		color: var(--color-primary-element-text);
+	}
+
+	.thematiq-login-aside__eyebrow {
+		line-height: normal;
+		font-size: 13px;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		opacity: 0.85;
+	}
+
+	.thematiq-login-aside__title {
+		font-family: var(
+			--nldesign-component-heading-font-family,
+			var(--font-face)
+		);
+		font-size: 32px;
+		font-weight: 700;
+		line-height: 1.2;
+	}
+
+	.thematiq-login-aside__text {
+		font-size: 16px;
+		font-weight: 300;
+		line-height: 1.5;
+		opacity: 0.95;
+	}
+}
+
+/* The public login widgets (openspec/changes/login-widget-grid, 9b), on
+ * every width. Cards in the scheme's colours; a notice is told apart by its
+ * border colour and its role, never by a rounded coloured edge. */
+.thematiq-login-widget {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	box-sizing: border-box;
+	height: 100%;
+	margin: 0;
+	padding: 22px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius-container, 8px);
+	background: var(--color-main-background);
+	color: var(--color-main-text);
+	font-size: 15px;
+	line-height: 1.5;
+}
+
+.thematiq-login-widget__title {
+	margin: 0;
+	font-family: var(--nldesign-component-heading-font-family, var(--font-face));
+	font-size: 20px;
+	font-weight: 700;
+	line-height: 1.3;
+	color: var(--nldesign-component-heading-1-color, var(--color-main-text));
+}
+
+.thematiq-login-widget__prose > *,
+.thematiq-login-widget__text,
+.thematiq-login-widget__phone,
+.thematiq-login-widget__email,
+.thematiq-login-widget__address {
+	margin: 0;
+}
+
+.thematiq-login-widget__prose {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.thematiq-login-widget__prose ul,
+.thematiq-login-widget__prose ol {
+	padding-inline-start: 20px;
+}
+
+.thematiq-login-widget__prose ul {
+	list-style: disc;
+}
+
+.thematiq-login-widget__prose ol {
+	list-style: decimal;
+}
+
+.thematiq-login-widget a {
+	color: var(--color-primary-element);
+	text-decoration: underline;
+}
+
+.thematiq-login-widget__links {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.thematiq-login-widget__hours {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 4px 16px;
+	margin: 0;
+}
+
+.thematiq-login-widget__hours dd {
+	margin: 0;
+}
+
+.thematiq-login-widget--notice {
+	gap: 4px;
+	border-color: var(--color-info, var(--color-primary-element));
+}
+
+.thematiq-login-widget--warning {
+	border-color: var(--color-warning);
+}
+
+.thematiq-login-widget--error {
+	border-color: var(--color-error);
+}
+
+.thematiq-login-widget--image {
+	padding: 0;
+	border: 0;
+	background: transparent;
+}
+
+.thematiq-login-widget__image {
+	display: block;
+	width: 100%;
+	height: auto;
+	border-radius: var(--border-radius-container, 8px);
+}
+
+/* Below 1024px the panel is hidden, as the aside was, unless it holds a
+ * widget of this change: then it follows the form in one column, without
+ * the figures and the feature block, so a notice reaches a phone too. */
+@media (max-width: 1023.98px) {
+	.thematiq-login-aside {
+		display: none;
+	}
+
+	.thematiq-login-aside:has(.thematiq-login-widget) {
+		display: block;
+		box-sizing: border-box;
+		width: 100%;
+		max-width: 480px;
+		margin: 24px auto;
+		padding: 0 16px;
+	}
+
+	.thematiq-login-grid .cn-grid {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+	}
+
+	.thematiq-login-grid .cn-grid__item:has(.thematiq-login-aside__figures),
+	.thematiq-login-grid .cn-grid__item:has(.thematiq-login-aside__feature) {
+		display: none;
+	}
+}

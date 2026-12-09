@@ -1,0 +1,205 @@
+<?php
+
+/**
+ * Thematiq Header User Service.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category  Service
+ * @package   OCA\Thematiq
+ * @author    Conduction <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * @link      https://github.com/ConductionNL/thematiq
+ *
+ * @spec openspec/specs/workplace-layout/spec.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Thematiq\Service;
+
+use OCA\Thematiq\AppInfo\Application;
+use OCP\Accounts\IAccountManager;
+use OCP\AppFramework\Services\IInitialState;
+use OCP\IUserSession;
+use Psr\Log\LoggerInterface;
+use Throwable;
+
+/**
+ * The name and the role of the signed-in person, for the workplace top bar.
+ *
+ * Nextcloud's account menu shows an avatar and nothing else. The workplace
+ * header style (the DqHeader board) shows the name beside it and, under the
+ * name, the role the person filled in on their profile (the account's `role`
+ * property). This service hands those two to js/header-user.js as initial
+ * state and loads that script, only on a page whose header style resolves to
+ * `workplace` ({@see LayoutOptionsService::stylesheets()}).
+ *
+ * The person sees only their own name and role, both of which they can see
+ * and change on their own profile page, whatever the scope of the property.
+ *
+ * Presentation, never a dependency: with nobody signed in it does nothing,
+ * and a failure is logged and leaves the page with Nextcloud's own avatar.
+ *
+ * @spec openspec/specs/workplace-layout/spec.md
+ */
+class HeaderUserService {
+
+	/**
+	 * The initial state key js/header-user.js reads.
+	 *
+	 * @var string
+	 */
+	public const STATE_KEY = 'header-user';
+
+	/**
+	 * The script under `js/`, without the extension.
+	 *
+	 * @var string
+	 */
+	public const SCRIPT = 'header-user';
+
+	/**
+	 * The script that draws the brand block for an app that draws none (js/header-brand.js).
+	 *
+	 * @var string
+	 */
+	public const BRAND_SCRIPT = 'header-brand';
+
+	/**
+	 * The script that draws the Quick add button for the apps whose boards have it (js/header-create.js).
+	 *
+	 * @var string
+	 */
+	public const CREATE_SCRIPT = 'header-create';
+
+	/**
+	 * The script that writes the number of unread notifications on the bell, for a set that asks for it
+	 * with `--thematiq-bell-count: 1` (js/header-bell.js). It does nothing for any other set.
+	 *
+	 * @var string
+	 */
+	public const BELL_SCRIPT = 'header-bell';
+
+	/**
+	 * The light layout's script (js/workplace-apps.js): the input mode and the words on every page,
+	 * an app's words and redraw on that app's page. It goes with css/workplace-layout.css, whatever
+	 * the header style.
+	 *
+	 * @var string
+	 */
+	public const LIGHT_LAYOUT_SCRIPT = 'workplace-apps';
+
+	/**
+	 * Constructor.
+	 *
+	 * @param IUserSession $userSession The signed-in person.
+	 * @param IAccountManager $accountManager Reads the profile's role.
+	 * @param IInitialState $initialState The initial state channel.
+	 * @param LoggerInterface $logger Records a swallowed failure.
+	 */
+	public function __construct(
+		private readonly IUserSession $userSession,
+		private readonly IAccountManager $accountManager,
+		private readonly IInitialState $initialState,
+		private readonly LoggerInterface $logger,
+	) {
+	}//end __construct()
+
+	/**
+	 * The signed-in person's name and role, or null with nobody signed in.
+	 *
+	 * @return array{name: string, role: string}|null The person; the role is empty when the profile names none.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-shows-the-name-and-the-role
+	 */
+	public function person(): ?array {
+		$user = $this->userSession->getUser();
+		if ($user === null) {
+			return null;
+		}
+
+		$account = $this->accountManager->getAccount($user);
+		$property = $account->getProperty(IAccountManager::PROPERTY_ROLE);
+		$role = trim($property->getValue());
+
+		return [
+			'name' => trim($user->getDisplayName()),
+			'role' => $role,
+		];
+	}//end person()
+
+	/**
+	 * Load the light layout's script on every page with the light layout,
+	 * whatever the header style; then provide the person and load the header's
+	 * scripts, for a page whose header style resolves to `workplace` with the
+	 * light layout (the page then also loads `css/header-workplace.css`).
+	 * Fails open.
+	 *
+	 * @param string $tokenSet The token set the page renders with.
+	 * @param LayoutOptionsService $layoutOptions Resolves the page's layout stylesheets.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-shows-the-name-and-the-role
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-layouts-script-acts-on-every-page-req-tqss-005
+	 */
+	public function inject(string $tokenSet, LayoutOptionsService $layoutOptions): void {
+		try {
+			$sheets = $layoutOptions->stylesheets(tokenSet: $tokenSet);
+			if (in_array(LayoutOptionsService::LIGHT_LAYOUT_STYLESHEET, $sheets, true) === true) {
+				$this->emitLightLayoutScript();
+			}
+
+			if (in_array(LayoutOptionsService::HEADER_WORKPLACE_STYLESHEET, $sheets, true) === false) {
+				return;
+			}
+
+			$person = $this->person();
+			if ($person === null || $person['name'] === '') {
+				return;
+			}
+
+			$this->initialState->provideInitialState(self::STATE_KEY, $person);
+			$this->emitScript();
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'thematiq: the name and role in the top bar failed for this render; the bar keeps the avatar.',
+				['app' => Application::APP_ID, 'exception' => $e]
+			);
+		}
+	}//end inject()
+
+	/**
+	 * Load js/header-user.js, js/header-brand.js, js/header-create.js and js/header-bell.js. A seam, so unit tests need no
+	 * Nextcloud bootstrap. js/workplace-apps.js is not one of them: {@see self::emitLightLayoutScript()}.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - \OCP\Util is the Nextcloud API for asset injection.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-shows-the-name-and-the-role
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-layouts-script-acts-on-every-page-req-tqss-005
+	 */
+	protected function emitScript(): void {
+		\OCP\Util::addScript(application: Application::APP_ID, file: self::SCRIPT);
+		\OCP\Util::addScript(application: Application::APP_ID, file: self::BRAND_SCRIPT);
+		\OCP\Util::addScript(application: Application::APP_ID, file: self::CREATE_SCRIPT);
+		\OCP\Util::addScript(application: Application::APP_ID, file: self::BELL_SCRIPT);
+	}//end emitScript()
+
+	/**
+	 * Load js/workplace-apps.js, the light layout's script. A seam, so unit tests need no Nextcloud bootstrap.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - \OCP\Util is the Nextcloud API for asset injection.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-layouts-script-acts-on-every-page-req-tqss-005
+	 */
+	protected function emitLightLayoutScript(): void {
+		\OCP\Util::addScript(application: Application::APP_ID, file: self::LIGHT_LAYOUT_SCRIPT);
+	}//end emitLightLayoutScript()
+}//end class
