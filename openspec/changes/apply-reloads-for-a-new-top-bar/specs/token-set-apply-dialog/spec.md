@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: The Page Reloads When The New Set Changes The Top Bar
-When the admin panel puts a set on the page (Apply, Preview, Discard preview, saving edits as a new theme, deleting the active set), it MUST compare the set's `topBarScripts` from its stylesheet manifest with the thematiq scripts on the page. When a group is on the page and the set does not load it, or the set loads a group the page does not have, the panel MUST NOT swap the stylesheets; it MUST reload the page instead, because a swap can neither load those scripts nor take away what they built. Before the reload, a pending Nextcloud theming offer MUST be shown first, and the result MUST be kept and shown once after the reload, followed by "The page reloaded to show the new top bar." Unsaved work is an edited token editor row, a new group-theming row, Layout choices waiting for Save, or a field the admin changed in a card with its own Save button (Custom CSS, email theming, the documents footer, the AI assistant mark, scheduled switches, group and app theming, the brand form) that was not pressed since. A field that saves as it changes is not unsaved work. When the page holds unsaved work and the action reloads, the panel MUST say so before anything is saved or started: the apply dialog in its warnings, and Preview, Discard preview, deleting the active set and an apply without the dialog in a "Reload the page?" question. Cancel MUST leave the page and the server as they were; for an apply it MUST put the dropdown back. Two sets whose groups are the same on the page MUST still be swapped in place.
+When the admin panel puts a set on the page (Apply, Preview, Discard preview, saving edits as a new theme, deleting the active set), it MUST compare the set's `topBarScripts` from its stylesheet manifest with the thematiq scripts on the page. When a group is on the page and the set does not load it, or the set loads a group the page does not have, the panel MUST NOT swap the stylesheets; it MUST reload the page instead, because a swap can neither load those scripts nor take away what they built. Before the reload, a pending Nextcloud theming offer MUST be shown first, and the result MUST be kept and shown once after the reload, followed by "The page reloaded to show the new top bar." Unsaved work is an edited token editor row, a new group-theming row, Layout choices waiting for Save, or a field the admin changed in a card with its own Save button (Custom CSS, email theming, the documents footer, the AI assistant mark, scheduled switches, group and app theming, the brand form, the Upload tab) that was not saved since: by that button, or for the Upload tab by a stored upload. A field that saves as it changes is not unsaved work, and neither is a value the page itself filled in on load. When the page holds unsaved work and the action reloads, the panel MUST say so before anything is saved or started: the apply dialog in its warnings, and Preview, Discard preview, deleting the active set and an apply without the dialog in a "Reload the page?" question. Cancel MUST leave the page and the server as they were; for an apply it MUST put the dropdown back. Two sets whose groups are the same on the page MUST still be swapped in place.
 
 #### Scenario: Leaving the workplace top bar
 @e2e exclude Covered by Vitest in tests/vitest/admin-apply-top-bar-reload.spec.js ("says the page reloads, then reloads at once with the result carried over"); the reload is stubbed at window.location.
@@ -50,6 +50,18 @@ When the admin panel puts a set on the page (Apply, Preview, Discard preview, sa
 - WHEN they apply a set with another top bar
 - THEN the panel MUST ask first
 - AND once they pressed "Save custom CSS", the same apply MUST reload without asking
+
+#### Scenario: A card the page filled on load is not unsaved work
+@e2e exclude Covered by Vitest in tests/vitest/admin-apply-top-bar-reload.spec.js ("does not count the Custom CSS card that the page filled on load").
+- GIVEN the page filled the Custom CSS card from the server on load and the admin changed nothing
+- WHEN they apply a set with another top bar
+- THEN the page MUST reload without asking
+
+#### Scenario: The Upload tab counts until its set is stored
+@e2e exclude Covered by Vitest in tests/vitest/admin-apply-top-bar-reload.spec.js ("stops counting the Upload tab once its set is stored").
+- GIVEN the admin typed a name and pasted a theme on the Upload tab
+- WHEN Convert stored the set and they apply a set with another top bar
+- THEN the page MUST reload without asking
 
 ## MODIFIED Requirements
 

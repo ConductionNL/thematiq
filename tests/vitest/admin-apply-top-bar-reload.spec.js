@@ -312,8 +312,11 @@ describe('admin.js: applying a set with another top bar', () => {
 				</div>
 			</section>
 		`
+		// The real card: with its toggle, initCustomCss() fills it on load and
+		// fires input and change at both fields.
 		const CSS_CARD = `
 			<section class="thematiq-card" id="nldesign-custom-css">
+				<input type="checkbox" id="nldesign-custom-css-enabled">
 				<textarea id="nldesign-custom-css-input"></textarea>
 				<button type="button" id="nldesign-custom-css-save" class="thematiq-css-panel__save">Save custom CSS</button>
 			</section>
@@ -401,12 +404,34 @@ describe('admin.js: applying a set with another top bar', () => {
 			})
 		})
 
+		const CSS_ROUTES = [
+			['/settings/custom-css', { status: 'ok' }, 'POST'],
+			['/settings/custom-css', { css: '', enabled: false }],
+		]
+
+		it('does not count the Custom CSS card that the page filled on load', async () => {
+			await load({
+				from: 'conduction-new',
+				scripts: WORKPLACE_SCRIPTS,
+				layouts: { 'conduction-new': WORKPLACE, epe: STOCK },
+				routes: [NO_VALUES, ...CSS_ROUTES],
+				extraHtml: CSS_CARD,
+			})
+			await choose('epe')
+
+			expect(
+				reloadQuestion(),
+				'nothing was typed, so nothing should be asked',
+			).toBeNull()
+			expect(reload).toHaveBeenCalledTimes(1)
+		})
+
 		it('counts typed Custom CSS until its Save is pressed', async () => {
 			await load({
 				from: 'conduction-new',
 				scripts: WORKPLACE_SCRIPTS,
 				layouts: { 'conduction-new': WORKPLACE, epe: STOCK },
-				routes: [NO_VALUES, ['/settings/custom-css', { status: 'ok' }]],
+				routes: [NO_VALUES, ...CSS_ROUTES],
 				extraHtml: CSS_CARD,
 			})
 			const input = document.getElementById('nldesign-custom-css-input')
@@ -423,6 +448,48 @@ describe('admin.js: applying a set with another top bar', () => {
 			await choose('epe')
 
 			expect(reloadQuestion()).toBeNull()
+			expect(reload).toHaveBeenCalledTimes(1)
+		})
+
+		it('stops counting the Upload tab once its set is stored', async () => {
+			await load({
+				from: 'conduction-new',
+				scripts: WORKPLACE_SCRIPTS,
+				layouts: { 'conduction-new': WORKPLACE, epe: STOCK },
+				routes: [
+					NO_VALUES,
+					['/settings/tokensets/upload', { id: 'custom-y', imported: 3 }],
+				],
+				extraHtml: `
+					<section class="thematiq-card">
+						<div id="nldesign-create-panel-upload">
+							<input type="text" id="nldesign-upload-name">
+							<input type="file" id="nldesign-upload-input">
+							<button type="button" id="nldesign-upload-btn">Upload</button>
+							<textarea id="nldesign-upload-content"></textarea>
+							<button type="button" id="nldesign-convert-btn">Convert</button>
+							<div id="nldesign-upload-result"></div>
+						</div>
+						<div id="nldesign-brand-form" hidden>
+							<button type="button" id="nldesign-brand-save">Create</button>
+						</div>
+					</section>
+				`,
+			})
+			const name = document.getElementById('nldesign-upload-name')
+			const content = document.getElementById('nldesign-upload-content')
+			name.value = 'Own set'
+			name.dispatchEvent(new window.Event('input', { bubbles: true }))
+			content.value = ':root { --nldesign-color-primary: #154273; }'
+			content.dispatchEvent(new window.Event('input', { bubbles: true }))
+			click(document.getElementById('nldesign-convert-btn'))
+			await flush()
+			await choose('epe')
+
+			expect(
+				reloadQuestion(),
+				'the pasted set is stored, so nothing should be asked',
+			).toBeNull()
 			expect(reload).toHaveBeenCalledTimes(1)
 		})
 	})

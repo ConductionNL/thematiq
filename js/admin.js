@@ -346,8 +346,11 @@
 
 		function trackDraft(event) {
 			var field = event.target
+			// The browser's input and change bubble. A script that fills a card
+			// on load and only refreshes its display fires one that does not.
 			if (
-				!(field instanceof Element)
+				event.bubbles !== true
+				|| !(field instanceof Element)
 				|| field.matches('input, textarea, select') !== true
 				|| field.type === 'file'
 				|| cardSaveFor(field) === null
@@ -374,6 +377,21 @@
 			},
 			true,
 		)
+
+		/**
+		 * Stop counting the fields in this element as drafts, for a form that
+		 * saves through something other than a CARD_SAVE button.
+		 *
+		 * @param {Element|null} container The element whose fields are saved.
+		 */
+		function forgetDraftsIn(container) {
+			if (container === null) {
+				return
+			}
+			draftFields = draftFields.filter(function (field) {
+				return container.contains(field) !== true
+			})
+		}
 
 		/**
 		 * Whether this page holds work a reload would drop: unsaved token
@@ -8772,6 +8790,10 @@
 						}
 						return
 					}
+					// Stored: the Upload tab's name and pasted text are saved.
+					forgetDraftsIn(
+						document.getElementById('nldesign-create-panel-upload'),
+					)
 					if (res.data.multiBrand === true) {
 						if (resultEl !== null) {
 							resultEl.appendChild(
