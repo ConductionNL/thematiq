@@ -57,6 +57,11 @@ body {
 	--color-info: var(--summer-color-info) !important;
 	--color-info-text: var(--summer-color-info) !important;
 	--color-info-light: var(--summer-color-info-light) !important;
+	/* The solid fills Nextcloud 32+ draws status marks with, such as a done step's dot. */
+	--color-element-error: var(--summer-color-error) !important;
+	--color-element-warning: var(--summer-color-warning) !important;
+	--color-element-success: var(--summer-color-success) !important;
+	--color-element-info: var(--summer-color-info) !important;
 
 	/* Borders. */
 	--color-border: var(--summer-color-border) !important;
