@@ -41,9 +41,9 @@ on:
     # none of which run on a pull_request event.
     branches:
       - main
-      - development
+      - 'stable*'
   pull_request:
-    branches: [main, beta, development]
+    branches: [main, 'stable*']
   workflow_dispatch:
 
 # Deduplicating a `push` run against the `pull_request` run for the SAME head
@@ -156,7 +156,7 @@ jobs:
     # that executes E2E for the commits being promoted. Without this clause
     # every `development -> beta` PR (#1080) reported E2E as skipped, while a
     # hotfix branch into `beta` (#1102) ran all eight shards.
-    if: (github.event_name != 'pull_request' || github.head_ref != 'development' || github.base_ref == 'beta')
+    if: (github.event_name != 'pull_request')
     uses: ConductionNL/.github/.github/workflows/quality.yml@main
     with:
       app-name: thematiq
@@ -307,7 +307,7 @@ jobs:
       # (testNoControllerNamesAnotherAppsClass) guards it instead, and
       # tests/Unit/Controller/HealthControllerTest.php asserts the degraded
       # 200 the probe answers with when the engine is absent.
-      additional-apps: '[{"repo":"ConductionNL/openregister","app":"openregister","ref":"development"}]'
+      additional-apps: '[{"repo":"ConductionNL/openregister","app":"openregister","ref":"main"}]'
 
       # ── Integration tests ────────────────────────────────────────────────
       # `enable-newman` defaults to FALSE and this caller never set it, so

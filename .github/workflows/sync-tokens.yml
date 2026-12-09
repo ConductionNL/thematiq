@@ -21,10 +21,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          # Generate against development, where token work lands; main is the
-          # release branch and lags by a release, so a sync built on it went
-          # stale and conflicted (#526).
-          ref: development
+          # Generate against main, the integration branch (ADR-122).
+          ref: main
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -105,7 +103,7 @@ jobs:
             --title "chore: sync NL Design System tokens" \
             --body-file /tmp/sync-report.md \
             --head chore/sync-nldesign-tokens \
-            --base development
+            --base main
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
