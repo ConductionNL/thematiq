@@ -159,4 +159,43 @@ class FaviconRasteriserTest extends TestCase {
 		$size = getimagesize((string)$path);
 		$this->assertSame(expected: [FaviconRasteriser::SIZE, FaviconRasteriser::SIZE, 'image/png'], actual: [$size[0], $size[1], $size['mime']]);
 	}//end testImagickRendersASquare512PixelPng()
+	/**
+	 * When no temporary file can be had, the rendered PNG has nowhere to go: null.
+	 *
+	 * @return void
+	 */
+	public function testNoTemporaryFileGivesNull(): void {
+		$tempManager = $this->createMock(originalClassName: ITempManager::class);
+		$tempManager->expects($this->once())->method('getTemporaryFile')->with('.png')->willReturn(false);
+		$rasteriser = new class($tempManager) extends FaviconRasteriser {
+			/**
+			 * Stand in for Imagick.
+			 *
+			 * @param string $svg The SVG source.
+			 *
+			 * @return string|null The PNG bytes.
+			 */
+			protected function render(string $svg): ?string {
+				return 'png-bytes';
+			}//end render()
+		};
+
+		$this->assertNull(actual: $rasteriser->rasterPath(path: $this->dir . '/favicon.svg'));
+	}//end testNoTemporaryFileGivesNull()
+
+	/**
+	 * Without the Imagick extension the real renderer gives null, so an SVG favicon is left to core.
+	 *
+	 * @return void
+	 */
+	public function testWithoutImagickAnSvgGivesNull(): void {
+		if (extension_loaded('imagick') === true) {
+			$this->markTestSkipped('Imagick is loaded.');
+		}
+
+		$this->tempManager = $this->createMock(originalClassName: ITempManager::class);
+		$this->tempManager->expects($this->never())->method('getTemporaryFile');
+
+		$this->assertNull(actual: (new FaviconRasteriser(tempManager: $this->tempManager))->rasterPath(path: $this->dir . '/favicon.svg'));
+	}//end testWithoutImagickAnSvgGivesNull()
 }//end class

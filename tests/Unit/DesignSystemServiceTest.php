@@ -361,4 +361,38 @@ class DesignSystemServiceTest extends TestCase {
 		// A fresh instance (a new request) does read the changed file.
 		$this->assertSame(expected: [], actual: $this->service()->getDesignSystems());
 	}//end testGetDesignSystemsReadsTheManifestOncePerInstance()
+	/**
+	 * A token set's own icon_pack wins over its design system's default.
+	 *
+	 * @return void
+	 */
+	public function testResolveActiveIconPacksTokenSetPackWins(): void {
+		file_put_contents(
+			$this->appDir . '/token-sets.json',
+			(string)json_encode([['id' => 'eigen', 'design_system' => 'nldesign', 'icon_pack' => 'dsfr']])
+		);
+
+		$this->assertSame(expected: ['dsfr'], actual: $this->service()->resolveActiveIconPacks('eigen'));
+	}//end testResolveActiveIconPacksTokenSetPackWins()
+
+	/**
+	 * An override that is not a safe path segment is ignored, even when it would reach a directory.
+	 *
+	 * @return void
+	 */
+	public function testResolveActiveIconPacksUnsafeOverrideFallsThrough(): void {
+		$this->assertSame(expected: ['dsfr'], actual: $this->service(override: '../icons/dsfr')->resolveActiveIconPacks('lasuite'));
+	}//end testResolveActiveIconPacksUnsafeOverrideFallsThrough()
+
+	/**
+	 * The list form carries the same design systems, in manifest order.
+	 *
+	 * @return void
+	 */
+	public function testGetDesignSystemsListIsTheManifestInOrder(): void {
+		$list = $this->service()->getDesignSystemsList();
+
+		$this->assertSame(expected: ['none', 'nldesign', 'lasuite'], actual: array_column($list, 'id'));
+		$this->assertTrue(condition: array_is_list($list));
+	}//end testGetDesignSystemsListIsTheManifestInOrder()
 }//end class

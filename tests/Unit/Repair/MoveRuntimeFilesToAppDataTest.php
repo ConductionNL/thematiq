@@ -131,4 +131,131 @@ class MoveRuntimeFilesToAppDataTest extends TestCase {
 		$this->assertFileExists(filename: $this->appDir . '/css/tokens/custom-new.css');
 		$this->assertFileExists(filename: $this->appDir . '/css/tokens/custom-old.css');
 	}//end testAFailingStoreKeepsTheFileAndLogsIt()
+	/**
+	 * The step names itself in the upgrade output.
+	 *
+	 * @return void
+	 */
+	public function testName(): void {
+		$step = new MoveRuntimeFilesToAppData(
+			appManager: $this->appManager(),
+			store: $this->createMock(originalClassName: RuntimeFileStore::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
+		);
+
+		$this->assertSame(expected: 'Move thematiq runtime files out of the app directory into app data', actual: $step->getName());
+	}//end testName()
+
+	/**
+	 * Run the step with PHP warnings (from the filesystem calls the test sabotages) swallowed and recorded.
+	 *
+	 * @param MoveRuntimeFilesToAppData $step   The step.
+	 * @param IOutput                   $output The output.
+	 *
+	 * @return array<int, string> The PHP warnings raised.
+	 */
+	private function runQuietly(MoveRuntimeFilesToAppData $step, IOutput $output): array {
+		$warnings = [];
+		set_error_handler(
+			function (int $errno, string $message) use (&$warnings): bool {
+				$warnings[] = $message;
+				return true;
+			}
+		);
+		try {
+			$step->run($output);
+		} finally {
+			restore_error_handler();
+		}
+
+		return $warnings;
+	}//end runQuietly()
+
+	/**
+	 * A file that disappears before it is read is logged, not stored and not counted.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableFileIsLoggedAndSkipped(): void {
+		$appDir = $this->appDir;
+		$store = $this->createMock(originalClassName: RuntimeFileStore::class);
+		$store->method('exists')->willReturnCallback(
+			function (string $name) use ($appDir): bool {
+				unlink($appDir . '/' . $name);
+				return false;
+			}
+		);
+		$store->expects($this->never())->method('write');
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logged = [];
+		$logger->method('warning')->willReturnCallback(
+			function (string $message, array $context) use (&$logged): void {
+				$logged[] = [$message, $context];
+			}
+		);
+		$output = $this->createMock(originalClassName: IOutput::class);
+		$output->expects($this->once())->method('info')
+			->with('thematiq: moved 0 runtime file(s) from the app directory into app data.');
+
+		$warnings = $this->runQuietly(
+			step: new MoveRuntimeFilesToAppData(appManager: $this->appManager(), store: $store, logger: $logger),
+			output: $output
+		);
+
+		$this->assertCount(expectedCount: 2, haystack: $warnings);
+		$this->assertSame(
+			expected: [
+				['thematiq: could not read css/tokens/custom-new.css to move it into app data.', ['app' => 'thematiq']],
+				['thematiq: could not read css/tokens/custom-old.css to move it into app data.', ['app' => 'thematiq']],
+			],
+			actual: $logged
+		);
+	}//end testAnUnreadableFileIsLoggedAndSkipped()
+
+	/**
+	 * A copied file whose original cannot be removed still counts as moved, and the leftover is logged.
+	 *
+	 * @return void
+	 */
+	public function testAnUnremovableOriginalIsLogged(): void {
+		$appDir = $this->appDir;
+		$stored = [];
+		$store = $this->createMock(originalClassName: RuntimeFileStore::class);
+		$store->method('exists')->willReturn(false);
+		$store->method('write')->willReturnCallback(
+			function (string $name, string $content) use ($appDir, &$stored): void {
+				$stored[$name] = $content;
+				// Replace the original by a non-empty directory: still writable, but unlink() fails.
+				unlink($appDir . '/' . $name);
+				mkdir($appDir . '/' . $name . '/keep', 0777, true);
+			}
+		);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logged = [];
+		$logger->method('warning')->willReturnCallback(
+			function (string $message, array $context) use (&$logged): void {
+				$logged[] = [$message, $context];
+			}
+		);
+		$output = $this->createMock(originalClassName: IOutput::class);
+		$output->expects($this->once())->method('info')
+			->with('thematiq: moved 2 runtime file(s) from the app directory into app data.');
+
+		$this->runQuietly(
+			step: new MoveRuntimeFilesToAppData(appManager: $this->appManager(), store: $store, logger: $logger),
+			output: $output
+		);
+
+		$this->assertSame(
+			expected: ['css/tokens/custom-new.css' => ':root { --a: 1; }', 'css/tokens/custom-old.css' => ':root { --a: 2; }'],
+			actual: $stored
+		);
+		$this->assertCount(expectedCount: 2, haystack: $logged);
+		$this->assertSame(
+			expected: 'thematiq: css/tokens/custom-new.css is now in app data, but the copy in the app directory could not be removed. '
+				. 'Remove it by hand to clear the code integrity warning.',
+			actual: $logged[0][0]
+		);
+		$this->assertSame(expected: ['app' => 'thematiq'], actual: $logged[0][1]);
+	}//end testAnUnremovableOriginalIsLogged()
 }//end class

@@ -174,7 +174,7 @@ if ($_['mockUi'] === true) {
 					?></span>
 				<?php else: ?>
 					<p class="settings-hint"><?php p($l->t('No environment is set, so no page is marked. Declare it in config.php with:')); ?></p>
-					<code><?php p($_['environmentCommand']); ?></code>
+					<code class="thematiq-code-block"><?php p($_['environmentCommand']); ?></code>
 				<?php endif; ?>
 				<?php // phpcs:enable Squiz.NamingConventions.ValidVariableName.NotCamelCaps ?>
 			</div>
@@ -361,12 +361,25 @@ if ($_['mockUi'] === true) {
 	<!-- House styles whose licence limits their use to their owner: the warning,
 	     the licence text and the confirmation per set
 	     (openspec/changes/archive/2026-11-22-token-set-licence-gate/specs/token-set-licences/spec.md). Filled by js/admin-set-licence.js. -->
-	<div class="nldesign-set-licences" id="nldesign-set-licences" hidden>
-		<h3><?php p($l->t('House styles of other organisations')); ?></h3>
+	<!-- A card with a search over a list of its own height: six rows at least, fewer only when the search leaves fewer (#2512). -->
+	<section class="thematiq-card nldesign-set-licences" id="nldesign-set-licences" aria-labelledby="nldesign-set-licences-title" hidden>
+		<h2 id="nldesign-set-licences-title" class="thematiq-card__title"><?php p($l->t('House styles of other organisations')); ?></h2>
 		<div class="nldesign-set-licences-awaiting" id="nldesign-set-licences-awaiting" role="alert" hidden></div>
 		<p class="settings-hint"><?php p($l->t('These house styles belong to the organisation they are named after. You can apply one after you confirm that you may use it.')); ?></p>
-		<div id="nldesign-set-licences-list" data-compdiff-exempt="sample-list"></div>
-	</div>
+		<label for="nldesign-set-licences-search" class="hidden-visually"><?php p($l->t('Search house styles')); ?></label>
+		<span class="thematiq-token-sets__field nldesign-set-licences-field">
+			<span class="thematiq-token-sets__icon thematiq-token-sets__icon--search" aria-hidden="true"></span>
+			<input type="search" id="nldesign-set-licences-search" class="thematiq-token-sets__search nldesign-set-licences-search"
+				placeholder="<?php p($l->t('Search house styles')); ?>" autocomplete="off"
+				aria-controls="nldesign-set-licences-list" aria-describedby="nldesign-set-licences-count">
+		</span>
+		<div class="nldesign-set-licences-scroll" id="nldesign-set-licences-scroll" tabindex="0" role="region" aria-labelledby="nldesign-set-licences-title nldesign-set-licences-count">
+			<div id="nldesign-set-licences-list" data-compdiff-exempt="sample-list"></div>
+		</div>
+		<p class="nldesign-set-licences-empty" id="nldesign-set-licences-empty" hidden><?php p($l->t('No house style matches your search.')); ?></p>
+		<!-- Made live by js/admin-set-licence.js after its first fill. -->
+		<p class="nldesign-set-licences-count" id="nldesign-set-licences-count"></p>
+	</section>
 
 	<!-- Active icon pack — read-only indicator (theme-switchable iconography,
 	     openspec/specs/icon-packs/spec.md). Reflects the currently PERSISTED
@@ -1520,8 +1533,8 @@ if ($_['mockUi'] === true) {
 			</section>
 			<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-log-occ-title">
 				<h2 id="thematiq-log-occ-title" class="thematiq-panel__card-title"><?php p($l->t('Also via occ')); ?></h2>
-				<code class="thematiq-log-panel__code">occ thematiq:config:versions</code>
-				<code class="thematiq-log-panel__code">occ thematiq:config:restore &lt;id&gt; --dry-run</code>
+				<code class="thematiq-code-block">occ thematiq:config:versions</code>
+				<code class="thematiq-code-block">occ thematiq:config:restore &lt;id&gt; --dry-run</code>
 			</section>
 			<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-log-kinds-title">
 				<h2 id="thematiq-log-kinds-title" class="thematiq-panel__card-title"><?php p($l->t('What goes in the log')); ?></h2>
@@ -1649,7 +1662,7 @@ if ($_['mockUi'] === true) {
 			</section>
 			<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-contrast-occ-title">
 				<h2 id="thematiq-contrast-occ-title" class="thematiq-panel__card-title"><?php p($l->t('Also via occ')); ?></h2>
-				<code class="thematiq-log-panel__code">occ thematiq:compliance-report</code>
+				<code class="thematiq-code-block">occ thematiq:compliance-report</code>
 				<p class="thematiq-panel__fact-hint"><?php p($l->t('Gives the same report, for example for an accessibility statement you update with every release.')); ?></p>
 			</section>
 		</div>
@@ -1690,9 +1703,9 @@ if ($_['mockUi'] === true) {
 			<aside class="thematiq-panel__aside" aria-label="<?php p($l->t('Explanation')); ?>">
 				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-bundle-occ-title">
 					<h2 id="thematiq-bundle-occ-title" class="thematiq-panel__card-title"><?php p($l->t('Also via occ')); ?></h2>
-					<code class="thematiq-log-panel__code">occ thematiq:config:export &lt;file&gt;</code>
-					<code class="thematiq-log-panel__code">occ thematiq:config:import &lt;file&gt;</code>
-					<code class="thematiq-log-panel__code">occ thematiq:config:apply</code>
+					<code class="thematiq-code-block">occ thematiq:config:export &lt;file&gt;</code>
+					<code class="thematiq-code-block">occ thematiq:config:import &lt;file&gt;</code>
+					<code class="thematiq-code-block">occ thematiq:config:apply</code>
 					<p class="thematiq-panel__fact-hint"><?php p($l->t('Handy in a deployment script. An import checks everything first and then applies everything at once, or nothing.')); ?></p>
 				</section>
 				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-bundle-log-title">
@@ -2455,8 +2468,8 @@ if ($_['mockUi'] === true) {
 				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-email-readonly-title">
 					<h2 id="thematiq-email-readonly-title" class="thematiq-panel__card-title"><?php p($l->t('If config.php is read-only')); ?></h2>
 					<p class="thematiq-panel__fact-hint"><?php p($l->t('Then thematiq cannot enable the template itself. Run one of these commands yourself:')); ?></p>
-					<code class="thematiq-log-panel__code" id="nldesign-email-occ-enable" tabindex="0" role="region" aria-label="<?php p($l->t('occ command to enable the email template')); ?>"><?php p($_['occEnableCommand']); ?></code>
-					<code class="thematiq-log-panel__code" id="nldesign-email-occ-disable" tabindex="0" role="region" aria-label="<?php p($l->t('occ command to disable the email template')); ?>"><?php p($_['occDisableCommand']); ?></code>
+					<code class="thematiq-code-block" id="nldesign-email-occ-enable" tabindex="0" role="region" aria-label="<?php p($l->t('occ command to enable the email template')); ?>"><?php p($_['occEnableCommand']); ?></code>
+					<code class="thematiq-code-block" id="nldesign-email-occ-disable" tabindex="0" role="region" aria-label="<?php p($l->t('occ command to disable the email template')); ?>"><?php p($_['occDisableCommand']); ?></code>
 				</section>
 			</aside>
 		</div>
@@ -2506,10 +2519,10 @@ if ($_['mockUi'] === true) {
 						<?php else: ?>
 							<p class="thematiq-groups-panel__text"><?php p($l->t('No environment is set, so no page is marked. Set the environment in config.php with:')); ?></p>
 						<?php endif; ?>
-						<code class="thematiq-log-panel__code"><?php p($_['environmentCommand']); ?></code>
+						<code class="thematiq-code-block"><?php p($_['environmentCommand']); ?></code>
 					</div>
 					<p class="thematiq-groups-panel__text"><?php p($l->t('Or directly in config.php, for example from your Helm values or deployment scripts:')); ?></p>
-					<code class="thematiq-log-panel__code thematiq-environment-panel__code">'thematiq.environment' =&gt; 'acceptance',</code>
+					<code class="thematiq-code-block">'thematiq.environment' =&gt; 'acceptance',</code>
 				</section>
 				<section class="thematiq-card thematiq-panel__card thematiq-fonts-panel__card" aria-labelledby="thematiq-environment-looks-title">
 					<div class="thematiq-css-panel__head">
@@ -2539,8 +2552,9 @@ if ($_['mockUi'] === true) {
 								<figcaption><strong><?php p($l->t('Acceptance environment')); ?></strong><span><?php p(str_replace('{prefix}', $l->t('[Acceptance]'), $l->t('Tab: {prefix} Cases - Dossiq'))); ?></span></figcaption>
 							</figure>
 					</div>
+					<!-- A fixed reference of five rows: its headers get no sort or filter (REQ-ASET-104). -->
 					<div class="nldesign-audit-scroll" tabindex="0" role="region" aria-label="<?php p($l->t('What the marker looks like')); ?>">
-						<table data-column-controls class="nldesign-audit-table thematiq-environment-panel__table">
+						<table class="nldesign-audit-table thematiq-environment-panel__table">
 							<thead><tr><th scope="col"><?php p($l->t('Value in config.php')); ?></th><th scope="col"><?php p($l->t('Marker')); ?></th><th scope="col"><?php p($l->t('Tab title starts with')); ?></th></tr></thead>
 							<tbody>
 								<tr><td><code>development</code></td><td><span class="thematiq-environment-panel__pill thematiq-env-marker--development"><?php p($l->t('Development environment')); ?></span></td><td><?php p($l->t('[Development]')); ?></td></tr>
@@ -2621,13 +2635,13 @@ if ($_['mockUi'] === true) {
 			<aside class="thematiq-panel__aside" aria-label="<?php p($l->t('Explanation')); ?>">
 				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-own-tokens-css-title">
 					<h2 id="thematiq-own-tokens-css-title" class="thematiq-panel__card-title"><?php p($l->t('Use in custom CSS')); ?></h2>
-					<code class="thematiq-log-panel__code">.zd-banner { border-top: 4px solid var(--nldesign-org-brand-accent); }</code>
+					<code class="thematiq-code-block">.zd-banner { border-top: 4px solid var(--nldesign-org-brand-accent); }</code>
 					<a href="#css" class="thematiq-bundle-panel__link"><?php p($l->t('To custom CSS')); ?></a>
 				</section>
 				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-own-tokens-apps-title">
 					<h2 id="thematiq-own-tokens-apps-title" class="thematiq-panel__card-title"><?php p($l->t('For apps')); ?></h2>
 					<p class="thematiq-panel__fact-hint"><?php p($l->t('Apps read the list of deprecated tokens through the API and show a notice to their developers.')); ?></p>
-					<code class="thematiq-log-panel__code">/apps/thematiq/api/token-deprecations</code>
+					<code class="thematiq-code-block">/apps/thematiq/api/token-deprecations</code>
 				</section>
 				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-own-tokens-rules-title">
 					<h2 id="thematiq-own-tokens-rules-title" class="thematiq-panel__card-title"><?php p($l->t('Rules for a name')); ?></h2>
@@ -2699,7 +2713,7 @@ if ($_['mockUi'] === true) {
 				</div>
 				<div class="thematiq-admin-dialog__usage">
 					<span><?php p($l->t('How to use it')); ?></span>
-					<code class="nldesign-own-token-usage">background: var(--nldesign-org-…);</code>
+					<code class="thematiq-code-block nldesign-own-token-usage">background: var(--nldesign-org-…);</code>
 				</div>
 				<p class="nldesign-dialog-error thematiq-admin-dialog__error" role="alert"></p>
 			</div>

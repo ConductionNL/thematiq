@@ -296,4 +296,77 @@ class BrandFormServiceTest extends TestCase {
 
 		return $tree;
 	}//end appTreeWith()
+	/**
+	 * A temporary app tree holding the given rules and defaults layer.
+	 *
+	 * @param array<string, mixed> $rules Token => rule.
+	 * @param string $defaults The defaults `:root` body.
+	 *
+	 * @return string The app root.
+	 */
+	private function appWith(array $rules, string $defaults): string {
+		$dir = sys_get_temp_dir() . '/thematiq-brandform-' . uniqid();
+		mkdir($dir . '/scripts/mapping', 0777, true);
+		mkdir($dir . '/css/systems/nldesign', 0777, true);
+		file_put_contents($dir . '/' . BrandFormService::RULES, json_encode(['tokens' => $rules]));
+		file_put_contents($dir . '/' . BrandFormService::DEFAULTS, ":root {\n" . $defaults . "}\n");
+
+		return $dir;
+	}//end appWith()
+
+	/**
+	 * Remove a temporary app tree.
+	 *
+	 * @param string $dir The app root.
+	 *
+	 * @return void
+	 */
+	private function removeApp(string $dir): void {
+		exec('rm -rf ' . escapeshellarg($dir));
+	}//end removeApp()
+
+	/**
+	 * Rules over a value that is not a colour keep it, and a legible rule over it falls back to the default.
+	 *
+	 * @return void
+	 */
+	public function testRulesOverNonColoursKeepTheValueOrFallBack(): void {
+		$dir = $this->appWith(
+			rules: [
+				'--x-keyword' => ['default'],
+				'--x-darkened' => ['darken', '--x-keyword', 0.2],
+				'--x-mixed' => ['mix', 'primary', '--x-missing', 0.5],
+				'--x-legible' => ['legible', '--x-keyword'],
+			],
+			defaults: "\t--x-keyword: inherit;\n\t--x-legible: #123456;\n"
+		);
+
+		try {
+			$result = $this->service->derive(appPath: $dir, palette: new BrandPalette(base: new BrandColours(primary: '#C8102E', background: '#ffffff')));
+		} finally {
+			$this->removeApp(dir: $dir);
+		}
+
+		$this->assertSame(
+			expected: ['--x-keyword' => 'inherit', '--x-darkened' => 'inherit', '--x-mixed' => '#c8102e', '--x-legible' => '#123456'],
+			actual: $result['declarations']
+		);
+	}//end testRulesOverNonColoursKeepTheValueOrFallBack()
+
+	/**
+	 * A rule that resolves to nothing is refused, naming the token.
+	 *
+	 * @return void
+	 */
+	public function testARuleWithoutAValueIsRefused(): void {
+		$dir = $this->appWith(rules: ['--x-empty' => ['from', 'nowhere']], defaults: '');
+
+		try {
+			$this->expectException(exception: InvalidArgumentException::class);
+			$this->expectExceptionMessage(message: 'No value for --x-empty');
+			$this->service->derive(appPath: $dir, palette: new BrandPalette(base: new BrandColours(primary: '#C8102E', background: '#ffffff')));
+		} finally {
+			$this->removeApp(dir: $dir);
+		}
+	}//end testARuleWithoutAValueIsRefused()
 }//end class

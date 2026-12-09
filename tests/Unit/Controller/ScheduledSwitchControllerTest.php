@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Tests\Unit\Controller;
 
 use OCA\Thematiq\Controller\ScheduledSwitchController;
+use OCA\Thematiq\Service\Exception\RestrictedSetNotConfirmedException;
 use OCA\Thematiq\Service\Exception\ScheduledSwitchException;
 use OCA\Thematiq\Service\Exception\ScheduledSwitchNotFoundException;
 use OCA\Thematiq\Service\ScheduledSwitchService;
@@ -164,6 +165,54 @@ class ScheduledSwitchControllerTest extends TestCase {
 		$this->assertSame(expected: 200, actual: $this->controller->cancel(id: 'a1')->getStatus());
 		$this->assertSame(expected: 404, actual: $this->controller->cancel(id: 'nope')->getStatus());
 	}//end testCancelAndUnknownCancel()
+
+	/**
+	 * A cancel the service refuses for another reason answers 400 with that reason.
+	 *
+	 * @return void
+	 */
+	public function testARefusedCancelAnswers400(): void {
+		$this->service->method('cancel')->willThrowException(new ScheduledSwitchException(message: 'The switch already ran.'));
+
+		$response = $this->controller->cancel(id: 'a1');
+
+		$this->assertSame(expected: 400, actual: $response->getStatus());
+		$this->assertSame(expected: ['error' => 'The switch already ran.'], actual: $response->getData());
+	}//end testARefusedCancelAnswers400()
+
+	/**
+	 * A restricted set nobody confirmed answers 403 with the set id, like every other apply path.
+	 *
+	 * @return void
+	 */
+	public function testARestrictedSetAnswers403(): void {
+		$this->service->method('create')->willThrowException(new RestrictedSetNotConfirmedException(tokenSetId: 'licensed'));
+
+		$response = $this->controller->create(tokenSet: 'licensed', startAt: '2027-05-05T00:00:00Z');
+
+		$this->assertSame(expected: 403, actual: $response->getStatus());
+		$this->assertSame(expected: ['error' => RestrictedSetNotConfirmedException::ERROR, 'tokenSet' => 'licensed'], actual: $response->getData());
+	}//end testARestrictedSetAnswers403()
+
+	/**
+	 * Without a signed-in user the plan is recorded with an empty creator.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAUserTheCreatorIsEmpty(): void {
+		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+		$service = $this->createMock(originalClassName: ScheduledSwitchService::class);
+		$service->expects($this->once())->method('create')->with($this->isInstanceOf(SwitchPlan::class), '')->willReturn(['id' => 'b2']);
+		$controller = new ScheduledSwitchController(
+			appName: 'thematiq',
+			request: $this->createMock(originalClassName: IRequest::class),
+			service: $service,
+			userSession: $session
+		);
+
+		$this->assertSame(expected: 201, actual: $controller->create(tokenSet: 'x', startAt: '2027-05-05T00:00:00Z')->getStatus());
+	}//end testWithoutAUserTheCreatorIsEmpty()
 
 	/**
 	 * Scenario "A non-admin cannot plan a switch": every endpoint carries

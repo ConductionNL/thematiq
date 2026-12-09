@@ -146,6 +146,33 @@ class SetupStatusServiceTest extends TestCase {
 	}//end testCompletedAndSkippedAreTheStoredRecords()
 
 	/**
+	 * A stored record that is not JSON still counts, with an empty by and at;
+	 * the answer is cached until forget() is called.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableRecordCountsAndForgetDropsTheCache(): void {
+		$stored = ['setup.completed' => 'not json'];
+		$config = $this->createMock(originalClassName: IConfig::class);
+		$config->method('getAppKeys')->willReturnCallback(fn (): array => array_keys($stored));
+		$config->method('getAppValue')->willReturnCallback(
+			function (string $app, string $key, $default = '') use (&$stored) {
+				return ($stored[$key] ?? $default);
+			}
+		);
+		$config->method('getSystemValue')->willReturnMap([['thematiq.config_source', '', '']]);
+		$service = new SetupStatusService(config: $config);
+
+		$this->assertSame(expected: ['by' => '', 'at' => ''], actual: $service->status()['completed']);
+		$this->assertFalse(condition: $service->isDue());
+
+		$stored = [];
+		$this->assertSame(expected: ['by' => '', 'at' => ''], actual: $service->status()['completed'], message: 'cached');
+		$service->forget();
+		$this->assertFalse(condition: $service->status()['completed']);
+	}//end testAnUnreadableRecordCountsAndForgetDropsTheCache()
+
+	/**
 	 * Each step's done and the stored choices.
 	 *
 	 * @return void

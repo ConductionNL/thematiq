@@ -178,4 +178,32 @@ class LoginGridTest extends TestCase {
 		$this->assertSame(expected: 'start', actual: $grid['formSide']);
 		$this->assertCount(expectedCount: LoginGrid::MAX_WIDGETS, haystack: $grid['widgets']);
 	}//end testFormSideAndWidgetCountAreBounded()
+	/**
+	 * Entries that are not widgets, widgets without a type or props, figures with nothing to show and rows off the grid are dropped.
+	 *
+	 * @return void
+	 */
+	public function testMalformedAndOffGridWidgetsAreDropped(): void {
+		$keep = ['id' => 'keep', 'widgetKey' => 'login-feature', 'props' => ['title' => 'Blijft']];
+		$source = [
+			'grid' => [
+				'widgets' => [
+					'not a widget',
+					['widgetKey' => 42, 'props' => []],
+					['widgetKey' => 'login-feature', 'props' => 'title'],
+					['widgetKey' => 'login-figures', 'props' => ['figures' => []]],
+					['widgetKey' => 'login-feature', 'gridY' => -1, 'props' => ['title' => 'Boven']],
+					['widgetKey' => 'login-feature', 'gridY' => LoginGrid::MAX_ROW + 1, 'props' => ['title' => 'Onder']],
+					['widgetKey' => 'login-feature', 'gridHeight' => 0, 'props' => ['title' => 'Plat']],
+					$keep,
+				],
+			],
+		];
+
+		$grid = LoginGrid::fromSource(source: $source, language: 'nl');
+
+		$this->assertSame(expected: ['keep'], actual: array_column($grid['widgets'], 'id'));
+		$this->assertFalse(condition: LoginGrid::isPlaced(widget: ['gridHeight' => LoginGrid::MAX_ROW + 1]));
+		$this->assertTrue(condition: LoginGrid::isPlaced(widget: ['gridY' => LoginGrid::MAX_ROW, 'gridHeight' => LoginGrid::MAX_ROW]));
+	}//end testMalformedAndOffGridWidgetsAreDropped()
 }//end class

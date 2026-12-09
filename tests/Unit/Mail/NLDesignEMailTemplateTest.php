@@ -100,6 +100,25 @@ class TestableNLDesignEMailTemplate extends NLDesignEMailTemplate {
 }//end class
 
 /**
+ * Test seam: a template whose service lookup appends to the HTML, so the
+ * parent's closing tail is no longer the last thing in the body when the
+ * compliance footer is spliced in.
+ */
+class TailLosingNLDesignEMailTemplate extends TestableNLDesignEMailTemplate {
+
+	/**
+	 * Append a trailer, then answer the stubbed service.
+	 *
+	 * @return EmailThemingService|null The stubbed service.
+	 */
+	protected function getEmailThemingService(): ?EmailThemingService {
+		$this->htmlBody .= '<!--trailer-->';
+
+		return parent::getEmailThemingService();
+	}//end getEmailThemingService()
+}//end class
+
+/**
  * Unit tests for NLDesignEMailTemplate.
  */
 class NLDesignEMailTemplateTest extends TestCase {
@@ -547,4 +566,82 @@ class NLDesignEMailTemplateTest extends TestCase {
 			actual: $actual
 		);
 	}//end testTheBrandedMailGolden()
+	/**
+	 * Without a booted server the real service lookup fails, and the template falls back to the stock header.
+	 *
+	 * @return void
+	 */
+	public function testRealServiceLookupFailureFallsBackToStock(): void {
+		$branded = new NLDesignEMailTemplate($this->themingDefaults, $this->urlGenerator, $this->l10nFactory, 32, 32, 'test', []);
+		$stock = $this->makeStockTemplate();
+		foreach ([$branded, $stock] as $tpl) {
+			$tpl->addHeader();
+		}
+
+		$this->assertSame(expected: $stock->renderHtml(), actual: $branded->renderHtml());
+	}//end testRealServiceLookupFailureFallsBackToStock()
+
+	/**
+	 * A theme lookup that throws falls back to the stock header; a footer lookup that throws adds no compliance block.
+	 *
+	 * @return void
+	 */
+	public function testThrowingServiceFallsBackToStock(): void {
+		$service = $this->createMock(originalClassName: EmailThemingService::class);
+		$service->expects($this->once())->method('getActiveEmailTheme')->willThrowException(new \RuntimeException('theme'));
+		$service->expects($this->once())->method('getFooterConfig')->willThrowException(new \RuntimeException('footer'));
+
+		$branded = $this->makeTemplate(service: $service);
+		$stock = $this->makeStockTemplate();
+		foreach ([$branded, $stock] as $tpl) {
+			$tpl->addHeader();
+			$tpl->addBodyText('Body');
+			$tpl->addFooter();
+		}
+
+		$this->assertSame(expected: $stock->renderHtml(), actual: $branded->renderHtml());
+		$this->assertSame(expected: $stock->renderText(), actual: $branded->renderText());
+	}//end testThrowingServiceFallsBackToStock()
+
+	/**
+	 * A branded header without known logo dimensions carries no size attributes.
+	 *
+	 * @return void
+	 */
+	public function testBrandedHeaderWithoutLogoDimensionsHasNoSizeAttributes(): void {
+		$service = $this->createMock(originalClassName: EmailThemingService::class);
+		$service->method('getActiveEmailTheme')->willReturn(['primaryColor' => '#154273', 'primaryTextColor' => '#ffffff', 'logoUrl' => 'https://cloud.example.com/l.svg']);
+		$template = new TestableNLDesignEMailTemplate($this->themingDefaults, $this->urlGenerator, $this->l10nFactory, null, null, 'test', []);
+		$template->setStubService($service);
+		$template->setEmbedsInHeader(false);
+		$template->addHeader();
+
+		$html = $template->renderHtml();
+
+		$this->assertStringContainsString(needle: 'src="https://cloud.example.com/l.svg"', haystack: $html);
+		$this->assertStringNotContainsString(needle: ' width="', haystack: $html);
+		$this->assertStringContainsString(needle: '#154273', haystack: $html);
+	}//end testBrandedHeaderWithoutLogoDimensionsHasNoSizeAttributes()
+
+	/**
+	 * When the HTML no longer ends with the parent's tail, the compliance block is appended at the end.
+	 *
+	 * @return void
+	 */
+	public function testComplianceIsAppendedWhenTailMissing(): void {
+		$service = $this->createMock(originalClassName: EmailThemingService::class);
+		$service->method('getFooterConfig')->willReturn(['orgName' => 'Gemeente Test', 'accessibilityUrl' => '', 'privacyUrl' => '']);
+		$template = new TailLosingNLDesignEMailTemplate($this->themingDefaults, $this->urlGenerator, $this->l10nFactory, 32, 32, 'test', []);
+		$template->setStubService($service);
+		$template->addFooter();
+
+		$html = $template->renderHtml();
+		$trailer = strpos($html, '<!--trailer-->');
+		$org = strpos($html, 'Gemeente Test');
+
+		$this->assertNotFalse(condition: $trailer);
+		$this->assertNotFalse(condition: $org);
+		$this->assertGreaterThan(expected: $trailer, actual: $org);
+		$this->assertStringEndsNotWith(suffix: '</body></html>', string: $html);
+	}//end testComplianceIsAppendedWhenTailMissing()
 }//end class

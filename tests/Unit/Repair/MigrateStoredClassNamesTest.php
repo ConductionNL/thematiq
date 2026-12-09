@@ -107,6 +107,13 @@ final class MigrateStoredClassNamesTest extends TestCase {
 	private bool $readThrows = false;
 
 	/**
+	 * Whether reading the read-only flag throws.
+	 *
+	 * @var bool
+	 */
+	private bool $readOnlyThrows = false;
+
+	/**
 	 * Reset the fixture between tests.
 	 *
 	 * @return void
@@ -116,6 +123,7 @@ final class MigrateStoredClassNamesTest extends TestCase {
 		$this->readOnly = false;
 		$this->writeThrows = false;
 		$this->readThrows = false;
+		$this->readOnlyThrows = false;
 
 	}//end setUp()
 
@@ -142,6 +150,10 @@ final class MigrateStoredClassNamesTest extends TestCase {
 			->willReturnCallback(
 				function (string $key, bool $default = false): bool {
 					if ($key === 'config_is_read_only') {
+						if ($this->readOnlyThrows === true) {
+							throw new RuntimeException('flag unreadable');
+						}
+
 						return $this->readOnly;
 					}
 
@@ -403,4 +415,20 @@ final class MigrateStoredClassNamesTest extends TestCase {
 
 	}//end testGetNameNamesBothNamespaces()
 
+	/**
+	 * A read-only flag that cannot be read counts as writable: the write itself decides.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableReadOnlyFlagLetsTheWriteDecide(): void {
+		$this->system = [self::KEY => self::OLD_CLASS];
+		$this->readOnlyThrows = true;
+
+		$output = $this->createMock(originalClassName: IOutput::class);
+		$output->expects($this->never())->method('warning');
+
+		$this->step()->run($output);
+
+		$this->assertSame(expected: self::NEW_CLASS, actual: $this->system[self::KEY]);
+	}//end testAnUnreadableReadOnlyFlagLetsTheWriteDecide()
 }//end class

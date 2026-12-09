@@ -41,9 +41,9 @@ on:
     # none of which run on a pull_request event.
     branches:
       - main
-      - development
+      - 'stable*'
   pull_request:
-    branches: [main, beta, development]
+    branches: [main, 'stable*']
   workflow_dispatch:
 
 # Deduplicating a `push` run against the `pull_request` run for the SAME head
@@ -148,7 +148,7 @@ jobs:
     # that executes E2E for the commits being promoted. Without this clause
     # every `development -> beta` PR (#1080) reported E2E as skipped, while a
     # hotfix branch into `beta` (#1102) ran all eight shards.
-    if: (github.event_name != 'pull_request' || github.head_ref != 'development' || github.base_ref == 'beta')
+    if: (github.event_name != 'pull_request')
     # Permission CEILING for the called quality pipeline. GitHub statically
     # validates the called workflow's declared job permissions against this
     # grant, even for jobs that are disabled, so it must cover the maximum
@@ -316,7 +316,7 @@ jobs:
       # (testNoControllerNamesAnotherAppsClass) guards it instead, and
       # tests/Unit/Controller/HealthControllerTest.php asserts the degraded
       # 200 the probe answers with when the engine is absent.
-      additional-apps: '[{"repo":"ConductionNL/openregister","app":"openregister","ref":"development"}]'
+      additional-apps: '[{"repo":"ConductionNL/openregister","app":"openregister","ref":"main"}]'
 
       # ── Integration tests ────────────────────────────────────────────────
       # `enable-newman` defaults to FALSE and this caller never set it, so
@@ -503,7 +503,7 @@ jobs:
   # Unlike the shared job these jobs do not skip on a docs-only diff: they
   # always run, which is the direction the path filter fails safe towards.
   phpunit-shard:
-    if: (github.event_name != 'pull_request' || github.head_ref != 'development' || github.base_ref == 'beta')
+    if: (github.event_name != 'pull_request')
     runs-on: ubuntu-latest
     name: "PHPUnit (PHP ${{ matrix.php-version }}, NC ${{ matrix.nextcloud-ref }}, shard ${{ matrix.shard }})"
     timeout-minutes: 45
@@ -526,8 +526,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php-version: ${{ (github.event_name == 'pull_request' && github.base_ref == 'development') && fromJSON('["8.3"]') || fromJSON('["8.3", "8.4"]') }}
-        nextcloud-ref: ${{ (github.event_name == 'pull_request' && github.base_ref == 'development') && fromJSON('["stable35"]') || fromJSON('["stable35", "stable32", "stable33", "stable34"]') }}
+        php-version: ${{ (github.event_name == 'pull_request' && github.base_ref == 'main') && fromJSON('["8.3"]') || fromJSON('["8.3", "8.4"]') }}
+        nextcloud-ref: ${{ (github.event_name == 'pull_request' && github.base_ref == 'main') && fromJSON('["stable35"]') || fromJSON('["stable35", "stable32", "stable33", "stable34"]') }}
         # Keep this list 1..PHPUNIT_SHARDS.
         shard: [1, 2, 3, 4, 5, 6]
     env:
@@ -569,7 +569,7 @@ jobs:
       - name: Checkout OpenRegister
         run: |
           set -euo pipefail
-          git clone --depth 1 --branch development https://github.com/ConductionNL/openregister.git server/apps/openregister
+          git clone --depth 1 --branch main https://github.com/ConductionNL/openregister.git server/apps/openregister
           for attempt in 1 2 3; do
             mode="--prefer-dist"
             [ "$attempt" -eq 3 ] && mode="--prefer-source"
@@ -638,7 +638,7 @@ jobs:
           set -euo pipefail
           cd server/apps/thematiq
           case "$PR_HEAD_REF" in
-            development|beta|release/beta-to-main-*)
+            release/beta-to-main-*)
               echo "::notice::Release promotion ($PR_HEAD_REF -> $BASE_REF): the merge-base ratchet does not run; the committed .coverage-baseline floor is enforced instead."
               exit 0
               ;;
@@ -684,7 +684,7 @@ jobs:
   # with the merge base checked out for the same reason.
   phpunit-coverage:
     needs: phpunit-shard
-    if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.head_ref != 'development' || github.base_ref == 'beta') }}
+    if: ${{ !cancelled() && (github.event_name != 'pull_request') }}
     runs-on: ubuntu-latest
     name: "PHPUnit coverage"
     timeout-minutes: 15
@@ -752,7 +752,7 @@ jobs:
             exit 0
           fi
           case "${PR_HEAD_REF:-}" in
-            development|beta|release/beta-to-main-*)
+            release/beta-to-main-*)
               php scripts/coverage-guard.php coverage/clover.xml
               exit 0
               ;;
@@ -781,7 +781,7 @@ jobs:
   # rule can require "PHPUnit" instead of every shard by name.
   phpunit:
     needs: [phpunit-shard, phpunit-coverage]
-    if: ${{ always() && (github.event_name != 'pull_request' || github.head_ref != 'development' || github.base_ref == 'beta') }}
+    if: ${{ always() && (github.event_name != 'pull_request') }}
     runs-on: ubuntu-latest
     name: "PHPUnit"
     permissions: {}

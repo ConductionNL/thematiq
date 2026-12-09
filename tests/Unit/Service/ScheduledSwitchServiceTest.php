@@ -838,6 +838,22 @@ class ScheduledSwitchServiceTest extends TestCase {
 	}//end testCancellingARunningCampaignSwitchesBackAtOnce()
 
 	/**
+	 * Cancelling one of two planned switches removes only that one.
+	 *
+	 * @return void
+	 */
+	public function testCancellingTheSecondOfTwoPlansKeepsTheFirst(): void {
+		$first = $this->planKingsDay();
+		$second = $this->service->create(plan: new SwitchPlan(tokenSet: 'koningsdag-oranje', window: new SwitchWindow(startAt: '2027-05-04T18:00:00+02:00', endAt: '2027-05-06T08:00:00+02:00')), createdBy: 'admin');
+
+		$this->service->cancel(id: $second['id']);
+
+		$left = $this->service->list();
+		$this->assertCount(expectedCount: 1, haystack: $left);
+		$this->assertSame(expected: $first['id'], actual: array_values($left)[0]['id']);
+	}//end testCancellingTheSecondOfTwoPlansKeepsTheFirst()
+
+	/**
 	 * Cancelling an id that is not planned says so.
 	 *
 	 * @return void
