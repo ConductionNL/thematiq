@@ -77,7 +77,9 @@ class ScriptSeamsEmitTest extends TestCase {
 			 *
 			 * @param IFactory $factory The language factory.
 			 */
-			public function __construct(private readonly IFactory $factory) {
+			public function __construct(
+				private readonly IFactory $factory,
+			) {
 			}
 
 			/**
