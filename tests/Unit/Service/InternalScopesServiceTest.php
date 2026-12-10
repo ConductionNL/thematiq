@@ -19,6 +19,7 @@ use OCA\Thematiq\Service\RuntimeFile\RuntimeFileLocator;
 use OCA\Thematiq\Service\TokenRegistry;
 use OCA\Thematiq\Service\TokenSetWear;
 use OCP\App\IAppManager;
+use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\ITempManager;
 use OCP\IURLGenerator;
@@ -325,5 +326,34 @@ class InternalScopesServiceTest extends TestCase {
 	public function testTheRegistryStampIsStable(): void {
 		$this->assertMatchesRegularExpression(pattern: '/^\d+:\d+$/', string: TokenRegistry::internalTokensStamp());
 		$this->assertSame(expected: TokenRegistry::internalTokensStamp(), actual: TokenRegistry::internalTokensStamp());
+	}
+
+	/**
+	 * A cached build is answered as it is, without parsing a stylesheet.
+	 *
+	 * @return void
+	 */
+	public function testACachedBuildIsAnsweredWithoutParsing(): void {
+		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache->expects($this->once())->method('get')->willReturn('/* the cached rules */');
+		$cache->expects($this->never())->method('set');
+		$factory = $this->createMock(originalClassName: ICacheFactory::class);
+		$factory->method('createLocal')->willReturn($cache);
+		$parser = $this->getMockBuilder(className: CssParserService::class)->onlyMethods(methods: ['parseRootBlock'])->getMock();
+		$parser->expects($this->never())->method('parseRootBlock');
+		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager->method('getAppPath')->willReturn($this->dir . '/app');
+		$locator = new RuntimeFileLocator(
+			appManager: $appManager,
+			store: $this->store,
+			urlGenerator: $this->createMock(originalClassName: IURLGenerator::class),
+			tempManager: $this->createMock(originalClassName: ITempManager::class)
+		);
+		$service = new InternalScopesService(files: $locator, parser: $parser, cacheFactory: $factory);
+
+		$this->assertSame(
+			expected: '/* the cached rules */',
+			actual: $service->forSet(tokenSet: 'custom-test', wear: new TokenSetWear(designSystemId: 'nldesign', withDark: true))
+		);
 	}
 }

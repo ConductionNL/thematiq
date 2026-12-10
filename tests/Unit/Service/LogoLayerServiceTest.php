@@ -214,4 +214,19 @@ final class LogoLayerServiceTest extends TestCase {
 		// A brand logo still wins.
 		$this->assertSame(expected: [], actual: $this->service(files: $pair, theming: ['dark_logo_mode' => 'custom', 'dark_logo_asset' => $asset])->darkLayers(tokenSet: 'a', brandLogo: true));
 	}//end testTheDarkLogoFollowsTheChoice()
+
+	/**
+	 * `same` needs the light logo's url: a set whose light logo has none gets no dark layer.
+	 *
+	 * @return void
+	 */
+	public function testTheSameChoiceWithoutALightLogoUrlHasNoLayer(): void {
+		$pair = ['img/logos/a.svg', 'img/logos/a-dark.png'];
+		foreach (['', null] as $url) {
+			$this->assertNull(
+				actual: $this->service(files: $pair, theming: ['dark_logo_mode' => 'same'], urls: ['img/logos/a.svg' => $url])->darkLayer(tokenSet: 'a'),
+				message: var_export($url, true)
+			);
+		}
+	}//end testTheSameChoiceWithoutALightLogoUrlHasNoLayer()
 }//end class

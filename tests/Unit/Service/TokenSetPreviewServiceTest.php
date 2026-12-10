@@ -486,4 +486,38 @@ class TokenSetPreviewServiceTest extends TestCase {
 			actual: substr(hash('sha256', (string)json_encode($out)), 0, 16) . ' ' . count($out['amsterdam'])
 		);
 	}//end testTheShippedSetsResolvedColoursGolden()
+
+	/**
+	 * A defaults or overrides stylesheet the process cannot read counts as an empty one.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableStylesheetsReadAsEmpty(): void {
+		$this->writeCss('css/systems/nldesign/defaults.css', ":root {\n\t--nldesign-color-text: #111111;\n}\n");
+		$this->writeCss('css/systems/nldesign/overrides.css', ":root {\n\t--color-main-text: var(--nldesign-color-text);\n}\n");
+		$this->assertNotSame(expected: [], actual: $this->build()->getTokenSources(), message: 'control: readable overrides map');
+		$this->assertNotSame(expected: [], actual: $this->build()->getResolvedTokens(tokenSetId: 'none'), message: 'control: readable defaults');
+
+		$defaults = $this->appPath . '/css/systems/nldesign/defaults.css';
+		$overrides = $this->appPath . '/css/systems/nldesign/overrides.css';
+		chmod($defaults, 0000);
+		chmod($overrides, 0000);
+		if (is_readable($defaults) === true) {
+			chmod($defaults, 0644);
+			chmod($overrides, 0644);
+			$this->markTestSkipped(message: 'Running as a user that can read a 0000 file (root); unreadability cannot be produced.');
+		}
+
+		try {
+			// file_get_contents() warns before it returns false; the false return is what is under test.
+			$sources = @$this->build()->getTokenSources();
+			$tokens = @$this->build()->getResolvedTokens(tokenSetId: 'none');
+		} finally {
+			chmod($defaults, 0644);
+			chmod($overrides, 0644);
+		}
+
+		$this->assertSame(expected: [], actual: $sources);
+		$this->assertSame(expected: [], actual: $tokens);
+	}//end testUnreadableStylesheetsReadAsEmpty()
 }//end class

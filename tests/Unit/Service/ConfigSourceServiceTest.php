@@ -477,4 +477,34 @@ class ConfigSourceServiceTest extends TestCase {
 		$status = $this->service()->getStatus();
 		$this->assertSame(expected: [null, null, gmdate('c', 1790000000), false], actual: [$status['revision'], $status['lastError'], $status['appliedAt'], $status['drift']]);
 	}//end testARevisionlessApplyAndAFreshStatus()
+
+	/**
+	 * Drift follows an uploaded font's name, role and size, never its bytes or the order of the manifest.
+	 *
+	 * @return void
+	 */
+	public function testDriftFollowsTheFontManifestByNameRoleAndSize(): void {
+		$this->running['customFonts'] = [
+			'manifest' => [
+				'b-font' => ['name' => 'Body Sans', 'role' => 'body', 'size' => 2048, 'uploadedAt' => 1],
+				'a-font' => ['name' => 'Heading Serif', 'role' => 'heading', 'size' => 1024, 'uploadedAt' => 1],
+			],
+			'files' => ['a-font' => 'AAAA'],
+		];
+		$this->service()->applyIfChanged();
+		$this->assertFalse(condition: $this->service()->getStatus()['drift']);
+
+		// Another upload time, other bytes and another order: the same fonts.
+		$this->running['customFonts'] = [
+			'manifest' => [
+				'a-font' => ['name' => 'Heading Serif', 'role' => 'heading', 'size' => 1024, 'uploadedAt' => 2],
+				'b-font' => ['name' => 'Body Sans', 'role' => 'body', 'size' => 2048, 'uploadedAt' => 2],
+			],
+			'files' => ['a-font' => 'BBBB'],
+		];
+		$this->assertFalse(condition: $this->service()->getStatus()['drift']);
+
+		$this->running['customFonts']['manifest']['a-font']['role'] = 'body';
+		$this->assertTrue(condition: $this->service()->getStatus()['drift']);
+	}//end testDriftFollowsTheFontManifestByNameRoleAndSize()
 }//end class
