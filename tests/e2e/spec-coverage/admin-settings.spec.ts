@@ -348,8 +348,14 @@ test.describe('admin-settings', () => {
 	test(
 		// @e2e openspec/specs/admin-settings/spec.md#nl-design-system-info-link-rendered
 		'NL Design System info link rendered',
-		async () => {
-			const link = page.locator('a[href="https://nldesignsystem.nl/"]')
+		async ({ page }) => {
+			// The link is the token editor card's last line (#2557), so it is
+			// on the Components and tokens panel, drawn once the editor renders.
+			await page.goto(THEMING_URL + '#components')
+			await page.waitForLoadState('domcontentloaded')
+			const link = page.locator(
+				'#nldesign-token-editor a[href="https://nldesignsystem.nl/"]',
+			)
 			await expect(link).toBeVisible()
 			await expect(link).toHaveAttribute('target', '_blank')
 			await expect(link).toHaveAttribute('rel', /noopener/)

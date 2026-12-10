@@ -13,6 +13,9 @@
  */
 import { test, expect, type Page, type Locator } from '@playwright/test'
 
+import { DARK_PROBE_SET } from './_dark-probe-set'
+import { activateTokenSet } from './_token-css'
+
 const THEMING_URL = '/settings/admin/theming'
 
 /**
@@ -317,33 +320,45 @@ test.describe('the panels of the admin Theming page', () => {
 				+ ' #'
 				+ entry.hash
 				+ ' opens from the overview and goes back',
-			async ({ page }) => {
-				await openOverview(page, entry.from)
-				if (entry.opener !== undefined) {
-					await page.locator(entry.opener).first().click()
-				}
-				await page.locator(entry.trigger).first().click()
-				await expect(page).toHaveURL(new RegExp('#' + entry.url + '$'))
-				const section = panel(page, entry.hash)
-				await expect(section).toBeVisible()
-				await expect(
-					page.locator(
-						'#thematiq-page-header .thematiq-page-header__title',
-					),
-				).toHaveText(entry.title)
-				await expect(section.locator('h2').first()).toBeVisible()
+			async ({ page, browser }) => {
+				// The stock set has no dark values: its panel says so instead of
+				// drawing an empty table (#2589). The rows and their filter are
+				// worked on a set with a generated dark variant.
+				const restore = entry.hash === 'dark'
+					? await activateTokenSet(browser, DARK_PROBE_SET)
+					: null
+				try {
+					await openOverview(page, entry.from)
+					if (entry.opener !== undefined) {
+						await page.locator(entry.opener).first().click()
+					}
+					await page.locator(entry.trigger).first().click()
+					await expect(page).toHaveURL(new RegExp('#' + entry.url + '$'))
+					const section = panel(page, entry.hash)
+					await expect(section).toBeVisible()
+					await expect(
+						page.locator(
+							'#thematiq-page-header .thematiq-page-header__title',
+						),
+					).toHaveText(entry.title)
+					await expect(section.locator('h2').first()).toBeVisible()
 
-				const action = ACTIONS[entry.hash]
-				if (action !== undefined) {
-					await action(page, section)
-				}
+					const action = ACTIONS[entry.hash]
+					if (action !== undefined) {
+						await action(page, section)
+					}
 
-				// Back lands on the tab the panel was opened from.
-				await page.goBack()
-				await expect(section).toBeHidden()
-				await expect(
-					page.locator(entry.opener ?? entry.trigger).first(),
-				).toBeVisible()
+					// Back lands on the tab the panel was opened from.
+					await page.goBack()
+					await expect(section).toBeHidden()
+					await expect(
+						page.locator(entry.opener ?? entry.trigger).first(),
+					).toBeVisible()
+				} finally {
+					if (restore !== null) {
+						await restore()
+					}
+				}
 			},
 		)
 	}
