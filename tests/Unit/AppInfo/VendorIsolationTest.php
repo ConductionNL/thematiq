@@ -100,6 +100,23 @@ class VendorIsolationTest extends TestCase {
 	}//end testLoaderMapsOnlyTheAppPrefix()
 
 	/**
+	 * Registering is refused for a lib/ that is not there, and done once per lib/ however often it is asked.
+	 *
+	 * @return void
+	 */
+	public function testRegisteringIsOncePerLibDirectory(): void {
+		$this->assertFalse(condition: (new OwnClassAutoloader(libDir: sys_get_temp_dir() . '/thematiq-no-lib-' . uniqid()))->register());
+
+		$libDir = dirname(__DIR__, 3) . '/lib/';
+		$this->assertTrue(condition: (new OwnClassAutoloader(libDir: $libDir))->register());
+		$count = count(spl_autoload_functions());
+
+		$this->assertTrue(condition: (new OwnClassAutoloader(libDir: $libDir))->register());
+		$this->assertTrue(condition: (new OwnClassAutoloader(libDir: rtrim($libDir, '/')))->register());
+		$this->assertCount(expectedCount: $count, haystack: spl_autoload_functions());
+	}//end testRegisteringIsOncePerLibDirectory()
+
+	/**
 	 * The PHP source with every comment token removed.
 	 *
 	 * @param string $source PHP source code.

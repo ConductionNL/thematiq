@@ -155,6 +155,20 @@ class ConfigBundleControllerTest extends TestCase {
 	}//end testExportReturnsAttachmentWithBundleBody()
 
 	/**
+	 * A bundle json_encode() cannot encode (invalid UTF-8) downloads as an empty JSON object.
+	 *
+	 * @return void
+	 */
+	public function testExportOfAnUnencodableBundleDownloadsAnEmptyObject(): void {
+		$this->service->method('export')->willReturn(['format' => "\xB1\x31"]);
+
+		$response = $this->controller->export();
+
+		$this->assertSame(expected: '{}', actual: $response->render());
+		$this->assertSame(expected: 'application/json', actual: $this->rawHeaders(response: $response)['Content-Type']);
+	}//end testExportOfAnUnencodableBundleDownloadsAnEmptyObject()
+
+	/**
 	 * No uploaded file is a 400.
 	 *
 	 * @return void
@@ -227,6 +241,33 @@ class ConfigBundleControllerTest extends TestCase {
 
 		$this->assertSame(expected: 400, actual: $response->getStatus());
 	}//end testImportInvalidJsonReturns400()
+
+	/**
+	 * An upload whose temp file cannot be read is a 400, never reaching the service.
+	 *
+	 * @return void
+	 */
+	public function testImportUnreadableUploadReturns400(): void {
+		$this->request->method('getUploadedFile')->willReturn(
+			[
+				'tmp_name' => sys_get_temp_dir() . '/thematiq-missing-upload-' . uniqid(),
+				'name' => 'bundle.json',
+				'size' => 2,
+			]
+		);
+
+		$this->service->expects($this->never())->method('import');
+
+		set_error_handler(static fn (): bool => true);
+		try {
+			$response = $this->controller->import();
+		} finally {
+			restore_error_handler();
+		}
+
+		$this->assertSame(expected: 400, actual: $response->getStatus());
+		$this->assertSame(expected: ['error' => 'Could not read the uploaded file'], actual: $response->getData());
+	}//end testImportUnreadableUploadReturns400()
 
 	/**
 	 * A hard validation failure from the service is a 400 with the full

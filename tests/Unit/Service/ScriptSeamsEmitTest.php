@@ -22,7 +22,10 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Tests\Unit\Service;
 
+use OCA\Thematiq\Listener\SetupWizardListener;
+use OCA\Thematiq\Listener\WorkspaceIconListener;
 use OCA\Thematiq\Service\AppMenuService;
+use OCA\Thematiq\Service\EnvironmentMarkerService;
 use OCA\Thematiq\Service\HeaderUserService;
 use OCA\Thematiq\Service\LoginCopyService;
 use OCP\L10N\IFactory;
@@ -43,6 +46,9 @@ use ReflectionProperty;
 #[CoversClass(HeaderUserService::class)]
 #[CoversClass(AppMenuService::class)]
 #[CoversClass(LoginCopyService::class)]
+#[CoversClass(SetupWizardListener::class)]
+#[CoversClass(EnvironmentMarkerService::class)]
+#[CoversClass(WorkspaceIconListener::class)]
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
 class ScriptSeamsEmitTest extends TestCase {
@@ -90,6 +96,7 @@ class ScriptSeamsEmitTest extends TestCase {
 		};
 
 		\OC_Util::$styles = [];
+		\OC_Util::$headers = [];
 		(new ReflectionProperty(Util::class, 'scripts'))->setValue(null, []);
 	}//end setUp()
 
@@ -173,4 +180,48 @@ class ScriptSeamsEmitTest extends TestCase {
 			actual: $this->scripts()
 		);
 	}//end testTheLoginLoadsItsScriptAndGrid()
+
+	/**
+	 * The setup wizard loader is one script, after the app's translations.
+	 *
+	 * @return void
+	 */
+	public function testTheSetupWizardAddsItsLoader(): void {
+		$this->call(class: SetupWizardListener::class, method: 'addLoader');
+
+		$this->assertSame(expected: ['thematiq' => ['thematiq/l10n/nl', 'thematiq/js/setup-wizard-loader']], actual: $this->scripts());
+	}//end testTheSetupWizardAddsItsLoader()
+
+	/**
+	 * The environment marker loads its script and its stylesheet.
+	 *
+	 * @return void
+	 */
+	public function testTheEnvironmentMarkerLoadsItsScriptAndStyle(): void {
+		$this->call(class: EnvironmentMarkerService::class, method: 'emitAssets');
+
+		$this->assertSame(expected: ['thematiq' => ['thematiq/l10n/nl', 'thematiq/js/environment-marker']], actual: $this->scripts());
+		$this->assertSame(expected: [['thematiq', 'environment-marker', false]], actual: \OC_Util::$styles);
+	}//end testTheEnvironmentMarkerLoadsItsScriptAndStyle()
+
+	/**
+	 * The workspace icon seam hands its element to the page head unchanged.
+	 *
+	 * @return void
+	 */
+	public function testTheWorkspaceIconSeamAddsAHeader(): void {
+		$reflection = new ReflectionClass(WorkspaceIconListener::class);
+		$reflection->getMethod('emit')->invoke(
+			$reflection->newInstanceWithoutConstructor(),
+			'link',
+			['rel' => 'apple-touch-icon', 'href' => '/touch.png'],
+			''
+		);
+
+		$this->assertSame(
+			expected: [['tag' => 'link', 'attributes' => ['rel' => 'apple-touch-icon', 'href' => '/touch.png'], 'text' => '']],
+			actual: \OC_Util::$headers
+		);
+		$this->assertSame(expected: [], actual: $this->scripts());
+	}//end testTheWorkspaceIconSeamAddsAHeader()
 }//end class

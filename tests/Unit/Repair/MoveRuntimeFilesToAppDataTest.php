@@ -131,6 +131,28 @@ class MoveRuntimeFilesToAppDataTest extends TestCase {
 		$this->assertFileExists(filename: $this->appDir . '/css/tokens/custom-new.css');
 		$this->assertFileExists(filename: $this->appDir . '/css/tokens/custom-old.css');
 	}//end testAFailingStoreKeepsTheFileAndLogsIt()
+
+	/**
+	 * An app path glob() refuses (a pattern past the path length limit) yields no candidates and moves nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnAppPathGlobRefusesMovesNothing(): void {
+		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager->method('getAppPath')->willReturn('/' . str_repeat('a', 5000) . '/');
+		$store = $this->createMock(originalClassName: RuntimeFileStore::class);
+		$store->expects($this->never())->method('write');
+		$output = $this->createMock(originalClassName: IOutput::class);
+		$output->expects($this->once())->method('info')
+			->with('thematiq: moved 0 runtime file(s) from the app directory into app data.');
+
+		set_error_handler(static fn (): bool => true);
+		try {
+			(new MoveRuntimeFilesToAppData(appManager: $appManager, store: $store, logger: $this->createMock(originalClassName: LoggerInterface::class)))->run($output);
+		} finally {
+			restore_error_handler();
+		}
+	}//end testAnAppPathGlobRefusesMovesNothing()
 	/**
 	 * The step names itself in the upgrade output.
 	 *
