@@ -61,6 +61,11 @@ body {
 	--color-warning: var(--nldesign-color-warning) !important;
 	--color-success: var(--nldesign-color-success) !important;
 	--color-info: var(--nldesign-color-info) !important;
+	/* The solid fills Nextcloud 32+ draws status marks with, such as a done step's dot. */
+	--color-element-error: var(--nldesign-color-error) !important;
+	--color-element-warning: var(--nldesign-color-warning) !important;
+	--color-element-success: var(--nldesign-color-success) !important;
+	--color-element-info: var(--nldesign-color-info) !important;
 
 	/* Borders — heavy and always visible. */
 	--color-border: var(--nldesign-color-border) !important;
