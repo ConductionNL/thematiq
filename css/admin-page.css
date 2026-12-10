@@ -18,6 +18,43 @@
 	color: var(--color-main-text);
 }
 
+/* Nextcloud's navigation toggle stays in that corner while the page scrolls.
+ * This band, the toggle's height plus 8px above and below, keeps the strip clear, so rows scroll behind it.
+ * Its margins cancel the top padding of `.settings-content`, computed as Nextcloud 34 and 35's
+ * SettingsContentWrapper.vue computes it, so the header keeps its place. Nextcloud 32 and 33 render no
+ * `.settings-content` and get no band; check this selector when Nextcloud's settings shell changes.
+ *
+ * The band takes the colour the content area shows: `--color-main-background` as resolved on the content
+ * area (component-scopes.css hands its children the global value back), or `--thematiq-page-surface`
+ * when a design system paints the area with something else. */
+#app-content-vue:has(> .settings-content > #thematiq-page-header) {
+	--thematiq-toggle-band-color: var(
+		--thematiq-page-surface,
+		var(--color-main-background)
+	);
+}
+
+#app-content-vue > .settings-content:has(> #thematiq-page-header)::before {
+	--thematiq-toggle-band: calc(
+		var(--default-clickable-area, 34px) + 4 * var(--default-grid-baseline, 4px)
+	);
+	--thematiq-settings-padding: calc(
+		2 * var(--app-navigation-padding, 8px) +
+			var(--default-clickable-area, 34px) - 7 *
+			var(--default-grid-baseline, 4px)
+	);
+
+	content: '';
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	display: block;
+	height: var(--thematiq-toggle-band);
+	margin: calc(-1 * var(--thematiq-settings-padding)) 0
+		calc(var(--thematiq-settings-padding) - var(--thematiq-toggle-band));
+	background: var(--thematiq-toggle-band-color, var(--color-main-background));
+}
+
 .thematiq-page-header__row {
 	display: flex;
 	flex-wrap: wrap;

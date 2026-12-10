@@ -709,6 +709,12 @@ body > #content-vue,
 #app-content,
 .app-content,
 #app-content-vue {
+	/* What the card shows, for the parts drawn over it (css/admin-page.css). */
+	--thematiq-page-surface: var(
+		--lasuite--contextuals--background--surface--primary,
+		var(--lasuite-color-gray-000)
+	);
+
 	background: var(
 		--lasuite--contextuals--background--surface--primary,
 		var(--lasuite-color-gray-000)
