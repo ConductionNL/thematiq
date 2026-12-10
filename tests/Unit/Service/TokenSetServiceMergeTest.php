@@ -358,4 +358,18 @@ class TokenSetServiceMergeTest extends TestCase {
 		$this->assertSame(expected: 'Beta Named', actual: $byId['beta']['name']);
 		$this->assertNotContains(needle: 'No Id At All', haystack: array_column($byId, 'name'));
 	}//end testShippedManifestIsIndexedByIdAndSkipsEntriesWithoutOne()
+
+	/**
+	 * An id with a slash or `..` is never a set, even when a file of that name would exist.
+	 *
+	 * @return void
+	 */
+	public function testAnIdThatLeavesTheTokensDirectoryIsNoSet(): void {
+		$this->writeTokenFile(id: 'gemeente-test');
+		$this->assertTrue(condition: $this->service->isValidTokenSet(tokenSetId: 'gemeente-test'), message: 'control');
+
+		$this->assertFalse(condition: $this->service->isValidTokenSet(tokenSetId: '../tokens/gemeente-test'));
+		$this->assertFalse(condition: $this->service->isValidTokenSet(tokenSetId: 'sub/gemeente-test'));
+		$this->assertFalse(condition: $this->service->isValidTokenSet(tokenSetId: '..gemeente-test'));
+	}//end testAnIdThatLeavesTheTokensDirectoryIsNoSet()
 }//end class
