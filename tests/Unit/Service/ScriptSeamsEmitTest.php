@@ -55,7 +55,7 @@ class ScriptSeamsEmitTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		if (class_exists('OC', false) === true) {
-			$this->markTestSkipped('A server is booted; its own Util is not ours to inspect.');
+			$this->markTestSkipped(message: 'A server is booted; its own Util is not ours to inspect.');
 		}
 
 		if (class_exists('OC_Util', false) === false) {
@@ -67,7 +67,10 @@ class ScriptSeamsEmitTest extends TestCase {
 		// phpcs:ignore Squiz.PHP.Eval.Discouraged -- a global class has to be declared at run time, in this process only.
 		eval('class OC { public static $server; }');
 		// phpcs:ignore Squiz.PHP.Eval.Discouraged -- the server's dependency record, which Util only constructs.
-		eval('namespace OC; class AppScriptDependency { public function __construct(string $app, array $deps) {} public function addDep(string $dep): void {} }');
+		eval(
+			'namespace OC; class AppScriptDependency { '
+			. 'public function __construct(string $app, array $deps) {} public function addDep(string $dep): void {} }'
+		);
 		\OC::$server = new class($factory) {
 			/**
 			 * Constructor.

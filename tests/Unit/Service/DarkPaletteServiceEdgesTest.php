@@ -96,7 +96,7 @@ class DarkPaletteServiceEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnRgbCompanionNeedsAParsableColour(): void {
-		$this->assertNull($this->step(method: 'rgbCompanion', args: ['--x-rgb', ['--x' => 'var(--elsewhere)']]));
+		$this->assertNull(actual: $this->step(method: 'rgbCompanion', args: ['--x-rgb', ['--x' => 'var(--elsewhere)']]));
 		$this->assertSame(expected: '18, 52, 86', actual: $this->step(method: 'rgbCompanion', args: ['--x-rgb', ['--x' => '#123456']]));
 	}//end testAnRgbCompanionNeedsAParsableColour()
 
