@@ -16,6 +16,7 @@ use OCA\Thematiq\Service\CssParserService;
 use OCA\Thematiq\Service\CustomOverridesService;
 use OCA\Thematiq\Service\DarkPaletteService;
 use OCA\Thematiq\Service\DesignSystemService;
+use OCA\Thematiq\Service\OverridesCssBuilder;
 use OCA\Thematiq\Service\OverridesSetContext;
 use OCA\Thematiq\Service\OverridesStorage;
 use OCA\Thematiq\Service\RuntimeFile\DirectoryRuntimeFileStore;
@@ -323,4 +324,22 @@ class CustomOverridesServicePerSetTest extends TestCase {
 
 		self::assertSame(expected: [], actual: $service->derivedDark());
 	}//end testWithoutTheSetLookupOnlyOverridesGetADarkValue()
+
+	/**
+	 * The download of a set without an overrides file is an empty `:root` under the header; with one, the file.
+	 *
+	 * @return void
+	 */
+	public function testTheRawContentOfASetWithoutAFileIsAnEmptyRoot(): void {
+		$this->assertSame(
+			expected: OverridesCssBuilder::CSS_HEADER . PHP_EOL . ':root {}' . PHP_EOL,
+			actual: $this->service->getRawContent(tokenSet: 'nextcloud')
+		);
+
+		$this->service->write(tokens: ['--color-primary' => '#112233'], tokenSet: 'nextcloud');
+		$this->assertSame(
+			expected: file_get_contents($this->appDir . '/css/custom-overrides-nextcloud.css'),
+			actual: $this->service->getRawContent(tokenSet: 'nextcloud')
+		);
+	}//end testTheRawContentOfASetWithoutAFileIsAnEmptyRoot()
 }//end class

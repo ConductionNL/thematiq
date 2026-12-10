@@ -233,4 +233,33 @@ class TokenSetVocabularyAuditServiceTest extends TestCase {
 			@unlink($this->appDir . '/token-sets.json');
 		}
 	}//end testAuditAllIgnoresAnUnusableManifest()
+
+	/**
+	 * A stylesheet the process cannot read declares no vocabulary.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableStylesheetDeclaresNothing(): void {
+		$theme = $this->appDir . '/css/systems/nldesign/theme.css';
+		$this->assertNotSame(
+			expected: [],
+			actual: (new TokenSetVocabularyAuditService(parser: new CssParserService()))->declaredVocabulary(appPath: $this->appDir),
+			message: 'control: the readable stylesheet declares the vocabulary'
+		);
+
+		chmod($theme, 0000);
+		if (is_readable($theme) === true) {
+			chmod($theme, 0644);
+			$this->markTestSkipped(message: 'Running as a user that can read a 0000 file (root); unreadability cannot be produced.');
+		}
+
+		try {
+			// file_get_contents() warns before it returns false; the false return is what is under test.
+			$vocabulary = @(new TokenSetVocabularyAuditService(parser: new CssParserService()))->declaredVocabulary(appPath: $this->appDir);
+		} finally {
+			chmod($theme, 0644);
+		}
+
+		$this->assertSame(expected: [], actual: $vocabulary);
+	}//end testAnUnreadableStylesheetDeclaresNothing()
 }//end class

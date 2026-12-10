@@ -237,4 +237,20 @@ final class DesignTokensWriterTest extends TestCase {
 			message: 'a removed record is history, not a notice'
 		);
 	}//end testDeprecatedTokenCarriesNotice()
+
+	/**
+	 * A deprecation with no replacement, removal date or message is flagged with `true`.
+	 *
+	 * @return void
+	 */
+	public function testADeprecationWithoutWordsIsFlaggedTrue(): void {
+		$doc = $this->write(
+			declarations: ['--nldesign-color-primary-light' => '#e6ecf3'],
+			deprecations: ['--nldesign-color-primary-light' => ['severity' => 'warning', 'replacement' => '', 'state' => 'active']]
+		);
+		$token = $doc['nldesign']['color']['primary-light'];
+
+		$this->assertTrue(condition: $token['$deprecated']);
+		$this->assertSame(expected: ['severity' => 'warning'], actual: $token['$extensions']['nl.conduction.thematiq']['deprecation']);
+	}//end testADeprecationWithoutWordsIsFlaggedTrue()
 }//end class

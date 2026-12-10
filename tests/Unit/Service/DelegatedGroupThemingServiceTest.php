@@ -201,7 +201,11 @@ class DelegatedGroupThemingServiceTest extends TestCase {
 	private function service(): DelegatedGroupThemingService {
 		$userManager = $this->createMock(originalClassName: IUserManager::class);
 		$userManager->method('get')->willReturnCallback(
-			function (string $uid): IUser {
+			function (string $uid): ?IUser {
+				if ($uid === 'nobody') {
+					return null;
+				}
+
 				$user = $this->createMock(originalClassName: IUser::class);
 				$user->method('getUID')->willReturn($uid);
 
@@ -596,4 +600,22 @@ class DelegatedGroupThemingServiceTest extends TestCase {
 		$this->assertSame(expected: ['rijkshuisstijl', 'amsterdam'], actual: array_column($list[1]['allowedTokenSets'], 'id'));
 		$this->assertSame(expected: [], actual: $this->service()->listForUser(uid: 'bert'));
 	}//end testTheListHoldsOnlyTheSubadminsDelegatedGroups()
+
+	/**
+	 * A user id that names no user is no subadmin of anything, even of a delegated group.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownUserIsNoSubadmin(): void {
+		$this->subAdmins[] = 'nobody:gemeente-a';
+
+		try {
+			$this->service()->requireDelegatedChoice(uid: 'nobody', choice: new DelegatedChoice(group: 'gemeente-a', tokenSet: 'gemeente-a-huisstijl'));
+			$this->fail(message: 'An unknown user must be refused.');
+		} catch (DelegationRefusedException $e) {
+			$this->assertSame(expected: 'You are not a subadmin of this group.', actual: $e->getMessage());
+		}
+
+		$this->assertSame(expected: [], actual: $this->audited);
+	}//end testAnUnknownUserIsNoSubadmin()
 }//end class
