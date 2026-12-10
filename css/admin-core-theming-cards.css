@@ -25,17 +25,17 @@
 	flex-direction: column;
 	gap: 6px;
 	margin: 0;
-	padding: 20px 22px;
-	border: 1px solid var(--color-border);
-	border-radius: var(--border-radius-container-large, 12px);
+	padding: var(--thematiq-card-padding-block) var(--thematiq-card-padding-inline);
+	border: var(--thematiq-card-border);
+	border-radius: var(--thematiq-card-radius);
 	background: var(--color-main-background);
 	color: var(--color-main-text);
 }
 
-/* Nextcloud's settings sections size every h2; the board's card titles are 17 px. */
+/* Nextcloud's settings sections size every h2. */
 #thematiq-core-cards h2.thematiq-card__title {
 	margin: 0 !important;
-	font-size: 17px !important;
+	font-size: var(--thematiq-card-title-size) !important;
 	font-weight: 700;
 	line-height: 1.3 !important;
 }
@@ -68,16 +68,10 @@
 }
 
 #thematiq-core-cards .thematiq-core-links__field input {
-	box-sizing: border-box;
 	width: 100%;
-	height: 40px;
 	margin: 0;
-	padding: 0 12px;
-	border: 1px solid var(--color-border-maxcontrast);
-	border-radius: var(--border-radius-element, 8px);
 	background: var(--color-main-background);
 	color: var(--color-main-text);
-	font-size: 15px;
 }
 
 #thematiq-core-cards .thematiq-core-links__hint,

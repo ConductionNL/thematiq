@@ -746,7 +746,7 @@ describe('workplace layout: the standard apps as cards on the surface', () => {
 		expect(rows).toBeDefined()
 	})
 
-	it('draws the settings sections as cards and the theme picker select 44px high', () => {
+	it('draws the settings sections as cards and leaves the theme picker select to the Theming page (#2549)', () => {
 		const [section] = withSelector(
 			rules,
 			'#content.app-settings #app-content-vue .section',
@@ -758,8 +758,7 @@ describe('workplace layout: the standard apps as cards on the surface', () => {
 		expect(section.decls['border-radius']).toBe(
 			'var(--border-radius-container-large) !important',
 		)
-		const [select] = withSelector(rules, '#nldesign-token-set-select')
-		expect(select.decls.height).toBe('44px !important')
+		expect(withSelector(rules, '#nldesign-token-set-select')).toEqual([])
 	})
 })
 
