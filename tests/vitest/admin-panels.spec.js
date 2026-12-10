@@ -189,6 +189,32 @@ describe('panels of the Theming page', () => {
 		)
 	})
 
+	it('leaves focus on a tab of the strip that opens a panel', async () => {
+		await load()
+		const tab = document.createElement('button')
+		tab.setAttribute('data-thematiq-tab-button', 'layout')
+		document.body.appendChild(tab)
+		tab.focus()
+		await hashTo('#layout')
+		expect(
+			document.querySelector('section[data-thematiq-panel="layout"]').hidden,
+		).toBe(false)
+		expect(document.activeElement).toBe(tab)
+
+		// Leaving the panel through the next tab does not hand focus to the panel's link.
+		const next = document.createElement('button')
+		next.setAttribute('data-thematiq-tab-button', 'typography')
+		document.body.appendChild(next)
+		next.focus()
+		await hashTo('#typography')
+		expect(
+			document.querySelector('section[data-thematiq-panel="layout"]').hidden,
+		).toBe(true)
+		expect(document.activeElement).toBe(next)
+		tab.remove()
+		next.remove()
+	})
+
 	it('lends a switch together with the label it sits in, and gives both back', async () => {
 		await load()
 		const label = document.querySelector('label[for="nldesign-dark-variants"]')

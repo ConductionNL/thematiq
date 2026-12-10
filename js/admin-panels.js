@@ -245,6 +245,23 @@
 	}
 
 	/**
+	 * Whether focus is on a tab of the strip. A tab that opens or leaves a panel
+	 * (Own sets and gallery lands on #own-sets) keeps focus on itself, so the
+	 * arrow keys go on walking the strip (admin-settings: the tab strip wraps
+	 * and holds still).
+	 *
+	 * @return {boolean} Whether a tab button has focus.
+	 */
+	function focusOnTab() {
+		var active = document.activeElement
+		return (
+			active !== null
+			&& typeof active.hasAttribute === 'function'
+			&& active.hasAttribute('data-thematiq-tab-button')
+		)
+	}
+
+	/**
 	 * Close the open panel and show the overview.
 	 *
 	 * @return {void}
@@ -273,7 +290,7 @@
 		if (typeof config.onClose === 'function') {
 			config.onClose()
 		}
-		if (link !== null) {
+		if (link !== null && focusOnTab() === false) {
 			link.focus()
 		}
 	}
@@ -334,7 +351,7 @@
 		var title = document.querySelector(
 			'#thematiq-page-header .thematiq-page-header__title',
 		)
-		if (title !== null) {
+		if (title !== null && focusOnTab() === false) {
 			title.setAttribute('tabindex', '-1')
 			title.focus()
 		}
