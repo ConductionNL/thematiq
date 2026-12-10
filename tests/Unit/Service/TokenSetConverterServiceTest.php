@@ -576,7 +576,7 @@ class TokenSetConverterServiceTest extends TestCase {
 	 */
 	public function testARuleWithoutATargetOrPartnerGivesNothing(): void {
 		$this->assertFalse(
-			actual: $this->step(
+			condition: $this->step(
 				converter: $this->converter,
 				method: 'ruleApplies',
 				args: [['target' => ''], new ConversionRun(slug: 'demo', displayName: 'Demo')]
@@ -617,11 +617,11 @@ class TokenSetConverterServiceTest extends TestCase {
 		$fonts->method('list')->willReturn([['id' => 'acme-sans', 'name' => 'Something'], ['id' => 'other', 'name' => 'Rijks Text']]);
 		$converter = $this->converterWith(table: ['rules' => []], fonts: $fonts);
 
-		$this->assertFalse(actual: $this->step(converter: $converter, method: 'fontIsAvailable', args: ['"", serif']));
-		$this->assertTrue(actual: $this->step(converter: $converter, method: 'fontIsAvailable', args: ['Sans-Serif']));
-		$this->assertTrue(actual: $this->step(converter: $converter, method: 'fontIsAvailable', args: ['"Acme Sans", sans-serif']));
-		$this->assertTrue(actual: $this->step(converter: $converter, method: 'fontIsAvailable', args: ['rijks text']));
-		$this->assertTrue(actual: $this->step(converter: $converter, method: 'fontIsAvailable', args: ['Inter']));
-		$this->assertFalse(actual: $this->step(converter: $converter, method: 'fontIsAvailable', args: ['Unknown Grotesk, sans-serif']));
+		$this->assertFalse(condition: $this->step(converter: $converter, method: 'fontIsAvailable', args: ['"", serif']));
+		$this->assertTrue(condition: $this->step(converter: $converter, method: 'fontIsAvailable', args: ['Sans-Serif']));
+		$this->assertTrue(condition: $this->step(converter: $converter, method: 'fontIsAvailable', args: ['"Acme Sans", sans-serif']));
+		$this->assertTrue(condition: $this->step(converter: $converter, method: 'fontIsAvailable', args: ['rijks text']));
+		$this->assertTrue(condition: $this->step(converter: $converter, method: 'fontIsAvailable', args: ['Inter']));
+		$this->assertFalse(condition: $this->step(converter: $converter, method: 'fontIsAvailable', args: ['Unknown Grotesk, sans-serif']));
 	}//end testAFontIsAvailableWhenGenericBundledOrUploaded()
 }//end class
