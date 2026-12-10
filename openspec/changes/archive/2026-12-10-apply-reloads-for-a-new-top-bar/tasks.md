@@ -17,3 +17,4 @@
 ## 4. Tests
 - [x] 4.1 `tests/vitest/layerSwapTopBar.spec.js`, `tests/vitest/admin-apply-top-bar-reload.spec.js` and the top-bar tests in `tests/vitest/admin-token-editor.spec.js`.
 - [x] 4.2 `CssInjectionServiceTest::testTheManifestNamesTheTopBarScriptsTheSetLoads`; the CSS injection golden recording re-recorded.
+- [x] 4.3 Live check (done-thematiq cloud, 10 Dec 2026, NC 34.0.7 + PostgreSQL 16, thematiq main 29766e6c): the manifest names both top-bar groups as loading for conduction-new and zuiddrecht and neither for nextcloud; applying Nextcloud (Base) from Conduction 2026 shows the lead 'the page reloads to show it', reloads into a new document and leaves no header-* or workplace-apps script on the page (2 before, 0 after).
