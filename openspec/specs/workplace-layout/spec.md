@@ -65,7 +65,8 @@ in the scheme's border colour, the cards' shadow colour, and a title in the card
 (`--nldesign-component-heading-3-font-size`). The Files list MUST be one card on the surface: its
 header and footer rows and the README block MUST take the card's background, its header labels MUST
 be 14px, semibold and muted. The settings sections, the personal settings block and the profile
-section MUST be cards. The theme picker's token set select MUST be 44px high.
+section MUST be cards. The layout MUST NOT size the theme picker's token set select: it MUST keep the
+Theming page's shared field style, as every other dropdown there (#2549).
 
 #### Scenario: The dashboard's panels are cards
 @e2e exclude Static file check: tests/vitest/workplaceLayout.spec.js reads the rules

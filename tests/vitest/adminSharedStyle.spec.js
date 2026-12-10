@@ -16,6 +16,8 @@ const FILES = [
 	'admin-dialog.css',
 	'admin-core-theming-cards.css',
 	'admin-typography-cards.css',
+	// Loads on the Theming page too while the light workplace layout is active.
+	'workplace-layout.css',
 ]
 
 const read = (file) =>
@@ -98,8 +100,10 @@ describe('the shared style of the Theming page', () => {
 	it('lets no rule give a dropdown a height of its own', () => {
 		const own = all.filter(
 			(r) =>
-				/(^|[\s,>(])select([\s,:)\]]|$)/.test(r.selector)
-				&& !r.selector.startsWith(':where(')
+				/(^|[\s,>(])select([\s,:)\]]|$)|#nldesign-token-set-select\b/.test(
+					r.selector,
+				)
+				&& !r.selector.startsWith(SCOPE)
 				&& /(^|[;\s])(min-)?height:/.test(r.body),
 		)
 		expect(own.map((r) => `${r.file}: ${r.selector}`)).toEqual([])

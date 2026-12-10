@@ -2510,8 +2510,8 @@ html[data-thematiq-open-panel]
 	);
 }
 
-/* TqUploadSet: a set's contrast in the table as the board's pill: 13 px,
-   3 px by 10 px, the status tint, a check before WCAG AA. */
+/* TqUploadSet: a set's contrast in the table as the shared pill in the
+   status tint, a check before WCAG AA. */
 #nldesign-settings .thematiq-own-sets-panel td > .nldesign-badge {
 	margin: 0;
 }
@@ -4947,7 +4947,7 @@ html[data-thematiq-open-panel]
 	background: var(--color-main-background);
 }
 
-/* TqTokenSet: the card's title, the hint and the list 14 px apart, the title as the board's 17 px card title. */
+/* TqTokenSet: the card's title, the hint and the list 14 px apart, the title as the shared card title. */
 #nldesign-settings
 	.thematiq-panel
 	.thematiq-set-panel__licences
