@@ -170,4 +170,24 @@ class ComplianceReportTest extends TestCase {
 		$this->assertNotSame(expected: 0, actual: $exitCode);
 		$this->assertStringContainsString(needle: 'boom', haystack: $tester->getDisplay());
 	}//end testGenerationFailureExitsNonZero()
+
+	/**
+	 * An --output path that cannot be written is reported and yields a non-zero exit code.
+	 *
+	 * @return void
+	 */
+	public function testUnwritableOutputPathFailsWithNonZeroExit(): void {
+		$path = sys_get_temp_dir() . '/thematiq-no-such-dir-' . uniqid() . '/report.json';
+
+		set_error_handler(static fn (): bool => true);
+		try {
+			$exitCode = $this->tester->execute(['--output' => $path]);
+		} finally {
+			restore_error_handler();
+		}
+
+		$this->assertSame(expected: 1, actual: $exitCode);
+		$this->assertStringContainsString(needle: 'Could not write report to ' . $path, haystack: $this->tester->getDisplay());
+		$this->assertFileDoesNotExist(filename: $path);
+	}//end testUnwritableOutputPathFailsWithNonZeroExit()
 }//end class

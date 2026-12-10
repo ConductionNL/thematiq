@@ -233,4 +233,16 @@ class SetupWizardListenerTest extends TestCase {
 		$this->assertSame(expected: [], actual: $this->states);
 		$this->assertSame(expected: 0, actual: $this->loaders);
 	}//end testAFailureIsLoggedNotThrown()
+
+	/**
+	 * The real bundle check answers whether js/vendor/setupWizard.js exists in this checkout.
+	 *
+	 * @return void
+	 */
+	public function testTheBundleCheckLooksForTheBuiltFile(): void {
+		$reflection = new \ReflectionClass(SetupWizardListener::class);
+		$built = $reflection->getMethod('bundleBuilt')->invoke($reflection->newInstanceWithoutConstructor());
+
+		$this->assertSame(expected: is_file(dirname(__DIR__, 3) . '/' . SetupWizardListener::BUNDLE), actual: $built);
+	}//end testTheBundleCheckLooksForTheBuiltFile()
 }//end class
