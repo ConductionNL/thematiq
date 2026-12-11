@@ -542,32 +542,20 @@ class ComplianceReportService implements ComplianceReportServiceInterface {
 	}//end resolveMainBackground()
 
 	/**
-	 * Resolve a value transitively through var(--token) indirections.
+	 * Resolve a value transitively through var(--token) indirections, taking a
+	 * var()'s fallback when its token is absent, as the browser does
+	 * (overrides.css maps --color-primary-light-text to
+	 * var(--nldesign-color-primary-light-text, var(--nldesign-color-primary))).
 	 *
 	 * @param string $value The raw value (may be a var() reference).
 	 * @param array<string, string> $declarations The declaration map to resolve against.
-	 * @param int $depth The current recursion depth (internal).
 	 *
 	 * @return array{value: string|null, unresolved: string|null} The resolved literal, or the unresolved token name.
 	 *
 	 * @spec openspec/specs/compliance-evidence/spec.md
 	 */
-	private function resolveVarChain(string $value, array $declarations, int $depth = 0): array {
-		$trimmed = trim($value);
-
-		if (preg_match('/^var\(\s*(--[\w-]+)\s*\)$/', $trimmed, $matches) !== 1) {
-			// Not a var() indirection — a literal (parseable or not).
-			return ['value' => $trimmed, 'unresolved' => null];
-		}
-
-		$reference = $matches[1];
-
-		// Depth cap: at least 4 levels of var() indirection are resolved.
-		if ($depth >= 4 || array_key_exists($reference, $declarations) === false) {
-			return ['value' => null, 'unresolved' => $reference];
-		}
-
-		return $this->resolveVarChain(value: $declarations[$reference], declarations: $declarations, depth: ($depth + 1));
+	private function resolveVarChain(string $value, array $declarations): array {
+		return $this->measuring->cssParser->resolveVarChain(value: $value, declarations: $declarations);
 	}//end resolveVarChain()
 
 	/**
