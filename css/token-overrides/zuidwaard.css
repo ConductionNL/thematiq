@@ -144,8 +144,11 @@ body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-login-intro]:
  * tile, 40px high and 12px in; the open app on the light navy tint in the
  * deep navy, semibold, with a 3px sun line along its foot and 6px corners
  * at its top. The create button is written ("Nieuw") and navy, only in apps
- * with a create button of their own; the bell carries the count of unread
- * notifications in red, in white. js/app-menu.js always names a pin in
+ * with a create button of their own; pressed, it opens the set's own menu
+ * (board zuidwaard/CreateMenu, `create_items` in token-sets.json: the app's
+ * own action, then lead, job, invoice, appointment, email, document and
+ * contact); the bell carries the count of unread notifications in red, in
+ * white. js/app-menu.js always names a pin in
  * `data-thematiq-name`; js/header-create.js and js/header-bell.js read the
  * three html variables. The same build as kvk's bar, in this set's tokens;
  * the selectors start with `:root` to outrank the shared pin sheets. */

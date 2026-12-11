@@ -141,6 +141,46 @@ describe('the create menu names its own entries', () => {
 		expect(requests).toEqual([])
 	})
 
+	it("leaves out a written entry with the open app's own name, so nothing is listed twice", async () => {
+		document.body.innerHTML =
+			'<div id="app-navigation-vue"><div class="app-navigation-new"><button type="button"> Nieuwe lead </button></div></div>'
+		const clicked = vi.fn()
+		document.querySelector('.app-navigation-new button').addEventListener('click', clicked)
+		const company = [
+			ITEMS[0],
+			{ href: '/apps/pipelinq/', app: 'pipelinq', label: 'Nieuwe lead', path: 'M4 4h16l-6 8v6l-4 2v-8z', stroke: 1.6 },
+			{ href: '/apps/planninq/', app: 'planninq', label: 'Nieuwe klus' },
+		]
+		installState(
+			{ labels: LABELS, order: [], settings: { showCreateButton: true }, createItems: company },
+			[{ id: 'pipelinq', href: '/apps/pipelinq/' }, { id: 'planninq', href: '/apps/planninq/' }],
+		)
+		await loadScript()
+
+		const entries = await window.thematiqCreateActions.list()
+		expect(entries.map((entry) => entry.name)).toEqual(['Nieuwe lead', 'Nieuwe klus'])
+		// The one Nieuwe lead is the app's own action, not the page.
+		expect(entries[0].icon).toBe('M12 5v14M5 12h14')
+		entries[0].run()
+		expect(clicked).toHaveBeenCalledTimes(1)
+	})
+
+	it('keeps a written entry on a page whose app has no create button of its own', async () => {
+		installState(
+			{
+				labels: LABELS,
+				order: [],
+				settings: { showCreateButton: true },
+				createItems: [ITEMS[0], { href: '/apps/pipelinq/', app: 'pipelinq', label: 'Nieuwe lead' }],
+			},
+			[{ id: 'pipelinq', href: '/apps/pipelinq/' }],
+		)
+		await loadScript()
+
+		const entries = await window.thematiqCreateActions.list()
+		expect(entries.map((entry) => entry.name)).toEqual(['Nieuwe lead'])
+	})
+
 	it('keeps the Files creators without written entries', async () => {
 		installState(
 			{ labels: { ...LABELS, newDocument: 'Nieuw document' }, order: [], settings: { showCreateButton: true } },
