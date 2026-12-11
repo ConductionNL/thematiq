@@ -2197,20 +2197,32 @@
 	 * @spec openspec/changes/named-page-chrome/specs/workplace-layout/spec.md
 	 */
 	function namedPageHidesCurrent(el) {
-		var style = window.getComputedStyle(el)
+		var name = document.documentElement.getAttribute('data-page-name')
+		var named = typeof name === 'string' && name.trim() !== ''
+		// The two properties come from the set's sheets only, so they are
+		// read once per pin row, page name and number of sheets. The scan
+		// runs on every change under body; reading the computed style each
+		// time made Chrome recalculate the page's style after every change
+		// while a page loads (Files: about 340 ms per load).
+		var key = (named ? name : '') + '|' + document.styleSheets.length
+		var cached = el.thematiqPinCurrent
+		if (!cached || cached.key !== key) {
+			var style = window.getComputedStyle(el)
+			cached = {
+				key: key,
+				current: style.getPropertyValue('--thematiq-pin-current').trim(),
+				onNamed: style
+					.getPropertyValue('--thematiq-pin-current-on-named-page')
+					.trim(),
+			}
+			el.thematiqPinCurrent = cached
+		}
 		// pin-current-switch: a set whose boards never mark the open app in
 		// the bar turns the mark off on every page. Unset, the mark stays.
-		if (style.getPropertyValue('--thematiq-pin-current').trim() === 'none') {
+		if (cached.current === 'none') {
 			return true
 		}
-		var name = document.documentElement.getAttribute('data-page-name')
-		if (typeof name !== 'string' || name.trim() === '') {
-			return false
-		}
-		return (
-			style.getPropertyValue('--thematiq-pin-current-on-named-page').trim()
-			=== 'none'
-		)
+		return named && cached.onNamed === 'none'
 	}
 
 	/**
