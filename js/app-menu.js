@@ -128,7 +128,9 @@
 	var MORE_ICON =
 		'M16,12A2,2 0 0,1 18,10A2,2 0 0,1 20,12A2,2 0 0,1 18,14A2,2 0 0,1 16,12M10,12A2,2 0 0,1 12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12M4,12A2,2 0 0,1 6,10A2,2 0 0,1 8,12A2,2 0 0,1 6,14A2,2 0 0,1 4,12Z'
 	var PLUS_ICON = 'M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z'
-	var OWN_CREATE = '#app-navigation-vue .app-navigation-new'
+	// The open app's create button, or a create action the page declares
+	// where it has no app navigation (`[data-page-create]`, a hidden link).
+	var OWN_CREATE = '#app-navigation-vue .app-navigation-new, [data-page-create]'
 	var FILE_ICON =
 		'M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z'
 
