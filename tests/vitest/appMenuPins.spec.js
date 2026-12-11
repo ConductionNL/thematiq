@@ -203,6 +203,41 @@ describe('pinned apps in the top bar', () => {
 		expect(current()).toBeNull()
 	})
 
+	it('marks the top bar while it holds pins, so the sheets need no #header:has()', async () => {
+		page()
+		installState({ labels: LABELS, order: [], pins: ['files', 'deck'] })
+		await loadScript()
+		const header = document.getElementById('header')
+		expect(header.hasAttribute('data-thematiq-pinned')).toBe(true)
+		expect(header.hasAttribute('data-thematiq-pins-titled')).toBe(false)
+	})
+
+	it('leaves the top bar unmarked without pins', async () => {
+		page()
+		installState({ labels: LABELS, order: [], pins: [] })
+		await loadScript()
+		const header = document.getElementById('header')
+		expect(header.hasAttribute('data-thematiq-pinned')).toBe(false)
+	})
+
+	it('reads the pin row\'s computed style once, not on every change under body', async () => {
+		page()
+		installState({ labels: LABELS, order: [], pins: ['files', 'deck'] })
+		await loadScript()
+		const row = bar()
+		const spy = vi.spyOn(window, 'getComputedStyle')
+		for (let i = 0; i < 10; i++) {
+			document.body.appendChild(document.createElement('div'))
+			await tick()
+		}
+		expect(spy.mock.calls.filter(([el]) => el === row)).toHaveLength(0)
+		document.documentElement.setAttribute('data-page-name', 'Mijn dashboard')
+		await tick()
+		expect(spy.mock.calls.filter(([el]) => el === row)).toHaveLength(1)
+		spy.mockRestore()
+		document.documentElement.removeAttribute('data-page-name')
+	})
+
 	it('draws a pin for a grouped app with a local href (a link tile)', async () => {
 		page()
 		installState({

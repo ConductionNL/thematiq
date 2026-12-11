@@ -1335,7 +1335,7 @@ html {
    the bell, up to 420px, as the board's flex field does. The shared sheet
    caps it at 352px beside titled pins and centres the rest, which left it
    11px short and 9px late under a shorter user name (compdiff 2158). */
-:root body:not(#body-login) #header:has(.thematiq-app-pins__pin[data-thematiq-titled]) .unified-search-menu {
+:root body:not(#body-login) #header[data-thematiq-pins-titled] .unified-search-menu {
 	flex: 1 1 200px;
 	max-width: 420px;
 	margin-inline-start: 0;
