@@ -658,7 +658,7 @@ dialog.thematiq-admin-dialog::backdrop {
 	background: var(--color-background-hover);
 	color: var(--nl-color-grey-text, var(--color-main-text));
 	font:
-		400 13px ui-monospace,
+		400 14px ui-monospace,
 		Menlo,
 		monospace;
 }
@@ -666,7 +666,10 @@ dialog.thematiq-admin-dialog::backdrop {
 .thematiq-admin-dialog .thematiq-admin-dialog__affix input {
 	flex: 1;
 	min-width: 0;
-	border-radius: 0 8px 8px 0;
+	/* The NL Design element overrides give every input the textbox corner
+	   with !important; joined to its prefix, the field has square left
+	   corners (TqAddToken). */
+	border-radius: 0 8px 8px 0 !important;
 }
 
 .thematiq-admin-dialog__usage {
