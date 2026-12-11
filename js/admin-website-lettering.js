@@ -80,9 +80,18 @@
 	 */
 	function draw(list) {
 		var style = getComputedStyle(document.body)
+		// Everything is read before the table changes: a read after a change
+		// to the page makes the browser recalculate every style again.
+		var sizes = SIZES.map(function (size) {
+			return pixels(style.getPropertyValue(size.token))
+		})
+		var empty = sizes.every(function (px) {
+			return px === null
+		})
+		var lead = leadText(style, empty)
 		list.textContent = ''
-		SIZES.forEach(function (size) {
-			var px = pixels(style.getPropertyValue(size.token))
+		SIZES.forEach(function (size, index) {
+			var px = sizes[index]
 			if (px === null) {
 				return
 			}
@@ -107,11 +116,10 @@
 		})
 		var card = list.closest('section')
 		if (card !== null) {
-			var empty = list.childElementCount === 0
 			drawEmpty(list, empty)
-			var lead = card.querySelector('.thematiq-card__lead')
-			if (lead !== null) {
-				lead.textContent = leadText(style, empty)
+			var leadNode = card.querySelector('.thematiq-card__lead')
+			if (leadNode !== null) {
+				leadNode.textContent = lead
 			}
 		}
 	}
