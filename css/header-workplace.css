@@ -5,19 +5,13 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * Loaded only while the header style resolves to `workplace`, chosen by an
- * administrator or named in the active set's `layout` block.
- *
- * WHAT IT DRAWS (the DqHeader board), on one row: the brand block at the
- * start (no wordmark, no current-app name), the app grid button, the search
- * field with the create button directly right of it, and at the end the
- * bell, the contacts menu, a divider and the person who is signed in.
- * Heights and colours come from css/workplace-layout.css; this sheet only
- * places them, and every value reads a token.
- *
- * THE NAME AND THE ROLE. js/header-user.js adds the name and role inside
- * Nextcloud's account menu and marks the bar `data-thematiq-user-chip`; only
- * then is the avatar hidden and the menu button stretched over the label.
+ * Loaded only while the header style resolves to `workplace` (chosen by an
+ * administrator or named in the active set's `layout`). It places the
+ * DqHeader bar on one row: brand block, app grid, the search with the create
+ * button right of it, bell, contacts, divider and the person; heights and
+ * colours come from css/workplace-layout.css. js/header-user.js marks the bar
+ * `data-thematiq-user-chip` once it adds the name and role; only then is the
+ * avatar hidden and the menu button stretched over the label.
  */
 
 body:not(#body-login) #header {
