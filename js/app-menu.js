@@ -550,9 +550,15 @@
 	 * create button, no creator of the kind, an app not in the navigation)
 	 * is left out.
 	 *
+	 * The open app's own action names what it creates; a written entry with
+	 * that same name steps back for it, so nothing is listed twice (the
+	 * zuidwaard set lists Nieuwe lead for every page, and Pipelinq's own
+	 * button already reads so).
+	 *
 	 * @param {Array<object>} items The cleaned `createItems`.
 	 * @return {Promise<Array<object>>} `{name, icon, stroke?, run}` entries.
 	 * @spec openspec/changes/header-create-items/specs/workplace-quick-add/spec.md
+	 * @spec openspec/specs/workplace-quick-add/spec.md#requirement-a-written-entry-with-the-own-actions-name-steps-back-for-it
 	 */
 	function configuredCreate(items) {
 		var needsFiles = items.some(function (item) {
@@ -562,9 +568,19 @@
 		return files.then(function (list) {
 			var row = rowCreators(list)
 			var navigation = navigationIds()
+			var ownName = ''
+			items.forEach(function (item) {
+				var own = item.own === true && ownName === '' ? configuredEntry(item, row, navigation) : null
+				if (own !== null) {
+					ownName = own.name
+				}
+			})
 			var entries = []
 			items.forEach(function (item) {
 				var entry = configuredEntry(item, row, navigation)
+				if (entry !== null && item.own !== true && ownName !== '' && entry.name === ownName) {
+					return
+				}
 				if (entry !== null) {
 					if (typeof item.path === 'string' && item.path !== '') {
 						entry.icon = item.path

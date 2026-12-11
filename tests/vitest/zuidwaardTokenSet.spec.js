@@ -618,3 +618,60 @@ describe('zuidwaard: the font', () => {
 		expect(read(sheet)).toMatch(/Source Sans 3 — OFL-1\.1/)
 	})
 })
+
+describe('zuidwaard: the create menu names the company\'s objects', () => {
+	const ITEMS = ENTRY.app_menu.create_items
+	const PAGES = [
+		['Nieuwe lead', 'New lead', 'pipelinq'],
+		['Nieuwe klus', 'New job', 'planninq'],
+		['Nieuwe factuur', 'New invoice', 'shillinq'],
+		['Nieuwe afspraak', 'New appointment', 'calendar'],
+		['Nieuwe e-mail', 'New email', 'mail'],
+		['Nieuw document', 'New document', null],
+		['Nieuw contact', 'New contact', 'contacts'],
+	]
+
+	it('lists the own action first and then the seven choices of board zuidwaard/CreateMenu, in order', () => {
+		expect(ITEMS).toHaveLength(8)
+		expect(ITEMS[0]).toEqual({ own: true, path: 'M12 5v14M5 12h14', stroke: 1.6 })
+		expect(ITEMS.slice(1).map((item) => item.label.nl)).toEqual(PAGES.map(([nl]) => nl))
+	})
+
+	it('names each page entry\'s app, so it stays away where that app is not in the navigation', () => {
+		ITEMS.slice(1).forEach((item, i) => {
+			const app = PAGES[i][2]
+			if (app === null) {
+				expect(item.kind).toBe('document')
+				expect(item.href).toBeUndefined()
+			} else {
+				expect(item.app).toBe(app)
+				expect(item.href).toBe('/apps/' + app + '/')
+			}
+		})
+	})
+
+	it('speaks Dutch first and English second on every label, plainly', () => {
+		ITEMS.slice(1).forEach((item, i) => {
+			expect(Object.keys(item.label)).toEqual(['nl', 'en'])
+			expect(item.label.en).toBe(PAGES[i][1])
+			expect(item.label.nl + item.label.en).not.toMatch(/—/)
+			expect(item.label.nl).not.toMatch(/\b[Uu]w?\b/)
+		})
+	})
+
+	it('draws every glyph as an outline of path data only', () => {
+		for (const item of ITEMS) {
+			expect(item.stroke).toBe(1.6)
+			expect(item.path).toMatch(/^[MmLlHhVvCcSsQqTtAaZz0-9 .,-]+$/)
+		}
+	})
+
+	it('only lists apps the set\'s own app menu knows', () => {
+		const known = ENTRY.app_menu.groups.flatMap((group) => group.apps.map((app) => app.id))
+		for (const item of ITEMS) {
+			if (typeof item.app === 'string') {
+				expect(known, item.app).toContain(item.app)
+			}
+		}
+	})
+})
