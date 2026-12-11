@@ -2869,10 +2869,30 @@ html[data-thematiq-open-panel]
 	vertical-align: middle;
 }
 
+/* Core's server.css sets `table { white-space: nowrap }`: the set's line and
+   where it is used wrap inside their column, as TqUploadSet draws them, so the
+   table keeps to its card and its actions stay in view. */
+#nldesign-settings .thematiq-panel .thematiq-own-sets-panel__table .nldesign-custom-set-cell,
+#nldesign-settings .thematiq-panel .thematiq-own-sets-panel__table .nldesign-custom-set-used {
+	white-space: normal;
+}
+
+/* The name cell stays a table cell (a flex td drops out of the row's borders);
+   the swatch and the text sit side by side inside it. */
 #nldesign-settings .thematiq-panel .nldesign-custom-set-cell {
-	display: flex;
-	align-items: flex-start;
-	gap: 12px;
+	display: table-cell;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-custom-set-cell > .nldesign-custom-set-swatch {
+	display: inline-block;
+	margin-inline-end: 12px;
+	vertical-align: top;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-custom-set-cell > .nldesign-custom-set-text {
+	display: inline-flex;
+	max-width: calc(100% - 30px);
+	vertical-align: top;
 }
 
 #nldesign-settings .thematiq-panel .nldesign-custom-set-swatch {
@@ -2891,9 +2911,10 @@ html[data-thematiq-open-panel]
 	min-width: 0;
 }
 
-/* TqUploadSet: the set's name 600, the line under it 13 px. */
+/* TqUploadSet: the set's name 600 on one line, the line under it 13 px. */
 #nldesign-settings .thematiq-panel .nldesign-custom-set-name {
 	font-weight: 600;
+	white-space: nowrap;
 }
 
 #nldesign-settings .thematiq-panel .nldesign-custom-set-meta,
