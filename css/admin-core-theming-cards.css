@@ -164,7 +164,10 @@
 	margin: 1px 0 0;
 	padding: 0;
 	border: 0;
-	border-radius: 11px;
+	/* !important: the NL Design element overrides give every input the
+	   textbox corner with !important (css/systems/nldesign/element-overrides.css),
+	   which squared this switch where the boards draw a pill. */
+	border-radius: 11px !important;
 	background: var(--color-border-maxcontrast);
 	cursor: pointer;
 }
