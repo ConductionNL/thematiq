@@ -208,6 +208,36 @@
 	}
 
 	/**
+	 * The example of a measured pair, in its own colours: text for a text pair,
+	 * and for a part (3:1, a border or an icon) a bordered box and a bar, as
+	 * TqContrastReport draws it. The shapes only show the colours: the row
+	 * already names the pair and its ratio.
+	 *
+	 * @param {object} pair The report's pair.
+	 * @return {HTMLElement} The example.
+	 */
+	function partOrText(pair) {
+		var example
+		if (pair.basis === 'ui-component') {
+			example = el(
+				'span',
+				'thematiq-contrast-panel__example thematiq-contrast-panel__example--part',
+			)
+			example.setAttribute('aria-hidden', 'true')
+			var box = el('span', 'thematiq-contrast-panel__part-box')
+			box.style.borderColor = pair.foregroundValue
+			var bar = el('span', 'thematiq-contrast-panel__part-bar')
+			bar.style.background = pair.foregroundValue
+			example.append(box, bar)
+		} else {
+			example = el('span', 'thematiq-contrast-panel__example', tr('Text Aa'))
+			example.style.color = pair.foregroundValue
+		}
+		example.style.background = pair.backgroundValue
+		return example
+	}
+
+	/**
 	 * Draw the colour pairs.
 	 *
 	 * @param {HTMLElement} panel The panel.
@@ -228,16 +258,12 @@
 				var measured = pair.verdict === 'pass' || pair.verdict === 'fail'
 				// No example in colours that were never measured.
 				var example = measured
-					? el('span', 'thematiq-contrast-panel__example', tr('Text Aa'))
+					? partOrText(pair)
 					: el(
 							'span',
 							'thematiq-contrast-panel__value',
 							tr('Not measured'),
 						)
-				if (measured) {
-					example.style.color = pair.foregroundValue
-					example.style.background = pair.backgroundValue
-				}
 				row.appendChild(cellWith(example))
 				row.appendChild(
 					cellWith(
