@@ -53,6 +53,8 @@
 		stripe.appendChild(label)
 
 		document.body.insertBefore(stripe, document.body.firstChild)
+		// The stylesheet makes room for the stripe on pages with a header bar.
+		document.body.classList.add('thematiq-has-env-marker')
 
 		var prefix = String(marker.short || '') + ' '
 		if (prefix.trim() === '') {

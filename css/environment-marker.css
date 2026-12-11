@@ -48,10 +48,15 @@
  * An element with Nextcloud's `data-theme-*` attribute resets the variable to
  * the base; in core that is only NcModal's header, inside `.modal-mask`.
  * The sign-in page keeps the tab.
+ * environment-marker.js puts the class thematiq-has-env-marker on body with
+ * the stripe. A `body:has(> .thematiq-env-marker)` selector did the same, but
+ * the browser then checked it again after every change to body's children and
+ * restyled the page: about 250 ms on the Theming settings page, also without
+ * a marker.
  */
-body:is(#body-user, #body-settings, #body-public):not(.layout-base):has(
-		> .thematiq-env-marker
-	) {
+body:is(#body-user, #body-settings, #body-public):not(
+		.layout-base
+	).thematiq-has-env-marker {
 	--thematiq-env-marker-height: 22px;
 	--thematiq-env-header-height: calc(
 		var(--thematiq-global-header-height, var(--header-height)) +
@@ -63,13 +68,13 @@ body:is(#body-user, #body-settings, #body-public):not(.layout-base):has(
 	);
 }
 
-body:is(#body-user, #body-settings, #body-public):not(.layout-base):has(
-		> .thematiq-env-marker
-	)
+body:is(#body-user, #body-settings, #body-public):not(
+		.layout-base
+	).thematiq-has-env-marker
 	> :not(#header, .modal-mask),
-body:is(#body-user, #body-settings, #body-public):not(.layout-base):has(
-		> .thematiq-env-marker
-	)
+body:is(#body-user, #body-settings, #body-public):not(
+		.layout-base
+	).thematiq-has-env-marker
 	> #header
 	:is(
 		.header-menu__wrapper,
@@ -80,9 +85,9 @@ body:is(#body-user, #body-settings, #body-public):not(.layout-base):has(
 	--body-height: var(--thematiq-env-body-height);
 }
 
-body:is(#body-user, #body-settings, #body-public):not(.layout-base):has(
-		> .thematiq-env-marker
-	)
+body:is(#body-user, #body-settings, #body-public):not(
+		.layout-base
+	).thematiq-has-env-marker
 	> #header {
 	top: var(--thematiq-env-marker-height);
 }

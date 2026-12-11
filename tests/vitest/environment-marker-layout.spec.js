@@ -32,10 +32,8 @@ function rule(selector) {
 }
 
 const headerPages =
-	/body:is\(#body-user, #body-settings, #body-public\):not\(\.layout-base\)/
-const withMarker = new RegExp(
-	headerPages.source + ':has\\(\\s*> \\.thematiq-env-marker\\s*\\)',
-)
+	/body:is\(#body-user, #body-settings, #body-public\):not\(\s*\.layout-base\s*\)/
+const withMarker = new RegExp(headerPages.source + '\\.thematiq-has-env-marker')
 
 describe('environment marker layout', () => {
 	it("derives the header offset from the set's own header height", () => {
