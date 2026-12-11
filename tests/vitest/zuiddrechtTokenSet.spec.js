@@ -647,19 +647,15 @@ describe('zuiddrecht: an app tile is a tile like its launcher tiles (board LpDep
 	})
 })
 
-describe('zuiddrecht: square people initials and status marks (board LpDepartment)', () => {
-	it('draws a people list\'s initials badge and status dot with radius 0', () => {
-		let found = null
+describe('zuiddrecht: round people initials and status marks (boards LpDepartment, LpToday, LpIntranet)', () => {
+	it('leaves a people list\'s initials badge and status dot round, as the library draws them', () => {
+		const radius = []
 		postcss.parse(read('css/token-overrides/zuiddrecht.css')).walkRules((rule) => {
-			if (rule.selector.includes('.cn-people-widget__list-initials')) {
-				found = rule
+			if (/\.cn-people-widget__(list-initials|status--dot)/.test(rule.selector)) {
+				rule.walkDecls('border-radius', (decl) => radius.push(decl.value))
 			}
 		})
-		expect(found).not.toBeNull()
-		expect(found.selector).toContain('.cn-people-widget__status--dot::before')
-		const radius = []
-		found.walkDecls('border-radius', (decl) => radius.push(decl.value))
-		expect(radius).toEqual(['0'])
+		expect(radius).toEqual([])
 	})
 })
 
