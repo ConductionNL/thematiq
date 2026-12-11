@@ -163,12 +163,17 @@ body {
 /* The board look declares its own card radius on `.cn-look-board` (12px,
  * nextcloud-vue), nearer the cards than the body above, so the set
  * redeclares it there, one step more specific (as kvk.css). A board dialog
- * reads the same token and keeps the look's 12px. */
+ * and the menu walkthrough's card (nextcloud-vue CnWalkthrough, a dialog over
+ * the page, board TqMenuTour) read the same token and keep the look's 12px. */
 body .cn-look-board {
 	--cn-board-card-radius: 0px;
 }
 
 body .cn-dialog-board {
+	--cn-board-card-radius: 12px;
+}
+
+body .cn-walkthrough--board {
 	--cn-board-card-radius: 12px;
 }
 

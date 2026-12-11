@@ -628,6 +628,7 @@ describe('zuiddrecht: square surfaces (every demo style, 5 Dec 2026)', () => {
 		expect(bySelector.body['--nldesign-border-radius-large']).toBe('0px')
 		expect(bySelector['body .cn-look-board']).toEqual({ '--cn-board-card-radius': '0px' })
 		expect(bySelector['body .cn-dialog-board']).toEqual({ '--cn-board-card-radius': '12px' })
+		expect(bySelector['body .cn-walkthrough--board']).toEqual({ '--cn-board-card-radius': '12px' })
 		const banner = Object.keys(bySelector).find((sel) => sel.includes('.launchpad-widget--banner'))
 		expect(bySelector[banner]).toEqual({ 'border-radius': '0 !important' })
 	})
