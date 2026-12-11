@@ -411,6 +411,36 @@
 	}
 
 	/**
+	 * The ink an accent carries, when the set never uses the accent as text: a
+	 * set whose `--nldesign-color-accent-text` differs from its accent sets
+	 * orange text in that token, so the accent itself is a surface with the
+	 * set's text colour on it (board zuidwaard/TqSet, 'Inkt erop'). The
+	 * accent-text row keeps the text measure on white.
+	 *
+	 * @param {string} name The token.
+	 * @param {string} colour The token's colour.
+	 * @param {Object<string,string>} tokens The set's tokens.
+	 * @return {string|null} The ink as a hex colour, or null to measure as before.
+	 */
+	function inkOf(name, colour, tokens) {
+		if (name !== '--nldesign-color-accent') {
+			return null
+		}
+		var text =
+			tokens['--nldesign-color-accent-text'] === undefined
+				? null
+				: hex(resolve(tokens['--nldesign-color-accent-text'], tokens))
+		if (text === null || text.toLowerCase() === colour.toLowerCase()) {
+			return null
+		}
+		var ink =
+			tokens['--nldesign-color-text'] === undefined
+				? null
+				: hex(resolve(tokens['--nldesign-color-text'], tokens))
+		return ink === null ? '#000000' : ink
+	}
+
+	/**
 	 * One row of the tokens list: label, token, value, and the contrast pill for a colour.
 	 *
 	 * @param {string} label The label.
@@ -436,6 +466,17 @@
 			return entry
 		}
 		entry.kind = kind || kindOf(name, colour)
+		var ink = inkOf(name, colour, tokens)
+		if (ink !== null) {
+			// A surface that carries ink (board zuidwaard/TqSet: 'Inkt erop').
+			entry.kind = 'ink'
+			entry.ratio = ratio(colour, ink)
+			entry.pass = entry.ratio >= 4.5
+			entry.verdict = tr('Ink on it, {ratio}', {
+				ratio: formatRatio(entry.ratio),
+			})
+			return entry
+		}
 		if (entry.kind === 'on-primary') {
 			var primary =
 				hex(resolve(tokens['--nldesign-color-primary'], tokens)) || '#ffffff'

@@ -732,6 +732,14 @@ MUST be left out and named in the task of its board.
 - THEN the page MUST be drawn as TqTokenSet
 - AND compdiff MUST pair every component with no flag
 
+#### Scenario: An accent that carries ink is measured with the ink on it
+@e2e exclude a contrast figure, proved by tests/vitest/admin-token-set-panel.spec.js
+- GIVEN a set whose `--nldesign-color-accent-text` differs from its `--nldesign-color-accent` (zuidwaard: sun #F28C28, orange text #9A4D00, text #1B1C1D)
+- WHEN an administrator opens that set's page, tab Colours
+- THEN the accent row MUST measure the accent against the set's `--nldesign-color-text` and read "Ink on it, 7.0 : 1" in a passing pill, as board zuidwaard/TqSet draws it
+- AND the accent-text row MUST keep the text measure on white
+- AND a set whose accent text equals its accent, or that declares none, MUST still measure the accent as text on white
+
 ### Requirement: Table column headers sort and filter (REQ-ASET-104)
 Every data column header of the panel tables whose board draws header controls (TqLog,
 TqContrastReport, TqSwitches, TqOwnSets, TqBrandPerApp and both tables of TqOwnTokens) MUST carry
