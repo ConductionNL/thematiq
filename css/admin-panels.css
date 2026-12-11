@@ -1699,6 +1699,25 @@ html[data-thematiq-open-panel]
 	white-space: nowrap;
 }
 
+/* A part's example (TqContrastReport): a box with the colour's 2px border and a bar in it. */
+#nldesign-settings .thematiq-panel .thematiq-contrast-panel__example--part {
+	gap: 6px;
+}
+
+#nldesign-settings .thematiq-panel .thematiq-contrast-panel__part-box {
+	box-sizing: border-box;
+	width: 18px;
+	height: 18px;
+	border: 2px solid;
+	border-radius: 4px;
+}
+
+#nldesign-settings .thematiq-panel .thematiq-contrast-panel__part-bar {
+	width: 18px;
+	height: 6px;
+	border-radius: 3px;
+}
+
 #nldesign-settings .thematiq-panel .thematiq-contrast-panel__table td:last-child,
 #nldesign-settings .thematiq-panel .thematiq-contrast-panel__table th:last-child {
 	text-align: end;
