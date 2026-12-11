@@ -4043,12 +4043,19 @@ html[data-thematiq-open-panel]
 	font-weight: 600;
 }
 
-/* TqOwnTokens: the removal date 4px under the severity pill; "None" for no replacement in muted ink. */
+/* TqOwnTokens: the removal date 4px under the replacement; "None" for no replacement in muted ink. */
 #nldesign-settings .thematiq-panel .nldesign-deprecation-when {
 	margin-top: 4px;
 }
 
 #nldesign-settings .thematiq-panel .nldesign-deprecation-none {
+	color: var(--color-text-maxcontrast);
+}
+
+/* The message's notice (a set's token, not an own one) on its own line in muted ink, as drawn. */
+#nldesign-settings .thematiq-panel .nldesign-own-token-about .nldesign-deprecation-detail {
+	display: block;
+	margin-top: 4px;
 	color: var(--color-text-maxcontrast);
 }
 
