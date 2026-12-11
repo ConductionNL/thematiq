@@ -673,6 +673,12 @@ body:not(#body-login) #header .thematiq-quick-add__mark {
 	) !important;
 }
 
+/* Stroked glyphs (header-create.js) stay lines. */
+body:not(#body-login):not(#y) #header .thematiq-icon-line,
+body:not(#body-login):not(#y) #header .thematiq-icon-line * {
+	fill: none !important;
+}
+
 body:not(#body-login) #header .thematiq-quick-add__status {
 	margin: 0;
 	padding: 10px;
