@@ -229,6 +229,33 @@ html {
 	box-shadow: inset 0 -3px 0 var(--zuidwaard-color-sun);
 }
 
+/* The open menu (board zuidwaard/Header): at least 272px wide, 8px corners
+ * like a dialog, entries with 6px corners (live 11 Dec 2026: 260px, 16px
+ * and 8px from the shared sheet). */
+:root body:not(#body-login) #header .thematiq-quick-add .thematiq-quick-add__menu {
+	min-width: 272px;
+	border-radius: 8px;
+}
+
+:root body:not(#body-login) #header .thematiq-quick-add .thematiq-quick-add__item {
+	border-radius: 6px;
+}
+
+/* The menu's entry glyphs (boards zuidwaard/CreateMenu and Header): a 32px
+ * light navy tile with 6px corners, the glyph's lines in the navy. The NL
+ * Design header rule gives every header element the bar's text colour, so
+ * the glyph takes the tile's colour back explicitly. */
+:root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__mark {
+	border-radius: 6px;
+	background: var(--zuidwaard-color-navy-light);
+	color: var(--zuidwaard-color-navy) !important;
+}
+
+:root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__mark svg,
+:root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__mark svg * {
+	color: inherit !important;
+}
+
 /* The written create button: navy, 40px, 6px corners, white label (the NL
  * Design header and text rules outrank the shared rule otherwise). */
 :root body:not(#body-login) #header .thematiq-quick-add--labelled {

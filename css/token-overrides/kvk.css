@@ -1292,14 +1292,6 @@ html {
 	border-radius: 8px;
 }
 
-/* The outlined entry icons (envelope, page, calendar, person) stay lines:
-   the NL Design header rule fills every header-end svg with its colour.
-   js/header-create.js names a stroked icon `thematiq-icon-line`. */
-:root body:not(#x):not(#y) #header .thematiq-quick-add svg.thematiq-icon-line,
-:root body:not(#x):not(#y) #header .thematiq-quick-add svg.thematiq-icon-line * {
-	fill: none !important;
-}
-
 /* Nextcloud draws the collapsed search as `.unified-search-input__button`
    (a grey pill); the board draws a white field with a grey edge. */
 :root body:not(#body-login) #header :is(.unified-search-input__button, .unified-search-input__field) {

@@ -83,9 +83,10 @@ describe('the Quick add button', () => {
 		const svg = document.querySelector('#header .thematiq-quick-add__button svg')
 		expect(svg.getAttribute('fill')).toBe('none')
 		expect(svg.getAttribute('class')).toBe('thematiq-icon-line')
-		const sheet = fs.readFileSync(path.resolve(__dirname, '../../css/token-overrides/kvk.css'), 'utf8')
+		// Every set, not only kvk: the Zuidwaard menu drew its funnel filled.
+		const sheet = fs.readFileSync(path.resolve(__dirname, '../../css/header-workplace.css'), 'utf8')
 		expect(sheet).toMatch(
-			/#header \.thematiq-quick-add svg\.thematiq-icon-line \*\s*\{\s*fill: none !important;/,
+			/body:not\(#body-login\):not\(#y\) #header \.thematiq-icon-line \*\s*\{\s*fill: none !important;/,
 		)
 	})
 
