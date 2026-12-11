@@ -2123,6 +2123,7 @@ OC.L10N.register(
         "%n open cards": "%n open kaarten",
         "{ratio} on action": "{ratio} op actie",
         "Surface, {ratio}": "Vlak, {ratio}",
+        "Ink on it, {ratio}": "Inkt erop, {ratio}",
         "Other colours": "Overige kleuren",
         "{tab} 1 token": "{tab} 1 token",
         "{tab} {count} tokens": "{tab} {count} tokens",

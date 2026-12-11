@@ -2115,6 +2115,7 @@ OC.L10N.register(
         "Priority high": "Priority high",
         "{ratio} on action": "{ratio} on action",
         "Surface, {ratio}": "Surface, {ratio}",
+        "Ink on it, {ratio}": "Ink on it, {ratio}",
         "Other colours": "Other colours",
         "{tab} 1 token": "{tab} 1 token",
         "{tab} {count} tokens": "{tab} {count} tokens",

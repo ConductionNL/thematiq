@@ -604,4 +604,45 @@ describe('token set panel helpers', () => {
 			helpers.shortfalls(helpers.classify(tokens).colours).map((e) => e.name),
 		).toEqual(['--nldesign-color-badge-text'])
 	})
+
+	it('measures an accent that carries ink with the text colour on it (board zuidwaard/TqSet)', () => {
+		const tokens = {
+			'--nldesign-color-text': '#1B1C1D',
+			'--nldesign-color-accent': '#F28C28',
+			'--nldesign-color-accent-light': '#FDEEDC',
+			'--nldesign-color-accent-text': '#9A4D00',
+		}
+		const rows = helpers
+			.classify(tokens)
+			.colours.flatMap((group) => group.rows)
+		const of = (name) => rows.find((entry) => entry.name === name)
+		expect(of('--nldesign-color-accent').kind).toBe('ink')
+		expect(of('--nldesign-color-accent').verdict).toBe('Ink on it, 7.0 : 1')
+		expect(of('--nldesign-color-accent').pass).toBe(true)
+		// The orange that is set as text keeps the text measure on white.
+		expect(of('--nldesign-color-accent-text').kind).toBe('text')
+		expect(of('--nldesign-color-accent-text').verdict).toBe('6.1 : 1')
+		expect(helpers.shortfalls(helpers.classify(tokens).colours)).toEqual([])
+	})
+
+	it('keeps measuring the accent as text on white when the set uses it as text', () => {
+		const same = {
+			'--nldesign-color-text': '#1B1C1D',
+			'--nldesign-color-accent': '#F28C28',
+			'--nldesign-color-accent-text': 'var(--nldesign-color-accent)',
+		}
+		const none = {
+			'--nldesign-color-text': '#1B1C1D',
+			'--nldesign-color-accent': '#F28C28',
+		}
+		;[same, none].forEach((tokens) => {
+			const accent = helpers
+				.classify(tokens)
+				.colours.flatMap((group) => group.rows)
+				.find((entry) => entry.name === '--nldesign-color-accent')
+			expect(accent.kind).toBe('text')
+			expect(accent.verdict).toBe('2.5 : 1')
+			expect(accent.pass).toBe(false)
+		})
+	})
 })
