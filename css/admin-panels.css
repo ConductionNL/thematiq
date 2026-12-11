@@ -6259,8 +6259,7 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 	min-width: 96px;
 }
 
-/* TqComponents: the side cards start level with Preview, under the
-   component selector that spans the instrument's column. */
+/* TqComponents: the side cards start level with Preview, beside the instrument's column. */
 #nldesign-settings .thematiq-components-panel .thematiq-components-panel__columns:has(> .thematiq-components-panel__aside) {
 	display: grid;
 	grid-template-columns: minmax(0, 800px) minmax(280px, 320px);
@@ -6277,15 +6276,9 @@ html[data-thematiq-open-panel^='components'] #thematiq-tab-actions .thematiq-pag
 	min-width: 0;
 }
 
-/* The selector is not beside the side cards: like the token list, it spans the column and the side cards. */
-#nldesign-settings .thematiq-components-panel .thematiq-components-panel__columns:has(> .thematiq-components-panel__aside) > .thematiq-components-panel__instrument > .nldesign-pg-selector {
-	grid-column: 1 / -1;
-}
-
-/* The token list takes the width under the side cards as well, so its names and values fit. */
-#nldesign-settings .thematiq-components-panel .thematiq-components-panel__columns:has(> .thematiq-components-panel__aside) > .thematiq-components-panel__instrument > #nldesign-token-editor {
-	grid-column: 1 / -1;
-}
+/* The selector, the preview and the token list share the instrument's column; the
+   side cards stand beside the preview and leave the selector's row empty, as
+   TqComponents draws it. */
 
 #nldesign-settings .thematiq-components-panel .thematiq-components-panel__columns > .thematiq-components-panel__aside {
 	grid-column: 2;
