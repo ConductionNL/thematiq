@@ -25,6 +25,7 @@ use OCP\L10N\IFactory;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use ReflectionMethod;
 use RuntimeException;
 
 /**
@@ -708,4 +709,44 @@ class LoginCopyServiceTest extends TestCase {
 		$this->assertSame(expected: 'Files', actual: $english['parts'][1]['label']);
 		$this->assertSame(expected: 'Parts of the workplace', actual: $english['partsLabel']);
 	}//end testLaFrankendeskShipsTheBoardsCopy()
+
+	/**
+	 * Without the group theming and layout services (a unit test of inject()) the login entry does nothing.
+	 *
+	 * @return void
+	 */
+	public function testTheLoginEntryWithoutItsResolversDoesNothing(): void {
+		$this->designSystemService->expects($this->never())->method('getTokenSetMeta');
+		$this->initialState->expects($this->never())->method('provideInitialState');
+
+		(new LoginCopyService(sources: $this->sources(), logger: $this->logger))->injectForLogin();
+	}//end testTheLoginEntryWithoutItsResolversDoesNothing()
+
+	/**
+	 * No picked value is never shown, whatever the key.
+	 *
+	 * @return void
+	 */
+	public function testNoValueIsNeverShown(): void {
+		$isShown = new ReflectionMethod(LoginCopyService::class, 'isShown');
+		$service = new LoginCopyService(sources: $this->sources(), logger: $this->logger);
+
+		$this->assertFalse(condition: $isShown->invoke($service, 'title', null));
+		$this->assertTrue(condition: $isShown->invoke($service, 'title', 'Inloggen'));
+	}//end testNoValueIsNeverShown()
+
+	/**
+	 * The grid bundle counts as built exactly when its file is on disk.
+	 *
+	 * @return void
+	 */
+	public function testTheGridBundleIsBuiltWhenItsFileExists(): void {
+		$hasGridBundle = new ReflectionMethod(LoginCopyService::class, 'hasGridBundle');
+		$service = new LoginCopyService(sources: $this->sources(), logger: $this->logger);
+
+		$this->assertSame(
+			expected: is_file(\dirname(__DIR__, 3) . '/js/' . LoginCopyService::GRID_SCRIPT . '.js'),
+			actual: $hasGridBundle->invoke($service)
+		);
+	}//end testTheGridBundleIsBuiltWhenItsFileExists()
 }//end class

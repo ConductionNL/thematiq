@@ -1,0 +1,181 @@
+<?php
+
+/**
+ * The script seams of the header, apps menu and login copy hand their files to `\OCP\Util` unchanged.
+ *
+ * @category Test
+ * @package  OCA\Thematiq\Tests\Unit\Service
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://github.com/ConductionNL/thematiq
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * @spec openspec/specs/workplace-layout/spec.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Thematiq\Tests\Unit\Service;
+
+use OCA\Thematiq\Service\AppMenuService;
+use OCA\Thematiq\Service\HeaderUserService;
+use OCA\Thematiq\Service\LoginCopyService;
+use OCP\L10N\IFactory;
+use OCP\Util;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use PHPUnit\Framework\TestCase;
+use ReflectionClass;
+use ReflectionProperty;
+
+/**
+ * `\OCP\Util::addScript()` asks the server's language factory for the app's translations and records
+ * an `\OC\AppScriptDependency`, so each test runs in its own process with a stand-in `\OC::$server`
+ * that answers only that, and an empty dependency record. Defining
+ * `\OC` in the shared process would switch off the server doubles for every later test.
+ */
+#[CoversClass(HeaderUserService::class)]
+#[CoversClass(AppMenuService::class)]
+#[CoversClass(LoginCopyService::class)]
+#[RunTestsInSeparateProcesses]
+#[PreserveGlobalState(false)]
+class ScriptSeamsEmitTest extends TestCase {
+
+	/**
+	 * Stand in for the server (language `nl`) and the style recorder, and empty Util's script lists.
+	 *
+	 * @return void
+	 */
+	protected function setUp(): void {
+		parent::setUp();
+		if (class_exists('OC', false) === true) {
+			$this->markTestSkipped(message: 'A server is booted; its own Util is not ours to inspect.');
+		}
+
+		if (class_exists('OC_Util', false) === false) {
+			require_once __DIR__ . '/../../doubles/OC_Util.php';
+		}
+
+		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory->method('findLanguage')->willReturn('nl');
+		// phpcs:ignore Squiz.PHP.Eval.Discouraged -- a global class has to be declared at run time, in this process only.
+		eval('class OC { public static $server; }');
+		// phpcs:ignore Squiz.PHP.Eval.Discouraged -- the server's dependency record, which Util only constructs.
+		eval(
+			'namespace OC; class AppScriptDependency { '
+			. 'public function __construct(string $app, array $deps) {} public function addDep(string $dep): void {} }'
+		);
+		\OC::$server = new class($factory) {
+			/**
+			 * Constructor.
+			 *
+			 * @param IFactory $factory The language factory.
+			 */
+			public function __construct(
+				private readonly IFactory $factory,
+			) {
+			}
+
+			/**
+			 * The one service Util asks for.
+			 *
+			 * @param string $name The service.
+			 *
+			 * @return IFactory
+			 */
+			public function get(string $name): IFactory {
+				return $this->factory;
+			}
+		};
+
+		\OC_Util::$styles = [];
+		(new ReflectionProperty(Util::class, 'scripts'))->setValue(null, []);
+	}//end setUp()
+
+	/**
+	 * The scripts Util recorded, by app.
+	 *
+	 * @return array<string, array<int, string>>
+	 */
+	private function scripts(): array {
+		return (new ReflectionProperty(Util::class, 'scripts'))->getValue();
+	}//end scripts()
+
+	/**
+	 * Call a protected seam on a service built without its collaborators.
+	 *
+	 * @param class-string $class The service.
+	 * @param string $method The seam.
+	 *
+	 * @return void
+	 */
+	private function call(string $class, string $method): void {
+		$reflection = new ReflectionClass($class);
+		$reflection->getMethod($method)->invoke($reflection->newInstanceWithoutConstructor());
+	}//end call()
+
+	/**
+	 * The workplace header loads its four scripts, each after the app's translations.
+	 *
+	 * @return void
+	 */
+	public function testTheHeaderLoadsItsFourScripts(): void {
+		$this->call(class: HeaderUserService::class, method: 'emitScript');
+
+		$this->assertSame(
+			expected: ['thematiq' => [
+				'thematiq/l10n/nl', 'thematiq/js/header-user',
+				'thematiq/l10n/nl', 'thematiq/js/header-brand',
+				'thematiq/l10n/nl', 'thematiq/js/header-create',
+				'thematiq/l10n/nl', 'thematiq/js/header-bell',
+			]],
+			actual: $this->scripts()
+		);
+	}//end testTheHeaderLoadsItsFourScripts()
+
+	/**
+	 * The light layout loads js/workplace-apps.js.
+	 *
+	 * @return void
+	 */
+	public function testTheLightLayoutLoadsItsScript(): void {
+		$this->call(class: HeaderUserService::class, method: 'emitLightLayoutScript');
+
+		$this->assertSame(expected: ['thematiq' => ['thematiq/l10n/nl', 'thematiq/js/workplace-apps']], actual: $this->scripts());
+	}//end testTheLightLayoutLoadsItsScript()
+
+	/**
+	 * The apps menu loads the settings dialog, then the menu, then the dialog's stylesheet.
+	 *
+	 * @return void
+	 */
+	public function testTheAppsMenuLoadsItsDialogScriptAndStyle(): void {
+		$this->call(class: AppMenuService::class, method: 'emitScript');
+
+		$scripts = $this->scripts()['thematiq'];
+		$this->assertSame(expected: 'thematiq/js/' . AppMenuService::SCRIPT, actual: end($scripts));
+		$this->assertCount(expectedCount: 4, haystack: $scripts);
+		$this->assertSame(expected: [['thematiq', 'menu-settings-dialog', false]], actual: \OC_Util::$styles);
+	}//end testTheAppsMenuLoadsItsDialogScriptAndStyle()
+
+	/**
+	 * The login copy loads js/login-copy.js, and the grid its bundle.
+	 *
+	 * @return void
+	 */
+	public function testTheLoginLoadsItsScriptAndGrid(): void {
+		$this->call(class: LoginCopyService::class, method: 'emitScript');
+		$this->call(class: LoginCopyService::class, method: 'emitGridScript');
+
+		$this->assertSame(
+			expected: ['thematiq' => ['thematiq/l10n/nl', 'thematiq/js/login-copy', 'thematiq/l10n/nl', 'thematiq/js/vendor/loginGrid']],
+			actual: $this->scripts()
+		);
+	}//end testTheLoginLoadsItsScriptAndGrid()
+}//end class
