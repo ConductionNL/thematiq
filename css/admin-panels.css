@@ -3977,8 +3977,13 @@ html[data-thematiq-open-panel]
 
 #nldesign-settings .thematiq-panel .nldesign-own-token-kind {
 	display: inline-flex;
-	padding: 3px 10px;
+	align-items: center;
+	box-sizing: border-box;
+	/* The 24px pill of the shared admin style (#3235), as TqOwnTokens draws. */
+	min-height: 24px;
+	padding: 0 10px;
 	border-radius: 12px;
+	line-height: 1.2;
 	white-space: nowrap;
 	background: var(--nl-color-blue-light, var(--color-background-hover)) !important;
 	color: var(--nl-color-blue-text, var(--color-main-text));
