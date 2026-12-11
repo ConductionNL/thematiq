@@ -421,6 +421,44 @@ describe('the Quick add button', () => {
 		}
 	})
 
+	it('writes and shows the create action a page declares without app navigation', async () => {
+		document.documentElement.style.setProperty('--thematiq-quick-add-labelled', '1')
+		document.documentElement.style.setProperty('--thematiq-quick-add-own-only', '1')
+		try {
+			installState('launchpad')
+			document.body.insertAdjacentHTML('beforeend', '<div id="content"></div>')
+			await loadScript()
+			const wrap = document.querySelector('.thematiq-quick-add')
+			expect(wrap.hidden).toBe(true)
+			document.getElementById('content').insertAdjacentHTML(
+				'beforeend',
+				'<a hidden data-page-create href="/index.php/apps/pipelinq/leads?action=create"> Nieuwe  lead </a>',
+			)
+			await flush()
+			expect(wrap.hidden).toBe(false)
+			expect(wrap.querySelector('.thematiq-quick-add__label').textContent).toBe('Nieuwe lead')
+		} finally {
+			document.documentElement.style.removeProperty('--thematiq-quick-add-labelled')
+			document.documentElement.style.removeProperty('--thematiq-quick-add-own-only')
+		}
+	})
+
+	it('prefers the app navigation create button over a declared one', async () => {
+		document.documentElement.style.setProperty('--thematiq-quick-add-labelled', '1')
+		document.body.insertAdjacentHTML(
+			'beforeend',
+			'<div id="content"><div id="app-navigation-vue"><div class="app-navigation-new"><button>Nieuwe zaak</button></div></div>'
+				+ '<a hidden data-page-create href="/x">Nieuwe lead</a></div>',
+		)
+		try {
+			installState('dossiq')
+			await loadScript()
+			expect(document.querySelector('.thematiq-quick-add__label').textContent).toBe('Nieuwe zaak')
+		} finally {
+			document.documentElement.style.removeProperty('--thematiq-quick-add-labelled')
+		}
+	})
+
 	it('keeps the button on every app without the own-only option', async () => {
 		installState('launchpad')
 		await loadScript()

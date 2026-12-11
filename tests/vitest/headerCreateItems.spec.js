@@ -129,6 +129,23 @@ describe('the create menu names its own entries', () => {
 		expect(clicked).toHaveBeenCalledTimes(1)
 	})
 
+	it('takes the create action a page declares as its own, and follows it', async () => {
+		document.body.innerHTML =
+			'<div id="content"><a hidden data-page-create href="/index.php/apps/pipelinq/leads?action=create"> Nieuwe  lead </a></div>'
+		const clicked = vi.fn((event) => event.preventDefault())
+		document.querySelector('[data-page-create]').addEventListener('click', clicked)
+		installState(
+			{ labels: LABELS, order: [], settings: { showCreateButton: true }, createItems: [ITEMS[0], ITEMS[5]] },
+			[],
+		)
+		await loadScript()
+
+		const entries = await window.thematiqCreateActions.list()
+		expect(entries.map((entry) => entry.name)).toEqual(['Nieuwe lead', 'Nieuw contact'])
+		entries[0].run()
+		expect(clicked).toHaveBeenCalledTimes(1)
+	})
+
 	it('leaves the own entry out on a page of an app without a create button, and asks Files nothing without a kind', async () => {
 		installState(
 			{ labels: LABELS, order: [], settings: { showCreateButton: true }, createItems: [ITEMS[0], ITEMS[5]] },
