@@ -753,10 +753,22 @@ body:not(#body-login)
 	font-weight: 700;
 }
 
+/* 150px of words at most (board zuidwaard/Header), so a long role never
+ * folds a pin; the button's title carries the full text. */
 #header .thematiq-user-chip__text {
 	display: flex;
 	flex-direction: column;
 	align-items: flex-start;
+	max-width: 150px;
+	min-width: 0;
+}
+
+#header .thematiq-user-chip__name,
+#header .thematiq-user-chip__role {
+	max-width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 #header .thematiq-user-chip__name {
