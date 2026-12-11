@@ -141,7 +141,7 @@ body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-login-intro]:
  * 2026): a 75px bar, the 6px sun line over its first pixels and a 68px row
  * centred under it. The brand block names the company in 12px and the open
  * app in 18px navy. The pinned apps are text tabs: the app's name, no icon
- * tile, 40px high and 12px in; the open app on the light navy tint in the
+ * tile, 40px high and 10px in (12 until design-system #1468); the open app on the light navy tint in the
  * deep navy, semibold, with a 3px sun line along its foot and 6px corners
  * at its top. The create button is written ("Nieuw") and navy, only in apps
  * with a create button of their own; pressed, it opens the set's own menu
@@ -189,7 +189,7 @@ html {
 	width: auto;
 	max-width: none;
 	height: 40px;
-	padding: 0 12px;
+	padding: 0 10px;
 	border-radius: 6px 6px 0 0;
 	background: transparent;
 	font-size: 15px;
@@ -254,6 +254,24 @@ html {
 :root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__mark svg,
 :root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__mark svg * {
 	color: inherit !important;
+}
+
+/* THE BAR'S BUDGET (board zuidwaard/Header after design-system #1468, "the
+ * top bar fits 1440 with every role and own action"): 12px between the
+ * bar's groups (the shared sheet keeps 16 before the field and 14 after it
+ * and after the create button), 4px between the bell, contacts and the
+ * person, and the brand block ends at its caption (the shared 237px floor
+ * put the apps button at 276, the board at 246). Live 11 Dec 2026 at 1440:
+ * the field sat at its 160px floor and a pin folded. */
+:root body:not(#body-login) #header a.thematiq-brand {
+	--cn-board-brand-width: 0px;
+
+	width: auto;
+}
+
+:root body:not(#body-login) #header:has(.thematiq-app-pins__pin) .header-end {
+	gap: 4px;
+	padding-inline-start: 12px !important;
 }
 
 /* The written create button: navy, 40px, 6px corners, white label (the NL
