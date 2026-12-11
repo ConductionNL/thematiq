@@ -67,7 +67,7 @@ async function closeMenu(page: Page): Promise<void> {
 const entry = (page: Page, key: string): Locator =>
 	key.startsWith('external-')
 		? grid(page).locator(`a[data-thematiq-external="${key}"]`)
-		: grid(page).locator(`a.app-item[href*="/apps/${key}/"]`).first()
+		: grid(page).locator(`a.app-item:is([href*="/apps/${key}/"], [href$="/apps/${key}"])`).first()
 
 const toggle = (page: Page): Locator =>
 	grid(page).locator('[data-thematiq-row="toggle"] > button')
