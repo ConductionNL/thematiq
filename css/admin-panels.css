@@ -2825,7 +2825,11 @@ html[data-thematiq-open-panel]
 }
 
 #nldesign-settings .thematiq-own-sets-panel .nldesign-paste-field textarea {
+	box-sizing: border-box;
 	max-width: none;
+	/* TqUploadSet draws the paste field 160px high; eight rows were 170. */
+	height: 160px;
+	min-height: 160px;
 }
 
 /* TqUploadSet: the token set name and the upload button on one row, the
@@ -3313,12 +3317,21 @@ html[data-thematiq-open-panel]
 
 #nldesign-settings .thematiq-panel .thematiq-groups-panel__add,
 #nldesign-settings .thematiq-panel button.button:not(.primary) {
+	min-height: 40px;
 	border: 1px solid
 		var(--nldesign-color-border-dark, var(--color-border-maxcontrast)) !important;
 	background: var(--color-main-background) !important;
 	color: var(--color-main-text) !important;
 	font-size: 14px !important;
 	font-weight: 600;
+}
+
+/* The primary buttons inside a panel (Choose and upload file): the
+ * boards draw them at 14px/600 like the secondary ones above; the NL Design
+ * layer sets 15px/700 on every primary button. */
+#nldesign-settings .thematiq-panel button.button.primary {
+	font-size: 14px !important;
+	font-weight: 600 !important;
 }
 
 #nldesign-settings .thematiq-panel p.thematiq-groups-panel__text {
