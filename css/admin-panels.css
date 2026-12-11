@@ -1220,7 +1220,9 @@ html[data-thematiq-open-panel]
 	margin: 0;
 	padding: 12px;
 	border: 0 !important;
-	border-radius: 0;
+	/* The NL Design element overrides give every textarea the textarea
+	   corner with !important; inside the framed editor it has none. */
+	border-radius: 0 !important;
 	background: transparent;
 	color: var(--color-main-text);
 	font:
