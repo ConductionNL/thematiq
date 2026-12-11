@@ -2394,13 +2394,22 @@ html[data-thematiq-open-panel]
 }
 
 #nldesign-settings .thematiq-panel .nldesign-gallery-install {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
 	align-self: stretch;
 	min-height: 40px;
 	margin: 0;
 	border-color: var(--color-primary-element) !important;
 	background: var(--color-primary-element) !important;
 	color: var(--color-primary-element-text) !important;
+	font-size: 14px !important;
 	font-weight: 600;
+}
+
+#nldesign-settings .thematiq-panel .nldesign-gallery-install svg {
+	flex: none;
 }
 
 #nldesign-settings .thematiq-panel .nldesign-gallery-update {
