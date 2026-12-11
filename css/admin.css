@@ -2805,6 +2805,22 @@
 	overflow-wrap: anywhere;
 }
 
+/* TqLog: the token names a change touched, and the action's stored code under
+   its label, in the code face. */
+.nldesign-audit-changed--tokens,
+.nldesign-audit-code {
+	color: var(--nl-color-grey-text, var(--color-main-text));
+	font-family: ui-monospace, Menlo, monospace;
+	font-size: 12px;
+}
+
+.nldesign-audit-code {
+	display: block;
+	margin-top: 4px;
+	line-height: 1.4;
+	overflow-wrap: anywhere;
+}
+
 /* Under its heading, at the start of the cell as the heading text is. */
 .nldesign-audit-restore-cell {
 	text-align: start !important;

@@ -10630,9 +10630,11 @@
 				}
 				row.appendChild(who)
 
-				// One label per action; the stored code stays in the exported log.
+				// The label, with the stored code under it as TqLog draws it; the
+				// column sorts and filters by the label alone.
 				var what = auditCell('nldesign-audit-action')
 				what.setAttribute('data-action', entry.action || '')
+				what.setAttribute('data-sort-value', action.label)
 				what.appendChild(
 					auditText(
 						'span',
@@ -10640,6 +10642,11 @@
 						action.label,
 					),
 				)
+				if (entry.action) {
+					what.appendChild(
+						auditText('code', 'nldesign-audit-code', entry.action),
+					)
+				}
 				row.appendChild(what)
 
 				var side =
@@ -10657,6 +10664,14 @@
 
 				var changed = auditCell('nldesign-audit-changed')
 				changed.textContent = auditFormat.formatAuditChanged(entry)
+				// Token names in the board's code face; an option's name stays text.
+				if (
+					entry.action !== 'toggle_changed'
+					&& Array.isArray(entry.changed)
+					&& entry.changed.length > 0
+				) {
+					changed.classList.add('nldesign-audit-changed--tokens')
+				}
 				row.appendChild(changed)
 
 				var restoreCell = auditCell('nldesign-audit-restore-cell')
