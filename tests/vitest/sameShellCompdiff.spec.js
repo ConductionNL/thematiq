@@ -107,7 +107,7 @@ describe('same-shell-every-page 6.3: the app pages as the boards draw them', () 
 	})
 
 	it('the search field sits in the flow after pins of either kind, 560px at most, 352px with names (DqHeader, REVIEW-THEMATIQ 16)', () => {
-		const PINNED = 'body:not(#body-login) #header:has(.thematiq-app-pins__pin)'
+		const PINNED = 'body:not(#body-login) #header[data-thematiq-pinned]'
 		const FIELD = `${PINNED} .unified-search-menu, body:not(#body-login) #header .unified-search-menu:has(+ .thematiq-quick-add)`
 		expect(declsOf('css/header-workplace.css', FIELD)).toEqual({
 			position: 'static',
@@ -126,13 +126,13 @@ describe('same-shell-every-page 6.3: the app pages as the boards draw them', () 
 		expect(
 			declsOf(
 				'css/header-workplace.css',
-				'body:not(#body-login) #header:has(.thematiq-app-pins__pin[data-thematiq-titled]) .unified-search-menu',
+				'body:not(#body-login) #header[data-thematiq-pins-titled] .unified-search-menu',
 			),
 		).toEqual({ 'flex-basis': '352px', 'max-width': '352px' })
 	})
 
 	it('only the search field gives way, so the bar stays inside the window (REVIEW-THEMATIQ 16)', () => {
-		const PINNED = 'body:not(#body-login) #header:has(.thematiq-app-pins__pin)'
+		const PINNED = 'body:not(#body-login) #header[data-thematiq-pinned]'
 		expect(declsOf('css/header-workplace.css', `${PINNED} .header-end > :not(.unified-search-menu)`)).toEqual({
 			'flex-shrink': '0',
 		})
@@ -148,7 +148,7 @@ describe('same-shell-every-page 6.3: the app pages as the boards draw them', () 
 	})
 
 	it('a tablet bar folds the pins: the start joins the bar, the pin row shrinks and clips (REVIEW-THEMATIQ 16)', () => {
-		const PINNED = 'body:not(#body-login) #header:has(.thematiq-app-pins__pin)'
+		const PINNED = 'body:not(#body-login) #header[data-thematiq-pinned]'
 		const css = fs.readFileSync(path.join(ROOT, 'css/header-workplace.css'), 'utf8')
 		const found = {}
 		postcss.parse(css).walkRules((rule) => {

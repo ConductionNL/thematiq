@@ -2199,12 +2199,14 @@
 	function namedPageHidesCurrent(el) {
 		var name = document.documentElement.getAttribute('data-page-name')
 		var named = typeof name === 'string' && name.trim() !== ''
-		// The two properties come from the set's sheets only, so they are
-		// read once per pin row, page name and number of sheets. The scan
-		// runs on every change under body; reading the computed style each
-		// time made Chrome recalculate the page's style after every change
-		// while a page loads (Files: about 340 ms per load).
-		var key = (named ? name : '') + '|' + document.styleSheets.length
+		// The two properties come from the set's sheets only, which the
+		// server links in the head before this script runs, so they are read
+		// once per pin row and page name. The scan runs on every change under
+		// body; reading the computed style each time made Chrome recalculate
+		// the page's style after every change while a page loads (Files:
+		// about 340 ms per load). Not keyed on document.styleSheets: Files
+		// keeps adding its own chunk sheets while it loads.
+		var key = named ? name : ''
 		var cached = el.thematiqPinCurrent
 		if (!cached || cached.key !== key) {
 			var style = window.getComputedStyle(el)
@@ -2238,6 +2240,29 @@
 	 */
 	function pinsSignature(menu, el) {
 		return menu.pins.join(',') + (namedPageHidesCurrent(el) ? '|named' : '')
+	}
+
+	/**
+	 * Mark the top bar when it holds pinned apps (`data-thematiq-pinned`)
+	 * and when they carry their names (`data-thematiq-pins-titled`), so the
+	 * header sheets select `#header[data-thematiq-pinned]` instead of
+	 * `#header:has(.thematiq-app-pins__pin)`. That `:has()` made every style
+	 * recalculation of the page about three times as expensive (Files: about
+	 * 650 ms per load on the sandbox reference stack).
+	 *
+	 * @param {HTMLElement} el The pin row.
+	 * @return {void}
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-lays-the-bar-out-as-dqkop
+	 */
+	function markHeader(el) {
+		var header = el.closest('#header')
+		if (header === null) {
+			return
+		}
+		var pins = el.querySelectorAll(':scope > .' + PINS + '__pin')
+		var titled = el.querySelector(':scope > .' + PINS + '__pin[data-thematiq-titled]')
+		header.toggleAttribute('data-thematiq-pinned', pins.length > 0)
+		header.toggleAttribute('data-thematiq-pins-titled', titled !== null)
 	}
 
 	/**
@@ -2525,6 +2550,7 @@
 					}
 				})
 				el.hidden = el.childElementCount === 0
+				markHeader(el)
 				el.setAttribute('data-thematiq-pins', pinsSignature(menu, el))
 				if (!bar.wired) {
 					bar.wired = true

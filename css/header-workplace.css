@@ -125,7 +125,7 @@ body:not(#body-login) #header .unified-search-menu {
  * pins at least, and it shrinks to 160px before the pins fold (below).
  * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-lays-the-bar-out-as-dqkop */
 body:not(#body-login)
-	#header:has(.thematiq-app-pins__pin)
+	#header[data-thematiq-pinned]
 	.header-end {
 	flex-shrink: 1000;
 	min-width: min-content;
@@ -133,7 +133,7 @@ body:not(#body-login)
 }
 
 body:not(#body-login)
-	#header:has(.thematiq-app-pins__pin)
+	#header[data-thematiq-pinned]
 	.unified-search-menu,
 body:not(#body-login) #header .unified-search-menu:has(+ .thematiq-quick-add) {
 	position: static;
@@ -150,21 +150,21 @@ body:not(#body-login) #header .unified-search-menu:has(+ .thematiq-quick-add) {
  * shrink with it (core draws the button `min-width: max-content`) instead of
  * running under the quick-add button. */
 body:not(#body-login)
-	#header:has(.thematiq-app-pins__pin)
+	#header[data-thematiq-pinned]
 	.header-end
 	> :not(.unified-search-menu) {
 	flex-shrink: 0;
 }
 
 body:not(#body-login)
-	#header:has(.thematiq-app-pins__pin)
+	#header[data-thematiq-pinned]
 	.unified-search-input__button {
 	min-width: 0 !important;
 	max-width: 100%;
 }
 
 body:not(#body-login)
-	#header:has(.thematiq-app-pins__pin)
+	#header[data-thematiq-pinned]
 	.unified-search-input__label {
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -172,7 +172,7 @@ body:not(#body-login)
 }
 
 /* A tablet folds the pins: see bar.fold in js/app-menu.js. */
-body:not(#body-login) #header:has(.thematiq-app-pins__pin) {
+body:not(#body-login) #header[data-thematiq-pinned] {
 	& .header-start {
 		display: contents !important;
 
@@ -206,7 +206,7 @@ body:not(#body-login) #header:has(.thematiq-app-pins__pin) {
 /* With the names next to the pinned apps (menu.topBarTitles), the field is
  * 352px at most, as DqHeader draws it with titles in the bar. */
 body:not(#body-login)
-	#header:has(.thematiq-app-pins__pin[data-thematiq-titled])
+	#header[data-thematiq-pins-titled]
 	.unified-search-menu {
 	flex-basis: 352px;
 	max-width: 352px;

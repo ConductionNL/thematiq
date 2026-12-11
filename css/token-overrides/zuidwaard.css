@@ -269,7 +269,7 @@ html {
 	width: auto;
 }
 
-:root body:not(#body-login) #header:has(.thematiq-app-pins__pin) .header-end {
+:root body:not(#body-login) #header[data-thematiq-pinned] .header-end {
 	gap: 4px;
 	padding-inline-start: 12px !important;
 }
