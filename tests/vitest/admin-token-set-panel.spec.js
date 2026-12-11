@@ -625,6 +625,23 @@ describe('token set panel helpers', () => {
 		expect(helpers.shortfalls(helpers.classify(tokens).colours)).toEqual([])
 	})
 
+	it('keeps an accent that passes on white as text, even when its accent-text differs (board TqTokenSet, Zuiddrecht)', () => {
+		const tokens = {
+			'--nldesign-color-text': '#1B1C1D',
+			'--nldesign-color-accent': '#CC0000',
+			'--nldesign-color-accent-light': '#FCEDEC',
+			'--nldesign-color-accent-text': '#A30000',
+		}
+		const rows = helpers
+			.classify(tokens)
+			.colours.flatMap((group) => group.rows)
+		const accent = rows.find((entry) => entry.name === '--nldesign-color-accent')
+		expect(accent.kind).toBe('text')
+		expect(accent.verdict).toBe('5.9 : 1')
+		expect(accent.pass).toBe(true)
+		expect(helpers.shortfalls(helpers.classify(tokens).colours)).toEqual([])
+	})
+
 	it('keeps measuring the accent as text on white when the set uses it as text', () => {
 		const same = {
 			'--nldesign-color-text': '#1B1C1D',

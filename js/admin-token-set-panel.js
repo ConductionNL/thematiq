@@ -415,7 +415,9 @@
 	 * set whose `--nldesign-color-accent-text` differs from its accent sets
 	 * orange text in that token, so the accent itself is a surface with the
 	 * set's text colour on it (board zuidwaard/TqSet, 'Inkt erop'). The
-	 * accent-text row keeps the text measure on white.
+	 * accent-text row keeps the text measure on white. An accent that reaches
+	 * 4.5 : 1 on white itself keeps that measure: Zuiddrecht's red carries
+	 * white, not ink (board TqTokenSet, all text colours pass).
 	 *
 	 * @param {string} name The token.
 	 * @param {string} colour The token's colour.
@@ -431,6 +433,9 @@
 				? null
 				: hex(resolve(tokens['--nldesign-color-accent-text'], tokens))
 		if (text === null || text.toLowerCase() === colour.toLowerCase()) {
+			return null
+		}
+		if (ratio(colour, '#ffffff') >= 4.5) {
 			return null
 		}
 		var ink =
