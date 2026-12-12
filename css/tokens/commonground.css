@@ -215,7 +215,6 @@
 	--nldesign-website-attention-background-color: #FFEFCD;
 	--nldesign-website-attention-border-color: #F6AD00;
 	--nldesign-website-attention-color: #143462;
-	/* The workplace ground and the muted text on it (5.65:1). */
+	/* The workplace ground; the muted text is 5.65:1 on it. */
 	--nldesign-color-surface: #F5F7FA;
-	--nldesign-website-color-text-muted: #5A6469;
 }

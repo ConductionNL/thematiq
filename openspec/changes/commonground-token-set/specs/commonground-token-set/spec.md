@@ -19,13 +19,13 @@ as their hover. Yellow #F6AD00 MUST be the accent, MUST carry navy text and MUST
 primary, link, button or focus token. Cyan #00A1E5 MUST NOT be a text, link, button or focus
 colour. The radius scale MUST be 6px for controls and 12px for containers, the portal's the same.
 `token-sets.json` MUST name the set `Common Ground` on the `nldesign` design system with primary
-colour #143462, background colour #143462, a logo, a dark logo and a favicon.
+colour #143462, background colour #F5F7FA (the workspace), a logo, a dark logo and a favicon.
 
 #### Scenario: The manifest matches the file
 - GIVEN the shipped `commonground` entry and `css/tokens/commonground.css`
 - WHEN the primary and the background colour are compared
 - THEN the manifest's primary MUST equal `--nldesign-color-primary`
-- AND its background MUST equal `--nldesign-color-header-background`
+- AND its background MUST equal the content surface token
 - AND each logo it names MUST exist as a self-contained SVG
 
 #### Scenario: Yellow and cyan paint nothing interactive
@@ -43,6 +43,7 @@ workplace layout or a workplace header style, so Nextcloud's own bar is drawn in
 administrator's stored choice MUST win.
 
 #### Scenario: The layout block
+@e2e exclude Read from token-sets.json: tests/vitest/commongroundTokenSet.spec.js and LayoutOptionsServiceTest resolve the block
 - GIVEN the shipped `commonground` entry
 - WHEN its `layout` block is read
 - THEN it MUST be stripe on, edge `top`, 264px, `rail`, and nothing else
@@ -94,13 +95,22 @@ reach 3:1 against a card. The figures the token file header states MUST be the m
 
 ### Requirement: The Logos Are The Common Ground Mark
 The set MUST ship `img/logos/commonground.svg` and `img/logos/commonground-dark.svg` (the two circles
-and the navy diamond with a white wordmark, for the navy bar), `commonground-emblem.svg` (the mark
-alone, the favicon) and `commonground-emblem-grey.svg` (the grey mark, the login watermark), each a
-self-contained SVG with inline fills, drawn from the design-system set.
+and the navy diamond with a white wordmark, for the navy bar), `commonground-on-light.svg` (the same
+mark with the navy wordmark, for the white login card), `commonground-emblem.svg` (the mark alone,
+the favicon) and `commonground-emblem-grey.svg` (the grey mark, the login watermark), each a
+self-contained SVG with inline fills, drawn from the design-system set. The login card MUST draw
+the navy wordmark in the light and the white one in the system dark preference, 140 by 56 pixels
+22px from the top, with the same selectors and importance as the NL Design rule it overrides.
+
+#### Scenario: The login card logo
+@e2e exclude Read from the stylesheets: tests/vitest/commongroundTokenSet.spec.js compares the rule selector for selector with the NL Design rule
+- GIVEN the override rule for `#body-login .guest-box.login-box::after`
+- WHEN its selectors and declarations are read, light and dark
+- THEN the selectors MUST equal the base rule's, the light rule MUST draw `commonground-on-light.svg` at 140 by 56 and 22px, and the dark one `commonground-dark.svg`
 
 #### Scenario: The logo files
 @e2e exclude Read from the files: tests/vitest/commongroundTokenSet.spec.js
-- GIVEN the four files
+- GIVEN the five files
 - WHEN each is read
 - THEN it MUST start with `<svg`, hold no `<style>` and no `href`, and draw the navy #143462, the cyan #00A1E5 and the logo yellow #FFC200 (the grey emblem excepted)
 

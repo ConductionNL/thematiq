@@ -3116,7 +3116,7 @@
 		"design_system": "nldesign",
 		"theming": {
 			"primary_color": "#143462",
-			"background_color": "#143462",
+			"background_color": "#F5F7FA",
 			"logo": "img/logos/commonground.svg",
 			"logo_dark": "img/logos/commonground-dark.svg",
 			"favicon": "img/logos/commonground-emblem.svg"

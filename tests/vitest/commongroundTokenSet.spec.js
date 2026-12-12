@@ -319,7 +319,7 @@ function pairs(t, main) {
 }
 
 describe('commonground: the manifest entry', () => {
-	it('is a restricted nldesign set held by VNG, with the navy primary, the navy bar and three logos', () => {
+	it('is a restricted nldesign set held by VNG, with the navy primary, the workspace colour and three logos', () => {
 		expect(ENTRY.name).toBe('Common Ground')
 		expect(ENTRY.design_system).toBe('nldesign')
 		expect(ENTRY.licence).toEqual({
@@ -334,7 +334,7 @@ describe('commonground: the manifest entry', () => {
 			LIGHT['--nldesign-color-primary'].toLowerCase(),
 		)
 		expect(ENTRY.theming.background_color.toLowerCase()).toBe(
-			LIGHT['--nldesign-color-header-background'].toLowerCase(),
+			LIGHT[SURFACE].toLowerCase(),
 		)
 		expect(ENTRY.theming).toMatchObject({
 			logo: 'img/logos/commonground.svg',
@@ -344,7 +344,7 @@ describe('commonground: the manifest entry', () => {
 	})
 
 	it('ships the four logos, each a self-contained SVG in the brand colours', () => {
-		for (const name of ['', '-dark', '-emblem', '-emblem-grey']) {
+		for (const name of ['', '-dark', '-on-light', '-emblem', '-emblem-grey']) {
 			const svg = read('img/logos/commonground' + name + '.svg')
 			expect(svg.startsWith('<svg'), name).toBe(true)
 			// Inline fills only: a logo is loaded as a background image, where
@@ -356,8 +356,9 @@ describe('commonground: the manifest entry', () => {
 				}
 			}
 		}
-		// The wordmark is white, for the navy bar.
+		// The wordmark is white for the navy bar and navy for a light card.
 		expect(read('img/logos/commonground.svg')).toContain('fill="#FFFFFF"')
+		expect(read('img/logos/commonground-on-light.svg')).not.toContain('#FFFFFF')
 	})
 
 	it('carries the seam along the top of the bar, a 264px navigation and the rail entry, and keeps Nextcloud\'s own bar', () => {
@@ -518,7 +519,7 @@ describe('commonground: the dark scheme', () => {
 	})
 
 	it('declares no colour outside a dark scope', () => {
-		const outside = []
+		const literals = []
 		postcss
 			.parse(read('css/token-overrides/commonground.css'))
 			.walkRules((rule) => {
@@ -526,10 +527,14 @@ describe('commonground: the dark scheme', () => {
 					rule.parent.type === 'atrule'
 					&& /prefers-color-scheme:\s*dark/.test(rule.parent.params)
 				if (!inMedia && !/data-theme/.test(rule.selector)) {
-					outside.push(rule.selector)
+					rule.walkDecls((d) => {
+						if (/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i.test(d.value)) {
+							literals.push(rule.selector + ' ' + d.prop + ': ' + d.value)
+						}
+					})
 				}
 			})
-		expect(outside).toEqual([])
+		expect(literals).toEqual([])
 	})
 
 	it('outranks the generated dark file, which loads after it', () => {
@@ -557,6 +562,63 @@ describe('commonground: the dark scheme', () => {
 			.update(fs.readFileSync(path.join(ROOT, 'css/tokens/commonground.css')))
 			.digest('hex')
 		expect(claimed[1]).toBe(actual)
+	})
+})
+
+describe('commonground: the logo on the login card', () => {
+	/**
+	 * The rules that draw the login logo in a stylesheet: those whose
+	 * selector list names the login card's `::after`, with their media query.
+	 *
+	 * @param {string} rel The stylesheet.
+	 * @return {Array<{media: string, selectors: Array<string>, decls: Record<string, string>}>} The rules.
+	 */
+	function loginLogoRules(rel) {
+		const found = []
+		postcss.parse(read(rel)).walkRules((rule) => {
+			const selectors = rule.selectors.map((sel) => sel.trim())
+			if (selectors.includes('#body-login .guest-box.login-box::after')) {
+				const decls = {}
+				rule.walkDecls((d) => {
+					decls[d.prop] = d.value + (d.important ? ' !important' : '')
+				})
+				const media = rule.parent.type === 'atrule' ? rule.parent.params : ''
+				found.push({ media, selectors, decls })
+			}
+		})
+		return found
+	}
+
+	const [base] = loginLogoRules('css/systems/nldesign/theme.css')
+	const [light, dark] = loginLogoRules('css/token-overrides/commonground.css')
+
+	it('follows the NL Design rule it overrides, selector for selector', () => {
+		expect(base.decls['background-image']).toBe('var(--nldesign-logo-url, none) !important')
+		expect(light.selectors).toEqual(base.selectors)
+		expect(dark.selectors).toEqual(base.selectors)
+	})
+
+	it('draws the navy wordmark on the light card and the white one on the dark card, 140 by 56', () => {
+		expect(light.media).toBe('')
+		expect(light.decls).toEqual({
+			top: '22px !important',
+			width: '140px !important',
+			height: '56px !important',
+			'background-image': "url('../../img/logos/commonground-on-light.svg') !important",
+		})
+		expect(dark.media).toMatch(/prefers-color-scheme:\s*dark/)
+		expect(dark.decls).toEqual({
+			'background-image': "url('../../img/logos/commonground-dark.svg') !important",
+		})
+		// The artwork is 1760 by 710: at 56px high it is 138.8px wide.
+		const [, width, height] = /viewBox="0 0 (\d+) (\d+)"/
+			.exec(read('img/logos/commonground-on-light.svg'))
+			.map(Number)
+		expect((56 * width) / height).toBeLessThan(140)
+		expect((56 * width) / height).toBeGreaterThan(138)
+		expect(22 + 56 + 22).toBe(100)
+		// The header gives the logo 80px, 32px high: the same proportions.
+		expect(Math.round((80 * height) / width)).toBe(32)
 	})
 })
 

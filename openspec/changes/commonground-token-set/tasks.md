@@ -5,10 +5,10 @@
 
 ## 2. Token set
 - [ ] 2.1 `css/tokens/commonground.css`, one flat `:root` block on the nldesign vocabulary.
-- [ ] 2.2 Logos: `commonground.svg`, `commonground-dark.svg`, `commonground-emblem.svg`, `commonground-emblem-grey.svg`.
+- [ ] 2.2 Logos: `commonground.svg`, `commonground-dark.svg`, `commonground-on-light.svg`, `commonground-emblem.svg`, `commonground-emblem-grey.svg`.
 - [ ] 2.3 `token-sets.json` entry with `theming`, `layout`, `login`, `font` and a restricted `licence`; `commonground.LICENSE.md`.
 - [ ] 2.4 Nunito Sans self-hosted (`scripts/build-fonts.js`, both font directories, REUSE.toml).
-- [ ] 2.5 Generated dark variant.
+- [ ] 2.5 Generated dark variant and `css/token-overrides/commonground.css` (the navy bar in the dark, two derived pairs, the login card logo).
 - [ ] 2.6 Generated token reference, contrast report, shell catalogue and coverage; licence and source tables.
 
 ## 3. Tests

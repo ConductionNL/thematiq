@@ -27,8 +27,9 @@ VNG's full brand, logo included, may be used for commonground.nu.
   cyan half, 4px) along the top of the navy bar and the login card, a 264px navigation and the
   rail selected entry. The top bar stays Nextcloud's own bar, painted navy; the light workplace
   bar is not used, because it is drawn for a white bar.
-- **Logos**: the white-wordmark logo for the navy bar (light and dark), the emblem as favicon
-  and the grey emblem as the login watermark, from the design-system set.
+- **Logos**: the white-wordmark logo for the navy bar (light and dark), the navy-wordmark logo for
+  the white login card, the emblem as favicon and the grey emblem as the login watermark, from the
+  design-system set.
 - **Restricted licence**: the name, logo and house style are VNG's (`commonground.LICENSE.md`).
   The set is refused until an administrator confirms the licence, like `vng`.
 - **Nunito Sans** (SIL OFL 1.1) is self-hosted in 400, 600, 700 and 800. commonground.nl serves
