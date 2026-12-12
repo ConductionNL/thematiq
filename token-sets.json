@@ -2409,7 +2409,7 @@
 				]
 			}
 		},
-		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamRef": "d88a611ebd6d937df1119c8a20f03581fddc6aee",
 		"upstreamVersion": "2.0.0",
 		"note": "Converted from @nl-design-system-community/kvk-design-tokens 1.0.0. Upstream ships only the NL Design System basis tokens and names no header, navigation or primary token, so the set maps KVK's own basis values onto Nextcloud's roles in its local overrides, as kvk.nl and the kvk boards draw them: a white top bar (default bg-document) with petrol text and icons (accent-1), petrol as the primary element (accent-1), magenta for the main button (action-1), blue links (action-2) and a magenta-to-orange band along the top of the bar (action-1 to highlight). The reasoning is on the set's reference page. The body font is Roboto, which Thematiq self-hosts; KVK's heading face Ciutadella is a retail typeface and is not shipped.",
 		"licence": {
