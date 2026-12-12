@@ -16,5 +16,5 @@
 - [x] 3.2 `tests/e2e/spec-coverage/officeeu-token-set.spec.ts`.
 - [x] 3.3 `ShippedSetLicencesTest` lists `officeeu` as restricted; `LayoutOptionsServiceTest`, `SetLogoReachTest` and the layout vitests name it.
 - [x] 3.4 Goldens re-recorded with the set in the seeded corpus.
+- [x] 3.5 Files to the boards of design-system#1499: tokens in the set, the Files rules in `css/token-overrides/officeeu.css`.
 
-Follow-up, not in this change: style Files to the boards `screens-src/officeeu/Files*` once they are merged in design-system.

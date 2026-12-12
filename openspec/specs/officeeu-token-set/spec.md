@@ -115,6 +115,22 @@ selectors and importance as the NL Design rule it overrides.
 - WHEN each is read
 - THEN it MUST start with `<svg`, hold no `<style>` and no `href`, the light and dark wordmarks MUST carry the yellow #FFE600 tag, and the on-light wordmark MUST be navy #020434
 
+### Requirement: Files Wears The Office EU Boards
+Nextcloud Files MUST follow the boards `screens-src/officeeu/Files*` (design-system#1499) where a
+token or a stylesheet reaches: the ink #181D27 as the main text, #535862 for sizes and dates, the
+list header on #FAFAFA with 12px uppercase labels, 54px rows with the name in 600 and the extension
+muted, the open and the checked row on the blue tint with a 4px blue rail, the selection bar on the
+blue tint, the current crumb in navy 600, the empty folder as a dashed drop zone in the field edge
+with 16px corners, and a search hit on the yellow tag with navy text. Every Files rule MUST live in
+`css/token-overrides/officeeu.css` and start at `#content.app-files`, so no other app changes.
+
+#### Scenario: The Files rules
+@e2e exclude Read from the stylesheet: tests/vitest/officeeuTokenSet.spec.js checks the scope and each declaration
+- GIVEN `css/token-overrides/officeeu.css`
+- WHEN its Files rules are read
+- THEN every selector MUST start at `#content.app-files`
+- AND the rows MUST be 54px with the blue rail on the open and the checked row
+
 ### Requirement: The Set Is Restricted To Permitted Use
 The entry MUST declare a restricted licence held by EUfforic Europe B.V., and
 `css/tokens/officeeu.LICENSE.md` MUST state that the name, logo and house style are EUfforic

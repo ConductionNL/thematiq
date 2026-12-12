@@ -83,3 +83,76 @@ div.guest-box.login-box::after {
 		background-image: url('../../img/logos/officeeu-dark.svg') !important;
 	}
 }
+
+/* FILES (boards officeeu/FilesList, FilesGrid, FilesEmpty and FilesSearch,
+ * design-system#1499). Nextcloud Files takes the set's tokens for the folder
+ * colour, the hovered and selected rows, the hairlines, the muted text and
+ * the corners; these rules add what the boards draw beyond the tokens:
+ * 54px rows with the name in 600 and its extension muted, the blue rail on
+ * the open and the checked row, the list header's small uppercase labels,
+ * the selection bar on the blue tint, the current crumb in navy, the empty
+ * folder as a dashed drop zone and the search hit on the yellow tag. Every
+ * rule starts at `#content.app-files`, so no other app is touched, and its
+ * id outranks the scoped Files rules. */
+#content.app-files .files-list {
+	--row-height: 54px;
+}
+
+#content.app-files .files-list__row-name-text {
+	font-weight: 600;
+}
+
+#content.app-files .files-list__row-name-ext {
+	color: var(--color-text-maxcontrast);
+	font-weight: 400;
+}
+
+#content.app-files .files-list__row--active,
+#content.app-files .files-list__row:has(.files-list__row-checkbox input:checked) {
+	background-color: var(--color-primary-element-light) !important;
+	box-shadow: inset 4px 0 0 var(--color-primary-element);
+}
+
+#content.app-files .files-list__thead {
+	background-color: var(--nldesign-color-background-dark) !important;
+}
+
+#content.app-files .files-list__thead th,
+#content.app-files .files-list__thead th .button-vue__text {
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--color-text-maxcontrast);
+}
+
+#content.app-files .files-list__thead:has(.files-list__row-head--selected) {
+	background-color: var(--color-primary-element-light) !important;
+	box-shadow: inset 0 -1px 0 var(--nldesign-color-primary-light-hover);
+}
+
+#content.app-files .files-list__breadcrumbs .vue-crumb {
+	font-size: 15px;
+	font-weight: 500;
+}
+
+#content.app-files .files-list__breadcrumbs .vue-crumb:last-child,
+#content.app-files .files-list__breadcrumbs .vue-crumb:last-child .button-vue__text {
+	color: var(--nldesign-component-heading-color);
+	font-weight: 600;
+}
+
+#content.app-files #app-content-vue > .empty-content,
+#content.app-files .files-list__empty .empty-content {
+	margin: 24px;
+	padding: 48px 24px;
+	border: 2px dashed var(--nldesign-color-border-dark);
+	border-radius: var(--nldesign-border-radius-large);
+}
+
+#content.app-files mark {
+	padding: 0 2px;
+	border-radius: 4px;
+	background-color: var(--officeeu-color-yellow);
+	color: var(--officeeu-color-navy);
+}

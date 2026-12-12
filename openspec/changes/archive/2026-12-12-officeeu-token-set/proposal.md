@@ -36,9 +36,12 @@ partner.
   serves itself.
 
 Nothing here is specific to Office EU in code: the set is configuration on the existing
-vocabulary, layout options and licence gate. Files picks up the set through the shared tokens: the
-hovered row, the selected row on the blue tint, the hairline and the rail.
+vocabulary, layout options and licence gate.
 
-**Out of scope:** Files views of their own. They are being drawn in design-system
-`screens-src/officeeu/Files*`; once those boards are merged, a follow-up change styles Files to
-them. Also out of scope: the website and portal themselves, and an app menu for the set.
+- **Files** follows the boards `screens-src/officeeu/Files*` (design-system#1499) through the set's
+  tokens and a Files section in `css/token-overrides/officeeu.css`, scoped to the Files app.
+
+**Out of scope:** the Files parts the notes of #1499 mark as new components or deeper changes (the
+product squares by MIME type, the sidebar, the quota card, the Sharing and Versions tabs, the
+viewer, `EuResidencyNote`, `ProductChipRow`, `FirstRunCard`, the New-menu entries, the search
+facets), the website and portal themselves, and an app menu for the set.

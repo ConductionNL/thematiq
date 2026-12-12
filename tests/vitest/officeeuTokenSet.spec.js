@@ -463,10 +463,15 @@ describe('officeeu: the palette', () => {
 		)
 	})
 
-	it('gives Files its hooks: the hovered row, the selected row and the hairline', () => {
+	it('gives Files its tokens (design-system#1499): the hovered and selected rows, the list header, the hairline, the ink and the muted text', () => {
 		expect(LIGHT['--nldesign-color-background-hover']).toBe('#EFF0F7')
 		expect(LIGHT['--nldesign-color-primary-light']).toBe('#EFF8FF')
+		expect(LIGHT['--nldesign-color-background-dark']).toBe('#FAFAFA')
 		expect(LIGHT['--nldesign-color-border']).toBe('#E9EAEB')
+		expect(LIGHT['--nldesign-color-border-dark']).toBe('#717680')
+		expect(LIGHT['--nldesign-color-text']).toBe('#181D27')
+		expect(LIGHT['--nldesign-color-text-muted']).toBe('#535862')
+		expect(ratio(LIGHT['--nldesign-color-text-muted'], LIGHT['--nldesign-color-background-dark'])).toBeGreaterThan(4.5)
 		expect(ratio(LIGHT['--nldesign-color-text'], LIGHT['--nldesign-color-background-hover'])).toBeGreaterThan(4.5)
 		expect(ratio(LIGHT['--nldesign-color-text'], LIGHT['--nldesign-color-primary-light'])).toBeGreaterThan(4.5)
 	})
@@ -509,6 +514,8 @@ describe('officeeu: every text pair reaches AA', () => {
 		expect(stated('#ffffff', '#020434')).toBe(19.63)
 		expect(stated('#020434', '#FFE600')).toBe(15.49)
 		expect(stated('#020434', '#F9F9F9')).toBe(18.65)
+		expect(stated('#181D27', '#ffffff')).toBe(16.88)
+		expect(stated('#181D27', '#F9F9F9')).toBe(16.04)
 		expect(stated('#2E2E39', '#ffffff')).toBe(13.41)
 		expect(stated('#2E2E39', '#F9F9F9')).toBe(12.74)
 		expect(stated('#535862', '#ffffff')).toBe(7.14)
@@ -577,6 +584,55 @@ describe('officeeu: the dark scheme', () => {
 			.update(fs.readFileSync(path.join(ROOT, 'css/tokens/officeeu.css')))
 			.digest('hex')
 		expect(claimed[1]).toBe(actual)
+	})
+})
+
+describe('officeeu: Files as the boards draw it', () => {
+	const rules = []
+	postcss.parse(read('css/token-overrides/officeeu.css')).walkRules((rule) => {
+		if (rule.selectors.some((sel) => sel.includes('.app-files'))) {
+			rules.push(rule)
+		}
+	})
+	const declared = (needle, prop) =>
+		rules
+			.filter((rule) => rule.selectors.some((sel) => sel.includes(needle)))
+			.flatMap((rule) => rule.nodes.filter((node) => node.prop === prop))
+			.map((node) => node.value)
+
+	it('scopes every Files rule to the Files app', () => {
+		expect(rules.length).toBeGreaterThan(0)
+		for (const rule of rules) {
+			for (const sel of rule.selectors) {
+				expect(sel.startsWith('#content.app-files '), sel).toBe(true)
+			}
+		}
+	})
+
+	it('draws 54px rows, the name in 600, and the blue rail on the open and the checked row', () => {
+		expect(declared('.files-list', '--row-height')).toEqual(['54px'])
+		expect(declared('.files-list__row-name-text', 'font-weight')).toEqual(['600'])
+		expect(declared('.files-list__row--active', 'box-shadow')).toEqual([
+			'inset 4px 0 0 var(--color-primary-element)',
+		])
+		expect(declared('input:checked', 'box-shadow')).toEqual([
+			'inset 4px 0 0 var(--color-primary-element)',
+		])
+	})
+
+	it('marks a search hit with the yellow tag and navy text, 15.49:1', () => {
+		expect(declared('mark', 'background-color')).toEqual(['var(--officeeu-color-yellow)'])
+		expect(declared('mark', 'color')).toEqual(['var(--officeeu-color-navy)'])
+		expect(ratio(LIGHT['--officeeu-color-navy'], LIGHT['--officeeu-color-yellow'])).toBeGreaterThan(15)
+	})
+
+	it('draws the empty folder as a dashed drop zone in the field edge, 16px corners', () => {
+		expect(declared('.empty-content', 'border')).toEqual([
+			'2px dashed var(--nldesign-color-border-dark)',
+		])
+		expect(declared('.empty-content', 'border-radius')).toEqual([
+			'var(--nldesign-border-radius-large)',
+		])
 	})
 })
 

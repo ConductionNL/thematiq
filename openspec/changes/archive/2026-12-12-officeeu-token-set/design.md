@@ -40,11 +40,20 @@ entry's label.
 
 ## Files
 
-Nextcloud Files reads the shared tokens: the hovered row (`--nldesign-color-background-hover`,
-#EFF0F7), the selected row (`--nldesign-color-primary-light`, #EFF8FF), the hairline and the
-navigation rail. The Files views of Office EU are being drawn in design-system
-`screens-src/officeeu/Files*`. They are not merged yet; a follow-up change styles Files to those
-boards.
+The Files boards `screens-src/officeeu/Files*` are merged in design-system (#1499), whose
+implementation notes map each decision to a token, a Files stylesheet rule or a new component.
+The tokens are in the set: the folder and the rail in the primary, the selected row on the blue
+tint, the hovered row #EFF0F7, the list header #FAFAFA, the hairline #E9EAEB, the field edge
+#717680, the ink #181D27 as main text, the muted #535862, 8px controls. The notes name #2E2E39 for
+Nextcloud's light text; thematiq maps that token to the avatar initials on the bar, so it stays
+white. The stylesheet part sits in `css/token-overrides/officeeu.css`, every rule under
+`#content.app-files`: row height, name weight, the rail on the open and checked row, the header
+labels, the selection bar, the current crumb, the empty drop zone and the search hit.
+
+Left for follow-ups: the product-coloured file squares by MIME type and the grid strip, the 400px
+sidebar with its tabs and preview strip, the quota card, the Sharing and Versions tab details, the
+viewer frame, and the new components of the notes (`EuResidencyNote`, `ProductChipRow`,
+`FirstRunCard`, the New-menu entries, the search facets; `BelongsToTab` is dossiq's).
 
 ## Verification
 

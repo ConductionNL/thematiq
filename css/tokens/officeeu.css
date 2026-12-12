@@ -34,7 +34,8 @@
  * white on #1570EF 4.57, white on #175CD3 5.99, #175CD3 on white 5.99, on the
  * ground #F9F9F9 5.69, on #EFF8FF 5.57 and on #D1E9FF 4.79, #1849A9 on
  * #EFF8FF 7.62, white on #020434 19.63, #020434 on #FFE600 15.49 and on the
- * ground 18.65, #2E2E39 on white 13.41 and on the ground 12.74, #535862 on
+ * ground 18.65, #181D27 on white 16.88 and on the ground 16.04, #2E2E39 on
+ * white 13.41 and on the ground 12.74, #535862 on
  * white 7.14 and on the ground 6.78, #BF000F on white 6.52 and on #FEF3F2
  * 5.99, white on #BF000F 6.52, #B54708 on the ground 5.15 and on #FFFAEB
  * 5.20, #008138 on white 5.00, on the ground 4.75 and on #ECFDF3 4.74,
@@ -80,19 +81,23 @@
 	--nldesign-logo-url: url('../../img/logos/officeeu.svg');
 	--nldesign-logo-width: 107px;
 
-	/* Background colours: the soft grey of a hovered row (also in Files),
-	 * the hairline and the field grey of the workplace shell. The main
-	 * background is managed by Nextcloud's theming system. */
+	/* Background colours: the soft grey of a hovered row, the near-white
+	 * of the Files list header (boards officeeu/Files*) and the field grey
+	 * of the workplace shell. The main background is managed by
+	 * Nextcloud's theming system. */
 	--nldesign-color-background-hover: #EFF0F7;
-	--nldesign-color-background-dark: #E9EAEB;
+	--nldesign-color-background-dark: #FAFAFA;
 	--nldesign-color-background-darker: #D5D7DA;
 	/* Header: navy with white text (19.63:1). */
 	--nldesign-color-header-background: #020434;
 	--nldesign-color-header-text: #ffffff;
 	/* Navigation */
 	--nldesign-color-nav-background: #ffffff;
-	/* Text colours: the body text #2E2E39 and #535862 for muted text. */
-	--nldesign-color-text: #2E2E39;
+	/* Text colours: the ink #181D27 for names and labels (Nextcloud's main
+	 * text, boards officeeu/Files*), and #535862 for sizes, dates and other
+	 * muted text. The light text stays white: it is the avatar initials on
+	 * the navy bar. */
+	--nldesign-color-text: #181D27;
 	--nldesign-color-text-muted: #535862;
 	--nldesign-color-text-light: #ffffff;
 	/* Status colours, each at least 4.7:1 on the ground; info is the link
