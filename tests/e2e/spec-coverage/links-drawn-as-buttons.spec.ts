@@ -125,7 +125,7 @@ test.describe('links drawn as buttons under Zuiddrecht', () => {
 	)
 
 	test(
-		// @e2e css-architecture::dqmijnwerk-termijnen-deze-week
+		// @e2e css-architecture::dqmywork-termijnen-deze-week
 		"a week strip item's title reads in the body ink, not underlined",
 		async ({ page }) => {
 			const seen = await render(
