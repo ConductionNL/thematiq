@@ -379,10 +379,10 @@ The editor MUST show the number of editable tokens the registry reports, and the
 Each design system SHALL define the typography tokens a token set may override: the font family (`--nldesign-font-family`), the three weights (`--nldesign-font-weight-default`, `--nldesign-font-weight-element`, `--nldesign-font-weight-heading`) and the component font sizes (`--nldesign-component-heading-1-font-size` to `-6-`, `--nldesign-component-textbox-font-size`, `--nldesign-component-button-font-size`). A token set that declares one of them SHALL win over the design system default for that token. The design system SHALL map the family to Nextcloud's `--font-face` and the weights to `--font-weight-default`, `--font-weight-element` and `--font-weight-heading`. Nextcloud's body size `--default-font-size` SHALL stay unmapped, so body text keeps Nextcloud's 15px. The token editor's Typography tab SHALL offer the family and the three weights as overrides; the heading and paragraph sizes SHALL be edited in the Typography component group drawn on TqComponents.
 
 #### Scenario: A token set brings its own heading size
-- GIVEN the Rijkshuisstijl token set declares `--nldesign-component-heading-1-font-size: 1.75rem`
+- GIVEN the KVK token set declares a level 1 heading size of 36px (`--utrecht-heading-1-font-size`, which the bridge maps onto `--nldesign-component-heading-1-font-size`)
 - WHEN an administrator applies that set
-- THEN a level 1 heading in the workspace renders at 1.75rem
-- AND a set that declares no heading size renders it at the design system default
+- THEN a level 1 heading in the workspace renders at 36px
+- AND a set that declares no heading size, such as Rijkshuisstijl, renders it at the design system default of 2.5rem
 
 #### Scenario: A token set brings its own weights
 - GIVEN a token set declares `--nldesign-font-weight-heading: 600`
