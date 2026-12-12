@@ -15,6 +15,7 @@ Barlow: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow
 Barlow Semi Condensed: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
 Figtree: Copyright 2022 The Figtree Project Authors (https://github.com/erikdkennedy/figtree)
 Nunito Sans: Copyright 2016 The Nunito Sans Project Authors (https://github.com/Fonthausen/NunitoSans)
+Montserrat: Copyright 2011 The Montserrat Project Authors (https://github.com/JulietaUla/Montserrat)
 Public Sans: Copyright 2015 The Public Sans Project Authors (https://github.com/uswds/public-sans)
 
 licensed under the SIL Open Font License, Version 1.1.

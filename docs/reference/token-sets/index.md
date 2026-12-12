@@ -46,6 +46,7 @@ The tokens of every shipped token set: the value, the dark-mode value, whether i
 - [Gemeente Noordoostpolder](./noordoostpolder.md) `noordoostpolder`
 - [Gemeente Noordwijk](./noordwijk.md) `noordwijk`
 - [Nederlandse Overheid Referentie Architectuur (NORA)](./nora.md) `nora`
+- [Office EU](./officeeu.md) `officeeu`
 - [OpenCatalogi](./opencatalogi.md) `opencatalogi`
 - [OpenWOO](./openwoo.md) `openwoo`
 - [Provincie Zuid-Holland](./provincie-zuid-holland.md) `provincie-zuid-holland`

@@ -674,6 +674,44 @@ const FAMILIES = [
 			},
 		],
 	},
+	{
+		family: 'Montserrat',
+		spdx: 'OFL-1.1',
+		copyright:
+			'2011 The Montserrat Project Authors (https://github.com/JulietaUla/Montserrat)',
+		upstream: '@fontsource/montserrat 5.3.1',
+		note: 'The typeface office.eu serves itself, for the officeeu set; 700 is reserved for the biggest numbers.',
+		faces: [
+			{
+				weight: 400,
+				style: 'normal',
+				local: 'Montserrat',
+				file: 'montserrat-latin-400-normal',
+				formats: ['woff2'],
+			},
+			{
+				weight: 500,
+				style: 'normal',
+				local: 'Montserrat Medium',
+				file: 'montserrat-latin-500-normal',
+				formats: ['woff2'],
+			},
+			{
+				weight: 600,
+				style: 'normal',
+				local: 'Montserrat SemiBold',
+				file: 'montserrat-latin-600-normal',
+				formats: ['woff2'],
+			},
+			{
+				weight: 700,
+				style: 'normal',
+				local: 'Montserrat Bold',
+				file: 'montserrat-latin-700-normal',
+				formats: ['woff2'],
+			},
+		],
+	},
 ]
 
 /**
