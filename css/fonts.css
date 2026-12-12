@@ -810,6 +810,53 @@
 }
 
 /*
+ * Montserrat — OFL-1.1.
+ * Copyright 2011 The Montserrat Project Authors (https://github.com/JulietaUla/Montserrat).
+ * From @fontsource/montserrat 5.3.1, latin subset.
+ * The typeface office.eu serves itself, for the officeeu set; 700 is reserved for the biggest numbers.
+ */
+
+@font-face {
+	font-family: 'Montserrat';
+	src:
+		local('Montserrat'),
+		url('fonts/montserrat-latin-400-normal.woff2') format('woff2');
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Montserrat';
+	src:
+		local('Montserrat Medium'),
+		url('fonts/montserrat-latin-500-normal.woff2') format('woff2');
+	font-weight: 500;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Montserrat';
+	src:
+		local('Montserrat SemiBold'),
+		url('fonts/montserrat-latin-600-normal.woff2') format('woff2');
+	font-weight: 600;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Montserrat';
+	src:
+		local('Montserrat Bold'),
+		url('fonts/montserrat-latin-700-normal.woff2') format('woff2');
+	font-weight: 700;
+	font-style: normal;
+	font-display: swap;
+}
+
+/*
  * Poppins — OFL-1.1.
  * Copyright 2020 The Poppins Project Authors (https://github.com/itfoundry/Poppins).
  * From @fontsource/poppins 5.3.1, latin subset.

@@ -39,6 +39,13 @@ list is in `docs/reference/token-set-licences.md`.
   navigation and a black rail on the grey, the traced Proxy logos and a generated dark variant
   that keeps the orange. Restricted: the brand is Proxy Services'. Poppins (SIL OFL) is now
   self-hosted.
+- **Office EU.** The `officeeu` token set gives the environments of Office EU, the European office
+  suite of EUfforic Europe B.V., the look of office.eu: blue `#1570EF` for every action, a navy
+  `#020434` bar and headings, the yellow EU tag `#FFE600` with navy on it for the count badge and
+  the end of the tag line along the top of the bar, teal only as a dot or an icon, 8px corners and
+  Montserrat. A 264px navigation with a blue rail on the blue tint, office.eu's own logos and a
+  generated dark variant that keeps the bar navy. Restricted: the brand is EUfforic Europe's.
+  Montserrat (SIL OFL) is now self-hosted.
 - **Common Ground.** The `commonground` token set gives the DAWO workplaces on commonground.nu
   the look of Common Ground, the programme of VNG: navy `#143462` for every action, the top bar and
   the selected entry, yellow `#F6AD00` and cyan `#00A1E5` as fills only (the seam along the top of

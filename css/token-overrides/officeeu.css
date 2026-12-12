@@ -1,0 +1,158 @@
+/* SPDX-License-Identifier: EUPL-1.2
+   SPDX-FileCopyrightText: 2026 Conduction B.V.
+
+   Office EU overrides: what the dark generator derives below AA or away
+   from the brand, set by hand in the two dark scopes, and the logo on the
+   login card.
+
+   1. THE BAR STAYS NAVY. The generator treats the navy header as a surface
+      to lighten and turned it into a lilac #b0b3f8 with a grey #9e9e9e
+      label (1.35:1), under the white wordmark. In the dark the bar is the
+      dark navy #0a0b2e of office.eu's dark scheme, with white on it
+      (19.09:1).
+
+   2. THE SELECTED ENTRY. The generated label #5687e7 is 4.42:1 on the wash
+      Nextcloud 34 draws and 4.14:1 hovered, and the generated solid fill
+      #1b6de0 carries the dark primary text #111111 at 3.87:1. Both take the
+      dark primary #8cb9f7: the label 6.49:1 on its wash (5.62:1 hovered),
+      #111111 on the fill 9.35:1.
+
+   3. THREE DERIVED PAIRS UNDER AA. The info colour #3371de is 3.89:1 on a
+      dark card; it takes office.eu's dark link #2e90fa, 5.54:1. The purple
+      hue text #8058e4 is 4.16:1 on its tint; it takes #9b8afb, 6.98:1. The
+      hero button keeps its blue #1b6de0, and its label, generated grey
+      #9e9e9e (1.81:1), turns white, 4.87:1.
+
+   4. THE LOGO ON THE LOGIN CARD. The NL Design sheet draws the set's logo,
+      the white wordmark made for the navy bar, on the white login card,
+      where it would vanish. The card takes office.eu's navy wordmark instead
+      (img/logos/officeeu-on-light.svg), and the white one again on the dark
+      card of the system dark preference (the login page has no explicit
+      theme). The artwork is 3.34 times as wide as it is high: 187 by 56
+      pixels, centred in the 100px the card keeps free above the form. Same
+      selectors as the rule it follows (css/systems/nldesign/theme.css);
+      this file loads after it.
+
+   This lives outside `css/tokens/` because a shipped token file is one flat
+   `:root { }` block with no at-rule (TokenCssShapeTest). The selectors start
+   with `:root` so they outrank the generated dark file, which loads after
+   this one. */
+@media (prefers-color-scheme: dark) {
+	:root
+		body:not([data-theme-light]):not([data-theme-dark]):not(
+			[data-theme-light-highcontrast]
+		):not([data-theme-dark-highcontrast]) {
+		--nldesign-color-header-background: #0a0b2e;
+		--nldesign-color-header-text: #ffffff;
+		--nldesign-component-navigation-active-background-color: #8cb9f7;
+		--nldesign-component-navigation-active-color: #8cb9f7;
+		--nldesign-color-info: #2e90fa;
+		--nldesign-color-info-rgb: 46, 144, 250;
+		--nl-color-purple-text: #9b8afb;
+		--nldesign-hero-action-color: #ffffff;
+	}
+}
+
+:root body[data-theme-dark],
+:root body[data-themes*='dark'] {
+	--nldesign-color-header-background: #0a0b2e;
+	--nldesign-color-header-text: #ffffff;
+	--nldesign-component-navigation-active-background-color: #8cb9f7;
+	--nldesign-component-navigation-active-color: #8cb9f7;
+	--nldesign-color-info: #2e90fa;
+	--nldesign-color-info-rgb: 46, 144, 250;
+	--nl-color-purple-text: #9b8afb;
+	--nldesign-hero-action-color: #ffffff;
+}
+
+#body-login .guest-box.login-box::after,
+#body-login div.guest-box::after,
+.guest-box.login-box::after,
+div.guest-box.login-box::after {
+	top: 22px !important;
+	width: 187px !important;
+	height: 56px !important;
+	background-image: url('../../img/logos/officeeu-on-light.svg') !important;
+}
+
+@media (prefers-color-scheme: dark) {
+	#body-login .guest-box.login-box::after,
+	#body-login div.guest-box::after,
+	.guest-box.login-box::after,
+	div.guest-box.login-box::after {
+		background-image: url('../../img/logos/officeeu-dark.svg') !important;
+	}
+}
+
+/* FILES (boards officeeu/FilesList, FilesGrid, FilesEmpty and FilesSearch,
+ * design-system#1499). Nextcloud Files takes the set's tokens for the folder
+ * colour, the hovered and selected rows, the hairlines, the muted text and
+ * the corners; these rules add what the boards draw beyond the tokens:
+ * 54px rows with the name in 600 and its extension muted, the blue rail on
+ * the open and the checked row, the list header's small uppercase labels,
+ * the selection bar on the blue tint, the current crumb in navy, the empty
+ * folder as a dashed drop zone and the search hit on the yellow tag. Every
+ * rule starts at `#content.app-files`, so no other app is touched, and its
+ * id outranks the scoped Files rules. */
+#content.app-files .files-list {
+	--row-height: 54px;
+}
+
+#content.app-files .files-list__row-name-text {
+	font-weight: 600;
+}
+
+#content.app-files .files-list__row-name-ext {
+	color: var(--color-text-maxcontrast);
+	font-weight: 400;
+}
+
+#content.app-files .files-list__row--active,
+#content.app-files .files-list__row:has(.files-list__row-checkbox input:checked) {
+	background-color: var(--color-primary-element-light) !important;
+	box-shadow: inset 4px 0 0 var(--color-primary-element);
+}
+
+#content.app-files .files-list__thead {
+	background-color: var(--nldesign-color-background-dark) !important;
+}
+
+#content.app-files .files-list__thead th,
+#content.app-files .files-list__thead th .button-vue__text {
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--color-text-maxcontrast);
+}
+
+#content.app-files .files-list__thead:has(.files-list__row-head--selected) {
+	background-color: var(--color-primary-element-light) !important;
+	box-shadow: inset 0 -1px 0 var(--nldesign-color-primary-light-hover);
+}
+
+#content.app-files .files-list__breadcrumbs .vue-crumb {
+	font-size: 15px;
+	font-weight: 500;
+}
+
+#content.app-files .files-list__breadcrumbs .vue-crumb:last-child,
+#content.app-files .files-list__breadcrumbs .vue-crumb:last-child .button-vue__text {
+	color: var(--nldesign-component-heading-color);
+	font-weight: 600;
+}
+
+#content.app-files #app-content-vue > .empty-content,
+#content.app-files .files-list__empty .empty-content {
+	margin: 24px;
+	padding: 48px 24px;
+	border: 2px dashed var(--nldesign-color-border-dark);
+	border-radius: var(--nldesign-border-radius-large);
+}
+
+#content.app-files mark {
+	padding: 0 2px;
+	border-radius: 4px;
+	background-color: var(--officeeu-color-yellow);
+	color: var(--officeeu-color-navy);
+}

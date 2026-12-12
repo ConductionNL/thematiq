@@ -298,6 +298,13 @@
             "textThreshold": 4.5,
             "uiThreshold": 3.0
         },
+        "officeeu": {
+            "verdict": "pass",
+            "textRatio": 4.57,
+            "uiRatio": 4.34,
+            "textThreshold": 4.5,
+            "uiThreshold": 3.0
+        },
         "opencatalogi": {
             "verdict": "pass",
             "textRatio": 5.05,

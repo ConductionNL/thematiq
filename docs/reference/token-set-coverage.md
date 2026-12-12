@@ -73,6 +73,7 @@ that lowers the allow-list count with nothing fixed, so it has to be written dow
 | noordoostpolder | 54/87 | self-hosted | no (known) | pass |
 | noordwijk | 79/87 | self-hosted | yes | pass |
 | nora | 50/87 | self-hosted | no (known) | pass |
+| officeeu | 0/87 | self-hosted | yes | pass |
 | opencatalogi | 79/87 | declared | yes | pass |
 | openwoo | 0/87 | system | no (known) | pass |
 | provincie-zuid-holland | 56/87 | declared | yes | pass |
