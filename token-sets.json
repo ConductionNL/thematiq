@@ -3108,5 +3108,66 @@
 			]
 		},
 		"note": "Conduction's own design for the fictitious installation company of the workspace-demo business setup (2 December 2026), drawn first on identity.conduction.nl/screens (set zuidwaard). Nothing is borrowed from a real company: the name, the mark (the sun under a roof), the palette and the sun line are invented for the demo. Source Sans 3 is bundled under the OFL."
+	},
+	{
+		"id": "officeeu",
+		"name": "Office EU",
+		"description": "The house style of Office EU, the European office suite of EUfforic Europe B.V. built on Nextcloud Hub, for Office EU's own environment, its customer environments and its client portal: blue #1570EF for every action, a navy #020434 bar and headings, the yellow EU tag #FFE600 with navy on it for counters and the end of the tag line, teal #00979E only as a dot or an icon, Untitled UI greys, 8px corners, Montserrat. Restricted: the brand is EUfforic Europe's.",
+		"design_system": "nldesign",
+		"theming": {
+			"primary_color": "#1570EF",
+			"background_color": "#F9F9F9",
+			"logo": "img/logos/officeeu.svg",
+			"logo_dark": "img/logos/officeeu-dark.svg",
+			"favicon": "img/logos/officeeu-emblem.svg"
+		},
+		"layout": {
+			"brand_stripe": true,
+			"brand_stripe_edge": "top",
+			"navigation_width": 264,
+			"navigation_active_style": "rail"
+		},
+		"login": {
+			"title": {
+				"nl": "Inloggen op je werkplek",
+				"en": "Sign in to your workplace"
+			},
+			"subtitle": {
+				"nl": "Log in met je Office EU-account. Je komt dan direct op je startpagina, met je bestanden, mail en agenda.",
+				"en": "Sign in with your Office EU account. You then land on your start page, with your files, mail and calendar."
+			},
+			"sso_label": {
+				"nl": "Inloggen met je Office EU-account",
+				"en": "Sign in with your Office EU account"
+			},
+			"username_label": {
+				"nl": "E-mailadres",
+				"en": "Email address"
+			},
+			"submit_label": {
+				"nl": "Inloggen",
+				"en": "Sign in"
+			},
+			"reset_label": {
+				"nl": "Wachtwoord vergeten?",
+				"en": "Forgot your password?"
+			},
+			"divider": {
+				"nl": "of met een wachtwoord",
+				"en": "or with a password"
+			},
+			"footer": {
+				"nl": "Office EU · werkplek op Nextcloud Hub · gehost in de EU",
+				"en": "Office EU · workplace on Nextcloud Hub · hosted in the EU"
+			}
+		},
+		"note": "Conduction's set for Office EU, a partner, from ConductionNL/design-system screens-src/officeeu/ (12 December 2026), every value read from office.eu's live CSS and the app.office.eu shell. The teal as text #007A80 is derived there for WCAG AA, the deep blue #1849A9 of the selected entry's label here; everything else is the site's. The logos are office.eu's own files (office-eu-logo.svg, office-footer-logo.svg, office-eu-product.svg). Ruben van der Linde confirmed on 12 December 2026 that Office EU's full brand, logo included, may be used for Office EU's environments and client portal. Montserrat, the typeface office.eu serves itself, is bundled under the OFL.",
+		"licence": {
+			"id": "LicenseRef-officeeu-house-style",
+			"package": "office.eu (no published package)",
+			"version": "",
+			"holder": "EUfforic Europe B.V.",
+			"restricted": true
+		}
 	}
 ]
