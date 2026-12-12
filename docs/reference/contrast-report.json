@@ -412,8 +412,8 @@
         },
         "vng": {
             "verdict": "pass",
-            "textRatio": 11.98,
-            "uiRatio": 11.98,
+            "textRatio": 9.62,
+            "uiRatio": 9.62,
             "textThreshold": 4.5,
             "uiThreshold": 3.0
         },
