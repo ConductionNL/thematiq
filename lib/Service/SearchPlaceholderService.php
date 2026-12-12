@@ -46,7 +46,9 @@ use Throwable;
  *
  * The text is an English source string translated through the app's own
  * catalogue (thematiq's for the `*` entry), so the field speaks the
- * person's language. With no text, nothing is injected and Nextcloud's own
+ * person's language. A theme entry may instead be a map of language code to
+ * words (`{"nl": "Zoek op het intranet", "en": "Search the intranet"}`): the
+ * person's language is read from it as written. With no text, nothing is injected and Nextcloud's own
  * words stay. Presentation, never a dependency: a failure is logged and the
  * page keeps Nextcloud's words.
  *
@@ -125,7 +127,7 @@ class SearchPlaceholderService {
 		}
 
 		if (isset($map['*']) === true) {
-			return $this->translate(appId: Application::APP_ID, text: $map['*']);
+			return $this->words(appId: Application::APP_ID, entry: $map['*']);
 		}
 
 		return null;
@@ -135,7 +137,7 @@ class SearchPlaceholderService {
 	 * The words for one app: the theme's entry for it, else the app's own text, through the app's catalogue.
 	 *
 	 * @param string $app The app id, empty on a page of no app.
-	 * @param array<string, string> $map The theme's map.
+	 * @param array<string, string|array<string, string>> $map The theme's map.
 	 *
 	 * @return string|null The words, or null when neither names any.
 	 */
@@ -145,7 +147,7 @@ class SearchPlaceholderService {
 		}
 
 		if (isset($map[$app]) === true) {
-			return $this->translate(appId: $app, text: $map[$app]);
+			return $this->words(appId: $app, entry: $map[$app]);
 		}
 
 		$own = trim($this->appConfig->getValueString($app, self::APP_KEY, ''));
@@ -201,9 +203,9 @@ class SearchPlaceholderService {
 	 */
 	public function pagePlaceholders(): array {
 		$pages = [];
-		foreach ($this->themeMap() as $key => $text) {
+		foreach ($this->themeMap() as $key => $entry) {
 			if (str_starts_with($key, '/') === true && strlen($key) > 1) {
-				$pages[$key] = $this->translate(appId: Application::APP_ID, text: $text);
+				$pages[$key] = $this->words(appId: Application::APP_ID, entry: $entry);
 			}
 		}
 
@@ -211,22 +213,91 @@ class SearchPlaceholderService {
 	}//end pagePlaceholders()
 
 	/**
-	 * The theme's map, without empty or non-string entries.
+	 * The theme's map, without empty entries. An entry is a source string or
+	 * a map of language code to the words in that language.
 	 *
-	 * @return array<string, string> App id (or `*`) to text.
+	 * @return array<string, string|array<string, string>> App id (or `*`) to text.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-an-app-or-the-theme-words-the-search-field
 	 */
 	private function themeMap(): array {
 		$map = [];
 		foreach ($this->storedMap() as $key => $text) {
-			if (is_string($key) === true && is_string($text) === true && trim($text) !== '') {
+			if (is_string($key) === false) {
+				continue;
+			}
+
+			if (is_string($text) === true && trim($text) !== '') {
 				$map[$key] = trim($text);
+				continue;
+			}
+
+			$languages = $this->languageMap(value: $text);
+			if ($languages !== []) {
+				$map[$key] = $languages;
 			}
 		}
 
 		return $map;
 	}//end themeMap()
+
+	/**
+	 * A language map's filled entries, keyed by language code.
+	 *
+	 * @param mixed $value The stored entry.
+	 *
+	 * @return array<string, string> Language code to words.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-an-app-or-the-theme-words-the-search-field
+	 */
+	private function languageMap(mixed $value): array {
+		if (is_array($value) === false) {
+			return [];
+		}
+
+		$languages = [];
+		foreach ($value as $language => $words) {
+			if (is_string($language) === true && is_string($words) === true && trim($words) !== '') {
+				$languages[$language] = trim($words);
+			}
+		}
+
+		return $languages;
+	}//end languageMap()
+
+	/**
+	 * The words of one entry: a source string through the app's catalogue, or
+	 * from a language map the person's language, else its base language
+	 * (`en` for `en_GB`), else the map's first entry.
+	 *
+	 * @param string $appId The app whose catalogue holds a source string.
+	 * @param string|array<string, string> $entry The entry.
+	 *
+	 * @return string The words.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-an-app-or-the-theme-words-the-search-field
+	 */
+	private function words(string $appId, string|array $entry): string {
+		if (is_string($entry) === true) {
+			return $this->translate(appId: $appId, text: $entry);
+		}
+
+		$language = $this->l10nFactory->findLanguage();
+		$base = strtolower(explode('_', str_replace('-', '_', $language))[0]);
+		if (isset($entry[$language]) === true) {
+			return $entry[$language];
+		}
+
+		if (isset($entry[$base]) === true) {
+			return $entry[$base];
+		}
+
+		foreach ($entry as $words) {
+			return $words;
+		}
+
+		return '';
+	}//end words()
 
 	/**
 	 * The theme's map as stored, decoded.

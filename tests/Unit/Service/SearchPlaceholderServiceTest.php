@@ -59,6 +59,13 @@ class SearchPlaceholderServiceTest extends TestCase {
 	private int $scripts = 0;
 
 	/**
+	 * The person's language.
+	 *
+	 * @var string
+	 */
+	private string $language = 'en';
+
+	/**
 	 * The service, with the script seam counted.
 	 *
 	 * @return SearchPlaceholderService The service.
@@ -70,6 +77,7 @@ class SearchPlaceholderServiceTest extends TestCase {
 		);
 
 		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory->method('findLanguage')->willReturnCallback(fn () => $this->language);
 		$factory->method('get')->willReturnCallback(function (string $app) {
 			$l10n = $this->createMock(originalClassName: IL10N::class);
 			$l10n->method('t')->willReturnCallback(fn (string $text) => ($app === 'emptycatalogue' ? '' : $app . ':' . $text));
@@ -128,6 +136,7 @@ class SearchPlaceholderServiceTest extends TestCase {
 		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$this->values = [];
 		$this->scripts = 0;
+		$this->language = 'en';
 	}
 
 	/**
@@ -216,6 +225,32 @@ class SearchPlaceholderServiceTest extends TestCase {
 			actual: $this->service()->pagePlaceholders()
 		);
 		$this->assertSame(expected: 'launchpad:Search the intranet', actual: $this->service()->placeholderFor('launchpad'));
+	}
+
+	/**
+	 * A language map entry gives the person's language as written, its base
+	 * language for a regional code, else its first entry.
+	 *
+	 * @return void
+	 */
+	public function testALanguageMapEntryGivesThePersonsLanguage(): void {
+		$this->values['thematiq']['search_placeholders'] = json_encode([
+			'launchpad' => ['nl' => 'Zoek op het intranet', 'en' => 'Search the intranet'],
+			'/apps/launchpad/demo-kcc' => ['nl' => 'Zoek in alle apps', 'en' => 'Search all apps'],
+			'dossiq' => ['nl' => ' ', 'de' => 3],
+		]);
+		$this->assertSame(expected: 'Search the intranet', actual: $this->service()->placeholderFor('launchpad'));
+		$this->assertSame(expected: ['/apps/launchpad/demo-kcc' => 'Search all apps'], actual: $this->service()->pagePlaceholders());
+		$this->assertNull(actual: $this->service()->placeholderFor('dossiq'));
+
+		$this->language = 'nl';
+		$this->assertSame(expected: 'Zoek op het intranet', actual: $this->service()->placeholderFor('launchpad'));
+
+		$this->language = 'en_GB';
+		$this->assertSame(expected: 'Search the intranet', actual: $this->service()->placeholderFor('launchpad'));
+
+		$this->language = 'fr';
+		$this->assertSame(expected: 'Zoek op het intranet', actual: $this->service()->placeholderFor('launchpad'));
 	}
 
 	/**
