@@ -45,7 +45,7 @@ The list holds over sixty sets. Type part of a name or id in the search field ab
 | **Gemeente Tubbergen** | `#067432` | |
 | **Gemeente Venray** | `#2A8113` | |
 | **Gemeente Vught** | `#0088AD` | |
-| **VNG** (Vereniging Nederlandse Gemeenten) | `#003865` | Yes |
+| **VNG** (Vereniging Nederlandse Gemeenten) | `#004488` | Yes |
 | **Gemeente Westervoort** | `#003C6B` | |
 | **Gemeente Utrecht** | `#24578F` | Yes |
 | **Gemeente Den Haag** | `#1a7a3e` | Yes |
