@@ -58,12 +58,12 @@ MUST win.
 ### Requirement: Every Text Pair Reaches AA
 Every text and background pair the set names MUST reach 4.5:1 in light and in both dark scopes:
 text, muted text, links, the status colours and the accent text on a card and on the workspace;
-the primary button label; the primary on its light tint; the header text on the bar; the selected
+the primary button label; the light primary text on its tint; the header text on the bar; the selected
 navigation label on Nextcloud 34's wash and on the solid fill of 32 and 33; the badge number on its
 ground; each status pill label and each of the seven hue texts on its tint; the accent text on the
 accent tint; the attention text on the attention ground; the footer, hero and hero button labels.
-In the light the accent text MUST also reach 4.5:1 on the yellow itself. A control border MUST
-reach 3:1 against a card. The figures the token file header states MUST be the measured ones.
+In the light the accent text MUST also reach 4.5:1 on the yellow itself. A control border and the
+blue rail on its tint MUST reach 3:1 against their ground; the bright blue is never text. The figures the token file header states MUST be the measured ones.
 
 #### Scenario: Light and dark pairs
 @e2e exclude Computed from the token files: tests/vitest/officeeuTokenSet.spec.js resolves the cascade and computes each ratio
