@@ -243,7 +243,7 @@ test.describe('La Frankendesk token set', () => {
 		expect(drift).toEqual([])
 	})
 
-	// @e2e frankendesk-token-set::the-font-stack-is-the-one-departure
+	// @e2e frankendesk-token-set::public-sans-square-corners
 	// Public Sans, square corners (frankendesk-tricolore-tokens).
 	test('the set wears the tricolore: bleu France, Public Sans, square corners', async ({ page }) => {
 		expect(
