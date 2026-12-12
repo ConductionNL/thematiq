@@ -108,6 +108,10 @@
 	--nldesign-color-error: #d32f2f;
 	--nldesign-color-error-rgb: 211, 47, 47;
 	--nldesign-color-error-hover: #e5352c;
+	/* Error text on the page. The same red as the fill here; named so the dark
+	 * variant derives it as text (lightness held at 0.62 or more), which keeps
+	 * it at 4.5:1 on the dark page where the derived fill is not. */
+	--nldesign-color-error-text: #d32f2f;
 
 	--nldesign-color-warning: #b85300;
 	--nldesign-color-warning-rgb: 184, 83, 0;
