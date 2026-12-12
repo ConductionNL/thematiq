@@ -1,0 +1,223 @@
+/**
+ * Proxy Services Design Tokens
+ *
+ * Proxy Services B.V. (proxy.nl, Rotterdam) is an enterprise IT, open source
+ * and cloud specialist, and a Nextcloud partner: the Proxy Platform runs
+ * Managed Nextcloud. Its environments and its client portal Mijn Proxy wear
+ * this look. The values are the record of ConductionNL/design-system
+ * screens-src/proxyservices/tokens/proxyservices.css (12 December 2026), every
+ * one read from proxy.nl's live CSS: styles.css (`--orange: #fa3200`,
+ * `--black: #1e1e1e`, the greys #333333, #62717a, #dcdcdc and #efefef, the bar
+ * colour #0e2431, the square buttons with a 2px border), home-v2.css (black
+ * #000000 on the orange button) and fonts.css (Poppins). The name, wordmark
+ * and flame are Proxy Services'; see proxyservices.LICENSE.md.
+ *
+ * WHAT MAKES IT PROXY. White with black type, one orange, square buttons and
+ * a lot of air. Proxy black #1e1e1e is the action colour: links, headings,
+ * Nextcloud's primary buttons, the rail of the selected entry, the focus.
+ * Proxy orange #fa3200 is the signal: the flame of the wordmark, the count
+ * badge, the flame line and the primary button of the component library.
+ * White on orange is 3.80:1, so the orange carries black #000000 (5.52:1),
+ * as proxy.nl's own sheet does; Proxy black #1e1e1e on it is 4.38:1 and is
+ * not used there. As text the orange is #b82500.
+ *
+ * THE BAR. The light workplace: a white bar with the flame and the app name,
+ * and the flame line under it, 72px orange and then black to the edge.
+ *
+ * NEVER: white on orange (3.80), #1e1e1e on orange (4.38), orange as text.
+ *
+ * Every text pair below reaches WCAG AA (4.5:1), computed, not estimated:
+ * white on #1e1e1e 16.67, white on #0e2431 15.97, #1e1e1e on white 16.67,
+ * on the ground #f5f5f5 15.29 and on #efefef 14.50, #000000 on #fa3200 5.52,
+ * #b82500 on white 6.36, on the ground 5.83 and on #fff1ec 5.77, #333333 on
+ * white 12.63 and on the ground 11.59, #62717a on white 5.05 and on the
+ * ground 4.63, #a30000 on white 8.21, white on #a30000 8.21, #7a4f00 on the
+ * ground 6.54, #1e6b2a on the ground 6.03, #185a8a on the ground 6.72,
+ * #1e6b2a on #e7f3ea 5.77, #7a4f00 on #fff4de 6.53, #a30000 on #fcedec 7.22,
+ * #185a8a on #e3eef7 6.22, #333333 on #e8e8e8 10.31. The field edge #6f7a84
+ * is 4.38:1 on white, over the 3:1 a control needs.
+ */
+
+:root {
+	/* Primary interactive colour: Proxy black */
+	--nldesign-color-primary: #1e1e1e;
+	--nldesign-color-primary-text: #ffffff;
+	/* The hover of a black action: Proxy night, the bar colour of
+	 * proxy.nl (white on it 15.97:1). */
+	--nldesign-color-primary-hover: #0e2431;
+	/* The light primary: proxy.nl's grey, the selected entry and row. */
+	--nldesign-color-primary-light: #efefef;
+	--nldesign-color-primary-light-hover: #e8e8e8;
+	/* Text on the light primary: Proxy black, 14.50:1 on #efefef. */
+	--nldesign-color-primary-light-text: #1e1e1e;
+
+	/* Proxy palette */
+	--proxyservices-color-black: #1e1e1e;
+	--proxyservices-color-night: #0e2431;
+	--proxyservices-color-orange: #fa3200;
+	--proxyservices-color-orange-text: #b82500;
+	--proxyservices-color-orange-tint: #fff1ec;
+	--proxyservices-color-on-orange: #000000;
+	--proxyservices-color-ink: #232323;
+	--proxyservices-color-text: #333333;
+	--proxyservices-color-muted: #62717a;
+	--proxyservices-color-line: #dcdcdc;
+	--proxyservices-color-soft: #f3f3f3;
+	--proxyservices-color-grey: #efefef;
+	--proxyservices-color-ground: #f5f5f5;
+	--proxyservices-color-chip: #e8e8e8;
+	--proxyservices-color-field: #6f7a84;
+
+	/* Logo image: the black wordmark with the orange flame, for the white
+	 * bar and the white login card. It is 3.56 times as wide as it is high;
+	 * 114px gives it 32px. */
+	--nldesign-logo-url: url('../../img/logos/proxyservices.svg');
+	--nldesign-logo-width: 114px;
+
+	/* Background colours: the soft grey of a hovered row, proxy.nl's grey
+	 * and its hairline. The main background is managed by Nextcloud's
+	 * theming system. */
+	--nldesign-color-background-hover: #f3f3f3;
+	--nldesign-color-background-dark: #efefef;
+	--nldesign-color-background-darker: #dcdcdc;
+	/* Header: white with the ink (15.72:1); the flame line closes it. */
+	--nldesign-color-header-background: #ffffff;
+	--nldesign-color-header-text: #232323;
+	/* Navigation */
+	--nldesign-color-nav-background: #ffffff;
+	/* Text colours: proxy.nl's #333333, and #62717a for muted text. */
+	--nldesign-color-text: #333333;
+	--nldesign-color-text-muted: #62717a;
+	--nldesign-color-text-light: #ffffff;
+	/* Status colours of the boards, each at least 6:1 on the ground. */
+	--nldesign-color-error: #a30000;
+	--nldesign-color-error-rgb: 163, 0, 0;
+	--nldesign-color-error-hover: #8a0000;
+	--nldesign-color-warning: #7a4f00;
+	--nldesign-color-warning-rgb: 122, 79, 0;
+	--nldesign-color-success: #1e6b2a;
+	--nldesign-color-success-rgb: 30, 107, 42;
+	--nldesign-color-info: #185a8a;
+	--nldesign-color-info-rgb: 24, 90, 138;
+	/* Border colours. The hairline #dcdcdc is decorative; every control
+	 * carries the field edge #6f7a84 (4.38:1 on white). */
+	--nldesign-color-border: #dcdcdc;
+	--nldesign-color-border-dark: #6f7a84;
+	/* Focus colour: a 2px black ring, as the boards. */
+	--nldesign-color-focus: rgba(30, 30, 30, 0.5);
+	--nldesign-color-focus-rgb: 30, 30, 30;
+	--nldesign-color-focus-ring: #1e1e1e;
+	/* Link colours: Proxy black, the orange as text on hover. */
+	--nldesign-color-link: #1e1e1e;
+	--nldesign-color-link-hover: #b82500;
+	/* Button colours: the orange button of proxy.nl with black on it
+	 * (5.52:1). On hover it turns white, as on the site, with black on it. */
+	--nldesign-color-button-primary-background: #fa3200;
+	--nldesign-color-button-primary-text: #000000;
+	--nldesign-color-button-primary-border: #fa3200;
+	--nldesign-color-button-primary-hover: #ffffff;
+	/* Typography: Poppins in 400, 500 and 600, bundled by thematiq, the
+	 * typeface proxy.nl serves itself. */
+	--nldesign-font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+	/* Headings in Proxy black. */
+	--nldesign-component-heading-color: #1e1e1e;
+	/* Border radius: square, as proxy.nl's buttons and cards. Tags,
+	 * counters and avatars are pills. */
+	--nldesign-border-radius: 0px;
+	--nldesign-border-radius-small: 0px;
+	--nldesign-border-radius-large: 0px;
+	--nldesign-border-radius-rounded: 0px;
+	--nldesign-border-radius-pill: 999px;
+	/* The selected navigation entry: the black wash Nextcloud 34 and later
+	 * draw from it (16% on white, 11.35:1 with the ink label), the solid
+	 * black with white on 32 and 33. */
+	--nldesign-component-navigation-active-background-color: #1e1e1e;
+	--nldesign-component-navigation-active-color: #232323;
+	/* With the set's rail (board proxyservices/Sidebar): the entry on the
+	 * grey with a straight 3px black rail, square, the label in 600. */
+	--thematiq-navigation-rail-width: 3px;
+	--thematiq-navigation-rail-radius: 0px;
+	--thematiq-navigation-rail-weight: 600;
+	/* The count badge: the orange with black on it (5.52:1). */
+	--nldesign-component-navigation-badge-background-color: #fa3200;
+	--nldesign-component-navigation-badge-color: #000000;
+	/* The workspace: the light grey ground that white cards sit on. */
+	--nldesign-component-content-surface-background-color: #f5f5f5;
+	--nldesign-component-content-card-shadow-color: rgba(30, 30, 30, 0.04);
+	/* Status pills of the boards: info 6.22, success 5.77, warning 6.53,
+	 * error 7.22. */
+	--nldesign-component-status-badge-info-background-color: #e3eef7;
+	--nldesign-component-status-badge-info-color: #185a8a;
+	--nldesign-component-status-badge-success-background-color: #e7f3ea;
+	--nldesign-component-status-badge-success-color: #1e6b2a;
+	--nldesign-component-status-badge-warning-background-color: #fff4de;
+	--nldesign-component-status-badge-warning-color: #7a4f00;
+	--nldesign-component-status-badge-error-background-color: #fcedec;
+	--nldesign-component-status-badge-error-color: #a30000;
+	/* A pill without a status colour: the chip grey with the text (10.31:1). */
+	--nldesign-component-status-badge-neutral-background-color: #e8e8e8;
+	--nldesign-component-status-badge-neutral-color: #333333;
+	/* The NL Design System hue tints a status colour is painted on: blue is
+	 * the info tint, orange the orange tint with the orange as text. On its
+	 * tint: blue 6.22, purple 7.12, green 5.77, orange 5.77, red 7.22, teal
+	 * 6.38, grey 9.52. */
+	--nl-color-blue-light: #e3eef7;
+	--nl-color-purple-light: #e8e6f6;
+	--nl-color-green-light: #e7f3ea;
+	--nl-color-orange-light: #fff1ec;
+	--nl-color-red-light: #fcedec;
+	--nl-color-teal-light: #e3f1f3;
+	--nl-color-grey-light: #f5f5f5;
+	--nl-color-blue-text: #185a8a;
+	--nl-color-purple-text: #4a3f8f;
+	--nl-color-green-text: #1e6b2a;
+	--nl-color-orange-text: #b82500;
+	--nl-color-red-text: #a30000;
+	--nl-color-teal-text: #1d5e66;
+	--nl-color-grey-text: #3d4047;
+	/* The login watermark: the flame in grey, large and faint. */
+	--nldesign-login-watermark-image: url('../../img/logos/proxyservices-emblem-grey.svg');
+	--nldesign-login-watermark-opacity: 0.08;
+	/* The motif, the flame line (boards proxyservices/Header and SignIn): a
+	 * straight 3px line under the bar, 72px orange and then black to the
+	 * edge, two solid blocks. It also closes the login card. For the
+	 * component library, which draws three flat bands: orange, black, black
+	 * in the ratio 1 : 4 : 5. */
+	--nldesign-brand-stripe-color-1: #fa3200;
+	--nldesign-brand-stripe-color-2: #1e1e1e;
+	--nldesign-brand-stripe-color-3: #1e1e1e;
+	--nldesign-brand-stripe-ratio-1: 1;
+	--nldesign-brand-stripe-ratio-2: 4;
+	--nldesign-brand-stripe-ratio-3: 5;
+	--nldesign-brand-stripe-height: 3px;
+	--nldesign-brand-stripe-image: linear-gradient(to right, #fa3200 0 72px, #1e1e1e 72px);
+	--nldesign-brand-stripe-image-inverse: linear-gradient(to right, #fa3200 0 72px, #ffffff 72px);
+	/* THE WEBSITE (openspec/changes/brand-motif-on-portals). Read only by
+	 * css/public-bridge.css, which a portal links (Mijn Proxy) and an
+	 * instance page never does.
+	 * The accent (the orange): a fill with black on it (5.52:1), never a
+	 * link colour, never a surface. The orange tint is its light step. */
+	--nldesign-color-accent: #fa3200;
+	--nldesign-color-accent-light: #fff1ec;
+	--nldesign-color-accent-text: #000000;
+	/* The footer band: Proxy black with white on it. */
+	--nldesign-color-footer-background: #1e1e1e;
+	--nldesign-color-footer-text: #ffffff;
+	/* The hero without a photo: the ground, a black title, the text and the
+	 * orange button with black on it. */
+	--nldesign-hero-background-color: #f5f5f5;
+	--nldesign-hero-title-color: #1e1e1e;
+	--nldesign-hero-body-color: #333333;
+	--nldesign-hero-action-background-color: #fa3200;
+	--nldesign-hero-action-color: #000000;
+	/* The website's corners: square, as proxy.nl. */
+	--nldesign-website-border-radius: 0px;
+	--nldesign-website-border-radius-large: 0px;
+	/* The attention strip: the orange tint with an orange border and black
+	 * text, 15.12:1. */
+	--nldesign-website-attention-background-color: #fff1ec;
+	--nldesign-website-attention-border-color: #fa3200;
+	--nldesign-website-attention-color: #1e1e1e;
+	/* The workplace ground; the muted text is 4.63:1 on it. */
+	--nldesign-color-surface: #f5f5f5;
+}
