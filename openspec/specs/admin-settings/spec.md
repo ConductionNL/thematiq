@@ -462,9 +462,12 @@ core branding follow the instance default set, not the group set. Rendering an e
 
 #### Scenario: Admin adds, reorders, and saves a mapping
 
-- GIVEN the admin adds a row mapping `gemeente-b` to `utrecht` and moves it above an existing
-  row using the move-up button
-- WHEN they press Save
+- GIVEN the admin adds a row mapping `gemeente-b` to `utrecht`
+- AND the new row's move-up and move-down buttons are disabled while it is not saved yet (a row
+  being added has no place in the order yet, as the TqGroups board draws it)
+- AND the admin presses Save, then moves the saved row above an existing row using the move-up
+  button
+- WHEN they press Save again
 - THEN the POST body MUST contain the rows in the displayed order
 - AND on success the feedback element MUST announce the save
 - AND after a panel reload the rows MUST render in the saved order
