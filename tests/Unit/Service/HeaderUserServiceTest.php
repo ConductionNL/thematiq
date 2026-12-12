@@ -19,8 +19,10 @@ use OCP\Accounts\IAccount;
 use OCP\Accounts\IAccountManager;
 use OCP\Accounts\IAccountProperty;
 use OCP\AppFramework\Services\IInitialState;
+use OCP\IConfig;
 use OCP\IUser;
 use OCP\IUserSession;
+use OCP\L10N\IFactory;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -61,6 +63,20 @@ class HeaderUserServiceTest extends TestCase {
 	private $logger;
 
 	/**
+	 * The person's role translations, as the user setting holds them.
+	 *
+	 * @var string
+	 */
+	private string $roleTranslations = '';
+
+	/**
+	 * The page's language.
+	 *
+	 * @var string
+	 */
+	private string $language = 'nl';
+
+	/**
 	 * How often the script was emitted.
 	 *
 	 * @var int
@@ -87,6 +103,8 @@ class HeaderUserServiceTest extends TestCase {
 		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$this->scripts = 0;
 		$this->lightScripts = 0;
+		$this->roleTranslations = '';
+		$this->language = 'nl';
 	}//end setUp()
 
 	/**
@@ -95,8 +113,15 @@ class HeaderUserServiceTest extends TestCase {
 	 * @return HeaderUserService
 	 */
 	private function service(): HeaderUserService {
+		$config = $this->createMock(originalClassName: IConfig::class);
+		$config->method('getUserValue')
+			->with('pieter', 'thematiq', 'role_translations', '')
+			->willReturnCallback(fn (): string => $this->roleTranslations);
+		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory->method('findLanguage')->willReturnCallback(fn (): string => $this->language);
+
 		$service = $this->getMockBuilder(className: HeaderUserService::class)
-			->setConstructorArgs([$this->userSession, $this->accountManager, $this->initialState, $this->logger])
+			->setConstructorArgs([$this->userSession, $this->accountManager, $this->initialState, $this->logger, $config, $factory])
 			->onlyMethods(['emitScript', 'emitLightLayoutScript'])
 			->getMock();
 		$service->method('emitScript')->willReturnCallback(
@@ -124,6 +149,7 @@ class HeaderUserServiceTest extends TestCase {
 	private function signIn(string $name, string $role): void {
 		$user = $this->createMock(originalClassName: IUser::class);
 		$user->method('getDisplayName')->willReturn($name);
+		$user->method('getUID')->willReturn('pieter');
 		$this->userSession->method('getUser')->willReturn($user);
 
 		$property = $this->createMock(originalClassName: IAccountProperty::class);
@@ -177,6 +203,29 @@ class HeaderUserServiceTest extends TestCase {
 
 		$this->assertSame(expected: ['name' => 'admin', 'role' => ''], actual: $this->service()->person());
 	}//end testWithoutARoleTheNameStandsAlone()
+
+	/**
+	 * The role translations name the role in the page's language; a language
+	 * they do not name, or a setting that is no map, keeps the profile's role.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-shows-the-name-and-the-role
+	 *
+	 * @return void
+	 */
+	public function testTheRoleTranslationsNameTheRoleInThePagesLanguage(): void {
+		$this->signIn(name: 'Sanne Verhoeven', role: 'Registratiemedewerker');
+		$this->roleTranslations = '{"en": " Registration officer "}';
+
+		$this->language = 'en_GB';
+		$this->assertSame(expected: 'Registration officer', actual: $this->service()->person()['role']);
+
+		$this->language = 'nl';
+		$this->assertSame(expected: 'Registratiemedewerker', actual: $this->service()->person()['role']);
+
+		$this->language = 'en';
+		$this->roleTranslations = '"Registration officer"';
+		$this->assertSame(expected: 'Registratiemedewerker', actual: $this->service()->person()['role']);
+	}//end testTheRoleTranslationsNameTheRoleInThePagesLanguage()
 
 	/**
 	 * With nobody signed in (the login page, a public share) nothing is

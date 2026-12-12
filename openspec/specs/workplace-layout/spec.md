@@ -48,7 +48,9 @@ MUST show the name alone when the role is empty. With nobody signed in, nothing 
 failure MUST be logged and MUST leave the bar with Nextcloud's avatar. The label's words MUST sit
 in a column of 150px at most, the name and the role each ending in an ellipsis, so a long role never
 pushes the search field under 160px or folds a pin; the menu button's `title` MUST carry the full
-name and, when there is one, the role.
+name and, when there is one, the role. The profile holds one role in one language: when the
+person's user setting `thematiq/role_translations` (a JSON map of language code to role) names the
+page's language, or its base language, the bar MUST show that role instead.
 
 #### Scenario: The board's person
 - GIVEN Pieter Jansen, whose profile role is "Woo-coördinator"
@@ -59,6 +61,11 @@ name and, when there is one, the role.
 - GIVEN a person without a profile role
 - WHEN the bar renders
 - THEN it MUST show the initials and the name only
+
+#### Scenario: The role in the page's language
+- GIVEN Sanne Verhoeven, whose profile role is "Registratiemedewerker" and whose role translations are `{"en": "Registration officer"}`
+- WHEN a page renders with the workplace bar in English, and later in Dutch
+- THEN the bar MUST show "Registration officer" in English and "Registratiemedewerker" in Dutch
 
 #### Scenario: A long role
 - GIVEN Ellen Vink, whose profile role is "Kantoor en personeelszaken", on a bar with six titled pins and the written button Nieuwe medewerker
