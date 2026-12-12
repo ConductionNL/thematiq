@@ -58,6 +58,7 @@ class LayoutOptionsServiceTest extends TestCase {
 		'zuidwaard',
 		'rijkshuisstijl',
 		'commonground',
+		'proxyservices',
 	];
 
 	/**
@@ -74,6 +75,7 @@ class LayoutOptionsServiceTest extends TestCase {
 		'zuidwaard',
 		'rijkshuisstijl',
 		'commonground',
+		'proxyservices',
 	];
 
 	/**
@@ -372,6 +374,41 @@ class LayoutOptionsServiceTest extends TestCase {
 			actual: $this->service->inlineStyles(tokenSet: 'commonground')
 		);
 	}//end testCommonGroundWearsTheSeamAndTheRail()
+
+	/**
+	 * Proxy Services wears the light workplace with the flame line under the
+	 * white bar, the 264px navigation and the rail selected entry; everything
+	 * else is the default.
+	 *
+	 * @spec openspec/specs/proxyservices-token-set/spec.md#requirement-the-flame-line-runs-under-the-white-bar
+	 *
+	 * @return void
+	 */
+	public function testProxyServicesWearsTheLightBarTheFlameLineAndTheRail(): void {
+		$this->assertSame(
+			expected: [
+				'workplaceLayout' => 'light',
+				'brandStripe' => true,
+				'navigationWidth' => 264,
+				'navigationActiveStyle' => 'rail',
+				'brandStripePlacement' => 'header-and-login',
+				'loginWatermark' => true,
+				'headerStyle' => 'workplace',
+				'brandStripeEdge' => 'bottom',
+				'workplaceBarLogo' => 'emblem',
+				'pageWatermark' => false,
+			],
+			actual: $this->service->resolved(tokenSet: 'proxyservices')
+		);
+		$this->assertSame(
+			expected: ['workplace-layout', 'header-workplace', 'brand-stripe', 'navigation-width', 'navigation-active-rail'],
+			actual: $this->service->stylesheets(tokenSet: 'proxyservices')
+		);
+		$this->assertSame(
+			expected: [['id' => 'thematiq-navigation-width', 'css' => ':root { --thematiq-navigation-width: 264px; }']],
+			actual: $this->service->inlineStyles(tokenSet: 'proxyservices')
+		);
+	}//end testProxyServicesWearsTheLightBarTheFlameLineAndTheRail()
 
 	/**
 	 * Every shipped set but zuiddrecht, frankendesk, conduction-new, baarn and kvk resolves the
