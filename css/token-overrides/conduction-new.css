@@ -232,6 +232,21 @@
 	color: var(--conduction-new-bar-field-ink) !important;
 }
 
+/* On a narrow screen Nextcloud folds the search into an icon button: a white
+   magnifier on the bar, as the bell. */
+:root body:not(#body-login) #header:not(#x) .unified-search-menu .header-menu__trigger.button-vue--icon-only {
+	width: 40px !important;
+	min-width: 40px !important;
+	max-width: 40px !important;
+	border: 0 !important;
+	background-color: transparent !important;
+	color: var(--conduction-new-bar-ink) !important;
+}
+
+:root body:not(#body-login) #header:not(#x) .unified-search-menu .header-menu__trigger.button-vue--icon-only:hover {
+	background-color: var(--conduction-new-bar-hover) !important;
+}
+
 /* Create: the bar's one orange surface. */
 :root body:not(#body-login) #header:not(#x) .thematiq-quick-add__button {
 	width: 40px;
