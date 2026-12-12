@@ -59,12 +59,13 @@ text, muted text, links, the status colours and the accent text on a card and on
 the primary button label; the primary on its light tint; the header text on the bar; the selected
 navigation label on Nextcloud 34's wash and on the solid fill of 32 and 33; the badge number on its
 ground; each status pill label and each of the seven hue texts on its tint; the accent text on the
-accent and on the accent tint; the attention text on the attention ground. A control border MUST
+accent tint; the attention text on the attention ground; the footer, hero and hero button labels.
+In the light the accent text MUST also reach 4.5:1 on the yellow itself. A control border MUST
 reach 3:1 against a card. The figures the token file header states MUST be the measured ones.
 
 #### Scenario: Light and dark pairs
 @e2e exclude Computed from the token files: tests/vitest/commongroundTokenSet.spec.js resolves the cascade and computes each ratio
-- GIVEN the light file, and the generated dark file per dark scope
+- GIVEN the light file, and the generated dark file with `css/token-overrides/commonground.css` on top, per dark scope
 - WHEN each named pair is measured
 - THEN no pair MUST fall below its minimum
 
@@ -78,6 +79,12 @@ reach 3:1 against a card. The figures the token file header states MUST be the m
 - GIVEN an instance with the `commonground` set active
 - WHEN the Files navigation is drawn
 - THEN the entry you are on MUST carry the navy label on the light blue, at least 4.5:1
+
+#### Scenario: The bar stays navy in the dark
+@e2e exclude Read from the files: tests/vitest/commongroundTokenSet.spec.js reads both dark scopes of the overrides
+- GIVEN `css/token-overrides/commonground.css`
+- WHEN its two dark scopes are read
+- THEN each MUST set the header background #143462 and the header text #ffffff, and the file MUST declare nothing outside a dark scope
 
 #### Scenario: The dark variant is fresh
 @e2e exclude Read from the files: tests/vitest/commongroundTokenSet.spec.js compares the hash
