@@ -6,7 +6,7 @@ sidebar_position: 30
 
 Audit of 14 October 2026. For each set: where it came from, which version, what the licence in that source says, and how Thematiq treats it. A restricted set can be applied only after an administrator confirms that the organisation may use it. See [House styles of other organisations](../features/token-set-licences.md).
 
-**50 of 69 shipped sets are restricted.** 4 declare an open licence. 15 declare none, because they are Thematiq's own, fictional, or stock Nextcloud.
+**51 of 70 shipped sets are restricted.** 4 declare an open licence. 15 declare none, because they are Thematiq's own, fictional, or stock Nextcloud.
 
 The source `nl-design-system/themes@9cfc4c5a` is commit 9cfc4c5a292b3750e44a674e6240fb8e4924dc09 of github.com/nl-design-system/themes, directory `proprietary/`. Every licence there reads, in Dutch, that the logo and house style may only be used by the organisation itself, and that you ask the organisation for permission otherwise.
 
@@ -17,6 +17,7 @@ The source `nl-design-system/themes@9cfc4c5a` is commit 9cfc4c5a292b3750e44a674e
 | `bodegraven-reeuwijk` | `@nl-design-system-unstable/bodegraven-reeuwijk-design-tokens` | 1.0.0 | nl-design-system/themes@9cfc4c5a | Use of logo and house style only by Gemeente Bodegraven Reeuwijk; permission from Gemeente Bodegraven Reeuwijk | restricted |
 | `borne` | `@nl-design-system-unstable/borne-design-tokens` | 1.0.0 | nl-design-system/themes@9cfc4c5a | Use of logo and house style only by Gemeente Borne; permission from Gemeente Borne | restricted |
 | `buren` | `@nl-design-system-unstable/buren-design-tokens` | 1.0.0 | nl-design-system/themes@9cfc4c5a | Use of logo and house style only by Gemeente Buren; permission from Gemeente Buren | restricted |
+| `commonground` | `commonground.nl (no published package)` | none | commonground.nl and ConductionNL/design-system `screens-src/commonground/`, read 12 December 2026 | No published licence; a Conduction-made set derived from commonground.nl for the DAWO workplaces on commonground.nu. The name, logo and house style of Common Ground belong to VNG; Ruben van der Linde confirmed on 12 December 2026 that VNG's full brand, logo included, may be used for commonground.nu. Rijksoverheid Sans is not shipped; Nunito Sans (OFL) is | restricted |
 | `cunningham` | `@openfun/cunningham-tokens` | not recorded | @openfun/cunningham-tokens | MIT colour source; the Marianne font has its own gate | open |
 | `demodam` | `@nl-design-system-unstable/demodam-design-tokens` | 1.0.0 | nl-design-system/themes@9cfc4c5a | Use of logo and house style only by Demodam; permission from Demodam | restricted |
 | `denhaag` | `@gemeente-denhaag/design-tokens-components` | 5.1.0 | scripts/sources/denhaag/ (vendored, pinned) | EUPL-1.2 per the vendored packages; licensed retail fonts are not shipped | open |

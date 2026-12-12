@@ -21,6 +21,7 @@ This page covers the 22 sets that carry no `upstreamVersion` and no `upstreamRef
 | `conduction-new` | [identity.conduction.nl](https://identity.conduction.nl/), theme `theme-conduction-2026` | not versioned | 22 Nov 2026 | Conduction's own house style. The site answered 200. It publishes no version, so the set has nothing to pin. |
 | `opencatalogi` | The custom properties served by [opencatalogi.nl](https://opencatalogi.nl/) | not versioned | 20 Aug 2026 | Generated from `scripts/brands/opencatalogi.json`, as the set's header says. The site publishes no version. |
 | `openwoo` | [@conduction/theme](https://registry.npmjs.org/@conduction/theme/-/theme-2.1.0.tgz), `other/openwoo-design-tokens/src` | 2.1.0 | 22 Nov 2026 | Authored in the component playground from OpenWOO's own tokens. Every choice is in [OpenWOO reference set](openwoo-reference.md). |
+| `commonground` | [ConductionNL/design-system](https://github.com/ConductionNL/design-system/tree/main/screens-src/commonground/tokens), `screens-src/commonground/tokens/commonground.css` (PR #1493), every value read from [commonground.nl](https://www.commonground.nl/) | not versioned | 12 Dec 2026 | The design-system README names the source of each value (the logo file, the home page banner, the site's `custom.css`, the Pleio base sheet) and measures every pair. The cyan as text, the muted, the field edge and the ground are derived there for WCAG AA. |
 
 ## Sets with no public source
 
