@@ -27,7 +27,7 @@ import { resolveColor, withThemeState } from './_theme-state'
 const FILES = '/index.php/apps/files/'
 const TRIGGER = '#header #notifications .header-menu__trigger'
 /** The request js/header-bell.js makes for the number. */
-const BELL_REQUEST = /\/ocs\/v2\.php\/apps\/notifications\/api\/v2\/notifications\?format=json/
+const BELL_REQUEST = /\/apps\/thematiq\/api\/bell-count/
 
 /** The current user's id. */
 async function currentUser(page: Page): Promise<string> {
