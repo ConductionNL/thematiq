@@ -351,9 +351,16 @@ describe('commonground: the manifest entry', () => {
 			// a <style> block or an external reference does not apply.
 			expect(/<style|href=/.test(svg), name).toBe(false)
 			if (name !== '-emblem-grey') {
-				for (const fill of ['#143462', '#00A1E5', '#FFC200']) {
+				for (const fill of ['#00A1E5', '#FFC200']) {
 					expect(svg, name + ' ' + fill).toContain('fill="' + fill + '"')
 				}
+			}
+			// The navy diamond, except on the dark logo, where it turns white
+			// as the design system's dark scheme draws it.
+			if (name === '-dark') {
+				expect(svg).not.toContain('#143462')
+			} else if (name !== '-emblem-grey') {
+				expect(svg, name).toContain('fill="#143462"')
 			}
 		}
 		// The wordmark is white for the navy bar and navy for a light card.

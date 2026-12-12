@@ -112,7 +112,7 @@ the navy wordmark in the light and the white one in the system dark preference, 
 @e2e exclude Read from the files: tests/vitest/commongroundTokenSet.spec.js
 - GIVEN the five files
 - WHEN each is read
-- THEN it MUST start with `<svg`, hold no `<style>` and no `href`, and draw the navy #143462, the cyan #00A1E5 and the logo yellow #FFC200 (the grey emblem excepted)
+- THEN it MUST start with `<svg`, hold no `<style>` and no `href`, and draw the cyan #00A1E5 and the logo yellow #FFC200 (the grey emblem excepted), with the diamond navy #143462 except on the dark logo, where it is white
 
 ### Requirement: The Set Is Restricted To Permitted Use
 The entry MUST declare a restricted licence held by the Vereniging van Nederlandse Gemeenten, and
