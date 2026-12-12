@@ -123,3 +123,74 @@ test.describe('House style per group panel', () => {
 		},
 	)
 })
+
+/** Open a panel of the Theming page by its fragment, on a fresh load. */
+async function openPanel(page: Page, hash: string): Promise<void> {
+	await page.goto('/settings/admin/theming#' + hash)
+	await page.reload()
+	await expect(page.locator(`section[data-thematiq-panel="${hash}"]`)).toBeVisible({ timeout: 30_000 })
+}
+
+test.describe('Table column headers', () => {
+	test.describe.configure({ mode: 'serial', timeout: 120_000 })
+
+	test(
+		// @e2e admin-settings::sorting-the-switches-by-token-set
+		// @e2e admin-settings::the-environment-markers-reference-table-has-plain-headers
+		'the Token set header sorts the switches A to Z, and the marker reference table has plain headers',
+		async ({ page }) => {
+			await openPanel(page, 'switches')
+			const token = await requestToken(page)
+			const ids: string[] = []
+			const plan = async (tokenSet: string, days: number) => {
+				const res = await page.evaluate(async ({ t, s, d }) => {
+					const at = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 16)
+					const r = await fetch(OC.generateUrl('/apps/thematiq/settings/scheduled-switches'), {
+						method: 'POST',
+						headers: { 'Content-Type': 'application/json', requesttoken: t },
+						body: JSON.stringify({ tokenSet: s, startAt: at(d), endAt: at(d + 1) }),
+					})
+					return { status: r.status, body: await r.json() }
+				}, { t: token, s: tokenSet, d: days })
+				expect(res.status, JSON.stringify(res.body)).toBe(201)
+				ids.push(String(res.body.switch.id))
+			}
+			try {
+				// Zuiddrecht starts first, so A to Z is not the order they were planned in.
+				await plan('zuiddrecht', 300)
+				await plan('amsterdam', 301)
+
+				await openPanel(page, 'switches')
+				const table = page.locator('table.thematiq-switches-panel__table')
+				const head = table.locator('thead th').first()
+				await expect(table.locator('tbody tr')).not.toHaveCount(0, { timeout: 30_000 })
+				await expect(head).not.toHaveAttribute('aria-sort', 'ascending')
+				await head.locator('.thematiq-column-head__sort').click()
+				await expect(head).toHaveAttribute('aria-sort', 'ascending')
+				const sets = (await table.locator('tbody tr td:first-child').allInnerTexts()).map((s) => s.trim())
+				expect(sets.length).toBeGreaterThanOrEqual(2)
+				expect(sets).toEqual([...sets].sort((a, b) => a.localeCompare(b)))
+				const amsterdam = sets.findIndex((s) => /Amsterdam/i.test(s))
+				const zuiddrecht = sets.findIndex((s) => /Zuiddrecht/i.test(s))
+				expect(amsterdam).toBeGreaterThanOrEqual(0)
+				expect(amsterdam).toBeLessThan(zuiddrecht)
+				// The switches table carries both controls on its data columns.
+				await expect(table.getByRole('button', { name: 'Filter by Token set' })).toBeVisible()
+
+				// The marker's reference table is the same on every server: plain headers.
+				await openPanel(page, 'environment')
+				const reference = page.locator('table.thematiq-environment-panel__table')
+				await expect(reference.locator('thead th')).toHaveCount(3)
+				await expect(reference.locator('thead th').first()).toHaveText('Value in config.php')
+				await expect(reference.locator('thead button')).toHaveCount(0)
+				await expect(reference.locator('.thematiq-column-head__sort')).toHaveCount(0)
+			} finally {
+				for (const id of ids) {
+					await page.evaluate(async ({ t, i }) => {
+						await fetch(OC.generateUrl(`/apps/thematiq/settings/scheduled-switches/${i}`), { method: 'DELETE', headers: { requesttoken: t } })
+					}, { t: token, i: id })
+				}
+			}
+		},
+	)
+})
