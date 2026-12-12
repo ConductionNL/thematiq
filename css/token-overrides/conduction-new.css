@@ -103,6 +103,8 @@
 	--nldesign-header-icon-filter: none;
 	--background-image-invert-if-bright: no;
 
+	box-sizing: border-box;
+	padding-inline: 20px 16px !important;
 	background-color: var(--conduction-new-bar-background) !important;
 	border-bottom: 0 !important;
 	color: var(--conduction-new-bar-ink);
@@ -392,8 +394,11 @@
 }
 
 /* The person: a white hexagon with the initials in cobalt, the name in
-   white, the role in cobalt-100. */
+   white, the role in cobalt-100. The board's bar keeps 20px before the
+   emblem and 16px after the account, whose chevron sits 6px in, at every
+   width: on a phone too the account closes the bar 22px from the edge. */
 :root body:not(#body-login) #header:not(#x) .thematiq-user-chip {
+	padding: 0 6px 0 4px;
 	color: var(--conduction-new-bar-ink) !important;
 }
 
