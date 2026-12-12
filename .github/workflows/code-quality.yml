@@ -536,7 +536,7 @@ jobs:
       COVERAGE_LEG: ${{ matrix.php-version == '8.3' && matrix.nextcloud-ref == 'stable35' }}
     steps:
       - name: Checkout Nextcloud server
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           repository: nextcloud/server
@@ -549,7 +549,7 @@ jobs:
           git submodule update --init 3rdparty
 
       - name: Checkout app
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           path: server/apps/thematiq
@@ -692,7 +692,7 @@ jobs:
       contents: read
     steps:
       - name: Checkout app
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           path: server/apps/thematiq
