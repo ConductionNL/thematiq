@@ -229,11 +229,12 @@ class SearchPlaceholderService {
 
 			if (is_string($text) === true && trim($text) !== '') {
 				$map[$key] = trim($text);
-			} else if (is_array($text) === true) {
-				$languages = $this->languageMap(value: $text);
-				if ($languages !== []) {
-					$map[$key] = $languages;
-				}
+				continue;
+			}
+
+			$languages = $this->languageMap(value: $text);
+			if ($languages !== []) {
+				$map[$key] = $languages;
 			}
 		}
 
@@ -243,13 +244,17 @@ class SearchPlaceholderService {
 	/**
 	 * A language map's filled entries, keyed by language code.
 	 *
-	 * @param array<array-key, mixed> $value The stored map.
+	 * @param mixed $value The stored entry.
 	 *
 	 * @return array<string, string> Language code to words.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-an-app-or-the-theme-words-the-search-field
 	 */
-	private function languageMap(array $value): array {
+	private function languageMap(mixed $value): array {
+		if (is_array($value) === false) {
+			return [];
+		}
+
 		$languages = [];
 		foreach ($value as $language => $words) {
 			if (is_string($language) === true && is_string($words) === true && trim($words) !== '') {
@@ -265,7 +270,7 @@ class SearchPlaceholderService {
 	 * from a language map the person's language, else its base language
 	 * (`en` for `en_GB`), else the map's first entry.
 	 *
-	 * @param string                       $appId The app whose catalogue holds a source string.
+	 * @param string $appId The app whose catalogue holds a source string.
 	 * @param string|array<string, string> $entry The entry.
 	 *
 	 * @return string The words.
@@ -278,9 +283,20 @@ class SearchPlaceholderService {
 		}
 
 		$language = $this->l10nFactory->findLanguage();
-		$base     = strtolower(preg_split('/[-_]/', $language)[0]);
+		$base = strtolower(explode('_', str_replace('-', '_', $language))[0]);
+		if (isset($entry[$language]) === true) {
+			return $entry[$language];
+		}
 
-		return $entry[$language] ?? $entry[$base] ?? reset($entry);
+		if (isset($entry[$base]) === true) {
+			return $entry[$base];
+		}
+
+		foreach ($entry as $words) {
+			return $words;
+		}
+
+		return '';
 	}//end words()
 
 	/**
