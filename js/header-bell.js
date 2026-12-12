@@ -25,7 +25,8 @@
 	var ATTR = 'data-thematiq-bell-count'
 	var TRIGGER = '#header #notifications .header-menu__trigger'
 	var DOT = '.notification__dot'
-	var URL = '/ocs/v2.php/apps/notifications/api/v2/notifications?format=json'
+	// Thematiq's own count: the notifications app's list stops at 25 items.
+	var URL = '/index.php/apps/thematiq/api/bell-count'
 
 	if (document.readyState === 'loading') {
 		document.addEventListener('DOMContentLoaded', thematiqHeaderBellMain)
@@ -125,8 +126,8 @@
 					return response.ok ? response.json() : null
 				})
 				.then(function (body) {
-					var data = body && body.ocs ? body.ocs.data : null
-					write(Array.isArray(data) ? data.length : 0)
+					var count = body && typeof body.count === 'number' ? body.count : 0
+					write(count > 0 ? Math.floor(count) : 0)
 				})
 				.catch(function () {
 					write(0)

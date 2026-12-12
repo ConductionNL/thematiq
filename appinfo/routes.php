@@ -35,6 +35,8 @@ return \OCA\Thematiq\Middleware\Support\ApiPathAliases::withVersionedAliases([
 		// Token deprecations for consuming apps (authoring-token-lifecycle), signed-in users.
 		['name' => 'catalog#deprecations', 'url' => '/api/token-deprecations', 'verb' => 'GET'],
 		['name' => 'assistantMark#show', 'url' => '/api/assistant-mark', 'verb' => 'GET'],
+		// The bell's number for sets with --thematiq-bell-count (workplace-layout), signed-in users.
+		['name' => 'bellCount#show', 'url' => '/api/bell-count', 'verb' => 'GET'],
 		['name' => 'documentStyle#show', 'url' => '/api/document-style', 'verb' => 'GET'],
 		['name' => 'darkLogo#asset', 'url' => '/api/dark-logo', 'verb' => 'GET'],
 		['name' => 'documentStyle#asset', 'url' => '/api/document-style/{kind}', 'verb' => 'GET'],

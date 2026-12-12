@@ -44,6 +44,10 @@
             "description": "`GET /api/assistant-mark` for signed-in users (the contract with the assistant panel in nextcloud-vue), `GET` and `POST /settings/assistant-mark` for administrators."
         },
         {
+            "name": "bell-count",
+            "description": "`GET /api/bell-count`: how many notifications the signed-in person has."
+        },
+        {
             "name": "catalog",
             "description": "Non-admin, read-only token-set catalogue endpoint for a leaf app's own picker (e.g. a builder tool inside another Conduction app)."
         },
@@ -158,6 +162,34 @@
                 "description": "The mark for the signed-in user's assistant panel. No session, no answer: the route has no public-page attribute, so Nextcloud refuses anonymous calls. Needs a signed-in Nextcloud user.",
                 "tags": [
                     "assistant-mark"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
+        "/bell-count": {
+            "get": {
+                "operationId": "bell-count-show",
+                "summary": "The signed-in person's own number of notifications",
+                "description": "The signed-in person's own number of notifications, counted by Nextcloud's notification manager (the notifications app's list stops at 25 items). Returns `{count}`; 0 without a notifications app. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "bell-count"
                 ],
                 "responses": {
                     "200": {
