@@ -228,13 +228,13 @@ Sans first and without Marianne.
 
 ### Requirement: La Frankendesk's top bar shows the emblem and the workplace name
 With the `frankendesk` set active, the brand block at the start of the top bar (thematiq's own and the apps'
-brand bar) MUST draw the set's emblem without the wordmark, 30px high, and the line above the app's name MUST
+brand bar) MUST draw the set's emblem without the wordmark, 36px high as board Header's image, and the line above the app's name MUST
 be the theming name. The rules MUST be in `css/token-overrides/frankendesk.css`.
 
 #### Scenario: The logo is the emblem alone
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the brand block logo rules are read
-- THEN both `::before` rules MUST draw `--nldesign-emblem-url` 33px wide and 30px high
+- THEN both `::before` rules MUST draw the set's emblem (`--nldesign-emblem-url`) 41px wide and 36px high
 
 #### Scenario: The caption is the theming name
 - GIVEN `css/token-overrides/frankendesk.css`
@@ -262,16 +262,16 @@ With the `frankendesk` set active, the apps menu MUST show one section headed "A
 - THEN it MUST be the same as before
 
 ### Requirement: La Frankendesk apps menu follows the AppMenu board
-With the `frankendesk` set active, the workplace apps menu MUST draw every app as a card: a 1px hairline, 4px
-corners, 14px 10px 12px inside, a 44px icon ground with a 26px outline glyph over the name (15px medium) and the
-purpose line (12px muted), centred, the cards 8px apart in a 760px panel with 4px corners. The open app MUST be
+With the `frankendesk` set active, the workplace apps menu MUST draw every app as a card: a 1px hairline, square
+corners, 14px 10px 12px inside, a 44px square icon ground with a 26px outline glyph over the name (15px medium) and the
+purpose line (12px muted), centred, the cards 8px apart in a 760px panel with square corners. The open app MUST be
 light violet under a violet edge with a white icon ground. The external systems MUST sit under a 2px dashed seam.
 The rules MUST be in `css/token-overrides/frankendesk.css` and the glyphs in the set's `app_menu.app_icons`.
 
 #### Scenario: Apps are cards
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the app tile rules are read
-- THEN a tile MUST be a column with 14px 10px 12px padding, a 1px line, 4px corners and a 44px icon ground
+- THEN a tile MUST be a column with 14px 10px 12px padding, a 1px line, square corners and a 44px icon ground
 
 #### Scenario: Every app has its board glyph
 - GIVEN the frankendesk set's `app_menu`
@@ -369,10 +369,10 @@ name MUST be weight 500 with the avatar's initials in `--frankendesk-workplace-l
 With the `frankendesk` set active on a screen wider than 512px, the header's logo MUST stand 24px from the
 window's start edge, as board Header pads it. A phone MUST keep the workplace header's own start padding.
 
-#### Scenario: The bar pads 20px at its start
+#### Scenario: The bar pads 24px at its start
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the header rule is read
-- THEN `#header` MUST have `padding-inline-start: 20px` inside `@media (min-width: 513px)`
+- THEN `#header` MUST have `padding-inline-start: 24px` inside `@media (min-width: 513px)`
 
 #### Scenario: Other sets keep their bar
 - GIVEN any set other than `frankendesk`
@@ -398,7 +398,7 @@ With the `frankendesk` set active, muted text MUST be #69697d in the light schem
 - THEN its counters, table head, focus and colours MUST look as before
 
 ### Requirement: La Frankendesk navigation rows follow the Sidebar board
-With the `frankendesk` set active, an app navigation entry MUST be at least 40px high, padded 10px, with a
+With the `frankendesk` set active, an app navigation entry MUST be at least 40px high, 12px in from its start, with a
 20px icon 12px from a 15px label; an entry that is not current MUST be in `--frankendesk-workplace-text`;
 a group caption MUST be 12px, weight 500, in `--frankendesk-workplace-subtle`. The rules MUST be in
 `css/token-overrides/frankendesk.css`.
@@ -406,7 +406,7 @@ a group caption MUST be 12px, weight 500, in `--frankendesk-workplace-subtle`. T
 #### Scenario: An entry follows the board
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the navigation entry rules are read
-- THEN the link MUST be 40px high, padded 10px inline, 15px, with a 12px gap and a 20px icon
+- THEN the link MUST be 40px high, padded 12px at its inline start, 15px, with a 12px gap and a 20px icon
 
 #### Scenario: A caption follows the board
 - GIVEN `css/token-overrides/frankendesk.css`
@@ -497,15 +497,15 @@ under it and 10px in from the rows' sides. The rules MUST be in `css/token-overr
 - WHEN an app with a navigation loads
 - THEN its rows, captions and foot MUST look as before
 
-### Requirement: La Frankendesk sets every La Suite text in Inter
+### Requirement: La Frankendesk sets every La Suite text in Public Sans
 With the `frankendesk` set active, `--lasuite-font-family`, which the La Suite body, heading and
-form rules read directly, MUST start with `Inter` and MUST NOT name Marianne. It MUST be declared
+form rules read directly, MUST start with `'Public Sans'` (the set's stack, see "Public Sans, square corners") and MUST NOT name Marianne. It MUST be declared
 in `css/token-overrides/frankendesk.css`, so no other set's font stack changes.
 
-#### Scenario: The La Suite font variable is Inter first
+#### Scenario: The La Suite font variable is Public Sans first
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN its `:root` block is read
-- THEN `--lasuite-font-family` MUST start with `Inter`
+- THEN `--lasuite-font-family` MUST start with `'Public Sans'`
 - AND it MUST NOT contain `Marianne`
 
 #### Scenario: Other sets keep their stack
