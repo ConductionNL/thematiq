@@ -57,7 +57,6 @@ name and, when there is one, the role.
 - THEN the bar MUST show "PJ", "Pieter Jansen" and "Woo-coördinator"
 
 #### Scenario: No role
-@e2e exclude Unit: vitest tests/vitest/headerUser.spec.js
 - GIVEN a person without a profile role
 - WHEN the bar renders
 - THEN it MUST show the initials and the name only
@@ -382,7 +381,6 @@ Nextcloud's login page.
 - AND the footer MUST read "Gemeente Zuiddrecht · werkplek op Nextcloud"
 
 #### Scenario: An SSO button comes first
-@e2e exclude Needs a login app with a provider on the instance; unit: vitest tests/vitest/loginCopy.spec.js
 - GIVEN a login app registers one alternative login
 - WHEN the login page renders
 - THEN the button MUST come before the form in the DOM, read "Inloggen met uw gemeenteaccount", and be followed by "of"
@@ -439,7 +437,6 @@ assistive technology) and the hint. With at least one link, Nextcloud's "Back to
 give way to them; without links it MUST stay. A failure MUST be logged and MUST leave Nextcloud's page.
 
 #### Scenario: Zuiddrecht's not-found page
-@e2e exclude Live-checked on :8080 against the NotFound board with screens-diff.mjs --no-login; unit: vitest tests/vitest/notFound.spec.js
 - GIVEN the token set `zuiddrecht` and a Dutch browser
 - WHEN a page that does not exist is opened
 - THEN the card MUST show "Foutcode 404", "Pagina niet gevonden", the explanation, "Of ga verder naar" and "De homepage"
@@ -452,7 +449,6 @@ give way to them; without links it MUST stay. A failure MUST be logged and MUST 
 - THEN the not-found copy MUST NOT be asked
 
 #### Scenario: Without links the back button stays
-@e2e exclude Unit: vitest tests/vitest/notFound.spec.js
 - GIVEN a copy without links
 - WHEN the page renders
 - THEN Nextcloud's "Back to …" button MUST stay
@@ -531,7 +527,6 @@ MUST follow with the drag hint, the hint and, when Nextcloud shows a "more apps"
 - THEN only the first nine MUST show
 
 #### Scenario: Nine apps or fewer
-@e2e exclude a test instance with nine apps or fewer is not kept; proven by tests/vitest/appMenu.spec.js (draws no toggle with nine entries)
 - GIVEN a user who sees nine apps
 - WHEN the apps menu opens
 - THEN every app MUST show and no "All apps" button MUST be drawn
@@ -763,13 +758,11 @@ person uses a pointer and clear it on a key press, and it MUST offer the words m
 word set as a quoted CSS variable on the root. It MUST write text only.
 
 #### Scenario: Files gets the input mode
-@e2e exclude Unit: vitest tests/vitest/workplaceApps.spec.js marks pointer use on a Files page and clears it on a key press
 - GIVEN the light layout and a Files page
 - WHEN the person clicks and then presses a key
 - THEN the root MUST carry `data-thematiq-pointer` after the click and not after the key
 
 #### Scenario: Without the light layout
-@e2e exclude Unit: vitest tests/vitest/workplaceApps.spec.js and PHPUnit CssInjectionServiceTest
 - GIVEN the default layout
 - WHEN a page renders
 - THEN `js/workplace-apps.js` MUST NOT be loaded, and run on its own it MUST change nothing
@@ -873,7 +866,6 @@ menu is open. Pinned apps MUST have no fill, and the pinned app that is open (`a
 MUST take the light primary fill and the primary text. The sheet MUST write no colour literal.
 
 #### Scenario: The search is a button
-@e2e exclude Rendered on a local Nextcloud 34 (php -S, sqlite) under La Frankendesk; static: tests/vitest/layoutOptions.spec.js keeps the sheet out of every design system
 - GIVEN the set `frankendesk` and a signed-in page
 - WHEN the bar renders
 - THEN the search wrapper MUST have no fill and no edge, and the bar MUST be 64px high
@@ -888,7 +880,6 @@ for MUST leave Nextcloud's own words; English MUST always get the English words.
 `password_label`, `remember_label` and `device_label` MUST win over these.
 
 #### Scenario: A Dutch browser on Zuiddrecht
-@e2e exclude Rendered on a local Nextcloud 34 with Accept-Language nl-NL; unit: PHPUnit LoginCopyServiceTest::testTheCardWordsFollowTheLanguage and vitest tests/vitest/loginCopy.spec.js
 - GIVEN the set `zuiddrecht` and a browser asking for Dutch
 - WHEN the login page renders
 - THEN the password label MUST read "Wachtwoord", the switch "Onthoud mij" and the device login "Inloggen met een apparaat"
@@ -907,14 +898,12 @@ a `nav` with a list, each part a 40px tile with the icon and the label under it,
 write every label as text.
 
 #### Scenario: La Frankendesk's six parts
-@e2e exclude Rendered on a local Nextcloud 34 under La Frankendesk; unit: PHPUnit LoginPartsTest and LoginCopyServiceTest::testLaFrankendeskShipsTheBoardsCopy, vitest tests/vitest/loginCopy.spec.js
 - GIVEN the set `frankendesk` and a Dutch browser
 - WHEN the login page renders
 - THEN under the card MUST be Launchpad, Bestanden, Docs, Element, OpenProject and XWiki
 - AND the SSO button MUST read "Inloggen met je account" with "Via Keycloak, het inlogsysteem van je organisatie" under it
 
 #### Scenario: An icon that is not a path
-@e2e exclude Unit: PHPUnit LoginPartsTest and vitest tests/vitest/loginCopy.spec.js
 - GIVEN a part whose icon holds markup
 - WHEN the parts are resolved
 - THEN that part MUST be left out
@@ -946,7 +935,6 @@ A value that is not one SVG path MUST be dropped. With exactly one alternative l
 icon once, 18px, `aria-hidden`, before the button's words. Without the key the button MUST be drawn as before.
 
 #### Scenario: The La Frankendesk set's shield
-@e2e exclude Unit check: tests/vitest/loginCopy.spec.js and LoginCopyServiceTest
 - GIVEN the `frankendesk` set with `sso_icon` set to the shield path
 - WHEN the login page loads with one alternative login
 - THEN the SSO button MUST show one icon before "Inloggen met je account"
@@ -1088,7 +1076,6 @@ external apps, and MUST follow a change of the shown entries.
 - THEN `externalOpen` MUST NOT be returned
 
 #### Scenario: The external apps stay open with a count
-@e2e exclude Covered by vitest tests/vitest/appMenuBoardOptions.spec.js
 - GIVEN the open menu with eleven apps, four external apps, `externalOpen`, `externalTitle` "KVK-systemen" and `count`
   "{apps} apps, {systems} systemen"
 - WHEN it is arranged
@@ -1096,7 +1083,6 @@ external apps, and MUST follow a change of the shown entries.
   "11 apps, 4 systemen"
 
 #### Scenario: Zuiddrecht's menu is unchanged
-@e2e exclude Covered by vitest tests/vitest/appMenuBoardOptions.spec.js
 - GIVEN a menu without the keys
 - WHEN it is arranged
 - THEN the external apps MUST fold behind the toggle, the hints MUST be in the footer and no count MUST be drawn
@@ -1403,13 +1389,11 @@ instead of "Apps"; when it is not set, the heading MUST stay "Apps". The overrid
 the set's value.
 
 #### Scenario: A configured title names the panel
-@e2e exclude Unit level: Vitest tests/vitest/appMenuBoardOptions.spec.js and PHPUnit AppMenuServiceTest
 - GIVEN `app_menu_config` with `title` `{"nl": "Apps van de werkplek"}` and `hint_place` "title"
 - WHEN a Dutch reader opens the apps menu
 - THEN the panel's heading MUST read "Apps van de werkplek"
 - AND the hint MUST sit beside it
 
 #### Scenario: Without a title the panel keeps "Apps"
-@e2e exclude Unit level: Vitest tests/vitest/appMenuBoardOptions.spec.js
 - GIVEN no `title` in the set or the override
 - THEN the panel's heading MUST read "Apps"

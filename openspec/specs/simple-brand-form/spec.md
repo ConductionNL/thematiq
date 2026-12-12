@@ -11,7 +11,6 @@ The Custom token sets block on Settings > Administration > Theming MUST offer a 
 
 #### Scenario: An administrator creates a house style from a red and a white
 
-@e2e exclude needs a logo upload and the theming-sync dialog on the shared CI instance; proven by tests/Unit/Controller/BrandFormControllerTest.php::testCreatesACompleteSetWithThemingAndLogo and tests/vitest/admin-brand-form.spec.js
 
 - GIVEN an administrator on Settings > Administration > Theming
 - WHEN they enter the name "Gemeente Voorbeeld", primary `#c8102e`, background `#ffffff`, a logo, and save
@@ -21,7 +20,6 @@ The Custom token sets block on Settings > Administration > Theming MUST offer a 
 
 #### Scenario: The name is already taken
 
-@e2e exclude proven by tests/Unit/Controller/BrandFormControllerTest.php::testTakenNameStoresNothing and tests/vitest/admin-brand-form.spec.js (reports a taken name)
 
 - GIVEN a custom token set named "Gemeente Voorbeeld" exists
 - WHEN an administrator saves the form with the same name
@@ -42,7 +40,6 @@ The generated set MUST declare every token the vocabulary audit requires (`Token
 
 #### Scenario: The preview shows what will be stored
 
-@e2e exclude proven by tests/vitest/brandForm.spec.js (PHP and JS parity over tests/Unit/fixtures/brand-form-parity.json) and tests/vitest/admin-brand-form.spec.js (repaints the preview with the hover shade the server stores)
 
 - GIVEN an administrator filling in the form
 - WHEN they change the primary colour
@@ -63,7 +60,6 @@ The form MUST choose black or white text on the primary colour, whichever reache
 
 #### Scenario: A mid-tone colour is warned about, not refused
 
-@e2e exclude proven by tests/Unit/Controller/BrandFormControllerTest.php::testLowContrastIsStoredWithTheRatios and tests/vitest/admin-brand-form.spec.js (warns without blocking)
 
 - GIVEN an administrator enters a primary that reaches less than 3:1 on the background, for example `#ffd200` on white
 - WHEN they save
@@ -76,7 +72,6 @@ The form MUST choose black or white text on the primary colour, whichever reache
 
 #### Scenario: A non-admin cannot create a set
 
-@e2e exclude needs a second, non-admin account on the shared CI instance; proven by tests/Unit/Controller/BrandFormControllerTest.php::testEndpointsAreAdminOnly
 
 - GIVEN a signed-in user who is not an administrator
 - WHEN they call `POST /apps/thematiq/settings/tokensets/from-colours`
@@ -94,7 +89,6 @@ set the form made before. The browser and the server MUST derive the same values
 not a hex colour MUST be refused with 400.
 
 #### Scenario: A green main button on a blue house style
-@e2e exclude Form wiring and derivation, covered by vitest (admin-brand-form, brandForm) and PHPUnit (BrandFormServiceTest)
 - GIVEN an administrator on "Start from your colors" with primary `#1a67a3`
 - WHEN they tick "Give the main button its own color" and choose `#1f883d`
 - THEN the sample button MUST be `#1f883d`

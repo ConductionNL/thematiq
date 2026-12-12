@@ -52,13 +52,11 @@ login watermark. An administrator's stored choice MUST win.
   navigation, the `workplace` header and the `wordmark` bar logo
 
 #### Scenario: The bar logo is the board's arms
-@e2e exclude Unit: vitest tests/vitest/baarnTokenSet.spec.js (sizes the bar logo as the board's 34px arms with 10px to the organisation)
 - GIVEN the `baarn` set and an uploaded header logo
 - WHEN the workplace bar renders
 - THEN the logo MUST be drawn in a 34 by 34 box with no extra gap before the organisation
 
 #### Scenario: No uploaded logo, no watermark
-@e2e exclude Unit: vitest tests/vitest/baarnTokenSet.spec.js (names no image of its own for the watermark, only the uploaded header logo)
 - GIVEN the `baarn` set and no uploaded header logo
 - WHEN the login page renders
 - THEN the watermark MUST resolve to `none`
@@ -78,19 +76,16 @@ without a background image, and the attention widget heading MUST be weight 300 
 `--nldesign-color-primary`. No other set MAY change.
 
 #### Scenario: The welcome banner
-@e2e exclude Unit: vitest tests/vitest/baarnTokenSet.spec.js (draws the welcome banner flat in the deep blue, without the skyline)
 - GIVEN the `baarn` set
 - WHEN the Today page shows its welcome banner
 - THEN the banner MUST be flat in the deep blue, white text at least 4.5:1
 
 #### Scenario: The attention heading
-@e2e exclude Unit: vitest tests/vitest/baarnTokenSet.spec.js (sets the attention heading light in the blue like a card title)
 - GIVEN the `baarn` set
 - WHEN the attention widget shows its own heading
 - THEN the heading MUST be weight 300 in `--nldesign-color-primary`
 
 #### Scenario: The arms beside the title and the announcement card
-@e2e exclude Unit: vitest tests/vitest/baarnTokenSet.spec.js
 - GIVEN the baarn set is active and the administrator uploaded the arms as the header logo
 - WHEN Pieter opens Today
 - THEN the arms stand 52px high left of "Today" (`--nldesign-emblem-url` is the uploaded header logo)
@@ -225,13 +220,11 @@ weight 300 in the set's primary blue, card titles on a 24px line, and launchpad 
 square. No other set MAY change.
 
 #### Scenario: A card title
-@e2e exclude Unit: vitest tests/vitest/baarnTokenSet.spec.js (sets card titles light in the blue on the boards' 24px line)
 - GIVEN the `baarn` set
 - WHEN a launchpad page shows a card
 - THEN its title MUST be weight 300 in `--nldesign-color-primary`, at least 4.5:1 on the card
 
 #### Scenario: The page title and section headings
-@e2e exclude Unit: vitest tests/vitest/baarnTokenSet.spec.js (sets the page title and the section headings light in the blue)
 - GIVEN the `baarn` set
 - WHEN a launchpad page loads
 - THEN its title and section headings MUST be weight 300 in `--nldesign-color-primary`
@@ -243,7 +236,6 @@ With the `baarn` set the eight launchpad tile colours (`--sc-primary`, `--sc-pri
 muted grey and field grey. No other set MAY change.
 
 #### Scenario: A tile in the accent colour
-@e2e exclude Unit: vitest tests/vitest/baarnTokenSet.spec.js (names the eight tile colours in the Baarn palette)
 - GIVEN the `baarn` set
 - WHEN a launchpad tile stores the colour `accent`
 - THEN it MUST draw in `--baarn-color-gold`, not the unthemed red
@@ -262,13 +254,11 @@ initials and the bell's unread mark without rounded corners, and the unread mark
 of the arms. No other set MAY change.
 
 #### Scenario: The bar's controls are square
-@e2e exclude Unit: vitest tests/vitest/baarnTokenSet.spec.js (squares the search field, the icon buttons and the initials)
 - GIVEN the `baarn` set with the workplace header
 - WHEN a page with the top bar loads
 - THEN the search field, the bell, the contacts button, the create button and the initials MUST have a 0 radius
 
 #### Scenario: The unread mark is gold
-@e2e exclude Unit: vitest tests/vitest/baarnTokenSet.spec.js (marks unread notifications with a square of the arms' gold)
 - GIVEN the `baarn` set and an unread notification
 - WHEN the bar draws the bell
 - THEN its unread mark MUST be a square in `--baarn-color-gold`
@@ -278,7 +268,6 @@ With the `baarn` set the top bar's [+] MUST draw the set's light primary as its 
 set's light-primary text colour as its plus, at least 4.5:1. No other set MAY change.
 
 #### Scenario: The plus in the deep blue
-@e2e exclude Unit: vitest tests/vitest/baarnTokenSet.spec.js (draws the [+] as the set's light blue square with the deep blue plus, AA)
 - GIVEN the `baarn` set
 - WHEN the top bar draws its [+]
 - THEN its fill MUST be `--nldesign-color-primary-light` and its plus `--nldesign-color-primary-light-text`
@@ -291,19 +280,16 @@ The selected entry's label MUST be the deep gold of the arms in the light scheme
 change.
 
 #### Scenario: The column and its entries
-@e2e exclude Unit: vitest tests/vitest/baarnTokenSet.spec.js (draws the column 14px in with a rule on its end, so entries are 235px)
 - GIVEN the `baarn` set
 - WHEN an app with the library's navigation loads
 - THEN the entries MUST be 235px wide, 34px high and square
 
 #### Scenario: The selected entry
-@e2e exclude Unit: vitest tests/vitest/baarnTokenSet.spec.js (labels the entry you are on in the deep gold, readable on the gold wash)
 - GIVEN the `baarn` set in the light scheme
 - WHEN the navigation shows the entry you are on
 - THEN its label and icon MUST be `--baarn-color-gold-ink` on the gold wash, at least 4.5:1
 
 #### Scenario: The counts
-@e2e exclude Unit: vitest tests/vitest/baarnTokenSet.spec.js (counts in the gold with ink figures, AA)
 - GIVEN the `baarn` set and an entry with a count
 - WHEN the navigation draws it
 - THEN the count MUST be a 22px square of the gold with ink figures, at least 4.5:1
@@ -314,13 +300,11 @@ rounded corners, its "Apps" title light (300) in the primary blue, and open with
 apps button. No other set MAY change.
 
 #### Scenario: The square menu
-@e2e exclude Unit: vitest tests/vitest/baarnTokenSet.spec.js (squares the panel, the tiles, the app icons and the Create chips)
 - GIVEN the `baarn` set
 - WHEN the apps menu opens
 - THEN the panel, the tiles, the app icons and the Create chips MUST have a 0 radius
 
 #### Scenario: The title and the place
-@e2e exclude Unit: vitest tests/vitest/baarnTokenSet.spec.js (opens the panel at the apps button and titles it as a light blue heading)
 - GIVEN the `baarn` set
 - WHEN the apps menu opens
 - THEN its title MUST be weight 300 in `--nldesign-color-primary` and the panel MUST be shifted 34px to the left of Nextcloud's place
@@ -332,13 +316,11 @@ whatever height the component library gives a row, and group captions MUST use t
 No other set MAY change.
 
 #### Scenario: The row height wins over the library's
-@e2e exclude Unit: vitest tests/vitest/baarnTokenSet.spec.js (holds every row at the shell canon's 34px with :root strength)
 - GIVEN the `baarn` set and a library that draws a row 34px high
 - WHEN the navigation draws its rows
 - THEN a row MUST be 34px high, a footer row 40px, and a row's label weight 500
 
 #### Scenario: The caption grey
-@e2e exclude Unit: vitest tests/vitest/baarnTokenSet.spec.js (captions in the board's grey, AA on white, and in the muted text in the dark)
 - GIVEN the `baarn` set in the light scheme
 - WHEN a group caption is drawn
 - THEN it MUST be #6F6F6F, at least 4.5:1 on white, and the muted text in the dark
@@ -369,13 +351,11 @@ opencatalogi, thematiq), each with a Dutch and an English description, followed 
 group. No text in the block MAY name another municipality.
 
 #### Scenario: The menu opens in the board's order
-@e2e exclude Unit: vitest tests/vitest/baarnTokenSet.spec.js (groups the organisation's own apps first, in the board's order, then Nextcloud)
 - GIVEN the `baarn` set with the workplace header
 - WHEN the apps menu opens
 - THEN the installed apps of the first group MUST appear in the board's order with their descriptions
 
 #### Scenario: The texts name Baarn
-@e2e exclude Unit: vitest tests/vitest/baarnTokenSet.spec.js (speaks of Baarn, Dutch first, plain language, never of another municipality)
 - GIVEN the `baarn` set
 - WHEN the block's texts are read
 - THEN none MUST name Zuiddrecht and each MUST have a Dutch and an English form
@@ -397,13 +377,11 @@ except circles and pills (avatars, chips, pills, badges, counters, dots, radios,
 baarn boards' `shape: "square"`. No other set and no other app MAY change.
 
 #### Scenario: The case page is square
-@e2e exclude Unit: vitest tests/vitest/baarnTokenSet.spec.js (squares every corner in Dossiq's content, sidebar and dialogs)
 - GIVEN the `baarn` set
 - WHEN Dossiq shows a case page or opens a dialog
 - THEN its buttons, cards, stage bars and dialog options MUST have a 0 radius
 
 #### Scenario: The round marks stay round
-@e2e exclude Unit: vitest tests/vitest/baarnTokenSet.spec.js (keeps the round marks round: avatars, chips, pills, badges, radios, loaders)
 - GIVEN the `baarn` set
 - WHEN Dossiq draws an avatar, a chip or a radio
 - THEN it MUST keep its own radius
