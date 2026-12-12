@@ -31,6 +31,13 @@ list is in `docs/reference/token-set-licences.md`.
   with a 1px line, the logo with its wordmark, the search as a button and a quiet app grid button.
 - **The login card speaks one language.** "Password", "Remember me" and "Log in with a device" now
   follow the language of the rest of the card, for every set with the light workplace.
+- **Office EU.** The `officeeu` token set gives the environments of Office EU, the European office
+  suite of EUfforic Europe B.V., the look of office.eu: blue `#1570EF` for every action, a navy
+  `#020434` bar and headings, the yellow EU tag `#FFE600` with navy on it for the count badge and
+  the end of the tag line along the top of the bar, teal only as a dot or an icon, 8px corners and
+  Montserrat. A 264px navigation with a blue rail on the blue tint, office.eu's own logos and a
+  generated dark variant that keeps the bar navy. Restricted: the brand is EUfforic Europe's.
+  Montserrat (SIL OFL) is now self-hosted.
 - **Gemeente Baarn.** The `baarn` token set is Conduction's reading of baarn.nl for Gemeente
   Baarn's own use (the municipality publishes no NL Design System package): blue `#1A7ABF` for
   actions, links and light headings, the gold of the arms `#E0AD10` as the accent with ink on it,
