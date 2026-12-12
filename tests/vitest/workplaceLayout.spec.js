@@ -199,7 +199,7 @@ describe('workplace layout: the login watermark', () => {
 		)
 	})
 
-	it('is named by Baarn, Conduction 2026, Zuiddrecht, its four demo schools and Zuidwaard only among the shipped sets', () => {
+	it('is named by Baarn, Conduction 2026, Office EU, Zuiddrecht, its four demo schools and Zuidwaard only among the shipped sets', () => {
 		const dir = path.join(ROOT, 'css/tokens')
 		const namers = fs
 			.readdirSync(dir)
@@ -213,6 +213,7 @@ describe('workplace layout: the login watermark', () => {
 			'baarn.css',
 			'conduction-new.css',
 			'esdoornveen.css',
+			'officeeu.css',
 			'vaartveld.css',
 			'warmtepompacademie.css',
 			'wilgenboom.css',
@@ -476,7 +477,7 @@ describe('the layout stylesheets are off unless asked for', () => {
 		expect(listed).toEqual([])
 	})
 
-	it('only the Rijkshuisstijl, La Frankendesk, Conduction 2026, Zuiddrecht, its four demo schools, KVK, Baarn and Zuidwaard carry layout defaults among the shipped sets', () => {
+	it('only the Rijkshuisstijl, La Frankendesk, Conduction 2026, Zuiddrecht, its four demo schools, KVK, Baarn, Zuidwaard and Office EU carry layout defaults among the shipped sets', () => {
 		const carriers = JSON.parse(read('token-sets.json'))
 			.filter((entry) => entry.layout !== undefined)
 			.map((entry) => entry.id)
@@ -492,6 +493,7 @@ describe('the layout stylesheets are off unless asked for', () => {
 			'kvk',
 			'baarn',
 			'zuidwaard',
+			'officeeu',
 		])
 	})
 })

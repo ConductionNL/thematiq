@@ -57,6 +57,7 @@ class LayoutOptionsServiceTest extends TestCase {
 		'kvk',
 		'zuidwaard',
 		'rijkshuisstijl',
+		'officeeu',
 	];
 
 	/**
@@ -64,7 +65,16 @@ class LayoutOptionsServiceTest extends TestCase {
 	 *
 	 * @var list<string>
 	 */
-	private const SETS_WITH_NEWER_DEFAULTS = ['frankendesk', 'zuiddrecht', 'conduction-new', 'baarn', 'kvk', 'zuidwaard', 'rijkshuisstijl'];
+	private const SETS_WITH_NEWER_DEFAULTS = [
+		'frankendesk',
+		'zuiddrecht',
+		'conduction-new',
+		'baarn',
+		'kvk',
+		'zuidwaard',
+		'rijkshuisstijl',
+		'officeeu',
+	];
 
 	/**
 	 * The stored app values, by key.
@@ -327,6 +337,41 @@ class LayoutOptionsServiceTest extends TestCase {
 			actual: $this->service->inlineStyles(tokenSet: 'baarn')
 		);
 	}//end testBaarnWearsTheLightLayoutAndTheSoftEntry()
+
+	/**
+	 * Office EU keeps Nextcloud's own bar, painted navy, with the tag line
+	 * along its top edge, the 264px navigation and the rail selected entry;
+	 * everything else is the default.
+	 *
+	 * @spec openspec/specs/officeeu-token-set/spec.md#requirement-the-tag-line-runs-along-the-top-of-the-navy-bar
+	 *
+	 * @return void
+	 */
+	public function testOfficeEuWearsTheTagLineAndTheRail(): void {
+		$this->assertSame(
+			expected: [
+				'workplaceLayout' => 'default',
+				'brandStripe' => true,
+				'navigationWidth' => 264,
+				'navigationActiveStyle' => 'rail',
+				'brandStripePlacement' => 'header-and-login',
+				'loginWatermark' => true,
+				'headerStyle' => 'default',
+				'brandStripeEdge' => 'top',
+				'workplaceBarLogo' => 'emblem',
+				'pageWatermark' => false,
+			],
+			actual: $this->service->resolved(tokenSet: 'officeeu')
+		);
+		$this->assertSame(
+			expected: ['brand-stripe', 'brand-stripe-top', 'navigation-width', 'navigation-active-rail'],
+			actual: $this->service->stylesheets(tokenSet: 'officeeu')
+		);
+		$this->assertSame(
+			expected: [['id' => 'thematiq-navigation-width', 'css' => ':root { --thematiq-navigation-width: 264px; }']],
+			actual: $this->service->inlineStyles(tokenSet: 'officeeu')
+		);
+	}//end testOfficeEuWearsTheTagLineAndTheRail()
 
 	/**
 	 * Every shipped set but zuiddrecht, frankendesk, conduction-new, baarn and kvk resolves the
