@@ -360,8 +360,8 @@ Every value in this set is KVK's own, verbatim from `@nl-design-system-community
 | `--ams-pagination-relative-link-padding-inline-start` | `0px` | | this set | |
 | `--ams-pagination-relative-link-text-decoration` | `none` | | this set | |
 | `--conduction-logo-footer-background-image` | `var(--nldesign-logo-inverse-url, var(--nldesign-logo-url, none))` | | this set | |
-| `--conduction-logo-footer-block-size` | `var(--nldesign-website-footer-logo-height, 32px)` | | this set | |
-| `--conduction-logo-footer-inline-size` | `var(--nldesign-website-footer-logo-width, 116px)` | | this set | |
+| `--conduction-logo-footer-block-size` | `50px` | | this set | |
+| `--conduction-logo-footer-inline-size` | `96px` | | this set | |
 | `--conduction-logo-header-background-image` | `var(--nldesign-logo-url, none)` | | this set | |
 | `--conduction-logo-header-block-size` | `50px` | | this set | |
 | `--conduction-logo-header-inline-size` | `96px` | | this set | |
