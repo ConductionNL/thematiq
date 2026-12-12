@@ -172,7 +172,6 @@ generated dark file. Every text pair it introduces MUST reach 4.5:1 and every co
 set MUST ship `img/logos/frankendesk-emblem-grey.svg` for the login watermark.
 
 #### Scenario: The surfaces reach AA in light and dark
-@e2e exclude Static resolution: tests/vitest/frankendeskWorkplace.spec.js measures every pair; rendered on a local Nextcloud 34 in both schemes
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN its light values and its dark values are measured
 - THEN every text pair MUST clear 4.5:1 and the field edge and the button outline 3:1

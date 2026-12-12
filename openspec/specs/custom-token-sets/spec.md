@@ -311,7 +311,6 @@ always warn-only, consistent with the upload-time policy above.
 Custom-set metadata (display name, description, `theming.primary_color`, `theming.background_color`) MUST be stored in the `nldesign` appconfig key `custom_token_sets` as a JSON object indexed by set id. `theming.primary_color` and `theming.background_color` MUST be derived from the uploaded `--nldesign-color-primary` / `--nldesign-color-background` values when present so the theming-sync dialog works for custom sets exactly as for shipped sets.
 
 #### Scenario: Uploaded set participates in theming sync
-@e2e exclude theme-config scenario; covered by themer integration, no standalone e2e
 - GIVEN a custom set uploaded with `--nldesign-color-primary: #007bc7`
 - WHEN the admin selects the custom set and the theming sync dialog opens
 - THEN the dialog MUST offer to sync `#007bc7` as the Nextcloud primary color
@@ -340,7 +339,6 @@ The admin panel MUST list uploaded sets with their contrast status and provide d
 - AND the set MUST disappear from the dropdown and the custom-set list
 
 #### Scenario: Deleting the active set falls back to nextcloud
-@e2e exclude theme-config scenario; covered by themer integration, no standalone e2e
 - GIVEN `custom-gemeente-voorbeeld` is the active token set
 - WHEN the admin deletes it
 - THEN the active token set MUST be reset to `nextcloud`
@@ -486,7 +484,6 @@ After a successful delete the admin panel MUST remove the set's option and catal
 - AND the page MUST NOT reload
 
 #### Scenario: Deleting the active set that has the workplace top bar
-@e2e exclude Covered by Vitest in tests/vitest/admin-apply-top-bar-reload.spec.js ("reloads with the result carried over" and "with unsaved work, asks before deleting; Cancel deletes nothing").
 - GIVEN `custom-x` is the active set, is on the page and has the workplace top bar
 - WHEN the admin confirms its deletion and the server answers `{status: "ok"}`
 - THEN the page MUST reload
@@ -592,14 +589,12 @@ When an admin saves token edits while no token set is active (the admin works on
 Rows: `aut-save-as-new-theme` (thematiq matrix).
 
 #### Scenario: Edits become a new named theme
-@e2e exclude Covered by Vitest in tests/vitest/admin-token-editor.spec.js ("creates the theme as it is ... and selects it"); the upload and the dropdown are mocked at the fetch boundary.
 - **GIVEN** no token set is active and the admin changed two table tokens
 - **WHEN** the admin saves, enters "Zuiddrecht tabellen" and chooses "Bewaren als nieuw thema"
 - **THEN** a custom token set "Zuiddrecht tabellen" holds both tokens
 - **AND** it appears in the active token set list without a reload
 
 #### Scenario: A new theme with another top bar reloads once it is saved
-@e2e exclude Covered by Vitest in tests/vitest/admin-token-editor.spec.js ("when the new theme has another top bar"); the layer-swap module and the reload are stubbed.
 - **GIVEN** the new theme changes the top bar's scripts and one edited value fits no token set
 - **WHEN** the admin saves the edits as a new theme
 - **THEN** the page reloads without asking about unsaved work
@@ -607,31 +602,26 @@ Rows: `aut-save-as-new-theme` (thematiq matrix).
 - **AND** after the reload the page shows the theme was created and applied, which values were kept as overrides, and that the page reloaded to show the new top bar
 
 #### Scenario: A new theme with another top bar does not reload over other unsaved work
-@e2e exclude Covered by Vitest in tests/vitest/admin-token-editor.spec.js ("does not reload over other unsaved work, and says to reload").
 - **GIVEN** the new theme changes the top bar's scripts and the Layout panel holds choices waiting for Save
 - **WHEN** the admin saves the edits as a new theme
 - **THEN** the page does not reload
 - **AND** the admin sees 'Theme "{name}" created and set as the active theme. Reload the page to see it.'
 
 #### Scenario: Values that fit no token set stay as overrides
-@e2e exclude Covered by Vitest in tests/vitest/admin-token-editor.spec.js: the leftover is saved as an override of the new set and listed, or listed as not saved when that fails.
 - **GIVEN** an edit that a token set cannot hold
 - **WHEN** the admin saves the edits as a new theme
 - **THEN** that value stays saved as an override and the admin sees it listed
 
 #### Scenario: Changing the Nextcloud theme saves overrides
-@e2e exclude Covered by Vitest in tests/vitest/admin-token-editor.spec.js ("writes over the Nextcloud theme when asked to").
 - **WHEN** the admin chooses "Het Nextcloud-thema aanpassen"
 - **THEN** the edits are saved as overrides and no new token set is created
 
 #### Scenario: The question only comes on Nextcloud's own theme
-@e2e exclude Covered by Vitest in tests/vitest/admin-token-editor.spec.js ("saving on a token set" and "does not ask when told not to").
 - **GIVEN** a token set is active
 - **WHEN** the admin saves edits
 - **THEN** the system saves them without asking
 
 #### Scenario: A name already in use is refused
-@e2e exclude Covered by Vitest in tests/vitest/admin-token-editor.spec.js ("keeps the dialog open with the server refusal") and by the upload's 409 in PHPUnit.
 - **GIVEN** a custom token set named "Zuiddrecht tabellen" exists
 - **WHEN** the admin saves edits as a new theme with that name
 - **THEN** the system asks for another name and saves nothing

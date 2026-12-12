@@ -35,7 +35,6 @@ envelope in a white circle over the words "Select a conversation", centred, with
 and second New message button.
 
 #### Scenario: The empty reading pane
-@e2e exclude Unit: vitest tests/vitest/workplaceApps.spec.js sets the translated words; looked at live on :8076 against MlInbox
 - GIVEN Mail with no conversation open and a Dutch user
 - WHEN the pane renders
 - THEN it MUST show the envelope and the translated "Select a conversation"
@@ -57,13 +56,11 @@ event". The event popover MUST have a 1 px border, a 10 px radius and no focus r
 box.
 
 #### Scenario: A week day heading
-@e2e exclude Unit: vitest tests/vitest/workplaceApps.spec.js (names a week day "Mon 23" from the column's own date, also after a re-render)
 - GIVEN the week view with a column dated 2026-11-23
 - WHEN the heading renders
 - THEN it MUST read the weekday the app wrote and "23"
 
 #### Scenario: The month view keeps its weekday heads
-@e2e exclude Unit: vitest tests/vitest/workplaceApps.spec.js (leaves the month view's weekday heads alone)
 - GIVEN the month view
 - WHEN the script runs
 - THEN the weekday heads MUST stay as the app wrote them
@@ -93,19 +90,16 @@ mark `data-thematiq-pointer` is no longer an app part: workplace-layout REQ-TQSS
 page with the light layout. The script MUST write text only.
 
 #### Scenario: Without the sheet
-@e2e exclude Unit: vitest tests/vitest/workplaceApps.spec.js (a Calendar page without `--thematiq-app-layer: calendar` keeps its headings)
 - GIVEN a Calendar page whose root does not name `calendar` in `--thematiq-app-layer`
 - WHEN the script runs
 - THEN the week day headings MUST stay as the app wrote them
 
 #### Scenario: Another app's sheet does not wake Mail's words
-@e2e exclude Unit: vitest tests/vitest/workplaceApps.spec.js
 - GIVEN a Deck page with the Deck sheet
 - WHEN the script runs
 - THEN `--thematiq-mail-empty-title` MUST NOT be set
 
 #### Scenario: The keyboard brings the focus ring back
-@e2e exclude Unit: vitest tests/vitest/workplaceApps.spec.js (marks pointer use and clears the mark on a key press, on any page with the light layout)
 - GIVEN the root is marked `data-thematiq-pointer`
 - WHEN a key is pressed
 - THEN the mark MUST be cleared
@@ -148,7 +142,6 @@ no element marks the place, and drawing one would take a change to Deck's own co
 "Not in this change").
 
 #### Scenario: A card between two columns
-@e2e exclude A pointer drag across columns; static check in tests/vitest/workplaceApps.spec.js, looked at live against TbBoard
 - GIVEN a Deck board
 - WHEN a card is dragged towards another column
 - THEN the card MUST be lifted

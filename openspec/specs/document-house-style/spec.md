@@ -10,7 +10,6 @@ The app MUST provide a document house style profile with the organisation name, 
 
 #### Scenario: A letter for a group-mapped municipality gets its own colours
 
-@e2e exclude needs a mapped group on the shared CI instance; proven by tests/Unit/Service/DocumentStyleServiceTest.php::testGroupMappedUserGetsTheGroupSet
 
 - GIVEN group `gemeente-bussum` mapped to set `bussum` and the instance default `rijkshuisstijl`
 - WHEN a member of `gemeente-bussum` requests `GET /apps/thematiq/api/document-style`
@@ -58,7 +57,6 @@ The Documents block on Settings > Administration > Theming MUST let an administr
 
 #### Scenario: An administrator sets a print logo for documents
 
-@e2e exclude owed with the browser; proven by tests/Unit/Service/DocumentStyleServiceTest.php::testDocumentLogoAndFooterLine and tests/vitest/admin-documents.spec.js
 
 - GIVEN an administrator on Settings > Administration > Theming
 - WHEN they upload a PNG print logo in the Documents block

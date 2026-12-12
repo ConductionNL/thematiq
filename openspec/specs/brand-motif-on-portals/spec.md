@@ -85,13 +85,11 @@ The public bridge MUST carry `--nldesign-website-alert-info-border-width` into
 the width every melding has.
 
 #### Scenario: A school set
-@e2e exclude Token resolution checked in vitest: tests/vitest/publicBridgeRoleLayer.spec.js
 - GIVEN the wilgenboom set, which names `--nldesign-website-alert-info-border-width: 0`
 - WHEN a portal renders an info melding
 - THEN it has no line, and a warning melding keeps its line
 
 #### Scenario: A set names nothing
-@e2e exclude Token resolution checked in vitest: tests/vitest/publicBridgeRoleLayer.spec.js
 - GIVEN the zuiddrecht set
 - WHEN a portal renders an info melding
 - THEN its line is 1px, as every melding on that set
@@ -103,7 +101,6 @@ border from their boards, and every school set a 1px notice line. The esdoornvee
 MUST name a semibold hero search label, and the esdoornveen set the hero photo's clip path.
 
 #### Scenario: Wilgenboom's "Let op"
-@e2e exclude Token resolution in vitest: tests/vitest/publicBridgeRoleLayer.spec.js; measured on :8092
 - GIVEN the wilgenboom set
 - WHEN the home page renders its notice strip
 - THEN it is `#FDF3D7` with a 1px `#ECD391` line under it
@@ -116,13 +113,11 @@ content text and 21px as the lead. The warmtepompacademie set MUST name capitals
 date tile; the bridge MUST pass it on without a fallback.
 
 #### Scenario: De Wilgenboom's content page
-@e2e exclude Token resolution in vitest: tests/vitest/publicBridgeRoleLayer.spec.js; measured on :8092 in the PR
 - GIVEN the wilgenboom set on a public portal
 - WHEN "Uw kind afwezig melden" renders
 - THEN its title is 44px and its paragraphs 17px
 
 #### Scenario: The academy's course days
-@e2e exclude Token resolution in vitest: tests/vitest/publicBridgeRoleLayer.spec.js
 - GIVEN the warmtepompacademie set
 - WHEN the bridge resolves `--thematiq-date-month-text-transform`
 - THEN it is `uppercase`, and nothing for every other set
