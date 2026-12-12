@@ -227,14 +227,14 @@ test.describe('vng-token-set', () => {
 					'--vng-color-blue-100',
 					'--vng-color-blue-200',
 				])
-				expect(v['--nldesign-color-primary'].toLowerCase()).toBe('#003865')
+				expect(v['--nldesign-color-primary'].toLowerCase()).toBe('#004488')
 				expect(v['--nldesign-color-primary-hover'].toLowerCase()).toBe(
-					'#026596',
+					'#3369a0',
 				)
 				expect(v['--nldesign-color-primary-text'].toLowerCase()).toBe(
 					'#ffffff',
 				)
-				// A light blue from the palette (vng.css uses blue-100, #e6f6ff).
+				// A light blue from the palette (vng.css uses blue-100, #e1f5fe).
 				expect([
 					v['--vng-color-blue-100'].toLowerCase(),
 					v['--vng-color-blue-200'].toLowerCase(),
@@ -251,13 +251,24 @@ test.describe('vng-token-set', () => {
 					'--nldesign-color-error',
 					'--nldesign-color-success',
 					'--nldesign-color-warning',
+					'--nldesign-color-focus',
 					'--vng-color-red-400',
 					'--vng-color-green-400',
 					'--vng-color-orange-400',
+					'--vng-color-orange-300',
 				])
-				expect(v['--nldesign-color-error'].toLowerCase()).toBe('#bf1a12')
-				expect(v['--nldesign-color-success'].toLowerCase()).toBe('#01745a')
-				expect(v['--nldesign-color-warning'].toLowerCase()).toBe('#d45f01')
+				expect(v['--nldesign-color-error'].toLowerCase()).toBe('#d32f2f')
+				expect(v['--nldesign-color-success'].toLowerCase()).toBe('#008542')
+				expect(v['--nldesign-color-warning'].toLowerCase()).toBe('#b85300')
+				// Warning is drawn as text, so it must clear 4.5:1 on white.
+				expect(
+					contrastRatio(
+						'#ffffff',
+						v['--nldesign-color-warning'].toLowerCase(),
+					),
+				).toBeGreaterThanOrEqual(4.5)
+				expect(v['--nldesign-color-focus'].toLowerCase()).toBe('#ef6c00')
+				expect(v['--nldesign-color-focus']).toBe(v['--vng-color-orange-300'])
 				expect(v['--nldesign-color-error']).toBe(v['--vng-color-red-400'])
 				expect(v['--nldesign-color-success']).toBe(
 					v['--vng-color-green-400'],
@@ -292,7 +303,7 @@ test.describe('vng-token-set', () => {
 					'--vng-color-black-txt',
 					...grays,
 				])
-				expect(v['--nldesign-color-text'].toLowerCase()).toBe('#333333')
+				expect(v['--nldesign-color-text'].toLowerCase()).toBe('#1a1a1a')
 				expect(v['--nldesign-color-text']).toBe(v['--vng-color-black-txt'])
 				expect(grays.map((g) => v[g].toLowerCase())).toContain(
 					v['--nldesign-color-text-muted'].toLowerCase(),
@@ -412,7 +423,7 @@ test.describe('vng-token-set', () => {
 				const bg = v['--nldesign-color-header-background'].toLowerCase()
 				const fg = v['--nldesign-color-header-text'].toLowerCase()
 				expect(bg).toBe('#ffffff')
-				expect(fg).toBe('#333333')
+				expect(fg).toBe('#1a1a1a')
 				expect(contrastRatio(bg, fg)).toBeGreaterThanOrEqual(4.5)
 			},
 		)

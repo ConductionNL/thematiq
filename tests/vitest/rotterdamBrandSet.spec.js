@@ -257,9 +257,16 @@ describe('rotterdam token set', () => {
 				join(TOKENS_DIR, 'rotterdam.css'),
 				'utf8',
 			).toLowerCase()
-			// The role layer's own primary/link blues. Any survivor is a colour
-			// that reads as Rotterdam and is not.
-			for (const stray of ['#004488', '#003865', '#026596', '#009dda']) {
+			// The role layer's own blues (vng.nl's primary, hover, navy,
+			// cerulean and light tint). Any survivor is a colour that reads as
+			// Rotterdam and is not.
+			for (const stray of [
+				'#004488',
+				'#3369a0',
+				'#002a54',
+				'#0277bd',
+				'#e1f5fe',
+			]) {
 				expect(css, `${stray} survived the ramp substitution`).not.toContain(
 					stray,
 				)
