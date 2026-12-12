@@ -1305,7 +1305,7 @@
 	{
 		"id": "conduction-new",
 		"name": "Conduction 2026",
-		"description": "Conduction's house style as published at identity.conduction.nl (theme-conduction-2026) and measured on conduction.nl: cobalt #21468B for actions, the KNVB orange as the accent, Figtree. A light workplace with a white top bar, cobalt-tinted neutrals, white panels on a cobalt-50 ground, and a designed dark mode on cobalt-900. Independent of the older vendored conduction theme.",
+		"description": "Conduction's house style as published at identity.conduction.nl (theme-conduction-2026) and measured on conduction.nl: cobalt #21468B for actions, the KNVB orange as the accent, Figtree. A light workplace with a cobalt top bar, cobalt-tinted neutrals, white panels on a cobalt-50 ground, and a designed dark mode on cobalt-900. Independent of the older vendored conduction theme.",
 		"design_system": "nldesign",
 		"theming": {
 			"primary_color": "#21468B",
@@ -1317,7 +1317,7 @@
 		"layout": {
 			"workplace_layout": "light",
 			"navigation_width": 264,
-			"navigation_active_style": "soft",
+			"navigation_active_style": "rail",
 			"header_style": "workplace"
 		},
 		"login": {
