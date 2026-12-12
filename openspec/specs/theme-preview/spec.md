@@ -198,12 +198,14 @@ On the settings page, starting a preview MUST apply the previewed set's styleshe
 - AND `token_set` MUST still be `rijkshuisstijl`
 
 #### Scenario: Start with another top bar
+@e2e exclude Covered by Vitest in tests/vitest/admin-apply-top-bar-reload.spec.js ("reloads when the previewed set has another top bar").
 - GIVEN the page has the workplace top bar and `nextcloud` is selected
 - WHEN the admin clicks "Preview in my session" and `POST /settings/preview` answers `ok`
 - THEN the page MUST reload
 - AND after the reload the page MUST show "Previewing in your session only. The page reloaded to show the new top bar."
 
 #### Scenario: Start with unsaved work and another top bar
+@e2e exclude Covered by Vitest in tests/vitest/admin-apply-top-bar-reload.spec.js ("with unsaved work, asks before starting the preview; Cancel starts nothing").
 - GIVEN the page has the workplace top bar, `nextcloud` is selected and the Layout panel holds choices waiting for Save
 - WHEN the admin clicks "Preview in my session"
 - THEN the panel MUST ask "Reload the page?" before `POST /settings/preview`
@@ -216,12 +218,14 @@ On the settings page, starting a preview MUST apply the previewed set's styleshe
 - AND the panel MUST hide and the dropdown MUST show the instance-wide set
 
 #### Scenario: Discard with another top bar
+@e2e exclude Covered by Vitest in tests/vitest/admin-apply-top-bar-reload.spec.js ("reloads when discarding brings back another top bar").
 - GIVEN the previewed set has the workplace top bar and the instance-wide set does not
 - WHEN the admin clicks Discard and `DELETE /settings/preview` returns
 - THEN the page MUST reload
 - AND after the reload the page MUST show "Preview discarded. The page reloaded to show the new top bar."
 
 #### Scenario: Discard with unsaved work and another top bar
+@e2e exclude Covered by Vitest in tests/vitest/admin-apply-top-bar-reload.spec.js ("with unsaved work, asks before discarding; Cancel keeps the preview").
 - GIVEN the previewed set has the workplace top bar, the instance-wide set does not, and the Layout panel holds choices waiting for Save
 - WHEN the admin clicks Discard
 - THEN the panel MUST ask "Reload the page?" before `DELETE /settings/preview`

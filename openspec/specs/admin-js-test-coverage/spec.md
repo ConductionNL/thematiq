@@ -13,6 +13,7 @@ The pure logic units of the admin page MUST have dedicated Vitest unit tests tha
 
 #### Scenario: escapeHtml neutralizes script-injection input
 
+@e2e exclude jsdom with real DOM events against js/admin.js; proven by tests/vitest/admin.spec.js 'renders a script-carrying value as inert text in the theming dialog'
 
 - GIVEN the string `<script>alert(1)</script>`
 - WHEN `escapeHtml()` is called with that string

@@ -51,6 +51,7 @@ MUST NOT carry `allow-scripts`, `allow-forms`, `allow-popups`, `allow-modals` or
 - AND the stage MUST report that one external address was removed
 
 #### Scenario: The sandbox attribute cannot drift
+@e2e exclude Attribute pin, covered by vitest on playground.js
 - GIVEN the code that builds the frame
 - WHEN the unit test builds it
 - THEN the `sandbox` attribute MUST equal `allow-same-origin`

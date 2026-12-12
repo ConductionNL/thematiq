@@ -10,6 +10,7 @@ Settings > Administration > Theming MUST offer an AI assistant block with a togg
 
 #### Scenario: An administrator turns on the approved mark
 
+@e2e exclude owed with the browser; proven by tests/vitest/admin-assistant-mark.spec.js and tests/Unit/Service/AssistantMarkServiceTest.php::testOnWithDefaults
 
 - GIVEN an administrator on Settings > Administration > Theming with the email footer organisation "Gemeente Voorbeeld"
 - WHEN they turn on the approved mark and save
@@ -17,6 +18,7 @@ Settings > Administration > Theming MUST offer an AI assistant block with a togg
 
 #### Scenario: An empty name keeps the mark off
 
+@e2e exclude needs an empty email footer on the shared CI instance; proven by tests/Unit/Service/AssistantMarkServiceTest.php::testEmptyNameKeepsTheMarkOff and tests/vitest/admin-assistant-mark.spec.js
 
 - GIVEN no organisation name in the email footer and none entered in the block
 - WHEN an administrator tries to turn on the approved mark

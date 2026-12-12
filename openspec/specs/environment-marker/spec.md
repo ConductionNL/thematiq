@@ -10,6 +10,7 @@ The app MUST read the environment from the system value `thematiq.environment` i
 
 #### Scenario: A restored production database does not label test as production
 
+@e2e exclude needs thematiq.environment in config.php, which the shared CI instance leaves unset and no e2e fixture may write; proven by tests/Unit/Service/EnvironmentMarkerServiceTest.php::testNonProductionValuesResolveToALabel, which reads the value through IConfig::getSystemValueString only
 
 - GIVEN a test server with `thematiq.environment` set to `test` in its `config.php`
 - AND a database restored from production
@@ -28,6 +29,7 @@ When the environment is `development`, `test` or `acceptance`, every page Nextcl
 
 #### Scenario: A user on acceptance sees the label on the login page
 
+@e2e exclude needs thematiq.environment in config.php, which the shared CI instance leaves unset and no e2e fixture may write; proven by tests/Unit/Listener/ThemeInjectionListenerTest.php::testLoginPageGetsTheEnvironmentMarker and tests/vitest/environment-marker.spec.js (label first, title prefix)
 
 - GIVEN a server with `thematiq.environment` set to `acceptance`
 - WHEN a user opens the login page
@@ -36,6 +38,7 @@ When the environment is `development`, `test` or `acceptance`, every page Nextcl
 
 #### Scenario: An app excluded from theming still shows the marker
 
+@e2e exclude needs thematiq.environment in config.php, which the shared CI instance leaves unset and no e2e fixture may write; proven by tests/Unit/Listener/ThemeInjectionListenerTest.php::testExcludedAppStillGetsTheEnvironmentMarker
 
 - GIVEN a server with `thematiq.environment` set to `test`
 - AND the Calendar app excluded from theming in Settings > Administration > Theming
@@ -45,6 +48,7 @@ When the environment is `development`, `test` or `acceptance`, every page Nextcl
 
 #### Scenario: Production shows nothing
 
+@e2e exclude needs thematiq.environment in config.php, which the shared CI instance leaves unset and no e2e fixture may write; proven by tests/Unit/Service/EnvironmentMarkerServiceTest.php::testInjectDoesNothingOnProduction
 
 - GIVEN a server with `thematiq.environment` set to `production`
 - WHEN a user opens the dashboard
@@ -57,6 +61,7 @@ A value outside the allowed list MUST render the label "Unknown environment" wit
 
 #### Scenario: A typo in config.php stays visible
 
+@e2e exclude needs thematiq.environment in config.php, which the shared CI instance leaves unset and no e2e fixture may write; proven by tests/Unit/Service/EnvironmentMarkerServiceTest.php::testAnUnknownValueIsShownAndLogged
 
 - GIVEN a server with `thematiq.environment` set to `tset`
 - WHEN a user opens the dashboard
@@ -69,6 +74,7 @@ The label MUST be text inside an element with `role="note"`, placed before the h
 
 #### Scenario: A screen reader user hears the environment first
 
+@e2e exclude needs thematiq.environment in config.php, which the shared CI instance leaves unset and no e2e fixture may write; proven by tests/vitest/environment-marker.spec.js (the stripe is the first role=note in the body)
 
 - GIVEN a server with `thematiq.environment` set to `test`
 - WHEN a screen reader user opens the Files app
@@ -76,6 +82,7 @@ The label MUST be text inside an element with `role="note"`, placed before the h
 
 #### Scenario: A brand colour cannot hide the stripe
 
+@e2e exclude needs thematiq.environment in config.php, which the shared CI instance leaves unset and no e2e fixture may write; proven by tests/Unit/Service/EnvironmentMarkerServiceTest.php::testStripeColoursReachAaAndMatchTheStylesheet (fixed colours, 4.5:1, no token reference)
 
 - GIVEN the active token set's primary colour is the same colour as the test stripe
 - WHEN a user opens the dashboard on a test server
@@ -88,6 +95,7 @@ Settings > Administration > Theming MUST show the environment the server declare
 
 #### Scenario: An administrator sees which environment the server is
 
+@e2e exclude needs thematiq.environment in config.php, which the shared CI instance leaves unset and no e2e fixture may write; proven by tests/Unit/Settings/AdminInitialStateTest.php::testTheFormCarriesTheDeclaredEnvironment and tests/Unit/Templates/AdminEnvironmentLineTest.php
 
 - GIVEN a server with `thematiq.environment` set to `acceptance`
 - WHEN an administrator opens Settings > Administration > Theming

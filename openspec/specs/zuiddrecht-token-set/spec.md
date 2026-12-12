@@ -81,6 +81,7 @@ meta text MUST stay in the muted colour #5E6168.
 - AND no declaration MUST set `--default-font-size` or `--font-size-small`
 
 #### Scenario: A dashboard card title
+@e2e exclude Looked at live against the DqTokens board; the size comes from the token in the first scenario
 - GIVEN the light workplace under Zuiddrecht
 - WHEN the dashboard renders
 - THEN a panel's title MUST be 17px

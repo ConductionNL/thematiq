@@ -43,6 +43,7 @@ without a transition.
 - THEN the apps menu MUST close and focus MUST return to the grid button
 
 #### Scenario: Reduced motion
+@e2e exclude a transition's absence is a style rule; proven by tests/vitest/appMenuOpening.spec.js (the stylesheet turns transitions off under reduced motion)
 - GIVEN `prefers-reduced-motion: reduce`
 - WHEN the apps menu opens
 - THEN it MUST appear without a transition

@@ -139,6 +139,7 @@ Settings > Administration > Theming MUST offer a Brand per app block in which an
 
 #### Scenario: An administrator gives the knowledge base its own brand
 
+@e2e exclude needs the Collectives app on the shared CI instance; proven by tests/Unit/Service/AppBrandServiceTest.php::testBrandedAppLooksTheSameForEveryGroup and tests/vitest/admin-app-brands.spec.js
 
 - GIVEN an administrator on Settings > Administration > Theming with the Collectives app installed
 - WHEN they map Collectives to set `kennisbank` with a large and a small logo and save
@@ -159,6 +160,7 @@ For a branded app with a small logo, the header MUST show the small logo below N
 
 #### Scenario: A phone shows the small logo
 
+@e2e exclude needs the Collectives app and a narrow viewport on the shared CI instance; proven by tests/Unit/Service/AppBrandServiceTest.php::testLogoLayerUsesLargeAndSmall
 
 - GIVEN Collectives branded with a large and a small logo
 - WHEN a user opens Collectives on a 360 px wide screen

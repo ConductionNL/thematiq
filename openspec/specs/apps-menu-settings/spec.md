@@ -120,6 +120,7 @@ shipped value or the nearest allowed number. The footer MUST show a gear button 
 apps their payoff too.
 
 #### Scenario: Four columns of two rows
+@e2e exclude the demo stack is being filmed and cannot be deployed to; proven by tests/vitest/appMenuSettings.spec.js (shows four columns of two rows by default)
 - GIVEN the shipped settings
 - WHEN the apps menu opens
 - THEN 8 entries MUST show before More
@@ -164,11 +165,13 @@ clear the person's keys or restore the shipped defaults. After a save or reset t
 on a failure the dialog MUST say so in an alert. Closing MUST give focus back to the gear.
 
 #### Scenario: A person pins an app in the dialog
+@e2e exclude the demo stack is being filmed; proven by tests/vitest/menuSettingsDialog.spec.js (orders, pins and hides apps, and a person saves only what they changed)
 - GIVEN a person opens Menu settings
 - WHEN they pin Calendar, hide Notes and press Save
 - THEN `POST /apps/thematiq/app-menu/settings` MUST carry `pinned`, `hidden` and `order` only
 
 #### Scenario: An external app needs an https address
+@e2e exclude the demo stack is being filmed; proven by tests/vitest/menuSettingsDialog.spec.js (adds an external app after checking its title and https address)
 - GIVEN the Add external app dialog with the address `http://intranet.example.org`
 - WHEN Add is pressed
 - THEN the URL field MUST be marked invalid and the app MUST NOT be added
@@ -189,6 +192,7 @@ Boards: TqMenuTourReplay, AppMenuSettings.
 - THEN the dialog MUST close, the apps menu MUST open and the tour MUST start at the open step
 
 #### Scenario: Unsaved changes are not lost without asking
+@e2e exclude a dialog detail; proven by tests/vitest/menuSettingsDialog.spec.js (replay asks before dropping unsaved changes)
 - GIVEN Menu settings with an app pinned and not yet saved
 - WHEN "Replay walkthrough" is pressed
 - THEN the dialog MUST ask whether to drop the changes before it closes
@@ -279,6 +283,7 @@ Boards: TqLayout.
 - AND a person without their own value MUST get no Create row in the apps menu
 
 #### Scenario: The classic menu disables the switches
+@e2e exclude a disabled state of two switches; proven by tests/vitest/adminLayoutCreateSwitches.spec.js (disables the create switches with the classic menu)
 - GIVEN the administrator chose the classic menu for everyone
 - WHEN they open Layout and options
 - THEN both create switches MUST be disabled with "Only with the workplace menu."
@@ -321,11 +326,13 @@ rules of the bar can read it; with the classic menu style it MUST NOT write it.
 - THEN their hover backgrounds MUST be round, as before this requirement
 
 #### Scenario: The page root carries the shape
+@e2e exclude Unit: vitest tests/vitest/appMenuSettings.spec.js writes the checked shape on the root, round for a value that is not allowed
 - GIVEN effective settings with `shape` set to a value that is not allowed
 - WHEN the apps menu script starts
 - THEN the page root MUST carry `data-thematiq-shape="round"`
 
 #### Scenario: The classic style leaves the bar alone
+@e2e exclude Unit: vitest tests/vitest/appMenuSettings.spec.js starts the script with the classic style
 - GIVEN the classic menu style
 - WHEN the apps menu script starts
 - THEN the page root MUST NOT carry `data-thematiq-shape`
@@ -370,12 +377,14 @@ Boards: AppMenuConfiguration, AppMenu.
 - THEN `css/top-bar-no-contacts.css` MUST be added, and with it on MUST NOT
 
 #### Scenario: The classic header loses the button too
+@e2e exclude switching the shared instance to the classic menu for everyone disturbs parallel runs; proven by tests/Unit/Service/AppMenuServiceTest.php (testTheContactsMenuStylesheetLoadsWithTheClassicStyle)
 - GIVEN the classic menu style and `showContactsMenu` off for everyone
 - WHEN a person who is not an administrator opens Files
 - THEN Nextcloud's header MUST have no contacts menu button
 - AND the apps menu script MUST still not load
 
 #### Scenario: A person switches it in Menu settings
+@e2e exclude a dialog save; proven by tests/vitest/menuSettingsDialog.spec.js (the contacts menu switch is editable in Only for me and saved as a personal key)
 - GIVEN a person in Menu settings, Only for me, tab Configuration
 - WHEN they switch "Contacts button in the top bar" off and press Save
 - THEN `POST /apps/thematiq/app-menu/settings` MUST carry `showContactsMenu: false`
@@ -399,6 +408,7 @@ Boards: TqLayout.
 - AND a person without their own value MUST get no contacts menu button in the top bar
 
 #### Scenario: The switch stays enabled with the classic menu
+@e2e exclude an enabled state of one switch; proven by tests/vitest/adminLayoutCreateSwitches.spec.js (keeps the contacts button switch enabled with the classic menu)
 - GIVEN the administrator chose the classic menu for everyone
 - WHEN they open Layout and options
 - THEN the create switches MUST be disabled and the contacts button switch MUST NOT
@@ -452,11 +462,13 @@ Boards: AppMenuWithoutTitles, AppMenuAll.
 - AND the headings "Apps" and "Create" and the More toggle MUST still show their text
 
 #### Scenario: An icon-only external app says it opens in a new tab
+@e2e exclude depends on an external app set for everyone on the shared instance; proven by tests/vitest/appMenuTitles.spec.js (an icon-only external app keeps its title and the new tab note as its name)
 - GIVEN titles off and the external app XWiki
 - WHEN the apps menu opens
 - THEN the XWiki link MUST have the accessible name "XWiki (opens in a new tab)"
 
 #### Scenario: Pinning still names the app
+@e2e exclude the same key handler as with titles on; proven by tests/vitest/appMenuTitles.spec.js (Alt+P on an icon-only entry announces the app's name)
 - GIVEN titles off and focus on Mail in the open apps menu
 - WHEN Alt+P is pressed
 - THEN the live region MUST say "Mail pinned to the top bar."
@@ -493,6 +505,7 @@ Boards: AppMenuWithoutTitles, AppMenuPin.
 - AND the pin MUST show a visible focus ring
 
 #### Scenario: The tooltip can be hovered
+@e2e exclude a pointer path from the entry onto its tooltip is timing-bound in a browser run; proven by tests/vitest/appMenuTitles.spec.js (the tooltip stays while the pointer moves onto it)
 - GIVEN titles off and a tooltip showing on hover over Deck
 - WHEN the pointer moves from Deck onto the tooltip
 - THEN the tooltip MUST stay visible
@@ -518,6 +531,7 @@ Boards: AppMenuTheming, TqSetupAppMenu.
 - AND after Save the app value `menu.titles` MUST be false and `menu.payoff` MUST keep its value
 
 #### Scenario: Switching titles back on brings the payoff back
+@e2e exclude a dialog state; proven by tests/vitest/menuSettingsDialog.spec.js (payoff keeps its value while titles is off)
 - GIVEN titles off and payoff on for everyone
 - WHEN the administrator switches "Show titles" on and saves
 - THEN the apps menu MUST show names and payoffs again
@@ -557,6 +571,7 @@ Boards: AppMenuTheming, TqLayout.
 - THEN `menu.topBarTitles` MUST be true and `show_menu_labels` MUST be gone
 
 #### Scenario: The administrator switches titles in the top bar on in Menu settings
+@e2e exclude a dialog save; proven by tests/vitest/menuSettingsDialog.spec.js (Show titles in the top bar sits under Show titles and is saved for everyone)
 - GIVEN an administrator in Menu settings, For everyone, tab Theming
 - WHEN they switch "Show titles in the top bar" on and press Save
 - THEN `POST /apps/thematiq/app-menu/defaults` MUST carry `topBarTitles: true`
@@ -587,6 +602,7 @@ Boards: AppMenuBarTitles, AppMenuPin, TqLayout.
 - AND focusing the Deck pin MUST NOT show a tooltip
 
 #### Scenario: The classic menu keeps its text labels
+@e2e exclude switching the shared instance to the classic menu for everyone disturbs parallel runs; proven by tests/Unit/Service/CssInjectionServiceTest.php (testTopBarTitlesLoadTheLabelsStylesheetOnNextcloudsOwnMenu)
 - GIVEN `topBarTitles` on and the classic menu style
 - WHEN a person opens Files
 - THEN Nextcloud's apps menu MUST show the app names
@@ -685,11 +701,13 @@ MUST offer "Gebruikers mogen dit aanpassen", "Alleen toevoegen" (only for the th
 in Dutch and English, sentence case.
 
 #### Scenario: A fixed switch is read-only
+@e2e exclude Component logic: vitest tests/vitest/menuSettingsPolicy.spec.js
 - GIVEN `showCreateRow` is fixed
 - WHEN Anna opens Menu settings
 - THEN the Create row switch MUST be disabled with "Ingesteld door de beheerder"
 
 #### Scenario: The administrator's pins are locked
+@e2e exclude Component logic: vitest tests/vitest/menuSettingsPolicy.spec.js
 - GIVEN `pinned` is additive and the administrator pinned Mail
 - WHEN Anna opens Menu settings
 - THEN Mail MUST be listed first among the pins and MUST NOT offer unpin
@@ -720,12 +738,14 @@ default MUST be an empty list, which leaves the menu as it was. A person MUST NO
 set `menu.folded`.
 
 #### Scenario: Folded apps behind More with room to spare
+@e2e exclude the demo stack is being filmed and cannot be deployed to; proven by tests/vitest/appMenuSettings.spec.js (puts folded apps behind More even when every app fits above the fold)
 - GIVEN 12 apps, 5 columns, 3 rows above the fold and `folded` deck and talk
 - WHEN the apps menu opens
 - THEN 10 apps MUST show, without deck and talk, and the More toggle MUST show
 - AND after More, deck and talk MUST show after the toggle
 
 #### Scenario: No folded apps
+@e2e exclude the demo stack is being filmed and cannot be deployed to; proven by tests/vitest/appMenuSettings.spec.js (draws no More when nothing is folded and every app fits)
 - GIVEN 12 apps, 5 columns, 3 rows above the fold and no `folded`
 - WHEN the apps menu opens
 - THEN all 12 apps MUST show and no More toggle

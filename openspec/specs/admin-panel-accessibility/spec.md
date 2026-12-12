@@ -14,6 +14,7 @@ the trigger — a mouse click MUST NOT be the only way to close it.
 
 #### Scenario: Keyboard user opens and closes the app-theming dropdown without a mouse
 
+@e2e exclude covered in jsdom with real keyboard events against js/admin.js; proven by tests/vitest/admin-a11y.spec.js 'closes on Escape, sets aria-expanded=false, and returns focus to the trigger' and 'closes when Tab moves focus out of the dropdown, without pulling focus back'
 
 - GIVEN the admin settings page at `/settings/admin/theming` with keyboard focus on the app-theming
   dropdown trigger button
@@ -33,6 +34,7 @@ by any path (cancel, overlay click, confirm, or Escape).
 
 #### Scenario: Theming-sync dialog traps focus and closes on Escape
 
+@e2e exclude covered in jsdom with real keyboard events against js/admin.js; proven by tests/vitest/admin-a11y.spec.js 'traps Tab focus within the dialog (wraps from last back to first)' and 'closes on Escape and restores focus to the element that opened it'
 
 - GIVEN the theming-sync dialog is open (triggered by selecting a token set that changes Nextcloud
   theming values)
@@ -45,6 +47,7 @@ by any path (cancel, overlay click, confirm, or Escape).
 
 #### Scenario: Apply-token-set dialog traps focus and closes on Escape
 
+@e2e exclude covered in jsdom with real keyboard events against js/admin.js; proven by tests/vitest/admin-a11y.spec.js 'closes on Escape the way Cancel does: the old set comes back and focus returns'
 
 - GIVEN the apply-token-set dialog is open (triggered by switching the active token set)
 - WHEN the user presses `Escape`
@@ -60,6 +63,7 @@ MUST move the selection and focus between tabs.
 
 #### Scenario: The preview switch is operated with the arrow keys
 
+@e2e exclude covered in jsdom with real keyboard events against js/admin.js; proven by tests/vitest/admin-a11y.spec.js 'gives each view button the tab role, with only the selected one in the tab order' and 'moves to the next view with the right arrow and shows its stage'
 
 - GIVEN the App/Login preview switch with keyboard focus on the App tab
 - WHEN the user presses the right arrow key

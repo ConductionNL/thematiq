@@ -114,6 +114,7 @@ Boards: TqMenuTourMore, TqMenuTourReorder, TqMenuTourPin.
 - THEN the tour MUST close and the apps menu MUST stay open
 
 #### Scenario: Dragging still works under the tour
+@e2e exclude a pointer drag under the dimmer is the engine's cutout, which nextcloud-vue proves; the drag itself is proven by tests/vitest/appMenu.spec.js and the keyboard paths above prove the same handlers under the tour
 - GIVEN the tour on the reorder step
 - WHEN an app is dragged onto the first app
 - THEN it MUST be at place 1
@@ -188,6 +189,7 @@ Boards: TqMenuTourReplay, TqMenuTourSettings, TqSetupAgain.
 - THEN the apps menu MUST open and the tour MUST start at the open step
 
 #### Scenario: The classic style has no tour entry
+@e2e exclude switching everyone to the classic style changes the shared instance; proven by tests/Unit/Service/AppMenuServiceTest.php (testTheClassicStyleLeavesTheMenuAlone) and tests/vitest/headerUser.spec.js (no tour entry without the menu state)
 - GIVEN the administrator chose the classic menu for everyone
 - WHEN a person opens the account menu
 - THEN it MUST NOT have a "Replay walkthrough" entry
@@ -208,6 +210,7 @@ Board: TqMenuTour.
 - THEN the live region MUST say "Step 2 of 7: Your apps in a row"
 
 #### Scenario: Reduced motion
+@e2e exclude a transition's absence is a style rule of the engine; proven by tests/vitest/menuWalkthrough.spec.js (the reduced-motion look is passed to CnWalkthrough)
 - GIVEN `prefers-reduced-motion: reduce`
 - WHEN the tour moves to the next step
 - THEN it MUST draw without a transition

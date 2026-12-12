@@ -17,6 +17,7 @@ the emblem and the organisation alone and MUST NOT draw an empty name. The page 
 bar `data-thematiq-brand` while the block is in it.
 
 #### Scenario: Files gets the brand block
+@e2e exclude Unit: vitest tests/vitest/headerBrand.spec.js draws the block from the initial state and the capabilities
 - GIVEN the Zuiddrecht set with the workplace header
 - WHEN a Files page renders
 - THEN the bar MUST start with the Zuiddrecht emblem, "Gemeente Zuiddrecht" over "Files" and a divider
@@ -29,6 +30,7 @@ bar `data-thematiq-brand` while the block is in it.
 - AND the bar MUST carry `data-thematiq-brand`
 
 #### Scenario: No name to show
+@e2e exclude Unit: vitest tests/vitest/headerBrand.spec.js with neither an active app nor an active settings entry
 - GIVEN a page with neither an open app nor an active settings section
 - WHEN the script runs
 - THEN the block MUST show the emblem and the organisation and no name element
@@ -49,16 +51,19 @@ script MUST sync the block again only when a change touches the bar or an app's 
 change to the page.
 
 #### Scenario: An app with its brand in the navigation keeps the top bar brand
+@e2e exclude Unit: vitest tests/vitest/headerBrand.spec.js
 - GIVEN a page whose navigation carries `.cn-app-nav__brand`
 - WHEN the script runs
 - THEN the `thematiq-brand-host` MUST be first in the bar
 
 #### Scenario: An older nextcloud-vue draws its own
+@e2e exclude Unit: vitest tests/vitest/headerBrand.spec.js
 - GIVEN a page whose bar holds `.cn-brand-bar-host`
 - WHEN the script runs
 - THEN no `thematiq-brand-host` MUST be in the bar
 
 #### Scenario: Unrelated changes do not resync
+@e2e exclude Unit: vitest tests/vitest/headerBrand.spec.js counts the syncs
 - GIVEN a page with the brand block drawn
 - WHEN the app adds rows to its own content
 - THEN the block MUST NOT be built again
@@ -69,6 +74,7 @@ The script MUST draw the block only while `css/header-workplace.css` styles it (
 had instead of an unstyled emblem.
 
 #### Scenario: An old sheet in the cache
+@e2e exclude Unit: vitest tests/vitest/headerBrand.spec.js
 - GIVEN the bar without `--thematiq-brand-block: 1`
 - WHEN the script runs
 - THEN no block MUST be drawn
@@ -141,18 +147,21 @@ The brand block's caption MUST show Nextcloud theming's name, unless the active 
 slogan. The `frankendesk` set MUST set the property.
 
 #### Scenario: A set asks for the slogan
+@e2e exclude Unit check: tests/vitest/headerBrand.spec.js sets the property in jsdom
 - GIVEN theming name "La Frankendesk" and slogan "Joint Office for Shared Workplaces"
 - AND the host carries `--thematiq-brand-caption: slogan`
 - WHEN the block is drawn
 - THEN the caption MUST read "Joint Office for Shared Workplaces"
 
 #### Scenario: Without the property the caption is the theming name
+@e2e exclude Unit check: tests/vitest/headerBrand.spec.js
 - GIVEN theming name "Zuiddrecht" and any slogan
 - AND no `--thematiq-brand-caption` on the host
 - WHEN the block is drawn
 - THEN the caption MUST read "Zuiddrecht"
 
 #### Scenario: Without a slogan the caption is the theming name
+@e2e exclude Unit check: tests/vitest/headerBrand.spec.js
 - GIVEN the property set to `slogan` and an empty slogan
 - WHEN the block is drawn
 - THEN the caption MUST read the theming name

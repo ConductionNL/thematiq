@@ -12,11 +12,13 @@ here." The arrow keys MUST move through the entries, Escape MUST close the menu 
 the button, Tab and a click outside MUST close it.
 
 #### Scenario: The same list as the apps menu
+@e2e exclude Unit: vitest tests/vitest/headerCreate.spec.js
 - GIVEN the Create row offers New document and New spreadsheet
 - WHEN Quick add opens
 - THEN it MUST list New document and New spreadsheet in that order
 
 #### Scenario: Escape closes
+@e2e exclude Unit: vitest tests/vitest/headerCreate.spec.js
 - GIVEN Quick add is open with focus on an entry
 - WHEN Escape is pressed
 - THEN the menu MUST close and focus MUST be on the button
@@ -48,6 +50,7 @@ Boards: AppMenuQuickActions, MlInbox, ClWeek, TbBoard.
 - THEN "Quick add" MUST stand before the bell
 
 #### Scenario: Calendar gets the same button as Files
+@e2e exclude Unit: vitest tests/vitest/headerCreate.spec.js (draws the same button and the same entries on every app)
 - GIVEN the workplace header and `showCreateButton` on
 - WHEN a Calendar page and a Files page render and Quick add is opened on each
 - THEN both MUST list the same Create actions in the same order
@@ -61,6 +64,7 @@ Boards: AppMenuQuickActions, MlInbox, ClWeek, TbBoard.
 - THEN the templates API MUST be asked once
 
 #### Scenario: The Create button switched off
+@e2e exclude covered by the e2e scenario "Only the Create row" of apps-menu-settings; also vitest tests/vitest/headerCreate.spec.js
 - GIVEN `showCreateButton` is off
 - WHEN a Files, Mail or Settings page renders
 - THEN no Quick add button MUST be drawn
@@ -110,12 +114,14 @@ target is missing on the page (no own create button, no creator of the kind, `ap
 navigation). Without it the menu MUST list the Files creators and Nextcloud's actions as before.
 
 #### Scenario: The KVK menu on a Dossiq page
+@e2e exclude the create menu's contents depend on the installed apps; proven by tests/vitest/headerCreateItems.spec.js (lists the written entries in order, leaving out what is missing here)
 - GIVEN the kvk set with its five entries and a Dossiq page whose own create button reads "Nieuwe zaak"
 - WHEN the "+" in the top bar is pressed
 - THEN the menu MUST list Nieuwe zaak, Nieuwe e-mail, Nieuw document, Nieuwe afspraak and Nieuw contact
 - AND pressing Nieuwe zaak MUST press Dossiq's own create button
 
 #### Scenario: Another set keeps its menu
+@e2e exclude covered by the existing Quick add scenarios; proven by tests/vitest/headerCreateItems.spec.js (keeps the Files creators without written entries)
 - GIVEN a set without `create_items`
 - WHEN the create menu opens
 - THEN it MUST list the Files creators and Nextcloud's actions, as before
@@ -127,11 +133,13 @@ menu, so the menu never lists the same name twice. On a page without an own crea
 entry MUST be listed as before.
 
 #### Scenario: Nieuwe lead on a Pipelinq page
+@e2e exclude the create menu's contents depend on the installed apps; proven by tests/vitest/headerCreateItems.spec.js (leaves out a written entry with the open app's own name)
 - GIVEN the zuidwaard set, whose entries list the own action and then Nieuwe lead (Pipelinq), and a Pipelinq page whose own create button reads "Nieuwe lead"
 - WHEN the create menu opens
 - THEN it MUST list Nieuwe lead once, as the app's own action, followed by the other entries
 
 #### Scenario: Nieuwe lead on a page without an own button
+@e2e exclude proven by tests/vitest/headerCreateItems.spec.js (keeps a written entry on a page whose app has no create button of its own)
 - GIVEN the same entries and a page whose app has no create button
 - WHEN the create menu opens
 - THEN it MUST list Nieuwe lead as the page entry
@@ -169,26 +177,31 @@ without a search field MUST keep the button before the bell. A set MAY space and
 itself; it MUST NOT separate the two.
 
 #### Scenario: Nextcloud 34
+@e2e exclude Unit: vitest tests/vitest/headerCreate.spec.js (stands directly right of the search when the end of the bar holds it)
 - GIVEN the workplace header, the create button on, and the search in the end of the bar
 - WHEN the bar renders
 - THEN the button MUST be the search's next sibling, before the bell
 
 #### Scenario: Nextcloud 35
+@e2e exclude Unit: vitest tests/vitest/headerCreate.spec.js (stands directly right of the search in the centre column)
 - GIVEN the search in `.header-center`
 - WHEN the bar renders
 - THEN the button MUST stand in `.header-center`, right after the search
 
 #### Scenario: The search mounts late
+@e2e exclude Unit: vitest tests/vitest/headerCreate.spec.js (follows the search again when Nextcloud mounts it after the button)
 - GIVEN the button drawn before the bell because no search was in the bar yet
 - WHEN Nextcloud mounts the search
 - THEN the button MUST move to right after it
 
 #### Scenario: The field leaves the absolute centre
+@e2e exclude Unit: vitest tests/vitest/headerWorkplace.spec.js (puts the create button directly right of the search)
 - GIVEN a search followed by the create button
 - WHEN css/header-workplace.css applies
 - THEN the field MUST be in the flow of the bar, 8px before the button, the pair centred between the bar's start and the bell
 
 #### Scenario: The pair is centred on Nextcloud 35 too
+@e2e exclude Unit: vitest tests/vitest/headerWorkplace.spec.js (gives the Nextcloud 35 centre column the room between the start and the bell when it holds the pair)
 - GIVEN Nextcloud 35, the search and the create button in `.header-center`
 - WHEN css/header-workplace.css applies
 - THEN `.header-center` MUST take the room between the bar's start and the end column, so the pair stands where it stands on Nextcloud 34

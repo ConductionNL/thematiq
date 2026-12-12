@@ -239,7 +239,7 @@ Nextcloud reads the image through the `{key}Mime` app value rather than through 
 - AND `"background"` MUST appear in the list of updated fields
 
 #### Scenario: The synced logo is the one Nextcloud serves
-@e2e exclude the THEN is the bytes and mime type of GET /apps/theming/image/logo and a variable in a generated stylesheet, an HTTP contract with no page of its own (API checks belong in Newman); PHPUnit SetLogoReachTest
+@e2e exclude Covered by tests/e2e/spec-coverage/theming-sync.spec.ts (logo_url points at /apps/theming/image/logo) and PHPUnit SetLogoReachTest
 - GIVEN a token set whose `theming.logo` names a file in the app's `img/logos/`
 - WHEN the theming sync is confirmed
 - THEN `GET /apps/theming/image/logo` MUST return that file's bytes and its mime type
@@ -432,6 +432,7 @@ blended value, with the note "Nextcloud's own theming has no transparency. It ge
 instead." The existing color validation for the sync request MUST stay as it is.
 
 #### Scenario: A translucent primary colour is synced as its blend
+@e2e exclude Not yet browser-tested; this scenario sat under the spec-wide exclusion this branch retires. The blend is proven by tests/Unit/TokenValueTypesTest.php::testTranslucentPrimaryIsBlendedForCore (`#15427380` over `#ffffff` gives `primary_color` `#8aa0b9` and keeps `primary_color_original`) and the dialog note by tests/vitest/admin-token-editor.spec.js "says why Nextcloud gets the blend of a translucent colour".
 - GIVEN an administrator on Settings > Administration > Theming
 - AND a custom set whose `--nldesign-color-primary` is `#15427380` and background `#ffffff`
 - WHEN the administrator applies the set and confirms the theming sync

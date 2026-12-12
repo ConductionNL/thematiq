@@ -378,6 +378,7 @@ same ramp steps.
 
 #### Scenario: A ground-dependent token consumed by an override has a dark value
 
+@e2e exclude a static resolution of the shipped stylesheets in the lasuite load order; proven by tests/vitest/lasuiteDarkRamp.spec.js 'read no raw gray step and no token the dark blocks leave unmapped' and 'resolve #header to a dark surface in dark mode and a light one in light mode'
 
 - **GIVEN** `element-overrides.css` paints the header from `--lasuite--contextuals--background--surface--primary`
 - **WHEN** the dark scope is active
@@ -401,6 +402,7 @@ unchanged on a dark surface.
 
 #### Scenario: The active-row wash remains visible in dark mode
 
+@e2e exclude a static resolution of the shipped stylesheets; proven by tests/vitest/lasuiteDarkRamp.spec.js 'keep the selected row visible on the dark navigation'
 
 - **GIVEN** the active navigation row is marked by a translucent wash
 - **WHEN** the interface renders in dark mode
@@ -417,6 +419,7 @@ correctly ordered, correctly scoped, and have no effect on the system under test
 
 #### Scenario: The shell is dark in dark mode
 
+@e2e exclude resolved from the shipped stylesheets in the lasuite load order, because switching the shared instance to the lasuite set and a dark user theme is a state change no spec-coverage run may make; proven by tests/vitest/lasuiteDarkRamp.spec.js 'resolve %s to a dark surface in dark mode and a light one in light mode' (header, canvas, card, navigation, search) and the WCAG AA cases
 
 - **WHEN** the dark scope is active
 - **THEN** the header, navigation, content canvas and card resolve to dark values
