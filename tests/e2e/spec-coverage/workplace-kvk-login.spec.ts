@@ -3,11 +3,10 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The KVK sign-in page (board kvk/SignIn) in the browser, in Dutch at 1440px:
- * the set's own copy, the footer line with its link, Remember me unticked by
- * default, the two-column page with the aside under the 6px band, the aside's
- * square figures and its 8px feature block, and the footer's device login
- * that presses Nextcloud's own button. Zuiddrecht, a light set without an
- * aside, is the counter-case for the two columns.
+ * the set's own copy, the aside under the 6px band, and the aside's square
+ * figures beside its 8px feature block. The footer, Remember me, the two
+ * columns and the device link are in workplace-login-kvk.spec.ts and
+ * workplace-login-aside.spec.ts.
  *
  * Every test opens the login page in an anonymous context of its own; the
  * active set goes back through withThemeState().
@@ -62,43 +61,6 @@ test.describe('the KVK sign-in page', () => {
 		})
 	})
 
-	// @e2e workplace-layout::kvks-footer
-	test('the footer line ends with the link after a middle dot, in one paragraph', async ({ browser }) => {
-		await withThemeState(browser, { tokenSet: 'kvk' }, async () => {
-			const { page, close } = await dutchLogin(browser)
-			try {
-				const link = page.locator('footer a.thematiq-login-footer-hint').first()
-				await expect(link).toHaveText('Storing en onderhoud')
-				await expect(link).toHaveAttribute('href', /\/status\.php$/)
-				const line = await link.evaluate((el) => (el.parentElement as HTMLElement).innerText.replace(/\s+/g, ' ').trim())
-				expect(line).toBe('KVK · werkplek op Nextcloud · Storing en onderhoud')
-			} finally {
-				await close()
-			}
-		})
-	})
-
-	// @e2e workplace-layout::kvks-form
-	test('Remember me is unticked on arrival and stays ticked once the reader ticks it', async ({ browser }) => {
-		await withThemeState(browser, { tokenSet: 'kvk' }, async () => {
-			const { page, close } = await dutchLogin(browser)
-			try {
-				const box = page.locator('.login-form input[type="checkbox"]').first()
-				await expect(box).not.toBeChecked()
-				await page.locator('.login-form .checkbox-radio-switch').first().click()
-				await expect(box).toBeChecked()
-				await page.waitForTimeout(1500)
-				await expect(box).toBeChecked()
-				// Typing in the form does not untick it again.
-				await page.locator('input[name="user"]').fill('iemand')
-				await expect(box).toBeChecked()
-			} finally {
-				await close()
-			}
-		})
-	})
-
-	// @e2e workplace-layout::the-page-is-drawn-in-two-columns
 	// @e2e workplace-layout::a-set-with-a-6px-band
 	test('the aside is the last child of the body, once, beside the form and under the 6px band', async ({ browser }) => {
 		await withThemeState(browser, { tokenSet: 'kvk' }, async () => {
@@ -134,23 +96,6 @@ test.describe('the KVK sign-in page', () => {
 		})
 	})
 
-	// @e2e workplace-layout::no-aside-no-change
-	test('a set without an aside draws none and leaves the body unmarked', async ({ browser }) => {
-		await withThemeState(browser, { tokenSet: 'zuiddrecht' }, async () => {
-			const { page, close } = await dutchLogin(browser)
-			try {
-				const copy = await loginCopy(page)
-				expect(copy.title).toBeTruthy()
-				expect(copy.aside ?? null).toBeNull()
-				await page.waitForTimeout(1000)
-				await expect(page.locator('aside.thematiq-login-aside')).toHaveCount(0)
-				expect(await page.evaluate(() => document.body.hasAttribute('data-thematiq-login-aside'))).toBe(false)
-			} finally {
-				await close()
-			}
-		})
-	})
-
 	// @e2e workplace-layout::kvks-panel
 	test('the figure cards are square and the Werkplek block has an 8px corner', async ({ browser }) => {
 		await withThemeState(browser, { tokenSet: 'kvk' }, async () => {
@@ -169,29 +114,6 @@ test.describe('the KVK sign-in page', () => {
 					return node === null ? '' : getComputedStyle(node).borderTopLeftRadius
 				})
 				expect(corner).toBe('8px')
-			} finally {
-				await close()
-			}
-		})
-	})
-
-	// @e2e workplace-layout::pressing-the-footer-link
-	test("the footer's device login presses Nextcloud's device login button, which the card hides", async ({ browser }) => {
-		await withThemeState(browser, { tokenSet: 'kvk' }, async () => {
-			const { page, close } = await dutchLogin(browser)
-			try {
-				const cardButton = page.locator('.guest-box .login-box__wrapper > .button-vue--vue-tertiary:not(#lost-password)').first()
-				await expect(cardButton).toBeAttached()
-				await expect(cardButton).toBeHidden()
-				await cardButton.evaluate((el) => {
-					el.addEventListener('click', () => {
-						;(window as any).__thematiqDevicePressed = ((window as any).__thematiqDevicePressed ?? 0) + 1
-					})
-				})
-				const link = page.locator('footer a.thematiq-login-device').first()
-				await expect(link).toHaveText('Inloggen met een apparaat')
-				await link.click()
-				await expect.poll(() => page.evaluate(() => (window as any).__thematiqDevicePressed ?? 0)).toBe(1)
 			} finally {
 				await close()
 			}
