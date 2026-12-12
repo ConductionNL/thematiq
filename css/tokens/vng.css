@@ -1,11 +1,16 @@
 /**
  * VNG (Vereniging Nederlandse Gemeenten) Design Tokens
  *
- * Manually converted from tilburg-woo-ui/src/styles/nlds/_tokens-vng.scss
+ * Colours: vng.nl's own house style, read from the live stylesheets of
+ * https://vng.nl (Drupal theme "vng") and its logo.svg on 12 Dec 2026. The
+ * record is ConductionNL/design-system screens-src/vng/tokens/vng.css.
  * VNG is not available in the upstream nl-design-system/themes repository.
+ * The component tokens (--utrecht-*, --tilburg-*) come from
+ * tilburg-woo-ui/src/styles/nlds/_tokens-vng.scss and read their colours
+ * from the palette below.
  *
  * Font: Avenir (VNG corporate font)
- * Primary color: #003865 (VNG dark blue)
+ * Primary color: #004488 (vng.nl's link, button and footer blue)
  */
 
 :root {
@@ -13,28 +18,32 @@
 	 * VNG COLOR PALETTE
 	 * =================================================================== */
 
-	/* Blue */
-	--vng-color-blue-500: #003865;
-	--vng-color-blue-400: #026596;
-	--vng-color-blue-300: #009dda;
+	/* Blue: 500 link/button blue, 400 its hover, 300 cerulean, 100 the light
+	 * tint. The ramp's step names are shared with the brand sets that
+	 * scripts/generate-brand-set.mjs builds from this file, so vng.nl's navy
+	 * #002a54, logo cyan #009fe4 and ocean #009688 have no step here. */
+	--vng-color-blue-500: #004488;
+	--vng-color-blue-400: #3369a0;
+	--vng-color-blue-300: #0277bd;
 	--vng-color-blue-200: #b9e4fc;
-	--vng-color-blue-100: #e6f6ff;
+	--vng-color-blue-100: #e1f5fe;
 
 	/* Red */
-	--vng-color-red-400: #bf1a12;
+	--vng-color-red-400: #d32f2f;
 	--vng-color-red-300: #e5352c;
 	--vng-color-red-200: #f7b0ac;
 	--vng-color-red-100: #ffe1e0;
 
 	/* Green */
-	--vng-color-green-400: #01745a;
+	--vng-color-green-400: #008542;
 	--vng-color-green-300: #008b6d;
 	--vng-color-green-200: #86cabb;
 	--vng-color-green-100: #c8f3e9;
 
-	/* Orange */
-	--vng-color-orange-400: #d45f01;
-	--vng-color-orange-300: #f16e06;
+	/* Orange: 300 is the call to action and the focus ring (ink on it, never
+	 * white), 400 is orange as text (4.91:1 on white) */
+	--vng-color-orange-400: #b85300;
+	--vng-color-orange-300: #ef6c00;
 	--vng-color-orange-200: #fbb278;
 	--vng-color-orange-100: #ffe7d4;
 
@@ -48,31 +57,31 @@
 	--vng-color-gray-950: #001737;
 	--vng-color-gray-900: #0a2750;
 	--vng-color-gray-800: #274065;
-	--vng-color-gray-700: #3f5676;
-	--vng-color-gray-600: #5b6e8a;
-	--vng-color-gray-500: #7a8aa0;
-	--vng-color-gray-400: #98a4b6;
-	--vng-color-gray-300: #cfd5dd;
-	--vng-color-gray-200: #e4e7ec;
-	--vng-color-gray-100: #f2f4f6;
+	--vng-color-gray-700: #495057;
+	--vng-color-gray-600: #6a6a6a;
+	--vng-color-gray-500: #75757c;
+	--vng-color-gray-400: #919196;
+	--vng-color-gray-300: #dee2e6;
+	--vng-color-gray-200: #e9ecef;
+	--vng-color-gray-100: #f8f9fa;
 	--vng-color-gray-50: #f9f9fa;
 
 	/* Neutrals */
-	--vng-color-black-txt: #333333;
+	--vng-color-black-txt: #1a1a1a;
 	--vng-color-black: #1a1a1a;
 	--vng-color-white: #ffffff;
 
 	/* Accent */
 	--vng-color-extra-limegreen: #8bc63f;
-	--vng-color-extra-purple: #513090;
+	--vng-color-extra-purple: #83589e;
 	--vng-color-extra-yellow: #fbdd27;
 
 	/* ===================================================================
 	 * BRAND COLORS
 	 * =================================================================== */
 
-	/* Primary — VNG dark blue */
-	--nldesign-color-primary: #003865;
+	/* Primary — vng.nl blue */
+	--nldesign-color-primary: #004488;
 	--nldesign-color-primary-text: #ffffff;
 
 	/* Page background — VNG's own document surface, which this set already
@@ -81,13 +90,12 @@
 	 * here too because the contrast audit measures the primary against
 	 * `--nldesign-color-background`, and without it the audit fell back to
 	 * `theming.background_color` (#0277BD). That value is Nextcloud's LOGIN
-	 * background, not a page: measured against it, #003865 reads 2.50:1 and the
-	 * set failed the 3.0:1 UI threshold while every button it actually draws
-	 * sits on white at 11.98:1. No brand colour changed; the login background
-	 * stays #0277BD. */
+	 * background, not a page: measured against it, #004488 reads 2.01:1 and the
+	 * set would fail the 3.0:1 UI threshold while every button it actually draws
+	 * sits on white at 9.62:1. The login background stays #0277BD. */
 	--nldesign-color-background: #ffffff;
-	--nldesign-color-primary-hover: #026596;
-	--nldesign-color-primary-light: #e6f6ff;
+	--nldesign-color-primary-hover: #3369a0;
+	--nldesign-color-primary-light: #e1f5fe;
 	--nldesign-color-primary-light-hover: #b9e4fc;
 
 	/* Logo image */
@@ -97,54 +105,54 @@
 	 * STATUS COLORS
 	 * =================================================================== */
 
-	--nldesign-color-error: #bf1a12;
-	--nldesign-color-error-rgb: 191, 26, 18;
+	--nldesign-color-error: #d32f2f;
+	--nldesign-color-error-rgb: 211, 47, 47;
 	--nldesign-color-error-hover: #e5352c;
 
-	--nldesign-color-warning: #d45f01;
-	--nldesign-color-warning-rgb: 212, 95, 1;
+	--nldesign-color-warning: #b85300;
+	--nldesign-color-warning-rgb: 184, 83, 0;
 
-	--nldesign-color-success: #01745a;
-	--nldesign-color-success-rgb: 1, 116, 90;
+	--nldesign-color-success: #008542;
+	--nldesign-color-success-rgb: 0, 133, 66;
 
-	--nldesign-color-info: #009dda;
-	--nldesign-color-info-rgb: 0, 157, 218;
+	--nldesign-color-info: #0277bd;
+	--nldesign-color-info-rgb: 2, 119, 189;
 
 	/* ===================================================================
 	 * BACKGROUND COLORS
 	 * =================================================================== */
 
-	--nldesign-color-background-hover: #f2f4f6;
-	--nldesign-color-background-dark: #e4e7ec;
-	--nldesign-color-background-darker: #cfd5dd;
+	--nldesign-color-background-hover: #f8f9fa;
+	--nldesign-color-background-dark: #e9ecef;
+	--nldesign-color-background-darker: #dee2e6;
 
 	/* Header & Navigation — white header with dark text */
 	--nldesign-color-header-background: #ffffff;
-	--nldesign-color-header-text: #333333;
-	--nldesign-header-border-bottom: 1px solid #cfd5dd;
+	--nldesign-color-header-text: #1a1a1a;
+	--nldesign-header-border-bottom: 1px solid #dee2e6;
 	--nldesign-color-nav-background: #ffffff;
 
 	/* ===================================================================
 	 * TEXT COLORS
 	 * =================================================================== */
 
-	--nldesign-color-text: #333333;
-	--nldesign-color-text-muted: #5b6e8a;
+	--nldesign-color-text: #1a1a1a;
+	--nldesign-color-text-muted: #6a6a6a;
 	--nldesign-color-text-light: #ffffff;
 
 	/* ===================================================================
 	 * BORDER COLORS
 	 * =================================================================== */
 
-	--nldesign-color-border: #cfd5dd;
-	--nldesign-color-border-dark: #7a8aa0;
+	--nldesign-color-border: #dee2e6;
+	--nldesign-color-border-dark: #75757c;
 
 	/* ===================================================================
 	 * FOCUS
 	 * =================================================================== */
 
-	--nldesign-color-focus: rgba(81, 48, 144, 0.5);
-	--nldesign-color-focus-rgb: 81, 48, 144;
+	--nldesign-color-focus: #ef6c00;
+	--nldesign-color-focus-rgb: 239, 108, 0;
 
 	/* ===================================================================
 	 * LINK COLORS
@@ -152,7 +160,7 @@
 
 	--nldesign-color-link: #004488;
 	--nldesign-color-link-hover: #004488;
-	--nldesign-color-link-visited: #513090;
+	--nldesign-color-link-visited: #83589e;
 
 	/* ===================================================================
 	 * BUTTON COLORS
@@ -161,7 +169,7 @@
 	--nldesign-color-button-primary-background: #004488;
 	--nldesign-color-button-primary-text: #ffffff;
 	--nldesign-color-button-primary-border: #004488;
-	--nldesign-color-button-primary-hover: #026596;
+	--nldesign-color-button-primary-hover: #3369a0;
 
 	/* ===================================================================
 	 * TYPOGRAPHY — Avenir (VNG corporate font)
@@ -183,14 +191,14 @@
 	 * PLACEHOLDER COLORS
 	 * =================================================================== */
 
-	--nldesign-color-placeholder-light: #e4e7ec;
-	--nldesign-color-placeholder-dark: #cfd5dd;
+	--nldesign-color-placeholder-light: #e9ecef;
+	--nldesign-color-placeholder-dark: #dee2e6;
 
 	/* ===================================================================
 	 * SPECIAL COLORS
 	 * =================================================================== */
 
-	--nldesign-color-favorite: #f16e06;
+	--nldesign-color-favorite: #ef6c00;
 
 	/* ===================================================================
 	 * ANIMATION
@@ -466,29 +474,29 @@
   --tilburg-size-3xs: 8px;
   --tilburg-size-4xs: 4px;
   --tilburg-size-5xs: 2px;
-  --tilburg-color-red-400: #bf1a12;
+  --tilburg-color-red-400: #d32f2f;
   --tilburg-color-red-300: #e5352c;
   --tilburg-color-red-200: #f7b0ac;
   --tilburg-color-red-100: #ffe1e0;
-  --tilburg-color-green-400: #01745a;
+  --tilburg-color-green-400: #008542;
   --tilburg-color-green-300: #008b6d;
   --tilburg-color-green-200: #86cabb;
   --tilburg-color-green-100: #c8f3e9;
-  --tilburg-color-orange-400: #d45f01;
-  --tilburg-color-orange-300: #f16e06;
+  --tilburg-color-orange-400: #b85300;
+  --tilburg-color-orange-300: #ef6c00;
   --tilburg-color-orange-200: #fbb278;
   --tilburg-color-orange-100: #ffe7d4;
   --tilburg-color-pink-400: #a40058;
   --tilburg-color-pink-300: #c8006c;
   --tilburg-color-pink-200: #f5b4d7;
   --tilburg-color-pink-100: #ffe8f5;
-  --tilburg-color-blue-500: #003865;
-  --tilburg-color-blue-400: #026596;
-  --tilburg-color-blue-300: #009dda;
+  --tilburg-color-blue-500: #004488;
+  --tilburg-color-blue-400: #3369a0;
+  --tilburg-color-blue-300: #0277bd;
   --tilburg-color-blue-200: #b9e4fc;
-  --tilburg-color-blue-100: #e6f6ff;
+  --tilburg-color-blue-100: #e1f5fe;
   --tilburg-color-extra-limegreen: #8bc63f;
-  --tilburg-color-extra-purple: #513090;
+  --tilburg-color-extra-purple: #83589e;
   --tilburg-color-extra-yellow: #fbdd27;
   --tilburg-color-dark-alpha-100: #0000001a;
   --tilburg-color-dark-alpha-50: #0000000d;
@@ -497,15 +505,15 @@
   --tilburg-color-gray-950: #001737;
   --tilburg-color-gray-900: #0a2750;
   --tilburg-color-gray-800: #274065;
-  --tilburg-color-gray-700: #3f5676;
-  --tilburg-color-gray-600: #5b6e8a;
-  --tilburg-color-gray-500: #7a8aa0;
-  --tilburg-color-gray-400: #98a4b6;
-  --tilburg-color-gray-300: #cfd5dd;
-  --tilburg-color-gray-200: #e4e7ec;
-  --tilburg-color-gray-100: #f2f4f6;
+  --tilburg-color-gray-700: #495057;
+  --tilburg-color-gray-600: #6a6a6a;
+  --tilburg-color-gray-500: #75757c;
+  --tilburg-color-gray-400: #919196;
+  --tilburg-color-gray-300: #dee2e6;
+  --tilburg-color-gray-200: #e9ecef;
+  --tilburg-color-gray-100: #f8f9fa;
   --tilburg-color-gray-50: #f9f9fa;
-  --tilburg-color-black-txt: #333333;
+  --tilburg-color-black-txt: #1a1a1a;
   --tilburg-color-black: #1a1a1a;
   --tilburg-color-white: #ffffff;
   --tilburg-color-code-background-color: #ededed;
@@ -1442,7 +1450,7 @@
   --utrecht-table-cell-line-height: var(--tilburg-typography-line-height-md);
 
   --tilburg-header-background-color: #ffffff;
-  --tilburg-footer-background-color: #004589;
+  --tilburg-footer-background-color: #004488;
   --tilburg-footer-color: #ffffff;
   --tilburg-footer-link-text-decoration: none;
   --tilburg-footer-link-hover-text-decoration: underline;
@@ -1497,7 +1505,7 @@
   --denhaag-sidenav-link-active-font-weight: 700;
   --denhaag-sidenav-link-active-color: var(--tilburg-interaction-color);
   --denhaag-sidenav-link-hover-color: var(--tilburg-interaction-color);
-  --denhaag-sidenav-link-color: #333333;
+  --denhaag-sidenav-link-color: #1a1a1a;
   --denhaag-sidenav-link-label-gap: 0.5rem;
   --denhaag-sidenav-item-font-weight: 400;
   --denhaag-sidenav-item-font-size: 16px;
@@ -1575,7 +1583,7 @@
   --conduction-tabs-tab-list-margin-block-end: 0px;
   --conduction-tabs-tab-list-border-bottom-width: 0.3rem;
   --conduction-tabs-tab-list-border-bottom-style: solid;
-  --conduction-tabs-tab-list-border-bottom-color: #e4e7ec;
+  --conduction-tabs-tab-list-border-bottom-color: #e9ecef;
 
   --conduction-tabs-tab-panel-background-color: unset;
   --conduction-tabs-tab-panel-padding-block-start: 24px;
@@ -1673,7 +1681,7 @@
     --tilburg-document-line-height
   );
 
-  --denhaag-process-steps-step-heading-current-color: #034591;
+  --denhaag-process-steps-step-heading-current-color: #004488;
   --denhaag-process-steps-step-heading-current-font-size: var(
     --tilburg-document-font-size
   );
@@ -1697,10 +1705,10 @@
   --denhaag-step-marker-checked-border-color: var(--tilburg-color-green-400);
   --denhaag-step-marker-checked-color: var(--tilburg-color-green-400);
 
-  --denhaag-step-marker-current-background-color: #034591;
-  --denhaag-step-marker-current-border-color: #034591;
+  --denhaag-step-marker-current-background-color: #004488;
+  --denhaag-step-marker-current-border-color: #004488;
   --denhaag-step-marker-current-color: var(--tilburg-color-white);
-  --denhaag-step-marker-current-nested-color: #034591;
+  --denhaag-step-marker-current-nested-color: #004488;
 
   --denhaag-step-marker-default-background-color: var(--tilburg-color-gray-200);
   --denhaag-step-marker-default-border-color: var(--tilburg-color-gray-200);
@@ -1713,7 +1721,7 @@
 
   --denhaag-step-marker-not-checked-background-color: var(--tilburg-color-white);
   --denhaag-step-marker-not-checked-border-color: var(--tilburg-color-gray-200);
-  /* gray-400 #98a4b6 on white is 2.52:1; gray-600 #5b6e8a, the set's muted text, is 5.20:1
+  /* gray-400 #919196 on white is 3.14:1; gray-600 #6a6a6a, the set's muted text, is 5.41:1
      (denhaag-component-tokens, task 3.2). */
   --denhaag-step-marker-not-checked-color: var(--tilburg-color-gray-600);
 
@@ -1745,5 +1753,5 @@
   --utrecht-alert-ok-background-color: #e7f9f4;
   --utrecht-alert-ok-border-color: #86cabb;
   --utrecht-alert-ok-border-width: 1px;
-  --utrecht-alert-ok-color: #333333;
+  --utrecht-alert-ok-color: #1a1a1a;
 }
