@@ -1,0 +1,65 @@
+/* SPDX-License-Identifier: EUPL-1.2
+   SPDX-FileCopyrightText: 2026 Conduction B.V.
+
+   Conduction 2026 overrides: the current app in the top bar and the motion
+   tokens, as the conduction boards draw them (design-system
+   screens-src/conduction/Header.dc.html and README.md).
+
+   1. THE CURRENT APP. A straight 3px line with square ends under the pinned
+      app that is open: an inset shadow on a carrier whose bottom corners are
+      square, so the line never bends round a rounded corner. The line is
+      cobalt on the white bar; the dark bar takes the dark primary.
+
+   2. MOTION. The kit's tempos as custom properties, for every app that
+      animates under this set (launchpad's dashboard reads them). Under
+      `prefers-reduced-motion: reduce` every duration is zero.
+
+   This lives outside `css/tokens/` because a shipped token file is one flat
+   `:root { }` block with no at-rule (TokenCssShapeTest). The pin selectors
+   carry `:not(#x)` to outrank css/header-hairline.css, which loads after this
+   sheet with the same selectors. */
+
+:root {
+	--conduction-motion-fast: 160ms;
+	--conduction-motion-enter: 320ms;
+	--conduction-motion-stagger: 50ms;
+	--conduction-motion-stagger-row: 70ms;
+	--conduction-motion-ambient: 9s;
+	--conduction-motion-easing: cubic-bezier(0.2, 0, 0, 1);
+	--conduction-motion-ambient-easing: ease-in-out;
+	--conduction-new-header-current-rail-width: 3px;
+	--conduction-new-header-current-color: var(
+		--nldesign-color-primary,
+		var(--color-primary-element)
+	);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:root {
+		--conduction-motion-fast: 0ms;
+		--conduction-motion-enter: 0ms;
+		--conduction-motion-stagger: 0ms;
+		--conduction-motion-stagger-row: 0ms;
+		--conduction-motion-ambient: 0s;
+	}
+}
+
+:root body:not(#body-login) #header:not(#x) .thematiq-app-pins__pin[aria-current='page'] {
+	border-radius: 6px 6px 0 0;
+	background: transparent;
+	box-shadow: inset 0 calc(-1 * var(--conduction-new-header-current-rail-width))
+		0 var(--conduction-new-header-current-color);
+	color: var(--conduction-new-header-current-color);
+	font-weight: 700;
+}
+
+:root body:not(#body-login) #header:not(#x) .thematiq-app-pins__pin[aria-current='page'] > .thematiq-app-pins__name {
+	color: var(--conduction-new-header-current-color) !important;
+}
+
+:root body:not(#body-login) #header:not(#x) .thematiq-app-pins__pin[aria-current='page']:hover {
+	background: var(
+		--nldesign-color-primary-light-hover,
+		var(--color-primary-element-light-hover)
+	);
+}
