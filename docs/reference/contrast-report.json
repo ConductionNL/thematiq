@@ -319,6 +319,13 @@
             "textThreshold": 4.5,
             "uiThreshold": 3.0
         },
+        "proxyservices": {
+            "verdict": "pass",
+            "textRatio": 16.67,
+            "uiRatio": 15.29,
+            "textThreshold": 4.5,
+            "uiThreshold": 3.0
+        },
         "purmerend": {
             "verdict": "pass",
             "textRatio": 4.6,
