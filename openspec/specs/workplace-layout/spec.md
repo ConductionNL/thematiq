@@ -826,6 +826,8 @@ and run an app's redraw only on that app's page (`#content.app-<app>` or `#conte
 - GIVEN `css/workplace-apps/mail.css`
 - WHEN its selectors are read
 - THEN none MUST style `.app-navigation-entry`, `.app-navigation-caption` or `.app-sidebar-tabs__tab` on its own
+- AND a rule that names `.app-navigation-caption` MUST be part of the account fold: on a Mail page, it MUST
+  use the caption only to tell one account's rows from the next and MUST set nothing but `order` or `display`
 
 ### Requirement: No page pays more layout CSS than Mail paid (REQ-TQSS-007)
 For every page, the stylesheets `LayoutStylesheets` gives it under the Zuiddrecht set MUST together
