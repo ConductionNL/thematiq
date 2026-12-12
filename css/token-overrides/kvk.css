@@ -1902,6 +1902,12 @@ body[data-themes*='dark'] #launchpad-app .launchpad-container[style*='--launchpa
 	--thematiq-page-watermark-inset-x: -140px;
 	--thematiq-page-watermark-inset-y: -120px;
 	--thematiq-page-watermark-opacity: 0.06;
+	/* Body text keeps Nextcloud's size (token-editor-ui). KVK's tokens set
+	   the Utrecht paragraph size to its 16px document size, which the
+	   paragraph token picks up, so a plain paragraph in Files rendered at
+	   16px where every other set renders Nextcloud's 15px. On body, so it
+	   outranks the bridge's :root value. */
+	--nldesign-component-paragraph-font-size: var(--default-font-size);
 }
 
 /* THE SIGN-IN PAGE'S ALIGNMENT (board kvk/SignIn). Nextcloud centres the
