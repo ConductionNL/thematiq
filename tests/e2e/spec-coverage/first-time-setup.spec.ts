@@ -216,6 +216,8 @@ async function chooseSet(page: Page, id: string): Promise<boolean> {
 }
 
 test.describe('first-time setup: the Nextcloud theme follows the set', () => {
+	// @e2e first-time-setup::turning-the-switch-on-brings-the-set-to-nextcloud
+	// @e2e first-time-setup::a-change-of-set-follows-without-the-dialog
 	test('@e2e the switch brings the set to Nextcloud, a change of set follows without asking, and off asks again', async ({
 		page,
 	}) => {
@@ -265,6 +267,12 @@ test.describe('first-time setup: the Nextcloud theme follows the set', () => {
 				primaryOf(FIRST),
 			)
 			if (viaOcc) expect(occ(['config:app:get', 'thematiq', FOLLOWS_KEY])).toBe('1')
+			const firstMeta = MANIFEST.find((entry) => entry.id === FIRST)?.theming ?? {}
+			const synced = await readTheming(page)
+			expect(synced.has_custom_logo, 'the set\'s logo is Nextcloud\'s logo').toBe(true)
+			expect(synced.synced_logo).toBe(firstMeta.logo)
+			expect(synced.synced_favicon).toBe(firstMeta.favicon ?? '')
+			expect(await auditHasActor(page, 'admin'), 'the audit log holds the change by admin').toBe(true)
 
 			// While it is on, a change of set follows without the sync section or dialog.
 			const offeredWhileOn = await chooseSet(page, SECOND)
@@ -370,6 +378,21 @@ function setupKeys(values: Record<string, string>): string[] {
 	return Object.keys(values).filter((key) => SETUP_KEYS.includes(key) || key.startsWith('menu.')).concat(SETUP_KEYS)
 }
 
+/**
+ * One app value as occ reads it, JSON-decoded when it is stored as JSON (the menu defaults are).
+ *
+ * @param key The key.
+ * @return The value.
+ */
+function appValue(key: string): unknown {
+	const raw = occ(['config:app:get', 'thematiq', key])
+	try {
+		return JSON.parse(raw)
+	} catch {
+		return raw
+	}
+}
+
 /** Remove the values, so the instance is one nobody set up. */
 function makeDue(values: Record<string, string>): void {
 	for (const key of new Set(setupKeys(values))) {
@@ -458,7 +481,33 @@ async function tourKeys(page: Page, values: Record<string, unknown> | null): Pro
 	}, { keys: TOUR_KEYS, write: values })
 }
 
+/**
+ * The theming audit trail's recent entries, as the admin reads them.
+ *
+ * @param page A signed-in admin page.
+ * @return The entries.
+ */
+async function auditEntries(page: Page): Promise<Array<Record<string, unknown>>> {
+	return page.evaluate(async () => {
+		const OC = (window as any).OC
+		const r = await fetch(OC.generateUrl('/apps/thematiq/settings/audit?limit=50'), { headers: { requesttoken: OC.requestToken } })
+		return r.ok ? (await r.json()).entries : []
+	})
+}
+
+/** Whether a recent audit entry by the actor names the set. */
+async function auditHasSetChange(page: Page, actor: string, set: string): Promise<boolean> {
+	return (await auditEntries(page)).some((entry) => entry.actor === actor && JSON.stringify(entry).includes(`"${set}"`))
+}
+
+/** Whether a recent audit entry was written by the actor. */
+async function auditHasActor(page: Page, actor: string): Promise<boolean> {
+	return (await auditEntries(page)).some((entry) => entry.actor === actor)
+}
+
 const wizard = (page: Page) => page.locator('#thematiq-setup-wizard')
+/** The dialog itself: the wizard mounts in #thematiq-setup-wizard, the dialog is drawn on the body. */
+const board = (page: Page) => page.locator('.cn-dialog-board')
 const next = (page: Page) => page.getByTestId('cn-wizard-next')
 /** The step's own title in the dialog head, under "Set up Thematiq, step n of 6" (the TqSetup boards). */
 const heading = (page: Page) => page.getByTestId('cn-dialog-title')
@@ -536,7 +585,9 @@ test.describe('first-time setup: the wizard', () => {
 		makeDue({ ...before, ...appValues() })
 	})
 
-	// @e2e first-time-setup::the-welcome-opens-on-the-dashboard
+	// @e2e first-time-setup::the-administrator-meets-the-wizard-on-the-dashboard
+	// @e2e first-time-setup::the-wizard-opens-in-any-app
+	// @e2e first-time-setup::later-brings-it-back-on-the-next-page
 	test('the welcome opens on the dashboard and in Files; Later writes nothing and it comes back', async ({ page }) => {
 		await expectWizard(page, '/index.php/apps/dashboard/', true)
 		await next(page).click()
@@ -547,12 +598,14 @@ test.describe('first-time setup: the wizard', () => {
 		await expectWizard(page, '/index.php/apps/files/', true)
 	})
 
-	// @e2e first-time-setup::a-non-admin-sees-nothing
+	// @e2e first-time-setup::other-users-never-see-it
+	// @e2e first-time-setup::a-user-who-is-not-an-administrator-is-refused
 	test('a non-admin sees nothing, carries no setup status and gets 403', async ({ browser }) => {
 		const { page, close } = await loginAs(browser, NONADMIN_USER, NONADMIN_PASS)
 		try {
 			await expectWizard(page, '/index.php/apps/dashboard/', false)
 			expect(await page.locator('#initial-state-thematiq-setup_status').count()).toBe(0)
+			expect(await page.locator('script[src*="thematiq/js/setup-wizard-loader"]').count()).toBe(0)
 			expect((await setupStatus(page)).status).toBe(403)
 		} finally {
 			await close()
@@ -569,7 +622,10 @@ test.describe('first-time setup: the wizard', () => {
 	})
 
 	// @e2e first-time-setup::a-restricted-set-needs-the-statement
-	// @e2e first-time-setup::the-version-card-names-who-completed-setup
+	// @e2e first-time-setup::the-card-names-who-completed-setup
+	// @e2e first-time-setup::the-slogan-is-hidden-on-the-login-page
+	// @e2e first-time-setup::the-menu-defaults-reach-everyone
+	// @e2e first-time-setup::set-up-again-after-finishing
 	test('a full run with amsterdam: the statement holds Next, Apply sets it, the version card names who did it', async ({ page, browser }) => {
 		await expectWizard(page, '/index.php/apps/dashboard/', true)
 		await next(page).click()
@@ -599,6 +655,7 @@ test.describe('first-time setup: the wizard', () => {
 		expect(status.current.tokenSet).toBe('amsterdam')
 		expect(status.current.hideSlogan).toBe(true)
 		expect(status.completed.by).toBe('admin')
+		expect(appValue('menu.style')).toBe('workplace')
 		const theming = await readTheming(page)
 		expect(theming.primary_color.toLowerCase()).toBe(primaryOf('amsterdam'))
 		// The logo and favicon slots carry exactly what the set's theming metadata brings (ScheduledCoreThemingSync).
@@ -671,6 +728,26 @@ test.describe('first-time setup: the wizard', () => {
 		}
 	})
 
+	// @e2e first-time-setup::an-open-set-is-applied
+	// @e2e first-time-setup::the-wizards-choice-shows-on-the-settings-page
+	// @e2e first-time-setup::a-later-change-of-set-follows
+	test('an open set is applied and audited, the switch shows on, and a later change of set follows', async ({ page }) => {
+		await expectWizard(page, '/index.php/apps/dashboard/', true)
+		await applyWithMenu(page, 'Gemeente Zuiddrecht', false)
+		expect((await setupStatus(page)).json.current.tokenSet).toBe('zuiddrecht')
+		expect(occ(['config:app:get', 'thematiq', 'token_set'])).toBe('zuiddrecht')
+		expect(await auditHasSetChange(page, 'admin', 'zuiddrecht'), 'the audit log holds the set change by admin').toBe(true)
+		await page.getByTestId('tq-setup-close').click()
+
+		// The wizard kept the theme switch on: the settings page shows it on.
+		await page.goto(THEMING_URL, { waitUntil: 'domcontentloaded' })
+		await expect(page.locator('#thematiq-core-theming-follows')).toBeChecked({ timeout: 30_000 })
+		// While it is on, a change of set by occ also reaches Nextcloud's theme.
+		expect((await readTheming(page)).primary_color.toLowerCase()).toBe(primaryOf('zuiddrecht'))
+		occ(['thematiq:theme:set', 'rijkshuisstijl'])
+		expect((await readTheming(page)).primary_color.toLowerCase()).toBe(primaryOf('rijkshuisstijl'))
+	})
+
 	// @e2e first-time-setup::turning-the-menu-on-brings-the-workplace-top-bar
 	test('turning the menu on brings the workplace top bar for a set without it (amsterdam)', async ({ page, browser }) => {
 		await expectWizard(page, '/index.php/apps/dashboard/', true)
@@ -690,6 +767,174 @@ test.describe('first-time setup: the wizard', () => {
 			}), 'thematiq draws its apps menu for the member').toBe(true)
 		} finally {
 			await member.close()
+		}
+	})
+	// @e2e first-time-setup::an-instance-configured-by-an-earlier-version-shows-nothing
+	test('an instance whose token set was stored before, with no setup value, shows no wizard', async ({ page }) => {
+		occ(['config:app:set', 'thematiq', 'token_set', '--value=zuiddrecht'])
+		await expectWizard(page, '/index.php/apps/dashboard/', false)
+		// CONTROL: without the stored set the same page opens the wizard.
+		occ(['config:app:delete', 'thematiq', 'token_set'])
+		await expectWizard(page, '/index.php/apps/dashboard/', true)
+	})
+
+	// @e2e first-time-setup::the-welcome-offers-three-ways-on
+	// @e2e first-time-setup::walking-the-steps-writes-nothing
+	// @e2e first-time-setup::the-step-offers-no-style-choice
+	test('walking every step and pressing Later on the apps menu step writes nothing', async ({ page }) => {
+		await expectWizard(page, '/index.php/apps/dashboard/', true)
+		await expect(page.getByTestId('tq-setup-skip')).toHaveText('Skip, keep Nextcloud as it is')
+		await expect(page.getByTestId('cn-wizard-cancel')).toHaveText('Later')
+		await expect(next(page)).toHaveText('Start')
+		const statusBefore = (await setupStatus(page)).json
+		const themingBefore = await readTheming(page)
+		await next(page).click()
+		await page.getByRole('button', { name: /sets in the gallery/ }).click()
+		await page.locator('label.tq-setup__card', { hasText: 'Gemeente Zuiddrecht' }).first().click()
+		await next(page).click()
+		await expect(heading(page)).toHaveText('Update the Nextcloud theme')
+		await expect(page.locator('#tq-setup-follows')).toBeChecked()
+		await next(page).click()
+		await expect(heading(page)).toHaveText('The login page')
+		await page.locator('label[for="tq-setup-slogan"]').click()
+		await expect(page.locator('#tq-setup-slogan')).toBeChecked()
+		await next(page).click()
+		await expect(heading(page)).toHaveText('The apps menu')
+		// One switch, no Workplace or Classic choice.
+		await expect(page.locator('label[for="tq-setup-menu"]')).toHaveText('Use the Thematiq apps menu')
+		await expect(page.locator('#tq-setup-menu')).toHaveAttribute('role', 'switch')
+		await expect(board(page)).toBeVisible()
+		await expect(board(page)).toContainText('Use the Thematiq apps menu')
+		await expect(board(page).getByText(/^(Workplace|Classic)$/)).toHaveCount(0)
+		await expect(board(page).getByRole('radio')).toHaveCount(0)
+		await page.getByTestId('cn-wizard-cancel').click()
+		await expect(wizard(page)).toHaveCount(0)
+		const statusAfter = (await setupStatus(page)).json
+		expect(statusAfter.current).toEqual(statusBefore.current)
+		expect(statusAfter.configured).toBe(false)
+		expect(occ(['config:app:get', 'thematiq', 'token_set'])).toBe('')
+		expect(occ(['config:app:get', 'thematiq', 'hide_slogan'])).toBe('')
+		expect((await readTheming(page)).primary_color).toBe(themingBefore.primary_color)
+		await expectWizard(page, '/index.php/apps/files/', true)
+	})
+
+	// @e2e first-time-setup::nextcloud-default-passes-over-the-step-and-keeps-the-count
+	test('Nextcloud default passes over the theme step and the count stays six', async ({ page }) => {
+		await expectWizard(page, '/index.php/apps/dashboard/', true)
+		const eyebrow = page.getByTestId('cn-dialog-eyebrow')
+		await next(page).click()
+		await expect(eyebrow).toHaveText('Set up Thematiq, step 2 of 6')
+		await expect(page.locator('input[name="tq-setup-set"][value="nextcloud"]')).toBeChecked()
+		await next(page).click()
+		await expect(heading(page)).toHaveText('The login page')
+		await expect(eyebrow).toHaveText('Set up Thematiq, step 4 of 6')
+		const themeStep = page.locator('.cn-stepper__item[data-step-id="nextcloud-theme"]')
+		await expect(themeStep).toHaveCount(1)
+		await expect(themeStep).toContainText('Nextcloud theme, skipped')
+		await page.getByRole('button', { name: 'Back' }).click()
+		await expect(eyebrow).toHaveText('Set up Thematiq, step 2 of 6')
+		await page.locator('label.tq-setup__card', { hasText: 'Gemeente Zuiddrecht' }).first().click()
+		await expect(eyebrow).toHaveText('Set up Thematiq, step 2 of 6')
+		await expect(themeStep).not.toContainText('skipped')
+		await expect(page.locator('.cn-stepper__item')).toHaveCount(6)
+		await next(page).click()
+		await expect(heading(page)).toHaveText('Update the Nextcloud theme')
+		await expect(eyebrow).toHaveText('Set up Thematiq, step 3 of 6')
+		await page.getByTestId('cn-wizard-cancel').click()
+	})
+
+	// @e2e first-time-setup::off-leaves-nextclouds-theme-alone
+	// @e2e first-time-setup::the-switch-off-says-nextcloud-keeps-its-own-theme
+	// @e2e first-time-setup::the-menu-off-keeps-nextclouds-own-menu
+	// @e2e first-time-setup::close-ends-setup
+	test('the theme switch and the menu off: Nextcloud keeps its theme and its own menu, Close ends setup', async ({ page }) => {
+		await expectWizard(page, '/index.php/apps/dashboard/', true)
+		const themingBefore = await readTheming(page)
+		expect(themingBefore.primary_color.toLowerCase(), 'CONTROL: zuiddrecht would change the colour').not.toBe(primaryOf('zuiddrecht'))
+		const headerBefore = occ(['config:app:get', 'thematiq', 'header_style'])
+		await next(page).click()
+		await page.getByRole('button', { name: /sets in the gallery/ }).click()
+		await page.locator('label.tq-setup__card', { hasText: 'Gemeente Zuiddrecht' }).first().click()
+		await next(page).click()
+		await expect(heading(page)).toHaveText('Update the Nextcloud theme')
+		await page.locator('label[for="tq-setup-follows"]').click()
+		await expect(page.locator('#tq-setup-follows')).not.toBeChecked()
+		await next(page).click()
+		await expect(heading(page)).toHaveText('The login page')
+		await next(page).click()
+		await expect(heading(page)).toHaveText('The apps menu')
+		await page.locator('label[for="tq-setup-menu"]').click()
+		await expect(page.locator('#tq-setup-menu')).not.toBeChecked()
+		await expect(page.locator('#tq-setup-columns')).toHaveCount(0)
+		await expect(next(page)).toHaveText('Apply')
+		await next(page).click()
+		await expect(heading(page)).toHaveText('Done, Gemeente Zuiddrecht is set', { timeout: 120_000 })
+		await expect(board(page)).toContainText('Nextcloud keeps its own theme')
+		await expect(board(page)).not.toContainText('Nextcloud theme updated')
+		// Without the apps menu there is no walkthrough to offer: the primary button is Close.
+		await expect(next(page)).toHaveText('Close')
+		const theming = await readTheming(page)
+		expect(theming.primary_color).toBe(themingBefore.primary_color)
+		expect(theming.has_custom_logo).toBe(themingBefore.has_custom_logo)
+		expect(occ(['config:app:get', 'thematiq', FOLLOWS_KEY])).toBe('0')
+		expect(occ(['config:app:get', 'thematiq', 'token_set'])).toBe('zuiddrecht')
+		// The menu off: classic, the header left as it was, and no other menu default.
+		expect(appValue('menu.style')).toBe('classic')
+		expect(occ(['config:app:get', 'thematiq', 'header_style'])).toBe(headerBefore)
+		expect(Object.keys(appValues()).filter((key) => key.startsWith('menu.'))).toEqual(['menu.style'])
+		await next(page).click()
+		await expect(board(page)).toHaveCount(0)
+		await expectWizard(page, '/index.php/apps/files/', false)
+	})
+
+	// @e2e first-time-setup::no-apps-menu-disables-the-walkthrough-button
+	test('a set without the workplace top bar marks Apps menu walkthrough unavailable, with the note', async ({ page }) => {
+		occ(['config:app:set', 'thematiq', 'token_set', `--value=${FIRST}`])
+		occ(['config:app:set', 'thematiq', 'header_style', '--value=nextcloud'])
+		await page.goto(THEMING_URL, { waitUntil: 'domcontentloaded' })
+		const button = page.locator('#thematiq-version-card .thematiq-version-card__walkthrough')
+		await expect(button).toHaveAttribute('aria-disabled', 'true', { timeout: 30_000 })
+		await expect(button).toHaveAttribute('aria-describedby', 'thematiq-version-card-walkthrough-note')
+		const note = page.locator('#thematiq-version-card-walkthrough-note')
+		await expect(note).toBeVisible()
+		await expect(note).not.toHaveText('')
+		// Still reachable by keyboard, and a press does nothing: no apps menu opens.
+		await button.focus()
+		await expect(button).toBeFocused()
+		await page.keyboard.press('Enter')
+		await expect(page.locator('.thematiq-menu-walkthrough .cn-walkthrough__card')).toHaveCount(0)
+	})
+
+	// @e2e first-time-setup::a-delegated-theming-administrator-does-not-get-it
+	test('a user with delegated Theming settings gets no wizard, state or script', async ({ browser }) => {
+		const user = 'e2etqdelegate'
+		const pass = 'thematiq-e2e-delegate-pw'
+		const group = 'e2e-theming-delegates'
+		const prefix = occPrefix()
+		const run = (args: string[], env: NodeJS.ProcessEnv = process.env): void => {
+			execFileSync(prefix[0], [...prefix.slice(1), ...args], { cwd: path.resolve(REPO_ROOT, '../..'), env, stdio: 'pipe' })
+		}
+		run(['user:add', '--password-from-env', user], { ...process.env, OC_PASS: pass })
+		try {
+			run(['group:add', group])
+			run(['group:adduser', group, user])
+			run(['admin-delegation:add', 'OCA\\Theming\\Settings\\Admin', group])
+			const delegate = await loginAs(browser, user, pass)
+			try {
+				// CONTROL: the delegation took, so this user can open the Theming settings.
+				const settings = await delegate.page.goto('/index.php/settings/admin/theming', { waitUntil: 'domcontentloaded' })
+				expect(settings?.status()).toBe(200)
+				await expectWizard(delegate.page, '/index.php/apps/dashboard/', false)
+				expect(await delegate.page.locator('#initial-state-thematiq-setup_status').count()).toBe(0)
+				expect(await delegate.page.locator('script[src*="thematiq/js/setup-wizard-loader"]').count()).toBe(0)
+				expect((await setupStatus(delegate.page)).status).toBe(403)
+			} finally {
+				await delegate.close()
+			}
+		} finally {
+			try { run(['admin-delegation:remove', 'OCA\\Theming\\Settings\\Admin', group]) } catch { /* not added */ }
+			try { run(['user:delete', user]) } catch { /* not added */ }
+			try { run(['group:delete', group]) } catch { /* not added */ }
 		}
 	})
 })
