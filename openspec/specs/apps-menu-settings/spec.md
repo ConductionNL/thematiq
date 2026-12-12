@@ -505,7 +505,6 @@ Boards: AppMenuWithoutTitles, AppMenuPin.
 - AND the pin MUST show a visible focus ring
 
 #### Scenario: The tooltip can be hovered
-@e2e exclude a pointer path from the entry onto its tooltip is timing-bound in a browser run; proven by tests/vitest/appMenuTitles.spec.js (the tooltip stays while the pointer moves onto it)
 - GIVEN titles off and a tooltip showing on hover over Deck
 - WHEN the pointer moves from Deck onto the tooltip
 - THEN the tooltip MUST stay visible
