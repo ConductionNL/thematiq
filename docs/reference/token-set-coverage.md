@@ -103,9 +103,9 @@ that lowers the allow-list count with nothing fixed, so it has to be written dow
 | zuidwaard | 0/87 | self-hosted | yes | pass |
 | zwolle | 65/87 | declared | no (known) | pass |
 
-- 69 sets measured; 30 pass every gated dimension (font, logo, contrast).
-- bridge (measured, NOT gated): 9 of 65 bridged sets declare none of the 87 --utrecht-* names; median 56.
-- font: 23 declared, 41 self-hosted, 5 system.
-- logo: 39 of 69 point Nextcloud at no logo.
-- contrast: 0 of 69 do not pass.
+- 70 sets measured; 31 pass every gated dimension (font, logo, contrast).
+- bridge (measured, NOT gated): 10 of 66 bridged sets declare none of the 87 --utrecht-* names; median 56.
+- font: 23 declared, 42 self-hosted, 5 system.
+- logo: 39 of 70 point Nextcloud at no logo.
+- contrast: 0 of 70 do not pass.
 
