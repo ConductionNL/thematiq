@@ -11,9 +11,12 @@
       3px white line with square ends, an inset shadow on a carrier whose
       bottom corners are square, so the line never bends round a rounded
       corner. The search is a white field, the create button the one orange
-      surface, the person a white hexagon with the initials. The colours are
-      the set's header component tokens, so the dark scheme only has to move
-      those (css/tokens/dark/conduction-new.css).
+      surface with a plus and the word "Nieuw", the bell's count a white
+      hexagon, the app grid a cluster of hexagons, the person a white hexagon
+      with the initials. A pointy-top hex mesh in cobalt-600 outlines sits in
+      the bar's right corner. The colours are the set's header component
+      tokens, so the dark scheme only has to move those
+      (css/tokens/dark/conduction-new.css).
 
    3. THE SELECTED ROW in the app navigation (Sidebar board): cobalt-100 with
       a straight 3px cobalt rail, its rail side square
@@ -29,6 +32,9 @@
    sheet with the same selectors. */
 
 :root {
+	--thematiq-quick-add-labelled: 1;
+	--thematiq-quick-add-generic-label: 1;
+	--thematiq-bell-count: 1;
 	--conduction-motion-fast: 160ms;
 	--conduction-motion-enter: 320ms;
 	--conduction-motion-stagger: 50ms;
@@ -102,6 +108,27 @@
 	color: var(--conduction-new-bar-ink);
 }
 
+/* The hex mesh in the bar's right corner: 520px of pointy-top hexagon
+   outlines (1.2px, cobalt-600; cobalt-700 in the dark), behind the controls
+   and out of the pointer's way. Decoration only, so it is drawn by CSS and
+   never reaches the accessibility tree. The mask carries the shape; the
+   colour is the bar's line token. !important: the NL Design system sheet
+   switches off `#header::before` with !important. */
+:root body:not(#body-login) #header:not(#x)::before {
+	content: '' !important;
+	display: block !important;
+	position: absolute;
+	inset: 0 0 0 auto;
+	z-index: -1;
+	width: min(520px, 100%);
+	background-color: var(--conduction-new-bar-line);
+	pointer-events: none;
+	--conduction-new-bar-mesh: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='64' viewBox='0 0 520 64'%3E%3Cdefs%3E%3Cpattern id='m' x='0' y='-8' width='27.71' height='48' patternUnits='userSpaceOnUse'%3E%3Cg fill='none' stroke='black' stroke-width='1.2'%3E%3Cpolygon points='0,-16 13.86,-8 13.86,8 0,16 -13.86,8 -13.86,-8'/%3E%3Cpolygon points='27.71,-16 41.57,-8 41.57,8 27.71,16 13.86,8 13.86,-8'/%3E%3Cpolygon points='13.86,8 27.71,16 27.71,32 13.86,40 0,32 0,16'/%3E%3Cpolygon points='0,32 13.86,40 13.86,56 0,64 -13.86,56 -13.86,40'/%3E%3Cpolygon points='27.71,32 41.57,40 41.57,56 27.71,64 13.86,56 13.86,40'/%3E%3C/g%3E%3C/pattern%3E%3C/defs%3E%3Crect width='520' height='64' fill='url(%23m)'/%3E%3C/svg%3E");
+
+	-webkit-mask: var(--conduction-new-bar-mesh) right top / 520px 100% no-repeat;
+	mask: var(--conduction-new-bar-mesh) right top / 520px 100% no-repeat;
+}
+
 /* The menus that open from the bar are white sheets: they take the page's
    text back. NL Design paints everything in `#header` with the header
    colour (`#header *`, css/systems/nldesign/theme.css), so the menus hand
@@ -153,6 +180,15 @@
 
 :root body:not(#body-login) #header:not(#x) .app-menu__waffle.button-vue:is(:hover, [aria-expanded='true']) {
 	background-color: var(--conduction-new-bar-hover) !important;
+}
+
+/* The app grid icon: seven pointy-top hexagons in a cluster, 22px, as the
+   board draws it (header-workplace.css paints the icon through --tq-icon). */
+:root body:not(#body-login) #header:not(#x) .app-menu__waffle .dots-grid-icon {
+	--tq-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.5 15.5 3.5v4L12 9.5 8.5 7.5v-4ZM5 5.5 8.5 7.5v4L5 13.5l-3.5-2v-4Zm14 0 3.5 2v4L19 13.5l-3.5-2v-4ZM12 9.5l3.5 2v4L12 17.5l-3.5-2v-4Zm-7 8 3.5 2v4L5 21.5l-3.5-2v-4Zm14 0 3.5 2v4L19 21.5l-3.5-2v-4Z'/%3E%3C/svg%3E");
+
+	width: 22px;
+	height: 22px;
 }
 
 /* The pinned apps: their names in white, 15px, 40px high, 6px corners. */
@@ -262,6 +298,53 @@
 	filter: brightness(0.92);
 }
 
+/* "Nieuw": the plus and the word, 40px high, 12px in before the plus and
+   16px after the word, 8px before the bell, 15px semibold. On a phone the
+   word steps back to a screen-reader label, so the button keeps its name. */
+:root body:not(#body-login) #header:not(#x) .thematiq-quick-add--labelled {
+	margin-inline-end: 8px;
+}
+
+:root body:not(#body-login) #header:not(#x) .thematiq-quick-add--labelled .thematiq-quick-add__button {
+	gap: 8px;
+	width: auto;
+	padding: 0 16px 0 12px;
+	border: 1px solid var(--conduction-new-bar-create);
+	font-size: 15px;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+:root body:not(#body-login) #header:not(#x) .thematiq-quick-add--labelled .thematiq-quick-add__button > svg {
+	width: 18px;
+	height: 18px;
+	stroke-width: 2;
+}
+
+:root body:not(#body-login) #header:not(#x) .thematiq-quick-add__label {
+	color: var(--conduction-new-bar-create-ink) !important;
+}
+
+@media (max-width: 512px) {
+	:root body:not(#body-login) #header:not(#x) .thematiq-quick-add--labelled {
+		margin-inline-end: 2px;
+	}
+
+	:root body:not(#body-login) #header:not(#x) .thematiq-quick-add--labelled .thematiq-quick-add__button {
+		width: 40px;
+		padding: 0;
+	}
+
+	:root body:not(#body-login) #header:not(#x) .thematiq-quick-add__label {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+}
+
 /* The bell and the contacts: white icons, cobalt-600 under the pointer. */
 :root body:not(#body-login) #header:not(#x) :is(#notifications, #contactsmenu) .button-vue {
 	border-radius: 6px !important;
@@ -276,8 +359,36 @@
 	background-color: var(--conduction-new-bar-ink) !important;
 }
 
+/* The bell's count: a white pointy-top hexagon, 18 by 20, 3px from the
+   button's corner, the number in cobalt 11px bold (js/header-bell.js writes
+   it). Until the number is known the unread mark is a small white hexagon. */
 :root body:not(#body-login) #header:not(#x) #notifications .header-menu__trigger:has(.notification__dot)::after {
-	border-color: var(--conduction-new-bar-background);
+	top: 6px;
+	right: 7px;
+	width: 10px;
+	height: 12px;
+	border: 0;
+	border-radius: 0;
+	background-color: var(--conduction-new-bar-badge);
+	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+:root body:not(#body-login) #header:not(#x) #notifications .header-menu__trigger[data-thematiq-bell-count]:has(.notification__dot)::after {
+	content: attr(data-thematiq-bell-count);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	top: 3px;
+	right: 3px;
+	width: auto;
+	min-width: 18px;
+	height: 20px;
+	box-sizing: border-box;
+	padding: 0 4px;
+	color: var(--conduction-new-bar-badge-ink);
+	font-size: 11px;
+	font-weight: 700;
+	line-height: 1;
 }
 
 /* The person: a white hexagon with the initials in cobalt, the name in

@@ -21,6 +21,11 @@
  * `aria-label` contradicts what is written. Every other set keeps the round,
  * unlabelled button exactly as before.
  *
+ * ONE WORD ON EVERY PAGE. A set whose board writes the same word on every
+ * page (board conduction/Header: "Nieuw") adds
+ * `--thematiq-quick-add-generic-label: 1`. Then the written button reads
+ * "New" (translated), whatever the open app creates.
+ *
  * ONLY WITH THE APP'S OWN. A set that draws the button only where the open
  * app creates something of its own (board kvk/LpStart: no create button on
  * the start page) says so with `--thematiq-quick-add-own-only: 1`. Then the
@@ -51,6 +56,7 @@
 	var PLUS = 'M12 5v14M5 12h14'
 	var LABELLED = '--thematiq-quick-add-labelled'
 	var OWN_ONLY = '--thematiq-quick-add-own-only'
+	var GENERIC = '--thematiq-quick-add-generic-label'
 	// The open app's create button, or a create action the page declares
 	// for the bar where it has no app navigation (a Launchpad start page:
 	// a hidden `[data-page-create]` link). The first in the page counts.
@@ -137,14 +143,19 @@
 	}
 
 	/**
-	 * The label of a written button: the open app's own create button, else
-	 * the menu's title.
+	 * The label of a written button: "New" when the set asks for one word on
+	 * every page, else the open app's own create button, else the menu's
+	 * title.
 	 *
 	 * @param {object} source The shared Create actions.
 	 * @return {string} The label.
 	 * @spec openspec/changes/kvk-header-end/specs/token-sets/spec.md
+	 * @spec openspec/changes/conduction-new-bar-details/specs/workplace-quick-add/spec.md
 	 */
 	function labelOf(source) {
+		if (setAsks(GENERIC)) {
+			return t('thematiq', 'New')
+		}
 		return ownCreate() || source.title || t('thematiq', 'Quick add')
 	}
 
