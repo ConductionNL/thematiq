@@ -80,7 +80,7 @@
 		"test:inventory": "vitest run tests/vitest/nextcloudVariableInventory.spec.js && node scripts/inventory/generate-mappings-doc.mjs --check && node scripts/inventory/generate-internal-tokens.mjs --check"
 	},
 	"dependencies": {
-		"@fontsource/fira-sans": "^5.0.0"
+		"@fontsource/fira-sans": "^5.3.1"
 	},
 	"devDependencies": {
 		"@axe-core/playwright": "4.14.1",
