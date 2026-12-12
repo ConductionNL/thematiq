@@ -51,7 +51,10 @@
 			return null
 		}
 		var prefix = url.pathname.indexOf(APP_PATH + '/')
-		if (prefix === -1 || (prefix !== 0 && url.pathname.slice(0, prefix) !== '/index.php')) {
+		if (
+			prefix === -1
+			|| (prefix !== 0 && url.pathname.slice(0, prefix) !== '/index.php')
+		) {
 			return null
 		}
 
@@ -65,9 +68,15 @@
 	 * @return {boolean} True for a GET without a body.
 	 */
 	function isRead(options) {
-		var method = options && typeof options.method === 'string' ? options.method.toUpperCase() : 'GET'
+		var method =
+			options && typeof options.method === 'string'
+				? options.method.toUpperCase()
+				: 'GET'
 
-		return method === 'GET' && !(options && options.body !== undefined && options.body !== null)
+		return (
+			method === 'GET'
+			&& !(options && options.body !== undefined && options.body !== null)
+		)
 	}
 
 	/**
@@ -80,7 +89,10 @@
 	 * @return {{fetch: Function, stop: Function, active: Function}} The fetch, a way to stop answering, and whether it still answers.
 	 */
 	function create(realFetch, reads, base, clock) {
-		var answering = reads !== null && typeof reads === 'object' && Object.keys(reads).length > 0
+		var answering =
+			reads !== null
+			&& typeof reads === 'object'
+			&& Object.keys(reads).length > 0
 		reads = answering === true ? Object.assign({}, reads) : {}
 		var now = typeof clock === 'function' ? clock : Date.now
 		var started = now()
@@ -100,8 +112,12 @@
 					// source line both read /settings/config-source) are both answered while the
 					// page boots; after REPEAT_WINDOW_MS a repeated read, such as a poll, goes to
 					// the server so it never keeps a stale answer.
-					if (key !== null && Object.prototype.hasOwnProperty.call(reads, key) === true
-						&& (answered[key] !== true || now() - started <= REPEAT_WINDOW_MS)) {
+					if (
+						key !== null
+						&& Object.prototype.hasOwnProperty.call(reads, key) === true
+						&& (answered[key] !== true
+							|| now() - started <= REPEAT_WINDOW_MS)
+					) {
 						var body = reads[key]
 						answered[key] = true
 						return Promise.resolve(

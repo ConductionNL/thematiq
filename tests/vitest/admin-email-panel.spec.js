@@ -48,7 +48,14 @@ describe('Email and documents panel', () => {
 			InitialState: {
 				loadState: (app, key, fallback) =>
 					app === 'core' && key === 'capabilities'
-						? { nldesign: { logos: { default: '/apps/thematiq/img/logos/zuiddrecht.svg' } } }
+						? {
+								nldesign: {
+									logos: {
+										default:
+											'/apps/thematiq/img/logos/zuiddrecht.svg',
+									},
+								},
+							}
 						: fallback,
 			},
 		}
@@ -130,12 +137,16 @@ describe('Email and documents panel', () => {
 			.getElementById('nldesign-email-theming')
 			.setAttribute('data-state', 'disabled')
 		org.value = 'Gemeente Noorddam'
-		document.dispatchEvent(new CustomEvent('thematiq:email-theming', { detail: {} }))
-		expect(text('#thematiq-lead-line')).toBe('Email template off, no document logo')
+		document.dispatchEvent(
+			new CustomEvent('thematiq:email-theming', { detail: {} }),
+		)
+		expect(text('#thematiq-lead-line')).toBe(
+			'Email template off, no document logo',
+		)
 		expect(text('.thematiq-email-panel__org')).toBe('Gemeente Noorddam')
 	})
 
-	it('puts the token set\'s own logo in the example mail\'s header, as the template does', () => {
+	it("puts the token set's own logo in the example mail's header, as the template does", () => {
 		expect(
 			document
 				.querySelector('.thematiq-email-panel__logo')
