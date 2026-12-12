@@ -70,7 +70,6 @@ Every token row in the dialog MUST have a checkbox. All checkboxes MUST be check
 
 ### Requirement: Live Preview in Dialog
 Checked rows MUST update the live page preview immediately as the admin checks and unchecks them, so they can see the effect before confirming.
-@e2e exclude Live preview via inline style injection — requires specific token values to assert; checking/unchecking interactions covered indirectly by checkbox-presence tests.
 
 #### Scenario: Admin checks a row
 - GIVEN the dialog is open and `--color-primary` row is checked
