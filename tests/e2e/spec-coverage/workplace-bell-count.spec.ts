@@ -9,7 +9,9 @@
  *     18px badge of 11px bold figures on the unread red;
  *   - under Zuiddrecht the page asks nothing for the number and the bell
  *     keeps its dot;
- *   - dismissing everything from the bell takes the number off.
+ *   - dismissing everything from the bell takes the number off;
+ *   - the unread mark is the set's red: Vaartveld's dot #B30000, KVK's
+ *     badge white on #d70d0d.
  *
  * The notifications are the signed-in admin's own, made through the
  * notifications app's admin endpoint, and every test dismisses them all
@@ -164,6 +166,43 @@ test.describe('the number of unread notifications on the bell', () => {
 				await expect(page.locator(`${TRIGGER} .notification__dot`)).toHaveCount(0, { timeout: 30_000 })
 				await expect(trigger).not.toHaveAttribute('data-thematiq-bell-count', /.*/)
 				expect((await bell(page))?.content).toBe('none')
+			})
+		} finally {
+			await dismissAll(page)
+		}
+	})
+
+	// @e2e workplace-layout::a-set-without-a-count
+	test("Vaartveld: Nextcloud's dot on the bell is filled with #B30000", async ({ page, browser }) => {
+		await page.goto(FILES, { waitUntil: 'domcontentloaded' })
+		await dismissAll(page)
+		try {
+			await notify(page, 1)
+			await withThemeState(browser, { tokenSet: 'vaartveld' }, async () => {
+				await page.goto(FILES, { waitUntil: 'domcontentloaded' })
+				const dot = page.locator(`${TRIGGER} .notification__dot`).first()
+				await expect(dot).toBeAttached({ timeout: 30_000 })
+				expect(await dot.evaluate((el) => getComputedStyle(el).fill)).toBe('rgb(179, 0, 0)')
+				expect((await bell(page))?.count).toBeNull()
+			})
+		} finally {
+			await dismissAll(page)
+		}
+	})
+
+	// @e2e workplace-layout::a-set-with-a-count
+	test('KVK: two unread notifications show 2 in white on #d70d0d', async ({ page, browser }) => {
+		await page.goto(FILES, { waitUntil: 'domcontentloaded' })
+		await dismissAll(page)
+		try {
+			await notify(page, 2)
+			await withThemeState(browser, { tokenSet: 'kvk' }, async () => {
+				await page.goto(FILES, { waitUntil: 'domcontentloaded' })
+				await expect(page.locator(TRIGGER)).toHaveAttribute('data-thematiq-bell-count', '2', { timeout: 30_000 })
+				const drawn = await bell(page)
+				expect(drawn?.content).toBe('"2"')
+				expect(drawn?.colour).toBe('rgb(255, 255, 255)')
+				expect(drawn?.ground).toBe('rgb(215, 13, 13)')
 			})
 		} finally {
 			await dismissAll(page)
