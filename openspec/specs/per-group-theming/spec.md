@@ -195,8 +195,6 @@ A row added with Add connection MUST pick its group through a search field (a co
 
 #### Scenario: An administrator searches for a group to link
 
-@e2e exclude the board state is measured by compdiff (tests/compdiff/admin-boards.tsv TqGroups); proven by tests/vitest/admin-group-delegation.spec.js
-
 - GIVEN groups `afdelingshoofd` and `woo-informatie`, with `woo-informatie` already linked
 - WHEN an administrator adds a connection and types `afdeli`
 - THEN the matches MUST list `afdelingshoofd` and MUST NOT list `woo-informatie`

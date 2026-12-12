@@ -16,7 +16,6 @@ the set `Zuidwaard Installatietechniek` on the `nldesign` design system with pri
 #243B6B, background colour #F5F6F8, a logo, a dark logo and a favicon, and no licence.
 
 #### Scenario: The manifest matches the file
-@e2e exclude Static file check: tests/vitest/zuidwaardTokenSet.spec.js reads token-sets.json and the token file
 - GIVEN the shipped `zuidwaard` entry and `css/tokens/zuidwaard.css`
 - WHEN the primary and the workspace colour are compared
 - THEN the manifest's primary MUST equal `--nldesign-color-primary`
@@ -24,7 +23,6 @@ the set `Zuidwaard Installatietechniek` on the `nldesign` design system with pri
 - AND each logo it names MUST exist as a self-contained SVG
 
 #### Scenario: The sun paints nothing interactive
-@e2e exclude Static file check: tests/vitest/zuidwaardTokenSet.spec.js
 - GIVEN the light token file
 - WHEN every token whose name says button, link, primary or focus is read
 - THEN none MUST carry #F28C28
@@ -37,7 +35,6 @@ zuidwaard/Sidebar: a 3px navy rail on the light tint, corners 6px, the label in 
 workplace header. An administrator's stored choice MUST win.
 
 #### Scenario: The layout block
-@e2e exclude Static file check: tests/vitest/zuidwaardTokenSet.spec.js reads the entry's layout block
 - GIVEN the shipped `zuidwaard` entry
 - WHEN its `layout` block is read
 - THEN it MUST be `light`, stripe on, edge `top`, 264px, `soft`, `workplace`
@@ -71,14 +68,12 @@ generated dark file that loads after it, and MUST declare no colour of its own o
 scope. The generated dark file MUST name the hash of the current light file.
 
 #### Scenario: The dark page is dark
-@e2e exclude Static file check: tests/vitest/zuidwaardTokenSet.spec.js reads the overrides file
 - GIVEN the set's overrides file
 - WHEN its rules are read
 - THEN each dark scope MUST set the page background, its text colour, the content surface and the two badge tokens, and nothing else
 - AND the pinned surface MUST be darker than #171717 where the generated one is lighter
 
 #### Scenario: The dark variant is fresh
-@e2e exclude Static file check: tests/vitest/zuidwaardTokenSet.spec.js hashes the light file
 - GIVEN `css/tokens/dark/zuidwaard.css`
 - WHEN its header's sha256 is compared with the light file
 - THEN they MUST match
@@ -88,7 +83,6 @@ The login card MUST draw the logo 196 by 56 pixels, 22px from the top, with the 
 and importance as the NL Design rule it overrides. The grey emblem MUST be the login watermark.
 
 #### Scenario: The logo box
-@e2e exclude Static file check: tests/vitest/zuidwaardTokenSet.spec.js compares the override with css/systems/nldesign/theme.css
 - GIVEN the override rule for `#body-login .guest-box.login-box::after`
 - WHEN its selectors and declarations are read
 - THEN the selectors MUST equal the base rule's and the box MUST be 196 by 56 at 22px, which holds the 281 by 80 artwork
@@ -98,7 +92,6 @@ The set MUST name Source Sans 3 first, and `css/fonts.css` MUST serve it in 400,
 from the app's own files under the SIL Open Font License.
 
 #### Scenario: The weights the boards use are served
-@e2e exclude Static file check: tests/vitest/zuidwaardTokenSet.spec.js reads the stylesheet and the files
 - GIVEN `css/fonts.css`
 - WHEN its Source Sans 3 faces are read
 - THEN the weights MUST be 400, 600 and 700 and each file MUST exist
@@ -108,7 +101,6 @@ Every login, 404 and app-menu string of the entry MUST carry `nl` then `en`, bot
 the "je" register, with no em-dash.
 
 #### Scenario: A string of the entry
-@e2e exclude Static file check: tests/vitest/zuidwaardTokenSet.spec.js reads the entry
 - GIVEN the login title and subtitle, the SSO label, the 404 title and text and the app-menu hint
 - WHEN each is read
 - THEN its keys MUST be `nl`, `en` in that order and neither MUST contain an em-dash or address the reader as "u"
@@ -122,7 +114,6 @@ its app, so it stays away where that app is not in the person's navigation. Ever
 `nl` then `en`, and every glyph MUST be an outline (a `path` with a `stroke`).
 
 #### Scenario: The entries of the set
-@e2e exclude Static file check: tests/vitest/zuidwaardTokenSet.spec.js reads the entry
 - GIVEN the zuidwaard entry in token-sets.json
 - WHEN its `app_menu.create_items` are read
 - THEN they MUST be eight, the first the own action and the rest the seven labels above in that order, each page entry with its `app` and `href`, each label `nl` then `en`, each with a stroked path

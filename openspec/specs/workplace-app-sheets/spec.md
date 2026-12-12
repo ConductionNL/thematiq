@@ -14,13 +14,11 @@ unfold it after 200 ms, so crossing the rail does not flash it. A row without an
 folders") MUST NOT show in the rail. A browser without style queries MUST keep the column unfolded.
 
 #### Scenario: Opening a conversation folds the folders
-@e2e exclude Static file check: tests/vitest/workplaceApps.spec.js reads the sheet; looked at live on :8076 against MlThread
 - GIVEN Mail in a 1440 px window
 - WHEN a conversation is opened
 - THEN the folder column MUST be 64 px wide with an icon and a label per folder
 
 #### Scenario: The keyboard unfolds at once
-@e2e exclude Static file check: tests/vitest/workplaceApps.spec.js
 - GIVEN the folded rail
 - WHEN a folder receives keyboard focus
 - THEN the full column MUST show without delay
@@ -43,7 +41,6 @@ and second New message button.
 - THEN it MUST show the envelope and the translated "Select a conversation"
 
 #### Scenario: An unread row
-@e2e exclude Static file check: tests/vitest/workplaceApps.spec.js reads the sheet
 - GIVEN an unread conversation in the list
 - WHEN the list renders
 - THEN an 8 px dot in the primary MUST stand before the avatar
@@ -81,7 +78,6 @@ is pointed at or has focus. The navigation MUST be 34 px rows in 14 px. An open 
 sit in the shared sidebar panel of workplace-layout, its tabs as a strip of folder tabs in text.
 
 #### Scenario: The columns of TbBoard
-@e2e exclude Static file check: tests/vitest/workplaceApps.spec.js; looked at live on :8076 against TbBoard
 - GIVEN a Deck board with five stacks
 - WHEN it renders in a 1440 px window
 - THEN each stack MUST be a grey 224 px column of white cards
@@ -121,7 +117,6 @@ drawn faded in the week and the month view, as ClWeek draws it, while its title 
 element.
 
 #### Scenario: Yesterday's meeting
-@e2e exclude Static file check: tests/vitest/workplaceApps.spec.js reads the rule; looked at live against ClWeek
 - GIVEN the week view on a Wednesday with a meeting on Monday
 - WHEN the week renders
 - THEN Monday's meeting MUST be faded and today's MUST NOT
@@ -139,7 +134,6 @@ Thursday's rollout review. When Calendar marks neither state on the entry's elem
 applies to the tentative state alone and the builder MUST note that in the task.
 
 #### Scenario: A tentative meeting
-@e2e exclude Static file check: tests/vitest/workplaceApps.spec.js reads the rule; looked at live against ClWeek
 - GIVEN a meeting the person accepted tentatively
 - WHEN the week renders
 - THEN the entry MUST have a dashed frame and edge
@@ -160,7 +154,6 @@ no element marks the place, and drawing one would take a change to Deck's own co
 - THEN the card MUST be lifted
 
 #### Scenario: Reduced motion
-@e2e exclude Static file check: the tilt sits outside `prefers-reduced-motion: reduce`
 - GIVEN the person asks for reduced motion
 - WHEN a card is dragged
 - THEN the card MUST NOT tilt

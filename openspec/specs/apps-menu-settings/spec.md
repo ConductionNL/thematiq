@@ -537,7 +537,6 @@ Boards: AppMenuTheming, TqSetupAppMenu.
 - THEN the apps menu MUST show names and payoffs again
 
 #### Scenario: The setup wizard stores titles
-@e2e exclude the wizard's apps menu step is not built yet and is built with this switch; proven by tests/vitest/setupWizard.spec.js (the apps menu step offers Show titles before Show payoff) and tests/Unit/Service/SetupRequestTest.php (testTheMenuKeysIncludeTitles)
 - GIVEN the apps menu step of the setup wizard with the thematiq apps menu on
 - WHEN the administrator switches "Show titles" off and presses Apply
 - THEN `menu.titles` MUST be false for everyone
