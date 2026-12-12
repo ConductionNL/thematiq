@@ -83,9 +83,10 @@ describe('the Quick add button', () => {
 		const svg = document.querySelector('#header .thematiq-quick-add__button svg')
 		expect(svg.getAttribute('fill')).toBe('none')
 		expect(svg.getAttribute('class')).toBe('thematiq-icon-line')
-		const sheet = fs.readFileSync(path.resolve(__dirname, '../../css/token-overrides/kvk.css'), 'utf8')
+		// Every set, not only kvk: the Zuidwaard menu drew its funnel filled.
+		const sheet = fs.readFileSync(path.resolve(__dirname, '../../css/header-workplace.css'), 'utf8')
 		expect(sheet).toMatch(
-			/#header \.thematiq-quick-add svg\.thematiq-icon-line \*\s*\{\s*fill: none !important;/,
+			/body:not\(#body-login\):not\(#y\) #header \.thematiq-icon-line \*\s*\{\s*fill: none !important;/,
 		)
 	})
 
@@ -418,6 +419,44 @@ describe('the Quick add button', () => {
 			expect(wrap.hidden).toBe(false)
 		} finally {
 			document.documentElement.style.removeProperty('--thematiq-quick-add-own-only')
+		}
+	})
+
+	it('writes and shows the create action a page declares without app navigation', async () => {
+		document.documentElement.style.setProperty('--thematiq-quick-add-labelled', '1')
+		document.documentElement.style.setProperty('--thematiq-quick-add-own-only', '1')
+		try {
+			installState('launchpad')
+			document.body.insertAdjacentHTML('beforeend', '<div id="content"></div>')
+			await loadScript()
+			const wrap = document.querySelector('.thematiq-quick-add')
+			expect(wrap.hidden).toBe(true)
+			document.getElementById('content').insertAdjacentHTML(
+				'beforeend',
+				'<a hidden data-page-create href="/index.php/apps/pipelinq/leads?action=create"> Nieuwe  lead </a>',
+			)
+			await flush()
+			expect(wrap.hidden).toBe(false)
+			expect(wrap.querySelector('.thematiq-quick-add__label').textContent).toBe('Nieuwe lead')
+		} finally {
+			document.documentElement.style.removeProperty('--thematiq-quick-add-labelled')
+			document.documentElement.style.removeProperty('--thematiq-quick-add-own-only')
+		}
+	})
+
+	it('prefers the app navigation create button over a declared one', async () => {
+		document.documentElement.style.setProperty('--thematiq-quick-add-labelled', '1')
+		document.body.insertAdjacentHTML(
+			'beforeend',
+			'<div id="content"><div id="app-navigation-vue"><div class="app-navigation-new"><button>Nieuwe zaak</button></div></div>'
+				+ '<a hidden data-page-create href="/x">Nieuwe lead</a></div>',
+		)
+		try {
+			installState('dossiq')
+			await loadScript()
+			expect(document.querySelector('.thematiq-quick-add__label').textContent).toBe('Nieuwe zaak')
+		} finally {
+			document.documentElement.style.removeProperty('--thematiq-quick-add-labelled')
 		}
 	})
 

@@ -865,6 +865,26 @@ class ThemingAuditServiceTest extends TestCase {
 	}//end testAnEntryWithoutAVersionOmitsTheField()
 
 	/**
+	 * A refused custom CSS save changed nothing: it keeps no version, so it
+	 * neither pushes a real one out of the cap nor offers a restore.
+	 *
+	 * @spec openspec/specs/theming-audit/spec.md
+	 *
+	 * @return void
+	 */
+	public function testARefusedWriteKeepsNoVersion(): void {
+		$versions = $this->createMock(originalClassName: ThemeVersionService::class);
+		$versions->expects($this->never())->method('capture');
+
+		$service = $this->makeService(versions: $versions);
+		$service->log(action: 'custom_css_rejected', context: ['errors' => ['@import is not allowed']]);
+
+		$entry = $service->getRecent(limit: 1)[0];
+		$this->assertSame(expected: 'custom_css_rejected', actual: $entry['action']);
+		$this->assertArrayNotHasKey(key: 'versionId', array: $entry);
+	}//end testARefusedWriteKeepsNoVersion()
+
+	/**
 	 * A capture that throws still writes the entry.
 	 *
 	 * @return void

@@ -143,7 +143,7 @@ describe('the KVK top bar, its end', () => {
 	it('lets the search field fill the bar beside titled pins without a create button', () => {
 		const menu = block(
 			kvk,
-			':root body:not(#body-login) #header:has(.thematiq-app-pins__pin[data-thematiq-titled]) .unified-search-menu',
+			':root body:not(#body-login) #header[data-thematiq-pins-titled] .unified-search-menu',
 		)
 		expect(menu).toMatch(/flex: 1 1 200px;/)
 		expect(menu).toMatch(/max-width: 420px;/)

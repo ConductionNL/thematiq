@@ -141,11 +141,14 @@ body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-login-intro]:
  * 2026): a 75px bar, the 6px sun line over its first pixels and a 68px row
  * centred under it. The brand block names the company in 12px and the open
  * app in 18px navy. The pinned apps are text tabs: the app's name, no icon
- * tile, 40px high and 12px in; the open app on the light navy tint in the
+ * tile, 40px high and 10px in (12 until design-system #1468); the open app on the light navy tint in the
  * deep navy, semibold, with a 3px sun line along its foot and 6px corners
  * at its top. The create button is written ("Nieuw") and navy, only in apps
- * with a create button of their own; the bell carries the count of unread
- * notifications in red, in white. js/app-menu.js always names a pin in
+ * with a create button of their own; pressed, it opens the set's own menu
+ * (board zuidwaard/CreateMenu, `create_items` in token-sets.json: the app's
+ * own action, then lead, job, invoice, appointment, email, document and
+ * contact); the bell carries the count of unread notifications in red, in
+ * white. js/app-menu.js always names a pin in
  * `data-thematiq-name`; js/header-create.js and js/header-bell.js read the
  * three html variables. The same build as kvk's bar, in this set's tokens;
  * the selectors start with `:root` to outrank the shared pin sheets. */
@@ -186,7 +189,7 @@ html {
 	width: auto;
 	max-width: none;
 	height: 40px;
-	padding: 0 12px;
+	padding: 0 10px;
 	border-radius: 6px 6px 0 0;
 	background: transparent;
 	font-size: 15px;
@@ -224,6 +227,51 @@ html {
 	color: var(--zuidwaard-color-navy-deep) !important;
 	font-weight: 600;
 	box-shadow: inset 0 -3px 0 var(--zuidwaard-color-sun);
+}
+
+/* The open menu (board zuidwaard/Header): at least 272px wide, 8px corners
+ * like a dialog, entries with 6px corners (live 11 Dec 2026: 260px, 16px
+ * and 8px from the shared sheet). */
+:root body:not(#body-login) #header .thematiq-quick-add .thematiq-quick-add__menu {
+	min-width: 272px;
+	border-radius: 8px;
+}
+
+:root body:not(#body-login) #header .thematiq-quick-add .thematiq-quick-add__item {
+	border-radius: 6px;
+}
+
+/* The menu's entry glyphs (boards zuidwaard/CreateMenu and Header): a 32px
+ * light navy tile with 6px corners, the glyph's lines in the navy. The NL
+ * Design header rule gives every header element the bar's text colour, so
+ * the glyph takes the tile's colour back explicitly. */
+:root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__mark {
+	border-radius: 6px;
+	background: var(--zuidwaard-color-navy-light);
+	color: var(--zuidwaard-color-navy) !important;
+}
+
+:root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__mark svg,
+:root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__mark svg * {
+	color: inherit !important;
+}
+
+/* THE BAR'S BUDGET (board zuidwaard/Header after design-system #1468, "the
+ * top bar fits 1440 with every role and own action"): 12px between the
+ * bar's groups (the shared sheet keeps 16 before the field and 14 after it
+ * and after the create button), 4px between the bell, contacts and the
+ * person, and the brand block ends at its caption (the shared 237px floor
+ * put the apps button at 276, the board at 246). Live 11 Dec 2026 at 1440:
+ * the field sat at its 160px floor and a pin folded. */
+:root body:not(#body-login) #header a.thematiq-brand {
+	--cn-board-brand-width: 0px;
+
+	width: auto;
+}
+
+:root body:not(#body-login) #header[data-thematiq-pinned] .header-end {
+	gap: 4px;
+	padding-inline-start: 12px !important;
 }
 
 /* The written create button: navy, 40px, 6px corners, white label (the NL

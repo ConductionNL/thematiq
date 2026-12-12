@@ -73,6 +73,9 @@ describe('Scheduled switches panel', () => {
 	let added = []
 
 	beforeEach(async () => {
+		// Before the planned starts: a start that passed is shown as due.
+		vi.useFakeTimers({ toFake: ['Date'] })
+		vi.setSystemTime(new Date('2027-01-15T12:00:00Z'))
 		window.t = (app, text, vars) =>
 			Object.keys(vars || {}).reduce(
 				(acc, key) => acc.replace('{' + key + '}', vars[key]),
@@ -98,6 +101,7 @@ describe('Scheduled switches panel', () => {
 	})
 
 	afterEach(() => {
+		vi.useRealTimers()
 		vi.restoreAllMocks()
 		added.forEach(([target, type, listener]) =>
 			target.removeEventListener(type, listener),
@@ -134,6 +138,14 @@ describe('Scheduled switches panel', () => {
 			document.querySelector('.thematiq-switches-panel__summary').textContent,
 		).toBe(
 			'2 scheduled, 1 failed. A running switch sits at the top; a failed one shows the reason.',
+		)
+	})
+
+	it('says a start that passed waits for the next run, not for its date', () => {
+		vi.setSystemTime(new Date('2027-03-10T12:00:00Z'))
+		send(LOADED)
+		expect(document.querySelector('#thematiq-lead-line').textContent).toBe(
+			'2 scheduled, the next starts on the next run',
 		)
 	})
 

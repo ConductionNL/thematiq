@@ -92,6 +92,31 @@ describe('the name and the role in the top bar', () => {
 			document.querySelector('.thematiq-user-chip__avatar').textContent,
 		).toBe('A')
 		expect(document.querySelector('.thematiq-user-chip__role')).toBeNull()
+		expect(
+			document
+				.querySelector('#user-menu .header-menu__trigger')
+				.getAttribute('title'),
+		).toBe('admin')
+	})
+
+	it("carries the full name and role as the menu button's title, for a label the sheet cuts at 150px", async () => {
+		installState({
+			name: 'Ellen Vink',
+			role: 'Kantoor en personeelszaken',
+		})
+		await loadScript()
+
+		expect(
+			document
+				.querySelector('#user-menu .header-menu__trigger')
+				.getAttribute('title'),
+		).toBe('Ellen Vink, Kantoor en personeelszaken')
+		// The button keeps its own accessible name.
+		expect(
+			document
+				.querySelector('#user-menu .header-menu__trigger')
+				.getAttribute('aria-label'),
+		).toBe('Settings menu')
 	})
 
 	it('writes the name as text, never as markup', async () => {

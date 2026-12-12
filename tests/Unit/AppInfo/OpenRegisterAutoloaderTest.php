@@ -112,6 +112,23 @@ class OpenRegisterAutoloaderTest extends TestCase {
 	}//end testDisabledOpenRegisterDegradesToFalse()
 
 	/**
+	 * An enabled OpenRegister whose directory has no lib/ registers nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnAppDirectoryWithoutLibDegradesToFalse(): void {
+		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager->method('isEnabledForAnyone')->with('openregister')->willReturn(true);
+		$appManager->expects($this->exactly(2))->method('getAppPath')->with('openregister')
+			->willReturn($this->appPath . '/lib/Fake/');
+		$before = count(spl_autoload_functions());
+
+		$this->assertFalse(condition: (new OpenRegisterAutoloader())->ensure($appManager));
+		$this->assertFalse(condition: (new OpenRegisterAutoloader())->ensure($appManager), message: 'Nothing was cached as registered.');
+		$this->assertCount(expectedCount: $before, haystack: spl_autoload_functions());
+	}//end testAnAppDirectoryWithoutLibDegradesToFalse()
+
+	/**
 	 * The loader only ever answers for OpenRegister's namespace.
 	 *
 	 * @return void

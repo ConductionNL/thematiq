@@ -127,4 +127,23 @@ describe('Configuration bundle panel', () => {
 		buttons[1].click()
 		expect(pressed).toHaveBeenCalledTimes(1)
 	})
+
+	it('has focus on the header upload button when it presses the hidden one', () => {
+		// jsdom, like Safari, does not focus a clicked button.
+		let focused = null
+		document
+			.getElementById('nldesign-config-bundle-upload-btn')
+			.addEventListener('click', () => {
+				focused = document.activeElement
+			})
+		const upload = document.querySelectorAll('#thematiq-tab-actions button')[1]
+		document.activeElement.blur()
+
+		upload.click()
+
+		expect(focused).toBe(upload)
+		expect(upload.dataset.thematiqPresses).toBe(
+			'nldesign-config-bundle-upload-btn',
+		)
+	})
 })

@@ -273,9 +273,24 @@
 		if (typeof config.onClose === 'function') {
 			config.onClose()
 		}
-		if (link !== null) {
+		if (link !== null && !focusOnTab()) {
 			link.focus()
 		}
+	}
+
+	/**
+	 * Whether keyboard focus is on a tab of the strip. Opening or closing a panel moves
+	 * focus to the page title or back to the link that opened it, except when a tab of
+	 * the strip did it: focus stays on that tab, so the arrow keys go on to the next
+	 * tab (REQ-ASET-101).
+	 *
+	 * @return {boolean} Whether a tab of the strip has focus.
+	 */
+	function focusOnTab() {
+		var focused = document.activeElement
+		return (
+			focused !== null && focused.hasAttribute('data-thematiq-tab-button')
+		)
 	}
 
 	/**
@@ -334,7 +349,7 @@
 		var title = document.querySelector(
 			'#thematiq-page-header .thematiq-page-header__title',
 		)
-		if (title !== null) {
+		if (title !== null && !focusOnTab()) {
 			title.setAttribute('tabindex', '-1')
 			title.focus()
 		}

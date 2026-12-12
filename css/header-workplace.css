@@ -5,19 +5,13 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * Loaded only while the header style resolves to `workplace`, chosen by an
- * administrator or named in the active set's `layout` block.
- *
- * WHAT IT DRAWS (the DqHeader board), on one row: the brand block at the
- * start (no wordmark, no current-app name), the app grid button, the search
- * field with the create button directly right of it, and at the end the
- * bell, the contacts menu, a divider and the person who is signed in.
- * Heights and colours come from css/workplace-layout.css; this sheet only
- * places them, and every value reads a token.
- *
- * THE NAME AND THE ROLE. js/header-user.js adds the name and role inside
- * Nextcloud's account menu and marks the bar `data-thematiq-user-chip`; only
- * then is the avatar hidden and the menu button stretched over the label.
+ * Loaded only while the header style resolves to `workplace` (chosen by an
+ * administrator or named in the active set's `layout`). It places the
+ * DqHeader bar on one row: brand block, app grid, the search with the create
+ * button right of it, bell, contacts, divider and the person; heights and
+ * colours come from css/workplace-layout.css. js/header-user.js marks the bar
+ * `data-thematiq-user-chip` once it adds the name and role; only then is the
+ * avatar hidden and the menu button stretched over the label.
  */
 
 body:not(#body-login) #header {
@@ -131,7 +125,7 @@ body:not(#body-login) #header .unified-search-menu {
  * pins at least, and it shrinks to 160px before the pins fold (below).
  * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-lays-the-bar-out-as-dqkop */
 body:not(#body-login)
-	#header:has(.thematiq-app-pins__pin)
+	#header[data-thematiq-pinned]
 	.header-end {
 	flex-shrink: 1000;
 	min-width: min-content;
@@ -139,7 +133,7 @@ body:not(#body-login)
 }
 
 body:not(#body-login)
-	#header:has(.thematiq-app-pins__pin)
+	#header[data-thematiq-pinned]
 	.unified-search-menu,
 body:not(#body-login) #header .unified-search-menu:has(+ .thematiq-quick-add) {
 	position: static;
@@ -156,21 +150,21 @@ body:not(#body-login) #header .unified-search-menu:has(+ .thematiq-quick-add) {
  * shrink with it (core draws the button `min-width: max-content`) instead of
  * running under the quick-add button. */
 body:not(#body-login)
-	#header:has(.thematiq-app-pins__pin)
+	#header[data-thematiq-pinned]
 	.header-end
 	> :not(.unified-search-menu) {
 	flex-shrink: 0;
 }
 
 body:not(#body-login)
-	#header:has(.thematiq-app-pins__pin)
+	#header[data-thematiq-pinned]
 	.unified-search-input__button {
 	min-width: 0 !important;
 	max-width: 100%;
 }
 
 body:not(#body-login)
-	#header:has(.thematiq-app-pins__pin)
+	#header[data-thematiq-pinned]
 	.unified-search-input__label {
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -178,7 +172,7 @@ body:not(#body-login)
 }
 
 /* A tablet folds the pins: see bar.fold in js/app-menu.js. */
-body:not(#body-login) #header:has(.thematiq-app-pins__pin) {
+body:not(#body-login) #header[data-thematiq-pinned] {
 	& .header-start {
 		display: contents !important;
 
@@ -212,7 +206,7 @@ body:not(#body-login) #header:has(.thematiq-app-pins__pin) {
 /* With the names next to the pinned apps (menu.topBarTitles), the field is
  * 352px at most, as DqHeader draws it with titles in the bar. */
 body:not(#body-login)
-	#header:has(.thematiq-app-pins__pin[data-thematiq-titled])
+	#header[data-thematiq-pins-titled]
 	.unified-search-menu {
 	flex-basis: 352px;
 	max-width: 352px;
@@ -673,6 +667,12 @@ body:not(#body-login) #header .thematiq-quick-add__mark {
 	) !important;
 }
 
+/* Stroked glyphs (header-create.js) stay lines. */
+body:not(#body-login):not(#y) #header .thematiq-icon-line,
+body:not(#body-login):not(#y) #header .thematiq-icon-line * {
+	fill: none !important;
+}
+
 body:not(#body-login) #header .thematiq-quick-add__status {
 	margin: 0;
 	padding: 10px;
@@ -747,10 +747,22 @@ body:not(#body-login)
 	font-weight: 700;
 }
 
+/* 150px of words at most (board zuidwaard/Header), so a long role never
+ * folds a pin; the button's title carries the full text. */
 #header .thematiq-user-chip__text {
 	display: flex;
 	flex-direction: column;
 	align-items: flex-start;
+	max-width: 150px;
+	min-width: 0;
+}
+
+#header .thematiq-user-chip__name,
+#header .thematiq-user-chip__role {
+	max-width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 #header .thematiq-user-chip__name {

@@ -153,6 +153,23 @@ describe('the DqHeader bar', () => {
 		})
 	})
 
+	it('keeps the words of the person in a 150px column, the name and the role each ending in an ellipsis', () => {
+		// Board zuidwaard/Header: with six titled pins and a written create
+		// button, a long role must not push the field under 160px or fold a pin.
+		expect(declsOf('#header .thematiq-user-chip__text')).toMatchObject({
+			'max-width': '150px',
+			'min-width': '0',
+		})
+		for (const line of ['name', 'role']) {
+			expect(declsOf(`#header .thematiq-user-chip__${line}`)).toMatchObject({
+				'max-width': '100%',
+				overflow: 'hidden',
+				'text-overflow': 'ellipsis',
+				'white-space': 'nowrap',
+			})
+		}
+	})
+
 	it("reads the brand block in the bar in the light bar's muted text and border colours", () => {
 		// Important: the nldesign theme forces the header colour on `#header *`.
 		expect(declsOf(`${BAR} .cn-brand-bar__caption`).color).toBe(

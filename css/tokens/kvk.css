@@ -1626,8 +1626,8 @@
 	--denhaag-step-marker-font-size: 14px;
 	--denhaag-step-marker-font-weight: 700;
 	--denhaag-step-marker-icon-size: 18px;
-	--denhaag-step-marker-checked-background-color: #1e6b34;
-	--denhaag-step-marker-checked-border-color: #1e6b34;
+	--denhaag-step-marker-checked-background-color: var(--kvk-board-status-done-text);
+	--denhaag-step-marker-checked-border-color: var(--kvk-board-status-done-text);
 	--denhaag-step-marker-checked-color: #fff;
 	--denhaag-step-marker-current-background-color: #aa418c;
 	--denhaag-step-marker-current-border-color: #aa418c;
@@ -1636,7 +1636,7 @@
 	--denhaag-step-marker-not-checked-border-color: #d9d9d9;
 	--denhaag-step-marker-not-checked-color: #757575;
 	--denhaag-step-marker-connector-outline-width: 1px;
-	--denhaag-step-marker-connector-checked-outline-color: #1e6b34;
+	--denhaag-step-marker-connector-checked-outline-color: var(--kvk-board-status-done-text);
 	--denhaag-step-marker-connector-not-checked-outline-color: #d9d9d9;
 	--denhaag-process-steps-step-distance: 22px;
 	--denhaag-process-steps-step-heading-font-size: 16px;

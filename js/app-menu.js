@@ -128,7 +128,9 @@
 	var MORE_ICON =
 		'M16,12A2,2 0 0,1 18,10A2,2 0 0,1 20,12A2,2 0 0,1 18,14A2,2 0 0,1 16,12M10,12A2,2 0 0,1 12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12M4,12A2,2 0 0,1 6,10A2,2 0 0,1 8,12A2,2 0 0,1 6,14A2,2 0 0,1 4,12Z'
 	var PLUS_ICON = 'M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z'
-	var OWN_CREATE = '#app-navigation-vue .app-navigation-new'
+	// The open app's create button, or a create action the page declares
+	// where it has no app navigation (`[data-page-create]`, a hidden link).
+	var OWN_CREATE = '#app-navigation-vue .app-navigation-new, [data-page-create]'
 	var FILE_ICON =
 		'M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z'
 
@@ -550,9 +552,15 @@
 	 * create button, no creator of the kind, an app not in the navigation)
 	 * is left out.
 	 *
+	 * The open app's own action names what it creates; a written entry with
+	 * that same name steps back for it, so nothing is listed twice (the
+	 * zuidwaard set lists Nieuwe lead for every page, and Pipelinq's own
+	 * button already reads so).
+	 *
 	 * @param {Array<object>} items The cleaned `createItems`.
 	 * @return {Promise<Array<object>>} `{name, icon, stroke?, run}` entries.
 	 * @spec openspec/changes/header-create-items/specs/workplace-quick-add/spec.md
+	 * @spec openspec/specs/workplace-quick-add/spec.md#requirement-a-written-entry-with-the-own-actions-name-steps-back-for-it
 	 */
 	function configuredCreate(items) {
 		var needsFiles = items.some(function (item) {
@@ -562,9 +570,19 @@
 		return files.then(function (list) {
 			var row = rowCreators(list)
 			var navigation = navigationIds()
+			var ownName = ''
+			items.forEach(function (item) {
+				var own = item.own === true && ownName === '' ? configuredEntry(item, row, navigation) : null
+				if (own !== null) {
+					ownName = own.name
+				}
+			})
 			var entries = []
 			items.forEach(function (item) {
 				var entry = configuredEntry(item, row, navigation)
+				if (entry !== null && item.own !== true && ownName !== '' && entry.name === ownName) {
+					return
+				}
 				if (entry !== null) {
 					if (typeof item.path === 'string' && item.path !== '') {
 						entry.icon = item.path
@@ -2179,20 +2197,34 @@
 	 * @spec openspec/changes/named-page-chrome/specs/workplace-layout/spec.md
 	 */
 	function namedPageHidesCurrent(el) {
-		var style = window.getComputedStyle(el)
+		var name = document.documentElement.getAttribute('data-page-name')
+		var named = typeof name === 'string' && name.trim() !== ''
+		// The two properties come from the set's sheets only, which the
+		// server links in the head before this script runs, so they are read
+		// once per pin row and page name. The scan runs on every change under
+		// body; reading the computed style each time made Chrome recalculate
+		// the page's style after every change while a page loads (Files:
+		// about 340 ms per load). Not keyed on document.styleSheets: Files
+		// keeps adding its own chunk sheets while it loads.
+		var key = named ? name : ''
+		var cached = el.thematiqPinCurrent
+		if (!cached || cached.key !== key) {
+			var style = window.getComputedStyle(el)
+			cached = {
+				key: key,
+				current: style.getPropertyValue('--thematiq-pin-current').trim(),
+				onNamed: style
+					.getPropertyValue('--thematiq-pin-current-on-named-page')
+					.trim(),
+			}
+			el.thematiqPinCurrent = cached
+		}
 		// pin-current-switch: a set whose boards never mark the open app in
 		// the bar turns the mark off on every page. Unset, the mark stays.
-		if (style.getPropertyValue('--thematiq-pin-current').trim() === 'none') {
+		if (cached.current === 'none') {
 			return true
 		}
-		var name = document.documentElement.getAttribute('data-page-name')
-		if (typeof name !== 'string' || name.trim() === '') {
-			return false
-		}
-		return (
-			style.getPropertyValue('--thematiq-pin-current-on-named-page').trim()
-			=== 'none'
-		)
+		return named && cached.onNamed === 'none'
 	}
 
 	/**
@@ -2208,6 +2240,29 @@
 	 */
 	function pinsSignature(menu, el) {
 		return menu.pins.join(',') + (namedPageHidesCurrent(el) ? '|named' : '')
+	}
+
+	/**
+	 * Mark the top bar when it holds pinned apps (`data-thematiq-pinned`)
+	 * and when they carry their names (`data-thematiq-pins-titled`), so the
+	 * header sheets select `#header[data-thematiq-pinned]` instead of
+	 * `#header:has(.thematiq-app-pins__pin)`. That `:has()` made every style
+	 * recalculation of the page about three times as expensive (Files: about
+	 * 650 ms per load on the sandbox reference stack).
+	 *
+	 * @param {HTMLElement} el The pin row.
+	 * @return {void}
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-lays-the-bar-out-as-dqkop
+	 */
+	function markHeader(el) {
+		var header = el.closest('#header')
+		if (header === null) {
+			return
+		}
+		var pins = el.querySelectorAll(':scope > .' + PINS + '__pin')
+		var titled = el.querySelector(':scope > .' + PINS + '__pin[data-thematiq-titled]')
+		header.toggleAttribute('data-thematiq-pinned', pins.length > 0)
+		header.toggleAttribute('data-thematiq-pins-titled', titled !== null)
 	}
 
 	/**
@@ -2495,6 +2550,7 @@
 					}
 				})
 				el.hidden = el.childElementCount === 0
+				markHeader(el)
 				el.setAttribute('data-thematiq-pins', pinsSignature(menu, el))
 				if (!bar.wired) {
 					bar.wired = true

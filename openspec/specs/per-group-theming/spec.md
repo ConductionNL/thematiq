@@ -195,8 +195,6 @@ A row added with Add connection MUST pick its group through a search field (a co
 
 #### Scenario: An administrator searches for a group to link
 
-@e2e exclude the board state is measured by compdiff (tests/compdiff/admin-boards.tsv TqGroups); proven by tests/vitest/admin-group-delegation.spec.js
-
 - GIVEN groups `afdelingshoofd` and `woo-informatie`, with `woo-informatie` already linked
 - WHEN an administrator adds a connection and types `afdeli`
 - THEN the matches MUST list `afdelingshoofd` and MUST NOT list `woo-informatie`
@@ -204,7 +202,6 @@ A row added with Add connection MUST pick its group through a search field (a co
 
 #### Scenario: A row without a group is not saved
 
-@e2e exclude proven by tests/vitest/admin-group-delegation.spec.js
 
 - GIVEN a new row whose group search is empty
 - WHEN the administrator saves
@@ -216,7 +213,6 @@ A group mapping entry MUST be able to carry `delegated` and `allowedTokenSets`. 
 
 #### Scenario: An administrator delegates a group
 
-@e2e exclude needs a group with a subadmin on the shared CI instance; proven by tests/vitest/admin-group-delegation.spec.js and tests/Unit/Service/DelegatedGroupThemingServiceTest.php::testAdminEndpointsCarryTheDelegationFields
 
 - GIVEN an administrator on Settings > Administration > Theming with a mapping for group `gemeente-a` to `rijkshuisstijl`
 - WHEN they mark it as delegated with allowed sets `rijkshuisstijl` and `gemeente-a-huisstijl` and save
@@ -225,7 +221,6 @@ A group mapping entry MUST be able to carry `delegated` and `allowedTokenSets`. 
 
 #### Scenario: Undelegated groups stay locked
 
-@e2e exclude needs a subadmin account on the shared CI instance; proven by tests/Unit/Service/DelegatedGroupThemingServiceTest.php::testRefusedChoicesChangeNothing and ::testGroupHouseStyleBlockOnlyForSubadminsOfDelegatedGroups
 
 - GIVEN a mapping for group `concern` that is not delegated
 - WHEN a subadmin of `concern` opens Settings > Administration > Theming
@@ -237,7 +232,6 @@ A subadmin of a delegated group MUST be able to choose that group's token set fr
 
 #### Scenario: A subadmin picks the house style of their municipality
 
-@e2e exclude needs a subadmin account and a privilege grant on the shared CI instance; proven by tests/Unit/Service/DelegatedGroupThemingServiceTest.php::testSubadminOfTheGroupChoosesAnAllowedSet and tests/vitest/admin-group-house-style.spec.js
 
 - GIVEN group `gemeente-a` delegated with allowed sets `rijkshuisstijl` and `gemeente-a-huisstijl`
 - AND a user who is subadmin of `gemeente-a` and in a group granted "House style of my groups"
@@ -286,7 +280,6 @@ The aside of the House style per group page MUST carry a Last change card naming
 
 #### Scenario: An administrator sees the latest sub-admin choice
 
-@e2e exclude needs a sub-admin choice in the log; proven by tests/vitest/admin-groups-panel.spec.js
 
 - GIVEN sub-admin `joke` changed delegated group `Team Wilgenboom` from one set to another
 - WHEN an administrator opens House style per group
@@ -299,7 +292,6 @@ Turning delegation off MUST keep the entry's current token set and MUST remove t
 
 #### Scenario: An administrator locks a group again
 
-@e2e exclude needs a subadmin account on the shared CI instance; proven by tests/Unit/Service/DelegatedGroupThemingServiceTest.php::testLockingBackKeepsTheSetAndHidesTheGroup
 
 - GIVEN delegated group `gemeente-a` currently on `gemeente-a-huisstijl`
 - WHEN an administrator turns delegation off for it
@@ -312,7 +304,6 @@ On a page of an app that has a brand mapping, the effective token set MUST be th
 
 #### Scenario: A branded app looks the same for every municipality
 
-@e2e exclude needs a mapped group and the Collectives app on the shared CI instance; proven by tests/Unit/Service/AppBrandServiceTest.php::testBrandedAppLooksTheSameForEveryGroup
 
 - GIVEN group `gemeente-a` mapped to `gemeente-a-huisstijl` and the Collectives app branded with `kennisbank`
 - WHEN a member of `gemeente-a` opens Collectives
@@ -321,7 +312,6 @@ On a page of an app that has a brand mapping, the effective token set MUST be th
 
 #### Scenario: A preview still wins
 
-@e2e exclude needs the Collectives app on the shared CI instance; proven by tests/Unit/Service/AppBrandServiceTest.php::testPreviewStillWins
 
 - GIVEN an administrator with an active theme preview of `amsterdam`
 - WHEN they open the branded Collectives app

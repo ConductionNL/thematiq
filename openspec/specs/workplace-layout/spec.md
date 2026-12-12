@@ -45,7 +45,10 @@ While `header-workplace` is emitted for a signed-in person, the page MUST carry 
 property (empty when none), and MUST load `js/header-user.js`. The script MUST write both as text,
 MUST mark the label `aria-hidden`, MUST leave Nextcloud's menu button and its name in place, and
 MUST show the name alone when the role is empty. With nobody signed in, nothing MUST be emitted. A
-failure MUST be logged and MUST leave the bar with Nextcloud's avatar.
+failure MUST be logged and MUST leave the bar with Nextcloud's avatar. The label's words MUST sit
+in a column of 150px at most, the name and the role each ending in an ellipsis, so a long role never
+pushes the search field under 160px or folds a pin; the menu button's `title` MUST carry the full
+name and, when there is one, the role.
 
 #### Scenario: The board's person
 @e2e exclude Live-checked on :8080 with a role set through `occ user:profile`; unit: PHPUnit HeaderUserServiceTest and vitest tests/vitest/headerUser.spec.js
@@ -54,10 +57,14 @@ failure MUST be logged and MUST leave the bar with Nextcloud's avatar.
 - THEN the bar MUST show "PJ", "Pieter Jansen" and "Woo-coördinator"
 
 #### Scenario: No role
-@e2e exclude Unit: vitest tests/vitest/headerUser.spec.js
 - GIVEN a person without a profile role
 - WHEN the bar renders
 - THEN it MUST show the initials and the name only
+
+#### Scenario: A long role
+- GIVEN Ellen Vink, whose profile role is "Kantoor en personeelszaken", on a bar with six titled pins and the written button Nieuwe medewerker
+- WHEN the bar renders at 1440
+- THEN the label's words MUST be cut at 150px with an ellipsis, the search field MUST keep 160px and no pin MUST fold, and the menu button's title MUST read "Ellen Vink, Kantoor en personeelszaken"
 
 ### Requirement: The Light Layout Draws The Standard Apps As Cards On The Surface
 While the layout is `light`, the dashboard's panels MUST be cards: the container radius, a 1px border
@@ -65,22 +72,20 @@ in the scheme's border colour, the cards' shadow colour, and a title in the card
 (`--nldesign-component-heading-3-font-size`). The Files list MUST be one card on the surface: its
 header and footer rows and the README block MUST take the card's background, its header labels MUST
 be 14px, semibold and muted. The settings sections, the personal settings block and the profile
-section MUST be cards. The theme picker's token set select MUST be 44px high.
+section MUST be cards. The layout MUST NOT size the theme picker's token set select: it MUST keep the
+Theming page's shared field style, as every other dropdown there (#2549).
 
 #### Scenario: The dashboard's panels are cards
-@e2e exclude Static file check: tests/vitest/workplaceLayout.spec.js reads the rules
 - GIVEN `css/workplace-layout.css`
 - WHEN the dashboard panel rules are read
 - THEN the panel MUST carry the container radius, a 1px border and the card shadow colour, and its title the card title size
 
 #### Scenario: The Files list is one card
-@e2e exclude Static file check: tests/vitest/workplaceLayout.spec.js reads the rules
 - GIVEN `css/workplace-layout.css`
 - WHEN the Files list rules are read
 - THEN the list MUST carry the main background, a 1px border and the container radius, its header and footer rows the main background, and its header labels 14px
 
 #### Scenario: Settings sections are cards
-@e2e exclude Static file check: tests/vitest/workplaceLayout.spec.js reads the rules
 - GIVEN `css/workplace-layout.css`
 - WHEN the settings rules are read
 - THEN every section MUST carry the main background, a 1px border and the container radius
@@ -114,7 +119,6 @@ cannot show is left out.
 - THEN no `workplace-apps/` sheet MUST be linked
 
 #### Scenario: The sheets use tokens only
-@e2e exclude Static file check: tests/vitest/workplaceApps.spec.js reads the sheets
 - GIVEN the files under `css/workplace-apps/`
 - WHEN their declarations are read
 - THEN no value MUST hold a hex, rgb() or hsl() colour
@@ -177,7 +181,6 @@ every colour MUST come from a Nextcloud scheme variable or a token.
 - THEN `workplace-layout` MUST NOT be emitted
 
 #### Scenario: The light layout uses the scheme's own colours
-@e2e exclude Static file check: tests/vitest/workplaceLayout.spec.js reads the stylesheet
 - GIVEN `css/workplace-layout.css`
 - WHEN its declarations are read
 - THEN the bar and its text MUST read Nextcloud's main background and main text variables, and no rule MUST carry a colour literal
@@ -190,7 +193,6 @@ image MUST get nothing drawn. A set that ships `img/logos/<set>-emblem-grey.svg`
 file's absolute url in the logo layer, and no other set's logo layer MUST change.
 
 #### Scenario: A set without a watermark draws nothing
-@e2e exclude Static file check: tests/vitest/workplaceLayout.spec.js reads the rule and its fallback
 - GIVEN the light layout and a set that declares no watermark image
 - WHEN the watermark rule is resolved
 - THEN its background image MUST be `none`
@@ -211,13 +213,11 @@ MUST be 24px. The controls MUST be 44px high with a 1px edge. The two text actio
 14px, regular, underlined and in the link colour (`--nldesign-color-link`). The footer line MUST be muted text without a plate.
 
 #### Scenario: The logo moves above the card
-@e2e exclude Static file check: tests/vitest/workplaceLayout.spec.js reads the rules
 - GIVEN `css/workplace-layout.css`
 - WHEN the guest logo rule and the stamp rule are read
 - THEN the guest logo MUST be shown at 56px with the set's logo and the stamp MUST be hidden
 
 #### Scenario: The card is a workplace card
-@e2e exclude Static file check: tests/vitest/workplaceLayout.spec.js reads the rules
 - GIVEN `css/workplace-layout.css`
 - WHEN the login card rule is read
 - THEN it MUST be at most 420px wide with a 1px border, the container radius and the card shadow colour
@@ -228,7 +228,6 @@ While the layout is `light`, the "Back to …" action of a guest page (`a.button
 Design link rule `a:not(#header a)…` (one id and three classes at least).
 
 #### Scenario: The label reads on the button
-@e2e exclude Static file check: tests/vitest/workplaceLayout.spec.js reads the rule and its specificity
 - GIVEN `css/workplace-layout.css`
 - WHEN the guest action rule is read
 - THEN its colour MUST be the login button label colour and every selector MUST carry one id and three classes
@@ -242,7 +241,6 @@ regular-weight muted label. The dashboard's panel row MUST stay
 transparent.
 
 #### Scenario: The bar, the grid button and the search field
-@e2e exclude Static file check: tests/vitest/workplaceLayout.spec.js reads the rules
 - GIVEN `css/workplace-layout.css`
 - WHEN the top bar rules are read
 - THEN the body MUST set `--header-height` to 68px, the grid button MUST be 40px square and the search field MUST be a 44px pill with a control border and a muted regular label
@@ -309,20 +307,17 @@ inline width, when a choice or the set changes.
 - THEN the links MUST be `workplace-layout`, `login-watermark-off`, `brand-stripe`, `brand-stripe-login-only`, `navigation-width`, `navigation-active-soft`, then the inline width `264px`
 
 #### Scenario: The width stylesheet reads the inline variable only
-@e2e exclude Static file check: tests/vitest/layoutOptions.spec.js reads the stylesheet
 - GIVEN `css/navigation-width.css`
 - WHEN its declarations are read
 - THEN every value MUST read `--thematiq-navigation-width` and none MUST be a pixel literal
 
 #### Scenario: The soft entry is the accent on its tint, the primary otherwise
-@e2e exclude Static file check: tests/vitest/layoutOptions.spec.js reads the stylesheet and the Zuiddrecht set
 - GIVEN `css/navigation-active-soft.css`
 - WHEN its rules are read
 - THEN the entry's ground MUST be `--nldesign-color-accent-light` with the primary tint as fallback, its label `--nldesign-color-accent-text` in 600 with the primary as fallback, and no colour literal
 - AND for `zuiddrecht` the pair MUST be #A30000 on #FCEDEC, 7.22:1
 
 #### Scenario: The watermark switch takes the mark off the layout sheet's pseudo-element
-@e2e exclude Static file check: tests/vitest/layoutOptions.spec.js compares the selectors
 - GIVEN `css/login-watermark-off.css` and the watermark rule in `css/workplace-layout.css`
 - WHEN both are read
 - THEN the switch MUST address the same pseudo-element and declare `content: none` and `background-image: none`, both `!important`
@@ -386,14 +381,12 @@ Nextcloud's login page.
 - AND the footer MUST read "Gemeente Zuiddrecht · werkplek op Nextcloud"
 
 #### Scenario: An SSO button comes first
-@e2e exclude Needs a login app with a provider on the instance; unit: vitest tests/vitest/loginCopy.spec.js
 - GIVEN a login app registers one alternative login
 - WHEN the login page renders
 - THEN the button MUST come before the form in the DOM, read "Inloggen met uw gemeenteaccount", and be followed by "of"
 - AND the password button MUST be drawn outlined
 
 #### Scenario: Remember me and Log in with a device stay on the card
-@e2e exclude Measured with compdiff against werkplek/NcLogin on the demo stack; unit: vitest tests/vitest/loginRememberMeAndDevice.spec.js
 - GIVEN the light workplace
 - WHEN the login page renders
 - THEN Remember me MUST show under the password, before the login button, with its box on the fields' left edge and its words in regular 14px
@@ -444,7 +437,6 @@ assistive technology) and the hint. With at least one link, Nextcloud's "Back to
 give way to them; without links it MUST stay. A failure MUST be logged and MUST leave Nextcloud's page.
 
 #### Scenario: Zuiddrecht's not-found page
-@e2e exclude Live-checked on :8080 against the NotFound board with screens-diff.mjs --no-login; unit: vitest tests/vitest/notFound.spec.js
 - GIVEN the token set `zuiddrecht` and a Dutch browser
 - WHEN a page that does not exist is opened
 - THEN the card MUST show "Foutcode 404", "Pagina niet gevonden", the explanation, "Of ga verder naar" and "De homepage"
@@ -457,7 +449,6 @@ give way to them; without links it MUST stay. A failure MUST be logged and MUST 
 - THEN the not-found copy MUST NOT be asked
 
 #### Scenario: Without links the back button stays
-@e2e exclude Unit: vitest tests/vitest/notFound.spec.js
 - GIVEN a copy without links
 - WHEN the page renders
 - THEN Nextcloud's "Back to …" button MUST stay
@@ -536,7 +527,6 @@ MUST follow with the drag hint, the hint and, when Nextcloud shows a "more apps"
 - THEN only the first nine MUST show
 
 #### Scenario: Nine apps or fewer
-@e2e exclude a test instance with nine apps or fewer is not kept; proven by tests/vitest/appMenu.spec.js (draws no toggle with nine entries)
 - GIVEN a user who sees nine apps
 - WHEN the apps menu opens
 - THEN every app MUST show and no "All apps" button MUST be drawn
@@ -569,13 +559,11 @@ caption in the muted text colour and its divider in the border colour. Every col
 token.
 
 #### Scenario: The bar of DqCases
-@e2e exclude Static file check: tests/vitest/headerWorkplace.spec.js; the live check is the top-bar pixel diff against dossiq/DqCases
 - GIVEN the workplace header style and a 1440px window
 - WHEN a dossiq page renders
 - THEN the search field MUST start at 437px, and the bell, the contacts menu, the divider and the person MUST follow at the end of the bar
 
 #### Scenario: A narrow window
-@e2e exclude Static file check: tests/vitest/headerWorkplace.spec.js
 - GIVEN a window of 1200px
 - WHEN the bar renders
 - THEN the search field MUST follow the grid button instead of being centred
@@ -617,12 +605,18 @@ token.
 
 Thematiq SHALL show, in the unified search field of a page of an app, the theme's text for that app, else the app's own
 `search_placeholder`, else the theme's default, each translated through the owning catalogue; and SHALL leave
-Nextcloud's words when none is set or a failure occurs.
+Nextcloud's words when none is set or a failure occurs. A theme entry MAY be a map of language code to words, of which
+the person's language is shown as written, else its base language, else the map's first entry.
 
 #### Scenario: DqHeader
 
 - **WHEN** dossiq declares `search_placeholder` "Search cases, documents or contacts" and a Dutch user opens a dossiq page
 - **THEN** the search field reads "Zoek zaken, documenten of contacten"
+
+#### Scenario: A theme entry per language
+
+- **WHEN** `search_placeholders` holds `{"launchpad": {"nl": "Zoek op het intranet", "en": "Search the intranet"}}`
+- **THEN** an English user reads "Search the intranet" on a launchpad page and a Dutch user "Zoek op het intranet"
 
 #### Scenario: The theme overrides an app
 
@@ -651,25 +645,21 @@ left alone.
 - AND no entry's text MUST be cut below its baseline
 
 #### Scenario: The same selected entry in Files and Mail
-@e2e exclude Static file check: tests/vitest/workplaceLayout.spec.js finds no accent or navigation token redeclared under an app class in any sheet
 - GIVEN the light layout with the soft entry style
 - WHEN a Files page and a Mail page render
 - THEN the selected entry MUST carry the same background and text colour on both
 
 #### Scenario: Mail follows the administrator's entry style
-@e2e exclude Static file check: tests/vitest/workplaceApps.spec.js finds no `--nldesign-color-accent-*` or navigation-active token in the app sheets; compdiff MlInbox after the MlNav redraw
 - GIVEN the Zuiddrecht set, whose entry style is `soft`
 - WHEN a Mail page renders
 - THEN the selected folder MUST be the accent on its tint, as in Files and dossiq
 
 #### Scenario: dossiq takes the shared rows
-@e2e exclude compdiff dossiq/DqCases; the shared rules carry no app class (tests/vitest/workplaceLayout.spec.js)
 - GIVEN the Zuiddrecht set and a dossiq page
 - WHEN its navigation renders
 - THEN its entries MUST be 34 px high in 14 px text
 
 #### Scenario: The shared rules name no app
-@e2e exclude Static file check: tests/vitest/workplaceLayout.spec.js reads the shared section
 - GIVEN the section "Every app's standard structures" of `css/workplace-layout.css`
 - WHEN its selectors are read
 - THEN every selector MUST start at `:where(body:not(#body-login)) :is(#content, #content-vue)`
@@ -696,7 +686,6 @@ set size, border and colour only, never `display`, `overflow` or `visibility` of
 - THEN a link inside a settings section's text MUST be underlined
 
 #### Scenario: Talk keeps its unread counter
-@e2e exclude Static file check: tests/vitest/workplaceLayout.spec.js finds no display, overflow or visibility declaration in the list-row rules; the e2e smoke opens Talk
 - GIVEN a Talk conversation with unread messages
 - WHEN the conversation list renders
 - THEN its unread counter MUST stay visible
@@ -717,19 +706,16 @@ a hairline, over its title in 20 px bold. Every colour MUST read a token.
 - THEN its title MUST be 20 px bold and its tabs a strip of folder tabs
 
 #### Scenario: Deck's card title is the shared 20 px
-@e2e exclude Static file check: tests/vitest/workplaceApps.spec.js finds no font-size on `.app-sidebar-header__mainname` in deck.css; compdiff TbCard after its redraw
 - GIVEN the Zuiddrecht set and an open Deck card
 - WHEN the card panel renders
 - THEN its title MUST be 20 px bold, as in the Files sidebar
 
 #### Scenario: The keyboard keeps the ring
-@e2e exclude Static file check: tests/vitest/workplaceLayout.spec.js reads the rule under `:root[data-thematiq-pointer]`
 - GIVEN a sidebar whose title the app focuses
 - WHEN the person reached it with the keyboard
 - THEN the title MUST show the focus ring
 
 #### Scenario: An empty folder
-@e2e exclude Static file check: tests/vitest/workplaceLayout.spec.js reads the empty state rules; the e2e smoke checks for no layout breakage
 - GIVEN an empty folder in Files
 - WHEN it renders
 - THEN its icon MUST sit in a 64 px circle over a 20 px bold title
@@ -750,19 +736,16 @@ conversation is open). An app sheet MUST NOT declare a rail property or the fold
 app that declares nothing MUST keep its full navigation.
 
 #### Scenario: Mail folds through the shared rail
-@e2e exclude Static file check: tests/vitest/workplaceApps.spec.js finds no `@property` for a rail in the app sheets; compdiff MlThread
 - GIVEN Mail in a 1440 px window
 - WHEN a conversation is opened
 - THEN the navigation MUST be 64 px wide with an icon and a label per folder
 
 #### Scenario: Deck declares the fold
-@e2e exclude Static file check: tests/vitest/workplaceApps.spec.js finds deck.css declaring `--thematiq-nav-fold: sidebar` and setting no rail; compdiff TbCard
 - GIVEN Deck in a 1440 px window
 - WHEN a card is opened in the sidebar
 - THEN the navigation MUST be 64 px wide through the shared declared-fold rule
 
 #### Scenario: An app that declares nothing never folds
-@e2e exclude Static file check: tests/vitest/workplaceLayout.spec.js finds the shared section switching the rail on only under the declared-fold query, with no app name
 - GIVEN a Files page with the sidebar open, Files declaring no fold
 - WHEN it renders
 - THEN the navigation MUST keep its full width
@@ -775,13 +758,11 @@ person uses a pointer and clear it on a key press, and it MUST offer the words m
 word set as a quoted CSS variable on the root. It MUST write text only.
 
 #### Scenario: Files gets the input mode
-@e2e exclude Unit: vitest tests/vitest/workplaceApps.spec.js marks pointer use on a Files page and clears it on a key press
 - GIVEN the light layout and a Files page
 - WHEN the person clicks and then presses a key
 - THEN the root MUST carry `data-thematiq-pointer` after the click and not after the key
 
 #### Scenario: Without the light layout
-@e2e exclude Unit: vitest tests/vitest/workplaceApps.spec.js and PHPUnit CssInjectionServiceTest
 - GIVEN the default layout
 - WHEN a page renders
 - THEN `js/workplace-apps.js` MUST NOT be loaded, and run on its own it MUST change nothing
@@ -795,13 +776,11 @@ the page ground (`.cn-app-root--page-ground`) MUST keep the page ground. No shee
 MUST set the content panel's ground.
 
 #### Scenario: Calendar, Deck and Files share the panel ground
-@e2e exclude Static file check: tests/vitest/contentGround.spec.js; the live check is the shell audit's panel colour per page
 - GIVEN the light layout
 - WHEN Calendar, Deck or Files renders
 - THEN its content panel MUST carry the main background from the shared rule, and neither app sheet MUST set it
 
 #### Scenario: Dashboard canvases and settings pages keep the page ground
-@e2e exclude Static file check: tests/vitest/contentGround.spec.js; the live check is compdiff's page background on the Tq admin boards
 - GIVEN the light layout
 - WHEN core Dashboard, a Conduction dashboard page on the page ground, or an admin or personal settings page renders
 - THEN the shared rule MUST NOT match its content panel
@@ -815,7 +794,6 @@ sidebar is the same panel. No sheet under `css/workplace-apps/` MUST set the sid
 padding.
 
 #### Scenario: Files, Deck and a Conduction index page share the sidebar
-@e2e exclude Static file check: tests/vitest/sidebarWidth.spec.js; the live check is the shell audit's sidebar box per page
 - GIVEN the light layout
 - WHEN a sidebar opens in Files, in Deck (cards in the sidebar) or on a Conduction index page
 - THEN it MUST be 400 px wide with the shared padding, and no app sheet MUST set its width
@@ -845,7 +823,6 @@ and run an app's redraw only on that app's page (`#content.app-<app>` or `#conte
 - THEN the Deck API MUST NOT be asked and no Deck or Calendar redraw MUST start
 
 #### Scenario: Mail's sheet holds no shared rule
-@e2e exclude Static file check: tests/vitest/workplaceApps.spec.js finds no navigation-entry, caption, list-row or sidebar-tab rule in the app sheets other than the listed mappings
 - GIVEN `css/workplace-apps/mail.css`
 - WHEN its selectors are read
 - THEN none MUST style `.app-navigation-entry`, `.app-navigation-caption` or `.app-sidebar-tabs__tab` on its own
@@ -856,13 +833,11 @@ weigh no more than Mail's did on development at commit ae4a4e0d3: 94,592 bytes, 
 gzipped at level 9. This holds for Files, Mail, Calendar, Deck and a page without an open app.
 
 #### Scenario: Deck under the cap
-@e2e exclude Static file check: tests/vitest/layoutBudget.spec.js sums the files per page
 - GIVEN the Zuiddrecht set
 - WHEN the stylesheets of a Deck page are summed
 - THEN they MUST weigh at most 94,592 bytes and 24,669 bytes gzipped
 
 #### Scenario: Files under the cap
-@e2e exclude Static file check: tests/vitest/layoutBudget.spec.js sums the files per page
 - GIVEN the Zuiddrecht set
 - WHEN the stylesheets of a Files page are summed
 - THEN they MUST weigh at most 94,592 bytes and 24,669 bytes gzipped
@@ -891,7 +866,6 @@ menu is open. Pinned apps MUST have no fill, and the pinned app that is open (`a
 MUST take the light primary fill and the primary text. The sheet MUST write no colour literal.
 
 #### Scenario: The search is a button
-@e2e exclude Rendered on a local Nextcloud 34 (php -S, sqlite) under La Frankendesk; static: tests/vitest/layoutOptions.spec.js keeps the sheet out of every design system
 - GIVEN the set `frankendesk` and a signed-in page
 - WHEN the bar renders
 - THEN the search wrapper MUST have no fill and no edge, and the bar MUST be 64px high
@@ -906,13 +880,11 @@ for MUST leave Nextcloud's own words; English MUST always get the English words.
 `password_label`, `remember_label` and `device_label` MUST win over these.
 
 #### Scenario: A Dutch browser on Zuiddrecht
-@e2e exclude Rendered on a local Nextcloud 34 with Accept-Language nl-NL; unit: PHPUnit LoginCopyServiceTest::testTheCardWordsFollowTheLanguage and vitest tests/vitest/loginCopy.spec.js
 - GIVEN the set `zuiddrecht` and a browser asking for Dutch
 - WHEN the login page renders
 - THEN the password label MUST read "Wachtwoord", the switch "Onthoud mij" and the device login "Inloggen met een apparaat"
 
 #### Scenario: A language without a translation
-@e2e exclude Unit: PHPUnit LoginCopyServiceTest::testTheCardWordsFollowTheLanguage
 - GIVEN a request in a language this app has not translated those words in
 - WHEN the copy is provided
 - THEN it MUST carry no `passwordLabel`, `rememberLabel` or `deviceLabel`
@@ -926,14 +898,12 @@ a `nav` with a list, each part a 40px tile with the icon and the label under it,
 write every label as text.
 
 #### Scenario: La Frankendesk's six parts
-@e2e exclude Rendered on a local Nextcloud 34 under La Frankendesk; unit: PHPUnit LoginPartsTest and LoginCopyServiceTest::testLaFrankendeskShipsTheBoardsCopy, vitest tests/vitest/loginCopy.spec.js
 - GIVEN the set `frankendesk` and a Dutch browser
 - WHEN the login page renders
 - THEN under the card MUST be Launchpad, Bestanden, Docs, Element, OpenProject and XWiki
 - AND the SSO button MUST read "Inloggen met je account" with "Via Keycloak, het inlogsysteem van je organisatie" under it
 
 #### Scenario: An icon that is not a path
-@e2e exclude Unit: PHPUnit LoginPartsTest and vitest tests/vitest/loginCopy.spec.js
 - GIVEN a part whose icon holds markup
 - WHEN the parts are resolved
 - THEN that part MUST be left out
@@ -945,7 +915,6 @@ the login card MUST be sized independently of its parent: `min(var(--thematiq-lo
 and centred, so a wordmark is never cropped and the box never collapses in a flex-centred column.
 
 #### Scenario: A wordmark above the card
-@e2e exclude Static file check: tests/vitest/workplaceLayout.spec.js reads the sheet
 - GIVEN `css/workplace-login.css`
 - WHEN the rule for `#header.header-guest .logo` is read
 - THEN its width MUST be the `min()` above, not a percentage, and its background size `contain`
@@ -956,7 +925,6 @@ and centred, so a wordmark is never cropped and the box never collapses in a fle
 falling back to `--border-radius-container-large`.
 
 #### Scenario: A set pins its login card radius
-@e2e exclude Static file check: tests/vitest/workplaceLayout.spec.js reads the sheet
 - GIVEN a set whose tokens name `--nldesign-component-login-box-border-radius: 8px`
 - WHEN a guest page draws its card
 - THEN the card's radius MUST read that token
@@ -967,7 +935,6 @@ A value that is not one SVG path MUST be dropped. With exactly one alternative l
 icon once, 18px, `aria-hidden`, before the button's words. Without the key the button MUST be drawn as before.
 
 #### Scenario: The La Frankendesk set's shield
-@e2e exclude Unit check: tests/vitest/loginCopy.spec.js and LoginCopyServiceTest
 - GIVEN the `frankendesk` set with `sso_icon` set to the shield path
 - WHEN the login page loads with one alternative login
 - THEN the SSO button MUST show one icon before "Inloggen met je account"
@@ -1109,7 +1076,6 @@ external apps, and MUST follow a change of the shown entries.
 - THEN `externalOpen` MUST NOT be returned
 
 #### Scenario: The external apps stay open with a count
-@e2e exclude Covered by vitest tests/vitest/appMenuBoardOptions.spec.js
 - GIVEN the open menu with eleven apps, four external apps, `externalOpen`, `externalTitle` "KVK-systemen" and `count`
   "{apps} apps, {systems} systemen"
 - WHEN it is arranged
@@ -1117,7 +1083,6 @@ external apps, and MUST follow a change of the shown entries.
   "11 apps, 4 systemen"
 
 #### Scenario: Zuiddrecht's menu is unchanged
-@e2e exclude Covered by vitest tests/vitest/appMenuBoardOptions.spec.js
 - GIVEN a menu without the keys
 - WHEN it is arranged
 - THEN the external apps MUST fold behind the toggle, the hints MUST be in the footer and no count MUST be drawn
@@ -1383,7 +1348,6 @@ The pin row MUST be at least as wide as the drawn widths of its pins and the gap
 included, so that a pin is folded only when the bar has no room for it.
 
 #### Scenario: Pins with fractional widths
-@e2e exclude Static file check: tests/vitest/appMenuPins.spec.js; the live check is the header pixel diff of board frankendesk-Header
 - GIVEN the workplace header style, a 1440px window and four pinned apps whose names draw fractional widths, the current one bold
 - WHEN the bar renders and has room for all four
 - THEN every pin MUST be shown, none MUST be hidden or inert
@@ -1398,20 +1362,17 @@ MUST draw nothing and set no attribute. The caption's colour MUST come from
 `--thematiq-login-brand-color`, the main text colour when unset.
 
 #### Scenario: A ministry names itself beside the lint
-@e2e exclude Static file check: Vitest tests/vitest/loginCopy.spec.js
 - GIVEN the copy `{brandName: "Ministerie van Voorbeeldzaken", brandTagline: "werkplek voor beleid en wetgeving"}`
 - WHEN the login page renders
 - THEN the guest header MUST hold the logo and one caption with the two lines as text
 - AND the header MUST carry `data-thematiq-login-brand`
 
 #### Scenario: No brand keys, no change
-@e2e exclude Static file check: Vitest tests/vitest/loginCopy.spec.js
 - GIVEN copy without `brandName` and `brandTagline`
 - WHEN the login page renders
 - THEN no caption MUST be drawn and the header MUST NOT carry `data-thematiq-login-brand`
 
 #### Scenario: The Rijkshuisstijl set carries the Rijk's words only
-@e2e exclude Static file check: PHPUnit LoginCopyServiceTest
 - GIVEN the `rijkshuisstijl` entry of token-sets.json
 - THEN its layout MUST be the light workplace and its `login` block MUST carry no `brand_name` and no `aside`
 - AND an override with `brand_name` MUST resolve as `brandName` beside the set's words
@@ -1428,13 +1389,11 @@ instead of "Apps"; when it is not set, the heading MUST stay "Apps". The overrid
 the set's value.
 
 #### Scenario: A configured title names the panel
-@e2e exclude Unit level: Vitest tests/vitest/appMenuBoardOptions.spec.js and PHPUnit AppMenuServiceTest
 - GIVEN `app_menu_config` with `title` `{"nl": "Apps van de werkplek"}` and `hint_place` "title"
 - WHEN a Dutch reader opens the apps menu
 - THEN the panel's heading MUST read "Apps van de werkplek"
 - AND the hint MUST sit beside it
 
 #### Scenario: Without a title the panel keeps "Apps"
-@e2e exclude Unit level: Vitest tests/vitest/appMenuBoardOptions.spec.js
 - GIVEN no `title` in the set or the override
 - THEN the panel's heading MUST read "Apps"

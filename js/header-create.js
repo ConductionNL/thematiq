@@ -26,6 +26,10 @@
  * the start page) says so with `--thematiq-quick-add-own-only: 1`. Then the
  * button is hidden while the open app has no create button of its own, and
  * shows again when the app draws one. Default off: the button on every page.
+ * A page without app navigation may declare its own create action as an
+ * element with `data-page-create` (a hidden link, its text the label): it
+ * counts as the open app's create button (boards zuidwaard/LpSales,
+ * LpPlanner, LpFinance: Nieuwe lead, Nieuwe klus, Nieuwe factuur).
  *
  * WHAT IT OFFERS. A set or an administrator may name the entries
  * (`create_items` in the `app_menu` block): the open app's own create action,
@@ -39,6 +43,7 @@
  * @spec openspec/specs/workplace-quick-add/spec.md#requirement-every-page-shows-the-create-button-in-the-bar-req-tqqa-003
  * @spec openspec/changes/header-create-items/specs/workplace-quick-add/spec.md
  * @spec openspec/specs/workplace-quick-add/spec.md#requirement-the-create-button-stands-directly-right-of-the-search
+ * @spec openspec/specs/workplace-quick-add/spec.md#requirement-a-page-without-app-navigation-declares-its-own-create-action
  */
 ;(function thematiqHeaderCreateInit() {
 	var BLOCK = 'thematiq-quick-add'
@@ -46,7 +51,10 @@
 	var PLUS = 'M12 5v14M5 12h14'
 	var LABELLED = '--thematiq-quick-add-labelled'
 	var OWN_ONLY = '--thematiq-quick-add-own-only'
-	var APP_CREATE = '#app-navigation-vue .app-navigation-new'
+	// The open app's create button, or a create action the page declares
+	// for the bar where it has no app navigation (a Launchpad start page:
+	// a hidden `[data-page-create]` link). The first in the page counts.
+	var APP_CREATE = '#app-navigation-vue .app-navigation-new, [data-page-create]'
 	// Nextcloud's search: the mounted menu, or the placeholder it replaces.
 	// In the end of the bar up to Nextcloud 34, in `.header-center` from 35.
 	var SEARCH = ':is(.unified-search-menu, #unified-search)'

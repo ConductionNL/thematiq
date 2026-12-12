@@ -31,7 +31,6 @@ The documentation site MUST carry one generated page per shipped token set, list
 
 #### Scenario: A supplier's developer opens the reference of a custom set
 
-@e2e exclude needs a custom set and a second, non-admin account on the shared CI instance; proven by tests/Unit/Controller/TokenReferenceControllerTest.php::testTheHtmlReferenceOfACustomSet and ::testSignedInOnlyNeverPublic
 
 - GIVEN a custom set `custom-gemeente-x` and a signed-in developer account that is not an administrator
 - WHEN the developer requests `GET /apps/thematiq/api/token-sets/custom-gemeente-x/reference?format=html`

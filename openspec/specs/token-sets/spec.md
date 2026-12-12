@@ -260,20 +260,17 @@ logo slot MUST be unique to the set that carries it. A set without `--nldesign-l
 the slots to `none`.
 
 #### Scenario: A converted set's public site shows its own logo
-@e2e exclude Static file check: tests/vitest/roleLayerLogoSlots.spec.js resolves the slots the way a page does
 - GIVEN `amsterdam`, a converted set that names `--nldesign-logo-url: url('../../img/logos/amsterdam.svg')`
 - WHEN its header logo slot is resolved
 - THEN it MUST be the set's own logo file
 - AND no logo slot of any shipped set MUST carry an inline image another set also carries
 
 #### Scenario: A converted set without a logo shows none
-@e2e exclude Static file check: tests/vitest/roleLayerLogoSlots.spec.js
 - GIVEN `kvk`, a converted set that declares no `--nldesign-logo-url`
 - WHEN its header, navbar and footer slots are resolved
 - THEN each MUST be `none`
 
 #### Scenario: The VNG set keeps its own mark
-@e2e exclude Static file check: tests/vitest/roleLayerLogoSlots.spec.js
 - GIVEN the `vng` set
 - WHEN its slots are resolved
 - THEN the header, the navbar and the footer MUST be `img/logos/vng.svg`
@@ -1092,7 +1089,6 @@ the open app MUST show the primary's light tint and a petrol border; an external
 cards MUST stay hidden. The rules MUST live in the set's override file, so other sets keep their menu.
 
 #### Scenario: Cards from set tokens
-@e2e exclude Static file check: tests/vitest/kvkAppMenu.spec.js reads the sheet
 - GIVEN `css/token-overrides/kvk.css`
 - WHEN it is read
 - THEN the entry rule MUST set a column layout, a 1px `--kvk-basis-color-default-border-subtle` border and 8px corners
@@ -1116,7 +1112,6 @@ window. The values MUST live in the set's own override file (`css/token-override
 MUST be radii only, no colours, so that no other set's corners change.
 
 #### Scenario: The set's override file carries the board corners
-@e2e exclude Static file check: tests/vitest/kvkCorners.spec.js reads the sheet
 - GIVEN `css/token-overrides/kvk.css`
 - WHEN it is read
 - THEN `--nldesign-nc-border-radius-container-large` MUST be `8px`
@@ -1126,7 +1121,6 @@ MUST be radii only, no colours, so that no other set's corners change.
 - AND it MUST hold no hex or rgb colour literal
 
 #### Scenario: Other sets keep their corners
-@e2e exclude Static file check: tests/vitest/kvkCorners.spec.js reads the shared sheets
 - GIVEN the shared sheets (`css/systems/**`, `css/*.css`)
 - WHEN they are read
 - THEN none of them MUST name `--cn-board-control-radius`, `--cn-kpi-radius` or `--cn-detail-header-card-radius`
@@ -1138,13 +1132,11 @@ label MUST be the button's accessible name (no `aria-label`). Without the proper
 unlabelled button with the `Quick add` label.
 
 #### Scenario: Unlabelled by default
-@e2e exclude Unit-tested in tests/vitest/headerCreate.spec.js (jsdom)
 - GIVEN no set property
 - WHEN the bar is drawn
 - THEN the button MUST have `aria-label` "Quick add" and no `.thematiq-quick-add__label`
 
 #### Scenario: The open app's own words
-@e2e exclude Unit-tested in tests/vitest/headerCreate.spec.js (jsdom)
 - GIVEN `--thematiq-quick-add-labelled: 1` and an app navigation create button reading "Nieuwe zaak"
 - WHEN the bar is drawn
 - THEN the button MUST read "Nieuwe zaak" and carry no `aria-label`
@@ -1156,7 +1148,6 @@ written, 40px high, in the set's action colour with 4px corners, the search fiel
 36px petrol circle. Other sets MUST keep the 68px bar and the round button.
 
 #### Scenario: The sheet draws the board
-@e2e exclude Static file check: tests/vitest/kvkHeader.spec.js reads the sheet
 - GIVEN `css/token-overrides/kvk.css`
 - WHEN it is read
 - THEN it MUST set `--header-height: 75px`, `--thematiq-quick-add-labelled: 1` and the rules above from set tokens
@@ -1170,20 +1161,17 @@ colours MUST follow the set's dark heading colour. A list page title in the boar
 32px in the heading face and colour. No other set's headings may change.
 
 #### Scenario: Headings read the set's heading tokens
-@e2e exclude Static file check: tests/vitest/kvkHeadings.spec.js reads the sheet
 - GIVEN `css/token-overrides/kvk.css`
 - WHEN its `:root` heading block is read
 - THEN `--nldesign-component-heading-font-family` MUST be `var(--kvk-basis-heading-font-family)`
 - AND `--nldesign-component-heading-color` MUST be `var(--kvk-basis-heading-color)`
 
 #### Scenario: Dark headings keep the set's dark heading colour
-@e2e exclude Static file check: tests/vitest/kvkHeadings.spec.js reads the sheet
 - GIVEN `css/token-overrides/kvk.css`
 - WHEN the rule for `:root body[data-theme-dark]` that sets heading colours is read
 - THEN every heading colour token, levels 1 to 6 included, MUST be `var(--kvk-basis-heading-color)`
 
 #### Scenario: The list title is 32px
-@e2e exclude Static file check: tests/vitest/kvkHeadings.spec.js reads the sheet
 - GIVEN `css/token-overrides/kvk.css`
 - WHEN the rule for `.cn-page-header__title` is read
 - THEN its size MUST be `32px` and its colour `var(--nldesign-component-heading-color)`
@@ -1191,13 +1179,11 @@ colours MUST follow the set's dark heading colour. A list page title in the boar
   heading-visibility rule paints with `!important`
 
 #### Scenario: Navigation section labels keep the body face
-@e2e exclude Static file check: tests/vitest/kvkHeadings.spec.js reads the sheet
 - GIVEN `css/token-overrides/kvk.css`
 - WHEN the rule for `.app-navigation-caption__name` (an h2) is read
 - THEN its font family MUST be `var(--nldesign-font-family)` with `!important`
 
 #### Scenario: Ciutadella has a fallback
-@e2e exclude Static file check: tests/vitest/kvkHeadings.spec.js reads the token file
 - GIVEN `css/tokens/kvk.css`
 - WHEN `--kvk-basis-heading-font-family` is read
 - THEN it MUST name Ciutadella first and a shipped face after it
@@ -1211,13 +1197,11 @@ The rules MUST live in the set's own override file and MUST read the set's token
 literals, so that no other set's navigation changes.
 
 #### Scenario: The create button wears the action colour
-@e2e exclude Static file check: tests/vitest/kvkSidebar.spec.js reads the sheet
 - GIVEN `css/token-overrides/kvk.css`
 - WHEN the rule for `.app-navigation-new .button-vue` is read
 - THEN its background MUST be `var(--nldesign-color-action)` and its height `42px`
 
 #### Scenario: The selected entry has a straight primary line
-@e2e exclude Static file check: tests/vitest/kvkSidebar.spec.js reads the sheet
 - GIVEN `css/token-overrides/kvk.css`
 - WHEN the rule for the selected navigation entry is read
 - THEN its background MUST be `var(--nldesign-color-primary-light)`
@@ -1225,7 +1209,6 @@ literals, so that no other set's navigation changes.
 - AND Nextcloud's own leading bar MUST be hidden
 
 #### Scenario: Counts are the set's badge
-@e2e exclude Static file check: tests/vitest/kvkSidebar.spec.js reads the sheet
 - GIVEN `css/token-overrides/kvk.css`
 - WHEN the rule for the navigation's `.counter-bubble__counter` is read
 - THEN its background MUST be `var(--nldesign-component-badge-background-color)`
@@ -1237,7 +1220,6 @@ text and a 3px magenta line along its foot. The rules MUST live in the set's own
 tokens, so other sets keep their icon pins.
 
 #### Scenario: A pin is a text tab
-@e2e exclude Static file check: tests/vitest/kvkHeader.spec.js reads the sheet
 - GIVEN `css/token-overrides/kvk.css`
 - WHEN it is read
 - THEN the pin rule MUST set `width: auto`, `height: 40px` and `padding: 0 12px`, and hide `.thematiq-app-pins__icon`
@@ -1245,7 +1227,6 @@ tokens, so other sets keep their icon pins.
 - AND the `aria-current='page'` pin MUST use `--kvk-basis-color-accent-1-bg-subtle`, `--kvk-basis-color-accent-1-color-default` and an inset 3px `--kvk-basis-color-action-1-bg-default` line
 
 #### Scenario: Other sets keep their icon pins
-@e2e exclude Static file check: tests/vitest/kvkHeader.spec.js reads the shared sheet
 - GIVEN `css/app-menu.css`
 - WHEN it is read
 - THEN a pin MUST still be 40px wide and no shared rule writes the pin's name from the attribute
@@ -1255,7 +1236,6 @@ With `workplace_bar_logo` set to `wordmark`, the brand block MUST draw the themi
 over the app's name, then the block's own divider. The logo MUST NOT draw a divider of its own.
 
 #### Scenario: One divider, after the label
-@e2e exclude Static file check: tests/vitest/kvkHeader.spec.js reads the sheet
 - GIVEN `css/header-bar-logo-wordmark.css`
 - WHEN the logo rule is read
 - THEN its background MUST be the header logo only, with no `linear-gradient` layer

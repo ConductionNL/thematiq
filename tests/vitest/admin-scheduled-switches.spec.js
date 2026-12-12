@@ -121,11 +121,15 @@ async function load() {
 
 describe('admin.js planned switches', () => {
 	beforeEach(() => {
+		// Before the planned starts: a start that passed is listed as due.
+		vi.useFakeTimers({ toFake: ['Date'] })
+		vi.setSystemTime(new Date('2027-04-20T12:00:00Z'))
 		install()
 	})
 
 	afterEach(() => {
 		document.body.innerHTML = ''
+		vi.useRealTimers()
 		vi.restoreAllMocks()
 	})
 

@@ -155,6 +155,20 @@ class ConfigBundleControllerTest extends TestCase {
 	}//end testExportReturnsAttachmentWithBundleBody()
 
 	/**
+	 * A bundle json_encode() cannot encode (invalid UTF-8) downloads as an empty JSON object.
+	 *
+	 * @return void
+	 */
+	public function testExportOfAnUnencodableBundleDownloadsAnEmptyObject(): void {
+		$this->service->method('export')->willReturn(['format' => "\xB1\x31"]);
+
+		$response = $this->controller->export();
+
+		$this->assertSame(expected: '{}', actual: $response->render());
+		$this->assertSame(expected: 'application/json', actual: $this->rawHeaders(response: $response)['Content-Type']);
+	}//end testExportOfAnUnencodableBundleDownloadsAnEmptyObject()
+
+	/**
 	 * No uploaded file is a 400.
 	 *
 	 * @return void
@@ -229,6 +243,33 @@ class ConfigBundleControllerTest extends TestCase {
 	}//end testImportInvalidJsonReturns400()
 
 	/**
+	 * An upload whose temp file cannot be read is a 400, never reaching the service.
+	 *
+	 * @return void
+	 */
+	public function testImportUnreadableUploadReturns400(): void {
+		$this->request->method('getUploadedFile')->willReturn(
+			[
+				'tmp_name' => sys_get_temp_dir() . '/thematiq-missing-upload-' . uniqid(),
+				'name' => 'bundle.json',
+				'size' => 2,
+			]
+		);
+
+		$this->service->expects($this->never())->method('import');
+
+		set_error_handler(static fn (): bool => true);
+		try {
+			$response = $this->controller->import();
+		} finally {
+			restore_error_handler();
+		}
+
+		$this->assertSame(expected: 400, actual: $response->getStatus());
+		$this->assertSame(expected: ['error' => 'Could not read the uploaded file'], actual: $response->getData());
+	}//end testImportUnreadableUploadReturns400()
+
+	/**
 	 * A hard validation failure from the service is a 400 with the full
 	 * per-section error listing, and logs NOTHING to the audit trail.
 	 *
@@ -287,7 +328,7 @@ class ConfigBundleControllerTest extends TestCase {
 
 		$this->auditService->expects($this->once())
 			->method('log')
-			->with('config_bundle_imported', ['sections' => $sections]);
+			->with('config_imported', ['sections' => $sections]);
 
 		$response = $this->controller->import();
 
@@ -295,6 +336,106 @@ class ConfigBundleControllerTest extends TestCase {
 		$this->assertTrue(condition: $response->getData()['applied']);
 		$this->assertSame(expected: $sections, actual: $response->getData()['sections']);
 	}//end testImportSuccessReturns200AndLogsOneAuditEntry()
+
+	/**
+	 * With `dryRun=1` the service validates only, the answer lists what would
+	 * change, and nothing is logged (so no version is kept either).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/config-portability/spec.md#requirement-the-panel-previews-an-upload-before-it-applies
+	 */
+	public function testImportDryRunAnswersWithTheChangesAndLogsNothing(): void {
+		$this->request->method('getUploadedFile')->willReturn(
+			[
+				'tmp_name' => $this->writeTempFile(content: '{"format":"nldesign-config-bundle"}'),
+				'name' => 'bundle.json',
+				'size' => 30,
+			]
+		);
+		$this->request->method('getParam')->with('dryRun')->willReturn('1');
+
+		$changes = [['section' => 'layoutOptions', 'added' => 0, 'changed' => 4, 'removed' => 0]];
+		$this->service->expects($this->once())
+			->method('import')
+			->with(['format' => 'nldesign-config-bundle'], true)
+			->willReturn(
+				[
+					'valid' => true,
+					'dryRun' => true,
+					'applied' => false,
+					'sections' => ['config' => ['tokenSet' => 'utrecht']],
+					'changes' => $changes,
+				]
+			);
+
+		$this->auditService->expects($this->never())->method('log');
+
+		$response = $this->controller->import();
+
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+		$this->assertFalse(condition: $response->getData()['applied']);
+		$this->assertTrue(condition: $response->getData()['dryRun']);
+		$this->assertSame(expected: $changes, actual: $response->getData()['changes']);
+	}//end testImportDryRunAnswersWithTheChangesAndLogsNothing()
+
+	/**
+	 * A `dryRun` value the panel never sends is refused, not read as "apply".
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/config-portability/spec.md#requirement-the-panel-previews-an-upload-before-it-applies
+	 */
+	public function testAnUnknownDryRunValueIsRefusedAndNothingIsImported(): void {
+		$this->request->method('getUploadedFile')->willReturn(
+			[
+				'tmp_name' => $this->writeTempFile(content: '{"format":"nldesign-config-bundle"}'),
+				'name' => 'bundle.json',
+				'size' => 30,
+			]
+		);
+		$this->request->method('getParam')->willReturn('yes');
+		$this->service->expects($this->never())->method('import');
+		$this->auditService->expects($this->never())->method('log');
+
+		$response = $this->controller->import();
+
+		$this->assertSame(expected: 400, actual: $response->getStatus());
+		$this->assertSame(expected: 'Unknown dryRun value', actual: $response->getData()['error']);
+	}//end testAnUnknownDryRunValueIsRefusedAndNothingIsImported()
+
+	/**
+	 * A refused dry run is the same 400 as a refused import, and logs nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/config-portability/spec.md#requirement-the-panel-previews-an-upload-before-it-applies
+	 */
+	public function testARefusedDryRunReturns400AndLogsNothing(): void {
+		$this->request->method('getUploadedFile')->willReturn(
+			[
+				'tmp_name' => $this->writeTempFile(content: '{"format":"other"}'),
+				'name' => 'bundle.json',
+				'size' => 18,
+			]
+		);
+		$this->request->method('getParam')->willReturn('1');
+		$this->service->method('import')->willReturn(
+			[
+				'valid' => false,
+				'dryRun' => true,
+				'applied' => false,
+				'errors' => [['section' => 'envelope', 'message' => 'Unrecognized bundle format.']],
+			]
+		);
+
+		$this->auditService->expects($this->never())->method('log');
+
+		$response = $this->controller->import();
+
+		$this->assertSame(expected: 400, actual: $response->getStatus());
+		$this->assertSame(expected: 'envelope', actual: $response->getData()['errors'][0]['section']);
+	}//end testARefusedDryRunReturns400AndLogsNothing()
 
 	/**
 	 * An unexpected service exception is a 500, and logs nothing.

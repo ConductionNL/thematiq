@@ -211,7 +211,6 @@ the saved light value.
 - AND a token the set's dark variant leaves out MUST show "Derived from the light value" without a swatch
 
 #### Scenario: The dark theme does not put dark values in the light fields
-@e2e exclude proven by tests/vitest/admin-token-editor-dark-and-lock.spec.js (the dark theme)
 - GIVEN an administrator who uses Nextcloud's dark theme
 - WHEN the token editor renders "Placeholder light"
 - THEN its main field MUST show the light value (`#e6e6e6` on Nextcloud's own theme)
@@ -245,7 +244,6 @@ blocks MUST stay still and the values MUST still be stated.
 - AND the hover transition of a primary button MUST use that curve
 
 #### Scenario: The motion preview can be followed by eye
-@e2e exclude proven by tests/vitest/admin-token-value-types.spec.js (plays Animation fast and Animation slow slowed down)
 - GIVEN "Animation fast" is 400 ms, "Animation slow" 300 ms and the easing `ease-in`
 - WHEN the administrator presses Preview motion
 - THEN both blocks MUST move there and back twice, five times slower than real

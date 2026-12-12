@@ -1,0 +1,105 @@
+<?php
+
+/**
+ * Unit tests for AppMenuListState's external apps section.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * @spec openspec/specs/apps-menu-settings/spec.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Thematiq\Tests\Unit\Service;
+
+use OCA\Thematiq\Service\AppMenuListState;
+use OCA\Thematiq\Service\AppMenuOrder;
+use OCA\Thematiq\Service\AppMenuSettings;
+use OCP\IL10N;
+use OCP\IURLGenerator;
+use OCP\IUserSession;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Pins which configured external apps the menu lists, and how an uploaded icon is addressed.
+ *
+ * @covers \OCA\Thematiq\Service\AppMenuListState
+ */
+final class AppMenuListStateTest extends TestCase {
+
+	/**
+	 * The state for settings that hold the given external apps.
+	 *
+	 * @param array<int, array<string, mixed>> $apps The external apps.
+	 * @param IURLGenerator|null $urls The URL generator, if any.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function state(array $apps, ?IURLGenerator $urls): array {
+		$settings = $this->createMock(originalClassName: AppMenuSettings::class);
+		$settings->method('effective')->willReturn(['order' => [], 'pinned' => [], 'externalApps' => $apps, 'style' => 'classic']);
+		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+		$l = $this->createMock(originalClassName: IL10N::class);
+		$l->method('t')->willReturnArgument(0);
+
+		$listState = new AppMenuListState(
+			order: $this->createMock(originalClassName: AppMenuOrder::class),
+			userSession: $session,
+			settings: $settings,
+			urls: $urls
+		);
+
+		return $listState->state(l: $l);
+	}//end state()
+
+	/**
+	 * A hidden app is left out, and an app with an uploaded icon links to the icon route.
+	 *
+	 * @return void
+	 */
+	public function testHiddenAppsAreLeftOutAndUploadedIconsAreLinked(): void {
+		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls->expects($this->once())->method('linkToRoute')
+			->with('thematiq.appMenuSettings.icon', ['id' => 'icon-7'])
+			->willReturn('/apps/thematiq/icon/icon-7');
+
+		$state = $this->state(
+			apps: [
+				['id' => 'hidden', 'visible' => false, 'title' => 'Hidden', 'payoff' => '', 'url' => 'https://hidden.example', 'icon' => ['upload' => 'nope']],
+				['id' => 'own', 'visible' => true, 'title' => 'Own', 'payoff' => 'Line', 'url' => 'https://own.example', 'icon' => ['upload' => 'icon-7']],
+			],
+			urls: $urls
+		);
+
+		$this->assertSame(
+			expected: [
+				[
+					'key' => 'external-own', 'label' => 'Own', 'line' => 'Line', 'url' => 'https://own.example',
+					'icon' => '', 'iconUrl' => '/apps/thematiq/icon/icon-7',
+				],
+			],
+			actual: $state['external']['apps']
+		);
+	}//end testHiddenAppsAreLeftOutAndUploadedIconsAreLinked()
+
+	/**
+	 * Without a URL generator an uploaded icon has no address, and only hidden apps leave no section.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAUrlGeneratorAnUploadedIconHasNoAddress(): void {
+		$state = $this->state(
+			apps: [['id' => 'own', 'visible' => true, 'title' => 'Own', 'payoff' => '', 'url' => 'https://own.example', 'icon' => ['upload' => 'icon-7']]],
+			urls: null
+		);
+		$this->assertArrayNotHasKey(key: 'iconUrl', array: $state['external']['apps'][0]);
+
+		$hidden = $this->state(
+			apps: [['id' => 'h', 'visible' => false, 'title' => 'H', 'payoff' => '', 'url' => 'https://h.example', 'icon' => []]],
+			urls: null
+		);
+		$this->assertArrayNotHasKey(key: 'external', array: $hidden);
+	}//end testWithoutAUrlGeneratorAnUploadedIconHasNoAddress()
+}//end class

@@ -27,6 +27,7 @@ use OCA\Thematiq\Service\ConfigBundleTokenSources;
 use OCA\Thematiq\Service\CssDeclarationScanner;
 use OCA\Thematiq\Service\CssParserService;
 use OCA\Thematiq\Service\CustomOverridesService;
+use OCA\Thematiq\Service\CustomTokenSetLineage;
 use OCA\Thematiq\Service\CustomTokenSetsBundleSection;
 use OCA\Thematiq\Service\CustomTokenSetService;
 use OCA\Thematiq\Service\CustomTokenSetValidator;
@@ -598,7 +599,10 @@ class RestrictedSetWiringTest extends TestCase {
 					customSets: $this->createMock(originalClassName: CustomTokenSetService::class),
 					validator: $this->createMock(originalClassName: CustomTokenSetValidator::class),
 					cssParser: $this->createMock(originalClassName: CssParserService::class),
-					appManager: $this->createMock(originalClassName: IAppManager::class)
+					lineage: new CustomTokenSetLineage(
+						appManager: $this->createMock(originalClassName: IAppManager::class),
+						config: $this->createMock(originalClassName: IConfig::class)
+					)
 				),
 				extraSections: $this->createMock(originalClassName: BundleExtraSections::class)
 			),

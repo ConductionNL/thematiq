@@ -7,7 +7,7 @@
  * line on top and the name in the heading face. Only the kvk overrides carry it,
  * every colour a token, and the Zuiddrecht overrides are untouched by it.
  *
- * @spec openspec/changes/kvk-detail-header-card/specs/kvk-detail-header-card/spec.md
+ * @spec openspec/specs/kvk-detail-header-card/spec.md
  */
 
 import fs from 'node:fs'

@@ -3029,7 +3029,83 @@
 			"manage_label": {
 				"nl": "Apps beheren",
 				"en": "Manage apps"
-			}
+			},
+			"create_items": [
+				{
+					"own": true,
+					"path": "M12 5v14M5 12h14",
+					"stroke": 1.6
+				},
+				{
+					"href": "/apps/pipelinq/",
+					"app": "pipelinq",
+					"label": {
+						"nl": "Nieuwe lead",
+						"en": "New lead"
+					},
+					"path": "M4 4h16l-6 8v6l-4 2v-8z",
+					"stroke": 1.6
+				},
+				{
+					"href": "/apps/planninq/",
+					"app": "planninq",
+					"label": {
+						"nl": "Nieuwe klus",
+						"en": "New job"
+					},
+					"path": "M4 5h16v15H4zM8 3v4M16 3v4M4 10h16M8 14h3M13 14h3M8 17h3",
+					"stroke": 1.6
+				},
+				{
+					"href": "/apps/shillinq/",
+					"app": "shillinq",
+					"label": {
+						"nl": "Nieuwe factuur",
+						"en": "New invoice"
+					},
+					"path": "M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h4",
+					"stroke": 1.6
+				},
+				{
+					"href": "/apps/calendar/",
+					"app": "calendar",
+					"label": {
+						"nl": "Nieuwe afspraak",
+						"en": "New appointment"
+					},
+					"path": "M4 5h16v15H4zM8 3v4M16 3v4M4 10h16",
+					"stroke": 1.6
+				},
+				{
+					"href": "/apps/mail/",
+					"app": "mail",
+					"label": {
+						"nl": "Nieuwe e-mail",
+						"en": "New email"
+					},
+					"path": "M3 6h18v12H3zM3 7l9 6 9-6",
+					"stroke": 1.6
+				},
+				{
+					"kind": "document",
+					"label": {
+						"nl": "Nieuw document",
+						"en": "New document"
+					},
+					"path": "M6 3h8l5 5v13H6zM14 3v5h5M9 13h6M9 17h6",
+					"stroke": 1.6
+				},
+				{
+					"href": "/apps/contacts/",
+					"app": "contacts",
+					"label": {
+						"nl": "Nieuw contact",
+						"en": "New contact"
+					},
+					"path": "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20c0-3.3 3.6-5 8-5s8 1.7 8 5",
+					"stroke": 1.6
+				}
+			]
 		},
 		"note": "Conduction's own design for the fictitious installation company of the workspace-demo business setup (2 December 2026), drawn first on identity.conduction.nl/screens (set zuidwaard). Nothing is borrowed from a real company: the name, the mark (the sun under a roof), the palette and the sun line are invented for the demo. Source Sans 3 is bundled under the OFL."
 	}
