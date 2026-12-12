@@ -102,7 +102,6 @@ Each token in the editor MUST be shown as a labelled row with a color picker or 
 - AND the row MUST be visually marked as "customized" (e.g. a dot or badge)
 
 #### Scenario: Color tokens render a color picker
-@e2e exclude Colour picker is a native <input type="color"> element; its presence alongside the hex text field is verified by checking both inputs render in the token-shows-resolved-value test.
 - GIVEN a token value is a CSS color (hex, rgb, rgba, hsl, named)
 - WHEN the row renders
 - THEN a color picker input MUST be shown alongside a hex text field
@@ -117,7 +116,6 @@ Each token in the editor MUST be shown as a labelled row with a color picker or 
 Changes typed or picked in the editor MUST be immediately reflected in the current page's visual appearance without a page reload, before the admin saves.
 
 #### Scenario: Admin changes a color token
-@e2e exclude Live preview via inline style injection — requires modifying a token value and verifying live CSS update which alters visible state of shared env.
 - GIVEN the admin changes `--color-primary` to `#c00000` in the editor
 - WHEN the value is updated in the input
 - THEN the browser MUST apply `--color-primary: #c00000` to `:root` via inline style injection
