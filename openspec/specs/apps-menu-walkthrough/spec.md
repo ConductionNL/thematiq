@@ -41,7 +41,6 @@ TqMenuTourPin, TqMenuTourNew, TqMenuTourSettings.
 - AND the card MUST read "Step 1 of 6" on the first step
 
 #### Scenario: The copy is in Dutch for a Dutch person
-@e2e exclude a second account in Dutch adds nothing the l10n check cannot show; proven by tests/l10n/check-l10n-completeness.js (every step key has a Dutch string) and tests/vitest/menuWalkthrough.spec.js (the step texts go through t('thematiq'))
 - GIVEN a person whose language is Dutch
 - WHEN the tour shows the pin step
 - THEN its title MUST read "Zet een app vast in de bovenbalk"
