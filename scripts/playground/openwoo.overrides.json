@@ -19,6 +19,7 @@
 		"--nldesign-color-error": "#dc3545",
 		"--nldesign-color-error-hover": "#721c24",
 		"--nldesign-color-error-rgb": "220, 53, 69",
+		"--nldesign-color-error-text": "#dc3545",
 		"--nldesign-color-favorite": "#ffc107",
 		"--nldesign-color-focus": "rgba(17, 48, 78, 0.5)",
 		"--nldesign-color-focus-rgb": "17, 48, 78",
