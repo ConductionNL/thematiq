@@ -182,7 +182,13 @@ class AppMenuListState {
 				continue;
 			}
 
-			$entry = ['key' => AppMenuExternalApp::key(app: $app), 'label' => $app['title'], 'line' => $app['payoff'], 'url' => $app['url'], 'icon' => ''];
+			$entry = [
+				'key' => AppMenuExternalApp::key(app: $app),
+				'label' => AppMenuExternalApp::inLanguage(value: $app['title'], language: $l->getLanguageCode()),
+				'line' => AppMenuExternalApp::inLanguage(value: $app['payoff'], language: $l->getLanguageCode()),
+				'url' => $app['url'],
+				'icon' => '',
+			];
 			if (isset($app['icon']['library']) === true) {
 				$entry['icon'] = $icons[$app['icon']['library']];
 				$entry['stroke'] = in_array($app['icon']['library'], $stroke, true);
