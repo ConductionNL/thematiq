@@ -24,6 +24,7 @@ system reads `--nldesign-*` tokens, computed by `ContrastService` over
 | bodegraven-reeuwijk | 5.57:1 | 4.5:1 | 5.57:1 | 3.0:1 | pass |
 | borne | 13.16:1 | 4.5:1 | 13.16:1 | 3.0:1 | pass |
 | buren | 5.35:1 | 4.5:1 | 5.35:1 | 3.0:1 | pass |
+| commonground | 12.37:1 | 4.5:1 | 11.53:1 | 3.0:1 | pass |
 | conduction-new | 9.08:1 | 4.5:1 | 9.08:1 | 3.0:1 | pass |
 | cunningham | 7.80:1 | 4.5:1 | 6.02:1 | 3.0:1 | pass |
 | demodam | 4.60:1 | 4.5:1 | 4.56:1 | 3.0:1 | pass |
@@ -107,6 +108,7 @@ Pairs: step-current, step-checked, step-not-checked, case-title, case-subtitle, 
 | bodegraven-reeuwijk | 15 | 0 | 0 |  |
 | borne | 15 | 0 | 0 |  |
 | buren | 15 | 0 | 0 |  |
+| commonground | 15 | 0 | 0 |  |
 | conduction-new | 15 | 0 | 0 |  |
 | cunningham | 15 | 0 | 0 |  |
 | demodam | 15 | 0 | 0 |  |

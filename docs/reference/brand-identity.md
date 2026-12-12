@@ -68,6 +68,7 @@ Colors are sourced from each organization's official NL Design System token set.
 | Esdoornveen, mbo college (demo) | ![#5B2E91](https://via.placeholder.com/16/5B2E91/5B2E91.png) `#5B2E91` | `#F5F6F8` | `esdoornveen.svg`, `esdoornveen-dark.svg` |
 | Warmtepompacademie (demo) | ![#0B6E7A](https://via.placeholder.com/16/0B6E7A/0B6E7A.png) `#0B6E7A` | `#F5F6F8` | `warmtepompacademie.svg`, `warmtepompacademie-dark.svg` |
 | Zuidwaard Installatietechniek (demo) | ![#243B6B](https://via.placeholder.com/16/243B6B/243B6B.png) `#243B6B` | `#F5F6F8` | `zuidwaard.svg`, `zuidwaard-dark.svg` |
+| Common Ground | ![#143462](https://via.placeholder.com/16/143462/143462.png) `#143462` | `#F5F7FA` | `commonground.svg`, `commonground-dark.svg` |
 | Office EU | ![#1570EF](https://via.placeholder.com/16/1570EF/1570EF.png) `#1570EF` | `#F9F9F9` | `officeeu.svg`, `officeeu-dark.svg` |
 
 ## Logo Sources
@@ -91,7 +92,8 @@ Logos in `img/logos/` are sourced from the following locations:
 | `utrecht.svg` | [NL Design System themes](https://github.com/nl-design-system/themes) (optimized, 49KB) |
 | `vng.svg` | [vng.nl](https://www.vng.nl) |
 | `xxllnc.svg` | [NL Design System themes](https://github.com/nl-design-system/themes) (extracted from token data URI) |
-| `officeeu.svg`, `officeeu-dark.svg`, `officeeu-on-light.svg`, `officeeu-emblem.svg`, `officeeu-emblem-grey.svg` | office.eu's own files: [office-footer-logo.svg](https://office.eu/icons/office-footer-logo.svg) (the white wordmark with the yellow tag), [office-eu-logo.svg](https://office.eu/icons/office-eu-logo.svg) (the navy wordmark) and [office-eu-product.svg](https://office.eu/icons/office-eu-product.svg) (the tag mark); the grey mark is recoloured from it. Via ConductionNL/design-system `screens-src/officeeu/logos/`. Copyright EUfforic Europe B.V.; used with the partner's permission (see `css/tokens/officeeu.LICENSE.md`) |
+| `commonground.svg`, `commonground-dark.svg`, `commonground-on-light.svg`, `commonground-emblem.svg`, `commonground-emblem-grey.svg` | Vector redraws of the official Common Ground logo on [commonground.nl](https://www.commonground.nl), from ConductionNL/design-system `screens-src/commonground/logos/`. Copyright VNG; used for commonground.nu with VNG's brand permission (see `css/tokens/commonground.LICENSE.md`) |
+| Office EU | ![#1570EF](https://via.placeholder.com/16/1570EF/1570EF.png) `#1570EF` | `#F9F9F9` | `officeeu.svg`, `officeeu-dark.svg` |
 
 ## Notes
 

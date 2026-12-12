@@ -37,6 +37,7 @@ that lowers the allow-list count with nothing fixed, so it has to be written dow
 | bodegraven-reeuwijk | 55/87 | self-hosted | no (known) | pass |
 | borne | 51/87 | declared | no (known) | pass |
 | buren | 58/87 | self-hosted | no (known) | pass |
+| commonground | 0/87 | self-hosted | yes | pass |
 | conduction-new | 26/87 | self-hosted | yes | pass |
 | cunningham | n/a | declared | no (known) | pass |
 | demodam | 55/87 | self-hosted | no (known) | pass |

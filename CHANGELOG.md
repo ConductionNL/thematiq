@@ -38,6 +38,13 @@ list is in `docs/reference/token-set-licences.md`.
   Montserrat. A 264px navigation with a blue rail on the blue tint, office.eu's own logos and a
   generated dark variant that keeps the bar navy. Restricted: the brand is EUfforic Europe's.
   Montserrat (SIL OFL) is now self-hosted.
+- **Common Ground.** The `commonground` token set gives the DAWO workplaces on commonground.nu
+  the look of Common Ground, the programme of VNG: navy `#143462` for every action, the top bar and
+  the selected entry, yellow `#F6AD00` and cyan `#00A1E5` as fills only (the seam along the top of
+  the bar is half yellow, half cyan), links in `#006B99`, 6px corners and Nunito Sans. A 264px
+  navigation with a navy rail on the light blue, the Common Ground logos and a generated dark
+  variant that keeps the bar navy. Restricted: the brand is VNG's. Nunito Sans (SIL OFL) is now
+  self-hosted.
 - **Gemeente Baarn.** The `baarn` token set is Conduction's reading of baarn.nl for Gemeente
   Baarn's own use (the municipality publishes no NL Design System package): blue `#1A7ABF` for
   actions, links and light headings, the gold of the arms `#E0AD10` as the accent with ink on it,
