@@ -239,7 +239,7 @@ Nextcloud reads the image through the `{key}Mime` app value rather than through 
 - AND `"background"` MUST appear in the list of updated fields
 
 #### Scenario: The synced logo is the one Nextcloud serves
-@e2e exclude Covered by tests/e2e/spec-coverage/theming-sync.spec.ts (logo_url points at /apps/theming/image/logo) and PHPUnit SetLogoReachTest
+@e2e exclude the THEN is the bytes and mime type of GET /apps/theming/image/logo and a variable in a generated stylesheet, an HTTP contract with no page of its own (API checks belong in Newman); PHPUnit SetLogoReachTest
 - GIVEN a token set whose `theming.logo` names a file in the app's `img/logos/`
 - WHEN the theming sync is confirmed
 - THEN `GET /apps/theming/image/logo` MUST return that file's bytes and its mime type

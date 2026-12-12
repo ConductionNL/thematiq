@@ -169,7 +169,6 @@ MUST save at once through `POST /apps/thematiq/app-menu/defaults` with `{topBarT
 back. The change MUST be listed among the changes in this session.
 
 #### Scenario: Checkbox reflects enabled state
-@e2e exclude the checked state of one switch from a stored value; proven by tests/vitest/adminLayoutTopBarTitles.spec.js (the switch is checked from the administrator's topBarTitles)
 - GIVEN the administrator's `menu.topBarTitles` is true
 - WHEN the settings panel loads
 - THEN "Show titles in the top bar" MUST be checked
@@ -181,7 +180,6 @@ back. The change MUST be listed among the changes in this session.
 - THEN "Show titles in the top bar" MUST NOT be checked
 
 #### Scenario: Checkbox label text and accessibility
-@e2e exclude the label and role of one switch; proven by tests/vitest/adminLayoutTopBarTitles.spec.js (the switch is labelled and has its help text)
 - GIVEN the settings panel renders
 - THEN the switch MUST read "Show titles in the top bar" (localized via `$l->t()`) with `role="switch"`
 - AND its help text MUST be its description
