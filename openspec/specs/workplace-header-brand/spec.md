@@ -89,13 +89,11 @@ start hidden, as before this change, and MUST NOT show two brands. The rules MUS
 literal.
 
 #### Scenario: Files before the script runs
-@e2e exclude Static file check: tests/vitest/headerWorkplace.spec.js reads the rules; the first paint is shorter than an e2e step can hold
 - GIVEN a Files page with the workplace header before `js/header-brand.js` ran
 - WHEN the bar renders
 - THEN it MUST show the logo and "Files" in bold before the apps grid
 
 #### Scenario: dossiq keeps one brand
-@e2e exclude Static file check: tests/vitest/headerWorkplace.spec.js reads the step-back conditions; compdiff dossiq/DqCases
 - GIVEN a dossiq page whose bar holds `.cn-brand-bar-host`
 - WHEN the bar renders
 - THEN Nextcloud's logo and current-app name MUST stay hidden
@@ -131,7 +129,6 @@ The option MUST travel in the configuration bundle as `config.layoutOptions.work
 - THEN no `header-bar-logo-*` sheet MUST load
 
 #### Scenario: The wordmark sheet draws the theming header logo
-@e2e exclude Static file check: tests/vitest/layoutOptions.spec.js reads the sheet
 - GIVEN `css/header-bar-logo-wordmark.css`
 - WHEN it is read
 - THEN it MUST hide `.thematiq-brand__emblem` and `.cn-brand-bar__emblem`

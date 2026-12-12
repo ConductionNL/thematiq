@@ -208,8 +208,6 @@ toggle) MUST be recorded via the existing theming audit trail before the respons
 
 #### Scenario: Successful save is audit logged
 
-@e2e exclude covered by CustomCssControllerAuditTest::testSuccessfulWriteIsAudited
-
 - GIVEN an admin submits CSS that passes validation
 - WHEN the write succeeds
 - THEN a new audit entry MUST be appended recording the action, the acting user, and enough
@@ -275,8 +273,6 @@ table. The CSS file is the sole content-persistence mechanism; the flag is store
 `IConfig` appconfig store, consistent with every other nldesign toggle.
 
 #### Scenario: Enabled flag stored via appconfig, not a database table
-
-@e2e exclude covered by CustomCssServiceTest::testEnabledFlagLivesInAppConfig
 
 - GIVEN an admin enables the feature
 - WHEN the setting is persisted

@@ -13,7 +13,6 @@ for containers. `token-sets.json` MUST name the set `Gemeente Zuiddrecht` on the
 system with primary colour #3669A5, background colour #F5F6F8, a logo and a dark logo.
 
 #### Scenario: The vocabulary audit passes
-@e2e exclude Static file check: PHPUnit tests/Unit/TokenSetVocabularyTest.php and `npm run audit:token-sets:check` audit every shipped set
 - GIVEN the shipped token sets
 - WHEN the vocabulary audit runs
 - THEN `zuiddrecht` MUST be complete: no missing required token, no name nothing reads, and a primary colour equal to the manifest's
@@ -46,7 +45,6 @@ the cards on it. `css/token-overrides/zuiddrecht.css` MUST set both for the two 
 MUST leave the light scheme alone.
 
 #### Scenario: The dark page is dark
-@e2e exclude Static file check: tests/vitest/zuiddrechtTokenSet.spec.js reads the overrides file
 - GIVEN the set's overrides file
 - WHEN its rules are read
 - THEN every rule MUST sit in a dark scope, and MUST set the page background, its text colour and the content surface
@@ -56,7 +54,6 @@ Fira Sans MUST be served in the weights 400, 500, 600 and 700, normal and italic
 own files, with the SIL Open Font License beside them.
 
 #### Scenario: A weight the design uses is served
-@e2e exclude Static file check: tests/vitest/fontLicences.spec.js and tests/vitest/zuiddrechtTokenSet.spec.js read the stylesheets and the files
 - GIVEN `css/systems/nldesign/fonts.css`
 - WHEN its `@font-face` rules are read
 - THEN each of the four weights MUST have a rule whose file exists
@@ -67,7 +64,6 @@ The NL Design stylesheet draws a set's logo on the login card in a 40 by 32 pixe
 MUST NOT change the box for any other set.
 
 #### Scenario: The login logo is 200 pixels wide
-@e2e exclude Static file check: tests/vitest/zuiddrechtTokenSet.spec.js reads the override rule and the rule it follows
 - GIVEN the set's overrides file
 - WHEN the login logo rule is read
 - THEN it MUST use the selectors of the NL Design login logo rule and set a width of 200px
@@ -79,7 +75,6 @@ draws them. It MUST NOT change Nextcloud's body text size (15 px) or its small t
 meta text MUST stay in the muted colour #5E6168.
 
 #### Scenario: The sizes of DqTokens
-@e2e exclude Static file check: a vitest reads css/tokens/zuiddrecht.css
 - GIVEN the shipped `zuiddrecht` set
 - WHEN its declarations are read
 - THEN the page title MUST be 28px and the card title 17px
@@ -99,13 +94,11 @@ ring where the app already leaves it out. The colour MUST be a token of the set,
 layout sheet.
 
 #### Scenario: Tabbing to a button
-@e2e exclude Static file check plus a live look: a vitest reads the set and the ring rule; the contrast is computed in the test
 - GIVEN the Zuiddrecht set and the light workplace
 - WHEN a person tabs to a primary button on the dashboard
 - THEN a 2px ring in #3669A5 MUST show around it
 
 #### Scenario: Another set keeps its ring
-@e2e exclude Static file check: the ring rule reads a Zuiddrecht token with Nextcloud's own as fallback
 - GIVEN the `rijkshuisstijl` set
 - WHEN a person tabs to a button
 - THEN the ring MUST be the one that set shows today

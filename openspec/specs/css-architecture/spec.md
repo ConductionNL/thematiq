@@ -717,7 +717,6 @@ Fira's own middle dot under that code point (SIL OFL 1.1, as Fira). `scripts/bui
 generate these faces, and its check mode MUST report no drift.
 
 #### Scenario: Deck's card panel
-@e2e exclude Static file check: vitest tests/vitest/separatorGlyph.spec.js reads the font stylesheets and the font file
 - GIVEN Deck's card panel writes "Modified: 2 days ago ⸱ Created: 5 days ago"
 - WHEN it renders in Fira Sans regular or bold
 - THEN the separator MUST draw as a dot, not as an empty box
@@ -728,7 +727,6 @@ of the high-contrast system MUST leave it out wherever they leave out the other 
 link colour in any state and no underline.
 
 #### Scenario: A blue tile on LpToday
-@e2e exclude Static file check: vitest tests/vitest/anchorButtonText.spec.js (app tile) and highContrastDark.spec.js
 - GIVEN a filled app tile on launchpad's today page under the Zuiddrecht set
 - WHEN it renders, at rest and on hover
 - THEN its label MUST keep the tile's own text colour and MUST NOT be underlined
@@ -739,7 +737,6 @@ and without a presentation role. The table part of the selector MUST sit in `:wh
 keeps about the specificity it had.
 
 #### Scenario: Calendar's week grid
-@e2e exclude Static file check: vitest tests/vitest/tableRowHover.spec.js; counted live on :8076 (Files 60 cells, dossiq 35, Calendar 0 of 115)
 - GIVEN Calendar's week view, a table whose one row holds the whole week
 - WHEN the pointer rests on the grid
 - THEN no cell MUST be greyed by the row hover

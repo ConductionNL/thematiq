@@ -280,20 +280,17 @@ larger than 256 KB (refused before it is sent), MUST show the reason under the c
 import does, without a dialog.
 
 #### Scenario: The panel shows what an upload would change
-@e2e exclude uploading a bundle to the shared instance would apply it there; proven by tests/vitest/admin-bundle-preview.spec.js and tests/Unit/Service/ConfigBundleServiceTest.php::testADryRunListsWhatTheBundleWouldChangeAndWritesNothing
 - GIVEN an instance on `Nextcloud (Base)` and a bundle with `Gemeente Zuiddrecht`, four layout choices that differ and three more token overrides
 - WHEN the administrator uploads it
 - THEN a dialog MUST list "Token set: Nextcloud (Base) → Gemeente Zuiddrecht", "Layout: 4 options change" and "Token overrides: 3 added"
 - AND nothing MUST have been written or logged yet
 
 #### Scenario: Cancel applies nothing
-@e2e exclude uploading a bundle to the shared instance would apply it there; proven by tests/vitest/admin-bundle-preview.spec.js
 - GIVEN the preview dialog of an uploaded bundle
 - WHEN the administrator chooses Cancel
 - THEN the dialog MUST close and no import request MUST be sent
 
 #### Scenario: Apply imports the previewed file once
-@e2e exclude uploading a bundle to the shared instance would apply it there; proven by tests/vitest/admin-bundle-preview.spec.js
 - GIVEN the preview dialog of an uploaded bundle
 - WHEN the administrator chooses Apply
 - THEN the panel MUST post the previewed contents once without `dryRun`, show the success line and reload
@@ -313,7 +310,6 @@ import does, without a dialog.
 - AND a bundle with one new override that has its own dark value MUST preview as one added token override
 
 #### Scenario: A bundle that changes nothing says so
-@e2e exclude uploading a bundle to the shared instance would apply it there; proven by tests/vitest/admin-bundle-preview.spec.js and tests/Unit/Service/ConfigBundleServiceTest.php::testADryRunOfThisServersOwnExportListsNoChanges
 - GIVEN the bundle this server exported, unchanged
 - WHEN the administrator uploads it
 - THEN the dialog MUST say that nothing would change and offer only Close
