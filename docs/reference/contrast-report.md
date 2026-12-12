@@ -76,7 +76,7 @@ system reads `--nldesign-*` tokens, computed by `ContrastService` over
 | vaartveld | 6.63:1 | 4.5:1 | 6.13:1 | 3.0:1 | pass |
 | venray | 4.94:1 | 4.5:1 | 4.94:1 | 3.0:1 | pass |
 | vidar | 7.88:1 | 4.5:1 | 7.88:1 | 3.0:1 | pass |
-| vng | 11.98:1 | 4.5:1 | 11.98:1 | 3.0:1 | pass |
+| vng | 9.62:1 | 4.5:1 | 9.62:1 | 3.0:1 | pass |
 | voorne-aan-zee | 6.97:1 | 4.5:1 | 6.97:1 | 3.0:1 | pass |
 | vught | 4.62:1 | 4.5:1 | 4.55:1 | 3.0:1 | pass |
 | warmtepompacademie | 5.96:1 | 4.5:1 | 5.51:1 | 3.0:1 | pass |

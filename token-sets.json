@@ -745,7 +745,7 @@
 		"name": "VNG Vereniging Nederlandse Gemeenten",
 		"description": "Design tokens for VNG (Vereniging Nederlandse Gemeenten), the association of Dutch municipalities",
 		"theming": {
-			"primary_color": "#003865",
+			"primary_color": "#004488",
 			"background_color": "#0277BD",
 			"logo": "img/logos/vng.svg",
 			"logo_dark": "img/logos/vng-dark.svg"
@@ -760,7 +760,7 @@
 		},
 		"licence": {
 			"id": "LicenseRef-vng-house-style",
-			"package": "tilburg-woo-ui _tokens-vng.scss (no published package)",
+			"package": "colour values from vng.nl live CSS (12 Dec 2026); component tokens from tilburg-woo-ui _tokens-vng.scss (no published package)",
 			"version": "",
 			"holder": "Vereniging Nederlandse Gemeenten",
 			"restricted": true
