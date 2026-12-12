@@ -380,7 +380,7 @@ export type GroupTokenSet = { group: string; tokenSet: string }
 export type TokenSetOffer = { previousMapping: GroupTokenSet[]; groups: string[] }
 
 /** Replace the whole per-group theming mapping (POST /settings/group-theming). */
-async function setGroupMapping(
+export async function setGroupMapping(
 	page: Page,
 	token: string,
 	mapping: GroupTokenSet[],
