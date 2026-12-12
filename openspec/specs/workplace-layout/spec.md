@@ -627,12 +627,18 @@ token.
 
 Thematiq SHALL show, in the unified search field of a page of an app, the theme's text for that app, else the app's own
 `search_placeholder`, else the theme's default, each translated through the owning catalogue; and SHALL leave
-Nextcloud's words when none is set or a failure occurs.
+Nextcloud's words when none is set or a failure occurs. A theme entry MAY be a map of language code to words, of which
+the person's language is shown as written, else its base language, else the map's first entry.
 
 #### Scenario: DqHeader
 
 - **WHEN** dossiq declares `search_placeholder` "Search cases, documents or contacts" and a Dutch user opens a dossiq page
 - **THEN** the search field reads "Zoek zaken, documenten of contacten"
+
+#### Scenario: A theme entry per language
+
+- **WHEN** `search_placeholders` holds `{"launchpad": {"nl": "Zoek op het intranet", "en": "Search the intranet"}}`
+- **THEN** an English user reads "Search the intranet" on a launchpad page and a Dutch user "Zoek op het intranet"
 
 #### Scenario: The theme overrides an app
 
