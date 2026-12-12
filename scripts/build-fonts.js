@@ -636,6 +636,44 @@ const FAMILIES = [
 			},
 		],
 	},
+	{
+		family: 'Nunito Sans',
+		spdx: 'OFL-1.1',
+		copyright:
+			'2016 The Nunito Sans Project Authors (https://github.com/Fonthausen/NunitoSans)',
+		upstream: '@fontsource/nunito-sans 5.3.1',
+		note: 'The open stand-in for Rijksoverheid Sans in the commonground set; 800 is the display line of the boards.',
+		faces: [
+			{
+				weight: 400,
+				style: 'normal',
+				local: 'Nunito Sans',
+				file: 'nunito-sans-latin-400-normal',
+				formats: ['woff2'],
+			},
+			{
+				weight: 600,
+				style: 'normal',
+				local: 'Nunito Sans SemiBold',
+				file: 'nunito-sans-latin-600-normal',
+				formats: ['woff2'],
+			},
+			{
+				weight: 700,
+				style: 'normal',
+				local: 'Nunito Sans Bold',
+				file: 'nunito-sans-latin-700-normal',
+				formats: ['woff2'],
+			},
+			{
+				weight: 800,
+				style: 'normal',
+				local: 'Nunito Sans ExtraBold',
+				file: 'nunito-sans-latin-800-normal',
+				formats: ['woff2'],
+			},
+		],
+	},
 ]
 
 /**

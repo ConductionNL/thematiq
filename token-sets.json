@@ -3108,5 +3108,66 @@
 			]
 		},
 		"note": "Conduction's own design for the fictitious installation company of the workspace-demo business setup (2 December 2026), drawn first on identity.conduction.nl/screens (set zuidwaard). Nothing is borrowed from a real company: the name, the mark (the sun under a roof), the palette and the sun line are invented for the demo. Source Sans 3 is bundled under the OFL."
+	},
+	{
+		"id": "commonground",
+		"name": "Common Ground",
+		"description": "The look of Common Ground, the programme of the Vereniging van Nederlandse Gemeenten (VNG), for the DAWO workplaces Conduction offers on commonground.nu: navy #143462 for every action, the bar and the selected entry, yellow #F6AD00 and cyan #00A1E5 as fills only (the seam along the top of the bar, yellow always with navy on it), links in the cyan as text #006B99, ink #262D30, 6px corners, Nunito Sans. Restricted: the brand is VNG's.",
+		"design_system": "nldesign",
+		"theming": {
+			"primary_color": "#143462",
+			"background_color": "#F5F7FA",
+			"logo": "img/logos/commonground.svg",
+			"logo_dark": "img/logos/commonground-dark.svg",
+			"favicon": "img/logos/commonground-emblem.svg"
+		},
+		"layout": {
+			"brand_stripe": true,
+			"brand_stripe_edge": "top",
+			"navigation_width": 264,
+			"navigation_active_style": "rail"
+		},
+		"login": {
+			"title": {
+				"nl": "Welkom terug",
+				"en": "Welcome back"
+			},
+			"subtitle": {
+				"nl": "Log in met het account van je organisatie. Je komt dan in je eigen DAWO-werkplek, met je bestanden, mail, agenda en zaken.",
+				"en": "Sign in with your organisation's account. You then land in your own DAWO workplace, with your files, mail, calendar and cases."
+			},
+			"sso_label": {
+				"nl": "Inloggen met je organisatieaccount",
+				"en": "Sign in with your organisation account"
+			},
+			"username_label": {
+				"nl": "Gebruikersnaam of e-mailadres",
+				"en": "Username or email address"
+			},
+			"submit_label": {
+				"nl": "Inloggen",
+				"en": "Sign in"
+			},
+			"reset_label": {
+				"nl": "Wachtwoord vergeten?",
+				"en": "Forgot your password?"
+			},
+			"divider": {
+				"nl": "of met een wachtwoord",
+				"en": "or with a password"
+			},
+			"footer": {
+				"nl": "DAWO draait op Nextcloud · powered by Conduction",
+				"en": "DAWO runs on Nextcloud · powered by Conduction"
+			}
+		},
+		"note": "Conduction's set for commonground.nu tenants, from ConductionNL/design-system screens-src/commonground/ (12 December 2026), every value read from commonground.nl. The cyan as text #006B99, the muted #5A6469, the field edge #6F787D and the ground #F5F7FA are derived there for WCAG AA; everything else is the site's. The logos are vector redraws of the official Common Ground logo. Ruben van der Linde confirmed on 12 December 2026 that VNG's full brand, logo included, may be used for commonground.nu. Nunito Sans (SIL OFL 1.1) is bundled in place of Rijksoverheid Sans, which commonground.nl serves and which is licensed to the Rijksoverheid.",
+		"licence": {
+			"id": "LicenseRef-commonground-house-style",
+			"package": "commonground.nl (no published package)",
+			"version": "",
+			"holder": "Vereniging van Nederlandse Gemeenten",
+			"restricted": true
+		}
 	}
 ]
