@@ -1132,13 +1132,11 @@ label MUST be the button's accessible name (no `aria-label`). Without the proper
 unlabelled button with the `Quick add` label.
 
 #### Scenario: Unlabelled by default
-@e2e exclude Unit-tested in tests/vitest/headerCreate.spec.js (jsdom)
 - GIVEN no set property
 - WHEN the bar is drawn
 - THEN the button MUST have `aria-label` "Quick add" and no `.thematiq-quick-add__label`
 
 #### Scenario: The open app's own words
-@e2e exclude Unit-tested in tests/vitest/headerCreate.spec.js (jsdom)
 - GIVEN `--thematiq-quick-add-labelled: 1` and an app navigation create button reading "Nieuwe zaak"
 - WHEN the bar is drawn
 - THEN the button MUST read "Nieuwe zaak" and carry no `aria-label`

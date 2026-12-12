@@ -156,7 +156,6 @@ are Nextcloud component metrics and information architecture, not design-system 
 
 #### Scenario: Controls carry La Suite radii
 
-@e2e exclude partly asserted by tests/e2e/spec-coverage/lasuite-parity.spec.ts ('primary button' row: brand fill, brand-050 text, 4px radius) and lasuite-radius-scale.spec.ts; the hover step is static CSS in css/systems/lasuite/element-overrides.css, verified by the live side-by-side capture of task 5.3 (2026-07-30)
 
 - GIVEN the lasuite system is active
 - WHEN a primary button renders
@@ -171,7 +170,6 @@ are Nextcloud component metrics and information architecture, not design-system 
 
 #### Scenario: Header sits flush against content with no visible chrome
 
-@e2e exclude partly asserted by tests/e2e/spec-coverage/lasuite-parity.spec.ts ('header bar' row: white surface, 1px solid bottom border); the 0px gap, 18px padding and no position override are static CSS in css/systems/lasuite/element-overrides.css, verified by the live side-by-side capture of task 5.3 (2026-07-30)
 
 - GIVEN the lasuite system is active
 - WHEN `#header` and `#content-vue` render
@@ -194,7 +192,6 @@ are Nextcloud component metrics and information architecture, not design-system 
 
 #### Scenario: Shell and sidebar render full-bleed
 
-@e2e exclude partly asserted by tests/e2e/spec-coverage/lasuite-parity.spec.ts ('app navigation sidebar' row: white surface, radius 0); the shadow and the shell margins are static CSS in css/systems/lasuite/element-overrides.css, verified by the live side-by-side capture of task 5.3 (2026-07-30)
 
 - GIVEN the lasuite system is active
 - WHEN `#content-vue` and the sidebar render

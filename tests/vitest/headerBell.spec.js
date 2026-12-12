@@ -37,7 +37,7 @@ function answer(count, ok = true) {
 	return vi.fn(() =>
 		Promise.resolve({
 			ok,
-			json: () => Promise.resolve({ ocs: { data: Array.from({ length: count }, (_, i) => ({ id: i })) } }),
+			json: () => Promise.resolve({ count }),
 		}),
 	)
 }
@@ -71,7 +71,7 @@ describe('the number on the bell', () => {
 		await loadScript()
 		expect(window.fetch).toHaveBeenCalledTimes(1)
 		const [url, init] = window.fetch.mock.calls[0]
-		expect(url).toBe('/nc/ocs/v2.php/apps/notifications/api/v2/notifications?format=json')
+		expect(url).toBe('/nc/index.php/apps/thematiq/api/bell-count')
 		expect(init.headers['OCS-APIREQUEST']).toBe('true')
 		expect(init.headers.requesttoken).toBe('token')
 		expect(trigger().getAttribute('data-thematiq-bell-count')).toBe('3')

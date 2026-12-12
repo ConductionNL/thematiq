@@ -491,7 +491,7 @@
 	width: 34px;
 	height: 22px;
 	border-radius: var(--border-radius-element, 8px);
-	color: #fff;
+	color: var(--color-primary-element-text);
 	font-size: 10px;
 	font-weight: 700;
 	line-height: 22px;
