@@ -31,6 +31,14 @@ list is in `docs/reference/token-set-licences.md`.
   with a 1px line, the logo with its wordmark, the search as a button and a quiet app grid button.
 - **The login card speaks one language.** "Password", "Remember me" and "Log in with a device" now
   follow the language of the rest of the card, for every set with the light workplace.
+- **Proxy Services.** The `proxyservices` token set gives the environments of Proxy Services
+  (proxy.nl, Managed Nextcloud) and the client portal Mijn Proxy the look of proxy.nl: Proxy black
+  `#1e1e1e` for every action, the orange `#fa3200` as the signal with black `#000000` on it (the
+  count badge, the flame line under the white bar, the primary button of the component library),
+  the orange as text `#b82500`, square corners and Poppins. The light workplace with a 264px
+  navigation and a black rail on the grey, the traced Proxy logos and a generated dark variant
+  that keeps the orange. Restricted: the brand is Proxy Services'. Poppins (SIL OFL) is now
+  self-hosted.
 - **Office EU.** The `officeeu` token set gives the environments of Office EU, the European office
   suite of EUfforic Europe B.V., the look of office.eu: blue `#1570EF` for every action, a navy
   `#020434` bar and headings, the yellow EU tag `#FFE600` with navy on it for the count badge and

@@ -712,6 +712,37 @@ const FAMILIES = [
 			},
 		],
 	},
+	{
+		family: 'Poppins',
+		spdx: 'OFL-1.1',
+		copyright:
+			'2020 The Poppins Project Authors (https://github.com/itfoundry/Poppins)',
+		upstream: '@fontsource/poppins 5.3.1',
+		note: 'The typeface proxy.nl serves itself, for the proxyservices set; 600 is its weight for headings and buttons.',
+		faces: [
+			{
+				weight: 400,
+				style: 'normal',
+				local: 'Poppins',
+				file: 'poppins-latin-400-normal',
+				formats: ['woff2'],
+			},
+			{
+				weight: 500,
+				style: 'normal',
+				local: 'Poppins Medium',
+				file: 'poppins-latin-500-normal',
+				formats: ['woff2'],
+			},
+			{
+				weight: 600,
+				style: 'normal',
+				local: 'Poppins SemiBold',
+				file: 'poppins-latin-600-normal',
+				formats: ['woff2'],
+			},
+		],
+	},
 ]
 
 /**

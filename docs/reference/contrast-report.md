@@ -64,6 +64,7 @@ system reads `--nldesign-*` tokens, computed by `ContrastService` over
 | opencatalogi | 5.05:1 | 4.5:1 | 5.05:1 | 3.0:1 | pass |
 | openwoo | 4.64:1 | 4.5:1 | 4.64:1 | 3.0:1 | pass |
 | provincie-zuid-holland | 5.82:1 | 4.5:1 | 5.82:1 | 3.0:1 | pass |
+| proxyservices | 16.67:1 | 4.5:1 | 15.29:1 | 3.0:1 | pass |
 | purmerend | 4.60:1 | 4.5:1 | 4.60:1 | 3.0:1 | pass |
 | riddeliemers | 10.20:1 | 4.5:1 | 10.20:1 | 3.0:1 | pass |
 | ridderkerk | 4.53:1 | 4.5:1 | 4.53:1 | 3.0:1 | pass |
@@ -148,6 +149,7 @@ Pairs: step-current, step-checked, step-not-checked, case-title, case-subtitle, 
 | opencatalogi | 15 | 0 | 0 |  |
 | openwoo | 15 | 0 | 0 |  |
 | provincie-zuid-holland | 15 | 0 | 0 |  |
+| proxyservices | 15 | 0 | 0 |  |
 | purmerend | 15 | 0 | 0 |  |
 | riddeliemers | 15 | 0 | 0 |  |
 | ridderkerk | 15 | 0 | 0 |  |

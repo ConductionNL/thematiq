@@ -70,6 +70,7 @@ Colors are sourced from each organization's official NL Design System token set.
 | Zuidwaard Installatietechniek (demo) | ![#243B6B](https://via.placeholder.com/16/243B6B/243B6B.png) `#243B6B` | `#F5F6F8` | `zuidwaard.svg`, `zuidwaard-dark.svg` |
 | Common Ground | ![#143462](https://via.placeholder.com/16/143462/143462.png) `#143462` | `#F5F7FA` | `commonground.svg`, `commonground-dark.svg` |
 | Office EU | ![#1570EF](https://via.placeholder.com/16/1570EF/1570EF.png) `#1570EF` | `#F9F9F9` | `officeeu.svg`, `officeeu-dark.svg` |
+| Proxy Services | ![#1e1e1e](https://via.placeholder.com/16/1e1e1e/1e1e1e.png) `#1e1e1e` | `#f5f5f5` | `proxyservices.svg`, `proxyservices-dark.svg` |
 
 ## Logo Sources
 
@@ -93,7 +94,8 @@ Logos in `img/logos/` are sourced from the following locations:
 | `vng.svg` | [vng.nl](https://www.vng.nl) |
 | `xxllnc.svg` | [NL Design System themes](https://github.com/nl-design-system/themes) (extracted from token data URI) |
 | `commonground.svg`, `commonground-dark.svg`, `commonground-on-light.svg`, `commonground-emblem.svg`, `commonground-emblem-grey.svg` | Vector redraws of the official Common Ground logo on [commonground.nl](https://www.commonground.nl), from ConductionNL/design-system `screens-src/commonground/logos/`. Copyright VNG; used for commonground.nu with VNG's brand permission (see `css/tokens/commonground.LICENSE.md`) |
-| Office EU | ![#1570EF](https://via.placeholder.com/16/1570EF/1570EF.png) `#1570EF` | `#F9F9F9` | `officeeu.svg`, `officeeu-dark.svg` |
+| `officeeu.svg`, `officeeu-dark.svg`, `officeeu-on-light.svg`, `officeeu-emblem.svg`, `officeeu-emblem-grey.svg` | office.eu's own files: [office-footer-logo.svg](https://office.eu/icons/office-footer-logo.svg) (the white wordmark with the yellow tag), [office-eu-logo.svg](https://office.eu/icons/office-eu-logo.svg) (the navy wordmark) and [office-eu-product.svg](https://office.eu/icons/office-eu-product.svg) (the tag mark); the grey mark is recoloured from it. Via ConductionNL/design-system `screens-src/officeeu/logos/`. Copyright EUfforic Europe B.V.; used with the partner's permission (see `css/tokens/officeeu.LICENSE.md`) |
+| `proxyservices.svg`, `proxyservices-dark.svg`, `proxyservices-emblem.svg`, `proxyservices-emblem-grey.svg` | Vector traces of [Proxy_Logo_RGB.png](https://www.proxy.nl/assets/img/Proxy_Logo_RGB.png), the only logo file proxy.nl serves, from ConductionNL/design-system `screens-src/proxyservices/logos/`. Copyright Proxy Services B.V.; used with Proxy's permission (see `css/tokens/proxyservices.LICENSE.md`) |
 
 ## Notes
 

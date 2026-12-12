@@ -855,3 +855,40 @@
 	font-style: normal;
 	font-display: swap;
 }
+
+/*
+ * Poppins — OFL-1.1.
+ * Copyright 2020 The Poppins Project Authors (https://github.com/itfoundry/Poppins).
+ * From @fontsource/poppins 5.3.1, latin subset.
+ * The typeface proxy.nl serves itself, for the proxyservices set; 600 is its weight for headings and buttons.
+ */
+
+@font-face {
+	font-family: 'Poppins';
+	src:
+		local('Poppins'),
+		url('fonts/poppins-latin-400-normal.woff2') format('woff2');
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Poppins';
+	src:
+		local('Poppins Medium'),
+		url('fonts/poppins-latin-500-normal.woff2') format('woff2');
+	font-weight: 500;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Poppins';
+	src:
+		local('Poppins SemiBold'),
+		url('fonts/poppins-latin-600-normal.woff2') format('woff2');
+	font-weight: 600;
+	font-style: normal;
+	font-display: swap;
+}

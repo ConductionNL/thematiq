@@ -50,6 +50,7 @@ The tokens of every shipped token set: the value, the dark-mode value, whether i
 - [OpenCatalogi](./opencatalogi.md) `opencatalogi`
 - [OpenWOO](./openwoo.md) `openwoo`
 - [Provincie Zuid-Holland](./provincie-zuid-holland.md) `provincie-zuid-holland`
+- [Proxy Services](./proxyservices.md) `proxyservices`
 - [NL Design System Purmerend Thema](./purmerend.md) `purmerend`
 - [Riddeliemers](./riddeliemers.md) `riddeliemers`
 - [Ridderkerk](./ridderkerk.md) `ridderkerk`

@@ -32,7 +32,7 @@ class ShippedSetLicencesTest extends TestCase {
 		'amsterdam', 'baarn', 'bodegraven-reeuwijk', 'borne', 'buren', 'commonground', 'demodam', 'dinkelland', 'drechterland', 'duiven', 'duo',
 		'enkhuizen', 'enschede', 'epe', 'groningen', 'haarlem', 'haarlemmermeer', 'hoeksche-waard', 'hoorn', 'horstaandemaas', 'kvk',
 		'leiden', 'leidschendam-voorburg', 'losser', 'nijmegen', 'noaberkracht', 'noordoostpolder', 'noordwijk', 'nora', 'officeeu', 'openwoo',
-		'provincie-zuid-holland', 'purmerend', 'riddeliemers', 'ridderkerk', 'rijkshuisstijl', 'rotterdam', 'sittard-geleen', 'stedebroec',
+		'provincie-zuid-holland', 'proxyservices', 'purmerend', 'riddeliemers', 'ridderkerk', 'rijkshuisstijl', 'rotterdam', 'sittard-geleen', 'stedebroec',
 		'tilburg', 'tubbergen', 'utrecht', 'venray', 'vidar', 'vng', 'voorne-aan-zee', 'vught', 'westervoort', 'xxllnc', 'zaanstad', 'zevenaar', 'zwolle',
 	];
 

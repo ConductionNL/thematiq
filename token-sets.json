@@ -3230,5 +3230,67 @@
 			"holder": "EUfforic Europe B.V.",
 			"restricted": true
 		}
+	},
+	{
+		"id": "proxyservices",
+		"name": "Proxy Services",
+		"description": "The house style of Proxy Services B.V. (proxy.nl, Rotterdam), Nextcloud partner and the company behind Managed Nextcloud on the Proxy Platform, for the Conduction and Proxy environments and the client portal Mijn Proxy: Proxy black #1e1e1e for every action, Proxy orange #fa3200 as the signal with black #000000 on it (the count badge, the flame line under the white bar, the component library's primary button), the orange as text #b82500, the proxy.nl greys, square corners, Poppins. Restricted: the brand is Proxy Services'.",
+		"design_system": "nldesign",
+		"theming": {
+			"primary_color": "#1e1e1e",
+			"background_color": "#f5f5f5",
+			"logo": "img/logos/proxyservices.svg",
+			"logo_dark": "img/logos/proxyservices-dark.svg",
+			"favicon": "img/logos/proxyservices-emblem.svg"
+		},
+		"layout": {
+			"workplace_layout": "light",
+			"header_style": "workplace",
+			"brand_stripe": true,
+			"navigation_width": 264,
+			"navigation_active_style": "rail"
+		},
+		"login": {
+			"title": {
+				"nl": "Inloggen op de werkplek",
+				"en": "Sign in to the workplace"
+			},
+			"subtitle": {
+				"nl": "Log in met je Proxy-account. Je komt dan direct op je startpagina, met de omgevingen van vandaag.",
+				"en": "Sign in with your Proxy account. You then land on your start page, with today's environments."
+			},
+			"sso_label": {
+				"nl": "Inloggen met je Proxy-account",
+				"en": "Sign in with your Proxy account"
+			},
+			"username_label": {
+				"nl": "Gebruikersnaam of e-mail",
+				"en": "Username or email"
+			},
+			"submit_label": {
+				"nl": "Inloggen",
+				"en": "Sign in"
+			},
+			"reset_label": {
+				"nl": "Wachtwoord vergeten?",
+				"en": "Forgot your password?"
+			},
+			"divider": {
+				"nl": "of",
+				"en": "or"
+			},
+			"footer": {
+				"nl": "Proxy · werkplek op Nextcloud",
+				"en": "Proxy · workplace on Nextcloud"
+			}
+		},
+		"note": "Conduction's set for Proxy Services, from ConductionNL/design-system screens-src/proxyservices/ (12 December 2026), every value read from proxy.nl's live CSS (styles.css, home-v2.css, fonts.css). The orange as text #b82500, the ink #232323, the ground #f5f5f5, the field edge #6f7a84 and the status tones are derived there for WCAG AA; everything else is the site's. proxy.nl serves its logo only as a PNG; the logos are the vector traces of the design-system set. Ruben van der Linde confirmed on 12 December 2026 that Proxy's full brand, logo included, may be used for the Conduction and Proxy environments and the client portal. Poppins, the typeface proxy.nl serves itself, is bundled under the OFL.",
+		"licence": {
+			"id": "LicenseRef-proxyservices-house-style",
+			"package": "proxy.nl (no published package)",
+			"version": "",
+			"holder": "Proxy Services B.V.",
+			"restricted": true
+		}
 	}
 ]
