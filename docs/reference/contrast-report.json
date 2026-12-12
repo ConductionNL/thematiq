@@ -46,6 +46,13 @@
             "textThreshold": 4.5,
             "uiThreshold": 3.0
         },
+        "commonground": {
+            "verdict": "pass",
+            "textRatio": 12.37,
+            "uiRatio": 11.53,
+            "textThreshold": 4.5,
+            "uiThreshold": 3.0
+        },
         "conduction-new": {
             "verdict": "pass",
             "textRatio": 9.08,

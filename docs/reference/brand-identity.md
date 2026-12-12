@@ -68,7 +68,7 @@ Colors are sourced from each organization's official NL Design System token set.
 | Esdoornveen, mbo college (demo) | ![#5B2E91](https://via.placeholder.com/16/5B2E91/5B2E91.png) `#5B2E91` | `#F5F6F8` | `esdoornveen.svg`, `esdoornveen-dark.svg` |
 | Warmtepompacademie (demo) | ![#0B6E7A](https://via.placeholder.com/16/0B6E7A/0B6E7A.png) `#0B6E7A` | `#F5F6F8` | `warmtepompacademie.svg`, `warmtepompacademie-dark.svg` |
 | Zuidwaard Installatietechniek (demo) | ![#243B6B](https://via.placeholder.com/16/243B6B/243B6B.png) `#243B6B` | `#F5F6F8` | `zuidwaard.svg`, `zuidwaard-dark.svg` |
-| Common Ground | ![#143462](https://via.placeholder.com/16/143462/143462.png) `#143462` | `#143462` | `commonground.svg`, `commonground-dark.svg` |
+| Common Ground | ![#143462](https://via.placeholder.com/16/143462/143462.png) `#143462` | `#F5F7FA` | `commonground.svg`, `commonground-dark.svg` |
 
 ## Logo Sources
 
