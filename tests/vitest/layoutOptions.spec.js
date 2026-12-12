@@ -104,12 +104,12 @@ describe('navigation width', () => {
 describe('the selected navigation entry: light tint with a straight rail', () => {
 	const sheet = rules('css/navigation-active-rail.css')
 
-	it('tints the entry with the primary tint and draws the rail inset, square unless the set names a radius', () => {
+	it('tints the entry with the primary tint unless the set names one, and draws the rail inset, square unless the set names a radius', () => {
 		const entry = sheet.find(
 			(rule) => 'background-color' in rule.decls && !/rtl/.test(rule.selector),
 		)
 		expect(entry.decls['background-color'].value).toBe(
-			'var( --nldesign-color-primary-light, var(--color-primary-element-light) )',
+			'var( --thematiq-navigation-rail-background, var(--nldesign-color-primary-light, var(--color-primary-element-light)) )',
 		)
 		expect(entry.decls['box-shadow'].value).toBe(
 			'inset var(--thematiq-navigation-rail-width, 2px) 0 0 0 var(--nldesign-color-primary, var(--color-primary-element))',
@@ -390,7 +390,7 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 				{
 					workplace_layout: 'light',
 					navigation_width: 264,
-					navigation_active_style: 'soft',
+					navigation_active_style: 'rail',
 					header_style: 'workplace',
 				},
 			],

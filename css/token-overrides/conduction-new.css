@@ -5,10 +5,19 @@
    tokens, as the conduction boards draw them (design-system
    screens-src/conduction/Header.dc.html and README.md).
 
-   1. THE CURRENT APP. A straight 3px line with square ends under the pinned
-      app that is open: an inset shadow on a carrier whose bottom corners are
-      square, so the line never bends round a rounded corner. The line is
-      cobalt on the white bar; the dark bar takes the dark primary.
+   1. THE TOP BAR. The workplace bar is cobalt with white text and icons,
+      as the conduction Header board draws it (Ruben, 12 Dec 2026: the boards
+      win). The pinned apps are their names; the open one carries a straight
+      3px white line with square ends, an inset shadow on a carrier whose
+      bottom corners are square, so the line never bends round a rounded
+      corner. The search is a white field, the create button the one orange
+      surface, the person a white hexagon with the initials. The colours are
+      the set's header component tokens, so the dark scheme only has to move
+      those (css/tokens/dark/conduction-new.css).
+
+   3. THE SELECTED ROW in the app navigation (Sidebar board): cobalt-100 with
+      a straight 3px cobalt rail, its rail side square
+      (css/navigation-active-rail.css, sized here).
 
    2. MOTION. The kit's tempos as custom properties, for every app that
       animates under this set (launchpad's dashboard reads them). Under
@@ -28,10 +37,42 @@
 	--conduction-motion-easing: cubic-bezier(0.2, 0, 0, 1);
 	--conduction-motion-ambient-easing: ease-in-out;
 	--conduction-new-header-current-rail-width: 3px;
-	--conduction-new-header-current-color: var(
-		--nldesign-color-primary,
-		var(--color-primary-element)
-	);
+	--conduction-new-header-current-color: var(--conduction-new-bar-ink);
+	--conduction-new-bar-background: var(--nldesign-component-header-background-color);
+	--conduction-new-bar-ink: var(--nldesign-component-header-color);
+	--conduction-new-bar-muted: var(--c-cobalt-100);
+	--conduction-new-bar-hover: var(--nldesign-component-header-hover-background-color);
+	--conduction-new-bar-line: var(--c-cobalt-600);
+	--conduction-new-bar-field: var(--c-white);
+	--conduction-new-bar-field-ink: var(--c-cobalt-900);
+	--conduction-new-bar-field-muted: var(--c-cobalt-400);
+	--conduction-new-bar-create: var(--c-coral-600);
+	--conduction-new-bar-create-ink: var(--c-white);
+	--conduction-new-bar-badge: var(--c-white);
+	--conduction-new-bar-badge-ink: var(--c-blue-cobalt);
+	--conduction-new-bar-focus: var(--c-orange-knvb);
+	--conduction-new-bar-focus-halo: var(--c-cobalt-900);
+	--thematiq-navigation-rail-width: 3px;
+	--thematiq-navigation-rail-radius: 0 6px 6px 0;
+	--thematiq-navigation-rail-weight: 700;
+	--thematiq-navigation-rail-background: var(--nldesign-component-navigation-active-background-color);
+}
+
+[dir='rtl'] {
+	--thematiq-navigation-rail-radius: 6px 0 0 6px;
+}
+
+/* The dark scheme: the dark token file sinks the bar to cobalt-800 over the
+   cobalt-900 ground, hovering on cobalt-700; its line follows to cobalt-700.
+   The text and the field stay. */
+@media (prefers-color-scheme: dark) {
+	:root:is(:not(:has(> body:is([data-theme-light], [data-theme-dark], [data-theme-light-highcontrast], [data-theme-dark-highcontrast])))) {
+		--conduction-new-bar-line: var(--c-cobalt-700);
+	}
+}
+
+:root:is(:has(> body[data-theme-dark]), :has(> body[data-themes*='dark'])) {
+	--conduction-new-bar-line: var(--c-cobalt-700);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -42,6 +83,116 @@
 		--conduction-motion-stagger-row: 0ms;
 		--conduction-motion-ambient: 0s;
 	}
+}
+
+/* The bar: 64px, cobalt, no hairline under it. The icons Nextcloud draws as
+   white image files stay white (css/workplace-layout.css inverts them for
+   its white bar). */
+:root body:not(#body-login) {
+	--header-height: 64px;
+}
+
+:root body:not(#body-login) #header:not(#x) {
+	--color-background-plain-text: var(--conduction-new-bar-ink);
+	--nldesign-header-icon-filter: none;
+	--background-image-invert-if-bright: no;
+
+	background-color: var(--conduction-new-bar-background) !important;
+	border-bottom: 0 !important;
+	color: var(--conduction-new-bar-ink);
+}
+
+/* The menus that open from the bar are white sheets: they take the page's
+   text back. NL Design paints everything in `#header` with the header
+   colour (`#header *`, css/systems/nldesign/theme.css), so the menus hand
+   that token the page's text colour. */
+:root body:not(#body-login) #header:not(#x) :is(.header-menu__wrapper, .thematiq-quick-add__menu) {
+	--nldesign-component-header-color: var(--color-main-text);
+	--color-background-plain-text: var(--color-main-text);
+
+	color: var(--color-main-text);
+}
+
+/* Focus on the bar: the kit's orange ring with a cobalt-900 halo. */
+:root body:not(#body-login) #header:not(#x) > * :is(a, button, input, [tabindex]):focus-visible {
+	outline: 2px solid var(--conduction-new-bar-focus) !important;
+	outline-offset: 2px;
+	box-shadow: 0 0 0 4px var(--conduction-new-bar-focus-halo) !important;
+}
+
+/* The brand block: the white emblem, the organisation in cobalt-100 mono
+   capitals, the app's name in white; the divider in cobalt-600. */
+:root body:not(#body-login) #header:not(#x) .thematiq-brand__emblem {
+	filter: brightness(0) invert(1);
+}
+
+:root body:not(#body-login) #header:not(#x) .thematiq-brand__caption {
+	color: var(--conduction-new-bar-muted) !important;
+	font-family: var(--conduction-typography-font-family-code);
+	font-size: 11px;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+:root body:not(#body-login) #header:not(#x) .thematiq-brand__name {
+	color: var(--conduction-new-bar-ink) !important;
+	font-size: 17px;
+}
+
+:root body:not(#body-login) #header:not(#x) .thematiq-brand__divider,
+:root body:not(#body-login) #header:not(#x) .header-end > :has(+ #user-menu)::after {
+	background: var(--conduction-new-bar-line);
+}
+
+/* The app grid button: no fill, a white icon, cobalt-600 under the pointer
+   and while its menu is open. */
+:root body:not(#body-login) #header:not(#x) .app-menu__waffle.button-vue {
+	background-color: transparent !important;
+	color: var(--conduction-new-bar-ink) !important;
+}
+
+:root body:not(#body-login) #header:not(#x) .app-menu__waffle.button-vue:is(:hover, [aria-expanded='true']) {
+	background-color: var(--conduction-new-bar-hover) !important;
+}
+
+/* The pinned apps: their names in white, 15px, 40px high, 6px corners. */
+:root body:not(#body-login) #header:not(#x) .thematiq-app-pins {
+	gap: 2px;
+}
+
+:root body:not(#body-login) #header:not(#x) .thematiq-app-pins__pin[data-thematiq-pin] {
+	justify-content: center;
+	width: auto;
+	max-width: none;
+	height: 40px;
+	padding: 0 12px;
+	border-radius: 6px;
+	background: transparent;
+	color: var(--conduction-new-bar-ink);
+	font-size: 15px;
+	font-weight: 500;
+	white-space: nowrap;
+}
+
+:root body:not(#body-login) #header:not(#x) .thematiq-app-pins__pin[data-thematiq-pin] > .thematiq-app-pins__icon {
+	display: none;
+}
+
+:root body:not(#body-login) #header:not(#x) .thematiq-app-pins__pin[data-thematiq-pin]:not([data-thematiq-titled])::after {
+	content: attr(data-thematiq-name);
+}
+
+:root body:not(#body-login) #header:not(#x) .thematiq-app-pins__name {
+	display: inline;
+	overflow: visible;
+	color: inherit !important;
+	font-size: inherit;
+	font-weight: inherit;
+}
+
+:root body:not(#body-login) #header:not(#x) .thematiq-app-pins__pin[data-thematiq-pin]:hover {
+	background: var(--conduction-new-bar-hover);
+	color: var(--conduction-new-bar-ink);
 }
 
 :root body:not(#body-login) #header:not(#x) .thematiq-app-pins__pin[aria-current='page'] {
@@ -57,9 +208,104 @@
 	color: var(--conduction-new-header-current-color) !important;
 }
 
-:root body:not(#body-login) #header:not(#x) .thematiq-app-pins__pin[aria-current='page']:hover {
-	background: var(
-		--nldesign-color-primary-light-hover,
-		var(--color-primary-element-light-hover)
-	);
+/* The search: a white 40px field with a cobalt-600 edge and 6px corners,
+   the label and magnifier in cobalt-400. */
+:root body:not(#body-login) #header:not(#x) .unified-search-menu :is(.header-menu__trigger, button, .unified-search-input__field),
+:root body:not(#body-login) #header:not(#x) .unified-search__button {
+	height: 40px !important;
+	min-height: 40px !important;
+	border: 1px solid var(--conduction-new-bar-line) !important;
+	border-radius: 6px !important;
+	background-color: var(--conduction-new-bar-field) !important;
+	color: var(--conduction-new-bar-field-muted) !important;
+}
+
+:root body:not(#body-login) #header:not(#x) .unified-search-menu :is(.button-vue__text, .unified-search-input__label, .unified-search-input__resting) {
+	color: var(--conduction-new-bar-field-muted) !important;
+}
+
+:root body:not(#body-login) #header:not(#x) .unified-search-input__icon {
+	background-color: var(--conduction-new-bar-field-muted) !important;
+}
+
+:root body:not(#body-login) #header:not(#x) .unified-search-menu input {
+	color: var(--conduction-new-bar-field-ink) !important;
+}
+
+/* On a narrow screen Nextcloud folds the search into an icon button: a white
+   magnifier on the bar, as the bell. */
+:root body:not(#body-login) #header:not(#x) .unified-search-menu .header-menu__trigger.button-vue--icon-only {
+	width: 40px !important;
+	min-width: 40px !important;
+	max-width: 40px !important;
+	border: 0 !important;
+	background-color: transparent !important;
+	color: var(--conduction-new-bar-ink) !important;
+}
+
+:root body:not(#body-login) #header:not(#x) .unified-search-menu .header-menu__trigger.button-vue--icon-only:hover {
+	background-color: var(--conduction-new-bar-hover) !important;
+}
+
+/* Create: the bar's one orange surface. */
+:root body:not(#body-login) #header:not(#x) .thematiq-quick-add__button {
+	width: 40px;
+	height: 40px;
+	min-height: 40px;
+	border-radius: 6px;
+	background: var(--conduction-new-bar-create);
+	color: var(--conduction-new-bar-create-ink) !important;
+}
+
+:root body:not(#body-login) #header:not(#x) .thematiq-quick-add__button:is(:hover, :active, [aria-expanded='true']) {
+	background: var(--conduction-new-bar-create);
+	filter: brightness(0.92);
+}
+
+/* The bell and the contacts: white icons, cobalt-600 under the pointer. */
+:root body:not(#body-login) #header:not(#x) :is(#notifications, #contactsmenu) .button-vue {
+	border-radius: 6px !important;
+	color: var(--conduction-new-bar-ink) !important;
+}
+
+:root body:not(#body-login) #header:not(#x) :is(#notifications, #contactsmenu) .button-vue:hover {
+	background-color: var(--conduction-new-bar-hover) !important;
+}
+
+:root body:not(#body-login) #header:not(#x) :is(.notifications-button__icon, .contactsmenu__trigger-icon) {
+	background-color: var(--conduction-new-bar-ink) !important;
+}
+
+:root body:not(#body-login) #header:not(#x) #notifications .header-menu__trigger:has(.notification__dot)::after {
+	border-color: var(--conduction-new-bar-background);
+}
+
+/* The person: a white hexagon with the initials in cobalt, the name in
+   white, the role in cobalt-100. */
+:root body:not(#body-login) #header:not(#x) .thematiq-user-chip {
+	color: var(--conduction-new-bar-ink) !important;
+}
+
+:root body:not(#body-login) #header:not(#x) .thematiq-user-chip__avatar {
+	width: 36px;
+	height: 41px;
+	border-radius: 0;
+	background-color: var(--conduction-new-bar-badge);
+	color: var(--conduction-new-bar-badge-ink) !important;
+	font-size: 13px;
+	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+:root body:not(#body-login) #header:not(#x) .thematiq-user-chip__name {
+	color: var(--conduction-new-bar-ink) !important;
+	font-weight: 600;
+}
+
+:root body:not(#body-login) #header:not(#x) .thematiq-user-chip__role {
+	color: var(--conduction-new-bar-muted) !important;
+	font-size: 12px;
+}
+
+:root body:not(#body-login) #header:not(#x) .thematiq-user-chip__chevron {
+	color: var(--conduction-new-bar-muted);
 }
