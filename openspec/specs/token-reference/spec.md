@@ -46,8 +46,6 @@ The documentation site MUST carry one generated page per shipped token set, list
 
 #### Scenario: An administrator downloads a reference for a supplier
 
-@e2e exclude a file download, not DOM; proven by tests/Unit/Controller/TokenReferenceControllerTest.php::testTheMarkdownDownload and tests/vitest/admin-token-reference.spec.js 'links each custom set to its reference and its download'
-
 - GIVEN an administrator on Settings > Administration > Theming
 - WHEN they choose "download reference" next to `custom-gemeente-x`
 - THEN the browser MUST download a Markdown file listing that set's tokens
