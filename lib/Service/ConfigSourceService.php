@@ -116,12 +116,7 @@ class ConfigSourceService {
 	 * @spec openspec/specs/theme-as-code/spec.md
 	 */
 	public function getSourcePath(): ?string {
-		$path = trim($this->config->getSystemValueString(self::SOURCE_KEY, ''));
-		if ($path === '') {
-			return null;
-		}
-
-		return $path;
+		return (new ConfigSourceSwitch(config: $this->config))->sourcePath();
 	}//end getSourcePath()
 
 	/**
@@ -132,7 +127,7 @@ class ConfigSourceService {
 	 * @spec openspec/specs/theme-as-code/spec.md
 	 */
 	public function isLocked(): bool {
-		return ($this->getSourcePath() !== null && $this->config->getSystemValueBool(self::LOCK_KEY, false) === true);
+		return (new ConfigSourceSwitch(config: $this->config))->isLocked();
 	}//end isLocked()
 
 	/**
