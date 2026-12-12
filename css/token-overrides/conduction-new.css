@@ -13,7 +13,7 @@
       corner. The search is a white field, the create button the one orange
       surface, the person a white hexagon with the initials. The colours are
       the set's header component tokens, so the dark scheme only has to move
-      those (see the dark blocks below).
+      those (css/tokens/dark/conduction-new.css).
 
    3. THE SELECTED ROW in the app navigation (Sidebar board): cobalt-100 with
       a straight 3px cobalt rail, its rail side square
@@ -62,19 +62,16 @@
 	--thematiq-navigation-rail-radius: 6px 0 0 6px;
 }
 
-/* The dark scheme: the bar sinks to cobalt-800 over the cobalt-900 ground,
-   hovers on cobalt-700; the text, the line and the field stay. */
+/* The dark scheme: the dark token file sinks the bar to cobalt-800 over the
+   cobalt-900 ground, hovering on cobalt-700; its line follows to cobalt-700.
+   The text and the field stay. */
 @media (prefers-color-scheme: dark) {
 	:root:is(:not(:has(> body:is([data-theme-light], [data-theme-dark], [data-theme-light-highcontrast], [data-theme-dark-highcontrast])))) {
-		--conduction-new-bar-background: var(--c-cobalt-800);
-		--conduction-new-bar-hover: var(--c-cobalt-700);
 		--conduction-new-bar-line: var(--c-cobalt-700);
 	}
 }
 
 :root:is(:has(> body[data-theme-dark]), :has(> body[data-themes*='dark'])) {
-	--conduction-new-bar-background: var(--c-cobalt-800);
-	--conduction-new-bar-hover: var(--c-cobalt-700);
 	--conduction-new-bar-line: var(--c-cobalt-700);
 }
 
