@@ -18,14 +18,12 @@ these settings (user value `app_menu_order`) MUST still be read while `menu.orde
 effective settings MUST be in the `thematiq/app-menu` initial state as `settings`, `order` and `pins`.
 
 #### Scenario: A person's pins win, the theming is the administrator's
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuSettingsTest.php (testThePersonsOwnKeysWinAndTheirAppsFollowTheAdministrators)
 - GIVEN an administrator set 3 columns, square items and Files pinned for everyone
 - AND Anna pinned Deck for herself
 - THEN Anna's menu MUST have 3 columns, square items and Deck pinned
 - AND Bob's menu MUST have Files pinned
 
 #### Scenario: A person turns the Create row back on
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuSettingsTest.php (testAPersonsCreateSwitchesWinOverTheAdministrators)
 - GIVEN an administrator switched the Create row off for everyone
 - AND Anna switched it on for herself
 - THEN Anna's apps menu MUST show the Create row
@@ -55,7 +53,6 @@ the order kept before these settings, so the administrator's values apply again.
 confirmation first and then call the endpoint of the chosen scope.
 
 #### Scenario: A person resets their menu items
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuSettingsTest.php (testResetClearsTheScope)
 - GIVEN Anna pinned nothing for herself while the administrator pinned Deck
 - WHEN she resets
 - THEN Deck MUST be pinned in her menu again
@@ -131,7 +128,6 @@ no menu state and no script. An administrator MUST get one row with the gear at 
 menu, so the style can be set back; only the dialog's script and stylesheet load for that.
 
 #### Scenario: A person on the classic menu
-@e2e exclude no demo deploy during filming; proven by tests/Unit/Service/AppMenuServiceTest.php (testTheClassicStyleLeavesTheMenuAlone)
 - GIVEN the administrator chose the classic menu for everyone
 - WHEN a person who is not an administrator opens a page
 - THEN the apps menu script and stylesheet MUST NOT load
@@ -229,7 +225,6 @@ Boards: AppMenuQuickActions, AppMenuConfiguration, MlInbox, ClWeek, TbBoard.
 - AND the templates API MUST NOT be asked
 
 #### Scenario: A person's switch wins over the administrator's default
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuSettingsTest.php (testAPersonsCreateSwitchesWinOverTheAdministrators)
 - GIVEN the administrator switched the Create button off for everyone
 - AND Anna switched it on for herself in Menu settings
 - THEN Anna MUST get the Quick add button on every page and Bob MUST NOT
@@ -629,7 +624,6 @@ naming a fixed key, with a value or with null, MUST refuse the whole save with 4
 MUST answer 403 when `order` is fixed; nothing MUST be stored.
 
 #### Scenario: A fixed order wins over the person's
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuPolicyTest.php
 - GIVEN an administrator set the order Files, Mail and made `order` fixed
 - AND Anna had saved the order Mail, Files
 - THEN Anna's menu MUST have the order Files, Mail
@@ -665,13 +659,11 @@ and answer with the effective pins.
 - AND her menu MUST pin Intranet, Mail, Calendar, Deck
 
 #### Scenario: Five pins in total
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuPolicyTest.php
 - GIVEN an administrator pinned four apps and made `pinned` additive
 - WHEN Anna pins Deck and Talk
 - THEN her menu MUST pin the four and Deck only
 
 #### Scenario: An app the administrator hid stays hidden
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuPolicyTest.php
 - GIVEN an administrator hid Photos and made `hidden` additive
 - WHEN Anna sends hidden apps Activity only
 - THEN her menu MUST hide Photos and Activity

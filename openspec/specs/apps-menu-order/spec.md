@@ -53,7 +53,6 @@ name MUST follow the named ones in the default order; stored keys not on the pag
 - THEN `["files", "external-mail"]` MUST be stored
 
 #### Scenario: One person's order is not another's
-@e2e exclude a second account's menu adds nothing a unit test cannot show; proven by tests/Unit/Controller/AppMenuOrderControllerTest.php (testItWritesOnlyTheSignedInUser)
 - GIVEN two people, one of whom saves an order
 - WHEN the other opens the apps menu
 - THEN the other MUST see the default order

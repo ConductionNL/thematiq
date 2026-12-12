@@ -315,7 +315,6 @@ import does, without a dialog.
 - THEN the dialog MUST say that nothing would change and offer only Close
 
 #### Scenario: An invalid file is refused without a dialog
-@e2e exclude network-layer refusal; proven by tests/vitest/admin-bundle-preview.spec.js and tests/Unit/Controller/ConfigBundleControllerTest.php::testARefusedDryRunReturns400AndLogsNothing
 - GIVEN a file that is not valid JSON
 - WHEN the administrator uploads it
 - THEN the card MUST show "Import failed — nothing was applied:" with the reason and no dialog MUST open

@@ -268,8 +268,6 @@ Every delegated choice MUST write a `token_set_changed` audit entry with the sub
 
 #### Scenario: The brand owner sees who changed a group's look
 
-@e2e exclude audit entry content; proven by tests/Unit/Service/DelegatedGroupThemingServiceTest.php::testSubadminOfTheGroupChoosesAnAllowedSet
-
 - GIVEN a subadmin of `gemeente-a` changed the group's set
 - WHEN an administrator opens the theming audit log
 - THEN the entry MUST show the subadmin as user, the old and new set, and the group `gemeente-a`
