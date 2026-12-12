@@ -51,7 +51,6 @@ pushes the search field under 160px or folds a pin; the menu button's `title` MU
 name and, when there is one, the role.
 
 #### Scenario: The board's person
-@e2e exclude Live-checked on :8080 with a role set through `occ user:profile`; unit: PHPUnit HeaderUserServiceTest and vitest tests/vitest/headerUser.spec.js
 - GIVEN Pieter Jansen, whose profile role is "Woo-coördinator"
 - WHEN a page renders with the workplace bar
 - THEN the bar MUST show "PJ", "Pieter Jansen" and "Woo-coördinator"
@@ -487,7 +486,6 @@ app's own name on its tile in the apps menu and on its pin in the top bar; witho
 - AND the page state MUST NOT carry `externalTitle`
 
 #### Scenario: An app carries the organisation's name for it
-@e2e exclude Pure service and script logic: PHPUnit tests/Unit/Service/AppMenuServiceTest.php and Vitest tests/vitest/appMenuAppTitle.spec.js
 - GIVEN `app_menu_config` with launchpad titled "Intranet" and launchpad pinned to the top bar
 - WHEN the apps menu opens
 - THEN launchpad's tile MUST read "Intranet"
@@ -957,7 +955,6 @@ an outline at the stroke width or filled without one, in the colour the set give
 app MUST keep its own icon.
 
 #### Scenario: KvK draws the board's outline glyphs for its external systems
-@e2e exclude Pure service and script logic: PHPUnit tests/Unit/Service/AppMenuServiceTest.php and Vitest tests/vitest/appMenuAppIcons.spec.js
 - GIVEN the token set `kvk`, whose `app_icons` give `external-ubo-register` the board's two-person outline at 1.6
 - AND an external app `ubo-register` with the library icon `key`
 - WHEN the apps menu opens
@@ -1040,7 +1037,6 @@ glyph and place in the groups. An app Nextcloud draws a tile for MUST NOT get a 
 MUST add nothing.
 
 #### Scenario: KvK shows Thema
-@e2e exclude Pure service and script logic: PHPUnit tests/Unit/Service/AppMenuServiceTest.php and Vitest tests/vitest/appMenuAppIcons.spec.js
 - GIVEN the kvk set, whose groups give thematiq the href `/index.php/settings/user/theming` and the title Thema
 - AND thematiq has no navigation entry
 - WHEN the apps menu opens

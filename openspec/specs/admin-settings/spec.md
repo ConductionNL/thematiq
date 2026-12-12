@@ -563,7 +563,6 @@ path and covers the complete configuration, unlike the overrides-only download.
 
 #### Scenario: Failed upload shows the full error listing and changes nothing
 
-@e2e exclude network-layer refusal; proven by tests/vitest/admin-bundle-preview.spec.js and tests/vitest/admin-refusals-at-the-field.spec.js
 - GIVEN a bundle with a hard validation error in one section
 - WHEN the admin uploads it
 - THEN the panel MUST show the complete per-section error listing (HTTP 400 body) and open no dialog
@@ -779,7 +778,6 @@ options on the overview card MUST keep saving at once.
 Boards: TqLayout.
 
 #### Scenario: A choice waits in the preview
-@e2e exclude no request is made; proven by tests/vitest/adminLayoutCreateSwitches.spec.js (holds a toggle until Save)
 - GIVEN an administrator on Layout and options
 - WHEN they switch "Create row in the apps menu" off
 - THEN no save request MUST be sent

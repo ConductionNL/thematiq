@@ -41,7 +41,6 @@ TqMenuTourPin, TqMenuTourNew, TqMenuTourSettings.
 - AND the card MUST read "Step 1 of 6" on the first step
 
 #### Scenario: The copy is in Dutch for a Dutch person
-@e2e exclude a second account in Dutch adds nothing the l10n check cannot show; proven by tests/l10n/check-l10n-completeness.js (every step key has a Dutch string) and tests/vitest/menuWalkthrough.spec.js (the step texts go through t('thematiq'))
 - GIVEN a person whose language is Dutch
 - WHEN the tour shows the pin step
 - THEN its title MUST read "Zet een app vast in de bovenbalk"
@@ -141,7 +140,6 @@ Board: TqMenuTourSettings.
 - THEN the answer MUST be 404 and nothing MUST be stored
 
 #### Scenario: One person's tour state is not another's
-@e2e exclude a second account adds nothing a unit test cannot show; proven by tests/Unit/Controller/PreferencesControllerTest.php (testItWritesOnlyTheSignedInUser)
 - GIVEN two people, one of whom finished the tour
 - WHEN the other opens the apps menu for the first time
 - THEN the tour MUST start for the other

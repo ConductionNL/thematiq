@@ -862,7 +862,6 @@ A family the operating system supplies (Arial, the CSS generics) MUST NOT raise 
 there is nothing to self-host and nothing to ask for.
 
 #### Scenario: A licensed family is refused and declared
-@e2e exclude The warning banner IS browser-visible and a Playwright spec for it is owed (tasks.md 5.5): applying vng must show the Avenir upload banner. Until that spec exists, tests/Unit/Service/TokenSetFontAuditTest.php::testAnUndistributableFamilyCarriesItsLicencePositionAndAction asserts the manifest block and the warning shape the banner is rendered from.
 - GIVEN `css/tokens/vng.css` declares `--nldesign-font-family: 'Avenir', ...`
 - AND no stylesheet the `nldesign` design system links declares an `@font-face` for Avenir
 - WHEN the typeface audit runs for `vng`
