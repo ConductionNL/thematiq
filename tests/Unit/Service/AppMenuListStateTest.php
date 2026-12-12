@@ -33,16 +33,18 @@ final class AppMenuListStateTest extends TestCase {
 	 *
 	 * @param array<int, array<string, mixed>> $apps The external apps.
 	 * @param IURLGenerator|null $urls The URL generator, if any.
+	 * @param string $language The request's language.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function state(array $apps, ?IURLGenerator $urls): array {
+	private function state(array $apps, ?IURLGenerator $urls, string $language='en'): array {
 		$settings = $this->createMock(originalClassName: AppMenuSettings::class);
 		$settings->method('effective')->willReturn(['order' => [], 'pinned' => [], 'externalApps' => $apps, 'style' => 'classic']);
 		$session = $this->createMock(originalClassName: IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 		$l = $this->createMock(originalClassName: IL10N::class);
 		$l->method('t')->willReturnArgument(0);
+		$l->method('getLanguageCode')->willReturn($language);
 
 		$listState = new AppMenuListState(
 			order: $this->createMock(originalClassName: AppMenuOrder::class),
@@ -102,4 +104,23 @@ final class AppMenuListStateTest extends TestCase {
 		);
 		$this->assertArrayNotHasKey(key: 'external', array: $hidden);
 	}//end testWithoutAUrlGeneratorAnUploadedIconHasNoAddress()
+
+	/**
+	 * A title and payoff written per language are listed in the request's language.
+	 *
+	 * @return void
+	 */
+	public function testWordsPerLanguageAreListedInTheRequestsLanguage(): void {
+		$app = [
+			'id' => 'archive', 'visible' => true, 'url' => 'https://archive.example', 'icon' => ['upload' => 'x'],
+			'title' => ['nl' => 'Documentair systeem', 'en' => 'Records system'],
+			'payoff' => ['nl' => 'archief van het ministerie', 'en' => "the ministry's archive"],
+		];
+
+		$english = $this->state(apps: [$app], urls: null, language: 'en')['external']['apps'][0];
+		$dutch = $this->state(apps: [$app], urls: null, language: 'nl')['external']['apps'][0];
+
+		$this->assertSame(expected: ['Records system', "the ministry's archive"], actual: [$english['label'], $english['line']]);
+		$this->assertSame(expected: ['Documentair systeem', 'archief van het ministerie'], actual: [$dutch['label'], $dutch['line']]);
+	}//end testWordsPerLanguageAreListedInTheRequestsLanguage()
 }//end class
