@@ -23,7 +23,9 @@ namespace OCA\Thematiq\Service;
 use OCA\Thematiq\AppInfo\Application;
 use OCP\Accounts\IAccountManager;
 use OCP\AppFramework\Services\IInitialState;
+use OCP\IConfig;
 use OCP\IUserSession;
+use OCP\L10N\IFactory;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -39,6 +41,9 @@ use Throwable;
  *
  * The person sees only their own name and role, both of which they can see
  * and change on their own profile page, whatever the scope of the property.
+ * The profile holds one role in one language; the user setting
+ * {@see self::ROLE_TRANSLATIONS_KEY}, a map of language code to role, names it
+ * in other languages, and the page's language picks from it.
  *
  * Presentation, never a dependency: with nobody signed in it does nothing,
  * and a failure is logged and leaves the page with Nextcloud's own avatar.
@@ -53,6 +58,13 @@ class HeaderUserService {
 	 * @var string
 	 */
 	public const STATE_KEY = 'header-user';
+
+	/**
+	 * The user setting with the role per language, a JSON map such as `{"en": "Registration officer"}`.
+	 *
+	 * @var string
+	 */
+	public const ROLE_TRANSLATIONS_KEY = 'role_translations';
 
 	/**
 	 * The script under `js/`, without the extension.
@@ -106,12 +118,16 @@ class HeaderUserService {
 	 * @param IAccountManager $accountManager Reads the profile's role.
 	 * @param IInitialState $initialState The initial state channel.
 	 * @param LoggerInterface $logger Records a swallowed failure.
+	 * @param IConfig $config Reads the role per language.
+	 * @param IFactory $l10nFactory The page's language.
 	 */
 	public function __construct(
 		private readonly IUserSession $userSession,
 		private readonly IAccountManager $accountManager,
 		private readonly IInitialState $initialState,
 		private readonly LoggerInterface $logger,
+		private readonly IConfig $config,
+		private readonly IFactory $l10nFactory,
 	) {
 	}//end __construct()
 
@@ -119,6 +135,8 @@ class HeaderUserService {
 	 * The signed-in person's name and role, or null with nobody signed in.
 	 *
 	 * @return array{name: string, role: string}|null The person; the role is empty when the profile names none.
+	 *                                                The role is the one for the page's language when the
+	 *                                                person's role translations name one.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-shows-the-name-and-the-role
 	 */
@@ -130,13 +148,31 @@ class HeaderUserService {
 
 		$account = $this->accountManager->getAccount($user);
 		$property = $account->getProperty(IAccountManager::PROPERTY_ROLE);
-		$role = trim($property->getValue());
+		$role = ($this->translatedRole(userId: $user->getUID()) ?? trim($property->getValue()));
 
 		return [
 			'name' => trim($user->getDisplayName()),
 			'role' => $role,
 		];
 	}//end person()
+
+	/**
+	 * The role in the page's language from the person's role translations, or null when they name none for it.
+	 *
+	 * @param string $userId The person.
+	 *
+	 * @return string|null The role.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-shows-the-name-and-the-role
+	 */
+	private function translatedRole(string $userId): ?string {
+		$map = json_decode((string)$this->config->getUserValue($userId, Application::APP_ID, self::ROLE_TRANSLATIONS_KEY, ''), true);
+		if (is_array($map) === false) {
+			return null;
+		}
+
+		return CopyValues::pick(value: $map, language: $this->l10nFactory->findLanguage());
+	}//end translatedRole()
 
 	/**
 	 * Load the light layout's script on every page with the light layout,
