@@ -32,8 +32,6 @@ All visual styling MUST use CSS variables from design tokens, NOT hardcoded valu
 - THEN it MUST use CSS variables (e.g., `var(--nldesign-color-primary)` or `var(--nldesign-component-button-primary-action-background-color)`)
 - AND it MUST NOT use hardcoded hex/rgb values
 
-@e2e exclude not met on development: nine hardcoded colours in css/systems/nldesign/theme.css and element-overrides.css, tracked in #769. A test now could only fail; the served-stylesheet test lands with that fix.
-
 #### Scenario: Component uses component-level token
 - GIVEN a button component that needs styling
 - WHEN button-specific styling is applied

@@ -53,7 +53,6 @@ Boards: AppMenuQuickActions, MlInbox, ClWeek, TbBoard.
 - THEN both MUST list the same Create actions in the same order
 
 #### Scenario: Drawing the button asks nothing
-@e2e exclude a network detail; proven by tests/vitest/headerCreate.spec.js (draws the button without asking the templates API, and asks it once on the first open)
 - GIVEN `showCreateButton` on and a Files page
 - WHEN the bar renders and nobody opens Quick add or the apps menu
 - THEN the templates API MUST NOT be asked

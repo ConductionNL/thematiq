@@ -23,7 +23,6 @@ The addresses an administrator gave on the admin page before Menu settings exist
 - AND Forgejo MUST link to `https://code.example.org` in a new tab
 
 #### Scenario: An address that is not one
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuSettingsTest.php (testAnExternalAppIsChecked)
 - WHEN an administrator saves an external app with `javascript:alert(1)` as its address
 - THEN the answer MUST be 400 and nothing MUST be stored
 

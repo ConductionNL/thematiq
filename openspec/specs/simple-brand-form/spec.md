@@ -11,7 +11,6 @@ The Custom token sets block on Settings > Administration > Theming MUST offer a 
 
 #### Scenario: An administrator creates a house style from a red and a white
 
-
 - GIVEN an administrator on Settings > Administration > Theming
 - WHEN they enter the name "Gemeente Voorbeeld", primary `#c8102e`, background `#ffffff`, a logo, and save
 - THEN the Design token set dropdown MUST offer "Gemeente Voorbeeld"
@@ -19,7 +18,6 @@ The Custom token sets block on Settings > Administration > Theming MUST offer a 
 - AND the theming-sync dialog MUST offer the logo and `#c8102e` for Nextcloud core theming
 
 #### Scenario: The name is already taken
-
 
 - GIVEN a custom token set named "Gemeente Voorbeeld" exists
 - WHEN an administrator saves the form with the same name
@@ -40,7 +38,6 @@ The generated set MUST declare every token the vocabulary audit requires (`Token
 
 #### Scenario: The preview shows what will be stored
 
-
 - GIVEN an administrator filling in the form
 - WHEN they change the primary colour
 - THEN the preview MUST repaint with the hover and pressed shades the server will store
@@ -51,15 +48,12 @@ The form MUST choose black or white text on the primary colour, whichever reache
 
 #### Scenario: A light brand colour gets dark text
 
-@e2e exclude proven by tests/Unit/Service/BrandFormServiceTest.php::testLightPrimaryGetsBlackText
-
 - GIVEN an administrator enters primary `#ffd200`
 - WHEN the form computes the text colour
 - THEN it MUST choose black text
 - AND it MUST show a contrast of at least 4.5:1
 
 #### Scenario: A mid-tone colour is warned about, not refused
-
 
 - GIVEN an administrator enters a primary that reaches less than 3:1 on the background, for example `#ffd200` on white
 - WHEN they save
@@ -71,7 +65,6 @@ The form MUST choose black or white text on the primary colour, whichever reache
 `POST /settings/tokensets/from-colours` MUST carry `#[AuthorizedAdminSetting(OCA\Thematiq\Settings\Admin::class)]` and MUST refuse a colour that is not a hex colour with 400.
 
 #### Scenario: A non-admin cannot create a set
-
 
 - GIVEN a signed-in user who is not an administrator
 - WHEN they call `POST /apps/thematiq/settings/tokensets/from-colours`

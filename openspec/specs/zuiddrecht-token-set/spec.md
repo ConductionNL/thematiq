@@ -18,7 +18,6 @@ system with primary colour #3669A5, background colour #F5F6F8, a logo and a dark
 - THEN `zuiddrecht` MUST be complete: no missing required token, no name nothing reads, and a primary colour equal to the manifest's
 
 #### Scenario: The set is selectable
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/TokenSetServiceSelectableTest.php asserts the picker list
 - GIVEN a fresh instance on the stock set
 - WHEN the admin panel lists the selectable token sets
 - THEN the list MUST include `zuiddrecht`

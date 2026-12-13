@@ -45,7 +45,6 @@ beyond the block's own, and MUST name the uploaded header logo, never a shipped 
 login watermark. An administrator's stored choice MUST win.
 
 #### Scenario: Baarn resolves its layout
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/LayoutOptionsServiceTest.php
 - GIVEN nothing stored
 - WHEN the layout for `baarn` is resolved
 - THEN it MUST be `light` with the stripe on the header and the login, the soft entry, a 264px

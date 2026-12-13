@@ -56,7 +56,6 @@ value.
 - THEN `["files", "external-code", "deck", "mail", "talk"]` MUST be stored
 
 #### Scenario: One person's pins are not another's
-@e2e exclude a second account adds nothing a unit test cannot show; proven by tests/Unit/Controller/AppMenuPinsControllerTest.php (testItWritesOnlyTheSignedInUsersKnownApps)
 - GIVEN a person saves pins
 - THEN only that person's user value MUST change
 

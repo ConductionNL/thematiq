@@ -58,7 +58,6 @@ turns the stripe on gets them. The workplace MUST keep
 Nextcloud's radius scale: 8px controls, 12px containers.
 
 #### Scenario: The layout follows the set
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/LayoutOptionsServiceTest.php resolves each set with nothing stored
 - GIVEN an instance with no stored layout choice
 - WHEN a school set is active
 - THEN the workplace layout MUST be `light`, and the brand stripe MUST be on for `esdoornveen` only
