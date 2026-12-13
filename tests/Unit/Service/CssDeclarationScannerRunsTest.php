@@ -67,7 +67,7 @@ class CssDeclarationScannerRunsTest extends TestCase {
 			$value = $i . 'px';
 			if ($i % 3 === 0) {
 				$value = 'var(--x-' . $i . ', #' . sprintf('%06x', $i) . ')';
-			} else if ($i % 3 === 1) {
+			} elseif ($i % 3 === 1) {
 				$value = "'f;" . $i . "'";
 			}
 
