@@ -547,7 +547,7 @@ show-menu-labels stylesheets, the preview banner) MUST stay outside the list and
 after it.
 
 #### Scenario: The page render is the list, verbatim
-@e2e exclude Pure service logic — PHPUnit on CssInjectionService with the emit seams stubbed
+@e2e exclude no page state of its own: the list of layers the server computes for a render, whose visible effect is the stylesheets the page links (their own scenarios); proven by PHPUnit on CssInjectionService with the emit seams stubbed
 - GIVEN the active set is `rijkshuisstijl` on the `nldesign` design system
 - WHEN `inject('user')` runs
 - THEN the emitted files MUST be, in order, the six design-system stylesheets,
@@ -558,7 +558,7 @@ after it.
 The app MUST expose `GET /settings/tokenset-stylesheets/{tokenSetId}` (admin-only, read-only, no side effects) answering `{tokenSet, designSystem, layers, layout, topBarScripts}`. `layers` is the set-dependent list for that set resolved to `{layer, kind: "file", href}` or `{layer, kind: "inline", id, css}` entries, in cascade order, plus the custom-font link when the design system reads token variables and fonts exist. `layout` is the set's resolved layout. `topBarScripts` lists the groups of scripts that build Thematiq's top bar, as `{scripts, loads}`: the light layout's script, then the workplace header's and the apps menu's. The names MUST come from the constants the services that add them load (`HeaderUserService::LIGHT_LAYOUT_SCRIPT`, `HeaderUserService::HEADER_SCRIPTS`, `AppMenuService::SCRIPTS`), and `loads` MUST be true exactly when a page with the set has the stylesheet those services add the group with (`workplace-layout`, `header-workplace`).
 
 #### Scenario: Manifest equals the injected set layers
-@e2e exclude Pure service logic — PHPUnit on CssInjectionService
+@e2e exclude no page state of its own: the list of layers the server computes for a render, whose visible effect is the stylesheets the page links (their own scenarios); proven by PHPUnit on CssInjectionService
 - GIVEN the same configuration as the page render
 - WHEN `getStylesheetManifest('rijkshuisstijl')` is called
 - THEN its `file` layers, reduced to their path under `css/`, MUST equal the files `inject()` emitted minus the set-independent ones, in the same order
@@ -566,7 +566,7 @@ The app MUST expose `GET /settings/tokenset-stylesheets/{tokenSetId}` (admin-onl
 - AND the inline layer MUST carry `id` `nldesign-logo-url`
 
 #### Scenario: The manifest names the top-bar scripts the set loads
-@e2e exclude Pure service logic — PHPUnit CssInjectionServiceTest::testTheManifestNamesTheTopBarScriptsTheSetLoads
+@e2e exclude no page state of its own: the list of layers the server computes for a render, whose visible effect is the stylesheets the page links (their own scenarios); proven by PHPUnit CssInjectionServiceTest::testTheManifestNamesTheTopBarScriptsTheSetLoads
 - GIVEN a set with the light layout and the workplace header style
 - WHEN its manifest is built
 - THEN `topBarScripts` MUST be `[{scripts: ["workplace-apps"], loads: true}, {scripts: ["header-user", "header-brand", "header-create", "header-bell", "dialogs/menu-settings-dialog", "app-menu"], loads: true}]`
@@ -574,7 +574,7 @@ The app MUST expose `GET /settings/tokenset-stylesheets/{tokenSetId}` (admin-onl
 - AND for a set that names no layout, neither group MUST load
 
 #### Scenario: Stock Nextcloud has an empty manifest
-@e2e exclude Pure service logic — PHPUnit on CssInjectionService
+@e2e exclude no page state of its own: the list of layers the server computes for a render, whose visible effect is the stylesheets the page links (their own scenarios); proven by PHPUnit on CssInjectionService
 - GIVEN the set `nextcloud` (design system `none`)
 - WHEN its manifest is requested
 - THEN `layers` MUST be `[]`, so a client switching to stock removes every Thematiq layer
@@ -659,7 +659,6 @@ properties on `:root` and Nextcloud's own variables. Another app MUST be able to
 those variables with no build step, no import and no script of this app.
 
 #### Scenario: Another app uses the brand colour
-@e2e exclude Stylesheet contract; covered by PHPUnit (CssInjectionServiceTest)
 - GIVEN the `rijkshuisstijl` set is active
 - WHEN another app's page sets `color: var(--color-primary-element)`
 - THEN that text MUST be drawn in the set's primary colour
@@ -672,7 +671,6 @@ menu and the others specified in `workplace-layout` and `environment-marker`) ar
 requirement.
 
 #### Scenario: An ordinary page under a theme
-@e2e exclude Injection contract; covered by PHPUnit (CssInjectionServiceTest::testAnOrdinaryPageGetsStylesheetsAndHeadersOnly)
 - GIVEN the `rijkshuisstijl` set is active and no opt-in page feature is on
 - WHEN a user opens Files
 - THEN the theme MUST have added stylesheets and style headers only
@@ -698,7 +696,7 @@ values `thematiq` / `installed_version` and `theming` / `cachebuster`, each `0` 
 links and the stylesheet manifest of apply-without-reload MUST carry the same value.
 
 #### Scenario: A deploy raises only the cachebuster
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/CssInjectionServiceTest.php pins `9.9.9-42`
+@e2e exclude a server-side version string: which number the cachebuster carries is not a page behaviour; proven by PHPUnit tests/Unit/Service/CssInjectionServiceTest.php pins `9.9.9-42`
 - GIVEN `installed_version` 9.9.9 and the theming cachebuster 42
 - WHEN the light layout's sheets are linked
 - THEN `header-workplace.css` MUST be linked with `?v=9.9.9-42`
