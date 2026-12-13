@@ -167,23 +167,23 @@ MUST save at once through `POST /apps/thematiq/app-menu/defaults` with `{topBarT
 "Saved" in the page's polite live region, and on a failure say why in an alert and set the switch
 back. The change MUST be listed among the changes in this session.
 
-#### Scenario: Checkbox reflects enabled state
+#### Scenario: Checkbox reflects enabled state (show Menu Labels Checkbox)
 - GIVEN the administrator's `menu.topBarTitles` is true
 - WHEN the settings panel loads
 - THEN "Show titles in the top bar" MUST be checked
 
-#### Scenario: Checkbox reflects disabled state
+#### Scenario: Checkbox reflects disabled state (show Menu Labels Checkbox)
 - GIVEN no `menu.topBarTitles` is stored
 - WHEN the settings panel loads
 - THEN "Show titles in the top bar" MUST NOT be checked
 
-#### Scenario: Checkbox label text and accessibility
+#### Scenario: Checkbox label text and accessibility (show Menu Labels Checkbox)
 - GIVEN the settings panel renders
 - THEN the switch MUST read "Show titles in the top bar" (localized via `$l->t()`) with `role="switch"`
 - AND its help text MUST be its description
 - AND the former text "Show text labels in app menu (hide icons)" MUST NOT be on the page
 
-#### Scenario: Checkbox change triggers API call
+#### Scenario: Checkbox change triggers API call (show Menu Labels Checkbox)
 @e2e exclude the request a toggle sends; proven by tests/vitest/adminLayoutTopBarTitles.spec.js (a toggle saves topBarTitles through the menu defaults and says Saved)
 - GIVEN the administrator toggles "Show titles in the top bar" on
 - WHEN the change is saved

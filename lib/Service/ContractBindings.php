@@ -65,7 +65,7 @@ final class ContractBindings {
 		$context->registerServiceAlias(DocumentAssetServiceInterface::class, DocumentAssetService::class);
 		$context->registerServiceAlias(GalleryInstallServiceInterface::class, GalleryInstallService::class);
 		$context->registerServiceAlias(GroupThemingServiceInterface::class, GroupThemingService::class);
-		$context->registerServiceAlias(ShippedTokenSetAuditServiceInterface::class, ShippedTokenSetAuditService::class);
+		$context->registerServiceAlias(ShippedTokenSetAuditServiceInterface::class, LazyShippedTokenSetAudit::class);
 		$context->registerServiceAlias(ThemeGalleryServiceInterface::class, ThemeGalleryService::class);
 		$context->registerServiceAlias(ThemeVersionRestoreServiceInterface::class, ThemeVersionRestoreService::class);
 		$context->registerServiceAlias(ThemingAuditServiceInterface::class, ThemingAuditService::class);

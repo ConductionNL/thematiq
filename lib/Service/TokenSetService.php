@@ -136,6 +136,23 @@ class TokenSetService {
 	}//end licenceConfig()
 
 	/**
+	 * How many token sets {@see self::getAvailableTokenSets()} lists, without building the catalogue.
+	 *
+	 * One entry per stylesheet in the release's `css/tokens/` and in the
+	 * runtime store, exactly the files the catalogue scans; the manifests,
+	 * the captured branding and the audits are not read.
+	 *
+	 * @return int The number of available token sets.
+	 *
+	 * @spec openspec/specs/token-sets/spec.md
+	 */
+	public function countAvailableTokenSets(): int {
+		$files = $this->setFiles->files->fileNames(appPath: $this->getAppPath(), directory: 'css/tokens', store: $this->setFiles->store);
+
+		return count(array_filter($files, static fn (string $file): bool => str_ends_with($file, '.css') === true));
+	}//end countAvailableTokenSets()
+
+	/**
 	 * Get all available token sets with metadata.
 	 *
 	 * Scans css/tokens/ for CSS files and merges metadata from token-sets.json.
@@ -489,14 +506,14 @@ class TokenSetService {
 	 * @spec openspec/specs/token-sets/spec.md#requirement-incomplete-sets-are-surfaced-in-the-admin-dropdown
 	 */
 	private function cachedShippedWarnings(ListedTokenSet $set): array {
-		$css = $this->setFiles->files->read(appPath: $set->appPath, name: 'css/tokens/' . $set->id . '.css', store: $this->setFiles->store);
+		$fingerprint = $this->setFiles->files->fingerprint(appPath: $set->appPath, name: 'css/tokens/' . $set->id . '.css', store: $this->setFiles->store);
 		$key = $set->id . '-' . md5(
 			(string)json_encode(
 				[
 					$this->setFiles->appManager->getAppVersion('thematiq'),
-					// Xxh3, not md5: the key hashes every shipped set's CSS (~9 MB) on each
-					// catalogue read; md5 took ~8.7 ms of that, xxh3 ~0.3 ms.
-					hash('xxh3', (string)$css),
+					// The file's fingerprint, not its content: hashing every shipped
+					// set's CSS (~9 MB) meant reading all of it on each catalogue read.
+					$fingerprint,
 					$set->entry['design_system'],
 					($set->entry['theming'] ?? []),
 					$set->meta,

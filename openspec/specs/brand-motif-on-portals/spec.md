@@ -201,7 +201,7 @@ section of the mapping, never by hand.
   a blue line after it, the current marker white with a #CC0000 ring and number, the plain alert
   #EAF0F7 with a 1px #B9CBE2 border, and the tab roles #D3D8DF and #CC0000
 
-#### Scenario: A set that names none keeps every value
+#### Scenario: A set that names none keeps every value (website type scale, controls and marks are vocabulary)
 - GIVEN a portal on a school set or on `vng`
 - WHEN the same roles are resolved
 - THEN the heading sizes MUST be 36px, 32px and 24px, the button border 1px, the alert border 2px,

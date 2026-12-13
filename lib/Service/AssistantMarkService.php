@@ -25,6 +25,7 @@ use OCA\Thematiq\Capabilities;
 use OCA\Thematiq\Service\Exception\AssistantMarkException;
 use OCP\IConfig;
 use OCP\IL10N;
+use Psr\Container\ContainerInterface;
 
 /**
  * Whether the organisation marks the fleet's AI assistant as the one it
@@ -84,14 +85,18 @@ class AssistantMarkService {
 	/**
 	 * Constructor.
 	 *
+	 * The e-mail footer (the default organisation name) and the theming
+	 * capability (the default logo) are resolved only when a default is
+	 * needed: the assistant panel asks for the mark on every open, the mark
+	 * is off by default, and the e-mail theming alone built the token set
+	 * service and its preview graph for that answer.
+	 *
 	 * @param IConfig $config App config.
-	 * @param EmailThemingService $emailTheming The email footer, for the default organisation name.
-	 * @param Capabilities $capabilities The theming capability, for the default logo.
+	 * @param ContainerInterface $container Resolves EmailThemingService and Capabilities when a default is needed.
 	 */
 	public function __construct(
 		private readonly IConfig $config,
-		private readonly EmailThemingService $emailTheming,
-		private readonly Capabilities $capabilities,
+		private readonly ContainerInterface $container,
 	) {
 	}//end __construct()
 
@@ -148,8 +153,12 @@ class AssistantMarkService {
 	 * @spec openspec/specs/assistant-approved-mark/spec.md
 	 */
 	public function forUser(IL10N $l10n): array {
+		if ($this->get(key: self::KEY_ENABLED) !== '1') {
+			return ['enabled' => false];
+		}
+
 		$organisation = $this->effectiveOrganisation();
-		if ($this->get(key: self::KEY_ENABLED) !== '1' || $organisation === '') {
+		if ($organisation === '') {
 			return ['enabled' => false];
 		}
 
@@ -328,7 +337,7 @@ class AssistantMarkService {
 	 * @spec openspec/specs/assistant-approved-mark/spec.md
 	 */
 	private function defaultOrganisation(): string {
-		return trim((string)($this->emailTheming->getFooterConfig()['orgName'] ?? ''));
+		return trim((string)($this->emailTheming()->getFooterConfig()['orgName'] ?? ''));
 	}//end defaultOrganisation()
 
 	/**
@@ -339,7 +348,7 @@ class AssistantMarkService {
 	 * @spec openspec/specs/assistant-approved-mark/spec.md
 	 */
 	private function defaultLogo(): ?string {
-		$logos = ($this->capabilities->getCapabilities()['nldesign']['logos'] ?? []);
+		$logos = ($this->capabilities()->getCapabilities()['nldesign']['logos'] ?? []);
 		if (is_array($logos) === false || is_string($logos['default'] ?? null) === false) {
 			return null;
 		}
@@ -376,4 +385,28 @@ class AssistantMarkService {
 	private function get(string $key): string {
 		return trim((string)$this->config->getAppValue(Application::APP_ID, $key, ''));
 	}//end get()
+
+	/**
+	 * The e-mail theming service, for the default organisation name.
+	 *
+	 * @return EmailThemingService The service.
+	 */
+	private function emailTheming(): EmailThemingService {
+		$service = $this->container->get(EmailThemingService::class);
+		assert($service instanceof EmailThemingService);
+
+		return $service;
+	}//end emailTheming()
+
+	/**
+	 * The theming capability, for the default logo.
+	 *
+	 * @return Capabilities The capability.
+	 */
+	private function capabilities(): Capabilities {
+		$capabilities = $this->container->get(Capabilities::class);
+		assert($capabilities instanceof Capabilities);
+
+		return $capabilities;
+	}//end capabilities()
 }//end class

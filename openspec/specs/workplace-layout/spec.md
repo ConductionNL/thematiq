@@ -48,7 +48,9 @@ MUST show the name alone when the role is empty. With nobody signed in, nothing 
 failure MUST be logged and MUST leave the bar with Nextcloud's avatar. The label's words MUST sit
 in a column of 150px at most, the name and the role each ending in an ellipsis, so a long role never
 pushes the search field under 160px or folds a pin; the menu button's `title` MUST carry the full
-name and, when there is one, the role.
+name and, when there is one, the role. The profile holds one role in one language: when the
+person's user setting `thematiq/role_translations` (a JSON map of language code to role) names the
+page's language, or its base language, the bar MUST show that role instead.
 
 #### Scenario: The board's person
 - GIVEN Pieter Jansen, whose profile role is "Woo-coördinator"
@@ -59,6 +61,11 @@ name and, when there is one, the role.
 - GIVEN a person without a profile role
 - WHEN the bar renders
 - THEN it MUST show the initials and the name only
+
+#### Scenario: The role in the page's language
+- GIVEN Sanne Verhoeven, whose profile role is "Registratiemedewerker" and whose role translations are `{"en": "Registration officer"}`
+- WHEN a page renders with the workplace bar in English, and later in Dutch
+- THEN the bar MUST show "Registration officer" in English and "Registratiemedewerker" in Dutch
 
 #### Scenario: A long role
 - GIVEN Ellen Vink, whose profile role is "Kantoor en personeelszaken", on a bar with six titled pins and the written button Nieuwe medewerker
@@ -280,7 +287,7 @@ the stripe in both places, the watermark drawn. A stored choice MUST always win 
 - WHEN the options are resolved
 - THEN the navigation width MUST be 264, the entry style `soft`, the placement `header-and-login` and the watermark on
 
-#### Scenario: Every other shipped set stays as it was
+#### Scenario: Every other shipped set stays as it was (token Set May Carry The Newer Layout Defaults)
 @e2e exclude Pure service logic: PHPUnit tests/Unit/Service/LayoutOptionsServiceTest.php walks every shipped set
 - GIVEN no stored choice
 - WHEN the four options are resolved for every shipped set except `zuiddrecht` and `frankendesk`
@@ -413,7 +420,7 @@ link MUST be dropped without a label, or when its address is not an http(s) addr
 this server. At most six links MUST be shown. An administrator MAY store the same shape in the app
 config key `not_found_copy`; its keys MUST win over the set's, key by key.
 
-#### Scenario: Zuiddrecht ships the board's copy
+#### Scenario: Zuiddrecht ships the board's copy (token set may carry the not-found copy)
 @e2e exclude Pure service logic: PHPUnit tests/Unit/Service/NotFoundCopyServiceTest.php reads the shipped manifest
 - GIVEN the token set `zuiddrecht` and a Dutch request
 - WHEN the not-found copy is resolved
@@ -1134,7 +1141,7 @@ submit, reset and device labels and the footer line.
 With the kvk set, the app navigation MUST draw its column as board kvk/Sidebar: 20px top and 14px
 side padding, 42px square entries 10px in from the column, and every count orange with dark figures.
 
-#### Scenario: Dossiq's work queue
+#### Scenario: Dossiq's work queue (kVK Navigation Column Follows kvk/Sidebar)
 - GIVEN the kvk set and Dossiq's navigation in nextcloud-vue's board look
 - WHEN the work queue is drawn at 1440px
 - THEN the create button MUST start 14px from the column's edge and 20px from its top
@@ -1243,13 +1250,13 @@ For a set that puts `--thematiq-pin-current-on-named-page: none` on the pin row,
 `aria-current` (nor its look) while the root element carries a non-empty `data-page-name`. Every other set MUST mark
 the open app's pin current as before.
 
-#### Scenario: KVK dashboard
+#### Scenario: KVK dashboard (named Page May Mark No Pinned App Current)
 - GIVEN the kvk set, Intranet (launchpad) pinned, and LaunchPad showing a dashboard with `data-page-name="Dashboard"`
 - WHEN the bar is drawn or the attribute appears without a reload
 - THEN no pin MUST be current
 - AND when the attribute is removed the Intranet pin MUST be current again
 
-#### Scenario: Another set
+#### Scenario: Another set (named Page May Mark No Pinned App Current)
 - GIVEN the zuiddrecht set and a dashboard with `data-page-name`
 - WHEN the bar is drawn
 - THEN the open app's pin MUST stay current
@@ -1270,7 +1277,7 @@ set MUST draw it on a launchpad dashboard region with a look background, over th
 - WHEN the KCC dashboard is drawn
 - THEN no watermark is drawn
 
-#### Scenario: another set
+#### Scenario: another set (page watermark is not hidden by a ground inside)
 - GIVEN the zuiddrecht set
 - WHEN any page is drawn
 - THEN nothing changes: the variable is not read by its sheets
@@ -1335,7 +1342,7 @@ field after the pins, 16px on and at most 420px wide, followed by the bell and t
 - AND the search MUST be a 40px field after the pins, at most 420px wide
 - AND the bell MUST show "2" in an 18px violet badge
 
-#### Scenario: Another set
+#### Scenario: Another set (hairline Bar Lays Its Start And Search Out As)
 - GIVEN the zuiddrecht or kvk set
 - WHEN any page is drawn
 - THEN css/header-hairline.css MUST NOT be loaded and their bar MUST be unchanged

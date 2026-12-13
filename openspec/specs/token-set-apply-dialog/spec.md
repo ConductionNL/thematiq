@@ -77,7 +77,7 @@ Checked rows MUST update the live page preview immediately as the admin checks a
 - THEN the page behind the dialog MUST show `--color-primary` in the new token-set color
 - AND this preview MUST be applied via inline style injection, not by writing `custom-overrides.css`
 
-#### Scenario: Admin unchecks a row
+#### Scenario: Admin unchecks a row (live Preview in Dialog)
 - GIVEN `--color-primary` was previewing the new value
 - WHEN the admin unchecks the `--color-primary` row
 - THEN the live preview MUST revert `--color-primary` to its current resolved value
