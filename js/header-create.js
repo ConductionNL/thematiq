@@ -150,7 +150,7 @@
 	 * @param {object} source The shared Create actions.
 	 * @return {string} The label.
 	 * @spec openspec/changes/kvk-header-end/specs/token-sets/spec.md
-	 * @spec openspec/changes/conduction-new-bar-details/specs/workplace-quick-add/spec.md
+	 * @spec openspec/specs/workplace-quick-add/spec.md
 	 */
 	function labelOf(source) {
 		if (setAsks(GENERIC)) {
