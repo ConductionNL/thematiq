@@ -24,6 +24,7 @@ use OCA\Thematiq\AppInfo\Application;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\AppData\IAppDataFactory;
 use OCP\Files\SimpleFS\ISimpleFolder;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -66,17 +67,32 @@ class ThemeVersionService {
 	 * Constructor.
 	 *
 	 * @param IAppDataFactory $appDataFactory The app data factory.
-	 * @param ConfigBundleService $bundleService Produces the bundle a version holds.
+	 * @param ContainerInterface $container Resolves the bundle service, only when a version is captured.
 	 * @param ITimeFactory $timeFactory The clock.
 	 * @param LoggerInterface $logger Records a version that could not be kept.
 	 */
 	public function __construct(
 		private readonly IAppDataFactory $appDataFactory,
-		private readonly ConfigBundleService $bundleService,
+		private readonly ContainerInterface $container,
 		private readonly ITimeFactory $timeFactory,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
+
+	/**
+	 * The service that produces the bundle a version holds.
+	 *
+	 * Resolved on use: every read of the active set reaches this service
+	 * through the audit log, and the bundle service's constructor graph is
+	 * the whole apply pipeline, which only a capture needs.
+	 *
+	 * @return ConfigBundleService The bundle service.
+	 *
+	 * @spec openspec/specs/theme-versions/spec.md
+	 */
+	private function bundleService(): ConfigBundleService {
+		return $this->container->get(ConfigBundleService::class);
+	}//end bundleService()
 
 	/**
 	 * Keep the current configuration as a new version.
@@ -98,7 +114,7 @@ class ThemeVersionService {
 				'ts' => gmdate('Y-m-d\TH:i:s\Z', $time),
 				'actor' => $actor,
 				'action' => $auditAction,
-				'bundle' => $this->bundleService->export(),
+				'bundle' => $this->bundleService()->export(),
 			];
 			$folder->newFile($id . '.json', json_encode($record, (JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)));
 			$this->prune(folder: $folder);
