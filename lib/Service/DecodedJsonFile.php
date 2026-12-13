@@ -30,6 +30,10 @@ namespace OCA\Thematiq\Service;
  * came from, so a changed file is decoded again and a reader never sees
  * stale content. PHP's copy-on-write lets every reader hold the same arrays.
  *
+ * A file with a current compiled copy ({@see CompiledJsonFile}) is not
+ * decoded at all: the copy is included instead, which OPcache answers from
+ * shared memory without allocating the arrays again.
+ *
  * @spec openspec/specs/token-sets/spec.md
  */
 final class DecodedJsonFile {
@@ -60,12 +64,16 @@ final class DecodedJsonFile {
 			return null;
 		}
 
-		$hash = hash(algo: 'xxh3', data: $content);
+		$hash = hash(algo: CompiledJsonFile::HASH_ALGO, data: $content);
 		if ((self::$decoded[$path]['hash'] ?? null) === $hash) {
 			return self::$decoded[$path]['data'];
 		}
 
-		$data = json_decode($content, true);
+		$data = (new CompiledJsonFile())->read(jsonPath: $path, hash: $hash);
+		if ($data === null) {
+			$data = json_decode($content, true);
+		}
+
 		if (is_array($data) === false) {
 			$data = null;
 		}
