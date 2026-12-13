@@ -244,7 +244,7 @@ The app MUST expose a public health check endpoint at `GET /api/health` for moni
 - AND the keys of `checks` MUST be exactly the check ids declared in `src/manifest.json`
 
 #### Scenario: Critical check failure yields 503 under adr006 policy
-@e2e exclude a failing database or appEnabled check cannot be induced from a browser; PHPUnit tests/Unit/Controller/HealthControllerEngineResultTest.php::testCriticalEngineFailureIsServedAs503 asserts the 503 envelope, and openregister tests/Unit/AppHost/HealthCheckExecutorTest.php::testCriticalFailureUnderAdr006Yields503 asserts the engine policy
+@e2e exclude a failing database or appEnabled check cannot be induced from a browser; PHPUnit tests/Unit/Controller/HealthControllerEngineResultTest.php::testCriticalEngineFailureIsServedAs503 asserts the 503 envelope, and openregister tests/Unit/AppHost/Observability/HealthCheckExecutorTest.php::testCriticalFailureUnderAdr006Yields503 asserts the engine policy
 - GIVEN a `severity: "critical"` check (database or appEnabled) fails
 - WHEN the health endpoint is called
 - THEN the response MUST be HTTP 503 with `status: "error"` and the failing check value starting with `failed`
