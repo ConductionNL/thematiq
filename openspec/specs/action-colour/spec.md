@@ -110,7 +110,7 @@ tints MUST NOT follow the action colour (see `The action colour reaches the main
 else`). In a dark variant the action colour MUST get a dark value, and the main button's dark colour
 MUST be derived from it.
 
-#### Scenario: A set with a green main button
+#### Scenario: A set with a green main button (token set may declare an action colour)
 @e2e exclude Stylesheet cascade of a token no shipped set declares; covered by PHPUnit (ActionColourTokenTest) and the browser comparison in design.md
 - GIVEN a token set with primary `#1a67a3` that declares `--nldesign-color-action: #1f883d`
 - WHEN a page with a main button is drawn
