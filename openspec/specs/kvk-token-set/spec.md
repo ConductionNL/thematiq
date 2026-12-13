@@ -61,7 +61,7 @@ ink (#343434, 400), and the bar's end MUST space its parts as board kvk/Header d
 - THEN the create button, the bell, contacts and the person MUST be 4px apart (8px after the create button)
 - AND the search field MUST end 16px before the create button
 
-#### Scenario: Another set
+#### Scenario: Another set (kvk pinned apps read in the body ink)
 - GIVEN the zuiddrecht set
 - THEN the pins and the bar's end MUST be drawn as before
 
@@ -82,7 +82,7 @@ The kvk set MUST draw the portal footer's logo at 116x32 without the portal's na
 - WHEN a visitor opens any Mijn KVK page
 - THEN the footer's first row starts at x 114 with "Vraag over je inschrijving ..."
 
-#### Scenario: Another set
+#### Scenario: Another set (mijn KVK footer takes the board's brand column and)
 - GIVEN the zuiddrecht set
 - WHEN a resident opens the portal
 - THEN the footer logo has the header logo's size, as before
