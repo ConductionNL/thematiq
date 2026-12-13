@@ -403,6 +403,37 @@ describe('the Quick add button', () => {
 			document.documentElement.style.removeProperty('--thematiq-quick-add-labelled')
 		}
 	})
+	it('writes the one generic word on every page when the set asks for it', async () => {
+		document.documentElement.style.setProperty('--thematiq-quick-add-labelled', '1')
+		document.documentElement.style.setProperty('--thematiq-quick-add-generic-label', '1')
+		document.body.insertAdjacentHTML(
+			'beforeend',
+			'<div id="content"><div id="app-navigation-vue"><div class="app-navigation-new"><button>Nieuwe zaak</button></div></div></div>',
+		)
+		try {
+			installState('dossiq')
+			await loadScript()
+			const button = document.querySelector('.thematiq-quick-add__button')
+			expect(button.querySelector('.thematiq-quick-add__label').textContent).toBe('New')
+			expect(button.hasAttribute('aria-label')).toBe(false)
+		} finally {
+			document.documentElement.style.removeProperty('--thematiq-quick-add-labelled')
+			document.documentElement.style.removeProperty('--thematiq-quick-add-generic-label')
+		}
+	})
+
+	it('keeps the generic word round and unlabelled without the labelled option', async () => {
+		document.documentElement.style.setProperty('--thematiq-quick-add-generic-label', '1')
+		try {
+			installState('mail')
+			await loadScript()
+			expect(document.querySelector('.thematiq-quick-add__label')).toBeNull()
+			expect(document.querySelector('.thematiq-quick-add__button').getAttribute('aria-label')).toBe('Quick add')
+		} finally {
+			document.documentElement.style.removeProperty('--thematiq-quick-add-generic-label')
+		}
+	})
+
 	it('hides the button on an app without its own create button when the set asks for it', async () => {
 		document.documentElement.style.setProperty('--thematiq-quick-add-own-only', '1')
 		try {

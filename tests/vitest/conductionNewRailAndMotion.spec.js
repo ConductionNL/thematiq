@@ -199,3 +199,74 @@ describe('conduction-new motion tokens', () => {
 		}
 	})
 })
+
+describe('conduction-new bar details (Header board)', () => {
+	const bar = ':root body:not(#body-login) #header:not(#x)'
+
+	it('asks for the written create button with one word, and the number on the bell', () => {
+		expect(tokens['--thematiq-quick-add-labelled']).toBe('1')
+		expect(tokens['--thematiq-quick-add-generic-label']).toBe('1')
+		expect(tokens['--thematiq-bell-count']).toBe('1')
+	})
+
+	it('keeps the board 20px before the emblem and 16px after the account', () => {
+		expect(declsFor((s) => s === bar)['padding-inline']).toBe('20px 16px !important')
+		expect(declsFor(ends('.thematiq-user-chip')).padding).toBe('0 6px 0 4px')
+	})
+
+	it('draws the mesh as a decorative mask in the bar line colour, right-anchored, behind the controls', () => {
+		const mesh = declsFor((s) => s === `${bar}::before`)
+		expect(mesh.content).toBe("'' !important")
+		expect(mesh['background-color']).toBe('var(--conduction-new-bar-line)')
+		expect(mesh['pointer-events']).toBe('none')
+		expect(mesh['z-index']).toBe('-1')
+		expect(mesh.mask).toBe('var(--conduction-new-bar-mesh) right top / 520px 100% no-repeat')
+		const svg = decodeURIComponent(mesh['--conduction-new-bar-mesh'])
+		expect(svg).toContain("fill='none'")
+		expect(svg).not.toMatch(/gradient|rgba/i)
+		// Pointy-top: each hexagon starts at its top vertex.
+		expect(svg).toContain("points='0,-16 13.86,-8 13.86,8 0,16 -13.86,8 -13.86,-8'")
+	})
+
+	it('writes the bell count in a white hexagon with cobalt ink', () => {
+		const count = declsFor(ends('.header-menu__trigger[data-thematiq-bell-count]:has(.notification__dot)::after'))
+		expect(count.content).toBe('attr(data-thematiq-bell-count)')
+		expect(count.height).toBe('20px')
+		expect(count['min-width']).toBe('18px')
+		expect(count.color).toBe('var(--conduction-new-bar-badge-ink)')
+		const dot = declsFor(ends('.header-menu__trigger:has(.notification__dot)::after'))
+		expect(dot['background-color']).toBe('var(--conduction-new-bar-badge)')
+		expect(dot['clip-path']).toBe('polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)')
+	})
+
+	it('draws the app grid as the board hex cluster', () => {
+		const grid = declsFor(ends('.app-menu__waffle .dots-grid-icon'))
+		expect(grid['--tq-icon']).toContain('M12 1.5 15.5 3.5v4L12 9.5 8.5 7.5v-4Z')
+		expect(grid.width).toBe('22px')
+	})
+
+	it('writes Nieuw on the coral button and keeps the word as the name on a phone', () => {
+		const button = declsFor(ends('.thematiq-quick-add--labelled .thematiq-quick-add__button'))
+		expect(button.padding).toBe('0 16px 0 12px')
+		expect(button['font-weight']).toBe('600')
+		expect(button.border).toBe('1px solid var(--conduction-new-bar-create)')
+		const phone = declsFor(ends('.thematiq-quick-add__label'), '(max-width: 512px)')
+		expect(phone['clip-path']).toBe('inset(50%)')
+		expect(phone.display).toBeUndefined()
+	})
+})
+
+describe('conduction-new account end (Header board, 390px)', () => {
+	it('spaces the end of the bar as the board: 4px gaps, the divider 8px clear', () => {
+		expect(declsFor(ends('#header:not(#x) .header-end')).gap).toBe('4px')
+		expect(declsFor(ends('.header-end > :has(+ #user-menu)::after'))['margin-inline']).toBe('8px')
+	})
+
+	it('hangs the account menu under the account on a phone, on the bar 16px end line', () => {
+		const sheet = declsFor(ends('#user-menu .header-menu__wrapper'), '(max-width: 512px)')
+		expect(sheet.top).toBe('var(--header-height) !important')
+		expect(sheet['inset-inline']).toBe('auto 16px !important')
+		expect(sheet.width).toBe('min(320px, calc(100vw - 32px)) !important')
+		expect(declsFor(ends('#user-menu .header-menu__carret'), '(max-width: 512px)').display).toBe('none !important')
+	})
+})
