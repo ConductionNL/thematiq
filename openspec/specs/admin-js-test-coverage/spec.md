@@ -13,15 +13,12 @@ The pure logic units of the admin page MUST have dedicated Vitest unit tests tha
 
 #### Scenario: escapeHtml neutralizes script-injection input
 
-
 - GIVEN the string `<script>alert(1)</script>`
 - WHEN `escapeHtml()` is called with that string
 - THEN the returned string MUST NOT contain an unescaped `<script>` tag
 - AND the returned string, when inserted into `innerHTML`, MUST render as inert text
 
 #### Scenario: Disabled-apps payload reflects unchecked checkboxes only
-
-@e2e exclude pure function plus the caller; proven by tests/vitest/admin.spec.js 'lists exactly the unchecked apps, in order, and never a checked one' and 'posts the unchecked apps as the exclusion list'
 
 - GIVEN a set of app checkbox states where some are checked (themed) and some are unchecked
   (excluded)
