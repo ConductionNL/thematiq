@@ -631,3 +631,23 @@ describe('proxyservices: the font', () => {
 		},
 	)
 })
+
+describe('proxyservices: the sign-in button (board SignIn)', () => {
+	for (const [scheme, { tokens }] of Object.entries(SCHEMES)) {
+		it('is the orange with black on it in the ' + scheme + ' scheme', () => {
+			const background = tokens['--nldesign-component-login-button-background-color']
+			const text = tokens['--nldesign-component-login-button-color']
+			expect(background).toBe('#fa3200')
+			expect(text).toBe('#000000')
+			expect(ratio(text, background)).toBeGreaterThanOrEqual(4.5)
+			const hover = tokens['--nldesign-component-login-button-hover-background-color']
+			expect(hover).toBe('#ffffff')
+			expect(ratio(text, hover)).toBeGreaterThanOrEqual(4.5)
+		})
+	}
+
+	it('leaves Nextcloud primary elsewhere Proxy black', () => {
+		expect(LIGHT['--nldesign-color-primary']).toBe('#1e1e1e')
+		expect(LIGHT['--nldesign-color-primary-text']).toBe('#ffffff')
+	})
+})

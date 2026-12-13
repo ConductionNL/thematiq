@@ -10,7 +10,9 @@
       label, generated #ebebeb, is 3.21:1. In the dark the orange is
       proxy.nl's #fa3200 with black #000000 on it (5.52:1), as the design
       system's dark scheme keeps it: the count badge, the component
-      library's primary button and the hero button.
+      library's primary button, the hero button and the login page's
+      sign-in button (board proxyservices/SignIn), which turns white with
+      black on it under the pointer, as in the light.
 
    2. THE LOGO ON THE LOGIN CARD. The logo is the black wordmark with the
       orange flame, drawn on the white card as it is. The NL Design sheet
@@ -37,6 +39,9 @@
 		--nldesign-color-button-primary-text: #000000;
 		--nldesign-hero-action-background-color: #fa3200;
 		--nldesign-hero-action-color: #000000;
+		--nldesign-component-login-button-background-color: #fa3200;
+		--nldesign-component-login-button-color: #000000;
+		--nldesign-component-login-button-hover-background-color: #ffffff;
 	}
 }
 
@@ -49,6 +54,9 @@
 	--nldesign-color-button-primary-text: #000000;
 	--nldesign-hero-action-background-color: #fa3200;
 	--nldesign-hero-action-color: #000000;
+	--nldesign-component-login-button-background-color: #fa3200;
+	--nldesign-component-login-button-color: #000000;
+	--nldesign-component-login-button-hover-background-color: #ffffff;
 }
 
 #body-login .guest-box.login-box::after,
