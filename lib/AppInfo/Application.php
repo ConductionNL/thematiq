@@ -32,12 +32,14 @@ use OCA\Thematiq\Middleware\ParameterRangeMiddleware;
 use OCA\Thematiq\Service\ContractBindings;
 use OCA\Thematiq\Service\RuntimeFile\CachedRuntimeFileStore;
 use OCA\Thematiq\Service\RuntimeFile\RuntimeFileStore;
+use OCA\Thematiq\Service\TokenSetAudits;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\AppFramework\Http\Events\BeforeLoginTemplateRenderedEvent;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
+use Psr\Container\ContainerInterface;
 
 /**
  * Main application class for NL Design.
@@ -145,6 +147,13 @@ class Application extends App implements IBootstrap {
 		// Other components depend on the contracts in lib/Kernel/Contracts;
 		// each one resolves to the service that implements it.
 		(new ContractBindings())->register(context: $context);
+
+		// The token set audits are resolved on first use: TokenSetService is
+		// built on many requests that never audit a set. See TokenSetAudits.
+		$context->registerService(
+			TokenSetAudits::class,
+			static fn (ContainerInterface $container): TokenSetAudits => new TokenSetAudits(container: $container)
+		);
 
 		// Theme as code (openspec/specs/theme-as-code/spec.md): while
 		// thematiq.config_source_lock is on, configuration setters answer 423.
