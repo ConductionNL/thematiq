@@ -40,7 +40,7 @@ An unknown key or a value outside its rule MUST refuse the whole save with 400 n
 nothing MUST be stored. A key sent as null MUST follow the default again.
 
 #### Scenario: A person may not change the theming
-@e2e exclude Pure controller logic: PHPUnit tests/Unit/Controller/AppMenuSettingsControllerTest.php (testAPersonSavesOnlyTheirOwnKeys)
+@e2e exclude a request the page never sends: the settings form offers no such value, so only a hand-made request reaches this refusal; proven by PHPUnit tests/Unit/Controller/AppMenuSettingsControllerTest.php (testAPersonSavesOnlyTheirOwnKeys)
 - GIVEN a person who is not an administrator
 - WHEN they send `{columns: 3}`
 - THEN the answer MUST be 400 naming `columns` and nothing MUST change
@@ -70,7 +70,6 @@ needs no upgrade. The admin page MUST no longer edit external apps: its block po
 Menu settings, and its endpoints `/settings/external-apps` and `/settings/openproject` are gone.
 
 #### Scenario: The demo's OpenProject and XWiki move
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuLegacyExternalAppsTest.php (testTheAdminPageAppsMoveOnceAndKeepTheirKeys)
 - GIVEN OpenProject at `http://localhost:8077` and XWiki at `http://localhost:8078` on the admin page
 - WHEN the menu is drawn
 - THEN Menu settings MUST list Work packages, Gantt charts, Boards, Meetings and XWiki with edit and delete
@@ -91,13 +90,11 @@ icon MUST be a PNG or an SVG without script, event handlers or foreign objects, 
 people with `Content-Security-Policy: default-src 'none'` and `X-Content-Type-Options: nosniff`.
 
 #### Scenario: An http address is refused
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuSettingsTest.php (testAnExternalAppIsChecked)
 - GIVEN an external app with the address `http://intranet.example.org`
 - WHEN it is saved
 - THEN the answer MUST be 400 naming `externalApps`
 
 #### Scenario: An SVG with script is refused
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuIconsTest.php (testWhatMayNotRunOrIsTooLargeIsRefused)
 - GIVEN an SVG icon with a script element
 - WHEN it is uploaded
 - THEN it MUST NOT be stored
@@ -240,14 +237,14 @@ does, MUST be read as the same value for both new keys and MUST NOT store the ol
 setup MUST send the two new keys.
 
 #### Scenario: An administrator who switched create actions off keeps both off
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuSettingsTest.php (testTheFormerCreateSwitchMovesIntoBothNewSwitches)
+@e2e exclude a stored-value migration with no page of its own: the former switch is rewritten when the menu is read; proven by PHPUnit tests/Unit/Service/AppMenuSettingsTest.php (testTheFormerCreateSwitchMovesIntoBothNewSwitches)
 - GIVEN the app value `menu.showCreateActions` is false
 - WHEN the menu is drawn
 - THEN `menu.showCreateButton` and `menu.showCreateRow` MUST be false
 - AND `menu.showCreateActions` MUST be gone
 
 #### Scenario: The old key on a save sets both
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuSettingsTest.php (testTheFormerCreateSwitchOnASaveSetsBoth)
+@e2e exclude a request the page never sends: the retired showCreateActions key reaches the server only from an old client; proven by PHPUnit tests/Unit/Service/AppMenuSettingsTest.php (testTheFormerCreateSwitchOnASaveSetsBoth)
 - GIVEN an administrator
 - WHEN `{showCreateActions: false}` is sent to `POST /apps/thematiq/app-menu/defaults`
 - THEN `menu.showCreateButton` and `menu.showCreateRow` MUST be false and `menu.showCreateActions` MUST NOT be stored
@@ -353,13 +350,11 @@ Boards: AppMenuConfiguration, AppMenu.
 - THEN the contacts menu button MUST stand after the bell in the top bar
 
 #### Scenario: A person's switch wins over the administrator's default (contacts menu in the top bar switches off for)
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuSettingsTest.php (testAPersonsContactsMenuSwitchWinsOverTheAdministrators)
 - GIVEN the administrator switched the contacts menu off for everyone
 - AND Anna switched it on for herself in Menu settings
 - THEN Anna's top bar MUST have the contacts menu and Bob's MUST NOT
 
 #### Scenario: The stylesheet comes only with the switch off
-@e2e exclude asset loading of one page request; proven by tests/Unit/Service/AppMenuServiceTest.php (testTheContactsMenuStylesheetLoadsOnlyWhenSwitchedOff)
 - GIVEN the effective `showContactsMenu` is off
 - WHEN a page with the workplace top bar is drawn
 - THEN `css/top-bar-no-contacts.css` MUST be added, and with it on MUST NOT
@@ -410,19 +405,18 @@ MUST remove it with the other `menu.<key>` values. With the classic menu style i
 Boards: AppMenuTheming.
 
 #### Scenario: Titles are on unless the administrator switches them off
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuSettingsTest.php (testTitlesShipOnAndFollowTheAdministrator)
 - GIVEN no `menu.titles` is stored
 - THEN the effective `titles` MUST be true
 - AND after an administrator stores `{titles: false}` for everyone it MUST be false for every person
 
 #### Scenario: A person may not switch titles off for themselves
-@e2e exclude Pure controller logic: PHPUnit tests/Unit/Controller/AppMenuSettingsControllerTest.php (testAPersonMayNotSetTitles)
+@e2e exclude a request the page never sends: the settings form offers no such value, so only a hand-made request reaches this refusal; proven by PHPUnit tests/Unit/Controller/AppMenuSettingsControllerTest.php (testAPersonMayNotSetTitles)
 - GIVEN a person who is not an administrator
 - WHEN they send `{titles: false}` to `POST /apps/thematiq/app-menu/settings`
 - THEN the answer MUST be 400 naming `titles` and nothing MUST change
 
 #### Scenario: A value that is not a switch is refused
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuSettingsTest.php (testTitlesIsASwitch)
+@e2e exclude a request the page never sends: the settings form offers no such value, so only a hand-made request reaches this refusal; proven by PHPUnit tests/Unit/Service/AppMenuSettingsTest.php (testTitlesIsASwitch)
 - GIVEN an administrator
 - WHEN they send `{titles: "no"}` to `POST /apps/thematiq/app-menu/defaults`
 - THEN the answer MUST be 400 naming `titles` and nothing MUST be stored
@@ -541,7 +535,6 @@ disable Show payoff. Save with For everyone MUST send it with the other settings
 Boards: AppMenuTheming, TqLayout.
 
 #### Scenario: Titles in the top bar are off unless the administrator switches them on
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuSettingsTest.php (testTopBarTitlesShipOff)
 - GIVEN neither `menu.topBarTitles` nor `show_menu_labels` is stored
 - THEN the effective `topBarTitles` MUST be false
 
@@ -558,7 +551,7 @@ Boards: AppMenuTheming, TqLayout.
 - AND "Show payoff" MUST stay as it was
 
 #### Scenario: A person may not set titles in the top bar
-@e2e exclude Pure controller logic: PHPUnit tests/Unit/Controller/AppMenuSettingsControllerTest.php (testAPersonMayNotSetTopBarTitles)
+@e2e exclude a request the page never sends: the settings form offers no such value, so only a hand-made request reaches this refusal; proven by PHPUnit tests/Unit/Controller/AppMenuSettingsControllerTest.php (testAPersonMayNotSetTopBarTitles)
 - GIVEN a person who is not an administrator
 - WHEN they send `{topBarTitles: true}` to `POST /apps/thematiq/app-menu/settings`
 - THEN the answer MUST be 400 naming `topBarTitles` and nothing MUST change
@@ -599,19 +592,18 @@ MUST refuse the whole save with 400 naming `personalPolicy`, and nothing MUST be
 read as `free` for the key it names.
 
 #### Scenario: No policy leaves everything free
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuPolicyTest.php
 - GIVEN an install where nobody set a personal policy
 - THEN every personal key MUST read as `free`
 - AND a person's pins MUST still win over the administrator's
 
 #### Scenario: Additive on a switch is refused
-@e2e exclude Pure controller logic: PHPUnit tests/Unit/Controller/AppMenuPolicyControllersTest.php
+@e2e exclude a request the page never sends: the settings form offers no such value, so only a hand-made request reaches this refusal; proven by PHPUnit tests/Unit/Controller/AppMenuPolicyControllersTest.php
 - GIVEN an administrator
 - WHEN they send `{personalPolicy: {showCreateRow: "additive"}}`
 - THEN the answer MUST be 400 naming `personalPolicy` and nothing MUST change
 
 #### Scenario: An unknown key is refused
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuPolicyTest.php
+@e2e exclude a request the page never sends: the settings form offers no such value, so only a hand-made request reaches this refusal; proven by PHPUnit tests/Unit/Service/AppMenuPolicyTest.php
 - WHEN an administrator sends `{personalPolicy: {columns: "fixed"}}`
 - THEN the save MUST be refused naming `personalPolicy`
 
@@ -631,13 +623,12 @@ MUST answer 403 when `order` is fixed; nothing MUST be stored.
 - THEN Anna's menu MUST have the order Mail, Files
 
 #### Scenario: A person cannot change a fixed switch
-@e2e exclude Pure controller logic: PHPUnit tests/Unit/Controller/AppMenuPolicyControllersTest.php
+@e2e exclude a request the page never sends: the settings form offers no such value, so only a hand-made request reaches this refusal; proven by PHPUnit tests/Unit/Controller/AppMenuPolicyControllersTest.php
 - GIVEN `showCreateRow` is fixed
 - WHEN Anna sends `{showCreateRow: false}`
 - THEN the answer MUST be 400 naming `showCreateRow` and nothing MUST change
 
 #### Scenario: Drag to pin is refused when pins are fixed
-@e2e exclude Pure controller logic: PHPUnit tests/Unit/Controller/AppMenuPolicyControllersTest.php
 - GIVEN `pinned` is fixed
 - WHEN Anna drags Deck to the pins
 - THEN the answer MUST be 403 and her stored pins MUST NOT change
@@ -652,7 +643,6 @@ for `pinned` the person's own MUST be cut so the total stays at most 5. The pins
 and answer with the effective pins.
 
 #### Scenario: The administrator's pins stay
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuPolicyTest.php
 - GIVEN an administrator pinned Intranet, Mail and Calendar and made `pinned` additive
 - AND Anna sends the pins Deck, Mail
 - THEN Anna's stored pins MUST be Deck
@@ -693,13 +683,11 @@ policy as `appMenu.personalPolicy` and import it with the same check (a value th
 nothing is imported). An install MAY seed it with `occ config:app:set thematiq menu.personalPolicy`.
 
 #### Scenario: A changed policy is audited
-@e2e exclude Pure controller logic: PHPUnit tests/Unit/Controller/AppMenuPolicyControllersTest.php
 - GIVEN `pinned` is free
 - WHEN an administrator makes it additive
 - THEN the audit trail MUST hold `toggle_changed` for `menu.personalPolicy` with old `{}` and new `{"pinned":"additive"}`
 
 #### Scenario: A bundle carries the policy
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/ConfigBundleServiceTest.php
 - GIVEN a bundle with `appMenu.personalPolicy` `{"pinned":"additive","hidden":"additive"}`
 - WHEN it is imported
 - THEN `menu.personalPolicy` MUST hold that object
