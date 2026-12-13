@@ -219,11 +219,13 @@ header#header {
 	min-height: 100vh !important;
 }
 
-/* Login form container - main background, no shadows */
+/* Login form container - main background, no shadows. A guest page's big
+   icon (.icon-big: the lock on 403, the error sign on maintenance) is not a
+   container: the background shorthand wiped its icon to a white box. */
 #body-login form,
 #body-login .login-form,
 #body-login #login-form,
-#body-login .body-login-container > div {
+#body-login .body-login-container > div:not(.icon-big) {
 	background: var(--color-main-background) !important;
 	box-shadow: none !important;
 	border-radius: var(

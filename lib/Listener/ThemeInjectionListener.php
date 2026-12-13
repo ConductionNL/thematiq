@@ -139,6 +139,7 @@ class ThemeInjectionListener implements IEventListener {
 		$this->styles->cssInjectionService->inject(context: 'login');
 		if ($this->styles->cssInjectionService->isContextThemed(context: 'login') === true) {
 			$this->pageCopy->loginCopy?->injectForLogin();
+			$this->pageCopy->loginCopy?->injectGuestFooter();
 		}
 	}//end injectLogin()
 
@@ -160,7 +161,29 @@ class ThemeInjectionListener implements IEventListener {
 		);
 
 		$this->injectNotFoundCopy(response: $response);
+		$this->injectGuestFooter(response: $response);
 	}//end injectTemplate()
+
+	/**
+	 * The footer line of a guest page (an error page, a public share, the
+	 * password reset, maintenance) when its context is themed.
+	 *
+	 * @param TemplateResponse $response The response being rendered.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-workplace-joins-the-guest-footer-with-a-middle-dot
+	 */
+	private function injectGuestFooter(TemplateResponse $response): void {
+		$context = $this->resolveContext(response: $response);
+		if (in_array($context, ['guest', 'error'], true) === false) {
+			return;
+		}
+
+		if ($this->styles->cssInjectionService->isContextThemed(context: $context) === true) {
+			$this->pageCopy->loginCopy?->injectGuestFooter();
+		}
+	}//end injectGuestFooter()
 
 	/**
 	 * Nextcloud's own "page not found" page, drawn as the NotFound board

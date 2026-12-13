@@ -1,0 +1,5 @@
+- [x] 1.1 Hide `.icon-big` on guest pages in the light workplace (css/workplace-login.css)
+- [x] 1.2 Keep the NL Design card background off `.icon-big` (css/systems/nldesign/theme.css)
+- [x] 2.1 js/guest-footer.js and LoginCopyService::injectGuestFooter(), wired for login, guest and error renders
+- [x] 3.1 Vitest: tests/vitest/guestFooter.spec.js, tests/vitest/workplaceLayout.spec.js
+- [x] 3.2 Checked live on Nextcloud 34 with conduction-new: 403, 404, password reset, missing share, login
