@@ -445,14 +445,14 @@ class TokenSetService {
 	 * @spec openspec/specs/token-sets/spec.md#requirement-incomplete-sets-are-surfaced-in-the-admin-dropdown
 	 */
 	private function cachedShippedWarnings(ListedTokenSet $set): array {
-		$css = $this->setFiles->files->read(appPath: $set->appPath, name: 'css/tokens/' . $set->id . '.css', store: $this->setFiles->store);
+		$fingerprint = $this->setFiles->files->fingerprint(appPath: $set->appPath, name: 'css/tokens/' . $set->id . '.css', store: $this->setFiles->store);
 		$key = $set->id . '-' . md5(
 			(string)json_encode(
 				[
 					$this->setFiles->appManager->getAppVersion('thematiq'),
-					// Xxh3, not md5: the key hashes every shipped set's CSS (~9 MB) on each
-					// catalogue read; md5 took ~8.7 ms of that, xxh3 ~0.3 ms.
-					hash('xxh3', (string)$css),
+					// The file's fingerprint, not its content: hashing every shipped
+					// set's CSS (~9 MB) meant reading all of it on each catalogue read.
+					$fingerprint,
 					$set->entry['design_system'],
 					($set->entry['theming'] ?? []),
 					$set->meta,
