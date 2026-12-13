@@ -88,6 +88,22 @@ class TokenSetServiceUploadedSetTest extends TestCase {
 	}//end testTheSetListIncludesTheStoresSets()
 
 	/**
+	 * The count the metrics read is the length of the catalogue, uploaded sets included.
+	 *
+	 * @return void
+	 */
+	public function testTheCountMatchesTheSetList(): void {
+		$store = $this->createMock(originalClassName: RuntimeFileStore::class);
+		$store->method('listDirectory')->willReturnMap(valueMap: [['css/tokens', ['css/tokens/custom-proef.css', 'css/tokens/notes.txt']]]);
+		$store->method('read')->willReturn(":root {\n  --nldesign-color-primary: #154273;\n}\n");
+
+		$service = $this->service(store: $store);
+
+		$this->assertSame(expected: count($service->getAvailableTokenSets()), actual: $service->countAvailableTokenSets());
+		$this->assertGreaterThan(expected: 0, actual: $service->countAvailableTokenSets(), message: 'the uploaded set is counted');
+	}//end testTheCountMatchesTheSetList()
+
+	/**
 	 * The service over the empty release and the given store.
 	 *
 	 * @param RuntimeFileStore $store The runtime store.
