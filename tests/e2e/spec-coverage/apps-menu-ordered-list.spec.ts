@@ -306,7 +306,7 @@ test.describe('the apps menu as one ordered list', () => {
 		await expect(waffle).toBeFocused()
 	})
 
-	// @e2e external-apps-in-the-app-menu::an-administrator-gives-two-addresses
+	// @e2e external-apps-in-the-app-menu::an-administrator-adds-two-external-apps
 	// @e2e external-apps-in-the-app-menu::an-address-that-is-not-one
 	test('external apps from the menu settings are listed, a bad address is refused', async ({
 		page,

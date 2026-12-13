@@ -283,7 +283,7 @@ The rules MUST be in `css/token-overrides/frankendesk.css` and the glyphs in the
 - WHEN the bell icon rule is read
 - THEN its colour MUST be the set's text token
 
-#### Scenario: Other sets keep their menu
+#### Scenario: Other sets keep their menu (la Frankendesk apps menu follows the AppMenu board)
 - GIVEN any set other than `frankendesk`
 - WHEN the apps menu opens
 - THEN its panel, tiles and bell MUST look as before
@@ -350,8 +350,8 @@ The rules MUST be in `css/token-overrides/frankendesk.css`.
 - THEN its table MUST look as before
 
 ### Requirement: La Frankendesk header parts follow the Header board
-With the `frankendesk` set active, the header's app name MUST be 17px semibold, the organisation 12px in
-`--frankendesk-workplace-subtle`, the bell MUST have 4px corners and the text colour, and the user chip's
+With the `frankendesk` set active, the header's app name MUST be 17px bold (700), the organisation 12px in
+`--frankendesk-workplace-subtle`, the bell MUST have square (0) corners and the text colour, and the user chip's
 name MUST be weight 500 with the avatar's initials in `--frankendesk-workplace-link` on
 `--frankendesk-workplace-active`. The rules MUST be in `css/token-overrides/frankendesk.css`.
 
@@ -380,17 +380,17 @@ window's start edge, as board Header pads it. A phone MUST keep the workplace he
 - THEN the header's start padding MUST be as before
 
 ### Requirement: La Frankendesk follows La Suite's contextual roles
-With the `frankendesk` set active, muted text MUST be #69697d in the light scheme, navigation counters MUST be 22px pills, the data grid head MUST be 12px medium in the text colour without a fill, every focused link, button and field MUST show La Suite's ring instead of an outline, and the dark scheme MUST use the surfaces of board SignInDark.
+With the `frankendesk` set active, muted text MUST be #666666 in the light scheme, navigation counters MUST be 22px pills, the data grid head MUST be 12px medium in the text colour without a fill, every focused link, button and field MUST show La Suite's ring instead of an outline, and the dark scheme MUST use the DSFR dark surfaces of the workplace layer.
 
 #### Scenario: The light roles follow the boards
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN its light workplace variables and its counter, table head and focus rules are read
-- THEN muted and subtle MUST be #69697d, the counter 22px high with an 11px radius, the head 12px/500 with a transparent fill, and the focus rule `outline: none` with the two-step ring
+- THEN muted and subtle MUST be #666666, the counter 22px high with an 11px radius, the head 12px/500 with a transparent fill, and the focus rule `outline: none` with the two-step ring
 
-#### Scenario: The dark scheme follows board SignInDark
+#### Scenario: The dark scopes use the DSFR dark surfaces
 - GIVEN the dark scopes of `css/token-overrides/frankendesk.css`
 - WHEN the workplace variables are read
-- THEN ground MUST be #1b1b23, card #25252f, field #2f303d, line #3a3a4c, link #bec5f0 and muted #a9a9bf
+- THEN ground MUST be #161616, card #1e1e1e, field #242424, line #3a3a3a, link #8585f6 and muted #929292
 
 #### Scenario: Other sets keep their look
 - GIVEN any set other than `frankendesk`
@@ -400,7 +400,7 @@ With the `frankendesk` set active, muted text MUST be #69697d in the light schem
 ### Requirement: La Frankendesk navigation rows follow the Sidebar board
 With the `frankendesk` set active, an app navigation entry MUST be at least 40px high, 12px in from its start, with a
 20px icon 12px from a 15px label; an entry that is not current MUST be in `--frankendesk-workplace-text`;
-a group caption MUST be 12px, weight 500, in `--frankendesk-workplace-subtle`. The rules MUST be in
+a group caption MUST be 12px bold (700) capitals tracked 0.04em, in `--frankendesk-workplace-subtle`. The rules MUST be in
 `css/token-overrides/frankendesk.css`.
 
 #### Scenario: An entry follows the board
@@ -411,7 +411,7 @@ a group caption MUST be 12px, weight 500, in `--frankendesk-workplace-subtle`. T
 #### Scenario: A caption follows the board
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the caption rule is read
-- THEN it MUST be 12px, weight 500, in `--frankendesk-workplace-subtle`
+- THEN it MUST be 12px, weight 700, uppercase with 0.04em letter spacing, in `--frankendesk-workplace-subtle`
 
 #### Scenario: Other sets keep their navigation
 - GIVEN any set other than `frankendesk`
@@ -471,15 +471,15 @@ button. The rules MUST be in `css/token-overrides/frankendesk.css`.
 - WHEN the inset rules are read
 - THEN the create button wrapper MUST pad 20px 14px 14px, the lists 8px 14px with no gap, and a caption name 10px inline-start
 
-#### Scenario: Other sets keep their navigation
+#### Scenario: Other sets keep their navigation (la Frankendesk navigation insets follow the Sidebar board)
 - GIVEN any set other than `frankendesk`
 - WHEN an app with a navigation loads
 - THEN its button, rows, captions and foot MUST look as before
 
 ### Requirement: La Frankendesk navigation spacing follows the Sidebar board
 With the `frankendesk` set active, navigation rows MUST be 2px apart and a group caption MUST sit 22px under
-the group above it, except a caption that opens the list. The seam above the navigation's foot MUST be a 2px
-dashed line in `--frankendesk-workplace-nav-seam` (the violet at 35% in the light scheme), 12px clear above and
+the group above it, except a caption that opens the list. The seam above the navigation's foot MUST be the
+tricolore band (`--frankendesk-workplace-band`, `--frankendesk-workplace-band-height` high), 12px clear above and
 under it and 10px in from the rows' sides. The rules MUST be in `css/token-overrides/frankendesk.css`.
 
 #### Scenario: Rows and captions are spaced as the board
@@ -490,9 +490,9 @@ under it and 10px in from the rows' sides. The rules MUST be in `css/token-overr
 #### Scenario: The foot seam is inset as the board
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the seam rule is read
-- THEN it MUST have margin 12px 10px and a 2px dashed top border in `--frankendesk-workplace-nav-seam`
+- THEN it MUST have margin 12px 10px, be `--frankendesk-workplace-band-height` high and draw `--frankendesk-workplace-band`
 
-#### Scenario: Other sets keep their navigation
+#### Scenario: Other sets keep their navigation (la Frankendesk navigation spacing follows the Sidebar board)
 - GIVEN any set other than `frankendesk`
 - WHEN an app with a navigation loads
 - THEN its rows, captions and foot MUST look as before
@@ -936,7 +936,7 @@ the chip's chevron in the subtle grey.
 - THEN the user chip ends 20px from the window's right edge
 - AND the search field is 394px wide, within compdiff's size tolerance
 
-#### Scenario: Other sets keep their bar
+#### Scenario: Other sets keep their bar (top bar ends as board Header draws it)
 - GIVEN the zuiddrecht or kvk set
 - WHEN the top bar is drawn
 - THEN none of these rules apply, because they live only in css/token-overrides/frankendesk.css

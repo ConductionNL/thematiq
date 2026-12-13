@@ -56,6 +56,11 @@ class Capabilities implements IPublicCapability {
 	private const WCAG_CACHE_TTL = 3600;
 
 	/**
+	 * Appconfig key that keeps the active shipped set's level for stacks without a distributed cache.
+	 */
+	private const WCAG_STORE_KEY = 'capability_wcag_level';
+
+	/**
 	 * Distributed cache for the resolved WCAG level, keyed by active token set id.
 	 *
 	 * @var ICache
@@ -271,11 +276,102 @@ class Capabilities implements IPublicCapability {
 			return $cached;
 		}
 
-		$level = $this->auditWcagLevel(set: $set, designSystemId: (string)$designSystemId);
+		$storedKey = $this->storedLevelKey(set: $set);
+		$level = $this->storedLevel(storedKey: $storedKey);
+		if ($level === null) {
+			$level = $this->auditWcagLevel(set: $set, designSystemId: (string)$designSystemId);
+			$this->storeLevel(storedKey: $storedKey, level: $level);
+		}
+
 		$this->cache->set(key: $cacheKey, value: $level, ttl: self::WCAG_CACHE_TTL);
 
 		return $level;
 	}//end computeWcagLevel()
+
+	/**
+	 * The key a shipped set's level is kept under in appconfig, or null for a custom set.
+	 *
+	 * Without a distributed cache Nextcloud hands out a NullCache, and every
+	 * page render and every capabilities read then measured the active set's
+	 * contrast again. For a shipped set the level depends only on the app
+	 * version, the set's manifest entry and three files (the nldesign
+	 * defaults, the public bridge and the set's own CSS), so it is kept in
+	 * appconfig under a key made of exactly those. Custom sets live in app
+	 * data and keep the cache-only path.
+	 *
+	 * @param CapabilityTokenSet $set The active set and its manifest entry.
+	 *
+	 * @return string|null The key, or null when the level must not be kept.
+	 *
+	 * @spec openspec/specs/theming-capability/spec.md
+	 */
+	private function storedLevelKey(CapabilityTokenSet $set): ?string {
+		if (str_starts_with(haystack: $set->id, needle: 'custom-') === true || ($set->meta['custom'] ?? false) === true) {
+			return null;
+		}
+
+		$appPath = $this->appManager->getAppPath(appId: Application::APP_ID);
+		$files = [];
+		foreach (['css/systems/nldesign/defaults.css', 'css/public-bridge.css', 'css/tokens/' . $set->id . '.css'] as $name) {
+			$path = $appPath . '/' . $name;
+			$files[$name] = 'missing';
+			if (is_file($path) === true) {
+				$files[$name] = (string)filemtime($path) . ':' . (string)filesize($path);
+			}
+		}
+
+		return md5((string)json_encode([$this->appManager->getAppVersion(appId: Application::APP_ID), $set->id, $set->meta, $files]));
+	}//end storedLevelKey()
+
+	/**
+	 * The level kept in appconfig for this key, or null when none is kept for it.
+	 *
+	 * @param string|null $storedKey The key, or null for a set whose level is not kept.
+	 *
+	 * @return string|null One of `AAA`, `AA`, `fail`, or null.
+	 *
+	 * @spec openspec/specs/theming-capability/spec.md
+	 */
+	private function storedLevel(?string $storedKey): ?string {
+		if ($storedKey === null) {
+			return null;
+		}
+
+		$stored = json_decode($this->config->getAppValue(appName: Application::APP_ID, key: self::WCAG_STORE_KEY, default: ''), true);
+		if (is_array($stored) === false || ($stored['key'] ?? null) !== $storedKey) {
+			return null;
+		}
+
+		$level = ($stored['level'] ?? null);
+		if (in_array($level, ['AAA', 'AA', 'fail'], true) === false) {
+			return null;
+		}
+
+		return $level;
+	}//end storedLevel()
+
+	/**
+	 * Keep a freshly measured level in appconfig; a failed write only means the next read measures again.
+	 *
+	 * @param string|null $storedKey The key, or null for a set whose level is not kept.
+	 * @param string $level The measured level.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/theming-capability/spec.md
+	 */
+	private function storeLevel(?string $storedKey, string $level): void {
+		if ($storedKey === null) {
+			return;
+		}
+
+		try {
+			$value = (string)json_encode(['key' => $storedKey, 'level' => $level]);
+			$this->config->setAppValue(appName: Application::APP_ID, key: self::WCAG_STORE_KEY, value: $value);
+		} catch (\Throwable $exception) {
+			return;
+		}
+	}//end storeLevel()
 
 	/**
 	 * Run the contrast audit(s) for a set known to have a real design system.

@@ -136,6 +136,23 @@ class TokenSetService {
 	}//end licenceConfig()
 
 	/**
+	 * How many token sets {@see self::getAvailableTokenSets()} lists, without building the catalogue.
+	 *
+	 * One entry per stylesheet in the release's `css/tokens/` and in the
+	 * runtime store, exactly the files the catalogue scans; the manifests,
+	 * the captured branding and the audits are not read.
+	 *
+	 * @return int The number of available token sets.
+	 *
+	 * @spec openspec/specs/token-sets/spec.md
+	 */
+	public function countAvailableTokenSets(): int {
+		$files = $this->setFiles->files->fileNames(appPath: $this->getAppPath(), directory: 'css/tokens', store: $this->setFiles->store);
+
+		return count(array_filter($files, static fn (string $file): bool => str_ends_with($file, '.css') === true));
+	}//end countAvailableTokenSets()
+
+	/**
 	 * Get all available token sets with metadata.
 	 *
 	 * Scans css/tokens/ for CSS files and merges metadata from token-sets.json.
@@ -235,17 +252,60 @@ class TokenSetService {
 				'name' => $entry['name'],
 				'design_system' => $entry['design_system'],
 				'theming' => $theming,
-				'wcagLevel' => $this->audits->audit->computeCachedWcagLevel(
-					cache: $this->wcagCache,
-					appPath: $appPath,
-					tokenSetId: $entry['id'],
-					tokenSetMeta: $entry
-				),
+				'wcagLevel' => $this->catalogueWcagLevel(appPath: $appPath, entry: $entry),
 			];
 		}//end foreach
 
+		// Keep the levels this read measured for the next read after a cache flush.
+		$this->audits->stored?->write(appPath: $appPath);
+
 		return $catalogue;
 	}//end getPublicCatalogue()
+
+	/**
+	 * The WCAG level of one catalogue entry.
+	 *
+	 * From the distributed cache as before; for a shipped set, on a miss, from
+	 * the levels AuditWarningsStore keeps in app data for the same entry and
+	 * the same app files, before measuring again. Without a distributed cache
+	 * Nextcloud hands out a NullCache, and every catalogue read then measured
+	 * the contrast of every shipped set: nearly the whole request. Uploaded
+	 * sets live outside the app files the store fingerprints, so they keep
+	 * the cache-only path.
+	 *
+	 * @param string $appPath The app root.
+	 * @param array<string, mixed> $entry The catalogue entry, as getAvailableTokenSets() lists it.
+	 *
+	 * @return string|null One of `AAA`, `AA`, `fail`, or null when the set has no level.
+	 *
+	 * @spec openspec/specs/token-sets/spec.md
+	 */
+	private function catalogueWcagLevel(string $appPath, array $entry): ?string {
+		$measure = fn (): ?string => $this->audits->audit->computeCachedWcagLevel(
+			cache: $this->wcagCache,
+			appPath: $appPath,
+			tokenSetId: $entry['id'],
+			tokenSetMeta: $entry
+		);
+		if ($this->audits->stored === null || ($entry['custom'] ?? false) === true || str_starts_with((string)$entry['id'], 'custom-') === true) {
+			return $measure();
+		}
+
+		$key = 'wcag-' . $entry['id'] . '-' . md5(
+			(string)json_encode([$this->setFiles->appManager->getAppVersion('thematiq'), $entry])
+		);
+		$stored = $this->audits->stored->get(appPath: $appPath, key: $key);
+		if (is_string($stored[0] ?? null) === true) {
+			return $stored[0];
+		}
+
+		$level = $measure();
+		if ($level !== null) {
+			$this->audits->stored->put(key: $key, warnings: [$level]);
+		}
+
+		return $level;
+	}//end catalogueWcagLevel()
 
 	/**
 	 * Apply optional upstream provenance fields (upstream-freshness spec)
@@ -445,14 +505,14 @@ class TokenSetService {
 	 * @spec openspec/specs/token-sets/spec.md#requirement-incomplete-sets-are-surfaced-in-the-admin-dropdown
 	 */
 	private function cachedShippedWarnings(ListedTokenSet $set): array {
-		$css = $this->setFiles->files->read(appPath: $set->appPath, name: 'css/tokens/' . $set->id . '.css', store: $this->setFiles->store);
+		$fingerprint = $this->setFiles->files->fingerprint(appPath: $set->appPath, name: 'css/tokens/' . $set->id . '.css', store: $this->setFiles->store);
 		$key = $set->id . '-' . md5(
 			(string)json_encode(
 				[
 					$this->setFiles->appManager->getAppVersion('thematiq'),
-					// Xxh3, not md5: the key hashes every shipped set's CSS (~9 MB) on each
-					// catalogue read; md5 took ~8.7 ms of that, xxh3 ~0.3 ms.
-					hash('xxh3', (string)$css),
+					// The file's fingerprint, not its content: hashing every shipped
+					// set's CSS (~9 MB) meant reading all of it on each catalogue read.
+					$fingerprint,
 					$set->entry['design_system'],
 					($set->entry['theming'] ?? []),
 					$set->meta,

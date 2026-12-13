@@ -425,7 +425,7 @@ Board: TqTheming (Active token set card), not drawn yet (Ruben, 27 November 2026
 - THEN no theming sync dialog MUST open
 - AND Nextcloud's primary colour MUST be the new set's
 
-#### Scenario: Off leaves Nextcloud's theme alone
+#### Scenario: Off leaves Nextcloud's theme alone (settings page switches Nextcloud's theme in line with the)
 - GIVEN the switch is on
 - WHEN the administrator turns it off and then chooses another set with theming metadata
 - THEN `core_theming_follows_set` MUST be `0`
@@ -436,7 +436,7 @@ Board: TqTheming (Active token set card), not drawn yet (Ruben, 27 November 2026
 - WHEN they open the Theming settings page
 - THEN the switch MUST be on
 
-#### Scenario: A user who is not an administrator is refused
+#### Scenario: A user who is not an administrator is refused (settings page switches Nextcloud's theme in line with the)
 @e2e exclude pure controller authorisation; proven by tests/Unit/Controller/SettingsControllerTest.php (testCoreThemingFollowsIsAdminOnly) and the route-auth gate
 - GIVEN a user who is not an administrator
 - WHEN they post to `/apps/thematiq/settings/core-theming-follows`

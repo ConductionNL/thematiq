@@ -352,7 +352,7 @@ Boards: AppMenuConfiguration, AppMenu.
 - WHEN Anna opens Files
 - THEN the contacts menu button MUST stand after the bell in the top bar
 
-#### Scenario: A person's switch wins over the administrator's default
+#### Scenario: A person's switch wins over the administrator's default (contacts menu in the top bar switches off for)
 @e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuSettingsTest.php (testAPersonsContactsMenuSwitchWinsOverTheAdministrators)
 - GIVEN the administrator switched the contacts menu off for everyone
 - AND Anna switched it on for herself in Menu settings

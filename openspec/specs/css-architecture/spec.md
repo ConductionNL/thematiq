@@ -523,7 +523,7 @@ The app MUST emit the internal scopes as an inline `<style id="thematiq-internal
 
 @e2e exclude Stylesheet order is a server-side injection fact; the browser-visible effect is tested in `component-tokens`.
 
-#### Scenario: Order on a workspace page
+#### Scenario: Order on a workspace page (internal scopes sit after the component scopes)
 - GIVEN the active set gives `--nldesign-nc-dp-hover-color` a value
 - WHEN a workspace page is rendered
 - THEN the stylesheet manifest MUST list `component-scopes`, then `internal-scopes`, as an inline layer
