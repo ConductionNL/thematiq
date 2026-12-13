@@ -31,7 +31,6 @@ The documentation site MUST carry one generated page per shipped token set, list
 
 #### Scenario: A supplier's developer opens the reference of a custom set
 
-
 - GIVEN a custom set `custom-gemeente-x` and a signed-in developer account that is not an administrator
 - WHEN the developer requests `GET /apps/thematiq/api/token-sets/custom-gemeente-x/reference?format=html`
 - THEN the response MUST be the reference page of that set
@@ -58,16 +57,12 @@ data URL, so its colour rows carry the value as text alone. The docs-site pages 
 
 #### Scenario: The downloaded Markdown reads as text
 
-@e2e exclude a file download, not DOM; proven by tests/Unit/Controller/TokenReferenceControllerTest.php::testTheMarkdownDownloadCarriesNoSwatchImages
-
 - GIVEN an administrator downloads the Markdown reference of a set
 - WHEN they open the file as text
 - THEN each colour row MUST show the value as text
 - AND the file MUST NOT contain a `data:` swatch image
 
 #### Scenario: A colour-blind reader reads the palette
-
-@e2e exclude proven by tests/Unit/Service/TokenReferenceServiceTest.php::testAColourRowHasASwatchAndTheValueAsText and ::testHtmlIsAnAccessiblePage
 
 - GIVEN the HTML reference of any set
 - WHEN a reader who cannot tell the swatches apart reads the colour rows
@@ -80,13 +75,11 @@ without the file MUST get the page it had before. The notes are hand-written and
 regeneration of the page.
 
 #### Scenario: A set with notes
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/TokenReferenceServiceTest.php
 - GIVEN a set `voorbeeld` and `docs/reference/token-set-notes/voorbeeld.md`
 - WHEN its Markdown reference is rendered
 - THEN the notes MUST appear between the contrast line and the first `## ` table heading
 
 #### Scenario: A set without notes
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/TokenReferenceServiceTest.php
 - GIVEN a set without a notes file
 - WHEN its Markdown reference is rendered
 - THEN the page MUST be the summary followed by the tables, as before

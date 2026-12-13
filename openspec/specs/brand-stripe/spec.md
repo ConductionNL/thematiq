@@ -11,7 +11,6 @@ or empty for "follow the theme". `POST /settings/layout` MUST store it together 
 workplace layout. The stripe MUST be off for every set that does not turn it on.
 
 #### Scenario: The choice is stored
-@e2e exclude Controller logic: PHPUnit tests/Unit/Controller/LayoutControllerTest.php
 - GIVEN an administrator
 - WHEN `POST /settings/layout` is called with `brandStripe=1`
 - THEN `brand_stripe` MUST be stored as `1`
@@ -22,7 +21,6 @@ stylesheet MUST draw the stripe on the top bar, MUST NOT take pointer events and
 the height of the bar.
 
 #### Scenario: Off loads nothing
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/CssInjectionServiceTest.php asserts the emitted links
 - GIVEN the stripe resolves to off
 - WHEN a page is rendered
 - THEN `brand-stripe` MUST NOT be emitted
@@ -33,7 +31,7 @@ The stripe MUST read `--nldesign-brand-stripe-color-1`, `-color-2` and `-color-3
 A set that declares none MUST get three equal bands in the primary colours, 4px high.
 
 #### Scenario: Zuiddrecht draws six, three, one
-@e2e exclude Computed from the files: tests/vitest/workplaceLayout.spec.js resolves the stops from the set's tokens
+@e2e exclude a pure data rule on the shipped zuiddrecht token file (the gradient stops it resolves to), not a page property; tests/vitest/workplaceLayout.spec.js resolves the stops
 - GIVEN the `zuiddrecht` tokens
 - WHEN the stops are resolved
 - THEN red MUST run to 60%, blue to 90% and red to the end, 5px high
@@ -90,7 +88,6 @@ and `display: none` both `!important`.
 - THEN it MUST hold one rule on the top bar's pseudo-element with `content: none !important`
 
 #### Scenario: A stored placement wins over the set
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/LayoutOptionsServiceTest.php
 - GIVEN the stored placement `login` and the active set `zuiddrecht`
 - WHEN the stylesheets are resolved
 - THEN they MUST include `brand-stripe` followed by `brand-stripe-login-only`
@@ -105,14 +102,12 @@ leave the login card's copy alone. The option MUST travel in the configuration b
 `config.layoutOptions.brandStripeEdge`.
 
 #### Scenario: A set names the top edge
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/LayoutOptionsServiceTest.php
 - GIVEN a set whose layout block names `brand_stripe: true` and `brand_stripe_edge: "top"`
 - AND no stored choice
 - WHEN the stylesheets are resolved
 - THEN they MUST include `brand-stripe` followed, after any placement sheet, by `brand-stripe-top`
 
 #### Scenario: A set that names nothing keeps the bottom edge
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/LayoutOptionsServiceTest.php
 - GIVEN a set without `brand_stripe_edge`
 - WHEN the options are resolved
 - THEN `brandStripeEdge` MUST be `bottom` and `brand-stripe-top` MUST NOT load
@@ -124,7 +119,7 @@ leave the login card's copy alone. The option MUST travel in the configuration b
 - AND it MUST NOT name the login card
 
 #### Scenario: An unknown edge is refused
-@e2e exclude Pure controller logic: PHPUnit tests/Unit/Controller/LayoutControllerTest.php
+@e2e exclude an API refusal: the settings form offers only top and bottom, so no browser path sends an unknown edge; tests/Unit/Controller/LayoutControllerTest.php
 - GIVEN a save request with `brandStripeEdge: "left"`
 - WHEN it is handled
 - THEN the answer MUST be HTTP 400 and nothing MUST be stored
