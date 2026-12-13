@@ -57,6 +57,7 @@ use OCA\Thematiq\Service\TokenSetService;
 use OCA\Thematiq\Service\TokenSetVocabularyAuditService;
 use OCA\Thematiq\Service\TokenValueValidator;
 use OCA\Thematiq\Service\UpstreamFreshnessService;
+use OCA\Thematiq\Tests\Unit\Support\ServiceMap;
 use OCP\App\IAppManager;
 use OCP\Files\IAppData;
 use OCP\Http\Client\IClientService;
@@ -64,7 +65,6 @@ use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IConfig;
 use OCP\IURLGenerator;
-use OCA\Thematiq\Tests\Unit\Support\ServiceMap;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 

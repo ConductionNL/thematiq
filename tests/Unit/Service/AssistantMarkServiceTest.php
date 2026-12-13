@@ -25,13 +25,13 @@ use OCA\Thematiq\Service\AssistantMarkService;
 use OCA\Thematiq\Service\EmailThemingService;
 use OCA\Thematiq\Service\Exception\AssistantMarkException;
 use OCA\Thematiq\Settings\Admin;
+use OCA\Thematiq\Tests\Unit\Support\ServiceMap;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\IConfig;
 use OCP\IL10N;
 use OCP\IRequest;
-use OCA\Thematiq\Tests\Unit\Support\ServiceMap;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
