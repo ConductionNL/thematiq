@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Tests\Unit\Service\RuntimeFile;
 
+use InvalidArgumentException;
 use OCA\Thematiq\Service\RuntimeFile\AppDataRuntimeFileStore;
 use OCA\Thematiq\Service\RuntimeFile\CachedRuntimeFileStore;
 use OCP\ICache;
@@ -30,7 +31,8 @@ use RuntimeException;
 
 /**
  * The existence answers come from the shared cache until a write or delete
- * through the store starts a new generation; without a cache nothing changes.
+ * through the store starts a new generation; without a cache one directory
+ * listing per request answers them.
  *
  * @spec openspec/specs/runtime-file-storage/spec.md
  */
@@ -93,6 +95,18 @@ final class CachedRuntimeFileStoreTest extends TestCase {
 		});
 		$store->method('delete')->willReturnCallback(static function (string $name) use (&$files): void {
 			unset($files[$name]);
+		});
+		$store->method('listDirectory')->willReturnCallback(static function (string $directory) use (&$files, &$asked): array {
+			$asked++;
+			$names = [];
+			foreach ($files as $name => $present) {
+				if ($present === true && dirname($name) === $directory) {
+					$names[] = $name;
+				}
+			}
+
+			sort($names);
+			return $names;
 		});
 
 		return $store;
@@ -168,21 +182,60 @@ final class CachedRuntimeFileStoreTest extends TestCase {
 	}//end testAFailedWriteStillStartsANewGeneration()
 
 	/**
-	 * Without a cache every question goes to the store.
+	 * Without a cache one listing per directory answers every question about it in the request.
 	 *
 	 * @return void
 	 */
-	public function testWithoutACacheEveryQuestionGoesToTheStore(): void {
-		$files = ['css/custom.css' => true];
+	public function testWithoutACacheOneListingPerDirectoryAnswers(): void {
+		$files = ['img/logos/acme-dark.png' => true, 'css/custom-css.css' => true];
 		$asked = 0;
 		$inner = $this->inner(files: $files, asked: $asked);
 
 		$store = new CachedRuntimeFileStore(store: $inner, cacheFactory: $this->factory(available: false));
-		self::assertTrue(condition: $store->exists(name: 'css/custom.css'));
-		self::assertTrue(condition: $store->exists(name: 'css/custom.css'));
-		self::assertSame(expected: 2, actual: $asked);
+		foreach (['svg', 'png', 'jpg', 'gif', 'webp'] as $extension) {
+			self::assertSame(
+				expected: $extension === 'png',
+				actual: $store->exists(name: 'img/logos/acme-dark.' . $extension),
+			);
+			self::assertFalse(condition: $store->exists(name: 'img/logos/acme-emblem.' . $extension));
+		}
+
+		self::assertTrue(condition: $store->exists(name: 'css/custom-css.css'));
+		self::assertTrue(condition: $store->exists(name: 'css/custom-css.css'));
+		self::assertSame(expected: 2, actual: $asked, message: 'one listing per directory');
 		self::assertSame(expected: [], actual: $this->shared);
-	}//end testWithoutACacheEveryQuestionGoesToTheStore()
+	}//end testWithoutACacheOneListingPerDirectoryAnswers()
+
+	/**
+	 * Without a cache a write or delete through the store shows at once in the same request.
+	 *
+	 * @return void
+	 */
+	public function testWithoutACacheAWriteOrDeleteShowsAtOnce(): void {
+		$files = [];
+		$inner = $this->inner(files: $files);
+
+		$store = new CachedRuntimeFileStore(store: $inner, cacheFactory: $this->factory(available: false));
+		self::assertFalse(condition: $store->exists(name: 'img/logos/acme-dark.svg'));
+		$store->write(name: 'img/logos/acme-dark.svg', content: '<svg/>');
+		self::assertTrue(condition: $store->exists(name: 'img/logos/acme-dark.svg'));
+		$store->delete(name: 'img/logos/acme-dark.svg');
+		self::assertFalse(condition: $store->exists(name: 'img/logos/acme-dark.svg'));
+	}//end testWithoutACacheAWriteOrDeleteShowsAtOnce()
+
+	/**
+	 * Without a cache a name the store would refuse is still refused.
+	 *
+	 * @return void
+	 */
+	public function testWithoutACacheANameOutsideThePolicyIsRefused(): void {
+		$files = [];
+		$inner = $this->inner(files: $files);
+		$store = new CachedRuntimeFileStore(store: $inner, cacheFactory: $this->factory(available: false));
+
+		$this->expectException(exception: InvalidArgumentException::class);
+		$store->exists(name: 'lib/AppInfo/Application.php');
+	}//end testWithoutACacheANameOutsideThePolicyIsRefused()
 
 	/**
 	 * A cache factory that throws is treated as no cache: every question goes to the store.
@@ -190,7 +243,7 @@ final class CachedRuntimeFileStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingCacheFactoryMeansNoCache(): void {
-		$files = ['css/custom.css' => true];
+		$files = ['css/custom-css.css' => true];
 		$asked = 0;
 		$inner = $this->inner(files: $files, asked: $asked);
 		$factory = $this->createMock(originalClassName: ICacheFactory::class);
@@ -198,9 +251,9 @@ final class CachedRuntimeFileStoreTest extends TestCase {
 		$factory->method('createDistributed')->willThrowException(new RuntimeException('redis down'));
 
 		$store = new CachedRuntimeFileStore(store: $inner, cacheFactory: $factory);
-		self::assertTrue(condition: $store->exists(name: 'css/custom.css'));
-		self::assertTrue(condition: $store->exists(name: 'css/custom.css'));
-		self::assertSame(expected: 2, actual: $asked);
+		self::assertTrue(condition: $store->exists(name: 'css/custom-css.css'));
+		self::assertFalse(condition: $store->exists(name: 'css/custom-overrides.css'));
+		self::assertSame(expected: 1, actual: $asked, message: 'the no-cache path: one listing');
 	}//end testAFailingCacheFactoryMeansNoCache()
 
 	/**
