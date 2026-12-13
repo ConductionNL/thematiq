@@ -255,3 +255,18 @@ describe('conduction-new bar details (Header board)', () => {
 		expect(phone.display).toBeUndefined()
 	})
 })
+
+describe('conduction-new account end (Header board, 390px)', () => {
+	it('spaces the end of the bar as the board: 4px gaps, the divider 8px clear', () => {
+		expect(declsFor(ends('#header:not(#x) .header-end')).gap).toBe('4px')
+		expect(declsFor(ends('.header-end > :has(+ #user-menu)::after'))['margin-inline']).toBe('8px')
+	})
+
+	it('hangs the account menu under the account on a phone, on the bar 16px end line', () => {
+		const sheet = declsFor(ends('#user-menu .header-menu__wrapper'), '(max-width: 512px)')
+		expect(sheet.top).toBe('var(--header-height) !important')
+		expect(sheet['inset-inline']).toBe('auto 16px !important')
+		expect(sheet.width).toBe('min(320px, calc(100vw - 32px)) !important')
+		expect(declsFor(ends('#user-menu .header-menu__carret'), '(max-width: 512px)').display).toBe('none !important')
+	})
+})

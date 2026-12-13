@@ -425,3 +425,38 @@
 :root body:not(#body-login) #header:not(#x) .thematiq-user-chip__chevron {
 	color: var(--conduction-new-bar-muted);
 }
+
+/* The end of the bar as the board spaces it: 4px between the controls, the
+   1px cobalt-600 divider 8px clear on both sides, then the account. */
+:root body:not(#body-login) #header:not(#x) .header-end {
+	gap: 4px;
+}
+
+:root body:not(#body-login) #header:not(#x) .header-end > :has(+ #user-menu)::after {
+	margin-inline: 8px;
+}
+
+/* The account menu on a phone (390px): the board closes the bar with the
+   account 16px from the edge, so the menu hangs from the bar's lower edge
+   under the account, its end edge on the same 16px line, never wider than
+   the screen less the bar's 16px ends. No caret: the sheet sits flush
+   against the bar. */
+@media (max-width: 512px) {
+	:root body:not(#body-login) #header:not(#x) #user-menu .header-menu__wrapper {
+		position: fixed !important;
+		top: var(--header-height) !important;
+		inset-inline: auto 16px !important;
+		width: min(320px, calc(100vw - 32px)) !important;
+		max-width: calc(100vw - 32px) !important;
+		margin: 4px 0 0 !important;
+	}
+
+	:root body:not(#body-login) #header:not(#x) #user-menu .header-menu__content {
+		width: 100% !important;
+		max-width: none !important;
+	}
+
+	:root body:not(#body-login) #header:not(#x) #user-menu .header-menu__carret {
+		display: none !important;
+	}
+}
