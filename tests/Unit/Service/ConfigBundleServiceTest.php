@@ -64,6 +64,7 @@ use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IConfig;
 use OCP\IURLGenerator;
+use OCA\Thematiq\Tests\Unit\Support\ServiceMap;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -273,8 +274,7 @@ class ConfigBundleServiceTest extends TestCase {
 				extraSections: new BundleExtraSections(
 					assistantMark: new AssistantMarkService(
 						config: $config,
-						emailTheming: $emailThemingService,
-						capabilities: $this->createMock(originalClassName: Capabilities::class)
+						container: new ServiceMap(services: [EmailThemingService::class => $emailThemingService, Capabilities::class => $this->createMock(originalClassName: Capabilities::class)])
 					),
 					documentAssets: new DocumentAssetService(appData: $this->createMock(originalClassName: IAppData::class), config: $config),
 					appBrands: new AppBrandService(
