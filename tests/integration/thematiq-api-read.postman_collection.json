@@ -2044,6 +2044,11 @@
 									"});",
 									"pm.test('a made-up id or empty body takes the error path, not a server error', function () {",
 									"    pm.expect(pm.response.code).to.be.below(500);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"    pm.expect(pm.response.text(), 'an empty body, no page or trace').to.eql('');",
 									"});"
 								]
 							}
@@ -2105,6 +2110,11 @@
 								"exec": [
 									"pm.test(\"GET /api/document-style/{kind} (user) answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"    pm.expect(pm.response.text(), 'an empty body, no page or trace').to.eql('');",
 									"});"
 								]
 							}
@@ -2428,6 +2438,11 @@
 									"});",
 									"pm.test('a made-up id or empty body takes the error path, not a server error', function () {",
 									"    pm.expect(pm.response.code).to.be.below(500);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"    pm.expect(pm.response.text(), 'an empty body, no page or trace').to.eql('');",
 									"});"
 								]
 							}
@@ -2488,6 +2503,11 @@
 								"exec": [
 									"pm.test(\"GET /api/dark-logo (user) answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"    pm.expect(pm.response.text(), 'an empty body, no page or trace').to.eql('');",
 									"});"
 								]
 							}
@@ -2536,6 +2556,11 @@
 								"exec": [
 									"pm.test(\"GET /api/dark-logo (anonymous) answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"    pm.expect(pm.response.text(), 'an empty body, no page or trace').to.eql('');",
 									"});"
 								]
 							}
@@ -2607,6 +2632,11 @@
 									"});",
 									"pm.test('a made-up id or empty body takes the error path, not a server error', function () {",
 									"    pm.expect(pm.response.code).to.be.below(500);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"    pm.expect(pm.response.text(), 'an empty body, no page or trace').to.eql('');",
 									"});"
 								]
 							}
@@ -2670,6 +2700,11 @@
 								"exec": [
 									"pm.test(\"GET /api/app-brands/{appId}/logo/{size} (user) answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"    pm.expect(pm.response.text(), 'an empty body, no page or trace').to.eql('');",
 									"});"
 								]
 							}
@@ -2996,6 +3031,11 @@
 									"});",
 									"pm.test('a made-up id or empty body takes the error path, not a server error', function () {",
 									"    pm.expect(pm.response.code).to.be.below(500);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"    pm.expect(pm.response.text(), 'an empty body, no page or trace').to.eql('');",
 									"});"
 								]
 							}
@@ -3057,6 +3097,11 @@
 								"exec": [
 									"pm.test(\"GET /api/workspace-icons/{kind} (user) answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"    pm.expect(pm.response.text(), 'an empty body, no page or trace').to.eql('');",
 									"});"
 								]
 							}
@@ -3106,6 +3151,11 @@
 								"exec": [
 									"pm.test(\"GET /api/workspace-icons/{kind} (anonymous) answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"    pm.expect(pm.response.text(), 'an empty body, no page or trace').to.eql('');",
 									"});"
 								]
 							}
@@ -3369,6 +3419,10 @@
 									"});",
 									"pm.test('a made-up id or empty body takes the error path, not a server error', function () {",
 									"    pm.expect(pm.response.code).to.be.below(500);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/plain\");",
 									"});"
 								]
 							}
@@ -3431,6 +3485,10 @@
 								"exec": [
 									"pm.test(\"GET /api/token-sets/{id}/reference (user) answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/plain\");",
 									"});"
 								]
 							}
@@ -6085,6 +6143,11 @@
 									"});",
 									"pm.test('a made-up id or empty body takes the error path, not a server error', function () {",
 									"    pm.expect(pm.response.code).to.be.below(500);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"    pm.expect(pm.response.text(), 'an empty body, no page or trace').to.eql('');",
 									"});"
 								]
 							}
@@ -6146,6 +6209,11 @@
 								"exec": [
 									"pm.test(\"GET /app-menu/icons/{id} (user) answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"    pm.expect(pm.response.text(), 'an empty body, no page or trace').to.eql('');",
 									"});"
 								]
 							}
@@ -10268,6 +10336,11 @@
 									"});",
 									"pm.test('a made-up id or empty body takes the error path, not a server error', function () {",
 									"    pm.expect(pm.response.code).to.be.below(500);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"    pm.expect(pm.response.text(), 'an empty body, no page or trace').to.eql('');",
 									"});"
 								]
 							}
@@ -10328,6 +10401,11 @@
 								"exec": [
 									"pm.test(\"GET /fonts/{id}.woff2 (user) answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"    pm.expect(pm.response.text(), 'an empty body, no page or trace').to.eql('');",
 									"});"
 								]
 							}
@@ -10376,6 +10454,11 @@
 								"exec": [
 									"pm.test(\"GET /fonts/{id}.woff2 (anonymous) answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"    pm.expect(pm.response.text(), 'an empty body, no page or trace').to.eql('');",
 									"});"
 								]
 							}
@@ -10436,6 +10519,10 @@
 								"exec": [
 									"pm.test(\"GET /fonts/css (admin) answers 200\", function () {",
 									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 200) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/css\");",
 									"});"
 								]
 							}
@@ -10496,6 +10583,10 @@
 								"exec": [
 									"pm.test(\"GET /fonts/css (user) answers 200\", function () {",
 									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 200) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/css\");",
 									"});"
 								]
 							}
@@ -10544,6 +10635,10 @@
 								"exec": [
 									"pm.test(\"GET /fonts/css (anonymous) answers 200\", function () {",
 									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 200) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/css\");",
 									"});"
 								]
 							}
@@ -10612,6 +10707,10 @@
 									"});",
 									"pm.test('a made-up id or empty body takes the error path, not a server error', function () {",
 									"    pm.expect(pm.response.code).to.be.below(500);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
 									"});"
 								]
 							}
@@ -10672,6 +10771,10 @@
 								"exec": [
 									"pm.test(\"GET /icons/{name} (user) answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
 									"});"
 								]
 							}
@@ -10720,6 +10823,10 @@
 								"exec": [
 									"pm.test(\"GET /icons/{name} (anonymous) answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
 									"});"
 								]
 							}
@@ -10788,6 +10895,11 @@
 									"});",
 									"pm.test('a made-up id or empty body takes the error path, not a server error', function () {",
 									"    pm.expect(pm.response.code).to.be.below(500);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"    pm.expect(pm.response.text(), 'an empty body, no page or trace').to.eql('');",
 									"});"
 								]
 							}
@@ -10848,6 +10960,11 @@
 								"exec": [
 									"pm.test(\"GET /runtime/{name} (user) answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"    pm.expect(pm.response.text(), 'an empty body, no page or trace').to.eql('');",
 									"});"
 								]
 							}
@@ -10896,6 +11013,11 @@
 								"exec": [
 									"pm.test(\"GET /runtime/{name} (anonymous) answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"    pm.expect(pm.response.text(), 'an empty body, no page or trace').to.eql('');",
 									"});"
 								]
 							}
@@ -12149,6 +12271,15 @@
 								"exec": [
 									"pm.test('the app password is revoked', function () {",
 									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 200) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.ocs.meta).to.be.an('object');",
+									"    pm.expect(b.ocs.meta.status).to.eql(\"ok\");",
+									"    pm.expect(b.ocs.meta.statuscode).to.eql(200);",
+									"    pm.expect(b.ocs.meta.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b.ocs.data).to.be.an(\"array\");",
 									"});"
 								]
 							}
@@ -12214,6 +12345,15 @@
 								"exec": [
 									"pm.test('the app password is revoked', function () {",
 									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 200) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.ocs.meta).to.be.an('object');",
+									"    pm.expect(b.ocs.meta.status).to.eql(\"ok\");",
+									"    pm.expect(b.ocs.meta.statuscode).to.eql(200);",
+									"    pm.expect(b.ocs.meta.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b.ocs.data).to.be.an(\"array\");",
 									"});"
 								]
 							}

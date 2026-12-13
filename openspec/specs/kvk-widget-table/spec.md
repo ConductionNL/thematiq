@@ -48,7 +48,7 @@ While the kvk token set is active, the body of a widget card whose table shows a
 the table's first column starts at its cells' 14px padding from the card edge. A table with a hidden head keeps the
 list inset.
 
-#### Scenario: Termijnen in gevaar
+#### Scenario: Termijnen in gevaar (table card runs its table to the card's sides)
 
 - **GIVEN** the kvk token set is active
 - **WHEN** "Termijnen in gevaar" renders

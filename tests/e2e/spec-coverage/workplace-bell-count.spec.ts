@@ -65,7 +65,8 @@ async function notify(page: Page, n: number): Promise<void> {
 	)
 	expect(made).toBe(n)
 	const list = await api(page, 'GET', '/ocs/v2.php/apps/notifications/api/v2/notifications?format=json')
-	expect(list.json?.ocs?.data?.length).toBe(n)
+	// The notifications app's list answers at most 25 items.
+	expect(list.json?.ocs?.data?.length).toBe(Math.min(n, 25))
 }
 
 /** The bell as drawn: its number, the badge's look, and whether the dot is there. */
@@ -106,6 +107,25 @@ test.describe('the number of unread notifications on the bell', () => {
 				expect(drawn?.weight).toBe('700')
 				expect(drawn?.colour).toBe('rgb(255, 255, 255)')
 				expect(drawn?.ground).toBe(await resolveColor(page, 'var(--thematiq-bell-unread)'))
+				expect(drawn?.width).toBeGreaterThanOrEqual(18)
+			})
+		} finally {
+			await dismissAll(page)
+		}
+	})
+
+	// @e2e workplace-layout::more-than-99
+	test('KVK: 120 unread notifications show 99+ on the bell', async ({ page, browser }) => {
+		test.setTimeout(180_000)
+		await page.goto(FILES, { waitUntil: 'domcontentloaded' })
+		await dismissAll(page)
+		try {
+			await notify(page, 120)
+			await withThemeState(browser, { tokenSet: 'kvk' }, async () => {
+				await page.goto(FILES, { waitUntil: 'domcontentloaded' })
+				await expect(page.locator(TRIGGER)).toHaveAttribute('data-thematiq-bell-count', '99+', { timeout: 30_000 })
+				const drawn = await bell(page)
+				expect(drawn?.content).toBe('"99+"')
 				expect(drawn?.width).toBeGreaterThanOrEqual(18)
 			})
 		} finally {
