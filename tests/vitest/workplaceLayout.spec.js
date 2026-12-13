@@ -522,6 +522,17 @@ describe('workplace layout: the login page and the guest pages', () => {
 	// @spec openspec/specs/workplace-layout/spec.md
 	const rules = rulesOf('css/workplace-login.css')
 
+	it("hides every guest page's big icon, so no empty white box sits above the title", () => {
+		const [icon] = withSelector(rules, '.body-login-container > .icon-big')
+		expect(icon.decls.display).toBe('none !important')
+	})
+
+	it("keeps the NL Design card background off a guest page's big icon", () => {
+		const theme = rulesOf('css/systems/nldesign/theme.css')
+		const [card] = withSelector(theme, '.body-login-container > div')
+		expect(card.selectors.join()).toContain('.body-login-container > div:not(.icon-big)')
+	})
+
 	it("shows Nextcloud's own guest logo above the card, 56px high, with the set's logo in it", () => {
 		const [logo] = withSelector(rules, '#header.header-guest .logo')
 		expect(logo.decls.display).toBe('block !important')
