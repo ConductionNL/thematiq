@@ -116,6 +116,13 @@
 	--nldesign-color-button-primary-text: #000000;
 	--nldesign-color-button-primary-border: #fa3200;
 	--nldesign-color-button-primary-hover: #ffffff;
+	/* The sign-in button (board proxyservices/SignIn): the orange with black
+	 * on it (5.52:1); under the pointer white with black on it (21:1), the
+	 * orange edge staying, as the set's own hover. Only the login button's
+	 * own tokens: Nextcloud's primary buttons elsewhere stay Proxy black. */
+	--nldesign-component-login-button-background-color: #fa3200;
+	--nldesign-component-login-button-color: #000000;
+	--nldesign-component-login-button-hover-background-color: #ffffff;
 	/* Typography: Poppins in 400, 500 and 600, bundled by thematiq, the
 	 * typeface proxy.nl serves itself. */
 	--nldesign-font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
