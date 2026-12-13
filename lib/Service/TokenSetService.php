@@ -170,7 +170,7 @@ class TokenSetService {
 		}
 
 		// Keep what this read audited for the next read after a cache flush.
-		$this->audits->stored?->write(appPath: $appPath);
+		$this->audits->stored()?->write(appPath: $appPath);
 
 		// Sort alphabetically by name.
 		usort($tokenSets, fn ($a, $b) => strcasecmp($a['name'], $b['name']));
@@ -240,7 +240,7 @@ class TokenSetService {
 		}//end foreach
 
 		// Keep the levels this read measured for the next read after a cache flush.
-		$this->audits->stored?->write(appPath: $appPath);
+		$this->audits->stored()?->write(appPath: $appPath);
 
 		return $catalogue;
 	}//end getPublicCatalogue()
@@ -264,27 +264,28 @@ class TokenSetService {
 	 * @spec openspec/specs/token-sets/spec.md
 	 */
 	private function catalogueWcagLevel(string $appPath, array $entry): ?string {
-		$measure = fn (): ?string => $this->audits->audit->computeCachedWcagLevel(
+		$measure = fn (): ?string => $this->audits->audit()->computeCachedWcagLevel(
 			cache: $this->wcagCache,
 			appPath: $appPath,
 			tokenSetId: $entry['id'],
 			tokenSetMeta: $entry
 		);
-		if ($this->audits->stored === null || ($entry['custom'] ?? false) === true || str_starts_with((string)$entry['id'], 'custom-') === true) {
+		$store = $this->audits->stored();
+		if ($store === null || ($entry['custom'] ?? false) === true || str_starts_with((string)$entry['id'], 'custom-') === true) {
 			return $measure();
 		}
 
 		$key = 'wcag-' . $entry['id'] . '-' . md5(
 			(string)json_encode([$this->setFiles->appManager->getAppVersion('thematiq'), $entry])
 		);
-		$stored = $this->audits->stored->get(appPath: $appPath, key: $key);
+		$stored = $store->get(appPath: $appPath, key: $key);
 		if (is_string($stored[0] ?? null) === true) {
 			return $stored[0];
 		}
 
 		$level = $measure();
 		if ($level !== null) {
-			$this->audits->stored->put(key: $key, warnings: [$level]);
+			$store->put(key: $key, warnings: [$level]);
 		}
 
 		return $level;
@@ -505,16 +506,16 @@ class TokenSetService {
 
 		$cached = $this->warningsCache->get(key: $key);
 		if (is_array($cached) === true) {
-			$this->audits->stored?->keep(key: $key, warnings: $cached);
+			$this->audits->stored()?->keep(key: $key, warnings: $cached);
 			return $cached;
 		}
 
 		// The local cache empties on every PHP-FPM restart: take the warnings
 		// app data kept for the same inputs before auditing again.
-		$warnings = $this->audits->stored?->get(appPath: $set->appPath, key: $key);
+		$warnings = $this->audits->stored()?->get(appPath: $set->appPath, key: $key);
 		if ($warnings === null) {
 			$warnings = $this->auditShippedSet(set: $set);
-			$this->audits->stored?->put(key: $key, warnings: $warnings);
+			$this->audits->stored()?->put(key: $key, warnings: $warnings);
 		}
 
 		$this->warningsCache->set(key: $key, value: $warnings, ttl: self::WARNINGS_CACHE_TTL);
@@ -536,7 +537,7 @@ class TokenSetService {
 		// Shipped set: surface the same non-blocking WCAG contrast warning
 		// the apply dialog raises for a custom upload, so a sub-AA or
 		// unevaluated shipped set is not silently applied.
-		$warnings = $this->audits->audit->warningsFor(
+		$warnings = $this->audits->audit()->warningsFor(
 			appPath: $set->appPath,
 			id: $set->id,
 			designSystem: $set->entry['design_system'],
@@ -550,7 +551,7 @@ class TokenSetService {
 		// the existing ones keep their position in the list.
 		$warnings = array_merge(
 			$warnings,
-			$this->audits->vocabularyAudit->warningsFor(appPath: $set->appPath, id: $set->id, meta: $set->meta)
+			$this->audits->vocabularyAudit()->warningsFor(appPath: $set->appPath, id: $set->id, meta: $set->meta)
 		);
 
 		// ...and the typeface verdict, on the same channel. A set that names a
@@ -562,7 +563,7 @@ class TokenSetService {
 		// than left to notice.
 		$warnings = array_merge(
 			$warnings,
-			$this->audits->fontAudit->warningsFor(appPath: $set->appPath, id: $set->id, meta: $set->meta)
+			$this->audits->fontAudit()->warningsFor(appPath: $set->appPath, id: $set->id, meta: $set->meta)
 		);
 
 		return $warnings;
