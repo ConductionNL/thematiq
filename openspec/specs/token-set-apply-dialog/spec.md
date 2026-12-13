@@ -19,7 +19,6 @@ Selecting a different NL Design token set from the selector MUST open the apply 
 - AND the dropdown MUST NOT visually change to "utrecht" until the admin confirms or cancels
 
 #### Scenario: Admin selects the same token set that is already active
-@e2e exclude Browser <select> onChange does not fire when the same option is re-selected — the behaviour is inherent to the browser and does not require a UI assertion.
 - GIVEN the current token set is "utrecht"
 - WHEN the admin selects "utrecht" again
 - THEN the apply dialog MUST NOT open
@@ -35,7 +34,6 @@ The dialog MUST compare the resolved current values — what the browser is actu
 - AND the 36 unchanged tokens MUST NOT appear in the dialog
 
 #### Scenario: Current value is from custom-overrides.css
-@e2e exclude Requires known custom-overrides.css content — environment state not guaranteed.
 - GIVEN `custom-overrides.css` sets `--color-primary: #AA0000`
 - AND the new token set (utrecht) would contribute `--color-primary: #CC0000` (via the --nldesign-* mapping chain)
 - WHEN the dialog opens
@@ -43,7 +41,7 @@ The dialog MUST compare the resolved current values — what the browser is actu
 - AND the new column MUST show `#CC0000`
 
 #### Scenario: Resolved value is obtained from CSS custom property API
-@e2e exclude Internal JS implementation detail (getComputedStyle) — not testable via DOM.
+@e2e exclude an implementation detail (which browser API reads the value), not an outcome a page shows; the value itself is covered by the dialog scenarios above.
 - GIVEN the admin has the settings page open
 - WHEN the dialog opens
 - THEN the "current" values MUST be read using `getComputedStyle(document.documentElement).getPropertyValue('--color-X')`
@@ -92,7 +90,6 @@ Checked rows MUST update the live page preview immediately as the admin checks a
 
 ### Requirement: Apply Action
 Clicking **Apply** MUST write only the checked token values to `custom-overrides.css` and close the dialog.
-@e2e exclude Clicking Apply POSTs to /api/overrides and changes IConfig token_set — mutates shared env custom-overrides.css and active token set.
 
 #### Scenario: Admin applies selected changes
 - GIVEN 8 tokens are shown and 6 are checked

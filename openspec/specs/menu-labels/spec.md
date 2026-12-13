@@ -72,14 +72,12 @@ names itself (apps-menu-settings REQ-TQMT-006).
 - THEN `show-menu-labels` CSS MUST NOT be loaded
 
 #### Scenario: CSS loading order relative to other conditionals
-@e2e exclude stylesheet order of one page request; proven by tests/Unit/Service/CssInjectionServiceTest.php (testConditionalStylesheetOrder)
 - GIVEN hide_slogan and `topBarTitles` are on and the menu style is classic
 - WHEN the CSS files are loaded
 - THEN hide-slogan MUST be loaded before show-menu-labels
 - AND both MUST load after the custom-overrides layer
 
 #### Scenario: The workplace menu does not load it
-@e2e exclude asset loading of one page request; proven by tests/Unit/Service/CssInjectionServiceTest.php (testTheWorkplaceMenuDoesNotLoadTheLabelsStylesheet)
 - GIVEN `topBarTitles` is on and the page draws the workplace apps menu
 - WHEN the theme CSS is injected
 - THEN `show-menu-labels` CSS MUST NOT be loaded
