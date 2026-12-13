@@ -44,7 +44,7 @@ use OCA\Thematiq\Service\DarkPaletteService;
 use OCA\Thematiq\Service\DocumentAssetService;
 use OCA\Thematiq\Service\GalleryInstallService;
 use OCA\Thematiq\Service\GroupThemingService;
-use OCA\Thematiq\Service\ShippedTokenSetAuditService;
+use OCA\Thematiq\Service\LazyShippedTokenSetAudit;
 use OCA\Thematiq\Service\ThemeGalleryService;
 use OCA\Thematiq\Service\ThemeVersionRestoreService;
 use OCA\Thematiq\Service\ThemingAuditService;
@@ -98,7 +98,7 @@ final class ContractBindingsTest extends TestCase {
 				DocumentAssetServiceInterface::class => DocumentAssetService::class,
 				GalleryInstallServiceInterface::class => GalleryInstallService::class,
 				GroupThemingServiceInterface::class => GroupThemingService::class,
-				ShippedTokenSetAuditServiceInterface::class => ShippedTokenSetAuditService::class,
+				ShippedTokenSetAuditServiceInterface::class => LazyShippedTokenSetAudit::class,
 				ThemeGalleryServiceInterface::class => ThemeGalleryService::class,
 				ThemeVersionRestoreServiceInterface::class => ThemeVersionRestoreService::class,
 				ThemingAuditServiceInterface::class => ThemingAuditService::class,
