@@ -12,7 +12,6 @@ appconfig value is `'1'`. The default value MUST be `'0'`.
 
 #### Scenario: Feature disabled by default on fresh install
 
-@e2e exclude emission order is server-side, not DOM; covered by CssInjectionServiceTest::testCustomCssNotEmittedWhenDisabled and covered by CustomCssServiceTest::testEnabledFlagLivesInAppConfig
 
 - GIVEN the nldesign app is freshly installed
 - WHEN Nextcloud loads the theming CSS
@@ -22,7 +21,6 @@ appconfig value is `'1'`. The default value MUST be `'0'`.
 
 #### Scenario: Enabling the feature emits the stylesheet
 
-@e2e exclude emission order is server-side; covered by CssInjectionServiceTest::testCustomCssEmittedLastWhenEnabledAndPresent
 
 - GIVEN an admin sets `custom_css_enabled` to `'1'`
 - WHEN the browser next loads the CSS stack
@@ -32,7 +30,7 @@ appconfig value is `'1'`. The default value MUST be `'0'`.
 
 #### Scenario: Missing file with feature enabled does not break the stack
 
-@e2e exclude covered by CssInjectionServiceTest::testCustomCssNotEmittedWhenEmpty and covered by CustomCssServiceTest::testMissingFileReadsAsEmpty
+@e2e exclude needs the file gone from the server's disk while the feature is on; a page cannot remove it. Proven by CssInjectionServiceTest::testCustomCssNotEmittedWhenEmpty and CustomCssServiceTest::testMissingFileReadsAsEmpty
 
 - GIVEN `custom_css_enabled` is `'1'`
 - AND `custom-css.css` does not exist on disk for any reason
@@ -52,7 +50,6 @@ Load order (final, feature enabled):
 
 #### Scenario: Freeform CSS wins over the token editor
 
-@e2e exclude cascade position is the emission order; covered by CssInjectionServiceTest::testCustomCssEmittedLastWhenEnabledAndPresent
 
 - GIVEN `custom-overrides.css` sets `--color-primary: #0000FF`
 - AND `custom-css.css` contains `.app-navigation { border-inline-end-color: #0000FF; }`
@@ -62,7 +59,6 @@ Load order (final, feature enabled):
 
 #### Scenario: Freeform CSS does not affect the preview banner
 
-@e2e exclude structural: CssInjectionService::inject() runs the preview-banner layer after the override-styles layer that emits custom-css; no scenario-level UI
 
 - GIVEN a theme preview is active for the requesting admin
 - WHEN the CSS stack is loaded
@@ -76,7 +72,6 @@ list of the specific rules violated, and no part of it may be written to disk.
 
 #### Scenario: Oversized submission rejected
 
-@e2e exclude validator rule; covered by CustomCssValidatorTest::testRejectsOversizedPayload
 
 - GIVEN an admin submits CSS text larger than 64 KB
 - WHEN the save endpoint validates the submission
@@ -86,7 +81,6 @@ list of the specific rules violated, and no part of it may be written to disk.
 
 #### Scenario: Remote import directives rejected
 
-@e2e exclude validator rule; covered by CustomCssValidatorTest::testRejectsImport and covered by CustomCssValidatorTest::testRejectsCharset
 
 - GIVEN the submitted CSS contains an `@import` or `@charset` rule anywhere in the text
 - WHEN the submission is validated
@@ -95,7 +89,6 @@ list of the specific rules violated, and no part of it may be written to disk.
 
 #### Scenario: External url() rejected
 
-@e2e exclude validator rule; covered by CustomCssValidatorTest::testRejectsExternalUrl and covered by CustomCssValidatorTest::testRejectsProtocolRelativeUrl
 
 - GIVEN the submitted CSS contains `url(https://example.invalid/track.png)`, `url(//example.invalid/x)`,
   or any other absolute-scheme or protocol-relative URL
@@ -104,7 +97,6 @@ list of the specific rules violated, and no part of it may be written to disk.
 
 #### Scenario: Same-origin and data URLs permitted
 
-@e2e exclude validator rule; covered by CustomCssValidatorTest::testAcceptsRelativeUrl, covered by CustomCssValidatorTest::testAcceptsDataUri and covered by CustomCssValidatorTest::testAcceptsMultipleDataUrisAndRelativePaths
 
 - GIVEN the submitted CSS contains `url(../img/logo.png)`, `url(/apps/nldesign/img/logo.png)`, or a
   `url(data:image/png;base64,...)` value
@@ -113,7 +105,6 @@ list of the specific rules violated, and no part of it may be written to disk.
 
 #### Scenario: Script-execution vectors rejected
 
-@e2e exclude validator rule; covered by CustomCssValidatorTest::testRejectsScriptExecutionVectors
 
 - GIVEN the submitted CSS contains `expression(`, `behavior:`, or `-moz-binding:`
 - WHEN the submission is validated
@@ -121,7 +112,6 @@ list of the specific rules violated, and no part of it may be written to disk.
 
 #### Scenario: Markup breakout strings rejected
 
-@e2e exclude validator rule; covered by CustomCssValidatorTest::testRejectsHtmlBreakout
 
 - GIVEN the submitted CSS contains `</style` or `<script` (case-insensitive)
 - WHEN the submission is validated
@@ -129,7 +119,6 @@ list of the specific rules violated, and no part of it may be written to disk.
 
 #### Scenario: Unbalanced braces rejected
 
-@e2e exclude validator rule; covered by CustomCssValidatorTest::testRejectsUnbalancedBraces and covered by CustomCssValidatorTest::testBracesInStringsAndCommentsAreIgnored
 
 - GIVEN the submitted CSS has a `{` with no matching `}` (or vice versa), outside of comments and
   string literals
@@ -139,7 +128,6 @@ list of the specific rules violated, and no part of it may be written to disk.
 
 #### Scenario: Well-formed submission accepted
 
-@e2e exclude validator rule; covered by CustomCssValidatorTest::testAcceptsOrdinaryCss
 
 - GIVEN the admin submits CSS containing only ordinary selectors, standard properties, balanced
   braces, and no disallowed construct
@@ -157,7 +145,6 @@ block.
 
 #### Scenario: Reserved variable declared at :root is rejected
 
-@e2e exclude validator rule; covered by CustomCssValidatorTest::testRejectsReservedDarkModeVariables
 
 - GIVEN the submitted CSS contains `:root { --color-main-background: #000000; }`
 - WHEN the submission is validated
@@ -166,7 +153,6 @@ block.
 
 #### Scenario: Reserved variable declared on an arbitrary selector is also rejected
 
-@e2e exclude validator rule; covered by CustomCssValidatorTest::testRejectsReservedVariableOutsideRoot
 
 - GIVEN the submitted CSS contains `body.some-class { --background-invert-if-dark: 0; }`
 - WHEN the submission is validated
@@ -174,7 +160,6 @@ block.
 
 #### Scenario: Non-reserved custom properties are permitted
 
-@e2e exclude validator rule; covered by CustomCssValidatorTest::testAcceptsOrdinaryCss
 
 - GIVEN the submitted CSS declares a custom property not on the reserved list (for example
   `--my-team-accent: #003366;`)
@@ -188,7 +173,6 @@ toggle) MUST be recorded via the existing theming audit trail before the respons
 
 #### Scenario: Unauthenticated or non-admin request is rejected
 
-@e2e exclude enforced by Nextcloud middleware from the attribute; covered by CustomCssControllerAuditTest::testEveryEndpointIsAdminOnly
 
 - GIVEN a request to the custom CSS save endpoint is made without a valid admin (or delegated admin)
   session
@@ -197,7 +181,6 @@ toggle) MUST be recorded via the existing theming audit trail before the respons
 
 #### Scenario: Delegated admin can reach the endpoint
 
-@e2e exclude delegation is granted by the AuthorizedAdminSetting attribute; covered by CustomCssControllerAuditTest::testEveryEndpointIsAdminOnly and covered by CustomCssControllerAuditTest::testSuccessfulWriteIsAudited
 
 - GIVEN a user has been granted delegated access to the nldesign admin settings section (not full
   instance-admin rights)
@@ -216,7 +199,6 @@ toggle) MUST be recorded via the existing theming audit trail before the respons
 
 #### Scenario: Enabling or disabling the feature is audit logged
 
-@e2e exclude the flag travels in the same save and its new state is in the custom_css_written entry; covered by CustomCssControllerAuditTest::testSuccessfulWriteIsAudited
 
 - GIVEN an admin changes `custom_css_enabled` from `'0'` to `'1'` or back
 - WHEN the change is saved
@@ -229,7 +211,6 @@ the admin settings JavaScript MUST NOT be used.
 
 #### Scenario: Read current custom CSS
 
-@e2e exclude covered by CustomCssControllerAuditTest::testReadReturnsTheStoredCssAndState and covered by CustomCssServiceTest::testSavedCssReadsBackExactlyAsWritten
 
 - GIVEN `custom-css.css` exists with admin-authored rules
 - WHEN the admin settings panel loads
@@ -238,7 +219,6 @@ the admin settings JavaScript MUST NOT be used.
 
 #### Scenario: Write new custom CSS
 
-@e2e exclude covered by CustomCssServiceTest::testSavedCssReadsBackExactlyAsWritten and covered by CustomCssServiceTest::testSavingTwiceKeepsOneHeader
 
 - GIVEN an admin submits new CSS text that passes `CustomCssValidator`
 - WHEN a POST request is made to the custom CSS save endpoint
@@ -250,7 +230,7 @@ the admin settings JavaScript MUST NOT be used.
 
 #### Scenario: Write fails due to filesystem permissions
 
-@e2e exclude covered by CustomCssServiceTest::testUnwritableFileThrowsAndKeepsTheOldContent and covered by CustomCssControllerAuditTest::testUnwritableFileIsAServerError
+@e2e exclude needs a CSS directory the web server cannot write; a page cannot make one. Proven by CustomCssServiceTest::testUnwritableFileThrowsAndKeepsTheOldContent
 
 - GIVEN the CSS directory is not writable by the web server process
 - WHEN a validated save is attempted
@@ -260,7 +240,6 @@ the admin settings JavaScript MUST NOT be used.
 
 #### Scenario: Validation failure returns a structured error, nothing is written
 
-@e2e exclude covered by CustomCssServiceTest::testValidationFailureWritesNothing and covered by CustomCssControllerAuditTest::testRejectedSubmissionIsAudited
 
 - GIVEN an admin submits CSS that fails one or more `CustomCssValidator` rules
 - WHEN a POST request is made to the custom CSS save endpoint
