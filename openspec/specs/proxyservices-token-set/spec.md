@@ -27,7 +27,7 @@ logo, a dark logo and a favicon.
 - AND each logo it names MUST exist as a self-contained SVG
 
 #### Scenario: The orange carries black and is never text
-@e2e exclude Read from the token file: tests/vitest/proxyservicesTokenSet.spec.js checks every text, link, primary and focus token
+@e2e exclude a pure data rule on css/tokens/proxyservices.css, not a page property; 
 - GIVEN the light token file
 - WHEN every token whose name says link, primary or focus, and every text colour, is read
 - THEN none MUST carry #fa3200
@@ -41,7 +41,7 @@ navigation and the rail selected entry (board proxyservices/Sidebar: a straight 
 proxy.nl's grey #efefef, the label in 600). An administrator's stored choice MUST win.
 
 #### Scenario: The layout block
-@e2e exclude Read from token-sets.json: tests/vitest/proxyservicesTokenSet.spec.js and LayoutOptionsServiceTest resolve the block
+@e2e exclude a pure data rule on the shipped token-sets.json entry, not a page property; tests/vitest/proxyservicesTokenSet.spec.js and
 - GIVEN the shipped `proxyservices` entry
 - WHEN its `layout` block is read
 - THEN it MUST be the light workplace, the workplace header, stripe on, 264px, `rail`, and nothing else
@@ -63,13 +63,13 @@ In the light the accent text MUST also reach 4.5:1 on the orange itself. A contr
 reach 3:1 against a card. The figures the token file header states MUST be the measured ones.
 
 #### Scenario: Light and dark pairs
-@e2e exclude Computed from the token files: tests/vitest/proxyservicesTokenSet.spec.js resolves the cascade and computes each ratio
+@e2e exclude a pure data rule over the light and generated dark token files, every pair in every dark scope, which no single page draws; tests/vitest/proxyservicesTokenSet.spec.js resolves
 - GIVEN the light file, and the generated dark file with `css/token-overrides/proxyservices.css` on top, per dark scope
 - WHEN each named pair is measured
 - THEN no pair MUST fall below its minimum
 
 #### Scenario: The header's figures are measured
-@e2e exclude Computed from the token files: tests/vitest/proxyservicesTokenSet.spec.js
+@e2e exclude a pure data rule: the figures in the token file header against its own colours, not a page property; tests/vitest/proxyservicesTokenSet.spec.js
 - GIVEN the ratios the header of `css/tokens/proxyservices.css` names
 - WHEN each is computed from the colours
 - THEN it MUST equal the stated figure, rounded to two places
@@ -80,7 +80,7 @@ reach 3:1 against a card. The figures the token file header states MUST be the m
 - THEN the entry you are on MUST carry the ink label on the grey with the black rail, at least 4.5:1
 
 #### Scenario: The dark variant is fresh
-@e2e exclude Read from the files: tests/vitest/proxyservicesTokenSet.spec.js compares the hash
+@e2e exclude a pure data rule: the generated dark file header hash against the light file, not a page property; tests/vitest/proxyservicesTokenSet.spec.js compares the hash
 - GIVEN `css/tokens/dark/proxyservices.css`
 - WHEN its header's sha256 is compared with the light file
 - THEN they MUST match
@@ -96,13 +96,13 @@ pixels 22px from the top, with the same selectors and importance as the NL Desig
 overrides.
 
 #### Scenario: The login card logo
-@e2e exclude Read from the stylesheets: tests/vitest/proxyservicesTokenSet.spec.js compares the rule selector for selector with the NL Design rule
+@e2e exclude a pure data rule on the override stylesheet (selector-for-selector equality with the NL Design rule), not a page property; 
 - GIVEN the override rule for `#body-login .guest-box.login-box::after`
 - WHEN its selectors and declarations are read, light and dark
 - THEN the selectors MUST equal the base rule's, the light rule MUST size the logo 200 by 56 at 22px, and the dark one MUST draw `proxyservices-dark.svg`
 
 #### Scenario: The logo files
-@e2e exclude Read from the files: tests/vitest/proxyservicesTokenSet.spec.js
+@e2e exclude a pure data rule on the four shipped SVG files (no style element, no href, fills), not a page property; tests/vitest/proxyservicesTokenSet.spec.js
 - GIVEN the four files
 - WHEN each is read
 - THEN it MUST start with `<svg`, hold no `<style>` and no `href`, the wordmarks and the emblem MUST draw the orange #FA3200, and the light wordmark MUST be Proxy black #1E1E1E
