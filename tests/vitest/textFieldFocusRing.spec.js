@@ -195,6 +195,15 @@ describe('a focused text field draws one ring (NL Design)', () => {
 	})
 })
 
+/**
+ * Sets whose brand rule forbids the over-edge outline, and whose override draws
+ * the field ring itself: an unchanged edge width plus an outline OUTSIDE the
+ * edge, no shadow. Each is held by its own spec.
+ *  - conduction-new: the Conduction kit (5 Dec 2026) forbids a thickened or
+ *    bending edge as focus (Ruben, 13 Dec 2026); tests/vitest/conductionNewFieldFocus.spec.js.
+ */
+const OWN_FIELD_RING = new Set(['css/token-overrides/conduction-new.css'])
+
 describe('no set draws a field ring of its own on top', () => {
 	const files = [
 		...fs
@@ -213,7 +222,7 @@ describe('no set draws a field ring of its own on top', () => {
 
 	it('no set sheet carries a focused field outline or shadow', () => {
 		const offenders = []
-		for (const file of files) {
+		for (const file of files.filter((f) => !OWN_FIELD_RING.has(f))) {
 			postcss
 				.parse(fs.readFileSync(path.join(root, file), 'utf8'))
 				.walkRules((rule) => {
@@ -228,5 +237,36 @@ describe('no set draws a field ring of its own on top', () => {
 				})
 		}
 		expect(offenders).toEqual([])
+	})
+
+	it('a set with its own field ring keeps the edge width and rings outside it', () => {
+		for (const file of OWN_FIELD_RING) {
+			let rings = 0
+			postcss
+				.parse(fs.readFileSync(path.join(root, file), 'utf8'))
+				.walkRules((rule) => {
+					if (
+						!FIELDS.some(([, re]) => sel(rule).some((s) => re.test(s)))
+					) {
+						return
+					}
+					rule.walkDecls('outline-offset', (decl) => {
+						rings++
+						expect(
+							parseFloat(decl.value),
+							`${file} outline-offset`,
+						).toBeGreaterThanOrEqual(0)
+					})
+					rule.walkDecls('box-shadow', (decl) => {
+						expect(decl.value.trim(), `${file} box-shadow`).toBe('none')
+					})
+					rule.walkDecls(/^border-.*width$/, (decl) => {
+						expect(decl.prop, `${file} only the even border-width`).toBe(
+							'border-width',
+						)
+					})
+				})
+			expect(rings, `${file} draws its field ring`).toBeGreaterThan(0)
+		}
 	})
 })
