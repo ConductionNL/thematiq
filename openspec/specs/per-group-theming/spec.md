@@ -135,7 +135,6 @@ exclusion decides WHETHER injection happens, group mapping decides WHICH set is 
 
 #### Scenario: Excluded app is unthemed for a group-mapped user
 
-@e2e exclude combination matrix — PHPUnit on the boot guard order
 - GIVEN app `files` is in `disabled_apps` and user `anna` is group-mapped to `amsterdam`
 - WHEN `anna` opens a `files` page and then a non-excluded app's page
 - THEN the `files` page MUST receive no nldesign CSS at all
