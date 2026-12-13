@@ -135,8 +135,7 @@ class MetricsController extends Controller {
 	 */
 	private function collectTokenSetMetrics(array &$lines): void {
 		try {
-			$tokenSets = $this->tokenSetService->getAvailableTokenSets();
-			$tokenSetCount = count($tokenSets);
+			$tokenSetCount = $this->tokenSetService->countAvailableTokenSets();
 
 			$lines[] = '# HELP nldesign_token_sets_total Total number of available token sets';
 			$lines[] = '# TYPE nldesign_token_sets_total gauge';

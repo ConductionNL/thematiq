@@ -136,6 +136,23 @@ class TokenSetService {
 	}//end licenceConfig()
 
 	/**
+	 * How many token sets {@see self::getAvailableTokenSets()} lists, without building the catalogue.
+	 *
+	 * One entry per stylesheet in the release's `css/tokens/` and in the
+	 * runtime store, exactly the files the catalogue scans; the manifests,
+	 * the captured branding and the audits are not read.
+	 *
+	 * @return int The number of available token sets.
+	 *
+	 * @spec openspec/specs/token-sets/spec.md
+	 */
+	public function countAvailableTokenSets(): int {
+		$files = $this->setFiles->files->fileNames(appPath: $this->getAppPath(), directory: 'css/tokens', store: $this->setFiles->store);
+
+		return count(array_filter($files, static fn (string $file): bool => str_ends_with($file, '.css') === true));
+	}//end countAvailableTokenSets()
+
+	/**
 	 * Get all available token sets with metadata.
 	 *
 	 * Scans css/tokens/ for CSS files and merges metadata from token-sets.json.
