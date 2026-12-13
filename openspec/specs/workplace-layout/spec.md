@@ -16,25 +16,21 @@ bundle MUST carry it as `config.layoutOptions.headerStyle`. The style `hairline`
 `css/header-workplace.css`, with `css/header-hairline.css` right after it, under the same condition.
 
 #### Scenario: Zuiddrecht wears the workplace bar
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/LayoutOptionsServiceTest.php reads the shipped manifest
 - GIVEN no stored choice and the active set `zuiddrecht`
 - WHEN the stylesheets are resolved
 - THEN `header-workplace` MUST be among them, after `workplace-layout`
 
 #### Scenario: The workplace bar needs the light layout
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/LayoutOptionsServiceTest.php and CssInjectionServiceTest.php
 - GIVEN the header style `workplace`
 - WHEN the workplace layout resolves to `default`
 - THEN `header-workplace` MUST NOT be emitted
 
 #### Scenario: La Frankendesk wears the hairline bar
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/LayoutOptionsServiceTest.php reads the shipped manifest
 - GIVEN no stored choice and the active set `frankendesk`
 - WHEN the stylesheets are resolved
 - THEN they MUST be `workplace-layout`, `header-workplace`, `header-hairline`, `navigation-width` and `navigation-active-soft`, in that order
 
 #### Scenario: Every other shipped set keeps Nextcloud's bar
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/LayoutOptionsServiceTest.php walks every shipped set
 - GIVEN no stored choice
 - WHEN the header style is resolved for every shipped set except `zuiddrecht` and `frankendesk`
 - THEN it MUST be `default`
@@ -112,14 +108,12 @@ and TbCard for Deck. The theme MUST NOT change the apps themselves; what a board
 cannot show is left out.
 
 #### Scenario: Deck loads its sheets
-@e2e exclude Unit check: tests/Unit/Service/CssInjectionServiceTest.php asserts the link order
 - GIVEN the light layout and the workplace header
 - WHEN a Deck page renders
 - THEN `workplace-apps/deck` MUST be linked after `workplace-layout` and `header-workplace`
 - AND neither `workplace-apps/brand` nor `workplace-apps/common` MUST be linked
 
 #### Scenario: Another app loads none
-@e2e exclude Unit check: tests/Unit/Service/LayoutOptionsServiceTest.php
 - GIVEN the light layout
 - WHEN a Files page renders
 - THEN no `workplace-apps/` sheet MUST be linked
@@ -137,14 +131,13 @@ The app MUST store the choice in the app config key `workplace_layout`. The valu
 be admin only, MUST reject any other value with HTTP 400 and MUST write an audit entry.
 
 #### Scenario: The choice is stored
-@e2e exclude Controller logic: PHPUnit tests/Unit/Controller/LayoutControllerTest.php asserts the stored value and the audit entry
 - GIVEN an administrator
 - WHEN `POST /settings/layout` is called with `workplaceLayout=light`
 - THEN `workplace_layout` MUST be stored as `light`
 - AND the response MUST carry the resolved layout
 
 #### Scenario: An unknown layout is refused
-@e2e exclude Controller logic: PHPUnit tests/Unit/Controller/LayoutControllerTest.php
+@e2e exclude a request the page never sends: the layout form offers no such value, so only a hand-made request reaches this refusal; proven by tests/Unit/Controller/LayoutControllerTest.php
 - GIVEN an administrator
 - WHEN `POST /settings/layout` is called with `workplaceLayout=wide`
 - THEN the response MUST be HTTP 400 and nothing MUST be stored
@@ -156,19 +149,16 @@ with. A set without the block MUST resolve to `default` and to no stripe. A stor
 always win over the set.
 
 #### Scenario: Zuiddrecht wears the light layout
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/LayoutOptionsServiceTest.php reads the shipped manifest
 - GIVEN no stored choice and the active set `zuiddrecht`
 - WHEN the layout is resolved
 - THEN it MUST be `light`
 
 #### Scenario: Every other shipped set stays as it was
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/LayoutOptionsServiceTest.php walks every shipped set
 - GIVEN no stored choice
 - WHEN the layout and the stripe are resolved for every shipped set except `zuiddrecht`, `frankendesk` and the four school sets
 - THEN the layout MUST be `default` and the stripe MUST be off
 
 #### Scenario: The administrator switches it off
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/LayoutOptionsServiceTest.php
 - GIVEN the stored choice `default` and the active set `zuiddrecht`
 - WHEN the layout is resolved
 - THEN it MUST be `default`
@@ -181,7 +171,6 @@ and its top bar rule MUST leave the login page alone. The stylesheet MUST write 
 every colour MUST come from a Nextcloud scheme variable or a token.
 
 #### Scenario: The default layout loads nothing
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/CssInjectionServiceTest.php asserts the emitted links
 - GIVEN the resolved layout `default`
 - WHEN a page is rendered
 - THEN `workplace-layout` MUST NOT be emitted
@@ -204,7 +193,6 @@ file's absolute url in the logo layer, and no other set's logo layer MUST change
 - THEN its background image MUST be `none`
 
 #### Scenario: Zuiddrecht draws its grey shield
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/SetLogoReachTest.php asserts the logo layer with and without the emblem file
 - GIVEN the set `zuiddrecht`, which ships `img/logos/zuiddrecht-emblem-grey.svg`
 - WHEN its logo layer is built
 - THEN the layer MUST declare `--nldesign-login-watermark-image` with the absolute url of that file
@@ -261,14 +249,13 @@ value an option does not accept with HTTP 400 and store nothing, and MUST write 
 option that changed. The admin page MUST show each with the pattern the two older options use.
 
 #### Scenario: The newer choices are stored and audited
-@e2e exclude Controller logic: PHPUnit tests/Unit/Controller/LayoutControllerTest.php asserts the stored values and the audit entries
 - GIVEN an administrator
 - WHEN `POST /settings/layout` is called with `navigationWidth=300`, `navigationActiveStyle=soft`, `brandStripePlacement=login` and `loginWatermark=0`
 - THEN each MUST be stored under its key
 - AND the response MUST carry the resolved options
 
 #### Scenario: A width outside the range is refused
-@e2e exclude Controller logic: PHPUnit tests/Unit/Controller/LayoutControllerTest.php
+@e2e exclude a request the page never sends: the layout form offers no such value, so only a hand-made request reaches this refusal; proven by tests/Unit/Controller/LayoutControllerTest.php
 - GIVEN an administrator
 - WHEN `POST /settings/layout` is called with `navigationWidth=50` beside good values
 - THEN the response MUST be HTTP 400 and nothing MUST be stored
@@ -282,13 +269,11 @@ the behaviour every set had before it existed: Nextcloud's navigation width, the
 the stripe in both places, the watermark drawn. A stored choice MUST always win over the set.
 
 #### Scenario: Zuiddrecht names a 264px navigation and the soft entry
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/LayoutOptionsServiceTest.php reads the shipped manifest
 - GIVEN no stored choice and the active set `zuiddrecht`
 - WHEN the options are resolved
 - THEN the navigation width MUST be 264, the entry style `soft`, the placement `header-and-login` and the watermark on
 
 #### Scenario: Every other shipped set stays as it was (token Set May Carry The Newer Layout Defaults)
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/LayoutOptionsServiceTest.php walks every shipped set
 - GIVEN no stored choice
 - WHEN the four options are resolved for every shipped set except `zuiddrecht` and `frankendesk`
 - THEN the width MUST be Nextcloud's, the entry style `default`, the placement `header-and-login` and the watermark on
@@ -307,7 +292,6 @@ and MUST write no colour literal. The admin page MUST add and drop each of them,
 inline width, when a choice or the set changes.
 
 #### Scenario: A set carrying every newer default loads each stylesheet and the inline width
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/CssInjectionServiceTest.php asserts the emitted links in order
 - GIVEN a set whose `layout` block names the light layout, the stripe, a 264px width, the soft entry, the `login` placement and the watermark off
 - WHEN a page is rendered
 - THEN the links MUST be `workplace-layout`, `login-watermark-off`, `brand-stripe`, `brand-stripe-login-only`, `navigation-width`, `navigation-active-soft`, then the inline width `264px`
@@ -339,7 +323,6 @@ is empty, is longer than 300 characters, or (for `footer_link_url`) is not an ht
 path on this server MUST be dropped.
 
 #### Scenario: Zuiddrecht ships the board's copy
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/LoginCopyServiceTest.php reads the shipped manifest
 - GIVEN the token set `zuiddrecht` and a Dutch request
 - WHEN the login copy is resolved
 - THEN the title MUST be "Inloggen bij de werkplek"
@@ -348,19 +331,17 @@ path on this server MUST be dropped.
 - AND the footer MUST be "Gemeente Zuiddrecht · werkplek op Nextcloud"
 
 #### Scenario: A language the copy does not name keeps Nextcloud's words
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/LoginCopyServiceTest.php
 - GIVEN a title given in `nl` and `en` only
 - WHEN the copy is resolved for a German request
 - THEN no title MUST be returned
 
 #### Scenario: The administrator's override wins key by key
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/LoginCopyServiceTest.php
 - GIVEN a set with a title and a subtitle, and an override with a title and a footer link
 - WHEN the copy is resolved
 - THEN the title and the link MUST come from the override and the subtitle from the set
 
 #### Scenario: A link off this server without a scheme is dropped
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/LoginCopyServiceTest.php
+@e2e exclude a pure data rule on the set's declared values: which values are kept or dropped before any page uses them; proven by tests/Unit/Service/LoginCopyServiceTest.php
 - GIVEN `footer_link_url` is `javascript:alert(1)` or `//elders.example/`
 - WHEN the copy is resolved
 - THEN the link MUST be dropped
@@ -379,7 +360,6 @@ shown only with both a label and an accepted address. A failure MUST be logged a
 Nextcloud's login page.
 
 #### Scenario: Zuiddrecht's login page
-@e2e exclude Live-checked on :8080 with the pixel diff against the NcLogin board (screens-diff.mjs --no-login); unit: PHPUnit LoginCopyServiceTest and ThemeInjectionListenerTest
 - GIVEN the token set `zuiddrecht` and a Dutch browser
 - WHEN the login page renders
 - THEN the card MUST show "Inloggen bij de werkplek" and "Voor medewerkers van Gemeente Zuiddrecht."
@@ -400,13 +380,11 @@ Nextcloud's login page.
 - AND Log in with a device MUST carry a phone icon in a strip of its own, under a hairline, at the foot of the card
 
 #### Scenario: Only the login page asks for the copy
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Listener/ThemeInjectionListenerTest.php
 - GIVEN the light workplace
 - WHEN a user page or a guest page renders
 - THEN the login copy MUST NOT be asked
 
 #### Scenario: The default layout keeps Nextcloud's login page
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/LoginCopyServiceTest.php
 - GIVEN a set on the default layout that carries a `login` block
 - WHEN the login page renders
 - THEN no login copy state and no script MUST be emitted
@@ -421,14 +399,13 @@ this server. At most six links MUST be shown. An administrator MAY store the sam
 config key `not_found_copy`; its keys MUST win over the set's, key by key.
 
 #### Scenario: Zuiddrecht ships the board's copy (token set may carry the not-found copy)
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/NotFoundCopyServiceTest.php reads the shipped manifest
 - GIVEN the token set `zuiddrecht` and a Dutch request
 - WHEN the not-found copy is resolved
 - THEN the eyebrow MUST be "Foutcode 404" and the title "Pagina niet gevonden"
 - AND the links MUST be "De homepage" to `/`
 
 #### Scenario: A link the page may not show is dropped
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/NotFoundCopyServiceTest.php
+@e2e exclude a pure data rule on the set's declared values: which values are kept or dropped before any page uses them; proven by tests/Unit/Service/NotFoundCopyServiceTest.php
 - GIVEN an override with links to `javascript:alert(1)`, to `//elders.example/` and one without a label
 - WHEN the copy is resolved
 - THEN none of those links MUST be returned
@@ -449,7 +426,6 @@ give way to them; without links it MUST stay. A failure MUST be logged and MUST 
 - AND no empty block MUST stand above the title
 
 #### Scenario: Only Nextcloud's own 404 page asks for the copy
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Listener/ThemeInjectionListenerTest.php
 - GIVEN the light workplace
 - WHEN another core guest page, an app template named `404`, or an unthemed 404 page renders
 - THEN the not-found copy MUST NOT be asked
@@ -473,20 +449,18 @@ state as a key of its own; without it the section keeps its own title. A resolve
 app's own name on its tile in the apps menu and on its pin in the top bar; without it both keep the app's own name.
 
 #### Scenario: Zuiddrecht ships the board's section
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuServiceTest.php reads the shipped manifest
 - GIVEN the token set `zuiddrecht` and a Dutch request
 - WHEN the menu is resolved
 - THEN the first group MUST be "Werk" with eight apps, dossiq described as "Zaken en Woo"
 - AND its link MUST be "Mijn werkdag in launchpad" to `/apps/launchpad/`
 
 #### Scenario: What may not be shown is dropped
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuServiceTest.php
+@e2e exclude a pure data rule on the set's declared values: which values are kept or dropped before any page uses them; proven by tests/Unit/Service/AppMenuServiceTest.php
 - GIVEN an override with an app id `Bad-Id`, a group without a title, an empty group and a `javascript:` link
 - WHEN the menu is resolved
 - THEN none of those MUST be returned
 
 #### Scenario: The external section takes the configured title
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuServiceTest.php
 - GIVEN `external_title` `{"nl": "KVK-systemen", "en": "KVK systems"}`, one external app and an English request
 - WHEN the menu is injected
 - THEN the external section's title MUST be "KVK systems" and its note "opens in a new tab"
@@ -543,7 +517,7 @@ MUST follow with the drag hint, the hint and, when Nextcloud shows a "more apps"
 - AND an app past the nine MUST NOT receive focus while the rest is folded
 
 #### Scenario: The layer asks with the page's set
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/CssInjectionServiceTest.php and AppMenuServiceTest.php
+@e2e exclude no page state of its own: which set the server consults for a request is internal; its effect is the set's look on that page, its own scenario; proven by tests/Unit/Service/CssInjectionServiceTest.php and AppMenuServiceTest.php
 - GIVEN a page without the workplace header style
 - WHEN it renders
 - THEN no apps menu state and no script MUST be emitted
@@ -822,7 +796,6 @@ and run an app's redraw only on that app's page (`#content.app-<app>` or `#conte
 `--thematiq-app-layer` names it; the Deck API MUST be asked on a Deck page only.
 
 #### Scenario: Files asks nothing of Deck
-@e2e exclude Unit: vitest tests/vitest/workplaceApps.spec.js asserts no fetch outside a Deck page
 - GIVEN the light layout and a Files page
 - WHEN the script runs
 - THEN the Deck API MUST NOT be asked and no Deck or Calendar redraw MUST start
@@ -947,7 +920,7 @@ icon once, 18px, `aria-hidden`, before the button's words. Without the key the b
 - THEN the SSO button MUST show one icon before "Inloggen met je account"
 
 #### Scenario: A value that is not a path is dropped
-@e2e exclude Unit check: LoginCopyServiceTest::testSsoIconTakesOneSvgPathOnly
+@e2e exclude a pure data rule on the set's declared values: which values are kept or dropped before any page uses them; proven by LoginCopyServiceTest::testSsoIconTakesOneSvgPathOnly
 - GIVEN `sso_icon` set to `<svg onload="x">`
 - WHEN the copy resolves
 - THEN it MUST NOT carry `ssoIcon`
@@ -976,20 +949,19 @@ draw the selected entry on the primary's light tint with a straight inset rail i
 write no colour literal.
 
 #### Scenario: The rail is a value of the option
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/LayoutOptionValuesTest.php
+@e2e exclude a pure data rule on the set's declared values: which values are kept or dropped before any page uses them; proven by tests/Unit/Service/LayoutOptionValuesTest.php
 - GIVEN the option `navigation_active_style`
 - WHEN the value `rail` is checked
 - THEN it MUST be accepted
 - AND `header_style` MUST NOT accept it
 
 #### Scenario: La Frankendesk names the rail
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/LayoutOptionsServiceTest.php reads the shipped manifest
 - GIVEN no stored choice and the active set `frankendesk`
 - WHEN the stylesheets are resolved
 - THEN they MUST be `workplace-layout`, `header-workplace`, `header-hairline`, `navigation-width`, `navigation-active-rail` and `page-watermark`, in that order
 
 #### Scenario: Other sets keep their entry
-@e2e exclude Static manifest check: tests/vitest/layoutOptions.spec.js
+@e2e exclude a pure data rule on the set's declared values: which values are kept or dropped before any page uses them; proven by tests/vitest/layoutOptions.spec.js
 - GIVEN the shipped sets other than `frankendesk`
 - WHEN their layout blocks are read
 - THEN none MUST name `rail`
@@ -1050,7 +1022,7 @@ MUST add nothing.
 - THEN a Thema tile MUST link to `/index.php/settings/user/theming` with the thematiq glyph
 
 #### Scenario: Only a local path is kept
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuServiceTest.php
+@e2e exclude a pure data rule on the set's declared values: which values are kept or dropped before any page uses them; proven by tests/Unit/Service/AppMenuServiceTest.php
 - GIVEN group apps with the hrefs `https://example.org/`, `//example.org/` and `/index.php/../x`
 - WHEN the menu is resolved
 - THEN none of them MUST carry an href
@@ -1067,7 +1039,6 @@ settings label. `count` MUST be shown at the footer's end with `{apps}` and `{sy
 external apps, and MUST follow a change of the shown entries.
 
 #### Scenario: The KVK set ships the board's menu
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuServiceTest.php reads the shipped manifest
 - GIVEN the token set `kvk` and a Dutch request
 - WHEN the menu is resolved
 - THEN `externalTitle` MUST be "KVK-systemen", `externalOpen` true, `hintPlace` "title", `settingsLabel` "Appmenu
@@ -1075,7 +1046,7 @@ external apps, and MUST follow a change of the shown entries.
 - AND the first group MUST list launchpad first and dossiq described as "zaken Handelsregister"
 
 #### Scenario: A switch that is not a boolean is ignored
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuServiceTest.php
+@e2e exclude a pure data rule on the set's declared values: which values are kept or dropped before any page uses them; proven by tests/Unit/Service/AppMenuServiceTest.php
 - GIVEN an override with `external_open` "yes"
 - WHEN the menu is resolved
 - THEN `externalOpen` MUST NOT be returned
