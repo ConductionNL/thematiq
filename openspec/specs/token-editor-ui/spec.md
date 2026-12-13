@@ -19,7 +19,6 @@ The admin settings page MUST include a token editor panel below the existing NL 
 - AND the panel MUST show tabbed navigation for functional token groups
 
 #### Scenario: Non-admin user visits settings
-@e2e exclude Requires a non-admin session — test environment only has the admin user.
 - GIVEN a user without admin privileges visits the theming settings
 - WHEN the page renders
 - THEN the token editor panel MUST NOT be shown
