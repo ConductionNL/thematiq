@@ -460,3 +460,48 @@
 		display: none !important;
 	}
 }
+
+/* FIELD FOCUS (Ruben, 13 Dec 2026, login page and every workplace field).
+   The NL Design sheet focuses a field with a 2px outline laid over its own
+   1px edge (theme.css, "Text fields take one ring") while its `:focus` rules
+   turn that edge to the info blue. The outline's corner curve does not match
+   the edge's, so a focused field read as a thicker coloured edge that bent
+   round the rounded corner and faded out into the corners, with the blue
+   showing where the two curves part. The Conduction kit (5 Dec 2026) forbids
+   it: no coloured line on a rounded element unless it is uniform and at
+   least as thick as the radius, and a focus indicator is never a thickened
+   side or a partial border.
+
+   Here a focused field keeps its edge width on all four sides and only
+   changes the edge's colour, to the focus colour, and draws a separate 2px
+   ring 2px outside it, which follows the radius evenly. Focus colour: coral
+   #C64E0B in the light scheme (4.67:1 on the white field, 4.16:1 on the
+   cobalt-50 ground), KNVB orange #F36C21 in the dark (5.93:1 on cobalt-900),
+   both over the 3:1 of WCAG 2.2 SC 1.4.11 / 2.4.13.
+   `:is(#body-login, :not(#x))` lifts the rule to an id, above the sheet's
+   `#body-login input:focus` rules (1,1,1) and its 0,4,1 field ring. The top
+   bar keeps its own focus (section 1): `:not(#header *)`. NcSelect's inner
+   search input is not a field of its own: the select's toggle carries it.
+   tests/vitest/conductionNewFieldFocus.spec.js holds it. */
+:root body:is(#body-login, :not(#x)) .input-field__input.input-field__input:not([disabled], #header *):is(:focus, :active),
+:root body:is(#body-login, :not(#x)) .textarea__input.textarea__input:not([disabled], #header *):is(:focus, :active),
+:root body:is(#body-login, :not(#x))
+	input:is(
+		[type='text'],
+		[type='password'],
+		[type='email'],
+		[type='search'],
+		[type='url'],
+		[type='tel'],
+		[type='number']
+	):not(.vs__search, #header *):focus,
+:root body:is(#body-login, :not(#x)) textarea:focus,
+:root body:is(#body-login, :not(#x)) select:focus,
+:root body:is(#body-login, :not(#x)) .v-select:not(#header *):focus-within .vs__dropdown-toggle {
+	border-style: solid !important;
+	border-width: var(--nldesign-component-textbox-border-width, 1px) !important;
+	border-color: rgb(var(--nldesign-color-focus-rgb)) !important;
+	outline: 2px solid rgb(var(--nldesign-color-focus-rgb)) !important;
+	outline-offset: 2px !important;
+	box-shadow: none !important;
+}
