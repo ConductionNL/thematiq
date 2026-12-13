@@ -34,7 +34,6 @@ bar `data-thematiq-brand` while the block is in it.
 - THEN the block MUST show the emblem and the organisation and no name element
 
 #### Scenario: Another header style loads nothing
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/HeaderUserServiceTest.php
 - GIVEN the default header style
 - WHEN a page renders
 - THEN `js/header-brand.js` MUST NOT be loaded
@@ -104,20 +103,17 @@ followed by a divider in the border colour; it MUST use theme variables only, no
 The option MUST travel in the configuration bundle as `config.layoutOptions.workplaceBarLogo`.
 
 #### Scenario: A set names the wordmark
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/LayoutOptionsServiceTest.php
 - GIVEN a set whose layout block names `workplace_layout: "light"`, `header_style: "workplace"` and `workplace_bar_logo: "wordmark"`
 - AND no stored choice
 - WHEN the stylesheets are resolved
 - THEN they MUST include `header-workplace` followed by `header-bar-logo-wordmark`
 
 #### Scenario: A set that names nothing keeps the emblem
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/LayoutOptionsServiceTest.php
 - GIVEN a set without `workplace_bar_logo`
 - WHEN the options are resolved
 - THEN `workplaceBarLogo` MUST be `emblem` and no `header-bar-logo-*` sheet MUST load
 
 #### Scenario: Without the workplace header the option loads nothing
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/LayoutOptionsServiceTest.php
 - GIVEN `workplace_bar_logo: "wordmark"` and the default header style
 - WHEN the stylesheets are resolved
 - THEN no `header-bar-logo-*` sheet MUST load
@@ -130,7 +126,7 @@ The option MUST travel in the configuration bundle as `config.layoutOptions.work
 - AND it MUST hold no hex or rgb colour literal
 
 #### Scenario: An unknown logo choice is refused
-@e2e exclude Pure controller logic: PHPUnit tests/Unit/Controller/LayoutControllerTest.php
+@e2e exclude an API refusal: the settings form offers only the known logo choices, so no browser path sends an unknown one; tests/Unit/Controller/LayoutControllerTest.php
 - GIVEN a save request with `workplaceBarLogo: "banner"`
 - WHEN it is handled
 - THEN the answer MUST be HTTP 400 and nothing MUST be stored

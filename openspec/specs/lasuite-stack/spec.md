@@ -156,7 +156,6 @@ are Nextcloud component metrics and information architecture, not design-system 
 
 #### Scenario: Controls carry La Suite radii
 
-
 - GIVEN the lasuite system is active
 - WHEN a primary button renders
 - THEN its background MUST be the brand color, its text white, and its border-radius `4px`
@@ -170,7 +169,6 @@ are Nextcloud component metrics and information architecture, not design-system 
 
 #### Scenario: Header sits flush against content with no visible chrome
 
-
 - GIVEN the lasuite system is active
 - WHEN `#header` and `#content-vue` render
 - THEN `#header` MUST NOT declare an overriding `position` value (it remains Nextcloud's own
@@ -181,8 +179,6 @@ are Nextcloud component metrics and information architecture, not design-system 
 
 #### Scenario: Grey canvas separates the main area from a white content card
 
-@e2e exclude static CSS in css/systems/lasuite/element-overrides.css, verified by the live side-by-side capture of task 5.3 (2026-07-30)
-
 - GIVEN the lasuite system is active
 - WHEN the main app area renders
 - THEN the shell (`#content-vue`) MUST paint the grey canvas (`gray-025` in light mode)
@@ -191,7 +187,6 @@ are Nextcloud component metrics and information architecture, not design-system 
   box-shadow
 
 #### Scenario: Shell and sidebar render full-bleed
-
 
 - GIVEN the lasuite system is active
 - WHEN `#content-vue` and the sidebar render

@@ -64,14 +64,12 @@ other than `data:image/...`, and every `url()` other than `data:`. It MUST retur
 and the stage MUST show that list. A saved component MUST be cleaned again each time it renders.
 
 #### Scenario: A javascript link is removed
-@e2e exclude Sanitiser rules, covered by vitest on markupSanitizer.js
 - GIVEN the markup `<a href="javascript:alert(1)">Open</a>`
 - WHEN it is cleaned
 - THEN the result MUST be `<a>Open</a>`
 - AND the removal list MUST name the `href`
 
 #### Scenario: Allowed structure survives
-@e2e exclude Sanitiser rules, covered by vitest on markupSanitizer.js
 - GIVEN the markup `<nav aria-label="Menu"><ul><li><a href="#start" class="link">Start</a></li></ul></nav>`
 - WHEN it is cleaned
 - THEN the result MUST be identical to the input
