@@ -40,17 +40,8 @@ final class IndexedJsonManifest {
 	 * @spec openspec/specs/token-sets/spec.md
 	 */
 	public function read(string $path): array {
-		if (file_exists($path) === false) {
-			return [];
-		}
-
-		$content = file_get_contents($path);
-		if ($content === false) {
-			return [];
-		}
-
-		$data = json_decode($content, true);
-		if (is_array($data) === false) {
+		$data = (new DecodedJsonFile())->read(path: $path);
+		if ($data === null) {
 			return [];
 		}
 
