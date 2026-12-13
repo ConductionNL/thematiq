@@ -21,21 +21,18 @@ The admin settings panel MUST provide an upload control that accepts a CSS file 
 - AND the token set dropdown MUST list "Gemeente Voorbeeld" after a panel reload without any other configuration
 
 #### Scenario: Upload endpoint is admin-only and CSRF-protected
-@e2e exclude auth-posture assertion — PHPUnit/Newman verify middleware rejection, not a UI flow
 - GIVEN a non-admin authenticated user
 - WHEN they POST a file to `/settings/tokensets/upload`
 - THEN Nextcloud's SecurityMiddleware MUST reject the request (no `NoAdminRequired` on the method)
 - AND requests without a CSRF token MUST be rejected (no `NoCSRFRequired` on the method)
 
 #### Scenario: Slug collisions are rejected
-@e2e exclude validation branch — PHPUnit on the service
 - GIVEN an existing custom set `custom-gemeente-voorbeeld`
 - WHEN the admin uploads another file with display name "Gemeente Voorbeeld"
 - THEN the upload MUST be rejected with HTTP 409 and a localized message offering to delete or rename
 - AND the existing file MUST NOT be modified
 
 #### Scenario: Shipped set ids can never be shadowed
-@e2e exclude namespace invariant — PHPUnit on the service
 - GIVEN the shipped token set `utrecht`
 - WHEN any custom set is created
 - THEN its id MUST start with `custom-`
@@ -175,7 +172,7 @@ v2025.10. The importer MUST implement the format's core semantics, not a lookali
 
 #### Scenario: DTCG color tokens map onto the nldesign vocabulary
 
-@e2e exclude mapping logic, PHPUnit on the mapper with DTCG fixtures
+@e2e exclude a pure data rule of the import: the CSS values written to the stored token file, which no page displays; proven by PHPUnit on the mapper with DTCG fixtures
 - GIVEN a `huisstijl.tokens.json` containing `{ "color": { "primary": { "$type": "color", "$value": "#154273" }, "on-primary": { "$type": "color", "$value": "#ffffff" } } }`
 - WHEN the admin uploads it with display name "Eigen huisstijl"
 - THEN `css/tokens/custom-eigen-huisstijl.css` MUST contain `--nldesign-color-primary: #154273` and `--nldesign-color-primary-text: #ffffff`
@@ -183,7 +180,7 @@ v2025.10. The importer MUST implement the format's core semantics, not a lookali
 
 #### Scenario: Group-level $type is inherited by descendant tokens
 
-@e2e exclude mapping logic, PHPUnit on the mapper
+@e2e exclude a pure data rule of the import: the CSS values written to the stored token file, which no page displays; proven by PHPUnit on the mapper
 - GIVEN a document `{ "color": { "$type": "color", "primary": { "$value": "#154273" } } }`
   where the token itself declares no `$type`
 - WHEN the document is imported
@@ -192,7 +189,7 @@ v2025.10. The importer MUST implement the format's core semantics, not a lookali
 
 #### Scenario: v2025.10 object color and dimension values serialize to CSS
 
-@e2e exclude mapping logic, PHPUnit on the mapper
+@e2e exclude a pure data rule of the import: the CSS values written to the stored token file, which no page displays; proven by PHPUnit on the mapper
 - GIVEN a `color.primary` token whose `$value` is the object form with an sRGB color space and
   hex fallback for `#154273`, and a `dimension.border-radius` token with
   `$value: { "value": 8, "unit": "px" }`
@@ -204,7 +201,7 @@ v2025.10. The importer MUST implement the format's core semantics, not a lookali
 
 #### Scenario: An oklch brand colour is converted to sRGB
 
-@e2e exclude mapping logic, PHPUnit on the mapper and ColorSpaceConverter
+@e2e exclude a pure data rule of the import: the CSS values written to the stored token file, which no page displays; proven by PHPUnit on the mapper and ColorSpaceConverter
 - GIVEN an administrator on Settings > Administration > Theming
 - AND a `color.primary` token `{ "colorSpace": "oklch", "components": [0.5, 0.1, 250] }`
 - WHEN the administrator uploads the document
@@ -213,7 +210,6 @@ v2025.10. The importer MUST implement the format's core semantics, not a lookali
 
 #### Scenario: A display-p3 colour outside sRGB is clipped and reported
 
-@e2e exclude mapping logic, PHPUnit on the mapper
 - GIVEN a `color.primary` token `{ "colorSpace": "display-p3", "components": [1, 0, 0] }` with no `hex`
 - WHEN the document is imported
 - THEN `--nldesign-color-primary` MUST be `#ff0000`
@@ -221,7 +217,7 @@ v2025.10. The importer MUST implement the format's core semantics, not a lookali
 
 #### Scenario: A linear sRGB grey keeps its lightness
 
-@e2e exclude mapping logic, PHPUnit on the mapper
+@e2e exclude a pure data rule of the import: the CSS values written to the stored token file, which no page displays; proven by PHPUnit on the mapper
 - GIVEN a `color.background` token `{ "colorSpace": "srgb-linear", "components": [0.5, 0.5, 0.5] }` with no `hex`
 - WHEN the document is imported
 - THEN `--nldesign-color-background` MUST be `#bcbcbc`
@@ -229,14 +225,14 @@ v2025.10. The importer MUST implement the format's core semantics, not a lookali
 
 #### Scenario: A translucent colour keeps its alpha
 
-@e2e exclude mapping logic, PHPUnit on the mapper
+@e2e exclude a pure data rule of the import: the CSS values written to the stored token file, which no page displays; proven by PHPUnit on the mapper
 - GIVEN a `color.primary-light` token `{ "colorSpace": "srgb", "components": [0.0824, 0.2588, 0.451], "alpha": 0.5 }`
 - WHEN the document is imported
 - THEN `--nldesign-color-primary-light` MUST be `#15427380`
 
 #### Scenario: The thematiq extension names the target
 
-@e2e exclude mapping logic, PHPUnit on the mapper
+@e2e exclude a pure data rule of the import: the CSS values written to the stored token file, which no page displays; proven by PHPUnit on the mapper
 - GIVEN a token at `nldesign.color.error` carrying
   `"$extensions": { "nl.conduction.thematiq": { "cssVariable": "--nldesign-color-error" } }`
 - WHEN the document is imported
@@ -245,7 +241,7 @@ v2025.10. The importer MUST implement the format's core semantics, not a lookali
 
 #### Scenario: Composite typography token maps sub-values individually
 
-@e2e exclude mapping logic, PHPUnit on the mapper
+@e2e exclude a pure data rule of the import: the CSS values written to the stored token file, which no page displays; proven by PHPUnit on the mapper
 - GIVEN a `typography.font-family`-adjacent composite token of `$type: "typography"` whose
   `$value.fontFamily` is `["Fira Sans", "sans-serif"]`
 - WHEN the document is imported
@@ -255,7 +251,6 @@ v2025.10. The importer MUST implement the format's core semantics, not a lookali
 
 #### Scenario: Unmapped DTCG tokens degrade to skipped counts
 
-@e2e exclude mapping tolerance, PHPUnit on the mapper
 - GIVEN a DTCG file containing a recognized `color.primary` token and an unrecognized
   `shadow.elevation-1` token
 - WHEN the admin uploads it
@@ -264,7 +259,6 @@ v2025.10. The importer MUST implement the format's core semantics, not a lookali
 
 #### Scenario: Deprecated token imports with a surfaced warning
 
-@e2e exclude mapping logic, PHPUnit on the mapper
 - GIVEN a mapped token carrying `"$deprecated": "Use color.brand.primary instead"`
 - WHEN the document is imported
 - THEN the token MUST still be imported
@@ -273,7 +267,6 @@ v2025.10. The importer MUST implement the format's core semantics, not a lookali
 
 #### Scenario: Malformed JSON is rejected
 
-@e2e exclude parse guard, PHPUnit on the controller
 - GIVEN a `.json` upload that is not valid JSON
 - WHEN the admin uploads it
 - THEN the upload MUST be rejected with HTTP 422 and a localized parse error
@@ -296,7 +289,6 @@ The server MUST compute WCAG 2.1 relative-luminance contrast ratios for the fixe
 - AND the admin MUST still be able to apply the set (warning is non-blocking)
 
 #### Scenario: Compliant upload produces no warnings
-@e2e exclude computation branch — PHPUnit on the contrast service with known-ratio fixtures
 - GIVEN a CSS upload with `--nldesign-color-primary: #154273` and `--nldesign-color-primary-text: #ffffff` (ratio ≥ 4.5:1)
 - WHEN the admin uploads it
 - THEN the response `warnings` array MUST be empty
@@ -317,7 +309,7 @@ Custom-set metadata (display name, description, `theming.primary_color`, `themin
 - AND accepting MUST behave identically to a shipped set with the same theming metadata
 
 #### Scenario: Manifest entry without a file is dropped
-@e2e exclude discovery edge — PHPUnit on the discovery merge
+@e2e exclude needs a manifest entry whose CSS file is gone from the server's disk; a page cannot remove it. Proven by PHPUnit on the discovery merge
 - GIVEN the appconfig manifest contains `custom-stale` but `css/tokens/custom-stale.css` does not exist
 - WHEN token sets are discovered
 - THEN `custom-stale` MUST NOT appear in the available token sets
@@ -357,7 +349,7 @@ than a documented bound (at least 10 hops) MUST fail with reason `alias-depth-ex
 
 #### Scenario: Transitive alias chain resolves to the concrete value
 
-@e2e exclude resolution logic — PHPUnit on the mapper
+@e2e exclude a pure data rule of the import: the CSS values written to the stored token file, which no page displays; proven by PHPUnit on the mapper
 - GIVEN a document where `color.primary.$value` is `{brand.blue}` and `brand.blue.$value` is
   `{palette.blue-500}` and `palette.blue-500` is a concrete `color` token `#154273`
 - WHEN the document is imported
@@ -366,7 +358,6 @@ than a documented bound (at least 10 hops) MUST fail with reason `alias-depth-ex
 
 #### Scenario: Alias cycle produces an actionable per-token error
 
-@e2e exclude resolution logic — PHPUnit on the mapper
 - GIVEN a document where `a.x.$value` is `{b.y}` and `b.y.$value` is `{a.x}` alongside an
   unrelated valid `color.primary` token
 - WHEN the document is imported
@@ -376,7 +367,6 @@ than a documented bound (at least 10 hops) MUST fail with reason `alias-depth-ex
 
 #### Scenario: Dangling alias is reported with its missing target
 
-@e2e exclude resolution logic — PHPUnit on the mapper
 - GIVEN a token whose `$value` is `{does.not.exist}`
 - WHEN the document is imported
 - THEN that token MUST appear in `errors` with reason `alias-target-missing` and the path
@@ -397,7 +387,6 @@ imported declarations.
 
 #### Scenario: Mixed-quality package yields one aggregated diagnosis
 
-@e2e exclude aggregation logic — PHPUnit on the mapper/controller
 - GIVEN a real municipal DTCG package snippet containing mappable colors, unmapped component
   tokens, one dangling alias, and one typeless token
 - WHEN the admin uploads it
@@ -408,7 +397,6 @@ imported declarations.
 
 #### Scenario: Zero-yield import fails actionably
 
-@e2e exclude guard branch — PHPUnit on the controller
 - GIVEN a syntactically valid DTCG document none of whose tokens map to an `--nldesign-*` target
 - WHEN the admin uploads it
 - THEN the upload MUST be rejected with HTTP 422
@@ -430,7 +418,6 @@ covers recording and display.
 
 #### Scenario: Declared package version is recorded and listed
 
-@e2e exclude metadata persistence — PHPUnit on the service
 - GIVEN a DTCG upload whose document carries `"$version": "2.3.1"`
 - WHEN the import succeeds as set `custom-eigen-huisstijl`
 - THEN the manifest entry for `custom-eigen-huisstijl` MUST contain `version: "2.3.1"`
@@ -439,7 +426,6 @@ covers recording and display.
 
 #### Scenario: Version-less package stores no fabricated version
 
-@e2e exclude metadata persistence — PHPUnit on the service
 - GIVEN a DTCG upload declaring no version in any recognized location
 - WHEN the import succeeds
 - THEN the manifest entry MUST NOT contain a `version` key
@@ -509,7 +495,6 @@ to a token set before validation and storage. It MUST NOT require the admin to p
 - AND the response MUST confirm the set was added and is selectable
 
 #### Scenario: A file whose content contradicts its extension is handled by content
-@e2e exclude Server-side detection by content: PHPUnit CustomTokenSetUploadWritesTest and TokenSetConverterServiceTest
 - GIVEN a file named `tokens.json` whose content is CSS
 - WHEN the upload is submitted
 - THEN the input MUST be detected as CSS from the content
@@ -535,7 +520,6 @@ identical for both paths.
 - AND no set MUST be created
 
 #### Scenario: Pasted content over the size limit is refused
-@e2e exclude Size limit enforced server-side: PHPUnit CustomTokenSetControllerTest
 - GIVEN pasted content larger than `CustomTokenSetValidator::MAX_SIZE`
 - WHEN Convert is submitted
 - THEN the response MUST refuse it with the same 512 KB limit the file path enforces
@@ -564,19 +548,19 @@ asked for that Nextcloud will not do.
 `utrecht-bridge.css` and Conduction's own apps read. The value rules MUST NOT be relaxed.
 
 #### Scenario: A component-prefix declaration is stored
-@e2e exclude Validator rule: PHPUnit CustomTokenSetValidatorTest::testTheConvertersComponentPrefixesAreAccepted
+@e2e exclude a pure data rule of the import: the CSS values written to the stored token file, which no page displays; proven by PHPUnit CustomTokenSetValidatorTest::testTheConvertersComponentPrefixesAreAccepted
 - GIVEN a converted set declaring `--utrecht-button-border-radius: 3px`
 - WHEN it is validated
 - THEN the declaration MUST be accepted and stored
 
 #### Scenario: The value gate is unchanged for the widened vocabulary
-@e2e exclude Validator rule: PHPUnit CustomTokenSetValidatorTest::testAComponentPrefixDoesNotLoosenTheValueGate
+@e2e exclude a pure data rule of the import: the CSS values written to the stored token file, which no page displays; proven by PHPUnit CustomTokenSetValidatorTest::testAComponentPrefixDoesNotLoosenTheValueGate
 - GIVEN a declaration `--utrecht-button-border-radius: 3px; background: url(x)`
 - WHEN it is validated
 - THEN it MUST be rejected by `isForbiddenValue()` exactly as a `--nldesign-*` declaration would be
 
 #### Scenario: An external url() never reaches the validator
-@e2e exclude Security path: PHPUnit TokenSetConverterServiceTest::testAnExternalUrlIsDroppedBeforeTheValidator
+@e2e exclude a pure data rule of the import: the CSS values written to the stored token file, which no page displays; proven by PHPUnit TokenSetConverterServiceTest::testAnExternalUrlIsDroppedBeforeTheValidator
 - GIVEN a theme declaring a logo token pointing at a remote host
 - WHEN it is converted and validated
 - THEN the converter MUST have dropped the declaration with reason `external-url-blocked`
