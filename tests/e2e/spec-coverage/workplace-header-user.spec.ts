@@ -180,4 +180,35 @@ test.describe('the name and the role in the workplace bar', () => {
 			})
 		})
 	})
+	// @e2e workplace-layout::a-long-role
+	test('a long role is cut at 150px with an ellipsis and the title keeps it whole', async ({ browser }) => {
+		await withThemeState(browser, { tokenSet: 'zuiddrecht' }, async () => {
+			await asPerson(browser, { id: 'e2e-ellen', name: 'Ellen Vink', role: 'Kantoor en personeelszaken' }, async (page) => {
+				await page.setViewportSize({ width: 1440, height: 900 })
+				await page.goto(FILES, { waitUntil: 'domcontentloaded' })
+				await label(page)
+				const m = await page.evaluate(({ chip }) => {
+					const el = document.querySelector(chip) as HTMLElement
+					const words = el.querySelector('.thematiq-user-chip__role') as HTMLElement
+					const name = el.querySelector('.thematiq-user-chip__name') as HTMLElement
+					const col = words.parentElement as HTMLElement
+					const cs = (n: HTMLElement) => getComputedStyle(n)
+					const search = document.querySelector('#header input[type="search"], #header .unified-search, #header [class*="search"]') as HTMLElement | null
+					return {
+						colWidth: col.getBoundingClientRect().width,
+						roleOverflow: cs(words).textOverflow,
+						nameOverflow: cs(name).textOverflow,
+						roleCut: words.scrollWidth > words.clientWidth,
+						searchWidth: search ? search.getBoundingClientRect().width : null,
+					}
+				}, { chip: CHIP })
+				expect(m.colWidth).toBeLessThanOrEqual(150.5)
+				expect(m.roleOverflow).toBe('ellipsis')
+				expect(m.nameOverflow).toBe('ellipsis')
+				expect(m.roleCut).toBe(true)
+				if (m.searchWidth !== null && m.searchWidth > 0) expect(m.searchWidth).toBeGreaterThanOrEqual(160)
+				await expect(page.locator(TRIGGER)).toHaveAttribute('title', 'Ellen Vink, Kantoor en personeelszaken')
+			})
+		})
+	})
 })
