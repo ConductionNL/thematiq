@@ -166,8 +166,9 @@ class ThemeInjectionListener implements IEventListener {
 	}//end injectTemplate()
 
 	/**
-	 * The set's components in the details sidebar of Nextcloud Files, on a themed Files page.
-	 * A set without a `files_details` block loads nothing.
+	 * The set's components in the details sidebar of Nextcloud Files, on a themed Files page of a
+	 * signed-in user (a public share has no details sidebar). A set without a `files_details` block
+	 * loads nothing.
 	 *
 	 * @param TemplateResponse $response The response being rendered.
 	 *
@@ -176,11 +177,11 @@ class ThemeInjectionListener implements IEventListener {
 	 * @spec openspec/changes/files-details-slot/specs/files-details-slot/spec.md
 	 */
 	private function injectFilesDetails(TemplateResponse $response): void {
-		if ($response->getApp() !== 'files') {
+		if ($response->getApp() !== 'files' || $this->resolveContext(response: $response) !== 'user') {
 			return;
 		}
 
-		if ($this->styles->cssInjectionService->isContextThemed(context: $this->resolveContext(response: $response)) === true) {
+		if ($this->styles->cssInjectionService->isContextThemed(context: 'user') === true) {
 			$this->pageCopy->filesDetails?->inject();
 		}
 	}//end injectFilesDetails()
