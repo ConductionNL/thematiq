@@ -53,7 +53,7 @@ class AppMenuServiceEmitTest extends TestCase {
 		}
 
 		if (defined('OC_Util::THEMATIQ_TEST_DOUBLE') === false) {
-			$this->markTestSkipped('A server provides the real OC_Util.');
+			$this->markTestSkipped(message: 'A server provides the real OC_Util.');
 		}
 
 		\OC_Util::$styles = [];

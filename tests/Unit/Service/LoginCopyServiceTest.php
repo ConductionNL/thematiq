@@ -731,8 +731,8 @@ class LoginCopyServiceTest extends TestCase {
 		$isShown = new ReflectionMethod(LoginCopyService::class, 'isShown');
 		$service = new LoginCopyService(sources: $this->sources(), logger: $this->logger);
 
-		$this->assertFalse($isShown->invoke($service, 'title', null));
-		$this->assertTrue($isShown->invoke($service, 'title', 'Inloggen'));
+		$this->assertFalse(condition: $isShown->invoke($service, 'title', null));
+		$this->assertTrue(condition: $isShown->invoke($service, 'title', 'Inloggen'));
 	}//end testNoValueIsNeverShown()
 
 	/**
