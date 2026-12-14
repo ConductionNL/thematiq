@@ -133,6 +133,44 @@
 	var OWN_CREATE = '#app-navigation-vue .app-navigation-new, [data-page-create]'
 	var FILE_ICON =
 		'M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z'
+	// The kinds the shared create list knows beyond the Create row's four, so
+	// that every entry gets its kind's icon and label and each kind is listed
+	// once: `names` matches a Nextcloud navigation action by its name.
+	var LIST_KINDS = [
+		{
+			kind: 'diagram',
+			label: 'newDiagram',
+			icon: 'M4,2H10V8H8V11H16V8H14V2H20V8H18V13H13V16H15V22H9V16H11V13H6V8H4V2M6,4V6H8V4H6M16,4V6H18V4H16M11,18V20H13V18H11Z',
+			app: 'drawio',
+			mimetypes: ['application/x-drawio', 'application/vnd.jgraph.mxfile'],
+			names: /diagram/i,
+		},
+		{
+			kind: 'text',
+			label: 'newTextFile',
+			icon: 'M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20M8,12H16V14H8V12M8,16H13V18H8V16Z',
+			app: 'text',
+			mimetypes: ['text/markdown', 'text/plain'],
+			names: /\b(text|tekst)/i,
+		},
+		{
+			kind: 'event',
+			label: 'newEvent',
+			icon: 'M19,19H5V8H19M16,1V3H8V1H6V3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3H18V1M17,12H12V17H17V12Z',
+			app: 'calendar',
+			mimetypes: [],
+			names: /\b(event|afspraak|gebeurtenis|appointment)/i,
+		},
+	]
+	// How a navigation action's name names one of the Create row's kinds.
+	var ROW_NAMES = {
+		document: /\bdocument/i,
+		spreadsheet: /spreadsheet|rekenblad/i,
+		presentation: /presentati/i,
+		whiteboard: /whiteboard/i,
+	}
+	// The editors preferred for a kind when several apps offer it.
+	var PREFERRED_APPS = ['eurooffice']
 
 	if (document.readyState === 'loading') {
 		document.addEventListener('DOMContentLoaded', thematiqAppMenuMain)
@@ -388,6 +426,7 @@
 	 */
 	function rowCreators(list) {
 		var taken = []
+		list = preferred(list)
 		return KINDS.map(function (kind) {
 			var found = null
 			kind.mimetypes.some(function (type) {
@@ -417,6 +456,85 @@
 		}).filter(function (item) {
 			return item.creator !== null
 		})
+	}
+
+	/**
+	 * The creators with the preferred editors first, otherwise in Nextcloud's
+	 * order, so a kind two apps offer goes to the instance's default editor.
+	 *
+	 * @param {Array<object>} list The creators.
+	 * @return {Array<object>} The same creators, reordered.
+	 * @spec openspec/changes/create-menu-one-entry-per-kind/specs/workplace-quick-add/spec.md
+	 */
+	function preferred(list) {
+		var rank = function (creator) {
+			var at = PREFERRED_APPS.indexOf(creator && creator.app)
+			return at === -1 ? PREFERRED_APPS.length : at
+		}
+		return list
+			.map(function (creator, index) {
+				return { creator: creator, index: index }
+			})
+			.sort(function (a, b) {
+				return rank(a.creator) - rank(b.creator) || a.index - b.index
+			})
+			.map(function (item) {
+				return item.creator
+			})
+	}
+
+	/**
+	 * The kind a Files creator makes: one of the Create row's kinds or of
+	 * LIST_KINDS, by its mimetypes first and its app second; null when none.
+	 *
+	 * @param {object} creator The creator.
+	 * @return {object|null} The kind.
+	 * @spec openspec/changes/create-menu-one-entry-per-kind/specs/workplace-quick-add/spec.md
+	 */
+	function creatorKind(creator) {
+		// LIST_KINDS first: the row takes markdown for a document only when no office app offers one.
+		var all = LIST_KINDS.concat(KINDS)
+		var types = Array.isArray(creator.mimetypes) ? creator.mimetypes : []
+		var byType = all.filter(function (kind) {
+			return kind.mimetypes.some(function (type) {
+				return types.indexOf(type) !== -1
+			})
+		})[0]
+		if (byType) {
+			return byType
+		}
+		return (
+			all.filter(function (kind) {
+				return kind.app && kind.app === creator.app
+			})[0] || null
+		)
+	}
+
+	/**
+	 * The kind a Nextcloud navigation action creates, read from its name;
+	 * null when the name names none.
+	 *
+	 * @param {object} action The action.
+	 * @return {object|null} The kind.
+	 * @spec openspec/changes/create-menu-one-entry-per-kind/specs/workplace-quick-add/spec.md
+	 */
+	function actionKind(action) {
+		var name = text(action, 'name')
+		var row = KINDS.filter(function (kind) {
+			return ROW_NAMES[kind.kind] && ROW_NAMES[kind.kind].test(name)
+		})
+		var listed = LIST_KINDS.filter(function (kind) {
+			return kind.names.test(name)
+		})
+		// A whiteboard or diagram name can also say "document"; the narrower kind wins.
+		var order = listed.concat(row).sort(function (a, b) {
+			var narrow = ['whiteboard', 'diagram', 'event']
+			return (
+				(narrow.indexOf(a.kind) === -1 ? 1 : 0)
+				- (narrow.indexOf(b.kind) === -1 ? 1 : 0)
+			)
+		})
+		return order[0] || null
 	}
 
 	/**
@@ -690,6 +808,131 @@
 	}
 
 	/**
+	 * The shared create list when no entries are written: one entry per kind,
+	 * each with its kind's icon and the label in the person's language. The
+	 * Create row's kinds come first, then the other file kinds, then an
+	 * appointment, then creators and actions of no known kind. A creator or a
+	 * navigation action of a kind already listed is left out, so three
+	 * whiteboard apps make one "New whiteboard". An entry carries its group
+	 * (`files`, `schedule`, `other`) so a menu can draw dividers between them.
+	 *
+	 * @param {Array<object>} list The creators.
+	 * @param {object} labels The menu's labels.
+	 * @return {Array<object>} `{name, icon, group, run}` entries.
+	 * @spec openspec/changes/create-menu-one-entry-per-kind/specs/workplace-quick-add/spec.md
+	 */
+	function defaultCreate(list, labels) {
+		var ordered = preferred(list)
+		var row = rowCreators(ordered)
+		var seen = []
+		var names = []
+		var entries = []
+		var add = function (entry, kind) {
+			var key = String(entry.name).toLowerCase()
+			if (
+				(kind && seen.indexOf(kind.kind) !== -1)
+				|| names.indexOf(key) !== -1
+			) {
+				return
+			}
+			if (kind) {
+				seen.push(kind.kind)
+			}
+			names.push(key)
+			entries.push(entry)
+		}
+		row.forEach(function (item) {
+			add(
+				{
+					name:
+						text(labels, item.kind.label) || text(item.creator, 'label'),
+					icon: item.kind.icon,
+					group: 'files',
+					run: function (failed) {
+						return createFile(item.creator, failed)
+					},
+				},
+				item.kind,
+			)
+		})
+		var others = ordered.filter(function (creator) {
+			return !row.some(function (item) {
+				return item.creator === creator
+			})
+		})
+		var actions = coreActions()
+		var fileEntry = function (creator, kind) {
+			return {
+				name:
+					(kind && text(labels, kind.label))
+					|| text(creator, 'actionLabel')
+					|| text(creator, 'label'),
+				icon: kind ? kind.icon : FILE_ICON,
+				group:
+					kind && kind.kind === 'event'
+						? 'schedule'
+						: kind
+							? 'files'
+							: 'other',
+				run: function (failed) {
+					return createFile(creator, failed)
+				},
+			}
+		}
+		var actionEntry = function (action, kind) {
+			return {
+				name: (kind && text(labels, kind.label)) || text(action, 'name'),
+				icon: kind ? kind.icon : PLUS_ICON,
+				group:
+					kind && kind.kind === 'event'
+						? 'schedule'
+						: kind
+							? 'files'
+							: 'other',
+				run: function () {
+					runAction(action)
+				},
+			}
+		}
+		// The known kinds in their order: file kinds, then the appointment.
+		LIST_KINDS.forEach(function (kind) {
+			var creator = others.filter(function (candidate) {
+				return creatorKind(candidate) === kind
+			})[0]
+			if (creator) {
+				add(fileEntry(creator, kind), kind)
+				return
+			}
+			var action = actions.filter(function (candidate) {
+				return actionKind(candidate) === kind
+			})[0]
+			if (action) {
+				add(actionEntry(action, kind), kind)
+			}
+		})
+		others.forEach(function (creator) {
+			add(fileEntry(creator, creatorKind(creator)), creatorKind(creator))
+		})
+		actions.forEach(function (action) {
+			add(actionEntry(action, actionKind(action)), actionKind(action))
+		})
+		var groups = ['files', 'schedule', 'other']
+		return entries
+			.map(function (entry, index) {
+				return { entry: entry, index: index }
+			})
+			.sort(function (a, b) {
+				return (
+					groups.indexOf(a.entry.group) - groups.indexOf(b.entry.group)
+					|| a.index - b.index
+				)
+			})
+			.map(function (item) {
+				return item.entry
+			})
+	}
+
+	/**
 	 * Offer the Create row's actions to the other scripts of the bar (the top
 	 * bar's Quick add menu, js/header-create.js), so both list the same things
 	 * in the same order: `window.thematiqCreateActions.list()` resolves to
@@ -721,44 +964,7 @@
 					return configuredCreate(items)
 				}
 				return creators().then(function (list) {
-					var row = rowCreators(list)
-					var entries = row.map(function (item) {
-						return {
-							name:
-								text(labels, item.kind.label)
-								|| text(item.creator, 'label'),
-							icon: item.kind.icon,
-							run: function (failed) {
-								return createFile(item.creator, failed)
-							},
-						}
-					})
-					list.forEach(function (creator) {
-						var inRow = row.some(function (item) {
-							return item.creator === creator
-						})
-						if (!inRow) {
-							entries.push({
-								name:
-									text(creator, 'actionLabel')
-									|| text(creator, 'label'),
-								icon: FILE_ICON,
-								run: function (failed) {
-									return createFile(creator, failed)
-								},
-							})
-						}
-					})
-					coreActions().forEach(function (action) {
-						entries.push({
-							name: text(action, 'name'),
-							icon: MORE_ICON,
-							run: function () {
-								runAction(action)
-							},
-						})
-					})
-					return entries
+					return defaultCreate(list, labels)
 				})
 			},
 		}
@@ -865,9 +1071,13 @@
 			})
 			actions.forEach(function (action) {
 				more.appendChild(
-					chip(text(action, 'name'), MORE_ICON, function () {
-						runAction(action)
-					}),
+					chip(
+						text(action, 'name'),
+						actionKind(action) ? actionKind(action).icon : PLUS_ICON,
+						function () {
+							runAction(action)
+						},
+					),
 				)
 			})
 			var moreButton = chip(text(labels, 'more'), MORE_ICON, function () {
