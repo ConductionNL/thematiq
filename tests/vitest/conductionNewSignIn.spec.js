@@ -30,6 +30,19 @@ const declsFor = (test, media = null) => {
 }
 
 describe('conduction-new sign-in', () => {
+	it('draws the brand copy in the panel, in nl and en, hidden on the phone', () => {
+		expect(declsFor((s) => s === ':root body#body-login::after')['content']).toContain('Cases, documents')
+		expect(declsFor((s) => s === ':root:lang(nl) body#body-login::after')['content']).toContain('Zaken, documenten')
+		expect(declsFor((s) => s === ':root:lang(nl) body#body-login .wrapper::before')['content']).toContain('Welkom terug')
+		expect(
+			declsFor((s) => s.includes('body#body-login::after') && s.includes('.wrapper::before'), '(max-width: 719px)')['display'],
+		).toBe('none')
+	})
+
+	it('keeps the field radius in every state so the focus ring follows it', () => {
+		expect(declsFor((s) => s === ':root body#body-login .login-form .input-field__input')['border-radius']).toBe('6px')
+	})
+
 	it('stays light', () => {
 		expect(declsFor((s) => s === ':root body#body-login')['color-scheme']).toBe('light')
 	})

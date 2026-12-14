@@ -69,13 +69,9 @@
 	--conduction-new-bar-focus: var(--c-orange-knvb);
 	--conduction-new-bar-focus-halo: var(--c-cobalt-900);
 	--thematiq-navigation-rail-width: 3px;
-	--thematiq-navigation-rail-radius: 0 6px 6px 0;
+	--thematiq-navigation-rail-radius: 0;
 	--thematiq-navigation-rail-weight: 700;
 	--thematiq-navigation-rail-background: var(--nldesign-component-navigation-active-background-color);
-}
-
-[dir='rtl'] {
-	--thematiq-navigation-rail-radius: 6px 0 0 6px;
 }
 
 /* The dark scheme: the dark token file sinks the bar to cobalt-800 over the
@@ -535,20 +531,42 @@ body:not(#body-login) {
 
 /* The primary button at the top of the app navigation: 12px from the edge
    (the row inset), 16px under the bar, 24px of air below, 44px tall, radius
-   6. The library's `.button-vue` sets its own height and radius, so the
-   rule carries the id and the button class. */
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-new {
+   6. Two markups carry it: NcAppNavigationNew (`.app-navigation-new`) and the
+   shared app shell's CnAppNav (`.cn-app-nav__primary-action`, used by
+   pipelinq and the other apps on it), which the first rule missed. The
+   library's `.button-vue` sets its own height and radius and the workplace
+   layout sets 34px with !important, so the button rule carries the id, both
+   classes and !important. */
+:is(#content, #content-vue) #app-navigation-vue :is(.app-navigation-new, .cn-app-nav__primary-action) {
 	box-sizing: border-box;
 	margin: 16px 12px 24px;
 	padding: 0;
 	width: auto;
 }
 
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-new .button-vue {
+:is(#content, #content-vue) #app-navigation-vue :is(.app-navigation-new, .cn-app-nav__primary-action) .button-vue {
 	width: 100%;
-	height: 44px;
-	min-height: 44px;
-	border-radius: 6px;
+	height: 44px !important;
+	min-height: 44px !important;
+	border-radius: 6px !important;
+}
+
+/* Navigation entries (board conduction/Shell): 34px high, square, 8px in
+   from the column edge, the selected one on a straight 3px cobalt rail
+   (css/navigation-active-rail.css, sized by the rail variables above). The
+   workplace layout's 40px rows and 8px radius yield to the ids here. */
+:is(#content, #content-vue) #app-navigation-vue :is(.app-navigation__list, .app-navigation-list) {
+	padding-inline: 8px !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue :is(.app-navigation-entry, .app-navigation-entry-link) {
+	min-height: 34px !important;
+	height: 34px !important;
+	border-radius: 0 !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
+	line-height: 34px;
 }
 
 /* Dialogs (NcModal, NcDialog). The backdrop is a layer, never an rgba fill:
@@ -675,6 +693,50 @@ body:not(#body-login) {
 	padding-inline-start: var(--thematiq-login-split);
 }
 
+/* The brand copy of the panel (board conduction/SignIn): the headline and
+   the lead, white on the cobalt. Nextcloud has no slot for it, so the page's
+   own pseudo-elements draw it, in the reader's language (nl, otherwise en):
+   the wrapper's draws the headline, the body's the lead beneath it. Neither
+   repeats what the form says or carries an action, so a reader who skips
+   them loses nothing. Both are hidden under 720px, where the panel is a
+   120px band. */
+:root body#body-login::after,
+:root body#body-login .wrapper::before {
+	position: fixed;
+	inset-inline-start: 48px;
+	z-index: 0;
+	box-sizing: border-box;
+	width: calc(var(--thematiq-login-split) - 96px);
+	max-width: 560px;
+	margin: 0;
+	color: var(--c-white);
+	pointer-events: none;
+}
+
+:root body#body-login::after {
+	content: 'Cases, documents and customers in one workspace. Our own apps, on our own Nextcloud.';
+	inset-block-end: 56px;
+	font-size: 17px;
+	line-height: 1.5;
+}
+
+:root body#body-login .wrapper::before {
+	content: 'Welcome back to your workplace.';
+	inset-block-end: 152px;
+	font-size: 40px;
+	font-weight: 700;
+	line-height: 1.15;
+	letter-spacing: -0.02em;
+}
+
+:root:lang(nl) body#body-login::after {
+	content: 'Zaken, documenten en klanten in één workspace. Onze eigen apps, op onze eigen Nextcloud.';
+}
+
+:root:lang(nl) body#body-login .wrapper::before {
+	content: 'Welkom terug op je werkplek.';
+}
+
 /* The wordmark sits in the panel's top left corner, white. */
 :root body#body-login #header.header-guest:not(#x) {
 	position: fixed !important;
@@ -710,7 +772,9 @@ body:not(#body-login) {
 :root body#body-login .login-form .input-field__input {
 	min-height: 48px;
 	border: 1px solid var(--c-cobalt-300);
-	border-radius: 6px;
+	/* !important: the radius holds in every state, so the focus ring drawn
+	   2px outside the field follows the same 6px curve at every corner. */
+	border-radius: 6px !important;
 }
 
 :root body#body-login .login-form button[type='submit'] {
@@ -783,6 +847,11 @@ body:not(#body-login) {
 	:root body#body-login .wrapper {
 		padding-inline-start: 0;
 		padding-block-start: 120px;
+	}
+
+	:root body#body-login::after,
+	:root body#body-login .wrapper::before {
+		display: none;
 	}
 
 	:root body#body-login #header.header-guest:not(#x) {
@@ -954,6 +1023,21 @@ body:not(#body-login) {
 	padding: 40px 24px;
 	color: var(--c-cobalt-700);
 	text-align: center;
+}
+
+/* The empty state's picture: three hexes (cobalt-100, cobalt-300, the orange
+   one) in place of the grey bell, as the board draws them. */
+:root body:not(#body-login) #notifications .empty-content .empty-content__icon {
+	display: none;
+}
+
+:root body:not(#body-login) #notifications .empty-content::before {
+	content: '';
+	display: block;
+	width: 96px;
+	height: 40px;
+	margin: 0 auto 16px;
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 40'%3E%3Cpath d='M16 4l12 7v14l-12 7-12-7V11z' fill='%23dfe6f5'/%3E%3Cpath d='M48 4l12 7v14l-12 7-12-7V11z' fill='%23a9b8e0'/%3E%3Cpath d='M80 4l12 7v14l-12 7-12-7V11z' fill='%23f36c21'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 @media (prefers-reduced-motion: reduce) {

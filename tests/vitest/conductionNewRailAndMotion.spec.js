@@ -161,11 +161,11 @@ describe('conduction-new selected navigation row', () => {
 
 	it('sizes the rail to 3px on cobalt-100, the rail side square', () => {
 		expect(tokens['--thematiq-navigation-rail-width']).toBe('3px')
-		expect(tokens['--thematiq-navigation-rail-radius']).toBe('0 6px 6px 0')
+		expect(tokens['--thematiq-navigation-rail-radius']).toBe('0')
 		expect(tokens['--thematiq-navigation-rail-background']).toBe(
 			'var(--nldesign-component-navigation-active-background-color)',
 		)
-		expect(declsFor((s) => s === "[dir='rtl']")['--thematiq-navigation-rail-radius']).toBe('6px 0 0 6px')
+		expect(declsFor((s) => s === "[dir='rtl']")['--thematiq-navigation-rail-radius']).toBeUndefined()
 		const light = 'css/tokens/conduction-new.css'
 		expect(tokenValue(light, '--nldesign-component-navigation-active-background-color')).toEqual([
 			'var(--c-cobalt-100)',
