@@ -156,3 +156,116 @@ div.guest-box.login-box::after {
 	background-color: var(--officeeu-color-yellow);
 	color: var(--officeeu-color-navy);
 }
+
+/* THE RAIL'S CORNERS (board officeeu/Sidebar). The entry's tint is square
+ * at the inline start, where the 4px rail sits, and rounded (8px, the set's
+ * --thematiq-navigation-rail-radius) at the end. The rail sheet draws all
+ * four corners from that one token; the logical longhands below take the
+ * two start corners back to 0 and so follow the reading direction. The
+ * `:root` prefix outranks the rail sheet whatever the load order. */
+:root #app-navigation .app-navigation-entry:not(.app-navigation-entry--legacy).active,
+:root #app-navigation-vue .app-navigation-entry:not(.app-navigation-entry--legacy).active,
+:root #app-navigation .app-navigation-entry.active .app-navigation-entry-link,
+:root #app-navigation-vue .app-navigation-entry.active .app-navigation-entry-link {
+	border-start-start-radius: 0 !important;
+	border-end-start-radius: 0 !important;
+}
+
+/* THE SELECTED LABEL COLOUR. The board draws the selected label in #175CD3
+ * (blue-hover); the set keeps #1849A9 (blue-deep). Nextcloud draws the
+ * selected entry on a 16% wash of the primary (#DAE8FC) and 22% hovered
+ * (#CCE0FB): #175CD3 reads 4.83:1 on the first and 4.45:1 on the second,
+ * under AA for normal text; #1849A9 reads 6.60:1 and 6.09:1. The live colour
+ * stays, the board's is not taken over. */
+
+/* FILES, GRID, SIDEBAR, DETAILS AND VIEWER (boards officeeu/FilesGrid,
+ * FilesDetails, FilesSharing, FilesViewer). Only what plain CSS reaches from
+ * the Nextcloud markup is drawn here: the tiles on the 16px card, the
+ * sidebar tabs on the navy underline, the quota meter in the primary and the
+ * viewer on the navy frame. The product squares by file type (EU Docs
+ * purple, EU Spreadsheet brown, EU Presentation teal, image magenta) are on
+ * the row icon's MIME class and on the grid tile's preview. */
+#content.app-files .files-list--grid .files-list__row {
+	border: 1px solid var(--officeeu-color-line);
+	border-radius: 16px;
+	overflow: hidden;
+}
+
+#content.app-files .files-list--grid .files-list__row:hover {
+	border-color: var(--officeeu-color-blue);
+}
+
+#content.app-files .files-list--grid .files-list__row--active,
+#content.app-files .files-list--grid .files-list__row:has(.files-list__row-checkbox input:checked) {
+	border-color: var(--officeeu-color-blue);
+	background-color: var(--officeeu-color-blue-tint) !important;
+	outline: 1px solid var(--officeeu-color-blue);
+	outline-offset: -2px;
+}
+
+#content.app-files .files-list__row-icon-preview-container {
+	border-radius: 7px;
+}
+
+#content.app-files .files-list__row[data-cy-files-list-row-mime*='wordprocessingml'] .files-list__row-icon,
+#content.app-files .files-list__row[data-cy-files-list-row-mime*='opendocument.text'] .files-list__row-icon {
+	--officeeu-product: var(--officeeu-product-docs);
+	--officeeu-product-ground: var(--officeeu-product-docs-ground);
+}
+
+#content.app-files .files-list__row[data-cy-files-list-row-mime*='spreadsheetml'] .files-list__row-icon,
+#content.app-files .files-list__row[data-cy-files-list-row-mime*='opendocument.spreadsheet'] .files-list__row-icon {
+	--officeeu-product: var(--officeeu-product-sheet);
+	--officeeu-product-ground: var(--officeeu-product-sheet-ground);
+}
+
+#content.app-files .files-list__row[data-cy-files-list-row-mime*='presentationml'] .files-list__row-icon,
+#content.app-files .files-list__row[data-cy-files-list-row-mime*='opendocument.presentation'] .files-list__row-icon {
+	--officeeu-product: var(--officeeu-product-slides);
+	--officeeu-product-ground: var(--officeeu-product-slides-ground);
+}
+
+#content.app-files .files-list__row[data-cy-files-list-row-mime^='image/'] .files-list__row-icon {
+	--officeeu-product: var(--officeeu-product-image);
+	--officeeu-product-ground: var(--officeeu-product-image-ground);
+}
+
+#content.app-files .files-list__row .files-list__row-icon:not(:has(img)) {
+	border-radius: 7px;
+	background-color: var(--officeeu-product-ground, transparent);
+	color: var(--officeeu-product, inherit);
+}
+
+/* Sidebar tabs: navy underline on the active tab. */
+#app-sidebar-vue .app-sidebar-tabs__tab[aria-selected='true'],
+#app-sidebar-vue .app-sidebar-tabs__tab--active {
+	color: var(--officeeu-color-navy);
+	font-weight: 600;
+	box-shadow: inset 0 -2px 0 var(--officeeu-color-navy);
+}
+
+/* Quota card on the navigation's foot. */
+#content.app-files .app-navigation .app-navigation-entry__settings-quota,
+#content.app-files .app-navigation-entry--quota {
+	border: 1px solid var(--officeeu-color-line);
+	border-radius: 12px;
+	background-color: var(--officeeu-color-ground);
+}
+
+#content.app-files progress.progress-bar::-webkit-progress-value {
+	background-color: var(--officeeu-color-blue);
+}
+
+#content.app-files progress.progress-bar::-moz-progress-bar {
+	background-color: var(--officeeu-color-blue);
+}
+
+/* Viewer frame: the navy bar over the document. */
+#viewer .modal-header,
+#viewer .modal-header__name {
+	color: var(--nldesign-color-header-text);
+}
+
+#viewer .modal-wrapper .modal-container {
+	border-radius: 16px;
+}
