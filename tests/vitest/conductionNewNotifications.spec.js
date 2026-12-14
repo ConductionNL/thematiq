@@ -1,0 +1,78 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * The Conduction 2026 set draws the notifications panel as the design-system
+ * boards conduction/Notifications* do (PR #1510), as far as CSS on the
+ * notifications app's markup allows.
+ */
+
+import fs from 'node:fs'
+import path from 'node:path'
+import postcss from 'postcss'
+import { describe, expect, it } from 'vitest'
+
+const root = postcss.parse(fs.readFileSync(path.resolve(__dirname, '../../css/token-overrides/conduction-new.css'), 'utf8'))
+
+const declsFor = (test, media = null) => {
+	const out = {}
+	root.walkRules((rule) => {
+		const m = rule.parent.type === 'atrule' && rule.parent.name === 'media' ? rule.parent.params : null
+		if (m !== media || !test(rule.selector)) {
+			return
+		}
+		rule.walkDecls((d) => {
+			out[d.prop] = d.value
+		})
+	})
+	return out
+}
+
+const ends = (tail) => (s) => s.includes('#notifications') && s.endsWith(tail)
+
+describe('conduction-new notifications panel', () => {
+	it('is a 408px panel with a hairline and a 10px radius', () => {
+		const d = declsFor(ends('.header-menu__wrapper'))
+		expect(d.width).toBe('408px')
+		expect(d['border-radius']).toBe('10px')
+		expect(d.border).toBe('1px solid var(--color-border)')
+	})
+
+	it('draws a hex pointer and a pressed bell', () => {
+		expect(declsFor(ends('.header-menu__wrapper::before'))['clip-path']).toContain('polygon')
+		expect(declsFor(ends("[aria-expanded='true']"))['background-color']).toBe('var(--conduction-new-bar-hover) !important'.replace(' !important', ''))
+	})
+
+	it('draws the app icon as a 36 by 41 cobalt hex', () => {
+		const d = declsFor((s) => s.endsWith('.notification-icon'))
+		expect(d.width).toBe('36px')
+		expect(d.height).toBe('41px')
+		expect(d['background-color']).toBe('var(--c-blue-cobalt)')
+	})
+
+	it('hides the message that repeats the subject and makes the row the link', () => {
+		expect(declsFor(ends('.notification-message')).display).toBe('none')
+		expect(declsFor(ends('.notification-subject a::after')).inset).toBe('0')
+	})
+
+	it('shows the dismiss cross on hover or focus in place of the time', () => {
+		expect(declsFor((s) => s.endsWith('.notification .action-close')).opacity).toBe('0')
+		expect(declsFor(ends(':is(:hover, :focus-within) .action-close')).opacity).toBe('1')
+		expect(declsFor(ends(':is(:hover, :focus-within) .notification-heading')).visibility).toBe('hidden')
+	})
+
+	it('sets the time in mono', () => {
+		expect(declsFor(ends('.notification-heading'))['font-family']).toContain('IBM Plex Mono')
+	})
+
+	it('turns the panel into a full-width sheet on a phone with the cross always there', () => {
+		const m = '(max-width: 719px)'
+		expect(declsFor(ends('.header-menu__wrapper'), m).width).toBe('100%')
+		expect(declsFor(ends('.header-menu__wrapper::before'), m).display).toBe('none')
+		expect(declsFor((s) => s.endsWith('.notification .action-close'), m).opacity).toBe('1')
+	})
+
+	it('has no motion under prefers-reduced-motion', () => {
+		expect(declsFor(ends('.header-menu__wrapper'), '(prefers-reduced-motion: reduce)').animation).toBe('none')
+	})
+})

@@ -505,3 +505,200 @@
 	outline-offset: 2px !important;
 	box-shadow: none !important;
 }
+
+/* THE NOTIFICATIONS PANEL (design-system PR #1510: boards conduction/
+   Notifications*). CSS on the notifications app's markup only: a 408px panel
+   with a hairline, a 10px radius and a hex pointer; compact rows on a grid
+   (marker, hex icon, text, time); cobalt-100 on hover and focus; the
+   duplicate message line hidden, the whole row the link; the dismiss cross in
+   place of the time on hover or focus; mono time; the empty state; the phone
+   sheet. Not built here, they need a notifications-app or nc-vue change:
+   filter chips, day separators, grouping, the unread/read state (so no
+   unread marker), the "5 ongelezen" count line, short relative times. The
+   bell's pressed state and white hex counter are in the bar section above.
+   Motion is the set's tokens and is zero under reduced motion. */
+:root body:not(#body-login) #header:not(#x) #notifications .header-menu__trigger[aria-expanded='true'] {
+	background-color: var(--conduction-new-bar-hover) !important;
+}
+
+:root body:not(#body-login) #notifications .header-menu__wrapper {
+	box-sizing: border-box;
+	width: 408px;
+	max-width: calc(100vw - 16px);
+	border: 1px solid var(--color-border);
+	border-radius: 10px;
+	background-color: var(--c-white);
+	box-shadow: none;
+	animation: thematiq-conduction-panel-enter var(--conduction-motion-enter) var(--conduction-motion-easing) both;
+}
+
+/* The hex pointer under the bell. */
+:root body:not(#body-login) #notifications .header-menu__wrapper::before {
+	content: '';
+	position: absolute;
+	inset-block-start: -8px;
+	inset-inline-end: 18px;
+	width: 14px;
+	height: 16px;
+	background-color: var(--c-white);
+	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+	pointer-events: none;
+}
+
+@keyframes thematiq-conduction-panel-enter {
+	from {
+		opacity: 0;
+		transform: translateY(-8px);
+	}
+
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+/* A row: a grid of icon and text, the time at the right. */
+:root body:not(#body-login) #notifications .notification {
+	position: relative;
+	display: grid;
+	grid-template-columns: 36px minmax(0, 1fr) auto;
+	column-gap: 12px;
+	align-items: start;
+	padding: 12px 16px 12px 18px;
+	border-radius: 0;
+	background: transparent;
+	color: var(--conduction-color-text-strong);
+}
+
+:root body:not(#body-login) #notifications .notification:hover,
+:root body:not(#body-login) #notifications .notification:focus-within {
+	background-color: var(--c-cobalt-100);
+}
+
+/* The hex app icon: 36 by 41, cobalt, the app's glyph as a white mask. */
+:root body:not(#body-login) #notifications .notification-icon,
+:root body:not(#body-login) #notifications .notification-heading .notification-icon {
+	grid-column: 1;
+	grid-row: 1 / span 2;
+	width: 36px;
+	height: 41px;
+	background-color: var(--c-blue-cobalt);
+	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+:root body:not(#body-login) #notifications .notification-icon img {
+	filter: brightness(0) invert(1);
+	padding: 9px 8px;
+	box-sizing: border-box;
+	width: 100%;
+	height: 100%;
+}
+
+/* One sentence per row: the subject; the message that repeats it goes, and
+   the whole row is the link (the anchor's ::after covers it). */
+:root body:not(#body-login) #notifications .notification-subject {
+	grid-column: 2;
+	color: var(--conduction-color-text-strong);
+	font-weight: 500;
+}
+
+:root body:not(#body-login) #notifications .notification-subject a::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+}
+
+:root body:not(#body-login) #notifications .notification-message {
+	display: none;
+}
+
+/* The time: mono, muted, the muted text goes cobalt-700 on the hover row. */
+:root body:not(#body-login) #notifications .notification-heading {
+	grid-column: 3;
+	grid-row: 1;
+	color: var(--c-cobalt-400);
+	font-family: 'IBM Plex Mono', ui-monospace, monospace;
+	font-size: 12px;
+}
+
+:root body:not(#body-login) #notifications .notification:is(:hover, :focus-within) .notification-heading {
+	color: var(--c-cobalt-700);
+	visibility: hidden;
+}
+
+/* Dismiss: a 28px cross that takes the time's place on hover or focus. */
+:root body:not(#body-login) #notifications .notification .action-close {
+	position: absolute;
+	inset-block-start: 10px;
+	inset-inline-end: 12px;
+	width: 28px;
+	height: 28px;
+	min-height: 28px;
+	border-radius: 6px;
+	opacity: 0;
+}
+
+:root body:not(#body-login) #notifications .notification:is(:hover, :focus-within) .action-close {
+	opacity: 1;
+}
+
+/* An inline action, when the app offers one: the 32px secondary button. */
+:root body:not(#body-login) #notifications .notification-actions {
+	grid-column: 2 / -1;
+}
+
+:root body:not(#body-login) #notifications .notification-actions .button-vue {
+	min-height: 32px;
+	border: 1px solid var(--c-cobalt-300);
+	border-radius: 6px;
+	background: var(--c-white);
+	color: var(--c-blue-cobalt);
+}
+
+/* One ring everywhere: the kit's, drawn inset so the panel does not clip it. */
+:root body:not(#body-login) #notifications :is(a, button, .notification):focus-visible {
+	outline: 2px solid var(--conduction-color-focus-ring);
+	outline-offset: -2px;
+	box-shadow: inset 0 0 0 4px var(--conduction-color-text-strong);
+}
+
+/* The empty state: a quiet centred message. */
+:root body:not(#body-login) #notifications .empty-content {
+	padding: 40px 24px;
+	color: var(--c-cobalt-700);
+	text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:root body:not(#body-login) #notifications .header-menu__wrapper {
+		animation: none;
+	}
+}
+
+/* The phone: a sheet the full width under the bar, no pointer, the cross
+   always there, the time leading the row. */
+@media (max-width: 719px) {
+	:root body:not(#body-login) #notifications .header-menu__wrapper {
+		width: 100%;
+		max-width: none;
+		border-radius: 0 0 12px 12px;
+	}
+
+	:root body:not(#body-login) #notifications .header-menu__wrapper::before {
+		display: none;
+	}
+
+	:root body:not(#body-login) #notifications .notification .action-close {
+		opacity: 1;
+	}
+
+	:root body:not(#body-login) #notifications .notification:is(:hover, :focus-within) .notification-heading {
+		visibility: visible;
+	}
+
+	:root body:not(#body-login) #notifications .notification-heading {
+		grid-column: 2;
+		grid-row: 2;
+	}
+}
+
