@@ -83,37 +83,40 @@ describe('conduction-new shell, navigation button and dialogs', () => {
 		expect(d['background']).toBe('var(--conduction-color-text-strong)')
 	})
 
-	it('draws the close button as a hex inside a 44px hit area', () => {
+	const both = (suffix) => (s) =>
+		s.includes(`.modal-container .modal-container__close${suffix},`)
+		&& s.includes(`.cn-dialog-header .cn-dialog-header__close${suffix}`)
+
+	it('draws the close button as a hex inside a 44px hit area, in NcModal and the CnDialog header', () => {
 		const d = declsFor(
-			(s) => s === ':root .modal-container .modal-container__close',
+			(s) =>
+				s
+				=== ':root .modal-container .modal-container__close,\n:root .cn-dialog-header .cn-dialog-header__close',
 		)
 		expect(d['width']).toBe('44px')
 		expect(d['height']).toBe('44px')
 		expect(d['border-radius']).toBe('0')
-		const icon = declsFor(
-			(s) =>
-				s
-				=== ':root .modal-container .modal-container__close .button-vue__icon',
-		)
+		const icon = declsFor(both(' .button-vue__icon'))
 		expect(icon['clip-path']).toBe(
 			'polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)',
 		)
 	})
 
 	it('gives the close button a focus ring that follows the hex, not an outline', () => {
-		const d = declsFor((s) =>
-			s.endsWith('.modal-container__close:focus-visible'),
-		)
+		const d = declsFor(both(':focus-visible'))
 		expect(d['outline']).toBe('none')
 		expect(d['box-shadow']).toBe('none')
 		const ring = declsFor(
-			(s) => s === ':root .modal-container .modal-container__close::after',
+			(s) =>
+				s.includes('.modal-container__close::after')
+				&& s.includes('.cn-dialog-header__close::after')
+				&& !s.includes('::before'),
 		)
 		expect(ring['background']).toBe('var(--conduction-color-focus-ring)')
 		const rings = declsFor(
 			(s) =>
 				s.includes('.modal-container__close::before')
-				&& s.includes('.modal-container__close::after')
+				&& s.includes('.cn-dialog-header__close::after')
 				&& !s.includes(':focus-visible'),
 		)
 		expect(rings['clip-path']).toMatch(/^polygon\(\s*evenodd/)

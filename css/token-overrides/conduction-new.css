@@ -614,15 +614,25 @@ body:not(#body-login) {
    carries the hover and active fill, and the focus ring is two hex rings
    (cobalt-900 inside, the focus orange outside) cut with an even-odd
    clip-path, so the ring follows the hex and never bends round a circle.
-   Weight (0,2,1) and up so NcButton's own position and the server's
-   `button:hover` do not win. */
+   The same contract covers the close button of nextcloud-vue's CnDialog
+   header (`.cn-dialog-header__close`, e.g. the 'Support <app>' dialog),
+   which is an NcButton in the header's flow. Weight (0,2,1) and up so
+   NcButton's own position and the server's `button:hover` do not win. */
 :root .modal-container .modal-container__close {
-	--cn-x-hex: 36px;
-	--cn-x-b: 2px;
-
 	position: absolute;
 	inset-block-start: 20px;
 	inset-inline-end: 24px;
+}
+
+:root .cn-dialog-header .cn-dialog-header__close {
+	position: relative;
+}
+
+:root .modal-container .modal-container__close,
+:root .cn-dialog-header .cn-dialog-header__close {
+	--cn-x-hex: 36px;
+	--cn-x-b: 2px;
+
 	isolation: isolate;
 	width: 44px;
 	height: 44px;
@@ -637,11 +647,14 @@ body:not(#body-login) {
 }
 
 :root .modal-container .modal-container__close .button-vue__wrapper,
-:root .modal-container .modal-container__close .button-vue__icon {
+:root .cn-dialog-header .cn-dialog-header__close .button-vue__wrapper,
+:root .modal-container .modal-container__close .button-vue__icon,
+:root .cn-dialog-header .cn-dialog-header__close .button-vue__icon {
 	background: transparent;
 }
 
-:root .modal-container .modal-container__close .button-vue__icon {
+:root .modal-container .modal-container__close .button-vue__icon,
+:root .cn-dialog-header .cn-dialog-header__close .button-vue__icon {
 	width: var(--cn-x-hex);
 	height: calc(var(--cn-x-hex) / 0.866);
 	min-width: 0;
@@ -652,21 +665,26 @@ body:not(#body-login) {
 		color var(--conduction-motion-fast, 160ms) cubic-bezier(0.2, 0, 0, 1);
 }
 
-:root .modal-container .modal-container__close:hover:not(:disabled) {
+:root .modal-container .modal-container__close:hover:not(:disabled),
+:root .cn-dialog-header .cn-dialog-header__close:hover:not(:disabled) {
 	background: transparent;
 	color: var(--color-primary-element);
 }
 
-:root .modal-container .modal-container__close:hover:not(:disabled) .button-vue__icon {
+:root .modal-container .modal-container__close:hover:not(:disabled) .button-vue__icon,
+:root .cn-dialog-header .cn-dialog-header__close:hover:not(:disabled) .button-vue__icon {
 	background: var(--c-cobalt-50);
 }
 
-:root .modal-container .modal-container__close:active:not(:disabled) .button-vue__icon {
+:root .modal-container .modal-container__close:active:not(:disabled) .button-vue__icon,
+:root .cn-dialog-header .cn-dialog-header__close:active:not(:disabled) .button-vue__icon {
 	background: var(--c-cobalt-100);
 }
 
 :root .modal-container .modal-container__close::before,
-:root .modal-container .modal-container__close::after {
+:root .cn-dialog-header .cn-dialog-header__close::before,
+:root .modal-container .modal-container__close::after,
+:root .cn-dialog-header .cn-dialog-header__close::after {
 	content: none;
 	position: absolute;
 	inset: 0;
@@ -692,47 +710,57 @@ body:not(#body-login) {
 	);
 }
 
-:root .modal-container .modal-container__close::before {
+:root .modal-container .modal-container__close::before,
+:root .cn-dialog-header .cn-dialog-header__close::before {
 	width: calc(var(--cn-x-hex) + 2 * var(--cn-x-b));
 	height: calc((var(--cn-x-hex) + 2 * var(--cn-x-b)) / 0.866);
 	background: var(--conduction-color-text-strong);
 }
 
-:root .modal-container .modal-container__close::after {
+:root .modal-container .modal-container__close::after,
+:root .cn-dialog-header .cn-dialog-header__close::after {
 	width: calc(var(--cn-x-hex) + 4 * var(--cn-x-b));
 	height: calc((var(--cn-x-hex) + 4 * var(--cn-x-b)) / 0.866);
 	background: var(--conduction-color-focus-ring);
 }
 
-:root .modal-container .modal-container__close:focus-visible {
+:root .modal-container .modal-container__close:focus-visible,
+:root .cn-dialog-header .cn-dialog-header__close:focus-visible {
 	outline: none;
 	box-shadow: none;
 }
 
 :root .modal-container .modal-container__close:focus-visible::before,
-:root .modal-container .modal-container__close:focus-visible::after {
+:root .cn-dialog-header .cn-dialog-header__close:focus-visible::before,
+:root .modal-container .modal-container__close:focus-visible::after,
+:root .cn-dialog-header .cn-dialog-header__close:focus-visible::after {
 	content: "";
 }
 
-:root .modal-container .modal-container__close:disabled {
+:root .modal-container .modal-container__close:disabled,
+:root .cn-dialog-header .cn-dialog-header__close:disabled {
 	color: var(--c-cobalt-400, var(--color-text-maxcontrast));
 	cursor: default;
 }
 
-:root .modal-container .modal-container__close .material-design-icon svg {
+:root .modal-container .modal-container__close .material-design-icon svg,
+:root .cn-dialog-header .cn-dialog-header__close .material-design-icon svg {
 	width: 20px;
 	height: 20px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-	:root .modal-container .modal-container__close .button-vue__icon {
+	:root .modal-container .modal-container__close .button-vue__icon,
+	:root .cn-dialog-header .cn-dialog-header__close .button-vue__icon {
 		transition: none;
 	}
 }
 
 @media (forced-colors: active) {
 	:root .modal-container .modal-container__close::before,
-	:root .modal-container .modal-container__close::after {
+	:root .cn-dialog-header .cn-dialog-header__close::before,
+	:root .modal-container .modal-container__close::after,
+	:root .cn-dialog-header .cn-dialog-header__close::after {
 		background: Highlight;
 		forced-color-adjust: none;
 	}
