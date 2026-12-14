@@ -1294,7 +1294,7 @@ Every value in this set is KVK's own, verbatim from `@nl-design-system-community
 | `--nldesign-website-record-trail-offset` | `-24px` | | this set | |
 | `--nldesign-website-row-gap` | `32px` | | this set | |
 | `--nldesign-website-row-gap-after-band` | `56px` | | this set | |
-| `--nldesign-website-signin-button-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23aa418c%22%2F%3E%3C%2Fsvg%3E) `#aa418c` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23c973b1%22%2F%3E%3C%2Fsvg%3E) `#c973b1` | this set | |
+| `--nldesign-website-signin-button-color` | `var(--kvk-basis-color-action-1-bg-default)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23c973b1%22%2F%3E%3C%2Fsvg%3E) `#c973b1` | this set | |
 | `--nldesign-website-signin-button-font-weight` | `500` | | this set | |
 | `--nldesign-website-signin-button-radius` | `0` | | this set | |
 | `--nldesign-website-signin-card-gap` | `14px` | | this set | |
