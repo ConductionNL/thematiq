@@ -79,7 +79,7 @@ describe('a stylesheet that declares a typeface is linked', () => {
 		expect(orphans).toEqual([])
 	})
 
-	it('links a set\'s overrides from the set layers (the control)', () => {
+	it("links a set's overrides from the set layers (the control)", () => {
 		expect(read('lib/Service/TokenSetLayers.php')).toContain(
 			"'file' => 'token-overrides/' . $tokenSet",
 		)

@@ -117,17 +117,30 @@ test.describe('the same shell on every page', () => {
 							return {
 								label: (name?.textContent ?? '').trim(),
 								height: Math.round(box.height),
-								fontSize: name === null ? '' : getComputedStyle(name).fontSize,
+								fontSize:
+									name === null
+										? ''
+										: getComputedStyle(name).fontSize,
 								inside:
 									text === undefined
-									|| (text.bottom <= box.bottom + 0.5 && text.top >= box.top - 0.5),
-								cut: name === null ? false : name.scrollHeight > name.clientHeight + 1,
+									|| (text.bottom <= box.bottom + 0.5
+										&& text.top >= box.top - 0.5),
+								cut:
+									name === null
+										? false
+										: name.scrollHeight > name.clientHeight + 1,
 							}
 						}),
 				)
 			expect(rows.length).toBeGreaterThan(1)
 			for (const r of rows) {
-				expect(r, r.label).toEqual({ ...r, height: 34, fontSize: '14px', inside: true, cut: false })
+				expect(r, r.label).toEqual({
+					...r,
+					height: 34,
+					fontSize: '14px',
+					inside: true,
+					cut: false,
+				})
 			}
 			const active = page
 				.locator(
@@ -258,8 +271,8 @@ test.describe('the same shell on every page', () => {
 					// Nextcloud 34 marks no entry active on the personal settings page; the
 					// scenario names the personal settings, which is the `settings` entry.
 					const active =
-						all.find((entry: any) => entry && entry.active === true) ??
-						all.find((entry: any) => entry && entry.id === 'settings')
+						all.find((entry: any) => entry && entry.active === true)
+						?? all.find((entry: any) => entry && entry.id === 'settings')
 					return active ? String(active.name).trim() : null
 				} catch (e) {
 					return null
@@ -341,7 +354,10 @@ test.describe('the same shell on every page', () => {
 	 * launchpad standard-navigation-on-app-pages (REQ-SHELL-020, its task
 	 * 4.3): it is measured against Deck's, which no app of ours draws.
 	 */
-	test("@e2e LaunchPad's Marketplace has Deck's navigation", async ({ page, browser }) => {
+	test("@e2e LaunchPad's Marketplace has Deck's navigation", async ({
+		page,
+		browser,
+	}) => {
 		await page.goto(PERSONAL, { waitUntil: 'domcontentloaded' })
 		const absent: string[] = []
 		for (const app of ['launchpad', 'deck']) {
@@ -349,7 +365,10 @@ test.describe('the same shell on every page', () => {
 				absent.push(app)
 			}
 		}
-		test.skip(absent.length > 0, `not installed on this instance: ${absent.join(', ')}`)
+		test.skip(
+			absent.length > 0,
+			`not installed on this instance: ${absent.join(', ')}`,
+		)
 
 		/** The navigation's width, an entry's height and the active entry's look. */
 		const measure = async (url: string) => {
@@ -357,15 +376,23 @@ test.describe('the same shell on every page', () => {
 			await page.waitForLoadState('load')
 			const nav = page.locator('#app-navigation-vue')
 			await expect(nav).toBeVisible({ timeout: 30_000 })
-			await expect(nav.locator('.app-navigation-entry.active').first()).toBeVisible({ timeout: 30_000 })
+			await expect(
+				nav.locator('.app-navigation-entry.active').first(),
+			).toBeVisible({ timeout: 30_000 })
 			await layoutHolds(page)
 			return nav.evaluate((el) => {
-				const entry = el.querySelector('.app-navigation-entry') as HTMLElement | null
-				const active = el.querySelector('.app-navigation-entry.active') as HTMLElement | null
+				const entry = el.querySelector(
+					'.app-navigation-entry',
+				) as HTMLElement | null
+				const active = el.querySelector(
+					'.app-navigation-entry.active',
+				) as HTMLElement | null
 				const style = active ? getComputedStyle(active) : null
 				return {
 					width: Math.round(el.getBoundingClientRect().width),
-					rowHeight: entry ? Math.round(entry.getBoundingClientRect().height) : null,
+					rowHeight: entry
+						? Math.round(entry.getBoundingClientRect().height)
+						: null,
 					activeBackground: style ? style.backgroundColor : null,
 					activeRadius: style ? style.borderRadius : null,
 				}
@@ -378,8 +405,12 @@ test.describe('the same shell on every page', () => {
 			const deck = await measure('/index.php/apps/deck/')
 			expect(store.width, 'navigation width').toBe(deck.width)
 			expect(store.rowHeight, 'entry height').toBe(deck.rowHeight)
-			expect(store.activeBackground, 'selected entry background').toBe(deck.activeBackground)
-			expect(store.activeRadius, 'selected entry radius').toBe(deck.activeRadius)
+			expect(store.activeBackground, 'selected entry background').toBe(
+				deck.activeBackground,
+			)
+			expect(store.activeRadius, 'selected entry radius').toBe(
+				deck.activeRadius,
+			)
 		})
 	})
 })

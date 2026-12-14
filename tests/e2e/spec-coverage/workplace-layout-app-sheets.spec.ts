@@ -30,18 +30,28 @@ async function storedChoice(page: Page): Promise<string> {
 
 async function saveChoice(page: Page, workplaceLayout: string): Promise<void> {
 	const res = await page.evaluate(async (choice) => {
-		const r = await fetch((window as any).OC.generateUrl('/apps/thematiq/settings/layout'), {
-			method: 'POST',
-			headers: { 'Content-Type': 'application/json', requesttoken: (window as any).OC.requestToken },
-			body: JSON.stringify({ workplaceLayout: choice }),
-		})
+		const r = await fetch(
+			(window as any).OC.generateUrl('/apps/thematiq/settings/layout'),
+			{
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
+					requesttoken: (window as any).OC.requestToken,
+				},
+				body: JSON.stringify({ workplaceLayout: choice }),
+			},
+		)
 		return { status: r.status, text: await r.text() }
 	}, workplaceLayout)
 	expect(res.status, res.text).toBe(200)
 }
 
 /** Run `fn` on a logged-in page with the layout choice set, then put the stored choice back. */
-async function withChoice(browser: Browser, choice: string, fn: (page: Page) => Promise<void>): Promise<void> {
+async function withChoice(
+	browser: Browser,
+	choice: string,
+	fn: (page: Page) => Promise<void>,
+): Promise<void> {
 	const ctx = await adminContext(browser)
 	const page = await ctx.newPage()
 	try {
@@ -58,37 +68,59 @@ async function withChoice(browser: Browser, choice: string, fn: (page: Page) => 
 }
 
 const stylesheets = (page: Page): Promise<string[]> =>
-	page.evaluate(() => [...document.querySelectorAll('link[rel="stylesheet"]')].map((l) => (l as HTMLLinkElement).href))
+	page.evaluate(() =>
+		[...document.querySelectorAll('link[rel="stylesheet"]')].map(
+			(l) => (l as HTMLLinkElement).href,
+		),
+	)
 
 const scripts = (page: Page): Promise<string[]> =>
-	page.evaluate(() => [...document.scripts].map((s) => s.src).filter((s) => s !== ''))
+	page.evaluate(() =>
+		[...document.scripts].map((s) => s.src).filter((s) => s !== ''),
+	)
 
 test.describe('the light layout and the per-app sheets', () => {
 	test.setTimeout(120_000)
 	test.describe.configure({ mode: 'serial' })
 
 	// @e2e workplace-layout::another-app-loads-none
-	test('a Files page under the light layout links no workplace-apps sheet', async ({ browser }) => {
+	test('a Files page under the light layout links no workplace-apps sheet', async ({
+		browser,
+	}) => {
 		await withThemeState(browser, { tokenSet: 'zuiddrecht' }, async () => {
 			await withChoice(browser, 'light', async (page) => {
 				await page.goto(FILES, { waitUntil: 'domcontentloaded' })
 				const sheets = await stylesheets(page)
-				expect(sheets.some((s) => s.includes('/css/workplace-layout.css')), 'control: the light layout sheet is linked').toBe(true)
-				expect(sheets.filter((s) => s.includes('/css/workplace-apps/'))).toEqual([])
+				expect(
+					sheets.some((s) => s.includes('/css/workplace-layout.css')),
+					'control: the light layout sheet is linked',
+				).toBe(true)
+				expect(
+					sheets.filter((s) => s.includes('/css/workplace-apps/')),
+				).toEqual([])
 			})
 		})
 	})
 
 	// @e2e workplace-layout::without-the-light-layout
-	test('the default layout loads js/workplace-apps.js on no page', async ({ browser }) => {
+	test('the default layout loads js/workplace-apps.js on no page', async ({
+		browser,
+	}) => {
 		await withThemeState(browser, { tokenSet: 'zuiddrecht' }, async () => {
 			await withChoice(browser, 'light', async (page) => {
 				await page.goto(FILES, { waitUntil: 'domcontentloaded' })
-				expect((await scripts(page)).some((s) => s.includes('workplace-apps')), 'control: the light layout loads the script').toBe(true)
+				expect(
+					(await scripts(page)).some((s) => s.includes('workplace-apps')),
+					'control: the light layout loads the script',
+				).toBe(true)
 			})
 			await withChoice(browser, 'default', async (page) => {
 				await page.goto(FILES, { waitUntil: 'domcontentloaded' })
-				expect((await scripts(page)).filter((s) => s.includes('workplace-apps'))).toEqual([])
+				expect(
+					(await scripts(page)).filter((s) =>
+						s.includes('workplace-apps'),
+					),
+				).toEqual([])
 			})
 		})
 	})

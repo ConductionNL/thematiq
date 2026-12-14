@@ -59,19 +59,30 @@ function occ(args: string[]): string | null {
  * Run `fn` with the theming name and slogan set to known, different values,
  * and put the previous ones back (or reset them when they were unset).
  */
-async function withNameAndSlogan(name: string, slogan: string, fn: () => Promise<void>): Promise<void> {
+async function withNameAndSlogan(
+	name: string,
+	slogan: string,
+	fn: () => Promise<void>,
+): Promise<void> {
 	const before: Record<string, string | null> = {
 		name: occ(['config:app:get', 'theming', 'name']),
 		slogan: occ(['config:app:get', 'theming', 'slogan']),
 	}
-	expect(occ(['theming:config', 'name', name]), 'occ reaches the instance (THEMATIQ_E2E_OCC)').not.toBeNull()
+	expect(
+		occ(['theming:config', 'name', name]),
+		'occ reaches the instance (THEMATIQ_E2E_OCC)',
+	).not.toBeNull()
 	occ(['theming:config', 'slogan', slogan])
 	try {
 		await fn()
 	} finally {
 		for (const key of ['name', 'slogan']) {
 			const value = before[key]
-			occ(value ? ['theming:config', key, value] : ['theming:config', key, '--reset'])
+			occ(
+				value
+					? ['theming:config', key, value]
+					: ['theming:config', key, '--reset'],
+			)
 		}
 	}
 }
@@ -82,7 +93,9 @@ async function openFiles(page: Page, brand = true): Promise<void> {
 	await page.goto(FILES, { waitUntil: 'domcontentloaded' })
 	await expect(page.locator('#header').first()).toBeVisible({ timeout: 30_000 })
 	if (brand) {
-		await expect(page.locator('#header a.thematiq-brand').first()).toBeVisible({ timeout: 30_000 })
+		await expect(page.locator('#header a.thematiq-brand').first()).toBeVisible({
+			timeout: 30_000,
+		})
 	}
 }
 
@@ -116,17 +129,21 @@ const DARK_SCOPES: Array<[string, (page: Page) => Promise<void>]> = [
 /** The brand block's logo box and the start of the bar. */
 async function brandBlock(page: Page) {
 	return page.evaluate(() => {
-		const link = document.querySelector('#header a.thematiq-brand') as HTMLElement
+		const link = document.querySelector(
+			'#header a.thematiq-brand',
+		) as HTMLElement
 		const mark = getComputedStyle(link, '::before')
 		const header = document.querySelector('#header') as HTMLElement
-		const caption = link.querySelector('.thematiq-brand__caption') as HTMLElement | null
+		const caption = link.querySelector(
+			'.thematiq-brand__caption',
+		) as HTMLElement | null
 		return {
 			image: mark.backgroundImage,
 			width: mark.width,
 			height: mark.height,
 			markLeft: link.getBoundingClientRect().left,
 			padStart: getComputedStyle(header).paddingInlineStart,
-			caption: caption === null ? null : caption.textContent?.trim() ?? '',
+			caption: caption === null ? null : (caption.textContent?.trim() ?? ''),
 		}
 	})
 }
@@ -139,7 +156,8 @@ function urlOf(image: string): string | null {
 /** The watermark pseudo element behind the Files content. */
 async function watermark(page: Page) {
 	return page.evaluate(() => {
-		const host = document.querySelector('#app-content-vue')
+		const host =
+			document.querySelector('#app-content-vue')
 			?? document.querySelector('#content-vue')
 			?? document.querySelector('#content')
 		if (host === null) return null
@@ -150,7 +168,9 @@ async function watermark(page: Page) {
 			right: s.right,
 			bottom: s.bottom,
 			opacity: s.opacity,
-			token: getComputedStyle(document.body).getPropertyValue('--thematiq-page-watermark-image').trim(),
+			token: getComputedStyle(document.body)
+				.getPropertyValue('--thematiq-page-watermark-image')
+				.trim(),
 		}
 	})
 }
@@ -168,14 +188,19 @@ test.describe('La Frankendesk brand block, bar start, fonts and ground', () => {
 	})
 
 	// @e2e frankendesk-token-set::the-logo-is-the-emblem-alone
-	test('the brand block draws the emblem alone, 41 by 36px', async ({ page, browser }) => {
+	test('the brand block draws the emblem alone, 41 by 36px', async ({
+		page,
+		browser,
+	}) => {
 		await withThemeState(browser, { tokenSet: 'frankendesk' }, async () => {
 			await openFiles(page)
 			const brand = await brandBlock(page)
 			expect(brand.width).toBe('41px')
 			expect(brand.height).toBe('36px')
 			const url = urlOf(brand.image)
-			expect(url, `background-image ${brand.image}`).toMatch(/img\/logos\/frankendesk-emblem[^/]*\.svg$/)
+			expect(url, `background-image ${brand.image}`).toMatch(
+				/img\/logos\/frankendesk-emblem[^/]*\.svg$/,
+			)
 			expect(url).not.toMatch(/frankendesk(-dark)?\.svg$/)
 			const res = await page.request.get(url as string)
 			expect(res.status()).toBe(200)
@@ -184,7 +209,10 @@ test.describe('La Frankendesk brand block, bar start, fonts and ground', () => {
 	})
 
 	// @e2e frankendesk-token-set::the-caption-is-the-theming-name
-	test("the brand block's caption is the theming name, not the slogan", async ({ page, browser }) => {
+	test("the brand block's caption is the theming name, not the slogan", async ({
+		page,
+		browser,
+	}) => {
 		const name = 'Bureau E2E Naam'
 		const slogan = 'Slogan E2E die niet in de balk hoort'
 		await withThemeState(browser, { tokenSet: 'frankendesk' }, async () => {
@@ -201,7 +229,9 @@ test.describe('La Frankendesk brand block, bar start, fonts and ground', () => {
 	test('Zuiddrecht keeps its own brand block', async ({ page, browser }) => {
 		await withThemeState(browser, { tokenSet: 'zuiddrecht' }, async () => {
 			await openFiles(page)
-			expect(await thematiqLayers(page)).not.toContain('token-overrides/frankendesk')
+			expect(await thematiqLayers(page)).not.toContain(
+				'token-overrides/frankendesk',
+			)
 			const brand = await brandBlock(page)
 			expect(brand.image).not.toContain('frankendesk')
 			expect(`${brand.width} ${brand.height}`).not.toBe('41px 36px')
@@ -222,7 +252,9 @@ test.describe('La Frankendesk brand block, bar start, fonts and ground', () => {
 	test('Zuiddrecht keeps its own bar start', async ({ page, browser }) => {
 		await withThemeState(browser, { tokenSet: 'zuiddrecht' }, async () => {
 			await openFiles(page)
-			expect(await thematiqLayers(page)).not.toContain('token-overrides/frankendesk')
+			expect(await thematiqLayers(page)).not.toContain(
+				'token-overrides/frankendesk',
+			)
 			const brand = await brandBlock(page)
 			expect(brand.padStart).not.toBe('24px')
 			expect(Math.round(brand.markLeft)).not.toBe(24)
@@ -230,29 +262,43 @@ test.describe('La Frankendesk brand block, bar start, fonts and ground', () => {
 	})
 
 	// @e2e frankendesk-token-set::the-la-suite-font-variable-is-public-sans-first
-	test('the La Suite font variable starts with Public Sans and names no Marianne', async ({ page, browser }) => {
+	test('the La Suite font variable starts with Public Sans and names no Marianne', async ({
+		page,
+		browser,
+	}) => {
 		await withThemeState(browser, { tokenSet: 'frankendesk' }, async () => {
 			await openFiles(page)
 			const stack = await page.evaluate(() =>
-				getComputedStyle(document.documentElement).getPropertyValue('--lasuite-font-family').trim(),
+				getComputedStyle(document.documentElement)
+					.getPropertyValue('--lasuite-font-family')
+					.trim(),
 			)
 			expect(stack).toMatch(/^['"]Public Sans['"]/)
 			expect(stack).not.toContain('Marianne')
-			const bodyFont = await page.evaluate(() => getComputedStyle(document.body).fontFamily)
+			const bodyFont = await page.evaluate(
+				() => getComputedStyle(document.body).fontFamily,
+			)
 			expect(bodyFont).toMatch(/^"?Public Sans"?/)
 		})
 	})
 
 	// @e2e frankendesk-token-set::other-sets-keep-their-stack
-	test('the plain La Suite set keeps its own font stack', async ({ page, browser }) => {
-		const shipped = rootDeclarations(repoFile('css/systems/lasuite/fonts.css')).get('--lasuite-font-family')
+	test('the plain La Suite set keeps its own font stack', async ({
+		page,
+		browser,
+	}) => {
+		const shipped = rootDeclarations(
+			repoFile('css/systems/lasuite/fonts.css'),
+		).get('--lasuite-font-family')
 		expect(shipped).toBeTruthy()
 		await withThemeState(browser, { tokenSet: 'lasuite' }, async () => {
 			// The plain La Suite set uses the stock header, without thematiq's brand block.
 			await openFiles(page, false)
 			expect(await thematiqLayers(page)).toContain('systems/lasuite/fonts')
 			const stack = await page.evaluate(() =>
-				getComputedStyle(document.documentElement).getPropertyValue('--lasuite-font-family').trim(),
+				getComputedStyle(document.documentElement)
+					.getPropertyValue('--lasuite-font-family')
+					.trim(),
 			)
 			expect(stack).toBe(shipped)
 			expect(stack).toContain('Marianne')
@@ -260,7 +306,10 @@ test.describe('La Frankendesk brand block, bar start, fonts and ground', () => {
 	})
 
 	// @e2e frankendesk-token-set::the-set-switches-the-watermark-on-and-names-the-picture
-	test('the set draws the Europe open source picture, tone in light and dark in both dark scopes', async ({ page, browser }) => {
+	test('the set draws the Europe open source picture, tone in light and dark in both dark scopes', async ({
+		page,
+		browser,
+	}) => {
 		await withThemeState(browser, { tokenSet: 'frankendesk' }, async () => {
 			await openFiles(page)
 			expect(await thematiqLayers(page)).toContain('page-watermark')
@@ -270,7 +319,9 @@ test.describe('La Frankendesk brand block, bar start, fonts and ground', () => {
 			expect(light!.right).toBe('24px')
 			expect(light!.bottom).toBe('24px')
 			const lightUrl = urlOf(light!.image)
-			expect(lightUrl, `background-image ${light!.image}`).toMatch(/img\/illustrations\/europe_opensource-tone\.svg$/)
+			expect(lightUrl, `background-image ${light!.image}`).toMatch(
+				/img\/illustrations\/europe_opensource-tone\.svg$/,
+			)
 			const res = await page.request.get(lightUrl as string)
 			expect(res.status()).toBe(200)
 			expect(res.headers()['content-type']).toContain('image/svg+xml')
@@ -286,7 +337,10 @@ test.describe('La Frankendesk brand block, bar start, fonts and ground', () => {
 	})
 
 	// @e2e frankendesk-token-set::other-sets-draw-no-mark
-	test('Zuiddrecht loads no watermark sheet and draws nothing behind the content', async ({ page, browser }) => {
+	test('Zuiddrecht loads no watermark sheet and draws nothing behind the content', async ({
+		page,
+		browser,
+	}) => {
 		await withThemeState(browser, { tokenSet: 'zuiddrecht' }, async () => {
 			await openFiles(page)
 			expect(await thematiqLayers(page)).not.toContain('page-watermark')
@@ -299,7 +353,10 @@ test.describe('La Frankendesk brand block, bar start, fonts and ground', () => {
 
 	for (const [scope, enter] of DARK_SCOPES) {
 		// @e2e frankendesk-token-set::the-dark-bar-draws-the-white-emblem
-		test(`the dark bar draws the white emblem (${scope})`, async ({ page, browser }) => {
+		test(`the dark bar draws the white emblem (${scope})`, async ({
+			page,
+			browser,
+		}) => {
 			await withThemeState(browser, { tokenSet: 'frankendesk' }, async () => {
 				await openFiles(page)
 				const light = await brandBlock(page)
@@ -307,7 +364,9 @@ test.describe('La Frankendesk brand block, bar start, fonts and ground', () => {
 				await enter(page)
 				const dark = await brandBlock(page)
 				const url = urlOf(dark.image)
-				expect(url, `background-image ${dark.image}`).toMatch(/img\/logos\/frankendesk-emblem-white\.svg$/)
+				expect(url, `background-image ${dark.image}`).toMatch(
+					/img\/logos\/frankendesk-emblem-white\.svg$/,
+				)
 				const res = await page.request.get(url as string)
 				expect(res.status()).toBe(200)
 				expect(dark.width).toBe('41px')
@@ -315,21 +374,37 @@ test.describe('La Frankendesk brand block, bar start, fonts and ground', () => {
 		})
 
 		// @e2e frankendesk-token-set::the-dark-scheme-follows-the-dsfr-dark
-		test(`the dark workplace roles follow the DSFR dark (${scope})`, async ({ page, browser }) => {
+		test(`the dark workplace roles follow the DSFR dark (${scope})`, async ({
+			page,
+			browser,
+		}) => {
 			await withThemeState(browser, { tokenSet: 'frankendesk' }, async () => {
 				await enter(page)
 				const want = async (hex: string) => resolveColor(page, hex)
-				expect(await role(page, '--frankendesk-workplace-ground')).toBe(await want('#161616'))
-				expect(await role(page, '--frankendesk-workplace-card')).toBe(await want('#1e1e1e'))
-				expect(await role(page, '--frankendesk-workplace-link')).toBe(await want('#8585f6'))
-				expect(await role(page, '--frankendesk-workplace-button')).toBe(await want('#8585f6'))
+				expect(await role(page, '--frankendesk-workplace-ground')).toBe(
+					await want('#161616'),
+				)
+				expect(await role(page, '--frankendesk-workplace-card')).toBe(
+					await want('#1e1e1e'),
+				)
+				expect(await role(page, '--frankendesk-workplace-link')).toBe(
+					await want('#8585f6'),
+				)
+				expect(await role(page, '--frankendesk-workplace-button')).toBe(
+					await want('#8585f6'),
+				)
 				const text = await role(page, '--frankendesk-workplace-button-text')
 				expect(text).toBe(await want('#000091'))
 				expect(
-					contrastRatio(text, await role(page, '--frankendesk-workplace-button')),
+					contrastRatio(
+						text,
+						await role(page, '--frankendesk-workplace-button'),
+					),
 				).toBeGreaterThanOrEqual(4.5)
 				// The page actually wears the ground: the body paints it.
-				const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
+				const bg = await page.evaluate(
+					() => getComputedStyle(document.body).backgroundColor,
+				)
 				expect(bg).toBe(await want('#161616'))
 			})
 		})

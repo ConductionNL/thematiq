@@ -594,13 +594,17 @@ describe('zuiddrecht: what the layout options carry, and the day-close link', ()
 describe('zuiddrecht: square surfaces (every demo style, 5 Dec 2026)', () => {
 	it('draws cards, panels, tabs and containers square and leaves dialogs and controls alone', () => {
 		const found = {}
-		postcss.parse(read('css/token-overrides/zuiddrecht.css')).walkRules((rule) => {
-			if (rule.selector === 'body') {
-				rule.walkDecls((decl) => {
-					found[decl.prop] = decl.important ? `${decl.value} !important` : decl.value
-				})
-			}
-		})
+		postcss
+			.parse(read('css/token-overrides/zuiddrecht.css'))
+			.walkRules((rule) => {
+				if (rule.selector === 'body') {
+					rule.walkDecls((decl) => {
+						found[decl.prop] = decl.important
+							? `${decl.value} !important`
+							: decl.value
+					})
+				}
+			})
 		expect(found).toMatchObject({
 			'--cn-surface-radius': '0px',
 			'--cn-tab-radius': '0px',
@@ -620,16 +624,31 @@ describe('zuiddrecht: square surfaces (every demo style, 5 Dec 2026)', () => {
 	// the board look declares its card radius on `.cn-look-board`.
 	it('reaches the cards past the NL Design theme and the board look', () => {
 		const bySelector = {}
-		postcss.parse(read('css/token-overrides/zuiddrecht.css')).walkRules((rule) => {
-			rule.walkDecls((decl) => {
-				bySelector[rule.selector] = { ...(bySelector[rule.selector] || {}), [decl.prop]: decl.important ? `${decl.value} !important` : decl.value }
+		postcss
+			.parse(read('css/token-overrides/zuiddrecht.css'))
+			.walkRules((rule) => {
+				rule.walkDecls((decl) => {
+					bySelector[rule.selector] = {
+						...(bySelector[rule.selector] || {}),
+						[decl.prop]: decl.important
+							? `${decl.value} !important`
+							: decl.value,
+					}
+				})
 			})
-		})
 		expect(bySelector.body['--nldesign-border-radius-large']).toBe('0px')
-		expect(bySelector['body .cn-look-board']).toEqual({ '--cn-board-card-radius': '0px' })
-		expect(bySelector['body .cn-dialog-board']).toEqual({ '--cn-board-card-radius': '12px' })
-		expect(bySelector['body .cn-walkthrough--board']).toEqual({ '--cn-board-card-radius': '12px' })
-		const banner = Object.keys(bySelector).find((sel) => sel.includes('.launchpad-widget--banner'))
+		expect(bySelector['body .cn-look-board']).toEqual({
+			'--cn-board-card-radius': '0px',
+		})
+		expect(bySelector['body .cn-dialog-board']).toEqual({
+			'--cn-board-card-radius': '12px',
+		})
+		expect(bySelector['body .cn-walkthrough--board']).toEqual({
+			'--cn-board-card-radius': '12px',
+		})
+		const banner = Object.keys(bySelector).find((sel) =>
+			sel.includes('.launchpad-widget--banner'),
+		)
 		expect(bySelector[banner]).toEqual({ 'border-radius': '0 !important' })
 	})
 })
@@ -637,25 +656,42 @@ describe('zuiddrecht: square surfaces (every demo style, 5 Dec 2026)', () => {
 describe('zuiddrecht: an app tile is a tile like its launcher tiles (board LpDepartment)', () => {
 	it('fills its cell on a launchpad dashboard', () => {
 		const found = {}
-		postcss.parse(read('css/token-overrides/zuiddrecht.css')).walkRules((rule) => {
-			if (rule.selector === ':root #launchpad-app .launchpad-widget .cn-app-tile-widget > .cn-app-tile') {
-				rule.walkDecls((decl) => {
-					found[decl.prop] = decl.value
-				})
-			}
+		postcss
+			.parse(read('css/token-overrides/zuiddrecht.css'))
+			.walkRules((rule) => {
+				if (
+					rule.selector
+					=== ':root #launchpad-app .launchpad-widget .cn-app-tile-widget > .cn-app-tile'
+				) {
+					rule.walkDecls((decl) => {
+						found[decl.prop] = decl.value
+					})
+				}
+			})
+		expect(found).toEqual({
+			width: '100%',
+			height: '100%',
+			'aspect-ratio': 'auto',
 		})
-		expect(found).toEqual({ width: '100%', height: '100%', 'aspect-ratio': 'auto' })
 	})
 })
 
 describe('zuiddrecht: round people initials and status marks (boards LpDepartment, LpToday, LpIntranet)', () => {
-	it('leaves a people list\'s initials badge and status dot round, as the library draws them', () => {
+	it("leaves a people list's initials badge and status dot round, as the library draws them", () => {
 		const radius = []
-		postcss.parse(read('css/token-overrides/zuiddrecht.css')).walkRules((rule) => {
-			if (/\.cn-people-widget__(list-initials|status--dot)/.test(rule.selector)) {
-				rule.walkDecls('border-radius', (decl) => radius.push(decl.value))
-			}
-		})
+		postcss
+			.parse(read('css/token-overrides/zuiddrecht.css'))
+			.walkRules((rule) => {
+				if (
+					/\.cn-people-widget__(list-initials|status--dot)/.test(
+						rule.selector,
+					)
+				) {
+					rule.walkDecls('border-radius', (decl) =>
+						radius.push(decl.value),
+					)
+				}
+			})
 		expect(radius).toEqual([])
 	})
 })
@@ -669,15 +705,27 @@ describe('zuiddrecht: the app navigation reaches past the shell canon (board DqS
 	postcss.parse(read('css/token-overrides/zuiddrecht.css')).walkRules((rule) => {
 		const decls = {}
 		rule.walkDecls((decl) => {
-			decls[decl.prop] = decl.important ? `${decl.value} !important` : decl.value
+			decls[decl.prop] = decl.important
+				? `${decl.value} !important`
+				: decl.value
 		})
 		rules.push({ selector: rule.selector.replace(/\s+/g, ' '), decls })
 	})
-	const find = (...parts) => rules.find((r) => r.selector.startsWith(':root') && parts.every((p) => r.selector.includes(p)))
+	const find = (...parts) =>
+		rules.find(
+			(r) =>
+				r.selector.startsWith(':root')
+				&& parts.every((p) => r.selector.includes(p)),
+		)
 
 	it('sets the entry labels 500', () => {
-		const r = find('.app-navigation-entry-wrapper', '.app-navigation-entry__name')
-		expect(r && !r.selector.includes('footer') ? r.decls['font-weight'] : null).toBe('500')
+		const r = find(
+			'.app-navigation-entry-wrapper',
+			'.app-navigation-entry__name',
+		)
+		expect(
+			r && !r.selector.includes('footer') ? r.decls['font-weight'] : null,
+		).toBe('500')
 	})
 
 	it('keeps the create button 42px', () => {
@@ -687,12 +735,17 @@ describe('zuiddrecht: the app navigation reaches past the shell canon (board DqS
 	})
 
 	it('draws the footer entries 40px in 15px regular', () => {
-		expect(find('.cn-app-nav__footer-list', '.app-navigation-entry-link)').decls.height).toBe('40px !important')
+		expect(
+			find('.cn-app-nav__footer-list', '.app-navigation-entry-link)').decls
+				.height,
+		).toBe('40px !important')
 		const label = find('.cn-app-nav__footer-list', '.app-navigation-entry__name')
 		expect(label.decls).toEqual({ 'font-size': '15px', 'font-weight': '400' })
 	})
 
 	it('paints the captions in the set muted grey', () => {
-		expect(find('.app-navigation-caption__name').decls.color).toMatch(/--nldesign-color-text-muted.*!important$/s)
+		expect(find('.app-navigation-caption__name').decls.color).toMatch(
+			/--nldesign-color-text-muted.*!important$/s,
+		)
 	})
 })

@@ -32,10 +32,29 @@
  *
  * @spec openspec/specs/apps-menu-settings/spec.md
  */
-import { test, expect, request, type APIRequestContext, type Browser, type Locator, type Page } from '@playwright/test'
+import {
+	test,
+	expect,
+	request,
+	type APIRequestContext,
+	type Browser,
+	type Locator,
+	type Page,
+} from '@playwright/test'
 
-import { adminContext, api, ensureNonAdminUser, loginAs, NONADMIN_PASS, NONADMIN_USER } from './_fixtures'
-import { applyThemeState, restoreThemeState, type ThemeSnapshot } from './_theme-state'
+import {
+	adminContext,
+	api,
+	ensureNonAdminUser,
+	loginAs,
+	NONADMIN_PASS,
+	NONADMIN_USER,
+} from './_fixtures'
+import {
+	applyThemeState,
+	restoreThemeState,
+	type ThemeSnapshot,
+} from './_theme-state'
 
 const SETTINGS = '/index.php/apps/thematiq/app-menu/settings'
 const DEFAULTS = '/index.php/apps/thematiq/app-menu/defaults'
@@ -44,29 +63,51 @@ const RUN = Date.now().toString(36).slice(-6)
 const BOB = `e2ebob${RUN}`
 const BOB_PASS = 'thematiq-e2e-bob-password'
 
-const grid = (page: Page): Locator => page.locator('.app-menu__grid[data-thematiq-app-menu]')
-const pins = (page: Page): Locator => page.locator('#header nav.thematiq-app-pins a[data-thematiq-pin]')
-const quickAdd = (page: Page): Locator => page.locator('#header .header-end > .thematiq-quick-add')
+const grid = (page: Page): Locator =>
+	page.locator('.app-menu__grid[data-thematiq-app-menu]')
+const pins = (page: Page): Locator =>
+	page.locator('#header nav.thematiq-app-pins a[data-thematiq-pin]')
+const quickAdd = (page: Page): Locator =>
+	page.locator('#header .header-end > .thematiq-quick-add')
 const createRow = (page: Page): Locator =>
-	grid(page).locator(':scope > [data-thematiq-row="create"]:not([data-thematiq-folded])')
-const toggle = (page: Page): Locator => grid(page).locator(':scope > [data-thematiq-row="toggle"]:not([data-thematiq-folded]) > button')
+	grid(page).locator(
+		':scope > [data-thematiq-row="create"]:not([data-thematiq-folded])',
+	)
+const toggle = (page: Page): Locator =>
+	grid(page).locator(
+		':scope > [data-thematiq-row="toggle"]:not([data-thematiq-folded]) > button',
+	)
 const dialog = (page: Page): Locator => page.locator('dialog.thematiq-menu-settings')
 
 /** The entries drawn before More, in screen order, by key. */
 async function onScreen(page: Page): Promise<string[]> {
 	return grid(page).evaluate((el) =>
 		Array.from(el.querySelectorAll(':scope > a.app-item'))
-			.filter((a) => !a.hasAttribute('data-thematiq-folded') && !a.hasAttribute('data-thematiq-outlined'))
-			.sort((a, b) => Number((a as HTMLElement).style.order) - Number((b as HTMLElement).style.order))
-			.map((a) => a.getAttribute('data-thematiq-external')
-				|| (/\/apps\/([a-z0-9_]+)/.exec(a.getAttribute('href') || '') || [])[1]
-				|| ''),
+			.filter(
+				(a) =>
+					!a.hasAttribute('data-thematiq-folded')
+					&& !a.hasAttribute('data-thematiq-outlined'),
+			)
+			.sort(
+				(a, b) =>
+					Number((a as HTMLElement).style.order)
+					- Number((b as HTMLElement).style.order),
+			)
+			.map(
+				(a) =>
+					a.getAttribute('data-thematiq-external')
+					|| (/\/apps\/([a-z0-9_]+)/.exec(a.getAttribute('href') || '')
+						|| [])[1]
+					|| '',
+			),
 	)
 }
 
 /** The pinned apps in the top bar, in order. */
 async function pinned(page: Page): Promise<string[]> {
-	return pins(page).evaluateAll((els) => els.map((el) => el.getAttribute('data-thematiq-pin') || ''))
+	return pins(page).evaluateAll((els) =>
+		els.map((el) => el.getAttribute('data-thematiq-pin') || ''),
+	)
 }
 
 async function openMenu(page: Page): Promise<void> {
@@ -85,30 +126,47 @@ async function openFiles(page: Page): Promise<void> {
 	await expect(page.locator('.app-menu__waffle')).toBeVisible({ timeout: 30_000 })
 }
 
-async function post(page: Page, path: string, settings: Record<string, unknown>): Promise<void> {
+async function post(
+	page: Page,
+	path: string,
+	settings: Record<string, unknown>,
+): Promise<void> {
 	const res = await api(page, 'POST', path, { settings })
 	expect(res.status, `${path} ${JSON.stringify(res.json)}`).toBe(200)
 }
 
 /** An external app entry for the administrator's defaults. */
 const external = (id: string, title: string) => ({
-	id, title, payoff: '', url: `https://${id}.example.org`, icon: { library: 'link' }, visible: true, order: 0,
+	id,
+	title,
+	payoff: '',
+	url: `https://${id}.example.org`,
+	icon: { library: 'link' },
+	visible: true,
+	order: 0,
 })
 
 async function adminApi(): Promise<APIRequestContext> {
 	return request.newContext({
 		baseURL: test.info().project.use.baseURL,
-		httpCredentials: { username: process.env.NC_ADMIN_USER ?? 'admin', password: process.env.NC_ADMIN_PASS ?? 'admin', send: 'always' },
+		httpCredentials: {
+			username: process.env.NC_ADMIN_USER ?? 'admin',
+			password: process.env.NC_ADMIN_PASS ?? 'admin',
+			send: 'always',
+		},
 		storageState: { cookies: [], origins: [] },
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
 	})
 }
 
-test.describe('the apps menu: the administrator\'s defaults and a person\'s own', () => {
+test.describe("the apps menu: the administrator's defaults and a person's own", () => {
 	test.describe.configure({ mode: 'serial', timeout: 180_000 })
 
 	let snapshot: ThemeSnapshot | null = null
-	let before: { defaults: Record<string, unknown>, policy: Record<string, string> } | null = null
+	let before: {
+		defaults: Record<string, unknown>
+		policy: Record<string, string>
+	} | null = null
 	let admin: Page
 	let anna: Page
 	let bob: Page
@@ -131,7 +189,10 @@ test.describe('the apps menu: the administrator\'s defaults and a person\'s own'
 		await admin.goto(FILES, { waitUntil: 'domcontentloaded' })
 		const read = await api(admin, 'GET', SETTINGS)
 		expect(read.status).toBe(200)
-		before = { defaults: read.json.defaults ?? {}, policy: read.json.policy ?? {} }
+		before = {
+			defaults: read.json.defaults ?? {},
+			policy: read.json.policy ?? {},
+		}
 
 		await ensureNonAdminUser(admin)
 		const a = await loginAs(browser, NONADMIN_USER, NONADMIN_PASS)
@@ -139,7 +200,9 @@ test.describe('the apps menu: the administrator\'s defaults and a person\'s own'
 		closers.push(a.close)
 
 		const ocs = await adminApi()
-		const made = await ocs.post('/ocs/v2.php/cloud/users?format=json', { form: { userid: BOB, password: BOB_PASS } })
+		const made = await ocs.post('/ocs/v2.php/cloud/users?format=json', {
+			form: { userid: BOB, password: BOB_PASS },
+		})
 		expect(made.ok(), `user ${BOB}: ${made.status()}`).toBe(true)
 		await ocs.dispose()
 		const b = await loginAs(browser, BOB, BOB_PASS)
@@ -156,7 +219,9 @@ test.describe('the apps menu: the administrator\'s defaults and a person\'s own'
 					free[key] = value
 				}
 			}
-			await api(admin, 'POST', DEFAULTS, { settings: { ...before.defaults, personalPolicy: free } })
+			await api(admin, 'POST', DEFAULTS, {
+				settings: { ...before.defaults, personalPolicy: free },
+			})
 			if (snapshot !== null) {
 				await restoreThemeState(admin, snapshot)
 			}
@@ -165,7 +230,9 @@ test.describe('the apps menu: the administrator\'s defaults and a person\'s own'
 			await close()
 		}
 		const ocs = await adminApi()
-		await ocs.delete(`/ocs/v2.php/cloud/users/${BOB}`, { failOnStatusCode: false })
+		await ocs.delete(`/ocs/v2.php/cloud/users/${BOB}`, {
+			failOnStatusCode: false,
+		})
 		await ocs.dispose()
 	})
 
@@ -176,7 +243,7 @@ test.describe('the apps menu: the administrator\'s defaults and a person\'s own'
 		}
 	})
 
-	test('a person\'s Create button and Create row win over the administrator\'s off', async () => {
+	test("a person's Create button and Create row win over the administrator's off", async () => {
 		// GIVEN the administrator switched the Create button and the Create row off for everyone,
 		await adminSets({ showCreateButton: false, showCreateRow: false })
 		// AND Anna switched both on for herself.
@@ -198,19 +265,27 @@ test.describe('the apps menu: the administrator\'s defaults and a person\'s own'
 		await closeMenu(bob)
 	})
 
-	test('a person\'s pins win; the columns and the shape stay the administrator\'s', async () => {
+	test("a person's pins win; the columns and the shape stay the administrator's", async () => {
 		// GIVEN 3 columns, square items and Files pinned for everyone,
 		await adminSets({ columns: 3, shape: 'square', pinned: ['files'] })
 		// AND Anna pinned Activity for herself (and asked for round items, which is not hers to choose).
 		await post(anna, SETTINGS, { pinned: ['activity'] })
-		const refused = await api(anna, 'POST', SETTINGS, { settings: { shape: 'round', columns: 5 } })
+		const refused = await api(anna, 'POST', SETTINGS, {
+			settings: { shape: 'round', columns: 5 },
+		})
 		expect(refused.json?.effective?.shape ?? 'square').toBe('square')
 
 		await openFiles(anna)
 		await expect.poll(() => pinned(anna)).toEqual(['activity'])
 		await openMenu(anna)
 		await expect(grid(anna)).toHaveAttribute('data-thematiq-shape', 'square')
-		expect(await grid(anna).evaluate((el) => getComputedStyle(el).getPropertyValue('--thematiq-app-menu-columns').trim())).toBe('3')
+		expect(
+			await grid(anna).evaluate((el) =>
+				getComputedStyle(el)
+					.getPropertyValue('--thematiq-app-menu-columns')
+					.trim(),
+			),
+		).toBe('3')
 		await closeMenu(anna)
 
 		// Bob's menu has Files pinned.
@@ -218,7 +293,7 @@ test.describe('the apps menu: the administrator\'s defaults and a person\'s own'
 		await expect.poll(() => pinned(bob)).toEqual(['files'])
 	})
 
-	test('a person who pinned nothing gets the administrator\'s pin back after Reset', async () => {
+	test("a person who pinned nothing gets the administrator's pin back after Reset", async () => {
 		// GIVEN the administrator pinned Activity and Anna pinned nothing for herself.
 		await adminSets({ pinned: ['activity'] })
 		await post(anna, SETTINGS, { pinned: [] })
@@ -236,18 +311,26 @@ test.describe('the apps menu: the administrator\'s defaults and a person\'s own'
 		await reload
 
 		// THEN Activity is pinned in her menu again.
-		await expect(anna.locator('.app-menu__waffle')).toBeVisible({ timeout: 30_000 })
+		await expect(anna.locator('.app-menu__waffle')).toBeVisible({
+			timeout: 30_000,
+		})
 		await expect.poll(() => pinned(anna)).toEqual(['activity'])
 	})
 
-	test('a fixed order wins over the person\'s, and a free one gives hers back', async () => {
+	test("a fixed order wins over the person's, and a free one gives hers back", async () => {
 		// GIVEN Anna had saved the order Activity, Files,
 		await adminSets({ order: ['files', 'activity'] })
 		await post(anna, SETTINGS, { order: ['activity', 'files'] })
 		// AND the administrator set Files, Activity and made order fixed.
 		await post(admin, DEFAULTS, { personalPolicy: { order: 'fixed' } })
 		// While fixed, she cannot store another order of her own.
-		expect((await api(anna, 'POST', SETTINGS, { settings: { order: ['photos', 'files'] } })).status).toBe(400)
+		expect(
+			(
+				await api(anna, 'POST', SETTINGS, {
+					settings: { order: ['photos', 'files'] },
+				})
+			).status,
+		).toBe(400)
 
 		await openFiles(anna)
 		await openMenu(anna)
@@ -262,21 +345,27 @@ test.describe('the apps menu: the administrator\'s defaults and a person\'s own'
 		await closeMenu(anna)
 	})
 
-	test('an additive pin list keeps the administrator\'s four and adds one of hers; hidden apps add up; the administrator\'s pins are locked in the dialog', async () => {
+	test("an additive pin list keeps the administrator's four and adds one of hers; hidden apps add up; the administrator's pins are locked in the dialog", async () => {
 		// GIVEN the administrator pinned four apps, hid Photos, and made both lists additive.
 		const four = ['files', 'dashboard', 'planninq', 'openregister']
-		await adminSets({ pinned: four, hidden: ['photos'], personalPolicy: { pinned: 'additive', hidden: 'additive' } })
+		await adminSets({
+			pinned: four,
+			hidden: ['photos'],
+			personalPolicy: { pinned: 'additive', hidden: 'additive' },
+		})
 		// WHEN Anna pins Activity and Office, and sends Activity as her only hidden app.
 		await post(anna, SETTINGS, { pinned: ['activity', 'office'] })
 		await post(anna, SETTINGS, { hidden: ['activity'] })
 
 		// THEN her menu pins the four and Activity only: five in total.
 		await openFiles(anna)
-		await expect.poll(async () => (await pinned(anna)).sort()).toEqual([...four, 'activity'].sort())
+		await expect
+			.poll(async () => (await pinned(anna)).sort())
+			.toEqual([...four, 'activity'].sort())
 		// AND it hides Photos and Activity.
 		await openMenu(anna)
 		// Every entry the menu holds, More opened: a hidden app stays folded even then.
-		if (await toggle(anna).count() > 0) {
+		if ((await toggle(anna).count()) > 0) {
 			await toggle(anna).click()
 		}
 		const keys = await onScreen(anna)
@@ -287,16 +376,22 @@ test.describe('the apps menu: the administrator\'s defaults and a person\'s own'
 		// AND in Menu settings an administrator's pin is listed first and offers no unpin.
 		await grid(anna).locator('.thematiq-app-menu__settings').click()
 		await expect(dialog(anna)).toBeVisible()
-		const pinButtons = dialog(anna).locator('[data-key] [data-part="pin"][aria-pressed="true"]')
+		const pinButtons = dialog(anna).locator(
+			'[data-key] [data-part="pin"][aria-pressed="true"]',
+		)
 		await expect(pinButtons.first()).toBeVisible()
-		const firstPinned = await pinButtons.first().evaluate((el) => el.closest('[data-key]')?.getAttribute('data-key'))
+		const firstPinned = await pinButtons
+			.first()
+			.evaluate((el) => el.closest('[data-key]')?.getAttribute('data-key'))
 		expect(four).toContain(firstPinned)
 		const files = dialog(anna).locator('[data-key="files"] [data-part="pin"]')
 		await expect(files).toHaveAttribute('aria-pressed', 'true')
 		await expect(files).toBeDisabled()
 		await expect(files).toHaveAttribute('title', 'Set by the administrator')
 		// Her own pin is hers to take off.
-		await expect(dialog(anna).locator('[data-key="activity"] [data-part="pin"]')).toBeEnabled()
+		await expect(
+			dialog(anna).locator('[data-key="activity"] [data-part="pin"]'),
+		).toBeEnabled()
 		await dialog(anna).locator('[data-part="cancel"]').click()
 		await expect(dialog(anna)).toHaveCount(0)
 	})
@@ -309,13 +404,23 @@ test.describe('the apps menu: the administrator\'s defaults and a person\'s own'
 		await openMenu(anna)
 		await grid(anna).locator('.thematiq-app-menu__settings').click()
 		await expect(dialog(anna)).toBeVisible()
-		await dialog(anna).locator('#thematiq-menu-settings-tab-configuration').click()
+		await dialog(anna)
+			.locator('#thematiq-menu-settings-tab-configuration')
+			.click()
 		// THEN the Create row switch is disabled, with the note that the administrator set it.
-		const row = dialog(anna).locator('.thematiq-menu-settings__toggle').filter({ has: anna.locator('#thematiq-menu-settings-switch-showCreateRow') })
-		await expect(anna.locator('#thematiq-menu-settings-switch-showCreateRow')).toBeDisabled()
+		const row = dialog(anna)
+			.locator('.thematiq-menu-settings__toggle')
+			.filter({
+				has: anna.locator('#thematiq-menu-settings-switch-showCreateRow'),
+			})
+		await expect(
+			anna.locator('#thematiq-menu-settings-switch-showCreateRow'),
+		).toBeDisabled()
 		await expect(row).toContainText('Set by the administrator')
 		// The Create button switch, free, is not.
-		await expect(anna.locator('#thematiq-menu-settings-switch-showCreateButton')).toBeEnabled()
+		await expect(
+			anna.locator('#thematiq-menu-settings-switch-showCreateButton'),
+		).toBeEnabled()
 		await dialog(anna).locator('[data-part="cancel"]').click()
 	})
 
@@ -333,32 +438,58 @@ test.describe('the apps menu: the administrator\'s defaults and a person\'s own'
 		anna.off('request', listen)
 
 		// THEN the apps menu script and stylesheet do not load…
-		expect(loaded.filter((u) => /\/thematiq\/js\/app-menu\.js/.test(u))).toEqual([])
-		expect(loaded.filter((u) => /\/thematiq\/css\/app-menu[^/]*\.css/.test(u))).toEqual([])
-		await expect(anna.locator('script[src*="/thematiq/js/app-menu.js"]')).toHaveCount(0)
+		expect(loaded.filter((u) => /\/thematiq\/js\/app-menu\.js/.test(u))).toEqual(
+			[],
+		)
+		expect(
+			loaded.filter((u) => /\/thematiq\/css\/app-menu[^/]*\.css/.test(u)),
+		).toEqual([])
+		await expect(
+			anna.locator('script[src*="/thematiq/js/app-menu.js"]'),
+		).toHaveCount(0)
 		// …the page root carries no shape…
-		expect(await anna.evaluate(() => document.documentElement.hasAttribute('data-thematiq-shape'))).toBe(false)
+		expect(
+			await anna.evaluate(() =>
+				document.documentElement.hasAttribute('data-thematiq-shape'),
+			),
+		).toBe(false)
 		await expect(grid(anna)).toHaveCount(0)
 		// …AND Nextcloud's header has no contacts menu button.
 		await expect(anna.locator('#header #contactsmenu')).toBeHidden()
-		await expect(anna.getByRole('button', { name: 'Search contacts' })).toHaveCount(0)
+		await expect(
+			anna.getByRole('button', { name: 'Search contacts' }),
+		).toHaveCount(0)
 
 		// CONTROL: with the workplace menu back, the script loads and the root carries the shape.
 		await adminSets({})
 		await openFiles(anna)
-		await expect(anna.locator('script[src*="/thematiq/js/app-menu.js"]')).toHaveCount(1)
-		expect(await anna.evaluate(() => document.documentElement.getAttribute('data-thematiq-shape'))).toBe('round')
+		await expect(
+			anna.locator('script[src*="/thematiq/js/app-menu.js"]'),
+		).toHaveCount(1)
+		expect(
+			await anna.evaluate(() =>
+				document.documentElement.getAttribute('data-thematiq-shape'),
+			),
+		).toBe('round')
 		await expect(anna.locator('#header #contactsmenu')).toBeVisible()
-		await expect(anna.getByRole('button', { name: 'Search contacts' })).toHaveCount(1)
+		await expect(
+			anna.getByRole('button', { name: 'Search contacts' }),
+		).toHaveCount(1)
 	})
 
 	test('the shipped settings show 8 entries before More; folded apps sit behind More; none folded, no More', async () => {
 		// Ten entries: the stack's seven apps and three external apps.
-		const extras = [external('wiki', 'Wiki'), external('code', 'Forgejo'), external('chat', 'Element')]
+		const extras = [
+			external('wiki', 'Wiki'),
+			external('code', 'Forgejo'),
+			external('chat', 'Element'),
+		]
 		await adminSets({ externalApps: extras })
 		await openFiles(anna)
 		await openMenu(anna)
-		const all = await grid(anna).evaluate((el) => el.querySelectorAll(':scope > a.app-item').length)
+		const all = await grid(anna).evaluate(
+			(el) => el.querySelectorAll(':scope > a.app-item').length,
+		)
 		expect(all, 'more entries than the fold holds').toBeGreaterThan(8)
 		// Four columns of two rows: 8 entries before More.
 		expect(await onScreen(anna)).toHaveLength(8)
@@ -366,7 +497,13 @@ test.describe('the apps menu: the administrator\'s defaults and a person\'s own'
 		await closeMenu(anna)
 
 		// Room to spare: 5 columns, 3 rows above the fold (15 places), two apps folded.
-		await adminSets({ externalApps: extras, columns: 5, rows: 3, rowsAboveFold: 3, folded: ['photos', 'activity'] })
+		await adminSets({
+			externalApps: extras,
+			columns: 5,
+			rows: 3,
+			rowsAboveFold: 3,
+			folded: ['photos', 'activity'],
+		})
 		await openFiles(anna)
 		await openMenu(anna)
 		const shown = await onScreen(anna)
@@ -381,7 +518,12 @@ test.describe('the apps menu: the administrator\'s defaults and a person\'s own'
 		await closeMenu(anna)
 
 		// No folded apps: all show, and no More.
-		await adminSets({ externalApps: extras, columns: 5, rows: 3, rowsAboveFold: 3 })
+		await adminSets({
+			externalApps: extras,
+			columns: 5,
+			rows: 3,
+			rowsAboveFold: 3,
+		})
 		await openFiles(anna)
 		await openMenu(anna)
 		expect(await onScreen(anna)).toHaveLength(all)

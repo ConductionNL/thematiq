@@ -210,34 +210,52 @@ describe('the workplace app layer script', () => {
 			delete window.firstDay
 		})
 
-		it('opens the content with the month, the week and Calendar\'s own controls, moved out of the navigation', async () => {
-			window.history.replaceState({}, '', '/apps/calendar/timeGridWeek/2026-11-25')
+		it("opens the content with the month, the week and Calendar's own controls, moved out of the navigation", async () => {
+			window.history.replaceState(
+				{},
+				'',
+				'/apps/calendar/timeGridWeek/2026-11-25',
+			)
 			document.body.innerHTML = HEAD
 			await loadScript()
 
-			const row = document.querySelector('.calendar-wrapper > .thematiq-calendar-title')
+			const row = document.querySelector(
+				'.calendar-wrapper > .thematiq-calendar-title',
+			)
 			expect(row, 'the title row is the first thing in the content').toBe(
 				document.querySelector('.calendar-wrapper').firstElementChild,
 			)
 			expect(row.querySelector('h2').textContent).toBe('November 2026')
 			expect(row.children[1].textContent).toBe('Week 48')
-			const tools = Array.from(row.children[2].children).map((el) => el.className)
+			const tools = Array.from(row.children[2].children).map(
+				(el) => el.className,
+			)
 			expect(tools).toEqual(['views', 'today', 'datepicker-button-section'])
 			expect(document.querySelector('#app-navigation-vue .today')).toBeNull()
-			expect(document.querySelector('#app-navigation-vue .new-event')).not.toBeNull()
-			expect(document.documentElement.getAttribute('data-thematiq-calendar-view')).toBe(
-				'timeGridWeek',
-			)
+			expect(
+				document.querySelector('#app-navigation-vue .new-event'),
+			).not.toBeNull()
+			expect(
+				document.documentElement.getAttribute('data-thematiq-calendar-view'),
+			).toBe('timeGridWeek')
 
 			// A re-render does not move or duplicate anything.
 			document.querySelector('.fc').appendChild(document.createElement('span'))
 			await frame()
-			expect(document.querySelectorAll('.thematiq-calendar-title')).toHaveLength(1)
-			expect(Array.from(row.children[2].children).map((el) => el.className)).toEqual(tools)
+			expect(
+				document.querySelectorAll('.thematiq-calendar-title'),
+			).toHaveLength(1)
+			expect(
+				Array.from(row.children[2].children).map((el) => el.className),
+			).toEqual(tools)
 		})
 
 		it('writes no week number outside the week view', async () => {
-			window.history.replaceState({}, '', '/apps/calendar/dayGridMonth/2026-02-03')
+			window.history.replaceState(
+				{},
+				'',
+				'/apps/calendar/dayGridMonth/2026-02-03',
+			)
 			document.body.innerHTML = HEAD
 			await loadScript()
 
@@ -250,33 +268,58 @@ describe('the workplace app layer script', () => {
 			window.firstDay = 1
 			const today = new Date()
 			const pad = (n) => (n < 10 ? '0' : '') + n
-			const key = today.getFullYear() + '-' + pad(today.getMonth() + 1) + '-' + pad(today.getDate())
+			const key =
+				today.getFullYear()
+				+ '-'
+				+ pad(today.getMonth() + 1)
+				+ '-'
+				+ pad(today.getDate())
 			window.history.replaceState({}, '', '/apps/calendar/timeGridWeek/now')
 			document.body.innerHTML = HEAD
 			await loadScript()
 
-			const month = document.querySelector('#app-navigation-vue .thematiq-calendar-month')
+			const month = document.querySelector(
+				'#app-navigation-vue .thematiq-calendar-month',
+			)
 			expect(month.getAttribute('role')).toBe('group')
-			expect(month.querySelectorAll(':scope > div:nth-child(2) > span')).toHaveLength(7)
+			expect(
+				month.querySelectorAll(':scope > div:nth-child(2) > span'),
+			).toHaveLength(7)
 			const todayButton = month.querySelector('button[data-thematiq-today]')
 			expect(todayButton.getAttribute('data-date')).toBe(key)
 			expect(todayButton.getAttribute('aria-current')).toBe('date')
-			expect(month.querySelectorAll('[data-thematiq-shown]'), 'the shown week has its tint').toHaveLength(1)
+			expect(
+				month.querySelectorAll('[data-thematiq-shown]'),
+				'the shown week has its tint',
+			).toHaveLength(1)
 			const rows = month.querySelectorAll(':scope > div:last-child > div')
 			rows.forEach((row) => expect(row.children).toHaveLength(7))
-			expect(new Date(rows[0].firstChild.getAttribute('data-date') + 'T12:00').getDay(), 'weeks start on the locale\'s day').toBe(1)
+			expect(
+				new Date(
+					rows[0].firstChild.getAttribute('data-date') + 'T12:00',
+				).getDay(),
+				"weeks start on the locale's day",
+			).toBe(1)
 
 			const pops = []
 			const listener = () => pops.push(window.location.pathname)
 			window.addEventListener('popstate', listener)
-			month.querySelector('button[data-date]:not([data-thematiq-other])').click()
+			month
+				.querySelector('button[data-date]:not([data-thematiq-other])')
+				.click()
 			window.removeEventListener('popstate', listener)
 			expect(pops).toHaveLength(1)
-			expect(pops[0]).toMatch(/^\/apps\/calendar\/timeGridWeek\/\d{4}-\d{2}-01$/)
+			expect(pops[0]).toMatch(
+				/^\/apps\/calendar\/timeGridWeek\/\d{4}-\d{2}-01$/,
+			)
 		})
 
 		it('pages the navigation month with its arrows', async () => {
-			window.history.replaceState({}, '', '/apps/calendar/dayGridMonth/2026-12-15')
+			window.history.replaceState(
+				{},
+				'',
+				'/apps/calendar/dayGridMonth/2026-12-15',
+			)
 			document.body.innerHTML = HEAD
 			await loadScript()
 
@@ -287,7 +330,10 @@ describe('the workplace app layer script', () => {
 			month.querySelectorAll(':scope > div:first-child > button')[0].click()
 			month.querySelectorAll(':scope > div:first-child > button')[0].click()
 			expect(month.getAttribute('aria-label')).toBe('November 2026')
-			expect(month.querySelector('[aria-current]'), 'the shown day is not in November').toBeNull()
+			expect(
+				month.querySelector('[aria-current]'),
+				'the shown day is not in November',
+			).toBeNull()
 		})
 
 		it('marks the new event popover for the sheet, and nothing elsewhere', async () => {
@@ -298,12 +344,20 @@ describe('the workplace app layer script', () => {
 			)
 			document.body.innerHTML = HEAD
 			await loadScript()
-			expect(document.documentElement.getAttribute('data-thematiq-calendar-popover')).toBe('new')
+			expect(
+				document.documentElement.getAttribute(
+					'data-thematiq-calendar-popover',
+				),
+			).toBe('new')
 
 			window.history.replaceState({}, '', '/apps/calendar/timeGridWeek/now')
 			document.querySelector('.fc').appendChild(document.createElement('span'))
 			await frame()
-			expect(document.documentElement.hasAttribute('data-thematiq-calendar-popover')).toBe(false)
+			expect(
+				document.documentElement.hasAttribute(
+					'data-thematiq-calendar-popover',
+				),
+			).toBe(false)
 		})
 	})
 
@@ -371,16 +425,27 @@ describe('the workplace app layer script', () => {
 	})
 
 	it('marks an open card for the sheet (TbCard), and only while one is open', async () => {
-		global.fetch = vi.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve({ ocs: { data: [] } }) }))
+		global.fetch = vi.fn(() =>
+			Promise.resolve({
+				ok: true,
+				json: () => Promise.resolve({ ocs: { data: [] } }),
+			}),
+		)
 		window.history.replaceState({}, '', '/apps/deck/board/2/card/6')
 		document.body.innerHTML = '<div id="content" class="app-deck"></div>'
 		await loadScript()
-		expect(document.documentElement.getAttribute('data-thematiq-deck-card')).toBe('open')
+		expect(
+			document.documentElement.getAttribute('data-thematiq-deck-card'),
+		).toBe('open')
 
 		window.history.replaceState({}, '', '/apps/deck/board/2')
-		document.getElementById('content').appendChild(document.createElement('span'))
+		document
+			.getElementById('content')
+			.appendChild(document.createElement('span'))
 		await frame()
-		expect(document.documentElement.hasAttribute('data-thematiq-deck-card')).toBe(false)
+		expect(
+			document.documentElement.hasAttribute('data-thematiq-deck-card'),
+		).toBe(false)
 	})
 
 	it("draws a card's mail and project lines from Deck's API and the priority label as a mark", async () => {
@@ -870,9 +935,7 @@ describe('the app sheets hold no shared rule', () => {
 	})
 
 	it('Mail only switches the shared rail on, on its content element', () => {
-		for (const [sheet, app] of [
-			['mail.css', 'mail'],
-		]) {
+		for (const [sheet, app] of [['mail.css', 'mail']]) {
 			const sets = []
 			postcss
 				.parse(read('css/workplace-apps/' + sheet))

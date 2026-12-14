@@ -15,7 +15,8 @@
 
 import { h } from 'vue'
 
-const LINK = /^(https?:\/\/\S+|\/(?!\/)\S*|mailto:[^\s@/]+@[^\s@/]+|tel:\+?[0-9 ()-]{3,24})$/i
+const LINK =
+	/^(https?:\/\/\S+|\/(?!\/)\S*|mailto:[^\s@/]+@[^\s@/]+|tel:\+?[0-9 ()-]{3,24})$/i
 
 /**
  * Whether an address may be linked.
@@ -35,10 +36,13 @@ export function isLink(address) {
  */
 export function linkAttrs(address) {
 	const href = address.trim()
-	return /^https?:/i.test(href) ? { href, target: '_blank', rel: 'noopener noreferrer' } : { href }
+	return /^https?:/i.test(href)
+		? { href, target: '_blank', rel: 'noopener noreferrer' }
+		: { href }
 }
 
-const INLINE = /(\*\*([^*]+)\*\*)|(\*([^*\s][^*]*)\*)|(_([^_\s][^_]*)_)|(\[([^\]]+)\]\(([^)\s]+)\))/
+const INLINE =
+	/(\*\*([^*]+)\*\*)|(\*([^*\s][^*]*)\*)|(_([^_\s][^_]*)_)|(\[([^\]]+)\]\(([^)\s]+)\))/
 
 /**
  * One line of inline markdown as vnodes and strings.
@@ -108,13 +112,20 @@ export function renderMarkdown(source) {
 			paragraph = []
 		}
 		if (list !== null) {
-			blocks.push(h(list.tag, list.items.map((item) => h('li', inline(item)))))
+			blocks.push(
+				h(
+					list.tag,
+					list.items.map((item) => h('li', inline(item))),
+				),
+			)
 			list = null
 		}
 	}
 
 	for (const raw of text.split('\n')) {
-		const line = raw.replace(/\s+$/, (spaces) => (spaces.length >= 2 ? '  ' : ''))
+		const line = raw.replace(/\s+$/, (spaces) =>
+			spaces.length >= 2 ? '  ' : '',
+		)
 		const heading = /^(#{3,4})\s+(.+)$/.exec(line.trim())
 		const bullet = /^\s*[-*]\s+(.+)$/.exec(line)
 		const numbered = /^\s*\d+[.)]\s+(.+)$/.exec(line)
@@ -122,7 +133,9 @@ export function renderMarkdown(source) {
 			flush()
 		} else if (heading) {
 			flush()
-			blocks.push(h(heading[1].length === 3 ? 'h3' : 'h4', inline(heading[2].trim())))
+			blocks.push(
+				h(heading[1].length === 3 ? 'h3' : 'h4', inline(heading[2].trim())),
+			)
 		} else if (bullet || numbered) {
 			const tag = bullet ? 'ul' : 'ol'
 			if (paragraph.length > 0 || (list !== null && list.tag !== tag)) {

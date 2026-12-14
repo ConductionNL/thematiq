@@ -33,14 +33,23 @@ const declsFor = (match, prop) => {
 
 describe('zuiddrecht square board cards', () => {
 	it('redeclares the board card radius on the board look', () => {
-		expect(declsFor((s) => s.includes('.cn-look-board'), '--cn-board-card-radius')).toEqual(['0px'])
+		expect(
+			declsFor((s) => s.includes('.cn-look-board'), '--cn-board-card-radius'),
+		).toEqual(['0px'])
 	})
 
 	it('keeps the body block square as well', () => {
-		expect(declsFor((s) => s.trim() === 'body', '--cn-board-card-radius')).toEqual(['0px'])
+		expect(
+			declsFor((s) => s.trim() === 'body', '--cn-board-card-radius'),
+		).toEqual(['0px'])
 	})
 
 	it('keeps the announcement category a round pill', () => {
-		expect(declsFor((s) => s.includes('.announcement-card__category'), 'border-radius')).toEqual(['999px'])
+		expect(
+			declsFor(
+				(s) => s.includes('.announcement-card__category'),
+				'border-radius',
+			),
+		).toEqual(['999px'])
 	})
 })

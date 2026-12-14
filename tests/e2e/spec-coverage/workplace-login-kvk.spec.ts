@@ -23,37 +23,57 @@ import { test, expect, type Browser, type Page } from '@playwright/test'
 import { openLoginPage, withThemeState } from './_theme-state'
 
 /** An anonymous page whose browser asks for Dutch. */
-async function dutchPage(browser: Browser): Promise<{ page: Page; close: () => Promise<void> }> {
-	const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] }, locale: 'nl-NL', extraHTTPHeaders: { 'Accept-Language': 'nl-NL,nl;q=0.9' } })
+async function dutchPage(
+	browser: Browser,
+): Promise<{ page: Page; close: () => Promise<void> }> {
+	const ctx = await browser.newContext({
+		storageState: { cookies: [], origins: [] },
+		locale: 'nl-NL',
+		extraHTTPHeaders: { 'Accept-Language': 'nl-NL,nl;q=0.9' },
+	})
 	const page = await ctx.newPage()
 	return { page, close: () => ctx.close() }
 }
 
 test.describe('workplace-layout: the KvK login page', () => {
-	test('the footer link follows the footer line after a middle dot, in one paragraph', async ({ browser }) => {
+	test('the footer link follows the footer line after a middle dot, in one paragraph', async ({
+		browser,
+	}) => {
 		await withThemeState(browser, { tokenSet: 'kvk' }, async () => {
 			const { page, close } = await dutchPage(browser)
 			try {
 				await openLoginPage(page)
-				const link = page.locator('body > footer.guest-box a[href$="/status.php"]')
-				await expect(link).toHaveText('Storing en onderhoud', { timeout: 30_000 })
+				const link = page.locator(
+					'body > footer.guest-box a[href$="/status.php"]',
+				)
+				await expect(link).toHaveText('Storing en onderhoud', {
+					timeout: 30_000,
+				})
 				// The link sits inside the footer line's own paragraph.
 				const line = link.locator('xpath=ancestor::p[1]')
 				await expect(line).toHaveCount(1)
 				const text = (await line.innerText()).replace(/\s+/g, ' ').trim()
-				expect(text).toBe('KVK · werkplek op Nextcloud · Storing en onderhoud')
+				expect(text).toBe(
+					'KVK · werkplek op Nextcloud · Storing en onderhoud',
+				)
 			} finally {
 				await close()
 			}
 		})
 	})
 
-	test('Remember me starts unticked, and a reader who ticks it keeps it ticked', async ({ browser }) => {
+	test('Remember me starts unticked, and a reader who ticks it keeps it ticked', async ({
+		browser,
+	}) => {
 		await withThemeState(browser, { tokenSet: 'kvk' }, async () => {
 			const { page, close } = await dutchPage(browser)
 			try {
 				await openLoginPage(page)
-				const remember = page.locator('input[type="checkbox"][name="remember_login"], input[type="checkbox"]#remember_login, .login-form input[type="checkbox"]').first()
+				const remember = page
+					.locator(
+						'input[type="checkbox"][name="remember_login"], input[type="checkbox"]#remember_login, .login-form input[type="checkbox"]',
+					)
+					.first()
 				await expect(remember).not.toBeChecked({ timeout: 30_000 })
 				await remember.check({ force: true })
 				await expect(remember).toBeChecked()

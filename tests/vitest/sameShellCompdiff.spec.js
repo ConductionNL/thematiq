@@ -118,11 +118,13 @@ describe('same-shell-every-page 6.3: the app pages as the boards draw them', () 
 			'margin-inline': 'auto',
 			contain: 'inline-size',
 		})
-		expect(declsOf('css/header-workplace.css', `${PINNED} .header-end`)).toEqual({
-			'flex-shrink': '1000',
-			'min-width': 'min-content',
-			'padding-inline-start': '16px !important',
-		})
+		expect(declsOf('css/header-workplace.css', `${PINNED} .header-end`)).toEqual(
+			{
+				'flex-shrink': '1000',
+				'min-width': 'min-content',
+				'padding-inline-start': '16px !important',
+			},
+		)
 		expect(
 			declsOf(
 				'css/header-workplace.css',
@@ -133,14 +135,29 @@ describe('same-shell-every-page 6.3: the app pages as the boards draw them', () 
 
 	it('only the search field gives way, so the bar stays inside the window (REVIEW-THEMATIQ 16)', () => {
 		const PINNED = 'body:not(#body-login) #header[data-thematiq-pinned]'
-		expect(declsOf('css/header-workplace.css', `${PINNED} .header-end > :not(.unified-search-menu)`)).toEqual({
+		expect(
+			declsOf(
+				'css/header-workplace.css',
+				`${PINNED} .header-end > :not(.unified-search-menu)`,
+			),
+		).toEqual({
 			'flex-shrink': '0',
 		})
-		expect(declsOf('css/header-workplace.css', `${PINNED} .unified-search-input__button`)).toEqual({
+		expect(
+			declsOf(
+				'css/header-workplace.css',
+				`${PINNED} .unified-search-input__button`,
+			),
+		).toEqual({
 			'min-width': '0 !important',
 			'max-width': '100%',
 		})
-		expect(declsOf('css/header-workplace.css', `${PINNED} .unified-search-input__label`)).toEqual({
+		expect(
+			declsOf(
+				'css/header-workplace.css',
+				`${PINNED} .unified-search-input__label`,
+			),
+		).toEqual({
 			overflow: 'hidden',
 			'text-overflow': 'ellipsis',
 			'white-space': 'nowrap',
@@ -149,7 +166,10 @@ describe('same-shell-every-page 6.3: the app pages as the boards draw them', () 
 
 	it('a tablet bar folds the pins: the start joins the bar, the pin row shrinks and clips (REVIEW-THEMATIQ 16)', () => {
 		const PINNED = 'body:not(#body-login) #header[data-thematiq-pinned]'
-		const css = fs.readFileSync(path.join(ROOT, 'css/header-workplace.css'), 'utf8')
+		const css = fs.readFileSync(
+			path.join(ROOT, 'css/header-workplace.css'),
+			'utf8',
+		)
 		const found = {}
 		postcss.parse(css).walkRules((rule) => {
 			const parent = rule.parent
@@ -164,7 +184,8 @@ describe('same-shell-every-page 6.3: the app pages as the boards draw them', () 
 			})
 			parent.walkDecls((d) => {
 				if (d.parent === parent) {
-					found['start ' + d.prop] = d.value + (d.important ? ' !important' : '')
+					found['start ' + d.prop] =
+						d.value + (d.important ? ' !important' : '')
 				}
 			})
 		})
@@ -199,11 +220,17 @@ describe('same-shell-every-page 6.3: the app pages as the boards draw them', () 
 				found[rule.selector.replace(/\s+/g, ' ').trim()] = decls
 			})
 		})
-		expect(found['body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-titled]']).toEqual({
+		expect(
+			found[
+				'body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-titled]'
+			],
+		).toEqual({
 			'justify-content': 'center',
 			width: '40px',
 			'padding-inline-end': '0',
 		})
-		expect(found['body:not(#body-login) #header .thematiq-app-pins__name']).toEqual({ display: 'none' })
+		expect(
+			found['body:not(#body-login) #header .thematiq-app-pins__name'],
+		).toEqual({ display: 'none' })
 	})
 })

@@ -888,11 +888,14 @@ body#body-login footer.guest-box > .thematiq-login-device {
 		background-position: left center !important;
 	}
 
-	body#body-login[data-thematiq-login-aside] #header.header-guest[data-thematiq-login-brand] {
+	body#body-login[data-thematiq-login-aside]
+		#header.header-guest[data-thematiq-login-brand] {
 		justify-content: flex-start;
 		margin-bottom: 36px !important;
 	}
-	body#body-login[data-thematiq-login-aside] #header.header-guest[data-thematiq-login-brand] .logo {
+	body#body-login[data-thematiq-login-aside]
+		#header.header-guest[data-thematiq-login-brand]
+		.logo {
 		margin: 0 !important;
 	}
 	body#body-login[data-thematiq-login-aside] .guest-box.login-box,
@@ -910,11 +913,14 @@ body#body-login footer.guest-box > .thematiq-login-device {
 		-webkit-backdrop-filter: none !important;
 	}
 
-	body#body-login[data-thematiq-login-aside] .guest-box div[class*='login-box__wrapper'] {
+	body#body-login[data-thematiq-login-aside]
+		.guest-box
+		div[class*='login-box__wrapper'] {
 		padding-top: 0 !important;
 	}
 
-	body#body-login[data-thematiq-login-aside] div[class*='login-box__wrapper']::before {
+	body#body-login[data-thematiq-login-aside]
+		div[class*='login-box__wrapper']::before {
 		position: fixed !important;
 		top: 0 !important;
 		inset-inline: 0 !important;
@@ -973,7 +979,9 @@ body#body-login footer.guest-box > .thematiq-login-device {
 		display: none !important;
 	}
 
-	body#body-login[data-thematiq-login-aside] footer.guest-box > .thematiq-login-device {
+	body#body-login[data-thematiq-login-aside]
+		footer.guest-box
+		> .thematiq-login-device {
 		display: inline-flex !important;
 		align-items: center;
 		gap: 8px;
@@ -983,7 +991,9 @@ body#body-login footer.guest-box > .thematiq-login-device {
 		text-decoration: none;
 	}
 
-	body#body-login[data-thematiq-login-aside] footer.guest-box > .thematiq-login-device::before {
+	body#body-login[data-thematiq-login-aside]
+		footer.guest-box
+		> .thematiq-login-device::before {
 		content: '';
 		flex: 0 0 18px;
 		width: 18px;
@@ -1005,7 +1015,11 @@ body#body-login footer.guest-box > .thematiq-login-device {
 		overflow: hidden;
 		background: linear-gradient(
 				160deg,
-				var(--thematiq-login-aside-ground, var(--color-primary-element-light)) 0%,
+				var(
+						--thematiq-login-aside-ground,
+						var(--color-primary-element-light)
+					)
+					0%,
 				var(--color-main-background) 100%
 			)
 			var(--thematiq-login-aside-ground, var(--color-primary-element-light));
@@ -1111,10 +1125,7 @@ body#body-login footer.guest-box > .thematiq-login-device {
 	}
 
 	.thematiq-login-aside__value {
-		font-family: var(
-			--nldesign-component-heading-font-family,
-			var(--font-face)
-		);
+		font-family: var(--nldesign-component-heading-font-family, var(--font-face));
 		font-size: 36px;
 		font-weight: 700;
 		line-height: 1.2;
@@ -1134,10 +1145,7 @@ body#body-login footer.guest-box > .thematiq-login-device {
 		padding: 28px 30px;
 		border-radius: var(
 			--thematiq-login-feature-radius,
-			var(
-				--thematiq-login-aside-radius,
-				var(--border-radius-container, 8px)
-			)
+			var(--thematiq-login-aside-radius, var(--border-radius-container, 8px))
 		);
 		background: var(--color-primary-element);
 		color: var(--color-primary-element-text);
@@ -1152,10 +1160,7 @@ body#body-login footer.guest-box > .thematiq-login-device {
 	}
 
 	.thematiq-login-aside__title {
-		font-family: var(
-			--nldesign-component-heading-font-family,
-			var(--font-face)
-		);
+		font-family: var(--nldesign-component-heading-font-family, var(--font-face));
 		font-size: 32px;
 		font-weight: 700;
 		line-height: 1.2;

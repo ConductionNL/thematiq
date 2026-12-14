@@ -107,7 +107,10 @@ test.describe('admin-settings', () => {
 				)
 				const own = document.getElementById('nldesign-settings')
 				if (!native || !own) return null
-				return Boolean(native.compareDocumentPosition(own) & Node.DOCUMENT_POSITION_FOLLOWING)
+				return Boolean(
+					native.compareDocumentPosition(own)
+					& Node.DOCUMENT_POSITION_FOLLOWING,
+				)
 			})
 			expect(after).toBe(true)
 		},
@@ -316,8 +319,10 @@ test.describe('admin-settings', () => {
 		async () => {
 			const label = page.locator('label[for="nldesign-show-menu-labels"]')
 			await expect(label).toContainText('Show titles in the top bar')
-			await expect(page.locator('#nldesign-show-menu-labels'))
-				.toHaveAttribute('aria-describedby', 'nldesign-show-menu-labels-help')
+			await expect(page.locator('#nldesign-show-menu-labels')).toHaveAttribute(
+				'aria-describedby',
+				'nldesign-show-menu-labels-help',
+			)
 			const checkbox = page.locator('#nldesign-show-menu-labels')
 			await expect(checkbox).toBeAttached()
 		},
@@ -427,9 +432,19 @@ test.describe('admin-settings', () => {
 		'Settings hint text rendered',
 		async () => {
 			const card = page.locator('#thematiq-version-card')
-			await expect(card.getByRole('heading', { name: 'Version information' })).toBeVisible()
-			for (const row of ['Version', 'Configured version', 'Nextcloud', 'First-time setup', 'Support']) {
-				await expect(card.locator('dt', { hasText: new RegExp(`^${row}$`) })).toBeVisible()
+			await expect(
+				card.getByRole('heading', { name: 'Version information' }),
+			).toBeVisible()
+			for (const row of [
+				'Version',
+				'Configured version',
+				'Nextcloud',
+				'First-time setup',
+				'Support',
+			]) {
+				await expect(
+					card.locator('dt', { hasText: new RegExp(`^${row}$`) }),
+				).toBeVisible()
 			}
 		},
 	)

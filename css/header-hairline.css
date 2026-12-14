@@ -92,11 +92,18 @@ body:not(#body-login) #header .thematiq-brand__name {
 	white-space: nowrap;
 }
 
-:root body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-pin] > .thematiq-app-pins__icon {
+:root
+	body:not(#body-login)
+	#header
+	.thematiq-app-pins__pin[data-thematiq-pin]
+	> .thematiq-app-pins__icon {
 	display: none;
 }
 
-:root body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-pin]:not([data-thematiq-titled])::after {
+:root
+	body:not(#body-login)
+	#header
+	.thematiq-app-pins__pin[data-thematiq-pin]:not([data-thematiq-titled])::after {
 	content: attr(data-thematiq-name);
 }
 
@@ -107,11 +114,17 @@ body:not(#body-login) #header .thematiq-brand__name {
 	font-weight: inherit;
 }
 
-:root body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-pin]:hover {
+:root
+	body:not(#body-login)
+	#header
+	.thematiq-app-pins__pin[data-thematiq-pin]:hover {
 	background: var(--color-background-hover);
 }
 
-:root body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-pin][aria-current='page'] {
+:root
+	body:not(#body-login)
+	#header
+	.thematiq-app-pins__pin[data-thematiq-pin][aria-current='page'] {
 	background: var(
 		--nldesign-color-primary-light,
 		var(--color-primary-element-light)
@@ -155,7 +168,10 @@ body:not(#body-login) #header .unified-search-input {
 }
 
 body:not(#body-login) #header .unified-search-menu .header-menu__trigger,
-body:not(#body-login) #header .unified-search-menu button:not(.unified-search-input__field *),
+body:not(#body-login)
+	#header
+	.unified-search-menu
+	button:not(.unified-search-input__field *),
 body:not(#body-login) #header .unified-search__button,
 body:not(#body-login) #header .unified-search-input__field {
 	justify-content: flex-start !important;

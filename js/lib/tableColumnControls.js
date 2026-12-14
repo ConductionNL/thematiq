@@ -106,9 +106,9 @@
 				return node.textContent.trim() !== ''
 			}
 			return (
-				node.nodeType === 1 &&
-				!node.classList.contains('hidden-visually') &&
-				node.textContent.trim() !== ''
+				node.nodeType === 1
+				&& !node.classList.contains('hidden-visually')
+				&& node.textContent.trim() !== ''
 			)
 		})
 		return visible.length === 0
@@ -180,7 +180,9 @@
 				if (filter.values) {
 					return filter.values.indexOf(text) !== -1
 				}
-				return text.toLowerCase().indexOf(filter.contains.toLowerCase()) !== -1
+				return (
+					text.toLowerCase().indexOf(filter.contains.toLowerCase()) !== -1
+				)
 			})
 		}
 
@@ -197,17 +199,18 @@
 			if (state.sort !== null) {
 				var index = state.sort.index
 				var direction = state.sort.direction === 'descending' ? -1 : 1
-				rows
-					.map(function (row, position) {
-						return { row: row, position: position }
-					})
+				rows.map(function (row, position) {
+					return { row: row, position: position }
+				})
 					.sort(function (a, b) {
 						var order = cellText(a.row, index).localeCompare(
 							cellText(b.row, index),
 							undefined,
 							{ numeric: true, sensitivity: 'base' },
 						)
-						return order === 0 ? a.position - b.position : order * direction
+						return order === 0
+							? a.position - b.position
+							: order * direction
 					})
 					.forEach(function (entry) {
 						body.appendChild(entry.row)
@@ -230,7 +233,10 @@
 				} else {
 					column.th.removeAttribute('aria-sort')
 				}
-				column.sort.classList.toggle('thematiq-column-head__sort--sorted', sorted)
+				column.sort.classList.toggle(
+					'thematiq-column-head__sort--sorted',
+					sorted,
+				)
 				column.sort.classList.toggle(
 					'thematiq-column-head__sort--descending',
 					sorted && state.sort.direction === 'descending',
@@ -239,7 +245,10 @@
 					state.filters,
 					column.index,
 				)
-				column.filter.classList.toggle('thematiq-column-head__filter--active', active)
+				column.filter.classList.toggle(
+					'thematiq-column-head__filter--active',
+					active,
+				)
 				column.filter.setAttribute(
 					'aria-label',
 					active
@@ -302,7 +311,10 @@
 				}
 			})
 			values.sort(function (a, b) {
-				return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' })
+				return a.localeCompare(b, undefined, {
+					numeric: true,
+					sensitivity: 'base',
+				})
 			})
 			var read
 			if (values.length <= MAX_OPTIONS) {
@@ -324,9 +336,10 @@
 					var box = document.createElement('input')
 					box.type = 'checkbox'
 					box.value = value
-					box.checked = current !== null && current.values
-						? current.values.indexOf(value) !== -1
-						: false
+					box.checked =
+						current !== null && current.values
+							? current.values.indexOf(value) !== -1
+							: false
 					var text = document.createElement('span')
 					text.textContent = value
 					label.appendChild(box)
@@ -353,7 +366,8 @@
 				var input = document.createElement('input')
 				input.type = 'text'
 				input.className = 'thematiq-column-filter__input'
-				input.value = current !== null && current.contains ? current.contains : ''
+				input.value =
+					current !== null && current.contains ? current.contains : ''
 				field.appendChild(caption)
 				field.appendChild(input)
 				panel.appendChild(field)
@@ -404,7 +418,10 @@
 					event.preventDefault()
 					event.stopPropagation()
 					close(true)
-				} else if (event.key === 'Enter' && event.target.tagName === 'INPUT') {
+				} else if (
+					event.key === 'Enter'
+					&& event.target.tagName === 'INPUT'
+				) {
 					event.preventDefault()
 					commit(read())
 				}
@@ -415,8 +432,8 @@
 			column.filter.setAttribute('aria-expanded', 'true')
 			var outside = function (event) {
 				if (
-					!panel.contains(event.target) &&
-					!column.filter.contains(event.target)
+					!panel.contains(event.target)
+					&& !column.filter.contains(event.target)
 				) {
 					close(false)
 				}
@@ -433,51 +450,63 @@
 			;(first || confirm).focus()
 		}
 
-		Array.prototype.forEach.call(table.tHead.rows[0].cells, function (th, index) {
-			if (skipped(th)) {
-				return
-			}
-			var label = th.textContent.replace(/\s+/g, ' ').trim()
-			var wrap = document.createElement('span')
-			wrap.className = 'thematiq-column-head'
-			var sort = document.createElement('button')
-			sort.type = 'button'
-			sort.className = 'thematiq-column-head__sort'
-			while (th.firstChild) {
-				sort.appendChild(th.firstChild)
-			}
-			sort.appendChild(icon(CHEVRON))
-			var filter = document.createElement('button')
-			filter.type = 'button'
-			filter.className = 'thematiq-column-head__filter'
-			filter.setAttribute('aria-haspopup', 'dialog')
-			filter.setAttribute('aria-expanded', 'false')
-			filter.setAttribute('aria-label', tr('Filter by {column}', { column: label }))
-			filter.title = tr('Filter by {column}', { column: label })
-			filter.appendChild(icon(FUNNEL))
-			wrap.appendChild(sort)
-			wrap.appendChild(filter)
-			th.appendChild(wrap)
-			var column = { th: th, index: index, label: label, sort: sort, filter: filter }
-			sort.addEventListener('click', function () {
-				var direction =
-					state.sort !== null &&
-					state.sort.index === index &&
-					state.sort.direction === 'ascending'
-						? 'descending'
-						: 'ascending'
-				state.sort = { index: index, direction: direction }
-				apply()
-			})
-			filter.addEventListener('click', function () {
-				if (open !== null && open.column === column) {
-					close(true)
+		Array.prototype.forEach.call(
+			table.tHead.rows[0].cells,
+			function (th, index) {
+				if (skipped(th)) {
 					return
 				}
-				openFilter(column)
-			})
-			columns.push(column)
-		})
+				var label = th.textContent.replace(/\s+/g, ' ').trim()
+				var wrap = document.createElement('span')
+				wrap.className = 'thematiq-column-head'
+				var sort = document.createElement('button')
+				sort.type = 'button'
+				sort.className = 'thematiq-column-head__sort'
+				while (th.firstChild) {
+					sort.appendChild(th.firstChild)
+				}
+				sort.appendChild(icon(CHEVRON))
+				var filter = document.createElement('button')
+				filter.type = 'button'
+				filter.className = 'thematiq-column-head__filter'
+				filter.setAttribute('aria-haspopup', 'dialog')
+				filter.setAttribute('aria-expanded', 'false')
+				filter.setAttribute(
+					'aria-label',
+					tr('Filter by {column}', { column: label }),
+				)
+				filter.title = tr('Filter by {column}', { column: label })
+				filter.appendChild(icon(FUNNEL))
+				wrap.appendChild(sort)
+				wrap.appendChild(filter)
+				th.appendChild(wrap)
+				var column = {
+					th: th,
+					index: index,
+					label: label,
+					sort: sort,
+					filter: filter,
+				}
+				sort.addEventListener('click', function () {
+					var direction =
+						state.sort !== null
+						&& state.sort.index === index
+						&& state.sort.direction === 'ascending'
+							? 'descending'
+							: 'ascending'
+					state.sort = { index: index, direction: direction }
+					apply()
+				})
+				filter.addEventListener('click', function () {
+					if (open !== null && open.column === column) {
+						close(true)
+						return
+					}
+					openFilter(column)
+				})
+				columns.push(column)
+			},
+		)
 
 		if (typeof window.MutationObserver === 'function') {
 			observer = new window.MutationObserver(function () {

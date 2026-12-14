@@ -94,9 +94,9 @@ describe('Own token sets panel', () => {
 			document.querySelector('.thematiq-page-header__title').textContent,
 		).toBe('Own sets and gallery')
 		send('thematiq:custom-sets', { sets: SETS })
-		expect(
-			document.querySelector('#thematiq-lead-line').textContent,
-		).toBe('3 own sets, 6 token sets in total')
+		expect(document.querySelector('#thematiq-lead-line').textContent).toBe(
+			'3 own sets, 6 token sets in total',
+		)
 		expect(
 			document.querySelector('.thematiq-own-sets-panel__count').textContent,
 		).toBe('3 own token sets')

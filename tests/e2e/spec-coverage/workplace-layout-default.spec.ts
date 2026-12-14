@@ -32,11 +32,17 @@ async function storedChoice(page: Page): Promise<string> {
 /** POST the choice to the endpoint the admin page uses; returns the parsed answer. */
 async function saveChoice(page: Page, choice: string): Promise<Record<string, any>> {
 	const res = await page.evaluate(async (workplaceLayout) => {
-		const r = await fetch((window as any).OC.generateUrl('/apps/thematiq/settings/layout'), {
-			method: 'POST',
-			headers: { 'Content-Type': 'application/json', requesttoken: (window as any).OC.requestToken },
-			body: JSON.stringify({ workplaceLayout }),
-		})
+		const r = await fetch(
+			(window as any).OC.generateUrl('/apps/thematiq/settings/layout'),
+			{
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
+					requesttoken: (window as any).OC.requestToken,
+				},
+				body: JSON.stringify({ workplaceLayout }),
+			},
+		)
 		return { status: r.status, text: await r.text() }
 	}, choice)
 	expect(res.status, res.text).toBe(200)
@@ -80,7 +86,9 @@ test.describe('the workplace layout choice and the default layout', () => {
 	test.describe.configure({ mode: 'serial' })
 
 	// @e2e workplace-layout::the-choice-is-stored
-	test('the light choice is stored and the answer carries the resolved layout', async ({ browser }) => {
+	test('the light choice is stored and the answer carries the resolved layout', async ({
+		browser,
+	}) => {
 		await withThemeState(browser, { tokenSet: 'zuiddrecht' }, async () => {
 			await withChoice(browser, 'light', async (answer) => {
 				expect(answer.workplaceLayout).toBe('light')
@@ -98,7 +106,9 @@ test.describe('the workplace layout choice and the default layout', () => {
 	})
 
 	// @e2e workplace-layout::the-administrator-switches-it-off
-	test('the default choice switches the light layout off under Zuiddrecht', async ({ browser }) => {
+	test('the default choice switches the light layout off under Zuiddrecht', async ({
+		browser,
+	}) => {
 		await withThemeState(browser, { tokenSet: 'zuiddrecht' }, async () => {
 			await withChoice(browser, 'light', async (light) => {
 				expect(light.resolved.workplaceLayout).toBe('light')
@@ -111,7 +121,9 @@ test.describe('the workplace layout choice and the default layout', () => {
 	})
 
 	// @e2e workplace-layout::the-default-layout-loads-nothing
-	test('the default layout renders a page without the light layout stylesheet', async ({ browser }) => {
+	test('the default layout renders a page without the light layout stylesheet', async ({
+		browser,
+	}) => {
 		await withThemeState(browser, { tokenSet: 'zuiddrecht' }, async () => {
 			const ctx = await adminContext(browser)
 			try {
@@ -120,11 +132,17 @@ test.describe('the workplace layout choice and the default layout', () => {
 				// Control: the light layout does load it on the same page.
 				await withChoice(browser, 'light', async () => {
 					await page.goto(FILES, { waitUntil: 'domcontentloaded' })
-					expect(await loadsLayoutSheet(page), 'the light layout loads its sheet').toBe(true)
+					expect(
+						await loadsLayoutSheet(page),
+						'the light layout loads its sheet',
+					).toBe(true)
 				})
 				await withChoice(browser, 'default', async () => {
 					await page.goto(FILES, { waitUntil: 'domcontentloaded' })
-					expect(await loadsLayoutSheet(page), 'the default layout loads none').toBe(false)
+					expect(
+						await loadsLayoutSheet(page),
+						'the default layout loads none',
+					).toBe(false)
 				})
 			} finally {
 				await ctx.close()
@@ -133,12 +151,20 @@ test.describe('the workplace layout choice and the default layout', () => {
 	})
 
 	// @e2e workplace-layout::the-default-layout-keeps-nextclouds-login-page
-	test('the default layout keeps Nextcloud login page: no login copy state, no script', async ({ browser }) => {
+	test('the default layout keeps Nextcloud login page: no login copy state, no script', async ({
+		browser,
+	}) => {
 		await withThemeState(browser, { tokenSet: 'zuiddrecht' }, async () => {
 			const markers = (page: Page) =>
 				page.evaluate(() => ({
-					state: document.getElementById('initial-state-thematiq-login-copy') !== null,
-					script: [...document.scripts].some((s) => s.src.includes('thematiq') && s.src.includes('login-copy')),
+					state:
+						document.getElementById('initial-state-thematiq-login-copy')
+						!== null,
+					script: [...document.scripts].some(
+						(s) =>
+							s.src.includes('thematiq')
+							&& s.src.includes('login-copy'),
+					),
 				}))
 			// Control: under the light layout Zuiddrecht's login block is emitted.
 			await withChoice(browser, 'light', async () => {
@@ -146,7 +172,10 @@ test.describe('the workplace layout choice and the default layout', () => {
 				try {
 					await openLoginPage(page)
 					const m = await markers(page)
-					expect(m.state || m.script, 'the light layout emits the login copy').toBe(true)
+					expect(
+						m.state || m.script,
+						'the light layout emits the login copy',
+					).toBe(true)
 				} finally {
 					await close()
 				}

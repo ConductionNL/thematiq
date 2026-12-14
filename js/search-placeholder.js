@@ -118,12 +118,17 @@
 		var pages = {}
 		try {
 			text = OCP.InitialState.loadState('thematiq', 'search-placeholder', '')
-			pages = OCP.InitialState.loadState('thematiq', 'search-placeholder-pages', {})
+			pages = OCP.InitialState.loadState(
+				'thematiq',
+				'search-placeholder-pages',
+				{},
+			)
 		} catch (e) {
 			return
 		}
 		text = typeof text === 'string' ? text.trim() : ''
-		pages = pages && typeof pages === 'object' && !Array.isArray(pages) ? pages : {}
+		pages =
+			pages && typeof pages === 'object' && !Array.isArray(pages) ? pages : {}
 
 		var current = function () {
 			return wordsFor(window.location.pathname, text, pages)

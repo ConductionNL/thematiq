@@ -36,7 +36,12 @@ const REPORT = {
 	],
 }
 
-async function load({ fonts = [], library = [], summary = null, hiddenTab = false } = {}) {
+async function load({
+	fonts = [],
+	library = [],
+	summary = null,
+	hiddenTab = false,
+} = {}) {
 	const fill = (text, vars) =>
 		String(text).replace(/{(\w+)}/g, (m, k) =>
 			vars && k in vars ? String(vars[k]) : m,
@@ -162,16 +167,22 @@ describe('Contrast report', () => {
 	it('asks for the report only once its tab is shown', async () => {
 		await load({ hiddenTab: true })
 		const reportReads = () =>
-			global.fetch.mock.calls.filter(([url]) => url.indexOf('compliance-report') !== -1).length
+			global.fetch.mock.calls.filter(
+				([url]) => url.indexOf('compliance-report') !== -1,
+			).length
 		expect(reportReads()).toBe(0)
-		expect(document.querySelectorAll('.thematiq-contrast-card__figures > div')).toHaveLength(0)
+		expect(
+			document.querySelectorAll('.thematiq-contrast-card__figures > div'),
+		).toHaveLength(0)
 
 		document.querySelector('[data-thematiq-tab]').hidden = false
 		for (let i = 0; i < 4; i++) {
 			await new Promise((resolve) => setTimeout(resolve, 0))
 		}
 		expect(reportReads()).toBe(1)
-		expect(document.querySelectorAll('.thematiq-contrast-card__figures > div')).toHaveLength(4)
+		expect(
+			document.querySelectorAll('.thematiq-contrast-card__figures > div'),
+		).toHaveLength(4)
 	})
 
 	it("downloads through the page's own report link", async () => {

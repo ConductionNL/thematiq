@@ -31,15 +31,23 @@ const GRID = '.app-menu__grid[data-thematiq-app-menu]'
 const TOGGLE = `${GRID} [data-thematiq-row="toggle"] > button`
 
 /** Open the apps menu; return how many entries it holds and how many show. */
-async function openMenu(page: Page): Promise<{ total: number, shown: number }> {
+async function openMenu(page: Page): Promise<{ total: number; shown: number }> {
 	await page.goto(PAGE, { waitUntil: 'domcontentloaded' })
 	await page.locator('.app-menu__waffle').click()
 	await expect(page.locator(GRID)).toBeVisible({ timeout: 30_000 })
 	return page.locator(GRID).evaluate((el) => {
-		const entries = Array.from(el.querySelectorAll(':scope > a.app-item, :scope > a[data-thematiq-external]'))
+		const entries = Array.from(
+			el.querySelectorAll(
+				':scope > a.app-item, :scope > a[data-thematiq-external]',
+			),
+		)
 		const shown = entries.filter((a) => {
 			const r = (a as HTMLElement).getBoundingClientRect()
-			return r.width > 0 && r.height > 0 && getComputedStyle(a).visibility !== 'hidden'
+			return (
+				r.width > 0
+				&& r.height > 0
+				&& getComputedStyle(a).visibility !== 'hidden'
+			)
 		})
 		return { total: entries.length, shown: shown.length }
 	})
@@ -49,7 +57,9 @@ test.describe('nine apps or fewer', () => {
 	test.describe.configure({ mode: 'serial' })
 
 	// @e2e workplace-layout::nine-apps-or-fewer
-	test('a person who sees nine apps or fewer gets every app and no "All apps" button', async ({ browser }) => {
+	test('a person who sees nine apps or fewer gets every app and no "All apps" button', async ({
+		browser,
+	}) => {
 		await withThemeState(browser, { tokenSet: 'zuiddrecht' }, async () => {
 			const ctx = await adminContext(browser)
 			try {

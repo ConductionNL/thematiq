@@ -40,13 +40,17 @@ async function look(page: Page): Promise<Look> {
 	await page.setViewportSize({ width: 1440, height: 900 })
 	await page.goto(FILES, { waitUntil: 'load' })
 	await expect(page.locator('#header').first()).toBeVisible({ timeout: 30_000 })
-	await expect(page.locator('#header .thematiq-brand__name').first()).toBeVisible({ timeout: 30_000 })
+	await expect(page.locator('#header .thematiq-brand__name').first()).toBeVisible({
+		timeout: 30_000,
+	})
 	let ring = ''
 	for (let i = 0; i < 20 && ring === ''; i++) {
 		await page.keyboard.press('Tab')
 		ring = await page.evaluate(() => {
 			const el = document.activeElement
-			return el !== null && el !== document.body && el.matches(':focus-visible')
+			return el !== null
+				&& el !== document.body
+				&& el.matches(':focus-visible')
 				? getComputedStyle(el).boxShadow
 				: ''
 		})
@@ -62,13 +66,28 @@ async function look(page: Page): Promise<Look> {
 		}
 		const body = getComputedStyle(document.body)
 		return {
-			band: after.content === 'none' ? 'none' : `${after.backgroundImage} ${after.height}`,
+			band:
+				after.content === 'none'
+					? 'none'
+					: `${after.backgroundImage} ${after.height}`,
 			barPadTop: getComputedStyle(header).paddingTop,
-			name: style('#header .thematiq-brand__name', ['fontSize', 'fontWeight', 'color']),
-			caption: style('#header .thematiq-brand__caption', ['fontSize', 'color']),
-			bell: style('#header #notifications .header-menu__trigger', ['borderTopLeftRadius', 'color']),
+			name: style('#header .thematiq-brand__name', [
+				'fontSize',
+				'fontWeight',
+				'color',
+			]),
+			caption: style('#header .thematiq-brand__caption', [
+				'fontSize',
+				'color',
+			]),
+			bell: style('#header #notifications .header-menu__trigger', [
+				'borderTopLeftRadius',
+				'color',
+			]),
 			roles: ['ground', 'card', 'muted', 'subtle', 'link', 'ink', 'band']
-				.map((r) => body.getPropertyValue(`--frankendesk-workplace-${r}`).trim())
+				.map((r) =>
+					body.getPropertyValue(`--frankendesk-workplace-${r}`).trim(),
+				)
 				.join('|'),
 		}
 	})
@@ -76,7 +95,10 @@ async function look(page: Page): Promise<Look> {
 }
 
 /** frankendesk's own look, measured once per test. */
-async function frankendesk(page: Page, browser: Parameters<typeof withThemeState>[0]): Promise<Look> {
+async function frankendesk(
+	page: Page,
+	browser: Parameters<typeof withThemeState>[0],
+): Promise<Look> {
 	let own: Look | null = null
 	await withThemeState(browser, { tokenSet: 'frankendesk' }, async () => {
 		own = await look(page)
@@ -87,7 +109,10 @@ async function frankendesk(page: Page, browser: Parameters<typeof withThemeState
 }
 
 /** Each other set's look, with the frankendesk sheet not loaded. */
-async function others(page: Page, browser: Parameters<typeof withThemeState>[0]): Promise<Array<[string, Look]>> {
+async function others(
+	page: Page,
+	browser: Parameters<typeof withThemeState>[0],
+): Promise<Array<[string, Look]>> {
 	const out: Array<[string, Look]> = []
 	for (const set of OTHER_SETS) {
 		await withThemeState(browser, { tokenSet: set }, async () => {
@@ -103,10 +128,16 @@ test.describe('other sets keep their own look', () => {
 	test.describe.configure({ mode: 'serial' })
 
 	// @e2e frankendesk-token-set::other-sets-are-unchanged
-	test('no other set wears the tricolore band, the band padding, the workplace roles or the two-step ring', async ({ page, browser }) => {
+	test('no other set wears the tricolore band, the band padding, the workplace roles or the two-step ring', async ({
+		page,
+		browser,
+	}) => {
 		const f = await frankendesk(page, browser)
 		expect(f.band).toContain('rgb(0, 0, 145)')
-		expect(f.roles.split('|').every((v) => v !== ''), 'frankendesk declares its workplace roles').toBe(true)
+		expect(
+			f.roles.split('|').every((v) => v !== ''),
+			'frankendesk declares its workplace roles',
+		).toBe(true)
 		expect(f.ring.split(/,(?![^(]*\))/)).toHaveLength(2)
 		for (const [set, l] of await others(page, browser)) {
 			expect(l.band, set).not.toBe(f.band)
@@ -118,7 +149,10 @@ test.describe('other sets keep their own look', () => {
 	})
 
 	// @e2e frankendesk-token-set::other-sets-keep-their-header
-	test("no other set gets frankendesk's app name, organisation line or bell", async ({ page, browser }) => {
+	test("no other set gets frankendesk's app name, organisation line or bell", async ({
+		page,
+		browser,
+	}) => {
 		const f = await frankendesk(page, browser)
 		expect(f.name).toMatch(/^17px \/ 700 \//)
 		expect(f.caption).toMatch(/^12px \//)
@@ -132,7 +166,10 @@ test.describe('other sets keep their own look', () => {
 	})
 
 	// @e2e frankendesk-token-set::other-sets-keep-their-look
-	test("no other set gets frankendesk's muted grey, focus ring or colours", async ({ page, browser }) => {
+	test("no other set gets frankendesk's muted grey, focus ring or colours", async ({
+		page,
+		browser,
+	}) => {
 		const f = await frankendesk(page, browser)
 		for (const [set, l] of await others(page, browser)) {
 			expect(l.ring, set).not.toBe(f.ring)

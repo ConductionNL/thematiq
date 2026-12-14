@@ -77,7 +77,9 @@ function page() {
 
 function menu(settings = {}, extra = {}) {
 	return {
-		groups: [{ title: 'Werk', apps: [{ id: 'dossiq', description: 'Zaken en Woo' }] }],
+		groups: [
+			{ title: 'Werk', apps: [{ id: 'dossiq', description: 'Zaken en Woo' }] },
+		],
 		labels: LABELS,
 		order: [],
 		pins: [],
@@ -85,7 +87,15 @@ function menu(settings = {}, extra = {}) {
 		external: {
 			title: 'Externe apps',
 			note: 'opent in een nieuw tabblad',
-			apps: [{ key: 'external-code', label: 'Forgejo', line: 'Code', url: 'https://code.example.org', icon: 'M0 0' }],
+			apps: [
+				{
+					key: 'external-code',
+					label: 'Forgejo',
+					line: 'Code',
+					url: 'https://code.example.org',
+					icon: 'M0 0',
+				},
+			],
 		},
 		...extra,
 	}
@@ -96,7 +106,12 @@ function tip() {
 }
 
 function key(target, name, options = {}) {
-	const event = new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true, ...options })
+	const event = new KeyboardEvent('keydown', {
+		key: name,
+		bubbles: true,
+		cancelable: true,
+		...options,
+	})
 	target.dispatchEvent(event)
 	return event
 }
@@ -133,7 +148,9 @@ describe('the apps menu without titles', () => {
 		const dossiq = grid.querySelector('a[href*="/apps/dossiq/"]')
 		expect(dossiq.hasAttribute('aria-label')).toBe(false)
 		expect(dossiq.hasAttribute('data-thematiq-tip')).toBe(false)
-		expect(dossiq.querySelector('.thematiq-app-menu__description').textContent).toBe('Zaken en Woo')
+		expect(
+			dossiq.querySelector('.thematiq-app-menu__description').textContent,
+		).toBe('Zaken en Woo')
 	})
 
 	it('draws every app entry as its icon with the name as accessible name, and no payoff', async () => {
@@ -156,8 +173,12 @@ describe('the apps menu without titles', () => {
 		installState(menu({ titles: false }))
 		await loadScript()
 
-		const forgejo = grid.querySelector('a[data-thematiq-external="external-code"]')
-		expect(forgejo.getAttribute('aria-label')).toBe('Forgejo (opent in een nieuw tabblad)')
+		const forgejo = grid.querySelector(
+			'a[data-thematiq-external="external-code"]',
+		)
+		expect(forgejo.getAttribute('aria-label')).toBe(
+			'Forgejo (opent in een nieuw tabblad)',
+		)
 		expect(forgejo.getAttribute('data-thematiq-name')).toBe('Forgejo')
 		expect(forgejo.querySelector('.thematiq-app-menu__description')).toBeNull()
 	})
@@ -211,11 +232,18 @@ describe('the apps menu without titles', () => {
 		expect(tip().textContent).toBe('deck')
 
 		// The pointer moves onto the tooltip: it stays (WCAG 1.4.13 hoverable).
-		deck.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, relatedTarget: tip() }))
+		deck.dispatchEvent(
+			new MouseEvent('mouseout', { bubbles: true, relatedTarget: tip() }),
+		)
 		vi.advanceTimersByTime(500)
 		expect(tip().hidden).toBe(false)
 
-		tip().dispatchEvent(new MouseEvent('mouseout', { bubbles: true, relatedTarget: document.body }))
+		tip().dispatchEvent(
+			new MouseEvent('mouseout', {
+				bubbles: true,
+				relatedTarget: document.body,
+			}),
+		)
 		vi.advanceTimersByTime(500)
 		expect(tip().hidden).toBe(true)
 	})

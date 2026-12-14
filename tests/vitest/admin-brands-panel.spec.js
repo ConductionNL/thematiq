@@ -70,8 +70,7 @@ describe('Brand per app panel', () => {
 		delete document.documentElement.dataset.thematiqOpenPanel
 	})
 
-	const intro = () =>
-		document.querySelector('#thematiq-lead-line').textContent
+	const intro = () => document.querySelector('#thematiq-lead-line').textContent
 
 	it('counts the brands, then the apps that follow the house style once the list is drawn', async () => {
 		expect(

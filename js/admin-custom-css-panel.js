@@ -101,9 +101,7 @@
 		) {
 			return
 		}
-		var intro = document.querySelector(
-			'#thematiq-lead-line',
-		)
+		var intro = document.querySelector('#thematiq-lead-line')
 		if (intro !== null) {
 			intro.textContent = summary()
 		}

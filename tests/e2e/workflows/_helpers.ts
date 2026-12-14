@@ -177,13 +177,19 @@ export async function getOverrides(
 	token: string,
 	tokenSet?: string,
 ): Promise<Record<string, string>> {
-	return await page.evaluate(async ({ t, q }) => {
-		const r = await fetch(OC.generateUrl('/apps/thematiq/settings/overrides') + q, {
-			headers: { requesttoken: t },
-		})
-		const j = await r.json()
-		return j.overrides || {}
-	}, { t: token, q: overridesQuery(tokenSet) })
+	return await page.evaluate(
+		async ({ t, q }) => {
+			const r = await fetch(
+				OC.generateUrl('/apps/thematiq/settings/overrides') + q,
+				{
+					headers: { requesttoken: t },
+				},
+			)
+			const j = await r.json()
+			return j.overrides || {}
+		},
+		{ t: token, q: overridesQuery(tokenSet) },
+	)
 }
 
 /**
@@ -208,7 +214,9 @@ export async function setOverrides(
 					method: 'POST',
 					headers: { 'Content-Type': 'application/json', requesttoken: t },
 					body: JSON.stringify(
-						ts === null ? { overrides: ov } : { overrides: ov, tokenSet: ts },
+						ts === null
+							? { overrides: ov }
+							: { overrides: ov, tokenSet: ts },
 					),
 				},
 			)
