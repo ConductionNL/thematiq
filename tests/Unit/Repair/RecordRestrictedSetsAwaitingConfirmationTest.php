@@ -17,6 +17,8 @@ namespace OCA\Thematiq\Tests\Unit\Repair;
 use DateTime;
 use OCA\Thematiq\Repair\RecordRestrictedSetsAwaitingConfirmation;
 use OCA\Thematiq\Service\ActiveTokenSetService;
+use OCA\Thematiq\Service\CompiledJsonFile;
+use OCA\Thematiq\Service\DecodedJsonFile;
 use OCA\Thematiq\Service\RestrictedSetGate;
 use OCA\Thematiq\Service\RuntimeFile\SetFileReader;
 use OCA\Thematiq\Service\ScheduledSwitchStore;
@@ -51,6 +53,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(SetFileReader::class)]
 #[UsesClass(TokenSetFontAuditService::class)]
 #[UsesClass(\OCA\Thematiq\Service\RuntimeFile\AppFilePath::class)]
+#[UsesClass(CompiledJsonFile::class)]
+#[UsesClass(DecodedJsonFile::class)]
 class RecordRestrictedSetsAwaitingConfirmationTest extends TestCase {
 
 	use RestrictedSetFixture;

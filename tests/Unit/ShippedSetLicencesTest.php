@@ -13,9 +13,11 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Tests\Unit;
 
+use OCA\Thematiq\Service\DecodedJsonFile;
 use OCA\Thematiq\Service\RestrictedSetGate;
 use OCP\IConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -23,6 +25,7 @@ use PHPUnit\Framework\TestCase;
  * licence and ships the text; the audit table in the docs lists each one.
  */
 #[CoversClass(RestrictedSetGate::class)]
+#[UsesClass(DecodedJsonFile::class)]
 class ShippedSetLicencesTest extends TestCase {
 
 	/**

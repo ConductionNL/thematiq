@@ -17,6 +17,8 @@ namespace OCA\Thematiq\Tests\Unit\Repair;
 use DateTime;
 use OCA\Thematiq\Repair\RecordRestrictedSetsAwaitingConfirmation;
 use OCA\Thematiq\Service\ActiveTokenSetService;
+use OCA\Thematiq\Service\CompiledJsonFile;
+use OCA\Thematiq\Service\DecodedJsonFile;
 use OCA\Thematiq\Service\RestrictedSetGate;
 use OCA\Thematiq\Service\RuntimeFile\SetFileReader;
 use OCA\Thematiq\Service\ScheduledSwitchStore;
@@ -53,6 +55,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Thematiq\Service\TokenSetAudits::class)]
 #[UsesClass(\OCA\Thematiq\Service\TokenSetFiles::class)]
 #[UsesClass(\OCA\Thematiq\Service\TokenSetRuntime::class)]
+#[UsesClass(CompiledJsonFile::class)]
+#[UsesClass(DecodedJsonFile::class)]
 class RijkshuisstijlReplacementKeepsAppliedInstancesTest extends TestCase {
 
 	use RestrictedSetFixture;

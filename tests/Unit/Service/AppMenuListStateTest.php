@@ -25,6 +25,7 @@ use PHPUnit\Framework\TestCase;
  * Pins which configured external apps the menu lists, and how an uploaded icon is addressed.
  *
  * @covers \OCA\Thematiq\Service\AppMenuListState
+ * @uses   \OCA\Thematiq\Service\AppMenuExternalApp
  */
 final class AppMenuListStateTest extends TestCase {
 

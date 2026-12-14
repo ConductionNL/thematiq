@@ -15,12 +15,14 @@ namespace OCA\Thematiq\Tests\Unit\Service\RuntimeFile;
 
 use OCA\Thematiq\Service\RuntimeFile\DirectoryRuntimeFileStore;
 use OCA\Thematiq\Service\RuntimeFile\RuntimeFileLocator;
+use OCA\Thematiq\Service\RuntimeFile\RuntimeFileNames;
 use OCA\Thematiq\Service\RuntimeFile\RuntimeFileStore;
 use OCA\Thematiq\Service\RuntimeFile\SetFileReader;
 use OCP\App\IAppManager;
 use OCP\ITempManager;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -30,6 +32,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(DirectoryRuntimeFileStore::class)]
 #[CoversClass(RuntimeFileLocator::class)]
 #[CoversClass(SetFileReader::class)]
+#[UsesClass(RuntimeFileNames::class)]
 class RefusedGlobTest extends TestCase {
 
 	/**

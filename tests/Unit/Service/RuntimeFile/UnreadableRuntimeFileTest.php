@@ -13,13 +13,17 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Tests\Unit\Service\RuntimeFile;
 
+use OCA\Thematiq\Service\DecodedJsonFile;
+use OCA\Thematiq\Service\RuntimeFile\AppFilePath;
 use OCA\Thematiq\Service\RuntimeFile\LocalFile;
 use OCA\Thematiq\Service\RuntimeFile\RuntimeFileLocator;
+use OCA\Thematiq\Service\RuntimeFile\RuntimeFileNames;
 use OCA\Thematiq\Service\RuntimeFile\RuntimeFileStore;
 use OCP\App\IAppManager;
 use OCP\ITempManager;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -29,6 +33,9 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(LocalFile::class)]
 #[CoversClass(RuntimeFileLocator::class)]
+#[UsesClass(DecodedJsonFile::class)]
+#[UsesClass(AppFilePath::class)]
+#[UsesClass(RuntimeFileNames::class)]
 class UnreadableRuntimeFileTest extends TestCase {
 
 	/**
