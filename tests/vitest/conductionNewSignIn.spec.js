@@ -1,0 +1,72 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * The Conduction 2026 set draws the workplace sign-in as the design-system
+ * board conduction/SignIn does (PR #1509): a 7/12 cobalt brand panel with
+ * the hex mesh and a 5/12 white form, light whatever the user's theme.
+ */
+
+import fs from 'node:fs'
+import path from 'node:path'
+import postcss from 'postcss'
+import { describe, expect, it } from 'vitest'
+
+const read = (f) => fs.readFileSync(path.resolve(__dirname, '../../', f), 'utf8')
+const root = postcss.parse(read('css/token-overrides/conduction-new.css'))
+
+const declsFor = (test, media = null) => {
+	const out = {}
+	root.walkRules((rule) => {
+		const m = rule.parent.type === 'atrule' ? rule.parent.params : null
+		if (m !== media || !test(rule.selector)) {
+			return
+		}
+		rule.walkDecls((d) => {
+			out[d.prop] = d.value
+		})
+	})
+	return out
+}
+
+describe('conduction-new sign-in', () => {
+	it('stays light', () => {
+		expect(declsFor((s) => s === ':root body#body-login')['color-scheme']).toBe('light')
+	})
+
+	it('splits 7/12 and 5/12', () => {
+		expect(declsFor((s) => s === ':root body#body-login')['--thematiq-login-split']).toBe('58.3333%')
+		expect(declsFor((s) => s === ':root body#body-login .wrapper')['padding-inline-start']).toBe('var(--thematiq-login-split)')
+	})
+
+	it('paints the panel cobalt with the mesh and no gradient', () => {
+		const d = declsFor((s) => s === ':root body#body-login::before')
+		expect(d['background-color']).toBe('var(--c-blue-cobalt)')
+		expect(d['background-image']).toBe("url('../../img/login-mesh.svg')")
+		expect(JSON.stringify(d)).not.toMatch(/gradient|rgba/)
+	})
+
+	it('ships the mesh with cobalt-600 outlines and the white wordmark', () => {
+		expect(read('img/login-mesh.svg')).toContain('#1b3a75')
+		expect(read('img/logos/conduction-new-dark.svg')).toContain('#FFFFFF')
+		expect(declsFor((s) => s === ':root body#body-login')['--nldesign-logo-url']).toContain('conduction-new-dark.svg')
+	})
+
+	it('draws 48px fields and button with radius 6', () => {
+		expect(declsFor((s) => s.endsWith('.input-field__input'))['min-height']).toBe('48px')
+		const b = declsFor((s) => s.endsWith("button[type='submit']"))
+		expect(b['min-height']).toBe('48px')
+		expect(b['border-radius']).toBe('6px')
+	})
+
+	it('draws the error banner with a straight 3px red-700 rail', () => {
+		const d = declsFor((s) => s.endsWith('.login-form .warning'))
+		expect(d['border-inline-start']).toBe('3px solid var(--c-red-700)')
+		expect(d['background']).toBe('var(--c-red-50)')
+	})
+
+	it('goes to one column under 720px', () => {
+		const d = declsFor((s) => s === ':root body#body-login .wrapper', '(max-width: 719px)')
+		expect(d['padding-inline-start']).toBe('0')
+	})
+})
