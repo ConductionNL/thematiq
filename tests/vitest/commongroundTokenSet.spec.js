@@ -329,7 +329,9 @@ describe('commonground: the manifest entry', () => {
 			holder: 'Vereniging van Nederlandse Gemeenten',
 			restricted: true,
 		})
-		expect(fs.existsSync(path.join(ROOT, 'css/tokens/commonground.LICENSE.md'))).toBe(true)
+		expect(
+			fs.existsSync(path.join(ROOT, 'css/tokens/commonground.LICENSE.md')),
+		).toBe(true)
 		expect(ENTRY.theming.primary_color.toLowerCase()).toBe(
 			LIGHT['--nldesign-color-primary'].toLowerCase(),
 		)
@@ -368,7 +370,7 @@ describe('commonground: the manifest entry', () => {
 		expect(read('img/logos/commonground-on-light.svg')).not.toContain('#FFFFFF')
 	})
 
-	it('carries the seam along the top of the bar, a 264px navigation and the rail entry, and keeps Nextcloud\'s own bar', () => {
+	it("carries the seam along the top of the bar, a 264px navigation and the rail entry, and keeps Nextcloud's own bar", () => {
 		expect(ENTRY.layout).toEqual({
 			brand_stripe: true,
 			brand_stripe_edge: 'top',
@@ -405,9 +407,14 @@ describe('commonground: the palette', () => {
 	it('keeps yellow and cyan as fills: the accent is the yellow with navy on it, and neither paints anything interactive', () => {
 		expect(LIGHT['--nldesign-color-accent']).toBe('#F6AD00')
 		expect(LIGHT['--nldesign-color-accent-text']).toBe('#143462')
-		expect(ratio(LIGHT['--nldesign-color-accent-text'], LIGHT['--nldesign-color-accent'])).toBeGreaterThan(6.4)
-		for (const token of Object.keys(LIGHT).filter(
-			(name) => /button|link|primary|focus/.test(name),
+		expect(
+			ratio(
+				LIGHT['--nldesign-color-accent-text'],
+				LIGHT['--nldesign-color-accent'],
+			),
+		).toBeGreaterThan(6.4)
+		for (const token of Object.keys(LIGHT).filter((name) =>
+			/button|link|primary|focus/.test(name),
 		)) {
 			for (const fill of FILLS) {
 				expect(LIGHT[token].toUpperCase(), token).not.toContain(fill)
@@ -415,7 +422,8 @@ describe('commonground: the palette', () => {
 		}
 		// Nor is either one ever a text colour.
 		for (const token of Object.keys(LIGHT).filter(
-			(name) => /-(text|color)$/.test(name) && !/stripe|border|accent$/.test(name),
+			(name) =>
+				/-(text|color)$/.test(name) && !/stripe|border|accent$/.test(name),
 		)) {
 			for (const fill of FILLS) {
 				expect(LIGHT[token].toUpperCase(), token).not.toBe(fill)
@@ -424,11 +432,15 @@ describe('commonground: the palette', () => {
 	})
 
 	it('marks the selected entry with the navy and counts in a navy badge with white', () => {
-		expect(LIGHT['--nldesign-component-navigation-active-background-color']).toBe('#143462')
+		expect(
+			LIGHT['--nldesign-component-navigation-active-background-color'],
+		).toBe('#143462')
 		expect(LIGHT['--nldesign-component-navigation-active-color']).toBe('#143462')
 		expect(LIGHT['--thematiq-navigation-rail-width']).toBe('4px')
 		expect(LIGHT['--thematiq-navigation-rail-weight']).toBe('700')
-		expect(LIGHT['--nldesign-component-navigation-badge-background-color']).toBe('#143462')
+		expect(LIGHT['--nldesign-component-navigation-badge-background-color']).toBe(
+			'#143462',
+		)
 		expect(LIGHT['--nldesign-component-navigation-badge-color']).toBe('#ffffff')
 	})
 
@@ -536,7 +548,9 @@ describe('commonground: the dark scheme', () => {
 				if (!inMedia && !/data-theme/.test(rule.selector)) {
 					rule.walkDecls((d) => {
 						if (/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i.test(d.value)) {
-							literals.push(rule.selector + ' ' + d.prop + ': ' + d.value)
+							literals.push(
+								rule.selector + ' ' + d.prop + ': ' + d.value,
+							)
 						}
 					})
 				}
@@ -549,9 +563,15 @@ describe('commonground: the dark scheme', () => {
 		postcss
 			.parse(read('css/token-overrides/commonground.css'))
 			.walkRules((rule) => {
-				if (rule.nodes.some((node) => node.prop === '--nldesign-color-header-background')) {
+				if (
+					rule.nodes.some(
+						(node) => node.prop === '--nldesign-color-header-background',
+					)
+				) {
 					selectors.push(
-						...rule.selectors.map((sel) => sel.replace(/\s+/g, ' ').trim()),
+						...rule.selectors.map((sel) =>
+							sel.replace(/\s+/g, ' ').trim(),
+						),
 					)
 				}
 			})
@@ -600,7 +620,9 @@ describe('commonground: the logo on the login card', () => {
 	const [light, dark] = loginLogoRules('css/token-overrides/commonground.css')
 
 	it('follows the NL Design rule it overrides, selector for selector', () => {
-		expect(base.decls['background-image']).toBe('var(--nldesign-logo-url, none) !important')
+		expect(base.decls['background-image']).toBe(
+			'var(--nldesign-logo-url, none) !important',
+		)
 		expect(light.selectors).toEqual(base.selectors)
 		expect(dark.selectors).toEqual(base.selectors)
 	})
@@ -611,11 +633,13 @@ describe('commonground: the logo on the login card', () => {
 			top: '22px !important',
 			width: '140px !important',
 			height: '56px !important',
-			'background-image': "url('../../img/logos/commonground-on-light.svg') !important",
+			'background-image':
+				"url('../../img/logos/commonground-on-light.svg') !important",
 		})
 		expect(dark.media).toMatch(/prefers-color-scheme:\s*dark/)
 		expect(dark.decls).toEqual({
-			'background-image': "url('../../img/logos/commonground-dark.svg') !important",
+			'background-image':
+				"url('../../img/logos/commonground-dark.svg') !important",
 		})
 		// The artwork is 1760 by 710: at 56px high it is 138.8px wide.
 		const [, width, height] = /viewBox="0 0 (\d+) (\d+)"/
@@ -646,9 +670,17 @@ describe('commonground: the font', () => {
 				weight: /font-weight:\s*(\d+)/.exec(face)[1],
 				file: /url\('([^']+)'\)/.exec(face)[1],
 			}))
-			expect(served.map((f) => f.weight).sort()).toEqual(['400', '600', '700', '800'])
+			expect(served.map((f) => f.weight).sort()).toEqual([
+				'400',
+				'600',
+				'700',
+				'800',
+			])
 			for (const { file } of served) {
-				expect(fs.existsSync(path.join(ROOT, path.dirname(sheet), file)), file).toBe(true)
+				expect(
+					fs.existsSync(path.join(ROOT, path.dirname(sheet), file)),
+					file,
+				).toBe(true)
 			}
 			expect(read(sheet)).toMatch(/Nunito Sans — OFL-1\.1/)
 		},

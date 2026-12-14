@@ -102,7 +102,11 @@
 	 * @spec openspec/specs/workplace-header-brand/spec.md#requirement-every-app-gets-the-brand-block-in-the-workplace-bar-req-tqwh-001
 	 */
 	function routeOf(href) {
-		return String(href).split('?')[0].split('#')[0].replace(/^.*?\/index\.php(?=\/)/, '').replace(/\/+$/, '')
+		return String(href)
+			.split('?')[0]
+			.split('#')[0]
+			.replace(/^.*?\/index\.php(?=\/)/, '')
+			.replace(/\/+$/, '')
 	}
 
 	/**
@@ -117,7 +121,11 @@
 	 * @spec openspec/specs/workplace-header-brand/spec.md#requirement-every-app-gets-the-brand-block-in-the-workplace-bar-req-tqwh-001
 	 */
 	function routeEntry(entries, pathname) {
-		if (entries === null || typeof entries !== 'object' || typeof pathname !== 'string') {
+		if (
+			entries === null
+			|| typeof entries !== 'object'
+			|| typeof pathname !== 'string'
+		) {
 			return null
 		}
 		var page = routeOf(pathname)
@@ -127,18 +135,31 @@
 		var sibling = null
 		Object.keys(entries).forEach(function (key) {
 			var entry = entries[key]
-			if (!entry || typeof entry.name !== 'string' || entry.name.trim() === '' || typeof entry.href !== 'string' || entry.href === '') {
+			if (
+				!entry
+				|| typeof entry.name !== 'string'
+				|| entry.name.trim() === ''
+				|| typeof entry.href !== 'string'
+				|| entry.href === ''
+			) {
 				return
 			}
 			var route = routeOf(entry.href)
 			if (route === '') {
 				return
 			}
-			if ((page === route || page.indexOf(route + '/') === 0) && route.length > bestLength) {
+			if (
+				(page === route || page.indexOf(route + '/') === 0)
+				&& route.length > bestLength
+			) {
 				best = entry
 				bestLength = route.length
 			}
-			if (sibling === null && section.split('/').length === 3 && route.split('/').slice(0, 3).join('/') === section) {
+			if (
+				sibling === null
+				&& section.split('/').length === 3
+				&& route.split('/').slice(0, 3).join('/') === section
+			) {
 				sibling = entry
 			}
 		})
@@ -176,7 +197,8 @@
 			return null
 		}
 		if (brand.href === '') {
-			brand.href = (window.OC && typeof OC.webroot === 'string' ? OC.webroot : '') + '/'
+			brand.href =
+				(window.OC && typeof OC.webroot === 'string' ? OC.webroot : '') + '/'
 		}
 		return brand
 	}
@@ -210,10 +232,16 @@
 		var menu = readState('thematiq', 'app-menu', null)
 		var groups = menu && Array.isArray(menu.groups) ? menu.groups : []
 		for (var i = 0; i < groups.length; i++) {
-			var apps = groups[i] && Array.isArray(groups[i].apps) ? groups[i].apps : []
+			var apps =
+				groups[i] && Array.isArray(groups[i].apps) ? groups[i].apps : []
 			for (var j = 0; j < apps.length; j++) {
 				var app = apps[j]
-				if (app && app.id === appId && typeof app.title === 'string' && app.title.trim() !== '') {
+				if (
+					app
+					&& app.id === appId
+					&& typeof app.title === 'string'
+					&& app.title.trim() !== ''
+				) {
 					return app.title.trim()
 				}
 			}
@@ -232,7 +260,9 @@
 	 * @spec openspec/changes/header-brand-name-sources/specs/workplace-header-brand/spec.md
 	 */
 	function nameSource(style) {
-		return style.getPropertyValue('--thematiq-brand-name').trim() === 'menu' ? 'menu' : 'navigation'
+		return style.getPropertyValue('--thematiq-brand-name').trim() === 'menu'
+			? 'menu'
+			: 'navigation'
 	}
 
 	/**
@@ -251,7 +281,8 @@
 		if (text === null) {
 			return
 		}
-		var wanted = (fromMenu ? pageName() || menuTitle(brand.appId) : '') || brand.name
+		var wanted =
+			(fromMenu ? pageName() || menuTitle(brand.appId) : '') || brand.name
 		var name = text.querySelector('.thematiq-brand__name')
 		if (wanted === '') {
 			if (name !== null) {
@@ -340,7 +371,9 @@
 	 * @spec openspec/specs/workplace-header-brand/spec.md
 	 */
 	function captionSource(style) {
-		return style.getPropertyValue('--thematiq-brand-caption').trim() === 'slogan' ? 'slogan' : 'name'
+		return style.getPropertyValue('--thematiq-brand-caption').trim() === 'slogan'
+			? 'slogan'
+			: 'name'
 	}
 
 	/**
@@ -470,7 +503,10 @@
 				if (host.parentNode !== null) {
 					applyName(host, brand, fromMenu)
 				}
-			}).observe(document.documentElement, { attributes: true, attributeFilter: [PAGE_NAME_ATTR] })
+			}).observe(document.documentElement, {
+				attributes: true,
+				attributeFilter: [PAGE_NAME_ATTR],
+			})
 		}
 	}
 })()

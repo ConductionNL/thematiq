@@ -180,9 +180,7 @@ describe('token set panel', () => {
 			),
 		].map((el) => el.textContent)
 		expect(crumbs.slice(-2)).toEqual(['Token sets', 'Gemeente Zuiddrecht'])
-		const intro = document.querySelector(
-			'#thematiq-lead-line',
-		).textContent
+		const intro = document.querySelector('#thematiq-lead-line').textContent
 		expect(intro).toContain('Active')
 		expect(intro).toContain('Light and dark')
 		expect(intro).toContain('NL Design System, 18 tokens, Fira Sans')
@@ -589,9 +587,7 @@ describe('token set panel helpers', () => {
 			'--nldesign-color-badge-background': '#f5f6f8',
 			'--nldesign-color-badge-text': '#ffffff',
 		}
-		const rows = helpers
-			.classify(tokens)
-			.colours.flatMap((group) => group.rows)
+		const rows = helpers.classify(tokens).colours.flatMap((group) => group.rows)
 		const of = (name) => rows.find((entry) => entry.name === name)
 		expect(of('--nldesign-color-footer-text').pass).toBe(true)
 		expect(of('--nldesign-color-footer-text').verdict).toBe(
@@ -612,9 +608,7 @@ describe('token set panel helpers', () => {
 			'--nldesign-color-accent-light': '#FDEEDC',
 			'--nldesign-color-accent-text': '#9A4D00',
 		}
-		const rows = helpers
-			.classify(tokens)
-			.colours.flatMap((group) => group.rows)
+		const rows = helpers.classify(tokens).colours.flatMap((group) => group.rows)
 		const of = (name) => rows.find((entry) => entry.name === name)
 		expect(of('--nldesign-color-accent').kind).toBe('ink')
 		expect(of('--nldesign-color-accent').verdict).toBe('Ink on it, 7.0 : 1')
@@ -632,9 +626,7 @@ describe('token set panel helpers', () => {
 			'--nldesign-color-accent-light': '#FCEDEC',
 			'--nldesign-color-accent-text': '#A30000',
 		}
-		const rows = helpers
-			.classify(tokens)
-			.colours.flatMap((group) => group.rows)
+		const rows = helpers.classify(tokens).colours.flatMap((group) => group.rows)
 		const accent = rows.find((entry) => entry.name === '--nldesign-color-accent')
 		expect(accent.kind).toBe('text')
 		expect(accent.verdict).toBe('5.9 : 1')

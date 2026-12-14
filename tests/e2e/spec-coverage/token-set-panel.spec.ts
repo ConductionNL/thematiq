@@ -28,9 +28,9 @@ test.describe('the token set panel', () => {
 		await expect(
 			page.locator('#thematiq-page-header .thematiq-page-header__title'),
 		).toHaveText('Gemeente Zuiddrecht')
-		await expect(
-			page.locator('#thematiq-lead-line'),
-		).toContainText('NL Design System')
+		await expect(page.locator('#thematiq-lead-line')).toContainText(
+			'NL Design System',
+		)
 		await expect(page.locator('#thematiq-token-sets')).toBeHidden()
 
 		const primary = panel

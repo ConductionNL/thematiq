@@ -18,11 +18,23 @@
  *
  * @spec openspec/specs/workplace-layout/spec.md
  */
-import { test, expect, request, type APIRequestContext, type Browser } from '@playwright/test'
+import {
+	test,
+	expect,
+	request,
+	type APIRequestContext,
+	type Browser,
+} from '@playwright/test'
 
-import { anonymousPage, openLoginPage, thematiqLayers, withThemeState } from './_theme-state'
+import {
+	anonymousPage,
+	openLoginPage,
+	thematiqLayers,
+	withThemeState,
+} from './_theme-state'
 
-const CONFIG = '/ocs/v2.php/apps/provisioning_api/api/v1/config/apps/thematiq/login_copy?format=json'
+const CONFIG =
+	'/ocs/v2.php/apps/provisioning_api/api/v1/config/apps/thematiq/login_copy?format=json'
 const FILES = '/index.php/apps/files/'
 
 /** An API context signed in with the admin's password (the config API asks for it). */
@@ -38,10 +50,15 @@ async function adminConfigApi(): Promise<APIRequestContext> {
 }
 
 /** Run `fn` with the login copy override set to `copy`, and put the old one back. */
-async function withLoginCopy(copy: Record<string, unknown>, fn: () => Promise<void>): Promise<void> {
+async function withLoginCopy(
+	copy: Record<string, unknown>,
+	fn: () => Promise<void>,
+): Promise<void> {
 	const api = await adminConfigApi()
 	try {
-		const before = String((await (await api.get(CONFIG)).json())?.ocs?.data?.data ?? '')
+		const before = String(
+			(await (await api.get(CONFIG)).json())?.ocs?.data?.data ?? '',
+		)
 		const set = await api.post(CONFIG, { form: { value: JSON.stringify(copy) } })
 		expect(set.ok(), `login_copy: ${set.status()}`).toBe(true)
 		try {
@@ -72,12 +89,31 @@ async function caption(browser: Browser) {
 				count: captions.length,
 				marked: header.hasAttribute('data-thematiq-login-brand'),
 				logo: header.querySelector('.logo') !== null,
-				afterLogo: first !== undefined && (header.querySelector('.logo') as Element).compareDocumentPosition(first) === Node.DOCUMENT_POSITION_FOLLOWING,
-				name: first?.querySelector('.thematiq-login-brand__name')?.textContent?.trim() ?? null,
-				tagline: first?.querySelector('.thematiq-login-brand__tagline')?.textContent?.trim() ?? null,
-				markup: first?.querySelector('.thematiq-login-brand__name *') !== null && first !== undefined,
-				aside: document.querySelectorAll('aside.thematiq-login-aside').length,
-				light: [...document.querySelectorAll('link[rel="stylesheet"]')].some((l) => (l as HTMLLinkElement).href.includes('/css/workplace-layout.css')),
+				afterLogo:
+					first !== undefined
+					&& (
+						header.querySelector('.logo') as Element
+					).compareDocumentPosition(first)
+						=== Node.DOCUMENT_POSITION_FOLLOWING,
+				name:
+					first
+						?.querySelector('.thematiq-login-brand__name')
+						?.textContent?.trim() ?? null,
+				tagline:
+					first
+						?.querySelector('.thematiq-login-brand__tagline')
+						?.textContent?.trim() ?? null,
+				markup:
+					first?.querySelector('.thematiq-login-brand__name *') !== null
+					&& first !== undefined,
+				aside: document.querySelectorAll('aside.thematiq-login-aside')
+					.length,
+				light: [...document.querySelectorAll('link[rel="stylesheet"]')].some(
+					(l) =>
+						(l as HTMLLinkElement).href.includes(
+							'/css/workplace-layout.css',
+						),
+				),
 			}
 		})
 	} finally {
@@ -90,7 +126,9 @@ test.describe('the organisation beside the login logo', () => {
 
 	// @e2e workplace-layout::a-ministry-names-itself-beside-the-lint
 	// @e2e workplace-layout::the-rijkshuisstijl-set-carries-the-rijks-words-only
-	test("Rijkshuisstijl names no organisation of its own; an override's name and tagline make one caption beside the logo", async ({ browser }) => {
+	test("Rijkshuisstijl names no organisation of its own; an override's name and tagline make one caption beside the logo", async ({
+		browser,
+	}) => {
 		await withThemeState(browser, { tokenSet: 'rijkshuisstijl' }, async () => {
 			const plain = await caption(browser)
 			expect(plain.light).toBe(true)
@@ -99,7 +137,10 @@ test.describe('the organisation beside the login logo', () => {
 			expect(plain.aside).toBe(0)
 
 			await withLoginCopy(
-				{ brand_name: 'Ministerie van <b>Voorbeeldzaken</b>', brand_tagline: 'werkplek voor beleid en wetgeving' },
+				{
+					brand_name: 'Ministerie van <b>Voorbeeldzaken</b>',
+					brand_tagline: 'werkplek voor beleid en wetgeving',
+				},
 				async () => {
 					const drawn = await caption(browser)
 					expect(drawn.count).toBe(1)
@@ -116,7 +157,9 @@ test.describe('the organisation beside the login logo', () => {
 	})
 
 	// @e2e workplace-layout::no-brand-keys-no-change
-	test('copy without the brand keys draws no caption and leaves the header unmarked', async ({ browser }) => {
+	test('copy without the brand keys draws no caption and leaves the header unmarked', async ({
+		browser,
+	}) => {
 		await withThemeState(browser, { tokenSet: 'zuiddrecht' }, async () => {
 			await withLoginCopy({ title: 'Inloggen bij de proef' }, async () => {
 				const drawn = await caption(browser)
@@ -133,7 +176,10 @@ test.describe('which sets load the page watermark and the hairline bar', () => {
 
 	// @e2e workplace-layout::a-set-that-says-nothing-loads-nothing
 	// @e2e workplace-layout::a-set-switches-it-on
-	test('Zuiddrecht loads no page watermark; KVK loads it as its last layout sheet', async ({ page, browser }) => {
+	test('Zuiddrecht loads no page watermark; KVK loads it as its last layout sheet', async ({
+		page,
+		browser,
+	}) => {
 		await withThemeState(browser, { tokenSet: 'zuiddrecht' }, async () => {
 			await page.goto(FILES, { waitUntil: 'domcontentloaded' })
 			const layers = await thematiqLayers(page)
@@ -144,7 +190,9 @@ test.describe('which sets load the page watermark and the hairline bar', () => {
 			await page.goto(FILES, { waitUntil: 'domcontentloaded' })
 			const layers = await thematiqLayers(page)
 			const layout = layers.filter((name) =>
-				/^(workplace-layout|header-|login-watermark-off|brand-stripe|page-watermark|navigation-)/.test(name),
+				/^(workplace-layout|header-|login-watermark-off|brand-stripe|page-watermark|navigation-)/.test(
+					name,
+				),
 			)
 			expect(layout).toContain('page-watermark')
 			expect(layout[layout.length - 1]).toBe('page-watermark')
@@ -153,7 +201,11 @@ test.describe('which sets load the page watermark and the hairline bar', () => {
 
 	// @e2e workplace-layout::another-set
 	test('only La Frankendesk loads the hairline bar', async ({ page, browser }) => {
-		for (const [set, hairline] of [['frankendesk', true], ['zuiddrecht', false], ['kvk', false]] as const) {
+		for (const [set, hairline] of [
+			['frankendesk', true],
+			['zuiddrecht', false],
+			['kvk', false],
+		] as const) {
 			await withThemeState(browser, { tokenSet: set }, async () => {
 				await page.goto(FILES, { waitUntil: 'domcontentloaded' })
 				const layers = await thematiqLayers(page)

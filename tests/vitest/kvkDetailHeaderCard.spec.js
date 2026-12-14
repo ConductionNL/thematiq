@@ -159,9 +159,11 @@ describe('kvk detail header: late case and company tile', () => {
 			"'tile pills actions' 'tile main main'",
 		)
 		expect(tiled['grid-template-columns']).toBe('64px minmax(0, 1fr) auto')
-		const tile = declsFor(kvk, (s) =>
-			s.includes('cn-detail-page__header--with-tile')
-			&& s.trim().endsWith('.cn-detail-page__header-tile'),
+		const tile = declsFor(
+			kvk,
+			(s) =>
+				s.includes('cn-detail-page__header--with-tile')
+				&& s.trim().endsWith('.cn-detail-page__header-tile'),
 		)
 		expect(tile['grid-area']).toBe('tile')
 	})
@@ -192,9 +194,11 @@ describe('kvk detail header: late case and company tile', () => {
 			"'pills' 'main' 'actions'",
 		)
 		const tiled = declsFor(kvk, (s) =>
-			s.trim().endsWith(
-				`${HEADER}.cn-detail-page__header--actions-below.cn-detail-page__header--with-tile`,
-			),
+			s
+				.trim()
+				.endsWith(
+					`${HEADER}.cn-detail-page__header--actions-below.cn-detail-page__header--with-tile`,
+				),
 		)
 		expect(tiled['grid-template-areas'].replace(/\s+/g, ' ')).toBe(
 			"'tile pills' 'tile main' '. actions'",
@@ -208,7 +212,7 @@ describe('kvk detail header: late case and company tile', () => {
 	})
 })
 
-describe('kvk detail header: the boards\' rhythm', () => {
+describe("kvk detail header: the boards' rhythm", () => {
 	const kvk = read('css/token-overrides/kvk.css')
 
 	it('sets a 13px breadcrumb with the card 19px under its 16px row', () => {
@@ -235,17 +239,24 @@ describe('kvk detail header: the boards\' rhythm', () => {
 		expect(meta['line-height']).toBe('normal')
 	})
 
-	it('stands the name 8px under the pills row, whatever the card\'s row gap', () => {
+	it("stands the name 8px under the pills row, whatever the card's row gap", () => {
 		const lifts = []
 		postcss.parse(kvk).walkRules((rule) => {
 			const selector = rule.selector.replace(/\s+/g, ' ')
-			if (/__header-(left|text)\b/.test(selector) && selector.includes(HEADER)) {
+			if (
+				/__header-(left|text)\b/.test(selector)
+				&& selector.includes(HEADER)
+			) {
 				rule.walkDecls('margin-top', (d) => lifts.push([selector, d.value]))
 			}
 		})
 		// The card's 16px row gap less 8px; the company card with tabs keeps 18px.
-		expect(lifts.filter(([s]) => !s.includes('--with-tabs')).map(([, v]) => v)).toEqual(['-8px'])
-		expect(lifts.filter(([s]) => s.includes('--with-tabs')).map(([, v]) => v)).toEqual(['-10px'])
+		expect(
+			lifts.filter(([s]) => !s.includes('--with-tabs')).map(([, v]) => v),
+		).toEqual(['-8px'])
+		expect(
+			lifts.filter(([s]) => s.includes('--with-tabs')).map(([, v]) => v),
+		).toEqual(['-10px'])
 		const tabs = declsFor(kvk, (s) =>
 			s.trim().endsWith(`${HEADER}.cn-detail-page__header--with-tabs`),
 		)
@@ -255,28 +266,45 @@ describe('kvk detail header: the boards\' rhythm', () => {
 	it('hides the navigation fold button on a wide screen only', () => {
 		let inWide = false
 		postcss.parse(kvk).walkAtRules('media', (at) => {
-			if (at.params.includes('min-width: 1024px') && at.toString().includes('.app-navigation-toggle-wrapper')) {
+			if (
+				at.params.includes('min-width: 1024px')
+				&& at.toString().includes('.app-navigation-toggle-wrapper')
+			) {
 				inWide = true
 			}
 		})
 		expect(inWide).toBe(true)
 		const outside = []
 		postcss.parse(kvk).walkRules((rule) => {
-			if (rule.parent.type === 'root' && rule.selector.includes('app-navigation-toggle')) {
+			if (
+				rule.parent.type === 'root'
+				&& rule.selector.includes('app-navigation-toggle')
+			) {
 				outside.push(rule.selector)
 			}
 		})
 		expect(outside).toEqual([])
 	})
-	it('draws the header actions as the boards\' kvk buttons: 15px 500, an outline action in the action colour', () => {
+	it("draws the header actions as the boards' kvk buttons: 15px 500, an outline action in the action colour", () => {
 		const actions = `${HEADER} > .cn-detail-page__header-actions .button-vue`
-		const font = declsFor(kvk, (s) => s.includes(`${actions} .button-vue__text`) && s.includes(`${actions},`))
+		const font = declsFor(
+			kvk,
+			(s) =>
+				s.includes(`${actions} .button-vue__text`)
+				&& s.includes(`${actions},`),
+		)
 		expect(font['font-size']).toBe('15px')
 		expect(font['font-weight']).toBe('500')
-		const outline = declsFor(kvk, (s) => s.includes(`${actions}.cn-button--outline`))
-		expect(outline['border-color']).toBe('var(--kvk-basis-color-action-1-border-default)')
+		const outline = declsFor(kvk, (s) =>
+			s.includes(`${actions}.cn-button--outline`),
+		)
+		expect(outline['border-color']).toBe(
+			'var(--kvk-basis-color-action-1-border-default)',
+		)
 		expect(outline.color).toBe('var(--kvk-basis-color-action-1-color-default)')
 		const zuiddrecht = read('css/token-overrides/zuiddrecht.css')
-		expect(zuiddrecht).not.toContain('.cn-detail-page__header-actions .button-vue.cn-button--outline')
+		expect(zuiddrecht).not.toContain(
+			'.cn-detail-page__header-actions .button-vue.cn-button--outline',
+		)
 	})
 })

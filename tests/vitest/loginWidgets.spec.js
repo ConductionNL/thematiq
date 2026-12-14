@@ -12,7 +12,13 @@
 
 import { afterEach, describe, expect, it } from 'vitest'
 import { createApp, h } from 'vue'
-import { LoginContact, LoginImage, LoginLinks, LoginNotice, LoginText } from '../../src/loginGrid/widgets.js'
+import {
+	LoginContact,
+	LoginImage,
+	LoginLinks,
+	LoginNotice,
+	LoginText,
+} from '../../src/loginGrid/widgets.js'
 
 let app = null
 
@@ -41,11 +47,16 @@ describe('login widgets', () => {
 	it('draws markdown as elements, and HTML and script links as text', () => {
 		const el = mount(LoginText, {
 			title: 'Nieuws',
-			markdown: '### Kop\n\nEen **vette** en *schuine* regel  \nmet [hulp](/apps/help).\n\n- een\n- twee\n\n1. eerst\n\n<script>alert(1)</script> [x](javascript:alert(1)) <img src=x onerror=alert(1)>',
+			markdown:
+				'### Kop\n\nEen **vette** en *schuine* regel  \nmet [hulp](/apps/help).\n\n- een\n- twee\n\n1. eerst\n\n<script>alert(1)</script> [x](javascript:alert(1)) <img src=x onerror=alert(1)>',
 		})
 
-		expect(el.querySelector('.thematiq-login-widget__title').textContent).toBe('Nieuws')
-		expect(el.querySelector('h3:not(.thematiq-login-widget__title)').textContent).toBe('Kop')
+		expect(el.querySelector('.thematiq-login-widget__title').textContent).toBe(
+			'Nieuws',
+		)
+		expect(
+			el.querySelector('h3:not(.thematiq-login-widget__title)').textContent,
+		).toBe('Kop')
 		expect(el.querySelector('strong').textContent).toBe('vette')
 		expect(el.querySelector('em').textContent).toBe('schuine')
 		expect(el.querySelector('br')).not.toBeNull()
@@ -59,11 +70,23 @@ describe('login widgets', () => {
 	})
 
 	it('draws a notice with a role by level, and nothing without text', () => {
-		expect(mount(LoginNotice, { level: 'error', title: 'Storing', text: 'Inloggen lukt niet' }).querySelector('[role="alert"]')).not.toBeNull()
+		expect(
+			mount(LoginNotice, {
+				level: 'error',
+				title: 'Storing',
+				text: 'Inloggen lukt niet',
+			}).querySelector('[role="alert"]'),
+		).not.toBeNull()
 		app.unmount()
-		expect(mount(LoginNotice, { level: 'odd', text: 'Onderhoud' }).querySelector('.thematiq-login-widget--info[role="status"]')).not.toBeNull()
+		expect(
+			mount(LoginNotice, { level: 'odd', text: 'Onderhoud' }).querySelector(
+				'.thematiq-login-widget--info[role="status"]',
+			),
+		).not.toBeNull()
 		app.unmount()
-		expect(mount(LoginNotice, { title: 'Alleen titel' }).querySelector('section')).toBeNull()
+		expect(
+			mount(LoginNotice, { title: 'Alleen titel' }).querySelector('section'),
+		).toBeNull()
 	})
 
 	it('links only safe addresses, a web address in a new tab', () => {
@@ -81,16 +104,33 @@ describe('login widgets', () => {
 	})
 
 	it('draws an image only from a safe source', () => {
-		expect(mount(LoginImage, { src: '/apps/thematiq/img/x.svg', alt: 'Illustratie', link: 'javascript:alert(1)' }).innerHTML).toContain('alt="Illustratie"')
+		expect(
+			mount(LoginImage, {
+				src: '/apps/thematiq/img/x.svg',
+				alt: 'Illustratie',
+				link: 'javascript:alert(1)',
+			}).innerHTML,
+		).toContain('alt="Illustratie"')
 		expect(document.querySelector('figure a')).toBeNull()
 		app.unmount()
-		expect(mount(LoginImage, { src: 'javascript:alert(1)' }).querySelector('img')).toBeNull()
+		expect(
+			mount(LoginImage, { src: 'javascript:alert(1)' }).querySelector('img'),
+		).toBeNull()
 	})
 
 	it('draws opening hours and contact', () => {
-		const el = mount(LoginContact, { title: 'Servicedesk', hours: [{ days: 'ma-vr', time: '08:00-17:00' }], phone: '+31 30 123 45 67', email: 'a@example.org' })
+		const el = mount(LoginContact, {
+			title: 'Servicedesk',
+			hours: [{ days: 'ma-vr', time: '08:00-17:00' }],
+			phone: '+31 30 123 45 67',
+			email: 'a@example.org',
+		})
 		expect(el.querySelector('dt').textContent).toBe('ma-vr')
-		expect(el.querySelector('.thematiq-login-widget__phone a').getAttribute('href')).toBe('tel:+31301234567')
-		expect(el.querySelector('.thematiq-login-widget__email a').getAttribute('href')).toBe('mailto:a@example.org')
+		expect(
+			el.querySelector('.thematiq-login-widget__phone a').getAttribute('href'),
+		).toBe('tel:+31301234567')
+		expect(
+			el.querySelector('.thematiq-login-widget__email a').getAttribute('href'),
+		).toBe('mailto:a@example.org')
 	})
 })

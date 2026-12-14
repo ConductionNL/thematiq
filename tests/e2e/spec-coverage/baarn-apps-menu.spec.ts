@@ -13,7 +13,12 @@
  */
 import { test, expect, type Page } from '@playwright/test'
 
-import { resolveColor, repoFile, tokenSetManifest, withThemeState } from './_theme-state'
+import {
+	resolveColor,
+	repoFile,
+	tokenSetManifest,
+	withThemeState,
+} from './_theme-state'
 
 const SET_ID = 'baarn'
 const FILES = '/index.php/apps/files/'
@@ -21,16 +26,28 @@ const GRID = '.app-menu__grid[data-thematiq-app-menu]'
 
 type Text = { nl?: string; en?: string }
 type MenuApp = { id: string; description?: Text }
-type MenuGroup = { title?: Text; link?: { label?: Text; url?: string }; apps: MenuApp[] }
+type MenuGroup = {
+	title?: Text
+	link?: { label?: Text; url?: string }
+	apps: MenuApp[]
+}
 type Baarn = {
 	layout?: Record<string, unknown>
-	app_menu: { groups: MenuGroup[]; others_title?: Text; hint?: Text; manage_label?: Text }
+	app_menu: {
+		groups: MenuGroup[]
+		others_title?: Text
+		hint?: Text
+		manage_label?: Text
+	}
 }
 
 /** The baarn entry of token-sets.json, as the page's server reads it. */
 function entry(): Baarn {
-	const sets = JSON.parse(repoFile('token-sets.json')) as { sets?: unknown[] } | unknown[]
-	const list = (Array.isArray(sets) ? sets : sets.sets ?? []) as Array<{ id: string }>
+	const sets = JSON.parse(repoFile('token-sets.json')) as
+		{ sets?: unknown[] } | unknown[]
+	const list = (Array.isArray(sets) ? sets : (sets.sets ?? [])) as Array<{
+		id: string
+	}>
 	const found = list.find((s) => s.id === SET_ID)
 	expect(found, 'token-sets.json has a baarn entry').toBeDefined()
 	return found as unknown as Baarn
@@ -39,9 +56,12 @@ function entry(): Baarn {
 /** Every string leaf of a value, with its path. */
 function leaves(value: unknown, path = ''): Array<[string, string]> {
 	if (typeof value === 'string') return [[path, value]]
-	if (Array.isArray(value)) return value.flatMap((v, i) => leaves(v, `${path}[${i}]`))
+	if (Array.isArray(value))
+		return value.flatMap((v, i) => leaves(v, `${path}[${i}]`))
 	if (value !== null && typeof value === 'object') {
-		return Object.entries(value).flatMap(([k, v]) => leaves(v, path === '' ? k : `${path}.${k}`))
+		return Object.entries(value).flatMap(([k, v]) =>
+			leaves(v, path === '' ? k : `${path}.${k}`),
+		)
 	}
 	return []
 }
@@ -51,7 +71,9 @@ async function openMenu(page: Page): Promise<void> {
 	await page.setViewportSize({ width: 1440, height: 900 })
 	await page.goto(FILES, { waitUntil: 'domcontentloaded' })
 	await page.locator('.app-menu__waffle').click()
-	await expect(page.locator(`${GRID} > a.app-item`).first()).toBeVisible({ timeout: 30_000 })
+	await expect(page.locator(`${GRID} > a.app-item`).first()).toBeVisible({
+		timeout: 30_000,
+	})
 }
 
 test.describe('the baarn apps menu', () => {
@@ -88,7 +110,8 @@ test.describe('the baarn apps menu', () => {
 		for (const group of block.groups) {
 			pairs.push([`group ${group.title?.en}`, group.title])
 			if (group.link) pairs.push([`link ${group.link.url}`, group.link.label])
-			for (const app of group.apps) pairs.push([`app ${app.id}`, app.description])
+			for (const app of group.apps)
+				pairs.push([`app ${app.id}`, app.description])
 		}
 		for (const [name, text] of pairs) {
 			if (text === undefined) continue
@@ -99,40 +122,64 @@ test.describe('the baarn apps menu', () => {
 	})
 
 	// @e2e baarn-token-set::the-square-menu
-	test('the panel, the tiles, the app icons and the Create chips have a 0 radius', async ({ page, browser }) => {
+	test('the panel, the tiles, the app icons and the Create chips have a 0 radius', async ({
+		page,
+		browser,
+	}) => {
 		await withThemeState(browser, { tokenSet: SET_ID }, async () => {
 			await openMenu(page)
 			const radii = await page.evaluate((GRID) => {
 				const grid = document.querySelector(GRID) as HTMLElement
-				const radius = (el: Element) => getComputedStyle(el).borderTopLeftRadius
+				const radius = (el: Element) =>
+					getComputedStyle(el).borderTopLeftRadius
 				const panel = grid.closest('.app-menu__popover') as HTMLElement
 				return {
 					panel: radius(panel),
 					inner: radius(grid.closest('.v-popper__inner') as HTMLElement),
-					tiles: [...grid.querySelectorAll(':scope > a.app-item')].map(radius),
-					icons: [...grid.querySelectorAll('.app-item__circle')].map(radius),
-					chips: [...document.querySelectorAll('.app-menu__popover-base .thematiq-app-menu__create-icon')].map(radius),
+					tiles: [...grid.querySelectorAll(':scope > a.app-item')].map(
+						radius,
+					),
+					icons: [...grid.querySelectorAll('.app-item__circle')].map(
+						radius,
+					),
+					chips: [
+						...document.querySelectorAll(
+							'.app-menu__popover-base .thematiq-app-menu__create-icon',
+						),
+					].map(radius),
 				}
 			}, GRID)
 			expect(radii.panel).toBe('0px')
 			expect(radii.inner).toBe('0px')
 			expect(radii.tiles.length).toBeGreaterThan(1)
 			expect(radii.icons.length).toBeGreaterThan(1)
-			for (const r of [...radii.tiles, ...radii.icons, ...radii.chips]) expect(r).toBe('0px')
+			for (const r of [...radii.tiles, ...radii.icons, ...radii.chips])
+				expect(r).toBe('0px')
 		})
 	})
 
 	// @e2e baarn-token-set::the-title-and-the-place
-	test('the Apps title is weight 300 in the primary colour and the panel sits 34px left of Nextcloud\'s place', async ({ page, browser }) => {
+	test("the Apps title is weight 300 in the primary colour and the panel sits 34px left of Nextcloud's place", async ({
+		page,
+		browser,
+	}) => {
 		await withThemeState(browser, { tokenSet: SET_ID }, async () => {
 			await openMenu(page)
-			const title = page.locator('.app-menu__popover-base h2.thematiq-app-menu__apps-title')
+			const title = page.locator(
+				'.app-menu__popover-base h2.thematiq-app-menu__apps-title',
+			)
 			await expect(title).toBeVisible()
-			expect(await title.evaluate((el) => getComputedStyle(el).fontWeight)).toBe('300')
+			expect(
+				await title.evaluate((el) => getComputedStyle(el).fontWeight),
+			).toBe('300')
 			const primary = await resolveColor(page, 'var(--nldesign-color-primary)')
-			expect(await title.evaluate((el) => getComputedStyle(el).color)).toBe(primary)
+			expect(await title.evaluate((el) => getComputedStyle(el).color)).toBe(
+				primary,
+			)
 			const shift = await page.evaluate(() => {
-				const wrapper = document.querySelector('.app-menu__popover-base .v-popper__wrapper') as HTMLElement
+				const wrapper = document.querySelector(
+					'.app-menu__popover-base .v-popper__wrapper',
+				) as HTMLElement
 				return getComputedStyle(wrapper).translate
 			})
 			expect(shift).toMatch(/^-34px( 0px)?$/)
@@ -140,18 +187,35 @@ test.describe('the baarn apps menu', () => {
 	})
 
 	// @e2e baarn-token-set::the-menu-opens-in-the-board-s-order
-	test('the installed apps of each group appear in the board\'s order with their descriptions', async ({ page, browser }) => {
+	test("the installed apps of each group appear in the board's order with their descriptions", async ({
+		page,
+		browser,
+	}) => {
 		const groups = entry().app_menu.groups
 		await withThemeState(browser, { tokenSet: SET_ID }, async () => {
 			await openMenu(page)
 			const tiles = await page.evaluate((GRID) => {
 				const grid = document.querySelector(GRID) as HTMLElement
 				return [...grid.querySelectorAll(':scope > a.app-item')]
-					.filter((a) => !a.hasAttribute('data-thematiq-folded') && a.getBoundingClientRect().width > 0)
-					.sort((a, b) => Number((a as HTMLElement).style.order) - Number((b as HTMLElement).style.order))
+					.filter(
+						(a) =>
+							!a.hasAttribute('data-thematiq-folded')
+							&& a.getBoundingClientRect().width > 0,
+					)
+					.sort(
+						(a, b) =>
+							Number((a as HTMLElement).style.order)
+							- Number((b as HTMLElement).style.order),
+					)
 					.map((a) => ({
-						id: (/\/apps\/([a-z0-9_]+)/.exec(a.getAttribute('href') || '') || [])[1] || '',
-						description: a.querySelector('.thematiq-app-menu__description')?.textContent?.trim() ?? null,
+						id:
+							(/\/apps\/([a-z0-9_]+)/.exec(
+								a.getAttribute('href') || '',
+							) || [])[1] || '',
+						description:
+							a
+								.querySelector('.thematiq-app-menu__description')
+								?.textContent?.trim() ?? null,
 					}))
 			}, GRID)
 			const ids = tiles.map((t) => t.id)
@@ -160,14 +224,22 @@ test.describe('the baarn apps menu', () => {
 				const board = group.apps.map((a) => a.id)
 				const shown = ids.filter((id) => board.includes(id))
 				// The ones installed keep the board's relative order.
-				expect(shown, `group ${group.title?.en}`).toEqual(board.filter((id) => shown.includes(id)))
+				expect(shown, `group ${group.title?.en}`).toEqual(
+					board.filter((id) => shown.includes(id)),
+				)
 				if (shown.length > 1) checked++
 				for (const t of tiles.filter((t) => shown.includes(t.id))) {
-					const want = group.apps.find((a) => a.id === t.id)?.description?.en
-					expect(t.description, `the ${t.id} tile's description`).toBe(want)
+					const want = group.apps.find((a) => a.id === t.id)?.description
+						?.en
+					expect(t.description, `the ${t.id} tile's description`).toBe(
+						want,
+					)
 				}
 			}
-			expect(checked, `a group with two installed apps (saw ${ids.join(', ')})`).toBeGreaterThan(0)
+			expect(
+				checked,
+				`a group with two installed apps (saw ${ids.join(', ')})`,
+			).toBeGreaterThan(0)
 		})
 	})
 })

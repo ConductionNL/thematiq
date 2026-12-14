@@ -1670,7 +1670,8 @@
 		var fit = function () {
 			var doc = frame.contentDocument
 			if (doc && doc.documentElement) {
-				frame.style.height = Math.ceil(doc.documentElement.scrollHeight) + 2 + 'px'
+				frame.style.height =
+					Math.ceil(doc.documentElement.scrollHeight) + 2 + 'px'
 			}
 		}
 
@@ -2200,7 +2201,10 @@
 		}
 		row.appendChild(controls)
 
-		var reset = el('button', 'nldesign-btn nldesign-btn--small nldesign-reset-btn')
+		var reset = el(
+			'button',
+			'nldesign-btn nldesign-btn--small nldesign-reset-btn',
+		)
 		var resetIcon = el('span', 'nldesign-reset-icon')
 		resetIcon.setAttribute('aria-hidden', 'true')
 		reset.appendChild(resetIcon)

@@ -18,7 +18,9 @@ import { test, expect, type Browser, type Page } from '@playwright/test'
 import { withThemeState } from './_theme-state'
 
 /** An anonymous Dutch page on the login form at 1440 by 900. */
-async function dutchLogin(browser: Browser): Promise<{ page: Page, close: () => Promise<void> }> {
+async function dutchLogin(
+	browser: Browser,
+): Promise<{ page: Page; close: () => Promise<void> }> {
 	const ctx = await browser.newContext({
 		storageState: { cookies: [], origins: [] },
 		locale: 'nl-NL',
@@ -27,14 +29,18 @@ async function dutchLogin(browser: Browser): Promise<{ page: Page, close: () => 
 	})
 	const page = await ctx.newPage()
 	await page.goto('/index.php/login', { waitUntil: 'domcontentloaded' })
-	await page.locator('input[name="user"]').waitFor({ state: 'visible', timeout: 30_000 })
+	await page
+		.locator('input[name="user"]')
+		.waitFor({ state: 'visible', timeout: 30_000 })
 	return { page, close: () => ctx.close() }
 }
 
 /** The login copy the page was given, decoded from its initial state. */
 async function loginCopy(page: Page): Promise<Record<string, any>> {
 	return page.evaluate(() => {
-		const el = document.getElementById('initial-state-thematiq-login-copy') as HTMLInputElement | null
+		const el = document.getElementById(
+			'initial-state-thematiq-login-copy',
+		) as HTMLInputElement | null
 		if (el === null) return {}
 		const bytes = Uint8Array.from(atob(el.value), (c) => c.charCodeAt(0))
 		return JSON.parse(new TextDecoder().decode(bytes))
@@ -45,16 +51,26 @@ test.describe('the KVK sign-in page', () => {
 	test.describe.configure({ mode: 'serial' })
 
 	// @e2e workplace-layout::the-dutch-copy-resolves-from-the-set
-	test('a Dutch reader gets the set title, SSO label and footer', async ({ browser }) => {
+	test('a Dutch reader gets the set title, SSO label and footer', async ({
+		browser,
+	}) => {
 		await withThemeState(browser, { tokenSet: 'kvk' }, async () => {
 			const { page, close } = await dutchLogin(browser)
 			try {
 				const copy = await loginCopy(page)
 				expect(copy.title).toBe('Inloggen op de werkplek')
-				expect(copy.ssoLabel ?? copy.sso_label).toBe('Inloggen met je KVK-account')
+				expect(copy.ssoLabel ?? copy.sso_label).toBe(
+					'Inloggen met je KVK-account',
+				)
 				expect(copy.footer).toBe('KVK · werkplek op Nextcloud')
-				await expect(page.getByText('Inloggen op de werkplek', { exact: true }).first()).toBeVisible()
-				await expect(page.locator('footer').first()).toContainText('KVK · werkplek op Nextcloud')
+				await expect(
+					page
+						.getByText('Inloggen op de werkplek', { exact: true })
+						.first(),
+				).toBeVisible()
+				await expect(page.locator('footer').first()).toContainText(
+					'KVK · werkplek op Nextcloud',
+				)
 			} finally {
 				await close()
 			}
@@ -62,20 +78,30 @@ test.describe('the KVK sign-in page', () => {
 	})
 
 	// @e2e workplace-layout::a-set-with-a-6px-band
-	test('the aside is the last child of the body, once, beside the form and under the 6px band', async ({ browser }) => {
+	test('the aside is the last child of the body, once, beside the form and under the 6px band', async ({
+		browser,
+	}) => {
 		await withThemeState(browser, { tokenSet: 'kvk' }, async () => {
 			const { page, close } = await dutchLogin(browser)
 			try {
-				await expect(page.locator('aside.thematiq-login-aside')).toHaveCount(1)
+				await expect(page.locator('aside.thematiq-login-aside')).toHaveCount(
+					1,
+				)
 				const layout = await page.evaluate(() => {
-					const aside = document.querySelector('aside.thematiq-login-aside') as HTMLElement
+					const aside = document.querySelector(
+						'aside.thematiq-login-aside',
+					) as HTMLElement
 					const form = document.querySelector('.login-form') as HTMLElement
 					const a = aside.getBoundingClientRect()
 					const f = form.getBoundingClientRect()
 					return {
 						last: document.body.lastElementChild === aside,
-						marked: document.body.hasAttribute('data-thematiq-login-aside'),
-						band: getComputedStyle(document.body).getPropertyValue('--thematiq-login-band-height').trim(),
+						marked: document.body.hasAttribute(
+							'data-thematiq-login-aside',
+						),
+						band: getComputedStyle(document.body)
+							.getPropertyValue('--thematiq-login-band-height')
+							.trim(),
 						top: Math.round(a.top),
 						beside: a.left >= f.right,
 						right: Math.round(a.right),
@@ -97,21 +123,31 @@ test.describe('the KVK sign-in page', () => {
 	})
 
 	// @e2e workplace-layout::kvks-panel
-	test('the figure cards are square and the Werkplek block has an 8px corner', async ({ browser }) => {
+	test('the figure cards are square and the Werkplek block has an 8px corner', async ({
+		browser,
+	}) => {
 		await withThemeState(browser, { tokenSet: 'kvk' }, async () => {
 			const { page, close } = await dutchLogin(browser)
 			try {
 				const figures = page.locator('.thematiq-login-aside__figure')
 				await expect(figures).toHaveCount(2)
-				for (const radius of await figures.evaluateAll((els) => els.map((el) => getComputedStyle(el).borderTopLeftRadius))) {
+				for (const radius of await figures.evaluateAll((els) =>
+					els.map((el) => getComputedStyle(el).borderTopLeftRadius),
+				)) {
 					expect(radius).toBe('0px')
 				}
-				const feature = page.locator('.thematiq-login-aside').getByText('Werkplek', { exact: true }).first()
+				const feature = page
+					.locator('.thematiq-login-aside')
+					.getByText('Werkplek', { exact: true })
+					.first()
 				await expect(feature).toBeVisible()
 				const corner = await feature.evaluate((el) => {
 					let node: HTMLElement | null = el as HTMLElement
-					while (node !== null && !/feature/.test(node.className)) node = node.parentElement
-					return node === null ? '' : getComputedStyle(node).borderTopLeftRadius
+					while (node !== null && !/feature/.test(node.className))
+						node = node.parentElement
+					return node === null
+						? ''
+						: getComputedStyle(node).borderTopLeftRadius
 				})
 				expect(corner).toBe('8px')
 			} finally {

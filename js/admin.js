@@ -3,7 +3,6 @@
  */
 
 ;(function nldesignAdminInit() {
-
 	/**
 	 * The user's Nextcloud locale as a BCP 47 tag (en_GB -> en-GB), so dates
 	 * and numbers follow the locale set in Personal settings, not the browser.
@@ -757,7 +756,8 @@
 				'header-hairline',
 				light && layout.headerStyle === 'hairline',
 			)
-			var workplaceHeader = light
+			var workplaceHeader =
+				light
 				&& (layout.headerStyle === 'workplace'
 					|| layout.headerStyle === 'hairline')
 			setConditionalLayer(
@@ -1697,23 +1697,30 @@
 							notify(t('thematiq', 'Failed to start theme preview.'))
 							return
 						}
-						return applyLayersFor(previewed, true).then(function (swapped) {
-							previewBtn.disabled = false
-							if (swapped !== true) {
-								reloadPage(
-									swapped === TOP_BAR_RELOAD
-										? t(
-												'thematiq',
-												'Previewing in your session only.',
-											)
-										: '',
-									{ topBar: swapped === TOP_BAR_RELOAD },
+						return applyLayersFor(previewed, true).then(
+							function (swapped) {
+								previewBtn.disabled = false
+								if (swapped !== true) {
+									reloadPage(
+										swapped === TOP_BAR_RELOAD
+											? t(
+													'thematiq',
+													'Previewing in your session only.',
+												)
+											: '',
+										{ topBar: swapped === TOP_BAR_RELOAD },
+									)
+									return
+								}
+								beginPreviewOnPage(previewed)
+								notify(
+									t(
+										'thematiq',
+										'Previewing in your session only.',
+									),
 								)
-								return
-							}
-							beginPreviewOnPage(previewed)
-							notify(t('thematiq', 'Previewing in your session only.'))
-						})
+							},
+						)
 					})
 					.catch(function (error) {
 						previewBtn.disabled = false
@@ -1802,21 +1809,31 @@
 					.then(function (response) {
 						return response.json().then(function (data) {
 							if (!response.ok || data.status !== 'ok') {
-								throw new Error(String(data.error || response.status))
+								throw new Error(
+									String(data.error || response.status),
+								)
 							}
 							return data
 						})
 					})
 					.then(function (data) {
 						setCoreFollowsStatus(
-							follows === true && data.applied && data.applied.length > 0
+							follows === true
+								&& data.applied
+								&& data.applied.length > 0
 								? t(
 										'thematiq',
 										'The Nextcloud theme now follows the set. The previous theme is kept as a version in the log.',
 									)
 								: follows === true
-									? t('thematiq', 'The Nextcloud theme follows the next change of set.')
-									: t('thematiq', 'Thematiq leaves the Nextcloud theme alone.'),
+									? t(
+											'thematiq',
+											'The Nextcloud theme follows the next change of set.',
+										)
+									: t(
+											'thematiq',
+											'Thematiq leaves the Nextcloud theme alone.',
+										),
 						)
 					})
 					.catch(function () {
@@ -1974,11 +1991,17 @@
 						}
 
 						var tsData = tokenSetsData[tokenSet]
-						if (data.nextcloudFollowed === true || coreThemingFollows()) {
+						if (
+							data.nextcloudFollowed === true
+							|| coreThemingFollows()
+						) {
 							// The server already applied the set to Nextcloud's
 							// theme, so there is nothing to ask (REQ-TQFS-013).
 							setCoreFollowsStatus(
-								t('thematiq', 'The Nextcloud theme followed the set.'),
+								t(
+									'thematiq',
+									'The Nextcloud theme followed the set.',
+								),
 							)
 							return
 						}
@@ -2598,11 +2621,11 @@
 						}
 					})
 					// The reset buttons too: resetting a locked row changes it.
-					row
-						.querySelectorAll('.nldesign-reset-btn, .nldesign-dark-reset-btn')
-						.forEach(function (reset) {
-							reset.disabled = locked
-						})
+					row.querySelectorAll(
+						'.nldesign-reset-btn, .nldesign-dark-reset-btn',
+					).forEach(function (reset) {
+						reset.disabled = locked
+					})
 				})
 		}
 
@@ -3732,7 +3755,9 @@
 				)
 				+ '"'
 				+ (locked ? ' disabled' : '')
-				+ '>' + RESET_ICON_HTML + '</button>'
+				+ '>'
+				+ RESET_ICON_HTML
+				+ '</button>'
 			// An `rgb` token holds a bare `r, g, b` triplet (Nextcloud 32 mixes
 			// its note-card fills from one), so it gets the same picker as a
 			// colour and the picker writes the triplet — see wireTokenRows().
@@ -3981,7 +4006,9 @@
 				)
 				+ '"'
 				+ lockedAttr
-				+ '>' + RESET_ICON_HTML + '</button>'
+				+ '>'
+				+ RESET_ICON_HTML
+				+ '</button>'
 				+ '</div>'
 			)
 		}
@@ -4433,7 +4460,9 @@
 					}
 					var line = button.closest('.nldesign-token-dark')
 					var field =
-						line !== null ? line.querySelector('.nldesign-dark-text') : null
+						line !== null
+							? line.querySelector('.nldesign-dark-text')
+							: null
 					if (field === null) {
 						return
 					}
@@ -4449,11 +4478,15 @@
 						var name = field.dataset.token
 						tokenEditorDark[name] = field.value.trim()
 						var fill = container.querySelector(
-							'[data-dark-token="' + name + '"] .nldesign-color-swatch-fill',
+							'[data-dark-token="'
+								+ name
+								+ '"] .nldesign-color-swatch-fill',
 						)
 						if (fill !== null) {
 							fill.style.background =
-								tokenEditorDark[name] || tokenEditorDarkDerived[name] || ''
+								tokenEditorDark[name]
+								|| tokenEditorDarkDerived[name]
+								|| ''
 						}
 						var state = tokenEditorState[name]
 						markDirty(name, state ? state.current : '', container)
@@ -5826,7 +5859,14 @@
 		 *
 		 * @return {void}
 		 */
-		function confirmOverridesAction(id, title, body, confirmLabel, proceed, confirmIcon) {
+		function confirmOverridesAction(
+			id,
+			title,
+			body,
+			confirmLabel,
+			proceed,
+			confirmIcon,
+		) {
 			var frame = window.ThematiqAdminDialog
 			if (frame === undefined) {
 				return
@@ -6576,9 +6616,15 @@
 							if (tokenSetSelect !== null && publishMode !== true) {
 								tokenSetSelect.dataset.previousValue = newTokenSetId
 							}
-							if (tsData.nextcloudFollowed === true || coreThemingFollows()) {
+							if (
+								tsData.nextcloudFollowed === true
+								|| coreThemingFollows()
+							) {
 								setCoreFollowsStatus(
-									t('thematiq', 'The Nextcloud theme followed the set.'),
+									t(
+										'thematiq',
+										'The Nextcloud theme followed the set.',
+									),
 								)
 							}
 
@@ -6897,13 +6943,16 @@
 						opt.getAttribute('data-app-name'),
 						q,
 					)
-					var visible = match && (q !== '' || expanded || shown < APP_THEMING_LIMIT)
+					var visible =
+						match && (q !== '' || expanded || shown < APP_THEMING_LIMIT)
 					opt.hidden = !visible
 					if (visible) {
 						shown++
 					}
 				})
-				var boxes = grid.querySelectorAll('input[type="checkbox"][data-app-id]')
+				var boxes = grid.querySelectorAll(
+					'input[type="checkbox"][data-app-id]',
+				)
 				var themed = window.NldesignAppTheming.countThemed(
 					Array.prototype.map.call(boxes, function (b) {
 						return { checked: b.checked }
@@ -6913,7 +6962,12 @@
 					countEl.textContent = t(
 						'thematiq',
 						'{shown} of {total} apps shown, {themed} of {all} follow the house style',
-						{ shown: shown, total: boxes.length, themed: themed, all: boxes.length },
+						{
+							shown: shown,
+							total: boxes.length,
+							themed: themed,
+							all: boxes.length,
+						},
 					)
 				}
 				if (moreBtn !== null) {
@@ -6921,7 +6975,10 @@
 					moreBtn.textContent = expanded
 						? t('thematiq', 'Show fewer')
 						: t('thematiq', 'Show more')
-					moreBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false')
+					moreBtn.setAttribute(
+						'aria-expanded',
+						expanded ? 'true' : 'false',
+					)
 				}
 			}
 
@@ -7052,7 +7109,9 @@
 				// The group is searched for in the new row; it starts empty.
 				var defaultGroup = ''
 				// The new row starts on the default token set, as TqGroups draws.
-				var defaultSelect = document.getElementById('nldesign-token-set-select')
+				var defaultSelect = document.getElementById(
+					'nldesign-token-set-select',
+				)
 				var defaultId = defaultSelect !== null ? defaultSelect.value : ''
 				var hasDefault = groupThemingTokenSets.some(function (ts) {
 					return ts.id === defaultId
@@ -7181,7 +7240,11 @@
 					'aria-label',
 					t('thematiq', 'Move mapping up'),
 				)
-				moveUpBtn.appendChild(groupIcon('M13,20H11V8L5.5,13.5L4.08,12.08L12,4.16L19.92,12.08L18.5,13.5L13,8V20Z'))
+				moveUpBtn.appendChild(
+					groupIcon(
+						'M13,20H11V8L5.5,13.5L4.08,12.08L12,4.16L19.92,12.08L18.5,13.5L13,8V20Z',
+					),
+				)
 				// A row being added has no place in the order yet: it moves once saved.
 				var lastSaved = groupThemingRows.reduce(function (last, r, i) {
 					return r.isNew === true ? last : i
@@ -7198,7 +7261,11 @@
 					'aria-label',
 					t('thematiq', 'Move mapping down'),
 				)
-				moveDownBtn.appendChild(groupIcon('M11,4H13V16L18.5,10.5L19.92,11.92L12,19.84L4.08,11.92L5.5,10.5L11,16V4Z'))
+				moveDownBtn.appendChild(
+					groupIcon(
+						'M11,4H13V16L18.5,10.5L19.92,11.92L12,19.84L4.08,11.92L5.5,10.5L11,16V4Z',
+					),
+				)
 				moveDownBtn.disabled = index >= lastSaved || row.isNew === true
 				moveDownBtn.addEventListener('click', function () {
 					moveGroupThemingRow(index, 1)
@@ -7249,7 +7316,9 @@
 					menuToggle.setAttribute('aria-expanded', open ? 'true' : 'false')
 					if (open) {
 						removeBtn.focus()
-						document.addEventListener('click', closeRowMenu, { once: true })
+						document.addEventListener('click', closeRowMenu, {
+							once: true,
+						})
 					}
 				})
 				rowMenu.addEventListener('keydown', function (event) {
@@ -7344,7 +7413,9 @@
 			label.textContent = t('thematiq', 'Group')
 			var box = document.createElement('span')
 			box.className = 'nldesign-group-theming-search'
-			var icon = groupIcon('M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z')
+			var icon = groupIcon(
+				'M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z',
+			)
 			icon.setAttribute('width', '16')
 			icon.setAttribute('height', '16')
 			icon.classList.add('nldesign-group-theming-search__icon')
@@ -7407,11 +7478,17 @@
 				Array.prototype.forEach.call(
 					list.querySelectorAll('[role="option"]'),
 					function (li, i) {
-						li.setAttribute('aria-selected', i === active ? 'true' : 'false')
+						li.setAttribute(
+							'aria-selected',
+							i === active ? 'true' : 'false',
+						)
 					},
 				)
 				if (active >= 0) {
-					input.setAttribute('aria-activedescendant', listId + '-' + active)
+					input.setAttribute(
+						'aria-activedescendant',
+						listId + '-' + active,
+					)
 				} else {
 					input.removeAttribute('aria-activedescendant')
 				}
@@ -7423,11 +7500,16 @@
 				var available = groupThemingGroups.filter(function (g) {
 					return linked.indexOf(g.id) === -1
 				})
-				matches = available.filter(function (g) {
-					return query === ''
-						|| g.id.toLowerCase().indexOf(query) !== -1
-						|| (g.displayName || '').toLowerCase().indexOf(query) !== -1
-				}).slice(0, maxShown)
+				matches = available
+					.filter(function (g) {
+						return (
+							query === ''
+							|| g.id.toLowerCase().indexOf(query) !== -1
+							|| (g.displayName || '').toLowerCase().indexOf(query)
+								!== -1
+						)
+					})
+					.slice(0, maxShown)
 				active = matches.length > 0 ? 0 : -1
 				list.replaceChildren()
 				matches.forEach(function (g, i) {
@@ -7532,7 +7614,8 @@
 			var block = document.createElement('span')
 			block.className = 'nldesign-group-theming-name'
 			var name = document.createElement('strong')
-			name.textContent = found && found.displayName ? found.displayName : groupId
+			name.textContent =
+				found && found.displayName ? found.displayName : groupId
 			var id = document.createElement('span')
 			id.className = 'nldesign-group-theming-id'
 			id.textContent = groupId
@@ -7605,8 +7688,9 @@
 			delegatedRows.forEach(function (index) {
 				var opt = document.createElement('option')
 				opt.value = String(index)
-				opt.textContent = groupThemingNameBlock(groupThemingRows[index].group)
-					.querySelector('strong').textContent
+				opt.textContent = groupThemingNameBlock(
+					groupThemingRows[index].group,
+				).querySelector('strong').textContent
 				opt.selected = index === chosen
 				select.appendChild(opt)
 			})
@@ -7616,11 +7700,15 @@
 			}
 			var row = groupThemingRows[chosen]
 			// The allowed sets first, in the order they were allowed; the rest after.
-			var ordered = groupThemingTokenSets.filter(function (ts) {
-				return row.allowedTokenSets.indexOf(ts.id) !== -1
-			}).concat(groupThemingTokenSets.filter(function (ts) {
-				return row.allowedTokenSets.indexOf(ts.id) === -1
-			}))
+			var ordered = groupThemingTokenSets
+				.filter(function (ts) {
+					return row.allowedTokenSets.indexOf(ts.id) !== -1
+				})
+				.concat(
+					groupThemingTokenSets.filter(function (ts) {
+						return row.allowedTokenSets.indexOf(ts.id) === -1
+					}),
+				)
 			ordered.forEach(function (ts) {
 				var label = document.createElement('label')
 				label.className = 'nldesign-group-delegation__set'
@@ -7639,7 +7727,9 @@
 						allowed.splice(at, 1)
 					}
 					keepCurrentSetAllowed(chosen)
-					var rowEls = document.querySelectorAll('.nldesign-group-theming-row')
+					var rowEls = document.querySelectorAll(
+						'.nldesign-group-theming-row',
+					)
 					if (rowEls[chosen]) {
 						renderAllowedPills(chosen, rowEls[chosen])
 					}
@@ -7910,8 +8000,7 @@
 						h(
 							'div',
 							{
-								class:
-									'thematiq-admin-dialog__notice thematiq-admin-dialog__notice--info thematiq-apply-notice--incomplete',
+								class: 'thematiq-admin-dialog__notice thematiq-admin-dialog__notice--info thematiq-apply-notice--incomplete',
 								role: 'alert',
 							},
 							[
@@ -7937,7 +8026,9 @@
 			var first = heads[0]
 			var label = first.textContent
 			first.textContent = ''
-			first.appendChild(frame.h('span', { class: 'hidden-visually', text: label }))
+			first.appendChild(
+				frame.h('span', { class: 'hidden-visually', text: label }),
+			)
 			var state = { column: -1, ascending: true }
 			Array.prototype.forEach.call(heads, function (th, column) {
 				if (column === 0) {
@@ -7968,18 +8059,21 @@
 								rows.forEach(function (row) {
 									tbody.appendChild(row)
 								})
-								Array.prototype.forEach.call(heads, function (other, i) {
-									if (i > 0) {
-										other.setAttribute(
-											'aria-sort',
-											i === column
-												? state.ascending
-													? 'ascending'
-													: 'descending'
-												: 'none',
-										)
-									}
-								})
+								Array.prototype.forEach.call(
+									heads,
+									function (other, i) {
+										if (i > 0) {
+											other.setAttribute(
+												'aria-sort',
+												i === column
+													? state.ascending
+														? 'ascending'
+														: 'descending'
+													: 'none',
+											)
+										}
+									},
+								)
 							},
 						},
 					},
@@ -9607,14 +9701,20 @@
 						var versionSpan = document.createElement('span')
 						versionSpan.className = 'nldesign-custom-set-version'
 						versionSpan.textContent = set.version
-							? (made.line
-									? t('thematiq', 'v{version}, {origin}', {
+							? made.line
+								? t(
+										'thematiq',
+										'v{version}, {origin}',
+										{
 											version: set.version,
 											origin: made.line,
-										}, undefined, { escape: false })
-									: t('thematiq', 'v{version}', {
-											version: set.version,
-										}))
+										},
+										undefined,
+										{ escape: false },
+									)
+								: t('thematiq', 'v{version}', {
+										version: set.version,
+									})
 							: made.line.charAt(0).toUpperCase() + made.line.slice(1)
 						metaLine.appendChild(versionSpan)
 					}
@@ -9874,7 +9974,10 @@
 												)
 												return
 											}
-											if (wasSelected === true || wasOnPage === true) {
+											if (
+												wasSelected === true
+												|| wasOnPage === true
+											) {
 												reflectSelection('nextcloud')
 											}
 
@@ -9884,16 +9987,21 @@
 											// re-read it rather than leave the deleted set's
 											// colour and logo showing.
 											if (wasOnPage === true) {
-												refreshCoreTheming().catch(function (error) {
-													console.error(
-														'Error refreshing Nextcloud theming after a delete:',
-														error,
-													)
-												})
+												refreshCoreTheming().catch(
+													function (error) {
+														console.error(
+															'Error refreshing Nextcloud theming after a delete:',
+															error,
+														)
+													},
+												)
 											}
 
 											notify(
-												t('thematiq', 'Custom token set deleted.'),
+												t(
+													'thematiq',
+													'Custom token set deleted.',
+												),
 											)
 										})
 									} else {
@@ -9906,9 +10014,15 @@
 									}
 								})
 								.catch(function (err) {
-									console.error('Error deleting custom token set:', err)
+									console.error(
+										'Error deleting custom token set:',
+										err,
+									)
 									notify(
-										t('thematiq', 'Failed to delete custom token set.'),
+										t(
+											'thematiq',
+											'Failed to delete custom token set.',
+										),
 									)
 								})
 						},
@@ -10625,7 +10739,11 @@
 				)
 				if (entry.actorRole) {
 					who.appendChild(
-						auditText('span', 'nldesign-audit-actor-role', entry.actorRole),
+						auditText(
+							'span',
+							'nldesign-audit-actor-role',
+							entry.actorRole,
+						),
 					)
 				}
 				row.appendChild(who)
@@ -10809,7 +10927,11 @@
 		 * @return {string} The value.
 		 */
 		function versionFieldValue(field, value) {
-			if (field === 'emailFooter' && value !== null && typeof value === 'object') {
+			if (
+				field === 'emailFooter'
+				&& value !== null
+				&& typeof value === 'object'
+			) {
 				return typeof value.orgName === 'string' && value.orgName !== ''
 					? value.orgName
 					: '—'
@@ -11195,7 +11317,10 @@
 					return t('thematiq', 'No switch is running now.')
 				}
 				var day = function (iso) {
-					return new Date(iso).toLocaleDateString(userLocale(), { day: 'numeric', month: 'long' })
+					return new Date(iso).toLocaleDateString(userLocale(), {
+						day: 'numeric',
+						month: 'long',
+					})
 				}
 				var vars = {
 					start: day(next.startAt),
@@ -11214,7 +11339,13 @@
 							{ escape: false },
 						)
 					}
-					return t('thematiq', 'From {start}: {set}, until you switch back.', vars, undefined, { escape: false })
+					return t(
+						'thematiq',
+						'From {start}: {set}, until you switch back.',
+						vars,
+						undefined,
+						{ escape: false },
+					)
 				}
 				vars.end = day(next.endAt)
 				if (due) {
@@ -11994,7 +12125,11 @@
 				occHint.style.display = 'none'
 			}
 			// The email panel's examples and header line read these fields: tell it they changed.
-			document.dispatchEvent(new CustomEvent('thematiq:email-theming', { detail: { state: state || null, footer: footer || null } }))
+			document.dispatchEvent(
+				new CustomEvent('thematiq:email-theming', {
+					detail: { state: state || null, footer: footer || null },
+				}),
+			)
 		}
 
 		function initEmailTheming() {

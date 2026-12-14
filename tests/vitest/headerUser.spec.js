@@ -172,7 +172,11 @@ describe('the workplace bar sheet', () => {
 		rule.walkDecls((decl) => {
 			decls[decl.prop] = decl.value
 		})
-		rules.push({ selector: rule.selector.replace(/\s+/g, ' '), decls, node: rule })
+		rules.push({
+			selector: rule.selector.replace(/\s+/g, ' '),
+			decls,
+			node: rule,
+		})
 	})
 
 	it('hides the avatar and stretches the menu button only once the label is there', () => {
@@ -246,12 +250,17 @@ describe('the Replay walkthrough entry in the account menu', () => {
 		global.OCP = {
 			InitialState: {
 				loadState: (app, key, fallback) =>
-					app === 'thematiq' && key === 'app-menu' ? { walkthrough } : fallback,
+					app === 'thematiq' && key === 'app-menu'
+						? { walkthrough }
+						: fallback,
 			},
 		}
 	}
 
-	const names = () => Array.from(document.querySelectorAll('#header-menu-user-menu li')).map((li) => li.textContent.trim())
+	const names = () =>
+		Array.from(document.querySelectorAll('#header-menu-user-menu li')).map(
+			(li) => li.textContent.trim(),
+		)
 
 	afterEach(() => {
 		document.body.innerHTML = ''
@@ -264,13 +273,22 @@ describe('the Replay walkthrough entry in the account menu', () => {
 		menuState({ replayLabel: 'Replay walkthrough' })
 		window.thematiqAppMenuReplay = vi.fn()
 		await loadScript()
-		expect(names()).toEqual(['Personal settings', 'Help & privacy', 'Replay walkthrough', 'Log out'])
+		expect(names()).toEqual([
+			'Personal settings',
+			'Help & privacy',
+			'Replay walkthrough',
+			'Log out',
+		])
 		const entry = document.getElementById('thematiq-replay-walkthrough')
 		expect(entry.closest('li').getAttribute('data-v-1')).toBe('')
 		expect(entry.querySelector('img')).toBeNull()
 		entry.click()
 		expect(window.thematiqAppMenuReplay).toHaveBeenCalledTimes(1)
-		expect(document.querySelector('#user-menu .header-menu__trigger').getAttribute('aria-expanded')).toBe('true')
+		expect(
+			document
+				.querySelector('#user-menu .header-menu__trigger')
+				.getAttribute('aria-expanded'),
+		).toBe('true')
 	})
 
 	it('puts the entry last when Help is not there, and back after a re-render', async () => {
@@ -278,7 +296,11 @@ describe('the Replay walkthrough entry in the account menu', () => {
 		document.getElementById('help').closest('li').remove()
 		menuState({ replayLabel: 'Replay walkthrough' })
 		await loadScript()
-		expect(names()).toEqual(['Personal settings', 'Log out', 'Replay walkthrough'])
+		expect(names()).toEqual([
+			'Personal settings',
+			'Log out',
+			'Replay walkthrough',
+		])
 		document.querySelector('#thematiq-replay-walkthrough').closest('li').remove()
 		await new Promise((resolve) => setTimeout(resolve, 0))
 		expect(names()).toContain('Replay walkthrough')

@@ -54,10 +54,12 @@ async function load(checked = false) {
 		},
 	}
 	const original = document.addEventListener.bind(document)
-	vi.spyOn(document, 'addEventListener').mockImplementation((type, listener, options) => {
-		listeners.push([type, listener, options])
-		original(type, listener, options)
-	})
+	vi.spyOn(document, 'addEventListener').mockImplementation(
+		(type, listener, options) => {
+			listeners.push([type, listener, options])
+			original(type, listener, options)
+		},
+	)
 	vi.resetModules()
 	await import('../../js/admin-layout-panel.js?t=' + Math.random())
 	document.addEventListener.mockRestore()
@@ -79,8 +81,13 @@ function toggle() {
 
 describe('Show titles in the top bar on the admin page', () => {
 	beforeEach(() => {
-		window.OC = { requestToken: 'token', generateUrl: (path) => '/index.php' + path }
-		window.OCP = { InitialState: { loadState: (app, key, fallback) => fallback } }
+		window.OC = {
+			requestToken: 'token',
+			generateUrl: (path) => '/index.php' + path,
+		}
+		window.OCP = {
+			InitialState: { loadState: (app, key, fallback) => fallback },
+		}
 	})
 
 	afterEach(() => {
@@ -88,7 +95,9 @@ describe('Show titles in the top bar on the admin page', () => {
 		delete window.OC
 		delete window.OCP
 		delete window.ThematiqPanels
-		listeners.forEach(([type, listener, options]) => document.removeEventListener(type, listener, options))
+		listeners.forEach(([type, listener, options]) =>
+			document.removeEventListener(type, listener, options),
+		)
 		listeners = []
 		vi.unstubAllGlobals()
 	})
@@ -105,10 +114,14 @@ describe('Show titles in the top bar on the admin page', () => {
 		const [url, options] = fetch.mock.calls[0]
 		expect(url).toBe('/index.php/apps/thematiq/app-menu/defaults')
 		expect(options.method).toBe('POST')
-		expect(JSON.parse(options.body)).toEqual({ settings: { topBarTitles: true } })
+		expect(JSON.parse(options.body)).toEqual({
+			settings: { topBarTitles: true },
+		})
 		expect(input.checked).toBe(true)
 		expect(input.disabled).toBe(false)
-		expect(document.querySelector('.thematiq-create-switches__live').textContent).toBe('Saved')
+		expect(
+			document.querySelector('.thematiq-create-switches__live').textContent,
+		).toBe('Saved')
 	})
 
 	it('no longer posts to the removed menulabels endpoint', async () => {
@@ -119,12 +132,19 @@ describe('Show titles in the top bar on the admin page', () => {
 		toggle()
 		await flush()
 
-		expect(fetch.mock.calls.map(([url]) => url)).not.toContain('/index.php/apps/thematiq/settings/menulabels')
-		expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({ settings: { topBarTitles: false } })
+		expect(fetch.mock.calls.map(([url]) => url)).not.toContain(
+			'/index.php/apps/thematiq/settings/menulabels',
+		)
+		expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({
+			settings: { topBarTitles: false },
+		})
 	})
 
 	it('says why and sets the switch back when the save fails', async () => {
-		vi.stubGlobal('fetch', vi.fn(() => Promise.resolve({ ok: false, status: 500 })))
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(() => Promise.resolve({ ok: false, status: 500 })),
+		)
 		await load(false)
 
 		const input = toggle()

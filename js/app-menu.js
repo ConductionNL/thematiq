@@ -268,7 +268,7 @@
 
 	/**
 	 * The title at the top of the panel ("Apps", or the menu's own `title`),
- * added once per grid.
+	 * added once per grid.
 	 *
 	 * With the set's `hintPlace` "title", the drag hint sits beside it
 	 * instead of in the footer, and the keyboard hint stays for assistive
@@ -323,9 +323,11 @@
 	 * @spec openspec/changes/apps-menu-board-options/specs/workplace-layout/spec.md#requirement-a-token-set-may-shape-the-apps-menus-sections-and-footer
 	 */
 	function hintAtTitle(menu) {
-		return text(menu || {}, 'hintPlace') === 'title'
+		return (
+			text(menu || {}, 'hintPlace') === 'title'
 			&& (text(menu || {}, 'title') !== ''
 				|| text((menu || {}).labels || {}, 'title') !== '')
+		)
 	}
 
 	/**
@@ -572,7 +574,10 @@
 			var navigation = navigationIds()
 			var ownName = ''
 			items.forEach(function (item) {
-				var own = item.own === true && ownName === '' ? configuredEntry(item, row, navigation) : null
+				var own =
+					item.own === true && ownName === ''
+						? configuredEntry(item, row, navigation)
+						: null
 				if (own !== null) {
 					ownName = own.name
 				}
@@ -580,13 +585,19 @@
 			var entries = []
 			items.forEach(function (item) {
 				var entry = configuredEntry(item, row, navigation)
-				if (entry !== null && item.own !== true && ownName !== '' && entry.name === ownName) {
+				if (
+					entry !== null
+					&& item.own !== true
+					&& ownName !== ''
+					&& entry.name === ownName
+				) {
 					return
 				}
 				if (entry !== null) {
 					if (typeof item.path === 'string' && item.path !== '') {
 						entry.icon = item.path
-						entry.stroke = typeof item.stroke === 'number' ? item.stroke : 0
+						entry.stroke =
+							typeof item.stroke === 'number' ? item.stroke : 0
 					}
 					entries.push(entry)
 				}
@@ -608,7 +619,11 @@
 		var label = text(item, 'label')
 		if (item.own === true) {
 			var own = document.querySelector(OWN_CREATE)
-			var ownText = own ? String(own.textContent || '').replace(/\s+/g, ' ').trim() : ''
+			var ownText = own
+				? String(own.textContent || '')
+						.replace(/\s+/g, ' ')
+						.trim()
+				: ''
 			if (own === null || (label === '' && ownText === '')) {
 				return null
 			}
@@ -616,7 +631,9 @@
 				name: label || ownText,
 				icon: PLUS_ICON,
 				run: function () {
-					var target = own.matches('button, a') ? own : own.querySelector('button, a')
+					var target = own.matches('button, a')
+						? own
+						: own.querySelector('button, a')
 					;(target || own).click()
 				},
 			}
@@ -763,8 +780,7 @@
 	 */
 	function createRow(grid, menu) {
 		var labels = menu.labels || {}
-		var off =
-			text(labels, 'create') === '' || !settingsOf(menu).showCreateRow
+		var off = text(labels, 'create') === '' || !settingsOf(menu).showCreateRow
 		var heading = grid.querySelector(
 			':scope > [data-thematiq-row="create-title"]',
 		)
@@ -877,7 +893,9 @@
 	 */
 	function createChipTitles(grid, off) {
 		grid.querySelectorAll(
-			':scope > [data-thematiq-row="create"] > .' + BLOCK + '__create:not([aria-controls])',
+			':scope > [data-thematiq-row="create"] > .'
+				+ BLOCK
+				+ '__create:not([aria-controls])',
 		).forEach(function (button) {
 			var label = button.querySelector('.' + BLOCK + '__create-label')
 			iconOnly(button, label ? label.textContent.trim() : '', '', off)
@@ -898,7 +916,9 @@
 	function linkTiles(grid, groups) {
 		var drawn = {}
 		Array.prototype.forEach.call(
-			grid.querySelectorAll(':scope > a.app-item:not([data-thematiq-external])'),
+			grid.querySelectorAll(
+				':scope > a.app-item:not([data-thematiq-external])',
+			),
 			function (tile) {
 				drawn[appIdOf(tile)] = true
 			},
@@ -978,7 +998,7 @@
 				svg.setAttribute('height', '20')
 				svg.setAttribute('aria-hidden', 'true')
 				var own = configuredGlyph(menu, app.key)
-				var stroke = own ? own.stroke : (app.stroke === true ? 1.75 : 0)
+				var stroke = own ? own.stroke : app.stroke === true ? 1.75 : 0
 				if (stroke) {
 					svg.setAttribute('fill', 'none')
 					svg.setAttribute('stroke', 'currentColor')
@@ -994,7 +1014,11 @@
 					path.setAttribute('d', d)
 					svg.appendChild(path)
 				}
-				if (!own && linkable(app.iconUrl) && !/^https?:/i.test(app.iconUrl)) {
+				if (
+					!own
+					&& linkable(app.iconUrl)
+					&& !/^https?:/i.test(app.iconUrl)
+				) {
 					var img = document.createElement('img')
 					img.className = BLOCK + '__external-icon'
 					img.src = app.iconUrl
@@ -1108,13 +1132,22 @@
 			var label = tile.querySelector('.app-item__label')
 			// app-menu-app-title: the configured name replaces the app's own.
 			var title = spot ? text(spot.app, 'title') : ''
-			if (title !== '' && label !== null && label.textContent.trim() !== title) {
+			if (
+				title !== ''
+				&& label !== null
+				&& label.textContent.trim() !== title
+			) {
 				label.textContent = title
 			}
 			if (title !== '' && tile.hasAttribute('title')) {
 				tile.setAttribute('title', title)
 			}
-			iconOnly(tile, label ? label.textContent.trim() : '', '', !settings.titles)
+			iconOnly(
+				tile,
+				label ? label.textContent.trim() : '',
+				'',
+				!settings.titles,
+			)
 			entries.push({
 				key: key,
 				el: tile,
@@ -1144,7 +1177,12 @@
 		var note = text(menu.external || {}, 'note')
 		external.forEach(function (a) {
 			var label = a.querySelector('.app-item__label')
-			iconOnly(a, label ? label.textContent.trim() : '', note, !settings.titles)
+			iconOnly(
+				a,
+				label ? label.textContent.trim() : '',
+				note,
+				!settings.titles,
+			)
 		})
 		external.forEach(function (a, i) {
 			entries.push({
@@ -1229,7 +1267,10 @@
 	 */
 	function iconOnly(el, name, note, on) {
 		if (on && name !== '') {
-			el.setAttribute('aria-label', note !== '' ? name + ' (' + note + ')' : name)
+			el.setAttribute(
+				'aria-label',
+				note !== '' ? name + ' (' + note + ')' : name,
+			)
 			el.setAttribute('data-thematiq-name', name)
 			el.setAttribute(TIP_TARGET, '')
 			return
@@ -1283,9 +1324,9 @@
 		}
 		var drawn = el.querySelector('.' + PINS + '__name')
 		if (
-			drawn !== null &&
-			window.getComputedStyle(drawn).display !== 'none' &&
-			drawn.scrollWidth <= drawn.clientWidth
+			drawn !== null
+			&& window.getComputedStyle(drawn).display !== 'none'
+			&& drawn.scrollWidth <= drawn.clientWidth
 		) {
 			return null
 		}
@@ -1390,7 +1431,9 @@
 		var keep = function (node) {
 			return (
 				onTip(node)
-				|| (state.target !== null && node instanceof Node && state.target.contains(node))
+				|| (state.target !== null
+					&& node instanceof Node
+					&& state.target.contains(node))
 			)
 		}
 		var handlers = {
@@ -1408,11 +1451,17 @@
 				}
 			},
 			mouseout: function (event) {
-				if (keep(event.relatedTarget) || (tipTarget(event.target) === null && !onTip(event.target))) {
+				if (
+					keep(event.relatedTarget)
+					|| (tipTarget(event.target) === null && !onTip(event.target))
+				) {
 					return
 				}
 				later(function () {
-					if (state.target === null || document.activeElement !== state.target) {
+					if (
+						state.target === null
+						|| document.activeElement !== state.target
+					) {
 						hideTip()
 					}
 				}, TIP_HIDE)
@@ -1426,7 +1475,11 @@
 				}
 			},
 			focusout: function (event) {
-				if (state.target !== null && event.target === state.target && !keep(event.relatedTarget)) {
+				if (
+					state.target !== null
+					&& event.target === state.target
+					&& !keep(event.relatedTarget)
+				) {
 					hideTip()
 				}
 			},
@@ -1602,10 +1655,7 @@
 
 		var section = menu.external || {}
 		var sectionTitle = text(menu, 'externalTitle') || text(section, 'title')
-		if (
-			(restExternal.length > 0 || apart.length > 0)
-			&& sectionTitle !== ''
-		) {
+		if ((restExternal.length > 0 || apart.length > 0) && sectionTitle !== '') {
 			var heading = row(grid, 'external', 4999)
 			heading.className = BLOCK + '__heading'
 			if (heading.childElementCount === 0) {
@@ -1663,11 +1713,7 @@
 		var lines = hintAtTitle(menu)
 			? []
 			: [text(labels, 'dragHint'), text(labels, 'moveHint')].filter(Boolean)
-		if (
-			lines.length === 0
-			&& !hintAtTitle(menu)
-			&& text(menu, 'hint') !== ''
-		) {
+		if (lines.length === 0 && !hintAtTitle(menu) && text(menu, 'hint') !== '') {
 			lines = [text(menu, 'hint')]
 		}
 		var label = text(menu, 'manageLabel')
@@ -2145,8 +2191,15 @@
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-give-an-app-its-own-icon-in-the-apps-menu
 	 */
 	function configuredGlyph(menu, key) {
-		var icons = menu && menu.appIcons && typeof menu.appIcons === 'object' ? menu.appIcons : {}
-		var entry = typeof key === 'string' && Object.prototype.hasOwnProperty.call(icons, key) ? icons[key] : null
+		var icons =
+			menu && menu.appIcons && typeof menu.appIcons === 'object'
+				? menu.appIcons
+				: {}
+		var entry =
+			typeof key === 'string'
+			&& Object.prototype.hasOwnProperty.call(icons, key)
+				? icons[key]
+				: null
 		if (
 			!entry
 			|| typeof entry.path !== 'string'
@@ -2156,7 +2209,12 @@
 		}
 		return {
 			path: entry.path,
-			stroke: typeof entry.stroke === 'number' && entry.stroke > 0 && entry.stroke <= 4 ? entry.stroke : 0,
+			stroke:
+				typeof entry.stroke === 'number'
+				&& entry.stroke > 0
+				&& entry.stroke <= 4
+					? entry.stroke
+					: 0,
 		}
 	}
 
@@ -2177,9 +2235,16 @@
 		}
 		var stroke = own.stroke
 		var paint = stroke
-			? "fill='none' stroke='black' stroke-width='" + stroke + "' stroke-linecap='round' stroke-linejoin='round'"
+			? "fill='none' stroke='black' stroke-width='"
+				+ stroke
+				+ "' stroke-linecap='round' stroke-linejoin='round'"
 			: "fill='black'"
-		var svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' " + paint + "><path d='" + own.path + "'/></svg>"
+		var svg =
+			"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' "
+			+ paint
+			+ "><path d='"
+			+ own.path
+			+ "'/></svg>"
 		return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")'
 	}
 
@@ -2260,7 +2325,9 @@
 			return
 		}
 		var pins = el.querySelectorAll(':scope > .' + PINS + '__pin')
-		var titled = el.querySelector(':scope > .' + PINS + '__pin[data-thematiq-titled]')
+		var titled = el.querySelector(
+			':scope > .' + PINS + '__pin[data-thematiq-titled]',
+		)
 		header.toggleAttribute('data-thematiq-pinned', pins.length > 0)
 		header.toggleAttribute('data-thematiq-pins-titled', titled !== null)
 	}
@@ -2493,7 +2560,8 @@
 				var el = nav()
 				if (
 					el !== null
-					&& el.getAttribute('data-thematiq-pins') !== pinsSignature(menu, el)
+					&& el.getAttribute('data-thematiq-pins')
+						!== pinsSignature(menu, el)
 				) {
 					bar.render()
 				}
@@ -2605,7 +2673,10 @@
 				// to a row a fraction too narrow and the last pin wrapped
 				// and folded although it fitted.
 				Array.prototype.forEach.call(pins, function (a, i) {
-					var drawn = Math.max(a.offsetWidth, a.getBoundingClientRect().width)
+					var drawn = Math.max(
+						a.offsetWidth,
+						a.getBoundingClientRect().width,
+					)
 					natural += drawn + (i > 0 ? gap : 0)
 				})
 				// The row is told its pins' width, the width it asks for and
@@ -2949,12 +3020,19 @@
 			}
 		}
 		var shown = function (el) {
-			return el !== null && !el.hasAttribute('data-thematiq-folded') ? el : null
+			return el !== null && !el.hasAttribute('data-thematiq-folded')
+				? el
+				: null
 		}
 		mark('apps-menu-button', document.querySelector('.app-menu__waffle'))
 		mark('apps-menu-list', firstApps(grid))
 		// The side cards sit beside the whole menu, as the TqMenuTour boards draw them.
-		mark('apps-menu-panel', grid.closest('.v-popper__inner') || grid.closest('.app-menu__popover') || grid.parentElement)
+		mark(
+			'apps-menu-panel',
+			grid.closest('.v-popper__inner')
+				|| grid.closest('.app-menu__popover')
+				|| grid.parentElement,
+		)
 		var toggle = grid.querySelector(':scope > [data-thematiq-row="toggle"]')
 		mark('apps-menu-more', shown(toggle))
 		var first = null
@@ -3009,9 +3087,10 @@
 	 */
 	function placeFirstApps(grid, frame) {
 		var toggle = grid.querySelector(':scope > [data-thematiq-row="toggle"]')
-		var limit = toggle !== null && !toggle.hasAttribute('data-thematiq-folded')
-			? Number(toggle.style.order) || 500
-			: 4999
+		var limit =
+			toggle !== null && !toggle.hasAttribute('data-thematiq-folded')
+				? Number(toggle.style.order) || 500
+				: 4999
 		var box = null
 		Array.prototype.forEach.call(grid.children, function (el) {
 			var order = Number(el.style && el.style.order)
@@ -3022,11 +3101,19 @@
 			if (r.width === 0 || r.height === 0) {
 				return
 			}
-			box = box === null
-				? { left: r.left, top: r.top, right: r.right, bottom: r.bottom }
-				: { left: Math.min(box.left, r.left), top: Math.min(box.top, r.top), right: Math.max(box.right, r.right), bottom: Math.max(box.bottom, r.bottom) }
+			box =
+				box === null
+					? { left: r.left, top: r.top, right: r.right, bottom: r.bottom }
+					: {
+							left: Math.min(box.left, r.left),
+							top: Math.min(box.top, r.top),
+							right: Math.max(box.right, r.right),
+							bottom: Math.max(box.bottom, r.bottom),
+						}
 		})
-		var base = frame.offsetParent ? frame.offsetParent.getBoundingClientRect() : { left: 0, top: 0 }
+		var base = frame.offsetParent
+			? frame.offsetParent.getBoundingClientRect()
+			: { left: 0, top: 0 }
 		frame.style.left = (box === null ? 0 : box.left - base.left) + 'px'
 		frame.style.top = (box === null ? 0 : box.top - base.top) + 'px'
 		frame.style.width = (box === null ? 0 : box.right - box.left) + 'px'
@@ -3145,7 +3232,9 @@
 			window.removeEventListener('thematiq:menu-walkthrough-ready', ready)
 			done()
 		})
-		if (document.querySelector('script[data-thematiq-menu-walkthrough]') !== null) {
+		if (
+			document.querySelector('script[data-thematiq-menu-walkthrough]') !== null
+		) {
 			return
 		}
 		var script = document.createElement('script')
@@ -3501,7 +3590,9 @@
 				var grid = document.querySelector('.app-menu__grid')
 				var focusable =
 					grid !== null
-						? grid.querySelector('[data-walkthrough-id="apps-menu-first-entry"]')
+						? grid.querySelector(
+								'[data-walkthrough-id="apps-menu-first-entry"]',
+							)
 						: null
 				if (focusable !== null && typeof focusable.focus === 'function') {
 					focusable.focus()
@@ -3687,7 +3778,12 @@
 					})
 				walkthroughOnScan(menu)
 				var tip = window.thematiqAppMenuTip
-				if (tip && tip.target !== null && (!tip.target.isConnected || tip.target.closest('[data-thematiq-folded]') !== null)) {
+				if (
+					tip
+					&& tip.target !== null
+					&& (!tip.target.isConnected
+						|| tip.target.closest('[data-thematiq-folded]') !== null)
+				) {
 					hideTip()
 				}
 			} finally {

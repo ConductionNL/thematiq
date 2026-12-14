@@ -14,7 +14,8 @@ import postcss from 'postcss'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const SIDEBAR = ':where(body:not(#body-login)) :is(#content, #content-vue) #app-sidebar-vue'
+const SIDEBAR =
+	':where(body:not(#body-login)) :is(#content, #content-vue) #app-sidebar-vue'
 
 /**
  * The top-level rules of a sheet.
@@ -31,7 +32,8 @@ function rulesOf(sheet) {
 		}
 		const decls = {}
 		rule.walkDecls((d) => {
-			decls[d.prop] = d.value.replace(/\s+/g, ' ') + (d.important ? ' !important' : '')
+			decls[d.prop] =
+				d.value.replace(/\s+/g, ' ') + (d.important ? ' !important' : '')
 		})
 		rules.push({ selector: rule.selector.replace(/\s+/g, ' ').trim(), decls })
 	})
@@ -48,7 +50,7 @@ function idCount(selector) {
 	return (selector.replace(/:where\([^)]*\)/g, '').match(/#[\w-]+/g) || []).length
 }
 
-describe('every app\'s sidebar has one width', () => {
+describe("every app's sidebar has one width", () => {
 	const shared = rulesOf('css/workplace-layout.css')
 
 	it('the shared rule sets one width for every app', () => {
@@ -70,16 +72,24 @@ describe('every app\'s sidebar has one width', () => {
 		expect(rule?.decls[prop]).toBe(value)
 	})
 
-	it('outranks the board look\'s index sidebar in nextcloud-vue, which has no id', () => {
+	it("outranks the board look's index sidebar in nextcloud-vue, which has no id", () => {
 		expect(idCount(SIDEBAR)).toBeGreaterThan(0)
 		expect(idCount('.cn-look-board:has(.cn-index-page) > .app-sidebar')).toBe(0)
 	})
 
-	it.each(['mail', 'calendar', 'deck'])('the %s sheet sets no sidebar width or inner padding', (app) => {
-		const own = rulesOf(`css/workplace-apps/${app}.css`).filter(
-			(r) => /#app-sidebar-vue( \.app-sidebar-header__desc| \.app-sidebar__tab)?$/.test(r.selector)
-				&& Object.keys(r.decls).some((p) => /^(--app-sidebar-width|width|padding)$/.test(p)),
-		)
-		expect(own).toEqual([])
-	})
+	it.each(['mail', 'calendar', 'deck'])(
+		'the %s sheet sets no sidebar width or inner padding',
+		(app) => {
+			const own = rulesOf(`css/workplace-apps/${app}.css`).filter(
+				(r) =>
+					/#app-sidebar-vue( \.app-sidebar-header__desc| \.app-sidebar__tab)?$/.test(
+						r.selector,
+					)
+					&& Object.keys(r.decls).some((p) =>
+						/^(--app-sidebar-width|width|padding)$/.test(p),
+					),
+			)
+			expect(own).toEqual([])
+		},
+	)
 })

@@ -52,7 +52,10 @@ export async function markMenuTourSeen(page: Page): Promise<void> {
 				if (version === '') return
 				await fetch(progressUrl, {
 					method: 'PUT',
-					headers: { requesttoken: OC.requestToken, 'Content-Type': 'application/json' },
+					headers: {
+						requesttoken: OC.requestToken,
+						'Content-Type': 'application/json',
+					},
 					body: JSON.stringify({ value: '' }),
 				})
 				await fetch(seenUrl, {
@@ -64,7 +67,11 @@ export async function markMenuTourSeen(page: Page): Promise<void> {
 					body: JSON.stringify({ value: version }),
 				})
 			},
-			{ seenUrl: SEEN_URL, progressUrl: PROGRESS_URL, openApiUrl: OPENAPI_URL },
+			{
+				seenUrl: SEEN_URL,
+				progressUrl: PROGRESS_URL,
+				openApiUrl: OPENAPI_URL,
+			},
 		)
 		.catch(() => undefined)
 }

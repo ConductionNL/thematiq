@@ -23,11 +23,15 @@ const SLOTS = [
 	'--conduction-logo-footer-background-image',
 ]
 const HEADER_VALUE = 'var(--nldesign-logo-url, none)'
-const FOOTER_VALUE = 'var(--nldesign-logo-inverse-url, var(--nldesign-logo-url, none))'
+const FOOTER_VALUE =
+	'var(--nldesign-logo-inverse-url, var(--nldesign-logo-url, none))'
 
 /** The set's declarations, last one wins, comments stripped first (an apostrophe in a comment would swallow the next declarations). */
 function declarationsOf(id) {
-	const css = readFileSync(join(tokensDir, `${id}.css`), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+	const css = readFileSync(join(tokensDir, `${id}.css`), 'utf8').replace(
+		/\/\*[\s\S]*?\*\//g,
+		'',
+	)
 	return effective(readDeclarations(css))
 }
 
@@ -50,39 +54,67 @@ function resolve(value, declared) {
 
 function slotsOf(id) {
 	const declared = declarationsOf(id)
-	return Object.fromEntries(SLOTS.map((slot) => [slot, declared.has(slot) ? resolve(declared.get(slot), declared) : undefined]))
+	return Object.fromEntries(
+		SLOTS.map((slot) => [
+			slot,
+			declared.has(slot) ? resolve(declared.get(slot), declared) : undefined,
+		]),
+	)
 }
 
 const shippedSets = readdirSync(tokensDir)
 	.filter((name) => name.endsWith('.css'))
 	.map((name) => name.slice(0, -4))
 
-describe('the role layer\'s logo slots', () => {
-	it('reference the set\'s logo instead of carrying one', () => {
+describe("the role layer's logo slots", () => {
+	it("reference the set's logo instead of carrying one", () => {
 		const roleLayer = declarationsOf('vng')
-		expect(roleLayer.get('--conduction-logo-header-background-image')).toBe(HEADER_VALUE)
-		expect(roleLayer.get('--conduction-logo-navbar-background-image')).toBe(HEADER_VALUE)
-		expect(roleLayer.get('--conduction-logo-footer-background-image')).toBe(FOOTER_VALUE)
+		expect(roleLayer.get('--conduction-logo-header-background-image')).toBe(
+			HEADER_VALUE,
+		)
+		expect(roleLayer.get('--conduction-logo-navbar-background-image')).toBe(
+			HEADER_VALUE,
+		)
+		expect(roleLayer.get('--conduction-logo-footer-background-image')).toBe(
+			FOOTER_VALUE,
+		)
 	})
 
 	it('give the VNG set its own mark, and a page-named light mark on the footer', () => {
 		const slots = slotsOf('vng')
-		expect(slots['--conduction-logo-header-background-image']).toBe("url('../../img/logos/vng.svg')")
-		expect(slots['--conduction-logo-navbar-background-image']).toBe("url('../../img/logos/vng.svg')")
-		expect(slots['--conduction-logo-footer-background-image']).toBe("url('../../img/logos/vng.svg')")
+		expect(slots['--conduction-logo-header-background-image']).toBe(
+			"url('../../img/logos/vng.svg')",
+		)
+		expect(slots['--conduction-logo-navbar-background-image']).toBe(
+			"url('../../img/logos/vng.svg')",
+		)
+		expect(slots['--conduction-logo-footer-background-image']).toBe(
+			"url('../../img/logos/vng.svg')",
+		)
 		// The role layer names no inverse itself (the fill never copies an --nldesign-* name);
 		// a portal that names one gets it on the footer.
 		const declared = declarationsOf('vng')
 		expect(declared.has('--nldesign-logo-inverse-url')).toBe(false)
 		declared.set('--nldesign-logo-inverse-url', "url('/light.svg')")
-		expect(resolve(declared.get('--conduction-logo-footer-background-image'), declared)).toBe("url('/light.svg')")
+		expect(
+			resolve(
+				declared.get('--conduction-logo-footer-background-image'),
+				declared,
+			),
+		).toBe("url('/light.svg')")
 	})
 
 	it('are filled into a converted set as references, never as an image', () => {
 		const fill = new Map(partialRoleFill(new Map(), {}))
-		expect(fill.get('--conduction-logo-header-background-image')).toBe(HEADER_VALUE)
-		expect(fill.get('--conduction-logo-navbar-background-image')).toBe(HEADER_VALUE)
-		expect(fill.get('--conduction-logo-footer-background-image')).toBe(FOOTER_VALUE)
+		expect(fill.get('--conduction-logo-header-background-image')).toBe(
+			HEADER_VALUE,
+		)
+		expect(fill.get('--conduction-logo-navbar-background-image')).toBe(
+			HEADER_VALUE,
+		)
+		expect(fill.get('--conduction-logo-footer-background-image')).toBe(
+			FOOTER_VALUE,
+		)
 		for (const [name, value] of fill) {
 			if (name.includes('-logo-') === true) {
 				expect(value, name).not.toContain('data:')
@@ -91,13 +123,19 @@ describe('the role layer\'s logo slots', () => {
 	})
 })
 
-describe('a shipped set\'s public-site logo', () => {
-	it('is the set\'s own file when it names one (amsterdam)', () => {
+describe("a shipped set's public-site logo", () => {
+	it("is the set's own file when it names one (amsterdam)", () => {
 		const slots = slotsOf('amsterdam')
-		expect(slots['--conduction-logo-header-background-image']).toBe("url('../../img/logos/amsterdam.svg')")
-		expect(slots['--conduction-logo-navbar-background-image']).toBe("url('../../img/logos/amsterdam.svg')")
+		expect(slots['--conduction-logo-header-background-image']).toBe(
+			"url('../../img/logos/amsterdam.svg')",
+		)
+		expect(slots['--conduction-logo-navbar-background-image']).toBe(
+			"url('../../img/logos/amsterdam.svg')",
+		)
 		// No light mark named: the footer falls back to the set's logo.
-		expect(slots['--conduction-logo-footer-background-image']).toBe("url('../../img/logos/amsterdam.svg')")
+		expect(slots['--conduction-logo-footer-background-image']).toBe(
+			"url('../../img/logos/amsterdam.svg')",
+		)
 	})
 
 	it('is none when the set names no logo (kvk)', () => {
@@ -125,7 +163,10 @@ describe('a shipped set\'s public-site logo', () => {
 			}
 		}
 		for (const [payload, ids] of owners) {
-			expect(new Set(ids).size, `inline logo shared by ${ids.join(', ')}: ${payload.slice(0, 60)}`).toBe(1)
+			expect(
+				new Set(ids).size,
+				`inline logo shared by ${ids.join(', ')}: ${payload.slice(0, 60)}`,
+			).toBe(1)
 		}
 	})
 })

@@ -80,8 +80,15 @@
 			return (n < 10 ? '0' : '') + n
 		}
 		return (
-			two(date.getDate()) + '-' + two(date.getMonth() + 1) + '-' + date.getFullYear()
-			+ ', ' + two(date.getHours()) + ':' + two(date.getMinutes())
+			two(date.getDate())
+			+ '-'
+			+ two(date.getMonth() + 1)
+			+ '-'
+			+ date.getFullYear()
+			+ ', '
+			+ two(date.getHours())
+			+ ':'
+			+ two(date.getMinutes())
 		)
 	}
 
@@ -100,12 +107,16 @@
 		} catch (e) {
 			sets = []
 		}
-		var found = (Array.isArray(sets) ? sets : []).filter(function (set) {
-			return set && set.id === id
-		})[0] || {}
+		var found =
+			(Array.isArray(sets) ? sets : []).filter(function (set) {
+				return set && set.id === id
+			})[0] || {}
 		return {
 			name: found.name || id || '',
-			version: found.upstreamVersion || (found.licence && found.licence.version) || '',
+			version:
+				found.upstreamVersion
+				|| (found.licence && found.licence.version)
+				|| '',
 		}
 	}
 
@@ -120,10 +131,18 @@
 		var set = setNamed(id)
 		if (set.version !== '') {
 			return applied
-				? tr('Token set {set}, version {version}, applied', { set: set.name, version: set.version })
-				: tr('Token set {set}, version {version}', { set: set.name, version: set.version })
+				? tr('Token set {set}, version {version}, applied', {
+						set: set.name,
+						version: set.version,
+					})
+				: tr('Token set {set}, version {version}', {
+						set: set.name,
+						version: set.version,
+					})
 		}
-		return applied ? tr('Token set {set} applied', { set: set.name }) : tr('Token set {set}', { set: set.name })
+		return applied
+			? tr('Token set {set} applied', { set: set.name })
+			: tr('Token set {set}', { set: set.name })
 	}
 
 	/**
@@ -137,19 +156,31 @@
 		var current = status.current || {}
 		if (status.completed) {
 			return {
-				state: tr('Completed by {user} on {date}', { user: status.completed.by, date: when(status.completed.at) }),
-				detail: setLine(current.tokenSet || '', true)
-					+ (current.nextcloudThemeFollows ? ' · ' + tr('Nextcloud theme kept in line') : ''),
+				state: tr('Completed by {user} on {date}', {
+					user: status.completed.by,
+					date: when(status.completed.at),
+				}),
+				detail:
+					setLine(current.tokenSet || '', true)
+					+ (current.nextcloudThemeFollows
+						? ' · ' + tr('Nextcloud theme kept in line')
+						: ''),
 			}
 		}
 		if (status.skipped) {
 			return {
-				state: tr('Skipped by {user} on {date}', { user: status.skipped.by, date: when(status.skipped.at) }),
+				state: tr('Skipped by {user} on {date}', {
+					user: status.skipped.by,
+					date: when(status.skipped.at),
+				}),
 				detail: '',
 			}
 		}
 		if (status.configured) {
-			return { state: tr('Set up by an earlier version'), detail: setLine(current.tokenSet || '', false) }
+			return {
+				state: tr('Set up by an earlier version'),
+				detail: setLine(current.tokenSet || '', false),
+			}
 		}
 		return { state: tr('Not set up yet'), detail: '' }
 	}
@@ -167,11 +198,18 @@
 		var installed = status.version || ''
 		var configured = '-'
 		if (installed !== '') {
-			configured = installed === code
-				? tr('{version}, up to date', { version: installed })
-				: tr('{version}, waiting for the upgrade', { version: installed })
+			configured =
+				installed === code
+					? tr('{version}, up to date', { version: installed })
+					: tr('{version}, waiting for the upgrade', {
+							version: installed,
+						})
 		}
-		return { version: code || '-', configured: configured, nextcloud: status.nextcloudVersion || '-' }
+		return {
+			version: code || '-',
+			configured: configured,
+			nextcloud: status.nextcloudVersion || '-',
+		}
 	}
 
 	/**
@@ -182,7 +220,10 @@
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-version-card-shows-the-setup-and-runs-it-again-req-tqfs-012
 	 */
 	function setUpAgain(status) {
-		if (win.thematiqSetupWizard && typeof win.thematiqSetupWizard.open === 'function') {
+		if (
+			win.thematiqSetupWizard
+			&& typeof win.thematiqSetupWizard.open === 'function'
+		) {
 			win.thematiqSetupWizard.open(status)
 			return
 		}
@@ -245,7 +286,10 @@
 		setup.disabled = true
 		walkthrough.addEventListener('click', function () {
 			// Unavailable: a no-op, the note says why.
-			if (walkthrough.getAttribute('aria-disabled') !== 'true' && typeof win.thematiqAppMenuReplay === 'function') {
+			if (
+				walkthrough.getAttribute('aria-disabled') !== 'true'
+				&& typeof win.thematiqAppMenuReplay === 'function'
+			) {
 				win.thematiqAppMenuReplay()
 			}
 		})
@@ -261,7 +305,10 @@
 				setUpAgain(status)
 			}
 		})
-		return Promise.all([read('/api/setup/status'), read('/settings/config-source')]).then(function (answers) {
+		return Promise.all([
+			read('/api/setup/status'),
+			read('/settings/config-source'),
+		]).then(function (answers) {
 			status = answers[0]
 			var source = answers[1] || {}
 			if (status === null) {
@@ -269,11 +316,16 @@
 			}
 			var lines = describe(status)
 			var rows = versions(status)
-			card.querySelector('.thematiq-version-card__version').textContent = rows.version
-			card.querySelector('.thematiq-version-card__configured').textContent = rows.configured
-			card.querySelector('.thematiq-version-card__nextcloud').textContent = rows.nextcloud
-			card.querySelector('.thematiq-version-card__state').textContent = lines.state
-			card.querySelector('.thematiq-version-card__detail').textContent = lines.detail
+			card.querySelector('.thematiq-version-card__version').textContent =
+				rows.version
+			card.querySelector('.thematiq-version-card__configured').textContent =
+				rows.configured
+			card.querySelector('.thematiq-version-card__nextcloud').textContent =
+				rows.nextcloud
+			card.querySelector('.thematiq-version-card__state').textContent =
+				lines.state
+			card.querySelector('.thematiq-version-card__detail').textContent =
+				lines.detail
 			var managed = source.managed === true
 			setup.disabled = managed
 			card.querySelector('.thematiq-version-card__locked').hidden = !managed

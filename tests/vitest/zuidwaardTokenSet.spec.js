@@ -619,7 +619,7 @@ describe('zuidwaard: the font', () => {
 	})
 })
 
-describe('zuidwaard: the create menu names the company\'s objects', () => {
+describe("zuidwaard: the create menu names the company's objects", () => {
 	const ITEMS = ENTRY.app_menu.create_items
 	const PAGES = [
 		['Nieuwe lead', 'New lead', 'pipelinq'],
@@ -633,11 +633,17 @@ describe('zuidwaard: the create menu names the company\'s objects', () => {
 
 	it('lists the own action first and then the seven choices of board zuidwaard/CreateMenu, in order', () => {
 		expect(ITEMS).toHaveLength(8)
-		expect(ITEMS[0]).toEqual({ own: true, path: 'M12 5v14M5 12h14', stroke: 1.6 })
-		expect(ITEMS.slice(1).map((item) => item.label.nl)).toEqual(PAGES.map(([nl]) => nl))
+		expect(ITEMS[0]).toEqual({
+			own: true,
+			path: 'M12 5v14M5 12h14',
+			stroke: 1.6,
+		})
+		expect(ITEMS.slice(1).map((item) => item.label.nl)).toEqual(
+			PAGES.map(([nl]) => nl),
+		)
 	})
 
-	it('names each page entry\'s app, so it stays away where that app is not in the navigation', () => {
+	it("names each page entry's app, so it stays away where that app is not in the navigation", () => {
 		ITEMS.slice(1).forEach((item, i) => {
 			const app = PAGES[i][2]
 			if (app === null) {
@@ -666,8 +672,10 @@ describe('zuidwaard: the create menu names the company\'s objects', () => {
 		}
 	})
 
-	it('only lists apps the set\'s own app menu knows', () => {
-		const known = ENTRY.app_menu.groups.flatMap((group) => group.apps.map((app) => app.id))
+	it("only lists apps the set's own app menu knows", () => {
+		const known = ENTRY.app_menu.groups.flatMap((group) =>
+			group.apps.map((app) => app.id),
+		)
 		for (const item of ITEMS) {
 			if (typeof item.app === 'string') {
 				expect(known, item.app).toContain(item.app)

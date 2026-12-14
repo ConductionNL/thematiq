@@ -169,7 +169,9 @@ describe('pinned apps in the top bar', () => {
 		installState({ labels: LABELS, order: [], pins: ['files', 'deck'] })
 		await loadScript()
 		const current = () =>
-			bar().querySelector('[data-thematiq-pin="files"]').getAttribute('aria-current')
+			bar()
+				.querySelector('[data-thematiq-pin="files"]')
+				.getAttribute('aria-current')
 
 		document.documentElement.setAttribute('data-page-name', 'Dashboard')
 		await tick()
@@ -190,7 +192,9 @@ describe('pinned apps in the top bar', () => {
 		installState({ labels: LABELS, order: [], pins: ['files', 'deck'] })
 		await loadScript()
 		const current = () =>
-			bar().querySelector('[data-thematiq-pin="files"]').getAttribute('aria-current')
+			bar()
+				.querySelector('[data-thematiq-pin="files"]')
+				.getAttribute('aria-current')
 		expect(current()).toBe('page')
 
 		bar().style.setProperty('--thematiq-pin-current', 'none')
@@ -220,7 +224,7 @@ describe('pinned apps in the top bar', () => {
 		expect(header.hasAttribute('data-thematiq-pinned')).toBe(false)
 	})
 
-	it('reads the pin row\'s computed style once, not on every change under body', async () => {
+	it("reads the pin row's computed style once, not on every change under body", async () => {
 		page()
 		installState({ labels: LABELS, order: [], pins: ['files', 'deck'] })
 		await loadScript()
@@ -249,7 +253,11 @@ describe('pinned apps in the top bar', () => {
 					title: 'Apps',
 					apps: [
 						{ id: 'docs', title: 'Docs', href: '/docs/' },
-						{ id: 'nowhere', title: 'Nowhere', href: 'https://example.org/' },
+						{
+							id: 'nowhere',
+							title: 'Nowhere',
+							href: 'https://example.org/',
+						},
 					],
 				},
 			],
@@ -448,13 +456,18 @@ describe('pinned apps in the top bar', () => {
 
 		// A web font narrows the pins: their own sizes change, the clamped
 		// row's does not; the fold runs again and writes the new row width.
-		pins.forEach((a) => Object.defineProperty(a, 'offsetWidth', { value: 60, configurable: true }))
+		pins.forEach((a) =>
+			Object.defineProperty(a, 'offsetWidth', {
+				value: 60,
+				configurable: true,
+			}),
+		)
 		callback([{ target: pins[1] }])
 		expect(bar().style.width).toBe('120px')
 		delete global.ResizeObserver
 	})
 
-	it('gives the row its pins\' drawn widths, fractions included, so the last pin does not fold', async () => {
+	it("gives the row its pins' drawn widths, fractions included, so the last pin does not fold", async () => {
 		let callback = null
 		global.ResizeObserver = class {
 			constructor(cb) {
@@ -473,8 +486,18 @@ describe('pinned apps in the top bar', () => {
 		// fraction short, the last pin wrapped and folded. The drawn width counts.
 		const pins = Array.from(bar().querySelectorAll('a[data-thematiq-pin]'))
 		pins.forEach((a) => {
-			Object.defineProperty(a, 'offsetWidth', { value: 72, configurable: true })
-			a.getBoundingClientRect = () => ({ width: 72.3, height: 40, top: 0, bottom: 40, left: 0, right: 72.3 })
+			Object.defineProperty(a, 'offsetWidth', {
+				value: 72,
+				configurable: true,
+			})
+			a.getBoundingClientRect = () => ({
+				width: 72.3,
+				height: 40,
+				top: 0,
+				bottom: 40,
+				left: 0,
+				right: 72.3,
+			})
 		})
 		callback([{ target: pins[1] }])
 		expect(parseFloat(bar().style.width)).toBeGreaterThanOrEqual(72.3 * 2)

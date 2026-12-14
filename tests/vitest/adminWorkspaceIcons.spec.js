@@ -150,10 +150,14 @@ describe('the workspace icons block', () => {
 	})
 
 	it('names the uploaded file of a set image, as TqBrandPerApp draws it', async () => {
-		status = { 'mobile-logo': '/logo.svg', names: { 'mobile-logo': 'zuiddrecht-mobiel.svg' } }
+		status = {
+			'mobile-logo': '/logo.svg',
+			names: { 'mobile-logo': 'zuiddrecht-mobiel.svg' },
+		}
 		await loadScript()
 		expect(
-			row('mobile-logo').querySelector('.nldesign-workspace-icons__file').textContent,
+			row('mobile-logo').querySelector('.nldesign-workspace-icons__file')
+				.textContent,
 		).toBe('zuiddrecht-mobiel.svg')
 	})
 

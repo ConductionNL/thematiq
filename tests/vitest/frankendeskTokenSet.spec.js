@@ -421,7 +421,9 @@ describe('La Frankendesk is the lasuite structure in the tricolore palette', () 
 		for (const weight of [400, 500, 700]) {
 			const file = `css/fonts/public-sans-latin-${weight}-normal.woff2`
 			expect(fs.existsSync(path.join(ROOT, file)), file).toBe(true)
-			expect(override).toContain(`../fonts/public-sans-latin-${weight}-normal.woff2`)
+			expect(override).toContain(
+				`../fonts/public-sans-latin-${weight}-normal.woff2`,
+			)
 		}
 	})
 
@@ -481,8 +483,8 @@ describe('the La Frankendesk dark logo (thematiq#1021)', () => {
 	const DARK_HEADER = '#1e1e1e'
 	const LIGHT_INK_BOARD = '#000091'
 	const svgColours = (svg, attr = '(?:fill|stroke)') =>
-		[...svg.matchAll(new RegExp(`${attr}="(#[0-9a-f]{3,8})"`, 'gi'))].map(
-			(m) => m[1].toLowerCase(),
+		[...svg.matchAll(new RegExp(`${attr}="(#[0-9a-f]{3,8})"`, 'gi'))].map((m) =>
+			m[1].toLowerCase(),
 		)
 	const stripComments = (svg) => svg.replace(/<!--[\s\S]*?-->/g, '')
 

@@ -929,8 +929,8 @@
 		var bar =
 			light === true
 				? ['workplace', 'hairline'].indexOf(
-					effective('thematiq-header-style'),
-				) !== -1
+						effective('thematiq-header-style'),
+					) !== -1
 					? tr('White top bar with your name and role')
 					: tr('White top bar')
 				: tr('Top bar in the primary colour')
@@ -1244,7 +1244,9 @@
 							: ''
 					var url =
 						window.OC && typeof window.OC.generateUrl === 'function'
-							? window.OC.generateUrl('/apps/thematiq/app-menu/defaults')
+							? window.OC.generateUrl(
+									'/apps/thematiq/app-menu/defaults',
+								)
 							: '/index.php/apps/thematiq/app-menu/defaults'
 					fetch(url, {
 						method: 'POST',
@@ -1265,7 +1267,10 @@
 							savedState[input.id] = !on
 							alertEl.textContent = tr(
 								'The setting could not be saved: {reason}',
-								{ reason: error && error.message ? error.message : '' },
+								{
+									reason:
+										error && error.message ? error.message : '',
+								},
 							)
 							alertEl.hidden = false
 						})

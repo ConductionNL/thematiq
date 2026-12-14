@@ -606,7 +606,11 @@ test.describe('token-sets', () => {
 			)
 			expect(res.status).toBe(200)
 			// nextcloudFollowed: false, Nextcloud's theme does not follow the set here (first-time-setup REQ-TQFS-013).
-			expect(res.json).toEqual({ status: 'ok', tokenSet: 'utrecht', nextcloudFollowed: false })
+			expect(res.json).toEqual({
+				status: 'ok',
+				tokenSet: 'utrecht',
+				nextcloudFollowed: false,
+			})
 			expect(await getTokenSet(page, await requestToken(page))).toBe('utrecht')
 		})
 	})
@@ -977,7 +981,11 @@ test.describe('token-sets', () => {
 				'/apps/thematiq/settings/tokenset',
 				{ tokenSet: 'denhaag' },
 			)
-			expect(res.json).toEqual({ status: 'ok', tokenSet: 'denhaag', nextcloudFollowed: false })
+			expect(res.json).toEqual({
+				status: 'ok',
+				tokenSet: 'denhaag',
+				nextcloudFollowed: false,
+			})
 			expect(await getTokenSet(page, await requestToken(page))).toBe('denhaag')
 		})
 	})
@@ -1715,7 +1723,9 @@ test.describe('token-sets', () => {
 	}) => {
 		// The page's first reads come with its render; this test stubs one, so the page fetches.
 		await page.addInitScript(() => {
-			(window as unknown as { ThematiqBootReadsOff: boolean }).ThematiqBootReadsOff = true
+			;(
+				window as unknown as { ThematiqBootReadsOff: boolean }
+			).ThematiqBootReadsOff = true
 		})
 		// The server never sends an incomplete finding for an upload today (the
 		// spec says so), so the list response is stubbed to hold all three

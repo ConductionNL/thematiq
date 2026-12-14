@@ -15,13 +15,25 @@
  * The steps in order (rail: Welcome, House style, Nextcloud theme, Login page, Apps menu, Done). All
  * six are always in the rail; the Nextcloud theme step is passed over for Nextcloud default.
  */
-export const STEP_IDS = ['welcome', 'house-style', 'nextcloud-theme', 'login-page', 'apps-menu', 'done']
+export const STEP_IDS = [
+	'welcome',
+	'house-style',
+	'nextcloud-theme',
+	'login-page',
+	'apps-menu',
+	'done',
+]
 
 /** The set that means "no house style, only the apps menu". */
 export const NEXTCLOUD_DEFAULT = 'nextcloud'
 
 /** The sets the house style step offers first, after the stored set (TqSetupHouseStyle). */
-export const FEATURED_SETS = ['zuiddrecht', 'rijkshuisstijl', 'amsterdam', 'rotterdam']
+export const FEATURED_SETS = [
+	'zuiddrecht',
+	'rijkshuisstijl',
+	'amsterdam',
+	'rotterdam',
+]
 
 /** The walkthrough the done step hands over to (change apps-menu-walkthrough, REQ-TQWT-002). */
 export const WALKTHROUGH = {
@@ -44,7 +56,7 @@ export const MENU_RANGES = { columns: [3, 5], rowsAboveFold: [1, 3] }
 export function initialChoices(status) {
 	const known = status || {}
 	const current = known.current || {}
-	const stored = (known.completed || known.configured) ? current : {}
+	const stored = known.completed || known.configured ? current : {}
 	return {
 		tokenSet: current.tokenSet || NEXTCLOUD_DEFAULT,
 		confirmRestricted: false,
@@ -138,7 +150,9 @@ export function readableOn(colour) {
 		return null
 	}
 	// Contrast with black is (L + 0.05) / 0.05, with white 1.05 / (L + 0.05).
-	return (luminance + 0.05) / 0.05 >= 1.05 / (luminance + 0.05) ? '#000000' : '#ffffff'
+	return (luminance + 0.05) / 0.05 >= 1.05 / (luminance + 0.05)
+		? '#000000'
+		: '#ffffff'
 }
 
 /**
@@ -153,10 +167,18 @@ export function relativeLuminance(colour) {
 	if (match === null) {
 		return null
 	}
-	const hex = match[1].length === 3 ? match[1].split('').map((c) => c + c).join('') : match[1]
+	const hex =
+		match[1].length === 3
+			? match[1]
+					.split('')
+					.map((c) => c + c)
+					.join('')
+			: match[1]
 	const [r, g, b] = [0, 2, 4].map((at) => {
 		const channel = parseInt(hex.slice(at, at + 2), 16) / 255
-		return channel <= 0.04045 ? channel / 12.92 : Math.pow((channel + 0.055) / 1.055, 2.4)
+		return channel <= 0.04045
+			? channel / 12.92
+			: Math.pow((channel + 0.055) / 1.055, 2.4)
 	})
 	return 0.2126 * r + 0.7152 * g + 0.0722 * b
 }
@@ -172,7 +194,12 @@ export function relativeLuminance(colour) {
  */
 export function confirmationNeeded(tokenSet, licences) {
 	const entry = (licences || []).find((item) => item && item.id === tokenSet)
-	if (!entry || !entry.licence || entry.licence.restricted !== true || entry.confirmation) {
+	if (
+		!entry
+		|| !entry.licence
+		|| entry.licence.restricted !== true
+		|| entry.confirmation
+	) {
 		return null
 	}
 	return entry
@@ -187,7 +214,10 @@ export function confirmationNeeded(tokenSet, licences) {
  * @spec openspec/specs/first-time-setup/spec.md#requirement-the-house-style-step-chooses-a-token-set-and-its-licence-confirmation-req-tqfs-007
  */
 export function houseStyleReady(choices, licences) {
-	return confirmationNeeded(choices.tokenSet, licences) === null || choices.confirmRestricted === true
+	return (
+		confirmationNeeded(choices.tokenSet, licences) === null
+		|| choices.confirmRestricted === true
+	)
 }
 
 /**
@@ -204,24 +234,33 @@ export function houseStyleReady(choices, licences) {
 export function applyRequest(choices, licences) {
 	const body = {
 		tokenSet: choices.tokenSet,
-		nextcloudThemeFollows: choices.tokenSet !== NEXTCLOUD_DEFAULT && choices.nextcloudThemeFollows === true,
+		nextcloudThemeFollows:
+			choices.tokenSet !== NEXTCLOUD_DEFAULT
+			&& choices.nextcloudThemeFollows === true,
 		loginStyle: choices.loginStyle,
 		hideSlogan: choices.hideSlogan === true,
 		menu: choices.menu.enabled
 			? {
-				enabled: true,
-				columns: clamp(choices.menu.columns, MENU_RANGES.columns, 4),
-				rowsAboveFold: clamp(choices.menu.rowsAboveFold, MENU_RANGES.rowsAboveFold, 2),
-				titles: choices.menu.titles !== false,
-				payoff: choices.menu.payoff === true,
-				showCreateRow: choices.menu.showCreateRow === true,
-				showExternalApps: choices.menu.showExternalApps === true,
-				showCreateButton: choices.menu.showCreateButton === true,
-				showContactsMenu: choices.menu.showContactsMenu === true,
-			}
+					enabled: true,
+					columns: clamp(choices.menu.columns, MENU_RANGES.columns, 4),
+					rowsAboveFold: clamp(
+						choices.menu.rowsAboveFold,
+						MENU_RANGES.rowsAboveFold,
+						2,
+					),
+					titles: choices.menu.titles !== false,
+					payoff: choices.menu.payoff === true,
+					showCreateRow: choices.menu.showCreateRow === true,
+					showExternalApps: choices.menu.showExternalApps === true,
+					showCreateButton: choices.menu.showCreateButton === true,
+					showContactsMenu: choices.menu.showContactsMenu === true,
+				}
 			: { enabled: false },
 	}
-	if (confirmationNeeded(choices.tokenSet, licences) !== null && choices.confirmRestricted === true) {
+	if (
+		confirmationNeeded(choices.tokenSet, licences) !== null
+		&& choices.confirmRestricted === true
+	) {
 		body.confirmRestricted = true
 	}
 	return body
@@ -243,7 +282,14 @@ export function partsOf(result) {
 }
 
 /** The parts of Nextcloud's theme Apply may write, in the order the done step names them. */
-export const THEME_SLOTS = ['logo', 'logoheader', 'primary_color', 'background_color', 'background', 'favicon']
+export const THEME_SLOTS = [
+	'logo',
+	'logoheader',
+	'primary_color',
+	'background_color',
+	'background',
+	'favicon',
+]
 
 /**
  * What Apply did to Nextcloud's theme, from its answer: whether the theme follows the set, and which
@@ -255,8 +301,13 @@ export const THEME_SLOTS = ['logo', 'logoheader', 'primary_color', 'background_c
  */
 export function themeOutcome(result) {
 	const theme = (result && result.nextcloudTheme) || {}
-	const slots = (list) => THEME_SLOTS.filter((slot) => Array.isArray(list) && list.includes(slot))
-	return { follows: theme.follows === true, applied: slots(theme.applied), missing: slots(theme.missing) }
+	const slots = (list) =>
+		THEME_SLOTS.filter((slot) => Array.isArray(list) && list.includes(slot))
+	return {
+		follows: theme.follows === true,
+		applied: slots(theme.applied),
+		missing: slots(theme.missing),
+	}
 }
 
 /**
@@ -266,5 +317,10 @@ export function themeOutcome(result) {
  * @spec openspec/specs/first-time-setup/spec.md#requirement-the-done-step-sums-up-and-offers-the-apps-menu-walkthrough-req-tqfs-011
  */
 export function immediateWalkthrough() {
-	return JSON.stringify({ tourId: WALKTHROUGH.tourId, stepId: WALKTHROUGH.firstStep, index: 0, immediate: true })
+	return JSON.stringify({
+		tourId: WALKTHROUGH.tourId,
+		stepId: WALKTHROUGH.firstStep,
+		index: 0,
+		immediate: true,
+	})
 }

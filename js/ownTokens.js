@@ -157,7 +157,9 @@
 			event.stopPropagation()
 			var open = menu.hidden
 			Array.prototype.forEach.call(
-				document.querySelectorAll('.nldesign-own-token-actions [role="menu"]'),
+				document.querySelectorAll(
+					'.nldesign-own-token-actions [role="menu"]',
+				),
 				function (other) {
 					other.hidden = true
 					other.previousSibling.setAttribute('aria-expanded', 'false')
@@ -408,9 +410,15 @@
 					},
 					{
 						label: t('thematiq', 'Deprecate'),
-						name: t('thematiq', 'Deprecate {name}', { name: token.name }),
+						name: t('thematiq', 'Deprecate {name}', {
+							name: token.name,
+						}),
 						run: function (from) {
-							openDeprecationDialog(from, token.name, token.deprecation)
+							openDeprecationDialog(
+								from,
+								token.name,
+								token.deprecation,
+							)
 						},
 					},
 					{

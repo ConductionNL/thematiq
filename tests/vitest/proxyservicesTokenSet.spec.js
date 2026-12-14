@@ -329,7 +329,9 @@ describe('proxyservices: the manifest entry', () => {
 			holder: 'Proxy Services B.V.',
 			restricted: true,
 		})
-		expect(fs.existsSync(path.join(ROOT, 'css/tokens/proxyservices.LICENSE.md'))).toBe(true)
+		expect(
+			fs.existsSync(path.join(ROOT, 'css/tokens/proxyservices.LICENSE.md')),
+		).toBe(true)
 		expect(ENTRY.theming.primary_color.toLowerCase()).toBe(
 			LIGHT['--nldesign-color-primary'].toLowerCase(),
 		)
@@ -400,16 +402,22 @@ describe('proxyservices: the palette', () => {
 		expect(LIGHT['--nldesign-color-button-primary-text']).toBe('#000000')
 		expect(LIGHT['--nldesign-color-accent']).toBe('#fa3200')
 		expect(LIGHT['--nldesign-color-accent-text']).toBe('#000000')
-		expect(LIGHT['--nldesign-component-navigation-badge-background-color']).toBe('#fa3200')
+		expect(LIGHT['--nldesign-component-navigation-badge-background-color']).toBe(
+			'#fa3200',
+		)
 		expect(LIGHT['--nldesign-component-navigation-badge-color']).toBe('#000000')
 		expect(LIGHT['--nldesign-hero-action-color']).toBe('#000000')
 		for (const token of Object.keys(LIGHT).filter(
-			(name) => /link|primary|focus/.test(name) && !/button-primary-(background|border)/.test(name),
+			(name) =>
+				/link|primary|focus/.test(name)
+				&& !/button-primary-(background|border)/.test(name),
 		)) {
 			expect(LIGHT[token].toUpperCase(), token).not.toContain(ORANGE)
 		}
 		for (const token of Object.keys(LIGHT).filter(
-			(name) => /-(text|color)$/.test(name) && !/stripe|border|accent$|background-color$/.test(name),
+			(name) =>
+				/-(text|color)$/.test(name)
+				&& !/stripe|border|accent$|background-color$/.test(name),
 		)) {
 			expect(LIGHT[token].toUpperCase(), token).not.toBe(ORANGE)
 		}
@@ -480,7 +488,10 @@ describe('proxyservices: every text pair reaches AA', () => {
 
 	it('measures the accent text on the orange itself in the light', () => {
 		expect(
-			ratio(LIGHT['--nldesign-color-accent-text'], LIGHT['--nldesign-color-accent']),
+			ratio(
+				LIGHT['--nldesign-color-accent-text'],
+				LIGHT['--nldesign-color-accent'],
+			),
 		).toBeGreaterThanOrEqual(4.5)
 	})
 
@@ -523,7 +534,9 @@ describe('proxyservices: the dark scheme', () => {
 				if (!inMedia && !/data-theme/.test(rule.selector)) {
 					rule.walkDecls((d) => {
 						if (/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i.test(d.value)) {
-							literals.push(rule.selector + ' ' + d.prop + ': ' + d.value)
+							literals.push(
+								rule.selector + ' ' + d.prop + ': ' + d.value,
+							)
 						}
 					})
 				}
@@ -533,8 +546,12 @@ describe('proxyservices: the dark scheme', () => {
 
 	it('keeps the orange with black on it in both dark scopes', () => {
 		for (const scope of [OVERRIDES.media, OVERRIDES.explicit]) {
-			expect(scope['--nldesign-component-navigation-badge-background-color']).toBe('#fa3200')
-			expect(scope['--nldesign-component-navigation-badge-color']).toBe('#000000')
+			expect(
+				scope['--nldesign-component-navigation-badge-background-color'],
+			).toBe('#fa3200')
+			expect(scope['--nldesign-component-navigation-badge-color']).toBe(
+				'#000000',
+			)
 		}
 	})
 
@@ -579,7 +596,9 @@ describe('proxyservices: the logo on the login card', () => {
 	const [light, dark] = loginLogoRules('css/token-overrides/proxyservices.css')
 
 	it('follows the NL Design rule it overrides, selector for selector', () => {
-		expect(base.decls['background-image']).toBe('var(--nldesign-logo-url, none) !important')
+		expect(base.decls['background-image']).toBe(
+			'var(--nldesign-logo-url, none) !important',
+		)
 		expect(light.selectors).toEqual(base.selectors)
 		expect(dark.selectors).toEqual(base.selectors)
 	})
@@ -593,7 +612,8 @@ describe('proxyservices: the logo on the login card', () => {
 		})
 		expect(dark.media).toMatch(/prefers-color-scheme:\s*dark/)
 		expect(dark.decls).toEqual({
-			'background-image': "url('../../img/logos/proxyservices-dark.svg') !important",
+			'background-image':
+				"url('../../img/logos/proxyservices-dark.svg') !important",
 		})
 		// The artwork is 1000 by 281: at 56px high it is 199.3px wide.
 		const [, width, height] = /viewBox="0 0 (\d+) (\d+)"/
@@ -625,7 +645,10 @@ describe('proxyservices: the font', () => {
 			}))
 			expect(served.map((f) => f.weight).sort()).toEqual(['400', '500', '600'])
 			for (const { file } of served) {
-				expect(fs.existsSync(path.join(ROOT, path.dirname(sheet), file)), file).toBe(true)
+				expect(
+					fs.existsSync(path.join(ROOT, path.dirname(sheet), file)),
+					file,
+				).toBe(true)
 			}
 			expect(read(sheet)).toMatch(/Poppins — OFL-1\.1/)
 		},
@@ -635,12 +658,14 @@ describe('proxyservices: the font', () => {
 describe('proxyservices: the sign-in button (board SignIn)', () => {
 	for (const [scheme, { tokens }] of Object.entries(SCHEMES)) {
 		it('is the orange with black on it in the ' + scheme + ' scheme', () => {
-			const background = tokens['--nldesign-component-login-button-background-color']
+			const background =
+				tokens['--nldesign-component-login-button-background-color']
 			const text = tokens['--nldesign-component-login-button-color']
 			expect(background).toBe('#fa3200')
 			expect(text).toBe('#000000')
 			expect(ratio(text, background)).toBeGreaterThanOrEqual(4.5)
-			const hover = tokens['--nldesign-component-login-button-hover-background-color']
+			const hover =
+				tokens['--nldesign-component-login-button-hover-background-color']
 			expect(hover).toBe('#ffffff')
 			expect(ratio(text, hover)).toBeGreaterThanOrEqual(4.5)
 		})

@@ -31,13 +31,19 @@ const BELL_REQUEST = /\/apps\/thematiq\/api\/bell-count/
 
 /** The current user's id. */
 async function currentUser(page: Page): Promise<string> {
-	await page.waitForFunction(() => typeof (window as any).OC?.getCurrentUser === 'function')
+	await page.waitForFunction(
+		() => typeof (window as any).OC?.getCurrentUser === 'function',
+	)
 	return page.evaluate(() => String((window as any).OC.getCurrentUser().uid))
 }
 
 /** Dismiss every notification of the signed-in person. */
 async function dismissAll(page: Page): Promise<void> {
-	const res = await api(page, 'DELETE', '/ocs/v2.php/apps/notifications/api/v2/notifications?format=json')
+	const res = await api(
+		page,
+		'DELETE',
+		'/ocs/v2.php/apps/notifications/api/v2/notifications?format=json',
+	)
 	expect(res.status).toBeLessThan(300)
 }
 
@@ -48,15 +54,20 @@ async function notify(page: Page, n: number): Promise<void> {
 		async ({ user, n }) => {
 			let ok = 0
 			for (let i = 0; i < n; i++) {
-				const res = await fetch(`/ocs/v2.php/apps/notifications/api/v2/admin_notifications/${encodeURIComponent(user)}?format=json`, {
-					method: 'POST',
-					headers: {
-						'OCS-APIRequest': 'true',
-						'Content-Type': 'application/json',
-						requesttoken: (window as any).OC.requestToken,
+				const res = await fetch(
+					`/ocs/v2.php/apps/notifications/api/v2/admin_notifications/${encodeURIComponent(user)}?format=json`,
+					{
+						method: 'POST',
+						headers: {
+							'OCS-APIRequest': 'true',
+							'Content-Type': 'application/json',
+							requesttoken: (window as any).OC.requestToken,
+						},
+						body: JSON.stringify({
+							shortMessage: `thematiq e2e bell ${i + 1}`,
+						}),
 					},
-					body: JSON.stringify({ shortMessage: `thematiq e2e bell ${i + 1}` }),
-				})
+				)
 				if (res.ok) ok++
 			}
 			return ok
@@ -64,7 +75,11 @@ async function notify(page: Page, n: number): Promise<void> {
 		{ user, n },
 	)
 	expect(made).toBe(n)
-	const list = await api(page, 'GET', '/ocs/v2.php/apps/notifications/api/v2/notifications?format=json')
+	const list = await api(
+		page,
+		'GET',
+		'/ocs/v2.php/apps/notifications/api/v2/notifications?format=json',
+	)
 	// The notifications app's list answers at most 25 items.
 	expect(list.json?.ocs?.data?.length).toBe(Math.min(n, 25))
 }
@@ -92,21 +107,30 @@ test.describe('the number of unread notifications on the bell', () => {
 	test.describe.configure({ mode: 'serial' })
 
 	// @e2e workplace-layout::kvk-with-three-unread-notifications
-	test('KVK: three unread notifications put 3 on the bell in an 18px red badge', async ({ page, browser }) => {
+	test('KVK: three unread notifications put 3 on the bell in an 18px red badge', async ({
+		page,
+		browser,
+	}) => {
 		await page.goto(FILES, { waitUntil: 'domcontentloaded' })
 		await dismissAll(page)
 		try {
 			await notify(page, 3)
 			await withThemeState(browser, { tokenSet: 'kvk' }, async () => {
 				await page.goto(FILES, { waitUntil: 'domcontentloaded' })
-				await expect(page.locator(TRIGGER)).toHaveAttribute('data-thematiq-bell-count', '3', { timeout: 30_000 })
+				await expect(page.locator(TRIGGER)).toHaveAttribute(
+					'data-thematiq-bell-count',
+					'3',
+					{ timeout: 30_000 },
+				)
 				const drawn = await bell(page)
 				expect(drawn?.dot).toBe(true)
 				expect(drawn?.content).toBe('"3"')
 				expect(drawn?.size).toBe('11px')
 				expect(drawn?.weight).toBe('700')
 				expect(drawn?.colour).toBe('rgb(255, 255, 255)')
-				expect(drawn?.ground).toBe(await resolveColor(page, 'var(--thematiq-bell-unread)'))
+				expect(drawn?.ground).toBe(
+					await resolveColor(page, 'var(--thematiq-bell-unread)'),
+				)
 				expect(drawn?.width).toBeGreaterThanOrEqual(18)
 			})
 		} finally {
@@ -115,7 +139,10 @@ test.describe('the number of unread notifications on the bell', () => {
 	})
 
 	// @e2e workplace-layout::more-than-99
-	test('KVK: 120 unread notifications show 99+ on the bell', async ({ page, browser }) => {
+	test('KVK: 120 unread notifications show 99+ on the bell', async ({
+		page,
+		browser,
+	}) => {
 		test.setTimeout(180_000)
 		await page.goto(FILES, { waitUntil: 'domcontentloaded' })
 		await dismissAll(page)
@@ -123,7 +150,11 @@ test.describe('the number of unread notifications on the bell', () => {
 			await notify(page, 120)
 			await withThemeState(browser, { tokenSet: 'kvk' }, async () => {
 				await page.goto(FILES, { waitUntil: 'domcontentloaded' })
-				await expect(page.locator(TRIGGER)).toHaveAttribute('data-thematiq-bell-count', '99+', { timeout: 30_000 })
+				await expect(page.locator(TRIGGER)).toHaveAttribute(
+					'data-thematiq-bell-count',
+					'99+',
+					{ timeout: 30_000 },
+				)
 				const drawn = await bell(page)
 				expect(drawn?.content).toBe('"99+"')
 				expect(drawn?.width).toBeGreaterThanOrEqual(18)
@@ -134,12 +165,20 @@ test.describe('the number of unread notifications on the bell', () => {
 	})
 
 	// @e2e workplace-layout::another-set
-	test('Zuiddrecht: no request for the number, and the bell keeps its dot', async ({ page, browser }) => {
+	test('Zuiddrecht: no request for the number, and the bell keeps its dot', async ({
+		page,
+		browser,
+	}) => {
 		await page.goto(FILES, { waitUntil: 'domcontentloaded' })
 		await dismissAll(page)
 		try {
 			await notify(page, 3)
-			const asked = async (tokenSet: string): Promise<{ asked: number, drawn: Awaited<ReturnType<typeof bell>> }> => {
+			const asked = async (
+				tokenSet: string,
+			): Promise<{
+				asked: number
+				drawn: Awaited<ReturnType<typeof bell>>
+			}> => {
 				let count = 0
 				const onRequest = (req: { url: () => string }) => {
 					if (BELL_REQUEST.test(req.url())) count++
@@ -149,7 +188,9 @@ test.describe('the number of unread notifications on the bell', () => {
 					page.on('request', onRequest)
 					try {
 						await page.goto(FILES, { waitUntil: 'domcontentloaded' })
-						await expect(page.locator(`${TRIGGER} .notification__dot`)).toBeAttached({ timeout: 30_000 })
+						await expect(
+							page.locator(`${TRIGGER} .notification__dot`),
+						).toBeAttached({ timeout: 30_000 })
 						await page.waitForTimeout(3000)
 						drawn = await bell(page)
 					} finally {
@@ -172,7 +213,10 @@ test.describe('the number of unread notifications on the bell', () => {
 	})
 
 	// @e2e workplace-layout::the-dot-goes
-	test('KVK: dismissing everything from the bell takes the number off', async ({ page, browser }) => {
+	test('KVK: dismissing everything from the bell takes the number off', async ({
+		page,
+		browser,
+	}) => {
 		await page.goto(FILES, { waitUntil: 'domcontentloaded' })
 		await dismissAll(page)
 		try {
@@ -180,11 +224,23 @@ test.describe('the number of unread notifications on the bell', () => {
 			await withThemeState(browser, { tokenSet: 'kvk' }, async () => {
 				await page.goto(FILES, { waitUntil: 'domcontentloaded' })
 				const trigger = page.locator(TRIGGER)
-				await expect(trigger).toHaveAttribute('data-thematiq-bell-count', '3', { timeout: 30_000 })
+				await expect(trigger).toHaveAttribute(
+					'data-thematiq-bell-count',
+					'3',
+					{ timeout: 30_000 },
+				)
 				await trigger.click()
-				await page.getByRole('button', { name: /dismiss all/i }).first().click()
-				await expect(page.locator(`${TRIGGER} .notification__dot`)).toHaveCount(0, { timeout: 30_000 })
-				await expect(trigger).not.toHaveAttribute('data-thematiq-bell-count', /.*/)
+				await page
+					.getByRole('button', { name: /dismiss all/i })
+					.first()
+					.click()
+				await expect(
+					page.locator(`${TRIGGER} .notification__dot`),
+				).toHaveCount(0, { timeout: 30_000 })
+				await expect(trigger).not.toHaveAttribute(
+					'data-thematiq-bell-count',
+					/.*/,
+				)
 				expect((await bell(page))?.content).toBe('none')
 			})
 		} finally {
@@ -193,7 +249,10 @@ test.describe('the number of unread notifications on the bell', () => {
 	})
 
 	// @e2e workplace-layout::a-set-without-a-count
-	test("Vaartveld: Nextcloud's dot on the bell is filled with #B30000", async ({ page, browser }) => {
+	test("Vaartveld: Nextcloud's dot on the bell is filled with #B30000", async ({
+		page,
+		browser,
+	}) => {
 		await page.goto(FILES, { waitUntil: 'domcontentloaded' })
 		await dismissAll(page)
 		try {
@@ -202,7 +261,9 @@ test.describe('the number of unread notifications on the bell', () => {
 				await page.goto(FILES, { waitUntil: 'domcontentloaded' })
 				const dot = page.locator(`${TRIGGER} .notification__dot`).first()
 				await expect(dot).toBeAttached({ timeout: 30_000 })
-				expect(await dot.evaluate((el) => getComputedStyle(el).fill)).toBe('rgb(179, 0, 0)')
+				expect(await dot.evaluate((el) => getComputedStyle(el).fill)).toBe(
+					'rgb(179, 0, 0)',
+				)
 				expect((await bell(page))?.count).toBeNull()
 			})
 		} finally {
@@ -211,14 +272,21 @@ test.describe('the number of unread notifications on the bell', () => {
 	})
 
 	// @e2e workplace-layout::a-set-with-a-count
-	test('KVK: two unread notifications show 2 in white on #d70d0d', async ({ page, browser }) => {
+	test('KVK: two unread notifications show 2 in white on #d70d0d', async ({
+		page,
+		browser,
+	}) => {
 		await page.goto(FILES, { waitUntil: 'domcontentloaded' })
 		await dismissAll(page)
 		try {
 			await notify(page, 2)
 			await withThemeState(browser, { tokenSet: 'kvk' }, async () => {
 				await page.goto(FILES, { waitUntil: 'domcontentloaded' })
-				await expect(page.locator(TRIGGER)).toHaveAttribute('data-thematiq-bell-count', '2', { timeout: 30_000 })
+				await expect(page.locator(TRIGGER)).toHaveAttribute(
+					'data-thematiq-bell-count',
+					'2',
+					{ timeout: 30_000 },
+				)
 				const drawn = await bell(page)
 				expect(drawn?.content).toBe('"2"')
 				expect(drawn?.colour).toBe('rgb(255, 255, 255)')

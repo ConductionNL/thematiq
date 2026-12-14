@@ -35,11 +35,24 @@ export function fieldsByType() {
 	return {
 		'login-text': [
 			{ key: 'title', label: t(APP_ID, 'Title'), i18n: true },
-			{ key: 'markdown', label: t(APP_ID, 'Text (markdown)'), i18n: true, multiline: true },
+			{
+				key: 'markdown',
+				label: t(APP_ID, 'Text (markdown)'),
+				i18n: true,
+				multiline: true,
+			},
 			{ key: 'expires', label: t(APP_ID, 'Shown until'), input: 'date' },
 		],
 		'login-notice': [
-			{ key: 'level', label: t(APP_ID, 'Kind'), options: [['info', t(APP_ID, 'Information')], ['warning', t(APP_ID, 'Warning')], ['error', t(APP_ID, 'Outage')]] },
+			{
+				key: 'level',
+				label: t(APP_ID, 'Kind'),
+				options: [
+					['info', t(APP_ID, 'Information')],
+					['warning', t(APP_ID, 'Warning')],
+					['error', t(APP_ID, 'Outage')],
+				],
+			},
 			{ key: 'title', label: t(APP_ID, 'Title'), i18n: true },
 			{ key: 'text', label: t(APP_ID, 'Text'), i18n: true, multiline: true },
 			{ key: 'from', label: t(APP_ID, 'Shown from'), input: 'date' },
@@ -47,7 +60,14 @@ export function fieldsByType() {
 		],
 		'login-links': [
 			{ key: 'title', label: t(APP_ID, 'Title'), i18n: true },
-			{ key: 'links', label: t(APP_ID, 'Links'), list: [{ key: 'label', label: t(APP_ID, 'Label'), i18n: true }, { key: 'url', label: t(APP_ID, 'Web address') }] },
+			{
+				key: 'links',
+				label: t(APP_ID, 'Links'),
+				list: [
+					{ key: 'label', label: t(APP_ID, 'Label'), i18n: true },
+					{ key: 'url', label: t(APP_ID, 'Web address') },
+				],
+			},
 		],
 		'login-image': [
 			{ key: 'src', label: t(APP_ID, 'Image address') },
@@ -56,13 +76,28 @@ export function fieldsByType() {
 		],
 		'login-contact': [
 			{ key: 'title', label: t(APP_ID, 'Title'), i18n: true },
-			{ key: 'hours', label: t(APP_ID, 'Opening hours'), list: [{ key: 'days', label: t(APP_ID, 'Days'), i18n: true }, { key: 'time', label: t(APP_ID, 'Hours') }] },
+			{
+				key: 'hours',
+				label: t(APP_ID, 'Opening hours'),
+				list: [
+					{ key: 'days', label: t(APP_ID, 'Days'), i18n: true },
+					{ key: 'time', label: t(APP_ID, 'Hours') },
+				],
+			},
 			{ key: 'phone', label: t(APP_ID, 'Phone') },
 			{ key: 'email', label: t(APP_ID, 'Email') },
 			{ key: 'address', label: t(APP_ID, 'Address'), i18n: true },
 		],
 		'login-figures': [
-			{ key: 'figures', label: t(APP_ID, 'Figures'), list: [{ key: 'label', label: t(APP_ID, 'Label'), i18n: true }, { key: 'value', label: t(APP_ID, 'Figure'), i18n: true }, { key: 'caption', label: t(APP_ID, 'Caption'), i18n: true }] },
+			{
+				key: 'figures',
+				label: t(APP_ID, 'Figures'),
+				list: [
+					{ key: 'label', label: t(APP_ID, 'Label'), i18n: true },
+					{ key: 'value', label: t(APP_ID, 'Figure'), i18n: true },
+					{ key: 'caption', label: t(APP_ID, 'Caption'), i18n: true },
+				],
+			},
 		],
 		'login-feature': [
 			{ key: 'eyebrow', label: t(APP_ID, 'Eyebrow'), i18n: true },
@@ -100,7 +135,9 @@ export function inLanguage(value, language) {
 	if (typeof value === 'string') {
 		return value
 	}
-	return value && typeof value === 'object' && typeof value[language] === 'string' ? value[language] : ''
+	return value && typeof value === 'object' && typeof value[language] === 'string'
+		? value[language]
+		: ''
 }
 
 /**
@@ -133,7 +170,10 @@ export function previewProps(props, language) {
 		if (Array.isArray(value)) {
 			out[key] = value.map((row) => previewProps(row, language))
 		} else {
-			out[key] = typeof value === 'string' || (value && typeof value === 'object') ? inLanguage(value, language) : value
+			out[key] =
+				typeof value === 'string' || (value && typeof value === 'object')
+					? inLanguage(value, language)
+					: value
 		}
 	}
 	return out
@@ -147,12 +187,23 @@ export function previewProps(props, language) {
  * @return {object} The widget.
  */
 export function newWidget(type, widgets) {
-	const row = widgets.reduce((max, w) => Math.max(max, (w.gridY || 0) + (w.gridHeight || 1)), 0)
+	const row = widgets.reduce(
+		(max, w) => Math.max(max, (w.gridY || 0) + (w.gridHeight || 1)),
+		0,
+	)
 	let n = 1
 	while (widgets.some((w) => w.id === type.replace(/^login-/, '') + '-' + n)) {
 		n++
 	}
-	return { id: type.replace(/^login-/, '') + '-' + n, widgetKey: type, gridX: 0, gridY: row, gridWidth: 12, gridHeight: 1, props: {} }
+	return {
+		id: type.replace(/^login-/, '') + '-' + n,
+		widgetKey: type,
+		gridX: 0,
+		gridY: row,
+		gridWidth: 12,
+		gridHeight: 1,
+		props: {},
+	}
 }
 
 /**
@@ -162,7 +213,9 @@ export function newWidget(type, widgets) {
  * @return {string} The URL.
  */
 function url(path) {
-	return window.OC && typeof window.OC.generateUrl === 'function' ? window.OC.generateUrl('/apps/thematiq' + path) : '/index.php/apps/thematiq' + path
+	return window.OC && typeof window.OC.generateUrl === 'function'
+		? window.OC.generateUrl('/apps/thematiq' + path)
+		: '/index.php/apps/thematiq' + path
 }
 
 /**
@@ -176,7 +229,10 @@ function url(path) {
 async function request(method, path, body) {
 	const response = await fetch(url(path), {
 		method,
-		headers: { 'Content-Type': 'application/json', requesttoken: (window.OC && window.OC.requestToken) || '' },
+		headers: {
+			'Content-Type': 'application/json',
+			requesttoken: (window.OC && window.OC.requestToken) || '',
+		},
 		body: body === undefined ? undefined : JSON.stringify(body),
 	})
 	let data = {}
@@ -195,14 +251,31 @@ async function request(method, path, body) {
  * @return {object} The state.
  */
 export function createEditor(activeSet) {
-	const state = reactive({ sets: [], tokenSet: activeSet, formSide: 'start', widgets: [], hasOverride: false, errors: [], message: '', busy: false, language: 'nl', revision: 0 })
+	const state = reactive({
+		sets: [],
+		tokenSet: activeSet,
+		formSide: 'start',
+		widgets: [],
+		hasOverride: false,
+		errors: [],
+		message: '',
+		busy: false,
+		language: 'nl',
+		revision: 0,
+	})
 
 	state.load = async (id) => {
 		state.tokenSet = id
 		state.errors = []
 		state.message = ''
-		const { status, data } = await request('GET', '/settings/login-grid/' + encodeURIComponent(id))
-		const grid = status === 200 ? (data.override || data.default || { widgets: [] }) : { widgets: [] }
+		const { status, data } = await request(
+			'GET',
+			'/settings/login-grid/' + encodeURIComponent(id),
+		)
+		const grid =
+			status === 200
+				? data.override || data.default || { widgets: [] }
+				: { widgets: [] }
 		state.hasOverride = status === 200 && data.override !== null
 		state.formSide = grid.formSide === 'end' ? 'end' : 'start'
 		state.widgets = JSON.parse(JSON.stringify(grid.widgets || []))
@@ -211,19 +284,30 @@ export function createEditor(activeSet) {
 
 	state.save = async () => {
 		state.busy = true
-		const { status, data } = await request('PUT', '/settings/login-grid/' + encodeURIComponent(state.tokenSet), { grid: { formSide: state.formSide, widgets: state.widgets } })
+		const { status, data } = await request(
+			'PUT',
+			'/settings/login-grid/' + encodeURIComponent(state.tokenSet),
+			{ grid: { formSide: state.formSide, widgets: state.widgets } },
+		)
 		state.busy = false
-		state.errors = status === 400 && Array.isArray(data.errors) ? data.errors : []
+		state.errors =
+			status === 400 && Array.isArray(data.errors) ? data.errors : []
 		state.hasOverride = status === 200 || state.hasOverride
-		state.message = status === 200 ? t(APP_ID, 'Saved. The login page shows it from the next visit.') : t(APP_ID, 'Not saved. Check the marked fields.')
+		state.message =
+			status === 200
+				? t(APP_ID, 'Saved. The login page shows it from the next visit.')
+				: t(APP_ID, 'Not saved. Check the marked fields.')
 	}
 
 	state.reset = async () => {
 		state.busy = true
-		await request('DELETE', '/settings/login-grid/' + encodeURIComponent(state.tokenSet))
+		await request(
+			'DELETE',
+			'/settings/login-grid/' + encodeURIComponent(state.tokenSet),
+		)
 		state.busy = false
 		await state.load(state.tokenSet)
-		state.message = t(APP_ID, 'The set\'s own login page is back.')
+		state.message = t(APP_ID, "The set's own login page is back.")
 	}
 
 	state.add = (type) => {
@@ -240,12 +324,22 @@ export function createEditor(activeSet) {
 		for (const entry of placed) {
 			const widget = state.widgets.find((w) => w.id === entry.id)
 			if (widget) {
-				Object.assign(widget, { gridX: entry.gridX, gridY: entry.gridY, gridWidth: entry.gridWidth, gridHeight: entry.gridHeight })
+				Object.assign(widget, {
+					gridX: entry.gridX,
+					gridY: entry.gridY,
+					gridWidth: entry.gridWidth,
+					gridHeight: entry.gridHeight,
+				})
 			}
 		}
 	}
 
-	state.errorsFor = (index) => state.errors.filter((e) => e.path === 'widgets[' + index + ']' || e.path.startsWith('widgets[' + index + '].'))
+	state.errorsFor = (index) =>
+		state.errors.filter(
+			(e) =>
+				e.path === 'widgets[' + index + ']'
+				|| e.path.startsWith('widgets[' + index + '].'),
+		)
 
 	return state
 }
@@ -261,21 +355,49 @@ export function createEditor(activeSet) {
 function fieldInput(field, holder, id) {
 	const tag = field.multiline ? 'textarea' : 'input'
 	if (field.options) {
-		return h('select', { id, value: holder[field.key] || field.options[0][0], onChange: (e) => { holder[field.key] = e.target.value } },
-			field.options.map(([value, label]) => h('option', { value }, label)))
+		return h(
+			'select',
+			{
+				id,
+				value: holder[field.key] || field.options[0][0],
+				onChange: (e) => {
+					holder[field.key] = e.target.value
+				},
+			},
+			field.options.map(([value, label]) => h('option', { value }, label)),
+		)
 	}
 	if (!field.i18n) {
-		return h(tag, { id, type: field.input || 'text', value: holder[field.key] || '', onInput: (e) => { holder[field.key] = e.target.value } })
+		return h(tag, {
+			id,
+			type: field.input || 'text',
+			value: holder[field.key] || '',
+			onInput: (e) => {
+				holder[field.key] = e.target.value
+			},
+		})
 	}
-	return h('div', { class: 'thematiq-login-editor__languages' }, LANGUAGES.map((language) => h('label', { class: 'thematiq-login-editor__language' }, [
-		h('span', language.toUpperCase()),
-		h(tag, {
-			id: id + '-' + language,
-			lang: language,
-			value: inLanguage(holder[field.key], language),
-			onInput: (e) => { holder[field.key] = withLanguage(holder[field.key], language, e.target.value) },
-		}),
-	])))
+	return h(
+		'div',
+		{ class: 'thematiq-login-editor__languages' },
+		LANGUAGES.map((language) =>
+			h('label', { class: 'thematiq-login-editor__language' }, [
+				h('span', language.toUpperCase()),
+				h(tag, {
+					id: id + '-' + language,
+					lang: language,
+					value: inLanguage(holder[field.key], language),
+					onInput: (e) => {
+						holder[field.key] = withLanguage(
+							holder[field.key],
+							language,
+							e.target.value,
+						)
+					},
+				}),
+			]),
+		),
+	)
 }
 
 /**
@@ -289,12 +411,23 @@ function fieldInput(field, holder, id) {
  */
 function labelledField(field, holder, id) {
 	if (field.i18n) {
-		return h('div', { class: 'thematiq-login-editor__field thematiq-login-editor__wide', role: 'group', 'aria-labelledby': id + '-label' }, [
-			h('span', { id: id + '-label' }, field.label),
-			fieldInput(field, holder, id),
-		])
+		return h(
+			'div',
+			{
+				class: 'thematiq-login-editor__field thematiq-login-editor__wide',
+				role: 'group',
+				'aria-labelledby': id + '-label',
+			},
+			[
+				h('span', { id: id + '-label' }, field.label),
+				fieldInput(field, holder, id),
+			],
+		)
 	}
-	return h('label', { class: 'thematiq-login-editor__field', for: id }, [h('span', field.label), fieldInput(field, holder, id)])
+	return h('label', { class: 'thematiq-login-editor__field', for: id }, [
+		h('span', field.label),
+		fieldInput(field, holder, id),
+	])
 }
 
 /**
@@ -310,27 +443,93 @@ function widgetForm(state, widget, index) {
 	widget.props = widget.props || {}
 	const errors = state.errorsFor(index)
 	const base = 'thematiq-login-editor-' + index
-	return h('fieldset', { class: ['thematiq-login-editor__widget', { 'thematiq-login-editor__widget--error': errors.length > 0 }] }, [
-		h('legend', typeNames()[widget.widgetKey] || widget.widgetKey),
-		...fields.map((field) => {
-			if (field.list) {
-				const rows = Array.isArray(widget.props[field.key]) ? widget.props[field.key] : (widget.props[field.key] = [])
-				return h('div', { class: 'thematiq-login-editor__list thematiq-login-editor__wide' }, [
-					h('span', { class: 'thematiq-login-editor__label' }, field.label),
-					...rows.map((row, r) => h('div', { class: 'thematiq-login-editor__row' }, [
-						...field.list.map((sub) => labelledField(sub, row, base + '-' + field.key + '-' + r + '-' + sub.key)),
-						h('button', { type: 'button', class: 'button', onClick: () => rows.splice(r, 1) }, t(APP_ID, 'Remove row')),
-					])),
-					h('button', { type: 'button', class: 'button', onClick: () => rows.push({}) }, t(APP_ID, 'Add row')),
-				])
-			}
-			return labelledField(field, widget.props, base + '-' + field.key)
-		}),
-		errors.length > 0
-			? h('ul', { class: 'thematiq-login-editor__errors thematiq-login-editor__wide', role: 'alert' }, errors.map((e) => h('li', e.path + ': ' + e.reason)))
-			: null,
-		h('button', { type: 'button', class: 'button thematiq-login-editor__remove', onClick: () => state.remove(index) }, t(APP_ID, 'Remove widget')),
-	])
+	return h(
+		'fieldset',
+		{
+			class: [
+				'thematiq-login-editor__widget',
+				{ 'thematiq-login-editor__widget--error': errors.length > 0 },
+			],
+		},
+		[
+			h('legend', typeNames()[widget.widgetKey] || widget.widgetKey),
+			...fields.map((field) => {
+				if (field.list) {
+					const rows = Array.isArray(widget.props[field.key])
+						? widget.props[field.key]
+						: (widget.props[field.key] = [])
+					return h(
+						'div',
+						{
+							class: 'thematiq-login-editor__list thematiq-login-editor__wide',
+						},
+						[
+							h(
+								'span',
+								{ class: 'thematiq-login-editor__label' },
+								field.label,
+							),
+							...rows.map((row, r) =>
+								h('div', { class: 'thematiq-login-editor__row' }, [
+									...field.list.map((sub) =>
+										labelledField(
+											sub,
+											row,
+											base
+												+ '-'
+												+ field.key
+												+ '-'
+												+ r
+												+ '-'
+												+ sub.key,
+										),
+									),
+									h(
+										'button',
+										{
+											type: 'button',
+											class: 'button',
+											onClick: () => rows.splice(r, 1),
+										},
+										t(APP_ID, 'Remove row'),
+									),
+								]),
+							),
+							h(
+								'button',
+								{
+									type: 'button',
+									class: 'button',
+									onClick: () => rows.push({}),
+								},
+								t(APP_ID, 'Add row'),
+							),
+						],
+					)
+				}
+				return labelledField(field, widget.props, base + '-' + field.key)
+			}),
+			errors.length > 0
+				? h(
+						'ul',
+						{
+							class: 'thematiq-login-editor__errors thematiq-login-editor__wide',
+							role: 'alert',
+						},
+						errors.map((e) => h('li', e.path + ': ' + e.reason)),
+					)
+				: null,
+			h(
+				'button',
+				{
+					type: 'button',
+					class: 'button thematiq-login-editor__remove',
+					onClick: () => state.remove(index),
+				},
+				t(APP_ID, 'Remove widget'),
+			),
+		],
+	)
 }
 
 /**
@@ -350,7 +549,10 @@ export function previewComponent(component, name) {
 				h(component, this.$attrs),
 				h('p', { class: 'thematiq-login-editor__placeholder' }, [
 					h('strong', name),
-					h('span', t(APP_ID, 'Nothing to show yet. Fill in its fields below.')),
+					h(
+						'span',
+						t(APP_ID, 'Nothing to show yet. Fill in its fields below.'),
+					),
 				]),
 			])
 		},
@@ -365,37 +567,157 @@ export function previewComponent(component, name) {
  */
 export function editorComponent(state) {
 	const names = typeNames()
-	const registry = Object.fromEntries(Object.entries(LOGIN_WIDGETS).map(([key, entry]) => [key, previewComponent(entry.component, names[key] || key)]))
+	const registry = Object.fromEntries(
+		Object.entries(LOGIN_WIDGETS).map(([key, entry]) => [
+			key,
+			previewComponent(entry.component, names[key] || key),
+		]),
+	)
 	let addType = 'login-text'
 	return {
 		name: 'ThematiqLoginGridEditor',
 		render() {
-			const preview = state.widgets.map((w) => ({ id: w.id, widgetKey: w.widgetKey, gridX: w.gridX, gridY: w.gridY, gridWidth: w.gridWidth, gridHeight: w.gridHeight, props: previewProps(w.props, state.language) }))
+			const preview = state.widgets.map((w) => ({
+				id: w.id,
+				widgetKey: w.widgetKey,
+				gridX: w.gridX,
+				gridY: w.gridY,
+				gridWidth: w.gridWidth,
+				gridHeight: w.gridHeight,
+				props: previewProps(w.props, state.language),
+			}))
 			return h('div', { class: 'thematiq-login-editor' }, [
 				h('div', { class: 'thematiq-login-editor__bar' }, [
-					h('label', [h('span', t(APP_ID, 'Theme')), h('select', { value: state.tokenSet, onChange: (e) => state.load(e.target.value) },
-						state.sets.map((set) => h('option', { value: set.id }, set.name)))]),
-					h('label', [h('span', t(APP_ID, 'Login form')), h('select', { value: state.formSide, onChange: (e) => { state.formSide = e.target.value } }, [
-						h('option', { value: 'start' }, t(APP_ID, 'Left side')),
-						h('option', { value: 'end' }, t(APP_ID, 'Right side')),
-					])]),
-					h('label', [h('span', t(APP_ID, 'Preview language')), h('select', { value: state.language, onChange: (e) => { state.language = e.target.value } },
-						LANGUAGES.map((code) => h('option', { value: code }, code.toUpperCase())))]),
+					h('label', [
+						h('span', t(APP_ID, 'Theme')),
+						h(
+							'select',
+							{
+								value: state.tokenSet,
+								onChange: (e) => state.load(e.target.value),
+							},
+							state.sets.map((set) =>
+								h('option', { value: set.id }, set.name),
+							),
+						),
+					]),
+					h('label', [
+						h('span', t(APP_ID, 'Login form')),
+						h(
+							'select',
+							{
+								value: state.formSide,
+								onChange: (e) => {
+									state.formSide = e.target.value
+								},
+							},
+							[
+								h(
+									'option',
+									{ value: 'start' },
+									t(APP_ID, 'Left side'),
+								),
+								h(
+									'option',
+									{ value: 'end' },
+									t(APP_ID, 'Right side'),
+								),
+							],
+						),
+					]),
+					h('label', [
+						h('span', t(APP_ID, 'Preview language')),
+						h(
+							'select',
+							{
+								value: state.language,
+								onChange: (e) => {
+									state.language = e.target.value
+								},
+							},
+							LANGUAGES.map((code) =>
+								h('option', { value: code }, code.toUpperCase()),
+							),
+						),
+					]),
 				]),
-				h('p', { class: 'settings-hint' }, t(APP_ID, 'The login form always stays on the page. Drag and resize the widgets in the panel beside it.')),
-				h('div', { class: 'thematiq-login-editor__stage thematiq-login-grid' }, [
-					h(CnWidgetGrid, { key: state.tokenSet + '-' + state.revision, widgets: preview, slotName: 'body', columns: 12, editable: true, registry, onLayoutChange: state.onLayout }),
-				]),
+				h(
+					'p',
+					{ class: 'settings-hint' },
+					t(
+						APP_ID,
+						'The login form always stays on the page. Drag and resize the widgets in the panel beside it.',
+					),
+				),
+				h(
+					'div',
+					{ class: 'thematiq-login-editor__stage thematiq-login-grid' },
+					[
+						h(CnWidgetGrid, {
+							key: state.tokenSet + '-' + state.revision,
+							widgets: preview,
+							slotName: 'body',
+							columns: 12,
+							editable: true,
+							registry,
+							onLayoutChange: state.onLayout,
+						}),
+					],
+				),
 				h('div', { class: 'thematiq-login-editor__add' }, [
-					h('select', { 'aria-label': t(APP_ID, 'Widget to add'), onChange: (e) => { addType = e.target.value } },
-						Object.entries(typeNames()).map(([key, name]) => h('option', { value: key }, name))),
-					h('button', { type: 'button', class: 'button', onClick: () => state.add(addType) }, t(APP_ID, 'Add widget')),
+					h(
+						'select',
+						{
+							'aria-label': t(APP_ID, 'Widget to add'),
+							onChange: (e) => {
+								addType = e.target.value
+							},
+						},
+						Object.entries(typeNames()).map(([key, name]) =>
+							h('option', { value: key }, name),
+						),
+					),
+					h(
+						'button',
+						{
+							type: 'button',
+							class: 'button',
+							onClick: () => state.add(addType),
+						},
+						t(APP_ID, 'Add widget'),
+					),
 				]),
-				...state.widgets.map((widget, index) => widgetForm(state, widget, index)),
+				...state.widgets.map((widget, index) =>
+					widgetForm(state, widget, index),
+				),
 				h('div', { class: 'thematiq-login-editor__actions' }, [
-					h('button', { type: 'button', class: 'button primary', disabled: state.busy, onClick: () => state.save() }, t(APP_ID, 'Save')),
-					state.hasOverride ? h('button', { type: 'button', class: 'button', disabled: state.busy, onClick: () => state.reset() }, t(APP_ID, 'Reset to the theme\'s own')) : null,
-					h('span', { class: 'thematiq-login-editor__message', role: 'status' }, state.message),
+					h(
+						'button',
+						{
+							type: 'button',
+							class: 'button primary',
+							disabled: state.busy,
+							onClick: () => state.save(),
+						},
+						t(APP_ID, 'Save'),
+					),
+					state.hasOverride
+						? h(
+								'button',
+								{
+									type: 'button',
+									class: 'button',
+									disabled: state.busy,
+									onClick: () => state.reset(),
+								},
+								t(APP_ID, "Reset to the theme's own"),
+							)
+						: null,
+					h(
+						'span',
+						{ class: 'thematiq-login-editor__message', role: 'status' },
+						state.message,
+					),
 				]),
 			])
 		},
@@ -415,7 +737,11 @@ export async function mountEditor() {
 	// The set the editor opens on comes over the initial-state channel (ADR-004),
 	// published by the admin page as `currentTokenSet`.
 	const initialState = window.OCP?.InitialState
-	const state = createEditor(initialState ? initialState.loadState('thematiq', 'currentTokenSet', '') : '')
+	const state = createEditor(
+		initialState
+			? initialState.loadState('thematiq', 'currentTokenSet', '')
+			: '',
+	)
 	const app = createApp(editorComponent(state))
 	app.mount(el)
 	// The editor sits in the Layout panel: its reads wait until that opens.
@@ -423,7 +749,10 @@ export async function mountEditor() {
 		await new Promise((resolve) => window.ThematiqWhenShown(el, resolve))
 	}
 	const { status, data } = await request('GET', '/api/token-sets')
-	state.sets = status === 200 && Array.isArray(data.tokenSets) ? data.tokenSets.map((s) => ({ id: s.id, name: s.name })) : []
+	state.sets =
+		status === 200 && Array.isArray(data.tokenSets)
+			? data.tokenSets.map((s) => ({ id: s.id, name: s.name }))
+			: []
 	if (state.tokenSet === '' && state.sets.length > 0) {
 		state.tokenSet = state.sets[0].id
 	}

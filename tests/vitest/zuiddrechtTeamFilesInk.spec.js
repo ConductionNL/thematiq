@@ -24,7 +24,13 @@ describe('zuiddrecht Team files names', () => {
 		const rules = []
 		postcss.parse(css).walkRules((rule) => {
 			if (rule.selector.includes('a.cn-files-widget__row-name')) {
-				rule.walkDecls('color', (d) => rules.push({ selector: rule.selector, value: d.value, important: d.important }))
+				rule.walkDecls('color', (d) =>
+					rules.push({
+						selector: rule.selector,
+						value: d.value,
+						important: d.important,
+					}),
+				)
 			}
 		})
 		expect(rules).toHaveLength(1)
@@ -36,7 +42,9 @@ describe('zuiddrecht Team files names', () => {
 
 	it('leaves the row height to the library', () => {
 		const padding = []
-		postcss.parse(css).walkDecls('--cn-files-row-padding-block', (d) => padding.push(d.value))
+		postcss
+			.parse(css)
+			.walkDecls('--cn-files-row-padding-block', (d) => padding.push(d.value))
 		expect(padding).toEqual([])
 	})
 })

@@ -39,7 +39,10 @@ test.describe('La Frankendesk workplace chrome', () => {
 	test.describe.configure({ mode: 'serial' })
 
 	// @e2e frankendesk-token-set::the-set-wears-the-tricolore
-	test("the bundle's brand ramp resolves to bleu France", async ({ page, browser }) => {
+	test("the bundle's brand ramp resolves to bleu France", async ({
+		page,
+		browser,
+	}) => {
 		await withThemeState(browser, { tokenSet: 'frankendesk' }, async () => {
 			await openFiles(page)
 			const blue = await resolveColor(page, '#000091')
@@ -50,22 +53,33 @@ test.describe('La Frankendesk workplace chrome', () => {
 	})
 
 	// @e2e frankendesk-token-set::the-ring
-	test('a control reached with the keyboard draws the 2px card gap and the 4px focus blue', async ({ page, browser }) => {
+	test('a control reached with the keyboard draws the 2px card gap and the 4px focus blue', async ({
+		page,
+		browser,
+	}) => {
 		await withThemeState(browser, { tokenSet: 'frankendesk' }, async () => {
 			await openFiles(page)
-			let ring: { shadow: string, outline: string } | null = null
+			let ring: { shadow: string; outline: string } | null = null
 			for (let i = 0; i < 20 && ring === null; i++) {
 				await page.keyboard.press('Tab')
 				ring = await page.evaluate(() => {
 					const el = document.activeElement
-					if (el === null || el === document.body || !el.matches(':focus-visible')) return null
+					if (
+						el === null
+						|| el === document.body
+						|| !el.matches(':focus-visible')
+					)
+						return null
 					const s = getComputedStyle(el)
 					return { shadow: s.boxShadow, outline: s.outlineStyle }
 				})
 			}
 			expect(ring, 'a control took keyboard focus').not.toBeNull()
 			const card = await rootColour(page, '--frankendesk-workplace-card')
-			const focus = await resolveColor(page, 'var(--nldesign-focus-ring-color, #0a76f6)')
+			const focus = await resolveColor(
+				page,
+				'var(--nldesign-focus-ring-color, #0a76f6)',
+			)
 			// Computed as "<colour> 0px 0px 0px 2px, <colour> 0px 0px 0px 4px".
 			const layers = ring!.shadow.split(/,(?![^(]*\))/).map((l) => l.trim())
 			expect(layers).toHaveLength(2)
@@ -75,7 +89,10 @@ test.describe('La Frankendesk workplace chrome', () => {
 	})
 
 	// @e2e frankendesk-token-set::the-bar-opens-with-the-band
-	test('the bar opens with the band at its top edge and is 68px high, padded by the band', async ({ page, browser }) => {
+	test('the bar opens with the band at its top edge and is 68px high, padded by the band', async ({
+		page,
+		browser,
+	}) => {
 		const band = async () =>
 			page.evaluate(() => {
 				const header = document.querySelector('#header') as Element
@@ -87,9 +104,13 @@ test.describe('La Frankendesk workplace chrome', () => {
 					height: after.height,
 					ground: after.backgroundImage,
 					headerHeight: Math.round(header.getBoundingClientRect().height),
-					variable: getComputedStyle(document.body).getPropertyValue('--header-height').trim(),
+					variable: getComputedStyle(document.body)
+						.getPropertyValue('--header-height')
+						.trim(),
 					paddingTop: own.paddingTop,
-					bandHeight: getComputedStyle(document.documentElement).getPropertyValue('--frankendesk-workplace-band-height').trim(),
+					bandHeight: getComputedStyle(document.documentElement)
+						.getPropertyValue('--frankendesk-workplace-band-height')
+						.trim(),
 				}
 			})
 		await withThemeState(browser, { tokenSet: 'frankendesk' }, async () => {
@@ -101,8 +122,12 @@ test.describe('La Frankendesk workplace chrome', () => {
 			expect(drawn.height).toBe(height)
 			// The band is the tricolore: blue, the line grey and red in thirds.
 			expect(drawn.ground).toMatch(/^linear-gradient\(90deg/)
-			expect(drawn.ground).toContain(await rootColour(page, '--frankendesk-workplace-band-blue'))
-			expect(drawn.ground).toContain(await rootColour(page, '--frankendesk-workplace-band-red'))
+			expect(drawn.ground).toContain(
+				await rootColour(page, '--frankendesk-workplace-band-blue'),
+			)
+			expect(drawn.ground).toContain(
+				await rootColour(page, '--frankendesk-workplace-band-red'),
+			)
 			expect(drawn.variable).toBe('68px')
 			expect(drawn.headerHeight).toBe(68)
 			expect(drawn.paddingTop).toBe(height)
@@ -117,20 +142,31 @@ test.describe('La Frankendesk workplace chrome', () => {
 	})
 
 	// @e2e frankendesk-token-set::the-bell-glyph-is-in-the-text-colour
-	test("the bell's glyph is in the set's text colour", async ({ page, browser }) => {
+	test("the bell's glyph is in the set's text colour", async ({
+		page,
+		browser,
+	}) => {
 		await withThemeState(browser, { tokenSet: 'frankendesk' }, async () => {
 			await openFiles(page)
-			const bell = page.locator('#header #notifications .header-menu__trigger').first()
+			const bell = page
+				.locator('#header #notifications .header-menu__trigger')
+				.first()
 			await expect(bell).toBeAttached({ timeout: 30_000 })
 			const colour = await bell.evaluate((el) => {
 				const svg = el.querySelector('svg') as SVGElement | null
-				return { button: getComputedStyle(el).color, glyph: svg === null ? '' : getComputedStyle(svg).color }
+				return {
+					button: getComputedStyle(el).color,
+					glyph: svg === null ? '' : getComputedStyle(svg).color,
+				}
 			})
 			const text = await rootColour(page, '--frankendesk-workplace-text')
 			expect(colour.button).toBe(text)
 			if (colour.glyph !== '') expect(colour.glyph).toBe(text)
 			// The grid button next to it is the link blue, not the text colour.
-			const grid = await page.locator('#header .app-menu__waffle.button-vue').first().evaluate((el) => getComputedStyle(el).color)
+			const grid = await page
+				.locator('#header .app-menu__waffle.button-vue')
+				.first()
+				.evaluate((el) => getComputedStyle(el).color)
 			expect(grid).toBe(await rootColour(page, '--frankendesk-workplace-link'))
 			expect(grid).not.toBe(text)
 		})

@@ -31,25 +31,52 @@ const declsFor = (test, media = null) => {
 
 describe('conduction-new sign-in', () => {
 	it('draws the brand copy in the panel, in nl and en, hidden on the phone', () => {
-		expect(declsFor((s) => s === ':root body#body-login::after')['content']).toContain('Cases, documents')
-		expect(declsFor((s) => s === ':root:lang(nl) body#body-login::after')['content']).toContain('Zaken, documenten')
-		expect(declsFor((s) => s === ':root:lang(nl) body#body-login .wrapper::before')['content']).toContain('Welkom terug')
 		expect(
-			declsFor((s) => s.includes('body#body-login::after') && s.includes('.wrapper::before'), '(max-width: 719px)')['display'],
+			declsFor((s) => s === ':root body#body-login::after')['content'],
+		).toContain('Cases, documents')
+		expect(
+			declsFor((s) => s === ':root:lang(nl) body#body-login::after')[
+				'content'
+			],
+		).toContain('Zaken, documenten')
+		expect(
+			declsFor((s) => s === ':root:lang(nl) body#body-login .wrapper::before')[
+				'content'
+			],
+		).toContain('Welkom terug')
+		expect(
+			declsFor(
+				(s) =>
+					s.includes('body#body-login::after')
+					&& s.includes('.wrapper::before'),
+				'(max-width: 719px)',
+			)['display'],
 		).toBe('none')
 	})
 
 	it('keeps the field radius in every state so the focus ring follows it', () => {
-		expect(declsFor((s) => s === ':root body#body-login .login-form .input-field__input')['border-radius']).toBe('6px')
+		expect(
+			declsFor(
+				(s) => s === ':root body#body-login .login-form .input-field__input',
+			)['border-radius'],
+		).toBe('6px')
 	})
 
 	it('stays light', () => {
-		expect(declsFor((s) => s === ':root body#body-login')['color-scheme']).toBe('light')
+		expect(declsFor((s) => s === ':root body#body-login')['color-scheme']).toBe(
+			'light',
+		)
 	})
 
 	it('splits 7/12 and 5/12', () => {
-		expect(declsFor((s) => s === ':root body#body-login')['--thematiq-login-split']).toBe('58.3333%')
-		expect(declsFor((s) => s === ':root body#body-login .wrapper')['padding-inline-start']).toBe('var(--thematiq-login-split)')
+		expect(
+			declsFor((s) => s === ':root body#body-login')['--thematiq-login-split'],
+		).toBe('58.3333%')
+		expect(
+			declsFor((s) => s === ':root body#body-login .wrapper')[
+				'padding-inline-start'
+			],
+		).toBe('var(--thematiq-login-split)')
 	})
 
 	it('paints the panel cobalt with the mesh and no gradient', () => {
@@ -62,11 +89,15 @@ describe('conduction-new sign-in', () => {
 	it('ships the mesh with cobalt-600 outlines and the white wordmark', () => {
 		expect(read('img/login-mesh.svg')).toContain('#1b3a75')
 		expect(read('img/logos/conduction-new-dark.svg')).toContain('#FFFFFF')
-		expect(declsFor((s) => s === ':root body#body-login')['--nldesign-logo-url']).toContain('conduction-new-dark.svg')
+		expect(
+			declsFor((s) => s === ':root body#body-login')['--nldesign-logo-url'],
+		).toContain('conduction-new-dark.svg')
 	})
 
 	it('draws 48px fields and button with radius 6', () => {
-		expect(declsFor((s) => s.endsWith('.input-field__input'))['min-height']).toBe('48px')
+		expect(
+			declsFor((s) => s.endsWith('.input-field__input'))['min-height'],
+		).toBe('48px')
 		const b = declsFor((s) => s.endsWith("button[type='submit']"))
 		expect(b['min-height']).toBe('48px')
 		expect(b['border-radius']).toBe('6px')
@@ -96,7 +127,10 @@ describe('conduction-new sign-in', () => {
 	})
 
 	it('goes to one column under 720px', () => {
-		const d = declsFor((s) => s === ':root body#body-login .wrapper', '(max-width: 719px)')
+		const d = declsFor(
+			(s) => s === ':root body#body-login .wrapper',
+			'(max-width: 719px)',
+		)
 		expect(d['padding-inline-start']).toBe('0')
 	})
 })

@@ -136,7 +136,8 @@
 			// The uploaded file's name as a pill under the hint, as TqBrandPerApp draws it.
 			if (url && fileName) {
 				var file = document.createElement('span')
-				file.className = 'nldesign-app-brand-logo nldesign-workspace-icons__file'
+				file.className =
+					'nldesign-app-brand-logo nldesign-workspace-icons__file'
 				file.textContent = fileName
 				wrap.appendChild(file)
 			}
@@ -173,7 +174,11 @@
 				list.textContent = ''
 				kinds.forEach(function (item) {
 					list.appendChild(
-						row(item, status[item.kind] || null, names[item.kind] || null),
+						row(
+							item,
+							status[item.kind] || null,
+							names[item.kind] || null,
+						),
 					)
 				})
 			})

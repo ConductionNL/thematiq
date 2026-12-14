@@ -196,7 +196,9 @@ describe('admin.js surfaces an incomplete set (thematiq#1060)', () => {
 		expect(incomplete[0].querySelector('strong').textContent).toBe(
 			'Incomplete set.',
 		)
-		expect(incomplete[0].textContent).toContain('fall back to the Rijkshuisstijl')
+		expect(incomplete[0].textContent).toContain(
+			'fall back to the Rijkshuisstijl',
+		)
 		expect(incomplete[0].querySelectorAll('code').length).toBeGreaterThan(0)
 		// The contrast notice names the contrast pair only, never the vocabulary entry.
 		expect(contrast[0].textContent).toContain('You can still apply the set.')

@@ -344,7 +344,9 @@ describe('ownTokens.js', () => {
 		const when = unreplaced.querySelector('.nldesign-deprecation-when')
 		expect(when.tagName).toBe('DIV')
 		expect(when.parentElement).toBe(unreplaced.children[2])
-		expect(unreplaced.children[1].querySelector('.nldesign-deprecation-when')).toBeNull()
+		expect(
+			unreplaced.children[1].querySelector('.nldesign-deprecation-when'),
+		).toBeNull()
 	})
 
 	it('lists the deprecations soonest removal first, the undated ones last', async () => {
@@ -496,7 +498,7 @@ describe('ownTokens.js', () => {
 		)
 	})
 
-	it('puts a row\'s actions behind one menu button, as the board draws it', async () => {
+	it("puts a row's actions behind one menu button, as the board draws it", async () => {
 		await mount()
 		const row = document.querySelector(
 			'[data-own-token="--nldesign-org-brand-accent"]',
@@ -506,7 +508,9 @@ describe('ownTokens.js', () => {
 		expect(toggle.getAttribute('aria-haspopup')).toBe('menu')
 		expect(menu.hidden).toBe(true)
 		expect(
-			[...menu.querySelectorAll('[role="menuitem"]')].map((b) => b.textContent),
+			[...menu.querySelectorAll('[role="menuitem"]')].map(
+				(b) => b.textContent,
+			),
 		).toEqual(['Edit', 'Deprecate', 'Remove'])
 		click(toggle)
 		expect(menu.hidden).toBe(false)
@@ -589,9 +593,9 @@ describe('ownTokens.js', () => {
 			'[data-deprecated-token="--nldesign-org-gone"]',
 		)
 		// The board's severity pill: the severity in one word in its tint.
-		expect(
-			row.querySelector('.nldesign-deprecation-severity').textContent,
-		).toBe('Critical')
+		expect(row.querySelector('.nldesign-deprecation-severity').textContent).toBe(
+			'Critical',
+		)
 		expect(
 			row.querySelector('.nldesign-deprecation-badge--critical'),
 		).not.toBeNull()

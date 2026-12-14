@@ -116,16 +116,14 @@ describe('Scheduled switches panel', () => {
 		expect(
 			document.querySelector('.thematiq-page-header__title').textContent,
 		).toBe('Scheduled switches')
-		expect(
-			document.querySelector('#thematiq-lead-line').textContent,
-		).toBe('Nothing scheduled')
+		expect(document.querySelector('#thematiq-lead-line').textContent).toBe(
+			'Nothing scheduled',
+		)
 	})
 
 	it('counts the scheduled switches and names the first start', () => {
 		send(LOADED)
-		const intro = document.querySelector(
-			'#thematiq-lead-line',
-		).textContent
+		const intro = document.querySelector('#thematiq-lead-line').textContent
 		expect(intro.startsWith('2 scheduled, next on ')).toBe(true)
 		expect(intro).toContain(
 			new Date('2027-03-02T06:00:00Z').toLocaleDateString([], {
@@ -172,9 +170,7 @@ describe('Scheduled switches panel', () => {
 	})
 
 	it('moves focus to the form from the header button', () => {
-		const button = document.querySelector(
-			'#thematiq-tab-actions button',
-		)
+		const button = document.querySelector('#thematiq-tab-actions button')
 		expect(button.textContent).toBe('Plan a switch')
 		expect(button.dataset.thematiqIcon).toBe('plus')
 		button.click()
@@ -182,11 +178,19 @@ describe('Scheduled switches panel', () => {
 	})
 
 	it('draws the last run beside the mode pill as body text, as TqSwitches does', () => {
-		const css = readFileSync(resolve(__dirname, '../../css/admin-panels.css'), 'utf8').replace(/\s+/g, ' ')
+		const css = readFileSync(
+			resolve(__dirname, '../../css/admin-panels.css'),
+			'utf8',
+		).replace(/\s+/g, ' ')
 		expect(css).toContain(
 			'#nldesign-settings .thematiq-panel .thematiq-switches-panel__last-run { font-size: 14px; color: var(--color-main-text); }',
 		)
-		const template = readFileSync(resolve(__dirname, '../../templates/settings/admin.php'), 'utf8')
-		expect(template).toContain('<span class="thematiq-switches-panel__last-run" id="nldesign-scheduled-last-run"></span>')
+		const template = readFileSync(
+			resolve(__dirname, '../../templates/settings/admin.php'),
+			'utf8',
+		)
+		expect(template).toContain(
+			'<span class="thematiq-switches-panel__last-run" id="nldesign-scheduled-last-run"></span>',
+		)
 	})
 })

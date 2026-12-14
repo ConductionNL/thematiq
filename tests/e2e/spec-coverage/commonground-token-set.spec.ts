@@ -169,7 +169,9 @@ test.describe('the commonground token set', () => {
 			})
 			expect(loaded).toEqual([1, 1, 1, 1])
 			expect(
-				await page.evaluate(() => getComputedStyle(document.body).fontFamily),
+				await page.evaluate(
+					() => getComputedStyle(document.body).fontFamily,
+				),
 			).toMatch(/^"?Nunito Sans"?,/)
 		},
 	)

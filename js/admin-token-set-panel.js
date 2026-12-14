@@ -1061,7 +1061,9 @@
 						? tr('Drawn along the top of the top bar')
 						: tr('Drawn under the top bar')
 					: top
-						? tr('Drawn along the top of the top bar and on the sign-in card')
+						? tr(
+								'Drawn along the top of the top bar and on the sign-in card',
+							)
 						: tr('Drawn under the top bar and on the sign-in card')
 	}
 
@@ -1144,9 +1146,7 @@
 		drawPreview(root)
 		drawStripe(root, set)
 		drawAbout(root, set)
-		var intro = document.querySelector(
-			'#thematiq-lead-line',
-		)
+		var intro = document.querySelector('#thematiq-lead-line')
 		if (
 			intro !== null
 			&& window.ThematiqPanels !== undefined

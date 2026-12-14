@@ -54,16 +54,23 @@ export const LoginFigures = {
 		figures: { type: Array, default: () => [] },
 	},
 	render() {
-		const figures = this.figures.filter((figure) => figure && textOf(figure.value) !== '')
+		const figures = this.figures.filter(
+			(figure) => figure && textOf(figure.value) !== '',
+		)
 		if (figures.length === 0) {
 			return null
 		}
-		return h('div', { class: ASIDE + '__figures' },
-			figures.map((figure) => h('div', { class: ASIDE + '__figure' }, [
-				textNode('span', ASIDE + '__label', figure.label),
-				textNode('strong', ASIDE + '__value', figure.value),
-				textNode('span', ASIDE + '__caption', figure.caption),
-			])))
+		return h(
+			'div',
+			{ class: ASIDE + '__figures' },
+			figures.map((figure) =>
+				h('div', { class: ASIDE + '__figure' }, [
+					textNode('span', ASIDE + '__label', figure.label),
+					textNode('strong', ASIDE + '__value', figure.value),
+					textNode('span', ASIDE + '__caption', figure.caption),
+				]),
+			),
+		)
 	},
 }
 
@@ -101,7 +108,10 @@ export const LoginFeature = {
  */
 function card(type, title, body, attrs = {}) {
 	const heading = textNode('h3', WIDGET + '__title', title)
-	return h('section', { class: [WIDGET, WIDGET + '--' + type], ...attrs }, [heading, ...body])
+	return h('section', { class: [WIDGET, WIDGET + '--' + type], ...attrs }, [
+		heading,
+		...body,
+	])
 }
 
 /**
@@ -116,7 +126,11 @@ export const LoginText = {
 	},
 	render() {
 		const blocks = renderMarkdown(this.markdown)
-		return blocks.length === 0 ? null : card('text', this.title, [h('div', { class: WIDGET + '__prose' }, blocks)])
+		return blocks.length === 0
+			? null
+			: card('text', this.title, [
+					h('div', { class: WIDGET + '__prose' }, blocks),
+				])
 	},
 }
 
@@ -135,14 +149,20 @@ export const LoginNotice = {
 		if (textOf(this.text) === '') {
 			return null
 		}
-		const level = ['info', 'warning', 'error'].includes(this.level) ? this.level : 'info'
-		return h('section', {
-			class: [WIDGET, WIDGET + '--notice', WIDGET + '--' + level],
-			role: level === 'error' ? 'alert' : 'status',
-		}, [
-			textNode('strong', WIDGET + '__title', this.title),
-			textNode('p', WIDGET + '__text', this.text),
-		])
+		const level = ['info', 'warning', 'error'].includes(this.level)
+			? this.level
+			: 'info'
+		return h(
+			'section',
+			{
+				class: [WIDGET, WIDGET + '--notice', WIDGET + '--' + level],
+				role: level === 'error' ? 'alert' : 'status',
+			},
+			[
+				textNode('strong', WIDGET + '__title', this.title),
+				textNode('p', WIDGET + '__text', this.text),
+			],
+		)
 	},
 }
 
@@ -157,12 +177,21 @@ export const LoginLinks = {
 		links: { type: Array, default: () => [] },
 	},
 	render() {
-		const links = this.links.filter((link) => link && textOf(link.label) !== '' && isLink(link.url))
+		const links = this.links.filter(
+			(link) => link && textOf(link.label) !== '' && isLink(link.url),
+		)
 		if (links.length === 0) {
 			return null
 		}
-		return card('links', this.title, [h('ul', { class: WIDGET + '__links' },
-			links.map((link) => h('li', [h('a', linkAttrs(link.url), textOf(link.label))])))])
+		return card('links', this.title, [
+			h(
+				'ul',
+				{ class: WIDGET + '__links' },
+				links.map((link) =>
+					h('li', [h('a', linkAttrs(link.url), textOf(link.label))]),
+				),
+			),
+		])
 	},
 }
 
@@ -181,8 +210,15 @@ export const LoginImage = {
 		if (!isLink(this.src) || /^(mailto|tel):/i.test(this.src.trim())) {
 			return null
 		}
-		const img = h('img', { class: WIDGET + '__image', src: this.src.trim(), alt: textOf(this.alt), loading: 'lazy' })
-		return h('figure', { class: [WIDGET, WIDGET + '--image'] }, [isLink(this.link) ? h('a', linkAttrs(this.link), [img]) : img])
+		const img = h('img', {
+			class: WIDGET + '__image',
+			src: this.src.trim(),
+			alt: textOf(this.alt),
+			loading: 'lazy',
+		})
+		return h('figure', { class: [WIDGET, WIDGET + '--image'] }, [
+			isLink(this.link) ? h('a', linkAttrs(this.link), [img]) : img,
+		])
 	},
 }
 
@@ -201,18 +237,37 @@ export const LoginContact = {
 		address: { type: String, default: '' },
 	},
 	render() {
-		const hours = this.hours.filter((row) => row && textOf(row.days) !== '' && textOf(row.time) !== '')
+		const hours = this.hours.filter(
+			(row) => row && textOf(row.days) !== '' && textOf(row.time) !== '',
+		)
 		const body = []
 		if (hours.length > 0) {
-			body.push(h('dl', { class: WIDGET + '__hours' }, hours.flatMap((row) => [h('dt', textOf(row.days)), h('dd', textOf(row.time))])))
+			body.push(
+				h(
+					'dl',
+					{ class: WIDGET + '__hours' },
+					hours.flatMap((row) => [
+						h('dt', textOf(row.days)),
+						h('dd', textOf(row.time)),
+					]),
+				),
+			)
 		}
 		const phone = textOf(this.phone)
 		if (phone !== '') {
-			body.push(h('p', { class: WIDGET + '__phone' }, [h('a', { href: 'tel:' + phone.replace(/[^0-9+]/g, '') }, phone)]))
+			body.push(
+				h('p', { class: WIDGET + '__phone' }, [
+					h('a', { href: 'tel:' + phone.replace(/[^0-9+]/g, '') }, phone),
+				]),
+			)
 		}
 		const email = textOf(this.email)
 		if (email !== '' && isLink('mailto:' + email)) {
-			body.push(h('p', { class: WIDGET + '__email' }, [h('a', { href: 'mailto:' + email }, email)]))
+			body.push(
+				h('p', { class: WIDGET + '__email' }, [
+					h('a', { href: 'mailto:' + email }, email),
+				]),
+			)
 		}
 		const address = textNode('p', WIDGET + '__address', this.address)
 		if (address !== null) {
@@ -226,11 +281,35 @@ export const LoginContact = {
  * The public login widget types, by key.
  */
 export const LOGIN_WIDGETS = Object.freeze({
-	'login-figures': { component: LoginFigures, displayName: 'Figures', icon: 'Numeric' },
-	'login-feature': { component: LoginFeature, displayName: 'Feature', icon: 'TextBoxOutline' },
+	'login-figures': {
+		component: LoginFigures,
+		displayName: 'Figures',
+		icon: 'Numeric',
+	},
+	'login-feature': {
+		component: LoginFeature,
+		displayName: 'Feature',
+		icon: 'TextBoxOutline',
+	},
 	'login-text': { component: LoginText, displayName: 'Text', icon: 'FormatTitle' },
-	'login-notice': { component: LoginNotice, displayName: 'Notice', icon: 'AlertCircleOutline' },
-	'login-links': { component: LoginLinks, displayName: 'Links', icon: 'LinkVariant' },
-	'login-image': { component: LoginImage, displayName: 'Image', icon: 'ImageOutline' },
-	'login-contact': { component: LoginContact, displayName: 'Opening hours and contact', icon: 'Phone' },
+	'login-notice': {
+		component: LoginNotice,
+		displayName: 'Notice',
+		icon: 'AlertCircleOutline',
+	},
+	'login-links': {
+		component: LoginLinks,
+		displayName: 'Links',
+		icon: 'LinkVariant',
+	},
+	'login-image': {
+		component: LoginImage,
+		displayName: 'Image',
+		icon: 'ImageOutline',
+	},
+	'login-contact': {
+		component: LoginContact,
+		displayName: 'Opening hours and contact',
+		icon: 'Phone',
+	},
 })
