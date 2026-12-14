@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="312" height="300" viewBox="0 0 312 300">
+<!-- The app ring of the design-system board conduction/SignIn: the white
+     emblem hex (120x139 at 96,81) and six 84x97 app hexes at radius 112,
+     angles -60 ... 240 (the board's own geometry). Decorative. -->
+<polygon points="156,81 216,115.75 216,185.25 156,220 96,185.25 96,115.75" fill="#fff"/>
+<g transform="translate(156 150.5) scale(0.2650)" fill="#21468B"><path fill-rule="evenodd" d="M 0,-100 L 86.6,-50 L 86.6,50 L 0,100 L -86.6,50 L -86.6,-50 Z M 0,-74.5 L 64.5,-37.3 L 64.5,37.3 L 0,74.5 L -64.5,37.3 L -64.5,-37.3 Z"/><polygon points="-0.2,-25.2 20.1,-13.5 43.7,-27.1 -0.2,-52.4 -45.6,-26.2 -45.6,26.2 -0.2,52.4 43.7,27.1 20.1,13.5 -0.2,25.2 -22,12.6 -22,-12.6"/></g>
+<polygon points="212,5 254,29.25 254,77.75 212,102 170,77.75 170,29.25" fill="#1b3a75"/>
+<g transform="translate(201 33.5) scale(0.9166666666666666)" fill="#fff"><path d="M5,3H19A2,2,0,0,1,21,5V19A2,2,0,0,1,19,21H5A2,2,0,0,1,3,19V5A2,2,0,0,1,5,3M5,5V9H19V5H5M5,11V19H9V11H5M11,11V19H19V11H11"/></g>
+<text x="212" y="71.5" fill="#fff" font-family="'Instrument Sans', 'Inter', system-ui, sans-serif" font-size="11" font-weight="500" text-anchor="middle">Dossiq</text>
+<polygon points="268,102 310,126.25 310,174.75 268,199 226,174.75 226,126.25" fill="#1b3a75"/>
+<g transform="translate(257 130.5) scale(0.9166666666666666)" fill="#fff"><path d="M6,2c-1.1,0-2,.9-2,2v16c0,1.1.9,2,2,2h12c1.1,0,2-.9,2-2v-12l-6-6H6M6,4h7v5h5v11H6V4M8,12v2h8v-2h-8M8,16v2h5v-2h-5Z"/></g>
+<text x="268" y="168.5" fill="#fff" font-family="'Instrument Sans', 'Inter', system-ui, sans-serif" font-size="11" font-weight="500" text-anchor="middle">Filinq</text>
+<polygon points="212,198 254,222.25 254,270.75 212,295 170,270.75 170,222.25" fill="#1b3a75"/>
+<g transform="translate(201 226.5) scale(0.9166666666666666)" fill="#fff"><circle cx="9" cy="7.5" r="3.5"/><path d="M2,20V17.5C2,15.01,6.03,13,9,13S16,15.01,16,17.5V20Z"/><rect x="18" y="5" width="4" height="2" rx="0.5"/><rect x="18" y="10" width="4" height="2" rx="0.5"/><rect x="18" y="15" width="3" height="2" rx="0.5"/></g>
+<text x="212" y="264.5" fill="#fff" font-family="'Instrument Sans', 'Inter', system-ui, sans-serif" font-size="11" font-weight="500" text-anchor="middle">Pipelinq</text>
+<polygon points="100,198 142,222.25 142,270.75 100,295 58,270.75 58,222.25" fill="#1b3a75"/>
+<g transform="translate(89 226.5) scale(0.9166666666666666)" fill="#fff"><path d="M12,3c4.4,0,8,1.8,8,4s-3.6,4-8,4-8-1.8-8-4S7.6,3,12,3M4,9c0,2.2,3.6,4,8,4s8-1.8,8-4v3c0,2.2-3.6,4-8,4s-8-1.8-8-4v-3M4,14c0,2.2,3.6,4,8,4s8-1.8,8-4v3c0,2.2-3.6,4-8,4s-8-1.8-8-4v-3Z"/></g>
+<text x="100" y="264.5" fill="#fff" font-family="'Instrument Sans', 'Inter', system-ui, sans-serif" font-size="11" font-weight="500" text-anchor="middle">Open Register</text>
+<polygon points="44,102 86,126.25 86,174.75 44,199 2,174.75 2,126.25" fill="#1b3a75"/>
+<g transform="translate(33 130.5) scale(0.9166666666666666)" fill="#fff"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="5" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M6.5,6.5L10,10M17.5,6.5L14,10M6.5,17.5L10,14M17.5,17.5L14,14" stroke="#fff" stroke-width="1.6"/></g>
+<text x="44" y="168.5" fill="#fff" font-family="'Instrument Sans', 'Inter', system-ui, sans-serif" font-size="11" font-weight="500" text-anchor="middle">Integriq</text>
+<polygon points="100,5 142,29.25 142,77.75 100,102 58,77.75 58,29.25" fill="#1b3a75"/>
+<g transform="translate(89 33.5) scale(0.9166666666666666)" fill="#fff"><path d="M4,6H2V20A2,2 0 0,0 4,22H18V20H4V6M20,2H8A2,2 0 0,0 6,4V16A2,2 0 0,0 8,18H20A2,2 0 0,0 22,16V4A2,2 0 0,0 20,2M20,16H8V4H20V16M10,6H18V8H10V6M10,10H18V12H10V10M10,14H14V16H10V14Z"/></g>
+<text x="100" y="71.5" fill="#fff" font-family="'Instrument Sans', 'Inter', system-ui, sans-serif" font-size="11" font-weight="500" text-anchor="middle">Open Catalogi</text>
+</svg>

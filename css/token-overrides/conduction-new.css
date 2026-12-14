@@ -660,8 +660,8 @@ body:not(#body-login) {
    cobalt-600 outlines anchored right, no gradient), the wordmark is the
    white one at its top left, and the guest column is pushed into the right
    5/12. Nextcloud has no slot for the board's brand copy and app ring, so
-   those need a template override and are left out here (the pure-CSS
-   fallback the board's notes name). The login stays light: a dark user
+   the copy comes from pseudo-elements and the ring is a decorative image
+   layer of the panel (both below). The login stays light: a dark user
    theme does not repaint it. */
 :root body#body-login {
 	color-scheme: light;
@@ -678,11 +678,23 @@ body:not(#body-login) {
 	z-index: 0;
 	width: var(--thematiq-login-split);
 	background-color: var(--c-blue-cobalt);
-	background-image: url('../../img/login-mesh.svg');
+	background-image: url('../../img/login-app-ring.svg'), url('../../img/login-mesh.svg');
 	background-repeat: no-repeat;
-	background-position: right center;
-	background-size: auto 100%;
+	background-position: left 440px center, right center;
+	background-size: 312px 300px, auto 100%;
 	pointer-events: none;
+}
+
+/* The app ring (the board's emblem hex with the six app hexes round it) is
+   decorative and needs room: it goes where the panel is too narrow or too
+   short to hold it beside and above the brand copy, as the board drops it
+   under 720px. */
+@media (max-width: 1299px), (max-height: 759px) {
+	:root body#body-login::before {
+		background-image: url('../../img/login-mesh.svg');
+		background-position: right center;
+		background-size: auto 100%;
+	}
 }
 
 :root body#body-login .wrapper {
