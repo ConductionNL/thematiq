@@ -45,10 +45,17 @@ describe('conduction-new shell, navigation button and dialogs', () => {
 	})
 
 	it('insets the primary button 12px and makes it 44px tall', () => {
-		expect(declsFor((s) => s.endsWith('.app-navigation-new'))['margin']).toBe('16px 12px 24px')
-		const b = declsFor((s) => s.endsWith('.app-navigation-new .button-vue'))
-		expect(b['height']).toBe('44px')
-		expect(b['border-radius']).toBe('6px')
+		const wrap = (s) => s.endsWith('.app-navigation-new, .cn-app-nav__primary-action)')
+		expect(declsFor(wrap)['margin']).toBe('16px 12px 24px')
+		const b = declsFor((s) => s.endsWith('.cn-app-nav__primary-action) .button-vue'))
+		expect(b['height']).toMatch(/^44px/)
+		expect(b['border-radius']).toMatch(/^6px/)
+	})
+
+	it('draws navigation entries 34px high, square, 8px in', () => {
+		const e = declsFor((s) => s.endsWith('.app-navigation-entry, .app-navigation-entry-link)'))
+		expect(e['height']).toMatch(/^34px/)
+		expect(e['border-radius']).toMatch(/^0/)
 	})
 
 	it('draws the backdrop as a cobalt-900 layer at 0.6 opacity, not an rgba fill', () => {

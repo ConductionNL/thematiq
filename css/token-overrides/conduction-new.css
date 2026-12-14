@@ -69,13 +69,9 @@
 	--conduction-new-bar-focus: var(--c-orange-knvb);
 	--conduction-new-bar-focus-halo: var(--c-cobalt-900);
 	--thematiq-navigation-rail-width: 3px;
-	--thematiq-navigation-rail-radius: 0 6px 6px 0;
+	--thematiq-navigation-rail-radius: 0;
 	--thematiq-navigation-rail-weight: 700;
 	--thematiq-navigation-rail-background: var(--nldesign-component-navigation-active-background-color);
-}
-
-[dir='rtl'] {
-	--thematiq-navigation-rail-radius: 6px 0 0 6px;
 }
 
 /* The dark scheme: the dark token file sinks the bar to cobalt-800 over the
@@ -535,20 +531,42 @@ body:not(#body-login) {
 
 /* The primary button at the top of the app navigation: 12px from the edge
    (the row inset), 16px under the bar, 24px of air below, 44px tall, radius
-   6. The library's `.button-vue` sets its own height and radius, so the
-   rule carries the id and the button class. */
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-new {
+   6. Two markups carry it: NcAppNavigationNew (`.app-navigation-new`) and the
+   shared app shell's CnAppNav (`.cn-app-nav__primary-action`, used by
+   pipelinq and the other apps on it), which the first rule missed. The
+   library's `.button-vue` sets its own height and radius and the workplace
+   layout sets 34px with !important, so the button rule carries the id, both
+   classes and !important. */
+:is(#content, #content-vue) #app-navigation-vue :is(.app-navigation-new, .cn-app-nav__primary-action) {
 	box-sizing: border-box;
 	margin: 16px 12px 24px;
 	padding: 0;
 	width: auto;
 }
 
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-new .button-vue {
+:is(#content, #content-vue) #app-navigation-vue :is(.app-navigation-new, .cn-app-nav__primary-action) .button-vue {
 	width: 100%;
-	height: 44px;
-	min-height: 44px;
-	border-radius: 6px;
+	height: 44px !important;
+	min-height: 44px !important;
+	border-radius: 6px !important;
+}
+
+/* Navigation entries (board conduction/Shell): 34px high, square, 8px in
+   from the column edge, the selected one on a straight 3px cobalt rail
+   (css/navigation-active-rail.css, sized by the rail variables above). The
+   workplace layout's 40px rows and 8px radius yield to the ids here. */
+:is(#content, #content-vue) #app-navigation-vue :is(.app-navigation__list, .app-navigation-list) {
+	padding-inline: 8px !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue :is(.app-navigation-entry, .app-navigation-entry-link) {
+	min-height: 34px !important;
+	height: 34px !important;
+	border-radius: 0 !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
+	line-height: 34px;
 }
 
 /* Dialogs (NcModal, NcDialog). The backdrop is a layer, never an rgba fill:
@@ -711,6 +729,14 @@ body:not(#body-login) {
 	min-height: 48px;
 	border: 1px solid var(--c-cobalt-300);
 	border-radius: 6px;
+}
+
+/* Focus on the sign-in fields: the even ring of the field-focus rule above.
+   The radius is stated on the focused field too, so the 2px ring offset 2px
+   follows the same 6px curve and no other rule can bend it. */
+:root body#body-login .login-form .input-field__input:is(:focus, :focus-visible, :active) {
+	border-radius: 6px !important;
+	box-shadow: none !important;
 }
 
 :root body#body-login .login-form button[type='submit'] {
