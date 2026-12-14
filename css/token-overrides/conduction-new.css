@@ -731,14 +731,6 @@ body:not(#body-login) {
 	border-radius: 6px;
 }
 
-/* Focus on the sign-in fields: the even ring of the field-focus rule above.
-   The radius is stated on the focused field too, so the 2px ring offset 2px
-   follows the same 6px curve and no other rule can bend it. */
-:root body#body-login .login-form .input-field__input:is(:focus, :focus-visible, :active) {
-	border-radius: 6px !important;
-	box-shadow: none !important;
-}
-
 :root body#body-login .login-form button[type='submit'] {
 	min-height: 48px;
 	border-radius: 6px;
