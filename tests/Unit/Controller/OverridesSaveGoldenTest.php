@@ -48,6 +48,7 @@ use RuntimeException;
  * @covers \OCA\Thematiq\Controller\OverridesController
  * @uses   \OCA\Thematiq\Service\OverridesThemingSync
  * @uses   \OCA\Thematiq\Service\OverridesWrites
+ * @uses   \OCA\Thematiq\Service\TokenDescriptions
  */
 class OverridesSaveGoldenTest extends TestCase {
 

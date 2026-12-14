@@ -30,6 +30,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Thematiq\Service\ComponentRepairRun
  * @uses   \OCA\Thematiq\Service\ContrastService
  * @uses   \OCA\Thematiq\Service\ConverterPairRepair
+ * @uses   \OCA\Thematiq\Service\AdaptedToken
+ * @uses   \OCA\Thematiq\Service\ColourRgba
  */
 final class ConverterComponentRepairTest extends TestCase {
 

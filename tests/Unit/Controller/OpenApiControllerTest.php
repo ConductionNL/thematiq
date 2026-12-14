@@ -31,6 +31,7 @@ use ReflectionProperty;
  * Pins what GET /api/openapi.json serves.
  *
  * @covers \OCA\Thematiq\Controller\OpenApiController
+ * @uses   \OCA\Thematiq\Http\EncodedJsonResponse
  */
 class OpenApiControllerTest extends TestCase {
 

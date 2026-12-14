@@ -31,6 +31,17 @@ use PHPUnit\Framework\TestCase;
  * The summary is the full audit without its pair lists, for every shipped set and both levels.
  *
  * @covers \OCA\Thematiq\Service\ShippedTokenSetAuditService
+ * @uses   \OCA\Thematiq\Service\ColourFunctionEvaluator
+ * @uses   \OCA\Thematiq\Service\ColourRgba
+ * @uses   \OCA\Thematiq\Service\ContrastMeasurement
+ * @uses   \OCA\Thematiq\Service\ContrastService
+ * @uses   \OCA\Thematiq\Service\CssDeclarationScanner
+ * @uses   \OCA\Thematiq\Service\CssParserService
+ * @uses   \OCA\Thematiq\Service\DenhaagContrastPairs
+ * @uses   \OCA\Thematiq\Service\RuntimeFile\AppFilePath
+ * @uses   \OCA\Thematiq\Service\RuntimeFile\LocalFile
+ * @uses   \OCA\Thematiq\Service\RuntimeFile\SetFileReader
+ * @uses   \OCA\Thematiq\Service\SettableContrastPairs
  */
 class ShippedTokenSetAuditSummaryTest extends TestCase {
 

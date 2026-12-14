@@ -13,10 +13,13 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Tests\Unit\Service;
 
+use OCA\Thematiq\Service\CompiledJsonFile;
+use OCA\Thematiq\Service\DecodedJsonFile;
 use OCA\Thematiq\Service\Exception\RestrictedSetNotConfirmedException;
 use OCA\Thematiq\Service\RestrictedSetGate;
 use OCA\Thematiq\Tests\Unit\Support\RestrictedSetFixture;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -25,6 +28,8 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(RestrictedSetGate::class)]
 #[CoversClass(RestrictedSetNotConfirmedException::class)]
+#[UsesClass(CompiledJsonFile::class)]
+#[UsesClass(DecodedJsonFile::class)]
 class RestrictedSetGateTest extends TestCase {
 
 	use RestrictedSetFixture;

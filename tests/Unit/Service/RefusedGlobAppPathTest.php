@@ -13,8 +13,14 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Tests\Unit\Service;
 
+use OCA\Thematiq\Service\CatalogueEvidence;
+use OCA\Thematiq\Service\ColourFunctionEvaluator;
 use OCA\Thematiq\Service\ContrastService;
 use OCA\Thematiq\Service\CssParserService;
+use OCA\Thematiq\Service\DenhaagContrastPairs;
+use OCA\Thematiq\Service\FontStylesheet;
+use OCA\Thematiq\Service\ReuseLicences;
+use OCA\Thematiq\Service\SettableContrastPairs;
 use OCA\Thematiq\Service\ShellCatalogueFonts;
 use OCA\Thematiq\Service\ShellCatalogueService;
 use OCA\Thematiq\Service\ShellRoleMapper;
@@ -23,6 +29,7 @@ use OCA\Thematiq\Service\TokenSetFontAuditService;
 use OCA\Thematiq\Service\TokenSetNotes;
 use OCA\Thematiq\Service\TokenSetVocabularyAuditService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -34,6 +41,14 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(TokenSetFontAuditService::class)]
 #[CoversClass(TokenSetVocabularyAuditService::class)]
 #[CoversClass(TokenSetNotes::class)]
+#[UsesClass(CatalogueEvidence::class)]
+#[UsesClass(ColourFunctionEvaluator::class)]
+#[UsesClass(DenhaagContrastPairs::class)]
+#[UsesClass(FontStylesheet::class)]
+#[UsesClass(ReuseLicences::class)]
+#[UsesClass(SettableContrastPairs::class)]
+#[UsesClass(ShellRoleMapper::class)]
+#[UsesClass(ShippedTokenSetAuditService::class)]
 final class RefusedGlobAppPathTest extends TestCase {
 
 	/**

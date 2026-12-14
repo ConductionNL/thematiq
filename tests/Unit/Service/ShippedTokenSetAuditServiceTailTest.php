@@ -13,17 +13,40 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Tests\Unit\Service;
 
+use OCA\Thematiq\Service\AuditedTokenSet;
+use OCA\Thematiq\Service\ColourFunctionEvaluator;
+use OCA\Thematiq\Service\ColourRgba;
+use OCA\Thematiq\Service\ContrastMeasurement;
 use OCA\Thematiq\Service\ContrastService;
+use OCA\Thematiq\Service\CssDeclarationScanner;
 use OCA\Thematiq\Service\CssParserService;
+use OCA\Thematiq\Service\DenhaagContrastPairs;
+use OCA\Thematiq\Service\RuntimeFile\AppFilePath;
+use OCA\Thematiq\Service\RuntimeFile\LocalFile;
+use OCA\Thematiq\Service\RuntimeFile\SetFileReader;
+use OCA\Thematiq\Service\SettableContrastPairs;
 use OCA\Thematiq\Service\ShippedTokenSetAuditService;
 use OCP\ICache;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A set whose primary is unreadable measures `fail`, and only manifest entries with an id are audited.
  */
 #[CoversClass(ShippedTokenSetAuditService::class)]
+#[UsesClass(AuditedTokenSet::class)]
+#[UsesClass(ColourFunctionEvaluator::class)]
+#[UsesClass(ColourRgba::class)]
+#[UsesClass(ContrastMeasurement::class)]
+#[UsesClass(ContrastService::class)]
+#[UsesClass(CssDeclarationScanner::class)]
+#[UsesClass(CssParserService::class)]
+#[UsesClass(DenhaagContrastPairs::class)]
+#[UsesClass(AppFilePath::class)]
+#[UsesClass(LocalFile::class)]
+#[UsesClass(SetFileReader::class)]
+#[UsesClass(SettableContrastPairs::class)]
 final class ShippedTokenSetAuditServiceTailTest extends TestCase {
 
 	/**
