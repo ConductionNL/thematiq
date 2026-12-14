@@ -12210,6 +12210,198 @@
 			]
 		},
 		{
+			"name": "bellCount",
+			"item": [
+				{
+					"name": "GET /api/bell-count (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/thematiq/api/bell-count",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"thematiq",
+								"api",
+								"bell-count"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/bell-count (admin) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('the body is the caller\\'s own count and nothing else', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Object.keys(b)).to.eql(['count']);",
+									"    pm.expect(b.count).to.be.a('number');",
+									"    pm.expect(Number.isInteger(b.count)).to.equal(true);",
+									"    pm.expect(b.count).to.be.at.least(0);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/bell-count (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/thematiq/api/bell-count",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"thematiq",
+								"api",
+								"bell-count"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/bell-count (non-admin) answers 200: every signed-in person has a bell\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('the body is the caller\\'s own count and nothing else', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Object.keys(b)).to.eql(['count']);",
+									"    pm.expect(b.count).to.be.a('number');",
+									"    pm.expect(Number.isInteger(b.count)).to.equal(true);",
+									"    pm.expect(b.count).to.be.at.least(0);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/bell-count (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/thematiq/api/bell-count",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"thematiq",
+								"api",
+								"bell-count"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/bell-count refuses an anonymous caller\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+									"});",
+									"pm.test('the refusal carries no count', function () {",
+									"    pm.expect(pm.response.text()).to.not.include('\"count\"');",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
 			"name": "99 teardown",
 			"item": [
 				{
