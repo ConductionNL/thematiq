@@ -22,6 +22,16 @@
       a straight 3px cobalt rail, its rail side square
       (css/navigation-active-rail.css, sized here).
 
+   4. THE SHELL, THE NAVIGATION BUTTON AND THE DIALOGS (design-system PR
+      #1511: boards Shell, Sidebar, Dialog; Ruben's review of 13 Dec 2026).
+      The shell is full bleed: no outer margin, no rounded app container,
+      the navigation and the content flush under the bar (the flush block
+      baarn.css carries; a `workplace_shell` option can follow if more sets
+      want it). The navigation's primary button is as wide as the rows, 44px
+      tall. Dialogs: a cobalt-900 backdrop layer at 0.6 opacity, a 10px card
+      with a hairline, a 36px square close button with the kit's even
+      focus ring.
+
    2. MOTION. The kit's tempos as custom properties, for every app that
       animates under this set (launchpad's dashboard reads them). Under
       `prefers-reduced-motion: reduce` every duration is zero.
@@ -505,6 +515,126 @@
 	outline-offset: 2px !important;
 	box-shadow: none !important;
 }
+
+/* The shell, full bleed. The page scrolls; the content is never boxed. */
+body:not(#body-login) {
+	--body-container-margin: 0px;
+	--body-container-radius: 0px;
+	--body-height: calc(100% - env(safe-area-inset-bottom) - var(--header-height) - var(--body-container-margin));
+}
+
+:is(#content, #content-vue) #app-navigation-vue.app-navigation {
+	border-inline-end: 1px solid var(--color-border);
+	border-radius: 0;
+}
+
+:is(#content, #content-vue) #app-content-vue,
+:is(#content, #content-vue) #app-content {
+	border-radius: 0;
+}
+
+/* The primary button at the top of the app navigation: 12px from the edge
+   (the row inset), 16px under the bar, 24px of air below, 44px tall, radius
+   6. The library's `.button-vue` sets its own height and radius, so the
+   rule carries the id and the button class. */
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-new {
+	box-sizing: border-box;
+	margin: 16px 12px 24px;
+	padding: 0;
+	width: auto;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-new .button-vue {
+	width: 100%;
+	height: 44px;
+	min-height: 44px;
+	border-radius: 6px;
+}
+
+/* Dialogs (NcModal, NcDialog). The backdrop is a layer, never an rgba fill:
+   cobalt-900 at 0.6 opacity. */
+.modal-mask {
+	background-color: transparent;
+}
+
+.modal-mask::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: var(--conduction-color-text-strong);
+	opacity: 0.6;
+	pointer-events: none;
+}
+
+.modal-wrapper {
+	position: relative;
+}
+
+:root :is(.modal-container, .dialog) {
+	border: 1px solid var(--color-border);
+	border-radius: 10px;
+	box-shadow: none;
+}
+
+:root :is(.dialog__name, .modal-header h2) {
+	padding: 24px 28px 0;
+	color: var(--conduction-color-text-strong);
+	font-weight: 700;
+	font-size: 24px;
+	line-height: 1.15;
+	letter-spacing: -0.02em;
+}
+
+:root .dialog__actions {
+	gap: 8px;
+	padding: 16px 28px 20px;
+	border-top: 1px solid var(--color-border);
+}
+
+/* The close button: a 36px square with radius 6, as every control (a hex is
+   reserved for identity). Weight (0,2,1) and up so NcButton's own position
+   and the server's `button:hover` do not win. */
+:root .modal-container .modal-container__close {
+	inset-block-start: 24px;
+	inset-inline-end: 28px;
+	width: 36px;
+	height: 36px;
+	min-height: 36px;
+	border-radius: 6px;
+	background: transparent;
+	color: var(--conduction-color-text-body);
+}
+
+:root .modal-container .modal-container__close:hover {
+	background: var(--c-cobalt-50);
+	color: var(--color-primary-element);
+}
+
+:root .modal-container .modal-container__close:active {
+	background: var(--c-cobalt-100);
+}
+
+:root .modal-container .modal-container__close:focus-visible {
+	outline: 2px solid var(--conduction-color-focus-ring);
+	outline-offset: 2px;
+	box-shadow: 0 0 0 4px var(--conduction-color-text-strong);
+}
+
+:root .modal-container .modal-container__close .material-design-icon svg {
+	width: 20px;
+	height: 20px;
+}
+
+@media (max-width: 719px) {
+	.modal-wrapper--normal .modal-container {
+		width: calc(100% - 24px);
+	}
+
+	:root .dialog__actions {
+		flex-direction: column-reverse;
+	}
+}
+
 
 /* THE SIGN-IN PAGE (design-system board conduction/SignIn, PR #1509).
    The page splits 7/12 cobalt brand panel and 5/12 white form. Pure CSS: the
