@@ -1,0 +1,220 @@
+/**
+ * Common Ground Design Tokens
+ *
+ * Common Ground is the programme of the Vereniging van Nederlandse Gemeenten
+ * (VNG). Conduction offers self-hosted Nextcloud workplaces (DAWO) on
+ * commonground.nu, "powered by Conduction", and its tenants wear this look.
+ * The values are the record of ConductionNL/design-system
+ * screens-src/commonground/tokens/commonground.css (12 December 2026), every
+ * one read from commonground.nl: the logo file (navy #143462, cyan #00A1E5,
+ * logo yellow #FFC200), the home page banner (yellow #F6AD00), the site's
+ * custom.css (ink #262D30, tile radius 6px), the Pleio base sheet (the
+ * neutral ramp) and the rendered home page (cream #FFEFCD, light blue
+ * #EBF8FD, the button hover #1B4D97). The name, logo and house style are
+ * VNG's; see commonground.LICENSE.md.
+ *
+ * WHAT MAKES IT COMMON GROUND. Two circles that overlap, a yellow one and a
+ * cyan one, and where they meet a navy diamond. Navy #143462 is the one
+ * action colour: every button, the bar, the selected entry, the count badge.
+ * Yellow #F6AD00 and cyan #00A1E5 are fills only: the seam along the top of
+ * the bar is a yellow half and a cyan half. Yellow is the accent and always
+ * carries navy; cyan as text and links is #006B99. Ink #262D30, the light
+ * blue band #EBF8FD for the selected entry and the info tint, the cream
+ * #FFEFCD as the warm tint, 6px corners, Nunito Sans.
+ *
+ * THE BAR. Nextcloud's own bar in navy with the white wordmark logo; the
+ * light workplace bar is drawn for a white bar and is not used.
+ *
+ * NEVER: white on yellow (1.91), white on cyan (2.91), cyan as text on white.
+ *
+ * Every text pair below reaches WCAG AA (4.5:1), computed, not estimated:
+ * white on #143462 12.37, white on #1B4D97 8.22, #143462 on white 12.37, on
+ * the workspace #F5F7FA 11.53, on #EBF8FD 11.42 and on #DDF2FB 10.70,
+ * #143462 on #F6AD00 6.42 and on #FFEFCD 10.89, #262D30 on white 14.00 and
+ * on the workspace 13.04, #5A6469 on white 6.07 and on the workspace 5.65,
+ * #006B99 on white 5.89 and on the workspace 5.49, #B42318 on white 6.57,
+ * white on #B42318 6.57, #9A3412 on white 7.31, #1A7F37 on white 5.08 and on
+ * the workspace 4.73, #1E6B2A on #E8F5EC 5.86, #9A3412 on #FFF4E5 6.72 and
+ * on #FFEFCD 6.43, #B42318 on #FDECEA 5.75, #262D30 on #F5F5F5 12.84.
+ * The field edge #6F787D is 4.51:1 on white, over the 3:1 a control needs.
+ */
+
+:root {
+	/* Primary interactive colour: navy, the ink of the logo */
+	--nldesign-color-primary: #143462;
+	--nldesign-color-primary-text: #ffffff;
+	/* The hover of the site's navy button (white on it 8.22:1). */
+	--nldesign-color-primary-hover: #1B4D97;
+	/* The light blue band of the site: the selected entry, the info tint. */
+	--nldesign-color-primary-light: #EBF8FD;
+	--nldesign-color-primary-light-hover: #DDF2FB;
+	/* Text on the light primary: navy, 11.42:1 on #EBF8FD. */
+	--nldesign-color-primary-light-text: #143462;
+
+	/* Common Ground palette */
+	--commonground-color-navy: #143462;
+	--commonground-color-navy-hover: #1B4D97;
+	--commonground-color-navy-deep: #0C1B33;
+	--commonground-color-cyan: #00A1E5;
+	--commonground-color-cyan-text: #006B99;
+	--commonground-color-cyan-tint: #EBF8FD;
+	--commonground-color-yellow: #F6AD00;
+	--commonground-color-yellow-logo: #FFC200;
+	--commonground-color-cream: #FFEFCD;
+	--commonground-color-ink: #262D30;
+	--commonground-color-muted: #5A6469;
+	--commonground-color-field: #6F787D;
+	--commonground-color-line: #E3E3E3;
+	--commonground-color-chip: #F5F5F5;
+	--commonground-color-soft: #EEF1F5;
+	--commonground-color-ground: #F5F7FA;
+
+	/* Logo image: the mark with the white wordmark, for the navy bar. It is
+	 * 2.48 times as wide as it is high; 80px gives it 32px of height. */
+	--nldesign-logo-url: url('../../img/logos/commonground.svg');
+	--nldesign-logo-width: 80px;
+
+	/* Background colours, for hover states and the darker steps: the hover
+	 * of a row and Pleio's neutral ramp. The main background is managed by
+	 * Nextcloud's theming system. */
+	--nldesign-color-background-hover: #EEF1F5;
+	--nldesign-color-background-dark: #E3E3E3;
+	--nldesign-color-background-darker: #C9C9C9;
+	/* Header: navy with white text (12.37:1), as the bar of the workspace. */
+	--nldesign-color-header-background: #143462;
+	--nldesign-color-header-text: #ffffff;
+	/* Navigation */
+	--nldesign-color-nav-background: #ffffff;
+	/* Text colours: commonground.nl's ink, and #5A6469 for muted text. */
+	--nldesign-color-text: #262D30;
+	--nldesign-color-text-muted: #5A6469;
+	--nldesign-color-text-light: #ffffff;
+	/* Status colours, each at least 5:1 on white; info is the navy. */
+	--nldesign-color-error: #B42318;
+	--nldesign-color-error-rgb: 180, 35, 24;
+	--nldesign-color-error-hover: #912018;
+	--nldesign-color-warning: #9A3412;
+	--nldesign-color-warning-rgb: 154, 52, 18;
+	--nldesign-color-success: #1A7F37;
+	--nldesign-color-success-rgb: 26, 127, 55;
+	--nldesign-color-info: #143462;
+	--nldesign-color-info-rgb: 20, 52, 98;
+	/* Border colours. The hairline is Pleio's #E3E3E3 for cards and
+	 * dividers; the dark step is the field edge (4.51:1 on white). */
+	--nldesign-color-border: #E3E3E3;
+	--nldesign-color-border-dark: #6F787D;
+	/* Focus colour: the navy, as the boards' focus ring. */
+	--nldesign-color-focus: rgba(20, 52, 98, 0.5);
+	--nldesign-color-focus-rgb: 20, 52, 98;
+	--nldesign-color-focus-ring: #143462;
+	/* Link colours: the cyan as text (5.89:1 on white), navy on hover. */
+	--nldesign-color-link: #006B99;
+	--nldesign-color-link-hover: #143462;
+	/* Button colours (navy) */
+	--nldesign-color-button-primary-background: #143462;
+	--nldesign-color-button-primary-text: #ffffff;
+	--nldesign-color-button-primary-border: #143462;
+	--nldesign-color-button-primary-hover: #1B4D97;
+	/* Typography: Nunito Sans in 400, 600, 700 and 800, bundled by
+	 * thematiq. commonground.nl serves Rijksoverheid Sans, which is licensed
+	 * to the Rijksoverheid and not redistributed. */
+	--nldesign-font-family: 'Nunito Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+	/* Headings in navy, as on the site. */
+	--nldesign-component-heading-color: #143462;
+	/* Border radius: the site's 6px tile radius on controls, 12px on cards. */
+	--nldesign-border-radius: 6px;
+	--nldesign-border-radius-small: 4px;
+	--nldesign-border-radius-large: 12px;
+	--nldesign-border-radius-rounded: 24px;
+	--nldesign-border-radius-pill: 100px;
+	/* The selected navigation entry: the navy wash Nextcloud 34 and later
+	 * draw from it (16% on white, 9.22:1 with the navy label), the solid
+	 * navy with white on 32 and 33. */
+	--nldesign-component-navigation-active-background-color: #143462;
+	--nldesign-component-navigation-active-color: #143462;
+	/* With the set's rail (board commonground/Sidebar): the entry on the
+	 * light blue with a 4px navy rail, corners 6px, the label in 700. */
+	--thematiq-navigation-rail-width: 4px;
+	--thematiq-navigation-rail-radius: 6px;
+	--thematiq-navigation-rail-weight: 700;
+	/* The count badge: the navy diamond's colours, white on navy (12.37:1). */
+	--nldesign-component-navigation-badge-background-color: #143462;
+	--nldesign-component-navigation-badge-color: #ffffff;
+	/* The workspace: the cool ground that white cards sit on. */
+	--nldesign-component-content-surface-background-color: #F5F7FA;
+	--nldesign-component-content-card-shadow-color: rgba(38, 45, 48, 0.04);
+	/* Status pills: a light tint with dark text of the same hue. info
+	 * 11.42, success 5.86, warning 6.72, error 5.75. */
+	--nldesign-component-status-badge-info-background-color: #EBF8FD;
+	--nldesign-component-status-badge-info-color: #143462;
+	--nldesign-component-status-badge-success-background-color: #E8F5EC;
+	--nldesign-component-status-badge-success-color: #1E6B2A;
+	--nldesign-component-status-badge-warning-background-color: #FFF4E5;
+	--nldesign-component-status-badge-warning-color: #9A3412;
+	--nldesign-component-status-badge-error-background-color: #FDECEA;
+	--nldesign-component-status-badge-error-color: #B42318;
+	/* A pill without a status colour: the chip grey with the ink (12.84:1). */
+	--nldesign-component-status-badge-neutral-background-color: #F5F5F5;
+	--nldesign-component-status-badge-neutral-color: #262D30;
+	/* The NL Design System hue tints a status colour is painted on: blue is
+	 * the light blue band, orange the cream. On its tint: blue 11.42,
+	 * purple 7.12, green 5.86, orange 6.43, red 5.75, teal 6.38, grey 9.52. */
+	--nl-color-blue-light: #EBF8FD;
+	--nl-color-purple-light: #E8E6F6;
+	--nl-color-green-light: #E8F5EC;
+	--nl-color-orange-light: #FFEFCD;
+	--nl-color-red-light: #FDECEA;
+	--nl-color-teal-light: #E3F1F3;
+	--nl-color-grey-light: #F5F5F5;
+	--nl-color-blue-text: #143462;
+	--nl-color-purple-text: #4A3F8F;
+	--nl-color-green-text: #1E6B2A;
+	--nl-color-orange-text: #9A3412;
+	--nl-color-red-text: #B42318;
+	--nl-color-teal-text: #1D5E66;
+	--nl-color-grey-text: #3D4047;
+	/* The login watermark: the mark in grey, large and faint. */
+	--nldesign-login-watermark-image: url('../../img/logos/commonground-emblem-grey.svg');
+	--nldesign-login-watermark-opacity: 0.08;
+	/* The motif, the seam (boards commonground/Header and SignIn): a yellow
+	 * half and a cyan half, 4px, along the top of the bar and the login
+	 * card. For the component library, which draws three flat bands:
+	 * yellow, cyan, cyan in the ratio 2 : 1 : 1. */
+	--nldesign-brand-stripe-color-1: #F6AD00;
+	--nldesign-brand-stripe-color-2: #00A1E5;
+	--nldesign-brand-stripe-color-3: #00A1E5;
+	--nldesign-brand-stripe-ratio-1: 2;
+	--nldesign-brand-stripe-ratio-2: 1;
+	--nldesign-brand-stripe-ratio-3: 1;
+	--nldesign-brand-stripe-height: 4px;
+	--nldesign-brand-stripe-image: linear-gradient(to right, #F6AD00 0 50%, #00A1E5 50%);
+	--nldesign-brand-stripe-image-inverse: linear-gradient(to right, #F6AD00 0 50%, #00A1E5 50%);
+	/* THE WEBSITE (openspec/changes/brand-motif-on-portals). Read only by
+	 * css/public-bridge.css, which a portal links and an instance page never
+	 * does.
+	 * The accent (the yellow): a fill with navy on it (6.42:1), never a
+	 * button with white on it, never a link colour. The cream is its tint. */
+	--nldesign-color-accent: #F6AD00;
+	--nldesign-color-accent-light: #FFEFCD;
+	--nldesign-color-accent-text: #143462;
+	/* The footer band: navy with white on it. */
+	--nldesign-color-footer-background: #143462;
+	--nldesign-color-footer-text: #ffffff;
+	/* The hero without a photo: the light blue band, a navy title, the ink
+	 * for the text and a navy button. */
+	--nldesign-hero-background-color: #EBF8FD;
+	--nldesign-hero-title-color: #143462;
+	--nldesign-hero-body-color: #262D30;
+	--nldesign-hero-action-background-color: #143462;
+	--nldesign-hero-action-color: #ffffff;
+	/* The website's corners: 6px for buttons and fields, 12px for cards. */
+	--nldesign-website-border-radius: 6px;
+	--nldesign-website-border-radius-large: 12px;
+	/* The attention strip: the cream with a yellow border and navy text,
+	 * 10.89:1. */
+	--nldesign-website-attention-background-color: #FFEFCD;
+	--nldesign-website-attention-border-color: #F6AD00;
+	--nldesign-website-attention-color: #143462;
+	/* The workplace ground; the muted text is 5.65:1 on it. */
+	--nldesign-color-surface: #F5F7FA;
+}

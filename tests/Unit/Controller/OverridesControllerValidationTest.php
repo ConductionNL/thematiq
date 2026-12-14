@@ -290,4 +290,36 @@ class OverridesControllerValidationTest extends TestCase {
 		unlink($png);
 		unlink($empty);
 	}//end testEachUploadRefusal()
+
+	/**
+	 * An upload that passes the checks but whose temp file is gone by the time it is read is a 400.
+	 *
+	 * @return void
+	 */
+	public function testAnUploadThatCannotBeReadIs400(): void {
+		$css = (string)tempnam(sys_get_temp_dir(), 'thematiq-upload-');
+		file_put_contents($css, ":root {\n  --nldesign-color-primary: #154273;\n}\n");
+		$missing = $css . '-gone';
+
+		$request = $this->createMock(originalClassName: IRequest::class);
+		$request->expects($this->exactly(2))->method('getUploadedFile')->willReturnOnConsecutiveCalls(
+			['tmp_name' => $css, 'name' => 'a.css', 'size' => 10],
+			['tmp_name' => $missing, 'name' => 'a.css', 'size' => 10]
+		);
+		$this->request = $request;
+		$this->auditService->expects($this->never())->method('log');
+		$before = file_get_contents($this->appDir . '/css/custom-overrides.css');
+
+		set_error_handler(static fn (): bool => true);
+		try {
+			$response = $this->controller(service: $this->overridesService)->importOverrides();
+		} finally {
+			restore_error_handler();
+			unlink($css);
+		}
+
+		$this->assertSame(expected: 400, actual: $response->getStatus());
+		$this->assertSame(expected: ['error' => 'Could not read uploaded file'], actual: $response->getData());
+		$this->assertSame(expected: $before, actual: file_get_contents($this->appDir . '/css/custom-overrides.css'));
+	}//end testAnUploadThatCannotBeReadIs400()
 }//end class

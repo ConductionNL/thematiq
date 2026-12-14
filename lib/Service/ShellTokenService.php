@@ -118,12 +118,20 @@ class ShellTokenService {
 	 * The stock set is read from the running instance, as the page itself
 	 * does: its shipped file is a snapshot of one Nextcloud version.
 	 *
+	 * A shipped set's declarations come from {@see ShellDeclarationStore}
+	 * when one is wired: only the names the mapper reads, resolved once per
+	 * app version and file change instead of on every read.
+	 *
 	 * @param string $id The token set id.
 	 *
 	 * @return array<string, string> Declaration name => resolved value.
 	 */
 	private function declarationsOf(string $id): array {
-		$declared = $this->valueSources->declarations->resolveDeclarations(appPath: $this->setSources->tokenSets->getAppPath(), id: $id, theming: []);
+		$appPath = $this->setSources->tokenSets->getAppPath();
+		$resolve = fn (): array => $this->valueSources->declarations->resolveDeclarations(appPath: $appPath, id: $id, theming: []);
+		$names = $this->valueSources->mapper->readNames();
+		$declared = ($this->valueSources->store?->declarations(appPath: $appPath, id: $id, names: $names, resolve: $resolve) ?? $resolve());
+
 		if ($id === ActiveTokenSetService::DEFAULT_SET) {
 			$declared = array_merge($declared, $this->valueSources->stockTokens->getTokens());
 		}

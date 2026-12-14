@@ -81,7 +81,7 @@ async function onScreen(page: Page): Promise<string[]> {
 /** The entry at a place on screen (1-based). */
 async function entryAt(page: Page, place: number): Promise<Locator> {
 	const keys = await onScreen(page)
-	return grid(page).locator(`a.app-item[href*="/apps/${keys[place - 1]}/"]`).first()
+	return grid(page).locator(`a.app-item:is([href*="/apps/${keys[place - 1]}/"], [href$="/apps/${keys[place - 1]}"])`).first()
 }
 
 /** Open the menu with a click and wait for the tour's card. */
@@ -255,7 +255,7 @@ test.describe('the apps menu walkthrough', () => {
 		await openWithTour(page)
 		await goTo(page, 'pin')
 		const key = (await onScreen(page))[2]
-		const pinned = page.locator(`nav.thematiq-app-pins a[href*="/apps/${key}/"]`)
+		const pinned = page.locator(`nav.thematiq-app-pins a:is([href*="/apps/${key}/"], [href$="/apps/${key}"])`)
 		await (await entryAt(page, 3)).focus()
 		await page.keyboard.press('Alt+p')
 		await expect(pinned).toHaveCount(1)
@@ -277,7 +277,7 @@ test.describe('the apps menu walkthrough', () => {
 		await toggle.click()
 		await expect(toggle).toHaveText(/Fewer/)
 		const folded = (await onScreen(page))[fold]
-		const moving = grid(page).locator(`a.app-item[href*="/apps/${folded}/"]`).first()
+		const moving = grid(page).locator(`a.app-item:is([href*="/apps/${folded}/"], [href$="/apps/${folded}"])`).first()
 		await moving.focus()
 		await page.keyboard.press('Alt+ArrowUp')
 		await toggle.click()

@@ -481,7 +481,7 @@
 			if (record.replacement) {
 				replacement = code(record.replacement)
 			}
-			// Its own line under the severity, so the Replacement column holds only the replacement.
+			// Its own line under the replacement, as TqOwnTokens draws it.
 			var when = document.createElement('div')
 			when.className = 'nldesign-deprecation-when'
 			when.textContent =
@@ -537,8 +537,8 @@
 
 			row.append(
 				cell([code(record.token)]),
-				cell([severityPill(record), when]),
-				cell([replacement], 'nldesign-deprecation-replacement'),
+				cell([severityPill(record)]),
+				cell([replacement, when], 'nldesign-deprecation-replacement'),
 				cell(message, 'nldesign-own-token-about'),
 				actions,
 			)

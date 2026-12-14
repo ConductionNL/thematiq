@@ -24,13 +24,11 @@ becomes true, `'0'` false) by a repair step on upgrade, and MUST then be removed
 the labels on MUST keep them on.
 
 #### Scenario: Setting stored as enabled
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuSettingsTest.php (testTopBarTitlesIsStoredForEveryone)
 - GIVEN an administrator
 - WHEN `POST /apps/thematiq/app-menu/defaults` is called with `{topBarTitles: true}`
 - THEN the app value `menu.topBarTitles` MUST be true
 
 #### Scenario: Setting stored as disabled
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuSettingsTest.php (testTopBarTitlesIsStoredForEveryone)
 - GIVEN an administrator
 - WHEN `POST /apps/thematiq/app-menu/defaults` is called with `{topBarTitles: false}`
 - THEN the app value `menu.topBarTitles` MUST be false
@@ -64,26 +62,22 @@ rules would put names back into an icon-only workplace menu; the workplace top b
 names itself (apps-menu-settings REQ-TQMT-006).
 
 #### Scenario: Feature enabled loads CSS
-@e2e exclude asset loading of one page request; proven by tests/Unit/Service/CssInjectionServiceTest.php (testTopBarTitlesLoadTheLabelsStylesheetOnNextcloudsOwnMenu)
 - GIVEN `topBarTitles` is on and the menu style is classic
 - WHEN the theme CSS is injected
 - THEN `show-menu-labels` CSS MUST be loaded
 
 #### Scenario: Feature disabled skips CSS
-@e2e exclude asset loading of one page request; proven by tests/Unit/Service/CssInjectionServiceTest.php (testTogglesAbsentFromConfigDefaultToOff)
 - GIVEN `topBarTitles` is off
 - WHEN the theme CSS is injected
 - THEN `show-menu-labels` CSS MUST NOT be loaded
 
 #### Scenario: CSS loading order relative to other conditionals
-@e2e exclude stylesheet order of one page request; proven by tests/Unit/Service/CssInjectionServiceTest.php (testConditionalStylesheetOrder)
 - GIVEN hide_slogan and `topBarTitles` are on and the menu style is classic
 - WHEN the CSS files are loaded
 - THEN hide-slogan MUST be loaded before show-menu-labels
 - AND both MUST load after the custom-overrides layer
 
 #### Scenario: The workplace menu does not load it
-@e2e exclude asset loading of one page request; proven by tests/Unit/Service/CssInjectionServiceTest.php (testTheWorkplaceMenuDoesNotLoadTheLabelsStylesheet)
 - GIVEN `topBarTitles` is on and the page draws the workplace apps menu
 - WHEN the theme CSS is injected
 - THEN `show-menu-labels` CSS MUST NOT be loaded
@@ -205,7 +199,6 @@ of Layout and options (admin-settings, Show Menu Labels Checkbox), saved through
 `POST /apps/thematiq/app-menu/defaults` with `{topBarTitles}`.
 
 #### Scenario: Checkbox reflects current state on load
-@e2e exclude the checked state of one switch; proven by tests/vitest/adminLayoutTopBarTitles.spec.js (the switch is checked from the administrator's topBarTitles)
 - GIVEN `menu.topBarTitles` is true
 - WHEN the settings panel loads
 - THEN "Show titles in the top bar" MUST be checked
@@ -217,7 +210,6 @@ of Layout and options (admin-settings, Show Menu Labels Checkbox), saved through
 - AND a person's pinned apps in the workplace top bar MUST show their names next to their icons
 
 #### Scenario: Checkbox label is localized and accessible
-@e2e exclude the label of one switch; proven by tests/vitest/adminLayoutTopBarTitles.spec.js (the switch is labelled and has its help text)
 - GIVEN the settings panel renders
 - THEN the switch MUST read "Show titles in the top bar" via `$l->t()` with `role="switch"` and its help text
 

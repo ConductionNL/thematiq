@@ -37,6 +37,7 @@ that lowers the allow-list count with nothing fixed, so it has to be written dow
 | bodegraven-reeuwijk | 55/87 | self-hosted | no (known) | pass |
 | borne | 51/87 | declared | no (known) | pass |
 | buren | 58/87 | self-hosted | no (known) | pass |
+| commonground | 0/87 | self-hosted | yes | pass |
 | conduction-new | 26/87 | self-hosted | yes | pass |
 | cunningham | n/a | declared | no (known) | pass |
 | demodam | 55/87 | self-hosted | no (known) | pass |
@@ -72,9 +73,11 @@ that lowers the allow-list count with nothing fixed, so it has to be written dow
 | noordoostpolder | 54/87 | self-hosted | no (known) | pass |
 | noordwijk | 79/87 | self-hosted | yes | pass |
 | nora | 50/87 | self-hosted | no (known) | pass |
+| officeeu | 0/87 | self-hosted | yes | pass |
 | opencatalogi | 79/87 | declared | yes | pass |
 | openwoo | 0/87 | system | no (known) | pass |
 | provincie-zuid-holland | 56/87 | declared | yes | pass |
+| proxyservices | 0/87 | self-hosted | yes | pass |
 | purmerend | 55/87 | self-hosted | no (known) | pass |
 | riddeliemers | 40/87 | self-hosted | no (known) | pass |
 | ridderkerk | 56/87 | self-hosted | no (known) | pass |
@@ -101,9 +104,9 @@ that lowers the allow-list count with nothing fixed, so it has to be written dow
 | zuidwaard | 0/87 | self-hosted | yes | pass |
 | zwolle | 65/87 | declared | no (known) | pass |
 
-- 68 sets measured; 29 pass every gated dimension (font, logo, contrast).
-- bridge (measured, NOT gated): 8 of 64 bridged sets declare none of the 87 --utrecht-* names; median 56.
-- font: 23 declared, 40 self-hosted, 5 system.
-- logo: 39 of 68 point Nextcloud at no logo.
-- contrast: 0 of 68 do not pass.
+- 71 sets measured; 32 pass every gated dimension (font, logo, contrast).
+- bridge (measured, NOT gated): 11 of 67 bridged sets declare none of the 87 --utrecht-* names; median 56.
+- font: 23 declared, 43 self-hosted, 5 system.
+- logo: 39 of 71 point Nextcloud at no logo.
+- contrast: 0 of 71 do not pass.
 

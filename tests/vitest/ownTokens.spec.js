@@ -332,23 +332,19 @@ describe('ownTokens.js', () => {
 			'[data-deprecated-token="--nldesign-color-primary-light"]',
 		)
 		expect(
-			replaced.querySelector('.nldesign-deprecation-replacement').textContent,
+			replaced.querySelector('.nldesign-deprecation-replacement code')
+				.textContent,
 		).toBe('--nldesign-org-brand-accent')
 		expect(
-			unreplaced.querySelector('.nldesign-deprecation-replacement')
-				.textContent,
+			unreplaced.querySelector('.nldesign-deprecation-none').textContent,
 		).toBe('None')
 		expect(unreplaced.querySelector('.nldesign-deprecation-none')).not.toBeNull()
 		expect(replaced.querySelector('.nldesign-deprecation-none')).toBeNull()
-		// The removal date sits under the severity, labelled as a removal date.
+		// The removal date sits under the replacement, as TqOwnTokens draws it.
 		const when = unreplaced.querySelector('.nldesign-deprecation-when')
 		expect(when.tagName).toBe('DIV')
-		expect(when.parentElement).toBe(unreplaced.children[1])
-		expect(
-			unreplaced.querySelector(
-				'.nldesign-deprecation-replacement .nldesign-deprecation-when',
-			),
-		).toBeNull()
+		expect(when.parentElement).toBe(unreplaced.children[2])
+		expect(unreplaced.children[1].querySelector('.nldesign-deprecation-when')).toBeNull()
 	})
 
 	it('lists the deprecations soonest removal first, the undated ones last', async () => {

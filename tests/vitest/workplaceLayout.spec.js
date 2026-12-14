@@ -199,7 +199,7 @@ describe('workplace layout: the login watermark', () => {
 		)
 	})
 
-	it('is named by Baarn, Conduction 2026, Zuiddrecht, its four demo schools and Zuidwaard only among the shipped sets', () => {
+	it('is named by Baarn, Common Ground, Conduction 2026, Office EU, Proxy Services, Zuiddrecht, its four demo schools and Zuidwaard only among the shipped sets', () => {
 		const dir = path.join(ROOT, 'css/tokens')
 		const namers = fs
 			.readdirSync(dir)
@@ -211,8 +211,11 @@ describe('workplace layout: the login watermark', () => {
 			)
 		expect(namers.sort()).toEqual([
 			'baarn.css',
+			'commonground.css',
 			'conduction-new.css',
 			'esdoornveen.css',
+			'officeeu.css',
+			'proxyservices.css',
 			'vaartveld.css',
 			'warmtepompacademie.css',
 			'wilgenboom.css',
@@ -476,7 +479,7 @@ describe('the layout stylesheets are off unless asked for', () => {
 		expect(listed).toEqual([])
 	})
 
-	it('only the Rijkshuisstijl, La Frankendesk, Conduction 2026, Zuiddrecht, its four demo schools, KVK, Baarn and Zuidwaard carry layout defaults among the shipped sets', () => {
+	it('only the Rijkshuisstijl, La Frankendesk, Conduction 2026, Zuiddrecht, its four demo schools, KVK, Baarn, Zuidwaard, Common Ground, Office EU and Proxy Services carry layout defaults among the shipped sets', () => {
 		const carriers = JSON.parse(read('token-sets.json'))
 			.filter((entry) => entry.layout !== undefined)
 			.map((entry) => entry.id)
@@ -492,6 +495,9 @@ describe('the layout stylesheets are off unless asked for', () => {
 			'kvk',
 			'baarn',
 			'zuidwaard',
+			'commonground',
+			'officeeu',
+			'proxyservices',
 		])
 	})
 })
@@ -515,6 +521,17 @@ function withSelector(rules, needle) {
 describe('workplace layout: the login page and the guest pages', () => {
 	// @spec openspec/specs/workplace-layout/spec.md
 	const rules = rulesOf('css/workplace-login.css')
+
+	it("hides every guest page's big icon, so no empty white box sits above the title", () => {
+		const [icon] = withSelector(rules, '.body-login-container > .icon-big')
+		expect(icon.decls.display).toBe('none !important')
+	})
+
+	it("keeps the NL Design card background off a guest page's big icon", () => {
+		const theme = rulesOf('css/systems/nldesign/theme.css')
+		const [card] = withSelector(theme, '.body-login-container > div')
+		expect(card.selectors.join()).toContain('.body-login-container > div:not(.icon-big)')
+	})
 
 	it("shows Nextcloud's own guest logo above the card, 56px high, with the set's logo in it", () => {
 		const [logo] = withSelector(rules, '#header.header-guest .logo')
@@ -746,7 +763,7 @@ describe('workplace layout: the standard apps as cards on the surface', () => {
 		expect(rows).toBeDefined()
 	})
 
-	it('draws the settings sections as cards and the theme picker select 44px high', () => {
+	it('draws the settings sections as cards and leaves the theme picker select to the Theming page (#2549)', () => {
 		const [section] = withSelector(
 			rules,
 			'#content.app-settings #app-content-vue .section',
@@ -758,8 +775,7 @@ describe('workplace layout: the standard apps as cards on the surface', () => {
 		expect(section.decls['border-radius']).toBe(
 			'var(--border-radius-container-large) !important',
 		)
-		const [select] = withSelector(rules, '#nldesign-token-set-select')
-		expect(select.decls.height).toBe('44px !important')
+		expect(withSelector(rules, '#nldesign-token-set-select')).toEqual([])
 	})
 })
 

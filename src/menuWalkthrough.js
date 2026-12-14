@@ -78,6 +78,29 @@ export const ACTIONS_CSS = '.' + HOST_CLASS + ' .cn-walkthrough__actions .button
 	+ '.' + HOST_CLASS + ' .cn-walkthrough .cn-walkthrough__task{align-items:flex-start;font-weight:600;line-height:1.4;color:color-mix(in srgb,var(--color-primary-element) 70%,#000)}'
 	+ '.' + HOST_CLASS + ' .cn-walkthrough .cn-walkthrough__task-icon{flex:none;margin-top:2px}'
 
+/** The frame's corner radius: the library's ring radius, the set's large radius. */
+export const SPOTLIGHT_RADIUS = 'var(--border-radius-large,8px)'
+
+/** The dimming colour, as the library's dimmer resolves it. */
+export const SPOTLIGHT_DIM = 'var(--cn-dialog-backdrop,var(--color-modal-background,rgba(0,0,0,.45)))'
+
+/**
+ * The spotlight: one rounded shape for both the cut-out and the frame. The
+ * engine dims a step with four rectangular strips round the target and draws a
+ * rounded ring over the same rect, so the strips' square cut-out showed
+ * outside the ring at all four corners. Here the strips stay (they still take
+ * the clicks that end the tour) but paint nothing; the ring draws the frame
+ * (a uniform 2 px border in the primary colour) and the dimming as a second
+ * spread shadow, so the cut-out has the ring's own rect and radius and
+ * nothing of it shows beyond the frame. A centred step (no target) keeps its
+ * full-page dim. Positions come from the engine in physical pixels, so RTL
+ * draws the same shape.
+ *
+ * @spec openspec/specs/apps-menu-walkthrough/spec.md#requirement-the-apps-menu-has-a-walkthrough-with-one-step-per-feature-req-tqwt-001
+ */
+export const SPOTLIGHT_CSS = '.' + HOST_CLASS + ' .cn-walkthrough__dim:not(.cn-walkthrough__dim--full){background:transparent!important}'
+	+ '.' + HOST_CLASS + ' .cn-walkthrough__ring{border:0;border-radius:' + SPOTLIGHT_RADIUS + ';box-shadow:0 0 0 2px var(--color-primary-element,#0082c9),0 0 0 200vmax ' + SPOTLIGHT_DIM + '}'
+
 /**
  * The host's own rules. Inside the menu's popover, which is moved with a
  * transform, a fixed overlay is placed against the popover, not the window:
@@ -89,6 +112,7 @@ export const ACTIONS_CSS = '.' + HOST_CLASS + ' .cn-walkthrough__actions .button
 export const HOST_CSS = '.' + HOST_CLASS + '>.cn-walkthrough{inset:auto;top:var(--thematiq-wt-top,0);left:var(--thematiq-wt-left,0);width:100vw;height:100vh;transform:translateZ(0)}'
 	+ '.' + REDUCED_MOTION_CLASS + ',.' + REDUCED_MOTION_CLASS + ' *{transition:none!important;animation:none!important}'
 	+ '@media (prefers-reduced-motion:reduce){.' + HOST_CLASS + ' *{transition:none!important;animation:none!important}}'
+	+ SPOTLIGHT_CSS
 	+ ACTIONS_CSS
 
 /**

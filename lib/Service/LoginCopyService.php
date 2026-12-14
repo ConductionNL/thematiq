@@ -70,6 +70,13 @@ class LoginCopyService {
 	public const GRID_SCRIPT = 'vendor/loginGrid';
 
 	/**
+	 * The guest pages' footer script under `js/`, without the extension.
+	 *
+	 * @var string
+	 */
+	public const GUEST_FOOTER_SCRIPT = 'guest-footer';
+
+	/**
 	 * The app config key an administrator overrides the set's copy in.
 	 *
 	 * @var string
@@ -153,6 +160,34 @@ class LoginCopyService {
 
 		$this->inject(tokenSet: $tokenSet, layoutOptions: $this->layoutOptions);
 	}//end injectForLogin()
+
+	/**
+	 * Every guest page's entry (the login page, an error page, a public share,
+	 * the password reset, maintenance): in the light workplace the footer line
+	 * joins the organisation's name and the slogan with a middle dot, as the
+	 * boards draw it, where Nextcloud writes a dash. Fails open.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-workplace-joins-the-guest-footer-with-a-middle-dot
+	 */
+	public function injectGuestFooter(): void {
+		if ($this->groupTheming === null || $this->layoutOptions === null) {
+			return;
+		}
+
+		try {
+			$tokenSet = $this->groupTheming->resolveTokenSetForRequest(appBrandSet: null);
+			if ($this->layoutOptions->workplaceLayout(tokenSet: $tokenSet) === LayoutOptionsService::LAYOUT_LIGHT) {
+				$this->emitGuestFooterScript();
+			}
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'thematiq: the guest footer could not resolve the token set; the footer keeps Nextcloud\'s dash.',
+				['app' => Application::APP_ID, 'exception' => $e]
+			);
+		}
+	}//end injectGuestFooter()
 
 	/**
 	 * The copy for a page rendered with this token set, in this language.
@@ -362,6 +397,19 @@ class LoginCopyService {
 	protected function emitScript(): void {
 		\OCP\Util::addScript(application: Application::APP_ID, file: self::SCRIPT);
 	}//end emitScript()
+
+	/**
+	 * Load js/guest-footer.js. A seam, so unit tests need no Nextcloud bootstrap.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - \OCP\Util is the Nextcloud API for asset injection.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-workplace-joins-the-guest-footer-with-a-middle-dot
+	 */
+	protected function emitGuestFooterScript(): void {
+		\OCP\Util::addScript(application: Application::APP_ID, file: self::GUEST_FOOTER_SCRIPT);
+	}//end emitGuestFooterScript()
 
 	/**
 	 * Whether the login grid's bundle is built (`npm run build`). Without it

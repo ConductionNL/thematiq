@@ -270,6 +270,15 @@
 			if (menu.querySelector(':scope > .' + CHIP_CLASS) === null) {
 				menu.insertBefore(buildChip(person), menu.firstChild)
 			}
+			// The label's words are cut at 150px (the sheet); the button's
+			// title carries the full name and role, so a hover shows them.
+			var trigger = menu.querySelector(':scope > .header-menu__trigger')
+			if (trigger !== null) {
+				trigger.setAttribute(
+					'title',
+					person.role ? person.name + ', ' + person.role : person.name,
+				)
+			}
 			header.setAttribute('data-thematiq-user-chip', '')
 			return true
 		}

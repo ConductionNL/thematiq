@@ -451,6 +451,40 @@ describe('the Menu settings dialog', () => {
 		])
 	})
 
+	it('shows an external app written per language in the page\'s language and keeps the other languages on an edit', async () => {
+		document.documentElement.setAttribute('lang', 'en')
+		const data = answer(true)
+		data.defaults.externalApps = [
+			{
+				...data.defaults.externalApps[0],
+				title: { nl: 'Documentair systeem', en: 'Records system' },
+				payoff: { nl: 'archief van het ministerie', en: 'the ministry\'s archive' },
+			},
+		]
+		const dialog = await openDialog(data)
+		const row = dialog.querySelector('[data-external="adm"]')
+		expect(row.textContent).toContain('Records system')
+		expect(row.textContent).toContain('the ministry\'s archive')
+		expect(row.textContent).not.toContain('[object Object]')
+
+		row.querySelector('[data-part="edit"]').click()
+		const form = dialog.querySelector('dialog.thematiq-menu-settings--form')
+		expect(form.querySelector('#thematiq-menu-settings-field-title').value).toBe('Records system')
+		const payoff = form.querySelector('#thematiq-menu-settings-field-payoff')
+		payoff.value = 'the archive'
+		payoff.dispatchEvent(new Event('input'))
+		form.querySelector('[data-part="submit"]').click()
+
+		dialog.querySelector('[data-part="save"]').click()
+		await flush()
+		const saved = requests.find((r) => r.method !== 'GET')
+		expect(saved.body.settings.externalApps[0]).toMatchObject({
+			title: { nl: 'Documentair systeem', en: 'Records system' },
+			payoff: { nl: 'archief van het ministerie', en: 'the archive' },
+		})
+		document.documentElement.removeAttribute('lang')
+	})
+
 	it('resets the scope after a confirmation, and Cancel sends nothing and gives focus back', async () => {
 		const opener = document.createElement('button')
 		document.body.appendChild(opener)

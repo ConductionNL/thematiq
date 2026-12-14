@@ -131,7 +131,22 @@ class ScheduledSwitchControllerTest extends TestCase {
 
 		$this->assertSame(expected: 400, actual: $response->getStatus());
 		$this->assertSame(expected: 'The window overlaps a planned switch.', actual: $response->getData()['error']);
+		$this->assertSame(expected: '', actual: $response->getData()['field']);
 	}//end testARefusedPlanAnswers400WithTheReason()
+
+	/**
+	 * A refusal about one field names that field, so the form can mark it (#2579).
+	 *
+	 * @return void
+	 */
+	public function testARefusalNamesTheFieldItIsAbout(): void {
+		$this->service->method('create')->willThrowException(new ScheduledSwitchException(message: 'The start must be in the future.', field: 'startAt'));
+
+		$response = $this->controller->create(tokenSet: 'x', startAt: '2020-01-05T08:00:00Z');
+
+		$this->assertSame(expected: 400, actual: $response->getStatus());
+		$this->assertSame(expected: ['error' => 'The start must be in the future.', 'field' => 'startAt'], actual: $response->getData());
+	}//end testARefusalNamesTheFieldItIsAbout()
 
 	/**
 	 * DELETE cancels; an unknown id is 404.

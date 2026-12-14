@@ -1,0 +1,234 @@
+/**
+ * Office EU Design Tokens
+ *
+ * Office EU is the European office suite of EUfforic Europe B.V. (The
+ * Hague), built on Nextcloud Hub. Office EU is a partner of Conduction, and
+ * its environments, its customer environments and its client portal wear
+ * this look. The values are the record of ConductionNL/design-system
+ * screens-src/officeeu/tokens/officeeu.css (12 December 2026), every one read
+ * from office.eu's live CSS: the site sheet (navy #020434, blue #1570EF, teal
+ * #00979E, the ground #F9F9F9, the Untitled UI greys, the radii 6, 10, 16 and
+ * 24px, Montserrat) and the workplace shell of app.office.eu (the hairline
+ * #E9EAEB, the chip grey #F5F5F5, the status tints). The yellow #FFE600 is the
+ * EU tag of the logo. The name, logo and house style are EUfforic Europe's;
+ * see officeeu.LICENSE.md.
+ *
+ * WHAT MAKES IT OFFICE EU. A navy bar on top, white pages on a near-white
+ * ground, one bright blue for everything you can press, Montserrat, rounded
+ * corners, and the yellow EU tag as the one warm accent. Navy #020434 is the
+ * identity: the bar, the headings, the footer. Blue #1570EF is the one
+ * action colour: every button, the rail of the selected entry, the focus.
+ * Links are its hover #175CD3. Yellow #FFE600 is the tag: the counters and
+ * the end of the tag line, always with navy on it. Teal #00979E marks what is
+ * live, as a dot or an icon, and is never text.
+ *
+ * THE BAR. Nextcloud's own bar in navy with the white wordmark and its
+ * yellow tag; the light workplace bar is drawn for a white bar and is not
+ * used. The tag line runs along its top: a 4px navy line that ends in a 96px
+ * yellow block, like the wordmark that ends in the tag.
+ *
+ * NEVER: white on teal (3.55), teal as text, white on yellow, the blue
+ * #1570EF as text on the ground (4.34).
+ *
+ * Every text pair below reaches WCAG AA (4.5:1), computed, not estimated:
+ * white on #1570EF 4.57, white on #175CD3 5.99, #175CD3 on white 5.99, on the
+ * ground #F9F9F9 5.69, on #EFF8FF 5.57 and on #D1E9FF 4.79, #1849A9 on
+ * #EFF8FF 7.62, white on #020434 19.63, #020434 on #FFE600 15.49 and on the
+ * ground 18.65, #181D27 on white 16.88 and on the ground 16.04, #2E2E39 on
+ * white 13.41 and on the ground 12.74, #535862 on
+ * white 7.14 and on the ground 6.78, #BF000F on white 6.52 and on #FEF3F2
+ * 5.99, white on #BF000F 6.52, #B54708 on the ground 5.15 and on #FFFAEB
+ * 5.20, #008138 on white 5.00, on the ground 4.75 and on #ECFDF3 4.74,
+ * #2E2E39 on #F5F5F5 12.30. The field edge #717680 is 4.56:1 on white, over
+ * the 3:1 a control needs.
+ */
+
+:root {
+	/* Primary interactive colour: the blue of every button */
+	--nldesign-color-primary: #1570EF;
+	--nldesign-color-primary-text: #ffffff;
+	/* The hover of a button, and the link (white on it 5.99:1). */
+	--nldesign-color-primary-hover: #175CD3;
+	/* The blue tint: the selected entry, the selected row, the info tint. */
+	--nldesign-color-primary-light: #EFF8FF;
+	--nldesign-color-primary-light-hover: #D1E9FF;
+	/* Text on the light primary: 5.57:1 on #EFF8FF, 4.79:1 on #D1E9FF. */
+	--nldesign-color-primary-light-text: #175CD3;
+
+	/* Office EU palette */
+	--officeeu-color-navy: #020434;
+	--officeeu-color-navy-hover: #1B1D49;
+	--officeeu-color-blue: #1570EF;
+	--officeeu-color-blue-hover: #175CD3;
+	--officeeu-color-blue-deep: #1849A9;
+	--officeeu-color-blue-tint: #EFF8FF;
+	--officeeu-color-blue-soft: #B2DDFF;
+	--officeeu-color-yellow: #FFE600;
+	--officeeu-color-teal: #00979E;
+	--officeeu-color-teal-text: #007A80;
+	--officeeu-color-ink: #181D27;
+	--officeeu-color-text: #2E2E39;
+	--officeeu-color-muted: #535862;
+	--officeeu-color-field: #717680;
+	--officeeu-color-border: #E4E4EF;
+	--officeeu-color-line: #E9EAEB;
+	--officeeu-color-soft: #EFF0F7;
+	--officeeu-color-chip: #F5F5F5;
+	--officeeu-color-ground: #F9F9F9;
+
+	/* Logo image: the white wordmark with the yellow tag, for the navy bar.
+	 * It is 3.34 times as wide as it is high; 107px gives it 32px. */
+	--nldesign-logo-url: url('../../img/logos/officeeu.svg');
+	--nldesign-logo-width: 107px;
+
+	/* Background colours: the soft grey of a hovered row, the near-white
+	 * of the Files list header (boards officeeu/Files*) and the field grey
+	 * of the workplace shell. The main background is managed by
+	 * Nextcloud's theming system. */
+	--nldesign-color-background-hover: #EFF0F7;
+	--nldesign-color-background-dark: #FAFAFA;
+	--nldesign-color-background-darker: #D5D7DA;
+	/* Header: navy with white text (19.63:1). */
+	--nldesign-color-header-background: #020434;
+	--nldesign-color-header-text: #ffffff;
+	/* Navigation */
+	--nldesign-color-nav-background: #ffffff;
+	/* Text colours: the ink #181D27 for names and labels (Nextcloud's main
+	 * text, boards officeeu/Files*), and #535862 for sizes, dates and other
+	 * muted text. The light text stays white: it is the avatar initials on
+	 * the navy bar. */
+	--nldesign-color-text: #181D27;
+	--nldesign-color-text-muted: #535862;
+	--nldesign-color-text-light: #ffffff;
+	/* Status colours, each at least 4.7:1 on the ground; info is the link
+	 * blue. */
+	--nldesign-color-error: #BF000F;
+	--nldesign-color-error-rgb: 191, 0, 15;
+	--nldesign-color-error-hover: #9F000C;
+	--nldesign-color-warning: #B54708;
+	--nldesign-color-warning-rgb: 181, 71, 8;
+	--nldesign-color-success: #008138;
+	--nldesign-color-success-rgb: 0, 129, 56;
+	--nldesign-color-info: #175CD3;
+	--nldesign-color-info-rgb: 23, 92, 211;
+	/* Border colours. The hairline #E9EAEB is decorative; every control
+	 * carries the field edge #717680 (4.56:1 on white). */
+	--nldesign-color-border: #E9EAEB;
+	--nldesign-color-border-dark: #717680;
+	/* Focus colour: the blue ring of the site. */
+	--nldesign-color-focus: rgba(21, 112, 239, 0.5);
+	--nldesign-color-focus-rgb: 21, 112, 239;
+	--nldesign-color-focus-ring: #1570EF;
+	/* Link colours: the blue hover as text (5.99:1 on white), navy on
+	 * hover, because the bright blue is 4.34:1 on the ground. */
+	--nldesign-color-link: #175CD3;
+	--nldesign-color-link-hover: #020434;
+	/* Button colours (blue) */
+	--nldesign-color-button-primary-background: #1570EF;
+	--nldesign-color-button-primary-text: #ffffff;
+	--nldesign-color-button-primary-border: #1570EF;
+	--nldesign-color-button-primary-hover: #175CD3;
+	/* Typography: Montserrat in 400, 500, 600 and 700, bundled by thematiq,
+	 * the typeface office.eu serves itself. */
+	--nldesign-font-family: 'Montserrat', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+	/* Headings in navy, as on the site. */
+	--nldesign-component-heading-color: #020434;
+	/* Border radius: 8px on controls and fields (the site uses 6 to 10px),
+	 * 16px on cards, 24px on large panels. */
+	--nldesign-border-radius: 8px;
+	--nldesign-border-radius-small: 6px;
+	--nldesign-border-radius-large: 16px;
+	--nldesign-border-radius-rounded: 24px;
+	--nldesign-border-radius-pill: 999px;
+	/* The selected navigation entry: the blue wash Nextcloud 34 and later
+	 * draw from it (16% on white, 6.60:1 with the deep blue label, 6.09:1
+	 * hovered), the solid blue with white on 32 and 33. */
+	--nldesign-component-navigation-active-background-color: #1570EF;
+	--nldesign-component-navigation-active-color: #1849A9;
+	/* With the set's rail (board officeeu/Sidebar): the entry on the blue
+	 * tint with a 4px blue rail, corners 8px, the label in 600. */
+	--thematiq-navigation-rail-width: 4px;
+	--thematiq-navigation-rail-radius: 8px;
+	--thematiq-navigation-rail-weight: 600;
+	/* The count badge: the EU tag, navy on yellow (15.49:1). */
+	--nldesign-component-navigation-badge-background-color: #FFE600;
+	--nldesign-component-navigation-badge-color: #020434;
+	/* The workspace: the near-white ground that white cards sit on. */
+	--nldesign-component-content-surface-background-color: #F9F9F9;
+	--nldesign-component-content-card-shadow-color: rgba(2, 4, 52, 0.05);
+	/* Status pills: the tints of app.office.eu with the status text. info
+	 * 5.57, success 4.74, warning 5.20, error 5.99. */
+	--nldesign-component-status-badge-info-background-color: #EFF8FF;
+	--nldesign-component-status-badge-info-color: #175CD3;
+	--nldesign-component-status-badge-success-background-color: #ECFDF3;
+	--nldesign-component-status-badge-success-color: #008138;
+	--nldesign-component-status-badge-warning-background-color: #FFFAEB;
+	--nldesign-component-status-badge-warning-color: #B54708;
+	--nldesign-component-status-badge-error-background-color: #FEF3F2;
+	--nldesign-component-status-badge-error-color: #BF000F;
+	/* A pill without a status colour: the chip grey with the text (12.30:1). */
+	--nldesign-component-status-badge-neutral-background-color: #F5F5F5;
+	--nldesign-component-status-badge-neutral-color: #2E2E39;
+	/* The NL Design System hue tints a status colour is painted on, from the
+	 * Untitled UI ramps the site is built on; teal is the brand teal as
+	 * text. On its tint: blue 5.57, purple 7.02, green 5.40, orange 5.39,
+	 * red 6.05, teal 4.61, grey 8.68. */
+	--nl-color-blue-light: #EFF8FF;
+	--nl-color-purple-light: #F4F3FF;
+	--nl-color-green-light: #ECFDF3;
+	--nl-color-orange-light: #FEF6EE;
+	--nl-color-red-light: #FEF3F2;
+	--nl-color-teal-light: #E6F6F7;
+	--nl-color-grey-light: #F5F5F5;
+	--nl-color-blue-text: #175CD3;
+	--nl-color-purple-text: #5925DC;
+	--nl-color-green-text: #067647;
+	--nl-color-orange-text: #B93815;
+	--nl-color-red-text: #B42318;
+	--nl-color-teal-text: #007A80;
+	--nl-color-grey-text: #414651;
+	/* The login watermark: the mark in grey, large and faint. */
+	--nldesign-login-watermark-image: url('../../img/logos/officeeu-emblem-grey.svg');
+	--nldesign-login-watermark-opacity: 0.08;
+	/* The motif, the tag line (boards officeeu/Header and SignIn): a 4px
+	 * navy line that ends in a 96px yellow block, along the top of the bar
+	 * and the login card. For the component library, which draws three
+	 * flat bands: navy, navy, yellow in the ratio 8 : 1 : 1. */
+	--nldesign-brand-stripe-color-1: #020434;
+	--nldesign-brand-stripe-color-2: #020434;
+	--nldesign-brand-stripe-color-3: #FFE600;
+	--nldesign-brand-stripe-ratio-1: 8;
+	--nldesign-brand-stripe-ratio-2: 1;
+	--nldesign-brand-stripe-ratio-3: 1;
+	--nldesign-brand-stripe-height: 4px;
+	--nldesign-brand-stripe-image: linear-gradient(to right, #020434 0 calc(100% - 96px), #FFE600 calc(100% - 96px));
+	--nldesign-brand-stripe-image-inverse: linear-gradient(to right, #020434 0 calc(100% - 96px), #FFE600 calc(100% - 96px));
+	/* THE WEBSITE (openspec/changes/brand-motif-on-portals). Read only by
+	 * css/public-bridge.css, which a portal links and an instance page never
+	 * does.
+	 * The accent (the yellow tag): a fill with navy on it (15.49:1), never
+	 * a button with white on it, never a link colour. */
+	--nldesign-color-accent: #FFE600;
+	--nldesign-color-accent-light: #FFFAEB;
+	--nldesign-color-accent-text: #020434;
+	/* The footer band: navy with white on it. */
+	--nldesign-color-footer-background: #020434;
+	--nldesign-color-footer-text: #ffffff;
+	/* The hero without a photo: the blue tint, a navy title, the text and a
+	 * blue button. */
+	--nldesign-hero-background-color: #EFF8FF;
+	--nldesign-hero-title-color: #020434;
+	--nldesign-hero-body-color: #2E2E39;
+	--nldesign-hero-action-background-color: #1570EF;
+	--nldesign-hero-action-color: #ffffff;
+	/* The website's corners: 8px for buttons and fields, 16px for cards. */
+	--nldesign-website-border-radius: 8px;
+	--nldesign-website-border-radius-large: 16px;
+	/* The attention strip: the warm tint with a yellow border and navy text,
+	 * 18.82:1. */
+	--nldesign-website-attention-background-color: #FFFAEB;
+	--nldesign-website-attention-border-color: #FFE600;
+	--nldesign-website-attention-color: #020434;
+	/* The workplace ground; the muted text is 6.78:1 on it. */
+	--nldesign-color-surface: #F9F9F9;
+}

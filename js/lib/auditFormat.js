@@ -80,6 +80,10 @@
 	 * most of them, and an em dash says so rather than an empty cell.
 	 */
 	function formatAuditChanged(entry) {
+		// An option change stores no list but the option it changed (#2562).
+		if (entry.action === 'toggle_changed' && entry.key) {
+			return formatAuditOption(entry.key)
+		}
 		if (Array.isArray(entry.changed) === false) {
 			return '—'
 		}
@@ -154,7 +158,7 @@
 		// An entry that has no before-side (a first write, an upload) is a
 		// real fact about the change, so the cell says so rather than
 		// sitting empty and reading as a rendering failure.
-		if (value === null || value === undefined) {
+		if (value === null || value === undefined || value === '') {
 			return '—'
 		}
 		if (typeof value === 'boolean') {
@@ -199,6 +203,78 @@
 	}
 
 	/**
+	 * The option an option change names, as the settings page calls it; the
+	 * stored key when there is no name for it.
+	 *
+	 * @param {string} key The app config key the entry stores.
+	 * @return {string} The option's name.
+	 */
+	function formatAuditOption(key) {
+		var names = {
+			core_theming_follows_set: t(
+				'thematiq',
+				'Keep the Nextcloud theme in line with the set',
+			),
+			hide_slogan: t('thematiq', 'Hide the Nextcloud slogan'),
+			primary_drives_components: t(
+				'thematiq',
+				'Let the primary colour drive every component',
+			),
+			confirm_save_stock: t(
+				'thematiq',
+				'Ask before saving while the stock Nextcloud theme is active',
+			),
+			confirm_save_theme: t(
+				'thematiq',
+				'Ask before saving while a token set is active',
+			),
+			dark_variants: t(
+				'thematiq',
+				'Turn on the dark variant of the active token set',
+			),
+			marianne_enabled: t('thematiq', 'Marianne typeface'),
+			workplace_layout: t('thematiq', 'Workplace layout'),
+			brand_stripe: t('thematiq', 'Brand stripe under the top bar'),
+			brand_stripe_placement: t('thematiq', 'Where the brand stripe is drawn'),
+			brand_stripe_edge: t(
+				'thematiq',
+				'Edge of the top bar the brand stripe runs along',
+			),
+			navigation_width: t('thematiq', 'Navigation width in pixels'),
+			navigation_active_style: t('thematiq', 'Selected navigation entry'),
+			login_watermark: t('thematiq', 'Login watermark'),
+			header_style: t('thematiq', 'Top bar style'),
+			workplace_bar_logo: t('thematiq', 'Logo in the workplace top bar'),
+			themed_contexts: t('thematiq', 'Pages in the house style'),
+			'menu.personalPolicy': t(
+				'thematiq',
+				'What users may change in their app menu',
+			),
+			'menu.defaults': t('thematiq', 'App menu defaults'),
+		}
+		var name = names[String(key)]
+		return name !== undefined ? name : String(key)
+	}
+
+	/**
+	 * One side of an entry: an option stored as 1 or 0 reads as on or off.
+	 *
+	 * @param {object} entry The entry.
+	 * @param {*} value Its old or new value.
+	 * @return {string} The value in words.
+	 */
+	function formatAuditSide(entry, value) {
+		if (
+			entry
+			&& entry.action === 'toggle_changed'
+			&& (value === '1' || value === '0')
+		) {
+			return formatAuditValue(value === '1')
+		}
+		return formatAuditValue(value)
+	}
+
+	/**
 	 * What an entry's action did, in words, and the family its pill is drawn in.
 	 * TqLog draws six families: a switch in primary, a scheduled switch in
 	 * teal, a group theme in amber, tokens in purple, added in green and
@@ -239,10 +315,6 @@
 			custom_css_written: [t('thematiq', 'Custom CSS saved'), 'tokens'],
 			custom_css_rejected: [t('thematiq', 'Custom CSS refused'), 'removed'],
 			config_imported: [t('thematiq', 'Configuration imported'), 'added'],
-			config_bundle_imported: [
-				t('thematiq', 'Configuration imported'),
-				'added',
-			],
 			theming_sync_applied: [
 				t('thematiq', 'Nextcloud theme updated'),
 				'switch',
@@ -256,6 +328,8 @@
 				t('thematiq', 'Licence confirmation withdrawn'),
 				'removed',
 			],
+			setup_completed: [t('thematiq', 'First-time setup completed'), 'switch'],
+			setup_skipped: [t('thematiq', 'First-time setup skipped'), 'neutral'],
 		}
 		var found = actions[String(action || '')]
 		return found !== undefined
@@ -295,6 +369,8 @@
 		formatAuditChanged: formatAuditChanged,
 		formatAuditTimestamp: formatAuditTimestamp,
 		formatAuditValue: formatAuditValue,
+		formatAuditSide: formatAuditSide,
+		formatAuditOption: formatAuditOption,
 		formatAuditBytes: formatAuditBytes,
 	}
 })

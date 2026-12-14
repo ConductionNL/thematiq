@@ -7,7 +7,7 @@ status: done
 ## Purpose
 Define requirements for adding VNG (Vereniging Nederlandse Gemeenten) as a selectable design token set in the nldesign Nextcloud app.
 
-VNG tokens are manually converted from the tilburg-woo-ui project since they are not available in the upstream nl-design-system/themes repository.
+VNG is not available in the upstream nl-design-system/themes repository. The colours are taken from VNG's own website: the live stylesheets of vng.nl, measured on 12 December 2026 and recorded in ConductionNL/design-system `screens-src/vng/tokens/vng.css`. The component tokens (`--utrecht-*`, `--tilburg-*`) originate from the tilburg-woo-ui project and read their colours from that palette.
 
 ## Requirements
 
@@ -32,23 +32,24 @@ The VNG token file MUST map the VNG color palette to all `--nldesign-*` semantic
 #### Scenario: Primary colors use VNG blue
 - GIVEN the VNG token set is active
 - WHEN the primary color tokens are evaluated
-- THEN `--nldesign-color-primary` SHALL be `#003865` (VNG dark blue)
-- AND `--nldesign-color-primary-hover` SHALL be `#026596` (VNG medium blue)
+- THEN `--nldesign-color-primary` SHALL be `#004488` (vng.nl's link and button blue)
+- AND `--nldesign-color-primary-hover` SHALL be `#3369a0` (vng.nl's blue button hover)
 - AND `--nldesign-color-primary-text` SHALL be `#ffffff`
-- AND `--nldesign-color-primary-light` SHALL be a light blue derived from the VNG palette
+- AND `--nldesign-color-primary-light` SHALL be a light blue from the VNG palette (`#e1f5fe`, vng.nl's light tint)
 
 #### Scenario: Status colors use VNG palette
 - GIVEN the VNG token set is active
 - WHEN status color tokens are evaluated
-- THEN `--nldesign-color-error` SHALL use VNG red (#bf1a12)
-- AND `--nldesign-color-success` SHALL use VNG green (#01745a)
-- AND `--nldesign-color-warning` SHALL use VNG orange (#d45f01)
+- THEN `--nldesign-color-error` SHALL use VNG red (#d32f2f)
+- AND `--nldesign-color-success` SHALL use VNG green (#008542)
+- AND `--nldesign-color-warning` SHALL use VNG orange as text (#b85300), which clears 4.5:1 on white where vng.nl's orange #ef6c00 does not
+- AND `--nldesign-color-focus` SHALL be VNG orange (#ef6c00)
 
 #### Scenario: Text colors use VNG values
 - GIVEN the VNG token set is active
 - WHEN text color tokens are evaluated
-- THEN `--nldesign-color-text` SHALL be `#333333` (VNG black-txt)
-- AND `--nldesign-color-text-muted` SHALL be a gray from the VNG palette
+- THEN `--nldesign-color-text` SHALL be `#1a1a1a` (vng.nl's ink, VNG black-txt)
+- AND `--nldesign-color-text-muted` SHALL be a gray from the VNG palette (`#6a6a6a`)
 
 ### Requirement: VNG Typography Tokens
 The VNG token file MUST define typography tokens based on VNG's Avenir font family.
@@ -87,7 +88,7 @@ The VNG token file MUST define header and background tokens using VNG colors.
 - GIVEN the VNG token set is active
 - WHEN header tokens are evaluated
 - THEN `--nldesign-color-header-background` SHALL be `#ffffff` (VNG white header)
-- AND `--nldesign-color-header-text` SHALL be `#333333` (VNG black-txt)
+- AND `--nldesign-color-header-text` SHALL be `#1a1a1a` (VNG black-txt)
 - AND the pair SHALL provide sufficient contrast (WCAG AA, at least 4.5:1)
 
 ### Requirement: Token Set Manifest Entry

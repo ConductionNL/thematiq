@@ -276,6 +276,42 @@ describe('the apps menu walkthrough', { timeout: 60000 }, () => {
 		tour.close()
 	})
 
+	it('cuts the spotlight out with the frame\'s own radius, so no corner of the cut-out shows beyond it', async () => {
+		page()
+		for (const target of document.querySelectorAll('[data-walkthrough-id]')) {
+			target.getBoundingClientRect = () => ({ top: 80, left: 40, right: 360, bottom: 280, width: 320, height: 200, x: 40, y: 80 })
+		}
+		const tour = mod.createMenuWalkthrough({ http: http() })
+		tour.start({ mode: 'replay', state: { seen: '', progress: '', appVersion: STEPS[0].sinceVersion } })
+		await settle()
+		const css = document.querySelector('style[data-thematiq-menu-walkthrough-host]').textContent
+		expect(css).toContain(mod.SPOTLIGHT_CSS)
+		const ring = document.querySelector('.' + mod.HOST_CLASS + ' .cn-walkthrough__ring')
+		const strips = [...document.querySelectorAll('.' + mod.HOST_CLASS + ' .cn-walkthrough__dim:not(.cn-walkthrough__dim--full)')]
+		expect(ring).not.toBeNull()
+		expect(strips).toHaveLength(4)
+		// The square strips paint nothing: the only cut-out is the ring's.
+		for (const strip of strips) {
+			expect(['transparent', 'rgba(0, 0, 0, 0)']).toContain(getComputedStyle(strip).backgroundColor)
+		}
+		const ringStyle = getComputedStyle(ring)
+		const frameRadius = ringStyle.borderRadius
+		expect(frameRadius).not.toBe('')
+		expect(mod.SPOTLIGHT_CSS).toContain('border-radius:' + mod.SPOTLIGHT_RADIUS + ';box-shadow:')
+		// The dim is a spread shadow of the ring, so the cut-out radius is the
+		// ring's: one element, one rect, one radius for the frame and the hole.
+		const shadows = ringStyle.boxShadow.split(/,(?![^(]*\))/).map((part) => part.trim())
+		expect(shadows).toHaveLength(2)
+		expect(shadows[0]).toMatch(/(^|\s)0(px)? 0(px)? 0(px)? 2px(\s|$)/)
+		expect(shadows[1]).toMatch(/(^|\s)0(px)? 0(px)? 0(px)? (200vmax|\d+px)(\s|$)/)
+		expect(mod.SPOTLIGHT_CSS).toContain('box-shadow:0 0 0 2px var(--color-primary-element,#0082c9),0 0 0 200vmax ' + mod.SPOTLIGHT_DIM + '}')
+		const cutOutRadius = ringStyle.borderRadius
+		expect(cutOutRadius).toBe(frameRadius)
+		// A uniform frame: no border on any side to thicken one of them.
+		expect(mod.SPOTLIGHT_CSS).toContain('.cn-walkthrough__ring{border:0;')
+		tour.close()
+	})
+
 	it('passes the reduced-motion look to the engine', async () => {
 		const original = window.matchMedia
 		window.matchMedia = (q) => ({ matches: q.includes('reduce'), addEventListener() {}, removeEventListener() {} })

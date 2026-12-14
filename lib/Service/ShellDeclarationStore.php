@@ -1,0 +1,165 @@
+<?php
+
+/**
+ * The declarations the shell roles read, kept for the active shipped set.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category  Service
+ * @package   OCA\Thematiq
+ * @author    Conduction <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * @link      https://github.com/ConductionNL/thematiq
+ *
+ * @spec openspec/specs/shell-tokens/spec.md#requirement-another-product-reads-the-active-shell-tokens
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Thematiq\Service;
+
+use OCA\Thematiq\AppInfo\Application;
+use OCP\IConfig;
+use Throwable;
+
+/**
+ * Keeps the resolved declarations a shipped set paints its shell roles with.
+ *
+ * Every `GET /api/shell-tokens` parsed the nldesign defaults and the set's own
+ * stylesheet (about 150 KB) and resolved every `var()` chain, only for the
+ * role mapper to read some fifty names. For a shipped set those declarations
+ * depend on the app version and two files only, so the names the mapper reads
+ * are kept in appconfig under a key made of exactly those. A changed file, an
+ * update or another set gives another key, and the next read resolves again.
+ *
+ * Uploaded (`custom-*`) sets live in app data and are always resolved.
+ *
+ * @spec openspec/specs/shell-tokens/spec.md#requirement-another-product-reads-the-active-shell-tokens
+ */
+final class ShellDeclarationStore {
+
+	/**
+	 * The appconfig key the declarations are kept under.
+	 *
+	 * @var string
+	 */
+	public const STORE_KEY = 'shell_declarations';
+
+	/**
+	 * The files a shipped set's declarations are resolved from, `%s` the set id.
+	 *
+	 * @var string[]
+	 */
+	private const INPUTS = ['css/systems/nldesign/defaults.css', 'css/tokens/%s.css'];
+
+	/**
+	 * Constructor.
+	 *
+	 * @param IConfig $config Holds the kept declarations.
+	 */
+	public function __construct(
+		private readonly IConfig $config,
+	) {
+	}//end __construct()
+
+	/**
+	 * The set's declarations: the kept ones when their key still matches, else freshly resolved and kept.
+	 *
+	 * @param string $appPath The app directory.
+	 * @param string $id The token set id.
+	 * @param string[] $names The names to keep.
+	 * @param callable(): array<string, string> $resolve Resolves the set's declarations.
+	 *
+	 * @return array<string, string> The declarations, limited to `$names` when they can be kept.
+	 *
+	 * @spec openspec/specs/shell-tokens/spec.md#requirement-another-product-reads-the-active-shell-tokens
+	 */
+	public function declarations(string $appPath, string $id, array $names, callable $resolve): array {
+		$key = $this->keyFor(appPath: $appPath, id: $id, names: $names);
+		if ($key === null) {
+			return $resolve();
+		}
+
+		$kept = $this->kept(key: $key);
+		if ($kept !== null) {
+			return $kept;
+		}
+
+		$declarations = array_intersect_key($resolve(), array_flip($names));
+		$this->keep(key: $key, declarations: $declarations);
+
+		return $declarations;
+	}//end declarations()
+
+	/**
+	 * The key a shipped set's declarations are kept under, or null when they must not be kept.
+	 *
+	 * @param string $appPath The app directory.
+	 * @param string $id The token set id.
+	 * @param string[] $names The names kept.
+	 *
+	 * @return string|null The key.
+	 */
+	private function keyFor(string $appPath, string $id, array $names): ?string {
+		if (preg_match('/^[a-z0-9][a-z0-9-]*$/', $id) !== 1 || str_starts_with(haystack: $id, needle: 'custom-') === true) {
+			return null;
+		}
+
+		$files = [];
+		foreach (self::INPUTS as $input) {
+			$name = sprintf($input, $id);
+			$path = rtrim($appPath, '/') . '/' . $name;
+			$files[$name] = 'missing';
+			if (is_file($path) === true) {
+				$files[$name] = (string)filemtime($path) . ':' . (string)filesize($path);
+			}
+		}
+
+		$version = $this->config->getAppValue(Application::APP_ID, 'installed_version', '');
+
+		return md5((string)json_encode([$version, $id, $names, $files]));
+	}//end keyFor()
+
+	/**
+	 * The declarations kept under this key, or null when none are.
+	 *
+	 * @param string $key The key.
+	 *
+	 * @return array<string, string>|null The declarations.
+	 */
+	private function kept(string $key): ?array {
+		$stored = json_decode($this->config->getAppValue(Application::APP_ID, self::STORE_KEY, ''), true);
+		if (is_array($stored) === false || ($stored['key'] ?? null) !== $key || is_array($stored['declarations'] ?? null) === false) {
+			return null;
+		}
+
+		$declarations = [];
+		foreach ($stored['declarations'] as $name => $value) {
+			if (is_string($name) === false || is_string($value) === false) {
+				return null;
+			}
+
+			$declarations[$name] = $value;
+		}
+
+		return $declarations;
+	}//end kept()
+
+	/**
+	 * Keep freshly resolved declarations; a failed write only means the next read resolves again.
+	 *
+	 * @param string $key The key.
+	 * @param array<string, string> $declarations The declarations.
+	 *
+	 * @return void
+	 */
+	private function keep(string $key, array $declarations): void {
+		try {
+			$this->config->setAppValue(Application::APP_ID, self::STORE_KEY, (string)json_encode(['key' => $key, 'declarations' => $declarations]));
+		} catch (Throwable) {
+			return;
+		}
+	}//end keep()
+}//end class

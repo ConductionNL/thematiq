@@ -19,6 +19,7 @@
     <testsuites>
         <testsuite name="Shipped token sets">
             <file>tests/Unit/TokenSetVocabularyTest.php</file>
+            <file>tests/Unit/CompiledManifestTest.php</file>
             <file>tests/Unit/TokenSetContrastAuditTest.php</file>
             <file>tests/Unit/Service/ShippedDarkContrastTest.php</file>
             <file>tests/Unit/Service/SummerBreezeContrastTest.php</file>

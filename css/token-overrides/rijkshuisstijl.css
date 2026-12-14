@@ -880,7 +880,7 @@ html {
    so the 72px pins of section 7 sat 16px low with their words near the
    foot and the fifth pin (Mail) wrapped out of sight. The board's row runs
    the bar's full 72px, the five pins on one line. */
-:root body:not(#x):not(#y) #header:has(.thematiq-app-pins__pin) .header-start > .thematiq-app-pins {
+:root body:not(#x):not(#y) #header[data-thematiq-pinned] .header-start > .thematiq-app-pins {
 	align-self: stretch;
 	height: 72px;
 	gap: 2px;

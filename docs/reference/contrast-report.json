@@ -46,6 +46,13 @@
             "textThreshold": 4.5,
             "uiThreshold": 3.0
         },
+        "commonground": {
+            "verdict": "pass",
+            "textRatio": 12.37,
+            "uiRatio": 11.53,
+            "textThreshold": 4.5,
+            "uiThreshold": 3.0
+        },
         "conduction-new": {
             "verdict": "pass",
             "textRatio": 9.08,
@@ -291,6 +298,13 @@
             "textThreshold": 4.5,
             "uiThreshold": 3.0
         },
+        "officeeu": {
+            "verdict": "pass",
+            "textRatio": 4.57,
+            "uiRatio": 4.34,
+            "textThreshold": 4.5,
+            "uiThreshold": 3.0
+        },
         "opencatalogi": {
             "verdict": "pass",
             "textRatio": 5.05,
@@ -309,6 +323,13 @@
             "verdict": "pass",
             "textRatio": 5.82,
             "uiRatio": 5.82,
+            "textThreshold": 4.5,
+            "uiThreshold": 3.0
+        },
+        "proxyservices": {
+            "verdict": "pass",
+            "textRatio": 16.67,
+            "uiRatio": 15.29,
             "textThreshold": 4.5,
             "uiThreshold": 3.0
         },
@@ -412,8 +433,8 @@
         },
         "vng": {
             "verdict": "pass",
-            "textRatio": 11.98,
-            "uiRatio": 11.98,
+            "textRatio": 9.62,
+            "uiRatio": 9.62,
             "textThreshold": 4.5,
             "uiThreshold": 3.0
         },

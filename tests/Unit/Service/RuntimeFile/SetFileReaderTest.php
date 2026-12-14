@@ -15,6 +15,7 @@ namespace OCA\Thematiq\Tests\Unit\Service\RuntimeFile;
 
 use OCA\Thematiq\Service\RuntimeFile\AppFilePath;
 use OCA\Thematiq\Service\RuntimeFile\LocalFile;
+use OCA\Thematiq\Service\RuntimeFile\RuntimeFileStore;
 use OCA\Thematiq\Service\RuntimeFile\SetFileReader;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -58,6 +59,50 @@ class SetFileReaderTest extends TestCase {
 		exec('rm -rf ' . escapeshellarg($this->appDir));
 		parent::tearDown();
 	}//end tearDown()
+
+	/**
+	 * A release file's fingerprint is stable while the file is, changes when
+	 * its content changes, and never needs the content read.
+	 *
+	 * @return void
+	 */
+	public function testAReleaseFileFingerprintFollowsTheFile(): void {
+		$reader = new SetFileReader();
+		$path = $this->appDir . '/css/tokens/utrecht.css';
+		file_put_contents($path, ':root { --a: #000; }');
+
+		$first = $reader->fingerprint(appPath: $this->appDir, name: 'css/tokens/utrecht.css', store: null);
+		$this->assertSame(expected: $first, actual: $reader->fingerprint(appPath: $this->appDir, name: 'css/tokens/utrecht.css', store: null));
+
+		file_put_contents($path, ':root { --a: #000; --b: #fff; }');
+		$this->assertNotSame(expected: $first, actual: $reader->fingerprint(appPath: $this->appDir, name: 'css/tokens/utrecht.css', store: null));
+
+		touch($path, (time() - 60));
+		$settled = $reader->fingerprint(appPath: $this->appDir, name: 'css/tokens/utrecht.css', store: null);
+		$this->assertStringStartsWith(prefix: 'file:' . filesize($path) . ':', string: $settled, message: 'a settled file is fingerprinted by its stat');
+
+		file_put_contents($path, ':root { --a: #111; --b: #fff; }');
+		$edited = $reader->fingerprint(appPath: $this->appDir, name: 'css/tokens/utrecht.css', store: null);
+		$this->assertNotSame(expected: $settled, actual: $edited, message: 'a same-size edit is seen');
+
+		$this->assertSame(expected: 'missing', actual: $reader->fingerprint(appPath: $this->appDir, name: 'css/tokens/none.css', store: null));
+		$this->assertSame(expected: 'missing', actual: $reader->fingerprint(appPath: $this->appDir, name: '../outside.css', store: null));
+	}//end testAReleaseFileFingerprintFollowsTheFile()
+
+	/**
+	 * An uploaded set lives in the store, so its fingerprint is its content's hash.
+	 *
+	 * @return void
+	 */
+	public function testAnUploadedFileFingerprintHashesTheStoredContent(): void {
+		$store = $this->createMock(originalClassName: RuntimeFileStore::class);
+		$store->method('read')->with('css/tokens/custom-acme.css')->willReturn(':root { --a: #000; }');
+
+		$this->assertSame(
+			expected: 'content:' . hash('xxh3', ':root { --a: #000; }'),
+			actual: (new SetFileReader())->fingerprint(appPath: $this->appDir, name: 'css/tokens/custom-acme.css', store: $store)
+		);
+	}//end testAnUploadedFileFingerprintHashesTheStoredContent()
 
 	/**
 	 * A name climbing out of the app directory is never read.

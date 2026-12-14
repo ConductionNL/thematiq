@@ -132,7 +132,7 @@ test.describe('named pins keep their room before the search field', () => {
 
 	for (const width of [1440, 1280]) {
 		for (const path of PAGES) {
-			// @e2e workplace-layout::named-pins-keep-their-room
+			// @e2e workplace-layout::named-pins-keep-their-room-before-the-search-field
 			test(`${width} px ${path}: the search field starts 16 px after the last named pin and nothing overlaps`, async ({ page }) => {
 				await page.setViewportSize({ width, height: 900 })
 				await page.goto(path, { waitUntil: 'load' })

@@ -32,7 +32,7 @@ const grid = (page: Page): Locator =>
 	page.locator('.app-menu__grid[data-thematiq-app-menu]')
 const tooltip = (page: Page): Locator => page.locator('#thematiq-app-menu__tooltip')
 const entry = (page: Page, app: string): Locator =>
-	grid(page).locator(`a.app-item[href*="/apps/${app}/"]`).first()
+	grid(page).locator(`a.app-item:is([href*="/apps/${app}/"], [href$="/apps/${app}"])`).first()
 const pin = (page: Page, app: string): Locator =>
 	page.locator(`#header nav.thematiq-app-pins a[data-thematiq-pin="${app}"]`)
 

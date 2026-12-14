@@ -37,7 +37,7 @@ function answer(count, ok = true) {
 	return vi.fn(() =>
 		Promise.resolve({
 			ok,
-			json: () => Promise.resolve({ ocs: { data: Array.from({ length: count }, (_, i) => ({ id: i })) } }),
+			json: () => Promise.resolve({ count }),
 		}),
 	)
 }
@@ -71,7 +71,7 @@ describe('the number on the bell', () => {
 		await loadScript()
 		expect(window.fetch).toHaveBeenCalledTimes(1)
 		const [url, init] = window.fetch.mock.calls[0]
-		expect(url).toBe('/nc/ocs/v2.php/apps/notifications/api/v2/notifications?format=json')
+		expect(url).toBe('/nc/index.php/apps/thematiq/api/bell-count')
 		expect(init.headers['OCS-APIREQUEST']).toBe('true')
 		expect(init.headers.requesttoken).toBe('token')
 		expect(trigger().getAttribute('data-thematiq-bell-count')).toBe('3')
@@ -159,9 +159,9 @@ describe('the KVK bell', () => {
 	})
 
 	it('leaves every other set on the plain dot', () => {
-		// kvk, frankendesk, zuidwaard and rijkshuisstijl draw the count because their Header boards do.
+		// kvk, frankendesk, zuidwaard, rijkshuisstijl and conduction-new draw the count because their Header boards do.
 		for (const sheet of fs.readdirSync(path.join(ROOT, 'css/token-overrides'))) {
-			if (['kvk.css', 'frankendesk.css', 'zuidwaard.css', 'rijkshuisstijl.css'].includes(sheet) || !sheet.endsWith('.css')) {
+			if (['kvk.css', 'frankendesk.css', 'zuidwaard.css', 'rijkshuisstijl.css', 'conduction-new.css'].includes(sheet) || !sheet.endsWith('.css')) {
 				continue
 			}
 			expect(read('css/token-overrides/' + sheet), sheet).not.toMatch(/--thematiq-bell-count/)

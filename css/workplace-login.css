@@ -695,12 +695,16 @@ body#body-login footer.guest-box p.thematiq-login-footer-hint a {
  *
  * Its search icon draws nothing in the light workplace and left an empty
  * white block above the title; the NotFound board has no icon, so it
- * goes. js/not-found.js writes the set's copy and marks the card
+ * goes. The same holds for every guest page's big icon (the lock on 403,
+ * the error sign on maintenance): the NL Design sheet paints the card's
+ * own divs with the main background, which wipes the icon and leaves a
+ * white box, so in the light workplace no guest page shows one. js/not-found.js writes the set's copy and marks the card
  * `data-thematiq-not-found`: the card then reads as the board's content
  * column, left-aligned, 24px between the parts: the error code, a 44px
  * title, the explanation, "Of ga verder naar" with its links, a closing line.
  */
-body#body-login .guest-content .body-login-container .icon-big.icon-search {
+body#body-login .guest-content .body-login-container .icon-big.icon-search,
+body#body-login .guest-content .body-login-container > .icon-big {
 	display: none !important;
 }
 

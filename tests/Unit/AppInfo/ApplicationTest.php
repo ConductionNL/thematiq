@@ -19,6 +19,7 @@ use OCA\Thematiq\AppInfo\Application;
 use OCA\Thematiq\Capabilities;
 use OCA\Thematiq\Listener\ThemeInjectionListener;
 use OCA\Thematiq\Listener\WorkspaceIconListener;
+use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\AppFramework\Http\Events\BeforeLoginTemplateRenderedEvent;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
@@ -167,4 +168,16 @@ class ApplicationTest extends TestCase {
 
 		$this->assertSame(expected: dirname(__DIR__, 3) . '/lib', actual: $application->path());
 	}//end testTheLibraryDirectoryIsTheAppsOwn()
+
+	/**
+	 * boot() does nothing: everything is wired lazily in register(), so the boot context is never touched.
+	 *
+	 * @return void
+	 */
+	public function testBootLeavesTheBootContextAlone(): void {
+		$context = $this->createMock(originalClassName: IBootContext::class);
+		$context->expects($this->never())->method($this->anything());
+
+		$this->application(libDir: sys_get_temp_dir() . '/thematiq-no-lib-' . uniqid() . '/lib')->boot($context);
+	}//end testBootLeavesTheBootContextAlone()
 }//end class

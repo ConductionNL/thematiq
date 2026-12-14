@@ -53,13 +53,11 @@ name MUST follow the named ones in the default order; stored keys not on the pag
 - THEN `["files", "external-mail"]` MUST be stored
 
 #### Scenario: One person's order is not another's
-@e2e exclude a second account's menu adds nothing a unit test cannot show; proven by tests/Unit/Controller/AppMenuOrderControllerTest.php (testItWritesOnlyTheSignedInUser)
 - GIVEN two people, one of whom saves an order
 - WHEN the other opens the apps menu
 - THEN the other MUST see the default order
 
 #### Scenario: A new app joins after the stored ones
-@e2e exclude installing an app during a test changes the shared instance; proven by tests/vitest/appMenu.spec.js (an app the order does not name follows the named ones)
 - GIVEN a stored order that does not name `deck`
 - WHEN the apps menu opens with `deck` installed
 - THEN `deck` MUST come after every app the order names

@@ -433,7 +433,7 @@ design system's stylesheet, never asserted.
 
 @e2e exclude Record content; nothing on screen changes, and tests/vitest/nextcloudTokenReach.spec.js proves every entry.
 
-#### Scenario: The record covers the inventory
+#### Scenario: The record covers the inventory (each Nextcloud internal token has a recorded reach)
 
 - GIVEN the internal token map
 - WHEN its Nextcloud component and slot tokens are listed

@@ -148,4 +148,55 @@ class DarkPaletteServiceEdgesTest extends TestCase {
 			actual: $this->step(method: 'hslToRgb', args: [-30.0, 0.6, 0.4])
 		);
 	}//end testANegativeHueWraps()
+
+	/**
+	 * A service reading its shipped files from a scratch app directory.
+	 *
+	 * @param string $appDir The app directory.
+	 *
+	 * @return DarkPaletteService
+	 */
+	private function serviceAt(string $appDir): DarkPaletteService {
+		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager->method('getAppPath')->willReturn($appDir);
+
+		return new DarkPaletteService(
+			contrast: new ContrastService(),
+			parser: new CssParserService(),
+			appManager: $appManager,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			store: $this->store
+		);
+	}//end serviceAt()
+
+	/**
+	 * A shipped set file and a tokens directory that cannot be read give nothing, not an error.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableShippedFilesGiveNothing(): void {
+		if (posix_geteuid() === 0) {
+			$this->markTestSkipped(message: 'root reads a file whatever its mode');
+		}
+
+		$appDir = sys_get_temp_dir() . '/thematiq-dark-unreadable-' . bin2hex(random_bytes(4));
+		mkdir($appDir . '/css/tokens', 0777, true);
+		file_put_contents($appDir . '/css/tokens/locked.css', ":root { --nldesign-color-text: #000000; }\n");
+		$service = $this->serviceAt(appDir: $appDir);
+		$this->store->method('listDirectory')->willReturn(['css/tokens/custom-one.css']);
+
+		try {
+			$this->assertSame(expected: ['custom-one', 'locked'], actual: $service->discoverAllSetIds());
+
+			chmod($appDir . '/css/tokens/locked.css', 0);
+			$this->assertNull(actual: @(new ReflectionMethod(DarkPaletteService::class, 'readTokenCss'))->invokeArgs($service, ['locked']));
+
+			chmod($appDir . '/css/tokens', 0);
+			$this->assertSame(expected: ['custom-one'], actual: @$service->discoverAllSetIds());
+		} finally {
+			chmod($appDir . '/css/tokens', 0777);
+			chmod($appDir . '/css/tokens/locked.css', 0666);
+			exec('rm -rf ' . escapeshellarg($appDir));
+		}
+	}//end testUnreadableShippedFilesGiveNothing()
 }//end class

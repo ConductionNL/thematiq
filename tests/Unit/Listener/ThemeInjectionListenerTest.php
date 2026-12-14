@@ -249,6 +249,22 @@ class ThemeInjectionListenerTest extends TestCase {
 	}//end testResolverThrowingFailsOpenToThemed()
 
 	/**
+	 * A path resolver that throws resolves no app: the guard and the injection both see null.
+	 *
+	 * @return void
+	 */
+	public function testPathResolverThrowingResolvesNoApp(): void {
+		$response = new TemplateResponse('core', 'index', [], TemplateResponse::RENDER_AS_USER);
+
+		$this->request->method('getPathInfo')->willReturn('/apps/calendar/');
+		$this->appThemingService->method('resolveAppIdFromPath')->willThrowException(new \RuntimeException('boom'));
+		$this->appThemingService->expects($this->once())->method('isThemingDisabledFor')->with(null)->willReturn(false);
+		$this->cssInjectionService->expects($this->once())->method('inject')->with('user', null);
+
+		$this->listener->handle(new BeforeTemplateRenderedEvent(true, $response));
+	}//end testPathResolverThrowingResolvesNoApp()
+
+	/**
 	 * An event that is neither of the two handled types is a no-op — no
 	 * exception escapes, and injection never runs.
 	 *

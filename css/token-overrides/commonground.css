@@ -1,0 +1,71 @@
+/* SPDX-License-Identifier: EUPL-1.2
+   SPDX-FileCopyrightText: 2026 Conduction B.V.
+
+   Common Ground overrides: what the dark generator derives below AA or away
+   from the brand, set by hand in the two dark scopes, and the logo on the
+   login card.
+
+   1. THE BAR STAYS NAVY. The generator treats the navy header as a surface
+      to lighten and turned it into a light blue #8fb2e3 with a grey #9e9e9e
+      label (1.9:1), under the white wordmark logo. In the dark the bar stays
+      #143462 with white on it (12.37:1), as the design system's dark scheme
+      keeps it.
+
+   2. TWO DERIVED PAIRS UNDER AA. The orange hue text #ed8765 on the
+      generated dark cream #4f3704 is 4.38:1; the tint takes the generator's
+      own dark warning tint #3c2403, 5.71:1. The hero button keeps the
+      generated light blue fill #8fb2e3, and its label, generated grey
+      #9e9e9e (1.23:1), takes the dark primary text #111111, 8.67:1.
+
+   3. THE LOGO ON THE LOGIN CARD. The NL Design sheet draws the set's logo,
+      the white wordmark made for the navy bar, on the white login card,
+      where it would vanish. The card takes the same mark with the navy
+      wordmark instead (img/logos/commonground-on-light.svg), and the white
+      one again on the dark card of the system dark preference (the login
+      page has no explicit theme). The artwork is 2.48 times as wide as it
+      is high: 140 by 56 pixels, centred in the 100px the card keeps free
+      above the form. Same selectors as the rule it follows
+      (css/systems/nldesign/theme.css); this file loads after it.
+
+   This lives outside `css/tokens/` because a shipped token file is one flat
+   `:root { }` block with no at-rule (TokenCssShapeTest). The selectors start
+   with `:root` so they outrank the generated dark file, which loads after
+   this one. */
+@media (prefers-color-scheme: dark) {
+	:root
+		body:not([data-theme-light]):not([data-theme-dark]):not(
+			[data-theme-light-highcontrast]
+		):not([data-theme-dark-highcontrast]) {
+		--nldesign-color-header-background: #143462;
+		--nldesign-color-header-text: #ffffff;
+		--nl-color-orange-light: #3c2403;
+		--nldesign-hero-action-color: #111111;
+	}
+}
+
+:root body[data-theme-dark],
+:root body[data-themes*='dark'] {
+	--nldesign-color-header-background: #143462;
+	--nldesign-color-header-text: #ffffff;
+	--nl-color-orange-light: #3c2403;
+	--nldesign-hero-action-color: #111111;
+}
+
+#body-login .guest-box.login-box::after,
+#body-login div.guest-box::after,
+.guest-box.login-box::after,
+div.guest-box.login-box::after {
+	top: 22px !important;
+	width: 140px !important;
+	height: 56px !important;
+	background-image: url('../../img/logos/commonground-on-light.svg') !important;
+}
+
+@media (prefers-color-scheme: dark) {
+	#body-login .guest-box.login-box::after,
+	#body-login div.guest-box::after,
+	.guest-box.login-box::after,
+	div.guest-box.login-box::after {
+		background-image: url('../../img/logos/commonground-dark.svg') !important;
+	}
+}
