@@ -505,3 +505,159 @@
 	outline-offset: 2px !important;
 	box-shadow: none !important;
 }
+
+/* THE SIGN-IN PAGE (design-system board conduction/SignIn, PR #1509).
+   The page splits 7/12 cobalt brand panel and 5/12 white form. Pure CSS: the
+   panel is a fixed layer behind the page (cobalt ground, the hex mesh in
+   cobalt-600 outlines anchored right, no gradient), the wordmark is the
+   white one at its top left, and the guest column is pushed into the right
+   5/12. Nextcloud has no slot for the board's brand copy and app ring, so
+   those need a template override and are left out here (the pure-CSS
+   fallback the board's notes name). The login stays light: a dark user
+   theme does not repaint it. */
+:root body#body-login {
+	color-scheme: light;
+	background-color: var(--c-white);
+	--thematiq-login-split: 58.3333%;
+	--thematiq-login-logo-width: 200px;
+	--nldesign-logo-url: url('../../img/logos/conduction-new-dark.svg');
+}
+
+:root body#body-login::before {
+	content: '';
+	position: fixed;
+	inset: 0 auto 0 0;
+	z-index: 0;
+	width: var(--thematiq-login-split);
+	background-color: var(--c-blue-cobalt);
+	background-image: url('../../img/login-mesh.svg');
+	background-repeat: no-repeat;
+	background-position: right center;
+	background-size: auto 100%;
+	pointer-events: none;
+}
+
+:root body#body-login .wrapper {
+	position: relative;
+	z-index: 1;
+	box-sizing: border-box;
+	min-height: 100vh;
+	padding-inline-start: var(--thematiq-login-split);
+}
+
+/* The wordmark sits in the panel's top left corner, white. */
+:root body#body-login #header.header-guest:not(#x) {
+	position: fixed !important;
+	inset-block-start: 40px;
+	inset-inline-start: 48px;
+	width: auto !important;
+}
+
+:root body#body-login #header.header-guest:not(#x) .logo {
+	width: var(--thematiq-login-logo-width) !important;
+	height: 40px !important;
+	margin: 0 !important;
+	background-position: left center !important;
+}
+
+/* The form: no card on white, 400px at most. */
+:root body#body-login .guest-box.login-box:not(#x) {
+	width: min(400px, 100%) !important;
+	background: var(--c-white) !important;
+	border: 0 !important;
+	box-shadow: none !important;
+}
+
+:root body#body-login .login-form__headline,
+:root body#body-login .guest-box h2 {
+	color: var(--conduction-color-text-strong);
+	font-weight: 700;
+	font-size: 32px;
+	line-height: 1.15;
+	letter-spacing: -0.02em;
+}
+
+:root body#body-login .login-form .input-field__input {
+	min-height: 48px;
+	border: 1px solid var(--c-cobalt-300);
+	border-radius: 6px;
+}
+
+:root body#body-login .login-form button[type='submit'] {
+	min-height: 48px;
+	border-radius: 6px;
+	background: var(--c-blue-cobalt);
+	color: var(--c-white);
+	font-weight: 600;
+}
+
+:root body#body-login .login-form button[type='submit']:hover {
+	background: var(--c-cobalt-600);
+}
+
+:root body#body-login :is(.login-form__lost-password, a.lost-password) {
+	color: var(--c-blue-cobalt);
+}
+
+:root body#body-login :is(.login-form__lost-password, a.lost-password):hover {
+	color: var(--c-coral-600);
+}
+
+/* Login with a device and SSO: the secondary button. */
+:root body#body-login :is(.login-form__passwordless, .alternative-logins) :is(a.button, .button-vue) {
+	min-height: 48px;
+	border: 1px solid var(--c-cobalt-300);
+	border-radius: 6px;
+	background: var(--c-white);
+	color: var(--c-blue-cobalt);
+}
+
+/* The "of" divider: a line each side of the word. */
+:root body#body-login .alternative-logins::before,
+:root body#body-login .alternative-logins::after {
+	content: '';
+	display: block;
+	height: 1px;
+	background: var(--c-cobalt-100);
+}
+
+/* The wrong-password state: red-50 ground, red-700 text, a straight 3px rail
+   on the squared inline-start side; the invalid field's edge is 2px red-700. */
+:root body#body-login .login-form .warning {
+	border: 0;
+	border-inline-start: 3px solid var(--c-red-700);
+	border-radius: 0 6px 6px 0;
+	background: var(--c-red-50);
+	color: var(--c-red-700);
+}
+
+:root body#body-login .login-form .input-field__input[aria-invalid='true'] {
+	border: 2px solid var(--c-red-700);
+}
+
+:root body#body-login footer.guest-box,
+:root body#body-login footer.guest-box p.info {
+	color: var(--c-cobalt-400);
+	font-size: 13px;
+}
+
+@media (max-width: 719px) {
+	/* One column: the cobalt panel above the form. */
+	:root body#body-login::before {
+		inset: 0 0 auto 0;
+		width: auto;
+		height: 120px;
+		background-position: right top;
+	}
+
+	:root body#body-login .wrapper {
+		padding-inline-start: 0;
+		padding-block-start: 120px;
+	}
+
+	:root body#body-login #header.header-guest:not(#x) {
+		inset-block-start: 36px;
+		inset-inline-start: 28px;
+	}
+}
+
