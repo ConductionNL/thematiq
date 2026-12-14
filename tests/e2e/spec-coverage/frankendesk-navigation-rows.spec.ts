@@ -9,7 +9,9 @@
  * second caption 22px under the group above, while the caption that opens
  * the list keeps no gap. With Zuiddrecht active the same page keeps the light
  * workplace layout's own rows (34px, 10px, 14px, 1px apart, captions 18px).
- * The active set goes back through withThemeState().
+ * The caption is 12px/700 uppercase in the subtle colour, and on a Cn app
+ * navigation (OpenRegister) the tricolore seam opens the foot list, not the
+ * main list. The active set goes back through withThemeState().
  *
  * @spec openspec/specs/frankendesk-token-set/spec.md
  */
@@ -19,6 +21,8 @@ import { thematiqLayers, withThemeState } from './_theme-state'
 
 const FILES = '/index.php/apps/files/'
 const SETTINGS = '/index.php/settings/user'
+/** A Cn app navigation: a create-button top, the main list, then a foot list. */
+const OPENREGISTER = '/index.php/apps/openregister/'
 
 /** Open a page at 1440px and wait for its navigation rows. */
 async function open(page: Page, url: string): Promise<void> {
@@ -85,6 +89,77 @@ test.describe('La Frankendesk navigation rows', () => {
 			expect(r.firstCaptionOpens).toBe(true)
 			expect(r.captionGaps[0]).toBe('0px')
 			for (const gap of r.captionGaps.slice(1)) expect(gap).toBe('22px')
+		})
+	})
+
+	// @e2e frankendesk-token-set::a-caption-follows-the-board
+	test('a caption is 12px, 700, uppercase, 0.04em apart, in the subtle colour', async ({ page, browser }) => {
+		await withThemeState(browser, { tokenSet: 'frankendesk' }, async () => {
+			await open(page, SETTINGS)
+			const c = await page.evaluate(() => {
+				const name = document.querySelector('#app-navigation-vue .app-navigation-caption__name') as HTMLElement
+				const s = getComputedStyle(name)
+				const probe = document.createElement('span')
+				probe.style.color = 'var(--frankendesk-workplace-subtle)'
+				document.body.appendChild(probe)
+				const subtle = getComputedStyle(probe).color
+				probe.remove()
+				return {
+					fontSize: s.fontSize,
+					weight: s.fontWeight,
+					transform: s.textTransform,
+					spacing: s.letterSpacing,
+					color: s.color,
+					subtle,
+				}
+			})
+			expect(c.fontSize).toBe('12px')
+			expect(c.weight).toBe('700')
+			expect(c.transform).toBe('uppercase')
+			// 0.04em of 12px.
+			expect(parseFloat(c.spacing)).toBeCloseTo(0.48, 2)
+			expect(c.subtle, 'precondition: the set declares a subtle colour').toMatch(/^rgb/)
+			expect(c.color).toBe(c.subtle)
+		})
+	})
+
+	// @e2e frankendesk-token-set::the-seam-sits-above-the-foot
+	// @e2e frankendesk-token-set::the-foot-seam-is-inset-as-the-board
+	test('the tricolore seam sits between the list and the foot, 12px 10px in', async ({ page, browser }) => {
+		await withThemeState(browser, { tokenSet: 'frankendesk' }, async () => {
+			await open(page, OPENREGISTER)
+			const seam = await page.evaluate(() => {
+				const nav = document.querySelector('#app-navigation-vue') as HTMLElement
+				const list = nav.querySelector('.app-navigation__list') as HTMLElement
+				const foot = list?.nextElementSibling as HTMLElement | null
+				const body = nav.querySelector('.app-navigation__body') as HTMLElement | null
+				const before = (el: Element | null) => el ? getComputedStyle(el, '::before') : null
+				const f = before(foot)
+				const probe = document.createElement('div')
+				probe.style.height = 'var(--frankendesk-workplace-band-height)'
+				document.body.appendChild(probe)
+				const bandHeight = getComputedStyle(probe).height
+				probe.remove()
+				return {
+					hasFoot: !!foot && foot.textContent!.trim() !== '',
+					content: f?.content,
+					height: f?.height,
+					margin: f ? `${f.marginTop} ${f.marginRight} ${f.marginBottom} ${f.marginLeft}` : null,
+					image: f?.backgroundImage,
+					bandHeight,
+					// The block after the create button is the list itself: no seam there.
+					afterBody: body ? before(body.nextElementSibling)?.content ?? null : null,
+					listSeam: before(list)?.content,
+				}
+			})
+			expect(seam.hasFoot, 'OpenRegister has a navigation foot').toBe(true)
+			expect(seam.content).toBe('""')
+			expect(seam.bandHeight).toBe('4px')
+			expect(seam.height).toBe(seam.bandHeight)
+			expect(seam.margin).toBe('12px 10px 12px 10px')
+			expect(seam.image).toContain('linear-gradient')
+			expect(seam.listSeam).toBe('none')
+			if (seam.afterBody !== null) expect(seam.afterBody).toBe('none')
 		})
 	})
 
