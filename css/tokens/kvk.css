@@ -1436,13 +1436,11 @@
 	--nldesign-website-nav-first-padding-inline-start: 0px;
 	--nldesign-website-nav-current-text-color: #00526e;
 	/* Measured 5 Dec (kvk-PtStart): the utility line is 36px whatever its
-	 * tools measure, a tab's line 19.2px in its 52px box, the
-	 * section heading 32px on 40px, the sign-in card's button purple. */
+	 * tools measure, a tab's line 19.2px in its 52px box. The section
+	 * heading (32px on 40px) and the sign-in card's button (action-1,
+	 * #aa418c) are set with the start page's lead above. */
 	--nldesign-website-utility-height: 36px;
 	--nldesign-website-nav-line-height: 19.2px;
-	--nldesign-website-heading-2-font-size: 32px;
-	--nldesign-website-heading-2-line-height: 40px;
-	--nldesign-website-signin-button-color: #aa418c;
 	/* The signed-in Mijn KVK pages (boards kvk/PtHome, PtStatus, PtMessages,
 	 * PtCompany): content 24px inside the header container (x 138), buttons
 	 * square, 48 high, 24 inline padding, in the action colour. */
