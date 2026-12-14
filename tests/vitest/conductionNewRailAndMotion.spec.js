@@ -141,7 +141,7 @@ describe('conduction-new workplace bar', () => {
 	})
 
 	it('rings focus on the bar in orange with a cobalt-900 halo', () => {
-		const focus = declsFor((s) => s.endsWith(':focus-visible'))
+		const focus = declsFor((s) => s.endsWith(':focus-visible') && s.includes('#header'))
 		expect(focus.outline).toBe('2px solid var(--conduction-new-bar-focus) !important')
 		expect(tokens['--conduction-new-bar-focus']).toBe('var(--c-orange-knvb)')
 		expect(tokens['--conduction-new-bar-focus-halo']).toBe('var(--c-cobalt-900)')
