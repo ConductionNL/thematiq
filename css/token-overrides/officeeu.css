@@ -208,32 +208,89 @@ div.guest-box.login-box::after {
 }
 
 #content.app-files .files-list__row[data-cy-files-list-row-mime*='wordprocessingml'] .files-list__row-icon,
-#content.app-files .files-list__row[data-cy-files-list-row-mime*='opendocument.text'] .files-list__row-icon {
+#content.app-files .files-list__row[data-cy-files-list-row-mime*='opendocument.text'] .files-list__row-icon,
+#content.app-files .files-list__row[data-cy-files-list-row-name$='.docx' i] .files-list__row-icon,
+#content.app-files .files-list__row[data-cy-files-list-row-name$='.doc' i] .files-list__row-icon,
+#content.app-files .files-list__row[data-cy-files-list-row-name$='.odt' i] .files-list__row-icon,
+#content.app-files .files-list__row[data-cy-files-list-row-name$='.rtf' i] .files-list__row-icon {
 	--officeeu-product: var(--officeeu-product-docs);
 	--officeeu-product-ground: var(--officeeu-product-docs-ground);
 }
 
 #content.app-files .files-list__row[data-cy-files-list-row-mime*='spreadsheetml'] .files-list__row-icon,
-#content.app-files .files-list__row[data-cy-files-list-row-mime*='opendocument.spreadsheet'] .files-list__row-icon {
+#content.app-files .files-list__row[data-cy-files-list-row-mime*='opendocument.spreadsheet'] .files-list__row-icon,
+#content.app-files .files-list__row[data-cy-files-list-row-name$='.xlsx' i] .files-list__row-icon,
+#content.app-files .files-list__row[data-cy-files-list-row-name$='.xls' i] .files-list__row-icon,
+#content.app-files .files-list__row[data-cy-files-list-row-name$='.ods' i] .files-list__row-icon,
+#content.app-files .files-list__row[data-cy-files-list-row-name$='.csv' i] .files-list__row-icon {
 	--officeeu-product: var(--officeeu-product-sheet);
 	--officeeu-product-ground: var(--officeeu-product-sheet-ground);
 }
 
 #content.app-files .files-list__row[data-cy-files-list-row-mime*='presentationml'] .files-list__row-icon,
-#content.app-files .files-list__row[data-cy-files-list-row-mime*='opendocument.presentation'] .files-list__row-icon {
+#content.app-files .files-list__row[data-cy-files-list-row-mime*='opendocument.presentation'] .files-list__row-icon,
+#content.app-files .files-list__row[data-cy-files-list-row-name$='.pptx' i] .files-list__row-icon,
+#content.app-files .files-list__row[data-cy-files-list-row-name$='.ppt' i] .files-list__row-icon,
+#content.app-files .files-list__row[data-cy-files-list-row-name$='.odp' i] .files-list__row-icon {
 	--officeeu-product: var(--officeeu-product-slides);
 	--officeeu-product-ground: var(--officeeu-product-slides-ground);
 }
 
-#content.app-files .files-list__row[data-cy-files-list-row-mime^='image/'] .files-list__row-icon {
+#content.app-files .files-list__row[data-cy-files-list-row-mime^='image/'] .files-list__row-icon,
+#content.app-files .files-list__row[data-cy-files-list-row-name$='.png' i] .files-list__row-icon,
+#content.app-files .files-list__row[data-cy-files-list-row-name$='.jpg' i] .files-list__row-icon,
+#content.app-files .files-list__row[data-cy-files-list-row-name$='.jpeg' i] .files-list__row-icon,
+#content.app-files .files-list__row[data-cy-files-list-row-name$='.gif' i] .files-list__row-icon,
+#content.app-files .files-list__row[data-cy-files-list-row-name$='.webp' i] .files-list__row-icon,
+#content.app-files .files-list__row[data-cy-files-list-row-name$='.svg' i] .files-list__row-icon {
 	--officeeu-product: var(--officeeu-product-image);
 	--officeeu-product-ground: var(--officeeu-product-image-ground);
 }
 
-#content.app-files .files-list__row .files-list__row-icon:not(:has(img)) {
+#content.app-files .files-list__row .files-list__row-icon {
 	border-radius: 7px;
 	background-color: var(--officeeu-product-ground, transparent);
 	color: var(--officeeu-product, inherit);
+}
+
+/* Nextcloud 34 loads a preview for docx, xlsx, pptx and pdf rows: a white
+ * page inside the icon box. The square keeps the product ground behind it, and
+ * the preview takes its colour, so the row reads as the board's product square
+ * and not as a plain white thumbnail. */
+#content.app-files .files-list__row .files-list__row-icon:has(img) {
+	overflow: hidden;
+}
+
+#content.app-files .files-list__row .files-list__row-icon:has(img) img {
+	mix-blend-mode: multiply;
+}
+
+/* Sign-in fields: one even border, and a focus ring that follows the field.
+ * Nextcloud draws the field's border and, on focus, a second ring around the
+ * wrapper with a gap; the wrapper's ring goes, the field's own border turns
+ * blue and gains a 2px ring that touches it. */
+body#body-login .input-field__main-wrapper,
+body#body-login .input-field__main-wrapper:focus-within {
+	border: 0 !important;
+	outline: 0 !important;
+	box-shadow: none !important;
+}
+
+body#body-login .input-field__input {
+	border: 1px solid var(--officeeu-color-line) !important;
+	outline: 0 !important;
+	box-shadow: none !important;
+}
+
+body#body-login .input-field__input:hover:not(:focus) {
+	border-color: var(--officeeu-color-navy) !important;
+}
+
+body#body-login .input-field__input:focus,
+body#body-login .input-field__input:focus-visible {
+	border-color: var(--officeeu-color-blue) !important;
+	outline: 0 !important;
+	box-shadow: 0 0 0 1px var(--officeeu-color-blue) !important;
 }
 
 /* Sidebar tabs: navy underline on the active tab. */

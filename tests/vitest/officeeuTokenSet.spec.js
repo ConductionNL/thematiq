@@ -669,6 +669,46 @@ describe('officeeu: Files as the boards draw it', () => {
 	})
 })
 
+describe('officeeu: product squares and sign-in fields', () => {
+	const css = read('css/token-overrides/officeeu.css')
+
+	it('matches product squares by name extension as well as by mime type', () => {
+		for (const ext of ['docx', 'xlsx', 'pptx', 'png']) {
+			expect(css).toContain(
+				`[data-cy-files-list-row-name$='.${ext}' i] .files-list__row-icon`,
+			)
+		}
+	})
+
+	it('keeps the product ground on rows that load a preview image', () => {
+		expect(css).not.toContain('.files-list__row-icon:not(:has(img))')
+	})
+
+	it('draws one border on a sign-in field and a ring that touches it', () => {
+		const rules = []
+		postcss.parse(css).walkRules((rule) => {
+			if (
+				rule.selectors.some((sel) =>
+					sel.startsWith('body#body-login .input-field'),
+				)
+			) {
+				rules.push(rule)
+			}
+		})
+		const decl = (needle, prop) =>
+			rules
+				.filter((r) => r.selectors.some((sel) => sel.endsWith(needle)))
+				.flatMap((r) => r.nodes.filter((n) => n.prop === prop))
+				.map((n) => n.value)
+		expect(decl('.input-field__main-wrapper:focus-within', 'outline')).toEqual([
+			'0',
+		])
+		expect(decl('.input-field__input:focus', 'box-shadow')).toEqual([
+			'0 0 0 1px var(--officeeu-color-blue)',
+		])
+	})
+})
+
 describe('officeeu: the logo on the login card', () => {
 	/**
 	 * The rules that draw the login logo in a stylesheet: those whose
