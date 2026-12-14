@@ -26,15 +26,9 @@
 	box-shadow: inset var(--thematiq-navigation-rail-width, 2px) 0 0 0
 		var(--nldesign-color-primary, var(--color-primary-element)) !important;
 }
-[dir='rtl']
-	#app-navigation
-	.app-navigation-entry:not(.app-navigation-entry--legacy).active,
-[dir='rtl']
-	#app-navigation-vue
-	.app-navigation-entry:not(.app-navigation-entry--legacy).active,
-[dir='rtl']
-	.app-navigation
-	.app-navigation-entry:not(.app-navigation-entry--legacy).active {
+[dir='rtl'] #app-navigation .app-navigation-entry:not(.app-navigation-entry--legacy).active,
+[dir='rtl'] #app-navigation-vue .app-navigation-entry:not(.app-navigation-entry--legacy).active,
+[dir='rtl'] .app-navigation .app-navigation-entry:not(.app-navigation-entry--legacy).active {
 	box-shadow: inset calc(-1 * var(--thematiq-navigation-rail-width, 2px)) 0 0 0
 		var(--nldesign-color-primary, var(--color-primary-element)) !important;
 }

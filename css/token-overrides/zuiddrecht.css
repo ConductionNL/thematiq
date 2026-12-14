@@ -164,10 +164,7 @@ body .cn-walkthrough--board {
 /* The greeting banner on the start pages (launchpad draws it with a literal
  * 12px): square as every surface, the same rule as baarn.css. */
 :root #launchpad-app .launchpad-widget--banner,
-:root
-	#launchpad-app
-	.launchpad-widget--banner
-	:is(.cn-widget-wrapper, .cn-header-widget) {
+:root #launchpad-app .launchpad-widget--banner :is(.cn-widget-wrapper, .cn-header-widget) {
 	border-radius: 0 !important;
 }
 
@@ -749,20 +746,8 @@ body:not(#body-login) {
  * link rule (element-overrides.css, `a:not(#header a)...`, !important) reaches
  * the row's link, so this rule carries two ids to outweigh it, as baarn's
  * section 11. Launchpad only; the row height is left as it is. */
-:root
-	body:not(#body-login)
-	#launchpad-app
-	.cn-files-widget--compact
-	a.cn-files-widget__row-name,
-:root
-	body:not(#body-login)
-	#launchpad-app
-	.cn-files-widget--compact
-	a.cn-files-widget__row-name:visited,
-:root
-	body:not(#body-login)
-	#launchpad-app
-	.cn-files-widget--compact
-	a.cn-files-widget__row-name:hover {
+:root body:not(#body-login) #launchpad-app .cn-files-widget--compact a.cn-files-widget__row-name,
+:root body:not(#body-login) #launchpad-app .cn-files-widget--compact a.cn-files-widget__row-name:visited,
+:root body:not(#body-login) #launchpad-app .cn-files-widget--compact a.cn-files-widget__row-name:hover {
 	color: var(--color-main-text) !important;
 }

@@ -102,9 +102,7 @@ a:not(:where(.button-vue)):not(:where(.button)):not(:where([role='button'])):not
 		:where(.cn-banner-widget__action)
 	):not(:where(.cn-link-button-widget__button)):not(
 		:where(.cn-week-strip__item)
-	):not(:where(.cn-app-tile)):not(:where(.cn-calendar-widget__list-join)):not(
-		:where(.cn-people-widget__initials)
-	) {
+	):not(:where(.cn-app-tile)):not(:where(.cn-calendar-widget__list-join)):not(:where(.cn-people-widget__initials)) {
 	color: var(--nldesign-color-text) !important;
 	text-decoration: underline !important;
 }
@@ -113,9 +111,7 @@ a:not(:where(.button-vue)):not(:where(.button)):not(:where([role='button'])):not
 		:where(.cn-banner-widget__action)
 	):not(:where(.cn-link-button-widget__button)):not(
 		:where(.cn-week-strip__item)
-	):not(:where(.cn-app-tile)):not(:where(.cn-calendar-widget__list-join)):not(
-		:where(.cn-people-widget__initials)
-	):hover {
+	):not(:where(.cn-app-tile)):not(:where(.cn-calendar-widget__list-join)):not(:where(.cn-people-widget__initials)):hover {
 	color: var(--nldesign-color-text) !important;
 	text-decoration: underline !important;
 }
@@ -210,23 +206,21 @@ body .button.primary.skip-navigation:focus-visible {
 			:where(.cn-banner-widget__action)
 		):not(:where(.cn-link-button-widget__button)):not(
 			:where(.cn-week-strip__item)
-		):not(:where(.cn-app-tile)):not(:where(.cn-calendar-widget__list-join)):not(
-			:where(.cn-people-widget__initials)
-		),
+		):not(:where(.cn-app-tile)):not(:where(.cn-calendar-widget__list-join)):not(:where(.cn-people-widget__initials)),
 	a:not(:where(.button-vue)):not(:where(.button)):not(:where([role='button'])):not(
 			:where(.cn-banner-widget__action)
 		):not(:where(.cn-link-button-widget__button)):not(
 			:where(.cn-week-strip__item)
-		):not(:where(.cn-app-tile)):not(:where(.cn-calendar-widget__list-join)):not(
-			:where(.cn-people-widget__initials)
-		):hover,
+		):not(:where(.cn-app-tile)):not(
+			:where(.cn-calendar-widget__list-join)
+		):not(:where(.cn-people-widget__initials)):hover,
 	a:not(:where(.button-vue)):not(:where(.button)):not(:where([role='button'])):not(
 			:where(.cn-banner-widget__action)
 		):not(:where(.cn-link-button-widget__button)):not(
 			:where(.cn-week-strip__item)
-		):not(:where(.cn-app-tile)):not(:where(.cn-calendar-widget__list-join)):not(
-			:where(.cn-people-widget__initials)
-		):visited {
+		):not(:where(.cn-app-tile)):not(
+			:where(.cn-calendar-widget__list-join)
+		):not(:where(.cn-people-widget__initials)):visited {
 		color: LinkText !important;
 		text-decoration: underline !important;
 	}

@@ -680,15 +680,12 @@
  * muted, the week number, then Calendar's own view menu, Today and arrows.
  * The navigation holds "New event" and the month to pick a day from (ClNav).
  */
-:is(#content, #content-vue).app-calendar
-	.calendar-wrapper:has(> .thematiq-calendar-title) {
+:is(#content, #content-vue).app-calendar .calendar-wrapper:has(> .thematiq-calendar-title) {
 	display: flex;
 	flex-direction: column;
 }
 
-:is(#content, #content-vue).app-calendar
-	.calendar-wrapper
-	> :not(.thematiq-calendar-title, .app-navigation-toggle-wrapper) {
+:is(#content, #content-vue).app-calendar .calendar-wrapper > :not(.thematiq-calendar-title, .app-navigation-toggle-wrapper) {
 	flex: 1 1 auto;
 	min-height: 0;
 }
@@ -721,9 +718,7 @@
 }
 
 :is(#content, #content-vue).app-calendar .thematiq-calendar-title > div,
-:is(#content, #content-vue).app-calendar
-	.thematiq-calendar-title
-	.datepicker-button-section {
+:is(#content, #content-vue).app-calendar .thematiq-calendar-title .datepicker-button-section {
 	display: flex;
 	align-items: center;
 	gap: 4px;
@@ -734,9 +729,7 @@
 	margin-inline-start: auto;
 }
 
-:is(#content, #content-vue).app-calendar
-	.thematiq-calendar-title
-	.datepicker-button-section__datepicker {
+:is(#content, #content-vue).app-calendar .thematiq-calendar-title .datepicker-button-section__datepicker {
 	display: none !important;
 }
 
@@ -749,9 +742,7 @@
 	color: var(--color-main-text) !important;
 }
 
-:is(#content, #content-vue).app-calendar
-	.thematiq-calendar-title
-	.action-item__menutoggle {
+:is(#content, #content-vue).app-calendar .thematiq-calendar-title .action-item__menutoggle {
 	width: 34px !important;
 	min-width: 34px !important;
 	padding: 0 !important;
@@ -762,18 +753,13 @@
 	font-weight: 600;
 }
 
-:is(#content, #content-vue).app-calendar
-	.thematiq-calendar-title
-	.datepicker-button-section
-	.button-vue {
+:is(#content, #content-vue).app-calendar .thematiq-calendar-title .datepicker-button-section .button-vue {
 	border-color: transparent !important;
 	background: transparent !important;
 	color: var(--color-text-maxcontrast) !important;
 }
 
-:is(#content, #content-vue).app-calendar
-	#app-navigation-vue
-	.thematiq-calendar-month {
+:is(#content, #content-vue).app-calendar #app-navigation-vue .thematiq-calendar-month {
 	order: 2;
 	flex: 1 1 100%;
 	display: flex;
@@ -804,29 +790,21 @@
 	color: var(--color-main-text);
 }
 
-:is(#content, #content-vue).app-calendar
-	.thematiq-calendar-month
-	> div:first-child
-	button {
+:is(#content, #content-vue).app-calendar .thematiq-calendar-month > div:first-child button {
 	width: 26px;
 	font-size: 18px;
 	color: var(--color-text-maxcontrast);
 }
 
 :is(#content, #content-vue).app-calendar .thematiq-calendar-month > div:nth-child(2),
-:is(#content, #content-vue).app-calendar
-	.thematiq-calendar-month
-	> div:last-child
-	> div {
+:is(#content, #content-vue).app-calendar .thematiq-calendar-month > div:last-child > div {
 	display: grid;
 	grid-template-columns: repeat(7, 1fr);
 	gap: 2px;
 	text-align: center;
 }
 
-:is(#content, #content-vue).app-calendar
-	.thematiq-calendar-month
-	> div:nth-child(2) {
+:is(#content, #content-vue).app-calendar .thematiq-calendar-month > div:nth-child(2) {
 	font-size: 11px;
 	font-weight: 600;
 	line-height: 18px;
@@ -834,16 +812,12 @@
 	color: var(--color-text-maxcontrast);
 }
 
-:is(#content, #content-vue).app-calendar
-	.thematiq-calendar-month
-	[data-thematiq-shown] {
+:is(#content, #content-vue).app-calendar .thematiq-calendar-month [data-thematiq-shown] {
 	border-radius: var(--border-radius-small, 4px);
 	background: var(--color-primary-element-light);
 }
 
-:is(#content, #content-vue).app-calendar
-	.thematiq-calendar-month
-	button[data-thematiq-other] {
+:is(#content, #content-vue).app-calendar .thematiq-calendar-month button[data-thematiq-other] {
 	color: var(--color-text-maxcontrast);
 }
 
@@ -851,16 +825,12 @@
 	background: var(--color-background-hover);
 }
 
-:is(#content, #content-vue).app-calendar
-	.thematiq-calendar-month
-	button[aria-current] {
+:is(#content, #content-vue).app-calendar .thematiq-calendar-month button[aria-current] {
 	font-weight: 700;
 	color: var(--color-primary-element-light-text);
 }
 
-:is(#content, #content-vue).app-calendar
-	.thematiq-calendar-month
-	button[data-thematiq-today] {
+:is(#content, #content-vue).app-calendar .thematiq-calendar-month button[data-thematiq-today] {
 	background: var(--color-primary, var(--color-primary-element)) !important;
 	font-weight: 700;
 	color: var(--color-primary-element-text) !important;
@@ -869,16 +839,10 @@
 /* No "Unscheduled tasks" sidebar on the week and the month (ClWeek, ClMonth draw none). */
 :root[data-thematiq-calendar-view='timeGridWeek']
 	:is(#content, #content-vue).app-calendar
-	:is(
-		#app-sidebar-vue:has(.unscheduled-tasks-list),
-		.calendar-wrapper > .app-navigation-toggle-wrapper
-	),
+	:is(#app-sidebar-vue:has(.unscheduled-tasks-list), .calendar-wrapper > .app-navigation-toggle-wrapper),
 :root[data-thematiq-calendar-view='dayGridMonth']
 	:is(#content, #content-vue).app-calendar
-	:is(
-		#app-sidebar-vue:has(.unscheduled-tasks-list),
-		.calendar-wrapper > .app-navigation-toggle-wrapper
-	) {
+	:is(#app-sidebar-vue:has(.unscheduled-tasks-list), .calendar-wrapper > .app-navigation-toggle-wrapper) {
 	display: none !important;
 }
 
@@ -900,11 +864,7 @@
 
 :root[data-thematiq-calendar-popover='new']
 	.event-popover
-	:is(
-		.event-popover__header,
-		.event-popover__content,
-		.event-popover__date-options
-	) {
+	:is(.event-popover__header, .event-popover__content, .event-popover__date-options) {
 	display: contents;
 }
 
@@ -912,9 +872,7 @@
 	order: 1;
 }
 
-:root[data-thematiq-calendar-popover='new']
-	.event-popover
-	.property-title-time-picker {
+:root[data-thematiq-calendar-popover='new'] .event-popover .property-title-time-picker {
 	order: 2;
 }
 
@@ -965,9 +923,7 @@
 	line-height: 24px;
 }
 
-:root[data-thematiq-calendar-popover='new']
-	.event-popover
-	.event-popover__top-actions {
+:root[data-thematiq-calendar-popover='new'] .event-popover .event-popover__top-actions {
 	position: absolute;
 	top: 8px;
 	inset-inline-end: 8px;
@@ -992,9 +948,7 @@
 	content: var(--thematiq-calendar-label-title);
 }
 
-:root[data-thematiq-calendar-popover='new']
-	.event-popover
-	.calendar-picker-header::before {
+:root[data-thematiq-calendar-popover='new'] .event-popover .calendar-picker-header::before {
 	content: var(--thematiq-calendar-label-calendar);
 }
 
@@ -1006,10 +960,7 @@
 	width: 100%;
 }
 
-:root[data-thematiq-calendar-popover='new']
-	.event-popover
-	.calendar-picker-header
-	.button-vue {
+:root[data-thematiq-calendar-popover='new'] .event-popover .calendar-picker-header .button-vue {
 	--button-vue-justify: flex-start;
 	box-sizing: border-box;
 	justify-content: flex-start;

@@ -858,10 +858,7 @@ body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-titled] {
 	padding-inline-end: 12px;
 }
 
-body:not(#body-login)
-	#header
-	.thematiq-app-pins__pin[data-thematiq-titled]
-	> .thematiq-app-pins__icon {
+body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-titled] > .thematiq-app-pins__icon {
 	flex: none;
 	width: 40px;
 }

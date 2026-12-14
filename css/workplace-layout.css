@@ -209,7 +209,10 @@ body:not(#body-login) {
  * decision in COORDINATOR-QUEUE 4 Dec). The panel titles keep main text: they
  * sit on the white cards. */
 :where(body:not(#body-login)) #content.app-dashboard #app-dashboard > h2 {
-	color: var(--color-background-plain-text, var(--color-main-text)) !important;
+	color: var(
+		--color-background-plain-text,
+		var(--color-main-text)
+	) !important;
 }
 
 /* The content panel's ground, one rule for every app (REVIEW-THEMATIQ 15,
@@ -244,35 +247,23 @@ body:not(#body-login) {
 	border-inline-start: 1px solid var(--color-border);
 }
 
-:where(body:not(#body-login))
-	:is(#content, #content-vue)
-	#app-sidebar-vue
-	.app-sidebar-header__desc {
+:where(body:not(#body-login)) :is(#content, #content-vue) #app-sidebar-vue .app-sidebar-header__desc {
 	padding: 12px 76px 8px 16px !important;
 }
 
-:where(body:not(#body-login))
-	:is(#content, #content-vue)
-	#app-sidebar-vue
-	.app-sidebar-header__subname {
+:where(body:not(#body-login)) :is(#content, #content-vue) #app-sidebar-vue .app-sidebar-header__subname {
 	margin-top: 2px;
 	font-size: 13px;
 	line-height: normal;
 	color: var(--color-text-maxcontrast);
 }
 
-:where(body:not(#body-login))
-	:is(#content, #content-vue)
-	#app-sidebar-vue
-	.app-sidebar__close {
+:where(body:not(#body-login)) :is(#content, #content-vue) #app-sidebar-vue .app-sidebar__close {
 	border-radius: var(--border-radius-element, 8px);
 	color: var(--color-main-text);
 }
 
-:where(body:not(#body-login))
-	:is(#content, #content-vue)
-	#app-sidebar-vue
-	.app-sidebar__tab {
+:where(body:not(#body-login)) :is(#content, #content-vue) #app-sidebar-vue .app-sidebar__tab {
 	padding: 12px 16px !important;
 }
 
