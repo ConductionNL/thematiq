@@ -162,7 +162,28 @@ class ThemeInjectionListener implements IEventListener {
 
 		$this->injectNotFoundCopy(response: $response);
 		$this->injectGuestFooter(response: $response);
+		$this->injectFilesDetails(response: $response);
 	}//end injectTemplate()
+
+	/**
+	 * The set's components in the details sidebar of Nextcloud Files, on a themed Files page.
+	 * A set without a `files_details` block loads nothing.
+	 *
+	 * @param TemplateResponse $response The response being rendered.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/files-details-slot/specs/files-details-slot/spec.md
+	 */
+	private function injectFilesDetails(TemplateResponse $response): void {
+		if ($response->getApp() !== 'files') {
+			return;
+		}
+
+		if ($this->styles->cssInjectionService->isContextThemed(context: $this->resolveContext(response: $response)) === true) {
+			$this->pageCopy->filesDetails?->inject();
+		}
+	}//end injectFilesDetails()
 
 	/**
 	 * The footer line of a guest page (an error page, a public share, the
