@@ -1,0 +1,82 @@
+<?php
+
+/**
+ * Guards css/rich-text-contrast.css, the Talk chat bubble text contract.
+ *
+ * @category Test
+ * @package  Thematiq
+ * @author   Conduction B.V. <info@conduction.nl>
+ * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * @link     https://github.com/ConductionNL/thematiq
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Thematiq\Tests\Unit;
+
+use OCA\Thematiq\Service\TokenSetLayers;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Talk paints chat text with --color-text-light, which our token sets use for
+ * white-on-dark. The layer must paint bubble text with a colour meant for the
+ * light bubble, reach lists, quotes and links through the rich-text wrapper,
+ * and stay scoped so avatars and status bubbles keep --color-text-light.
+ *
+ * @category Test
+ * @package  Thematiq
+ * @author   Conduction B.V. <info@conduction.nl>
+ * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * @link     https://github.com/ConductionNL/thematiq
+ */
+class RichTextContrastCssTest extends TestCase {
+
+	/**
+	 * Read the stylesheet without its comments.
+	 *
+	 * @return string
+	 */
+	private function css(): string {
+		$raw = (string) file_get_contents(dirname(__DIR__, 2) . '/css/rich-text-contrast.css');
+		return (string) preg_replace('#/\*.*?\*/#s', '', $raw);
+	}
+
+	/**
+	 * The bubble text, its lists and quotes are painted with readable colours.
+	 *
+	 * @return void
+	 */
+	public function testBubbleTextListsAndQuotesGetAReadableColour(): void {
+		$css = $this->css();
+		$this->assertStringContainsString(needle: '.message-main__text .rich-text--wrapper li', haystack: $css);
+		$this->assertStringContainsString(needle: '.message-main__text .rich-text--wrapper blockquote', haystack: $css);
+		$this->assertStringContainsString(needle: 'color: var(--color-main-text)', haystack: $css);
+		$this->assertStringContainsString(needle: 'var(--color-primary-light-text', haystack: $css);
+		$this->assertStringNotContainsString(needle: '--color-text-light', haystack: $css);
+	}
+
+	/**
+	 * Every selector stays inside a chat message's text.
+	 *
+	 * @return void
+	 */
+	public function testEverySelectorIsScopedToTheMessageText(): void {
+		preg_match_all('/([^{}]+)\{/', $this->css(), $blocks);
+		foreach ($blocks[1] as $block) {
+			foreach (explode(',', $block) as $selector) {
+				$this->assertStringContainsString(needle: '.message-main__text', haystack: trim($selector));
+			}
+		}
+	}
+
+	/**
+	 * The file ships as a contrast layer.
+	 *
+	 * @return void
+	 */
+	public function testTheLayerIsRegistered(): void {
+		$source = (string) file_get_contents(dirname(__DIR__, 2) . '/lib/Service/TokenSetLayers.php');
+		$this->assertStringContainsString(needle: "'file' => 'rich-text-contrast'", haystack: $source);
+		$this->assertTrue(condition: class_exists(TokenSetLayers::class));
+	}
+}
