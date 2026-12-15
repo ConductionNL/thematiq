@@ -792,7 +792,7 @@ class LayoutOptionsServiceTest extends TestCase {
 	 * with its own differences right after it; with the default layout
 	 * neither loads, and no shipped set names it yet.
 	 *
-	 * @spec openspec/changes/header-style-dark/specs/workplace-layout/spec.md#requirement-the-header-style-is-a-layout-option
+	 * @spec openspec/changes/header-style-dark/specs/workplace-layout/spec.md#requirement-the-workplace-header-styles-load-the-workplace-bar
 	 *
 	 * @return void
 	 */
