@@ -1179,13 +1179,18 @@
 	}
 }
 
-/* A row: a grid of icon and text, the time at the right. */
+/* A row: the subject (icon and text) first, the time at the right.
+   The notifications app writes the heading (time and dismiss) BEFORE the
+   subject, and the app icon inside the subject, so a fixed three-column grid
+   put the time in a 36px first track and squeezed the subject into a 34px
+   cell, one letter per line (design audit 15 Dec 2026, header/03). A
+   wrapping flex row with `order` follows the markup as it is. */
 :root body:not(#body-login) #notifications .notification {
 	position: relative;
-	display: grid;
-	grid-template-columns: 36px minmax(0, 1fr) auto;
+	display: flex;
+	flex-wrap: wrap;
 	column-gap: 12px;
-	align-items: start;
+	align-items: flex-start;
 	padding: 12px 16px 12px 18px;
 	border-radius: 0;
 	background: transparent;
@@ -1200,8 +1205,7 @@
 /* The hex app icon: 36 by 41, cobalt, the app's glyph as a white mask. */
 :root body:not(#body-login) #notifications .notification-icon,
 :root body:not(#body-login) #notifications .notification-heading .notification-icon {
-	grid-column: 1;
-	grid-row: 1 / span 2;
+	flex: 0 0 36px;
 	width: 36px;
 	height: 41px;
 	background-color: var(--c-blue-cobalt);
@@ -1219,7 +1223,13 @@
 /* One sentence per row: the subject; the message that repeats it goes, and
    the whole row is the link (the anchor's ::after covers it). */
 :root body:not(#body-login) #notifications .notification-subject {
-	grid-column: 2;
+	display: flex;
+	flex: 1 1 0;
+	order: 1;
+	align-items: flex-start;
+	gap: 12px;
+	min-width: 0;
+	overflow-wrap: anywhere;
 	color: var(--conduction-color-text-strong);
 	font-weight: 500;
 }
@@ -1236,8 +1246,8 @@
 
 /* The time: mono, muted, the muted text goes cobalt-700 on the hover row. */
 :root body:not(#body-login) #notifications .notification-heading {
-	grid-column: 3;
-	grid-row: 1;
+	flex: 0 0 auto;
+	order: 2;
 	color: var(--c-cobalt-400);
 	font-family: 'IBM Plex Mono', ui-monospace, monospace;
 	font-size: 12px;
@@ -1274,7 +1284,9 @@
 
 /* An inline action, when the app offers one: the 32px secondary button. */
 :root body:not(#body-login) #notifications .notification-actions {
-	grid-column: 2 / -1;
+	flex-basis: 100%;
+	order: 3;
+	padding-inline-start: 48px;
 }
 
 :root body:not(#body-login) #notifications .notification-actions .button-vue {
@@ -1350,7 +1362,7 @@
 	}
 
 	:root body:not(#body-login) #notifications .notification-heading {
-		grid-column: 2;
-		grid-row: 2;
+		flex-basis: 100%;
+		padding-inline-start: 48px;
 	}
 }

@@ -609,7 +609,23 @@ a {
 	transition: color var(--animation-quick) var(--nldesign-animation-easing, ease) !important;
 }
 
-a:not(:where(.button-vue)):not(:where(.button)):not(:where([role='button'])):not(
+/* Only a link in running text is underlined (WCAG 1.4.1: there it must not
+ * rely on colour alone). A block link (a file row, a people card, a search
+ * result, a recommendation, a dashboard widget item) is a target, not prose:
+ * underlining it, with `!important`, struck through every line of the card
+ * and beat the app's own `text-decoration: none` (design audit 15 Dec 2026,
+ * conduction/platform.md cause 3). Running text is a paragraph, a description
+ * or caption, a quote, and the rich-text containers (Text, markdown). */
+:where(
+		p,
+		dd,
+		blockquote,
+		figcaption,
+		.ProseMirror,
+		.rich-text--wrapper,
+		.rendered-markdown
+	)
+	a:not(:where(.button-vue)):not(:where(.button)):not(:where([role='button'])):not(
 		:where(.cn-banner-widget__action)
 	):not(:where(.cn-link-button-widget__button)):not(
 		:where(.cn-week-strip__item)
@@ -803,6 +819,15 @@ body textarea:focus {
 	}
 }
 
+/* The Text editor's writing surface is a contenteditable that fills the
+ * page: the 2px ring above drew an orange frame around the whole document
+ * while typing (design audit 15 Dec 2026, office/02). The caret is its focus
+ * indicator, as in stock Nextcloud Text; its toolbar buttons keep the ring. */
+body .ProseMirror[contenteditable='true']:focus-visible,
+body .ProseMirror[contenteditable='true']:focus {
+	outline: none !important;
+}
+
 /* ============================================
    FORM ELEMENTS — Component Token Mapping
    ============================================ */
@@ -855,6 +880,29 @@ textarea:user-invalid,
 input[aria-invalid='true'],
 textarea[aria-invalid='true'] {
 	border-color: var(--nldesign-component-textbox-invalid-border-color) !important;
+}
+
+/* NcSelect's typing field (`.vs__search`) is an `input[type='search']` inside
+ * the select's own frame (`.vs__dropdown-toggle`): the text input rules above
+ * drew a second bordered box inside the select ("English (US) [   ] v",
+ * design audit 15 Dec 2026, settings/01 and files/02). The inner field draws
+ * nothing; the select's frame carries the one focus ring. */
+body .v-select input.vs__search.vs__search,
+body .v-select input.vs__search.vs__search:is(:hover, :focus, :active) {
+	border-color: transparent !important;
+	background-color: transparent !important;
+	box-shadow: none !important;
+	outline: none !important;
+}
+
+body .v-select .vs__dropdown-toggle:focus-within {
+	--nldesign-focus-ring-color: rgb(var(--nldesign-color-focus-rgb));
+
+	outline: 2px solid var(--nldesign-focus-ring-color) !important;
+	outline-offset: calc(
+		-1 * var(--nldesign-component-textbox-border-width, 1px)
+	) !important;
+	box-shadow: none !important;
 }
 
 input:disabled,
@@ -1027,8 +1075,11 @@ table {
 }
 
 /* Not in a nextcloud-vue board-look table, which draws its own header row:
-   near-white, 14px muted labels (DqCases). */
-th:not(.cn-look-board *) {
+   near-white, 14px muted labels (DqCases). Not in the Files list either: its
+   header cells are flex items with margins, so a per-cell fill showed as
+   separate blocks with white gaps (design audit 15 Dec 2026, files/01);
+   upstream keeps that header transparent. */
+th:not(.cn-look-board *):not(.files-list *) {
 	background-color: var(
 		--nldesign-component-table-header-background-color
 	) !important;
