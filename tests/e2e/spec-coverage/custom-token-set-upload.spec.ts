@@ -236,8 +236,8 @@ test.describe('custom-token-set-upload', () => {
 	// variant of the same dialog warning.
 
 	// Scenario: Compliant upload produces no warnings
-	// @e2e exclude openspec/specs/custom-token-sets/spec.md#compliant-upload-produces-no-warnings
-	// Computation branch — PHPUnit on ContrastService with known-ratio fixtures.
+	// Compliant upload produces no warnings: covered in
+	// custom-token-set-upload-outcomes.spec.ts (the row carries no warning badge).
 
 	// -----------------------------------------------------------------------
 	// Requirement: Custom Set Metadata and Theming Bridge
