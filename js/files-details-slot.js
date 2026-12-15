@@ -24,6 +24,8 @@
 	var NAME = '#app-sidebar-vue .app-sidebar-header__mainname'
 	var CHIP = 'thematiq-files-slot-chip'
 	var NOTE = 'thematiq-files-slot-note'
+	var FOOTER = 'thematiq-files-slot-footer'
+	var LIST = '#app-content-vue .files-list'
 	var TONES = ['neutral', 'primary', 'ok', 'warn']
 
 	var components = readComponents()
@@ -33,7 +35,12 @@
 	var chips = components.filter(function (component) {
 		return component.type === 'chip' && Array.isArray(component.extensions)
 	})
-	if (notes.length === 0 && chips.length === 0) {
+	var footer =
+		components.filter(function (component) {
+			return component.type === 'footer' && typeof component.text === 'string'
+		})[0] || null
+	var footerLine = null
+	if (notes.length === 0 && chips.length === 0 && footer === null) {
 		return
 	}
 
@@ -91,6 +98,29 @@
 	function draw() {
 		drawChip()
 		notes.forEach(drawNote)
+		drawFooter()
+	}
+
+	function drawFooter() {
+		if (footer === null) {
+			return
+		}
+		var list = document.querySelector(LIST)
+		var next = list !== null ? list.nextElementSibling : null
+		if (next !== null && next.classList.contains(FOOTER)) {
+			return
+		}
+		if (footerLine !== null) {
+			footerLine.remove()
+			footerLine = null
+		}
+		if (list === null) {
+			return
+		}
+		footerLine = document.createElement('p')
+		footerLine.className = FOOTER
+		footerLine.textContent = String(footer.text)
+		list.insertAdjacentElement('afterend', footerLine)
 	}
 
 	/**

@@ -3284,6 +3284,13 @@
 						"nl": "Versies blijven 30 dagen bewaard, benoemde versies voor altijd. Geef een versie een naam via de acties.",
 						"en": "Versions are kept for 30 days, named versions forever. Name a version through its actions."
 					}
+				},
+				{
+					"type": "footer",
+					"text": {
+						"nl": "Opgeslagen in de EU, versleuteld onderweg en in rust",
+						"en": "Stored in the EU, encrypted in transit and at rest"
+					}
 				}
 			]
 		},

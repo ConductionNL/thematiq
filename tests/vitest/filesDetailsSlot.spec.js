@@ -140,6 +140,39 @@ describe('the Files details slot', () => {
 })
 
 describe('the Office EU set lists its Files details components', () => {
+	it('draws the footer line once, right after the file list, as plain text', async () => {
+		document.body.innerHTML = '<div id="app-content-vue"><div class="files-list"></div></div>'
+		installState([{ type: 'footer', text: '<b>Opgeslagen in de EU</b>' }])
+		await loadScript()
+		await tick()
+
+		const lines = document.querySelectorAll('.thematiq-files-slot-footer')
+		expect(lines).toHaveLength(1)
+		expect(lines[0].previousElementSibling.classList.contains('files-list')).toBe(true)
+		expect(lines[0].querySelector('b')).toBeNull()
+		expect(lines[0].textContent).toBe('<b>Opgeslagen in de EU</b>')
+	})
+
+	it('puts the footer line back when Files redraws the list', async () => {
+		document.body.innerHTML = '<div id="app-content-vue"><div class="files-list"></div></div>'
+		installState([{ type: 'footer', text: 'Opgeslagen in de EU' }])
+		await loadScript()
+		document.querySelector('#app-content-vue').innerHTML = '<div class="files-list"></div>'
+		await tick()
+
+		const lines = document.querySelectorAll('.thematiq-files-slot-footer')
+		expect(lines).toHaveLength(1)
+		expect(lines[0].previousElementSibling.classList.contains('files-list')).toBe(true)
+	})
+
+	it('draws no footer line where there is no file list', async () => {
+		document.body.innerHTML = sidebar('Plan.docx')
+		installState([{ type: 'footer', text: 'Opgeslagen in de EU' }])
+		await loadScript()
+
+		expect(document.querySelector('.thematiq-files-slot-footer')).toBeNull()
+	})
+
 	const sets = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../token-sets.json'), 'utf8'))
 	const officeeu = sets.find((set) => set.id === 'officeeu')
 
@@ -154,6 +187,12 @@ describe('the Office EU set lists its Files details components', () => {
 		const chips = officeeu.files_details.components.filter((c) => c.type === 'chip')
 		expect(chips.map((c) => c.label)).toEqual(['EU Docs', 'EU Spreadsheet', 'EU Presentation'])
 		expect(chips[0].extensions).toContain('docx')
+	})
+
+	it('has the EU footer line under the file list, in Dutch and English', () => {
+		const footer = officeeu.files_details.components.find((c) => c.type === 'footer')
+		expect(footer.text.nl).toBe('Opgeslagen in de EU, versleuteld onderweg en in rust')
+		expect(footer.text.en).toBe('Stored in the EU, encrypted in transit and at rest')
 	})
 
 	it('is the only set that lists any, so the slot stays a no-op elsewhere', () => {
