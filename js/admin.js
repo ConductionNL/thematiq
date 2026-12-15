@@ -10,8 +10,12 @@
 	 * @return {string|undefined} The tag; undefined lets the browser decide.
 	 */
 	function userLocale() {
-		var root = document.documentElement
-		var tag = (root.getAttribute('data-locale') || root.lang || '')
+		// Nextcloud's own accessor for the locale it renders into <html>.
+		var locale =
+			window.OC && typeof window.OC.getLocale === 'function'
+				? window.OC.getLocale()
+				: ''
+		var tag = (locale || document.documentElement.lang || '')
 			.replace(/@.*/, '')
 			.replace(/_/g, '-')
 		try {
@@ -750,16 +754,22 @@
 				'header-workplace',
 				light
 					&& (layout.headerStyle === 'workplace'
-						|| layout.headerStyle === 'hairline'),
+						|| layout.headerStyle === 'hairline'
+						|| layout.headerStyle === 'dark'),
 			)
 			setConditionalLayer(
 				'header-hairline',
 				light && layout.headerStyle === 'hairline',
 			)
+			setConditionalLayer(
+				'header-dark',
+				light && layout.headerStyle === 'dark',
+			)
 			var workplaceHeader =
 				light
 				&& (layout.headerStyle === 'workplace'
-					|| layout.headerStyle === 'hairline')
+					|| layout.headerStyle === 'hairline'
+					|| layout.headerStyle === 'dark')
 			setConditionalLayer(
 				'header-bar-logo-wordmark',
 				workplaceHeader && layout.workplaceBarLogo === 'wordmark',

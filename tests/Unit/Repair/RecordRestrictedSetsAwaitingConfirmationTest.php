@@ -24,6 +24,7 @@ use OCA\Thematiq\Service\RuntimeFile\SetFileReader;
 use OCA\Thematiq\Service\ScheduledSwitchStore;
 use OCA\Thematiq\Service\ThemingAuditService;
 use OCA\Thematiq\Service\TokenSetAudits;
+use OCA\Thematiq\Service\TokenSetCatalogueLevel;
 use OCA\Thematiq\Service\TokenSetFiles;
 use OCA\Thematiq\Service\TokenSetFontAuditService;
 use OCA\Thematiq\Service\TokenSetLicenceService;
@@ -46,6 +47,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(RestrictedSetGate::class)]
 #[UsesClass(TokenSetService::class)]
 #[UsesClass(TokenSetAudits::class)]
+#[UsesClass(TokenSetCatalogueLevel::class)]
 #[UsesClass(TokenSetFiles::class)]
 #[UsesClass(TokenSetRuntime::class)]
 #[UsesClass(ActiveTokenSetService::class)]

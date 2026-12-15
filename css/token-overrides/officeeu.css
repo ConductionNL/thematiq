@@ -142,6 +142,47 @@ div.guest-box.login-box::after {
 	font-weight: 600;
 }
 
+/* The content bar (board officeeu/FilesList): the filters (Type, Gewijzigd,
+ * Mensen) and the view toggle are 36px outlined controls on the page ground,
+ * 8px corners, 13px in 500, not Nextcloud's borderless tertiary buttons. A
+ * filter with a choice made, and the toggle, take the blue tint as the
+ * board's pressed state. Nextcloud 34 draws no sort button in the bar: the
+ * sort stays on the list header, whose labels are styled above. */
+#content.app-files [data-test-id='files-list-filters'] .button-vue,
+#content.app-files .files-list__header-grid-button {
+	min-height: 36px;
+	height: 36px;
+	padding-inline: 12px 10px;
+	border: 1px solid var(--officeeu-color-field);
+	border-radius: 8px;
+	background-color: var(--color-main-background);
+	color: var(--officeeu-color-text);
+	font-size: 13px;
+	font-weight: 500;
+}
+
+#content.app-files .files-list__header-grid-button {
+	width: 40px;
+	padding: 0;
+}
+
+#content.app-files [data-test-id='files-list-filters'] .button-vue:hover,
+#content.app-files .files-list__header-grid-button:hover {
+	border-color: var(--officeeu-color-navy);
+	background-color: var(--color-main-background);
+}
+
+#content.app-files
+	[data-test-id='files-list-filters']
+	.button-vue[aria-pressed='true'],
+#content.app-files
+	[data-test-id='files-list-filters']
+	.button-vue[aria-expanded='true'] {
+	border-color: var(--officeeu-color-blue);
+	background-color: var(--officeeu-color-blue-tint);
+	color: var(--officeeu-color-blue-hover);
+}
+
 #content.app-files #app-content-vue > .empty-content,
 #content.app-files .files-list__empty .empty-content {
 	margin: 24px;
@@ -163,8 +204,12 @@ div.guest-box.login-box::after {
  * four corners from that one token; the logical longhands below take the
  * two start corners back to 0 and so follow the reading direction. The
  * `:root` prefix outranks the rail sheet whatever the load order. */
-:root #app-navigation .app-navigation-entry:not(.app-navigation-entry--legacy).active,
-:root #app-navigation-vue .app-navigation-entry:not(.app-navigation-entry--legacy).active,
+:root
+	#app-navigation
+	.app-navigation-entry:not(.app-navigation-entry--legacy).active,
+:root
+	#app-navigation-vue
+	.app-navigation-entry:not(.app-navigation-entry--legacy).active,
 :root #app-navigation .app-navigation-entry.active .app-navigation-entry-link,
 :root #app-navigation-vue .app-navigation-entry.active .app-navigation-entry-link {
 	border-start-start-radius: 0 !important;
@@ -196,7 +241,9 @@ div.guest-box.login-box::after {
 }
 
 #content.app-files .files-list--grid .files-list__row--active,
-#content.app-files .files-list--grid .files-list__row:has(.files-list__row-checkbox input:checked) {
+#content.app-files
+	.files-list--grid
+	.files-list__row:has(.files-list__row-checkbox input:checked) {
 	border-color: var(--officeeu-color-blue);
 	background-color: var(--officeeu-color-blue-tint) !important;
 	outline: 1px solid var(--officeeu-color-blue);
@@ -207,62 +254,193 @@ div.guest-box.login-box::after {
 	border-radius: 7px;
 }
 
-#content.app-files .files-list__row[data-cy-files-list-row-mime*='wordprocessingml'] .files-list__row-icon,
-#content.app-files .files-list__row[data-cy-files-list-row-mime*='opendocument.text'] .files-list__row-icon,
-#content.app-files .files-list__row[data-cy-files-list-row-name$='.docx' i] .files-list__row-icon,
-#content.app-files .files-list__row[data-cy-files-list-row-name$='.doc' i] .files-list__row-icon,
-#content.app-files .files-list__row[data-cy-files-list-row-name$='.odt' i] .files-list__row-icon,
-#content.app-files .files-list__row[data-cy-files-list-row-name$='.rtf' i] .files-list__row-icon {
+#content.app-files
+	.files-list__row[data-cy-files-list-row-mime*='wordprocessingml']
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-mime*='opendocument.text']
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.docx' i]
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.doc' i]
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.odt' i]
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.rtf' i]
+	.files-list__row-icon {
 	--officeeu-product: var(--officeeu-product-docs);
 	--officeeu-product-ground: var(--officeeu-product-docs-ground);
+	--officeeu-office: var(--officeeu-product-docs);
+	--officeeu-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5'/%3E%3C/svg%3E");
+	--officeeu-glyph-ink: var(--nldesign-color-primary-text);
+	--officeeu-preview-opacity: 0;
 }
 
-#content.app-files .files-list__row[data-cy-files-list-row-mime*='spreadsheetml'] .files-list__row-icon,
-#content.app-files .files-list__row[data-cy-files-list-row-mime*='opendocument.spreadsheet'] .files-list__row-icon,
-#content.app-files .files-list__row[data-cy-files-list-row-name$='.xlsx' i] .files-list__row-icon,
-#content.app-files .files-list__row[data-cy-files-list-row-name$='.xls' i] .files-list__row-icon,
-#content.app-files .files-list__row[data-cy-files-list-row-name$='.ods' i] .files-list__row-icon,
-#content.app-files .files-list__row[data-cy-files-list-row-name$='.csv' i] .files-list__row-icon {
+#content.app-files
+	.files-list__row[data-cy-files-list-row-mime*='spreadsheetml']
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-mime*='opendocument.spreadsheet']
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.xlsx' i]
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.xls' i]
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.ods' i]
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.csv' i]
+	.files-list__row-icon {
 	--officeeu-product: var(--officeeu-product-sheet);
 	--officeeu-product-ground: var(--officeeu-product-sheet-ground);
+	--officeeu-office: var(--officeeu-product-sheet);
+	--officeeu-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v14H4zM4 10h16M4 15h16M10 5v14'/%3E%3C/svg%3E");
+	--officeeu-glyph-ink: var(--nldesign-color-primary-text);
+	--officeeu-preview-opacity: 0;
 }
 
-#content.app-files .files-list__row[data-cy-files-list-row-mime*='presentationml'] .files-list__row-icon,
-#content.app-files .files-list__row[data-cy-files-list-row-mime*='opendocument.presentation'] .files-list__row-icon,
-#content.app-files .files-list__row[data-cy-files-list-row-name$='.pptx' i] .files-list__row-icon,
-#content.app-files .files-list__row[data-cy-files-list-row-name$='.ppt' i] .files-list__row-icon,
-#content.app-files .files-list__row[data-cy-files-list-row-name$='.odp' i] .files-list__row-icon {
+#content.app-files
+	.files-list__row[data-cy-files-list-row-mime*='presentationml']
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-mime*='opendocument.presentation']
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.pptx' i]
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.ppt' i]
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.odp' i]
+	.files-list__row-icon {
 	--officeeu-product: var(--officeeu-product-slides);
 	--officeeu-product-ground: var(--officeeu-product-slides-ground);
+	--officeeu-office: var(--officeeu-product-slides);
+	--officeeu-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4h18v12H3zM12 16v4M8 20h8M8 12l3-3 2 2 3-4'/%3E%3C/svg%3E");
+	--officeeu-glyph-ink: var(--nldesign-color-primary-text);
+	--officeeu-preview-opacity: 0;
 }
 
-#content.app-files .files-list__row[data-cy-files-list-row-mime^='image/'] .files-list__row-icon,
-#content.app-files .files-list__row[data-cy-files-list-row-name$='.png' i] .files-list__row-icon,
-#content.app-files .files-list__row[data-cy-files-list-row-name$='.jpg' i] .files-list__row-icon,
-#content.app-files .files-list__row[data-cy-files-list-row-name$='.jpeg' i] .files-list__row-icon,
-#content.app-files .files-list__row[data-cy-files-list-row-name$='.gif' i] .files-list__row-icon,
-#content.app-files .files-list__row[data-cy-files-list-row-name$='.webp' i] .files-list__row-icon,
-#content.app-files .files-list__row[data-cy-files-list-row-name$='.svg' i] .files-list__row-icon {
+#content.app-files
+	.files-list__row[data-cy-files-list-row-mime='application/pdf']
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.pdf' i]
+	.files-list__row-icon {
+	--officeeu-product: var(--officeeu-color-muted);
+	--officeeu-product-ground: var(--officeeu-color-soft);
+	--officeeu-office: var(--officeeu-color-muted);
+	--officeeu-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 15h8M8 11h2'/%3E%3C/svg%3E");
+	--officeeu-glyph-ink: var(--nldesign-color-primary-text);
+	--officeeu-preview-opacity: 0;
+}
+
+#content.app-files
+	.files-list__row[data-cy-files-list-row-mime^='text/plain']
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-mime='text/markdown']
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.md' i]
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.txt' i]
+	.files-list__row-icon {
+	--officeeu-product: var(--officeeu-color-muted);
+	--officeeu-product-ground: var(--officeeu-color-soft);
+	--officeeu-office: var(--officeeu-color-muted);
+	--officeeu-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h16M4 12h16M4 18h10'/%3E%3C/svg%3E");
+	--officeeu-glyph-ink: var(--nldesign-color-primary-text);
+	--officeeu-preview-opacity: 0;
+}
+
+#content.app-files
+	.files-list__row[data-cy-files-list-row-mime^='image/']
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.png' i]
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.jpg' i]
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.jpeg' i]
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.gif' i]
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.webp' i]
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.svg' i]
+	.files-list__row-icon {
 	--officeeu-product: var(--officeeu-product-image);
 	--officeeu-product-ground: var(--officeeu-product-image-ground);
 }
 
 #content.app-files .files-list__row .files-list__row-icon {
+	position: relative;
 	border-radius: 7px;
-	background-color: var(--officeeu-product-ground, transparent);
+	background-color: var(
+		--officeeu-office,
+		var(--officeeu-product-ground, transparent)
+	);
 	color: var(--officeeu-product, inherit);
 }
 
-/* Nextcloud 34 loads a preview for docx, xlsx, pptx and pdf rows: a white
- * page inside the icon box. The square keeps the product ground behind it, and
- * the preview takes its colour, so the row reads as the board's product square
- * and not as a plain white thumbnail. */
-#content.app-files .files-list__row .files-list__row-icon:has(img) {
-	overflow: hidden;
+/* Nextcloud 34 loads a preview for docx, xlsx, pptx, pdf and md rows: a
+ * plain white page in the icon box, and its rows carry no MIME attribute, so
+ * the kind is read from the file name above. For those kinds the preview
+ * goes and the icon draws the board's product square (officeeu/FilesGrid
+ * KIND): the product colour with its white glyph. Image rows keep their
+ * preview on the pale ground. The kind rules above set the variables; a row
+ * of any other kind leaves them unset and draws as before. */
+#content.app-files .files-list__row .files-list__row-icon > * {
+	opacity: var(--officeeu-preview-opacity, 1);
 }
 
-#content.app-files .files-list__row .files-list__row-icon:has(img) img {
-	mix-blend-mode: multiply;
+#content.app-files .files-list__row .files-list__row-icon::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	background-color: var(--officeeu-glyph-ink, transparent);
+	-webkit-mask: var(--officeeu-glyph, none) center / 16px 16px no-repeat;
+	mask: var(--officeeu-glyph, none) center / 16px 16px no-repeat;
+}
+
+/* The grid tile (board officeeu/FilesGrid): the pale product ground with a
+ * 6px bar in the product colour and the 28px product square at its top left. */
+#content.app-files .files-list--grid .files-list__row .files-list__row-icon {
+	background-color: var(--officeeu-product-ground, transparent);
+	box-shadow: inset 0 6px 0 var(--officeeu-office, transparent);
+}
+
+#content.app-files .files-list--grid .files-list__row .files-list__row-icon::before {
+	content: '';
+	position: absolute;
+	inset: 18px auto auto 12px;
+	inline-size: 28px;
+	block-size: 28px;
+	border-radius: 7px;
+	pointer-events: none;
+	background-color: var(--officeeu-office, transparent);
+}
+
+#content.app-files .files-list--grid .files-list__row .files-list__row-icon::after {
+	inset: 18px auto auto 12px;
+	inline-size: 28px;
+	block-size: 28px;
 }
 
 /* Sign-in fields: one even border, and a focus ring that follows the field.
@@ -304,6 +482,24 @@ body#body-login .input-field__input:focus-visible {
 	box-shadow: inset 0 -2px 0 var(--officeeu-color-navy);
 }
 
+/* The navigation the board draws (officeeu/FilesList, Sidebar): Alle
+ * bestanden, Recent, Favorieten and the shared views. Nextcloud's Tags view
+ * (Markering) and folder tree (Mapboom) are not on the board, so the set
+ * leaves them out. Each entry carries its view id in
+ * data-cy-files-navigation-item; a view the set does not name stays. */
+#content.app-files [data-cy-files-navigation-item='tags'],
+#content.app-files [data-cy-files-navigation-item='folders'] {
+	display: none;
+}
+
+/* The Files list the board draws (officeeu/FilesList) has no recommendations
+ * strip above the rows. The recommendations app registers it as a Files list
+ * header with id 'recommendations', which Nextcloud renders in
+ * .files-list__header-recommendations; no other list header is touched. */
+#content.app-files .files-list__header-recommendations {
+	display: none;
+}
+
 /* Quota card on the navigation's foot. */
 #content.app-files .app-navigation .app-navigation-entry__settings-quota,
 #content.app-files .app-navigation-entry--quota {
@@ -328,4 +524,87 @@ body#body-login .input-field__input:focus-visible {
 
 #viewer .modal-wrapper .modal-container {
 	border-radius: 16px;
+}
+
+/* THE FILES DETAILS SLOT (boards officeeu/FilesSharing and FilesDetails).
+ * The set's `files_details` components (the data residency note under
+ * Sharing, the product chip next to the file name) are drawn by the generic
+ * slot (css/files-details-slot.css); the boards put the note on the soft
+ * grey with the teal shield before it, in ink and text, the link in the deep
+ * blue without underline, and the chip on the blue tint in the deep blue. */
+.thematiq-files-slot-note {
+	position: relative;
+	padding-inline-start: 52px;
+	background: var(--officeeu-color-soft);
+	color: var(--officeeu-color-text);
+}
+
+.thematiq-files-slot-note::before {
+	content: '';
+	position: absolute;
+	inset-block-start: 14px;
+	inset-inline-start: 16px;
+	width: 24px;
+	height: 24px;
+	background-color: var(--officeeu-color-teal-text);
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12,1L3,5V11C3,16.55 6.84,21.74 12,23C17.16,21.74 21,16.55 21,11V5L12,1M10,17L6,13L7.41,11.59L10,14.17L16.59,7.58L18,9L10,17Z'/%3E%3C/svg%3E")
+		center / contain no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12,1L3,5V11C3,16.55 6.84,21.74 12,23C17.16,21.74 21,16.55 21,11V5L12,1M10,17L6,13L7.41,11.59L10,14.17L16.59,7.58L18,9L10,17Z'/%3E%3C/svg%3E")
+		center / contain no-repeat;
+}
+
+.thematiq-files-slot-note__title {
+	color: var(--officeeu-color-ink);
+}
+
+.thematiq-files-slot-note__link {
+	color: var(--officeeu-color-blue-deep);
+	text-decoration: none;
+}
+
+.thematiq-files-slot-chip--primary {
+	background: var(--officeeu-color-blue-tint);
+	color: var(--officeeu-color-blue-deep);
+}
+
+/* THE VERSIONS TAB (board officeeu/FilesDetails, Versies). The current
+ * version wears the yellow EU label, as the board's 'Huidig' tag does; an
+ * automatic version reads in the regular weight, a named one stays bold
+ * (Nextcloud's own label weight). The set's versions note is the board's
+ * plain line under the list, not a card: small, muted, without the shield,
+ * its title kept for screen readers only. */
+#tab-files_versions .version:first-of-type .version__info__label {
+	min-width: 0;
+	padding: 2px 7px;
+	border-radius: 5px;
+	background-color: var(--officeeu-color-yellow);
+	color: var(--officeeu-color-navy);
+	font-size: 11px;
+	font-weight: 700;
+	line-height: 16px;
+}
+
+#tab-files_versions .version__info__author_name {
+	font-weight: 400;
+}
+
+#tab-files_versions .thematiq-files-slot-note {
+	margin: 8px 4px 0;
+	padding: 0;
+	background: none;
+	color: var(--officeeu-color-muted);
+	font-size: 12px;
+}
+
+#tab-files_versions .thematiq-files-slot-note::before {
+	content: none;
+}
+
+#tab-files_versions .thematiq-files-slot-note__title {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
 }

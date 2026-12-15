@@ -80,6 +80,10 @@
 	/* Launchpad's loading page squares its waiting cards too, as the loaded
 	   widget cards in section 9 (launchpad first-paint-ground-and-corners). */
 	--lp-first-paint-card-radius: 0px;
+	/* ...and keeps them in section 9's start page column: 1280px wide, 10px
+	   between cards (launchpad first-paint-page-column). */
+	--lp-first-paint-column-width: 1280px;
+	--lp-first-paint-item-margin: 10px;
 	/* The Utrecht bridge (css/systems/nldesign/utrecht-bridge.css) reads the
 	   component radii before --nldesign-border-radius, and the generated set
 	   carries the community's md 4px for them, so a button, a text field, a
@@ -247,7 +251,9 @@
 		padding-top: 0 !important;
 	}
 
-	:root body#body-login[data-thematiq-login-aside] #header.header-guest[data-thematiq-login-brand] {
+	:root
+		body#body-login[data-thematiq-login-aside]
+		#header.header-guest[data-thematiq-login-brand] {
 		display: grid !important;
 		grid-template-columns: 1fr var(--nldesign-size-lint) 1fr;
 		grid-template-rows: 50px 1fr;
@@ -258,17 +264,27 @@
 		margin-bottom: 60px !important;
 	}
 
-	:root body#body-login #header.header-guest[data-thematiq-login-brand] .logo:not([hidden]) {
+	:root
+		body#body-login
+		#header.header-guest[data-thematiq-login-brand]
+		.logo:not([hidden]) {
 		grid-area: image;
 		margin: 0 !important;
 	}
 
-	:root body#body-login #header.header-guest[data-thematiq-login-brand] .thematiq-login-brand {
+	:root
+		body#body-login
+		#header.header-guest[data-thematiq-login-brand]
+		.thematiq-login-brand {
 		grid-area: caption;
 	}
 
 	/* The caption in lintblauw over the shared `#header *` header text. */
-	:root body#body-login #header.header-guest[data-thematiq-login-brand] .thematiq-login-brand > * {
+	:root
+		body#body-login
+		#header.header-guest[data-thematiq-login-brand]
+		.thematiq-login-brand
+		> * {
 		color: var(--thematiq-login-brand-color) !important;
 	}
 
@@ -287,7 +303,10 @@
 		height: 570px;
 	}
 
-	:root body#body-login .thematiq-login-aside :is(.thematiq-login-aside__figure, .thematiq-login-aside__feature) {
+	:root
+		body#body-login
+		.thematiq-login-aside
+		:is(.thematiq-login-aside__figure, .thematiq-login-aside__feature) {
 		text-align: start;
 	}
 
@@ -324,7 +343,9 @@
 		font-weight: 400;
 	}
 
-	:root body#body-login[data-thematiq-login-aside] .thematiq-login-intro__subtitle {
+	:root
+		body#body-login[data-thematiq-login-aside]
+		.thematiq-login-intro__subtitle {
 		font-size: 20px !important;
 		font-weight: 400 !important;
 	}
@@ -416,7 +437,11 @@ html {
 	padding-block-end: 2px !important;
 	border-bottom: 0 !important;
 	background:
-		linear-gradient(var(--rijkshuisstijl-color-lintblauw-300), var(--rijkshuisstijl-color-lintblauw-300)) bottom / 100% 2px no-repeat,
+		linear-gradient(
+				var(--rijkshuisstijl-color-lintblauw-300),
+				var(--rijkshuisstijl-color-lintblauw-300)
+			)
+			bottom / 100% 2px no-repeat,
 		var(--color-main-background) !important;
 }
 
@@ -462,11 +487,17 @@ html {
 }
 
 :root body:not(#body-login) #header .app-menu__waffle.button-vue:hover,
-:root body:not(#body-login) #header .app-menu__waffle.button-vue[aria-expanded='true'] {
+:root
+	body:not(#body-login)
+	#header
+	.app-menu__waffle.button-vue[aria-expanded='true'] {
 	background-color: var(--rijkshuisstijl-color-cool-grey-200) !important;
 }
 
-:root body:not(#body-login) #header .app-menu__waffle.button-vue[aria-expanded='true'] {
+:root
+	body:not(#body-login)
+	#header
+	.app-menu__waffle.button-vue[aria-expanded='true'] {
 	box-shadow: inset 0 0 0 2px var(--nldesign-color-primary);
 }
 
@@ -493,11 +524,18 @@ html {
 	white-space: nowrap;
 }
 
-:root body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-pin] > .thematiq-app-pins__icon {
+:root
+	body:not(#body-login)
+	#header
+	.thematiq-app-pins__pin[data-thematiq-pin]
+	> .thematiq-app-pins__icon {
 	display: none;
 }
 
-:root body:not(#body-login) #header .thematiq-app-pins__pin:not([data-thematiq-titled])::after {
+:root
+	body:not(#body-login)
+	#header
+	.thematiq-app-pins__pin:not([data-thematiq-titled])::after {
 	content: attr(data-thematiq-name);
 }
 
@@ -509,7 +547,11 @@ html {
 }
 
 :root body:not(#x):not(#y) #header .thematiq-app-pins__pin[data-thematiq-pin],
-:root body:not(#x):not(#y) #header .thematiq-app-pins__pin[data-thematiq-pin] > .thematiq-app-pins__name {
+:root
+	body:not(#x):not(#y)
+	#header
+	.thematiq-app-pins__pin[data-thematiq-pin]
+	> .thematiq-app-pins__name {
 	color: var(--nldesign-color-primary) !important;
 }
 
@@ -524,7 +566,10 @@ html {
 	box-shadow: inset 0 -4px 0 var(--nldesign-color-primary);
 }
 
-:root body:not(#body-login) #header :is(.unified-search-input__button, .unified-search-input__field) {
+:root
+	body:not(#body-login)
+	#header
+	:is(.unified-search-input__button, .unified-search-input__field) {
 	box-sizing: border-box;
 	height: 44px !important;
 	min-height: 44px !important;
@@ -560,12 +605,25 @@ html {
 	margin-inline-end: 4px;
 }
 
-:root body:not(#x):not(#y) #header .thematiq-quick-add--labelled .thematiq-quick-add__button,
-:root body:not(#x):not(#y) #header .thematiq-quick-add--labelled .thematiq-quick-add__button :is(.button-vue__text, span) {
+:root
+	body:not(#x):not(#y)
+	#header
+	.thematiq-quick-add--labelled
+	.thematiq-quick-add__button,
+:root
+	body:not(#x):not(#y)
+	#header
+	.thematiq-quick-add--labelled
+	.thematiq-quick-add__button
+	:is(.button-vue__text, span) {
 	color: var(--nldesign-color-primary-text) !important;
 }
 
-:root body:not(#body-login) #header .thematiq-quick-add--labelled .thematiq-quick-add__button {
+:root
+	body:not(#body-login)
+	#header
+	.thematiq-quick-add--labelled
+	.thematiq-quick-add__button {
 	--nldesign-color-on-surface: var(--nldesign-color-primary-text);
 
 	gap: 8px;
@@ -583,8 +641,16 @@ html {
 	white-space: nowrap;
 }
 
-:root body:not(#body-login) #header .thematiq-quick-add--labelled .thematiq-quick-add__button:hover,
-:root body:not(#body-login) #header .thematiq-quick-add--labelled .thematiq-quick-add__button[aria-expanded='true'] {
+:root
+	body:not(#body-login)
+	#header
+	.thematiq-quick-add--labelled
+	.thematiq-quick-add__button:hover,
+:root
+	body:not(#body-login)
+	#header
+	.thematiq-quick-add--labelled
+	.thematiq-quick-add__button[aria-expanded='true'] {
 	background: var(--nldesign-color-primary-hover);
 }
 
@@ -595,7 +661,10 @@ html {
    the person as a 36px lintblauw disc with white initials and a 13px role
    in the body text grey. */
 /* Only while the brand block draws no emblem: the set ships one since #2857. */
-:root body:not(#body-login) #header a.thematiq-brand:not(:has(.thematiq-brand__emblem))::before {
+:root
+	body:not(#body-login)
+	#header
+	a.thematiq-brand:not(:has(.thematiq-brand__emblem))::before {
 	content: '';
 	flex: none;
 	width: 40px;
@@ -630,7 +699,11 @@ html {
 	flex: 0 1 247px;
 }
 
-:root body:not(#body-login) #header #notifications .header-menu__trigger:has(.notification__dot)::after {
+:root
+	body:not(#body-login)
+	#header
+	#notifications
+	.header-menu__trigger:has(.notification__dot)::after {
 	top: 2px;
 	right: 2px;
 	width: 24px;
@@ -641,7 +714,11 @@ html {
 	background-color: var(--thematiq-bell-unread);
 }
 
-:root body:not(#body-login) #header #notifications .header-menu__trigger[data-thematiq-bell-count]:has(.notification__dot)::after {
+:root
+	body:not(#body-login)
+	#header
+	#notifications
+	.header-menu__trigger[data-thematiq-bell-count]:has(.notification__dot)::after {
 	content: attr(data-thematiq-bell-count);
 	display: flex;
 	align-items: center;
@@ -664,13 +741,20 @@ html {
    outline icon in lintblauw; from 1280px the search field takes the board's
    247px where the room allows and gives way to the pins (the board's
    flex: 1 1 300px, at least 170px) where it does not. */
-:root body:not(#x):not(#y) #header :is(#notifications, #contactsmenu) .header-menu__trigger {
+:root
+	body:not(#x):not(#y)
+	#header
+	:is(#notifications, #contactsmenu)
+	.header-menu__trigger {
 	height: 48px !important;
 	min-height: 48px !important;
 	color: var(--nldesign-color-primary) !important;
 }
 
-:root body:not(#x):not(#y) #header :is(.notifications-button__icon, .contactsmenu__trigger-icon) {
+:root
+	body:not(#x):not(#y)
+	#header
+	:is(.notifications-button__icon, .contactsmenu__trigger-icon) {
 	width: 24px !important;
 	height: 24px !important;
 	/* The icon is a mask painted in currentColor; the trigger's colour does
@@ -703,19 +787,31 @@ html {
 	padding: 20px 22px 18px;
 	border: 1px solid var(--rijkshuisstijl-color-cool-grey-300);
 	border-radius: 0;
-	box-shadow: 0 12px 32px color-mix(in srgb, var(--rijkshuisstijl-color-cool-grey-900) 18%, transparent);
+	box-shadow: 0 12px 32px
+		color-mix(
+			in srgb,
+			var(--rijkshuisstijl-color-cool-grey-900) 18%,
+			transparent
+		);
 }
 
 :root body:not(#body-login) .app-menu__popover-base .v-popper__inner {
 	border-radius: 0 !important;
 }
 
-:root body:not(#x):not(#y) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] {
+:root
+	body:not(#x):not(#y)
+	.app-menu__popover-base
+	.app-menu__grid[data-thematiq-app-menu] {
 	grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
 	gap: 10px;
 }
 
-:root body:not(#x):not(#y) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item {
+:root
+	body:not(#x):not(#y)
+	.app-menu__popover-base
+	.app-menu__grid[data-thematiq-app-menu]
+	> a.app-item {
 	display: flex !important;
 	flex-direction: column;
 	align-items: center;
@@ -729,15 +825,28 @@ html {
 	text-align: center;
 }
 
-:root body:not(#x):not(#y) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item[data-thematiq-folded] {
+:root
+	body:not(#x):not(#y)
+	.app-menu__popover-base
+	.app-menu__grid[data-thematiq-app-menu]
+	> a.app-item[data-thematiq-folded] {
 	display: none !important;
 }
 
-:root body:not(#x):not(#y) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item:hover {
+:root
+	body:not(#x):not(#y)
+	.app-menu__popover-base
+	.app-menu__grid[data-thematiq-app-menu]
+	> a.app-item:hover {
 	background: var(--nldesign-color-primary-light);
 }
 
-:root body:not(#x):not(#y) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item .app-item__circle {
+:root
+	body:not(#x):not(#y)
+	.app-menu__popover-base
+	.app-menu__grid[data-thematiq-app-menu]
+	> a.app-item
+	.app-item__circle {
 	display: flex;
 	flex: none;
 	align-items: center;
@@ -750,14 +859,33 @@ html {
 	color: var(--nldesign-color-primary);
 }
 
-:root body:not(#x):not(#y) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] .app-item__circle::before,
-:root body:not(#x):not(#y) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] .app-item__circle svg {
+:root
+	body:not(#x):not(#y)
+	.app-menu__popover-base
+	.app-menu__grid[data-thematiq-app-menu]
+	.app-item__circle::before,
+:root
+	body:not(#x):not(#y)
+	.app-menu__popover-base
+	.app-menu__grid[data-thematiq-app-menu]
+	.app-item__circle
+	svg {
 	width: 28px;
 	height: 28px;
 }
 
-:root body:not(#x):not(#y) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item > :is(.app-item__label, .thematiq-app-menu__description),
-:root body:not(#x):not(#y) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item:has(.thematiq-app-menu__description) > .app-item__label {
+:root
+	body:not(#x):not(#y)
+	.app-menu__popover-base
+	.app-menu__grid[data-thematiq-app-menu]
+	> a.app-item
+	> :is(.app-item__label, .thematiq-app-menu__description),
+:root
+	body:not(#x):not(#y)
+	.app-menu__popover-base
+	.app-menu__grid[data-thematiq-app-menu]
+	> a.app-item:has(.thematiq-app-menu__description)
+	> .app-item__label {
 	align-self: center;
 	max-width: 100%;
 	overflow: visible;
@@ -766,23 +894,42 @@ html {
 	white-space: normal;
 }
 
-:root body:not(#x):not(#y) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item .app-item__label {
+:root
+	body:not(#x):not(#y)
+	.app-menu__popover-base
+	.app-menu__grid[data-thematiq-app-menu]
+	> a.app-item
+	.app-item__label {
 	color: var(--color-main-text);
 	font-size: 16px;
 	font-weight: 600;
 }
 
-:root body:not(#x):not(#y) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item .thematiq-app-menu__description {
+:root
+	body:not(#x):not(#y)
+	.app-menu__popover-base
+	.app-menu__grid[data-thematiq-app-menu]
+	> a.app-item
+	.thematiq-app-menu__description {
 	color: var(--rijkshuisstijl-color-cool-grey-700);
 	font-size: 14px;
 }
 
-:root body:not(#x):not(#y) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item.app-item--active {
+:root
+	body:not(#x):not(#y)
+	.app-menu__popover-base
+	.app-menu__grid[data-thematiq-app-menu]
+	> a.app-item.app-item--active {
 	border-color: var(--nldesign-color-primary);
 	background: var(--nldesign-color-primary-light);
 }
 
-:root body:not(#x):not(#y) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item--active .app-item__circle {
+:root
+	body:not(#x):not(#y)
+	.app-menu__popover-base
+	.app-menu__grid[data-thematiq-app-menu]
+	> a.app-item--active
+	.app-item__circle {
 	background: transparent;
 	color: var(--nldesign-color-primary);
 }
@@ -796,7 +943,11 @@ html {
 	margin-block-end: 8px;
 }
 
-:root body:not(#x):not(#y) .app-menu__popover-base .thematiq-app-menu__title-row h2.thematiq-app-menu__apps-title {
+:root
+	body:not(#x):not(#y)
+	.app-menu__popover-base
+	.thematiq-app-menu__title-row
+	h2.thematiq-app-menu__apps-title {
 	margin: 0 !important;
 	color: var(--nldesign-color-primary) !important;
 	font-size: 24px !important;
@@ -804,7 +955,14 @@ html {
 	line-height: 1.25 !important;
 }
 
-:root body:not(#body-login) .app-menu__popover-base :is(.thematiq-app-menu__title-hint, .thematiq-app-menu__note, .thematiq-app-menu__count) {
+:root
+	body:not(#body-login)
+	.app-menu__popover-base
+	:is(
+		.thematiq-app-menu__title-hint,
+		.thematiq-app-menu__note,
+		.thematiq-app-menu__count
+	) {
 	color: var(--rijkshuisstijl-color-cool-grey-700);
 	font-size: 14px;
 	line-height: normal;
@@ -815,7 +973,11 @@ html {
 	margin-block: 8px 0;
 }
 
-:root body:not(#x):not(#y) .app-menu__popover-base .thematiq-app-menu__heading :is(h2, h3).thematiq-app-menu__title {
+:root
+	body:not(#x):not(#y)
+	.app-menu__popover-base
+	.thematiq-app-menu__heading
+	:is(h2, h3).thematiq-app-menu__title {
 	display: flex;
 	flex: 1;
 	align-items: center;
@@ -829,7 +991,11 @@ html {
 	white-space: nowrap;
 }
 
-:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__heading :is(h2, h3).thematiq-app-menu__title::after {
+:root
+	body:not(#body-login)
+	.app-menu__popover-base
+	.thematiq-app-menu__heading
+	:is(h2, h3).thematiq-app-menu__title::after {
 	content: '';
 	flex: 1;
 	height: 1px;
@@ -861,11 +1027,18 @@ html {
 	text-underline-offset: 2px;
 }
 
-:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__settings > svg {
+:root
+	body:not(#body-login)
+	.app-menu__popover-base
+	.thematiq-app-menu__settings
+	> svg {
 	display: none;
 }
 
-:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__settings::after {
+:root
+	body:not(#body-login)
+	.app-menu__popover-base
+	.thematiq-app-menu__settings::after {
 	content: '';
 	flex: none;
 	width: 16px;
@@ -880,7 +1053,11 @@ html {
    so the 72px pins of section 7 sat 16px low with their words near the
    foot and the fifth pin (Mail) wrapped out of sight. The board's row runs
    the bar's full 72px, the five pins on one line. */
-:root body:not(#x):not(#y) #header[data-thematiq-pinned] .header-start > .thematiq-app-pins {
+:root
+	body:not(#x):not(#y)
+	#header[data-thematiq-pinned]
+	.header-start
+	> .thematiq-app-pins {
 	align-self: stretch;
 	height: 72px;
 	gap: 2px;
@@ -912,7 +1089,11 @@ html {
 	padding: 20px 14px 0 !important;
 }
 
-:root :is(#content, #content-vue) #app-navigation-vue .cn-app-nav__primary-action .button-vue {
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	.cn-app-nav__primary-action
+	.button-vue {
 	--nldesign-color-on-surface: var(--nldesign-color-primary-text);
 
 	width: 100% !important;
@@ -936,16 +1117,26 @@ html {
 	font-weight: 700 !important;
 }
 
-:root :is(#content, #content-vue) #app-navigation-vue :is(.app-navigation__list, .cn-app-nav__footer-list) {
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	:is(.app-navigation__list, .cn-app-nav__footer-list) {
 	gap: 0 !important;
 	padding: 22px 14px 8px !important;
 }
 
-:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-wrapper + .app-navigation-entry-wrapper {
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	.app-navigation-entry-wrapper
+	+ .app-navigation-entry-wrapper {
 	margin-top: 2px;
 }
 
-:root :is(#content, #content-vue) #app-navigation-vue :is(.app-navigation-entry, .app-navigation-entry-link) {
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	:is(.app-navigation-entry, .app-navigation-entry-link) {
 	height: 54px !important;
 	min-height: 54px !important;
 	border-radius: 0 !important;
@@ -969,7 +1160,11 @@ html {
 	height: auto;
 }
 
-:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-icon svg {
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	.app-navigation-entry-icon
+	svg {
 	width: 20px;
 	height: 20px;
 }
@@ -985,7 +1180,11 @@ html {
 	:is(#content, #content-vue)
 	#app-navigation-vue
 	.app-navigation-entry:not(.active)
-	:is(.app-navigation-entry-link, .app-navigation-entry__name, .app-navigation-entry-icon) {
+	:is(
+		.app-navigation-entry-link,
+		.app-navigation-entry__name,
+		.app-navigation-entry-icon
+	) {
 	--nldesign-color-on-surface: var(--rijkshuisstijl-color-foreground-link);
 
 	color: var(--rijkshuisstijl-color-foreground-link) !important;
@@ -996,7 +1195,10 @@ html {
 	box-shadow: none !important;
 }
 
-:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry.active::before {
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	.app-navigation-entry.active::before {
 	display: none !important;
 }
 
@@ -1004,7 +1206,11 @@ html {
 	:is(#content, #content-vue)
 	#app-navigation-vue
 	.app-navigation-entry.active
-	:is(.app-navigation-entry-link, .app-navigation-entry__name, .app-navigation-entry-icon) {
+	:is(
+		.app-navigation-entry-link,
+		.app-navigation-entry__name,
+		.app-navigation-entry-icon
+	) {
 	--nldesign-color-on-surface: var(--color-main-text);
 
 	color: var(--color-main-text) !important;
@@ -1044,7 +1250,10 @@ html {
 	background: var(--color-main-background);
 }
 
-:root :is(#content, #content-vue) .app-navigation:has(#app-navigation-vue) #app-navigation-vue {
+:root
+	:is(#content, #content-vue)
+	.app-navigation:has(#app-navigation-vue)
+	#app-navigation-vue {
 	width: 100% !important;
 	min-width: 0 !important;
 	border-inline-end: 0;
@@ -1067,17 +1276,29 @@ html {
 	color: var(--color-main-text);
 }
 
-:root :is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] {
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	[data-testid='cn-nav-settings'] {
 	margin: 0 !important;
 	padding: 0 14px 20px !important;
 }
 
-:root :is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] > div:first-child {
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	[data-testid='cn-nav-settings']
+	> div:first-child {
 	margin: 0 !important;
 	padding: 0 !important;
 }
 
-:root :is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] > div:first-child > .button-vue {
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	[data-testid='cn-nav-settings']
+	> div:first-child
+	> .button-vue {
 	width: 100% !important;
 	height: 54px !important;
 	min-height: 54px !important;
@@ -1142,8 +1363,18 @@ html {
 	height: 20px !important;
 }
 
-:root :is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] > div:first-child > .button-vue .button-vue__icon svg path {
-	d: path('M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z');
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	[data-testid='cn-nav-settings']
+	> div:first-child
+	> .button-vue
+	.button-vue__icon
+	svg
+	path {
+	d: path(
+		'M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z'
+	);
 }
 
 :root :is(#content, #content-vue) #app-navigation-vue .app-navigation-caption {
@@ -1177,7 +1408,11 @@ html {
 	color: var(--nldesign-color-primary) !important;
 }
 
-:root body#body-login .guest-box.login-box[data-thematiq-sso]:not(#header) > #alternative-logins .button-vue {
+:root
+	body#body-login
+	.guest-box.login-box[data-thematiq-sso]:not(#header)
+	> #alternative-logins
+	.button-vue {
 	height: 48px !important;
 	min-height: 48px !important;
 	border-radius: 0 !important;
@@ -1186,7 +1421,11 @@ html {
 	line-height: 30px !important;
 }
 
-:root body#body-login .guest-box.login-box[data-thematiq-sso]:not(#header) > #alternative-logins .button-vue__text {
+:root
+	body#body-login
+	.guest-box.login-box[data-thematiq-sso]:not(#header)
+	> #alternative-logins
+	.button-vue__text {
 	font-weight: 700 !important;
 }
 
@@ -1234,7 +1473,9 @@ html {
 
 :root
 	:is(#content, #content-vue)
-	.cn-widget-wrapper:not(.cn-widget-wrapper--chromeless):not(.cn-widget-wrapper--borderless) {
+	.cn-widget-wrapper:not(.cn-widget-wrapper--chromeless):not(
+		.cn-widget-wrapper--borderless
+	) {
 	border: 1px solid var(--rijkshuisstijl-color-cool-grey-300) !important;
 	border-radius: 0 !important;
 	background-color: var(--color-main-background) !important;
@@ -1256,13 +1497,24 @@ html {
 
 :root
 	:is(#content, #content-vue)
-	.cn-widget-wrapper:not(.cn-widget-wrapper--chromeless, .cn-widget-wrapper--borderless, .cn-widget-wrapper--flush)
-	> .cn-widget-wrapper__content:not(:has(> .cn-table-container, > .cn-widget-object-table)) {
+	.cn-widget-wrapper:not(
+		.cn-widget-wrapper--chromeless,
+		.cn-widget-wrapper--borderless,
+		.cn-widget-wrapper--flush
+	)
+	> .cn-widget-wrapper__content:not(
+		:has(> .cn-table-container, > .cn-widget-object-table)
+	) {
 	padding-inline: 22px;
 	padding-block-end: 12px;
 }
 
-:root #launchpad-app :is(.cn-header-widget .cn-header-widget__title, .lp-title-widget--greeting-heading .lp-title-widget__title) {
+:root
+	#launchpad-app
+	:is(
+		.cn-header-widget .cn-header-widget__title,
+		.lp-title-widget--greeting-heading .lp-title-widget__title
+	) {
 	color: var(--nldesign-color-primary) !important;
 	font-size: 40px !important;
 	font-weight: 700 !important;
@@ -1301,7 +1553,10 @@ body:not(#body-login) {
    cell, so the column read as four empty boxes. The board writes the step
    as a bold 14px lintblauw link, no edge and no ground. */
 :root body:not(#x):not(#y) .cn-cell-renderer__next-action.button-vue,
-:root body:not(#x):not(#y) .cn-cell-renderer__next-action.button-vue :is(.button-vue__wrapper, .button-vue__text) {
+:root
+	body:not(#x):not(#y)
+	.cn-cell-renderer__next-action.button-vue
+	:is(.button-vue__wrapper, .button-vue__text) {
 	color: var(--nldesign-color-primary) !important;
 }
 
@@ -1323,14 +1578,21 @@ body:not(#body-login) {
    draws them as the source's card, as the start pages' widget cards of
    section 9: square, a 1px cool-grey hairline, padded 20px 24px, the title
    24px bold in lintblauw at 1.25. Only this set loads the rule. */
-:root :is(#content, #content-vue) .case-overview-sections .case-overview-sections__card {
+:root
+	:is(#content, #content-vue)
+	.case-overview-sections
+	.case-overview-sections__card {
 	padding: 20px 24px !important;
 	border-color: var(--rijkshuisstijl-color-cool-grey-300) !important;
 	border-radius: 0 !important;
 	gap: 14px !important;
 }
 
-:root :is(#content, #content-vue) .case-overview-sections .case-overview-sections__head h3 {
+:root
+	:is(#content, #content-vue)
+	.case-overview-sections
+	.case-overview-sections__head
+	h3 {
 	color: var(--nldesign-color-primary) !important;
 	font-size: 24px !important;
 	font-weight: 700 !important;
@@ -1367,7 +1629,11 @@ body:not(#body-login) {
    the ink on the white ground, closed by a 2px cool-grey rule; each cell
    16px regular at 24px, padded 12px, a 1px cool-grey rule under each row.
    A row's title column keeps its own weight. Only this set loads the rule. */
-:root :is(#content, #content-vue) .cn-data-table thead:not(.cn-data-table__hidden-head) th {
+:root
+	:is(#content, #content-vue)
+	.cn-data-table
+	thead:not(.cn-data-table__hidden-head)
+	th {
 	padding: 10px 12px !important;
 	border-bottom: 2px solid var(--rijkshuisstijl-color-cool-grey-300) !important;
 	background: transparent !important;
@@ -1406,7 +1672,10 @@ body:not(#body-login) {
 	--start-band-bleed: calc(50vw - 50%);
 }
 
-#launchpad-app .launchpad-container .grid-stack-item:has(.lp-title-widget) > .grid-stack-item-content {
+#launchpad-app
+	.launchpad-container
+	.grid-stack-item:has(.lp-title-widget)
+	> .grid-stack-item-content {
 	inset: calc(-1 * var(--start-band-rise)) calc(-1 * var(--start-band-bleed)) 0 !important;
 	padding: var(--start-band-rise) calc(var(--start-band-bleed) + 4px) 0 !important;
 	border: 0 !important;
@@ -1468,35 +1737,38 @@ body:not(#body-login) {
 	--border-radius-container-large: 0px;
 }
 
-:root :is(#content, #content-vue) .cn-look-board :is(
-	.cn-next-step-card--board,
-	.cn-tabs--board .cn-tabs__nav-item,
-	.cn-tabs--board .cn-tabs__content,
-	.cn-tabs--board .cn-tabs__content > .cn-tab > .cn-detail-card,
-	.cn-tabs--board .cn-tabs__content .cn-tab .cn-detail-card,
-	.cn-tabs--board .cn-tabs-widget__stack-first .cn-case-widget-card,
-	.cn-case-widget-card,
-	.cn-detail-card,
-	.cn-widget-wrapper,
-	.cn-detail-page__header--card,
-	.cn-detail-page__side-identifier,
-	.cn-detail-page__side-item--notice > *,
-	.cn-detail-page__stats-table,
-	.cn-detail-page__offline-status,
-	.cn-grouped-cards__group,
-	.cn-conversation-thread__channel,
-	.cn-object-parties__accepted,
-	.cn-object-parties__tile,
-	.cn-object-list-widget--framed .cn-table-container,
-	.cn-kpi-card--stacked,
-	.cn-files-browser__side-card,
-	.cn-files-browser__bulk-bar,
-	.cn-facts-widget__notice,
-	.cn-ai-approval,
-	.cn-body-sections__section--card,
-	.cn-index-page__main--table,
-	.case-overview-sections__card
-) {
+:root
+	:is(#content, #content-vue)
+	.cn-look-board
+	:is(
+		.cn-next-step-card--board,
+		.cn-tabs--board .cn-tabs__nav-item,
+		.cn-tabs--board .cn-tabs__content,
+		.cn-tabs--board .cn-tabs__content > .cn-tab > .cn-detail-card,
+		.cn-tabs--board .cn-tabs__content .cn-tab .cn-detail-card,
+		.cn-tabs--board .cn-tabs-widget__stack-first .cn-case-widget-card,
+		.cn-case-widget-card,
+		.cn-detail-card,
+		.cn-widget-wrapper,
+		.cn-detail-page__header--card,
+		.cn-detail-page__side-identifier,
+		.cn-detail-page__side-item--notice > *,
+		.cn-detail-page__stats-table,
+		.cn-detail-page__offline-status,
+		.cn-grouped-cards__group,
+		.cn-conversation-thread__channel,
+		.cn-object-parties__accepted,
+		.cn-object-parties__tile,
+		.cn-object-list-widget--framed .cn-table-container,
+		.cn-kpi-card--stacked,
+		.cn-files-browser__side-card,
+		.cn-files-browser__bulk-bar,
+		.cn-facts-widget__notice,
+		.cn-ai-approval,
+		.cn-body-sections__section--card,
+		.cn-index-page__main--table,
+		.case-overview-sections__card
+	) {
 	border-radius: 0 !important;
 }
 
@@ -1515,7 +1787,11 @@ body:not(#body-login) {
 	background: var(--color-main-background);
 }
 
-:root :is(#content, #content-vue) .cn-look-board .cn-detail-page__header--board .cn-detail-page__title {
+:root
+	:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__header--board
+	.cn-detail-page__title {
 	color: var(--nldesign-color-primary) !important;
 	font-size: 30px !important;
 	font-weight: 700 !important;
@@ -1531,15 +1807,24 @@ body:not(#body-login) {
    24px inset (live: no line). Cards stay white on the ground. Only this set
    loads the rule. The ground outranks the shared main-background rule on
    `:is(#content, #content-vue) #app-content-vue` (two ids). */
-:root :is(#content, #content-vue) #app-content-vue:not(#x):has(.cn-look-board.cn-detail-page) {
+:root
+	:is(#content, #content-vue)
+	#app-content-vue:not(#x):has(.cn-look-board.cn-detail-page) {
 	background-color: var(--rijkshuisstijl-color-cool-grey-50) !important;
 }
 
-:root :is(#content, #content-vue) .cn-look-board.cn-detail-page--with-side > .cn-detail-page__side {
+:root
+	:is(#content, #content-vue)
+	.cn-look-board.cn-detail-page--with-side
+	> .cn-detail-page__side {
 	flex: 0 0 360px !important;
 }
 
-:root :is(#content, #content-vue) .cn-look-board .cn-detail-page__catalog-card > .cn-widget-wrapper__header {
+:root
+	:is(#content, #content-vue)
+	.cn-look-board
+	.cn-detail-page__catalog-card
+	> .cn-widget-wrapper__header {
 	margin: 0 24px;
 	padding: 24px 0 12px !important;
 	border-bottom: 1px solid var(--rijkshuisstijl-color-cool-grey-300) !important;
@@ -1567,18 +1852,27 @@ body:not(#body-login) {
 	border-top: 1px solid var(--rijkshuisstijl-color-cool-grey-300) !important;
 }
 
-:root :is(#content, #content-vue) :is(.cn-links-widget__link--tile, .cn-links-widget__link--text-card) .cn-links-widget__label {
+:root
+	:is(#content, #content-vue)
+	:is(.cn-links-widget__link--tile, .cn-links-widget__link--text-card)
+	.cn-links-widget__label {
 	font-size: 16px !important;
 	font-weight: 600 !important;
 	line-height: 24px !important;
 }
 
-:root :is(#content, #content-vue) .cn-links-widget__link--text-card .cn-links-widget__description {
+:root
+	:is(#content, #content-vue)
+	.cn-links-widget__link--text-card
+	.cn-links-widget__description {
 	color: var(--rijkshuisstijl-color-cool-grey-700) !important;
 	font-size: 14px !important;
 }
 
-:root :is(#content, #content-vue) .cn-links-widget__link--text-card .cn-links-widget__badge {
+:root
+	:is(#content, #content-vue)
+	.cn-links-widget__link--text-card
+	.cn-links-widget__badge {
 	border-radius: 0 !important;
 	font-size: 14px !important;
 }
@@ -1603,7 +1897,10 @@ body:not(#body-login) {
 	line-height: 1.3 !important;
 }
 
-:root #app-content-vue .cn-widget-wrapper:has(.cn-people-widget--avatars) .cn-widget-wrapper__title {
+:root
+	#app-content-vue
+	.cn-widget-wrapper:has(.cn-people-widget--avatars)
+	.cn-widget-wrapper__title {
 	font-size: 16px !important;
 	line-height: 1.25 !important;
 }

@@ -21,7 +21,7 @@
  * @spec openspec/specs/officeeu-token-set/spec.md
  */
 
-import fs from 'node:fs'
+import fs from './helpers/cssSource.js'
 import path from 'node:path'
 import postcss from 'postcss'
 import { describe, expect, it } from 'vitest'
@@ -372,12 +372,14 @@ describe('officeeu: the manifest entry', () => {
 		expect(grey).not.toMatch(/#FFE600|#020434/)
 	})
 
-	it("carries the tag line along the top of the bar, a 264px navigation and the rail entry, and keeps Nextcloud's own bar", () => {
+	it('carries the tag line along the top of the bar, a 264px navigation, the rail entry and the dark workplace bar', () => {
 		expect(ENTRY.layout).toEqual({
+			workplace_layout: 'light',
 			brand_stripe: true,
 			brand_stripe_edge: 'top',
 			navigation_width: 264,
 			navigation_active_style: 'rail',
+			header_style: 'dark',
 		})
 	})
 
@@ -649,6 +651,49 @@ describe('officeeu: Files as the boards draw it', () => {
 		])
 	})
 
+	it('leaves out the Files views the board does not draw: Tags and the folder tree, nothing else', () => {
+		const hidden = rules
+			.filter((rule) =>
+				rule.nodes.some(
+					(node) => node.prop === 'display' && node.value === 'none',
+				),
+			)
+			.flatMap((rule) => rule.selectors)
+			.map((sel) => sel.match(/data-cy-files-navigation-item='([^']+)'/))
+			.filter(Boolean)
+			.map((match) => match[1])
+		expect(hidden.sort()).toEqual(['folders', 'tags'])
+	})
+
+	it('draws the filters and the view toggle as 36px outlined controls, the pressed filter on the blue tint', () => {
+		const filters = "[data-test-id='files-list-filters'] .button-vue"
+		expect(declared(filters, 'height')).toEqual(['36px'])
+		expect(declared('.files-list__header-grid-button', 'border')).toEqual([
+			'1px solid var(--officeeu-color-field)',
+		])
+		expect(declared(filters, 'border-radius')).toEqual(['8px'])
+		expect(declared("[aria-pressed='true']", 'background-color')).toEqual([
+			'var(--officeeu-color-blue-tint)',
+		])
+		expect(declared('.files-list__header-grid-button', 'width')).toEqual([
+			'40px',
+		])
+	})
+
+	it('leaves out the recommendations strip above the Files list, no other list header', () => {
+		const hidden = rules
+			.filter((rule) =>
+				rule.nodes.some(
+					(node) => node.prop === 'display' && node.value === 'none',
+				),
+			)
+			.flatMap((rule) => rule.selectors)
+			.map((sel) => sel.match(/\.files-list__header-([a-z-]+)/))
+			.filter(Boolean)
+			.map((match) => match[1])
+		expect(hidden).toEqual(['recommendations'])
+	})
+
 	it('marks a search hit with the yellow tag and navy text, 15.49:1', () => {
 		expect(declared('mark', 'background-color')).toEqual([
 			'var(--officeeu-color-yellow)',
@@ -678,6 +723,30 @@ describe('officeeu: product squares and sign-in fields', () => {
 				`[data-cy-files-list-row-name$='.${ext}' i] .files-list__row-icon`,
 			)
 		}
+	})
+
+	it('draws the product square with its glyph for office, pdf and text rows, by name', () => {
+		for (const ext of ['pdf', 'md', 'txt']) {
+			expect(css).toContain(
+				`[data-cy-files-list-row-name$='.${ext}' i] .files-list__row-icon`,
+			)
+		}
+		const office = []
+		postcss.parse(css).walkRules((rule) => {
+			if (
+				rule.nodes.some((node) => node.prop === '--officeeu-preview-opacity')
+			) {
+				office.push(rule.selector)
+			}
+		})
+		// docs, sheet, slides, pdf, text: the preview goes; images keep theirs.
+		expect(office).toHaveLength(5)
+		expect(office.join('\n')).not.toContain(".png' i]")
+		expect(css).toContain('opacity: var(--officeeu-preview-opacity, 1)')
+		expect(css).toContain('mask: var(--officeeu-glyph, none)')
+		expect(css).toContain(
+			'.files-list--grid .files-list__row .files-list__row-icon::before',
+		)
 	})
 
 	it('keeps the product ground on rows that load a preview image', () => {

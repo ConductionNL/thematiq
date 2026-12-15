@@ -10,7 +10,7 @@
  * palette (docs/reference/token-set-notes/rijkshuisstijl.md). The layer may
  * choose which step paints a role; it may not invent a colour.
  */
-import fs from 'node:fs'
+import fs from './helpers/cssSource.js'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 

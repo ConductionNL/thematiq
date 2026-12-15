@@ -219,16 +219,27 @@ html[data-thematiq-open-panel='layout'] .thematiq-lead-line {
 	cursor: pointer;
 }
 
-/* Every tab is as wide as its label in the open tab's weight, so opening a tab
- * moves no tab and never changes where the strip wraps (#2522). */
+/* Every tab is as wide as its label in the wider of its two weights, so opening
+ * a tab moves no tab and never changes where the strip wraps (#2522). Both
+ * weights are reserved: in a variable font the heavier label is not always the
+ * wider one (RijksSansVF sets "Name, colour and logo" narrower at 700 than at
+ * 500), so a bold copy alone let that tab shrink when it opened. */
+#thematiq-tabs .thematiq-tabs__tab::before,
 #thematiq-tabs .thematiq-tabs__tab::after {
 	content: attr(data-label);
 	height: 0;
 	overflow: hidden;
 	visibility: hidden;
-	font-weight: var(--thematiq-tab-open-weight);
 	pointer-events: none;
 	user-select: none;
+}
+
+#thematiq-tabs .thematiq-tabs__tab::before {
+	font-weight: 500;
+}
+
+#thematiq-tabs .thematiq-tabs__tab::after {
+	font-weight: var(--thematiq-tab-open-weight);
 }
 
 #thematiq-tabs .thematiq-tabs__tab:hover,

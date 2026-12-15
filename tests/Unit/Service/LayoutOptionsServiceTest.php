@@ -378,24 +378,26 @@ class LayoutOptionsServiceTest extends TestCase {
 	}//end testCommonGroundWearsTheSeamAndTheRail()
 
 	/**
-	 * Office EU keeps Nextcloud's own bar, painted navy, with the tag line
+	 * Office EU wears the light workplace with the dark workplace bar on its
+	 * navy (brand block, light search field, name and role), the tag line
 	 * along its top edge, the 264px navigation and the rail selected entry;
 	 * everything else is the default.
 	 *
 	 * @spec openspec/specs/officeeu-token-set/spec.md#requirement-the-tag-line-runs-along-the-top-of-the-navy-bar
+	 * @spec openspec/changes/header-style-dark/specs/officeeu-token-set/spec.md#requirement-the-tag-line-runs-along-the-top-of-the-navy-bar
 	 *
 	 * @return void
 	 */
-	public function testOfficeEuWearsTheTagLineAndTheRail(): void {
+	public function testOfficeEuWearsTheTagLineTheDarkBarAndTheRail(): void {
 		$this->assertSame(
 			expected: [
-				'workplaceLayout' => 'default',
+				'workplaceLayout' => 'light',
 				'brandStripe' => true,
 				'navigationWidth' => 264,
 				'navigationActiveStyle' => 'rail',
 				'brandStripePlacement' => 'header-and-login',
 				'loginWatermark' => true,
-				'headerStyle' => 'default',
+				'headerStyle' => 'dark',
 				'brandStripeEdge' => 'top',
 				'workplaceBarLogo' => 'emblem',
 				'pageWatermark' => false,
@@ -403,14 +405,22 @@ class LayoutOptionsServiceTest extends TestCase {
 			actual: $this->service->resolved(tokenSet: 'officeeu')
 		);
 		$this->assertSame(
-			expected: ['brand-stripe', 'brand-stripe-top', 'navigation-width', 'navigation-active-rail'],
+			expected: [
+				'workplace-layout',
+				'header-workplace',
+				'header-dark',
+				'brand-stripe',
+				'brand-stripe-top',
+				'navigation-width',
+				'navigation-active-rail',
+			],
 			actual: $this->service->stylesheets(tokenSet: 'officeeu')
 		);
 		$this->assertSame(
 			expected: [['id' => 'thematiq-navigation-width', 'css' => ':root { --thematiq-navigation-width: 264px; }']],
 			actual: $this->service->inlineStyles(tokenSet: 'officeeu')
 		);
-	}//end testOfficeEuWearsTheTagLineAndTheRail()
+	}//end testOfficeEuWearsTheTagLineTheDarkBarAndTheRail()
 
 	/**
 	 * Proxy Services wears the light workplace with the flame line under the
@@ -592,7 +602,7 @@ class LayoutOptionsServiceTest extends TestCase {
 
 		$designSystems = $this->createMock(originalClassName: DesignSystemService::class);
 		$designSystems->method('getTokenSetMeta')->willReturn(
-			['layout' => ['navigation_width' => 900, 'navigation_active_style' => 7, 'brand_stripe_placement' => 'roof', 'login_watermark' => 'no', 'header_style' => 'dark', 'brand_stripe_edge' => 'left', 'workplace_bar_logo' => 'banner', 'page_watermark' => 'always']]
+			['layout' => ['navigation_width' => 900, 'navigation_active_style' => 7, 'brand_stripe_placement' => 'roof', 'login_watermark' => 'no', 'header_style' => 'navy', 'brand_stripe_edge' => 'left', 'workplace_bar_logo' => 'banner', 'page_watermark' => 'always']]
 		);
 		$service = new LayoutOptionsService(config: $this->config, designSystemService: $designSystems);
 		$this->stored = [];
@@ -744,7 +754,7 @@ class LayoutOptionsServiceTest extends TestCase {
 		$this->assertSame(expected: 'workplace', actual: $this->service->setOption(key: 'header_style', value: 'default'));
 		$this->assertSame(expected: 'default', actual: $this->service->setOption(key: 'workplace_layout', value: ''));
 		$this->assertNotContains(needle: 'header-workplace', haystack: $this->service->stylesheets(tokenSet: 'zuiddrecht'));
-		$this->assertFalse(condition: $this->service->accepts(key: 'header_style', value: 'dark'));
+		$this->assertFalse(condition: $this->service->accepts(key: 'header_style', value: 'navy'));
 	}//end testTheWorkplaceHeaderNeedsTheLightLayout()
 
 	/**
@@ -786,6 +796,28 @@ class LayoutOptionsServiceTest extends TestCase {
 		$this->assertContains(needle: 'header-hairline', haystack: $sheets);
 		$this->assertNotContains(needle: 'header-hairline', haystack: $this->service->stylesheets(tokenSet: 'utrecht'));
 	}//end testTheHairlineBarNeedsTheLightLayout()
+
+	/**
+	 * The dark bar is an accepted header style that loads the workplace bar
+	 * with its own differences right after it; with the default layout
+	 * neither loads, and no shipped set names it yet.
+	 *
+	 * @spec openspec/changes/header-style-dark/specs/workplace-layout/spec.md#requirement-the-workplace-header-styles-load-the-workplace-bar
+	 *
+	 * @return void
+	 */
+	public function testTheDarkBarNeedsTheLightLayout(): void {
+		$this->assertNotContains(needle: 'header-dark', haystack: $this->service->stylesheets(tokenSet: 'zuiddrecht'));
+		$this->assertTrue(condition: $this->service->accepts(key: 'header_style', value: 'dark'));
+		$this->assertSame(expected: '', actual: $this->service->setOption(key: 'header_style', value: 'dark'));
+		$sheets = $this->service->stylesheets(tokenSet: 'zuiddrecht');
+		$this->assertSame(
+			expected: ['header-workplace', 'header-dark'],
+			actual: array_values(array_intersect($sheets, ['header-workplace', 'header-dark', 'header-hairline']))
+		);
+		$this->assertNotContains(needle: 'header-dark', haystack: $this->service->stylesheets(tokenSet: 'utrecht'));
+		$this->assertNotContains(needle: 'header-workplace', haystack: $this->service->stylesheets(tokenSet: 'utrecht'));
+	}//end testTheDarkBarNeedsTheLightLayout()
 
 	/**
 	 * Mail, Calendar and Deck get their own stylesheet on their own pages, only

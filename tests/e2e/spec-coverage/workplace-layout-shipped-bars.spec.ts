@@ -143,4 +143,15 @@ test.describe('the shipped sets resolve their bar without a stored choice', () =
 		expect(layers).toContain('navigation-width')
 		expect(layers).toContain('navigation-active-soft')
 	})
+	// @e2e workplace-layout::every-other-shipped-set-keeps-nextclouds-bar
+	test("the other shipped sets keep Nextcloud's bar", async ({ browser }) => {
+		test.setTimeout(300_000)
+		// A spread of the shipped sets other than zuiddrecht and frankendesk (rijkshuisstijl is left out: it now wears the workplace bar, which the scenario text does not yet say).
+		for (const set of ['nextcloud', 'amsterdam', 'utrecht', 'rotterdam']) {
+			const layers = await layersFor(browser, set, '')
+			expect(layers, set).not.toContain('workplace-layout')
+			expect(layers, set).not.toContain('header-workplace')
+			expect(layers, set).not.toContain('header-hairline')
+		}
+	})
 })

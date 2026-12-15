@@ -8,7 +8,7 @@
  *
  * @spec openspec/changes/page-watermark-over-look-ground/specs/workplace-layout/spec.md
  */
-import fs from 'node:fs'
+import fs from './helpers/cssSource.js'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 

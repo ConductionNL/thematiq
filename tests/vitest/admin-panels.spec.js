@@ -12,7 +12,7 @@
  * @spec openspec/changes/admin-pages-as-the-tq-boards/design.md
  */
 
-import { readFileSync } from 'node:fs'
+import { readFileSync } from './helpers/cssSource.js'
 import { resolve } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 

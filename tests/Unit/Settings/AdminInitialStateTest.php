@@ -217,6 +217,7 @@ class AdminInitialStateTest extends TestCase {
 				'confirmSaveStock',
 				'confirmSaveTheme',
 				'coreThemingFollows',
+				'emailThemingState',
 				'activePreview',
 				'iconPackSource',
 				'playgroundInventory',
@@ -228,7 +229,7 @@ class AdminInitialStateTest extends TestCase {
 				'designSystemDocs',
 			],
 			actual: array_keys($captured),
-			message: 'js/admin.js reads the first four and js/playground.js the rest; publishing fewer makes either fall back silently.'
+			message: 'js/admin.js, js/admin-email-panel.js and js/playground.js read these; publishing fewer makes them fall back silently.'
 		);
 
 		$this->assertSame(expected: self::TOKEN_SETS, actual: $captured['tokenSets']);

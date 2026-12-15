@@ -19,14 +19,17 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Tests\Unit\Service;
 
 use OCA\Thematiq\Service\AppMenuExternalApp;
+use OCA\Thematiq\Service\AppMenuExternalAppFields;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A list of external apps is refused as a whole when one part is not allowed.
  */
 #[CoversClass(AppMenuExternalApp::class)]
+#[UsesClass(AppMenuExternalAppFields::class)]
 final class AppMenuExternalAppRefusalTest extends TestCase {
 
 	/**
