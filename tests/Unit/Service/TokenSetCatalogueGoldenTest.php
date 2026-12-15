@@ -47,6 +47,7 @@ use Random\Randomizer;
  *
  * @covers \OCA\Thematiq\Service\TokenSetService
  * @uses   \OCA\Thematiq\Service\TokenSetAudits
+ * @uses   \OCA\Thematiq\Service\TokenSetCatalogueLevel
  * @uses   \OCA\Thematiq\Service\TokenSetFiles
  * @uses   \OCA\Thematiq\Service\TokenSetRuntime
  * @uses   \OCA\Thematiq\Service\RestrictedSetGate

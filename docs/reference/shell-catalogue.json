@@ -1,6 +1,6 @@
 {
     "version": 1,
-    "generated_from": "sets:0ed14e6421fb9648",
+    "generated_from": "sets:c3a5f19d191f4030",
     "sets": [
         {
             "id": "amsterdam",
@@ -8557,6 +8557,9 @@
                 "component-content-card-shadow-color": "rgba(30, 30, 30, 0.04)",
                 "component-content-surface-background-color": "#f5f5f5",
                 "component-heading-color": "#1e1e1e",
+                "component-login-button-background-color": "#fa3200",
+                "component-login-button-color": "#000000",
+                "component-login-button-hover-background-color": "#ffffff",
                 "component-navigation-active-background-color": "#1e1e1e",
                 "component-navigation-active-color": "#232323",
                 "component-navigation-badge-background-color": "#fa3200",
@@ -8680,6 +8683,9 @@
                     "component-link-color": "#e1e1e1",
                     "component-link-hover-color": "#ff6c47",
                     "component-link-visited-color": "#cea0eb",
+                    "component-login-button-background-color": "#f23e11",
+                    "component-login-button-color": "#ebebeb",
+                    "component-login-button-hover-background-color": "#141414",
                     "component-navigation-active-background-color": "#d1d1d1",
                     "component-navigation-active-color": "#dcdcdc",
                     "component-navigation-badge-background-color": "#f23e11",
