@@ -90,6 +90,15 @@ class TestableNLDesignEMailTemplate extends NLDesignEMailTemplate {
 	 *
 	 * @return string
 	 */
+	public function heldInlineImages(): array {
+		// getInlineImages() exists from Nextcloud 34 on; before that nothing is held.
+		if (method_exists(EMailTemplate::class, 'getInlineImages') === true) {
+			return $this->getInlineImages();
+		}
+
+		return $this->inlineImages ?? [];
+	}//end heldInlineImages()
+
 	public function messageHtml(): string {
 		if (method_exists(EMailTemplate::class, 'renderHtmlWithInlineImages') === true) {
 			return $this->renderHtmlWithInlineImages();
@@ -212,6 +221,43 @@ class NLDesignEMailTemplateTest extends TestCase {
 	}//end makeStockTemplate()
 
 	/**
+	 * Whether this server embeds a mail's images (Nextcloud 34 and later).
+	 *
+	 * Older servers have no inline-image API, so their mails keep every logo linked.
+	 *
+	 * @return bool
+	 */
+	private static function serverInlinesImages(): bool {
+		return method_exists(EMailTemplate::class, 'getInlineImages') === true;
+	}//end serverInlinesImages()
+
+	/**
+	 * Configure the instance logo's bytes where the server can read them.
+	 *
+	 * @return void
+	 */
+	private function instanceLogoBytes(): void {
+		if (method_exists(Defaults::class, 'getLogoImage') === true) {
+			$this->themingDefaults->method('getLogoImage')->willReturn(['content' => 'instance', 'mimeType' => 'image/png']);
+		}
+	}//end instanceLogoBytes()
+
+	/**
+	 * On a server without inline images the logo stays linked and nothing is held.
+	 *
+	 * @param TestableNLDesignEMailTemplate $template The template, its header added.
+	 * @param string                        $url      The logo URL the mail must link.
+	 *
+	 * @return void
+	 */
+	private function assertLinkedOnOlderServer(TestableNLDesignEMailTemplate $template, string $url): void {
+		$html = $template->messageHtml();
+		$this->assertStringContainsString(needle: 'src="' . $url . '"', haystack: $html);
+		$this->assertStringNotContainsString(needle: 'cid:logo', haystack: $html);
+		$this->assertSame(expected: [], actual: $template->heldInlineImages());
+	}//end assertLinkedOnOlderServer()
+
+	/**
 	 * (a) Header and body button markup use the active token set's color
 	 * and the absolute logo URL.
 	 *
@@ -270,13 +316,17 @@ class NLDesignEMailTemplateTest extends TestCase {
 	public function testABrandedLogoIsEmbedded(): void {
 		$url = 'https://cloud.example.com/apps/thematiq/img/logos/test.svg';
 		$template = $this->brandedTemplate(logoUrl: $url, image: ['content' => '<svg/>', 'mimeType' => 'image/svg+xml']);
+		if (self::serverInlinesImages() === false) {
+			$this->assertLinkedOnOlderServer(template: $template, url: $url);
+			return;
+		}
 
 		$html = $template->messageHtml();
 
 		$this->assertStringContainsString(needle: 'src="cid:logo"', haystack: $html);
 		$this->assertStringNotContainsString(needle: $url, haystack: $html);
 		$this->assertStringContainsString(needle: ' width="32" height="32"', haystack: $html);
-		$this->assertSame(expected: [['name' => 'logo', 'content' => '<svg/>', 'mimeType' => 'image/svg+xml']], actual: $template->getInlineImages());
+		$this->assertSame(expected: [['name' => 'logo', 'content' => '<svg/>', 'mimeType' => 'image/svg+xml']], actual: $template->heldInlineImages());
 	}//end testABrandedLogoIsEmbedded()
 
 	/**
@@ -289,7 +339,7 @@ class NLDesignEMailTemplateTest extends TestCase {
 		$template = $this->brandedTemplate(logoUrl: $url, image: null);
 
 		$this->assertStringContainsString(needle: 'src="' . $url . '"', haystack: $template->messageHtml());
-		$this->assertSame(expected: [], actual: $template->getInlineImages());
+		$this->assertSame(expected: [], actual: $template->heldInlineImages());
 	}//end testAnUnreadableBrandedLogoStaysLinked()
 
 	/**
@@ -298,11 +348,15 @@ class NLDesignEMailTemplateTest extends TestCase {
 	 * @return void
 	 */
 	public function testABrandedHeaderWithoutALogoEmbedsTheInstanceLogo(): void {
-		$this->themingDefaults->method('getLogoImage')->willReturn(['content' => 'instance', 'mimeType' => 'image/png']);
+		$this->instanceLogoBytes();
 		$template = $this->brandedTemplate(logoUrl: null, image: ['content' => 'wrong', 'mimeType' => 'image/png']);
+		if (self::serverInlinesImages() === false) {
+			$this->assertLinkedOnOlderServer(template: $template, url: 'https://cloud.example.com/core/img/logo/logo.svg');
+			return;
+		}
 
 		$this->assertStringContainsString(needle: 'src="cid:logo"', haystack: $template->messageHtml());
-		$this->assertSame(expected: 'instance', actual: $template->getInlineImages()[0]['content']);
+		$this->assertSame(expected: 'instance', actual: $template->heldInlineImages()[0]['content']);
 	}//end testABrandedHeaderWithoutALogoEmbedsTheInstanceLogo()
 
 	/**
@@ -324,7 +378,7 @@ class NLDesignEMailTemplateTest extends TestCase {
 
 		$this->assertStringContainsString(needle: 'src="cid:logo"', haystack: $html);
 		$this->assertStringNotContainsString(needle: $url, haystack: $html);
-		$this->assertSame(expected: '<svg/>', actual: $template->getInlineImages()[0]['content']);
+		$this->assertSame(expected: '<svg/>', actual: $template->heldInlineImages()[0]['content']);
 	}//end testAHeaderEmbedsOnAServerThatAttachesWithoutAsking()
 
 	/**
@@ -343,7 +397,7 @@ class NLDesignEMailTemplateTest extends TestCase {
 		$template->addHeader();
 
 		$this->assertStringContainsString(needle: 'src="' . $url . '"', haystack: $template->renderHtml());
-		$this->assertSame(expected: [], actual: $template->getInlineImages());
+		$this->assertSame(expected: [], actual: $template->heldInlineImages());
 	}//end testAHeaderKeepsTheLinkWithoutBytes()
 
 	/**
@@ -352,12 +406,16 @@ class NLDesignEMailTemplateTest extends TestCase {
 	 * @return void
 	 */
 	public function testAStockHeaderIsEmbeddedByTheParent(): void {
-		$this->themingDefaults->method('getLogoImage')->willReturn(['content' => 'instance', 'mimeType' => 'image/png']);
+		$this->instanceLogoBytes();
 		$template = $this->makeTemplate(service: null);
 		$template->addHeader();
+		if (self::serverInlinesImages() === false) {
+			$this->assertLinkedOnOlderServer(template: $template, url: 'https://cloud.example.com/core/img/logo/logo.svg');
+			return;
+		}
 
 		$this->assertStringContainsString(needle: 'src="cid:logo"', haystack: $template->messageHtml());
-		$this->assertSame(expected: 'instance', actual: $template->getInlineImages()[0]['content']);
+		$this->assertSame(expected: 'instance', actual: $template->heldInlineImages()[0]['content']);
 	}//end testAStockHeaderIsEmbeddedByTheParent()
 
 	/**
@@ -374,7 +432,7 @@ class NLDesignEMailTemplateTest extends TestCase {
 		$template->addHeader();
 
 		$this->assertStringContainsString(needle: 'src="' . $url . '"', haystack: $template->messageHtml());
-		$this->assertSame(expected: [], actual: $template->getInlineImages());
+		$this->assertSame(expected: [], actual: $template->heldInlineImages());
 	}//end testAFailingLogoReadStaysLinked()
 
 	/**
