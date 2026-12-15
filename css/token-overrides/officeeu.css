@@ -489,6 +489,14 @@ body#body-login .input-field__input:focus-visible {
 	display: none;
 }
 
+/* The Files list the board draws (officeeu/FilesList) has no recommendations
+ * strip above the rows. The recommendations app registers it as a Files list
+ * header with id 'recommendations', which Nextcloud renders in
+ * .files-list__header-recommendations; no other list header is touched. */
+#content.app-files .files-list__header-recommendations {
+	display: none;
+}
+
 /* Quota card on the navigation's foot. */
 #content.app-files .app-navigation .app-navigation-entry__settings-quota,
 #content.app-files .app-navigation-entry--quota {

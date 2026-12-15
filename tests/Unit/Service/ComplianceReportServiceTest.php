@@ -694,24 +694,16 @@ class ComplianceReportServiceTest extends TestCase {
 			);
 		};
 
-		$working = new readonly class extends ServerVersion {
-			public function __construct() {
-			}
-
-			public function getVersion(): array {
-				return [33, 0, 1, 2];
-			}
-		};
+		// ServerVersion is readonly from Nextcloud 33 and plain before, so it cannot be extended on both:
+		// build it without its constructor and give it a version in its own scope.
+		$working = (new \ReflectionClass(ServerVersion::class))->newInstanceWithoutConstructor();
+		(function (): void {
+			$this->version = [33, 0, 1, 2];
+		})->call($working);
 		$this->assertSame(expected: '33.0.1.2', actual: $build($working)->generate()['metadata']['nextcloudVersion']);
 
-		$failing = new readonly class extends ServerVersion {
-			public function __construct() {
-			}
-
-			public function getVersion(): array {
-				throw new \RuntimeException('no server');
-			}
-		};
+		// Never given a version, reading it throws.
+		$failing = (new \ReflectionClass(ServerVersion::class))->newInstanceWithoutConstructor();
 		$this->assertSame(expected: 'unknown', actual: $build($failing)->generate()['metadata']['nextcloudVersion']);
 	}//end testNextcloudVersionFromServerVersion()
 

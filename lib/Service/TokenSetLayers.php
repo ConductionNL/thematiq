@@ -60,6 +60,13 @@ class TokenSetLayers {
 	public const string STOCK_TOKEN_SET = 'nextcloud';
 
 	/**
+	 * The token-sets.json `shell` value that draws the shell full bleed.
+	 *
+	 * @var string
+	 */
+	public const string SHELL_FULL_BLEED = 'full-bleed';
+
+	/**
 	 * Functional contrast fixes shared by all design systems.
 	 *
 	 * `icon-contrast`: app icons that carry their white fill on <path> vanish
@@ -236,6 +243,14 @@ class TokenSetLayers {
 		$logo = ($this->brandLogo ?? $this->logoLayer->layer(tokenSet: $tokenSet));
 		if ($logo !== null) {
 			$layers[] = $logo;
+		}
+
+		// A set may draw the shell full bleed (no outer margin, no rounded app
+		// container) by declaring `"shell": "full-bleed"` in token-sets.json.
+		// Shared, so the rule lives once; before the set's own overrides, so the
+		// set can still refine it.
+		if (($this->designSystemService->getTokenSetMeta(tokenSetId: $tokenSet)['shell'] ?? null) === self::SHELL_FULL_BLEED) {
+			$layers[] = $this->entries->file(layer: 'shell', file: 'shell-full-bleed');
 		}
 
 		if (is_file($this->appPath() . '/css/token-overrides/' . $tokenSet . '.css') === true) {

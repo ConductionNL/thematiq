@@ -20,6 +20,7 @@ use OCA\Thematiq\Service\CssParserService;
 use OCA\Thematiq\Service\DenhaagContrastPairs;
 use OCA\Thematiq\Service\FontStylesheet;
 use OCA\Thematiq\Service\ReuseLicences;
+use OCA\Thematiq\Service\RuntimeFile\AppFilePath;
 use OCA\Thematiq\Service\SettableContrastPairs;
 use OCA\Thematiq\Service\ShellCatalogueFonts;
 use OCA\Thematiq\Service\ShellCatalogueService;
@@ -41,6 +42,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(TokenSetFontAuditService::class)]
 #[CoversClass(TokenSetVocabularyAuditService::class)]
 #[CoversClass(TokenSetNotes::class)]
+#[UsesClass(AppFilePath::class)]
 #[UsesClass(CatalogueEvidence::class)]
 #[UsesClass(ColourFunctionEvaluator::class)]
 #[UsesClass(DenhaagContrastPairs::class)]
