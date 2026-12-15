@@ -10,8 +10,12 @@
 	 * @return {string|undefined} The tag; undefined lets the browser decide.
 	 */
 	function userLocale() {
-		var root = document.documentElement
-		var tag = (root.getAttribute('data-locale') || root.lang || '')
+		// Nextcloud's own accessor for the locale it renders into <html>.
+		var locale =
+			window.OC && typeof window.OC.getLocale === 'function'
+				? window.OC.getLocale()
+				: ''
+		var tag = (locale || document.documentElement.lang || '')
 			.replace(/@.*/, '')
 			.replace(/_/g, '-')
 		try {
