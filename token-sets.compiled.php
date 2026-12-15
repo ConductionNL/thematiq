@@ -6,7 +6,7 @@
 // GENERATED from token-sets.json by `composer compile:manifest`; do not edit.
 // Used only while its hash matches the JSON; see lib/Service/CompiledJsonFile.php.
 
-return ['hash'=>'002816f4222d5dc2','data'=>[0=>['id'=>'nextcloud',
+return ['hash'=>'45737ebda91927e6','data'=>[0=>['id'=>'nextcloud',
 'name'=>'Nextcloud (Base)',
 'description'=>'Stock Nextcloud appearance — system fonts, rounded corners, Nextcloud blue (#00679e)',
 'design_system'=>'none',
@@ -1822,7 +1822,13 @@ return ['hash'=>'002816f4222d5dc2','data'=>[0=>['id'=>'nextcloud',
 'extensions'=>[0=>'pptx',
 1=>'ppt',
 2=>'odp'],
-'tone'=>'primary']]],
+'tone'=>'primary'],
+4=>['type'=>'note',
+'tab'=>'files_versions',
+'title'=>['nl'=>'Zo lang blijven versies bewaard',
+'en'=>'How long versions are kept'],
+'text'=>['nl'=>'Versies blijven 30 dagen bewaard, benoemde versies voor altijd. Geef een versie een naam via de acties.',
+'en'=>'Versions are kept for 30 days, named versions forever. Name a version through its actions.']]]],
 'note'=>'Conduction\'s set for Office EU, a partner, from ConductionNL/design-system screens-src/officeeu/ (12 December 2026), every value read from office.eu\'s live CSS and the app.office.eu shell. The teal as text #007A80 is derived there for WCAG AA, the deep blue #1849A9 of the selected entry\'s label here; everything else is the site\'s. The logos are office.eu\'s own files (office-eu-logo.svg, office-footer-logo.svg, office-eu-product.svg). Ruben van der Linde confirmed on 12 December 2026 that Office EU\'s full brand, logo included, may be used for Office EU\'s environments and client portal. Montserrat, the typeface office.eu serves itself, is bundled under the OFL.',
 'licence'=>['id'=>'LicenseRef-officeeu-house-style',
 'package'=>'office.eu (no published package)',
