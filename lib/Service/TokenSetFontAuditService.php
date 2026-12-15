@@ -47,6 +47,8 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
+use OCA\Thematiq\Service\RuntimeFile\AppFilePath;
+
 /**
  * Measures whether each shipped set's named typeface is actually served.
  *
@@ -150,8 +152,8 @@ class TokenSetFontAuditService {
 	private function linkedFaces(string $appPath, mixed $stylesheets): array {
 		$families = [];
 		foreach ($stylesheets as $stylesheet) {
-			$path = $appPath . '/css/' . $stylesheet . '.css';
-			if (is_file($path) === false) {
+			$path = (new AppFilePath())->join(root: $appPath, name: 'css/' . (string)$stylesheet . '.css');
+			if ($path === null || is_file($path) === false) {
 				continue;
 			}
 
@@ -252,8 +254,8 @@ class TokenSetFontAuditService {
 	 * @return array<string, string> The declarations.
 	 */
 	private function setDeclarations(string $appPath, string $id): array {
-		$path = $appPath . '/css/tokens/' . $id . '.css';
-		if (is_file($path) === false) {
+		$path = (new AppFilePath())->join(root: $appPath, name: 'css/tokens/' . $id . '.css');
+		if ($path === null || is_file($path) === false) {
 			return [];
 		}
 

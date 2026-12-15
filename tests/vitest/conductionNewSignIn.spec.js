@@ -7,7 +7,7 @@
  * the hex mesh and a 5/12 white form, light whatever the user's theme.
  */
 
-import fs from 'node:fs'
+import fs from './helpers/cssSource.js'
 import path from 'node:path'
 import postcss from 'postcss'
 import { describe, expect, it } from 'vitest'

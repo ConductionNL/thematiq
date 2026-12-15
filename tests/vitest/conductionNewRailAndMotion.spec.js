@@ -10,7 +10,7 @@
  * exposes the kit's motion tokens, zero under `prefers-reduced-motion`.
  */
 
-import fs from 'node:fs'
+import fs from './helpers/cssSource.js'
 import path from 'node:path'
 import postcss from 'postcss'
 import { describe, expect, it } from 'vitest'

@@ -21,7 +21,7 @@
  * @spec openspec/specs/officeeu-token-set/spec.md
  */
 
-import fs from 'node:fs'
+import fs from './helpers/cssSource.js'
 import path from 'node:path'
 import postcss from 'postcss'
 import { describe, expect, it } from 'vitest'
@@ -702,7 +702,9 @@ describe('officeeu: product squares and sign-in fields', () => {
 		}
 		const office = []
 		postcss.parse(css).walkRules((rule) => {
-			if (rule.nodes.some((node) => node.prop === '--officeeu-preview-opacity')) {
+			if (
+				rule.nodes.some((node) => node.prop === '--officeeu-preview-opacity')
+			) {
 				office.push(rule.selector)
 			}
 		})
@@ -711,7 +713,9 @@ describe('officeeu: product squares and sign-in fields', () => {
 		expect(office.join('\n')).not.toContain(".png' i]")
 		expect(css).toContain('opacity: var(--officeeu-preview-opacity, 1)')
 		expect(css).toContain('mask: var(--officeeu-glyph, none)')
-		expect(css).toContain('.files-list--grid .files-list__row .files-list__row-icon::before')
+		expect(css).toContain(
+			'.files-list--grid .files-list__row .files-list__row-icon::before',
+		)
 	})
 
 	it('keeps the product ground on rows that load a preview image', () => {

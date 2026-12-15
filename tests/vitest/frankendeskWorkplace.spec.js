@@ -32,7 +32,7 @@
  * @spec openspec/changes/frankendesk-header-end/specs/frankendesk-token-set/spec.md
  */
 
-import fs from 'node:fs'
+import fs from './helpers/cssSource.js'
 import path from 'node:path'
 import postcss from 'postcss'
 import { describe, expect, it } from 'vitest'
@@ -574,7 +574,7 @@ describe('the La Frankendesk header parts', () => {
 		expect(logo.width).toBe('41px')
 		expect(logo.height).toBe('36px')
 		expect(logo['background-image'].replace(/\s+/g, ' ')).toMatch(
-			/^var\( --frankendesk-workplace-emblem, var\(--nldesign-emblem-url,/,
+			/^var\(--frankendesk-workplace-emblem, var\(--nldesign-emblem-url,/,
 		)
 		expect(CSS.toString()).not.toMatch(/--thematiq-brand-caption:\s*slogan/)
 	})
@@ -1070,7 +1070,7 @@ describe('the La Frankendesk brand bar on a board-look app', () => {
 		expect(
 			out['brand::before']['background-image'].replace(/\s+/g, ' '),
 		).toMatch(
-			/^var\( --frankendesk-workplace-emblem, var\(--nldesign-emblem-url,/,
+			/^var\(--frankendesk-workplace-emblem, var\(--nldesign-emblem-url,/,
 		)
 		expect(MEDIA_DARK['--frankendesk-workplace-emblem']).toMatch(
 			/frankendesk-emblem-white\.svg/,
