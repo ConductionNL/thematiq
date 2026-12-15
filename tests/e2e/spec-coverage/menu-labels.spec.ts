@@ -148,6 +148,15 @@ async function styleOf(
 }
 
 /**
+ * A set with a white header and no layout defaults, so Nextcloud's label sheet
+ * may load. CI seeds rijkshuisstijl, whose light workplace layout brings its
+ * own apps menu and so keeps show-menu-labels.css off the page by design
+ * (CssInjectionService::injectConditionalStyles); a test that expects the
+ * sheet names this set instead of relying on the seeded one.
+ */
+const LABELS_SET = 'denhaag'
+
+/**
  * Load the probe page with labels on (and the given set), mount the fixture, run `fn`.
  *
  * The default set is an NL Design set with a white header and no layout
@@ -159,7 +168,7 @@ async function withLabels(
 	browser: Browser,
 	page: Page,
 	fn: () => Promise<void>,
-	tokenSet = 'denhaag',
+	tokenSet = LABELS_SET,
 ): Promise<void> {
 	await withThemeState(browser, { tokenSet, showMenuLabels: true }, async () => {
 		await page.goto(PROBE_URL, { waitUntil: 'domcontentloaded' })
@@ -250,7 +259,7 @@ test.describe('menu-labels', () => {
 			// holds for any position.
 			await withThemeState(
 				browser,
-				{ showMenuLabels: true, overrides: {} },
+				{ tokenSet: LABELS_SET, showMenuLabels: true, overrides: {} },
 				async () => {
 					await page.goto(PROBE_URL, { waitUntil: 'domcontentloaded' })
 					const layers = await thematiqLayers(page)
@@ -305,7 +314,12 @@ test.describe('menu-labels', () => {
 			// rely on an earlier spec having left one behind.
 			await withThemeState(
 				browser,
-				{ hideSlogan: true, showMenuLabels: true, overrides: {} },
+				{
+					tokenSet: LABELS_SET,
+					hideSlogan: true,
+					showMenuLabels: true,
+					overrides: {},
+				},
 				async () => {
 					await page.goto(PROBE_URL, { waitUntil: 'domcontentloaded' })
 					const layers = await thematiqLayers(page)
@@ -850,7 +864,7 @@ test.describe('menu-labels', () => {
 			await ensureNonAdminUser(page)
 			await withThemeState(
 				browser,
-				{ hideSlogan: true, showMenuLabels: true },
+				{ tokenSet: LABELS_SET, hideSlogan: true, showMenuLabels: true },
 				async () => {
 					const anon = await anonymousPage(browser)
 					try {
@@ -903,7 +917,7 @@ test.describe('menu-labels', () => {
 			await ensureNonAdminUser(page)
 			await withThemeState(
 				browser,
-				{ hideSlogan: false, showMenuLabels: true },
+				{ tokenSet: LABELS_SET, hideSlogan: false, showMenuLabels: true },
 				async () => {
 					const anon = await anonymousPage(browser)
 					try {
