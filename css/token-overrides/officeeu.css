@@ -172,8 +172,12 @@ div.guest-box.login-box::after {
 	background-color: var(--color-main-background);
 }
 
-#content.app-files [data-test-id='files-list-filters'] .button-vue[aria-pressed='true'],
-#content.app-files [data-test-id='files-list-filters'] .button-vue[aria-expanded='true'] {
+#content.app-files
+	[data-test-id='files-list-filters']
+	.button-vue[aria-pressed='true'],
+#content.app-files
+	[data-test-id='files-list-filters']
+	.button-vue[aria-expanded='true'] {
 	border-color: var(--officeeu-color-blue);
 	background-color: var(--officeeu-color-blue-tint);
 	color: var(--officeeu-color-blue-hover);
