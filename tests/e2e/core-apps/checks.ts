@@ -117,7 +117,9 @@ export async function controlFindings(page: Page): Promise<Finding[]> {
 			const x = Math.min(Math.max(r.left + r.width / 2, 0), innerWidth - 1)
 			const y = Math.min(Math.max(r.top + r.height / 2, 0), innerHeight - 1)
 			const top = document.elementFromPoint(x, y)
-			if (top && top !== el && !el.contains(top) && !top.contains(el)) {
+			// an open modal, popover, menu or toast is meant to cover the page behind it
+			const overlay = top?.closest('.modal-mask, .modal-wrapper, [role="dialog"], .v-popper__popper, .v-popper__wrapper, .toastify, .app-menu__popover')
+			if (top && !overlay && top !== el && !el.contains(top) && !top.contains(el)) {
 				out.push({ check: 'covered', target: path(el), detail: `covered by ${path(top)}` })
 			}
 		}
