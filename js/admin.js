@@ -10,8 +10,8 @@
 	 * @return {string|undefined} The tag; undefined lets the browser decide.
 	 */
 	function userLocale() {
-		var root = document.documentElement
-		var tag = (root.getAttribute('data-locale') || root.lang || '')
+		var html = document.documentElement
+		var tag = (html.getAttribute('data-locale') || html.lang || '')
 			.replace(/@.*/, '')
 			.replace(/_/g, '-')
 		try {

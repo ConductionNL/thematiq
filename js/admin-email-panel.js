@@ -15,6 +15,10 @@
 	var org = document.getElementById('nldesign-email-footer-org-name')
 	var footerLine = document.getElementById('nldesign-documents-footer-line')
 	var preview = document.getElementById('nldesign-documents-preview')
+	// Whether the template is saved as on: the server rendered the switch
+	// ticked for a saved-on template, and js/admin.js sends every answer with
+	// the 'thematiq:email-theming' event, so no DOM attribute is read back.
+	var savedOn = toggle !== null && toggle.checked
 
 	/**
 	 * A translated string of the app.
@@ -28,17 +32,13 @@
 
 	/**
 	 * The header line. Whether the template is on is the saved state, which
-	 * js/admin.js keeps in data-state from the server's answers; the checkbox
+	 * js/admin.js sends with each server answer (kept in savedOn); the checkbox
 	 * says it before a save and after a refused one.
 	 *
 	 * @return {string} The line.
 	 */
 	function line() {
-		var root = document.getElementById('nldesign-email-theming')
-		var mail =
-			root !== null && root.getAttribute('data-state') === 'enabled'
-				? tr('Email template on')
-				: tr('Email template off')
+		var mail = savedOn ? tr('Email template on') : tr('Email template off')
 		var logo =
 			preview !== null && preview.querySelector('img') !== null
 				? tr('document logo set')
@@ -133,7 +133,13 @@
 		new MutationObserver(render).observe(preview, { childList: true })
 	}
 	// js/admin.js fills the toggle and the footer fields once the panel opens.
-	document.addEventListener('thematiq:email-theming', render)
+	document.addEventListener('thematiq:email-theming', function (event) {
+		var state = event.detail && event.detail.state
+		if (state) {
+			savedOn = state.state === 'enabled'
+		}
+		render()
+	})
 
 	if (window.ThematiqPanels !== undefined) {
 		window.ThematiqPanels.register('email', {

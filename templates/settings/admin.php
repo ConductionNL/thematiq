@@ -580,7 +580,7 @@ if ($_['mockUi'] === true) {
 		?>
 		<section class="thematiq-card thematiq-core-card" id="thematiq-core-dark-logo" aria-labelledby="thematiq-core-dark-logo-title">
 			<h2 id="thematiq-core-dark-logo-title" class="thematiq-card__title"><?php p($l->t('Dark version of the logo')); ?></h2>
-			<form class="thematiq-core-dark-logo" id="thematiq-core-dark-logo-form" data-saved="<?php p($darkLogo['mode']); ?>" novalidate>
+			<form class="thematiq-core-dark-logo" id="thematiq-core-dark-logo-form" novalidate>
 				<fieldset class="thematiq-core-dark-logo__choice">
 					<legend class="thematiq-core-dark-logo__legend"><?php p($l->t('Logo on a dark background')); ?></legend>
 					<?php foreach ($darkOptions as [$value, $label, $hint]): ?>

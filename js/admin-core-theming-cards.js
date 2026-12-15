@@ -480,6 +480,10 @@
 			}
 		})
 
+		// The saved mode: the mode the server rendered as chosen, then the one
+		// the last save returned. Kept here, not read back from the markup.
+		var savedMode = chosen()
+
 		form.addEventListener('submit', function (event) {
 			event.preventDefault()
 			var mode = chosen()
@@ -487,7 +491,7 @@
 				fileInput.files && fileInput.files.length > 0
 					? fileInput.files[0]
 					: null
-			if (mode === form.getAttribute('data-saved') && file === null) {
+			if (mode === savedMode && file === null) {
 				say(status, t('thematiq', 'Nothing changed.'))
 				return
 			}
@@ -529,7 +533,7 @@
 					).then(jsonOrError)
 				})
 				.then(function (data) {
-					form.setAttribute('data-saved', data.mode)
+					savedMode = data.mode
 					say(status, t('thematiq', 'Saved.'))
 				})
 				.catch(function (error) {
