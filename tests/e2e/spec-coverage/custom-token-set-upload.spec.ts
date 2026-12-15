@@ -193,10 +193,8 @@ test.describe('custom-token-set-upload', () => {
 
 	// @e2e exclude openspec/specs/custom-token-sets/spec.md#dtcg-color-tokens-map-onto-the-nldesign-vocabulary
 	// Mapping logic — PHPUnit on DesignTokensMapper with DTCG fixtures.
-	// @e2e exclude openspec/specs/custom-token-sets/spec.md#unmapped-dtcg-tokens-degrade-to-skipped-counts
-	// Mapping tolerance — PHPUnit on the mapper.
-	// @e2e exclude openspec/specs/custom-token-sets/spec.md#malformed-json-is-rejected
-	// Parse guard — Newman on the controller (422).
+	// Scenarios unmapped-dtcg-tokens-degrade-to-skipped-counts and
+	// malformed-json-is-rejected: covered in custom-token-set-dtcg-import.spec.ts.
 
 	// -----------------------------------------------------------------------
 	// Requirement: WCAG AA Contrast Warnings on Upload
