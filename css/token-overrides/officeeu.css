@@ -448,6 +448,14 @@ body#body-login .input-field__input:focus-visible {
 	display: none;
 }
 
+/* Content bar (FilesList board): the board draws breadcrumb, filter chips,
+ * sort and view toggle, and no recommendations strip. Files puts every
+ * registered list header in a files-list__header-<id> wrapper; the
+ * recommendations app registers the id 'recommendations'. */
+#content.app-files .files-list__header-recommendations {
+	display: none;
+}
+
 /* Quota card on the navigation's foot. */
 #content.app-files .app-navigation .app-navigation-entry__settings-quota,
 #content.app-files .app-navigation-entry--quota {
