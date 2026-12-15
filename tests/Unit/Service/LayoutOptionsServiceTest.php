@@ -788,6 +788,28 @@ class LayoutOptionsServiceTest extends TestCase {
 	}//end testTheHairlineBarNeedsTheLightLayout()
 
 	/**
+	 * The dark bar is an accepted header style that loads the workplace bar
+	 * with its own differences right after it; with the default layout
+	 * neither loads, and no shipped set names it yet.
+	 *
+	 * @spec openspec/changes/header-style-dark/specs/workplace-layout/spec.md#requirement-the-header-style-is-a-layout-option
+	 *
+	 * @return void
+	 */
+	public function testTheDarkBarNeedsTheLightLayout(): void {
+		$this->assertNotContains(needle: 'header-dark', haystack: $this->service->stylesheets(tokenSet: 'zuiddrecht'));
+		$this->assertTrue(condition: $this->service->accepts(key: 'header_style', value: 'dark'));
+		$this->assertSame(expected: '', actual: $this->service->setOption(key: 'header_style', value: 'dark'));
+		$sheets = $this->service->stylesheets(tokenSet: 'zuiddrecht');
+		$this->assertSame(
+			expected: ['header-workplace', 'header-dark'],
+			actual: array_values(array_intersect($sheets, ['header-workplace', 'header-dark', 'header-hairline']))
+		);
+		$this->assertNotContains(needle: 'header-dark', haystack: $this->service->stylesheets(tokenSet: 'utrecht'));
+		$this->assertNotContains(needle: 'header-workplace', haystack: $this->service->stylesheets(tokenSet: 'utrecht'));
+	}//end testTheDarkBarNeedsTheLightLayout()
+
+	/**
 	 * Mail, Calendar and Deck get their own stylesheet on their own pages, only
 	 * with the light layout and whatever the header; any other app, Files
 	 * included, and a page without an app, gets none.
