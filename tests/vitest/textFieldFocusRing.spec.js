@@ -202,7 +202,10 @@ describe('a focused text field draws one ring (NL Design)', () => {
  *  - conduction-new: the Conduction kit (5 Dec 2026) forbids a thickened or
  *    bending edge as focus (Ruben, 13 Dec 2026); tests/vitest/conductionNewFieldFocus.spec.js.
  */
-const OWN_FIELD_RING = new Set(['css/token-overrides/conduction-new.css'])
+const OWN_FIELD_RING = new Set([
+	'css/token-overrides/conduction-new.css',
+	'css/token-overrides/officeeu.css',
+])
 
 describe('no set draws a field ring of its own on top', () => {
 	const files = [

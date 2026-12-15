@@ -772,9 +772,10 @@ describe('officeeu: product squares and sign-in fields', () => {
 		expect(decl('.input-field__main-wrapper:focus-within', 'outline')).toEqual([
 			'0',
 		])
-		expect(decl('.input-field__input:focus', 'box-shadow')).toEqual([
-			'0 0 0 1px var(--officeeu-color-blue)',
+		expect(decl('.input-field__input:focus', 'outline')).toEqual([
+			'1px solid var(--officeeu-color-blue)',
 		])
+		expect(decl('.input-field__input:focus', 'box-shadow')).toEqual(['none'])
 	})
 })
 
