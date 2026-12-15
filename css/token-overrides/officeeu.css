@@ -288,8 +288,12 @@ div.guest-box.login-box::after {
 	--officeeu-preview-opacity: 0;
 }
 
-#content.app-files .files-list__row[data-cy-files-list-row-mime='application/pdf'] .files-list__row-icon,
-#content.app-files .files-list__row[data-cy-files-list-row-name$='.pdf' i] .files-list__row-icon {
+#content.app-files
+	.files-list__row[data-cy-files-list-row-mime='application/pdf']
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.pdf' i]
+	.files-list__row-icon {
 	--officeeu-product: var(--officeeu-color-muted);
 	--officeeu-product-ground: var(--officeeu-color-soft);
 	--officeeu-office: var(--officeeu-color-muted);
@@ -298,10 +302,18 @@ div.guest-box.login-box::after {
 	--officeeu-preview-opacity: 0;
 }
 
-#content.app-files .files-list__row[data-cy-files-list-row-mime^='text/plain'] .files-list__row-icon,
-#content.app-files .files-list__row[data-cy-files-list-row-mime='text/markdown'] .files-list__row-icon,
-#content.app-files .files-list__row[data-cy-files-list-row-name$='.md' i] .files-list__row-icon,
-#content.app-files .files-list__row[data-cy-files-list-row-name$='.txt' i] .files-list__row-icon {
+#content.app-files
+	.files-list__row[data-cy-files-list-row-mime^='text/plain']
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-mime='text/markdown']
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.md' i]
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.txt' i]
+	.files-list__row-icon {
 	--officeeu-product: var(--officeeu-color-muted);
 	--officeeu-product-ground: var(--officeeu-color-soft);
 	--officeeu-office: var(--officeeu-color-muted);
@@ -338,7 +350,10 @@ div.guest-box.login-box::after {
 #content.app-files .files-list__row .files-list__row-icon {
 	position: relative;
 	border-radius: 7px;
-	background-color: var(--officeeu-office, var(--officeeu-product-ground, transparent));
+	background-color: var(
+		--officeeu-office,
+		var(--officeeu-product-ground, transparent)
+	);
 	color: var(--officeeu-product, inherit);
 }
 
@@ -480,8 +495,10 @@ body#body-login .input-field__input:focus-visible {
 	width: 24px;
 	height: 24px;
 	background-color: var(--officeeu-color-teal-text);
-	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12,1L3,5V11C3,16.55 6.84,21.74 12,23C17.16,21.74 21,16.55 21,11V5L12,1M10,17L6,13L7.41,11.59L10,14.17L16.59,7.58L18,9L10,17Z'/%3E%3C/svg%3E") center / contain no-repeat;
-	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12,1L3,5V11C3,16.55 6.84,21.74 12,23C17.16,21.74 21,16.55 21,11V5L12,1M10,17L6,13L7.41,11.59L10,14.17L16.59,7.58L18,9L10,17Z'/%3E%3C/svg%3E") center / contain no-repeat;
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12,1L3,5V11C3,16.55 6.84,21.74 12,23C17.16,21.74 21,16.55 21,11V5L12,1M10,17L6,13L7.41,11.59L10,14.17L16.59,7.58L18,9L10,17Z'/%3E%3C/svg%3E")
+		center / contain no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12,1L3,5V11C3,16.55 6.84,21.74 12,23C17.16,21.74 21,16.55 21,11V5L12,1M10,17L6,13L7.41,11.59L10,14.17L16.59,7.58L18,9L10,17Z'/%3E%3C/svg%3E")
+		center / contain no-repeat;
 }
 
 .thematiq-files-slot-note__title {

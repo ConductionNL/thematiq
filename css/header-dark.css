@@ -26,8 +26,14 @@
 
 /* The page's colours, kept before the bar redefines them for its own children. */
 body:not(#body-login) {
-	--thematiq-dark-bar-background: var(--nldesign-color-header-background, var(--color-primary));
-	--thematiq-dark-bar-text: var(--nldesign-color-header-text, var(--color-primary-text));
+	--thematiq-dark-bar-background: var(
+		--nldesign-color-header-background,
+		var(--color-primary)
+	);
+	--thematiq-dark-bar-text: var(
+		--nldesign-color-header-text,
+		var(--color-primary-text)
+	);
 	--thematiq-page-main-text: var(--color-main-text);
 	--thematiq-page-maxcontrast: var(--color-text-maxcontrast);
 	--thematiq-page-border: var(--color-border);
@@ -38,9 +44,21 @@ body:not(#body-login) {
 /* The bar: the set's header colour, light text on it. */
 body:not(#body-login) #header {
 	--color-main-text: var(--thematiq-dark-bar-text);
-	--color-text-maxcontrast: color-mix(in srgb, var(--thematiq-dark-bar-text) 72%, transparent);
-	--color-border: color-mix(in srgb, var(--thematiq-dark-bar-text) 24%, transparent);
-	--color-background-hover: color-mix(in srgb, var(--thematiq-dark-bar-text) 12%, transparent);
+	--color-text-maxcontrast: color-mix(
+		in srgb,
+		var(--thematiq-dark-bar-text) 72%,
+		transparent
+	);
+	--color-border: color-mix(
+		in srgb,
+		var(--thematiq-dark-bar-text) 24%,
+		transparent
+	);
+	--color-background-hover: color-mix(
+		in srgb,
+		var(--thematiq-dark-bar-text) 12%,
+		transparent
+	);
 	--color-main-background: var(--thematiq-dark-bar-background);
 	--color-background-plain-text: var(--thematiq-dark-bar-text);
 	--nldesign-component-header-color: var(--thematiq-dark-bar-text);
@@ -51,16 +69,18 @@ body:not(#body-login) #header {
 }
 
 /* The search field and every menu that opens from the bar keep the page's colours. */
-body:not(#body-login) #header :is(
-	.unified-search-input,
-	.local-unified-search--open,
-	.thematiq-quick-add__menu,
-	.header-menu__wrapper,
-	.header-menu__content,
-	.account-menu,
-	[role='menu'],
-	[role='dialog']
-) {
+body:not(#body-login)
+	#header
+	:is(
+		.unified-search-input,
+		.local-unified-search--open,
+		.thematiq-quick-add__menu,
+		.header-menu__wrapper,
+		.header-menu__content,
+		.account-menu,
+		[role='menu'],
+		[role='dialog']
+	) {
 	--color-main-text: var(--thematiq-page-main-text);
 	--color-text-maxcontrast: var(--thematiq-page-maxcontrast);
 	--color-border: var(--thematiq-page-border);
@@ -77,4 +97,3 @@ body:not(#body-login) #header .unified-search-input__button {
 	background-color: var(--thematiq-page-background) !important;
 	color: var(--thematiq-page-main-text) !important;
 }
-

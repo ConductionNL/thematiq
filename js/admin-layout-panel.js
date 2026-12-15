@@ -841,8 +841,9 @@
 			after === true && effective('thematiq-workplace-layout') === 'light'
 		var workplace =
 			light === true
-			&& ['workplace', 'hairline', 'dark'].indexOf(effective('thematiq-header-style'))
-				!== -1
+			&& ['workplace', 'hairline', 'dark'].indexOf(
+				effective('thematiq-header-style'),
+			) !== -1
 		var soft =
 			after === true
 			&& effective('thematiq-navigation-active-style') === 'soft'
@@ -930,12 +931,12 @@
 			light === true && effective('thematiq-header-style') === 'dark'
 				? tr('Top bar in the primary colour')
 				: light === true
-				? ['workplace', 'hairline'].indexOf(
-						effective('thematiq-header-style'),
-					) !== -1
-					? tr('White top bar with your name and role')
-					: tr('White top bar')
-				: tr('Top bar in the primary colour')
+					? ['workplace', 'hairline'].indexOf(
+							effective('thematiq-header-style'),
+						) !== -1
+						? tr('White top bar with your name and role')
+						: tr('White top bar')
+					: tr('Top bar in the primary colour')
 		var width = effective('thematiq-navigation-width-input')
 		var parts = [bar]
 		if (width !== '') {
