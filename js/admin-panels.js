@@ -222,7 +222,9 @@
 			}
 			// A switch drawn inside its own label travels with it, so it keeps its name and text.
 			var option =
-				control.closest('.nldesign-option') || control.closest('label') || control
+				control.closest('.nldesign-option')
+				|| control.closest('label')
+				|| control
 			borrowed.push({
 				option: option,
 				parent: option.parentNode,
@@ -288,9 +290,7 @@
 	 */
 	function focusOnTab() {
 		var focused = document.activeElement
-		return (
-			focused !== null && focused.hasAttribute('data-thematiq-tab-button')
-		)
+		return focused !== null && focused.hasAttribute('data-thematiq-tab-button')
 	}
 
 	/**

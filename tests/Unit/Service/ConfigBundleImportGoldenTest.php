@@ -75,6 +75,9 @@ use Random\Randomizer;
  * @uses   \OCA\Thematiq\Service\ConfigBundleImportReport
  * @uses   \OCA\Thematiq\Service\ConfigBundleChanges
  * @uses   \OCA\Thematiq\Service\IndexedJsonManifest
+ * @uses   \OCA\Thematiq\Service\AppMenuTopBarTitles
+ * @uses   \OCA\Thematiq\Service\CustomTokenSetLineage
+ * @uses   \OCA\Thematiq\Service\DecodedJsonFile
  */
 class ConfigBundleImportGoldenTest extends TestCase {
 

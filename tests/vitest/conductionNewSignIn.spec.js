@@ -30,30 +30,76 @@ const declsFor = (test, media = null) => {
 }
 
 describe('conduction-new sign-in', () => {
+	it('draws the brand copy in the panel, in nl and en, hidden on the phone', () => {
+		expect(
+			declsFor((s) => s === ':root body#body-login::after')['content'],
+		).toContain('Cases, documents')
+		expect(
+			declsFor((s) => s === ':root:lang(nl) body#body-login::after')[
+				'content'
+			],
+		).toContain('Zaken, documenten')
+		expect(
+			declsFor((s) => s === ':root:lang(nl) body#body-login .wrapper::before')[
+				'content'
+			],
+		).toContain('Welkom terug')
+		expect(
+			declsFor(
+				(s) =>
+					s.includes('body#body-login::after')
+					&& s.includes('.wrapper::before'),
+				'(max-width: 719px)',
+			)['display'],
+		).toBe('none')
+	})
+
+	it('keeps the field radius in every state so the focus ring follows it', () => {
+		expect(
+			declsFor(
+				(s) => s === ':root body#body-login .login-form .input-field__input',
+			)['border-radius'],
+		).toBe('6px')
+	})
+
 	it('stays light', () => {
-		expect(declsFor((s) => s === ':root body#body-login')['color-scheme']).toBe('light')
+		expect(declsFor((s) => s === ':root body#body-login')['color-scheme']).toBe(
+			'light',
+		)
 	})
 
 	it('splits 7/12 and 5/12', () => {
-		expect(declsFor((s) => s === ':root body#body-login')['--thematiq-login-split']).toBe('58.3333%')
-		expect(declsFor((s) => s === ':root body#body-login .wrapper')['padding-inline-start']).toBe('var(--thematiq-login-split)')
+		expect(
+			declsFor((s) => s === ':root body#body-login')['--thematiq-login-split'],
+		).toBe('58.3333%')
+		expect(
+			declsFor((s) => s === ':root body#body-login .wrapper')[
+				'padding-inline-start'
+			],
+		).toBe('var(--thematiq-login-split)')
 	})
 
 	it('paints the panel cobalt with the mesh and no gradient', () => {
 		const d = declsFor((s) => s === ':root body#body-login::before')
 		expect(d['background-color']).toBe('var(--c-blue-cobalt)')
-		expect(d['background-image']).toBe("url('../../img/login-mesh.svg')")
+		expect(d['background-image']).toMatch(
+			/url\('\.\.\/\.\.\/img\/login-mesh\.svg'\)$/,
+		)
 		expect(JSON.stringify(d)).not.toMatch(/gradient|rgba/)
 	})
 
 	it('ships the mesh with cobalt-600 outlines and the white wordmark', () => {
 		expect(read('img/login-mesh.svg')).toContain('#1b3a75')
 		expect(read('img/logos/conduction-new-dark.svg')).toContain('#FFFFFF')
-		expect(declsFor((s) => s === ':root body#body-login')['--nldesign-logo-url']).toContain('conduction-new-dark.svg')
+		expect(
+			declsFor((s) => s === ':root body#body-login')['--nldesign-logo-url'],
+		).toContain('conduction-new-dark.svg')
 	})
 
 	it('draws 48px fields and button with radius 6', () => {
-		expect(declsFor((s) => s.endsWith('.input-field__input'))['min-height']).toBe('48px')
+		expect(
+			declsFor((s) => s.endsWith('.input-field__input'))['min-height'],
+		).toBe('48px')
 		const b = declsFor((s) => s.endsWith("button[type='submit']"))
 		expect(b['min-height']).toBe('48px')
 		expect(b['border-radius']).toBe('6px')
@@ -65,8 +111,40 @@ describe('conduction-new sign-in', () => {
 		expect(d['background']).toBe('var(--c-red-50)')
 	})
 
+	it('draws the board app ring in the panel only where it fits', () => {
+		const d = declsFor((s) => s === ':root body#body-login::before')
+		expect(d['background-image']).toBe(
+			"url('../../img/login-app-ring.svg'), url('../../img/login-mesh.svg')",
+		)
+		expect(d['background-position']).toBe('left 440px center, right center')
+		expect(d['background-size']).toBe('312px 300px, auto 100%')
+		const narrow = declsFor(
+			(s) => s === ':root body#body-login::before',
+			'(max-width: 1299px), (max-height: 759px)',
+		)
+		expect(narrow['background-image']).toBe("url('../../img/login-mesh.svg')")
+
+		// The ring is the board's geometry: the white emblem hex and six app hexes.
+		const svg = read('img/login-app-ring.svg')
+		expect(svg).toContain('viewBox="0 0 312 300"')
+		expect(svg.match(/<polygon points=[^>]*fill="#1b3a75"/g)).toHaveLength(6)
+		for (const app of [
+			'Dossiq',
+			'Filinq',
+			'Pipelinq',
+			'Open Register',
+			'Integriq',
+			'Open Catalogi',
+		]) {
+			expect(svg).toContain(`>${app}</text>`)
+		}
+	})
+
 	it('goes to one column under 720px', () => {
-		const d = declsFor((s) => s === ':root body#body-login .wrapper', '(max-width: 719px)')
+		const d = declsFor(
+			(s) => s === ':root body#body-login .wrapper',
+			'(max-width: 719px)',
+		)
 		expect(d['padding-inline-start']).toBe('0')
 	})
 })

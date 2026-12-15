@@ -557,13 +557,17 @@ describe('narrowGate', () => {
 })
 
 describe('bisectCandidates', () => {
-	const sets = (count) => Array.from({ length: count }, (_, index) => `set-${index}`)
+	const sets = (count) =>
+		Array.from({ length: count }, (_, index) => `set-${index}`)
 	// A gate that fails whenever one of the bad sets is in, and counts its runs.
 	const gateFailingOn = (bad) => {
 		const gate = (group, kept) => {
 			gate.runs++
 			const failing = [...kept, ...group].filter((set) => bad.includes(set))
-			return { ok: failing.length === 0, failures: failing.map((set) => `${set}Test::testIt`) }
+			return {
+				ok: failing.length === 0,
+				failures: failing.map((set) => `${set}Test::testIt`),
+			}
 		}
 		gate.runs = 0
 		return gate
@@ -572,7 +576,12 @@ describe('bisectCandidates', () => {
 
 	it('finds the one failing set among 41 in far fewer runs than one per set', () => {
 		const gate = gateFailingOn(['set-21'])
-		const outcome = bisectCandidates(sets(41), ['set-21Test::testIt'], gate, never)
+		const outcome = bisectCandidates(
+			sets(41),
+			['set-21Test::testIt'],
+			gate,
+			never,
+		)
 		expect(outcome.rejected.map((row) => row.candidate)).toEqual(['set-21'])
 		expect(outcome.rejected[0].timedOut).toBe(false)
 		expect(outcome.rejected[0].failures).toEqual(['set-21Test::testIt'])
@@ -584,8 +593,20 @@ describe('bisectCandidates', () => {
 	it('rejects every failing set and keeps all the others, in order', () => {
 		const gate = gateFailingOn(['set-0', 'set-7', 'set-8'])
 		const outcome = bisectCandidates(sets(10), ['x'], gate, never)
-		expect(outcome.rejected.map((row) => row.candidate).sort()).toEqual(['set-0', 'set-7', 'set-8'])
-		expect(outcome.kept).toEqual(['set-1', 'set-2', 'set-3', 'set-4', 'set-5', 'set-6', 'set-9'])
+		expect(outcome.rejected.map((row) => row.candidate).sort()).toEqual([
+			'set-0',
+			'set-7',
+			'set-8',
+		])
+		expect(outcome.kept).toEqual([
+			'set-1',
+			'set-2',
+			'set-3',
+			'set-4',
+			'set-5',
+			'set-6',
+			'set-9',
+		])
 	})
 
 	it('rejects a single known-failing set without running the gate', () => {
@@ -603,12 +624,25 @@ describe('bisectCandidates', () => {
 			clock += 10
 			return gate(group, kept)
 		}
-		const outcome = bisectCandidates(sets(8), ['set-5Test::testIt'], timed, 15, () => clock)
-		const late = outcome.rejected.filter((row) => row.timedOut).map((row) => row.candidate)
+		const outcome = bisectCandidates(
+			sets(8),
+			['set-5Test::testIt'],
+			timed,
+			15,
+			() => clock,
+		)
+		const late = outcome.rejected
+			.filter((row) => row.timedOut)
+			.map((row) => row.candidate)
 		expect(gate.runs).toBe(2)
 		expect(late.length).toBeGreaterThan(0)
 		expect(outcome.kept).not.toContain('set-5')
-		expect([...outcome.kept, ...outcome.rejected.map((row) => row.candidate)].sort()).toEqual(sets(8).sort())
+		expect(
+			[
+				...outcome.kept,
+				...outcome.rejected.map((row) => row.candidate),
+			].sort(),
+		).toEqual(sets(8).sort())
 	})
 })
 
@@ -616,12 +650,18 @@ describe('retryDeadline', () => {
 	const minute = 60 * 1000
 	const startedAt = 1_000_000_000_000
 
-	it('keeps the retry\'s own budget when the whole run has time to spare', () => {
+	it("keeps the retry's own budget when the whole run has time to spare", () => {
 		// Started 3 minutes ago, a 1-minute full gate: 25 minutes of retry still end
 		// long before 45 minutes minus the closing gate.
 		const now = startedAt + 3 * minute
 		expect(
-			retryDeadline({ now, startedAt, fullGateMs: minute, retryBudgetMinutes: 25, timeBudgetMinutes: 45 }),
+			retryDeadline({
+				now,
+				startedAt,
+				fullGateMs: minute,
+				retryBudgetMinutes: 25,
+				timeBudgetMinutes: 45,
+			}),
 		).toBe(now + 25 * minute)
 	})
 
@@ -631,15 +671,31 @@ describe('retryDeadline', () => {
 		// minute 37 and the closing gate at about 52, past the 45-minute run budget.
 		const now = startedAt + 12 * minute
 		const fullGateMs = 10 * minute
-		const deadline = retryDeadline({ now, startedAt, fullGateMs, retryBudgetMinutes: 25, timeBudgetMinutes: 45 })
-		expect(deadline).toBe(startedAt + 45 * minute - fullGateMs * CLOSING_GATE_MARGIN)
-		expect(deadline + fullGateMs * CLOSING_GATE_MARGIN).toBeLessThanOrEqual(startedAt + 45 * minute)
+		const deadline = retryDeadline({
+			now,
+			startedAt,
+			fullGateMs,
+			retryBudgetMinutes: 25,
+			timeBudgetMinutes: 45,
+		})
+		expect(deadline).toBe(
+			startedAt + 45 * minute - fullGateMs * CLOSING_GATE_MARGIN,
+		)
+		expect(deadline + fullGateMs * CLOSING_GATE_MARGIN).toBeLessThanOrEqual(
+			startedAt + 45 * minute,
+		)
 		expect(deadline).toBeLessThan(now + 25 * minute)
 	})
 
 	it('starts no retry run at all when the run budget is already spent', () => {
 		const now = startedAt + 40 * minute
-		const deadline = retryDeadline({ now, startedAt, fullGateMs: 10 * minute, retryBudgetMinutes: 25, timeBudgetMinutes: 45 })
+		const deadline = retryDeadline({
+			now,
+			startedAt,
+			fullGateMs: 10 * minute,
+			retryBudgetMinutes: 25,
+			timeBudgetMinutes: 45,
+		})
 		expect(deadline).toBeLessThan(now)
 		// bisectCandidates then rejects the whole group untried, as not judged.
 		let runs = 0

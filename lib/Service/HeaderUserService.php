@@ -163,6 +163,8 @@ class HeaderUserService {
 	 *
 	 * @return string|null The role.
 	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - CopyValues::pick() is a pure, stateless helper
+	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-shows-the-name-and-the-role
 	 */
 	private function translatedRole(string $userId): ?string {

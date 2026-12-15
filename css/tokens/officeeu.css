@@ -75,6 +75,16 @@
 	--officeeu-color-soft: #EFF0F7;
 	--officeeu-color-chip: #F5F5F5;
 	--officeeu-color-ground: #F9F9F9;
+	/* Product colours of the file squares (boards officeeu/FilesGrid): EU Docs,
+	 * EU Spreadsheet, EU Presentation and images, each with its pale ground. */
+	--officeeu-product-docs: #491C84;
+	--officeeu-product-docs-ground: #F4EFFA;
+	--officeeu-product-sheet: #7D4E24;
+	--officeeu-product-sheet-ground: #F7F1EC;
+	--officeeu-product-slides: #00979E;
+	--officeeu-product-slides-ground: #E9F6F6;
+	--officeeu-product-image: #AA0059;
+	--officeeu-product-image-ground: #F9EEF4;
 
 	/* Logo image: the white wordmark with the yellow tag, for the navy bar.
 	 * It is 3.34 times as wide as it is high; 107px gives it 32px. */

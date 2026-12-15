@@ -50,7 +50,12 @@ function occ(args: string[]): string | null {
 }
 
 /** Call the provisioning API as the admin page. */
-async function ocs(admin: Page, method: string, url: string, form: Record<string, string>): Promise<{ http: number, text: string }> {
+async function ocs(
+	admin: Page,
+	method: string,
+	url: string,
+	form: Record<string, string>,
+): Promise<{ http: number; text: string }> {
 	return admin.evaluate(
 		async ({ method, url, form }) => {
 			const res = await fetch(url, {
@@ -74,23 +79,34 @@ async function ocs(admin: Page, method: string, url: string, form: Record<string
  */
 async function asPerson(
 	browser: import('@playwright/test').Browser,
-	person: { id: string, name: string, role: string, language?: string },
+	person: { id: string; name: string; role: string; language?: string },
 	fn: (page: Page) => Promise<void>,
 ): Promise<void> {
 	const ctx = await adminContext(browser)
 	const admin = await ctx.newPage()
 	await admin.goto(FILES, { waitUntil: 'domcontentloaded' })
-	await admin.waitForFunction(() => typeof (window as any).OC?.requestToken === 'string')
+	await admin.waitForFunction(
+		() => typeof (window as any).OC?.requestToken === 'string',
+	)
 	await confirmAdminPassword(admin)
 	const users = '/ocs/v2.php/cloud/users'
 	await ocs(admin, 'DELETE', `${users}/${person.id}?format=json`, {})
 	try {
-		const made = await ocs(admin, 'POST', `${users}?format=json`, { userid: person.id, password: PASS, displayName: person.name })
+		const made = await ocs(admin, 'POST', `${users}?format=json`, {
+			userid: person.id,
+			password: PASS,
+			displayName: person.name,
+		})
 		expect(made.http, made.text).toBe(200)
 		const edits: Record<string, string> = { role: person.role }
 		if (person.language !== undefined) edits.language = person.language
 		for (const [key, value] of Object.entries(edits)) {
-			const edited = await ocs(admin, 'PUT', `${users}/${person.id}?format=json`, { key, value })
+			const edited = await ocs(
+				admin,
+				'PUT',
+				`${users}/${person.id}?format=json`,
+				{ key, value },
+			)
 			expect(edited.http, `${key}: ${edited.text}`).toBe(200)
 		}
 		const session = await loginAs(browser, person.id, PASS)
@@ -108,76 +124,127 @@ async function asPerson(
 /** The label as drawn: initials, name, role (null without one), and the button's title. */
 async function label(page: Page) {
 	await expect(page.locator(CHIP)).toBeAttached({ timeout: 30_000 })
-	return page.evaluate(({ chip, trigger }) => {
-		const el = document.querySelector(chip) as HTMLElement
-		const role = el.querySelector('.thematiq-user-chip__role')
-		return {
-			initials: el.querySelector('.thematiq-user-chip__avatar')?.textContent ?? null,
-			name: el.querySelector('.thematiq-user-chip__name')?.textContent ?? null,
-			role: role === null ? null : role.textContent,
-			hidden: el.getAttribute('aria-hidden'),
-			visible: el.getBoundingClientRect().width > 0,
-			title: document.querySelector(trigger)?.getAttribute('title') ?? null,
-		}
-	}, { chip: CHIP, trigger: TRIGGER })
+	return page.evaluate(
+		({ chip, trigger }) => {
+			const el = document.querySelector(chip) as HTMLElement
+			const role = el.querySelector('.thematiq-user-chip__role')
+			return {
+				initials:
+					el.querySelector('.thematiq-user-chip__avatar')?.textContent
+					?? null,
+				name:
+					el.querySelector('.thematiq-user-chip__name')?.textContent
+					?? null,
+				role: role === null ? null : role.textContent,
+				hidden: el.getAttribute('aria-hidden'),
+				visible: el.getBoundingClientRect().width > 0,
+				title:
+					document.querySelector(trigger)?.getAttribute('title') ?? null,
+			}
+		},
+		{ chip: CHIP, trigger: TRIGGER },
+	)
 }
 
 test.describe('the name and the role in the workplace bar', () => {
 	test.describe.configure({ mode: 'serial' })
 
 	// @e2e workplace-layout::the-boards-person
-	test('Pieter Jansen, Woo-coördinator: PJ, the name and the role in the bar', async ({ browser }) => {
+	test('Pieter Jansen, Woo-coördinator: PJ, the name and the role in the bar', async ({
+		browser,
+	}) => {
 		await withThemeState(browser, { tokenSet: 'zuiddrecht' }, async () => {
-			await asPerson(browser, { id: 'e2e-pieter', name: 'Pieter Jansen', role: 'Woo-coördinator' }, async (page) => {
-				await page.goto(FILES, { waitUntil: 'domcontentloaded' })
-				const drawn = await label(page)
-				expect(drawn.initials).toBe('PJ')
-				expect(drawn.name).toBe('Pieter Jansen')
-				expect(drawn.role).toBe('Woo-coördinator')
-				expect(drawn.hidden).toBe('true')
-				expect(drawn.visible).toBe(true)
-				expect(drawn.title).toBe('Pieter Jansen, Woo-coördinator')
-				await expect(page.locator('#header')).toHaveAttribute('data-thematiq-user-chip', '')
-				// Nextcloud's menu button stays and opens the real account menu.
-				await page.locator(TRIGGER).click()
-				await expect(page.locator('#header-menu-user-menu')).toBeVisible()
-			})
+			await asPerson(
+				browser,
+				{ id: 'e2e-pieter', name: 'Pieter Jansen', role: 'Woo-coördinator' },
+				async (page) => {
+					await page.goto(FILES, { waitUntil: 'domcontentloaded' })
+					const drawn = await label(page)
+					expect(drawn.initials).toBe('PJ')
+					expect(drawn.name).toBe('Pieter Jansen')
+					expect(drawn.role).toBe('Woo-coördinator')
+					expect(drawn.hidden).toBe('true')
+					expect(drawn.visible).toBe(true)
+					expect(drawn.title).toBe('Pieter Jansen, Woo-coördinator')
+					await expect(page.locator('#header')).toHaveAttribute(
+						'data-thematiq-user-chip',
+						'',
+					)
+					// Nextcloud's menu button stays and opens the real account menu.
+					await page.locator(TRIGGER).click()
+					await expect(
+						page.locator('#header-menu-user-menu'),
+					).toBeVisible()
+				},
+			)
 		})
 	})
 
 	// @e2e workplace-layout::no-role
-	test('without a profile role: the initials and the name only', async ({ browser }) => {
+	test('without a profile role: the initials and the name only', async ({
+		browser,
+	}) => {
 		await withThemeState(browser, { tokenSet: 'zuiddrecht' }, async () => {
-			await asPerson(browser, { id: 'e2e-norole', name: 'Joost de Wit', role: '' }, async (page) => {
-				await page.goto(FILES, { waitUntil: 'domcontentloaded' })
-				const drawn = await label(page)
-				expect(drawn.initials).toBe('JW')
-				expect(drawn.name).toBe('Joost de Wit')
-				expect(drawn.role).toBeNull()
-				expect(drawn.title).toBe('Joost de Wit')
-			})
+			await asPerson(
+				browser,
+				{ id: 'e2e-norole', name: 'Joost de Wit', role: '' },
+				async (page) => {
+					await page.goto(FILES, { waitUntil: 'domcontentloaded' })
+					const drawn = await label(page)
+					expect(drawn.initials).toBe('JW')
+					expect(drawn.name).toBe('Joost de Wit')
+					expect(drawn.role).toBeNull()
+					expect(drawn.title).toBe('Joost de Wit')
+				},
+			)
 		})
 	})
 
 	// @e2e workplace-layout::the-role-in-the-pages-language
-	test("the role follows the page's language through the role translations", async ({ browser }) => {
-		test.skip(occ(['status']) === null, 'occ does not reach the instance; set THEMATIQ_E2E_OCC (for example "php /path/to/nextcloud/occ")')
+	test("the role follows the page's language through the role translations", async ({
+		browser,
+	}) => {
+		test.skip(
+			occ(['status']) === null,
+			'occ does not reach the instance; set THEMATIQ_E2E_OCC (for example "php /path/to/nextcloud/occ")',
+		)
 		const id = 'e2e-sanne'
 		await withThemeState(browser, { tokenSet: 'zuiddrecht' }, async () => {
-			await asPerson(browser, { id, name: 'Sanne Verhoeven', role: 'Registratiemedewerker', language: 'en' }, async (page) => {
-				expect(occ(['user:setting', id, 'thematiq', 'role_translations', '{"en":"Registration officer"}'])).not.toBeNull()
-				await page.goto(FILES, { waitUntil: 'domcontentloaded' })
-				let drawn = await label(page)
-				expect(drawn.role).toBe('Registration officer')
-				expect(drawn.title).toBe('Sanne Verhoeven, Registration officer')
+			await asPerson(
+				browser,
+				{
+					id,
+					name: 'Sanne Verhoeven',
+					role: 'Registratiemedewerker',
+					language: 'en',
+				},
+				async (page) => {
+					expect(
+						occ([
+							'user:setting',
+							id,
+							'thematiq',
+							'role_translations',
+							'{"en":"Registration officer"}',
+						]),
+					).not.toBeNull()
+					await page.goto(FILES, { waitUntil: 'domcontentloaded' })
+					let drawn = await label(page)
+					expect(drawn.role).toBe('Registration officer')
+					expect(drawn.title).toBe('Sanne Verhoeven, Registration officer')
 
-				expect(occ(['user:setting', id, 'core', 'lang', 'nl'])).not.toBeNull()
-				await page.goto(FILES, { waitUntil: 'domcontentloaded' })
-				await expect(page.locator('html')).toHaveAttribute('lang', /^nl/)
-				drawn = await label(page)
-				expect(drawn.role).toBe('Registratiemedewerker')
-				expect(drawn.title).toBe('Sanne Verhoeven, Registratiemedewerker')
-			})
+					expect(
+						occ(['user:setting', id, 'core', 'lang', 'nl']),
+					).not.toBeNull()
+					await page.goto(FILES, { waitUntil: 'domcontentloaded' })
+					await expect(page.locator('html')).toHaveAttribute('lang', /^nl/)
+					drawn = await label(page)
+					expect(drawn.role).toBe('Registratiemedewerker')
+					expect(drawn.title).toBe(
+						'Sanne Verhoeven, Registratiemedewerker',
+					)
+				},
+			)
 		})
 	})
 	// @e2e workplace-layout::a-long-role

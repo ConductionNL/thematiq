@@ -34,13 +34,6 @@ final class AppMenuExternalApp {
 	 *
 	 * @var array<string, string>
 	 */
-	/**
-	 * A language code a title or payoff map is keyed by: `nl`, `en`, `en_GB`, `pt-BR`.
-	 *
-	 * @var string
-	 */
-	private const LANGUAGE = '/^[a-z]{2,3}([_-][A-Za-z]{2,4})?$/';
-
 	public const LIBRARY = [
 		'link' => 'M3.9,12C3.9,10.29 5.29,8.9 7,8.9H11V7H7A5,5 0 0,0 2,12A5,5 0 0,0 7,17H11V15.1H7C5.29,15.1 3.9,13.71 '
 			. '3.9,12M8,13H16V11H8V13M17,7H13V8.9H17C18.71,8.9 20.1,10.29 20.1,12C20.1,13.71 18.71,15.1 17,15.1H13V'
@@ -200,9 +193,9 @@ final class AppMenuExternalApp {
 			$id = bin2hex(random_bytes(6));
 		}
 
-		$title = self::words(value: ($app['title'] ?? null), max: 60);
-		$payoff = self::words(value: ($app['payoff'] ?? ''), max: 80);
-		$url = self::address(value: ($app['url'] ?? null));
+		$title = AppMenuExternalAppFields::words(value: ($app['title'] ?? null), max: 60);
+		$payoff = AppMenuExternalAppFields::words(value: ($app['payoff'] ?? ''), max: 80);
+		$url = AppMenuExternalAppFields::address(value: ($app['url'] ?? null));
 		$icon = self::icon(value: ($app['icon'] ?? null));
 		$visible = ($app['visible'] ?? true);
 		$order = filter_var(($app['order'] ?? $index), FILTER_VALIDATE_INT);
@@ -216,42 +209,6 @@ final class AppMenuExternalApp {
 		return ['id' => $id, 'title' => $title, 'payoff' => $payoff, 'url' => $url, 'icon' => $icon, 'visible' => $visible, 'order' => $order];
 	}//end clean()
 
-	/**
-	 * A title or payoff: one line of text, or a map of language code to such a line
-	 * (`{"nl": "archief van het ministerie", "en": "the ministry's archive"}`).
-	 *
-	 * @param mixed $value The text or the map.
-	 * @param int $max The most characters per text.
-	 *
-	 * @return string|array<string, string>|null The text or the map, or null when it is not allowed.
-	 *
-	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-external-apps-are-checked-on-the-server
-	 */
-	private static function words(mixed $value, int $max): string|array|null {
-		if (is_array($value) === false) {
-			return self::text(value: $value, max: $max);
-		}
-
-		if ($value === [] || count($value) > 20) {
-			return null;
-		}
-
-		$map = [];
-		foreach ($value as $language => $text) {
-			$clean = self::text(value: $text, max: $max);
-			if (is_string($language) === false || preg_match(self::LANGUAGE, $language) !== 1 || $clean === null) {
-				return null;
-			}
-
-			$map[$language] = $clean;
-		}
-
-		if (implode('', $map) === '') {
-			return '';
-		}
-
-		return $map;
-	}//end words()
 
 	/**
 	 * A title or payoff in one language: the text as written, or the map's entry for the
@@ -285,72 +242,6 @@ final class AppMenuExternalApp {
 		return '';
 	}//end inLanguage()
 
-	/**
-	 * A single line of text without markup, trimmed, at most `max` characters.
-	 *
-	 * @param mixed $value The text.
-	 * @param int $max The most characters.
-	 *
-	 * @return string|null The text, or null when it is not allowed.
-	 *
-	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-external-apps-are-checked-on-the-server
-	 */
-	private static function text(mixed $value, int $max): ?string {
-		if (is_string($value) === false) {
-			return null;
-		}
-
-		$value = trim($value);
-		if (mb_strlen($value) > $max || preg_match('/[<>\x00-\x1F\x7F]/u', $value) === 1) {
-			return null;
-		}
-
-		return $value;
-	}//end text()
-
-	/**
-	 * An https address with a host, or null. Plain http is allowed only on this machine's loopback
-	 * address (localhost, 127.x, ::1), where a development or demo service runs without TLS.
-	 *
-	 * @param mixed $value The address.
-	 *
-	 * @return string|null The address.
-	 *
-	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-external-apps-are-checked-on-the-server
-	 */
-	private static function address(mixed $value): ?string {
-		if (is_string($value) === false || strlen($value) > 2000) {
-			return null;
-		}
-
-		$value = trim($value);
-		$parts = parse_url($value);
-		if ($parts === false || ($parts['host'] ?? '') === '' || isset($parts['user']) === true || preg_match('/\s/', $value) === 1) {
-			return null;
-		}
-
-		$scheme = strtolower($parts['scheme'] ?? '');
-		if ($scheme !== 'https' && ($scheme !== 'http' || self::isLoopback(host: $parts['host']) === false)) {
-			return null;
-		}
-
-		return $value;
-	}//end address()
-
-	/**
-	 * Whether a host is this machine's loopback address.
-	 *
-	 * @param string $host The host.
-	 *
-	 * @return bool True for localhost, 127.x and ::1.
-	 *
-	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-external-apps-are-checked-on-the-server
-	 */
-	private static function isLoopback(string $host): bool {
-		$host = strtolower(trim($host, '[]'));
-
-		return $host === 'localhost' || $host === '::1' || preg_match('/^127(\.\d{1,3}){3}$/', $host) === 1;
-	}//end isLoopback()
 
 	/**
 	 * Every icon an external app may name: the library the dialog offers, and the icons the

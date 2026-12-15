@@ -18,7 +18,9 @@ const sheet = read('css/token-overrides/kvk.css').replace(/\/\*[\s\S]*?\*\//g, '
 /** The declarations of the first rule whose selector contains every part. */
 const block = (...parts) => {
 	const rules = [...sheet.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
-	const rule = rules.find(([, selector]) => parts.every((part) => selector.includes(part)))
+	const rule = rules.find(([, selector]) =>
+		parts.every((part) => selector.includes(part)),
+	)
 	expect(rule, `rule with ${parts.join(' ')}`).toBeDefined()
 	return rule[2]
 }
@@ -26,8 +28,12 @@ const block = (...parts) => {
 describe('the KVK sidebar', () => {
 	it('draws the create button in the action colour, 42px', () => {
 		const button = block('.app-navigation-new .button-vue')
-		expect(button).toMatch(/background-color: var\(--nldesign-color-action\) !important;/)
-		expect(button).toMatch(/color: var\(--nldesign-color-action-text\) !important;/)
+		expect(button).toMatch(
+			/background-color: var\(--nldesign-color-action\) !important;/,
+		)
+		expect(button).toMatch(
+			/color: var\(--nldesign-color-action-text\) !important;/,
+		)
 		expect(button).toMatch(/height: 42px !important;/)
 		expect(block('.app-navigation-new .button-vue:hover')).toMatch(
 			/var\(--nldesign-color-action-hover\)/,
@@ -35,13 +41,24 @@ describe('the KVK sidebar', () => {
 	})
 
 	it('draws the selected entry as a light tint with a straight 3px primary line', () => {
-		const entry = block('.app-navigation-entry:not(.app-navigation-entry--legacy).active')
-		expect(entry).toMatch(/background-color: var\(--nldesign-color-primary-light\) !important;/)
-		expect(entry).toMatch(/box-shadow: inset 3px 0 0 var\(--nldesign-color-primary\) !important;/)
-		const label = block('.app-navigation-entry.active', '.app-navigation-entry-link')
+		const entry = block(
+			'.app-navigation-entry:not(.app-navigation-entry--legacy).active',
+		)
+		expect(entry).toMatch(
+			/background-color: var\(--nldesign-color-primary-light\) !important;/,
+		)
+		expect(entry).toMatch(
+			/box-shadow: inset 3px 0 0 var\(--nldesign-color-primary\) !important;/,
+		)
+		const label = block(
+			'.app-navigation-entry.active',
+			'.app-navigation-entry-link',
+		)
 		expect(label).toMatch(/color: var\(--nldesign-color-primary\) !important;/)
 		expect(label).toMatch(/font-weight: 500 !important;/)
-		expect(block('.app-navigation-entry.active::before')).toMatch(/display: none !important;/)
+		expect(block('.app-navigation-entry.active::before')).toMatch(
+			/display: none !important;/,
+		)
 	})
 
 	it('draws counts in the set badge colours, 22px round', () => {
@@ -49,7 +66,9 @@ describe('the KVK sidebar', () => {
 		expect(badge).toMatch(
 			/background-color: var\(--nldesign-component-badge-background-color\) !important;/,
 		)
-		expect(badge).toMatch(/color: var\(--nldesign-component-badge-color\) !important;/)
+		expect(badge).toMatch(
+			/color: var\(--nldesign-component-badge-color\) !important;/,
+		)
 		expect(badge).toMatch(/height: 22px;/)
 		expect(badge).toMatch(/border-radius: 11px;/)
 	})
@@ -79,11 +98,22 @@ describe('the KVK sidebar', () => {
 	})
 
 	it('draws the column rule once and the labels 42px into the row', () => {
-		const column = [...sheet.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find(([, sel]) => sel.trim() === ':is(#content, #content-vue) #app-navigation-vue')
+		const column = [...sheet.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find(
+			([, sel]) =>
+				sel.trim() === ':is(#content, #content-vue) #app-navigation-vue',
+		)
 		expect(column[2]).toMatch(/padding: 20px 14px;/)
 		expect(column[2]).not.toMatch(/border-inline-end/)
-		expect(block('.app-navigation:has(#app-navigation-vue)')).toMatch(/border-inline-end: 1px solid/)
-		expect(block('#app-navigation-vue .app-navigation-entry-link')).toMatch(/gap: 14px;/)
-		expect(block("[data-testid='cn-nav-settings'] > :first-child .button-vue__wrapper")).toMatch(/gap: 11px;/)
+		expect(block('.app-navigation:has(#app-navigation-vue)')).toMatch(
+			/border-inline-end: 1px solid/,
+		)
+		expect(block('#app-navigation-vue .app-navigation-entry-link')).toMatch(
+			/gap: 14px;/,
+		)
+		expect(
+			block(
+				"[data-testid='cn-nav-settings'] > :first-child .button-vue__wrapper",
+			),
+		).toMatch(/gap: 11px;/)
 	})
 })

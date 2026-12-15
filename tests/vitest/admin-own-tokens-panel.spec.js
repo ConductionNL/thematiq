@@ -79,9 +79,7 @@ describe('Own tokens panel', () => {
 				detail: { tokens: [{}, {}, {}], deprecations: [{}, {}] },
 			}),
 		)
-		expect(text('#thematiq-lead-line')).toBe(
-			'3 own tokens, 2 deprecated',
-		)
+		expect(text('#thematiq-lead-line')).toBe('3 own tokens, 2 deprecated')
 		expect(text('.thematiq-own-tokens-panel__count')).toBe('3 own tokens')
 		expect(text('.thematiq-own-tokens-panel__deprecated')).toBe('2 deprecated')
 		document.dispatchEvent(

@@ -234,7 +234,9 @@
 	 * @return {string} The language code, lower case; '' when unknown.
 	 */
 	function pageLanguage() {
-		return String(document.documentElement.getAttribute('lang') || '').toLowerCase()
+		return String(
+			document.documentElement.getAttribute('lang') || '',
+		).toLowerCase()
 	}
 
 	/**
@@ -252,13 +254,16 @@
 		var language = pageLanguage().replace('-', '_')
 		var base = language.split('_')[0]
 		var keys = Object.keys(value)
-		var match = keys.filter(function (key) {
-			return key.toLowerCase() === language && value[key]
-		})[0] || keys.filter(function (key) {
-			return key.toLowerCase() === base && value[key]
-		})[0] || keys.filter(function (key) {
-			return value[key]
-		})[0]
+		var match =
+			keys.filter(function (key) {
+				return key.toLowerCase() === language && value[key]
+			})[0]
+			|| keys.filter(function (key) {
+				return key.toLowerCase() === base && value[key]
+			})[0]
+			|| keys.filter(function (key) {
+				return value[key]
+			})[0]
 		return match ? String(value[match]) : ''
 	}
 
@@ -744,7 +749,8 @@
 											+ '"] [data-part="show"]',
 									)
 								},
-								!editable('hidden') || adminsEntry('hidden', entry.key),
+								!editable('hidden')
+									|| adminsEntry('hidden', entry.key),
 							),
 						]),
 					],
@@ -1423,7 +1429,9 @@
 								value: choice,
 								selected: choice === current,
 								text: t(
-									'policy' + choice.charAt(0).toUpperCase() + choice.slice(1),
+									'policy'
+										+ choice.charAt(0).toUpperCase()
+										+ choice.slice(1),
 								),
 							})
 						}),
@@ -2076,7 +2084,8 @@
 		 */
 		var replay = function () {
 			var changed =
-				Object.keys(touched).length > 0 || JSON.stringify(forms) !== initialForms
+				Object.keys(touched).length > 0
+				|| JSON.stringify(forms) !== initialForms
 			if (changed && !window.confirm(tour.replayDiscard || '')) {
 				return
 			}

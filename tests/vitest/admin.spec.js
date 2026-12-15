@@ -215,12 +215,16 @@ describe('admin.js app theming list', () => {
 	it('counts the shown and the themed apps under the open list', async () => {
 		await loadAdmin()
 		const count = document.getElementById('nldesign-app-theming-count')
-		expect(count.textContent).toBe('3 of 3 apps shown, 2 of 3 follow the house style')
+		expect(count.textContent).toBe(
+			'3 of 3 apps shown, 2 of 3 follow the house style',
+		)
 
 		const deck = document.getElementById('nldesign-app-theming-deck')
 		deck.checked = true
 		deck.dispatchEvent(new window.Event('change', { bubbles: true }))
-		expect(count.textContent).toBe('3 of 3 apps shown, 3 of 3 follow the house style')
+		expect(count.textContent).toBe(
+			'3 of 3 apps shown, 3 of 3 follow the house style',
+		)
 	})
 
 	it('hides the apps a search does not match', async () => {
@@ -234,9 +238,9 @@ describe('admin.js app theming list', () => {
 			.map((opt) => opt.getAttribute('data-app-name'))
 			.sort()
 		expect(hidden).toEqual(['deck', 'files'])
-		expect(document.getElementById('nldesign-app-theming-count').textContent).toBe(
-			'1 of 3 apps shown, 2 of 3 follow the house style',
-		)
+		expect(
+			document.getElementById('nldesign-app-theming-count').textContent,
+		).toBe('1 of 3 apps shown, 2 of 3 follow the house style')
 	})
 
 	it('shows the first 16 apps by name and the rest behind Show more', async () => {
@@ -259,7 +263,9 @@ describe('admin.js app theming list', () => {
 		const more = document.getElementById('nldesign-app-theming-more')
 		const count = document.getElementById('nldesign-app-theming-count')
 		expect(more.hidden).toBe(false)
-		expect(count.textContent).toBe('16 of 20 apps shown, 19 of 20 follow the house style')
+		expect(count.textContent).toBe(
+			'16 of 20 apps shown, 19 of 20 follow the house style',
+		)
 		more.click()
 		expect(visible()).toHaveLength(20)
 		expect(more.textContent).toBe('Show fewer')

@@ -194,7 +194,9 @@ describe('panels of the Theming page', () => {
 		const label = document.querySelector('label[for="nldesign-dark-variants"]')
 		const home = label.parentNode
 		await hashTo('#layout')
-		const slot = document.querySelector('[data-thematiq-slot="nldesign-dark-variants"]')
+		const slot = document.querySelector(
+			'[data-thematiq-slot="nldesign-dark-variants"]',
+		)
 		expect(slot.firstElementChild).toBe(label)
 		expect(label.querySelector('#nldesign-dark-variants')).not.toBeNull()
 		expect(label.textContent).toContain('Turn on the dark variant')

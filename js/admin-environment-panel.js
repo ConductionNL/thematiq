@@ -33,7 +33,11 @@
 				window.OCP && window.OCP.InitialState
 					? window.OCP.InitialState.loadState('core', 'capabilities', {})
 					: {}
-			var logos = (capabilities && capabilities.nldesign && capabilities.nldesign.logos) || {}
+			var logos =
+				(capabilities
+					&& capabilities.nldesign
+					&& capabilities.nldesign.logos)
+				|| {}
 			return typeof logos.emblem === 'string' ? logos.emblem : ''
 		} catch (e) {
 			return ''

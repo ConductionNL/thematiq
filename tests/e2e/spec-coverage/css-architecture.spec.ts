@@ -910,7 +910,8 @@ test.describe('css-architecture: the nldesign cascade on an nldesign set', () =>
 					})
 				expect(box.background).toBe('rgb(255, 255, 255)')
 				expect(
-					box.shadow === 'none' || box.shadow.startsWith('rgba(0, 0, 0, 0)'),
+					box.shadow === 'none'
+						|| box.shadow.startsWith('rgba(0, 0, 0, 0)'),
 				).toBe(true)
 
 				const strip = await pseudoStyle(
@@ -933,7 +934,9 @@ test.describe('css-architecture: the nldesign cascade on an nldesign set', () =>
 							border: s.borderTopColor,
 							borderWidth: s.borderTopWidth,
 							color: s.color,
-							token: s.getPropertyValue('--nldesign-color-primary').trim(),
+							token: s
+								.getPropertyValue('--nldesign-color-primary')
+								.trim(),
 						}
 					})
 				expect(button.token).not.toBe('')

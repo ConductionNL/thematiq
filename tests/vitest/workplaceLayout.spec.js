@@ -274,7 +274,8 @@ describe('brand stripe', () => {
 			decls: {
 				top: '0',
 				height: 'var(--nldesign-login-brand-stripe-height, var(--nldesign-brand-stripe-height, 4px))',
-				'background-image': 'var(--nldesign-login-brand-stripe-image, var(--thematiq-stripe-image))',
+				'background-image':
+					'var(--nldesign-login-brand-stripe-image, var(--thematiq-stripe-image))',
 			},
 		})
 		expect(stripe['background-image']).toBe('var(--thematiq-stripe-image)')
@@ -446,16 +447,20 @@ describe('the brand stripe: a motif of its own', () => {
 	/**
 	 * @spec openspec/changes/login-brand-stripe-own/specs/brand-stripe/spec.md
 	 */
-	it('lets the login card wear a stripe of its own, the bar\'s stripe without one', () => {
+	it("lets the login card wear a stripe of its own, the bar's stripe without one", () => {
 		const sheet = postcss.parse(read('css/brand-stripe.css'))
 		const login = []
 		sheet.walkRules((rule) => {
-			if (rule.selector === "#body-login div[class*='login-box__wrapper']::before") {
+			if (
+				rule.selector
+				=== "#body-login div[class*='login-box__wrapper']::before"
+			) {
 				rule.walkDecls((d) => login.push([d.prop, d.value]))
 			}
 		})
 		expect(Object.fromEntries(login)).toMatchObject({
-			'background-image': 'var(--nldesign-login-brand-stripe-image, var(--thematiq-stripe-image))',
+			'background-image':
+				'var(--nldesign-login-brand-stripe-image, var(--thematiq-stripe-image))',
 			height: 'var(--nldesign-login-brand-stripe-height, var(--nldesign-brand-stripe-height, 4px))',
 		})
 		const baarn = read('css/tokens/baarn.css')
@@ -530,7 +535,9 @@ describe('workplace layout: the login page and the guest pages', () => {
 	it("keeps the NL Design card background off a guest page's big icon", () => {
 		const theme = rulesOf('css/systems/nldesign/theme.css')
 		const [card] = withSelector(theme, '.body-login-container > div')
-		expect(card.selectors.join()).toContain('.body-login-container > div:not(.icon-big)')
+		expect(card.selectors.join()).toContain(
+			'.body-login-container > div:not(.icon-big)',
+		)
 	})
 
 	it("shows Nextcloud's own guest logo above the card, 56px high, with the set's logo in it", () => {

@@ -31,18 +31,28 @@ async function storedChoice(page: Page): Promise<string> {
 /** POST the choice to the endpoint the admin page uses. */
 async function saveChoice(page: Page, choice: string): Promise<void> {
 	const res = await page.evaluate(async (workplaceLayout) => {
-		const r = await fetch((window as any).OC.generateUrl('/apps/thematiq/settings/layout'), {
-			method: 'POST',
-			headers: { 'Content-Type': 'application/json', requesttoken: (window as any).OC.requestToken },
-			body: JSON.stringify({ workplaceLayout }),
-		})
+		const r = await fetch(
+			(window as any).OC.generateUrl('/apps/thematiq/settings/layout'),
+			{
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
+					requesttoken: (window as any).OC.requestToken,
+				},
+				body: JSON.stringify({ workplaceLayout }),
+			},
+		)
 		return { status: r.status, text: await r.text() }
 	}, choice)
 	expect(res.status, res.text).toBe(200)
 }
 
 /** Run `fn` with the stored layout choice set, and put the stored one back. */
-async function withChoice(browser: Browser, choice: string, fn: () => Promise<void>): Promise<void> {
+async function withChoice(
+	browser: Browser,
+	choice: string,
+	fn: () => Promise<void>,
+): Promise<void> {
 	const ctx = await adminContext(browser)
 	const admin = await ctx.newPage()
 	try {
@@ -59,7 +69,11 @@ async function withChoice(browser: Browser, choice: string, fn: () => Promise<vo
 }
 
 /** The Thematiq layers a signed-in Files page loads, under `set`, with `choice` stored. */
-async function layersFor(browser: Browser, set: string, choice: string): Promise<string[]> {
+async function layersFor(
+	browser: Browser,
+	set: string,
+	choice: string,
+): Promise<string[]> {
 	let layers: string[] = []
 	await withThemeState(browser, { tokenSet: set }, async () => {
 		await withChoice(browser, choice, async () => {
@@ -82,24 +96,32 @@ test.describe('the shipped sets resolve their bar without a stored choice', () =
 
 	// @e2e workplace-layout::zuiddrecht-wears-the-workplace-bar
 	// @e2e workplace-layout::zuiddrecht-wears-the-light-layout
-	test('Zuiddrecht loads the workplace bar after the light layout', async ({ browser }) => {
+	test('Zuiddrecht loads the workplace bar after the light layout', async ({
+		browser,
+	}) => {
 		const layers = await layersFor(browser, 'zuiddrecht', '')
 		expect(layers).toContain('workplace-layout')
 		expect(layers).toContain('header-workplace')
-		expect(layers.indexOf('header-workplace')).toBeGreaterThan(layers.indexOf('workplace-layout'))
+		expect(layers.indexOf('header-workplace')).toBeGreaterThan(
+			layers.indexOf('workplace-layout'),
+		)
 		// The workplace bar, not the hairline one.
 		expect(layers).not.toContain('header-hairline')
 	})
 
 	// @e2e workplace-layout::the-workplace-bar-needs-the-light-layout
-	test('the workplace bar is not loaded once the layout resolves to default', async ({ browser }) => {
+	test('the workplace bar is not loaded once the layout resolves to default', async ({
+		browser,
+	}) => {
 		const layers = await layersFor(browser, 'zuiddrecht', 'default')
 		expect(layers).not.toContain('workplace-layout')
 		expect(layers).not.toContain('header-workplace')
 	})
 
 	// @e2e workplace-layout::la-frankendesk-wears-the-hairline-bar
-	test('La Frankendesk loads the hairline bar in the board order', async ({ browser }) => {
+	test('La Frankendesk loads the hairline bar in the board order', async ({
+		browser,
+	}) => {
 		const layers = await layersFor(browser, 'frankendesk', '')
 		const wanted = [
 			'workplace-layout',
@@ -114,7 +136,9 @@ test.describe('the shipped sets resolve their bar without a stored choice', () =
 	})
 
 	// @e2e workplace-layout::zuiddrecht-names-a-264px-navigation-and-the-soft-entry
-	test('Zuiddrecht loads the navigation width and the soft entry sheets', async ({ browser }) => {
+	test('Zuiddrecht loads the navigation width and the soft entry sheets', async ({
+		browser,
+	}) => {
 		const layers = await layersFor(browser, 'zuiddrecht', '')
 		expect(layers).toContain('navigation-width')
 		expect(layers).toContain('navigation-active-soft')

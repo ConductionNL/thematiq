@@ -139,7 +139,11 @@
 	 */
 	function ownCreate() {
 		var own = document.querySelector(APP_CREATE)
-		return own ? String(own.textContent || '').replace(/\s+/g, ' ').trim() : ''
+		return own
+			? String(own.textContent || '')
+					.replace(/\s+/g, ' ')
+					.trim()
+			: ''
 	}
 
 	/**
@@ -366,17 +370,26 @@
 			var header = document.getElementById('header')
 			if (header !== null) {
 				new MutationObserver(function () {
-					if (wrap !== null && (!document.contains(wrap) || misplaced(wrap))) {
+					if (
+						wrap !== null
+						&& (!document.contains(wrap) || misplaced(wrap))
+					) {
 						place()
 					}
 				}).observe(header, { childList: true, subtree: true })
 			}
 			// A written button follows the open app's create button, which the
 			// app draws after this script.
-			var content = document.getElementById('content') || document.getElementById('content-vue')
+			var content =
+				document.getElementById('content')
+				|| document.getElementById('content-vue')
 			if (content !== null) {
 				new MutationObserver(function () {
-					if (wrap !== null && (ownOnly || wrap.querySelector('.' + BLOCK + '__label') !== null)) {
+					if (
+						wrap !== null
+						&& (ownOnly
+							|| wrap.querySelector('.' + BLOCK + '__label') !== null)
+					) {
 						place()
 					}
 				}).observe(content, { childList: true, subtree: true })

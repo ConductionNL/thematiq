@@ -3222,6 +3222,59 @@
 				"en": "Office EU · workplace on Nextcloud Hub · hosted in the EU"
 			}
 		},
+		"files_details": {
+			"components": [
+				{
+					"type": "note",
+					"tab": "sharing",
+					"title": {
+						"nl": "EU-dataresidentie",
+						"en": "EU data residency"
+					},
+					"text": {
+						"nl": "Dit bestand staat op servers in Nederland, onder EU-recht. Ook wie de link opent, haalt het daar op. Delen met een adres buiten de EU vraagt om een melding in het verwerkingsregister.",
+						"en": "This file is stored on servers in the Netherlands, under EU law. Anyone who opens the link fetches it from there too. Sharing with an address outside the EU needs an entry in the processing register."
+					},
+					"link_label": {
+						"nl": "Hoe Office EU je gegevens beschermt",
+						"en": "How Office EU protects your data"
+					},
+					"link_url": "https://office.eu/"
+				},
+				{
+					"type": "chip",
+					"label": "EU Docs",
+					"extensions": [
+						"docx",
+						"doc",
+						"odt",
+						"rtf"
+					],
+					"tone": "primary"
+				},
+				{
+					"type": "chip",
+					"label": "EU Spreadsheet",
+					"extensions": [
+						"xlsx",
+						"xls",
+						"ods",
+						"csv"
+					],
+					"tone": "primary"
+				},
+				{
+					"type": "chip",
+					"label": "EU Presentation",
+					"extensions": [
+						"pptx",
+						"ppt",
+						"odp"
+					],
+					"tone": "primary"
+				}
+			]
+		},
 		"note": "Conduction's set for Office EU, a partner, from ConductionNL/design-system screens-src/officeeu/ (12 December 2026), every value read from office.eu's live CSS and the app.office.eu shell. The teal as text #007A80 is derived there for WCAG AA, the deep blue #1849A9 of the selected entry's label here; everything else is the site's. The logos are office.eu's own files (office-eu-logo.svg, office-footer-logo.svg, office-eu-product.svg). Ruben van der Linde confirmed on 12 December 2026 that Office EU's full brand, logo included, may be used for Office EU's environments and client portal. Montserrat, the typeface office.eu serves itself, is bundled under the OFL.",
 		"licence": {
 			"id": "LicenseRef-officeeu-house-style",

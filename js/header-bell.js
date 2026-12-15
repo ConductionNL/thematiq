@@ -41,7 +41,9 @@
 	 * @spec openspec/changes/bell-count/specs/workplace-layout/spec.md
 	 */
 	function wanted() {
-		var value = window.getComputedStyle(document.documentElement).getPropertyValue(FLAG)
+		var value = window
+			.getComputedStyle(document.documentElement)
+			.getPropertyValue(FLAG)
 		return String(value).trim() === '1'
 	}
 
@@ -52,7 +54,10 @@
 	 * @spec openspec/changes/bell-count/specs/workplace-layout/spec.md
 	 */
 	function webroot() {
-		var root = window.OC && typeof window.OC.webroot === 'string' ? window.OC.webroot : ''
+		var root =
+			window.OC && typeof window.OC.webroot === 'string'
+				? window.OC.webroot
+				: ''
 		return root.replace(/\/$/, '')
 	}
 
@@ -66,7 +71,9 @@
 		if (window.OC && typeof window.OC.requestToken === 'string') {
 			return window.OC.requestToken
 		}
-		var token = document.head ? document.head.getAttribute('data-requesttoken') : null
+		var token = document.head
+			? document.head.getAttribute('data-requesttoken')
+			: null
 		return token || ''
 	}
 
@@ -126,7 +133,8 @@
 					return response.ok ? response.json() : null
 				})
 				.then(function (body) {
-					var count = body && typeof body.count === 'number' ? body.count : 0
+					var count =
+						body && typeof body.count === 'number' ? body.count : 0
 					write(count > 0 ? Math.floor(count) : 0)
 				})
 				.catch(function () {
@@ -142,7 +150,12 @@
 			if (dot === asked) {
 				// The notifications app redrew its button and dropped the number.
 				var trigger = document.querySelector(TRIGGER)
-				if (dot && last > 0 && trigger !== null && !trigger.hasAttribute(ATTR)) {
+				if (
+					dot
+					&& last > 0
+					&& trigger !== null
+					&& !trigger.hasAttribute(ATTR)
+				) {
 					write(last)
 				}
 				return
@@ -159,7 +172,10 @@
 		if (typeof MutationObserver === 'function') {
 			var header = document.getElementById('header')
 			if (header !== null) {
-				new MutationObserver(follow).observe(header, { childList: true, subtree: true })
+				new MutationObserver(follow).observe(header, {
+					childList: true,
+					subtree: true,
+				})
 			}
 		}
 	}

@@ -79,9 +79,7 @@
 			window.ThematiqPanels !== undefined
 			&& window.ThematiqPanels.current() === 'email'
 		) {
-			var intro = document.querySelector(
-				'#thematiq-lead-line',
-			)
+			var intro = document.querySelector('#thematiq-lead-line')
 			if (intro !== null) {
 				intro.textContent = line()
 			}
@@ -106,13 +104,20 @@
 				window.OCP && window.OCP.InitialState
 					? window.OCP.InitialState.loadState('core', 'capabilities', {})
 					: {}
-			var logos = (capabilities && capabilities.nldesign && capabilities.nldesign.logos) || {}
+			var logos =
+				(capabilities
+					&& capabilities.nldesign
+					&& capabilities.nldesign.logos)
+				|| {}
 			url = typeof logos.default === 'string' ? logos.default : ''
 		} catch (e) {
 			url = ''
 		}
 		if (url !== '') {
-			logo.style.setProperty('--thematiq-email-logo', 'url("' + url.replace(/["\\\n]/g, '') + '")')
+			logo.style.setProperty(
+				'--thematiq-email-logo',
+				'url("' + url.replace(/["\\\n]/g, '') + '")',
+			)
 		}
 	}
 

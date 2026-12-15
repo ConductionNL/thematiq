@@ -12,12 +12,20 @@ import path from 'node:path'
 import postcss from 'postcss'
 import { describe, expect, it } from 'vitest'
 
-const root = postcss.parse(fs.readFileSync(path.resolve(__dirname, '../../css/token-overrides/conduction-new.css'), 'utf8'))
+const root = postcss.parse(
+	fs.readFileSync(
+		path.resolve(__dirname, '../../css/token-overrides/conduction-new.css'),
+		'utf8',
+	),
+)
 
 const declsFor = (test, media = null) => {
 	const out = {}
 	root.walkRules((rule) => {
-		const m = rule.parent.type === 'atrule' && rule.parent.name === 'media' ? rule.parent.params : null
+		const m =
+			rule.parent.type === 'atrule' && rule.parent.name === 'media'
+				? rule.parent.params
+				: null
 		if (m !== media || !test(rule.selector)) {
 			return
 		}
@@ -39,8 +47,12 @@ describe('conduction-new notifications panel', () => {
 	})
 
 	it('draws a hex pointer and a pressed bell', () => {
-		expect(declsFor(ends('.header-menu__wrapper::before'))['clip-path']).toContain('polygon')
-		expect(declsFor(ends("[aria-expanded='true']"))['background-color']).toBe('var(--conduction-new-bar-hover) !important'.replace(' !important', ''))
+		expect(
+			declsFor(ends('.header-menu__wrapper::before'))['clip-path'],
+		).toContain('polygon')
+		expect(declsFor(ends("[aria-expanded='true']"))['background-color']).toBe(
+			'var(--conduction-new-bar-hover) !important'.replace(' !important', ''),
+		)
 	})
 
 	it('draws the app icon as a 36 by 41 cobalt hex', () => {
@@ -56,23 +68,41 @@ describe('conduction-new notifications panel', () => {
 	})
 
 	it('shows the dismiss cross on hover or focus in place of the time', () => {
-		expect(declsFor((s) => s.endsWith('.notification .action-close')).opacity).toBe('0')
-		expect(declsFor(ends(':is(:hover, :focus-within) .action-close')).opacity).toBe('1')
-		expect(declsFor(ends(':is(:hover, :focus-within) .notification-heading')).visibility).toBe('hidden')
+		expect(
+			declsFor((s) => s.endsWith('.notification .action-close')).opacity,
+		).toBe('0')
+		expect(
+			declsFor(ends(':is(:hover, :focus-within) .action-close')).opacity,
+		).toBe('1')
+		expect(
+			declsFor(ends(':is(:hover, :focus-within) .notification-heading'))
+				.visibility,
+		).toBe('hidden')
 	})
 
 	it('sets the time in mono', () => {
-		expect(declsFor(ends('.notification-heading'))['font-family']).toContain('IBM Plex Mono')
+		expect(declsFor(ends('.notification-heading'))['font-family']).toContain(
+			'IBM Plex Mono',
+		)
 	})
 
 	it('turns the panel into a full-width sheet on a phone with the cross always there', () => {
 		const m = '(max-width: 719px)'
 		expect(declsFor(ends('.header-menu__wrapper'), m).width).toBe('100%')
-		expect(declsFor(ends('.header-menu__wrapper::before'), m).display).toBe('none')
-		expect(declsFor((s) => s.endsWith('.notification .action-close'), m).opacity).toBe('1')
+		expect(declsFor(ends('.header-menu__wrapper::before'), m).display).toBe(
+			'none',
+		)
+		expect(
+			declsFor((s) => s.endsWith('.notification .action-close'), m).opacity,
+		).toBe('1')
 	})
 
 	it('has no motion under prefers-reduced-motion', () => {
-		expect(declsFor(ends('.header-menu__wrapper'), '(prefers-reduced-motion: reduce)').animation).toBe('none')
+		expect(
+			declsFor(
+				ends('.header-menu__wrapper'),
+				'(prefers-reduced-motion: reduce)',
+			).animation,
+		).toBe('none')
 	})
 })

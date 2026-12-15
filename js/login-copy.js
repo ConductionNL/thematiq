@@ -404,7 +404,12 @@
 				card.className = ASIDE + '__figure'
 				appendText(card, 'span', ASIDE + '__label', text(figure, 'label'))
 				appendText(card, 'strong', ASIDE + '__value', text(figure, 'value'))
-				appendText(card, 'span', ASIDE + '__caption', text(figure, 'caption'))
+				appendText(
+					card,
+					'span',
+					ASIDE + '__caption',
+					text(figure, 'caption'),
+				)
 				list.appendChild(card)
 			})
 			inner.appendChild(list)
@@ -570,9 +575,12 @@
 			closing.href = linkUrl
 			closing.textContent = linkLabel
 			var after = info.querySelector('.footer__legal-links')
-			var before = after && after.previousSibling && after.previousSibling.nodeName === 'BR'
-				? after.previousSibling
-				: after
+			var before =
+				after
+				&& after.previousSibling
+				&& after.previousSibling.nodeName === 'BR'
+					? after.previousSibling
+					: after
 			info.insertBefore(document.createTextNode(' · '), before)
 			info.insertBefore(closing, before)
 			footer.classList.remove('hidden')
@@ -603,7 +611,10 @@
 	 * @spec openspec/changes/login-aside-board-details/specs/workplace-layout/spec.md
 	 */
 	function rememberDefault(box, copy) {
-		if (text(copy, 'rememberDefault') !== 'off' || box.hasAttribute('data-thematiq-remember-default')) {
+		if (
+			text(copy, 'rememberDefault') !== 'off'
+			|| box.hasAttribute('data-thematiq-remember-default')
+		) {
 			return
 		}
 		var input = box.querySelector(

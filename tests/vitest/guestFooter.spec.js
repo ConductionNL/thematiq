@@ -19,7 +19,8 @@ async function loadScript() {
 }
 
 function footer(inner) {
-	document.body.innerHTML = '<footer class="guest-box"><p class="info">' + inner + '</p></footer>'
+	document.body.innerHTML =
+		'<footer class="guest-box"><p class="info">' + inner + '</p></footer>'
 }
 
 const line = () => document.querySelector('footer.guest-box p.info').textContent
@@ -30,27 +31,41 @@ describe('guest footer', () => {
 	})
 
 	it('swaps the dash between the name and the slogan for a middle dot', async () => {
-		footer('<a href="https://conduction.nl" class="entity-name">Conduction</a> – Demo-omgeving, alle gegevens zijn verzonnen')
+		footer(
+			'<a href="https://conduction.nl" class="entity-name">Conduction</a> – Demo-omgeving, alle gegevens zijn verzonnen',
+		)
 		await loadScript()
-		expect(line()).toBe('Conduction · Demo-omgeving, alle gegevens zijn verzonnen')
+		expect(line()).toBe(
+			'Conduction · Demo-omgeving, alle gegevens zijn verzonnen',
+		)
 	})
 
 	it('keeps the legal links and the name link', async () => {
-		footer('<a href="/" class="entity-name">Conduction</a> – Slogan<br><span class="footer__legal-links"><a href="/i">Impressum</a></span>')
+		footer(
+			'<a href="/" class="entity-name">Conduction</a> – Slogan<br><span class="footer__legal-links"><a href="/i">Impressum</a></span>',
+		)
 		await loadScript()
-		expect(document.querySelector('a.entity-name').textContent).toBe('Conduction')
-		expect(document.querySelector('.footer__legal-links a').textContent).toBe('Impressum')
+		expect(document.querySelector('a.entity-name').textContent).toBe(
+			'Conduction',
+		)
+		expect(document.querySelector('.footer__legal-links a').textContent).toBe(
+			'Impressum',
+		)
 		expect(line()).toBe('Conduction · SloganImpressum')
 	})
 
 	it('leaves a line without a dash after the name alone', async () => {
-		footer('<a href="/" class="entity-name">Conduction</a> · werkplek op Nextcloud')
+		footer(
+			'<a href="/" class="entity-name">Conduction</a> · werkplek op Nextcloud',
+		)
 		await loadScript()
 		expect(line()).toBe('Conduction · werkplek op Nextcloud')
 	})
 
 	it('leaves a dash inside the slogan alone', async () => {
-		footer('<a href="/" class="entity-name">Gemeente</a> – Samen-werken – overal')
+		footer(
+			'<a href="/" class="entity-name">Gemeente</a> – Samen-werken – overal',
+		)
 		await loadScript()
 		expect(line()).toBe('Gemeente · Samen-werken – overal')
 	})

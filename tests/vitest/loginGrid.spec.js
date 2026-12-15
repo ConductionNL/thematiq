@@ -15,8 +15,14 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 
 // The two swaps webpack.login-grid.config.js makes: no built-in widgets, the icon as a render function.
-vi.mock('@conduction/nextcloud-vue/dist/esm/components/CnWidgetGrid/builtInWidgets.js', () => import('../../src/loginGrid/noBuiltInWidgets.js'))
-vi.mock('vue-material-design-icons/AlertCircleOutline.vue', () => import('../../src/icons/AlertCircleOutline.js'))
+vi.mock(
+	'@conduction/nextcloud-vue/dist/esm/components/CnWidgetGrid/builtInWidgets.js',
+	() => import('../../src/loginGrid/noBuiltInWidgets.js'),
+)
+vi.mock(
+	'vue-material-design-icons/AlertCircleOutline.vue',
+	() => import('../../src/icons/AlertCircleOutline.js'),
+)
 
 let grid
 
@@ -35,14 +41,50 @@ afterEach(() => {
 const KVK = {
 	formSide: 'start',
 	widgets: [
-		{ id: 'figures', widgetKey: 'login-figures', gridX: 0, gridY: 0, gridWidth: 12, gridHeight: 1, props: { figures: [{ label: 'Vandaag', value: '1.248', caption: 'nieuwe inschrijvingen' }, { value: '1,6 dag' }] } },
-		{ id: 'feature', widgetKey: 'login-feature', gridX: 0, gridY: 1, gridWidth: 12, gridHeight: 1, props: { eyebrow: 'Werkplek', title: 'Alles op één plek', text: 'Zaken en registers' } },
+		{
+			id: 'figures',
+			widgetKey: 'login-figures',
+			gridX: 0,
+			gridY: 0,
+			gridWidth: 12,
+			gridHeight: 1,
+			props: {
+				figures: [
+					{
+						label: 'Vandaag',
+						value: '1.248',
+						caption: 'nieuwe inschrijvingen',
+					},
+					{ value: '1,6 dag' },
+				],
+			},
+		},
+		{
+			id: 'feature',
+			widgetKey: 'login-feature',
+			gridX: 0,
+			gridY: 1,
+			gridWidth: 12,
+			gridHeight: 1,
+			props: {
+				eyebrow: 'Werkplek',
+				title: 'Alles op één plek',
+				text: 'Zaken en registers',
+			},
+		},
 	],
 }
 
 describe('login grid', () => {
 	it('reads the grid from the login copy, and nothing without widgets', () => {
-		const win = (copy) => ({ OCP: { InitialState: { loadState: (app, key) => (app === 'thematiq' && key === 'login-copy' ? copy : null) } } })
+		const win = (copy) => ({
+			OCP: {
+				InitialState: {
+					loadState: (app, key) =>
+						app === 'thematiq' && key === 'login-copy' ? copy : null,
+				},
+			},
+		})
 		expect(grid.readGrid(win({ grid: KVK }))).toEqual(KVK)
 		expect(grid.readGrid(win({ grid: { widgets: [] } }))).toBeNull()
 		expect(grid.readGrid(win({ title: 'Inloggen' }))).toBeNull()
@@ -54,13 +96,23 @@ describe('login grid', () => {
 		await nextTick()
 
 		expect(grid.mountLoginGrid(KVK)).toBeNull()
-		expect(document.querySelectorAll('aside.thematiq-login-aside')).toHaveLength(1)
+		expect(document.querySelectorAll('aside.thematiq-login-aside')).toHaveLength(
+			1,
+		)
 		expect(document.body.hasAttribute('data-thematiq-login-aside')).toBe(true)
 		expect(document.body.getAttribute('data-thematiq-login-grid')).toBe('start')
-		const cards = document.querySelectorAll('.thematiq-login-grid .cn-grid__item .thematiq-login-aside__figure')
+		const cards = document.querySelectorAll(
+			'.thematiq-login-grid .cn-grid__item .thematiq-login-aside__figure',
+		)
 		expect(cards).toHaveLength(2)
-		expect(cards[0].querySelector('.thematiq-login-aside__value').textContent).toBe('1.248')
-		expect(document.querySelector('.thematiq-login-aside__feature .thematiq-login-aside__title').textContent).toBe('Alles op één plek')
+		expect(
+			cards[0].querySelector('.thematiq-login-aside__value').textContent,
+		).toBe('1.248')
+		expect(
+			document.querySelector(
+				'.thematiq-login-aside__feature .thematiq-login-aside__title',
+			).textContent,
+		).toBe('Alles op één plek')
 		app.unmount()
 	})
 
@@ -69,14 +121,32 @@ describe('login grid', () => {
 		const app = grid.mountLoginGrid({
 			formSide: 'end',
 			widgets: [
-				{ id: 'x', widgetKey: 'login-feature', gridX: 0, gridY: 0, gridWidth: 12, gridHeight: 1, props: { title: '<img src=x onerror=alert(1)>' } },
-				{ id: 'y', widgetKey: 'markdown', gridX: 0, gridY: 1, gridWidth: 12, gridHeight: 1, props: { content: { markdown: '# Hoi' } } },
+				{
+					id: 'x',
+					widgetKey: 'login-feature',
+					gridX: 0,
+					gridY: 0,
+					gridWidth: 12,
+					gridHeight: 1,
+					props: { title: '<img src=x onerror=alert(1)>' },
+				},
+				{
+					id: 'y',
+					widgetKey: 'markdown',
+					gridX: 0,
+					gridY: 1,
+					gridWidth: 12,
+					gridHeight: 1,
+					props: { content: { markdown: '# Hoi' } },
+				},
 			],
 		})
 		await nextTick()
 
 		expect(document.body.getAttribute('data-thematiq-login-grid')).toBe('end')
-		expect(document.querySelector('.thematiq-login-aside__title').textContent).toBe('<img src=x onerror=alert(1)>')
+		expect(
+			document.querySelector('.thematiq-login-aside__title').textContent,
+		).toBe('<img src=x onerror=alert(1)>')
 		expect(document.querySelector('.thematiq-login-aside img')).toBeNull()
 		expect(document.querySelector('.cn-markdown-widget')).toBeNull()
 		app.unmount()

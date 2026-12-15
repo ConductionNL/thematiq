@@ -331,7 +331,9 @@ describe('officeeu: the manifest entry', () => {
 			holder: 'EUfforic Europe B.V.',
 			restricted: true,
 		})
-		expect(fs.existsSync(path.join(ROOT, 'css/tokens/officeeu.LICENSE.md'))).toBe(true)
+		expect(
+			fs.existsSync(path.join(ROOT, 'css/tokens/officeeu.LICENSE.md')),
+		).toBe(true)
 		expect(ENTRY.theming.primary_color.toLowerCase()).toBe(
 			LIGHT['--nldesign-color-primary'].toLowerCase(),
 		)
@@ -370,7 +372,7 @@ describe('officeeu: the manifest entry', () => {
 		expect(grey).not.toMatch(/#FFE600|#020434/)
 	})
 
-	it('carries the tag line along the top of the bar, a 264px navigation and the rail entry, and keeps Nextcloud\'s own bar', () => {
+	it("carries the tag line along the top of the bar, a 264px navigation and the rail entry, and keeps Nextcloud's own bar", () => {
 		expect(ENTRY.layout).toEqual({
 			brand_stripe: true,
 			brand_stripe_edge: 'top',
@@ -408,9 +410,14 @@ describe('officeeu: the palette', () => {
 	it('keeps the yellow as the tag with navy on it, and neither yellow nor teal paints anything interactive', () => {
 		expect(LIGHT['--nldesign-color-accent']).toBe('#FFE600')
 		expect(LIGHT['--nldesign-color-accent-text']).toBe('#020434')
-		expect(ratio(LIGHT['--nldesign-color-accent-text'], LIGHT['--nldesign-color-accent'])).toBeGreaterThan(15)
-		for (const token of Object.keys(LIGHT).filter(
-			(name) => /button|link|primary|focus/.test(name),
+		expect(
+			ratio(
+				LIGHT['--nldesign-color-accent-text'],
+				LIGHT['--nldesign-color-accent'],
+			),
+		).toBeGreaterThan(15)
+		for (const token of Object.keys(LIGHT).filter((name) =>
+			/button|link|primary|focus/.test(name),
 		)) {
 			for (const fill of FILLS) {
 				expect(LIGHT[token].toUpperCase(), token).not.toContain(fill)
@@ -418,7 +425,8 @@ describe('officeeu: the palette', () => {
 		}
 		// Teal is never a text colour.
 		for (const token of Object.keys(LIGHT).filter(
-			(name) => /-(text|color)$/.test(name) && !/stripe|border|accent$/.test(name),
+			(name) =>
+				/-(text|color)$/.test(name) && !/stripe|border|accent$/.test(name),
 		)) {
 			expect(LIGHT[token].toUpperCase(), token).not.toBe('#00979E')
 		}
@@ -426,12 +434,16 @@ describe('officeeu: the palette', () => {
 	})
 
 	it('marks the selected entry with the blue rail and counts in the yellow tag with navy', () => {
-		expect(LIGHT['--nldesign-component-navigation-active-background-color']).toBe('#1570EF')
+		expect(
+			LIGHT['--nldesign-component-navigation-active-background-color'],
+		).toBe('#1570EF')
 		expect(LIGHT['--nldesign-component-navigation-active-color']).toBe('#1849A9')
 		expect(LIGHT['--nldesign-color-primary-light']).toBe('#EFF8FF')
 		expect(LIGHT['--thematiq-navigation-rail-width']).toBe('4px')
 		expect(LIGHT['--thematiq-navigation-rail-weight']).toBe('600')
-		expect(LIGHT['--nldesign-component-navigation-badge-background-color']).toBe('#FFE600')
+		expect(LIGHT['--nldesign-component-navigation-badge-background-color']).toBe(
+			'#FFE600',
+		)
 		expect(LIGHT['--nldesign-component-navigation-badge-color']).toBe('#020434')
 	})
 
@@ -471,9 +483,24 @@ describe('officeeu: the palette', () => {
 		expect(LIGHT['--nldesign-color-border-dark']).toBe('#717680')
 		expect(LIGHT['--nldesign-color-text']).toBe('#181D27')
 		expect(LIGHT['--nldesign-color-text-muted']).toBe('#535862')
-		expect(ratio(LIGHT['--nldesign-color-text-muted'], LIGHT['--nldesign-color-background-dark'])).toBeGreaterThan(4.5)
-		expect(ratio(LIGHT['--nldesign-color-text'], LIGHT['--nldesign-color-background-hover'])).toBeGreaterThan(4.5)
-		expect(ratio(LIGHT['--nldesign-color-text'], LIGHT['--nldesign-color-primary-light'])).toBeGreaterThan(4.5)
+		expect(
+			ratio(
+				LIGHT['--nldesign-color-text-muted'],
+				LIGHT['--nldesign-color-background-dark'],
+			),
+		).toBeGreaterThan(4.5)
+		expect(
+			ratio(
+				LIGHT['--nldesign-color-text'],
+				LIGHT['--nldesign-color-background-hover'],
+			),
+		).toBeGreaterThan(4.5)
+		expect(
+			ratio(
+				LIGHT['--nldesign-color-text'],
+				LIGHT['--nldesign-color-primary-light'],
+			),
+		).toBeGreaterThan(4.5)
 	})
 })
 
@@ -542,34 +569,34 @@ describe('officeeu: the dark scheme', () => {
 
 	it('declares no colour outside a dark scope', () => {
 		const literals = []
-		postcss
-			.parse(read('css/token-overrides/officeeu.css'))
-			.walkRules((rule) => {
-				const inMedia =
-					rule.parent.type === 'atrule'
-					&& /prefers-color-scheme:\s*dark/.test(rule.parent.params)
-				if (!inMedia && !/data-theme/.test(rule.selector)) {
-					rule.walkDecls((d) => {
-						if (/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i.test(d.value)) {
-							literals.push(rule.selector + ' ' + d.prop + ': ' + d.value)
-						}
-					})
-				}
-			})
+		postcss.parse(read('css/token-overrides/officeeu.css')).walkRules((rule) => {
+			const inMedia =
+				rule.parent.type === 'atrule'
+				&& /prefers-color-scheme:\s*dark/.test(rule.parent.params)
+			if (!inMedia && !/data-theme/.test(rule.selector)) {
+				rule.walkDecls((d) => {
+					if (/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i.test(d.value)) {
+						literals.push(rule.selector + ' ' + d.prop + ': ' + d.value)
+					}
+				})
+			}
+		})
 		expect(literals).toEqual([])
 	})
 
 	it('outranks the generated dark file, which loads after it', () => {
 		const selectors = []
-		postcss
-			.parse(read('css/token-overrides/officeeu.css'))
-			.walkRules((rule) => {
-				if (rule.nodes.some((node) => node.prop === '--nldesign-color-header-background')) {
-					selectors.push(
-						...rule.selectors.map((sel) => sel.replace(/\s+/g, ' ').trim()),
-					)
-				}
-			})
+		postcss.parse(read('css/token-overrides/officeeu.css')).walkRules((rule) => {
+			if (
+				rule.nodes.some(
+					(node) => node.prop === '--nldesign-color-header-background',
+				)
+			) {
+				selectors.push(
+					...rule.selectors.map((sel) => sel.replace(/\s+/g, ' ').trim()),
+				)
+			}
+		})
 		expect(selectors.length).toBe(3)
 		expect(selectors.every((sel) => sel.startsWith(':root body'))).toBe(true)
 	})
@@ -611,7 +638,9 @@ describe('officeeu: Files as the boards draw it', () => {
 
 	it('draws 54px rows, the name in 600, and the blue rail on the open and the checked row', () => {
 		expect(declared('.files-list', '--row-height')).toEqual(['54px'])
-		expect(declared('.files-list__row-name-text', 'font-weight')).toEqual(['600'])
+		expect(declared('.files-list__row-name-text', 'font-weight')).toEqual([
+			'600',
+		])
 		expect(declared('.files-list__row--active', 'box-shadow')).toEqual([
 			'inset 4px 0 0 var(--color-primary-element)',
 		])
@@ -621,9 +650,13 @@ describe('officeeu: Files as the boards draw it', () => {
 	})
 
 	it('marks a search hit with the yellow tag and navy text, 15.49:1', () => {
-		expect(declared('mark', 'background-color')).toEqual(['var(--officeeu-color-yellow)'])
+		expect(declared('mark', 'background-color')).toEqual([
+			'var(--officeeu-color-yellow)',
+		])
 		expect(declared('mark', 'color')).toEqual(['var(--officeeu-color-navy)'])
-		expect(ratio(LIGHT['--officeeu-color-navy'], LIGHT['--officeeu-color-yellow'])).toBeGreaterThan(15)
+		expect(
+			ratio(LIGHT['--officeeu-color-navy'], LIGHT['--officeeu-color-yellow']),
+		).toBeGreaterThan(15)
 	})
 
 	it('draws the empty folder as a dashed drop zone in the field edge, 16px corners', () => {
@@ -632,6 +665,46 @@ describe('officeeu: Files as the boards draw it', () => {
 		])
 		expect(declared('.empty-content', 'border-radius')).toEqual([
 			'var(--nldesign-border-radius-large)',
+		])
+	})
+})
+
+describe('officeeu: product squares and sign-in fields', () => {
+	const css = read('css/token-overrides/officeeu.css')
+
+	it('matches product squares by name extension as well as by mime type', () => {
+		for (const ext of ['docx', 'xlsx', 'pptx', 'png']) {
+			expect(css).toContain(
+				`[data-cy-files-list-row-name$='.${ext}' i] .files-list__row-icon`,
+			)
+		}
+	})
+
+	it('keeps the product ground on rows that load a preview image', () => {
+		expect(css).not.toContain('.files-list__row-icon:not(:has(img))')
+	})
+
+	it('draws one border on a sign-in field and a ring that touches it', () => {
+		const rules = []
+		postcss.parse(css).walkRules((rule) => {
+			if (
+				rule.selectors.some((sel) =>
+					sel.startsWith('body#body-login .input-field'),
+				)
+			) {
+				rules.push(rule)
+			}
+		})
+		const decl = (needle, prop) =>
+			rules
+				.filter((r) => r.selectors.some((sel) => sel.endsWith(needle)))
+				.flatMap((r) => r.nodes.filter((n) => n.prop === prop))
+				.map((n) => n.value)
+		expect(decl('.input-field__main-wrapper:focus-within', 'outline')).toEqual([
+			'0',
+		])
+		expect(decl('.input-field__input:focus', 'box-shadow')).toEqual([
+			'0 0 0 1px var(--officeeu-color-blue)',
 		])
 	})
 })
@@ -664,7 +737,9 @@ describe('officeeu: the logo on the login card', () => {
 	const [light, dark] = loginLogoRules('css/token-overrides/officeeu.css')
 
 	it('follows the NL Design rule it overrides, selector for selector', () => {
-		expect(base.decls['background-image']).toBe('var(--nldesign-logo-url, none) !important')
+		expect(base.decls['background-image']).toBe(
+			'var(--nldesign-logo-url, none) !important',
+		)
 		expect(light.selectors).toEqual(base.selectors)
 		expect(dark.selectors).toEqual(base.selectors)
 	})
@@ -675,11 +750,13 @@ describe('officeeu: the logo on the login card', () => {
 			top: '22px !important',
 			width: '187px !important',
 			height: '56px !important',
-			'background-image': "url('../../img/logos/officeeu-on-light.svg') !important",
+			'background-image':
+				"url('../../img/logos/officeeu-on-light.svg') !important",
 		})
 		expect(dark.media).toMatch(/prefers-color-scheme:\s*dark/)
 		expect(dark.decls).toEqual({
-			'background-image': "url('../../img/logos/officeeu-dark.svg') !important",
+			'background-image':
+				"url('../../img/logos/officeeu-dark.svg') !important",
 		})
 		// The artwork is 107 by 32: at 56px high it is 187.25px wide.
 		const [, width, height] = /viewBox="0 0 (\d+) (\d+)"/
@@ -709,9 +786,17 @@ describe('officeeu: the font', () => {
 				weight: /font-weight:\s*(\d+)/.exec(face)[1],
 				file: /url\('([^']+)'\)/.exec(face)[1],
 			}))
-			expect(served.map((f) => f.weight).sort()).toEqual(['400', '500', '600', '700'])
+			expect(served.map((f) => f.weight).sort()).toEqual([
+				'400',
+				'500',
+				'600',
+				'700',
+			])
 			for (const { file } of served) {
-				expect(fs.existsSync(path.join(ROOT, path.dirname(sheet), file)), file).toBe(true)
+				expect(
+					fs.existsSync(path.join(ROOT, path.dirname(sheet), file)),
+					file,
+				).toBe(true)
 			}
 			expect(read(sheet)).toMatch(/Montserrat — OFL-1\.1/)
 		},

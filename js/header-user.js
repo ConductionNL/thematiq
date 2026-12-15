@@ -74,9 +74,7 @@
 		}
 		link.addEventListener('click', function (event) {
 			event.preventDefault()
-			var trigger = document.querySelector(
-				'#user-menu [aria-expanded="true"]',
-			)
+			var trigger = document.querySelector('#user-menu [aria-expanded="true"]')
 			if (trigger !== null) {
 				trigger.click()
 			}
@@ -97,11 +95,17 @@
 	function tourState() {
 		var tour = null
 		try {
-			tour = window.OCP.InitialState.loadState('thematiq', 'app-menu', {}).walkthrough
+			tour = window.OCP.InitialState.loadState(
+				'thematiq',
+				'app-menu',
+				{},
+			).walkthrough
 		} catch (e) {
 			return null
 		}
-		return tour && typeof tour.replayLabel === 'string' && tour.replayLabel !== ''
+		return tour
+			&& typeof tour.replayLabel === 'string'
+			&& tour.replayLabel !== ''
 			? tour
 			: null
 	}

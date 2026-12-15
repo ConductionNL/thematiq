@@ -14,13 +14,16 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Tests\Unit\Service;
 
 use OCA\Thematiq\Service\OverridesCssBuilder;
+use OCA\Thematiq\Service\TokenRegistry;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Braces, semicolons and comment markers drop the declaration; its neighbours stay.
  */
 #[CoversClass(OverridesCssBuilder::class)]
+#[UsesClass(TokenRegistry::class)]
 final class OverridesCssBuilderUnsafeValueTest extends TestCase {
 
 	/**

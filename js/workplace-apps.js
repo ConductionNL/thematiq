@@ -315,7 +315,11 @@
 		setData(
 			root,
 			'data-thematiq-deck-card',
-			/\/board\/\d+\/card\/\d+/.test(window.location.pathname + window.location.hash) ? 'open' : null,
+			/\/board\/\d+\/card\/\d+/.test(
+				window.location.pathname + window.location.hash,
+			)
+				? 'open'
+				: null,
 		)
 		if (board !== null && deckCards.board !== board) {
 			loadDeckCards(board, false)
@@ -430,9 +434,10 @@
 	 * @spec openspec/specs/workplace-app-sheets/spec.md
 	 */
 	function calendarRoute(pathname, today) {
-		var match = /^(.*\/apps\/calendar)\/([a-zA-Z]+)\/(now|\d{4}-\d{2}-\d{2})(\/.*)?$/.exec(
-			pathname,
-		)
+		var match =
+			/^(.*\/apps\/calendar)\/([a-zA-Z]+)\/(now|\d{4}-\d{2}-\d{2})(\/.*)?$/.exec(
+				pathname,
+			)
 		if (match === null) {
 			return null
 		}
@@ -461,7 +466,13 @@
 		var pad = function (n) {
 			return (n < 10 ? '0' : '') + n
 		}
-		return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate())
+		return (
+			date.getFullYear()
+			+ '-'
+			+ pad(date.getMonth() + 1)
+			+ '-'
+			+ pad(date.getDate())
+		)
 	}
 
 	/**
@@ -504,7 +515,9 @@
 			'',
 			route.prefix + '/' + route.view + '/' + ymd(date),
 		)
-		window.dispatchEvent(new PopStateEvent('popstate', { state: window.history.state }))
+		window.dispatchEvent(
+			new PopStateEvent('popstate', { state: window.history.state }),
+		)
 	}
 
 	/**
@@ -521,9 +534,15 @@
 		var root = document.documentElement
 		var route = calendarRoute(window.location.pathname, new Date())
 		setData(root, 'data-thematiq-calendar-view', route ? route.view : null)
-		setData(root, 'data-thematiq-calendar-popover', route && route.popover ? route.popover : null)
+		setData(
+			root,
+			'data-thematiq-calendar-popover',
+			route && route.popover ? route.popover : null,
+		)
 		var wrapper = document.querySelector('.app-calendar .calendar-wrapper')
-		var header = document.querySelector('.app-calendar #app-navigation-vue .app-navigation-header')
+		var header = document.querySelector(
+			'.app-calendar #app-navigation-vue .app-navigation-header',
+		)
 		if (route === null || wrapper === null || header === null) {
 			return
 		}
@@ -533,11 +552,14 @@
 		if (row === null) {
 			row = document.createElement('div')
 			row.className = 'thematiq-calendar-title'
-			row.innerHTML = '<h2><span></span> <span></span></h2><span></span><div></div>'
+			row.innerHTML =
+				'<h2><span></span> <span></span></h2><span></span><div></div>'
 			wrapper.insertBefore(row, wrapper.firstChild)
 		}
 		var heading = row.querySelectorAll('h2 > span')
-		var month = new Intl.DateTimeFormat(locale, { month: 'long' }).format(route.date)
+		var month = new Intl.DateTimeFormat(locale, { month: 'long' }).format(
+			route.date,
+		)
 		month = month.charAt(0).toUpperCase() + month.slice(1)
 		if (heading[0].textContent !== month) {
 			heading[0].textContent = month
@@ -546,15 +568,27 @@
 		if (heading[1].textContent !== year) {
 			heading[1].textContent = year
 		}
-		var picker = document.querySelector('.app-calendar .datepicker-button-section .dp__input')
-		var week = route.view === 'timeGridWeek' && picker ? /\d+/.exec(picker.value || '') : null
-		var weekWords = week ? (typeof t === 'function' ? t('thematiq', 'Week %s') : 'Week %s').replace('%s', week[0]) : ''
+		var picker = document.querySelector(
+			'.app-calendar .datepicker-button-section .dp__input',
+		)
+		var week =
+			route.view === 'timeGridWeek' && picker
+				? /\d+/.exec(picker.value || '')
+				: null
+		var weekWords = week
+			? (typeof t === 'function'
+					? t('thematiq', 'Week %s')
+					: 'Week %s'
+				).replace('%s', week[0])
+			: ''
 		if (row.children[1].textContent !== weekWords) {
 			row.children[1].textContent = weekWords
 		}
 		var tools = row.children[2]
 		var section = header.querySelector('.new-event-today-view-section')
-		var views = section ? section.querySelector(':scope > :not(.new-event):not(.today)') : null
+		var views = section
+			? section.querySelector(':scope > :not(.new-event):not(.today)')
+			: null
 		var today = header.querySelector('.today')
 		var arrows = header.querySelector('.datepicker-button-section')
 		;[views, today, arrows].forEach(function (control, index) {
@@ -583,7 +617,8 @@
 			box = document.createElement('div')
 			box.className = 'thematiq-calendar-month'
 			box.setAttribute('role', 'group')
-			box.innerHTML = '<div><button type="button"></button><span></span><button type="button"></button></div><div></div><div></div>'
+			box.innerHTML =
+				'<div><button type="button"></button><span></span><button type="button"></button></div><div></div><div></div>'
 			header.appendChild(box)
 			var label = function (text) {
 				return typeof t === 'function' ? t('calendar', text) : text
@@ -591,7 +626,11 @@
 			var page = function (step) {
 				return function () {
 					var shown = box.thematiqMonth
-					box.thematiqMonth = new Date(shown.getFullYear(), shown.getMonth() + step, 1)
+					box.thematiqMonth = new Date(
+						shown.getFullYear(),
+						shown.getMonth() + step,
+						1,
+					)
 					box.thematiqKey = ''
 					drawMiniMonth(header, box.thematiqRoute, locale)
 				}
@@ -609,7 +648,11 @@
 					var parts = day.getAttribute('data-date').split('-')
 					calendarGo(
 						box.thematiqRoute,
-						new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])),
+						new Date(
+							Number(parts[0]),
+							Number(parts[1]) - 1,
+							Number(parts[2]),
+						),
 					)
 				}
 			})
@@ -617,7 +660,11 @@
 		var routeKey = route.view + ymd(route.date)
 		if (box.thematiqRouteKey !== routeKey) {
 			box.thematiqRouteKey = routeKey
-			box.thematiqMonth = new Date(route.date.getFullYear(), route.date.getMonth(), 1)
+			box.thematiqMonth = new Date(
+				route.date.getFullYear(),
+				route.date.getMonth(),
+				1,
+			)
 		}
 		box.thematiqRoute = route
 		var shown = box.thematiqMonth
@@ -628,7 +675,10 @@
 		}
 		box.thematiqKey = key
 
-		var name = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(shown)
+		var name = new Intl.DateTimeFormat(locale, {
+			month: 'long',
+			year: 'numeric',
+		}).format(shown)
 		box.setAttribute('aria-label', name)
 		box.firstChild.children[1].textContent = name
 		var firstDay = typeof window.firstDay === 'number' ? window.firstDay : 1
@@ -640,7 +690,11 @@
 			span.textContent = dayName.format(date)
 			box.children[1].appendChild(span)
 		})
-		var long = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' })
+		var long = new Intl.DateTimeFormat(locale, {
+			weekday: 'long',
+			day: 'numeric',
+			month: 'long',
+		})
 		var current = ymd(route.date)
 		box.lastChild.innerHTML = ''
 		weeks.forEach(function (days) {
@@ -750,9 +804,9 @@
 		}
 		var redraw = calendar
 			? function () {
-				shortenDays()
-				drawCalendarHead()
-			}
+					shortenDays()
+					drawCalendarHead()
+				}
 			: drawDeckCards
 		redraw()
 		if (typeof MutationObserver === 'function') {

@@ -15,6 +15,7 @@ namespace OCA\Thematiq\Tests\Server\Controller;
 
 use OC\AppFramework\Http\Dispatcher;
 use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\AppInfo\OwnClassAutoloader;
 use OCA\Thematiq\Capabilities;
 use OCA\Thematiq\Controller\AppBrandController;
 use OCA\Thematiq\Controller\PreviewController;
@@ -31,6 +32,7 @@ use OCA\Thematiq\Service\AssistantMarkService;
 use OCA\Thematiq\Service\BrandingPackageService;
 use OCA\Thematiq\Service\BundleExtraSections;
 use OCA\Thematiq\Service\ColourFunctionEvaluator;
+use OCA\Thematiq\Service\CompiledJsonFile;
 use OCA\Thematiq\Service\ComplianceReportService;
 use OCA\Thematiq\Service\ConfigBundleAppSettings;
 use OCA\Thematiq\Service\ConfigBundleBranding;
@@ -41,10 +43,12 @@ use OCA\Thematiq\Service\ConfigSourceClock;
 use OCA\Thematiq\Service\ConfigSourceLock;
 use OCA\Thematiq\Service\ConfigSourceService;
 use OCA\Thematiq\Service\ConfigSourceSteps;
+use OCA\Thematiq\Service\ConfigSourceSwitch;
 use OCA\Thematiq\Service\CustomOverridesService;
 use OCA\Thematiq\Service\CustomTokenSetsBundleSection;
 use OCA\Thematiq\Service\CustomTokenSetService;
 use OCA\Thematiq\Service\DarkPaletteService;
+use OCA\Thematiq\Service\DecodedJsonFile;
 use OCA\Thematiq\Service\DenhaagContrastPairs;
 use OCA\Thematiq\Service\DeprecationRecords;
 use OCA\Thematiq\Service\DesignSystemService;
@@ -226,6 +230,10 @@ use ReflectionProperty;
 #[UsesClass(\OCA\Thematiq\Service\PlannedSwitches::class)]
 #[UsesClass(\OCA\Thematiq\Service\SwitchWindow::class)]
 #[UsesClass(\OCA\Thematiq\Service\AppBrandRecords::class)]
+#[UsesClass(OwnClassAutoloader::class)]
+#[UsesClass(CompiledJsonFile::class)]
+#[UsesClass(ConfigSourceSwitch::class)]
+#[UsesClass(DecodedJsonFile::class)]
 class RestrictedSetRequestPathTest extends TestCase {
 
 	use RestrictedSetFixture;

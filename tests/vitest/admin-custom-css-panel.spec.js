@@ -86,9 +86,9 @@ describe('Custom CSS panel', () => {
 		expect(
 			document.querySelector('.thematiq-page-header__title').textContent,
 		).toBe('Custom CSS')
-		expect(
-			document.querySelector('#thematiq-lead-line').textContent,
-		).toBe('On, 4 lines')
+		expect(document.querySelector('#thematiq-lead-line').textContent).toBe(
+			'On, 4 lines',
+		)
 		expect(
 			[...document.querySelectorAll('.thematiq-css-panel__gutter span')].map(
 				(n) => n.textContent,
@@ -102,9 +102,9 @@ describe('Custom CSS panel', () => {
 		input.dispatchEvent(new Event('input'))
 		// click() fires the trusted change a tick by hand does.
 		document.getElementById('nldesign-custom-css-enabled').click()
-		expect(
-			document.querySelector('#thematiq-lead-line').textContent,
-		).toBe('On, 4 lines')
+		expect(document.querySelector('#thematiq-lead-line').textContent).toBe(
+			'On, 4 lines',
+		)
 		expect(
 			document.querySelectorAll('.thematiq-css-panel__gutter span'),
 		).toHaveLength(3)

@@ -37,7 +37,9 @@ test.describe('the local search in the workplace bar', () => {
 			page,
 			browser,
 		}) => {
-			await page.goto('/index.php/apps/files/', { waitUntil: 'domcontentloaded' })
+			await page.goto('/index.php/apps/files/', {
+				waitUntil: 'domcontentloaded',
+			})
 			test.skip(!(await appEnabled(page, 'deck')), 'Deck is not installed')
 			await withThemeState(browser, { tokenSet: 'zuiddrecht' }, async () => {
 				await page.setViewportSize({ width, height: 900 })
@@ -52,7 +54,9 @@ test.describe('the local search in the workplace bar', () => {
 					page.locator('#header .unified-search-input'),
 				).toBeHidden()
 
-				const everywhere = local.locator('.local-unified-search__global-search')
+				const everywhere = local.locator(
+					'.local-unified-search__global-search',
+				)
 				await expect(everywhere).toBeVisible()
 
 				// The local input keeps room of its own before the button.
@@ -72,8 +76,13 @@ test.describe('the local search in the workplace bar', () => {
 						hit: top !== null && button.contains(top),
 					}
 				})
-				expect(boxes.room, 'room for typing before the button').toBeGreaterThan(120)
-				expect(boxes.hit, "the button's centre reaches the button").toBe(true)
+				expect(
+					boxes.room,
+					'room for typing before the button',
+				).toBeGreaterThan(120)
+				expect(boxes.hit, "the button's centre reaches the button").toBe(
+					true,
+				)
 
 				// A normal click, without force, opens the global search.
 				await everywhere.click()

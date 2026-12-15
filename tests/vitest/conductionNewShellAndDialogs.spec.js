@@ -12,7 +12,10 @@ import path from 'node:path'
 import postcss from 'postcss'
 import { describe, expect, it } from 'vitest'
 
-const css = fs.readFileSync(path.resolve(__dirname, '../../css/token-overrides/conduction-new.css'), 'utf8')
+const css = fs.readFileSync(
+	path.resolve(__dirname, '../../css/token-overrides/conduction-new.css'),
+	'utf8',
+)
 const root = postcss.parse(css)
 
 const declsFor = (test) => {
@@ -36,38 +39,86 @@ describe('conduction-new shell, navigation button and dialogs', () => {
 	})
 
 	it('squares the navigation and the content', () => {
-		expect(declsFor((s) => s.includes('#app-navigation-vue.app-navigation'))['border-radius']).toBe('0')
-		expect(declsFor((s) => s.includes('#app-content-vue'))['border-radius']).toBe('0')
+		expect(
+			declsFor((s) => s.includes('#app-navigation-vue.app-navigation'))[
+				'border-radius'
+			],
+		).toBe('0')
+		expect(
+			declsFor((s) => s.includes('#app-content-vue'))['border-radius'],
+		).toBe('0')
 	})
 
 	it('sets no max-width on the content', () => {
-		expect(declsFor((s) => s.includes('#app-content-vue'))['max-width']).toBeUndefined()
+		expect(
+			declsFor((s) => s.includes('#app-content-vue'))['max-width'],
+		).toBeUndefined()
 	})
 
 	it('insets the primary button 12px and makes it 44px tall', () => {
-		expect(declsFor((s) => s.endsWith('.app-navigation-new'))['margin']).toBe('16px 12px 24px')
-		const b = declsFor((s) => s.endsWith('.app-navigation-new .button-vue'))
-		expect(b['height']).toBe('44px')
-		expect(b['border-radius']).toBe('6px')
+		const wrap = (s) =>
+			s.endsWith('.app-navigation-new, .cn-app-nav__primary-action)')
+		expect(declsFor(wrap)['margin']).toBe('16px 12px 24px')
+		const b = declsFor((s) =>
+			s.endsWith('.cn-app-nav__primary-action) .button-vue'),
+		)
+		expect(b['height']).toMatch(/^44px/)
+		expect(b['border-radius']).toMatch(/^6px/)
+	})
+
+	it('draws navigation entries 34px high, square, 8px in', () => {
+		const e = declsFor((s) =>
+			s.endsWith('.app-navigation-entry, .app-navigation-entry-link)'),
+		)
+		expect(e['height']).toMatch(/^34px/)
+		expect(e['border-radius']).toMatch(/^0/)
 	})
 
 	it('draws the backdrop as a cobalt-900 layer at 0.6 opacity, not an rgba fill', () => {
-		expect(declsFor((s) => s === '.modal-mask')['background-color']).toBe('transparent')
+		expect(declsFor((s) => s === '.modal-mask')['background-color']).toBe(
+			'transparent',
+		)
 		const d = declsFor((s) => s === '.modal-mask::before')
 		expect(d['opacity']).toBe('0.6')
 		expect(d['background']).toBe('var(--conduction-color-text-strong)')
 	})
 
-	it('draws the close button as a 36px square with radius 6', () => {
-		const d = declsFor((s) => s === ':root .modal-container .modal-container__close')
-		expect(d['width']).toBe('36px')
-		expect(d['height']).toBe('36px')
-		expect(d['border-radius']).toBe('6px')
+	const both = (suffix) => (s) =>
+		s.includes(`.modal-container .modal-container__close${suffix},`)
+		&& s.includes(`.cn-dialog-header .cn-dialog-header__close${suffix}`)
+
+	it('draws the close button as a hex inside a 44px hit area, in NcModal and the CnDialog header', () => {
+		const d = declsFor(
+			(s) =>
+				s
+				=== ':root .modal-container .modal-container__close,\n:root .cn-dialog-header .cn-dialog-header__close',
+		)
+		expect(d['width']).toBe('44px')
+		expect(d['height']).toBe('44px')
+		expect(d['border-radius']).toBe('0')
+		const icon = declsFor(both(' .button-vue__icon'))
+		expect(icon['clip-path']).toBe(
+			'polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)',
+		)
 	})
 
-	it('gives the close button the kit focus ring', () => {
-		const d = declsFor((s) => s.endsWith('.modal-container__close:focus-visible'))
-		expect(d['outline']).toBe('2px solid var(--conduction-color-focus-ring)')
-		expect(d['box-shadow']).toBe('0 0 0 4px var(--conduction-color-text-strong)')
+	it('gives the close button a focus ring that follows the hex, not an outline', () => {
+		const d = declsFor(both(':focus-visible'))
+		expect(d['outline']).toBe('none')
+		expect(d['box-shadow']).toBe('none')
+		const ring = declsFor(
+			(s) =>
+				s.includes('.modal-container__close::after')
+				&& s.includes('.cn-dialog-header__close::after')
+				&& !s.includes('::before'),
+		)
+		expect(ring['background']).toBe('var(--conduction-color-focus-ring)')
+		const rings = declsFor(
+			(s) =>
+				s.includes('.modal-container__close::before')
+				&& s.includes('.cn-dialog-header__close::after')
+				&& !s.includes(':focus-visible'),
+		)
+		expect(rings['clip-path']).toMatch(/^polygon\(\s*evenodd/)
 	})
 })

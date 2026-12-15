@@ -324,9 +324,10 @@ test.describe('the panels of the admin Theming page', () => {
 				// The stock set has no dark values: its panel says so instead of
 				// drawing an empty table (#2589). The rows and their filter are
 				// worked on a set with a generated dark variant.
-				const restore = entry.hash === 'dark'
-					? await activateTokenSet(browser, DARK_PROBE_SET)
-					: null
+				const restore =
+					entry.hash === 'dark'
+						? await activateTokenSet(browser, DARK_PROBE_SET)
+						: null
 				try {
 					await openOverview(page, entry.from)
 					if (entry.opener !== undefined) {

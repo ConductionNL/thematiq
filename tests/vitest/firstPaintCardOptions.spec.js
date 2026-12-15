@@ -20,11 +20,15 @@ describe('launchpad loading card options', () => {
 	it('kvk draws its loading cards square with the orange top line', () => {
 		const kvk = read('css/token-overrides/kvk.css')
 		expect(kvk).toContain('--lp-first-paint-card-radius: 0px;')
-		expect(kvk).toContain('--lp-first-paint-card-accent: 4px solid var(--kvk-basis-color-highlight-border-default);')
+		expect(kvk).toContain(
+			'--lp-first-paint-card-accent: 4px solid var(--kvk-basis-color-highlight-border-default);',
+		)
 	})
 
 	it('rijkshuisstijl draws its loading cards square', () => {
-		expect(read('css/token-overrides/rijkshuisstijl.css')).toContain('--lp-first-paint-card-radius: 0px;')
+		expect(read('css/token-overrides/rijkshuisstijl.css')).toContain(
+			'--lp-first-paint-card-radius: 0px;',
+		)
 	})
 
 	it('baarn draws its loading cards square, as its loaded widget cards', () => {
@@ -34,9 +38,17 @@ describe('launchpad loading card options', () => {
 	})
 
 	it('no other set names the options', () => {
-		const others = fs.readdirSync(SETS).filter((f) => f.endsWith('.css') && !['kvk.css', 'rijkshuisstijl.css', 'baarn.css'].includes(f))
+		const others = fs
+			.readdirSync(SETS)
+			.filter(
+				(f) =>
+					f.endsWith('.css')
+					&& !['kvk.css', 'rijkshuisstijl.css', 'baarn.css'].includes(f),
+			)
 		for (const file of others) {
-			expect(read(`css/token-overrides/${file}`), file).not.toContain('--lp-first-paint-card-')
+			expect(read(`css/token-overrides/${file}`), file).not.toContain(
+				'--lp-first-paint-card-',
+			)
 		}
 	})
 })

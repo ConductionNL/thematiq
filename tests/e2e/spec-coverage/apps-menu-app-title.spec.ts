@@ -30,7 +30,10 @@ const PINS = '/index.php/apps/thematiq/app-menu/pins'
 const REPO_ROOT = path.resolve(__dirname, '../../..')
 const CONFIG = {
 	groups: [
-		{ title: 'Werk', apps: [{ id: 'files', title: 'Documenten' }, { id: 'dashboard' }] },
+		{
+			title: 'Werk',
+			apps: [{ id: 'files', title: 'Documenten' }, { id: 'dashboard' }],
+		},
 	],
 }
 
@@ -51,7 +54,11 @@ function occ(args: string[]): string | null {
 /** The pins the page's apps menu state carries. */
 async function statePins(page: Page): Promise<string[]> {
 	return page.evaluate(() => {
-		const state = (window as any).OCP?.InitialState?.loadState('thematiq', 'app-menu', null)
+		const state = (window as any).OCP?.InitialState?.loadState(
+			'thematiq',
+			'app-menu',
+			null,
+		)
 		return Array.isArray(state?.pins) ? state.pins : []
 	})
 }
@@ -60,8 +67,13 @@ test.describe("an app carries the organisation's name for it", () => {
 	test.describe.configure({ mode: 'serial' })
 
 	// @e2e workplace-layout::an-app-carries-the-organisations-name-for-it
-	test('the configured title names the tile and the pin; an app without one keeps its own name', async ({ browser }) => {
-		test.skip(occ(['status']) === null, 'occ does not reach the instance; set THEMATIQ_E2E_OCC (for example "php /path/to/nextcloud/occ")')
+	test('the configured title names the tile and the pin; an app without one keeps its own name', async ({
+		browser,
+	}) => {
+		test.skip(
+			occ(['status']) === null,
+			'occ does not reach the instance; set THEMATIQ_E2E_OCC (for example "php /path/to/nextcloud/occ")',
+		)
 		const before = occ(['config:app:get', 'thematiq', 'app_menu_config'])
 		await withThemeState(browser, { tokenSet: 'zuiddrecht' }, async () => {
 			const ctx = await adminContext(browser)
@@ -70,20 +82,43 @@ test.describe("an app carries the organisation's name for it", () => {
 			try {
 				await page.goto(PAGE, { waitUntil: 'domcontentloaded' })
 				pinsBefore = await statePins(page)
-				expect(occ(['config:app:set', 'thematiq', 'app_menu_config', '--value', JSON.stringify(CONFIG)])).not.toBeNull()
-				expect((await api(page, 'POST', PINS, { pins: ['files'] })).status).toBe(200)
+				expect(
+					occ([
+						'config:app:set',
+						'thematiq',
+						'app_menu_config',
+						'--value',
+						JSON.stringify(CONFIG),
+					]),
+				).not.toBeNull()
+				expect(
+					(await api(page, 'POST', PINS, { pins: ['files'] })).status,
+				).toBe(200)
 
 				await page.goto(PAGE, { waitUntil: 'domcontentloaded' })
-				const pin = page.locator('#header nav.thematiq-app-pins a[data-thematiq-pin="files"]')
-				await expect(pin).toHaveAttribute('aria-label', 'Documenten', { timeout: 30_000 })
+				const pin = page.locator(
+					'#header nav.thematiq-app-pins a[data-thematiq-pin="files"]',
+				)
+				await expect(pin).toHaveAttribute('aria-label', 'Documenten', {
+					timeout: 30_000,
+				})
 				await expect(pin).toHaveAttribute('data-thematiq-name', 'Documenten')
 
 				await page.locator('.app-menu__waffle').click()
 				const grid = page.locator('.app-menu__grid[data-thematiq-app-menu]')
 				await expect(grid).toBeVisible()
-				const tile = (key: string) => grid.locator(`a.app-item:is([href*="/apps/${key}/"], [href$="/apps/${key}"])`).first()
-				await expect(tile('files').locator('.app-item__label')).toHaveText('Documenten')
-				await expect(tile('dashboard').locator('.app-item__label')).toHaveText('Dashboard')
+				const tile = (key: string) =>
+					grid
+						.locator(
+							`a.app-item:is([href*="/apps/${key}/"], [href$="/apps/${key}"])`,
+						)
+						.first()
+				await expect(tile('files').locator('.app-item__label')).toHaveText(
+					'Documenten',
+				)
+				await expect(
+					tile('dashboard').locator('.app-item__label'),
+				).toHaveText('Dashboard')
 			} finally {
 				if (pinsBefore !== null) {
 					await api(page, 'POST', PINS, { pins: pinsBefore })
@@ -91,7 +126,13 @@ test.describe("an app carries the organisation's name for it", () => {
 				if (before === null || before === '') {
 					occ(['config:app:delete', 'thematiq', 'app_menu_config'])
 				} else {
-					occ(['config:app:set', 'thematiq', 'app_menu_config', '--value', before])
+					occ([
+						'config:app:set',
+						'thematiq',
+						'app_menu_config',
+						'--value',
+						before,
+					])
 				}
 				await ctx.close()
 			}

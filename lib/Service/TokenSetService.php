@@ -82,9 +82,9 @@ class TokenSetService {
 	 * only `Capabilities`, the sharing this comment promises silently stopped
 	 * happening and the level was computed twice.
 	 *
-	 * @var ICache
+	 * @var TokenSetCatalogueLevel
 	 */
-	private ICache $wcagCache;
+	private TokenSetCatalogueLevel $wcagLevels;
 
 	/**
 	 * Local cache for a shipped set's audit warnings (see cachedShippedWarnings()).
@@ -105,7 +105,11 @@ class TokenSetService {
 		private readonly TokenSetRuntime $runtime,
 		private readonly TokenSetAudits $audits,
 	) {
-		$this->wcagCache = $runtime->cacheFactory->createDistributed(prefix: 'thematiq_wcag_level');
+		$this->wcagLevels = new TokenSetCatalogueLevel(
+			audits: $audits,
+			setFiles: $setFiles,
+			wcagCache: $runtime->cacheFactory->createDistributed(prefix: 'thematiq_wcag_level')
+		);
 		$this->warningsCache = $runtime->cacheFactory->createLocal(prefix: 'thematiq_set_warnings');
 	}//end __construct()
 
@@ -252,7 +256,7 @@ class TokenSetService {
 				'name' => $entry['name'],
 				'design_system' => $entry['design_system'],
 				'theming' => $theming,
-				'wcagLevel' => $this->catalogueWcagLevel(appPath: $appPath, entry: $entry),
+				'wcagLevel' => $this->wcagLevels->level(appPath: $appPath, entry: $entry),
 			];
 		}//end foreach
 
@@ -261,52 +265,6 @@ class TokenSetService {
 
 		return $catalogue;
 	}//end getPublicCatalogue()
-
-	/**
-	 * The WCAG level of one catalogue entry.
-	 *
-	 * From the distributed cache as before; for a shipped set, on a miss, from
-	 * the levels AuditWarningsStore keeps in app data for the same entry and
-	 * the same app files, before measuring again. Without a distributed cache
-	 * Nextcloud hands out a NullCache, and every catalogue read then measured
-	 * the contrast of every shipped set: nearly the whole request. Uploaded
-	 * sets live outside the app files the store fingerprints, so they keep
-	 * the cache-only path.
-	 *
-	 * @param string $appPath The app root.
-	 * @param array<string, mixed> $entry The catalogue entry, as getAvailableTokenSets() lists it.
-	 *
-	 * @return string|null One of `AAA`, `AA`, `fail`, or null when the set has no level.
-	 *
-	 * @spec openspec/specs/token-sets/spec.md
-	 */
-	private function catalogueWcagLevel(string $appPath, array $entry): ?string {
-		$measure = fn (): ?string => $this->audits->audit()->computeCachedWcagLevel(
-			cache: $this->wcagCache,
-			appPath: $appPath,
-			tokenSetId: $entry['id'],
-			tokenSetMeta: $entry
-		);
-		$store = $this->audits->stored();
-		if ($store === null || ($entry['custom'] ?? false) === true || str_starts_with((string)$entry['id'], 'custom-') === true) {
-			return $measure();
-		}
-
-		$key = 'wcag-' . $entry['id'] . '-' . md5(
-			(string)json_encode([$this->setFiles->appManager->getAppVersion('thematiq'), $entry])
-		);
-		$stored = $store->get(appPath: $appPath, key: $key);
-		if (is_string($stored[0] ?? null) === true) {
-			return $stored[0];
-		}
-
-		$level = $measure();
-		if ($level !== null) {
-			$store->put(key: $key, warnings: [$level]);
-		}
-
-		return $level;
-	}//end catalogueWcagLevel()
 
 	/**
 	 * Apply optional upstream provenance fields (upstream-freshness spec)

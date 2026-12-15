@@ -30,35 +30,50 @@ describe('the KVK apps menu', () => {
 		expect(panel).toMatch(/width: 760px;/)
 		expect(panel).toMatch(/padding: 20px;/)
 		expect(panel).toMatch(/border-radius: 8px;/)
-		expect(panel).toMatch(/border: 1px solid var\(--kvk-basis-color-default-border-subtle\);/)
+		expect(panel).toMatch(
+			/border: 1px solid var\(--kvk-basis-color-default-border-subtle\);/,
+		)
 	})
 
 	it('draws an app as a bordered card, icon over name over purpose', () => {
 		const tile = block(kvk, TILE)
 		expect(tile).toMatch(/flex-direction: column;/)
 		expect(tile).toMatch(/align-items: center;/)
-		expect(tile).toMatch(/border: 1px solid var\(--kvk-basis-color-default-border-subtle\);/)
+		expect(tile).toMatch(
+			/border: 1px solid var\(--kvk-basis-color-default-border-subtle\);/,
+		)
 		expect(tile).toMatch(/border-radius: 8px;/)
 		expect(block(kvk, `${TILE} .app-item__circle`)).toMatch(
 			/color: var\(--kvk-basis-color-highlight-bg-default\);/,
 		)
 		expect(block(kvk, `${TILE} .app-item__label`)).toMatch(/font-size: 15px;/)
-		expect(block(kvk, `${TILE} .thematiq-app-menu__description`)).toMatch(/font-size: 12px;/)
+		expect(block(kvk, `${TILE} .thematiq-app-menu__description`)).toMatch(
+			/font-size: 12px;/,
+		)
 	})
 
 	it('keeps folded cards folded', () => {
-		expect(block(kvk, `${TILE}[data-thematiq-folded]`)).toMatch(/display: none !important;/)
+		expect(block(kvk, `${TILE}[data-thematiq-folded]`)).toMatch(
+			/display: none !important;/,
+		)
 	})
 
 	it('marks the open app with the light tint and a petrol edge', () => {
 		const open = block(kvk, `${TILE}.app-item--active`)
-		expect(open).toMatch(/border-color: var\(--kvk-basis-color-accent-1-bg-default\);/)
-		expect(open).toMatch(/background: var\(--kvk-basis-color-accent-1-bg-subtle\);/)
+		expect(open).toMatch(
+			/border-color: var\(--kvk-basis-color-accent-1-bg-default\);/,
+		)
+		expect(open).toMatch(
+			/background: var\(--kvk-basis-color-accent-1-bg-subtle\);/,
+		)
 	})
 
 	it('draws an external system icon in petrol', () => {
 		expect(
-			block(kvk, `${MENU} .app-menu__grid[data-thematiq-app-menu] > a.thematiq-app-menu__external .app-item__circle`),
+			block(
+				kvk,
+				`${MENU} .app-menu__grid[data-thematiq-app-menu] > a.thematiq-app-menu__external .app-item__circle`,
+			),
 		).toMatch(/color: var\(--kvk-basis-color-accent-1-bg-default\);/)
 	})
 
