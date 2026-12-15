@@ -1,6 +1,6 @@
 /**
- * Files details slot: the chip next to the file name and the note at the end of a sidebar tab
- * (js/files-details-slot.js). Colours come from Nextcloud's own variables, so every token set
+ * Files details slot: the chip next to the file name, the note at the end of a sidebar tab and
+ * the line under the file list (js/files-details-slot.js). Colours come from Nextcloud's own variables, so every token set
  * that lists components gets them in its house style; a set may refine them in its overrides.
  *
  * SPDX-License-Identifier: EUPL-1.2
@@ -63,4 +63,13 @@
 	font-weight: 600;
 	text-decoration: underline;
 	text-underline-offset: 2px;
+}
+
+.thematiq-files-slot-footer {
+	margin: 0;
+	padding: 12px 16px;
+	color: var(--color-text-maxcontrast);
+	font-size: 12px;
+	line-height: 18px;
+	text-align: center;
 }

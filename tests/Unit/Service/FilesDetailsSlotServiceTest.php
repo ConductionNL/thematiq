@@ -150,7 +150,29 @@ class FilesDetailsSlotServiceTest extends TestCase {
 		$this->assertSame(expected: 'EU-dataresidentie', actual: $components[0]['title']);
 		$this->assertSame(expected: 'https://office.eu/', actual: $components[0]['linkUrl']);
 		$this->assertSame(expected: ['EU Docs', 'EU Spreadsheet', 'EU Presentation'], actual: array_column(array_slice($components, 1), 'label'));
+		$this->assertSame(expected: ['type' => 'footer', 'text' => 'Opgeslagen in de EU, versleuteld onderweg en in rust'], actual: $components[4]);
 	}//end testOfficeEuShipsTheBoardsComponents()
+
+	/**
+	 * A footer line is its text in the request's language; one without text is dropped.
+	 *
+	 * @spec openspec/changes/files-list-footer-line/specs/files-details-slot/spec.md#requirement-a-set-may-put-one-line-under-the-file-list
+	 *
+	 * @return void
+	 */
+	public function testAFooterLineIsItsTextInTheLanguage(): void {
+		$this->configure(
+			components: [
+				['type' => 'footer'],
+				['type' => 'footer', 'text' => ['nl' => 'Opgeslagen in de EU', 'en' => 'Stored in the EU'], 'tab' => 'sharing'],
+			]
+		);
+
+		$this->assertSame(
+			expected: [['type' => 'footer', 'text' => 'Stored in the EU']],
+			actual: $this->service()->resolveComponents(tokenSet: 'officeeu', language: 'en_GB')
+		);
+	}//end testAFooterLineIsItsTextInTheLanguage()
 
 	/**
 	 * Unknown types, notes without text or tab, chips without extensions and script links are dropped or cleaned.

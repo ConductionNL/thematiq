@@ -125,6 +125,7 @@ class FilesDetailsSlotService {
 			$component = match ($row['type'] ?? null) {
 				'note' => self::note(row: $row, language: $language),
 				'chip' => self::chip(row: $row, language: $language),
+				'footer' => self::footer(row: $row, language: $language),
 				default => null,
 			};
 			if ($component !== null) {
@@ -183,6 +184,25 @@ class FilesDetailsSlotService {
 
 		return ['type' => 'chip', 'label' => $label, 'extensions' => $extensions, 'tone' => $tone];
 	}//end chip()
+
+	/**
+	 * A footer line under the file list, or null when it has no text.
+	 *
+	 * @param array<mixed> $row The component as written.
+	 * @param string $language The request's language code.
+	 *
+	 * @return array<string, string>|null The footer line.
+	 *
+	 * @spec openspec/changes/files-list-footer-line/specs/files-details-slot/spec.md#requirement-a-set-may-put-one-line-under-the-file-list
+	 */
+	private static function footer(array $row, string $language): ?array {
+		$text = CopyValues::pick(value: ($row['text'] ?? null), language: $language);
+		if ($text === null) {
+			return null;
+		}
+
+		return ['type' => 'footer', 'text' => $text];
+	}//end footer()
 
 	/**
 	 * A sidebar tab id: lower-case letters, digits, `-` and `_`; null otherwise.

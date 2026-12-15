@@ -3272,6 +3272,13 @@
 						"odp"
 					],
 					"tone": "primary"
+				},
+				{
+					"type": "footer",
+					"text": {
+						"nl": "Opgeslagen in de EU, versleuteld onderweg en in rust",
+						"en": "Stored in the EU, encrypted in transit and at rest"
+					}
 				}
 			]
 		},
