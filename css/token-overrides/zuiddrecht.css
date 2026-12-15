@@ -586,8 +586,8 @@ body:not(#body-login) {
 	padding: 0 !important;
 }
 
-/* The count: a 22px red circle with white 12px bold figures (it grows into
- * a pill past two figures). The NL Design element sheet paints every `div`
+/* The count: a 22px circle in the badge colours with 12px bold figures (it
+ * grows into a pill past two figures). The NL Design element sheet paints every `div`
  * outside the header with an id-strength rule, so this carries three. */
 :is(#content, #content-vue)
 	#app-navigation-vue

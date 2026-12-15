@@ -8,7 +8,7 @@
  * Blue #3669A5 is the interactive colour for buttons and links, deep blue
  * #234A78 its hover. Red #CC0000 is the accent, NOT the interactive primary:
  * it marks the selected navigation entry (a soft red wash with a dark red
- * label), the count badge in the navigation and the brand stripe.
+ * label) and the brand stripe. Counters are not urgent, so they are not red.
  *
  * THE WORKPLACE LOOK. This set wears the light workplace layout: a white top
  * bar with dark text, a white app navigation, a grey workspace (#F5F6F8) and
@@ -157,10 +157,11 @@
 	--nldesign-component-navigation-active-background-color: #CC0000;
 	--nldesign-component-navigation-active-color: #A30000;
 
-	/* The count badge, red in the navigation only (white on it is 5.89:1).
-	 * Every other counter keeps the primary blue. */
-	--nldesign-component-navigation-badge-background-color: #CC0000;
-	--nldesign-component-navigation-badge-color: #ffffff;
+	/* The count badge: the primary's light tint with its text (7.88:1), as
+	 * every other counter. Red reads as an alert, and a count of notes, tasks
+	 * or contacts is not one (design audit 15 Dec 2026). */
+	--nldesign-component-navigation-badge-background-color: #EAF0F7;
+	--nldesign-component-navigation-badge-color: #234A78;
 
 	/* The workspace: a grey surface that white cards sit on. Cards get a
 	 * hairline border and a very light shadow (4% ink). */
@@ -224,7 +225,7 @@
 	/* THE WEBSITE (openspec/changes/brand-motif-on-portals). Read only by
 	 * css/public-bridge.css, which a portal links and an instance page never
 	 * does.
-	 * The accent (the red of the arms): the menu item on screen, count badges and the
+	 * The accent (the red of the arms): the menu item on screen and the
 	 * "today first" card. Never a button or a link colour. */
 	--nldesign-color-accent: #CC0000;
 	--nldesign-color-accent-light: #FCEDEC;
