@@ -142,6 +142,43 @@ div.guest-box.login-box::after {
 	font-weight: 600;
 }
 
+/* The content bar (board officeeu/FilesList): the filters (Type, Gewijzigd,
+ * Mensen) and the view toggle are 36px outlined controls on the page ground,
+ * 8px corners, 13px in 500, not Nextcloud's borderless tertiary buttons. A
+ * filter with a choice made, and the toggle, take the blue tint as the
+ * board's pressed state. Nextcloud 34 draws no sort button in the bar: the
+ * sort stays on the list header, whose labels are styled above. */
+#content.app-files [data-test-id='files-list-filters'] .button-vue,
+#content.app-files .files-list__header-grid-button {
+	min-height: 36px;
+	height: 36px;
+	padding-inline: 12px 10px;
+	border: 1px solid var(--officeeu-color-field);
+	border-radius: 8px;
+	background-color: var(--color-main-background);
+	color: var(--officeeu-color-text);
+	font-size: 13px;
+	font-weight: 500;
+}
+
+#content.app-files .files-list__header-grid-button {
+	width: 40px;
+	padding: 0;
+}
+
+#content.app-files [data-test-id='files-list-filters'] .button-vue:hover,
+#content.app-files .files-list__header-grid-button:hover {
+	border-color: var(--officeeu-color-navy);
+	background-color: var(--color-main-background);
+}
+
+#content.app-files [data-test-id='files-list-filters'] .button-vue[aria-pressed='true'],
+#content.app-files [data-test-id='files-list-filters'] .button-vue[aria-expanded='true'] {
+	border-color: var(--officeeu-color-blue);
+	background-color: var(--officeeu-color-blue-tint);
+	color: var(--officeeu-color-blue-hover);
+}
+
 #content.app-files #app-content-vue > .empty-content,
 #content.app-files .files-list__empty .empty-content {
 	margin: 24px;

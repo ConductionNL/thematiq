@@ -665,6 +665,21 @@ describe('officeeu: Files as the boards draw it', () => {
 		expect(hidden.sort()).toEqual(['folders', 'tags'])
 	})
 
+	it('draws the filters and the view toggle as 36px outlined controls, the pressed filter on the blue tint', () => {
+		const filters = "[data-test-id='files-list-filters'] .button-vue"
+		expect(declared(filters, 'height')).toEqual(['36px'])
+		expect(declared('.files-list__header-grid-button', 'border')).toEqual([
+			'1px solid var(--officeeu-color-field)',
+		])
+		expect(declared(filters, 'border-radius')).toEqual(['8px'])
+		expect(declared("[aria-pressed='true']", 'background-color')).toEqual([
+			'var(--officeeu-color-blue-tint)',
+		])
+		expect(declared('.files-list__header-grid-button', 'width')).toEqual([
+			'40px',
+		])
+	})
+
 	it('marks a search hit with the yellow tag and navy text, 15.49:1', () => {
 		expect(declared('mark', 'background-color')).toEqual([
 			'var(--officeeu-color-yellow)',
