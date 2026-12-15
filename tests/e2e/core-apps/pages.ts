@@ -22,7 +22,8 @@ export interface CorePage {
 /** Click the first match if it exists; the screens differ a little per app version. */
 async function clickIf(page: Page, selector: string): Promise<void> {
 	const el = page.locator(selector).first()
-	if (await el.isVisible().catch(() => false)) {
+	// the lists these pages click in load after domcontentloaded: wait for the target
+	if (await el.waitFor({ state: 'visible', timeout: 10_000 }).then(() => true, () => false)) {
 		await el.click({ timeout: 5000 }).catch(() => undefined)
 		await page.waitForTimeout(500)
 	}
@@ -61,7 +62,7 @@ export const PAGES: CorePage[] = [
 		path: '/apps/spreed',
 		ready: '#content-vue, #content',
 		steps: async (page) => {
-			await clickIf(page, `a:has-text("${SEED_PREFIX}"), li:has-text("${SEED_PREFIX}")`)
+			await clickIf(page, `a[href*="/call/"]:has-text("${SEED_PREFIX}"), a:has-text("${SEED_PREFIX}")`)
 			await page.locator('.message-body, .message-content, [class*="message"]').first().waitFor({ timeout: 15000 }).catch(() => undefined)
 		},
 	},
@@ -71,7 +72,7 @@ export const PAGES: CorePage[] = [
 		path: '/apps/spreed',
 		ready: '#content-vue, #content',
 		steps: async (page) => {
-			await clickIf(page, `a:has-text("${SEED_PREFIX}"), li:has-text("${SEED_PREFIX}")`)
+			await clickIf(page, `a[href*="/call/"]:has-text("${SEED_PREFIX}"), a:has-text("${SEED_PREFIX}")`)
 			await clickIf(page, '[role="tab"]:has-text("Participants")')
 		},
 	},
@@ -81,7 +82,7 @@ export const PAGES: CorePage[] = [
 		path: '/apps/spreed',
 		ready: '#content-vue, #content',
 		steps: async (page) => {
-			await clickIf(page, `a:has-text("${SEED_PREFIX}"), li:has-text("${SEED_PREFIX}")`)
+			await clickIf(page, `a[href*="/call/"]:has-text("${SEED_PREFIX}"), a:has-text("${SEED_PREFIX}")`)
 			await clickIf(page, '[role="tab"]:has-text("Shared items")')
 		},
 	},
@@ -91,7 +92,7 @@ export const PAGES: CorePage[] = [
 		path: '/apps/spreed',
 		ready: '#content-vue, #content',
 		steps: async (page) => {
-			await clickIf(page, `a:has-text("${SEED_PREFIX}"), li:has-text("${SEED_PREFIX}")`)
+			await clickIf(page, `a[href*="/call/"]:has-text("${SEED_PREFIX}"), a:has-text("${SEED_PREFIX}")`)
 			await clickIf(page, 'button:has-text("Start call"), button[aria-label*="call" i]')
 		},
 	},

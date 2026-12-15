@@ -18,6 +18,9 @@
  *   CORE_APPS_USER/_PASSWORD   default noor / Conduction-demo-2026!
  *   CORE_APPS_OCC        occ prefix; when set, each set is applied with thematiq:theme:set
  *   CORE_APPS_READ_ONLY  1 = never run occ, label only the set the instance already shows
+ *   CORE_APPS_BASELINE   set whose findings are subtracted, default nextcloud (the stock set); empty = no
+ *                        baseline. It is measured first and not asserted: what Nextcloud and the apps
+ *                        fail on their own is not a token set's fault, so a set is held to what it adds.
  */
 import { test, expect } from '@playwright/test'
 import { execSync } from 'node:child_process'
@@ -27,14 +30,20 @@ import * as path from 'node:path'
 import { PAGES } from './pages'
 import { axeFindings, controlFindings, hexMaskFindings, type Finding } from './checks'
 
-const SETS = (process.env.CORE_APPS_SETS ?? 'conduction-new').split(',').map((s) => s.trim()).filter(Boolean)
+const REQUESTED = (process.env.CORE_APPS_SETS ?? 'conduction-new').split(',').map((s) => s.trim()).filter(Boolean)
+const BASELINE = process.env.CORE_APPS_BASELINE ?? 'nextcloud'
+const READ_ONLY_RUN = process.env.CORE_APPS_READ_ONLY === '1'
+// the baseline needs occ to switch sets; without it (or read-only) every finding counts
+const MEASURE_BASELINE = BASELINE !== '' && !!process.env.CORE_APPS_OCC && !READ_ONLY_RUN
+const SETS = MEASURE_BASELINE ? [BASELINE, ...REQUESTED.filter((s) => s !== BASELINE)] : REQUESTED
+/** page id + check + target, minus Vue's per-build data-v hashes */
+const key = (page: string, f: Finding) => `${page}|${f.check}|${f.target.replace(/\[data-v-[0-9a-f]+=""\]/g, '')}`
+const baselineKeys = new Set<string>()
 const USER = process.env.CORE_APPS_USER ?? 'noor'
 const PASS = process.env.CORE_APPS_PASSWORD ?? 'Conduction-demo-2026!'
 const OCC = process.env.CORE_APPS_OCC
 const READ_ONLY = process.env.CORE_APPS_READ_ONLY === '1'
 const OUT = path.resolve('test-results/core-apps')
-
-test.describe.configure({ mode: 'serial' })
 
 for (const set of SETS) {
 	test.describe(`set ${set}`, () => {
@@ -70,8 +79,15 @@ for (const set of SETS) {
 					...(await hexMaskFindings(page)),
 				]
 				fs.writeFileSync(path.join(OUT, set, `${p.id}.findings.json`), JSON.stringify(findings, null, 2))
-				const report = findings.map((f) => `${f.check} ${f.target}: ${f.detail}`).join('\n')
-				expect(findings, `${p.id} under ${set}:\n${report}`).toEqual([])
+				if (MEASURE_BASELINE && set === BASELINE) {
+					for (const f of findings) baselineKeys.add(key(p.id, f))
+					console.log(`baseline ${p.id}: ${findings.length} finding(s) under ${set}, not asserted`)
+					return
+				}
+				const added = MEASURE_BASELINE ? findings.filter((f) => !baselineKeys.has(key(p.id, f))) : findings
+				fs.writeFileSync(path.join(OUT, set, `${p.id}.added.json`), JSON.stringify(added, null, 2))
+				const report = added.map((f) => `${f.check} ${f.target}: ${f.detail}`).join('\n')
+				expect(added, `${p.id} under ${set} (${findings.length} total, ${findings.length - added.length} also under ${MEASURE_BASELINE ? BASELINE : 'no baseline'}):\n${report}`).toEqual([])
 			})
 		}
 	})
