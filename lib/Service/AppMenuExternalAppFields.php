@@ -116,13 +116,28 @@ final class AppMenuExternalAppFields {
 			return null;
 		}
 
-		$scheme = strtolower($parts['scheme'] ?? '');
-		if ($scheme !== 'https' && ($scheme !== 'http' || self::isLoopback(host: $parts['host']) === false)) {
+		if (self::allowedScheme(scheme: ($parts['scheme'] ?? ''), host: $parts['host']) === false) {
 			return null;
 		}
 
 		return $value;
 	}//end address()
+
+	/**
+	 * Whether an address's scheme is allowed: https anywhere, plain http only on loopback.
+	 *
+	 * @param string $scheme The scheme as written.
+	 * @param string $host   The host.
+	 *
+	 * @return bool True when the scheme may be used for this host.
+	 *
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-external-apps-are-checked-on-the-server
+	 */
+	private static function allowedScheme(string $scheme, string $host): bool {
+		$scheme = strtolower($scheme);
+
+		return $scheme === 'https' || ($scheme === 'http' && self::isLoopback(host: $host) === true);
+	}//end allowedScheme()
 
 	/**
 	 * Whether a host is this machine's loopback address.

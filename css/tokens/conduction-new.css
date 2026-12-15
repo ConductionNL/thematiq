@@ -90,6 +90,8 @@
 	--c-gold-500: #C99A1F;
 	--c-gray-300: #B7BDC9;
 	--c-gray-500: #6B7280;
+	/* Neutral secondary ink: gray-500 is 4.30:1 on the cobalt-50 workspace, under AA. */
+	--c-gray-600: #4B5563;
 
 	/* ---------------------------------------------------------------- */
 	/* Semantics — the only layer anything below is allowed to reference */
@@ -102,14 +104,17 @@
 	--conduction-color-background-inverse: var(--c-blue-cobalt);
 	--conduction-color-background-muted: var(--c-cobalt-50);
 
-	--conduction-color-text-default: var(--c-blue-cobalt);
+	/* Body text and headings are the neutral ink, not the brand (link) blue. */
+	--conduction-color-text-default: var(--c-cobalt-900);
 	--conduction-color-text-inverse: var(--c-white);
 	--conduction-color-text-strong: var(--c-cobalt-900);
 	--conduction-color-text-body: var(--c-cobalt-700);
 	/* Text-safe orange (tokens.css: coral-600, 4.67:1 on white); the KNVB
 	   orange itself stays a fill, focus and icon accent. */
 	--conduction-color-text-accent: var(--c-coral-600);
-	--conduction-color-text-muted: var(--c-cobalt-400);
+	/* Secondary text is a neutral grey so it does not read as a link:
+	   7.56:1 on white, 6.73:1 on the cobalt-50 workspace. */
+	--conduction-color-text-muted: var(--c-gray-600);
 
 	--conduction-color-link-default: var(--c-blue-cobalt);
 	--conduction-color-link-hover: var(--c-coral-600);
@@ -720,7 +725,7 @@
 
 	/* Ink */
 	--nldesign-color-text: var(--c-cobalt-900);
-	--nldesign-color-text-muted: var(--c-cobalt-400);
+	--nldesign-color-text-muted: var(--conduction-color-text-muted);
 	--nldesign-color-text-light: var(--conduction-color-text-inverse);
 
 	/* Grounds: white panels on a cobalt-50 workspace */

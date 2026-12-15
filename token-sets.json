@@ -1307,6 +1307,7 @@
 		"name": "Conduction 2026",
 		"description": "Conduction's house style as published at identity.conduction.nl (theme-conduction-2026) and measured on conduction.nl: cobalt #21468B for actions, the KNVB orange as the accent, Figtree. A light workplace with a cobalt top bar, cobalt-tinted neutrals, white panels on a cobalt-50 ground, and a designed dark mode on cobalt-900. Independent of the older vendored conduction theme.",
 		"design_system": "nldesign",
+		"shell": "full-bleed",
 		"theming": {
 			"primary_color": "#21468B",
 			"background_color": "#EEF2F8",
@@ -3175,6 +3176,7 @@
 		"name": "Office EU",
 		"description": "The house style of Office EU, the European office suite of EUfforic Europe B.V. built on Nextcloud Hub, for Office EU's own environment, its customer environments and its client portal: blue #1570EF for every action, a navy #020434 bar and headings, the yellow EU tag #FFE600 with navy on it for counters and the end of the tag line, teal #00979E only as a dot or an icon, Untitled UI greys, 8px corners, Montserrat. Restricted: the brand is EUfforic Europe's.",
 		"design_system": "nldesign",
+		"shell": "full-bleed",
 		"theming": {
 			"primary_color": "#1570EF",
 			"background_color": "#F9F9F9",
@@ -3183,10 +3185,12 @@
 			"favicon": "img/logos/officeeu-emblem.svg"
 		},
 		"layout": {
+			"workplace_layout": "light",
 			"brand_stripe": true,
 			"brand_stripe_edge": "top",
 			"navigation_width": 264,
-			"navigation_active_style": "rail"
+			"navigation_active_style": "rail",
+			"header_style": "dark"
 		},
 		"login": {
 			"title": {
@@ -3272,6 +3276,25 @@
 						"odp"
 					],
 					"tone": "primary"
+				},
+				{
+					"type": "note",
+					"tab": "files_versions",
+					"title": {
+						"nl": "Zo lang blijven versies bewaard",
+						"en": "How long versions are kept"
+					},
+					"text": {
+						"nl": "Versies blijven 30 dagen bewaard, benoemde versies voor altijd. Geef een versie een naam via de acties.",
+						"en": "Versions are kept for 30 days, named versions forever. Name a version through its actions."
+					}
+				},
+				{
+					"type": "footer",
+					"text": {
+						"nl": "Opgeslagen in de EU, versleuteld onderweg en in rust",
+						"en": "Stored in the EU, encrypted in transit and at rest"
+					}
 				}
 			]
 		},

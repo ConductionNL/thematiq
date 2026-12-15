@@ -213,6 +213,12 @@ of Layout and options (admin-settings, Show Menu Labels Checkbox), saved through
 - GIVEN the settings panel renders
 - THEN the switch MUST read "Show titles in the top bar" via `$l->t()` with `role="switch"` and its help text
 
+#### Scenario: Non-admin access denied
+- GIVEN a signed-in person who is not an administrator
+- WHEN they post `{topBarTitles}` to `POST /apps/thematiq/app-menu/defaults`
+- THEN the request MUST be refused with HTTP 403
+- AND `menu.topBarTitles` MUST keep its value
+
 ### Requirement: Accessibility Improvement
 The menu labels feature MUST improve accessibility by providing text-based navigation alternatives.
 

@@ -54,10 +54,14 @@
 	--conduction-motion-ambient-easing: ease-in-out;
 	--conduction-new-header-current-rail-width: 3px;
 	--conduction-new-header-current-color: var(--conduction-new-bar-ink);
-	--conduction-new-bar-background: var(--nldesign-component-header-background-color);
+	--conduction-new-bar-background: var(
+		--nldesign-component-header-background-color
+	);
 	--conduction-new-bar-ink: var(--nldesign-component-header-color);
 	--conduction-new-bar-muted: var(--c-cobalt-100);
-	--conduction-new-bar-hover: var(--nldesign-component-header-hover-background-color);
+	--conduction-new-bar-hover: var(
+		--nldesign-component-header-hover-background-color
+	);
 	--conduction-new-bar-line: var(--c-cobalt-600);
 	--conduction-new-bar-field: var(--c-white);
 	--conduction-new-bar-field-ink: var(--c-cobalt-900);
@@ -71,14 +75,27 @@
 	--thematiq-navigation-rail-width: 3px;
 	--thematiq-navigation-rail-radius: 0;
 	--thematiq-navigation-rail-weight: 700;
-	--thematiq-navigation-rail-background: var(--nldesign-component-navigation-active-background-color);
+	--thematiq-navigation-rail-background: var(
+		--nldesign-component-navigation-active-background-color
+	);
 }
 
 /* The dark scheme: the dark token file sinks the bar to cobalt-800 over the
    cobalt-900 ground, hovering on cobalt-700; its line follows to cobalt-700.
    The text and the field stay. */
 @media (prefers-color-scheme: dark) {
-	:root:is(:not(:has(> body:is([data-theme-light], [data-theme-dark], [data-theme-light-highcontrast], [data-theme-dark-highcontrast])))) {
+	:root:is(
+		:not(
+			:has(
+				> body:is(
+						[data-theme-light],
+						[data-theme-dark],
+						[data-theme-light-highcontrast],
+						[data-theme-dark-highcontrast]
+					)
+			)
+		)
+	) {
 		--conduction-new-bar-line: var(--c-cobalt-700);
 	}
 }
@@ -141,7 +158,10 @@
    text back. NL Design paints everything in `#header` with the header
    colour (`#header *`, css/systems/nldesign/theme.css), so the menus hand
    that token the page's text colour. */
-:root body:not(#body-login) #header:not(#x) :is(.header-menu__wrapper, .thematiq-quick-add__menu) {
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	:is(.header-menu__wrapper, .thematiq-quick-add__menu) {
 	--nldesign-component-header-color: var(--color-main-text);
 	--color-background-plain-text: var(--color-main-text);
 
@@ -149,7 +169,11 @@
 }
 
 /* Focus on the bar: the kit's orange ring with a cobalt-900 halo. */
-:root body:not(#body-login) #header:not(#x) > * :is(a, button, input, [tabindex]):focus-visible {
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	> *
+	:is(a, button, input, [tabindex]):focus-visible {
 	outline: 2px solid var(--conduction-new-bar-focus) !important;
 	outline-offset: 2px;
 	box-shadow: 0 0 0 4px var(--conduction-new-bar-focus-halo) !important;
@@ -186,7 +210,10 @@
 	color: var(--conduction-new-bar-ink) !important;
 }
 
-:root body:not(#body-login) #header:not(#x) .app-menu__waffle.button-vue:is(:hover, [aria-expanded='true']) {
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	.app-menu__waffle.button-vue:is(:hover, [aria-expanded='true']) {
 	background-color: var(--conduction-new-bar-hover) !important;
 }
 
@@ -204,7 +231,10 @@
 	gap: 2px;
 }
 
-:root body:not(#body-login) #header:not(#x) .thematiq-app-pins__pin[data-thematiq-pin] {
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	.thematiq-app-pins__pin[data-thematiq-pin] {
 	justify-content: center;
 	width: auto;
 	max-width: none;
@@ -218,11 +248,18 @@
 	white-space: nowrap;
 }
 
-:root body:not(#body-login) #header:not(#x) .thematiq-app-pins__pin[data-thematiq-pin] > .thematiq-app-pins__icon {
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	.thematiq-app-pins__pin[data-thematiq-pin]
+	> .thematiq-app-pins__icon {
 	display: none;
 }
 
-:root body:not(#body-login) #header:not(#x) .thematiq-app-pins__pin[data-thematiq-pin]:not([data-thematiq-titled])::after {
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	.thematiq-app-pins__pin[data-thematiq-pin]:not([data-thematiq-titled])::after {
 	content: attr(data-thematiq-name);
 }
 
@@ -234,27 +271,41 @@
 	font-weight: inherit;
 }
 
-:root body:not(#body-login) #header:not(#x) .thematiq-app-pins__pin[data-thematiq-pin]:hover {
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	.thematiq-app-pins__pin[data-thematiq-pin]:hover {
 	background: var(--conduction-new-bar-hover);
 	color: var(--conduction-new-bar-ink);
 }
 
-:root body:not(#body-login) #header:not(#x) .thematiq-app-pins__pin[aria-current='page'] {
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	.thematiq-app-pins__pin[aria-current='page'] {
 	border-radius: 6px 6px 0 0;
 	background: transparent;
-	box-shadow: inset 0 calc(-1 * var(--conduction-new-header-current-rail-width))
-		0 var(--conduction-new-header-current-color);
+	box-shadow: inset 0 calc(-1 * var(--conduction-new-header-current-rail-width)) 0
+		var(--conduction-new-header-current-color);
 	color: var(--conduction-new-header-current-color);
 	font-weight: 700;
 }
 
-:root body:not(#body-login) #header:not(#x) .thematiq-app-pins__pin[aria-current='page'] > .thematiq-app-pins__name {
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	.thematiq-app-pins__pin[aria-current='page']
+	> .thematiq-app-pins__name {
 	color: var(--conduction-new-header-current-color) !important;
 }
 
 /* The search: a white 40px field with a cobalt-600 edge and 6px corners,
    the label and magnifier in cobalt-400. */
-:root body:not(#body-login) #header:not(#x) .unified-search-menu :is(.header-menu__trigger, button, .unified-search-input__field),
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	.unified-search-menu
+	:is(.header-menu__trigger, button, .unified-search-input__field),
 :root body:not(#body-login) #header:not(#x) .unified-search__button {
 	height: 40px !important;
 	min-height: 40px !important;
@@ -264,7 +315,15 @@
 	color: var(--conduction-new-bar-field-muted) !important;
 }
 
-:root body:not(#body-login) #header:not(#x) .unified-search-menu :is(.button-vue__text, .unified-search-input__label, .unified-search-input__resting) {
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	.unified-search-menu
+	:is(
+		.button-vue__text,
+		.unified-search-input__label,
+		.unified-search-input__resting
+	) {
 	color: var(--conduction-new-bar-field-muted) !important;
 }
 
@@ -278,7 +337,11 @@
 
 /* On a narrow screen Nextcloud folds the search into an icon button: a white
    magnifier on the bar, as the bell. */
-:root body:not(#body-login) #header:not(#x) .unified-search-menu .header-menu__trigger.button-vue--icon-only {
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	.unified-search-menu
+	.header-menu__trigger.button-vue--icon-only {
 	width: 40px !important;
 	min-width: 40px !important;
 	max-width: 40px !important;
@@ -287,7 +350,11 @@
 	color: var(--conduction-new-bar-ink) !important;
 }
 
-:root body:not(#body-login) #header:not(#x) .unified-search-menu .header-menu__trigger.button-vue--icon-only:hover {
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	.unified-search-menu
+	.header-menu__trigger.button-vue--icon-only:hover {
 	background-color: var(--conduction-new-bar-hover) !important;
 }
 
@@ -301,7 +368,10 @@
 	color: var(--conduction-new-bar-create-ink) !important;
 }
 
-:root body:not(#body-login) #header:not(#x) .thematiq-quick-add__button:is(:hover, :active, [aria-expanded='true']) {
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	.thematiq-quick-add__button:is(:hover, :active, [aria-expanded='true']) {
 	background: var(--conduction-new-bar-create);
 	filter: brightness(0.92);
 }
@@ -313,7 +383,11 @@
 	margin-inline-end: 8px;
 }
 
-:root body:not(#body-login) #header:not(#x) .thematiq-quick-add--labelled .thematiq-quick-add__button {
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	.thematiq-quick-add--labelled
+	.thematiq-quick-add__button {
 	gap: 8px;
 	width: auto;
 	padding: 0 16px 0 12px;
@@ -323,7 +397,12 @@
 	white-space: nowrap;
 }
 
-:root body:not(#body-login) #header:not(#x) .thematiq-quick-add--labelled .thematiq-quick-add__button > svg {
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	.thematiq-quick-add--labelled
+	.thematiq-quick-add__button
+	> svg {
 	width: 18px;
 	height: 18px;
 	stroke-width: 2;
@@ -338,7 +417,11 @@
 		margin-inline-end: 2px;
 	}
 
-	:root body:not(#body-login) #header:not(#x) .thematiq-quick-add--labelled .thematiq-quick-add__button {
+	:root
+		body:not(#body-login)
+		#header:not(#x)
+		.thematiq-quick-add--labelled
+		.thematiq-quick-add__button {
 		width: 40px;
 		padding: 0;
 	}
@@ -354,23 +437,38 @@
 }
 
 /* The bell and the contacts: white icons, cobalt-600 under the pointer. */
-:root body:not(#body-login) #header:not(#x) :is(#notifications, #contactsmenu) .button-vue {
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	:is(#notifications, #contactsmenu)
+	.button-vue {
 	border-radius: 6px !important;
 	color: var(--conduction-new-bar-ink) !important;
 }
 
-:root body:not(#body-login) #header:not(#x) :is(#notifications, #contactsmenu) .button-vue:hover {
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	:is(#notifications, #contactsmenu)
+	.button-vue:hover {
 	background-color: var(--conduction-new-bar-hover) !important;
 }
 
-:root body:not(#body-login) #header:not(#x) :is(.notifications-button__icon, .contactsmenu__trigger-icon) {
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	:is(.notifications-button__icon, .contactsmenu__trigger-icon) {
 	background-color: var(--conduction-new-bar-ink) !important;
 }
 
 /* The bell's count: a white pointy-top hexagon, 18 by 20, 3px from the
    button's corner, the number in cobalt 11px bold (js/header-bell.js writes
    it). Until the number is known the unread mark is a small white hexagon. */
-:root body:not(#body-login) #header:not(#x) #notifications .header-menu__trigger:has(.notification__dot)::after {
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	#notifications
+	.header-menu__trigger:has(.notification__dot)::after {
 	top: 6px;
 	right: 7px;
 	width: 10px;
@@ -381,7 +479,11 @@
 	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 }
 
-:root body:not(#body-login) #header:not(#x) #notifications .header-menu__trigger[data-thematiq-bell-count]:has(.notification__dot)::after {
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	#notifications
+	.header-menu__trigger[data-thematiq-bell-count]:has(.notification__dot)::after {
 	content: attr(data-thematiq-bell-count);
 	display: flex;
 	align-items: center;
@@ -489,9 +591,17 @@
    bar keeps its own focus (section 1): `:not(#header *)`. NcSelect's inner
    search input is not a field of its own: the select's toggle carries it.
    tests/vitest/conductionNewFieldFocus.spec.js holds it. */
-:root body:is(#body-login, :not(#x)) .input-field__input.input-field__input:not([disabled], #header *):is(:focus, :active),
-:root body:is(#body-login, :not(#x)) .textarea__input.textarea__input:not([disabled], #header *):is(:focus, :active),
-:root body:is(#body-login, :not(#x))
+:root
+	body:is(#body-login, :not(#x))
+	.input-field__input.input-field__input:not([disabled], #header *):is(
+		:focus,
+		:active
+	),
+:root
+	body:is(#body-login, :not(#x))
+	.textarea__input.textarea__input:not([disabled], #header *):is(:focus, :active),
+:root
+	body:is(#body-login, :not(#x))
 	input:is(
 		[type='text'],
 		[type='password'],
@@ -503,7 +613,10 @@
 	):not(.vs__search, #header *):focus,
 :root body:is(#body-login, :not(#x)) textarea:focus,
 :root body:is(#body-login, :not(#x)) select:focus,
-:root body:is(#body-login, :not(#x)) .v-select:not(#header *):focus-within .vs__dropdown-toggle {
+:root
+	body:is(#body-login, :not(#x))
+	.v-select:not(#header *):focus-within
+	.vs__dropdown-toggle {
 	border-style: solid !important;
 	border-width: var(--nldesign-component-textbox-border-width, 1px) !important;
 	border-color: rgb(var(--nldesign-color-focus-rgb)) !important;
@@ -512,22 +625,8 @@
 	box-shadow: none !important;
 }
 
-/* The shell, full bleed. The page scrolls; the content is never boxed. */
-body:not(#body-login) {
-	--body-container-margin: 0px;
-	--body-container-radius: 0px;
-	--body-height: calc(100% - env(safe-area-inset-bottom) - var(--header-height) - var(--body-container-margin));
-}
-
-:is(#content, #content-vue) #app-navigation-vue.app-navigation {
-	border-inline-end: 1px solid var(--color-border);
-	border-radius: 0;
-}
-
-:is(#content, #content-vue) #app-content-vue,
-:is(#content, #content-vue) #app-content {
-	border-radius: 0;
-}
+/* The shell is full bleed through the shared option: token-sets.json sets
+   "shell": "full-bleed" for this set, which loads css/shell-full-bleed.css. */
 
 /* The primary button at the top of the app navigation: 12px from the edge
    (the row inset), 16px under the bar, 24px of air below, 44px tall, radius
@@ -537,14 +636,19 @@ body:not(#body-login) {
    library's `.button-vue` sets its own height and radius and the workplace
    layout sets 34px with !important, so the button rule carries the id, both
    classes and !important. */
-:is(#content, #content-vue) #app-navigation-vue :is(.app-navigation-new, .cn-app-nav__primary-action) {
+:is(#content, #content-vue)
+	#app-navigation-vue
+	:is(.app-navigation-new, .cn-app-nav__primary-action) {
 	box-sizing: border-box;
 	margin: 16px 12px 24px;
 	padding: 0;
 	width: auto;
 }
 
-:is(#content, #content-vue) #app-navigation-vue :is(.app-navigation-new, .cn-app-nav__primary-action) .button-vue {
+:is(#content, #content-vue)
+	#app-navigation-vue
+	:is(.app-navigation-new, .cn-app-nav__primary-action)
+	.button-vue {
 	width: 100%;
 	height: 44px !important;
 	min-height: 44px !important;
@@ -555,11 +659,15 @@ body:not(#body-login) {
    from the column edge, the selected one on a straight 3px cobalt rail
    (css/navigation-active-rail.css, sized by the rail variables above). The
    workplace layout's 40px rows and 8px radius yield to the ids here. */
-:is(#content, #content-vue) #app-navigation-vue :is(.app-navigation__list, .app-navigation-list) {
+:is(#content, #content-vue)
+	#app-navigation-vue
+	:is(.app-navigation__list, .app-navigation-list) {
 	padding-inline: 8px !important;
 }
 
-:is(#content, #content-vue) #app-navigation-vue :is(.app-navigation-entry, .app-navigation-entry-link) {
+:is(#content, #content-vue)
+	#app-navigation-vue
+	:is(.app-navigation-entry, .app-navigation-entry-link) {
 	min-height: 34px !important;
 	height: 34px !important;
 	border-radius: 0 !important;
@@ -661,7 +769,8 @@ body:not(#body-login) {
 	min-height: 0;
 	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 	transition:
-		background-color var(--conduction-motion-fast, 160ms) cubic-bezier(0.2, 0, 0, 1),
+		background-color var(--conduction-motion-fast, 160ms)
+			cubic-bezier(0.2, 0, 0, 1),
 		color var(--conduction-motion-fast, 160ms) cubic-bezier(0.2, 0, 0, 1);
 }
 
@@ -671,13 +780,25 @@ body:not(#body-login) {
 	color: var(--color-primary-element);
 }
 
-:root .modal-container .modal-container__close:hover:not(:disabled) .button-vue__icon,
-:root .cn-dialog-header .cn-dialog-header__close:hover:not(:disabled) .button-vue__icon {
+:root
+	.modal-container
+	.modal-container__close:hover:not(:disabled)
+	.button-vue__icon,
+:root
+	.cn-dialog-header
+	.cn-dialog-header__close:hover:not(:disabled)
+	.button-vue__icon {
 	background: var(--c-cobalt-50);
 }
 
-:root .modal-container .modal-container__close:active:not(:disabled) .button-vue__icon,
-:root .cn-dialog-header .cn-dialog-header__close:active:not(:disabled) .button-vue__icon {
+:root
+	.modal-container
+	.modal-container__close:active:not(:disabled)
+	.button-vue__icon,
+:root
+	.cn-dialog-header
+	.cn-dialog-header__close:active:not(:disabled)
+	.button-vue__icon {
 	background: var(--c-cobalt-100);
 }
 
@@ -734,7 +855,7 @@ body:not(#body-login) {
 :root .cn-dialog-header .cn-dialog-header__close:focus-visible::before,
 :root .modal-container .modal-container__close:focus-visible::after,
 :root .cn-dialog-header .cn-dialog-header__close:focus-visible::after {
-	content: "";
+	content: '';
 }
 
 :root .modal-container .modal-container__close:disabled,
@@ -776,7 +897,6 @@ body:not(#body-login) {
 	}
 }
 
-
 /* THE SIGN-IN PAGE (design-system board conduction/SignIn, PR #1509).
    The page splits 7/12 cobalt brand panel and 5/12 white form. Pure CSS: the
    panel is a fixed layer behind the page (cobalt ground, the hex mesh in
@@ -801,10 +921,15 @@ body:not(#body-login) {
 	z-index: 0;
 	width: var(--thematiq-login-split);
 	background-color: var(--c-blue-cobalt);
-	background-image: url('../../img/login-app-ring.svg'), url('../../img/login-mesh.svg');
+	background-image:
+		url('../../img/login-app-ring.svg'), url('../../img/login-mesh.svg');
 	background-repeat: no-repeat;
-	background-position: left 440px center, right center;
-	background-size: 312px 300px, auto 100%;
+	background-position:
+		left 440px center,
+		right center;
+	background-size:
+		312px 300px,
+		auto 100%;
 	pointer-events: none;
 }
 
@@ -933,7 +1058,10 @@ body:not(#body-login) {
 }
 
 /* Login with a device and SSO: the secondary button. */
-:root body#body-login :is(.login-form__passwordless, .alternative-logins) :is(a.button, .button-vue) {
+:root
+	body#body-login
+	:is(.login-form__passwordless, .alternative-logins)
+	:is(a.button, .button-vue) {
 	min-height: 48px;
 	border: 1px solid var(--c-cobalt-300);
 	border-radius: 6px;
@@ -995,8 +1123,6 @@ body:not(#body-login) {
 	}
 }
 
-
-
 /* THE NOTIFICATIONS PANEL (design-system PR #1510: boards conduction/
    Notifications*). CSS on the notifications app's markup only: a 408px panel
    with a hairline, a 10px radius and a hex pointer; compact rows on a grid
@@ -1008,7 +1134,11 @@ body:not(#body-login) {
    unread marker), the "5 ongelezen" count line, short relative times. The
    bell's pressed state and white hex counter are in the bar section above.
    Motion is the set's tokens and is zero under reduced motion. */
-:root body:not(#body-login) #header:not(#x) #notifications .header-menu__trigger[aria-expanded='true'] {
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	#notifications
+	.header-menu__trigger[aria-expanded='true'] {
 	background-color: var(--conduction-new-bar-hover) !important;
 }
 
@@ -1020,7 +1150,8 @@ body:not(#body-login) {
 	border-radius: 10px;
 	background-color: var(--c-white);
 	box-shadow: none;
-	animation: thematiq-conduction-panel-enter var(--conduction-motion-enter) var(--conduction-motion-easing) both;
+	animation: thematiq-conduction-panel-enter var(--conduction-motion-enter)
+		var(--conduction-motion-easing) both;
 }
 
 /* The hex pointer under the bell. */
@@ -1048,13 +1179,18 @@ body:not(#body-login) {
 	}
 }
 
-/* A row: a grid of icon and text, the time at the right. */
+/* A row: the subject (icon and text) first, the time at the right.
+   The notifications app writes the heading (time and dismiss) BEFORE the
+   subject, and the app icon inside the subject, so a fixed three-column grid
+   put the time in a 36px first track and squeezed the subject into a 34px
+   cell, one letter per line (design audit 15 Dec 2026, header/03). A
+   wrapping flex row with `order` follows the markup as it is. */
 :root body:not(#body-login) #notifications .notification {
 	position: relative;
-	display: grid;
-	grid-template-columns: 36px minmax(0, 1fr) auto;
+	display: flex;
+	flex-wrap: wrap;
 	column-gap: 12px;
-	align-items: start;
+	align-items: flex-start;
 	padding: 12px 16px 12px 18px;
 	border-radius: 0;
 	background: transparent;
@@ -1069,8 +1205,7 @@ body:not(#body-login) {
 /* The hex app icon: 36 by 41, cobalt, the app's glyph as a white mask. */
 :root body:not(#body-login) #notifications .notification-icon,
 :root body:not(#body-login) #notifications .notification-heading .notification-icon {
-	grid-column: 1;
-	grid-row: 1 / span 2;
+	flex: 0 0 36px;
 	width: 36px;
 	height: 41px;
 	background-color: var(--c-blue-cobalt);
@@ -1088,7 +1223,13 @@ body:not(#body-login) {
 /* One sentence per row: the subject; the message that repeats it goes, and
    the whole row is the link (the anchor's ::after covers it). */
 :root body:not(#body-login) #notifications .notification-subject {
-	grid-column: 2;
+	display: flex;
+	flex: 1 1 0;
+	order: 1;
+	align-items: flex-start;
+	gap: 12px;
+	min-width: 0;
+	overflow-wrap: anywhere;
 	color: var(--conduction-color-text-strong);
 	font-weight: 500;
 }
@@ -1105,14 +1246,18 @@ body:not(#body-login) {
 
 /* The time: mono, muted, the muted text goes cobalt-700 on the hover row. */
 :root body:not(#body-login) #notifications .notification-heading {
-	grid-column: 3;
-	grid-row: 1;
+	flex: 0 0 auto;
+	order: 2;
 	color: var(--c-cobalt-400);
 	font-family: 'IBM Plex Mono', ui-monospace, monospace;
 	font-size: 12px;
 }
 
-:root body:not(#body-login) #notifications .notification:is(:hover, :focus-within) .notification-heading {
+:root
+	body:not(#body-login)
+	#notifications
+	.notification:is(:hover, :focus-within)
+	.notification-heading {
 	color: var(--c-cobalt-700);
 	visibility: hidden;
 }
@@ -1129,13 +1274,19 @@ body:not(#body-login) {
 	opacity: 0;
 }
 
-:root body:not(#body-login) #notifications .notification:is(:hover, :focus-within) .action-close {
+:root
+	body:not(#body-login)
+	#notifications
+	.notification:is(:hover, :focus-within)
+	.action-close {
 	opacity: 1;
 }
 
 /* An inline action, when the app offers one: the 32px secondary button. */
 :root body:not(#body-login) #notifications .notification-actions {
-	grid-column: 2 / -1;
+	flex-basis: 100%;
+	order: 3;
+	padding-inline-start: 48px;
 }
 
 :root body:not(#body-login) #notifications .notification-actions .button-vue {
@@ -1147,7 +1298,10 @@ body:not(#body-login) {
 }
 
 /* One ring everywhere: the kit's, drawn inset so the panel does not clip it. */
-:root body:not(#body-login) #notifications :is(a, button, .notification):focus-visible {
+:root
+	body:not(#body-login)
+	#notifications
+	:is(a, button, .notification):focus-visible {
 	outline: 2px solid var(--conduction-color-focus-ring);
 	outline-offset: -2px;
 	box-shadow: inset 0 0 0 4px var(--conduction-color-text-strong);
@@ -1172,7 +1326,8 @@ body:not(#body-login) {
 	width: 96px;
 	height: 40px;
 	margin: 0 auto 16px;
-	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 40'%3E%3Cpath d='M16 4l12 7v14l-12 7-12-7V11z' fill='%23dfe6f5'/%3E%3Cpath d='M48 4l12 7v14l-12 7-12-7V11z' fill='%23a9b8e0'/%3E%3Cpath d='M80 4l12 7v14l-12 7-12-7V11z' fill='%23f36c21'/%3E%3C/svg%3E") center / contain no-repeat;
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 40'%3E%3Cpath d='M16 4l12 7v14l-12 7-12-7V11z' fill='%23dfe6f5'/%3E%3Cpath d='M48 4l12 7v14l-12 7-12-7V11z' fill='%23a9b8e0'/%3E%3Cpath d='M80 4l12 7v14l-12 7-12-7V11z' fill='%23f36c21'/%3E%3C/svg%3E")
+		center / contain no-repeat;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1198,13 +1353,16 @@ body:not(#body-login) {
 		opacity: 1;
 	}
 
-	:root body:not(#body-login) #notifications .notification:is(:hover, :focus-within) .notification-heading {
+	:root
+		body:not(#body-login)
+		#notifications
+		.notification:is(:hover, :focus-within)
+		.notification-heading {
 		visibility: visible;
 	}
 
 	:root body:not(#body-login) #notifications .notification-heading {
-		grid-column: 2;
-		grid-row: 2;
+		flex-basis: 100%;
+		padding-inline-start: 48px;
 	}
 }
-

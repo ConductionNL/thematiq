@@ -151,7 +151,7 @@ test.describe('custom-token-set-upload', () => {
 	// @e2e exclude openspec/specs/custom-token-sets/spec.md#disallowed-css-payload-is-rejected-with-a-structured-error
 	// Security validation branch — PHPUnit on the validator payload corpus.
 	test(
-		// @e2e openspec/specs/custom-token-sets/spec.md#external-url-in-a-token-value-is-rejected
+		// @e2e openspec/specs/custom-token-sets/spec.md#a-dangerous-construct-that-survives-normalisation-is-a-hard-422
 		'A refused file is drawn as Refused file: nothing saved, and why',
 		async ({ page }) => {
 			await page.goto(THEMING_URL)

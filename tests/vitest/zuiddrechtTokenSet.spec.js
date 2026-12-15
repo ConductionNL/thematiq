@@ -331,6 +331,13 @@ describe('zuiddrecht: the palette', () => {
 		).toBe('#CC0000')
 	})
 
+	it('draws the navigation count in the light primary, not the alert red', () => {
+		expect(LIGHT['--nldesign-component-navigation-badge-background-color']).toBe(
+			'#EAF0F7',
+		)
+		expect(LIGHT['--nldesign-component-navigation-badge-color']).toBe('#234A78')
+	})
+
 	it("draws a site card's line in the boards' grey, and a dark one in both dark scopes", () => {
 		expect(LIGHT['--nldesign-website-card-border-color']).toBe('#D3D8DF')
 		for (const scope of [GENERATED.media, GENERATED.explicit]) {

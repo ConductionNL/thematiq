@@ -98,7 +98,15 @@ describe('the tab strip holds still', () => {
 		expect(weight(OPEN_WEIGHT)).toBeGreaterThan(
 			weight(value(TAB, 'font-weight')),
 		)
-		// Stacked under the label, so the wider of the two sets the tab's width.
+		// The closed weight is reserved too: in a variable font the heavier
+		// label can be the narrower one, and a tab must not shrink as it opens.
+		const before = TAB + '::before'
+		expect(value(before, 'content')).toBe('attr(data-label)')
+		expect(value(before, 'height')).toBe('0')
+		expect(value(before, 'overflow')).toBe('hidden')
+		expect(value(before, 'visibility')).toBe('hidden')
+		expect(value(before, 'font-weight')).toBe(value(TAB, 'font-weight'))
+		// Stacked with the label, so the widest of the three sets the tab's width.
 		expect(value(TAB, 'flex-direction')).toBe('column')
 		expect(value(TAB, 'align-items')).toBe('center')
 	})

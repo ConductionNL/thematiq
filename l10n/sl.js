@@ -2459,6 +2459,7 @@ OC.L10N.register(
         "Group theme changed by sub-admin {actor}: {group} from {old} to {new}.": "Group theme changed by sub-admin {actor}: {group} from {old} to {new}.",
         "Group themes changed by {actor}.": "Group themes changed by {actor}.",
         "Hairline, with the logo and a search button": "Hairline, with the logo and a search button",
+        "Dark, with your name and role on the theme colour": "Dark, with your name and role on the theme colour",
         "Dark version of the logo": "Temna različica logotipa",
         "Logo on a dark background": "Logotip na temnem ozadju",
         "The logo from the token set ({file})": "Logotip iz nabora žetonov ({file})",

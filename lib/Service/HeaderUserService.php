@@ -21,11 +21,8 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Service;
 
 use OCA\Thematiq\AppInfo\Application;
-use OCP\Accounts\IAccountManager;
 use OCP\AppFramework\Services\IInitialState;
-use OCP\IConfig;
 use OCP\IUserSession;
-use OCP\L10N\IFactory;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -115,19 +112,15 @@ class HeaderUserService {
 	 * Constructor.
 	 *
 	 * @param IUserSession $userSession The signed-in person.
-	 * @param IAccountManager $accountManager Reads the profile's role.
+	 * @param HeaderUserRole $role The role under the person's name.
 	 * @param IInitialState $initialState The initial state channel.
 	 * @param LoggerInterface $logger Records a swallowed failure.
-	 * @param IConfig $config Reads the role per language.
-	 * @param IFactory $l10nFactory The page's language.
 	 */
 	public function __construct(
 		private readonly IUserSession $userSession,
-		private readonly IAccountManager $accountManager,
+		private readonly HeaderUserRole $role,
 		private readonly IInitialState $initialState,
 		private readonly LoggerInterface $logger,
-		private readonly IConfig $config,
-		private readonly IFactory $l10nFactory,
 	) {
 	}//end __construct()
 
@@ -146,35 +139,11 @@ class HeaderUserService {
 			return null;
 		}
 
-		$account = $this->accountManager->getAccount($user);
-		$property = $account->getProperty(IAccountManager::PROPERTY_ROLE);
-		$role = ($this->translatedRole(userId: $user->getUID()) ?? trim($property->getValue()));
-
 		return [
 			'name' => trim($user->getDisplayName()),
-			'role' => $role,
+			'role' => $this->role->forUser(user: $user),
 		];
 	}//end person()
-
-	/**
-	 * The role in the page's language from the person's role translations, or null when they name none for it.
-	 *
-	 * @param string $userId The person.
-	 *
-	 * @return string|null The role.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) - CopyValues::pick() is a pure, stateless helper
-	 *
-	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-shows-the-name-and-the-role
-	 */
-	private function translatedRole(string $userId): ?string {
-		$map = json_decode((string)$this->config->getUserValue($userId, Application::APP_ID, self::ROLE_TRANSLATIONS_KEY, ''), true);
-		if (is_array($map) === false) {
-			return null;
-		}
-
-		return CopyValues::pick(value: $map, language: $this->l10nFactory->findLanguage());
-	}//end translatedRole()
 
 	/**
 	 * Load the light layout's script on every page with the light layout,

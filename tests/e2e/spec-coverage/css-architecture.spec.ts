@@ -1282,7 +1282,14 @@ test.describe('css-architecture: design systems and layers on other sets', () =>
 			await ensureNonAdminUser(page)
 			await withThemeState(
 				browser,
-				{ overrides: {}, hideSlogan: true, showMenuLabels: true },
+				{
+					// Not the seeded rijkshuisstijl: its light workplace layout
+					// keeps show-menu-labels.css off the page by design.
+					tokenSet: 'denhaag',
+					overrides: {},
+					hideSlogan: true,
+					showMenuLabels: true,
+				},
 				async () => {
 					const layers = await probeLayers(page)
 					const overrides = layers.findIndex((l) =>
