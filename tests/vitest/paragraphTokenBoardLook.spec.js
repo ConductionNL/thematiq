@@ -44,10 +44,17 @@ describe('the paragraph token and the board look', () => {
 		expect(
 			outside.every(
 				(d) =>
-					d.important
+					Boolean(d.important) === (d.prop !== 'color')
 					&& d.value.startsWith('var(--nldesign-component-paragraph-'),
 			),
 		).toBe(true)
+	})
+
+	it('leaves the paragraph colour a default a component can override', () => {
+		const color = decls('p:not(.cn-look-board *)').find(
+			(d) => d.prop === 'color',
+		)
+		expect(Boolean(color.important)).toBe(false)
 	})
 
 	it('gives a board-look paragraph the token at no weight and without !important', () => {
