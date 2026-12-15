@@ -88,6 +88,13 @@ async function openSettings(page: Page): Promise<void> {
 	await expect(page.locator('#nldesign-token-set-select')).toBeVisible({
 		timeout: 30_000,
 	})
+	// The select is server-rendered, so it shows before Nextcloud's deferred
+	// scripts define window.OC; the tests call OC.generateUrl() right after.
+	await page.waitForFunction(
+		() => typeof (window as any).OC?.generateUrl === 'function',
+		undefined,
+		{ timeout: 30_000 },
+	)
 }
 
 /** GET /settings/tokensets, the admin list the dropdown and dialog read. */
