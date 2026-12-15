@@ -299,7 +299,17 @@ jobs:
       # `nldesign`, and it is one of the 41 sets that ships a generated dark
       # variant under css/tokens/dark/, which the dark-mode specs need.
       # dark_variants already defaults to '1'.
-      playwright-seed-command: 'php occ config:app:set thematiq token_set --value rijkshuisstijl'
+      #
+      # The notifications app is not part of a server git checkout (it ships
+      # in the release tarball only), so the browser stack had no bell: the
+      # bell, badge and header-shape specs failed on a 404 from
+      # /ocs/v2.php/apps/notifications and a missing #notifications (main run
+      # 49541711112). It comes in through `e2e-additional-apps` below, pinned
+      # to the E2E server's ref (stable35, nextcloud-test-refs[0]); the shared
+      # workflow checks that list out but enables only `additional-apps`, and
+      # notifications has no <default_enable/>, so the seed enables it.
+      playwright-seed-command: 'php occ app:enable notifications && php occ config:app:set thematiq token_set --value rijkshuisstijl'
+      e2e-additional-apps: '[{"repo":"nextcloud/notifications","app":"notifications","ref":"stable35"}]'
       # OpenRegister is installed here so the E2E job also covers the paths
       # that only run with it (the AppHost health engine, the shareable
       # config type). Thematiq itself no longer needs it to serve a route.
