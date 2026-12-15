@@ -215,6 +215,10 @@ div.guest-box.login-box::after {
 #content.app-files .files-list__row[data-cy-files-list-row-name$='.rtf' i] .files-list__row-icon {
 	--officeeu-product: var(--officeeu-product-docs);
 	--officeeu-product-ground: var(--officeeu-product-docs-ground);
+	--officeeu-office: var(--officeeu-product-docs);
+	--officeeu-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5'/%3E%3C/svg%3E");
+	--officeeu-glyph-ink: var(--nldesign-color-primary-text);
+	--officeeu-preview-opacity: 0;
 }
 
 #content.app-files .files-list__row[data-cy-files-list-row-mime*='spreadsheetml'] .files-list__row-icon,
@@ -225,6 +229,10 @@ div.guest-box.login-box::after {
 #content.app-files .files-list__row[data-cy-files-list-row-name$='.csv' i] .files-list__row-icon {
 	--officeeu-product: var(--officeeu-product-sheet);
 	--officeeu-product-ground: var(--officeeu-product-sheet-ground);
+	--officeeu-office: var(--officeeu-product-sheet);
+	--officeeu-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v14H4zM4 10h16M4 15h16M10 5v14'/%3E%3C/svg%3E");
+	--officeeu-glyph-ink: var(--nldesign-color-primary-text);
+	--officeeu-preview-opacity: 0;
 }
 
 #content.app-files .files-list__row[data-cy-files-list-row-mime*='presentationml'] .files-list__row-icon,
@@ -234,6 +242,32 @@ div.guest-box.login-box::after {
 #content.app-files .files-list__row[data-cy-files-list-row-name$='.odp' i] .files-list__row-icon {
 	--officeeu-product: var(--officeeu-product-slides);
 	--officeeu-product-ground: var(--officeeu-product-slides-ground);
+	--officeeu-office: var(--officeeu-product-slides);
+	--officeeu-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4h18v12H3zM12 16v4M8 20h8M8 12l3-3 2 2 3-4'/%3E%3C/svg%3E");
+	--officeeu-glyph-ink: var(--nldesign-color-primary-text);
+	--officeeu-preview-opacity: 0;
+}
+
+#content.app-files .files-list__row[data-cy-files-list-row-mime='application/pdf'] .files-list__row-icon,
+#content.app-files .files-list__row[data-cy-files-list-row-name$='.pdf' i] .files-list__row-icon {
+	--officeeu-product: var(--officeeu-color-muted);
+	--officeeu-product-ground: var(--officeeu-color-soft);
+	--officeeu-office: var(--officeeu-color-muted);
+	--officeeu-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 15h8M8 11h2'/%3E%3C/svg%3E");
+	--officeeu-glyph-ink: var(--nldesign-color-primary-text);
+	--officeeu-preview-opacity: 0;
+}
+
+#content.app-files .files-list__row[data-cy-files-list-row-mime^='text/plain'] .files-list__row-icon,
+#content.app-files .files-list__row[data-cy-files-list-row-mime='text/markdown'] .files-list__row-icon,
+#content.app-files .files-list__row[data-cy-files-list-row-name$='.md' i] .files-list__row-icon,
+#content.app-files .files-list__row[data-cy-files-list-row-name$='.txt' i] .files-list__row-icon {
+	--officeeu-product: var(--officeeu-color-muted);
+	--officeeu-product-ground: var(--officeeu-color-soft);
+	--officeeu-office: var(--officeeu-color-muted);
+	--officeeu-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h16M4 12h16M4 18h10'/%3E%3C/svg%3E");
+	--officeeu-glyph-ink: var(--nldesign-color-primary-text);
+	--officeeu-preview-opacity: 0;
 }
 
 #content.app-files .files-list__row[data-cy-files-list-row-mime^='image/'] .files-list__row-icon,
@@ -248,21 +282,55 @@ div.guest-box.login-box::after {
 }
 
 #content.app-files .files-list__row .files-list__row-icon {
+	position: relative;
 	border-radius: 7px;
-	background-color: var(--officeeu-product-ground, transparent);
+	background-color: var(--officeeu-office, var(--officeeu-product-ground, transparent));
 	color: var(--officeeu-product, inherit);
 }
 
-/* Nextcloud 34 loads a preview for docx, xlsx, pptx and pdf rows: a white
- * page inside the icon box. The square keeps the product ground behind it, and
- * the preview takes its colour, so the row reads as the board's product square
- * and not as a plain white thumbnail. */
-#content.app-files .files-list__row .files-list__row-icon:has(img) {
-	overflow: hidden;
+/* Nextcloud 34 loads a preview for docx, xlsx, pptx, pdf and md rows: a
+ * plain white page in the icon box, and its rows carry no MIME attribute, so
+ * the kind is read from the file name above. For those kinds the preview
+ * goes and the icon draws the board's product square (officeeu/FilesGrid
+ * KIND): the product colour with its white glyph. Image rows keep their
+ * preview on the pale ground. The kind rules above set the variables; a row
+ * of any other kind leaves them unset and draws as before. */
+#content.app-files .files-list__row .files-list__row-icon > * {
+	opacity: var(--officeeu-preview-opacity, 1);
 }
 
-#content.app-files .files-list__row .files-list__row-icon:has(img) img {
-	mix-blend-mode: multiply;
+#content.app-files .files-list__row .files-list__row-icon::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	background-color: var(--officeeu-glyph-ink, transparent);
+	-webkit-mask: var(--officeeu-glyph, none) center / 16px 16px no-repeat;
+	mask: var(--officeeu-glyph, none) center / 16px 16px no-repeat;
+}
+
+/* The grid tile (board officeeu/FilesGrid): the pale product ground with a
+ * 6px bar in the product colour and the 28px product square at its top left. */
+#content.app-files .files-list--grid .files-list__row .files-list__row-icon {
+	background-color: var(--officeeu-product-ground, transparent);
+	box-shadow: inset 0 6px 0 var(--officeeu-office, transparent);
+}
+
+#content.app-files .files-list--grid .files-list__row .files-list__row-icon::before {
+	content: '';
+	position: absolute;
+	inset: 18px auto auto 12px;
+	inline-size: 28px;
+	block-size: 28px;
+	border-radius: 7px;
+	pointer-events: none;
+	background-color: var(--officeeu-office, transparent);
+}
+
+#content.app-files .files-list--grid .files-list__row .files-list__row-icon::after {
+	inset: 18px auto auto 12px;
+	inline-size: 28px;
+	block-size: 28px;
 }
 
 /* Sign-in fields: one even border, and a focus ring that follows the field.

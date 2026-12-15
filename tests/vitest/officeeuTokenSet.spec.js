@@ -680,6 +680,26 @@ describe('officeeu: product squares and sign-in fields', () => {
 		}
 	})
 
+	it('draws the product square with its glyph for office, pdf and text rows, by name', () => {
+		for (const ext of ['pdf', 'md', 'txt']) {
+			expect(css).toContain(
+				`[data-cy-files-list-row-name$='.${ext}' i] .files-list__row-icon`,
+			)
+		}
+		const office = []
+		postcss.parse(css).walkRules((rule) => {
+			if (rule.nodes.some((node) => node.prop === '--officeeu-preview-opacity')) {
+				office.push(rule.selector)
+			}
+		})
+		// docs, sheet, slides, pdf, text: the preview goes; images keep theirs.
+		expect(office).toHaveLength(5)
+		expect(office.join('\n')).not.toContain(".png' i]")
+		expect(css).toContain('opacity: var(--officeeu-preview-opacity, 1)')
+		expect(css).toContain('mask: var(--officeeu-glyph, none)')
+		expect(css).toContain('.files-list--grid .files-list__row .files-list__row-icon::before')
+	})
+
 	it('keeps the product ground on rows that load a preview image', () => {
 		expect(css).not.toContain('.files-list__row-icon:not(:has(img))')
 	})
