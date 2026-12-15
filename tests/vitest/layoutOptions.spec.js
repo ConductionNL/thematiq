@@ -458,10 +458,12 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 			[
 				'officeeu',
 				{
+					workplace_layout: 'light',
 					brand_stripe: true,
 					brand_stripe_edge: 'top',
 					navigation_width: 264,
 					navigation_active_style: 'rail',
+					header_style: 'dark',
 				},
 			],
 			[
