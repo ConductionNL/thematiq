@@ -649,6 +649,20 @@ describe('officeeu: Files as the boards draw it', () => {
 		])
 	})
 
+	it('leaves out the Files views the board does not draw: Tags and the folder tree, nothing else', () => {
+		const hidden = rules
+			.filter((rule) =>
+				rule.nodes.some(
+					(node) => node.prop === 'display' && node.value === 'none',
+				),
+			)
+			.flatMap((rule) => rule.selectors)
+			.map((sel) => sel.match(/data-cy-files-navigation-item='([^']+)'/))
+			.filter(Boolean)
+			.map((match) => match[1])
+		expect(hidden.sort()).toEqual(['folders', 'tags'])
+	})
+
 	it('marks a search hit with the yellow tag and navy text, 15.49:1', () => {
 		expect(declared('mark', 'background-color')).toEqual([
 			'var(--officeeu-color-yellow)',
