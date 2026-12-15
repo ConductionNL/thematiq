@@ -39,8 +39,8 @@ class HeaderUserRole {
 	 * Constructor.
 	 *
 	 * @param IAccountManager $accountManager Reads the profile's role.
-	 * @param IConfig         $config         Reads the role per language.
-	 * @param IFactory        $l10nFactory    The page's language.
+	 * @param IConfig $config Reads the role per language.
+	 * @param IFactory $l10nFactory The page's language.
 	 */
 	public function __construct(
 		private readonly IAccountManager $accountManager,
