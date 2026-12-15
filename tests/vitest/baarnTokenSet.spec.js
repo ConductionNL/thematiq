@@ -22,7 +22,7 @@
  * @spec openspec/specs/baarn-token-set/spec.md
  */
 
-import fs from 'node:fs'
+import fs from './helpers/cssSource.js'
 import path from 'node:path'
 import postcss from 'postcss'
 import { describe, expect, it } from 'vitest'
@@ -586,13 +586,13 @@ describe('baarn: the app navigation of the DqSidebar board', () => {
 
 	it("holds every row at the shell canon's 34px with :root strength", () => {
 		const rows = rule(
-			'\t:is(.app-navigation-list, .app-navigation__body)\n\t:is(.app-navigation-entry, .app-navigation-entry-link) {',
+			' :is(.app-navigation-list, .app-navigation__body) :is(.app-navigation-entry, .app-navigation-entry-link) {',
 		)
 		expect(rows).toMatch(/height:\s*34px !important;/)
 		expect(rows).toMatch(/min-height:\s*34px !important;/)
 		const footer = section.slice(
 			section.lastIndexOf(
-				'.cn-app-nav__footer-list\n\t:is(.app-navigation-entry, .app-navigation-entry-link) {',
+				'.cn-app-nav__footer-list :is(.app-navigation-entry, .app-navigation-entry-link) {',
 			),
 		)
 		expect(footer.slice(0, footer.indexOf('}'))).toMatch(

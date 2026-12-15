@@ -674,6 +674,8 @@
 	font-weight: 600 !important;
 }
 
-:is(#content, #content-vue).app-mail .reply-buttons .reply-buttons__notsuggested:hover {
+:is(#content, #content-vue).app-mail
+	.reply-buttons
+	.reply-buttons__notsuggested:hover {
 	background: var(--color-background-hover) !important;
 }

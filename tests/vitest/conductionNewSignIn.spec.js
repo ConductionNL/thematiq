@@ -7,7 +7,7 @@
  * the hex mesh and a 5/12 white form, light whatever the user's theme.
  */
 
-import fs from 'node:fs'
+import fs from './helpers/cssSource.js'
 import path from 'node:path'
 import postcss from 'postcss'
 import { describe, expect, it } from 'vitest'
@@ -82,7 +82,9 @@ describe('conduction-new sign-in', () => {
 	it('paints the panel cobalt with the mesh and no gradient', () => {
 		const d = declsFor((s) => s === ':root body#body-login::before')
 		expect(d['background-color']).toBe('var(--c-blue-cobalt)')
-		expect(d['background-image']).toMatch(/url\('\.\.\/\.\.\/img\/login-mesh\.svg'\)$/)
+		expect(d['background-image']).toMatch(
+			/url\('\.\.\/\.\.\/img\/login-mesh\.svg'\)$/,
+		)
 		expect(JSON.stringify(d)).not.toMatch(/gradient|rgba/)
 	})
 
@@ -111,17 +113,29 @@ describe('conduction-new sign-in', () => {
 
 	it('draws the board app ring in the panel only where it fits', () => {
 		const d = declsFor((s) => s === ':root body#body-login::before')
-		expect(d['background-image']).toBe("url('../../img/login-app-ring.svg'), url('../../img/login-mesh.svg')")
+		expect(d['background-image']).toBe(
+			"url('../../img/login-app-ring.svg'), url('../../img/login-mesh.svg')",
+		)
 		expect(d['background-position']).toBe('left 440px center, right center')
 		expect(d['background-size']).toBe('312px 300px, auto 100%')
-		const narrow = declsFor((s) => s === ':root body#body-login::before', '(max-width: 1299px), (max-height: 759px)')
+		const narrow = declsFor(
+			(s) => s === ':root body#body-login::before',
+			'(max-width: 1299px), (max-height: 759px)',
+		)
 		expect(narrow['background-image']).toBe("url('../../img/login-mesh.svg')")
 
 		// The ring is the board's geometry: the white emblem hex and six app hexes.
 		const svg = read('img/login-app-ring.svg')
 		expect(svg).toContain('viewBox="0 0 312 300"')
 		expect(svg.match(/<polygon points=[^>]*fill="#1b3a75"/g)).toHaveLength(6)
-		for (const app of ['Dossiq', 'Filinq', 'Pipelinq', 'Open Register', 'Integriq', 'Open Catalogi']) {
+		for (const app of [
+			'Dossiq',
+			'Filinq',
+			'Pipelinq',
+			'Open Register',
+			'Integriq',
+			'Open Catalogi',
+		]) {
 			expect(svg).toContain(`>${app}</text>`)
 		}
 	})

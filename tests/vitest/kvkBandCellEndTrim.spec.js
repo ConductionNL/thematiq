@@ -9,7 +9,7 @@
  * @spec openspec/changes/kvk-band-cell-end-trim/specs/kvk-greeting-band/spec.md
  */
 
-import fs from 'node:fs'
+import fs from './helpers/cssSource.js'
 import path from 'node:path'
 import postcss from 'postcss'
 import { describe, expect, it } from 'vitest'
