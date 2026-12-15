@@ -9,7 +9,7 @@
  * @spec openspec/changes/kvk-row-mark/specs/kvk-row-mark/spec.md
  */
 
-import fs from 'node:fs'
+import fs from './helpers/cssSource.js'
 import path from 'node:path'
 import postcss from 'postcss'
 import { describe, expect, it } from 'vitest'

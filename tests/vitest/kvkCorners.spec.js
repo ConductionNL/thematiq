@@ -7,7 +7,7 @@
  *
  * @spec openspec/changes/kvk-corners/specs/token-sets/spec.md
  */
-import fs from 'node:fs'
+import fs from './helpers/cssSource.js'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
@@ -77,7 +77,7 @@ describe('the KVK corners', () => {
 		)
 		expect(
 			block(
-				'.cn-files-browser .cn-files-browser__bar > [data-testid="cn-files-browser-upload-button"]',
+				".cn-files-browser .cn-files-browser__bar > [data-testid='cn-files-browser-upload-button']",
 			),
 		).toMatch(/margin-inline-start: auto;/)
 		expect(sheet).toContain(

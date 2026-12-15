@@ -16,7 +16,7 @@
  * @spec openspec/specs/brand-stripe/spec.md
  */
 
-import fs from 'node:fs'
+import fs from './helpers/cssSource.js'
 import path from 'node:path'
 import postcss from 'postcss'
 import { describe, expect, it } from 'vitest'
@@ -114,7 +114,7 @@ describe('workplace layout: the light top bar', () => {
 	it("paints the bar with the scheme's main background and writes no colour of its own", () => {
 		const decls = rules[0].decls
 		expect(decls['background-color']).toBe(
-			'var( --nldesign-component-header-background-color, var(--color-main-background) ) !important',
+			'var(--nldesign-component-header-background-color, var(--color-main-background)) !important',
 		)
 		for (const [prop, value] of Object.entries(decls)) {
 			expect(
@@ -128,7 +128,7 @@ describe('workplace layout: the light top bar', () => {
 		const decls = rules[0].decls
 		// Nextcloud's own header rules.
 		expect(decls['--color-background-plain-text']).toBe(
-			'var( --nldesign-component-header-color, var(--color-main-text) )',
+			'var(--nldesign-component-header-color, var(--color-main-text))',
 		)
 		expect(decls['--background-image-invert-if-bright']).toBe(
 			'var(--background-invert-if-bright)',
@@ -306,7 +306,7 @@ describe('brand stripe', () => {
 			'var(--nldesign-brand-stripe-image)',
 		)
 		expect(handed['--cn-brand-stripe-image-inverse'].replace(/\s+/g, ' ')).toBe(
-			'var( --nldesign-brand-stripe-image-inverse, var(--nldesign-brand-stripe-image) )',
+			'var(--nldesign-brand-stripe-image-inverse, var(--nldesign-brand-stripe-image))',
 		)
 		expect(Object.keys(handed).length).toBe(9)
 	})
@@ -440,7 +440,7 @@ describe('the brand stripe: a motif of its own', () => {
 			image = d.value.replace(/\s+/g, ' ').trim()
 		})
 		expect(
-			image.startsWith('var( --nldesign-brand-stripe-image, linear-gradient('),
+			image.startsWith('var(--nldesign-brand-stripe-image, linear-gradient('),
 		).toBe(true)
 	})
 
@@ -554,7 +554,7 @@ describe('workplace layout: the login page and the guest pages', () => {
 	it('gives the login logo its own wordmark-wide box, never a width taken from the header', () => {
 		const [logo] = withSelector(rules, '#header.header-guest .logo')
 		expect(logo.decls.width).toBe(
-			'min( var(--thematiq-login-logo-width, 320px), calc(100vw - 32px) ) !important',
+			'min(var(--thematiq-login-logo-width, 320px), calc(100vw - 32px)) !important',
 		)
 		expect(logo.decls['max-width']).toBe('none !important')
 		expect(logo.decls['background-size']).toBe('contain !important')
@@ -573,7 +573,7 @@ describe('workplace layout: the login page and the guest pages', () => {
 			'.guest-content .body-login-container',
 		).find((rule) => rule.decls['border-radius'] !== undefined)
 		expect(container.decls['border-radius']).toBe(
-			'var( --nldesign-component-login-box-border-radius, var(--border-radius-container-large) ) !important',
+			'var(--nldesign-component-login-box-border-radius, var(--border-radius-container-large)) !important',
 		)
 	})
 
@@ -603,10 +603,10 @@ describe('workplace layout: the login page and the guest pages', () => {
 			'1px solid var(--nldesign-component-login-box-border-color, var(--color-border)) !important',
 		)
 		expect(card.decls['border-radius']).toBe(
-			'var( --nldesign-component-login-box-border-radius, var(--border-radius-container-large) ) !important',
+			'var(--nldesign-component-login-box-border-radius, var(--border-radius-container-large)) !important',
 		)
 		expect(card.decls['box-shadow']).toBe(
-			'0 2px 12px var( --nldesign-login-card-shadow-color, var(--nldesign-component-content-card-shadow-color, transparent) ) !important',
+			'0 2px 12px var(--nldesign-login-card-shadow-color, var(--nldesign-component-content-card-shadow-color, transparent)) !important',
 		)
 	})
 
@@ -629,7 +629,7 @@ describe('workplace layout: the login page and the guest pages', () => {
 			'.body-login-container a.button.primary',
 		)
 		expect(action.decls.color).toBe(
-			'var( --nldesign-component-login-button-color, var(--color-primary-element-text) ) !important',
+			'var(--nldesign-component-login-button-color, var(--color-primary-element-text)) !important',
 		)
 		for (const selector of action.selectors) {
 			const [ids, classes] = specificity(selector)
@@ -646,7 +646,7 @@ describe('workplace layout: the login page and the guest pages', () => {
 				),
 		)
 		expect(actions.decls['--nldesign-color-on-surface']).toBe(
-			'var( --nldesign-color-link, var(--color-primary-element) )',
+			'var(--nldesign-color-link, var(--color-primary-element))',
 		)
 		expect(actions.decls.color).toBe(
 			'var(--nldesign-color-link, var(--color-primary-element)) !important',

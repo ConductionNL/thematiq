@@ -163,8 +163,12 @@ div.guest-box.login-box::after {
  * four corners from that one token; the logical longhands below take the
  * two start corners back to 0 and so follow the reading direction. The
  * `:root` prefix outranks the rail sheet whatever the load order. */
-:root #app-navigation .app-navigation-entry:not(.app-navigation-entry--legacy).active,
-:root #app-navigation-vue .app-navigation-entry:not(.app-navigation-entry--legacy).active,
+:root
+	#app-navigation
+	.app-navigation-entry:not(.app-navigation-entry--legacy).active,
+:root
+	#app-navigation-vue
+	.app-navigation-entry:not(.app-navigation-entry--legacy).active,
 :root #app-navigation .app-navigation-entry.active .app-navigation-entry-link,
 :root #app-navigation-vue .app-navigation-entry.active .app-navigation-entry-link {
 	border-start-start-radius: 0 !important;
@@ -196,7 +200,9 @@ div.guest-box.login-box::after {
 }
 
 #content.app-files .files-list--grid .files-list__row--active,
-#content.app-files .files-list--grid .files-list__row:has(.files-list__row-checkbox input:checked) {
+#content.app-files
+	.files-list--grid
+	.files-list__row:has(.files-list__row-checkbox input:checked) {
 	border-color: var(--officeeu-color-blue);
 	background-color: var(--officeeu-color-blue-tint) !important;
 	outline: 1px solid var(--officeeu-color-blue);
@@ -207,12 +213,24 @@ div.guest-box.login-box::after {
 	border-radius: 7px;
 }
 
-#content.app-files .files-list__row[data-cy-files-list-row-mime*='wordprocessingml'] .files-list__row-icon,
-#content.app-files .files-list__row[data-cy-files-list-row-mime*='opendocument.text'] .files-list__row-icon,
-#content.app-files .files-list__row[data-cy-files-list-row-name$='.docx' i] .files-list__row-icon,
-#content.app-files .files-list__row[data-cy-files-list-row-name$='.doc' i] .files-list__row-icon,
-#content.app-files .files-list__row[data-cy-files-list-row-name$='.odt' i] .files-list__row-icon,
-#content.app-files .files-list__row[data-cy-files-list-row-name$='.rtf' i] .files-list__row-icon {
+#content.app-files
+	.files-list__row[data-cy-files-list-row-mime*='wordprocessingml']
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-mime*='opendocument.text']
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.docx' i]
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.doc' i]
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.odt' i]
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.rtf' i]
+	.files-list__row-icon {
 	--officeeu-product: var(--officeeu-product-docs);
 	--officeeu-product-ground: var(--officeeu-product-docs-ground);
 	--officeeu-office: var(--officeeu-product-docs);
@@ -221,12 +239,24 @@ div.guest-box.login-box::after {
 	--officeeu-preview-opacity: 0;
 }
 
-#content.app-files .files-list__row[data-cy-files-list-row-mime*='spreadsheetml'] .files-list__row-icon,
-#content.app-files .files-list__row[data-cy-files-list-row-mime*='opendocument.spreadsheet'] .files-list__row-icon,
-#content.app-files .files-list__row[data-cy-files-list-row-name$='.xlsx' i] .files-list__row-icon,
-#content.app-files .files-list__row[data-cy-files-list-row-name$='.xls' i] .files-list__row-icon,
-#content.app-files .files-list__row[data-cy-files-list-row-name$='.ods' i] .files-list__row-icon,
-#content.app-files .files-list__row[data-cy-files-list-row-name$='.csv' i] .files-list__row-icon {
+#content.app-files
+	.files-list__row[data-cy-files-list-row-mime*='spreadsheetml']
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-mime*='opendocument.spreadsheet']
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.xlsx' i]
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.xls' i]
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.ods' i]
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.csv' i]
+	.files-list__row-icon {
 	--officeeu-product: var(--officeeu-product-sheet);
 	--officeeu-product-ground: var(--officeeu-product-sheet-ground);
 	--officeeu-office: var(--officeeu-product-sheet);
@@ -235,11 +265,21 @@ div.guest-box.login-box::after {
 	--officeeu-preview-opacity: 0;
 }
 
-#content.app-files .files-list__row[data-cy-files-list-row-mime*='presentationml'] .files-list__row-icon,
-#content.app-files .files-list__row[data-cy-files-list-row-mime*='opendocument.presentation'] .files-list__row-icon,
-#content.app-files .files-list__row[data-cy-files-list-row-name$='.pptx' i] .files-list__row-icon,
-#content.app-files .files-list__row[data-cy-files-list-row-name$='.ppt' i] .files-list__row-icon,
-#content.app-files .files-list__row[data-cy-files-list-row-name$='.odp' i] .files-list__row-icon {
+#content.app-files
+	.files-list__row[data-cy-files-list-row-mime*='presentationml']
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-mime*='opendocument.presentation']
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.pptx' i]
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.ppt' i]
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.odp' i]
+	.files-list__row-icon {
 	--officeeu-product: var(--officeeu-product-slides);
 	--officeeu-product-ground: var(--officeeu-product-slides-ground);
 	--officeeu-office: var(--officeeu-product-slides);
@@ -270,13 +310,27 @@ div.guest-box.login-box::after {
 	--officeeu-preview-opacity: 0;
 }
 
-#content.app-files .files-list__row[data-cy-files-list-row-mime^='image/'] .files-list__row-icon,
-#content.app-files .files-list__row[data-cy-files-list-row-name$='.png' i] .files-list__row-icon,
-#content.app-files .files-list__row[data-cy-files-list-row-name$='.jpg' i] .files-list__row-icon,
-#content.app-files .files-list__row[data-cy-files-list-row-name$='.jpeg' i] .files-list__row-icon,
-#content.app-files .files-list__row[data-cy-files-list-row-name$='.gif' i] .files-list__row-icon,
-#content.app-files .files-list__row[data-cy-files-list-row-name$='.webp' i] .files-list__row-icon,
-#content.app-files .files-list__row[data-cy-files-list-row-name$='.svg' i] .files-list__row-icon {
+#content.app-files
+	.files-list__row[data-cy-files-list-row-mime^='image/']
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.png' i]
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.jpg' i]
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.jpeg' i]
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.gif' i]
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.webp' i]
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.svg' i]
+	.files-list__row-icon {
 	--officeeu-product: var(--officeeu-product-image);
 	--officeeu-product-ground: var(--officeeu-product-image-ground);
 }
