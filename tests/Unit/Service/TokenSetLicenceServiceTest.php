@@ -59,6 +59,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Thematiq\Service\ListedTokenSet::class)]
 #[UsesClass(\OCA\Thematiq\Service\RuntimeFile\LocalFile::class)]
 #[UsesClass(\OCA\Thematiq\Service\RuntimeFile\AppFilePath::class)]
+#[UsesClass(\OCA\Thematiq\Service\TokenSetCatalogueLevel::class)]
 #[UsesClass(CompiledJsonFile::class)]
 #[UsesClass(DecodedJsonFile::class)]
 class TokenSetLicenceServiceTest extends TestCase {
