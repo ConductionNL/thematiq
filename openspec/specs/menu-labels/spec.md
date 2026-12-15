@@ -33,6 +33,12 @@ the labels on MUST keep them on.
 - WHEN `POST /apps/thematiq/app-menu/defaults` is called with `{topBarTitles: false}`
 - THEN the app value `menu.topBarTitles` MUST be false
 
+#### Scenario: Non-admin access denied
+- GIVEN a signed-in user who is not an administrator
+- WHEN `POST /apps/thematiq/app-menu/defaults` is called with `{topBarTitles: true}`
+- THEN the request MUST be refused with 403
+- AND the app value `menu.topBarTitles` MUST NOT change
+
 #### Scenario: Default value when not configured
 @e2e exclude a browser cannot remove a stored app value; proven by tests/Unit/Service/AppMenuSettingsTest.php (testTopBarTitlesShipOff)
 - GIVEN neither `menu.topBarTitles` nor `show_menu_labels` is stored

@@ -185,7 +185,6 @@ test.describe('menu-labels', () => {
 
 	test(
 		// @e2e openspec/specs/menu-labels/spec.md#setting-stored-as-enabled
-		// @e2e openspec/specs/menu-labels/spec.md#toggle-menu-labels-on
 		'the menu defaults store topBarTitles true and the capability says so',
 		async ({ browser, page }) => {
 			await withThemeState(browser, { showMenuLabels: false }, async () => {
@@ -202,7 +201,6 @@ test.describe('menu-labels', () => {
 
 	test(
 		// @e2e openspec/specs/menu-labels/spec.md#setting-stored-as-disabled
-		// @e2e openspec/specs/menu-labels/spec.md#toggle-menu-labels-off
 		'the menu defaults store topBarTitles false and the capability says so',
 		async ({ browser, page }) => {
 			await withThemeState(browser, { showMenuLabels: true }, async () => {
