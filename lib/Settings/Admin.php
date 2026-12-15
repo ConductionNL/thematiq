@@ -204,7 +204,8 @@ class Admin implements IDelegatedSettings {
 	 * Publish the server state js/admin.js needs at boot over the canonical channel (ADR-004).
 	 *
 	 * The save-confirmation flags go through initial state rather than the template because the two
-	 * controls they drive are rendered by js/admin.js inside the token editor.
+	 * controls they drive are rendered by js/admin.js inside the token editor. The e-mail theming
+	 * state does too: js/admin-email-panel.js says in the header whether the template is on.
 	 *
 	 * @param array<string, mixed> $state The form state.
 	 *
@@ -213,7 +214,7 @@ class Admin implements IDelegatedSettings {
 	 * @spec openspec/specs/admin-settings/spec.md
 	 */
 	private function publishBootState(array $state): void {
-		foreach (['tokenSets', 'currentTokenSet', 'confirmSaveStock', 'confirmSaveTheme', 'coreThemingFollows'] as $key) {
+		foreach (['tokenSets', 'currentTokenSet', 'confirmSaveStock', 'confirmSaveTheme', 'coreThemingFollows', 'emailThemingState'] as $key) {
 			$this->page->initialState->provideInitialState($key, $state[$key]);
 		}
 
