@@ -82,6 +82,11 @@ for (const set of SETS) {
 				const installed = res && res.status() < 400 && !(await page.locator('body#body-user.error, .error-wide').count())
 				test.skip(!installed, `${p.app} is not installed on ${baseURL}`)
 				await page.locator(p.ready).first().waitFor({ timeout: 30_000 })
+				// first-run dialogs (Talk's device check, What's new) cover the page they open over; close them before measuring
+				for (let i = 0; i < 3 && (await page.locator('.modal-mask:visible').count()); i++) {
+					await page.keyboard.press('Escape')
+					await page.waitForTimeout(500)
+				}
 				await p.steps?.(page)
 				await page.waitForTimeout(800)
 
