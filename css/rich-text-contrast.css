@@ -1,0 +1,29 @@
+/**
+ * Functional contrast fix shared by all design systems: text inside Talk's
+ * chat bubbles.
+ *
+ * Talk paints message text with `--color-text-light`, which Nextcloud defines
+ * as a muted variant of the main text. Our token sets use the same name for
+ * "text on a dark fill" (white), so on the light bubble (`--color-primary-light`
+ * for your own messages, a pale grey for others') paragraphs, bullet and
+ * numbered lists, quotes and links lost their contrast: white on pale lilac,
+ * about 1.1:1, a WCAG 1.4.3 failure.
+ *
+ * The bubble background is a light tint of the primary colour, so the text on
+ * it is `--color-primary-light-text`, and on a received message the main text
+ * colour. Both names exist in every token set. Scoped to the bubble's text
+ * only, so avatars and status bubbles that need `--color-text-light` keep it.
+ */
+.message-main__text,
+.message-main__text .rich-text--wrapper,
+.message-main__text .rich-text--wrapper li,
+.message-main__text .rich-text--wrapper blockquote {
+	color: var(--color-main-text);
+}
+
+.message--sided.outgoing .message-main__text,
+.message--sided.outgoing .message-main__text .rich-text--wrapper,
+.message--sided.outgoing .message-main__text .rich-text--wrapper li,
+.message--sided.outgoing .message-main__text .rich-text--wrapper blockquote {
+	color: var(--color-primary-light-text, var(--color-main-text));
+}

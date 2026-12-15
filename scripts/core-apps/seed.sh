@@ -17,7 +17,7 @@ NAME="core-apps check"
 A=(-s -u "$NC_USER:$NC_PASS" -H 'OCS-APIRequest: true' -H 'Accept: application/json')
 
 echo "files: folder"
-curl "${A[@]}" -X MKCOL "$NC_URL/remote.php/dav/files/$NC_USER/$NAME" -o /dev/null -w '%{http_code}\n'
+curl "${A[@]}" -X MKCOL "$NC_URL/remote.php/dav/files/$NC_USER/${NAME// /%20}" -o /dev/null -w '%{http_code}\n'
 
 echo "talk: conversation"
 ROOM=$(curl "${A[@]}" "$NC_URL/ocs/v2.php/apps/spreed/api/v4/room" | python3 -c "

@@ -73,12 +73,15 @@ class TokenSetLayers {
 	 * on light surfaces in the NC 34 app-management list. `error-contrast`:
 	 * our error fill is a saturated brand red where Nextcloud's is pale, so
 	 * the components painting --color-error-text on it lose all contrast.
+	 * `rich-text-contrast`: Talk paints chat text with --color-text-light, which
+	 * our sets use for white-on-dark, so lists on the light bubble vanished.
 	 *
 	 * @var array<int, array{layer: string, kind: string, file: string}>
 	 */
 	private const array CONTRAST_LAYERS = [
 		['layer' => 'contrast', 'kind' => 'file', 'file' => 'icon-contrast'],
 		['layer' => 'contrast', 'kind' => 'file', 'file' => 'error-contrast'],
+		['layer' => 'contrast', 'kind' => 'file', 'file' => 'rich-text-contrast'],
 	];
 
 	/**
