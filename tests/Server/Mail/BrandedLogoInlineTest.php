@@ -95,6 +95,17 @@ class BrandedLogoInlineTest extends TestCase {
 		$message->useTemplate($template);
 		$email = $message->getSymfonyEmail();
 
+		$server = new \ReflectionClass(objectOrClass: EMailTemplate::class);
+		$embeds = ($server->hasMethod('getInlineImages') === true || $server->hasMethod('renderHtmlWithInlineImages') === true);
+		if ($embeds === false) {
+			// Servers before the inline-image support (stable32, stable33) embed nothing: the logo stays linked.
+			$this->assertStringContainsString(needle: 'src="'.$url.'"', haystack: (string)$email->getHtmlBody());
+			$this->assertStringNotContainsString(needle: 'cid:logo', haystack: (string)$email->getHtmlBody());
+			$this->assertCount(expectedCount: 0, haystack: $email->getAttachments());
+
+			return;
+		}
+
 		$this->assertStringContainsString(needle: 'src="cid:logo"', haystack: (string)$email->getHtmlBody());
 		$this->assertStringNotContainsString(needle: $url, haystack: (string)$email->getHtmlBody());
 		$attachments = $email->getAttachments();

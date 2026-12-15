@@ -124,17 +124,13 @@ body:not(#body-login) #header .unified-search-menu {
  * centre it in the room between the last pin and the bell, 16px away from the
  * pins at least, and it shrinks to 160px before the pins fold (below).
  * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-lays-the-bar-out-as-dqkop */
-body:not(#body-login)
-	#header[data-thematiq-pinned]
-	.header-end {
+body:not(#body-login) #header[data-thematiq-pinned] .header-end {
 	flex-shrink: 1000;
 	min-width: min-content;
 	padding-inline-start: 16px !important;
 }
 
-body:not(#body-login)
-	#header[data-thematiq-pinned]
-	.unified-search-menu,
+body:not(#body-login) #header[data-thematiq-pinned] .unified-search-menu,
 body:not(#body-login) #header .unified-search-menu:has(+ .thematiq-quick-add) {
 	position: static;
 	flex: 0 1 560px;
@@ -156,16 +152,12 @@ body:not(#body-login)
 	flex-shrink: 0;
 }
 
-body:not(#body-login)
-	#header[data-thematiq-pinned]
-	.unified-search-input__button {
+body:not(#body-login) #header[data-thematiq-pinned] .unified-search-input__button {
 	min-width: 0 !important;
 	max-width: 100%;
 }
 
-body:not(#body-login)
-	#header[data-thematiq-pinned]
-	.unified-search-input__label {
+body:not(#body-login) #header[data-thematiq-pinned] .unified-search-input__label {
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
@@ -205,9 +197,7 @@ body:not(#body-login) #header[data-thematiq-pinned] {
 
 /* With the names next to the pinned apps (menu.topBarTitles), the field is
  * 352px at most, as DqHeader draws it with titles in the bar. */
-body:not(#body-login)
-	#header[data-thematiq-pins-titled]
-	.unified-search-menu {
+body:not(#body-login) #header[data-thematiq-pins-titled] .unified-search-menu {
 	flex-basis: 352px;
 	max-width: 352px;
 }
@@ -457,7 +447,10 @@ body:not(#body-login)
 	height: 9px;
 	border: 2px solid var(--color-main-background);
 	border-radius: 5px;
-	background-color: var(--thematiq-bell-unread, var(--nldesign-color-error, var(--color-error)));
+	background-color: var(
+		--thematiq-bell-unread,
+		var(--nldesign-color-error, var(--color-error))
+	);
 	pointer-events: none;
 }
 

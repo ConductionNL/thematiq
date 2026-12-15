@@ -24,7 +24,8 @@
 	font-family: 'Roboto';
 	src:
 		local('Roboto Medium'),
-		url('../systems/nldesign/fonts/roboto-latin-500-normal.woff2') format('woff2');
+		url('../systems/nldesign/fonts/roboto-latin-500-normal.woff2')
+			format('woff2');
 	font-weight: 500;
 	font-style: normal;
 	font-display: swap;
@@ -84,7 +85,10 @@
 	) {
 	border: 1px solid var(--color-border) !important;
 	border-top: var(--cn-widget-accent-width, 4px) solid
-		var(--cn-widget-accent-color, var(--kvk-basis-color-highlight-border-default)) !important;
+		var(
+			--cn-widget-accent-color,
+			var(--kvk-basis-color-highlight-border-default)
+		) !important;
 	border-radius: var(--cn-widget-radius, 0) !important;
 	background-color: var(--color-main-background) !important;
 	box-shadow: none !important;
@@ -112,8 +116,14 @@
    set pads 20px inline and 12px at the end. Cards that draw no body padding
    (chromeless, borderless, flush, a table) keep none. */
 :is(#content, #content-vue)
-	.cn-widget-wrapper:not(.cn-widget-wrapper--chromeless, .cn-widget-wrapper--borderless, .cn-widget-wrapper--flush)
-	> .cn-widget-wrapper__content:not(:has(> .cn-table-container, > .cn-widget-object-table)) {
+	.cn-widget-wrapper:not(
+		.cn-widget-wrapper--chromeless,
+		.cn-widget-wrapper--borderless,
+		.cn-widget-wrapper--flush
+	)
+	> .cn-widget-wrapper__content:not(
+		:has(> .cn-table-container, > .cn-widget-object-table)
+	) {
 	padding-inline: 20px;
 	padding-block-end: 12px;
 }
@@ -127,11 +137,23 @@
    A head hidden for a screen reader (`hideHeader`, cn-data-table__hidden-head)
    is no head of its own: the card rules its first row. */
 :is(#content, #content-vue)
-	.cn-widget-wrapper:not(.cn-widget-wrapper--chromeless, .cn-widget-wrapper--borderless, .cn-widget-wrapper--flush)
-	> .cn-widget-wrapper__content:not(:has(> .cn-table-container, > .cn-widget-object-table, .cn-chart-widget, thead:not(.cn-data-table__hidden-head) th)) {
+	.cn-widget-wrapper:not(
+		.cn-widget-wrapper--chromeless,
+		.cn-widget-wrapper--borderless,
+		.cn-widget-wrapper--flush
+	)
+	> .cn-widget-wrapper__content:not(
+		:has(
+			> .cn-table-container,
+			> .cn-widget-object-table,
+			.cn-chart-widget,
+			thead:not(.cn-data-table__hidden-head) th
+		)
+	) {
 	margin-inline: 20px;
 	padding-inline: 0;
-	border-top: var(--cn-widget-body-rule-width, 1px) solid var(--kvk-basis-color-default-bg-subtle);
+	border-top: var(--cn-widget-body-rule-width, 1px) solid
+		var(--kvk-basis-color-default-bg-subtle);
 }
 
 /* A STRIP CARD (board kvk/LpStart "Team registratie Utrecht"): a single-row
@@ -152,7 +174,11 @@
    inset, so the body adds none. A table whose head is hidden for a screen
    reader reads as a list and keeps the list inset above. */
 :is(#content, #content-vue)
-	.cn-widget-wrapper:not(.cn-widget-wrapper--chromeless, .cn-widget-wrapper--borderless, .cn-widget-wrapper--flush)
+	.cn-widget-wrapper:not(
+		.cn-widget-wrapper--chromeless,
+		.cn-widget-wrapper--borderless,
+		.cn-widget-wrapper--flush
+	)
 	> .cn-widget-wrapper__content:has(thead:not(.cn-data-table__hidden-head) th) {
 	padding-inline: 0;
 }
@@ -166,7 +192,8 @@
    `--cn-widget-header-pad-top` and draws no rule over its body through
    `--cn-widget-body-rule-width: 0` (rule above). Unset, 20px and 1px hold. */
 :is(#content, #content-vue) .cn-widget-wrapper > .cn-widget-wrapper__header {
-	padding: var(--cn-widget-header-pad-top, 20px) 22px var(--cn-widget-header-gap, 8px) !important;
+	padding: var(--cn-widget-header-pad-top, 20px) 22px
+		var(--cn-widget-header-gap, 8px) !important;
 	border-bottom: 0 !important;
 	background: transparent !important;
 }
@@ -189,7 +216,11 @@
    gap, set here: launchpad draws its cards with the Nextcloud dashboard
    chrome, whose 16px gap put the title 8px right of the board's (compdiff
    kvk/Dashboard titleInsetLeft 73 vs 65). */
-#app-content-vue .cn-widget-wrapper .cn-widget-wrapper__header-left:has(> .cn-widget-wrapper__title-icon:first-child) {
+#app-content-vue
+	.cn-widget-wrapper
+	.cn-widget-wrapper__header-left:has(
+		> .cn-widget-wrapper__title-icon:first-child
+	) {
 	gap: 10px;
 }
 
@@ -233,17 +264,26 @@
 		padding-inline: 16px;
 	}
 
-	:root body:not(#body-login) .lp-more-menu__trigger--customize.button-vue .button-vue__wrapper {
+	:root
+		body:not(#body-login)
+		.lp-more-menu__trigger--customize.button-vue
+		.button-vue__wrapper {
 		gap: 8px;
 	}
 
-	:root body:not(#body-login) .lp-more-menu__trigger--customize.button-vue .button-vue__icon {
+	:root
+		body:not(#body-login)
+		.lp-more-menu__trigger--customize.button-vue
+		.button-vue__icon {
 		width: 16px;
 		min-width: 16px;
 		height: 16px;
 	}
 
-	:root body:not(#body-login) .lp-more-menu__trigger--customize.button-vue .button-vue__text {
+	:root
+		body:not(#body-login)
+		.lp-more-menu__trigger--customize.button-vue
+		.button-vue__text {
 		padding: 0;
 		font-size: 15px;
 		font-weight: 500;
@@ -258,11 +298,18 @@
    widget in greeting mode (which a ground header is converted into), so
    kvk/LpStart and kvk/LpTeamLead keep 20px titles and plain links. A title
    with figures beside it is such a band (kvk/LpStart), not this page. */
-#launchpad-app:has(.cn-header-widget--ground, .lp-title-widget--greeting-heading):not(:has(.lp-title-widget__figures)) .cn-widget-wrapper {
+#launchpad-app:has(
+		.cn-header-widget--ground,
+		.lp-title-widget--greeting-heading
+	):not(:has(.lp-title-widget__figures))
+	.cn-widget-wrapper {
 	--cn-widget-title-size: 18px;
 }
 
-#launchpad-app:has(.cn-header-widget--ground, .lp-title-widget--greeting-heading):not(:has(.lp-title-widget__figures))
+#launchpad-app:has(
+		.cn-header-widget--ground,
+		.lp-title-widget--greeting-heading
+	):not(:has(.lp-title-widget__figures))
 	.cn-widget-wrapper
 	.cn-widget-wrapper__header-link:not(.cn-widget-wrapper__header-link--footer) {
 	display: inline-flex;
@@ -271,9 +318,14 @@
 	padding: 0;
 }
 
-#launchpad-app:has(.cn-header-widget--ground, .lp-title-widget--greeting-heading):not(:has(.lp-title-widget__figures))
+#launchpad-app:has(
+		.cn-header-widget--ground,
+		.lp-title-widget--greeting-heading
+	):not(:has(.lp-title-widget__figures))
 	.cn-widget-wrapper
-	.cn-widget-wrapper__header-link:not(.cn-widget-wrapper__header-link--footer)::after {
+	.cn-widget-wrapper__header-link:not(
+		.cn-widget-wrapper__header-link--footer
+	)::after {
 	content: '';
 	flex: none;
 	width: 14px;
@@ -289,7 +341,11 @@
    the default text colour (#343434, live inherited black). Only a table
    inside a widget card; list pages keep their own table look. A head hidden
    for a screen reader (`hideHeader`) keeps the library's zero size. */
-#app-content-vue .cn-widget-wrapper .cn-data-table thead:not(.cn-data-table__hidden-head) th {
+#app-content-vue
+	.cn-widget-wrapper
+	.cn-data-table
+	thead:not(.cn-data-table__hidden-head)
+	th {
 	padding: 10px 14px !important;
 	border-bottom: 1px solid var(--kvk-basis-color-default-border-subtle) !important;
 	background: var(--color-main-background) !important;
@@ -310,8 +366,17 @@
    in gevaar"): the first cell names the row at 500, its muted second line at
    400; the library and its link styles set it at 600 (compdiff cell weight
    600 vs 500). Only a table with a head of its own; list cards keep theirs. */
-#app-content-vue .cn-widget-wrapper .cn-data-table:has(thead:not(.cn-data-table__hidden-head) th) tbody td:first-child,
-#app-content-vue .cn-widget-wrapper .cn-data-table:has(thead:not(.cn-data-table__hidden-head) th) tbody td:first-child :not(.cn-table-cell__secondary) {
+#app-content-vue
+	.cn-widget-wrapper
+	.cn-data-table:has(thead:not(.cn-data-table__hidden-head) th)
+	tbody
+	td:first-child,
+#app-content-vue
+	.cn-widget-wrapper
+	.cn-data-table:has(thead:not(.cn-data-table__hidden-head) th)
+	tbody
+	td:first-child
+	:not(.cn-table-cell__secondary) {
 	font-weight: 500 !important;
 }
 
@@ -321,7 +386,9 @@
    spans the row between the cells' 12px block padding, as the board's row. */
 #app-content-vue .cn-widget-wrapper .cn-data-table td.cn-table-col--marked {
 	--cn-row-mark-inset: 12px;
-	padding-inline-start: calc(var(--cn-row-mark-width, 4px) + var(--cn-row-mark-gap, 12px)) !important;
+	padding-inline-start: calc(
+		var(--cn-row-mark-width, 4px) + var(--cn-row-mark-gap, 12px)
+	) !important;
 }
 
 /* THE MARKED AGENDA (nextcloud-vue CnCalendarWidget `agendaLayout: 'marked'`,
@@ -337,7 +404,10 @@
 	line-height: normal;
 }
 
-#app-content-vue .cn-calendar-widget__list--marked .cn-calendar-widget__list-row + .cn-calendar-widget__list-row {
+#app-content-vue
+	.cn-calendar-widget__list--marked
+	.cn-calendar-widget__list-row
+	+ .cn-calendar-widget__list-row {
 	margin-top: 4px;
 }
 
@@ -366,7 +436,8 @@
    title widget's text in its two-row cell, 30px under it (compdiff
    kvk/Dashboard pageHeader titleY 128.8 vs 139). 20px on top of the centred
    block moves it down by 10px, whatever the cell's height. */
-#app-content-vue .lp-title-widget--greeting-heading:not(:has(.lp-title-widget__figures)) {
+#app-content-vue
+	.lp-title-widget--greeting-heading:not(:has(.lp-title-widget__figures)) {
 	padding-block-start: 20px;
 }
 
@@ -434,7 +505,8 @@
 	   cards: square, with the 4px orange line along the top (launchpad
 	   first-paint-ground-and-corners, Ruben 4 Dec 2026). */
 	--lp-first-paint-card-radius: 0px;
-	--lp-first-paint-card-accent: 4px solid var(--kvk-basis-color-highlight-border-default);
+	--lp-first-paint-card-accent: 4px solid
+		var(--kvk-basis-color-highlight-border-default);
 
 	/* The headings: the set's heading face, weight and colour (below). The
 	   bridge to the NL Design heading sheet (utrecht-bridge.css) derives each
@@ -492,10 +564,19 @@ body .cn-dialog-board {
    The set squares them on the library's own class names. */
 .cn-look-board .cn-next-step-card--board,
 .cn-look-board .cn-tabs--board .cn-tabs__content,
-.cn-look-board .cn-tabs--board .cn-tabs__content > .cn-tab > :first-child .cn-widget-wrapper,
+.cn-look-board
+	.cn-tabs--board
+	.cn-tabs__content
+	> .cn-tab
+	> :first-child
+	.cn-widget-wrapper,
 .cn-look-board .cn-tabs--board .cn-tabs__content > .cn-tab > .cn-widget-wrapper,
 .cn-look-board .cn-tabs--board .cn-tabs__content > .cn-tab > .cn-detail-card,
-.cn-look-board .cn-detail-page .cn-widget-wrapper__content .cn-object-list-widget--framed .cn-table-container,
+.cn-look-board
+	.cn-detail-page
+	.cn-widget-wrapper__content
+	.cn-object-list-widget--framed
+	.cn-table-container,
 .cn-look-board .cn-grouped-cards__group.cn-grouped-cards__group,
 .cn-look-board .cn-tabs__fit-menu {
 	border-radius: 0 !important;
@@ -524,7 +605,10 @@ body .case-overview-sections .case-overview-sections__card {
 	border-radius: 0 !important;
 }
 
-body .cn-countdown-widget .cn-countdown-widget__actions .cn-countdown-widget__action {
+body
+	.cn-countdown-widget
+	.cn-countdown-widget__actions
+	.cn-countdown-widget__action {
 	--border-radius-element: 4px !important;
 	--nldesign-component-button-border-radius: 4px !important;
 	border-radius: 4px !important;
@@ -558,7 +642,9 @@ body .cn-files-browser .cn-files-browser__bar {
 	margin-inline-end: 8px;
 }
 
-.cn-files-browser .cn-files-browser__bar > [data-testid="cn-files-browser-upload-button"] {
+.cn-files-browser
+	.cn-files-browser__bar
+	> [data-testid='cn-files-browser-upload-button'] {
 	margin-inline-start: auto;
 }
 
@@ -841,7 +927,9 @@ body .cn-files-browser .cn-files-browser__bar {
 	--cn-detail-header-tabs-inset: 24px;
 	--cn-detail-header-tabs-rule: var(--kvk-basis-color-default-border-subtle);
 	--cn-detail-header-tab-line: var(--kvk-basis-color-action-1-bg-default);
-	--cn-detail-header-tab-active-color: var(--kvk-basis-color-accent-1-color-default);
+	--cn-detail-header-tab-active-color: var(
+		--kvk-basis-color-accent-1-color-default
+	);
 	padding-bottom: 0;
 	row-gap: 18px;
 }
@@ -877,11 +965,18 @@ body .cn-files-browser .cn-files-browser__bar {
 	white-space: nowrap;
 }
 
-:root body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-pin] > .thematiq-app-pins__icon {
+:root
+	body:not(#body-login)
+	#header
+	.thematiq-app-pins__pin[data-thematiq-pin]
+	> .thematiq-app-pins__icon {
 	display: none;
 }
 
-:root body:not(#body-login) #header .thematiq-app-pins__pin:not([data-thematiq-titled])::after {
+:root
+	body:not(#body-login)
+	#header
+	.thematiq-app-pins__pin:not([data-thematiq-titled])::after {
 	content: attr(data-thematiq-name);
 }
 
@@ -909,8 +1004,15 @@ body .cn-files-browser .cn-files-browser__bar {
    petrol), so the ink is named by its own token. With top bar titles on,
    the name is a span that NL Design's `#header *` rule paints in the header
    colour (petrol, !important), so the span takes the ink as well. */
-:root body:not(#x):not(#y) #header .thematiq-app-pins__pin[data-thematiq-pin]:not([aria-current='page']),
-:root body:not(#x):not(#y) #header .thematiq-app-pins__pin[data-thematiq-pin]:not([aria-current='page']) > .thematiq-app-pins__name {
+:root
+	body:not(#x):not(#y)
+	#header
+	.thematiq-app-pins__pin[data-thematiq-pin]:not([aria-current='page']),
+:root
+	body:not(#x):not(#y)
+	#header
+	.thematiq-app-pins__pin[data-thematiq-pin]:not([aria-current='page'])
+	> .thematiq-app-pins__name {
 	color: var(--kvk-basis-color-default-color-default) !important;
 }
 
@@ -942,7 +1044,10 @@ body .cn-files-browser .cn-files-browser__bar {
 	font-weight: 500 !important;
 }
 
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-new .button-vue:hover {
+:is(#content, #content-vue)
+	#app-navigation-vue
+	.app-navigation-new
+	.button-vue:hover {
 	border-color: var(--nldesign-color-action-hover) !important;
 	background-color: var(--nldesign-color-action-hover) !important;
 }
@@ -1001,8 +1106,16 @@ body .cn-files-browser .cn-files-browser__bar {
 }
 
 /* Advanced shows the filled cog of the board, not Nextcloud's outline. */
-:is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] > :first-child .button-vue__icon svg path {
-	d: path('M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z');
+:is(#content, #content-vue)
+	#app-navigation-vue
+	[data-testid='cn-nav-settings']
+	> :first-child
+	.button-vue__icon
+	svg
+	path {
+	d: path(
+		'M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z'
+	);
 }
 
 /* A group caption: 6px above its first entry and 22px under the group
@@ -1024,7 +1137,9 @@ body .cn-files-browser .cn-files-browser__bar {
 
 /* An entry: 42px and square, 10px in, a 20px icon and a 15px regular
    label 42px into the row (kvk/Sidebar: icon glyph at 27, label at 57). */
-:is(#content, #content-vue) #app-navigation-vue :is(.app-navigation-entry, .app-navigation-entry-link) {
+:is(#content, #content-vue)
+	#app-navigation-vue
+	:is(.app-navigation-entry, .app-navigation-entry-link) {
 	min-height: 42px !important;
 	height: 42px !important;
 	border-radius: 0 !important;
@@ -1043,7 +1158,9 @@ body .cn-files-browser .cn-files-browser__bar {
 	height: auto;
 }
 
-:is(#content, #content-vue) #app-navigation-vue :is(.app-navigation-entry-link, .app-navigation-entry__name) {
+:is(#content, #content-vue)
+	#app-navigation-vue
+	:is(.app-navigation-entry-link, .app-navigation-entry__name) {
 	font-size: 15px !important;
 }
 
@@ -1065,7 +1182,11 @@ body .cn-files-browser .cn-files-browser__bar {
 }
 
 /* The create label 500 also on its text, which the NL Design text rule sets. */
-:is(#content, #content-vue) #app-navigation-vue :is(.app-navigation-new, .cn-app-nav__primary-action) .button-vue :is(.button-vue__text, span) {
+:is(#content, #content-vue)
+	#app-navigation-vue
+	:is(.app-navigation-new, .cn-app-nav__primary-action)
+	.button-vue
+	:is(.button-vue__text, span) {
 	font-weight: 500 !important;
 }
 
@@ -1075,32 +1196,54 @@ body .cn-files-browser .cn-files-browser__bar {
 /* The row compdiff and the eye read is the entry's wrapper (li) or, with a
    single footer entry, the list itself: all of them carry the corner. */
 :is(#content, #content-vue) #app-navigation-vue .cn-app-nav__footer-list,
-:is(#content, #content-vue) #app-navigation-vue .cn-app-nav__footer-list :is(li, .app-navigation-entry, .app-navigation-entry-link) {
+:is(#content, #content-vue)
+	#app-navigation-vue
+	.cn-app-nav__footer-list
+	:is(li, .app-navigation-entry, .app-navigation-entry-link) {
 	border-radius: 4px !important;
 }
 
-:is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] > :first-child .button-vue {
+:is(#content, #content-vue)
+	#app-navigation-vue
+	[data-testid='cn-nav-settings']
+	> :first-child
+	.button-vue {
 	padding: 0 10px !important;
 	border-radius: 4px !important;
 }
 
-:is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] > :first-child .button-vue__wrapper {
+:is(#content, #content-vue)
+	#app-navigation-vue
+	[data-testid='cn-nav-settings']
+	> :first-child
+	.button-vue__wrapper {
 	justify-content: flex-start;
 	gap: 11px;
 }
 
-:is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] > :first-child .button-vue__icon {
+:is(#content, #content-vue)
+	#app-navigation-vue
+	[data-testid='cn-nav-settings']
+	> :first-child
+	.button-vue__icon {
 	width: 20px !important;
 	min-width: 20px !important;
 	height: 20px !important;
 }
 
-:is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] > :first-child .button-vue__icon svg {
+:is(#content, #content-vue)
+	#app-navigation-vue
+	[data-testid='cn-nav-settings']
+	> :first-child
+	.button-vue__icon
+	svg {
 	width: 20px !important;
 	height: 20px !important;
 }
 
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__counter-wrapper {
+:is(#content, #content-vue)
+	#app-navigation-vue
+	.app-navigation-entry__counter-wrapper {
 	margin: 0 !important;
 	padding: 0 !important;
 }
@@ -1122,13 +1265,17 @@ body .cn-files-browser .cn-files-browser__bar {
 
 /* The line is the box shadow above, straight and the full height of the
    row; Nextcloud's own leading bar would draw a second, shorter one. */
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry.active::before {
+:is(#content, #content-vue)
+	#app-navigation-vue
+	.app-navigation-entry.active::before {
 	display: none !important;
 }
 
 /* The board look draws its counts as `.cn-app-nav__count` (grey, red when
    it asks for attention); the board draws every count orange. */
-:is(#content, #content-vue) #app-navigation-vue .counter-bubble__counter:not(#header *),
+:is(#content, #content-vue)
+	#app-navigation-vue
+	.counter-bubble__counter:not(#header *),
 :is(#content, #content-vue) #app-navigation-vue .cn-app-nav__count:not(#header *) {
 	box-sizing: border-box;
 	min-width: 22px;
@@ -1221,12 +1368,18 @@ html {
 }
 
 /* The apps button sits on the bar's own ground while the menu is closed. */
-:root body:not(#body-login) #header .app-menu__waffle.button-vue:not([aria-expanded='true']) {
+:root
+	body:not(#body-login)
+	#header
+	.app-menu__waffle.button-vue:not([aria-expanded='true']) {
 	background-color: transparent !important;
 }
 
 /* Open, it sits on the primary's light tint (kvk/AppMenu). */
-:root body:not(#body-login) #header .app-menu__waffle.button-vue[aria-expanded='true'] {
+:root
+	body:not(#body-login)
+	#header
+	.app-menu__waffle.button-vue[aria-expanded='true'] {
 	background-color: var(--kvk-basis-color-accent-1-bg-subtle) !important;
 }
 
@@ -1237,7 +1390,12 @@ html {
 /* The create button's label white: the NL Design header and text rules
    outrank the shared rule below (compdiff: petrol). */
 :root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__button,
-:root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__button :is(.button-vue__text, span) {
+:root
+	body:not(#x):not(#y)
+	#header
+	.thematiq-quick-add
+	.thematiq-quick-add__button
+	:is(.button-vue__text, span) {
 	color: var(--kvk-basis-color-action-1-inverse-bg-default) !important;
 }
 
@@ -1257,13 +1415,26 @@ html {
 	color: var(--nldesign-color-action-text) !important;
 }
 
-:root body:not(#body-login) #header .thematiq-quick-add .thematiq-quick-add__button:hover,
-:root body:not(#body-login) #header .thematiq-quick-add .thematiq-quick-add__button[aria-expanded='true'] {
+:root
+	body:not(#body-login)
+	#header
+	.thematiq-quick-add
+	.thematiq-quick-add__button:hover,
+:root
+	body:not(#body-login)
+	#header
+	.thematiq-quick-add
+	.thematiq-quick-add__button[aria-expanded='true'] {
 	border-color: var(--nldesign-color-action-hover);
 	background: var(--nldesign-color-action-hover);
 }
 
-:root body:not(#body-login) #header .thematiq-quick-add .thematiq-quick-add__button svg {
+:root
+	body:not(#body-login)
+	#header
+	.thematiq-quick-add
+	.thematiq-quick-add__button
+	svg {
 	width: 20px;
 	height: 20px;
 }
@@ -1272,8 +1443,19 @@ html {
    every header svg in the header colour (petrol, !important), and `#header *`
    paints the path inside it too, so the stroke (currentColor) stays petrol
    unless the path is named as well (compdiff 0813). */
-:root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__button svg,
-:root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__button svg * {
+:root
+	body:not(#x):not(#y)
+	#header
+	.thematiq-quick-add
+	.thematiq-quick-add__button
+	svg,
+:root
+	body:not(#x):not(#y)
+	#header
+	.thematiq-quick-add
+	.thematiq-quick-add__button
+	svg
+	* {
 	color: var(--kvk-basis-color-action-1-inverse-bg-default) !important;
 }
 
@@ -1281,7 +1463,12 @@ html {
    not the bar's petrol; the icon on its tint stays petrol. The menu hangs
    3px over the bar's edge, as the board draws it (compdiff: 7px). */
 :root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__item,
-:root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__item > span:not(.thematiq-quick-add__mark) {
+:root
+	body:not(#x):not(#y)
+	#header
+	.thematiq-quick-add
+	.thematiq-quick-add__item
+	> span:not(.thematiq-quick-add__mark) {
 	color: var(--kvk-basis-color-default-color-default) !important;
 }
 
@@ -1294,7 +1481,10 @@ html {
 
 /* Nextcloud draws the collapsed search as `.unified-search-input__button`
    (a grey pill); the board draws a white field with a grey edge. */
-:root body:not(#body-login) #header :is(.unified-search-input__button, .unified-search-input__field) {
+:root
+	body:not(#body-login)
+	#header
+	:is(.unified-search-input__button, .unified-search-input__field) {
 	box-sizing: border-box;
 	height: 40px !important;
 	min-height: 40px !important;
@@ -1326,7 +1516,11 @@ html {
 	contain: inline-size;
 }
 
-:root body:not(#body-login) #header:has(.thematiq-quick-add) .header-end > :not(.unified-search-menu) {
+:root
+	body:not(#body-login)
+	#header:has(.thematiq-quick-add)
+	.header-end
+	> :not(.unified-search-menu) {
 	flex-shrink: 0;
 }
 
@@ -1352,8 +1546,11 @@ html {
 	color: var(--kvk-basis-heading-color) !important;
 }
 
-
-:root body:not(#body-login) #header #notifications .header-menu__trigger:has(.notification__dot)::after {
+:root
+	body:not(#body-login)
+	#header
+	#notifications
+	.header-menu__trigger:has(.notification__dot)::after {
 	top: 6px;
 	right: 6px;
 	width: 18px;
@@ -1364,7 +1561,11 @@ html {
 	background-color: var(--thematiq-bell-unread);
 }
 
-:root body:not(#body-login) #header #notifications .header-menu__trigger[data-thematiq-bell-count]:has(.notification__dot)::after {
+:root
+	body:not(#body-login)
+	#header
+	#notifications
+	.header-menu__trigger[data-thematiq-bell-count]:has(.notification__dot)::after {
 	content: attr(data-thematiq-bell-count);
 	display: flex;
 	align-items: center;
@@ -1429,19 +1630,36 @@ html {
 	border: 1px solid var(--kvk-basis-color-default-border-subtle);
 	border-radius: 8px;
 	box-shadow:
-		0 7px 14px color-mix(in srgb, var(--kvk-basis-color-disabled-border-active) 33%, transparent),
-		0 3px 6px color-mix(in srgb, var(--kvk-basis-color-disabled-border-active) 33%, transparent);
+		0 7px 14px
+			color-mix(
+				in srgb,
+				var(--kvk-basis-color-disabled-border-active) 33%,
+				transparent
+			),
+		0 3px 6px
+			color-mix(
+				in srgb,
+				var(--kvk-basis-color-disabled-border-active) 33%,
+				transparent
+			);
 }
 
 :root body:not(#body-login) .app-menu__popover-base .v-popper__inner {
 	border-radius: 8px !important;
 }
 
-:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] {
+:root
+	body:not(#body-login)
+	.app-menu__popover-base
+	.app-menu__grid[data-thematiq-app-menu] {
 	gap: 10px;
 }
 
-:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item {
+:root
+	body:not(#body-login)
+	.app-menu__popover-base
+	.app-menu__grid[data-thematiq-app-menu]
+	> a.app-item {
 	display: flex !important;
 	flex-direction: column;
 	align-items: center;
@@ -1455,15 +1673,28 @@ html {
 	text-align: center;
 }
 
-:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item[data-thematiq-folded] {
+:root
+	body:not(#body-login)
+	.app-menu__popover-base
+	.app-menu__grid[data-thematiq-app-menu]
+	> a.app-item[data-thematiq-folded] {
 	display: none !important;
 }
 
-:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item:hover {
+:root
+	body:not(#body-login)
+	.app-menu__popover-base
+	.app-menu__grid[data-thematiq-app-menu]
+	> a.app-item:hover {
 	background: var(--color-background-hover);
 }
 
-:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item .app-item__circle {
+:root
+	body:not(#body-login)
+	.app-menu__popover-base
+	.app-menu__grid[data-thematiq-app-menu]
+	> a.app-item
+	.app-item__circle {
 	display: flex;
 	flex: none;
 	align-items: center;
@@ -1478,12 +1709,21 @@ html {
 	color: var(--kvk-basis-color-highlight-bg-default);
 }
 
-:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] .app-item__circle::before {
+:root
+	body:not(#body-login)
+	.app-menu__popover-base
+	.app-menu__grid[data-thematiq-app-menu]
+	.app-item__circle::before {
 	width: 28px;
 	height: 28px;
 }
 
-:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item .app-item__label {
+:root
+	body:not(#body-login)
+	.app-menu__popover-base
+	.app-menu__grid[data-thematiq-app-menu]
+	> a.app-item
+	.app-item__label {
 	color: var(--color-main-text);
 	font-size: 15px;
 	font-weight: 500;
@@ -1491,7 +1731,12 @@ html {
 	text-align: center;
 }
 
-:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item .thematiq-app-menu__description {
+:root
+	body:not(#body-login)
+	.app-menu__popover-base
+	.app-menu__grid[data-thematiq-app-menu]
+	> a.app-item
+	.thematiq-app-menu__description {
 	max-width: 100%;
 	color: var(--kvk-basis-color-default-color-subtle);
 	font-size: 12px;
@@ -1499,8 +1744,18 @@ html {
 	text-align: center;
 }
 
-:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item > :is(.app-item__label, .thematiq-app-menu__description),
-:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item:has(.thematiq-app-menu__description) > .app-item__label {
+:root
+	body:not(#body-login)
+	.app-menu__popover-base
+	.app-menu__grid[data-thematiq-app-menu]
+	> a.app-item
+	> :is(.app-item__label, .thematiq-app-menu__description),
+:root
+	body:not(#body-login)
+	.app-menu__popover-base
+	.app-menu__grid[data-thematiq-app-menu]
+	> a.app-item:has(.thematiq-app-menu__description)
+	> .app-item__label {
 	/* The shared rules place the name at the end and the purpose line at the
 	   start of a two-row grid (align-self end/start). In this flex column
 	   those read across the tile: the name ran right, the line left. The
@@ -1510,30 +1765,57 @@ html {
 	align-self: center;
 }
 
-:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item.app-item--active {
+:root
+	body:not(#body-login)
+	.app-menu__popover-base
+	.app-menu__grid[data-thematiq-app-menu]
+	> a.app-item.app-item--active {
 	border-color: var(--kvk-basis-color-accent-1-bg-default);
 	background: var(--kvk-basis-color-accent-1-bg-subtle);
 }
 
-:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item--active .app-item__circle {
+:root
+	body:not(#body-login)
+	.app-menu__popover-base
+	.app-menu__grid[data-thematiq-app-menu]
+	> a.app-item--active
+	.app-item__circle {
 	background: transparent;
 	color: var(--kvk-basis-color-highlight-bg-default);
 }
 
-:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item--active .app-item__label {
+:root
+	body:not(#body-login)
+	.app-menu__popover-base
+	.app-menu__grid[data-thematiq-app-menu]
+	> a.app-item--active
+	.app-item__label {
 	font-weight: 500;
 }
 
-:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.thematiq-app-menu__external .app-item__circle {
+:root
+	body:not(#body-login)
+	.app-menu__popover-base
+	.app-menu__grid[data-thematiq-app-menu]
+	> a.thematiq-app-menu__external
+	.app-item__circle {
 	color: var(--kvk-basis-color-accent-1-bg-default);
 }
 
-:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__title-row h2.thematiq-app-menu__apps-title {
+:root
+	body:not(#body-login)
+	.app-menu__popover-base
+	.thematiq-app-menu__title-row
+	h2.thematiq-app-menu__apps-title {
 	color: var(--kvk-basis-color-accent-1-color-default) !important;
 	font-size: 20px !important;
 }
 
-:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__heading :is(h2, h3).thematiq-app-menu__title {
+:root
+	body:not(#body-login)
+	.app-menu__popover-base
+	.thematiq-app-menu__heading
+	:is(h2, h3).thematiq-app-menu__title {
 	color: var(--kvk-basis-color-default-color-subtle) !important;
 	font-family: var(--nldesign-font-family) !important;
 	font-size: 12px !important;
@@ -1555,16 +1837,35 @@ html {
 	border-top: 1px solid var(--kvk-basis-color-default-border-subtle);
 }
 
-:root body:not(#body-login) .app-menu__popover-base :is(.thematiq-app-menu__title-hint, .thematiq-app-menu__note, .thematiq-app-menu__count, .thematiq-app-menu__settings) {
+:root
+	body:not(#body-login)
+	.app-menu__popover-base
+	:is(
+		.thematiq-app-menu__title-hint,
+		.thematiq-app-menu__note,
+		.thematiq-app-menu__count,
+		.thematiq-app-menu__settings
+	) {
 	line-height: normal;
 }
 
-:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.thematiq-app-menu__external .app-item__circle svg {
+:root
+	body:not(#body-login)
+	.app-menu__popover-base
+	.app-menu__grid[data-thematiq-app-menu]
+	> a.thematiq-app-menu__external
+	.app-item__circle
+	svg {
 	width: 28px;
 	height: 28px;
 }
 
-:root body:not(#body-login) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu][data-thematiq-icon-colour] > a.app-item[data-thematiq-work] .app-item__circle {
+:root
+	body:not(#body-login)
+	.app-menu__popover-base
+	.app-menu__grid[data-thematiq-app-menu][data-thematiq-icon-colour]
+	> a.app-item[data-thematiq-work]
+	.app-item__circle {
 	background: transparent;
 	color: var(--kvk-basis-color-highlight-bg-default);
 }
@@ -1578,7 +1879,11 @@ html {
 	color: var(--kvk-basis-color-default-color-subtle);
 }
 
-:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__title-row[data-thematiq-hint-place='title'] h2.thematiq-app-menu__apps-title {
+:root
+	body:not(#body-login)
+	.app-menu__popover-base
+	.thematiq-app-menu__title-row[data-thematiq-hint-place='title']
+	h2.thematiq-app-menu__apps-title {
 	margin: 0 !important;
 }
 
@@ -1600,11 +1905,18 @@ html {
 	text-underline-offset: 2px;
 }
 
-:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__settings > svg {
+:root
+	body:not(#body-login)
+	.app-menu__popover-base
+	.thematiq-app-menu__settings
+	> svg {
 	display: none;
 }
 
-:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__settings::after {
+:root
+	body:not(#body-login)
+	.app-menu__popover-base
+	.thematiq-app-menu__settings::after {
 	content: '';
 	flex: none;
 	width: 16px;
@@ -1661,7 +1973,10 @@ body#body-login {
    filled in the action colour, "Inloggen" outlined in it, both 50px with an
    18px 500 label and a 4px corner. Four ids in the selector outrank the
    shared rules in css/workplace-login.css and the NL Design button rules. */
-body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-sso]:not(#header) > #alternative-logins .button-vue {
+body#body-login:not(#x):not(#y)
+	.guest-box.login-box[data-thematiq-sso]:not(#header)
+	> #alternative-logins
+	.button-vue {
 	--nldesign-color-on-surface: var(--kvk-basis-color-action-1-inverse-bg-default);
 
 	height: 50px !important;
@@ -1674,20 +1989,30 @@ body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-sso]:not(#hea
 	font-weight: 500 !important;
 }
 
-body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-sso]:not(#header) > #alternative-logins .button-vue:hover {
+body#body-login:not(#x):not(#y)
+	.guest-box.login-box[data-thematiq-sso]:not(#header)
+	> #alternative-logins
+	.button-vue:hover {
 	border-color: var(--kvk-basis-color-action-1-border-hover) !important;
 	background-color: var(--kvk-basis-color-action-1-bg-hover) !important;
 }
 
-body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-sso]:not(#header) > #alternative-logins .button-vue__text {
+body#body-login:not(#x):not(#y)
+	.guest-box.login-box[data-thematiq-sso]:not(#header)
+	> #alternative-logins
+	.button-vue__text {
 	color: var(--kvk-basis-color-action-1-inverse-bg-default) !important;
 	font-weight: 500 !important;
 }
 
-body#body-login:not(#x):not(#y):not(#z) .login-form :is(button[type='submit'], [data-login-form-submit]) {
+body#body-login:not(#x):not(#y):not(#z)
+	.login-form
+	:is(button[type='submit'], [data-login-form-submit]) {
 	/* NL Design paints every descendant of a primary button (the wrapper the
 	   label inherits from included) with this token, white by default. */
-	--nldesign-component-button-primary-action-color: var(--kvk-basis-color-action-1-color-default) !important;
+	--nldesign-component-button-primary-action-color: var(
+		--kvk-basis-color-action-1-color-default
+	) !important;
 	--nldesign-color-on-surface: var(--kvk-basis-color-action-1-color-default);
 
 	height: 50px !important;
@@ -1700,14 +2025,21 @@ body#body-login:not(#x):not(#y):not(#z) .login-form :is(button[type='submit'], [
 	font-weight: 500 !important;
 }
 
-body#body-login:not(#x):not(#y):not(#z) .login-form :is(button[type='submit'], [data-login-form-submit]):hover {
-	--nldesign-component-button-primary-action-color: var(--kvk-basis-color-action-1-color-hover) !important;
+body#body-login:not(#x):not(#y):not(#z)
+	.login-form
+	:is(button[type='submit'], [data-login-form-submit]):hover {
+	--nldesign-component-button-primary-action-color: var(
+		--kvk-basis-color-action-1-color-hover
+	) !important;
 	border-color: var(--kvk-basis-color-action-1-border-hover) !important;
 	background-color: var(--kvk-basis-color-action-1-bg-subtle) !important;
 	color: var(--kvk-basis-color-action-1-color-hover) !important;
 }
 
-body#body-login:not(#x):not(#y):not(#z) .login-form :is(button[type='submit'], [data-login-form-submit]) .button-vue__text {
+body#body-login:not(#x):not(#y):not(#z)
+	.login-form
+	:is(button[type='submit'], [data-login-form-submit])
+	.button-vue__text {
 	color: inherit !important;
 	font-weight: 500 !important;
 }
@@ -1747,7 +2079,9 @@ body#body-login:not(#x):not(#y):not(#z) .login-form :is(button[type='submit'], [
 	pointer-events: none;
 }
 
-#app-content-vue:has(#launchpad-app .launchpad-container[style*='--launchpad-look-background']) {
+#app-content-vue:has(
+	#launchpad-app .launchpad-container[style*='--launchpad-look-background']
+) {
 	overflow-x: clip;
 }
 
@@ -1779,8 +2113,12 @@ body#body-login:not(#x):not(#y):not(#z) .login-form :is(button[type='submit'], [
 	opacity: var(--thematiq-page-watermark-opacity, 0.06);
 }
 
-body[data-theme-dark] #launchpad-app .launchpad-container[style*='--launchpad-look-background']::after,
-body[data-themes*='dark'] #launchpad-app .launchpad-container[style*='--launchpad-look-background']::after {
+body[data-theme-dark]
+	#launchpad-app
+	.launchpad-container[style*='--launchpad-look-background']::after,
+body[data-themes*='dark']
+	#launchpad-app
+	.launchpad-container[style*='--launchpad-look-background']::after {
 	opacity: var(--thematiq-page-watermark-opacity-dark, 0);
 }
 
@@ -1793,7 +2131,8 @@ body[data-themes*='dark'] #launchpad-app .launchpad-container[style*='--launchpa
 }
 
 @media print {
-	#launchpad-app .launchpad-container[style*='--launchpad-look-background']::after {
+	#launchpad-app
+		.launchpad-container[style*='--launchpad-look-background']::after {
 		display: none;
 	}
 }
@@ -1835,13 +2174,22 @@ body[data-themes*='dark'] #launchpad-app .launchpad-container[style*='--launchpa
    `--lp-cell-end-trim` before the grid cell (launchpad's title option
    `cellEndTrim`, none when left out), so it need not be whole grid rows
    (kvk/LpStart: 263.6px over four 68px rows). */
-#launchpad-app .launchpad-container .grid-stack-item:has(.cn-header-widget--with-figures, .lp-title-widget__figures) {
+#launchpad-app
+	.launchpad-container
+	.grid-stack-item:has(
+		.cn-header-widget--with-figures,
+		.lp-title-widget__figures
+	) {
 	--kvk-band-rise: 11px;
 	--kvk-band-bleed: calc(50vw - 50%);
 }
 
-#launchpad-app .launchpad-container .grid-stack-item:has(.cn-header-widget--with-figures, .lp-title-widget__figures) > .grid-stack-item-content {
-	inset: calc(-1 * var(--kvk-band-rise)) calc(-1 * var(--kvk-band-bleed)) var(--lp-cell-end-trim, 0) !important;
+#launchpad-app
+	.launchpad-container
+	.grid-stack-item:has(.cn-header-widget--with-figures, .lp-title-widget__figures)
+	> .grid-stack-item-content {
+	inset: calc(-1 * var(--kvk-band-rise)) calc(-1 * var(--kvk-band-bleed))
+		var(--lp-cell-end-trim, 0) !important;
 	padding: var(--kvk-band-rise) calc(var(--kvk-band-bleed) + 4px) 0 !important;
 	background: var(--kvk-basis-color-accent-1-bg-subtle) !important;
 	border: 0 !important;
@@ -1864,23 +2212,31 @@ body[data-themes*='dark'] #launchpad-app .launchpad-container[style*='--launchpa
    "Werkinstructies"): a borderless widget's title starts at the card edge and
    stands 14px above its items, as the boards head a section; the news cards
    close on the set's 4px highlight line. */
-:is(#content, #content-vue) .cn-widget-wrapper.cn-widget-wrapper--borderless > .cn-widget-wrapper__header {
+:is(#content, #content-vue)
+	.cn-widget-wrapper.cn-widget-wrapper--borderless
+	> .cn-widget-wrapper__header {
 	padding: 0 0 14px !important;
 }
 
 #launchpad-app {
-	--launchpad-announcement-card-accent: var(--kvk-basis-color-highlight-border-default);
+	--launchpad-announcement-card-accent: var(
+		--kvk-basis-color-highlight-border-default
+	);
 }
 
 /* THE GREETING BAND AS A TITLE (board kvk/LpStart): launchpad's title widget
    with figures beside it draws the band; its date line is 15px in the heading
    colour and its sentence 17px 300 in the text colour. */
-#app-content-vue .lp-title-widget:has(.lp-title-widget__figures) .lp-title-widget__date {
+#app-content-vue
+	.lp-title-widget:has(.lp-title-widget__figures)
+	.lp-title-widget__date {
 	font-size: 15px;
 	color: var(--kvk-basis-heading-color);
 }
 
-#app-content-vue .lp-title-widget:has(.lp-title-widget__figures) .lp-title-widget__summary {
+#app-content-vue
+	.lp-title-widget:has(.lp-title-widget__figures)
+	.lp-title-widget__summary {
 	font-size: 17px;
 	font-weight: 300;
 	color: var(--color-main-text);
@@ -1913,14 +2269,18 @@ body[data-themes*='dark'] #launchpad-app .launchpad-container[style*='--launchpa
 /* THE SIGN-IN PAGE'S ALIGNMENT (board kvk/SignIn). Nextcloud centres the
    guest page's text; the board sets the panel's figure cards and the
    Werkplek block flush left. */
-body#body-login .thematiq-login-aside :is(.thematiq-login-aside__figure, .thematiq-login-aside__feature) {
+body#body-login
+	.thematiq-login-aside
+	:is(.thematiq-login-aside__figure, .thematiq-login-aside__feature) {
 	text-align: start;
 }
 
 /* "Wachtwoord vergeten?" is a wide tertiary button in Nextcloud, its label
    centred. The board draws a 15px link at the start of the column with a
    16px chevron in the action colour after it. */
-body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-login-intro]:not(#header) #lost-password {
+body#body-login:not(#x):not(#y)
+	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+	#lost-password {
 	align-self: flex-start !important;
 	height: 18px !important;
 	min-height: 18px !important;
@@ -1933,12 +2293,18 @@ body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-login-intro]:
 	padding-inline: 0 !important;
 }
 
-body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-login-intro]:not(#header) #lost-password .button-vue__wrapper {
+body#body-login:not(#x):not(#y)
+	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+	#lost-password
+	.button-vue__wrapper {
 	justify-content: flex-start !important;
 	gap: 6px !important;
 }
 
-body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-login-intro]:not(#header) #lost-password .button-vue__text {
+body#body-login:not(#x):not(#y)
+	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+	#lost-password
+	.button-vue__text {
 	padding: 0 !important;
 	margin: 0 !important;
 	font-size: 15px !important;
@@ -1946,7 +2312,10 @@ body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-login-intro]:
 	font-weight: 400 !important;
 }
 
-body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-login-intro]:not(#header) #lost-password .button-vue__wrapper::after {
+body#body-login:not(#x):not(#y)
+	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+	#lost-password
+	.button-vue__wrapper::after {
 	content: '';
 	flex: 0 0 16px;
 	width: 16px;
@@ -1962,25 +2331,39 @@ body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-login-intro]:
    18px higher. Field labels are 15px 500 on an 18px line with 6px to the
    field, the remember-me row 20px with a 15px label, "Wachtwoord vergeten?"
    a bare 18px link 18px under the submit button. */
-body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-sso]:not(#header) > #alternative-logins {
+body#body-login:not(#x):not(#y)
+	.guest-box.login-box[data-thematiq-sso]:not(#header)
+	> #alternative-logins {
 	margin-top: 18px !important;
 }
 
-body#body-login:not(#x):not(#y) .guest-box.login-box:not(#header) .login-form .input-field__main-wrapper {
+body#body-login:not(#x):not(#y)
+	.guest-box.login-box:not(#header)
+	.login-form
+	.input-field__main-wrapper {
 	padding-top: 24px !important;
 }
 
-body#body-login:not(#x):not(#y) .guest-box.login-box:not(#header) .login-form .input-field__label {
+body#body-login:not(#x):not(#y)
+	.guest-box.login-box:not(#header)
+	.login-form
+	.input-field__label {
 	font-size: 15px !important;
 	font-weight: 500 !important;
 	line-height: 18px !important;
 }
 
-body#body-login:not(#x):not(#y) .guest-box.login-box:not(#header) .login-form .checkbox-radio-switch {
+body#body-login:not(#x):not(#y)
+	.guest-box.login-box:not(#header)
+	.login-form
+	.checkbox-radio-switch {
 	min-height: 20px !important;
 }
 
-body#body-login:not(#x):not(#y) .guest-box.login-box:not(#header) .login-form :is(.checkbox-content__wrapper, .checkbox-content__text) {
+body#body-login:not(#x):not(#y)
+	.guest-box.login-box:not(#header)
+	.login-form
+	:is(.checkbox-content__wrapper, .checkbox-content__text) {
 	font-size: 15px !important;
 	line-height: 20px !important;
 }
@@ -1994,11 +2377,18 @@ body#body-login:not(#x):not(#y) .thematiq-login-intro__subtitle {
 	color: var(--kvk-basis-color-default-color-default) !important;
 }
 
-body#body-login:not(#x):not(#y) :is(.thematiq-login-divider, .thematiq-login-divider > span, footer.guest-box p.info) {
+body#body-login:not(#x):not(#y)
+	:is(
+		.thematiq-login-divider,
+		.thematiq-login-divider > span,
+		footer.guest-box p.info
+	) {
 	color: var(--kvk-basis-color-default-color-subtle) !important;
 }
 
-body#body-login:not(#x):not(#y) footer.guest-box :is(a.thematiq-login-device, a.thematiq-login-footer-hint) {
+body#body-login:not(#x):not(#y)
+	footer.guest-box
+	:is(a.thematiq-login-device, a.thematiq-login-footer-hint) {
 	font-weight: 400 !important;
 }
 

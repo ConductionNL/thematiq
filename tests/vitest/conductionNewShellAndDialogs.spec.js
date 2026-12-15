@@ -7,7 +7,7 @@
  * Shell, Sidebar and Dialog (design-system PR #1511).
  */
 
-import fs from 'node:fs'
+import fs from './helpers/cssSource.js'
 import path from 'node:path'
 import postcss from 'postcss'
 import { describe, expect, it } from 'vitest'

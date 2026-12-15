@@ -55,11 +55,11 @@ final class DecodedJsonFile {
 	 * @spec openspec/specs/token-sets/spec.md
 	 */
 	public function read(string $path): ?array {
-		if (is_file($path) === false) {
-			return null;
+		$content = false;
+		if (is_file($path) === true) {
+			$content = file_get_contents($path);
 		}
 
-		$content = file_get_contents($path);
 		if ($content === false) {
 			return null;
 		}

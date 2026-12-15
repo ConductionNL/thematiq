@@ -213,12 +213,22 @@ final class LayoutOptionValues {
 	public const HEADER_STYLE_HAIRLINE = 'hairline';
 
 	/**
+	 * The dark workplace bar (boards officeeu/Header and Main): the workplace bar
+	 * drawn on the set's own header colour, with light text and icons and a light
+	 * search field. Loads `css/header-dark.css` right after the workplace bar.
+	 * Only drawn with the light workplace layout.
+	 *
+	 * @var string
+	 */
+	public const HEADER_STYLE_DARK = 'dark';
+
+	/**
 	 * The header styles that draw the workplace bar: the hairline bar is the
 	 * workplace bar with its own differences on top.
 	 *
 	 * @var array<int, string>
 	 */
-	public const WORKPLACE_HEADER_STYLES = [self::HEADER_STYLE_WORKPLACE, self::HEADER_STYLE_HAIRLINE];
+	public const WORKPLACE_HEADER_STYLES = [self::HEADER_STYLE_WORKPLACE, self::HEADER_STYLE_HAIRLINE, self::HEADER_STYLE_DARK];
 
 	/**
 	 * The layout options, with their values, that together draw the workplace top bar: the light
@@ -248,7 +258,7 @@ final class LayoutOptionValues {
 		self::BRAND_STRIPE_EDGE_KEY => [self::EDGE_BOTTOM, self::EDGE_TOP],
 		self::LOGIN_WATERMARK_KEY => ['1', '0'],
 		self::PAGE_WATERMARK_KEY => ['1', '0'],
-		self::HEADER_STYLE_KEY => [self::HEADER_STYLE_DEFAULT, self::HEADER_STYLE_WORKPLACE, self::HEADER_STYLE_HAIRLINE],
+		self::HEADER_STYLE_KEY => [self::HEADER_STYLE_DEFAULT, self::HEADER_STYLE_WORKPLACE, self::HEADER_STYLE_HAIRLINE, self::HEADER_STYLE_DARK],
 		self::WORKPLACE_BAR_LOGO_KEY => [self::BAR_LOGO_EMBLEM, self::BAR_LOGO_WORDMARK, self::BAR_LOGO_NONE],
 	];
 

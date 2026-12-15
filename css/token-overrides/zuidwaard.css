@@ -84,7 +84,10 @@ body#body-login {
 	}
 
 	body#body-login .thematiq-login-aside .thematiq-login-aside__value {
-		color: var(--nldesign-component-heading-color, var(--nldesign-color-primary));
+		color: var(
+			--nldesign-component-heading-color,
+			var(--nldesign-color-primary)
+		);
 	}
 
 	body#body-login .thematiq-login-aside .thematiq-login-aside__feature {
@@ -101,7 +104,9 @@ body#body-login {
  * centred. The board draws a 15px link at the start of the column with a
  * 16px chevron in navy after it (the same link kvk draws in its action
  * colour; four ids outrank the shared sheet and the NL Design button rules). */
-body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-login-intro]:not(#header) #lost-password {
+body#body-login:not(#x):not(#y)
+	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+	#lost-password {
 	align-self: flex-start !important;
 	height: 18px !important;
 	min-height: 18px !important;
@@ -114,12 +119,18 @@ body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-login-intro]:
 	padding-inline: 0 !important;
 }
 
-body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-login-intro]:not(#header) #lost-password .button-vue__wrapper {
+body#body-login:not(#x):not(#y)
+	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+	#lost-password
+	.button-vue__wrapper {
 	justify-content: flex-start !important;
 	gap: 6px !important;
 }
 
-body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-login-intro]:not(#header) #lost-password .button-vue__text {
+body#body-login:not(#x):not(#y)
+	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+	#lost-password
+	.button-vue__text {
 	padding: 0 !important;
 	margin: 0 !important;
 	font-size: 15px !important;
@@ -127,7 +138,10 @@ body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-login-intro]:
 	font-weight: 400 !important;
 }
 
-body#body-login:not(#x):not(#y) .guest-box.login-box[data-thematiq-login-intro]:not(#header) #lost-password .button-vue__wrapper::after {
+body#body-login:not(#x):not(#y)
+	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+	#lost-password
+	.button-vue__wrapper::after {
 	content: '';
 	flex: 0 0 16px;
 	width: 16px;
@@ -177,7 +191,10 @@ html {
 
 :root body:not(#body-login) #header .thematiq-brand__name {
 	font-size: 18px;
-	color: var(--nldesign-component-heading-color, var(--zuidwaard-color-navy)) !important;
+	color: var(
+		--nldesign-component-heading-color,
+		var(--zuidwaard-color-navy)
+	) !important;
 }
 
 :root body:not(#body-login) #header .thematiq-app-pins {
@@ -197,11 +214,18 @@ html {
 	white-space: nowrap;
 }
 
-:root body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-pin] > .thematiq-app-pins__icon {
+:root
+	body:not(#body-login)
+	#header
+	.thematiq-app-pins__pin[data-thematiq-pin]
+	> .thematiq-app-pins__icon {
 	display: none;
 }
 
-:root body:not(#body-login) #header .thematiq-app-pins__pin:not([data-thematiq-titled])::after {
+:root
+	body:not(#body-login)
+	#header
+	.thematiq-app-pins__pin:not([data-thematiq-titled])::after {
 	content: attr(data-thematiq-name);
 }
 
@@ -216,13 +240,24 @@ html {
 	background: var(--color-background-hover);
 }
 
-:root body:not(#x):not(#y) #header .thematiq-app-pins__pin[data-thematiq-pin]:not([aria-current='page']),
-:root body:not(#x):not(#y) #header .thematiq-app-pins__pin[data-thematiq-pin]:not([aria-current='page']) > .thematiq-app-pins__name {
+:root
+	body:not(#x):not(#y)
+	#header
+	.thematiq-app-pins__pin[data-thematiq-pin]:not([aria-current='page']),
+:root
+	body:not(#x):not(#y)
+	#header
+	.thematiq-app-pins__pin[data-thematiq-pin]:not([aria-current='page'])
+	> .thematiq-app-pins__name {
 	color: var(--zuidwaard-color-ink) !important;
 }
 
 :root body:not(#x):not(#y) #header .thematiq-app-pins__pin[aria-current='page'],
-:root body:not(#x):not(#y) #header .thematiq-app-pins__pin[aria-current='page'] > .thematiq-app-pins__name {
+:root
+	body:not(#x):not(#y)
+	#header
+	.thematiq-app-pins__pin[aria-current='page']
+	> .thematiq-app-pins__name {
 	background: var(--zuidwaard-color-navy-light);
 	color: var(--zuidwaard-color-navy-deep) !important;
 	font-weight: 600;
@@ -252,7 +287,13 @@ html {
 }
 
 :root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__mark svg,
-:root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__mark svg * {
+:root
+	body:not(#x):not(#y)
+	#header
+	.thematiq-quick-add
+	.thematiq-quick-add__mark
+	svg
+	* {
 	color: inherit !important;
 }
 
@@ -280,12 +321,25 @@ html {
 	margin-inline-end: 8px;
 }
 
-:root body:not(#x):not(#y) #header .thematiq-quick-add--labelled .thematiq-quick-add__button,
-:root body:not(#x):not(#y) #header .thematiq-quick-add--labelled .thematiq-quick-add__button :is(.button-vue__text, span) {
+:root
+	body:not(#x):not(#y)
+	#header
+	.thematiq-quick-add--labelled
+	.thematiq-quick-add__button,
+:root
+	body:not(#x):not(#y)
+	#header
+	.thematiq-quick-add--labelled
+	.thematiq-quick-add__button
+	:is(.button-vue__text, span) {
 	color: var(--nldesign-color-primary-text) !important;
 }
 
-:root body:not(#body-login) #header .thematiq-quick-add--labelled .thematiq-quick-add__button {
+:root
+	body:not(#body-login)
+	#header
+	.thematiq-quick-add--labelled
+	.thematiq-quick-add__button {
 	--nldesign-color-on-surface: var(--nldesign-color-primary-text);
 
 	gap: 8px;
@@ -303,8 +357,16 @@ html {
 	white-space: nowrap;
 }
 
-:root body:not(#body-login) #header .thematiq-quick-add--labelled .thematiq-quick-add__button:hover,
-:root body:not(#body-login) #header .thematiq-quick-add--labelled .thematiq-quick-add__button[aria-expanded='true'] {
+:root
+	body:not(#body-login)
+	#header
+	.thematiq-quick-add--labelled
+	.thematiq-quick-add__button:hover,
+:root
+	body:not(#body-login)
+	#header
+	.thematiq-quick-add--labelled
+	.thematiq-quick-add__button[aria-expanded='true'] {
 	border-color: var(--nldesign-color-primary-hover);
 	background: var(--nldesign-color-primary-hover);
 }
@@ -312,7 +374,11 @@ html {
 /* The count on the bell: 18px round, the set's error red (#B30000, through
  * --thematiq-bell-unread) with 11px bold white figures (7.2:1), as board
  * zuidwaard/Header draws it since design-system#1349. */
-:root body:not(#body-login) #header #notifications .header-menu__trigger:has(.notification__dot)::after {
+:root
+	body:not(#body-login)
+	#header
+	#notifications
+	.header-menu__trigger:has(.notification__dot)::after {
 	top: 6px;
 	right: 6px;
 	width: 18px;
@@ -323,7 +389,11 @@ html {
 	background-color: var(--thematiq-bell-unread);
 }
 
-:root body:not(#body-login) #header #notifications .header-menu__trigger[data-thematiq-bell-count]:has(.notification__dot)::after {
+:root
+	body:not(#body-login)
+	#header
+	#notifications
+	.header-menu__trigger[data-thematiq-bell-count]:has(.notification__dot)::after {
 	content: attr(data-thematiq-bell-count);
 	display: flex;
 	align-items: center;
@@ -339,7 +409,10 @@ html {
 
 /* The search field as the board's: white, 40px, a 1px edge in the field
  * grey and 6px corners. Nextcloud draws the collapsed search as a grey pill. */
-:root body:not(#body-login) #header :is(.unified-search-input__button, .unified-search-input__field) {
+:root
+	body:not(#body-login)
+	#header
+	:is(.unified-search-input__button, .unified-search-input__field) {
 	box-sizing: border-box;
 	height: 40px !important;
 	min-height: 40px !important;

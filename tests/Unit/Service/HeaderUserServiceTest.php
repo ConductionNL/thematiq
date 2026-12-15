@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Tests\Unit\Service;
 
+use OCA\Thematiq\Service\HeaderUserRole;
 use OCA\Thematiq\Service\HeaderUserService;
 use OCA\Thematiq\Service\LayoutOptionsService;
 use OCP\Accounts\IAccount;
@@ -120,8 +121,10 @@ class HeaderUserServiceTest extends TestCase {
 		$factory = $this->createMock(originalClassName: IFactory::class);
 		$factory->method('findLanguage')->willReturnCallback(fn (): string => $this->language);
 
+		$role = new HeaderUserRole(accountManager: $this->accountManager, config: $config, l10nFactory: $factory);
+
 		$service = $this->getMockBuilder(className: HeaderUserService::class)
-			->setConstructorArgs([$this->userSession, $this->accountManager, $this->initialState, $this->logger, $config, $factory])
+			->setConstructorArgs([$this->userSession, $role, $this->initialState, $this->logger])
 			->onlyMethods(['emitScript', 'emitLightLayoutScript'])
 			->getMock();
 		$service->method('emitScript')->willReturnCallback(

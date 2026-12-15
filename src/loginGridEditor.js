@@ -560,6 +560,169 @@ export function previewComponent(component, name) {
 }
 
 /**
+ * The widgets as the preview grid draws them, in the preview language.
+ *
+ * @param {object} state The editor.
+ * @return {Array<object>} The widgets.
+ */
+function previewWidgets(state) {
+	return state.widgets.map((w) => ({
+		id: w.id,
+		widgetKey: w.widgetKey,
+		gridX: w.gridX,
+		gridY: w.gridY,
+		gridWidth: w.gridWidth,
+		gridHeight: w.gridHeight,
+		props: previewProps(w.props, state.language),
+	}))
+}
+
+/**
+ * The bar above the preview: theme, login form side and preview language.
+ *
+ * @param {object} state The editor.
+ * @return {object} The vnode.
+ */
+function editorBar(state) {
+	return h('div', { class: 'thematiq-login-editor__bar' }, [
+		h('label', [
+			h('span', t(APP_ID, 'Theme')),
+			h(
+				'select',
+				{
+					value: state.tokenSet,
+					onChange: (e) => state.load(e.target.value),
+				},
+				state.sets.map((set) => h('option', { value: set.id }, set.name)),
+			),
+		]),
+		h('label', [
+			h('span', t(APP_ID, 'Login form')),
+			h(
+				'select',
+				{
+					value: state.formSide,
+					onChange: (e) => {
+						state.formSide = e.target.value
+					},
+				},
+				[
+					h('option', { value: 'start' }, t(APP_ID, 'Left side')),
+					h('option', { value: 'end' }, t(APP_ID, 'Right side')),
+				],
+			),
+		]),
+		h('label', [
+			h('span', t(APP_ID, 'Preview language')),
+			h(
+				'select',
+				{
+					value: state.language,
+					onChange: (e) => {
+						state.language = e.target.value
+					},
+				},
+				LANGUAGES.map((code) =>
+					h('option', { value: code }, code.toUpperCase()),
+				),
+			),
+		]),
+	])
+}
+
+/**
+ * The preview grid the widgets are dragged and resized on.
+ *
+ * @param {object} state The editor.
+ * @param {object} registry The preview component per widget type.
+ * @return {object} The vnode.
+ */
+function editorStage(state, registry) {
+	return h('div', { class: 'thematiq-login-editor__stage thematiq-login-grid' }, [
+		h(CnWidgetGrid, {
+			key: state.tokenSet + '-' + state.revision,
+			widgets: previewWidgets(state),
+			slotName: 'body',
+			columns: 12,
+			editable: true,
+			registry,
+			onLayoutChange: state.onLayout,
+		}),
+	])
+}
+
+/**
+ * The row that adds a widget of the picked type.
+ *
+ * @param {object} state The editor.
+ * @param {object} picked Holds the picked type.
+ * @return {object} The vnode.
+ */
+function editorAddRow(state, picked) {
+	return h('div', { class: 'thematiq-login-editor__add' }, [
+		h(
+			'select',
+			{
+				'aria-label': t(APP_ID, 'Widget to add'),
+				onChange: (e) => {
+					picked.type = e.target.value
+				},
+			},
+			Object.entries(typeNames()).map(([key, name]) =>
+				h('option', { value: key }, name),
+			),
+		),
+		h(
+			'button',
+			{
+				type: 'button',
+				class: 'button',
+				onClick: () => state.add(picked.type),
+			},
+			t(APP_ID, 'Add widget'),
+		),
+	])
+}
+
+/**
+ * Save, reset and the status message.
+ *
+ * @param {object} state The editor.
+ * @return {object} The vnode.
+ */
+function editorActions(state) {
+	return h('div', { class: 'thematiq-login-editor__actions' }, [
+		h(
+			'button',
+			{
+				type: 'button',
+				class: 'button primary',
+				disabled: state.busy,
+				onClick: () => state.save(),
+			},
+			t(APP_ID, 'Save'),
+		),
+		state.hasOverride
+			? h(
+					'button',
+					{
+						type: 'button',
+						class: 'button',
+						disabled: state.busy,
+						onClick: () => state.reset(),
+					},
+					t(APP_ID, "Reset to the theme's own"),
+				)
+			: null,
+		h(
+			'span',
+			{ class: 'thematiq-login-editor__message', role: 'status' },
+			state.message,
+		),
+	])
+}
+
+/**
  * The editor component.
  *
  * @param {object} state The editor.
@@ -573,74 +736,12 @@ export function editorComponent(state) {
 			previewComponent(entry.component, names[key] || key),
 		]),
 	)
-	let addType = 'login-text'
+	const picked = { type: 'login-text' }
 	return {
 		name: 'ThematiqLoginGridEditor',
 		render() {
-			const preview = state.widgets.map((w) => ({
-				id: w.id,
-				widgetKey: w.widgetKey,
-				gridX: w.gridX,
-				gridY: w.gridY,
-				gridWidth: w.gridWidth,
-				gridHeight: w.gridHeight,
-				props: previewProps(w.props, state.language),
-			}))
 			return h('div', { class: 'thematiq-login-editor' }, [
-				h('div', { class: 'thematiq-login-editor__bar' }, [
-					h('label', [
-						h('span', t(APP_ID, 'Theme')),
-						h(
-							'select',
-							{
-								value: state.tokenSet,
-								onChange: (e) => state.load(e.target.value),
-							},
-							state.sets.map((set) =>
-								h('option', { value: set.id }, set.name),
-							),
-						),
-					]),
-					h('label', [
-						h('span', t(APP_ID, 'Login form')),
-						h(
-							'select',
-							{
-								value: state.formSide,
-								onChange: (e) => {
-									state.formSide = e.target.value
-								},
-							},
-							[
-								h(
-									'option',
-									{ value: 'start' },
-									t(APP_ID, 'Left side'),
-								),
-								h(
-									'option',
-									{ value: 'end' },
-									t(APP_ID, 'Right side'),
-								),
-							],
-						),
-					]),
-					h('label', [
-						h('span', t(APP_ID, 'Preview language')),
-						h(
-							'select',
-							{
-								value: state.language,
-								onChange: (e) => {
-									state.language = e.target.value
-								},
-							},
-							LANGUAGES.map((code) =>
-								h('option', { value: code }, code.toUpperCase()),
-							),
-						),
-					]),
-				]),
+				editorBar(state),
 				h(
 					'p',
 					{ class: 'settings-hint' },
@@ -649,76 +750,12 @@ export function editorComponent(state) {
 						'The login form always stays on the page. Drag and resize the widgets in the panel beside it.',
 					),
 				),
-				h(
-					'div',
-					{ class: 'thematiq-login-editor__stage thematiq-login-grid' },
-					[
-						h(CnWidgetGrid, {
-							key: state.tokenSet + '-' + state.revision,
-							widgets: preview,
-							slotName: 'body',
-							columns: 12,
-							editable: true,
-							registry,
-							onLayoutChange: state.onLayout,
-						}),
-					],
-				),
-				h('div', { class: 'thematiq-login-editor__add' }, [
-					h(
-						'select',
-						{
-							'aria-label': t(APP_ID, 'Widget to add'),
-							onChange: (e) => {
-								addType = e.target.value
-							},
-						},
-						Object.entries(typeNames()).map(([key, name]) =>
-							h('option', { value: key }, name),
-						),
-					),
-					h(
-						'button',
-						{
-							type: 'button',
-							class: 'button',
-							onClick: () => state.add(addType),
-						},
-						t(APP_ID, 'Add widget'),
-					),
-				]),
+				editorStage(state, registry),
+				editorAddRow(state, picked),
 				...state.widgets.map((widget, index) =>
 					widgetForm(state, widget, index),
 				),
-				h('div', { class: 'thematiq-login-editor__actions' }, [
-					h(
-						'button',
-						{
-							type: 'button',
-							class: 'button primary',
-							disabled: state.busy,
-							onClick: () => state.save(),
-						},
-						t(APP_ID, 'Save'),
-					),
-					state.hasOverride
-						? h(
-								'button',
-								{
-									type: 'button',
-									class: 'button',
-									disabled: state.busy,
-									onClick: () => state.reset(),
-								},
-								t(APP_ID, "Reset to the theme's own"),
-							)
-						: null,
-					h(
-						'span',
-						{ class: 'thematiq-login-editor__message', role: 'status' },
-						state.message,
-					),
-				]),
+				editorActions(state),
 			])
 		},
 	}

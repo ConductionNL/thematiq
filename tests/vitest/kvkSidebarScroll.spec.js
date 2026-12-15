@@ -8,7 +8,7 @@
  *
  * @spec openspec/specs/kvk-token-set/spec.md
  */
-import fs from 'node:fs'
+import fs from './helpers/cssSource.js'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 

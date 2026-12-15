@@ -15,7 +15,10 @@
 body:not(#body-login) {
 	--body-container-margin: 0px;
 	--body-container-radius: 0px;
-	--body-height: calc(100% - env(safe-area-inset-bottom) - var(--header-height) - var(--body-container-margin));
+	--body-height: calc(
+		100% - env(safe-area-inset-bottom) - var(--header-height) -
+			var(--body-container-margin)
+	);
 }
 
 :is(#content, #content-vue) #app-navigation-vue.app-navigation {
