@@ -343,6 +343,28 @@ These packages inspired our token definitions but are not direct dependencies:
 
 Note: We maintain manual CSS token files for better compatibility with Nextcloud's asset pipeline, but they're based on the official NL Design System specifications.
 
+## Core apps check
+
+A Playwright and axe-core spec opens the apps people use every day (Files, Talk, Notes, Tables, Calendar, Deck, Contacts, Mail, personal settings, the app menu and user menu) under a token set. For every page it asserts WCAG 2.1 AA (axe tags wcag2a, wcag2aa, wcag21a, wcag21aa; color-contrast, button-name, link-name, label and region are the rules we name), that every visible button, link and tab has an accessible name, is not clipped by an ancestor and is not covered at its centre, and that no element carrying the hex mask sits outside its avatar's box. It saves a screenshot per page and set to `test-results/core-apps/<set>/`. An app that is not installed is skipped.
+
+```bash
+# seed the content the pages open (writes to the instance; never use cloud.conduction.nl)
+NC_URL=http://localhost:8810 NC_USER=noor NC_PASS='...' npm run seed:core-apps
+
+# check one set on the instance as it shows now
+npm run test:core-apps -- --base-url http://localhost:8810 --set conduction-new
+
+# check several sets; --occ applies each with thematiq:theme:set first
+npm run test:core-apps -- --base-url http://localhost:8810 \
+  --sets conduction-new,officeeu,zuiddrecht,kvk,rijkshuisstijl \
+  --occ 'docker exec -u www-data <container> php occ'
+
+# read-only against a live instance (no occ, no seeding)
+npm run test:core-apps -- --base-url https://cloud.conduction.nl --user <u> --password <p> --read-only
+```
+
+Findings per page are written next to the screenshot as `<page>.findings.json`.
+
 ## Compliance
 
 ### Open Source Implementation
