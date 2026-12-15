@@ -3274,6 +3274,18 @@
 					"tone": "primary"
 				},
 				{
+					"type": "note",
+					"tab": "files_versions",
+					"title": {
+						"nl": "Zo lang blijven versies bewaard",
+						"en": "How long versions are kept"
+					},
+					"text": {
+						"nl": "Versies blijven 30 dagen bewaard, benoemde versies voor altijd. Geef een versie een naam via de acties.",
+						"en": "Versions are kept for 30 days, named versions forever. Name a version through its actions."
+					}
+				},
+				{
 					"type": "footer",
 					"text": {
 						"nl": "Opgeslagen in de EU, versleuteld onderweg en in rust",

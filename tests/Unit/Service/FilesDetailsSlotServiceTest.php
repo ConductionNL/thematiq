@@ -150,7 +150,8 @@ class FilesDetailsSlotServiceTest extends TestCase {
 		$this->assertSame(expected: 'EU-dataresidentie', actual: $components[0]['title']);
 		$this->assertSame(expected: 'https://office.eu/', actual: $components[0]['linkUrl']);
 		$this->assertSame(expected: ['EU Docs', 'EU Spreadsheet', 'EU Presentation'], actual: array_column(array_slice($components, 1), 'label'));
-		$this->assertSame(expected: ['type' => 'footer', 'text' => 'Opgeslagen in de EU, versleuteld onderweg en in rust'], actual: $components[4]);
+		$footer = array_values(array_filter($components, fn (array $c): bool => $c['type'] === 'footer'))[0];
+		$this->assertSame(expected: ['type' => 'footer', 'text' => 'Opgeslagen in de EU, versleuteld onderweg en in rust'], actual: $footer);
 	}//end testOfficeEuShipsTheBoardsComponents()
 
 	/**
