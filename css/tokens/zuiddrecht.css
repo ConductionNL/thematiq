@@ -157,10 +157,12 @@
 	--nldesign-component-navigation-active-background-color: #CC0000;
 	--nldesign-component-navigation-active-color: #A30000;
 
-	/* The count badge, red in the navigation only (white on it is 5.89:1).
-	 * Every other counter keeps the primary blue. */
-	--nldesign-component-navigation-badge-background-color: #CC0000;
-	--nldesign-component-navigation-badge-color: #ffffff;
+	/* The count badge in the navigation: the light primary with the deep
+	 * primary figures (7.88:1), like every other counter. Red is the alert
+	 * colour, and a red count on Notes, Contacts, Tasks, Talk, Deck and
+	 * Tables read as an alert (15 Dec 2026 design audit). */
+	--nldesign-component-navigation-badge-background-color: #EAF0F7;
+	--nldesign-component-navigation-badge-color: #234A78;
 
 	/* The workspace: a grey surface that white cards sit on. Cards get a
 	 * hairline border and a very light shadow (4% ink). */
