@@ -3183,10 +3183,12 @@
 			"favicon": "img/logos/officeeu-emblem.svg"
 		},
 		"layout": {
+			"workplace_layout": "light",
 			"brand_stripe": true,
 			"brand_stripe_edge": "top",
 			"navigation_width": 264,
-			"navigation_active_style": "rail"
+			"navigation_active_style": "rail",
+			"header_style": "dark"
 		},
 		"login": {
 			"title": {

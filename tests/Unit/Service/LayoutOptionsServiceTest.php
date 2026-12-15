@@ -378,24 +378,26 @@ class LayoutOptionsServiceTest extends TestCase {
 	}//end testCommonGroundWearsTheSeamAndTheRail()
 
 	/**
-	 * Office EU keeps Nextcloud's own bar, painted navy, with the tag line
+	 * Office EU wears the light workplace with the dark workplace bar on its
+	 * navy (brand block, light search field, name and role), the tag line
 	 * along its top edge, the 264px navigation and the rail selected entry;
 	 * everything else is the default.
 	 *
 	 * @spec openspec/specs/officeeu-token-set/spec.md#requirement-the-tag-line-runs-along-the-top-of-the-navy-bar
+	 * @spec openspec/changes/header-style-dark/specs/officeeu-token-set/spec.md#requirement-the-tag-line-runs-along-the-top-of-the-navy-bar
 	 *
 	 * @return void
 	 */
-	public function testOfficeEuWearsTheTagLineAndTheRail(): void {
+	public function testOfficeEuWearsTheTagLineTheDarkBarAndTheRail(): void {
 		$this->assertSame(
 			expected: [
-				'workplaceLayout' => 'default',
+				'workplaceLayout' => 'light',
 				'brandStripe' => true,
 				'navigationWidth' => 264,
 				'navigationActiveStyle' => 'rail',
 				'brandStripePlacement' => 'header-and-login',
 				'loginWatermark' => true,
-				'headerStyle' => 'default',
+				'headerStyle' => 'dark',
 				'brandStripeEdge' => 'top',
 				'workplaceBarLogo' => 'emblem',
 				'pageWatermark' => false,
@@ -403,14 +405,14 @@ class LayoutOptionsServiceTest extends TestCase {
 			actual: $this->service->resolved(tokenSet: 'officeeu')
 		);
 		$this->assertSame(
-			expected: ['brand-stripe', 'brand-stripe-top', 'navigation-width', 'navigation-active-rail'],
+			expected: ['workplace-layout', 'header-workplace', 'header-dark', 'brand-stripe', 'brand-stripe-top', 'navigation-width', 'navigation-active-rail'],
 			actual: $this->service->stylesheets(tokenSet: 'officeeu')
 		);
 		$this->assertSame(
 			expected: [['id' => 'thematiq-navigation-width', 'css' => ':root { --thematiq-navigation-width: 264px; }']],
 			actual: $this->service->inlineStyles(tokenSet: 'officeeu')
 		);
-	}//end testOfficeEuWearsTheTagLineAndTheRail()
+	}//end testOfficeEuWearsTheTagLineTheDarkBarAndTheRail()
 
 	/**
 	 * Proxy Services wears the light workplace with the flame line under the

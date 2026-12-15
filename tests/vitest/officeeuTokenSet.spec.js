@@ -372,12 +372,14 @@ describe('officeeu: the manifest entry', () => {
 		expect(grey).not.toMatch(/#FFE600|#020434/)
 	})
 
-	it("carries the tag line along the top of the bar, a 264px navigation and the rail entry, and keeps Nextcloud's own bar", () => {
+	it('carries the tag line along the top of the bar, a 264px navigation, the rail entry and the dark workplace bar', () => {
 		expect(ENTRY.layout).toEqual({
+			workplace_layout: 'light',
 			brand_stripe: true,
 			brand_stripe_edge: 'top',
 			navigation_width: 264,
 			navigation_active_style: 'rail',
+			header_style: 'dark',
 		})
 	})
 
