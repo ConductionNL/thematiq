@@ -782,7 +782,7 @@ if ($_['mockUi'] === true) {
 					<?php p($l->t('Top bar style')); ?>
 				</label>
 				<select name="thematiq-header-style" id="thematiq-header-style">
-					<option value="" <?php if (in_array($_['headerStyle'], ['default', 'workplace', 'hairline'], true) === false): ?>selected<?php endif; ?>>
+					<option value="" <?php if (in_array($_['headerStyle'], ['default', 'workplace', 'hairline', 'dark'], true) === false): ?>selected<?php endif; ?>>
 						<?php p($l->t('Follow the theme')); ?>
 					</option>
 					<option value="default" <?php if ($_['headerStyle'] === 'default'): ?>selected<?php endif; ?>>
@@ -793,6 +793,9 @@ if ($_['mockUi'] === true) {
 					</option>
 					<option value="hairline" <?php if ($_['headerStyle'] === 'hairline'): ?>selected<?php endif; ?>>
 						<?php p($l->t('Hairline, with the logo and a search button')); ?>
+					</option>
+					<option value="dark" <?php if ($_['headerStyle'] === 'dark'): ?>selected<?php endif; ?>>
+						<?php p($l->t('Dark, with your name and role on the theme colour')); ?>
 					</option>
 				</select>
 				<p class="settings-hint">

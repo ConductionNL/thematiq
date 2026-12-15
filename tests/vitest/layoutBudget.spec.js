@@ -49,14 +49,17 @@ function sheetsFor(layout, app) {
 		if (layout.login_watermark === false) {
 			files.push('login-watermark-off')
 		}
-		if (['workplace', 'hairline'].includes(layout.header_style)) {
+		if (['workplace', 'hairline', 'dark'].includes(layout.header_style)) {
 			files.push('header-workplace')
 		}
 		if (layout.header_style === 'hairline') {
 			files.push('header-hairline')
 		}
+		if (layout.header_style === 'dark') {
+			files.push('header-dark')
+		}
 		if (
-			['workplace', 'hairline'].includes(layout.header_style)
+			['workplace', 'hairline', 'dark'].includes(layout.header_style)
 			&& ['wordmark', 'none'].includes(layout.workplace_bar_logo)
 		) {
 			files.push('header-bar-logo-' + layout.workplace_bar_logo)

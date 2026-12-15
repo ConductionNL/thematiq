@@ -750,16 +750,22 @@
 				'header-workplace',
 				light
 					&& (layout.headerStyle === 'workplace'
-						|| layout.headerStyle === 'hairline'),
+						|| layout.headerStyle === 'hairline'
+						|| layout.headerStyle === 'dark'),
 			)
 			setConditionalLayer(
 				'header-hairline',
 				light && layout.headerStyle === 'hairline',
 			)
+			setConditionalLayer(
+				'header-dark',
+				light && layout.headerStyle === 'dark',
+			)
 			var workplaceHeader =
 				light
 				&& (layout.headerStyle === 'workplace'
-					|| layout.headerStyle === 'hairline')
+					|| layout.headerStyle === 'hairline'
+					|| layout.headerStyle === 'dark')
 			setConditionalLayer(
 				'header-bar-logo-wordmark',
 				workplaceHeader && layout.workplaceBarLogo === 'wordmark',

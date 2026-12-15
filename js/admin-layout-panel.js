@@ -841,7 +841,7 @@
 			after === true && effective('thematiq-workplace-layout') === 'light'
 		var workplace =
 			light === true
-			&& ['workplace', 'hairline'].indexOf(effective('thematiq-header-style'))
+			&& ['workplace', 'hairline', 'dark'].indexOf(effective('thematiq-header-style'))
 				!== -1
 		var soft =
 			after === true
@@ -927,7 +927,9 @@
 	function afterCaption() {
 		var light = effective('thematiq-workplace-layout') === 'light'
 		var bar =
-			light === true
+			light === true && effective('thematiq-header-style') === 'dark'
+				? tr('Top bar in the primary colour')
+				: light === true
 				? ['workplace', 'hairline'].indexOf(
 						effective('thematiq-header-style'),
 					) !== -1
