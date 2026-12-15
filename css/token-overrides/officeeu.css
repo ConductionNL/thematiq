@@ -433,3 +433,45 @@ body#body-login .input-field__input:focus-visible {
 	background: var(--officeeu-color-blue-tint);
 	color: var(--officeeu-color-blue-deep);
 }
+
+/* THE VERSIONS TAB (board officeeu/FilesDetails, Versies). The current
+ * version wears the yellow EU label, as the board's 'Huidig' tag does; an
+ * automatic version reads in the regular weight, a named one stays bold
+ * (Nextcloud's own label weight). The set's versions note is the board's
+ * plain line under the list, not a card: small, muted, without the shield,
+ * its title kept for screen readers only. */
+#tab-files_versions .version:first-of-type .version__info__label {
+	min-width: 0;
+	padding: 2px 7px;
+	border-radius: 5px;
+	background-color: var(--officeeu-color-yellow);
+	color: var(--officeeu-color-navy);
+	font-size: 11px;
+	font-weight: 700;
+	line-height: 16px;
+}
+
+#tab-files_versions .version__info__author_name {
+	font-weight: 400;
+}
+
+#tab-files_versions .thematiq-files-slot-note {
+	margin: 8px 4px 0;
+	padding: 0;
+	background: none;
+	color: var(--officeeu-color-muted);
+	font-size: 12px;
+}
+
+#tab-files_versions .thematiq-files-slot-note::before {
+	content: none;
+}
+
+#tab-files_versions .thematiq-files-slot-note__title {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
