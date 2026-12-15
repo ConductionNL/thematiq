@@ -128,6 +128,7 @@ test.describe('the not-found page in the light workplace', () => {
 	test.setTimeout(120_000)
 
 	// @e2e workplace-layout::zuiddrechts-not-found-page
+	// @e2e workplace-layout::zuiddrecht-ships-the-boards-copy-token-set-may-carry-the-not-found-copy
 	test("Zuiddrecht's not-found page: the board's words and link, no empty block", async ({
 		browser,
 	}) => {
