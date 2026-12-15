@@ -633,14 +633,13 @@ export const SetupWizard = {
 		},
 
 		/**
-		 * The house style cards: the stored set and Nextcloud default first, then four more (and the
-		 * chosen set when it is not among them) or all.
+		 * The sets the house style step shows: the stored set and Nextcloud default first, then four
+		 * more (and the chosen set when it is not among them) or all.
 		 *
-		 * @return {object} The vnode.
+		 * @return {Array<object>} The sets, in order.
 		 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-house-style-step-chooses-a-token-set-and-its-licence-confirmation-req-tqfs-007
 		 */
-		setCards() {
-			const choices = this.state.choices
+		shownSets() {
 			// TqSetupHouseStyle: the stored set, the featured sets and Nextcloud default, five cards
 			// and then the upload card. The order follows the stored set, not the pick, so it stays
 			// put while the administrator picks; a set picked from the full list stays in view.
@@ -659,92 +658,121 @@ export const SetupWizard = {
 			if (byId(NEXTCLOUD_DEFAULT) !== undefined) {
 				leadIds.push(NEXTCLOUD_DEFAULT)
 			}
-			let shown = leadIds.map(byId)
+			const shown = leadIds.map(byId)
 			const rest = this.state.sets.filter((set) => !leadIds.includes(set.id))
 			if (this.state.showAll) {
-				shown = shown.concat(rest)
-			} else if (!leadIds.includes(choices.tokenSet)) {
-				shown = shown.concat(
-					rest.filter((set) => set.id === choices.tokenSet),
-				)
+				return shown.concat(rest)
 			}
-			const pick = (id) => {
-				choices.tokenSet = id
-				choices.confirmRestricted = false
-				if (this.state.showAll) {
-					nextTick(() => this.revealLicence())
-				}
+			const tokenSet = this.state.choices.tokenSet
+			if (leadIds.includes(tokenSet)) {
+				return shown
 			}
-			const swatches = (colours) =>
-				h(
-					'span',
-					{ class: 'tq-setup__swatches', 'aria-hidden': 'true' },
-					colours.map((colour) =>
-						h('span', {
-							class: 'tq-setup__swatch',
-							style: { background: colour },
-						}),
+			return shown.concat(rest.filter((set) => set.id === tokenSet))
+		},
+
+		/**
+		 * Pick a set on the house style step.
+		 *
+		 * @param {string} id The set.
+		 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-house-style-step-chooses-a-token-set-and-its-licence-confirmation-req-tqfs-007
+		 */
+		pickSet(id) {
+			const choices = this.state.choices
+			choices.tokenSet = id
+			choices.confirmRestricted = false
+			if (this.state.showAll) {
+				nextTick(() => this.revealLicence())
+			}
+		},
+
+		/**
+		 * One set's card: its name, its licence line and two colour swatches.
+		 *
+		 * @param {object} set The set.
+		 * @return {object} The vnode.
+		 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-house-style-step-chooses-a-token-set-and-its-licence-confirmation-req-tqfs-007
+		 */
+		setCard(set) {
+			const theming = set.theming || {}
+			const colours = [
+				theming.primary_color || 'var(--color-primary-element)',
+				theming.background_color || 'var(--color-main-background)',
+			]
+			return radioCard({
+				name: 'tq-setup-set',
+				value: set.id,
+				checked: set.id === this.state.choices.tokenSet,
+				onPick: (id) => this.pickSet(id),
+				children: [
+					h(
+						'strong',
+						set.id === NEXTCLOUD_DEFAULT
+							? t(APP_ID, 'Nextcloud default')
+							: set.name,
 					),
-				)
-			const cards = shown.map((set) =>
-				radioCard({
-					name: 'tq-setup-set',
-					value: set.id,
-					checked: set.id === choices.tokenSet,
-					onPick: pick,
-					children: [
-						h(
-							'strong',
-							set.id === NEXTCLOUD_DEFAULT
-								? t(APP_ID, 'Nextcloud default')
-								: set.name,
+					h('span', { class: 'tq-setup__hint' }, this.licenceLine(set)),
+					h(
+						'span',
+						{ class: 'tq-setup__swatches', 'aria-hidden': 'true' },
+						colours.map((colour) =>
+							h('span', {
+								class: 'tq-setup__swatch',
+								style: { background: colour },
+							}),
 						),
+					),
+				],
+			})
+		},
+
+		/**
+		 * The upload card after the set cards: an action, not a choice.
+		 *
+		 * @return {object} The vnode.
+		 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-house-style-step-chooses-a-token-set-and-its-licence-confirmation-req-tqfs-007
+		 */
+		uploadCard() {
+			return h(
+				'label',
+				{
+					key: 'tq-setup-upload',
+					class: 'tq-setup__card tq-setup__card--upload',
+				},
+				[
+					h('input', {
+						type: 'file',
+						class: 'tq-setup__upload-input',
+						accept: '.json,application/json',
+						onChange: (event) =>
+							this.upload(event.target.files && event.target.files[0]),
+					}),
+					// An action, not a choice: an upload icon where the set cards have their radio, no swatches.
+					h('span', { class: 'tq-setup__card-mark' }, [
+						svgIcon(mdiTrayArrowUp),
+					]),
+					h('span', { class: 'tq-setup__card-body' }, [
+						h('strong', t(APP_ID, 'Upload your own set')),
 						h(
 							'span',
 							{ class: 'tq-setup__hint' },
-							this.licenceLine(set),
+							t(APP_ID, 'A token file from your designer.'),
 						),
-						swatches([
-							(set.theming || {}).primary_color
-								|| 'var(--color-primary-element)',
-							(set.theming || {}).background_color
-								|| 'var(--color-main-background)',
-						]),
-					],
-				}),
+					]),
+				],
 			)
-			cards.push(
-				h(
-					'label',
-					{
-						key: 'tq-setup-upload',
-						class: 'tq-setup__card tq-setup__card--upload',
-					},
-					[
-						h('input', {
-							type: 'file',
-							class: 'tq-setup__upload-input',
-							accept: '.json,application/json',
-							onChange: (event) =>
-								this.upload(
-									event.target.files && event.target.files[0],
-								),
-						}),
-						// An action, not a choice: an upload icon where the set cards have their radio, no swatches.
-						h('span', { class: 'tq-setup__card-mark' }, [
-							svgIcon(mdiTrayArrowUp),
-						]),
-						h('span', { class: 'tq-setup__card-body' }, [
-							h('strong', t(APP_ID, 'Upload your own set')),
-							h(
-								'span',
-								{ class: 'tq-setup__hint' },
-								t(APP_ID, 'A token file from your designer.'),
-							),
-						]),
-					],
-				),
-			)
+		},
+
+		/**
+		 * The house style cards: the shown sets, then the upload card.
+		 *
+		 * @return {object} The vnode.
+		 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-house-style-step-chooses-a-token-set-and-its-licence-confirmation-req-tqfs-007
+		 */
+		setCards() {
+			const choices = this.state.choices
+			const shown = this.shownSets()
+			const cards = shown.map((set) => this.setCard(set))
+			cards.push(this.uploadCard())
 			// In the gallery a restricted set's statement goes right after its card, across the grid,
 			// instead of under all the cards out of sight; dense placement keeps the row filled.
 			const needed = this.state.showAll
