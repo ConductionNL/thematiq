@@ -2,12 +2,9 @@
 
 ### Requirement: The Tag Line Runs Along The Top Of The Navy Bar
 The set MUST declare the brand stripe as the tag line: a 4px navy #020434 line that ends in a 96px
-yellow #FFE600 block. Its layout defaults MUST turn on the stripe on the top edge of the bar, a
-264px navigation and the rail selected entry (board officeeu/Sidebar: a 4px blue rail on the blue
-tint #EFF8FF, the label in 600). The layout block MUST name the light workplace layout with the
-header style `dark` (boards officeeu/Header and Main: the workplace bar with the brand block, a
-light search field and the person's name and role, drawn on the navy bar), and no other workplace
-header style. An administrator's stored choice MUST win.
+yellow #FFE600 block. Its layout block MUST turn on the stripe on the top edge, a 264px navigation,
+the rail selected entry, the light workplace layout and the header style `dark`, and nothing else.
+An administrator's stored choice MUST win.
 
 #### Scenario: The layout block
 @e2e exclude Read from token-sets.json: tests/vitest/officeeuTokenSet.spec.js and LayoutOptionsServiceTest resolve the block

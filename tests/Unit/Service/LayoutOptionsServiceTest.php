@@ -405,7 +405,15 @@ class LayoutOptionsServiceTest extends TestCase {
 			actual: $this->service->resolved(tokenSet: 'officeeu')
 		);
 		$this->assertSame(
-			expected: ['workplace-layout', 'header-workplace', 'header-dark', 'brand-stripe', 'brand-stripe-top', 'navigation-width', 'navigation-active-rail'],
+			expected: [
+				'workplace-layout',
+				'header-workplace',
+				'header-dark',
+				'brand-stripe',
+				'brand-stripe-top',
+				'navigation-width',
+				'navigation-active-rail',
+			],
 			actual: $this->service->stylesheets(tokenSet: 'officeeu')
 		);
 		$this->assertSame(
