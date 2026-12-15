@@ -943,47 +943,50 @@ input[type='radio']:checked {
    Not inside a nextcloud-vue page drawn in the board look (`.cn-look-board`):
    the library sets its own heading sizes there (an admin card title is 19px),
    and an !important size here made it 30px. The typeface rule below still
-   reaches every heading. */
+   reaches every heading. The COLOUR is a default without !important (15 Dec
+   2026 design audit): a component that paints its own heading or paragraph
+   colour wins, such as the Viewer's title on its dark bar (2.0:1 when forced)
+   and Text's editor paragraphs. */
 h1:not(.cn-look-board *) {
 	font-size: var(--nldesign-component-heading-1-font-size) !important;
 	font-weight: var(--nldesign-component-heading-1-font-weight) !important;
 	line-height: var(--nldesign-component-heading-1-line-height) !important;
-	color: var(--nldesign-component-heading-1-color) !important;
+	color: var(--nldesign-component-heading-1-color);
 }
 
 h2:not(.cn-look-board *) {
 	font-size: var(--nldesign-component-heading-2-font-size) !important;
 	font-weight: var(--nldesign-component-heading-2-font-weight) !important;
 	line-height: var(--nldesign-component-heading-2-line-height) !important;
-	color: var(--nldesign-component-heading-2-color) !important;
+	color: var(--nldesign-component-heading-2-color);
 }
 
 h3:not(.cn-look-board *) {
 	font-size: var(--nldesign-component-heading-3-font-size) !important;
 	font-weight: var(--nldesign-component-heading-3-font-weight) !important;
 	line-height: var(--nldesign-component-heading-3-line-height) !important;
-	color: var(--nldesign-component-heading-3-color) !important;
+	color: var(--nldesign-component-heading-3-color);
 }
 
 h4:not(.cn-look-board *) {
 	font-size: var(--nldesign-component-heading-4-font-size) !important;
 	font-weight: var(--nldesign-component-heading-4-font-weight) !important;
 	line-height: var(--nldesign-component-heading-4-line-height) !important;
-	color: var(--nldesign-component-heading-4-color) !important;
+	color: var(--nldesign-component-heading-4-color);
 }
 
 h5:not(.cn-look-board *) {
 	font-size: var(--nldesign-component-heading-5-font-size) !important;
 	font-weight: var(--nldesign-component-heading-5-font-weight) !important;
 	line-height: var(--nldesign-component-heading-5-line-height) !important;
-	color: var(--nldesign-component-heading-5-color) !important;
+	color: var(--nldesign-component-heading-5-color);
 }
 
 h6:not(.cn-look-board *) {
 	font-size: var(--nldesign-component-heading-6-font-size) !important;
 	font-weight: var(--nldesign-component-heading-6-font-weight) !important;
 	line-height: var(--nldesign-component-heading-6-line-height) !important;
-	color: var(--nldesign-component-heading-6-color) !important;
+	color: var(--nldesign-component-heading-6-color);
 }
 
 /* Typeface for headings, as one rule rather than six: the six per-level tokens
@@ -1007,7 +1010,7 @@ h6 {
 p:not(.cn-look-board *) {
 	font-size: var(--nldesign-component-paragraph-font-size) !important;
 	line-height: var(--nldesign-component-paragraph-line-height) !important;
-	color: var(--nldesign-component-paragraph-color) !important;
+	color: var(--nldesign-component-paragraph-color);
 	font-family: var(--nldesign-component-paragraph-font-family) !important;
 	font-weight: var(--nldesign-component-paragraph-font-weight) !important;
 }
