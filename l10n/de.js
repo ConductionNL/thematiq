@@ -2459,6 +2459,7 @@ OC.L10N.register(
         "Group theme changed by sub-admin {actor}: {group} from {old} to {new}.": "Gruppenthema geändert von Subadministrator {actor}: {group} von {old} zu {new}.",
         "Group themes changed by {actor}.": "Gruppenthemen geändert von {actor}.",
         "Hairline, with the logo and a search button": "Haarlinie, mit dem Logo und einer Suchschaltfläche",
+        "Dark, with your name and role on the theme colour": "Dunkel, mit Ihrem Namen und Ihrer Rolle auf der Themenfarbe",
         "Dark version of the logo": "Dunkle Version des Logos",
         "Logo on a dark background": "Logo auf dunklem Hintergrund",
         "The logo from the token set ({file})": "Das Logo aus dem Token-Set ({file})",
