@@ -369,6 +369,16 @@ body#body-login .input-field__input:focus-visible {
 	box-shadow: inset 0 -2px 0 var(--officeeu-color-navy);
 }
 
+/* The navigation the board draws (officeeu/FilesList, Sidebar): Alle
+ * bestanden, Recent, Favorieten and the shared views. Nextcloud's Tags view
+ * (Markering) and folder tree (Mapboom) are not on the board, so the set
+ * leaves them out. Each entry carries its view id in
+ * data-cy-files-navigation-item; a view the set does not name stays. */
+#content.app-files [data-cy-files-navigation-item='tags'],
+#content.app-files [data-cy-files-navigation-item='folders'] {
+	display: none;
+}
+
 /* Quota card on the navigation's foot. */
 #content.app-files .app-navigation .app-navigation-entry__settings-quota,
 #content.app-files .app-navigation-entry--quota {
