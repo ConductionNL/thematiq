@@ -36,9 +36,24 @@ const READ_ONLY_RUN = process.env.CORE_APPS_READ_ONLY === '1'
 // the baseline needs occ to switch sets; without it (or read-only) every finding counts
 const MEASURE_BASELINE = BASELINE !== '' && !!process.env.CORE_APPS_OCC && !READ_ONLY_RUN
 const SETS = MEASURE_BASELINE ? [BASELINE, ...REQUESTED.filter((s) => s !== BASELINE)] : REQUESTED
-/** page id + check + target, minus Vue's per-build data-v hashes */
-const key = (page: string, f: Finding) => `${page}|${f.check}|${f.target.replace(/\[data-v-[0-9a-f]+=""\]/g, '')}`
-const baselineKeys = new Set<string>()
+/**
+ * page id + check + target, minus what changes per load or per build: Vue's data-v hashes, generated ids
+ * (#nc-vue-14, #trigger-menu-nwrik, base64 ids) and the numeric suffix of generated class names.
+ */
+const key = (page: string, f: Finding) =>
+	`${page}|${f.check}|${f.target
+		.replace(/\[data-v-[0-9a-f]+=""\]/g, '')
+		.replace(/#[\w=-]+/g, '#')
+		.replace(/(-|_)\w*\d{3,}\w*/g, '$1N')}`
+/** the baseline lives on disk: Playwright restarts its worker after a failed test and takes in-memory state with it */
+const baselineKeys = (page: string): Set<string> => {
+	try {
+		const list = JSON.parse(fs.readFileSync(path.join(OUT, BASELINE, `${page}.findings.json`), 'utf8')) as Finding[]
+		return new Set(list.map((f) => key(page, f)))
+	} catch {
+		return new Set()
+	}
+}
 const USER = process.env.CORE_APPS_USER ?? 'noor'
 const PASS = process.env.CORE_APPS_PASSWORD ?? 'Conduction-demo-2026!'
 const OCC = process.env.CORE_APPS_OCC
@@ -80,11 +95,10 @@ for (const set of SETS) {
 				]
 				fs.writeFileSync(path.join(OUT, set, `${p.id}.findings.json`), JSON.stringify(findings, null, 2))
 				if (MEASURE_BASELINE && set === BASELINE) {
-					for (const f of findings) baselineKeys.add(key(p.id, f))
 					console.log(`baseline ${p.id}: ${findings.length} finding(s) under ${set}, not asserted`)
 					return
 				}
-				const added = MEASURE_BASELINE ? findings.filter((f) => !baselineKeys.has(key(p.id, f))) : findings
+				const added = MEASURE_BASELINE ? findings.filter((f) => !baselineKeys(p.id).has(key(p.id, f))) : findings
 				fs.writeFileSync(path.join(OUT, set, `${p.id}.added.json`), JSON.stringify(added, null, 2))
 				const report = added.map((f) => `${f.check} ${f.target}: ${f.detail}`).join('\n')
 				expect(added, `${p.id} under ${set} (${findings.length} total, ${findings.length - added.length} also under ${MEASURE_BASELINE ? BASELINE : 'no baseline'}):\n${report}`).toEqual([])
