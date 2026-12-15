@@ -56,33 +56,38 @@ describe('conduction-new notifications panel', () => {
 	})
 
 	it('draws the app icon as a 36 by 41 cobalt hex', () => {
-		const d = declsFor((s) => s.endsWith('.notification-icon'))
+		const d = declsFor(ends('.notification-subject > .image'))
 		expect(d.width).toBe('36px')
 		expect(d.height).toBe('41px')
 		expect(d['background-color']).toBe('var(--c-blue-cobalt)')
 	})
 
-	it('hides the message that repeats the subject and makes the row the link', () => {
-		expect(declsFor(ends('.notification-message')).display).toBe('none')
-		expect(declsFor(ends('.notification-subject a::after')).inset).toBe('0')
+	it('lays the real markup out as subject and message | time and dismiss', () => {
+		// NC 34: li.notification > div.notification-heading (first) > .notification-subject
+		expect(
+			declsFor((s) => s.endsWith('#notifications .notification')).display,
+		).toBe('grid')
+		expect(declsFor(ends('.notification-subject'))['grid-column']).toBe('1')
+		expect(declsFor(ends('.notification-heading'))['grid-column']).toBe('2')
+		expect(declsFor(ends('.notification-full-message'))['grid-column']).toBe('1')
+		expect(declsFor(ends('a.notification-subject::after')).inset).toBe('0')
 	})
 
-	it('shows the dismiss cross on hover or focus in place of the time', () => {
+	it('shows the dismiss cross on hover or focus beside the time', () => {
 		expect(
-			declsFor((s) => s.endsWith('.notification .action-close')).opacity,
+			declsFor((s) =>
+				s.endsWith('#notifications .notification-dismiss-button'),
+			).opacity,
 		).toBe('0')
 		expect(
-			declsFor(ends(':is(:hover, :focus-within) .action-close')).opacity,
+			declsFor(ends(':is(:hover, :focus-within) .notification-dismiss-button'))
+				.opacity,
 		).toBe('1')
-		expect(
-			declsFor(ends(':is(:hover, :focus-within) .notification-heading'))
-				.visibility,
-		).toBe('hidden')
 	})
 
-	it('sets the time in mono', () => {
-		expect(declsFor(ends('.notification-heading'))['font-family']).toContain(
-			'IBM Plex Mono',
+	it("sets the time in the app's own font", () => {
+		expect(declsFor(ends('.notification-heading'))['font-family']).toBe(
+			'inherit',
 		)
 	})
 
@@ -93,7 +98,7 @@ describe('conduction-new notifications panel', () => {
 			'none',
 		)
 		expect(
-			declsFor((s) => s.endsWith('.notification .action-close'), m).opacity,
+			declsFor((s) => s.endsWith('.notification-dismiss-button'), m).opacity,
 		).toBe('1')
 	})
 
