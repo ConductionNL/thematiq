@@ -6,7 +6,7 @@
 // GENERATED from token-sets.json by `composer compile:manifest`; do not edit.
 // Used only while its hash matches the JSON; see lib/Service/CompiledJsonFile.php.
 
-return ['hash'=>'a399235e635aeff8','data'=>[0=>['id'=>'nextcloud',
+return ['hash'=>'009a1faca657c2af','data'=>[0=>['id'=>'nextcloud',
 'name'=>'Nextcloud (Base)',
 'description'=>'Stock Nextcloud appearance — system fonts, rounded corners, Nextcloud blue (#00679e)',
 'design_system'=>'none',
@@ -1774,10 +1774,12 @@ return ['hash'=>'a399235e635aeff8','data'=>[0=>['id'=>'nextcloud',
 'logo'=>'img/logos/officeeu.svg',
 'logo_dark'=>'img/logos/officeeu-dark.svg',
 'favicon'=>'img/logos/officeeu-emblem.svg'],
-'layout'=>['brand_stripe'=>true,
+'layout'=>['workplace_layout'=>'light',
+'brand_stripe'=>true,
 'brand_stripe_edge'=>'top',
 'navigation_width'=>264,
-'navigation_active_style'=>'rail'],
+'navigation_active_style'=>'rail',
+'header_style'=>'dark'],
 'login'=>['title'=>['nl'=>'Inloggen op je werkplek',
 'en'=>'Sign in to your workplace'],
 'subtitle'=>['nl'=>'Log in met je Office EU-account. Je komt dan direct op je startpagina, met je bestanden, mail en agenda.',
