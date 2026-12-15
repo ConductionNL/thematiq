@@ -12,10 +12,16 @@ import path from 'node:path'
 import postcss from 'postcss'
 import { describe, expect, it } from 'vitest'
 
-const css = fs.readFileSync(
-	path.resolve(__dirname, '../../css/token-overrides/conduction-new.css'),
-	'utf8',
-)
+// conduction-new's own overrides plus the shared full-bleed shell it opts
+// into ("shell": "full-bleed" in token-sets.json), which loads before them.
+const read = (file) =>
+	fs.readFileSync(path.resolve(__dirname, '../../' + file), 'utf8')
+const css =
+	read('css/shell-full-bleed.css')
+	+ '\n'
+	+ read('css/token-overrides/conduction-new.css')
+const tokenSets = JSON.parse(read('token-sets.json'))
+const sets = Array.isArray(tokenSets) ? tokenSets : Object.values(tokenSets)
 const root = postcss.parse(css)
 
 const declsFor = (test) => {
@@ -32,6 +38,12 @@ const declsFor = (test) => {
 }
 
 describe('conduction-new shell, navigation button and dialogs', () => {
+	it('opts into the shared full-bleed shell, as officeeu does', () => {
+		const shell = (id) => sets.find((set) => set && set.id === id)?.shell
+		expect(shell('conduction-new')).toBe('full-bleed')
+		expect(shell('officeeu')).toBe('full-bleed')
+	})
+
 	it('is full bleed: no body container margin or radius', () => {
 		const d = declsFor((s) => s === 'body:not(#body-login)')
 		expect(d['--body-container-margin']).toBe('0px')
