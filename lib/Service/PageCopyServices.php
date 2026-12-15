@@ -32,12 +32,14 @@ final class PageCopyServices {
 	 *
 	 * @param LoginCopyService|null $loginCopy The words and the SSO button on the login page; null leaves Nextcloud's.
 	 * @param NotFoundCopyService|null $notFoundCopy The words and links on the not-found page; null leaves Nextcloud's.
+	 * @param FilesDetailsSlotService|null $filesDetails The set's components in the Files details sidebar; null draws none.
 	 *
 	 * @spec openspec/specs/css-architecture/spec.md
 	 */
 	public function __construct(
 		public readonly ?LoginCopyService $loginCopy = null,
 		public readonly ?NotFoundCopyService $notFoundCopy = null,
+		public readonly ?FilesDetailsSlotService $filesDetails = null,
 	) {
 	}//end __construct()
 }//end class

@@ -326,3 +326,42 @@ body#body-login .input-field__input:focus-visible {
 #viewer .modal-wrapper .modal-container {
 	border-radius: 16px;
 }
+
+/* THE FILES DETAILS SLOT (boards officeeu/FilesSharing and FilesDetails).
+ * The set's `files_details` components (the data residency note under
+ * Sharing, the product chip next to the file name) are drawn by the generic
+ * slot (css/files-details-slot.css); the boards put the note on the soft
+ * grey with the teal shield before it, in ink and text, the link in the deep
+ * blue without underline, and the chip on the blue tint in the deep blue. */
+.thematiq-files-slot-note {
+	position: relative;
+	padding-inline-start: 52px;
+	background: var(--officeeu-color-soft);
+	color: var(--officeeu-color-text);
+}
+
+.thematiq-files-slot-note::before {
+	content: '';
+	position: absolute;
+	inset-block-start: 14px;
+	inset-inline-start: 16px;
+	width: 24px;
+	height: 24px;
+	background-color: var(--officeeu-color-teal-text);
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12,1L3,5V11C3,16.55 6.84,21.74 12,23C17.16,21.74 21,16.55 21,11V5L12,1M10,17L6,13L7.41,11.59L10,14.17L16.59,7.58L18,9L10,17Z'/%3E%3C/svg%3E") center / contain no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12,1L3,5V11C3,16.55 6.84,21.74 12,23C17.16,21.74 21,16.55 21,11V5L12,1M10,17L6,13L7.41,11.59L10,14.17L16.59,7.58L18,9L10,17Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.thematiq-files-slot-note__title {
+	color: var(--officeeu-color-ink);
+}
+
+.thematiq-files-slot-note__link {
+	color: var(--officeeu-color-blue-deep);
+	text-decoration: none;
+}
+
+.thematiq-files-slot-chip--primary {
+	background: var(--officeeu-color-blue-tint);
+	color: var(--officeeu-color-blue-deep);
+}
