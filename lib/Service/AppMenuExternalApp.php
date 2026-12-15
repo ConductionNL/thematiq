@@ -184,6 +184,7 @@ final class AppMenuExternalApp {
 	 * @return array<string, mixed>|null The clean app, or null when it is not allowed.
 	 *
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) - one condition per field of the app.
+	 * @SuppressWarnings(PHPMD.StaticAccess) - AppMenuExternalAppFields is a stateless checker of single fields, static by design.
 	 *
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-external-apps-are-checked-on-the-server
 	 */
