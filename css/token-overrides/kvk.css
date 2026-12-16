@@ -2401,3 +2401,23 @@ body#body-login:not(#x):not(#y)
 body#body-login:not(#x):not(#y) footer.guest-box {
 	margin-bottom: 0 !important;
 }
+
+/* Dark mode: the sign-in button's magenta label (#b8589c) is 4.3:1 on the
+   dark ground, under the 4.5:1 AA needs. The label is lifted a fifth of the
+   way to the main text colour; the border keeps the board's magenta. */
+@media (prefers-color-scheme: dark) {
+	body#body-login:not(#x):not(#y):not(#z)
+		.login-form
+		:is(button[type='submit'], [data-login-form-submit]) {
+		--nldesign-component-button-primary-action-color: color-mix(
+			in srgb,
+			var(--kvk-basis-color-action-1-color-default) 80%,
+			var(--color-main-text)
+		) !important;
+		color: color-mix(
+			in srgb,
+			var(--kvk-basis-color-action-1-color-default) 80%,
+			var(--color-main-text)
+		) !important;
+	}
+}

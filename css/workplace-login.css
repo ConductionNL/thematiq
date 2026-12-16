@@ -303,7 +303,7 @@ body#body-login footer.guest-box {
 
 /* Nextcloud paints the html element with the same variable; a set that
  * paints its own body ground leaves that blue showing at the edges. */
-html:has(body#body-login:not(:has(.login-box))):not(#x):not(#y):not(#z) {
+html:has(body#body-login):not(:has(.login-box)):not(#x):not(#y):not(#z) {
 	background-color: var(--color-background-dark, var(--color-main-background)) !important;
 }
 
