@@ -28,6 +28,7 @@
 	var SVG_NS = 'http://www.w3.org/2000/svg'
 
 	var REPLAY_ID = 'thematiq-replay-walkthrough'
+	var MENU_ARIA = ['aria-haspopup', 'aria-expanded']
 
 	if (document.readyState === 'loading') {
 		document.addEventListener('DOMContentLoaded', thematiqHeaderUserMain)
@@ -35,6 +36,69 @@
 	} else {
 		thematiqHeaderUserMain()
 		thematiqReplayEntryMain()
+	}
+	if (document.readyState === 'loading') {
+		document.addEventListener('DOMContentLoaded', thematiqHeaderMenuAriaMain)
+	} else {
+		thematiqHeaderMenuAriaMain()
+	}
+
+	/**
+	 * Move a header menu's popup state from its wrapper to its button.
+	 * Nextcloud's header menus (the phone search among them) put
+	 * `aria-haspopup` and `aria-expanded` on a plain `div.header-menu`, a role
+	 * that allows neither (axe aria-allowed-attr). The button inside opens the
+	 * menu, so it carries the state instead.
+	 *
+	 * @param {Element} header The top bar.
+	 * @return {void}
+	 * @spec openspec/specs/workplace-layout/spec.md
+	 */
+	function moveMenuAria(header) {
+		header
+			.querySelectorAll(
+				'div.header-menu[aria-haspopup], div.header-menu[aria-expanded]',
+			)
+			.forEach(function (menu) {
+				if (menu.hasAttribute('role')) {
+					return
+				}
+				var trigger = menu.querySelector(':scope > .header-menu__trigger')
+				if (trigger === null) {
+					return
+				}
+				MENU_ARIA.forEach(function (name) {
+					if (menu.hasAttribute(name)) {
+						trigger.setAttribute(name, menu.getAttribute(name))
+						menu.removeAttribute(name)
+					}
+				})
+			})
+	}
+
+	/**
+	 * Keep header menus' popup state on their buttons. A menu that opens or
+	 * closes writes `aria-expanded` on its wrapper again, so the bar is watched.
+	 *
+	 * @return {void}
+	 * @spec openspec/specs/workplace-layout/spec.md
+	 */
+	function thematiqHeaderMenuAriaMain() {
+		var header = document.getElementById('header')
+		if (header === null) {
+			return
+		}
+		moveMenuAria(header)
+		if (typeof MutationObserver === 'function') {
+			new MutationObserver(function () {
+				moveMenuAria(header)
+			}).observe(header, {
+				childList: true,
+				subtree: true,
+				attributes: true,
+				attributeFilter: MENU_ARIA,
+			})
+		}
 	}
 
 	/**

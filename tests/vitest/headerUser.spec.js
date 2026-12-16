@@ -313,3 +313,53 @@ describe('the Replay walkthrough entry in the account menu', () => {
 		expect(document.getElementById('thematiq-replay-walkthrough')).toBeNull()
 	})
 })
+
+// @spec openspec/specs/workplace-layout/spec.md
+describe("a header menu's popup state (axe aria-allowed-attr)", () => {
+	const SEARCH =
+		'<header id="header"><search class="unified-search-input--mobile">'
+		+ '<div class="header-menu" aria-haspopup="dialog" aria-expanded="false">'
+		+ '<button type="button" class="header-menu__trigger" aria-label="Search"></button>'
+		+ '</div></search></header>'
+
+	afterEach(() => {
+		document.body.innerHTML = ''
+		delete global.OCP
+	})
+
+	it('moves aria-haspopup and aria-expanded from the div to its button', async () => {
+		document.body.innerHTML = SEARCH
+		await loadScript()
+		const menu = document.querySelector('.header-menu')
+		const trigger = menu.querySelector('.header-menu__trigger')
+		expect(menu.hasAttribute('aria-haspopup')).toBe(false)
+		expect(menu.hasAttribute('aria-expanded')).toBe(false)
+		expect(trigger.getAttribute('aria-haspopup')).toBe('dialog')
+		expect(trigger.getAttribute('aria-expanded')).toBe('false')
+	})
+
+	it('follows the menu when it opens and writes the state on the div again', async () => {
+		document.body.innerHTML = SEARCH
+		await loadScript()
+		const menu = document.querySelector('.header-menu')
+		menu.setAttribute('aria-expanded', 'true')
+		await new Promise((resolve) => setTimeout(resolve, 0))
+		expect(menu.hasAttribute('aria-expanded')).toBe(false)
+		expect(
+			menu
+				.querySelector('.header-menu__trigger')
+				.getAttribute('aria-expanded'),
+		).toBe('true')
+	})
+
+	it('leaves a menu with its own role alone', async () => {
+		document.body.innerHTML = SEARCH.replace(
+			'class="header-menu"',
+			'class="header-menu" role="combobox"',
+		)
+		await loadScript()
+		expect(
+			document.querySelector('.header-menu').getAttribute('aria-haspopup'),
+		).toBe('dialog')
+	})
+})
