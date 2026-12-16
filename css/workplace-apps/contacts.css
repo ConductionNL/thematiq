@@ -148,13 +148,33 @@
 	padding: 8px 8px 8px 48px;
 }
 
-:is(#content, #content-vue).app-contacts .search-contacts-field .input-field__input {
+:is(#content, #content-vue).app-contacts .search-contacts-field .input-field__main-wrapper {
 	height: 40px;
+}
+
+:is(#content, #content-vue).app-contacts .search-contacts-field .input-field__input {
+	height: 40px !important;
 	border: 1px solid var(--ct-field-edge);
 	border-radius: 6px;
 	padding-left: 38px;
 	font-weight: 400;
-	font-size: 14px;
+	font-size: 14px !important;
+}
+
+/* Navigation counters: the app paints them with the warning colour; the build map wants the quiet pill. */
+:is(#content, #content-vue).app-contacts #app-navigation-vue.app-navigation__content .counter-bubble__counter {
+	min-width: 22px;
+	height: 22px;
+	border-radius: 999px;
+	background: var(--ct-open);
+	color: var(--ct-ink);
+	font-weight: 700;
+	font-size: 12px;
+}
+
+:is(#content, #content-vue).app-contacts #app-navigation-vue.app-navigation__content .active .counter-bubble__counter {
+	background: var(--ct-accent);
+	color: var(--ct-on-accent);
 }
 
 /* A contact row: hex avatar with the favourite star, name, subtitle, actions. */
