@@ -4,7 +4,7 @@
 	:root:is(:not(:has(> body:is([data-theme-light], [data-theme-dark], [data-theme-light-highcontrast], [data-theme-dark-highcontrast])))) {
 		--color-background-plain: #121315;
 		--color-background-plain-text: var(--color-main-text);
-		--nl-color-blue-light: #182f33;
+		--nl-color-blue-light: #172d31;
 		--nl-color-blue-text: #a7eef7;
 		--nl-color-green-light: #192e1e;
 		--nl-color-green-text: #94e1a0;
@@ -12,11 +12,11 @@
 		--nl-color-grey-text: #b8bbc2;
 		--nl-color-orange-light: #412d03;
 		--nl-color-orange-text: #ffd485;
-		--nl-color-purple-light: #181431;
+		--nl-color-purple-light: #15122c;
 		--nl-color-purple-text: #8378c4;
 		--nl-color-red-light: #310d0a;
 		--nl-color-red-text: #ff5c5c;
-		--nl-color-teal-light: #182f33;
+		--nl-color-teal-light: #112123;
 		--nl-color-teal-text: #99dae2;
 		--nldesign-brand-stripe-color-1: #79e0ec;
 		--nldesign-brand-stripe-color-2: #24272d;
@@ -157,7 +157,7 @@ body[data-themes*=dark],
 :root:is(:has(> body[data-theme-dark]), :has(> body[data-themes*=dark])) {
 	--color-background-plain: #121315;
 	--color-background-plain-text: var(--color-main-text);
-	--nl-color-blue-light: #182f33;
+	--nl-color-blue-light: #172d31;
 	--nl-color-blue-text: #a7eef7;
 	--nl-color-green-light: #192e1e;
 	--nl-color-green-text: #94e1a0;
@@ -165,11 +165,11 @@ body[data-themes*=dark],
 	--nl-color-grey-text: #b8bbc2;
 	--nl-color-orange-light: #412d03;
 	--nl-color-orange-text: #ffd485;
-	--nl-color-purple-light: #181431;
+	--nl-color-purple-light: #15122c;
 	--nl-color-purple-text: #8378c4;
 	--nl-color-red-light: #310d0a;
 	--nl-color-red-text: #ff5c5c;
-	--nl-color-teal-light: #182f33;
+	--nl-color-teal-light: #112123;
 	--nl-color-teal-text: #99dae2;
 	--nldesign-brand-stripe-color-1: #79e0ec;
 	--nldesign-brand-stripe-color-2: #24272d;
