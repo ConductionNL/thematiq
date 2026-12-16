@@ -820,7 +820,7 @@ class LayoutOptionsServiceTest extends TestCase {
 	}//end testTheDarkBarNeedsTheLightLayout()
 
 	/**
-	 * Mail, Calendar and Deck get their own stylesheet on their own pages, only
+	 * Mail, Calendar, Deck and Tables get their own stylesheet on their own pages, only
 	 * with the light layout and whatever the header; any other app, Files
 	 * included, and a page without an app, gets none.
 	 *
@@ -830,7 +830,7 @@ class LayoutOptionsServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testMailCalendarAndDeckGetTheirOwnStylesheet(): void {
-		foreach (['mail', 'calendar', 'deck'] as $app) {
+		foreach (['mail', 'calendar', 'deck', 'tables'] as $app) {
 			$this->assertSame(
 				expected: ['workplace-apps/' . $app],
 				actual: $this->appSheets(tokenSet: 'zuiddrecht', appId: $app)
