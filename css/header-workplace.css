@@ -814,7 +814,11 @@ body:not(#body-login)
 }
 
 @media (max-width: 420px) {
-	body:not(#body-login) #header .thematiq-brand__text,
+	body:not(#body-login) #header .thematiq-brand__text {
+		position: absolute;
+		clip-path: inset(50%);
+	}
+
 	body:not(#body-login) #header .thematiq-brand__divider {
 		display: none;
 	}

@@ -467,8 +467,11 @@ body#body-login .input-field__input:hover:not(:focus) {
 body#body-login .input-field__input:focus,
 body#body-login .input-field__input:focus-visible {
 	border-color: var(--officeeu-color-blue) !important;
-	outline: 0 !important;
-	box-shadow: 0 0 0 1px var(--officeeu-color-blue) !important;
+	/* One ring drawn outside the unchanged 1px edge: no shadow, so it cannot
+	   stack on Nextcloud's own focus shadow (tests/vitest/textFieldFocusRing.spec.js). */
+	outline: 1px solid var(--officeeu-color-blue) !important;
+	outline-offset: 0 !important;
+	box-shadow: none !important;
 }
 
 /* Sidebar tabs: navy underline on the active tab. */

@@ -366,7 +366,13 @@ table,
 	);
 }
 
-th {
+/* Not in the Files list: its header cells are flex items with margins, so a
+   per-cell fill showed as separate blocks with gaps (render after
+   thematiq#3474/#3475, files.png); its thead takes the content surface in one
+   piece (systems/nldesign/element-overrides.css). Not in a board-look table
+   either, which draws its own header row. Same exclusions as theme.css;
+   :where keeps the element-level specificity. */
+th:where(:not(.files-list *):not(.cn-look-board *)) {
 	color: var(--nldesign-component-table-header-color, inherit);
 	background-color: var(--nldesign-component-table-header-background-color, transparent);
 	font-weight: var(--nldesign-component-table-header-font-weight, normal);
