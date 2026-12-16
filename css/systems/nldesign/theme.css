@@ -1225,6 +1225,14 @@ button:not(.action-button):not(.cn-look-board *),
 	text-overflow: clip;
 }
 
+/* An icon-only button (an NcActions toggle, an icon-only NcButton) keeps the clickable area instead of the text padding above, so it does not outgrow its pane (the Notes note header toggle was 64px wide and clipped). */
+.button-vue.button-vue:is(.button-vue--icon-only, .action-item__menutoggle):not(
+		:has(.button-vue__text:not(:empty))
+	) {
+	padding: 0;
+	min-width: var(--default-clickable-area, 44px);
+}
+
 .button-vue__text,
 .button-vue__wrapper {
 	overflow: visible !important;
