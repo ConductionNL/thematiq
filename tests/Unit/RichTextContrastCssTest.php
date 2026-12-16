@@ -72,6 +72,7 @@ class RichTextContrastCssTest extends TestCase {
 			foreach (explode(',', $block) as $selector) {
 				$selector = trim($selector);
 				$allowed = str_contains($selector, '.message-main__text')
+					|| str_contains($selector, '.message-main__info .date')
 					|| str_contains($selector, '.files-list__row-head ')
 					|| str_ends_with($selector, '> .app-navigation-entry--pinned')
 					|| str_starts_with($selector, '.app-settings ')
@@ -121,6 +122,23 @@ class RichTextContrastCssTest extends TestCase {
 			string: $css
 		);
 		$this->assertStringNotContainsString(needle: '--color-text-maxcontrast', haystack: $css);
+	}
+
+	/**
+	 * The message timestamp reads the bubble text colour, not the muted grey.
+	 *
+	 * @return void
+	 */
+	public function testMessageTimestampReadsTheBubbleTextColour(): void {
+		$css = $this->css();
+		$this->assertMatchesRegularExpression(
+			pattern: '/\.message-main__info \.date\s*\{\s*color: var\(--color-main-text\);\s*\}/',
+			string: $css
+		);
+		$this->assertMatchesRegularExpression(
+			pattern: '/\.message--sided\.outgoing \.message-main__info \.date\s*\{\s*color: var\(--color-primary-light-text/',
+			string: $css
+		);
 	}
 
 	/**

@@ -29,6 +29,20 @@
 }
 
 /*
+ * The message's timestamp (`.date` in the info row under the bubble text) is
+ * muted text on the same bubble ground: under kvk the muted grey (#757575)
+ * on the pale bubble fails 1.4.3. It reads the bubble text colour like the
+ * message does.
+ */
+.message-main__info .date {
+	color: var(--color-main-text);
+}
+
+.message--sided.outgoing .message-main__info .date {
+	color: var(--color-primary-light-text, var(--color-main-text));
+}
+
+/*
  * Files list header: the sort button sits in a fixed-height header row. A set
  * whose NcButton carries vertical padding makes the button taller than the
  * row (48px in a 44px row under conduction-new), so its top and bottom are
