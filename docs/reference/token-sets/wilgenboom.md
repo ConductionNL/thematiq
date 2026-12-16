@@ -2,7 +2,7 @@
 
 # Basisschool De Wilgenboom
 
-Token set `wilgenboom`: 118 declared by this set, 130 from the defaults layer.
+Token set `wilgenboom`: 121 declared by this set, 130 from the defaults layer.
 
 Contrast: primary text on primary 6.32:1, primary on background 5.84:1 (pass).
 
@@ -335,6 +335,9 @@ Contrast: primary text on primary 6.32:1, primary on background 5.84:1 (pass).
 | `--nldesign-website-logo-width` | `238px` | | this set | |
 | `--nldesign-website-notice-border-width` | `1px` | | this set | |
 | `--nldesign-website-page-title-size` | `2.75rem` | | this set | |
+| `--thematiq-login-logo-box-width` | `200px` | | this set | |
+| `--thematiq-login-logo-height` | `44px` | | this set | |
+| `--thematiq-login-logo-top` | `28px` | | this set | |
 | `--wilgenboom-color-accent` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23F5B82E%22%2F%3E%3C%2Fsvg%3E) `#F5B82E` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23cc9414%22%2F%3E%3C%2Fsvg%3E) `#cc9414` | this set | |
 | `--wilgenboom-color-accent-light` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23FDF3D7%22%2F%3E%3C%2Fsvg%3E) `#FDF3D7` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23453507%22%2F%3E%3C%2Fsvg%3E) `#453507` | this set | |
 | `--wilgenboom-color-accent-text` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%236B4A00%22%2F%3E%3C%2Fsvg%3E) `#6B4A00` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23ffde94%22%2F%3E%3C%2Fsvg%3E) `#ffde94` | this set | |

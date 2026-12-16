@@ -598,9 +598,13 @@ describe('proxyservices: the logo on the login card', () => {
 		expect(base.decls['background-image']).toMatch(
 			/--thematiq-login-logo-image,\s*var\(--nldesign-logo-url, none\)/,
 		)
-		expect(base.decls.width).toBe('var(--thematiq-login-logo-box-width, 40px) !important')
+		expect(base.decls.width).toBe(
+			'var(--thematiq-login-logo-box-width, 40px) !important',
+		)
 		expect(dark.selectors).toEqual(base.selectors)
-		expect(dark.decls['background-image']).toMatch(/--thematiq-login-logo-image-dark/)
+		expect(dark.decls['background-image']).toMatch(
+			/--thematiq-login-logo-image-dark/,
+		)
 	})
 
 	it('sizes the black wordmark on the light card and draws the white one on the dark card, 200 by 56', () => {
