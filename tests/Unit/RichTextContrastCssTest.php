@@ -56,8 +56,9 @@ class RichTextContrastCssTest extends TestCase {
 	}
 
 	/**
-	 * Every selector stays inside a chat message's text, or inside the Files
-	 * list header row (the sort button must fit the row).
+	 * Every selector stays inside a chat message's text, inside the Files
+	 * list header row (the sort button must fit the row), or on a pinned
+	 * navigation entry.
 	 *
 	 * @return void
 	 */
@@ -67,7 +68,7 @@ class RichTextContrastCssTest extends TestCase {
 			foreach (explode(',', $block) as $selector) {
 				$selector = trim($selector);
 				$this->assertTrue(
-					condition: str_contains($selector, '.message-main__text') || str_contains($selector, '.files-list__row-head '),
+					condition: str_contains($selector, '.message-main__text') || str_contains($selector, '.files-list__row-head ') || str_ends_with($selector, '> .app-navigation-entry--pinned'),
 					message: 'Selector outside the allowed scopes: ' . $selector
 				);
 			}
@@ -83,6 +84,20 @@ class RichTextContrastCssTest extends TestCase {
 		$css = $this->css();
 		$this->assertStringContainsString(needle: '.files-list__row-head .files-list__column-sort-button', haystack: $css);
 		$this->assertStringContainsString(needle: 'padding-block: 0', haystack: $css);
+	}
+
+	/**
+	 * A pinned navigation entry sticks to the bottom of the scrolling list on
+	 * the navigation's own surface, so an overflowing list never hides it.
+	 *
+	 * @return void
+	 */
+	public function testPinnedNavigationEntryStaysInView(): void {
+		$css = $this->css();
+		$this->assertStringContainsString(needle: '#app-navigation-vue .app-navigation__list > .app-navigation-entry--pinned', haystack: $css);
+		$this->assertStringContainsString(needle: 'position: sticky', haystack: $css);
+		$this->assertStringContainsString(needle: 'bottom: 0', haystack: $css);
+		$this->assertStringContainsString(needle: 'var(--color-main-background-blur', haystack: $css);
 	}
 
 	/**

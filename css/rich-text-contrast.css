@@ -38,3 +38,19 @@
 	padding-block: 0;
 	max-height: 100%;
 }
+
+/*
+ * NcAppNavigation pinned entries (Calendar's Trash bin, Files' settings): the
+ * list pushes them to its end with margin-top: auto. A set with a taller line
+ * height, or an app that adds a date picker above the list, makes the list
+ * overflow, and the pinned entry then scrolls below the visible area (9px
+ * clipped under conduction-new in Calendar). Pinned means always in view: it
+ * sticks to the bottom of the scrolling list, on the navigation's own surface.
+ */
+#app-navigation-vue .app-navigation__list > .app-navigation-entry--pinned,
+#app-navigation-vue .app-navigation-list > .app-navigation-entry--pinned {
+	position: sticky;
+	bottom: 0;
+	z-index: 1;
+	background-color: var(--color-main-background-blur, var(--color-main-background));
+}
