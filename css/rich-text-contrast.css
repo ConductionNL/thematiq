@@ -54,3 +54,19 @@
 	z-index: 1;
 	background-color: var(--color-main-background-blur, var(--color-main-background));
 }
+
+/*
+ * Muted text on the dark fill. Two shared pills paint muted text
+ * (`--color-text-maxcontrast`, or inherited from a muted parent) on
+ * `--color-background-dark`: Talk's day separator (`.messages-date__text`)
+ * and NcUserBubble's name (Files sidebar sharing, mentions). Nextcloud's own
+ * maxcontrast is tuned to pass on that fill; a set's muted token often passes
+ * only on white (kvk: #757575 on #efefef, about 4.1:1, a WCAG 1.4.3 failure).
+ * The pill is a small label on its own fill, so its text takes the main text
+ * colour, which every set guarantees on its background colours. The primary
+ * user bubble keeps its own primary-element text colour.
+ */
+.messages-date .messages-date__text,
+.user-bubble__content:not(.user-bubble__content--primary) .user-bubble__name {
+	color: var(--color-main-text);
+}

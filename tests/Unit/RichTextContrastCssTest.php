@@ -57,8 +57,8 @@ class RichTextContrastCssTest extends TestCase {
 
 	/**
 	 * Every selector stays inside a chat message's text, inside the Files
-	 * list header row (the sort button must fit the row), or on a pinned
-	 * navigation entry.
+	 * list header row (the sort button must fit the row), on a pinned
+	 * navigation entry, or on one of the two muted pills on the dark fill.
 	 *
 	 * @return void
 	 */
@@ -68,7 +68,7 @@ class RichTextContrastCssTest extends TestCase {
 			foreach (explode(',', $block) as $selector) {
 				$selector = trim($selector);
 				$this->assertTrue(
-					condition: str_contains($selector, '.message-main__text') || str_contains($selector, '.files-list__row-head ') || str_ends_with($selector, '> .app-navigation-entry--pinned'),
+					condition: str_contains($selector, '.message-main__text') || str_contains($selector, '.files-list__row-head ') || str_ends_with($selector, '> .app-navigation-entry--pinned') || $selector === '.messages-date .messages-date__text' || $selector === '.user-bubble__content:not(.user-bubble__content--primary) .user-bubble__name',
 					message: 'Selector outside the allowed scopes: ' . $selector
 				);
 			}
@@ -98,6 +98,21 @@ class RichTextContrastCssTest extends TestCase {
 		$this->assertStringContainsString(needle: 'position: sticky', haystack: $css);
 		$this->assertStringContainsString(needle: 'bottom: 0', haystack: $css);
 		$this->assertStringContainsString(needle: 'var(--color-main-background-blur', haystack: $css);
+	}
+
+	/**
+	 * Talk's day separator and a non-primary user bubble's name read the main
+	 * text colour on their dark fill, and the primary bubble is left alone.
+	 *
+	 * @return void
+	 */
+	public function testMutedPillsOnTheDarkFillReadTheMainTextColour(): void {
+		$css = $this->css();
+		$this->assertMatchesRegularExpression(
+			pattern: '/\.messages-date \.messages-date__text,\s*\.user-bubble__content:not\(\.user-bubble__content--primary\) \.user-bubble__name\s*\{\s*color: var\(--color-main-text\);\s*\}/',
+			string: $css
+		);
+		$this->assertStringNotContainsString(needle: '--color-text-maxcontrast', haystack: $css);
 	}
 
 	/**
