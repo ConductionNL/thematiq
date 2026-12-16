@@ -24,8 +24,11 @@ export default defineConfig({
 		viewport: { width: 1440, height: 900 },
 		ignoreHTTPSErrors: false,
 		// CORE_APPS_CHROMIUM points at an installed Chromium when the bundled one is missing (sandboxes)
-		launchOptions: process.env.CORE_APPS_CHROMIUM ? { executablePath: process.env.CORE_APPS_CHROMIUM } : {},
+		launchOptions: process.env.CORE_APPS_CHROMIUM
+			? { executablePath: process.env.CORE_APPS_CHROMIUM }
+			: {},
 		// headless Chromium names itself HeadlessChrome and Talk then shows its unsupported-browser toast over the chrome
-		userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36',
+		userAgent:
+			'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36',
 	},
 })
