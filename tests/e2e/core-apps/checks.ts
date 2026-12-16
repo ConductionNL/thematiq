@@ -49,7 +49,8 @@ export async function axeFindings(page: Page): Promise<Finding[]> {
 /**
  * Every visible button, link and tab in the chrome and the app has an
  * accessible name, is not clipped by an ancestor that hides overflow, and is
- * not covered at its centre by something that is neither it nor its child.
+ * not covered at its centre by something that is neither it nor its child
+ * (a control scrolled under a sticky header is brought into view first).
  */
 export async function controlFindings(page: Page): Promise<Finding[]> {
 	return page.evaluate(() => {
@@ -114,12 +115,36 @@ export async function controlFindings(page: Page): Promise<Finding[]> {
 					out.push({ check: 'clipped', target: path(el), detail: `box ${Math.round(r.width)}x${Math.round(r.height)} outside ${path(c)} (${Math.round(cr.width)}x${Math.round(cr.height)})` })
 				}
 			}
-			const x = Math.min(Math.max(r.left + r.width / 2, 0), innerWidth - 1)
-			const y = Math.min(Math.max(r.top + r.height / 2, 0), innerHeight - 1)
-			const top = document.elementFromPoint(x, y)
 			// an open modal, popover, menu or toast is meant to cover the page behind it
-			const overlay = top?.closest('.modal-mask, .modal-wrapper, [role="dialog"], .v-popper__popper, .v-popper__wrapper, .toastify, .app-menu__popover')
-			if (top && !overlay && top !== el && !el.contains(top) && !top.contains(el)) {
+			const OVERLAY = '.modal-mask, .modal-wrapper, [role="dialog"], .v-popper__popper, .v-popper__wrapper, .toastify, .app-menu__popover'
+			const coveredBy = (): Element | null => {
+				const b = el.getBoundingClientRect()
+				const x = Math.min(Math.max(b.left + b.width / 2, 0), innerWidth - 1)
+				const y = Math.min(Math.max(b.top + b.height / 2, 0), innerHeight - 1)
+				const top = document.elementFromPoint(x, y)
+				if (!top || top.closest(OVERLAY) || top === el || el.contains(top) || top.contains(el)) return null
+				return top
+			}
+			const sticky = (n: Element | null): boolean => {
+				for (; n && n !== document.body; n = n.parentElement) {
+					const pos = getComputedStyle(n).position
+					if (pos === 'sticky' || pos === 'fixed') return true
+				}
+				return false
+			}
+			let top = coveredBy()
+			// A row scrolled under a sticky table head or toolbar is out of view, not covered:
+			// bring it into view in its own scroller and look again, then put the scroll back.
+			if (top && sticky(top)) {
+				const scrollers: [Element, number, number][] = []
+				for (let p = el.parentElement; p; p = p.parentElement) scrollers.push([p, p.scrollTop, p.scrollLeft])
+				const [wx, wy] = [scrollX, scrollY]
+				el.scrollIntoView({ block: 'center', inline: 'nearest' })
+				top = coveredBy()
+				for (const [p, st, sl] of scrollers) { p.scrollTop = st; p.scrollLeft = sl }
+				scrollTo(wx, wy)
+			}
+			if (top) {
 				out.push({ check: 'covered', target: path(el), detail: `covered by ${path(top)}` })
 			}
 		}
