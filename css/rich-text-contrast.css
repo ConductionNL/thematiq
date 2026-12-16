@@ -64,9 +64,11 @@
  * only on white (kvk: #757575 on #efefef, about 4.1:1, a WCAG 1.4.3 failure).
  * The pill is a small label on its own fill, so its text takes the main text
  * colour, which every set guarantees on its background colours. The primary
- * user bubble keeps its own primary-element text colour.
+ * user bubble keeps its own primary-element text colour. Talk's scoped rule
+ * (`.messages-date__text[data-v-…]`) loads after ours with the same
+ * specificity, so the separator is reached through the list it sits in.
  */
-.messages-date .messages-date__text,
+.scroller__content .messages-date .messages-date__text,
 .user-bubble__content:not(.user-bubble__content--primary) .user-bubble__name {
 	color: var(--color-main-text);
 }

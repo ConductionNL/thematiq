@@ -68,7 +68,7 @@ class RichTextContrastCssTest extends TestCase {
 			foreach (explode(',', $block) as $selector) {
 				$selector = trim($selector);
 				$this->assertTrue(
-					condition: str_contains($selector, '.message-main__text') || str_contains($selector, '.files-list__row-head ') || str_ends_with($selector, '> .app-navigation-entry--pinned') || $selector === '.messages-date .messages-date__text' || $selector === '.user-bubble__content:not(.user-bubble__content--primary) .user-bubble__name',
+					condition: str_contains($selector, '.message-main__text') || str_contains($selector, '.files-list__row-head ') || str_ends_with($selector, '> .app-navigation-entry--pinned') || $selector === '.scroller__content .messages-date .messages-date__text' || $selector === '.user-bubble__content:not(.user-bubble__content--primary) .user-bubble__name',
 					message: 'Selector outside the allowed scopes: ' . $selector
 				);
 			}
