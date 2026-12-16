@@ -89,6 +89,17 @@ A theme sets the stripe with seven tokens:
 
 A theme without these tokens gets three equal bands in its primary colours, 4px high.
 
+**Motion on the login page.** The stripe on the login card grows in from the left once, when the page loads, in 500 ms. Only `transform` moves, and the form never waits for it. A theme tunes it with these tokens:
+
+| Token | What it does |
+|---|---|
+| `--brand-motion` | `off` draws the finished stripe at once |
+| `--brand-motion-duration`, `--brand-motion-easing`, `--brand-motion-delay` | Timing, such as `500ms`, `cubic-bezier(0.2, 0.7, 0.2, 1)` and `0ms` |
+| `--brand-motion-origin-x`, `--brand-motion-origin-y` | Where it grows from, such as `0%` (left) and `50%` |
+| `--brand-motion-kind` | `stripe` is the default. Another kind, such as `grid`, takes the motion over and the stripe stays still |
+
+The motion is off for visitors who ask for reduced motion and in forced-colours mode, and the stripe is then finished from the first frame. `tests/vitest/brandMotionProperties.spec.js` holds every brand motion keyframe to `transform`, `opacity`, `fill-opacity` and `stroke-dashoffset`.
+
 **How it works:** while the stripe is on, Thematiq loads `css/brand-stripe.css`. The stripe sits inside the bar, so no app moves. It takes no clicks, so the controls in the bar keep working. On the login page the stripe runs along the top edge of the login card.
 
 ```bash
