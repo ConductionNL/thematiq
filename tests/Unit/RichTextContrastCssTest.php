@@ -66,9 +66,13 @@ class RichTextContrastCssTest extends TestCase {
 		preg_match_all('/([^{}]+)\{/', $this->css(), $blocks);
 		foreach ($blocks[1] as $block) {
 			foreach (explode(',', $block) as $selector) {
-				$selector = trim($selector);
+				$selector = trim((string)preg_replace('/\s+/', ' ', $selector));
 				$this->assertTrue(
-					condition: str_contains($selector, '.message-main__text') || str_contains($selector, '.files-list__row-head ') || str_ends_with($selector, '> .app-navigation-entry--pinned'),
+					condition: str_contains($selector, '.message-main__text')
+						|| str_contains($selector, '.files-list__row-head ')
+						|| str_ends_with($selector, '> .app-navigation-entry--pinned')
+						|| str_ends_with($selector, ' .app-settings:not(.app-settings--legacy)')
+						|| $selector === '@media (prefers-color-scheme: dark)',
 					message: 'Selector outside the allowed scopes: ' . $selector
 				);
 			}
@@ -98,6 +102,21 @@ class RichTextContrastCssTest extends TestCase {
 		$this->assertStringContainsString(needle: 'position: sticky', haystack: $css);
 		$this->assertStringContainsString(needle: 'bottom: 0', haystack: $css);
 		$this->assertStringContainsString(needle: 'var(--color-main-background-blur', haystack: $css);
+	}
+
+	/**
+	 * A settings dialog keeps one ground in dark mode: the navigation tint
+	 * follows the content's background, in both dark-mode selectors.
+	 *
+	 * @return void
+	 */
+	public function testSettingsDialogKeepsOneGroundInDarkMode(): void {
+		$css = (string)preg_replace('#\s+#', ' ', $this->css());
+		$this->assertStringContainsString(needle: "body[data-themes*='dark'] .app-settings:not(.app-settings--legacy) {", haystack: $css);
+		$media = "body:not([data-theme-light]):not([data-themes*='light']) .app-settings:not(.app-settings--legacy) {";
+		$this->assertStringContainsString(needle: $media, haystack: $css);
+		$this->assertSame(expected: 2, actual: substr_count($css, '--nav-tint: var(--color-main-background);'));
+		$this->assertSame(expected: 2, actual: substr_count($css, '--nav-tint-strong: var(--color-background-hover);'));
 	}
 
 	/**

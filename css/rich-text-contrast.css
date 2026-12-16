@@ -57,3 +57,24 @@
 		var(--color-main-background)
 	);
 }
+
+/* A settings dialog keeps one ground in dark mode (Talk's conversation
+   settings, every NcAppSettingsDialog). The dialog paints its whole frame
+   with --nav-tint, a tint of --color-primary-element-light, and its content
+   pane with --color-main-background. On a set with a dark primary that gives
+   a navy navigation column and footer strip beside a black content pane. In
+   dark mode the column takes the content's ground; the active entry keeps a
+   visible fill from --color-background-hover. Weight (0,3,1) and up, so it
+   beats the component's own (0,3,0) declaration. Light mode keeps the tint. */
+body[data-themes*='dark'] .app-settings:not(.app-settings--legacy) {
+	--nav-tint: var(--color-main-background);
+	--nav-tint-strong: var(--color-background-hover);
+}
+
+@media (prefers-color-scheme: dark) {
+	body:not([data-theme-light]):not([data-themes*='light'])
+		.app-settings:not(.app-settings--legacy) {
+		--nav-tint: var(--color-main-background);
+		--nav-tint-strong: var(--color-background-hover);
+	}
+}
