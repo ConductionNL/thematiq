@@ -982,3 +982,34 @@ describe("workplace layout: every app's standard structures", () => {
 		expect(section.toString()).not.toMatch(/\.app-(mail|deck|calendar|files)\b/)
 	})
 })
+
+describe('workplace layout: sidebar tabs with an icon grow with their content', () => {
+	const rules = rulesOf('css/workplace-layout.css')
+	const isGrow = (r) =>
+		r.selectors.some((s) =>
+			s.includes(".app-sidebar-tabs__tab:has(> [class*='sidebarTabsButton__icon'])"),
+		)
+	const isSelected = (r) =>
+		r.selectors.some((s) => s.includes(".app-sidebar-tabs__tab[aria-selected='true']"))
+
+	it('lets an icon-over-label tab take the height its content needs', () => {
+		const grow = rules.find(isGrow)
+		expect(grow).toBeDefined()
+		expect(grow.decls.height).toBe('auto !important')
+		expect(grow.decls['min-height']).toBe('36px !important')
+	})
+
+	it('keeps the 4px active bar below the label', () => {
+		const padding = rules.find(isGrow).decls.padding.replace(' !important', '').split(' ')
+		const bottom = parseFloat(padding[2] ?? padding[0])
+		// the library draws the bar 4px high at the tab's bottom edge
+		expect(bottom).toBeGreaterThanOrEqual(8)
+	})
+
+	it('comes after the fixed 37px of the selected tab, so it wins there too', () => {
+		const selected = rules.findIndex(isSelected)
+		expect(selected).toBeGreaterThan(-1)
+		expect(rules.findIndex(isGrow)).toBeGreaterThan(selected)
+		expect(rules[selected].decls.height).toBe('37px !important')
+	})
+})

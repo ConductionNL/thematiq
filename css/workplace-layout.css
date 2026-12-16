@@ -629,6 +629,19 @@ body:not(#body-login) {
 			background-color: var(--color-main-background) !important;
 		}
 
+		/* A tab that draws an icon over its label (NcAppSidebarTabsButton:
+		 * Talk's Participants and Shared items) grows with both under the
+		 * set's font and line height. The fixed heights above fit a caption
+		 * only: they cut the label off and put the library's active bar,
+		 * drawn at the tab's bottom edge, through it. The bottom padding
+		 * keeps that bar below the label. Placed after the selected rule so
+		 * it wins there too. */
+		& .app-sidebar-tabs__tab:has(> [class*='sidebarTabsButton__icon']) {
+			height: auto !important;
+			min-height: 36px !important;
+			padding: 4px 12px 10px !important;
+		}
+
 		& .app-sidebar-tabs__tab .checkbox-content {
 			flex-direction: row !important;
 			height: 36px;
