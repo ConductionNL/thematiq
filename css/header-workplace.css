@@ -5,14 +5,18 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * Loaded only while the header style resolves to `workplace` (chosen by an
- * administrator or named in the active set's `layout`). It places the
- * DqHeader bar on one row: brand block, app grid, the search with the create
- * button right of it, bell, contacts, divider and the person; heights and
- * colours come from css/workplace-layout.css. js/header-user.js marks the bar
- * `data-thematiq-user-chip` once it adds the name and role; only then is the
- * avatar hidden and the menu button stretched over the label.
+ * Loaded while the header style resolves to `workplace`: the DqHeader bar on one
+ * row. Heights and colours: css/workplace-layout.css. js/header-user.js marks the bar
+ * `data-thematiq-user-chip` once it adds the name and role.
  */
+
+/* One width for the brand block and the navigation column: divider and column edge align. */
+body:not(#body-login) {
+	--thematiq-app-navigation-width: var(
+		--thematiq-navigation-width,
+		var(--nldesign-nc-navigation-width, 251px)
+	);
+}
 
 body:not(#body-login) #header {
 	flex-wrap: nowrap;
@@ -510,7 +514,7 @@ body:not(#body-login) #header a.thematiq-brand {
 	align-items: center;
 	gap: 10px;
 	box-sizing: border-box;
-	width: 237px;
+	width: calc(var(--thematiq-app-navigation-width) - 14px);
 	min-width: 0;
 	min-height: 48px;
 	padding: 0 6px;

@@ -231,10 +231,8 @@ body:not(#body-login) {
 	) !important;
 }
 
-/* The sidebar, one width and one inner padding for every app (REVIEW-THEMATIQ 10, same shell on
- * every page): 400px with a hairline at its start, the header text 16px in from the edge with room
- * for its actions at the end, the subtitle 13px muted, a tab's content 16px in. The ids outrank the
- * board look's index sidebar in nextcloud-vue, so a Conduction index page gets the same panel.
+/* The sidebar, one width and inner padding for every app (REVIEW-THEMATIQ 10): 400px with a
+ * hairline at its start. The ids outrank the board look's index sidebar in nextcloud-vue.
  * @spec openspec/specs/workplace-layout/spec.md#requirement-every-app-s-sidebar-has-one-width */
 :where(body:not(#body-login)) :is(#content, #content-vue) #app-sidebar-vue {
 	--app-sidebar-width: var(--thematiq-sidebar-width, 400px);
@@ -400,14 +398,9 @@ body:not(#body-login) {
 /*
  * EVERY APP'S STANDARD STRUCTURES (openspec/changes/archive/2026-11-29-same-shell-every-page).
  *
- * No thematiq page differs from another: what the boards draw on Nextcloud's
- * standard structures (MlNav, ClNav, TbNav, MlThreadList, TbCard, MlInbox)
- * holds in every app, Conduction's own included. Every rule starts at the
- * content element and names only structural ids and @nextcloud/vue classes,
- * never an app; the legacy `#app-navigation` is left alone. What one app alone
- * has stays in its sheet under css/workplace-apps/. No colour is written. The
- * selected navigation entry follows the administrator's entry style
- * (navigation-active-soft.css).
+ * What the boards draw on Nextcloud's standard structures holds in every app. Every rule
+ * starts at the content element and names only structural ids and @nextcloud/vue classes,
+ * never an app; what one app alone has stays in css/workplace-apps/. No colour is written.
  */
 
 /* js/workplace-apps.js acts only while this sheet is on the page. */
@@ -689,6 +682,15 @@ body:not(#body-login) {
 	syntax: '<integer>';
 	inherits: true;
 	initial-value: 0;
+}
+
+/* The column shares the brand block's width token; the rail below overrides it. */
+:where(body:not(#body-login)) :is(#content, #content-vue) .app-navigation {
+	--navigation-width: var(--thematiq-app-navigation-width);
+
+	flex: 0 0 var(--thematiq-app-navigation-width) !important;
+	width: var(--thematiq-app-navigation-width) !important;
+	min-width: var(--thematiq-app-navigation-width) !important;
 }
 
 /* The declared fold: the query reads the body, which inherits the app's
