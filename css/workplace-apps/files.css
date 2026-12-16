@@ -320,8 +320,10 @@
 :is(#content, #content-vue).app-files .app-sidebar-tabs__tab {
 	min-height: 44px;
 	margin: 0 16px 0 0;
+	border: 0;
 	border-radius: 0;
 	background: transparent;
+	box-shadow: none;
 }
 
 :is(#content, #content-vue).app-files .app-sidebar-tabs__tab .checkbox-content {
@@ -354,18 +356,18 @@
 	border-bottom: 0;
 }
 
-:is(#content, #content-vue).app-files .sharingTab__content .section-header h4 {
+:is(#content, #content-vue).app-files #tab-sharing .section-header h4 {
 	margin: 0;
-	font-size: 15px;
+	/* The design system's heading size is important, so this must be too. */
+	font-size: 15px !important;
 	font-weight: 700;
 	color: var(--tq-files-ink);
 }
 
-:is(#content, #content-vue).app-files .sharing-search .vs__search {
-	height: 40px;
+:is(#content, #content-vue).app-files #tab-sharing .vs__dropdown-toggle {
+	min-height: 40px;
 	border: 1px solid var(--tq-files-edge-strong);
 	border-radius: 6px;
-	padding-left: 38px;
 }
 
 :is(#content, #content-vue).app-files li.sharing-entry {
