@@ -12,7 +12,8 @@
  * css/tokens/dark/frankendesk.css. These tests read those real files in that
  * order and resolve every value through the cascade:
  *
- *   - the set keeps every token of its parent (`extends` in token-sets.json)
+ *   - the set declares only deltas on its parent (`extends` in token-sets.json)
+ *     and the page resolves every parent token through the chain,
  *     and agrees with the colours the bundle's own bridge derives from the
  *     Cunningham ramp, with one documented departure (the font stack);
  *   - its logo reaches the header: the file exists, the token file points at
@@ -43,14 +44,6 @@ const PARENT = MANIFEST.find((e) => e.id === ENTRY.extends)
 const BUNDLE = JSON.parse(read('design-systems.json')).find(
 	(d) => d.id === ENTRY.design_system,
 )
-
-/**
- * The parent tokens the set keeps: everything that is not palette, type or
- * geometry. v2 "tricolore" replaces the lasuite palette, font and corners on
- * purpose (see the spec); the rest of the parent's vocabulary must still be
- * carried, because `extends` does not load lasuite.css.
- */
-const REPLACED = /^--nldesign-(color-|font-family|border-radius)/
 
 /** The v2 record (design-system screens-src/frankendesk/tokens/frankendesk-v2.css). */
 const TRICOLORE = {
@@ -261,8 +254,11 @@ function contrast(fg, bg) {
 }
 
 const SET_CSS = read(`css/tokens/${SET_ID}.css`)
-const SET = rootTokens(SET_CSS)
 const PARENT_TOKENS = rootTokens(read(`css/tokens/${PARENT.id}.css`))
+/** What the set's own file declares: its deltas on the parent. */
+const OWN = rootTokens(SET_CSS)
+/** What the page resolves: the parent's tokens, the set's own on top (TokenSetLayers). */
+const SET = { ...PARENT_TOKENS, ...OWN }
 
 /** The bundle's own :root layers, in the declared load order. */
 const BUNDLE_TOKENS = Object.assign(
@@ -346,23 +342,29 @@ describe('La Frankendesk is the lasuite structure in the tricolore palette', () 
 		expect(BUNDLE, 'design-systems.json ships lasuite').toBeTruthy()
 	})
 
-	it('carries every non-palette token of its parent with the same value', () => {
-		// The renderer loads ONE token file per set, so `extends` does not pull
-		// lasuite.css in first. A parent token missing here is a token the set
-		// silently lacks; a changed one is a drift nobody chose.
-		const drift = Object.entries(PARENT_TOKENS)
-			.filter(([name]) => !REPLACED.test(name))
+	it('declares only deltas: no token repeats its parent at the parent value', () => {
+		// `extends` loads tokens/lasuite first, so a repeated parent value is
+		// noise that hides what the set actually changes.
+		// The header and navigation fills stay declared: the converter repair
+		// reads the set's own file and derives the header text from them.
+		const KEPT = [
+			'--nldesign-color-header-background',
+			'--nldesign-color-nav-background',
+		]
+		const repeated = Object.entries(OWN)
+			.filter(([name]) => !KEPT.includes(name))
 			.filter(
-				([name, value]) => SET[name]?.toLowerCase() !== value.toLowerCase(),
+				([name, value]) =>
+					PARENT_TOKENS[name]?.toLowerCase() === value.toLowerCase(),
 			)
-			.map(([name, value]) => `${name}: parent ${value}, set ${SET[name]}`)
-		expect(drift).toEqual([])
+			.map(([name]) => name)
+		expect(repeated).toEqual([])
 	})
 
-	it('declares every palette token of its parent, in its own colours', () => {
-		const missing = Object.keys(PARENT_TOKENS)
-			.filter((name) => REPLACED.test(name))
-			.filter((name) => SET[name] === undefined)
+	it('resolves every token of its parent, from the chain or in its own colours', () => {
+		const missing = Object.keys(PARENT_TOKENS).filter(
+			(name) => SET[name] === undefined,
+		)
 		expect(missing).toEqual([])
 	})
 

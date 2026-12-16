@@ -1084,6 +1084,8 @@
 				tr('Design system'),
 				DESIGN_SYSTEMS[set.design_system] || set.design_system || '–',
 			],
+			// A set that extends another says so: the parent's layers load first.
+			set.extends ? [tr('Builds on'), String(set.extends)] : null,
 			[
 				tr('Layout'),
 				layout.workplace_layout === 'light'
@@ -1114,7 +1116,7 @@
 			],
 		]
 		var nodes = []
-		rows.forEach(function (fact) {
+		rows.filter(Boolean).forEach(function (fact) {
 			nodes.push(el('dt', '', fact[0]))
 			nodes.push(el('dd', '', fact[1]))
 		})

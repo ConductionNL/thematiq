@@ -36,6 +36,8 @@ use Random\Randomizer;
  * Set THEMATIQ_GOLDEN_RECORD=1 to rewrite it.
  *
  * @covers \OCA\Thematiq\Service\TokenSetVocabularyAuditService
+ * @uses   \OCA\Thematiq\Service\ManifestTokenSetChain
+ * @uses   \OCA\Thematiq\Service\TokenSetManifestFile
  * @uses   \OCA\Thematiq\Service\CssParserService
  * @uses   \OCA\Thematiq\Service\CssDeclarationScanner
  * @uses   \OCA\Thematiq\Service\LayerCssFiles

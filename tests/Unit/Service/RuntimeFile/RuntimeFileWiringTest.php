@@ -469,11 +469,33 @@ class RuntimeFileWiringTest extends TestCase {
 		// (hoog-contrast, thematiq#1023): the generator never touches it, so
 		// it cannot go stale. Only an ineligible set may carry one.
 		$skipped = (new \ReflectionClassConstant(DarkPaletteService::class, 'SKIPPED_DESIGN_SYSTEMS'))->getValue();
-		$designSystems = array_column((array)json_decode((string)file_get_contents($repo . '/token-sets.json'), true), 'design_system', 'id');
+		$manifest = (array)json_decode((string)file_get_contents($repo . '/token-sets.json'), true);
+		$designSystems = array_column($manifest, 'design_system', 'id');
+		// A set that extends another hashes its ancestors' light files too, root first
+		// (DarkPaletteService::sourceHash), so a parent edit makes the child stale.
+		$parents = array_column($manifest, 'extends', 'id');
 		$stale = [];
 		foreach (FileList::glob(pattern: $repo . '/css/tokens/dark/*.css') as $dark) {
 			$id = basename($dark, '.css');
 			$source = $reader->read($repo, 'css/tokens/' . $id . '.css', null);
+			$hash = ($source === null) ? '' : hash('sha256', $source);
+			$chain = [$id];
+			while (count($chain) <= 4 && is_string($parents[$chain[0]] ?? null) === true
+				&& array_key_exists($parents[$chain[0]], $designSystems) === true
+				&& in_array($parents[$chain[0]], $chain, true) === false
+			) {
+				array_unshift($chain, $parents[$chain[0]]);
+			}
+
+			if (count($chain) > 1) {
+				$data = '';
+				foreach ($chain as $member) {
+					$data .= $member . "\n" . ($reader->read($repo, 'css/tokens/' . $member . '.css', null) ?? '') . "\n";
+				}
+
+				$hash = hash('sha256', $data);
+			}
+
 			$header = substr((string)file_get_contents($dark), 0, 512);
 			if (str_starts_with($header, '/* HAND-WRITTEN ') === true
 				&& in_array(($designSystems[$id] ?? 'nldesign'), $skipped, true) === true
@@ -483,7 +505,7 @@ class RuntimeFileWiringTest extends TestCase {
 
 			if ($source === null
 				|| str_contains($header, 'DarkPaletteService v' . DarkPaletteService::GENERATOR_VERSION . ' ') === false
-				|| str_contains($header, 'sha256:' . hash('sha256', $source)) === false
+				|| str_contains($header, 'sha256:' . $hash) === false
 			) {
 				$stale[] = $id;
 			}
