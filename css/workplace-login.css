@@ -1349,3 +1349,36 @@ body#body-login footer.guest-box > .thematiq-login-device {
 		display: none;
 	}
 }
+
+/* The lost password link beside the password label (copy `reset_place:
+ * beside_password`): js/login-copy.js draws a link of its own on the label's
+ * row of the password field and Nextcloud's button below the form steps
+ * aside; the link clicks that button, so the reset form stays Nextcloud's. */
+body#body-login
+	.guest-box.login-box[data-thematiq-login-reset='beside']
+	.login-box__wrapper
+	> #lost-password {
+	display: none !important;
+}
+
+body#body-login
+	.guest-box.login-box[data-thematiq-login-reset='beside']
+	.thematiq-login-reset {
+	position: absolute;
+	z-index: 1;
+	inset-block-start: 0;
+	inset-inline-end: 0;
+	font-size: 14px;
+	line-height: 17px;
+	color: var(--color-primary-element);
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+body#body-login
+	.guest-box.login-box[data-thematiq-login-reset='beside']
+	.thematiq-login-reset:focus-visible {
+	outline: 2px solid var(--color-primary-element);
+	outline-offset: 2px;
+	border-radius: 2px;
+}

@@ -115,3 +115,29 @@ describe('brand motion switches', () => {
 		expect(stripe).not.toMatch(/transition\s*:/)
 	})
 })
+
+describe('brand motion kind grid', () => {
+	const conduction = fs.readFileSync(
+		path.join(ROOT, 'css/token-overrides/conduction-new.css'),
+		'utf8',
+	)
+	const stripe = fs.readFileSync(path.join(ROOT, 'css/brand-motion-stripe.css'), 'utf8')
+
+	it('names the hex wave page as kind grid, in the rule that gives it its ground', () => {
+		const rule = conduction.match(
+			/:root body#body-login:has\(> #thematiq-login-hexwave\) \{[^}]*\}/,
+		)
+		expect(rule).not.toBeNull()
+		expect(rule[0]).toMatch(/--brand-motion-kind:\s*grid;/)
+	})
+
+	it('leaves the stripe still on a grid page', () => {
+		expect(stripe).toMatch(
+			/@container style\(--brand-motion-kind: grid\)\s*\{[^}]*\{[^}]*animation:\s*none/,
+		)
+	})
+
+	it('can still be switched off by a set with --brand-motion: off', () => {
+		expect(stripe).toMatch(/@container style\(--brand-motion: off\)/)
+	})
+})

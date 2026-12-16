@@ -96,7 +96,7 @@ A theme without these tokens gets three equal bands in its primary colours, 4px 
 | `--brand-motion` | `off` draws the finished stripe at once |
 | `--brand-motion-duration`, `--brand-motion-easing`, `--brand-motion-delay` | Timing, such as `500ms`, `cubic-bezier(0.2, 0.7, 0.2, 1)` and `0ms` |
 | `--brand-motion-origin-x`, `--brand-motion-origin-y` | Where it grows from, such as `0%` (left) and `50%` |
-| `--brand-motion-kind` | `stripe` is the default. Another kind, such as `grid`, takes the motion over and the stripe stays still |
+| `--brand-motion-kind` | `stripe` is the default. Another kind, such as `grid`, takes the motion over and the stripe stays still. conduction-new sets `grid` on a page that drew the hex wave |
 
 The motion is off for visitors who ask for reduced motion and in forced-colours mode, and the stripe is then finished from the first frame. `tests/vitest/brandMotionProperties.spec.js` holds every brand motion keyframe to `transform`, `opacity`, `fill-opacity` and `stroke-dashoffset`.
 
