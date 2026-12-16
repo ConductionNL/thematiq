@@ -308,6 +308,14 @@
 	border-radius: 6px !important;
 }
 
+:is(#content, #content-vue).app-tables #app-navigation-vue :is(.filter-box, .app-navigation__search) .input-field__label,
+:is(#content, #content-vue).app-tables .NcTable .searchAndFilter .input-field__label {
+	font: 400 14px var(--font-face, Figtree, sans-serif);
+	/* The shipped form-label rule is !important, so the placeholder look needs it too. */
+	font-weight: 400 !important;
+	color: var(--tl-muted) !important;
+}
+
 :is(#content, #content-vue).app-tables .NcTable .pagination-block .pagination-items {
 	gap: 2px;
 }
