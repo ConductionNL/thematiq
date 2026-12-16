@@ -1,0 +1,12 @@
+## 1. Cascade
+- [x] 1.1 TokenSetChain resolves the extends chain
+- [x] 1.2 TokenSetLayers emits the chain root first
+- [x] 1.3 Unit tests: 3-level chain, cycle, depth cap, logo owner
+
+## 2. Admin and docs
+- [x] 2.1 Set panel shows "Builds on"
+- [x] 2.2 docs/reference/token-set-inheritance.md
+
+## 3. Follow-up
+- [ ] 3.1 Dark generator, contrast report and token gate resolve the chain, then frankendesk's files shrink to deltas
+- [ ] 3.2 Dark palette generator derives workspace surface and status tints (second PR)
