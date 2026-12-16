@@ -616,31 +616,27 @@ describe('commonground: the logo on the login card', () => {
 		return found
 	}
 
-	const [base] = loginLogoRules('css/systems/nldesign/theme.css')
-	const [light, dark] = loginLogoRules('css/token-overrides/commonground.css')
+	const [base, dark] = loginLogoRules('css/systems/nldesign/theme.css')
 
-	it('follows the NL Design rule it overrides, selector for selector', () => {
-		expect(base.decls['background-image']).toBe(
-			'var(--nldesign-logo-url, none) !important',
+	it('reads the login logo box and images from tokens, in the NL Design rule', () => {
+		expect(base.decls['background-image']).toMatch(
+			/--thematiq-login-logo-image,\s*var\(--nldesign-logo-url, none\)/,
 		)
-		expect(light.selectors).toEqual(base.selectors)
+		expect(base.decls.width).toBe('var(--thematiq-login-logo-box-width, 40px) !important')
 		expect(dark.selectors).toEqual(base.selectors)
+		expect(dark.decls['background-image']).toMatch(/--thematiq-login-logo-image-dark/)
 	})
 
 	it('draws the navy wordmark on the light card and the white one on the dark card, 140 by 56', () => {
-		expect(light.media).toBe('')
-		expect(light.decls).toEqual({
-			top: '22px !important',
-			width: '140px !important',
-			height: '56px !important',
-			'background-image':
-				"url('../../img/logos/commonground-on-light.svg') !important",
-		})
-		expect(dark.media).toMatch(/prefers-color-scheme:\s*dark/)
-		expect(dark.decls).toEqual({
-			'background-image':
-				"url('../../img/logos/commonground-dark.svg') !important",
-		})
+		expect(LIGHT['--thematiq-login-logo-top']).toBe('22px')
+		expect(LIGHT['--thematiq-login-logo-box-width']).toBe('140px')
+		expect(LIGHT['--thematiq-login-logo-height']).toBe('56px')
+		expect(LIGHT['--thematiq-login-logo-image']).toBe(
+			"url('../../img/logos/commonground-on-light.svg')",
+		)
+		expect(LIGHT['--thematiq-login-logo-image-dark']).toBe(
+			"url('../../img/logos/commonground-dark.svg')",
+		)
 		// The artwork is 1760 by 710: at 56px high it is 138.8px wide.
 		const [, width, height] = /viewBox="0 0 (\d+) (\d+)"/
 			.exec(read('img/logos/commonground-on-light.svg'))
