@@ -100,9 +100,15 @@
 /* ---- Navigation: 264px, the filter field, the captions. ---- */
 
 :is(#content, #content-vue).app-tables #app-navigation-vue.app-navigation__content {
-	width: 264px;
 	background: var(--tl-panel) !important;
 	border-right: 1px solid var(--tl-edge);
+}
+
+/* 264px on a desktop only: below 1024px Nextcloud slides the panel out by its own width. */
+@media (min-width: 1025px) {
+	:is(#content, #content-vue).app-tables #app-navigation-vue.app-navigation__content {
+		width: 264px;
+	}
 }
 
 :is(#content, #content-vue).app-tables #app-navigation-vue :is(.filter-box, .app-navigation__search) {
@@ -516,6 +522,7 @@
 	max-width: calc(100vw - 32px);
 	height: 872px !important;
 	max-height: calc(100vh - 32px);
+	padding: 0 !important;
 	border: 1px solid var(--tl-edge);
 	border-radius: 10px !important;
 	background: var(--tl-panel);
@@ -537,7 +544,25 @@
 	padding: 4px 28px 0;
 }
 
-/* The two-column field grid; the title, description and foot rows span both. */
+/* One flat dialog: no inner card, frame or empty action bar from the shared dialog layer. */
+.modal-mask[data-cy='editRowModal'] .dialog {
+	border: 0 !important;
+	box-shadow: none !important;
+}
+
+.modal-mask[data-cy='editRowModal'] .dialog__content {
+	padding: 0 !important;
+}
+
+.modal-mask[data-cy='editRowModal'] .dialog__actions:empty {
+	display: none;
+}
+
+/* The two-column field grid; the title (first field) and the foot rows span both. */
+.modal-mask[data-cy='editRowModal'] .modal__content > .row > :first-child {
+	grid-column: 1 / -1;
+}
+
 .modal-mask[data-cy='editRowModal'] .modal__content > .row {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
@@ -789,6 +814,11 @@
 /* ---- Phone: the table as it is, scrolled sideways; the sidebar as a screen. ---- */
 
 @media (max-width: 1024px) {
+	:is(#content, #content-vue).app-tables .app-navigation-toggle {
+		width: 44px !important;
+		height: 44px !important;
+	}
+
 	:is(#content, #content-vue).app-tables .main-table-view .row.first-row {
 		min-height: 56px;
 		padding-left: 56px;
