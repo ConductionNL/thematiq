@@ -288,13 +288,54 @@ body#body-login footer.guest-box {
 	-webkit-backdrop-filter: none !important;
 }
 
+/* An error page, an expired share link or a signed-out notice (a guest page
+ * without the sign-in form) is a centred card on a neutral ground. Without
+ * this the ground is Nextcloud's own blue, which the footer link and the
+ * wordmark of every set fail AA on. The ground is the scheme's dark
+ * background, and the text on it the main text colour, so it holds in light
+ * and dark for any set. */
+:root body#body-login:not(:has(.login-box)):not(#x):not(#y):not(#z) {
+	--color-background-plain: var(
+		--color-background-dark,
+		var(--color-main-background)
+	);
+	--color-background-plain-text: var(--color-main-text);
+	background-color: var(
+		--color-background-dark,
+		var(--color-main-background)
+	) !important;
+	background-image: none !important;
+}
+
+/* Nextcloud paints the html element with the same variable; a set that
+ * paints its own body ground leaves that blue showing at the edges. */
+html:has(body#body-login):not(:has(.login-box)):not(#x):not(#y):not(#z) {
+	background-color: var(
+		--color-background-dark,
+		var(--color-main-background)
+	) !important;
+}
+
+/* The footer line reads the main text on this ground in every set (a set's
+ * muted grey was drawn for a white ground and fails AA on this one). */
+:root
+	body#body-login:not(:has(.login-box)):not(#x):not(#y):not(#z)
+	footer.guest-box
+	p.info {
+	color: var(--color-main-text) !important;
+}
+
 body#body-login footer.guest-box p.info,
 body#body-login footer.guest-box p.info a.entity-name {
-	color: var(--color-text-maxcontrast) !important;
+	color: var(--color-background-plain-text, var(--color-main-text)) !important;
 	font-size: 13px !important;
 	font-weight: 400 !important;
 	line-height: normal !important;
 	text-decoration: none !important;
+}
+
+body#body-login footer.guest-box p.info a.entity-name {
+	text-decoration: underline !important;
 }
 
 /*

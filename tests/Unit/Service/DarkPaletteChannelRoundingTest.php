@@ -39,6 +39,7 @@ use ReflectionMethod;
  * @uses   \OCA\Thematiq\Service\CssParserService
  * @uses   \OCA\Thematiq\Service\RuntimeFile\DirectoryRuntimeFileStore
  * @uses   \OCA\Thematiq\Service\RuntimeFile\AppFilePath
+ * @uses   \OCA\Thematiq\Service\ManifestTokenSetChain
  */
 class DarkPaletteChannelRoundingTest extends TestCase {
 

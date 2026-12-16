@@ -2637,7 +2637,8 @@ OC.L10N.register(
         "{total} ({count} not measured)": "{total} ({count} not measured)",
         "{passed} of {measured} measured pairs pass, {unmeasured} not measured, token set {name}": "{passed} of {measured} measured pairs pass, {unmeasured} not measured, token set {name}",
         "Not resolved": "Not resolved",
-        "Not resolved, refers to {token}": "Not resolved, refers to {token}"
+        "Not resolved, refers to {token}": "Not resolved, refers to {token}",
+        "Builds on": "Builds on"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -51,6 +51,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(SettableContrastPairs::class)]
 #[UsesClass(ShellRoleMapper::class)]
 #[UsesClass(ShippedTokenSetAuditService::class)]
+#[UsesClass(\OCA\Thematiq\Service\ManifestTokenSetChain::class)]
 final class RefusedGlobAppPathTest extends TestCase {
 
 	/**
