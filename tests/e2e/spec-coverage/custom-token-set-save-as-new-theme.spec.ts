@@ -58,7 +58,9 @@ test.describe('custom-token-set-save-as-new-theme', () => {
 			await dialog.locator(NAME_INPUT).fill(name)
 			await dialog.getByRole('button', { name: 'Save as new theme' }).click()
 
-			await expect(page.getByText(`Theme "${name}" created and applied.`)).toBeVisible({
+			await expect(
+				page.getByText(`Theme "${name}" created and applied.`),
+			).toBeVisible({
 				timeout: 20000,
 			})
 			await expect(
@@ -79,9 +81,12 @@ test.describe('custom-token-set-save-as-new-theme', () => {
 			await page.fill('#nldesign-upload-name', name)
 			await page.fill('#nldesign-upload-content', OK_CSS)
 			await page.click('#nldesign-convert-btn')
-			await expect(page.locator('#nldesign-custom-set-list')).toContainText(name, {
-				timeout: 20000,
-			})
+			await expect(page.locator('#nldesign-custom-set-list')).toContainText(
+				name,
+				{
+					timeout: 20000,
+				},
+			)
 			const before = (await sets(page)).length
 
 			await editAndSave(page, '#a1b2c3')
@@ -92,7 +97,9 @@ test.describe('custom-token-set-save-as-new-theme', () => {
 			// The question stays open and asks for another name.
 			await expect(dialog).toBeVisible()
 			await expect(dialog).toContainText('already exists')
-			await expect(page.locator('#nldesign-save-status')).toHaveText(/unsaved/i)
+			await expect(page.locator('#nldesign-save-status')).toHaveText(
+				/unsaved/i,
+			)
 			const after = await sets(page)
 			expect(after.length).toBe(before)
 			expect(after.filter((s) => s.name === name)).toHaveLength(1)

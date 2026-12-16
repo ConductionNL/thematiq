@@ -92,9 +92,11 @@ test.describe('custom-token-set-upload-outcomes', () => {
 			})
 
 			await expect(
-				page.getByText(
-					'Token set uploaded — it is now in the dropdown. Select it to apply it.',
-				).first(),
+				page
+					.getByText(
+						'Token set uploaded — it is now in the dropdown. Select it to apply it.',
+					)
+					.first(),
 			).toBeVisible({ timeout: 10000 })
 			await expect(rowOf(page, name)).toBeVisible()
 			await expect(page.locator(PICKER)).toHaveValue(before)
@@ -135,7 +137,10 @@ test.describe('custom-token-set-upload-outcomes', () => {
 				JSON.stringify({
 					color: {
 						primary: {
-							$value: { colorSpace: 'display-p3', components: [1, 0, 0] },
+							$value: {
+								colorSpace: 'display-p3',
+								components: [1, 0, 0],
+							},
 							$type: 'color',
 						},
 					},
@@ -144,7 +149,9 @@ test.describe('custom-token-set-upload-outcomes', () => {
 
 			const result = page.locator(RESULT)
 			await expect(result).toBeVisible({ timeout: 10000 })
-			const report = result.locator('table tbody tr', { hasText: 'color.primary' })
+			const report = result.locator('table tbody tr', {
+				hasText: 'color.primary',
+			})
 			await expect(report).toHaveCount(1)
 			await expect(report).toContainText('outside the sRGB range')
 			await expect(report).toContainText('clipped to the nearest sRGB value')
@@ -182,7 +189,9 @@ test.describe('custom-token-set-upload-outcomes', () => {
 			await upload(page, name, 'inactive.css', CSS_OK, 'text/css')
 			const row = rowOf(page, name)
 			await expect(row).toBeVisible({ timeout: 10000 })
-			const option = page.locator(`${PICKER} option[value^="custom-e2e-inactive"]`)
+			const option = page.locator(
+				`${PICKER} option[value^="custom-e2e-inactive"]`,
+			)
 			await expect(option).toHaveCount(1)
 
 			const sheets = () =>

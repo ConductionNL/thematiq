@@ -18,7 +18,11 @@ const PANEL = '#nldesign-active-preview'
 async function discardPreview(page: Page): Promise<void> {
 	await page.goto(ADMIN_URL)
 	await page.evaluate(async () => {
-		const oc = (window as unknown as { OC: { generateUrl(p: string): string; requestToken: string } }).OC
+		const oc = (
+			window as unknown as {
+				OC: { generateUrl(p: string): string; requestToken: string }
+			}
+		).OC
 		await fetch(oc.generateUrl('/apps/thematiq/settings/preview'), {
 			method: 'DELETE',
 			headers: { requesttoken: oc.requestToken },
@@ -74,9 +78,7 @@ test.describe('admin-session-preview', () => {
 			expect((await started).ok()).toBe(true)
 
 			// The instance-wide set is not written.
-			expect(
-				writes.filter((w) => /\/settings\/tokenset$/.test(w)),
-			).toEqual([])
+			expect(writes.filter((w) => /\/settings\/tokenset$/.test(w))).toEqual([])
 
 			await page.reload()
 			await page.waitForLoadState('domcontentloaded')

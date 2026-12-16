@@ -51,7 +51,13 @@ test.describe('custom-token-set-upload-gate', () => {
 				await expect(result).toContainText('Nothing was saved.')
 				await expect(result).toContainText('--utrecht-colorPrimary')
 				await expect(result).toContainText('forbidden value')
-				const sets = (await api(page, 'GET', '/apps/thematiq/settings/tokensets/custom')).json.sets as Array<{ name: string }>
+				const sets = (
+					await api(
+						page,
+						'GET',
+						'/apps/thematiq/settings/tokensets/custom',
+					)
+				).json.sets as Array<{ name: string }>
 				expect(sets.some((s) => s.name === name)).toBe(false)
 			}
 		},
@@ -65,13 +71,19 @@ test.describe('custom-token-set-upload-gate', () => {
 			await paste(
 				page,
 				name,
-				JSON.stringify({ color: { primary: { $value: 'javascript:alert(1)', $type: 'color' } } }),
+				JSON.stringify({
+					color: {
+						primary: { $value: 'javascript:alert(1)', $type: 'color' },
+					},
+				}),
 			)
 			const result = page.locator(RESULT)
 			await expect(result).toContainText('(422)', { timeout: 20000 })
 			await expect(result).toContainText('Nothing was saved.')
 			await expect(result).toContainText('forbidden value')
-			const sets = (await api(page, 'GET', '/apps/thematiq/settings/tokensets/custom')).json.sets as Array<{ name: string }>
+			const sets = (
+				await api(page, 'GET', '/apps/thematiq/settings/tokensets/custom')
+			).json.sets as Array<{ name: string }>
 			expect(sets.some((s) => s.name === name)).toBe(false)
 		},
 	)

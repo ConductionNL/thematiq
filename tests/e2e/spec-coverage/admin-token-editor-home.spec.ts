@@ -42,11 +42,12 @@ test.describe('admin-token-editor-home', () => {
 			async ({ page }) => {
 				await open(page, hash)
 
-				await expect(page.locator('#thematiq-tab-button-tokens')).toBeVisible()
-				await expect(page.locator('#thematiq-tab-button-tokens')).toHaveAttribute(
-					'aria-selected',
-					'true',
-				)
+				await expect(
+					page.locator('#thematiq-tab-button-tokens'),
+				).toBeVisible()
+				await expect(
+					page.locator('#thematiq-tab-button-tokens'),
+				).toHaveAttribute('aria-selected', 'true')
 				await expect(page.locator('#nldesign-preview')).toBeVisible()
 				const editor = page.locator('#nldesign-token-editor')
 				await expect(editor).toBeVisible({ timeout: 15000 })

@@ -43,45 +43,65 @@ test.describe('custom-token-set-overrides-save', () => {
 		// @e2e openspec/specs/custom-token-sets/spec.md#changing-the-nextcloud-theme-saves-overrides
 		'Change the Nextcloud theme saves the edit as an override and creates no token set',
 		async ({ page, browser }) => {
-			await withThemeState(browser, { tokenSet: 'nextcloud', overrides: {} }, async () => {
-				await page.goto(URL_COMPONENTS)
-				await page.waitForLoadState('domcontentloaded')
-				const before = await customSetCount(page)
-				const token = await edit(page, '#a1b2c3')
-				const dialog = page.locator('dialog[open]')
-				await expect(dialog).toContainText('Save these changes as a new theme?')
-				await dialog.getByRole('button', { name: 'Change the Nextcloud theme' }).click()
+			await withThemeState(
+				browser,
+				{ tokenSet: 'nextcloud', overrides: {} },
+				async () => {
+					await page.goto(URL_COMPONENTS)
+					await page.waitForLoadState('domcontentloaded')
+					const before = await customSetCount(page)
+					const token = await edit(page, '#a1b2c3')
+					const dialog = page.locator('dialog[open]')
+					await expect(dialog).toContainText(
+						'Save these changes as a new theme?',
+					)
+					await dialog
+						.getByRole('button', { name: 'Change the Nextcloud theme' })
+						.click()
 
-				await expect(dialog).toHaveCount(0, { timeout: 20000 })
-				await expect
-					.poll(async () => (await overrides(page))[token], { timeout: 20000 })
-					.toBe('#a1b2c3')
-				expect(await customSetCount(page)).toBe(before)
-			})
+					await expect(dialog).toHaveCount(0, { timeout: 20000 })
+					await expect
+						.poll(async () => (await overrides(page))[token], {
+							timeout: 20000,
+						})
+						.toBe('#a1b2c3')
+					expect(await customSetCount(page)).toBe(before)
+				},
+			)
 		},
 	)
 
 	test(
 		// @e2e openspec/specs/custom-token-sets/spec.md#the-question-only-comes-on-nextcloud-s-own-theme
-		'On a token set that is not Nextcloud\'s own the new-theme question does not come; the edit is saved as an override',
+		"On a token set that is not Nextcloud's own the new-theme question does not come; the edit is saved as an override",
 		async ({ page, browser }) => {
-			await withThemeState(browser, { tokenSet: 'zuiddrecht', overrides: {} }, async () => {
-				await page.goto(URL_COMPONENTS)
-				await page.waitForLoadState('domcontentloaded')
-				const before = await customSetCount(page)
-				const token = await edit(page, '#a1b2c3')
-				// The question here is the overrides confirmation (spec drift: the spec says no question at all).
-				const dialog = page.locator('dialog[open]')
-				await expect(dialog).toContainText('Save 1 override?')
-				await expect(dialog).not.toContainText('as a new theme')
-				await expect(dialog.locator('#nldesign-save-newset-name')).toHaveCount(0)
-				await dialog.getByRole('button', { name: 'Save overrides' }).click()
-				await expect(dialog).toHaveCount(0, { timeout: 20000 })
-				await expect
-					.poll(async () => (await overrides(page))[token], { timeout: 20000 })
-					.toBe('#a1b2c3')
-				expect(await customSetCount(page)).toBe(before)
-			})
+			await withThemeState(
+				browser,
+				{ tokenSet: 'zuiddrecht', overrides: {} },
+				async () => {
+					await page.goto(URL_COMPONENTS)
+					await page.waitForLoadState('domcontentloaded')
+					const before = await customSetCount(page)
+					const token = await edit(page, '#a1b2c3')
+					// The question here is the overrides confirmation (spec drift: the spec says no question at all).
+					const dialog = page.locator('dialog[open]')
+					await expect(dialog).toContainText('Save 1 override?')
+					await expect(dialog).not.toContainText('as a new theme')
+					await expect(
+						dialog.locator('#nldesign-save-newset-name'),
+					).toHaveCount(0)
+					await dialog
+						.getByRole('button', { name: 'Save overrides' })
+						.click()
+					await expect(dialog).toHaveCount(0, { timeout: 20000 })
+					await expect
+						.poll(async () => (await overrides(page))[token], {
+							timeout: 20000,
+						})
+						.toBe('#a1b2c3')
+					expect(await customSetCount(page)).toBe(before)
+				},
+			)
 		},
 	)
 })

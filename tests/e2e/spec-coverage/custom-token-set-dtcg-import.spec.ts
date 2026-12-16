@@ -60,17 +60,23 @@ test.describe('custom-token-set-dtcg-import', () => {
 			const name = 'E2E Malformed ' + Date.now()
 			await upload(page, name, '{ "color": { oops', 'broken.json')
 
-			const refused = page.locator(`${RESULT} .thematiq-upload-result--refused`)
+			const refused = page.locator(
+				`${RESULT} .thematiq-upload-result--refused`,
+			)
 			await expect(refused).toBeVisible({ timeout: 10000 })
 			await expect(refused.locator('strong')).toHaveText(
 				'broken.json was refused (422). Nothing was saved.',
 			)
-			await expect(refused).toContainText('is not a theme this app can convert')
-			await expect(page.locator('#nldesign-custom-set-list')).not.toContainText(
-				name,
+			await expect(refused).toContainText(
+				'is not a theme this app can convert',
 			)
 			await expect(
-				page.locator(`#nldesign-token-set-select option[value^="custom-e2e-malformed"]`),
+				page.locator('#nldesign-custom-set-list'),
+			).not.toContainText(name)
+			await expect(
+				page.locator(
+					`#nldesign-token-set-select option[value^="custom-e2e-malformed"]`,
+				),
 			).toHaveCount(0)
 		},
 	)
@@ -83,11 +89,15 @@ test.describe('custom-token-set-dtcg-import', () => {
 			await upload(
 				page,
 				name,
-				JSON.stringify({ foo: { bar: { $value: 'hello', $type: 'string' } } }),
+				JSON.stringify({
+					foo: { bar: { $value: 'hello', $type: 'string' } },
+				}),
 				'zero.json',
 			)
 
-			const refused = page.locator(`${RESULT} .thematiq-upload-result--refused`)
+			const refused = page.locator(
+				`${RESULT} .thematiq-upload-result--refused`,
+			)
 			await expect(refused).toBeVisible({ timeout: 10000 })
 			await expect(refused.locator('strong')).toHaveText(
 				'zero.json was refused (422). Nothing was saved.',
@@ -95,12 +105,14 @@ test.describe('custom-token-set-dtcg-import', () => {
 			await expect(refused).toContainText(
 				'Nothing in this document maps onto a Nextcloud token.',
 			)
-			const diagnosis = refused.locator('table tbody tr', { hasText: 'foo.bar' })
+			const diagnosis = refused.locator('table tbody tr', {
+				hasText: 'foo.bar',
+			})
 			await expect(diagnosis).toHaveCount(1)
 			await expect(diagnosis).toContainText('unmapped')
-			await expect(page.locator('#nldesign-custom-set-list')).not.toContainText(
-				name,
-			)
+			await expect(
+				page.locator('#nldesign-custom-set-list'),
+			).not.toContainText(name)
 		},
 	)
 
@@ -129,10 +141,14 @@ test.describe('custom-token-set-dtcg-import', () => {
 			const dangling = result.locator('table tbody tr', { hasText: 'link' })
 			await expect(dangling).toHaveCount(1)
 			await expect(dangling).toContainText('Alias target does not exist')
-			const unmapped = result.locator('table tbody tr', { hasText: 'comp.gap' })
+			const unmapped = result.locator('table tbody tr', {
+				hasText: 'comp.gap',
+			})
 			await expect(unmapped).toHaveCount(1)
 			// The dangling token never becomes a declaration of the saved set.
-			await expect(page.locator('#nldesign-custom-set-list')).toContainText(name)
+			await expect(page.locator('#nldesign-custom-set-list')).toContainText(
+				name,
+			)
 		},
 	)
 
@@ -163,7 +179,9 @@ test.describe('custom-token-set-dtcg-import', () => {
 				await expect(row).toHaveCount(1)
 				await expect(row).toContainText('Alias cycle detected')
 			}
-			await expect(page.locator('#nldesign-custom-set-list')).toContainText(name)
+			await expect(page.locator('#nldesign-custom-set-list')).toContainText(
+				name,
+			)
 		},
 	)
 
@@ -184,7 +202,9 @@ test.describe('custom-token-set-dtcg-import', () => {
 				'skipped.json',
 			)
 
-			const summary = page.locator(`${RESULT} .thematiq-upload-result__summary`)
+			const summary = page.locator(
+				`${RESULT} .thematiq-upload-result__summary`,
+			)
 			await expect(summary).toBeVisible({ timeout: 10000 })
 			// color.brand has no Nextcloud role either: 1 imported, 3 skipped.
 			await expect(summary).toContainText('1 tokens imported, 3 skipped')
@@ -253,7 +273,9 @@ test.describe('custom-token-set-dtcg-import', () => {
 				.locator('#nldesign-token-set-select option[value^="custom-"]')
 				.allTextContents()
 			expect(labels).toEqual(
-				[...labels].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' })),
+				[...labels].sort((a, b) =>
+					a.localeCompare(b, undefined, { sensitivity: 'base' }),
+				),
 			)
 			expect(
 				await page.evaluate(

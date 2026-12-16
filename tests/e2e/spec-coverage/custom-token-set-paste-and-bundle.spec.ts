@@ -24,7 +24,9 @@ async function open(page: Page): Promise<void> {
 	await page.waitForLoadState('domcontentloaded')
 }
 
-async function customSets(page: Page): Promise<Array<{ id: string; name: string; origin?: unknown }>> {
+async function customSets(
+	page: Page,
+): Promise<Array<{ id: string; name: string; origin?: unknown }>> {
 	const res = await api(page, 'GET', '/apps/thematiq/settings/tokensets/custom')
 	const json = res.json
 	return Array.isArray(json) ? json : (json?.sets ?? json?.tokenSets ?? [])
@@ -53,12 +55,17 @@ test.describe('custom-token-set-paste-and-bundle', () => {
 			await page.click('#nldesign-convert-btn')
 
 			const result = page.locator(RESULT)
-			await expect(result).toContainText('Pasted content exceeds the 512 KB size limit.', {
-				timeout: 15000,
-			})
+			await expect(result).toContainText(
+				'Pasted content exceeds the 512 KB size limit.',
+				{
+					timeout: 15000,
+				},
+			)
 			await expect(result).toContainText('(413)')
 			await expect(result).toContainText('Nothing was saved.')
-			await expect(page.locator('#nldesign-custom-set-list')).not.toContainText(name)
+			await expect(
+				page.locator('#nldesign-custom-set-list'),
+			).not.toContainText(name)
 		},
 	)
 
@@ -69,12 +76,19 @@ test.describe('custom-token-set-paste-and-bundle', () => {
 			await open(page)
 			const name = 'E2E No Catalogue ' + Date.now()
 			// Only the read of the selectable catalogue fails; the upload and the own-sets list work.
-			await page.route(/\/apps\/thematiq\/settings\/tokensets(\?.*)?$/, (route) => {
-				if (route.request().method() === 'GET') {
-					return route.fulfill({ status: 500, contentType: 'text/html', body: 'Internal Server Error' })
-				}
-				return route.continue()
-			})
+			await page.route(
+				/\/apps\/thematiq\/settings\/tokensets(\?.*)?$/,
+				(route) => {
+					if (route.request().method() === 'GET') {
+						return route.fulfill({
+							status: 500,
+							contentType: 'text/html',
+							body: 'Internal Server Error',
+						})
+					}
+					return route.continue()
+				},
+			)
 			await page.fill('#nldesign-upload-name', name)
 			await page.fill('#nldesign-upload-content', OK_CSS)
 			await page.click('#nldesign-convert-btn')
@@ -82,9 +96,12 @@ test.describe('custom-token-set-paste-and-bundle', () => {
 			await expect(
 				page.getByText('Token set uploaded. Reload the page to apply it.'),
 			).toBeVisible({ timeout: 15000 })
-			await expect(page.locator('#nldesign-custom-set-list')).toContainText(name, {
-				timeout: 15000,
-			})
+			await expect(page.locator('#nldesign-custom-set-list')).toContainText(
+				name,
+				{
+					timeout: 15000,
+				},
+			)
 			await page.unroute(/\/apps\/thematiq\/settings\/tokensets(\?.*)?$/)
 			expect((await customSets(page)).some((s) => s.name === name)).toBe(true)
 		},
@@ -95,7 +112,11 @@ test.describe('custom-token-set-paste-and-bundle', () => {
 		'A bundle set with a hostile origin is stored without an origin and shows no markup',
 		async ({ page }) => {
 			await open(page)
-			const exported = await api(page, 'GET', '/apps/thematiq/settings/config/export')
+			const exported = await api(
+				page,
+				'GET',
+				'/apps/thematiq/settings/config/export',
+			)
 			expect(exported.status).toBe(200)
 			const bundle = exported.json
 			const name = 'E2E Evil Origin ' + Date.now()
