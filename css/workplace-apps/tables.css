@@ -677,10 +677,16 @@
 	min-height: 56px !important;
 	height: auto !important;
 	gap: 4px;
-	padding: 6px 10px 8px;
+	padding: 6px 10px 8px !important;
 	border-radius: 0;
 	font: 500 13px var(--font-face, Figtree, sans-serif);
 	color: var(--tl-ink);
+}
+
+/* The tab's icon box is 34px in NcAppSidebarTabs 35; the board stacks a 20px icon over the label. */
+:is(#content, #content-vue).app-tables #app-sidebar-vue .app-sidebar-tabs__nav > button .icon-vue {
+	height: 20px;
+	min-height: 20px;
 }
 
 :is(#content, #content-vue).app-tables #app-sidebar-vue .app-sidebar-tabs__nav [aria-selected='true'] {
