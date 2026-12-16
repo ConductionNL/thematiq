@@ -1,41 +1,11 @@
 /* SPDX-License-Identifier: EUPL-1.2
    SPDX-FileCopyrightText: 2026 Conduction B.V.
 
-   Warmtepompacademie overrides: the dark page, the dark workspace and the
-   login logo, as css/token-overrides/zuiddrecht.css sets them for zuiddrecht
-   and for the same reasons (openspec/changes/school-token-sets).
+   Warmtepompacademie overrides: none are left by hand.
 
-   1. THE PAGE BACKGROUND (derived since part 2 of
-      thematiq-inheritance: DarkPaletteService::withDarkWorkspace()).
-      Nextcloud keeps the theming background (#F5F6F8)
-      in the dark, so a dark workplace would sit in a light grey frame. In the
-      dark the page takes the colour of the workspace.
-
-   2. THE WORKSPACE (derived as well, same method). The generator turns the light #F5F6F8 into a grey that is
-      lighter than Nextcloud's dark cards (#171717), so the cards would sink
-      into it. In the dark the workspace is #121315, below the cards.
-
-   The status tints are derived as well (DarkPaletteService::withStatusTints()):
-   the generator darkens a tint until a badge's text, its hue mixed 65% into the
-   dark ink, reads on it at AA. They were set by hand here until part 2 of
-   thematiq-inheritance.
-
-   This lives outside `css/tokens/` because a shipped token file is one flat
-   `:root { }` block with no at-rule (TokenCssShapeTest). The selectors start
-   with `:root` so they outrank the generated dark file, which loads after
-   this one. */
-
-/* The logo on the login card. The NL Design sheet draws it in a 40 by 32
- * pixel box, which suits an emblem; this logo is a wordmark,
- * 3.78 times as wide as it is high. It gets 200 by 44 pixels,
- * centred in the 100px the card keeps free above the form (the box is
- * `contain`, so the wordmark keeps its proportions inside it). Same
- * selectors as the rule it follows (css/systems/nldesign/theme.css). */
-#body-login .guest-box.login-box::after,
-#body-login div.guest-box::after,
-.guest-box.login-box::after,
-div.guest-box.login-box::after {
-	top: 28px !important;
-	width: 200px !important;
-	height: 44px !important;
-}
+   This file used to set the dark page, the dark workspace and the dark status
+   tints, as css/token-overrides/zuiddrecht.css did for zuiddrecht. Since part 2
+   of thematiq-inheritance the generator derives all three
+   (DarkPaletteService::withDarkWorkspace() and ::withStatusTints()), and the
+   login logo box is a token (css/systems/nldesign/theme.css). The file stays so
+   the set keeps a place for a future hand override. */

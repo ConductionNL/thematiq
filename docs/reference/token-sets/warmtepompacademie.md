@@ -2,7 +2,7 @@
 
 # Warmtepompacademie
 
-Token set `warmtepompacademie`: 118 declared by this set, 129 from the defaults layer.
+Token set `warmtepompacademie`: 121 declared by this set, 129 from the defaults layer.
 
 Contrast: primary text on primary 5.96:1, primary on background 5.51:1 (pass).
 
@@ -333,6 +333,9 @@ Contrast: primary text on primary 5.96:1, primary on background 5.51:1 (pass).
 | `--nldesign-website-logo-width` | `189px` | | this set | |
 | `--nldesign-website-notice-border-width` | `1px` | | this set | |
 | `--nldesign-website-page-title-size` | `3rem` | | this set | |
+| `--thematiq-login-logo-box-width` | `200px` | | this set | |
+| `--thematiq-login-logo-height` | `44px` | | this set | |
+| `--thematiq-login-logo-top` | `28px` | | this set | |
 | `--warmtepompacademie-color-accent` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23C2410C%22%2F%3E%3C%2Fsvg%3E) `#C2410C` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23e9713f%22%2F%3E%3C%2Fsvg%3E) `#e9713f` | this set | |
 | `--warmtepompacademie-color-accent-light` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23FCEBDD%22%2F%3E%3C%2Fsvg%3E) `#FCEBDD` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%233f2109%22%2F%3E%3C%2Fsvg%3E) `#3f2109` | this set | |
 | `--warmtepompacademie-color-accent-mark` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23D9480F%22%2F%3E%3C%2Fsvg%3E) `#D9480F` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23e6612d%22%2F%3E%3C%2Fsvg%3E) `#e6612d` | this set | |

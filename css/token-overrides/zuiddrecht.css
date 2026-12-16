@@ -35,23 +35,6 @@
    The selectors start with `:root` so they outrank the generated dark file,
    which is loaded after this one and uses the same two scopes without it. */
 
-/* The logo on the login card.
- *
- * The NL Design sheet draws every set's logo there in a 40 by 32 pixel box,
- * which suits an emblem. This logo is a wordmark, 4.7 times as wide as it is
- * high: in that box it is 40px wide and under 9px high. Here it gets 200 by
- * 44 pixels, centred in the 100px the card keeps free above the form. Same
- * selectors as the rule it follows (css/systems/nldesign/theme.css), and this
- * file loads after that one. */
-#body-login .guest-box.login-box::after,
-#body-login div.guest-box::after,
-.guest-box.login-box::after,
-div.guest-box.login-box::after {
-	top: 28px !important;
-	width: 200px !important;
-	height: 44px !important;
-}
-
 /* THE WORKPLACE BOARDS (DqTokens, DqSidebar, DqDashboard, DqCases, DqCase:
  * ~/memcap-work/zuiddrecht/project, canvas QaVhkmB26mfFGJs8VWUDRF). What the
  * tokens cannot say about the shapes the Conduction library draws, for this

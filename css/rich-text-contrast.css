@@ -29,6 +29,20 @@
 }
 
 /*
+ * The message's timestamp (`.date` in the info row under the bubble text) is
+ * muted text on the same bubble ground: under kvk the muted grey (#757575)
+ * on the pale bubble fails 1.4.3. It reads the bubble text colour like the
+ * message does.
+ */
+.message-main__info .date {
+	color: var(--color-main-text);
+}
+
+.message--sided.outgoing .message-main__info .date {
+	color: var(--color-primary-light-text, var(--color-main-text));
+}
+
+/*
  * Files list header: the sort button sits in a fixed-height header row. A set
  * whose NcButton carries vertical padding makes the button taller than the
  * row (48px in a 44px row under conduction-new), so its top and bottom are
@@ -56,4 +70,121 @@
 		--color-main-background-blur,
 		var(--color-main-background)
 	);
+}
+
+/*
+ * Muted text on the dark fill. Two shared pills paint muted text
+ * (`--color-text-maxcontrast`, or inherited from a muted parent) on
+ * `--color-background-dark`: Talk's day separator (`.messages-date__text`)
+ * and NcUserBubble's name (Files sidebar sharing, mentions). Nextcloud's own
+ * maxcontrast is tuned to pass on that fill; a set's muted token often passes
+ * only on white (kvk: #757575 on #efefef, about 4.1:1, a WCAG 1.4.3 failure).
+ * The pill is a small label on its own fill, so its text takes the main text
+ * colour, which every set guarantees on its background colours. The primary
+ * user bubble keeps its own primary-element text colour. Talk's scoped rule
+ * (`.messages-date__text[data-v-…]`) loads after ours with the same
+ * specificity, so the separator is reached through the list it sits in.
+ */
+.scroller__content .messages-date .messages-date__text,
+.user-bubble__content:not(.user-bubble__content--primary) .user-bubble__name {
+	color: var(--color-main-text);
+}
+
+/*
+ * App settings dialog (NcAppSettingsDialog, Talk's "Conversation settings"):
+ * the dialog box and its content pane are one surface. A set that tints the
+ * modal box (navy under conduction-new in dark mode) left the navigation
+ * column and the footer on that tint while the content pane stayed on the
+ * main background, so the dialog read as two grounds. The box takes the
+ * content pane's colour. The title sits in the 200px navigation column, so a
+ * long word (Dutch "Gespreksinstellingen") breaks instead of being clipped.
+ */
+.app-settings .modal-container {
+	background-color: var(--color-main-background) !important;
+}
+
+.app-settings .dialog__name {
+	overflow-wrap: anywhere;
+	hyphens: auto;
+}
+
+/*
+ * Sidebar tabs that draw an icon over a label (Talk's Participants and
+ * Shared items) grow to their content: the light layout fixes caption-only
+ * tabs to 36px, which clipped the label top and bottom.
+ */
+#app-sidebar-vue#app-sidebar-vue
+	.app-sidebar-tabs__tab:has(> [class*='sidebarTabsButton__icon']) {
+	height: auto !important;
+	min-height: 36px !important;
+	padding: 4px 8px 6px !important;
+}
+
+#app-sidebar-vue#app-sidebar-vue
+	.app-sidebar-tabs__tab
+	[class*='sidebarTabsButton__name'] {
+	flex-shrink: 0;
+	line-height: 1.3;
+}
+
+/*
+ * Avatar initials (NcAvatar): the library draws the letters in the user's
+ * generated colour on a 10% tint of that same colour, which fails 1.4.3 for
+ * every light hue (Talk participants "JB", "SP"). The letters read the main
+ * text colour; the tint keeps telling avatars apart.
+ */
+.avatardiv .avatardiv__initials-wrapper .avatardiv__initials {
+	color: var(--color-main-text) !important;
+}
+
+/*
+ * Talk's message composer: the emoji button is laid over the start of the
+ * editable, and the editable's inline padding came out smaller than the
+ * button, so the emoji sat on the placeholder's first letter. The start
+ * offset (also the placeholder's width basis) is at least one clickable area.
+ */
+.new-message-form .rich-contenteditable {
+	--contenteditable-inline-start-offset: max(
+		var(--contenteditable-inline-start-offset-base, 0px),
+		calc(var(--default-clickable-area, 44px) + 4px)
+	);
+}
+
+/*
+ * The guest footer line ("Conduction · a safe home for your data") sits
+ * straight on the page's plain background, with no card behind it. Nextcloud
+ * paints its link in the primary colour, which a set whose primary is also
+ * its guest ground (rijkshuisstijl, officeeu in dark mode) turns invisible.
+ * Both read the text colour that goes with that ground. The id is doubled
+ * to outrank nldesign's link rule, which carries `:not()` chains and !important.
+ */
+body#body-login#body-login footer.guest-box p.info,
+body#body-login#body-login footer.guest-box p.info a.entity-name {
+	color: var(--color-background-plain-text, var(--color-main-text)) !important;
+}
+
+body#body-login#body-login footer.guest-box p.info a.entity-name {
+	text-decoration: underline;
+}
+
+/*
+ * In dark mode the guest ground differs by set: some paint the plain
+ * background (rijkshuisstijl, a light grey), others the dark main one
+ * (conduction-new, commonground), and the plain-ground text colour is black
+ * on the second. The footer line therefore carries its own small plate in
+ * the main colours, which pass on every set by construction.
+ */
+@media (prefers-color-scheme: dark) {
+	body#body-login#body-login footer.guest-box p.info {
+		display: inline-block;
+		padding: 2px 8px;
+		border-radius: var(--border-radius-element, 8px);
+		background-color: var(--color-main-background) !important;
+	}
+
+	body#body-login#body-login footer.guest-box p.info,
+	body#body-login#body-login footer.guest-box p.info a.entity-name,
+	body#body-login#body-login footer.guest-box p.info a {
+		color: var(--color-main-text) !important;
+	}
 }

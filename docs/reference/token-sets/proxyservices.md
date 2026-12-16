@@ -2,7 +2,7 @@
 
 # Proxy Services
 
-Token set `proxyservices`: 122 declared by this set, 129 from the defaults layer.
+Token set `proxyservices`: 126 declared by this set, 129 from the defaults layer.
 
 Contrast: primary text on primary 16.67:1, primary on background 15.29:1 (pass).
 
@@ -345,6 +345,10 @@ Contrast: primary text on primary 16.67:1, primary on background 15.29:1 (pass).
 | `--proxyservices-color-orange-tint` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23fff1ec%22%2F%3E%3C%2Fsvg%3E) `#fff1ec` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23361003%22%2F%3E%3C%2Fsvg%3E) `#361003` | this set | |
 | `--proxyservices-color-soft` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23f3f3f3%22%2F%3E%3C%2Fsvg%3E) `#f3f3f3` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%231e1e1e%22%2F%3E%3C%2Fsvg%3E) `#1e1e1e` | this set | |
 | `--proxyservices-color-text` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23333333%22%2F%3E%3C%2Fsvg%3E) `#333333` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23cccccc%22%2F%3E%3C%2Fsvg%3E) `#cccccc` | this set | |
+| `--thematiq-login-logo-box-width` | `200px` | | this set | |
+| `--thematiq-login-logo-height` | `56px` | | this set | |
+| `--thematiq-login-logo-image-dark` | `url('../../img/logos/proxyservices-dark.svg')` | | this set | |
+| `--thematiq-login-logo-top` | `22px` | | this set | |
 | `--thematiq-navigation-rail-radius` | `0px` | | this set | |
 | `--thematiq-navigation-rail-weight` | `600` | | this set | |
 | `--thematiq-navigation-rail-width` | `3px` | | this set | |

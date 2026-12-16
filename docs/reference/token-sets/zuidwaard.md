@@ -2,7 +2,7 @@
 
 # Zuidwaard Installatietechniek
 
-Token set `zuidwaard`: 111 declared by this set, 129 from the defaults layer.
+Token set `zuidwaard`: 114 declared by this set, 129 from the defaults layer.
 
 Contrast: primary text on primary 10.98:1, primary on background 10.15:1 (pass).
 
@@ -324,6 +324,9 @@ Contrast: primary text on primary 10.98:1, primary on background 10.15:1 (pass).
 | `--nldesign-website-lead-font-size` | `18px` | | this set | |
 | `--nldesign-website-notice-border-width` | `1px` | | this set | |
 | `--nldesign-website-page-title-size` | `2.75rem` | | this set | |
+| `--thematiq-login-logo-box-width` | `196px` | | this set | |
+| `--thematiq-login-logo-height` | `56px` | | this set | |
+| `--thematiq-login-logo-top` | `22px` | | this set | |
 | `--thematiq-navigation-rail-radius` | `6px` | | this set | |
 | `--thematiq-navigation-rail-weight` | `600` | | this set | |
 | `--thematiq-navigation-rail-width` | `3px` | | this set | |

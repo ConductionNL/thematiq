@@ -73,6 +73,12 @@
 	 * 2.48 times as wide as it is high; 80px gives it 32px of height. */
 	--nldesign-logo-url: url('../../img/logos/commonground.svg');
 	--nldesign-logo-width: 80px;
+	/* Login card logo (the navy-bar mark is too light there): own wordmarks. */
+	--thematiq-login-logo-top: 22px;
+	--thematiq-login-logo-box-width: 140px;
+	--thematiq-login-logo-height: 56px;
+	--thematiq-login-logo-image: url('../../img/logos/commonground-on-light.svg');
+	--thematiq-login-logo-image-dark: url('../../img/logos/commonground-dark.svg');
 
 	/* Background colours, for hover states and the darker steps: the hover
 	 * of a row and Pleio's neutral ramp. The main background is managed by

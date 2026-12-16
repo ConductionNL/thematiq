@@ -132,6 +132,24 @@ export const PAGES: CorePage[] = [
 		},
 	},
 	{
+		id: 'talk-settings-dialog',
+		app: 'spreed',
+		path: '/apps/spreed',
+		ready: '#content-vue, #content',
+		steps: async (page) => {
+			await clickIf(
+				page,
+				`a[href*="/call/"]:has-text("${SEED_PREFIX}"), a:has-text("${SEED_PREFIX}")`,
+			)
+			await page
+				.locator('.toastify')
+				.evaluateAll((els) => els.forEach((el) => el.remove()))
+				.catch(() => undefined)
+			await clickIf(page, '.top-bar button[aria-label="Conversation actions"]')
+			await clickIf(page, '[role="menuitem"]:has-text("settings")')
+		},
+	},
+	{
 		id: 'talk-call-menu',
 		app: 'spreed',
 		path: '/apps/spreed',
