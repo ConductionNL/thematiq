@@ -1,0 +1,270 @@
+/**
+ * Provincie Zeeland Design Tokens
+ *
+ * No NL Design System theme exists for Provincie Zeeland. This set is
+ * Conduction's reading of the province's public brand guide (Beknopte
+ * huisstijlwijzer, May 2025) for the province's own use, and Provincie Zeeland
+ * has given permission for it; see zeeland.LICENSE.md.
+ *
+ * WHAT MAKES IT ZEELAND. Two blues and a madder red, with the earth of the
+ * land behind them. Zee donker #3D4853 is the ink and the footer, zee licht
+ * #4F5F7A is every action and link, meekrap licht #C2004B is the single accent
+ * (the colour of the madder plant, the province's dye), meekrap donker #9D0318
+ * is error. Land licht #82755A and land donker #6D6152 are the earth tones: the
+ * land tint is the warning surface and the notice band. Corners are square.
+ *
+ * The brand guide's typeface is DIN Next LT Pro (PF DIN Stencil for display),
+ * a foundry licence that Thematiq cannot ship. The set renders Barlow (SIL
+ * OFL 1.1, bundled by thematiq) until an administrator uploads DIN Next under
+ * Custom fonts.
+ *
+ * WHERE THE BRAND FAILS AA AND THIS SET AVOIDS IT. Meekrap on zee donker is
+ * 1.51:1: the two are never paired for text, not here and not in the layer.
+ * Land licht #82755A is 4.52:1 on white and misses on every tint, so text in
+ * the earth tone is land donker. zeeland.nl's link blue #0094F0 fails AA; links
+ * here are zee licht. The brand's own greys are not published, so the muted
+ * text (#5F6B78) and the control border (#767F8C) are zee donker lightened until
+ * they reach 4.5:1 and 3:1 on the workspace.
+ *
+ * Every text pair below reaches WCAG AA (4.5:1), computed, not estimated:
+ * white on #4F5F7A 6.46, on #3D4853 9.33, on #C2004B 6.18, on #9D0318 8.54,
+ * #4F5F7A on white 6.46, on the workspace #F3F4F6 5.87 and on #E9EDF3 5.50,
+ * #3D4853 on white 9.33, on the workspace 8.48, on #E9EDF3 7.94 and on #F1EDE4
+ * 7.99, #C2004B on white 6.18 and on #F3F4F6 5.62, #9D0318 on #FBE9EE 7.31,
+ * #6D6152 on white 6.03, on the workspace 5.48 and on #F1EDE4 5.16, #5F6B78 on
+ * white 5.44 and on the workspace 4.94, #2F6B3A on #E8F2EA 5.58.
+ */
+
+:root {
+	/* Primary interactive colour: zee licht */
+	--nldesign-color-primary: #4F5F7A;
+	--nldesign-color-primary-text: #ffffff;
+	--nldesign-color-primary-hover: #3D4853;
+	--nldesign-color-primary-light: #E9EDF3;
+	--nldesign-color-primary-light-hover: #DCE2EB;
+	/* Text on the light primary: zee donker, 7.94:1 on #E9EDF3. */
+	--nldesign-color-primary-light-text: #3D4853;
+
+	/* Provincie Zeeland palette, from the brand guide */
+	--zeeland-color-sea-dark: #3D4853;
+	--zeeland-color-sea-light: #4F5F7A;
+	--zeeland-color-madder-light: #C2004B;
+	--zeeland-color-madder-dark: #9D0318;
+	--zeeland-color-land-light: #82755A;
+	--zeeland-color-land-dark: #6D6152;
+	--zeeland-color-land-tint: #F1EDE4;
+	--zeeland-color-sea-tint: #E9EDF3;
+	--zeeland-color-surface: #F3F4F6;
+
+	/* Background colours, for hover states and the darker steps. */
+	--nldesign-color-background-hover: #ECEEF1;
+	--nldesign-color-background-dark: #E4E7EB;
+	--nldesign-color-background-darker: #D3D8DE;
+
+	/* Header: white with zee donker text, the brand stripe on its edge. */
+	--nldesign-color-header-background: #ffffff;
+	--nldesign-color-header-text: #3D4853;
+	--nldesign-header-border-bottom: 1px solid rgba(61, 72, 83, 0.12);
+
+	/* Navigation */
+	--nldesign-color-nav-background: #ffffff;
+
+	/* Text colours: zee donker for text, a lighter step for muted text. */
+	--nldesign-color-text: #3D4853;
+	--nldesign-color-text-muted: #5F6B78;
+	--nldesign-color-text-light: #ffffff;
+
+	/* Status colours. Error is meekrap donker, 8.54:1 on white; warning is the
+	 * earth tone's dark step, so a warning sits on the land tint. */
+	--nldesign-color-error: #9D0318;
+	--nldesign-color-error-rgb: 157, 3, 24;
+	--nldesign-color-error-hover: #7E0213;
+	--nldesign-color-warning: #6D6152;
+	--nldesign-color-warning-rgb: 109, 97, 82;
+	--nldesign-color-success: #2F6B3A;
+	--nldesign-color-success-rgb: 47, 107, 58;
+	--nldesign-color-info: #4F5F7A;
+	--nldesign-color-info-rgb: 79, 95, 122;
+
+	/* Border colours. The dark step is for control borders (3:1 and over). */
+	--nldesign-color-border: #D9DEE5;
+	--nldesign-color-border-dark: #767F8C;
+
+	/* Focus: a 2px ring in zee donker (9.33:1), the halo in zee licht at 50%. */
+	--nldesign-color-focus: rgba(79, 95, 122, 0.5);
+	--nldesign-color-focus-rgb: 79, 95, 122;
+	--nldesign-color-focus-ring: #3D4853;
+
+	/* Link colours: zee licht, never the site's #0094F0 (fails AA). */
+	--nldesign-color-link: #4F5F7A;
+	--nldesign-color-link-hover: #3D4853;
+
+	/* Button colours: zee licht with white text. */
+	--nldesign-color-button-primary-background: #4F5F7A;
+	--nldesign-color-button-primary-text: #ffffff;
+	--nldesign-color-button-primary-border: #4F5F7A;
+	--nldesign-color-button-primary-hover: #3D4853;
+	--nldesign-component-button-font-weight: 500;
+
+	/* Typography: DIN Next LT Pro when an administrator uploads it, Barlow
+	 * (bundled, OFL) until then. */
+	--nldesign-font-family: 'DIN Next LT Pro', 'Barlow', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+	/* Headings: zee donker, medium weight. */
+	--nldesign-component-heading-1-color: #3D4853;
+	--nldesign-component-heading-1-font-weight: 600;
+	--nldesign-component-heading-2-color: #3D4853;
+	--nldesign-component-heading-2-font-weight: 600;
+
+	/* Tables: a zee donker header with white text, 9.33:1. */
+	--nldesign-component-table-header-background-color: #3D4853;
+	--nldesign-component-table-header-color: #ffffff;
+
+	/* Border radius: square, as the brand's blocks. Avatars and pills stay
+	 * round. Literals, not var(): overrides.css maps Nextcloud's scale FROM
+	 * these tokens. */
+	--nldesign-border-radius: 0px;
+	--nldesign-border-radius-small: 0px;
+	--nldesign-border-radius-large: 0px;
+	--nldesign-border-radius-rounded: 0px;
+	--nldesign-border-radius-pill: 100px;
+
+	/* The selected navigation entry: zee licht with white text where
+	 * Nextcloud fills it solid (6.46:1); the soft style paints the sea tint
+	 * with zee donker text. */
+	--nldesign-component-navigation-active-background-color: #4F5F7A;
+	--nldesign-component-navigation-active-color: #ffffff;
+
+	/* The count badge in the navigation: meekrap licht with white, 6.18:1. */
+	--nldesign-component-navigation-badge-background-color: #C2004B;
+	--nldesign-component-navigation-badge-color: #ffffff;
+
+	/* The workspace: a cool grey that white cards sit on. */
+	--nldesign-component-content-surface-background-color: #F3F4F6;
+	--nldesign-component-content-card-shadow-color: rgba(61, 72, 83, 0.1);
+
+	/* Status pills: a light tint with dark text of the same hue.
+	 * info 7.94:1, success 5.58:1, warning 5.16:1, error 7.31:1. */
+	--nldesign-component-status-badge-info-background-color: #E9EDF3;
+	--nldesign-component-status-badge-info-color: #3D4853;
+	--nldesign-component-status-badge-success-background-color: #E8F2EA;
+	--nldesign-component-status-badge-success-color: #2F6B3A;
+	--nldesign-component-status-badge-warning-background-color: #F1EDE4;
+	--nldesign-component-status-badge-warning-color: #6D6152;
+	--nldesign-component-status-badge-error-background-color: #FBE9EE;
+	--nldesign-component-status-badge-error-color: #9D0318;
+	/* A pill without a status colour: the grey tint and pill text. */
+	--nldesign-component-status-badge-neutral-background-color: #EEF0F2;
+	--nldesign-component-status-badge-neutral-color: #3D4853;
+
+	/* The NL Design System hue tints a status colour is painted on. */
+	--nl-color-blue-light: #E9EDF3;
+	--nl-color-purple-light: #ECE9F4;
+	--nl-color-green-light: #E8F2EA;
+	--nl-color-orange-light: #F1EDE4;
+	--nl-color-red-light: #FBE9EE;
+	--nl-color-teal-light: #E3F0F1;
+	--nl-color-grey-light: #EEF0F2;
+
+	/* The text a status pill sets on its tint. */
+	--nl-color-blue-text: #3D4853;
+	--nl-color-purple-text: #4A3F8F;
+	--nl-color-green-text: #2F6B3A;
+	--nl-color-orange-text: #6D6152;
+	--nl-color-red-text: #9D0318;
+	--nl-color-teal-text: #1D5E66;
+	--nl-color-grey-text: #3D4853;
+
+	/* The login card's shadow. */
+	--nldesign-login-card-shadow-color: rgba(61, 72, 83, 0.14);
+
+	/* The brand stripe: zee donker, zee licht and land licht in 1 : 4 : 2,
+	 * 4px high, square ends. Meekrap stays out of it: one accent. */
+	--nldesign-brand-stripe-color-1: #3D4853;
+	--nldesign-brand-stripe-color-2: #4F5F7A;
+	--nldesign-brand-stripe-color-3: #82755A;
+	--nldesign-brand-stripe-ratio-1: 1;
+	--nldesign-brand-stripe-ratio-2: 4;
+	--nldesign-brand-stripe-ratio-3: 2;
+	--nldesign-brand-stripe-height: 4px;
+	--nldesign-brand-stripe-image: linear-gradient(90deg, #3D4853 0 200px, #4F5F7A 200px 80%, #82755A 80%);
+	--nldesign-brand-stripe-image-inverse: linear-gradient(270deg, #3D4853 0 200px, #4F5F7A 200px 80%, #82755A 80%);
+	--nldesign-login-brand-stripe-image: linear-gradient(90deg, #3D4853 0 50%, #4F5F7A 50% 85%, #82755A 85%);
+	--nldesign-login-brand-stripe-height: 5px;
+
+	/* THE WEBSITE (openspec/changes/brand-motif-on-portals). Read only by
+	 * css/public-bridge.css.
+	 * The accent: meekrap licht, for the menu item on screen, count badges and
+	 * the soft selected entry. White on it 6.18:1; never on zee donker. */
+	--nldesign-color-accent: #C2004B;
+	--nldesign-color-accent-light: #FBE9EE;
+	--nldesign-color-accent-text: #9D0318;
+	/* The footer band: zee donker with white text, 9.33:1. */
+	--nldesign-color-footer-background: #3D4853;
+	--nldesign-color-footer-text: #ffffff;
+	/* The logo slot. The set ships no logo: an administrator uploads it. */
+	--nldesign-website-logo-height: 48px;
+	--nldesign-website-logo-width: 200px;
+	--nldesign-website-logo-text-size: 0;
+	--nldesign-logo-width: 200px;
+	--thematiq-bar-logo-width: 34px;
+	--thematiq-bar-logo-height: 34px;
+	--thematiq-bar-logo-gap: 0px;
+	--nldesign-login-watermark-image: var(--image-logoheader, none);
+	--nldesign-emblem-url: var(--image-logoheader, none);
+	/* The hero on the website: the sea tint with zee donker type, the first
+	 * button in zee licht. */
+	--nldesign-hero-background-color: #E9EDF3;
+	--nldesign-hero-title-color: #3D4853;
+	--nldesign-hero-body-color: #3D4853;
+	--nldesign-hero-action-background-color: #4F5F7A;
+	--nldesign-hero-action-color: #ffffff;
+	/* The website's corners: square. */
+	--nldesign-website-border-radius: 0px;
+	--nldesign-website-border-radius-large: 0px;
+	/* The type scale. */
+	--nldesign-website-heading-1-font-size: 2.5rem;
+	--nldesign-website-heading-2-font-size: 1.9rem;
+	--nldesign-website-heading-3-font-size: 1.5rem;
+	--nldesign-website-page-title-size: 2.5rem;
+	--nldesign-website-page-title-line-height: 1.1;
+	--nldesign-website-content-font-size: 1.1rem;
+	--nldesign-website-lead-font-size: 1.2rem;
+	/* Controls: a 1px border (#767F8C, 3:1 on the workspace). */
+	--nldesign-website-control-border-width: 1px;
+	--nldesign-website-control-border-color: #767F8C;
+	--nldesign-website-control-font-size: 1.1rem;
+	--nldesign-website-button-font-weight: 500;
+	--nldesign-website-button-padding-block: 9px;
+	--nldesign-website-button-padding-inline: 32px;
+	--nldesign-website-page-max-width: 1200px;
+	--nldesign-website-band-max-width: 1200px;
+	--nldesign-website-header-max-width: 1200px;
+	/* The menu item on screen: a meekrap line under it. */
+	--nldesign-website-nav-current-color: #C2004B;
+	--nldesign-website-tab-line-color: #D9DEE5;
+	--nldesign-website-tab-current-color: #C2004B;
+	--nldesign-website-card-border-color: #D9DEE5;
+	/* Process steps: done is filled zee licht with a white tick, current is
+	 * white with a ring and a number in zee licht (6.46:1). */
+	--nldesign-website-step-marker-size: 36px;
+	--nldesign-website-step-done-color: #4F5F7A;
+	--nldesign-website-step-done-mark-color: #ffffff;
+	--nldesign-website-step-current-color: #4F5F7A;
+	--nldesign-website-step-current-background-color: #ffffff;
+	/* A plain notice: the sea tint with a hairline; zee donker on it 7.94:1. */
+	--nldesign-website-notice-background-color: #E9EDF3;
+	--nldesign-website-notice-border-color: #C3CCDA;
+	--nldesign-website-notice-border-width: 1px;
+	--nldesign-website-notice-color: #3D4853;
+	/* The attention strip: the land tint with a land border, 7.99:1. */
+	--nldesign-website-attention-background-color: #F1EDE4;
+	--nldesign-website-attention-border-color: #82755A;
+	--nldesign-website-attention-color: #3D4853;
+	--nldesign-color-surface: #F3F4F6;
+	--nldesign-website-color-text-muted: #5F6B78;
+	--nldesign-website-placeholder-background-color: #DDE2E8;
+
+	/* A dashboard card carries its title and body on one surface. */
+	--nldesign-component-dashboard-card-header-border-style: none;
+}
