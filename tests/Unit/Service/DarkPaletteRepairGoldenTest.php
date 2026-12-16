@@ -47,6 +47,7 @@ use ReflectionClassConstant;
  * @uses   \OCA\Thematiq\Service\CssDeclarationScanner
  * @uses \OCA\Thematiq\Service\ColourRgba
  * @uses   \OCA\Thematiq\Service\RuntimeFile\AppFilePath
+ * @uses   \OCA\Thematiq\Service\ManifestTokenSetChain
  */
 class DarkPaletteRepairGoldenTest extends TestCase {
 

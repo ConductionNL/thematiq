@@ -9,5 +9,6 @@
 
 ## 3. Follow-up
 - [x] 3.1a Dark generator resolves the chain (light tokens and dark blocks root first; a parent edit makes the child's dark file stale)
-- [ ] 3.1 Contrast report and token gate resolve the chain, then frankendesk's files shrink to deltas
+- [x] 3.1b Contrast audit (report, portal cascade) resolves the chain through ManifestTokenSetChain, shared with the dark generator
+- [ ] 3.1 Token gate tests resolve the chain, then frankendesk's files shrink to deltas
 - [ ] 3.2 Dark palette generator derives workspace surface and status tints (second PR)

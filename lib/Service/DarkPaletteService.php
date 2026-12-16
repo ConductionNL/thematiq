@@ -741,10 +741,6 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	/**
 	 * The set and the ancestors it extends, root first, the set itself last.
 	 *
-	 * Reads `extends` from the shipped manifest with the same rules as TokenSetChain
-	 * (a known, other set; cycle-safe; at most TokenSetChain::MAX_DEPTH ancestors), so the
-	 * generator and the layer order agree without the generator needing the app container.
-	 *
 	 * @param string $appPath The app root.
 	 * @param string $setId   The token set id.
 	 *
@@ -753,26 +749,7 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	 * @spec openspec/changes/token-set-inheritance/tasks.md#task-3.1
 	 */
 	private function chainOf(string $appPath, string $setId): array {
-		$parents = [];
-		foreach ((new TokenSetManifestFile())->entries(appPath: $appPath) as $entry) {
-			if (is_array($entry) === true && is_string($entry['id'] ?? null) === true) {
-				$parents[$entry['id']] = $entry['extends'] ?? null;
-			}
-		}
-
-		$chain = [$setId];
-		$current = $setId;
-		while (count($chain) <= TokenSetChain::MAX_DEPTH) {
-			$parent = ($parents[$current] ?? null);
-			if (is_string($parent) === false || array_key_exists($parent, $parents) === false || in_array($parent, $chain, true) === true) {
-				break;
-			}
-
-			array_unshift($chain, $parent);
-			$current = $parent;
-		}
-
-		return $chain;
+		return (new ManifestTokenSetChain())->of(appPath: $appPath, setId: $setId);
 	}//end chainOf()
 
 	/**

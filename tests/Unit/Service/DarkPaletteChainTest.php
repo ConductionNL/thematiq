@@ -32,6 +32,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Thematiq\Service\RuntimeFile\DirectoryRuntimeFileStore
  * @uses   \OCA\Thematiq\Service\RuntimeFile\RuntimeFileNames
  * @uses   \OCA\Thematiq\Service\RuntimeFile\LocalFile
+ * @uses   \OCA\Thematiq\Service\ManifestTokenSetChain
  *
  * @spec openspec/changes/token-set-inheritance/tasks.md#task-3.1
  */
