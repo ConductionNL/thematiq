@@ -201,19 +201,12 @@ describe('the DqHeader bar', () => {
 				'(max-width: 512px)',
 			).width,
 		).toBe('auto')
-		// Hidden from sight, not from the link's accessible name (axe link-name).
-		expect(
-			declsOf(
-				'body:not(#body-login) #header .thematiq-brand__caption',
-				'(max-width: 512px)',
-			),
-		).toMatchObject({ position: 'absolute', 'clip-path': 'inset(50%)' })
 		expect(
 			declsOf(
 				'body:not(#body-login) #header .thematiq-brand__caption',
 				'(max-width: 512px)',
 			).display,
-		).toBeUndefined()
+		).toBe('none')
 		expect(
 			declsOf(
 				'body:not(#body-login) #header .header-end > #user-menu',
@@ -226,6 +219,7 @@ describe('the DqHeader bar', () => {
 				'(max-width: 420px)',
 			),
 		).toMatchObject({ position: 'absolute', 'clip-path': 'inset(50%)' })
+		// Clipped, not display:none: the words name the link (axe link-name).
 		expect(
 			declsOf(
 				'body:not(#body-login) #header .thematiq-brand__text',

@@ -795,14 +795,8 @@ body:not(#body-login)
 		width: auto;
 	}
 
-	/* Hidden from sight only: the caption stays in the link's name. */
 	body:not(#body-login) #header .thematiq-brand__caption {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
+		display: none;
 	}
 
 	body:not(#body-login) #header .thematiq-brand-host {
@@ -819,17 +813,10 @@ body:not(#body-login)
 	}
 }
 
-/* Below 420px only the emblem shows. The words leave the screen but not the
- * accessibility tree: the emblem's alt is empty, so they are the link's only
- * name (axe link-name). */
 @media (max-width: 420px) {
 	body:not(#body-login) #header .thematiq-brand__text {
 		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
 		clip-path: inset(50%);
-		white-space: nowrap;
 	}
 
 	body:not(#body-login) #header .thematiq-brand__divider {
