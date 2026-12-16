@@ -556,9 +556,37 @@
 }
 
 .file-picker .file-picker__name-container {
-	gap: 12px !important;
+	gap: 0 !important;
 	font-weight: 600 !important;
 	color: var(--tq-files-ink) !important;
+}
+
+/* The name and its extension sit together; only the preview is 12px from them. The preview is a 28 x 32 hex on the light ground. */
+.file-picker .file-picker__name-container > :first-child {
+	flex: 0 0 28px !important;
+	width: 28px !important;
+	height: 32px !important;
+	margin-right: 12px !important;
+	clip-path: var(--tq-files-hex) !important;
+	background-color: var(--color-primary-element-light) !important;
+	background-size: 18px 18px !important;
+	background-repeat: no-repeat !important;
+	background-position: center !important;
+}
+
+/* The sort heads are buttons inside the th: they carry their own font, so the mono face is set on them. */
+.file-picker .file-picker__files th .button-vue,
+.file-picker .file-picker__files th .button-vue__text {
+	font: 500 11px var(--font-face-mono, 'IBM Plex Mono', ui-monospace, monospace) !important;
+	letter-spacing: 0.08em !important;
+	text-transform: uppercase !important;
+	color: var(--tq-files-muted) !important;
+}
+
+.file-picker .file-picker__files td.row-size,
+.file-picker .file-picker__files td.row-modified {
+	font: 400 12px var(--font-face-mono, 'IBM Plex Mono', ui-monospace, monospace) !important;
+	color: var(--tq-files-muted) !important;
 }
 
 .file-picker .file-picker__file-extension {
