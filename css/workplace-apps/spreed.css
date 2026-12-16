@@ -320,6 +320,7 @@
 	/* Talk keeps the date sticky at the top of the stream: give it the
 	   stream ground so it never draws over a message scrolled under it. */
 	background: var(--tk-ground);
+	z-index: 2;
 }
 
 :is(#content, #content-vue).app-spreed li.messages-date::before,
@@ -652,14 +653,15 @@
 	) {
 	border-color: var(--tk-accent);
 	background: var(--tk-edge);
-	color: var(--tk-strong);
+	/* The primary NcButton colour of the set is !important. */
+	color: var(--tk-strong) !important;
 }
 
 :is(#content, #content-vue).app-spreed
 	.reactions-wrapper
 	button.reaction-button--trigger
 	:is(.button-vue__text, .button-vue__wrapper) {
-	color: inherit;
+	color: inherit !important;
 }
 
 /* Composer: the emoji button sits inside the field, at its left. */
