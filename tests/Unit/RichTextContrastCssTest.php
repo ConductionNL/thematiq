@@ -68,11 +68,30 @@ class RichTextContrastCssTest extends TestCase {
 			foreach (explode(',', $block) as $selector) {
 				$selector = trim($selector);
 				$this->assertTrue(
-					condition: str_contains($selector, '.message-main__text') || str_contains($selector, '.files-list__row-head ') || str_ends_with($selector, '> .app-navigation-entry--pinned'),
+					condition: str_contains($selector, '.message-main__text')
+						|| str_contains($selector, '.files-list__row-head ')
+						|| str_ends_with($selector, '> .app-navigation-entry--pinned')
+						|| str_starts_with($selector, '#app-sidebar-vue#app-sidebar-vue'),
 					message: 'Selector outside the allowed scopes: ' . $selector
 				);
 			}
 		}
+	}
+
+	/**
+	 * A sidebar tab that draws an icon over its label grows with both, and its
+	 * bottom padding keeps the library's 4px active bar below the label (T1).
+	 *
+	 * @return void
+	 */
+	public function testSidebarTabWithIconGrowsWithItsContent(): void {
+		$css = $this->css();
+		$selector = "#app-sidebar-vue#app-sidebar-vue\n\t.app-sidebar-tabs__nav\n\t> .app-sidebar-tabs__tab:has(> [class*='sidebarTabsButton__icon'])";
+		$this->assertStringContainsString(needle: $selector, haystack: $css);
+		$rule = substr($css, strpos($css, $selector));
+		$rule = substr($rule, 0, strpos($rule, '}'));
+		$this->assertStringContainsString(needle: 'height: auto !important', haystack: $rule);
+		$this->assertStringContainsString(needle: 'padding: 4px 12px 10px !important', haystack: $rule);
 	}
 
 	/**
