@@ -944,7 +944,11 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 		foreach ($bands as $band) {
 			// The header band is the app bar only (`--nldesign-color-header-*`): a
 			// table header or a column header is a surface of the page, not of the bar.
-			$pattern = ($band === 'header') ? '/-color-header(-|$)/' : '/-' . preg_quote($band, '/') . '(-|$)/';
+			$pattern = '/-' . preg_quote($band, '/') . '(-|$)/';
+			if ($band === 'header') {
+				$pattern = '/-color-header(-|$)/';
+			}
+
 			if (preg_match($pattern, $token) === 1) {
 				return true;
 			}
