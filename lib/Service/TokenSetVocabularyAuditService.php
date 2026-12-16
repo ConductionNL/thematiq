@@ -202,7 +202,16 @@ class TokenSetVocabularyAuditService {
 		}
 
 		$auditable = in_array($set->designSystem(), $this->nldesignConsumingSystems(appPath: $appPath), true);
-		$declarations = $this->declarationsOf(appPath: $appPath, filePath: $appPath . '/css/tokens/' . $id . '.css');
+		// A set that extends another declares only its deltas: judge what the page
+		// resolves, the ancestors' declarations root first, the set's own on top.
+		$declarations = [];
+		foreach ((new ManifestTokenSetChain())->of(appPath: $appPath, setId: $id) as $member) {
+			$declarations = array_merge(
+				$declarations,
+				$this->declarationsOf(appPath: $appPath, filePath: $appPath . '/css/tokens/' . $member . '.css')
+			);
+		}
+
 		$verdict = $this->vocabularyFindings(appPath: $appPath, declarations: $declarations)
 			+ $this->primaryFindings(meta: $meta, cssValue: ($declarations['--nldesign-color-primary'] ?? null));
 

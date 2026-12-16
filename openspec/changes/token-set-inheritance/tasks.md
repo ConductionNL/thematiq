@@ -10,5 +10,6 @@
 ## 3. Follow-up
 - [x] 3.1a Dark generator resolves the chain (light tokens and dark blocks root first; a parent edit makes the child's dark file stale)
 - [x] 3.1b Contrast audit (report, portal cascade) resolves the chain through ManifestTokenSetChain, shared with the dark generator
-- [ ] 3.1 Token gate tests resolve the chain, then frankendesk's files shrink to deltas
+- [x] 3.1a2 Vocabulary audit (`TokenSetVocabularyAuditService`) and frankendesk's spec judge the resolved chain; frankendesk's file drops the 3 tokens that repeated lasuite's value (header and nav fills stay: the converter repair reads the set's own file)
+- [ ] 3.1 Browser/axe proof for frankendesk (needs a Nextcloud stack)
 - [ ] 3.2 Dark palette generator derives workspace surface and status tints (second PR)

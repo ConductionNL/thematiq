@@ -59,6 +59,7 @@ use Random\Randomizer;
  * @uses   \OCA\Thematiq\Service\CompiledJsonFile
  * @uses   \OCA\Thematiq\Service\DecodedJsonFile
  * @uses   \OCA\Thematiq\Service\ManifestTokenSetChain
+ * @uses   \OCA\Thematiq\Service\TokenSetManifestFile
  */
 class TokenSetCatalogueGoldenTest extends TestCase {
 
