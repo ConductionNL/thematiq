@@ -762,7 +762,7 @@ class LoginCopyServiceTest extends TestCase {
 
 		$copy = $this->service()->resolveCopy(tokenSet: 'conduction-new', language: 'nl');
 
-		$this->assertSame(['originX' => '20%', 'emblem' => 'img/logos/conduction-new-emblem-white.svg'], $copy['hexWave']);
+		$this->assertSame(expected: ['originX' => '20%', 'emblem' => 'img/logos/conduction-new-emblem-white.svg'], actual: $copy['hexWave']);
 	}//end testSetHexWaveReachesTheCopy()
 
 	/**
@@ -775,12 +775,12 @@ class LoginCopyServiceTest extends TestCase {
 	public function testAdministratorSwitchesTheHexWaveOff(): void {
 		$this->configure(
 			login: ['hex_wave' => ['origin_x' => '20%']],
-			override: (string) json_encode(['hex_wave' => ['enabled' => false]])
+			override: (string) json_encode(value: ['hex_wave' => ['enabled' => false]])
 		);
 
 		$copy = $this->service()->resolveCopy(tokenSet: 'conduction-new', language: 'nl');
 
-		$this->assertArrayNotHasKey('hexWave', $copy);
+		$this->assertArrayNotHasKey(key: 'hexWave', array: $copy);
 	}//end testAdministratorSwitchesTheHexWaveOff()
 }//end class
 

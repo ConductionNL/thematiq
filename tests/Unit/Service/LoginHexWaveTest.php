@@ -37,8 +37,8 @@ class LoginHexWaveTest extends TestCase {
 			source: ['hex_wave' => ['origin_x' => '20%', 'origin_y' => 180, 'cell' => 38, 'emblem' => 'img/logos/conduction-new-emblem-white.svg']]
 		);
 		$this->assertSame(
-			['originX' => '20%', 'originY' => 180, 'cell' => 38, 'emblem' => 'img/logos/conduction-new-emblem-white.svg'],
-			$block
+			expected: ['originX' => '20%', 'originY' => 180, 'cell' => 38, 'emblem' => 'img/logos/conduction-new-emblem-white.svg'],
+			actual: $block
 		);
 	}//end testFullBlock()
 
@@ -48,9 +48,9 @@ class LoginHexWaveTest extends TestCase {
 	 * @return void
 	 */
 	public function testAbsentOrOff(): void {
-		$this->assertNull(LoginHexWave::fromSource(source: []));
-		$this->assertNull(LoginHexWave::fromSource(source: ['hex_wave' => 'yes']));
-		$this->assertNull(LoginHexWave::fromSource(source: ['hex_wave' => ['enabled' => false, 'cell' => 38]]));
+		$this->assertNull(actual: LoginHexWave::fromSource(source: []));
+		$this->assertNull(actual: LoginHexWave::fromSource(source: ['hex_wave' => 'yes']));
+		$this->assertNull(actual: LoginHexWave::fromSource(source: ['hex_wave' => ['enabled' => false, 'cell' => 38]]));
 	}//end testAbsentOrOff()
 
 	/**
@@ -59,7 +59,7 @@ class LoginHexWaveTest extends TestCase {
 	 * @return void
 	 */
 	public function testEmptyBlockUsesDefaults(): void {
-		$this->assertSame([], LoginHexWave::fromSource(source: ['hex_wave' => []]));
+		$this->assertSame(expected: [], actual: LoginHexWave::fromSource(source: ['hex_wave' => []]));
 	}//end testEmptyBlockUsesDefaults()
 
 	/**
@@ -76,8 +76,8 @@ class LoginHexWaveTest extends TestCase {
 				'emblem' => '../../config/config.php',
 			]]
 		);
-		$this->assertSame([], $block);
-		$this->assertNull(LoginHexWave::fromSource(source: ['hex_wave' => ['emblem' => 'https://evil.example/x.svg']])['emblem'] ?? null);
+		$this->assertSame(expected: [], actual: $block);
+		$this->assertSame(expected: [], actual: LoginHexWave::fromSource(source: ['hex_wave' => ['emblem' => 'https://evil.example/x.svg']]));
 	}//end testInvalidValuesAreLeftOut()
 
 	/**
@@ -86,13 +86,13 @@ class LoginHexWaveTest extends TestCase {
 	 * @return void
 	 */
 	public function testIsOrigin(): void {
-		$this->assertTrue(LoginHexWave::isOrigin(value: 0));
-		$this->assertTrue(LoginHexWave::isOrigin(value: 12.5));
-		$this->assertTrue(LoginHexWave::isOrigin(value: '100%'));
-		$this->assertTrue(LoginHexWave::isOrigin(value: '7.5%'));
-		$this->assertFalse(LoginHexWave::isOrigin(value: -1));
-		$this->assertFalse(LoginHexWave::isOrigin(value: '101%'));
-		$this->assertFalse(LoginHexWave::isOrigin(value: '20px'));
-		$this->assertFalse(LoginHexWave::isOrigin(value: null));
+		$this->assertTrue(condition: LoginHexWave::isOrigin(value: 0));
+		$this->assertTrue(condition: LoginHexWave::isOrigin(value: 12.5));
+		$this->assertTrue(condition: LoginHexWave::isOrigin(value: '100%'));
+		$this->assertTrue(condition: LoginHexWave::isOrigin(value: '7.5%'));
+		$this->assertFalse(condition: LoginHexWave::isOrigin(value: -1));
+		$this->assertFalse(condition: LoginHexWave::isOrigin(value: '101%'));
+		$this->assertFalse(condition: LoginHexWave::isOrigin(value: '20px'));
+		$this->assertFalse(condition: LoginHexWave::isOrigin(value: null));
 	}//end testIsOrigin()
 }//end class

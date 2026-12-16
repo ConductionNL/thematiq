@@ -31,6 +31,8 @@ namespace OCA\Thematiq\Service;
  * `enabled: false` switches it off (the administrator's override can do that
  * for a set that ships it). Colours, speed and rhythm are the set's
  * `--cn-hex-wave-*` tokens in its CSS, not values here.
+ *
+ * @spec openspec/changes/login-hex-wave/specs/login-hex-wave/spec.md#requirement-a-token-set-may-draw-the-hex-wave-behind-its-login-page
  */
 final class LoginHexWave {
 	/**
@@ -81,6 +83,8 @@ final class LoginHexWave {
 	 * @param mixed $value The value.
 	 *
 	 * @return bool True when it is.
+	 *
+	 * @spec openspec/changes/login-hex-wave/specs/login-hex-wave/spec.md#requirement-a-token-set-may-draw-the-hex-wave-behind-its-login-page
 	 */
 	public static function isOrigin(mixed $value): bool {
 		if (is_int($value) === true || is_float($value) === true) {
