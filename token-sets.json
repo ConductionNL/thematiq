@@ -1323,8 +1323,8 @@
 		},
 		"login": {
 			"title": {
-				"nl": "Inloggen bij de werkplek",
-				"en": "Sign in to the workplace"
+				"nl": "Log in op je werkplek",
+				"en": "Sign in to your workplace"
 			},
 			"subtitle": {
 				"nl": "Voor medewerkers van Conduction.",
@@ -1346,6 +1346,7 @@
 				"nl": "Wachtwoord vergeten?",
 				"en": "Forgot your password?"
 			},
+			"reset_place": "beside_password",
 			"divider": {
 				"nl": "of",
 				"en": "or"
@@ -1353,6 +1354,13 @@
 			"footer": {
 				"nl": "Conduction · werkplek op Nextcloud",
 				"en": "Conduction · workplace on Nextcloud"
+			},
+			"hex_wave": {
+				"origin_x": 100,
+				"origin_y": 84,
+				"origin_x_narrow": 48,
+				"origin_y_narrow": 52,
+				"emblem": "img/logos/conduction-new-emblem-white.svg"
 			}
 		}
 	},

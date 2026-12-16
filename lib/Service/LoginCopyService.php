@@ -70,6 +70,13 @@ class LoginCopyService {
 	public const GRID_SCRIPT = 'vendor/loginGrid';
 
 	/**
+	 * The hex wave's bundle under js/ (src/loginHexWave.js, built by webpack).
+	 *
+	 * @var string
+	 */
+	public const HEX_WAVE_SCRIPT = 'vendor/loginHexWave';
+
+	/**
 	 * The guest pages' footer script under `js/`, without the extension.
 	 *
 	 * @var string
@@ -102,6 +109,7 @@ class LoginCopyService {
 		'remember_default',
 		'submit_label',
 		'reset_label',
+		'reset_place',
 		'device_label',
 		'divider',
 		'parts_label',
@@ -229,8 +237,17 @@ class LoginCopyService {
 				if ($grid !== null) {
 					$copy['grid'] = $grid;
 				}
-			}
-		}
+
+				// The administrator's `hex_wave: {enabled: false}` switches off the set's.
+				if (isset($source['hex_wave']) === true) {
+					unset($copy['hexWave']);
+					$wave = LoginHexWave::fromSource(source: $source);
+					if ($wave !== null) {
+						$copy['hexWave'] = $wave;
+					}
+				}
+			}//end if
+		}//end foreach
 
 		// The administrator's grid for this set replaces the set's as a whole; an empty one removes it.
 		$ownGrid = json_decode($this->sources->config->getAppValue(Application::APP_ID, LoginGrid::OVERRIDE_PREFIX . $tokenSet, ''), true);
@@ -269,7 +286,8 @@ class LoginCopyService {
 
 	/**
 	 * Whether a picked value may be shown: any value, for the footer link only a web address or a path here,
-	 * for Remember me's default only `on` or `off`, and for the SSO icon only one SVG path.
+	 * for Remember me's default only `on` or `off`, for the reset link's place only `below` or `beside_password`,
+	 * and for the SSO icon only one SVG path.
 	 *
 	 * @param string $key The copy key.
 	 * @param string|null $value The picked value, null when there is none.
@@ -285,6 +303,10 @@ class LoginCopyService {
 
 		if ($key === 'remember_default') {
 			return in_array($value, ['on', 'off'], true);
+		}
+
+		if ($key === 'reset_place') {
+			return in_array($value, ['below', 'beside_password'], true);
 		}
 
 		if ($key === 'sso_icon') {
@@ -345,10 +367,18 @@ class LoginCopyService {
 
 		unset($copy[$dropped]);
 
+		if (isset($copy['hexWave']) === true && $this->hasHexWaveBundle() === false) {
+			unset($copy['hexWave']);
+		}
+
 		$this->sources->initialState->provideInitialState(self::STATE_KEY, $copy);
 		$this->emitScript();
 		if ($gridShown === true) {
 			$this->emitGridScript();
+		}
+
+		if (isset($copy['hexWave']) === true) {
+			$this->emitHexWaveScript();
 		}
 	}//end provideCopy()
 
@@ -435,4 +465,28 @@ class LoginCopyService {
 	protected function emitGridScript(): void {
 		\OCP\Util::addScript(application: Application::APP_ID, file: self::GRID_SCRIPT);
 	}//end emitGridScript()
+
+	/**
+	 * Whether the hex wave's bundle is built (`npm run build`). Without it the page keeps its static ground.
+	 *
+	 * @return bool True when js/vendor/loginHexWave.js exists.
+	 *
+	 * @spec openspec/changes/login-hex-wave/specs/login-hex-wave/spec.md
+	 */
+	protected function hasHexWaveBundle(): bool {
+		return is_file(dirname(__DIR__, 2) . '/js/' . self::HEX_WAVE_SCRIPT . '.js');
+	}//end hasHexWaveBundle()
+
+	/**
+	 * Load the hex wave's bundle. A seam, so unit tests need no Nextcloud bootstrap.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - \OCP\Util is the Nextcloud API for asset injection.
+	 *
+	 * @spec openspec/changes/login-hex-wave/specs/login-hex-wave/spec.md
+	 */
+	protected function emitHexWaveScript(): void {
+		\OCP\Util::addScript(application: Application::APP_ID, file: self::HEX_WAVE_SCRIPT);
+	}//end emitHexWaveScript()
 }//end class
