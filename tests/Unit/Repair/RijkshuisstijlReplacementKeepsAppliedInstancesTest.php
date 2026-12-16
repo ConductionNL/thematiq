@@ -57,6 +57,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Thematiq\Service\TokenSetRuntime::class)]
 #[UsesClass(CompiledJsonFile::class)]
 #[UsesClass(DecodedJsonFile::class)]
+#[UsesClass(\OCA\Thematiq\Service\TokenSetCatalogueLevel::class)]
 class RijkshuisstijlReplacementKeepsAppliedInstancesTest extends TestCase {
 
 	use RestrictedSetFixture;
