@@ -931,6 +931,11 @@
 		312px 300px,
 		auto 100%;
 	pointer-events: none;
+
+	/* The watermark rule of workplace-layout.css draws the same pseudo-element
+	   at 7% opacity and a 720px height; this panel is solid and full height. */
+	height: auto;
+	opacity: 1;
 }
 
 /* The app ring (the board's emblem hex with the six app hexes round it) is
@@ -950,7 +955,36 @@
 	z-index: 1;
 	box-sizing: border-box;
 	min-height: 100vh;
-	padding-inline-start: var(--thematiq-login-split);
+
+	/* !important: the nldesign layer centres the wrapper in 500px and zeroes
+	   its padding the same way; the split needs the full page width. */
+	width: auto;
+	max-width: none !important;
+	margin-inline: 0 !important;
+	padding-inline-start: var(--thematiq-login-split) !important;
+}
+
+/* Error pages (404, 403, expired share link) share the guest layout but are
+   not the sign-in page: no brand panel, no hero copy, a centred card on the
+   page ground. The sign-in hero belongs to pages that carry the login form. */
+:root body#body-login:has(.body-login-container)::before,
+:root body#body-login:has(.body-login-container)::after,
+:root body#body-login:has(.body-login-container) .wrapper::before {
+	display: none;
+}
+
+:root body#body-login:has(.body-login-container) {
+	/* One ground in light and dark: the page follows the user's theme like the
+	   card does, instead of a light page behind a dark card. */
+	color-scheme: light dark;
+	background-color: var(--color-background-hover) !important;
+}
+
+:root body#body-login:has(.body-login-container) .wrapper {
+	max-width: 500px !important;
+	margin-inline: auto !important;
+	padding-block-start: 48px !important;
+	padding-inline-start: 0 !important;
 }
 
 /* The brand copy of the panel (board conduction/SignIn): the headline and
