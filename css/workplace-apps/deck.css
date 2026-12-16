@@ -1,52 +1,16 @@
 /**
- * Workplace app layer: Deck, drawn as the task boards (TbBoard, TbCard).
+ * Workplace app layer: Deck (deck 1.19 on Nextcloud 35), drawn as the boards DkBoards, DkBoard,
+ * DkCard and DkPhone and their dark twins (DeckApp.buildmap.md in ConductionNL/design-system).
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * Loaded only on Deck's own pages, after css/workplace-layout.css, whose
- * shared section draws what every app has (the navigation rows, the panel's
- * title and tabs, the rail), and only while the workplace layout is
- * light (LayoutStylesheets::forApp()). Every rule starts at
- * `:is(#content, #content-vue).app-deck`, so no other page pays for it, and every colour is a
- * Nextcloud or NL Design variable, so the dark scheme follows by itself.
- *
- * The board: a white canvas, a 60px title row with a hairline under it, and
- * one grey 224px column per stack on it. A column has a small uppercase
- * heading and white cards with a hairline and the control radius. A card
- * shows its labels above the title as coloured capitals, the title at 14px,
- * then the person and the due date in 12px. An open card in the sidebar
- * takes the shared panel (css/workplace-layout.css).
+ * Loaded only on Deck's own pages, after css/workplace-layout.css and only while the workplace
+ * layout is light (LayoutStylesheets::forApp()). Every rule starts at
+ * `:is(#content, #content-vue).app-deck`.
  */
 
 /* The title row. */
-:is(#content, #content-vue).app-deck .board-wrapper > .controls {
-	min-height: 60px;
-	margin: 0 !important;
-	padding: 0 16px !important;
-	box-sizing: border-box;
-	align-items: center;
-	border-bottom: 1px solid var(--color-border);
-}
-
-:is(#content, #content-vue).app-deck .controls .board-title {
-	align-items: center;
-	gap: 8px;
-}
-
-:is(#content, #content-vue).app-deck .controls .board-title h2 {
-	margin: 0 !important;
-	font-size: 20px !important;
-	font-weight: 700 !important;
-	line-height: 24px !important;
-}
-
-:is(#content, #content-vue).app-deck .controls .board-bullet {
-	width: 10px !important;
-	height: 10px !important;
-	margin: 0 !important;
-	display: none !important;
-}
 
 /* The columns. */
 :is(#content, #content-vue).app-deck .board {
@@ -104,23 +68,6 @@
 	display: none !important;
 }
 
-:is(#content, #content-vue).app-deck .stack__title {
-	font-size: 12px !important;
-	font-weight: 600 !important;
-	line-height: 14px !important;
-	letter-spacing: 0.02em;
-	text-transform: uppercase;
-	color: var(--color-main-text) !important;
-}
-
-:is(#content, #content-vue).app-deck .stack__header .button-vue--icon-only {
-	color: var(--color-text-maxcontrast) !important;
-	width: 28px !important;
-	min-width: 28px !important;
-	height: 28px !important;
-	min-height: 28px !important;
-}
-
 :is(#content, #content-vue).app-deck .stack .dnd-container {
 	width: auto !important;
 	min-height: 64px;
@@ -150,11 +97,6 @@
 	border-radius: var(--border-radius-element, 8px) !important;
 	background-color: var(--color-main-background) !important;
 	box-shadow: none !important;
-}
-
-:is(#content, #content-vue).app-deck .card:hover,
-:is(#content, #content-vue).app-deck .card:focus-within {
-	border-color: var(--color-border-maxcontrast) !important;
 }
 
 :is(#content, #content-vue).app-deck .card.current-card {
@@ -368,61 +310,6 @@
  * With a card open the navigation folds to the shared 64px rail
  * (css/workplace-layout.css), as TbCard draws it: Deck declares the fold,
  * the shared rule folds it while the sidebar is open. */
-:root {
-	--thematiq-app-layer: deck;
-	--thematiq-nav-fold: sidebar;
-	--thematiq-deck-status-new: #c3fae8;
-	--thematiq-deck-status-new-ring: #7bf4cc;
-	--thematiq-deck-status-progress: #66d9e8;
-	--thematiq-deck-status-progress-ring: #21c8de;
-	--thematiq-deck-status-review: #d3f9d8;
-	--thematiq-deck-status-review-ring: #8ff09c;
-	--thematiq-deck-status-hold: #ffc078;
-	--thematiq-deck-status-hold-ring: #ff9d2e;
-	--thematiq-deck-status-closed: #dee2e6;
-	--thematiq-deck-status-closed-ring: #adb5bd;
-}
-
-:is(#content, #content-vue).app-deck
-	.stack:is(
-		[data-cy-stack='New' i],
-		[data-cy-stack='To do' i],
-		[data-cy-stack='Nieuw' i]
-	) {
-	--thematiq-deck-dot: var(--thematiq-deck-status-new);
-	--thematiq-deck-dot-ring: var(--thematiq-deck-status-new-ring);
-}
-
-:is(#content, #content-vue).app-deck
-	.stack:is(
-		[data-cy-stack='In progress' i],
-		[data-cy-stack='In development' i],
-		[data-cy-stack='Doing' i],
-		[data-cy-stack='In behandeling' i]
-	) {
-	--thematiq-deck-dot: var(--thematiq-deck-status-progress);
-	--thematiq-deck-dot-ring: var(--thematiq-deck-status-progress-ring);
-}
-
-:is(#content, #content-vue).app-deck
-	.stack:is(
-		[data-cy-stack='In review' i],
-		[data-cy-stack='Review' i],
-		[data-cy-stack='Ter controle' i]
-	) {
-	--thematiq-deck-dot: var(--thematiq-deck-status-review);
-	--thematiq-deck-dot-ring: var(--thematiq-deck-status-review-ring);
-}
-
-:is(#content, #content-vue).app-deck
-	.stack:is(
-		[data-cy-stack='On hold' i],
-		[data-cy-stack='Blocked' i],
-		[data-cy-stack='Geparkeerd' i]
-	) {
-	--thematiq-deck-dot: var(--thematiq-deck-status-hold);
-	--thematiq-deck-dot-ring: var(--thematiq-deck-status-hold-ring);
-}
 
 :is(#content, #content-vue).app-deck .stack__header > h3 {
 	display: flex;
@@ -434,148 +321,15 @@
 	padding: 0 !important;
 }
 
-:is(#content, #content-vue).app-deck .stack__header > h3::before {
-	content: '';
-	flex: none;
-	width: 12px;
-	height: 12px;
-	box-sizing: border-box;
-	border: 1.5px solid var(--thematiq-deck-dot-ring);
-	border-radius: 6px;
-	background-color: var(--thematiq-deck-dot);
-}
-
 :is(#content, #content-vue).app-deck .stack__header > h3 > span {
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
-
-:is(#content, #content-vue).app-deck .stack__done-icon {
-	display: none !important;
-}
-
-/* The count: a counter over the cards, drawn after the last of them and
-   placed in the heading, left of the plus. */
-:is(#content, #content-vue).app-deck
-	.stack
-	.dnd-container
-	> .smooth-dnd-draggable-wrapper:not(.smooth-dnd-ghost) {
-	counter-increment: thematiq-deck-cards;
-}
-
-:is(#content, #content-vue).app-deck .stack::after {
-	content: counter(thematiq-deck-cards);
-	position: absolute;
-	top: 12px;
-	inset-inline-end: 46px;
-	box-sizing: border-box;
-	min-width: 22px;
-	padding: 0 7px;
-	border: 1px solid var(--color-border);
-	border-radius: var(--border-radius-element, 8px);
-	background-color: var(--color-main-background);
-	color: var(--color-text-maxcontrast);
-	font-size: 12px;
-	font-weight: 600;
-	line-height: 18px;
-	text-align: center;
-	white-space: nowrap;
-	pointer-events: none;
-}
-
-:is(#content, #content-vue).app-deck .stack:is(:hover, :focus-within)::after {
-	visibility: hidden;
-}
-
-/* The list menu sits where the count is, and shows in its place. */
-:is(#content, #content-vue).app-deck .stack__header > .action-item:not(:last-child) {
-	order: 1;
-	opacity: 0;
-}
-
-:is(#content, #content-vue).app-deck .stack__header > .action-item:last-child {
-	order: 2;
-}
-
-:is(#content, #content-vue).app-deck
-	.stack:is(:hover, :focus-within)
-	.stack__header
-	> .action-item:not(:last-child),
-:is(#content, #content-vue).app-deck
-	.stack__header
-	> .action-item--open:not(:last-child) {
-	opacity: 1;
-}
-
-/* The plus of TbBoard for Deck's "add card" icon, and a calendar for the
-   due date's clock: the path is redrawn, so the button and its name stay. */
 :is(#content, #content-vue).app-deck .card .due svg,
 :is(#content, #content-vue).app-deck .card .inline-badges svg {
 	width: 14px;
 	height: 14px;
-}
-
-:is(#content, #content-vue).app-deck .stack__header > .action-item:last-child svg {
-	width: 16px;
-	height: 16px;
-}
-
-:is(#content, #content-vue).app-deck
-	.stack__header
-	> .action-item:last-child
-	svg
-	path,
-:is(#content, #content-vue).app-deck
-	.card
-	.duedate:not([data-due-state='Done'])
-	.due
-	svg
-	path,
-:is(#content, #content-vue).app-deck .card .icon-badge .attachment-icon svg path {
-	fill: none;
-	stroke: currentColor;
-	stroke-width: 1.75px;
-	stroke-linecap: round;
-	stroke-linejoin: round;
-}
-
-:is(#content, #content-vue).app-deck
-	.stack__header
-	> .action-item:last-child
-	svg
-	path {
-	d: path('M12 5v14M5 12h14');
-}
-
-:is(#content, #content-vue).app-deck
-	.card
-	.duedate:not([data-due-state='Done'])
-	.due
-	svg
-	path {
-	d: path(
-		'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z'
-	);
-}
-
-:is(#content, #content-vue).app-deck .card .icon-badge .attachment-icon svg path {
-	d: path(
-		'm21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48'
-	);
-}
-
-/* The card face. */
-
-:is(#content, #content-vue).app-deck .card .labels[data-thematiq-number]::after {
-	content: attr(data-thematiq-number);
-	margin-inline-start: 6px;
-	color: var(--color-main-text);
-	font-size: 12px;
-	font-weight: 400;
-	line-height: 16px;
-	letter-spacing: 0;
-	opacity: 0.85;
 }
 
 :is(#content, #content-vue).app-deck .card .cardid {
@@ -615,17 +369,6 @@
 	font-size: 12px;
 }
 
-:is(#content, #content-vue).app-deck .card .due[data-thematiq-due] .due--label {
-	display: none;
-}
-
-:is(#content, #content-vue).app-deck .card .due[data-thematiq-due]::after {
-	content: attr(data-thematiq-due);
-	font-size: 12px;
-	line-height: 16px;
-	white-space: nowrap;
-}
-
 :is(#content, #content-vue).app-deck
 	.card
 	.duedate:is([data-due-state='Now'], [data-due-state='Next'])
@@ -640,83 +383,6 @@
 /* The open card on the board: the primary's ring and tint. */
 
 /* The board title with the number of open cards under it. */
-:is(#content, #content-vue).app-deck .controls .board-title[data-thematiq-open] {
-	display: grid !important;
-	grid-template-columns: auto;
-	gap: 0;
-}
-
-:is(#content, #content-vue).app-deck .controls .board-title[data-thematiq-open] h2 {
-	font-size: 20px !important;
-	line-height: 24px !important;
-}
-
-:is(#content, #content-vue).app-deck
-	.controls
-	.board-title[data-thematiq-open]::after {
-	content: attr(data-thematiq-open);
-	color: var(--color-text-maxcontrast);
-	font-size: 11px;
-	line-height: 14px;
-}
-
-/*
- * The card's own lines (TbBoard): the project under the title, "From mail:
- * <sender>" with a mail mark, and the priority mark at the end of the type
- * line, from the data attributes js/workplace-apps.js sets. A label that
- * only says the priority is not shown as a label.
- */
-:is(#content, #content-vue).app-deck .card .card-upper[data-thematiq-project] {
-	flex-wrap: wrap;
-}
-
-:is(#content, #content-vue).app-deck
-	.card
-	.card-upper[data-thematiq-project]::after {
-	content: attr(data-thematiq-project);
-	flex: 1 0 100%;
-	overflow: hidden;
-	margin-top: 4px;
-	color: var(--color-text-maxcontrast);
-	font-size: 12px;
-	line-height: 16px;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-
-:is(#content, #content-vue).app-deck
-	.card
-	.card-controls[data-thematiq-mail]::before {
-	content: attr(data-thematiq-mail);
-	display: block;
-	overflow: hidden;
-	margin-bottom: 6px;
-	padding-inline-start: 19px;
-	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235e6168' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2zM22 6l-10 7L2 6'/%3E%3C/svg%3E")
-		left center / 14px 14px no-repeat;
-	color: var(--color-text-maxcontrast);
-	font-size: 12px;
-	line-height: 16px;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-
-:is(#content, #content-vue).app-deck .card .labels li[data-thematiq-priority] {
-	display: none !important;
-}
-
-:is(#content, #content-vue).app-deck
-	.card
-	.card-labels[data-thematiq-priority]::after {
-	content: '';
-	flex: none;
-	width: 16px;
-	height: 16px;
-	margin-inline-start: auto;
-	background-color: var(--thematiq-deck-status-hold-ring);
-	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 13 6-6 6 6M6 19l6-6 6 6'/%3E%3C/svg%3E")
-		center / 16px 16px no-repeat;
-}
 
 :is(#content, #content-vue).app-deck
 	.card
@@ -756,17 +422,11 @@
 	white-space: nowrap !important;
 }
 
-/*
- * ---- The Deck build map (screens-src/conduction/DeckApp.buildmap.md in design-system) ----
- *
- * The boards DkBoards, DkBoard, DkCard and DkPhone and their dark twins. Everything below the
- * rules above overrides them where the two differ: hex bullets and avatars, mono capitals on the
- * stacks, 280px stacks, white cards with a cobalt hairline. Colours come from the set's scale
- * (`--c-cobalt-*`) through the `--dk-*` names, which flip once for the dark scheme.
- */
+/* ---- The Deck build map (DeckApp.buildmap.md in design-system): colours via --dk-*, flipped once for dark. ---- */
 
 :root {
-	--dk-ground: var(--c-white, #fff);
+	--thematiq-app-layer: deck;
+	--thematiq-nav-fold: sidebar;
 	--dk-panel: var(--c-white, #fff);
 	--dk-stack: var(--c-cobalt-50, #eef2f8);
 	--dk-edge: var(--c-cobalt-100, #dce3f0);
@@ -791,8 +451,7 @@
 
 @media (prefers-color-scheme: dark) {
 	:root:not(:has(> body:is([data-theme-light], [data-theme-light-highcontrast]))) {
-		--dk-ground: var(--c-cobalt-900, #0a172f);
-		--dk-panel: var(--c-cobalt-800, #102246);
+			--dk-panel: var(--c-cobalt-800, #102246);
 		--dk-stack: var(--c-cobalt-700, #152d5c);
 		--dk-edge: var(--c-cobalt-600, #1b3a75);
 		--dk-card-hover-edge: var(--c-cobalt-300, #8095bd);
@@ -814,7 +473,6 @@
 }
 
 :root:has(> body[data-theme-dark], > body[data-theme-dark-highcontrast]) {
-	--dk-ground: var(--c-cobalt-900, #0a172f);
 	--dk-panel: var(--c-cobalt-800, #102246);
 	--dk-stack: var(--c-cobalt-700, #152d5c);
 	--dk-edge: var(--c-cobalt-600, #1b3a75);
@@ -1154,11 +812,6 @@
 	background: var(--dk-panel);
 }
 
-:is(#content, #content-vue).app-deck .app-sidebar-header__mainname {
-	font: 700 20px/1.2 var(--font-face, Figtree, sans-serif);
-	color: var(--dk-strong);
-}
-
 :is(#content, #content-vue).app-deck .app-sidebar-tabs__nav {
 	margin: 10px 8px 0;
 	padding-bottom: 4px;
@@ -1241,32 +894,6 @@
 		padding: 8px 4px 10px;
 		font-size: 12px;
 	}
-}
-
-/*
- * What the earlier TbBoard drawing added and the Dk boards do not show: the card number, the
- * project and mail lines, the priority mark, the open-card count under the title, the per-stack
- * counter and the stack dot. The data attributes stay on the page; nothing prints them any more.
- */
-:is(#content, #content-vue).app-deck .stack__header > h3::before,
-:is(#content, #content-vue).app-deck .stack::after,
-:is(#content, #content-vue).app-deck .card .labels[data-thematiq-number]::after,
-:is(#content, #content-vue).app-deck .card .due[data-thematiq-due]::after,
-:is(#content, #content-vue).app-deck .controls .board-title[data-thematiq-open]::after,
-:is(#content, #content-vue).app-deck .card .card-upper[data-thematiq-project]::after,
-:is(#content, #content-vue).app-deck .card .card-controls[data-thematiq-mail]::before,
-:is(#content, #content-vue).app-deck .card .card-labels[data-thematiq-priority]::after {
-	display: none !important;
-}
-
-:is(#content, #content-vue).app-deck .card .due[data-thematiq-due] .due--label {
-	display: inline;
-}
-
-:is(#content, #content-vue).app-deck .controls .board-title[data-thematiq-open] {
-	display: flex !important;
-	grid-template-columns: none;
-	align-items: center;
 }
 
 :is(#content, #content-vue).app-deck .stack__header > .action-item:not(:last-child) {
