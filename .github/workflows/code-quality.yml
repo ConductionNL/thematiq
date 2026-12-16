@@ -163,7 +163,7 @@ jobs:
     uses: ConductionNL/.github/.github/workflows/quality.yml@main
     with:
       app-name: thematiq
-      php-version: "8.3"
+      php-version: "8.4"
       # Pinned, because the shared workflow's DEFAULT is '["stable31", "stable32"]'
       # and stable31 CANNOT WORK here. `additional-apps` below installs
       # openregister, which declares min-version="32" (its
@@ -502,10 +502,10 @@ jobs:
   # at most 28% of the suite on one leg.
   #
   # Matrix as the shared job had it with `reduce-pr-matrix: true`: a pull
-  # request into development runs PHP 8.3 on stable35, everything else runs
-  # both PHP versions on every server in the declared range.
+  # request into development runs PHP 8.4 on stable35, everything else runs
+  # PHP 8.4 on every server in the declared range.
   #
-  # Coverage is measured on that one leg only (PHP 8.3, stable35), which is
+  # Coverage is measured on that one leg only (PHP 8.4, stable35), which is
   # also the only leg whose coverage the shared job kept. Its shards also
   # measure the merge base, and phpunit-coverage merges both into the clover
   # reports the coverage guard compares, as the shared job did in one process.
@@ -536,14 +536,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php-version: ${{ (github.event_name == 'pull_request' && github.base_ref == 'main') && fromJSON('["8.3"]') || fromJSON('["8.3", "8.4"]') }}
+        php-version: ${{ (github.event_name == 'pull_request' && github.base_ref == 'main') && fromJSON('["8.4"]') || fromJSON('["8.4"]') }}
         nextcloud-ref: ${{ (github.event_name == 'pull_request' && github.base_ref == 'main') && fromJSON('["stable35"]') || fromJSON('["stable35", "stable32", "stable33", "stable34"]') }}
         # Keep this list 1..PHPUNIT_SHARDS.
         shard: [1, 2, 3, 4, 5, 6]
     env:
       PHPUNIT_SHARDS: 6
       SHARD: ${{ matrix.shard }}
-      COVERAGE_LEG: ${{ matrix.php-version == '8.3' && matrix.nextcloud-ref == 'stable35' }}
+      COVERAGE_LEG: ${{ matrix.php-version == '8.4' && matrix.nextcloud-ref == 'stable35' }}
     steps:
       - name: Checkout Nextcloud server
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -711,7 +711,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
-          php-version: "8.3"
+          php-version: "8.4"
           coverage: none
           tools: composer:v2
 
