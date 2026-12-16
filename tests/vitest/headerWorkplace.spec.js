@@ -51,7 +51,7 @@ describe('the DqHeader bar', () => {
 	it('pads the bar 14px at the start and 20px at the end, without gaps between its parts', () => {
 		expect(declsOf(BAR)).toMatchObject({
 			gap: '0',
-			'padding-inline': '14px 20px',
+			'padding-inline': 'var(--thematiq-header-padding-start, 14px) 20px',
 		})
 	})
 
@@ -435,7 +435,7 @@ describe('one navigation width for the brand block and the column', () => {
 		)
 		expect(bar).toContain('--thematiq-app-navigation-width')
 		expect(bar).toMatch(
-			/width: calc\(var\(--thematiq-app-navigation-width\) - 14px\)/,
+			/width: calc\(\s*var\(--thematiq-app-navigation-width\) -\s+var\(--thematiq-header-padding-start, 14px\) - 13px\s*\)/,
 		)
 		expect(layout).toMatch(
 			/width: var\(--thematiq-app-navigation-width\) !important/,

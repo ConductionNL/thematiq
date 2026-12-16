@@ -21,7 +21,7 @@ body:not(#body-login) {
 body:not(#body-login) #header {
 	flex-wrap: nowrap;
 	gap: 0;
-	padding-inline: 14px 20px;
+	padding-inline: var(--thematiq-header-padding-start, 14px) 20px;
 }
 
 /* No wordmark and no current-app name: the app navigation carries the brand. */
@@ -493,9 +493,7 @@ body:not(#body-login) #header .cn-brand-bar__divider {
 	opacity: 1;
 }
 
-/* The same block for an app that draws none (js/header-brand.js): a 237px
- * link with the emblem, the organisation over the app's name, then the
- * divider 12px on. */
+/* The block for an app that draws none (js/header-brand.js): link, then the divider. */
 body:not(#body-login) #header .thematiq-brand-host {
 	/* js/header-brand.js draws the block only while this reaches it. */
 	--thematiq-brand-block: 1;
@@ -514,7 +512,11 @@ body:not(#body-login) #header a.thematiq-brand {
 	align-items: center;
 	gap: 10px;
 	box-sizing: border-box;
-	width: calc(var(--thematiq-app-navigation-width) - 14px);
+	/* bar padding + block + 12px gap + 1px divider = column width */
+	width: calc(
+		var(--thematiq-app-navigation-width) -
+			var(--thematiq-header-padding-start, 14px) - 13px
+	);
 	min-width: 0;
 	min-height: 48px;
 	padding: 0 6px;
