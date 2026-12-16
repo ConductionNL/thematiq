@@ -37,8 +37,8 @@ class RichTextContrastCssTest extends TestCase {
 	 * @return string
 	 */
 	private function css(): string {
-		$raw = (string) file_get_contents(dirname(__DIR__, 2) . '/css/rich-text-contrast.css');
-		return (string) preg_replace('#/\*.*?\*/#s', '', $raw);
+		$raw = (string)file_get_contents(dirname(__DIR__, 2) . '/css/rich-text-contrast.css');
+		return (string)preg_replace('#/\*.*?\*/#s', '', $raw);
 	}
 
 	/**
@@ -106,7 +106,7 @@ class RichTextContrastCssTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheLayerIsRegistered(): void {
-		$source = (string) file_get_contents(dirname(__DIR__, 2) . '/lib/Service/TokenSetLayers.php');
+		$source = (string)file_get_contents(dirname(__DIR__, 2) . '/lib/Service/TokenSetLayers.php');
 		$this->assertStringContainsString(needle: "'file' => 'rich-text-contrast'", haystack: $source);
 		$this->assertTrue(condition: class_exists(TokenSetLayers::class));
 	}
