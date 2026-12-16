@@ -317,6 +317,9 @@
 	align-items: center;
 	gap: 12px;
 	margin: 2px 24px;
+	/* Talk keeps the date sticky at the top of the stream: give it the
+	   stream ground so it never draws over a message scrolled under it. */
+	background: var(--tk-ground);
 }
 
 :is(#content, #content-vue).app-spreed li.messages-date::before,
@@ -546,6 +549,12 @@
 	font-size: 14px;
 }
 
+:is(#content, #content-vue).app-spreed .message-body .message-main--sided,
+:is(#content, #content-vue).app-spreed .message-body .message-main__text {
+	min-width: 0;
+	max-width: 100%;
+}
+
 :is(#content, #content-vue).app-spreed .message-body a.quote {
 	display: block;
 	max-width: 100%;
@@ -553,6 +562,14 @@
 	box-sizing: border-box;
 	background: transparent;
 	overflow: hidden;
+}
+
+:is(#content, #content-vue).app-spreed .message-body a.quote .quote__main-text {
+	display: block;
+	max-width: 100%;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
 }
 
 /* Talk 25: author on its own line above the quoted text, as on the board. */
@@ -636,6 +653,13 @@
 	border-color: var(--tk-accent);
 	background: var(--tk-edge);
 	color: var(--tk-strong);
+}
+
+:is(#content, #content-vue).app-spreed
+	.reactions-wrapper
+	button.reaction-button--trigger
+	:is(.button-vue__text, .button-vue__wrapper) {
+	color: inherit;
 }
 
 /* Composer: the emoji button sits inside the field, at its left. */
@@ -757,9 +781,12 @@
 	height: 44px !important;
 	min-height: 44px !important;
 	padding: 0 4px !important;
-	margin: 0 16px 0 0;
-	border-radius: 0;
-	background: transparent;
+	/* workplace-layout.css draws every sidebar tab as a folder tab with
+	   !important; the Talk board draws flat tabs with a line under the label. */
+	margin: 0 16px 0 0 !important;
+	border: 0 !important;
+	border-radius: 0 !important;
+	background: transparent !important;
 	font: 500 15px/1.3 var(--font-face, Figtree, sans-serif);
 	color: var(--tk-ink);
 	box-shadow: inset 0 -3px 0 transparent;
@@ -797,7 +824,7 @@
 	color: var(--tk-accent);
 	font-weight: 700;
 	box-shadow: inset 0 -3px 0 var(--tk-accent);
-	background: transparent;
+	background: transparent !important;
 }
 
 :is(#content, #content-vue).app-spreed #tab-participants {
