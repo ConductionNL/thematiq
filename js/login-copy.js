@@ -59,6 +59,7 @@
 	var PARTS = 'thematiq-login-parts'
 	var ASIDE = 'thematiq-login-aside'
 	var DEVICE = 'thematiq-login-device'
+	var RESET = 'thematiq-login-reset'
 	var DEVICE_BUTTON =
 		'.login-box__wrapper:not(.login-additional) > .button-vue:not(#lost-password)'
 	var BRAND = 'thematiq-login-brand'
@@ -673,6 +674,55 @@
 	}
 
 	/**
+	 * With `resetPlace: beside_password`, the lost password link beside the
+	 * password label, as the board draws it: a link of our own on the label's
+	 * row that clicks Nextcloud's button, which the stylesheet then hides.
+	 * Nextcloud keeps owning the button and the reset form behind it.
+	 *
+	 * @param {Element} box The login card.
+	 * @param {object} copy The copy.
+	 * @spec openspec/changes/login-hex-wave/specs/login-hex-wave/spec.md
+	 */
+	function placeResetLink(box, copy) {
+		var beside = text(copy, 'resetPlace') === 'beside_password'
+		var button = beside ? box.querySelector('#lost-password') : null
+		var password = box.querySelector('.login-form #password')
+		var field = password ? password.closest('.input-field') : null
+		var link = box.querySelector('.' + RESET)
+		if (button === null || field === null) {
+			if (link !== null) {
+				link.parentNode.removeChild(link)
+			}
+			box.removeAttribute('data-thematiq-login-reset')
+			return
+		}
+		if (link !== null && link.parentNode !== field) {
+			link.parentNode.removeChild(link)
+			link = null
+		}
+		if (link === null) {
+			link = document.createElement('a')
+			link.className = RESET
+			link.href = '#'
+			link.addEventListener('click', function (event) {
+				event.preventDefault()
+				var current = document.querySelector(
+					'.guest-content .guest-box.login-box #lost-password',
+				)
+				if (current !== null) {
+					current.click()
+				}
+			})
+			field.appendChild(link)
+		}
+		var words = button.querySelector('.button-vue__text') || button
+		setText(link, (words.textContent || '').trim())
+		if (box.getAttribute('data-thematiq-login-reset') !== 'beside') {
+			box.setAttribute('data-thematiq-login-reset', 'beside')
+		}
+	}
+
+	/**
 	 * Apply the copy now and whenever the card re-renders.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md
@@ -699,6 +749,7 @@
 			placeParts(box, copy)
 			rememberDefault(box, copy)
 			placeDeviceLink(box)
+			placeResetLink(box, copy)
 		}
 
 		apply()

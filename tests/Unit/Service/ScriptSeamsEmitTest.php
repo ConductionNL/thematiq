@@ -182,6 +182,22 @@ class ScriptSeamsEmitTest extends TestCase {
 	}//end testTheLoginLoadsItsScriptAndGrid()
 
 	/**
+	 * The hex wave loads its bundle.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/login-hex-wave/specs/login-hex-wave/spec.md
+	 */
+	public function testTheLoginLoadsItsHexWave(): void {
+		$this->call(class: LoginCopyService::class, method: 'emitHexWaveScript');
+
+		$this->assertSame(
+			expected: ['thematiq' => ['thematiq/l10n/nl', 'thematiq/js/vendor/loginHexWave']],
+			actual: $this->scripts()
+		);
+	}//end testTheLoginLoadsItsHexWave()
+
+	/**
 	 * The setup wizard loader is one script, after the app's translations.
 	 *
 	 * @return void
