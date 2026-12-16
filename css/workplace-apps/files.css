@@ -478,10 +478,22 @@
 }
 
 /* The file picker is mounted at the end of the body: a 200px navigation, mono heads, 48px rows. */
-.file-picker .dialog__name {
+/* The picker title is a sibling of .dialog.file-picker (no :has() allowed in this sheet), so these two rules reach every large dialog on a Files page. */
+.modal-mask .modal-wrapper--large .modal-container {
+	/* 720px (the board) is under the picker's own 736px breakpoint, which folds the navigation into a select: keep 900. */
+	width: 900px !important;
+	max-width: calc(100vw - 32px) !important;
+	height: 640px !important;
+	max-height: calc(100vh - 32px) !important;
+	border: 1px solid var(--tq-files-edge) !important;
+	border-radius: 10px !important;
+}
+
+.modal-mask .modal-container__content > .dialog__name {
 	padding: 20px 28px 12px !important;
 	font-size: 24px !important;
 	font-weight: 700 !important;
+	color: var(--tq-files-ink) !important;
 }
 
 .file-picker .file-picker__navigation {
