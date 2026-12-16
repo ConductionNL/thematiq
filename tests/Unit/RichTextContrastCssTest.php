@@ -63,14 +63,19 @@ class RichTextContrastCssTest extends TestCase {
 	 * @return void
 	 */
 	public function testEverySelectorIsScopedToTheMessageText(): void {
+		$pills = [
+			'.scroller__content .messages-date .messages-date__text',
+			'.user-bubble__content:not(.user-bubble__content--primary) .user-bubble__name',
+		];
 		preg_match_all('/([^{}]+)\{/', $this->css(), $blocks);
 		foreach ($blocks[1] as $block) {
 			foreach (explode(',', $block) as $selector) {
 				$selector = trim($selector);
-				$this->assertTrue(
-					condition: str_contains($selector, '.message-main__text') || str_contains($selector, '.files-list__row-head ') || str_ends_with($selector, '> .app-navigation-entry--pinned') || $selector === '.scroller__content .messages-date .messages-date__text' || $selector === '.user-bubble__content:not(.user-bubble__content--primary) .user-bubble__name',
-					message: 'Selector outside the allowed scopes: ' . $selector
-				);
+				$allowed = str_contains($selector, '.message-main__text')
+					|| str_contains($selector, '.files-list__row-head ')
+					|| str_ends_with($selector, '> .app-navigation-entry--pinned')
+					|| in_array(needle: $selector, haystack: $pills, strict: true);
+				$this->assertTrue(condition: $allowed, message: 'Selector outside the allowed scopes: ' . $selector);
 			}
 		}
 	}
@@ -109,7 +114,9 @@ class RichTextContrastCssTest extends TestCase {
 	public function testMutedPillsOnTheDarkFillReadTheMainTextColour(): void {
 		$css = $this->css();
 		$this->assertMatchesRegularExpression(
-			pattern: '/\.messages-date \.messages-date__text,\s*\.user-bubble__content:not\(\.user-bubble__content--primary\) \.user-bubble__name\s*\{\s*color: var\(--color-main-text\);\s*\}/',
+			pattern: '/\.scroller__content \.messages-date \.messages-date__text,\s*'
+				. '\.user-bubble__content:not\(\.user-bubble__content--primary\) \.user-bubble__name\s*'
+				. '\{\s*color: var\(--color-main-text\);\s*\}/',
 			string: $css
 		);
 		$this->assertStringNotContainsString(needle: '--color-text-maxcontrast', haystack: $css);
