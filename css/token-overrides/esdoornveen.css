@@ -22,6 +22,11 @@
       - --nldesign-component-navigation-active-background-color: the generated #d14274 carries the dark label #111111 at 4.26:1 where the entry is filled solid; #d94d7f carries it at 4.78:1
       - --nldesign-component-navigation-active-color: the generated #e36390 is 4.42:1 on the hovered wash; #ec86ab is 6.14:1 on the wash and 5.67:1 hovered
 
+   The status tints are derived as well (DarkPaletteService::withStatusTints()):
+   the generator darkens a tint until a badge's text, its hue mixed 65% into the
+   dark ink, reads on it at AA. They were set by hand here until part 2 of
+   thematiq-inheritance.
+
    This lives outside `css/tokens/` because a shipped token file is one flat
    `:root { }` block with no at-rule (TokenCssShapeTest). The selectors start
    with `:root` so they outrank the generated dark file, which loads after
@@ -31,11 +36,6 @@
 		body:not([data-theme-light]):not([data-theme-dark]):not(
 			[data-theme-light-highcontrast]
 		):not([data-theme-dark-highcontrast]) {
-		/* The status tints: a badge's text is its hue mixed 65% into the light
-		 * ink, and the generated dark purple and teal tints left it under AA
-		 * (4.43, 3.85); these reach 4.62 and 4.63. */
-		--nl-color-purple-light: #141028;
-		--nl-color-teal-light: #101f22;
 		--nldesign-color-info: #d8c8eb;
 		--nldesign-color-info-rgb: 216, 200, 235;
 		--nldesign-component-navigation-active-background-color: #d94d7f;
@@ -45,11 +45,6 @@
 
 :root body[data-theme-dark],
 :root body[data-themes*='dark'] {
-	/* The status tints: a badge's text is its hue mixed 65% into the light
-	 * ink, and the generated dark purple and teal tints left it under AA
-	 * (4.43, 3.85); these reach 4.62 and 4.63. */
-	--nl-color-purple-light: #141028;
-	--nl-color-teal-light: #101f22;
 	--nldesign-color-info: #d8c8eb;
 	--nldesign-color-info-rgb: 216, 200, 235;
 	--nldesign-component-navigation-active-background-color: #d94d7f;

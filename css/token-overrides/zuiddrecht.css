@@ -23,33 +23,17 @@
       the cards, and every text colour of the set reaches AA on it (error
       4.79:1, link 5.19:1, muted text 6.76:1, text 14.47:1).
 
+   The status tints are derived as well (DarkPaletteService::withStatusTints()):
+   the generator darkens a tint until a badge's text, its hue mixed 65% into the
+   dark ink, reads on it at AA. They were set by hand here until part 2 of
+   thematiq-inheritance.
+
    ⚠️ THIS LIVES OUTSIDE `css/tokens/` ON PURPOSE. A shipped token file is one
    flat `:root { }` block with no at-rule (TokenCssShapeTest), so a dark value
    set by hand cannot live there.
 
    The selectors start with `:root` so they outrank the generated dark file,
    which is loaded after this one and uses the same two scopes without it. */
-@media (prefers-color-scheme: dark) {
-	:root
-		body:not([data-theme-light]):not([data-theme-dark]):not(
-			[data-theme-light-highcontrast]
-		):not([data-theme-dark-highcontrast]) {
-		/* The status tints: a badge's text is its hue mixed 65% into the light
-		 * ink, and the generated dark purple and teal tints left it under AA
-		 * (4.43, 3.85); these reach 4.62 and 4.63. */
-		--nl-color-purple-light: #141028;
-		--nl-color-teal-light: #101f22;
-	}
-}
-
-:root body[data-theme-dark],
-:root body[data-themes*='dark'] {
-	/* The status tints: a badge's text is its hue mixed 65% into the light
-	 * ink, and the generated dark purple and teal tints left it under AA
-	 * (4.43, 3.85); these reach 4.62 and 4.63. */
-	--nl-color-purple-light: #141028;
-	--nl-color-teal-light: #101f22;
-}
 
 /* The logo on the login card.
  *
