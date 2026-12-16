@@ -148,7 +148,7 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	/**
 	 * The hues a status badge mixes into the ink when a set names no pill text.
 	 *
-	 * dossiq draws a status pill on `--nl-color-<hue>-light` with
+	 * The dossiq app draws a status pill on `--nl-color-<hue>-light` with
 	 * `--nl-color-<hue>-text` as its text, or, where a set names no text, this
 	 * NL Design System hue mixed {@see self::STATUS_HUE_SHARE} into
 	 * `--nldesign-color-text`. Inverted, a tint can stay light enough that the
