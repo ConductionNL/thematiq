@@ -38,7 +38,7 @@
 		--nldesign-color-accent: #f3b114;
 		--nldesign-color-accent-light: #4f3704;
 		--nldesign-color-accent-text: #9dbdeb;
-		--nldesign-color-background: #0c1b31;
+		--nldesign-color-background: #131923;
 		--nldesign-color-background-dark: #2c2c2c;
 		--nldesign-color-background-darker: #424242;
 		--nldesign-color-background-hover: #181f27;
@@ -55,8 +55,6 @@
 		--nldesign-color-focus: #8fb2e380;
 		--nldesign-color-focus-rgb: 143, 178, 227;
 		--nldesign-color-focus-ring: #8fb2e3;
-		--nldesign-color-header-background: #8fb2e3;
-		--nldesign-color-header-text: #9e9e9e;
 		--nldesign-color-info: #8fb2e3;
 		--nldesign-color-info-rgb: 143, 178, 227;
 		--nldesign-color-link: #5ec9f7;
@@ -197,7 +195,7 @@ body[data-themes*=dark],
 	--nldesign-color-accent: #f3b114;
 	--nldesign-color-accent-light: #4f3704;
 	--nldesign-color-accent-text: #9dbdeb;
-	--nldesign-color-background: #0c1b31;
+	--nldesign-color-background: #131923;
 	--nldesign-color-background-dark: #2c2c2c;
 	--nldesign-color-background-darker: #424242;
 	--nldesign-color-background-hover: #181f27;
@@ -214,8 +212,6 @@ body[data-themes*=dark],
 	--nldesign-color-focus: #8fb2e380;
 	--nldesign-color-focus-rgb: 143, 178, 227;
 	--nldesign-color-focus-ring: #8fb2e3;
-	--nldesign-color-header-background: #8fb2e3;
-	--nldesign-color-header-text: #9e9e9e;
 	--nldesign-color-info: #8fb2e3;
 	--nldesign-color-info-rgb: 143, 178, 227;
 	--nldesign-color-link: #5ec9f7;

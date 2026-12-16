@@ -47,6 +47,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(LocalFile::class)]
 #[UsesClass(SetFileReader::class)]
 #[UsesClass(SettableContrastPairs::class)]
+#[UsesClass(\OCA\Thematiq\Service\TokenSetManifestFile::class)]
 final class ShippedTokenSetAuditServiceTailTest extends TestCase {
 
 	/**

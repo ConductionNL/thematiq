@@ -63,9 +63,14 @@ test.describe('admin-settings: endpoints restricted to admin', () => {
 				expect(allowed.status, `GET ${path} as admin`).not.toBe(403)
 			}
 
-			const write = await api(nonAdmin.page, 'POST', `${APP}/settings/tokenset`, {
-				tokenSet: 'amsterdam',
-			})
+			const write = await api(
+				nonAdmin.page,
+				'POST',
+				`${APP}/settings/tokenset`,
+				{
+					tokenSet: 'amsterdam',
+				},
+			)
 			expect(write.status, 'POST /settings/tokenset as non-admin').toBe(403)
 
 			const after = JSON.stringify(await activeTokenSet(page))

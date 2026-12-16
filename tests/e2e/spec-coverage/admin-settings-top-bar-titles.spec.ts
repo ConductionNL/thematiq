@@ -41,7 +41,8 @@ test.describe('admin-settings: show titles in the top bar', () => {
 			const page = await ctx.newPage()
 			await page.goto('/settings/user', { waitUntil: 'domcontentloaded' })
 			before =
-				(await api(page, 'GET', SETTINGS)).json.effective.topBarTitles === true
+				(await api(page, 'GET', SETTINGS)).json.effective.topBarTitles
+				=== true
 		} finally {
 			await ctx.close()
 		}
@@ -89,7 +90,9 @@ test.describe('admin-settings: show titles in the top bar', () => {
 				'aria-describedby',
 				'nldesign-show-menu-labels-help',
 			)
-			await expect(page.locator('#nldesign-show-menu-labels-help')).toContainText(
+			await expect(
+				page.locator('#nldesign-show-menu-labels-help'),
+			).toContainText(
 				'The name next to the icon of every pinned app in the top bar',
 			)
 			await expect(
@@ -108,7 +111,9 @@ test.describe('admin-settings: show titles in the top bar', () => {
 			await expect(toggle).not.toBeChecked()
 
 			const request = page.waitForRequest(
-				(req) => req.url().includes('/app-menu/defaults') && req.method() === 'POST',
+				(req) =>
+					req.url().includes('/app-menu/defaults')
+					&& req.method() === 'POST',
 			)
 			await toggle.check()
 			// In the Layout panel a change waits for Save (REQ-ASET-105).

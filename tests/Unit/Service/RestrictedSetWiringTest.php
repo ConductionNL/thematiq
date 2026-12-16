@@ -140,6 +140,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 #[UsesClass(CompiledJsonFile::class)]
 #[UsesClass(CustomTokenSetLineage::class)]
 #[UsesClass(DecodedJsonFile::class)]
+#[UsesClass(\OCA\Thematiq\Service\TokenSetCatalogueLevel::class)]
 class RestrictedSetWiringTest extends TestCase {
 
 	use RestrictedSetFixture;

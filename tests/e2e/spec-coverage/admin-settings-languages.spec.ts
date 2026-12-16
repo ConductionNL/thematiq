@@ -88,10 +88,14 @@ test.describe('admin-settings: languages', () => {
 			await setLanguage(page, 'nl')
 			await page.goto(THEMING_URL + '#layout')
 			await expect(
-				page.locator('.thematiq-tabs').getByRole('tab', { name: 'Eigen sets en galerij' }),
+				page
+					.locator('.thematiq-tabs')
+					.getByRole('tab', { name: 'Eigen sets en galerij' }),
 			).toBeVisible({ timeout: 30_000 })
 			await expect(
-				page.locator('.thematiq-tabs').getByRole('tab', { name: 'Indeling' }),
+				page
+					.locator('.thematiq-tabs')
+					.getByRole('tab', { name: 'Indeling' }),
 			).toBeVisible()
 			await expect(
 				page.locator('label[for="nldesign-show-menu-labels"]'),
@@ -106,10 +110,14 @@ test.describe('admin-settings: languages', () => {
 			await setLanguage(page, UNSUPPORTED)
 			await page.goto(THEMING_URL + '#layout')
 			await expect(
-				page.locator('.thematiq-tabs').getByRole('tab', { name: 'Own sets and gallery' }),
+				page
+					.locator('.thematiq-tabs')
+					.getByRole('tab', { name: 'Own sets and gallery' }),
 			).toBeVisible({ timeout: 30_000 })
 			await expect(
-				page.locator('.thematiq-tabs').getByRole('tab', { name: 'Layout', exact: true }),
+				page
+					.locator('.thematiq-tabs')
+					.getByRole('tab', { name: 'Layout', exact: true }),
 			).toBeVisible()
 			await expect(
 				page.locator('label[for="nldesign-show-menu-labels"]'),

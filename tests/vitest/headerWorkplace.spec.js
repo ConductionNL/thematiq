@@ -217,6 +217,19 @@ describe('the DqHeader bar', () => {
 			declsOf(
 				'body:not(#body-login) #header .thematiq-brand__text',
 				'(max-width: 420px)',
+			),
+		).toMatchObject({ position: 'absolute', 'clip-path': 'inset(50%)' })
+		// Clipped, not display:none: the words name the link (axe link-name).
+		expect(
+			declsOf(
+				'body:not(#body-login) #header .thematiq-brand__text',
+				'(max-width: 420px)',
+			).display,
+		).toBeUndefined()
+		expect(
+			declsOf(
+				'body:not(#body-login) #header .thematiq-brand__divider',
+				'(max-width: 420px)',
 			).display,
 		).toBe('none')
 	})

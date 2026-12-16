@@ -36,7 +36,9 @@ async function loginIn(
 	const ctx = await browser.newContext({
 		storageState: { cookies: [], origins: [] },
 		locale,
-		extraHTTPHeaders: { 'Accept-Language': `${locale},${locale.slice(0, 2)};q=0.9` },
+		extraHTTPHeaders: {
+			'Accept-Language': `${locale},${locale.slice(0, 2)};q=0.9`,
+		},
 		viewport: { width: 1440, height: 900 },
 	})
 	const page = await ctx.newPage()
@@ -106,9 +108,13 @@ test.describe('the login copy a reader is given', () => {
 			try {
 				const copy = await loginCopy(page)
 				expect(copy.title).toBe('Inloggen bij de werkplek')
-				expect(copy.subtitle).toBe('Voor medewerkers van Gemeente Zuiddrecht.')
+				expect(copy.subtitle).toBe(
+					'Voor medewerkers van Gemeente Zuiddrecht.',
+				)
 				expect(copy.ssoLabel).toBe('Inloggen met uw gemeenteaccount')
-				expect(copy.footer).toBe('Gemeente Zuiddrecht · werkplek op Nextcloud')
+				expect(copy.footer).toBe(
+					'Gemeente Zuiddrecht · werkplek op Nextcloud',
+				)
 				await expect(
 					page.locator('.thematiq-login-intro__title'),
 				).toHaveText('Inloggen bij de werkplek', { timeout: 30_000 })
