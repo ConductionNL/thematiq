@@ -90,6 +90,12 @@
 	 * It is 3.34 times as wide as it is high; 107px gives it 32px. */
 	--nldesign-logo-url: url('../../img/logos/officeeu.svg');
 	--nldesign-logo-width: 107px;
+	/* Login card logo: the on-light wordmark, the white one in dark mode. */
+	--thematiq-login-logo-top: 22px;
+	--thematiq-login-logo-box-width: 187px;
+	--thematiq-login-logo-height: 56px;
+	--thematiq-login-logo-image: url('../../img/logos/officeeu-on-light.svg');
+	--thematiq-login-logo-image-dark: url('../../img/logos/officeeu-dark.svg');
 
 	/* Background colours: the soft grey of a hovered row, the near-white
 	 * of the Files list header (boards officeeu/Files*) and the field grey

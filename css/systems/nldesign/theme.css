@@ -303,20 +303,37 @@ div.guest-box.login-box::after {
 	content: '' !important;
 	position: absolute !important;
 	/* If lint is defined, place logo near bottom of the lint strip; otherwise center in logo area */
-	top: calc(
-		max(var(--nldesign-size-lint-height, 0px), 100px) - 40px - 8px
+	top: var(
+		--thematiq-login-logo-top,
+		calc(max(var(--nldesign-size-lint-height, 0px), 100px) - 40px - 8px)
 	) !important;
 	left: 50% !important;
 	transform: translateX(-50%) !important;
-	width: 40px !important;
-	height: 32px !important;
-	background-image: var(--nldesign-logo-url, none) !important;
+	width: var(--thematiq-login-logo-box-width, 40px) !important;
+	height: var(--thematiq-login-logo-height, 32px) !important;
+	background-image: var(
+		--thematiq-login-logo-image,
+		var(--nldesign-logo-url, none)
+	) !important;
 	background-repeat: no-repeat !important;
 	background-position: center !important;
 	background-size: contain !important;
 	filter: var(--nldesign-logo-filter, none) !important;
 	z-index: 6 !important;
 	display: block !important;
+}
+
+/* A set that names a dark-mode login logo sets --thematiq-login-logo-image-dark. */
+@media (prefers-color-scheme: dark) {
+	#body-login .guest-box.login-box::after,
+	#body-login div.guest-box::after,
+	.guest-box.login-box::after,
+	div.guest-box.login-box::after {
+		background-image: var(
+			--thematiq-login-logo-image-dark,
+			var(--thematiq-login-logo-image, var(--nldesign-logo-url, none))
+		) !important;
+	}
 }
 
 /* Push login content below the lint bar or logo area */

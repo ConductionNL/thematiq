@@ -73,6 +73,11 @@
 	 * 114px gives it 32px. */
 	--nldesign-logo-url: url('../../img/logos/proxyservices.svg');
 	--nldesign-logo-width: 114px;
+	/* Login card logo box, and its dark-mode image. */
+	--thematiq-login-logo-top: 22px;
+	--thematiq-login-logo-box-width: 200px;
+	--thematiq-login-logo-height: 56px;
+	--thematiq-login-logo-image-dark: url('../../img/logos/proxyservices-dark.svg');
 
 	/* Background colours: the soft grey of a hovered row, proxy.nl's grey
 	 * and its hairline. The main background is managed by Nextcloud's
