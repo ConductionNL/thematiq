@@ -43,7 +43,7 @@
 	--nt-kbd: var(--c-cobalt-50, #eef2f8);
 	--nt-halo: var(--c-cobalt-900, #0a172f);
 	--nt-hex: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
-	--nt-mono: "IBM Plex Mono", ui-monospace, monospace;
+	--nt-mono: 'IBM Plex Mono', ui-monospace, monospace;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -105,7 +105,8 @@
 }
 
 /* Focus: one orange ring with a halo on every interactive element. */
-:is(#content, #content-vue).app-notes :is(button, a, input, [tabindex]):focus-visible,
+:is(#content, #content-vue).app-notes
+	:is(button, a, input, [tabindex]):focus-visible,
 .modal-mask.app-settings :is(button, a, input, label):focus-visible {
 	outline: 2px solid var(--c-orange-knvb, #f36c21);
 	outline-offset: 2px;
@@ -125,37 +126,49 @@
 }
 
 :is(#content, #content-vue).app-notes #app-navigation-vue .app-navigation-entry {
-	min-height: 44px;
+	/* workplace-layout.css draws every app's rows at 34px; the Notes boards draw 44px. */
+	min-height: 44px !important;
 	border-radius: 6px;
 	background: transparent;
 	box-shadow: none;
 }
 
-:is(#content, #content-vue).app-notes #app-navigation-vue .app-navigation-entry:hover {
+:is(#content, #content-vue).app-notes
+	#app-navigation-vue
+	.app-navigation-entry:hover {
 	background: var(--nt-hover);
 }
 
-:is(#content, #content-vue).app-notes #app-navigation-vue .app-navigation-entry-link {
-	min-height: 44px;
+:is(#content, #content-vue).app-notes
+	#app-navigation-vue
+	.app-navigation-entry-link {
+	min-height: 44px !important;
 	gap: 12px;
 	padding: 0 12px 0 0;
 	font: 500 15px var(--font-face, Figtree, sans-serif);
 	color: var(--nt-ink);
 }
 
-:is(#content, #content-vue).app-notes #app-navigation-vue .app-navigation-entry-icon {
+:is(#content, #content-vue).app-notes
+	#app-navigation-vue
+	.app-navigation-entry-icon {
 	width: 44px;
 	min-width: 44px;
 	color: var(--nt-icon);
 }
 
-:is(#content, #content-vue).app-notes #app-navigation-vue .app-navigation-entry.active {
+:is(#content, #content-vue).app-notes
+	#app-navigation-vue
+	.app-navigation-entry.active {
 	background: var(--nt-open);
 	box-shadow: inset 3px 0 0 var(--nt-accent);
 	border-radius: 0 6px 6px 0;
 }
 
-:is(#content, #content-vue).app-notes #app-navigation-vue .app-navigation-entry.active .app-navigation-entry__name {
+:is(#content, #content-vue).app-notes
+	#app-navigation-vue
+	.app-navigation-entry.active
+	.app-navigation-entry__name {
 	font-weight: 700;
 	color: var(--nt-strong);
 }
@@ -171,7 +184,10 @@
 	font: 700 12px/22px var(--font-face, Figtree, sans-serif);
 }
 
-:is(#content, #content-vue).app-notes #app-navigation-vue .app-navigation-entry.active .counter-bubble__counter {
+:is(#content, #content-vue).app-notes
+	#app-navigation-vue
+	.app-navigation-entry.active
+	.counter-bubble__counter {
 	background: var(--nt-accent);
 	color: var(--nt-on-accent);
 }
@@ -180,7 +196,9 @@
 	margin-top: 12px;
 }
 
-:is(#content, #content-vue).app-notes #app-navigation-vue .app-navigation-caption__name {
+:is(#content, #content-vue).app-notes
+	#app-navigation-vue
+	.app-navigation-caption__name {
 	padding-left: 12px;
 	font: 500 11px var(--nt-mono);
 	letter-spacing: 0.08em;
@@ -188,20 +206,29 @@
 	color: var(--nt-muted);
 }
 
-:is(#content, #content-vue).app-notes #app-navigation-vue .app-navigation-caption__actions button {
+:is(#content, #content-vue).app-notes
+	#app-navigation-vue
+	.app-navigation-caption__actions
+	button {
 	width: 40px;
 	height: 40px;
 	min-width: 40px;
+	min-height: 40px !important;
 }
 
-:is(#content, #content-vue).app-notes #app-navigation-vue ul.app-navigation-entry__settings {
+:is(#content, #content-vue).app-notes
+	#app-navigation-vue
+	ul.app-navigation-entry__settings {
 	margin-top: auto;
 	padding: 8px 8px 12px;
 	border-top: 1px solid var(--nt-edge);
 }
 
-:is(#content, #content-vue).app-notes #app-navigation-vue ul.app-navigation-entry__settings .app-navigation-entry-link {
-	min-height: 44px;
+:is(#content, #content-vue).app-notes
+	#app-navigation-vue
+	ul.app-navigation-entry__settings
+	.app-navigation-entry-link {
+	min-height: 44px !important;
 	padding: 0 12px;
 	gap: 12px;
 	font: 500 15px var(--font-face, Figtree, sans-serif);
@@ -221,7 +248,9 @@
 	background: var(--nt-panel);
 }
 
-:is(#content, #content-vue).app-notes .content-list__actions .button-vue--vue-primary {
+:is(#content, #content-vue).app-notes
+	.content-list__actions
+	.button-vue--vue-primary {
 	width: 100%;
 	height: 48px;
 	justify-content: center;
@@ -241,7 +270,10 @@
 	background: var(--nt-panel);
 }
 
-:is(#content, #content-vue).app-notes ul.notes-list li.list-item__wrapper .list-item {
+:is(#content, #content-vue).app-notes
+	ul.notes-list
+	li.list-item__wrapper
+	.list-item {
 	min-height: 44px;
 	margin: 0 8px;
 	border-radius: 0;
@@ -250,7 +282,10 @@
 	box-shadow: none;
 }
 
-:is(#content, #content-vue).app-notes ul.notes-list li.list-item__wrapper .list-item:hover {
+:is(#content, #content-vue).app-notes
+	ul.notes-list
+	li.list-item__wrapper
+	.list-item:hover {
 	background: var(--nt-hover);
 }
 
@@ -268,17 +303,26 @@
 	fill: var(--nt-star) !important;
 }
 
-:is(#content, #content-vue).app-notes ul.notes-list li.list-item__wrapper--active .list-item {
+:is(#content, #content-vue).app-notes
+	ul.notes-list
+	li.list-item__wrapper--active
+	.list-item {
 	background: var(--nt-open);
 	box-shadow: inset 3px 0 0 var(--nt-accent);
 	border-radius: 0 6px 6px 0;
 }
 
-:is(#content, #content-vue).app-notes ul.notes-list li.list-item__wrapper--active .list-item-content__name {
+:is(#content, #content-vue).app-notes
+	ul.notes-list
+	li.list-item__wrapper--active
+	.list-item-content__name {
 	font-weight: 700;
 }
 
-:is(#content, #content-vue).app-notes ul.notes-list .list-item-content__actions .action-item__menutoggle {
+:is(#content, #content-vue).app-notes
+	ul.notes-list
+	.list-item-content__actions
+	.action-item__menutoggle {
 	width: 44px;
 	height: 44px;
 	min-width: 44px;
@@ -311,12 +355,16 @@
 	background: var(--nt-hover);
 }
 
-:is(#content, #content-vue).app-notes .text-menubar__entries .entry-action.is-active {
+:is(#content, #content-vue).app-notes
+	.text-menubar__entries
+	.entry-action.is-active {
 	background: var(--nt-open);
 	color: var(--nt-strong);
 }
 
-:is(#content, #content-vue).app-notes .text-menubar__slot .text-editor__session-list {
+:is(#content, #content-vue).app-notes
+	.text-menubar__slot
+	.text-editor__session-list {
 	gap: 2px;
 }
 
@@ -327,12 +375,17 @@
 }
 
 /* The status is a hex plus the button's label, never colour alone. */
-:is(#content, #content-vue).app-notes :is(.save-status.saved, .save-status.error, .save-status.saving) button :is(svg, .icon) {
+:is(#content, #content-vue).app-notes
+	:is(.save-status.saved, .save-status.error, .save-status.saving)
+	button
+	:is(svg, .icon) {
 	display: none;
 }
 
-:is(#content, #content-vue).app-notes :is(.save-status.saved, .save-status.error, .save-status.saving) button::before {
-	content: "";
+:is(#content, #content-vue).app-notes
+	:is(.save-status.saved, .save-status.error, .save-status.saving)
+	button::before {
+	content: '';
 	display: block;
 	width: 12px;
 	height: 14px;
@@ -397,8 +450,11 @@
 	position: relative;
 }
 
-:is(#content, #content-vue).app-notes .tiptap.ProseMirror ul:not([data-type]) > li::before {
-	content: "";
+:is(#content, #content-vue).app-notes
+	.tiptap.ProseMirror
+	ul:not([data-type])
+	> li::before {
+	content: '';
 	position: absolute;
 	top: 0.55em;
 	left: -18px;
@@ -408,13 +464,20 @@
 	background: var(--nt-accent);
 }
 
-:is(#content, #content-vue).app-notes .tiptap.ProseMirror ul[data-type="taskList"] li {
+:is(#content, #content-vue).app-notes
+	.tiptap.ProseMirror
+	ul[data-type='taskList']
+	li {
 	display: flex;
 	gap: 12px;
 	min-height: 32px;
 }
 
-:is(#content, #content-vue).app-notes .tiptap.ProseMirror ul[data-type="taskList"] li input[type="checkbox"] {
+:is(#content, #content-vue).app-notes
+	.tiptap.ProseMirror
+	ul[data-type='taskList']
+	li
+	input[type='checkbox'] {
 	appearance: none;
 	width: 20px;
 	height: 20px;
@@ -424,13 +487,27 @@
 	background: var(--nt-panel);
 }
 
-:is(#content, #content-vue).app-notes .tiptap.ProseMirror ul[data-type="taskList"] li input[type="checkbox"]:checked {
+:is(#content, #content-vue).app-notes
+	.tiptap.ProseMirror
+	ul[data-type='taskList']
+	li
+	input[type='checkbox']:checked {
 	border-color: var(--nt-tick-ground);
-	background: var(--nt-tick-ground) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3 3 7-7' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E") center / 14px no-repeat;
+	background: var(--nt-tick-ground)
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3 3 7-7' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E")
+		center / 14px no-repeat;
 }
 
-:is(#content, #content-vue).app-notes .tiptap.ProseMirror ul[data-type="taskList"] li[data-checked="true"] > div,
-:is(#content, #content-vue).app-notes .tiptap.ProseMirror ul[data-type="taskList"] li.checked > div {
+:is(#content, #content-vue).app-notes
+	.tiptap.ProseMirror
+	ul[data-type='taskList']
+	li[data-checked='true']
+	> div,
+:is(#content, #content-vue).app-notes
+	.tiptap.ProseMirror
+	ul[data-type='taskList']
+	li.checked
+	> div {
 	text-decoration: line-through;
 	color: var(--nt-muted);
 }
@@ -480,12 +557,15 @@
 
 /* The sidebar: the name, size and date, the close, the tabs and the details rows. */
 :is(#content, #content-vue).app-notes #app-sidebar-vue.app-sidebar {
-	width: 360px;
+	width: 360px !important;
+	min-width: 360px;
 	border-left: 1px solid var(--nt-edge);
 	background: var(--nt-panel);
 }
 
-:is(#content, #content-vue).app-notes #app-sidebar-vue .app-sidebar-header__mainname {
+:is(#content, #content-vue).app-notes
+	#app-sidebar-vue
+	.app-sidebar-header__mainname {
 	font: 700 20px/1.2 var(--font-face, Figtree, sans-serif);
 	color: var(--nt-strong);
 }
@@ -495,7 +575,9 @@
 	color: var(--nt-muted);
 }
 
-:is(#content, #content-vue).app-notes #app-sidebar-vue .note-sidebar-subname__separator {
+:is(#content, #content-vue).app-notes
+	#app-sidebar-vue
+	.note-sidebar-subname__separator {
 	margin: 0 6px;
 }
 
@@ -510,21 +592,61 @@
 	border-bottom: 1px solid var(--nt-edge);
 }
 
-:is(#content, #content-vue).app-notes #app-sidebar-vue .app-sidebar-tabs__nav :is([class*="_sidebarTabsButton_"], .app-sidebar-tabs__tab-button) {
+:is(#content, #content-vue).app-notes
+	#app-sidebar-vue
+	.app-sidebar-tabs__nav
+	> :is(button, .app-sidebar-tabs__tab) {
+	display: inline-flex;
 	flex-direction: column;
-	height: auto;
-	min-height: 56px;
-	padding: 6px 10px 8px;
+	align-items: center;
+	justify-content: center;
 	gap: 4px;
-	border-radius: 0;
-	font: 500 13px var(--font-face, Figtree, sans-serif);
+	height: 56px !important;
+	min-height: 56px !important;
+	padding: 6px 10px 8px !important;
+	/* workplace-layout.css draws every sidebar tab as a folder tab with
+	   !important; the Notes board draws flat tabs, icon over label, with a line under it. */
+	margin: 0 !important;
+	border: 0 !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+	font: 500 13px/1.2 var(--font-face, Figtree, sans-serif);
 	color: var(--nt-ink);
-	background: transparent;
+	box-shadow: inset 0 -3px 0 transparent;
 }
 
-:is(#content, #content-vue).app-notes #app-sidebar-vue .app-sidebar-tabs__nav :is([class*="_sidebarTabsButton_"], .app-sidebar-tabs__tab-button)[aria-selected="true"] {
+:is(#content, #content-vue).app-notes
+	#app-sidebar-vue
+	.app-sidebar-tabs__nav
+	[class*='_sidebarTabsButton__icon_'] {
+	width: 20px;
+	height: 20px;
+	position: static;
+}
+
+:is(#content, #content-vue).app-notes
+	#app-sidebar-vue
+	.app-sidebar-tabs__nav
+	[class*='_sidebarTabsButton__iconLayer_hidden'] {
+	display: none;
+}
+
+:is(#content, #content-vue).app-notes
+	#app-sidebar-vue
+	.app-sidebar-tabs__nav
+	[class*='_sidebarTabsButton__name_'] {
+	position: static;
+	height: auto;
+	font: inherit;
+}
+
+:is(#content, #content-vue).app-notes
+	#app-sidebar-vue
+	.app-sidebar-tabs__nav
+	:is([class*='_sidebarTabsButton_selected'], [aria-selected='true']) {
 	font-weight: 700;
 	color: var(--nt-accent);
+	background: transparent !important;
 	box-shadow: inset 0 -3px 0 var(--nt-accent);
 }
 
@@ -553,7 +675,7 @@
 	margin: 0;
 	font-size: 15px;
 	color: var(--nt-strong);
-	word-break: break-word;
+	overflow-wrap: anywhere;
 }
 
 /* The settings dialog (NcAppSettingsDialog with navigation, teleported to body). */
