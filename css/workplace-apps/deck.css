@@ -128,12 +128,7 @@
 	min-height: 28px !important;
 }
 
-/*
- * Pass two, measured against TbBoard frame (a): a 60px title row with the
- * title in 20px, 224px columns 10px apart on a 12px margin, a 32px column
- * heading, 14px card titles, labels as coloured capitals with no chip, and
- * the person first in the card's footer.
- */
+/* The title row and the columns, as TbBoard frame (a) measures. */
 
 /* The column scrolls as a whole; its card list does not get a scrollbar of
    its own inside it. */
@@ -201,18 +196,8 @@
 }
 
 /*
- * A card mid-move, as TbBoard draws it
- * (openspec/changes/archive/2026-11-24-workplace-app-sheets-entry-states).
- *
- * Deck moves cards with vue3-smooth-dnd over smooth-dnd 0.12, without a
- * `dragClass`, `dropClass` or `dropPlaceholder` (src/components/board/Stack.vue,
- * nextcloud/deck main, 23 November 2026). smooth-dnd then draws the dragged
- * copy as `.smooth-dnd-ghost`, a fixed wrapper it appends to the parent of the
- * card's `.smooth-dnd-draggable-wrapper`: the stack's container, inside Deck's
- * content element, so the lift starts there. It moves the ghost with an inline
- * transform, so the tilt goes on the card inside it. Without `dropPlaceholder`
- * smooth-dnd draws no element where the card will land, only a gap between
- * the cards, so there is no slot to draw dashed (see the change's tasks).
+ * A card mid-move: smooth-dnd draws the dragged copy as `.smooth-dnd-ghost` with an inline
+ * transform and no drop placeholder, so only the lift and the tilt are drawn here.
  */
 :is(#content, #content-vue).app-deck .smooth-dnd-ghost .card {
 	border-color: var(--color-border-dark, var(--color-border)) !important;
@@ -226,23 +211,10 @@
 	}
 }
 
-/*
- * Pass three, measured against TbBoard frame (a) at 1440px.
- *
- * A column heading is a status dot, the name, the number of cards in a
- * pill and a plus; the list menu shows in place of the pill while the column
- * is pointed at or has the focus. A card reads the type and its number on
- * one line, the title in 14px medium, then the person as initials in the
- * primary's tint and the due date as a calendar and a short date ("16 Oct"),
- * in the text colour and semibold within two days, in the error colour once
- * overdue. The number and the short date come from js/workplace-apps.js.
- */
+/* A column heading, a card's face and the due date as the board draws them; the number and
+ * the short date come from js/workplace-apps.js. */
 
-/* The status colours OpenProject gives its statuses, fill and ring; and the
- * mark js/workplace-apps.js waits for before it draws Deck's card faces.
- * With a card open the navigation folds to the shared 64px rail
- * (css/workplace-layout.css), as TbCard draws it: Deck declares the fold,
- * the shared rule folds it while the sidebar is open. */
+/* With a card open the navigation folds to the shared 64px rail (css/workplace-layout.css). */
 
 :is(#content, #content-vue).app-deck .stack__header > h3 > span {
 	overflow: hidden;
@@ -351,12 +323,13 @@
 	--dk-done: var(--c-forest-500, #1f7a4d);
 	--dk-tab-active: var(--c-cobalt-500, #21468b);
 	--dk-hex: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+	--dk-magnify: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Ccircle cx='10' cy='10' r='6'/%3E%3Cpath d='M15 15l6 6'/%3E%3C/svg%3E");
 	--dk-mono: 'IBM Plex Mono', ui-monospace, monospace;
 }
 
 @media (prefers-color-scheme: dark) {
 	:root:not(:has(> body:is([data-theme-light], [data-theme-light-highcontrast]))) {
-			--dk-panel: var(--c-cobalt-800, #102246);
+		--dk-panel: var(--c-cobalt-800, #102246);
 		--dk-stack: var(--c-cobalt-700, #152d5c);
 		--dk-edge: var(--c-cobalt-600, #1b3a75);
 		--dk-card-hover-edge: var(--c-cobalt-300, #8095bd);
@@ -405,7 +378,8 @@
 }
 
 @media (min-width: 1025px) {
-	:is(#content, #content-vue).app-deck #app-navigation-vue.app-navigation__content {
+	:is(#content, #content-vue).app-deck
+		#app-navigation-vue.app-navigation__content {
 		width: 264px;
 	}
 }
@@ -414,7 +388,9 @@
 	border-radius: 6px;
 }
 
-:is(#content, #content-vue).app-deck #app-navigation-vue :is(.app-navigation-entry, .app-navigation-entry-link) {
+:is(#content, #content-vue).app-deck
+	#app-navigation-vue
+	:is(.app-navigation-entry, .app-navigation-entry-link) {
 	min-height: 44px !important;
 	height: auto;
 }
@@ -432,41 +408,58 @@
 	color: var(--dk-muted);
 }
 
-:is(#content, #content-vue).app-deck #app-navigation-vue .app-navigation-entry.active {
+:is(#content, #content-vue).app-deck
+	#app-navigation-vue
+	.app-navigation-entry.active {
 	background: var(--dk-open) !important;
 	box-shadow: inset 3px 0 0 var(--dk-accent);
 	border-radius: 0 6px 6px 0;
 }
 
-:is(#content, #content-vue).app-deck #app-navigation-vue .app-navigation-entry:not(.active):hover {
+:is(#content, #content-vue).app-deck
+	#app-navigation-vue
+	.app-navigation-entry:not(.active):hover {
 	background: var(--dk-hover);
 }
 
-:is(#content, #content-vue).app-deck #app-navigation-vue .app-navigation-entry.active .app-navigation-entry__name {
+:is(#content, #content-vue).app-deck
+	#app-navigation-vue
+	.app-navigation-entry.active
+	.app-navigation-entry__name {
 	font-weight: 700;
 	color: var(--dk-strong);
 }
 
-:is(#content, #content-vue).app-deck #app-navigation-vue .app-navigation-entry__children {
+:is(#content, #content-vue).app-deck
+	#app-navigation-vue
+	.app-navigation-entry__children {
 	padding-left: 10px;
 }
 
 /* A board's colour dot becomes a hex; the app keeps writing the colour inline. */
-:is(#content, #content-vue).app-deck #app-navigation-vue .app-navigation-entry__icon-bullet > div {
+:is(#content, #content-vue).app-deck
+	#app-navigation-vue
+	.app-navigation-entry__icon-bullet
+	> div {
 	width: 14px !important;
 	height: 16px !important;
 	border-radius: 0 !important;
 	clip-path: var(--dk-hex);
 }
 
-:is(#content, #content-vue).app-deck #app-navigation-vue .app-navigation-entry__actions .action-item__menutoggle {
+:is(#content, #content-vue).app-deck
+	#app-navigation-vue
+	.app-navigation-entry__actions
+	.action-item__menutoggle {
 	width: 40px;
 	min-width: 40px;
 	height: 40px;
 	min-height: 40px;
 }
 
-:is(#content, #content-vue).app-deck #app-navigation-vue ul.app-navigation-entry__settings {
+:is(#content, #content-vue).app-deck
+	#app-navigation-vue
+	ul.app-navigation-entry__settings {
 	margin-top: auto;
 	padding: 8px 8px 12px;
 	border-top: 1px solid var(--dk-edge);
@@ -755,7 +748,11 @@
 	background: var(--dk-hover);
 }
 
-:is(#content, #content-vue).app-deck .app-sidebar-tabs__tab:is(.app-sidebar-tabs__tab--active, [aria-selected='true']) {
+:is(#content, #content-vue).app-deck
+	.app-sidebar-tabs__tab:is(
+		.app-sidebar-tabs__tab--active,
+		[aria-selected='true']
+	) {
 	background: var(--dk-open);
 	color: var(--dk-tab-active);
 	font-weight: 700;
@@ -778,7 +775,9 @@
 	color: var(--dk-muted);
 }
 
-:is(#content, #content-vue).app-deck .selector-wrapper--selector .vs__dropdown-toggle {
+:is(#content, #content-vue).app-deck
+	.selector-wrapper--selector
+	.vs__dropdown-toggle {
 	min-height: 44px;
 	padding: 4px 10px;
 	border: 1px solid var(--dk-control-edge);
@@ -802,9 +801,51 @@
 
 /* Phone: the stacks scroll sideways, the card dialog fills the screen. */
 @media (max-width: 1024px) {
+	/* One row: the title, then the stack and filter buttons at the right; the card search drops to
+	   its own full-width row because the board has no room for a 280px field beside them. */
 	:is(#content, #content-vue).app-deck .controls {
+		display: flex;
+		flex-flow: row wrap;
+		align-items: center;
 		min-height: 56px;
 		padding-left: 52px;
+		padding-right: 8px;
+	}
+
+	:is(#content, #content-vue).app-deck .controls .board-title {
+		flex: 1 1 0;
+		min-width: 0;
+	}
+
+	:is(#content, #content-vue).app-deck .controls .board-actions {
+		display: contents;
+	}
+
+	:is(#content, #content-vue).app-deck
+		.controls
+		.board-actions
+		> :not(.board-search) {
+		order: 2;
+	}
+
+	:is(#content, #content-vue).app-deck .controls .board-search {
+		order: 3;
+		flex: 1 0 100%;
+		width: auto;
+		margin: 0 0 8px;
+	}
+
+	/* NcAppNavigation hides the closed column with a fixed -300px margin; the column is 264px here,
+	   so the toggle that rides on its edge landed 36px off screen. Hide it by its own width. */
+	:is(#content, #content-vue).app-deck .app-navigation--closed {
+		margin-inline-start: -264px;
+	}
+
+	:is(#content, #content-vue).app-deck
+		.app-navigation--closed
+		.app-navigation-toggle {
+		width: 44px;
+		height: 44px;
 	}
 
 	:is(#content, #content-vue).app-deck .board {
@@ -927,11 +968,34 @@
 
 /* The search field: label inside, 40px, the set's control edge. */
 :is(#content, #content-vue).app-deck .controls .board-search .input-field__label {
+	left: 38px;
 	font: 400 14px var(--font-face, Figtree, sans-serif);
-	color: var(--dk-muted);
+	/* The shipped form-label rule is !important, so the placeholder look needs it too. */
+	font-weight: 400 !important;
+	color: var(--dk-muted) !important;
+}
+
+/* The magnifier before the placeholder, drawn in the muted ink. */
+:is(#content, #content-vue).app-deck
+	.controls
+	.board-search
+	.input-field__main-wrapper::before {
+	content: '';
+	position: absolute;
+	z-index: 1;
+	top: 50%;
+	left: 12px;
+	width: 16px;
+	height: 16px;
+	transform: translateY(-50%);
+	pointer-events: none;
+	background: var(--dk-muted);
+	-webkit-mask: var(--dk-magnify) center / contain no-repeat;
+	mask: var(--dk-magnify) center / contain no-repeat;
 }
 
 :is(#content, #content-vue).app-deck .controls .board-search .input-field__input {
+	padding-left: 38px;
 	font: 400 14px var(--font-face, Figtree, sans-serif);
 	color: var(--dk-ink);
 }
