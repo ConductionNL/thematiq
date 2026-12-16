@@ -678,7 +678,9 @@
 	height: auto !important;
 	gap: 4px;
 	padding: 6px 10px 8px !important;
-	border-radius: 0;
+	border: 0 !important;
+	border-radius: 0 !important;
+	background: transparent !important;
 	font: 500 13px var(--font-face, Figtree, sans-serif);
 	color: var(--tl-ink);
 }
