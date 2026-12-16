@@ -1,6 +1,6 @@
 {
     "version": 1,
-    "generated_from": "sets:77612edbf5c8fd21",
+    "generated_from": "sets:edbf780bbfd991cc",
     "sets": [
         {
             "id": "amsterdam",
@@ -1116,8 +1116,6 @@
                     "color-focus": "#8fb2e380",
                     "color-focus-rgb": "143, 178, 227",
                     "color-focus-ring": "#8fb2e3",
-                    "color-header-background": "#8fb2e3",
-                    "color-header-text": "#9e9e9e",
                     "color-info": "#8fb2e3",
                     "color-info-rgb": "143, 178, 227",
                     "color-link-hover": "#8fb2e3",
