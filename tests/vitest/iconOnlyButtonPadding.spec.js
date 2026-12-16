@@ -56,7 +56,7 @@ describe('icon-only button padding', () => {
 
 describe('sidebar tabs with an icon over a label', () => {
 	const layout = fs.readFileSync(
-		path.join(root, 'css/workplace-layout.css'),
+		path.join(root, 'css/rich-text-contrast.css'),
 		'utf8',
 	)
 
