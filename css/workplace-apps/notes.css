@@ -260,6 +260,19 @@
 	font: 600 15px var(--font-face, Figtree, sans-serif);
 }
 
+:is(#content, #content-vue).app-notes
+	.content-list__actions
+	.button-vue--vue-primary
+	:is(.button-vue__text, .button-vue__icon) {
+	color: var(--nt-on-accent);
+}
+
+/* The editor column is one panel, edge to edge. */
+:is(#content, #content-vue).app-notes
+	:is(.note-container, .text-editor__wrapper, .text-editor) {
+	background: var(--nt-panel);
+}
+
 :is(#content, #content-vue).app-notes .content-list__search .input-field__input {
 	height: 40px;
 	padding-left: 38px;
@@ -442,17 +455,22 @@
 	text-underline-offset: 3px;
 }
 
-:is(#content, #content-vue).app-notes .tiptap.ProseMirror ul:not([data-type]) {
+:is(#content, #content-vue).app-notes
+	.tiptap.ProseMirror
+	ul:not(.contains-task-list, [data-type]) {
 	list-style: none;
 }
 
-:is(#content, #content-vue).app-notes .tiptap.ProseMirror ul:not([data-type]) > li {
+:is(#content, #content-vue).app-notes
+	.tiptap.ProseMirror
+	ul:not(.contains-task-list, [data-type])
+	> li {
 	position: relative;
 }
 
 :is(#content, #content-vue).app-notes
 	.tiptap.ProseMirror
-	ul:not([data-type])
+	ul:not(.contains-task-list, [data-type])
 	> li::before {
 	content: '';
 	position: absolute;
@@ -466,48 +484,42 @@
 
 :is(#content, #content-vue).app-notes
 	.tiptap.ProseMirror
-	ul[data-type='taskList']
-	li {
+	ul.contains-task-list
+	> li.task-list-item {
 	display: flex;
+	align-items: flex-start;
 	gap: 12px;
 	min-height: 32px;
 }
 
+/* Text draws the box as the row's ::before; the boards draw it 20px with a 2px edge. */
 :is(#content, #content-vue).app-notes
 	.tiptap.ProseMirror
-	ul[data-type='taskList']
-	li
-	input[type='checkbox'] {
-	appearance: none;
+	ul.contains-task-list
+	> li.task-list-item::before {
 	width: 20px;
+	min-width: 20px;
 	height: 20px;
-	margin: 0;
+	box-sizing: border-box;
+	margin-top: 0.2em;
 	border: 2px solid var(--nt-field-edge);
 	border-radius: 4px;
-	background: var(--nt-panel);
+	background-color: var(--nt-panel);
 }
 
 :is(#content, #content-vue).app-notes
 	.tiptap.ProseMirror
-	ul[data-type='taskList']
-	li
-	input[type='checkbox']:checked {
+	ul.contains-task-list
+	> li.task-list-item.checked::before {
 	border-color: var(--nt-tick-ground);
-	background: var(--nt-tick-ground)
-		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3 3 7-7' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E")
-		center / 14px no-repeat;
+	background-color: var(--nt-tick-ground);
 }
 
 :is(#content, #content-vue).app-notes
 	.tiptap.ProseMirror
-	ul[data-type='taskList']
-	li[data-checked='true']
-	> div,
-:is(#content, #content-vue).app-notes
-	.tiptap.ProseMirror
-	ul[data-type='taskList']
-	li.checked
-	> div {
+	ul.contains-task-list
+	> li.task-list-item.checked
+	> .task-item-content {
 	text-decoration: line-through;
 	color: var(--nt-muted);
 }
@@ -518,13 +530,13 @@
 
 :is(#content, #content-vue).app-notes .tiptap.ProseMirror th {
 	padding: 8px 12px;
+	background: transparent !important;
 	border: 0;
 	border-bottom: 1px solid var(--nt-edge);
 	font: 500 11px var(--nt-mono);
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
 	color: var(--nt-muted);
-	background: transparent;
 }
 
 :is(#content, #content-vue).app-notes .tiptap.ProseMirror td {
