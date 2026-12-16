@@ -839,8 +839,15 @@
 		padding-left: 52px;
 	}
 
+	:is(#content, #content-vue).app-notes .app-content-list.content-list {
+		width: 100%;
+		max-width: none;
+		border-right: 0;
+	}
+
 	:is(#content, #content-vue).app-notes .app-details-toggle {
 		width: 44px;
+		min-width: 44px;
 		height: 44px;
 	}
 
