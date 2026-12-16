@@ -34,14 +34,18 @@ test.describe('admin-settings: the locked base tokens', () => {
 				const row = document.querySelector('.nldesign-token-row')
 				if (lock === null || row === null) return null
 				return Boolean(
-					lock.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING,
+					lock.compareDocumentPosition(row)
+					& Node.DOCUMENT_POSITION_FOLLOWING,
 				)
 			})
 			expect(above, 'the note comes before the first token row').toBe(true)
 
 			// The switch is named and described by the note.
 			const box = page.locator('#nldesign-base-unlock')
-			await expect(box).toHaveAttribute('aria-describedby', 'nldesign-base-lock-text')
+			await expect(box).toHaveAttribute(
+				'aria-describedby',
+				'nldesign-base-lock-text',
+			)
 			await expect(
 				page.locator('label[for="nldesign-base-unlock"]'),
 			).toHaveText("Also edit Nextcloud's base tokens")
@@ -51,7 +55,10 @@ test.describe('admin-settings: the locked base tokens', () => {
 			await page.locator('label[for="nldesign-base-unlock"]').click()
 			const dialog = page.locator('dialog[open]')
 			await expect(dialog).toBeVisible()
-			await dialog.locator('.thematiq-admin-dialog__foot button').last().click()
+			await dialog
+				.locator('.thematiq-admin-dialog__foot button')
+				.last()
+				.click()
 			await expect(box).toBeChecked()
 			await expect(text).toContainText(
 				"Nextcloud's base tokens are open: a change to one reaches every page, not one component",

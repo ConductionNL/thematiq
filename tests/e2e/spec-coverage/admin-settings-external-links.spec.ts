@@ -32,14 +32,18 @@ test.describe('admin-settings: external links', () => {
 					page.locator('.thematiq-tabs').getByRole('tab').first(),
 				).toBeVisible({ timeout: 30_000 })
 				await expect(
-					page.locator('.thematiq-tabs [role="tab"][aria-selected="true"]'),
+					page.locator(
+						'.thematiq-tabs [role="tab"][aria-selected="true"]',
+					),
 				).toHaveCount(1)
 				const links = await page
 					.locator('#content a[target="_blank"]')
 					.evaluateAll((anchors: Element[]) =>
 						anchors
 							// Nextcloud core's own theming card is not this app's markup.
-							.filter((a) => a.closest('#settings-admin-theming') === null)
+							.filter(
+								(a) => a.closest('#settings-admin-theming') === null,
+							)
 							.map((a) => ({
 								href: a.getAttribute('href') ?? '',
 								rel: a.getAttribute('rel') ?? '',
