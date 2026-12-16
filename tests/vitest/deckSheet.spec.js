@@ -38,7 +38,10 @@ function declarations(selectorPart) {
 			found = Object.fromEntries(
 				rule.nodes
 					.filter((n) => n.type === 'decl')
-					.map((n) => [n.prop, n.important ? n.value + ' !important' : n.value]),
+					.map((n) => [
+						n.prop,
+						n.important ? n.value + ' !important' : n.value,
+					]),
 			)
 		}
 	})
@@ -49,11 +52,17 @@ function declarations(selectorPart) {
 function ending(selectorEnd) {
 	let found = null
 	root.walkRules((rule) => {
-		if (found === null && rule.selector.replace(/\s+/g, ' ').trim().endsWith(selectorEnd)) {
+		if (
+			found === null
+			&& rule.selector.replace(/\s+/g, ' ').trim().endsWith(selectorEnd)
+		) {
 			found = Object.fromEntries(
 				rule.nodes
 					.filter((n) => n.type === 'decl')
-					.map((n) => [n.prop, n.important ? n.value + ' !important' : n.value]),
+					.map((n) => [
+						n.prop,
+						n.important ? n.value + ' !important' : n.value,
+					]),
 			)
 		}
 	})
@@ -64,7 +73,10 @@ function ending(selectorEnd) {
 function exactly(selector) {
 	let found = null
 	root.walkRules((rule) => {
-		if (found === null && rule.selector.replace(/\s+/g, ' ').trim() === selector) {
+		if (
+			found === null
+			&& rule.selector.replace(/\s+/g, ' ').trim() === selector
+		) {
 			found = Object.fromEntries(
 				rule.nodes
 					.filter((n) => n.type === 'decl')
@@ -100,7 +112,9 @@ describe('Deck sheet (DeckApp build map)', () => {
 		expect(open['box-shadow']).toBe('inset 3px 0 0 var(--dk-accent)')
 		expect(open['border-left']).toBeUndefined()
 		const current = declarations('.card.current-card')
-		expect(current['box-shadow']).toBe('inset 3px 0 0 var(--dk-accent) !important')
+		expect(current['box-shadow']).toBe(
+			'inset 3px 0 0 var(--dk-accent) !important',
+		)
 	})
 
 	it('turns the board and label dots into pointy-top hexes', () => {
@@ -108,12 +122,12 @@ describe('Deck sheet (DeckApp build map)', () => {
 			'polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)',
 		)
 		expect(declarations('.board-bullet')['clip-path']).toBe('var(--dk-hex)')
-		expect(declarations('.app-navigation-entry__icon-bullet > div')['clip-path']).toBe(
-			'var(--dk-hex)',
-		)
-		expect(declarations('.card .card-labels .labels li::before')['clip-path']).toBe(
-			'var(--dk-hex)',
-		)
+		expect(
+			declarations('.app-navigation-entry__icon-bullet > div')['clip-path'],
+		).toBe('var(--dk-hex)')
+		expect(
+			declarations('.card .card-labels .labels li::before')['clip-path'],
+		).toBe('var(--dk-hex)')
 	})
 
 	it('no longer prints what the earlier board added and the Dk boards do not show', () => {
@@ -136,10 +150,26 @@ describe('Deck sheet (DeckApp build map)', () => {
 		expect(tab['min-height']).toBe('64px')
 	})
 
+	it("draws a label's hex in the label's own colour, falling back to the accent", () => {
+		const hex = ending('.labels li::before')
+		expect(hex.background).toBe('var(--label-color, var(--dk-accent))')
+		const tag = ending('.vs__selected .tag::before')
+		expect(tag.background).toBe('var(--label-color, var(--dk-accent))')
+		expect(tag['clip-path']).toBe('var(--dk-hex)')
+	})
+
+	it('hands the inline label colour to the stylesheet as --label-color', () => {
+		const js = fs.readFileSync(path.join(ROOT, 'js/workplace-apps.js'), 'utf8')
+		expect(js).toContain("chip.style.setProperty('--label-color', colour)")
+		expect(js).toContain('.modal-mask .vs__selected .tag')
+	})
+
 	it('flips every local colour for both dark routes', () => {
 		const names = (selector) =>
 			Object.keys(exactly(selector)).filter((p) => p.startsWith('--dk-'))
-		const light = names(':root').filter((p) => p !== '--dk-hex' && p !== '--dk-mono')
+		const light = names(':root').filter(
+			(p) => p !== '--dk-hex' && p !== '--dk-mono',
+		)
 		const media = names(
 			':root:not(:has(> body:is([data-theme-light], [data-theme-light-highcontrast])))',
 		)
@@ -157,7 +187,10 @@ describe('Deck sheet (DeckApp build map)', () => {
 		const strays = []
 		let inBuildMap = false
 		root.each((node) => {
-			if (node.type === 'comment' && node.text.includes('The Deck build map')) {
+			if (
+				node.type === 'comment'
+				&& node.text.includes('The Deck build map')
+			) {
 				inBuildMap = true
 			}
 			if (inBuildMap) {

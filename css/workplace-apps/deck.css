@@ -678,7 +678,18 @@
 	width: 8px;
 	height: 9px;
 	clip-path: var(--dk-hex);
-	background: var(--dk-accent);
+	background: var(--label-color, var(--dk-accent));
+}
+
+/* The same hex before a label in the card's label select, in the label's own colour. */
+:is(#content, #content-vue).app-deck .vs__selected .tag::before,
+:root[data-thematiq-deck-card='open'] .modal-mask .vs__selected .tag::before {
+	content: '';
+	width: 10px;
+	height: 11px;
+	flex: none;
+	clip-path: var(--dk-hex);
+	background: var(--label-color, var(--dk-accent));
 }
 
 :is(#content, #content-vue).app-deck .card .badges {
@@ -776,7 +787,11 @@
 	gap: 6px;
 }
 
-:is(#content, #content-vue).app-deck .vs__selected .tag {
+:is(#content, #content-vue).app-deck .vs__selected .tag,
+:root[data-thematiq-deck-card='open'] .modal-mask .vs__selected .tag {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
 	height: 28px;
 	padding: 0 10px;
 	border-radius: 999px;
