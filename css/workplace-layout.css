@@ -629,6 +629,25 @@ body:not(#body-login) {
 			background-color: var(--color-main-background) !important;
 		}
 
+		/* Talk and other apps on the current NcAppSidebarTabs draw each tab as an
+		 * icon over a label (a column), which needs more than the 36px the
+		 * caption-only tabs above are fixed to: the label shrank to 12px and
+		 * was cut off by the tab strip's line. These tabs grow to their content. */
+		& .app-sidebar-tabs__tab:has(> [class*='sidebarTabsButton__icon']),
+		&
+			.app-sidebar-tabs__tab[aria-selected='true']:has(
+				> [class*='sidebarTabsButton__icon']
+			) {
+			height: auto !important;
+			min-height: 36px !important;
+			padding: 4px 8px 6px !important;
+		}
+
+		& .app-sidebar-tabs__tab [class*='sidebarTabsButton__name'] {
+			flex-shrink: 0;
+			line-height: 1.3;
+		}
+
 		& .app-sidebar-tabs__tab .checkbox-content {
 			flex-direction: row !important;
 			height: 36px;

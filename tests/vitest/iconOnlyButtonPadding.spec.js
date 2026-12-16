@@ -36,12 +36,43 @@ describe('icon-only button padding', () => {
 		const r = rule()
 		expect(r).not.toBeNull()
 		expect(r.selector).toContain('.button-vue--icon-only')
-		expect(r.selector).toMatch(/:not\(\s*:has\(.button-vue__text:not\(:empty\)\)\s*\)/)
+		expect(r.selector).toMatch(
+			/:not\(\s*:has\(.button-vue__text:not\(:empty\)\)\s*\)/,
+		)
 	})
 
 	it('drops the text padding and keeps the clickable area', () => {
 		const decls = Object.fromEntries(rule().nodes.map((d) => [d.prop, d.value]))
 		expect(decls.padding).toBe('0')
 		expect(decls['min-width']).toContain('--default-clickable-area')
+	})
+
+	it('also reaches a button whose empty text slot leaves only the icon (Talk emoji button)', () => {
+		expect(rule().selector).toContain(
+			':has(> .button-vue__wrapper > .button-vue__icon)',
+		)
+	})
+})
+
+describe('sidebar tabs with an icon over a label', () => {
+	const layout = fs.readFileSync(
+		path.join(root, 'css/workplace-layout.css'),
+		'utf8',
+	)
+
+	it('grow to their content instead of the 36px caption-tab height', () => {
+		let found = null
+		postcss.parse(layout).walkRules((r) => {
+			if (
+				r.selector.includes("[class*='sidebarTabsButton__icon']")
+				&& r.selector.includes('.app-sidebar-tabs__tab')
+			)
+				found = r
+		})
+		expect(found).not.toBeNull()
+		const decls = Object.fromEntries(found.nodes.map((d) => [d.prop, d]))
+		expect(decls.height.value).toBe('auto')
+		expect(decls.height.important).toBe(true)
+		expect(decls['min-height'].value).toBe('36px')
 	})
 })

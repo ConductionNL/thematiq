@@ -36,7 +36,11 @@ export async function axeFindings(page: Page): Promise<Finding[]> {
 		.withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
 		.analyze()
 	return results.violations
-		.sort((a, b) => Number(REQUIRED_AXE_RULES.includes(b.id)) - Number(REQUIRED_AXE_RULES.includes(a.id)))
+		.sort(
+			(a, b) =>
+				Number(REQUIRED_AXE_RULES.includes(b.id))
+				- Number(REQUIRED_AXE_RULES.includes(a.id)),
+		)
 		.flatMap((v) =>
 			v.nodes.slice(0, 8).map((n) => ({
 				check: `axe:${v.id}`,
@@ -60,7 +64,10 @@ export async function controlFindings(page: Page): Promise<Finding[]> {
 			let n: Element | null = el
 			while (n && parts.length < 4) {
 				const id = n.id ? '#' + n.id : ''
-				const cls = typeof n.className === 'string' && n.className ? '.' + n.className.trim().split(/\s+/).slice(0, 2).join('.') : ''
+				const cls =
+					typeof n.className === 'string' && n.className
+						? '.' + n.className.trim().split(/\s+/).slice(0, 2).join('.')
+						: ''
 				parts.unshift(n.tagName.toLowerCase() + id + cls)
 				n = n.parentElement
 			}
@@ -71,60 +78,122 @@ export async function controlFindings(page: Page): Promise<Finding[]> {
 			if (aria) return aria
 			const by = el.getAttribute('aria-labelledby')
 			if (by) {
-				const t = by.split(/\s+/).map((i) => document.getElementById(i)?.textContent ?? '').join(' ').trim()
+				const t = by
+					.split(/\s+/)
+					.map((i) => document.getElementById(i)?.textContent ?? '')
+					.join(' ')
+					.trim()
 				if (t) return t
 			}
-			const text = (el as HTMLElement).innerText?.trim() || el.textContent?.trim()
+			const text =
+				(el as HTMLElement).innerText?.trim() || el.textContent?.trim()
 			if (text) return text
-			const img = el.querySelector('img[alt]:not([alt=""]), svg[aria-label], svg title')
+			const img = el.querySelector(
+				'img[alt]:not([alt=""]), svg[aria-label], svg title',
+			)
 			if (img) return 'img'
 			return (el.getAttribute('title') ?? '').trim()
 		}
 		const visible = (el: Element): boolean => {
 			const r = el.getBoundingClientRect()
 			const cs = getComputedStyle(el)
-			return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && cs.opacity !== '0'
+			return (
+				r.width > 0
+				&& r.height > 0
+				&& cs.visibility !== 'hidden'
+				&& cs.display !== 'none'
+				&& cs.opacity !== '0'
+			)
 		}
 		const clipper = (el: Element): Element | null => {
 			let p = el.parentElement
 			while (p && p !== document.body) {
 				const o = getComputedStyle(p)
-				if ([o.overflow, o.overflowX, o.overflowY].some((v) => v === 'hidden' || v === 'clip')) return p
+				if (
+					[o.overflow, o.overflowX, o.overflowY].some(
+						(v) => v === 'hidden' || v === 'clip',
+					)
+				)
+					return p
 				p = p.parentElement
 			}
 			return null
 		}
 		const sel = [
-			'#header button', '#header a[href]',
-			'#content button', '#content a[href]', '#content [role="tab"]', '#content [role="button"]',
-			'#content-vue button', '#content-vue a[href]', '#content-vue [role="tab"]', '#content-vue [role="button"]',
-			'aside button', 'aside [role="tab"]', '[role="dialog"] button', '[role="menu"] [role="menuitem"]',
+			'#header button',
+			'#header a[href]',
+			'#content button',
+			'#content a[href]',
+			'#content [role="tab"]',
+			'#content [role="button"]',
+			'#content-vue button',
+			'#content-vue a[href]',
+			'#content-vue [role="tab"]',
+			'#content-vue [role="button"]',
+			'aside button',
+			'aside [role="tab"]',
+			'[role="dialog"] button',
+			'[role="menu"] [role="menuitem"]',
 		].join(',')
 		const seen = new Set<Element>()
 		for (const el of Array.from(document.querySelectorAll(sel))) {
-			if (seen.has(el) || !visible(el) || (el as HTMLElement).closest('[aria-hidden="true"], [inert]')) continue
+			if (
+				seen.has(el)
+				|| !visible(el)
+				|| (el as HTMLElement).closest('[aria-hidden="true"], [inert]')
+			)
+				continue
 			seen.add(el)
 			const r = el.getBoundingClientRect()
-			if (r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue
-			if (!nameOf(el)) out.push({ check: 'name', target: path(el), detail: 'no accessible name' })
+			if (
+				r.bottom < 0
+				|| r.top > innerHeight
+				|| r.right < 0
+				|| r.left > innerWidth
+			)
+				continue
+			if (!nameOf(el))
+				out.push({
+					check: 'name',
+					target: path(el),
+					detail: 'no accessible name',
+				})
 			const c = clipper(el)
 			if (c) {
 				const cr = c.getBoundingClientRect()
 				const t = 1.5
-				if (r.top < cr.top - t || r.bottom > cr.bottom + t || r.left < cr.left - t || r.right > cr.right + t) {
-					out.push({ check: 'clipped', target: path(el), detail: `box ${Math.round(r.width)}x${Math.round(r.height)} outside ${path(c)} (${Math.round(cr.width)}x${Math.round(cr.height)})` })
+				if (
+					r.top < cr.top - t
+					|| r.bottom > cr.bottom + t
+					|| r.left < cr.left - t
+					|| r.right > cr.right + t
+				) {
+					out.push({
+						check: 'clipped',
+						target: path(el),
+						detail: `box ${Math.round(r.width)}x${Math.round(r.height)} outside ${path(c)} (${Math.round(cr.width)}x${Math.round(cr.height)})`,
+					})
 				}
 			}
 			// an open modal, popover, menu or toast is meant to cover the page behind it
-			const OVERLAY = '.modal-mask, .modal-wrapper, [role="dialog"], .v-popper__popper, .v-popper__wrapper, .toastify, .app-menu__popover'
+			const OVERLAY =
+				'.modal-mask, .modal-wrapper, [role="dialog"], .v-popper__popper, .v-popper__wrapper, .toastify, .app-menu__popover'
 			const coveredBy = (): Element | null => {
 				const b = el.getBoundingClientRect()
 				const x = b.left + b.width / 2
 				const y = b.top + b.height / 2
 				// a centre off screen is out of view, which the clipped check reports; there is nothing to cover it
-				if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return null
+				if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight)
+					return null
 				const top = document.elementFromPoint(x, y)
-				if (!top || top.closest(OVERLAY) || top === el || el.contains(top) || top.contains(el)) return null
+				if (
+					!top
+					|| top.closest(OVERLAY)
+					|| top === el
+					|| el.contains(top)
+					|| top.contains(el)
+				)
+					return null
 				return top
 			}
 			const sticky = (n: Element | null): boolean => {
@@ -139,16 +208,24 @@ export async function controlFindings(page: Page): Promise<Finding[]> {
 			// bring it into view in its own scroller and look again, then put the scroll back.
 			if (top && sticky(top)) {
 				const scrollers: [Element, number, number][] = []
-				for (let p = el.parentElement; p; p = p.parentElement) scrollers.push([p, p.scrollTop, p.scrollLeft])
+				for (let p = el.parentElement; p; p = p.parentElement)
+					scrollers.push([p, p.scrollTop, p.scrollLeft])
 				const [wx, wy] = [scrollX, scrollY]
 				// centre, not nearest: nearest parks a cell's right edge under a sticky last column
 				el.scrollIntoView({ block: 'center', inline: 'center' })
 				top = coveredBy()
-				for (const [p, st, sl] of scrollers) { p.scrollTop = st; p.scrollLeft = sl }
+				for (const [p, st, sl] of scrollers) {
+					p.scrollTop = st
+					p.scrollLeft = sl
+				}
 				scrollTo(wx, wy)
 			}
 			if (top) {
-				out.push({ check: 'covered', target: path(el), detail: `covered by ${path(top)}` })
+				out.push({
+					check: 'covered',
+					target: path(el),
+					detail: `covered by ${path(top)}`,
+				})
 			}
 		}
 		return out
@@ -167,20 +244,30 @@ export async function hexMaskFindings(page: Page): Promise<Finding[]> {
 		const AVATAR = /(^|[\s_-])(avatar|avatardiv)([\s_-]|$)|nc-avatar/i
 		const OVERLAY = /user-status|typing|reading|indicator|presence|badge|dot/i
 		const path = (el: Element): string => {
-			const cls = typeof el.className === 'string' && el.className ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.') : ''
+			const cls =
+				typeof el.className === 'string' && el.className
+					? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.')
+					: ''
 			return el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + cls
 		}
 		const root = (el: Element): Element | null => {
 			let n: Element | null = el
 			while (n) {
-				if (typeof n.className === 'string' && /(^|\s)(avatardiv|avatar|nc-avatar)(\s|$)/.test(n.className)) return n
+				if (
+					typeof n.className === 'string'
+					&& /(^|\s)(avatardiv|avatar|nc-avatar)(\s|$)/.test(n.className)
+				)
+					return n
 				n = n.parentElement
 			}
 			return null
 		}
 		for (const el of Array.from(document.querySelectorAll('body *'))) {
 			const cs = getComputedStyle(el)
-			const masked = (cs.clipPath && cs.clipPath.startsWith('polygon')) || (cs.maskImage && cs.maskImage !== 'none') || (cs.webkitMaskImage && cs.webkitMaskImage !== 'none')
+			const masked =
+				(cs.clipPath && cs.clipPath.startsWith('polygon'))
+				|| (cs.maskImage && cs.maskImage !== 'none')
+				|| (cs.webkitMaskImage && cs.webkitMaskImage !== 'none')
 			if (!masked) continue
 			const r = el.getBoundingClientRect()
 			if (r.width === 0 || r.height === 0) continue
@@ -188,16 +275,125 @@ export async function hexMaskFindings(page: Page): Promise<Finding[]> {
 			const av = root(el)
 			if (av) {
 				if (OVERLAY.test(cls)) {
-					out.push({ check: 'hex-mask', target: path(el), detail: 'status, typing or reading overlay carries the avatar mask' })
+					out.push({
+						check: 'hex-mask',
+						target: path(el),
+						detail: 'status, typing or reading overlay carries the avatar mask',
+					})
 					continue
 				}
 				const ar = av.getBoundingClientRect()
 				const t = 1.5
-				if (r.left < ar.left - t || r.top < ar.top - t || r.right > ar.right + t || r.bottom > ar.bottom + t) {
-					out.push({ check: 'hex-mask', target: path(el), detail: `masked box leaves its avatar (${path(av)})` })
+				if (
+					r.left < ar.left - t
+					|| r.top < ar.top - t
+					|| r.right > ar.right + t
+					|| r.bottom > ar.bottom + t
+				) {
+					out.push({
+						check: 'hex-mask',
+						target: path(el),
+						detail: `masked box leaves its avatar (${path(av)})`,
+					})
 				}
-			} else if ((cs.position === 'absolute' || cs.position === 'fixed') && AVATAR.test(cls + ' ' + (el.parentElement?.className ?? ''))) {
-				out.push({ check: 'hex-mask', target: path(el), detail: 'positioned avatar mask with no avatar root: floats loose' })
+			} else if (
+				(cs.position === 'absolute' || cs.position === 'fixed')
+				&& AVATAR.test(cls + ' ' + (el.parentElement?.className ?? ''))
+			) {
+				out.push({
+					check: 'hex-mask',
+					target: path(el),
+					detail: 'positioned avatar mask with no avatar root: floats loose',
+				})
+			}
+		}
+		return out
+	})
+}
+
+/**
+ * Talk's own surfaces, asserted where they were seen to fail under a token set:
+ * the sidebar tabs fit their icon and label (T1), the composer's emoji button
+ * does not sit over the placeholder (T2), and the conversation settings dialog
+ * is one surface with a title that fits its navigation column (T4).
+ * Returns nothing on a page that has none of them.
+ */
+export async function talkFindings(page: Page): Promise<Finding[]> {
+	return page.evaluate(() => {
+		const out: { check: string; target: string; detail: string }[] = []
+		for (const tab of Array.from(
+			document.querySelectorAll<HTMLElement>(
+				'.app-sidebar-tabs__nav [role="tab"]',
+			),
+		)) {
+			const box = tab.getBoundingClientRect()
+			if (!box.height) continue
+			for (const part of Array.from(
+				tab.querySelectorAll<HTMLElement>(
+					'[class*="sidebarTabsButton__name"], [class*="sidebarTabsButton__icon"]',
+				),
+			)) {
+				const r = part.getBoundingClientRect()
+				if (
+					r.bottom > box.bottom + 0.5
+					|| part.scrollHeight > part.clientHeight + 1
+				) {
+					out.push({
+						check: 'talk-sidebar-tab-clipped',
+						target: `[role=tab] ${part.className.toString().split(' ')[0]}`,
+						detail: `part ends ${Math.round(r.bottom)}px, tab ends ${Math.round(box.bottom)}px`,
+					})
+				}
+			}
+		}
+		const emoji = document.querySelector<HTMLElement>(
+			'.new-message-form__emoji-picker',
+		)
+		const input = document.querySelector<HTMLElement>(
+			'.new-message-form__input .rich-contenteditable__input',
+		)
+		if (emoji && input) {
+			// the glyph, not the 34px button around it: the button's padding may reach into the input's start padding
+			const e = (emoji.querySelector('svg') ?? emoji).getBoundingClientRect()
+			const i = input.getBoundingClientRect()
+			const textStart =
+				i.left + parseFloat(getComputedStyle(input).paddingLeft || '0')
+			if (e.right > textStart + 1) {
+				out.push({
+					check: 'talk-emoji-over-placeholder',
+					target: '.new-message-form__emoji-picker',
+					detail: `emoji button ends ${Math.round(e.right)}px, text starts ${Math.round(textStart)}px`,
+				})
+			}
+		}
+		const dialog = document.querySelector<HTMLElement>(
+			'.app-settings .modal-container',
+		)
+		const content = document.querySelector<HTMLElement>(
+			'.app-settings .dialog__content',
+		)
+		if (dialog && content) {
+			const a = getComputedStyle(dialog).backgroundColor
+			const b = getComputedStyle(content).backgroundColor
+			if (a !== b)
+				out.push({
+					check: 'dialog-two-grounds',
+					target: '.app-settings .modal-container',
+					detail: `box ${a}, content ${b}`,
+				})
+			const name = document.querySelector<HTMLElement>(
+				'.app-settings .dialog__name',
+			)
+			if (
+				name
+				&& name.scrollWidth > name.clientWidth + 1
+				&& getComputedStyle(name).overflowWrap === 'normal'
+			) {
+				out.push({
+					check: 'dialog-title-clipped',
+					target: '.app-settings .dialog__name',
+					detail: `title ${name.scrollWidth}px in ${name.clientWidth}px`,
+				})
 			}
 		}
 		return out

@@ -74,6 +74,7 @@ class RichTextContrastCssTest extends TestCase {
 				$allowed = str_contains($selector, '.message-main__text')
 					|| str_contains($selector, '.files-list__row-head ')
 					|| str_ends_with($selector, '> .app-navigation-entry--pinned')
+					|| str_starts_with($selector, '.app-settings ')
 					|| in_array(needle: $selector, haystack: $pills, strict: true);
 				$this->assertTrue(condition: $allowed, message: 'Selector outside the allowed scopes: ' . $selector);
 			}
@@ -120,6 +121,24 @@ class RichTextContrastCssTest extends TestCase {
 			string: $css
 		);
 		$this->assertStringNotContainsString(needle: '--color-text-maxcontrast', haystack: $css);
+	}
+
+	/**
+	 * The app settings dialog is one surface and its title may break a long
+	 * word instead of being clipped by the navigation column.
+	 *
+	 * @return void
+	 */
+	public function testAppSettingsDialogIsOneSurfaceWithAWrappingTitle(): void {
+		$css = $this->css();
+		$this->assertMatchesRegularExpression(
+			pattern: '/\.app-settings \.modal-container\s*\{\s*background-color: var\(--color-main-background\) !important;/',
+			string: $css
+		);
+		$this->assertMatchesRegularExpression(
+			pattern: '/\.app-settings \.dialog__name\s*\{\s*overflow-wrap: anywhere;\s*hyphens: auto;/',
+			string: $css
+		);
 	}
 
 	/**

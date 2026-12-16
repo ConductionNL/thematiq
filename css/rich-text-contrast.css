@@ -52,7 +52,10 @@
 	position: sticky;
 	bottom: 0;
 	z-index: 1;
-	background-color: var(--color-main-background-blur, var(--color-main-background));
+	background-color: var(
+		--color-main-background-blur,
+		var(--color-main-background)
+	);
 }
 
 /*
@@ -71,4 +74,22 @@
 .scroller__content .messages-date .messages-date__text,
 .user-bubble__content:not(.user-bubble__content--primary) .user-bubble__name {
 	color: var(--color-main-text);
+}
+
+/*
+ * App settings dialog (NcAppSettingsDialog, Talk's "Conversation settings"):
+ * the dialog box and its content pane are one surface. A set that tints the
+ * modal box (navy under conduction-new in dark mode) left the navigation
+ * column and the footer on that tint while the content pane stayed on the
+ * main background, so the dialog read as two grounds. The box takes the
+ * content pane's colour. The title sits in the 200px navigation column, so a
+ * long word (Dutch "Gespreksinstellingen") breaks instead of being clipped.
+ */
+.app-settings .modal-container {
+	background-color: var(--color-main-background) !important;
+}
+
+.app-settings .dialog__name {
+	overflow-wrap: anywhere;
+	hyphens: auto;
 }
