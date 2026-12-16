@@ -1323,8 +1323,8 @@
 		},
 		"login": {
 			"title": {
-				"nl": "Inloggen bij de werkplek",
-				"en": "Sign in to the workplace"
+				"nl": "Log in op je werkplek",
+				"en": "Sign in to your workplace"
 			},
 			"subtitle": {
 				"nl": "Voor medewerkers van Conduction.",

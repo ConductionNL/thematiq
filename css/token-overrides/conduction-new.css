@@ -1221,10 +1221,6 @@
 	background-color: var(--c-blue-cobalt);
 }
 
-:root body#body-login:has(> #thematiq-login-hexwave)::before {
-	content: none;
-}
-
 :root body#body-login:has(> #thematiq-login-hexwave) #header.header-guest:not(#x) {
 	/* the origin cell is at 100px, 84px (hex_wave in token-sets.json) */
 	inset-block-start: 70px;
@@ -1253,6 +1249,110 @@
 :root body#body-login:has(> #thematiq-login-hexwave) footer.guest-box,
 :root body#body-login:has(> #thematiq-login-hexwave) footer.guest-box p.info {
 	color: var(--c-cobalt-100);
+}
+
+/* The brand column of the board on the grid: a kicker, the headline, the
+   lead and the trust row, left aligned and around the middle of the page.
+   Pseudo-elements, like the headline and lead above, so nothing here is
+   read twice or carries an action. Where the window is too short for the
+   column, the headline and lead keep their place at the bottom and the
+   kicker and trust row stay out. The body's ::before was the cobalt panel
+   layer; on the grid it is the trust row instead. */
+:root body#body-login:has(> #thematiq-login-hexwave) .wrapper::after,
+:root body#body-login:has(> #thematiq-login-hexwave)::before {
+	position: fixed;
+	inset-inline-start: 64px;
+	z-index: 0;
+	display: none;
+	box-sizing: border-box;
+	width: calc(var(--thematiq-login-split) - 128px);
+	max-width: 480px;
+	color: var(--c-cobalt-100);
+	font-family: var(--conduction-font-mono, 'IBM Plex Mono', monospace);
+	font-weight: 500;
+	letter-spacing: 0.08em;
+	text-align: start;
+	text-transform: uppercase;
+	pointer-events: none;
+}
+
+:root body#body-login:has(> #thematiq-login-hexwave) .wrapper::after {
+	content: 'Workplace · Conduction';
+	font-size: 12px;
+}
+
+:root:lang(nl) body#body-login:has(> #thematiq-login-hexwave) .wrapper::after {
+	content: 'Werkplek · Conduction';
+}
+
+:root body#body-login:has(> #thematiq-login-hexwave)::before {
+	content: 'Nextcloud  ·  Open source, EUPL-1.2  ·  Hosted in the Netherlands';
+	inset: auto;
+	height: auto;
+	background: none;
+	max-width: none;
+	opacity: 1;
+	font-size: 11px;
+	white-space: pre-wrap;
+}
+
+:root:lang(nl) body#body-login:has(> #thematiq-login-hexwave)::before {
+	content: 'Nextcloud  ·  Open source, EUPL-1.2  ·  Gehost in Nederland';
+}
+
+@media (min-width: 720px) and (min-height: 700px) {
+	:root body#body-login:has(> #thematiq-login-hexwave) .wrapper::after,
+	:root body#body-login:has(> #thematiq-login-hexwave)::before {
+		display: block;
+	}
+
+	:root body#body-login:has(> #thematiq-login-hexwave) .wrapper::after {
+		inset-block-start: calc(50% - 150px);
+	}
+
+	:root body#body-login:has(> #thematiq-login-hexwave) .wrapper::before {
+		inset-block: calc(50% - 120px) auto;
+		inset-inline-start: 64px;
+		width: calc(var(--thematiq-login-split) - 128px);
+		max-width: 480px;
+		font-size: 44px;
+		text-align: start;
+	}
+
+	:root body#body-login:has(> #thematiq-login-hexwave)::after {
+		inset-block: calc(50% + 10px) auto;
+		inset-inline-start: 64px;
+		width: calc(var(--thematiq-login-split) - 128px);
+		max-width: 480px;
+		color: var(--c-cobalt-100);
+		font-size: 18px;
+		line-height: 1.55;
+		text-align: start;
+	}
+
+	:root body#body-login:has(> #thematiq-login-hexwave)::before {
+		inset-block-start: calc(50% + 110px);
+		inset-inline-start: 64px;
+	}
+}
+
+/* The card's kicker above its heading (board: "INLOGGEN"). */
+:root body#body-login:has(> #thematiq-login-hexwave) .thematiq-login-intro::before {
+	content: 'Sign in';
+	display: block;
+	margin-block-end: 10px;
+	color: var(--c-cobalt-500);
+	font-family: var(--conduction-font-mono, 'IBM Plex Mono', monospace);
+	font-size: 12px;
+	font-weight: 500;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+:root:lang(nl)
+	body#body-login:has(> #thematiq-login-hexwave)
+	.thematiq-login-intro::before {
+	content: 'Inloggen';
 }
 
 @media (max-width: 719px) {

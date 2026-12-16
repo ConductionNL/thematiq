@@ -6,4 +6,5 @@
 - [x] 4. Unit tests (PHPUnit, Vitest)
 - [ ] 5. Bump `@conduction/nextcloud-vue` to the release with `src/utils/hexWave.js` (nextcloud-vue#3600)
 - [x] 6. `conduction-new`: `hex_wave` block (origin 100, 84, white emblem), `--cn-hex-wave-*` from the set's cobalt tokens, cobalt ground, the form in a 440 px well, the wordmark beside the origin cell (only while the grid is drawn; the static sign-in stays without the bundle)
-- [ ] 7. The board's copy gaps: "Werkplek · Conduction" kicker, brand copy centred with the trust row, "INLOGGEN" kicker and "Log in op je werkplek", "Wachtwoord vergeten?" beside the password label, the board's 390 px origin (48, 52)
+- [x] 7. The board's copy: "Werkplek · Conduction" kicker, the brand column around the middle with the trust row, the "Inloggen" kicker and "Log in op je werkplek"
+- [ ] 8. Still open: "Wachtwoord vergeten?" beside the password label (needs js/login-copy.js), the board's 390 px origin (48, 52) (needs a narrow origin in `hex_wave`), IBM Plex Mono for the kickers (not shipped; falls back to the system monospace)
