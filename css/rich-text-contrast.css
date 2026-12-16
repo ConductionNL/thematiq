@@ -128,6 +128,29 @@
 }
 
 /*
+ * Avatar initials (NcAvatar): the library draws the letters in the user's
+ * generated colour on a 10% tint of that same colour, which fails 1.4.3 for
+ * every light hue (Talk participants "JB", "SP"). The letters read the main
+ * text colour; the tint keeps telling avatars apart.
+ */
+.avatardiv .avatardiv__initials-wrapper .avatardiv__initials {
+	color: var(--color-main-text) !important;
+}
+
+/*
+ * Talk's message composer: the emoji button is laid over the start of the
+ * editable, and the editable's inline padding came out smaller than the
+ * button, so the emoji sat on the placeholder's first letter. The start
+ * offset (also the placeholder's width basis) is at least one clickable area.
+ */
+.new-message-form .rich-contenteditable {
+	--contenteditable-inline-start-offset: max(
+		var(--contenteditable-inline-start-offset-base, 0px),
+		calc(var(--default-clickable-area, 44px) + 4px)
+	);
+}
+
+/*
  * The guest footer line ("Conduction · a safe home for your data") sits
  * straight on the page's plain background, with no card behind it. Nextcloud
  * paints its link in the primary colour, which a set whose primary is also
