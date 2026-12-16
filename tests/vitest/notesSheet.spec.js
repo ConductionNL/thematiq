@@ -189,4 +189,14 @@ describe('Notes sheet', () => {
 			],
 		).toBe('var(--nt-panel)')
 	})
+	it("keeps one hairline per hotkey row: the list items' children get no border-top of their own", () => {
+		expect(
+			declarations(
+				".modal-mask.app-settings :is([class*='_hotkey__keys_'], [class*='_hotkey__label_']) {",
+			)?.['border-top']
+				?? declarations(
+					".modal-mask.app-settings :is([class*='_hotkey__keys_'], [class*='_hotkey__label_'])",
+				)['border-top'],
+		).toBe('0')
+	})
 })

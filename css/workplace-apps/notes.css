@@ -837,6 +837,10 @@
 	font-size: 15px;
 }
 
+.modal-mask.app-settings :is([class*='_hotkey__keys_'], [class*='_hotkey__label_']) {
+	border-top: 0;
+}
+
 .modal-mask.app-settings :is([class*='_hotkey__keys_'], .hotkey) kbd {
 	height: 26px;
 	padding: 0 8px;
