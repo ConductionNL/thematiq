@@ -267,9 +267,9 @@
 	color: var(--nt-on-accent);
 }
 
-/* The editor column is one panel, edge to edge. */
+/* The editor column is one panel, edge to edge (Text paints its own main background). */
 :is(#content, #content-vue).app-notes
-	:is(.note-container, .text-editor__wrapper, .text-editor) {
+	:is(.note-container, .text-editor__wrapper, .text-editor, .text-editor .editor) {
 	background: var(--nt-panel);
 }
 
@@ -537,6 +537,10 @@
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
 	color: var(--nt-muted);
+}
+
+:is(#content, #content-vue).app-notes .tiptap.ProseMirror tr {
+	background: transparent;
 }
 
 :is(#content, #content-vue).app-notes .tiptap.ProseMirror td {
