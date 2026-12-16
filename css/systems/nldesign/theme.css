@@ -1210,7 +1210,16 @@ header nav svg radialGradient,
 /* Fix "Aanpassen" and other button text overflow. Not inside a nextcloud-vue
    page drawn in the board look (`.cn-look-board`): the library pads its own
    buttons and tab strips there, and this padding made a settings tab strip
-   wrap where the board's does not. */
+   wrap where the board's does not.
+
+   Only the inline padding and the no-wrap rules are ours. The height is the
+   button's own size (`--button-size`: small 24px, normal 34px, large 48px, as
+   NcButton sets it per `size` prop), never a forced block padding: forcing
+   `8px 16px` on every button made each one 48px tall and every icon-only
+   button 64px wide, so Talk's header, an actions menu in a list row and the
+   navigation search header were all drawn at the size of a page's primary
+   action. An icon-only button stays the square its size gives it, and on a
+   touch screen no size drops below the 44px hit area. */
 .button-vue:not(.action-button):not(.cn-look-board *),
 .button-vue--vue-primary:not(.cn-look-board *),
 .button-vue--primary:not(.cn-look-board *),
@@ -1218,11 +1227,37 @@ header nav svg radialGradient,
 .button-vue--secondary:not(.cn-look-board *),
 button:not(.action-button):not(.cn-look-board *),
 .button:not(.cn-look-board *) {
-	padding: 8px 16px;
+	padding-block: 0;
+	padding-inline: var(--thematiq-button-padding-inline, 16px);
 	min-width: max-content;
 	white-space: nowrap;
 	overflow: visible;
 	text-overflow: clip;
+}
+
+/* An icon-only button, with or without NcButton's `--icon-only` class (Talk's
+   bundled build leaves it off): a square of the button's size, icon centred. */
+.button-vue--icon-only:not(.cn-look-board *),
+.button-vue:not(:has(.button-vue__text:not(:empty))):not(.action-button):not(
+		.cn-look-board *
+	) {
+	padding: 0;
+	min-width: var(--button-size, var(--default-clickable-area, 34px));
+}
+
+/* A touch screen needs a 44px hit area, whatever the size prop says. The large
+   size already is one. */
+@media (pointer: coarse) {
+	.button-vue:not(.button-vue--size-large):not(.cn-look-board *) {
+		min-height: 44px;
+	}
+
+	.button-vue--icon-only:not(.button-vue--size-large):not(.cn-look-board *),
+	.button-vue:not(:has(.button-vue__text:not(:empty))):not(
+			.button-vue--size-large
+		):not(.cn-look-board *) {
+		min-width: 44px;
+	}
 }
 
 .button-vue__text,
