@@ -89,6 +89,22 @@ class RichTextContrastCssTest extends TestCase {
 	}
 
 	/**
+	 * A sidebar tab that draws an icon over its label grows with both, and its
+	 * bottom padding keeps the library's 4px active bar below the label (T1).
+	 *
+	 * @return void
+	 */
+	public function testSidebarTabWithIconGrowsWithItsContent(): void {
+		$css = $this->css();
+		$selector = "#app-sidebar-vue#app-sidebar-vue\n\t.app-sidebar-tabs__nav\n\t> .app-sidebar-tabs__tab:has(> [class*='sidebarTabsButton__icon'])";
+		$this->assertStringContainsString(needle: $selector, haystack: $css);
+		$rule = substr($css, strpos($css, $selector));
+		$rule = substr($rule, 0, strpos($rule, '}'));
+		$this->assertStringContainsString(needle: 'height: auto !important', haystack: $rule);
+		$this->assertStringContainsString(needle: 'padding: 4px 12px 10px !important', haystack: $rule);
+	}
+
+	/**
 	 * The sort button fills the header row instead of overflowing it.
 	 *
 	 * @return void
