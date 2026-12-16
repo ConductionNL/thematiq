@@ -1201,6 +1201,90 @@
 	}
 }
 
+/* THE SIGN-IN PAGE ON THE HEX WAVE (design-system board conduction/
+   SignInAnimated, #1553, approved by Ruben 16 Dec 2026). Only when
+   js/vendor/loginHexWave.js drew its ground (`#thematiq-login-hexwave`,
+   change login-hex-wave): the grid is the ground of the whole page, so the
+   cobalt panel layer goes, the page is cobalt, the form sits in a white well
+   (440px, 10px radius) and the wordmark hangs beside the origin cell, where
+   the white emblem is. Without the bundle the static sign-in above stays. */
+:root body#body-login:has(> #thematiq-login-hexwave) {
+	background-color: var(--c-blue-cobalt);
+	/* the NL Design sheet paints the body with this variable, !important */
+	--color-background-plain: var(--c-blue-cobalt);
+	--cn-hex-wave-light: var(--c-cobalt-100);
+	--cn-hex-wave-line: var(--c-cobalt-800);
+}
+
+:root:has(> body#body-login > #thematiq-login-hexwave) {
+	/* the body may be shorter than the window; the root is the page's ground */
+	background-color: var(--c-blue-cobalt);
+}
+
+:root body#body-login:has(> #thematiq-login-hexwave)::before {
+	content: none;
+}
+
+:root body#body-login:has(> #thematiq-login-hexwave) #header.header-guest:not(#x) {
+	/* the origin cell is at 100px, 84px (hex_wave in token-sets.json) */
+	inset-block-start: 70px;
+	inset-inline-start: 150px;
+}
+
+:root
+	body#body-login:has(> #thematiq-login-hexwave)
+	#header.header-guest:not(#x)
+	.logo {
+	width: 160px !important;
+	height: 28px !important;
+	background-size: contain !important;
+}
+
+:root body#body-login:has(> #thematiq-login-hexwave) .guest-box.login-box:not(#x) {
+	width: min(440px, 100%) !important;
+	box-sizing: border-box;
+	padding: 40px 40px 24px !important;
+	border-radius: 10px !important;
+	box-shadow:
+		0 1px 2px rgb(10 23 47 / 18%),
+		0 24px 48px -16px rgb(10 23 47 / 45%) !important;
+}
+
+:root body#body-login:has(> #thematiq-login-hexwave) footer.guest-box,
+:root body#body-login:has(> #thematiq-login-hexwave) footer.guest-box p.info {
+	color: var(--c-cobalt-100);
+}
+
+@media (max-width: 719px) {
+	/* One column on the grid: the wordmark at the top, the well below it. */
+	:root body#body-login:has(> #thematiq-login-hexwave) .wrapper {
+		padding-block-start: 144px !important;
+		padding-inline: 16px !important;
+	}
+
+	:root
+		body#body-login:has(> #thematiq-login-hexwave)
+		#header.header-guest:not(#x) {
+		inset-block-start: 73px;
+		inset-inline-start: 146px;
+	}
+
+	:root
+		body#body-login:has(> #thematiq-login-hexwave)
+		#header.header-guest:not(#x)
+		.logo {
+		width: 126px !important;
+		height: 22px !important;
+	}
+
+	:root
+		body#body-login:has(> #thematiq-login-hexwave)
+		.guest-box.login-box:not(#x) {
+		width: 100% !important;
+		padding: 28px 20px 16px !important;
+	}
+}
+
 /* THE NOTIFICATIONS PANEL (design-system PR #1510: boards conduction/
    Notifications*). CSS on the notifications app's markup only: a 408px panel
    with a hairline, a 10px radius and a hex pointer; compact rows on a grid

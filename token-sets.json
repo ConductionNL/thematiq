@@ -1353,6 +1353,11 @@
 			"footer": {
 				"nl": "Conduction · werkplek op Nextcloud",
 				"en": "Conduction · workplace on Nextcloud"
+			},
+			"hex_wave": {
+				"origin_x": 100,
+				"origin_y": 84,
+				"emblem": "img/logos/conduction-new-emblem-white.svg"
 			}
 		}
 	},

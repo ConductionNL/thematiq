@@ -10,5 +10,8 @@ Ruben approved the animated sign-in design on 16 Dec 2026 (design-system#1553, b
 - Colours, speed and rhythm are the set's `--cn-hex-wave-*` tokens.
 - The white Conduction emblem from the design system, `img/logos/conduction-new-emblem-white.svg`.
 
+- `conduction-new` switches it on: origin (100, 84) with the white emblem, the set's cobalt tokens, a cobalt ground, the form in a 440 px well and the wordmark beside the origin cell. Those rules apply only while the grid is drawn (`:has(> #thematiq-login-hexwave)`), so without the bundle the static sign-in stays.
+
 ## Follow-up in this change
-- Turn it on for `conduction-new` together with the board's layout (cobalt ground, the form in a 440 px well, brand copy and trust row on the grid), after nextcloud-vue#3600 is released and the pin is bumped.
+- The board's copy gaps (kickers, trust row, heading, the reset link beside the password label).
+- Bump the nextcloud-vue pin to the release with nextcloud-vue#3600.
