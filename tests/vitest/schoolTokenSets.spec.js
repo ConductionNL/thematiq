@@ -442,7 +442,9 @@ for (const [id, want] of Object.entries(SETS)) {
 		it('gets the dark page and surface from the generator, not by hand', () => {
 			for (const scope of [GENERATED.media, GENERATED.explicit]) {
 				expect(scope['--color-background-plain']).toBe('#121315')
-				expect(scope['--color-background-plain-text']).toBe('var(--color-main-text)')
+				expect(scope['--color-background-plain-text']).toBe(
+					'var(--color-main-text)',
+				)
 				expect(scope[SURFACE]).toBe('#121315')
 				expect(luminance(scope[SURFACE])).toBeLessThan(
 					luminance(MAIN_BACKGROUND.dark),

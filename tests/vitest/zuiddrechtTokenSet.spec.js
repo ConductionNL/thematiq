@@ -445,7 +445,10 @@ describe('zuiddrecht: the dark workspace', () => {
 				.map((v) => v.toString(16).padStart(2, '0'))
 				.join('')
 		for (const scope of [GENERATED.media, GENERATED.explicit]) {
-			for (const [hue, value] of [['purple', '#762f8e'], ['teal', '#1d5e66']]) {
+			for (const [hue, value] of [
+				['purple', '#762f8e'],
+				['teal', '#1d5e66'],
+			]) {
 				const tint = scope[`--nl-color-${hue}-light`]
 				expect(tint, hue).toMatch(/^#[0-9a-f]{6}$/i)
 				expect(
@@ -455,7 +458,6 @@ describe('zuiddrecht: the dark workspace', () => {
 			}
 		}
 	})
-
 })
 
 describe('zuiddrecht: the logo on the login card', () => {
