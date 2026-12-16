@@ -59,7 +59,7 @@ describe('Notes sheet', () => {
 	})
 
 	it('draws the active tab line below the label', () => {
-		const selected = declarations('[aria-selected="true"])')
+		const selected = declarations("[aria-selected='true'])")
 		expect(selected['box-shadow']).toContain('inset 0 -3px 0')
 	})
 
