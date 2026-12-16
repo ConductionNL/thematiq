@@ -320,6 +320,30 @@ class LoginCopyServiceTest extends TestCase {
 	}//end testRememberDefaultTakesOnOrOffOnly()
 
 	/**
+	 * The reset link's place takes `below` or `beside_password` only; anything else is left out.
+	 *
+	 * @spec openspec/changes/login-hex-wave/specs/login-hex-wave/spec.md
+	 *
+	 * @return void
+	 */
+	public function testResetPlaceTakesBelowOrBesidePasswordOnly(): void {
+		$this->configure(login: ['reset_place' => 'beside_password', 'title' => 'Inloggen']);
+		$this->assertSame(expected: 'beside_password', actual: $this->service()->resolveCopy(tokenSet: 'kvk', language: 'nl')['resetPlace']);
+	}//end testResetPlaceTakesBelowOrBesidePasswordOnly()
+
+	/**
+	 * A reset link place other than `below` or `beside_password` is left out.
+	 *
+	 * @spec openspec/changes/login-hex-wave/specs/login-hex-wave/spec.md
+	 *
+	 * @return void
+	 */
+	public function testResetPlaceLeavesOutAnyOtherValue(): void {
+		$this->configure(login: ['reset_place' => 'above', 'title' => 'Inloggen']);
+		$this->assertArrayNotHasKey(key: 'resetPlace', array: $this->service()->resolveCopy(tokenSet: 'kvk', language: 'nl'));
+	}//end testResetPlaceLeavesOutAnyOtherValue()
+
+	/**
 	 * The SSO icon is one SVG path or nothing.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md
@@ -749,4 +773,38 @@ class LoginCopyServiceTest extends TestCase {
 			actual: $hasGridBundle->invoke($service)
 		);
 	}//end testTheGridBundleIsBuiltWhenItsFileExists()
+
+	/**
+	 * A set's hex_wave block reaches the copy as hexWave.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/login-hex-wave/specs/login-hex-wave/spec.md#requirement-a-token-set-may-draw-the-hex-wave-behind-its-login-page
+	 */
+	public function testSetHexWaveReachesTheCopy(): void {
+		$this->configure(login: ['hex_wave' => ['origin_x' => '20%', 'emblem' => 'img/logos/conduction-new-emblem-white.svg']]);
+
+		$copy = $this->service()->resolveCopy(tokenSet: 'conduction-new', language: 'nl');
+
+		$this->assertSame(expected: ['originX' => '20%', 'emblem' => 'img/logos/conduction-new-emblem-white.svg'], actual: $copy['hexWave']);
+	}//end testSetHexWaveReachesTheCopy()
+
+	/**
+	 * The administrator's hex_wave: {enabled: false} switches off the set's.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/login-hex-wave/specs/login-hex-wave/spec.md#requirement-a-token-set-may-draw-the-hex-wave-behind-its-login-page
+	 */
+	public function testAdministratorSwitchesTheHexWaveOff(): void {
+		$this->configure(
+			login: ['hex_wave' => ['origin_x' => '20%']],
+			override: (string) json_encode(value: ['hex_wave' => ['enabled' => false]])
+		);
+
+		$copy = $this->service()->resolveCopy(tokenSet: 'conduction-new', language: 'nl');
+
+		$this->assertArrayNotHasKey(key: 'hexWave', array: $copy);
+	}//end testAdministratorSwitchesTheHexWaveOff()
 }//end class
+
