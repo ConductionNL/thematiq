@@ -113,16 +113,14 @@
  * Shared items) grow to their content: the light layout fixes caption-only
  * tabs to 36px, which clipped the label top and bottom.
  */
-:is(#content, #content-vue)
-	#app-sidebar-vue
+#app-sidebar-vue#app-sidebar-vue
 	.app-sidebar-tabs__tab:has(> [class*='sidebarTabsButton__icon']) {
 	height: auto !important;
 	min-height: 36px !important;
 	padding: 4px 8px 6px !important;
 }
 
-:is(#content, #content-vue)
-	#app-sidebar-vue
+#app-sidebar-vue#app-sidebar-vue
 	.app-sidebar-tabs__tab
 	[class*='sidebarTabsButton__name'] {
 	flex-shrink: 0;

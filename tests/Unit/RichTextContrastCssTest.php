@@ -76,6 +76,9 @@ class RichTextContrastCssTest extends TestCase {
 					|| str_contains($selector, '.files-list__row-head ')
 					|| str_ends_with($selector, '> .app-navigation-entry--pinned')
 					|| str_starts_with($selector, '.app-settings ')
+					|| str_starts_with($selector, '#app-sidebar-vue#app-sidebar-vue')
+					|| str_starts_with($selector, 'body#body-login#body-login')
+					|| $selector === '@media (prefers-color-scheme: dark)'
 					|| in_array(needle: $selector, haystack: $pills, strict: true);
 				$this->assertTrue(condition: $allowed, message: 'Selector outside the allowed scopes: ' . $selector);
 			}
@@ -104,7 +107,7 @@ class RichTextContrastCssTest extends TestCase {
 		$this->assertStringContainsString(needle: '#app-navigation-vue .app-navigation__list > .app-navigation-entry--pinned', haystack: $css);
 		$this->assertStringContainsString(needle: 'position: sticky', haystack: $css);
 		$this->assertStringContainsString(needle: 'bottom: 0', haystack: $css);
-		$this->assertStringContainsString(needle: 'var(--color-main-background-blur', haystack: $css);
+		$this->assertMatchesRegularExpression(pattern: '/var\(\s*--color-main-background-blur/', string: $css);
 	}
 
 	/**
