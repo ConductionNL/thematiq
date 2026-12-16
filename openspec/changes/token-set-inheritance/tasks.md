@@ -13,3 +13,6 @@
 - [x] 3.1a2 Vocabulary audit (`TokenSetVocabularyAuditService`) and frankendesk's spec judge the resolved chain; frankendesk's file drops the 3 tokens that repeated lasuite's value (header and nav fills stay: the converter repair reads the set's own file)
 - [ ] 3.1 Browser/axe proof for frankendesk (needs a Nextcloud stack)
 - [ ] 3.2 Dark palette generator derives workspace surface and status tints (second PR)
+  - [x] 3.2a Workspace and page: a set whose theming background equals its literal workspace colour, and whose derived dark workspace is not below Nextcloud's dark cards, gets #121315 for the workspace and `--color-background-plain` (main text on it); the hand patches in 7 override files go
+  - [ ] 3.2b Status tints (`--nl-color-purple-light`, `--nl-color-teal-light`) for badge text at AA, then the remaining tint patches go
+  - [ ] 3.2c Browser proof (core-apps, axe, screenshots) for the ten sets whose dark file changed
