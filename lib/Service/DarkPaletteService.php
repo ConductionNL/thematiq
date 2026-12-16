@@ -739,6 +739,88 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	}//end readTokenCss()
 
 	/**
+	 * The set and the ancestors it extends, root first, the set itself last.
+	 *
+	 * Reads `extends` from the shipped manifest with the same rules as TokenSetChain
+	 * (a known, other set; cycle-safe; at most TokenSetChain::MAX_DEPTH ancestors), so the
+	 * generator and the layer order agree without the generator needing the app container.
+	 *
+	 * @param string $appPath The app root.
+	 * @param string $setId   The token set id.
+	 *
+	 * @return array<int, string> The chain; always contains at least the set.
+	 *
+	 * @spec openspec/changes/token-set-inheritance/tasks.md#task-3.1
+	 */
+	private function chainOf(string $appPath, string $setId): array {
+		$parents = [];
+		foreach ((new TokenSetManifestFile())->entries(appPath: $appPath) as $entry) {
+			if (is_array($entry) === true && is_string($entry['id'] ?? null) === true) {
+				$parents[$entry['id']] = $entry['extends'] ?? null;
+			}
+		}
+
+		$chain = [$setId];
+		$current = $setId;
+		while (count($chain) <= TokenSetChain::MAX_DEPTH) {
+			$parent = ($parents[$current] ?? null);
+			if (is_string($parent) === false || array_key_exists($parent, $parents) === false || in_array($parent, $chain, true) === true) {
+				break;
+			}
+
+			array_unshift($chain, $parent);
+			$current = $parent;
+		}
+
+		return $chain;
+	}//end chainOf()
+
+	/**
+	 * The hand-authored dark blocks of the chain, root first, so a child's own block wins.
+	 *
+	 * @param string $appPath The app root.
+	 * @param string $setId   The token set id.
+	 *
+	 * @return array<string, string> The merged dark-block declarations.
+	 */
+	private function chainDarkBlocks(string $appPath, string $setId): array {
+		$blocks = [];
+		foreach ($this->chainOf(appPath: $appPath, setId: $setId) as $member) {
+			$css = $this->readTokenCss(setId: $member);
+			if ($css !== null) {
+				$blocks = array_merge($blocks, $this->parser->parseDarkBlock(css: $css));
+			}
+		}
+
+		return $blocks;
+	}//end chainDarkBlocks()
+
+	/**
+	 * The freshness hash of a set's dark file: its own light file, plus its ancestors' when it
+	 * extends one, so a parent edit regenerates the child. A set without a parent keeps the
+	 * hash of its own file, so existing dark files stay fresh.
+	 *
+	 * @param string $appPath  The app root.
+	 * @param string $setId    The token set id.
+	 * @param string $tokenCss The set's own light stylesheet.
+	 *
+	 * @return string The `sha256:` hash.
+	 */
+	private function sourceHash(string $appPath, string $setId, string $tokenCss): string {
+		$chain = $this->chainOf(appPath: $appPath, setId: $setId);
+		if (count($chain) === 1) {
+			return 'sha256:' . hash(algo: 'sha256', data: $tokenCss);
+		}
+
+		$data = '';
+		foreach ($chain as $member) {
+			$data .= $member . "\n" . ($this->readTokenCss(setId: $member) ?? '') . "\n";
+		}
+
+		return 'sha256:' . hash(algo: 'sha256', data: $data);
+	}//end sourceHash()
+
+	/**
 	 * Whether a design system id is eligible for dark-variant generation.
 	 *
 	 * @param string $designSystemId The design system id.
@@ -829,9 +911,13 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	private function resolveLightDeclarations(string $appPath, string $setId, array $theming = []): array {
 		$declarations = $this->parser->parseFile(filePath: $appPath . '/css/systems/nldesign/defaults.css');
 
-		$tokenCss = $this->readTokenCss(setId: $setId);
-		if ($tokenCss !== null) {
-			$declarations = array_merge($declarations, ($this->parser->parseDeclarations(content: $tokenCss) ?? []));
+		// A set that extends another builds on its ancestors' light tokens, root first,
+		// the same order TokenSetLayers emits them in, so a delta-only file derives from the whole chain.
+		foreach ($this->chainOf(appPath: $appPath, setId: $setId) as $member) {
+			$tokenCss = $this->readTokenCss(setId: $member);
+			if ($tokenCss !== null) {
+				$declarations = array_merge($declarations, ($this->parser->parseDeclarations(content: $tokenCss) ?? []));
+			}
 		}
 
 		if (isset($declarations['--nldesign-color-background']) === false
@@ -1826,11 +1912,11 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 		// The dark values an uploaded file brought (dark-colours-from-a-file) win over the derived
 		// ones and are protected from repair, like a hand-authored dark block; the block wins over them.
 		$pins = (new DarkPins(store: $this->store, parser: $this->parser))->read(setId: $setId);
-		$run['overrides'] = array_merge($pins, $this->parser->parseDarkBlock(css: $tokenCss));
+		$run['overrides'] = array_merge($pins, $this->chainDarkBlocks(appPath: $appPath, setId: $setId));
 
 		$repaired = $this->repairedDarkPalette(run: $run, merged: $this->mergedDarkPalette(run: $run));
 
-		$sourceHash = 'sha256:' . hash(algo: 'sha256', data: $tokenCss);
+		$sourceHash = $this->sourceHash(appPath: $appPath, setId: $setId, tokenCss: $tokenCss);
 		$css = $this->renderDarkCss(setId: $setId, declarations: $repaired['declarations'], sourceHash: $sourceHash);
 
 		return ['css' => $css, 'warnings' => $repaired['warnings']];
@@ -2053,7 +2139,7 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 			return ['written' => false, 'skipped' => true, 'reason' => 'source-missing', 'warnings' => []];
 		}
 
-		$sourceHash = 'sha256:' . hash(algo: 'sha256', data: $tokenCss);
+		$sourceHash = $this->sourceHash(appPath: $this->appManager->getAppPath('thematiq'), setId: $setId, tokenCss: $tokenCss);
 		if ($force === false && $this->isFresh(darkCss: $this->store->read(name: 'css/tokens/dark/' . $setId . '.css'), sourceHash: $sourceHash) === true) {
 			return ['written' => false, 'skipped' => true, 'reason' => 'fresh', 'warnings' => []];
 		}

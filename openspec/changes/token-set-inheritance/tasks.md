@@ -8,5 +8,6 @@
 - [x] 2.2 docs/reference/token-set-inheritance.md
 
 ## 3. Follow-up
-- [ ] 3.1 Dark generator, contrast report and token gate resolve the chain, then frankendesk's files shrink to deltas
+- [x] 3.1a Dark generator resolves the chain (light tokens and dark blocks root first; a parent edit makes the child's dark file stale)
+- [ ] 3.1 Contrast report and token gate resolve the chain, then frankendesk's files shrink to deltas
 - [ ] 3.2 Dark palette generator derives workspace surface and status tints (second PR)
