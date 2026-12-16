@@ -126,6 +126,26 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	public const NEXTCLOUD_DARK_MAIN_BACKGROUND = '#171717';
 
 	/**
+	 * The dark workspace of a set whose page and workspace share one light grey.
+	 *
+	 * In the light such a set paints the page and the workspace (the content
+	 * surface) one grey that white cards stand out from. Inverted, that grey
+	 * lands at or above Nextcloud's dark cards ({@see self::NEXTCLOUD_DARK_MAIN_BACKGROUND}),
+	 * so the cards sink into it (#F5F6F8 became #171a20). #121315 sits below
+	 * the cards and keeps every text colour of those sets at AA. Nextcloud also
+	 * keeps the light theming background as the page colour in the dark, so the
+	 * page (`--color-background-plain`) takes the dark workspace too, with the
+	 * main text on it. Seven sets carried this by hand in their override file
+	 * until the generator derived it (thematiq-inheritance part 2).
+	 */
+	public const DARK_WORKSPACE = '#121315';
+
+	/**
+	 * The content surface token: the workspace the cards stand on.
+	 */
+	private const WORKSPACE_TOKEN = '--nldesign-component-content-surface-background-color';
+
+	/**
 	 * A CONTROL_PAIRS background written as the wash Nextcloud paints:
 	 * `color-mix(in srgb, var(<token>) <n>%, transparent)` over the
 	 * navigation. NcAppNavigationItem draws a selected entry that way since
@@ -1885,7 +1905,12 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 		}
 
 		$light = $this->resolveLightDeclarations(appPath: $appPath, setId: $setId, theming: $meta['theming']);
-		$run = ['meta' => $meta, 'light' => $light, 'derived' => $this->deriveDarkDeclarations(lightDeclarations: $light)];
+		$derived = $this->withDarkWorkspace(
+			light: $light,
+			derived: $this->deriveDarkDeclarations(lightDeclarations: $light),
+			theming: $meta['theming']
+		);
+		$run = ['meta' => $meta, 'light' => $light, 'derived' => $derived];
 		// The dark values an uploaded file brought (dark-colours-from-a-file) win over the derived
 		// ones and are protected from repair, like a hand-authored dark block; the block wins over them.
 		$pins = (new DarkPins(store: $this->store, parser: $this->parser))->read(setId: $setId);
@@ -1898,6 +1923,47 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 
 		return ['css' => $css, 'warnings' => $repaired['warnings']];
 	}//end generateForSet()
+
+	/**
+	 * Pull the dark workspace below Nextcloud's dark cards for a set whose
+	 * light page and workspace are one colour, and give the page that colour.
+	 *
+	 * Applies only when the set declares its workspace as a literal colour,
+	 * its theming background is that same colour, and the derived dark
+	 * workspace is not darker than Nextcloud's dark cards. See
+	 * {@see self::DARK_WORKSPACE}. A set's own dark block still wins over it.
+	 *
+	 * @param array<string, string> $light The resolved light declarations.
+	 * @param array<string, string> $derived The derived dark declarations.
+	 * @param array<string, mixed> $theming The set's theming block from token-sets.json.
+	 *
+	 * @return array<string, string> The derived declarations, with the workspace and page where owed.
+	 *
+	 * @spec openspec/specs/dark-mode/spec.md
+	 */
+	public function withDarkWorkspace(array $light, array $derived, array $theming): array {
+		$surface = ($light[self::WORKSPACE_TOKEN] ?? null);
+		$page = ($theming['background_color'] ?? null);
+		$darkSurface = ($derived[self::WORKSPACE_TOKEN] ?? null);
+		if (is_string($surface) === false || is_string($page) === false || is_string($darkSurface) === false
+			|| preg_match('/^#[0-9A-Fa-f]{6}$/', $surface) !== 1
+			|| strtolower($surface) !== strtolower($page)
+		) {
+			return $derived;
+		}
+
+		$cards = $this->contrast->parseColor(value: self::NEXTCLOUD_DARK_MAIN_BACKGROUND);
+		$dark = $this->contrast->parseColor(value: $darkSurface);
+		if ($cards === null || $dark === null || $this->luminanceOf(rgb: $dark) < $this->luminanceOf(rgb: $cards)) {
+			return $derived;
+		}
+
+		$derived[self::WORKSPACE_TOKEN] = self::DARK_WORKSPACE;
+		$derived['--color-background-plain'] = self::DARK_WORKSPACE;
+		$derived['--color-background-plain-text'] = 'var(--color-main-text)';
+
+		return $derived;
+	}//end withDarkWorkspace()
 
 	/**
 	 * The derived dark values with the set's own dark values on top, the

@@ -7,13 +7,15 @@
    colour the token file declares. Two things it cannot get right, and this
    file sets them by hand for the same two dark scopes it uses.
 
-   1. THE PAGE BACKGROUND. Nextcloud paints the page with the background colour
+   1. THE PAGE BACKGROUND (derived since part 2 of
+      thematiq-inheritance: DarkPaletteService::withDarkWorkspace()).
+      Nextcloud paints the page with the background colour
       from its theming settings, #F5F6F8 for this set, and keeps that colour in
       the dark. A dark workplace would then sit in a light grey frame. In the
       dark the page takes the colour of the workspace, as it does in the light,
       and the text Nextcloud pairs with the page takes the main text colour.
 
-   2. THE WORKSPACE. In the light the workspace is a grey (#F5F6F8) that white
+   2. THE WORKSPACE (derived as well, same method). In the light the workspace is a grey (#F5F6F8) that white
       cards stand out from. The generator turns that grey into #171a20, which
       is LIGHTER than Nextcloud's dark cards (#171717): the cards would sink
       into the surface instead of standing on it, and the set's error text is
@@ -37,9 +39,6 @@
 		 * (4.43, 3.85); these reach 4.62 and 4.63. */
 		--nl-color-purple-light: #141028;
 		--nl-color-teal-light: #101f22;
-		--color-background-plain: #121315;
-		--color-background-plain-text: var(--color-main-text);
-		--nldesign-component-content-surface-background-color: #121315;
 	}
 }
 
@@ -50,9 +49,6 @@
 	 * (4.43, 3.85); these reach 4.62 and 4.63. */
 	--nl-color-purple-light: #141028;
 	--nl-color-teal-light: #101f22;
-	--color-background-plain: #121315;
-	--color-background-plain-text: var(--color-main-text);
-	--nldesign-component-content-surface-background-color: #121315;
 }
 
 /* The logo on the login card.
