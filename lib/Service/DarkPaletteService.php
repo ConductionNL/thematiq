@@ -742,21 +742,21 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	 * The set and the ancestors it extends, root first, the set itself last.
 	 *
 	 * @param string $appPath The app root.
-	 * @param string $setId   The token set id.
+	 * @param string $setId The token set id.
 	 *
 	 * @return array<int, string> The chain; always contains at least the set.
 	 *
 	 * @spec openspec/changes/token-set-inheritance/tasks.md#task-3.1
 	 */
 	private function chainOf(string $appPath, string $setId): array {
-		return (new ManifestTokenSetChain())->of(appPath: $appPath, setId: $setId);
+		return (new ManifestTokenSetChain())->members(appPath: $appPath, setId: $setId);
 	}//end chainOf()
 
 	/**
 	 * The hand-authored dark blocks of the chain, root first, so a child's own block wins.
 	 *
 	 * @param string $appPath The app root.
-	 * @param string $setId   The token set id.
+	 * @param string $setId The token set id.
 	 *
 	 * @return array<string, string> The merged dark-block declarations.
 	 */
@@ -777,8 +777,8 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	 * extends one, so a parent edit regenerates the child. A set without a parent keeps the
 	 * hash of its own file, so existing dark files stay fresh.
 	 *
-	 * @param string $appPath  The app root.
-	 * @param string $setId    The token set id.
+	 * @param string $appPath The app root.
+	 * @param string $setId The token set id.
 	 * @param string $tokenCss The set's own light stylesheet.
 	 *
 	 * @return string The `sha256:` hash.

@@ -205,7 +205,7 @@ class TokenSetVocabularyAuditService {
 		// A set that extends another declares only its deltas: judge what the page
 		// resolves, the ancestors' declarations root first, the set's own on top.
 		$declarations = [];
-		foreach ((new ManifestTokenSetChain())->of(appPath: $appPath, setId: $id) as $member) {
+		foreach ((new ManifestTokenSetChain())->members(appPath: $appPath, setId: $id) as $member) {
 			$declarations = array_merge(
 				$declarations,
 				$this->declarationsOf(appPath: $appPath, filePath: $appPath . '/css/tokens/' . $member . '.css')

@@ -64,10 +64,10 @@ class TokenSetChain {
 	 *
 	 * @spec openspec/specs/token-set-inheritance/spec.md
 	 */
-	public function of(string $tokenSet): array {
+	public function members(string $tokenSet): array {
 		$chain = [$tokenSet];
 		$current = $tokenSet;
-		while (count($chain) <= self::MAX_DEPTH) {
+		for ($depth = 0; $depth < self::MAX_DEPTH; $depth++) {
 			$parent = $this->parentOf(tokenSet: $current);
 			if ($parent === null || in_array($parent, $chain, true) === true) {
 				break;
@@ -78,7 +78,7 @@ class TokenSetChain {
 		}
 
 		return $chain;
-	}//end of()
+	}//end members()
 
 	/**
 	 * The ancestors of a set, nearest first (what the admin picker shows).
@@ -90,7 +90,7 @@ class TokenSetChain {
 	 * @spec openspec/specs/token-set-inheritance/spec.md
 	 */
 	public function ancestors(string $tokenSet): array {
-		return array_reverse(array_slice($this->of(tokenSet: $tokenSet), 0, -1));
+		return array_reverse(array_slice($this->members(tokenSet: $tokenSet), 0, -1));
 	}//end ancestors()
 
 	/**

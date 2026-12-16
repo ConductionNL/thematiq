@@ -33,13 +33,13 @@ final class ManifestTokenSetChain {
 	 * The set and its ancestors, root first, the set itself last.
 	 *
 	 * @param string $appPath The app root.
-	 * @param string $setId   The token set id.
+	 * @param string $setId The token set id.
 	 *
 	 * @return array<int, string> The chain; always contains at least the set.
 	 *
 	 * @spec openspec/changes/token-set-inheritance/tasks.md#task-3.1
 	 */
-	public function of(string $appPath, string $setId): array {
+	public function members(string $appPath, string $setId): array {
 		$parents = [];
 		foreach ((new TokenSetManifestFile())->entries(appPath: $appPath) as $entry) {
 			if (is_array($entry) === true && is_string($entry['id'] ?? null) === true) {
@@ -49,7 +49,7 @@ final class ManifestTokenSetChain {
 
 		$chain = [$setId];
 		$current = $setId;
-		while (count($chain) <= TokenSetChain::MAX_DEPTH) {
+		for ($depth = 0; $depth < TokenSetChain::MAX_DEPTH; $depth++) {
 			$parent = ($parents[$current] ?? null);
 			if (is_string($parent) === false || array_key_exists($parent, $parents) === false || in_array($parent, $chain, true) === true) {
 				break;
@@ -60,5 +60,5 @@ final class ManifestTokenSetChain {
 		}
 
 		return $chain;
-	}//end of()
+	}//end members()
 }//end class

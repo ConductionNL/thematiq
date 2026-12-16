@@ -130,8 +130,14 @@ final class TokenSetChainTest extends TestCase {
 		$config->method('getAppValue')->willReturnCallback(fn ($a, $k, $d) => $d);
 
 		$dir = $this->appDir;
-		$layers = new class ($this->designSystems(), $config, $logo, $entries, $dir) extends TokenSetLayers {
-			public function __construct(DesignSystemService $d, IConfig $c, LogoLayerService $l, TokenSetLayerEntries $e, private string $dir) {
+		$layers = new class($this->designSystems(), $config, $logo, $entries, $dir) extends TokenSetLayers {
+			public function __construct(
+				DesignSystemService $d,
+				IConfig $c,
+				LogoLayerService $l,
+				TokenSetLayerEntries $e,
+				private string $dir,
+			) {
 				parent::__construct(designSystemService: $d, config: $c, logoLayer: $l, entries: $e);
 			}
 
@@ -155,7 +161,7 @@ final class TokenSetChainTest extends TestCase {
 	 */
 	public function testSetWithoutParentIsItsOwnChain(): void {
 		$this->meta = ['a' => []];
-		$this->assertSame(['a'], (new TokenSetChain($this->designSystems()))->of('a'));
+		$this->assertSame(['a'], (new TokenSetChain($this->designSystems()))->members('a'));
 	}//end testSetWithoutParentIsItsOwnChain()
 
 	/**
@@ -166,7 +172,7 @@ final class TokenSetChainTest extends TestCase {
 	public function testThreeLevelChainIsRootFirst(): void {
 		$this->meta = ['c' => ['extends' => 'b'], 'b' => ['extends' => 'a'], 'a' => ['id' => 'a']];
 		$chain = new TokenSetChain($this->designSystems());
-		$this->assertSame(['a', 'b', 'c'], $chain->of('c'));
+		$this->assertSame(['a', 'b', 'c'], $chain->members('c'));
 		$this->assertSame(['b', 'a'], $chain->ancestors('c'));
 	}//end testThreeLevelChainIsRootFirst()
 
@@ -178,8 +184,8 @@ final class TokenSetChainTest extends TestCase {
 	public function testCycleIsCutOff(): void {
 		$this->meta = ['a' => ['extends' => 'b'], 'b' => ['extends' => 'a'], 'c' => ['extends' => 'c']];
 		$chain = new TokenSetChain($this->designSystems());
-		$this->assertSame(['a', 'b'], $chain->of('b'));
-		$this->assertSame(['c'], $chain->of('c'));
+		$this->assertSame(['a', 'b'], $chain->members('b'));
+		$this->assertSame(['c'], $chain->members('c'));
 	}//end testCycleIsCutOff()
 
 	/**
@@ -190,8 +196,8 @@ final class TokenSetChainTest extends TestCase {
 	public function testDepthIsCappedAndUnknownParentIgnored(): void {
 		$this->meta = ['s6' => ['extends' => 's5'], 's5' => ['extends' => 's4'], 's4' => ['extends' => 's3'], 's3' => ['extends' => 's2'], 's2' => ['extends' => 's1'], 's1' => ['extends' => 'x'], 'lonely' => ['extends' => 'nope']];
 		$chain = new TokenSetChain($this->designSystems());
-		$this->assertSame(['s2', 's3', 's4', 's5', 's6'], $chain->of('s6'));
-		$this->assertSame(['lonely'], $chain->of('lonely'));
+		$this->assertSame(['s2', 's3', 's4', 's5', 's6'], $chain->members('s6'));
+		$this->assertSame(['lonely'], $chain->members('lonely'));
 	}//end testDepthIsCappedAndUnknownParentIgnored()
 
 	/**

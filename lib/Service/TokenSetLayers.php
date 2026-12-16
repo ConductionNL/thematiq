@@ -245,7 +245,7 @@ class TokenSetLayers {
 	 * @spec openspec/specs/css-architecture/spec.md
 	 */
 	private function tokenLayers(string $tokenSet): array {
-		$chain = $this->chain->of(tokenSet: $tokenSet);
+		$chain = $this->chain->members(tokenSet: $tokenSet);
 		$layers = [];
 		foreach ($chain as $member) {
 			$tokenLayer = $this->entries->file(layer: 'tokens', file: 'tokens/' . $member);
@@ -290,7 +290,7 @@ class TokenSetLayers {
 	 * @spec openspec/specs/dark-mode/spec.md
 	 */
 	private function darkLayers(string $tokenSet): array {
-		$chain = $this->chain->of(tokenSet: $tokenSet);
+		$chain = $this->chain->members(tokenSet: $tokenSet);
 		$layers = [];
 		foreach ($chain as $member) {
 			if ($this->designSystemService->hasGeneratedDarkVariant(tokenSetId: $member) === true) {
@@ -381,7 +381,7 @@ class TokenSetLayers {
 			return false;
 		}
 
-		foreach ($this->chain->of(tokenSet: $tokenSet) as $member) {
+		foreach ($this->chain->members(tokenSet: $tokenSet) as $member) {
 			if ($this->designSystemService->hasGeneratedDarkVariant(tokenSetId: $member) === true) {
 				return true;
 			}

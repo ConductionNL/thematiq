@@ -212,7 +212,7 @@ class ShippedTokenSetAuditService implements ShippedTokenSetAuditServiceInterfac
 
 		// A set that extends another is measured on its whole chain, root first, the order
 		// TokenSetLayers emits the token files in.
-		foreach ((new ManifestTokenSetChain())->of(appPath: $appPath, setId: $id) as $member) {
+		foreach ((new ManifestTokenSetChain())->members(appPath: $appPath, setId: $id) as $member) {
 			$tokenCss = $this->files->read(store: $this->store, appPath: $appPath, name: 'css/tokens/' . $member . '.css');
 			if ($tokenCss !== null) {
 				$declarations = $this->withOwnTokens(declarations: $declarations, tokenCss: $tokenCss);
@@ -418,7 +418,7 @@ class ShippedTokenSetAuditService implements ShippedTokenSetAuditServiceInterfac
 
 		// An unknown set has no file: an empty one parses to no declarations. A set that
 		// extends another layers its ancestors' files first.
-		foreach ((new ManifestTokenSetChain())->of(appPath: $appPath, setId: $id) as $member) {
+		foreach ((new ManifestTokenSetChain())->members(appPath: $appPath, setId: $id) as $member) {
 			$tokenCss = ($this->files->read(store: $this->store, appPath: $appPath, name: 'css/tokens/' . $member . '.css') ?? '');
 			$declarations = array_merge($declarations, ($this->parser->parseDeclarations(content: $tokenCss) ?? []));
 		}
