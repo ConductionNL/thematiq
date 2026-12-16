@@ -52,5 +52,8 @@
 	position: sticky;
 	bottom: 0;
 	z-index: 1;
-	background-color: var(--color-main-background-blur, var(--color-main-background));
+	background-color: var(
+		--color-main-background-blur,
+		var(--color-main-background)
+	);
 }
