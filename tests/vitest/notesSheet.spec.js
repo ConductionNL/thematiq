@@ -112,4 +112,73 @@ describe('Notes sheet', () => {
 		})
 		expect(strays).toEqual([])
 	})
+
+	it('wins over the !important values of the shared layer, the theme and Text', () => {
+		let paragraph = null
+		root.walkRules((rule) => {
+			if (rule.selector.endsWith('.tiptap.ProseMirror p')) {
+				paragraph = Object.fromEntries(
+					rule.nodes
+						.filter((n) => n.type === 'decl')
+						.map((n) => [
+							n.prop,
+							n.important ? n.value + ' !important' : n.value,
+						]),
+				)
+			}
+		})
+		const caption = declarations(
+			'#app-navigation-vue .app-navigation-caption__name',
+		)
+		expect(caption['font-size']).toBe('11px !important')
+		expect(caption['font-weight']).toBe('500 !important')
+		expect(caption.color).toBe('var(--nt-muted) !important')
+		expect(declarations('.tiptap.ProseMirror h1')['font-size']).toBe(
+			'32px !important',
+		)
+		expect(declarations('.tiptap.ProseMirror h2')['font-size']).toBe(
+			'20px !important',
+		)
+		expect(paragraph['font-size']).toBe('16px !important')
+		const th = declarations('.tiptap.ProseMirror th')
+		expect(th['font-weight']).toBe('500 !important')
+		expect(th.color).toBe('var(--nt-muted) !important')
+	})
+
+	it('centres 760px of text: the content box is 808px and the editable has no inline padding', () => {
+		expect(
+			declarations('.editor__content.text-editor__content')['max-width'],
+		).toBe('808px')
+		expect(
+			declarations('.app-notes .tiptap.ProseMirror {')?.['padding-inline']
+				?? declarations('.app-notes .tiptap.ProseMirror')['padding-inline'],
+		).toBe('0')
+	})
+
+	it('draws the search field 40px with the magnifier and a regular placeholder label', () => {
+		expect(
+			declarations('.content-list__search .input-field__main-wrapper {')
+				?.height
+				?? declarations('.content-list__search .input-field__main-wrapper')
+					.height,
+		).toBe('44px')
+		expect(
+			declarations('.content-list__search .input-field__main-wrapper::before')[
+				'mask'
+			],
+		).toContain('data:image/svg+xml')
+		const label = declarations('.content-list__search .input-field__label')
+		expect(label['margin-inline-start']).toBe('38px')
+		expect(label['font-weight']).toBe('400 !important')
+	})
+
+	it('gives every details row its icon and the path in mono', () => {
+		expect(declarations('.note-info__row::before').content).toBe("''")
+		expect(
+			declarations('.note-info__row:nth-child(2)::before')['mask-image'],
+		).toContain('svg')
+		expect(
+			declarations('.note-info__row:nth-child(3) .note-info__value').font,
+		).toBe('400 12px var(--nt-mono)')
+	})
 })
