@@ -1145,9 +1145,11 @@ a:not(:where(.button-vue, .button, [role='button'], .cn-banner-widget__action, .
 
 /* One caret for the header popovers: a triangle
  * under the trigger; a set reshapes it with the --thematiq-menu-caret-*
- * tokens or its own clip-path. */
-body:not(#body-login) #header .thematiq-quick-add__menu::before,
-body:not(#body-login) #header #notifications .header-menu__wrapper::before {
+ * tokens or its own clip-path. The body:not() guard sits in :where() so a
+ * set's own panel rules (conduction-new's hex pointer, 408px panel, no
+ * shadow) keep winning: measured on NC 35, the unwrapped selector beat them. */
+:where(body:not(#body-login)) #header .thematiq-quick-add__menu::before,
+:where(body:not(#body-login)) #header #notifications .header-menu__wrapper::before {
 	content: '';
 	position: absolute;
 	inset-block-start: calc(-1 * var(--thematiq-menu-caret-height, 8px));
@@ -1160,7 +1162,7 @@ body:not(#body-login) #header #notifications .header-menu__wrapper::before {
 }
 
 /* The bell's panel shares the create menu's radius, hairline and shadow. */
-body:not(#body-login) #header #notifications .header-menu__wrapper {
+:where(body:not(#body-login)) #header #notifications .header-menu__wrapper {
 	border: 1px solid var(--color-border);
 	border-radius: var(
 		--thematiq-menu-radius,
@@ -1170,7 +1172,10 @@ body:not(#body-login) #header #notifications .header-menu__wrapper {
 }
 
 @media (max-width: 719px) {
-	body:not(#body-login) #header #notifications .header-menu__wrapper::before {
+	:where(body:not(#body-login))
+		#header
+		#notifications
+		.header-menu__wrapper::before {
 		display: none;
 	}
 }
