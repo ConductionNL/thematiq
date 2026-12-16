@@ -1043,6 +1043,28 @@ class DarkPaletteServiceTest extends TestCase {
 	}//end testAnAlreadyDarkFooterKeepsItsLightValues()
 
 	/**
+	 * An app bar that is already dark in light mode keeps its light values too:
+	 * Common Ground's #143462 bar inverted to #8fb2e3 under a #9e9e9e label
+	 * (1.9:1). A table header is not the bar and still derives dark.
+	 *
+	 * @return void
+	 */
+	public function testAnAlreadyDarkHeaderKeepsItsLightValuesButTableHeadersDeriveDark(): void {
+		$derived = $this->service->deriveDarkDeclarations(
+			[
+				'--nldesign-color-background' => '#ffffff',
+				'--nldesign-color-header-background' => '#143462',
+				'--nldesign-color-header-text' => '#ffffff',
+				'--nldesign-component-table-header-background-color' => '#f0f0f0',
+			]
+		);
+
+		$this->assertArrayNotHasKey(key: '--nldesign-color-header-background', array: $derived);
+		$this->assertArrayNotHasKey(key: '--nldesign-color-header-text', array: $derived);
+		$this->assertArrayHasKey(key: '--nldesign-component-table-header-background-color', array: $derived);
+	}//end testAnAlreadyDarkHeaderKeepsItsLightValuesButTableHeadersDeriveDark()
+
+	/**
 	 * A light footer still derives dark, and an alias to a dark literal
 	 * counts as dark (conduction-new's `var(--c-cobalt-900)`).
 	 *

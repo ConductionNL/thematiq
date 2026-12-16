@@ -201,6 +201,7 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	 */
 	private const DARK_BANDS = [
 		'footer' => '--nldesign-color-footer-background',
+		'header' => '--nldesign-color-header-background',
 	];
 
 	/**
@@ -941,7 +942,10 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	 */
 	private function isInBand(string $token, array $bands): bool {
 		foreach ($bands as $band) {
-			if (preg_match('/-' . preg_quote($band, '/') . '(-|$)/', $token) === 1) {
+			// The header band is the app bar only (`--nldesign-color-header-*`): a
+			// table header or a column header is a surface of the page, not of the bar.
+			$pattern = ($band === 'header') ? '/-color-header(-|$)/' : '/-' . preg_quote($band, '/') . '(-|$)/';
+			if (preg_match($pattern, $token) === 1) {
 				return true;
 			}
 		}
