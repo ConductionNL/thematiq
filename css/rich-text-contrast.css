@@ -40,6 +40,21 @@
 }
 
 /*
+ * Sidebar tabs that draw an icon over the label (Talk's Participants and
+ * Shared items) grow with both. The light layout's fixed 36/37px cut the
+ * label off and put the library's 4px active bar, drawn at the tab's bottom
+ * edge, through it; the bottom padding keeps the bar below the label. The
+ * nav class outranks the layout's (2,2,0) rules whatever the sheet order.
+ */
+#app-sidebar-vue#app-sidebar-vue
+	.app-sidebar-tabs__nav
+	> .app-sidebar-tabs__tab:has(> [class*='sidebarTabsButton__icon']) {
+	height: auto !important;
+	min-height: 36px !important;
+	padding: 4px 12px 10px !important;
+}
+
+/*
  * NcAppNavigation pinned entries (Calendar's Trash bin, Files' settings): the
  * list pushes them to its end with margin-top: auto. A set with a taller line
  * height, or an app that adds a date picker above the list, makes the list

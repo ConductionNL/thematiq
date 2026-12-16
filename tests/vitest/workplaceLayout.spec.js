@@ -984,32 +984,42 @@ describe("workplace layout: every app's standard structures", () => {
 })
 
 describe('workplace layout: sidebar tabs with an icon grow with their content', () => {
-	const rules = rulesOf('css/workplace-layout.css')
-	const isGrow = (r) =>
+	const grow = rulesOf('css/rich-text-contrast.css').find((r) =>
 		r.selectors.some((s) =>
-			s.includes(".app-sidebar-tabs__tab:has(> [class*='sidebarTabsButton__icon'])"),
-		)
-	const isSelected = (r) =>
-		r.selectors.some((s) => s.includes(".app-sidebar-tabs__tab[aria-selected='true']"))
+			s.includes(
+				".app-sidebar-tabs__tab:has(> [class*='sidebarTabsButton__icon'])",
+			),
+		),
+	)
+	const selected = rulesOf('css/workplace-layout.css').find((r) =>
+		r.selectors.some((s) =>
+			s.includes(".app-sidebar-tabs__tab[aria-selected='true']"),
+		),
+	)
+	// ids and classes (attributes, pseudo-classes) of a selector; :where() counts nothing
+	const specificity = (sel) => {
+		const s = sel.replace(/:where\([^)]*\)/g, '')
+		const ids = (s.match(/#[\w-]+/g) ?? []).length
+		const classes = (s.match(/\.[\w-]+|\[[^\]]+\]/g) ?? []).length
+		return ids * 100 + classes
+	}
 
 	it('lets an icon-over-label tab take the height its content needs', () => {
-		const grow = rules.find(isGrow)
 		expect(grow).toBeDefined()
 		expect(grow.decls.height).toBe('auto !important')
 		expect(grow.decls['min-height']).toBe('36px !important')
 	})
 
 	it('keeps the 4px active bar below the label', () => {
-		const padding = rules.find(isGrow).decls.padding.replace(' !important', '').split(' ')
-		const bottom = parseFloat(padding[2] ?? padding[0])
+		const padding = grow.decls.padding.replace(' !important', '').split(' ')
 		// the library draws the bar 4px high at the tab's bottom edge
-		expect(bottom).toBeGreaterThanOrEqual(8)
+		expect(parseFloat(padding[2] ?? padding[0])).toBeGreaterThanOrEqual(8)
 	})
 
-	it('comes after the fixed 37px of the selected tab, so it wins there too', () => {
-		const selected = rules.findIndex(isSelected)
-		expect(selected).toBeGreaterThan(-1)
-		expect(rules.findIndex(isGrow)).toBeGreaterThan(selected)
-		expect(rules[selected].decls.height).toBe('37px !important')
+	it("outranks the layout's fixed 37px of the selected tab, whatever the sheet order", () => {
+		expect(selected.decls.height).toBe('37px !important')
+		// the layout rule nests under :is(#content, #content-vue) and #app-sidebar-vue: two ids, two classes
+		const layout = 2 * 100 + 2
+		expect(specificity(grow.selectors[0])).toBeGreaterThan(layout)
 	})
 })
