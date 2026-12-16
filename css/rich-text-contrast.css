@@ -128,3 +128,42 @@
 	flex-shrink: 0;
 	line-height: 1.3;
 }
+
+/*
+ * The guest footer line ("Conduction · a safe home for your data") sits
+ * straight on the page's plain background, with no card behind it. Nextcloud
+ * paints its link in the primary colour, which a set whose primary is also
+ * its guest ground (rijkshuisstijl, officeeu in dark mode) turns invisible.
+ * Both read the text colour that goes with that ground. The id is doubled
+ * to outrank nldesign's link rule, which carries `:not()` chains and !important.
+ */
+body#body-login#body-login footer.guest-box p.info,
+body#body-login#body-login footer.guest-box p.info a.entity-name {
+	color: var(--color-background-plain-text, var(--color-main-text)) !important;
+}
+
+body#body-login#body-login footer.guest-box p.info a.entity-name {
+	text-decoration: underline;
+}
+
+/*
+ * In dark mode the guest ground differs by set: some paint the plain
+ * background (rijkshuisstijl, a light grey), others the dark main one
+ * (conduction-new, commonground), and the plain-ground text colour is black
+ * on the second. The footer line therefore carries its own small plate in
+ * the main colours, which pass on every set by construction.
+ */
+@media (prefers-color-scheme: dark) {
+	body#body-login#body-login footer.guest-box p.info {
+		display: inline-block;
+		padding: 2px 8px;
+		border-radius: var(--border-radius-element, 8px);
+		background-color: var(--color-main-background) !important;
+	}
+
+	body#body-login#body-login footer.guest-box p.info,
+	body#body-login#body-login footer.guest-box p.info a.entity-name,
+	body#body-login#body-login footer.guest-box p.info a {
+		color: var(--color-main-text) !important;
+	}
+}

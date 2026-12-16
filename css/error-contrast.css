@@ -136,3 +136,19 @@
 #header #notifications .notification__dot--white {
 	fill: var(--thematiq-bell-unread) !important;
 }
+
+/*
+ * Error helper text under an input (the sign-in form's "wrong password") on
+ * the dark ground: a set's saturated error red is 4.1:1 there (kvk #e72e2e on
+ * #171717). Mixing it with the light main text lifts it over 4.5:1 and keeps
+ * it reading as red.
+ */
+@media (prefers-color-scheme: dark) {
+	.input-field--error .input-field__helper-text-message {
+		color: color-mix(
+			in srgb,
+			var(--color-text-error, var(--color-error)) 70%,
+			var(--color-main-text)
+		) !important;
+	}
+}
