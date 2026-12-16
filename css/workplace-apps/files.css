@@ -1,0 +1,478 @@
+/**
+ * Workplace app layer: Files, drawn as the Files boards (FlList, FlSidebar,
+ * FlMove, FlPhone and their dark twins).
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * Loaded only on Files' pages while the workplace layout is light
+ * (LayoutStylesheets::forApp()), after css/workplace-layout.css. Every rule
+ * starts at `.app-files` under the content element, except the file picker's,
+ * which is mounted at the end of the body. Every colour is a variable: the
+ * set's cobalt scale where it has one, Nextcloud's own variable where it has
+ * not, so each set draws the same board in its own colours and the dark twin
+ * follows from the token flip.
+ *
+ * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-layout-draws-mail-calendar-and-deck-as-the-boards
+ */
+
+/* js/workplace-apps.js sets Files' words only while this sheet is on the page. */
+:root {
+	--thematiq-app-layer: files;
+	--tq-files-ink: var(--c-cobalt-900, var(--color-main-text));
+	--tq-files-ink-soft: var(--c-cobalt-700, var(--color-main-text));
+	--tq-files-muted: var(--c-cobalt-400, var(--color-text-maxcontrast));
+	--tq-files-edge: var(--c-cobalt-100, var(--color-border));
+	--tq-files-edge-strong: var(--c-cobalt-300, var(--color-border-maxcontrast));
+	--tq-files-ground-selected: var(--c-cobalt-100, var(--color-background-hover));
+	--tq-files-accent: var(--c-cobalt-500, var(--color-primary-element));
+	--tq-files-accent-text: var(--color-primary-element-text, #fff);
+	--tq-files-hex: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+/* The navigation column: 264px, white, the entries 40px tall. */
+:is(#content, #content-vue).app-files #app-navigation-vue {
+	width: 264px;
+	border-right: 1px solid var(--tq-files-edge);
+}
+
+:is(#content, #content-vue).app-files .app-navigation-search {
+	padding: 12px 8px 8px;
+	gap: 4px;
+}
+
+:is(#content, #content-vue).app-files .app-navigation-search__input input {
+	height: 40px;
+	border: 1px solid var(--tq-files-edge-strong);
+	border-radius: 6px;
+	padding-left: 38px;
+}
+
+:is(#content, #content-vue).app-files .app-navigation-entry {
+	min-height: 40px;
+	border-radius: 6px;
+}
+
+:is(#content, #content-vue).app-files .app-navigation-entry-link {
+	min-height: 40px;
+	padding: 0 12px;
+	gap: 12px;
+	font-size: 15px;
+	font-weight: 500;
+	color: var(--tq-files-ink-soft);
+}
+
+:is(#content, #content-vue).app-files .app-navigation-entry__name {
+	font-size: 15px;
+}
+
+:is(#content, #content-vue).app-files .app-navigation-entry-icon {
+	width: 20px;
+}
+
+/* The open entry: a tinted ground with the rail at its left edge. */
+:is(#content, #content-vue).app-files .app-navigation-entry.active {
+	background: var(--tq-files-ground-selected);
+	box-shadow: inset 3px 0 0 var(--tq-files-accent);
+	border-radius: 0 6px 6px 0;
+}
+
+:is(#content, #content-vue).app-files .app-navigation-entry.active .app-navigation-entry__name {
+	color: var(--tq-files-ink);
+	font-weight: 700;
+}
+
+/* The favourite folders under Favorites. */
+:is(#content, #content-vue).app-files .app-navigation-entry--collapsible .app-navigation-entry__children .app-navigation-entry-link {
+	min-height: 36px;
+	padding-left: 44px;
+	font-size: 14px;
+}
+
+:is(#content, #content-vue).app-files .app-navigation-entry .icon-collapse {
+	color: var(--tq-files-muted);
+}
+
+/* Quota and settings at the foot. */
+:is(#content, #content-vue).app-files ul.app-navigation-entry__settings {
+	padding: 8px 8px 12px;
+	border-top: 1px solid var(--tq-files-edge);
+}
+
+:is(#content, #content-vue).app-files .app-navigation-entry__settings-quota {
+	font-size: 13px;
+	color: var(--tq-files-muted);
+}
+
+:is(#content, #content-vue).app-files .app-navigation-entry__settings-quota progress {
+	height: 6px;
+	border-radius: 3px;
+	accent-color: var(--tq-files-accent);
+}
+
+/* The header: toggle, New, crumbs, filters and the grid switch sit on the app ground. */
+:is(#content, #content-vue).app-files .files-list__header {
+	margin: 8px;
+	min-height: 56px;
+	gap: 8px;
+	align-items: center;
+}
+
+:is(#content, #content-vue).app-files .files-list__header-upload-button button {
+	height: 36px;
+	min-height: 36px;
+	padding: 0 14px;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+:is(#content, #content-vue).app-files .files-list__breadcrumbs {
+	flex: 1;
+}
+
+:is(#content, #content-vue).app-files .breadcrumb__crumbs .vue-crumb > .action-item button {
+	height: 36px;
+	padding: 0 8px;
+	font-size: 15px;
+	font-weight: 500;
+	color: var(--tq-files-ink-soft);
+	border-radius: 6px;
+}
+
+:is(#content, #content-vue).app-files .breadcrumb__crumbs .vue-crumb:last-child button {
+	color: var(--tq-files-ink);
+	font-weight: 700;
+}
+
+:is(#content, #content-vue).app-files .breadcrumb__crumbs .vue-crumb::after {
+	color: var(--tq-files-muted);
+}
+
+/* The filters as pill chips; the edge is the stronger one because they sit on the app ground. */
+:is(#content, #content-vue).app-files [class*="_fileListFilters_"] .action-item button {
+	position: relative;
+	height: 32px;
+	min-height: 32px;
+	padding: 0 12px;
+	border-radius: 999px;
+	border: 1px solid var(--c-cobalt-400, var(--color-border-maxcontrast));
+	background: var(--color-main-background);
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--tq-files-ink-soft);
+}
+
+:is(#content, #content-vue).app-files [class*="_fileListFilters_"] .action-item button::before {
+	content: "";
+	position: absolute;
+	inset: -6px 0;
+}
+
+:is(#content, #content-vue).app-files [class*="_fileListFilters_"] .action-item button[aria-pressed="true"] {
+	background: var(--tq-files-accent);
+	border-color: var(--tq-files-accent);
+	color: var(--tq-files-accent-text);
+}
+
+/* The list card. */
+:is(#content, #content-vue).app-files .files-list {
+	border-radius: 10px;
+	border: 1px solid var(--c-cobalt-200, var(--color-border));
+}
+
+/* Column heads in mono. */
+:is(#content, #content-vue).app-files thead.files-list__thead th.files-list__column {
+	height: 44px;
+	border-bottom: 1px solid var(--tq-files-edge);
+}
+
+:is(#content, #content-vue).app-files .files-list__column-sort-button {
+	min-height: 44px;
+	padding: 0 8px;
+	font: 500 11px var(--font-face-mono, "IBM Plex Mono", ui-monospace, monospace);
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--tq-files-muted);
+}
+
+:is(#content, #content-vue).app-files .files-list__column-sort-button .button-vue__icon svg {
+	fill: var(--tq-files-accent);
+}
+
+/* A row: 56px, a hex icon, the name with a muted extension, mono size, muted date. */
+:is(#content, #content-vue).app-files tr.files-list__row {
+	height: 56px;
+	border-bottom: 1px solid var(--tq-files-edge);
+}
+
+:is(#content, #content-vue).app-files .files-list__row-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 37px;
+	margin-right: 12px;
+	clip-path: var(--tq-files-hex);
+	background: var(--c-cobalt-100, var(--color-background-dark));
+}
+
+:is(#content, #content-vue).app-files .files-list__row-icon:has(.folder-icon) {
+	background: var(--tq-files-accent);
+	color: var(--tq-files-accent-text);
+}
+
+:is(#content, #content-vue).app-files .files-list__row-icon svg,
+:is(#content, #content-vue).app-files .files-list__row-icon img {
+	width: 18px;
+	height: 18px;
+	fill: var(--c-cobalt-600, currentColor);
+}
+
+:is(#content, #content-vue).app-files .files-list__row-icon:has(.folder-icon) svg {
+	fill: var(--tq-files-accent-text);
+}
+
+:is(#content, #content-vue).app-files .files-list__row-icon-preview {
+	width: 32px;
+	height: 37px;
+	object-fit: cover;
+}
+
+:is(#content, #content-vue).app-files .files-list__row-name-text {
+	padding: 4px 0;
+	font-size: 15px;
+	font-weight: 600;
+	color: var(--tq-files-ink);
+}
+
+:is(#content, #content-vue).app-files .files-list__row-name-ext {
+	font-weight: 400;
+	color: var(--tq-files-muted);
+}
+
+:is(#content, #content-vue).app-files .files-list__row-actions button {
+	width: 40px;
+	height: 40px;
+	color: var(--tq-files-ink-soft);
+}
+
+:is(#content, #content-vue).app-files .files-list__row-size {
+	font: 500 13px var(--font-face-mono, "IBM Plex Mono", ui-monospace, monospace);
+	color: var(--tq-files-muted);
+	text-align: right;
+}
+
+:is(#content, #content-vue).app-files .files-list__row-mtime {
+	font-size: 14px;
+	color: var(--tq-files-muted);
+	text-align: right;
+}
+
+/* The selected row: a tinted ground with the rail on its first cell. */
+:is(#content, #content-vue).app-files tr.files-list__row--active,
+:is(#content, #content-vue).app-files tr.files-list__row[aria-selected="true"] {
+	background: var(--tq-files-ground-selected);
+}
+
+:is(#content, #content-vue).app-files tr.files-list__row--active td:first-child,
+:is(#content, #content-vue).app-files tr.files-list__row[aria-selected="true"] td:first-child {
+	box-shadow: inset 3px 0 0 var(--tq-files-accent);
+}
+
+:is(#content, #content-vue).app-files tr.files-list__row--active :is(.files-list__row-size, .files-list__row-mtime),
+:is(#content, #content-vue).app-files tr.files-list__row[aria-selected="true"] :is(.files-list__row-size, .files-list__row-mtime) {
+	color: var(--tq-files-ink-soft);
+}
+
+/* The sidebar: 400px, white, a hairline at its left. */
+:is(#content, #content-vue).app-files #app-sidebar-vue {
+	width: 400px;
+	border-left: 1px solid var(--tq-files-edge);
+}
+
+:is(#content, #content-vue).app-files .app-sidebar-header__figure {
+	width: 48px;
+	height: 55px;
+	margin: 16px 0 0 20px;
+	clip-path: var(--tq-files-hex);
+	background-size: cover;
+}
+
+:is(#content, #content-vue).app-files .app-sidebar-header__desc {
+	padding: 12px 8px 8px 12px;
+}
+
+:is(#content, #content-vue).app-files h2.app-sidebar-header__mainname {
+	font-size: 18px;
+	font-weight: 700;
+	color: var(--tq-files-ink);
+}
+
+:is(#content, #content-vue).app-files .app-sidebar-header__subname {
+	font: 500 12px var(--font-face-mono, "IBM Plex Mono", ui-monospace, monospace);
+	color: var(--tq-files-muted);
+}
+
+:is(#content, #content-vue).app-files .app-sidebar-header .user-bubble__content {
+	background: transparent;
+	padding: 0;
+}
+
+/* Tabs: text only, 44px, the 3px line under the label. */
+:is(#content, #content-vue).app-files .app-sidebar-tabs__nav {
+	padding: 0 20px;
+	gap: 4px;
+	border-bottom: 1px solid var(--tq-files-edge);
+}
+
+:is(#content, #content-vue).app-files .app-sidebar-tabs__tab {
+	min-height: 44px;
+	margin: 0 16px 0 0;
+	border-radius: 0;
+	background: transparent;
+}
+
+:is(#content, #content-vue).app-files .app-sidebar-tabs__tab .checkbox-content {
+	padding: 0 4px;
+	font-size: 15px;
+	font-weight: 500;
+	color: var(--tq-files-ink-soft);
+}
+
+:is(#content, #content-vue).app-files .app-sidebar-tabs__tab-caption {
+	font-size: 15px;
+}
+
+:is(#content, #content-vue).app-files .app-sidebar-tabs__tab.checkbox-radio-switch--checked {
+	box-shadow: inset 0 -3px 0 var(--tq-files-accent);
+}
+
+:is(#content, #content-vue).app-files .app-sidebar-tabs__tab.checkbox-radio-switch--checked .checkbox-content {
+	color: var(--tq-files-accent);
+	font-weight: 700;
+}
+
+/* The Sharing tab: headings at 15px, searches at 40px, entries on a three column grid. */
+:is(#content, #content-vue).app-files #tab-sharing {
+	padding: 12px 20px 20px;
+}
+
+:is(#content, #content-vue).app-files .sharingTab__content section {
+	padding: 0 0 12px;
+	border-bottom: 0;
+}
+
+:is(#content, #content-vue).app-files .sharingTab__content .section-header h4 {
+	margin: 0;
+	font-size: 15px;
+	font-weight: 700;
+	color: var(--tq-files-ink);
+}
+
+:is(#content, #content-vue).app-files .sharing-search .vs__search {
+	height: 40px;
+	border: 1px solid var(--tq-files-edge-strong);
+	border-radius: 6px;
+	padding-left: 38px;
+}
+
+:is(#content, #content-vue).app-files li.sharing-entry {
+	display: grid;
+	grid-template-columns: 40px 1fr auto;
+	column-gap: 12px;
+	align-items: center;
+	min-height: 56px;
+}
+
+:is(#content, #content-vue).app-files .sharing-entry__title {
+	font-size: 15px;
+	font-weight: 600;
+	color: var(--tq-files-ink);
+}
+
+:is(#content, #content-vue).app-files .sharing-entry__desc p {
+	font-size: 13px;
+	color: var(--tq-files-muted);
+}
+
+/* The file picker is mounted at the end of the body: a 200px navigation, mono heads, 48px rows. */
+.file-picker .dialog__name {
+	padding: 20px 28px 12px;
+	font-size: 24px;
+	font-weight: 700;
+}
+
+.file-picker .file-picker__navigation {
+	width: 200px;
+	margin-right: 20px;
+	border-right: 1px solid var(--tq-files-edge);
+}
+
+.file-picker ul.file-picker__side button {
+	min-height: 40px;
+	justify-content: flex-start;
+	font-size: 15px;
+	font-weight: 500;
+	color: var(--tq-files-ink-soft);
+}
+
+.file-picker .file-picker__files th {
+	font: 500 11px var(--font-face-mono, "IBM Plex Mono", ui-monospace, monospace);
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--tq-files-muted);
+}
+
+.file-picker tr.file-picker__row td {
+	height: 48px;
+	border-bottom: 1px solid var(--tq-files-edge);
+}
+
+.file-picker .file-picker__name-container {
+	gap: 12px;
+	font-weight: 600;
+	color: var(--tq-files-ink);
+}
+
+.file-picker .file-picker__file-extension {
+	color: var(--tq-files-muted);
+}
+
+.file-picker tr.file-picker__row--selected td {
+	background: var(--tq-files-ground-selected);
+}
+
+.file-picker tr.file-picker__row--selected td:first-child {
+	box-shadow: inset 3px 0 0 var(--tq-files-accent);
+}
+
+.file-picker .dialog__actions {
+	padding: 16px 28px 20px;
+	border-top: 1px solid var(--tq-files-edge);
+	justify-content: flex-end;
+	gap: 8px;
+}
+
+/* Phone: the header without New, the rows folded to icon, name and actions. */
+@media (max-width: 1023px) {
+	:is(#content, #content-vue).app-files .files-list__header {
+		margin: 8px;
+		gap: 4px;
+	}
+
+	:is(#content, #content-vue).app-files .files-list__header-upload-button {
+		display: none;
+	}
+}
+
+@media (max-width: 767px) {
+	:is(#content, #content-vue).app-files td.files-list__row-name {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+	}
+
+	:is(#content, #content-vue).app-files :is(.files-list__row-size, .files-list__row-mtime, .files-list__row-checkbox, thead) {
+		display: none;
+	}
+}

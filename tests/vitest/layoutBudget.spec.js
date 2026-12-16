@@ -85,7 +85,7 @@ function sheetsFor(layout, app) {
 	if (layout.navigation_active_style === 'rail') {
 		files.push('navigation-active-rail')
 	}
-	if (light && ['mail', 'calendar', 'deck'].includes(app)) {
+	if (light && ['mail', 'calendar', 'deck', 'files'].includes(app)) {
 		files.push('workplace-apps/' + app)
 	}
 	return files
@@ -133,6 +133,7 @@ describe('the layout CSS a page pays under La Frankendesk', () => {
 			'header-hairline',
 			'navigation-width',
 			'navigation-active-rail',
+			'workplace-apps/files',
 		])
 	})
 
