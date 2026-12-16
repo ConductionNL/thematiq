@@ -23,7 +23,12 @@ export interface CorePage {
 async function clickIf(page: Page, selector: string): Promise<void> {
 	const el = page.locator(selector).first()
 	// the lists these pages click in load after domcontentloaded: wait for the target
-	if (await el.waitFor({ state: 'visible', timeout: 10_000 }).then(() => true, () => false)) {
+	if (
+		await el.waitFor({ state: 'visible', timeout: 10_000 }).then(
+			() => true,
+			() => false,
+		)
+	) {
 		await el.click({ timeout: 5000 }).catch(() => undefined)
 		await page.waitForTimeout(500)
 	}
@@ -32,16 +37,32 @@ async function clickIf(page: Page, selector: string): Promise<void> {
 export const SEED_PREFIX = 'core-apps check'
 
 export const PAGES: CorePage[] = [
-	{ id: 'files-list', app: 'files', path: '/apps/files/files', ready: '.files-list, [data-cy-files-list]' },
-	{ id: 'files-folder', app: 'files', path: `/apps/files/files?dir=/${encodeURIComponent(SEED_PREFIX)}`, ready: '.files-list, [data-cy-files-list]' },
+	{
+		id: 'files-list',
+		app: 'files',
+		path: '/apps/files/files',
+		ready: '.files-list, [data-cy-files-list]',
+	},
+	{
+		id: 'files-folder',
+		app: 'files',
+		path: `/apps/files/files?dir=/${encodeURIComponent(SEED_PREFIX)}`,
+		ready: '.files-list, [data-cy-files-list]',
+	},
 	{
 		id: 'files-sidebar-details',
 		app: 'files',
 		path: '/apps/files/files',
 		ready: '.files-list, [data-cy-files-list]',
 		steps: async (page) => {
-			await clickIf(page, '[data-cy-files-list-row] [data-cy-files-list-row-actions] button')
-			await clickIf(page, '[data-cy-files-list-row-action="details"], [role="menuitem"]:has-text("Details")')
+			await clickIf(
+				page,
+				'[data-cy-files-list-row] [data-cy-files-list-row-actions] button',
+			)
+			await clickIf(
+				page,
+				'[data-cy-files-list-row-action="details"], [role="menuitem"]:has-text("Details")',
+			)
 		},
 	},
 	{
@@ -50,20 +71,38 @@ export const PAGES: CorePage[] = [
 		path: '/apps/files/files',
 		ready: '.files-list, [data-cy-files-list]',
 		steps: async (page) => {
-			await clickIf(page, '[data-cy-files-list-row] [data-cy-files-list-row-actions] button')
-			await clickIf(page, '[data-cy-files-list-row-action="details"], [role="menuitem"]:has-text("Details")')
+			await clickIf(
+				page,
+				'[data-cy-files-list-row] [data-cy-files-list-row-actions] button',
+			)
+			await clickIf(
+				page,
+				'[data-cy-files-list-row-action="details"], [role="menuitem"]:has-text("Details")',
+			)
 			await clickIf(page, '[role="tab"]:has-text("Sharing")')
 		},
 	},
-	{ id: 'talk-list', app: 'spreed', path: '/apps/spreed', ready: '#content-vue, #content' },
+	{
+		id: 'talk-list',
+		app: 'spreed',
+		path: '/apps/spreed',
+		ready: '#content-vue, #content',
+	},
 	{
 		id: 'talk-conversation',
 		app: 'spreed',
 		path: '/apps/spreed',
 		ready: '#content-vue, #content',
 		steps: async (page) => {
-			await clickIf(page, `a[href*="/call/"]:has-text("${SEED_PREFIX}"), a:has-text("${SEED_PREFIX}")`)
-			await page.locator('.message-body, .message-content, [class*="message"]').first().waitFor({ timeout: 15000 }).catch(() => undefined)
+			await clickIf(
+				page,
+				`a[href*="/call/"]:has-text("${SEED_PREFIX}"), a:has-text("${SEED_PREFIX}")`,
+			)
+			await page
+				.locator('.message-body, .message-content, [class*="message"]')
+				.first()
+				.waitFor({ timeout: 15000 })
+				.catch(() => undefined)
 		},
 	},
 	{
@@ -72,7 +111,10 @@ export const PAGES: CorePage[] = [
 		path: '/apps/spreed',
 		ready: '#content-vue, #content',
 		steps: async (page) => {
-			await clickIf(page, `a[href*="/call/"]:has-text("${SEED_PREFIX}"), a:has-text("${SEED_PREFIX}")`)
+			await clickIf(
+				page,
+				`a[href*="/call/"]:has-text("${SEED_PREFIX}"), a:has-text("${SEED_PREFIX}")`,
+			)
 			await clickIf(page, '[role="tab"]:has-text("Participants")')
 		},
 	},
@@ -82,7 +124,10 @@ export const PAGES: CorePage[] = [
 		path: '/apps/spreed',
 		ready: '#content-vue, #content',
 		steps: async (page) => {
-			await clickIf(page, `a[href*="/call/"]:has-text("${SEED_PREFIX}"), a:has-text("${SEED_PREFIX}")`)
+			await clickIf(
+				page,
+				`a[href*="/call/"]:has-text("${SEED_PREFIX}"), a:has-text("${SEED_PREFIX}")`,
+			)
 			await clickIf(page, '[role="tab"]:has-text("Shared items")')
 		},
 	},
@@ -92,11 +137,22 @@ export const PAGES: CorePage[] = [
 		path: '/apps/spreed',
 		ready: '#content-vue, #content',
 		steps: async (page) => {
-			await clickIf(page, `a[href*="/call/"]:has-text("${SEED_PREFIX}"), a:has-text("${SEED_PREFIX}")`)
-			await clickIf(page, 'button:has-text("Start call"), button[aria-label*="call" i]')
+			await clickIf(
+				page,
+				`a[href*="/call/"]:has-text("${SEED_PREFIX}"), a:has-text("${SEED_PREFIX}")`,
+			)
+			await clickIf(
+				page,
+				'button:has-text("Start call"), button[aria-label*="call" i]',
+			)
 		},
 	},
-	{ id: 'notes-list', app: 'notes', path: '/apps/notes', ready: '#content-vue, #content' },
+	{
+		id: 'notes-list',
+		app: 'notes',
+		path: '/apps/notes',
+		ready: '#content-vue, #content',
+	},
 	{
 		id: 'notes-view',
 		app: 'notes',
@@ -116,7 +172,12 @@ export const PAGES: CorePage[] = [
 			await clickIf(page, 'button:has-text("Edit"), [aria-label*="Edit" i]')
 		},
 	},
-	{ id: 'tables-list', app: 'tables', path: '/apps/tables', ready: '#content-vue, #content' },
+	{
+		id: 'tables-list',
+		app: 'tables',
+		path: '/apps/tables',
+		ready: '#content-vue, #content',
+	},
 	{
 		id: 'tables-rows',
 		app: 'tables',
@@ -126,7 +187,12 @@ export const PAGES: CorePage[] = [
 			await clickIf(page, `a:has-text("${SEED_PREFIX}")`)
 		},
 	},
-	{ id: 'calendar-week', app: 'calendar', path: '/apps/calendar/timeGridWeek/now', ready: '.fc, #content-vue' },
+	{
+		id: 'calendar-week',
+		app: 'calendar',
+		path: '/apps/calendar/timeGridWeek/now',
+		ready: '.fc, #content-vue',
+	},
 	{
 		id: 'calendar-event',
 		app: 'calendar',
@@ -136,8 +202,18 @@ export const PAGES: CorePage[] = [
 			await clickIf(page, `.fc-event:has-text("${SEED_PREFIX}"), .fc-event`)
 		},
 	},
-	{ id: 'deck-board', app: 'deck', path: '/apps/deck', ready: '#content-vue, #content' },
-	{ id: 'contacts-list', app: 'contacts', path: '/apps/contacts', ready: '#content-vue, #content' },
+	{
+		id: 'deck-board',
+		app: 'deck',
+		path: '/apps/deck',
+		ready: '#content-vue, #content',
+	},
+	{
+		id: 'contacts-list',
+		app: 'contacts',
+		path: '/apps/contacts',
+		ready: '#content-vue, #content',
+	},
 	{
 		id: 'contacts-contact',
 		app: 'contacts',
@@ -147,7 +223,12 @@ export const PAGES: CorePage[] = [
 			await clickIf(page, '.contacts-list__item a, [class*="contacts-list"] a')
 		},
 	},
-	{ id: 'mail-inbox', app: 'mail', path: '/apps/mail', ready: '#content-vue, #content' },
+	{
+		id: 'mail-inbox',
+		app: 'mail',
+		path: '/apps/mail',
+		ready: '#content-vue, #content',
+	},
 	{
 		id: 'mail-message',
 		app: 'mail',
@@ -157,14 +238,22 @@ export const PAGES: CorePage[] = [
 			await clickIf(page, '.envelope, [class*="envelope"] a')
 		},
 	},
-	{ id: 'settings-personal', app: 'settings', path: '/settings/user', ready: '#content, #content-vue' },
+	{
+		id: 'settings-personal',
+		app: 'settings',
+		path: '/settings/user',
+		ready: '#content, #content-vue',
+	},
 	{
 		id: 'chrome-app-menu',
 		app: 'files',
 		path: '/apps/files/files',
 		ready: '#header',
 		steps: async (page) => {
-			await clickIf(page, '#header .app-menu button, #header [class*="app-menu"] button')
+			await clickIf(
+				page,
+				'#header .app-menu button, #header [class*="app-menu"] button',
+			)
 		},
 	},
 	{
@@ -173,7 +262,10 @@ export const PAGES: CorePage[] = [
 		path: '/apps/files/files',
 		ready: '#header',
 		steps: async (page) => {
-			await clickIf(page, '#user-menu button, #header .account-menu button, #header [class*="user-chip"], #header [class*="account-menu"] button')
+			await clickIf(
+				page,
+				'#user-menu button, #header .account-menu button, #header [class*="user-chip"], #header [class*="account-menu"] button',
+			)
 		},
 	},
 ]
