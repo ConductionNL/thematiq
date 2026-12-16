@@ -13,6 +13,8 @@
  */
 import { test, expect, type Page } from '@playwright/test'
 
+import { thematiqLayers } from './_theme-state'
+
 const THEMING_URL = '/settings/admin/theming#switches'
 
 async function openSwitches(page: Page): Promise<void> {
@@ -70,6 +72,40 @@ test.describe('the scheduled-switch form refuses what it cannot keep', () => {
 
 	test.afterEach(async ({ page }) => {
 		await cancelAll(page)
+	})
+
+	// @e2e scheduled-switch::an-administrator-plans-a-campaign-look
+	test('a planned campaign look is listed with both times and leaves the active set alone', async ({
+		page,
+	}) => {
+		await page.goto('/index.php/apps/files/')
+		await expect(page.locator('#header').first()).toBeVisible({
+			timeout: 30_000,
+		})
+		const layersBefore = await thematiqLayers(page)
+
+		await openSwitches(page)
+		const set = await pickSet(page)
+		await plan(page, '2031-04-26T18:00', '2031-04-28T08:00')
+
+		const row = page
+			.locator('#nldesign-scheduled-list .nldesign-scheduled-item')
+			.filter({ hasText: '2031' })
+		await expect(row).toHaveCount(1, { timeout: 20_000 })
+		await expect(row).toContainText('26')
+		await expect(row).toContainText('28')
+		await expect(row.locator('.thematiq-switches-panel__time')).toHaveText([
+			/^(18:00|0?6:00\s?PM)$/i,
+			/^(0?8:00(\s?AM)?)$/i,
+		])
+		await expect(row).toContainText(/scheduled/i)
+		expect(set).not.toBe('')
+
+		await page.goto('/index.php/apps/files/')
+		await expect(page.locator('#header').first()).toBeVisible({
+			timeout: 30_000,
+		})
+		expect(await thematiqLayers(page)).toEqual(layersBefore)
 	})
 
 	// @e2e scheduled-switch::a-start-in-the-past-is-refused
