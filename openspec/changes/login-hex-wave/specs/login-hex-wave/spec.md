@@ -24,3 +24,22 @@ A token set's `login` block MAY carry a `hex_wave` block (`origin_x`, `origin_y`
 #### Scenario: A path outside img/
 - GIVEN a `hex_wave.emblem` of `../../config/config.php`
 - THEN the emblem is left out
+
+### Requirement: A set may place the lost password link beside the password label
+
+The login copy key `reset_place` MUST accept only `below` (Nextcloud's place, the default) and
+`beside_password`. With `beside_password`, js/login-copy.js MUST draw a link on the password
+label's row, in the words of Nextcloud's lost password button, that presses that button; the
+stylesheet MUST hide the button below the form only while the link is drawn, so the reset form
+stays Nextcloud's. `conduction-new` sets `beside_password`, as board conduction/SignInAnimated draws it.
+
+#### Scenario: Beside the password label
+- GIVEN the set's login block carries `reset_place: beside_password`
+- WHEN the login page renders
+- THEN "Wachtwoord vergeten?" sits at the end of the password label's row
+- AND the button below the form is hidden
+- AND pressing the link opens Nextcloud's reset form
+
+#### Scenario: Any other value
+- GIVEN `reset_place: above`
+- THEN `resetPlace` is left out of the copy and the button stays below the form

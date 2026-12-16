@@ -1346,6 +1346,7 @@
 				"nl": "Wachtwoord vergeten?",
 				"en": "Forgot your password?"
 			},
+			"reset_place": "beside_password",
 			"divider": {
 				"nl": "of",
 				"en": "or"

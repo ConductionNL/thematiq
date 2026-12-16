@@ -109,6 +109,7 @@ class LoginCopyService {
 		'remember_default',
 		'submit_label',
 		'reset_label',
+		'reset_place',
 		'device_label',
 		'divider',
 		'parts_label',
@@ -285,7 +286,8 @@ class LoginCopyService {
 
 	/**
 	 * Whether a picked value may be shown: any value, for the footer link only a web address or a path here,
-	 * for Remember me's default only `on` or `off`, and for the SSO icon only one SVG path.
+	 * for Remember me's default only `on` or `off`, for the reset link's place only `below` or `beside_password`,
+	 * and for the SSO icon only one SVG path.
 	 *
 	 * @param string $key The copy key.
 	 * @param string|null $value The picked value, null when there is none.
@@ -301,6 +303,10 @@ class LoginCopyService {
 
 		if ($key === 'remember_default') {
 			return in_array($value, ['on', 'off'], true);
+		}
+
+		if ($key === 'reset_place') {
+			return in_array($value, ['below', 'beside_password'], true);
 		}
 
 		if ($key === 'sso_icon') {

@@ -8,4 +8,5 @@
 - [x] 6. `conduction-new`: `hex_wave` block (origin 100, 84, white emblem), `--cn-hex-wave-*` from the set's cobalt tokens, cobalt ground, the form in a 440 px well, the wordmark beside the origin cell (only while the grid is drawn; the static sign-in stays without the bundle)
 - [x] 7. The board's copy: "Werkplek · Conduction" kicker, the brand column around the middle with the trust row, the "Inloggen" kicker and "Log in op je werkplek"
 - [x] 8. The board's 390 px origin (48, 52): `origin_x_narrow` / `origin_y_narrow` under 720px
-- [ ] 9. Still open: "Wachtwoord vergeten?" beside the password label (needs js/login-copy.js), IBM Plex Mono for the kickers (not shipped; falls back to the system monospace)
+- [x] 9. "Wachtwoord vergeten?" beside the password label: copy key `reset_place: beside_password`, drawn by js/login-copy.js, set on `conduction-new`
+- [ ] 10. Still open: IBM Plex Mono for the kickers (not shipped; falls back to the system monospace)

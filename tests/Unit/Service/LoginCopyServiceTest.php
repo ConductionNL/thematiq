@@ -320,6 +320,30 @@ class LoginCopyServiceTest extends TestCase {
 	}//end testRememberDefaultTakesOnOrOffOnly()
 
 	/**
+	 * The reset link's place takes `below` or `beside_password` only; anything else is left out.
+	 *
+	 * @spec openspec/changes/login-hex-wave/specs/login-hex-wave/spec.md
+	 *
+	 * @return void
+	 */
+	public function testResetPlaceTakesBelowOrBesidePasswordOnly(): void {
+		$this->configure(login: ['reset_place' => 'beside_password', 'title' => 'Inloggen']);
+		$this->assertSame(expected: 'beside_password', actual: $this->service()->resolveCopy(tokenSet: 'kvk', language: 'nl')['resetPlace']);
+	}//end testResetPlaceTakesBelowOrBesidePasswordOnly()
+
+	/**
+	 * A reset link place other than `below` or `beside_password` is left out.
+	 *
+	 * @spec openspec/changes/login-hex-wave/specs/login-hex-wave/spec.md
+	 *
+	 * @return void
+	 */
+	public function testResetPlaceLeavesOutAnyOtherValue(): void {
+		$this->configure(login: ['reset_place' => 'above', 'title' => 'Inloggen']);
+		$this->assertArrayNotHasKey(key: 'resetPlace', array: $this->service()->resolveCopy(tokenSet: 'kvk', language: 'nl'));
+	}//end testResetPlaceLeavesOutAnyOtherValue()
+
+	/**
 	 * The SSO icon is one SVG path or nothing.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md
