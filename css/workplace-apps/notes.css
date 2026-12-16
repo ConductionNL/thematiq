@@ -702,6 +702,9 @@
 }
 
 .modal-mask.app-settings .app-settings__navigation {
+	width: 232px;
+	min-width: 232px;
+	box-sizing: border-box;
 	padding: 12px 4px;
 	border-right: 1px solid var(--nt-edge);
 	background: var(--nt-panel);
@@ -756,7 +759,10 @@
 	color: var(--nt-muted);
 }
 
-.modal-mask.app-settings .radio-group-button {
+.modal-mask.app-settings
+	:is([class*='_radioGroupButton_'], .radio-group-button):not(
+		[class*='_radioGroupButton__']
+	) {
 	height: 44px;
 	padding: 0 16px;
 	font: 600 14px var(--font-face, Figtree, sans-serif);
@@ -764,7 +770,10 @@
 	border-right: 1px solid var(--nt-control-edge);
 }
 
-.modal-mask.app-settings .radio-group-button--checked {
+.modal-mask.app-settings
+	[class*='_radioGroupButton_'][class*='_radioGroupButton_active_']:not(
+		[class*='_radioGroupButton__']
+	) {
 	background: var(--nt-accent);
 	color: var(--nt-on-accent);
 }
@@ -796,7 +805,11 @@
 	font-size: 15px;
 }
 
-.modal-mask.app-settings .hotkey {
+.modal-mask.app-settings
+	:is([class*='_hotkey_'], .hotkey):not(
+		[class*='_hotkey__'],
+		[class*='_hotkeyList']
+	) {
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
@@ -805,7 +818,7 @@
 	font-size: 15px;
 }
 
-.modal-mask.app-settings .hotkey kbd {
+.modal-mask.app-settings :is([class*='_hotkey__keys_'], .hotkey) kbd {
 	height: 26px;
 	padding: 0 8px;
 	box-sizing: border-box;
@@ -831,4 +844,11 @@
 	:is(#content, #content-vue).app-notes .editor__content.text-editor__content {
 		padding: 16px;
 	}
+}
+
+/* The chosen state is the fill: the label and icon inside follow the button's own colour. */
+.modal-mask.app-settings
+	[class*='_radioGroupButton_']
+	:is([class*='_radioGroupButton__label_'], [class*='_radioGroupButton__icon_']) {
+	color: inherit !important;
 }

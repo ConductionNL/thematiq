@@ -74,6 +74,12 @@ describe('Notes sheet', () => {
 		expect(hex['clip-path']).toBe('var(--nt-hex)')
 	})
 
+	it('keeps the chosen setting readable: its label follows the fill', () => {
+		expect(declarations("[class*='_radioGroupButton__label_']").color).toBe(
+			'inherit !important',
+		)
+	})
+
 	it('flips every colour once for the dark scheme', () => {
 		const dark = []
 		root.walkRules((rule) => {
