@@ -534,7 +534,7 @@
 	column-gap: 16px;
 }
 
-.modal-mask[data-cy='editRowModal'] .modal__content > .row > :is(.fix-col-4.space-T.justify-between, .tabs-navigation, .notecard) {
+.modal-mask[data-cy='editRowModal'] .modal__content > .row > :is(.row, .fix-col-4.space-T.justify-between, .tabs-navigation, .notecard) {
 	grid-column: 1 / -1;
 }
 
@@ -625,7 +625,8 @@
 /* ---- The sidebar head: name and the description table. ---- */
 
 :is(#content, #content-vue).app-tables #app-sidebar-vue.app-sidebar {
-	width: 360px;
+	width: 360px !important;
+	min-width: 0 !important;
 	border-left: 1px solid var(--tl-edge);
 	background: var(--tl-panel);
 }
@@ -674,8 +675,8 @@
 
 :is(#content, #content-vue).app-tables #app-sidebar-vue .app-sidebar-tabs__nav [aria-selected='true'] {
 	font-weight: 700;
-	color: var(--tl-accent);
-	box-shadow: inset 0 -3px 0 var(--tl-accent);
+	color: var(--tl-accent) !important;
+	box-shadow: inset 0 -3px 0 var(--tl-accent) !important;
 }
 
 /* ---- Delen: the internal link, the share field, the shares. ---- */
