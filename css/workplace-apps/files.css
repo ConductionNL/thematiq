@@ -150,6 +150,27 @@
 	flex: 1 !important;
 }
 
+/* The filter chips sit on the header's centre line. */
+:is(#content, #content-vue).app-files #app-content-vue [class*='_fileListFilters_'] {
+	display: flex !important;
+	align-items: center !important;
+}
+
+/* The navigation toggle and the grid switch are 44px touch targets. */
+:is(#content, #content-vue).app-files
+	#app-content-vue
+	button.files-list__header-grid-button,
+:is(#content, #content-vue).app-files button.app-navigation-toggle {
+	width: 44px !important;
+	height: 44px !important;
+	min-width: 44px !important;
+	min-height: 44px !important;
+}
+
+:is(#content, #content-vue).app-files button.app-navigation-toggle {
+	margin-left: 10px !important;
+}
+
 :is(#content, #content-vue).app-files
 	.breadcrumb__crumbs
 	.vue-crumb
@@ -178,8 +199,7 @@
 /* The filters as pill chips; the edge is the stronger one because they sit on the app ground. */
 :is(#content, #content-vue).app-files
 	[class*='_fileListFilters_']
-	.action-item
-	button {
+	button:not(#file-list-filters-menu-trigger) {
 	position: relative !important;
 	height: 32px !important;
 	min-height: 32px !important;
@@ -194,8 +214,7 @@
 
 :is(#content, #content-vue).app-files
 	[class*='_fileListFilters_']
-	.action-item
-	button::before {
+	button:not(#file-list-filters-menu-trigger)::before {
 	content: '' !important;
 	position: absolute !important;
 	inset: -6px 0 !important;
@@ -203,8 +222,7 @@
 
 :is(#content, #content-vue).app-files
 	[class*='_fileListFilters_']
-	.action-item
-	button[aria-pressed='true'] {
+	button:not(#file-list-filters-menu-trigger)[aria-pressed='true'] {
 	background: var(--tq-files-accent) !important;
 	border-color: var(--tq-files-accent) !important;
 	color: var(--tq-files-accent-text) !important;
@@ -253,6 +271,7 @@
 	justify-content: center !important;
 	width: 32px !important;
 	height: 37px !important;
+	flex: 0 0 32px !important;
 	margin-right: 12px !important;
 	clip-path: var(--tq-files-hex) !important;
 	background: var(--color-background-dark) !important;
