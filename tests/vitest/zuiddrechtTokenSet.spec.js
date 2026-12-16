@@ -391,7 +391,7 @@ describe('zuiddrecht: every text pair reaches AA', () => {
 })
 
 describe('zuiddrecht: the dark workspace', () => {
-	it('sets the dark page and surface in both dark scopes, and no colour in the light', () => {
+	it('sets only the status tints in both dark scopes, and no colour in the light', () => {
 		// Outside the dark scopes the file holds geometry and type only (the
 		// login logo box, the workplace boards' measures): every colour there
 		// goes through a token, so no colour literal of its own, and the
@@ -418,34 +418,36 @@ describe('zuiddrecht: the dark workspace', () => {
 		expect(literals).toEqual([])
 
 		for (const scope of [OVERRIDES.media, OVERRIDES.explicit]) {
-			// The page and surface, and the two status tints the generated dark
-			// file leaves under AA for badge text (statusHueTints.spec.js).
+			// Only the two status tints the generated dark file leaves under AA
+			// for badge text (statusHueTints.spec.js); page and surface are derived.
 			expect(Object.keys(scope).sort()).toEqual([
-				'--color-background-plain',
-				'--color-background-plain-text',
 				'--nl-color-purple-light',
 				'--nl-color-teal-light',
-				SURFACE,
 			])
-			expect(scope['--color-background-plain']).toBe(scope[SURFACE])
 		}
 	})
 
-	it('puts the workspace below the cards, where the generator put it above', () => {
-		const pinned = OVERRIDES.explicit[SURFACE]
-		expect(luminance(pinned)).toBeLessThan(luminance(MAIN_BACKGROUND.dark))
-		expect(luminance(GENERATED.explicit[SURFACE])).toBeGreaterThan(
-			luminance(MAIN_BACKGROUND.dark),
-		)
+	it('gets the workspace below the cards from the generator', () => {
+		for (const scope of [GENERATED.media, GENERATED.explicit]) {
+			expect(luminance(scope[SURFACE])).toBeLessThan(
+				luminance(MAIN_BACKGROUND.dark),
+			)
+			expect(scope['--color-background-plain']).toBe(scope[SURFACE])
+			expect(scope['--color-background-plain-text']).toBe(
+				'var(--color-main-text)',
+			)
+		}
 	})
 
-	it('outranks the generated dark file, which loads after it', () => {
+	it('outranks the generated dark file with its status tints', () => {
 		// Same scopes, one more simple selector in front: (0,2,1) against (0,1,1).
 		const selectors = []
 		postcss
 			.parse(read('css/token-overrides/zuiddrecht.css'))
 			.walkRules((rule) => {
-				if (rule.nodes.some((node) => node.prop === SURFACE)) {
+				if (
+					rule.nodes.some((node) => node.prop === '--nl-color-purple-light')
+				) {
 					selectors.push(
 						...rule.selectors.map((sel) =>
 							sel.replace(/\s+/g, ' ').trim(),
