@@ -157,4 +157,9 @@ describe('Talk sheet', () => {
 		})
 		expect(scrolls).toBe(true)
 	})
+	it('draws one focus ring on the composer, not a second one on the inner input', () => {
+		const inner = declarations('.rich-contenteditable__input:focus-visible')
+		expect(inner.outline).toMatch(/^0\b/)
+		expect(inner['box-shadow']).toMatch(/^none/)
+	})
 })

@@ -86,7 +86,9 @@
 
 /* Focus: one orange ring with a halo on every interactive element. */
 :is(#content, #content-vue).app-spreed
-	:is(button, a, input, [tabindex]):focus-visible,
+	:is(button, a, input, [tabindex]):not(
+		.rich-contenteditable__input
+	):focus-visible,
 :is(#content, #content-vue).app-spreed .new-message-form__input:focus-within,
 .modal-mask.app-settings :is(button, a, input):focus-visible {
 	outline: 2px solid var(--c-orange-knvb, #f36c21);
@@ -725,11 +727,13 @@
 	align-items: flex-start;
 }
 
-:is(#content, #content-vue).app-spreed .rich-contenteditable__input {
+:is(#content, #content-vue).app-spreed .rich-contenteditable__input,
+:is(#content, #content-vue).app-spreed .rich-contenteditable__input:focus-visible {
 	flex: 1 1 auto;
 	padding: 8px 10px;
 	border: 0;
-	outline: 0;
+	outline: 0 !important;
+	box-shadow: none !important;
 	min-height: 0;
 	font: 400 15px/1.35 var(--font-face, Figtree, sans-serif);
 	color: var(--tk-strong);
