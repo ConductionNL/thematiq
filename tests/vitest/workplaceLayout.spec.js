@@ -661,7 +661,9 @@ describe('workplace layout: the login page and the guest pages', () => {
 		const [footer] = withSelector(rules, 'body#body-login footer.guest-box')
 		expect(footer.decls.background).toBe('transparent !important')
 		const [line] = withSelector(rules, 'footer.guest-box p.info a.entity-name')
-		expect(line.decls.color).toBe('var(--color-text-maxcontrast) !important')
+		expect(line.decls.color).toBe(
+			'var(--color-background-plain-text, var(--color-main-text)) !important',
+		)
 		for (const selector of line.selectors.filter((s) =>
 			s.endsWith(' a.entity-name'),
 		)) {

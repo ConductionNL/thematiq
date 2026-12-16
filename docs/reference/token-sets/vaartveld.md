@@ -2,7 +2,7 @@
 
 # Zuiddrecht College
 
-Token set `vaartveld`: 120 declared by this set, 129 from the defaults layer.
+Token set `vaartveld`: 123 declared by this set, 129 from the defaults layer.
 
 Contrast: primary text on primary 6.63:1, primary on background 6.13:1 (pass).
 
@@ -336,6 +336,9 @@ Contrast: primary text on primary 6.63:1, primary on background 6.13:1 (pass).
 | `--nldesign-website-logo-width` | `173px` | | this set | |
 | `--nldesign-website-notice-border-width` | `1px` | | this set | |
 | `--nldesign-website-page-title-size` | `3rem` | | this set | |
+| `--thematiq-login-logo-box-width` | `200px` | | this set | |
+| `--thematiq-login-logo-height` | `44px` | | this set | |
+| `--thematiq-login-logo-top` | `28px` | | this set | |
 | `--vaartveld-color-accent` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%231FB5A8%22%2F%3E%3C%2Fsvg%3E) `#1FB5A8` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%234cd7cb%22%2F%3E%3C%2Fsvg%3E) `#4cd7cb` | this set | |
 | `--vaartveld-color-accent-light` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23DDF5F2%22%2F%3E%3C%2Fsvg%3E) `#DDF5F2` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23143a35%22%2F%3E%3C%2Fsvg%3E) `#143a35` | this set | |
 | `--vaartveld-color-accent-text` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%230B6259%22%2F%3E%3C%2Fsvg%3E) `#0B6259` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%239df4eb%22%2F%3E%3C%2Fsvg%3E) `#9df4eb` | this set | |

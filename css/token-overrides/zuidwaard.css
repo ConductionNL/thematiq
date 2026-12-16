@@ -43,21 +43,6 @@
 	--nldesign-component-navigation-badge-color: #1b1c1d;
 }
 
-/* The logo on the login card. The NL Design sheet draws it in a 40 by 32
- * pixel box, which suits an emblem; this logo is the mark with the wordmark,
- * 3.51 times as wide as it is high. It gets 196 by 56 pixels, centred in the
- * 100px the card keeps free above the form (the box is `contain`, so the
- * logo keeps its proportions inside it). Same selectors as the rule it
- * follows (css/systems/nldesign/theme.css). */
-#body-login .guest-box.login-box::after,
-#body-login div.guest-box::after,
-.guest-box.login-box::after,
-div.guest-box.login-box::after {
-	top: 22px !important;
-	width: 196px !important;
-	height: 56px !important;
-}
-
 /* THE SIGN-IN PAGE WITH ITS PANEL (board zuidwaard/SignIn, checked live on
  * Nextcloud 34, 3 Dec 2026). The panel's figure cards open on a 4px sun
  * line along their top, the hairline closes them; the shared sheet draws the

@@ -2,8 +2,7 @@
    SPDX-FileCopyrightText: 2026 Conduction B.V.
 
    Proxy Services overrides: what the dark generator derives below AA or away
-   from the brand, set by hand in the two dark scopes, and the logo on the
-   login card.
+   from the brand, set by hand in the two dark scopes.
 
    1. THE ORANGE STAYS THE ORANGE. The generator shifts the orange to
       #f23e11 and writes #111111 or a light grey on it; the hero button
@@ -13,15 +12,6 @@
       library's primary button, the hero button and the login page's
       sign-in button (board proxyservices/SignIn), which turns white with
       black on it under the pointer, as in the light.
-
-   2. THE LOGO ON THE LOGIN CARD. The logo is the black wordmark with the
-      orange flame, drawn on the white card as it is. The NL Design sheet
-      draws it in a 40 by 32 pixel box, which suits an emblem; the wordmark
-      is 3.56 times as wide as it is high, so it gets 200 by 56 pixels,
-      centred in the 100px the card keeps free above the form. On the dark
-      card of the system dark preference (the login page has no explicit
-      theme) it is the white wordmark. Same selectors as the rule it follows
-      (css/systems/nldesign/theme.css); this file loads after it.
 
    This lives outside `css/tokens/` because a shipped token file is one flat
    `:root { }` block with no at-rule (TokenCssShapeTest). The selectors start
@@ -57,22 +47,4 @@
 	--nldesign-component-login-button-background-color: #fa3200;
 	--nldesign-component-login-button-color: #000000;
 	--nldesign-component-login-button-hover-background-color: #ffffff;
-}
-
-#body-login .guest-box.login-box::after,
-#body-login div.guest-box::after,
-.guest-box.login-box::after,
-div.guest-box.login-box::after {
-	top: 22px !important;
-	width: 200px !important;
-	height: 56px !important;
-}
-
-@media (prefers-color-scheme: dark) {
-	#body-login .guest-box.login-box::after,
-	#body-login div.guest-box::after,
-	.guest-box.login-box::after,
-	div.guest-box.login-box::after {
-		background-image: url('../../img/logos/proxyservices-dark.svg') !important;
-	}
 }
