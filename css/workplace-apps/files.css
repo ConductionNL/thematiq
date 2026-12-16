@@ -502,6 +502,7 @@
 
 .modal-mask .modal-container__content > .dialog__name {
 	padding: 20px 28px 12px !important;
+	text-align: left !important;
 	font-size: 24px !important;
 	font-weight: 700 !important;
 	color: var(--tq-files-ink) !important;
@@ -522,6 +523,7 @@
 }
 
 .file-picker .file-picker__files th {
+	background: transparent !important;
 	font: 500 11px var(--font-face-mono, 'IBM Plex Mono', ui-monospace, monospace) !important;
 	letter-spacing: 0.08em !important;
 	text-transform: uppercase !important;
@@ -588,4 +590,10 @@
 		) {
 		display: none !important;
 	}
+}
+
+.file-picker .file-picker__filter-input input {
+	height: 40px !important;
+	border: 1px solid var(--tq-files-edge) !important;
+	border-radius: 6px !important;
 }
