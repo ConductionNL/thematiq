@@ -425,10 +425,20 @@ describe('the search field on Nextcloud 35', () => {
 
 describe('one navigation width for the brand block and the column', () => {
 	it('sizes the brand block and the navigation column from one token', () => {
-		const bar = fs.readFileSync(path.join(ROOT, 'css/header-workplace.css'), 'utf8')
-		const layout = fs.readFileSync(path.join(ROOT, 'css/workplace-layout.css'), 'utf8')
+		const bar = fs.readFileSync(
+			path.join(ROOT, 'css/header-workplace.css'),
+			'utf8',
+		)
+		const layout = fs.readFileSync(
+			path.join(ROOT, 'css/workplace-layout.css'),
+			'utf8',
+		)
 		expect(bar).toContain('--thematiq-app-navigation-width')
-		expect(bar).toMatch(/width: calc\(var\(--thematiq-app-navigation-width\) - 14px\)/)
-		expect(layout).toMatch(/width: var\(--thematiq-app-navigation-width\) !important/)
+		expect(bar).toMatch(
+			/width: calc\(var\(--thematiq-app-navigation-width\) - 14px\)/,
+		)
+		expect(layout).toMatch(
+			/width: var\(--thematiq-app-navigation-width\) !important/,
+		)
 	})
 })
