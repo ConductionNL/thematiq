@@ -70,6 +70,13 @@ class LoginCopyService {
 	public const GRID_SCRIPT = 'vendor/loginGrid';
 
 	/**
+	 * The hex wave's bundle under js/ (src/loginHexWave.js, built by webpack).
+	 *
+	 * @var string
+	 */
+	public const HEX_WAVE_SCRIPT = 'vendor/loginHexWave';
+
+	/**
 	 * The guest pages' footer script under `js/`, without the extension.
 	 *
 	 * @var string
@@ -229,8 +236,17 @@ class LoginCopyService {
 				if ($grid !== null) {
 					$copy['grid'] = $grid;
 				}
-			}
-		}
+
+				// The administrator's `hex_wave: {enabled: false}` switches off the set's.
+				if (isset($source['hex_wave']) === true) {
+					unset($copy['hexWave']);
+					$wave = LoginHexWave::fromSource(source: $source);
+					if ($wave !== null) {
+						$copy['hexWave'] = $wave;
+					}
+				}
+			}//end if
+		}//end foreach
 
 		// The administrator's grid for this set replaces the set's as a whole; an empty one removes it.
 		$ownGrid = json_decode($this->sources->config->getAppValue(Application::APP_ID, LoginGrid::OVERRIDE_PREFIX . $tokenSet, ''), true);
@@ -345,10 +361,18 @@ class LoginCopyService {
 
 		unset($copy[$dropped]);
 
+		if (isset($copy['hexWave']) === true && $this->hasHexWaveBundle() === false) {
+			unset($copy['hexWave']);
+		}
+
 		$this->sources->initialState->provideInitialState(self::STATE_KEY, $copy);
 		$this->emitScript();
 		if ($gridShown === true) {
 			$this->emitGridScript();
+		}
+
+		if (isset($copy['hexWave']) === true) {
+			$this->emitHexWaveScript();
 		}
 	}//end provideCopy()
 
@@ -435,4 +459,28 @@ class LoginCopyService {
 	protected function emitGridScript(): void {
 		\OCP\Util::addScript(application: Application::APP_ID, file: self::GRID_SCRIPT);
 	}//end emitGridScript()
+
+	/**
+	 * Whether the hex wave's bundle is built (`npm run build`). Without it the page keeps its static ground.
+	 *
+	 * @return bool True when js/vendor/loginHexWave.js exists.
+	 *
+	 * @spec openspec/changes/login-hex-wave/specs/login-hex-wave/spec.md
+	 */
+	protected function hasHexWaveBundle(): bool {
+		return is_file(dirname(__DIR__, 2) . '/js/' . self::HEX_WAVE_SCRIPT . '.js');
+	}//end hasHexWaveBundle()
+
+	/**
+	 * Load the hex wave's bundle. A seam, so unit tests need no Nextcloud bootstrap.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - \OCP\Util is the Nextcloud API for asset injection.
+	 *
+	 * @spec openspec/changes/login-hex-wave/specs/login-hex-wave/spec.md
+	 */
+	protected function emitHexWaveScript(): void {
+		\OCP\Util::addScript(application: Application::APP_ID, file: self::HEX_WAVE_SCRIPT);
+	}//end emitHexWaveScript()
 }//end class

@@ -749,4 +749,38 @@ class LoginCopyServiceTest extends TestCase {
 			actual: $hasGridBundle->invoke($service)
 		);
 	}//end testTheGridBundleIsBuiltWhenItsFileExists()
+
+	/**
+	 * A set's hex_wave block reaches the copy as hexWave.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/login-hex-wave/specs/login-hex-wave/spec.md#requirement-a-token-set-may-draw-the-hex-wave-behind-its-login-page
+	 */
+	public function testSetHexWaveReachesTheCopy(): void {
+		$this->configure(login: ['hex_wave' => ['origin_x' => '20%', 'emblem' => 'img/logos/conduction-new-emblem-white.svg']]);
+
+		$copy = $this->service()->resolveCopy(tokenSet: 'conduction-new', language: 'nl');
+
+		$this->assertSame(['originX' => '20%', 'emblem' => 'img/logos/conduction-new-emblem-white.svg'], $copy['hexWave']);
+	}//end testSetHexWaveReachesTheCopy()
+
+	/**
+	 * The administrator's hex_wave: {enabled: false} switches off the set's.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/login-hex-wave/specs/login-hex-wave/spec.md#requirement-a-token-set-may-draw-the-hex-wave-behind-its-login-page
+	 */
+	public function testAdministratorSwitchesTheHexWaveOff(): void {
+		$this->configure(
+			login: ['hex_wave' => ['origin_x' => '20%']],
+			override: (string) json_encode(['hex_wave' => ['enabled' => false]])
+		);
+
+		$copy = $this->service()->resolveCopy(tokenSet: 'conduction-new', language: 'nl');
+
+		$this->assertArrayNotHasKey('hexWave', $copy);
+	}//end testAdministratorSwitchesTheHexWaveOff()
 }//end class
+
