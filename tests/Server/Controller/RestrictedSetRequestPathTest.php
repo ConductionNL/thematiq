@@ -234,6 +234,7 @@ use ReflectionProperty;
 #[UsesClass(CompiledJsonFile::class)]
 #[UsesClass(ConfigSourceSwitch::class)]
 #[UsesClass(DecodedJsonFile::class)]
+#[UsesClass(\OCA\Thematiq\Service\TokenSetCatalogueLevel::class)]
 class RestrictedSetRequestPathTest extends TestCase {
 
 	use RestrictedSetFixture;
