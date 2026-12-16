@@ -266,9 +266,7 @@ describe('brand stripe', () => {
 	const LOGIN = "#body-login div[class*='login-box__wrapper']::before"
 
 	it('is one shared rule for the top bar and the login card, plus where each one sits', () => {
-		// Four stripe rules, then the motion's: two keyframes (from, to), two
-		// @container switches, reduced motion and forced colours.
-		expect(rules.length).toBe(10)
+		expect(rules.length).toBe(4)
 		expect([...rules[0].selectors].sort()).toEqual([LOGIN, HEADER].sort())
 		expect(rules[1]).toEqual({ selectors: [HEADER], decls: { bottom: '0' } })
 		expect(rules[2]).toEqual({
@@ -278,10 +276,6 @@ describe('brand stripe', () => {
 				height: 'var(--nldesign-login-brand-stripe-height, var(--nldesign-brand-stripe-height, 4px))',
 				'background-image':
 					'var(--nldesign-login-brand-stripe-image, var(--thematiq-stripe-image))',
-				'transform-origin':
-					'var(--brand-motion-origin-x, 0%) var(--brand-motion-origin-y, 50%)',
-				animation:
-					'thematiq-brand-motion-stripe var(--brand-motion-duration, 500ms) var(--brand-motion-easing, cubic-bezier(0.2, 0.7, 0.2, 1)) var(--brand-motion-delay, 0ms) 1 both',
 			},
 		})
 		expect(stripe['background-image']).toBe('var(--thematiq-stripe-image)')

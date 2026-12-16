@@ -99,7 +99,7 @@ describe('brand motion keyframes', () => {
 })
 
 describe('brand motion switches', () => {
-	const source = fs.readFileSync(path.join(ROOT, 'css/brand-stripe.css'), 'utf8')
+	const source = fs.readFileSync(path.join(ROOT, 'css/brand-motion-stripe.css'), 'utf8')
 
 	it('is silenced by --brand-motion: off', () => {
 		expect(source).toMatch(/@container style\(--brand-motion: off\)/)
