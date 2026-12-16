@@ -43,6 +43,7 @@ on:
       - main
       - 'stable*'
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main, 'stable*']
   workflow_dispatch:
 
@@ -148,7 +149,7 @@ jobs:
     # that executes E2E for the commits being promoted. Without this clause
     # every `development -> beta` PR (#1080) reported E2E as skipped, while a
     # hotfix branch into `beta` (#1102) ran all eight shards.
-    if: (github.event_name != 'pull_request' || github.head_ref != 'development')
+    if: (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && (github.event_name != 'pull_request' || github.head_ref != 'development')
     # Permission CEILING for the called quality pipeline. GitHub statically
     # validates the called workflow's declared job permissions against this
     # grant, even for jobs that are disabled, so it must cover the maximum
@@ -513,7 +514,7 @@ jobs:
   # Unlike the shared job these jobs do not skip on a docs-only diff: they
   # always run, which is the direction the path filter fails safe towards.
   phpunit-shard:
-    if: (github.event_name != 'pull_request' || github.head_ref != 'development')
+    if: (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && (github.event_name != 'pull_request' || github.head_ref != 'development')
     runs-on: ubuntu-latest
     name: "PHPUnit (PHP ${{ matrix.php-version }}, NC ${{ matrix.nextcloud-ref }}, shard ${{ matrix.shard }})"
     timeout-minutes: 45
@@ -694,7 +695,7 @@ jobs:
   # with the merge base checked out for the same reason.
   phpunit-coverage:
     needs: phpunit-shard
-    if: ${{ !cancelled() && (github.event_name != 'pull_request') }}
+    if: (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && (!cancelled() && (github.event_name != 'pull_request'))
     runs-on: ubuntu-latest
     name: "PHPUnit coverage"
     timeout-minutes: 15
@@ -791,7 +792,7 @@ jobs:
   # rule can require "PHPUnit" instead of every shard by name.
   phpunit:
     needs: [phpunit-shard, phpunit-coverage]
-    if: ${{ always() && (github.event_name != 'pull_request') }}
+    if: (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && (always() && (github.event_name != 'pull_request'))
     runs-on: ubuntu-latest
     name: "PHPUnit"
     permissions: {}
