@@ -1892,8 +1892,42 @@
 		title(grid, labels, menu)
 		createRow(grid, menu)
 		footer(grid, menu, found.manage, counts)
+		panel(grid)
 		wire(grid, menu, save)
 		hooks(grid, menu)
+	}
+
+	/**
+	 * The arranged menu holds headings, a status line, a button bar and a footer
+	 * as well as the app links, so it is a panel, not a `menu` (a menu may hold
+	 * only items: axe aria-required-children). The popover becomes a labelled
+	 * dialog and the links and buttons in it are plain ones: a `menuitem` needs
+	 * a `menu` parent (aria-required-parent), and the arranged panel has none.
+	 *
+	 * @param {Element} grid The grid.
+	 * @return {void}
+	 * @spec openspec/specs/workplace-layout/spec.md
+	 */
+	function panel(grid) {
+		var pop = grid.closest('.app-menu__popover')
+		if (pop === null || pop.getAttribute('role') !== 'menu') {
+			return
+		}
+		pop.setAttribute('role', 'dialog')
+		var heading = grid.querySelector('#thematiq-app-menu-title')
+		if (heading !== null) {
+			pop.setAttribute('aria-labelledby', heading.id)
+		} else if (!pop.hasAttribute('aria-label')) {
+			pop.setAttribute('aria-label', 'Apps')
+		}
+		grid.setAttribute('role', 'group')
+		if (heading !== null) {
+			grid.setAttribute('aria-labelledby', heading.id)
+		}
+		var items = pop.querySelectorAll('[role="menuitem"]')
+		for (var i = 0; i < items.length; i++) {
+			items[i].removeAttribute('role')
+		}
 	}
 
 	/**
