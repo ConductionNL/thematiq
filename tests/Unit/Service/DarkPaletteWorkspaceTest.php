@@ -24,6 +24,10 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Thematiq\Service\ContrastService
  * @uses   \OCA\Thematiq\Service\CssParserService
  * @uses   \OCA\Thematiq\Service\ColourRgba
+ * @uses   \OCA\Thematiq\Service\RuntimeFile\AppFilePath
+ * @uses   \OCA\Thematiq\Service\RuntimeFile\DirectoryRuntimeFileStore
+ * @uses   \OCA\Thematiq\Service\RuntimeFile\RuntimeFileNames
+ * @uses   \OCA\Thematiq\Service\RuntimeFile\LocalFile
  *
  * @spec openspec/specs/dark-mode/spec.md
  */
