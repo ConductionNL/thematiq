@@ -314,7 +314,12 @@ function keysOf(left, right) {
  */
 async function checkOwnActionColour(page, { set, scheme }, files, sheet, findings) {
 	findings.withActionColour.add(set.id)
-	const { now: own, before: without } = await measurePair(page, files, sheet, scheme)
+	const { now: own, before: without } = await measurePair(
+		page,
+		files,
+		sheet,
+		scheme,
+	)
 	for (const key of keysOf(own, without)) {
 		const id = key.split(' ')[0]
 		if (id in BUTTONS || id in NLDESIGN_BUTTONS || ACTION_KEYS.test(key)) {
@@ -331,9 +336,15 @@ async function checkOwnActionColour(page, { set, scheme }, files, sheet, finding
 	// literals derived from the set's own action colour, so unwrapping the
 	// readers cannot move it. There the button must wear the colour that
 	// variant states, and that colour must not be the page's primary.
-	const generatedDark = scheme === 'dark' && (set.design_system ?? 'nldesign') === 'nldesign'
+	const generatedDark =
+		scheme === 'dark' && (set.design_system ?? 'nldesign') === 'nldesign'
 	const reached = generatedDark
-		? own['b1 background'] === toRgb(own['body --nldesign-component-button-primary-action-background-color'])
+		? own['b1 background']
+				=== toRgb(
+					own[
+						'body --nldesign-component-button-primary-action-background-color'
+					],
+				)
 			&& own['b1 background'] !== toRgb(own['body --color-primary-element'])
 		: own['b1 background'] !== without['b1 background']
 	if (!reached) {
@@ -354,7 +365,8 @@ export function toRgb(value) {
 	if (hex === null) {
 		return value
 	}
-	const digits = hex[1].length === 3 ? [...hex[1]].map((d) => d + d) : hex[1].match(/../g)
+	const digits =
+		hex[1].length === 3 ? [...hex[1]].map((d) => d + d) : hex[1].match(/../g)
 	return `rgb(${digits.map((d) => parseInt(d, 16)).join(', ')})`
 }
 
@@ -407,7 +419,14 @@ async function checkUnset(page, { set, scheme }, files, sheet, findings) {
  * @param {object} findings Collects what the check finds.
  * @return {Promise<void>}
  */
-async function checkDeclaredActionColour(page, { set, scheme }, files, sheet, now, findings) {
+async function checkDeclaredActionColour(
+	page,
+	{ set, scheme },
+	files,
+	sheet,
+	now,
+	findings,
+) {
 	const system = set.design_system ?? 'nldesign'
 	const reads = READING_SYSTEMS.includes(system)
 	const declared = `:root{--nldesign-color-action:${ACTION};--nldesign-color-action-text:#fefefe}`
