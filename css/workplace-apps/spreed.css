@@ -903,9 +903,13 @@
 	background: var(--tk-panel);
 }
 
+.modal-mask.app-settings .modal-container,
+.modal-mask.app-settings .modal-container__content,
+.modal-mask.app-settings .dialog,
+.modal-mask.app-settings .dialog__actions,
 .modal-mask.app-settings .dialog__wrapper,
 .modal-mask.app-settings .dialog__content.app-settings__content {
-	background: var(--tk-panel);
+	background: var(--tk-panel) !important;
 }
 
 .modal-mask.app-settings .dialog__wrapper {
@@ -922,9 +926,10 @@
 }
 
 .modal-mask.app-settings .app-settings__navigation .app-settings__title {
-	font: 700 20px/1.3 var(--font-face, Figtree, sans-serif);
-	padding: 8px 12px 12px;
-	white-space: nowrap;
+	font: 700 17px/1.3 var(--font-face, Figtree, sans-serif);
+	padding: 8px 8px 12px;
+	white-space: normal;
+	overflow-wrap: break-word;
 	color: var(--tk-strong);
 }
 
@@ -1013,6 +1018,23 @@
 	:is(#content, #content-vue).app-spreed li.wrapper {
 		padding: 0;
 		margin: 0 12px;
+	}
+
+	/* A wide code block scrolls inside its bubble instead of widening it. */
+	:is(#content, #content-vue).app-spreed
+		li.wrapper:not(.wrapper--system)
+		li.message
+		> .message-body,
+	:is(#content, #content-vue).app-spreed .message-main__text,
+	:is(#content, #content-vue).app-spreed p.rich-text__code-block {
+		min-width: 0;
+		max-width: 100%;
+	}
+
+	:is(#content, #content-vue).app-spreed p.rich-text__code-block pre {
+		min-width: 0;
+		max-width: 100%;
+		overflow-x: auto;
 	}
 
 	:is(#content, #content-vue).app-spreed .chatView > .wrapper {

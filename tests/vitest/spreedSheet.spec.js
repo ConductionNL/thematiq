@@ -114,4 +114,47 @@ describe('Talk sheet', () => {
 				.height,
 		).toBe('28px')
 	})
+
+	it('gives the conversation settings dialog one ground in both modes', () => {
+		const grounded = []
+		root.walkRules((rule) => {
+			const hit = rule.nodes.some(
+				(n) =>
+					n.type === 'decl'
+					&& n.prop === 'background'
+					&& n.value === 'var(--tk-panel)'
+					&& n.important,
+			)
+			if (hit) grounded.push(rule.selector)
+		})
+		const all = grounded.join(',')
+		expect(all).toContain('.modal-mask.app-settings .modal-container')
+		expect(all).toContain('.modal-mask.app-settings .dialog__actions')
+	})
+
+	it('lets the settings title wrap instead of clipping', () => {
+		const title = declarations(
+			'.modal-mask.app-settings .app-settings__navigation .app-settings__title',
+		)
+		expect(title['white-space']).toBe('normal')
+		expect(title['overflow-wrap']).toBe('break-word')
+	})
+
+	it('keeps a wide code block inside its bubble on a phone', () => {
+		let scrolls = false
+		root.walkAtRules('media', (media) => {
+			if (!media.params.includes('max-width: 1023px')) return
+			media.walkRules((rule) => {
+				if (
+					rule.selector.includes('p.rich-text__code-block pre')
+					&& rule.nodes.some(
+						(n) => n.prop === 'overflow-x' && n.value === 'auto',
+					)
+				) {
+					scrolls = true
+				}
+			})
+		})
+		expect(scrolls).toBe(true)
+	})
 })
