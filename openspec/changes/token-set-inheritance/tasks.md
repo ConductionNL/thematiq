@@ -14,5 +14,5 @@
 - [ ] 3.1 Browser/axe proof for frankendesk (needs a Nextcloud stack)
 - [ ] 3.2 Dark palette generator derives workspace surface and status tints (second PR)
   - [x] 3.2a Workspace and page: a set whose theming background equals its literal workspace colour, and whose derived dark workspace is not below Nextcloud's dark cards, gets #121315 for the workspace and `--color-background-plain` (main text on it); the hand patches in 7 override files go
-  - [ ] 3.2b Status tints (`--nl-color-purple-light`, `--nl-color-teal-light`) for badge text at AA, then the remaining tint patches go
+  - [x] 3.2b Status tints: `DarkPaletteService::withStatusTints()` darkens each `--nl-color-<hue>-light` (lightness only) until the badge text, the hue mixed 65% into the dark ink and the set's own pill text, reads at AA; a tint in the set's own dark block is kept; the purple, teal (and warmtepompacademie's blue) patches in 6 override files go
   - [ ] 3.2c Browser proof (core-apps, axe, screenshots) for the ten sets whose dark file changed
