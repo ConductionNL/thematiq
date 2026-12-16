@@ -56,7 +56,8 @@ class RichTextContrastCssTest extends TestCase {
 	}
 
 	/**
-	 * Every selector stays inside a chat message's text.
+	 * Every selector stays inside a chat message's text, or inside the Files
+	 * list header row (the sort button must fit the row).
 	 *
 	 * @return void
 	 */
@@ -64,9 +65,24 @@ class RichTextContrastCssTest extends TestCase {
 		preg_match_all('/([^{}]+)\{/', $this->css(), $blocks);
 		foreach ($blocks[1] as $block) {
 			foreach (explode(',', $block) as $selector) {
-				$this->assertStringContainsString(needle: '.message-main__text', haystack: trim($selector));
+				$selector = trim($selector);
+				$this->assertTrue(
+					condition: str_contains($selector, '.message-main__text') || str_contains($selector, '.files-list__row-head '),
+					message: 'Selector outside the allowed scopes: ' . $selector
+				);
 			}
 		}
+	}
+
+	/**
+	 * The sort button fills the header row instead of overflowing it.
+	 *
+	 * @return void
+	 */
+	public function testFilesSortButtonFitsTheHeaderRow(): void {
+		$css = $this->css();
+		$this->assertStringContainsString(needle: '.files-list__row-head .files-list__column-sort-button', haystack: $css);
+		$this->assertStringContainsString(needle: 'padding-block: 0', haystack: $css);
 	}
 
 	/**

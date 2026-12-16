@@ -27,3 +27,14 @@
 .message--sided.outgoing .message-main__text .rich-text--wrapper blockquote {
 	color: var(--color-primary-light-text, var(--color-main-text));
 }
+
+/*
+ * Files list header: the sort button sits in a fixed-height header row. A set
+ * whose NcButton carries vertical padding makes the button taller than the
+ * row (48px in a 44px row under conduction-new), so its top and bottom are
+ * clipped. The row sets the height; the button fills it.
+ */
+.files-list__row-head .files-list__column-sort-button {
+	padding-block: 0;
+	max-height: 100%;
+}
