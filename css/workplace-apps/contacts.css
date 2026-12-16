@@ -1,0 +1,650 @@
+/**
+ * Workplace app layer: Contacts (contacts 8.10 on Nextcloud 35), drawn as the boards
+ * CtContact, CtEdit, CtSettings, their dark twins and CtPhone.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * Loaded only on Contacts' own pages, after css/workplace-layout.css, whose shared
+ * section already draws the navigation rows, captions and counters, and only while
+ * the workplace layout is light (LayoutStylesheets::forApp()). The values follow
+ * screens-src/conduction/ContactsApp.buildmap.md in ConductionNL/design-system.
+ * Colours come from the set's scale (`--c-cobalt-*`) and fall back to the
+ * Nextcloud variables, so a set without that scale keeps its own colours. The
+ * local `--ct-*` names flip once for the dark scheme, on the content element and
+ * on the settings dialog's mask, so no rule repeats a dark value. Nothing here
+ * adds, removes or reorders markup.
+ */
+
+:root {
+	--thematiq-app-layer: contacts;
+}
+
+:is(#content, #content-vue).app-contacts,
+.modal-mask {
+	--ct-panel: var(--c-white, var(--color-main-background));
+	--ct-hover: var(--c-cobalt-50, var(--color-background-hover));
+	--ct-open: var(--c-cobalt-100, var(--color-primary-element-light));
+	--ct-edge: var(--c-cobalt-100, var(--color-border));
+	--ct-field-edge: var(--c-cobalt-400, var(--color-border-maxcontrast));
+	--ct-ink: var(--c-cobalt-700, var(--color-main-text));
+	--ct-strong: var(--c-cobalt-900, var(--color-main-text));
+	--ct-muted: var(--c-cobalt-400, var(--color-text-maxcontrast));
+	--ct-accent: var(--c-cobalt-500, var(--color-primary-element));
+	--ct-on-accent: var(--c-white, var(--color-primary-element-text));
+	--ct-star: var(--c-coral-600, var(--color-warning-text));
+	--ct-hex: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+@media (prefers-color-scheme: dark) {
+	:is(#content, #content-vue).app-contacts:not(:is([data-theme-light] *, [data-theme-light-highcontrast] *)),
+	.modal-mask:not(:is([data-theme-light] *, [data-theme-light-highcontrast] *)) {
+		--ct-panel: var(--c-cobalt-800, var(--color-main-background));
+		--ct-hover: var(--c-cobalt-700, var(--color-background-hover));
+		--ct-open: var(--c-cobalt-700, var(--color-primary-element-light));
+		--ct-edge: var(--c-cobalt-600, var(--color-border));
+		--ct-field-edge: var(--c-cobalt-300, var(--color-border-maxcontrast));
+		--ct-ink: var(--c-cobalt-100, var(--color-main-text));
+		--ct-strong: var(--c-white, var(--color-main-text));
+		--ct-muted: var(--c-cobalt-200, var(--color-text-maxcontrast));
+		--ct-accent: var(--c-cobalt-300, var(--color-primary-element));
+		--ct-on-accent: var(--c-cobalt-900, var(--color-primary-element-text));
+		--ct-star: var(--c-orange-knvb, var(--color-warning-text));
+	}
+}
+
+:is(#content, #content-vue).app-contacts:is([data-theme-dark] *, [data-theme-dark-highcontrast] *),
+.modal-mask:is([data-theme-dark] *, [data-theme-dark-highcontrast] *) {
+	--ct-panel: var(--c-cobalt-800, var(--color-main-background));
+	--ct-hover: var(--c-cobalt-700, var(--color-background-hover));
+	--ct-open: var(--c-cobalt-700, var(--color-primary-element-light));
+	--ct-edge: var(--c-cobalt-600, var(--color-border));
+	--ct-field-edge: var(--c-cobalt-300, var(--color-border-maxcontrast));
+	--ct-ink: var(--c-cobalt-100, var(--color-main-text));
+	--ct-strong: var(--c-white, var(--color-main-text));
+	--ct-muted: var(--c-cobalt-200, var(--color-text-maxcontrast));
+	--ct-accent: var(--c-cobalt-300, var(--color-primary-element));
+	--ct-on-accent: var(--c-cobalt-900, var(--color-primary-element-text));
+	--ct-star: var(--c-orange-knvb, var(--color-warning-text));
+}
+
+/* Focus: one orange ring on every interactive element of the app and its dialog. */
+:is(#content, #content-vue).app-contacts :is(button, a, input, [tabindex], [role='checkbox']):focus-visible,
+.modal-mask #app-settings-dialog :is(button, a, input, [tabindex]):focus-visible {
+	outline: 2px solid var(--c-orange-knvb, var(--color-primary-element));
+	outline-offset: 2px;
+}
+
+/* Navigation: 264px, the wide New contact button as the ghost. */
+:is(#content, #content-vue).app-contacts #app-navigation-vue {
+	width: 264px;
+	background: var(--ct-panel);
+	border-right: 1px solid var(--ct-edge);
+}
+
+:is(#content, #content-vue).app-contacts .app-navigation__search header.header {
+	padding: 8px;
+}
+
+:is(#content, #content-vue).app-contacts .new-contact-button-wide {
+	height: 48px;
+	width: 100%;
+	justify-content: center;
+	font-weight: 600;
+	font-size: 15px;
+	color: var(--ct-accent);
+	border: 1px solid var(--ct-field-edge);
+	border-radius: 6px;
+	background: var(--ct-panel);
+}
+
+:is(#content, #content-vue).app-contacts .group-drop-area .app-navigation-entry__actions .action-item__menutoggle,
+:is(#content, #content-vue).app-contacts .app-navigation-caption__actions button {
+	width: 40px;
+	height: 40px;
+	min-width: 40px;
+	min-height: 40px;
+}
+
+/* The teams hint under the Teams caption. */
+:is(#content, #content-vue).app-contacts .app-navigation-caption + p,
+:is(#content, #content-vue).app-contacts .app-navigation-caption ~ li > p {
+	margin: 4px 12px 0;
+	font-size: 14px;
+	line-height: 1.45;
+	color: var(--ct-muted);
+}
+
+/* Contactinstellingen at the foot. */
+:is(#content, #content-vue).app-contacts ul.app-navigation-entry__settings {
+	margin-top: auto;
+	padding: 8px 8px 12px;
+	border-top: 1px solid var(--ct-edge);
+}
+
+/* The list: 300px, the search field with room for the navigation toggle. */
+:is(#content, #content-vue).app-contacts .app-content-wrapper {
+	background: var(--ct-panel);
+}
+
+:is(#content, #content-vue).app-contacts .splitpanes__pane-list .app-content-list.content-list {
+	width: 300px;
+	padding: 0 4px;
+	border-right: 1px solid var(--ct-edge);
+	background: var(--ct-panel);
+}
+
+:is(#content, #content-vue).app-contacts .contacts-list__header {
+	min-height: 56px;
+}
+
+:is(#content, #content-vue).app-contacts .search-contacts-field {
+	padding: 8px 8px 8px 48px;
+}
+
+:is(#content, #content-vue).app-contacts .search-contacts-field .input-field__input {
+	height: 40px;
+	border: 1px solid var(--ct-field-edge);
+	border-radius: 6px;
+	padding-left: 38px;
+	font-weight: 400;
+	font-size: 14px;
+}
+
+/* A contact row: hex avatar with the favourite star, name, subtitle, actions. */
+:is(#content, #content-vue).app-contacts .contacts-list__item-wrapper .list-item {
+	min-height: 56px;
+	padding: 4px;
+	border-bottom: 1px solid var(--ct-edge);
+	border-radius: 0;
+}
+
+:is(#content, #content-vue).app-contacts .contacts-list__item-wrapper .list-item:hover {
+	background: var(--ct-hover);
+}
+
+:is(#content, #content-vue).app-contacts .contacts-list__item-wrapper .list-item__wrapper--active .list-item,
+:is(#content, #content-vue).app-contacts .contacts-list__item-wrapper .list-item__wrapper--active .list-item:hover {
+	background: var(--ct-open);
+	box-shadow: inset 3px 0 0 var(--ct-accent);
+	border-radius: 0 6px 6px 0;
+}
+
+:is(#content, #content-vue).app-contacts .contacts-list__item-icon .avatardiv {
+	width: 40px !important;
+	height: 46px !important;
+	border-radius: 0;
+	clip-path: var(--ct-hex);
+}
+
+:is(#content, #content-vue).app-contacts .contacts-list__item-icon .avatardiv img {
+	border-radius: 0;
+	clip-path: var(--ct-hex);
+}
+
+:is(#content, #content-vue).app-contacts .favorite-star .favorite-icon {
+	color: var(--ct-star);
+	width: 16px;
+	height: 16px;
+	top: -4px;
+	right: -4px;
+}
+
+:is(#content, #content-vue).app-contacts .contacts-list__item-wrapper .list-item-content {
+	padding-left: 10px;
+}
+
+:is(#content, #content-vue).app-contacts .contacts-list__item-wrapper .list-item-content__name {
+	font-weight: 600;
+	font-size: 15px;
+	color: var(--ct-strong);
+}
+
+:is(#content, #content-vue).app-contacts .contacts-list__item-wrapper .list-item-content__subname,
+:is(#content, #content-vue).app-contacts .contacts-list__item-wrapper .envelope__subtitle {
+	font-size: 13px;
+	color: var(--ct-muted);
+}
+
+:is(#content, #content-vue).app-contacts .contacts-list__item-wrapper .list-item__wrapper--active .list-item-content__subname {
+	color: var(--ct-ink);
+}
+
+:is(#content, #content-vue).app-contacts .contacts-list__item-wrapper .list-item-content__actions .action-item__menutoggle {
+	width: 40px;
+	height: 40px;
+	min-width: 40px;
+	min-height: 40px;
+}
+
+/* The details header: hex avatar, name, title and organisation, the quick actions. */
+:is(#content, #content-vue).app-contacts .app-content-details {
+	padding: 0 8px 8px;
+	background: var(--ct-panel);
+}
+
+:is(#content, #content-vue).app-contacts header.contact-header {
+	padding: 40px 0 20px;
+	gap: 15px;
+	background: transparent;
+}
+
+:is(#content, #content-vue).app-contacts .contact-header__avatar {
+	width: 200px;
+	justify-content: flex-end;
+}
+
+:is(#content, #content-vue).app-contacts .contact-header-avatar__photo {
+	width: 75px !important;
+	height: 86px !important;
+	font-size: 26px;
+	border-radius: 0;
+	clip-path: var(--ct-hex);
+}
+
+:is(#content, #content-vue).app-contacts .contact-header-avatar__photo img {
+	border-radius: 0;
+	clip-path: var(--ct-hex);
+}
+
+:is(#content, #content-vue).app-contacts .contact-header-avatar__menu .action-item__menutoggle {
+	width: 40px;
+	height: 40px;
+	min-width: 40px;
+	min-height: 40px;
+	background: var(--ct-accent);
+	color: var(--ct-on-accent);
+	border-radius: 6px;
+}
+
+:is(#content, #content-vue).app-contacts .contact-header__infos {
+	width: 300px;
+	gap: 14px;
+}
+
+:is(#content, #content-vue).app-contacts .contact-header__infos-title {
+	font-weight: 700;
+	font-size: 22px;
+	line-height: 1.25;
+	letter-spacing: -0.02em;
+	color: var(--ct-strong);
+}
+
+:is(#content, #content-vue).app-contacts #contact-fullname.input-field__input {
+	height: 44px;
+	font-weight: 700;
+	font-size: 18px;
+	border: 1px solid var(--ct-field-edge);
+	border-radius: 6px;
+}
+
+:is(#content, #content-vue).app-contacts .contact-header__infos-subtitle {
+	font-size: 15px;
+	color: var(--ct-muted);
+}
+
+:is(#content, #content-vue).app-contacts :is(#contact-title, #contact-org) {
+	height: 40px;
+	font-size: 14px;
+	border: 1px solid var(--ct-field-edge);
+	border-radius: 6px;
+}
+
+:is(#content, #content-vue).app-contacts .quick-actions :is(.button-vue, .action-item__menutoggle) {
+	width: 44px;
+	height: 44px;
+	min-width: 44px;
+	min-height: 44px;
+	border: 1px solid var(--ct-field-edge);
+	border-radius: 6px;
+	background: transparent;
+	color: var(--ct-accent);
+}
+
+:is(#content, #content-vue).app-contacts .quick-actions .icon-talk {
+	width: 40px;
+}
+
+/* Bewerken, Opslaan and the menu. */
+:is(#content, #content-vue).app-contacts .contact-header__actions {
+	gap: 5px;
+	padding-top: 33px;
+}
+
+:is(#content, #content-vue).app-contacts .contact-header__actions .button-vue--secondary {
+	height: 44px;
+	font-weight: 600;
+	font-size: 15px;
+	color: var(--ct-accent);
+	background: transparent;
+	border: 1px solid var(--ct-field-edge);
+	border-radius: 6px;
+}
+
+:is(#content, #content-vue).app-contacts .header-menu .action-item__menutoggle {
+	width: 44px;
+	height: 44px;
+	min-width: 44px;
+	color: var(--ct-accent);
+}
+
+:is(#content, #content-vue).app-contacts .header-icon {
+	color: var(--ct-muted);
+}
+
+/* A property block: a title row and value rows, label column 200px, value 300px. */
+:is(#content, #content-vue).app-contacts .contact-details-wrapper {
+	gap: 16px;
+	padding-bottom: 20px;
+}
+
+:is(#content, #content-vue).app-contacts section.contact-details {
+	gap: 10px;
+}
+
+:is(#content, #content-vue).app-contacts .property--title {
+	margin: 12px 0 6px;
+	gap: 15px;
+}
+
+:is(#content, #content-vue).app-contacts .property--title .property__label {
+	width: 200px;
+	justify-content: flex-end;
+	color: var(--ct-muted);
+}
+
+:is(#content, #content-vue).app-contacts .property--title .property__value {
+	width: 300px;
+	font-weight: 700;
+	font-size: 17px;
+	line-height: 1.3;
+	color: var(--ct-strong);
+}
+
+:is(#content, #content-vue).app-contacts .property__actions .action-item__menutoggle,
+:is(#content, #content-vue).app-contacts .property__value .button-vue--tertiary-no-background,
+:is(#content, #content-vue).app-contacts .last-edit .property__row .property__value .action-item__menutoggle {
+	width: 44px;
+	height: 44px;
+	min-width: 44px;
+	min-height: 44px;
+	color: var(--ct-accent);
+}
+
+:is(#content, #content-vue).app-contacts .last-edit .property__row .property__value .action-item__menutoggle {
+	border: 1px solid var(--ct-field-edge);
+	border-radius: 6px;
+}
+
+:is(#content, #content-vue).app-contacts .property__row {
+	gap: 15px;
+	margin-top: 4px;
+	min-height: 44px;
+}
+
+:is(#content, #content-vue).app-contacts .property__row .property__label {
+	width: 200px;
+	justify-content: flex-end;
+	text-align: right;
+	font-size: 14px;
+	color: var(--ct-muted);
+}
+
+:is(#content, #content-vue).app-contacts .property__row .property__value {
+	width: 300px;
+}
+
+:is(#content, #content-vue).app-contacts .property__value p {
+	font-size: 15px;
+	color: var(--ct-strong);
+}
+
+/* Links in a value are 24px line boxes (target size, WCAG 2.5.8). */
+:is(#content, #content-vue).app-contacts .property__value p a {
+	display: inline-block;
+	min-height: 24px;
+	line-height: 24px;
+	font-weight: 600;
+	color: var(--ct-accent);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+:is(#content, #content-vue).app-contacts .property__row .input-field__input {
+	height: 40px;
+	font-weight: 400;
+	font-size: 15px;
+	border: 1px solid var(--ct-field-edge);
+	border-radius: 6px;
+	box-shadow: none;
+}
+
+:is(#content, #content-vue).app-contacts .property__label .vs__dropdown-toggle {
+	height: 40px;
+	width: 200px;
+	font-weight: 500;
+	font-size: 14px;
+	border: 1px solid var(--ct-field-edge);
+	border-radius: 6px;
+}
+
+:is(#content, #content-vue).app-contacts .property--groups .group__list {
+	font-size: 15px;
+	color: var(--ct-strong);
+}
+
+/* Related resources and the last-modified line. */
+:is(#content, #content-vue).app-contacts .related-resources {
+	margin: 24px 0 0 80px;
+}
+
+:is(#content, #content-vue).app-contacts .related-resources .empty-content__icon {
+	width: 64px;
+	height: 74px;
+	clip-path: var(--ct-hex);
+	background: var(--ct-open);
+	border: 0;
+	border-radius: 0;
+}
+
+:is(#content, #content-vue).app-contacts .related-resources .empty-content__icon svg {
+	fill: var(--ct-muted);
+}
+
+:is(#content, #content-vue).app-contacts .related-resources .empty-content__name {
+	font-weight: 700;
+	font-size: 17px;
+	line-height: 1.3;
+	color: var(--ct-strong);
+}
+
+:is(#content, #content-vue).app-contacts .property--rev .property__value {
+	font-size: 14px;
+	color: var(--ct-muted);
+	padding: 12px 0;
+}
+
+/* The settings dialog: one ground, a 200px navigation column. */
+.modal-mask #app-settings-dialog .modal-container,
+.modal-mask#app-settings-dialog .modal-container {
+	width: 900px;
+	height: 768px;
+	max-width: 100%;
+	max-height: 100%;
+	border-radius: 10px;
+	border: 1px solid var(--ct-edge);
+	background: var(--ct-panel);
+}
+
+.modal-mask :is(#app-settings-dialog, .app-settings) .app-settings__navigation {
+	padding: 12px 4px;
+	border-right: 1px solid var(--ct-edge);
+	background: var(--ct-panel);
+}
+
+.modal-mask :is(#app-settings-dialog, .app-settings) .app-settings__title {
+	font-weight: 700;
+	font-size: 20px;
+	line-height: 1.2;
+	padding: 8px 12px 12px;
+	color: var(--ct-strong);
+}
+
+.modal-mask :is(#app-settings-dialog, .app-settings) .navigation-list__link {
+	min-height: 44px;
+	padding: 0 12px;
+	border-radius: 6px;
+	font-weight: 500;
+	font-size: 15px;
+	color: var(--ct-ink);
+}
+
+.modal-mask :is(#app-settings-dialog, .app-settings) .navigation-list__link--active {
+	background: var(--ct-open);
+	color: var(--ct-strong);
+	font-weight: 700;
+	border-radius: 0 6px 6px 0;
+	box-shadow: inset 3px 0 0 var(--ct-accent);
+}
+
+.modal-mask :is(#app-settings-dialog, .app-settings) .app-settings__content {
+	padding: 16px 64px 24px 24px;
+	gap: 24px;
+	background: var(--ct-panel);
+}
+
+.modal-mask :is(#app-settings-dialog, .app-settings) .app-settings-section__name {
+	font-weight: 700;
+	font-size: 17px;
+	line-height: 1.25;
+	padding: 0;
+	color: var(--ct-strong);
+}
+
+.modal-mask :is(#app-settings-dialog, .app-settings) .sort-contacts__label {
+	font-weight: 600;
+	font-size: 14px;
+}
+
+.modal-mask :is(#app-settings-dialog, .app-settings) #sort-by .vs__dropdown-toggle {
+	height: 40px;
+	border: 1px solid var(--ct-field-edge);
+	border-radius: 6px;
+}
+
+.modal-mask :is(#app-settings-dialog, .app-settings) .import-contact__button {
+	height: 48px;
+	width: 100%;
+	max-width: 560px;
+	justify-content: center;
+	color: var(--ct-accent);
+	background: transparent;
+	border: 1px solid var(--ct-field-edge);
+	border-radius: 6px;
+}
+
+.modal-mask :is(#app-settings-dialog, .app-settings) .settings-addressbook-list {
+	display: grid;
+	grid-template-columns: 44px minmax(0, 1fr) 44px 44px;
+	column-gap: 8px;
+	align-items: center;
+	padding: 8px 0;
+	border-bottom: 1px solid var(--ct-edge);
+}
+
+.modal-mask :is(#app-settings-dialog, .app-settings) .settings-line__icon {
+	color: var(--ct-muted);
+}
+
+.modal-mask :is(#app-settings-dialog, .app-settings) .addressbook__name {
+	font-weight: 600;
+	font-size: 15px;
+	color: var(--ct-strong);
+}
+
+.modal-mask :is(#app-settings-dialog, .app-settings) .addressbook__description {
+	font-size: 14px;
+	color: var(--ct-ink);
+}
+
+.modal-mask :is(#app-settings-dialog, .app-settings) .addressbook__count {
+	font-family: var(--font-mono, 'IBM Plex Mono', monospace);
+	font-size: 11px;
+	letter-spacing: 0.04em;
+	color: var(--ct-muted);
+}
+
+.modal-mask :is(#app-settings-dialog, .app-settings) :is(.addressbook__share, .addressbook__menu) .action-item__menutoggle {
+	width: 44px;
+	height: 44px;
+	min-width: 44px;
+	color: var(--ct-accent);
+}
+
+/* The version line: the library hashes its class. */
+.modal-mask :is(#app-settings-dialog, .app-settings) .app-settings__content > div > div:last-child {
+	font-size: 14px;
+	color: var(--ct-muted);
+}
+
+.modal-mask :is(#app-settings-dialog, .app-settings) .modal-container__close {
+	top: 12px;
+	right: 12px;
+}
+
+/* Phone: the list and the contact as screens. */
+@media (max-width: 1024px) {
+	:is(#content, #content-vue).app-contacts .app-navigation-toggle {
+		width: 44px;
+		height: 44px;
+		position: absolute;
+		left: 4px;
+		top: 6px;
+	}
+
+	:is(#content, #content-vue).app-contacts .app-content-list {
+		width: 100%;
+		border-right: 0;
+	}
+
+	:is(#content, #content-vue).app-contacts .app-details-toggle {
+		width: 44px;
+		height: 44px;
+		left: 4px;
+		top: 4px;
+	}
+
+	:is(#content, #content-vue).app-contacts header.contact-header {
+		padding: 12px 0;
+		flex-wrap: wrap;
+	}
+
+	:is(#content, #content-vue).app-contacts .contact-header__avatar {
+		width: 96px;
+		justify-content: center;
+		padding-top: 0;
+	}
+
+	:is(#content, #content-vue).app-contacts .contact-header__infos {
+		width: auto;
+		flex: 1;
+	}
+
+	:is(#content, #content-vue).app-contacts .contact-header__actions {
+		width: 100%;
+		justify-content: flex-end;
+		padding-top: 0;
+	}
+
+	:is(#content, #content-vue).app-contacts :is(.property--title, .property__row) .property__label {
+		width: 96px;
+		justify-content: center;
+		text-align: center;
+		font-size: 12px;
+	}
+
+	:is(#content, #content-vue).app-contacts :is(.property--title, .property__row) .property__value {
+		width: auto;
+		flex: 1;
+	}
+}
