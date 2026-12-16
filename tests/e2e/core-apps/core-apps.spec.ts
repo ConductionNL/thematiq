@@ -32,6 +32,7 @@ import {
 	axeFindings,
 	controlFindings,
 	hexMaskFindings,
+	talkFindings,
 	type Finding,
 } from './checks'
 
@@ -135,6 +136,7 @@ for (const set of SETS) {
 					...(await axeFindings(page)),
 					...(await controlFindings(page)),
 					...(await hexMaskFindings(page)),
+					...(await talkFindings(page)),
 				]
 				fs.writeFileSync(
 					path.join(OUT, set, `${p.id}.findings.json`),

@@ -35,9 +35,9 @@ const decls = (selector) => {
 }
 
 describe('conduction-new guest pages', () => {
-	it('keeps the form column offset against the nldesign wrapper reset', () => {
+	it('keeps the form column beside the panel against the nldesign wrapper reset', () => {
 		const wrapper = decls(':root body#body-login .wrapper')
-		expect(wrapper['padding-inline-start']).toContain('!important')
+		expect(wrapper['margin-inline']).toContain('!important')
 		expect(wrapper['max-width']).toBe('none !important')
 	})
 
