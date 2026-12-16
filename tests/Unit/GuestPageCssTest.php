@@ -87,4 +87,19 @@ class GuestPageCssTest extends TestCase {
 		$this->assertStringContainsString(needle: 'color: var(--color-background-plain-text, var(--color-main-text)) !important', haystack: $css);
 		$this->assertMatchesRegularExpression(pattern: '/a\.entity-name \{\s*text-decoration: underline !important;/', string: $css);
 	}
+
+	/**
+	 * In the dark, kvk's outlined sign-in label is lifted off the action magenta
+	 * (#b8589c, 4.3:1 on #141414) towards the main text colour, for both the
+	 * label token NL Design paints with and the button's own colour.
+	 *
+	 * @return void
+	 */
+	public function testKvkDarkSignInLabelIsLiftedOffTheActionColour(): void {
+		$css   = $this->css(file: 'token-overrides/kvk.css');
+		$mix   = 'color-mix\\(\\s*in srgb,\\s*var\\(--kvk-basis-color-action-1-color-default\\) 80%,\\s*var\\(--color-main-text\\)\\s*\\)';
+		$block = '/@media \\(prefers-color-scheme: dark\\) \\{\\s*body#body-login[^{]*\\[data-login-form-submit\\]\\) \\{\\s*'
+			.'--nldesign-component-button-primary-action-color: '.$mix.' !important;\\s*color: '.$mix.' !important;/s';
+		$this->assertMatchesRegularExpression(pattern: $block, string: $css);
+	}
 }
