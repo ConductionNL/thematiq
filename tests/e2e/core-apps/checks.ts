@@ -399,3 +399,72 @@ export async function talkFindings(page: Page): Promise<Finding[]> {
 		return out
 	})
 }
+
+/**
+ * A guest page that is not the sign-in form (an error page, an expired share
+ * link) is a centred card on the set's ground: the sign-in hero (a panel
+ * drawn on the body's pseudo-elements and its brand copy) is not drawn, the
+ * card lies inside the window, and the sign-in page keeps its own.
+ */
+export async function guestPageFindings(
+	page: Page,
+	isSignIn: boolean,
+): Promise<Finding[]> {
+	return page.evaluate((signIn) => {
+		const out: { check: string; target: string; detail: string }[] = []
+		// the sign-in hero is a fixed pseudo-element that paints a ground or copy;
+		// a set's watermark is a fixed pseudo-element too, but transparent and empty
+		const copyOf = (s: CSSStyleDeclaration) =>
+			s.content.replace(/^["']|["']$/g, '').trim()
+		const paints = (s: CSSStyleDeclaration) =>
+			s.backgroundColor !== 'rgba(0, 0, 0, 0)'
+			&& s.backgroundColor !== 'transparent'
+		const hero = ['::before', '::after'].filter((pseudo) => {
+			const s = getComputedStyle(document.body, pseudo)
+			return (
+				s.content !== 'none'
+				&& s.display !== 'none'
+				&& s.position === 'fixed'
+				&& Number.parseFloat(s.width) > 200
+				&& (paints(s) || copyOf(s) !== '')
+			)
+		})
+		if (!signIn && hero.length > 0) {
+			out.push({
+				check: 'guest:hero-on-error-page',
+				target: `body${hero.join(', body')}`,
+				detail: 'the sign-in hero is drawn behind a page that is not the sign-in form',
+			})
+		}
+		if (signIn) {
+			// a drawn panel must be solid: the watermark's 7% opacity once faded it
+			const s = getComputedStyle(document.body, '::before')
+			if (
+				s.content !== 'none'
+				&& paints(s)
+				&& Number.parseFloat(s.opacity) < 1
+				&& Number.parseFloat(s.width) > 200
+			) {
+				out.push({
+					check: 'guest:faded-hero',
+					target: 'body::before',
+					detail: `opacity ${s.opacity} on the sign-in panel`,
+				})
+			}
+		}
+		const card = document.querySelector(
+			'.guest-box:not(footer), .body-login-container',
+		)
+		if (card) {
+			const r = card.getBoundingClientRect()
+			if (r.left < 0 || r.right > innerWidth + 1 || r.top < 0) {
+				out.push({
+					check: 'guest:card-off-screen',
+					target: card.className.toString(),
+					detail: `card at ${Math.round(r.left)},${Math.round(r.top)} width ${Math.round(r.width)} in a ${innerWidth}px window`,
+				})
+			}
+		}
+		return out
+	}, isSignIn)
+}

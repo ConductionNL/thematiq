@@ -290,11 +290,15 @@ body#body-login footer.guest-box {
 
 body#body-login footer.guest-box p.info,
 body#body-login footer.guest-box p.info a.entity-name {
-	color: var(--color-text-maxcontrast) !important;
+	color: var(--color-background-plain-text, var(--color-main-text)) !important;
 	font-size: 13px !important;
 	font-weight: 400 !important;
 	line-height: normal !important;
 	text-decoration: none !important;
+}
+
+body#body-login footer.guest-box p.info a.entity-name {
+	text-decoration: underline !important;
 }
 
 /*
