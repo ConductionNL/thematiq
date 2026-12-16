@@ -332,7 +332,12 @@ export async function buttonSizeFindings(page: Page): Promise<Finding[]> {
 			return el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + cls
 		}
 		for (const el of Array.from(document.querySelectorAll('.button-vue'))) {
-			if (el.closest('.cn-look-board, #body-login, .modal-wrapper, .input-field')) continue
+			if (
+				el.closest(
+					'.cn-look-board, #body-login, .modal-wrapper, .input-field',
+				)
+			)
+				continue
 			if (!el.closest(BAR)) continue
 			const r = el.getBoundingClientRect()
 			if (r.width === 0 || r.height === 0) continue
