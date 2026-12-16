@@ -119,8 +119,10 @@ export async function controlFindings(page: Page): Promise<Finding[]> {
 			const OVERLAY = '.modal-mask, .modal-wrapper, [role="dialog"], .v-popper__popper, .v-popper__wrapper, .toastify, .app-menu__popover'
 			const coveredBy = (): Element | null => {
 				const b = el.getBoundingClientRect()
-				const x = Math.min(Math.max(b.left + b.width / 2, 0), innerWidth - 1)
-				const y = Math.min(Math.max(b.top + b.height / 2, 0), innerHeight - 1)
+				const x = b.left + b.width / 2
+				const y = b.top + b.height / 2
+				// a centre off screen is out of view, which the clipped check reports; there is nothing to cover it
+				if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return null
 				const top = document.elementFromPoint(x, y)
 				if (!top || top.closest(OVERLAY) || top === el || el.contains(top) || top.contains(el)) return null
 				return top
@@ -133,13 +135,14 @@ export async function controlFindings(page: Page): Promise<Finding[]> {
 				return false
 			}
 			let top = coveredBy()
-			// A row scrolled under a sticky table head or toolbar is out of view, not covered:
+			// A row or cell scrolled under a sticky table head, column or toolbar is out of view, not covered:
 			// bring it into view in its own scroller and look again, then put the scroll back.
 			if (top && sticky(top)) {
 				const scrollers: [Element, number, number][] = []
 				for (let p = el.parentElement; p; p = p.parentElement) scrollers.push([p, p.scrollTop, p.scrollLeft])
 				const [wx, wy] = [scrollX, scrollY]
-				el.scrollIntoView({ block: 'center', inline: 'nearest' })
+				// centre, not nearest: nearest parks a cell's right edge under a sticky last column
+				el.scrollIntoView({ block: 'center', inline: 'center' })
 				top = coveredBy()
 				for (const [p, st, sl] of scrollers) { p.scrollTop = st; p.scrollLeft = sl }
 				scrollTo(wx, wy)
