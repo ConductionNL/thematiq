@@ -141,6 +141,7 @@
 		--nldesign-hero-body-color: #acb7c2;
 		--nldesign-hero-title-color: #acb7c2;
 		--nldesign-login-card-shadow-color: #a3aeb924;
+		--nldesign-logo-url: url('../../img/logos/zeeland-dark.svg');
 		--nldesign-website-attention-background-color: #302a1b;
 		--nldesign-website-attention-border-color: #a1957c;
 		--nldesign-website-attention-color: #acb7c2;
@@ -311,6 +312,7 @@ body[data-themes*=dark],
 	--nldesign-hero-body-color: #acb7c2;
 	--nldesign-hero-title-color: #acb7c2;
 	--nldesign-login-card-shadow-color: #a3aeb924;
+	--nldesign-logo-url: url('../../img/logos/zeeland-dark.svg');
 	--nldesign-website-attention-background-color: #302a1b;
 	--nldesign-website-attention-border-color: #a1957c;
 	--nldesign-website-attention-color: #acb7c2;

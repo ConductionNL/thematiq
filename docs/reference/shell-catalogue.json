@@ -1,6 +1,6 @@
 {
     "version": 1,
-    "generated_from": "sets:9695a8e5ab5e2c4f",
+    "generated_from": "sets:e7eef2d7d14f9d5b",
     "sets": [
         {
             "id": "amsterdam",
@@ -12647,11 +12647,11 @@
                 "menu": "#ffffff"
             },
             "logo": {
-                "file": null,
-                "inverse_file": null,
-                "licence": null,
+                "file": "img/logos/zeeland.svg",
+                "inverse_file": "img/logos/zeeland-dark.svg",
+                "licence": "EUPL-1.2 by the repository default in REUSE.toml; the holder of the artwork is not stated",
                 "redistributable": null,
-                "basis": null
+                "basis": "Nothing in the repository says whose artwork this is or that it may be passed on."
             },
             "vocabulary": {
                 "border-radius-pill": "100px",

@@ -2690,7 +2690,10 @@
 		"design_system": "nldesign",
 		"theming": {
 			"primary_color": "#4F5F7A",
-			"background_color": "#F3F4F6"
+			"background_color": "#F3F4F6",
+			"logo": "img/logos/zeeland.svg",
+			"logo_dark": "img/logos/zeeland-dark.svg",
+			"favicon": "img/logos/zeeland-emblem.svg"
 		},
 		"layout": {
 			"workplace_layout": "light",
@@ -2698,16 +2701,17 @@
 			"navigation_width": 264,
 			"navigation_active_style": "soft",
 			"header_style": "workplace",
-			"workplace_bar_logo": "wordmark"
+			"workplace_bar_logo": "wordmark",
+			"brand_stripe_edge": "bottom"
 		},
 		"login": {
 			"title": {
-				"nl": "Inloggen bij de werkplek",
+				"nl": "Inloggen op de werkplek",
 				"en": "Sign in to the workplace"
 			},
 			"subtitle": {
-				"nl": "Voor medewerkers van Provincie Zeeland.",
-				"en": "For employees of the Province of Zeeland."
+				"nl": "Voor medewerkers van de provincie. Log in met je werkaccount, dan sta je direct in je dossiers en Statenstukken.",
+				"en": "For employees of the province. Sign in with your work account and go straight to your files and States documents."
 			},
 			"sso_label": {
 				"nl": "Inloggen met je werkaccount",
@@ -2732,6 +2736,10 @@
 			"footer": {
 				"nl": "Provincie Zeeland · werkplek op Nextcloud",
 				"en": "Province of Zeeland · workspace on Nextcloud"
+			},
+			"sso_hint": {
+				"nl": "Eenmalig inloggen via het inlogsysteem van de provincie, met je pas of je telefoon.",
+				"en": "Single sign-on through the province's sign-in system, with your card or your phone."
 			}
 		},
 		"app_menu": {
@@ -2920,7 +2928,7 @@
 				"en": "Manage apps"
 			}
 		},
-		"note": "Conduction's reading of the Provincie Zeeland brand guide (Beknopte huisstijlwijzer, May 2025), used with the province's permission. No NL Design System theme exists for Zeeland. Colours are the guide's zee donker, zee licht, meekrap licht and donker and land licht and donker; meekrap on zee donker is 1.51:1 and is never paired for text, and the site's link blue #0094F0 fails AA, so links are zee licht. The muted text #5F6B78 and the control border #767F8C are zee donker lightened to reach AA. The logo is not shipped yet: an administrator uploads it.",
+		"note": "Conduction's reading of the Provincie Zeeland brand guide (Beknopte huisstijlwijzer, May 2025), used with the province's permission. No NL Design System theme exists for Zeeland. Colours are the guide's zee donker, zee licht, meekrap licht and donker and land licht and donker; meekrap on zee donker is 1.51:1 and is never paired for text, and the site's link blue #0094F0 fails AA, so links are zee licht. The muted text #5F6B78 and the control border #767F8C are zee donker lightened to reach AA. The logo is the province's own SVG (from zeeland.nl via design-system screens-src/zeeland/logos), shipped with the province's permission: colour on light, all white on the dark header, the lion alone as favicon.",
 		"font": {
 			"family": "DIN Next LT Pro",
 			"selfHosted": false,
