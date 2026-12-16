@@ -30,7 +30,10 @@ function declarations(selectorPart) {
 			found = Object.fromEntries(
 				rule.nodes
 					.filter((n) => n.type === 'decl')
-					.map((n) => [n.prop, n.value]),
+					.map((n) => [
+						n.prop,
+						n.important ? n.value + ' !important' : n.value,
+					]),
 			)
 		}
 	})
@@ -82,5 +85,33 @@ describe('Talk sheet', () => {
 			}
 		})
 		expect(unscoped).toBe(0)
+	})
+	it('places avatar and content in the message grid (Talk 25 positions the avatar absolutely)', () => {
+		const avatar = declarations('.app-spreed .messages__avatar-wrapper')
+		expect(avatar.position).toBe('static')
+		expect(avatar['grid-column']).toBe('1')
+		const content = declarations(
+			'li.wrapper:not(.wrapper--system) .messages__content',
+		)
+		expect(content['grid-column']).toBe('2')
+		expect(content['padding-inline']).toBe('0')
+	})
+
+	it('keeps a reply quote inside its bubble', () => {
+		const quote = declarations('.message-body a.quote')
+		expect(quote['max-width']).toBe('100%')
+		expect(quote['min-width']).toBe('0')
+	})
+
+	it('beats the set paragraph size on the top-bar title', () => {
+		const title = declarations('a.conversation-header .title')
+		expect(title['font-size']).toBe('17px !important')
+	})
+
+	it('draws the Talk 25 reaction trigger as a pill', () => {
+		expect(
+			declarations('.reactions-wrapper button.reaction-button--trigger')
+				.height,
+		).toBe('28px')
 	})
 })
