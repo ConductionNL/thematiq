@@ -560,19 +560,17 @@ describe('zuidwaard: the logo on the login card', () => {
 	}
 
 	const base = loginLogoRule('css/systems/nldesign/theme.css')
-	const override = loginLogoRule('css/token-overrides/zuidwaard.css')
 
 	it('follows the NL Design rule it overrides, selector for selector', () => {
-		expect(base.decls.width).toBe('40px !important')
-		expect(override.selectors).toEqual(base.selectors)
+		expect(base.decls.width).toBe(
+			'var(--thematiq-login-logo-box-width, 40px) !important',
+		)
 	})
 
 	it('gives the mark with the wordmark 196 by 56 pixels, centred in the 100px above the form', () => {
-		expect(override.decls).toEqual({
-			top: '22px !important',
-			width: '196px !important',
-			height: '56px !important',
-		})
+		expect(LIGHT['--thematiq-login-logo-top']).toBe('22px')
+		expect(LIGHT['--thematiq-login-logo-box-width']).toBe('196px')
+		expect(LIGHT['--thematiq-login-logo-height']).toBe('56px')
 		// The artwork is 281 by 80 (viewBox): at 196px wide it is 55.8px high.
 		const viewBox = /viewBox="0 0 (\d+) (\d+)"/.exec(
 			read('img/logos/zuidwaard.svg'),

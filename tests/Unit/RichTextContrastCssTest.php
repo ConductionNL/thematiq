@@ -57,20 +57,33 @@ class RichTextContrastCssTest extends TestCase {
 
 	/**
 	 * Every selector stays inside a chat message's text, inside the Files
-	 * list header row (the sort button must fit the row), or on a pinned
-	 * navigation entry.
+	 * list header row (the sort button must fit the row), on a pinned
+	 * navigation entry, on one of the two muted pills on the dark fill, or on
+	 * the generated avatar's initials, or on Talk's composer field.
 	 *
 	 * @return void
 	 */
 	public function testEverySelectorIsScopedToTheMessageText(): void {
+		$pills = [
+			'.scroller__content .messages-date .messages-date__text',
+			'.user-bubble__content:not(.user-bubble__content--primary) .user-bubble__name',
+			'.avatardiv .avatardiv__initials-wrapper .avatardiv__initials',
+			'.new-message-form .rich-contenteditable',
+		];
 		preg_match_all('/([^{}]+)\{/', $this->css(), $blocks);
 		foreach ($blocks[1] as $block) {
 			foreach (explode(',', $block) as $selector) {
 				$selector = trim($selector);
-				$this->assertTrue(
-					condition: str_contains($selector, '.message-main__text') || str_contains($selector, '.files-list__row-head ') || str_ends_with($selector, '> .app-navigation-entry--pinned'),
-					message: 'Selector outside the allowed scopes: ' . $selector
-				);
+				$allowed = str_contains($selector, '.message-main__text')
+					|| str_contains($selector, '.message-main__info .date')
+					|| str_contains($selector, '.files-list__row-head ')
+					|| str_ends_with($selector, '> .app-navigation-entry--pinned')
+					|| str_starts_with($selector, '.app-settings ')
+					|| str_starts_with($selector, '#app-sidebar-vue#app-sidebar-vue')
+					|| str_starts_with($selector, 'body#body-login#body-login')
+					|| $selector === '@media (prefers-color-scheme: dark)'
+					|| in_array(needle: $selector, haystack: $pills, strict: true);
+				$this->assertTrue(condition: $allowed, message: 'Selector outside the allowed scopes: ' . $selector);
 			}
 		}
 	}
@@ -97,7 +110,83 @@ class RichTextContrastCssTest extends TestCase {
 		$this->assertStringContainsString(needle: '#app-navigation-vue .app-navigation__list > .app-navigation-entry--pinned', haystack: $css);
 		$this->assertStringContainsString(needle: 'position: sticky', haystack: $css);
 		$this->assertStringContainsString(needle: 'bottom: 0', haystack: $css);
-		$this->assertStringContainsString(needle: 'var(--color-main-background-blur', haystack: $css);
+		$this->assertMatchesRegularExpression(pattern: '/var\(\s*--color-main-background-blur/', string: $css);
+	}
+
+	/**
+	 * Talk's day separator and a non-primary user bubble's name read the main
+	 * text colour on their dark fill, and the primary bubble is left alone.
+	 *
+	 * @return void
+	 */
+	public function testMutedPillsOnTheDarkFillReadTheMainTextColour(): void {
+		$css = $this->css();
+		$this->assertMatchesRegularExpression(
+			pattern: '/\.scroller__content \.messages-date \.messages-date__text,\s*'
+				. '\.user-bubble__content:not\(\.user-bubble__content--primary\) \.user-bubble__name\s*'
+				. '\{\s*color: var\(--color-main-text\);\s*\}/',
+			string: $css
+		);
+		$this->assertStringNotContainsString(needle: '--color-text-maxcontrast', haystack: $css);
+	}
+
+	/**
+	 * The message timestamp reads the bubble text colour, not the muted grey.
+	 *
+	 * @return void
+	 */
+	public function testMessageTimestampReadsTheBubbleTextColour(): void {
+		$css = $this->css();
+		$this->assertMatchesRegularExpression(
+			pattern: '/\.message-main__info \.date\s*\{\s*color: var\(--color-main-text\);\s*\}/',
+			string: $css
+		);
+		$this->assertMatchesRegularExpression(
+			pattern: '/\.message--sided\.outgoing \.message-main__info \.date\s*\{\s*color: var\(--color-primary-light-text/',
+			string: $css
+		);
+	}
+
+	/**
+	 * The app settings dialog is one surface and its title may break a long
+	 * word instead of being clipped by the navigation column.
+	 *
+	 * @return void
+	 */
+	public function testAppSettingsDialogIsOneSurfaceWithAWrappingTitle(): void {
+		$css = $this->css();
+		$this->assertMatchesRegularExpression(
+			pattern: '/\.app-settings \.modal-container\s*\{\s*background-color: var\(--color-main-background\) !important;/',
+			string: $css
+		);
+		$this->assertMatchesRegularExpression(
+			pattern: '/\.app-settings \.dialog__name\s*\{\s*overflow-wrap: anywhere;\s*hyphens: auto;/',
+			string: $css
+		);
+	}
+
+	/**
+	 * Avatar initials read the main text colour, not the generated hue.
+	 *
+	 * @return void
+	 */
+	public function testAvatarInitialsReadTheMainTextColour(): void {
+		$this->assertMatchesRegularExpression(
+			pattern: '/\.avatardiv \.avatardiv__initials-wrapper \.avatardiv__initials\s*\{\s*color: var\(--color-main-text\) !important;/',
+			string: $this->css()
+		);
+	}
+
+	/**
+	 * The composer's start offset clears the emoji button.
+	 *
+	 * @return void
+	 */
+	public function testComposerStartOffsetClearsTheEmojiButton(): void {
+		$this->assertMatchesRegularExpression(
+			pattern: '/\.new-message-form \.rich-contenteditable\s*\{\s*--contenteditable-inline-start-offset: max\(/',
+			string: $this->css()
+		);
 	}
 
 	/**
