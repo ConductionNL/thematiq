@@ -58,7 +58,8 @@ class RichTextContrastCssTest extends TestCase {
 	/**
 	 * Every selector stays inside a chat message's text, inside the Files
 	 * list header row (the sort button must fit the row), on a pinned
-	 * navigation entry, or on one of the two muted pills on the dark fill.
+	 * navigation entry, on one of the two muted pills on the dark fill, or on
+	 * the generated avatar's initials, or on Talk's composer field.
 	 *
 	 * @return void
 	 */
@@ -66,6 +67,8 @@ class RichTextContrastCssTest extends TestCase {
 		$pills = [
 			'.scroller__content .messages-date .messages-date__text',
 			'.user-bubble__content:not(.user-bubble__content--primary) .user-bubble__name',
+			'.avatardiv .avatardiv__initials-wrapper .avatardiv__initials',
+			'.new-message-form .rich-contenteditable',
 		];
 		preg_match_all('/([^{}]+)\{/', $this->css(), $blocks);
 		foreach ($blocks[1] as $block) {

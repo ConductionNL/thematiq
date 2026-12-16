@@ -38,7 +38,9 @@ for (const set of SETS) {
 	test.describe(`guest pages, set ${set}`, () => {
 		test.beforeAll(() => {
 			if (OCC && !READ_ONLY)
-				execSync(`${OCC} thematiq:theme:set ${set} --sync-core`, { stdio: 'inherit' })
+				execSync(`${OCC} thematiq:theme:set ${set} --sync-core`, {
+					stdio: 'inherit',
+				})
 		})
 
 		for (const scheme of ['light', 'dark'] as const) {
