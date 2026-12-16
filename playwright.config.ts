@@ -16,6 +16,8 @@ import { retriesFor } from './tests/e2e/instance-load'
 
 export default defineConfig({
 	testDir: './tests/e2e',
+	// The core-apps check has its own config and targets an instance it is told about.
+	testIgnore: ['**/core-apps/**'],
 	globalSetup: path.resolve(__dirname, 'tests/e2e/global-setup.ts'),
 	globalTeardown: path.resolve(__dirname, 'tests/e2e/global-teardown.ts'),
 	// 60 s per test, not Playwright's 30. Most specs start by loading a

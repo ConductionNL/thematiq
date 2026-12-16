@@ -1,0 +1,312 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * The three checks the core-apps spec runs on every page, each returning a
+ * list of findings (empty = pass). They run in the page, so a finding names
+ * the element by a short selector path.
+ */
+import type { Page } from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
+
+/** The axe rules that must be clean. WCAG 2.1 A and AA tags are always on; these are the ones we name. */
+export const REQUIRED_AXE_RULES = [
+	'color-contrast',
+	'button-name',
+	'link-name',
+	'label',
+	'region',
+	'aria-allowed-attr',
+	'aria-required-attr',
+	'aria-valid-attr-value',
+	'image-alt',
+	'tabindex',
+	'scrollable-region-focusable',
+]
+
+export interface Finding {
+	check: string
+	target: string
+	detail: string
+}
+
+/** Axe, WCAG 2.1 A + AA. Every violation is a finding; the named rules are listed first. */
+export async function axeFindings(page: Page): Promise<Finding[]> {
+	const results = await new AxeBuilder({ page })
+		.withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+		.analyze()
+	return results.violations
+		.sort(
+			(a, b) =>
+				Number(REQUIRED_AXE_RULES.includes(b.id))
+				- Number(REQUIRED_AXE_RULES.includes(a.id)),
+		)
+		.flatMap((v) =>
+			v.nodes.slice(0, 8).map((n) => ({
+				check: `axe:${v.id}`,
+				target: n.target.join(' '),
+				detail: `${v.impact ?? ''} ${v.help}`.trim(),
+			})),
+		)
+}
+
+/**
+ * Every visible button, link and tab in the chrome and the app has an
+ * accessible name, is not clipped by an ancestor that hides overflow, and is
+ * not covered at its centre by something that is neither it nor its child
+ * (a control scrolled under a sticky header is brought into view first).
+ */
+export async function controlFindings(page: Page): Promise<Finding[]> {
+	return page.evaluate(() => {
+		const out: { check: string; target: string; detail: string }[] = []
+		const path = (el: Element): string => {
+			const parts: string[] = []
+			let n: Element | null = el
+			while (n && parts.length < 4) {
+				const id = n.id ? '#' + n.id : ''
+				const cls =
+					typeof n.className === 'string' && n.className
+						? '.' + n.className.trim().split(/\s+/).slice(0, 2).join('.')
+						: ''
+				parts.unshift(n.tagName.toLowerCase() + id + cls)
+				n = n.parentElement
+			}
+			return parts.join(' > ')
+		}
+		const nameOf = (el: Element): string => {
+			const aria = el.getAttribute('aria-label')?.trim()
+			if (aria) return aria
+			const by = el.getAttribute('aria-labelledby')
+			if (by) {
+				const t = by
+					.split(/\s+/)
+					.map((i) => document.getElementById(i)?.textContent ?? '')
+					.join(' ')
+					.trim()
+				if (t) return t
+			}
+			const text =
+				(el as HTMLElement).innerText?.trim() || el.textContent?.trim()
+			if (text) return text
+			const img = el.querySelector(
+				'img[alt]:not([alt=""]), svg[aria-label], svg title',
+			)
+			if (img) return 'img'
+			return (el.getAttribute('title') ?? '').trim()
+		}
+		const visible = (el: Element): boolean => {
+			const r = el.getBoundingClientRect()
+			const cs = getComputedStyle(el)
+			return (
+				r.width > 0
+				&& r.height > 0
+				&& cs.visibility !== 'hidden'
+				&& cs.display !== 'none'
+				&& cs.opacity !== '0'
+			)
+		}
+		const clipper = (el: Element): Element | null => {
+			let p = el.parentElement
+			while (p && p !== document.body) {
+				const o = getComputedStyle(p)
+				if (
+					[o.overflow, o.overflowX, o.overflowY].some(
+						(v) => v === 'hidden' || v === 'clip',
+					)
+				)
+					return p
+				p = p.parentElement
+			}
+			return null
+		}
+		const sel = [
+			'#header button',
+			'#header a[href]',
+			'#content button',
+			'#content a[href]',
+			'#content [role="tab"]',
+			'#content [role="button"]',
+			'#content-vue button',
+			'#content-vue a[href]',
+			'#content-vue [role="tab"]',
+			'#content-vue [role="button"]',
+			'aside button',
+			'aside [role="tab"]',
+			'[role="dialog"] button',
+			'[role="menu"] [role="menuitem"]',
+		].join(',')
+		const seen = new Set<Element>()
+		for (const el of Array.from(document.querySelectorAll(sel))) {
+			if (
+				seen.has(el)
+				|| !visible(el)
+				|| (el as HTMLElement).closest('[aria-hidden="true"], [inert]')
+			)
+				continue
+			seen.add(el)
+			const r = el.getBoundingClientRect()
+			if (
+				r.bottom < 0
+				|| r.top > innerHeight
+				|| r.right < 0
+				|| r.left > innerWidth
+			)
+				continue
+			if (!nameOf(el))
+				out.push({
+					check: 'name',
+					target: path(el),
+					detail: 'no accessible name',
+				})
+			const c = clipper(el)
+			if (c) {
+				const cr = c.getBoundingClientRect()
+				const t = 1.5
+				if (
+					r.top < cr.top - t
+					|| r.bottom > cr.bottom + t
+					|| r.left < cr.left - t
+					|| r.right > cr.right + t
+				) {
+					out.push({
+						check: 'clipped',
+						target: path(el),
+						detail: `box ${Math.round(r.width)}x${Math.round(r.height)} outside ${path(c)} (${Math.round(cr.width)}x${Math.round(cr.height)})`,
+					})
+				}
+			}
+			// an open modal, popover, menu or toast is meant to cover the page behind it
+			const OVERLAY =
+				'.modal-mask, .modal-wrapper, [role="dialog"], .v-popper__popper, .v-popper__wrapper, .toastify, .app-menu__popover'
+			const coveredBy = (): Element | null => {
+				const b = el.getBoundingClientRect()
+				const x = b.left + b.width / 2
+				const y = b.top + b.height / 2
+				// a centre off screen is out of view, which the clipped check reports; there is nothing to cover it
+				if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight)
+					return null
+				const top = document.elementFromPoint(x, y)
+				if (
+					!top
+					|| top.closest(OVERLAY)
+					|| top === el
+					|| el.contains(top)
+					|| top.contains(el)
+				)
+					return null
+				return top
+			}
+			const sticky = (n: Element | null): boolean => {
+				for (; n && n !== document.body; n = n.parentElement) {
+					const pos = getComputedStyle(n).position
+					if (pos === 'sticky' || pos === 'fixed') return true
+				}
+				return false
+			}
+			let top = coveredBy()
+			// A row or cell scrolled under a sticky table head, column or toolbar is out of view, not covered:
+			// bring it into view in its own scroller and look again, then put the scroll back.
+			if (top && sticky(top)) {
+				const scrollers: [Element, number, number][] = []
+				for (let p = el.parentElement; p; p = p.parentElement)
+					scrollers.push([p, p.scrollTop, p.scrollLeft])
+				const [wx, wy] = [scrollX, scrollY]
+				// centre, not nearest: nearest parks a cell's right edge under a sticky last column
+				el.scrollIntoView({ block: 'center', inline: 'center' })
+				top = coveredBy()
+				for (const [p, st, sl] of scrollers) {
+					p.scrollTop = st
+					p.scrollLeft = sl
+				}
+				scrollTo(wx, wy)
+			}
+			if (top) {
+				out.push({
+					check: 'covered',
+					target: path(el),
+					detail: `covered by ${path(top)}`,
+				})
+			}
+		}
+		return out
+	})
+}
+
+/**
+ * The hex mask belongs on avatars only. An element with a polygon clip-path or
+ * a mask that sits in an avatar, status bubble, typing or reading indicator
+ * must lie inside the avatar's own box, and a masked absolutely positioned
+ * element that is no avatar is a finding.
+ */
+export async function hexMaskFindings(page: Page): Promise<Finding[]> {
+	return page.evaluate(() => {
+		const out: { check: string; target: string; detail: string }[] = []
+		const AVATAR = /(^|[\s_-])(avatar|avatardiv)([\s_-]|$)|nc-avatar/i
+		const OVERLAY = /user-status|typing|reading|indicator|presence|badge|dot/i
+		const path = (el: Element): string => {
+			const cls =
+				typeof el.className === 'string' && el.className
+					? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.')
+					: ''
+			return el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + cls
+		}
+		const root = (el: Element): Element | null => {
+			let n: Element | null = el
+			while (n) {
+				if (
+					typeof n.className === 'string'
+					&& /(^|\s)(avatardiv|avatar|nc-avatar)(\s|$)/.test(n.className)
+				)
+					return n
+				n = n.parentElement
+			}
+			return null
+		}
+		for (const el of Array.from(document.querySelectorAll('body *'))) {
+			const cs = getComputedStyle(el)
+			const masked =
+				(cs.clipPath && cs.clipPath.startsWith('polygon'))
+				|| (cs.maskImage && cs.maskImage !== 'none')
+				|| (cs.webkitMaskImage && cs.webkitMaskImage !== 'none')
+			if (!masked) continue
+			const r = el.getBoundingClientRect()
+			if (r.width === 0 || r.height === 0) continue
+			const cls = typeof el.className === 'string' ? el.className : ''
+			const av = root(el)
+			if (av) {
+				if (OVERLAY.test(cls)) {
+					out.push({
+						check: 'hex-mask',
+						target: path(el),
+						detail: 'status, typing or reading overlay carries the avatar mask',
+					})
+					continue
+				}
+				const ar = av.getBoundingClientRect()
+				const t = 1.5
+				if (
+					r.left < ar.left - t
+					|| r.top < ar.top - t
+					|| r.right > ar.right + t
+					|| r.bottom > ar.bottom + t
+				) {
+					out.push({
+						check: 'hex-mask',
+						target: path(el),
+						detail: `masked box leaves its avatar (${path(av)})`,
+					})
+				}
+			} else if (
+				(cs.position === 'absolute' || cs.position === 'fixed')
+				&& AVATAR.test(cls + ' ' + (el.parentElement?.className ?? ''))
+			) {
+				out.push({
+					check: 'hex-mask',
+					target: path(el),
+					detail: 'positioned avatar mask with no avatar root: floats loose',
+				})
+			}
+		}
+		return out
+	})
+}
