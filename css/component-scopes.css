@@ -1142,3 +1142,35 @@ a:not(:where(.button-vue, .button, [role='button'], .cn-banner-widget__action, .
 		var(--thematiq-global-color-text-success)
 	);
 }
+
+/* One caret for the header popovers: a triangle
+ * under the trigger; a set reshapes it with the --thematiq-menu-caret-*
+ * tokens or its own clip-path. */
+body:not(#body-login) #header .thematiq-quick-add__menu::before,
+body:not(#body-login) #header #notifications .header-menu__wrapper::before {
+	content: '';
+	position: absolute;
+	inset-block-start: calc(-1 * var(--thematiq-menu-caret-height, 8px));
+	inset-inline-end: var(--thematiq-menu-caret-inset, 14px);
+	width: var(--thematiq-menu-caret-width, 16px);
+	height: var(--thematiq-menu-caret-height, 8px);
+	background-color: var(--color-main-background);
+	clip-path: polygon(50% 0, 100% 100%, 0 100%);
+	pointer-events: none;
+}
+
+/* The bell's panel shares the create menu's radius, hairline and shadow. */
+body:not(#body-login) #header #notifications .header-menu__wrapper {
+	border: 1px solid var(--color-border);
+	border-radius: var(
+		--thematiq-menu-radius,
+		var(--border-radius-container-large, 12px)
+	);
+	box-shadow: var(--thematiq-menu-shadow, 0 8px 24px rgba(27, 28, 29, 0.12));
+}
+
+@media (max-width: 719px) {
+	body:not(#body-login) #header #notifications .header-menu__wrapper::before {
+		display: none;
+	}
+}
