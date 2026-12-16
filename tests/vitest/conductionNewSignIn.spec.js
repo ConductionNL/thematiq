@@ -72,11 +72,9 @@ describe('conduction-new sign-in', () => {
 		expect(
 			declsFor((s) => s === ':root body#body-login')['--thematiq-login-split'],
 		).toBe('58.3333%')
-		expect(
-			declsFor((s) => s === ':root body#body-login .wrapper')[
-				'padding-inline-start'
-			],
-		).toBe('var(--thematiq-login-split)')
+		const wrapper = declsFor((s) => s === ':root body#body-login .wrapper')
+		expect(wrapper.width).toBe('calc(100% - var(--thematiq-login-split))')
+		expect(wrapper['margin-inline']).toBe('var(--thematiq-login-split) 0')
 	})
 
 	it('paints the panel cobalt with the mesh and no gradient', () => {
@@ -145,6 +143,7 @@ describe('conduction-new sign-in', () => {
 			(s) => s === ':root body#body-login .wrapper',
 			'(max-width: 719px)',
 		)
-		expect(d['padding-inline-start']).toBe('0')
+		expect(d.width).toBe('100%')
+		expect(d['margin-inline']).toBe('0')
 	})
 })

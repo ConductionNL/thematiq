@@ -52,6 +52,10 @@
 
 	/* Logo image */
 	--nldesign-logo-url: url('../../img/logos/warmtepompacademie.svg');
+	/* Login card logo box. */
+	--thematiq-login-logo-top: 28px;
+	--thematiq-login-logo-box-width: 200px;
+	--thematiq-login-logo-height: 44px;
 	/* The logo is a wordmark, 3.78 times as wide as it is high.
 	 * 121px gives it 32px of height in Nextcloud's header. */
 	--nldesign-logo-width: 121px;

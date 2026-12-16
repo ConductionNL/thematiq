@@ -2,7 +2,7 @@
 
 # Esdoornveen, mbo college
 
-Token set `esdoornveen`: 122 declared by this set, 130 from the defaults layer.
+Token set `esdoornveen`: 125 declared by this set, 130 from the defaults layer.
 
 Contrast: primary text on primary 9.36:1, primary on background 8.65:1 (pass).
 
@@ -349,3 +349,6 @@ Contrast: primary text on primary 9.36:1, primary on background 8.65:1 (pass).
 | `--nldesign-website-logo-width` | `198px` | | this set | |
 | `--nldesign-website-notice-border-width` | `1px` | | this set | |
 | `--nldesign-website-page-title-size` | `2.75rem` | | this set | |
+| `--thematiq-login-logo-box-width` | `200px` | | this set | |
+| `--thematiq-login-logo-height` | `44px` | | this set | |
+| `--thematiq-login-logo-top` | `28px` | | this set | |

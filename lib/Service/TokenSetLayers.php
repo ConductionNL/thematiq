@@ -108,6 +108,13 @@ class TokenSetLayers {
 	private ?array $brandLogo = null;
 
 	/**
+	 * The `extends` chains of the sets.
+	 *
+	 * @var TokenSetChain
+	 */
+	private readonly TokenSetChain $chain;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param DesignSystemService $designSystemService Resolves a design system's stylesheets and a set's dark variant.
@@ -121,6 +128,7 @@ class TokenSetLayers {
 		private readonly LogoLayerService $logoLayer,
 		private readonly TokenSetLayerEntries $entries,
 	) {
+		$this->chain = new TokenSetChain(designSystemService: $designSystemService);
 	}//end __construct()
 
 	/**
@@ -237,27 +245,35 @@ class TokenSetLayers {
 	 * @spec openspec/specs/css-architecture/spec.md
 	 */
 	private function tokenLayers(string $tokenSet): array {
-		$tokenLayer = $this->entries->file(layer: 'tokens', file: 'tokens/' . $tokenSet);
-		if ($tokenSet === self::STOCK_TOKEN_SET) {
-			$tokenLayer = ($this->entries->stockTokens() ?? $tokenLayer);
+		$chain = $this->chain->members(tokenSet: $tokenSet);
+		$layers = [];
+		foreach ($chain as $member) {
+			$tokenLayer = $this->entries->file(layer: 'tokens', file: 'tokens/' . $member);
+			if ($member === self::STOCK_TOKEN_SET) {
+				$tokenLayer = ($this->entries->stockTokens() ?? $tokenLayer);
+			}
+
+			$layers[] = $tokenLayer;
 		}
 
-		$layers = [$tokenLayer];
-		$logo = ($this->brandLogo ?? $this->logoLayer->layer(tokenSet: $tokenSet));
+		$logo = ($this->brandLogo ?? $this->logoLayer->layer(tokenSet: $this->logoOwner(chain: $chain)));
 		if ($logo !== null) {
 			$layers[] = $logo;
 		}
 
 		// A set may draw the shell full bleed (no outer margin, no rounded app
-		// container) by declaring `"shell": "full-bleed"` in token-sets.json.
+		// container) by declaring `"shell": "full-bleed"` in token-sets.json;
+		// the nearest set in the chain that declares a shell decides.
 		// Shared, so the rule lives once; before the set's own overrides, so the
 		// set can still refine it.
-		if (($this->designSystemService->getTokenSetMeta(tokenSetId: $tokenSet)['shell'] ?? null) === self::SHELL_FULL_BLEED) {
+		if ($this->shellOf(chain: $chain) === self::SHELL_FULL_BLEED) {
 			$layers[] = $this->entries->file(layer: 'shell', file: 'shell-full-bleed');
 		}
 
-		if (is_file($this->appPath() . '/css/token-overrides/' . $tokenSet . '.css') === true) {
-			$layers[] = ['layer' => 'token-overrides', 'kind' => 'file', 'file' => 'token-overrides/' . $tokenSet];
+		foreach ($chain as $member) {
+			if (is_file($this->appPath() . '/css/token-overrides/' . $member . '.css') === true) {
+				$layers[] = ['layer' => 'token-overrides', 'kind' => 'file', 'file' => 'token-overrides/' . $member];
+			}
 		}
 
 		return $layers;
@@ -274,10 +290,24 @@ class TokenSetLayers {
 	 * @spec openspec/specs/dark-mode/spec.md
 	 */
 	private function darkLayers(string $tokenSet): array {
-		return array_merge(
-			[$this->entries->file(layer: 'dark-variant', file: 'tokens/dark/' . $tokenSet)],
-			$this->logoLayer->darkLayers(tokenSet: $tokenSet, brandLogo: ($this->brandLogo !== null))
-		);
+		$chain = $this->chain->members(tokenSet: $tokenSet);
+		$layers = [];
+		foreach ($chain as $member) {
+			if ($this->designSystemService->hasGeneratedDarkVariant(tokenSetId: $member) === true) {
+				$layers[] = $this->entries->file(layer: 'dark-variant', file: 'tokens/dark/' . $member);
+			}
+		}
+
+		// The dark logo of the nearest set in the chain that ships a pair.
+		$brandLogo = ($this->brandLogo !== null);
+		foreach (array_reverse($chain) as $member) {
+			$logos = $this->logoLayer->darkLayers(tokenSet: $member, brandLogo: $brandLogo);
+			if ($logos !== []) {
+				return array_merge($layers, $logos);
+			}
+		}
+
+		return $layers;
 	}//end darkLayers()
 
 	/**
@@ -351,8 +381,53 @@ class TokenSetLayers {
 			return false;
 		}
 
-		return $this->designSystemService->hasGeneratedDarkVariant(tokenSetId: $tokenSet);
+		foreach ($this->chain->members(tokenSet: $tokenSet) as $member) {
+			if ($this->designSystemService->hasGeneratedDarkVariant(tokenSetId: $member) === true) {
+				return true;
+			}
+		}
+
+		return false;
 	}//end hasDarkVariantLayer()
+
+	/**
+	 * The set whose logo the page wears: the nearest in the chain that ships one.
+	 *
+	 * @param array<int, string> $chain The chain, root first.
+	 *
+	 * @return string The set id; the set itself when none ships a logo.
+	 *
+	 * @spec openspec/specs/token-set-inheritance/spec.md
+	 */
+	private function logoOwner(array $chain): string {
+		foreach (array_reverse($chain) as $member) {
+			if ($this->logoLayer->shippedLogo(name: $member) !== null) {
+				return $member;
+			}
+		}
+
+		return $chain[(count($chain) - 1)];
+	}//end logoOwner()
+
+	/**
+	 * The shell value of the nearest set in the chain that declares one.
+	 *
+	 * @param array<int, string> $chain The chain, root first.
+	 *
+	 * @return string|null The `shell` value, or null.
+	 *
+	 * @spec openspec/specs/token-set-inheritance/spec.md
+	 */
+	private function shellOf(array $chain): ?string {
+		foreach (array_reverse($chain) as $member) {
+			$shell = ($this->designSystemService->getTokenSetMeta(tokenSetId: $member)['shell'] ?? null);
+			if ($shell !== null) {
+				return $shell;
+			}
+		}
+
+		return null;
+	}//end shellOf()
 
 	/**
 	 * The app's own directory on disk.

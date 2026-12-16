@@ -42,6 +42,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Thematiq\Service\RuntimeFile\LocalFile
  * @uses   \OCA\Thematiq\Service\RuntimeFile\SetFileReader
  * @uses   \OCA\Thematiq\Service\SettableContrastPairs
+ * @uses   \OCA\Thematiq\Service\ManifestTokenSetChain
  */
 class ShippedTokenSetAuditSummaryTest extends TestCase {
 
