@@ -72,11 +72,12 @@ test.describe('other sets keep their board looks', () => {
 	test.describe.configure({ mode: 'serial' })
 
 	// @e2e frankendesk-token-set::other-sets-keep-their-widget-cards
-	test('no other set gets the workplace widget card colour', async ({ page, browser }) => {
+	test('no other set gets the workplace widget card colour', async ({
+		page,
+		browser,
+	}) => {
 		await otherSetsDifferOn(page, browser, ['--frankendesk-workplace-card'])
 	})
-
-
 
 	// @e2e frankendesk-token-set::other-sets-keep-the-board-looks-chips
 	test('no other set gets the board look chip colours on a list page', async ({
