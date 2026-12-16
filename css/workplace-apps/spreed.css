@@ -918,16 +918,17 @@
 }
 
 .modal-mask.app-settings nav.dialog__navigation {
-	width: 232px;
-	min-width: 232px;
+	width: 232px !important;
+	min-width: 232px !important;
+	flex: 0 0 232px !important;
 	padding: 12px 4px;
 	border-right: 1px solid var(--tk-edge);
 	background: var(--tk-panel);
 }
 
 .modal-mask.app-settings .app-settings__navigation .app-settings__title {
-	font: 700 17px/1.3 var(--font-face, Figtree, sans-serif);
-	padding: 8px 8px 12px;
+	font: 700 19px/1.3 var(--font-face, Figtree, sans-serif);
+	padding: 8px 12px 12px;
 	white-space: normal;
 	overflow-wrap: break-word;
 	color: var(--tk-strong);
