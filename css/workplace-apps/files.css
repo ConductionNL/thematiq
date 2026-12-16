@@ -8,10 +8,9 @@
  * Loaded only on Files' pages while the workplace layout is light
  * (LayoutStylesheets::forApp()), after css/workplace-layout.css. Every rule
  * starts at `.app-files` under the content element, except the file picker's,
- * which is mounted at the end of the body. Every colour is a variable: the
- * set's cobalt scale where it has one, Nextcloud's own variable where it has
- * not, so each set draws the same board in its own colours and the dark twin
- * follows from the token flip.
+ * which is mounted at the end of the body. Every colour is one of Nextcloud's
+ * own variables, so each set draws the same board in its own colours and the
+ * dark twin follows from the token flip.
  *
  * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-layout-draws-mail-calendar-and-deck-as-the-boards
  */
@@ -19,13 +18,13 @@
 /* js/workplace-apps.js sets Files' words only while this sheet is on the page. */
 :root {
 	--thematiq-app-layer: files;
-	--tq-files-ink: var(--c-cobalt-900, var(--color-main-text));
-	--tq-files-ink-soft: var(--c-cobalt-700, var(--color-main-text));
-	--tq-files-muted: var(--c-cobalt-400, var(--color-text-maxcontrast));
-	--tq-files-edge: var(--c-cobalt-100, var(--color-border));
-	--tq-files-edge-strong: var(--c-cobalt-300, var(--color-border-maxcontrast));
-	--tq-files-ground-selected: var(--c-cobalt-100, var(--color-background-hover));
-	--tq-files-accent: var(--c-cobalt-500, var(--color-primary-element));
+	--tq-files-ink: var(--color-main-text);
+	--tq-files-ink-soft: var(--color-main-text);
+	--tq-files-muted: var(--color-text-maxcontrast);
+	--tq-files-edge: var(--color-border);
+	--tq-files-edge-strong: var(--color-border-maxcontrast);
+	--tq-files-ground-selected: var(--color-background-hover);
+	--tq-files-accent: var(--color-primary-element);
 	--tq-files-accent-text: var(--color-primary-element-text, #fff);
 	--tq-files-hex: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 }
@@ -39,13 +38,6 @@
 :is(#content, #content-vue).app-files .app-navigation-search {
 	padding: 12px 8px 8px;
 	gap: 4px;
-}
-
-:is(#content, #content-vue).app-files .app-navigation-search__input input {
-	height: 40px;
-	border: 1px solid var(--tq-files-edge-strong);
-	border-radius: 6px;
-	padding-left: 38px;
 }
 
 :is(#content, #content-vue).app-files .app-navigation-entry {
@@ -112,7 +104,7 @@
 
 /* The header: toggle, New, crumbs, filters and the grid switch sit on the app ground. */
 :is(#content, #content-vue).app-files .files-list__header {
-	margin: 8px;
+	margin: 8px 8px 8px 56px;
 	min-height: 56px;
 	gap: 8px;
 	align-items: center;
@@ -155,7 +147,7 @@
 	min-height: 32px;
 	padding: 0 12px;
 	border-radius: 999px;
-	border: 1px solid var(--c-cobalt-400, var(--color-border-maxcontrast));
+	border: 1px solid var(--tq-files-edge-strong);
 	background: var(--color-main-background);
 	font-size: 13px;
 	font-weight: 600;
@@ -177,7 +169,7 @@
 /* The list card. */
 :is(#content, #content-vue).app-files .files-list {
 	border-radius: 10px;
-	border: 1px solid var(--c-cobalt-200, var(--color-border));
+	border: 1px solid var(--tq-files-edge);
 }
 
 /* Column heads in mono. */
@@ -205,7 +197,7 @@
 	border-bottom: 1px solid var(--tq-files-edge);
 }
 
-:is(#content, #content-vue).app-files .files-list__row-icon {
+:is(#content, #content-vue).app-files tr.files-list__row .files-list__row-icon {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -213,26 +205,26 @@
 	height: 37px;
 	margin-right: 12px;
 	clip-path: var(--tq-files-hex);
-	background: var(--c-cobalt-100, var(--color-background-dark));
+	background: var(--color-background-dark);
 }
 
-:is(#content, #content-vue).app-files .files-list__row-icon:has(.folder-icon) {
+:is(#content, #content-vue).app-files tr.files-list__row .files-list__row-icon:has(.folder-icon) {
 	background: var(--tq-files-accent);
 	color: var(--tq-files-accent-text);
 }
 
-:is(#content, #content-vue).app-files .files-list__row-icon svg,
-:is(#content, #content-vue).app-files .files-list__row-icon img {
+:is(#content, #content-vue).app-files tr.files-list__row .files-list__row-icon svg,
+:is(#content, #content-vue).app-files tr.files-list__row .files-list__row-icon img {
 	width: 18px;
 	height: 18px;
-	fill: var(--c-cobalt-600, currentColor);
+	fill: var(--color-main-text);
 }
 
-:is(#content, #content-vue).app-files .files-list__row-icon:has(.folder-icon) svg {
+:is(#content, #content-vue).app-files tr.files-list__row .files-list__row-icon:has(.folder-icon) svg {
 	fill: var(--tq-files-accent-text);
 }
 
-:is(#content, #content-vue).app-files .files-list__row-icon-preview {
+:is(#content, #content-vue).app-files tr.files-list__row .files-list__row-icon-preview {
 	width: 32px;
 	height: 37px;
 	object-fit: cover;
