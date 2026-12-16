@@ -1004,3 +1004,11 @@
 	font: 400 12px var(--nt-mono);
 	overflow-wrap: anywhere;
 }
+
+/* Text paints the editable table's sticky row-action cells and its settings button in
+   --color-main-background, black in dark against the panel: they take the note's panel. */
+:is(#content, #content-vue).app-notes
+	.tiptap.ProseMirror
+	:is(td.row-actions, .table-wrapper > .action-item) {
+	background-color: var(--nt-panel);
+}

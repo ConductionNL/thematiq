@@ -181,4 +181,12 @@ describe('Notes sheet', () => {
 			declarations('.note-info__row:nth-child(3) .note-info__value').font,
 		).toBe('400 12px var(--nt-mono)')
 	})
+
+	it('gives the editable table its row-action cells and settings button on the panel, not main-background', () => {
+		expect(
+			declarations('.tiptap.ProseMirror :is(td.row-actions')[
+				'background-color'
+			],
+		).toBe('var(--nt-panel)')
+	})
 })
