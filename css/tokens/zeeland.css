@@ -8,9 +8,9 @@
  *
  * WHAT MAKES IT ZEELAND. Two blues and a madder red, with the earth of the
  * land behind them. Zee donker #3D4853 is the ink and the footer, zee licht
- * #4F5F7A is every action and link, meekrap licht #C2004B is the single accent
- * (the colour of the madder plant, the province's dye), meekrap donker #9D0318
- * is error. Land licht #82755A and land donker #6D6152 are the earth tones: the
+ * #4F5F7A is every link, meekrap licht #C2004B is the action colour (the colour
+ * of the madder plant, the province's dye), meekrap donker #9D0318 is its hover
+ * and error. Land licht #82755A and land donker #6D6152 are the earth tones: the
  * land tint is the warning surface and the notice band. Corners are square.
  *
  * The brand guide's typeface is DIN Next LT Pro (PF DIN Stencil for display),
@@ -36,14 +36,15 @@
  */
 
 :root {
-	/* Primary interactive colour: zee licht */
-	--nldesign-color-primary: #4F5F7A;
+	/* Primary interactive colour: meekrap licht, white on it 6.18:1. Links stay
+	 * zee licht; meekrap is the action and the active-entry rail. */
+	--nldesign-color-primary: #C2004B;
 	--nldesign-color-primary-text: #ffffff;
-	--nldesign-color-primary-hover: #3D4853;
-	--nldesign-color-primary-light: #E9EDF3;
-	--nldesign-color-primary-light-hover: #DCE2EB;
-	/* Text on the light primary: zee donker, 7.94:1 on #E9EDF3. */
-	--nldesign-color-primary-light-text: #3D4853;
+	--nldesign-color-primary-hover: #9D0318;
+	--nldesign-color-primary-light: #FBE9EF;
+	--nldesign-color-primary-light-hover: #F5D5E0;
+	/* Text on the light primary: meekrap donker, 7.32:1 on #FBE9EF. */
+	--nldesign-color-primary-light-text: #9D0318;
 
 	/* Provincie Zeeland palette, from the brand guide */
 	--zeeland-color-sea-dark: #3D4853;
@@ -54,15 +55,15 @@
 	--zeeland-color-land-dark: #6D6152;
 	--zeeland-color-land-tint: #F1EDE4;
 	--zeeland-color-sea-tint: #E9EDF3;
-	--zeeland-color-surface: #F3F4F6;
+	--zeeland-color-surface: #F5F6F8;
 
 	/* Background colours, for hover states and the darker steps. */
-	--nldesign-color-background-hover: #ECEEF1;
-	--nldesign-color-background-dark: #E4E7EB;
+	--nldesign-color-background-hover: #EFF1F4;
+	--nldesign-color-background-dark: #F5F6F8;
 	--nldesign-color-background-darker: #D3D8DE;
 
-	/* Header: white with zee donker text, the brand stripe on its edge. */
-	--nldesign-color-header-background: #ffffff;
+	/* Header: zee-grijs with zee donker text (8.25:1), the brand stripe on its edge. */
+	--nldesign-color-header-background: #EFF1F4;
 	--nldesign-color-header-text: #3D4853;
 	--nldesign-header-border-bottom: 1px solid rgba(61, 72, 83, 0.12);
 
@@ -71,7 +72,7 @@
 
 	/* Text colours: zee donker for text, a lighter step for muted text. */
 	--nldesign-color-text: #3D4853;
-	--nldesign-color-text-muted: #5F6B78;
+	--nldesign-color-text-muted: #53606E;
 	--nldesign-color-text-light: #ffffff;
 
 	/* Status colours. Error is meekrap donker, 8.54:1 on white; warning is the
@@ -87,24 +88,24 @@
 	--nldesign-color-info-rgb: 79, 95, 122;
 
 	/* Border colours. The dark step is for control borders (3:1 and over). */
-	--nldesign-color-border: #D9DEE5;
-	--nldesign-color-border-dark: #767F8C;
+	--nldesign-color-border: #CED5DD;
+	--nldesign-color-border-dark: #6B7A8A;
 
-	/* Focus: a 2px ring in zee donker (9.33:1), the halo in zee licht at 50%. */
-	--nldesign-color-focus: rgba(79, 95, 122, 0.5);
-	--nldesign-color-focus-rgb: 79, 95, 122;
+	/* Focus: a 2px ring in zee donker (9.33:1), the halo in zee donker at 50%. */
+	--nldesign-color-focus: rgba(61, 72, 83, 0.5);
+	--nldesign-color-focus-rgb: 61, 72, 83;
 	--nldesign-color-focus-ring: #3D4853;
 
 	/* Link colours: zee licht, never the site's #0094F0 (fails AA). */
 	--nldesign-color-link: #4F5F7A;
 	--nldesign-color-link-hover: #3D4853;
 
-	/* Button colours: zee licht with white text. */
-	--nldesign-color-button-primary-background: #4F5F7A;
+	/* Button colours: meekrap licht with white text, 6.18:1. */
+	--nldesign-color-button-primary-background: #C2004B;
 	--nldesign-color-button-primary-text: #ffffff;
-	--nldesign-color-button-primary-border: #4F5F7A;
-	--nldesign-color-button-primary-hover: #3D4853;
-	--nldesign-component-button-font-weight: 500;
+	--nldesign-color-button-primary-border: #C2004B;
+	--nldesign-color-button-primary-hover: #9D0318;
+	--nldesign-component-button-font-weight: 600;
 
 	/* Typography: DIN Next LT Pro when an administrator uploads it, Barlow
 	 * (bundled, OFL) until then. */
@@ -129,10 +130,9 @@
 	--nldesign-border-radius-rounded: 0px;
 	--nldesign-border-radius-pill: 100px;
 
-	/* The selected navigation entry: zee licht with white text where
-	 * Nextcloud fills it solid (6.46:1); the soft style paints the sea tint
-	 * with zee donker text. */
-	--nldesign-component-navigation-active-background-color: #4F5F7A;
+	/* The selected navigation entry: the rail style draws a meekrap line
+	 * beside it; where Nextcloud fills it solid it is meekrap with white. */
+	--nldesign-component-navigation-active-background-color: #C2004B;
 	--nldesign-component-navigation-active-color: #ffffff;
 
 	/* The count badge in the navigation: meekrap licht with white, 6.18:1. */
@@ -140,7 +140,7 @@
 	--nldesign-component-navigation-badge-color: #ffffff;
 
 	/* The workspace: a cool grey that white cards sit on. */
-	--nldesign-component-content-surface-background-color: #F3F4F6;
+	--nldesign-component-content-surface-background-color: #F5F6F8;
 	--nldesign-component-content-card-shadow-color: rgba(61, 72, 83, 0.1);
 
 	/* Status pills: a light tint with dark text of the same hue.
@@ -217,7 +217,7 @@
 	--nldesign-hero-background-color: #E9EDF3;
 	--nldesign-hero-title-color: #3D4853;
 	--nldesign-hero-body-color: #3D4853;
-	--nldesign-hero-action-background-color: #4F5F7A;
+	--nldesign-hero-action-background-color: #C2004B;
 	--nldesign-hero-action-color: #ffffff;
 	/* The website's corners: square. */
 	--nldesign-website-border-radius: 0px;
@@ -232,7 +232,7 @@
 	--nldesign-website-lead-font-size: 1.2rem;
 	/* Controls: a 1px border (#767F8C, 3:1 on the workspace). */
 	--nldesign-website-control-border-width: 1px;
-	--nldesign-website-control-border-color: #767F8C;
+	--nldesign-website-control-border-color: #6B7A8A;
 	--nldesign-website-control-font-size: 1.1rem;
 	--nldesign-website-button-font-weight: 500;
 	--nldesign-website-button-padding-block: 9px;
@@ -261,8 +261,8 @@
 	--nldesign-website-attention-background-color: #F1EDE4;
 	--nldesign-website-attention-border-color: #82755A;
 	--nldesign-website-attention-color: #3D4853;
-	--nldesign-color-surface: #F3F4F6;
-	--nldesign-website-color-text-muted: #5F6B78;
+	--nldesign-color-surface: #F5F6F8;
+	--nldesign-website-color-text-muted: #53606E;
 	--nldesign-website-placeholder-background-color: #DDE2E8;
 
 	/* A dashboard card carries its title and body on one surface. */

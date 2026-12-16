@@ -489,8 +489,8 @@
         },
         "zeeland": {
             "verdict": "pass",
-            "textRatio": 6.46,
-            "uiRatio": 5.87,
+            "textRatio": 6.18,
+            "uiRatio": 5.72,
             "textThreshold": 4.5,
             "uiThreshold": 3.0
         },
