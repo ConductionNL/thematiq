@@ -702,8 +702,11 @@
 }
 
 .modal-mask.app-settings .app-settings__navigation {
-	width: 232px;
-	min-width: 232px;
+	/* NcAppSettingsDialog fixes its navigation at 200px; the board's column is 232px. */
+	flex: 0 0 232px !important;
+	width: 232px !important;
+	min-width: 232px !important;
+	max-width: 232px !important;
 	box-sizing: border-box;
 	padding: 12px 4px;
 	border-right: 1px solid var(--nt-edge);
@@ -851,4 +854,30 @@
 	[class*='_radioGroupButton_']
 	:is([class*='_radioGroupButton__label_'], [class*='_radioGroupButton__icon_']) {
 	color: inherit !important;
+}
+
+/* Weergave and Bestandsextensie: one framed group of buttons as wide as its labels. */
+.modal-mask.app-settings [class*='_ncFormBox_row_'] {
+	display: inline-flex;
+	align-self: flex-start;
+	width: auto;
+	max-width: 100%;
+	gap: 0;
+	border: 1px solid var(--nt-control-edge);
+	border-radius: 6px;
+	overflow: hidden;
+}
+
+.modal-mask.app-settings [class*='_ncFormBox_row_'] > [class*='_radioGroupButton_'] {
+	flex: 0 0 auto;
+	width: auto;
+	border: 0;
+	border-right: 1px solid var(--nt-control-edge);
+	border-radius: 0;
+}
+
+.modal-mask.app-settings
+	[class*='_ncFormBox_row_']
+	> [class*='_radioGroupButton_']:last-child {
+	border-right: 0;
 }

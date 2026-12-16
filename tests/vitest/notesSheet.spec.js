@@ -80,6 +80,12 @@ describe('Notes sheet', () => {
 		)
 	})
 
+	it('gives the settings navigation the 232px column of the board', () => {
+		expect(
+			declarations('.modal-mask.app-settings .app-settings__navigation').width,
+		).toBe('232px !important')
+	})
+
 	it('flips every colour once for the dark scheme', () => {
 		const dark = []
 		root.walkRules((rule) => {
