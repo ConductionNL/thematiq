@@ -2,6 +2,8 @@
 @media (prefers-color-scheme: dark) {
 	body:not([data-theme-light]):not([data-theme-dark]):not([data-theme-light-highcontrast]):not([data-theme-dark-highcontrast]),
 	:root:is(:not(:has(> body:is([data-theme-light], [data-theme-dark], [data-theme-light-highcontrast], [data-theme-dark-highcontrast])))) {
+		--color-background-plain: #121315;
+		--color-background-plain-text: var(--color-main-text);
 		--nl-color-blue-light: #13202e;
 		--nl-color-blue-text: #87aedc;
 		--nl-color-green-light: #192e1e;
@@ -89,7 +91,7 @@
 		--nldesign-component-button-secondary-action-color: #6d9acf;
 		--nldesign-component-button-secondary-action-hover-background-color: #13202e;
 		--nldesign-component-content-card-shadow-color: #d2d3d40a;
-		--nldesign-component-content-surface-background-color: #171a20;
+		--nldesign-component-content-surface-background-color: #121315;
 		--nldesign-component-form-field-label-color: #e2e3e4;
 		--nldesign-component-form-fieldset-border-color: #24272d;
 		--nldesign-component-form-select-border-color: #6d747e;
@@ -175,6 +177,8 @@
 body[data-theme-dark],
 body[data-themes*=dark],
 :root:is(:has(> body[data-theme-dark]), :has(> body[data-themes*=dark])) {
+	--color-background-plain: #121315;
+	--color-background-plain-text: var(--color-main-text);
 	--nl-color-blue-light: #13202e;
 	--nl-color-blue-text: #87aedc;
 	--nl-color-green-light: #192e1e;
@@ -262,7 +266,7 @@ body[data-themes*=dark],
 	--nldesign-component-button-secondary-action-color: #6d9acf;
 	--nldesign-component-button-secondary-action-hover-background-color: #13202e;
 	--nldesign-component-content-card-shadow-color: #d2d3d40a;
-	--nldesign-component-content-surface-background-color: #171a20;
+	--nldesign-component-content-surface-background-color: #121315;
 	--nldesign-component-form-field-label-color: #e2e3e4;
 	--nldesign-component-form-fieldset-border-color: #24272d;
 	--nldesign-component-form-select-border-color: #6d747e;

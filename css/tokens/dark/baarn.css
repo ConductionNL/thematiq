@@ -15,6 +15,8 @@
 		--baarn-color-muted: #8d8d8d;
 		--baarn-color-slate: #abb6c8;
 		--baarn-color-surface: #1e1e1e;
+		--color-background-plain: #121315;
+		--color-background-plain-text: var(--color-main-text);
 		--nl-color-blue-light: #0f2432;
 		--nl-color-blue-text: #66b3ea;
 		--nl-color-green-light: #192e1e;
@@ -101,7 +103,7 @@
 		--nldesign-component-button-secondary-action-color: #54aae8;
 		--nldesign-component-button-secondary-action-hover-background-color: #0f2432;
 		--nldesign-component-content-card-shadow-color: #c0c0c01a;
-		--nldesign-component-content-surface-background-color: #1e1e1e;
+		--nldesign-component-content-surface-background-color: #121315;
 		--nldesign-component-form-field-label-color: #cccccc;
 		--nldesign-component-form-fieldset-border-color: #1c2532;
 		--nldesign-component-form-select-border-color: #797979;
@@ -187,6 +189,8 @@ body[data-themes*=dark],
 	--baarn-color-muted: #8d8d8d;
 	--baarn-color-slate: #abb6c8;
 	--baarn-color-surface: #1e1e1e;
+	--color-background-plain: #121315;
+	--color-background-plain-text: var(--color-main-text);
 	--nl-color-blue-light: #0f2432;
 	--nl-color-blue-text: #66b3ea;
 	--nl-color-green-light: #192e1e;
@@ -273,7 +277,7 @@ body[data-themes*=dark],
 	--nldesign-component-button-secondary-action-color: #54aae8;
 	--nldesign-component-button-secondary-action-hover-background-color: #0f2432;
 	--nldesign-component-content-card-shadow-color: #c0c0c01a;
-	--nldesign-component-content-surface-background-color: #1e1e1e;
+	--nldesign-component-content-surface-background-color: #121315;
 	--nldesign-component-form-field-label-color: #cccccc;
 	--nldesign-component-form-fieldset-border-color: #1c2532;
 	--nldesign-component-form-select-border-color: #797979;
