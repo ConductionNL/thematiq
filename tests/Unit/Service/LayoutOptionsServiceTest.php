@@ -881,6 +881,26 @@ class LayoutOptionsServiceTest extends TestCase {
 	}//end testTheLoginSheetLoadsOnlyOffAUsersPage()
 
 	/**
+	 * The stripe's fill-in motion follows the last brand stripe sheet on every render that is not a user's
+	 * page, and never on a user's page, so the layout budget of a signed-in page stays the same.
+	 *
+	 * @spec openspec/specs/brand-stripe/spec.md#requirement-the-stripe-is-one-conditional-stylesheet
+	 *
+	 * @return void
+	 */
+	public function testTheStripeMotionLoadsOnlyOffAUsersPage(): void {
+		$sheets = new LayoutStylesheets();
+		$resolved = $this->service->resolved(tokenSet: 'zuiddrecht');
+		$files = $this->service->stylesheets(tokenSet: 'zuiddrecht');
+
+		$this->assertNotContains(needle: LayoutStylesheets::STRIPE_MOTION_STYLESHEET, haystack: $sheets->withContext(files: $files, resolved: $resolved, context: 'user'));
+		$login = $sheets->withContext(files: $files, resolved: $resolved, context: 'login');
+		$at = array_search(LayoutStylesheets::STRIPE_MOTION_STYLESHEET, $login, true);
+		$this->assertNotFalse($at);
+		$this->assertSame(expected: 'brand-stripe-login-only', actual: $login[((int)$at - 1)]);
+	}//end testTheStripeMotionLoadsOnlyOffAUsersPage()
+
+	/**
 	 * The app stylesheets a page of this app loads with this token set, as CssInjectionService picks them.
 	 *
 	 * @param string $tokenSet The token set.
