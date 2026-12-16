@@ -2382,12 +2382,14 @@ body#body-login:not(#x):not(#y) .thematiq-login-intro__subtitle {
 }
 
 body#body-login:not(#x):not(#y)
-	:is(
-		.thematiq-login-divider,
-		.thematiq-login-divider > span,
-		footer.guest-box p.info
-	) {
+	:is(.thematiq-login-divider, .thematiq-login-divider > span) {
 	color: var(--kvk-basis-color-default-color-subtle) !important;
+}
+
+/* The footer line sits on the guest ground (#efefef): the board's #757575 is 4.0:1
+   there, under the 4.5:1 AA needs, so it reads the default ink like the intro. */
+body#body-login:not(#x):not(#y) footer.guest-box p.info {
+	color: var(--kvk-basis-color-default-color-default) !important;
 }
 
 body#body-login:not(#x):not(#y)

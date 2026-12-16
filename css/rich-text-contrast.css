@@ -145,3 +145,25 @@ body#body-login#body-login footer.guest-box p.info a.entity-name {
 body#body-login#body-login footer.guest-box p.info a.entity-name {
 	text-decoration: underline;
 }
+
+/*
+ * In dark mode the guest ground differs by set: some paint the plain
+ * background (rijkshuisstijl, a light grey), others the dark main one
+ * (conduction-new, commonground), and the plain-ground text colour is black
+ * on the second. The footer line therefore carries its own small plate in
+ * the main colours, which pass on every set by construction.
+ */
+@media (prefers-color-scheme: dark) {
+	body#body-login#body-login footer.guest-box p.info {
+		display: inline-block;
+		padding: 2px 8px;
+		border-radius: var(--border-radius-element, 8px);
+		background-color: var(--color-main-background) !important;
+	}
+
+	body#body-login#body-login footer.guest-box p.info,
+	body#body-login#body-login footer.guest-box p.info a.entity-name,
+	body#body-login#body-login footer.guest-box p.info a {
+		color: var(--color-main-text) !important;
+	}
+}
