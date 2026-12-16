@@ -16,12 +16,7 @@ import * as fs from 'fs'
 import * as path from 'path'
 
 import { adminContext } from './_fixtures'
-import {
-	REPO_ROOT,
-	servedCss,
-	stripComments,
-	withThemeState,
-} from './_theme-state'
+import { REPO_ROOT, servedCss, stripComments, withThemeState } from './_theme-state'
 
 const ADMIN_THEMING = '/index.php/settings/admin/theming'
 
@@ -121,7 +116,10 @@ test.describe('the layout endpoint and the shipped logo layer', () => {
 				for (const [k, v] of Object.entries(wanted)) {
 					expect(res.json[k], k).toBe(v)
 				}
-				expect(res.json.resolved, 'resolved options are returned').toBeTruthy()
+				expect(
+					res.json.resolved,
+					'resolved options are returned',
+				).toBeTruthy()
 				// Stored: the admin page renders the stored values back.
 				await page.goto(ADMIN_THEMING, { waitUntil: 'domcontentloaded' })
 				const select = page.locator('#thematiq-workplace-layout')
@@ -151,10 +149,22 @@ test.describe('the layout endpoint and the shipped logo layer', () => {
 				const page = await ctx.newPage()
 				await page.goto('/settings/user', { waitUntil: 'domcontentloaded' })
 				const css = stripComments(await servedCss(page, 'tokens/zuiddrecht'))
-				const m = /--nldesign-login-watermark-image:\s*url\(['"]?([^'")]+)['"]?\)/.exec(css)
+				const m =
+					/--nldesign-login-watermark-image:\s*url\(['"]?([^'")]+)['"]?\)/.exec(
+						css,
+					)
 				expect(m, 'the layer declares the watermark image').not.toBeNull()
 				expect(m![1]).toMatch(/zuiddrecht-emblem-grey\.svg$/)
-				const cssUrl = await page.evaluate(() => new URL((window as any).OC.filePath('thematiq', 'css', 'tokens/zuiddrecht.css'), location.origin).toString())
+				const cssUrl = await page.evaluate(() =>
+					new URL(
+						(window as any).OC.filePath(
+							'thematiq',
+							'css',
+							'tokens/zuiddrecht.css',
+						),
+						location.origin,
+					).toString(),
+				)
 				const abs = new URL(m![1], cssUrl)
 				const res = await page.request.get(abs.toString())
 				expect(res.status(), abs.toString()).toBe(200)

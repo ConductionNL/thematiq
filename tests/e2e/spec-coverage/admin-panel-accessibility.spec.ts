@@ -110,35 +110,34 @@ test.describe('admin-panel-accessibility', () => {
 			// Tab never lands outside the dialog, forwards or backwards.
 			for (let i = 0; i < 25; i++) {
 				await page.keyboard.press('Tab')
-				const inside = await page.evaluate(
-					(sel: string) => {
-						// A modal <dialog> inerts the page: focus is inside it, or
-						// leaves the document altogether (activeElement is body).
-						const active = document.activeElement
-						return (
-							active === document.body
-							|| (document.querySelector(sel)?.contains(active) ?? false)
-						)
-					},
-					OVERLAY,
+				const inside = await page.evaluate((sel: string) => {
+					// A modal <dialog> inerts the page: focus is inside it, or
+					// leaves the document altogether (activeElement is body).
+					const active = document.activeElement
+					return (
+						active === document.body
+						|| (document.querySelector(sel)?.contains(active) ?? false)
+					)
+				}, OVERLAY)
+				expect(inside, `Tab ${i + 1} never reached the page behind`).toBe(
+					true,
 				)
-				expect(inside, `Tab ${i + 1} never reached the page behind`).toBe(true)
 			}
 			for (let i = 0; i < 5; i++) {
 				await page.keyboard.press('Shift+Tab')
-				const inside = await page.evaluate(
-					(sel: string) => {
-						// A modal <dialog> inerts the page: focus is inside it, or
-						// leaves the document altogether (activeElement is body).
-						const active = document.activeElement
-						return (
-							active === document.body
-							|| (document.querySelector(sel)?.contains(active) ?? false)
-						)
-					},
-					OVERLAY,
-				)
-				expect(inside, `Shift+Tab ${i + 1} never reached the page behind`).toBe(true)
+				const inside = await page.evaluate((sel: string) => {
+					// A modal <dialog> inerts the page: focus is inside it, or
+					// leaves the document altogether (activeElement is body).
+					const active = document.activeElement
+					return (
+						active === document.body
+						|| (document.querySelector(sel)?.contains(active) ?? false)
+					)
+				}, OVERLAY)
+				expect(
+					inside,
+					`Shift+Tab ${i + 1} never reached the page behind`,
+				).toBe(true)
 			}
 
 			// Escape rolls back like Cancel: the dialog goes, the select reverts.

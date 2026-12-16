@@ -56,10 +56,15 @@ async function menuStateAsDutch(browser: Browser): Promise<Record<string, any>> 
 	await ocs(admin, 'DELETE', `/ocs/v2.php/cloud/users/${USER}?format=json`, {})
 	let session: { page: Page; close: () => Promise<void> } | null = null
 	try {
-		const made = await ocs(admin, 'POST', '/ocs/v2.php/cloud/users?format=json', {
-			userid: USER,
-			password: PASS,
-		})
+		const made = await ocs(
+			admin,
+			'POST',
+			'/ocs/v2.php/cloud/users?format=json',
+			{
+				userid: USER,
+				password: PASS,
+			},
+		)
 		expect(made.http, made.text).toBe(200)
 		const lang = await ocs(
 			admin,
@@ -73,8 +78,11 @@ async function menuStateAsDutch(browser: Browser): Promise<Record<string, any>> 
 		await page.goto('/index.php/apps/files/', { waitUntil: 'domcontentloaded' })
 		return await page.evaluate(
 			() =>
-				(window as any).OCP?.InitialState?.loadState('thematiq', 'app-menu', null)
-				?? {},
+				(window as any).OCP?.InitialState?.loadState(
+					'thematiq',
+					'app-menu',
+					null,
+				) ?? {},
 		)
 	} finally {
 		await session?.close()
