@@ -931,6 +931,10 @@
 		312px 300px,
 		auto 100%;
 	pointer-events: none;
+	/* The layout sheet draws the watermark on this same pseudo-element at
+	   7% opacity and 720px high; the panel is a full-height solid layer. */
+	opacity: 1;
+	height: auto;
 }
 
 /* The app ring (the board's emblem hex with the six app hexes round it) is
@@ -948,9 +952,22 @@
 :root body#body-login .wrapper {
 	position: relative;
 	z-index: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
 	box-sizing: border-box;
 	min-height: 100vh;
-	padding-inline-start: var(--thematiq-login-split);
+	/* The form column is what the panel leaves. Named as width and margin,
+	   not padding: the NL Design sheet zeroes the wrapper's padding with
+	   !important and caps it at 500px, so a padded wrapper sat in the middle
+	   of the page and the card overlapped the panel. */
+	width: calc(100% - var(--thematiq-login-split)) !important;
+	max-width: none !important;
+	margin-inline: var(--thematiq-login-split) 0 !important;
+}
+
+:root body#body-login .wrapper > .v-align {
+	width: 100%;
 }
 
 /* The brand copy of the panel (board conduction/SignIn): the headline and
@@ -1009,7 +1026,67 @@
 	width: var(--thematiq-login-logo-width) !important;
 	height: 40px !important;
 	margin: 0 !important;
+	/* The image is named here, not through --nldesign-logo-url: a relative
+	   url() in a custom property resolves against the sheet that reads the
+	   variable (css/workplace-login.css), which is one level up from here,
+	   so the white wordmark was a 404. */
+	background-image: url('../../img/logos/conduction-new-dark.svg') !important;
 	background-position: left center !important;
+}
+
+/* The cobalt panel is the same in dark mode, but the form column and its card
+   follow the scheme: the page used to keep a light ground and a white card
+   with the dark scheme's light text on them (title and labels near-white on
+   white). */
+@media (prefers-color-scheme: dark) {
+	:root body#body-login:not([data-theme-light]) {
+		color-scheme: dark;
+		/* the NL Design sheet paints the body with this variable, !important */
+		--color-background-plain: var(--color-main-background);
+	}
+
+	:root body#body-login:not([data-theme-light]) .guest-box.login-box:not(#x) {
+		background: var(--color-main-background) !important;
+	}
+
+	/* the white wordmark on the dark ground of an error page */
+	:root
+		body#body-login:not(:has(.login-box)):not([data-theme-light])
+		#header.header-guest:not(#x)
+		.logo {
+		background-image: url('../../img/logos/conduction-new-dark.svg') !important;
+	}
+}
+
+/* Every guest page that is not the sign-in form (an error page, an expired
+   share link, a signed-out notice) is a centred card on the plain ground
+   under the coloured wordmark. The panel, its brand copy and the fixed
+   wordmark belong to the sign-in page, which is the one with the login box;
+   drawn on an error card they showed the headline white on a light ground
+   and shoved the card half off the page. */
+:root body#body-login:not(:has(.login-box))::before,
+:root body#body-login:not(:has(.login-box))::after,
+:root body#body-login:not(:has(.login-box)) .wrapper::before {
+	content: none !important;
+	display: none !important;
+}
+
+:root body#body-login:not(:has(.login-box)) .wrapper {
+	width: auto !important;
+	max-width: 500px !important;
+	margin-inline: auto !important;
+	padding-block-start: 0 !important;
+}
+
+:root body#body-login:not(:has(.login-box)) #header.header-guest:not(#x) {
+	position: static !important;
+	width: 100% !important;
+}
+
+:root body#body-login:not(:has(.login-box)) #header.header-guest:not(#x) .logo {
+	margin: 0 auto 28px !important;
+	background-image: url('../../img/logos/conduction-new.svg') !important;
+	background-position: center !important;
 }
 
 /* The form: no card on white, 400px at most. */
@@ -1108,8 +1185,9 @@
 	}
 
 	:root body#body-login .wrapper {
-		padding-inline-start: 0;
-		padding-block-start: 120px;
+		width: 100% !important;
+		margin-inline: 0 !important;
+		padding-block-start: 120px !important;
 	}
 
 	:root body#body-login::after,

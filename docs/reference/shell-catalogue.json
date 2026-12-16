@@ -1,6 +1,6 @@
 {
     "version": 1,
-    "generated_from": "sets:edbf780bbfd991cc",
+    "generated_from": "sets:fa0fe98b4aff9d8f",
     "sets": [
         {
             "id": "amsterdam",
@@ -4486,13 +4486,10 @@
                 "color-link-hover": "#1212ff",
                 "color-nav-background": "#ffffff",
                 "color-primary-light-hover": "#ececfe",
-                "color-primary-text": "#ffffff",
                 "color-success": "#18753c",
                 "color-success-rgb": "24, 117, 60",
-                "color-text-light": "#ffffff",
                 "color-warning": "#b34000",
                 "color-warning-rgb": "179, 64, 0",
-                "component-table-header-background-color": "transparent",
                 "hero-body-color": "#f5f5fe",
                 "hero-title-color": "#ffffff",
                 "nav-link-color": "#161616"
@@ -7871,8 +7868,6 @@
                     "color-focus": "#1b6de080",
                     "color-focus-rgb": "27, 109, 224",
                     "color-focus-ring": "#1b6de0",
-                    "color-header-background": "#b0b3f8",
-                    "color-header-text": "#9e9e9e",
                     "color-info": "#3371de",
                     "color-info-rgb": "51, 113, 222",
                     "color-link-hover": "#b0b3f8",

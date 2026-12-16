@@ -303,20 +303,37 @@ div.guest-box.login-box::after {
 	content: '' !important;
 	position: absolute !important;
 	/* If lint is defined, place logo near bottom of the lint strip; otherwise center in logo area */
-	top: calc(
-		max(var(--nldesign-size-lint-height, 0px), 100px) - 40px - 8px
+	top: var(
+		--thematiq-login-logo-top,
+		calc(max(var(--nldesign-size-lint-height, 0px), 100px) - 40px - 8px)
 	) !important;
 	left: 50% !important;
 	transform: translateX(-50%) !important;
-	width: 40px !important;
-	height: 32px !important;
-	background-image: var(--nldesign-logo-url, none) !important;
+	width: var(--thematiq-login-logo-box-width, 40px) !important;
+	height: var(--thematiq-login-logo-height, 32px) !important;
+	background-image: var(
+		--thematiq-login-logo-image,
+		var(--nldesign-logo-url, none)
+	) !important;
 	background-repeat: no-repeat !important;
 	background-position: center !important;
 	background-size: contain !important;
 	filter: var(--nldesign-logo-filter, none) !important;
 	z-index: 6 !important;
 	display: block !important;
+}
+
+/* A set that names a dark-mode login logo sets --thematiq-login-logo-image-dark. */
+@media (prefers-color-scheme: dark) {
+	#body-login .guest-box.login-box::after,
+	#body-login div.guest-box::after,
+	.guest-box.login-box::after,
+	div.guest-box.login-box::after {
+		background-image: var(
+			--thematiq-login-logo-image-dark,
+			var(--thematiq-login-logo-image, var(--nldesign-logo-url, none))
+		) !important;
+	}
 }
 
 /* Push login content below the lint bar or logo area */
@@ -1243,6 +1260,18 @@ button:not(.action-button):not(.cn-look-board *),
 	) {
 	padding: 0;
 	min-width: var(--button-size, var(--default-clickable-area, 34px));
+}
+
+/* An icon-only button (an NcActions toggle, an icon-only NcButton, or one whose empty text slot leaves only the icon, like Talk's emoji button) keeps the clickable area instead of the text padding above, so it does not outgrow its pane (the Notes note header toggle was 64px wide and clipped). */
+.button-vue.button-vue:is(
+		.button-vue--icon-only,
+		.action-item__menutoggle,
+		:has(> .button-vue__wrapper > .button-vue__icon)
+	):not(:has(.button-vue__text:not(:empty))) {
+	padding: 0;
+	/* The square of the button's own size (compact bars use the small size),
+	   the clickable area when the size sets none. */
+	min-width: var(--button-size, var(--default-clickable-area, 44px));
 }
 
 /* A touch screen needs a 44px hit area, whatever the size prop says. The large

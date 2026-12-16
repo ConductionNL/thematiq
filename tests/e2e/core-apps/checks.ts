@@ -355,3 +355,161 @@ export async function buttonSizeFindings(page: Page): Promise<Finding[]> {
 		return out
 	})
 }
+
+/**
+ * Talk's own surfaces, asserted where they were seen to fail under a token set:
+ * the sidebar tabs fit their icon and label (T1), the composer's emoji button
+ * does not sit over the placeholder (T2), and the conversation settings dialog
+ * is one surface with a title that fits its navigation column (T4).
+ * Returns nothing on a page that has none of them.
+ */
+export async function talkFindings(page: Page): Promise<Finding[]> {
+	return page.evaluate(() => {
+		const out: { check: string; target: string; detail: string }[] = []
+		for (const tab of Array.from(
+			document.querySelectorAll<HTMLElement>(
+				'.app-sidebar-tabs__nav [role="tab"]',
+			),
+		)) {
+			const box = tab.getBoundingClientRect()
+			if (!box.height) continue
+			for (const part of Array.from(
+				tab.querySelectorAll<HTMLElement>(
+					'[class*="sidebarTabsButton__name"], [class*="sidebarTabsButton__icon"]',
+				),
+			)) {
+				const r = part.getBoundingClientRect()
+				if (
+					r.bottom > box.bottom + 0.5
+					|| part.scrollHeight > part.clientHeight + 1
+				) {
+					out.push({
+						check: 'talk-sidebar-tab-clipped',
+						target: `[role=tab] ${part.className.toString().split(' ')[0]}`,
+						detail: `part ends ${Math.round(r.bottom)}px, tab ends ${Math.round(box.bottom)}px`,
+					})
+				}
+			}
+		}
+		const emoji = document.querySelector<HTMLElement>(
+			'.new-message-form__emoji-picker',
+		)
+		const input = document.querySelector<HTMLElement>(
+			'.new-message-form__input .rich-contenteditable__input',
+		)
+		if (emoji && input) {
+			// the glyph, not the 34px button around it: the button's padding may reach into the input's start padding
+			const e = (emoji.querySelector('svg') ?? emoji).getBoundingClientRect()
+			const i = input.getBoundingClientRect()
+			const textStart =
+				i.left + parseFloat(getComputedStyle(input).paddingLeft || '0')
+			if (e.right > textStart + 1) {
+				out.push({
+					check: 'talk-emoji-over-placeholder',
+					target: '.new-message-form__emoji-picker',
+					detail: `emoji button ends ${Math.round(e.right)}px, text starts ${Math.round(textStart)}px`,
+				})
+			}
+		}
+		const dialog = document.querySelector<HTMLElement>(
+			'.app-settings .modal-container',
+		)
+		const content = document.querySelector<HTMLElement>(
+			'.app-settings .dialog__content',
+		)
+		if (dialog && content) {
+			const a = getComputedStyle(dialog).backgroundColor
+			const b = getComputedStyle(content).backgroundColor
+			if (a !== b)
+				out.push({
+					check: 'dialog-two-grounds',
+					target: '.app-settings .modal-container',
+					detail: `box ${a}, content ${b}`,
+				})
+			const name = document.querySelector<HTMLElement>(
+				'.app-settings .dialog__name',
+			)
+			if (
+				name
+				&& name.scrollWidth > name.clientWidth + 1
+				&& getComputedStyle(name).overflowWrap === 'normal'
+			) {
+				out.push({
+					check: 'dialog-title-clipped',
+					target: '.app-settings .dialog__name',
+					detail: `title ${name.scrollWidth}px in ${name.clientWidth}px`,
+				})
+			}
+		}
+		return out
+	})
+}
+
+/**
+ * A guest page that is not the sign-in form (an error page, an expired share
+ * link) is a centred card on the set's ground: the sign-in hero (a panel
+ * drawn on the body's pseudo-elements and its brand copy) is not drawn, the
+ * card lies inside the window, and the sign-in page keeps its own.
+ */
+export async function guestPageFindings(
+	page: Page,
+	isSignIn: boolean,
+): Promise<Finding[]> {
+	return page.evaluate((signIn) => {
+		const out: { check: string; target: string; detail: string }[] = []
+		// the sign-in hero is a fixed pseudo-element that paints a ground or copy;
+		// a set's watermark is a fixed pseudo-element too, but transparent and empty
+		const copyOf = (s: CSSStyleDeclaration) =>
+			s.content.replace(/^["']|["']$/g, '').trim()
+		const paints = (s: CSSStyleDeclaration) =>
+			s.backgroundColor !== 'rgba(0, 0, 0, 0)'
+			&& s.backgroundColor !== 'transparent'
+		const hero = ['::before', '::after'].filter((pseudo) => {
+			const s = getComputedStyle(document.body, pseudo)
+			return (
+				s.content !== 'none'
+				&& s.display !== 'none'
+				&& s.position === 'fixed'
+				&& Number.parseFloat(s.width) > 200
+				&& (paints(s) || copyOf(s) !== '')
+			)
+		})
+		if (!signIn && hero.length > 0) {
+			out.push({
+				check: 'guest:hero-on-error-page',
+				target: `body${hero.join(', body')}`,
+				detail: 'the sign-in hero is drawn behind a page that is not the sign-in form',
+			})
+		}
+		if (signIn) {
+			// a drawn panel must be solid: the watermark's 7% opacity once faded it
+			const s = getComputedStyle(document.body, '::before')
+			if (
+				s.content !== 'none'
+				&& paints(s)
+				&& Number.parseFloat(s.opacity) < 1
+				&& Number.parseFloat(s.width) > 200
+			) {
+				out.push({
+					check: 'guest:faded-hero',
+					target: 'body::before',
+					detail: `opacity ${s.opacity} on the sign-in panel`,
+				})
+			}
+		}
+		const card = document.querySelector(
+			'.guest-box:not(footer), .body-login-container',
+		)
+		if (card) {
+			const r = card.getBoundingClientRect()
+			if (r.left < 0 || r.right > innerWidth + 1 || r.top < 0) {
+				out.push({
+					check: 'guest:card-off-screen',
+					target: card.className.toString(),
+					detail: `card at ${Math.round(r.left)},${Math.round(r.top)} width ${Math.round(r.width)} in a ${innerWidth}px window`,
+				})
+			}
+		}
+		return out
+	}, isSignIn)
+}

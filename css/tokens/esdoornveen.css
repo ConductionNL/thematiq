@@ -55,6 +55,10 @@
 
 	/* Logo image */
 	--nldesign-logo-url: url('../../img/logos/esdoornveen.svg');
+	/* Login card logo box. */
+	--thematiq-login-logo-top: 28px;
+	--thematiq-login-logo-box-width: 200px;
+	--thematiq-login-logo-height: 44px;
 	/* The logo is a wordmark, 3.97 times as wide as it is high.
 	 * 127px gives it 32px of height in Nextcloud's header. */
 	--nldesign-logo-width: 127px;

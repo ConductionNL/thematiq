@@ -449,24 +449,11 @@ for (const [id, want] of Object.entries(SETS)) {
 			}
 		})
 
-		it('gives the wordmark 200 by 44 pixels on the login card', () => {
-			const decls = {}
-			postcss.parse(OVERRIDES_CSS).walkRules((rule) => {
-				if (
-					rule.selectors
-						.map((s) => s.trim())
-						.includes('#body-login .guest-box.login-box::after')
-				) {
-					rule.walkDecls((d) => {
-						decls[d.prop] = d.value + (d.important ? ' !important' : '')
-					})
-				}
-			})
-			expect(decls).toEqual({
-				top: '28px !important',
-				width: '200px !important',
-				height: '44px !important',
-			})
+		it('gives the wordmark 200 by 44 pixels on the login card, by tokens', () => {
+			expect(LIGHT['--thematiq-login-logo-top']).toBe('28px')
+			expect(LIGHT['--thematiq-login-logo-box-width']).toBe('200px')
+			expect(LIGHT['--thematiq-login-logo-height']).toBe('44px')
+			expect(OVERRIDES_CSS).not.toMatch(/login-box::after/)
 		})
 
 		it('writes ink on the solid accent only where white would fail', () => {

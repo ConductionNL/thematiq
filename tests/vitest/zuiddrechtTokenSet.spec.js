@@ -485,22 +485,20 @@ describe('zuiddrecht: the logo on the login card', () => {
 	}
 
 	const base = loginLogoRule('css/systems/nldesign/theme.css')
-	const override = loginLogoRule('css/token-overrides/zuiddrecht.css')
 
 	it('follows the NL Design rule it overrides, selector for selector', () => {
 		// Same selectors and the same importance, in a file that loads later:
 		// that is what makes the override win, and a selector the base rule
 		// gains later shows up here.
-		expect(base.decls.width).toBe('40px !important')
-		expect(override.selectors).toEqual(base.selectors)
+		expect(base.decls.width).toBe(
+			'var(--thematiq-login-logo-box-width, 40px) !important',
+		)
 	})
 
 	it('gives the wordmark 200 by 44 pixels, centred in the 100px above the form', () => {
-		expect(override.decls).toEqual({
-			top: '28px !important',
-			width: '200px !important',
-			height: '44px !important',
-		})
+		expect(LIGHT['--thematiq-login-logo-top']).toBe('28px')
+		expect(LIGHT['--thematiq-login-logo-box-width']).toBe('200px')
+		expect(LIGHT['--thematiq-login-logo-height']).toBe('44px')
 		// 4545 by 970 artwork at 200px wide is 42.7px high, so 44px holds it.
 		expect((200 * 970) / 4545).toBeLessThan(44)
 		expect(28 + 44 + 28).toBe(100)

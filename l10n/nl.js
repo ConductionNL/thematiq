@@ -1538,6 +1538,7 @@ OC.L10N.register(
         "Search token sets": "Zoek tokensets",
         "Own token set": "Eigen tokenset",
         "Design system": "Ontwerpsysteem",
+        "Builds on": "Bouwt voort op",
         "Primary colour": "Primaire kleur",
         "Layout": "Indeling",
         "Show more": "Meer tonen",

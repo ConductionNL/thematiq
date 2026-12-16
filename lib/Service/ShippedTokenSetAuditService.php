@@ -210,9 +210,13 @@ class ShippedTokenSetAuditService implements ShippedTokenSetAuditServiceInterfac
 	public function resolveDeclarations(string $appPath, string $id, array $theming): array {
 		$declarations = $this->parser->parseFile(filePath: $appPath . '/css/systems/nldesign/defaults.css');
 
-		$tokenCss = $this->files->read(store: $this->store, appPath: $appPath, name: 'css/tokens/' . $id . '.css');
-		if ($tokenCss !== null) {
-			$declarations = $this->withOwnTokens(declarations: $declarations, tokenCss: $tokenCss);
+		// A set that extends another is measured on its whole chain, root first, the order
+		// TokenSetLayers emits the token files in.
+		foreach ((new ManifestTokenSetChain())->members(appPath: $appPath, setId: $id) as $member) {
+			$tokenCss = $this->files->read(store: $this->store, appPath: $appPath, name: 'css/tokens/' . $member . '.css');
+			if ($tokenCss !== null) {
+				$declarations = $this->withOwnTokens(declarations: $declarations, tokenCss: $tokenCss);
+			}
 		}
 
 		// Background is managed by Nextcloud theming for many sets, so it is
@@ -412,9 +416,12 @@ class ShippedTokenSetAuditService implements ShippedTokenSetAuditServiceInterfac
 			$this->parser->parseFile(filePath: $appPath . '/css/public-bridge.css')
 		);
 
-		// An unknown set has no file: an empty one parses to no declarations.
-		$tokenCss = ($this->files->read(store: $this->store, appPath: $appPath, name: 'css/tokens/' . $id . '.css') ?? '');
-		$declarations = array_merge($declarations, ($this->parser->parseDeclarations(content: $tokenCss) ?? []));
+		// An unknown set has no file: an empty one parses to no declarations. A set that
+		// extends another layers its ancestors' files first.
+		foreach ((new ManifestTokenSetChain())->members(appPath: $appPath, setId: $id) as $member) {
+			$tokenCss = ($this->files->read(store: $this->store, appPath: $appPath, name: 'css/tokens/' . $member . '.css') ?? '');
+			$declarations = array_merge($declarations, ($this->parser->parseDeclarations(content: $tokenCss) ?? []));
+		}
 
 		// NOT theming.background_color, which resolveDeclarations() falls back
 		// to: that is Nextcloud's login background (vng's is #0277BD), and a
