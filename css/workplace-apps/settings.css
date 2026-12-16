@@ -1,0 +1,596 @@
+/**
+ * Workplace app layer: the personal settings pages (Nextcloud 35 server
+ * settings: /settings/user, /settings/user/security, /settings/user/theming),
+ * drawn as the boards StPersonal, StSecurity, StAppearance, StPhone and their
+ * dark twins.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * Loaded only on the settings pages, after css/workplace-layout.css, and only
+ * while the workplace layout is light (LayoutStylesheets::forApp()). The values
+ * follow screens-src/conduction/SettingsApp.buildmap.md in
+ * ConductionNL/design-system. Colours come from the set's scale (`--c-cobalt-*`)
+ * through the local `--st-*` names below, which flip once for the dark scheme,
+ * so no rule repeats a dark value. CSS only: nothing is added to or removed
+ * from the server's markup.
+ */
+
+:root {
+	--st-panel: var(--c-white, #fff);
+	--st-edge: var(--c-cobalt-100, #dce3f0);
+	--st-field-edge: var(--c-cobalt-400, #4d69a4);
+	--st-ink: var(--c-cobalt-700, #152d5c);
+	--st-strong: var(--c-cobalt-900, #0a172f);
+	--st-muted: var(--c-cobalt-400, #4d69a4);
+	--st-icon: var(--c-cobalt-400, #4d69a4);
+	--st-accent: var(--c-cobalt-500, #21468b);
+	--st-on-accent: var(--c-white, #fff);
+	--st-open: var(--c-cobalt-100, #dce3f0);
+	--st-head: var(--c-cobalt-100, #dce3f0);
+	--st-head-ink: var(--c-cobalt-700, #152d5c);
+	--st-track: var(--c-cobalt-100, #dce3f0);
+	--st-note: var(--c-cobalt-100, #dce3f0);
+	--st-preview-edge: var(--c-cobalt-100, #dce3f0);
+	--st-hex: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+	--st-mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not(:has(> body:is([data-theme-light], [data-theme-light-highcontrast]))) {
+		--st-panel: var(--c-cobalt-800, #102246);
+		--st-edge: var(--c-cobalt-600, #1b3a75);
+		--st-field-edge: var(--c-cobalt-300, #8095bd);
+		--st-ink: var(--c-cobalt-100, #dce3f0);
+		--st-strong: var(--c-white, #fff);
+		--st-muted: var(--c-cobalt-200, #b6c2dd);
+		--st-icon: var(--c-cobalt-200, #b6c2dd);
+		--st-accent: var(--c-cobalt-300, #8095bd);
+		--st-on-accent: var(--c-cobalt-900, #0a172f);
+		--st-open: var(--c-cobalt-700, #152d5c);
+		--st-head: var(--c-cobalt-700, #152d5c);
+		--st-head-ink: var(--c-cobalt-100, #dce3f0);
+		--st-track: var(--c-cobalt-700, #152d5c);
+		--st-note: var(--c-cobalt-700, #152d5c);
+		--st-preview-edge: var(--c-cobalt-600, #1b3a75);
+	}
+}
+
+:root:has(> body[data-theme-dark], > body[data-theme-dark-highcontrast]) {
+	--st-panel: var(--c-cobalt-800, #102246);
+	--st-edge: var(--c-cobalt-600, #1b3a75);
+	--st-field-edge: var(--c-cobalt-300, #8095bd);
+	--st-ink: var(--c-cobalt-100, #dce3f0);
+	--st-strong: var(--c-white, #fff);
+	--st-muted: var(--c-cobalt-200, #b6c2dd);
+	--st-icon: var(--c-cobalt-200, #b6c2dd);
+	--st-accent: var(--c-cobalt-300, #8095bd);
+	--st-on-accent: var(--c-cobalt-900, #0a172f);
+	--st-open: var(--c-cobalt-700, #152d5c);
+	--st-head: var(--c-cobalt-700, #152d5c);
+	--st-head-ink: var(--c-cobalt-100, #dce3f0);
+	--st-track: var(--c-cobalt-700, #152d5c);
+	--st-note: var(--c-cobalt-700, #152d5c);
+	--st-preview-edge: var(--c-cobalt-600, #1b3a75);
+}
+
+/* ---- Navigation: 264px, the heading Persoonlijk, the sections. ---- */
+
+:is(#content, #content-vue).app-settings
+	#app-navigation-vue.app-navigation__content {
+	background: var(--st-panel) !important;
+	border-right: 1px solid var(--st-edge);
+}
+
+/* 264px on a desktop only: below 1024px Nextcloud slides the panel out by its own width. */
+@media (min-width: 1025px) {
+	:is(#content, #content-vue).app-settings
+		#app-navigation-vue.app-navigation__content {
+		width: 264px;
+	}
+}
+
+:is(#content, #content-vue).app-settings .app-navigation-caption--heading {
+	min-height: 36px;
+	padding: 8px 8px 0 16px;
+}
+
+:is(#content, #content-vue).app-settings .app-navigation-caption__name {
+	font: 500 11px var(--st-mono) !important;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--st-muted) !important;
+}
+
+:is(#content, #content-vue).app-settings
+	li.app-navigation-entry-wrapper
+	.app-navigation-entry {
+	min-height: 44px;
+	border-radius: 6px;
+}
+
+:is(#content, #content-vue).app-settings .app-navigation-entry-link {
+	gap: 0;
+	padding: 0 !important;
+	font: 500 15px var(--font-face, Figtree, sans-serif);
+	color: var(--st-ink) !important;
+}
+
+:is(#content, #content-vue).app-settings .app-navigation-entry-icon {
+	width: 44px !important;
+	color: var(--st-icon);
+}
+
+:is(#content, #content-vue).app-settings .app-navigation-entry.active {
+	background: var(--st-open) !important;
+	box-shadow: inset 3px 0 0 var(--st-accent);
+	border-radius: 0 6px 6px 0 !important;
+}
+
+:is(#content, #content-vue).app-settings
+	.app-navigation-entry.active
+	.app-navigation-entry__name {
+	font-weight: 700;
+	color: var(--st-strong);
+}
+
+:is(#content, #content-vue).app-settings .settings-content {
+	padding-top: 22px;
+}
+
+:is(#content, #content-vue).app-settings .app-navigation-toggle {
+	color: var(--st-accent) !important;
+}
+
+/* ---- Personal info: one card, three columns of section boxes. ---- */
+
+:is(#content, #content-vue).app-settings #personal-settings {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 0 10px;
+	padding: 12px 16px;
+	margin: 16px 24px;
+	border-radius: 16px;
+	background: var(--st-panel);
+	border: 1px solid var(--st-edge);
+	box-shadow: 0 1px 2px rgba(33, 70, 139, 0.08);
+}
+
+:is(#content, #content-vue).app-settings #personal-settings section {
+	padding: 10px;
+}
+
+:is(#content, #content-vue).app-settings .headerbar-label {
+	margin-top: 12px;
+	min-height: 34px;
+	gap: 8px;
+}
+
+:is(#content, #content-vue).app-settings
+	:is(.headerbar-label label, .headerbar__heading) {
+	font: 700 16px/1.3 var(--font-face, Figtree, sans-serif);
+	color: var(--st-strong);
+}
+
+:is(#content, #content-vue).app-settings h3.headerbar__heading {
+	font-size: 17px;
+}
+
+:is(#content, #content-vue).app-settings
+	.federation-control
+	.action-item__menutoggle {
+	width: 40px !important;
+	height: 40px !important;
+	color: var(--st-accent);
+}
+
+:is(#content, #content-vue).app-settings
+	:is(.property .input-field__input, .native-datetime-picker--input) {
+	height: 40px !important;
+	border: 1px solid var(--st-field-edge) !important;
+	border-radius: 6px !important;
+	padding: 0 12px;
+	font: 400 15px var(--font-face, Figtree, sans-serif);
+	color: var(--st-strong);
+	background: var(--st-panel);
+	box-shadow: none !important;
+}
+
+:is(#content, #content-vue).app-settings
+	:is(.property__helper-text-message, .section-emails em) {
+	padding: 4px 0;
+	font: 400 14px var(--font-face, Figtree, sans-serif);
+	color: var(--st-muted);
+}
+
+:is(#content, #content-vue).app-settings
+	.section-emails
+	.headerbar-label
+	.button-vue--vue-tertiary {
+	margin-left: auto;
+	height: 40px;
+	font: 600 14px var(--font-face, Figtree, sans-serif);
+	color: var(--st-accent);
+}
+
+:is(#content, #content-vue).app-settings .email__actions .button-vue {
+	width: 40px;
+	height: 40px;
+	color: var(--st-accent);
+}
+
+/* The avatar: the set's hex. */
+:is(#content, #content-vue).app-settings #vue-avatar-section .avatar__container {
+	gap: 16px;
+	margin-top: 8px;
+}
+
+:is(#content, #content-vue).app-settings .avatar__preview .avatardiv {
+	width: 180px !important;
+	height: 208px !important;
+	border-radius: 0 !important;
+	clip-path: var(--st-hex);
+	background: var(--st-accent);
+	color: var(--st-on-accent);
+	font: 700 60px var(--font-face, Figtree, sans-serif);
+}
+
+:is(#content, #content-vue).app-settings .avatar__preview .avatardiv img {
+	clip-path: inherit;
+	border-radius: 0 !important;
+}
+
+:is(#content, #content-vue).app-settings
+	.avatar__buttons
+	.button-vue--vue-secondary {
+	width: 44px;
+	height: 44px;
+	border: 1px solid var(--st-field-edge);
+	border-radius: 6px;
+	color: var(--st-accent);
+}
+
+:is(#content, #content-vue).app-settings .avatar__container > span {
+	font-size: 14px;
+	color: var(--st-muted);
+	text-align: center;
+}
+
+/* The profile box and its preview card. */
+:is(#content, #content-vue).app-settings
+	.personal-settings-setting-box-profile
+	.checkbox-container {
+	min-height: 44px;
+}
+
+:is(#content, #content-vue).app-settings .preview-card {
+	margin: 14px 0;
+	border-radius: 10px;
+	border: 1px solid var(--st-edge);
+	box-shadow: none;
+}
+
+:is(#content, #content-vue).app-settings .preview-card__header {
+	height: 70px;
+	background: var(--st-accent);
+	padding: 0 16px 10px 80px;
+	font: 700 18px var(--font-face, Figtree, sans-serif);
+	color: var(--st-on-accent);
+}
+
+:is(#content, #content-vue).app-settings .preview-card__avatar {
+	left: 18px;
+	top: 40px;
+}
+
+:is(#content, #content-vue).app-settings .preview-card__avatar .avatardiv {
+	width: 48px !important;
+	height: 55px !important;
+	border-radius: 0 !important;
+	clip-path: var(--st-hex);
+}
+
+:is(#content, #content-vue).app-settings
+	.preview-card__avatar
+	.avatardiv__user-status {
+	display: none;
+}
+
+:is(#content, #content-vue).app-settings .preview-card__footer {
+	padding: 6px 16px 0 80px;
+	font-size: 14px;
+	color: var(--st-muted);
+}
+
+/* The details box. */
+:is(#content, #content-vue).app-settings .details {
+	margin: 10px 32px 10px 0;
+	gap: 16px;
+}
+
+:is(#content, #content-vue).app-settings :is(.details__groups, .details__quota) {
+	display: grid;
+	grid-template-columns: 20px minmax(0, 1fr);
+	column-gap: 10px;
+}
+
+:is(#content, #content-vue).app-settings :is(.details__groups, .details__quota) svg {
+	fill: var(--st-icon);
+}
+
+:is(#content, #content-vue).app-settings .details p {
+	font-size: 15px;
+	color: var(--st-strong);
+}
+
+:is(#content, #content-vue).app-settings .details .progress-bar {
+	height: 6px;
+	border-radius: 3px;
+	background: var(--st-track);
+}
+
+/* Language, locale, first day, timezone. */
+:is(#content, #content-vue).app-settings
+	:is(
+		.language__select,
+		.locale__select,
+		.fdow-section__day-select,
+		.timezone-section
+	)
+	.vs__dropdown-toggle {
+	height: 44px;
+	margin: 6px 0 4px;
+	border: 1px solid var(--st-field-edge) !important;
+	border-radius: 6px !important;
+	box-shadow: none !important;
+	font: 400 15px var(--font-face, Figtree, sans-serif);
+}
+
+:is(#content, #content-vue).app-settings .language a em {
+	font-style: normal;
+	color: var(--st-accent);
+	text-decoration: underline;
+	display: inline-block;
+	min-height: 24px;
+	line-height: 24px;
+}
+
+:is(#content, #content-vue).app-settings .locale .example {
+	display: grid;
+	grid-template-columns: 20px minmax(0, 1fr);
+	column-gap: 10px;
+	margin: 10px 0;
+	font-size: 15px;
+	color: var(--st-strong);
+}
+
+:is(#content, #content-vue).app-settings .locale .example svg {
+	fill: var(--st-icon);
+}
+
+/* ---- Security: the password form, the sections, the devices table. ---- */
+
+:is(#content, #content-vue).app-settings .settings-section--limit-width {
+	padding: 30px;
+	border-bottom: 1px solid var(--st-edge);
+}
+
+:is(#content, #content-vue).app-settings .settings-section__name {
+	font: 700 22px/1.25 var(--font-face, Figtree, sans-serif) !important;
+	letter-spacing: -0.02em;
+	color: var(--st-strong);
+}
+
+:is(#content, #content-vue).app-settings
+	.settings-section--limit-width
+	.input-field__input {
+	height: 40px !important;
+	border: 1px solid var(--st-field-edge) !important;
+	border-radius: 6px !important;
+	padding-right: 44px;
+}
+
+:is(#content, #content-vue).app-settings
+	.settings-section--limit-width
+	.input-field__trailing-button {
+	width: 36px;
+	height: 36px;
+	color: var(--st-accent);
+}
+
+:is(#content, #content-vue).app-settings
+	.settings-section--limit-width
+	.button-vue--vue-primary {
+	height: 44px;
+	font: 600 15px var(--font-face, Figtree, sans-serif);
+	background: var(--st-accent) !important;
+	color: var(--st-on-accent) !important;
+	border-radius: 6px;
+}
+
+:is(#content, #content-vue).app-settings .section {
+	padding: 28px 32px;
+	margin: 16px 24px;
+	border-radius: 16px;
+	background: var(--st-panel);
+	border: 1px solid var(--st-edge);
+	box-shadow: 0 1px 2px rgba(33, 70, 139, 0.08);
+}
+
+:is(#content, #content-vue).app-settings .section h2 {
+	font: 700 22px/1.25 var(--font-face, Figtree, sans-serif);
+	color: var(--st-strong);
+}
+
+:is(#content, #content-vue).app-settings .section .icon-info {
+	width: 40px;
+	height: 40px;
+	color: var(--st-accent);
+}
+
+:is(#content, #content-vue).app-settings .settings-hint {
+	font: 400 15px/1.5 var(--font-face, Figtree, sans-serif);
+	color: var(--st-muted);
+}
+
+:is(#content, #content-vue).app-settings #two-factor-auth h3 {
+	margin: 24px 0 12px;
+	font: 700 17px/1.3 var(--font-face, Figtree, sans-serif);
+}
+
+:is(#content, #content-vue).app-settings
+	:is(#twofactor-totp-settings, #twofactor-backupcodes-settings) {
+	margin-left: 20px;
+}
+
+:is(#content, #content-vue).app-settings #totp-enabled + label {
+	min-height: 44px;
+	font: 600 15px var(--font-face, Figtree, sans-serif);
+}
+
+:is(#content, #content-vue).app-settings .notecard--info {
+	padding: 8px 12px;
+	border-radius: 6px;
+	background: var(--st-note) !important;
+	border-left: 3px solid var(--st-accent) !important;
+	color: var(--st-strong);
+}
+
+:is(#content, #content-vue).app-settings .notecard--info svg {
+	fill: var(--st-accent);
+}
+
+:is(#content, #content-vue).app-settings #app-tokens-table.token-list {
+	margin-top: 5px;
+}
+
+:is(#content, #content-vue).app-settings #app-tokens-table th {
+	padding: 10px 0 10px 50px;
+	background: var(--st-head);
+	font: 500 11px var(--st-mono);
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--st-head-ink);
+}
+
+:is(#content, #content-vue).app-settings #app-tokens-table th:first-child {
+	border-radius: 6px 0 0 6px;
+}
+
+:is(#content, #content-vue).app-settings #app-tokens-table th:last-child {
+	border-radius: 0 6px 6px 0;
+}
+
+:is(#content, #content-vue).app-settings #app-tokens-table tr.auth-token td {
+	height: 54px;
+	border-bottom: 1px solid var(--st-edge);
+	font-size: 15px;
+	color: var(--st-strong);
+}
+
+:is(#content, #content-vue).app-settings .auth-token__name .icon-vue {
+	width: 34px;
+	height: 34px;
+	color: var(--st-icon);
+}
+
+:is(#content, #content-vue).app-settings .auth-token--current .auth-token__name {
+	font-weight: 600;
+}
+
+:is(#content, #content-vue).app-settings .auth-token__last-activity {
+	font: 400 12px var(--st-mono);
+	color: var(--st-muted);
+}
+
+:is(#content, #content-vue).app-settings
+	.auth-token__actions
+	.action-item__menutoggle {
+	width: 40px !important;
+	height: 40px !important;
+	color: var(--st-accent);
+}
+
+/* ---- Appearance: the theme rows, primary colour and background. ---- */
+
+:is(#content, #content-vue).app-settings .settings-section.theming {
+	margin: 28px;
+	padding-bottom: 20px;
+	max-width: 900px;
+}
+
+:is(#content, #content-vue).app-settings .settings-section.theming p {
+	font: 400 15px/1.5 var(--font-face, Figtree, sans-serif);
+	color: var(--st-strong);
+}
+
+:is(#content, #content-vue).app-settings .settings-section.theming p a {
+	display: inline-block;
+	min-height: 24px;
+	font-weight: 600;
+	color: var(--st-accent);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+:is(#content, #content-vue).app-settings .theming__preview-list {
+	gap: 30px;
+	margin-top: 30px;
+}
+
+:is(#content, #content-vue).app-settings .theming__preview {
+	gap: 30px;
+}
+
+:is(#content, #content-vue).app-settings .theming__preview-image {
+	width: 256px !important;
+	height: 160px !important;
+	border-radius: 6px;
+	border: 1px solid var(--st-preview-edge);
+}
+
+:is(#content, #content-vue).app-settings .theming__preview-description h3 {
+	margin: 24px 0 0;
+	font: 700 17px/1.3 var(--font-face, Figtree, sans-serif);
+}
+
+:is(#content, #content-vue).app-settings .theming__preview-explanation {
+	margin: 0 0 10px;
+	font-size: 15px;
+	color: var(--st-ink);
+}
+
+:is(#content, #content-vue).app-settings .theming__preview-toggle {
+	min-height: 44px;
+	gap: 10px;
+	font-size: 15px;
+}
+
+:is(#content, #content-vue).app-settings .settings-section__desc {
+	font: 400 15px/1.5 var(--font-face, Figtree, sans-serif);
+	color: var(--st-muted);
+}
+
+:is(#content, #content-vue).app-settings .background [aria-pressed='true'] {
+	outline: 3px solid var(--st-accent);
+	outline-offset: 2px;
+}
+
+/* ---- Phone: the sections as the full screen, one column. ---- */
+
+@media (max-width: 1024px) {
+	:is(#content, #content-vue).app-settings .settings-content {
+		padding-top: 56px;
+	}
+
+	:is(#content, #content-vue).app-settings #personal-settings {
+		grid-template-columns: 1fr;
+		margin: 8px 12px;
+		padding: 8px;
+	}
+
+	:is(#content, #content-vue).app-settings .avatar__preview .avatardiv {
+		width: 120px !important;
+		height: 139px !important;
+	}
+}
