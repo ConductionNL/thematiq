@@ -283,6 +283,8 @@ describe('header brand', () => {
 		const host = document.querySelector('.thematiq-brand-host')
 		const link = host.querySelector('a.thematiq-brand')
 		expect(link.getAttribute('href')).toBe('/apps/mail/')
+		// The text is hidden on a phone: the link needs a name of its own.
+		expect(link.getAttribute('aria-label')).toBe('Mail')
 
 		const emblem = link.querySelector('img.thematiq-brand__emblem')
 		expect(emblem.getAttribute('src')).toBe('/emblem.svg')

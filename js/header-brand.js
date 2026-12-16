@@ -298,6 +298,10 @@
 		if (name.textContent !== wanted) {
 			name.textContent = wanted
 		}
+		var link = host.querySelector('a.thematiq-brand')
+		if (link !== null && link.getAttribute('aria-label') !== wanted) {
+			link.setAttribute('aria-label', wanted)
+		}
 	}
 
 	/**
@@ -314,6 +318,12 @@
 		var link = document.createElement('a')
 		link.className = 'thematiq-brand'
 		link.href = brand.href
+		// On a phone the text is hidden and the emblem is decorative: the link
+		// keeps a name of its own (axe link-name).
+		var linkName = brand.name !== '' ? brand.name : brand.caption
+		if (linkName !== '') {
+			link.setAttribute('aria-label', linkName)
+		}
 
 		if (brand.emblem !== '') {
 			// Decorative beside the name: the name already says whose app it is.
