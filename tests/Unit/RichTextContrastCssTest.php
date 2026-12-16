@@ -160,6 +160,30 @@ class RichTextContrastCssTest extends TestCase {
 	}
 
 	/**
+	 * Avatar initials read the main text colour, not the generated hue.
+	 *
+	 * @return void
+	 */
+	public function testAvatarInitialsReadTheMainTextColour(): void {
+		$this->assertMatchesRegularExpression(
+			pattern: '/\.avatardiv \.avatardiv__initials-wrapper \.avatardiv__initials\s*\{\s*color: var\(--color-main-text\) !important;/',
+			string: $this->css()
+		);
+	}
+
+	/**
+	 * The composer's start offset clears the emoji button.
+	 *
+	 * @return void
+	 */
+	public function testComposerStartOffsetClearsTheEmojiButton(): void {
+		$this->assertMatchesRegularExpression(
+			pattern: '/\.new-message-form \.rich-contenteditable\s*\{\s*--contenteditable-inline-start-offset: max\(/',
+			string: $this->css()
+		);
+	}
+
+	/**
 	 * The file ships as a contrast layer.
 	 *
 	 * @return void
