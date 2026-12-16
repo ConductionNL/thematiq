@@ -395,8 +395,11 @@ describe('baarn: every text pair reaches AA', () => {
 })
 
 describe('baarn: the dark workspace', () => {
-	it('puts the workspace below the cards, in both dark scopes', () => {
+	it('gets the workspace below the cards from the generator, in both dark scopes', () => {
 		for (const scope of [OVERRIDES.media, OVERRIDES.explicit]) {
+			expect(scope[SURFACE]).toBeUndefined()
+		}
+		for (const scope of [GENERATED.media, GENERATED.explicit]) {
 			expect(scope[SURFACE]).toBe('#121315')
 			expect(scope['--color-background-plain']).toBe(scope[SURFACE])
 			expect(luminance(scope[SURFACE])).toBeLessThan(

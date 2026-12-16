@@ -450,7 +450,7 @@ describe('zuidwaard: every text pair reaches AA', () => {
 })
 
 describe('zuidwaard: the dark workspace', () => {
-	it('sets the dark page, the surface and the sun badge in both dark scopes, and no colour in the light', () => {
+	it('sets only the sun badge in both dark scopes, and no colour in the light', () => {
 		// Outside the dark scopes the file holds geometry only (the login
 		// logo box): every colour there goes through a token, so no colour
 		// literal of its own, and the generated dark variant keeps up on its
@@ -476,37 +476,40 @@ describe('zuidwaard: the dark workspace', () => {
 		expect(literals).toEqual([])
 
 		for (const scope of [OVERRIDES.media, OVERRIDES.explicit]) {
-			// The page and surface, and the sun badge the generator would have
-			// dimmed to a dark orange with white on it.
+			// The sun badge the generator would have dimmed to a dark orange
+			// with white on it; the page and surface are derived.
 			expect(Object.keys(scope).sort()).toEqual([
-				'--color-background-plain',
-				'--color-background-plain-text',
-				SURFACE,
 				'--nldesign-component-navigation-badge-background-color',
 				'--nldesign-component-navigation-badge-color',
 			])
-			expect(scope['--color-background-plain']).toBe(scope[SURFACE])
 			expect(
 				scope['--nldesign-component-navigation-badge-background-color'],
 			).toBe('#f28c28')
 		}
 	})
 
-	it('puts the workspace below the cards, where the generator put it above', () => {
-		const pinned = OVERRIDES.explicit[SURFACE]
-		expect(luminance(pinned)).toBeLessThan(luminance(MAIN_BACKGROUND.dark))
-		expect(luminance(GENERATED.explicit[SURFACE])).toBeGreaterThan(
-			luminance(MAIN_BACKGROUND.dark),
-		)
+	it('gets the workspace and page below the cards from the generator', () => {
+		for (const scope of [GENERATED.media, GENERATED.explicit]) {
+			expect(luminance(scope[SURFACE])).toBeLessThan(
+				luminance(MAIN_BACKGROUND.dark),
+			)
+			expect(scope['--color-background-plain']).toBe(scope[SURFACE])
+		}
 	})
 
-	it('outranks the generated dark file, which loads after it', () => {
+	it('outranks the generated dark file with its sun badge', () => {
 		// Same scopes, one more simple selector in front: (0,2,1) against (0,1,1).
 		const selectors = []
 		postcss
 			.parse(read('css/token-overrides/zuidwaard.css'))
 			.walkRules((rule) => {
-				if (rule.nodes.some((node) => node.prop === SURFACE)) {
+				if (
+					rule.nodes.some(
+						(node) =>
+							node.prop
+							=== '--nldesign-component-navigation-badge-background-color',
+					)
+				) {
 					selectors.push(
 						...rule.selectors.map((sel) =>
 							sel.replace(/\s+/g, ' ').trim(),
