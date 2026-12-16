@@ -1,0 +1,946 @@
+/**
+ * Workplace app layer: Talk (spreed 25 on Nextcloud 35), drawn as the boards
+ * TkConversation, TkSidebar, TkSettings, their dark twins and TkConversationPhone.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * Loaded only on Talk's own pages, after css/workplace-layout.css, and only
+ * while the workplace layout is light (LayoutStylesheets::forApp()). The values
+ * follow screens-src/conduction/TalkApp.buildmap.md in ConductionNL/design-system.
+ * Colours come from the set's scale (`--c-cobalt-*`) through the local `--tk-*`
+ * names below, which flip once for the dark scheme, so no rule repeats a dark
+ * value. Nothing here adds, removes or reorders markup.
+ */
+
+:root {
+	--tk-ground: var(--c-cobalt-50, #eef2f8);
+	--tk-panel: var(--c-white, #fff);
+	--tk-edge: var(--c-cobalt-100, #dce3f0);
+	--tk-edge-strong: var(--c-cobalt-200, #b6c2dd);
+	--tk-field-edge: var(--c-cobalt-300, #8095bd);
+	--tk-ink: var(--c-cobalt-700, #152d5c);
+	--tk-strong: var(--c-cobalt-900, #0a172f);
+	--tk-muted: var(--c-cobalt-400, #4d69a4);
+	--tk-accent: var(--c-cobalt-500, #21468b);
+	--tk-on-accent: var(--c-white, #fff);
+	--tk-bubble: var(--c-white, #fff);
+	--tk-bubble-edge: var(--c-cobalt-200, #b6c2dd);
+	--tk-own: var(--c-cobalt-100, #dce3f0);
+	--tk-own-ink: var(--c-cobalt-700, #152d5c);
+	--tk-code: var(--c-cobalt-900, #0a172f);
+	--tk-link: var(--c-cobalt-500, #21468b);
+	--tk-initials: var(--c-cobalt-600, #1b3a75);
+	--tk-initials-ground: var(--c-cobalt-100, #dce3f0);
+	--tk-online: var(--c-forest-500, #3d7c3a);
+	--tk-away: var(--c-coral-600, #c64e0b);
+	--tk-halo: var(--c-cobalt-900, #0a172f);
+	--tk-hex: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not(:has(> body:is([data-theme-light], [data-theme-light-highcontrast]))) {
+		--tk-ground: var(--c-cobalt-900, #0a172f);
+		--tk-panel: var(--c-cobalt-800, #102246);
+		--tk-edge: var(--c-cobalt-600, #1b3a75);
+		--tk-edge-strong: var(--c-cobalt-600, #1b3a75);
+		--tk-ink: var(--c-cobalt-100, #dce3f0);
+		--tk-strong: var(--c-white, #fff);
+		--tk-muted: var(--c-cobalt-200, #b6c2dd);
+		--tk-accent: var(--c-cobalt-300, #8095bd);
+		--tk-on-accent: var(--c-cobalt-900, #0a172f);
+		--tk-bubble: var(--c-cobalt-800, #102246);
+		--tk-bubble-edge: var(--c-cobalt-600, #1b3a75);
+		--tk-own: var(--c-cobalt-700, #152d5c);
+		--tk-own-ink: var(--c-cobalt-100, #dce3f0);
+		--tk-link: var(--c-cobalt-200, #b6c2dd);
+		--tk-initials: var(--c-white, #fff);
+		--tk-initials-ground: var(--c-cobalt-700, #152d5c);
+		--tk-online: var(--c-forest-300, #9bd09a);
+		--tk-away: var(--c-coral-300, #fab29c);
+		--tk-halo: var(--c-white, #fff);
+	}
+}
+
+:root:has(> body[data-theme-dark], > body[data-theme-dark-highcontrast]) {
+	--tk-ground: var(--c-cobalt-900, #0a172f);
+	--tk-panel: var(--c-cobalt-800, #102246);
+	--tk-edge: var(--c-cobalt-600, #1b3a75);
+	--tk-edge-strong: var(--c-cobalt-600, #1b3a75);
+	--tk-ink: var(--c-cobalt-100, #dce3f0);
+	--tk-strong: var(--c-white, #fff);
+	--tk-muted: var(--c-cobalt-200, #b6c2dd);
+	--tk-accent: var(--c-cobalt-300, #8095bd);
+	--tk-on-accent: var(--c-cobalt-900, #0a172f);
+	--tk-bubble: var(--c-cobalt-800, #102246);
+	--tk-bubble-edge: var(--c-cobalt-600, #1b3a75);
+	--tk-own: var(--c-cobalt-700, #152d5c);
+	--tk-own-ink: var(--c-cobalt-100, #dce3f0);
+	--tk-link: var(--c-cobalt-200, #b6c2dd);
+	--tk-initials: var(--c-white, #fff);
+	--tk-initials-ground: var(--c-cobalt-700, #152d5c);
+	--tk-online: var(--c-forest-300, #9bd09a);
+	--tk-away: var(--c-coral-300, #fab29c);
+	--tk-halo: var(--c-white, #fff);
+}
+
+/* Focus: one orange ring with a halo on every interactive element. */
+:is(#content, #content-vue).app-spreed
+	:is(button, a, input, [tabindex]):focus-visible,
+:is(#content, #content-vue).app-spreed .new-message-form__input:focus-within,
+.modal-mask.app-settings :is(button, a, input):focus-visible {
+	outline: 2px solid var(--c-orange-knvb, #f36c21);
+	outline-offset: 2px;
+	box-shadow: 0 0 0 4px var(--tk-halo);
+}
+
+/* Navigation column. */
+:is(#content, #content-vue).app-spreed #app-navigation-vue {
+	width: 264px;
+	background: var(--tk-panel);
+	border-right: 1px solid var(--tk-edge);
+}
+
+:is(#content, #content-vue).app-spreed .navigation-top {
+	padding: 16px 8px 8px;
+	gap: 2px;
+}
+
+:is(#content, #content-vue).app-spreed .new-conversation {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	padding-bottom: 8px;
+}
+
+:is(#content, #content-vue).app-spreed
+	.conversations-search
+	.input-field__main-wrapper
+	input {
+	height: 40px;
+	border: 1px solid var(--tk-field-edge);
+	border-radius: 6px;
+	padding-left: 38px;
+	font: 400 14px/1.4 var(--font-face, Figtree, sans-serif);
+}
+
+/* The two action menus sit in the flow, on the search field's centre line. */
+:is(#content, #content-vue).app-spreed .new-conversation :is(.filters, .actions) {
+	position: static;
+	flex: none;
+}
+
+:is(#content, #content-vue).app-spreed
+	.new-conversation
+	:is(.filters, .actions)
+	button {
+	position: static;
+	flex: none;
+	width: 44px;
+	height: 44px;
+	min-height: 44px;
+	padding: 0;
+}
+
+:is(#content, #content-vue).app-spreed
+	.navigation-buttons-container
+	:is(a, button).button-vue--wide,
+:is(#content, #content-vue).app-spreed .navigation-bottom .button-vue--wide {
+	min-height: 40px;
+	padding: 0 12px;
+	justify-content: flex-start;
+	font: 500 15px/1.3 var(--font-face, Figtree, sans-serif);
+	color: var(--tk-ink);
+	border-radius: 6px;
+}
+
+:is(#content, #content-vue).app-spreed
+	.navigation-buttons-container
+	.button-vue--wide:hover,
+:is(#content, #content-vue).app-spreed .navigation-bottom .button-vue--wide:hover {
+	background: var(--tk-ground);
+}
+
+:is(#content, #content-vue).app-spreed .left-sidebar-button__content {
+	padding-left: 0;
+	gap: 12px;
+}
+
+:is(#content, #content-vue).app-spreed .navigation-bottom {
+	border-top: 1px solid var(--tk-edge);
+	padding: 8px 8px 12px;
+}
+
+/* Conversation rows. */
+:is(#content, #content-vue).app-spreed li.conversation > .list-item {
+	min-height: 56px;
+	padding: 6px 8px;
+	border-bottom: 1px solid var(--tk-edge);
+}
+
+:is(#content, #content-vue).app-spreed .list-item-content__name {
+	font: 600 15px/1.3 var(--font-face, Figtree, sans-serif);
+	color: var(--tk-strong);
+}
+
+:is(#content, #content-vue).app-spreed .list-item-content__subname {
+	font-size: 13px;
+	color: var(--tk-muted);
+}
+
+:is(#content, #content-vue).app-spreed .list-item-content__subname--bold {
+	color: var(--tk-ink);
+	font-weight: 500;
+}
+
+:is(#content, #content-vue).app-spreed .list-item-content__details {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 4px;
+}
+
+:is(#content, #content-vue).app-spreed .list-item-details__details {
+	font: 500 12px/1.2 var(--font-mono, 'IBM Plex Mono', monospace);
+	color: var(--tk-muted);
+}
+
+:is(#content, #content-vue).app-spreed
+	.list-item-details__counter.counter-bubble__counter {
+	min-width: 22px;
+	height: 22px;
+	background: var(--tk-accent);
+	color: var(--tk-on-accent);
+	font: 700 12px/22px var(--font-face, Figtree, sans-serif);
+}
+
+:is(#content, #content-vue).app-spreed .counter-bubble__counter--highlighted {
+	background: var(--c-coral-600, #c64e0b);
+	color: var(--c-white, #fff);
+}
+
+:is(#content, #content-vue).app-spreed li.conversation--active > .list-item {
+	background: var(--tk-edge);
+	box-shadow: inset 3px 0 0 var(--tk-accent);
+	border-radius: 0 6px 6px 0;
+}
+
+:is(#content, #content-vue).app-spreed
+	li.conversation--active
+	.list-item-content__subname {
+	color: var(--tk-ink);
+}
+
+/* Top bar. */
+:is(#content, #content-vue).app-spreed .top-bar.top-bar--authorised {
+	min-height: 64px;
+	padding: 8px 12px 8px 8px;
+	gap: 10px;
+	border-bottom: 1px solid var(--tk-edge);
+	background: var(--tk-panel);
+}
+
+:is(#content, #content-vue).app-spreed button.app-navigation-toggle {
+	width: 44px;
+	height: 44px;
+	border-radius: 6px;
+	color: var(--tk-ink);
+}
+
+:is(#content, #content-vue).app-spreed .top-bar__icon-wrapper {
+	margin-left: 38px;
+}
+
+:is(#content, #content-vue).app-spreed a.conversation-header .title {
+	font: 700 17px/1.3 var(--font-face, Figtree, sans-serif);
+	color: var(--tk-strong);
+}
+
+:is(#content, #content-vue).app-spreed a.conversation-header .description {
+	font-size: 13px;
+	color: var(--tk-muted);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+:is(#content, #content-vue).app-spreed .top-bar button.upcoming-meeting,
+:is(#content, #content-vue).app-spreed .top-bar button.join-call {
+	position: relative;
+	height: 36px;
+	min-height: 36px;
+	border-radius: 6px;
+}
+
+:is(#content, #content-vue).app-spreed .top-bar button.upcoming-meeting {
+	width: 36px;
+	padding: 0;
+	border: 1px solid var(--tk-field-edge);
+	background: transparent;
+	color: var(--tk-accent);
+}
+
+:is(#content, #content-vue).app-spreed .top-bar button.join-call {
+	padding: 0 14px;
+	font: 600 14px/1.2 var(--font-face, Figtree, sans-serif);
+	background: var(--tk-accent);
+	color: var(--tk-on-accent);
+}
+
+/* A 44px hit area around the compact buttons. */
+:is(#content, #content-vue).app-spreed
+	.top-bar
+	:is(button.upcoming-meeting, button.join-call)::before {
+	content: '';
+	position: absolute;
+	inset: -4px;
+}
+
+:is(#content, #content-vue).app-spreed .top-bar .action-item__menutoggle {
+	width: 44px;
+	height: 44px;
+	color: var(--tk-ink);
+}
+
+/* The message stream. */
+:is(#content, #content-vue).app-spreed .scroller.messages-list__scroller {
+	background: var(--tk-ground);
+	padding: 12px 0 4px;
+}
+
+:is(#content, #content-vue).app-spreed li.messages-date {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 2px 24px;
+}
+
+:is(#content, #content-vue).app-spreed li.messages-date::before,
+:is(#content, #content-vue).app-spreed li.messages-date::after {
+	content: '';
+	flex: 1;
+	height: 1px;
+	background: var(--tk-edge-strong);
+}
+
+:is(#content, #content-vue).app-spreed .messages-date__text {
+	background: transparent;
+	padding: 0;
+	font: 500 11px/1.4 var(--font-mono, 'IBM Plex Mono', monospace);
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--tk-muted);
+}
+
+:is(#content, #content-vue).app-spreed
+	li.wrapper--system
+	.message-main__text.system-message {
+	font-size: 13px;
+	color: var(--tk-muted);
+	text-align: center;
+}
+
+:is(#content, #content-vue).app-spreed
+	li.wrapper--system
+	:is(.mention-user, .mention-call) {
+	height: 22px;
+	padding: 0 8px;
+	border-radius: 999px;
+	background: var(--tk-edge);
+	color: var(--tk-strong);
+	font-weight: 600;
+	font-size: 12px;
+}
+
+:is(#content, #content-vue).app-spreed li.wrapper:not(.wrapper--system) {
+	display: grid;
+	grid-template-columns: 40px 1fr;
+	column-gap: 8px;
+	padding: 0 24px;
+}
+
+:is(#content, #content-vue).app-spreed li.wrapper.outgoing:not(.wrapper--system) {
+	grid-template-columns: 1fr 40px;
+}
+
+:is(#content, #content-vue).app-spreed .messages__avatar-wrapper {
+	padding-top: 24px;
+}
+
+:is(#content, #content-vue).app-spreed .outgoing .messages__avatar-wrapper {
+	order: 2;
+	padding-top: 0;
+}
+
+:is(#content, #content-vue).app-spreed .outgoing .messages__content {
+	align-items: flex-end;
+	padding-right: 0;
+}
+
+:is(#content, #content-vue).app-spreed .messages__author {
+	font: 700 14px/1.3 var(--font-face, Figtree, sans-serif);
+	color: var(--tk-strong);
+	margin: 0 0 4px 2px;
+}
+
+/* The bubble. */
+:is(#content, #content-vue).app-spreed
+	li.wrapper:not(.wrapper--system)
+	li.message
+	> .message-body {
+	display: inline-flex;
+	flex-direction: column;
+	gap: 4px;
+	max-width: 640px;
+	padding: 8px 14px 6px;
+	background: var(--tk-bubble);
+	border: 1px solid var(--tk-bubble-edge);
+	border-radius: 10px 10px 10px 4px;
+}
+
+:is(#content, #content-vue).app-spreed
+	.outgoing:not(.wrapper--system)
+	li.message
+	> .message-body,
+:is(#content, #content-vue).app-spreed li.message.outgoing > .message-body {
+	background: var(--tk-own);
+	border-color: var(--tk-own);
+	border-radius: 10px 10px 4px 10px;
+}
+
+:is(#content, #content-vue).app-spreed
+	.message-main__text.markdown-message
+	.rich-text--wrapper-markdown {
+	padding: 0;
+	color: var(--tk-ink);
+	line-height: 1.55;
+}
+
+:is(#content, #content-vue).app-spreed .rich-text--wrapper-markdown strong {
+	color: var(--tk-strong);
+}
+
+:is(#content, #content-vue).app-spreed .rich-text--wrapper-markdown a {
+	color: var(--tk-link);
+	text-decoration: underline;
+	font-weight: 600;
+}
+
+/* Lists: hex bullets and hex numbers. */
+:is(#content, #content-vue).app-spreed .rich-text--wrapper-markdown ul,
+:is(#content, #content-vue).app-spreed .rich-text--wrapper-markdown ol {
+	padding: 0;
+	list-style: none;
+	display: grid;
+	gap: 4px;
+}
+
+:is(#content, #content-vue).app-spreed .rich-text--wrapper-markdown ol {
+	counter-reset: tk;
+}
+
+:is(#content, #content-vue).app-spreed
+	.rich-text--wrapper-markdown
+	:is(ul, ol)
+	> li {
+	display: flex;
+	gap: 10px;
+	align-items: flex-start;
+}
+
+:is(#content, #content-vue).app-spreed .rich-text--wrapper-markdown ol > li {
+	counter-increment: tk;
+}
+
+:is(#content, #content-vue).app-spreed .rich-text--wrapper-markdown ul > li::before {
+	content: '';
+	width: 10px;
+	height: 12px;
+	flex: none;
+	margin-top: 7px;
+	clip-path: var(--tk-hex);
+	background: var(--tk-accent);
+}
+
+:is(#content, #content-vue).app-spreed .rich-text--wrapper-markdown ol > li::before {
+	content: counter(tk);
+	width: 22px;
+	height: 25px;
+	flex: none;
+	clip-path: var(--tk-hex);
+	background: var(--tk-accent);
+	color: var(--tk-on-accent);
+	font: 700 11px/25px var(--font-mono, 'IBM Plex Mono', monospace);
+	text-align: center;
+}
+
+/* Code, with the copy button beside it. */
+:is(#content, #content-vue).app-spreed p.rich-text__code-block {
+	display: flex;
+	gap: 6px;
+	align-items: flex-start;
+	padding: 0;
+}
+
+:is(#content, #content-vue).app-spreed p.rich-text__code-block pre {
+	padding: 12px 14px;
+	border-radius: 6px;
+	background: var(--tk-code);
+	color: var(--c-cobalt-100, #dce3f0);
+	font: 500 13px/1.6 var(--font-mono, 'IBM Plex Mono', monospace);
+}
+
+:is(#content, #content-vue).app-spreed p.rich-text__code-block code {
+	background: transparent;
+	color: inherit;
+}
+
+:is(#content, #content-vue).app-spreed .rich-text__code-block-button {
+	width: 36px;
+	height: 36px;
+	min-height: 36px;
+	padding: 0;
+	color: var(--tk-muted);
+}
+
+:is(#content, #content-vue).app-spreed
+	.rich-text--wrapper-markdown
+	:not(pre)
+	> code {
+	background: var(--tk-edge);
+	border-radius: 6px;
+	padding: 2px 4px;
+}
+
+/* Quote with a rail. */
+:is(#content, #content-vue).app-spreed
+	:is(.rich-text--wrapper-markdown blockquote, .quote) {
+	padding: 2px 0 2px 12px;
+	margin: 0;
+	border: 0;
+	box-shadow: inset 3px 0 0 var(--tk-muted);
+	color: var(--tk-muted);
+	font-size: 14px;
+}
+
+:is(#content, #content-vue).app-spreed .quote__main__author {
+	font: 700 13px/1.3 var(--font-face, Figtree, sans-serif);
+	color: var(--tk-ink);
+}
+
+/* Time and read state, bottom right of the bubble. */
+:is(#content, #content-vue).app-spreed .message-main__info {
+	align-self: flex-end;
+	gap: 4px;
+	padding: 0;
+	font: 500 11px/1.3 var(--font-mono, 'IBM Plex Mono', monospace);
+	letter-spacing: 0.04em;
+	color: var(--tk-muted);
+}
+
+:is(#content, #content-vue).app-spreed .message-status svg {
+	width: 16px;
+	height: 16px;
+	fill: var(--tk-muted);
+}
+
+:is(#content, #content-vue).app-spreed
+	:is(.outgoing, .message.outgoing)
+	.message-main__info,
+:is(#content, #content-vue).app-spreed
+	:is(.outgoing, .message.outgoing)
+	.message-status
+	svg {
+	color: var(--tk-own-ink);
+	fill: var(--tk-own-ink);
+}
+
+:is(#content, #content-vue).app-spreed .message-status .check-all-icon svg {
+	fill: var(--tk-accent);
+}
+
+/* Reactions. */
+:is(#content, #content-vue).app-spreed .reactions-wrapper {
+	gap: 6px;
+	margin: 4px 0 0 2px;
+}
+
+:is(#content, #content-vue).app-spreed button.reaction-button {
+	height: 28px;
+	min-height: 28px;
+	padding: 0 10px;
+	border-radius: 999px;
+	border: 1px solid var(--tk-bubble-edge);
+	background: var(--tk-bubble);
+	font: 600 13px/1 var(--font-face, Figtree, sans-serif);
+	color: var(--tk-ink);
+}
+
+:is(#content, #content-vue).app-spreed
+	:is(.reaction-button--self, .reaction-button[aria-pressed='true']) {
+	border-color: var(--tk-accent);
+	background: var(--tk-edge);
+	color: var(--tk-strong);
+}
+
+/* Composer: the emoji button sits inside the field, at its left. */
+:is(#content, #content-vue).app-spreed .chatView > .wrapper {
+	padding: 8px 16px 12px;
+	background: var(--tk-ground);
+}
+
+:is(#content, #content-vue).app-spreed form.new-message-form {
+	gap: 4px;
+	align-items: center;
+}
+
+:is(#content, #content-vue).app-spreed .new-message-form__attachments button,
+:is(#content, #content-vue).app-spreed .new-message-form__send button,
+:is(#content, #content-vue).app-spreed .audio-recorder button {
+	width: 44px;
+	height: 44px;
+	min-height: 44px;
+	padding: 0;
+}
+
+:is(#content, #content-vue).app-spreed .new-message-form__send button {
+	background: var(--tk-accent);
+	color: var(--tk-on-accent);
+}
+
+:is(#content, #content-vue).app-spreed .new-message-form__input {
+	display: flex;
+	align-items: center;
+	min-height: 44px;
+	padding: 2px;
+	border: 1px solid var(--c-cobalt-400, #4d69a4);
+	border-radius: 6px;
+	background: var(--tk-panel);
+}
+
+:is(#content, #content-vue).app-spreed .new-message-form__emoji-picker {
+	position: static;
+	width: 40px;
+	height: 40px;
+}
+
+:is(#content, #content-vue).app-spreed .new-message-form__emoji-picker button {
+	width: 40px;
+	height: 40px;
+	min-height: 40px;
+	padding: 0;
+}
+
+:is(#content, #content-vue).app-spreed
+	.new-message-form__input
+	> :not(.new-message-form__emoji-picker) {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+:is(#content, #content-vue).app-spreed .message-main--sided {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+}
+
+:is(#content, #content-vue).app-spreed .rich-contenteditable__input {
+	flex: 1 1 auto;
+	padding: 8px 10px;
+	border: 0;
+	outline: 0;
+	min-height: 0;
+	font: 400 15px/1.35 var(--font-face, Figtree, sans-serif);
+	color: var(--tk-strong);
+}
+
+/* Right sidebar. */
+:is(#content, #content-vue).app-spreed aside#app-sidebar-vue {
+	width: 400px;
+	min-width: 400px;
+	background: var(--tk-panel);
+	border-left: 1px solid var(--tk-edge);
+}
+
+:is(#content, #content-vue).app-spreed .app-sidebar-header .content--compact {
+	display: grid;
+	grid-template-columns: 1fr 44px 44px;
+	padding: 12px 8px 8px 20px;
+}
+
+:is(#content, #content-vue).app-spreed h2.content__name {
+	font: 700 20px/1.3 var(--font-face, Figtree, sans-serif);
+	color: var(--tk-strong);
+	padding-right: 0;
+}
+
+:is(#content, #content-vue).app-spreed .app-sidebar-header .content__actions button {
+	width: 44px;
+	height: 44px;
+	position: static;
+}
+
+/* Tabs: icon and label on one line, the 3px line below the label. */
+:is(#content, #content-vue).app-spreed #app-sidebar-vue .app-sidebar-tabs__nav {
+	padding: 0 16px;
+	gap: 4px;
+	border-bottom: 1px solid var(--tk-edge);
+}
+
+:is(#content, #content-vue).app-spreed
+	#app-sidebar-vue
+	.app-sidebar-tabs__nav
+	> button,
+:is(#content, #content-vue).app-spreed
+	#app-sidebar-vue
+	.app-sidebar-tabs__nav
+	> .app-sidebar-tabs__tab {
+	display: inline-flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 8px;
+	height: 44px !important;
+	min-height: 44px !important;
+	padding: 0 4px !important;
+	margin: 0 16px 0 0;
+	border-radius: 0;
+	background: transparent;
+	font: 500 15px/1.3 var(--font-face, Figtree, sans-serif);
+	color: var(--tk-ink);
+	box-shadow: inset 0 -3px 0 transparent;
+}
+
+:is(#content, #content-vue).app-spreed
+	#app-sidebar-vue
+	.app-sidebar-tabs__nav
+	[class*='_sidebarTabsButton__icon_'] {
+	width: 18px;
+	height: 18px;
+	position: static;
+}
+
+:is(#content, #content-vue).app-spreed
+	#app-sidebar-vue
+	.app-sidebar-tabs__nav
+	[class*='_sidebarTabsButton__iconLayer_hidden'] {
+	display: none;
+}
+
+:is(#content, #content-vue).app-spreed
+	#app-sidebar-vue
+	.app-sidebar-tabs__nav
+	[class*='_sidebarTabsButton__name_'] {
+	position: static;
+	font: inherit;
+	height: auto;
+}
+
+:is(#content, #content-vue).app-spreed
+	#app-sidebar-vue
+	.app-sidebar-tabs__nav
+	:is([class*='_sidebarTabsButton_selected'], [aria-selected='true']) {
+	color: var(--tk-accent);
+	font-weight: 700;
+	box-shadow: inset 0 -3px 0 var(--tk-accent);
+	background: transparent;
+}
+
+:is(#content, #content-vue).app-spreed #tab-participants {
+	padding: 12px 16px 20px;
+}
+
+:is(#content, #content-vue).app-spreed #tab-participants .search-form {
+	gap: 4px;
+	padding: 0;
+}
+
+:is(#content, #content-vue).app-spreed #dial-popover button {
+	width: 40px;
+	height: 40px;
+	min-height: 40px;
+	padding: 0;
+	border: 1px solid var(--tk-field-edge);
+	color: var(--tk-accent);
+}
+
+/* A participant. */
+:is(#content, #content-vue).app-spreed li.participant > .list-item {
+	min-height: 56px;
+	padding: 6px 4px;
+	border-bottom: 1px solid var(--tk-edge);
+}
+
+:is(#content, #content-vue).app-spreed .participant__user-name {
+	font: 600 15px/1.3 var(--font-face, Figtree, sans-serif);
+	color: var(--tk-strong);
+}
+
+:is(#content, #content-vue).app-spreed
+	:is(.participant__user-badge, .participant__status) {
+	font-size: 13px;
+	color: var(--tk-muted);
+}
+
+:is(#content, #content-vue).app-spreed li.participant .avatardiv {
+	background: var(--tk-initials-ground);
+	color: var(--tk-initials);
+	font-weight: 700;
+}
+
+/* The status marker is a hex of its own, flat, with a ring. */
+:is(#content, #content-vue).app-spreed .avatardiv__user-status {
+	border-radius: 0;
+	clip-path: var(--tk-hex);
+	width: 12px;
+	height: 14px;
+	right: -3px;
+	bottom: -2px;
+	background: var(--tk-online);
+	box-shadow: none;
+}
+
+:is(#content, #content-vue).app-spreed
+	:is(
+		.avatardiv__user-status--away,
+		.avatardiv__user-status--busy,
+		.avatardiv__user-status--dnd
+	) {
+	background: var(--tk-away);
+}
+
+:is(#content, #content-vue).app-spreed .avatardiv__user-status--offline {
+	background: var(--c-cobalt-300, #8095bd);
+}
+
+/* Conversation settings dialog: one ground, a title that is never clipped. */
+.modal-mask.app-settings .modal-container {
+	border-radius: 10px;
+	border: 1px solid var(--tk-edge);
+	background: var(--tk-panel);
+}
+
+.modal-mask.app-settings .dialog__wrapper,
+.modal-mask.app-settings .dialog__content.app-settings__content {
+	background: var(--tk-panel);
+}
+
+.modal-mask.app-settings .dialog__wrapper {
+	display: grid;
+	grid-template-columns: 232px 1fr;
+}
+
+.modal-mask.app-settings nav.dialog__navigation {
+	width: 232px;
+	min-width: 232px;
+	padding: 12px 4px;
+	border-right: 1px solid var(--tk-edge);
+	background: var(--tk-panel);
+}
+
+.modal-mask.app-settings .app-settings__navigation .app-settings__title {
+	font: 700 20px/1.3 var(--font-face, Figtree, sans-serif);
+	padding: 8px 12px 12px;
+	white-space: nowrap;
+	color: var(--tk-strong);
+}
+
+.modal-mask.app-settings ul.navigation-list {
+	padding: 0;
+}
+
+.modal-mask.app-settings a.navigation-list__link {
+	min-height: 36px;
+	padding: 0 12px;
+	border-radius: 6px;
+	font: 500 15px/1.3 var(--font-face, Figtree, sans-serif);
+	color: var(--tk-ink);
+	margin: 0;
+}
+
+.modal-mask.app-settings a.navigation-list__link--active {
+	background: var(--tk-edge);
+	color: var(--tk-strong);
+	font-weight: 700;
+	border-radius: 0 6px 6px 0;
+	box-shadow: inset 3px 0 0 var(--tk-accent);
+}
+
+.modal-mask.app-settings .dialog__content.app-settings__content {
+	padding: 16px 64px 24px 24px;
+}
+
+.modal-mask.app-settings h3.app-settings-section__name {
+	font: 700 17px/1.3 var(--font-face, Figtree, sans-serif);
+	padding: 0;
+	color: var(--tk-strong);
+}
+
+.modal-mask.app-settings h4.app-settings-section__subtitle {
+	font: 600 14px/1.3 var(--font-face, Figtree, sans-serif);
+	margin: 14px 0 6px;
+}
+
+.modal-mask.app-settings .editable-text-field {
+	display: grid;
+	grid-template-columns: 1fr 44px;
+	min-height: 44px;
+	padding-left: 12px;
+	border: 1px solid var(--tk-field-edge);
+	border-radius: 6px;
+	max-width: 560px;
+}
+
+.modal-mask.app-settings .editable-text-field__output {
+	padding: 8px 0;
+}
+
+.modal-mask.app-settings .editable-text-field__edit {
+	width: 44px;
+	height: 44px;
+	margin: 0;
+}
+
+/* Phone: the navigation is a full-width drawer over the chat. */
+@media (max-width: 1023px) {
+	:is(#content, #content-vue).app-spreed
+		#app-navigation-vue:not(.app-navigation--closed) {
+		width: 100%;
+		max-width: 100%;
+	}
+
+	:is(#content, #content-vue).app-spreed .top-bar {
+		min-height: 56px;
+		padding: 6px 8px 6px 4px;
+	}
+
+	:is(#content, #content-vue).app-spreed .top-bar button.join-call {
+		width: 40px;
+		height: 40px;
+		padding: 0;
+	}
+
+	:is(#content, #content-vue).app-spreed
+		.top-bar
+		button.join-call
+		.button-vue__text {
+		display: none;
+	}
+
+	:is(#content, #content-vue).app-spreed li.wrapper {
+		padding: 0;
+		margin: 0 12px;
+	}
+
+	:is(#content, #content-vue).app-spreed .chatView > .wrapper {
+		padding: 8px 8px 12px;
+	}
+}
+
+/* Round avatars are hexes: only real avatars, never overlays or status bubbles. */
+:is(#content, #content-vue).app-spreed
+	:is(.avatar, .avatardiv, .conversation-icon img, .avatar-wrapper):not(
+		.avatardiv__user-status
+	) {
+	border-radius: 0;
+	clip-path: var(--tk-hex);
+}

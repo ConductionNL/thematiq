@@ -1,0 +1,86 @@
+/**
+ * css/workplace-apps/spreed.css: Talk drawn as the TkConversation, TkSidebar and TkSettings boards
+ * (screens-src/conduction/TalkApp.buildmap.md in design-system). Asserts the rules the real page
+ * needed to stay readable and unclipped.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * @spec openspec/specs/workplace-app-sheets/spec.md
+ */
+
+import fs from 'node:fs'
+import path from 'node:path'
+import postcss from 'postcss'
+import { describe, expect, it } from 'vitest'
+
+const ROOT = path.resolve(__dirname, '../..')
+const root = postcss.parse(
+	fs.readFileSync(path.join(ROOT, 'css/workplace-apps/spreed.css'), 'utf8'),
+)
+
+/** The declarations of the first rule whose selector contains the text. */
+function declarations(selectorPart) {
+	let found = null
+	root.walkRules((rule) => {
+		if (
+			found === null
+			&& rule.selector.replace(/\s+/g, ' ').includes(selectorPart)
+		) {
+			found = Object.fromEntries(
+				rule.nodes
+					.filter((n) => n.type === 'decl')
+					.map((n) => [n.prop, n.value]),
+			)
+		}
+	})
+	return found
+}
+
+describe('Talk sheet', () => {
+	it('gives the sidebar tabs 44px with icon and label on one line', () => {
+		const tab = declarations('.app-sidebar-tabs__nav > button')
+		expect(tab['flex-direction']).toBe('row')
+		expect(tab.height).toContain('44px')
+	})
+
+	it('puts the emoji button inside the composer field, not over it', () => {
+		expect(declarations('.new-message-form__emoji-picker').position).toBe(
+			'static',
+		)
+	})
+
+	it('keeps system messages out of the bubble and grid rules', () => {
+		expect(declarations('li.wrapper:not(.wrapper--system)')).not.toBeNull()
+		expect(
+			declarations(
+				'li.wrapper:not(.wrapper--system) li.message > .message-body',
+			),
+		).not.toBeNull()
+	})
+
+	it('excludes the status marker from the avatar hex mask', () => {
+		expect(declarations('.avatardiv__user-status )')['clip-path']).toBe(
+			'var(--tk-hex)',
+		)
+	})
+
+	it('draws list bullets as hexes on the accent', () => {
+		expect(declarations('ul > li::before')['clip-path']).toBe('var(--tk-hex)')
+	})
+
+	it('scopes the settings dialog to its own modal', () => {
+		let unscoped = 0
+		root.walkRules((rule) => {
+			if (
+				/app-settings__|navigation-list|editable-text-field/.test(
+					rule.selector,
+				)
+				&& !rule.selector.startsWith('.modal-mask.app-settings')
+			) {
+				unscoped++
+			}
+		})
+		expect(unscoped).toBe(0)
+	})
+})
