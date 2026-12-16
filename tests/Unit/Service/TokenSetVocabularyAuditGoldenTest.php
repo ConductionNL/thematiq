@@ -40,6 +40,7 @@ use Random\Randomizer;
  * @uses   \OCA\Thematiq\Service\CssDeclarationScanner
  * @uses   \OCA\Thematiq\Service\LayerCssFiles
  * @uses   \OCA\Thematiq\Service\VocabularySet
+ * @uses   \OCA\Thematiq\Service\RuntimeFile\AppFilePath
  */
 class TokenSetVocabularyAuditGoldenTest extends TestCase {
 
