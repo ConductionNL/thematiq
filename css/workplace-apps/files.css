@@ -522,6 +522,26 @@
 	color: var(--tq-files-ink-soft) !important;
 }
 
+/* The active view is an NcButton primary: light ground with the rail. Its label and icon set their own colour, so they are named too. */
+.file-picker ul.file-picker__side button.button-vue--vue-primary,
+.file-picker ul.file-picker__side button.button-vue--primary {
+	background: var(--tq-files-ground-selected) !important;
+	box-shadow: inset 3px 0 0 var(--tq-files-accent) !important;
+	border-radius: 0 6px 6px 0 !important;
+	font-weight: 700 !important;
+	color: var(--tq-files-ink) !important;
+}
+
+.file-picker ul.file-picker__side button.button-vue--vue-primary .button-vue__text,
+.file-picker ul.file-picker__side button.button-vue--vue-primary .button-vue__icon,
+.file-picker ul.file-picker__side button.button-vue--primary .button-vue__text,
+.file-picker ul.file-picker__side button.button-vue--primary .button-vue__icon,
+.file-picker ul.file-picker__side button.button-vue--vue-primary .button-vue__icon *,
+.file-picker ul.file-picker__side button.button-vue--primary .button-vue__icon * {
+	color: var(--tq-files-ink) !important;
+	fill: currentColor !important;
+}
+
 .file-picker .file-picker__files th {
 	background: transparent !important;
 	font: 500 11px var(--font-face-mono, 'IBM Plex Mono', ui-monospace, monospace) !important;
