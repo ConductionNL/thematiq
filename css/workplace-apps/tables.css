@@ -571,6 +571,21 @@
 	grid-column: 1 / -1;
 }
 
+.modal-mask[data-cy='editRowModal'] .native-datetime-picker .input-field__main-wrapper {
+	min-height: 40px;
+}
+
+/* The column's own title names the date field; the caption NcInputField floats above a filled
+   native picker is hidden from the eye and stays for screen readers. */
+.modal-mask[data-cy='editRowModal'] .native-datetime-picker .input-field__label {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
 .modal-mask[data-cy='editRowModal'] .modal__content > .row {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
