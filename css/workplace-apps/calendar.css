@@ -639,41 +639,6 @@
 	background-color: var(--color-main-background) !important;
 }
 
-/* A week day's heading as ClWeek draws it: the weekday in muted text, the day
- * of the month after it in the text colour and semibold, and today's number
- * alone in the primary badge (js/workplace-apps.js puts the number in
- * `.thematiq-day-number`; without the script the whole heading keeps the
- * badge). */
-:is(#content, #content-vue).app-calendar
-	.fc
-	.fc-col-header-cell-cushion
-	.thematiq-day-number {
-	margin-inline-start: 2px;
-	font-weight: 600;
-	color: var(--color-main-text);
-}
-
-:is(#content, #content-vue).app-calendar
-	.fc
-	.fc-col-header-cell.fc-day-today
-	.fc-col-header-cell-cushion:has(.thematiq-day-number) {
-	padding: 0 !important;
-	background-color: transparent !important;
-	font-weight: 400;
-	color: var(--color-text-maxcontrast) !important;
-}
-
-:is(#content, #content-vue).app-calendar
-	.fc
-	.fc-col-header-cell.fc-day-today
-	.thematiq-day-number {
-	display: inline-block;
-	padding: 0 5px;
-	border-radius: var(--border-radius-small, 4px);
-	background-color: var(--color-primary-element);
-	color: var(--color-primary-element-text);
-}
-
 /*
  * The head as ClWeek and ClMonth draw it (js/workplace-apps.js builds it):
  * the content opens with a 56px title row, the month semibold with the year
@@ -696,18 +661,19 @@
 :is(#content, #content-vue).app-calendar .thematiq-calendar-title {
 	flex: none;
 	display: flex;
-	align-items: baseline;
+	align-items: center;
 	gap: 10px;
-	height: 56px;
-	padding: 0 16px 0 20px;
+	min-height: 64px;
+	padding: 8px 16px 8px 56px;
+	border-bottom: 1px solid var(--color-border);
 	white-space: nowrap;
 }
 
 :is(#content, #content-vue).app-calendar .thematiq-calendar-title h2 {
 	margin: 0;
 	font-size: 22px;
-	font-weight: 600;
-	line-height: 56px;
+	font-weight: 700;
+	line-height: 28px;
 }
 
 :is(#content, #content-vue).app-calendar .thematiq-calendar-title h2 > span + span,
@@ -1085,4 +1051,55 @@
 	.calendar-picker-header
 	.button-vue__wrapper {
 	justify-content: flex-start !important;
+}
+
+/* CalendarApp build map, first increment: today's hex in the mini month, week heads in mono with the day number as a hex. */
+:is(#content, #content-vue).app-calendar {
+	--tq-hex: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+:is(#content, #content-vue).app-calendar
+	#app-navigation-vue
+	.thematiq-calendar-month
+	button[data-thematiq-today] {
+	width: 30px !important;
+	height: 34px !important;
+	border-radius: 0 !important;
+	clip-path: var(--tq-hex) !important;
+}
+
+:is(#content, #content-vue).app-calendar .fc-col-header-cell-cushion {
+	display: flex !important;
+	align-items: center !important;
+	gap: 8px !important;
+	font: 500 11px var(--font-face-mono, monospace) !important;
+	letter-spacing: 0.08em !important;
+	text-transform: uppercase !important;
+	color: var(--color-text-maxcontrast) !important;
+}
+
+:is(#content, #content-vue).app-calendar
+	.fc-col-header-cell-cushion
+	.thematiq-day-number {
+	order: -1;
+	display: inline-flex !important;
+	align-items: center;
+	justify-content: center;
+	width: 32px !important;
+	height: 37px !important;
+	padding: 0 !important;
+	border-radius: 0 !important;
+	font-size: 17px !important;
+	font-weight: 700 !important;
+	color: var(--color-main-text) !important;
+	background: transparent !important;
+}
+
+:is(#content, #content-vue).app-calendar
+	.fc-day-today
+	.fc-col-header-cell-cushion
+	.thematiq-day-number {
+	color: var(--color-primary-element-text) !important;
+	background: var(--color-primary-element) !important;
+	clip-path: var(--tq-hex) !important;
 }
