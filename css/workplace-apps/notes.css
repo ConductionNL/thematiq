@@ -851,6 +851,19 @@
 		height: 44px;
 	}
 
+	/* NcAppNavigation hides the closed column with a fixed -300px margin; the column is 264px here,
+	   so the toggle that rides on its edge landed 36px off screen. Hide it by its own width. */
+	:is(#content, #content-vue).app-notes .app-navigation--closed {
+		margin-inline-start: -264px;
+	}
+
+	:is(#content, #content-vue).app-notes
+		.app-navigation--closed
+		.app-navigation-toggle {
+		width: 44px;
+		height: 44px;
+	}
+
 	:is(#content, #content-vue).app-notes .editor__content.text-editor__content {
 		padding: 16px;
 	}
