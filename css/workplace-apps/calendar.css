@@ -83,26 +83,18 @@
 }
 
 :is(#content, #content-vue).app-calendar .fc .fc-col-header-cell-cushion {
+	display: flex;
+	align-items: center;
+	gap: 8px;
 	padding: 0 !important;
-	font-size: 13px;
-	font-weight: 400;
+	font: 500 11px var(--font-face-mono, monospace);
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
 	color: var(--color-text-maxcontrast) !important;
-	line-height: 20px;
 }
 
 :is(#content, #content-vue).app-calendar .fc .fc-col-header-cell.fc-day-today {
 	background-color: transparent !important;
-}
-
-:is(#content, #content-vue).app-calendar
-	.fc
-	.fc-col-header-cell.fc-day-today
-	.fc-col-header-cell-cushion {
-	padding: 2px 6px !important;
-	border-radius: var(--border-radius-small, 4px);
-	background-color: var(--color-primary-element) !important;
-	font-weight: 600;
-	color: var(--color-primary-element-text) !important;
 }
 
 :is(#content, #content-vue).app-calendar .fc .fc-timegrid-slot {
@@ -1068,38 +1060,34 @@
 	clip-path: var(--tq-hex) !important;
 }
 
-:is(#content, #content-vue).app-calendar .fc-col-header-cell-cushion {
-	display: flex !important;
-	align-items: center !important;
-	gap: 8px !important;
-	font: 500 11px var(--font-face-mono, monospace) !important;
-	letter-spacing: 0.08em !important;
-	text-transform: uppercase !important;
-	color: var(--color-text-maxcontrast) !important;
-}
-
 :is(#content, #content-vue).app-calendar
 	.fc-col-header-cell-cushion
 	.thematiq-day-number {
 	order: -1;
-	display: inline-flex !important;
+	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	width: 32px !important;
-	height: 37px !important;
-	padding: 0 !important;
-	border-radius: 0 !important;
-	font-size: 17px !important;
-	font-weight: 700 !important;
-	color: var(--color-main-text) !important;
-	background: transparent !important;
+	width: 32px;
+	height: 37px;
+	font-family: var(--font-face, sans-serif);
+	font-size: 17px;
+	font-weight: 700;
+	color: var(--color-main-text);
 }
 
 :is(#content, #content-vue).app-calendar
 	.fc-day-today
 	.fc-col-header-cell-cushion
 	.thematiq-day-number {
-	color: var(--color-primary-element-text) !important;
-	background: var(--color-primary-element) !important;
-	clip-path: var(--tq-hex) !important;
+	color: var(--color-primary-element-text);
+	background: var(--color-primary-element);
+	clip-path: var(--tq-hex);
+}
+
+:is(#content, #content-vue).app-calendar
+	.fc
+	.fc-day-today
+	.fc-col-header-cell-cushion {
+	background: transparent !important;
+	color: var(--color-text-maxcontrast) !important;
 }
