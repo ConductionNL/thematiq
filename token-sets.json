@@ -1357,6 +1357,8 @@
 			"hex_wave": {
 				"origin_x": 100,
 				"origin_y": 84,
+				"origin_x_narrow": 48,
+				"origin_y_narrow": 52,
 				"emblem": "img/logos/conduction-new-emblem-white.svg"
 			}
 		}

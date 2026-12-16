@@ -43,6 +43,21 @@ class LoginHexWaveTest extends TestCase {
 	}//end testFullBlock()
 
 	/**
+	 * The narrow origin comes through beside the wide one.
+	 *
+	 * @return void
+	 */
+	public function testNarrowOrigin(): void {
+		$block = LoginHexWave::fromSource(
+			source: ['hex_wave' => ['origin_x' => 100, 'origin_y' => 84, 'origin_x_narrow' => 48, 'origin_y_narrow' => '6%']]
+		);
+		$this->assertSame(
+			expected: ['originX' => 100, 'originY' => 84, 'originXNarrow' => 48, 'originYNarrow' => '6%'],
+			actual: $block
+		);
+	}//end testNarrowOrigin()
+
+	/**
 	 * No block, or a block that is switched off, draws nothing.
 	 *
 	 * @return void

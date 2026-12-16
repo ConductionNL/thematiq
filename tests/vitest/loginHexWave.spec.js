@@ -109,3 +109,20 @@ describe('drawHexWave', () => {
 		expect(mountHexWave).toHaveBeenCalledTimes(1)
 	})
 })
+
+describe('originFor', () => {
+	const block = { originX: 100, originY: 84, originXNarrow: 48, originYNarrow: 52 }
+
+	it('takes the narrow pair under 720px, and the wide one otherwise', () => {
+		expect(mod.originFor(block, true)).toEqual({ originX: 48, originY: 52 })
+		expect(mod.originFor(block, false)).toEqual({ originX: 100, originY: 84 })
+	})
+
+	it('falls back to the wide pair, then to the defaults', () => {
+		expect(mod.originFor({ originX: 10, originY: 20 }, true)).toEqual({
+			originX: 10,
+			originY: 20,
+		})
+		expect(mod.originFor({}, false)).toEqual({ originX: '20%', originY: '18%' })
+	})
+})

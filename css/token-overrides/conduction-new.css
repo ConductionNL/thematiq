@@ -1358,15 +1358,16 @@
 @media (max-width: 719px) {
 	/* One column on the grid: the wordmark at the top, the well below it. */
 	:root body#body-login:has(> #thematiq-login-hexwave) .wrapper {
-		padding-block-start: 144px !important;
+		padding-block-start: 112px !important;
 		padding-inline: 16px !important;
 	}
 
+	/* the narrow origin cell is at 48px, 52px (hex_wave in token-sets.json) */
 	:root
 		body#body-login:has(> #thematiq-login-hexwave)
 		#header.header-guest:not(#x) {
-		inset-block-start: 73px;
-		inset-inline-start: 146px;
+		inset-block-start: 41px;
+		inset-inline-start: 92px;
 	}
 
 	:root

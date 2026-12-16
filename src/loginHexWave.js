@@ -22,6 +22,28 @@ import HEX_WAVE_CSS from '@conduction/nextcloud-vue/src/css/hex-wave.css'
 
 export const GROUND = 'thematiq-login-hexwave'
 
+/** The width under which the narrow origin applies, as the sign-in's one-column layout. */
+export const NARROW = '(max-width: 719px)'
+
+/**
+ * The origin for the window: the narrow pair under 720px when the block has one.
+ *
+ * @param {object} block The hex wave block
+ * @param {boolean} isNarrow Whether the window is narrow
+ * @return {{originX: (number|string), originY: (number|string)}} The origin
+ */
+export function originFor(block, isNarrow) {
+	const x =
+		isNarrow && block.originXNarrow !== undefined
+			? block.originXNarrow
+			: block.originX
+	const y =
+		isNarrow && block.originYNarrow !== undefined
+			? block.originYNarrow
+			: block.originY
+	return { originX: x ?? '20%', originY: y ?? '18%' }
+}
+
 /**
  * The page's hex wave block, from the initial state, or null.
  *
@@ -84,12 +106,21 @@ export function drawHexWave(block, doc = document) {
 		'position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden'
 	doc.body.prepend(ground)
 	isolate(doc.body)
-	return mountHexWave(ground, {
+	const view = doc.defaultView
+	const narrow =
+		view && typeof view.matchMedia === 'function'
+			? view.matchMedia(NARROW)
+			: null
+	const options = () => originFor(block, narrow !== null && narrow.matches)
+	const wave = mountHexWave(ground, {
 		cell: block.cell,
-		originX: block.originX ?? '20%',
-		originY: block.originY ?? '18%',
-		emblem: emblemUrl(block.emblem, doc.defaultView && doc.defaultView.OC),
+		emblem: emblemUrl(block.emblem, view && view.OC),
+		...options(),
 	})
+	if (narrow !== null && typeof narrow.addEventListener === 'function') {
+		narrow.addEventListener('change', () => wave.update(options()))
+	}
+	return wave
 }
 
 /**

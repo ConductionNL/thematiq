@@ -25,8 +25,9 @@ namespace OCA\Thematiq\Service;
  * conduction/SignInAnimated): a honeycomb over the whole page, with fronts of
  * light that beat out from one origin cell, which can hold the set's emblem.
  *
- * A `login` block may carry `hex_wave`: `{origin_x, origin_y, cell, emblem,
- * enabled}`. Origins are px (a number) or a percentage (`"20%"`); `cell` is
+ * A `login` block may carry `hex_wave`: `{origin_x, origin_y, origin_x_narrow,
+ * origin_y_narrow, cell, emblem, enabled}`. Origins are px (a number) or a
+ * percentage (`"20%"`); the narrow pair applies under 720px wide; `cell` is
  * the circumradius in px; `emblem` is an SVG under this app's `img/`;
  * `enabled: false` switches it off (the administrator's override can do that
  * for a set that ships it). Colours, speed and rhythm are the set's
@@ -58,7 +59,13 @@ final class LoginHexWave {
 		}
 
 		$block = [];
-		foreach (['origin_x' => 'originX', 'origin_y' => 'originY'] as $key => $camel) {
+		$origins = [
+			'origin_x'        => 'originX',
+			'origin_y'        => 'originY',
+			'origin_x_narrow' => 'originXNarrow',
+			'origin_y_narrow' => 'originYNarrow',
+		];
+		foreach ($origins as $key => $camel) {
 			if (self::isOrigin(value: ($wave[$key] ?? null)) === true) {
 				$block[$camel] = $wave[$key];
 			}
