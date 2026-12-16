@@ -5,11 +5,13 @@
    from the brand, set by hand in the two dark scopes, and the logo on the
    login card.
 
-   1. THE BAR STAYS NAVY. The generator treats the navy header as a surface
-      to lighten and turned it into a light blue #8fb2e3 with a grey #9e9e9e
-      label (1.9:1), under the white wordmark logo. In the dark the bar stays
-      #143462 with white on it (12.37:1), as the design system's dark scheme
-      keeps it.
+   1. THE BAR STAYS NAVY. The generator once treated the navy header as a
+      surface to lighten and turned it into a light blue #8fb2e3 with a grey
+      #9e9e9e label (1.9:1), under the white wordmark logo. It now leaves an
+      already dark bar out of the dark file (DARK_BANDS in DarkPaletteService),
+      so the light #143462 with white (12.37:1) applies there; the two scopes
+      below pin the same pair for any consumer of the set that loads the
+      generated dark file without the generator's rule.
 
    2. TWO DERIVED PAIRS UNDER AA. The orange hue text #ed8765 on the
       generated dark cream #4f3704 is 4.38:1; the tint takes the generator's
