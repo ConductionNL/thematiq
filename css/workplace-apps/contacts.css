@@ -36,6 +36,11 @@
 	--ct-initials: var(--c-cobalt-600, var(--color-primary-element));
 	--ct-initials-ground: var(--c-cobalt-100, var(--color-primary-element-light));
 	--ct-hex: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+
+	/* The shared layout paints the navigation and the content ground with !important from these two
+	 * tokens; they take the panel: white in light, cobalt-800 in dark, as the Ct boards draw it. */
+	--thematiq-global-color-main-background: var(--ct-panel);
+	--nldesign-component-navigation-background-color: var(--ct-panel);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -138,6 +143,9 @@
 
 /* The list: 300px, the search field with room for the navigation toggle. */
 :is(#content, #content-vue).app-contacts .app-content-wrapper {
+	/* The token layer paints the wrapper from --color-main-background with !important; here it is the
+	 * panel (--ct-panel is already resolved on this descendant, so no cycle). */
+	--color-main-background: var(--ct-panel);
 	background: var(--ct-panel);
 }
 

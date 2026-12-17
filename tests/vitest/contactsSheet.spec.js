@@ -97,6 +97,12 @@ describe('Contacts sheet', () => {
 		).toBe('44px minmax(0, 1fr) 44px 44px')
 	})
 
+	it('feeds the shared layout grounds through tokens, so dark is cobalt-800 as the Ct boards', () => {
+		expect(SOURCE).toMatch(/--thematiq-global-color-main-background: var\(--ct-panel\);/)
+		expect(SOURCE).toMatch(/--nldesign-component-navigation-background-color: var\(--ct-panel\);/)
+		expect(SOURCE).toMatch(/\.app-content-wrapper \{[^}]*--color-main-background: var\(--ct-panel\);/)
+	})
+
 	it('flips the dark scheme once, on the local names only', () => {
 		const dark = []
 		root.walkRules((rule) => {
