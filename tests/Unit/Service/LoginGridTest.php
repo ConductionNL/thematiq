@@ -65,7 +65,7 @@ class LoginGridTest extends TestCase {
 	 */
 	public function testOtherSetsShipNoLoginGrid(): void {
 		foreach (self::shippedLogin() as $id => $login) {
-			if (in_array($id, ['kvk', 'zuidwaard'], true) === true) {
+			if (in_array($id, ['kvk', 'zuidwaard', 'zeeland'], true) === true) {
 				continue;
 			}
 

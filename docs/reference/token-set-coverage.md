@@ -99,14 +99,15 @@ that lowers the allow-list count with nothing fixed, so it has to be written dow
 | wilgenboom | 0/87 | self-hosted | yes | pass |
 | xxllnc | 79/87 | declared | yes | pass |
 | zaanstad | 71/87 | self-hosted | no (known) | pass |
+| zeeland | 0/87 | declared | yes | pass |
 | zevenaar | 52/87 | self-hosted | no (known) | pass |
 | zuiddrecht | 0/87 | self-hosted | yes | pass |
 | zuidwaard | 0/87 | self-hosted | yes | pass |
 | zwolle | 65/87 | declared | no (known) | pass |
 
-- 71 sets measured; 32 pass every gated dimension (font, logo, contrast).
-- bridge (measured, NOT gated): 11 of 67 bridged sets declare none of the 87 --utrecht-* names; median 56.
-- font: 23 declared, 43 self-hosted, 5 system.
-- logo: 39 of 71 point Nextcloud at no logo.
-- contrast: 0 of 71 do not pass.
+- 72 sets measured; 33 pass every gated dimension (font, logo, contrast).
+- bridge (measured, NOT gated): 12 of 68 bridged sets declare none of the 87 --utrecht-* names; median 56.
+- font: 24 declared, 43 self-hosted, 5 system.
+- logo: 39 of 72 point Nextcloud at no logo.
+- contrast: 0 of 72 do not pass.
 
