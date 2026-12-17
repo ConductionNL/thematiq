@@ -3500,16 +3500,16 @@
 			"brand_stripe_edge": "top",
 			"navigation_width": 264,
 			"navigation_active_style": "rail",
-			"header_style": "dark"
+			"header_style": "workplace"
 		},
 		"login": {
 			"title": {
-				"nl": "Inloggen op je werkplek",
-				"en": "Sign in to your workplace"
+				"nl": "Welkom terug",
+				"en": "Welcome back"
 			},
 			"subtitle": {
-				"nl": "Log in met je Office EU-account. Je komt dan direct op je startpagina, met je bestanden, mail en agenda.",
-				"en": "Sign in with your Office EU account. You then land on your start page, with your files, mail and calendar."
+				"nl": "Log in op je werkplek bij Office EU.",
+				"en": "Sign in to your workplace at Office EU."
 			},
 			"sso_label": {
 				"nl": "Inloggen met je Office EU-account",

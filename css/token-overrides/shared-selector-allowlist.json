@@ -1,1 +1,17 @@
-[]
+[
+	{
+		"selector": ":root body:not(#body-login) #header:not(#x) :is(.header-menu__wrapper, .thematiq-quick-add__menu)",
+		"set": "officeeu",
+		"reason": "The bar's ink token is inherited by the menus Nextcloud nests inside #header. Office EU turns that ink white for its navy workplace bar, so it must hand the page's text back to those menus; a shared rule cannot restore each other set's own header ink (conduction-new carries the same rule in the baseline)."
+	},
+	{
+		"selector": ":root body:not(#body-login) #header:not(#x) .unified-search-input__field",
+		"set": "officeeu",
+		"reason": "Nextcloud 35 declares --resting-background on the search field itself and the NL Design input rule paints the input white, so a shared token rule has no neutral fallback for sets without a coloured bar. Office EU's navy workplace bar needs the raised navy field of its Header board."
+	},
+	{
+		"selector": ":root body:not(#body-login) #header:not(#x) .unified-search-input__input",
+		"set": "officeeu",
+		"reason": "Nextcloud 35 declares --resting-background on the search field itself and the NL Design input rule paints the input white, so a shared token rule has no neutral fallback for sets without a coloured bar. Office EU's navy workplace bar needs the raised navy field of its Header board."
+	}
+]

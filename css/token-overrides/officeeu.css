@@ -4,7 +4,7 @@
    Office EU overrides: what the dark generator derives below AA or away
    from the brand, set by hand in the two dark scopes.
 
-   1. THE BAR STAYS NAVY. The generator treats the navy header as a surface
+   1. THE BAR STAYS NAVY (also the workplace bar's tokens, section below). The generator treats the navy header as a surface
       to lighten and turned it into a lilac #b0b3f8 with a grey #9e9e9e
       label (1.35:1), under the white wordmark. In the dark the bar is the
       dark navy #0a0b2e of office.eu's dark scheme, with white on it
@@ -39,6 +39,21 @@
 		--nldesign-color-info-rgb: 46, 144, 250;
 		--nl-color-purple-text: #9b8afb;
 		--nldesign-hero-action-color: #ffffff;
+		--nldesign-component-header-background-color: #0a0b2e;
+		--nldesign-component-header-color: #ffffff;
+		--nldesign-component-header-hover-background-color: #1b1d49;
+		--thematiq-bar-raised: #1b1d49;
+		--thematiq-bar-muted: #b8b9cc;
+		--thematiq-bar-field: #1b1d49;
+		--thematiq-bar-field-border: #2e2e39;
+		--officeeu-bar: #0a0b2e;
+		--officeeu-bar-ink: #ffffff;
+		--officeeu-bar-soft-ink: #e4e4ef;
+		--officeeu-bar-line: #2e2e39;
+		--officeeu-bar-tag: #ffe600;
+		--officeeu-bar-tag-ink: #020434;
+		--officeeu-bar-create: #1570ef;
+		--officeeu-bar-create-hover: #175cd3;
 	}
 }
 
@@ -52,6 +67,21 @@
 	--nldesign-color-info-rgb: 46, 144, 250;
 	--nl-color-purple-text: #9b8afb;
 	--nldesign-hero-action-color: #ffffff;
+	--nldesign-component-header-background-color: #0a0b2e;
+	--nldesign-component-header-color: #ffffff;
+	--nldesign-component-header-hover-background-color: #1b1d49;
+	--thematiq-bar-raised: #1b1d49;
+	--thematiq-bar-muted: #b8b9cc;
+	--thematiq-bar-field: #1b1d49;
+	--thematiq-bar-field-border: #2e2e39;
+	--officeeu-bar: #0a0b2e;
+	--officeeu-bar-ink: #ffffff;
+	--officeeu-bar-soft-ink: #e4e4ef;
+	--officeeu-bar-line: #2e2e39;
+	--officeeu-bar-tag: #ffe600;
+	--officeeu-bar-tag-ink: #020434;
+	--officeeu-bar-create: #1570ef;
+	--officeeu-bar-create-hover: #175cd3;
 }
 
 /* FILES (boards officeeu/FilesList, FilesGrid, FilesEmpty and FilesSearch,
@@ -577,4 +607,171 @@ body#body-login .input-field__input:focus-visible {
 	overflow: hidden;
 	clip-path: inset(50%);
 	white-space: nowrap;
+}
+
+/* THE WORKPLACE BAR (design-system screens-src/officeeu/Shell.buildmap.md,
+ * boards Header and HeaderDark; Ruben, 17 Dec 2026: Office EU uses the
+ * workplace header). css/header-workplace.css draws the bar for a white
+ * sheet and reads the --thematiq-bar-* tokens for its controls; Office EU
+ * keeps the bar navy with white on it, the controls raised on #1b1d49, the
+ * yellow EU tag for the open app's line, the person's initials and the focus
+ * ring. The light values are tokens in css/tokens/officeeu.css; the dark
+ * scopes at the top pin them (the bar itself moves to #0a0b2e). Office EU's own
+ * blocks (brand, pins, create, the person) are styled below; the selectors
+ * carry `:not(#x)` to outrank css/header-hairline.css, which loads after
+ * this sheet. */
+:root body:not(#body-login) #header:not(#x) {
+	--color-background-plain-text: var(--officeeu-bar-ink);
+	--nldesign-header-icon-filter: none;
+	--background-image-invert-if-bright: no;
+
+	background-color: var(--officeeu-bar) !important;
+	border-bottom: 0 !important;
+	color: var(--officeeu-bar-ink);
+}
+
+/* The menus Nextcloud nests in the bar are page sheets: they take the
+ * page's text back from the bar's white (allowlisted: the bar's ink is
+ * inherited, and only a set that turns it white must hand it back). */
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	:is(.header-menu__wrapper, .thematiq-quick-add__menu) {
+	--nldesign-component-header-color: var(--color-main-text);
+	--color-background-plain-text: var(--color-main-text);
+
+	color: var(--color-main-text);
+}
+
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	> *
+	:is(a, button, input, [tabindex]):focus-visible {
+	outline: 2px solid var(--officeeu-bar-tag) !important;
+	outline-offset: 2px;
+}
+
+/* The brand block: the emblem, "Office EU" muted, the app's name in white. */
+:root body:not(#body-login) #header:not(#x) .thematiq-brand {
+	color: var(--officeeu-bar-ink);
+}
+
+:root body:not(#body-login) #header:not(#x) .thematiq-brand:hover {
+	background-color: var(--thematiq-bar-raised);
+}
+
+:root body:not(#body-login) #header:not(#x) .thematiq-brand__caption {
+	color: var(--thematiq-bar-muted) !important;
+	font-size: 12px;
+}
+
+:root body:not(#body-login) #header:not(#x) .thematiq-brand__name {
+	color: var(--officeeu-bar-ink) !important;
+	font-size: 17px;
+	font-weight: 700;
+}
+
+:root body:not(#body-login) #header:not(#x) .thematiq-brand__divider,
+:root body:not(#body-login) #header:not(#x) .header-end > :has(+ #user-menu)::after {
+	background: var(--officeeu-bar-line);
+}
+
+/* The pins with their names; the open app raised with the yellow tag line. */
+:root body:not(#body-login) #header:not(#x) .thematiq-app-pins {
+	gap: 8px;
+}
+
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	.thematiq-app-pins__pin[data-thematiq-pin] {
+	height: 40px;
+	border-radius: 8px;
+	background: transparent;
+	color: var(--officeeu-bar-soft-ink);
+	font-size: 14px;
+	font-weight: 600;
+}
+
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	.thematiq-app-pins__pin[data-thematiq-pin]
+	> .thematiq-app-pins__icon {
+	background-color: var(--officeeu-bar-ink);
+	color: var(--officeeu-bar-ink);
+}
+
+:root body:not(#body-login) #header:not(#x) .thematiq-app-pins__name {
+	color: inherit !important;
+}
+
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	.thematiq-app-pins__pin[data-thematiq-pin]:hover {
+	background: var(--thematiq-bar-raised);
+	color: var(--officeeu-bar-ink);
+}
+
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	.thematiq-app-pins__pin[aria-current='page'] {
+	border-radius: 8px 8px 0 0;
+	background: var(--thematiq-bar-raised);
+	box-shadow: inset 0 -3px 0 var(--officeeu-bar-tag);
+	color: var(--officeeu-bar-ink);
+}
+
+/* Create: the one blue round button. */
+:root body:not(#body-login) #header:not(#x) .thematiq-quick-add__button {
+	border-radius: 22px;
+	background: var(--officeeu-bar-create);
+	color: var(--officeeu-bar-ink) !important;
+}
+
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	.thematiq-quick-add__button:is(:hover, :active, [aria-expanded='true']) {
+	background: var(--officeeu-bar-create-hover);
+}
+
+/* The person: yellow initials, the name in white, the role muted. */
+:root body:not(#body-login) #header:not(#x) .thematiq-user-chip__avatar {
+	background: var(--officeeu-bar-tag) !important;
+	color: var(--officeeu-bar-tag-ink) !important;
+	font-size: 14px;
+	font-weight: 700;
+}
+
+:root body:not(#body-login) #header:not(#x) .thematiq-user-chip__name {
+	color: var(--officeeu-bar-ink) !important;
+	font-size: 14px;
+	font-weight: 700;
+}
+
+:root body:not(#body-login) #header:not(#x) .thematiq-user-chip__role {
+	color: var(--thematiq-bar-muted) !important;
+	font-size: 12px;
+}
+
+/* The search on Nextcloud 35: a raised navy field with the bar's hairline
+ * and white input text (allowlisted: Nextcloud scopes --resting-background
+ * on the field itself, so a shared token rule has no neutral fallback). */
+:root body:not(#body-login) #header:not(#x) .unified-search-input__field {
+	--resting-background: var(--thematiq-bar-field);
+	--resting-background-hover: var(--thematiq-bar-raised);
+
+	box-sizing: border-box;
+	height: var(--thematiq-bar-field-height);
+	border: 1px solid var(--thematiq-bar-field-border);
+	border-radius: var(--thematiq-bar-field-radius);
+}
+
+:root body:not(#body-login) #header:not(#x) .unified-search-input__input {
+	background: transparent !important;
+	color: var(--officeeu-bar-ink) !important;
 }

@@ -247,4 +247,27 @@
 	--nldesign-website-attention-color: #020434;
 	/* The workplace ground; the muted text is 6.78:1 on it. */
 	--nldesign-color-surface: #F9F9F9;
+	/* The workplace bar (design-system screens-src/officeeu/Shell.buildmap.md):
+	   navy with white on it, the controls raised on #1B1D49, the yellow EU tag
+	   for the open app, the person's initials and the focus ring; read by
+	   css/header-workplace.css, css/workplace-layout.css and the set's
+	   override sheet. */
+	--nldesign-component-header-background-color: #020434;
+	--nldesign-component-header-color: #FFFFFF;
+	--nldesign-component-header-hover-background-color: #1B1D49;
+	--thematiq-bar-control-background: transparent;
+	--thematiq-bar-raised: #1B1D49;
+	--thematiq-bar-muted: #B8B9CC;
+	--thematiq-bar-field: #1B1D49;
+	--thematiq-bar-field-border: #2E2E39;
+	--thematiq-bar-field-height: 40px;
+	--thematiq-bar-field-radius: 8px;
+	--officeeu-bar: #020434;
+	--officeeu-bar-ink: #FFFFFF;
+	--officeeu-bar-soft-ink: #E4E4EF;
+	--officeeu-bar-line: #2E2E39;
+	--officeeu-bar-tag: #FFE600;
+	--officeeu-bar-tag-ink: #020434;
+	--officeeu-bar-create: #1570EF;
+	--officeeu-bar-create-hover: #175CD3;
 }
