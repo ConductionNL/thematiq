@@ -173,6 +173,12 @@ describe('Tables sheet', () => {
 		)
 	})
 
+	it('keeps the rows-per-page select at the board width so the pagination does not wrap', () => {
+		expect(declarations('.pagination-block .page-number .v-select').width).toBe(
+			'66px',
+		)
+	})
+
 	it('uses no colour literal outside the local names', () => {
 		const literal = /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i
 		const strays = []

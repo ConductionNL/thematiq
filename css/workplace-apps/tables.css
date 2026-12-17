@@ -420,6 +420,19 @@
 	border-radius: 6px;
 }
 
+:is(#content, #content-vue).app-tables .NcTable .pagination-block .page-number .v-select {
+	/* The rows-per-page select is 66px wide on the board; the app lets it grow to 219px, which wraps the pagination under the search field once the sidebar is open. */
+	width: 66px !important;
+	min-width: 0 !important;
+	margin: 0 !important;
+}
+
+:is(#content, #content-vue).app-tables .NcTable .pagination-block .page-input .input-field__main-wrapper {
+	/* Same 34px wrapper round a 36px field as the search field had. */
+	height: 36px;
+	padding: 0 !important;
+}
+
 /* ---- The grid: head, checkbox column, cells, actions column. ---- */
 
 :is(#content, #content-vue).app-tables .custom-table .container {
