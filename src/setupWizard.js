@@ -359,27 +359,31 @@ function sectionHeading(text) {
 
 // apps-menu-show-titles REQ-TQMT-004: Show titles before Show payoff; the payoff
 // switch is disabled while titles are off and keeps its value.
-function displayCards(menu) {
+function titlesCard(menu) {
+	return menuCard(menu, {
+		key: 'titles',
+		label: t(APP_ID, 'Show titles'),
+		hint: t(
+			APP_ID,
+			'The name of the app under or next to the icon. Off: icons only, the name appears as a tooltip.',
+		),
+	})
+}
+
+function payoffCard(menu) {
 	const titlesOff = menu.titles === false
-	return [
-		menuCard(menu, {
-			key: 'titles',
-			label: t(APP_ID, 'Show titles'),
-			hint: t(
-				APP_ID,
-				'The name of the app under or next to the icon. Off: icons only, the name appears as a tooltip.',
-			),
-		}),
-		menuCard(menu, {
-			key: 'payoff',
-			label: t(APP_ID, 'Show payoff'),
-			hint: titlesOff
-				? t(APP_ID, 'Only with Show titles.')
-				: t(APP_ID, 'One line under each app on what it does.'),
-			disabled: titlesOff,
-		}),
-		...createAndExternalCards(menu),
-	]
+	return menuCard(menu, {
+		key: 'payoff',
+		label: t(APP_ID, 'Show payoff'),
+		hint: titlesOff
+			? t(APP_ID, 'Only with Show titles.')
+			: t(APP_ID, 'One line under each app on what it does.'),
+		disabled: titlesOff,
+	})
+}
+
+function displayCards(menu) {
+	return [titlesCard(menu), payoffCard(menu), ...createAndExternalCards(menu)]
 }
 
 function createAndExternalCards(menu) {
@@ -397,25 +401,27 @@ function createAndExternalCards(menu) {
 	]
 }
 
+function createButtonCard(menu) {
+	return menuCard(menu, {
+		key: 'showCreateButton',
+		label: t(APP_ID, 'Create button in the top bar'),
+		hint: t(APP_ID, 'The plus button before the notifications, on every page.'),
+	})
+}
+
+function contactsButtonCard(menu) {
+	return menuCard(menu, {
+		key: 'showContactsMenu',
+		label: t(APP_ID, 'Contacts button in the top bar'),
+		hint: t(
+			APP_ID,
+			'The address book next to the notifications. Off: the button disappears, the Contacts app stays in the menu.',
+		),
+	})
+}
+
 function topBarCards(menu) {
-	return [
-		menuCard(menu, {
-			key: 'showCreateButton',
-			label: t(APP_ID, 'Create button in the top bar'),
-			hint: t(
-				APP_ID,
-				'The plus button before the notifications, on every page.',
-			),
-		}),
-		menuCard(menu, {
-			key: 'showContactsMenu',
-			label: t(APP_ID, 'Contacts button in the top bar'),
-			hint: t(
-				APP_ID,
-				'The address book next to the notifications. Off: the button disappears, the Contacts app stays in the menu.',
-			),
-		}),
-	]
+	return [createButtonCard(menu), contactsButtonCard(menu)]
 }
 
 const PLAIN = { escape: false }
@@ -452,16 +458,7 @@ function notApplied(slots) {
  * @param {object} outcome What themeOutcome() reports.
  * @return {Array} The title, the line under it, and false when the line is not a success.
  */
-function themeSummary(outcome) {
-	if (!outcome.follows) {
-		return [
-			t(APP_ID, 'Nextcloud keeps its own theme'),
-			t(APP_ID, 'Thematiq leaves its logo, colours and favicon alone.'),
-		]
-	}
-	if (outcome.applied.length === 0) {
-		return themeNothingApplied(outcome)
-	}
+function themeFollowsLines(outcome) {
 	const lines = [
 		t(
 			APP_ID,
@@ -474,7 +471,20 @@ function themeSummary(outcome) {
 	if (outcome.missing.length > 0) {
 		lines.push(notApplied(outcome.missing))
 	}
-	return [t(APP_ID, 'Nextcloud theme updated'), lines.join(' ')]
+	return lines.join(' ')
+}
+
+function themeSummary(outcome) {
+	if (!outcome.follows) {
+		return [
+			t(APP_ID, 'Nextcloud keeps its own theme'),
+			t(APP_ID, 'Thematiq leaves its logo, colours and favicon alone.'),
+		]
+	}
+	if (outcome.applied.length === 0) {
+		return themeNothingApplied(outcome)
+	}
+	return [t(APP_ID, 'Nextcloud theme updated'), themeFollowsLines(outcome)]
 }
 
 function themeNothingApplied(outcome) {
@@ -508,28 +518,36 @@ function menuSummary(menu) {
 	]
 }
 
+function houseStyleDetail(name, theming) {
+	return [
+		t(APP_ID, 'House style: {set}', { set: name }, undefined, PLAIN),
+		theming.primary_color
+			? t(
+					APP_ID,
+					'Primary {colour}',
+					{ colour: theming.primary_color },
+					undefined,
+					PLAIN,
+				)
+			: '',
+	]
+}
+
+function loginPageDetail(choices) {
+	return [
+		choices.loginStyle === 'house-style'
+			? t(APP_ID, 'Login page follows the house style')
+			: t(APP_ID, "Login page stays Nextcloud's own"),
+		choices.hideSlogan ? t(APP_ID, 'Slogan hidden') : '',
+	]
+}
+
 function doneDetails(choices, extras) {
 	const { name, theming, themeLines } = extras
 	return {
-		'house-style': [
-			t(APP_ID, 'House style: {set}', { set: name }, undefined, PLAIN),
-			theming.primary_color
-				? t(
-						APP_ID,
-						'Primary {colour}',
-						{ colour: theming.primary_color },
-						undefined,
-						PLAIN,
-					)
-				: '',
-		],
+		'house-style': houseStyleDetail(name, theming),
 		'nextcloud-theme': themeLines,
-		'login-page': [
-			choices.loginStyle === 'house-style'
-				? t(APP_ID, 'Login page follows the house style')
-				: t(APP_ID, "Login page stays Nextcloud's own"),
-			choices.hideSlogan ? t(APP_ID, 'Slogan hidden') : '',
-		],
+		'login-page': loginPageDetail(choices),
 		'apps-menu': menuSummary(choices.menu),
 	}
 }
@@ -546,28 +564,22 @@ function partHeading(item, title) {
 			)
 }
 
+function partBody(item, title, line) {
+	return h('span', { class: 'tq-setup__part-text' }, [
+		h('strong', partHeading(item, title)),
+		line && item.applied ? h('span', { class: 'tq-setup__hint' }, line) : null,
+	])
+}
+
 function donePart(item, detail) {
 	// A third value false: the part ran, but what it says is not a success (themeLines()).
 	const [title, line, ok = true] = detail
 	const good = item.applied && ok
-	return h(
-		'li',
-		{
-			class: [
-				'tq-setup__part',
-				good ? 'tq-setup__part--ok' : 'tq-setup__part--failed',
-			],
-		},
-		[
-			svgIcon(good ? mdiCheckCircle : mdiAlertCircle),
-			h('span', { class: 'tq-setup__part-text' }, [
-				h('strong', partHeading(item, title)),
-				line && item.applied
-					? h('span', { class: 'tq-setup__hint' }, line)
-					: null,
-			]),
-		],
-	)
+	const state = good ? 'ok' : 'failed'
+	return h('li', { class: ['tq-setup__part', 'tq-setup__part--' + state] }, [
+		svgIcon(good ? mdiCheckCircle : mdiAlertCircle),
+		partBody(item, title, line),
+	])
 }
 
 function doneApplied() {
@@ -586,16 +598,20 @@ function doneTour() {
 		h('span', { class: 'tq-setup__point-icon' }, [svgIcon(mdiDotsGrid)]),
 		h('span', { class: 'tq-setup__part-text' }, [
 			h('strong', t(APP_ID, 'See how the new apps menu works?')),
-			h(
-				'span',
-				{ class: 'tq-setup__hint' },
-				t(
-					APP_ID,
-					'A few short steps: opening, ordering, pinning, Create and the settings. It takes a minute. Everyone gets it the first time they open the menu.',
-				),
-			),
+			tourHint(),
 		]),
 	])
+}
+
+function tourHint() {
+	return h(
+		'span',
+		{ class: 'tq-setup__hint' },
+		t(
+			APP_ID,
+			'A few short steps: opening, ordering, pinning, Create and the settings. It takes a minute. Everyone gets it the first time they open the menu.',
+		),
+	)
 }
 
 function themeIntro() {
@@ -686,6 +702,15 @@ function logoCell(theming, now) {
 	})
 }
 
+function faviconNow(now) {
+	return nowLine(
+		nowImage(now, 'favicon', {
+			uploaded: t(APP_ID, 'An uploaded favicon'),
+			own: t(APP_ID, 'Nextcloud favicon'),
+		}),
+	)
+}
+
 function faviconCell(theming, now) {
 	const favicon = theming.favicon || theming.logo
 	return themeCell(t(APP_ID, 'Favicon'), {
@@ -693,29 +718,38 @@ function faviconCell(theming, now) {
 		value: fileName(favicon),
 		lines: [
 			t(APP_ID, 'In the browser tab and on the home screen of your phone.'),
-			nowLine(
-				nowImage(now, 'favicon', {
-					uploaded: t(APP_ID, 'An uploaded favicon'),
-					own: t(APP_ID, 'Nextcloud favicon'),
-				}),
-			),
+			faviconNow(now),
 		],
 	})
 }
 
 // "Now" is Nextcloud's stored theme, the same for every viewer and in light and dark.
+function colourCell(label, colour, now) {
+	return themeCell(label, {
+		preview: colourSwatch(colour),
+		value: colour || '-',
+		lines: [nowLine(now)],
+	})
+}
+
+function colourCells(theming, now) {
+	return [
+		colourCell(
+			t(APP_ID, 'Primary colour'),
+			theming.primary_color,
+			now.primary_color,
+		),
+		colourCell(
+			t(APP_ID, 'Background colour'),
+			theming.background_color,
+			now.background_color,
+		),
+	]
+}
+
 function themeCells(theming, now) {
 	return [
-		themeCell(t(APP_ID, 'Primary colour'), {
-			preview: colourSwatch(theming.primary_color),
-			value: theming.primary_color || '-',
-			lines: [nowLine(now.primary_color)],
-		}),
-		themeCell(t(APP_ID, 'Background colour'), {
-			preview: colourSwatch(theming.background_color),
-			value: theming.background_color || '-',
-			lines: [nowLine(now.background_color)],
-		}),
+		...colourCells(theming, now),
 		logoCell(theming, now),
 		faviconCell(theming, now),
 	]
@@ -733,23 +767,36 @@ function loginIntro() {
 
 function loginStyles() {
 	return [
-		[
-			'house-style',
-			t(APP_ID, 'Follow the house style'),
-			t(
-				APP_ID,
-				'A plain background in the colour of the set, the logo above it, the login card with the primary button.',
-			),
-		],
-		[
-			'nextcloud',
-			t(APP_ID, 'Nextcloud default'),
-			t(
-				APP_ID,
-				"Nextcloud's own background image and layout. Only the logo changes.",
-			),
-		],
+		['house-style', t(APP_ID, 'Follow the house style'), houseStyleText()],
+		['nextcloud', t(APP_ID, 'Nextcloud default'), defaultStyleText()],
 	]
+}
+
+function houseStyleText() {
+	return t(
+		APP_ID,
+		'A plain background in the colour of the set, the logo above it, the login card with the primary button.',
+	)
+}
+
+function defaultStyleText() {
+	return t(
+		APP_ID,
+		"Nextcloud's own background image and layout. Only the logo changes.",
+	)
+}
+
+function loginStyleCard(choices, style) {
+	const [value, label, text] = style
+	return radioCard({
+		name: 'tq-setup-login',
+		value,
+		checked: choices.loginStyle === value,
+		onPick: (picked) => {
+			choices.loginStyle = picked
+		},
+		children: [h('strong', label), h('span', { class: 'tq-setup__hint' }, text)],
+	})
 }
 
 function loginStyleCards(choices) {
@@ -760,35 +807,26 @@ function loginStyleCards(choices) {
 			role: 'radiogroup',
 			'aria-labelledby': 'tq-setup-login-label',
 		},
-		loginStyles().map(([value, label, text]) =>
-			radioCard({
-				name: 'tq-setup-login',
-				value,
-				checked: choices.loginStyle === value,
-				onPick: (picked) => {
-					choices.loginStyle = picked
-				},
-				children: [
-					h('strong', label),
-					h('span', { class: 'tq-setup__hint' }, text),
-				],
-			}),
-		),
+		loginStyles().map((style) => loginStyleCard(choices, style)),
 	)
+}
+
+function sloganInput(choices) {
+	return h('input', {
+		id: 'tq-setup-slogan',
+		type: 'checkbox',
+		class: 'checkbox',
+		checked: choices.hideSlogan,
+		'aria-describedby': 'tq-setup-slogan-hint',
+		onChange: (event) => {
+			choices.hideSlogan = event.target.checked === true
+		},
+	})
 }
 
 function sloganCheck(choices) {
 	return h('div', { class: 'tq-setup__check' }, [
-		h('input', {
-			id: 'tq-setup-slogan',
-			type: 'checkbox',
-			class: 'checkbox',
-			checked: choices.hideSlogan,
-			'aria-describedby': 'tq-setup-slogan-hint',
-			onChange: (event) => {
-				choices.hideSlogan = event.target.checked === true
-			},
-		}),
+		sloganInput(choices),
 		h(
 			'label',
 			{ for: 'tq-setup-slogan' },
@@ -802,20 +840,24 @@ function sloganCheck(choices) {
 	])
 }
 
+function loginButton(colour, buttonText) {
+	return h(
+		'span',
+		{
+			class: 'tq-setup__login-button',
+			style: { background: colour, color: buttonText },
+		},
+		t(APP_ID, 'Log in'),
+	)
+}
+
 function loginCard(colour, buttonText) {
 	const field = (text) => h('span', { class: 'tq-setup__login-field' }, text)
 	return h('div', { class: 'tq-setup__login-card' }, [
 		h('strong', t(APP_ID, 'Log in')),
 		field(t(APP_ID, 'Account name or email')),
 		field(t(APP_ID, 'Password')),
-		h(
-			'span',
-			{
-				class: 'tq-setup__login-button',
-				style: { background: colour, color: buttonText },
-			},
-			t(APP_ID, 'Log in'),
-		),
+		loginButton(colour, buttonText),
 		h(
 			'span',
 			{ class: 'tq-setup__login-link', style: { color: colour } },
@@ -846,41 +888,46 @@ function loginFooter(name, options) {
  * @param {object} choices The wizard's choices.
  * @return {object} The vnode.
  */
-function licenceBox(entry, choices) {
+function licenceAuditNote() {
 	return h(
-		'div',
-		{
-			key: 'tq-setup-licence',
-			class: 'tq-setup__licence',
-			role: 'group',
-			'aria-labelledby': 'tq-setup-licence-title',
-		},
-		[
-			...licenceHeader(entry),
-			licenceStatement(choices),
-			h(
-				'p',
-				{ class: 'tq-setup__hint' },
-				t(
-					APP_ID,
-					'Your name and the time go into the audit log. Next works once you confirm this.',
-				),
-			),
-		],
+		'p',
+		{ class: 'tq-setup__hint' },
+		t(
+			APP_ID,
+			'Your name and the time go into the audit log. Next works once you confirm this.',
+		),
 	)
+}
+
+function licenceBox(entry, choices) {
+	const attrs = {
+		key: 'tq-setup-licence',
+		class: 'tq-setup__licence',
+		role: 'group',
+		'aria-labelledby': 'tq-setup-licence-title',
+	}
+	return h('div', attrs, [
+		...licenceHeader(entry),
+		licenceStatement(choices),
+		licenceAuditNote(),
+	])
+}
+
+function licenceCheckbox(choices) {
+	return h('input', {
+		id: 'tq-setup-licence-statement',
+		type: 'checkbox',
+		class: 'checkbox',
+		checked: choices.confirmRestricted,
+		onChange: (event) => {
+			choices.confirmRestricted = event.target.checked === true
+		},
+	})
 }
 
 function licenceStatement(choices) {
 	return h('div', { class: 'tq-setup__check' }, [
-		h('input', {
-			id: 'tq-setup-licence-statement',
-			type: 'checkbox',
-			class: 'checkbox',
-			checked: choices.confirmRestricted,
-			onChange: (event) => {
-				choices.confirmRestricted = event.target.checked === true
-			},
-		}),
+		licenceCheckbox(choices),
 		h(
 			'label',
 			{ for: 'tq-setup-licence-statement' },
@@ -910,27 +957,32 @@ function welcomeIntro() {
 	)
 }
 
+function welcomeChoose() {
+	return welcomePoint(mdiPaletteOutline, {
+		title: t(APP_ID, 'Choose a house style'),
+		text: t(APP_ID, 'A token set of a Dutch government, or your own set.'),
+	})
+}
+
+function welcomeFollows() {
+	return welcomePoint(mdiImageSyncOutline, {
+		title: t(APP_ID, 'Nextcloud follows'),
+		text: t(
+			APP_ID,
+			'Logo, colours, favicon and the login page take on the house style.',
+		),
+	})
+}
+
+function welcomeMenu() {
+	return welcomePoint(mdiDotsGrid, {
+		title: t(APP_ID, 'An apps menu made to measure'),
+		text: t(APP_ID, 'Apps with a payoff, pinning to the top bar and Create.'),
+	})
+}
+
 function welcomePoints() {
-	return [
-		welcomePoint(mdiPaletteOutline, {
-			title: t(APP_ID, 'Choose a house style'),
-			text: t(APP_ID, 'A token set of a Dutch government, or your own set.'),
-		}),
-		welcomePoint(mdiImageSyncOutline, {
-			title: t(APP_ID, 'Nextcloud follows'),
-			text: t(
-				APP_ID,
-				'Logo, colours, favicon and the login page take on the house style.',
-			),
-		}),
-		welcomePoint(mdiDotsGrid, {
-			title: t(APP_ID, 'An apps menu made to measure'),
-			text: t(
-				APP_ID,
-				'Apps with a payoff, pinning to the top bar and Create.',
-			),
-		}),
-	]
+	return [welcomeChoose(), welcomeFollows(), welcomeMenu()]
 }
 
 function welcomeNote() {
@@ -1020,21 +1072,11 @@ function showAllButton(state) {
  */
 function leadSetIds(state) {
 	const exists = (id) => state.sets.find((set) => set.id === id) !== undefined
-	const leadIds = []
-	for (const id of [state.storedSet, ...FEATURED_SETS]) {
-		if (
-			id !== NEXTCLOUD_DEFAULT
-			&& !leadIds.includes(id)
-			&& exists(id)
-			&& leadIds.length < 4
-		) {
-			leadIds.push(id)
-		}
-	}
-	if (exists(NEXTCLOUD_DEFAULT)) {
-		leadIds.push(NEXTCLOUD_DEFAULT)
-	}
-	return leadIds
+	const featured = [state.storedSet, ...FEATURED_SETS].filter(
+		(id) => id !== NEXTCLOUD_DEFAULT && exists(id),
+	)
+	const leadIds = [...new Set(featured)].slice(0, 4)
+	return exists(NEXTCLOUD_DEFAULT) ? [...leadIds, NEXTCLOUD_DEFAULT] : leadIds
 }
 
 function setSwatches(theming) {
@@ -1084,29 +1126,47 @@ function stepBodyOf(vm, id) {
 	return bodies[id]()
 }
 
+function dialogLabels(vm) {
+	return {
+		dialogTitle: vm.heading,
+		eyebrowContext: t(APP_ID, 'Set up Thematiq'),
+		stepEyebrow: t(APP_ID, '{context}, step {step} of {total}'),
+		nextLabel: vm.nextLabel,
+		backLabel: t(APP_ID, 'Back'),
+		cancelLabel: t(APP_ID, 'Later'),
+		submitLabel: t(APP_ID, 'Close'),
+	}
+}
+
+function dialogHandlers(vm) {
+	return {
+		validate: (stepId) => vm.validate(stepId),
+		onStepChange: (payload) => vm.stepChanged(payload),
+		onSubmit: () => vm.finish(),
+		onClose: () => vm.close(),
+	}
+}
+
+function dialogFlow(vm) {
+	return {
+		submitIcon: vm.offersWalkthrough ? ChevronRight : null,
+		steps: vm.steps,
+		initialStep: 'welcome',
+		cancellable: vm.state.stepId !== 'done',
+		nextDisabled:
+			vm.state.stepId === 'house-style'
+			&& !houseStyleReady(vm.state.choices, vm.state.licences),
+	}
+}
+
 function dialogPropsOf(vm) {
 	return {
 		ref: 'dialog',
 		look: 'board',
 		width: 'wizard',
-		dialogTitle: vm.heading,
-		eyebrowContext: t(APP_ID, 'Set up Thematiq'),
-		stepEyebrow: t(APP_ID, '{context}, step {step} of {total}'),
-		submitIcon: vm.offersWalkthrough ? ChevronRight : null,
-		steps: vm.steps,
-		initialStep: 'welcome',
-		nextLabel: vm.nextLabel,
-		backLabel: t(APP_ID, 'Back'),
-		cancelLabel: t(APP_ID, 'Later'),
-		submitLabel: t(APP_ID, 'Close'),
-		cancellable: vm.state.stepId !== 'done',
-		nextDisabled:
-			vm.state.stepId === 'house-style'
-			&& !houseStyleReady(vm.state.choices, vm.state.licences),
-		validate: (stepId) => vm.validate(stepId),
-		onStepChange: (payload) => vm.stepChanged(payload),
-		onSubmit: () => vm.finish(),
-		onClose: () => vm.close(),
+		...dialogLabels(vm),
+		...dialogFlow(vm),
+		...dialogHandlers(vm),
 	}
 }
 
@@ -1135,16 +1195,22 @@ function uploadForm(file) {
 	return form
 }
 
+function licenceTitle(entry) {
+	const licence = entry.licence || {}
+	return h(
+		'h3',
+		{ id: 'tq-setup-licence-title' },
+		t(APP_ID, 'This house style belongs to {holder}', {
+			holder: licence.holder || entry.name,
+		}),
+	)
+}
+
 function licenceHeader(entry) {
 	const licence = entry.licence || {}
+	const source = [licence.package, licence.version, licence.id]
 	return [
-		h(
-			'h3',
-			{ id: 'tq-setup-licence-title' },
-			t(APP_ID, 'This house style belongs to {holder}', {
-				holder: licence.holder || entry.name,
-			}),
-		),
+		licenceTitle(entry),
 		h(
 			'p',
 			t(
@@ -1152,14 +1218,46 @@ function licenceHeader(entry) {
 				'Its licence allows the logo and house style only for the holder or with its permission.',
 			),
 		),
-		h(
-			'p',
-			{ class: 'tq-setup__hint' },
-			[licence.package, licence.version, licence.id]
-				.filter(Boolean)
-				.join(' · '),
-		),
+		h('p', { class: 'tq-setup__hint' }, source.filter(Boolean).join(' · ')),
 	]
+}
+
+function menuLaterNote() {
+	return h(
+		'p',
+		{ class: 'tq-setup__note' },
+		t(
+			APP_ID,
+			'Change later: in the menu itself, under Menu settings, tab Configuration.',
+		),
+	)
+}
+
+function partsList(parts, details) {
+	return h(
+		'ul',
+		{ class: 'tq-setup__parts' },
+		parts.map((item) => donePart(item, details[item.id])),
+	)
+}
+
+function doneAgainNote() {
+	return h(
+		'p',
+		{ class: 'tq-setup__note' },
+		t(
+			APP_ID,
+			'You can always set up again from the version card in Administration settings, Theming.',
+		),
+	)
+}
+
+function uploadError(answer) {
+	return reasonOf(answer, t(APP_ID, 'The set could not be uploaded.'))
+}
+
+function uploadedNote() {
+	return t(APP_ID, 'Uploaded. It is applied when you click Apply.')
 }
 
 /**
@@ -1369,19 +1467,13 @@ export const SetupWizard = {
 				uploadForm(file),
 			)
 			if (!answer.ok) {
-				this.state.uploadMessage = reasonOf(
-					answer,
-					t(APP_ID, 'The set could not be uploaded.'),
-				)
+				this.state.uploadMessage = uploadError(answer)
 				return
 			}
 			await this.loadSets()
 			this.state.choices.tokenSet =
 				answer.data.id || this.state.choices.tokenSet
-			this.state.uploadMessage = t(
-				APP_ID,
-				'Uploaded. It is applied when you click Apply.',
-			)
+			this.state.uploadMessage = uploadedNote()
 		},
 
 		/**
@@ -1779,29 +1871,22 @@ export const SetupWizard = {
 
 		menuSettings(menu) {
 			return h('div', { class: 'tq-setup__menu' }, [
-				h('div', { class: 'tq-setup__cells' }, [
-					this.stepper(
-						'tq-setup-columns',
-						t(APP_ID, 'Columns'),
-						'columns',
-					),
-					this.stepper(
-						'tq-setup-rows',
-						t(APP_ID, 'Rows above More apps'),
-						'rowsAboveFold',
-					),
-				]),
+				this.menuSizes(),
 				sectionHeading(t(APP_ID, 'Display')),
 				h('div', { class: 'tq-setup__cells' }, displayCards(menu)),
 				sectionHeading(t(APP_ID, 'Top bar')),
 				h('div', { class: 'tq-setup__cells' }, topBarCards(menu)),
-				h(
-					'p',
-					{ class: 'tq-setup__note' },
-					t(
-						APP_ID,
-						'Change later: in the menu itself, under Menu settings, tab Configuration.',
-					),
+				menuLaterNote(),
+			])
+		},
+
+		menuSizes() {
+			return h('div', { class: 'tq-setup__cells' }, [
+				this.stepper('tq-setup-columns', t(APP_ID, 'Columns'), 'columns'),
+				this.stepper(
+					'tq-setup-rows',
+					t(APP_ID, 'Rows above More apps'),
+					'rowsAboveFold',
 				),
 			])
 		},
@@ -1826,22 +1911,9 @@ export const SetupWizard = {
 			})
 			return h('div', { class: 'tq-setup__step' }, [
 				doneApplied(),
-				h(
-					'ul',
-					{ class: 'tq-setup__parts' },
-					partsOf(this.state.result).map((item) =>
-						donePart(item, details[item.id]),
-					),
-				),
+				partsList(partsOf(this.state.result), details),
 				choices.menu.enabled ? doneTour() : null,
-				h(
-					'p',
-					{ class: 'tq-setup__note' },
-					t(
-						APP_ID,
-						'You can always set up again from the version card in Administration settings, Theming.',
-					),
-				),
+				doneAgainNote(),
 			])
 		},
 
