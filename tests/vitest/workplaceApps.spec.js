@@ -29,7 +29,9 @@ let sheetLoaded = true
 let appLayer = null
 const pageLayer = () => {
 	const content = document.querySelector('#content, #content-vue')
-	const match = content ? /app-(mail|calendar|deck|files)/.exec(content.className) : null
+	const match = content
+		? /app-(mail|calendar|deck|files)/.exec(content.className)
+		: null
 	return match ? match[1] : ''
 }
 const realComputedStyle = window.getComputedStyle.bind(window)
