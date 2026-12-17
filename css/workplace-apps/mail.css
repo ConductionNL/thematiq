@@ -30,47 +30,43 @@
 	--thematiq-app-layer: mail;
 }
 
-/* "New message" is the filled primary action, 34px like the shared new-item
- * button (Mail 5.13 draws it outside NcAppNavigationNew). */
-:is(#content, #content-vue).app-mail
-	.mail-navigation__new-message-button
-	.button-vue--vue-secondary {
-	min-height: 34px !important;
-	height: 34px !important;
-	padding-block: 0 !important;
-	border-color: var(
-		--nldesign-color-button-primary-border,
-		var(--nldesign-color-primary)
-	) !important;
-	background-color: var(
-		--nldesign-color-button-primary-background,
-		var(--nldesign-color-primary)
-	) !important;
-	color: var(
-		--nldesign-color-button-primary-text,
-		var(--nldesign-color-primary-text)
-	) !important;
-}
-
-/* 34px in 14px semibold, like the shared new-item button: Mail's is its own
- * header button, not NcAppNavigationNew, so the shared rule misses it. */
+/* "New message" is the outlined 48px primary-coloured button of MlInbox, with
+ * the refresh button (44px) beside it. Mail 5.13 draws it outside
+ * NcAppNavigationNew, so the shared new-item rule misses it. */
 :is(#content, #content-vue).app-mail
 	.mail-navigation__new-message-button
 	.button-vue {
-	min-height: 34px !important;
-	height: 34px !important;
+	min-height: 48px !important;
+	height: 48px !important;
 	padding-block: 0 !important;
-	font-size: 14px;
+	font-size: 15px;
 	font-weight: 600;
 }
 
 :is(#content, #content-vue).app-mail
 	.mail-navigation__new-message-button
+	.button-vue--vue-secondary {
+	border: 1px solid var(--color-primary-element) !important;
+	border-radius: var(--border-radius-element, 6px) !important;
+	background-color: transparent !important;
+	color: var(--color-primary-element) !important;
+}
+
+:is(#content, #content-vue).app-mail
+	.mail-navigation__new-message-button
 	.button-vue--vue-secondary:hover {
-	background-color: var(
-		--nldesign-color-button-primary-hover,
-		var(--nldesign-color-primary-hover)
-	) !important;
+	background-color: var(--color-primary-element-light) !important;
+}
+
+:is(#content, #content-vue).app-mail
+	.mail-navigation__new-message-button
+	.refresh__button {
+	flex: none;
+	width: 44px !important;
+	min-width: 44px !important;
+	height: 44px !important;
+	min-height: 44px !important;
+	color: var(--color-primary-element) !important;
 }
 
 /* The list. */
@@ -87,20 +83,29 @@
 	}
 }
 
-/* Senders are initials in a small tinted circle, in the list and the conversation. */
+/* Senders are hexes (40 x 46) in the primary's light tint, in the list and the conversation. */
 :is(#content, #content-vue).app-mail :is(.envelope-list, #mail-message) .avatardiv {
-	width: 32px !important;
-	height: 32px !important;
+	width: 40px !important;
+	height: 46px !important;
+	border-radius: 0 !important;
+	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 	background-color: var(--color-primary-element-light) !important;
+}
+
+:is(#content, #content-vue).app-mail
+	:is(.envelope-list, #mail-message)
+	.avatardiv
+	img {
+	border-radius: 0 !important;
 }
 
 :is(#content, #content-vue).app-mail
 	:is(.envelope-list, #mail-message)
 	.avatardiv__initials {
 	color: var(--color-primary-element-light-text) !important;
-	font-size: 12px !important;
+	font-size: 13px !important;
 	font-weight: 700 !important;
-	line-height: 32px !important;
+	line-height: 46px !important;
 }
 
 :is(#content, #content-vue).app-mail .splitpanes__pane-list {
@@ -158,6 +163,7 @@
 :is(#content, #content-vue).app-mail .envelope-list .envelope__preview-text {
 	display: block !important;
 	overflow: hidden;
+	font-size: 13px;
 	white-space: nowrap;
 	text-overflow: ellipsis;
 }
@@ -208,16 +214,20 @@
 	font-size: 20px !important;
 	font-weight: 700 !important;
 	line-height: 28px !important;
+	letter-spacing: -0.02em;
 }
 
 :is(#content, #content-vue).app-mail #mail-message .envelope {
+	margin-inline: 20px;
+	margin-block-end: 12px;
 	border: 1px solid var(--color-border) !important;
-	border-radius: var(--border-radius-element, 8px) !important;
+	border-radius: 10px !important;
+	background-color: var(--color-main-background);
 	box-shadow: none !important;
 }
 
 :is(#content, #content-vue).app-mail #mail-message .envelope .sender {
-	font-size: 14px;
+	font-size: 15px;
 	font-weight: 700;
 }
 
@@ -279,13 +289,7 @@
 	display: none;
 }
 
-/* New message is a 34px button with a pencil; the boards have no refresh button. */
-:is(#content, #content-vue).app-mail
-	.mail-navigation__new-message-button
-	.refresh__button {
-	display: none !important;
-}
-
+/* New message carries a pencil in place of the plus. */
 :is(#content, #content-vue).app-mail
 	.mail-navigation__new-message-button
 	.plus-icon
@@ -624,4 +628,32 @@
 	.reply-buttons
 	.reply-buttons__notsuggested:hover {
 	background: var(--color-background-hover) !important;
+}
+
+/* The list's search field: 40px with a 1px edge and room for the icon (MlInbox). */
+:is(#content, #content-vue).app-mail .search-messages--input {
+	height: 40px;
+	padding-inline: 38px 12px;
+	border: 1px solid var(--color-primary-element);
+	border-radius: var(--border-radius-element, 6px);
+	background-color: var(--color-main-background);
+	color: var(--color-main-text);
+	font-size: 15px;
+}
+
+/* A row reads sender 600 14px, subject 500 15px, preview 13px (MlInbox). */
+:is(#content, #content-vue).app-mail .envelope-list .envelope__recipient-text {
+	font-size: 14px;
+	font-weight: 600;
+}
+
+:is(#content, #content-vue).app-mail .envelope-list .envelope__subtitle__subject__text {
+	/* Mail sets the weight on the subtitle (700 unread); a read row keeps its own. */
+	font-size: 15px;
+	font-weight: inherit;
+}
+
+/* The conversation sits on the grey ground with white cards, 10px radius (MlInbox). */
+:is(#content, #content-vue).app-mail #mail-message {
+	background-color: var(--color-background-hover, var(--color-background-dark));
 }
