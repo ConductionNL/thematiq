@@ -226,6 +226,20 @@ export const ChevronRight = {
 }
 
 /**
+ * A level-3 section heading inside the apps menu settings.
+ *
+ * @param {string} text The heading text.
+ * @return {object} The heading node.
+ */
+function menuSectionHeading(text) {
+	return h(
+		'div',
+		{ class: 'tq-setup__section', role: 'heading', 'aria-level': 3 },
+		text,
+	)
+}
+
+/**
  * A switch drawn as the boards draw it: a bordered card, the label and help on the start, the switch
  * on the end (TqSetupAppMenu).
  *
@@ -1309,17 +1323,6 @@ export const SetupWizard = {
 
 		appsMenu() {
 			const menu = this.state.choices.menu
-			const card = (key, label, hint, extra = {}) =>
-				switchCard({
-					id: 'tq-setup-' + key,
-					label,
-					hint,
-					checked: menu[key],
-					onChange: (on) => {
-						menu[key] = on
-					},
-					...extra,
-				})
 			return h('div', { class: 'tq-setup__step' }, [
 				h(
 					'p',
@@ -1340,106 +1343,125 @@ export const SetupWizard = {
 						'On: the Thematiq apps menu, with the settings below. Off: Nextcloud keeps its own menu, the rest of the house style stays.',
 					),
 				}),
-				menu.enabled
-					? h('div', { class: 'tq-setup__menu' }, [
-							h('div', { class: 'tq-setup__cells' }, [
-								this.stepper(
-									'tq-setup-columns',
-									t(APP_ID, 'Columns'),
-									'columns',
-								),
-								this.stepper(
-									'tq-setup-rows',
-									t(APP_ID, 'Rows above More apps'),
-									'rowsAboveFold',
-								),
-							]),
-							h(
-								'div',
-								{
-									class: 'tq-setup__section',
-									role: 'heading',
-									'aria-level': 3,
-								},
-								t(APP_ID, 'Display'),
-							),
-							// apps-menu-show-titles REQ-TQMT-004: Show titles before Show payoff; the payoff
-							// switch is disabled while titles are off and keeps its value.
-							h('div', { class: 'tq-setup__cells' }, [
-								card(
-									'titles',
-									t(APP_ID, 'Show titles'),
-									t(
-										APP_ID,
-										'The name of the app under or next to the icon. Off: icons only, the name appears as a tooltip.',
-									),
-								),
-								card(
-									'payoff',
-									t(APP_ID, 'Show payoff'),
-									menu.titles === false
-										? t(APP_ID, 'Only with Show titles.')
-										: t(
-												APP_ID,
-												'One line under each app on what it does.',
-											),
-									{ disabled: menu.titles === false },
-								),
-								card(
-									'showCreateRow',
-									t(APP_ID, 'Create row in the apps menu'),
-									t(
-										APP_ID,
-										'Document, spreadsheet, presentation, whiteboard.',
-									),
-								),
-								card(
-									'showExternalApps',
-									t(APP_ID, 'Show external apps'),
-									t(
-										APP_ID,
-										'OpenProject, XWiki and what you add yourself.',
-									),
-								),
-							]),
-							h(
-								'div',
-								{
-									class: 'tq-setup__section',
-									role: 'heading',
-									'aria-level': 3,
-								},
-								t(APP_ID, 'Top bar'),
-							),
-							h('div', { class: 'tq-setup__cells' }, [
-								card(
-									'showCreateButton',
-									t(APP_ID, 'Create button in the top bar'),
-									t(
-										APP_ID,
-										'The plus button before the notifications, on every page.',
-									),
-								),
-								card(
-									'showContactsMenu',
-									t(APP_ID, 'Contacts button in the top bar'),
-									t(
-										APP_ID,
-										'The address book next to the notifications. Off: the button disappears, the Contacts app stays in the menu.',
-									),
-								),
-							]),
-							h(
-								'p',
-								{ class: 'tq-setup__note' },
-								t(
-									APP_ID,
-									'Change later: in the menu itself, under Menu settings, tab Configuration.',
-								),
-							),
-						])
-					: null,
+				menu.enabled ? this.menuSettings(menu) : null,
 			])
+		},
+
+		/**
+		 * The apps menu settings shown while the menu is on: grid, display and top bar.
+		 *
+		 * @param {object} menu The menu choices.
+		 * @return {object} The settings block.
+		 */
+		menuSettings(menu) {
+			const card = (key, label, hint, extra = {}) =>
+				switchCard({
+					id: 'tq-setup-' + key,
+					label,
+					hint,
+					checked: menu[key],
+					onChange: (on) => {
+						menu[key] = on
+					},
+					...extra,
+				})
+			return h('div', { class: 'tq-setup__menu' }, [
+				h('div', { class: 'tq-setup__cells' }, [
+					this.stepper(
+						'tq-setup-columns',
+						t(APP_ID, 'Columns'),
+						'columns',
+					),
+					this.stepper(
+						'tq-setup-rows',
+						t(APP_ID, 'Rows above More apps'),
+						'rowsAboveFold',
+					),
+				]),
+				menuSectionHeading(t(APP_ID, 'Display')),
+				h(
+					'div',
+					{ class: 'tq-setup__cells' },
+					this.displayCards(menu, card),
+				),
+				menuSectionHeading(t(APP_ID, 'Top bar')),
+				h('div', { class: 'tq-setup__cells' }, this.topBarCards(card)),
+				h(
+					'p',
+					{ class: 'tq-setup__note' },
+					t(
+						APP_ID,
+						'Change later: in the menu itself, under Menu settings, tab Configuration.',
+					),
+				),
+			])
+		},
+
+		/**
+		 * The switches under Display. apps-menu-show-titles REQ-TQMT-004: Show titles before Show payoff;
+		 * the payoff switch is disabled while titles are off and keeps its value.
+		 *
+		 * @param {object} menu The menu choices.
+		 * @param {Function} card Builds one switch card from key, label, hint and extras.
+		 * @return {Array} The cards.
+		 */
+		displayCards(menu, card) {
+			const titlesOff = menu.titles === false
+			return [
+				card(
+					'titles',
+					t(APP_ID, 'Show titles'),
+					t(
+						APP_ID,
+						'The name of the app under or next to the icon. Off: icons only, the name appears as a tooltip.',
+					),
+				),
+				card(
+					'payoff',
+					t(APP_ID, 'Show payoff'),
+					titlesOff
+						? t(APP_ID, 'Only with Show titles.')
+						: t(APP_ID, 'One line under each app on what it does.'),
+					{ disabled: titlesOff },
+				),
+				card(
+					'showCreateRow',
+					t(APP_ID, 'Create row in the apps menu'),
+					t(APP_ID, 'Document, spreadsheet, presentation, whiteboard.'),
+				),
+				card(
+					'showExternalApps',
+					t(APP_ID, 'Show external apps'),
+					t(APP_ID, 'OpenProject, XWiki and what you add yourself.'),
+				),
+			]
+		},
+
+		/**
+		 * The switches under Top bar.
+		 *
+		 * @param {Function} card Builds one switch card from key, label and hint.
+		 * @return {Array} The cards.
+		 */
+		topBarCards(card) {
+			return [
+				card(
+					'showCreateButton',
+					t(APP_ID, 'Create button in the top bar'),
+					t(
+						APP_ID,
+						'The plus button before the notifications, on every page.',
+					),
+				),
+				card(
+					'showContactsMenu',
+					t(APP_ID, 'Contacts button in the top bar'),
+					t(
+						APP_ID,
+						'The address book next to the notifications. Off: the button disappears, the Contacts app stays in the menu.',
+					),
+				),
+			]
 		},
 
 		/**
