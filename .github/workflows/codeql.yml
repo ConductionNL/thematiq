@@ -7,13 +7,16 @@
 name: CodeQL
 
 on:
+  # Release path only (ADR-145): no run on pull requests into main or pushes on
+  # main. The weekly schedule and dispatch still scan main.
   push:
-    branches: [main, 'stable*']
+    branches: [beta, 'stable*']
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
-    branches: [main, 'stable*']
+    branches: [beta, 'stable*']
   schedule:
     - cron: '17 3 * * 2'
+  workflow_dispatch:
 
 permissions: read-all
 
