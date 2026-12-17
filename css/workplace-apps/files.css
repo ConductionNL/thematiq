@@ -11,7 +11,8 @@
  * which is mounted at the end of the body. Every colour is one of Nextcloud's
  * own variables, so each set draws the same board in its own colours and the
  * dark twin follows from the token flip. A set may size the New button, the
- * row and its texts through --thematiq-files-* (Office EU does).
+ * rows, their texts, the heads and the card through --thematiq-files-*
+ * (Office EU does).
  *
  * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-layout-draws-mail-calendar-and-deck-as-the-boards
  */
@@ -231,11 +232,11 @@
 
 /* The list card. */
 :is(#content, #content-vue).app-files #app-content-vue .files-list {
-	border-radius: 10px !important;
+	border-radius: var(--thematiq-files-card-radius, 10px) !important;
 	border: 1px solid var(--tq-files-edge) !important;
 }
 
-/* Column heads in mono. */
+/* Column heads in mono (a set may name its own font through tokens). */
 :is(#content, #content-vue).app-files thead.files-list__thead th.files-list__column {
 	height: 44px !important;
 	border-bottom: 1px solid var(--tq-files-edge) !important;
@@ -246,8 +247,11 @@
 	.files-list__column-sort-button {
 	min-height: 44px !important;
 	padding: 0 8px !important;
-	font: 500 11px var(--font-face-mono, 'IBM Plex Mono', ui-monospace, monospace) !important;
-	letter-spacing: 0.08em !important;
+	font: var(
+		--thematiq-files-head-font,
+		500 11px var(--font-face-mono, 'IBM Plex Mono', ui-monospace, monospace)
+	) !important;
+	letter-spacing: var(--thematiq-files-head-spacing, 0.08em) !important;
 	text-transform: uppercase !important;
 	color: var(--tq-files-muted) !important;
 }
@@ -329,7 +333,11 @@
 }
 
 :is(#content, #content-vue).app-files #app-content-vue .files-list__row-size {
-	font: 500 13px var(--font-face-mono, 'IBM Plex Mono', ui-monospace, monospace) !important;
+	font: 500 13px
+		var(
+			--thematiq-files-size-family,
+			var(--font-face-mono, 'IBM Plex Mono', ui-monospace, monospace)
+		) !important;
 	color: var(--tq-files-muted) !important;
 	text-align: right !important;
 }

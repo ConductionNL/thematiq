@@ -280,4 +280,10 @@
 	--thematiq-files-row-height: 54px;
 	--thematiq-files-name-size: 14px;
 	--thematiq-files-meta-size: 13px;
+	/* The list as a 16px card, the heads 12px semibold in the house font, the
+	   size in the house font too (no mono). */
+	--thematiq-files-card-radius: 16px;
+	--thematiq-files-head-font: 600 12px var(--font-face);
+	--thematiq-files-head-spacing: 0.04em;
+	--thematiq-files-size-family: var(--font-face);
 }
