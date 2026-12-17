@@ -11,10 +11,8 @@
  * popover's, which is mounted at the end of the body; every colour is a
  * variable, and an entry keeps its calendar's own colour.
  *
- * The grid is white with hairlines, the weekend a shade darker. A day heading
- * is the day in muted text; today is the primary. An entry is its
- * calendar's tint with a 3px edge, the title semibold over the time in muted
- * text.
+ * White grid, darker weekend, today the primary hex; an entry is its
+ * calendar's tint with a 3px edge, the time in mono.
  */
 
 /* js/workplace-apps.js sets Calendar's words and day names only while this sheet is on the page. */
@@ -442,6 +440,12 @@
 		.property-text__readonly-value
 	) {
 	font-size: 14px;
+}
+
+.event-popover .datepicker-label {
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--color-text-maxcontrast);
 }
 
 .event-popover .button-vue {
