@@ -50,6 +50,13 @@ test.describe('the per-app workplace sheets', () => {
 			'body:not(#body-login) #header',
 			'#openregister-mail-sidebar',
 			'.event-popover',
+			// Nextcloud mounts dialogs (NcModal, NcDialog, the file picker, the
+			// calendar's full editor) on <body>, outside #content, so a sheet that
+			// styles an app's own dialog can only start there. The sheet itself is
+			// linked on that app's pages only.
+			'.modal-mask',
+			'.file-picker',
+			'.calendar-edit-full',
 			// Spec drift: calendar.css also scopes by the :root marker
 			// (--thematiq-app-layer, --thematiq-calendar-new-event); the spec text does not list it.
 			':root',

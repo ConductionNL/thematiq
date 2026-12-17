@@ -1257,9 +1257,19 @@
 	--color-background-plain: var(--c-blue-cobalt);
 	--cn-hex-wave-light: var(--c-cobalt-100);
 	--cn-hex-wave-line: var(--c-cobalt-800);
+	/* the heartbeat fades out with the distance from the emblem (design-system
+	   #1559/#1562, HexWave.dc.html): unitless px, read by nextcloud-vue's
+	   hex-wave.css; a nextcloud-vue without the fade ignores it */
+	--cn-hex-wave-fade-radius: 1000;
 	/* the hex wave is this page's brand motion: the stripe fill stays still
 	   (css/brand-motion-stripe.css yields to kind grid) */
 	--brand-motion-kind: grid;
+}
+
+@media (max-width: 759px) {
+	:root body#body-login:has(> #thematiq-login-hexwave) {
+		--cn-hex-wave-fade-radius: 560;
+	}
 }
 
 :root:has(> body#body-login > #thematiq-login-hexwave) {

@@ -35,6 +35,12 @@
 	--tk-online: var(--c-forest-500, #3d7c3a);
 	--tk-away: var(--c-coral-600, #c64e0b);
 	--tk-halo: var(--c-cobalt-900, #0a172f);
+	--tk-focus: var(--c-orange-knvb, #f36c21);
+	--tk-counter-highlight: var(--c-coral-600, #c64e0b);
+	--tk-counter-highlight-ink: var(--c-white, #fff);
+	--tk-code-ink: var(--c-cobalt-100, #dce3f0);
+	--tk-input-edge: var(--c-cobalt-400, #4d69a4);
+	--tk-offline: var(--c-cobalt-300, #8095bd);
 	--tk-hex: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 }
 
@@ -113,7 +119,7 @@
 	):focus-visible,
 :is(#content, #content-vue).app-spreed .new-message-form__input:focus-within,
 .modal-mask.app-settings :is(button, a, input):focus-visible {
-	outline: 2px solid var(--c-orange-knvb, #f36c21);
+	outline: 2px solid var(--tk-focus);
 	outline-offset: 2px;
 	box-shadow: 0 0 0 4px var(--tk-halo);
 }
@@ -257,8 +263,8 @@
 }
 
 :is(#content, #content-vue).app-spreed .counter-bubble__counter--highlighted {
-	background: var(--c-coral-600, #c64e0b);
-	color: var(--c-white, #fff);
+	background: var(--tk-counter-highlight);
+	color: var(--tk-counter-highlight-ink);
 }
 
 :is(#content, #content-vue).app-spreed li.conversation--active > .list-item {
@@ -555,7 +561,7 @@
 	padding: 12px 14px;
 	border-radius: 6px;
 	background: var(--tk-code);
-	color: var(--c-cobalt-100, #dce3f0);
+	color: var(--tk-code-ink);
 	font: 500 13px/1.6 var(--font-mono, 'IBM Plex Mono', monospace);
 }
 
@@ -736,7 +742,7 @@
 	align-items: center;
 	min-height: 44px;
 	padding: 2px;
-	border: 1px solid var(--c-cobalt-400, #4d69a4);
+	border: 1px solid var(--tk-input-edge);
 	border-radius: 6px;
 	background: var(--tk-panel);
 }
@@ -937,7 +943,7 @@
 }
 
 :is(#content, #content-vue).app-spreed .avatardiv__user-status--offline {
-	background: var(--c-cobalt-300, #8095bd);
+	background: var(--tk-offline);
 }
 
 /* Conversation settings dialog: one ground, a title that is never clipped. */

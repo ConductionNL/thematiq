@@ -15,16 +15,24 @@ import postcss from 'postcss'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const SOURCE = fs.readFileSync(path.join(ROOT, 'css/workplace-apps/tasks.css'), 'utf8')
+const SOURCE = fs.readFileSync(
+	path.join(ROOT, 'css/workplace-apps/tasks.css'),
+	'utf8',
+)
 const root = postcss.parse(SOURCE)
 
 /** The declarations of the first rule whose selector ends with the text. */
 function declarations(selectorEnd) {
 	let found = null
 	root.walkRules((rule) => {
-		if (found === null && rule.selector.replace(/\s+/g, ' ').endsWith(selectorEnd)) {
+		if (
+			found === null
+			&& rule.selector.replace(/\s+/g, ' ').endsWith(selectorEnd)
+		) {
 			found = Object.fromEntries(
-				rule.nodes.filter((n) => n.type === 'decl').map((n) => [n.prop, n.value]),
+				rule.nodes
+					.filter((n) => n.type === 'decl')
+					.map((n) => [n.prop, n.value]),
 			)
 		}
 	})
@@ -41,7 +49,9 @@ describe('tasks.css', () => {
 	})
 
 	it('draws the counters as the quiet pill, not the app colour', () => {
-		expect(declarations('#app-navigation-vue .counter-bubble__counter')).toMatchObject({
+		expect(
+			declarations('#app-navigation-vue .counter-bubble__counter'),
+		).toMatchObject({
 			height: '22px',
 			'border-radius': '999px',
 			background: 'var(--ta-open)',
@@ -62,51 +72,91 @@ describe('tasks.css', () => {
 
 	it('draws the header 80px high and the navigation rows 44px apart by 2px', () => {
 		expect(declarations('.header')).toMatchObject({ 'min-height': '80px' })
-		expect(declarations('#app-navigation-vue')).toMatchObject({ '--tq-row': '44px' })
-		expect(declarations('#app-navigation-vue .app-navigation-list')).toMatchObject({ gap: '1px' })
+		expect(declarations('#app-navigation-vue')).toMatchObject({
+			'--tq-row': '44px',
+		})
+		expect(
+			declarations('#app-navigation-vue .app-navigation-list'),
+		).toMatchObject({ gap: '1px' })
 	})
 
 	it('lays the sidebar out as TaTask: 380px, the property icon and name as grid columns, 44px head controls', () => {
 		expect(SOURCE).toMatch(/--thematiq-sidebar-width: 380px;/)
-		expect(declarations('.property__item .item__content')).toMatchObject({ display: 'contents' })
-		expect(declarations('.app-sidebar-header .app-sidebar__close')).toMatchObject({ width: '44px', height: '44px' })
-		expect(declarations('.app-sidebar-tabs__nav > .app-sidebar-tabs__tab')).toMatchObject({ 'flex-direction': 'column' })
+		expect(declarations('.property__item .item__content')).toMatchObject({
+			display: 'contents',
+		})
+		expect(
+			declarations('.app-sidebar-header .app-sidebar__close'),
+		).toMatchObject({ width: '44px', height: '44px' })
+		expect(
+			declarations('.app-sidebar-tabs__nav > .app-sidebar-tabs__tab'),
+		).toMatchObject({ 'flex-direction': 'column' })
 	})
 
 	it('keeps the checkbox a 44px target', () => {
-		expect(declarations('.task-checkbox label')).toMatchObject({ width: '44px', height: '44px' })
+		expect(declarations('.task-checkbox label')).toMatchObject({
+			width: '44px',
+			height: '44px',
+		})
 	})
 
 	it('feeds the shared layout grounds and the label colour through tokens, not !important', () => {
-		expect(SOURCE).toMatch(/--thematiq-global-color-main-background: var\(--ta-panel\);/)
-		expect(SOURCE).toMatch(/--nldesign-component-navigation-background-color: var\(--ta-panel\);/)
+		expect(SOURCE).toMatch(
+			/--thematiq-global-color-main-background: var\(--ta-panel\);/,
+		)
+		expect(SOURCE).toMatch(
+			/--nldesign-component-navigation-background-color: var\(--ta-panel\);/,
+		)
 		expect(declarations('.task-checkbox label')).toMatchObject({
 			'--nldesign-component-form-field-label-color': 'var(--ta-box)',
 		})
-		expect(declarations('.task-checkbox')).toMatchObject({ '--default-clickable-area': '44px' })
+		expect(declarations('.task-checkbox')).toMatchObject({
+			'--default-clickable-area': '44px',
+		})
 	})
 
 	it('fills the list hexes, shows the whole date and sizes the row controls 44px (TaWeek)', () => {
-		expect(declarations('.heading__icon-bullet) > div')).toMatchObject({ 'border-radius': '0' })
-		expect(declarations('.task-body__icons .date__long')).toMatchObject({ 'max-width': 'none' })
-		expect(declarations('.task-body__icons .calendar__indicator')).toMatchObject({ width: '10px', height: '12px' })
-		expect(declarations('.task-body__icons :is(.action-item__menutoggle, .button-vue)')).toMatchObject({
+		expect(declarations('.heading__icon-bullet) > div')).toMatchObject({
+			'border-radius': '0',
+		})
+		expect(declarations('.task-body__icons .date__long')).toMatchObject({
+			'max-width': 'none',
+		})
+		expect(declarations('.task-body__icons .calendar__indicator')).toMatchObject(
+			{ width: '10px', height: '12px' },
+		)
+		expect(
+			declarations(
+				'.task-body__icons :is(.action-item__menutoggle, .button-vue)',
+			),
+		).toMatchObject({
 			'--button-size': '44px',
 		})
-		expect(declarations('#app-navigation-vue .app-navigation-entry-icon')).toMatchObject({ width: '44px' })
+		expect(
+			declarations('#app-navigation-vue .app-navigation-entry-icon'),
+		).toMatchObject({ width: '44px' })
 	})
 
 	it('centres the header controls and keeps the phone toggle on screen (TaPhone)', () => {
 		expect(declarations('.header')).toMatchObject({ 'align-items': 'center' })
-		expect(declarations('.app-navigation')).toMatchObject({ '--app-navigation-max-width': '264px' })
-		expect(declarations('.app-navigation-toggle')).toMatchObject({ '--button-size': '44px' })
-		expect(SOURCE).toMatch(/@media \(max-width: 1023px\)[\s\S]*\.task-body__icons \.date \{\s*display: none;/)
+		expect(declarations('.app-navigation')).toMatchObject({
+			'--app-navigation-max-width': '264px',
+		})
+		expect(declarations('.app-navigation-toggle')).toMatchObject({
+			'--button-size': '44px',
+		})
+		expect(SOURCE).toMatch(
+			/@media \(max-width: 1023px\)[\s\S]*\.task-body__icons \.date \{\s*display: none;/,
+		)
 	})
 
 	it('takes every colour from a token with a Nextcloud fallback', () => {
 		const raw = []
 		root.walkDecls((decl) => {
-			if (/#[0-9a-f]{3,8}\b/i.test(decl.value) && !decl.value.includes('var(')) {
+			if (
+				/#[0-9a-f]{3,8}\b/i.test(decl.value)
+				&& !decl.value.includes('var(')
+			) {
 				raw.push(decl.prop + ': ' + decl.value)
 			}
 		})
