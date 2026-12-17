@@ -268,7 +268,12 @@
 		if (version === null || version === undefined || version === '') {
 			return url
 		}
-		return url + (url.indexOf('?') === -1 ? '?' : '&') + 'v=' + encodeURIComponent(String(version))
+		return (
+			url
+			+ (url.indexOf('?') === -1 ? '?' : '&')
+			+ 'v='
+			+ encodeURIComponent(String(version))
+		)
 	}
 
 	/**
@@ -286,12 +291,18 @@
 		img.className = CHIP_CLASS + '__photo'
 		img.setAttribute('alt', '')
 		img.setAttribute('src', versioned(url))
+		// Sized here, not in the sheet: the layout CSS a page pays is capped
+		// (layoutBudget). The picture fills the avatar's shape, a set's
+		// hexagon clip included.
+		img.style.cssText = 'display:block;width:100%;height:100%;object-fit:cover'
 		img.addEventListener('error', function () {
 			avatar.classList.remove(CHIP_CLASS + '__avatar--photo')
+			avatar.style.overflow = ''
 			avatar.textContent = initials
 		})
 		avatar.textContent = ''
 		avatar.classList.add(CHIP_CLASS + '__avatar--photo')
+		avatar.style.overflow = 'hidden'
 		avatar.appendChild(img)
 	}
 
