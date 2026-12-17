@@ -302,4 +302,13 @@
 	--thematiq-files-action-radius: 8px;
 	--thematiq-files-action-ink: #535862;
 	--thematiq-files-sidebar-name-size: 30px;
+	--thematiq-files-tab-size: 14px;
+	--thematiq-files-tab-ink: #2E2E39;
+	--thematiq-files-tab-checked-ink: #175CD3;
+	--thematiq-files-tab-checked-weight: 600;
+	--thematiq-files-tab-line: #1570EF;
+	--thematiq-files-close-size: 44px;
+	--thematiq-files-close-radius: 8px;
+	--thematiq-files-menu-item-height: 40px;
+	--thematiq-files-menu-item-radius: 8px;
 }

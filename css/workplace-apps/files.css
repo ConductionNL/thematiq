@@ -430,30 +430,43 @@
 	.checkbox-content {
 	height: 44px !important;
 	padding: 0 4px !important;
-	font-size: 15px !important;
+	font-size: var(--thematiq-files-tab-size, 15px) !important;
 	font-weight: 500 !important;
-	color: var(--tq-files-ink-soft) !important;
+	color: var(--thematiq-files-tab-ink, var(--tq-files-ink-soft)) !important;
 }
 
 :is(#content, #content-vue).app-files
 	#app-sidebar-vue
 	.app-sidebar-tabs__tab-caption {
-	font-size: 15px !important;
+	font-size: var(--thematiq-files-tab-size, 15px) !important;
 }
 
 :is(#content, #content-vue).app-files
 	#app-sidebar-vue
 	.app-sidebar-tabs__tab.checkbox-radio-switch--checked {
 	height: 44px !important;
-	box-shadow: inset 0 -3px 0 var(--tq-files-accent) !important;
+	box-shadow: inset 0 -3px 0 var(--thematiq-files-tab-line, var(--tq-files-accent)) !important;
 }
 
 :is(#content, #content-vue).app-files
 	#app-sidebar-vue
 	.app-sidebar-tabs__tab.checkbox-radio-switch--checked
 	.checkbox-content {
-	color: var(--tq-files-accent) !important;
-	font-weight: 700 !important;
+	color: var(--thematiq-files-tab-checked-ink, var(--tq-files-accent)) !important;
+	font-weight: var(--thematiq-files-tab-checked-weight, 700) !important;
+}
+
+/* The sidebar close button: size and radius through tokens (fallbacks are Nextcloud's own 44px button). */
+:is(#content, #content-vue).app-files #app-sidebar-vue .app-sidebar__close {
+	width: var(--thematiq-files-close-size, 44px) !important;
+	height: var(--thematiq-files-close-size, 44px) !important;
+	border-radius: var(--thematiq-files-close-radius, var(--border-radius-element, 8px)) !important;
+}
+
+/* The New menu: item height and radius through tokens; the fallback height is the 34px Nextcloud 35 draws. */
+.action-item__popper .action-button {
+	min-height: var(--thematiq-files-menu-item-height, 34px) !important;
+	border-radius: var(--thematiq-files-menu-item-radius, var(--border-radius-element, 8px)) !important;
 }
 
 /* The Sharing tab: headings at 15px, searches at 40px, entries on a three column grid. */
