@@ -42,6 +42,19 @@
    sheet with the same selectors. */
 
 :root {
+	/* Dialog (shared rule in css/systems/nldesign/theme.css): the board
+	   conduction/Dialog draws a 10px corner and no shadow. Set here, not in
+	   tokens/conduction-new.css, so the generated dark file stays as is. */
+	--nldesign-component-dialog-border-radius: 10px;
+	--nldesign-component-dialog-box-shadow: none;
+	/* The backdrop is the ::before layer below, so the mask itself is
+	   clear; a 1px outline on the container only (NcDialog's inner .dialog
+	   drew a second line before); the action row is 8px apart and 28px in
+	   from both sides. */
+	--thematiq-dialog-backdrop: transparent;
+	--thematiq-dialog-border: 1px solid var(--color-border);
+	--thematiq-dialog-actions-gap: 8px;
+	--thematiq-dialog-actions-padding-inline: 28px;
 	--thematiq-quick-add-labelled: 1;
 	--thematiq-quick-add-generic-label: 1;
 	--thematiq-bell-count: 1;
@@ -694,12 +707,8 @@
 	line-height: var(--tq-row);
 }
 
-/* Dialogs (NcModal, NcDialog). The backdrop is a layer, never an rgba fill:
-   cobalt-900 at 0.6 opacity. */
-.modal-mask {
-	background-color: transparent;
-}
-
+/* Dialogs (NcModal, NcDialog). Brand: the backdrop is a layer, never an
+   rgba fill: cobalt-900 at 0.6 opacity (the mask is cleared by a token). */
 .modal-mask::before {
 	content: '';
 	position: absolute;
@@ -713,12 +722,6 @@
 	position: relative;
 }
 
-:root :is(.modal-container, .dialog) {
-	border: 1px solid var(--color-border);
-	border-radius: 10px;
-	box-shadow: none;
-}
-
 :root :is(.dialog__name, .modal-header h2) {
 	padding: 24px 28px 0;
 	color: var(--conduction-color-text-strong);
@@ -728,9 +731,9 @@
 	letter-spacing: -0.02em;
 }
 
+/* The gap and side padding of the action row are tokens (:root above). */
 :root .dialog__actions {
-	gap: 8px;
-	padding: 16px 28px 20px;
+	padding-block: 16px 20px;
 	border-top: 1px solid var(--color-border);
 }
 
