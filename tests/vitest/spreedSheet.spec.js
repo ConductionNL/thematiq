@@ -162,4 +162,52 @@ describe('Talk sheet', () => {
 		expect(inner.outline).toMatch(/^0\b/)
 		expect(inner['box-shadow']).toMatch(/^none/)
 	})
+
+	it('puts the home and the conversation on one ground in the dark, and leaves the light alone (thematiq#3543)', () => {
+		const dark = []
+		root.walkRules((rule) => {
+			const own = rule.nodes.find(
+				(n) =>
+					n.type === 'decl'
+					&& n.prop === '--thematiq-global-color-main-background',
+			)
+			if (own) {
+				dark.push({
+					selector: rule.selector.replace(/\s+/g, ' '),
+					media: rule.parent.type === 'atrule' ? rule.parent.params : '',
+					value: own.value,
+				})
+			}
+		})
+		// The panel takes the stream's ground (cobalt-900 in the dark), once
+		// for the system dark scheme and once for Nextcloud's dark theme.
+		expect(dark).toHaveLength(2)
+		for (const d of dark) {
+			expect(d.value).toBe('var(--tk-ground)')
+			expect(d.selector).toContain('.app-spreed')
+		}
+		expect(dark[0].media).toBe('(prefers-color-scheme: dark)')
+		expect(dark[0].selector).toContain('[data-theme-light]')
+		expect(dark[1].media).toBe('')
+		expect(dark[1].selector).toContain('[data-theme-dark]')
+		// The stream itself stays on that ground.
+		expect(declarations('.scroller.messages-list__scroller').background).toBe(
+			'var(--tk-ground)',
+		)
+	})
+
+	it('sets no ground of the content panel itself (the shared rule paints it)', () => {
+		const own = []
+		root.walkRules((rule) => {
+			if (
+				/#app-content-vue\s*$/.test(rule.selector)
+				&& rule.nodes.some(
+					(n) => n.type === 'decl' && n.prop.startsWith('background'),
+				)
+			) {
+				own.push(rule.selector)
+			}
+		})
+		expect(own).toEqual([])
+	})
 })
