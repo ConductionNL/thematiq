@@ -38,6 +38,7 @@
 	--nt-code: var(--c-cobalt-900, #0a172f);
 	--nt-code-ink: var(--c-cobalt-100, #dce3f0);
 	--nt-code-edge: var(--c-cobalt-900, #0a172f);
+	--nt-focus: var(--c-orange-knvb, #f36c21);
 	--nt-tick-ground: var(--c-cobalt-500, #21468b);
 	--nt-tick: var(--c-white, #fff);
 	--nt-kbd: var(--c-cobalt-50, #eef2f8);
@@ -108,7 +109,7 @@
 :is(#content, #content-vue).app-notes
 	:is(button, a, input, [tabindex]):focus-visible,
 .modal-mask.app-settings :is(button, a, input, label):focus-visible {
-	outline: 2px solid var(--c-orange-knvb, #f36c21);
+	outline: 2px solid var(--nt-focus);
 	outline-offset: 2px;
 	box-shadow: 0 0 0 4px var(--nt-halo);
 }

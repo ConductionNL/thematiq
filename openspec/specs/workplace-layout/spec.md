@@ -122,7 +122,7 @@ cannot show is left out.
 - GIVEN the files under `css/workplace-apps/`
 - WHEN their declarations are read
 - THEN no value MUST hold a hex, rgb() or hsl() colour
-- AND every selector MUST start at `:is(#content, #content-vue)`, at `body:not(#body-login) #header`, at `#openregister-mail-sidebar` or at `.event-popover`
+- AND every selector MUST start at `:is(#content, #content-vue)`, at `body:not(#body-login) #header`, at `#openregister-mail-sidebar`, at `.event-popover`, at `:root` (the sheet's own tokens), or at a dialog Nextcloud mounts on `<body>`: `.modal-mask`, `.file-picker` or `.calendar-edit-full`
 - AND a selector with `:has(` MUST start at `:is(#content, #content-vue)`
 
 ### Requirement: The Workplace Layout Is An Admin Option

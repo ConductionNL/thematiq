@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Tests\Unit;
 
+use OCA\Thematiq\Service\CompiledJsonFile;
 use OCA\Thematiq\Service\DecodedJsonFile;
 use OCA\Thematiq\Service\RestrictedSetGate;
 use OCP\IConfig;
@@ -26,6 +27,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(RestrictedSetGate::class)]
 #[UsesClass(DecodedJsonFile::class)]
+#[UsesClass(CompiledJsonFile::class)]
 class ShippedSetLicencesTest extends TestCase {
 
 	/**

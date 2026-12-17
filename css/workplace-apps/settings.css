@@ -35,6 +35,7 @@
 	--st-track: var(--c-cobalt-100, #dce3f0);
 	--st-note: var(--c-cobalt-100, #dce3f0);
 	--st-preview-edge: var(--c-cobalt-100, #dce3f0);
+	--st-panel-shadow: rgba(33, 70, 139, 0.08);
 	--st-hex: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 	--st-mono: 'IBM Plex Mono', ui-monospace, monospace;
 }
@@ -582,7 +583,7 @@
 	border-radius: 16px;
 	background: var(--st-panel);
 	border: 1px solid var(--st-line);
-	box-shadow: 0 1px 2px rgba(33, 70, 139, 0.08);
+	box-shadow: 0 1px 2px var(--st-panel-shadow);
 }
 
 :is(#content, #content-vue).app-settings .section h2 {
