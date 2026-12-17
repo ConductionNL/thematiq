@@ -19,8 +19,22 @@ const root = postcss.parse(
 	),
 )
 
-const declsFor = (test, media = null) => {
+// The row layout is the shared rules in the nldesign element overrides; the brand stays
+// in the set's own file.
+const shared = postcss.parse(
+	fs.readFileSync(
+		path.resolve(__dirname, '../../css/systems/nldesign/element-overrides.css'),
+		'utf8',
+	),
+)
+
+const declsFor = (test, media = null, sheets = [root, shared]) => {
 	const out = {}
+	sheets.forEach((sheet) => walk(sheet, test, media, out))
+	return out
+}
+
+const walk = (root, test, media, out) => {
 	root.walkRules((rule) => {
 		const m =
 			rule.parent.type === 'atrule' && rule.parent.name === 'media'
@@ -33,7 +47,6 @@ const declsFor = (test, media = null) => {
 			out[d.prop] = d.value
 		})
 	})
-	return out
 }
 
 const ends = (tail) => (s) => s.includes('#notifications') && s.endsWith(tail)
@@ -80,8 +93,11 @@ describe('conduction-new notifications panel', () => {
 			).opacity,
 		).toBe('0')
 		expect(
-			declsFor(ends(':is(:hover, :focus-within) .notification-dismiss-button'))
-				.opacity,
+			declsFor((s) =>
+				s.includes(
+					':is(:hover, :focus-within) .notification-dismiss-button',
+				),
+			).opacity,
 		).toBe('1')
 	})
 

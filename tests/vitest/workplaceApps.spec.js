@@ -567,7 +567,7 @@ describe('the app sheets show the words only once the script set them', () => {
 		expect(read('css/workplace-layout.css')).toMatch(
 			/--thematiq-light-layout: 1;/,
 		)
-		for (const app of ['mail', 'calendar', 'deck']) {
+		for (const app of ['mail', 'calendar', 'deck', 'tasks']) {
 			expect(read('css/workplace-apps/' + app + '.css')).toMatch(
 				new RegExp('--thematiq-app-layer: ' + app + ';'),
 			)
@@ -662,7 +662,7 @@ describe('every rule of the app sheets starts at an allowed root', () => {
 		return found
 	}
 
-	it('finds the five sheets', () => {
+	it('finds the sheets', () => {
 		expect(SHEETS.sort()).toEqual([
 			'calendar.css',
 			'deck.css',
@@ -671,6 +671,7 @@ describe('every rule of the app sheets starts at an allowed root', () => {
 			'notes.css',
 			'spreed.css',
 			'tables.css',
+			'tasks.css',
 		])
 	})
 
@@ -924,7 +925,8 @@ describe('the app sheets hold no shared rule', () => {
 		},
 	)
 
-	it.each(['mail.css', 'deck.css', 'calendar.css'])(
+	// Deck draws its own navigation, card panel and tabs from the DeckApp build map, as Tables does.
+	it.each(['mail.css', 'calendar.css'])(
 		'%s styles no navigation row, caption, panel title or tab on its own',
 		(sheet) => {
 			const strays = []
