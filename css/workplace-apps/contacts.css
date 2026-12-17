@@ -527,13 +527,13 @@
 	background: var(--ct-panel);
 }
 
-.modal-mask :is(#app-settings-dialog, .app-settings) .app-settings__navigation {
+.modal-mask:is(#app-settings-dialog, .app-settings) .app-settings__navigation {
 	padding: 12px 4px;
 	border-right: 1px solid var(--ct-edge);
 	background: var(--ct-panel);
 }
 
-.modal-mask :is(#app-settings-dialog, .app-settings) .app-settings__title {
+.modal-mask:is(#app-settings-dialog, .app-settings) .app-settings__title {
 	font-weight: 700;
 	font-size: 20px;
 	line-height: 1.2;
@@ -541,7 +541,7 @@
 	color: var(--ct-strong);
 }
 
-.modal-mask :is(#app-settings-dialog, .app-settings) .navigation-list__link {
+.modal-mask:is(#app-settings-dialog, .app-settings) .navigation-list__link {
 	min-height: 44px;
 	padding: 0 12px;
 	border-radius: 6px;
@@ -550,7 +550,7 @@
 	color: var(--ct-ink);
 }
 
-.modal-mask :is(#app-settings-dialog, .app-settings) .navigation-list__link--active {
+.modal-mask:is(#app-settings-dialog, .app-settings) .navigation-list__link--active {
 	background: var(--ct-open);
 	color: var(--ct-strong);
 	font-weight: 700;
@@ -558,13 +558,13 @@
 	box-shadow: inset 3px 0 0 var(--ct-accent);
 }
 
-.modal-mask :is(#app-settings-dialog, .app-settings) .app-settings__content {
+.modal-mask:is(#app-settings-dialog, .app-settings) .app-settings__content {
 	padding: 16px 64px 24px 24px;
 	gap: 24px;
 	background: var(--ct-panel);
 }
 
-.modal-mask :is(#app-settings-dialog, .app-settings) .app-settings-section__name {
+.modal-mask:is(#app-settings-dialog, .app-settings) .app-settings-section__name {
 	font-weight: 700;
 	font-size: 17px;
 	line-height: 1.25;
@@ -572,18 +572,18 @@
 	color: var(--ct-strong);
 }
 
-.modal-mask :is(#app-settings-dialog, .app-settings) .sort-contacts__label {
+.modal-mask:is(#app-settings-dialog, .app-settings) .sort-contacts__label {
 	font-weight: 600;
 	font-size: 14px;
 }
 
-.modal-mask :is(#app-settings-dialog, .app-settings) #sort-by .vs__dropdown-toggle {
+.modal-mask:is(#app-settings-dialog, .app-settings) #sort-by .vs__dropdown-toggle {
 	height: 40px;
 	border: 1px solid var(--ct-field-edge);
 	border-radius: 6px;
 }
 
-.modal-mask :is(#app-settings-dialog, .app-settings) .import-contact__button {
+.modal-mask:is(#app-settings-dialog, .app-settings) .import-contact__button {
 	height: 48px;
 	width: 100%;
 	max-width: 560px;
@@ -594,7 +594,7 @@
 	border-radius: 6px;
 }
 
-.modal-mask :is(#app-settings-dialog, .app-settings) .settings-addressbook-list {
+.modal-mask:is(#app-settings-dialog, .app-settings) .settings-addressbook-list {
 	display: grid;
 	grid-template-columns: 44px minmax(0, 1fr) 44px 44px;
 	column-gap: 8px;
@@ -603,29 +603,29 @@
 	border-bottom: 1px solid var(--ct-edge);
 }
 
-.modal-mask :is(#app-settings-dialog, .app-settings) .settings-line__icon {
+.modal-mask:is(#app-settings-dialog, .app-settings) .settings-line__icon {
 	color: var(--ct-muted);
 }
 
-.modal-mask :is(#app-settings-dialog, .app-settings) .addressbook__name {
+.modal-mask:is(#app-settings-dialog, .app-settings) .addressbook__name {
 	font-weight: 600;
 	font-size: 15px;
 	color: var(--ct-strong);
 }
 
-.modal-mask :is(#app-settings-dialog, .app-settings) .addressbook__description {
+.modal-mask:is(#app-settings-dialog, .app-settings) .addressbook__description {
 	font-size: 14px;
 	color: var(--ct-ink);
 }
 
-.modal-mask :is(#app-settings-dialog, .app-settings) .addressbook__count {
+.modal-mask:is(#app-settings-dialog, .app-settings) .addressbook__count {
 	font-family: var(--font-mono, 'IBM Plex Mono', monospace);
 	font-size: 11px;
 	letter-spacing: 0.04em;
 	color: var(--ct-muted);
 }
 
-.modal-mask :is(#app-settings-dialog, .app-settings) :is(.addressbook__share, .addressbook__menu) .action-item__menutoggle {
+.modal-mask:is(#app-settings-dialog, .app-settings) :is(.addressbook__share, .addressbook__menu) .action-item__menutoggle {
 	width: 44px;
 	height: 44px;
 	min-width: 44px;
@@ -633,12 +633,12 @@
 }
 
 /* The version line: the library hashes its class. */
-.modal-mask :is(#app-settings-dialog, .app-settings) .app-settings__content > div > div:last-child {
+.modal-mask:is(#app-settings-dialog, .app-settings) .app-settings__content > div > div:last-child {
 	font-size: 14px;
 	color: var(--ct-muted);
 }
 
-.modal-mask :is(#app-settings-dialog, .app-settings) .modal-container__close {
+.modal-mask:is(#app-settings-dialog, .app-settings) .modal-container__close {
 	top: 12px;
 	right: 12px;
 }
