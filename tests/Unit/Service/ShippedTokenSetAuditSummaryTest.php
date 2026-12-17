@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Thematiq\Service\CssDeclarationScanner
  * @uses   \OCA\Thematiq\Service\CssParserService
  * @uses   \OCA\Thematiq\Service\DenhaagContrastPairs
+ * @uses   \OCA\Thematiq\Service\TokenSetManifestFile
  * @uses   \OCA\Thematiq\Service\RuntimeFile\AppFilePath
  * @uses   \OCA\Thematiq\Service\RuntimeFile\LocalFile
  * @uses   \OCA\Thematiq\Service\RuntimeFile\SetFileReader

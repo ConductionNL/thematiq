@@ -126,7 +126,7 @@ class RichTextContrastCssTest extends TestCase {
 		$this->assertStringContainsString(needle: '#app-navigation-vue .app-navigation__list > .app-navigation-entry--pinned', haystack: $css);
 		$this->assertStringContainsString(needle: 'position: sticky', haystack: $css);
 		$this->assertStringContainsString(needle: 'bottom: 0', haystack: $css);
-		$this->assertMatchesRegularExpression(pattern: '/var\(\s*--color-main-background-blur/', string: $css);
+		$this->assertMatchesRegularExpression(pattern: '/var\(\s*--color-main-background-blur,/', string: $css);
 	}
 
 	/**

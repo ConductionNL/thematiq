@@ -594,6 +594,16 @@ describe('every rule of the app sheets starts at an allowed root', () => {
 	]
 	const CONTENT = ':is(#content, #content-vue)'
 
+	// A bare `:root`, or `:root` guarded on the theme by :has()/:not(), that only sets custom properties
+	// (an app sheet flips its local names once there, so no rule repeats a dark value).
+	const isVariableRoot = (rule) =>
+		/^:root(:has\(.*\)|:not\(.*\))?$/.test(
+			rule.selector.trim().replace(/\s+/g, ' '),
+		)
+		&& rule.nodes.every(
+			(node) => node.type !== 'decl' || node.prop.startsWith('--'),
+		)
+
 	// Split a selector list on its top-level commas only, so ":is(a, b)" stays whole.
 	const splitList = (selector) => {
 		const parts = []
@@ -646,21 +656,12 @@ describe('every rule of the app sheets starts at an allowed root', () => {
 		return found
 	}
 
-	// A bare `:root`, or `:root` guarded on the theme by :has()/:not(), that only sets custom properties
-	// (Talk's dark scheme flips its `--tk-*` names once there, so no rule repeats a dark value).
-	const isVariableRoot = (rule) =>
-		/^:root(:has\(.*\)|:not\(.*\))?$/.test(
-			rule.selector.trim().replace(/\s+/g, ' '),
-		)
-		&& rule.nodes.every(
-			(node) => node.type !== 'decl' || node.prop.startsWith('--'),
-		)
-
 	it('finds the three sheets', () => {
 		expect(SHEETS.sort()).toEqual([
 			'calendar.css',
 			'deck.css',
 			'mail.css',
+			'notes.css',
 			'spreed.css',
 		])
 	})
