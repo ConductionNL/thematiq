@@ -126,6 +126,14 @@
 	color: var(--ta-strong);
 }
 
+:is(#content, #content-vue).app-tasks .header__input .input-field__label {
+	top: 50%;
+	transform: translateY(-50%);
+	font-weight: 500;
+	font-size: 15px;
+	color: var(--ta-muted);
+}
+
 :is(#content, #content-vue).app-tasks .header__input .input-field__icon--leading svg {
 	fill: var(--ta-accent);
 }
@@ -190,7 +198,14 @@
 }
 
 /* The checkbox keeps its 44px target; the summary, tags and the icons of a row. */
+:is(#content, #content-vue).app-tasks .task-checkbox {
+	align-self: center;
+}
+
 :is(#content, #content-vue).app-tasks .task-checkbox label {
+	display: flex;
+	align-items: center;
+	justify-content: center;
 	width: 44px;
 	height: 44px;
 	color: var(--ta-box);
@@ -237,6 +252,9 @@
 	font-size: 11px;
 	font-family: 'IBM Plex Mono', monospace;
 	letter-spacing: 0.04em;
+	white-space: nowrap;
+	flex: none;
+	max-width: none;
 	color: var(--ta-ink);
 }
 
