@@ -51,7 +51,7 @@ describe('the DqHeader bar', () => {
 	it('pads the bar 14px at the start and 20px at the end, without gaps between its parts', () => {
 		expect(declsOf(BAR)).toMatchObject({
 			gap: '0',
-			'padding-inline': '14px 20px',
+			'padding-inline': 'var(--thematiq-header-padding-start, 14px) 20px',
 		})
 	})
 
@@ -420,5 +420,25 @@ describe('the search field on Nextcloud 35', () => {
 			'--search-icon-gap': '8px',
 			'--search-icon-size': '20px',
 		})
+	})
+})
+
+describe('one navigation width for the brand block and the column', () => {
+	it('sizes the brand block and the navigation column from one token', () => {
+		const bar = fs.readFileSync(
+			path.join(ROOT, 'css/header-workplace.css'),
+			'utf8',
+		)
+		const layout = fs.readFileSync(
+			path.join(ROOT, 'css/workplace-layout.css'),
+			'utf8',
+		)
+		expect(bar).toContain('--thematiq-app-navigation-width')
+		expect(bar).toMatch(
+			/width: calc\(\s*var\(--thematiq-app-navigation-width\) -\s+var\(--thematiq-header-padding-start, 14px\) - 13px\s*\)/,
+		)
+		expect(layout).toMatch(
+			/width: var\(--thematiq-app-navigation-width\) !important/,
+		)
 	})
 })
