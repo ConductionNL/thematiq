@@ -844,7 +844,6 @@ function loginFooter(name, ground, hideSlogan) {
  * @return {object} The vnode.
  */
 function licenceBox(entry, choices) {
-	const licence = entry.licence || {}
 	return h(
 		'div',
 		{
@@ -854,27 +853,7 @@ function licenceBox(entry, choices) {
 			'aria-labelledby': 'tq-setup-licence-title',
 		},
 		[
-			h(
-				'h3',
-				{ id: 'tq-setup-licence-title' },
-				t(APP_ID, 'This house style belongs to {holder}', {
-					holder: licence.holder || entry.name,
-				}),
-			),
-			h(
-				'p',
-				t(
-					APP_ID,
-					'Its licence allows the logo and house style only for the holder or with its permission.',
-				),
-			),
-			h(
-				'p',
-				{ class: 'tq-setup__hint' },
-				[licence.package, licence.version, licence.id]
-					.filter(Boolean)
-					.join(' · '),
-			),
+			...licenceHeader(entry),
 			licenceStatement(choices),
 			h(
 				'p',
@@ -1090,6 +1069,96 @@ function stepperOptions(range, current) {
 	return options
 }
 
+function stepBodyOf(vm, id) {
+	const bodies = {
+		welcome: vm.welcome,
+		'house-style': vm.houseStyle,
+		'nextcloud-theme': vm.nextcloudTheme,
+		'login-page': vm.loginPage,
+		'apps-menu': vm.appsMenu,
+		done: vm.done,
+	}
+	return bodies[id]()
+}
+
+function dialogPropsOf(vm) {
+	return {
+		ref: 'dialog',
+		look: 'board',
+		width: 'wizard',
+		dialogTitle: vm.heading,
+		eyebrowContext: t(APP_ID, 'Set up Thematiq'),
+		stepEyebrow: t(APP_ID, '{context}, step {step} of {total}'),
+		submitIcon: vm.offersWalkthrough ? ChevronRight : null,
+		steps: vm.steps,
+		initialStep: 'welcome',
+		nextLabel: vm.nextLabel,
+		backLabel: t(APP_ID, 'Back'),
+		cancelLabel: t(APP_ID, 'Later'),
+		submitLabel: t(APP_ID, 'Close'),
+		cancellable: vm.state.stepId !== 'done',
+		nextDisabled:
+			vm.state.stepId === 'house-style'
+			&& !houseStyleReady(vm.state.choices, vm.state.licences),
+		validate: (stepId) => vm.validate(stepId),
+		onStepChange: (payload) => vm.stepChanged(payload),
+		onSubmit: () => vm.finish(),
+		onClose: () => vm.close(),
+	}
+}
+
+function loginLogoImage(theming, ground) {
+	const dark = ground ? readableOn(ground) === '#ffffff' : pageIsDark()
+	return h('img', {
+		class: 'tq-setup__login-logo',
+		src: appFile(dark && theming.logo_dark ? theming.logo_dark : theming.logo),
+		alt: '',
+	})
+}
+
+function notAppliedMessage(result) {
+	const failed = partsOf(result)
+		.filter((part) => !part.applied)
+		.map((part) => RAIL[part.id]())
+		.join(', ')
+	return t(APP_ID, 'Not applied: {parts}. Press Apply to try again.', {
+		parts: failed,
+	})
+}
+
+function uploadForm(file) {
+	const form = new FormData()
+	form.append('file', file)
+	return form
+}
+
+function licenceHeader(entry) {
+	const licence = entry.licence || {}
+	return [
+		h(
+			'h3',
+			{ id: 'tq-setup-licence-title' },
+			t(APP_ID, 'This house style belongs to {holder}', {
+				holder: licence.holder || entry.name,
+			}),
+		),
+		h(
+			'p',
+			t(
+				APP_ID,
+				'Its licence allows the logo and house style only for the holder or with its permission.',
+			),
+		),
+		h(
+			'p',
+			{ class: 'tq-setup__hint' },
+			[licence.package, licence.version, licence.id]
+				.filter(Boolean)
+				.join(' · '),
+		),
+	]
+}
+
 /**
  * The wizard component.
  *
@@ -1262,16 +1331,9 @@ export const SetupWizard = {
 				)
 			}
 			this.state.result = answer.data
-			if (answer.data.completed === true) {
-				return true
-			}
-			const failed = partsOf(answer.data)
-				.filter((part) => !part.applied)
-				.map((part) => RAIL[part.id]())
-				.join(', ')
-			return t(APP_ID, 'Not applied: {parts}. Press Apply to try again.', {
-				parts: failed,
-			})
+			return answer.data.completed === true
+				? true
+				: notAppliedMessage(answer.data)
 		},
 
 		/**
@@ -1298,9 +1360,11 @@ export const SetupWizard = {
 			if (!file) {
 				return
 			}
-			const form = new FormData()
-			form.append('file', file)
-			const answer = await request('POST', '/settings/tokensets/upload', form)
+			const answer = await request(
+				'POST',
+				'/settings/tokensets/upload',
+				uploadForm(file),
+			)
 			if (!answer.ok) {
 				this.state.uploadMessage = reasonOf(
 					answer,
@@ -1680,14 +1744,7 @@ export const SetupWizard = {
 					class: 'tq-setup__login-logo tq-setup__login-logo--nextcloud',
 				})
 			}
-			const dark = ground ? readableOn(ground) === '#ffffff' : pageIsDark()
-			return h('img', {
-				class: 'tq-setup__login-logo',
-				src: appFile(
-					dark && theming.logo_dark ? theming.logo_dark : theming.logo,
-				),
-				alt: '',
-			})
+			return loginLogoImage(theming, ground)
 		},
 
 		stepper(id, label, key) {
@@ -1840,14 +1897,6 @@ export const SetupWizard = {
 		},
 	},
 	render() {
-		const bodies = {
-			welcome: this.welcome,
-			'house-style': this.houseStyle,
-			'nextcloud-theme': this.nextcloudTheme,
-			'login-page': this.loginPage,
-			'apps-menu': this.appsMenu,
-			done: this.done,
-		}
 		const slots = { 'actions-start': (scope) => this.footer(scope) }
 		// The step bodies say when the theme step is passed over, so the stylesheet can draw it as
 		// skipped in the rail (src/setupWizard.css).
@@ -1855,35 +1904,10 @@ export const SetupWizard = {
 			? { 'data-tq-theme-skipped': '' }
 			: {}
 		this.steps.forEach((step) => {
-			slots['step-' + step.id] = () => cloneVNode(bodies[step.id](), marks)
+			slots['step-' + step.id] = () =>
+				cloneVNode(stepBodyOf(this, step.id), marks)
 		})
-		return h(
-			CnWizardDialog,
-			{
-				ref: 'dialog',
-				look: 'board',
-				width: 'wizard',
-				dialogTitle: this.heading,
-				eyebrowContext: t(APP_ID, 'Set up Thematiq'),
-				stepEyebrow: t(APP_ID, '{context}, step {step} of {total}'),
-				submitIcon: this.offersWalkthrough ? ChevronRight : null,
-				steps: this.steps,
-				initialStep: 'welcome',
-				nextLabel: this.nextLabel,
-				backLabel: t(APP_ID, 'Back'),
-				cancelLabel: t(APP_ID, 'Later'),
-				submitLabel: t(APP_ID, 'Close'),
-				cancellable: this.state.stepId !== 'done',
-				nextDisabled:
-					this.state.stepId === 'house-style'
-					&& !houseStyleReady(this.state.choices, this.state.licences),
-				validate: (stepId) => this.validate(stepId),
-				onStepChange: (payload) => this.stepChanged(payload),
-				onSubmit: () => this.finish(),
-				onClose: () => this.close(),
-			},
-			slots,
-		)
+		return h(CnWizardDialog, dialogPropsOf(this), slots)
 	},
 }
 
