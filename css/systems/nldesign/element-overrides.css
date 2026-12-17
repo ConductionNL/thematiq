@@ -773,7 +773,9 @@ button[class*='primary']:not([data-admin-theming-setting-color-picker]):not(
 
 /* The initials, and only the initials — the user-status badge on the same plate
    is excluded here for the reason given in the HEADER GLYPHS section: it is a
-   status indicator with its own colours, not text on the avatar. */
+   status indicator with its own colours, not text on the avatar. No
+   `visibility: visible`: it would show an avatar inside a closed menu or a
+   hidden avatar plate, because a visible child overrides a hidden parent. */
 .avatardiv *:not([class*='user-status' i]):not([class*='user-status' i] *),
 #header .avatardiv *:not([class*='user-status' i]):not([class*='user-status' i] *),
 #settings .avatardiv *:not([class*='user-status' i]):not([class*='user-status' i] *),
@@ -783,7 +785,6 @@ button[class*='primary']:not([data-admin-theming-setting-color-picker]):not(
 	*:not([class*='user-status' i]):not([class*='user-status' i] *) {
 	color: white !important;
 	opacity: 1 !important;
-	visibility: visible !important;
 	font-weight: bold !important;
 }
 

@@ -424,7 +424,7 @@
 	padding: 8px 14px 6px;
 	background: var(--tk-bubble);
 	border: 1px solid var(--tk-bubble-edge);
-	border-radius: 10px 10px 10px 4px;
+	border-radius: 4px 10px 10px;
 }
 
 :is(#content, #content-vue).app-spreed
@@ -434,7 +434,7 @@
 :is(#content, #content-vue).app-spreed li.message.outgoing > .message-body {
 	background: var(--tk-own);
 	border-color: var(--tk-own);
-	border-radius: 10px 10px 4px 10px;
+	border-radius: 10px 4px 10px 10px;
 }
 
 :is(#content, #content-vue).app-spreed
