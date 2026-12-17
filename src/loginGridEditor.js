@@ -56,17 +56,21 @@ function textFields() {
 	]
 }
 
+function noticeLevelField() {
+	return {
+		key: 'level',
+		label: t(APP_ID, 'Kind'),
+		options: [
+			['info', t(APP_ID, 'Information')],
+			['warning', t(APP_ID, 'Warning')],
+			['error', t(APP_ID, 'Outage')],
+		],
+	}
+}
+
 function noticeFields() {
 	return [
-		{
-			key: 'level',
-			label: t(APP_ID, 'Kind'),
-			options: [
-				['info', t(APP_ID, 'Information')],
-				['warning', t(APP_ID, 'Warning')],
-				['error', t(APP_ID, 'Outage')],
-			],
-		},
+		noticeLevelField(),
 		{ key: 'title', label: t(APP_ID, 'Title'), i18n: true },
 		{ key: 'text', label: t(APP_ID, 'Text'), i18n: true, multiline: true },
 		{ key: 'from', label: t(APP_ID, 'Shown from'), input: 'date' },
@@ -96,17 +100,21 @@ function imageFields() {
 	]
 }
 
+function hoursField() {
+	return {
+		key: 'hours',
+		label: t(APP_ID, 'Opening hours'),
+		list: [
+			{ key: 'days', label: t(APP_ID, 'Days'), i18n: true },
+			{ key: 'time', label: t(APP_ID, 'Hours') },
+		],
+	}
+}
+
 function contactFields() {
 	return [
 		{ key: 'title', label: t(APP_ID, 'Title'), i18n: true },
-		{
-			key: 'hours',
-			label: t(APP_ID, 'Opening hours'),
-			list: [
-				{ key: 'days', label: t(APP_ID, 'Days'), i18n: true },
-				{ key: 'time', label: t(APP_ID, 'Hours') },
-			],
-		},
+		hoursField(),
 		{ key: 'phone', label: t(APP_ID, 'Phone') },
 		{ key: 'email', label: t(APP_ID, 'Email') },
 		{ key: 'address', label: t(APP_ID, 'Address'), i18n: true },
@@ -395,28 +403,30 @@ function optionSelect(field, slot) {
 	)
 }
 
-function languageInputs(field, slot) {
+function languageInput(field, slot, language) {
 	const { holder, id, tag } = slot
+	return h('label', { class: 'thematiq-login-editor__language' }, [
+		h('span', language.toUpperCase()),
+		h(tag, {
+			id: id + '-' + language,
+			lang: language,
+			value: inLanguage(holder[field.key], language),
+			onInput: (e) => {
+				holder[field.key] = withLanguage(
+					holder[field.key],
+					language,
+					e.target.value,
+				)
+			},
+		}),
+	])
+}
+
+function languageInputs(field, slot) {
 	return h(
 		'div',
 		{ class: 'thematiq-login-editor__languages' },
-		LANGUAGES.map((language) =>
-			h('label', { class: 'thematiq-login-editor__language' }, [
-				h('span', language.toUpperCase()),
-				h(tag, {
-					id: id + '-' + language,
-					lang: language,
-					value: inLanguage(holder[field.key], language),
-					onInput: (e) => {
-						holder[field.key] = withLanguage(
-							holder[field.key],
-							language,
-							e.target.value,
-						)
-					},
-				}),
-			]),
-		),
+		LANGUAGES.map((language) => languageInput(field, slot, language)),
 	)
 }
 
@@ -486,7 +496,7 @@ function listField(field, ctx) {
 		{ class: 'thematiq-login-editor__list thematiq-login-editor__wide' },
 		[
 			h('span', { class: 'thematiq-login-editor__label' }, field.label),
-			...rows.map((row, r) => listRow(field, { rows, base }, r)),
+			...rows.map((row, r) => listRow(field, { rows, base, r })),
 			h(
 				'button',
 				{ type: 'button', class: 'button', onClick: () => rows.push({}) },
@@ -496,14 +506,13 @@ function listField(field, ctx) {
 	)
 }
 
-function listRow(field, ctx, r) {
-	const { rows, base } = ctx
-	const row = rows[r]
+function listRow(field, ctx) {
+	const { rows, base, r } = ctx
 	return h('div', { class: 'thematiq-login-editor__row' }, [
 		...field.list.map((sub) =>
 			labelledField(
 				sub,
-				row,
+				rows[r],
 				base + '-' + field.key + '-' + r + '-' + sub.key,
 			),
 		),
