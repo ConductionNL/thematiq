@@ -812,6 +812,44 @@ body:not(#body-login)
 	body:not(#body-login) #header .header-end > #user-menu {
 		flex: none;
 	}
+
+	/* The global search folds to its icon: the 240px field was clipped by
+	 * the screen and sat over the app's own search ("Search contacts").
+	 * The label stays for assistive technology (clipped, not removed). */
+	body:not(#body-login)
+		#header
+		.unified-search-menu:not(:has(.local-unified-search--open)) {
+		flex: none;
+		width: 44px;
+		min-width: 44px;
+		max-width: 44px;
+		margin-inline: auto 0;
+	}
+
+	body:not(#body-login) #header .unified-search-input__button {
+		padding: 0 !important;
+		justify-content: center !important;
+	}
+
+	body:not(#body-login) #header .unified-search-input__label {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	body:not(#body-login) #header .unified-search-input__resting {
+		justify-content: center;
+		padding-inline: 0;
+	}
+
+	/* While an app's own search bar is open it takes the bar's row. */
+	body:not(#body-login) #header .local-unified-search--open {
+		min-width: 0;
+		max-width: 100%;
+	}
 }
 
 @media (max-width: 420px) {
