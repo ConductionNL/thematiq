@@ -785,7 +785,7 @@
 	min-height: 44px;
 	border: 1px solid var(--tl-accent);
 	background: var(--tl-accent) !important;
-	color: var(--tl-on-accent, #fff) !important;
+	color: var(--tl-on-accent) !important;
 }
 
 .modal-mask[data-cy='editRowModal'] .slot.fix-col-2,
