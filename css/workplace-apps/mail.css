@@ -739,3 +739,26 @@
 	box-shadow: none;
 	background-color: transparent;
 }
+
+/* ---- Phone (MlPhone): the folded navigation's toggle stays on screen. ---- */
+@media (max-width: 1024px) {
+	/* NcAppNavigation hides the closed column by a fixed 300px; it is 264px here, so its toggle sat off screen. */
+	:is(#content, #content-vue).app-mail .app-navigation:is(.app-navigation--close, .app-navigation--closed) {
+		margin-inline-start: -264px;
+	}
+
+	:is(#content, #content-vue).app-mail .app-navigation:is(.app-navigation--close, .app-navigation--closed) .app-navigation-toggle {
+		width: 44px !important;
+		height: 44px !important;
+	}
+}
+
+/* ---- Settings dialog (MlSettings): 900 x 800 panel, centred. The dialog is teleported to body. ---- */
+.modal-wrapper--large .modal-container {
+	height: 800px;
+	max-height: calc(100vh - 128px);
+}
+
+.modal-wrapper--large .app-settings__navigation .app-settings__title {
+	padding-block: 20px 12px;
+}

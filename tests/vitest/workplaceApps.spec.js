@@ -597,6 +597,8 @@ describe('every rule of the app sheets starts at an allowed root', () => {
 		// The mask Calendar mounts with the quick popover; calendar.css only clears its dimming
 		// while the root says that popover is open (ClEventPopover).
 		'.modal-mask',
+		// Mail's settings dialog, a large modal at the end of the body (MlSettings).
+		'.modal-wrapper--large',
 	]
 	const CONTENT = ':is(#content, #content-vue)'
 
