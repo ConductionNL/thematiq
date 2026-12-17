@@ -537,11 +537,8 @@ function doneDetails(choices, name, theming, themeLines) {
 	}
 }
 
-function donePart(item, detail) {
-	// A third value false: the part ran, but what it says is not a success (themeLines()).
-	const [title, line, ok = true] = detail
-	const good = item.applied && ok
-	const heading = item.applied
+function partHeading(item, title) {
+	return item.applied
 		? title
 		: t(
 				APP_ID,
@@ -550,6 +547,12 @@ function donePart(item, detail) {
 				undefined,
 				PLAIN,
 			)
+}
+
+function donePart(item, detail) {
+	// A third value false: the part ran, but what it says is not a success (themeLines()).
+	const [title, line, ok = true] = detail
+	const good = item.applied && ok
 	return h(
 		'li',
 		{
@@ -561,7 +564,7 @@ function donePart(item, detail) {
 		[
 			svgIcon(good ? mdiCheckCircle : mdiAlertCircle),
 			h('span', { class: 'tq-setup__part-text' }, [
-				h('strong', heading),
+				h('strong', partHeading(item, title)),
 				line && item.applied
 					? h('span', { class: 'tq-setup__hint' }, line)
 					: null,
@@ -1780,42 +1783,36 @@ export const SetupWizard = {
 			return h('div', { class: 'tq-setup__step' }, [
 				menuIntro(),
 				menuSwitch(menu),
-				menu.enabled
-					? h('div', { class: 'tq-setup__menu' }, [
-							h('div', { class: 'tq-setup__cells' }, [
-								this.stepper(
-									'tq-setup-columns',
-									t(APP_ID, 'Columns'),
-									'columns',
-								),
-								this.stepper(
-									'tq-setup-rows',
-									t(APP_ID, 'Rows above More apps'),
-									'rowsAboveFold',
-								),
-							]),
-							sectionHeading(t(APP_ID, 'Display')),
-							h(
-								'div',
-								{ class: 'tq-setup__cells' },
-								displayCards(menu),
-							),
-							sectionHeading(t(APP_ID, 'Top bar')),
-							h(
-								'div',
-								{ class: 'tq-setup__cells' },
-								topBarCards(menu),
-							),
-							h(
-								'p',
-								{ class: 'tq-setup__note' },
-								t(
-									APP_ID,
-									'Change later: in the menu itself, under Menu settings, tab Configuration.',
-								),
-							),
-						])
-					: null,
+				menu.enabled ? this.menuSettings(menu) : null,
+			])
+		},
+
+		menuSettings(menu) {
+			return h('div', { class: 'tq-setup__menu' }, [
+				h('div', { class: 'tq-setup__cells' }, [
+					this.stepper(
+						'tq-setup-columns',
+						t(APP_ID, 'Columns'),
+						'columns',
+					),
+					this.stepper(
+						'tq-setup-rows',
+						t(APP_ID, 'Rows above More apps'),
+						'rowsAboveFold',
+					),
+				]),
+				sectionHeading(t(APP_ID, 'Display')),
+				h('div', { class: 'tq-setup__cells' }, displayCards(menu)),
+				sectionHeading(t(APP_ID, 'Top bar')),
+				h('div', { class: 'tq-setup__cells' }, topBarCards(menu)),
+				h(
+					'p',
+					{ class: 'tq-setup__note' },
+					t(
+						APP_ID,
+						'Change later: in the menu itself, under Menu settings, tab Configuration.',
+					),
+				),
 			])
 		},
 
