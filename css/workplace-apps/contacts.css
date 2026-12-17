@@ -156,6 +156,7 @@
 	height: 40px !important;
 	border: 1px solid var(--ct-field-edge);
 	border-radius: 6px;
+	box-shadow: none;
 	padding-left: 38px;
 	font-weight: 400;
 	font-size: 14px !important;
@@ -315,8 +316,13 @@
 	color: var(--ct-strong);
 }
 
-:is(#content, #content-vue).app-contacts #contact-fullname.input-field__input {
+:is(#content, #content-vue).app-contacts .contact-header__infos-title .input-field__main-wrapper {
 	height: 44px;
+}
+
+:is(#content, #content-vue).app-contacts #contact-fullname.input-field__input {
+	height: 44px !important;
+	box-shadow: none;
 	font-weight: 700;
 	font-size: 18px;
 	border: 1px solid var(--ct-field-edge);
@@ -455,8 +461,12 @@
 	text-underline-offset: 3px;
 }
 
-:is(#content, #content-vue).app-contacts .property__row .input-field__input {
+:is(#content, #content-vue).app-contacts .property__row .input-field__main-wrapper {
 	height: 40px;
+}
+
+:is(#content, #content-vue).app-contacts .property__row .input-field__input {
+	height: 40px !important;
 	font-weight: 400;
 	font-size: 15px;
 	border: 1px solid var(--ct-field-edge);
