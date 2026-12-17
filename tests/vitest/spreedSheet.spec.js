@@ -162,4 +162,23 @@ describe('Talk sheet', () => {
 		expect(inner.outline).toMatch(/^0\b/)
 		expect(inner['box-shadow']).toMatch(/^none/)
 	})
+
+	it('draws the compact list one line a conversation, as Talk does (thematiq#3542)', () => {
+		const row = declarations(
+			'li.conversation.conversation--compact > .list-item',
+		)
+		expect(row['min-height']).toBe(
+			'calc(var(--clickable-area-small, 24px) + 4px)',
+		)
+		expect(row['padding-block']).toBe('0')
+		expect(
+			declarations('li.conversation--compact__read .list-item-content__name')[
+				'font-weight'
+			],
+		).toBe('400')
+		// The two-line row keeps the board's 56px.
+		expect(declarations('li.conversation > .list-item')['min-height']).toBe(
+			'56px',
+		)
+	})
 })
