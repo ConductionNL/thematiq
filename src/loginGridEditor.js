@@ -380,31 +380,21 @@ export function createEditor(activeSet) {
  * @param {string} id A unique id prefix.
  * @return {object} The vnode.
  */
-function fieldInput(field, holder, id) {
-	const tag = field.multiline ? 'textarea' : 'input'
-	if (field.options) {
-		return h(
-			'select',
-			{
-				id,
-				value: holder[field.key] || field.options[0][0],
-				onChange: (e) => {
-					holder[field.key] = e.target.value
-				},
-			},
-			field.options.map(([value, label]) => h('option', { value }, label)),
-		)
-	}
-	if (!field.i18n) {
-		return h(tag, {
+function optionSelect(field, holder, id) {
+	return h(
+		'select',
+		{
 			id,
-			type: field.input || 'text',
-			value: holder[field.key] || '',
-			onInput: (e) => {
+			value: holder[field.key] || field.options[0][0],
+			onChange: (e) => {
 				holder[field.key] = e.target.value
 			},
-		})
-	}
+		},
+		field.options.map(([value, label]) => h('option', { value }, label)),
+	)
+}
+
+function languageInputs(field, holder, id, tag) {
 	return h(
 		'div',
 		{ class: 'thematiq-login-editor__languages' },
@@ -426,6 +416,24 @@ function fieldInput(field, holder, id) {
 			]),
 		),
 	)
+}
+
+function fieldInput(field, holder, id) {
+	const tag = field.multiline ? 'textarea' : 'input'
+	if (field.options) {
+		return optionSelect(field, holder, id)
+	}
+	if (field.i18n) {
+		return languageInputs(field, holder, id, tag)
+	}
+	return h(tag, {
+		id,
+		type: field.input || 'text',
+		value: holder[field.key] || '',
+		onInput: (e) => {
+			holder[field.key] = e.target.value
+		},
+	})
 }
 
 /**
@@ -700,28 +708,25 @@ function editorAddRow(state, picked) {
  * @param {object} state The editor.
  * @return {object} The vnode.
  */
+function actionButton(label, disabled, onClick, extraClass = '') {
+	return h(
+		'button',
+		{
+			type: 'button',
+			class: ('button ' + extraClass).trim(),
+			disabled,
+			onClick,
+		},
+		label,
+	)
+}
+
 function editorActions(state) {
 	return h('div', { class: 'thematiq-login-editor__actions' }, [
-		h(
-			'button',
-			{
-				type: 'button',
-				class: 'button primary',
-				disabled: state.busy,
-				onClick: () => state.save(),
-			},
-			t(APP_ID, 'Save'),
-		),
+		actionButton(t(APP_ID, 'Save'), state.busy, () => state.save(), 'primary'),
 		state.hasOverride
-			? h(
-					'button',
-					{
-						type: 'button',
-						class: 'button',
-						disabled: state.busy,
-						onClick: () => state.reset(),
-					},
-					t(APP_ID, "Reset to the theme's own"),
+			? actionButton(t(APP_ID, "Reset to the theme's own"), state.busy, () =>
+					state.reset(),
 				)
 			: null,
 		h(
