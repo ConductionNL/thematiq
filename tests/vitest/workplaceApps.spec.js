@@ -594,6 +594,16 @@ describe('every rule of the app sheets starts at an allowed root', () => {
 	]
 	const CONTENT = ':is(#content, #content-vue)'
 
+	// A bare `:root`, or `:root` guarded on the theme by :has()/:not(), that only sets custom properties
+	// (an app sheet flips its local names once there, so no rule repeats a dark value).
+	const isVariableRoot = (rule) =>
+		/^:root(:has\(.*\)|:not\(.*\))?$/.test(
+			rule.selector.trim().replace(/\s+/g, ' '),
+		)
+		&& rule.nodes.every(
+			(node) => node.type !== 'decl' || node.prop.startsWith('--'),
+		)
+
 	// Split a selector list on its top-level commas only, so ":is(a, b)" stays whole.
 	const splitList = (selector) => {
 		const parts = []
@@ -646,12 +656,13 @@ describe('every rule of the app sheets starts at an allowed root', () => {
 		return found
 	}
 
-	it('finds the three sheets', () => {
+	it('finds the sheets', () => {
 		expect(SHEETS.sort()).toEqual([
 			'calendar.css',
 			'contacts.css',
 			'deck.css',
 			'mail.css',
+			'notes.css',
 		])
 	})
 
@@ -661,6 +672,9 @@ describe('every rule of the app sheets starts at an allowed root', () => {
 			const strays = []
 			for (const rule of topRules('css/workplace-apps/' + sheet)) {
 				// The bare root only carries the mark and the custom properties the script and sheets read.
+				if (isVariableRoot(rule)) {
+					continue
+				}
 				if (rule.selector.trim() === ':root') {
 					rule.each((node) => {
 						if (node.type === 'decl' && !node.prop.startsWith('--')) {
@@ -683,6 +697,9 @@ describe('every rule of the app sheets starts at an allowed root', () => {
 	it.each(SHEETS)('%s: :has( is used only under the content element', (sheet) => {
 		const strays = []
 		for (const rule of topRules('css/workplace-apps/' + sheet)) {
+			if (isVariableRoot(rule)) {
+				continue
+			}
 			const nested = hasNestedHas(rule)
 			for (const selector of splitList(rule.selector)) {
 				if (
