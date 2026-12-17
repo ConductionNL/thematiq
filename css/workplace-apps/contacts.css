@@ -162,6 +162,12 @@
 	font-size: 14px !important;
 }
 
+:is(#content, #content-vue).app-contacts .search-contacts-field .input-field__label {
+	font-weight: 400;
+	font-size: 14px;
+	color: var(--ct-muted);
+}
+
 /* Navigation counters: the app paints them with the warning colour; the build map wants the quiet pill. */
 :is(#content, #content-vue).app-contacts #app-navigation-vue.app-navigation__content .counter-bubble__counter {
 	min-width: 22px;
