@@ -352,6 +352,17 @@
 	font: 600 15px var(--font-face, Figtree, sans-serif);
 }
 
+:is(#content, #content-vue).app-tables .NcTable .searchAndFilter .input-field {
+	/* NcTextField keeps 6px above the field for a label; it pushed the field below the Rij maken button's centre line. */
+	margin-block: 0 !important;
+}
+
+:is(#content, #content-vue).app-tables .NcTable .searchAndFilter .input-field__main-wrapper {
+	/* The wrapper was 34px high round a 40px field, so the field hung 5px under the button's centre line. */
+	height: 40px;
+	padding: 0 !important;
+}
+
 :is(#content, #content-vue).app-tables .NcTable .searchAndFilter .input-field__input {
 	width: 280px;
 	height: 40px !important;

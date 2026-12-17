@@ -164,6 +164,15 @@ describe('Tables sheet', () => {
 		}
 	})
 
+	it('lines the search field up with the Rij maken button', () => {
+		expect(
+			declarations('.searchAndFilter .input-field__main-wrapper').height,
+		).toBe('40px')
+		expect(declarations('.searchAndFilter .input-field')['margin-block']).toBe(
+			'0 !important',
+		)
+	})
+
 	it('uses no colour literal outside the local names', () => {
 		const literal = /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i
 		const strays = []
