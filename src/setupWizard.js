@@ -243,12 +243,7 @@ function switchCard({ id, label, checked, onChange, hint, disabled }) {
 			],
 		},
 		[
-			h('div', { class: 'tq-setup__switch-text' }, [
-				h('label', { for: id }, label),
-				hint
-					? h('p', { id: id + '-hint', class: 'tq-setup__hint' }, hint)
-					: null,
-			]),
+			switchText(id, label, hint),
 			h('input', {
 				id,
 				type: 'checkbox',
@@ -262,6 +257,13 @@ function switchCard({ id, label, checked, onChange, hint, disabled }) {
 			}),
 		],
 	)
+}
+
+function switchText(id, label, hint) {
+	return h('div', { class: 'tq-setup__switch-text' }, [
+		h('label', { for: id }, label),
+		hint ? h('p', { id: id + '-hint', class: 'tq-setup__hint' }, hint) : null,
+	])
 }
 
 /**
@@ -908,6 +910,125 @@ function licenceStatement(choices) {
 	])
 }
 
+function welcomePoint(d, title, text) {
+	return h('div', { class: 'tq-setup__point' }, [
+		h('span', { class: 'tq-setup__point-icon' }, [svgIcon(d)]),
+		h('strong', title),
+		h('span', { class: 'tq-setup__hint' }, text),
+	])
+}
+
+function welcomeIntro() {
+	return h(
+		'p',
+		t(
+			APP_ID,
+			"Thematiq gives Nextcloud your organisation's house style: colours, fonts, logo and the apps menu, on every screen. You set it up in a few short steps. You can change every choice later in Administration settings, Theming.",
+		),
+	)
+}
+
+function welcomePoints() {
+	return [
+		welcomePoint(
+			mdiPaletteOutline,
+			t(APP_ID, 'Choose a house style'),
+			t(APP_ID, 'A token set of a Dutch government, or your own set.'),
+		),
+		welcomePoint(
+			mdiImageSyncOutline,
+			t(APP_ID, 'Nextcloud follows'),
+			t(
+				APP_ID,
+				'Logo, colours, favicon and the login page take on the house style.',
+			),
+		),
+		welcomePoint(
+			mdiDotsGrid,
+			t(APP_ID, 'An apps menu made to measure'),
+			t(APP_ID, 'Apps with a payoff, pinning to the top bar and Create.'),
+		),
+	]
+}
+
+function welcomeNote() {
+	return h('p', { class: 'tq-setup__info' }, [
+		svgIcon(mdiInformationOutline),
+		h(
+			'span',
+			t(
+				APP_ID,
+				'Only administrators see this screen. Later closes it; it comes back on the next page you open, until you finish or skip. A Nextcloud that Thematiq already set up does not see this.',
+			),
+		),
+	])
+}
+
+function footerClose(onClose) {
+	return h(
+		'button',
+		{
+			type: 'button',
+			class: 'tq-setup__close',
+			'data-testid': 'tq-setup-close',
+			onClick: onClose,
+		},
+		t(APP_ID, 'Close'),
+	)
+}
+
+function footerSkip(loading, onSkip) {
+	return h(
+		'button',
+		{
+			type: 'button',
+			class: 'tq-setup__skip',
+			'data-testid': 'tq-setup-skip',
+			disabled: loading,
+			onClick: onSkip,
+		},
+		t(APP_ID, 'Skip, keep Nextcloud as it is'),
+	)
+}
+
+function houseStyleIntro() {
+	return h(
+		'p',
+		t(
+			APP_ID,
+			"A house style is a token set: colours, fonts, corners and spacing in one file. Choose your organisation's set. You use another government's set only with its permission; Thematiq asks for it here when you choose such a set.",
+		),
+	)
+}
+
+function setsLoading() {
+	return h(
+		'p',
+		{
+			class: 'tq-setup__hint',
+			role: 'status',
+			'data-testid': 'tq-setup-sets-loading',
+		},
+		t(APP_ID, 'Loading the house styles…'),
+	)
+}
+
+function showAllButton(state) {
+	return h(
+		'button',
+		{
+			type: 'button',
+			class: 'tq-setup__link',
+			onClick: () => {
+				state.showAll = true
+			},
+		},
+		t(APP_ID, 'All {count} sets in the gallery', {
+			count: state.sets.length,
+		}),
+	)
+}
+
 /**
  * The wizard component.
  *
@@ -1148,56 +1269,10 @@ export const SetupWizard = {
 		},
 
 		welcome() {
-			const point = (d, title, text) =>
-				h('div', { class: 'tq-setup__point' }, [
-					h('span', { class: 'tq-setup__point-icon' }, [svgIcon(d)]),
-					h('strong', title),
-					h('span', { class: 'tq-setup__hint' }, text),
-				])
 			return h('div', { class: 'tq-setup__step' }, [
-				h(
-					'p',
-					t(
-						APP_ID,
-						"Thematiq gives Nextcloud your organisation's house style: colours, fonts, logo and the apps menu, on every screen. You set it up in a few short steps. You can change every choice later in Administration settings, Theming.",
-					),
-				),
-				h('div', { class: 'tq-setup__points' }, [
-					point(
-						mdiPaletteOutline,
-						t(APP_ID, 'Choose a house style'),
-						t(
-							APP_ID,
-							'A token set of a Dutch government, or your own set.',
-						),
-					),
-					point(
-						mdiImageSyncOutline,
-						t(APP_ID, 'Nextcloud follows'),
-						t(
-							APP_ID,
-							'Logo, colours, favicon and the login page take on the house style.',
-						),
-					),
-					point(
-						mdiDotsGrid,
-						t(APP_ID, 'An apps menu made to measure'),
-						t(
-							APP_ID,
-							'Apps with a payoff, pinning to the top bar and Create.',
-						),
-					),
-				]),
-				h('p', { class: 'tq-setup__info' }, [
-					svgIcon(mdiInformationOutline),
-					h(
-						'span',
-						t(
-							APP_ID,
-							'Only administrators see this screen. Later closes it; it comes back on the next page you open, until you finish or skip. A Nextcloud that Thematiq already set up does not see this.',
-						),
-					),
-				]),
+				welcomeIntro(),
+				h('div', { class: 'tq-setup__points' }, welcomePoints()),
+				welcomeNote(),
 			])
 		},
 
@@ -1443,54 +1518,28 @@ export const SetupWizard = {
 				this.state.choices.tokenSet,
 				this.state.licences,
 			)
-			const message = this.state.uploadMessage
+			const state = this.state
 			return h('div', { class: 'tq-setup__step' }, [
-				h(
-					'p',
-					t(
-						APP_ID,
-						"A house style is a token set: colours, fonts, corners and spacing in one file. Choose your organisation's set. You use another government's set only with its permission; Thematiq asks for it here when you choose such a set.",
-					),
-				),
+				houseStyleIntro(),
 				h('strong', { class: 'tq-setup__label' }, t(APP_ID, 'Token set')),
-				this.state.setsLoaded
-					? this.setCards()
-					: h(
-							'p',
-							{
-								class: 'tq-setup__hint',
-								role: 'status',
-								'data-testid': 'tq-setup-sets-loading',
-							},
-							t(APP_ID, 'Loading the house styles…'),
-						),
+				state.setsLoaded ? this.setCards() : setsLoading(),
 				h('div', { class: 'tq-setup__summary-panel' }, [
 					h(
 						'p',
 						{ class: 'tq-setup__summary', 'aria-live': 'polite' },
 						this.setSummary(),
 					),
-					this.state.showAll || !this.state.setsLoaded
-						? null
-						: h(
-								'button',
-								{
-									type: 'button',
-									class: 'tq-setup__link',
-									onClick: () => {
-										this.state.showAll = true
-									},
-								},
-								t(APP_ID, 'All {count} sets in the gallery', {
-									count: this.state.sets.length,
-								}),
-							),
+					state.showAll || !state.setsLoaded ? null : showAllButton(state),
 				]),
-				message
-					? h('p', { class: 'tq-setup__hint', role: 'status' }, message)
+				state.uploadMessage
+					? h(
+							'p',
+							{ class: 'tq-setup__hint', role: 'status' },
+							state.uploadMessage,
+						)
 					: null,
 				// The gallery draws the statement among the cards (setCards).
-				needed && !this.state.showAll ? this.licence(needed) : null,
+				needed && !state.showAll ? this.licence(needed) : null,
 			])
 		},
 
@@ -1736,33 +1785,10 @@ export const SetupWizard = {
 		footer(scope) {
 			if (scope.currentStep && scope.currentStep.id === 'done') {
 				return this.offersWalkthrough
-					? [
-							h(
-								'button',
-								{
-									type: 'button',
-									class: 'tq-setup__close',
-									'data-testid': 'tq-setup-close',
-									onClick: () => this.close(),
-								},
-								t(APP_ID, 'Close'),
-							),
-						]
+					? [footerClose(() => this.close())]
 					: []
 			}
-			return [
-				h(
-					'button',
-					{
-						type: 'button',
-						class: 'tq-setup__skip',
-						'data-testid': 'tq-setup-skip',
-						disabled: scope.loading,
-						onClick: () => this.skip(),
-					},
-					t(APP_ID, 'Skip, keep Nextcloud as it is'),
-				),
-			]
+			return [footerSkip(scope.loading, () => this.skip())]
 		},
 
 		/**
