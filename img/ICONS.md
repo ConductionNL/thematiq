@@ -273,7 +273,7 @@ PHP/template and other non-Vue consumers.
 These URLs only resolve while the nldesign app is enabled. Consumers must ship a fallback
 icon or declare a dependency on `nldesign`.
 
-## Logos (84 total)
+## Logos (87 total)
 
 Available in: `img/logos/`. Static, checked-in huisstijl assets tied to token sets
 (`token-sets.json` `theming.logo` entries) — organisation marks displayed as that
@@ -356,6 +356,9 @@ organisation's own identity on that organisation's own instance. **Not build out
 - wilgenboom
 - xxllnc-dark
 - xxllnc
+- zeeland-dark
+- zeeland-emblem
+- zeeland
 - zuiddrecht-dark
 - zuiddrecht-emblem-grey
 - zuiddrecht-emblem
