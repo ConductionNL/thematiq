@@ -1813,6 +1813,27 @@ class CssInjectionServiceTest extends TestCase {
 	}//end testTheNotesPageLinksTheNotesWorkplaceStylesheet()
 
 	/**
+	 * A Talk page (app id spreed) with the light layout links Talk's own sheet.
+	 *
+	 * @spec openspec/specs/workplace-app-sheets/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheTalkPageLinksTheSpreedWorkplaceStylesheet(): void {
+		$this->configureAppValues(overrides: ['token_set' => 'conduction-new']);
+		$this->configureLayoutSet(meta: ['layout' => ['workplace_layout' => 'light', 'header_style' => 'workplace']]);
+
+		$styleLog = [];
+		$linkLog = [];
+		$this->buildService(styleLog: $styleLog, fontLog: $linkLog)->inject(context: 'user', appId: 'spreed');
+
+		$this->assertSame(
+			expected: ['/custom_apps/thematiq/css/workplace-apps/spreed.css'],
+			actual: array_values(array_map(fn (string $url) => explode('?', $url)[0], preg_grep('#/css/workplace-apps/#', $linkLog)))
+		);
+	}//end testTheTalkPageLinksTheSpreedWorkplaceStylesheet()
+
+	/**
 	 * A Tables page with the light layout links Tables' own sheet.
 	 *
 	 * @spec openspec/specs/workplace-app-sheets/spec.md
