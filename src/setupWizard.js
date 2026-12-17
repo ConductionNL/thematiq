@@ -1133,28 +1133,7 @@ export const SetupWizard = {
 							},
 							t(APP_ID, 'Loading the house styles…'),
 						),
-				h('div', { class: 'tq-setup__summary-panel' }, [
-					h(
-						'p',
-						{ class: 'tq-setup__summary', 'aria-live': 'polite' },
-						this.setSummary(),
-					),
-					this.state.showAll || !this.state.setsLoaded
-						? null
-						: h(
-								'button',
-								{
-									type: 'button',
-									class: 'tq-setup__link',
-									onClick: () => {
-										this.state.showAll = true
-									},
-								},
-								t(APP_ID, 'All {count} sets in the gallery', {
-									count: this.state.sets.length,
-								}),
-							),
-				]),
+				this.summaryPanel(),
 				message
 					? h('p', { class: 'tq-setup__hint', role: 'status' }, message)
 					: null,
@@ -1163,8 +1142,37 @@ export const SetupWizard = {
 			])
 		},
 
+		/**
+		 * The line under the set gallery that says which set is chosen, with the link to the full gallery.
+		 *
+		 * @return {object} The panel node.
+		 */
+		summaryPanel() {
+			return h('div', { class: 'tq-setup__summary-panel' }, [
+				h(
+					'p',
+					{ class: 'tq-setup__summary', 'aria-live': 'polite' },
+					this.setSummary(),
+				),
+				this.state.showAll || !this.state.setsLoaded
+					? null
+					: h(
+							'button',
+							{
+								type: 'button',
+								class: 'tq-setup__link',
+								onClick: () => {
+									this.state.showAll = true
+								},
+							},
+							t(APP_ID, 'All {count} sets in the gallery', {
+								count: this.state.sets.length,
+							}),
+						),
+			])
+		},
+
 		licence(entry) {
-			const choices = this.state.choices
 			const licence = entry.licence || {}
 			return h(
 				'div',
@@ -1196,26 +1204,7 @@ export const SetupWizard = {
 							.filter(Boolean)
 							.join(' · '),
 					),
-					h('div', { class: 'tq-setup__check' }, [
-						h('input', {
-							id: 'tq-setup-licence-statement',
-							type: 'checkbox',
-							class: 'checkbox',
-							checked: choices.confirmRestricted,
-							onChange: (event) => {
-								choices.confirmRestricted =
-									event.target.checked === true
-							},
-						}),
-						h(
-							'label',
-							{ for: 'tq-setup-licence-statement' },
-							t(
-								APP_ID,
-								'We are this organisation, or we have its permission to use this house style.',
-							),
-						),
-					]),
+					this.licenceStatement(),
 					h(
 						'p',
 						{ class: 'tq-setup__hint' },
@@ -1226,6 +1215,34 @@ export const SetupWizard = {
 					),
 				],
 			)
+		},
+
+		/**
+		 * The checkbox where the admin states they are the holder or have its permission.
+		 *
+		 * @return {object} The checkbox node.
+		 */
+		licenceStatement() {
+			const choices = this.state.choices
+			return h('div', { class: 'tq-setup__check' }, [
+				h('input', {
+					id: 'tq-setup-licence-statement',
+					type: 'checkbox',
+					class: 'checkbox',
+					checked: choices.confirmRestricted,
+					onChange: (event) => {
+						choices.confirmRestricted = event.target.checked === true
+					},
+				}),
+				h(
+					'label',
+					{ for: 'tq-setup-licence-statement' },
+					t(
+						APP_ID,
+						'We are this organisation, or we have its permission to use this house style.',
+					),
+				),
+			])
 		},
 
 		nextcloudTheme() {
