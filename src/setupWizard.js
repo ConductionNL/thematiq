@@ -414,6 +414,178 @@ function topBarCards(menu) {
 	]
 }
 
+const PLAIN = { escape: false }
+
+function themeSlotNames() {
+	return {
+		logo: () => t(APP_ID, 'logo'),
+		logoheader: () => t(APP_ID, 'header logo'),
+		primary_color: () => t(APP_ID, 'primary colour'),
+		background_color: () => t(APP_ID, 'background colour'),
+		background: () => t(APP_ID, 'background image'),
+		favicon: () => t(APP_ID, 'favicon'),
+	}
+}
+
+function slotList(slots) {
+	const names = themeSlotNames()
+	return slots.map((slot) => names[slot]()).join(', ')
+}
+
+function notApplied(slots) {
+	return t(
+		APP_ID,
+		'Not applied: {parts}.',
+		{ parts: slotList(slots) },
+		undefined,
+		PLAIN,
+	)
+}
+
+/**
+ * The title and line of the done step for Nextcloud's theme, from the outcome of Apply.
+ *
+ * @param {object} outcome What themeOutcome() reports.
+ * @return {Array} The title, the line under it, and false when the line is not a success.
+ */
+function themeSummary(outcome) {
+	if (!outcome.follows) {
+		return [
+			t(APP_ID, 'Nextcloud keeps its own theme'),
+			t(APP_ID, 'Thematiq leaves its logo, colours and favicon alone.'),
+		]
+	}
+	if (outcome.applied.length === 0 && outcome.missing.length === 0) {
+		return [
+			t(APP_ID, 'Nextcloud theme in line with the set'),
+			t(APP_ID, 'The set brings no logo, colours or favicon of its own.'),
+		]
+	}
+	if (outcome.applied.length === 0) {
+		// Nothing of the set reached Nextcloud: no check, and no claim that the theme was updated.
+		return [
+			t(APP_ID, 'Nextcloud theme not updated'),
+			notApplied(outcome.missing),
+			false,
+		]
+	}
+	const lines = [
+		t(
+			APP_ID,
+			'Follows the set: {parts}.',
+			{ parts: slotList(outcome.applied) },
+			undefined,
+			PLAIN,
+		),
+	]
+	if (outcome.missing.length > 0) {
+		lines.push(notApplied(outcome.missing))
+	}
+	return [t(APP_ID, 'Nextcloud theme updated'), lines.join(' ')]
+}
+
+function menuSummary(menu) {
+	if (!menu.enabled) {
+		return [t(APP_ID, "Nextcloud's own apps menu"), '']
+	}
+	return [
+		t(APP_ID, 'Apps menu on'),
+		t(
+			APP_ID,
+			'{columns} columns, {rows} rows above More apps',
+			{ columns: menu.columns, rows: menu.rowsAboveFold },
+			undefined,
+			PLAIN,
+		),
+	]
+}
+
+function doneDetails(choices, name, theming, themeLines) {
+	return {
+		'house-style': [
+			t(APP_ID, 'House style: {set}', { set: name }, undefined, PLAIN),
+			theming.primary_color
+				? t(
+						APP_ID,
+						'Primary {colour}',
+						{ colour: theming.primary_color },
+						undefined,
+						PLAIN,
+					)
+				: '',
+		],
+		'nextcloud-theme': themeLines,
+		'login-page': [
+			choices.loginStyle === 'house-style'
+				? t(APP_ID, 'Login page follows the house style')
+				: t(APP_ID, "Login page stays Nextcloud's own"),
+			choices.hideSlogan ? t(APP_ID, 'Slogan hidden') : '',
+		],
+		'apps-menu': menuSummary(choices.menu),
+	}
+}
+
+function donePart(item, detail) {
+	// A third value false: the part ran, but what it says is not a success (themeLines()).
+	const [title, line, ok = true] = detail
+	const good = item.applied && ok
+	const heading = item.applied
+		? title
+		: t(
+				APP_ID,
+				'Not applied: {part}',
+				{ part: RAIL[item.id]() },
+				undefined,
+				PLAIN,
+			)
+	return h(
+		'li',
+		{
+			class: [
+				'tq-setup__part',
+				good ? 'tq-setup__part--ok' : 'tq-setup__part--failed',
+			],
+		},
+		[
+			svgIcon(good ? mdiCheckCircle : mdiAlertCircle),
+			h('span', { class: 'tq-setup__part-text' }, [
+				h('strong', heading),
+				line && item.applied
+					? h('span', { class: 'tq-setup__hint' }, line)
+					: null,
+			]),
+		],
+	)
+}
+
+function doneApplied() {
+	return h('p', { class: 'tq-setup__applied', role: 'status' }, [
+		svgIcon(mdiCheckCircle),
+		h('span', [
+			h('strong', t(APP_ID, 'Applied.')),
+			' ',
+			t(APP_ID, 'Everyone sees the house style on the next page they open.'),
+		]),
+	])
+}
+
+function doneTour() {
+	return h('div', { class: 'tq-setup__tour' }, [
+		h('span', { class: 'tq-setup__point-icon' }, [svgIcon(mdiDotsGrid)]),
+		h('span', { class: 'tq-setup__part-text' }, [
+			h('strong', t(APP_ID, 'See how the new apps menu works?')),
+			h(
+				'span',
+				{ class: 'tq-setup__hint' },
+				t(
+					APP_ID,
+					'A few short steps: opening, ordering, pinning, Create and the settings. It takes a minute. Everyone gets it the first time they open the menu.',
+				),
+			),
+		]),
+	])
+}
+
 /**
  * The wizard component.
  *
@@ -1473,187 +1645,27 @@ export const SetupWizard = {
 		 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-done-step-sums-up-and-offers-the-apps-menu-walkthrough-req-tqfs-011
 		 */
 		themeLines() {
-			const outcome = themeOutcome(this.state.result)
-			if (!outcome.follows) {
-				return [
-					t(APP_ID, 'Nextcloud keeps its own theme'),
-					t(
-						APP_ID,
-						'Thematiq leaves its logo, colours and favicon alone.',
-					),
-				]
-			}
-			const names = {
-				logo: () => t(APP_ID, 'logo'),
-				logoheader: () => t(APP_ID, 'header logo'),
-				primary_color: () => t(APP_ID, 'primary colour'),
-				background_color: () => t(APP_ID, 'background colour'),
-				background: () => t(APP_ID, 'background image'),
-				favicon: () => t(APP_ID, 'favicon'),
-			}
-			const list = (slots) => slots.map((slot) => names[slot]()).join(', ')
-			const plain = { escape: false }
-			if (outcome.applied.length === 0 && outcome.missing.length === 0) {
-				return [
-					t(APP_ID, 'Nextcloud theme in line with the set'),
-					t(
-						APP_ID,
-						'The set brings no logo, colours or favicon of its own.',
-					),
-				]
-			}
-			if (outcome.applied.length === 0) {
-				// Nothing of the set reached Nextcloud: no check, and no claim that the theme was updated.
-				return [
-					t(APP_ID, 'Nextcloud theme not updated'),
-					t(
-						APP_ID,
-						'Not applied: {parts}.',
-						{ parts: list(outcome.missing) },
-						undefined,
-						plain,
-					),
-					false,
-				]
-			}
-			const lines = [
-				t(
-					APP_ID,
-					'Follows the set: {parts}.',
-					{ parts: list(outcome.applied) },
-					undefined,
-					plain,
-				),
-			]
-			if (outcome.missing.length > 0) {
-				lines.push(
-					t(
-						APP_ID,
-						'Not applied: {parts}.',
-						{ parts: list(outcome.missing) },
-						undefined,
-						plain,
-					),
-				)
-			}
-			return [t(APP_ID, 'Nextcloud theme updated'), lines.join(' ')]
+			return themeSummary(themeOutcome(this.state.result))
 		},
 
 		done() {
 			const choices = this.state.choices
-			const name = this.setName
-			const theming = this.chosenSet.theming || {}
-			const plain = { escape: false }
-			const details = {
-				'house-style': [
-					t(APP_ID, 'House style: {set}', { set: name }, undefined, plain),
-					theming.primary_color
-						? t(
-								APP_ID,
-								'Primary {colour}',
-								{ colour: theming.primary_color },
-								undefined,
-								plain,
-							)
-						: '',
-				],
-				'nextcloud-theme': this.themeLines(),
-				'login-page': [
-					choices.loginStyle === 'house-style'
-						? t(APP_ID, 'Login page follows the house style')
-						: t(APP_ID, "Login page stays Nextcloud's own"),
-					choices.hideSlogan ? t(APP_ID, 'Slogan hidden') : '',
-				],
-				'apps-menu': [
-					choices.menu.enabled
-						? t(APP_ID, 'Apps menu on')
-						: t(APP_ID, "Nextcloud's own apps menu"),
-					choices.menu.enabled
-						? t(
-								APP_ID,
-								'{columns} columns, {rows} rows above More apps',
-								{
-									columns: choices.menu.columns,
-									rows: choices.menu.rowsAboveFold,
-								},
-								undefined,
-								plain,
-							)
-						: '',
-				],
-			}
-			const part = (item) => {
-				// A third value false: the part ran, but what it says is not a success (themeLines()).
-				const [title, line, ok = true] = details[item.id]
-				const good = item.applied && ok
-				return h(
-					'li',
-					{
-						class: [
-							'tq-setup__part',
-							good ? 'tq-setup__part--ok' : 'tq-setup__part--failed',
-						],
-					},
-					[
-						svgIcon(good ? mdiCheckCircle : mdiAlertCircle),
-						h('span', { class: 'tq-setup__part-text' }, [
-							h(
-								'strong',
-								item.applied
-									? title
-									: t(
-											APP_ID,
-											'Not applied: {part}',
-											{ part: RAIL[item.id]() },
-											undefined,
-											plain,
-										),
-							),
-							line && item.applied
-								? h('span', { class: 'tq-setup__hint' }, line)
-								: null,
-						]),
-					],
-				)
-			}
+			const details = doneDetails(
+				choices,
+				this.setName,
+				this.chosenSet.theming || {},
+				this.themeLines(),
+			)
 			return h('div', { class: 'tq-setup__step' }, [
-				h('p', { class: 'tq-setup__applied', role: 'status' }, [
-					svgIcon(mdiCheckCircle),
-					h('span', [
-						h('strong', t(APP_ID, 'Applied.')),
-						' ',
-						t(
-							APP_ID,
-							'Everyone sees the house style on the next page they open.',
-						),
-					]),
-				]),
+				doneApplied(),
 				h(
 					'ul',
 					{ class: 'tq-setup__parts' },
-					partsOf(this.state.result).map(part),
+					partsOf(this.state.result).map((item) =>
+						donePart(item, details[item.id]),
+					),
 				),
-				choices.menu.enabled
-					? h('div', { class: 'tq-setup__tour' }, [
-							h('span', { class: 'tq-setup__point-icon' }, [
-								svgIcon(mdiDotsGrid),
-							]),
-							h('span', { class: 'tq-setup__part-text' }, [
-								h(
-									'strong',
-									t(APP_ID, 'See how the new apps menu works?'),
-								),
-								h(
-									'span',
-									{ class: 'tq-setup__hint' },
-									t(
-										APP_ID,
-										'A few short steps: opening, ordering, pinning, Create and the settings. It takes a minute. Everyone gets it the first time they open the menu.',
-									),
-								),
-							]),
-						])
-					: null,
+				choices.menu.enabled ? doneTour() : null,
 				h(
 					'p',
 					{ class: 'tq-setup__note' },
