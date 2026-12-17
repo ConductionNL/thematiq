@@ -74,16 +74,20 @@ describe('conduction-new shell, navigation button and dialogs', () => {
 		const b = declsFor((s) =>
 			s.endsWith('.cn-app-nav__primary-action) .button-vue'),
 		)
-		expect(b['height']).toMatch(/^44px/)
+		expect(b['height']).toMatch(/^var\(--thematiq-navigation-new-height\)/)
+		expect(declsFor((s) => s === ':root')['--thematiq-navigation-new-height']).toBe(
+			'44px',
+		)
 		expect(b['border-radius']).toMatch(/^6px/)
 	})
 
-	it('draws navigation entries 34px high, square, 8px in', () => {
-		const e = declsFor((s) =>
-			s.endsWith('.app-navigation-entry, .app-navigation-entry-link)'),
+	it('draws navigation entries square and 8px in, through the shared row rule', () => {
+		const root = declsFor((s) => s === ':root')
+		expect(root['--thematiq-navigation-entry-radius']).toBe('0')
+		const list = declsFor((s) =>
+			s.endsWith('.app-navigation__list, .app-navigation-list)'),
 		)
-		expect(e['height']).toMatch(/^var\(--tq-row\)/)
-		expect(e['border-radius']).toMatch(/^0/)
+		expect(list['padding-inline']).toMatch(/^8px/)
 	})
 
 	it('draws the backdrop as a cobalt-900 layer at 0.6 opacity, not an rgba fill', () => {
