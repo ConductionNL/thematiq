@@ -1533,8 +1533,9 @@
 	color: var(--c-cobalt-700);
 }
 
-/* The empty state's picture: three hexes (cobalt-100, cobalt-300, the orange
-   one) in place of the grey bell, as the board draws them. */
+/* The empty state's picture, as conduction-NotificationsEmpty draws it: two
+   outlined hexes and a cobalt one with a white check, in place of the grey
+   bell. */
 :root body:not(#body-login) #notifications .empty-content .empty-content__icon {
 	display: none;
 }
@@ -1542,10 +1543,10 @@
 :root body:not(#body-login) #notifications .empty-content::before {
 	content: '';
 	display: block;
-	width: 96px;
-	height: 40px;
-	margin: 0 auto 16px;
-	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 40'%3E%3Cpath d='M16 4l12 7v14l-12 7-12-7V11z' fill='%23dfe6f5'/%3E%3Cpath d='M48 4l12 7v14l-12 7-12-7V11z' fill='%23a9b8e0'/%3E%3Cpath d='M80 4l12 7v14l-12 7-12-7V11z' fill='%23f36c21'/%3E%3C/svg%3E")
+	width: 112px;
+	height: 72px;
+	margin: 0 auto 10px;
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 112 72'%3E%3Cpolygon points='30,8 48,18.4 48,39.2 30,49.6 12,39.2 12,18.4' fill='none' stroke='%23b6c2dd' stroke-width='2'/%3E%3Cpolygon points='82,8 100,18.4 100,39.2 82,49.6 64,39.2 64,18.4' fill='none' stroke='%23b6c2dd' stroke-width='2'/%3E%3Cpolygon points='56,22 74,32.4 74,53.2 56,63.6 38,53.2 38,32.4' fill='%2321468b'/%3E%3Cpath d='M50 43.5l4 4 8-8' fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
 		center / contain no-repeat;
 }
 
