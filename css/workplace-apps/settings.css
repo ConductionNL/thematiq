@@ -43,9 +43,6 @@
 	:root:not(:has(> body:is([data-theme-light], [data-theme-light-highcontrast]))) {
 		--st-panel: var(--c-cobalt-800, #102246);
 		--st-edge: var(--c-cobalt-600, #1b3a75);
-	--st-line: var(--c-cobalt-600, #1b3a75);
-	--st-hex-fill: var(--c-cobalt-700, #152d5c);
-	--st-hex-ink: var(--c-cobalt-100, #dce3f0);
 		--st-line: var(--c-cobalt-600, #1b3a75);
 		--st-hex-fill: var(--c-cobalt-700, #152d5c);
 		--st-hex-ink: var(--c-cobalt-100, #dce3f0);
@@ -68,6 +65,9 @@
 :root:has(> body[data-theme-dark], > body[data-theme-dark-highcontrast]) {
 	--st-panel: var(--c-cobalt-800, #102246);
 	--st-edge: var(--c-cobalt-600, #1b3a75);
+	--st-line: var(--c-cobalt-600, #1b3a75);
+	--st-hex-fill: var(--c-cobalt-700, #152d5c);
+	--st-hex-ink: var(--c-cobalt-100, #dce3f0);
 	--st-field-edge: var(--c-cobalt-300, #8095bd);
 	--st-ink: var(--c-cobalt-100, #dce3f0);
 	--st-strong: var(--c-white, #fff);
@@ -647,9 +647,6 @@
 
 :is(#content, #content-vue).app-settings #app-tokens-table th:first-child {
 	padding-left: 50px;
-}
-
-:is(#content, #content-vue).app-settings #app-tokens-table th:first-child {
 	border-radius: 6px 0 0 6px;
 }
 
@@ -765,9 +762,36 @@
 
 /* ---- Phone: the sections as the full screen, one column. ---- */
 
+/* Closed, the library slides the navigation out by min(300px, --app-navigation-max-width); at 264px
+ * wide that left its toggle 29px off screen on a phone. Capping the width puts it on screen (StPhone). */
+:is(#content, #content-vue).app-settings .app-navigation {
+	--app-navigation-max-width: 264px;
+}
+
 @media (max-width: 1024px) {
 	:is(#content, #content-vue).app-settings .settings-content {
 		padding-top: 56px;
+	}
+
+	:is(#content, #content-vue).app-settings .app-navigation-toggle-wrapper {
+		top: 10px;
+		inset-inline-end: -23px;
+	}
+
+	:is(#content, #content-vue).app-settings .app-navigation-toggle {
+		--button-size: 44px;
+		width: 44px !important;
+		height: 44px !important;
+		background: transparent !important;
+		box-shadow: none !important;
+	}
+
+	/* The column keeps 48px from the screen edges, as the board. */
+	:is(#content, #content-vue).app-settings
+		.profile-contact-settings
+		.settings-section--limit-width {
+		width: auto;
+		margin-inline: 6px;
 	}
 
 	:is(#content, #content-vue).app-settings #personal-settings {
