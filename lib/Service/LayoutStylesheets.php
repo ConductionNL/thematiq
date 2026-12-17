@@ -35,7 +35,7 @@ final class LayoutStylesheets {
 	 *
 	 * @var string[]
 	 */
-	public const array APP_LAYERS = ['mail', 'calendar', 'deck', 'notes', 'spreed', 'files', 'tables'];
+	public const array APP_LAYERS = ['mail', 'calendar', 'deck', 'notes', 'spreed', 'files', 'tables', 'tasks', 'contacts'];
 
 	/**
 	 * The stylesheet the light layout adds for one app, only on that app's own pages: the app's own
