@@ -449,6 +449,60 @@ function doneTour() {
 }
 
 /**
+ * The footer line of the login preview, readable on the preview's ground.
+ *
+ * @param {string|null} ground The preview's ground colour, when it is the set's.
+ * @param {string} text The footer text.
+ * @return {object} The footer node.
+ */
+function loginFooter(ground, text) {
+	const colour = readableOn(ground)
+	return h(
+		'span',
+		{
+			class: 'tq-setup__login-footer',
+			style: colour ? { color: colour } : null,
+		},
+		text,
+	)
+}
+
+/**
+ * The login card of the preview: two fields, the button and the forgot-password link.
+ *
+ * @param {string|null} primary The set's primary colour when the house style themes the page.
+ * @return {object} The card node.
+ */
+function loginCard(primary) {
+	const colour = primary || 'var(--color-primary-element)'
+	// The button text is the set's own pair, black or white on its primary: the page's
+	// --color-primary-element-text belongs to the viewer's theme, not to the set.
+	const buttonText = readableOn(primary) || 'var(--color-primary-element-text)'
+	return h('div', { class: 'tq-setup__login-card' }, [
+		h('strong', t(APP_ID, 'Log in')),
+		h(
+			'span',
+			{ class: 'tq-setup__login-field' },
+			t(APP_ID, 'Account name or email'),
+		),
+		h('span', { class: 'tq-setup__login-field' }, t(APP_ID, 'Password')),
+		h(
+			'span',
+			{
+				class: 'tq-setup__login-button',
+				style: { background: colour, color: buttonText },
+			},
+			t(APP_ID, 'Log in'),
+		),
+		h(
+			'span',
+			{ class: 'tq-setup__login-link', style: { color: colour } },
+			t(APP_ID, 'Forgot password?'),
+		),
+	])
+}
+
+/**
  * A switch drawn as the boards draw it: a bordered card, the label and help on the start, the switch
  * on the end (TqSetupAppMenu).
  *
@@ -1337,12 +1391,6 @@ export const SetupWizard = {
 			const choices = this.state.choices
 			const theming = this.chosenSet.theming || {}
 			const house = choices.loginStyle === 'house-style'
-			const primary = house ? theming.primary_color : null
-			const colour = primary || 'var(--color-primary-element)'
-			// The button text is the set's own pair, black or white on its primary: the page's
-			// --color-primary-element-text belongs to the viewer's theme, not to the set.
-			const buttonText =
-				readableOn(primary) || 'var(--color-primary-element-text)'
 			// Follow the house style: a plain ground in the set's colour. Nextcloud default keeps the
 			// stylesheet's ground (Nextcloud's own background).
 			const ground = house
@@ -1361,43 +1409,9 @@ export const SetupWizard = {
 				},
 				[
 					this.loginLogo(ground),
-					h('div', { class: 'tq-setup__login-card' }, [
-						h('strong', t(APP_ID, 'Log in')),
-						h(
-							'span',
-							{ class: 'tq-setup__login-field' },
-							t(APP_ID, 'Account name or email'),
-						),
-						h(
-							'span',
-							{ class: 'tq-setup__login-field' },
-							t(APP_ID, 'Password'),
-						),
-						h(
-							'span',
-							{
-								class: 'tq-setup__login-button',
-								style: { background: colour, color: buttonText },
-							},
-							t(APP_ID, 'Log in'),
-						),
-						h(
-							'span',
-							{
-								class: 'tq-setup__login-link',
-								style: { color: colour },
-							},
-							t(APP_ID, 'Forgot password?'),
-						),
-					]),
-					h(
-						'span',
-						{
-							class: 'tq-setup__login-footer',
-							style: readableOn(ground)
-								? { color: readableOn(ground) }
-								: null,
-						},
+					loginCard(house ? theming.primary_color : null),
+					loginFooter(
+						ground,
 						choices.hideSlogan
 							? name
 							: name
