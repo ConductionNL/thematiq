@@ -82,6 +82,18 @@
 	border-right: 1px solid var(--st-edge);
 }
 
+/* The build map draws 44px rows 46px apart: the shared layout's 34px row and the
+   library's 4px list gap are set back here, in this app's navigation only. */
+:is(#content, #content-vue).app-settings #app-navigation-vue {
+	--tq-row: 44px;
+}
+
+:is(#content, #content-vue).app-settings
+	#app-navigation-vue
+	ul.app-navigation-list {
+	gap: 1px;
+}
+
 /* 264px on a desktop only: below 1024px Nextcloud slides the panel out by its own width. */
 @media (min-width: 1025px) {
 	:is(#content, #content-vue).app-settings
