@@ -798,6 +798,116 @@ function sloganCheck(choices) {
 	])
 }
 
+function loginCard(colour, buttonText) {
+	const field = (text) => h('span', { class: 'tq-setup__login-field' }, text)
+	return h('div', { class: 'tq-setup__login-card' }, [
+		h('strong', t(APP_ID, 'Log in')),
+		field(t(APP_ID, 'Account name or email')),
+		field(t(APP_ID, 'Password')),
+		h(
+			'span',
+			{
+				class: 'tq-setup__login-button',
+				style: { background: colour, color: buttonText },
+			},
+			t(APP_ID, 'Log in'),
+		),
+		h(
+			'span',
+			{ class: 'tq-setup__login-link', style: { color: colour } },
+			t(APP_ID, 'Forgot password?'),
+		),
+	])
+}
+
+function loginFooter(name, ground, hideSlogan) {
+	const text = hideSlogan
+		? name
+		: name + ' · ' + t(APP_ID, 'a safe home for all your data')
+	return h(
+		'span',
+		{
+			class: 'tq-setup__login-footer',
+			style: readableOn(ground) ? { color: readableOn(ground) } : null,
+		},
+		text,
+	)
+}
+
+/**
+ * The statement a restricted house style asks for before Next works.
+ *
+ * @param {object} entry The set's entry with its licence.
+ * @param {object} choices The wizard's choices.
+ * @return {object} The vnode.
+ */
+function licenceBox(entry, choices) {
+	const licence = entry.licence || {}
+	return h(
+		'div',
+		{
+			key: 'tq-setup-licence',
+			class: 'tq-setup__licence',
+			role: 'group',
+			'aria-labelledby': 'tq-setup-licence-title',
+		},
+		[
+			h(
+				'h3',
+				{ id: 'tq-setup-licence-title' },
+				t(APP_ID, 'This house style belongs to {holder}', {
+					holder: licence.holder || entry.name,
+				}),
+			),
+			h(
+				'p',
+				t(
+					APP_ID,
+					'Its licence allows the logo and house style only for the holder or with its permission.',
+				),
+			),
+			h(
+				'p',
+				{ class: 'tq-setup__hint' },
+				[licence.package, licence.version, licence.id]
+					.filter(Boolean)
+					.join(' · '),
+			),
+			licenceStatement(choices),
+			h(
+				'p',
+				{ class: 'tq-setup__hint' },
+				t(
+					APP_ID,
+					'Your name and the time go into the audit log. Next works once you confirm this.',
+				),
+			),
+		],
+	)
+}
+
+function licenceStatement(choices) {
+	return h('div', { class: 'tq-setup__check' }, [
+		h('input', {
+			id: 'tq-setup-licence-statement',
+			type: 'checkbox',
+			class: 'checkbox',
+			checked: choices.confirmRestricted,
+			onChange: (event) => {
+				choices.confirmRestricted = event.target.checked === true
+			},
+		}),
+		h(
+			'label',
+			{ for: 'tq-setup-licence-statement' },
+			t(
+				APP_ID,
+				'We are this organisation, or we have its permission to use this house style.',
+			),
+		),
+	])
+}
+
 /**
  * The wizard component.
  *
@@ -1385,68 +1495,7 @@ export const SetupWizard = {
 		},
 
 		licence(entry) {
-			const choices = this.state.choices
-			const licence = entry.licence || {}
-			return h(
-				'div',
-				{
-					key: 'tq-setup-licence',
-					class: 'tq-setup__licence',
-					role: 'group',
-					'aria-labelledby': 'tq-setup-licence-title',
-				},
-				[
-					h(
-						'h3',
-						{ id: 'tq-setup-licence-title' },
-						t(APP_ID, 'This house style belongs to {holder}', {
-							holder: licence.holder || entry.name,
-						}),
-					),
-					h(
-						'p',
-						t(
-							APP_ID,
-							'Its licence allows the logo and house style only for the holder or with its permission.',
-						),
-					),
-					h(
-						'p',
-						{ class: 'tq-setup__hint' },
-						[licence.package, licence.version, licence.id]
-							.filter(Boolean)
-							.join(' · '),
-					),
-					h('div', { class: 'tq-setup__check' }, [
-						h('input', {
-							id: 'tq-setup-licence-statement',
-							type: 'checkbox',
-							class: 'checkbox',
-							checked: choices.confirmRestricted,
-							onChange: (event) => {
-								choices.confirmRestricted =
-									event.target.checked === true
-							},
-						}),
-						h(
-							'label',
-							{ for: 'tq-setup-licence-statement' },
-							t(
-								APP_ID,
-								'We are this organisation, or we have its permission to use this house style.',
-							),
-						),
-					]),
-					h(
-						'p',
-						{ class: 'tq-setup__hint' },
-						t(
-							APP_ID,
-							'Your name and the time go into the audit log. Next works once you confirm this.',
-						),
-					),
-				],
-			)
+			return licenceBox(entry, this.state.choices)
 		},
 
 		nextcloudTheme() {
@@ -1526,49 +1575,8 @@ export const SetupWizard = {
 				},
 				[
 					this.loginLogo(ground),
-					h('div', { class: 'tq-setup__login-card' }, [
-						h('strong', t(APP_ID, 'Log in')),
-						h(
-							'span',
-							{ class: 'tq-setup__login-field' },
-							t(APP_ID, 'Account name or email'),
-						),
-						h(
-							'span',
-							{ class: 'tq-setup__login-field' },
-							t(APP_ID, 'Password'),
-						),
-						h(
-							'span',
-							{
-								class: 'tq-setup__login-button',
-								style: { background: colour, color: buttonText },
-							},
-							t(APP_ID, 'Log in'),
-						),
-						h(
-							'span',
-							{
-								class: 'tq-setup__login-link',
-								style: { color: colour },
-							},
-							t(APP_ID, 'Forgot password?'),
-						),
-					]),
-					h(
-						'span',
-						{
-							class: 'tq-setup__login-footer',
-							style: readableOn(ground)
-								? { color: readableOn(ground) }
-								: null,
-						},
-						choices.hideSlogan
-							? name
-							: name
-									+ ' · '
-									+ t(APP_ID, 'a safe home for all your data'),
-					),
+					loginCard(colour, buttonText),
+					loginFooter(name, ground, choices.hideSlogan),
 				],
 			)
 		},
