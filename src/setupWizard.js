@@ -384,6 +384,71 @@ function themeCells(theming, now) {
 }
 
 /**
+ * One line of the done step: whether a part was applied, its title and the line under it.
+ *
+ * @param {object} item The part, with its id and whether it was applied.
+ * @param {object} details The [title, line, ok] of each part, by part id.
+ * @return {object} The list item node.
+ */
+function donePart(item, details) {
+	const plain = { escape: false }
+	// A third value false: the part ran, but what it says is not a success (themeLines()).
+	const [title, line, ok = true] = details[item.id]
+	const good = item.applied && ok
+	return h(
+		'li',
+		{
+			class: [
+				'tq-setup__part',
+				good ? 'tq-setup__part--ok' : 'tq-setup__part--failed',
+			],
+		},
+		[
+			svgIcon(good ? mdiCheckCircle : mdiAlertCircle),
+			h('span', { class: 'tq-setup__part-text' }, [
+				h(
+					'strong',
+					item.applied
+						? title
+						: t(
+								APP_ID,
+								'Not applied: {part}',
+								{ part: RAIL[item.id]() },
+								undefined,
+								plain,
+							),
+				),
+				line && item.applied
+					? h('span', { class: 'tq-setup__hint' }, line)
+					: null,
+			]),
+		],
+	)
+}
+
+/**
+ * The offer to see the apps menu walkthrough, shown while the menu is on.
+ *
+ * @return {object} The tour node.
+ */
+function doneTour() {
+	return h('div', { class: 'tq-setup__tour' }, [
+		h('span', { class: 'tq-setup__point-icon' }, [svgIcon(mdiDotsGrid)]),
+		h('span', { class: 'tq-setup__part-text' }, [
+			h('strong', t(APP_ID, 'See how the new apps menu works?')),
+			h(
+				'span',
+				{ class: 'tq-setup__hint' },
+				t(
+					APP_ID,
+					'A few short steps: opening, ordering, pinning, Create and the settings. It takes a minute. Everyone gets it the first time they open the menu.',
+				),
+			),
+		]),
+	])
+}
+
+/**
  * A switch drawn as the boards draw it: a bordered card, the label and help on the start, the switch
  * on the end (TqSetupAppMenu).
  *
@@ -1607,10 +1672,49 @@ export const SetupWizard = {
 
 		done() {
 			const choices = this.state.choices
+			const details = this.partDetails()
+			return h('div', { class: 'tq-setup__step' }, [
+				h('p', { class: 'tq-setup__applied', role: 'status' }, [
+					svgIcon(mdiCheckCircle),
+					h('span', [
+						h('strong', t(APP_ID, 'Applied.')),
+						' ',
+						t(
+							APP_ID,
+							'Everyone sees the house style on the next page they open.',
+						),
+					]),
+				]),
+				h(
+					'ul',
+					{ class: 'tq-setup__parts' },
+					partsOf(this.state.result).map((item) =>
+						donePart(item, details),
+					),
+				),
+				choices.menu.enabled ? doneTour() : null,
+				h(
+					'p',
+					{ class: 'tq-setup__note' },
+					t(
+						APP_ID,
+						'You can always set up again from the version card in Administration settings, Theming.',
+					),
+				),
+			])
+		},
+
+		/**
+		 * The title and line of each part on the done step, from the choices made.
+		 *
+		 * @return {object} The [title, line, ok] of each part, by part id.
+		 */
+		partDetails() {
+			const choices = this.state.choices
 			const name = this.setName
 			const theming = this.chosenSet.theming || {}
 			const plain = { escape: false }
-			const details = {
+			return {
 				'house-style': [
 					t(APP_ID, 'House style: {set}', { set: name }, undefined, plain),
 					theming.primary_color
@@ -1648,87 +1752,6 @@ export const SetupWizard = {
 						: '',
 				],
 			}
-			const part = (item) => {
-				// A third value false: the part ran, but what it says is not a success (themeLines()).
-				const [title, line, ok = true] = details[item.id]
-				const good = item.applied && ok
-				return h(
-					'li',
-					{
-						class: [
-							'tq-setup__part',
-							good ? 'tq-setup__part--ok' : 'tq-setup__part--failed',
-						],
-					},
-					[
-						svgIcon(good ? mdiCheckCircle : mdiAlertCircle),
-						h('span', { class: 'tq-setup__part-text' }, [
-							h(
-								'strong',
-								item.applied
-									? title
-									: t(
-											APP_ID,
-											'Not applied: {part}',
-											{ part: RAIL[item.id]() },
-											undefined,
-											plain,
-										),
-							),
-							line && item.applied
-								? h('span', { class: 'tq-setup__hint' }, line)
-								: null,
-						]),
-					],
-				)
-			}
-			return h('div', { class: 'tq-setup__step' }, [
-				h('p', { class: 'tq-setup__applied', role: 'status' }, [
-					svgIcon(mdiCheckCircle),
-					h('span', [
-						h('strong', t(APP_ID, 'Applied.')),
-						' ',
-						t(
-							APP_ID,
-							'Everyone sees the house style on the next page they open.',
-						),
-					]),
-				]),
-				h(
-					'ul',
-					{ class: 'tq-setup__parts' },
-					partsOf(this.state.result).map(part),
-				),
-				choices.menu.enabled
-					? h('div', { class: 'tq-setup__tour' }, [
-							h('span', { class: 'tq-setup__point-icon' }, [
-								svgIcon(mdiDotsGrid),
-							]),
-							h('span', { class: 'tq-setup__part-text' }, [
-								h(
-									'strong',
-									t(APP_ID, 'See how the new apps menu works?'),
-								),
-								h(
-									'span',
-									{ class: 'tq-setup__hint' },
-									t(
-										APP_ID,
-										'A few short steps: opening, ordering, pinning, Create and the settings. It takes a minute. Everyone gets it the first time they open the menu.',
-									),
-								),
-							]),
-						])
-					: null,
-				h(
-					'p',
-					{ class: 'tq-setup__note' },
-					t(
-						APP_ID,
-						'You can always set up again from the version card in Administration settings, Theming.',
-					),
-				),
-			])
 		},
 
 		/**
