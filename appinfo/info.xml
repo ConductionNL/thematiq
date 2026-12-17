@@ -142,7 +142,7 @@ Doe een [featureverzoek](https://github.com/ConductionNL/thematiq/issues/new/cho
 	<screenshot>https://raw.githubusercontent.com/ConductionNL/thematiq/main/img/screenshot-3-editor-buttons.png</screenshot>
 
 	<dependencies>
-		<php min-version="8.3"/>
+		<php min-version="8.4"/>
 		<!-- Floor 32, aligned with the fleet. Two reasons, both verifiable here:
 
 		     1. PHP. This app already requires 8.3. Nextcloud 31 and below run on
