@@ -466,6 +466,56 @@ function labelledField(field, holder, id) {
  * @param {number} index Its position.
  * @return {object} The vnode.
  */
+function listField(field, props, base) {
+	const rows = Array.isArray(props[field.key])
+		? props[field.key]
+		: (props[field.key] = [])
+	return h(
+		'div',
+		{ class: 'thematiq-login-editor__list thematiq-login-editor__wide' },
+		[
+			h('span', { class: 'thematiq-login-editor__label' }, field.label),
+			...rows.map((row, r) => listRow(field, rows, row, r, base)),
+			h(
+				'button',
+				{ type: 'button', class: 'button', onClick: () => rows.push({}) },
+				t(APP_ID, 'Add row'),
+			),
+		],
+	)
+}
+
+function listRow(field, rows, row, r, base) {
+	return h('div', { class: 'thematiq-login-editor__row' }, [
+		...field.list.map((sub) =>
+			labelledField(
+				sub,
+				row,
+				base + '-' + field.key + '-' + r + '-' + sub.key,
+			),
+		),
+		h(
+			'button',
+			{ type: 'button', class: 'button', onClick: () => rows.splice(r, 1) },
+			t(APP_ID, 'Remove row'),
+		),
+	])
+}
+
+function widgetErrors(errors) {
+	if (errors.length === 0) {
+		return null
+	}
+	return h(
+		'ul',
+		{
+			class: 'thematiq-login-editor__errors thematiq-login-editor__wide',
+			role: 'alert',
+		},
+		errors.map((e) => h('li', e.path + ': ' + e.reason)),
+	)
+}
+
 function widgetForm(state, widget, index) {
 	const fields = fieldsByType()[widget.widgetKey] || []
 	widget.props = widget.props || {}
@@ -481,72 +531,12 @@ function widgetForm(state, widget, index) {
 		},
 		[
 			h('legend', typeNames()[widget.widgetKey] || widget.widgetKey),
-			...fields.map((field) => {
-				if (field.list) {
-					const rows = Array.isArray(widget.props[field.key])
-						? widget.props[field.key]
-						: (widget.props[field.key] = [])
-					return h(
-						'div',
-						{
-							class: 'thematiq-login-editor__list thematiq-login-editor__wide',
-						},
-						[
-							h(
-								'span',
-								{ class: 'thematiq-login-editor__label' },
-								field.label,
-							),
-							...rows.map((row, r) =>
-								h('div', { class: 'thematiq-login-editor__row' }, [
-									...field.list.map((sub) =>
-										labelledField(
-											sub,
-											row,
-											base
-												+ '-'
-												+ field.key
-												+ '-'
-												+ r
-												+ '-'
-												+ sub.key,
-										),
-									),
-									h(
-										'button',
-										{
-											type: 'button',
-											class: 'button',
-											onClick: () => rows.splice(r, 1),
-										},
-										t(APP_ID, 'Remove row'),
-									),
-								]),
-							),
-							h(
-								'button',
-								{
-									type: 'button',
-									class: 'button',
-									onClick: () => rows.push({}),
-								},
-								t(APP_ID, 'Add row'),
-							),
-						],
-					)
-				}
-				return labelledField(field, widget.props, base + '-' + field.key)
-			}),
-			errors.length > 0
-				? h(
-						'ul',
-						{
-							class: 'thematiq-login-editor__errors thematiq-login-editor__wide',
-							role: 'alert',
-						},
-						errors.map((e) => h('li', e.path + ': ' + e.reason)),
-					)
-				: null,
+			...fields.map((field) =>
+				field.list
+					? listField(field, widget.props, base)
+					: labelledField(field, widget.props, base + '-' + field.key),
+			),
+			widgetErrors(errors),
 			h(
 				'button',
 				{
@@ -611,50 +601,42 @@ function previewWidgets(state) {
  * @param {object} state The editor.
  * @return {object} The vnode.
  */
+function barSelect(label, props, options) {
+	return h('label', [h('span', label), h('select', props, options)])
+}
+
 function editorBar(state) {
 	return h('div', { class: 'thematiq-login-editor__bar' }, [
-		h('label', [
-			h('span', t(APP_ID, 'Theme')),
-			h(
-				'select',
-				{
-					value: state.tokenSet,
-					onChange: (e) => state.load(e.target.value),
+		barSelect(
+			t(APP_ID, 'Theme'),
+			{ value: state.tokenSet, onChange: (e) => state.load(e.target.value) },
+			state.sets.map((set) => h('option', { value: set.id }, set.name)),
+		),
+		barSelect(
+			t(APP_ID, 'Login form'),
+			{
+				value: state.formSide,
+				onChange: (e) => {
+					state.formSide = e.target.value
 				},
-				state.sets.map((set) => h('option', { value: set.id }, set.name)),
-			),
-		]),
-		h('label', [
-			h('span', t(APP_ID, 'Login form')),
-			h(
-				'select',
-				{
-					value: state.formSide,
-					onChange: (e) => {
-						state.formSide = e.target.value
-					},
+			},
+			[
+				h('option', { value: 'start' }, t(APP_ID, 'Left side')),
+				h('option', { value: 'end' }, t(APP_ID, 'Right side')),
+			],
+		),
+		barSelect(
+			t(APP_ID, 'Preview language'),
+			{
+				value: state.language,
+				onChange: (e) => {
+					state.language = e.target.value
 				},
-				[
-					h('option', { value: 'start' }, t(APP_ID, 'Left side')),
-					h('option', { value: 'end' }, t(APP_ID, 'Right side')),
-				],
+			},
+			LANGUAGES.map((code) =>
+				h('option', { value: code }, code.toUpperCase()),
 			),
-		]),
-		h('label', [
-			h('span', t(APP_ID, 'Preview language')),
-			h(
-				'select',
-				{
-					value: state.language,
-					onChange: (e) => {
-						state.language = e.target.value
-					},
-				},
-				LANGUAGES.map((code) =>
-					h('option', { value: code }, code.toUpperCase()),
-				),
-			),
-		]),
+		),
 	])
 }
 
