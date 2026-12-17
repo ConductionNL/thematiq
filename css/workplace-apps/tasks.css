@@ -1,0 +1,318 @@
+/**
+ * Workplace app layer: Tasks (tasks 0.18 on Nextcloud 35), drawn as the boards TaList, TaTask,
+ * TaWeek, their dark twins and TaPhone.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * Loaded only on Tasks' own pages, after css/workplace-layout.css, and only while the
+ * workplace layout is light (LayoutStylesheets::forApp()). The values follow
+ * screens-src/conduction/TasksApp.buildmap.md in ConductionNL/design-system. Colours come
+ * from the set's scale (`--c-cobalt-*`) and fall back to the Nextcloud variables, so a set
+ * without that scale keeps its own colours. The local `--ta-*` names flip once for the dark
+ * scheme, so no rule repeats a dark value. Nothing here adds, removes or reorders markup.
+ */
+
+:root {
+	--thematiq-app-layer: tasks;
+}
+
+:is(#content, #content-vue).app-tasks {
+	--ta-panel: var(--c-white, var(--color-main-background));
+	--ta-header: var(--c-cobalt-100, var(--color-primary-element-light));
+	--ta-hover: var(--c-cobalt-50, var(--color-background-hover));
+	--ta-open: var(--c-cobalt-100, var(--color-primary-element-light));
+	--ta-edge: var(--c-cobalt-100, var(--color-border));
+	--ta-field-edge: var(--c-cobalt-400, var(--color-border-maxcontrast));
+	--ta-ink: var(--c-cobalt-700, var(--color-main-text));
+	--ta-strong: var(--c-cobalt-900, var(--color-main-text));
+	--ta-muted: var(--c-cobalt-400, var(--color-text-maxcontrast));
+	--ta-box: var(--c-cobalt-300, var(--color-border-maxcontrast));
+	--ta-accent: var(--c-cobalt-500, var(--color-primary-element));
+	--ta-on-accent: var(--c-white, var(--color-primary-element-text));
+	--ta-alert: var(--c-coral-600, var(--color-error-text));
+}
+
+@media (prefers-color-scheme: dark) {
+	:is(#content, #content-vue).app-tasks:not(:is([data-theme-light] *, [data-theme-light-highcontrast] *)) {
+		--ta-panel: var(--c-cobalt-800, var(--color-main-background));
+		--ta-header: var(--c-cobalt-700, var(--color-primary-element-light));
+		--ta-hover: var(--c-cobalt-700, var(--color-background-hover));
+		--ta-open: var(--c-cobalt-700, var(--color-primary-element-light));
+		--ta-edge: var(--c-cobalt-600, var(--color-border));
+		--ta-field-edge: var(--c-cobalt-300, var(--color-border-maxcontrast));
+		--ta-ink: var(--c-cobalt-100, var(--color-main-text));
+		--ta-strong: var(--c-white, var(--color-main-text));
+		--ta-muted: var(--c-cobalt-200, var(--color-text-maxcontrast));
+		--ta-box: var(--c-cobalt-300, var(--color-border-maxcontrast));
+		--ta-accent: var(--c-cobalt-300, var(--color-primary-element));
+		--ta-on-accent: var(--c-cobalt-900, var(--color-primary-element-text));
+		--ta-alert: var(--c-orange-knvb, var(--color-error-text));
+	}
+}
+
+:is(#content, #content-vue).app-tasks:is([data-theme-dark] *, [data-theme-dark-highcontrast] *) {
+	--ta-panel: var(--c-cobalt-800, var(--color-main-background));
+	--ta-header: var(--c-cobalt-700, var(--color-primary-element-light));
+	--ta-hover: var(--c-cobalt-700, var(--color-background-hover));
+	--ta-open: var(--c-cobalt-700, var(--color-primary-element-light));
+	--ta-edge: var(--c-cobalt-600, var(--color-border));
+	--ta-field-edge: var(--c-cobalt-300, var(--color-border-maxcontrast));
+	--ta-ink: var(--c-cobalt-100, var(--color-main-text));
+	--ta-strong: var(--c-white, var(--color-main-text));
+	--ta-muted: var(--c-cobalt-200, var(--color-text-maxcontrast));
+	--ta-box: var(--c-cobalt-300, var(--color-border-maxcontrast));
+	--ta-accent: var(--c-cobalt-300, var(--color-primary-element));
+	--ta-on-accent: var(--c-cobalt-900, var(--color-primary-element-text));
+	--ta-alert: var(--c-orange-knvb, var(--color-error-text));
+}
+
+/* Focus: one orange ring on every interactive element of the app. */
+:is(#content, #content-vue).app-tasks :is(button, a, input, [tabindex], [role='checkbox']):focus-visible {
+	outline: 2px solid var(--c-orange-knvb, var(--color-primary-element));
+	outline-offset: 2px;
+}
+
+/* Navigation: 264px, rows 44px, the open row with the inset accent bar. */
+:is(#content, #content-vue).app-tasks #app-navigation-vue {
+	width: 264px;
+	background: var(--ta-panel);
+	border-right: 1px solid var(--ta-edge);
+}
+
+:is(#content, #content-vue).app-tasks #app-navigation-vue .app-navigation-entry__icon-bullet {
+	width: 14px;
+	height: 16px;
+	padding: 0;
+	border-radius: 0;
+	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+/* Navigation counters: the app paints them with the warning colour; the build map wants the quiet pill. */
+:is(#content, #content-vue).app-tasks #app-navigation-vue .counter-bubble__counter {
+	min-width: 22px;
+	height: 22px;
+	border-radius: 999px;
+	background: var(--ta-open);
+	color: var(--ta-ink);
+	font-weight: 700;
+	font-size: 12px;
+}
+
+:is(#content, #content-vue).app-tasks #app-navigation-vue .active .counter-bubble__counter {
+	background: var(--ta-accent);
+	color: var(--ta-on-accent);
+}
+
+/* The header: the add field, the filter and sort toggles. */
+:is(#content, #content-vue).app-tasks .header {
+	min-height: 64px;
+	padding: 8px 8px 8px 50px;
+	background: var(--ta-header);
+}
+
+:is(#content, #content-vue).app-tasks .header__input .input-field__main-wrapper {
+	height: 44px;
+}
+
+:is(#content, #content-vue).app-tasks .header__input .input-field__input {
+	height: 44px !important;
+	border: 1px solid var(--ta-field-edge);
+	border-radius: 6px;
+	box-shadow: none;
+	padding-left: 38px;
+	font-weight: 500;
+	font-size: 15px;
+	color: var(--ta-strong);
+}
+
+:is(#content, #content-vue).app-tasks .header__input .input-field__icon--leading svg {
+	fill: var(--ta-accent);
+}
+
+:is(#content, #content-vue).app-tasks .header :is(.filter, .sortorder) .action-item__menutoggle {
+	width: 44px;
+	height: 44px;
+	color: var(--ta-accent);
+}
+
+/* A list block: the heading, then the rows as one bordered card. */
+:is(#content, #content-vue).app-tasks .task-list {
+	padding: 0 8px;
+}
+
+:is(#content, #content-vue).app-tasks .grouped-tasks h2.heading {
+	margin: 20px 0 10px;
+	gap: 8px;
+	min-height: 24px;
+}
+
+:is(#content, #content-vue).app-tasks .heading__icon-bullet {
+	width: 14px;
+	height: 16px;
+	border-radius: 0;
+	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+:is(#content, #content-vue).app-tasks .heading__name {
+	font-weight: 700;
+	font-size: 16px;
+	line-height: 1.3;
+	color: var(--ta-strong);
+}
+
+:is(#content, #content-vue).app-tasks .grouped-tasks > ol {
+	border: 1px solid var(--ta-edge);
+	border-radius: 10px;
+	overflow: hidden;
+	background: var(--ta-panel);
+}
+
+:is(#content, #content-vue).app-tasks .task-item__body {
+	min-height: 48px;
+	padding: 0 4px;
+	border-bottom: 1px solid var(--ta-edge);
+	border-radius: 0;
+	background: var(--ta-panel);
+}
+
+:is(#content, #content-vue).app-tasks .task-item:last-child > .task-item__body {
+	border-bottom: 0;
+}
+
+:is(#content, #content-vue).app-tasks .task-item__body:hover {
+	background: var(--ta-hover);
+}
+
+:is(#content, #content-vue).app-tasks .task-item__body.active {
+	background: var(--ta-open);
+	box-shadow: inset 3px 0 0 var(--ta-accent);
+}
+
+/* The checkbox keeps its 44px target; the summary, tags and the icons of a row. */
+:is(#content, #content-vue).app-tasks .task-checkbox label {
+	width: 44px;
+	height: 44px;
+	color: var(--ta-box);
+}
+
+:is(#content, #content-vue).app-tasks .task-checkbox label.priority--high {
+	color: var(--ta-alert);
+}
+
+:is(#content, #content-vue).app-tasks .task-item--closed .task-checkbox label {
+	color: var(--ta-accent);
+}
+
+:is(#content, #content-vue).app-tasks .task-body__info .summary {
+	font-weight: 500;
+	font-size: 15px;
+	color: var(--ta-strong);
+}
+
+:is(#content, #content-vue).app-tasks .task-item--closed .summary {
+	color: var(--ta-muted);
+	text-decoration: line-through;
+}
+
+:is(#content, #content-vue).app-tasks .tags-list .tag {
+	height: 20px;
+	padding: 0 8px;
+	border-radius: 999px;
+	background: var(--ta-open);
+	color: var(--ta-strong);
+	font-weight: 700;
+	font-size: 11px;
+	line-height: 20px;
+}
+
+:is(#content, #content-vue).app-tasks .task-body__icons > svg {
+	fill: var(--ta-muted);
+	margin: 0 6px;
+}
+
+:is(#content, #content-vue).app-tasks .task-body__icons .date {
+	padding: 0 7px;
+	font-weight: 400;
+	font-size: 11px;
+	font-family: 'IBM Plex Mono', monospace;
+	letter-spacing: 0.04em;
+	color: var(--ta-ink);
+}
+
+:is(#content, #content-vue).app-tasks .task-body__icons .date--overdue {
+	color: var(--ta-alert);
+	font-weight: 500;
+}
+
+:is(#content, #content-vue).app-tasks .task-body__icons .date__long--completed {
+	color: var(--ta-muted);
+}
+
+:is(#content, #content-vue).app-tasks .task-body__icons :is(.action-item__menutoggle, .button-vue) {
+	width: 44px;
+	height: 44px;
+	color: var(--ta-accent);
+}
+
+/* Subtasks sit under their parent. */
+:is(#content, #content-vue).app-tasks .subtasks-container {
+	padding-left: 34px;
+}
+
+:is(#content, #content-vue).app-tasks .subtasks-container .task-item__body {
+	border-top: 1px solid var(--ta-edge);
+	border-bottom: 0;
+}
+
+/* The sidebar of an open task. */
+:is(#content, #content-vue).app-tasks #app-sidebar-vue.app-sidebar {
+	width: 380px;
+	border-left: 1px solid var(--ta-edge);
+	background: var(--ta-panel);
+}
+
+:is(#content, #content-vue).app-tasks .app-sidebar-header__mainname {
+	font-weight: 700;
+	font-size: 20px;
+	line-height: 1.25;
+	color: var(--ta-strong);
+}
+
+:is(#content, #content-vue).app-tasks .property__item {
+	display: grid;
+	grid-template-columns: 34px minmax(0, 1fr) auto;
+	min-height: 44px;
+	border-bottom: 1px solid var(--ta-edge);
+}
+
+:is(#content, #content-vue).app-tasks .property__item .content__icon {
+	color: var(--ta-muted);
+}
+
+:is(#content, #content-vue).app-tasks .property__item .content__name {
+	min-height: 44px;
+	padding: 0 8px;
+	font-size: 15px;
+	color: var(--ta-strong);
+}
+
+:is(#content, #content-vue).app-tasks .property__item--readonly .content__name {
+	color: var(--ta-muted);
+}
+
+:is(#content, #content-vue).app-tasks .property__item--overdue .content__name {
+	color: var(--ta-alert);
+}
+
+/* Phone: one pane at a time, the sidebar takes the whole width. */
+@media (max-width: 1023px) {
+	:is(#content, #content-vue).app-tasks .header {
+		padding-left: 50px;
+	}
+
+	:is(#content, #content-vue).app-tasks #app-sidebar-vue.app-sidebar {
+		width: 100%;
+		border-left: 0;
+	}
+}
