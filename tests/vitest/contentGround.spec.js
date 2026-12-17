@@ -58,7 +58,7 @@ describe("every app's content panel has one ground", () => {
 		expect(SHARED).toContain(':not(.cn-app-root--page-ground *)')
 	})
 
-	it.each(['mail', 'calendar', 'deck'])(
+	it.each(['mail', 'calendar', 'deck', 'tables'])(
 		'the %s sheet sets no ground of the content panel',
 		(app) => {
 			const own = rulesOf(`css/workplace-apps/${app}.css`).filter(
