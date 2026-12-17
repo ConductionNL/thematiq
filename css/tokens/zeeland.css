@@ -229,20 +229,10 @@
 	--nldesign-website-heading-3-font-size: 1.5rem;
 	--nldesign-website-page-title-size: 2.5rem;
 	--nldesign-website-page-title-line-height: 1.1;
-	--nldesign-website-content-font-size: 1.1rem;
 	--nldesign-website-lead-font-size: 1.2rem;
 	/* Controls: a 1px border (#767F8C, 3:1 on the workspace). */
 	--nldesign-website-control-border-width: 1px;
-	--nldesign-website-control-border-color: #6B7A8A;
-	--nldesign-website-control-font-size: 1.1rem;
-	--nldesign-website-button-font-weight: 500;
-	--nldesign-website-button-padding-block: 9px;
-	--nldesign-website-button-padding-inline: 32px;
-	--nldesign-website-page-max-width: 1200px;
-	--nldesign-website-band-max-width: 1200px;
-	--nldesign-website-header-max-width: 1200px;
 	/* The menu item on screen: a meekrap line under it. */
-	--nldesign-website-nav-current-color: #C2004B;
 	--nldesign-website-tab-line-color: #D9DEE5;
 	--nldesign-website-tab-current-color: #C2004B;
 	--nldesign-website-card-border-color: #D9DEE5;
@@ -263,8 +253,6 @@
 	--nldesign-website-attention-border-color: #82755A;
 	--nldesign-website-attention-color: #3D4853;
 	--nldesign-color-surface: #F5F6F8;
-	--nldesign-website-color-text-muted: #53606E;
-	--nldesign-website-placeholder-background-color: #DDE2E8;
 
 	/* A dashboard card carries its title and body on one surface. */
 	--nldesign-component-dashboard-card-header-border-style: none;
