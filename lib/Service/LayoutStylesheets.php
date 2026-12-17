@@ -106,7 +106,7 @@ final class LayoutStylesheets {
 		}
 
 		$files = $this->withStripeMotion(files: $files, resolved: $resolved);
-		$at    = array_search(LayoutOptionsService::LIGHT_LAYOUT_STYLESHEET, $files, true);
+		$at = array_search(LayoutOptionsService::LIGHT_LAYOUT_STYLESHEET, $files, true);
 		if ($at === false || $resolved['workplaceLayout'] !== LayoutOptionsService::LAYOUT_LIGHT) {
 			return $files;
 		}
