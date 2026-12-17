@@ -714,9 +714,17 @@
 :is(#content, #content-vue).app-mail .floating-composer #subject.subject {
 	height: 44px;
 	border: 0;
+	/* nldesign paints every text input with its textbox token, !important. */
+	background-color: transparent !important;
 	color: var(--color-main-text);
 	font-size: 16px;
 	font-weight: 600;
+}
+
+/* Placeholders read as hints in the list search and the composer, light and dark (the input token is a tinted cobalt). */
+:is(#content, #content-vue).app-mail :is(input, textarea)::placeholder {
+	color: var(--color-text-maxcontrast) !important;
+	opacity: 1;
 }
 
 :is(#content, #content-vue).app-mail .floating-composer .message-editor .message-body {
