@@ -657,7 +657,12 @@ describe('every rule of the app sheets starts at an allowed root', () => {
 	}
 
 	it('finds the three sheets', () => {
-		expect(SHEETS.sort()).toEqual(['calendar.css', 'deck.css', 'mail.css'])
+		expect(SHEETS.sort()).toEqual([
+			'calendar.css',
+			'deck.css',
+			'mail.css',
+			'notes.css',
+		])
 	})
 
 	it.each(SHEETS)(
