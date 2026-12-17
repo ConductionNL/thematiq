@@ -30,6 +30,7 @@ import * as path from 'node:path'
 import { PAGES } from './pages'
 import {
 	axeFindings,
+	buttonSizeFindings,
 	controlFindings,
 	hexMaskFindings,
 	talkFindings,
@@ -136,6 +137,7 @@ for (const set of SETS) {
 					...(await axeFindings(page)),
 					...(await controlFindings(page)),
 					...(await hexMaskFindings(page)),
+					...(await buttonSizeFindings(page)),
 					...(await talkFindings(page)),
 				]
 				fs.writeFileSync(
