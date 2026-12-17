@@ -463,12 +463,6 @@
 	border-radius: var(--thematiq-files-close-radius, var(--border-radius-element, 8px)) !important;
 }
 
-/* The New menu: item height and radius through tokens; the fallback height is the 34px Nextcloud 35 draws. */
-.action-item__popper .action-button {
-	min-height: var(--thematiq-files-menu-item-height, 34px) !important;
-	border-radius: var(--thematiq-files-menu-item-radius, var(--border-radius-element, 8px)) !important;
-}
-
 /* The Sharing tab: headings at 15px, searches at 40px, entries on a three column grid. */
 :is(#content, #content-vue).app-files #tab-sharing {
 	padding: 12px 20px 20px !important;
