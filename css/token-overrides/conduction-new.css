@@ -91,6 +91,8 @@
 	--conduction-new-bar-badge-ink: var(--c-blue-cobalt);
 	--conduction-new-bar-focus: var(--c-orange-knvb);
 	--conduction-new-bar-focus-halo: var(--c-cobalt-900);
+	--thematiq-nav-radius: 0;
+	--thematiq-nav-new-height: 44px;
 	--thematiq-navigation-rail-width: 3px;
 	--thematiq-navigation-rail-radius: 0;
 	--thematiq-navigation-rail-weight: 700;
@@ -680,31 +682,28 @@
 	:is(.app-navigation-new, .cn-app-nav__primary-action)
 	.button-vue {
 	width: 100%;
-	height: 44px !important;
-	min-height: 44px !important;
+	height: var(--thematiq-nav-new-height) !important;
+	min-height: var(--thematiq-nav-new-height) !important;
 	border-radius: 6px !important;
 }
 
-/* Navigation entries (board conduction/Shell): 34px high, square, 8px in
-   from the column edge, the selected one on a straight 3px cobalt rail
-   (css/navigation-active-rail.css, sized by the rail variables above). The
-   workplace layout's 40px rows and 8px radius yield to the ids here. */
+/* Navigation entries (board conduction/Shell): square, 8px in from the column
+   edge (brand: the board's inset). Row height, label line and the radius are
+   shared rules in css/workplace-layout.css, driven by the tokens in :root. */
 :is(#content, #content-vue)
 	#app-navigation-vue
 	:is(.app-navigation__list, .app-navigation-list) {
 	padding-inline: 8px !important;
 }
 
+/* The row height and the square corner also win over nldesign's !important
+   entry radius and Talk's own rows, which the shared layer leaves alone so
+   other sets keep theirs (kvk draws 42px rows). */
 :is(#content, #content-vue)
 	#app-navigation-vue
 	:is(.app-navigation-entry, .app-navigation-entry-link) {
-	min-height: var(--tq-row) !important;
 	height: var(--tq-row) !important;
-	border-radius: 0 !important;
-}
-
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
-	line-height: var(--tq-row);
+	border-radius: var(--thematiq-nav-radius) !important;
 }
 
 /* Dialogs (NcModal, NcDialog). Brand: the backdrop is a layer, never an
