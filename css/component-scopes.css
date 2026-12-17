@@ -1147,9 +1147,11 @@ a:not(:where(.button-vue, .button, [role='button'], .cn-banner-widget__action, .
  * under the trigger; a set reshapes it with the --thematiq-menu-caret-*
  * tokens or its own clip-path. The body:not() guard sits in :where() so a
  * set's own panel rules (conduction-new's hex pointer, 408px panel, no
- * shadow) keep winning: measured on NC 35, the unwrapped selector beat them. */
-:where(body:not(#body-login)) #header .thematiq-quick-add__menu::before,
-:where(body:not(#body-login)) #header #notifications .header-menu__wrapper::before {
+ * shadow) keep winning: measured on NC 35, the unwrapped selector beat them.
+ * The bell panel gets no shared caret yet: Nextcloud pins its wrapper to the
+ * viewport's right edge, so a caret there points about 200px right of the
+ * bell, at the user menu (measured at 1440 in five sets). */
+:where(body:not(#body-login)) #header .thematiq-quick-add__menu::before {
 	content: '';
 	position: absolute;
 	inset-block-start: calc(-1 * var(--thematiq-menu-caret-height, 8px));
@@ -1172,18 +1174,17 @@ a:not(:where(.button-vue, .button, [role='button'], .cn-banner-widget__action, .
 }
 
 @media (max-width: 719px) {
-	:where(body:not(#body-login))
-		#header
-		#notifications
-		.header-menu__wrapper::before {
+	:where(body:not(#body-login)) #header .thematiq-quick-add__menu::before {
 		display: none;
 	}
 }
 
 /* On a phone both header popovers sit inside the viewport (measured on NC 35
- * at 390px: the create menu started 7px and the bell panel 8px off screen). */
+ * at 390px: the create menu started 7px and the bell panel 8px off screen).
+ * The create menu selector names its wrapper too: header-workplace.css loads
+ * after this sheet and its absolute position would win at equal weight. */
 @media (max-width: 719px) {
-	body:not(#body-login) #header .thematiq-quick-add__menu,
+	body:not(#body-login) #header .thematiq-quick-add .thematiq-quick-add__menu,
 	body:not(#body-login) #header #notifications .header-menu__wrapper {
 		position: fixed;
 		inset-inline: 8px;
@@ -1191,9 +1192,5 @@ a:not(:where(.button-vue, .button, [role='button'], .cn-banner-widget__action, .
 		width: auto;
 		min-width: 0;
 		max-width: calc(100vw - 16px);
-	}
-
-	body:not(#body-login) #header .thematiq-quick-add__menu[hidden] {
-		display: none;
 	}
 }
