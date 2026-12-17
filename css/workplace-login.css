@@ -224,10 +224,19 @@ body#body-login .login-form .input-field--trailing-icon .input-field__input {
 	padding-inline-end: 44px !important;
 }
 
+/* The eye fills the field's height unless a set names a smaller
+ * --thematiq-login-eye-size; it then sits centred in the field. */
 body#body-login .login-form .input-field__trailing-button {
-	top: 26px !important;
-	height: var(--thematiq-login-field-height, 44px) !important;
-	min-height: var(--thematiq-login-field-height, 44px) !important;
+	--tq-eye: var(
+		--thematiq-login-eye-size,
+		var(--thematiq-login-field-height, 44px)
+	);
+
+	top: calc(
+		26px + (var(--thematiq-login-field-height, 44px) - var(--tq-eye)) / 2
+	) !important;
+	height: var(--tq-eye) !important;
+	min-height: var(--tq-eye) !important;
 }
 
 body#body-login .login-form__fieldset {
@@ -535,7 +544,9 @@ body#body-login
 	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
 	.login-form
 	.input-field__trailing-button {
-	top: 23px !important;
+	top: calc(
+		23px + (var(--thematiq-login-field-height, 44px) - var(--tq-eye)) / 2
+	) !important;
 }
 
 /* The intro carries the title now; Nextcloud's headline would repeat it. */
