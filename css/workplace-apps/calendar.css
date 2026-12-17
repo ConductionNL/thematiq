@@ -276,7 +276,7 @@
 }
 
 /* Closed: move the 264px navigation 264px (not 300), toggle on screen. */
-.app-calendar .app-navigation.app-navigation--closed {
+:is(#content, #content-vue).app-calendar .app-navigation--closed {
 	margin-inline-start: -264px !important;
 }
 
