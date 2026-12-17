@@ -73,11 +73,18 @@
 	outline-offset: 2px;
 }
 
-/* Navigation: 264px, rows 44px, the open row with the inset accent bar. */
+/* Navigation: 264px, rows 44px (--tq-row, read by the shared layout), the open row with the inset accent bar. */
 :is(#content, #content-vue).app-tasks #app-navigation-vue {
+	--tq-row: 44px;
 	width: 264px;
 	background: var(--ta-panel);
 	border-right: 1px solid var(--ta-edge);
+}
+
+/* The boards keep 2px between rows: the list's own 4px flex gap becomes 1px,
+ * next to the shared layout's 1px row margin. */
+:is(#content, #content-vue).app-tasks #app-navigation-vue .app-navigation-list {
+	gap: 1px;
 }
 
 :is(#content, #content-vue).app-tasks #app-navigation-vue .app-navigation-entry__icon-bullet {
