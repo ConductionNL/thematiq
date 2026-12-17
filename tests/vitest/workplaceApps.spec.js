@@ -670,6 +670,7 @@ describe('every rule of the app sheets starts at an allowed root', () => {
 			'mail.css',
 			'notes.css',
 			'spreed.css',
+			'tables.css',
 			'tasks.css',
 		])
 	})
@@ -924,7 +925,8 @@ describe('the app sheets hold no shared rule', () => {
 		},
 	)
 
-	it.each(['mail.css', 'deck.css', 'calendar.css'])(
+	// Deck draws its own navigation, card panel and tabs from the DeckApp build map, as Tables does.
+	it.each(['mail.css', 'calendar.css'])(
 		'%s styles no navigation row, caption, panel title or tab on its own',
 		(sheet) => {
 			const strays = []

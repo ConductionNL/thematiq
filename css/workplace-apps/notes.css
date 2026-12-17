@@ -240,10 +240,17 @@
 }
 
 /* The note list: the primary New note button, the search field, one-line rows. */
+/* The list fills its pane: the pane is a share of the window, so a fixed width left a band of
+   page ground between the list and the editor on wide screens. */
 :is(#content, #content-vue).app-notes .app-content-list.content-list {
-	width: 300px;
-	max-width: 300px;
+	width: 100%;
+	max-width: none;
 	border-right: 1px solid var(--nt-edge);
+	background: var(--nt-panel);
+	scrollbar-width: thin;
+}
+
+:is(#content, #content-vue).app-notes .splitpanes__splitter {
 	background: var(--nt-panel);
 }
 
@@ -384,8 +391,12 @@
 	.text-menubar__slot
 	.text-editor__session-list {
 	gap: 2px;
+	height: 44px;
+	align-items: center;
 }
 
+/* Text sizes the status box 34px; the 44px button in it hung 10px below the menu bar's icons. */
+:is(#content, #content-vue).app-notes .save-status,
 :is(#content, #content-vue).app-notes .save-status button {
 	width: 44px;
 	height: 44px;

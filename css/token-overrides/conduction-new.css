@@ -1237,6 +1237,9 @@
 	--color-background-plain: var(--c-blue-cobalt);
 	--cn-hex-wave-light: var(--c-cobalt-100);
 	--cn-hex-wave-line: var(--c-cobalt-800);
+	/* the hex wave is this page's brand motion: the stripe fill stays still
+	   (css/brand-motion-stripe.css yields to kind grid) */
+	--brand-motion-kind: grid;
 }
 
 :root:has(> body#body-login > #thematiq-login-hexwave) {
