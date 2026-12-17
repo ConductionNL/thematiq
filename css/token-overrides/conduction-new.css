@@ -698,10 +698,9 @@
 	position: relative;
 }
 
+/* Corner and shadow are tokens (tokens/conduction-new.css). */
 :root :is(.modal-container, .dialog) {
 	border: 1px solid var(--color-border);
-	border-radius: 10px;
-	box-shadow: none;
 }
 
 :root :is(.dialog__name, .modal-header h2) {
