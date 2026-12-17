@@ -770,6 +770,30 @@
 	min-height: 44px;
 }
 
+/* Tables 2.5 draws both foot buttons as secondary: Delete first, Save last. */
+.modal-mask[data-cy='editRowModal'] .fix-col-4.space-T.justify-between > :first-child .button-vue--secondary,
+.modal-mask[data-cy='editRowModal'] .fix-col-4.space-T.justify-between > .button-vue--secondary:first-child {
+	height: 44px;
+	min-height: 44px;
+	border: 1px solid var(--tl-danger);
+	background: transparent !important;
+	color: var(--tl-danger) !important;
+}
+
+.modal-mask[data-cy='editRowModal'] .fix-col-4.space-T.justify-between > .button-vue--secondary:last-child {
+	height: 44px;
+	min-height: 44px;
+	border: 1px solid var(--tl-accent);
+	background: var(--tl-accent) !important;
+	color: var(--tl-on-accent, #fff) !important;
+}
+
+.modal-mask[data-cy='editRowModal'] .slot.fix-col-2,
+.modal-mask[data-cy='editRowModal'] .slot.fix-col-2 > .v-select {
+	width: 100%;
+	max-width: none;
+}
+
 /* ---- The sidebar head: name and the description table. ---- */
 
 :is(#content, #content-vue).app-tables #app-sidebar-vue.app-sidebar {
