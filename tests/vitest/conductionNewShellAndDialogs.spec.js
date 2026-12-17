@@ -87,7 +87,8 @@ describe('conduction-new shell, navigation button and dialogs', () => {
 	})
 
 	it('draws the backdrop as a cobalt-900 layer at 0.6 opacity, not an rgba fill', () => {
-		expect(declsFor((s) => s === '.modal-mask')['background-color']).toBe(
+		// The mask is cleared through the shared dialog token (theme.css).
+		expect(declsFor((s) => s === ':root')['--thematiq-dialog-backdrop']).toBe(
 			'transparent',
 		)
 		const d = declsFor((s) => s === '.modal-mask::before')
