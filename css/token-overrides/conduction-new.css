@@ -1440,12 +1440,13 @@
 		var(--conduction-motion-easing) both;
 }
 
-/* The hex pointer under the bell. */
+/* The hex pointer under the bell: 15px plus half its 14px width is the
+   44px bell's centre. */
 :root body:not(#body-login) #notifications .header-menu__wrapper::before {
 	content: '';
 	position: absolute;
 	inset-block-start: -8px;
-	inset-inline-end: 18px;
+	inset-inline-end: 15px;
 	width: 14px;
 	height: 16px;
 	background-color: var(--c-white);
