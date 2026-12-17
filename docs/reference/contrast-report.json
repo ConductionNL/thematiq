@@ -487,6 +487,13 @@
             "textThreshold": 4.5,
             "uiThreshold": 3.0
         },
+        "zeeland": {
+            "verdict": "pass",
+            "textRatio": 6.18,
+            "uiRatio": 5.72,
+            "textThreshold": 4.5,
+            "uiThreshold": 3.0
+        },
         "zevenaar": {
             "verdict": "pass",
             "textRatio": 5.7,

@@ -590,6 +590,8 @@ describe('every rule of the app sheets starts at an allowed root', () => {
 		'body:not(#body-login) #header',
 		'#openregister-mail-sidebar',
 		'.event-popover',
+		// The detailed editor Calendar mounts as a modal at the end of the body.
+		'.calendar-edit-full',
 		// The file picker Files mounts at the end of the body.
 		'.file-picker',
 		// The mask Calendar mounts with the quick popover; calendar.css only clears its dimming
@@ -669,6 +671,7 @@ describe('every rule of the app sheets starts at an allowed root', () => {
 			'notes.css',
 			'settings.css',
 			'spreed.css',
+			'tables.css',
 		])
 	})
 
