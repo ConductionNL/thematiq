@@ -33,78 +33,106 @@ export const LANGUAGES = ['nl', 'en']
  */
 export function fieldsByType() {
 	return {
-		'login-text': [
-			{ key: 'title', label: t(APP_ID, 'Title'), i18n: true },
-			{
-				key: 'markdown',
-				label: t(APP_ID, 'Text (markdown)'),
-				i18n: true,
-				multiline: true,
-			},
-			{ key: 'expires', label: t(APP_ID, 'Shown until'), input: 'date' },
-		],
-		'login-notice': [
-			{
-				key: 'level',
-				label: t(APP_ID, 'Kind'),
-				options: [
-					['info', t(APP_ID, 'Information')],
-					['warning', t(APP_ID, 'Warning')],
-					['error', t(APP_ID, 'Outage')],
-				],
-			},
-			{ key: 'title', label: t(APP_ID, 'Title'), i18n: true },
-			{ key: 'text', label: t(APP_ID, 'Text'), i18n: true, multiline: true },
-			{ key: 'from', label: t(APP_ID, 'Shown from'), input: 'date' },
-			{ key: 'until', label: t(APP_ID, 'Shown until'), input: 'date' },
-		],
-		'login-links': [
-			{ key: 'title', label: t(APP_ID, 'Title'), i18n: true },
-			{
-				key: 'links',
-				label: t(APP_ID, 'Links'),
-				list: [
-					{ key: 'label', label: t(APP_ID, 'Label'), i18n: true },
-					{ key: 'url', label: t(APP_ID, 'Web address') },
-				],
-			},
-		],
-		'login-image': [
-			{ key: 'src', label: t(APP_ID, 'Image address') },
-			{ key: 'alt', label: t(APP_ID, 'Alternative text'), i18n: true },
-			{ key: 'link', label: t(APP_ID, 'Link address') },
-		],
-		'login-contact': [
-			{ key: 'title', label: t(APP_ID, 'Title'), i18n: true },
-			{
-				key: 'hours',
-				label: t(APP_ID, 'Opening hours'),
-				list: [
-					{ key: 'days', label: t(APP_ID, 'Days'), i18n: true },
-					{ key: 'time', label: t(APP_ID, 'Hours') },
-				],
-			},
-			{ key: 'phone', label: t(APP_ID, 'Phone') },
-			{ key: 'email', label: t(APP_ID, 'Email') },
-			{ key: 'address', label: t(APP_ID, 'Address'), i18n: true },
-		],
-		'login-figures': [
-			{
-				key: 'figures',
-				label: t(APP_ID, 'Figures'),
-				list: [
-					{ key: 'label', label: t(APP_ID, 'Label'), i18n: true },
-					{ key: 'value', label: t(APP_ID, 'Figure'), i18n: true },
-					{ key: 'caption', label: t(APP_ID, 'Caption'), i18n: true },
-				],
-			},
-		],
-		'login-feature': [
-			{ key: 'eyebrow', label: t(APP_ID, 'Eyebrow'), i18n: true },
-			{ key: 'title', label: t(APP_ID, 'Title'), i18n: true },
-			{ key: 'text', label: t(APP_ID, 'Text'), i18n: true, multiline: true },
-		],
+		'login-text': textFields(),
+		'login-notice': noticeFields(),
+		'login-links': linksFields(),
+		'login-image': imageFields(),
+		'login-contact': contactFields(),
+		'login-figures': figuresFields(),
+		'login-feature': featureFields(),
 	}
+}
+
+function textFields() {
+	return [
+		{ key: 'title', label: t(APP_ID, 'Title'), i18n: true },
+		{
+			key: 'markdown',
+			label: t(APP_ID, 'Text (markdown)'),
+			i18n: true,
+			multiline: true,
+		},
+		{ key: 'expires', label: t(APP_ID, 'Shown until'), input: 'date' },
+	]
+}
+
+function noticeFields() {
+	return [
+		{
+			key: 'level',
+			label: t(APP_ID, 'Kind'),
+			options: [
+				['info', t(APP_ID, 'Information')],
+				['warning', t(APP_ID, 'Warning')],
+				['error', t(APP_ID, 'Outage')],
+			],
+		},
+		{ key: 'title', label: t(APP_ID, 'Title'), i18n: true },
+		{ key: 'text', label: t(APP_ID, 'Text'), i18n: true, multiline: true },
+		{ key: 'from', label: t(APP_ID, 'Shown from'), input: 'date' },
+		{ key: 'until', label: t(APP_ID, 'Shown until'), input: 'date' },
+	]
+}
+
+function linksFields() {
+	return [
+		{ key: 'title', label: t(APP_ID, 'Title'), i18n: true },
+		{
+			key: 'links',
+			label: t(APP_ID, 'Links'),
+			list: [
+				{ key: 'label', label: t(APP_ID, 'Label'), i18n: true },
+				{ key: 'url', label: t(APP_ID, 'Web address') },
+			],
+		},
+	]
+}
+
+function imageFields() {
+	return [
+		{ key: 'src', label: t(APP_ID, 'Image address') },
+		{ key: 'alt', label: t(APP_ID, 'Alternative text'), i18n: true },
+		{ key: 'link', label: t(APP_ID, 'Link address') },
+	]
+}
+
+function contactFields() {
+	return [
+		{ key: 'title', label: t(APP_ID, 'Title'), i18n: true },
+		{
+			key: 'hours',
+			label: t(APP_ID, 'Opening hours'),
+			list: [
+				{ key: 'days', label: t(APP_ID, 'Days'), i18n: true },
+				{ key: 'time', label: t(APP_ID, 'Hours') },
+			],
+		},
+		{ key: 'phone', label: t(APP_ID, 'Phone') },
+		{ key: 'email', label: t(APP_ID, 'Email') },
+		{ key: 'address', label: t(APP_ID, 'Address'), i18n: true },
+	]
+}
+
+function figuresFields() {
+	return [
+		{
+			key: 'figures',
+			label: t(APP_ID, 'Figures'),
+			list: [
+				{ key: 'label', label: t(APP_ID, 'Label'), i18n: true },
+				{ key: 'value', label: t(APP_ID, 'Figure'), i18n: true },
+				{ key: 'caption', label: t(APP_ID, 'Caption'), i18n: true },
+			],
+		},
+	]
+}
+
+function featureFields() {
+	return [
+		{ key: 'eyebrow', label: t(APP_ID, 'Eyebrow'), i18n: true },
+		{ key: 'title', label: t(APP_ID, 'Title'), i18n: true },
+		{ key: 'text', label: t(APP_ID, 'Text'), i18n: true, multiline: true },
+	]
 }
 
 /**
