@@ -179,6 +179,17 @@ describe('Tables sheet', () => {
 		)
 	})
 
+	it('lines the row editor select and date field up with the text fields (3px top, no wrapper inset)', () => {
+		expect(
+			ending('.slot :is(.v-select, .native-datetime-picker)')['margin-top'],
+		).toBe('3px')
+		expect(
+			ending(
+				'.slot :is(.vs__search, .native-datetime-picker) .input-field__main-wrapper',
+			).padding,
+		).toBe('0')
+	})
+
 	it('uses no colour literal outside the local names', () => {
 		const literal = /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i
 		const strays = []

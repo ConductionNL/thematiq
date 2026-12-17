@@ -650,6 +650,15 @@
 	min-height: 40px;
 }
 
+/* The select and the date field line up with the text fields: no NcSelect margin, no wrapper inset. */
+.modal-mask[data-cy='editRowModal'] .slot :is(.v-select, .native-datetime-picker) {
+	margin-top: 3px;
+}
+
+.modal-mask[data-cy='editRowModal'] .slot :is(.vs__search, .native-datetime-picker) .input-field__main-wrapper {
+	padding: 0;
+}
+
 /* The column's own title names the date field; the caption NcInputField floats above a filled
    native picker is hidden from the eye and stays for screen readers. */
 .modal-mask[data-cy='editRowModal'] .native-datetime-picker .input-field__label {
