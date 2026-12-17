@@ -698,7 +698,15 @@
 	position: relative;
 }
 
-/* Corner and shadow are tokens (tokens/conduction-new.css). */
+/* Corner and shadow are the shared dialog tokens (css/systems/nldesign/
+   theme.css); the board conduction/Dialog draws 10px and no shadow. Set
+   here, not in tokens/conduction-new.css, so the generated dark file is not
+   regenerated. */
+:root {
+	--nldesign-component-dialog-border-radius: 10px;
+	--nldesign-component-dialog-box-shadow: none;
+}
+
 :root :is(.modal-container, .dialog) {
 	border: 1px solid var(--color-border);
 }

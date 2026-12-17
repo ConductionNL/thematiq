@@ -899,9 +899,4 @@
 	--nldesign-website-attention-color: var(--c-cobalt-900);
 	--nldesign-website-placeholder-background-color: var(--c-cobalt-100);
 	--nldesign-website-button-font-weight: 500;
-
-	/* Dialog: the board conduction/Dialog draws a 10px corner and no shadow
-	   (the 1px border lifts it). */
-	--nldesign-component-dialog-border-radius: 10px;
-	--nldesign-component-dialog-box-shadow: none;
 }
