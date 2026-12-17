@@ -741,6 +741,19 @@ body:not(#body-login)
 	font-weight: 700;
 }
 
+/* The person's own picture fills the avatar's shape (a set's hexagon too);
+ * only a generated avatar shows the initials (thematiq#3545). */
+#header .thematiq-user-chip__avatar--photo {
+	overflow: hidden;
+}
+
+#header .thematiq-user-chip__photo {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
 /* 150px of words at most (board zuidwaard/Header), so a long role never
  * folds a pin; the button's title carries the full text. */
 #header .thematiq-user-chip__text {

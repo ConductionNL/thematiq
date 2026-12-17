@@ -11,6 +11,10 @@
  * the real menu. The label is `aria-hidden`: the button keeps its own name,
  * and the menu it opens already names the person.
  *
+ * When the person uploaded a picture, the state also carries its URL
+ * (`avatar`) and the label's avatar shows that picture; a generated avatar
+ * gives no URL and the label keeps the initials.
+ *
  * Without a name, or without the account menu, it does nothing and the bar
  * keeps Nextcloud's avatar. When the account menu re-renders and drops the
  * label, the label is put back.
@@ -247,9 +251,55 @@
 	}
 
 	/**
-	 * Build the label: the initials avatar, the name and the role, a chevron.
+	 * The picture's URL with Nextcloud's avatar version, so a new upload is
+	 * fetched instead of the browser's cached copy.
 	 *
-	 * @param {{name: string, role: string}} person The person.
+	 * @param {string} url The avatar route.
+	 * @return {string} The URL to load.
+	 * @spec openspec/specs/workplace-layout/spec.md
+	 */
+	function versioned(url) {
+		var version = null
+		try {
+			version = window.oc_userconfig.avatar.version
+		} catch (e) {
+			version = null
+		}
+		if (version === null || version === undefined || version === '') {
+			return url
+		}
+		return url + (url.indexOf('?') === -1 ? '?' : '&') + 'v=' + encodeURIComponent(String(version))
+	}
+
+	/**
+	 * Put the person's picture in the avatar; when it does not load, the
+	 * initials come back.
+	 *
+	 * @param {HTMLElement} avatar The label's avatar.
+	 * @param {string} url The picture's URL.
+	 * @param {string} initials The initials to fall back to.
+	 * @return {void}
+	 * @spec openspec/specs/workplace-layout/spec.md
+	 */
+	function showPicture(avatar, url, initials) {
+		var img = document.createElement('img')
+		img.className = CHIP_CLASS + '__photo'
+		img.setAttribute('alt', '')
+		img.setAttribute('src', versioned(url))
+		img.addEventListener('error', function () {
+			avatar.classList.remove(CHIP_CLASS + '__avatar--photo')
+			avatar.textContent = initials
+		})
+		avatar.textContent = ''
+		avatar.classList.add(CHIP_CLASS + '__avatar--photo')
+		avatar.appendChild(img)
+	}
+
+	/**
+	 * Build the label: the avatar (the picture, or the initials), the name
+	 * and the role, a chevron.
+	 *
+	 * @param {{name: string, role: string, avatar: string}} person The person.
 	 * @return {HTMLElement} The label.
 	 * @spec openspec/specs/workplace-layout/spec.md
 	 */
@@ -260,7 +310,11 @@
 
 		var avatar = document.createElement('span')
 		avatar.className = CHIP_CLASS + '__avatar'
-		avatar.textContent = initialsOf(person.name)
+		if (person.avatar) {
+			showPicture(avatar, person.avatar, initialsOf(person.name))
+		} else {
+			avatar.textContent = initialsOf(person.name)
+		}
 		chip.appendChild(avatar)
 
 		var text = document.createElement('span')
@@ -323,6 +377,7 @@
 		person = {
 			name: person.name.trim(),
 			role: typeof person.role === 'string' ? person.role.trim() : '',
+			avatar: typeof person.avatar === 'string' ? person.avatar.trim() : '',
 		}
 
 		var header = document.getElementById('header')
