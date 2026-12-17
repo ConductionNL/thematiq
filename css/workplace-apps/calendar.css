@@ -275,8 +275,12 @@
 	content: none;
 }
 
-/* The navigation's rows, captions and their buttons are the shared ones
- * (css/workplace-layout.css); Calendar sets no caption box of its own. */
+/* Closed: move the 264px navigation 264px (not 300), toggle on screen. */
+.app-calendar .app-navigation.app-navigation--closed {
+	margin-inline-start: -264px !important;
+}
+
+/* The navigation rows are the shared ones (css/workplace-layout.css). */
 :is(#content, #content-vue).app-calendar
 	#app-navigation-vue
 	.new-event-today-view-section
@@ -338,10 +342,8 @@
 	font-size: 14px;
 }
 
-/* The month: a timed entry is a chip as in ClMonth: its calendar's tint, a
-   3px edge, the time in 10px muted text and the title in 11px. Calendar
-   gives a month entry its colour only on the dot, so the dot becomes the
-   edge, and its ::after takes the dot's colour as the 14% tint. */
+/* A month entry (ClMonth chip): Calendar colours only the dot, so the dot
+   is the edge and its ::after the 14% tint. */
 :is(#content, #content-vue).app-calendar
 	.fc
 	.fc-dayGridMonth-view
