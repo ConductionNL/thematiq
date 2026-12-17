@@ -29,7 +29,9 @@ let sheetLoaded = true
 let appLayer = null
 const pageLayer = () => {
 	const content = document.querySelector('#content, #content-vue')
-	const match = content ? /app-(mail|calendar|deck)/.exec(content.className) : null
+	const match = content
+		? /app-(mail|calendar|deck|files)/.exec(content.className)
+		: null
 	return match ? match[1] : ''
 }
 const realComputedStyle = window.getComputedStyle.bind(window)
@@ -588,6 +590,8 @@ describe('every rule of the app sheets starts at an allowed root', () => {
 		'body:not(#body-login) #header',
 		'#openregister-mail-sidebar',
 		'.event-popover',
+		// The file picker Files mounts at the end of the body.
+		'.file-picker',
 		// The mask Calendar mounts with the quick popover; calendar.css only clears its dimming
 		// while the root says that popover is open (ClEventPopover).
 		'.modal-mask',
@@ -660,8 +664,10 @@ describe('every rule of the app sheets starts at an allowed root', () => {
 		expect(SHEETS.sort()).toEqual([
 			'calendar.css',
 			'deck.css',
+			'files.css',
 			'mail.css',
 			'notes.css',
+			'spreed.css',
 			'tasks.css',
 		])
 	})
