@@ -1,0 +1,221 @@
+/* SPDX-License-Identifier: EUPL-1.2
+   SPDX-FileCopyrightText: 2026 Conduction B.V.
+
+   Provincie Zeeland overrides: the login page's brand panel, as the zeeland
+   boards draw it (design-system screens-src/zeeland/SignIn.dc.html "Getij",
+   SignInDark.dc.html "Kering", Tide.dc.html and ZeelandSet.buildnote.md).
+
+   1. THE PANEL (light, Getij). The login aside (token-sets.json
+      `login.aside`) sits on zee-grijs #EFF1F4 with a hairline toward the
+      form. The feature block is no coloured slab here: the eyebrow
+      "Luctor et emergo" in zee licht, the headline in zee donker, both on
+      the panel ground and above the two white figure cards. The bottom
+      300px holds the tide: five own wave lines after the province's
+      lijnenspel, each rising and falling 8px in twelve seconds with its own
+      delay, transform and opacity only. Under `prefers-reduced-motion:
+      reduce` the lines stand still at half tide.
+
+   2. THE PANEL (dark, Kering). Zee donker #3D4853, a row of storm-barrier
+      piers in white at 0.18, a 1px horizon at 62% and one light sweep that
+      passes in two seconds and rests eighteen. Reduced motion parks the
+      sweep.
+
+   3. LINKS beside the form are at least 24px tall (WCAG 2.5.8), the board's
+      footer links included.
+
+   This lives outside `css/tokens/` because a shipped token file is one flat
+   `:root { }` block with no at-rule (TokenCssShapeTest). */
+
+:root {
+	--thematiq-login-aside-ground: #eff1f4;
+	--thematiq-login-aside-accent: #4f5f7a;
+	--thematiq-login-aside-radius: 4px;
+	--zeeland-tide-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 260' preserveAspectRatio='none'%3E%3Cstyle%3Epath{fill:none;stroke:%234f5f7a;stroke-width:2;stroke-linecap:round;opacity:.75;animation:t 12s ease-in-out infinite both;}path:nth-child(1){animation-delay:0s}path:nth-child(2){animation-delay:-2.4s}path:nth-child(3){animation-delay:-4.8s}path:nth-child(4){animation-delay:-7.2s}path:nth-child(5){animation-delay:-9.6s}%40keyframes t{0%25,100%25{transform:translateY(4px);opacity:.75}50%25{transform:translateY(-4px);opacity:.9}}%40media (prefers-reduced-motion:reduce){path{animation:none;transform:none}}%3C/style%3E%3Cg%3E%3Cpath d='M-0 128 C75 110 175 146 250 128 C325 110 425 146 500 128 C575 110 675 146 750 128 C825 110 925 146 1000 128 C1075 110 1175 146 1250 128 C1325 110 1425 146 1500 128'/%3E%3Cpath d='M-45 156 C30 140.2 130 171.8 205 156 C280 140.2 380 171.8 455 156 C530 140.2 630 171.8 705 156 C780 140.2 880 171.8 955 156 C1030 140.2 1130 171.8 1205 156 C1280 140.2 1380 171.8 1455 156'/%3E%3Cpath d='M-90 184 C-15 170.4 85 197.6 160 184 C235 170.4 335 197.6 410 184 C485 170.4 585 197.6 660 184 C735 170.4 835 197.6 910 184 C985 170.4 1085 197.6 1160 184 C1235 170.4 1335 197.6 1410 184'/%3E%3Cpath d='M-135 212 C-60 200.6 40 223.4 115 212 C190 200.6 290 223.4 365 212 C440 200.6 540 223.4 615 212 C690 200.6 790 223.4 865 212 C940 200.6 1040 223.4 1115 212 C1190 200.6 1290 223.4 1365 212'/%3E%3Cpath d='M-180 240 C-105 230.8 -5 249.2 70 240 C145 230.8 245 249.2 320 240 C395 230.8 495 249.2 570 240 C645 230.8 745 249.2 820 240 C895 230.8 995 249.2 1070 240 C1145 230.8 1245 249.2 1320 240'/%3E%3C/g%3E%3C/svg%3E");
+	--zeeland-tide-height: 300px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:root {
+		--zeeland-tide-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 260' preserveAspectRatio='none'%3E%3Cstyle%3Epath{fill:none;stroke:%234f5f7a;stroke-width:2;stroke-linecap:round;opacity:.75;}%3C/style%3E%3Cg%3E%3Cpath d='M-0 128 C75 110 175 146 250 128 C325 110 425 146 500 128 C575 110 675 146 750 128 C825 110 925 146 1000 128 C1075 110 1175 146 1250 128 C1325 110 1425 146 1500 128'/%3E%3Cpath d='M-45 156 C30 140.2 130 171.8 205 156 C280 140.2 380 171.8 455 156 C530 140.2 630 171.8 705 156 C780 140.2 880 171.8 955 156 C1030 140.2 1130 171.8 1205 156 C1280 140.2 1380 171.8 1455 156'/%3E%3Cpath d='M-90 184 C-15 170.4 85 197.6 160 184 C235 170.4 335 197.6 410 184 C485 170.4 585 197.6 660 184 C735 170.4 835 197.6 910 184 C985 170.4 1085 197.6 1160 184 C1235 170.4 1335 197.6 1410 184'/%3E%3Cpath d='M-135 212 C-60 200.6 40 223.4 115 212 C190 200.6 290 223.4 365 212 C440 200.6 540 223.4 615 212 C690 200.6 790 223.4 865 212 C940 200.6 1040 223.4 1115 212 C1190 200.6 1290 223.4 1365 212'/%3E%3Cpath d='M-180 240 C-105 230.8 -5 249.2 70 240 C145 230.8 245 249.2 320 240 C395 230.8 495 249.2 570 240 C645 230.8 745 249.2 820 240 C895 230.8 995 249.2 1070 240 C1145 230.8 1245 249.2 1320 240'/%3E%3C/g%3E%3C/svg%3E");
+	}
+}
+
+@media (min-width: 1024px) {
+	body#body-login .thematiq-login-aside {
+		border-inline-start: 1px solid #ced5dd;
+		background: var(--thematiq-login-aside-ground);
+	}
+
+	/* The tide replaces the watermark in the panel's bottom 300px. */
+	body#body-login .thematiq-login-aside::after {
+		inset-inline: 0;
+		bottom: 0;
+		width: auto;
+		height: var(--zeeland-tide-height);
+		background-image: var(--zeeland-tide-image);
+		background-size: 100% 100%;
+		opacity: 1;
+	}
+
+	body#body-login .thematiq-login-aside__inner {
+		inset-inline: 64px;
+		top: 56px;
+	}
+
+	body#body-login .thematiq-login-aside__feature {
+		order: -1;
+		padding: 0 0 8px;
+		border-radius: 0;
+		background: transparent;
+		color: #3d4853;
+	}
+
+	body#body-login .thematiq-login-aside__eyebrow {
+		font-size: 13px;
+		font-weight: 600;
+		letter-spacing: 0.14em;
+		color: #4f5f7a;
+		opacity: 1;
+	}
+
+	body#body-login .thematiq-login-aside__title {
+		font-size: 40px;
+		line-height: 1.15;
+		letter-spacing: -0.01em;
+	}
+
+	body#body-login .thematiq-login-aside__text {
+		font-size: 17px;
+		font-weight: 400;
+		color: #53606e;
+		opacity: 1;
+	}
+
+	body#body-login .thematiq-login-aside__figure {
+		border-color: #ced5dd;
+		background: #ffffff;
+		color: #3d4853;
+	}
+
+	body#body-login .thematiq-login-aside__label,
+	body#body-login .thematiq-login-aside__caption {
+		color: #53606e;
+	}
+
+	body#body-login .thematiq-login-aside__value {
+		color: #3d4853;
+	}
+}
+
+/* The links beside the form and in the footer: a 24px line box. */
+body#body-login footer a,
+body#body-login .guest-box .login-box__wrapper > a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 24px;
+}
+
+/* 2. KERING, the dark scheme. */
+@keyframes zeeland-sweep {
+	0% {
+		transform: translateX(-100%);
+	}
+
+	10%,
+	100% {
+		transform: translateX(250%);
+	}
+}
+
+@media (min-width: 1024px) {
+	:root:is(:has(> body[data-theme-dark]), :has(> body[data-themes*='dark'])) body#body-login .thematiq-login-aside {
+		border-inline-start-color: #4b5663;
+		background:
+			linear-gradient(rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.35)) 0 62% / 100% 1px no-repeat,
+			repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.18) 0 6px, transparent 6px 16px) 0 100% / 100% 38% no-repeat,
+			#3d4853;
+	}
+
+	:root:is(:has(> body[data-theme-dark]), :has(> body[data-themes*='dark'])) body#body-login .thematiq-login-aside::after {
+		height: 100%;
+		width: 40%;
+		inset-inline: 0 auto;
+		background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+		animation: zeeland-sweep 20s linear infinite;
+	}
+
+	:root:is(:has(> body[data-theme-dark]), :has(> body[data-themes*='dark'])) body#body-login .thematiq-login-aside__feature,
+	:root:is(:has(> body[data-theme-dark]), :has(> body[data-themes*='dark'])) body#body-login .thematiq-login-aside__value {
+		color: #ffffff;
+	}
+
+	:root:is(:has(> body[data-theme-dark]), :has(> body[data-themes*='dark'])) body#body-login .thematiq-login-aside__eyebrow,
+	:root:is(:has(> body[data-theme-dark]), :has(> body[data-themes*='dark'])) body#body-login .thematiq-login-aside__text {
+		color: #e6eaee;
+	}
+
+	:root:is(:has(> body[data-theme-dark]), :has(> body[data-themes*='dark'])) body#body-login .thematiq-login-aside__figure {
+		border-color: #4b5663;
+		background: #2b333c;
+		color: #e6eaee;
+	}
+
+	:root:is(:has(> body[data-theme-dark]), :has(> body[data-themes*='dark'])) body#body-login .thematiq-login-aside__label,
+	:root:is(:has(> body[data-theme-dark]), :has(> body[data-themes*='dark'])) body#body-login .thematiq-login-aside__caption {
+		color: #b8c2cc;
+	}
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+	:root:is(:has(> body[data-theme-dark]), :has(> body[data-themes*='dark'])) body#body-login .thematiq-login-aside::after {
+		animation: none;
+		transform: translateX(100%);
+	}
+}
+
+/* The same, when the reader's system asks for dark and no theme is chosen. */
+@media (min-width: 1024px) and (prefers-color-scheme: dark) {
+	:root:not(:has(> body:is([data-theme-light], [data-theme-dark], [data-theme-light-highcontrast], [data-theme-dark-highcontrast]))) body#body-login .thematiq-login-aside {
+		border-inline-start-color: #4b5663;
+		background:
+			linear-gradient(rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.35)) 0 62% / 100% 1px no-repeat,
+			repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.18) 0 6px, transparent 6px 16px) 0 100% / 100% 38% no-repeat,
+			#3d4853;
+	}
+
+	:root:not(:has(> body:is([data-theme-light], [data-theme-dark], [data-theme-light-highcontrast], [data-theme-dark-highcontrast]))) body#body-login .thematiq-login-aside::after {
+		height: 100%;
+		width: 40%;
+		inset-inline: 0 auto;
+		background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+		animation: zeeland-sweep 20s linear infinite;
+	}
+
+	:root:not(:has(> body:is([data-theme-light], [data-theme-dark], [data-theme-light-highcontrast], [data-theme-dark-highcontrast]))) body#body-login .thematiq-login-aside__feature,
+	:root:not(:has(> body:is([data-theme-light], [data-theme-dark], [data-theme-light-highcontrast], [data-theme-dark-highcontrast]))) body#body-login .thematiq-login-aside__value {
+		color: #ffffff;
+	}
+
+	:root:not(:has(> body:is([data-theme-light], [data-theme-dark], [data-theme-light-highcontrast], [data-theme-dark-highcontrast]))) body#body-login .thematiq-login-aside__eyebrow,
+	:root:not(:has(> body:is([data-theme-light], [data-theme-dark], [data-theme-light-highcontrast], [data-theme-dark-highcontrast]))) body#body-login .thematiq-login-aside__text {
+		color: #e6eaee;
+	}
+
+	:root:not(:has(> body:is([data-theme-light], [data-theme-dark], [data-theme-light-highcontrast], [data-theme-dark-highcontrast]))) body#body-login .thematiq-login-aside__figure {
+		border-color: #4b5663;
+		background: #2b333c;
+		color: #e6eaee;
+	}
+
+	:root:not(:has(> body:is([data-theme-light], [data-theme-dark], [data-theme-light-highcontrast], [data-theme-dark-highcontrast]))) body#body-login .thematiq-login-aside__label,
+	:root:not(:has(> body:is([data-theme-light], [data-theme-dark], [data-theme-light-highcontrast], [data-theme-dark-highcontrast]))) body#body-login .thematiq-login-aside__caption {
+		color: #b8c2cc;
+	}
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: reduce) and (prefers-color-scheme: dark) {
+	:root:not(:has(> body:is([data-theme-light], [data-theme-dark], [data-theme-light-highcontrast], [data-theme-dark-highcontrast]))) body#body-login .thematiq-login-aside::after {
+		animation: none;
+		transform: translateX(100%);
+	}
+}

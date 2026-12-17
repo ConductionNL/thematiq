@@ -2740,6 +2740,46 @@
 			"sso_hint": {
 				"nl": "Eenmalig inloggen via het inlogsysteem van de provincie, met je pas of je telefoon.",
 				"en": "Single sign-on through the province's sign-in system, with your card or your phone."
+			},
+			"aside": {
+				"figures": [
+					{
+						"label": {
+							"nl": "Statenstukken deze week",
+							"en": "States documents this week"
+						},
+						"value": "18",
+						"caption": {
+							"nl": "waarvan 3 voor de commissie Ruimte",
+							"en": "3 of them for the Spatial committee"
+						}
+					},
+					{
+						"label": {
+							"nl": "Subsidieaanvragen open",
+							"en": "Open grant applications"
+						},
+						"value": "42",
+						"caption": {
+							"nl": "gemiddeld 11 dagen tot besluit",
+							"en": "11 days to a decision on average"
+						}
+					}
+				],
+				"feature": {
+					"eyebrow": {
+						"nl": "Luctor et emergo",
+						"en": "Luctor et emergo"
+					},
+					"title": {
+						"nl": "Eén werkplek voor land en water.",
+						"en": "One workplace for land and water."
+					},
+					"text": {
+						"nl": "Dossiers, Statenstukken, subsidies en de agenda van de provincie op één plek. Gebouwd op Nextcloud, in de huisstijl van Zeeland.",
+						"en": "Files, States documents, grants and the province's agenda in one place. Built on Nextcloud, in the house style of Zeeland."
+					}
+				}
 			}
 		},
 		"app_menu": {
