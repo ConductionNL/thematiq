@@ -45,6 +45,8 @@
 	--thematiq-quick-add-labelled: 1;
 	--thematiq-quick-add-generic-label: 1;
 	--thematiq-bell-count: 1;
+	--thematiq-notification-row-hover: var(--c-cobalt-100);
+	--thematiq-notification-text-inset: 48px;
 	--conduction-motion-fast: 160ms;
 	--conduction-motion-enter: 320ms;
 	--conduction-motion-stagger: 50ms;
@@ -1443,12 +1445,13 @@
 		var(--conduction-motion-easing) both;
 }
 
-/* The hex pointer under the bell. */
+/* The hex pointer under the bell: 15px plus half its 14px width is the
+   44px bell's centre. */
 :root body:not(#body-login) #notifications .header-menu__wrapper::before {
 	content: '';
 	position: absolute;
 	inset-block-start: -8px;
-	inset-inline-end: 18px;
+	inset-inline-end: 15px;
 	width: 14px;
 	height: 16px;
 	background-color: var(--c-white);
@@ -1468,63 +1471,16 @@
 	}
 }
 
-/* A row, laid out on the notifications app's own markup (NC 34):
-   li.notification > div.notification-heading (time, dismiss button)
-                   > a|div.notification-subject > span.image > img.notification-icon
-                                                > span.subject
-                   > div.notification-message, div.notification-actions
-   The heading comes FIRST in the markup, so a flex row put the time before
-   the subject and squeezed the subject to about 50px, a few letters per line
-   (render after thematiq#3474/#3475, notifications.png). A two-track grid
-   places it: subject and message fill the first track, time and dismiss sit
-   in the second, at the right. */
+/* The row layout (grid, whole-row link, time and dismiss, empty state) is the
+   shared rules in css/systems/nldesign/element-overrides.css; what stays here is Conduction's
+   brand: the cobalt hex icon, its colours, the 48px text inset. */
 :root body:not(#body-login) #notifications .notification {
-	position: relative;
-	display: grid;
-	grid-template-columns: minmax(0, 1fr) auto;
-	column-gap: 12px;
-	align-items: start;
-	padding: 12px 12px 12px 18px;
-	border-radius: 0;
-	background: transparent;
 	color: var(--conduction-color-text-strong);
 }
 
-:root body:not(#body-login) #notifications .notification:hover,
-:root body:not(#body-login) #notifications .notification:focus-within {
-	background-color: var(--c-cobalt-100);
-}
-
-/* Icon and subject text, side by side, in the first track. */
 :root body:not(#body-login) #notifications .notification-subject {
-	display: flex;
-	grid-column: 1;
-	grid-row: 1;
-	align-items: flex-start;
-	gap: 12px;
-	min-width: 0;
-	margin: 0;
-	padding: 0;
 	color: var(--conduction-color-text-strong);
 	font-weight: 500;
-}
-
-:root body:not(#body-login) #notifications .notification-subject > .subject,
-:root
-	body:not(#body-login)
-	#notifications
-	.notification-subject
-	> .rich-text--wrapper {
-	min-width: 0;
-	padding-inline-start: 0;
-	overflow-wrap: anywhere;
-}
-
-/* The whole row is the link: the subject anchor's ::after covers it. */
-:root body:not(#body-login) #notifications a.notification-subject::after {
-	content: '';
-	position: absolute;
-	inset: 0;
 }
 
 /* The hex app icon: 36 by 41, cobalt, the app's glyph in white. */
@@ -1545,37 +1501,9 @@
 	filter: brightness(0) invert(1);
 }
 
-/* The message, under the subject text, in the first track. */
 :root body:not(#body-login) #notifications .notification-message,
 :root body:not(#body-login) #notifications .notification-full-message {
-	grid-column: 1;
-	margin: 4px 0 0;
-	padding-inline-start: 48px;
-	color: var(--color-text-maxcontrast);
 	font-weight: 400;
-	overflow-wrap: anywhere;
-}
-
-/* Time and dismiss in the second track, in the app's own font; above the
-   row link so the dismiss button stays clickable. */
-:root body:not(#body-login) #notifications .notification-heading {
-	position: relative;
-	z-index: 1;
-	display: flex;
-	grid-column: 2;
-	grid-row: 1;
-	align-items: center;
-	gap: 4px;
-	min-height: 28px;
-	color: var(--color-text-maxcontrast);
-	font-family: inherit;
-	font-size: 12px;
-	white-space: nowrap;
-}
-
-:root body:not(#body-login) #notifications .notification-heading .notification-time {
-	margin: 0;
-	color: inherit;
 }
 
 :root
@@ -1584,34 +1512,6 @@
 	.notification:is(:hover, :focus-within)
 	.notification-heading {
 	color: var(--c-cobalt-700);
-}
-
-/* Dismiss: a 28px cross, shown on hover or focus. */
-:root body:not(#body-login) #notifications .notification-dismiss-button {
-	width: 28px;
-	min-width: 28px;
-	height: 28px;
-	min-height: 28px;
-	margin: 0;
-	border-radius: 6px;
-	opacity: 0;
-}
-
-:root
-	body:not(#body-login)
-	#notifications
-	.notification:is(:hover, :focus-within)
-	.notification-dismiss-button {
-	opacity: 1;
-}
-
-/* An inline action, when the app offers one: the 32px secondary button. */
-:root body:not(#body-login) #notifications .notification-actions {
-	position: relative;
-	z-index: 1;
-	grid-column: 1 / -1;
-	margin: 8px 0 0;
-	padding-inline-start: 48px;
 }
 
 :root body:not(#body-login) #notifications .notification-actions .button-vue {
@@ -1632,15 +1532,13 @@
 	box-shadow: inset 0 0 0 4px var(--conduction-color-text-strong);
 }
 
-/* The empty state: a quiet centred message. */
 :root body:not(#body-login) #notifications .empty-content {
-	padding: 40px 24px;
 	color: var(--c-cobalt-700);
-	text-align: center;
 }
 
-/* The empty state's picture: three hexes (cobalt-100, cobalt-300, the orange
-   one) in place of the grey bell, as the board draws them. */
+/* The empty state's picture, as conduction-NotificationsEmpty draws it: two
+   outlined hexes and a cobalt one with a white check, in place of the grey
+   bell. */
 :root body:not(#body-login) #notifications .empty-content .empty-content__icon {
 	display: none;
 }
@@ -1648,10 +1546,10 @@
 :root body:not(#body-login) #notifications .empty-content::before {
 	content: '';
 	display: block;
-	width: 96px;
-	height: 40px;
-	margin: 0 auto 16px;
-	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 40'%3E%3Cpath d='M16 4l12 7v14l-12 7-12-7V11z' fill='%23dfe6f5'/%3E%3Cpath d='M48 4l12 7v14l-12 7-12-7V11z' fill='%23a9b8e0'/%3E%3Cpath d='M80 4l12 7v14l-12 7-12-7V11z' fill='%23f36c21'/%3E%3C/svg%3E")
+	width: 112px;
+	height: 72px;
+	margin: 0 auto 10px;
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 112 72'%3E%3Cpolygon points='30,8 48,18.4 48,39.2 30,49.6 12,39.2 12,18.4' fill='none' stroke='%23b6c2dd' stroke-width='2'/%3E%3Cpolygon points='82,8 100,18.4 100,39.2 82,49.6 64,39.2 64,18.4' fill='none' stroke='%23b6c2dd' stroke-width='2'/%3E%3Cpolygon points='56,22 74,32.4 74,53.2 56,63.6 38,53.2 38,32.4' fill='%2321468b'/%3E%3Cpath d='M50 43.5l4 4 8-8' fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
 		center / contain no-repeat;
 }
 
@@ -1672,9 +1570,5 @@
 
 	:root body:not(#body-login) #notifications .header-menu__wrapper::before {
 		display: none;
-	}
-
-	:root body:not(#body-login) #notifications .notification-dismiss-button {
-		opacity: 1;
 	}
 }
