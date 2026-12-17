@@ -7,6 +7,8 @@
 name: CodeQL
 
 on:
+  # Release path only (ADR-145): no run on pull requests into main or pushes on
+  # main. The weekly schedule and dispatch still scan main.
   push:
     branches: [beta, 'stable*']
   pull_request:
