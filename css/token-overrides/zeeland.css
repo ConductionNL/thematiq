@@ -20,6 +20,14 @@
       passes in two seconds and rests eighteen. Reduced motion parks the
       sweep.
 
+   4. LAUNCHPAD TODAY (boards LpToday / LpTodayDark). The greeting band is
+      white with the tide at half strength in its right 420px (at most 35%
+      of a narrow band, so it never runs under the greeting), the date line
+      muted and the heading 36/700 in zee donker; cards are white with a
+      #CED5DD hairline, an 8px radius and 17px titles. One motion on load:
+      the cards rise 8px into place; nothing loops on a work page, and under
+      reduced motion nothing moves.
+
    3. LINKS beside the form are at least 24px tall (WCAG 2.5.8), the board's
       footer links included.
 
@@ -32,11 +40,18 @@
 	--thematiq-login-aside-radius: 4px;
 	--zeeland-tide-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 260' preserveAspectRatio='none'%3E%3Cstyle%3Epath{fill:none;stroke:%234f5f7a;stroke-width:2;stroke-linecap:round;opacity:.75;animation:t 12s ease-in-out infinite both;}path:nth-child(1){animation-delay:0s}path:nth-child(2){animation-delay:-2.4s}path:nth-child(3){animation-delay:-4.8s}path:nth-child(4){animation-delay:-7.2s}path:nth-child(5){animation-delay:-9.6s}%40keyframes t{0%25,100%25{transform:translateY(4px);opacity:.75}50%25{transform:translateY(-4px);opacity:.9}}%40media (prefers-reduced-motion:reduce){path{animation:none;transform:none}}%3C/style%3E%3Cg%3E%3Cpath d='M-0 128 C75 110 175 146 250 128 C325 110 425 146 500 128 C575 110 675 146 750 128 C825 110 925 146 1000 128 C1075 110 1175 146 1250 128 C1325 110 1425 146 1500 128'/%3E%3Cpath d='M-45 156 C30 140.2 130 171.8 205 156 C280 140.2 380 171.8 455 156 C530 140.2 630 171.8 705 156 C780 140.2 880 171.8 955 156 C1030 140.2 1130 171.8 1205 156 C1280 140.2 1380 171.8 1455 156'/%3E%3Cpath d='M-90 184 C-15 170.4 85 197.6 160 184 C235 170.4 335 197.6 410 184 C485 170.4 585 197.6 660 184 C735 170.4 835 197.6 910 184 C985 170.4 1085 197.6 1160 184 C1235 170.4 1335 197.6 1410 184'/%3E%3Cpath d='M-135 212 C-60 200.6 40 223.4 115 212 C190 200.6 290 223.4 365 212 C440 200.6 540 223.4 615 212 C690 200.6 790 223.4 865 212 C940 200.6 1040 223.4 1115 212 C1190 200.6 1290 223.4 1365 212'/%3E%3Cpath d='M-180 240 C-105 230.8 -5 249.2 70 240 C145 230.8 245 249.2 320 240 C395 230.8 495 249.2 570 240 C645 230.8 745 249.2 820 240 C895 230.8 995 249.2 1070 240 C1145 230.8 1245 249.2 1320 240'/%3E%3C/g%3E%3C/svg%3E");
 	--zeeland-tide-height: 300px;
+	--zeeland-tide-half-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 260' preserveAspectRatio='none'%3E%3Cstyle%3Epath{fill:none;stroke:%234f5f7a;stroke-width:2;stroke-linecap:round;opacity:.38;animation:t 12s ease-in-out infinite both;}path:nth-child(1){animation-delay:0s}path:nth-child(2){animation-delay:-2.4s}path:nth-child(3){animation-delay:-4.8s}path:nth-child(4){animation-delay:-7.2s}path:nth-child(5){animation-delay:-9.6s}%40keyframes t{0%25,100%25{transform:translateY(4px);opacity:.38}50%25{transform:translateY(-4px);opacity:.45}}%40media (prefers-reduced-motion:reduce){path{animation:none;transform:none}}%3C/style%3E%3Cg%3E%3Cpath d='M-0 128 C75 110 175 146 250 128 C325 110 425 146 500 128 C575 110 675 146 750 128 C825 110 925 146 1000 128 C1075 110 1175 146 1250 128 C1325 110 1425 146 1500 128'/%3E%3Cpath d='M-45 156 C30 140.2 130 171.8 205 156 C280 140.2 380 171.8 455 156 C530 140.2 630 171.8 705 156 C780 140.2 880 171.8 955 156 C1030 140.2 1130 171.8 1205 156 C1280 140.2 1380 171.8 1455 156'/%3E%3Cpath d='M-90 184 C-15 170.4 85 197.6 160 184 C235 170.4 335 197.6 410 184 C485 170.4 585 197.6 660 184 C735 170.4 835 197.6 910 184 C985 170.4 1085 197.6 1160 184 C1235 170.4 1335 197.6 1410 184'/%3E%3Cpath d='M-135 212 C-60 200.6 40 223.4 115 212 C190 200.6 290 223.4 365 212 C440 200.6 540 223.4 615 212 C690 200.6 790 223.4 865 212 C940 200.6 1040 223.4 1115 212 C1190 200.6 1290 223.4 1365 212'/%3E%3Cpath d='M-180 240 C-105 230.8 -5 249.2 70 240 C145 230.8 245 249.2 320 240 C395 230.8 495 249.2 570 240 C645 230.8 745 249.2 820 240 C895 230.8 995 249.2 1070 240 C1145 230.8 1245 249.2 1320 240'/%3E%3C/g%3E%3C/svg%3E");
+	--zeeland-band: #ffffff;
+	--zeeland-card: #ffffff;
+	--zeeland-card-line: #ced5dd;
+	--zeeland-ink: #3d4853;
+	--zeeland-muted: #53606e;
 }
 
 @media (prefers-reduced-motion: reduce) {
 	:root {
 		--zeeland-tide-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 260' preserveAspectRatio='none'%3E%3Cstyle%3Epath{fill:none;stroke:%234f5f7a;stroke-width:2;stroke-linecap:round;opacity:.75;}%3C/style%3E%3Cg%3E%3Cpath d='M-0 128 C75 110 175 146 250 128 C325 110 425 146 500 128 C575 110 675 146 750 128 C825 110 925 146 1000 128 C1075 110 1175 146 1250 128 C1325 110 1425 146 1500 128'/%3E%3Cpath d='M-45 156 C30 140.2 130 171.8 205 156 C280 140.2 380 171.8 455 156 C530 140.2 630 171.8 705 156 C780 140.2 880 171.8 955 156 C1030 140.2 1130 171.8 1205 156 C1280 140.2 1380 171.8 1455 156'/%3E%3Cpath d='M-90 184 C-15 170.4 85 197.6 160 184 C235 170.4 335 197.6 410 184 C485 170.4 585 197.6 660 184 C735 170.4 835 197.6 910 184 C985 170.4 1085 197.6 1160 184 C1235 170.4 1335 197.6 1410 184'/%3E%3Cpath d='M-135 212 C-60 200.6 40 223.4 115 212 C190 200.6 290 223.4 365 212 C440 200.6 540 223.4 615 212 C690 200.6 790 223.4 865 212 C940 200.6 1040 223.4 1115 212 C1190 200.6 1290 223.4 1365 212'/%3E%3Cpath d='M-180 240 C-105 230.8 -5 249.2 70 240 C145 230.8 245 249.2 320 240 C395 230.8 495 249.2 570 240 C645 230.8 745 249.2 820 240 C895 230.8 995 249.2 1070 240 C1145 230.8 1245 249.2 1320 240'/%3E%3C/g%3E%3C/svg%3E");
+		--zeeland-tide-half-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 260' preserveAspectRatio='none'%3E%3Cstyle%3Epath{fill:none;stroke:%234f5f7a;stroke-width:2;stroke-linecap:round;opacity:.38;}%3C/style%3E%3Cg%3E%3Cpath d='M-0 128 C75 110 175 146 250 128 C325 110 425 146 500 128 C575 110 675 146 750 128 C825 110 925 146 1000 128 C1075 110 1175 146 1250 128 C1325 110 1425 146 1500 128'/%3E%3Cpath d='M-45 156 C30 140.2 130 171.8 205 156 C280 140.2 380 171.8 455 156 C530 140.2 630 171.8 705 156 C780 140.2 880 171.8 955 156 C1030 140.2 1130 171.8 1205 156 C1280 140.2 1380 171.8 1455 156'/%3E%3Cpath d='M-90 184 C-15 170.4 85 197.6 160 184 C235 170.4 335 197.6 410 184 C485 170.4 585 197.6 660 184 C735 170.4 835 197.6 910 184 C985 170.4 1085 197.6 1160 184 C1235 170.4 1335 197.6 1410 184'/%3E%3Cpath d='M-135 212 C-60 200.6 40 223.4 115 212 C190 200.6 290 223.4 365 212 C440 200.6 540 223.4 615 212 C690 200.6 790 223.4 865 212 C940 200.6 1040 223.4 1115 212 C1190 200.6 1290 223.4 1365 212'/%3E%3Cpath d='M-180 240 C-105 230.8 -5 249.2 70 240 C145 230.8 245 249.2 320 240 C395 230.8 495 249.2 570 240 C645 230.8 745 249.2 820 240 C895 230.8 995 249.2 1070 240 C1145 230.8 1245 249.2 1320 240'/%3E%3C/g%3E%3C/svg%3E");
 	}
 }
 
@@ -371,5 +386,93 @@ body#body-login .guest-box .login-box__wrapper > a {
 		.thematiq-login-aside::after {
 		animation: none;
 		transform: translateX(100%);
+	}
+}
+
+/* 4. LAUNCHPAD TODAY. */
+:root #launchpad-app .launchpad-widget--banner .cn-header-widget {
+	/* The greeting's lines carry an inline colour from this variable. */
+	--color-primary-element-text: var(--zeeland-ink);
+
+	border: 1px solid var(--zeeland-card-line) !important;
+	border-radius: 8px !important;
+	background-color: var(--zeeland-band) !important;
+	background-image: var(--zeeland-tide-half-image) !important;
+	background-position: right bottom !important;
+	background-size: min(420px, 35%) 70% !important;
+	background-repeat: no-repeat !important;
+}
+
+:root
+	#launchpad-app
+	.launchpad-widget--banner
+	.cn-header-widget
+	.cn-header-widget__title {
+	font-size: 36px !important;
+	line-height: 1.15 !important;
+	letter-spacing: -0.01em;
+	color: var(--zeeland-ink) !important;
+}
+
+:root
+	#launchpad-app
+	.launchpad-widget--banner
+	.cn-header-widget
+	:is(.cn-header-widget__date, .cn-header-widget__subtitle) {
+	color: var(--zeeland-muted) !important;
+}
+
+#launchpad-app .cn-widget-wrapper:not(.cn-widget-wrapper--borderless) {
+	--cn-widget-title-size: 17px;
+
+	border: 1px solid var(--zeeland-card-line);
+	border-radius: 8px;
+	background: var(--zeeland-card);
+	animation: zeeland-in 320ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+#launchpad-app
+	.cn-widget-wrapper:not(.cn-widget-wrapper--borderless)
+	.cn-widget-wrapper__title {
+	font-weight: 700;
+}
+
+@keyframes zeeland-in {
+	from {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	#launchpad-app .cn-widget-wrapper:not(.cn-widget-wrapper--borderless) {
+		animation: none;
+	}
+}
+
+:root:is(:has(> body[data-theme-dark]), :has(> body[data-themes*='dark'])) {
+	--zeeland-band: #2b333c;
+	--zeeland-card: #2b333c;
+	--zeeland-card-line: #4b5663;
+	--zeeland-ink: #e6eaee;
+	--zeeland-muted: #b8c2cc;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not(
+		:has(
+			> body:is(
+					[data-theme-light],
+					[data-theme-dark],
+					[data-theme-light-highcontrast],
+					[data-theme-dark-highcontrast]
+				)
+		)
+	) {
+		--zeeland-band: #2b333c;
+		--zeeland-card: #2b333c;
+		--zeeland-card-line: #4b5663;
+		--zeeland-ink: #e6eaee;
+		--zeeland-muted: #b8c2cc;
 	}
 }
