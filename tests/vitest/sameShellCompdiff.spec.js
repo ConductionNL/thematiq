@@ -42,14 +42,14 @@ function declsOf(sheet, selector) {
 }
 
 describe('same-shell-every-page 6.3: the app pages as the boards draw them', () => {
-	it("Mail's New message is 34px, like the shared new-item button (MlInbox)", () => {
+	it("Mail's New message is the outlined 48px button of the board (MlInbox)", () => {
 		const decls = declsOf(
 			'css/workplace-apps/mail.css',
-			':is(#content, #content-vue).app-mail .mail-navigation__new-message-button .button-vue--vue-secondary',
+			':is(#content, #content-vue).app-mail .mail-navigation__new-message-button .button-vue',
 		)
 		expect(decls).toMatchObject({
-			'min-height': '34px !important',
-			height: '34px !important',
+			'min-height': '48px !important',
+			height: '48px !important',
 		})
 	})
 

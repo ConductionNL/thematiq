@@ -84,6 +84,28 @@
 	--tk-halo: var(--c-white, #fff);
 }
 
+/* The content ground in the dark. The shared layout paints every app's
+ * content panel with !important from `--thematiq-global-color-main-background`
+ * (css/workplace-layout.css), so in the dark Talk's home sat on Nextcloud's
+ * grey while an open conversation's stream sat on cobalt-900
+ * (thematiq#3543). TkConversationDark draws the conversation on cobalt-900,
+ * so the panel takes that ground too, as the Tasks sheet does with its
+ * panel. The light scheme keeps the shared ground. */
+@media (prefers-color-scheme: dark) {
+	:is(#content, #content-vue).app-spreed:not(
+			:is([data-theme-light] *, [data-theme-light-highcontrast] *)
+		) {
+		--thematiq-global-color-main-background: var(--tk-ground);
+	}
+}
+
+:is(#content, #content-vue).app-spreed:is(
+		[data-theme-dark] *,
+		[data-theme-dark-highcontrast] *
+	) {
+	--thematiq-global-color-main-background: var(--tk-ground);
+}
+
 /* Focus: one orange ring with a halo on every interactive element. */
 :is(#content, #content-vue).app-spreed
 	:is(button, a, input, [tabindex]):not(
@@ -178,6 +200,24 @@
 	min-height: 56px;
 	padding: 6px 8px;
 	border-bottom: 1px solid var(--tk-edge);
+}
+
+/* The compact list (App settings > Compact conversations list): one line a
+ * conversation, as Talk draws it: the row as tall as Talk's 24px icon plus
+ * 4px, no block padding, a read conversation's name at weight 400. The
+ * two-line row's 56px minimum above made a compact row two to three lines
+ * tall (thematiq#3542). */
+:is(#content, #content-vue).app-spreed
+	li.conversation.conversation--compact
+	> .list-item {
+	min-height: calc(var(--clickable-area-small, 24px) + 4px);
+	padding-block: 0;
+}
+
+:is(#content, #content-vue).app-spreed
+	li.conversation--compact__read
+	.list-item-content__name {
+	font-weight: 400;
 }
 
 :is(#content, #content-vue).app-spreed .list-item-content__name {

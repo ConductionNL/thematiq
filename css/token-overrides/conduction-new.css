@@ -46,6 +46,7 @@
 	--thematiq-quick-add-generic-label: 1;
 	--thematiq-bell-count: 1;
 	--thematiq-notification-row-hover: var(--c-cobalt-100);
+	--conduction-new-notification-hover-ink: var(--c-cobalt-700);
 	--thematiq-notification-text-inset: 48px;
 	--conduction-motion-fast: 160ms;
 	--conduction-motion-enter: 320ms;
@@ -84,7 +85,10 @@
 
 /* The dark scheme: the dark token file sinks the bar to cobalt-800 over the
    cobalt-900 ground, hovering on cobalt-700; its line follows to cobalt-700.
-   The text and the field stay. */
+   The text and the field stay. A notification row hovers on cobalt-700 too,
+   as everything hovered in the dark does: the light cobalt-100 wash under the
+   dark scheme's white text was unreadable (thematiq#3544), and the time
+   above it turns cobalt-200 instead of cobalt-700. */
 @media (prefers-color-scheme: dark) {
 	:root:is(
 		:not(
@@ -99,11 +103,15 @@
 		)
 	) {
 		--conduction-new-bar-line: var(--c-cobalt-700);
+		--thematiq-notification-row-hover: var(--c-cobalt-700);
+		--conduction-new-notification-hover-ink: var(--c-cobalt-200);
 	}
 }
 
 :root:is(:has(> body[data-theme-dark]), :has(> body[data-themes*='dark'])) {
 	--conduction-new-bar-line: var(--c-cobalt-700);
+	--thematiq-notification-row-hover: var(--c-cobalt-700);
+	--conduction-new-notification-hover-ink: var(--c-cobalt-200);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1521,7 +1529,7 @@
 	#notifications
 	.notification:is(:hover, :focus-within)
 	.notification-heading {
-	color: var(--c-cobalt-700);
+	color: var(--conduction-new-notification-hover-ink);
 }
 
 :root body:not(#body-login) #notifications .notification-actions .button-vue {
