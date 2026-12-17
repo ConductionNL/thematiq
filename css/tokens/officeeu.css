@@ -287,4 +287,19 @@
 	--thematiq-files-head-font: 600 12px var(--font-face);
 	--thematiq-files-head-spacing: 0.04em;
 	--thematiq-files-size-family: var(--font-face);
+	/* The filters as 36px ghost buttons with a 1px grey edge, the active one
+	   on the blue tint; the row actions 40px with 8px corners; the sidebar's
+	   name 30px (Files.buildmap.md). */
+	--thematiq-files-filter-height: 36px;
+	--thematiq-files-filter-radius: 8px;
+	--thematiq-files-filter-edge: #717680;
+	--thematiq-files-filter-weight: 500;
+	--thematiq-files-filter-ink: #2E2E39;
+	--thematiq-files-filter-active-background: #EFF8FF;
+	--thematiq-files-filter-active-edge: #1570EF;
+	--thematiq-files-filter-active-ink: #175CD3;
+	--thematiq-files-action-size: 40px;
+	--thematiq-files-action-radius: 8px;
+	--thematiq-files-action-ink: #535862;
+	--thematiq-files-sidebar-name-size: 30px;
 }

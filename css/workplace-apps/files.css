@@ -203,15 +203,15 @@
 	[class*='_fileListFilters_']
 	button:not(#file-list-filters-menu-trigger) {
 	position: relative !important;
-	height: 32px !important;
-	min-height: 32px !important;
+	height: var(--thematiq-files-filter-height, 32px) !important;
+	min-height: var(--thematiq-files-filter-height, 32px) !important;
 	padding: 0 12px !important;
-	border-radius: 999px !important;
-	border: 1px solid var(--tq-files-edge-strong) !important;
+	border-radius: var(--thematiq-files-filter-radius, 999px) !important;
+	border: 1px solid var(--thematiq-files-filter-edge, var(--tq-files-edge-strong)) !important;
 	background: var(--color-main-background) !important;
 	font-size: 13px !important;
-	font-weight: 600 !important;
-	color: var(--tq-files-ink-soft) !important;
+	font-weight: var(--thematiq-files-filter-weight, 600) !important;
+	color: var(--thematiq-files-filter-ink, var(--tq-files-ink-soft)) !important;
 }
 
 :is(#content, #content-vue).app-files
@@ -225,9 +225,9 @@
 :is(#content, #content-vue).app-files
 	[class*='_fileListFilters_']
 	button:not(#file-list-filters-menu-trigger)[aria-pressed='true'] {
-	background: var(--tq-files-accent) !important;
-	border-color: var(--tq-files-accent) !important;
-	color: var(--tq-files-accent-text) !important;
+	background: var(--thematiq-files-filter-active-background, var(--tq-files-accent)) !important;
+	border-color: var(--thematiq-files-filter-active-edge, var(--tq-files-accent)) !important;
+	color: var(--thematiq-files-filter-active-ink, var(--tq-files-accent-text)) !important;
 }
 
 /* The list card. */
@@ -327,9 +327,11 @@
 	#app-content-vue
 	.files-list__row-actions
 	button {
-	width: 40px !important;
-	height: 40px !important;
-	color: var(--tq-files-ink-soft) !important;
+	width: var(--thematiq-files-action-size, 40px) !important;
+	height: var(--thematiq-files-action-size, 40px) !important;
+	min-height: var(--thematiq-files-action-size, 40px) !important;
+	border-radius: var(--thematiq-files-action-radius, var(--border-radius-element, 8px)) !important;
+	color: var(--thematiq-files-action-ink, var(--tq-files-ink-soft)) !important;
 }
 
 :is(#content, #content-vue).app-files #app-content-vue .files-list__row-size {
@@ -389,7 +391,7 @@
 }
 
 :is(#content, #content-vue).app-files h2.app-sidebar-header__mainname {
-	font-size: 18px !important;
+	font-size: var(--thematiq-files-sidebar-name-size, 18px) !important;
 	font-weight: 700 !important;
 	color: var(--tq-files-ink) !important;
 }

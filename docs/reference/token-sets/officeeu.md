@@ -2,7 +2,7 @@
 
 # Office EU
 
-Token set `officeeu`: 165 declared by this set, 129 from the defaults layer.
+Token set `officeeu`: 177 declared by this set, 129 from the defaults layer.
 
 Contrast: primary text on primary 4.57:1, primary on background 4.34:1 (pass).
 
@@ -372,13 +372,25 @@ Contrast: primary text on primary 4.57:1, primary on background 4.34:1 (pass).
 | `--thematiq-bar-field-radius` | `8px` | | this set | |
 | `--thematiq-bar-muted` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23B8B9CC%22%2F%3E%3C%2Fsvg%3E) `#B8B9CC` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%233d3e52%22%2F%3E%3C%2Fsvg%3E) `#3d3e52` | this set | |
 | `--thematiq-bar-raised` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%231B1D49%22%2F%3E%3C%2Fsvg%3E) `#1B1D49` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23a7a9da%22%2F%3E%3C%2Fsvg%3E) `#a7a9da` | this set | |
+| `--thematiq-files-action-ink` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23535862%22%2F%3E%3C%2Fsvg%3E) `#535862` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23979ca6%22%2F%3E%3C%2Fsvg%3E) `#979ca6` | this set | |
+| `--thematiq-files-action-radius` | `8px` | | this set | |
+| `--thematiq-files-action-size` | `40px` | | this set | |
 | `--thematiq-files-card-radius` | `16px` | | this set | |
+| `--thematiq-files-filter-active-background` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23EFF8FF%22%2F%3E%3C%2Fsvg%3E) `#EFF8FF` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23031e34%22%2F%3E%3C%2Fsvg%3E) `#031e34` | this set | |
+| `--thematiq-files-filter-active-edge` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%231570EF%22%2F%3E%3C%2Fsvg%3E) `#1570EF` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%231b6de0%22%2F%3E%3C%2Fsvg%3E) `#1b6de0` | this set | |
+| `--thematiq-files-filter-active-ink` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23175CD3%22%2F%3E%3C%2Fsvg%3E) `#175CD3` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%233371de%22%2F%3E%3C%2Fsvg%3E) `#3371de` | this set | |
+| `--thematiq-files-filter-edge` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23717680%22%2F%3E%3C%2Fsvg%3E) `#717680` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%237f838c%22%2F%3E%3C%2Fsvg%3E) `#7f838c` | this set | |
+| `--thematiq-files-filter-height` | `36px` | | this set | |
+| `--thematiq-files-filter-ink` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%232E2E39%22%2F%3E%3C%2Fsvg%3E) `#2E2E39` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23b9b9c5%22%2F%3E%3C%2Fsvg%3E) `#b9b9c5` | this set | |
+| `--thematiq-files-filter-radius` | `8px` | | this set | |
+| `--thematiq-files-filter-weight` | `500` | | this set | |
 | `--thematiq-files-head-font` | `600 12px var(--font-face)` | | this set | |
 | `--thematiq-files-head-spacing` | `0.04em` | | this set | |
 | `--thematiq-files-meta-size` | `13px` | | this set | |
 | `--thematiq-files-name-size` | `14px` | | this set | |
 | `--thematiq-files-new-height` | `40px` | | this set | |
 | `--thematiq-files-row-height` | `54px` | | this set | |
+| `--thematiq-files-sidebar-name-size` | `30px` | | this set | |
 | `--thematiq-files-size-family` | `var(--font-face)` | | this set | |
 | `--thematiq-login-button-height` | `48px` | | this set | |
 | `--thematiq-login-eye-size` | `40px` | | this set | |
