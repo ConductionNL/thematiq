@@ -1221,6 +1221,35 @@ export const SetupWizard = {
 		},
 
 		loginPage() {
+			return h('div', { class: 'tq-setup__step' }, [
+				h(
+					'p',
+					t(
+						APP_ID,
+						'The login page is the first thing everyone sees. Choose whether it follows the house style or stays as Nextcloud draws it.',
+					),
+				),
+				h('div', { class: 'tq-setup__login' }, [
+					h('div', { class: 'tq-setup__login-choices' }, [
+						h(
+							'strong',
+							{ id: 'tq-setup-login-label', class: 'tq-setup__label' },
+							t(APP_ID, 'Login page style'),
+						),
+						this.loginStyleCards(),
+						this.sloganCheck(),
+					]),
+					this.loginPreview(),
+				]),
+			])
+		},
+
+		/**
+		 * The two radio cards that pick the login page style.
+		 *
+		 * @return {object} The radio group node.
+		 */
+		loginStyleCards() {
 			const choices = this.state.choices
 			const styles = [
 				[
@@ -1240,75 +1269,61 @@ export const SetupWizard = {
 					),
 				],
 			]
-			return h('div', { class: 'tq-setup__step' }, [
+			return h(
+				'div',
+				{
+					class: 'tq-setup__cards tq-setup__cards--stack',
+					role: 'radiogroup',
+					'aria-labelledby': 'tq-setup-login-label',
+				},
+				styles.map(([value, label, text]) =>
+					radioCard({
+						name: 'tq-setup-login',
+						value,
+						checked: choices.loginStyle === value,
+						onPick: (picked) => {
+							choices.loginStyle = picked
+						},
+						children: [
+							h('strong', label),
+							h('span', { class: 'tq-setup__hint' }, text),
+						],
+					}),
+				),
+			)
+		},
+
+		/**
+		 * The checkbox that hides the Nextcloud slogan on the login page.
+		 *
+		 * @return {object} The checkbox node.
+		 */
+		sloganCheck() {
+			const choices = this.state.choices
+			return h('div', { class: 'tq-setup__check' }, [
+				h('input', {
+					id: 'tq-setup-slogan',
+					type: 'checkbox',
+					class: 'checkbox',
+					checked: choices.hideSlogan,
+					'aria-describedby': 'tq-setup-slogan-hint',
+					onChange: (event) => {
+						choices.hideSlogan = event.target.checked === true
+					},
+				}),
+				h(
+					'label',
+					{ for: 'tq-setup-slogan' },
+					t(APP_ID, 'Hide the Nextcloud slogan'),
+				),
 				h(
 					'p',
+					{ id: 'tq-setup-slogan-hint', class: 'tq-setup__hint' },
 					t(
 						APP_ID,
-						'The login page is the first thing everyone sees. Choose whether it follows the house style or stays as Nextcloud draws it.',
+						'The slogan stays in the theme, but not under the logo.',
 					),
 				),
-				h('div', { class: 'tq-setup__login' }, [
-					h('div', { class: 'tq-setup__login-choices' }, [
-						h(
-							'strong',
-							{ id: 'tq-setup-login-label', class: 'tq-setup__label' },
-							t(APP_ID, 'Login page style'),
-						),
-						h(
-							'div',
-							{
-								class: 'tq-setup__cards tq-setup__cards--stack',
-								role: 'radiogroup',
-								'aria-labelledby': 'tq-setup-login-label',
-							},
-							styles.map(([value, label, text]) =>
-								radioCard({
-									name: 'tq-setup-login',
-									value,
-									checked: choices.loginStyle === value,
-									onPick: (picked) => {
-										choices.loginStyle = picked
-									},
-									children: [
-										h('strong', label),
-										h('span', { class: 'tq-setup__hint' }, text),
-									],
-								}),
-							),
-						),
-						h('div', { class: 'tq-setup__check' }, [
-							h('input', {
-								id: 'tq-setup-slogan',
-								type: 'checkbox',
-								class: 'checkbox',
-								checked: choices.hideSlogan,
-								'aria-describedby': 'tq-setup-slogan-hint',
-								onChange: (event) => {
-									choices.hideSlogan =
-										event.target.checked === true
-								},
-							}),
-							h(
-								'label',
-								{ for: 'tq-setup-slogan' },
-								t(APP_ID, 'Hide the Nextcloud slogan'),
-							),
-							h(
-								'p',
-								{
-									id: 'tq-setup-slogan-hint',
-									class: 'tq-setup__hint',
-								},
-								t(
-									APP_ID,
-									'The slogan stays in the theme, but not under the logo.',
-								),
-							),
-						]),
-					]),
-					this.loginPreview(),
-				]),
 			])
 		},
 
