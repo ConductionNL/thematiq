@@ -1179,3 +1179,21 @@ a:not(:where(.button-vue, .button, [role='button'], .cn-banner-widget__action, .
 		display: none;
 	}
 }
+
+/* On a phone both header popovers sit inside the viewport (measured on NC 35
+ * at 390px: the create menu started 7px and the bell panel 8px off screen). */
+@media (max-width: 719px) {
+	body:not(#body-login) #header .thematiq-quick-add__menu,
+	body:not(#body-login) #header #notifications .header-menu__wrapper {
+		position: fixed;
+		inset-inline: 8px;
+		inset-block-start: calc(var(--header-height, 50px) + 4px);
+		width: auto;
+		min-width: 0;
+		max-width: calc(100vw - 16px);
+	}
+
+	body:not(#body-login) #header .thematiq-quick-add__menu[hidden] {
+		display: none;
+	}
+}
