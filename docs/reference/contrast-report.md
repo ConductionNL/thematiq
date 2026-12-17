@@ -87,6 +87,7 @@ system reads `--nldesign-*` tokens, computed by `ContrastService` over
 | wilgenboom | 6.32:1 | 4.5:1 | 5.84:1 | 3.0:1 | pass |
 | xxllnc | 11.24:1 | 4.5:1 | 14.16:1 | 3.0:1 | pass |
 | zaanstad | 7.90:1 | 4.5:1 | 7.90:1 | 3.0:1 | pass |
+| zeeland | 6.18:1 | 4.5:1 | 5.72:1 | 3.0:1 | pass |
 | zevenaar | 5.70:1 | 4.5:1 | 5.70:1 | 3.0:1 | pass |
 | zuiddrecht | 5.64:1 | 4.5:1 | 5.22:1 | 3.0:1 | pass |
 | zuidwaard | 10.98:1 | 4.5:1 | 10.15:1 | 3.0:1 | pass |
@@ -172,6 +173,7 @@ Pairs: step-current, step-checked, step-not-checked, case-title, case-subtitle, 
 | wilgenboom | 15 | 0 | 0 |  |
 | xxllnc | 15 | 0 | 0 |  |
 | zaanstad | 15 | 0 | 0 |  |
+| zeeland | 15 | 0 | 0 |  |
 | zevenaar | 15 | 0 | 0 |  |
 | zuiddrecht | 15 | 0 | 0 |  |
 | zuidwaard | 15 | 0 | 0 |  |

@@ -219,6 +219,7 @@ describe('workplace layout: the login watermark', () => {
 			'vaartveld.css',
 			'warmtepompacademie.css',
 			'wilgenboom.css',
+			'zeeland.css',
 			'zuiddrecht.css',
 			'zuidwaard.css',
 		])
@@ -499,6 +500,7 @@ describe('the layout stylesheets are off unless asked for', () => {
 			'warmtepompacademie',
 			'kvk',
 			'baarn',
+			'zeeland',
 			'zuidwaard',
 			'commonground',
 			'officeeu',
