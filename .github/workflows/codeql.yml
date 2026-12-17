@@ -14,9 +14,9 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     branches: [beta, 'stable*']
-  workflow_dispatch:
   schedule:
     - cron: '17 3 * * 2'
+  workflow_dispatch:
 
 permissions: read-all
 
