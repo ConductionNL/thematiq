@@ -106,7 +106,7 @@ body#body-login::before {
  * its width and minimum width, so the square is said through it, not against it.
  */
 body:not(#body-login) {
-	--header-height: 68px;
+	--header-height: var(--thematiq-header-height, 68px);
 	/* Nextcloud works out the page height once, at the root, from its own
 	 * 50px bar; with the taller bar the page would run 18px past the window. */
 	--body-height: calc(
@@ -422,8 +422,8 @@ body:not(#body-login) {
 	 * end. */
 	& #app-navigation-vue {
 		& :is(.app-navigation-entry, .app-navigation-entry-link) {
-			min-height: 34px !important;
-			height: 34px;
+			min-height: var(--thematiq-nav-row-height, 34px) !important;
+			height: var(--thematiq-nav-row-height, 34px);
 		}
 
 		& .app-navigation-entry {
@@ -444,7 +444,7 @@ body:not(#body-login) {
 		& .app-navigation-entry__name {
 			font-size: 14px;
 			font-weight: 400;
-			line-height: 34px;
+			line-height: var(--thematiq-nav-row-height, 34px);
 		}
 
 		& .app-navigation-entry.active .app-navigation-entry__name {
