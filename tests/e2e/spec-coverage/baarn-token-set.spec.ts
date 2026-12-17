@@ -168,7 +168,8 @@ test.describe('the baarn token set', () => {
 		async ({ page }) => {
 			await openFiles(page)
 			for (const sel of [
-				'#header .unified-search-input__button',
+				// Nextcloud 35 draws the search as an input field, 34 as a button.
+				'#header :is(.unified-search-input__input, .unified-search-input__button)',
 				'#header #notifications button',
 				'#header #contactsmenu .header-menu__trigger',
 				'#header .thematiq-quick-add__button',
@@ -286,8 +287,10 @@ test.describe('the baarn token set', () => {
 		'the navigation entries are 235px wide, 34px high and square',
 		async ({ page }) => {
 			await openFiles(page)
+			// The body's list only: the footer rows (storage used, Files settings)
+			// sit in their own list and keep the footer's 40px.
 			const entries = page.locator(
-				'#app-navigation-vue li.app-navigation-entry-wrapper:visible',
+				'#app-navigation-vue .app-navigation__body li.app-navigation-entry-wrapper:visible',
 			)
 			await expect(entries.first()).toBeVisible({ timeout: 30_000 })
 			const boxes = await entries.evaluateAll((els) =>

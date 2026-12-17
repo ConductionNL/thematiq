@@ -82,8 +82,17 @@
 :is(#content, #content-vue).app-files
 	#app-navigation-vue
 	.app-navigation-entry.active
+	:is(.app-navigation-entry-link, .app-navigation-entry__name) {
+	/* The soft and rail active-entry sheets (and baarn) set --tq-files-ground-selected
+	   and --tq-files-ink-active with :root:root, so Files draws the set's own open
+	   entry; without them the board's grey and ink stay. */
+	color: var(--tq-files-ink-active, var(--tq-files-ink)) !important;
+}
+
+:is(#content, #content-vue).app-files
+	#app-navigation-vue
+	.app-navigation-entry.active
 	.app-navigation-entry__name {
-	color: var(--tq-files-ink) !important;
 	font-weight: 700 !important;
 }
 
