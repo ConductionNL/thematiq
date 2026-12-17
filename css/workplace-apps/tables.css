@@ -921,6 +921,16 @@
 /* ---- Phone: the table as it is, scrolled sideways; the sidebar as a screen. ---- */
 
 @media (max-width: 1024px) {
+	/* NcAppNavigation hides the closed column by a fixed 300px; it is 264px here, so its toggle sat off screen. */
+	:is(#content, #content-vue).app-tables .app-navigation--closed {
+		margin-inline-start: -264px;
+	}
+
+	/* The map's toggle sits 6px from the edge. */
+	:is(#content, #content-vue).app-tables .app-navigation--closed .app-navigation-toggle-wrapper {
+		transform: translateX(9px);
+	}
+
 	:is(#content, #content-vue).app-tables .app-navigation-toggle {
 		width: 44px !important;
 		height: 44px !important;

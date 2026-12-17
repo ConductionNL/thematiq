@@ -190,6 +190,16 @@ describe('Tables sheet', () => {
 		).toBe('0')
 	})
 
+	it('keeps the phone navigation toggle on screen: the closed column hides by its own 264px', () => {
+		expect(
+			ending('.app-tables .app-navigation--closed')['margin-inline-start'],
+		).toBe('-264px')
+		expect(
+			ending('.app-navigation--closed .app-navigation-toggle-wrapper')
+				.transform,
+		).toBe('translateX(9px)')
+	})
+
 	it('uses no colour literal outside the local names', () => {
 		const literal = /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i
 		const strays = []
