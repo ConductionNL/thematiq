@@ -150,6 +150,26 @@ describe('Deck sheet (DeckApp build map)', () => {
 		expect(tab['min-height']).toBe('64px')
 	})
 
+	it('wraps the due-date row in the teleported dialog so the done button is never clipped', () => {
+		const row = ending('#tab-details .selector-wrapper--content')
+		expect(row['flex-wrap']).toBe('wrap')
+		expect(ending('#tab-details .native-datetime-picker__input').height).toBe(
+			'40px',
+		)
+		// The phone rule (the last one) gives the field the whole row.
+		expect(
+			declarations('#tab-details .native-datetime-picker__input').width,
+		).toBe('100%')
+		expect(declarations('.completed-button, .modal-mask').height).toBe('44px')
+		expect(ending('#tab-details .completed-button')['margin-left']).toBe('auto')
+	})
+
+	it("draws the description heading at the map's 16px over a hairline in the dialog", () => {
+		const h5 = ending("[data-test='description'] h5")
+		expect(h5['font-size']).toBe('16px !important')
+		expect(h5['border-bottom']).toBe('1px solid var(--dk-edge)')
+	})
+
 	it("draws a label's hex in the label's own colour, falling back to the accent", () => {
 		const hex = ending('.labels li::before')
 		expect(hex.background).toBe('var(--label-color, var(--dk-accent))')

@@ -100,19 +100,8 @@
 	padding: 0 !important;
 	background-color: transparent !important;
 	gap: 4px;
-	color: var(--color-text-maxcontrast) !important;
-	font-size: 12px !important;
+
 	font-weight: 400;
-}
-
-:is(#content, #content-vue).app-deck .card .duedate[data-due-state='Overdue'] .due {
-	color: var(--color-error-text, var(--color-error)) !important;
-	font-weight: 600;
-}
-
-:is(#content, #content-vue).app-deck .card .duedate[data-due-state='Now'] .due {
-	color: var(--color-main-text) !important;
-	font-weight: 600;
 }
 
 :is(#content, #content-vue).app-deck .card .avatars {
@@ -128,10 +117,7 @@
 	min-height: 28px !important;
 }
 
-/* The title row and the columns, as TbBoard frame (a) measures. */
-
-/* The column scrolls as a whole; its card list does not get a scrollbar of
-   its own inside it. */
+/* The column scrolls as a whole, not its card list. */
 
 :is(#content, #content-vue).app-deck
 	.stack
@@ -139,9 +125,6 @@
 	> .smooth-dnd-draggable-wrapper {
 	margin: 0 !important;
 }
-
-/* A label is its own colour as text: the chip's background is clipped to
-   the letters, so every label keeps the colour Deck gives it. */
 
 :is(#content, #content-vue).app-deck .card .badges .icon-badge {
 	height: 22px;
@@ -208,11 +191,6 @@
 	}
 }
 
-/* A column heading, a card's face and the due date as the board draws them; the number and
- * the short date come from js/workplace-apps.js. */
-
-/* With a card open the navigation folds to the shared 64px rail (css/workplace-layout.css). */
-
 :is(#content, #content-vue).app-deck .stack__header > h3 > span {
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -245,21 +223,6 @@
 
 :is(#content, #content-vue).app-deck
 	.card
-	.duedate:is([data-due-state='Now'], [data-due-state='Next'])
-	.due {
-	color: var(--color-main-text) !important;
-	font-weight: 600;
-}
-
-/* The person as initials in the primary's tint, from the names
-   js/workplace-apps.js reads off the card; without them Deck's picture stays. */
-
-/* The open card on the board: the primary's ring and tint. */
-
-/* The board title with the number of open cards under it. */
-
-:is(#content, #content-vue).app-deck
-	.card
 	.avatars
 	.avatardiv[data-thematiq-initials]
 	img {
@@ -284,9 +247,7 @@
 	line-height: 22px;
 }
 
-/* TbCard: the card modal carries its own title row; the modal's name that
- * Nextcloud sets over the dimmed page is not drawn, but stays the dialog's
- * accessible name. */
+/* The modal's name stays the dialog's accessible name, not drawn. */
 :root[data-thematiq-deck-card='open'] .modal-mask .modal-header__name {
 	position: absolute !important;
 	width: 1px !important;
@@ -701,12 +662,16 @@
 	color: var(--dk-ink);
 }
 
-:is(#content, #content-vue).app-deck .card .duedate[data-due-state='overdue'] .due {
+:is(#content, #content-vue).app-deck .card .duedate[data-due-state='Overdue'] .due {
 	color: var(--dk-overdue);
 }
 
-:is(#content, #content-vue).app-deck .card .duedate[data-due-state='done'] .due {
+:is(#content, #content-vue).app-deck .card .duedate[data-due-state='Done'] .due {
 	color: var(--dk-done);
+}
+
+:is(#content, #content-vue).app-deck .card .duedate[data-due-state='Now'] .due {
+	color: var(--dk-accent);
 }
 
 :is(#content, #content-vue).app-deck .card .icon-badge {
@@ -724,6 +689,7 @@
 	.modal-mask
 	.modal-container
 	#app-sidebar-vue.app-sidebar {
+	--color-main-background: var(--dk-panel);
 	background: var(--dk-panel);
 }
 
@@ -769,7 +735,7 @@
 	box-shadow: inset 0 -3px 0 var(--dk-tab-active);
 }
 
-/* rich-text-contrast.css sizes icon tabs through two ids. */
+/* rich-text-contrast.css sizes tabs via two ids. */
 :is(#content, #content-vue).app-deck
 	#app-sidebar-vue#app-sidebar-vue
 	.app-sidebar-tabs__nav
@@ -815,6 +781,7 @@
 	border-radius: 6px;
 	box-shadow: none;
 	gap: 6px;
+	background: var(--dk-panel);
 }
 
 :is(#content, #content-vue).app-deck .vs__selected .tag,
@@ -830,9 +797,66 @@
 	font: 600 13px var(--font-face, Figtree, sans-serif);
 }
 
+/* Due-date row: wraps rather than clip the done button. */
+:is(#content, #content-vue) #tab-details .selector-wrapper--content,
+.modal-mask #tab-details .selector-wrapper--content {
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px;
+}
+
+:is(#content, #content-vue) #tab-details .native-datetime-picker__input,
+.modal-mask #tab-details .native-datetime-picker__input {
+	width: 260px;
+	height: 40px;
+	padding: 0 10px;
+	border: 1px solid var(--dk-control-edge);
+	border-radius: 6px;
+	font: 400 14px var(--dk-mono);
+	color: var(--dk-strong);
+}
+
+.modal-mask #tab-details .selector-wrapper--content > .action-item button {
+	width: 44px;
+	min-width: 44px;
+	height: 44px;
+}
+
+.modal-mask #tab-details .completed-button,
+.modal-mask #tab-details .button-vue--tertiary:not(.button-vue--icon-only) {
+	height: 44px;
+	color: var(--dk-accent);
+	font: 600 15px var(--font-face, Figtree, sans-serif);
+}
+
+.modal-mask #tab-details .completed-button {
+	margin-left: auto;
+	border-color: var(--dk-control-edge);
+}
+
+.modal-mask #tab-details .button-vue--tertiary:not(.button-vue--icon-only) {
+	padding: 0 12px 0 8px;
+}
+
+/* The description; the shipped heading-5 size is !important. */
+.modal-mask [data-test='description'] h5 {
+	margin: 12px 0 0;
+	padding-bottom: 6px;
+	font: 700 16px/1.3 var(--font-face, Figtree, sans-serif);
+	font-size: 16px !important;
+	color: var(--dk-strong);
+	border-bottom: 1px solid var(--dk-edge);
+}
+
+.modal-mask .description__text .ProseMirror {
+	padding: 12px 8px 8px;
+	font: 400 15px/1.55 var(--font-face, Figtree, sans-serif);
+	color: var(--dk-ink);
+}
+
 /* Phone: the stacks scroll sideways, the card dialog fills the screen. */
 @media (max-width: 1024px) {
-	/* Title and buttons share a row; the card search takes its own. */
+	/* Title and buttons share a row; search below. */
 	:is(#content, #content-vue).app-deck .controls {
 		display: flex;
 		flex-flow: row wrap;
@@ -865,7 +889,7 @@
 		margin: 0 0 8px;
 	}
 
-	/* The closed column is hidden by its own width, so its toggle stays on screen. */
+	/* Hidden by its own width, so the toggle stays on screen. */
 	:is(#content, #content-vue).app-deck .app-navigation--closed {
 		margin-inline-start: -264px;
 	}
@@ -896,6 +920,17 @@
 		> .app-sidebar-tabs__tab {
 		padding: 8px 4px 10px !important;
 		font-size: 12px;
+	}
+
+	/* The date field takes the row; its menu and the done button wrap under it. */
+	:is(#content, #content-vue) #tab-details .native-datetime-picker,
+	.modal-mask #tab-details .native-datetime-picker {
+		flex: 1 0 100%;
+	}
+
+	:is(#content, #content-vue) #tab-details .native-datetime-picker__input,
+	.modal-mask #tab-details .native-datetime-picker__input {
+		width: 100%;
 	}
 }
 
@@ -1007,7 +1042,7 @@
 :is(#content, #content-vue).app-deck .controls .board-search .input-field__label {
 	left: 38px;
 	font: 400 14px var(--font-face, Figtree, sans-serif);
-	/* The shipped form-label rule is !important, so the placeholder look needs it too. */
+	/* The shipped form-label rule is !important. */
 	font-weight: 400 !important;
 	color: var(--dk-muted) !important;
 }
