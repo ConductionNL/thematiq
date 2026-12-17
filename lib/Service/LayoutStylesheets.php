@@ -65,6 +65,13 @@ final class LayoutStylesheets {
 	public const string LOGIN_STYLESHEET = 'workplace-login';
 
 	/**
+	 * The brand stripe's fill-in motion, loaded only on a page that is not a signed-in user's page.
+	 *
+	 * @var string
+	 */
+	public const string STRIPE_MOTION_STYLESHEET = 'brand-motion-stripe';
+
+	/**
 	 * The hairline bar's differences, loaded right after the workplace bar
 	 * (`header_style` = `hairline`, the La Frankendesk Header board).
 	 *
@@ -94,14 +101,48 @@ final class LayoutStylesheets {
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-no-page-pays-more-layout-css-than-mail-paid-req-tqss-007
 	 */
 	public function withContext(array $files, array $resolved, string $context): array {
+		if ($context === 'user') {
+			return $files;
+		}
+
+		$files = $this->withStripeMotion(files: $files, resolved: $resolved);
 		$at = array_search(LayoutOptionsService::LIGHT_LAYOUT_STYLESHEET, $files, true);
-		if ($context === 'user' || $at === false || $resolved['workplaceLayout'] !== LayoutOptionsService::LAYOUT_LIGHT) {
+		if ($at === false || $resolved['workplaceLayout'] !== LayoutOptionsService::LAYOUT_LIGHT) {
 			return $files;
 		}
 
 		array_splice($files, ((int)$at + 1), 0, [self::LOGIN_STYLESHEET]);
 		return $files;
 	}//end withContext()
+
+	/**
+	 * The stripe's fill-in motion, right after the last brand stripe sheet, while the stripe shows on the
+	 * login card. Only {@see self::withContext()} calls it, so a signed-in user's page never loads it.
+	 *
+	 * @param array<int, string> $files The stylesheets so far.
+	 * @param array<string, mixed> $resolved The resolved options.
+	 *
+	 * @return array<int, string> The stylesheets.
+	 *
+	 * @spec openspec/specs/brand-stripe/spec.md#requirement-the-stripe-is-one-conditional-stylesheet
+	 */
+	private function withStripeMotion(array $files, array $resolved): array {
+		if (in_array('brand-stripe', $files, true) === false
+			|| ($resolved['brandStripePlacement'] ?? null) === LayoutOptionValues::PLACEMENT_HEADER
+		) {
+			return $files;
+		}
+
+		$last = 0;
+		foreach ($files as $index => $file) {
+			if (str_starts_with($file, 'brand-stripe') === true) {
+				$last = $index;
+			}
+		}
+
+		array_splice($files, ($last + 1), 0, [self::STRIPE_MOTION_STYLESHEET]);
+		return $files;
+	}//end withStripeMotion()
 
 	/**
 	 * The stylesheets of the workplace layout, the brand stripe and the navigation, in that order.
