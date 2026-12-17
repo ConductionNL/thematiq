@@ -128,8 +128,9 @@
 	border-radius: 6px;
 }
 
-:is(#content, #content-vue).app-settings .app-navigation-entry-link {
-	gap: 0;
+:is(#content, #content-vue).app-settings #app-navigation-vue .app-navigation-entry-link {
+	gap: 0 !important;
+	align-items: center;
 	padding: 0 !important;
 	font: 500 15px var(--font-face, Figtree, sans-serif);
 	color: var(--st-ink) !important;
@@ -161,6 +162,15 @@
 	.app-navigation-entry__name {
 	font-weight: 700 !important;
 	color: var(--st-strong) !important;
+}
+
+/* The server's section icons (img on NC 35) drawn at the board's 20px. */
+:is(#content, #content-vue).app-settings
+	#app-navigation-vue
+	.app-navigation-entry-icon
+	img {
+	width: 20px;
+	height: 20px;
 }
 
 /* The heading sits 27px under the header and 11px above the first row. */
@@ -486,9 +496,62 @@
 :is(#content, #content-vue).app-settings
 	.settings-section--limit-width
 	.input-field__trailing-button {
-	width: 36px;
-	height: 36px;
+	width: 36px !important;
+	height: 36px !important;
+	min-height: 36px !important;
+	margin: 2px !important;
+	border: 0 !important;
+	background: transparent !important;
 	color: var(--st-accent);
+}
+
+/* StSecurity: the password fields sit on the form edge (no 2px wrapper inset),
+   8px apart, their empty label inside the field; the submit sits 14px under them. */
+:is(#content, #content-vue).app-settings
+	.settings-section--limit-width
+	form
+	.input-field__main-wrapper {
+	min-height: 40px;
+	padding: 0;
+}
+
+:is(#content, #content-vue).app-settings
+	.settings-section--limit-width
+	form
+	.input-field {
+	margin: 0 !important;
+}
+
+:is(#content, #content-vue).app-settings
+	.settings-section--limit-width
+	form
+	[class*='_ncFormBox_col_'] {
+	gap: 8px;
+}
+
+:is(#content, #content-vue).app-settings
+	.settings-section--limit-width
+	form:has(.input-field) {
+	gap: 8px;
+}
+
+:is(#content, #content-vue).app-settings
+	.settings-section--limit-width
+	form
+	.input-field__input:placeholder-shown:not(:focus)
+	+ .input-field__label {
+	inset-inline-start: 12px !important;
+	top: 11px !important;
+	margin: 0 !important;
+	font: 400 15px var(--font-face, Figtree, sans-serif) !important;
+	color: var(--st-muted) !important;
+}
+
+:is(#content, #content-vue).app-settings
+	.settings-section--limit-width
+	form
+	button[type='submit'] {
+	margin-top: 6px;
 }
 
 :is(#content, #content-vue).app-settings
@@ -501,12 +564,14 @@
 	border-radius: 6px;
 }
 
-:is(#content, #content-vue).app-settings .section {
+:is(#content, #content-vue).app-settings .section,
+:is(#content, #content-vue).app-settings
+	.settings-section--limit-width:has(#app-tokens-table) {
 	padding: 28px 32px;
 	margin: 16px 24px;
 	border-radius: 16px;
 	background: var(--st-panel);
-	border: 1px solid var(--st-edge);
+	border: 1px solid var(--st-line);
 	box-shadow: 0 1px 2px rgba(33, 70, 139, 0.08);
 }
 
@@ -515,13 +580,20 @@
 	color: var(--st-strong);
 }
 
+:is(#content, #content-vue).app-settings #two-factor-auth h2 {
+	line-height: 40px;
+}
+
 :is(#content, #content-vue).app-settings .section .icon-info {
+	vertical-align: top;
+	margin-top: 7px;
 	width: 40px;
 	height: 40px;
 	color: var(--st-accent);
 }
 
 :is(#content, #content-vue).app-settings .settings-hint {
+	max-width: none;
 	font: 400 15px/1.5 var(--font-face, Figtree, sans-serif);
 	color: var(--st-muted);
 }
@@ -534,6 +606,13 @@
 :is(#content, #content-vue).app-settings
 	:is(#twofactor-totp-settings, #twofactor-backupcodes-settings) {
 	margin-left: 20px;
+}
+
+:is(#content, #content-vue).app-settings
+	:is(#twofactor-backupcodes-settings, #security-webauthn)
+	.button-vue--vue-primary {
+	min-height: 44px;
+	font: 600 15px var(--font-face, Figtree, sans-serif);
 }
 
 :is(#content, #content-vue).app-settings #totp-enabled + label {
@@ -558,12 +637,16 @@
 }
 
 :is(#content, #content-vue).app-settings #app-tokens-table th {
-	padding: 10px 0 10px 50px;
+	padding: 10px 0 10px 10px;
 	background: var(--st-head);
-	font: 500 11px var(--st-mono);
+	font: 500 11px var(--st-mono) !important;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
-	color: var(--st-head-ink);
+	color: var(--st-head-ink) !important;
+}
+
+:is(#content, #content-vue).app-settings #app-tokens-table th:first-child {
+	padding-left: 50px;
 }
 
 :is(#content, #content-vue).app-settings #app-tokens-table th:first-child {
