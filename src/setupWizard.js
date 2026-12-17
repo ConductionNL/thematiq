@@ -381,6 +381,12 @@ function displayCards(menu) {
 				: t(APP_ID, 'One line under each app on what it does.'),
 			{ disabled: titlesOff },
 		),
+		...createAndExternalCards(menu),
+	]
+}
+
+function createAndExternalCards(menu) {
+	return [
 		menuCard(
 			menu,
 			'showCreateRow',
@@ -457,19 +463,8 @@ function themeSummary(outcome) {
 			t(APP_ID, 'Thematiq leaves its logo, colours and favicon alone.'),
 		]
 	}
-	if (outcome.applied.length === 0 && outcome.missing.length === 0) {
-		return [
-			t(APP_ID, 'Nextcloud theme in line with the set'),
-			t(APP_ID, 'The set brings no logo, colours or favicon of its own.'),
-		]
-	}
 	if (outcome.applied.length === 0) {
-		// Nothing of the set reached Nextcloud: no check, and no claim that the theme was updated.
-		return [
-			t(APP_ID, 'Nextcloud theme not updated'),
-			notApplied(outcome.missing),
-			false,
-		]
+		return themeNothingApplied(outcome)
 	}
 	const lines = [
 		t(
@@ -484,6 +479,21 @@ function themeSummary(outcome) {
 		lines.push(notApplied(outcome.missing))
 	}
 	return [t(APP_ID, 'Nextcloud theme updated'), lines.join(' ')]
+}
+
+function themeNothingApplied(outcome) {
+	if (outcome.missing.length === 0) {
+		return [
+			t(APP_ID, 'Nextcloud theme in line with the set'),
+			t(APP_ID, 'The set brings no logo, colours or favicon of its own.'),
+		]
+	}
+	// Nothing of the set reached Nextcloud: no check, and no claim that the theme was updated.
+	return [
+		t(APP_ID, 'Nextcloud theme not updated'),
+		notApplied(outcome.missing),
+		false,
+	]
 }
 
 function menuSummary(menu) {
