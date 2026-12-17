@@ -73,6 +73,7 @@ The tokens of every shipped token set: the value, the dark-mode value, whether i
 - [Basisschool De Wilgenboom](./wilgenboom.md) `wilgenboom`
 - [xxllnc](./xxllnc.md) `xxllnc`
 - [Gemeente Zaanstad](./zaanstad.md) `zaanstad`
+- [Provincie Zeeland](./zeeland.md) `zeeland`
 - [Gemeente Zevenaar](./zevenaar.md) `zevenaar`
 - [Gemeente Zuiddrecht](./zuiddrecht.md) `zuiddrecht`
 - [Zuidwaard Installatietechniek](./zuidwaard.md) `zuidwaard`
