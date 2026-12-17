@@ -403,8 +403,8 @@ function optionSelect(field, slot) {
 	)
 }
 
-function languageInput(field, slot, language) {
-	const { holder, id, tag } = slot
+function languageInput(field, slot) {
+	const { holder, id, tag, language } = slot
 	return h('label', { class: 'thematiq-login-editor__language' }, [
 		h('span', language.toUpperCase()),
 		h(tag, {
@@ -426,7 +426,7 @@ function languageInputs(field, slot) {
 	return h(
 		'div',
 		{ class: 'thematiq-login-editor__languages' },
-		LANGUAGES.map((language) => languageInput(field, slot, language)),
+		LANGUAGES.map((language) => languageInput(field, { ...slot, language })),
 	)
 }
 
@@ -508,14 +508,9 @@ function listField(field, ctx) {
 
 function listRow(field, ctx) {
 	const { rows, base, r } = ctx
+	const prefix = base + '-' + field.key + '-' + r + '-'
 	return h('div', { class: 'thematiq-login-editor__row' }, [
-		...field.list.map((sub) =>
-			labelledField(
-				sub,
-				rows[r],
-				base + '-' + field.key + '-' + r + '-' + sub.key,
-			),
-		),
+		...field.list.map((sub) => labelledField(sub, rows[r], prefix + sub.key)),
 		h(
 			'button',
 			{ type: 'button', class: 'button', onClick: () => rows.splice(r, 1) },

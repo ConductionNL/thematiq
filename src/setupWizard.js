@@ -564,7 +564,8 @@ function partHeading(item, title) {
 			)
 }
 
-function partBody(item, title, line) {
+function partBody(item, texts) {
+	const [title, line] = texts
 	return h('span', { class: 'tq-setup__part-text' }, [
 		h('strong', partHeading(item, title)),
 		line && item.applied ? h('span', { class: 'tq-setup__hint' }, line) : null,
@@ -578,7 +579,7 @@ function donePart(item, detail) {
 	const state = good ? 'ok' : 'failed'
 	return h('li', { class: ['tq-setup__part', 'tq-setup__part--' + state] }, [
 		svgIcon(good ? mdiCheckCircle : mdiAlertCircle),
-		partBody(item, title, line),
+		partBody(item, [title, line]),
 	])
 }
 
@@ -724,7 +725,8 @@ function faviconCell(theming, now) {
 }
 
 // "Now" is Nextcloud's stored theme, the same for every viewer and in light and dark.
-function colourCell(label, colour, now) {
+function colourCell(label, pair) {
+	const [colour, now] = pair
 	return themeCell(label, {
 		preview: colourSwatch(colour),
 		value: colour || '-',
@@ -734,16 +736,14 @@ function colourCell(label, colour, now) {
 
 function colourCells(theming, now) {
 	return [
-		colourCell(
-			t(APP_ID, 'Primary colour'),
+		colourCell(t(APP_ID, 'Primary colour'), [
 			theming.primary_color,
 			now.primary_color,
-		),
-		colourCell(
-			t(APP_ID, 'Background colour'),
+		]),
+		colourCell(t(APP_ID, 'Background colour'), [
 			theming.background_color,
 			now.background_color,
-		),
+		]),
 	]
 }
 
