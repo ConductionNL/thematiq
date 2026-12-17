@@ -270,4 +270,8 @@
 	--officeeu-bar-tag-ink: #020434;
 	--officeeu-bar-create: #1570EF;
 	--officeeu-bar-create-hover: #175CD3;
+	/* The login card (design-system screens-src/officeeu/SignIn.buildmap.md):
+	   48px fields and button, the card's 16px corners. */
+	--thematiq-login-field-height: 48px;
+	--thematiq-login-button-height: 48px;
 }

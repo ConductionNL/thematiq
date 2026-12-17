@@ -180,7 +180,8 @@ body#body-login input:not([type='checkbox']) {
  * the controls' radius. Nextcloud floats its label inside the field's edge;
  * the NL Design sheet draws the edge around the field's wrapper, so the edge
  * moves to the field itself and the wrapper keeps room for the label above.
- * The login button is 46px, as the board's. */
+ * The login button is 46px, as the board's. A set may size both through
+ * --thematiq-login-field-height and --thematiq-login-button-height. */
 body#body-login .login-form .input-field {
 	margin-block: 0 !important;
 	border: 0 !important;
@@ -209,7 +210,7 @@ body#body-login .login-form .input-field__label {
 
 body#body-login .login-form .input-field__input {
 	width: 100% !important;
-	height: 44px !important;
+	height: var(--thematiq-login-field-height, 44px) !important;
 	margin: 0 !important;
 	padding: 0 12px !important;
 	border: 1px solid
@@ -225,8 +226,8 @@ body#body-login .login-form .input-field--trailing-icon .input-field__input {
 
 body#body-login .login-form .input-field__trailing-button {
 	top: 26px !important;
-	height: 44px !important;
-	min-height: 44px !important;
+	height: var(--thematiq-login-field-height, 44px) !important;
+	min-height: var(--thematiq-login-field-height, 44px) !important;
 }
 
 body#body-login .login-form__fieldset {
@@ -234,8 +235,8 @@ body#body-login .login-form__fieldset {
 }
 
 body#body-login .login-form button[type='submit'] {
-	height: 46px !important;
-	min-height: 46px !important;
+	height: var(--thematiq-login-button-height, 46px) !important;
+	min-height: var(--thematiq-login-button-height, 46px) !important;
 	border-radius: var(--border-radius-element, 8px) !important;
 	font-size: 15px !important;
 	font-weight: 600 !important;
