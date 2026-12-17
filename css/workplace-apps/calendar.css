@@ -470,24 +470,10 @@
 }
 
 /*
- * Entry states, as ClWeek draws them
- * (openspec/changes/archive/2026-11-24-workplace-app-sheets-entry-states).
- *
- * The classes, read from the apps' own code (nextcloud/calendar main,
- * 23 November 2026):
- *   - `fc-event-past`: FullCalendar's, on an entry that has ended.
- *   - `fc-event-nc-tentative`: Calendar's, when the event's STATUS is
- *     TENTATIVE or the person answered "tentative"
- *     (src/fullcalendar/eventSources/eventSourceFunction.js).
- *   - `fc-event-nc-needs-action`: Calendar's, when the person has not
- *     answered yet (their PARTSTAT is NEEDS-ACTION).
- * Calendar sets the entry's colour as `--nc-event-color` on the element
- * (src/fullcalendar/rendering/eventDidMount.js), and draws a tentative entry
- * with inline stripes, which the rules below replace.
- *
- * A past entry is faded: a lighter tint, a lighter edge and its text in the
- * muted text colour, which keeps 4.5:1 on that tint. Its colours are mixed,
- * not made transparent, so the text keeps its contrast.
+ * Entry states as ClWeek draws them: `fc-event-past` (FullCalendar), `fc-event-nc-tentative`
+ * and `fc-event-nc-needs-action` (Calendar). The entry's colour is `--nc-event-color`.
+ * A past entry is a lighter tint with muted text; colours are mixed, not transparent,
+ * so the text keeps 4.5:1.
  */
 :is(#content, #content-vue).app-calendar
 	.fc
@@ -1095,4 +1081,28 @@
 	.fc-col-header-cell-cushion {
 	background: transparent !important;
 	color: var(--color-text-maxcontrast) !important;
+}
+
+/* The detailed editor (ClEditor): a 22px title, labels 14px semibold, less air above. */
+.calendar-edit-full .app-full {
+	margin-top: 16px;
+	padding-top: 0;
+}
+
+.calendar-edit-full .property-title input {
+	height: 44px;
+	font-size: 22px !important;
+	font-weight: 700;
+}
+
+.calendar-edit-full .datepicker-label {
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--color-main-text);
+}
+
+.calendar-edit-full
+	:is(p, .editor-invitee-list-no-email-configured-message__caption)
+	a {
+	text-decoration: underline;
 }
