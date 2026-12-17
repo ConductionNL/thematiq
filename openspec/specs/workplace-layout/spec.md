@@ -616,9 +616,8 @@ The rules MUST start at `:where(body:not(#body-login)) :is(#content, #content-vu
 an app's class. The rules MUST apply to Conduction's own apps wherever they use these structures.
 Nextcloud's legacy navigation (`#app-navigation` without the Vue component) MUST be
 left alone.
-The entry height and the top bar height MUST be the custom properties `--thematiq-nav-row-height` (default
-34 px) and `--thematiq-header-height` (default 68 px), so an app sheet loaded for one app can set another
-board's height on its own scope without `!important` and without a higher-specificity override.
+The entry height MUST be the custom property `--tq-row` (default 34 px), so an app sheet
+loaded for one app can set another board's height on its own scope without `!important` and without a higher-specificity override.
 
 #### Scenario: Files has the boards' navigation
 - GIVEN the Zuiddrecht set and a 1440 px window

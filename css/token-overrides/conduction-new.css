@@ -668,13 +668,13 @@
 :is(#content, #content-vue)
 	#app-navigation-vue
 	:is(.app-navigation-entry, .app-navigation-entry-link) {
-	min-height: var(--thematiq-nav-row-height, 34px) !important;
-	height: var(--thematiq-nav-row-height, 34px) !important;
+	min-height: var(--tq-row) !important;
+	height: var(--tq-row) !important;
 	border-radius: 0 !important;
 }
 
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
-	line-height: var(--thematiq-nav-row-height, 34px);
+	line-height: var(--tq-row);
 }
 
 /* Dialogs (NcModal, NcDialog). The backdrop is a layer, never an rgba fill:
