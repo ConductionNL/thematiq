@@ -183,32 +183,74 @@ final class AppMenuExternalApp {
 	 *
 	 * @return array<string, mixed>|null The clean app, or null when it is not allowed.
 	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) - one condition per field of the app.
 	 * @SuppressWarnings(PHPMD.StaticAccess) - AppMenuExternalAppFields holds the fields' pure value rules.
 	 *
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-external-apps-are-checked-on-the-server
 	 */
 	public static function clean(array $app, int $index): ?array {
-		$id = ($app['id'] ?? '');
-		if ($id === '') {
-			$id = bin2hex(random_bytes(6));
-		}
-
-		$title = AppMenuExternalAppFields::words(value: ($app['title'] ?? null), max: 60);
-		$payoff = AppMenuExternalAppFields::words(value: ($app['payoff'] ?? ''), max: 80);
-		$url = AppMenuExternalAppFields::address(value: ($app['url'] ?? null));
-		$icon = self::icon(value: ($app['icon'] ?? null));
-		$visible = ($app['visible'] ?? true);
-		$order = filter_var(($app['order'] ?? $index), FILTER_VALIDATE_INT);
-		if (is_string($id) === false || preg_match('/^[a-z0-9_-]{1,40}$/', $id) !== 1
-			|| $title === null || $title === '' || $payoff === null || $url === null || $icon === null
-			|| is_bool($visible) === false || is_int($order) === false
-		) {
+		$clean = [
+			'id'      => self::appId(id: ($app['id'] ?? '')),
+			'title'   => AppMenuExternalAppFields::words(value: ($app['title'] ?? null), max: 60),
+			'payoff'  => AppMenuExternalAppFields::words(value: ($app['payoff'] ?? ''), max: 80),
+			'url'     => AppMenuExternalAppFields::address(value: ($app['url'] ?? null)),
+			'icon'    => self::icon(value: ($app['icon'] ?? null)),
+			'visible' => ($app['visible'] ?? true),
+			'order'   => filter_var(($app['order'] ?? $index), FILTER_VALIDATE_INT),
+		];
+		if (self::allowed(app: $clean) === false) {
 			return null;
 		}
 
-		return ['id' => $id, 'title' => $title, 'payoff' => $payoff, 'url' => $url, 'icon' => $icon, 'visible' => $visible, 'order' => $order];
+		return $clean;
 	}//end clean()
+
+
+	/**
+	 * The id as sent, or a new one when none is given.
+	 *
+	 * @param mixed $id The id as sent.
+	 *
+	 * @return mixed The id to check.
+	 *
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-external-apps-are-checked-on-the-server
+	 */
+	private static function appId(mixed $id): mixed {
+		if ($id === '') {
+			return bin2hex(random_bytes(6));
+		}
+
+		return $id;
+	}//end appId()
+
+
+	/**
+	 * Whether every field of a checked app holds an allowed value.
+	 *
+	 * @param array<string, mixed> $app The app with its fields checked.
+	 *
+	 * @return bool True when the app is allowed.
+	 *
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-external-apps-are-checked-on-the-server
+	 */
+	private static function allowed(array $app): bool {
+		return in_array(null, $app, true) === false && $app['title'] !== ''
+			&& self::validId(id: $app['id']) === true
+			&& is_bool($app['visible']) === true && is_int($app['order']) === true;
+	}//end allowed()
+
+
+	/**
+	 * Whether an id is 1 to 40 lowercase letters, digits, dashes or underscores.
+	 *
+	 * @param mixed $id The id.
+	 *
+	 * @return bool True when it is.
+	 *
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-external-apps-are-checked-on-the-server
+	 */
+	private static function validId(mixed $id): bool {
+		return is_string($id) === true && preg_match('/^[a-z0-9_-]{1,40}$/', $id) === 1;
+	}//end validId()
 
 
 	/**
