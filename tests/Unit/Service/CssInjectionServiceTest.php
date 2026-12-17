@@ -1786,7 +1786,7 @@ class CssInjectionServiceTest extends TestCase {
 
 		$styleLog = [];
 		$linkLog = [];
-		$this->buildService(styleLog: $styleLog, fontLog: $linkLog)->inject(context: 'user', appId: 'files');
+		$this->buildService(styleLog: $styleLog, fontLog: $linkLog)->inject(context: 'user', appId: 'tasks');
 
 		$this->assertSame(expected: [], actual: preg_grep('#/css/workplace-apps/#', $linkLog));
 	}//end testTheRenderedAppLinksItsOwnWorkplaceStylesheet()
