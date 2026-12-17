@@ -121,6 +121,7 @@
 	flex-direction: row !important;
 	justify-content: flex-start !important;
 	padding: 4px 6px 0;
+	opacity: 1;
 }
 
 :is(#content, #content-vue).app-calendar .fc .fc-daygrid-day-number {
@@ -194,8 +195,9 @@
 	line-height: 12px;
 }
 
-/* An entry: the calendar's colour at 14% on white, its text the colour
-   darkened, the title first and the time under it in muted text. */
+/* An entry: the calendar's colour at 14% on white, its text the main text
+   (build map: cobalt-900; a tint of a light colour fails 4.5:1), the title
+   first and the time under it in muted text. */
 :is(#content, #content-vue).app-calendar
 	.fc
 	:is(.fc-timegrid-event, .fc-daygrid-block-event) {
@@ -211,11 +213,7 @@
 	:is(.fc-timegrid-event, .fc-daygrid-block-event)
 	.fc-event-main {
 	padding: 4px 7px !important;
-	color: color-mix(
-		in srgb,
-		var(--nc-event-color, var(--color-primary-element)) 60%,
-		var(--color-main-text)
-	) !important;
+	color: var(--color-main-text) !important;
 }
 
 :is(#content, #content-vue).app-calendar
