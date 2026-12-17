@@ -166,6 +166,9 @@ jobs:
       app-name: thematiq
       php-version: "8.4"
       php-test-versions: '["8.4"]'
+      # Pinned to agree with appinfo/info.xml (tests/Unit/ClaimAccuracyTest and
+      # gate 65 check it). Main still runs only the newest one (ADR-142).
+      nextcloud-test-refs: '["stable32", "stable33", "stable34", "stable35"]'
       # Pinned, because the shared workflow's DEFAULT is '["stable31", "stable32"]'
       # and stable31 CANNOT WORK here. `additional-apps` below installs
       # openregister, which declares min-version="32" (its
@@ -248,7 +251,7 @@ jobs:
       # PHPUnit runs in the shared job, split over six shards (ADR-142).
       # Pull requests into main and pushes on main run PHP 8.4 against the
       # newest declared Nextcloud; beta, stable*, dispatch and schedule run
-      # the full product. The Nextcloud range comes from appinfo/info.xml.
+      # the full product.
       enable-phpunit: true
       phpunit-shards: 6
       # thematiq ships ZERO .vue files — nc-vue is a build-only devDependency
