@@ -17,7 +17,8 @@ const THEMING = '/settings/admin/theming'
 const TOKEN_SET = '/apps/thematiq/settings/tokenset'
 // Its workplace header differs from the stock set's, so applying it reloads the page.
 const OTHER_TOP_BAR = 'conduction-new'
-const WARNING = 'Changes on this page that are not saved yet are lost when it reloads.'
+const WARNING =
+	'Changes on this page that are not saved yet are lost when it reloads.'
 const PREVIEW = '/apps/thematiq/settings/preview'
 const SELECT = '#nldesign-token-set-select'
 const APPLY_OVERLAY = '#nldesign-apply-dialog-overlay'
@@ -57,7 +58,10 @@ test.describe('token-set-apply-dialog: unsaved work', () => {
 		await page.goto(THEMING, { waitUntil: 'domcontentloaded' })
 		await api(page, 'DELETE', PREVIEW)
 		await api(page, 'POST', TOKEN_SET, { tokenSet: 'nextcloud' })
-		await api(page, 'POST', '/apps/thematiq/settings/custom-css', { css: '', enabled: false })
+		await api(page, 'POST', '/apps/thematiq/settings/custom-css', {
+			css: '',
+			enabled: false,
+		})
 	})
 
 	test(
@@ -70,7 +74,9 @@ test.describe('token-set-apply-dialog: unsaved work', () => {
 			const overlay = page.locator(APPLY_OVERLAY)
 			await expect(overlay).toBeVisible({ timeout: 15_000 })
 			await expect(overlay).toContainText('the page reloads to show it')
-			await expect(overlay.locator('.nldesign-apply-unsaved-warning')).toHaveText(WARNING)
+			await expect(
+				overlay.locator('.nldesign-apply-unsaved-warning'),
+			).toHaveText(WARNING)
 
 			// Cancel puts the dropdown back and the typed text stays where it was.
 			await overlay.locator('.nldesign-dialog-cancel').first().click()
@@ -96,7 +102,9 @@ test.describe('token-set-apply-dialog: unsaved work', () => {
 			const overlay = page.locator(APPLY_OVERLAY)
 			await expect(overlay).toBeVisible({ timeout: 15_000 })
 			await expect(overlay).toContainText('the page reloads to show it')
-			await expect(overlay.locator('.nldesign-apply-unsaved-warning')).toHaveCount(0)
+			await expect(
+				overlay.locator('.nldesign-apply-unsaved-warning'),
+			).toHaveCount(0)
 			await overlay.locator('.nldesign-dialog-cancel').first().click()
 		},
 	)
@@ -108,9 +116,11 @@ test.describe('token-set-apply-dialog: unsaved work', () => {
 			await typeCustomCss(page, CSS)
 			await backToGeneral(page)
 			// Preview goes through the same question as an apply that opens no dialog.
-			await page.locator(SELECT).evaluate((el: HTMLSelectElement, value: string) => {
-				el.value = value
-			}, OTHER_TOP_BAR)
+			await page
+				.locator(SELECT)
+				.evaluate((el: HTMLSelectElement, value: string) => {
+					el.value = value
+				}, OTHER_TOP_BAR)
 			await page.locator('#nldesign-preview-btn').click()
 			const ask = page.locator(RELOAD_DIALOG)
 			await expect(ask).toBeVisible({ timeout: 15_000 })
@@ -127,14 +137,18 @@ test.describe('token-set-apply-dialog: unsaved work', () => {
 
 			// Once Save custom CSS was pressed the same action does not ask.
 			const saved = page.waitForResponse(
-				(r) => r.request().method() === 'POST' && r.url().includes('/settings/custom-css'),
+				(r) =>
+					r.request().method() === 'POST'
+					&& r.url().includes('/settings/custom-css'),
 			)
 			await page.locator('#nldesign-custom-css-save').click()
 			expect((await saved).status()).toBe(200)
 			await backToGeneral(page)
-			await page.locator(SELECT).evaluate((el: HTMLSelectElement, value: string) => {
-				el.value = value
-			}, OTHER_TOP_BAR)
+			await page
+				.locator(SELECT)
+				.evaluate((el: HTMLSelectElement, value: string) => {
+					el.value = value
+				}, OTHER_TOP_BAR)
 			await page.locator('#nldesign-preview-btn').click()
 			await page.waitForTimeout(2_000)
 			await expect(page.locator(RELOAD_DIALOG)).toHaveCount(0)
@@ -150,12 +164,16 @@ test.describe('token-set-apply-dialog: unsaved work', () => {
 			await page.locator(SELECT).selectOption(OTHER_TOP_BAR)
 			const overlay = page.locator(APPLY_OVERLAY)
 			await expect(overlay).toBeVisible({ timeout: 15_000 })
-			await expect(overlay.locator('.nldesign-apply-unsaved-warning')).toHaveCount(1)
+			await expect(
+				overlay.locator('.nldesign-apply-unsaved-warning'),
+			).toHaveCount(1)
 
 			// Taking over no value keeps the apply to the set itself: its top bar and its reload.
 			await overlay.getByRole('button', { name: 'Select none' }).click()
 			const posted = page.waitForResponse(
-				(r) => r.request().method() === 'POST' && r.url().endsWith('/settings/tokenset'),
+				(r) =>
+					r.request().method() === 'POST'
+					&& r.url().endsWith('/settings/tokenset'),
 				{ timeout: 30_000 },
 			)
 			await overlay.locator('.nldesign-dialog-confirm').first().click()
@@ -163,7 +181,9 @@ test.describe('token-set-apply-dialog: unsaved work', () => {
 			// The page reloads on the new top bar; nothing asked on the way.
 			await page.waitForLoadState('domcontentloaded')
 			await expect(page.locator(RELOAD_DIALOG)).toHaveCount(0)
-			await expect(page.locator(SELECT)).toHaveValue(OTHER_TOP_BAR, { timeout: 30_000 })
+			await expect(page.locator(SELECT)).toHaveValue(OTHER_TOP_BAR, {
+				timeout: 30_000,
+			})
 		},
 	)
 })
