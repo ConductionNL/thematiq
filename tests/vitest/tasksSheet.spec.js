@@ -66,6 +66,13 @@ describe('tasks.css', () => {
 		expect(declarations('#app-navigation-vue .app-navigation-list')).toMatchObject({ gap: '1px' })
 	})
 
+	it('lays the sidebar out as TaTask: 380px, the property icon and name as grid columns, 44px head controls', () => {
+		expect(SOURCE).toMatch(/--thematiq-sidebar-width: 380px;/)
+		expect(declarations('.property__item .item__content')).toMatchObject({ display: 'contents' })
+		expect(declarations('.app-sidebar-header .app-sidebar__close')).toMatchObject({ width: '44px', height: '44px' })
+		expect(declarations('.app-sidebar-tabs__nav > .app-sidebar-tabs__tab')).toMatchObject({ 'flex-direction': 'column' })
+	})
+
 	it('keeps the checkbox a 44px target', () => {
 		expect(declarations('.task-checkbox label')).toMatchObject({ width: '44px', height: '44px' })
 	})
