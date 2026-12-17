@@ -103,6 +103,11 @@ describe('Contacts sheet', () => {
 		expect(SOURCE).toMatch(/\.app-content-wrapper \{[^}]*--color-main-background: var\(--ct-panel\);/)
 	})
 
+	it('draws the phone search row 56px with a 44px transparent toggle (CtPhone)', () => {
+		expect(SOURCE).toMatch(/\.search-contacts-field \.input-field \{\s*margin-block-start: 0;/)
+		expect(SOURCE).toMatch(/\.app-navigation-toggle \{\s*--button-size: 44px;[^}]*background: transparent;/)
+	})
+
 	it('flips the dark scheme once, on the local names only', () => {
 		const dark = []
 		root.walkRules((rule) => {

@@ -164,6 +164,11 @@
 	padding: 8px 8px 8px 48px;
 }
 
+/* NcTextField keeps 6px above itself for a label the search field does not float. */
+:is(#content, #content-vue).app-contacts .search-contacts-field .input-field {
+	margin-block-start: 0;
+}
+
 :is(#content, #content-vue).app-contacts .search-contacts-field .input-field__main-wrapper {
 	height: 40px;
 }
@@ -677,9 +682,16 @@
 
 /* Phone: the list and the contact as screens. */
 @media (max-width: 1024px) {
+	/* The library sets the wrapper 8px down; CtPhone puts the toggle 6px under the bar. */
+	:is(#content, #content-vue).app-contacts .app-navigation-toggle-wrapper {
+		top: 0;
+	}
+
 	:is(#content, #content-vue).app-contacts .app-navigation-toggle {
+		--button-size: 44px;
 		width: 44px;
 		height: 44px;
+		background: transparent;
 		position: absolute;
 		left: 4px;
 		top: 6px;
