@@ -391,7 +391,7 @@ describe('zuiddrecht: every text pair reaches AA', () => {
 })
 
 describe('zuiddrecht: the dark workspace', () => {
-	it('sets the dark page and surface in both dark scopes, and no colour in the light', () => {
+	it('sets only the status tints in both dark scopes, and no colour in the light', () => {
 		// Outside the dark scopes the file holds geometry and type only (the
 		// login logo box, the workplace boards' measures): every colour there
 		// goes through a token, so no colour literal of its own, and the
@@ -418,43 +418,45 @@ describe('zuiddrecht: the dark workspace', () => {
 		expect(literals).toEqual([])
 
 		for (const scope of [OVERRIDES.media, OVERRIDES.explicit]) {
-			// The page and surface, and the two status tints the generated dark
-			// file leaves under AA for badge text (statusHueTints.spec.js).
-			expect(Object.keys(scope).sort()).toEqual([
-				'--color-background-plain',
-				'--color-background-plain-text',
-				'--nl-color-purple-light',
-				'--nl-color-teal-light',
-				SURFACE,
-			])
-			expect(scope['--color-background-plain']).toBe(scope[SURFACE])
+			// Page, surface and status tints all come from the generated file
+			// (withDarkWorkspace, withStatusTints): no dark scope is left here.
+			expect(Object.keys(scope)).toEqual([])
 		}
 	})
 
-	it('puts the workspace below the cards, where the generator put it above', () => {
-		const pinned = OVERRIDES.explicit[SURFACE]
-		expect(luminance(pinned)).toBeLessThan(luminance(MAIN_BACKGROUND.dark))
-		expect(luminance(GENERATED.explicit[SURFACE])).toBeGreaterThan(
-			luminance(MAIN_BACKGROUND.dark),
-		)
+	it('gets the workspace below the cards from the generator', () => {
+		for (const scope of [GENERATED.media, GENERATED.explicit]) {
+			expect(luminance(scope[SURFACE])).toBeLessThan(
+				luminance(MAIN_BACKGROUND.dark),
+			)
+			expect(scope['--color-background-plain']).toBe(scope[SURFACE])
+			expect(scope['--color-background-plain-text']).toBe(
+				'var(--color-main-text)',
+			)
+		}
 	})
 
-	it('outranks the generated dark file, which loads after it', () => {
-		// Same scopes, one more simple selector in front: (0,2,1) against (0,1,1).
-		const selectors = []
-		postcss
-			.parse(read('css/token-overrides/zuiddrecht.css'))
-			.walkRules((rule) => {
-				if (rule.nodes.some((node) => node.prop === SURFACE)) {
-					selectors.push(
-						...rule.selectors.map((sel) =>
-							sel.replace(/\s+/g, ' ').trim(),
-						),
-					)
-				}
-			})
-		expect(selectors.length).toBe(3)
-		expect(selectors.every((sel) => sel.startsWith(':root body'))).toBe(true)
+	it('gets the status tints from the generator, at AA for the badge text', () => {
+		// dossiq's badge text is the hue mixed 65% into the ink (statusHueTints.spec.js).
+		const mix = (hue, ink) =>
+			'#'
+			+ channels(hue)
+				.map((v, i) => Math.round(v * 0.65 + channels(ink)[i] * 0.35))
+				.map((v) => v.toString(16).padStart(2, '0'))
+				.join('')
+		for (const scope of [GENERATED.media, GENERATED.explicit]) {
+			for (const [hue, value] of [
+				['purple', '#762f8e'],
+				['teal', '#1d5e66'],
+			]) {
+				const tint = scope[`--nl-color-${hue}-light`]
+				expect(tint, hue).toMatch(/^#[0-9a-f]{6}$/i)
+				expect(
+					ratio(mix(value, scope['--nldesign-color-text']), tint),
+					hue,
+				).toBeGreaterThanOrEqual(4.5)
+			}
+		}
 	})
 })
 

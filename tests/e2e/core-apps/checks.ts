@@ -312,6 +312,56 @@ export async function hexMaskFindings(page: Page): Promise<Finding[]> {
 }
 
 /**
+ * A button follows its own size prop. In a compact bar (the header, an app
+ * content header or toolbar, the navigation search header, a list row's
+ * actions) a normal NcButton is the compact height and an icon-only button a
+ * square; only a button of the large size may reach 48px. A button taller
+ * than 40px that is not large, or an icon-only button wider than it is tall,
+ * is a finding.
+ */
+export async function buttonSizeFindings(page: Page): Promise<Finding[]> {
+	return page.evaluate(() => {
+		const out: { check: string; target: string; detail: string }[] = []
+		const BAR =
+			'#header, .app-navigation__search, .navigation-top, .top-bar, .app-content-header, .files-list__header, .list-item, .app-navigation-entry, .app-sidebar-header'
+		const path = (el: Element): string => {
+			const cls =
+				typeof el.className === 'string' && el.className
+					? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.')
+					: ''
+			return el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + cls
+		}
+		for (const el of Array.from(document.querySelectorAll('.button-vue'))) {
+			if (
+				el.closest(
+					'.cn-look-board, #body-login, .modal-wrapper, .input-field',
+				)
+			)
+				continue
+			if (!el.closest(BAR)) continue
+			const r = el.getBoundingClientRect()
+			if (r.width === 0 || r.height === 0) continue
+			if (el.classList.contains('button-vue--size-large')) continue
+			const hasText = !!el.querySelector('.button-vue__text:not(:empty)')
+			if (r.height > 40) {
+				out.push({
+					check: 'button-size',
+					target: path(el),
+					detail: `${Math.round(r.width)}x${Math.round(r.height)} in a compact bar, not size large`,
+				})
+			} else if (!hasText && r.width > r.height + 1) {
+				out.push({
+					check: 'button-size',
+					target: path(el),
+					detail: `icon-only button is ${Math.round(r.width)}x${Math.round(r.height)}, not a square`,
+				})
+			}
+		}
+		return out
+	})
+}
+
+/**
  * Talk's own surfaces, asserted where they were seen to fail under a token set:
  * the sidebar tabs fit their icon and label (T1), the composer's emoji button
  * does not sit over the placeholder (T2), and the conversation settings dialog

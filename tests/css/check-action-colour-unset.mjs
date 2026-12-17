@@ -426,7 +426,15 @@ async function checkDeclaredActionColour(page, { set, scheme }, files, sheet, no
 		...(system === 'nldesign' ? NLDESIGN_BUTTONS : {}),
 	}
 	const followsHere = reads && (scheme === 'light' || system !== 'nldesign')
+	// A set that declares its own login button background (proxyservices, from
+	// its sign-in board) keeps that button on its own colour by design.
+	const ownLoginButton = files.some((f) =>
+		/--nldesign-component-login-button-background-color\s*:/.test(sheet(f).now),
+	)
 	for (const [id, name] of Object.entries(buttons)) {
+		if (id === 'b7' && ownLoginButton) {
+			continue
+		}
 		if (followsHere && withAction[id + ' background'] !== ACTION_RGB) {
 			findings.notReached.push(
 				`${where}: ${name} is ${withAction[id + ' background']}, not the action colour`,
