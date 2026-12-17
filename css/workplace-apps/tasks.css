@@ -23,6 +23,7 @@
 	--ta-hover: var(--c-cobalt-50, var(--color-background-hover));
 	--ta-open: var(--c-cobalt-100, var(--color-primary-element-light));
 	--ta-edge: var(--c-cobalt-100, var(--color-border));
+	--ta-rule: var(--c-cobalt-200, var(--color-border-dark));
 	--ta-field-edge: var(--c-cobalt-400, var(--color-border-maxcontrast));
 	--ta-ink: var(--c-cobalt-700, var(--color-main-text));
 	--ta-strong: var(--c-cobalt-900, var(--color-main-text));
@@ -40,6 +41,7 @@
 		--ta-hover: var(--c-cobalt-700, var(--color-background-hover));
 		--ta-open: var(--c-cobalt-700, var(--color-primary-element-light));
 		--ta-edge: var(--c-cobalt-600, var(--color-border));
+		--ta-rule: var(--c-cobalt-600, var(--color-border-dark));
 		--ta-field-edge: var(--c-cobalt-300, var(--color-border-maxcontrast));
 		--ta-ink: var(--c-cobalt-100, var(--color-main-text));
 		--ta-strong: var(--c-white, var(--color-main-text));
@@ -57,6 +59,7 @@
 	--ta-hover: var(--c-cobalt-700, var(--color-background-hover));
 	--ta-open: var(--c-cobalt-700, var(--color-primary-element-light));
 	--ta-edge: var(--c-cobalt-600, var(--color-border));
+	--ta-rule: var(--c-cobalt-600, var(--color-border-dark));
 	--ta-field-edge: var(--c-cobalt-300, var(--color-border-maxcontrast));
 	--ta-ink: var(--c-cobalt-100, var(--color-main-text));
 	--ta-strong: var(--c-white, var(--color-main-text));
@@ -111,9 +114,10 @@
 	color: var(--ta-on-accent);
 }
 
-/* The header: the add field, the filter and sort toggles. */
+/* The header: the add field, the filter and sort toggles; 80px high with its
+ * padding, as the boards draw it. */
 :is(#content, #content-vue).app-tasks .header {
-	min-height: 64px;
+	min-height: 80px;
 	padding: 8px 8px 8px 50px;
 	background: var(--ta-header);
 }
@@ -178,16 +182,17 @@
 }
 
 :is(#content, #content-vue).app-tasks .grouped-tasks > ol {
-	border: 1px solid var(--ta-edge);
+	border: 1px solid var(--ta-rule);
 	border-radius: 10px;
 	overflow: hidden;
 	background: var(--ta-panel);
 }
 
+/* 49px with its rule: the boards draw a 48px row plus the 1px line. */
 :is(#content, #content-vue).app-tasks .task-item__body {
-	min-height: 48px;
+	min-height: 49px;
 	padding: 0 4px;
-	border-bottom: 1px solid var(--ta-edge);
+	border-bottom: 1px solid var(--ta-rule);
 	border-radius: 0;
 	background: var(--ta-panel);
 }
@@ -293,7 +298,7 @@
 }
 
 :is(#content, #content-vue).app-tasks .subtasks-container .task-item__body {
-	border-top: 1px solid var(--ta-edge);
+	border-top: 1px solid var(--ta-rule);
 	border-bottom: 0;
 }
 

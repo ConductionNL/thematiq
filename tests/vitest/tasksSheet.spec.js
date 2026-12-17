@@ -48,12 +48,22 @@ describe('tasks.css', () => {
 		})
 	})
 
-	it('draws the rows as one bordered card with 48px rows', () => {
+	it('draws the rows as one bordered card with 49px rows, as the boards measure', () => {
 		expect(declarations('.grouped-tasks > ol')).toMatchObject({
+			border: '1px solid var(--ta-rule)',
 			'border-radius': '10px',
 			overflow: 'hidden',
 		})
-		expect(declarations('.task-item__body')).toMatchObject({ 'min-height': '48px' })
+		expect(declarations('.task-item__body')).toMatchObject({
+			'min-height': '49px',
+			'border-bottom': '1px solid var(--ta-rule)',
+		})
+	})
+
+	it('draws the header 80px high and the navigation rows 44px apart by 2px', () => {
+		expect(declarations('.header')).toMatchObject({ 'min-height': '80px' })
+		expect(declarations('#app-navigation-vue')).toMatchObject({ '--tq-row': '44px' })
+		expect(declarations('#app-navigation-vue .app-navigation-list')).toMatchObject({ gap: '1px' })
 	})
 
 	it('keeps the checkbox a 44px target', () => {
