@@ -12,12 +12,12 @@
  * starts at `.app-mail` under the content element; every colour is a
  * variable.
  *
- * The folders are 34px rows in body text under a 34px New message button with
- * a pencil; with a conversation open they fold to a 64px rail that unfolds on
- * hover or keyboard focus. Unread is an 8px dot before the avatar, and the
+ * The folders are 44px rows in body text under the New message button with
+ * a pencil, in a 264px navigation that stays open with a conversation open.
+ * Unread is an 8px dot before the avatar, and the
  * date groups are for screen readers only. With no conversation open the pane
  * shows an envelope over Mail's heading. Attachments are rows with a typed
- * badge, and Reply starts its row. The list is one 410px white column
+ * badge, and Reply starts its row. The list is one 360px white column
  * of rows with a hairline between them, not floating rounded tiles: a 32px
  * initials circle in the primary's light tint, then sender, subject and a
  * one-line preview. The selected row is in the primary's light tint with a
@@ -76,8 +76,8 @@
 /* The list. */
 @media (min-width: 1024px) {
 	:is(#content, #content-vue).app-mail .splitpanes__pane-list {
-		flex: 0 0 410px !important;
-		width: 410px !important;
+		flex: 0 0 360px !important;
+		width: 360px !important;
 	}
 
 	:is(#content, #content-vue).app-mail .splitpanes__pane-details {
@@ -240,75 +240,21 @@
 	font-size: 14px;
 }
 
-/* With a conversation open the folders fold to the shared 64px rail
- * (css/workplace-layout.css, MlThread, MlFolding): this sheet only says when.
- * What is Mail's own in the rail stays here: New message as a 40px square,
- * the settings name gone, and the open account's folders alone. */
-:is(#content, #content-vue).app-mail:has(#mail-thread-header) {
-	--thematiq-rail: 1;
+/* The navigation is the boards' 264px column with 44px rows 46px apart, with a
+ * conversation open as well: no rail (MlInbox, MlPhone). The 34px row of the
+ * shared layout and the library's 4px list gap are set back here, for Mail only. */
+:is(#content, #content-vue).app-mail #app-navigation-vue {
+	--tq-row: 44px;
 }
 
-@media (min-width: 1024px) {
-	@container style(--thematiq-rail: 1) {
-		:is(#content, #content-vue).app-mail:has(#mail-thread-header)
-			#app-navigation-vue
-			.mail-navigation__new-message-button {
-			justify-content: center;
-			padding: 0 !important;
-		}
+:is(#content, #content-vue).app-mail #app-navigation-vue ul.app-navigation-list {
+	gap: 1px;
+}
 
-		:is(#content, #content-vue).app-mail:has(#mail-thread-header)
-			#app-navigation-vue
-			.mail-navigation__new-message-button
-			.button-vue {
-			width: 40px !important;
-			min-width: 40px !important;
-			height: 40px !important;
-			min-height: 40px !important;
-			padding: 0 !important;
-		}
-
-		:is(#content, #content-vue).app-mail:has(#mail-thread-header)
-			#app-navigation-vue
-			.mail-settings
-			.app-navigation-entry__name {
-			display: none;
-		}
-
-		/* The rail shows the folders of the account that is open, as MlThread
-		 * draws one account's rail: with several accounts the other accounts'
-		 * folders, and the shared views above the first account (Priority
-		 * inbox, All inboxes) unless one of them is open, wait in the full
-		 * column. An account's caption and folders are siblings in one list,
-		 * so the account is told apart by the caption before it. */
-		:is(#content, #content-vue).app-mail:has(#mail-thread-header)
-			#app-navigation-vue
-			.app-navigation-list:has(.app-navigation-caption ~ li .active)
-			> li:not(.app-navigation-caption ~ li):not(.app-navigation-caption):not(
-				:has(.active)
-			),
-		:is(#content, #content-vue).app-mail:has(#mail-thread-header)
-			#app-navigation-vue
-			.app-navigation-list
-			> li:has(.active)
-			~ .app-navigation-caption,
-		:is(#content, #content-vue).app-mail:has(#mail-thread-header)
-			#app-navigation-vue
-			.app-navigation-list
-			> li:has(.active)
-			~ .app-navigation-caption
-			~ li,
-		:is(#content, #content-vue).app-mail:has(#mail-thread-header)
-			#app-navigation-vue
-			.app-navigation-list
-			> .app-navigation-caption:has(~ .app-navigation-caption ~ li .active),
-		:is(#content, #content-vue).app-mail:has(#mail-thread-header)
-			#app-navigation-vue
-			.app-navigation-list
-			> .app-navigation-caption
-			~ li:has(~ .app-navigation-caption ~ li .active) {
-			display: none !important;
-		}
+@media (min-width: 1025px) {
+	:is(#content, #content-vue).app-mail
+		#app-navigation-vue.app-navigation__content {
+		width: 264px;
 	}
 }
 
