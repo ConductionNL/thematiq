@@ -1173,6 +1173,14 @@ a:not(:where(.button-vue, .button, [role='button'], .cn-banner-widget__action, .
 	box-shadow: var(--thematiq-menu-shadow, 0 8px 24px rgba(27, 28, 29, 0.12));
 }
 
+/* The notifications app gives its content a fixed 350px, so a set that sizes
+ * the panel (conduction-new: 408px) left the rows, their dividers and the
+ * dismiss-all row 56px short of the panel's right edge. At least the panel's
+ * width; a panel sized by its content keeps its 350px. */
+:where(body:not(#body-login)) #header #notifications .header-menu__content {
+	min-width: 100%;
+}
+
 /* Nextcloud pins the bell's wrapper to the viewport's right edge, so on a
  * desktop it opened about 200px right of the bell, under the user menu
  * (measured at 1440 in five sets). Anchored to the bell's own menu it opens
