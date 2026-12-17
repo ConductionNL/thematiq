@@ -10,7 +10,8 @@
  * starts at `.app-files` under the content element, except the file picker's,
  * which is mounted at the end of the body. Every colour is one of Nextcloud's
  * own variables, so each set draws the same board in its own colours and the
- * dark twin follows from the token flip.
+ * dark twin follows from the token flip. A set may size the New button, the
+ * row and its texts through --thematiq-files-* (Office EU does).
  *
  * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-layout-draws-mail-calendar-and-deck-as-the-boards
  */
@@ -139,8 +140,8 @@
 	#app-content-vue
 	.files-list__header-upload-button
 	button {
-	height: 36px !important;
-	min-height: 36px !important;
+	height: var(--thematiq-files-new-height, 36px) !important;
+	min-height: var(--thematiq-files-new-height, 36px) !important;
 	padding: 0 14px !important;
 	font-size: 14px !important;
 	font-weight: 600 !important;
@@ -261,7 +262,7 @@
 
 /* A row: 56px, a hex icon, the name with a muted extension, mono size, muted date. */
 :is(#content, #content-vue).app-files tr.files-list__row {
-	height: 56px !important;
+	height: var(--thematiq-files-row-height, 56px) !important;
 	border-bottom: 1px solid var(--tq-files-edge) !important;
 }
 
@@ -308,7 +309,7 @@
 
 :is(#content, #content-vue).app-files #app-content-vue .files-list__row-name-text {
 	padding: 4px 0 !important;
-	font-size: 15px !important;
+	font-size: var(--thematiq-files-name-size, 15px) !important;
 	font-weight: 600 !important;
 	color: var(--tq-files-ink) !important;
 }
@@ -334,7 +335,7 @@
 }
 
 :is(#content, #content-vue).app-files #app-content-vue .files-list__row-mtime {
-	font-size: 14px !important;
+	font-size: var(--thematiq-files-meta-size, 14px) !important;
 	color: var(--tq-files-muted) !important;
 	text-align: right !important;
 }

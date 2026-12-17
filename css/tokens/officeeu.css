@@ -274,4 +274,10 @@
 	   48px fields and button, the card's 16px corners. */
 	--thematiq-login-field-height: 48px;
 	--thematiq-login-button-height: 48px;
+	/* Files (design-system screens-src/officeeu/Files.buildmap.md): the New
+	   button 40px, rows 54px, the name 14px and the size and date 13px. */
+	--thematiq-files-new-height: 40px;
+	--thematiq-files-row-height: 54px;
+	--thematiq-files-name-size: 14px;
+	--thematiq-files-meta-size: 13px;
 }
