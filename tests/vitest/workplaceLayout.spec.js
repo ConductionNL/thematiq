@@ -925,7 +925,7 @@ describe("workplace layout: every app's standard structures", () => {
 		const row = leaf(
 			/#content-vue\) #app-navigation-vue :is\(\.app-navigation-entry, \.app-navigation-entry-link\)$/,
 		)
-		expect(row.toString()).toMatch(/min-height: 34px !important;/)
+		expect(row.toString()).toMatch(/min-height: var\(--tq-nav-row\) !important;/)
 		const title = leaf(/#app-sidebar-vue \.app-sidebar-header__mainname$/)
 		expect(title.toString()).toMatch(/font-size: 20px !important;/)
 		for (const rule of rules) {

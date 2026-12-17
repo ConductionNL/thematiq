@@ -82,7 +82,7 @@ describe('conduction-new shell, navigation button and dialogs', () => {
 		const e = declsFor((s) =>
 			s.endsWith('.app-navigation-entry, .app-navigation-entry-link)'),
 		)
-		expect(e['height']).toMatch(/^34px/)
+		expect(e['height']).toMatch(/^var\(--tq-nav-row, 34px\)/)
 		expect(e['border-radius']).toMatch(/^0/)
 	})
 

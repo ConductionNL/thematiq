@@ -606,7 +606,7 @@ the person's language is shown as written, else its base language, else the map'
 While the layout is `light`, `css/workplace-layout.css` MUST draw the standard app navigation of every
 app (`#app-navigation-vue`) as MlNav, ClNav and TbNav draw it: entries 34 px high in 14 px regular
 text, the active entry's label 600, a 16 px icon, a 10 px gap, the control radius and 1 px between
-entries, with 34 px action buttons; captions on one line with the name in 12 px semibold capitals in
+entries, with 34 px action buttons; the row height is the token `--tq-nav-row-height` (default 34 px), so an app sheet draws its own board's 44 px rows by setting the token, never by a higher-specificity `!important`; captions on one line with the name in 12 px semibold capitals in
 the muted text colour, cut with an ellipsis, and the caption's actions at the end; the new-item button
 of `NcAppNavigationNew` as the filled primary, 34 px high in 14 px semibold. The selected entry MUST be
 drawn the same in every app, by the navigation entry style the layout resolves

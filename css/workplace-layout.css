@@ -416,14 +416,13 @@ body:not(#body-login) {
 }
 
 :where(body:not(#body-login)) :is(#content, #content-vue) {
-	/* The navigation (REQ-TQSS-001): 34px rows in 14px, the active label 600,
-	 * a 16px icon, a 10px gap, 1px between rows, 34px action buttons; a
-	 * caption on one line in 12px semibold muted capitals, its actions at the
-	 * end. */
+	/* Navigation (REQ-TQSS-001): rows of --tq-nav-row-height, 34px by default. */
+	--tq-nav-row: var(--tq-nav-row-height, 34px);
+
 	& #app-navigation-vue {
 		& :is(.app-navigation-entry, .app-navigation-entry-link) {
-			min-height: 34px !important;
-			height: 34px;
+			min-height: var(--tq-nav-row) !important;
+			height: var(--tq-nav-row);
 		}
 
 		& .app-navigation-entry {
@@ -444,7 +443,7 @@ body:not(#body-login) {
 		& .app-navigation-entry__name {
 			font-size: 14px;
 			font-weight: 400;
-			line-height: 34px;
+			line-height: var(--tq-nav-row);
 		}
 
 		& .app-navigation-entry.active .app-navigation-entry__name {
@@ -456,15 +455,15 @@ body:not(#body-login) {
 		}
 
 		& :is(.app-navigation-entry, .app-navigation-caption__actions) .button-vue {
-			min-height: 34px !important;
-			height: 34px !important;
+			min-height: var(--tq-nav-row) !important;
+			height: var(--tq-nav-row) !important;
 		}
 
 		&
 			:is(.app-navigation-entry__utils, .app-navigation-caption__actions)
 			.button-vue--icon-only {
-			width: 34px !important;
-			min-width: 34px !important;
+			width: var(--tq-nav-row) !important;
+			min-width: var(--tq-nav-row) !important;
 			padding: 0 !important;
 		}
 
