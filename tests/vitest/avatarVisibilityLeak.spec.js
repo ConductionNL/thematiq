@@ -36,12 +36,18 @@ describe('avatar visibility', () => {
 		const offenders = []
 		for (const file of sheets(ROOT)) {
 			postcss.parse(readFileSync(file, 'utf8')).walkRules((rule) => {
-				if (!/avatar[^,{]*\s+\*|avatar[^,{]*\s*>\s*\*|avatar[^,{]*\s+img/i.test(rule.selector)) {
+				if (
+					!/avatar[^,{]*\s+\*|avatar[^,{]*\s*>\s*\*|avatar[^,{]*\s+img/i.test(
+						rule.selector,
+					)
+				) {
 					return
 				}
 				rule.walkDecls('visibility', (decl) => {
 					if (/visible/.test(decl.value)) {
-						offenders.push(`${file.slice(ROOT.length + 1)}: ${rule.selector.replace(/\s+/g, ' ').slice(0, 80)}`)
+						offenders.push(
+							`${file.slice(ROOT.length + 1)}: ${rule.selector.replace(/\s+/g, ' ').slice(0, 80)}`,
+						)
 					}
 				})
 			})
