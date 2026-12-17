@@ -126,8 +126,8 @@ describe('conduction-new: a hovered notification stays readable (thematiq#3544)'
 		expect(resolve(darkTokens(), 'var(--thematiq-notification-row-hover)')).toBe(
 			'#152D5C',
 		)
-		expect(resolve(lightTokens(), 'var(--thematiq-notification-row-hover)')).toBe(
-			'#DCE3F0',
-		)
+		expect(
+			resolve(lightTokens(), 'var(--thematiq-notification-row-hover)'),
+		).toBe('#DCE3F0')
 	})
 })
