@@ -1235,6 +1235,7 @@ body:not(#body-login) #notifications .notification-heading .notification-time {
 }
 
 body:not(#body-login) #notifications .notification-dismiss-button {
+	--button-size: 28px;
 	width: 28px;
 	min-width: 28px;
 	height: 28px;
