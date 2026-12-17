@@ -191,9 +191,9 @@ describe('Talk sheet', () => {
 		expect(dark[1].media).toBe('')
 		expect(dark[1].selector).toContain('[data-theme-dark]')
 		// The stream itself stays on that ground.
-		expect(
-			declarations('.scroller.messages-list__scroller').background,
-		).toBe('var(--tk-ground)')
+		expect(declarations('.scroller.messages-list__scroller').background).toBe(
+			'var(--tk-ground)',
+		)
 	})
 
 	it('sets no ground of the content panel itself (the shared rule paints it)', () => {
