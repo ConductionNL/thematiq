@@ -28,7 +28,9 @@ function declarations(selectorPart, endsWith = false) {
 		const selector = rule.selector.replace(/\s+/g, ' ')
 		if (
 			found === null
-			&& (endsWith ? selector.endsWith(selectorPart) : selector.includes(selectorPart))
+			&& (endsWith
+				? selector.endsWith(selectorPart)
+				: selector.includes(selectorPart))
 		) {
 			found = Object.fromEntries(
 				rule.nodes
@@ -50,9 +52,7 @@ describe('Contacts sheet', () => {
 
 	it('draws the navigation at 264px and the list at 300px', () => {
 		expect(declarations('.app-contacts #app-navigation-vue').width).toBe('264px')
-		expect(
-			declarations('.app-content-list.content-list').width,
-		).toBe('300px')
+		expect(declarations('.app-content-list.content-list').width).toBe('300px')
 	})
 
 	it('draws the wide New contact button as a 48px ghost', () => {
@@ -69,13 +69,19 @@ describe('Contacts sheet', () => {
 	})
 
 	it('draws list and header avatars as hexes', () => {
-		expect(declarations('.contacts-list__item-icon .avatardiv')['clip-path']).toBe('var(--ct-hex)')
-		expect(declarations('.contact-header-avatar__photo')['clip-path']).toBe('var(--ct-hex)')
+		expect(
+			declarations('.contacts-list__item-icon .avatardiv')['clip-path'],
+		).toBe('var(--ct-hex)')
+		expect(declarations('.contact-header-avatar__photo')['clip-path']).toBe(
+			'var(--ct-hex)',
+		)
 	})
 
 	it('keeps every icon button at a 44px or 40px target', () => {
 		expect(declarations('.quick-actions :is(').height).toBe('44px')
-		expect(declarations('.property__actions .action-item__menutoggle').height).toBe('44px')
+		expect(
+			declarations('.property__actions .action-item__menutoggle').height,
+		).toBe('44px')
 		expect(declarations('.contact-header-avatar__menu').height).toBe('40px')
 	})
 
@@ -88,7 +94,10 @@ describe('Contacts sheet', () => {
 
 	it('lays the property label column at 200px and the value at 300px', () => {
 		expect(declarations('.property__row .property__label').width).toBe('200px')
-		expect(declarations('.app-contacts .property__row .property__value', true).width).toBe('300px')
+		expect(
+			declarations('.app-contacts .property__row .property__value', true)
+				.width,
+		).toBe('300px')
 	})
 
 	it('draws the settings dialog address books on a 44px grid', () => {
@@ -98,14 +107,24 @@ describe('Contacts sheet', () => {
 	})
 
 	it('feeds the shared layout grounds through tokens, so dark is cobalt-800 as the Ct boards', () => {
-		expect(SOURCE).toMatch(/--thematiq-global-color-main-background: var\(--ct-panel\);/)
-		expect(SOURCE).toMatch(/--nldesign-component-navigation-background-color: var\(--ct-panel\);/)
-		expect(SOURCE).toMatch(/\.app-content-wrapper \{[^}]*--color-main-background: var\(--ct-panel\);/)
+		expect(SOURCE).toMatch(
+			/--thematiq-global-color-main-background: var\(--ct-panel\);/,
+		)
+		expect(SOURCE).toMatch(
+			/--nldesign-component-navigation-background-color: var\(--ct-panel\);/,
+		)
+		expect(SOURCE).toMatch(
+			/\.app-content-wrapper \{[^}]*--color-main-background: var\(--ct-panel\);/,
+		)
 	})
 
 	it('draws the phone search row 56px with a 44px transparent toggle (CtPhone)', () => {
-		expect(SOURCE).toMatch(/\.search-contacts-field \.input-field \{\s*margin-block-start: 0;/)
-		expect(SOURCE).toMatch(/\.app-navigation-toggle \{\s*--button-size: 44px;[^}]*background: transparent;/)
+		expect(SOURCE).toMatch(
+			/\.search-contacts-field \.input-field \{\s*margin-block-start: 0;/,
+		)
+		expect(SOURCE).toMatch(
+			/\.app-navigation-toggle \{\s*--button-size: 44px;[^}]*background: transparent;/,
+		)
 	})
 
 	it('flips the dark scheme once, on the local names only', () => {
@@ -141,7 +160,7 @@ describe('Contacts sheet', () => {
 		root.walkDecls(/^--ct-(?!hex)/, (decl) => vars.push(decl.value))
 		expect(vars.length).toBeGreaterThan(0)
 		for (const value of vars) {
-			expect(value).toMatch(/var\(--c-[a-z-]+\d*, var\(--color-/)
+			expect(value).toMatch(/var\(\s*--c-[a-z-]+\d*,\s*var\(--color-/)
 		}
 	})
 })

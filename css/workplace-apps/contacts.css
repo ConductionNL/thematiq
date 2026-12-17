@@ -44,7 +44,9 @@
 }
 
 @media (prefers-color-scheme: dark) {
-	:is(#content, #content-vue).app-contacts:not(:is([data-theme-light] *, [data-theme-light-highcontrast] *)),
+	:is(#content, #content-vue).app-contacts:not(
+			:is([data-theme-light] *, [data-theme-light-highcontrast] *)
+		),
 	.modal-mask:not(:is([data-theme-light] *, [data-theme-light-highcontrast] *)) {
 		--ct-panel: var(--c-cobalt-800, var(--color-main-background));
 		--ct-hover: var(--c-cobalt-700, var(--color-background-hover));
@@ -58,11 +60,17 @@
 		--ct-on-accent: var(--c-cobalt-900, var(--color-primary-element-text));
 		--ct-star: var(--c-orange-knvb, var(--color-warning-text));
 		--ct-initials: var(--c-white, var(--color-primary-element));
-		--ct-initials-ground: var(--c-cobalt-700, var(--color-primary-element-light));
+		--ct-initials-ground: var(
+			--c-cobalt-700,
+			var(--color-primary-element-light)
+		);
 	}
 }
 
-:is(#content, #content-vue).app-contacts:is([data-theme-dark] *, [data-theme-dark-highcontrast] *),
+:is(#content, #content-vue).app-contacts:is(
+		[data-theme-dark] *,
+		[data-theme-dark-highcontrast] *
+	),
 .modal-mask:is([data-theme-dark] *, [data-theme-dark-highcontrast] *) {
 	--ct-panel: var(--c-cobalt-800, var(--color-main-background));
 	--ct-hover: var(--c-cobalt-700, var(--color-background-hover));
@@ -80,7 +88,8 @@
 }
 
 /* Focus: one orange ring on every interactive element of the app and its dialog. */
-:is(#content, #content-vue).app-contacts :is(button, a, input, [tabindex], [role='checkbox']):focus-visible,
+:is(#content, #content-vue).app-contacts
+	:is(button, a, input, [tabindex], [role='checkbox']):focus-visible,
 .modal-mask #app-settings-dialog :is(button, a, input, [tabindex]):focus-visible {
 	outline: 2px solid var(--c-orange-knvb, var(--color-primary-element));
 	outline-offset: 2px;
@@ -117,7 +126,10 @@
 	background: var(--ct-panel);
 }
 
-:is(#content, #content-vue).app-contacts .group-drop-area .app-navigation-entry__actions .action-item__menutoggle,
+:is(#content, #content-vue).app-contacts
+	.group-drop-area
+	.app-navigation-entry__actions
+	.action-item__menutoggle,
 :is(#content, #content-vue).app-contacts .app-navigation-caption__actions button {
 	width: 40px;
 	height: 40px;
@@ -149,7 +161,9 @@
 	background: var(--ct-panel);
 }
 
-:is(#content, #content-vue).app-contacts .splitpanes__pane-list .app-content-list.content-list {
+:is(#content, #content-vue).app-contacts
+	.splitpanes__pane-list
+	.app-content-list.content-list {
 	width: 300px;
 	padding: 0 4px;
 	border-right: 1px solid var(--ct-edge);
@@ -169,7 +183,9 @@
 	margin-block-start: 0;
 }
 
-:is(#content, #content-vue).app-contacts .search-contacts-field .input-field__main-wrapper {
+:is(#content, #content-vue).app-contacts
+	.search-contacts-field
+	.input-field__main-wrapper {
 	height: 40px;
 }
 
@@ -190,7 +206,9 @@
 }
 
 /* Navigation counters: the app paints them with the warning colour; the build map wants the quiet pill. */
-:is(#content, #content-vue).app-contacts #app-navigation-vue.app-navigation__content .counter-bubble__counter {
+:is(#content, #content-vue).app-contacts
+	#app-navigation-vue.app-navigation__content
+	.counter-bubble__counter {
 	min-width: 22px;
 	height: 22px;
 	border-radius: 999px;
@@ -200,7 +218,10 @@
 	font-size: 12px;
 }
 
-:is(#content, #content-vue).app-contacts #app-navigation-vue.app-navigation__content .active .counter-bubble__counter {
+:is(#content, #content-vue).app-contacts
+	#app-navigation-vue.app-navigation__content
+	.active
+	.counter-bubble__counter {
 	background: var(--ct-accent);
 	color: var(--ct-on-accent);
 }
@@ -213,12 +234,20 @@
 	border-radius: 0;
 }
 
-:is(#content, #content-vue).app-contacts .contacts-list__item-wrapper .list-item:hover {
+:is(#content, #content-vue).app-contacts
+	.contacts-list__item-wrapper
+	.list-item:hover {
 	background: var(--ct-hover);
 }
 
-:is(#content, #content-vue).app-contacts .contacts-list__item-wrapper .list-item__wrapper--active .list-item,
-:is(#content, #content-vue).app-contacts .contacts-list__item-wrapper .list-item__wrapper--active .list-item:hover {
+:is(#content, #content-vue).app-contacts
+	.contacts-list__item-wrapper
+	.list-item__wrapper--active
+	.list-item,
+:is(#content, #content-vue).app-contacts
+	.contacts-list__item-wrapper
+	.list-item__wrapper--active
+	.list-item:hover {
 	background: var(--ct-open);
 	box-shadow: inset 3px 0 0 var(--ct-accent);
 	border-radius: 0 6px 6px 0;
@@ -237,21 +266,27 @@
 }
 
 /* The generated initials fill the whole hex on one ground that reads (AA), list and header alike. */
-:is(#content, #content-vue).app-contacts :is(.contacts-list__item-icon, .contact-header__avatar) .avatardiv__initials-wrapper {
+:is(#content, #content-vue).app-contacts
+	:is(.contacts-list__item-icon, .contact-header__avatar)
+	.avatardiv__initials-wrapper {
 	width: 100% !important;
 	height: 100% !important;
 	border-radius: 0 !important;
 	background: var(--ct-initials-ground) !important;
 }
 
-:is(#content, #content-vue).app-contacts :is(.contacts-list__item-icon, .contact-header__avatar) .avatardiv__initials {
+:is(#content, #content-vue).app-contacts
+	:is(.contacts-list__item-icon, .contact-header__avatar)
+	.avatardiv__initials {
 	width: 100% !important;
 	height: 100% !important;
 	color: var(--ct-initials) !important;
 	font-weight: 700;
 }
 
-:is(#content, #content-vue).app-contacts .contacts-list__item-icon .avatardiv__initials {
+:is(#content, #content-vue).app-contacts
+	.contacts-list__item-icon
+	.avatardiv__initials {
 	font-size: 14px !important;
 }
 
@@ -263,27 +298,41 @@
 	right: -4px;
 }
 
-:is(#content, #content-vue).app-contacts .contacts-list__item-wrapper .list-item-content {
+:is(#content, #content-vue).app-contacts
+	.contacts-list__item-wrapper
+	.list-item-content {
 	padding-left: 10px;
 }
 
-:is(#content, #content-vue).app-contacts .contacts-list__item-wrapper .list-item-content__name {
+:is(#content, #content-vue).app-contacts
+	.contacts-list__item-wrapper
+	.list-item-content__name {
 	font-weight: 600;
 	font-size: 15px;
 	color: var(--ct-strong);
 }
 
-:is(#content, #content-vue).app-contacts .contacts-list__item-wrapper .list-item-content__subname,
-:is(#content, #content-vue).app-contacts .contacts-list__item-wrapper .envelope__subtitle {
+:is(#content, #content-vue).app-contacts
+	.contacts-list__item-wrapper
+	.list-item-content__subname,
+:is(#content, #content-vue).app-contacts
+	.contacts-list__item-wrapper
+	.envelope__subtitle {
 	font-size: 13px;
 	color: var(--ct-muted);
 }
 
-:is(#content, #content-vue).app-contacts .contacts-list__item-wrapper .list-item__wrapper--active .list-item-content__subname {
+:is(#content, #content-vue).app-contacts
+	.contacts-list__item-wrapper
+	.list-item__wrapper--active
+	.list-item-content__subname {
 	color: var(--ct-ink);
 }
 
-:is(#content, #content-vue).app-contacts .contacts-list__item-wrapper .list-item-content__actions .action-item__menutoggle {
+:is(#content, #content-vue).app-contacts
+	.contacts-list__item-wrapper
+	.list-item-content__actions
+	.action-item__menutoggle {
 	width: 40px;
 	height: 40px;
 	min-width: 40px;
@@ -320,7 +369,9 @@
 	clip-path: var(--ct-hex);
 }
 
-:is(#content, #content-vue).app-contacts .contact-header-avatar__menu .action-item__menutoggle {
+:is(#content, #content-vue).app-contacts
+	.contact-header-avatar__menu
+	.action-item__menutoggle {
 	width: 40px;
 	height: 40px;
 	min-width: 40px;
@@ -343,7 +394,9 @@
 	color: var(--ct-strong);
 }
 
-:is(#content, #content-vue).app-contacts .contact-header__infos-title .input-field__main-wrapper {
+:is(#content, #content-vue).app-contacts
+	.contact-header__infos-title
+	.input-field__main-wrapper {
 	height: 44px;
 }
 
@@ -368,7 +421,9 @@
 	border-radius: 6px;
 }
 
-:is(#content, #content-vue).app-contacts .quick-actions :is(.button-vue, .action-item__menutoggle) {
+:is(#content, #content-vue).app-contacts
+	.quick-actions
+	:is(.button-vue, .action-item__menutoggle) {
 	width: 44px;
 	height: 44px;
 	min-width: 44px;
@@ -389,7 +444,9 @@
 	padding-top: 33px;
 }
 
-:is(#content, #content-vue).app-contacts .contact-header__actions .button-vue--secondary {
+:is(#content, #content-vue).app-contacts
+	.contact-header__actions
+	.button-vue--secondary {
 	height: 44px;
 	font-weight: 600;
 	font-size: 15px;
@@ -440,8 +497,14 @@
 }
 
 :is(#content, #content-vue).app-contacts .property__actions .action-item__menutoggle,
-:is(#content, #content-vue).app-contacts .property__value .button-vue--tertiary-no-background,
-:is(#content, #content-vue).app-contacts .last-edit .property__row .property__value .action-item__menutoggle {
+:is(#content, #content-vue).app-contacts
+	.property__value
+	.button-vue--tertiary-no-background,
+:is(#content, #content-vue).app-contacts
+	.last-edit
+	.property__row
+	.property__value
+	.action-item__menutoggle {
 	width: 44px;
 	height: 44px;
 	min-width: 44px;
@@ -449,7 +512,11 @@
 	color: var(--ct-accent);
 }
 
-:is(#content, #content-vue).app-contacts .last-edit .property__row .property__value .action-item__menutoggle {
+:is(#content, #content-vue).app-contacts
+	.last-edit
+	.property__row
+	.property__value
+	.action-item__menutoggle {
 	border: 1px solid var(--ct-field-edge);
 	border-radius: 6px;
 }
@@ -535,7 +602,10 @@
 	border-radius: 0;
 }
 
-:is(#content, #content-vue).app-contacts .related-resources .empty-content__icon svg {
+:is(#content, #content-vue).app-contacts
+	.related-resources
+	.empty-content__icon
+	svg {
 	fill: var(--ct-muted);
 }
 
@@ -662,7 +732,9 @@
 	color: var(--ct-muted);
 }
 
-.modal-mask:is(#app-settings-dialog, .app-settings) :is(.addressbook__share, .addressbook__menu) .action-item__menutoggle {
+.modal-mask:is(#app-settings-dialog, .app-settings)
+	:is(.addressbook__share, .addressbook__menu)
+	.action-item__menutoggle {
 	width: 44px;
 	height: 44px;
 	min-width: 44px;
@@ -670,7 +742,10 @@
 }
 
 /* The version line: the library hashes its class. */
-.modal-mask:is(#app-settings-dialog, .app-settings) .app-settings__content > div > div:last-child {
+.modal-mask:is(#app-settings-dialog, .app-settings)
+	.app-settings__content
+	> div
+	> div:last-child {
 	font-size: 14px;
 	color: var(--ct-muted);
 }
@@ -731,14 +806,18 @@
 		padding-top: 0;
 	}
 
-	:is(#content, #content-vue).app-contacts :is(.property--title, .property__row) .property__label {
+	:is(#content, #content-vue).app-contacts
+		:is(.property--title, .property__row)
+		.property__label {
 		width: 96px;
 		justify-content: center;
 		text-align: center;
 		font-size: 12px;
 	}
 
-	:is(#content, #content-vue).app-contacts :is(.property--title, .property__row) .property__value {
+	:is(#content, #content-vue).app-contacts
+		:is(.property--title, .property__row)
+		.property__value {
 		width: auto;
 		flex: 1;
 	}
