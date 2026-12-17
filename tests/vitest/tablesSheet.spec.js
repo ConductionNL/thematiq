@@ -127,6 +127,29 @@ describe('Tables sheet', () => {
 		expect(tab.height).toBe('auto !important')
 	})
 
+	it('starts the navigation filter 14px under the header, list-wide, with the magnifier', () => {
+		expect(declarations('.app-navigation__search:empty').padding).toBe('0')
+		expect(
+			declarations('.app-navigation-list > .filter-box')['padding-inline'],
+		).toBe('0')
+		expect(
+			declarations('#app-navigation-vue .filter-box .input-field').padding,
+		).toBe('0')
+		expect(declarations('.filter-box .input-field__main-wrapper').padding).toBe(
+			'0',
+		)
+		const icon = declarations(
+			'.NcTable .searchAndFilter) .input-field__main-wrapper::before',
+		)
+		expect(icon.background).toBe('var(--tl-muted)')
+		expect(icon.width).toBe('16px')
+		expect(
+			declarations('.NcTable .searchAndFilter) .input-field__input')[
+				'padding-inline-start'
+			],
+		).toBe('38px !important')
+	})
+
 	it('flips every local colour for both dark routes', () => {
 		const names = (selector) =>
 			Object.keys(declarations(selector)).filter((p) => p.startsWith('--tl-'))
