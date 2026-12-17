@@ -669,7 +669,7 @@
 	border: 1px solid var(--color-border);
 	border-radius: 10px 10px 0 0;
 	background-color: var(--color-main-background);
-	box-shadow: 0 8px 24px rgba(10, 23, 47, 0.16);
+	box-shadow: 0 8px 24px var(--color-box-shadow);
 }
 
 :is(#content, #content-vue).app-mail .floating-composer__header {
@@ -770,11 +770,11 @@
 }
 
 /* ---- Settings dialog (MlSettings): 900 x 800 panel, centred. The dialog is teleported to body. ---- */
-.modal-wrapper--large .modal-container {
+.modal-mask .modal-wrapper--large .modal-container {
 	height: 800px;
 	max-height: calc(100vh - 128px);
 }
 
-.modal-wrapper--large .app-settings__navigation .app-settings__title {
+.modal-mask .modal-wrapper--large .app-settings__navigation .app-settings__title {
 	padding-block: 20px 12px;
 }
