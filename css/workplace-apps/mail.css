@@ -647,7 +647,9 @@
 	font-weight: 600;
 }
 
-:is(#content, #content-vue).app-mail .envelope-list .envelope__subtitle__subject__text {
+:is(#content, #content-vue).app-mail
+	.envelope-list
+	.envelope__subtitle__subject__text {
 	/* Mail sets the weight on the subtitle (700 unread); a read row keeps its own. */
 	font-size: 15px;
 	font-weight: inherit;
@@ -727,7 +729,10 @@
 	opacity: 1;
 }
 
-:is(#content, #content-vue).app-mail .floating-composer .message-editor .message-body {
+:is(#content, #content-vue).app-mail
+	.floating-composer
+	.message-editor
+	.message-body {
 	padding: 12px 0;
 	font-size: 15px;
 	line-height: 1.55;
@@ -751,11 +756,14 @@
 /* ---- Phone (MlPhone): the folded navigation's toggle stays on screen. ---- */
 @media (max-width: 1024px) {
 	/* NcAppNavigation hides the closed column by a fixed 300px; it is 264px here, so its toggle sat off screen. */
-	:is(#content, #content-vue).app-mail .app-navigation:is(.app-navigation--close, .app-navigation--closed) {
+	:is(#content, #content-vue).app-mail
+		.app-navigation:is(.app-navigation--close, .app-navigation--closed) {
 		margin-inline-start: -264px;
 	}
 
-	:is(#content, #content-vue).app-mail .app-navigation:is(.app-navigation--close, .app-navigation--closed) .app-navigation-toggle {
+	:is(#content, #content-vue).app-mail
+		.app-navigation:is(.app-navigation--close, .app-navigation--closed)
+		.app-navigation-toggle {
 		width: 44px !important;
 		height: 44px !important;
 	}

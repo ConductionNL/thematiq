@@ -97,9 +97,7 @@
 	--tq-row: 44px;
 }
 
-:is(#content, #content-vue).app-settings
-	#app-navigation-vue
-	ul.app-navigation-list {
+:is(#content, #content-vue).app-settings #app-navigation-vue ul.app-navigation-list {
 	gap: 1px;
 }
 
@@ -128,7 +126,9 @@
 	border-radius: 6px;
 }
 
-:is(#content, #content-vue).app-settings #app-navigation-vue .app-navigation-entry-link {
+:is(#content, #content-vue).app-settings
+	#app-navigation-vue
+	.app-navigation-entry-link {
 	gap: 0 !important;
 	align-items: center;
 	padding: 0 !important;
@@ -136,7 +136,9 @@
 	color: var(--st-ink) !important;
 }
 
-:is(#content, #content-vue).app-settings #app-navigation-vue .app-navigation-entry-icon {
+:is(#content, #content-vue).app-settings
+	#app-navigation-vue
+	.app-navigation-entry-icon {
 	width: 44px !important;
 	min-width: 44px !important;
 	height: 44px !important;
@@ -258,7 +260,11 @@
 }
 
 :is(#content, #content-vue).app-settings
-	:is(.profile-contact-settings__subheading, .language-section__heading, .locale-section__heading) {
+	:is(
+		.profile-contact-settings__subheading,
+		.language-section__heading,
+		.locale-section__heading
+	) {
 	font: 700 17px/1.3 var(--font-face, Figtree, sans-serif);
 	color: var(--st-strong);
 	margin: 24px 0 8px;
@@ -276,7 +282,11 @@
 }
 
 :is(#content, #content-vue).app-settings
-	:is(.property .input-field__input, .native-datetime-picker--input, .property .textarea__input) {
+	:is(
+		.property .input-field__input,
+		.native-datetime-picker--input,
+		.property .textarea__input
+	) {
 	min-height: 40px;
 	border: 1px solid var(--st-field-edge) !important;
 	border-radius: 6px !important;
