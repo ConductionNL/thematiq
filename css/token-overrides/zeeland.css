@@ -60,6 +60,7 @@
 	body#body-login .thematiq-login-aside__inner {
 		inset-inline: 64px;
 		top: 56px;
+		text-align: start;
 	}
 
 	body#body-login .thematiq-login-aside__feature {
@@ -92,6 +93,7 @@
 	}
 
 	body#body-login .thematiq-login-aside__figure {
+		align-items: flex-start;
 		border-color: #ced5dd;
 		background: #ffffff;
 		color: #3d4853;
@@ -128,46 +130,77 @@ body#body-login .guest-box .login-box__wrapper > a {
 }
 
 @media (min-width: 1024px) {
-	:root:is(:has(> body[data-theme-dark]), :has(> body[data-themes*='dark'])) body#body-login .thematiq-login-aside {
+	:root:is(:has(> body[data-theme-dark]), :has(> body[data-themes*='dark']))
+		body#body-login
+		.thematiq-login-aside {
 		border-inline-start-color: #4b5663;
 		background:
-			linear-gradient(rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.35)) 0 62% / 100% 1px no-repeat,
-			repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.18) 0 6px, transparent 6px 16px) 0 100% / 100% 38% no-repeat,
+			linear-gradient(rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.35)) 0
+				62% / 100% 1px no-repeat,
+			repeating-linear-gradient(
+					90deg,
+					rgba(255, 255, 255, 0.18) 0 6px,
+					transparent 6px 16px
+				)
+				0 100% / 100% 38% no-repeat,
 			#3d4853;
 	}
 
-	:root:is(:has(> body[data-theme-dark]), :has(> body[data-themes*='dark'])) body#body-login .thematiq-login-aside::after {
+	:root:is(:has(> body[data-theme-dark]), :has(> body[data-themes*='dark']))
+		body#body-login
+		.thematiq-login-aside::after {
 		height: 100%;
 		width: 40%;
 		inset-inline: 0 auto;
-		background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+		background: linear-gradient(
+			90deg,
+			transparent,
+			rgba(255, 255, 255, 0.14),
+			transparent
+		);
 		animation: zeeland-sweep 20s linear infinite;
 	}
 
-	:root:is(:has(> body[data-theme-dark]), :has(> body[data-themes*='dark'])) body#body-login .thematiq-login-aside__feature,
-	:root:is(:has(> body[data-theme-dark]), :has(> body[data-themes*='dark'])) body#body-login .thematiq-login-aside__value {
+	:root:is(:has(> body[data-theme-dark]), :has(> body[data-themes*='dark']))
+		body#body-login
+		.thematiq-login-aside__feature,
+	:root:is(:has(> body[data-theme-dark]), :has(> body[data-themes*='dark']))
+		body#body-login
+		.thematiq-login-aside__value {
 		color: #ffffff;
 	}
 
-	:root:is(:has(> body[data-theme-dark]), :has(> body[data-themes*='dark'])) body#body-login .thematiq-login-aside__eyebrow,
-	:root:is(:has(> body[data-theme-dark]), :has(> body[data-themes*='dark'])) body#body-login .thematiq-login-aside__text {
+	:root:is(:has(> body[data-theme-dark]), :has(> body[data-themes*='dark']))
+		body#body-login
+		.thematiq-login-aside__eyebrow,
+	:root:is(:has(> body[data-theme-dark]), :has(> body[data-themes*='dark']))
+		body#body-login
+		.thematiq-login-aside__text {
 		color: #e6eaee;
 	}
 
-	:root:is(:has(> body[data-theme-dark]), :has(> body[data-themes*='dark'])) body#body-login .thematiq-login-aside__figure {
+	:root:is(:has(> body[data-theme-dark]), :has(> body[data-themes*='dark']))
+		body#body-login
+		.thematiq-login-aside__figure {
 		border-color: #4b5663;
 		background: #2b333c;
 		color: #e6eaee;
 	}
 
-	:root:is(:has(> body[data-theme-dark]), :has(> body[data-themes*='dark'])) body#body-login .thematiq-login-aside__label,
-	:root:is(:has(> body[data-theme-dark]), :has(> body[data-themes*='dark'])) body#body-login .thematiq-login-aside__caption {
+	:root:is(:has(> body[data-theme-dark]), :has(> body[data-themes*='dark']))
+		body#body-login
+		.thematiq-login-aside__label,
+	:root:is(:has(> body[data-theme-dark]), :has(> body[data-themes*='dark']))
+		body#body-login
+		.thematiq-login-aside__caption {
 		color: #b8c2cc;
 	}
 }
 
 @media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
-	:root:is(:has(> body[data-theme-dark]), :has(> body[data-themes*='dark'])) body#body-login .thematiq-login-aside::after {
+	:root:is(:has(> body[data-theme-dark]), :has(> body[data-themes*='dark']))
+		body#body-login
+		.thematiq-login-aside::after {
 		animation: none;
 		transform: translateX(100%);
 	}
@@ -175,46 +208,167 @@ body#body-login .guest-box .login-box__wrapper > a {
 
 /* The same, when the reader's system asks for dark and no theme is chosen. */
 @media (min-width: 1024px) and (prefers-color-scheme: dark) {
-	:root:not(:has(> body:is([data-theme-light], [data-theme-dark], [data-theme-light-highcontrast], [data-theme-dark-highcontrast]))) body#body-login .thematiq-login-aside {
+	:root:not(
+			:has(
+				> body:is(
+						[data-theme-light],
+						[data-theme-dark],
+						[data-theme-light-highcontrast],
+						[data-theme-dark-highcontrast]
+					)
+			)
+		)
+		body#body-login
+		.thematiq-login-aside {
 		border-inline-start-color: #4b5663;
 		background:
-			linear-gradient(rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.35)) 0 62% / 100% 1px no-repeat,
-			repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.18) 0 6px, transparent 6px 16px) 0 100% / 100% 38% no-repeat,
+			linear-gradient(rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.35)) 0
+				62% / 100% 1px no-repeat,
+			repeating-linear-gradient(
+					90deg,
+					rgba(255, 255, 255, 0.18) 0 6px,
+					transparent 6px 16px
+				)
+				0 100% / 100% 38% no-repeat,
 			#3d4853;
 	}
 
-	:root:not(:has(> body:is([data-theme-light], [data-theme-dark], [data-theme-light-highcontrast], [data-theme-dark-highcontrast]))) body#body-login .thematiq-login-aside::after {
+	:root:not(
+			:has(
+				> body:is(
+						[data-theme-light],
+						[data-theme-dark],
+						[data-theme-light-highcontrast],
+						[data-theme-dark-highcontrast]
+					)
+			)
+		)
+		body#body-login
+		.thematiq-login-aside::after {
 		height: 100%;
 		width: 40%;
 		inset-inline: 0 auto;
-		background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+		background: linear-gradient(
+			90deg,
+			transparent,
+			rgba(255, 255, 255, 0.14),
+			transparent
+		);
 		animation: zeeland-sweep 20s linear infinite;
 	}
 
-	:root:not(:has(> body:is([data-theme-light], [data-theme-dark], [data-theme-light-highcontrast], [data-theme-dark-highcontrast]))) body#body-login .thematiq-login-aside__feature,
-	:root:not(:has(> body:is([data-theme-light], [data-theme-dark], [data-theme-light-highcontrast], [data-theme-dark-highcontrast]))) body#body-login .thematiq-login-aside__value {
+	:root:not(
+			:has(
+				> body:is(
+						[data-theme-light],
+						[data-theme-dark],
+						[data-theme-light-highcontrast],
+						[data-theme-dark-highcontrast]
+					)
+			)
+		)
+		body#body-login
+		.thematiq-login-aside__feature,
+	:root:not(
+			:has(
+				> body:is(
+						[data-theme-light],
+						[data-theme-dark],
+						[data-theme-light-highcontrast],
+						[data-theme-dark-highcontrast]
+					)
+			)
+		)
+		body#body-login
+		.thematiq-login-aside__value {
 		color: #ffffff;
 	}
 
-	:root:not(:has(> body:is([data-theme-light], [data-theme-dark], [data-theme-light-highcontrast], [data-theme-dark-highcontrast]))) body#body-login .thematiq-login-aside__eyebrow,
-	:root:not(:has(> body:is([data-theme-light], [data-theme-dark], [data-theme-light-highcontrast], [data-theme-dark-highcontrast]))) body#body-login .thematiq-login-aside__text {
+	:root:not(
+			:has(
+				> body:is(
+						[data-theme-light],
+						[data-theme-dark],
+						[data-theme-light-highcontrast],
+						[data-theme-dark-highcontrast]
+					)
+			)
+		)
+		body#body-login
+		.thematiq-login-aside__eyebrow,
+	:root:not(
+			:has(
+				> body:is(
+						[data-theme-light],
+						[data-theme-dark],
+						[data-theme-light-highcontrast],
+						[data-theme-dark-highcontrast]
+					)
+			)
+		)
+		body#body-login
+		.thematiq-login-aside__text {
 		color: #e6eaee;
 	}
 
-	:root:not(:has(> body:is([data-theme-light], [data-theme-dark], [data-theme-light-highcontrast], [data-theme-dark-highcontrast]))) body#body-login .thematiq-login-aside__figure {
+	:root:not(
+			:has(
+				> body:is(
+						[data-theme-light],
+						[data-theme-dark],
+						[data-theme-light-highcontrast],
+						[data-theme-dark-highcontrast]
+					)
+			)
+		)
+		body#body-login
+		.thematiq-login-aside__figure {
 		border-color: #4b5663;
 		background: #2b333c;
 		color: #e6eaee;
 	}
 
-	:root:not(:has(> body:is([data-theme-light], [data-theme-dark], [data-theme-light-highcontrast], [data-theme-dark-highcontrast]))) body#body-login .thematiq-login-aside__label,
-	:root:not(:has(> body:is([data-theme-light], [data-theme-dark], [data-theme-light-highcontrast], [data-theme-dark-highcontrast]))) body#body-login .thematiq-login-aside__caption {
+	:root:not(
+			:has(
+				> body:is(
+						[data-theme-light],
+						[data-theme-dark],
+						[data-theme-light-highcontrast],
+						[data-theme-dark-highcontrast]
+					)
+			)
+		)
+		body#body-login
+		.thematiq-login-aside__label,
+	:root:not(
+			:has(
+				> body:is(
+						[data-theme-light],
+						[data-theme-dark],
+						[data-theme-light-highcontrast],
+						[data-theme-dark-highcontrast]
+					)
+			)
+		)
+		body#body-login
+		.thematiq-login-aside__caption {
 		color: #b8c2cc;
 	}
 }
 
 @media (min-width: 1024px) and (prefers-reduced-motion: reduce) and (prefers-color-scheme: dark) {
-	:root:not(:has(> body:is([data-theme-light], [data-theme-dark], [data-theme-light-highcontrast], [data-theme-dark-highcontrast]))) body#body-login .thematiq-login-aside::after {
+	:root:not(
+			:has(
+				> body:is(
+						[data-theme-light],
+						[data-theme-dark],
+						[data-theme-light-highcontrast],
+						[data-theme-dark-highcontrast]
+					)
+			)
+		)
+		body#body-login
+		.thematiq-login-aside::after {
 		animation: none;
 		transform: translateX(100%);
 	}
