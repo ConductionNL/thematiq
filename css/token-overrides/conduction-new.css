@@ -47,6 +47,9 @@
 	--thematiq-bell-count: 1;
 	--thematiq-notification-row-hover: var(--c-cobalt-100);
 	--conduction-new-notification-hover-ink: var(--c-cobalt-700);
+	--conduction-new-notification-action-ground: var(--c-white);
+	--thematiq-notification-action-ink: var(--c-blue-cobalt);
+	--thematiq-notification-action-hover-ink: var(--c-white);
 	--thematiq-notification-text-inset: 48px;
 	--conduction-motion-fast: 160ms;
 	--conduction-motion-enter: 320ms;
@@ -105,6 +108,8 @@
 		--conduction-new-bar-line: var(--c-cobalt-700);
 		--thematiq-notification-row-hover: var(--c-cobalt-700);
 		--conduction-new-notification-hover-ink: var(--c-cobalt-200);
+		--conduction-new-notification-action-ground: var(--c-cobalt-800);
+		--thematiq-notification-action-ink: var(--c-cobalt-100);
 	}
 }
 
@@ -112,6 +117,8 @@
 	--conduction-new-bar-line: var(--c-cobalt-700);
 	--thematiq-notification-row-hover: var(--c-cobalt-700);
 	--conduction-new-notification-hover-ink: var(--c-cobalt-200);
+	--conduction-new-notification-action-ground: var(--c-cobalt-800);
+	--thematiq-notification-action-ink: var(--c-cobalt-100);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1536,8 +1543,7 @@
 	min-height: 32px;
 	border: 1px solid var(--c-cobalt-300);
 	border-radius: 6px;
-	background: var(--c-white);
-	color: var(--c-blue-cobalt);
+	background: var(--conduction-new-notification-action-ground);
 }
 
 /* One ring everywhere: the kit's, drawn inset so the panel does not clip it. */
