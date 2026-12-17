@@ -130,4 +130,74 @@ describe('conduction-new: a hovered notification stays readable (thematiq#3544)'
 			resolve(lightTokens(), 'var(--thematiq-notification-row-hover)'),
 		).toBe('#DCE3F0')
 	})
+
+	for (const [scheme, tokens] of [
+		['light', lightTokens],
+		['dark', darkTokens],
+	]) {
+		it(`keeps 4.5:1 for a notification's action button in ${scheme}`, () => {
+			const t = tokens()
+			const ground = resolve(
+				t,
+				'var(--conduction-new-notification-action-ground)',
+			)
+			const ink = resolve(t, 'var(--thematiq-notification-action-ink)')
+			expect(ratio(ink, ground), `${ink} on ${ground}`).toBeGreaterThanOrEqual(
+				4.5,
+			)
+		})
+	}
+
+	it("lets the action button's label and wrapper take the button's own colour in every state (shared layer)", () => {
+		const inherit = []
+		postcss.parse(read('css/component-scopes.css')).walkRules((rule) => {
+			const selector = rule.selector.replace(/\s+/g, ' ')
+			if (
+				/#notifications \.notification-actions \.button-vue/.test(selector)
+				&& /\.button-vue__text/.test(selector)
+			) {
+				rule.walkDecls('color', (d) =>
+					inherit.push([
+						selector,
+						d.value + (d.important ? ' !important' : ''),
+					]),
+				)
+			}
+		})
+		expect(inherit).toHaveLength(1)
+		expect(inherit[0][1]).toBe('inherit !important')
+		// The wrapper too: a dark wrapper colour left the hovered label at 1.62:1 in the light.
+		expect(inherit[0][0]).toContain('.button-vue__wrapper')
+		expect(inherit[0][0]).not.toContain(':hover')
+	})
+
+	it("colours the action button above a set's own rule for the bell's buttons (4,2,1 in conduction-new)", () => {
+		const button = {}
+		postcss.parse(read('css/component-scopes.css')).walkRules((rule) => {
+			const selector = rule.selector.replace(/\s+/g, ' ')
+			if (
+				/#notifications \.notification-actions \.button-vue\.button-vue/.test(
+					selector,
+				)
+				&& !/__text/.test(selector)
+			) {
+				rule.walkDecls('color', (d) => {
+					button[/:hover/.test(selector) ? 'hover' : 'rest'] = [
+						selector,
+						d.value + (d.important ? ' !important' : ''),
+					]
+				})
+			}
+		})
+		expect(button.rest[1]).toBe(
+			'var(--thematiq-notification-action-ink, var(--color-primary-element-text)) !important',
+		)
+		expect(button.hover[1]).toBe(
+			'var(--thematiq-notification-action-hover-ink, var(--color-primary-element-text)) !important',
+		)
+		// Four ids: #header, two pins and #notifications, against the set's #header:not(#x) :is(#notifications) rule.
+		for (const [selector] of Object.values(button)) {
+			expect(selector).toContain('#header:not(#x):not(#y) #notifications')
+		}
+	})
 })
