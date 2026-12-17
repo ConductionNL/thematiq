@@ -54,6 +54,7 @@ class LayoutOptionsServiceTest extends TestCase {
 		'warmtepompacademie',
 		'conduction-new',
 		'baarn',
+		'zeeland',
 		'kvk',
 		'zuidwaard',
 		'rijkshuisstijl',
@@ -72,6 +73,7 @@ class LayoutOptionsServiceTest extends TestCase {
 		'zuiddrecht',
 		'conduction-new',
 		'baarn',
+		'zeeland',
 		'kvk',
 		'zuidwaard',
 		'rijkshuisstijl',
@@ -820,7 +822,7 @@ class LayoutOptionsServiceTest extends TestCase {
 	}//end testTheDarkBarNeedsTheLightLayout()
 
 	/**
-	 * Mail, Calendar and Deck get their own stylesheet on their own pages, only
+	 * Mail, Calendar, Deck and Tables get their own stylesheet on their own pages, only
 	 * with the light layout and whatever the header; any other app, Files
 	 * included, and a page without an app, gets none.
 	 *
@@ -830,7 +832,7 @@ class LayoutOptionsServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testMailCalendarAndDeckGetTheirOwnStylesheet(): void {
-		foreach (['mail', 'calendar', 'deck', 'files'] as $app) {
+		foreach (['mail', 'calendar', 'deck', 'files', 'tables'] as $app) {
 			$this->assertSame(
 				expected: ['workplace-apps/' . $app],
 				actual: $this->appSheets(tokenSet: 'zuiddrecht', appId: $app)
@@ -879,6 +881,26 @@ class LayoutOptionsServiceTest extends TestCase {
 			actual: $sheets->withContext(files: $utrecht, resolved: $this->service->resolved(tokenSet: 'utrecht'), context: 'login')
 		);
 	}//end testTheLoginSheetLoadsOnlyOffAUsersPage()
+
+	/**
+	 * The stripe's fill-in motion follows the last brand stripe sheet on every render that is not a user's
+	 * page, and never on a user's page, so the layout budget of a signed-in page stays the same.
+	 *
+	 * @spec openspec/specs/brand-stripe/spec.md#requirement-the-stripe-is-one-conditional-stylesheet
+	 *
+	 * @return void
+	 */
+	public function testTheStripeMotionLoadsOnlyOffAUsersPage(): void {
+		$sheets = new LayoutStylesheets();
+		$resolved = $this->service->resolved(tokenSet: 'zuiddrecht');
+		$files = $this->service->stylesheets(tokenSet: 'zuiddrecht');
+
+		$this->assertNotContains(needle: LayoutStylesheets::STRIPE_MOTION_STYLESHEET, haystack: $sheets->withContext(files: $files, resolved: $resolved, context: 'user'));
+		$login = $sheets->withContext(files: $files, resolved: $resolved, context: 'login');
+		$at = array_search(LayoutStylesheets::STRIPE_MOTION_STYLESHEET, $login, true);
+		$this->assertNotFalse($at);
+		$this->assertSame(expected: 'brand-stripe-login-only', actual: $login[((int)$at - 1)]);
+	}//end testTheStripeMotionLoadsOnlyOffAUsersPage()
 
 	/**
 	 * The app stylesheets a page of this app loads with this token set, as CssInjectionService picks them.

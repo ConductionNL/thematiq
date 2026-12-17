@@ -590,6 +590,8 @@ describe('every rule of the app sheets starts at an allowed root', () => {
 		'body:not(#body-login) #header',
 		'#openregister-mail-sidebar',
 		'.event-popover',
+		// The detailed editor Calendar mounts as a modal at the end of the body.
+		'.calendar-edit-full',
 		// The file picker Files mounts at the end of the body.
 		'.file-picker',
 		// The mask Calendar mounts with the quick popover; calendar.css only clears its dimming
@@ -669,6 +671,7 @@ describe('every rule of the app sheets starts at an allowed root', () => {
 			'mail.css',
 			'notes.css',
 			'spreed.css',
+			'tables.css',
 		])
 	})
 
@@ -922,7 +925,8 @@ describe('the app sheets hold no shared rule', () => {
 		},
 	)
 
-	it.each(['mail.css', 'deck.css', 'calendar.css', 'contacts.css'])(
+	// Deck draws its own navigation, card panel and tabs from the DeckApp build map, as Tables does.
+	it.each(['mail.css', 'calendar.css', 'contacts.css'])(
 		'%s styles no navigation row, caption, panel title or tab on its own',
 		(sheet) => {
 			const strays = []
