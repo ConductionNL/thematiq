@@ -99,8 +99,10 @@
 	}
 }
 
-:is([data-theme-dark], [data-theme-dark-highcontrast])
-	:is(#content, #content-vue).app-spreed {
+:is(#content, #content-vue).app-spreed:is(
+		[data-theme-dark] *,
+		[data-theme-dark-highcontrast] *
+	) {
 	--thematiq-global-color-main-background: var(--tk-ground);
 }
 
