@@ -84,6 +84,28 @@
 	--tk-halo: var(--c-white, #fff);
 }
 
+/* The content ground in the dark. The shared layout paints every app's
+ * content panel with !important from `--thematiq-global-color-main-background`
+ * (css/workplace-layout.css), so in the dark Talk's home sat on Nextcloud's
+ * grey while an open conversation's stream sat on cobalt-900
+ * (thematiq#3543). TkConversationDark draws the conversation on cobalt-900,
+ * so the panel takes that ground too, as the Tasks sheet does with its
+ * panel. The light scheme keeps the shared ground. */
+@media (prefers-color-scheme: dark) {
+	:is(#content, #content-vue).app-spreed:not(
+			:is([data-theme-light] *, [data-theme-light-highcontrast] *)
+		) {
+		--thematiq-global-color-main-background: var(--tk-ground);
+	}
+}
+
+:is(#content, #content-vue).app-spreed:is(
+		[data-theme-dark] *,
+		[data-theme-dark-highcontrast] *
+	) {
+	--thematiq-global-color-main-background: var(--tk-ground);
+}
+
 /* Focus: one orange ring with a halo on every interactive element. */
 :is(#content, #content-vue).app-spreed
 	:is(button, a, input, [tabindex]):not(
