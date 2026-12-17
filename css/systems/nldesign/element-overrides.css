@@ -1154,3 +1154,119 @@ body {
 		solid
 	);
 }
+
+/* THE NOTIFICATION ROWS, one layout for every set (Notifications boards).
+ * A row is a two-track grid on the notifications app's markup: subject and
+ * message in the first track, time and dismiss in the second, the whole row
+ * the link, the dismiss cross in place of the time on hover or focus. A set
+ * changes the look with the --thematiq-notification-* tokens (hover colour,
+ * row padding, time colour) and keeps its brand shapes (icon hex, message
+ * inset) in its own file. the set's own sheet loads after this one and wins. */
+body:not(#body-login) #notifications .notification {
+	position: relative;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	column-gap: 12px;
+	align-items: start;
+	padding: var(--thematiq-notification-row-padding, 12px 12px 12px 18px);
+	border-radius: 0;
+	background: transparent;
+}
+
+body:not(#body-login) #notifications .notification:is(:hover, :focus-within) {
+	background-color: var(
+		--thematiq-notification-row-hover,
+		var(--color-background-hover)
+	);
+}
+
+body:not(#body-login) #notifications .notification-subject {
+	display: flex;
+	grid-column: 1;
+	grid-row: 1;
+	align-items: flex-start;
+	gap: 12px;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+}
+
+body:not(#body-login) #notifications .notification-subject > .subject,
+body:not(#body-login) #notifications .notification-subject > .rich-text--wrapper {
+	min-width: 0;
+	padding-inline-start: 0;
+	overflow-wrap: anywhere;
+}
+
+body:not(#body-login) #notifications a.notification-subject::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+}
+
+body:not(#body-login) #notifications .notification-message,
+body:not(#body-login) #notifications .notification-full-message {
+	grid-column: 1;
+	margin: 4px 0 0;
+	padding-inline-start: var(--thematiq-notification-text-inset, 0);
+	color: var(--color-text-maxcontrast);
+	overflow-wrap: anywhere;
+}
+
+/* Time and dismiss sit above the row link so the cross stays clickable. */
+body:not(#body-login) #notifications .notification-heading {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	grid-column: 2;
+	grid-row: 1;
+	align-items: center;
+	gap: 4px;
+	min-height: 28px;
+	color: var(--color-text-maxcontrast);
+	font-family: inherit;
+	font-size: 12px;
+	white-space: nowrap;
+}
+
+body:not(#body-login) #notifications .notification-heading .notification-time {
+	margin: 0;
+	color: inherit;
+}
+
+body:not(#body-login) #notifications .notification-dismiss-button {
+	width: 28px;
+	min-width: 28px;
+	height: 28px;
+	min-height: 28px;
+	margin: 0;
+	border-radius: 6px;
+	opacity: 0;
+}
+
+body:not(#body-login)
+	#notifications
+	.notification:is(:hover, :focus-within)
+	.notification-dismiss-button,
+body:not(#body-login) #notifications .notification-dismiss-button:focus-visible {
+	opacity: 1;
+}
+
+body:not(#body-login) #notifications .notification-actions {
+	position: relative;
+	z-index: 1;
+	grid-column: 1 / -1;
+	margin: 8px 0 0;
+	padding-inline-start: var(--thematiq-notification-text-inset, 0);
+}
+
+body:not(#body-login) #notifications .empty-content {
+	padding: 40px 24px;
+	text-align: center;
+}
+
+@media (max-width: 719px) {
+	body:not(#body-login) #notifications .notification-dismiss-button {
+		opacity: 1;
+	}
+}
