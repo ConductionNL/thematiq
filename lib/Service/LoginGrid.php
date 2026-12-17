@@ -259,24 +259,49 @@ final class LoginGrid {
 			'gridWidth' => ($widget['gridWidth'] ?? self::COLUMNS),
 			'gridHeight' => ($widget['gridHeight'] ?? 1),
 		];
-		foreach ($place as $value) {
-			if (is_int($value) === false) {
-				return null;
-			}
-		}
-
-		$column = $place['gridX'];
-		$width = $place['gridWidth'];
-		if ($column < 0 || $width < 1 || $column + $width > self::COLUMNS) {
-			return null;
-		}
-
-		if ($place['gridY'] < 0 || $place['gridY'] > self::MAX_ROW || $place['gridHeight'] < 1 || $place['gridHeight'] > self::MAX_ROW) {
+		if (self::wholeNumbers(place: $place) === false || self::fits(place: $place) === false) {
 			return null;
 		}
 
 		return $place;
 	}//end place()
+
+	/**
+	 * Whether every coordinate of a place is a whole number.
+	 *
+	 * @param array<string, mixed> $place The place.
+	 *
+	 * @return bool True when they all are.
+	 */
+	private static function wholeNumbers(array $place): bool {
+		return array_filter($place, static fn (mixed $value): bool => is_int($value) === false) === [];
+	}//end wholeNumbers()
+
+	/**
+	 * Whether a place lies inside the grid's columns and rows.
+	 *
+	 * @param array{gridX: int, gridY: int, gridWidth: int, gridHeight: int} $place The place.
+	 *
+	 * @return bool True when it does.
+	 */
+	private static function fits(array $place): bool {
+		$column = $place['gridX'];
+		$width = $place['gridWidth'];
+		return $column >= 0 && $width >= 1 && $column + $width <= self::COLUMNS
+			&& self::inRows(row: $place['gridY'], height: $place['gridHeight']) === true;
+	}//end fits()
+
+	/**
+	 * Whether a row and a height lie inside the grid's rows.
+	 *
+	 * @param int $row The first row.
+	 * @param int $height The number of rows.
+	 *
+	 * @return bool True when they do.
+	 */
+	private static function inRows(int $row, int $height): bool {
+		return $row >= 0 && $row <= self::MAX_ROW && $height >= 1 && $height <= self::MAX_ROW;
+	}//end inRows()
 
 	/**
 	 * A widget's props in the page's language, by type.
