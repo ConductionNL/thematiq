@@ -114,6 +114,9 @@ class HeaderUserServiceTest extends TestCase {
 	/**
 	 * The service, with the script seam counted instead of emitted.
 	 *
+	 * @param IAvatarManager|null $avatars The avatar manager, or null for none.
+	 * @param IURLGenerator|null  $urls    The URL generator, or null for none.
+	 *
 	 * @return HeaderUserService
 	 */
 	private function service(?IAvatarManager $avatars = null, ?IURLGenerator $urls = null): HeaderUserService {
@@ -360,10 +363,11 @@ class HeaderUserServiceTest extends TestCase {
 	 */
 	private function urls(): IURLGenerator {
 		$urls = $this->createMock(originalClassName: IURLGenerator::class);
-		$urls->method('linkToRoute')->willReturnCallback(
-			fn (string $route, array $args): string => '/index.php/avatar/' . $args['userId'] . '/' . $args['size']
-				. ($route === 'core.avatar.getAvatar' ? '' : '?wrong-route')
-		);
+		$urls->method('linkToRoute')
+			->with('core.avatar.getAvatar')
+			->willReturnCallback(
+				fn (string $route, array $args): string => '/index.php/avatar/' . $args['userId'] . '/' . $args['size']
+			);
 
 		return $urls;
 	}//end urls()
