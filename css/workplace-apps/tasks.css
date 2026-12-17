@@ -34,6 +34,11 @@
 	--ta-accent: var(--c-cobalt-500, var(--color-primary-element));
 	--ta-on-accent: var(--c-white, var(--color-primary-element-text));
 	--ta-alert: var(--c-coral-600, var(--color-error-text));
+
+	/* The shared layout paints the navigation and the content ground with !important from these two
+	 * tokens; they take the panel: white in light, cobalt-800 in dark, as the boards draw it. */
+	--thematiq-global-color-main-background: var(--ta-panel);
+	--nldesign-component-navigation-background-color: var(--ta-panel);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -86,6 +91,26 @@
 	border-right: 1px solid var(--ta-edge);
 }
 
+/* Closed, the library slides the navigation out by min(300px, --app-navigation-max-width); at 264px
+ * wide that left its toggle 29px off screen on a phone. Capping the width puts it at the board's place. */
+:is(#content, #content-vue).app-tasks .app-navigation {
+	--app-navigation-max-width: 264px;
+}
+
+/* The toggle 6px right of the navigation's edge, in the header's 50px left padding (TaPhone). */
+:is(#content, #content-vue).app-tasks .app-navigation-toggle-wrapper {
+	top: 10px;
+	inset-inline-end: -17px;
+}
+
+:is(#content, #content-vue).app-tasks .app-navigation-toggle {
+	--button-size: 44px;
+	width: 44px;
+	height: 44px;
+	background: transparent;
+	color: var(--ta-accent);
+}
+
 /* The boards keep 2px between rows: the list's own 4px flex gap becomes 1px,
  * next to the shared layout's 1px row margin. */
 :is(#content, #content-vue).app-tasks #app-navigation-vue .app-navigation-list {
@@ -98,6 +123,26 @@
 	padding: 0;
 	border-radius: 0;
 	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+/* The app paints a list's colour as a round child inside the bullet; the boards fill the hex. */
+:is(#content, #content-vue).app-tasks :is(.app-navigation-entry__icon-bullet, .heading__icon-bullet) > div {
+	width: 100%;
+	height: 100%;
+	border-radius: 0;
+}
+
+/* Navigation icons sit in a 44px cell, cobalt-500; labels 15px cobalt-700 (TaList, TaWeek). */
+:is(#content, #content-vue).app-tasks #app-navigation-vue .app-navigation-entry-icon {
+	width: 44px;
+	min-width: 44px;
+	height: 44px;
+	color: var(--ta-accent);
+}
+
+:is(#content, #content-vue).app-tasks #app-navigation-vue .app-navigation-entry__name {
+	font-size: 15px;
+	color: var(--ta-ink);
 }
 
 /* Navigation counters: the app paints them with the warning colour; the build map wants the quiet pill. */
@@ -119,6 +164,8 @@
 /* The header: the add field, the filter and sort toggles; 80px high with its
  * padding, as the boards draw it. */
 :is(#content, #content-vue).app-tasks .header {
+	align-items: center;
+	gap: 8px;
 	min-height: 80px;
 	padding: 8px 8px 8px 50px;
 	background: var(--ta-header);
@@ -135,7 +182,7 @@
 	box-shadow: none;
 	padding-left: 38px;
 	font-weight: 500;
-	font-size: 15px;
+	font-size: 14px;
 	color: var(--ta-strong);
 }
 
@@ -152,9 +199,15 @@
 }
 
 :is(#content, #content-vue).app-tasks .header :is(.filter, .sortorder) .action-item__menutoggle {
+	--button-size: 44px;
 	width: 44px;
 	height: 44px;
 	color: var(--ta-accent);
+}
+
+:is(#content, #content-vue).app-tasks .header__input .input-field__input::placeholder {
+	color: var(--ta-accent);
+	opacity: 1;
 }
 
 /* A list block: the heading, then the rows as one bordered card. */
@@ -214,6 +267,7 @@
 
 /* The checkbox keeps its 44px target; the summary, tags and the icons of a row. */
 :is(#content, #content-vue).app-tasks .task-checkbox {
+	--default-clickable-area: 44px;
 	align-self: center;
 	height: 44px;
 	min-height: 44px;
@@ -225,14 +279,18 @@
 	justify-content: center;
 	width: 44px;
 	height: 44px;
+	/* The token layer colours every label through this token with !important. */
+	--nldesign-component-form-field-label-color: var(--ta-box);
 	color: var(--ta-box);
 }
 
 :is(#content, #content-vue).app-tasks .task-checkbox label.priority--high {
+	--nldesign-component-form-field-label-color: var(--ta-alert);
 	color: var(--ta-alert);
 }
 
 :is(#content, #content-vue).app-tasks .task-item--closed .task-checkbox label {
+	--nldesign-component-form-field-label-color: var(--ta-accent);
 	color: var(--ta-accent);
 }
 
@@ -279,6 +337,29 @@
 	color: var(--ta-ink);
 }
 
+:is(#content, #content-vue).app-tasks .task-body__icons .date__long {
+	width: auto;
+	max-width: none;
+	overflow: visible;
+}
+
+/* A row's list: its name 12px cobalt-500 after a 10 x 12 hex in the list colour. */
+:is(#content, #content-vue).app-tasks .task-body__icons .calendar {
+	font-size: 12px;
+	color: var(--ta-accent);
+}
+
+:is(#content, #content-vue).app-tasks .task-body__icons .calendar__indicator {
+	width: 10px;
+	height: 12px;
+	border-radius: 0;
+	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+:is(#content, #content-vue).app-tasks .task-body__icons .calendar__name {
+	max-width: 160px;
+}
+
 :is(#content, #content-vue).app-tasks .task-body__icons .date--overdue {
 	color: var(--ta-alert);
 	font-weight: 500;
@@ -289,6 +370,7 @@
 }
 
 :is(#content, #content-vue).app-tasks .task-body__icons :is(.action-item__menutoggle, .button-vue) {
+	--button-size: 44px;
 	width: 44px;
 	height: 44px;
 	color: var(--ta-accent);
@@ -415,10 +497,30 @@
 	color: var(--ta-alert);
 }
 
+/* The sidebar's and the add field's own grounds read --color-main-background; inside the app it is
+ * the panel (set on these descendants, where --ta-panel is already resolved, so no cycle). The calendar
+ * picker spans its row, as TaTask draws it. */
+:is(#content, #content-vue).app-tasks :is(#app-sidebar-vue, .header) {
+	--color-main-background: var(--ta-panel);
+	--vs-search-input-bg: var(--ta-panel);
+	--vs-dropdown-bg: var(--ta-panel);
+	--vs-border-color: var(--ta-field-edge);
+}
+
+:is(#content, #content-vue).app-tasks #app-sidebar-vue .property__item .v-select.select {
+	grid-column: 1 / -1;
+	width: 100%;
+}
+
 /* Phone: one pane at a time, the sidebar takes the whole width. */
 @media (max-width: 1023px) {
 	:is(#content, #content-vue).app-tasks .header {
 		padding-left: 50px;
+	}
+
+	/* TaPhone drops a row's date; the summary keeps the width. */
+	:is(#content, #content-vue).app-tasks .task-body__icons .date {
+		display: none;
 	}
 
 	:is(#content, #content-vue).app-tasks #app-sidebar-vue.app-sidebar {
