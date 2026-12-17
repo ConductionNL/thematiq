@@ -33,78 +33,114 @@ export const LANGUAGES = ['nl', 'en']
  */
 export function fieldsByType() {
 	return {
-		'login-text': [
-			{ key: 'title', label: t(APP_ID, 'Title'), i18n: true },
-			{
-				key: 'markdown',
-				label: t(APP_ID, 'Text (markdown)'),
-				i18n: true,
-				multiline: true,
-			},
-			{ key: 'expires', label: t(APP_ID, 'Shown until'), input: 'date' },
-		],
-		'login-notice': [
-			{
-				key: 'level',
-				label: t(APP_ID, 'Kind'),
-				options: [
-					['info', t(APP_ID, 'Information')],
-					['warning', t(APP_ID, 'Warning')],
-					['error', t(APP_ID, 'Outage')],
-				],
-			},
-			{ key: 'title', label: t(APP_ID, 'Title'), i18n: true },
-			{ key: 'text', label: t(APP_ID, 'Text'), i18n: true, multiline: true },
-			{ key: 'from', label: t(APP_ID, 'Shown from'), input: 'date' },
-			{ key: 'until', label: t(APP_ID, 'Shown until'), input: 'date' },
-		],
-		'login-links': [
-			{ key: 'title', label: t(APP_ID, 'Title'), i18n: true },
-			{
-				key: 'links',
-				label: t(APP_ID, 'Links'),
-				list: [
-					{ key: 'label', label: t(APP_ID, 'Label'), i18n: true },
-					{ key: 'url', label: t(APP_ID, 'Web address') },
-				],
-			},
-		],
-		'login-image': [
-			{ key: 'src', label: t(APP_ID, 'Image address') },
-			{ key: 'alt', label: t(APP_ID, 'Alternative text'), i18n: true },
-			{ key: 'link', label: t(APP_ID, 'Link address') },
-		],
-		'login-contact': [
-			{ key: 'title', label: t(APP_ID, 'Title'), i18n: true },
-			{
-				key: 'hours',
-				label: t(APP_ID, 'Opening hours'),
-				list: [
-					{ key: 'days', label: t(APP_ID, 'Days'), i18n: true },
-					{ key: 'time', label: t(APP_ID, 'Hours') },
-				],
-			},
-			{ key: 'phone', label: t(APP_ID, 'Phone') },
-			{ key: 'email', label: t(APP_ID, 'Email') },
-			{ key: 'address', label: t(APP_ID, 'Address'), i18n: true },
-		],
-		'login-figures': [
-			{
-				key: 'figures',
-				label: t(APP_ID, 'Figures'),
-				list: [
-					{ key: 'label', label: t(APP_ID, 'Label'), i18n: true },
-					{ key: 'value', label: t(APP_ID, 'Figure'), i18n: true },
-					{ key: 'caption', label: t(APP_ID, 'Caption'), i18n: true },
-				],
-			},
-		],
-		'login-feature': [
-			{ key: 'eyebrow', label: t(APP_ID, 'Eyebrow'), i18n: true },
-			{ key: 'title', label: t(APP_ID, 'Title'), i18n: true },
-			{ key: 'text', label: t(APP_ID, 'Text'), i18n: true, multiline: true },
+		'login-text': textFields(),
+		'login-notice': noticeFields(),
+		'login-links': linksFields(),
+		'login-image': imageFields(),
+		'login-contact': contactFields(),
+		'login-figures': figuresFields(),
+		'login-feature': featureFields(),
+	}
+}
+
+function textFields() {
+	return [
+		{ key: 'title', label: t(APP_ID, 'Title'), i18n: true },
+		{
+			key: 'markdown',
+			label: t(APP_ID, 'Text (markdown)'),
+			i18n: true,
+			multiline: true,
+		},
+		{ key: 'expires', label: t(APP_ID, 'Shown until'), input: 'date' },
+	]
+}
+
+function noticeLevelField() {
+	return {
+		key: 'level',
+		label: t(APP_ID, 'Kind'),
+		options: [
+			['info', t(APP_ID, 'Information')],
+			['warning', t(APP_ID, 'Warning')],
+			['error', t(APP_ID, 'Outage')],
 		],
 	}
+}
+
+function noticeFields() {
+	return [
+		noticeLevelField(),
+		{ key: 'title', label: t(APP_ID, 'Title'), i18n: true },
+		{ key: 'text', label: t(APP_ID, 'Text'), i18n: true, multiline: true },
+		{ key: 'from', label: t(APP_ID, 'Shown from'), input: 'date' },
+		{ key: 'until', label: t(APP_ID, 'Shown until'), input: 'date' },
+	]
+}
+
+function linksFields() {
+	return [
+		{ key: 'title', label: t(APP_ID, 'Title'), i18n: true },
+		{
+			key: 'links',
+			label: t(APP_ID, 'Links'),
+			list: [
+				{ key: 'label', label: t(APP_ID, 'Label'), i18n: true },
+				{ key: 'url', label: t(APP_ID, 'Web address') },
+			],
+		},
+	]
+}
+
+function imageFields() {
+	return [
+		{ key: 'src', label: t(APP_ID, 'Image address') },
+		{ key: 'alt', label: t(APP_ID, 'Alternative text'), i18n: true },
+		{ key: 'link', label: t(APP_ID, 'Link address') },
+	]
+}
+
+function hoursField() {
+	return {
+		key: 'hours',
+		label: t(APP_ID, 'Opening hours'),
+		list: [
+			{ key: 'days', label: t(APP_ID, 'Days'), i18n: true },
+			{ key: 'time', label: t(APP_ID, 'Hours') },
+		],
+	}
+}
+
+function contactFields() {
+	return [
+		{ key: 'title', label: t(APP_ID, 'Title'), i18n: true },
+		hoursField(),
+		{ key: 'phone', label: t(APP_ID, 'Phone') },
+		{ key: 'email', label: t(APP_ID, 'Email') },
+		{ key: 'address', label: t(APP_ID, 'Address'), i18n: true },
+	]
+}
+
+function figuresFields() {
+	return [
+		{
+			key: 'figures',
+			label: t(APP_ID, 'Figures'),
+			list: [
+				{ key: 'label', label: t(APP_ID, 'Label'), i18n: true },
+				{ key: 'value', label: t(APP_ID, 'Figure'), i18n: true },
+				{ key: 'caption', label: t(APP_ID, 'Caption'), i18n: true },
+			],
+		},
+	]
+}
+
+function featureFields() {
+	return [
+		{ key: 'eyebrow', label: t(APP_ID, 'Eyebrow'), i18n: true },
+		{ key: 'title', label: t(APP_ID, 'Title'), i18n: true },
+		{ key: 'text', label: t(APP_ID, 'Text'), i18n: true, multiline: true },
+	]
 }
 
 /**
@@ -352,52 +388,64 @@ export function createEditor(activeSet) {
  * @param {string} id A unique id prefix.
  * @return {object} The vnode.
  */
-function fieldInput(field, holder, id) {
-	const tag = field.multiline ? 'textarea' : 'input'
-	if (field.options) {
-		return h(
-			'select',
-			{
-				id,
-				value: holder[field.key] || field.options[0][0],
-				onChange: (e) => {
-					holder[field.key] = e.target.value
-				},
-			},
-			field.options.map(([value, label]) => h('option', { value }, label)),
-		)
-	}
-	if (!field.i18n) {
-		return h(tag, {
+function optionSelect(field, slot) {
+	const { holder, id } = slot
+	return h(
+		'select',
+		{
 			id,
-			type: field.input || 'text',
-			value: holder[field.key] || '',
-			onInput: (e) => {
+			value: holder[field.key] || field.options[0][0],
+			onChange: (e) => {
 				holder[field.key] = e.target.value
 			},
-		})
-	}
+		},
+		field.options.map(([value, label]) => h('option', { value }, label)),
+	)
+}
+
+function languageInput(field, slot) {
+	const { holder, id, tag, language } = slot
+	return h('label', { class: 'thematiq-login-editor__language' }, [
+		h('span', language.toUpperCase()),
+		h(tag, {
+			id: id + '-' + language,
+			lang: language,
+			value: inLanguage(holder[field.key], language),
+			onInput: (e) => {
+				holder[field.key] = withLanguage(
+					holder[field.key],
+					language,
+					e.target.value,
+				)
+			},
+		}),
+	])
+}
+
+function languageInputs(field, slot) {
 	return h(
 		'div',
 		{ class: 'thematiq-login-editor__languages' },
-		LANGUAGES.map((language) =>
-			h('label', { class: 'thematiq-login-editor__language' }, [
-				h('span', language.toUpperCase()),
-				h(tag, {
-					id: id + '-' + language,
-					lang: language,
-					value: inLanguage(holder[field.key], language),
-					onInput: (e) => {
-						holder[field.key] = withLanguage(
-							holder[field.key],
-							language,
-							e.target.value,
-						)
-					},
-				}),
-			]),
-		),
+		LANGUAGES.map((language) => languageInput(field, { ...slot, language })),
 	)
+}
+
+function fieldInput(field, holder, id) {
+	const tag = field.multiline ? 'textarea' : 'input'
+	if (field.options) {
+		return optionSelect(field, { holder, id })
+	}
+	if (field.i18n) {
+		return languageInputs(field, { holder, id, tag })
+	}
+	return h(tag, {
+		id,
+		type: field.input || 'text',
+		value: holder[field.key] || '',
+		onInput: (e) => {
+			holder[field.key] = e.target.value
+		},
+	})
 }
 
 /**
@@ -438,6 +486,53 @@ function labelledField(field, holder, id) {
  * @param {number} index Its position.
  * @return {object} The vnode.
  */
+function listField(field, ctx) {
+	const { props, base } = ctx
+	const rows = Array.isArray(props[field.key])
+		? props[field.key]
+		: (props[field.key] = [])
+	return h(
+		'div',
+		{ class: 'thematiq-login-editor__list thematiq-login-editor__wide' },
+		[
+			h('span', { class: 'thematiq-login-editor__label' }, field.label),
+			...rows.map((row, r) => listRow(field, { rows, base, r })),
+			h(
+				'button',
+				{ type: 'button', class: 'button', onClick: () => rows.push({}) },
+				t(APP_ID, 'Add row'),
+			),
+		],
+	)
+}
+
+function listRow(field, ctx) {
+	const { rows, base, r } = ctx
+	const prefix = base + '-' + field.key + '-' + r + '-'
+	return h('div', { class: 'thematiq-login-editor__row' }, [
+		...field.list.map((sub) => labelledField(sub, rows[r], prefix + sub.key)),
+		h(
+			'button',
+			{ type: 'button', class: 'button', onClick: () => rows.splice(r, 1) },
+			t(APP_ID, 'Remove row'),
+		),
+	])
+}
+
+function widgetErrors(errors) {
+	if (errors.length === 0) {
+		return null
+	}
+	return h(
+		'ul',
+		{
+			class: 'thematiq-login-editor__errors thematiq-login-editor__wide',
+			role: 'alert',
+		},
+		errors.map((e) => h('li', e.path + ': ' + e.reason)),
+	)
+}
+
 function widgetForm(state, widget, index) {
 	const fields = fieldsByType()[widget.widgetKey] || []
 	widget.props = widget.props || {}
@@ -453,72 +548,12 @@ function widgetForm(state, widget, index) {
 		},
 		[
 			h('legend', typeNames()[widget.widgetKey] || widget.widgetKey),
-			...fields.map((field) => {
-				if (field.list) {
-					const rows = Array.isArray(widget.props[field.key])
-						? widget.props[field.key]
-						: (widget.props[field.key] = [])
-					return h(
-						'div',
-						{
-							class: 'thematiq-login-editor__list thematiq-login-editor__wide',
-						},
-						[
-							h(
-								'span',
-								{ class: 'thematiq-login-editor__label' },
-								field.label,
-							),
-							...rows.map((row, r) =>
-								h('div', { class: 'thematiq-login-editor__row' }, [
-									...field.list.map((sub) =>
-										labelledField(
-											sub,
-											row,
-											base
-												+ '-'
-												+ field.key
-												+ '-'
-												+ r
-												+ '-'
-												+ sub.key,
-										),
-									),
-									h(
-										'button',
-										{
-											type: 'button',
-											class: 'button',
-											onClick: () => rows.splice(r, 1),
-										},
-										t(APP_ID, 'Remove row'),
-									),
-								]),
-							),
-							h(
-								'button',
-								{
-									type: 'button',
-									class: 'button',
-									onClick: () => rows.push({}),
-								},
-								t(APP_ID, 'Add row'),
-							),
-						],
-					)
-				}
-				return labelledField(field, widget.props, base + '-' + field.key)
-			}),
-			errors.length > 0
-				? h(
-						'ul',
-						{
-							class: 'thematiq-login-editor__errors thematiq-login-editor__wide',
-							role: 'alert',
-						},
-						errors.map((e) => h('li', e.path + ': ' + e.reason)),
-					)
-				: null,
+			...fields.map((field) =>
+				field.list
+					? listField(field, { props: widget.props, base })
+					: labelledField(field, widget.props, base + '-' + field.key),
+			),
+			widgetErrors(errors),
 			h(
 				'button',
 				{
@@ -583,10 +618,14 @@ function previewWidgets(state) {
  * @param {object} state The editor.
  * @return {object} The vnode.
  */
+function barSelect(label, select) {
+	return h('label', [h('span', label), select])
+}
+
 function editorBar(state) {
 	return h('div', { class: 'thematiq-login-editor__bar' }, [
-		h('label', [
-			h('span', t(APP_ID, 'Theme')),
+		barSelect(
+			t(APP_ID, 'Theme'),
 			h(
 				'select',
 				{
@@ -595,9 +634,9 @@ function editorBar(state) {
 				},
 				state.sets.map((set) => h('option', { value: set.id }, set.name)),
 			),
-		]),
-		h('label', [
-			h('span', t(APP_ID, 'Login form')),
+		),
+		barSelect(
+			t(APP_ID, 'Login form'),
 			h(
 				'select',
 				{
@@ -611,9 +650,9 @@ function editorBar(state) {
 					h('option', { value: 'end' }, t(APP_ID, 'Right side')),
 				],
 			),
-		]),
-		h('label', [
-			h('span', t(APP_ID, 'Preview language')),
+		),
+		barSelect(
+			t(APP_ID, 'Preview language'),
 			h(
 				'select',
 				{
@@ -626,7 +665,7 @@ function editorBar(state) {
 					h('option', { value: code }, code.toUpperCase()),
 				),
 			),
-		]),
+		),
 	])
 }
 
@@ -690,29 +729,27 @@ function editorAddRow(state, picked) {
  * @param {object} state The editor.
  * @return {object} The vnode.
  */
+function actionButton(label, props) {
+	const { extraClass = '', ...rest } = props
+	return h(
+		'button',
+		{ type: 'button', class: ('button ' + extraClass).trim(), ...rest },
+		label,
+	)
+}
+
 function editorActions(state) {
 	return h('div', { class: 'thematiq-login-editor__actions' }, [
-		h(
-			'button',
-			{
-				type: 'button',
-				class: 'button primary',
-				disabled: state.busy,
-				onClick: () => state.save(),
-			},
-			t(APP_ID, 'Save'),
-		),
+		actionButton(t(APP_ID, 'Save'), {
+			disabled: state.busy,
+			onClick: () => state.save(),
+			extraClass: 'primary',
+		}),
 		state.hasOverride
-			? h(
-					'button',
-					{
-						type: 'button',
-						class: 'button',
-						disabled: state.busy,
-						onClick: () => state.reset(),
-					},
-					t(APP_ID, "Reset to the theme's own"),
-				)
+			? actionButton(t(APP_ID, "Reset to the theme's own"), {
+					disabled: state.busy,
+					onClick: () => state.reset(),
+				})
 			: null,
 		h(
 			'span',
