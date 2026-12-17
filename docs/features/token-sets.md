@@ -91,6 +91,8 @@ npm run convert:theme -- path/to/theme.css --slug zwolle --name "Gemeente Zwolle
 
 After editing a set by hand, run `bash scripts/token-set-gate.sh`. It regenerates the dark variants, the contrast report, the token reference and the set counts in `css/public-bridge.css`. Then it runs the token-set tests.
 
+A set's `css/token-overrides/<set>.css` holds only what is that set's brand. A new rule whose selector targets an app or a shared component (`.app-*`, `#app-*`, `#content.app-*`, `.header-menu*`, `.modal-*`, `.button-vue*`, `#notifications`, `.unified-search*`) fails `tests/vitest/tokenOverrideSharedSelectors.spec.js`, which the gate runs. Put the rule in the shared layer, driven by tokens. If a selector really must stay in one set, list it with a reason in `css/token-overrides/shared-selector-allowlist.json`. Existing rules are baselined in `tests/fixtures/token-override-shared-selectors.json`; after moving some to the shared layer, shrink the baseline with `TOKEN_OVERRIDE_BASELINE_WRITE=1`.
+
 ## Adding a New Token Set
 
 To add support for a new organization:
