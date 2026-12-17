@@ -131,9 +131,10 @@
 	--nldesign-border-radius-pill: 100px;
 
 	/* The selected navigation entry: the rail style draws a meekrap line
-	 * beside it; where Nextcloud fills it solid it is meekrap with white. */
-	--nldesign-component-navigation-active-background-color: #C2004B;
-	--nldesign-component-navigation-active-color: #ffffff;
+	 * beside it on the meekrap tint, its label meekrap donker (7.32:1). A
+	 * white label on the tint failed AA (core-apps settings-personal). */
+	--nldesign-component-navigation-active-background-color: #FBE9EF;
+	--nldesign-component-navigation-active-color: #9D0318;
 
 	/* The count badge in the navigation: meekrap licht with white, 6.18:1. */
 	--nldesign-component-navigation-badge-background-color: #C2004B;
