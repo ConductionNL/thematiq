@@ -91,8 +91,8 @@
 	--conduction-new-bar-badge-ink: var(--c-blue-cobalt);
 	--conduction-new-bar-focus: var(--c-orange-knvb);
 	--conduction-new-bar-focus-halo: var(--c-cobalt-900);
-	--thematiq-navigation-entry-radius: 0;
-	--thematiq-navigation-new-height: 44px;
+	--thematiq-nav-radius: 0;
+	--thematiq-nav-new-height: 44px;
 	--thematiq-navigation-rail-width: 3px;
 	--thematiq-navigation-rail-radius: 0;
 	--thematiq-navigation-rail-weight: 700;
@@ -682,8 +682,8 @@
 	:is(.app-navigation-new, .cn-app-nav__primary-action)
 	.button-vue {
 	width: 100%;
-	height: var(--thematiq-navigation-new-height) !important;
-	min-height: var(--thematiq-navigation-new-height) !important;
+	height: var(--thematiq-nav-new-height) !important;
+	min-height: var(--thematiq-nav-new-height) !important;
 	border-radius: 6px !important;
 }
 

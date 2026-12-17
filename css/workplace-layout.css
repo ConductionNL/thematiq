@@ -404,10 +404,9 @@ body:not(#body-login) {
 			height: var(--tq-row) !important;
 		}
 
-		/* --thematiq-navigation-entry-radius: a set that draws square rows sets 0. */
 		& .app-navigation-entry {
 			border-radius: var(
-				--thematiq-navigation-entry-radius,
+				--thematiq-nav-radius,
 				var(--border-radius-element, 8px)
 			);
 		}
@@ -491,8 +490,8 @@ body:not(#body-login) {
 	/* The new-item button (NcAppNavigationNew): the filled primary, 34px in
 	 * 14px semibold. */
 	& .app-navigation-new .button-vue {
-		min-height: var(--thematiq-navigation-new-height, 34px) !important;
-		height: var(--thematiq-navigation-new-height, 34px) !important;
+		min-height: var(--thematiq-nav-new-height, 34px) !important;
+		height: var(--thematiq-nav-new-height, 34px) !important;
 		padding-block: 0 !important;
 		border-color: var(
 			--nldesign-color-button-primary-border,

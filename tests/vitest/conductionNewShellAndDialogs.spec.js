@@ -74,8 +74,8 @@ describe('conduction-new shell, navigation button and dialogs', () => {
 		const b = declsFor((s) =>
 			s.endsWith('.cn-app-nav__primary-action) .button-vue'),
 		)
-		expect(b['height']).toMatch(/^var\(--thematiq-navigation-new-height\)/)
-		expect(declsFor((s) => s === ':root')['--thematiq-navigation-new-height']).toBe(
+		expect(b['height']).toMatch(/^var\(--thematiq-nav-new-height\)/)
+		expect(declsFor((s) => s === ':root')['--thematiq-nav-new-height']).toBe(
 			'44px',
 		)
 		expect(b['border-radius']).toMatch(/^6px/)
@@ -83,7 +83,7 @@ describe('conduction-new shell, navigation button and dialogs', () => {
 
 	it('draws navigation entries square and 8px in, through the shared row rule', () => {
 		const root = declsFor((s) => s === ':root')
-		expect(root['--thematiq-navigation-entry-radius']).toBe('0')
+		expect(root['--thematiq-nav-radius']).toBe('0')
 		const list = declsFor((s) =>
 			s.endsWith('.app-navigation__list, .app-navigation-list)'),
 		)
