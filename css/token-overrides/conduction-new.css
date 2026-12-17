@@ -972,6 +972,29 @@
 	width: 100%;
 }
 
+/* Error pages (404, 403, expired share link) share the guest layout but are
+   not the sign-in page: no brand panel, no hero copy, a centred card on the
+   page ground. The sign-in hero belongs to pages that carry the login form. */
+:root body#body-login:has(.body-login-container)::before,
+:root body#body-login:has(.body-login-container)::after,
+:root body#body-login:has(.body-login-container) .wrapper::before {
+	display: none;
+}
+
+:root body#body-login:has(.body-login-container) {
+	/* One ground in light and dark: the page follows the user's theme like the
+	   card does, instead of a light page behind a dark card. */
+	color-scheme: light dark;
+	background-color: var(--color-background-hover) !important;
+}
+
+:root body#body-login:has(.body-login-container) .wrapper {
+	width: auto !important;
+	max-width: 500px !important;
+	margin-inline: auto !important;
+	padding-block-start: 48px !important;
+}
+
 /* The brand copy of the panel (board conduction/SignIn): the headline and
    the lead, white on the cobalt. Nextcloud has no slot for it, so the page's
    own pseudo-elements draw it, in the reader's language (nl, otherwise en):
