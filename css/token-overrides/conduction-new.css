@@ -48,8 +48,11 @@
 	--nldesign-component-dialog-border-radius: 10px;
 	--nldesign-component-dialog-box-shadow: none;
 	/* The backdrop is the ::before layer below, so the mask itself is
-	   clear; the action row is 8px apart and 28px in from both sides. */
+	   clear; a 1px outline on the container only (NcDialog's inner .dialog
+	   drew a second line before); the action row is 8px apart and 28px in
+	   from both sides. */
 	--thematiq-dialog-backdrop: transparent;
+	--thematiq-dialog-border: 1px solid var(--color-border);
 	--thematiq-dialog-actions-gap: 8px;
 	--thematiq-dialog-actions-padding-inline: 28px;
 	--thematiq-quick-add-labelled: 1;
@@ -702,11 +705,6 @@
 
 .modal-wrapper {
 	position: relative;
-}
-
-/* Dialog corner and shadow: the shared dialog tokens, set in :root above. */
-:root :is(.modal-container, .dialog) {
-	border: 1px solid var(--color-border);
 }
 
 :root :is(.dialog__name, .modal-header h2) {

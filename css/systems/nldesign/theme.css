@@ -1360,8 +1360,8 @@ button:not(.action-button):not(.cn-look-board *),
 	) !important;
 }
 
-/* The dialog backdrop and the gap and side padding of its action row, as
- * tokens a set can change. The library sets these in scoped (0,2,0) rules
+/* The dialog backdrop, its outline and the gap and side padding of its
+ * action row, as tokens a set can change. The library sets these in scoped (0,2,0) rules
  * that load after this sheet, so ':root body' gives (0,2,1) to win. Each
  * default is the library's own value: a set without the token looks the
  * same as before. */
@@ -1372,6 +1372,10 @@ button:not(.action-button):not(.cn-look-board *),
 		--thematiq-dialog-backdrop,
 		var(--thematiq-dialog-backdrop-library)
 	);
+}
+
+:root body .modal-container {
+	border: var(--thematiq-dialog-border, 0 none);
 }
 
 :root body .dialog__actions {
