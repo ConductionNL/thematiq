@@ -775,3 +775,63 @@ body#body-login .input-field__input:focus-visible {
 	background: transparent !important;
 	color: var(--officeeu-bar-ink) !important;
 }
+
+/* THE LOGIN BAND (SignIn.buildmap.md, boards SignIn and SignInDark): a navy
+ * band of 300px (200px on a phone) behind the white wordmark, the yellow
+ * block of the tag line top right; the card sits half on it. Navy and
+ * yellow are the bar's tokens, so the dark scheme follows them. */
+:root body#body-login {
+	background-image: linear-gradient(
+		to bottom,
+		var(--officeeu-bar) 0 300px,
+		transparent 300px
+	) !important;
+	background-repeat: no-repeat !important;
+}
+
+:root body#body-login::after {
+	content: '';
+	position: absolute;
+	top: 0;
+	inset-inline-end: 0;
+	width: 96px;
+	height: 4px;
+	background: var(--officeeu-bar-tag);
+}
+
+@media (max-width: 480px) {
+	:root body#body-login {
+		background-image: linear-gradient(
+			to bottom,
+			var(--officeeu-bar) 0 200px,
+			transparent 200px
+		) !important;
+	}
+}
+
+/* The footer line sits on the ground, without a sheet behind it. */
+:root body#body-login footer.guest-box {
+	background: transparent !important;
+	box-shadow: none !important;
+}
+
+/* The dark login: the ground #06060f, the card raised navy without a
+ * visible edge (its inner sheets take the card's colour), the fields on the
+ * dark bar navy with a #b8b9cc edge. */
+@media (prefers-color-scheme: dark) {
+	:root body#body-login {
+		background-color: #06060f !important;
+	}
+
+	:root body#body-login .guest-box.login-box {
+		--color-main-background: #1b1d49;
+
+		border-color: transparent !important;
+		background-color: #1b1d49 !important;
+	}
+
+	:root body#body-login .login-form .input-field__input {
+		border-color: #b8b9cc !important;
+		background-color: #0a0b2e !important;
+	}
+}
