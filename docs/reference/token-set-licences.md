@@ -67,6 +67,7 @@ The source `nl-design-system/themes@9cfc4c5a` is commit 9cfc4c5a292b3750e44a674e
 | `westervoort` | `@nl-design-system-unstable/westervoort-design-tokens` | 1.0.0 | nl-design-system/themes@9cfc4c5a | Use of logo and house style only by Gemeente Westervoort; permission from Gemeente Westervoort | restricted |
 | `xxllnc` | `@nl-design-system-unstable/xxllnc-design-tokens` | 1.0.0 | nl-design-system/themes@9cfc4c5a | Use of logo and house style only by XXLLNC; permission from XXLLNC | restricted |
 | `zaanstad` | `@nl-design-system-community/zaanstad-design-tokens` | 1.1.0 | nl-design-system/themes@9cfc4c5a | Use of logo and house style only by Gemeente Zaanstad; permission from Gemeente Zaanstad | restricted |
+| `zeeland` | `Provincie Zeeland brand guide (no published package)` | none | Beknopte huisstijlwijzer, May 2025 (zeeland.nl) | No published licence; a Conduction-made set derived from the province's public brand guide and used with Provincie Zeeland's permission. Colours, logo and motif are reserved for the province; DIN Next is a foundry licence and is not shipped, Barlow (OFL) is | restricted |
 | `zevenaar` | `@nl-design-system-unstable/zevenaar-design-tokens` | 1.0.0 | nl-design-system/themes@9cfc4c5a | Use of logo and house style only by Gemeente Zevenaar; permission from Gemeente Zevenaar | restricted |
 | `zwolle` | `@nl-design-system-unstable/zwolle-design-tokens` | 1.0.0 | nl-design-system/themes@9cfc4c5a | Use of logo and house style only by Gemeente Zwolle; permission from Gemeente Zwolle | restricted |
 
