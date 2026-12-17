@@ -670,13 +670,13 @@
 :is(#content, #content-vue)
 	#app-navigation-vue
 	:is(.app-navigation-entry, .app-navigation-entry-link) {
-	min-height: 34px !important;
-	height: 34px !important;
+	min-height: var(--tq-row) !important;
+	height: var(--tq-row) !important;
 	border-radius: 0 !important;
 }
 
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
-	line-height: 34px;
+	line-height: var(--tq-row);
 }
 
 /* Dialogs (NcModal, NcDialog). The backdrop is a layer, never an rgba fill:
@@ -1239,6 +1239,9 @@
 	--color-background-plain: var(--c-blue-cobalt);
 	--cn-hex-wave-light: var(--c-cobalt-100);
 	--cn-hex-wave-line: var(--c-cobalt-800);
+	/* the hex wave is this page's brand motion: the stripe fill stays still
+	   (css/brand-motion-stripe.css yields to kind grid) */
+	--brand-motion-kind: grid;
 }
 
 :root:has(> body#body-login > #thematiq-login-hexwave) {
