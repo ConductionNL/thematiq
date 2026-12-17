@@ -586,6 +586,218 @@ function doneTour() {
 	])
 }
 
+function themeIntro() {
+	return h(
+		'p',
+		t(
+			APP_ID,
+			'Nextcloud has a theme of its own: logo, colours and favicon. Thematiq sets them to the set, so the apps on phone and computer, the emails and the login page follow the house style too.',
+		),
+	)
+}
+
+function themeFollowsSwitch(choices) {
+	return switchCard({
+		id: 'tq-setup-follows',
+		label: t(APP_ID, 'Keep the Nextcloud theme in line with the set'),
+		checked: choices.nextcloudThemeFollows,
+		onChange: (on) => {
+			choices.nextcloudThemeFollows = on
+		},
+		hint: t(
+			APP_ID,
+			'Also on the next change of set. Off: Thematiq leaves the Nextcloud theme alone.',
+		),
+	})
+}
+
+// The value goes into another translated line: not escaped twice (Vue writes text, not HTML).
+function nowLine(value) {
+	return t(APP_ID, 'Now: {value}', { value: value || '-' }, undefined, PLAIN)
+}
+
+function fileName(path) {
+	return path ? path.split('/').pop() : '-'
+}
+
+function nowImage(now, slot, uploaded, own) {
+	const stored = now[slot] || {}
+	if (stored.custom !== true) {
+		return own
+	}
+	return stored.file ? fileName(stored.file) : uploaded
+}
+
+function colourSwatch(colour) {
+	return h('span', {
+		class: 'tq-setup__cell-preview',
+		style: { background: colour || 'transparent' },
+		'aria-hidden': 'true',
+	})
+}
+
+function imagePreview(path) {
+	return h(
+		'span',
+		{
+			class: 'tq-setup__cell-preview tq-setup__cell-preview--image',
+			'aria-hidden': 'true',
+		},
+		path ? [h('img', { src: appFile(path), alt: '' })] : [],
+	)
+}
+
+function themeCell(label, preview, value, lines) {
+	return h('div', { class: 'tq-setup__cell' }, [
+		h('span', { class: 'tq-setup__cell-label' }, label),
+		preview,
+		h('strong', value),
+		...lines
+			.filter(Boolean)
+			.map((line) => h('span', { class: 'tq-setup__hint' }, line)),
+	])
+}
+
+function logoCell(theming, now) {
+	return themeCell(
+		t(APP_ID, 'Logo'),
+		imagePreview(logoFor(theming)),
+		fileName(theming.logo),
+		[
+			theming.logo_dark ? t(APP_ID, 'With a dark version.') : null,
+			nowLine(
+				nowImage(
+					now,
+					'logo',
+					t(APP_ID, 'An uploaded logo'),
+					t(APP_ID, 'Nextcloud logo'),
+				),
+			),
+		],
+	)
+}
+
+function faviconCell(theming, now) {
+	const favicon = theming.favicon || theming.logo
+	return themeCell(
+		t(APP_ID, 'Favicon'),
+		imagePreview(favicon),
+		fileName(favicon),
+		[
+			t(APP_ID, 'In the browser tab and on the home screen of your phone.'),
+			nowLine(
+				nowImage(
+					now,
+					'favicon',
+					t(APP_ID, 'An uploaded favicon'),
+					t(APP_ID, 'Nextcloud favicon'),
+				),
+			),
+		],
+	)
+}
+
+// "Now" is Nextcloud's stored theme, the same for every viewer and in light and dark.
+function themeCells(theming, now) {
+	return [
+		themeCell(
+			t(APP_ID, 'Primary colour'),
+			colourSwatch(theming.primary_color),
+			theming.primary_color || '-',
+			[nowLine(now.primary_color)],
+		),
+		themeCell(
+			t(APP_ID, 'Background colour'),
+			colourSwatch(theming.background_color),
+			theming.background_color || '-',
+			[nowLine(now.background_color)],
+		),
+		logoCell(theming, now),
+		faviconCell(theming, now),
+	]
+}
+
+function loginIntro() {
+	return h(
+		'p',
+		t(
+			APP_ID,
+			'The login page is the first thing everyone sees. Choose whether it follows the house style or stays as Nextcloud draws it.',
+		),
+	)
+}
+
+function loginStyles() {
+	return [
+		[
+			'house-style',
+			t(APP_ID, 'Follow the house style'),
+			t(
+				APP_ID,
+				'A plain background in the colour of the set, the logo above it, the login card with the primary button.',
+			),
+		],
+		[
+			'nextcloud',
+			t(APP_ID, 'Nextcloud default'),
+			t(
+				APP_ID,
+				"Nextcloud's own background image and layout. Only the logo changes.",
+			),
+		],
+	]
+}
+
+function loginStyleCards(choices) {
+	return h(
+		'div',
+		{
+			class: 'tq-setup__cards tq-setup__cards--stack',
+			role: 'radiogroup',
+			'aria-labelledby': 'tq-setup-login-label',
+		},
+		loginStyles().map(([value, label, text]) =>
+			radioCard({
+				name: 'tq-setup-login',
+				value,
+				checked: choices.loginStyle === value,
+				onPick: (picked) => {
+					choices.loginStyle = picked
+				},
+				children: [
+					h('strong', label),
+					h('span', { class: 'tq-setup__hint' }, text),
+				],
+			}),
+		),
+	)
+}
+
+function sloganCheck(choices) {
+	return h('div', { class: 'tq-setup__check' }, [
+		h('input', {
+			id: 'tq-setup-slogan',
+			type: 'checkbox',
+			class: 'checkbox',
+			checked: choices.hideSlogan,
+			'aria-describedby': 'tq-setup-slogan-hint',
+			onChange: (event) => {
+				choices.hideSlogan = event.target.checked === true
+			},
+		}),
+		h(
+			'label',
+			{ for: 'tq-setup-slogan' },
+			t(APP_ID, 'Hide the Nextcloud slogan'),
+		),
+		h(
+			'p',
+			{ id: 'tq-setup-slogan-hint', class: 'tq-setup__hint' },
+			t(APP_ID, 'The slogan stays in the theme, but not under the logo.'),
+		),
+	])
+}
+
 /**
  * The wizard component.
  *
@@ -1240,113 +1452,14 @@ export const SetupWizard = {
 		nextcloudTheme() {
 			const choices = this.state.choices
 			const theming = this.chosenSet.theming || {}
-			// "Now" is Nextcloud's stored theme, the same for every viewer and in light and dark.
-			const now = this.state.nextcloudNow
-			// The value goes into another translated line: not escaped twice (Vue writes text, not HTML).
-			const nowLine = (value) =>
-				t(APP_ID, 'Now: {value}', { value: value || '-' }, undefined, {
-					escape: false,
-				})
-			const file = (path) => (path ? path.split('/').pop() : '-')
-			const nowImage = (slot, uploaded, own) => {
-				const stored = now[slot] || {}
-				if (stored.custom !== true) {
-					return own
-				}
-				return stored.file ? file(stored.file) : uploaded
-			}
-			const swatch = (colour) =>
-				h('span', {
-					class: 'tq-setup__cell-preview',
-					style: { background: colour || 'transparent' },
-					'aria-hidden': 'true',
-				})
-			const image = (path) =>
-				h(
-					'span',
-					{
-						class: 'tq-setup__cell-preview tq-setup__cell-preview--image',
-						'aria-hidden': 'true',
-					},
-					path ? [h('img', { src: appFile(path), alt: '' })] : [],
-				)
-			const cell = (label, preview, value, lines) =>
-				h('div', { class: 'tq-setup__cell' }, [
-					h('span', { class: 'tq-setup__cell-label' }, label),
-					preview,
-					h('strong', value),
-					...lines
-						.filter(Boolean)
-						.map((line) => h('span', { class: 'tq-setup__hint' }, line)),
-				])
-			const favicon = theming.favicon || theming.logo
 			return h('div', { class: 'tq-setup__step' }, [
+				themeIntro(),
+				themeFollowsSwitch(choices),
 				h(
-					'p',
-					t(
-						APP_ID,
-						'Nextcloud has a theme of its own: logo, colours and favicon. Thematiq sets them to the set, so the apps on phone and computer, the emails and the login page follow the house style too.',
-					),
+					'div',
+					{ class: 'tq-setup__cells tq-setup__cells--four' },
+					themeCells(theming, this.state.nextcloudNow),
 				),
-				switchCard({
-					id: 'tq-setup-follows',
-					label: t(
-						APP_ID,
-						'Keep the Nextcloud theme in line with the set',
-					),
-					checked: choices.nextcloudThemeFollows,
-					onChange: (on) => {
-						choices.nextcloudThemeFollows = on
-					},
-					hint: t(
-						APP_ID,
-						'Also on the next change of set. Off: Thematiq leaves the Nextcloud theme alone.',
-					),
-				}),
-				h('div', { class: 'tq-setup__cells tq-setup__cells--four' }, [
-					cell(
-						t(APP_ID, 'Primary colour'),
-						swatch(theming.primary_color),
-						theming.primary_color || '-',
-						[nowLine(now.primary_color)],
-					),
-					cell(
-						t(APP_ID, 'Background colour'),
-						swatch(theming.background_color),
-						theming.background_color || '-',
-						[nowLine(now.background_color)],
-					),
-					cell(
-						t(APP_ID, 'Logo'),
-						image(logoFor(theming)),
-						file(theming.logo),
-						[
-							theming.logo_dark
-								? t(APP_ID, 'With a dark version.')
-								: null,
-							nowLine(
-								nowImage(
-									'logo',
-									t(APP_ID, 'An uploaded logo'),
-									t(APP_ID, 'Nextcloud logo'),
-								),
-							),
-						],
-					),
-					cell(t(APP_ID, 'Favicon'), image(favicon), file(favicon), [
-						t(
-							APP_ID,
-							'In the browser tab and on the home screen of your phone.',
-						),
-						nowLine(
-							nowImage(
-								'favicon',
-								t(APP_ID, 'An uploaded favicon'),
-								t(APP_ID, 'Nextcloud favicon'),
-							),
-						),
-					]),
-				]),
 				h('p', { class: 'tq-setup__info' }, [
 					svgIcon(mdiInformationOutline),
 					h(
@@ -1362,32 +1475,8 @@ export const SetupWizard = {
 
 		loginPage() {
 			const choices = this.state.choices
-			const styles = [
-				[
-					'house-style',
-					t(APP_ID, 'Follow the house style'),
-					t(
-						APP_ID,
-						'A plain background in the colour of the set, the logo above it, the login card with the primary button.',
-					),
-				],
-				[
-					'nextcloud',
-					t(APP_ID, 'Nextcloud default'),
-					t(
-						APP_ID,
-						"Nextcloud's own background image and layout. Only the logo changes.",
-					),
-				],
-			]
 			return h('div', { class: 'tq-setup__step' }, [
-				h(
-					'p',
-					t(
-						APP_ID,
-						'The login page is the first thing everyone sees. Choose whether it follows the house style or stays as Nextcloud draws it.',
-					),
-				),
+				loginIntro(),
 				h('div', { class: 'tq-setup__login' }, [
 					h('div', { class: 'tq-setup__login-choices' }, [
 						h(
@@ -1395,57 +1484,8 @@ export const SetupWizard = {
 							{ id: 'tq-setup-login-label', class: 'tq-setup__label' },
 							t(APP_ID, 'Login page style'),
 						),
-						h(
-							'div',
-							{
-								class: 'tq-setup__cards tq-setup__cards--stack',
-								role: 'radiogroup',
-								'aria-labelledby': 'tq-setup-login-label',
-							},
-							styles.map(([value, label, text]) =>
-								radioCard({
-									name: 'tq-setup-login',
-									value,
-									checked: choices.loginStyle === value,
-									onPick: (picked) => {
-										choices.loginStyle = picked
-									},
-									children: [
-										h('strong', label),
-										h('span', { class: 'tq-setup__hint' }, text),
-									],
-								}),
-							),
-						),
-						h('div', { class: 'tq-setup__check' }, [
-							h('input', {
-								id: 'tq-setup-slogan',
-								type: 'checkbox',
-								class: 'checkbox',
-								checked: choices.hideSlogan,
-								'aria-describedby': 'tq-setup-slogan-hint',
-								onChange: (event) => {
-									choices.hideSlogan =
-										event.target.checked === true
-								},
-							}),
-							h(
-								'label',
-								{ for: 'tq-setup-slogan' },
-								t(APP_ID, 'Hide the Nextcloud slogan'),
-							),
-							h(
-								'p',
-								{
-									id: 'tq-setup-slogan-hint',
-									class: 'tq-setup__hint',
-								},
-								t(
-									APP_ID,
-									'The slogan stays in the theme, but not under the logo.',
-								),
-							),
-						]),
+						loginStyleCards(choices),
+						sloganCheck(choices),
 					]),
 					this.loginPreview(),
 				]),
