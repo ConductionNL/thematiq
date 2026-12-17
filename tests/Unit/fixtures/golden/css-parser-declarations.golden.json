@@ -223,6 +223,7 @@
     "file:workplace-apps/calendar.css": "4765b514400f541825785c6e89c065e936fa2fc92a118d3ce33dde743ce7152a",
     "file:workplace-apps/deck.css": "8a9487078ef6bd8cd9eb7d57eb3f0fc0dd4b957d90c88a43660e3131a2b61145",
     "file:workplace-apps/mail.css": "4432af9e16b18790405cffb75c5c5fdd134e12a8948ea9b893dcd204c286c585",
+    "file:workplace-apps/notes.css": "05c4f02f0ca88efbd5baf1ed1bf4d26f01737a89434576b1c96cece8d334d3be",
     "file:workplace-layout.css": "5e7f7ef0c4d1f947c1eff0c1ee8c16b0ea24cfe9099fc84d1f75cc3bbd3aa447",
     "file:workplace-login.css": "f714afc8929209ab0208845260f9999216cb5d60d30fc58dde7c7a9154d29433",
     "seed:1": "{\"in\":\"--a: v;)/{*/\\n\",\"out\":{\"--a\":\"v\"}}",
