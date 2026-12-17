@@ -65,12 +65,12 @@ function block(source, open) {
  */
 function brandKeyframes(source) {
 	const clean = source.replace(/\/\*[\s\S]*?\*\//g, '')
-	return [...clean.matchAll(/@keyframes\s+(thematiq-brand-motion-[\w-]+)\s*\{/g)].map(
-		(match) => ({
-			name: match[1],
-			body: block(clean, match.index + match[0].length - 1),
-		}),
-	)
+	return [
+		...clean.matchAll(/@keyframes\s+(thematiq-brand-motion-[\w-]+)\s*\{/g),
+	].map((match) => ({
+		name: match[1],
+		body: block(clean, match.index + match[0].length - 1),
+	}))
 }
 
 const keyframes = sheets.flatMap((file) =>
@@ -99,7 +99,10 @@ describe('brand motion keyframes', () => {
 })
 
 describe('brand motion switches', () => {
-	const source = fs.readFileSync(path.join(ROOT, 'css/brand-motion-stripe.css'), 'utf8')
+	const source = fs.readFileSync(
+		path.join(ROOT, 'css/brand-motion-stripe.css'),
+		'utf8',
+	)
 
 	it('is silenced by --brand-motion: off', () => {
 		expect(source).toMatch(/@container style\(--brand-motion: off\)/)
@@ -121,7 +124,10 @@ describe('brand motion kind grid', () => {
 		path.join(ROOT, 'css/token-overrides/conduction-new.css'),
 		'utf8',
 	)
-	const stripe = fs.readFileSync(path.join(ROOT, 'css/brand-motion-stripe.css'), 'utf8')
+	const stripe = fs.readFileSync(
+		path.join(ROOT, 'css/brand-motion-stripe.css'),
+		'utf8',
+	)
 
 	it('names the hex wave page as kind grid, in the rule that gives it its ground', () => {
 		const rule = conduction.match(
