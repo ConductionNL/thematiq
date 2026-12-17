@@ -307,6 +307,12 @@ export async function setTokenSet(
 	token: string,
 	tokenSet: string,
 ): Promise<void> {
+	// The page may still be loading after a navigation or a reload the caller
+	// triggered (theming-sync's finally block runs straight after a set change);
+	// OC only exists once core's scripts have run.
+	await page.waitForFunction(
+		() => typeof (window as any).OC?.generateUrl === 'function',
+	)
 	const res = await page.evaluate(
 		async ({ t, ts }) => {
 			const r = await fetch(
