@@ -145,7 +145,7 @@ describe('Deck sheet (DeckApp build map)', () => {
 	})
 
 	it('gives the card dialog tabs 64px with the icon over the label', () => {
-		const tab = ending('.app-deck .app-sidebar-tabs__tab')
+		const tab = ending('.modal-mask .app-sidebar-tabs__tab')
 		expect(tab['flex-direction']).toBe('column')
 		expect(tab['min-height']).toBe('64px')
 	})

@@ -195,10 +195,7 @@
 	opacity: 1;
 }
 
-/*
- * A card mid-move: smooth-dnd draws the dragged copy as `.smooth-dnd-ghost` with an inline
- * transform and no drop placeholder, so only the lift and the tilt are drawn here.
- */
+/* A card mid-move (`.smooth-dnd-ghost`): only the lift and the tilt. */
 :is(#content, #content-vue).app-deck .smooth-dnd-ghost .card {
 	border-color: var(--color-border-dark, var(--color-border)) !important;
 	box-shadow: 0 8px 24px
@@ -722,18 +719,24 @@
 }
 
 /* The card in the bigger view: the dialog, the sidebar head and the four tabs. */
-:is(#content, #content-vue).app-deck .modal-container #app-sidebar-vue.app-sidebar {
+:is(#content, #content-vue).app-deck .modal-container #app-sidebar-vue.app-sidebar,
+:root[data-thematiq-deck-card='open']
+	.modal-mask
+	.modal-container
+	#app-sidebar-vue.app-sidebar {
 	background: var(--dk-panel);
 }
 
-:is(#content, #content-vue).app-deck .app-sidebar-tabs__nav {
+:is(#content, #content-vue).app-deck .app-sidebar-tabs__nav,
+:root[data-thematiq-deck-card='open'] .modal-mask .app-sidebar-tabs__nav {
 	margin: 10px 8px 0;
 	padding-bottom: 4px;
 	gap: 4px;
 	border-bottom: 1px solid var(--dk-edge);
 }
 
-:is(#content, #content-vue).app-deck .app-sidebar-tabs__tab {
+:is(#content, #content-vue).app-deck .app-sidebar-tabs__tab,
+:root[data-thematiq-deck-card='open'] .modal-mask .app-sidebar-tabs__tab {
 	flex: 1;
 	flex-direction: column;
 	min-height: 64px;
@@ -744,11 +747,18 @@
 	color: var(--dk-ink);
 }
 
-:is(#content, #content-vue).app-deck .app-sidebar-tabs__tab:hover {
+:is(#content, #content-vue).app-deck .app-sidebar-tabs__tab:hover,
+:root[data-thematiq-deck-card='open'] .modal-mask .app-sidebar-tabs__tab:hover {
 	background: var(--dk-hover);
 }
 
 :is(#content, #content-vue).app-deck
+	.app-sidebar-tabs__tab:is(
+		.app-sidebar-tabs__tab--active,
+		[aria-selected='true']
+	),
+:root[data-thematiq-deck-card='open']
+	.modal-mask
 	.app-sidebar-tabs__tab:is(
 		.app-sidebar-tabs__tab--active,
 		[aria-selected='true']
@@ -759,23 +769,44 @@
 	box-shadow: inset 0 -3px 0 var(--dk-tab-active);
 }
 
+/* rich-text-contrast.css sizes icon tabs through two ids. */
+:is(#content, #content-vue).app-deck
+	#app-sidebar-vue#app-sidebar-vue
+	.app-sidebar-tabs__nav
+	> .app-sidebar-tabs__tab,
+:root[data-thematiq-deck-card='open']
+	.modal-mask
+	#app-sidebar-vue#app-sidebar-vue
+	.app-sidebar-tabs__nav
+	> .app-sidebar-tabs__tab {
+	min-height: 64px !important;
+	padding: 8px 12px 10px !important;
+}
+
 /* The detail rows. */
-:is(#content, #content-vue).app-deck #tab-details.app-sidebar__tab {
+:is(#content, #content-vue).app-deck #tab-details.app-sidebar__tab,
+:root[data-thematiq-deck-card='open'] .modal-mask #tab-details.app-sidebar__tab {
 	padding: 10px 10px 16px;
 }
 
-:is(#content, #content-vue).app-deck .selector-wrapper {
+:is(#content, #content-vue).app-deck .selector-wrapper,
+:root[data-thematiq-deck-card='open'] .modal-mask .selector-wrapper {
 	display: grid;
 	grid-template-columns: 34px minmax(0, 1fr);
 	margin-top: 10px;
 	min-height: 48px;
 }
 
-:is(#content, #content-vue).app-deck .selector-wrapper--icon {
+:is(#content, #content-vue).app-deck .selector-wrapper--icon,
+:root[data-thematiq-deck-card='open'] .modal-mask .selector-wrapper--icon {
 	color: var(--dk-muted);
 }
 
 :is(#content, #content-vue).app-deck
+	.selector-wrapper--selector
+	.vs__dropdown-toggle,
+:root[data-thematiq-deck-card='open']
+	.modal-mask
 	.selector-wrapper--selector
 	.vs__dropdown-toggle {
 	min-height: 44px;
@@ -801,8 +832,7 @@
 
 /* Phone: the stacks scroll sideways, the card dialog fills the screen. */
 @media (max-width: 1024px) {
-	/* One row: the title, then the stack and filter buttons at the right; the card search drops to
-	   its own full-width row because the board has no room for a 280px field beside them. */
+	/* Title and buttons share a row; the card search takes its own. */
 	:is(#content, #content-vue).app-deck .controls {
 		display: flex;
 		flex-flow: row wrap;
@@ -835,8 +865,7 @@
 		margin: 0 0 8px;
 	}
 
-	/* NcAppNavigation hides the closed column with a fixed -300px margin; the column is 264px here,
-	   so the toggle that rides on its edge landed 36px off screen. Hide it by its own width. */
+	/* The closed column is hidden by its own width, so its toggle stays on screen. */
 	:is(#content, #content-vue).app-deck .app-navigation--closed {
 		margin-inline-start: -264px;
 	}
@@ -856,8 +885,16 @@
 		width: 300px !important;
 	}
 
-	:is(#content, #content-vue).app-deck .app-sidebar-tabs__tab {
-		padding: 8px 4px 10px;
+	:is(#content, #content-vue).app-deck
+		#app-sidebar-vue#app-sidebar-vue
+		.app-sidebar-tabs__nav
+		> .app-sidebar-tabs__tab,
+	:root[data-thematiq-deck-card='open']
+		.modal-mask
+		#app-sidebar-vue#app-sidebar-vue
+		.app-sidebar-tabs__nav
+		> .app-sidebar-tabs__tab {
+		padding: 8px 4px 10px !important;
 		font-size: 12px;
 	}
 }
