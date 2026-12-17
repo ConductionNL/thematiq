@@ -128,7 +128,12 @@
 	font-weight: 400;
 }
 
-:is(#content, #content-vue).app-calendar .fc .fc-day-today .fc-daygrid-day-number {
+:is(#content, #content-vue).app-calendar
+	.fc
+	.fc-daygrid-day.fc-day-today
+	.fc-daygrid-day-frame
+	.fc-daygrid-day-top
+	a.fc-daygrid-day-number {
 	padding: 0 6px;
 	border-radius: var(--border-radius-small, 4px);
 	background-color: var(--color-primary-element);
@@ -399,13 +404,12 @@
 
 :is(#content, #content-vue).app-calendar .fc .fc-daygrid-dot-event .fc-event-time {
 	margin: 0;
-	font-size: 10px;
-	font-weight: 400;
-	color: var(--color-text-maxcontrast);
+	font: 500 10px var(--font-face-mono, monospace);
+	color: var(--color-main-text);
 }
 
 :is(#content, #content-vue).app-calendar .fc .fc-daygrid-dot-event .fc-event-title {
-	font-size: 11px;
+	font-size: 12px;
 	font-weight: 600;
 	line-height: 24px;
 }
@@ -613,9 +617,8 @@
 	margin: 0 !important;
 }
 
-/* A day of the month before or after, as ClMonth draws it: its number in muted
- * text. The number is a link, so the rule outranks element-overrides.css's
- * link colour (one id, six classes, four elements). */
+/* A day of another month: muted number. Numbers are links, so this and the
+ * today rule outrank element-overrides.css's link colour. */
 :is(#content, #content-vue).app-calendar
 	.fc
 	.fc-daygrid-day.fc-day-other
