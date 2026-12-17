@@ -58,4 +58,5 @@ npx vitest run \
 	tests/vitest/schoolTokenSets.spec.js \
 	tests/vitest/publicBridgeRoleLayer.spec.js \
 	tests/vitest/componentScopesGenerator.spec.js \
-	tests/vitest/workplaceLayout.spec.js
+	tests/vitest/workplaceLayout.spec.js \
+	tests/vitest/tokenOverrideSharedSelectors.spec.js
