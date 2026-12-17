@@ -357,7 +357,7 @@
 	position: relative;
 	isolation: isolate;
 	overflow: hidden;
-	height: 18px;
+	height: 24px;
 	margin: 1px 3px 0 !important;
 	padding: 0 5px 0 8px !important;
 	gap: 4px;
@@ -365,7 +365,7 @@
 	border-radius: var(--border-radius-small, 4px) !important;
 	background: var(--color-main-background) !important;
 	font-size: 11px;
-	line-height: 18px;
+	line-height: 24px;
 	color: var(--color-main-text) !important;
 }
 
@@ -407,7 +407,7 @@
 :is(#content, #content-vue).app-calendar .fc .fc-daygrid-dot-event .fc-event-title {
 	font-size: 11px;
 	font-weight: 600;
-	line-height: 18px;
+	line-height: 24px;
 }
 
 :is(#content, #content-vue).app-calendar .fc .fc-daygrid-more-link {
