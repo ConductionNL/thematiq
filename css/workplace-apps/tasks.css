@@ -200,6 +200,8 @@
 /* The checkbox keeps its 44px target; the summary, tags and the icons of a row. */
 :is(#content, #content-vue).app-tasks .task-checkbox {
 	align-self: center;
+	height: 44px;
+	min-height: 44px;
 }
 
 :is(#content, #content-vue).app-tasks .task-checkbox label {
@@ -217,6 +219,10 @@
 
 :is(#content, #content-vue).app-tasks .task-item--closed .task-checkbox label {
 	color: var(--ta-accent);
+}
+
+:is(#content, #content-vue).app-tasks .task-body__info {
+	align-self: center;
 }
 
 :is(#content, #content-vue).app-tasks .task-body__info .summary {

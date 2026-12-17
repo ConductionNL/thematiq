@@ -1,0 +1,72 @@
+/**
+ * css/workplace-apps/tasks.css: Tasks drawn as the TaList, TaTask, TaWeek and TaPhone boards
+ * (screens-src/conduction/TasksApp.buildmap.md in design-system). Asserts the rules the build
+ * map names and the token discipline of the sheet.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * @spec openspec/specs/workplace-app-sheets/spec.md
+ */
+
+import fs from 'node:fs'
+import path from 'node:path'
+import postcss from 'postcss'
+import { describe, expect, it } from 'vitest'
+
+const ROOT = path.resolve(__dirname, '../..')
+const SOURCE = fs.readFileSync(path.join(ROOT, 'css/workplace-apps/tasks.css'), 'utf8')
+const root = postcss.parse(SOURCE)
+
+/** The declarations of the first rule whose selector ends with the text. */
+function declarations(selectorEnd) {
+	let found = null
+	root.walkRules((rule) => {
+		if (found === null && rule.selector.replace(/\s+/g, ' ').endsWith(selectorEnd)) {
+			found = Object.fromEntries(
+				rule.nodes.filter((n) => n.type === 'decl').map((n) => [n.prop, n.value]),
+			)
+		}
+	})
+	return found
+}
+
+describe('tasks.css', () => {
+	it('names its layer', () => {
+		expect(SOURCE).toMatch(/--thematiq-app-layer: tasks;/)
+	})
+
+	it('draws the navigation at 264px', () => {
+		expect(declarations('#app-navigation-vue')).toMatchObject({ width: '264px' })
+	})
+
+	it('draws the counters as the quiet pill, not the app colour', () => {
+		expect(declarations('#app-navigation-vue .counter-bubble__counter')).toMatchObject({
+			height: '22px',
+			'border-radius': '999px',
+			background: 'var(--ta-open)',
+		})
+	})
+
+	it('draws the rows as one bordered card with 48px rows', () => {
+		expect(declarations('.grouped-tasks > ol')).toMatchObject({
+			'border-radius': '10px',
+			overflow: 'hidden',
+		})
+		expect(declarations('.task-item__body')).toMatchObject({ 'min-height': '48px' })
+	})
+
+	it('keeps the checkbox a 44px target', () => {
+		expect(declarations('.task-checkbox label')).toMatchObject({ width: '44px', height: '44px' })
+	})
+
+	it('takes every colour from a token with a Nextcloud fallback', () => {
+		const raw = []
+		root.walkDecls((decl) => {
+			if (/#[0-9a-f]{3,8}\b/i.test(decl.value) && !decl.value.includes('var(')) {
+				raw.push(decl.prop + ': ' + decl.value)
+			}
+		})
+		expect(raw).toEqual([])
+	})
+})
