@@ -696,6 +696,16 @@
 	padding-inline: 8px !important;
 }
 
+/* The row height and the square corner also win over nldesign's !important
+   entry radius and Talk's own rows, which the shared layer leaves alone so
+   other sets keep theirs (kvk draws 42px rows). */
+:is(#content, #content-vue)
+	#app-navigation-vue
+	:is(.app-navigation-entry, .app-navigation-entry-link) {
+	height: var(--tq-row) !important;
+	border-radius: var(--thematiq-nav-radius) !important;
+}
+
 /* Dialogs (NcModal, NcDialog). Brand: the backdrop is a layer, never an
    rgba fill: cobalt-900 at 0.6 opacity (the mask is cleared by a token). */
 .modal-mask::before {

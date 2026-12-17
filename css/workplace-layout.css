@@ -401,7 +401,7 @@ body:not(#body-login) {
 	& #app-navigation-vue {
 		& :is(.app-navigation-entry, .app-navigation-entry-link) {
 			min-height: var(--tq-row) !important;
-			height: var(--tq-row) !important;
+			height: var(--tq-row);
 		}
 
 		& .app-navigation-entry {
