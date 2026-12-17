@@ -670,6 +670,7 @@ describe('every rule of the app sheets starts at an allowed root', () => {
 			'mail.css',
 			'notes.css',
 			'spreed.css',
+			'tables.css',
 		])
 	})
 
