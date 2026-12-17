@@ -243,7 +243,7 @@ function switchCard({ id, label, checked, onChange, hint, disabled }) {
 			],
 		},
 		[
-			switchText(id, label, hint),
+			switchText({ id, label, hint }),
 			h('input', {
 				id,
 				type: 'checkbox',
@@ -259,7 +259,7 @@ function switchCard({ id, label, checked, onChange, hint, disabled }) {
 	)
 }
 
-function switchText(id, label, hint) {
+function switchText({ id, label, hint }) {
 	return h('div', { class: 'tq-setup__switch-text' }, [
 		h('label', { for: id }, label),
 		hint ? h('p', { id: id + '-hint', class: 'tq-setup__hint' }, hint) : null,
@@ -322,16 +322,15 @@ function menuIntro() {
  * @param {object} extra More switchCard options, such as disabled.
  * @return {object} The vnode.
  */
-function menuCard(menu, key, label, hint, extra = {}) {
+function menuCard(menu, spec) {
+	const { key, ...rest } = spec
 	return switchCard({
 		id: 'tq-setup-' + key,
-		label,
-		hint,
 		checked: menu[key],
 		onChange: (on) => {
 			menu[key] = on
 		},
-		...extra,
+		...rest,
 	})
 }
 
@@ -363,62 +362,59 @@ function sectionHeading(text) {
 function displayCards(menu) {
 	const titlesOff = menu.titles === false
 	return [
-		menuCard(
-			menu,
-			'titles',
-			t(APP_ID, 'Show titles'),
-			t(
+		menuCard(menu, {
+			key: 'titles',
+			label: t(APP_ID, 'Show titles'),
+			hint: t(
 				APP_ID,
 				'The name of the app under or next to the icon. Off: icons only, the name appears as a tooltip.',
 			),
-		),
-		menuCard(
-			menu,
-			'payoff',
-			t(APP_ID, 'Show payoff'),
-			titlesOff
+		}),
+		menuCard(menu, {
+			key: 'payoff',
+			label: t(APP_ID, 'Show payoff'),
+			hint: titlesOff
 				? t(APP_ID, 'Only with Show titles.')
 				: t(APP_ID, 'One line under each app on what it does.'),
-			{ disabled: titlesOff },
-		),
+			disabled: titlesOff,
+		}),
 		...createAndExternalCards(menu),
 	]
 }
 
 function createAndExternalCards(menu) {
 	return [
-		menuCard(
-			menu,
-			'showCreateRow',
-			t(APP_ID, 'Create row in the apps menu'),
-			t(APP_ID, 'Document, spreadsheet, presentation, whiteboard.'),
-		),
-		menuCard(
-			menu,
-			'showExternalApps',
-			t(APP_ID, 'Show external apps'),
-			t(APP_ID, 'OpenProject, XWiki and what you add yourself.'),
-		),
+		menuCard(menu, {
+			key: 'showCreateRow',
+			label: t(APP_ID, 'Create row in the apps menu'),
+			hint: t(APP_ID, 'Document, spreadsheet, presentation, whiteboard.'),
+		}),
+		menuCard(menu, {
+			key: 'showExternalApps',
+			label: t(APP_ID, 'Show external apps'),
+			hint: t(APP_ID, 'OpenProject, XWiki and what you add yourself.'),
+		}),
 	]
 }
 
 function topBarCards(menu) {
 	return [
-		menuCard(
-			menu,
-			'showCreateButton',
-			t(APP_ID, 'Create button in the top bar'),
-			t(APP_ID, 'The plus button before the notifications, on every page.'),
-		),
-		menuCard(
-			menu,
-			'showContactsMenu',
-			t(APP_ID, 'Contacts button in the top bar'),
-			t(
+		menuCard(menu, {
+			key: 'showCreateButton',
+			label: t(APP_ID, 'Create button in the top bar'),
+			hint: t(
+				APP_ID,
+				'The plus button before the notifications, on every page.',
+			),
+		}),
+		menuCard(menu, {
+			key: 'showContactsMenu',
+			label: t(APP_ID, 'Contacts button in the top bar'),
+			hint: t(
 				APP_ID,
 				'The address book next to the notifications. Off: the button disappears, the Contacts app stays in the menu.',
 			),
-		),
+		}),
 	]
 }
 
@@ -512,7 +508,8 @@ function menuSummary(menu) {
 	]
 }
 
-function doneDetails(choices, name, theming, themeLines) {
+function doneDetails(choices, extras) {
+	const { name, theming, themeLines } = extras
 	return {
 		'house-style': [
 			t(APP_ID, 'House style: {set}', { set: name }, undefined, PLAIN),
@@ -635,12 +632,12 @@ function fileName(path) {
 	return path ? path.split('/').pop() : '-'
 }
 
-function nowImage(now, slot, uploaded, own) {
+function nowImage(now, slot, texts) {
 	const stored = now[slot] || {}
 	if (stored.custom !== true) {
-		return own
+		return texts.own
 	}
-	return stored.file ? fileName(stored.file) : uploaded
+	return stored.file ? fileName(stored.file) : texts.uploaded
 }
 
 function colourSwatch(colour) {
@@ -662,71 +659,63 @@ function imagePreview(path) {
 	)
 }
 
-function themeCell(label, preview, value, lines) {
+function themeCell(label, body) {
 	return h('div', { class: 'tq-setup__cell' }, [
 		h('span', { class: 'tq-setup__cell-label' }, label),
-		preview,
-		h('strong', value),
-		...lines
+		body.preview,
+		h('strong', body.value),
+		...body.lines
 			.filter(Boolean)
 			.map((line) => h('span', { class: 'tq-setup__hint' }, line)),
 	])
 }
 
 function logoCell(theming, now) {
-	return themeCell(
-		t(APP_ID, 'Logo'),
-		imagePreview(logoFor(theming)),
-		fileName(theming.logo),
-		[
+	return themeCell(t(APP_ID, 'Logo'), {
+		preview: imagePreview(logoFor(theming)),
+		value: fileName(theming.logo),
+		lines: [
 			theming.logo_dark ? t(APP_ID, 'With a dark version.') : null,
 			nowLine(
-				nowImage(
-					now,
-					'logo',
-					t(APP_ID, 'An uploaded logo'),
-					t(APP_ID, 'Nextcloud logo'),
-				),
+				nowImage(now, 'logo', {
+					uploaded: t(APP_ID, 'An uploaded logo'),
+					own: t(APP_ID, 'Nextcloud logo'),
+				}),
 			),
 		],
-	)
+	})
 }
 
 function faviconCell(theming, now) {
 	const favicon = theming.favicon || theming.logo
-	return themeCell(
-		t(APP_ID, 'Favicon'),
-		imagePreview(favicon),
-		fileName(favicon),
-		[
+	return themeCell(t(APP_ID, 'Favicon'), {
+		preview: imagePreview(favicon),
+		value: fileName(favicon),
+		lines: [
 			t(APP_ID, 'In the browser tab and on the home screen of your phone.'),
 			nowLine(
-				nowImage(
-					now,
-					'favicon',
-					t(APP_ID, 'An uploaded favicon'),
-					t(APP_ID, 'Nextcloud favicon'),
-				),
+				nowImage(now, 'favicon', {
+					uploaded: t(APP_ID, 'An uploaded favicon'),
+					own: t(APP_ID, 'Nextcloud favicon'),
+				}),
 			),
 		],
-	)
+	})
 }
 
 // "Now" is Nextcloud's stored theme, the same for every viewer and in light and dark.
 function themeCells(theming, now) {
 	return [
-		themeCell(
-			t(APP_ID, 'Primary colour'),
-			colourSwatch(theming.primary_color),
-			theming.primary_color || '-',
-			[nowLine(now.primary_color)],
-		),
-		themeCell(
-			t(APP_ID, 'Background colour'),
-			colourSwatch(theming.background_color),
-			theming.background_color || '-',
-			[nowLine(now.background_color)],
-		),
+		themeCell(t(APP_ID, 'Primary colour'), {
+			preview: colourSwatch(theming.primary_color),
+			value: theming.primary_color || '-',
+			lines: [nowLine(now.primary_color)],
+		}),
+		themeCell(t(APP_ID, 'Background colour'), {
+			preview: colourSwatch(theming.background_color),
+			value: theming.background_color || '-',
+			lines: [nowLine(now.background_color)],
+		}),
 		logoCell(theming, now),
 		faviconCell(theming, now),
 	]
@@ -835,7 +824,8 @@ function loginCard(colour, buttonText) {
 	])
 }
 
-function loginFooter(name, ground, hideSlogan) {
+function loginFooter(name, options) {
+	const { ground, hideSlogan } = options
 	const text = hideSlogan
 		? name
 		: name + ' · ' + t(APP_ID, 'a safe home for all your data')
@@ -902,11 +892,11 @@ function licenceStatement(choices) {
 	])
 }
 
-function welcomePoint(d, title, text) {
+function welcomePoint(d, copy) {
 	return h('div', { class: 'tq-setup__point' }, [
 		h('span', { class: 'tq-setup__point-icon' }, [svgIcon(d)]),
-		h('strong', title),
-		h('span', { class: 'tq-setup__hint' }, text),
+		h('strong', copy.title),
+		h('span', { class: 'tq-setup__hint' }, copy.text),
 	])
 }
 
@@ -922,24 +912,24 @@ function welcomeIntro() {
 
 function welcomePoints() {
 	return [
-		welcomePoint(
-			mdiPaletteOutline,
-			t(APP_ID, 'Choose a house style'),
-			t(APP_ID, 'A token set of a Dutch government, or your own set.'),
-		),
-		welcomePoint(
-			mdiImageSyncOutline,
-			t(APP_ID, 'Nextcloud follows'),
-			t(
+		welcomePoint(mdiPaletteOutline, {
+			title: t(APP_ID, 'Choose a house style'),
+			text: t(APP_ID, 'A token set of a Dutch government, or your own set.'),
+		}),
+		welcomePoint(mdiImageSyncOutline, {
+			title: t(APP_ID, 'Nextcloud follows'),
+			text: t(
 				APP_ID,
 				'Logo, colours, favicon and the login page take on the house style.',
 			),
-		),
-		welcomePoint(
-			mdiDotsGrid,
-			t(APP_ID, 'An apps menu made to measure'),
-			t(APP_ID, 'Apps with a payoff, pinning to the top bar and Create.'),
-		),
+		}),
+		welcomePoint(mdiDotsGrid, {
+			title: t(APP_ID, 'An apps menu made to measure'),
+			text: t(
+				APP_ID,
+				'Apps with a payoff, pinning to the top bar and Create.',
+			),
+		}),
 	]
 }
 
@@ -1731,7 +1721,7 @@ export const SetupWizard = {
 				[
 					this.loginLogo(ground),
 					loginCard(colour, buttonText),
-					loginFooter(name, ground, choices.hideSlogan),
+					loginFooter(name, { ground, hideSlogan: choices.hideSlogan }),
 				],
 			)
 		},
@@ -1829,12 +1819,11 @@ export const SetupWizard = {
 
 		done() {
 			const choices = this.state.choices
-			const details = doneDetails(
-				choices,
-				this.setName,
-				this.chosenSet.theming || {},
-				this.themeLines(),
-			)
+			const details = doneDetails(choices, {
+				name: this.setName,
+				theming: this.chosenSet.theming || {},
+				themeLines: this.themeLines(),
+			})
 			return h('div', { class: 'tq-setup__step' }, [
 				doneApplied(),
 				h(

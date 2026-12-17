@@ -380,7 +380,8 @@ export function createEditor(activeSet) {
  * @param {string} id A unique id prefix.
  * @return {object} The vnode.
  */
-function optionSelect(field, holder, id) {
+function optionSelect(field, slot) {
+	const { holder, id } = slot
 	return h(
 		'select',
 		{
@@ -394,7 +395,8 @@ function optionSelect(field, holder, id) {
 	)
 }
 
-function languageInputs(field, holder, id, tag) {
+function languageInputs(field, slot) {
+	const { holder, id, tag } = slot
 	return h(
 		'div',
 		{ class: 'thematiq-login-editor__languages' },
@@ -421,10 +423,10 @@ function languageInputs(field, holder, id, tag) {
 function fieldInput(field, holder, id) {
 	const tag = field.multiline ? 'textarea' : 'input'
 	if (field.options) {
-		return optionSelect(field, holder, id)
+		return optionSelect(field, { holder, id })
 	}
 	if (field.i18n) {
-		return languageInputs(field, holder, id, tag)
+		return languageInputs(field, { holder, id, tag })
 	}
 	return h(tag, {
 		id,
@@ -474,7 +476,8 @@ function labelledField(field, holder, id) {
  * @param {number} index Its position.
  * @return {object} The vnode.
  */
-function listField(field, props, base) {
+function listField(field, ctx) {
+	const { props, base } = ctx
 	const rows = Array.isArray(props[field.key])
 		? props[field.key]
 		: (props[field.key] = [])
@@ -483,7 +486,7 @@ function listField(field, props, base) {
 		{ class: 'thematiq-login-editor__list thematiq-login-editor__wide' },
 		[
 			h('span', { class: 'thematiq-login-editor__label' }, field.label),
-			...rows.map((row, r) => listRow(field, rows, row, r, base)),
+			...rows.map((row, r) => listRow(field, { rows, base }, r)),
 			h(
 				'button',
 				{ type: 'button', class: 'button', onClick: () => rows.push({}) },
@@ -493,7 +496,9 @@ function listField(field, props, base) {
 	)
 }
 
-function listRow(field, rows, row, r, base) {
+function listRow(field, ctx, r) {
+	const { rows, base } = ctx
+	const row = rows[r]
 	return h('div', { class: 'thematiq-login-editor__row' }, [
 		...field.list.map((sub) =>
 			labelledField(
@@ -541,7 +546,7 @@ function widgetForm(state, widget, index) {
 			h('legend', typeNames()[widget.widgetKey] || widget.widgetKey),
 			...fields.map((field) =>
 				field.list
-					? listField(field, widget.props, base)
+					? listField(field, { props: widget.props, base })
 					: labelledField(field, widget.props, base + '-' + field.key),
 			),
 			widgetErrors(errors),
@@ -609,40 +614,52 @@ function previewWidgets(state) {
  * @param {object} state The editor.
  * @return {object} The vnode.
  */
-function barSelect(label, props, options) {
-	return h('label', [h('span', label), h('select', props, options)])
+function barSelect(label, select) {
+	return h('label', [h('span', label), select])
 }
 
 function editorBar(state) {
 	return h('div', { class: 'thematiq-login-editor__bar' }, [
 		barSelect(
 			t(APP_ID, 'Theme'),
-			{ value: state.tokenSet, onChange: (e) => state.load(e.target.value) },
-			state.sets.map((set) => h('option', { value: set.id }, set.name)),
+			h(
+				'select',
+				{
+					value: state.tokenSet,
+					onChange: (e) => state.load(e.target.value),
+				},
+				state.sets.map((set) => h('option', { value: set.id }, set.name)),
+			),
 		),
 		barSelect(
 			t(APP_ID, 'Login form'),
-			{
-				value: state.formSide,
-				onChange: (e) => {
-					state.formSide = e.target.value
+			h(
+				'select',
+				{
+					value: state.formSide,
+					onChange: (e) => {
+						state.formSide = e.target.value
+					},
 				},
-			},
-			[
-				h('option', { value: 'start' }, t(APP_ID, 'Left side')),
-				h('option', { value: 'end' }, t(APP_ID, 'Right side')),
-			],
+				[
+					h('option', { value: 'start' }, t(APP_ID, 'Left side')),
+					h('option', { value: 'end' }, t(APP_ID, 'Right side')),
+				],
+			),
 		),
 		barSelect(
 			t(APP_ID, 'Preview language'),
-			{
-				value: state.language,
-				onChange: (e) => {
-					state.language = e.target.value
+			h(
+				'select',
+				{
+					value: state.language,
+					onChange: (e) => {
+						state.language = e.target.value
+					},
 				},
-			},
-			LANGUAGES.map((code) =>
-				h('option', { value: code }, code.toUpperCase()),
+				LANGUAGES.map((code) =>
+					h('option', { value: code }, code.toUpperCase()),
+				),
 			),
 		),
 	])
@@ -708,26 +725,27 @@ function editorAddRow(state, picked) {
  * @param {object} state The editor.
  * @return {object} The vnode.
  */
-function actionButton(label, disabled, onClick, extraClass = '') {
+function actionButton(label, props) {
+	const { extraClass = '', ...rest } = props
 	return h(
 		'button',
-		{
-			type: 'button',
-			class: ('button ' + extraClass).trim(),
-			disabled,
-			onClick,
-		},
+		{ type: 'button', class: ('button ' + extraClass).trim(), ...rest },
 		label,
 	)
 }
 
 function editorActions(state) {
 	return h('div', { class: 'thematiq-login-editor__actions' }, [
-		actionButton(t(APP_ID, 'Save'), state.busy, () => state.save(), 'primary'),
+		actionButton(t(APP_ID, 'Save'), {
+			disabled: state.busy,
+			onClick: () => state.save(),
+			extraClass: 'primary',
+		}),
 		state.hasOverride
-			? actionButton(t(APP_ID, "Reset to the theme's own"), state.busy, () =>
-					state.reset(),
-				)
+			? actionButton(t(APP_ID, "Reset to the theme's own"), {
+					disabled: state.busy,
+					onClick: () => state.reset(),
+				})
 			: null,
 		h(
 			'span',
