@@ -97,15 +97,16 @@ body#body-login::before {
  *
  * 68px high: Nextcloud sizes the bar AND the offset of everything under it
  * from `--header-height`, so the one variable moves both. The app grid
- * button is a 40px square on the workspace colour with the controls' radius.
+ * button is a 40px square on the workspace colour, controls' radius.
  * The search field is a 44px pill on the workspace colour with a hairline
  * edge and a regular-weight muted label; Nextcloud draws it as a translucent
  * dark bar with a bold label, which is the look of its coloured header.
  *
- * `--button-size` is the variable the library's icon-only button reads for
- * its width and minimum width, so the square is said through it, not against it.
+ * `--button-size` is what the library's icon-only button reads for its
+ * width and minimum width, so the square is said through it.
  */
 body:not(#body-login) {
+	--tq-row: 34px;
 	--header-height: 68px;
 	/* Nextcloud works out the page height once, at the root, from its own
 	 * 50px bar; with the taller bar the page would run 18px past the window. */
@@ -416,14 +417,13 @@ body:not(#body-login) {
 }
 
 :where(body:not(#body-login)) :is(#content, #content-vue) {
-	/* The navigation (REQ-TQSS-001): 34px rows in 14px, the active label 600,
-	 * a 16px icon, a 10px gap, 1px between rows, 34px action buttons; a
-	 * caption on one line in 12px semibold muted capitals, its actions at the
-	 * end. */
+	/* The navigation (REQ-TQSS-001): rows of --tq-row (34px) in 14px, the
+	 * active label 600, a 16px icon, 10px gap, 1px between rows; a caption on
+	 * one line in 12px semibold muted capitals, its actions at the end. */
 	& #app-navigation-vue {
 		& :is(.app-navigation-entry, .app-navigation-entry-link) {
-			min-height: 34px !important;
-			height: 34px;
+			min-height: var(--tq-row) !important;
+			height: var(--tq-row);
 		}
 
 		& .app-navigation-entry {
@@ -444,7 +444,7 @@ body:not(#body-login) {
 		& .app-navigation-entry__name {
 			font-size: 14px;
 			font-weight: 400;
-			line-height: 34px;
+			line-height: var(--tq-row);
 		}
 
 		& .app-navigation-entry.active .app-navigation-entry__name {
