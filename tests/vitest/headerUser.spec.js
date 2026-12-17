@@ -133,6 +133,68 @@ describe('the name and the role in the top bar', () => {
 		)
 	})
 
+	it('shows an uploaded picture instead of the initials (thematiq#3545)', async () => {
+		window.oc_userconfig = { avatar: { version: 7 } }
+		installState({
+			name: 'Pieter Jansen',
+			role: '',
+			avatar: '/index.php/avatar/pieter/128',
+		})
+		await loadScript()
+
+		const avatar = document.querySelector('.thematiq-user-chip__avatar')
+		const img = avatar.querySelector('img.thematiq-user-chip__photo')
+		expect(img).not.toBeNull()
+		expect(img.getAttribute('src')).toBe('/index.php/avatar/pieter/128?v=7')
+		expect(img.getAttribute('alt')).toBe('')
+		expect(avatar.classList.contains('thematiq-user-chip__avatar--photo')).toBe(
+			true,
+		)
+		expect(avatar.textContent).toBe('')
+		delete window.oc_userconfig
+	})
+
+	it('falls back to the initials when the picture does not load', async () => {
+		installState({
+			name: 'Pieter Jansen',
+			role: '',
+			avatar: '/index.php/avatar/pieter/128',
+		})
+		await loadScript()
+
+		const avatar = document.querySelector('.thematiq-user-chip__avatar')
+		expect(avatar.querySelector('img').getAttribute('src')).toBe(
+			'/index.php/avatar/pieter/128',
+		)
+		avatar.querySelector('img').dispatchEvent(new Event('error'))
+		expect(avatar.querySelector('img')).toBeNull()
+		expect(avatar.textContent).toBe('PJ')
+		expect(avatar.classList.contains('thematiq-user-chip__avatar--photo')).toBe(
+			false,
+		)
+	})
+
+	it('keeps the initials for a generated avatar (no picture URL)', async () => {
+		installState({ name: 'Pieter Jansen', role: '', avatar: '' })
+		await loadScript()
+
+		const avatar = document.querySelector('.thematiq-user-chip__avatar')
+		expect(avatar.querySelector('img')).toBeNull()
+		expect(avatar.textContent).toBe('PJ')
+	})
+
+	it('sizes the picture to fill the avatar shape', async () => {
+		installState({ name: 'Pieter Jansen', role: '', avatar: '/a/p/128' })
+		await loadScript()
+
+		const avatar = document.querySelector('.thematiq-user-chip__avatar')
+		const img = avatar.querySelector('img')
+		expect(img.style.width).toBe('100%')
+		expect(img.style.height).toBe('100%')
+		expect(img.style.objectFit).toBe('cover')
+		expect(avatar.style.overflow).toBe('hidden')
+	})
+
 	it('leaves the bar alone without a person or without an account menu', async () => {
 		installState(undefined)
 		await loadScript()
