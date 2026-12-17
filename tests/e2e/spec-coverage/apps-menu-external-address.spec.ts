@@ -29,7 +29,9 @@ const app = (id: string, url: string) => ({
 })
 
 const save = (page: Page, url: string) =>
-	api(page, 'POST', DEFAULTS, { settings: { externalApps: [app('intranet', url)] } })
+	api(page, 'POST', DEFAULTS, {
+		settings: { externalApps: [app('intranet', url)] },
+	})
 
 /** POST a file to the icon endpoint as the page would, with the request token. */
 function upload(page: Page, name: string, type: string, body: string) {
@@ -63,7 +65,9 @@ test.describe('external apps are checked on the server', () => {
 		const ctx = await adminContext(browser)
 		try {
 			const page = await ctx.newPage()
-			await page.goto('/index.php/settings/user', { waitUntil: 'domcontentloaded' })
+			await page.goto('/index.php/settings/user', {
+				waitUntil: 'domcontentloaded',
+			})
 			const before = await api(page, 'GET', SETTINGS)
 			restore = before.json?.defaults?.externalApps ?? []
 		} finally {
@@ -75,19 +79,27 @@ test.describe('external apps are checked on the server', () => {
 		const ctx = await adminContext(browser)
 		try {
 			const page = await ctx.newPage()
-			await page.goto('/index.php/settings/user', { waitUntil: 'domcontentloaded' })
-			await api(page, 'POST', DEFAULTS, { settings: { externalApps: restore } })
+			await page.goto('/index.php/settings/user', {
+				waitUntil: 'domcontentloaded',
+			})
+			await api(page, 'POST', DEFAULTS, {
+				settings: { externalApps: restore },
+			})
 		} finally {
 			await ctx.close()
 		}
 	})
 
 	test.beforeEach(async ({ page }) => {
-		await page.goto('/index.php/settings/user', { waitUntil: 'domcontentloaded' })
+		await page.goto('/index.php/settings/user', {
+			waitUntil: 'domcontentloaded',
+		})
 	})
 
 	// @e2e apps-menu-settings::an-http-address-is-refused
-	test('an http address is refused with 400 naming externalApps', async ({ page }) => {
+	test('an http address is refused with 400 naming externalApps', async ({
+		page,
+	}) => {
 		const refused = await save(page, 'http://intranet.example.org')
 		expect(refused.status).toBe(400)
 		expect(refused.json.field).toBe('externalApps')
@@ -98,7 +110,9 @@ test.describe('external apps are checked on the server', () => {
 	})
 
 	// @e2e apps-menu-settings::an-external-app-needs-an-https-address
-	test('an https address is kept and a loopback http address is kept', async ({ page }) => {
+	test('an https address is kept and a loopback http address is kept', async ({
+		page,
+	}) => {
 		const https = await save(page, 'https://intranet.example.org')
 		expect(https.status).toBe(200)
 		const stored = await api(page, 'GET', SETTINGS)
@@ -111,7 +125,9 @@ test.describe('external apps are checked on the server', () => {
 	})
 
 	// @e2e apps-menu-settings::an-svg-with-script-is-refused
-	test('an SVG with a script element is not stored, a plain SVG is', async ({ page }) => {
+	test('an SVG with a script element is not stored, a plain SVG is', async ({
+		page,
+	}) => {
 		const hostile =
 			'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><script>alert(1)</script><circle cx="5" cy="5" r="4"/></svg>'
 		const refused = await upload(page, 'hostile.svg', 'image/svg+xml', hostile)
