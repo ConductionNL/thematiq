@@ -1030,6 +1030,67 @@ function showAllButton(state) {
 }
 
 /**
+ * The ids of the cards that come first: the stored set, the featured sets (four at most) and
+ * Nextcloud default, each only when the set exists.
+ *
+ * @param {object} state The wizard's state.
+ * @return {Array} The set ids, in order.
+ */
+function leadSetIds(state) {
+	const exists = (id) => state.sets.find((set) => set.id === id) !== undefined
+	const leadIds = []
+	for (const id of [state.storedSet, ...FEATURED_SETS]) {
+		if (
+			id !== NEXTCLOUD_DEFAULT
+			&& !leadIds.includes(id)
+			&& exists(id)
+			&& leadIds.length < 4
+		) {
+			leadIds.push(id)
+		}
+	}
+	if (exists(NEXTCLOUD_DEFAULT)) {
+		leadIds.push(NEXTCLOUD_DEFAULT)
+	}
+	return leadIds
+}
+
+function setSwatches(theming) {
+	const colours = [
+		theming.primary_color || 'var(--color-primary-element)',
+		theming.background_color || 'var(--color-main-background)',
+	]
+	return h(
+		'span',
+		{ class: 'tq-setup__swatches', 'aria-hidden': 'true' },
+		colours.map((colour) =>
+			h('span', { class: 'tq-setup__swatch', style: { background: colour } }),
+		),
+	)
+}
+
+function uploadCardBody() {
+	return h('span', { class: 'tq-setup__card-body' }, [
+		h('strong', t(APP_ID, 'Upload your own set')),
+		h(
+			'span',
+			{ class: 'tq-setup__hint' },
+			t(APP_ID, 'A token file from your designer.'),
+		),
+	])
+}
+
+function stepperOptions(range, current) {
+	const options = []
+	for (let value = range[0]; value <= range[1]; value++) {
+		options.push(
+			h('option', { value, selected: current === value }, String(value)),
+		)
+	}
+	return options
+}
+
+/**
  * The wizard component.
  *
  * @spec openspec/specs/first-time-setup/spec.md
@@ -1326,27 +1387,16 @@ export const SetupWizard = {
 			// TqSetupHouseStyle: the stored set, the featured sets and Nextcloud default, five cards
 			// and then the upload card. The order follows the stored set, not the pick, so it stays
 			// put while the administrator picks; a set picked from the full list stays in view.
-			const byId = (id) => this.state.sets.find((set) => set.id === id)
-			const leadIds = []
-			for (const id of [this.state.storedSet, ...FEATURED_SETS]) {
-				if (
-					id !== NEXTCLOUD_DEFAULT
-					&& !leadIds.includes(id)
-					&& byId(id) !== undefined
-					&& leadIds.length < 4
-				) {
-					leadIds.push(id)
-				}
-			}
-			if (byId(NEXTCLOUD_DEFAULT) !== undefined) {
-				leadIds.push(NEXTCLOUD_DEFAULT)
-			}
-			const shown = leadIds.map(byId)
-			const rest = this.state.sets.filter((set) => !leadIds.includes(set.id))
-			if (this.state.showAll) {
+			const state = this.state
+			const leadIds = leadSetIds(state)
+			const shown = leadIds.map((id) =>
+				state.sets.find((set) => set.id === id),
+			)
+			const rest = state.sets.filter((set) => !leadIds.includes(set.id))
+			if (state.showAll) {
 				return shown.concat(rest)
 			}
-			const tokenSet = this.state.choices.tokenSet
+			const tokenSet = state.choices.tokenSet
 			if (leadIds.includes(tokenSet)) {
 				return shown
 			}
@@ -1376,11 +1426,6 @@ export const SetupWizard = {
 		 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-house-style-step-chooses-a-token-set-and-its-licence-confirmation-req-tqfs-007
 		 */
 		setCard(set) {
-			const theming = set.theming || {}
-			const colours = [
-				theming.primary_color || 'var(--color-primary-element)',
-				theming.background_color || 'var(--color-main-background)',
-			]
 			return radioCard({
 				name: 'tq-setup-set',
 				value: set.id,
@@ -1394,16 +1439,7 @@ export const SetupWizard = {
 							: set.name,
 					),
 					h('span', { class: 'tq-setup__hint' }, this.licenceLine(set)),
-					h(
-						'span',
-						{ class: 'tq-setup__swatches', 'aria-hidden': 'true' },
-						colours.map((colour) =>
-							h('span', {
-								class: 'tq-setup__swatch',
-								style: { background: colour },
-							}),
-						),
-					),
+					setSwatches(set.theming || {}),
 				],
 			})
 		},
@@ -1433,14 +1469,7 @@ export const SetupWizard = {
 					h('span', { class: 'tq-setup__card-mark' }, [
 						svgIcon(mdiTrayArrowUp),
 					]),
-					h('span', { class: 'tq-setup__card-body' }, [
-						h('strong', t(APP_ID, 'Upload your own set')),
-						h(
-							'span',
-							{ class: 'tq-setup__hint' },
-							t(APP_ID, 'A token file from your designer.'),
-						),
-					]),
+					uploadCardBody(),
 				],
 			)
 		},
@@ -1663,17 +1692,6 @@ export const SetupWizard = {
 
 		stepper(id, label, key) {
 			const menu = this.state.choices.menu
-			const range = MENU_RANGES[key]
-			const options = []
-			for (let value = range[0]; value <= range[1]; value++) {
-				options.push(
-					h(
-						'option',
-						{ value, selected: menu[key] === value },
-						String(value),
-					),
-				)
-			}
 			return h('div', { class: 'tq-setup__stepper' }, [
 				h('label', { for: id }, label),
 				h(
@@ -1685,7 +1703,7 @@ export const SetupWizard = {
 							menu[key] = Number(event.target.value)
 						},
 					},
-					options,
+					stepperOptions(MENU_RANGES[key], menu[key]),
 				),
 			])
 		},
