@@ -1,0 +1,1257 @@
+/**
+ * Workplace app layer: Tables (tables 2.5 on Nextcloud 35), drawn as the boards
+ * TlTable, TlRow, TlSidebar, TlPhone and their dark twins.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * Loaded only on Tables' own pages, after css/workplace-layout.css, and only
+ * while the workplace layout is light (LayoutStylesheets::forApp()). The values
+ * follow screens-src/conduction/TablesApp.buildmap.md in ConductionNL/design-system.
+ * Colours come from the set's scale (`--c-cobalt-*`) through the local `--tl-*`
+ * names below, which flip once for the dark scheme, so no rule repeats a dark
+ * value. Nothing here adds, removes or reorders markup: no views as tabs, no
+ * row count, no cards on the phone (Tables keeps the table there).
+ */
+
+:root {
+	--tl-ground: var(--c-cobalt-50, #eef2f8);
+	--tl-panel: var(--c-white, #fff);
+	--tl-edge: var(--c-cobalt-100, #dce3f0);
+	--tl-field-edge: var(--c-cobalt-300, #8095bd);
+	--tl-control-edge: var(--c-cobalt-400, #4d69a4);
+	--tl-ink: var(--c-cobalt-700, #152d5c);
+	--tl-strong: var(--c-cobalt-900, #0a172f);
+	--tl-muted: var(--c-cobalt-400, #4d69a4);
+	--tl-icon: var(--c-cobalt-400, #4d69a4);
+	--tl-accent: var(--c-cobalt-500, #21468b);
+	--tl-on-accent: var(--c-white, #fff);
+	--tl-open: var(--c-cobalt-100, #dce3f0);
+	--tl-hover: var(--c-cobalt-50, #eef2f8);
+	--tl-head: var(--c-cobalt-100, #dce3f0);
+	--tl-head-ink: var(--c-cobalt-700, #152d5c);
+	--tl-selected: var(--c-cobalt-100, #dce3f0);
+	--tl-chip: var(--c-cobalt-100, #dce3f0);
+	--tl-chip-ink: var(--c-cobalt-900, #0a172f);
+	--tl-counter: var(--c-cobalt-100, #dce3f0);
+	--tl-counter-ink: var(--c-cobalt-700, #152d5c);
+	--tl-required: var(--c-orange-knvb, #f36c21);
+	--tl-danger: #8d1720;
+	--tl-error-ground: var(--c-coral-50, #fbe9e1);
+	--tl-error-edge: var(--c-coral-600, #c64e0b);
+	--tl-hex: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+	--tl-mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not(:has(> body:is([data-theme-light], [data-theme-light-highcontrast]))) {
+		--tl-ground: var(--c-cobalt-900, #0a172f);
+		--tl-panel: var(--c-cobalt-800, #102246);
+		--tl-edge: var(--c-cobalt-600, #1b3a75);
+		--tl-field-edge: var(--c-cobalt-300, #8095bd);
+		--tl-control-edge: var(--c-cobalt-300, #8095bd);
+		--tl-ink: var(--c-cobalt-100, #dce3f0);
+		--tl-strong: var(--c-white, #fff);
+		--tl-muted: var(--c-cobalt-200, #b6c2dd);
+		--tl-icon: var(--c-cobalt-200, #b6c2dd);
+		--tl-accent: var(--c-cobalt-300, #8095bd);
+		--tl-on-accent: var(--c-cobalt-900, #0a172f);
+		--tl-open: var(--c-cobalt-700, #152d5c);
+		--tl-hover: var(--c-cobalt-700, #152d5c);
+		--tl-head: var(--c-cobalt-700, #152d5c);
+		--tl-head-ink: var(--c-cobalt-100, #dce3f0);
+		--tl-selected: var(--c-cobalt-700, #152d5c);
+		--tl-chip: var(--c-cobalt-700, #152d5c);
+		--tl-chip-ink: var(--c-cobalt-100, #dce3f0);
+		--tl-counter: var(--c-cobalt-900, #0a172f);
+		--tl-counter-ink: var(--c-cobalt-300, #8095bd);
+		--tl-danger: #f2b8a2;
+		--tl-error-ground: var(--c-cobalt-900, #0a172f);
+		--tl-error-edge: var(--c-coral-300, #fab29c);
+	}
+}
+
+:root:has(> body[data-theme-dark], > body[data-theme-dark-highcontrast]) {
+	--tl-ground: var(--c-cobalt-900, #0a172f);
+	--tl-panel: var(--c-cobalt-800, #102246);
+	--tl-edge: var(--c-cobalt-600, #1b3a75);
+	--tl-field-edge: var(--c-cobalt-300, #8095bd);
+	--tl-control-edge: var(--c-cobalt-300, #8095bd);
+	--tl-ink: var(--c-cobalt-100, #dce3f0);
+	--tl-strong: var(--c-white, #fff);
+	--tl-muted: var(--c-cobalt-200, #b6c2dd);
+	--tl-icon: var(--c-cobalt-200, #b6c2dd);
+	--tl-accent: var(--c-cobalt-300, #8095bd);
+	--tl-on-accent: var(--c-cobalt-900, #0a172f);
+	--tl-open: var(--c-cobalt-700, #152d5c);
+	--tl-hover: var(--c-cobalt-700, #152d5c);
+	--tl-head: var(--c-cobalt-700, #152d5c);
+	--tl-head-ink: var(--c-cobalt-100, #dce3f0);
+	--tl-selected: var(--c-cobalt-700, #152d5c);
+	--tl-chip: var(--c-cobalt-700, #152d5c);
+	--tl-chip-ink: var(--c-cobalt-100, #dce3f0);
+	--tl-counter: var(--c-cobalt-900, #0a172f);
+	--tl-counter-ink: var(--c-cobalt-300, #8095bd);
+	--tl-danger: #f2b8a2;
+	--tl-error-ground: var(--c-cobalt-900, #0a172f);
+	--tl-error-edge: var(--c-coral-300, #fab29c);
+}
+
+/* ---- Navigation: 264px, the filter field, the captions. ---- */
+
+:is(#content, #content-vue).app-tables #app-navigation-vue.app-navigation__content {
+	background: var(--tl-panel) !important;
+	border-right: 1px solid var(--tl-edge);
+}
+
+/* 264px on a desktop only: below 1024px Nextcloud slides the panel out by its own width. */
+@media (min-width: 1025px) {
+	:is(#content, #content-vue).app-tables
+		#app-navigation-vue.app-navigation__content {
+		width: 264px;
+	}
+}
+
+:is(#content, #content-vue).app-tables
+	#app-navigation-vue
+	:is(.filter-box, .app-navigation__search) {
+	padding: 6px 8px 4px;
+}
+
+/* Tables 2.5 renders an empty .app-navigation__search above the list and the filter as the
+   list's first item, which already sits in the list's 8px inset: the empty box takes no
+   room and the field spans the list's width, so it starts 14px under the header as drawn. */
+:is(#content, #content-vue).app-tables
+	#app-navigation-vue
+	.app-navigation__search:empty {
+	padding: 0;
+}
+
+:is(#content, #content-vue).app-tables
+	#app-navigation-vue
+	.app-navigation-list
+	> .filter-box {
+	padding-inline: 0;
+}
+
+:is(#content, #content-vue).app-tables #app-navigation-vue .filter-box .input-field {
+	margin: 0;
+	padding: 0;
+}
+
+:is(#content, #content-vue).app-tables
+	#app-navigation-vue
+	.filter-box
+	.input-field__main-wrapper {
+	padding: 0;
+}
+
+/* Both search fields carry the magnifier the boards draw; the label is the placeholder and
+   starts where the text starts. */
+:is(#content, #content-vue).app-tables
+	:is(#app-navigation-vue .filter-box, .NcTable .searchAndFilter)
+	.input-field__main-wrapper::before {
+	content: '';
+	position: absolute;
+	z-index: 1;
+	inset-inline-start: 12px;
+	top: 50%;
+	width: 16px;
+	height: 16px;
+	margin-top: -8px;
+	background: var(--tl-muted);
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5Z'/%3E%3C/svg%3E")
+		center / contain no-repeat;
+	pointer-events: none;
+}
+
+:is(#content, #content-vue).app-tables
+	:is(#app-navigation-vue .filter-box, .NcTable .searchAndFilter)
+	.input-field__input {
+	padding-inline-start: 38px !important;
+}
+
+:is(#content, #content-vue).app-tables
+	:is(#app-navigation-vue .filter-box, .NcTable .searchAndFilter)
+	.input-field__label {
+	margin-inline-start: 37px;
+}
+
+:is(#content, #content-vue).app-tables
+	#app-navigation-vue
+	:is(.filter-box, .app-navigation__search)
+	.input-field__input {
+	height: 40px !important;
+	border: 1px solid var(--tl-field-edge) !important;
+	border-radius: 6px !important;
+	font: 400 14px var(--font-face, Figtree, sans-serif);
+	color: var(--tl-ink);
+	background: var(--tl-panel);
+}
+
+:is(#content, #content-vue).app-tables
+	#app-navigation-vue
+	li.app-navigation-caption {
+	min-height: 40px;
+	margin-top: 8px;
+}
+
+:is(#content, #content-vue).app-tables
+	#app-navigation-vue
+	.app-navigation-caption__name {
+	padding-left: 12px;
+	font: 500 11px var(--tl-mono) !important;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--tl-muted) !important;
+}
+
+:is(#content, #content-vue).app-tables
+	#app-navigation-vue
+	.app-navigation-caption__actions
+	.button-vue {
+	width: 40px;
+	min-width: 40px;
+	height: 40px;
+	min-height: 40px;
+}
+
+/* ---- A table, view or app entry: emoji in a hex, name, counter, actions. ---- */
+
+:is(#content, #content-vue).app-tables
+	#app-navigation-vue
+	:is(li[data-cy='navigationTableItem'], li[data-cy='navigationContextItem'])
+	> .app-navigation-entry {
+	min-height: 44px !important;
+	border-radius: 6px;
+}
+
+:is(#content, #content-vue).app-tables
+	#app-navigation-vue
+	:is(li[data-cy='navigationTableItem'], li[data-cy='navigationContextItem'])
+	> .app-navigation-entry
+	.app-navigation-entry-link {
+	gap: 0;
+	padding: 0;
+	font: 500 15px var(--font-face, Figtree, sans-serif);
+	color: var(--tl-ink);
+}
+
+:is(#content, #content-vue).app-tables
+	#app-navigation-vue
+	:is(li[data-cy='navigationTableItem'], li[data-cy='navigationContextItem'])
+	> .app-navigation-entry
+	.app-navigation-entry-icon {
+	width: 44px;
+	min-width: 44px;
+	color: var(--tl-icon);
+}
+
+/* The emoji the app prints as bare text in the icon slot sits on a cobalt-100 hex drawn behind it;
+ * an entry without an emoji keeps its table icon (an svg) and gets no hex. */
+:is(#content, #content-vue).app-tables
+	#app-navigation-vue
+	:is(li[data-cy='navigationTableItem'], li[data-cy='navigationContextItem'])
+	> .app-navigation-entry
+	.app-navigation-entry-icon:not(:has(svg)) {
+	position: relative;
+	isolation: isolate;
+	font-size: 13px;
+	line-height: 1;
+}
+
+:is(#content, #content-vue).app-tables
+	#app-navigation-vue
+	:is(li[data-cy='navigationTableItem'], li[data-cy='navigationContextItem'])
+	> .app-navigation-entry
+	.app-navigation-entry-icon:not(:has(svg))::before {
+	content: '';
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	z-index: -1;
+	width: 24px;
+	height: 28px;
+	transform: translate(-50%, -50%);
+	clip-path: var(--tl-hex);
+	background: var(--tl-open);
+}
+
+/* On the open row the ground is cobalt-100 too, so its hex takes the panel colour to stay visible. */
+:is(#content, #content-vue).app-tables
+	#app-navigation-vue
+	.app-navigation-entry.active
+	.app-navigation-entry-icon:not(:has(svg))::before {
+	background: var(--tl-panel);
+}
+
+:is(#content, #content-vue).app-tables
+	#app-navigation-vue
+	.app-navigation-entry.active {
+	background: var(--tl-open) !important;
+	box-shadow: inset 3px 0 0 var(--tl-accent);
+	border-radius: 0 6px 6px 0;
+}
+
+:is(#content, #content-vue).app-tables
+	#app-navigation-vue
+	.app-navigation-entry:not(.active):hover {
+	background: var(--tl-hover);
+}
+
+:is(#content, #content-vue).app-tables
+	#app-navigation-vue
+	.app-navigation-entry.active
+	.app-navigation-entry__name {
+	font-weight: 700;
+	color: var(--tl-strong);
+}
+
+/* The counter stays cobalt where the app paints it highlighted coral. */
+:is(#content, #content-vue).app-tables
+	#app-navigation-vue
+	.app-navigation-entry__utils
+	.counter-bubble__counter {
+	min-width: 22px;
+	height: 22px;
+	padding: 0 6px;
+	box-sizing: border-box;
+	border-radius: 999px;
+	background: var(--tl-counter) !important;
+	color: var(--tl-counter-ink) !important;
+	font: 700 12px var(--font-face, Figtree, sans-serif);
+	line-height: 22px;
+}
+
+:is(#content, #content-vue).app-tables
+	#app-navigation-vue
+	.app-navigation-entry.active
+	.app-navigation-entry__utils
+	.counter-bubble__counter {
+	background: var(--tl-accent) !important;
+	color: var(--tl-on-accent) !important;
+}
+
+:is(#content, #content-vue).app-tables
+	#app-navigation-vue
+	.app-navigation-entry__actions
+	.action-item__menutoggle {
+	width: 40px;
+	min-width: 40px;
+	height: 40px;
+	min-height: 40px;
+}
+
+:is(#content, #content-vue).app-tables
+	#app-navigation-vue
+	.app-navigation-entry__utils
+	.avatardiv {
+	width: 24px !important;
+	height: 24px !important;
+	border-radius: 0 !important;
+	clip-path: var(--tl-hex);
+}
+
+/* The views under a table. */
+:is(#content, #content-vue).app-tables
+	#app-navigation-vue
+	.app-navigation-entry__children {
+	padding-left: 24px;
+}
+
+:is(#content, #content-vue).app-tables
+	#app-navigation-vue
+	li[data-cy='navigationViewItem']
+	> .app-navigation-entry {
+	min-height: 40px !important;
+}
+
+:is(#content, #content-vue).app-tables
+	#app-navigation-vue
+	li[data-cy='navigationViewItem']
+	> .app-navigation-entry
+	.app-navigation-entry-link {
+	font-size: 14px;
+	color: var(--tl-ink);
+}
+
+:is(#content, #content-vue).app-tables
+	#app-navigation-vue
+	li[data-cy='navigationViewItem']
+	.app-navigation-entry-icon {
+	color: var(--tl-icon);
+}
+
+/* ---- The title row: emoji and name. ---- */
+
+:is(#content, #content-vue).app-tables .main-table-view .row.first-row {
+	min-height: 64px;
+	padding: 8px 16px 8px 60px;
+	box-sizing: border-box;
+	border-bottom: 1px solid var(--tl-edge);
+	background: var(--tl-panel);
+}
+
+:is(#content, #content-vue).app-tables .main-table-view .row.first-row h1 {
+	margin: 0;
+	font: 700 24px/1.2 var(--font-face, Figtree, sans-serif) !important;
+	letter-spacing: -0.02em;
+	color: var(--tl-strong);
+}
+
+:is(#content, #content-vue).app-tables .main-table-view .first-row .info {
+	font-size: 13px;
+	color: var(--tl-muted);
+}
+
+/* ---- The options row: Rij maken, the search field, the pagination. ---- */
+
+:is(#content, #content-vue).app-tables .NcTable .options.row {
+	padding: 12px 16px 12px 24px;
+}
+
+:is(#content, #content-vue).app-tables .NcTable .actionButtonsLeft {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+:is(#content, #content-vue).app-tables .NcTable .actionButtonsLeft > .button-vue {
+	height: 44px;
+	min-height: 44px;
+	padding: 0 18px;
+	border: 1px solid var(--tl-control-edge);
+	border-radius: 6px;
+	background: var(--tl-panel);
+	color: var(--tl-accent);
+	font: 600 15px var(--font-face, Figtree, sans-serif);
+}
+
+:is(#content, #content-vue).app-tables .NcTable .searchAndFilter .input-field {
+	/* NcTextField keeps 6px above the field for a label; it pushed the field below the Rij maken button's centre line. */
+	margin-block: 0 !important;
+}
+
+:is(#content, #content-vue).app-tables
+	.NcTable
+	.searchAndFilter
+	.input-field__main-wrapper {
+	/* The wrapper was 34px high round a 40px field, so the field hung 5px under the button's centre line. */
+	height: 40px;
+	padding: 0 !important;
+}
+
+:is(#content, #content-vue).app-tables
+	.NcTable
+	.searchAndFilter
+	.input-field__input {
+	width: 280px;
+	height: 40px !important;
+	border: 1px solid var(--tl-control-edge) !important;
+	border-radius: 6px !important;
+}
+
+:is(#content, #content-vue).app-tables
+	#app-navigation-vue
+	:is(.filter-box, .app-navigation__search)
+	.input-field__label,
+:is(#content, #content-vue).app-tables
+	.NcTable
+	.searchAndFilter
+	.input-field__label {
+	font: 400 14px var(--font-face, Figtree, sans-serif);
+	/* The shipped form-label rule is !important, so the placeholder look needs it too. */
+	font-weight: 400 !important;
+	color: var(--tl-muted) !important;
+}
+
+:is(#content, #content-vue).app-tables .NcTable .pagination-block .pagination-items {
+	gap: 2px;
+}
+
+:is(#content, #content-vue).app-tables
+	.NcTable
+	.pagination-block
+	.pagination-items
+	> .button-vue {
+	width: 40px;
+	min-width: 40px;
+	height: 40px;
+	min-height: 40px;
+	border: 0 !important;
+	background: transparent !important;
+	color: var(--tl-accent);
+}
+
+:is(#content, #content-vue).app-tables
+	.NcTable
+	.pagination-block
+	.pagination-items
+	> .button-vue:disabled {
+	color: var(--tl-muted);
+}
+
+:is(#content, #content-vue).app-tables .NcTable .pagination-block .page-number {
+	gap: 6px;
+	font-size: 14px;
+}
+
+:is(#content, #content-vue).app-tables
+	.NcTable
+	.pagination-block
+	.page-input
+	.input-field__input {
+	width: 56px;
+	height: 36px !important;
+	text-align: center;
+	font: 400 13px var(--tl-mono);
+}
+
+:is(#content, #content-vue).app-tables .NcTable .pagination-block .page-of {
+	font: 400 13px var(--tl-mono);
+	color: var(--tl-muted);
+}
+
+:is(#content, #content-vue).app-tables
+	.NcTable
+	.pagination-block
+	.page-number
+	.vs__dropdown-toggle {
+	height: 36px;
+	min-height: 36px;
+	border: 1px solid var(--tl-control-edge);
+	border-radius: 6px;
+}
+
+:is(#content, #content-vue).app-tables
+	.NcTable
+	.pagination-block
+	.page-number
+	.v-select {
+	/* The rows-per-page select is 66px wide on the board; the app lets it grow to 219px, which wraps the pagination under the search field once the sidebar is open. */
+	width: 66px !important;
+	min-width: 0 !important;
+	margin: 0 !important;
+}
+
+:is(#content, #content-vue).app-tables
+	.NcTable
+	.pagination-block
+	.page-input
+	.input-field__main-wrapper {
+	/* Same 34px wrapper round a 36px field as the search field had. */
+	height: 36px;
+	padding: 0 !important;
+}
+
+/* ---- The grid: head, checkbox column, cells, actions column. ---- */
+
+:is(#content, #content-vue).app-tables .custom-table .container {
+	margin: 0 24px 24px;
+	border: 1px solid var(--tl-edge);
+	border-radius: 10px;
+	/* clip, not hidden: hidden makes the container a scroller and pulls the sticky head out of place. */
+	overflow: clip;
+	background: var(--tl-panel);
+}
+
+:is(#content, #content-vue).app-tables .custom-table table.tables-list__table {
+	border-collapse: collapse;
+}
+
+:is(#content, #content-vue).app-tables .custom-table table.tables-list__table th {
+	height: 44px !important;
+	padding: 0 8px;
+	background: var(--tl-head) !important;
+	border: 0;
+	border-bottom: 1px solid var(--tl-edge) !important;
+	border-right: 1px solid var(--tl-edge) !important;
+	box-shadow: none !important;
+}
+
+/* cobalt-400 on cobalt-100 is 4.2 : 1, so the heads take cobalt-700. */
+:is(#content, #content-vue).app-tables
+	.custom-table
+	table.tables-list__table
+	th
+	.cell
+	.clickable {
+	font: 500 11px var(--tl-mono);
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--tl-head-ink);
+}
+
+:is(#content, #content-vue).app-tables
+	.custom-table
+	table.tables-list__table
+	th
+	.menu
+	.action-item__menutoggle {
+	width: 36px;
+	min-width: 36px;
+	height: 36px;
+	min-height: 36px;
+	color: var(--tl-accent);
+}
+
+:is(#content, #content-vue).app-tables
+	.custom-table
+	table.tables-list__table
+	:is(th, td).sticky {
+	padding: 0 10px 0 14px;
+}
+
+:is(#content, #content-vue).app-tables
+	.custom-table
+	table.tables-list__table
+	:is(th, td)[data-cy='customTableAction'] {
+	padding: 0 12px 0 8px;
+	text-align: right;
+}
+
+:is(#content, #content-vue).app-tables .custom-table table.tables-list__table td {
+	height: 48px !important;
+	padding: 0 8px;
+	border: 0 !important;
+	border-bottom: 1px solid var(--tl-edge) !important;
+	border-right: 1px solid var(--tl-edge) !important;
+	font-size: 14px;
+	color: var(--tl-ink);
+	white-space: nowrap;
+	background: var(--tl-panel);
+}
+
+:is(#content, #content-vue).app-tables
+	.custom-table
+	table.tables-list__table
+	thead
+	tr {
+	height: 44px !important;
+}
+
+:is(#content, #content-vue).app-tables
+	.custom-table
+	table.tables-list__table
+	tbody
+	tr {
+	height: 48px !important;
+}
+
+:is(#content, #content-vue).app-tables
+	.custom-table
+	table.tables-list__table
+	tr:last-child
+	td {
+	border-bottom: 0 !important;
+}
+
+:is(#content, #content-vue).app-tables
+	.custom-table
+	table.tables-list__table
+	tbody
+	tr:hover
+	td {
+	background: var(--tl-hover);
+}
+
+:is(#content, #content-vue).app-tables
+	.custom-table
+	table.tables-list__table
+	tr.selected
+	td {
+	background: var(--tl-selected);
+}
+
+:is(#content, #content-vue).app-tables
+	.custom-table
+	table.tables-list__table
+	tr.selected
+	td.sticky:first-child {
+	box-shadow: inset 3px 0 0 var(--tl-accent);
+}
+
+:is(#content, #content-vue).app-tables
+	.custom-table
+	.checkbox-radio-switch-checkbox
+	.checkbox-content__icon {
+	color: var(--tl-field-edge);
+}
+
+:is(#content, #content-vue).app-tables
+	.custom-table
+	.checkbox-radio-switch--checked
+	.checkbox-content__icon {
+	color: var(--tl-accent);
+}
+
+:is(#content, #content-vue).app-tables
+	.custom-table
+	table.tables-list__table
+	td
+	.action-item__menutoggle {
+	width: 40px;
+	min-width: 40px;
+	height: 40px;
+	min-height: 40px;
+	color: var(--tl-accent);
+}
+
+/* ---- The cells per column type. ---- */
+
+:is(#content, #content-vue).app-tables
+	.custom-table
+	td:nth-child(2)
+	.cell-text-line {
+	font-weight: 600;
+	color: var(--tl-strong);
+}
+
+/* One chip colour: the app gives no per-option colour, so a value is told by its text. */
+:is(#content, #content-vue).app-tables
+	.custom-table
+	:is(
+		.cell-selection .non-edit-mode,
+		.cell-multi-selection .non-edit-mode > span
+	) {
+	display: inline-flex;
+	align-items: center;
+	height: 24px;
+	padding: 0 9px;
+	box-sizing: border-box;
+	border-radius: 999px;
+	background: var(--tl-chip);
+	color: var(--tl-chip-ink);
+	font: 600 12px var(--font-face, Figtree, sans-serif);
+}
+
+:is(#content, #content-vue).app-tables
+	.custom-table
+	.cell-multi-selection
+	.non-edit-mode {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+
+:is(#content, #content-vue).app-tables
+	.custom-table
+	.cell-usergroup
+	.usergroup-user {
+	gap: 8px;
+	height: auto;
+	padding: 0;
+	border-radius: 0;
+	background: transparent !important;
+	color: var(--tl-ink) !important;
+	font-size: 14px;
+}
+
+:is(#content, #content-vue).app-tables .custom-table .cell-usergroup .avatardiv {
+	width: 24px !important;
+	height: 24px !important;
+	border-radius: 0 !important;
+	clip-path: var(--tl-hex);
+}
+
+:is(#content, #content-vue).app-tables .custom-table .cell-datetime {
+	font: 400 12px var(--tl-mono);
+	color: var(--tl-muted);
+}
+
+:is(#content, #content-vue).app-tables .custom-table .cell-progress .progress-bar {
+	height: 8px;
+	border-radius: 4px;
+	background: var(--tl-edge);
+}
+
+:is(#content, #content-vue).app-tables
+	.custom-table
+	.cell-progress
+	.progress-bar::-webkit-progress-value {
+	background: var(--tl-accent);
+}
+
+:is(#content, #content-vue).app-tables
+	.custom-table
+	.cell-progress
+	.progress-bar::-moz-progress-bar {
+	background: var(--tl-accent);
+}
+
+:is(#content, #content-vue).app-tables
+	.custom-table
+	.cell-editor
+	.cell-display-mode {
+	max-width: 360px;
+	font-size: 14px;
+	line-height: 1.4;
+	white-space: normal;
+}
+
+/* ---- The row editor: the large NcDialog of EditRow, mounted on <body>. ---- */
+
+.modal-mask[data-cy='editRowModal'] .modal-container {
+	width: 900px !important;
+	max-width: calc(100vw - 32px);
+	height: 872px !important;
+	max-height: calc(100vh - 32px);
+	padding: 0 !important;
+	border: 1px solid var(--tl-edge);
+	border-radius: 10px !important;
+	background: var(--tl-panel);
+}
+
+.modal-mask[data-cy='editRowModal'] h2.dialog__name {
+	padding: 24px 72px 12px 28px;
+	font: 700 24px/1.2 var(--font-face, Figtree, sans-serif);
+	color: var(--tl-strong);
+	text-align: left;
+}
+
+.modal-mask[data-cy='editRowModal'] .modal-container__close {
+	top: 12px;
+	right: 12px;
+}
+
+.modal-mask[data-cy='editRowModal'] .modal__content {
+	padding: 4px 28px 0;
+}
+
+/* One flat dialog: no inner card, frame or empty action bar from the shared dialog layer. */
+.modal-mask[data-cy='editRowModal'] .dialog {
+	border: 0 !important;
+	box-shadow: none !important;
+}
+
+.modal-mask[data-cy='editRowModal'] .dialog__content {
+	padding: 0 !important;
+}
+
+.modal-mask[data-cy='editRowModal'] .dialog__actions:empty {
+	display: none;
+}
+
+/* The two-column field grid; the title (first field) and the foot rows span both. */
+.modal-mask[data-cy='editRowModal'] .modal__content > .row > :first-child {
+	grid-column: 1 / -1;
+}
+
+.modal-mask[data-cy='editRowModal']
+	.native-datetime-picker
+	.input-field__main-wrapper {
+	min-height: 40px;
+}
+
+/* The select and the date field line up with the text fields: no NcSelect margin, no wrapper inset. */
+.modal-mask[data-cy='editRowModal'] .slot :is(.v-select, .native-datetime-picker) {
+	margin-top: 3px;
+}
+
+.modal-mask[data-cy='editRowModal']
+	.slot
+	:is(.vs__search, .native-datetime-picker)
+	.input-field__main-wrapper {
+	padding: 0;
+}
+
+/* The column's own title names the date field; the caption NcInputField floats above a filled
+   native picker is hidden from the eye and stays for screen readers. */
+.modal-mask[data-cy='editRowModal'] .native-datetime-picker .input-field__label {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.modal-mask[data-cy='editRowModal'] .modal__content > .row {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	column-gap: 16px;
+}
+
+.modal-mask[data-cy='editRowModal']
+	.modal__content
+	> .row
+	> :is(.row, .fix-col-4.space-T.justify-between, .tabs-navigation, .notecard) {
+	grid-column: 1 / -1;
+}
+
+.modal-mask[data-cy='editRowModal'] .tabs-navigation {
+	display: flex;
+	gap: 8px;
+	padding-bottom: 12px;
+	border-bottom: 1px solid var(--tl-edge);
+}
+
+.modal-mask[data-cy='editRowModal'] .tabs-navigation .button-vue {
+	flex: 1;
+	height: 44px;
+	min-height: 44px;
+	justify-content: center;
+	font: 600 15px var(--font-face, Figtree, sans-serif);
+}
+
+.modal-mask[data-cy='editRowModal'] .row.space-T {
+	padding-top: 16px;
+}
+
+.modal-mask[data-cy='editRowModal'] .title.fix-col-4 {
+	margin-bottom: 6px;
+	font: 600 14px var(--font-face, Figtree, sans-serif);
+	color: var(--tl-strong);
+}
+
+.modal-mask[data-cy='editRowModal'] .title.fix-col-4 span {
+	color: var(--tl-required);
+}
+
+.modal-mask[data-cy='editRowModal'] .fix-col-4.span pre {
+	font: 400 13px var(--font-face, Figtree, sans-serif);
+	color: var(--tl-muted);
+	white-space: normal;
+}
+
+.modal-mask[data-cy='editRowModal'] .slot :is(input, .mx-input) {
+	height: 40px;
+	min-height: 40px;
+	padding: 0 12px;
+	border: 1px solid var(--tl-control-edge) !important;
+	border-radius: 6px !important;
+	box-shadow: none !important;
+	font: 400 15px var(--font-face, Figtree, sans-serif);
+}
+
+.modal-mask[data-cy='editRowModal'] .slot .vs__dropdown-toggle {
+	min-height: 40px;
+	border: 1px solid var(--tl-control-edge) !important;
+	border-radius: 6px !important;
+	box-shadow: none !important;
+	font: 500 15px var(--font-face, Figtree, sans-serif);
+}
+
+.modal-mask[data-cy='editRowModal'] .editor-wrapper.border {
+	min-height: 120px;
+	border: 1px solid var(--tl-control-edge);
+	border-radius: 8px;
+}
+
+.modal-mask[data-cy='editRowModal'] .notecard--error {
+	border-left: 3px solid var(--tl-error-edge);
+	border-radius: 6px;
+	background: var(--tl-error-ground);
+	font-size: 14px;
+}
+
+.modal-mask[data-cy='editRowModal'] .fix-col-4.space-T.justify-between {
+	padding: 20px 0 24px;
+	border-top: 1px solid var(--tl-edge);
+}
+
+.modal-mask[data-cy='editRowModal'] .button-vue--error {
+	height: 44px;
+	min-height: 44px;
+	border: 1px solid var(--tl-danger);
+	background: transparent !important;
+	color: var(--tl-danger) !important;
+}
+
+.modal-mask[data-cy='editRowModal'] .button-vue--primary {
+	height: 44px;
+	min-height: 44px;
+}
+
+/* Tables 2.5 draws both foot buttons as secondary: Delete first, Save last. */
+.modal-mask[data-cy='editRowModal']
+	.fix-col-4.space-T.justify-between
+	> :first-child
+	.button-vue--secondary,
+.modal-mask[data-cy='editRowModal']
+	.fix-col-4.space-T.justify-between
+	> .button-vue--secondary:first-child {
+	height: 44px;
+	min-height: 44px;
+	border: 1px solid var(--tl-danger);
+	background: transparent !important;
+	color: var(--tl-danger) !important;
+}
+
+.modal-mask[data-cy='editRowModal']
+	.fix-col-4.space-T.justify-between
+	> .button-vue--secondary:last-child {
+	height: 44px;
+	min-height: 44px;
+	border: 1px solid var(--tl-accent);
+	background: var(--tl-accent) !important;
+	color: var(--tl-on-accent) !important;
+}
+
+.modal-mask[data-cy='editRowModal'] .slot.fix-col-2,
+.modal-mask[data-cy='editRowModal'] .slot.fix-col-2 > .v-select {
+	width: 100%;
+	max-width: none;
+}
+
+/* ---- The sidebar head: name and the description table. ---- */
+
+:is(#content, #content-vue).app-tables #app-sidebar-vue.app-sidebar {
+	width: 360px !important;
+	min-width: 0 !important;
+	border-left: 1px solid var(--tl-edge);
+	background: var(--tl-panel);
+}
+
+:is(#content, #content-vue).app-tables
+	#app-sidebar-vue
+	.app-sidebar-header__mainname {
+	font: 700 20px/1.2 var(--font-face, Figtree, sans-serif);
+	color: var(--tl-strong);
+}
+
+:is(#content, #content-vue).app-tables
+	#app-sidebar-vue
+	.app-sidebar-header__description
+	table
+	td {
+	padding: 2px 12px 2px 0;
+	font-size: 13px;
+	color: var(--tl-muted);
+}
+
+:is(#content, #content-vue).app-tables
+	#app-sidebar-vue
+	.app-sidebar-header__description
+	table
+	td
+	+ td {
+	color: var(--tl-ink);
+}
+
+:is(#content, #content-vue).app-tables
+	#app-sidebar-vue
+	.user-bubble__wrapper
+	.user-bubble__content {
+	height: 24px;
+	border-radius: 999px;
+	background: var(--tl-chip);
+	color: var(--tl-chip-ink);
+	font: 600 12px var(--font-face, Figtree, sans-serif);
+}
+
+/* ---- The tabs Integratie, Activiteit, Delen: icon over label, not clipped. ---- */
+
+:is(#content, #content-vue).app-tables #app-sidebar-vue .app-sidebar-tabs__nav {
+	gap: 4px;
+	padding: 0 16px;
+	border-bottom: 1px solid var(--tl-edge);
+}
+
+:is(#content, #content-vue).app-tables
+	#app-sidebar-vue
+	.app-sidebar-tabs__nav
+	> :is(button, .checkbox-radio-switch) {
+	flex-direction: column;
+	min-height: 56px !important;
+	height: auto !important;
+	gap: 4px;
+	padding: 6px 10px 8px !important;
+	border: 0 !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+	font: 500 13px var(--font-face, Figtree, sans-serif);
+	color: var(--tl-ink);
+}
+
+/* The tab's icon box is 34px in NcAppSidebarTabs 35; the board stacks a 20px icon over the label. */
+:is(#content, #content-vue).app-tables
+	#app-sidebar-vue
+	.app-sidebar-tabs__nav
+	> button
+	.icon-vue {
+	height: 20px;
+	min-height: 20px;
+}
+
+:is(#content, #content-vue).app-tables
+	#app-sidebar-vue
+	.app-sidebar-tabs__nav
+	[aria-selected='true'] {
+	font-weight: 700;
+	color: var(--tl-accent) !important;
+	box-shadow: inset 0 -3px 0 var(--tl-accent) !important;
+}
+
+/* ---- Delen: the internal link, the share field, the shares. ---- */
+
+:is(#content, #content-vue).app-tables #app-sidebar-vue .sharing {
+	padding: 8px 16px 20px;
+}
+
+:is(#content, #content-vue).app-tables #app-sidebar-vue .share-internal-link {
+	display: grid;
+	grid-template-columns: 40px minmax(0, 1fr) 44px;
+	column-gap: 10px;
+	align-items: center;
+	min-height: 56px;
+}
+
+:is(#content, #content-vue).app-tables #app-sidebar-vue .share-internal-link__icon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 46px;
+	clip-path: var(--tl-hex);
+	border-radius: 0;
+	background: var(--tl-accent);
+	color: var(--tl-on-accent);
+}
+
+:is(#content, #content-vue).app-tables #app-sidebar-vue .share-internal-link__title {
+	font: 600 15px var(--font-face, Figtree, sans-serif);
+	color: var(--tl-strong);
+}
+
+:is(#content, #content-vue).app-tables
+	#app-sidebar-vue
+	.share-internal-link__subtitle {
+	font-size: 12px;
+	color: var(--tl-muted);
+}
+
+:is(#content, #content-vue).app-tables
+	#app-sidebar-vue
+	.share-internal-link__button {
+	width: 44px;
+	height: 44px;
+}
+
+:is(#content, #content-vue).app-tables #app-sidebar-vue .sharing h3 {
+	margin: 16px 0 8px;
+	font: 700 15px var(--font-face, Figtree, sans-serif);
+	color: var(--tl-strong);
+}
+
+:is(#content, #content-vue).app-tables
+	#app-sidebar-vue
+	[data-cy='shareFormSelect']
+	.vs__dropdown-toggle {
+	min-height: 40px;
+	border: 1px solid var(--tl-control-edge);
+	border-radius: 6px;
+}
+
+:is(#content, #content-vue).app-tables #app-sidebar-vue ul.sharedWithList .row {
+	display: grid;
+	grid-template-columns: 40px minmax(0, 1fr) 44px;
+	column-gap: 12px;
+	align-items: center;
+	min-height: 56px;
+}
+
+:is(#content, #content-vue).app-tables
+	#app-sidebar-vue
+	ul.sharedWithList
+	.avatardiv {
+	width: 40px !important;
+	height: 40px !important;
+	border-radius: 0 !important;
+	clip-path: var(--tl-hex);
+}
+
+:is(#content, #content-vue).app-tables
+	#app-sidebar-vue
+	ul.sharedWithList
+	.userInfo
+	> div:first-child {
+	font: 600 15px var(--font-face, Figtree, sans-serif);
+	color: var(--tl-strong);
+}
+
+:is(#content, #content-vue).app-tables
+	#app-sidebar-vue
+	ul.sharedWithList
+	.userInfo
+	> div
+	+ div {
+	font-size: 13px;
+	color: var(--tl-muted);
+}
+
+:is(#content, #content-vue).app-tables
+	#app-sidebar-vue
+	ul.sharedWithList
+	.action-item__menutoggle {
+	width: 44px;
+	height: 44px;
+	color: var(--tl-accent);
+}
+
+:is(#content, #content-vue).app-tables
+	#app-sidebar-vue
+	.sharing-link-list
+	.button-vue {
+	height: 36px;
+	min-height: 36px;
+}
+
+/* ---- Phone: the table as it is, scrolled sideways; the sidebar as a screen. ---- */
+
+@media (max-width: 1024px) {
+	/* NcAppNavigation hides the closed column by a fixed 300px; it is 264px here, so its toggle sat off screen. */
+	:is(#content, #content-vue).app-tables .app-navigation--closed {
+		margin-inline-start: -264px;
+	}
+
+	/* The map's toggle sits 6px from the edge. */
+	:is(#content, #content-vue).app-tables
+		.app-navigation--closed
+		.app-navigation-toggle-wrapper {
+		transform: translateX(9px);
+	}
+
+	:is(#content, #content-vue).app-tables .app-navigation-toggle {
+		width: 44px !important;
+		height: 44px !important;
+	}
+
+	:is(#content, #content-vue).app-tables .main-table-view .row.first-row {
+		min-height: 56px;
+		padding-left: 56px;
+	}
+
+	:is(#content, #content-vue).app-tables .NcTable .searchAndFilter {
+		flex: 1 1 auto;
+	}
+
+	:is(#content, #content-vue).app-tables
+		.NcTable
+		.searchAndFilter
+		.input-field__input {
+		width: 100%;
+	}
+
+	:is(#content, #content-vue).app-tables
+		.NcTable
+		.actionButtonsLeft
+		> .button-vue {
+		width: 44px;
+		min-width: 44px;
+		padding: 0;
+	}
+
+	:is(#content, #content-vue).app-tables .custom-table .container {
+		margin: 0;
+		border-left: 0;
+		border-right: 0;
+		border-radius: 0;
+		overflow-x: auto;
+	}
+
+	:is(#content, #content-vue).app-tables #app-sidebar-vue.app-sidebar {
+		width: 100% !important;
+		border-left: 0;
+	}
+}
