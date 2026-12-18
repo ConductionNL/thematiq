@@ -181,28 +181,13 @@ html {
 :root body:not(#body-login) #header .thematiq-app-pins {
 	--thematiq-pin-icon-display: none;
 	--thematiq-pin-name-display: inline;
+	--thematiq-pin-tab-fixed: 1;
+	--thematiq-pin-tab-height: 40px;
+	--thematiq-pin-tab-pad: 10px;
+	--thematiq-pin-tab-radius: 6px 6px 0 0;
+	--thematiq-pin-tab-size: 15px;
 
 	gap: 6px;
-}
-
-:root body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-pin] {
-	justify-content: center;
-	width: auto;
-	max-width: none;
-	height: 40px;
-	padding: 0 10px;
-	border-radius: 6px 6px 0 0;
-	background: transparent;
-	font-size: 15px;
-	font-weight: 400;
-	white-space: nowrap;
-}
-
-:root body:not(#body-login) #header .thematiq-app-pins__name {
-	display: inline;
-	overflow: visible;
-	font-size: inherit;
-	font-weight: inherit;
 }
 
 :root body:not(#body-login) #header .thematiq-app-pins__pin:hover {

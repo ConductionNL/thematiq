@@ -953,6 +953,10 @@ body .cn-files-browser .cn-files-browser__bar {
 :root body:not(#body-login) #header .thematiq-app-pins {
 	--thematiq-pin-icon-display: none;
 	--thematiq-pin-name-display: inline;
+	--thematiq-pin-tab-fixed: 1;
+	--thematiq-pin-tab-height: 40px;
+	--thematiq-pin-tab-pad: 12px;
+	--thematiq-pin-tab-size: 15px;
 
 	/* A page that names itself is not the app's start page (board
 	   kvk/Dashboard: no current link on a dashboard, while LpStart marks
@@ -964,24 +968,7 @@ body .cn-files-browser .cn-files-browser__bar {
 }
 
 :root body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-pin] {
-	justify-content: center;
-	width: auto;
-	max-width: none;
-	height: 40px;
-	padding: 0 12px;
-	border-radius: 0;
-	background: transparent;
 	color: var(--color-main-text);
-	font-size: 15px;
-	font-weight: 400;
-	white-space: nowrap;
-}
-
-:root body:not(#body-login) #header .thematiq-app-pins__name {
-	display: inline;
-	overflow: visible;
-	font-size: inherit;
-	font-weight: inherit;
 }
 
 :root body:not(#body-login) #header .thematiq-app-pins__pin:hover {

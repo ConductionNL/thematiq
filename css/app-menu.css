@@ -967,6 +967,30 @@ body:not(#body-login) #header .thematiq-app-pins__name {
 	display: var(--thematiq-pin-name-display, none);
 }
 
+/* `--thematiq-pin-tab-fixed: 1` on `.thematiq-app-pins`: a pin drawn as a text
+ * tab from `--thematiq-pin-tab-height`, `-pad`, `-radius`, `-size`. */
+@container style(--thematiq-pin-tab-fixed: 1) {
+	:root body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-pin] {
+		justify-content: center;
+		width: auto;
+		max-width: none;
+		height: var(--thematiq-pin-tab-height, 40px);
+		padding: 0 var(--thematiq-pin-tab-pad, 12px);
+		border-radius: var(--thematiq-pin-tab-radius, 0);
+		background: transparent;
+		font-size: var(--thematiq-pin-tab-size, 15px);
+		font-weight: 400;
+		white-space: nowrap;
+	}
+
+	:root body:not(#body-login) #header .thematiq-app-pins__name {
+		display: inline;
+		overflow: visible;
+		font-size: inherit;
+		font-weight: inherit;
+	}
+}
+
 /* Below 1240px the brand block, four named pins, the search field and the
  * bar's end no longer fit in one row (REVIEW-THEMATIQ 16: the avatar ran off
  * the window at 1280px and under): a named pin draws its icon only, named by

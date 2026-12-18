@@ -39,15 +39,16 @@ describe('the KVK top bar', () => {
 	})
 
 	it('draws a pin as a text tab without the icon tile', () => {
-		const pin = block(kvk, `${PIN}[data-thematiq-pin]`)
-		expect(pin).toMatch(/width: auto;/)
-		expect(pin).toMatch(/height: 40px;/)
-		expect(pin).toMatch(/padding: 0 12px;/)
-		expect(pin).toMatch(/background: transparent;/)
-		expect(pin).toMatch(/font-size: 15px;/)
 		const pins = block(
 			kvk,
 			':root body:not(#body-login) #header .thematiq-app-pins',
+		)
+		expect(pins).toMatch(/--thematiq-pin-tab-fixed: 1;/)
+		expect(pins).toMatch(/--thematiq-pin-tab-height: 40px;/)
+		expect(pins).toMatch(/--thematiq-pin-tab-pad: 12px;/)
+		expect(pins).toMatch(/--thematiq-pin-tab-size: 15px;/)
+		expect(read('css/app-menu.css')).toMatch(
+			/@container style\(--thematiq-pin-tab-fixed: 1\)[\s\S]*?width: auto;[\s\S]*?background: transparent;/,
 		)
 		expect(pins).toMatch(/--thematiq-pin-icon-display: none;/)
 	})
