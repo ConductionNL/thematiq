@@ -36,6 +36,7 @@ use ReflectionClassConstant;
  *
  * @covers \OCA\Thematiq\Service\ContrastService
  * @uses   \OCA\Thematiq\Service\ColourRgba
+ * @uses   \OCA\Thematiq\Service\ContrastActionCheck
  */
 class ContrastServiceCheckGoldenTest extends TestCase {
 

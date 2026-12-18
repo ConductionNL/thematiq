@@ -58,6 +58,7 @@ use ReflectionClassConstant;
  * @uses   \OCA\Thematiq\Service\ColourRgba
  * @uses   \OCA\Thematiq\Service\ContrastReportCells
  * @uses   \OCA\Thematiq\Service\ReportedTokenSet
+ * @uses   \OCA\Thematiq\Service\CssVarResolver
  */
 class ComplianceReportGoldenTest extends TestCase {
 

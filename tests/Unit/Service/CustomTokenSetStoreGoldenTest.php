@@ -59,6 +59,7 @@ use RuntimeException;
  * @uses   \OCA\Thematiq\Service\TokenSetManifestFile
  * @uses   \OCA\Thematiq\Service\RuntimeFile\AppFilePath
  * @uses   \OCA\Thematiq\Service\ManifestTokenSetChain
+ * @uses   \OCA\Thematiq\Service\ContrastActionCheck
  */
 class CustomTokenSetStoreGoldenTest extends TestCase {
 
