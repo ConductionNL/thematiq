@@ -1,0 +1,40 @@
+# ADR-141: the facts ConductionNL/.github's app-workflow-sync renders this app's ci.yml, release.yml
+# and mirror.yml from. quality: is code-quality.yml's `with:` verbatim (18 Dec 2026).
+quality:
+  app-name: thematiq
+  php-version: '8.4'
+  php-test-versions: '["8.4"]'
+  nextcloud-test-refs: '["stable32", "stable33", "stable34", "stable35"]'
+  enable-psalm: true
+  enable-phpstan: true
+  enable-phpcs: true
+  enable-phpmetrics: true
+  enable-frontend: true
+  enable-eslint: true
+  enable-sbom: true
+  enable-phpunit: true
+  phpunit-shards: 6
+  enable-playwright: true
+  e2e-shards: 8
+  playwright-seed-command: php occ app:enable notifications && php occ config:app:set thematiq token_set --value rijkshuisstijl
+  e2e-additional-apps: '[{"repo":"nextcloud/notifications","app":"notifications","ref":"stable35"}]'
+  additional-apps: '[{"repo":"ConductionNL/openregister","app":"openregister","ref":"main"}]'
+  enable-newman: true
+  reuse-blocking: true
+  frontend-checks: '["check:manifest", "test:l10n", "format", "test:fonts", "test:token-set-coverage"]'
+  enable-coverage-guard: true
+  enable-hydra-gates: true
+  hydra-gates-sig-blocking: true
+  enable-maintainability-floor: true
+  enable-path-filtering: true
+  path-filter-code-globs: lib/** src/** tests/** appinfo/** composer.json composer.lock package.json package-lock.json .github/workflows/** css/** docs/** img/** fonts/** l10n/** scripts/** templates/** README.md token-sets.json design-systems.json
+release:
+  previous-app-id: nldesign
+keep:
+- backport.yml
+- container-image.yml
+- documentation.yml
+- issue-triage.yml
+- openspec-sync.yml
+- scorecard.yml
+- sync-tokens.yml
