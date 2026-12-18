@@ -92,7 +92,11 @@ class AppMenuSections {
 		$group = ['title' => $title, 'apps' => $apps];
 		$link = self::link(row: ($row['link'] ?? null), language: $language);
 
-		return $link === null ? $group : ($group + ['link' => $link]);
+		if ($link === null) {
+			return $group;
+		}
+
+		return ($group + ['link' => $link]);
 	}//end group()
 
 	/**

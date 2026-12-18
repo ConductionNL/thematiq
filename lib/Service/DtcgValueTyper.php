@@ -150,7 +150,11 @@ class DtcgValueTyper {
 	 * @return string The DTCG type.
 	 */
 	private function dimensionType(string $unit): string {
-		return (in_array($unit, ['ms', 's'], true) === true) ? 'duration' : 'dimension';
+		if (in_array($unit, ['ms', 's'], true) === true) {
+			return 'duration';
+		}
+
+		return 'dimension';
 	}//end dimensionType()
 
 	/**
