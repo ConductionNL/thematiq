@@ -430,13 +430,28 @@ class DesignTokensMapper {
 		}
 
 		$target = $run->leaves[$targetPath]['cssVariable'] ?? $this->resolveTarget(path: $targetPath);
-		$own = ($this->extensionTarget ?? $this->resolveTarget(path: $path));
-		if ($target === null || $target === $own || str_starts_with($target, '--nldesign-') === false) {
+		if ($this->isForeignNldesign(target: $target, path: $path) === false) {
 			return null;
 		}
 
 		return $target;
 	}//end referenceTarget()
+
+	/**
+	 * Whether a target is a `--nldesign-*` token other than the leaf's own.
+	 *
+	 * @param string|null $target The referred token.
+	 * @param string      $path   The leaf's dotted path.
+	 *
+	 * @return bool True when the leaf may keep referring to it.
+	 *
+	 * @spec openspec/specs/token-editor-ui/spec.md#scenario-an-imported-alias-stays-a-reference
+	 */
+	private function isForeignNldesign(?string $target, string $path): bool {
+		$own = ($this->extensionTarget ?? $this->resolveTarget(path: $path));
+
+		return $target !== null && $target !== $own && str_starts_with($target, '--nldesign-') === true;
+	}//end isForeignNldesign()
 
 	/**
 	 * Declare an alias as a reference to its target, once its resolved value
