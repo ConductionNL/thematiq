@@ -255,8 +255,9 @@ describe('conduction-new bar details (Header board)', () => {
 
 	it('keeps the board 20px before the emblem and 16px after the account', () => {
 		expect(declsFor((s) => s === bar)['padding-inline']).toBe(
-			'20px 16px !important',
+			'var(--thematiq-bar-inset-start) 16px !important',
 		)
+		expect(declsFor((s) => s === bar)['--thematiq-bar-inset-start']).toBe('20px')
 		expect(declsFor(ends('.thematiq-user-chip')).padding).toBe('0 6px 0 4px')
 	})
 

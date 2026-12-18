@@ -801,7 +801,7 @@ body:not(#body-login) {
 			position: absolute;
 			inset-block: 0;
 			inset-inline-start: 0;
-			width: 264px;
+			width: var(--thematiq-app-navigation-width, 264px);
 			border-inline-end: 1px solid var(--color-border);
 			background-color: var(--color-main-background);
 			box-shadow: 0 4px 16px var(--color-box-shadow);

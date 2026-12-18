@@ -169,8 +169,10 @@
 	--nldesign-header-icon-filter: none;
 	--background-image-invert-if-bright: no;
 
+	--thematiq-bar-inset-start: 20px;
+
 	box-sizing: border-box;
-	padding-inline: 20px 16px !important;
+	padding-inline: var(--thematiq-bar-inset-start) 16px !important;
 	background-color: var(--conduction-new-bar-background) !important;
 	border-bottom: 0 !important;
 	color: var(--conduction-new-bar-ink);

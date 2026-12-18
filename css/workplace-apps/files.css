@@ -33,7 +33,7 @@
 
 /* The navigation column: 264px, white, the entries 40px tall. */
 :is(#content, #content-vue).app-files #app-navigation-vue {
-	width: 264px !important;
+	width: var(--thematiq-app-navigation-width, 264px) !important;
 	border-right: 1px solid var(--tq-files-edge) !important;
 }
 
