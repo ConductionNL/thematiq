@@ -250,24 +250,8 @@ class AppMenuService {
 	public function inject(string $tokenSet, LayoutOptionsService $layoutOptions): void {
 		try {
 			$menu = $this->pageMenu(tokenSet: $tokenSet, layoutOptions: $layoutOptions);
-			if ($menu === null) {
-				return;
-			}
-
-			// Before the classic style's return, so both menu styles lose the button.
-			if (($menu['settings']['showContactsMenu'] ?? AppMenuSettings::DEFAULTS['showContactsMenu']) === false) {
-				$this->emitNoContactsStyle();
-			}
-
-			$workplace = ($menu['settings']['style'] ?? AppMenuSettings::DEFAULTS['style']) !== 'classic';
-			if ($workplace === false && ($menu['admin'] ?? false) !== true) {
-				return;
-			}
-
-			$this->initialState->provideInitialState(self::STATE_KEY, $menu);
-			$this->emitScript();
-			if ($workplace === true) {
-				$this->emitMenuStyle();
+			if ($menu !== null) {
+				$this->emitMenu(menu: $menu);
 			}
 		} catch (Throwable $e) {
 			$this->logger->warning(
@@ -276,6 +260,32 @@ class AppMenuService {
 			);
 		}
 	}//end inject()
+
+	/**
+	 * Hand the menu to the page with its script and styles. The classic style
+	 * only reaches the page for an administrator, who edits it there.
+	 *
+	 * @param array<string, mixed> $menu The page menu.
+	 *
+	 * @return void
+	 */
+	private function emitMenu(array $menu): void {
+		// Before the classic style's return, so both menu styles lose the button.
+		if (($menu['settings']['showContactsMenu'] ?? AppMenuSettings::DEFAULTS['showContactsMenu']) === false) {
+			$this->emitNoContactsStyle();
+		}
+
+		$workplace = ($menu['settings']['style'] ?? AppMenuSettings::DEFAULTS['style']) !== 'classic';
+		if ($workplace === false && ($menu['admin'] ?? false) !== true) {
+			return;
+		}
+
+		$this->initialState->provideInitialState(self::STATE_KEY, $menu);
+		$this->emitScript();
+		if ($workplace === true) {
+			$this->emitMenuStyle();
+		}
+	}//end emitMenu()
 
 	/**
 	 * The menu for a page whose header style resolves to `workplace`, with the list's state
