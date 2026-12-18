@@ -412,24 +412,32 @@ body:not(#body-login) {
 		}
 
 		& .app-navigation-entry-link {
-			gap: 10px;
-			font-size: 14px;
-			font-weight: 400;
+			gap: var(--thematiq-nav-gap, 10px);
+			font-size: var(--thematiq-nav-font-size, 14px);
+			font-weight: var(--thematiq-nav-font-weight, 400);
 		}
 
 		& .app-navigation-entry-icon {
 			width: 16px;
 			min-width: 16px;
+			color: var(--thematiq-nav-icon-color, inherit);
 		}
 
 		& .app-navigation-entry__name {
-			font-size: 14px;
-			font-weight: 400;
-			line-height: var(--tq-row);
+			font-size: var(--thematiq-nav-font-size, 14px);
+			font-weight: var(--thematiq-nav-font-weight, 400);
+			line-height: var(--thematiq-nav-row, var(--tq-row));
+		}
+
+		& .app-navigation-entry.active {
+			border-radius: var(
+				--thematiq-nav-active-radius,
+				var(--thematiq-nav-radius, var(--border-radius-element, 8px))
+			);
 		}
 
 		& .app-navigation-entry.active .app-navigation-entry__name {
-			font-weight: 600;
+			font-weight: var(--thematiq-nav-active-weight, 600);
 		}
 
 		& .app-navigation-entry-wrapper + .app-navigation-entry-wrapper {
