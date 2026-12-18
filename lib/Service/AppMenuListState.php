@@ -256,7 +256,10 @@ class AppMenuListState {
 		if (isset($app['icon']['library']) === true) {
 			$library = $app['icon']['library'];
 
-			return ['icon' => AppMenuExternalApp::icons()[$library], 'stroke' => in_array($library, AppMenuExternalApp::strokeIcons(), true)];
+			$icons = AppMenuExternalApp::icons();
+			$stroke = in_array($library, AppMenuExternalApp::strokeIcons(), true);
+
+			return ['icon' => $icons[$library], 'stroke' => $stroke];
 		}
 
 		if ($this->urls === null) {
