@@ -260,11 +260,7 @@ body:not(#body-login) {
 	--thematiq-nav-caption-color: var(--baarn-navigation-caption-color);
 	--thematiq-nav-caption-tracking: 0.06em;
 
-	overflow: hidden;
 	font-family: var(--nldesign-font-family) !important;
-	text-overflow: ellipsis;
-	text-transform: uppercase;
-	white-space: nowrap;
 	display: block !important;
 	height: auto !important;
 	min-height: 0 !important;
