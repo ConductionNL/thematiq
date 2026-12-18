@@ -81,13 +81,14 @@ describe('conduction-new shell, navigation button and dialogs', () => {
 		expect(b['border-radius']).toMatch(/^6px/)
 	})
 
-	it('draws navigation entries square and 8px in, through the shared row rule', () => {
+	it('draws navigation entries with a 6px corner and 12px in, through the shared row rule', () => {
 		const root = declsFor((s) => s === ':root')
-		expect(root['--thematiq-nav-radius']).toBe('0')
+		expect(root['--thematiq-nav-radius']).toBe('6px')
+		expect(root['--thematiq-nav-active-radius']).toBe('0 6px 6px 0')
 		const list = declsFor((s) =>
 			s.endsWith('.app-navigation__list, .app-navigation-list)'),
 		)
-		expect(list['padding-inline']).toMatch(/^8px/)
+		expect(list['padding-inline']).toMatch(/^12px/)
 	})
 
 	it('draws the backdrop as a cobalt-900 layer at 0.6 opacity, not an rgba fill', () => {
