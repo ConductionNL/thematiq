@@ -301,13 +301,7 @@ class DenhaagContrastPairs {
 			} elseif ($char === ')') {
 				$level--;
 				if ($level === 0) {
-					$head = substr($value, ($open + 1), (($comma ?? $i) - $open - 1));
-					$fallback = null;
-					if ($comma !== null) {
-						$fallback = trim(substr($value, ($comma + 1), ($i - $comma - 1)));
-					}
-
-					return [$i, trim($head), $fallback];
+					return $this->callParts(value: $value, span: [$open, $comma, $i]);
 				}
 			} elseif ($char === ',' && $level === 1 && $comma === null) {
 				$comma = $i;
@@ -316,4 +310,23 @@ class DenhaagContrastPairs {
 
 		return null;
 	}//end cutCall()
+
+	/**
+	 * The reference and the fallback of a var() call whose parentheses were found.
+	 *
+	 * @param string                  $value The value holding the call.
+	 * @param array<int, int|null>    $span  The offsets of the opening parenthesis, the first top-level comma (or null) and the closing parenthesis.
+	 *
+	 * @return array{0: int, 1: string, 2: string|null} The closing offset, the reference and the fallback.
+	 */
+	private function callParts(string $value, array $span): array {
+		[$open, $comma, $close] = $span;
+		$head     = substr($value, ($open + 1), (($comma ?? $close) - $open - 1));
+		$fallback = null;
+		if ($comma !== null) {
+			$fallback = trim(substr($value, ($comma + 1), ($close - $comma - 1)));
+		}
+
+		return [$close, trim($head), $fallback];
+	}//end callParts()
 }//end class

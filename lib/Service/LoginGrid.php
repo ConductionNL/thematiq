@@ -123,23 +123,32 @@ final class LoginGrid {
 			return self::fromAside(source: $source, language: $language);
 		}
 
-		$widgets = [];
-		$listed = ($grid['widgets'] ?? null);
-		if (is_array($listed) === true && array_is_list($listed) === true) {
-			foreach ($listed as $index => $widget) {
-				$one = self::widget(widget: $widget, index: $index, language: $language, now: ($now ?? new DateTimeImmutable()));
-				if ($one !== null && count($widgets) < self::MAX_WIDGETS) {
-					$widgets[] = $one;
-				}
-			}
-		}
-
+		$widgets = self::widgets(listed: ($grid['widgets'] ?? null), context: [$language, ($now ?? new DateTimeImmutable())]);
 		if ($widgets === []) {
 			return null;
 		}
 
 		return ['formSide' => self::formSide(side: ($grid['formSide'] ?? null)), 'widgets' => $widgets];
 	}//end fromSource()
+
+	/**
+	 * The valid widgets of a listed grid, at most {@see self::MAX_WIDGETS}.
+	 *
+	 * @param mixed                              $listed  The widgets list of the source.
+	 * @param array{0: string, 1: DateTimeImmutable} $context The language to pick the copy in and the current time.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function widgets(mixed $listed, array $context): array {
+		$valid = [];
+		if (is_array($listed) === true && array_is_list($listed) === true) {
+			foreach ($listed as $index => $widget) {
+				$valid[] = self::widget(widget: $widget, index: $index, language: $context[0], now: $context[1]);
+			}
+		}
+
+		return array_slice(array_values(array_filter($valid)), 0, self::MAX_WIDGETS);
+	}//end widgets()
 
 	/**
 	 * The grid of an aside: the figures across the panel, the feature under them.
@@ -224,13 +233,26 @@ final class LoginGrid {
 			return null;
 		}
 
-		$id = ($widget['id'] ?? null);
-		if (is_string($id) === false || preg_match('/^[a-z0-9][a-z0-9-]{0,39}$/', $id) !== 1) {
-			$id = $key . '-' . $index;
-		}
+		$id = self::widgetId(id: ($widget['id'] ?? null), fallback: $key . '-' . $index);
 
 		return ['id' => $id, 'widgetKey' => $key] + $place + ['props' => $props];
 	}//end widget()
+
+	/**
+	 * The widget id when it is a valid slug, else the fallback.
+	 *
+	 * @param mixed  $id       The id of the source.
+	 * @param string $fallback The id to use when the given one is not a valid slug.
+	 *
+	 * @return string
+	 */
+	private static function widgetId(mixed $id, string $fallback): string {
+		if (is_string($id) === true && preg_match('/^[a-z0-9][a-z0-9-]{0,39}$/', $id) === 1) {
+			return $id;
+		}
+
+		return $fallback;
+	}//end widgetId()
 
 	/**
 	 * Whether a widget lies on the grid.
