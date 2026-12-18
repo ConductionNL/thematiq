@@ -2,7 +2,7 @@
 
 # Office EU
 
-Token set `officeeu`: 222 declared by this set, 129 from the defaults layer.
+Token set `officeeu`: 232 declared by this set, 129 from the defaults layer.
 
 Contrast: primary text on primary 4.57:1, primary on background 4.34:1 (pass).
 
@@ -417,6 +417,16 @@ Contrast: primary text on primary 4.57:1, primary on background 4.34:1 (pass).
 | `--thematiq-files-head-height` | `44px` | | this set | |
 | `--thematiq-files-head-spacing` | `0.04em` | | this set | |
 | `--thematiq-files-icon-clip` | `none` | | this set | |
+| `--thematiq-files-menu-cap-case` | `uppercase` | | this set | |
+| `--thematiq-files-menu-cap-font` | `600 11px var(--font-face)` | | this set | |
+| `--thematiq-files-menu-cap-pad` | `10px 12px 4px` | | this set | |
+| `--thematiq-files-menu-edge` | `1px solid var(--color-border)` | | this set | |
+| `--thematiq-files-menu-item` | `40px` | | this set | |
+| `--thematiq-files-menu-item-font` | `500 14px var(--font-face)` | | this set | |
+| `--thematiq-files-menu-item-radius` | `8px` | | this set | |
+| `--thematiq-files-menu-pad` | `6px` | | this set | |
+| `--thematiq-files-menu-radius` | `16px` | | this set | |
+| `--thematiq-files-menu-shadow` | `0 2px 8px 0 rgba(2, 4, 52, 0.05)` | | this set | |
 | `--thematiq-files-meta-size` | `13px` | | this set | |
 | `--thematiq-files-name-size` | `14px` | | this set | |
 | `--thematiq-files-new-height` | `40px` | | this set | |

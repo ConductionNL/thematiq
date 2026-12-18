@@ -330,6 +330,17 @@
 	--thematiq-files-chip-background: #EFF8FF;
 	--thematiq-files-chip-ink: #175CD3;
 	--thematiq-files-chip-font: 500 13px var(--font-face);
+	/* The New menu (Files.buildmap.md): a 16px panel, 40px items, 11px captions. */
+	--thematiq-files-menu-pad: 6px;
+	--thematiq-files-menu-radius: 16px;
+	--thematiq-files-menu-edge: 1px solid var(--color-border);
+	--thematiq-files-menu-shadow: 0 2px 8px 0 rgba(2, 4, 52, 0.05);
+	--thematiq-files-menu-cap-pad: 10px 12px 4px;
+	--thematiq-files-menu-cap-font: 600 11px var(--font-face);
+	--thematiq-files-menu-cap-case: uppercase;
+	--thematiq-files-menu-item: 40px;
+	--thematiq-files-menu-item-radius: 8px;
+	--thematiq-files-menu-item-font: 500 14px var(--font-face);
 	/* The favourite as a 16px yellow badge with a white ring, its star 10px
 	   navy, at the icon's top end (Files.buildmap.md). */
 	--thematiq-files-favorite-top: -6px;
