@@ -140,10 +140,12 @@ class AppMenuSettings {
 	/**
 	 * Constructor.
 	 *
-	 * @param IConfig $config Reads and writes the values.
+	 * @param IConfig                 $config      Reads and writes the values.
+	 * @param AppMenuSetDefaults|null $setDefaults The active token set's menu values, read between the shipped values and the administrator's.
 	 */
 	public function __construct(
 		private readonly IConfig $config,
+		private readonly ?AppMenuSetDefaults $setDefaults = null,
 	) {
 	}//end __construct()
 
@@ -163,7 +165,7 @@ class AppMenuSettings {
 	 */
 	public function effective(?string $userId): array {
 		$admin = $this->defaults();
-		$settings = array_merge(self::DEFAULTS, $admin);
+		$settings = array_merge($this->base(), $admin);
 		$external = array_map(static fn (array $app): array => $app + ['own' => false], ($admin['externalApps'] ?? []));
 		if ($userId !== null) {
 			$own = AppMenuPolicy::apply(admin: $settings, own: $this->overrides(userId: $userId), policy: $this->policy()->all());
@@ -179,6 +181,22 @@ class AppMenuSettings {
 
 		return $settings;
 	}//end effective()
+
+	/**
+	 * The values an administrator starts from: the shipped values, then the active token set's
+	 * `menu` block.
+	 *
+	 * @return array<string, mixed> Every key of DEFAULTS.
+	 *
+	 * @spec openspec/changes/token-set-menu-defaults/specs/apps-menu-settings/spec.md#requirement-a-token-set-may-carry-apps-menu-defaults-req-tqsm-001
+	 */
+	public function base(): array {
+		if ($this->setDefaults === null) {
+			return self::DEFAULTS;
+		}
+
+		return array_merge(self::DEFAULTS, $this->setDefaults->values());
+	}//end base()
 
 	/**
 	 * The keys the administrator set, checked.
@@ -246,7 +264,7 @@ class AppMenuSettings {
 		$policy = $this->policy()->all();
 		self::assertPersonal(values: $values, policy: $policy);
 		$clean = self::strict(values: $values, known: $known);
-		$clean = AppMenuPolicy::ownEntries(clean: $clean, admin: array_merge(self::DEFAULTS, $this->defaults()), policy: $policy);
+		$clean = AppMenuPolicy::ownEntries(clean: $clean, admin: array_merge($this->base(), $this->defaults()), policy: $policy);
 		foreach (array_keys($values) as $key) {
 			if (array_key_exists($key, $clean) === true) {
 				$this->config->setUserValue($userId, Application::APP_ID, self::PREFIX . $key, (string)json_encode($clean[$key]));
