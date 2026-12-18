@@ -67,6 +67,7 @@
 	--thematiq-notification-panel-width: 408px;
 	--thematiq-notification-panel-radius: 10px;
 	--thematiq-notification-panel-shadow: none;
+	--thematiq-notification-sheet-radius: 0 0 12px 12px;
 	--conduction-motion-fast: 160ms;
 	--conduction-motion-enter: 320ms;
 	--conduction-motion-stagger: 50ms;
@@ -1579,19 +1580,5 @@
 @media (prefers-reduced-motion: reduce) {
 	:root body:not(#body-login) #notifications .header-menu__wrapper {
 		animation: none;
-	}
-}
-
-/* The phone: a sheet the full width under the bar, no pointer, the cross
-   always there. */
-@media (max-width: 719px) {
-	:root body:not(#body-login) #notifications .header-menu__wrapper {
-		width: 100%;
-		max-width: none;
-		border-radius: 0 0 12px 12px;
-	}
-
-	:root body:not(#body-login) #notifications .header-menu__wrapper::before {
-		display: none;
 	}
 }

@@ -121,12 +121,30 @@ describe('conduction-new notifications panel', () => {
 		)
 	})
 
-	it('turns the panel into a full-width sheet on a phone with the cross always there', () => {
+	it('turns the panel into a sheet on a phone with the cross always there', () => {
 		const m = '(max-width: 719px)'
-		expect(declsFor(ends('.header-menu__wrapper'), m).width).toBe('100%')
-		expect(declsFor(ends('.header-menu__wrapper::before'), m).display).toBe(
-			'none',
+		// The sheet's place, width and hidden pointer are the shared rules in
+		// component-scopes.css; the set only holds its corner token.
+		const scopes = postcss.parse(
+			fs.readFileSync(
+				path.resolve(__dirname, '../../css/component-scopes.css'),
+				'utf8',
+			),
 		)
+		const tokens = {}
+		root.walkDecls('--thematiq-notification-sheet-radius', (d) => {
+			tokens[d.prop] = d.value
+		})
+		expect(tokens['--thematiq-notification-sheet-radius']).toBe('0 0 12px 12px')
+		expect(
+			declsFor(ends('.header-menu__wrapper'), m, [scopes])['border-radius'],
+		).toContain('--thematiq-notification-sheet-radius')
+		expect(
+			declsFor(ends('.header-menu__wrapper'), m, [scopes])['inset-inline'],
+		).toBe('8px')
+		expect(
+			declsFor(ends('.header-menu__wrapper::before'), m, [scopes]).display,
+		).toBe('none')
 		expect(
 			declsFor((s) => s.endsWith('.notification-dismiss-button'), m).opacity,
 		).toBe('1')

@@ -1258,3 +1258,17 @@ a:not(:where(.button-vue, .button, [role='button'], .cn-banner-widget__action, .
 		max-width: calc(100vw - 16px);
 	}
 }
+
+/* The bell's sheet on a phone keeps the panel's corners unless a set gives
+ * it its own (conduction-new: square top, flush under the bar). */
+@media (max-width: 719px) {
+	:where(body:not(#body-login)) #header #notifications .header-menu__wrapper {
+		border-radius: var(
+			--thematiq-notification-sheet-radius,
+			var(
+				--thematiq-notification-panel-radius,
+				var(--thematiq-menu-radius, var(--border-radius-container-large, 12px))
+			)
+		);
+	}
+}
