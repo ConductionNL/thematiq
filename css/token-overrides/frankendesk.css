@@ -140,6 +140,8 @@
    css/ depth, not to this file (LogoLayerService explains the rule), so it
    is ../img/, not ../../img/. */
 :root {
+	--thematiq-nav-icon-size: 20px;
+	--thematiq-nav-icon-fixed: 1;
 	--frankendesk-workplace-ground: #f6f6f6;
 	--thematiq-page-watermark-image: url('../img/illustrations/europe_opensource-tone.svg');
 	--thematiq-page-watermark-width: 440px;
@@ -702,18 +704,6 @@ body {
 	padding-inline: 12px 0 !important;
 	font-size: 15px !important;
 	font-weight: 400;
-}
-
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-icon {
-	flex: 0 0 20px;
-	width: 20px !important;
-	min-width: 20px !important;
-	height: auto;
-}
-
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-icon svg {
-	width: 20px;
-	height: 20px;
 }
 
 :root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {

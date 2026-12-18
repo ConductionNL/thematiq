@@ -360,9 +360,10 @@ describe('the La Frankendesk navigation rows', () => {
 		expect(link.gap).toBe('12px')
 		expect(link['font-size']).toBe('15px')
 		expect(link['font-weight']).toBe('400')
-		expect(decls('#app-navigation-vue .app-navigation-entry-icon').width).toBe(
-			'20px',
-		)
+		// The 20px icon is the shared fixed-icon rule, driven by two tokens.
+		const root = decls(':root')
+		expect(root['--thematiq-nav-icon-size']).toBe('20px')
+		expect(root['--thematiq-nav-icon-fixed']).toBe('1')
 	})
 
 	it('paints an entry that is not current in the text colour', () => {

@@ -133,6 +133,8 @@
    Every colour is a token of the set; the file loads with the baarn set
    only, so no other set changes. */
 :root {
+	--thematiq-nav-icon-size: 20px;
+	--thematiq-nav-icon-fixed: 1;
 	--baarn-navigation-active-color: var(--baarn-color-gold-ink);
 
 	/* The board's caption grey (#6F6F6F, 5.0:1 on white): a step lighter
@@ -363,18 +365,6 @@ body:not(#body-login) {
 	padding-inline: 10px 0 !important;
 	font-size: 14px !important;
 	font-weight: 500;
-}
-
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-icon {
-	flex: 0 0 20px;
-	width: 20px !important;
-	min-width: 20px !important;
-	height: auto;
-}
-
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-icon svg {
-	width: 20px;
-	height: 20px;
 }
 
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {

@@ -5,14 +5,12 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * Loaded only while the workplace layout resolves to `light` (chosen by an
- * administrator or named in the active set's `layout` block). The top bar
- * becomes a sheet of the main background with the main text colour and a
- * hairline under it. It redeclares the variables Nextcloud and the NL Design
- * sheets already paint the header from, so no colour is written here and the
- * dark scheme needs no second block. A header token a set or administrator
- * has set still wins. The login page is left alone. It cannot redraw a logo
- * made for a coloured bar.
+ * Loaded only while the workplace layout resolves to `light` (an administrator
+ * or the set's `layout` block chooses it). The top bar becomes the main
+ * background with the main text colour and a hairline. It redeclares the
+ * variables the header is already painted from, so no colour is written here
+ * and the dark scheme needs no second block. A header token a set or
+ * administrator has set still wins. The login page is left alone.
  */
 :where(body:not(#body-login)) #header,
 :where(body:not(#body-login)) header#header {
@@ -36,13 +34,10 @@
 /*
  * The login watermark.
  *
- * A set may name an image in `--nldesign-login-watermark-image`: its emblem,
- * drawn large and faint in the bottom corner of the login page, behind the
- * login card. A set that names none gets `none`, so nothing is drawn. The
- * opacity is a token too, 0.07 unless the set says otherwise.
- *
- * `::before`, not `::after`: both are fixed and take no space, but the one
- * that comes first in the document is painted under the login card.
+ * A set names an image in `--nldesign-login-watermark-image`: its emblem,
+ * large and faint in the bottom corner, behind the login card (none = nothing
+ * drawn; opacity is a token, 0.07). `::before`, not `::after`: it comes first
+ * in the document, so it is painted under the card.
  */
 body#body-login::before {
 	content: '';
@@ -389,15 +384,14 @@ body:not(#body-login) {
  * (navigation-active-soft.css).
  */
 
-/* js/workplace-apps.js acts only while this sheet is on the page. */
+/* js/workplace-apps.js needs this. */
 :root {
 	--thematiq-light-layout: 1;
 }
 
 :where(body:not(#body-login)) :is(#content, #content-vue) {
-	/* The navigation (REQ-TQSS-001): rows of --tq-row (34px) in 14px, the
-	 * active label 600, a 16px icon, 10px gap, 1px between rows; a caption on
-	 * one line in 12px semibold muted capitals, its actions at the end. */
+	/* The navigation (REQ-TQSS-001): --tq-row rows in 14px, active label 600,
+	 * 16px icon, 10px gap; caption 12px semibold muted. */
 	& #app-navigation-vue {
 		& :is(.app-navigation-entry, .app-navigation-entry-link) {
 			min-height: var(--tq-row) !important;
@@ -649,6 +643,24 @@ body:not(#body-login) {
 		font-weight: 700 !important;
 		line-height: 26px !important;
 		text-align: center;
+	}
+}
+
+/* `--thematiq-nav-icon-fixed: 1`: a square icon of the size token. */
+@container style(--thematiq-nav-icon-fixed: 1) {
+	:where(body:not(#body-login))
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		.app-navigation-entry-icon {
+		flex: 0 0 var(--thematiq-nav-icon-size);
+		width: var(--thematiq-nav-icon-size);
+		min-width: var(--thematiq-nav-icon-size);
+		height: auto;
+
+		& svg {
+			width: var(--thematiq-nav-icon-size);
+			height: var(--thematiq-nav-icon-size);
+		}
 	}
 }
 

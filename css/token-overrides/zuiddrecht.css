@@ -62,6 +62,8 @@
  * this sheet). A literal here would only overrule an administrator who picks
  * another width or the plain entry. */
 :root {
+	--thematiq-nav-icon-size: 20px;
+	--thematiq-nav-icon-fixed: 1;
 	/* Headings: the NL Design sheet sizes every h2 and h3 from these tokens
 	 * with !important, so a class rule cannot. h2 stays the defaults' 2rem
 	 * (30px: DqTokens "Paginatitel 30"); h3, the card title, is 18px
@@ -509,18 +511,6 @@ body:not(#body-login) {
 	.app-navigation-entry-wrapper
 	:is(.app-navigation-entry-link, .app-navigation-entry__name) {
 	font-weight: 500;
-}
-
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-icon {
-	flex: 0 0 20px;
-	width: 20px !important;
-	min-width: 20px !important;
-	height: auto;
-}
-
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-icon svg {
-	width: 20px;
-	height: 20px;
 }
 
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {

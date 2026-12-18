@@ -55,6 +55,8 @@
    ⚠️ THIS LIVES OUTSIDE `css/tokens/` ON PURPOSE. A shipped token file is one
    flat `:root { }` block with no at-rule (TokenCssShapeTest). */
 :root {
+	--thematiq-nav-icon-size: 20px;
+	--thematiq-nav-icon-fixed: 1;
 	/* 1. No lint in the header: --nldesign-color-logo-background,
 	   --nldesign-size-lint and --nldesign-size-lint-height keep the nldesign
 	   defaults (transparent, 0px) here; the login scope below sets them. */
@@ -1151,22 +1153,6 @@ html {
 	padding-inline: 10px 0 !important;
 	font-size: 20px !important;
 	font-weight: 400;
-}
-
-:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-icon {
-	flex: 0 0 20px;
-	width: 20px !important;
-	min-width: 20px !important;
-	height: auto;
-}
-
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	.app-navigation-entry-icon
-	svg {
-	width: 20px;
-	height: 20px;
 }
 
 :root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {

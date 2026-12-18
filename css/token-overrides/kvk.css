@@ -475,6 +475,8 @@
    end is the only other entry. Zuiddrecht and the other sets load their own
    override file, so their corners do not move. */
 :root {
+	--thematiq-nav-icon-size: 20px;
+	--thematiq-nav-icon-fixed: 1;
 	/* Nextcloud's cards and panels (the Files list, settings sections, the
 	   dashboard panels, the Dossiq case page's cards) read the container
 	   radii: square, as every card in the set (Ruben, 5 Dec 2026: "everything
@@ -1153,13 +1155,6 @@ body .cn-files-browser .cn-files-browser__bar {
 	gap: 14px;
 	padding-inline: 10px 0 !important;
 	font-weight: 400;
-}
-
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-icon {
-	flex: 0 0 20px;
-	width: 20px !important;
-	min-width: 20px !important;
-	height: auto;
 }
 
 :is(#content, #content-vue)
