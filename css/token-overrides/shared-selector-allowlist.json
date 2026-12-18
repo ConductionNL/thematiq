@@ -198,5 +198,10 @@
 		"selector": ":is(#content, #content-vue).app-spreed :is(.avatar, .avatardiv, .conversation-icon img, .avatar-wrapper):not( .avatardiv__user-status ):not(#x)",
 		"set": "officeeu",
 		"reason": "The label shape is Office EU's brand: it replaces the hexagon that the shared per-app sheets draw for every set (ItemShape.buildmap.md). Reading the shape from tokens in the shared sheets would add a mask and a radius to about thirty rules in ten app sheets, which every set's pages would pay for; the layout budget (layoutBudget.spec.js) has about 90 bytes of room. officeeuItemShape.spec.js fails when a shared hexagon rule has no counterpart here."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files #app-content-vue:not(.cn-app-root--page-ground *):not(#x)",
+		"set": "officeeu",
+		"reason": "The Office EU Files boards lay the white list card on #fafafa (#06060f dark) while every other app and set keeps the one content ground of css/workplace-layout.css. Coordinator decision 18 Dec 2026: carry it for the officeeu set only, in its set file, not in the shared workplace rule."
 	}
 ]

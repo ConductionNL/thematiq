@@ -723,6 +723,34 @@ describe('officeeu: Files as the boards draw it', () => {
 		).toBeGreaterThan(15)
 	})
 
+	it('lays the list card on the #fafafa ground, #06060f in the dark (Files.buildmap row 13)', () => {
+		expect(declared('#app-content-vue', 'background-color')).toEqual([
+			'var(--nldesign-color-background-dark)',
+		])
+		expect(LIGHT['--nldesign-color-background-dark'].toLowerCase()).toBe(
+			'#fafafa',
+		)
+		for (const scope of [OVERRIDES.media, OVERRIDES.explicit]) {
+			expect(scope['--nldesign-color-background-dark']).toBe('#06060f')
+		}
+	})
+
+	it('keeps the dark primary button on the brand blue, white label 4.57:1 (FilesListDark Nieuw)', () => {
+		for (const scope of [OVERRIDES.media, OVERRIDES.explicit]) {
+			expect(
+				scope['--nldesign-component-button-primary-action-background-color'],
+			).toBe('#1570ef')
+			expect(
+				scope[
+					'--nldesign-component-button-primary-action-hover-background-color'
+				],
+			).toBe('#175cd3')
+			const label = scope['--nldesign-component-button-primary-action-color']
+			expect(ratio(label, '#1570ef')).toBeGreaterThanOrEqual(4.5)
+			expect(ratio(label, '#175cd3')).toBeGreaterThanOrEqual(4.5)
+		}
+	})
+
 	it('draws the empty folder as a dashed drop zone in the field edge, 16px corners', () => {
 		expect(declared('.empty-content', 'border')).toEqual([
 			'2px dashed var(--nldesign-color-border-dark)',
