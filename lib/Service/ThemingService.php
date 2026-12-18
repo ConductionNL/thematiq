@@ -353,34 +353,47 @@ class ThemingService {
 		$updated = [];
 
 		foreach (['logo', 'logoheader', 'favicon', 'background'] as $imageKey) {
-			if (isset($params[$imageKey]) === true && $params[$imageKey] !== '') {
-				// Core reads the image from a path. A shipped image has one; a
-				// captured or uploaded one lives in app data and is handed over
-				// as a temporary copy.
-				$fullPath = $this->files->localPath(name: (string)$params[$imageKey]);
-				if ($fullPath !== null && $imageKey === 'favicon') {
-					$fullPath = $this->favicons->rasterPath(path: $fullPath);
-				}
-
-				if ($fullPath === null) {
-					continue;
-				}
-
-				// Core refuses an image it cannot take, e.g. an SVG favicon when Imagick has no
-				// SVG support: that slot keeps what it has, the other slots and the set go on.
-				try {
-					$mime = $this->imageManager->updateImage(key: $imageKey, tmpFile: $fullPath);
-				} catch (\Exception $e) {
-					continue;
-				}
-
-				$this->themingDefaults->set(setting: $imageKey . 'Mime', value: $mime);
+			$name = (string)($params[$imageKey] ?? '');
+			if ($name !== '' && $this->applyImage(imageKey: $imageKey, name: $name) === true) {
 				$updated[] = $imageKey;
 			}
 		}
 
 		return $updated;
 	}//end applyImages()
+
+	/**
+	 * Hand one image to core's theming.
+	 *
+	 * Core reads the image from a path. A shipped image has one; a captured or uploaded one
+	 * lives in app data and is handed over as a temporary copy. Core refuses an image it
+	 * cannot take, e.g. an SVG favicon when Imagick has no SVG support: that slot keeps what
+	 * it has, the other slots and the set go on.
+	 *
+	 * @param string $imageKey The core image slot.
+	 * @param string $name     The image's file name.
+	 *
+	 * @return bool True when core took the image.
+	 */
+	private function applyImage(string $imageKey, string $name): bool {
+		$fullPath = $this->files->localPath(name: $name);
+		if ($fullPath !== null && $imageKey === 'favicon') {
+			$fullPath = $this->favicons->rasterPath(path: $fullPath);
+		}
+
+		if ($fullPath === null) {
+			return false;
+		}
+
+		try {
+			$mime = $this->imageManager->updateImage(key: $imageKey, tmpFile: $fullPath);
+		} catch (\Exception $e) {
+			return false;
+		}
+
+		$this->themingDefaults->set(setting: $imageKey . 'Mime', value: $mime);
+		return true;
+	}//end applyImage()
 
 	/**
 	 * The settings a reset to stock Nextcloud undoes, in the order core's own
