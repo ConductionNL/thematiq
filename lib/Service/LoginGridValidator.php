@@ -327,7 +327,11 @@ final class LoginGridValidator {
 	 * @return int The limit.
 	 */
 	private static function limitFor(string $rule): int {
-		return $rule === 'markdown' ? LoginWidgetProps::MAX_MARKDOWN : CopyValues::MAX_LENGTH;
+		if ($rule === 'markdown') {
+			return LoginWidgetProps::MAX_MARKDOWN;
+		}
+
+		return CopyValues::MAX_LENGTH;
 	}//end limitFor()
 
 	/**

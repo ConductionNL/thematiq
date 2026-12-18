@@ -156,7 +156,11 @@ final class AppMenuExternalAppFields {
 
 		$value = trim($value);
 
-		return self::usableAddress(value: $value) === true ? $value : null;
+		if (self::usableAddress(value: $value) === false) {
+			return null;
+		}
+
+		return $value;
 	}//end address()
 
 	/**

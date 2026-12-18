@@ -209,7 +209,8 @@ class ThemingAuditService implements ThemingAuditServiceInterface {
 			return;
 		}
 
-		$entry = $this->withVersion(entry: $this->entries->build(head: ['actor' => $this->resolveActor(), 'action' => $action], context: $context), action: $action);
+		$head  = ['actor' => $this->resolveActor(), 'action' => $action];
+		$entry = $this->withVersion(entry: $this->entries->build(head: $head, context: $context), action: $action);
 		$this->persist(entry: $entry, action: $action);
 	}//end log()
 
